@@ -1,5 +1,6 @@
 'use strict';
-// redline-lead 0.8.0 (0.8.1: the folder's path tidied and its real place checked): Cluster Redline's logs for a phone, read only, while the app asks for it ({t: 'cmd', share: true,
+// redline-lead 0.8.0 (0.8.1: the folder's path tidied and its real place checked; 0.9.0: also services.txt, the car's
+// service descriptions, services.js): Cluster Redline's logs for a phone, read only, while the app asks for it ({t: 'cmd', share: true,
 // dir: its data folder}). A small page on PORT gives two files of that folder and nothing else:
 //   nav-probe.log    what the navigation sent (Received turns → Record to a file)
 //   road-alerts.log  the cut-in / pedestrian warnings recorded (QR log collection → Warning recording, Save a miss)
@@ -8,6 +9,7 @@
 // to the car. (0.4.0 served scene clips; 0.5.0-0.7.0 nav-probe.log only.)
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), child = require('child_process');
 // 18885: 18884 is the GIF player's (127.0.0.1, lending GIFs to Cluster Redline); sharing it, one of the two could not listen
+const { Services } = require('./services');
 const PORT = 18885, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share';
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
 // the only folder: an OAP app's data folder; the only files in it
@@ -74,7 +76,7 @@ function tar(entries) {
     return Buffer.concat(parts);
 }
 class Share {
-    constructor(log) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; }
+    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); }
     // c: the app's command ({share, dir} or 0.5.0's {share, file})
     sync(on, c) {
         const dir = on ? folderOf(c) : null;
@@ -105,8 +107,16 @@ class Share {
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + u + '"', 'Content-Length': b.length });
             return r.end(b);
         }
+        // 0.9.0: the car's service list, made when asked (services.js)
+        if (u === 'services.txt') {
+            let b = null; try { b = this.services.read(); } catch (e) { b = null; }
+            if (!b) { r.writeHead(404); return r.end(); }
+            r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="services.txt"', 'Content-Length': b.length });
+            return r.end(b);
+        }
         if (u === 'redline-logs.tar.gz') {
             const entries = FILES.map((n) => ({ name: n, data: this.read(n) })).filter((e) => e.data);
+            try { const sv = this.services.read(); if (sv) entries.push({ name: 'services.txt', data: sv }); } catch (e) {}
             if (!entries.length) { r.writeHead(404); return r.end(); }
             const gz = zlib.gzipSync(tar(entries));
             r.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': 'attachment; filename="redline-logs.tar.gz"', 'Content-Length': gz.length });
@@ -115,12 +125,12 @@ class Share {
         if (u !== '') { r.writeHead(404); return r.end(); }
         const s = this.sizes(), kb = (n) => Math.max(1, Math.round(n / 1024)) + ' KB';
         const row = (n, label) => '<p>' + label + '<br>' + (s[n] === null ? '<span class="no">아직 없음</span>' : '<a href="/' + n + '">' + n + ' 받기</a> · ' + kb(s[n])) + '</p>';
-        const any = FILES.some((n) => s[n] !== null);
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
             '<style>body{font:17px sans-serif;background:#111;color:#eee;margin:16px;line-height:1.5}a{color:#5ab0ff;font-size:20px}.no{color:#999}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' +
             '<h2>Cluster Redline · QR 로그 수집</h2>' + row('nav-probe.log', '받은 회전 정보') + row('road-alerts.log', '끼어들기·보행자 경고 기록') +
-            (any ? '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>' : ''));
+            '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
+            '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
     }
     status() { const l = addresses(); return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir ? this.sizes() : null, size: this.dir ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error }; }
     stop() { this.sync(false); }

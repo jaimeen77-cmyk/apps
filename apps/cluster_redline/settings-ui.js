@@ -706,8 +706,10 @@ class SettingsPage{
   const st=!x||cfg.navShare!=='on'?tr('QR off'):x.state==='connected'&&x.error?tr('Lead-car helper')+': '+x.error:x.state!=='connected'?tr('Lead-car helper')+': '+tr('not installed (Store: Cluster Redline lead-car helper)'):!x.listening?tr('opening the page'):tr('Page open')+' · '+tr('scan the code with the phone on the same Wi-Fi as the car');
   const lines=[['nav-probe.log · '+kb(x&&x.navProbeSize)+' · '+tr('Received turns recording')+' '+tr(cfg.navProbeLog==='on'?'On':'Off'),'#c1cddd'],
    ['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
+   // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
+   ['services.txt · '+tr('Car service list (helper 0.9.0+, read only)'),'#8d97a4'],
    [st,x&&x.listening?'#5ee08f':'#ffad45']];
-  lines.forEach((l,i)=>cv.text(l[0],100,240+i*28,18,l[1],{literal:true}));
+  lines.forEach((l,i)=>cv.text(l[0],100,236+i*24,17,l[1],{literal:true}));
   // (1.3.100) both recordings switched here: the received turns (nav-probe.log) and the warnings (road-alerts.log)
   [['navProbeLog','Received turns recording','navprobe'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;
    cv.text(tr(label),100,y+35,22,'#f3f5f7',{literal:true});
