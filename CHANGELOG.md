@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.3 (the HUD's visible area from the grid photo)
+
+- **The windscreen's view measured with the HUD grid** (the user's photo, ID7): **x 119-681, y 100-380**, the middle of the 800 x 480 HUD picture. 1.4.2's area (x 194-752, y 164-444) was 76 / 64 px off: it came from a turn signal's offsets. HUD parts stay inside it and a larger size past it is not taken, as in 1.4.2.
+- **Defaults placed in it:**
+  - headway, lane picture, traffic light, turn signals and 0-100 back where they were before 1.4.2 (they fit);
+  - door 19 px higher;
+  - navigation 25 px higher and 13 px left: the direction and lane guidance left the right edge and bottom; the road name 8 px right, off the right turn signal;
+  - vehicle alerts at the left middle (50 %).
+  - The navigation's stored offsets stay as they are: the place they are measured from moved.
+- **Redline layouts 5 px lower** (Standard's top was at y 95): all 18 drawn between y 99 and 225.
+
 ## Cluster Redline 1.4.2 (HUD parts kept to what the windscreen shows; ACC hiding taken out for now)
 
 - **HUD parts stay inside what the windscreen shows** (the user's measurement on the car, ID7). The HUD picture is 800 x 480, but a part was cut beyond **x 194-752, y 164-444**.
