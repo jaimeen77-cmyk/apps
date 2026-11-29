@@ -93,6 +93,8 @@ const KO={
  'Not moved: it is at the edge of the screen':'움직이지 않음: 화면 가장자리라 더 갈 수 없습니다',
  'Not larger: this layout is already as large as the screen allows':'더 커지지 않음: 화면이 허용하는 최대 크기입니다',
  'The cluster cannot give way to ACC: with ACC on the car shows its Assist view in the cluster\'s centre.':'계기판은 ACC에 양보할 수 없습니다: ACC가 켜지면 차가 계기판 가운데를 어시스트 뷰로 바꿉니다.',
+ // (1.4.15)
+ 'Width / height: 70-145 %, at most 30 % apart':'가로·세로: 70~145%, 둘의 차이는 최대 30%입니다',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}

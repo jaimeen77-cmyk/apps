@@ -37,7 +37,8 @@ function draw(state) {
     if(D.navAllowed(state.config,state.mode)&&state.navigation&&state.navigation.visible){
         const hasTurn=state.navigation.maneuverVisible!==false;
         // Painters with drawSized() paint at the final HUD size (1:1 copy, no resampling).
-        const paintNav=(id,base,value)=>{const r=D.navRect(state.config,id),painter=base.drawSized?{W:r.w,H:r.h,draw:v=>base.drawSized(v,r.w,r.h)}:base;if(cache){const key=require('./render-state').navKey(state,id);if(key)cache.navigation(id,key,painter,value,r);}else blitScaled(cv,painter.draw(value),r);};
+        const paintNav=(id,base,value)=>{const r=D.navRect(state.config,id),iw=r.iw||r.w,ih=r.ih||r.h,painter=base.drawSized?{W:iw,H:ih,draw:v=>base.drawSized(v,iw,ih)}:base;   // (1.4.15: drawn at iw x ih, stretched to r)
+           if(cache){const key=require('./render-state').navKey(state,id);if(key)cache.navigation(id,key,painter,value,r);}else blitScaled(cv,painter.draw(value),r);};
         if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle}));
         // (1.4.6) Next turn taken out: not painted
         if(!state.config.hudLanesHidden&&state.navigation.lanes&&state.navigation.lanes.visible){
@@ -50,8 +51,9 @@ function draw(state) {
     if(state.turnInLayer){
         const c=state.config,preview=!!state.turnPreview,count=D.turnCount(c,state.turnStep,preview);
         D.turnSides(c,state.indicator,state.turnLit,preview).forEach(side=>{
-            const r=D.turnRect(c,side),painter=turn.painter(r.w,r.h,side,c.hudTurnStyle,c.hudTurnColor,count);
-            if(cache)cache.navigation('turn.'+side,[c.hudTurnStyle,c.hudTurnColor,r.w,r.h,count],painter,state,r);else blitScaled(cv,painter.draw(state),r);
+            // (1.4.15) drawn at its whole-size shape (iw x ih), stretched to its place (width / height)
+            const r=D.turnRect(c,side),iw=r.iw||r.w,ih=r.ih||r.h,painter=turn.painter(iw,ih,side,c.hudTurnStyle,c.hudTurnColor,count);
+            if(cache)cache.navigation('turn.'+side,[c.hudTurnStyle,c.hudTurnColor,iw,ih,count],painter,state,r);else blitScaled(cv,painter.draw(state),r);
         });
     }
     return cache?cache.finish():cv;

@@ -94,14 +94,14 @@ class DoorOverlay{
  // open: the open doors (none: hidden); cfg: settings for the place and size.
  tick(open,cfg){
   if(!open||!open.length||cfg.hudDoorHidden&&!open.preview){this.hide();return false;}
-  const r=require('./display-config').doorRect(cfg);let l=this.layer;
+  const g=require('./display-config').doorRect(cfg),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h};let l=this.layer;
   if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}
-  if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:r.x,y:r.y,w:r.w,h:r.h,iw:r.w,ih:r.h,visible:false});if(!ref)return false;l=this.layer={ref,x:r.x,y:r.y,w:r.w,h:r.h,key:null,visible:false};}
+  if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return false;l=this.layer={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,key:null,visible:false};}
   const key=open.slice().sort().join(',');
   if(l.key!==key){const im=drawSized(open,r.w,r.h),px=Buffer.alloc(r.w*r.h*4);
    for(let y=0;y<Math.min(r.h,im.h);y++)Buffer.from(im.d.buffer,im.d.byteOffset+y*im.w*4,Math.min(r.w,im.w)*4).copy(px,y*r.w*4);
    this.client.pixels(l.ref,null,px);l.key=key;}
-  if(l.x!==r.x||l.y!==r.y){this.client.set(l.ref,{x:r.x,y:r.y});l.x=r.x;l.y=r.y;}
+  if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
   if(!l.visible){this.client.set(l.ref,{visible:true});l.visible=true;}
   return true;
  }

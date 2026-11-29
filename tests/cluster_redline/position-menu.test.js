@@ -73,7 +73,12 @@ if(process.argv[2]){
   {v3.hudGearWidthScale=130;v3.hudGearHeightScale=100;tapId('axis-w');pg.adjust(2,1);assert.strictEqual(v3.hudGearWidthScale,130,'not past 30 %');pg.adjust(2,-1);assert.strictEqual(v3.hudGearWidthScale,125,'it only shrinks');}
   tapId('axis-both');const w0=v3.hudGearWidthScale;pg.adjust(2,1);assert(v3.hudGearWidthScale>w0&&v3.hudGearHeightScale>0);
   pg.back();pg.openPlace(null);assert.strictEqual(pg.sizeAxis,'both','Whole size again when a screen opens');
-  pg.back();pg.openLayout('features','Door');const f=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return cv.targets.map(t=>t.id);})();assert(!f.includes('axis-w'),'HUD features: Size only');}
+  pg.back();pg.openLayout('features','Door');const f=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return cv.targets.map(t=>t.id);})();assert(f.includes('axis-w')&&f.includes('axis-h'),'(1.4.15) HUD features: Whole size / Width / Height too');
+  // Width stretches the door sign's place round its middle, drawn at its whole-size shape; 70-145 %, at most 30 % apart
+  {const r0=D.doorRect(pg.config());tapId('axis-w');pg.adjust(2,1);assert.strictEqual(v3.hudDoorScaleX,105);
+   const r1=D.doorRect(pg.config());assert(r1.w>r0.w&&r1.h===r0.h&&Math.abs((r1.x+r1.w/2)-(r0.x+r0.w/2))<=1,'wider round its middle');assert.strictEqual(r1.iw,r0.w,'drawn at its whole-size width');
+   for(let n=0;n<20;n++)pg.adjust(2,1);assert(v3.hudDoorScaleX<=130,'at most 30 % wider than tall: '+v3.hudDoorScaleX);assert(pg.layoutNote,'and says why');
+   tapId('axis-h');pg.adjust(2,-1);assert.strictEqual(pg.config().hudDoorScaleY,100,'not narrower than 30 % apart');}}
  // the lamp screens have no Position / size button
  page.back();page.selectTab(0);['door','turn','headway','launch'].forEach(o=>{page.open=o;assert(!scr().some(t=>/-layout$/.test(t.id||'')),o+': no Position / size button');});
 }
