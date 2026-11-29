@@ -4,6 +4,10 @@
 // blind spot, door, headway, 0-100 and the navigation in one screen. The M mark is added on the layout picker.
 const assert=require('assert'),path=require('path'),D=require('../../apps/cluster_redline/display-config');
 // the preview marker
+// (1.4.1 fix) through the settings' normalisation too, as the worker and the outputs read it (1.3.109-1.4.0 dropped it)
+{const {settings}=require('../../apps/cluster_redline/policy'),at=Date.now();
+ for(const v of ['hud:@'+at+'~on','hud:@'+at+'~all','hud:Turn@'+at+'~all','nav:Text@'+at+'~on','hud:Turn@'+at,'cluster:@'+at+'~all']){const c=settings({layoutPreview:v});assert.strictEqual(c.layoutPreview,v,'kept: '+v);assert(D.layoutPreview(c,at),'read: '+v);}
+ for(const v of ['hud:@'+at,'hud:Turn@'+at+'~x','map:Turn@'+at])assert.strictEqual(settings({layoutPreview:v}).layoutPreview,'','dropped: '+v);}
 {const at=Date.now();
  assert.deepStrictEqual(D.layoutPreview({layoutPreview:'hud:@'+at+'~on'},at),{display:'hud',tab:'hud',part:'',mode:'on'});
  assert.strictEqual(D.layoutPreview({layoutPreview:'hud:@'+at},at),null,'no part and no mode: nothing');
@@ -21,7 +25,7 @@ if(process.argv[2]){
  page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');
  tap('place-on');assert(/^hud:@\d+~on$/.test(vals.layoutPreview),vals.layoutPreview);tap('place-all');assert(/~all$/.test(vals.layoutPreview));
  // HUD features: fourteen parts, the preview kept while moving one
- tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,14);assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
+ tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,15,'with the traffic light (1.4.1)');assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
  const i=page.layoutParts().findIndex(p=>p.key==='Headway');page.selectLayoutPart(i,true);page.adjust(0,1);assert.strictEqual(vals.hudHeadwayOffsetX,10);
  const j=page.layoutParts().findIndex(p=>p.key==='Text');page.selectLayoutPart(j,true);assert(/^nav:Text@/.test(vals.layoutPreview),'a navigation part is previewed as navigation');page.adjust(1,1);assert.strictEqual(vals.hudTextOffsetY,D.defaults.hudTextOffsetY+10);
  for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520,'inside the screen');

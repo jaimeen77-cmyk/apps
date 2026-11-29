@@ -2,6 +2,23 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.1 (the HUD traffic light; the stock ACC given its place; redline-lead 0.10.0)
+
+- **New: traffic light on the HUD** (HUD lamps → Traffic light, **on by default**), under the lead-car headway (moved in HUD position / size → HUD features).
+  - **The colour the front camera sees:** a Korean three-lamp light, red, yellow or green, from the lead-car helper (**redline-lead 0.10.0**: TrafficLightRecognitionFrontCameraLegacy, read only).
+    - The colour codes come from another developer's drives on a G20 in Korea: 0 red, 2 green, 3 yellow.
+    - A new colour is taken once it has held 0.3 s, and the last one is kept 1.5 s (a junction's lights come in turn).
+    - The car's camera does not report arrows, so none is shown.
+  - **Green light alert** (on by default): stopped at a red light for 2 s or more, the light turns green, and the car has not moved off a second later: **Go** under the light, until it moves (5 km/h) or 6 s have passed.
+  - **A light ahead from the public list** (공공데이터포털 전국신호등표준데이터) when the camera sees none: a grey light with the distance, from 300 m. Vehicle lights only, the heads at one junction as one place (13 403 places).
+    - The portal's download stops at 50 000 rows: Gyeonggi, Gyeongbuk, Jeonbuk, Chungnam and others are in; Busan, Daegu, Incheon, Daejeon and Ulsan are not, and Seoul only in part.
+- **The stock ACC given its place on the HUD** (Lead-car headway → **Give way to the stock ACC**, on by default). While the car's cruise control shows:
+  - the HUD parts over the stock ACC's place (the middle, where the lane picture and the headway are by default) are hidden;
+  - a part moved elsewhere keeps showing;
+  - the stock HUD is no longer covered (the Waze hiding paused).
+- **Fix: the Position / size menu's previews showed nothing** (a user's report, 1.3.109-1.4.0). The settings' normalisation dropped the preview marker's new form (no part, "~on" / "~all"); with either preview chosen, moving a part showed nothing either. Now on the HUD: Preview screens set shows the parts switched on, Preview all screens all of them (10 layers on the host's check).
+- **Turn signals and blind spot signs centred** on the HUD, a little wider apart: beside the headway and the traffic light instead of over the headway's figures. A part already moved keeps its offset.
+
 ## Cluster Redline 1.4.0 (CPU check of 1.3.98-1.3.109; redline-lead 0.9.1)
 
 1.4.0 gathers 1.3.98-1.3.109 (Position / size in Basic, the HUD layouts centred, fewer false warnings, the QR logs and the car's service list) with this check.
