@@ -83,6 +83,8 @@ const KO={
  'Redline shown (not seen if the car turned to its Assist view)':'레드라인 표시 중(차가 어시스트 뷰로 바꾸면 안 보임)',
  'Do not yield: Redline keeps its place, but a car that turns the cluster\'s centre to its Assist view with ACC on shows that instead.':'양보 안 함: 레드라인은 자리를 지키지만, ACC가 켜질 때 차가 계기판 가운데를 어시스트 뷰로 바꾸면 그 화면이 나옵니다.',
  'Redline is then not seen whatever this says: in the car\'s settings, keep the cluster\'s centre on the map (no Assist view on its own).':'그때는 이 설정과 상관없이 레드라인이 안 보입니다. 차 설정에서 계기판 가운데를 지도로 두고 어시스트 뷰 자동 표시를 꺼 주세요.',
+ // (1.4.13) the G-G trail's G now, an element of its own
+ 'G now':'G 지금',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}

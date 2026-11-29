@@ -428,18 +428,19 @@ function drawCar(cv,f,h){
   for(let i=0;i<n;i++){const v=(i+0.5)/n*max,on=v<=r,col=v>=f.redline?h.P.high:v>=f.cue.from?h.P.mid:lo,fl=on&&q.flash;
    cv.fillRect(CAR.x+i*pitch+1,346,pitch-3,14,fl?(q.on?h.P.flash:C.off):on?col:v>=f.redline?C.redDim:C.off);}
  }
- if(want(f,'gear')){cv.text(language()==='ko'?'기어':'GEAR',128,92,24,dm.sport?main:C.dim,{align:'center',font:'bold',literal:true});cv.text(h.gearText(d),128,246,150,C.text,{align:'center',font:h.gearFont(f.opts)});}
+ if(want(f,'gear')){cv.text(language()==='ko'?'기어':'GEAR',128,92,32,dm.sport?main:C.dim,{align:'center',font:'bold',literal:true});cv.text(h.gearText(d),128,246,150,C.text,{align:'center',font:h.gearFont(f.opts)});}
  if(want(f,'mode')){if(f.mode)cv.text(f.mode,196,128,34,C.accent,{font:'bold'});
   // the drive mode spelt out under the rpm, in its colour
   if(dm.word)cv.text(dm.word,960,270,dm.sport?36:28,main,{align:'center',font:'bold',literal:true,spacing:dm.sport?3:1});}
  if(want(f,'rpm')){cv.text(rpmText(d),960,176,64,q.flash&&q.on?h.P.flash:dm.sport?main:C.text,{align:'center',font:'bold'});cv.text('rpm',960,214,24,C.dim,{align:'center',font:'bold',literal:true});}
  if(want(f,'gmeter')){const cx=128,cy=416;ring(cv,cx,cy,54,3,'#2a3039');ring(cv,cx,cy,27,2,'#1f252d');cv.line(cx-54,cy,cx+54,cy,2,'#1f252d');cv.line(cx,cy-54,cx,cy+54,2,'#1f252d');
   const lat=isNum(g.lat)?clamp(g.lat,-1.2,1.2):0,lon=isNum(g.long)?clamp(g.long,-1.2,1.2):0;cv.circle(cx+lat*48,cy-lon*48,9,'#ffd522');
-  cv.text(isNum(g.total)?g.total.toFixed(2)+' G':'-- G',cx,346,26,'#ffd522',{align:'center',font:'bold'});}
+  cv.text(isNum(g.total)?g.total.toFixed(2)+' G':'-- G',cx,344,38,'#ffd522',{align:'center',font:'bold'});}
  const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=250,w=(1068-x0)/n;
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const mid=x0+w*(i+0.5);
-  cv.text(it.label,mid,404,24,C.dim,{align:'center',font:'bold'});
-  cv.text(it.value,mid,gauges?446:458,gauges?42:50,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'center',font:'bold'});
+  // (1.4.13, the user: too small to read) larger label and figures
+  cv.text(it.label,mid,400,36,C.dim,{align:'center',font:'bold'});
+  cv.text(it.value,mid,gauges?450:468,gauges?56:68,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'center',font:'bold'});
   if(gauges&&gb(it)){if(isTemp(it))thermo(cv,mid-150,464,300,10,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});else slants(cv,mid-150,458,300,14,16,6,it.frac,(k,m)=>k>=m-3?h.P.high:h.P.low,null,3);}}
 }
 // Calm clock (1.3.71): the time, big and thin, its date under it, then up to four readouts in quiet figures; the gear,
@@ -459,15 +460,16 @@ function drawCalm(cv,f,h){
   // (1.3.104, the user: too thin to read) the bold face, drawn a little apart a few times to be thicker still
   for(let dx=-2;dx<=2;dx+=1)for(let dy=-1;dy<=1;dy+=1)cv.text(hh,cx+dx,250+dy,150,T.text,{align:'center',font:'bold',literal:true});
   const date=c.mo?(ko?c.mo+'월 '+c.day+'일 '+WEEK_KO[c.wd]+'요일':WEEK_EN[c.wd]+' '+c.day+' '+MON_EN[c.mo-1]):'';
-  if(date)cv.text(date,cx,294,24,T.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'gear'))cv.text(h.gearText(d),cx-200,64,30,T.dim,{align:'center',font:'bold',literal:true});
- if(want(f,'speed')){if(cv.reserve)cv.reserve(cx-70,40,140,30);if(isNum(f.speed))cv.text(f.speed+' km/h',cx,64,22,T.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(cx+130,44,140,26);if(dm.word)cv.text(dm.word,cx+200,64,18,T.dim,{align:'center',font:'bold',literal:true,spacing:1});}
+  if(date)cv.text(date,cx,298,30,T.dim,{align:'center',font:'bold',literal:true});}
+ // (1.4.13, the user: the gear, the drive mode and the readouts too small) larger, the gear brighter
+ if(want(f,'gear'))cv.text(h.gearText(d),cx-230,74,64,T.text,{align:'center',font:'bold',literal:true});
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(cx-110,30,220,50);if(isNum(f.speed))cv.text(f.speed+' km/h',cx,72,40,T.dim,{align:'center',font:'bold',literal:true});}
+ if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(cx+130,36,200,46);if(dm.word)cv.text(dm.word,cx+230,72,38,T.dim,{align:'center',font:'bold',literal:true,spacing:1});}
  const list=f.readouts||[],n=Math.min(4,list.length);
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const x=cx+(i-(n-1)/2)*(n>3?150:190);
   cv.line(x-70,320,x+70,320,1.5,T.rule);   // a short rule over each (each readout moves on its own)
-  cv.text(it.value,x,372,34,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
-  cv.text(it.label,x,400,17,T.dim,{align:'center',font:'bold',literal:true});}
+  cv.text(it.value,x,382,56,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
+  cv.text(it.label,x,420,32,T.dim,{align:'center',font:'bold',literal:true});}
 }
 // Retro VU meters (1.3.72, cluster): two lit cream meters as on a hi-fi amplifier, the rpm and the first readout
 // (boost, torque ... as chosen; without one the rpm meter alone, centred), the drive mode, the gear and the clock under
@@ -482,14 +484,14 @@ function vuMeter(cv,x,y,frac,redFrac,labels,title,unit,value,lit){
  cv.arc(cx,cy,R-2,R+2,a0,A(redFrac),VU.ink);cv.arc(cx,cy,R-2,R+6,A(redFrac),a1,VU.red);
  const n=labels.length-1;
  for(let i=0;i<=n*2;i++){const t=i/(n*2),a=A(t),red=t>=redFrac-1e-6,p1=P(cx,cy,R,a),p2=P(cx,cy,R+(i%2?10:18),a);cv.line(p1[0],p1[1],p2[0],p2[1],2,red?VU.red:VU.ink);
-  if(i%2===0){const p=P(cx,cy,R+34,a);cv.text(labels[i/2],p[0],p[1]+6,17,red?VU.red:VU.ink,{align:'center',font:'num',literal:true});}}
- cv.text(title,cx,y+h*0.62,28,VU.ink,{align:'center',font:'bold',literal:true,spacing:4});
- cv.text(unit,cx,y+h*0.62+24,15,VU.ink2,{align:'center',font:'bold',literal:true});
- if(value)cv.text(value,x+30,y+h-22,18,VU.ink2,{font:'num',literal:true});
+  if(i%2===0){const p=P(cx,cy,R+34,a);cv.text(labels[i/2],p[0],p[1]+9,28,red?VU.red:VU.ink,{align:'center',font:'num',literal:true});}}
+ cv.text(title,cx,y+h*0.62,36,VU.ink,{align:'center',font:'bold',literal:true,spacing:4});
+ cv.text(unit,cx,y+h*0.62+30,26,VU.ink2,{align:'center',font:'bold',literal:true});
+ if(value)cv.text(value,x+26,y+h-16,42,VU.ink2,{font:'num',literal:true});
  const a=A(frac),tip=P(cx,cy,R+12,a),base=P(cx,cy,18,a),hot=frac>=redFrac;
  cv.line(base[0],base[1],tip[0],tip[1],3,hot?VU.red:'#1b140c');if(hot){const t1=P(cx,cy,R-14,a);cv.line(t1[0],t1[1],tip[0],tip[1],5,VU.hot);}
  cv.circle(cx,cy,14,'#1b140c');cv.circle(cx,cy,6,VU.ink2);
- cv.circle(x+w-30,y+28,8,lit?'#ff3a24':VU.lamp);cv.text(language()==='ko'?'피크':'PEAK',x+w-48,y+33,12,VU.ink2,{align:'right',font:'bold',literal:true});
+ cv.circle(x+w-30,y+28,8,lit?'#ff3a24':VU.lamp);cv.text(language()==='ko'?'피크':'PEAK',x+w-44,y+35,20,VU.ink2,{align:'right',font:'bold',literal:true});
 }
 function drawVu(cv,f,h){
  const d=f.d,max=f.max,q=cue(f),list=f.readouts||[],it=list[0],two=!!it,ko=language()==='ko';
@@ -498,9 +500,10 @@ function drawVu(cv,f,h){
  if(two&&want(f,'readA')){const lo=isNum(it.lo)?it.lo:0,hi=isNum(it.hi)?it.hi:1,labels=[];
   for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5;labels.push(Math.abs(hi-lo)>=20?String(Math.round(v)):v.toFixed(1));}
   vuMeter(cv,578,70,isNum(it.frac)?it.frac:0,0.8,labels,it.label,it.unit||'',it.value,isNum(it.frac)&&it.frac>=0.8);}
- if(want(f,'gear')){if(cv.reserve)cv.reserve(504,396,80,52);cv.text(h.gearText(d),544,440,44,VU.face,{align:'center',font:'num',literal:true});}
- if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(350,414,140,30);if(dm.word)cv.text(dm.word,420,436,20,VU.under,{align:'center',font:'bold',literal:true,spacing:3});}
- if(want(f,'clock')&&f.clock){if(cv.reserve)cv.reserve(610,414,120,30);cv.text(String(f.clock.h).padStart(2,'0')+':'+String(f.clock.m).padStart(2,'0'),668,436,22,VU.under,{align:'center',font:'num',literal:true});}
+ // (1.4.13, the user: the row under the meters too small) the gear, the drive mode and the clock larger
+ if(want(f,'gear')){if(cv.reserve)cv.reserve(480,376,128,94);cv.text(h.gearText(d),544,458,88,VU.face,{align:'center',font:'num',literal:true});}
+ if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(230,396,250,62);if(dm.word)cv.text(dm.word,355,450,52,VU.under,{align:'center',font:'bold',literal:true,spacing:3});}
+ if(want(f,'clock')&&f.clock){if(cv.reserve)cv.reserve(610,396,240,62);cv.text(String(f.clock.h).padStart(2,'0')+':'+String(f.clock.m).padStart(2,'0'),730,450,54,VU.under,{align:'center',font:'num',literal:true});}
 }
 // Navigation focus (1.3.72, cluster): the turn big in the middle (the HUD's own arrows, three times their size), its
 // distance and description over it, the lanes and the turn after it under it; a small rpm ring on the left, the gear
@@ -510,45 +513,51 @@ const TURN_KO={LEFT:'좌회전',RIGHT:'우회전',SLIGHT_LEFT:'왼쪽 방향',SL
 function navArrow(cv,state,x,y,s,color,small){const N=require('./nav-draw'),m=p=>[x+p[0]*s,y+p[1]*s];
  return N.arrow({art:(n,ax,ay,w,h,o)=>require('./hud-art').paint(cv,n,x+ax*s,y+ay*s,w*s,h*s,o),arc:(ax,ay,r0,r1,a0,a1,c,o)=>cv.arc(x+ax*s,y+ay*s,r0*s,r1*s,a0,a1,c,o),polyline:(pts,w,c)=>cv.polyline(pts.map(m),w*s,c),quad:(pts,c)=>cv.quad(pts.map(m),c),text:(t,tx,ty,size,c,o)=>cv.text(t,x+tx*s,y+ty*s,size*s,c,Object.assign({literal:true},o))},state,color,small);}
 function drawNavFocus(cv,f,h){
- const d=f.d,n=f.nav,ko=language()==='ko',max=f.max;
- if(want(f,'nav')){if(cv.reserve)cv.reserve(290,30,508,440);
-  if(n){let size=72;while(size>36&&cv.textWidth(n.distanceText,size,{font:'num',literal:true})>480)size--;
-   cv.text(n.distanceText||'',544,112,size,NF.text,{align:'center',font:'num',literal:true});
+ // (1.4.13, the user: the gear, the rpm and the guidance too small, too far apart) the three drawn closer to the middle
+ // and larger: the rpm ring at x 236, the guidance 344-744, the speed and the gear at x 860
+ const d=f.d,n=f.nav,ko=language()==='ko',max=f.max,L=236,M=544,Rx=860;
+ if(want(f,'nav')){if(cv.reserve)cv.reserve(344,24,400,452);
+  if(n){let size=92;while(size>40&&cv.textWidth(n.distanceText,size,{font:'num',literal:true})>396)size--;
+   cv.text(n.distanceText||'',M,110,size,NF.text,{align:'center',font:'num',literal:true});
    const hw=/^HIGHWAY_(IN|OUT)/.exec(n.branchType||''),desc=(hw?(hw[1]==='OUT'?(ko?'고속도로 진출':'Highway exit'):(ko?'고속도로 진입':'Highway entry'))+(n.description?' · ':''):'')+(n.description||'');
-   let line=desc;while(line.length>2&&cv.textWidth(line,26,{font:'bold',literal:true})>500)line=line.slice(0,-2);
-   if(line)cv.text(line,544,152,26,NF.dim,{align:'center',font:'bold',literal:true});
-   const s=n.lanes&&n.lanes.length?1.55:1.9,turn=hw&&n.arrowStyle==='drawn'?{maneuver:/LEFT/.test(n.branchType)?'SLIGHT_LEFT':/RIGHT/.test(n.branchType)?'SLIGHT_RIGHT':'STRAIGHT_ON',arrowStyle:'drawn'}:n;
-   if(!navArrow(cv,turn,544-52*s,168,s,NF.blue))navArrow(cv,{maneuver:'STRAIGHT_ON',arrowStyle:n.arrowStyle},544-52*s,168,s,NF.blue);
-   if(n.lanes&&n.lanes.length){const k=n.lanes.length,bw=Math.min(80,400/k-12),x0=544-(k*(bw+12)-12)/2;
-    n.lanes.forEach((l,i)=>{const x=x0+i*(bw+12);rrect(cv,x,364,bw,58,8,l.on?NF.laneOn:NF.lane);navArrow(cv,{maneuver:l.d,arrowStyle:n.arrowStyle},x+bw/2-52*0.42,368,0.42,l.on?NF.blue:NF.dim,true);});}
-   if(n.then){const w=ko?(TURN_KO[n.then.maneuver]||'안내'):String(n.then.maneuver).toLowerCase().replace(/_/g,' ');cv.text((ko?'그다음 ':'Then ')+w+(isNum(n.then.gap)?' '+n.then.gap+' m':''),544,458,20,NF.dim,{align:'center',font:'bold',literal:true});}}
-  else{cv.text(isNum(f.speed)?String(f.speed):'--',544,290,140,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',544,330,24,NF.dim,{align:'center',font:'bold',literal:true});
-   cv.text(ko?'길안내 없음':'No route guidance',544,400,18,NF.dim,{align:'center',font:'bold',literal:true});}}
- if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,A=v=>-130+260*clamp(v/max,0,1),q=cue(f);if(cv.reserve)cv.reserve(40,150,220,220);
-  cv.arc(150,260,96,104,-130,130,NF.ring);cv.arc(150,260,96,104,A(f.redline),130,'#3a1416');if(r>0)cv.arc(150,260,96,104,-130,A(r),r>=f.redline||q.flash&&q.on?'#ff4a3a':NF.blue);
-  cv.text(rpmText(d),150,270,34,NF.text,{align:'center',font:'num',literal:true});cv.text('rpm',150,296,16,NF.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'speed')){if(cv.reserve)cv.reserve(860,212,160,100);if(n){cv.text(isNum(f.speed)?String(f.speed):'--',938,272,64,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',938,302,18,NF.dim,{align:'center',font:'bold',literal:true});}}
- if(want(f,'gear'))cv.text(h.gearText(d),938,180,40,NF.dim,{align:'center',font:'num',literal:true});
+   let line=desc;while(line.length>2&&cv.textWidth(line,42,{font:'bold',literal:true})>396)line=line.slice(0,-2);
+   if(line)cv.text(line,M,158,42,NF.dim,{align:'center',font:'bold',literal:true});
+   const s=n.lanes&&n.lanes.length?1.75:2.15,turn=hw&&n.arrowStyle==='drawn'?{maneuver:/LEFT/.test(n.branchType)?'SLIGHT_LEFT':/RIGHT/.test(n.branchType)?'SLIGHT_RIGHT':'STRAIGHT_ON',arrowStyle:'drawn'}:n;
+   if(!navArrow(cv,turn,M-52*s,166,s,NF.blue))navArrow(cv,{maneuver:'STRAIGHT_ON',arrowStyle:n.arrowStyle},M-52*s,166,s,NF.blue);
+   if(n.lanes&&n.lanes.length){const k=n.lanes.length,bw=Math.min(88,396/k-10),x0=M-(k*(bw+10)-10)/2;
+    n.lanes.forEach((l,i)=>{const x=x0+i*(bw+10);rrect(cv,x,358,bw,66,8,l.on?NF.laneOn:NF.lane);navArrow(cv,{maneuver:l.d,arrowStyle:n.arrowStyle},x+bw/2-52*0.5,362,0.5,l.on?NF.blue:NF.dim,true);});}
+   if(n.then){const w=ko?(TURN_KO[n.then.maneuver]||'안내'):String(n.then.maneuver).toLowerCase().replace(/_/g,' ');cv.text((ko?'그다음 ':'Then ')+w+(isNum(n.then.gap)?' '+n.then.gap+' m':''),M,466,40,NF.dim,{align:'center',font:'bold',literal:true});}}
+  else{cv.text(isNum(f.speed)?String(f.speed):'--',M,290,150,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',M,340,40,NF.dim,{align:'center',font:'bold',literal:true});
+   cv.text(ko?'길안내 없음':'No route guidance',M,410,36,NF.dim,{align:'center',font:'bold',literal:true});}}
+ if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,A=v=>-130+260*clamp(v/max,0,1),q=cue(f);if(cv.reserve)cv.reserve(L-118,132,236,236);
+  cv.arc(L,250,104,114,-130,130,NF.ring);cv.arc(L,250,104,114,A(f.redline),130,'#3a1416');if(r>0)cv.arc(L,250,104,114,-130,A(r),r>=f.redline||q.flash&&q.on?'#ff4a3a':NF.blue);
+  cv.text(rpmText(d),L,270,66,NF.text,{align:'center',font:'num',literal:true});cv.text('rpm',L,310,38,NF.dim,{align:'center',font:'bold',literal:true});}
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(Rx-110,206,220,140);if(n){cv.text(isNum(f.speed)?String(f.speed):'--',Rx,292,104,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',Rx,334,40,NF.dim,{align:'center',font:'bold',literal:true});}}
+ if(want(f,'gear'))cv.text(h.gearText(d),Rx,190,104,NF.text,{align:'center',font:'num',literal:true});
 }
 // G-G trail (1.3.72): the sideways and forward G of the last 2.5 s left as a fading tail over rings at 0.4, 0.8 and 1.2 G,
 // so a corner draws its shape; this drive's highest left, right and braking G under it, the G now on the right. Around
 // it the rpm as a ring of segments (amber, then yellow and red towards the shift point); the gear and speed on the left.
 function drawGg(cv,f,h){
- const d=f.d,max=f.max,cx=544,cy=232,R=170,hud=f.display!=='cluster',A='#ff7a2a',T='#eef3f8',DM=hud?'#aab6c4':'#6f7b88',LN=hud?'#5b6672':'#232b34',g=f.gg||{trail:[],peaks:{left:0,right:0,brake:0}},ko=language()==='ko',q=cue(f);
- if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,t=r/max,red=f.redline/max;if(cv.reserve)cv.reserve(cx-R-40,cy-R-40,2*R+80,2*R+80);
-  cv.arc(cx,cy,R+22,R+34,-135,135,hud?'#3a434d':'#171d24');
-  for(let i=0;i<54;i++){const a0=-135+i*5,u=i/54;if(u<t){const c=u>=red||q.flash&&q.on?'#ff3a2a':u>red-0.15?'#ffd21a':A;cv.arc(cx,cy,R+22,R+34,a0,a0+4,c);}}}
- if(want(f,'gmeter')){if(cv.reserve)cv.reserve(cx-R,cy-R,2*R,2*R+54);
+ // (1.4.13, the user) the G-G picture larger; the gear larger and next to it; the G now an element of its own (moved and
+ // sized apart); every small figure larger
+ const d=f.d,max=f.max,cx=544,cy=224,R=188,hud=f.display!=='cluster',A='#ff7a2a',T='#eef3f8',DM=hud?'#aab6c4':'#8a96a4',LN=hud?'#5b6672':'#232b34',g=f.gg||{trail:[],peaks:{left:0,right:0,brake:0}},ko=language()==='ko',q=cue(f);
+ if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,t=r/max,red=f.redline/max;if(cv.reserve)cv.reserve(cx-R-36,cy-R-36,2*R+72,2*R+72);
+  cv.arc(cx,cy,R+20,R+32,-135,135,hud?'#3a434d':'#171d24');
+  for(let i=0;i<54;i++){const a0=-135+i*5,u=i/54;if(u<t){const c=u>=red||q.flash&&q.on?'#ff3a2a':u>red-0.15?'#ffd21a':A;cv.arc(cx,cy,R+20,R+32,a0,a0+4,c);}}}
+ const lat=isNum(f.g.lat)?f.g.lat:0,lon=isNum(f.g.long)?f.g.long:0;
+ if(want(f,'gmeter')){if(cv.reserve)cv.reserve(cx-R,cy-R,2*R,2*R+60);
   [1,2/3,1/3].forEach(k=>cv.arc(cx,cy,R*k-1,R*k+1,0,360,LN));cv.line(cx-R,cy,cx+R,cy,1.5,LN);cv.line(cx,cy-R,cx,cy+R,1.5,LN);
-  ['0.4','0.8','1.2'].forEach((l,i)=>cv.text(l+' G',cx+R*(i+1)/3+4,cy-6,13,DM,{font:'num',literal:true}));
+  ['0.4','0.8','1.2'].forEach((l,i)=>cv.text(l+' G',cx+R*(i+1)/3+4,cy-8,30,DM,{font:'num',literal:true}));
   const P=p=>[cx+clamp(p[0],-1.2,1.2)*R/1.2,cy-clamp(p[1],-1.2,1.2)*R/1.2],tr=g.trail,n=tr.length;
   for(let i=1;i<n;i++){const a=P(tr[i-1]),b=P(tr[i]);cv.line(a[0],a[1],b[0],b[1],2+5*i/n,fade(A,0.15+0.85*i/n));}
-  const lat=isNum(f.g.lat)?f.g.lat:0,lon=isNum(f.g.long)?f.g.long:0,p=P([lat,lon]);cv.circle(p[0],p[1],12,'#ffd21a');cv.circle(p[0],p[1],5,hud?'#000':'#06080b');
-  const pk=g.peaks;cv.text((ko?'최고 좌 ':'Max L ')+pk.left.toFixed(2)+(ko?' · 우 ':' · R ')+pk.right.toFixed(2)+(ko?' · 제동 ':' · brake ')+pk.brake.toFixed(2),cx,cy+R+46,18,DM,{align:'center',font:'bold',literal:true});
-  const now=isNum(f.g.total)?f.g.total:Math.hypot(lat,lon);cv.text(now.toFixed(2),938,240,72,'#ffd21a',{align:'center',font:'num',literal:true});cv.text(ko?'G 지금':'G now',938,276,20,DM,{align:'center',font:'bold',literal:true});}
- if(want(f,'gear'))cv.text(h.gearText(d),150,240,110,T,{align:'center',font:'num',literal:true});
- if(want(f,'speed')){if(cv.reserve)cv.reserve(80,266,140,32);if(isNum(f.speed))cv.text(f.speed+' km/h',150,290,24,DM,{align:'center',font:'num',literal:true});}
- if(want(f,'rpm'))cv.text(rpmText(d)+' rpm',938,330,24,DM,{align:'center',font:'num',literal:true});
+  const p=P([lat,lon]);cv.circle(p[0],p[1],13,'#ffd21a');cv.circle(p[0],p[1],5,hud?'#000':'#06080b');
+  const pk=g.peaks;cv.text((ko?'최고 좌 ':'Max L ')+pk.left.toFixed(2)+(ko?' · 우 ':' · R ')+pk.right.toFixed(2)+(ko?' · 제동 ':' · brake ')+pk.brake.toFixed(2),cx,cy+R+50,40,DM,{align:'center',font:'bold',literal:true});}
+ if(want(f,'gnow')){const now=isNum(f.g.total)?f.g.total:Math.hypot(lat,lon);if(cv.reserve)cv.reserve(836,120,228,190);
+  cv.text(now.toFixed(2),950,244,124,'#ffd21a',{align:'center',font:'num',literal:true});cv.text(ko?'G 지금':'G now',950,298,44,DM,{align:'center',font:'bold',literal:true});}
+ if(want(f,'gear'))cv.text(h.gearText(d),226,254,200,T,{align:'center',font:'num',literal:true});
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(120,280,212,56);if(isNum(f.speed))cv.text(f.speed+' km/h',226,318,48,DM,{align:'center',font:'num',literal:true});}
+ if(want(f,'rpm'))cv.text(rpmText(d)+' rpm',950,362,52,DM,{align:'center',font:'num',literal:true});
 }
 const DRAW={vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.

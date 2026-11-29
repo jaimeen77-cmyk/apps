@@ -105,8 +105,8 @@ const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[[
 // 1.3.100: cut-in and pedestrian / cyclist warnings on the lane picture (road-alerts.js), on by default
 const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type:'choice',options:[['on',tr('On')],['off',tr('Off')]]};
 // 1.3.100: QR log collection: both logs to a phone (the helper's page), the warning recording, Save a miss, Delete logs
-// (1.3.109) Position / size: every size 50-150 %
-const SIZE_LO=50,SIZE_HI=150,RATIO=1.3;
+// (1.3.109) Position / size: every size 50-150 % (1.4.13: 50-200 %)
+const SIZE_LO=50,SIZE_HI=200,RATIO=1.3;
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 // (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Waze)
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
@@ -1090,13 +1090,13 @@ class SettingsPage{
    const values=parts.map(p=>{const prefix=this.layoutPrefix(p),w=cfg[prefix+'WidthScale'],h=cfg[prefix+'HeightScale'];return {prefix,w,h,lo:Math.max(Math.min(0,SIZE_LO-w),Math.min(0,SIZE_LO-h),Math.min(0,Math.ceil((Math.max(w-RATIO*h,h-RATIO*w)/(RATIO-1)-1e-7)/5)*5)),hi:Math.min(Math.max(0,SIZE_HI-w),Math.max(0,SIZE_HI-h))};});
    const step=Math.max(...values.map(v=>v.lo),Math.min(delta*5,...values.map(v=>v.hi)));if(!step)return;
    const changes=this.previewRefresh();values.forEach(v=>{changes[v.prefix+'WidthScale']=v.w+step;changes[v.prefix+'HeightScale']=v.h+step;});
-   if(step>0&&this.wouldLeave(cfg,parts,changes))return;
+   if(step>0&&(this.wouldLeave(cfg,parts,changes)||this.rlDrifts(cfg,parts,changes)))return;
    if(this.rlUnchanged(cfg,parts,changes))return;this.setValues(changes);this.changed();return;
   }
   const edits=parts.map(p=>{
    const prefix=this.layoutPrefix(p),key=param<2?prefix+(param?'OffsetY':'OffsetX'):nav?p.scale:prefix+(param===2?'WidthScale':'HeightScale');
    let lo=param<2?-1000:SIZE_LO,hi=param<2?1000:SIZE_HI;
-   // (1.3.109) 50-150 %: a size already outside it (set before) moves only back towards it
+   // (1.3.109) 50-150 % (1.4.13: 50-200 %): a size already outside it (set before) moves only back towards it
    if(param>=2){lo=Math.min(lo,cfg[key]);hi=Math.max(hi,cfg[key]);}
    // width and height differ by 30 % at most
    if(!nav&&param>=2){const other=cfg[prefix+(param===2?'HeightScale':'WidthScale')],v=cfg[key];lo=Math.max(lo,Math.min(v,Math.ceil(other/RATIO/5)*5));hi=Math.min(hi,Math.max(v,Math.floor(other*RATIO/5)*5));}
@@ -1114,10 +1114,14 @@ class SettingsPage{
    let v=step,n=0;while(at(v)===now&&n<200&&edits.some(e=>e.value+v>e.lo&&e.value+v<e.hi)){v+=step;n++;}
    if(at(v)===now)return;edits.forEach(e=>{changes[e.key]=Math.max(e.lo,Math.min(e.hi,e.value+v));});
   }
-  if(param>=2&&step>0&&this.wouldLeave(cfg,parts,changes))return;
+  if(param>=2&&step>0&&(this.wouldLeave(cfg,parts,changes)||this.rlDrifts(cfg,parts,changes)))return;
   if(param>=2&&this.rlUnchanged(cfg,parts,changes))return;
   this.setValues(changes);this.changed();
  }
+ // (1.4.13, the user's bug: a part grown in Position / size moved left or right) a Redline layout or one of its elements
+ // grows about its centre; one that would only grow by being pushed aside (held at the screen's edge) stops growing
+ rlDrifts(cfg,parts,changes){if(this.rectKind()||!RL.active(cfg,this.display())||parts.length!==1)return false;const after=Object.assign({},cfg,changes),p=parts[0];
+  const a=this.rlRect(cfg,p),b=this.rlRect(after,p);if(!a||!b)return false;return Math.abs((b.x+b.w/2)-(a.x+a.w/2))>2||Math.abs((b.y+b.h/2)-(a.y+a.h/2))>2;}
  // A Redline layout already as large as the HUD allows (or held at its edge) does not store a size it cannot show.
  rlUnchanged(cfg,parts,changes){if(this.rectKind()||!RL.active(cfg,this.display()))return false;const after=Object.assign({},cfg,changes);return JSON.stringify(parts.map(p=>this.rlRect(cfg,p)))===JSON.stringify(parts.map(p=>this.rlRect(after,p)));}
  partBase(cfg,p){
@@ -1137,8 +1141,9 @@ class SettingsPage{
   const f=Math.max(lo,Math.min(hi,(lead.w+5*delta)/lead.w));if(Math.abs(f-1)<1e-6)return;
   const changes=this.previewRefresh(),fit=(v,n)=>Math.max(Math.min(SIZE_LO,v),Math.min(Math.max(SIZE_HI,v),n));
   items.forEach(i=>{changes[i.prefix+'WidthScale']=fit(i.w,Math.round(i.w*f));changes[i.prefix+'HeightScale']=fit(i.h,Math.round(i.h*f));
-   changes[i.prefix+'OffsetX']=Math.max(-1000,Math.min(1000,Math.round(i.ox+(i.cx-C.x)*(f-1))));changes[i.prefix+'OffsetY']=Math.max(-1000,Math.min(1000,Math.round(i.oy+(i.cy-C.y)*(f-1))));});
-  if(f>1&&this.wouldLeave(cfg,parts,changes))return;
+   // (an offset only when it moves: one part alone grows in place)
+   const nx=Math.max(-1000,Math.min(1000,Math.round(i.ox+(i.cx-C.x)*(f-1)))),ny=Math.max(-1000,Math.min(1000,Math.round(i.oy+(i.cy-C.y)*(f-1))));if(nx!==i.ox)changes[i.prefix+'OffsetX']=nx;if(ny!==i.oy)changes[i.prefix+'OffsetY']=ny;});
+  if(f>1&&(this.wouldLeave(cfg,parts,changes)||this.rlDrifts(cfg,parts,changes)))return;
   this.setValues(changes);this.changed();
  }
  selectAllParts(){const parts=this.layoutParts().filter(p=>!p.uniform),all=parts.every(p=>this.layoutSelected.has(p.key));
