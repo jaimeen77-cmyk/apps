@@ -17,7 +17,7 @@ if(process.argv[2]){
  const {SettingsPage}=require(path.join(dir,'settings-ui')),spec=require(path.join(dir,'kit/app-spec.json'));
  const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
- page.selectTab(3);page.focus=page.keys().indexOf('layout');page.activate();
+ page.selectTab(3);page.openLayout();
  const i=page.layoutParts().findIndex(p=>p.key==='CarAlert');page.selectLayoutPart(i,true);
  for(let n=0;n<80;n++)page.adjust(0,-1);
  const atEdge=vals.hudCarAlertOffsetX,r=D.navRect(page.config(),'CarAlert');assert.strictEqual(r.x,0,'held at the left edge');

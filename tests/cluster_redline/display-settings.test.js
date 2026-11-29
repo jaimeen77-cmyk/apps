@@ -68,7 +68,7 @@ console.log('PASS: four tabs, transactional ordered aux choices, defaults and mi
 
 // Placement sizes describe actual transformed display areas; migration runs once.
 {
- const s=store(),page=new SettingsPage(s);page.selectTab(1);page.activate(page.keys().indexOf('layout'));
+ const s=store(),page=new SettingsPage(s);page.selectTab(1);page.openLayout();
  const labels=[],cv=new Canvas(1600,520),text=cv.text;cv.text=function(v){labels.push(v);return text.apply(this,arguments);};page.draw(cv);
  assert(labels.some(v=>String(v).includes('435 × 59 px')),'HUD RPM region dimensions include global scaling');
  const saved=store({_outputsV:1,_displaySettingsV:2,hudNavOffsetX:0,hudTextOffsetX:0});migrate(saved,saved.values);

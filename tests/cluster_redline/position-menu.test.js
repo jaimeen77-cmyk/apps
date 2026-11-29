@@ -1,0 +1,76 @@
+'use strict';
+// 1.3.109 (the user): every Position / size in one place, Basic → HUD position / size / Cluster position / size.
+// A preview at the top (off / every screen set / every screen), the layout, and (HUD) HUD features: the turn signals,
+// blind spot, door, headway, 0-100 and the navigation in one screen. The M mark is added on the layout picker.
+const assert=require('assert'),path=require('path'),D=require('../../apps/cluster_redline/display-config');
+// the preview marker
+{const at=Date.now();
+ assert.deepStrictEqual(D.layoutPreview({layoutPreview:'hud:@'+at+'~on'},at),{display:'hud',tab:'hud',part:'',mode:'on'});
+ assert.strictEqual(D.layoutPreview({layoutPreview:'hud:@'+at},at),null,'no part and no mode: nothing');
+ assert.strictEqual(D.layoutPreview({layoutPreview:'nav:Lanes@'+at+'~all'},at).mode,'all');
+ const on={display:'hud',part:'',mode:'on'},all={display:'hud',part:'',mode:'all'},part={display:'hud',part:'Door',mode:null},m=(p)=>p==='Door';
+ assert(D.previewShows(on,true,m)&&!D.previewShows(on,false,m),'on: only what is switched on');
+ assert(D.previewShows(all,false,m),'all: everything');assert(D.previewShows(part,false,m),'the part being moved');assert(!D.previewShows(null,true,m));
+ assert(!D.previewShows({display:'cluster',part:'',mode:'all'},true,m),'the cluster menu shows no HUD feature');}
+if(process.argv[2]){
+ const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage,GROUPS}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json'));
+ const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});vals.hudDesign='rl-standard';
+ const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
+ const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};
+ assert.deepStrictEqual(GROUPS[0].slice(-2),['hudPlace','clusterPlace']);[1,2,3].forEach(i=>assert(!GROUPS[i].includes('layout'),'no Position / size row on tab '+i));
+ page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');
+ tap('place-on');assert(/^hud:@\d+~on$/.test(vals.layoutPreview),vals.layoutPreview);tap('place-all');assert(/~all$/.test(vals.layoutPreview));
+ // HUD features: fourteen parts, the preview kept while moving one
+ tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,14);assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
+ const i=page.layoutParts().findIndex(p=>p.key==='Headway');page.selectLayoutPart(i,true);page.adjust(0,1);assert.strictEqual(vals.hudHeadwayOffsetX,10);
+ const j=page.layoutParts().findIndex(p=>p.key==='Text');page.selectLayoutPart(j,true);assert(/^nav:Text@/.test(vals.layoutPreview),'a navigation part is previewed as navigation');page.adjust(1,1);assert.strictEqual(vals.hudTextOffsetY,D.defaults.hudTextOffsetY+10);
+ for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520,'inside the screen');
+ page.back();assert.strictEqual(page.open,'place');assert(/~all$/.test(vals.layoutPreview),'the menu keeps its preview');
+ tap('place-layout');assert(page.layoutParts().some(p=>p.key==='RlGear'),'the HUD layout: the chosen design\'s parts');assert(!scr().some(t=>t.id==='toggle-MMark'),'the M mark is no longer here');
+ page.back();page.back();assert.strictEqual(page.open,null);assert.strictEqual(vals.layoutPreview,'','Back to Basic ends the preview');
+ // leaving the settings screen ends it too
+ page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-on');page.leave();assert.strictEqual(vals.layoutPreview,'');assert.strictEqual(page.open,null);
+ // the cluster menu: the layout only
+ page.focus=page.keys().indexOf('clusterPlace');page.activate();assert(!scr().some(t=>t.id==='place-features'));tap('place-layout');assert.strictEqual(page.display(),'cluster');page.back();page.back();
+ // the M mark on the layout picker
+ page.selectTab(1);page.focus=page.keys().indexOf('design');page.activate();assert.strictEqual(page.open,'rlDesign');const before=!!page.config().hudRlMarkHidden;tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,!before,'the M mark switched on the picker');tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,before);
+
+ // (1.3.110) sizes 50-150 %; a larger size that would leave the HUD is not taken (one part, or the parts together)
+ {const v2={};spec.settings.forEach(x=>{v2[x.key]=x.default;});v2.hudDesign='rl-standard';
+  const pg=new SettingsPage({schema:spec.settings,get:k=>v2[k],set:(k,v)=>{v2[k]=v;},onChange(){}},()=>{},'test');pg.selectTab(0);
+  pg.openLayout('features','Headway');for(let n=0;n<40;n++)pg.adjust(2,1);assert(v2.hudHeadwayScale<=150,'at most 150 %: '+v2.hudHeadwayScale);
+  for(let n=0;n<40;n++)pg.adjust(2,-1);assert.strictEqual(v2.hudHeadwayScale,50,'at least 50 %');
+  // vehicle alerts at the left edge: no larger size that would pass it
+  pg.openLayout('features','CarAlert');for(let n=0;n<80;n++)pg.adjust(0,-1);const x0=v2.hudCarAlertOffsetX,s0=v2.hudCarAlertScale;
+  const raw=()=>D.unclamped(()=>D.navRect(pg.config(),'CarAlert')),past=q=>Math.max(0,-q.x)+Math.max(0,-q.y)+Math.max(0,q.x+q.w-800)+Math.max(0,q.y+q.h-480),o0=past(raw());assert.strictEqual(D.navRect(pg.config(),'CarAlert').x,0,'held at the edge');
+  for(let n=0;n<20;n++)pg.adjust(2,1);assert(past(raw())<=o0+0.5,'no larger size past the edge');assert.strictEqual(v2.hudCarAlertScale,s0,'at the edge it does not grow');
+  pg.adjust(0,1);pg.adjust(0,1);pg.adjust(0,1);pg.adjust(2,1);assert(past(raw())<=0.5,'moved in, it grows only while it fits');void x0;
+  pg.adjust(2,-1);assert(v2.hudCarAlertScale>=50,'smaller always works');
+  // both turn signals together: the pair stops growing when one of them would leave
+  pg.openLayout('features','Turn');for(let n=0;n<60;n++)pg.adjust(0,-1);for(let n=0;n<20;n++)pg.adjust(2,1);
+  {const sc=v2.hudTurnScale;pg.adjust(2,1);assert.strictEqual(v2.hudTurnScale,sc,'the pair held at the edge does not grow');}
+  // a size set before outside 50-150 only moves back towards it
+  v2.hudDoorScale=180;pg.openLayout('features','Door');pg.adjust(2,1);assert.strictEqual(v2.hudDoorScale,180,'no larger');pg.adjust(2,-1);assert.strictEqual(v2.hudDoorScale,175,'smaller works');
+  // a Redline layout element near the HUD's edge
+  pg.openLayout('hud','RlGear');for(let n=0;n<60;n++)pg.adjust(0,-1);const gp=pg.layoutParts().find(p=>p.key==='RlGear'),gpast=()=>{const r=pg.rawRects(pg.config(),gp);return r.rects.reduce((n,q)=>n+Math.max(0,r.area.x-q.x)+Math.max(0,q.x+q.w-r.area.x-r.area.w),0);},g0=gpast(),gs=pg.config().hudRlGearWidthScale;
+  for(let n=0;n<20;n++)pg.adjust(2,1);assert(gpast()<=g0+0.5,'the element does not grow past the HUD\'s edge');assert.strictEqual(pg.config().hudRlGearWidthScale,gs,'held at the edge it does not grow');
+  const gw=pg.config().hudRlGearWidthScale||100;assert(gw>=50&&gw<=150);}
+
+ // (1.3.109) one Size row everywhere: a single part of the default design keeps its shape too
+ {const v3={};spec.settings.forEach(x=>{v3[x.key]=x.default;});v3.hudDesign='own';
+  const pg=new SettingsPage({schema:spec.settings,get:k=>v3[k],set:(k,v)=>{v3[k]=v;},onChange(){}},()=>{},'test');pg.selectTab(0);pg.openLayout('hud','Gear');
+  const ids=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return (cv.targets||[]).map(t=>t.id);})();assert(ids.includes('size-plus0')&&!ids.includes('size-plus1'),'one Size row: '+ids.filter(i=>/^size/.test(i)));
+  pg.adjust(2,1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[105,105],'width and height together');
+  // the tick beside Size: Width or Height alone (the 30 % limit kept), All again
+  const tapId=id=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});const x=cv.targets.find(t=>t.id===id);assert(x,'no '+id);(x.run||x.act)();};
+  tapId('axis-w');pg.adjust(2,1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[110,105],'width only');
+  tapId('axis-h');pg.adjust(2,-1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[110,100],'height only');
+  for(let n=0;n<20;n++)pg.adjust(2,-1);assert(v3.hudGearWidthScale/v3.hudGearHeightScale<=1.3+1e-9,'30 % at most');
+  {v3.hudGearWidthScale=130;v3.hudGearHeightScale=100;tapId('axis-w');pg.adjust(2,1);assert.strictEqual(v3.hudGearWidthScale,130,'not past 30 %');pg.adjust(2,-1);assert.strictEqual(v3.hudGearWidthScale,125,'it only shrinks');}
+  tapId('axis-both');const w0=v3.hudGearWidthScale;pg.adjust(2,1);assert(v3.hudGearWidthScale>w0&&v3.hudGearHeightScale>0);
+  pg.back();pg.openPlace(null);assert.strictEqual(pg.sizeAxis,'both','Whole size again when a screen opens');
+  pg.back();pg.openLayout('features','Door');const f=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return cv.targets.map(t=>t.id);})();assert(!f.includes('axis-w'),'HUD features: Size only');}
+ // the lamp screens have no Position / size button
+ page.back();page.selectTab(0);['door','turn','headway','launch'].forEach(o=>{page.open=o;assert(!scr().some(t=>/-layout$/.test(t.id||'')),o+': no Position / size button');});
+}
+console.log('PASS: Position / size in Basic (HUD / Cluster), preview off / set / all ending with the screen, HUD features in one screen, M mark on the picker');

@@ -45,7 +45,7 @@ info.clearSource(outside,'read_failed');assert.strictEqual(info.diag.outside.res
 const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
 const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}};
 const page=new SettingsPage(store,null,'1.2.4');
-page.selectTab(1);page.activate(page.keys().indexOf('layout'));
+page.selectTab(1);page.openLayout();
 assert(/^hud:RpmGauge@\d+$/.test(values.layoutPreview),'opening Position / size marks the adjusted part');
 const before=values.hudRpmGaugeOffsetX;page.adjust(0,1);assert.strictEqual(values.hudRpmGaugeOffsetX,before+10);
 page.open='layoutPresets';page.saveSlot(1);assert(page.slot(1));page.adjust(0,1);page.adjust(0,1);assert.strictEqual(values.hudRpmGaugeOffsetX,before+30);
@@ -53,11 +53,11 @@ page.loadSlot(1);assert.strictEqual(values.hudRpmGaugeOffsetX,before+10,'load re
 page.loadSlot(2);assert.strictEqual(values.hudRpmGaugeOffsetX,before+10,'an empty slot changes nothing');
 page.resetLayout();assert.strictEqual(values.hudRpmGaugeOffsetX,before+10,'first reset press only arms');page.resetLayout();assert.strictEqual(values.hudRpmGaugeOffsetX,0,'second press resets to defaults');
 assert.strictEqual(values.clusterLayoutSlot1,undefined,'HUD presets never touch cluster slots');
-page.selectTab(3);page.activate(page.keys().indexOf('layout'));const navBefore=values.hudLanesOffsetX;page.selectLayoutPart(2,true);page.adjust(0,1);page.open='layoutPresets';page.saveSlot(3);page.resetLayout();page.resetLayout();
+page.selectTab(3);page.openLayout('features','Lanes');const navBefore=values.hudLanesOffsetX;page.adjust(0,1);page.open='layoutPresets';page.saveSlot(3);page.resetLayout();page.resetLayout();
 assert.strictEqual(values.hudLanesOffsetX,D.defaults.hudLanesOffsetX);page.loadSlot(3);assert.strictEqual(values.hudLanesOffsetX,navBefore+10);
 assert(/^nav:Lanes@\d+$/.test(values.layoutPreview));page.back();page.back();assert.strictEqual(values.layoutPreview,'','leaving Position / size ends the preview');
 // Every new screen is Korean in the Korean edition.
-if(getLanguage()==='ko'){const english=[];page.selectTab(1);page.activate(page.keys().indexOf('layout'));page.open='layoutPresets';
+if(getLanguage()==='ko'){const english=[];page.selectTab(1);page.openLayout();page.open='layoutPresets';
  for(const draw of [()=>page.draw(new Canvas(1600,520)),()=>{page.open='layout';page.draw(new Canvas(1600,520));}]){
   const cv=new Canvas(1600,520),text=cv.text;cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);if(/[A-Za-z]{3,}/.test(shown.replace(/\b(HUD|RPM|UTC|iDrive|BMW Coding)\b|Http:\S+/g,'')))english.push(shown);return text.apply(this,arguments);};page.draw(cv);draw();}
  page.back();page.back();page.selectTab(1);page.activate(page.keys().indexOf('design'));page.choose(0);page.choose(0);page.toggleMetric('clock');

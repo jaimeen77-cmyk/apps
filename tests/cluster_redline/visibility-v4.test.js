@@ -4,7 +4,7 @@ const {Canvas}=require(root+'/kit/canvas'),D=require(root+'/display-config'),{se
 const spec=require(root+'/kit/app-spec.json');
 function store(){const values={};spec.settings.forEach(s=>values[s.key]=s.default);return {values,schema:spec.settings,get:k=>values[k],set:(k,v)=>values[k]=v};}
 for(const tab of [1,2,3])for(const style of ['circle','bar']){
- const s=store(),page=new SettingsPage(s);s.set('hudAlertStyle',style);s.set('clusterAlertStyle',style);page.selectTab(tab);page.activate(page.keys().indexOf('layout'));
+ const s=store(),page=new SettingsPage(s);s.set('hudAlertStyle',style);s.set('clusterAlertStyle',style);page.selectTab(tab);page.openLayout();
  const parts=page.layoutParts();page.selectLayoutPart(0,true);page.selectLayoutPart(1);assert.strictEqual(page.layoutSelected.size,2);const initial=page.config();page.adjust(0,1);
  for(const p of parts.slice(0,2)){const prefix=page.layoutPrefix(p);assert.strictEqual(page.config()[prefix+'OffsetX'],initial[prefix+'OffsetX']+10);}
  const moved=page.config();page.adjust(2,1);

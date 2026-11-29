@@ -45,7 +45,9 @@ class OutputClient extends EventEmitter {
 function previewConfig(cfg,name,pv){
     const out=Object.assign({},cfg);
     if(pv.tab==='nav'){const p=D.NAV_PARTS.find(v=>v.key===pv.part);out.hudNavigationEnabled=true;out.navDisplayMode='all';if(p)out[p.prefix+'Hidden']=false;}
-    else{out[name+pv.part+'Hidden']=false;if(name==='hud'&&pv.part==='Gear')out.hudAlertHidden=false;}
+    else if(pv.part){out[name+pv.part+'Hidden']=false;if(name==='hud'&&pv.part==='Gear')out.hudAlertHidden=false;}
+    // (1.3.109) every screen: the navigation too, whatever it is set to
+    if(pv.mode==='all'&&name==='hud'){out.hudNavigationEnabled=true;out.navDisplayMode='all';}
     return out;
 }
 function redlineHudShown(s){return !!(s&&s.requested&&s.layerState==='shown'&&s.targetState==='shown'&&s.targetHolder!=='stock'&&s.targetHolder!=='foreign');}
@@ -86,13 +88,14 @@ class Outputs {
         this.turnInLayer=turnInLayer;
         order.forEach((name) => {
             // Turn signal and blind spot parts are previewed on their own overlay layers, not by the Redline face.
-            const out=this[name],pv=preview&&preview.display===name&&!/^(Turn|Blind|CarAlert|Door)/.test(preview.part||'')?preview:null;
+            const out=this[name],pv=preview&&preview.display===name&&(preview.mode||!/^(Turn|Blind|CarAlert|Door)/.test(preview.part||''))?preview:null;
             // BC mode (bc-follow.js, a cluster RPM row set to it): the page shows the Redline cluster...
             const bcNow=!pv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster'),bcShow=bcNow&&(name==='hud'||cfg.bcCluster!=='yield');
             // the drive mode's own screen (1.3.84) over the common one; the layout editor and BC mode keep theirs
             const local=pv?previewConfig(cfg,name,pv):bcNow?cfg:screenSettings(cfg,name,this.policy.mode);
             const rpm=pv&&pv.tab!=='nav'?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
-            const navigation=pv&&pv.tab==='nav'?sampleNavigation():this.navigation;
+            // (1.3.109) the menu's preview: a sample route on the HUD with every screen, or with the screens set when the navigation is on
+            const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||pv.mode==='on'&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
             const selected=rpm||nav?'redline':'stock';
             out.renderRpm=rpm;out.aux=this.aux||{};out.turn=this.turn||null;

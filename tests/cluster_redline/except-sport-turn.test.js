@@ -148,10 +148,10 @@ if(process.argv[2]){
     const screen=()=>{const cv=new Canvas(1600,520);page.draw(cv,{},null);return cv.targets;};
     screen().find(t=>t.id==='turn-on').run();screen().find(t=>t.id==='turn-style-chevron').run();screen().find(t=>t.id==='turn-color-orange').run();
     assert.deepStrictEqual([vals.hudTurnSignals,vals.hudTurnStyle,vals.hudTurnColor],['on','chevron','orange']);
-    screen().find(t=>t.id==='turn-layout').run();assert.strictEqual(page.open,'layout');assert(/^hud:Turn@/.test(vals.layoutPreview));
+    page.openLayout('features','Turn');assert.strictEqual(page.open,'layout');assert(/^hud:Turn@/.test(vals.layoutPreview));
     page.adjust(0,1);assert.strictEqual(vals.hudTurnOffsetX,10);
     page.selectLayoutPart(1,true);page.adjust(1,1);assert.strictEqual(vals.hudTurnLeftOffsetY,10);page.adjust(2,1);assert.strictEqual(vals.hudTurnScale,105);
-    page.back();assert.strictEqual(page.open,'turn');assert.strictEqual(vals.layoutPreview,'');page.back();assert.strictEqual(page.open,null);
-    page.focus=page.keys().indexOf('turn');page.activate();screen().find(t=>t.id==='turn-layout').run();assert(/^hud:Turn@/.test(vals.layoutPreview));page.selectTab(0);assert.strictEqual(vals.layoutPreview,'','a tab button ends Position / size');assert.strictEqual(page.open,null);
+    page.back();assert.strictEqual(page.open,'place');assert.strictEqual(vals.layoutPreview,'');page.back();assert.strictEqual(page.open,null);
+    page.focus=page.keys().indexOf('turn');page.activate();page.openLayout('features','Turn');assert(/^hud:Turn@/.test(vals.layoutPreview));page.selectTab(0);assert.strictEqual(vals.layoutPreview,'','a tab button ends Position / size');assert.strictEqual(page.open,null);
 }
 console.log('PASS: all modes except Sport (cluster, HUD), HUD turn signals: decode, flash, sides, position, size, colour, shape'+(process.argv[2]?', drawn frame and settings screen':''));

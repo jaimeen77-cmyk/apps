@@ -11,8 +11,8 @@ assert.strictEqual(mode({getter:{id:7},notifier:{id:32770}}),'s','getter and not
 assert.strictEqual(mode({}),undefined,'neither: the optional field is dropped');assert.strictEqual(mode(undefined),undefined);
 const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
 const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}},null,'1.2.6');
-page.selectTab(3);page.activate(page.keys().indexOf('layout'));assert(/^nav:/.test(values.layoutPreview));
+page.selectTab(3);page.openLayout('features','Direction');assert(/^nav:/.test(values.layoutPreview));
 page.leave();assert.strictEqual(page.open,null,'leaving the screen closes Position / size');assert.strictEqual(values.layoutPreview,'','and ends the preview');
-page.selectTab(1);page.activate(page.keys().indexOf('layout'));page.open='layoutPresets';page.leave();assert.strictEqual(page.open,null);assert.strictEqual(values.layoutPreview,'');
+page.selectTab(1);page.openLayout();page.open='layoutPresets';page.leave();assert.strictEqual(page.open,null);assert.strictEqual(values.layoutPreview,'');
 page.activate(page.keys().indexOf('design'));page.choose(0);page.leave();assert.strictEqual(page.open,'auxMode','other screens are kept');
 console.log('PASS: notifier-only exterior temperature kept by the build filter; leaving the settings screen ends Position / size and its preview');
