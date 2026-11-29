@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build apps/cluster_redline/traffic-lights-data.js from the downloaded traffic light list (tools/traffic-lights/fetch.py).
+"""Build apps/cluster_redline/traffic-lights-data.js from the downloaded traffic light list (tools/traffic-lights/fetch.py's
+rows, or the portal's whole file 전국신호등표준데이터.json: {fields, records}).
 
 Vehicle lights only (TFCLGHT_SE 1); heads within MERGE_M of one another are one place (a junction has several). Each
 place: latitude, longitude (int32, 1e-6 degrees), base64. The date is the newest REFERENCE_DATE.
@@ -9,6 +10,15 @@ import base64, json, math, struct, sys
 MERGE_M = 15.0
 def main():
     rows = json.load(open(sys.argv[1]))
+    # the portal's whole-file JSON (전국신호등표준데이터.json): {fields, records} with Korean names
+    if isinstance(rows, dict) and 'records' in rows:
+        K = {'신호등구분': 'TFCLGHT_SE', '위도': 'LATITUDE', '경도': 'LONGITUDE', '데이터기준일자': 'REFERENCE_DATE'}
+        rows = [{K.get(k, k): v for k, v in r.items()} for r in rows['records']]
+    # the Open API's items (fetch-api.py): camelCase names; any of the three spellings is taken
+    def norm(r):
+        low = {str(k).lower().replace('_', ''): v for k, v in r.items()}
+        return {'TFCLGHT_SE': low.get('tfclghtse', r.get('TFCLGHT_SE')), 'LATITUDE': low.get('latitude'), 'LONGITUDE': low.get('longitude'), 'REFERENCE_DATE': low.get('referencedate')}
+    rows = [r if 'LATITUDE' in r else norm(r) for r in rows]
     pts, date = [], ''
     for r in rows:
         if str(r.get('TFCLGHT_SE', '')).lstrip('0') != '1':
