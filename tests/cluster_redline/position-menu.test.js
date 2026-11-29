@@ -34,6 +34,27 @@ if(process.argv[2]){
  page.focus=page.keys().indexOf('clusterPlace');page.activate();assert(!scr().some(t=>t.id==='place-features'));tap('place-layout');assert.strictEqual(page.display(),'cluster');page.back();page.back();
  // the M mark on the layout picker
  page.selectTab(1);page.focus=page.keys().indexOf('design');page.activate();assert.strictEqual(page.open,'rlDesign');const before=!!page.config().hudRlMarkHidden;tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,!before,'the M mark switched on the picker');tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,before);
+
+ // (1.3.110) sizes 50-150 %; a larger size that would leave the HUD is not taken (one part, or the parts together)
+ {const v2={};spec.settings.forEach(x=>{v2[x.key]=x.default;});v2.hudDesign='rl-standard';
+  const pg=new SettingsPage({schema:spec.settings,get:k=>v2[k],set:(k,v)=>{v2[k]=v;},onChange(){}},()=>{},'test');pg.selectTab(0);
+  pg.openLayout('features','Headway');for(let n=0;n<40;n++)pg.adjust(2,1);assert(v2.hudHeadwayScale<=150,'at most 150 %: '+v2.hudHeadwayScale);
+  for(let n=0;n<40;n++)pg.adjust(2,-1);assert.strictEqual(v2.hudHeadwayScale,50,'at least 50 %');
+  // vehicle alerts at the left edge: no larger size that would pass it
+  pg.openLayout('features','CarAlert');for(let n=0;n<80;n++)pg.adjust(0,-1);const x0=v2.hudCarAlertOffsetX,s0=v2.hudCarAlertScale;
+  const raw=()=>D.unclamped(()=>D.navRect(pg.config(),'CarAlert')),past=q=>Math.max(0,-q.x)+Math.max(0,-q.y)+Math.max(0,q.x+q.w-800)+Math.max(0,q.y+q.h-480),o0=past(raw());assert.strictEqual(D.navRect(pg.config(),'CarAlert').x,0,'held at the edge');
+  for(let n=0;n<20;n++)pg.adjust(2,1);assert(past(raw())<=o0+0.5,'no larger size past the edge');assert.strictEqual(v2.hudCarAlertScale,s0,'at the edge it does not grow');
+  pg.adjust(0,1);pg.adjust(0,1);pg.adjust(0,1);pg.adjust(2,1);assert(past(raw())<=0.5,'moved in, it grows only while it fits');void x0;
+  pg.adjust(2,-1);assert(v2.hudCarAlertScale>=50,'smaller always works');
+  // both turn signals together: the pair stops growing when one of them would leave
+  pg.openLayout('features','Turn');for(let n=0;n<60;n++)pg.adjust(0,-1);for(let n=0;n<20;n++)pg.adjust(2,1);
+  {const sc=v2.hudTurnScale;pg.adjust(2,1);assert.strictEqual(v2.hudTurnScale,sc,'the pair held at the edge does not grow');}
+  // a size set before outside 50-150 only moves back towards it
+  v2.hudDoorScale=180;pg.openLayout('features','Door');pg.adjust(2,1);assert.strictEqual(v2.hudDoorScale,180,'no larger');pg.adjust(2,-1);assert.strictEqual(v2.hudDoorScale,175,'smaller works');
+  // a Redline layout element near the HUD's edge
+  pg.openLayout('hud','RlGear');for(let n=0;n<60;n++)pg.adjust(0,-1);const gp=pg.layoutParts().find(p=>p.key==='RlGear'),gpast=()=>{const r=pg.rawRects(pg.config(),gp);return r.rects.reduce((n,q)=>n+Math.max(0,r.area.x-q.x)+Math.max(0,q.x+q.w-r.area.x-r.area.w),0);},g0=gpast(),gs=pg.config().hudRlGearWidthScale;
+  for(let n=0;n<20;n++)pg.adjust(2,1);assert(gpast()<=g0+0.5,'the element does not grow past the HUD\'s edge');assert.strictEqual(pg.config().hudRlGearWidthScale,gs,'held at the edge it does not grow');
+  const gw=pg.config().hudRlGearWidthScale||100;assert(gw>=50&&gw<=150);}
  // the lamp screens have no Position / size button
  page.back();page.selectTab(0);['door','turn','headway','launch'].forEach(o=>{page.open=o;assert(!scr().some(t=>/-layout$/.test(t.id||'')),o+': no Position / size button');});
 }
