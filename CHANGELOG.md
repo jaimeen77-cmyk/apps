@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.3.108 (the car's service list on the QR page; redline-lead 0.9.0)
+
+- **Car service list for finding new features** (QR log collection → `services.txt`, also in `redline-logs.tar.gz`). The lead-car helper (now **0.9.0**) reads, read only, every SOME/IP interface description the head unit keeps for its apps (`/var/opt/public/oap/oap_<n>/someipInterfaces/*.json`) and lists, one line per interface:
+  - its name, service id and version, and which apps have it;
+  - its events, fields and methods by name.
+- Nothing is subscribed, asked of the car or written. It only reads plain files (no symlink followed), at most 2 MB each and 4000 files, and the list is made when asked (kept 1 minute).
+- The QR screen shows the new line. The app needs helper 0.9.0 for it; the rest works with an older helper.
+
 ## Cluster Redline 1.3.107 (cut-in / pedestrian warnings and the turn arrow from the user's logs; HUD layouts centred; parts stay on the HUD)
 
 - **Every Redline layout in the middle of the HUD, ready to use untouched.**

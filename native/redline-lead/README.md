@@ -51,3 +51,8 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.8.1: the shared folder's path is tidied (a trailing slash, `..`) and its real place (symlinks resolved) checked and
   then used; a refused folder is reported with its path (`folder not allowed: ...`), which the app shows. On the user's
   car the 0.8.0 page did not open.
+- 0.9.0: `services.js` gives `services.txt` on the QR page (and in `redline-logs.tar.gz`): every SOME/IP interface
+  description the head unit keeps for its apps (`/var/opt/public/oap/oap_<n>/someipInterfaces/*.json`), one line an
+  interface (name, service id, version, the apps that have it) with its events, fields and methods by name. Read only:
+  plain files (no symlink followed), at most 2 MB each and 4000 files; nothing is subscribed, asked or written. To find
+  what else the car offers (new root features).
