@@ -9,7 +9,7 @@ try{
   const full=new Canvas(1600,520);full.chrome={};page.draw(full);assert.strictEqual(full.chrome.tabs.tabs.length,5);
  }
  // 1.3.84: the drive-mode display screen replaces the Sport / All modes rows: a group's output, written for every group
- page.selectTab(1);page.activate(0);assert.strictEqual(page.open,'modes');{const cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-redline').run();}
+ page.selectTab(1);page.activate(page.keys().indexOf('hudModes'));assert.strictEqual(page.open,'modes');{const cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-redline').run();}
  assert.strictEqual(JSON.parse(values.hudModeSetup).sport.out,'redline');assert.deepStrictEqual(Object.keys(JSON.parse(values.hudModeSetup)),['sport','comfort','eco','other']);page.back();
  page.activate(page.keys().indexOf('design'));page.draw(new Canvas(1600,520));page.choose(1);page.back();assert.strictEqual(values.hudAlertStyle,'circle');
  page.selectTab(2);page.activate(page.keys().indexOf('design'));page.draw(new Canvas(1600,520));page.choose(0);page.back();assert.strictEqual(values.clusterAlertStyle,'bar');

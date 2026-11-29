@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.8 (the HUD gives the stock ACC its place, where the user sets it)
+
+- **HUD · give way to ACC, first on the HUD display setting tab** (on by default). While the car's cruise control (ACC) shows:
+  - the HUD parts over the stock ACC's area are hidden (headway, lane picture, traffic light, 0-100), as in 1.4.1;
+  - the stock HUD is not covered (Waze hiding paused).
+- A part moved off the area keeps showing. The option left HUD lamps → Lead-car headway.
+- **The stock ACC's area set by the user:** that screen's **Stock ACC area · Position / size**, also in HUD position / size → HUD features.
+  - Its default is 1.4.1's place: x 344, y 145, 112 x 155.
+  - While it is placed (or in the menu's preview), a dashed outline marked ACC shows on the HUD, to line it up with the car's own ACC picture.
+
 ## Cluster Redline 1.4.7 (Next turn taken out)
 
 - **Next turn taken out** (the user: it never worked). The phones never sent the turn after the next one (Android Auto: one turn a reply; CarPlay: extra items without a distance), so the HUD's "Then 120 m" under the arrow never showed. Removed:
