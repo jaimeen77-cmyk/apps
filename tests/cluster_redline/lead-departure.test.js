@@ -45,6 +45,6 @@ if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/ja
  // (1.3.106) the setting: kept in range, in favourites and drivers' settings with the options added since
  const D=require(path.join(dir,'display-config')),{settings}=require(path.join(dir,'policy')),UI=require(path.join(dir,'settings-ui'));
  assert.strictEqual(settings({}).hudHeadwayDepart,'quick');assert.strictEqual(settings({hudHeadwayDepart:'faster'}).hudHeadwayDepart,'faster');assert.strictEqual(settings({hudHeadwayDepart:'x'}).hudHeadwayDepart,'quick');
- const fav=UI.favKeys([]);['hudHeadwayDepart','hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','hudThenOffsetX','hudThenScale','calmTone','greetHello','myPicIds','clusterYieldAcc','hudHideWaze','hudRoadAlerts'].forEach(k=>assert(fav.includes(k),'favourites keep '+k));
+ const fav=UI.favKeys([]);['hudHeadwayDepart','hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','calmTone','greetHello','myPicIds','clusterYieldAcc','hudHideWaze','hudRoadAlerts'].forEach(k=>assert(fav.includes(k),'favourites keep '+k));
  ['positionCheck','navProbeLog','navShare','bcIndex','bcCluster','logClearAt'].forEach(k=>assert(!fav.includes(k),'not a favourite: '+k));}
 console.log('PASS: lead car departure: standing behind it, it moves off or is lost close by, once a stop, not in P; the car ahead in the lane picture by class');

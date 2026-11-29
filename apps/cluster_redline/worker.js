@@ -110,11 +110,11 @@ function start(ctx) {
     // the HUD lane lines (lane-lines.js, 1.3.77): from the root helper, only while on
     const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(client),departure=new LeadDeparture();let departureOn=false;
     // (1.3.95) the nav-probe.log for a phone, through the root helper's page (its own connection, not the car ahead's)
-    const gridOverlay=new (require('./grid-overlay').GridOverlay)(client),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(client);let accHudAt=-Infinity;
+    const accOverlay=new (require('./acc-overlay').AccOverlay)(client),gridOverlay=new (require('./grid-overlay').GridOverlay)(client),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(client);let accHudAt=-Infinity;
     const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono),navProbeFile=ctx.dataDir?path.join(ctx.dataDir,'nav-probe.log'):null;let navArrow=null,arrowHold=null,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
-    // (1.4.2, the user) not yet: the stock ACC's exact place is to be measured first; the parts stay as placed
-    const accOver = () => false;
+    // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
+    const accOver = (r) => !!controller.accHud && !!r && D.overlaps(r, D.accRect(config));
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
     const turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
@@ -286,7 +286,7 @@ function start(ctx) {
     }catch(e){ /* No lane capability: existing arrows/RPM continue normally. */ }
     function stop() {
         if (stopped) return;
-        stopped = true; collectors.stop(); lanes.stop(); batteryVoltage.stop(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); gridOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
+        stopped = true; collectors.stop(); lanes.stop(); batteryVoltage.stop(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); gridOverlay.close(); accOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
         process.removeListener('exit', stop);
         if (ctx.app && ctx.app.removeListener) ctx.app.removeListener('shutdown', stop);
         subs.forEach((s) => { try { s.shutdown(); } catch (e) {} });
@@ -420,9 +420,8 @@ function start(ctx) {
             const laneKey=collection.lanes&&commonManeuver.provider==='CAR_PLAY'?hudKey:null;
             lanes.tick(at,laneKey);
             const turnKey=collection.turns?hudKey:null,routeKey=Object.prototype.hasOwnProperty.call(PROJECTED,commonManeuver.provider)?turnKey:null;
-            // the route's event list: the phone's turn (routeKey), and with BMW's own guidance too the turn after the
-            // next one for the HUD ("then", 1.3.35)
-            routeEvents.tick(at,routeKey||(config.hudNavThen!=='off'?turnKey:null));
+            // the route's event list: the phone's turn (routeKey) (1.4.6: no longer read for the next turn under BMW's own guidance)
+            routeEvents.tick(at,routeKey);
             hudGuidance.tick(at,turnKey);
             const hudEvent=routeKey?routeEvents.read(at,routeKey)||hudGuidance.read(at,turnKey):hudGuidance.read(at,turnKey);
             let maneuverState=!commonManeuver.visible&&hudEvent?Object.assign({},hudEvent,{provider:commonManeuver.provider}):commonManeuver;
@@ -450,8 +449,8 @@ function start(ctx) {
             if(config.clusterYieldGuidance==='nosport'&&sportMode(controller.policy.mode))lastYieldAt=-Infinity;
             controller.guidanceYield=config.clusterYieldGuidance!=='off'&&(yieldNow||at-lastYieldAt<8000);
             controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
-            // the turn after the next one, when it follows close behind (route-events.js next): under the HUD's arrow
-            const thenTurn=config.hudNavThen!=='off'&&maneuverState.visible?routeEvents.next(at,routeKey||turnKey,maneuverState):null;
+            // (1.4.6) Next turn taken out (the phones never sent it): nothing under the HUD's arrow
+            const thenTurn=null;
             controller.navigation=Object.assign({},maneuverState,{visible:!!visible,maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn});
             // (1.3.101) the arrow going away and coming back (nav-probe.js arrow): why, from what the navigation said then
             {const vis=!!visible,want=!!hudKey;
@@ -525,7 +524,7 @@ function start(ctx) {
              const acc = accOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.acc, accShown = !!(acc && acc.value && acc.value.on);
              if (accShown) accSeenAt = at;
              controller.accYield = accCluster && at - accSeenAt < ACC_HOLD_MS;
-             // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden and the stock HUD not covered (Waze hidden)
+             // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden (1.4.8: the Waze hiding no longer paused)
              controller.accHud = accHud && at - accSeenAt < ACC_HOLD_MS; if (controller.accHud) accHudAt = at;
              if (listOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; trafficLights.position(p && p.map, at); } else if (trafficLights.fix) trafficLights.reset();
              if (posOn) position.fromHelper(shareHelper.last && shareHelper.last.position, at, shareHelper.state);}
@@ -544,6 +543,8 @@ function start(ctx) {
             headwayOverlay.tick(headwayOn && !accOver(D.headwayRect(config)) ? leadShown : null, config, config.hudHeadway === 'simple' ? 'simple' : 'detail', D.previewShows(pv, config.hudHeadway !== 'off', (p) => p === 'Headway'));
             // (1.4.2) the HUD coordinate grid while QR log collection shows it
             gridOverlay.tick(!!(pv && pv.display === 'hud' && pv.part === 'Grid'));
+            // (1.4.8) the stock ACC's area outlined while it is placed (or in the menu's preview)
+            accOverlay.tick(config, D.previewShows(pv, config.hudYieldAcc !== 'off', (p) => p === 'Acc'));
             const lightOn = live && config.appEnabled && config.hudTrafficLight !== 'off';
             laneLines.sync(lanesOn || lightOn);
             const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;

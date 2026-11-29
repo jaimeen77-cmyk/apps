@@ -7,6 +7,10 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
+ 'HUD · give way to ACC':'HUD · ACC 양보','Stock ACC area':'순정 ACC 자리',
+ 'While the car\'s cruise control (ACC) shows, the HUD parts over the stock ACC\'s area are hidden':'차의 크루즈(ACC) 표시가 켜진 동안, 순정 ACC 자리에 걸치는 우리 HUD 그림을 숨깁니다',
+ '(headway, lane picture, traffic light, 0-100). HUD · hide Waze works as set.':'(앞차 간격·차선 그림·신호등·제로백). HUD · Waze 가리기는 설정대로 작동합니다.',
+ 'A part moved off the area keeps showing. Set the area where your car draws its ACC.':'그 자리 밖으로 옮긴 그림은 그대로 보입니다. 내 차에서 ACC가 나오는 자리에 맞춰 주세요.',
  'HUD grid':'HUD 격자 띄우기',
  'Stock HUD uncovered with ACC':'ACC 켜지면 순정 가리기 해제',
  'Traffic light':'신호등','Green light alert':'초록불 출발 알림','Go':'출발','List':'목록','no light':'신호등 없음','nothing received yet':'아직 받은 값 없음','Red':'빨강','Yellow':'노랑',
