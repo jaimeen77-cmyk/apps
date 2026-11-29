@@ -28,14 +28,16 @@
 // activeFunctionDriverAssistenceSystemLDM u8 (XCC_AKTIV 1), ... On the user's car (2026-11-28): bytes 3-5 all 0 with
 // ACC off, 13 00 20 with it on (decodeAcc: on when any is not 0).
 // 0.8.0: share.js gives both of the app's logs (nav-probe.log, road-alerts.log) and both together, from {share, dir}.
+// 0.10.0: the front camera's traffic light (0xd536) for Cluster Redline's HUD traffic light and green light alert.
 // 0.9.0: share.js also gives services.txt (services.js): the car's SOME/IP interface descriptions, read only, to find new features.
 // Serves /run/redline-lead/lead.sock (0666, JSON lines). Subscribes only while a client is connected.
 const net = require('net'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.9.1', { Share } = require('./share');
-const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003'];
+const VERSION = '0.10.0', { Share } = require('./share');
+// 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
+const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
 const POS_SPECS = ['0xfb0c:128:4:1:0x8001:f', '0xfb0c:128:4:4:0x8004:f'];
 const VEHICLE = [2, 3, 4, 5, 6], MEASURED = [0, 1, 2], IDLE_STOP_MS = 15000, SEND_MS = 100;
@@ -123,12 +125,16 @@ function decodeWgs(b) {
     return null;
 }
 /** The ACC display state in FASuS displayDriverAssistenceSystemLongitudinalGuidance: {on, xcc, active} or null. */
+// (0.10.0) the front camera's traffic light: nine UInt8s {trafficLightID, PositionX, PositionY, PositionZ, Status, Arrow,
+// IndicateDirection, Color, qualityRecognitionTrafficLight}; ID 63 with Color 15 (and the place 255) is none. On a G20
+// in Korea (another developer's drives, 2026-11-29): Color 0 red, 2 green, 3 yellow; the arrow always 0.
+function decodeLight(b) { return b.length < 8 ? null : { id: b[0], x: b[1], y: b[2], z: b[3], status: b[4], arrow: b[5], dir: b[6], color: b[7], q: b.length > 8 ? b[8] : null }; }
 function decodeAcc(b) {
     if (!b || b.length < 6) return null;
     return { on: (b[3] | b[4] | b[5]) !== 0, xcc: b.readUInt16BE(3), active: b[5] };
 }
 
-const state = { lane: { rx: 0, data: null, at: null }, cam: { rx: 0, lead: null, n: null, at: null, objects: [] }, radar: { rx: 0, front: null, gap: null, at: null }, avail: {}, child: 'off', error: null,
+const state = { light: { rx: 0, data: null, at: null }, lane: { rx: 0, data: null, at: null }, cam: { rx: 0, lead: null, n: null, at: null, objects: [] }, radar: { rx: 0, front: null, gap: null, at: null }, avail: {}, child: 'off', error: null,
     position: { on: false, child: 'off', rx: 0, avail: null, map: null, raw: null },
     acc: { on: false, child: 'off', rx: 0, avail: null, value: null } };
 const share = new Share(log);
@@ -147,6 +153,8 @@ function onLine(l) {
         if (rec && pos && rec.ns === pos.ns && rec.s === pos.s) { state.cam.lead = leadOf(rec, pos); state.cam.objects = objectsOf(rec, pos); state.cam.n = rec.n; state.cam.at = now; }
     } else if (p[1] === '0xd024') {
         state.lane.rx++; if (p[2] === '0x8003') { state.lane.data = decodeLanes(b); state.lane.at = now; }
+    } else if (p[1] === '0xd536') {
+        state.light.rx++; if (p[2] === '0x8001') { state.light.data = decodeLight(b); state.light.at = now; }
     } else if (p[1] === '0x3539') {
         state.radar.rx++; state.radar.at = now;
         if (p[2] === '0x8002') state.radar.front = decodeFront(b); else if (p[2] === '0x8001') state.radar.gap = decodeGap(b);
@@ -212,7 +220,7 @@ function startChild() {
     log('redline-someip started');
 }
 function stopChild() { if (!child) return; try { child.stdin.end(); } catch (e) {} const c = child; setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
-function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined }) + '\n'; }
+function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
@@ -234,4 +242,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { VERSION, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, SPECS, POS_SPECS, ACC_SPECS };
+module.exports = { VERSION, decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, SPECS, POS_SPECS, ACC_SPECS };

@@ -1,0 +1,49 @@
+'use strict';
+// The traffic light on the HUD (1.4.1): the colour the front camera sees (redline-lead 0.10.0: TrafficLightRecognition-
+// FrontCameraLegacy, about 14 a second), and the green light alert (stopped at a red light, it turned green and the car
+// has not moved off).
+//
+// The codes, from another developer's three drives in Korea (G20, 2026-11-29; their notes, not their code): Color 0 red,
+// 2 green, 3 yellow; ID 63 (Color 15) none; the arrow always 0 (no arrow is shown). Several lights at a junction come in
+// turn, so the colour seen last is kept HOLD_MS; a new colour is taken once it has held SETTLE_MS (a yellow for a moment
+// between red and green is not).
+//
+// Green light alert: standing (under 1 km/h) at a red light for at least RED_MS, the light turns green, and the car is
+// still standing GO_AFTER_MS later: "Go" until it moves (5 km/h) or GO_MS have passed.
+const COLOURS = { 0: 'red', 2: 'green', 3: 'yellow' };
+const HOLD_MS = 1500, SETTLE_MS = 300, RED_MS = 2000, GO_AFTER_MS = 1000, GO_MS = 6000, STAND_KMH = 1, MOVE_KMH = 5;
+/** The colour of a helper light {id, color, ...}: 'red' | 'yellow' | 'green' | null (none or unknown). */
+function colourOf(d) { return d && typeof d.color === 'number' && d.id !== 63 ? COLOURS[d.color] || null : null; }
+class TrafficLight {
+    constructor() { this.reset(); }
+    reset() { this.shown = null; this.shownAt = -Infinity; this.cand = null; this.candAt = 0; this.frameAt = null; this.seen = 0; this.redSince = null; this.greenAt = null; this.goAt = null; this.goes = 0; }
+    /** The helper's message: a new camera instant is one sample. */
+    fromHelper(m, now) {
+        const l = m && m.light; if (!l || !l.data || typeof l.at !== 'number' || l.at === this.frameAt) return;
+        this.frameAt = l.at; this.sample(now, l.data);
+    }
+    sample(now, d) {
+        this.seen++; const c = colourOf(d); if (!c) return;
+        if (c === this.shown) { this.shownAt = now; this.cand = null; return; }
+        if (this.cand !== c) { this.cand = c; this.candAt = now; return; }
+        if (now - this.candAt >= SETTLE_MS) { this.shown = c; this.shownAt = now; this.cand = null; }
+    }
+    /** The colour now ('red' | 'yellow' | 'green') or null. */
+    colour(now) { return this.shown && now - this.shownAt <= HOLD_MS ? this.shown : null; }
+    /** Each frame with the car's speed (km/h, or null): the green light alert. */
+    tick(now, speed) {
+        const c = this.colour(now), v = typeof speed === 'number' ? speed : null;
+        if (v === null || v >= MOVE_KMH) { this.redSince = null; this.greenAt = null; this.goAt = null; return; }
+        if (v < STAND_KMH && c === 'red') { if (this.redSince === null) this.redSince = now; this.greenAt = null; return; }
+        if (c === 'green' && this.redSince !== null && this.greenAt === null) {
+            // it turned green after standing at red long enough (a moment at red is not a wait)
+            if (now - this.redSince >= RED_MS) this.greenAt = now; else this.redSince = null;
+        }
+        if (this.greenAt !== null && this.goAt === null && v < STAND_KMH && now - this.greenAt >= GO_AFTER_MS) { this.goAt = now; this.goes++; }
+        if (this.goAt !== null && now - this.goAt > GO_MS) { this.redSince = null; this.greenAt = null; this.goAt = null; }
+    }
+    /** {colour, go} for the HUD, or null when there is nothing to show. */
+    view(now) { const c = this.colour(now), go = this.goAt !== null; return c || go ? { colour: c, go } : null; }
+    status(now) { return { seen: this.seen, colour: this.colour(now), go: this.goAt !== null, goes: this.goes }; }
+}
+module.exports = { TrafficLight, colourOf, COLOURS, HOLD_MS, SETTLE_MS, RED_MS, GO_AFTER_MS, GO_MS };

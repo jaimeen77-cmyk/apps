@@ -1,0 +1,27 @@
+'use strict';
+// The HUD traffic light's picture (1.4.1): a Korean three-lamp light (red, yellow, green), the lit lamp in its colour
+// with a glow; "Go" in green under it for the green light alert; a grey light with the distance when only the public
+// list knows a light ahead. Dark is see-through on the HUD glass. (The canvas is loaded when drawing.)
+const DW = 118, DH = 70;
+const COL = { red: [255, 46, 46], yellow: [255, 196, 0], green: [40, 220, 110] };
+/** v: {colour: 'red' | 'yellow' | 'green' | null, go, m (metres to a listed light, when no colour)} */
+function drawSized(v, w, h) {
+    const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr;
+    const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
+    const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = 0, lh = 44 * s, grey = !v.colour;
+    cv.roundRect(x, y, DW * s, lh, 10 * s, [18, 20, 24, 235]); cv.roundRect(x + 1.5 * s, y + 1.5 * s, DW * s - 3 * s, lh - 3 * s, 9 * s, [40, 44, 52, 255]); cv.roundRect(x + 3 * s, y + 3 * s, DW * s - 6 * s, lh - 6 * s, 8 * s, [10, 12, 15, 255]);
+    ['red', 'yellow', 'green'].forEach((c, i) => {
+        const cx = x + (20 + i * 39) * s, cy = y + lh / 2, lit = v.colour === c;
+        // the glow kept inside the light's frame (17 of the lamp's 14: the frame's inner height is 19)
+        if (lit) [[1.22, 60], [1.1, 110]].forEach(([k, a]) => cv.circle(cx, cy, 14 * s * k, COL[c].concat([a])));
+        cv.circle(cx, cy, 14 * s, lit ? COL[c] : grey ? [52, 56, 64, 255] : COL[c].map((n) => Math.round(n * 0.22)).concat([255]));
+        if (lit) cv.circle(cx - 4 * s, cy - 4 * s, 4 * s, [255, 255, 255, 110]);
+    });
+    if (v.go) cv.text(tr('Go'), x + DW * s / 2, y + lh + 22 * s, 20 * s, '#3ddc6a', { align: 'center', literal: true, font: 'bold' });
+    else if (grey && typeof v.m === 'number') cv.text(Math.max(0, Math.round(v.m / 10) * 10) + ' m', x + DW * s / 2, y + lh + 20 * s, 17 * s, '#e6edf5', { align: 'center', literal: true, font: 'bold' });
+    return cv;
+}
+// what is drawn (a new picture only when it changes): the colour, go, the distance to 10 m
+function key(v) { return v ? JSON.stringify([v.colour || null, !!v.go, v.colour ? null : typeof v.m === 'number' ? Math.round(v.m / 10) : null]) : ''; }
+const SAMPLE = { colour: 'red', go: false };
+module.exports = { drawSized, key, SAMPLE, DW, DH };
