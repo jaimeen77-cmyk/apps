@@ -651,7 +651,7 @@ class SettingsPage{
    // (1.3.106) how soon the moving-off alert comes: one button, each press the next (off → faster → quick → relaxed)
    {const DEP=[['off','Off'],['faster','Faster (1 m)'],['quick','Quick (1.5 m)'],['relaxed','Relaxed (3 m)']],cur=DEP.findIndex(o=>o[0]===(cfg.hudHeadwayDepart||'quick'));
     this.button(cv,local,tr('Moving-off alert')+' · '+tr(DEP[cur<0?2:cur][1]),796,448,402,64,()=>set('hudHeadwayDepart',DEP[((cur<0?2:cur)+1)%DEP.length][0]),false,'headway-depart');}
-  // (1.4.1) while the car's cruise control (ACC) shows, the HUD parts over the stock ACC's place give it way
+  // (1.4.1) while the car's cruise control (ACC) shows, the stock HUD is not covered (the Waze hiding paused)
   {const on=cfg.hudYieldAcc!=='off';this.button(cv,local,tr('Stock HUD uncovered with ACC')+' · '+tr(on?'On':'Off'),84,448,700,64,()=>set('hudYieldAcc',on?'off':'on'),on,'headway-yield-acc');}
   // (1.3.109) Position / size: Basic → HUD position / size → HUD features
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);

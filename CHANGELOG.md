@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.5 (the default design inside the HUD's view)
+
+(1.4.4, the ACC option moved to the HUD tab, was taken back before release: it stays in HUD lamps → Lead-car headway.)
+
+- **Fix: the default design's top alert line was outside the HUD** (the user: Jam top alert line). The default design (Jam top line and circle) is drawn 30 px lower: from y 105 (was 75) to 273, inside the windscreen's view (y 100-380). A Y offset already set is kept on top of it. Redline layouts were already inside (1.4.3).
+
 ## Cluster Redline 1.4.3 (the HUD's visible area from the grid photo)
 
 - **The windscreen's view measured with the HUD grid** (the user's photo, ID7): **x 119-681, y 100-380**, the middle of the 800 x 480 HUD picture. 1.4.2's area (x 194-752, y 164-444) was 76 / 64 px off: it came from a turn signal's offsets. HUD parts stay inside it and a larger size past it is not taken, as in 1.4.2.
