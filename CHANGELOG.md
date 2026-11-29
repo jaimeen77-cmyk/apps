@@ -5,7 +5,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## Cluster Redline 1.4.17 (larger words on the vehicle alert and the lane picture)
 
 - **Vehicle alerts (HUD): the title ("Speed camera · Slow down") and the speed now about the size of the middle line** (the user: too small). The badge is wider (230 x 76 design, 460 x 150 at 100 %; at the default 50 % 230 x 75 on the HUD), the limit sign a little larger; its default place 50 px further right so it stays inside the HUD's view. A place set before keeps its offset.
-- **Lane picture (HUD): its words much larger, nearer the top** (the user): Cut-in / Pedestrian / Cyclist and the distance, the lead car's distance and closing speed, Moving off.
+- **Lane picture (HUD): its words much larger, close to the edges** (the user): the cut-in label shortened to 끼기 with its distance right under it, Pedestrian / Cyclist and the distance, the lead car's distance and closing speed, Moving off (about 1.6-2x).
 
 ## Cluster Redline 1.4.16 (QR log collection on port 18889; redline-lead 0.10.1)
 

@@ -170,7 +170,7 @@ function draw(v, w, h) {
         art1.paint(cv, nm, ax - aw / 2, ay - ah, aw, ah);
         const col = A0.level === 'red' ? '#ff343a' : '#ff9a1f';
         if (A0.dir) { const sx = ax + (A0.dir > 0 ? -1 : 1) * (aw / 2 + 3), tx = sx + (A0.dir > 0 ? 1 : -1) * 0; cv.triangle(A0.dir > 0 ? [[sx + 4, ay - ah / 2], [sx - 2, ay - ah / 2 - 4], [sx - 2, ay - ah / 2 + 4]] : [[sx - 4, ay - ah / 2], [sx + 2, ay - ah / 2 - 4], [sx + 2, ay - ah / 2 + 4]], col); }
-        const lx0 = A0.y < 0 ? 2 : W - 2, al = A0.y < 0 ? 'left' : 'right'; const label = require('./strings').tr(A0.label); cv.text(label, lx0, 11, 12.5, col, { font: 'bold', align: al, literal: true }); cv.text(Math.round(A0.x) + ' m', lx0, 23, 11.5, col, { font: 'bold', align: al, literal: true });   // (1.4.17, the user) much larger, nearer the top
+        const lx0 = A0.y < 0 ? 0.5 : W - 0.5, al = A0.y < 0 ? 'left' : 'right'; const label = require('./strings').tr(A0.label === 'Cut-in' ? 'Cut-in (short)' : A0.label); cv.text(label, lx0, 13, 15, col, { font: 'bold', align: al, literal: true }); cv.text(Math.round(A0.x) + ' m', lx0, 27, 15, col, { font: 'bold', align: al, literal: true });   // (1.4.17, the user) much larger, the two close together at the edge
     }
     // (1.3.87) the car ahead in our lane at its distance (its rear: our front + the gap; camera metres from the windscreen)
     if (v.lead && typeof v.lead.gap === 'number') {
@@ -184,9 +184,9 @@ function draw(v, w, h) {
         art0.paint(cv, name, lx - lw / 2, ly - lh, lw, lh);
         // the numbers in the picture's empty top right corner (the road is narrow there), small
         const col = L0.go ? '#3ddc6a' : L0.level === 'red' ? '#ff343a' : L0.level === 'amber' ? '#ff9a1f' : '#3ec8f5';
-        if (!v.alert) cv.text(Math.round(L0.gap) + ' m', W - 1, 12, 14, '#e6edf5', { font: 'bold', align: 'right', literal: true });
-        if (L0.closing && !v.alert) cv.text((L0.closing > 0 ? '+' : '') + Math.round(L0.closing) + ' km/h', W - 1, 24, 10.5, col, { font: 'bold', align: 'right', literal: true });
-        if (L0.go) { cv.triangle([[lx - 4, ly - lh - 1], [lx + 4, ly - lh - 1], [lx, ly - lh - 6]], '#3ddc6a'); cv.text(require('./strings').tr('Moving off'), 1, 12, 14, '#3ddc6a', { font: 'bold', literal: true }); }
+        if (!v.alert) cv.text(Math.round(L0.gap) + ' m', W - 0.5, 14, 17, '#e6edf5', { font: 'bold', align: 'right', literal: true });
+        if (L0.closing && !v.alert) cv.text((L0.closing > 0 ? '+' : '') + Math.round(L0.closing) + ' km/h', W - 0.5, 28, 13, col, { font: 'bold', align: 'right', literal: true });
+        if (L0.go) { cv.triangle([[lx - 4, ly - lh - 1], [lx + 4, ly - lh - 1], [lx, ly - lh - 6]], '#3ddc6a'); cv.text(require('./strings').tr('Moving off'), 0.5, 14, 17, '#3ddc6a', { font: 'bold', literal: true }); }
     }
     // (1.3.80) the car cut from the user's reference picture (hud-art.js), its shadow included
     const [, by] = project(CAR_D, 0), cw = 1.9 * F / (CAR_D + D) * 0.66, art = require('./hud-art'), OWN = art.size('veh/own') ? 'veh/own' : 'car', sz = art.size(OWN), ch = cw * sz.h / sz.w;   // (1.3.87) our car: the user's own, seen from behind
