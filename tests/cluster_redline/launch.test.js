@@ -37,7 +37,7 @@ if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/ja
  const a=L.drawSized({speed:87,g:0.78,time:4.82,state:'done',best:4.08},240,160);let lit=0,cyan=0;for(let i=0;i<a.d.length;i+=4){if(a.d[i+3]>200)lit++;if(a.d[i+2]>200&&a.d[i+1]>180&&a.d[i]<80&&a.d[i+3]>200)cyan++;}
  assert(lit>2000&&cyan>300,'drawn: '+lit+' / '+cyan);
  const {SettingsPage}=require(dir+'/settings-ui'),{Canvas}=require(dir+'/kit/canvas'),spec=require(dir+'/kit/app-spec.json'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
- const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');page.selectTab(1);assert.strictEqual(page.keys()[0],'hudLaunch','(1.4.7) the 0-100 screen first on the HUD tab');
+ const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');page.selectTab(1);assert.strictEqual(page.keys()[page.keys().indexOf('bcFollow')+1],'hudLaunch','(1.4.11) the 0-100 screen under BC mode screens on the HUD tab');
  page.activate(page.keys().indexOf('hudLaunch'));assert.strictEqual(page.open,'launch');const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets;};
  scr().find(t=>t.id==='launch-on').run();assert.strictEqual(v.hudLaunch,'on');
  page.openLayout('features','Launch');assert.strictEqual(page.open,'layout');assert(/:Launch@/.test(v.layoutPreview),'preview: '+v.layoutPreview);page.adjust(0,1);assert.strictEqual(v.hudLaunchOffsetX,10);page.back();assert.strictEqual(page.open,'place');page.back();page.open='launch';

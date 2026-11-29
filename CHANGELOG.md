@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.11 (ACC and the car's Assist view; 0-100 screen under BC mode screens)
+
+- **Found (the user's car, photos):** with ACC on, the car turns the cluster's centre to its own Assist view (the road, the car ahead, ours). Redline keeps its place (the map slot) but that place is not shown, so "Do not yield" looked as if it did not work. Nothing in the app can stop it; the car's own cluster settings can (keep the centre on the map).
+  - **Cluster · yield to cruise control** says so under its options.
+  - **Cluster now** says "Redline shown (not seen if the car turned to its Assist view)" while the ACC shows.
+- **0-100 screen** is now under **BC mode screens** on the HUD display setting tab (the user; it was the first row).
+
 ## Cluster Redline 1.4.10 (Position / size: an element tapped is the one that sizes and moves)
 
 - **Fixed (the user's bug): HUD Animation layout, Position / size, Drive mode tapped: Size did not grow it, it moved.** On a Redline layout Whole layout is selected when the screen opens, and an element tapped was added to it (2 selected). Size then grew the whole layout about its centre, so every element shifted and the tapped one seemed to move rather than grow (and, at the HUD's edge, stopped while the setting kept counting); Move moved the tapped element twice as far as the rest. Now Whole layout and the layout's elements are never selected together: tapping an element selects it alone, tapping Whole layout selects it alone, and elements tapped after one another still select together. Every Redline layout, on the HUD and the cluster, on the common screen and in a drive mode's own screen. The default design's parts (RPM gauge, gear, …) select together as before (test: whole-layout-select).
