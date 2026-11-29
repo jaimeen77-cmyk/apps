@@ -184,7 +184,8 @@ class SettingsPage{
   if(item.key==='layout')return t('Adjust');
   if(item.key==='hudPlace')return tr('HUD layout')+' · '+tr('HUD features');
   if(item.key==='clusterPlace')return tr('Cluster layout');
-  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Received turns recording')+' '+tr(cfg.navProbeLog==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off');
+  // (1.4.7, the user) the turn recording only named while it is on (off by default since 1.3.95)
+  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(cfg.navProbeLog==='on'?' · '+tr('Received turns recording')+' '+tr('On'):'');
   // (1.4.2 fix) it showed "Check required" whatever it was set to
   if(item.key==='hudLaneLines')return tr(cfg.hudLaneLines==='on'?'On':'Off');
   if(item.key==='hudTrafficLight')return tr(cfg.hudTrafficLight==='off'?'Off':'On')+(cfg.hudTrafficLight!=='off'?' · '+tr('Green light alert')+' '+tr(cfg.hudLightGo==='off'?'Off':'On'):'');

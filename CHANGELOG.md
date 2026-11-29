@@ -6,7 +6,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - **0-100 screen** is now the first row of the **HUD display setting** tab (it was under Basic settings → HUD lamps). The screen itself is unchanged.
 - **Cluster · yield to navigation** (Korean: now **계기판 · 네비게이션에 양보**, was 클러스터 · …, as the tab and the ACC row say 계기판) is now on the **Cluster display setting** tab, under the yield to the cruise control (it was on the Nav display setting tab); its status line moved with it. Settings, favourites and behaviour are unchanged.
-- **QR log collection** is now the last row of Basic settings (after HUD / Cluster position · size).
+- **QR log collection** is now the last row of Basic settings (after HUD / Cluster position · size); its summary names the warning recording, and the received-turns recording only while it is on.
 - Guides (KO/EN): a 0-100 section (5-4), the yield section moved to 6-5, the tab tables and troubleshooting.
 
 ## Cluster Redline 1.4.6 (Drive-mode display: clearer names)
