@@ -36,8 +36,8 @@ const reply=(...events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{event
  // placed where it was drawn (under Direction's distance) and following Direction; then moved and sized on its own
  {const c=settings({}),d=D.navRect(c,'Direction'),r=D.navRect(c,'Then'),k=d.w/240;
   assert.deepStrictEqual([r.x,r.y],[Math.round(d.x+108*k),Math.round(d.y+66*k)]);
-  const m=D.navRect(settings({hudNavOffsetX:c.hudNavOffsetX+40}),'Then');assert.strictEqual(m.x,r.x+40,'follows Direction');
-  const o=D.navRect(settings({hudThenOffsetX:-30,hudThenOffsetY:12,hudThenScale:100}),'Then');assert.deepStrictEqual([o.x,o.y,o.w,o.h],[r.x-30,r.y+12,132,44]);}
+  const m=D.navRect(settings({hudNavOffsetX:c.hudNavOffsetX-40}),'Then');assert.strictEqual(m.x,r.x-40,'follows Direction');
+  const o=D.navRect(settings({hudThenOffsetX:-60,hudThenOffsetY:12,hudThenScale:100}),'Then');assert.deepStrictEqual([o.x,o.y,o.w,o.h],[r.x-60,r.y+12,132,44]);}
  assert.strictEqual(settings({}).hudNavThen,'on','on by default');assert.strictEqual(settings({hudNavThen:'off'}).hudNavThen,'off');
  // drawn under the distance (with a built package)
  if(process.argv[2]){const path=require('path');

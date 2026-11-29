@@ -17,7 +17,7 @@ const NAV_PARTS=[{key:'Direction',label:'Direction',prefix:'hudNav',scale:'navUn
  // the turn after the next one (1.3.43, its own part; until then drawn inside Direction): placed from Direction's own
  // place, so it follows Direction, then moved and sized on its own
  {key:'Then',label:'Next turn',prefix:'hudThen',scale:'hudThenScale',w:132,h:44}];
-const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:190,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
+const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:180,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
 NAV_PARTS.forEach(p=>{defaults[p.prefix+'Hidden']=false;});
 // Navigation colours: the arrow (navColor, also the recommended lanes) and the text (navTextColor: distance, road and
 // exit names). navTextColor is kept outside app.json, like the turn signal colour.
@@ -32,7 +32,7 @@ const NAV_LAYOUT_PARTS=NAV_PARTS.concat([ALERT_PART]);
 // The door-open warning's picture (door-alert.js): placed by its own rectangle like the turn signals, in the middle
 // of the HUD below the RPM face by default; moved and sized in Basic → Door-open warning → Position / size.
 const DOOR_PARTS=[{key:'Door',label:'Door-open warning',prefix:'hudDoor',scale:'hudDoorScale',w:120,h:150}];
-function doorRect(cfg){const s=(cfg.hudDoorScale||75)/100,w=Math.round(120*s),h=Math.round(150*s);return onHud({x:Math.round((800-w)/2+(cfg.hudDoorOffsetX||0)),y:Math.round(286+(cfg.hudDoorOffsetY||0)),w,h});}
+function doorRect(cfg){const s=(cfg.hudDoorScale||75)/100,w=Math.round(120*s),h=Math.round(150*s);return onHud({x:Math.round((800-w)/2+(cfg.hudDoorOffsetX||0)),y:Math.round(267+(cfg.hudDoorOffsetY||0)),w,h});}
 // The blind spot signs (blind-spot-overlay.js): their own place and size, not the turn arrows' (1.3.24). By default each
 // sits under the default place of its side's turn arrow; moved and sized in HUD turn signals → Position / size, next to the arrows.
 const BLIND_PARTS=[{key:'Blind',label:'Both blind spot signs',prefix:'hudTurnBlind',scale:'hudTurnBlindScale'},{key:'BlindLeft',label:'Left blind spot sign',prefix:'hudTurnBlindLeft',scale:'hudTurnBlindScale'},{key:'BlindRight',label:'Right blind spot sign',prefix:'hudTurnBlindRight',scale:'hudTurnBlindScale'}];
@@ -45,7 +45,7 @@ Object.assign(defaults,{greetHello:'on',greetBye:'on'});
 const HEADWAY_PARTS=[{key:'Headway',label:'Lead-car headway',prefix:'hudHeadway',scale:'hudHeadwayScale',w:112,h:60}];
 // Lane lines (lane-lines.js, 1.3.77): just above the headway badge, at its size
 function laneRect(cfg){const h0=headwayRect(cfg),s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(84*s);return onHud({x:Math.round(h0.x+(h0.w-w)/2),y:h0.y-h-4,w,h});}
-function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return onHud({x:Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)),y:Math.round(252+(cfg.hudHeadwayOffsetY||0)),w,h});}
+function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return onHud({x:Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)),y:Math.round(238+(cfg.hudHeadwayOffsetY||0)),w,h});}
 // (1.3.105) the 0-100 screen (launch-timer.js, launch-draw.js): speed, acceleration in g with its bar, the 0-100 km/h
 // time; HUD lamps → 0-100 screen, moved and sized in its Position / size. 240 x 160 at 100 %, centred above the
 // lead-car headway's place by default.
@@ -57,10 +57,10 @@ const ACC_AREA={x:344,y:145,w:112,h:155};
 function overlaps(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;}
 Object.assign(defaults,{hudYieldAcc:'on'});
 const LIGHT_PARTS=[{key:'Light',label:'Traffic light',prefix:'hudLight',scale:'hudLightScale',w:112,h:66}];
-function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(318+(cfg.hudLightOffsetY||0)),w,h});}
+function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(304+(cfg.hudLightOffsetY||0)),w,h});}
 Object.assign(defaults,{hudTrafficLight:'on',hudLightGo:'on',hudLightOffsetX:0,hudLightOffsetY:0,hudLightScale:100,hudLightHidden:false});
 const LAUNCH_PARTS=[{key:'Launch',label:'0-100 screen',prefix:'hudLaunch',scale:'hudLaunchScale',w:240,h:160}];
-function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(164+(cfg.hudLaunchOffsetY||0)),w,h});}
+function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(100+(cfg.hudLaunchOffsetY||0)),w,h});}
 Object.assign(defaults,{hudLaunch:'off',hudLaunchOffsetX:0,hudLaunchOffsetY:0,hudLaunchScale:100,hudLaunchHidden:false,launchBest:0,launchRuns:'[]'});
 Object.assign(defaults,{hudHeadway:'off',hudHeadwayCorrection:-2,hudHeadwayOffsetX:0,hudHeadwayOffsetY:0,hudHeadwayScale:100,hudHeadwayHidden:false,hudHeadwayDepart:'quick'});
 // Following the BC button (bc-follow.js, 1.3.40): on / off, the head unit's list (ID7 / ID8), each page's setup (JSON),
@@ -71,7 +71,7 @@ Object.assign(defaults,{hudModeSetup:'',clusterModeSetup:'',bcFollow:'off',bcHmi
 // HUD navigation: the turn after the next one under the arrow when it follows close behind (1.3.35)
 Object.assign(defaults,{myPicIds:'',hudNavThen:'on',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneSurface:'dark',hudLaneSensitivity:'low',navShare:'off',navProbeReset95:false});
 Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoorHidden:false});
-Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:261,hudCarAlertOffsetY:-76,hudCarAlertScale:55,hudCarAlertHidden:false});
+Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertScale:50,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});
  PARTS.concat(LEGACY_PARTS).forEach(p=>{defaults[d+p+'OffsetX']=0;defaults[d+p+'OffsetY']=d==='cluster'&&/^Aux(Left|Right)$/.test(p)?50:0;defaults[d+p+'WidthScale']=100;defaults[d+p+'HeightScale']=100;defaults[d+p+'Hidden']=false;});
@@ -195,7 +195,7 @@ const TURN_PARTS=[{key:'Turn',label:'Both turn signals',prefix:'hudTurn',scale:'
 // Default: a pair just under the default HUD design's RPM gauge (it spans x 146-559, y 93-234), centred on it.
 // (1.4.1, the user) centred on the HUD, a little wider apart: beside the headway and the traffic light, not over them
 // (they were centred on x 352: the right ones over the headway's figures); a part moved keeps its offset
-const TURN_BASE={w:44,h:36,gap:62,x:400,y:278};   // (1.4.2) 14 lower with the headway
+const TURN_BASE={w:44,h:36,gap:62,x:400,y:264};
 function turnRect(cfg,side){
  const s=(cfg.hudTurnScale||100)/100,w=Math.round(TURN_BASE.w*s),h=Math.round(TURN_BASE.h*s),own=side==='left'?'hudTurnLeft':'hudTurnRight';
  const cx=TURN_BASE.x+(side==='left'?-1:1)*(TURN_BASE.gap*s+w/2)+(cfg.hudTurnOffsetX||0)+(cfg[own+'OffsetX']||0),cy=TURN_BASE.y+(cfg.hudTurnOffsetY||0)+(cfg[own+'OffsetY']||0);
@@ -232,13 +232,17 @@ function clockText(cfg,date){const d=date||new Date(),t=cfg.clockZone==='utc9'?n
 // unclamped(fn): fn's rectangles where they would be, not pulled onto the HUD (the editor's check that a larger size
 // would leave it, 1.3.109)
 let FREE=false;function unclamped(fn){FREE=true;try{return fn();}finally{FREE=false;}}
-// (1.4.2, the user's measurement on the car, ID7) the part of the HUD picture (800 x 480) the windscreen shows: a turn
-// signal moved to the edges was cut beyond x 194-752, y 164-444. HUD parts stay inside it (it was the whole 800 x 480).
-const HUD_VIEW={x:194,y:164,w:558,h:280};
+// (1.4.3, the user's photo of the HUD grid on the car, ID7) the part of the HUD picture (800 x 480) the windscreen shows:
+// x 119-681, y 100-380, its middle (1.4.2 had it 76 / 64 px off, from a turn signal's offsets). HUD parts stay inside it.
+const HUD_VIEW={x:119,y:100,w:562,h:280};
 function onHud(r){if(FREE)return r;const V=HUD_VIEW,w=Math.min(V.w,r.w),h=Math.min(V.h,r.h);return {x:Math.max(V.x,Math.min(V.x+V.w-w,r.x)),y:Math.max(V.y,Math.min(V.y+V.h-h,r.y)),w,h};}
+// (1.4.3) where the navigation parts are measured from, moved into the windscreen's view (HUD_VIEW) with their stored
+// offsets kept (the app's schema has their defaults): 25 px up, the direction and lanes 13 px left (off the right edge), the
+// road name 8 px right (off the right turn signal)
+const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Text:[8,-25],CarAlert:[0,-25]};
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
- return onHud({x:Math.round((800-w)/2+cfg[p.prefix+'OffsetX']),y:Math.round(240+cfg[p.prefix+'OffsetY']),w,h});}
+ const b=NAV_BASE[key]||[0,0];return onHud({x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
 function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off')return [];
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own')return a.items.slice(0,4);return metricSlots(a.items).filter(s=>!cfg[display+(s.side?'AuxRight':'AuxLeft')+'Hidden']).map(s=>s.id);}

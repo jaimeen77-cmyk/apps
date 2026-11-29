@@ -53,8 +53,8 @@ page.loadSlot(1);assert.strictEqual(values.hudRpmGaugeOffsetX,before+10,'load re
 page.loadSlot(2);assert.strictEqual(values.hudRpmGaugeOffsetX,before+10,'an empty slot changes nothing');
 page.resetLayout();assert.strictEqual(values.hudRpmGaugeOffsetX,before+10,'first reset press only arms');page.resetLayout();assert.strictEqual(values.hudRpmGaugeOffsetX,0,'second press resets to defaults');
 assert.strictEqual(values.clusterLayoutSlot1,undefined,'HUD presets never touch cluster slots');
-page.selectTab(3);page.openLayout('features','Lanes');const navBefore=values.hudLanesOffsetX;page.adjust(0,1);page.open='layoutPresets';page.saveSlot(3);page.resetLayout();page.resetLayout();
-assert.strictEqual(values.hudLanesOffsetX,D.defaults.hudLanesOffsetX);page.loadSlot(3);assert.strictEqual(values.hudLanesOffsetX,navBefore+10);
+page.selectTab(3);page.openLayout('features','Lanes');const navBefore=values.hudLanesOffsetX;page.adjust(0,-1);page.open='layoutPresets';page.saveSlot(3);page.resetLayout();page.resetLayout();
+assert.strictEqual(values.hudLanesOffsetX,D.defaults.hudLanesOffsetX);page.loadSlot(3);assert.strictEqual(values.hudLanesOffsetX,navBefore-10);
 assert(/^nav:Lanes@\d+$/.test(values.layoutPreview));page.back();page.back();assert.strictEqual(values.layoutPreview,'','leaving Position / size ends the preview');
 // Every new screen is Korean in the Korean edition.
 if(getLanguage()==='ko'){const english=[];page.selectTab(1);page.openLayout();page.open='layoutPresets';
