@@ -371,6 +371,8 @@ On the **Cluster display setting** tab from 1.4.7 (it was on the Nav display set
 
 **A car that turns the cluster's centre to its Assist view when ACC comes on** shows that view even with "Do not yield", and Redline is not seen (from 1.4.11 the line says "Redline shown (not seen if the car turned to its Assist view)"). In the car's settings, keep the cluster's centre on the map, with no Assist view on its own.
 
+**From 1.4.13 the "Cluster · yield to cruise control" row is gone.** The cluster cannot give way to ACC (with ACC on the car shows its Assist view in the cluster's centre); a yellow line under the tab says so.
+
 It starts with the ACC state (on / off / helper not connected). The ACC is read only while the cruise yield or HUD · give way to ACC is on.
 
 ---
