@@ -2,11 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.4.11 (ACC and the car's Assist view; 0-100 screen under BC mode screens)
+## Cluster Redline 1.4.11 (BC mode no longer overwrites the common screen; ACC and the car's Assist view; 0-100 screen under BC mode screens)
 
 - **Found (the user's car, photos):** with ACC on, the car turns the cluster's centre to its own Assist view (the road, the car ahead, ours). Redline keeps its place (the map slot) but that place is not shown, so "Do not yield" looked as if it did not work. Nothing in the app can stop it; the car's own cluster settings can (keep the centre on the map).
   - **Cluster · yield to cruise control** says so under its options.
   - **Cluster now** says "Redline shown (not seen if the car turned to its Assist view)" while the ACC shows.
+- **Fixed (the user's bug): after Comfort with BC mode, Sport no longer showed its common screen** (HUD: Jam top alert set in All modes; the cluster too). A BC page's screen was set on the display's common screen and stayed when BC mode ended. Now the common screen (design, auxiliary values, alert style, element places, each design's saved places) is kept as a display goes into BC mode and put back as it leaves; also after a restart in BC mode (test: bc-common).
+  - A common screen already overwritten before 1.4.11 cannot be put back: choose it once more in Sport.
 - **0-100 screen** is now under **BC mode screens** on the HUD display setting tab (the user; it was the first row).
 
 ## Cluster Redline 1.4.10 (Position / size: an element tapped is the one that sizes and moves)
