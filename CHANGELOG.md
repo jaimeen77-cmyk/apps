@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.6 (Next turn taken out)
+
+- **Next turn taken out** (the user: it never worked). The phones never sent the turn after the next one (Android Auto: one turn a reply; CarPlay: extra items without a distance), so the HUD's "Then 120 m" under the arrow never showed. Removed:
+  - Navigation display → Next turn on HUD;
+  - "· Next turn" in the row;
+  - Next turn in HUD position / size → HUD features;
+  - its painting;
+  - reading the route's event list for it under BMW's own guidance.
+
 ## Cluster Redline 1.4.5 (the default design inside the HUD's view)
 
 (1.4.4, the ACC option moved to the HUD tab, was taken back before release: it stays in HUD lamps → Lead-car headway.)

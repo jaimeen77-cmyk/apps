@@ -420,9 +420,8 @@ function start(ctx) {
             const laneKey=collection.lanes&&commonManeuver.provider==='CAR_PLAY'?hudKey:null;
             lanes.tick(at,laneKey);
             const turnKey=collection.turns?hudKey:null,routeKey=Object.prototype.hasOwnProperty.call(PROJECTED,commonManeuver.provider)?turnKey:null;
-            // the route's event list: the phone's turn (routeKey), and with BMW's own guidance too the turn after the
-            // next one for the HUD ("then", 1.3.35)
-            routeEvents.tick(at,routeKey||(config.hudNavThen!=='off'?turnKey:null));
+            // the route's event list: the phone's turn (routeKey) (1.4.6: no longer read for the next turn under BMW's own guidance)
+            routeEvents.tick(at,routeKey);
             hudGuidance.tick(at,turnKey);
             const hudEvent=routeKey?routeEvents.read(at,routeKey)||hudGuidance.read(at,turnKey):hudGuidance.read(at,turnKey);
             let maneuverState=!commonManeuver.visible&&hudEvent?Object.assign({},hudEvent,{provider:commonManeuver.provider}):commonManeuver;
@@ -450,8 +449,8 @@ function start(ctx) {
             if(config.clusterYieldGuidance==='nosport'&&sportMode(controller.policy.mode))lastYieldAt=-Infinity;
             controller.guidanceYield=config.clusterYieldGuidance!=='off'&&(yieldNow||at-lastYieldAt<8000);
             controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
-            // the turn after the next one, when it follows close behind (route-events.js next): under the HUD's arrow
-            const thenTurn=config.hudNavThen!=='off'&&maneuverState.visible?routeEvents.next(at,routeKey||turnKey,maneuverState):null;
+            // (1.4.6) Next turn taken out (the phones never sent it): nothing under the HUD's arrow
+            const thenTurn=null;
             controller.navigation=Object.assign({},maneuverState,{visible:!!visible,maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn});
             // (1.3.101) the arrow going away and coming back (nav-probe.js arrow): why, from what the navigation said then
             {const vis=!!visible,want=!!hudKey;
