@@ -25,7 +25,7 @@ const NAV_COLOR_NAMES=['orange','green','blue','white','lime'];
 // Moved and sized in the NAV tab's Position / size with the navigation parts, but drawn on an overlay of their
 // own (alert-overlay.js), so NAV_PARTS (the navigation picture) is unchanged.
 const ALERT_MODES=['off','speed','school','camera','all'];
-const ALERT_PART={key:'CarAlert',label:'Vehicle alerts',prefix:'hudCarAlert',scale:'hudCarAlertScale',w:330,h:150};
+const ALERT_PART={key:'CarAlert',label:'Vehicle alerts',prefix:'hudCarAlert',scale:'hudCarAlertScale',w:460,h:150};   // (1.4.17: wider, the badge's words larger)
 const NAV_LAYOUT_PARTS=NAV_PARTS.concat([ALERT_PART]);
 // The door-open warning's picture (door-alert.js): placed by its own rectangle like the turn signals, in the middle
 // of the HUD below the RPM face by default; moved and sized in Basic → Door-open warning → Position / size.
@@ -255,7 +255,7 @@ function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[pr
 // (1.4.3) where the navigation parts are measured from, moved into the windscreen's view (HUD_VIEW) with their stored
 // offsets kept (the app's schema has their defaults): 25 px up, the direction and lanes 13 px left (off the right edge), the
 // road name 8 px right (off the right turn signal)
-const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Text:[8,-25],CarAlert:[0,-25]};
+const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Text:[8,-25],CarAlert:[50,-25]};
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
