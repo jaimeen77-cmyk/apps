@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.2 (HUD parts kept to what the windscreen shows; ACC hiding taken out for now)
+
+- **HUD parts stay inside what the windscreen shows** (the user's measurement on the car, ID7). The HUD picture is 800 x 480, but a part was cut beyond **x 194-752, y 164-444**.
+  - Every HUD feature stops at that area's edge: turn signals, blind spot, door, headway and lane picture, 0-100, traffic light, navigation and vehicle alerts. It was the whole 800 x 480.
+  - A larger size past it is not taken.
+- **Defaults moved inside it:**
+  - the headway, lane picture, traffic light and turn signals 14 px lower (the lane picture's top was cut);
+  - the 0-100 screen from y 164;
+  - vehicle alerts to the top right at 55 % (they started at x 25, outside);
+  - the road name 10 px right (off the right turn signal).
+- **Fix: the traffic light showed a small 0-100 screen** (1.4.1). Its layer loaded the 0-100 picture instead of the light, on the road and while being moved; it draws the light now.
+- **New: HUD grid** (QR log collection → **HUD grid**): the whole HUD picture ruled every 50 px with its x and y written, while that screen is open. A photo of the windscreen shows where it cuts the picture off, to set the area above exactly. Back or leaving the screen ends it.
+- **Fix: HUD lamps → Lane lines showed "Check required"** whatever it was set to; it shows On / Off.
+- **Taken out for now: hiding HUD parts over the stock ACC** (1.4.1). The stock ACC's exact place is to be measured first. While the ACC shows, the stock HUD is still uncovered (Waze hiding paused; Lead-car headway → Stock HUD uncovered with ACC).
+
 ## Cluster Redline 1.4.1 (the HUD traffic light; the stock ACC given its place; redline-lead 0.10.0)
 
 - **New: traffic light on the HUD** (HUD lamps → Traffic light, **on by default**), under the lead-car headway (moved in HUD position / size → HUD features).

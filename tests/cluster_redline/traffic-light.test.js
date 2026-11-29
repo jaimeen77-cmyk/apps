@@ -42,6 +42,11 @@ if(process.argv[2]){
  assert.notStrictEqual(draw.key({colour:'red'}),draw.key({colour:'green'}));assert.strictEqual(draw.key({colour:null,m:181}),draw.key({colour:null,m:184}),'the distance to 10 m');
  // the overlay: hidden while off, a sample while placed
  const {LightOverlay}=require(path.join(dir,'light-overlay'));const calls=[];const client={image:o=>{calls.push(['image',o]);return 1;},pixels:()=>calls.push(['pixels']),set:(r,o)=>calls.push(['set',o]),drop:()=>{}};
+ // (1.4.2) what it draws is the traffic light (1.4.1 drew the 0-100 screen in its place)
+ {let px=null;const c2={image:()=>1,pixels:(r,x,b)=>{px=b;},set(){},drop(){}};const o2=new LightOverlay(c2);o2.tick({colour:'red'},settings({}),false);const r=D.lightRect(settings({}));
+  let red=0,cyan=0;for(let i=0;i<px.length;i+=4){if(px[i+3]>200&&px[i]>200&&px[i+1]<80&&px[i+2]<80)red++;if(px[i+3]>200&&px[i]<80&&px[i+1]>200&&px[i+2]>200)cyan++;}
+  assert(red>100,'the red lamp: '+red);assert.strictEqual(cyan,0,'no 0-100 picture (its cyan)');assert.strictEqual(px.length,r.w*r.h*4);
+  const src=require('fs').readFileSync(path.join(dir,'light-overlay.js'),'utf8');assert(!/launch/.test(src.replace(/\/\/.*$/gm,'')),'light-overlay.js does not load the 0-100 picture');}
  const o=new LightOverlay(client);assert(!o.tick(null,settings({}),false));assert(o.tick(null,settings({hudTrafficLight:'off'}),true),'the Position / size sample');assert(!o.tick({colour:'red'},settings({hudTrafficLight:'off'}),false),'off: nothing');
  // the settings: HUD lamps → Traffic light
  const {SettingsPage}=require(path.join(dir,'settings-ui')),spec=require(path.join(dir,'kit/app-spec.json'));const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});

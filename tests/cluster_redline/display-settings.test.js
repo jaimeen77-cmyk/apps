@@ -76,7 +76,7 @@ console.log('PASS: four tabs, transactional ordered aux choices, defaults and mi
  saved.set('hudNavOffsetX',190);saved.set('hudTextOffsetX',200);migrate(saved,saved.values);assert.strictEqual(saved.get('hudNavOffsetX'),190);assert.strictEqual(saved.get('hudTextOffsetX'),200);
  const r=require(root+'/layout').placement(settings(),'hudNav',require(root+'/nav-draw'));
  const face=require(root+'/layout').placement(settings(),'hud',FACE),barEnd=face.x+612*face.w/FACE.W;
- assert.deepStrictEqual([r.w,r.h],[168,78]);assert.strictEqual(settings().hudNavOffsetX,210);assert.strictEqual(settings().hudTextOffsetX,180);assert(r.x+r.w<=800);
+ assert.deepStrictEqual([r.w,r.h],[168,78]);assert.strictEqual(settings().hudNavOffsetX,210);assert.strictEqual(settings().hudTextOffsetX,190);assert(r.x+r.w<=800);
  const nt=require(root+'/nav-text');assert.strictEqual(nt.W,240);
  assert(nt.draw({visible:true,description:'아주 긴 한글 안내 문구입니다 '.repeat(12)}).d.some((v,i)=>i%4===3&&v),'long text still renders within its column');
 }

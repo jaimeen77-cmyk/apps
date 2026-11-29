@@ -6,12 +6,15 @@
 //    smaller the further it is.
 // Optional argument: a built stage, for the editor and the lane picture.
 const assert=require('assert'),path=require('path'),D=require('../../apps/cluster_redline/display-config'),{settings}=require('../../apps/cluster_redline/policy');
-const inside=(r,t)=>assert(r.x>=0&&r.y>=0&&r.x+r.w<=800&&r.y+r.h<=480,t+' on the HUD: '+JSON.stringify(r));
+const V=D.HUD_VIEW,inside=(r,t)=>assert(r.x>=V.x&&r.y>=V.y&&r.x+r.w<=V.x+V.w&&r.y+r.h<=V.y+V.h,t+' in the HUD view: '+JSON.stringify(r));
 for(const [x,y] of [[-1000,-1000],[1000,1000],[1000,-1000],[-1000,1000]]){
  const cfg=settings({hudNavOffsetX:x,hudNavOffsetY:y,hudTextOffsetX:x,hudTextOffsetY:y,hudLanesOffsetX:x,hudLanesOffsetY:y,hudThenOffsetX:x,hudThenOffsetY:y,hudCarAlertOffsetX:x,hudCarAlertOffsetY:y,hudDoorOffsetX:x,hudDoorOffsetY:y,navUniformScale:200,hudCarAlertScale:200,hudDoorScale:200});
  D.NAV_LAYOUT_PARTS.forEach(p=>inside(D.navRect(cfg,p.key),p.key));inside(D.doorRect(cfg),'door');
 }
 {const c=settings({});assert.deepStrictEqual(D.navRect(c,'Direction'),D.onHud(D.navRect(c,'Direction')),'the defaults unchanged');}
+// (1.4.2) every HUD part's default place inside the windscreen's view, as it is (not pulled in)
+{const c=settings({});const rs=D.unclamped(()=>[D.headwayRect(c),D.laneRect(c),D.lightRect(c),D.launchRect(c),D.doorRect(c),D.turnRect(c,'left'),D.turnRect(c,'right'),D.blindRect(c,'left'),D.blindRect(c,'right')].concat(D.NAV_LAYOUT_PARTS.map(p=>D.navRect(c,p.key))));
+ rs.forEach((r,i)=>inside(r,'default '+i));}
 if(process.argv[2]){
  const dir=path.join(path.resolve(process.argv[2]),'source/javascript');
  const {SettingsPage}=require(path.join(dir,'settings-ui')),spec=require(path.join(dir,'kit/app-spec.json'));
@@ -20,7 +23,7 @@ if(process.argv[2]){
  page.selectTab(3);page.openLayout();
  const i=page.layoutParts().findIndex(p=>p.key==='CarAlert');page.selectLayoutPart(i,true);
  for(let n=0;n<80;n++)page.adjust(0,-1);
- const atEdge=vals.hudCarAlertOffsetX,r=D.navRect(page.config(),'CarAlert');assert.strictEqual(r.x,0,'held at the left edge');
+ const atEdge=vals.hudCarAlertOffsetX,r=D.navRect(page.config(),'CarAlert');assert.strictEqual(r.x,D.HUD_VIEW.x,'held at the left edge (1.4.2: of the HUD view)');
  assert(atEdge>-1000,'no move past the edge stored: '+atEdge);
  page.adjust(0,1);assert(D.navRect(page.config(),'CarAlert').x>0,'the first press back moves it');
  page.back();

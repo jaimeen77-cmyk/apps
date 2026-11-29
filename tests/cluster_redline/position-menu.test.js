@@ -46,7 +46,7 @@ if(process.argv[2]){
   for(let n=0;n<40;n++)pg.adjust(2,-1);assert.strictEqual(v2.hudHeadwayScale,50,'at least 50 %');
   // vehicle alerts at the left edge: no larger size that would pass it
   pg.openLayout('features','CarAlert');for(let n=0;n<80;n++)pg.adjust(0,-1);const x0=v2.hudCarAlertOffsetX,s0=v2.hudCarAlertScale;
-  const raw=()=>D.unclamped(()=>D.navRect(pg.config(),'CarAlert')),past=q=>Math.max(0,-q.x)+Math.max(0,-q.y)+Math.max(0,q.x+q.w-800)+Math.max(0,q.y+q.h-480),o0=past(raw());assert.strictEqual(D.navRect(pg.config(),'CarAlert').x,0,'held at the edge');
+  const raw=()=>D.unclamped(()=>D.navRect(pg.config(),'CarAlert')),past=q=>{const V=D.HUD_VIEW;return Math.max(0,V.x-q.x)+Math.max(0,V.y-q.y)+Math.max(0,q.x+q.w-V.x-V.w)+Math.max(0,q.y+q.h-V.y-V.h);},o0=past(raw());assert.strictEqual(D.navRect(pg.config(),'CarAlert').x,D.HUD_VIEW.x,'held at the edge');
   for(let n=0;n<20;n++)pg.adjust(2,1);assert(past(raw())<=o0+0.5,'no larger size past the edge');assert.strictEqual(v2.hudCarAlertScale,s0,'at the edge it does not grow');
   pg.adjust(0,1);pg.adjust(0,1);pg.adjust(0,1);pg.adjust(2,1);assert(past(raw())<=0.5,'moved in, it grows only while it fits');void x0;
   pg.adjust(2,-1);assert(v2.hudCarAlertScale>=50,'smaller always works');

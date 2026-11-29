@@ -5,7 +5,7 @@
 const assert=require('assert'),path=require('path');
 const {LaunchTimer}=require('../../apps/cluster_redline/launch-timer'),D=require('../../apps/cluster_redline/display-config'),{settings}=require('../../apps/cluster_redline/policy');
 const s0=settings({});assert.strictEqual(s0.hudLaunch,'off');assert.strictEqual(s0.launchBest,0);
-const s1=settings({hudLaunch:'on',hudLaunchOffsetX:30,hudLaunchScale:150});assert.deepStrictEqual(D.launchRect(s1),{x:250,y:100,w:360,h:240});
+const s1=settings({hudLaunch:'on',hudLaunchOffsetX:30,hudLaunchScale:150});assert.deepStrictEqual(D.launchRect(s1),{x:250,y:164,w:360,h:240});
 assert.strictEqual(D.designKey('hudLaunchOffsetX'),false,'kept out of BC pages / drive mode screens');
 {// a run at 25 km/h a second from standing: 4.0 s
  const L=new LaunchTimer(null);let t=0;for(;t<1000;t+=100)L.sample(t,0);let best=null;
