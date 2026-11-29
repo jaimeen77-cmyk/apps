@@ -1,4 +1,4 @@
-# Cluster Redline 1.3.94 user guide
+# Cluster Redline 1.4.4 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.3.94** at the top right means it is done.
+4. Open the app: **v1.4.4** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -178,7 +178,8 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 | Other modes | Adaptive, PHEV Electric, Battery control, off-road and the rest. **As Comfort** by default |
 
 - Each group gets **Redline app / Stock display / BC mode**.
-- With Redline app, the **Screen** column on the right is **Common** (the Design and Position / size rows' screen) or **Set own**: set up like a BC page (design → auxiliary information → position / size) and used in that group only. The common screen is not changed.
+- With Redline app, the **Redline design** column on the right is **All modes** (the screen of the Design and Position / size rows) or **This mode only**: set up like a BC page (design → auxiliary information → position / size) and used in that mode alone. The common screen is not changed. Once made, the button reads **This mode · edit**.
+- **Careful**: pressing **All modes** on a mode with its own screen deletes that screen at once (1.4.4).
 - BC mode keeps one set of BC page screens for every drive mode.
 - Examples: **only in Sport** = Sport Redline app, the rest Stock display. **Stock only in Sport** = Sport Stock display, the rest Redline app.
 

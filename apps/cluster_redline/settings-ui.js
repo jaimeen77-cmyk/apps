@@ -287,17 +287,19 @@ class SettingsPage{
  drawModes(cv,cfg,targets){
   const local=[],d=this.display(),all=D.modeSetup(cfg,d);
   cv.text(tr('Drive-mode display')+' · '+tr(d==='hud'?'HUD':'Cluster'),100,124,30,'#ef4050',{literal:true});
-  cv.text(tr('Screen'),1100,124,20,'#8d97a4',{literal:true});
+  cv.text(tr('Redline design'),1100,124,20,'#8d97a4',{literal:true});
   D.MODE_GROUPS.forEach((g,i)=>{const y=144+i*74,e=all[g];
    cv.text(tr(MODE_LABELS[g]),100,y+42,24,'#f3f5f7',{font:'bold',literal:true});
    const outs=(g==='other'?['comfort']:[]).concat(['redline','stock','bc']);
    outs.forEach((o,j)=>this.button(cv,local,tr(OUT_LABELS[o]),g==='other'?280+j*196:476+j*196,y,184,60,()=>this.modeSave(d,a=>{a[g].out=o;}),e.out===o,'mode-'+g+'-'+o));
    if(e.out==='redline'){
-    this.button(cv,local,tr('Common'),1090,y,170,60,()=>this.modeSave(d,a=>{a[g].screen=null;}),!e.screen,'mode-'+g+'-common');
-    this.button(cv,local,tr(e.screen?'Own · edit':'Set own'),1272,y,244,60,()=>this.modeEdit(d,g),!!e.screen,'mode-'+g+'-own');
+    // (1.4.4, the user) named for what they do: every mode's common screen, or a screen for this mode only
+    this.button(cv,local,tr('All modes'),1090,y,206,60,()=>this.modeSave(d,a=>{a[g].screen=null;}),!e.screen,'mode-'+g+'-common');
+    this.button(cv,local,tr(e.screen?'This mode · edit':'This mode only'),1308,y,208,60,()=>this.modeEdit(d,g),!!e.screen,'mode-'+g+'-own');
    } else cv.text(tr(e.out==='bc'?'BC pages decide':e.out==='comfort'?'As Comfort':'-'),1100,y+40,18,'#7f8b9a',{literal:true});
   });
-  cv.text(tr('Common: the Design and Position / size rows. Own: that group only, set up like a BC page.'),100,474,17,'#91a1b6',{literal:true});
+  cv.text(tr('All modes: the screen of the Design and Position / size rows.'),100,462,16,'#91a1b6',{literal:true});
+  cv.text(tr('This mode only: a screen for this mode alone, set up like a BC page. All modes deletes it.'),100,486,16,'#91a1b6',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  button(cv,targets,label,x,y,w,h,act,on,id,max){
