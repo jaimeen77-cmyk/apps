@@ -89,6 +89,7 @@ class Share {
             ruleOn().then(() => { this.rule = 'on'; }, (e) => { this.rule = 'error: ' + e.message.slice(0, 80); this.log('share firewall: ' + e.message); });
         } else if (!on && this.server) {
             try { this.server.close(); } catch (e) {} this.server = null;
+            if (this.services) this.services.cache = null;   // (0.9.0) the list made for the phone is not kept
             ruleOff().then(() => { this.rule = null; }, () => { this.rule = null; });
         }
     }

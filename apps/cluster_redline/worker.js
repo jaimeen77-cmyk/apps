@@ -91,6 +91,7 @@ function start(ctx) {
         maneuvers.projectionSample(provider,field,value,mono());protectGuidance();
     }
     let lastYieldAt = -Infinity;
+    const SETTING_KEYS = Object.keys(DEFAULTS).filter((k) => k !== 'frameRate');let lastRaw = null;
     let config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;
     let rendererInfo = renderer.inspect(undefined, fs), lastRendererCheck = -Infinity, connectionStarted = false, gearSub, fesSub, programSub;
@@ -314,9 +315,11 @@ function start(ctx) {
             }
             controller.turn = turnSignal.read(at);
             if (fesSub && (fesSub.available === false || fesSub.error)) controller.telemetry.clear();
-            const raw = {};
-            Object.keys(DEFAULTS).forEach((k) => { if (k !== 'frameRate') raw[k] = ctx.settings.get(k); });
-            config = settings(raw);navProbe.record(config.navProbeLog==='on');
+            // (1.4.0) the settings are read every frame but normalised only when one of them changed (the full
+            // normalisation was a third of the loop's own time on the host, 2026-11-29)
+            const raw = {};let same = !!lastRaw;
+            for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
+            if (!same) { config = settings(raw); lastRaw = raw; }navProbe.record(config.navProbeLog==='on');
             const before=collection;collection=demand(config,controller.policy.mode);
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
             if(before.torque&&!collection.torque)controller.telemetry.clear();

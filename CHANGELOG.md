@@ -2,6 +2,25 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.0 (CPU check of 1.3.98-1.3.109; redline-lead 0.9.1)
+
+1.4.0 gathers 1.3.98-1.3.109 (Position / size in Basic, the HUD layouts centred, fewer false warnings, the QR logs and the car's service list) with this check.
+
+CPU and memory check of the changes since 1.3.97 (host, 2026-11-29). Measured with the real worker loop and painters, against 1.3.97.
+
+- **Fix: the settings were normalised again two to four times every frame.**
+  - Since 1.3.98, the outputs pass `hudExclusive` (hiding Waze on the HUD) to the controller. The controller did not recognise it as unchanged, so it normalised the whole settings twice per display.
+  - The worker also normalised them every frame. It now does so only when a setting changed.
+  - Result: the worker loop went from 2.0-2.3 ms to 1.3-1.4 ms a frame on the host, lower than 1.3.97's 1.5 ms.
+- **HUD layouts** (1.3.107's common size): 15 of the 18 layouts draw 0.5-1.2 ms faster; the rest are about the same. Ramp, drawn 5 % larger, sends 1.3 KB a frame more.
+- **Checked, unchanged:**
+  - cut-in / pedestrian rules: 0.013 ms a frame at 16 Hz;
+  - lane picture: 1.9 ms a redraw, as before;
+  - warning recording: 25 s kept, about 1.2 MB;
+  - new Position / size screens: 15-20 ms a draw, as the old ones;
+  - a 40 000-frame run levels off at about 10 MB heap.
+- **redline-lead 0.9.1:** the service list made for the phone is dropped when QR log collection closes. 3000 interface files took 0.2 s to list; memory came back afterwards.
+
 ## Cluster Redline 1.3.109 (every Position / size in one place)
 
 - **Position / size moved to Basic.** Two new rows: **HUD position / size** and **Cluster position / size**. The old Position / size entries are gone: the HUD, cluster and navigation tabs' rows, and the turn signal, door, headway and 0-100 screens' buttons.
