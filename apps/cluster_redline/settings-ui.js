@@ -10,9 +10,11 @@ const W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','qrLogs','hudPlace','clusterPlace'],['hudModes','design','bcFollow','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldAcc'],['navDisplayMode','navColor','clusterYieldGuidance','hudCarCams']];
+const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlace','clusterPlace','qrLogs'],['hudLaunch','hudModes','design','bcFollow','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldAcc','clusterYieldGuidance'],['navDisplayMode','navColor','hudCarCams']];
+// (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
+// on the Cluster tab (was on the NAV tab)
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
-const SUBMENUS={hudLamps:['hudHeadway','hudLaneLines','hudRoadAlerts','hudTrafficLight','hudLaunch','turn','hudDoorAlert'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
+const SUBMENUS={hudLamps:['hudHeadway','hudLaneLines','hudRoadAlerts','hudTrafficLight','turn','hudDoorAlert'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
 const RENDERER_NOTICE='Install Cluster renderer (cluster-render) from MGU Store first.';
 const MAP_WARNING='Set Central display area to Map view or Off. Assist or route preview may cover the widget.';
@@ -186,12 +188,13 @@ class SettingsPage{
   if(item.key==='hudYieldAcc')return tr(cfg.hudYieldAcc==='off'?'Off':'On');
   if(item.key==='hudPlace')return tr('HUD layout')+' · '+tr('HUD features');
   if(item.key==='clusterPlace')return tr('Cluster layout');
-  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Received turns recording')+' '+tr(cfg.navProbeLog==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off');
+  // (1.4.7, the user) the turn recording only named while it is on (off by default since 1.3.95)
+  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(cfg.navProbeLog==='on'?' · '+tr('Received turns recording')+' '+tr('On'):'');
   // (1.4.2 fix) it showed "Check required" whatever it was set to
   if(item.key==='hudLaneLines')return tr(cfg.hudLaneLines==='on'?'On':'Off');
   if(item.key==='hudTrafficLight')return tr(cfg.hudTrafficLight==='off'?'Off':'On')+(cfg.hudTrafficLight!=='off'?' · '+tr('Green light alert')+' '+tr(cfg.hudLightGo==='off'?'Off':'On'):'');
   if(item.key==='hudLaunch')return tr(cfg.hudLaunch==='on'?'On':'Off')+(cfg.launchBest>0?' · '+tr('best')+' '+cfg.launchBest.toFixed(2)+' s':'');
-  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudTrafficLight!=='off','Traffic light'],[cfg.hudLaunch==='on','0-100 screen'],[cfg.hudTurnSignals==='on','Turn signals on HUD'],[cfg.hudDoorAlert!=='off','Door-open warning']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
+  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudTrafficLight!=='off','Traffic light'],[cfg.hudTurnSignals==='on','Turn signals on HUD'],[cfg.hudDoorAlert!=='off','Door-open warning']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
   if(item.key==='vehiclePreset'){const e=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===cfg.engineProfile);return (e?t(e[1]):'')+' · '+cfg.powerUnit+' · '+(cfg.torqueUnit==='kgfm'?'kgf·m':'Nm')+' · '+cfg.shiftRpm+' rpm';}
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
@@ -375,11 +378,12 @@ class SettingsPage{
    cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   });
   if(this.tab===1||this.tab===2){cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});let o=this.outsideStatus(cfg);if(o){while(o.length>5&&cv.textWidth(o,21,{literal:true})>1000)o=o.slice(0,-2);cv.text(o,84,462,21,'#ffad45',{literal:true});}}
-  if(this.tab===3){const y=this.yieldStatus(cfg);if(y)cv.text(y,84,398,21,'#ffad45',{literal:true});const a=this.alertStatus(cfg);if(a)cv.text(a,84,428,21,'#ffad45',{literal:true});}
+  if(this.tab===2){const y=this.yieldStatus(cfg);if(y)cv.text(y,84,452,19,'#ffad45',{literal:true});}
+  if(this.tab===3){const a=this.alertStatus(cfg);if(a)cv.text(a,84,428,21,'#ffad45',{literal:true});}
   // Cafe watermark in the free bottom-right corner of the HUD, cluster and navigation tabs (not on Basic: its rows fill the screen).
   if(this.sub){cv.text(tr(SUBMENU_ITEMS[this.sub].label),100,84+this.keys().length*46+60,24,'#91a1b6',{literal:true});this.backButton(cv,targets);}
   if(this.tab>0)require('./settings-bg').mark(cv,W,H);
-  if(this.tab===3){cv.text(HUD_WARNING,84,466,19,'#91a1b6');cv.text(tr('Yield: while phone (Waze) or chosen route guidance runs, the cluster RPM display steps aside for the stock map.'),84,492,19,'#91a1b6');}
+  if(this.tab===3)cv.text(HUD_WARNING,84,492,19,'#91a1b6');
  }
  // Live check lines (from the background app's status) so a car without the value can be told apart.
  outsideStatus(cfg){
@@ -1001,7 +1005,7 @@ class SettingsPage{
   const label=k=>tr(/^sport/.test(k)?'Sport mode RPM display':/^all/.test(k)?'All modes RPM display':ROW_LABELS[k]||{aux:'Auxiliary information',design:'Layout'}[k]||(item(k)||{}).label||k);
   const value=(k,d)=>{if(k==='design')return RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):tr('Default design')+' · '+t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
    try{return String(p.value(item(k),c));}catch(e){return '-';}};
-  const cols=[['Basic settings',0,['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']],['HUD display setting',1,['hudModes','design','aux']],['CLUSTER display setting',2,['clusterModes','design','aux']],['NAV display setting',3,['navDisplayMode','navColor','clusterYieldGuidance']]];
+  const cols=[['Basic settings',0,['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']],['HUD display setting',1,['hudModes','design','aux']],['CLUSTER display setting',2,['clusterModes','design','aux','clusterYieldGuidance']],['NAV display setting',3,['navDisplayMode','navColor']]];
   const cw=356,gap=10,top=146,bottom=440;
   cols.forEach(([title,tab,keys],i)=>{
    const x=84+i*(cw+gap),d=tab===2?'cluster':'hud';p.tab=tab;cv.roundRect(x,top,cw,bottom-top,10,[18,22,28,215]);cv.text(t(title),x+16,top+32,24,'#f3f5f7',{font:'bold'});

@@ -21,7 +21,7 @@ if(process.argv[2]){
  const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});vals.hudDesign='rl-standard';
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};
- assert.deepStrictEqual(GROUPS[0].slice(-2),['hudPlace','clusterPlace']);[1,2,3].forEach(i=>assert(!GROUPS[i].includes('layout'),'no Position / size row on tab '+i));
+ assert.deepStrictEqual(GROUPS[0].slice(-3),['hudPlace','clusterPlace','qrLogs'],'(1.4.7) QR log collection last');[1,2,3].forEach(i=>assert(!GROUPS[i].includes('layout'),'no Position / size row on tab '+i));
  page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');
  tap('place-on');assert(/^hud:@\d+~on$/.test(vals.layoutPreview),vals.layoutPreview);tap('place-all');assert(/~all$/.test(vals.layoutPreview));
  // HUD features: fourteen parts, the preview kept while moving one

@@ -5,12 +5,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## Cluster Redline 1.4.8 (the HUD gives the stock ACC its place, where the user sets it)
 
 - **HUD · give way to ACC, last on the HUD display setting tab** (under HUD · hide Waze; on by default). While the car's cruise control (ACC) shows, the HUD parts over the stock ACC's area are hidden (headway, lane picture, traffic light, 0-100), as in 1.4.1. A part moved off the area keeps showing.
+- **Fixed (the user's bug): "Cluster · yield to cruise control: Do not yield" and the HUD still gave way.** Up to 1.4.7 the HUD's own ACC option (on by default, under Lead-car headway) dropped HUD · hide Waze while the ACC showed, so Waze came through on the HUD whatever the cluster row said. Now the cluster row alone decides the cluster, and the ACC never lets Waze through on the HUD (test: acc-yield-off).
 - **Taken out: "Stock HUD uncovered with ACC"** (HUD lamps → Lead-car headway, 1.4.1-1.4.5). The user's bug: HUD · hide Waze only worked with it off. It is off for good and gone from the options; the ACC no longer pauses the Waze hiding.
 - **The stock ACC's area set by the user:** that screen's **Stock ACC area · Position / size**, also in HUD position / size → HUD features.
   - Its default is 1.4.1's place: x 344, y 145, 112 x 155.
   - While it is placed (or in the menu's preview), a dashed outline marked ACC shows on the HUD, to line it up with the car's own ACC picture.
-
-## Cluster Redline 1.4.7 (Next turn taken out)
 
 - **Next turn taken out** (the user: it never worked). The phones never sent the turn after the next one (Android Auto: one turn a reply; CarPlay: extra items without a distance), so the HUD's "Then 120 m" under the arrow never showed. Removed:
   - Navigation display → Next turn on HUD;
@@ -18,6 +17,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - Next turn in HUD position / size → HUD features;
   - its painting;
   - reading the route's event list for it under BMW's own guidance.
+
+## Cluster Redline 1.4.7 (the 0-100 screen on the HUD tab, yielding to navigation on the Cluster tab)
+
+- **0-100 screen** is now the first row of the **HUD display setting** tab (it was under Basic settings → HUD lamps). The screen itself is unchanged.
+- **Cluster · yield to navigation** (Korean: now **계기판 · 네비게이션에 양보**, was 클러스터 · …, as the tab and the ACC row say 계기판) is now on the **Cluster display setting** tab, under the yield to the cruise control (it was on the Nav display setting tab); its status line moved with it. Settings, favourites and behaviour are unchanged.
+- **QR log collection** is now the last row of Basic settings (after HUD / Cluster position · size); its summary names the warning recording, and the received-turns recording only while it is on.
+- Guides (KO/EN): a 0-100 section (5-4), the yield section moved to 6-5, the tab tables and troubleshooting.
+
 ## Cluster Redline 1.4.6 (Drive-mode display: clearer names)
 
 - The Drive-mode display screen's choices are named for what they do (the user's wording): **Common** → **모든 모드 공통** (All modes: the screen of the Design and Position / size rows), **Set own** / **Own · edit** → **이 모드만 따로** / **이 모드 · 수정** (This mode only / This mode · edit). The column is **레드라인 디자인** (Redline design), and the note under it says that 모든 모드 공통 deletes a mode's own screen. The buttons are wider for the longer names. Nothing else changes.

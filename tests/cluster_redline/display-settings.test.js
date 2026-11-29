@@ -19,7 +19,7 @@ for(const tab of [1,2]){
  aux();page.choose(0);['oil','boost','power'].forEach(id=>page.toggleMetric(id));assert.deepStrictEqual(page.draft.items,['oil','boost']);page.commitAux();
  aux();page.choose(1);page.toggleMetric('torque');page.selectTab(0);assert.deepStrictEqual(D.auxConfig(s.get(disp+'AuxConfig')).items,['oil','boost'],'changing tab discards draft');
  page.selectTab(tab);page.activate(page.keys().indexOf('design'));draw(page);page.choose(0);assert.strictEqual(s.get(disp+'AlertStyle'),'bar');page.activate(page.keys().indexOf('design'));page.choose(1);assert.strictEqual(s.get(disp+'AlertStyle'),'circle');page.choose(2);assert.strictEqual(D.auxConfig(s.get(disp+'AuxConfig')).mode,'off','no auxiliary information');
- page.activate(page.keys().indexOf('bcFollow'));draw(page);page.selectLayoutPart(0,true);for(let n=0;n<50;n++)page.adjust(2,1);let cfg=page.config();assert(cfg[disp+'RpmGaugeWidthScale']/cfg[disp+'RpmGaugeHeightScale']<=1.3);
+ page.activate(page.keys().indexOf('design')+1);draw(page);page.selectLayoutPart(0,true);for(let n=0;n<50;n++)page.adjust(2,1);let cfg=page.config();assert(cfg[disp+'RpmGaugeWidthScale']/cfg[disp+'RpmGaugeHeightScale']<=1.3);
  for(let n=0;n<50;n++)page.adjust(3,-1);cfg=page.config();assert(cfg[disp+'RpmGaugeWidthScale']/cfg[disp+'RpmGaugeHeightScale']<=1.3);
  const gear=s.get(disp+'GearOffsetX');page.selectLayoutPart(D.partsFor(disp,page.config()).findIndex(p=>p.key==='RpmValue'),true);page.adjust(0,1);assert.strictEqual(s.get(disp+'GearOffsetX'),gear,'editing RPM number must leave gear placement unchanged');
 }
