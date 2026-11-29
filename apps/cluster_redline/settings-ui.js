@@ -704,7 +704,7 @@ class SettingsPage{
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},r=D.accRect(cfg);
   cv.text(tr('HUD · give way to ACC'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudYieldAcc',o[0]),(cfg.hudYieldAcc==='off'?'off':'on')===o[0],'accHud-'+o[0]));
-  [tr('While the car\'s cruise control (ACC) shows, the HUD parts over the stock ACC\'s area are hidden'),tr('(headway, lane picture, traffic light, 0-100), and the stock HUD is not covered (Waze hiding paused).'),tr('A part moved off the area keeps showing. Set the area where your car draws its ACC.')].forEach((l,i)=>cv.text(l,100,262+i*30,20,i<2?'#c1cddd':'#91a1b6',{literal:true}));
+  [tr('While the car\'s cruise control (ACC) shows, the HUD parts over the stock ACC\'s area are hidden'),tr('(headway, lane picture, traffic light, 0-100). HUD · hide Waze works as set.'),tr('A part moved off the area keeps showing. Set the area where your car draws its ACC.')].forEach((l,i)=>cv.text(l,100,262+i*30,20,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   cv.text(tr('Stock ACC area')+': '+r.x+', '+r.y+' · '+r.w+' × '+r.h,100,372,20,'#ffad45',{literal:true});
   this.button(cv,local,tr('Stock ACC area')+' · '+tr('Position / size'),84,448,700,64,()=>{this.accReturn=true;this.openLayout('features','Acc');},false,'accHud-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);

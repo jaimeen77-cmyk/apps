@@ -524,7 +524,7 @@ function start(ctx) {
              const acc = accOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.acc, accShown = !!(acc && acc.value && acc.value.on);
              if (accShown) accSeenAt = at;
              controller.accYield = accCluster && at - accSeenAt < ACC_HOLD_MS;
-             // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden and the stock HUD not covered (Waze hidden)
+             // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden (1.4.8: the Waze hiding no longer paused)
              controller.accHud = accHud && at - accSeenAt < ACC_HOLD_MS; if (controller.accHud) accHudAt = at;
              if (listOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; trafficLights.position(p && p.map, at); } else if (trafficLights.fix) trafficLights.reset();
              if (posOn) position.fromHelper(shareHelper.last && shareHelper.last.position, at, shareHelper.state);}

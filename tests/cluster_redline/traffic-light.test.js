@@ -37,6 +37,8 @@ assert.strictEqual(colourOf({id:63,color:15}),null);assert.strictEqual(colourOf(
  // (1.4.8) the area set by the user: 1.4.1's by default, moved with its Position / size
  assert.deepStrictEqual(D.accRect(c),D.ACC_AREA,'1.4.1\'s place by default');assert(D.overlaps(D.headwayRect(c),D.accRect(c)));
  {const m=settings({hudAccOffsetX:200});assert(!D.overlaps(D.headwayRect(m),D.accRect(m)),'moved off: the headway keeps showing');const big=settings({hudAccScale:150});assert(D.accRect(big).w===168);}
+ // (1.4.8, the user's bug) the ACC no longer pauses HUD · hide Waze (with it on, the Waze hiding seemed not to work)
+ assert(!/accHud/.test(require('fs').readFileSync(path.join(__dirname,'../../apps/cluster_redline/outputs.js'),'utf8')),'the Waze hiding as set, ACC or not');
  assert(/const accOver = \(r\) => !!controller\.accHud && !!r && D\.overlaps\(r, D\.accRect\(config\)\);/.test(require('fs').readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')),'the worker hides by the user\'s area');assert(!D.overlaps(D.headwayRect(settings({hudHeadwayOffsetX:300})),D.ACC_AREA),'a headway moved away keeps showing');
  assert.strictEqual(c.hudTrafficLight,'on');assert.strictEqual(c.hudLightGo,'on');assert.strictEqual(c.hudYieldAcc,'on');}
 if(process.argv[2]){
