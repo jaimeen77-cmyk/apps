@@ -113,8 +113,8 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
   const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
   page.selectTab(3);assert(!page.keys().includes('hudCarAlerts'),'no option: always on (1.3.48)');
   page.openLayout();const i=page.layoutParts().findIndex(p=>p.key==='CarAlert');assert(i>=0,'Vehicle alerts in the NAV Position / size');
-  page.selectLayoutPart(i,true);assert(/^nav:CarAlert@/.test(vals.layoutPreview));page.adjust(0,1);page.adjust(2,1);
-  assert.strictEqual(vals.hudCarAlertOffsetX,D.defaults.hudCarAlertOffsetX+10);assert.strictEqual(vals.hudCarAlertScale,75);
+  page.selectLayoutPart(i,true);assert(/^nav:CarAlert@/.test(vals.layoutPreview));page.adjust(0,-1);page.adjust(2,-1);
+  assert.strictEqual(vals.hudCarAlertOffsetX,D.defaults.hudCarAlertOffsetX-10);assert.strictEqual(vals.hudCarAlertScale,D.defaults.hudCarAlertScale-5,'(1.4.2: top right of the HUD view by default)');
   page.back();assert.strictEqual(vals.layoutPreview,'');
   const cv=new Canvas(1600,520);page.draw(cv,'',{vehicleAlerts:{state:'ready',queries:3,replies:2,kinds:{speedCamera:1}}});
  }

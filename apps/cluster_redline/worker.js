@@ -113,7 +113,8 @@ function start(ctx) {
     const trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(client);let accHudAt=-Infinity;
     const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono),navProbeFile=ctx.dataDir?path.join(ctx.dataDir,'nav-probe.log'):null;let navArrow=null,arrowHold=null,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
-    const accOver = (r) => !!controller.accHud && !!r && D.overlaps(r, D.ACC_AREA);
+    // (1.4.2, the user) not yet: the stock ACC's exact place is to be measured first; the parts stay as placed
+    const accOver = () => false;
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
     const turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];

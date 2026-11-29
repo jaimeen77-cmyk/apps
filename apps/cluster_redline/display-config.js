@@ -17,7 +17,7 @@ const NAV_PARTS=[{key:'Direction',label:'Direction',prefix:'hudNav',scale:'navUn
  // the turn after the next one (1.3.43, its own part; until then drawn inside Direction): placed from Direction's own
  // place, so it follows Direction, then moved and sized on its own
  {key:'Then',label:'Next turn',prefix:'hudThen',scale:'hudThenScale',w:132,h:44}];
-const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:180,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
+const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:190,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
 NAV_PARTS.forEach(p=>{defaults[p.prefix+'Hidden']=false;});
 // Navigation colours: the arrow (navColor, also the recommended lanes) and the text (navTextColor: distance, road and
 // exit names). navTextColor is kept outside app.json, like the turn signal colour.
@@ -45,7 +45,7 @@ Object.assign(defaults,{greetHello:'on',greetBye:'on'});
 const HEADWAY_PARTS=[{key:'Headway',label:'Lead-car headway',prefix:'hudHeadway',scale:'hudHeadwayScale',w:112,h:60}];
 // Lane lines (lane-lines.js, 1.3.77): just above the headway badge, at its size
 function laneRect(cfg){const h0=headwayRect(cfg),s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(84*s);return onHud({x:Math.round(h0.x+(h0.w-w)/2),y:h0.y-h-4,w,h});}
-function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return onHud({x:Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)),y:Math.round(238+(cfg.hudHeadwayOffsetY||0)),w,h});}
+function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return onHud({x:Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)),y:Math.round(252+(cfg.hudHeadwayOffsetY||0)),w,h});}
 // (1.3.105) the 0-100 screen (launch-timer.js, launch-draw.js): speed, acceleration in g with its bar, the 0-100 km/h
 // time; HUD lamps → 0-100 screen, moved and sized in its Position / size. 240 x 160 at 100 %, centred above the
 // lead-car headway's place by default.
@@ -57,10 +57,10 @@ const ACC_AREA={x:344,y:145,w:112,h:155};
 function overlaps(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;}
 Object.assign(defaults,{hudYieldAcc:'on'});
 const LIGHT_PARTS=[{key:'Light',label:'Traffic light',prefix:'hudLight',scale:'hudLightScale',w:112,h:66}];
-function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(304+(cfg.hudLightOffsetY||0)),w,h});}
+function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(318+(cfg.hudLightOffsetY||0)),w,h});}
 Object.assign(defaults,{hudTrafficLight:'on',hudLightGo:'on',hudLightOffsetX:0,hudLightOffsetY:0,hudLightScale:100,hudLightHidden:false});
 const LAUNCH_PARTS=[{key:'Launch',label:'0-100 screen',prefix:'hudLaunch',scale:'hudLaunchScale',w:240,h:160}];
-function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(100+(cfg.hudLaunchOffsetY||0)),w,h});}
+function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(164+(cfg.hudLaunchOffsetY||0)),w,h});}
 Object.assign(defaults,{hudLaunch:'off',hudLaunchOffsetX:0,hudLaunchOffsetY:0,hudLaunchScale:100,hudLaunchHidden:false,launchBest:0,launchRuns:'[]'});
 Object.assign(defaults,{hudHeadway:'off',hudHeadwayCorrection:-2,hudHeadwayOffsetX:0,hudHeadwayOffsetY:0,hudHeadwayScale:100,hudHeadwayHidden:false,hudHeadwayDepart:'quick'});
 // Following the BC button (bc-follow.js, 1.3.40): on / off, the head unit's list (ID7 / ID8), each page's setup (JSON),
@@ -71,7 +71,7 @@ Object.assign(defaults,{hudModeSetup:'',clusterModeSetup:'',bcFollow:'off',bcHmi
 // HUD navigation: the turn after the next one under the arrow when it follows close behind (1.3.35)
 Object.assign(defaults,{myPicIds:'',hudNavThen:'on',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneSurface:'dark',hudLaneSensitivity:'low',navShare:'off',navProbeReset95:false});
 Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoorHidden:false});
-Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-260,hudCarAlertOffsetY:30,hudCarAlertScale:70,hudCarAlertHidden:false});
+Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:261,hudCarAlertOffsetY:-76,hudCarAlertScale:55,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});
  PARTS.concat(LEGACY_PARTS).forEach(p=>{defaults[d+p+'OffsetX']=0;defaults[d+p+'OffsetY']=d==='cluster'&&/^Aux(Left|Right)$/.test(p)?50:0;defaults[d+p+'WidthScale']=100;defaults[d+p+'HeightScale']=100;defaults[d+p+'Hidden']=false;});
@@ -195,7 +195,7 @@ const TURN_PARTS=[{key:'Turn',label:'Both turn signals',prefix:'hudTurn',scale:'
 // Default: a pair just under the default HUD design's RPM gauge (it spans x 146-559, y 93-234), centred on it.
 // (1.4.1, the user) centred on the HUD, a little wider apart: beside the headway and the traffic light, not over them
 // (they were centred on x 352: the right ones over the headway's figures); a part moved keeps its offset
-const TURN_BASE={w:44,h:36,gap:62,x:400,y:264};
+const TURN_BASE={w:44,h:36,gap:62,x:400,y:278};   // (1.4.2) 14 lower with the headway
 function turnRect(cfg,side){
  const s=(cfg.hudTurnScale||100)/100,w=Math.round(TURN_BASE.w*s),h=Math.round(TURN_BASE.h*s),own=side==='left'?'hudTurnLeft':'hudTurnRight';
  const cx=TURN_BASE.x+(side==='left'?-1:1)*(TURN_BASE.gap*s+w/2)+(cfg.hudTurnOffsetX||0)+(cfg[own+'OffsetX']||0),cy=TURN_BASE.y+(cfg.hudTurnOffsetY||0)+(cfg[own+'OffsetY']||0);
@@ -232,7 +232,10 @@ function clockText(cfg,date){const d=date||new Date(),t=cfg.clockZone==='utc9'?n
 // unclamped(fn): fn's rectangles where they would be, not pulled onto the HUD (the editor's check that a larger size
 // would leave it, 1.3.109)
 let FREE=false;function unclamped(fn){FREE=true;try{return fn();}finally{FREE=false;}}
-function onHud(r){if(FREE)return r;const w=Math.min(800,r.w),h=Math.min(480,r.h);return {x:Math.max(0,Math.min(800-w,r.x)),y:Math.max(0,Math.min(480-h,r.y)),w,h};}
+// (1.4.2, the user's measurement on the car, ID7) the part of the HUD picture (800 x 480) the windscreen shows: a turn
+// signal moved to the edges was cut beyond x 194-752, y 164-444. HUD parts stay inside it (it was the whole 800 x 480).
+const HUD_VIEW={x:194,y:164,w:558,h:280};
+function onHud(r){if(FREE)return r;const V=HUD_VIEW,w=Math.min(V.w,r.w),h=Math.min(V.h,r.h);return {x:Math.max(V.x,Math.min(V.x+V.w-w,r.x)),y:Math.max(V.y,Math.min(V.y+V.h-h,r.y)),w,h};}
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
  return onHud({x:Math.round((800-w)/2+cfg[p.prefix+'OffsetX']),y:Math.round(240+cfg[p.prefix+'OffsetY']),w,h});}
@@ -243,4 +246,4 @@ function faceVisible(cfg,d){if(cfg[d+'Design']&&cfg[d+'Design']!=='own')return !
 function faceRpmNeeded(cfg,d){return !cfg[d+'RpmGaugeHidden']||!cfg[d+'RpmValueHidden']||!cfg[d+'AlertHidden']&&(d!=='hud'||cfg.hudAlertStyle!=='circle'||!cfg.hudGearHidden)||visibleMetrics(cfg,d).includes('power');}
 // the last 10 runs (1.3.105): [{t: seconds, at: ms since 1970}], newest first
 function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.t==='number'&&r.t>0&&r.t<60&&typeof r.at==='number').slice(0,10):[];}
-module.exports={ACC_AREA,overlaps,LIGHT_PARTS,lightRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};

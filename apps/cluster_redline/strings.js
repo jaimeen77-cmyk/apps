@@ -7,7 +7,7 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
- 'Give way to the stock ACC':'ACC 켜지면 순정에 양보',
+ 'Stock HUD uncovered with ACC':'ACC 켜지면 순정 가리기 해제',
  'Traffic light':'신호등','Green light alert':'초록불 출발 알림','Go':'출발','List':'목록','no light':'신호등 없음','nothing received yet':'아직 받은 값 없음','Red':'빨강','Yellow':'노랑',
  'The colour the front camera sees (lead-car helper 0.10.0); no arrows.':'앞 카메라가 본 신호 색을 표시합니다(앞차 도우미 0.10.0). 화살표 신호는 인식하지 않습니다.',
  'Stopped at red, it turns green and the car has not moved: Go.':'빨간불에 서 있다가 초록불로 바뀌었는데 출발하지 않으면 "출발"을 띄웁니다.',

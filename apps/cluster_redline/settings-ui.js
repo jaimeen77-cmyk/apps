@@ -650,7 +650,7 @@ class SettingsPage{
    {const DEP=[['off','Off'],['faster','Faster (1 m)'],['quick','Quick (1.5 m)'],['relaxed','Relaxed (3 m)']],cur=DEP.findIndex(o=>o[0]===(cfg.hudHeadwayDepart||'quick'));
     this.button(cv,local,tr('Moving-off alert')+' · '+tr(DEP[cur<0?2:cur][1]),796,448,402,64,()=>set('hudHeadwayDepart',DEP[((cur<0?2:cur)+1)%DEP.length][0]),false,'headway-depart');}
   // (1.4.1) while the car's cruise control (ACC) shows, the HUD parts over the stock ACC's place give it way
-  {const on=cfg.hudYieldAcc!=='off';this.button(cv,local,tr('Give way to the stock ACC')+' · '+tr(on?'On':'Off'),84,448,700,64,()=>set('hudYieldAcc',on?'off':'on'),on,'headway-yield-acc');}
+  {const on=cfg.hudYieldAcc!=='off';this.button(cv,local,tr('Stock HUD uncovered with ACC')+' · '+tr(on?'On':'Off'),84,448,700,64,()=>set('hudYieldAcc',on?'off':'on'),on,'headway-yield-acc');}
   // (1.3.109) Position / size: Basic → HUD position / size → HUD features
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -1124,7 +1124,7 @@ class SettingsPage{
  // edge (the cluster's for the cluster) is not taken: the part stays as it is. Measured where the part would be, not
  // where it is pulled back to.
  rawRects(cfg,p){
-  if(this.rectKind()){const k=p.kind||this.layoutKind,r=D.unclamped(()=>{const a=this.lampRect(cfg,p);return (Array.isArray(a)?a:a?[a]:[]).concat(k==='headway'&&cfg.hudLaneLines==='on'?[D.laneRect(cfg)]:[]);});return {rects:r,area:{x:0,y:0,w:800,h:480}};}
+  if(this.rectKind()){const k=p.kind||this.layoutKind,r=D.unclamped(()=>{const a=this.lampRect(cfg,p);return (Array.isArray(a)?a:a?[a]:[]).concat(k==='headway'&&cfg.hudLaneLines==='on'?[D.laneRect(cfg)]:[]);});return {rects:r,area:D.HUD_VIEW};}
   const display=this.display();if(!RL.active(cfg,display)||p.key==='RpmGauge')return null;
   const face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display),e=RL.elements(cfg,display).find(v=>v.key===p.key),b=e&&RL.bounds({config:cfg,rpm:0,gear:'--',aux:{}},e.id,display);
   return b?{rects:[RL.partRect(cfg,layout,b,e.key,display)],area:RL.room(face,display)||face}:null;
