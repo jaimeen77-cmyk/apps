@@ -1011,7 +1011,8 @@ class SettingsPage{
   this.layoutParam=param;const cfg=this.config(),nav=this.rectKind(),parts=this.selectedLayoutParts();if(!parts.length)return;
   // Several parts (or All) resize as one picture: every part by the same factor, about the group's
   // centre, so their sizes and the gaps between them keep their proportions.
-  if(!nav&&parts.length>1&&!parts.some(p=>p.uniform)&&param>=2){this.groupScale(cfg,parts,delta);return;}
+  // (1.3.109, the user) one Size for everything: a single part too keeps its shape (width and height by the same factor)
+  if(!nav&&!parts.some(p=>p.uniform)&&param>=2){this.groupScale(cfg,parts,delta);return;}
   if(!nav&&(parts.length>1||parts.some(p=>p.uniform))&&param>=2){
    const values=parts.map(p=>{const prefix=this.layoutPrefix(p),w=cfg[prefix+'WidthScale'],h=cfg[prefix+'HeightScale'];return {prefix,w,h,lo:Math.max(Math.min(0,SIZE_LO-w),Math.min(0,SIZE_LO-h),Math.ceil((Math.max(w-1.3*h,h-1.3*w)/0.3-1e-7)/5)*5),hi:Math.min(Math.max(0,SIZE_HI-w),Math.max(0,SIZE_HI-h))};});
    const step=Math.max(...values.map(v=>v.lo),Math.min(delta*5,...values.map(v=>v.hi)));if(!step)return;
@@ -1124,9 +1125,9 @@ class SettingsPage{
   cv.text('Position',100,241,28,'#b8c5d4');
   const btn=(label,x,y,act,id)=>this.button(cv,local,label,x,y,110,56,act,false,id);
   btn('Up',300,246,()=>this.adjust(1,-1),'up');btn('Left',170,307,()=>this.adjust(0,-1),'left');btn('Right',430,307,()=>this.adjust(0,1),'right');btn('Down',300,368,()=>this.adjust(1,1),'down');
-  const uniform=group.some(p=>p.uniform),rows=nav||group.length>1||uniform?['Size']:['Width','Height'];rows.forEach((label,i)=>{
+  const uniform=group.some(p=>p.uniform),rows=['Size'];rows.forEach((label,i)=>{
    const y=240+i*84,key=nav?selected.scale:prefix+(i?'HeightScale':'WidthScale');
-   cv.text(label,790,y+20,28,'#b8c5d4');btn('−',1010,y+26,()=>this.adjust(i+2,-1),'size-minus'+i);btn('+',1140,y+26,()=>this.adjust(i+2,1),'size-plus'+i);cv.text(!nav&&group.length>1&&!uniform?cfg[prefix+'WidthScale']+' × '+cfg[prefix+'HeightScale']+' %':String(cfg[key])+' %',1500,y+67,30,'#f3f5f7',{align:'right',font:'num'});
+   cv.text(label,790,y+20,28,'#b8c5d4');btn('−',1010,y+26,()=>this.adjust(i+2,-1),'size-minus'+i);btn('+',1140,y+26,()=>this.adjust(i+2,1),'size-plus'+i);cv.text(!nav&&!uniform&&cfg[prefix+'WidthScale']!==cfg[prefix+'HeightScale']?cfg[prefix+'WidthScale']+' × '+cfg[prefix+'HeightScale']+' %':String(cfg[key])+' %',1500,y+67,30,'#f3f5f7',{align:'right',font:'num'});
   });
   let width,height;
   if(this.layoutKind==='features'){let rect=this.lampRect(cfg,selected);if(Array.isArray(rect))rect=rect[0];width=rect?rect.w:0;height=rect?rect.h:0;}
@@ -1140,7 +1141,7 @@ class SettingsPage{
   else{const painter=display==='hud'?HUD:CLUSTER,b=measurePart(painter,{config:cfg,rpm:0,gear:this.liveState&&this.liveState.gear||'--'},display,selected.key,cv)||{w:0,h:0},r=placement(cfg,display==='hud'?'hud':cfg.displayTarget==='panel'?'panel':'map',painter);width=Math.round(b.w*cfg[prefix+'WidthScale']/100*r.w/painter.W);height=Math.round(b.h*cfg[prefix+'HeightScale']/100*r.h/painter.H);}
   cv.text(group.length?group.length+' '+t('selected')+' · '+tr(selected.label):t('Select items to adjust'),84,456,21,'#b8c5d4',{literal:true});
   cv.text(group.length?'X '+cfg[prefix+'OffsetX']+' · Y '+cfg[prefix+'OffsetY']+' · '+width+' × '+height+' px':'',84,500,21,'#ffad45',{literal:true});
-  cv.text(nav||uniform?'Width and height scale together.':'Width / height difference limited to 30%.',790,432,18,'#a8b6c8');
+  cv.text('Width and height scale together.',790,432,18,'#a8b6c8');
   // My picture: whether each of its three GIFs is read (my-picture.js), what is wrong with one that is not
   if(!nav&&RL.style(cfg,display)==='car'){const MP=require('./my-picture');MP.scan(Date.now());const why={missing:'missing',too_large:'too large',too_big:'too big'};
    const SC={stop:'Standing still',drive:'Driving',reverse:'Reverse',left:'Turning left',right:'Turning right'},line=MP.status().map(s=>tr(SC[s.name])+' '+(s.ok?s.w+'×'+s.h+' '+s.frames+' '+tr('frames'):s.uses==='drive'?tr('Uses the driving GIF'):tr(why[s.error]||'unreadable'))).join(' · ');

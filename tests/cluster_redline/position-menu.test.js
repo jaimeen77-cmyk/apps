@@ -55,6 +55,12 @@ if(process.argv[2]){
   pg.openLayout('hud','RlGear');for(let n=0;n<60;n++)pg.adjust(0,-1);const gp=pg.layoutParts().find(p=>p.key==='RlGear'),gpast=()=>{const r=pg.rawRects(pg.config(),gp);return r.rects.reduce((n,q)=>n+Math.max(0,r.area.x-q.x)+Math.max(0,q.x+q.w-r.area.x-r.area.w),0);},g0=gpast(),gs=pg.config().hudRlGearWidthScale;
   for(let n=0;n<20;n++)pg.adjust(2,1);assert(gpast()<=g0+0.5,'the element does not grow past the HUD\'s edge');assert.strictEqual(pg.config().hudRlGearWidthScale,gs,'held at the edge it does not grow');
   const gw=pg.config().hudRlGearWidthScale||100;assert(gw>=50&&gw<=150);}
+
+ // (1.3.109) one Size row everywhere: a single part of the default design keeps its shape too
+ {const v3={};spec.settings.forEach(x=>{v3[x.key]=x.default;});v3.hudDesign='own';
+  const pg=new SettingsPage({schema:spec.settings,get:k=>v3[k],set:(k,v)=>{v3[k]=v;},onChange(){}},()=>{},'test');pg.selectTab(0);pg.openLayout('hud','Gear');
+  const ids=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return (cv.targets||[]).map(t=>t.id);})();assert(ids.includes('size-plus0')&&!ids.includes('size-plus1'),'one Size row: '+ids.filter(i=>/^size/.test(i)));
+  pg.adjust(2,1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[105,105],'width and height together');}
  // the lamp screens have no Position / size button
  page.back();page.selectTab(0);['door','turn','headway','launch'].forEach(o=>{page.open=o;assert(!scr().some(t=>/-layout$/.test(t.id||'')),o+': no Position / size button');});
 }
