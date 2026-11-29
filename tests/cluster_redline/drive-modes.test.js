@@ -48,7 +48,7 @@ if(process.argv[2]){
  const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json');
  const values={};spec.settings.forEach(x=>values[x.key]=x.default);Object.assign(values,{hudDesign:'rl-classic',hudRpmGaugeOffsetX:0});
  const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
- page.selectTab(1);page.activate(0);let cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-redline').run();
+ page.selectTab(1);page.activate(page.keys().indexOf('hudModes'));let cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-redline').run();
  cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-own').run();assert.strictEqual(page.open,'rlDesign');
  const list=page.draw(new Canvas(1600,520)).targets.map(t=>t.id).filter(x=>/^rl-/.test(x||''));const i=list.indexOf('rl-gg');assert(i>=0,'G-G in the list '+list);
  page.choose(i);for(let n=0;n<4&&page.open!=='layout';n++){if(page.open==='auxMode')page.choose(2);else break;}
