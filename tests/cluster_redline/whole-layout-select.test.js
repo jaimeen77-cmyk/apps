@@ -1,5 +1,5 @@
 'use strict';
-// 1.4.9 (the user's bug): HUD Animation layout, Position / size, Drive mode tapped: Size did not grow it but moved it.
+// 1.4.10 (the user's bug): HUD Animation layout, Position / size, Drive mode tapped: Size did not grow it but moved it.
 // Whole layout is selected on opening and a tapped element was added to it, so Size grew the whole layout about its
 // centre (every element shifted) and Move moved the element twice. A Redline layout's Whole layout and its elements
 // are now never selected together; the elements still select together, and so do the default design's parts.

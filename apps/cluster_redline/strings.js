@@ -73,6 +73,12 @@ const KO={
  'Turning left':'좌회전','Turning right':'우회전','Uses the right-turn GIF mirrored':'우회전 GIF 좌우 반전','Uses the left-turn GIF mirrored':'좌회전 GIF 좌우 반전',
  'No GIF: the Car layout\'s own car is shown.':'GIF 없음: 자동차 레이아웃의 자동차 그림이 나옵니다.',
  'Animation':'애니메이션',
+ // (1.4.9) the Cluster tab's live line
+ 'Cluster now':'계기판 지금','ACC not read':'ACC 안 읽음','ACC: helper not connected':'ACC: 도우미 연결 안 됨','ACC on':'ACC 켜짐','ACC off':'ACC 꺼짐',
+ 'Redline shown':'레드라인 표시 중','giving way to ACC (this app)':'ACC에 양보 중(앱)','giving way to navigation (this app)':'네비게이션에 양보 중(앱)',
+ 'stock display in this drive mode (setting)':'이 주행 모드는 순정 표시(설정)','stock display for this BC page (setting)':'이 BC 화면은 순정 표시(설정)',
+ 'giving way to the door warning':'문 열림 경고에 양보 중','greeting':'인사 화면','another app holds the display (e.g. Waze on cluster)':'다른 앱이 자리를 차지함(예: Waze 계기판)',
+ "the car's stock display took the place (car)":'차 순정 화면이 자리를 가져감(차량)','waiting for the display':'화면 자리 기다리는 중','not shown':'표시 안 함',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}

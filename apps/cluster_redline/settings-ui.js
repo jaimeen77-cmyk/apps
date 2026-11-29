@@ -290,7 +290,7 @@ class SettingsPage{
  modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,c=this.config();
   if(save){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});
    const screen={design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout};this.modeSave(d,all=>{all[e.group].screen=screen;});}
-  // (1.4.9) a value the common screen never had (a Redline element's place or size, not in the schema) goes back to its
+  // (1.4.10) a value the common screen never had (a Redline element's place or size, not in the schema) goes back to its
   // default too: it was left as edited, so the mode's own sizes and places showed on the common screen (the other modes)
   Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
   this.bcEdit=null;this.draft=null;this.open='modes';this.choice=0;this.setPreview(false);this.changed();return true;}
@@ -379,8 +379,12 @@ class SettingsPage{
    // (1.3.13: the Basic tab's renderer / display-area notices are gone; the guide keeps them)
    cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   });
-  if(this.tab===1||this.tab===2){cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});let o=this.outsideStatus(cfg);if(o){while(o.length>5&&cv.textWidth(o,21,{literal:true})>1000)o=o.slice(0,-2);cv.text(o,84,462,21,'#ffad45',{literal:true});}}
-  if(this.tab===2){const y=this.yieldStatus(cfg);if(y)cv.text(y,84,452,19,'#ffad45',{literal:true});}
+  const fit=(o,size)=>{while(o.length>5&&cv.textWidth(o,size,{literal:true})>1440)o=o.slice(0,-2);return o;};
+  if(this.tab===1){cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});let o=this.outsideStatus(cfg);if(o){while(o.length>5&&cv.textWidth(o,21,{literal:true})>1000)o=o.slice(0,-2);cv.text(o,84,462,21,'#ffad45',{literal:true});}}
+  // (1.4.9) the Cluster tab: what the cluster does now first, then the navigation yield's state (or the outside
+  // temperature's, or the tab's note)
+  if(this.tab===2){cv.text(fit(this.clusterStatus(),21),84,462,21,'#ffad45',{literal:true});const y=this.yieldStatus(cfg)||this.outsideStatus(cfg);
+   if(y)cv.text(fit(y,19),84,492,19,'#ffad45',{literal:true});else cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});}
   if(this.tab===3){const a=this.alertStatus(cfg);if(a)cv.text(a,84,428,21,'#ffad45',{literal:true});}
   // Cafe watermark in the free bottom-right corner of the HUD, cluster and navigation tabs (not on Basic: its rows fill the screen).
   if(this.sub){cv.text(tr(SUBMENU_ITEMS[this.sub].label),100,84+this.keys().length*46+60,24,'#91a1b6',{literal:true});this.backButton(cv,targets);}
@@ -435,6 +439,16 @@ class SettingsPage{
   if(g.waiting)return ' · '+tr('Greeting waiting');
   const m=Math.max(0,Math.round((Date.now()-g.last.wall)/60000)),ago=m<1?tr('just now'):m+tr(' min ago');
   return ' · '+tr({shown:'Greeting shown',restart:'Greeting skipped (restart within 3 min)',not_ready:'Greeting missed (display not ready)',bye:'Goodbye shown',bye_not_ready:'Goodbye missed (display off)'}[g.last.what]||g.last.what)+' '+ago;
+ }
+ // (1.4.9, the user: "Do not yield" on the ACC row seemed not to work) what the cluster does now and why: this app giving
+ // way, or the car's own display (or another app) holding the place. From the background app's state; nothing is changed.
+ clusterStatus(){
+  const s=this.liveState,o=s&&s.outputs&&s.outputs.cluster;if(!o)return tr('Cluster now')+': '+tr('waiting for the background app');
+  const a=s.acc,acc=!a||!a.asked?tr('ACC not read'):a.helper!=='connected'?tr('ACC: helper not connected'):tr(a.on?'ACC on':'ACC off');
+  const R={acc_yield:'giving way to ACC (this app)',cluster_yield:'giving way to navigation (this app)',stock:'stock display in this drive mode (setting)',bc_yield:'stock display for this BC page (setting)',door_yield:'giving way to the door warning',greeting:'greeting'};
+  let now;
+  if(o.requested)now=o.targetState==='shown'?'Redline shown':o.targetHolder==='foreign'?'another app holds the display (e.g. Waze on cluster)':o.targetHolder==='stock'||o.targetState==='parked'?"the car's stock display took the place (car)":'waiting for the display';
+  return tr('Cluster now')+': '+acc+' · '+(now?tr(now):R[o.reason]?tr(R[o.reason]):tr('not shown')+' ('+o.reason+')');
  }
  yieldStatus(cfg){
   if(cfg.clusterYieldGuidance==='off')return '';const y=this.liveState&&this.liveState.clusterYield;if(!y)return tr('Yield')+': '+tr('waiting for the background app');
@@ -940,7 +954,7 @@ class SettingsPage{
  }
  selectLayoutPart(index,only){
   const parts=this.layoutParts(),p=parts[index];if(!p)return;
-  // (1.4.9, the user's bug) a Redline layout's Whole layout and its elements are never selected together: Whole layout
+  // (1.4.10, the user's bug) a Redline layout's Whole layout and its elements are never selected together: Whole layout
   // is selected on opening, and a tapped element (Drive mode on the Animation layout) was added to it, so Size grew the
   // whole layout about its centre (the element seemed to move, not grow) and Move moved the element twice as far
   // (Whole layout: RpmGauge, uniform only on a Redline layout; the default design's RPM gauge is a part like the others)
