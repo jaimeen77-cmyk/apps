@@ -7,6 +7,7 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
+ 'HUD · ACC':'HUD · ACC 켜지면','Uncover the stock HUD while the ACC shows':'Waze 가리기 잠시 해제 (순정 ACC 보이게)','Keep covering':'계속 가리기',
  'HUD grid':'HUD 격자 띄우기',
  'Stock HUD uncovered with ACC':'ACC 켜지면 순정 가리기 해제',
  'Traffic light':'신호등','Green light alert':'초록불 출발 알림','Go':'출발','List':'목록','no light':'신호등 없음','nothing received yet':'아직 받은 값 없음','Red':'빨강','Yellow':'노랑',

@@ -10,7 +10,7 @@ const W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','qrLogs','hudPlace','clusterPlace'],['hudModes','design','bcFollow','hudHideWaze'],['clusterModes','design','bcFollow','clusterYieldAcc'],['navDisplayMode','navColor','clusterYieldGuidance','hudCarCams']];
+const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','qrLogs','hudPlace','clusterPlace'],['hudModes','design','bcFollow','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldAcc'],['navDisplayMode','navColor','clusterYieldGuidance','hudCarCams']];
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
 const SUBMENUS={hudLamps:['hudHeadway','hudLaneLines','hudRoadAlerts','hudTrafficLight','hudLaunch','turn','hudDoorAlert'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
@@ -94,6 +94,8 @@ const ROW_LABELS={engineProfile:'Vehicle type',shiftRpm:'Shift alert RPM · Spor
 // 1.3.97: the cluster gives way while the car's cruise control (ACC) display shows (the helper 0.7.0 reads it)
 const ACC_ITEM={key:'clusterYieldAcc',label:'Cluster · yield to cruise control',type:'choice',options:[['on',tr('Yield while the ACC display shows')],['off',tr('Do not yield')]]};
 // 1.3.98: the Redline HUD hides Waze on Map's HUD map under it (in Sport by default)
+// (1.4.4, the user: the button was hard to find in Lead-car headway) right under HUD · hide Waze, whose hiding it pauses
+const ACC_HUD_ITEM={key:'hudYieldAcc',label:'HUD · ACC',type:'choice',options:[['on',tr('Uncover the stock HUD while the ACC shows')],['off',tr('Keep covering')]]};
 const WAZE_ITEM={key:'hudHideWaze',label:'HUD · hide Waze',type:'choice',options:[['sport',tr('In Sport only')],['always',tr('Whenever the Redline HUD shows')],['off',tr('Do not hide')]]};
 // 1.3.99: speed cameras in the vehicle alerts: the navigation's own events only, or also the public camera list
 const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[['db',tr('Navigation + public camera list')],['nav',tr('Navigation only')]]};
@@ -140,7 +142,7 @@ class SettingsPage{
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
  keys(){return this.tab===FAV_TAB?[]:this.sub&&SUBMENUS[this.sub]?SUBMENUS[this.sub]:GROUPS[this.tab];}
  item(){return this.itemOf(this.keys()[this.focus]);}
- itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
+ itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudYieldAcc')return ACC_HUD_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
  // Keep Basic a normal tab, including repeated taps from older hosts.
  tapBasic(){this.selectTab(0);}
  selectTab(i){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(FAV_TAB,i|0));this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
@@ -203,7 +205,7 @@ class SettingsPage{
   if(item.key==='appEnabled')return t(cfg.appEnabled?'Running':'Stopped');
   if(item.key==='shiftRpm'&&!this.settings.get(item.key))return cfg.shiftRpm+' rpm';
   if(item.key==='comfortShiftRpm')return cfg.comfortShiftRpm?cfg.comfortShiftRpm+' rpm':tr('Automatic')+' · '+Math.round(cfg.shiftRpm*0.9/100)*100+' rpm';
-  const selected=options(item,cfg).find(o=>o[0]===(item.key==='clusterYieldGuidance'||item.key==='clusterYieldAcc'||item.key==='hudHideWaze'||item.key==='hudCarCams'||item.key==='hudRoadAlerts'||item.key==='hudCarAlerts'?cfg[item.key]:this.settings.get(item.key)));return selected?t(selected[1]):t('Check required');
+  const selected=options(item,cfg).find(o=>o[0]===(item.key==='clusterYieldGuidance'||item.key==='clusterYieldAcc'||item.key==='hudHideWaze'||item.key==='hudYieldAcc'||item.key==='hudCarCams'||item.key==='hudRoadAlerts'||item.key==='hudCarAlerts'?cfg[item.key]:this.settings.get(item.key)));return selected?t(selected[1]):t('Check required');
  }
  change(delta){if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='navLog'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
  activate(index){
@@ -651,8 +653,7 @@ class SettingsPage{
    // (1.3.106) how soon the moving-off alert comes: one button, each press the next (off → faster → quick → relaxed)
    {const DEP=[['off','Off'],['faster','Faster (1 m)'],['quick','Quick (1.5 m)'],['relaxed','Relaxed (3 m)']],cur=DEP.findIndex(o=>o[0]===(cfg.hudHeadwayDepart||'quick'));
     this.button(cv,local,tr('Moving-off alert')+' · '+tr(DEP[cur<0?2:cur][1]),796,448,402,64,()=>set('hudHeadwayDepart',DEP[((cur<0?2:cur)+1)%DEP.length][0]),false,'headway-depart');}
-  // (1.4.1) while the car's cruise control (ACC) shows, the HUD parts over the stock ACC's place give it way
-  {const on=cfg.hudYieldAcc!=='off';this.button(cv,local,tr('Stock HUD uncovered with ACC')+' · '+tr(on?'On':'Off'),84,448,700,64,()=>set('hudYieldAcc',on?'off':'on'),on,'headway-yield-acc');}
+  // (1.4.4) the ACC option moved to the HUD tab (under HUD · hide Waze)
   // (1.3.109) Position / size: Basic → HUD position / size → HUD features
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -982,7 +983,7 @@ class SettingsPage{
   const p=this.favPage(fav),c=p.config();p.tab=1;
   cv.text(tr('Favorite')+' '+this.favIndex+' · '+tr('Check settings'),84,128,32,'#ef4050',{literal:true});
   cv.text(tr('Registered at')+' '+this.favWhen(fav),1536,128,22,'#8d97a4',{align:'right',literal:true});
-  const item=k=>MODES_ITEMS[k]?MODES_ITEMS[k]:k==='comfortShiftRpm'?COMFORT_ITEM:k==='clusterYieldGuidance'?YIELD_ITEM:k==='clusterYieldAcc'?ACC_ITEM:k==='hudHideWaze'?WAZE_ITEM:k==='hudCarCams'?CAMS_ITEM:k==='hudRoadAlerts'?ROAD_ITEM:['aux','design'].includes(k)?{key:k}:this.settings.schema.find(s=>s.key===k);
+  const item=k=>MODES_ITEMS[k]?MODES_ITEMS[k]:k==='comfortShiftRpm'?COMFORT_ITEM:k==='clusterYieldGuidance'?YIELD_ITEM:k==='clusterYieldAcc'?ACC_ITEM:k==='hudHideWaze'?WAZE_ITEM:k==='hudYieldAcc'?ACC_HUD_ITEM:k==='hudCarCams'?CAMS_ITEM:k==='hudRoadAlerts'?ROAD_ITEM:['aux','design'].includes(k)?{key:k}:this.settings.schema.find(s=>s.key===k);
   const label=k=>tr(/^sport/.test(k)?'Sport mode RPM display':/^all/.test(k)?'All modes RPM display':ROW_LABELS[k]||{aux:'Auxiliary information',design:'Layout'}[k]||(item(k)||{}).label||k);
   const value=(k,d)=>{if(k==='design')return RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):tr('Default design')+' · '+t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
    try{return String(p.value(item(k),c));}catch(e){return '-';}};

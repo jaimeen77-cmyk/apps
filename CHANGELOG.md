@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.4 (the ACC option where it can be found)
+
+- **HUD · ACC** moved to the HUD display setting tab, right under **HUD · hide Waze**, whose hiding it pauses: **Uncover the stock HUD while the ACC shows** (default) / **Keep covering**. It was a button in HUD lamps → Lead-car headway (the user: hard to find). The setting itself is unchanged.
+
 ## Cluster Redline 1.4.3 (the HUD's visible area from the grid photo)
 
 - **The windscreen's view measured with the HUD grid** (the user's photo, ID7): **x 119-681, y 100-380**, the middle of the 800 x 480 HUD picture. 1.4.2's area (x 194-752, y 164-444) was 76 / 64 px off: it came from a turn signal's offsets. HUD parts stay inside it and a larger size past it is not taken, as in 1.4.2.
