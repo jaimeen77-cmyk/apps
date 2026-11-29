@@ -4,6 +4,10 @@
 // blind spot, door, headway, 0-100 and the navigation in one screen. The M mark is added on the layout picker.
 const assert=require('assert'),path=require('path'),D=require('../../apps/cluster_redline/display-config');
 // the preview marker
+// (1.4.1 fix) through the settings' normalisation too, as the worker and the outputs read it (1.3.109-1.4.0 dropped it)
+{const {settings}=require('../../apps/cluster_redline/policy'),at=Date.now();
+ for(const v of ['hud:@'+at+'~on','hud:@'+at+'~all','hud:Turn@'+at+'~all','nav:Text@'+at+'~on','hud:Turn@'+at,'cluster:@'+at+'~all']){const c=settings({layoutPreview:v});assert.strictEqual(c.layoutPreview,v,'kept: '+v);assert(D.layoutPreview(c,at),'read: '+v);}
+ for(const v of ['hud:@'+at,'hud:Turn@'+at+'~x','map:Turn@'+at])assert.strictEqual(settings({layoutPreview:v}).layoutPreview,'','dropped: '+v);}
 {const at=Date.now();
  assert.deepStrictEqual(D.layoutPreview({layoutPreview:'hud:@'+at+'~on'},at),{display:'hud',tab:'hud',part:'',mode:'on'});
  assert.strictEqual(D.layoutPreview({layoutPreview:'hud:@'+at},at),null,'no part and no mode: nothing');

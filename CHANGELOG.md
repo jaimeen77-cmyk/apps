@@ -16,6 +16,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - the HUD parts over the stock ACC's place (the middle, where the lane picture and the headway are by default) are hidden;
   - a part moved elsewhere keeps showing;
   - the stock HUD is no longer covered (the Waze hiding paused).
+- **Fix: the Position / size menu's previews showed nothing** (a user's report, 1.3.109-1.4.0). The settings' normalisation dropped the preview marker's new form (no part, "~on" / "~all"); with either preview chosen, moving a part showed nothing either. Now on the HUD: Preview screens set shows the parts switched on, Preview all screens all of them (10 layers on the host's check).
 - **Turn signals and blind spot signs centred** on the HUD, a little wider apart: beside the headway and the traffic light instead of over the headway's figures. A part already moved keeps its offset.
 
 ## Cluster Redline 1.4.0 (CPU check of 1.3.98-1.3.109; redline-lead 0.9.1)
