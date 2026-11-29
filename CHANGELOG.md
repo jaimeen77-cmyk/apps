@@ -5,6 +5,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## Cluster Redline 1.4.15 (Width / Height for the HUD features)
 
 - **HUD features: Whole size / Width / Height** (the user), as for the layouts: turn signals, blind spot signs, door-open warning, lead-car headway (and its lane picture), traffic light, 0-100 screen, stock ACC area, navigation direction / text / lanes and the vehicle alerts. Size (ticked Whole size) works as before; Width or Height stretches the feature round its middle, 70-145 %, the two at most 30 % apart. The feature is still drawn at its whole-size shape and its layer stretches it, so nothing is redrawn smaller or cut. A press that does nothing says why in red (as 1.4.13). The turn arrows share one stretch (both sides), so do the blind spot signs.
+- **QR log collection: the address can't be missed** (the user's phone opened another app's page, "Invalid link", and got no services.txt). Under the QR: the address large with its port **:18885** marked, which network it is on (car hotspot or the interface), a note that a page without :18885 in the address bar is another app's ("Invalid link"), and the direct services.txt address to type in.
 - (1.4.14 was not released: its changes come with this one.)
 
 ## Cluster Redline 1.4.14 (bolder and larger letters: six cluster layouts bolder, every HUD layout 5 % larger, 14 layouts with less room and larger text, Sport HUD much larger)

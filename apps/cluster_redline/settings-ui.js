@@ -806,9 +806,16 @@ class SettingsPage{
   this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),400,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
   if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
    const k=(this.shareIndex||0)%urls.length,url=urls[k].url;let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
-   if(code){const box=230,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=104;cv.fillRect(x0,y0,side,side,'#ffffff');
+   if(code){const box=200,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=96;cv.fillRect(x0,y0,side,side,'#ffffff');
     for(let y=0;y<code.size;y++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,y))cv.fillRect(x0+(xx+4)*m,y0+(y+4)*m,m,m,'#000000');
-    cv.text(url+(urls.length>1?'  ('+(k+1)+'/'+urls.length+')':''),1300,y0+side+24,17,'#c1cddd',{align:'center',literal:true});}
+    // (1.4.15, the user: the phone opened another app's page, "Invalid link") the address large, its port marked, the
+    // network named, the direct services.txt link, and what that other page means
+    const m2=/^(http:\/\/[^:/]+)(:\d+)(\/.*)?$/.exec(url),host=m2?m2[1].replace('http://',''):url,port=m2?m2[2]:'',net=urls[k].iface==='wlan_bridge'?tr('car hotspot'):String(urls[k].iface||''),y1=y0+side+28;
+    const hw=cv.textWidth(host,24,{literal:true}),pw=cv.textWidth(port,24,{literal:true}),hx=1300-(hw+pw)/2;
+    cv.text(host,hx,y1,24,'#f3f5f7',{literal:true});cv.text(port,hx+hw,y1,24,'#ffd84a',{literal:true});
+    cv.text(net+(urls.length>1?' · '+(k+1)+'/'+urls.length:''),1300,y1+24,17,'#91a1b6',{align:'center',literal:true});
+    cv.text(tr('Without :18885 in the address bar it is another app\'s page ("Invalid link").'),1300,y1+48,16,'#ffad45',{align:'center',literal:true});
+    cv.text('services.txt: '+host+port+'/services.txt',1300,y1+70,16,'#c1cddd',{align:'center',literal:true});}
    if(urls.length>1)this.button(cv,local,tr('Next address'),716,448,280,64,()=>{this.shareIndex=(k+1)%urls.length;this.changed();},false,'qrlog-next');}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
