@@ -10,7 +10,7 @@ const W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlace','clusterPlace','qrLogs'],['hudLaunch','hudModes','design','bcFollow','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldAcc','clusterYieldGuidance'],['navDisplayMode','navColor','hudCarCams']];
+const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlace','clusterPlace','qrLogs'],['hudModes','design','bcFollow','hudLaunch','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldAcc','clusterYieldGuidance'],['navDisplayMode','navColor','hudCarCams']];
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
 // on the Cluster tab (was on the NAV tab)
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
@@ -94,6 +94,9 @@ function layoutKeys(tab,schema){
 // The two shift alert rows are named for the modes they apply to (Shift alert RPM keeps its app.json key).
 const ROW_LABELS={engineProfile:'Vehicle type',shiftRpm:'Shift alert RPM · Sport',comfortShiftRpm:'Shift alert RPM · Comfort / Eco'};
 // 1.3.97: the cluster gives way while the car's cruise control (ACC) display shows (the helper 0.7.0 reads it)
+// (1.4.11, the user's car: with ACC on the cluster's centre turned to the car's Assist view, Redline not seen with "Do
+// not yield") what a choice screen says under its options
+const CHOICE_NOTES={clusterYieldAcc:['Do not yield: Redline keeps its place, but a car that turns the cluster\'s centre to its Assist view with ACC on shows that instead.','Redline is then not seen whatever this says: in the car\'s settings, keep the cluster\'s centre on the map (no Assist view on its own).']};
 const ACC_ITEM={key:'clusterYieldAcc',label:'Cluster · yield to cruise control',type:'choice',options:[['on',tr('Yield while the ACC display shows')],['off',tr('Do not yield')]]};
 // 1.3.98: the Redline HUD hides Waze on Map's HUD map under it (in Sport by default)
 const WAZE_ITEM={key:'hudHideWaze',label:'HUD · hide Waze',type:'choice',options:[['sport',tr('In Sport only')],['always',tr('Whenever the Redline HUD shows')],['off',tr('Do not hide')]]};
@@ -447,7 +450,7 @@ class SettingsPage{
   const a=s.acc,acc=!a||!a.asked?tr('ACC not read'):a.helper!=='connected'?tr('ACC: helper not connected'):tr(a.on?'ACC on':'ACC off');
   const R={acc_yield:'giving way to ACC (this app)',cluster_yield:'giving way to navigation (this app)',stock:'stock display in this drive mode (setting)',bc_yield:'stock display for this BC page (setting)',door_yield:'giving way to the door warning',greeting:'greeting'};
   let now;
-  if(o.requested)now=o.targetState==='shown'?'Redline shown':o.targetHolder==='foreign'?'another app holds the display (e.g. Waze on cluster)':o.targetHolder==='stock'||o.targetState==='parked'?"the car's stock display took the place (car)":'waiting for the display';
+  if(o.requested)now=o.targetState==='shown'?(a&&a.asked&&a.helper==='connected'&&a.on?'Redline shown (not seen if the car turned to its Assist view)':'Redline shown'):o.targetHolder==='foreign'?'another app holds the display (e.g. Waze on cluster)':o.targetHolder==='stock'||o.targetState==='parked'?"the car's stock display took the place (car)":'waiting for the display';
   return tr('Cluster now')+': '+acc+' · '+(now?tr(now):R[o.reason]?tr(R[o.reason]):tr('not shown')+' ('+o.reason+')');
  }
  yieldStatus(cfg){
@@ -458,7 +461,9 @@ class SettingsPage{
  backButton(cv,targets){this.button(cv,targets,'Back',1210,448,326,64,()=>this.back(),false,'back');}
  drawChoices(cv,cfg,targets){
   const item=this.item(),list=options(item,cfg),start=Math.max(0,Math.min(list.length-4,this.choice-1));cv.text(tr(ROW_LABELS[item.key]||item.label),100,126,32,'#ef4050');
-  list.slice(start,start+4).forEach((o,row)=>{const i=start+row,y=148+row*72;this.button(cv,targets,tr(o[1]),84,y,1452,68,()=>this.choose(i),this.choice===i,'choice'+i);});this.backButton(cv,targets);
+  list.slice(start,start+4).forEach((o,row)=>{const i=start+row,y=148+row*72;this.button(cv,targets,tr(o[1]),84,y,1452,68,()=>this.choose(i),this.choice===i,'choice'+i);});
+  const note=CHOICE_NOTES[item.key];if(note&&list.length<=3)note.forEach((l,i)=>cv.text(tr(l),100,148+list.length*72+30+i*30,21,'#91a1b6',{literal:true}));
+  this.backButton(cv,targets);
  }
  drawAuxMode(cv,cfg,targets){
   cv.text('Auxiliary information',100,126,32,'#ef4050');

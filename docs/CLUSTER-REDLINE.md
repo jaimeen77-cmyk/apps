@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.10 user guide
+# Cluster Redline 1.4.11 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.4.10** at the top right means it is done.
+4. Open the app: **v1.4.11** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -159,7 +159,7 @@ The shift alert is green from 50 % of the set rpm, yellow from 80 %, and flashes
 
 | Item | Choices | What it does |
 |---|---|---|
-| **0-100 screen** | opens a screen | The HUD's 0→100 km/h timer. See [5-4](#5-4-0-100-screen) (first on this tab from 1.4.7) |
+| **0-100 screen** | opens a screen | The HUD's 0→100 km/h timer. See [5-4](#5-4-0-100-screen) (under BC mode screens from 1.4.11) |
 | Drive-mode display | opens a screen | What the HUD shows in Sport / Comfort / Eco / other modes. See [5-0](#5-0-drive-mode-display) |
 | Design | design → auxiliary information | See 5-1 |
 | Position / size | opens a screen | See 5-2 |
@@ -226,7 +226,7 @@ With **BC mode** chosen in Drive-mode display, the Redline screen follows the st
 
 ### 5-4. 0-100 screen
 
-**HUD display setting → 0-100 screen** (first on this tab from 1.4.7, off by default). On the HUD: the speed large, the acceleration in g with its bar, and the 0→100 km/h time.
+**HUD display setting → 0-100 screen** (under BC mode screens from 1.4.11, off by default). On the HUD: the speed large, the acceleration in g with its bar, and the 0→100 km/h time.
 
 - Timed from moving off (after standing under 1 km/h for at least 0.5 s) to 100 km/h. The time counts up while running and stays when done; a new best shows **NEW BEST**.
 - Slowing down 10 km/h under the run's top speed, or over 30 s, drops the run.
@@ -368,6 +368,8 @@ On the **Cluster display setting** tab from 1.4.7 (it was on the Nav display set
 | the car's stock display took the place (car) | the car put its own picture in the cluster's centre; not the yield setting |
 | another app holds the display (e.g. Waze on cluster) | another app showing a map on the cluster holds the place |
 | stock display in this drive mode (setting) | Drive-mode display: that mode is set to stock |
+
+**A car that turns the cluster's centre to its Assist view when ACC comes on** shows that view even with "Do not yield", and Redline is not seen (from 1.4.11 the line says "Redline shown (not seen if the car turned to its Assist view)"). In the car's settings, keep the cluster's centre on the map, with no Assist view on its own.
 
 It starts with the ACC state (on / off / helper not connected). The ACC is read only while the cruise yield or HUD · give way to ACC is on.
 

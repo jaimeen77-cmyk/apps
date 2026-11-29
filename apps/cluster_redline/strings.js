@@ -79,6 +79,10 @@ const KO={
  'stock display in this drive mode (setting)':'이 주행 모드는 순정 표시(설정)','stock display for this BC page (setting)':'이 BC 화면은 순정 표시(설정)',
  'giving way to the door warning':'문 열림 경고에 양보 중','greeting':'인사 화면','another app holds the display (e.g. Waze on cluster)':'다른 앱이 자리를 차지함(예: Waze 계기판)',
  "the car's stock display took the place (car)":'차 순정 화면이 자리를 가져감(차량)','waiting for the display':'화면 자리 기다리는 중','not shown':'표시 안 함',
+ // (1.4.11)
+ 'Redline shown (not seen if the car turned to its Assist view)':'레드라인 표시 중(차가 어시스트 뷰로 바꾸면 안 보임)',
+ 'Do not yield: Redline keeps its place, but a car that turns the cluster\'s centre to its Assist view with ACC on shows that instead.':'양보 안 함: 레드라인은 자리를 지키지만, ACC가 켜질 때 차가 계기판 가운데를 어시스트 뷰로 바꾸면 그 화면이 나옵니다.',
+ 'Redline is then not seen whatever this says: in the car\'s settings, keep the cluster\'s centre on the map (no Assist view on its own).':'그때는 이 설정과 상관없이 레드라인이 안 보입니다. 차 설정에서 계기판 가운데를 지도로 두고 어시스트 뷰 자동 표시를 꺼 주세요.',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}
