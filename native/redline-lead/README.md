@@ -27,7 +27,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   criteria are set from the clips already taken).
 - 0.5.0: `share.js` gives Cluster Redline's `nav-probe.log` to a phone, read only, while the app's "Download by QR"
   is on (`{t: 'cmd', share: true, file}` on the socket; only `/var/opt/public/oap/oap_<n>/data/nav-probe.log` can be
-  given). A page on port 18885 (18884 is the GIF player's own, for Cluster Redline's GIFs) and one firewall rule of its own (tag `redline-lead-share`, private senders, any
+  given). A page on port 18889 (0.10.1; 18885 until then, taken by another app on a user's car; 18884 is the GIF player's own, for Cluster Redline's GIFs) and one firewall rule of its own (tag `redline-lead-share`, private senders, any
   interface: the car's own Wi-Fi or one it joined), both gone when the app stops asking or leaves.
 - 0.6.0: the car's GPS position for Cluster Redline's Position check (and the speed camera warnings to come), while
   the app asks for it (`{t: 'cmd', position: true}` each second; 5 s without it and it stops). A second
@@ -57,6 +57,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   plain files (no symlink followed), at most 2 MB each and 4000 files; nothing is subscribed, asked or written. To find
   what else the car offers (new root features).
 - 0.9.1: the service list made for the phone is dropped when the page closes (not kept in memory).
+- 0.10.1: the QR log page on port 18889 (on a user's car another app answered on 18885 with "Invalid link").
 - 0.10.0: the front camera's traffic light (0xd536 TrafficLightRecognitionFrontCameraLegacy, event 0x8001: nine UInt8s,
   ID 63 none; Color 0 red, 2 green, 3 yellow on a Korean G20) sent as `light: {rx, at, data: {id, x, y, z, status, arrow,
   dir, color, q}}` for Cluster Redline's HUD traffic light and green light alert. Read only.
