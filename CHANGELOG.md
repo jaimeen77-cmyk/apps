@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.7 (the 0-100 screen on the HUD tab, yielding to navigation on the Cluster tab)
+
+- **0-100 screen** is now the first row of the **HUD display setting** tab (it was under Basic settings → HUD lamps). The screen itself is unchanged.
+- **Cluster · yield to navigation** (Korean: now **계기판 · 네비게이션에 양보**, was 클러스터 · …, as the tab and the ACC row say 계기판) is now on the **Cluster display setting** tab, under the yield to the cruise control (it was on the Nav display setting tab); its status line moved with it. Settings, favourites and behaviour are unchanged.
+- **QR log collection** is now the last row of Basic settings (after HUD / Cluster position · size); its summary names the warning recording, and the received-turns recording only while it is on.
+- Guides (KO/EN): a 0-100 section (5-4), the yield section moved to 6-5, the tab tables and troubleshooting.
+
 ## Cluster Redline 1.4.6 (Drive-mode display: clearer names)
 
 - The Drive-mode display screen's choices are named for what they do (the user's wording): **Common** → **모든 모드 공통** (All modes: the screen of the Design and Position / size rows), **Set own** / **Own · edit** → **이 모드만 따로** / **이 모드 · 수정** (This mode only / This mode · edit). The column is **레드라인 디자인** (Redline design), and the note under it says that 모든 모드 공통 deletes a mode's own screen. The buttons are wider for the longer names. Nothing else changes.

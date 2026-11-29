@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.6 user guide
+# Cluster Redline 1.4.7 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.4.6** at the top right means it is done.
+4. Open the app: **v1.4.7** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -59,9 +59,9 @@ Now switch the drive mode to Sport and the Redline screen shows on the cluster.
 | Tab | What it is for |
 |---|---|
 | **Basic settings** | Start and stop the app, settings per driver, HUD lamps (lead-car headway, lane lines, turn signals, door-open warning), vehicle preset |
-| **HUD display setting** | What the HUD shows in each drive mode, design, position / size, BC mode screens |
-| **Cluster display setting** | What the cluster shows in each drive mode, design (including Animation), position / size, BC mode screens |
-| **Nav display setting** | HUD navigation, colours and arrow style, yielding the cluster, position / size, vehicle alerts |
+| **HUD display setting** | The 0-100 screen, what the HUD shows in each drive mode, design, position / size, BC mode screens |
+| **Cluster display setting** | What the cluster shows in each drive mode, design (including Animation), position / size, BC mode screens, yielding to the cruise control (ACC) and to navigation |
+| **Nav display setting** | HUD navigation, colours and arrow style, position / size, vehicle alerts |
 | **Favorites** | Save the current settings in five slots and load them back |
 
 - **Using it**: tap the screen, or turn the iDrive controller to a row and press. Change tabs with the tabs on top or the button bar.
@@ -159,6 +159,7 @@ The shift alert is green from 50 % of the set rpm, yellow from 80 %, and flashes
 
 | Item | Choices | What it does |
 |---|---|---|
+| **0-100 screen** | opens a screen | The HUD's 0→100 km/h timer. See [5-4](#5-4-0-100-screen) (first on this tab from 1.4.7) |
 | Drive-mode display | opens a screen | What the HUD shows in Sport / Comfort / Eco / other modes. See [5-0](#5-0-drive-mode-display) |
 | Design | design → auxiliary information | See 5-1 |
 | Position / size | opens a screen | See 5-2 |
@@ -222,6 +223,15 @@ With **BC mode** chosen in Drive-mode display, the Redline screen follows the st
 - For each page: **Set screen** (design → auxiliary information → position / size, kept per page) / **No change** / **This page now** (to put the count right when it is out of step).
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
 - **BC button check**: whether the stalk value changes when you press BC, and the count.
+
+### 5-4. 0-100 screen
+
+**HUD display setting → 0-100 screen** (first on this tab from 1.4.7, off by default). On the HUD: the speed large, the acceleration in g with its bar, and the 0→100 km/h time.
+
+- Timed from moving off (after standing under 1 km/h for at least 0.5 s) to 100 km/h. The time counts up while running and stays when done; a new best shows **NEW BEST**.
+- Slowing down 10 km/h under the run's top speed, or over 30 s, drops the run.
+- The settings screen lists the best and the last 10 runs (date, time, behind the best) on the right; **Clear the runs** needs a second press.
+- It has its own position / size.
 
 ---
 
@@ -338,6 +348,16 @@ As on the HUD, plus **Waze map** on the cluster (Redline steps aside for Waze or
 | G-meter | Jam top alert bar / power, torque | Same |
 | Current media | Animation / clock | Animation / clock |
 
+### 6-5. Cluster · yield to navigation
+
+On the **Cluster display setting** tab from 1.4.7 (it was on the Nav display setting tab).
+
+![Yield](../screenshots/cluster_redline/manual/t2-cluster-yield-en.jpg)
+
+- **Do not yield** (default) / **Yield during Waze guidance · all modes** / **Yield during Waze guidance · except Sport**.
+- While the HUD shows guidance (Waze included) the cluster's RPM screen goes, so the stock or phone map shows. It comes back about 8 s after the guidance ends.
+- If the phone's guidance does not reach the HUD, the app cannot know a route is running and cannot yield.
+
 ---
 
 ## 7. Nav display setting
@@ -348,7 +368,6 @@ As on the HUD, plus **Waze map** on the cluster (Redline steps aside for Waze or
 |---|---|
 | Navigation display | When the HUD shows the app's turn guidance (direction, distance, road name, lanes) |
 | Navigation colour | Arrow colour and text colour, arrow style (3D / drawn arrows) |
-| Cluster · yield to navigation | Whether the cluster's RPM screen steps aside during guidance |
 | Position / size | Direction, text, lane guidance, next turn and vehicle alerts |
 
 **Vehicle alerts** (speeding, children signs, speed cameras) are always on; move or hide them in Position / size. The status line counts the signals received.
@@ -380,15 +399,7 @@ As on the HUD, plus **Waze map** on the cluster (Redline steps aside for Waze or
 
 ![Arrow style: 3D blue · 3D neon · drawn arrows](../screenshots/cluster_redline/manual/face-hud-nav-styles-en.jpg)
 
-### 7-3. Cluster · yield to navigation
-
-![Yield](../screenshots/cluster_redline/manual/t3-nav-yield-en.jpg)
-
-- **Do not yield** (default) / **Yield during Waze guidance · all modes** / **Yield during Waze guidance · except Sport**.
-- While the HUD shows guidance (Waze included) the cluster's RPM screen goes, so the stock or phone map shows. It comes back about 8 s after the guidance ends.
-- If the phone's guidance does not reach the HUD, the app cannot know a route is running and cannot yield.
-
-### 7-4. Navigation position / size
+### 7-3. Navigation position / size
 
 ![Navigation position / size](../screenshots/cluster_redline/manual/t3-nav-layout-en.jpg)
 
@@ -465,7 +476,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | Outside temperature or auxiliary information `--` | The reason in the orange status line (signal not installed, no value…). Not installed: reinstall from the Store |
 | No GIF in the Animation layout | The GIF player's state on the Animation screen, that a driving GIF is chosen, that **Fetch** was pressed |
 | The animation looks choppy | Use a smaller GIF (160 × 90 for example) and fetch again |
-| The cluster does not yield during Waze guidance | The yield setting and the status line (HUD O/X). Without guidance on the HUD it cannot yield |
+| The cluster does not yield during Waze guidance | The yield setting on the Cluster tab and the status line (HUD O/X). Without guidance on the HUD it cannot yield |
 | No lead-car headway | The lines at the bottom of HUD lamps → Lead-car headway: the lead-car helper, camera and radar received. Helper `not installed`: install Cluster Redline again from the Store (the helper comes with it) |
 | Not 0 m right behind a car | Adjust the distance correction (−2.0 m by default) with − / + on the Lead-car headway screen |
 | No lane lines | The lines at the bottom of the Lane lines screen: helper, received, lines seen. On roads with faint or no markings they are hidden |
