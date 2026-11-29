@@ -41,7 +41,7 @@ Object.assign(DEFAULTS,displayConfig.defaults);
 // overrides with valid values, is taken as it is; any other change is normalised in full.
 const NORMALISED = Symbol('normalised');
 const OVERRIDES = { displayMode: ['sport', 'all'], displayTarget: ['map', 'hud', 'panel'], appEnabled: [true, false] };
-// (1.3.110) values the outputs add for the controller only (read from its input, never normalised): hudExclusive (1.3.98,
+// (1.4.0) values the outputs add for the controller only (read from its input, never normalised): hudExclusive (1.3.98,
 // hiding Waze on the HUD). Before, it made every frame normalise the whole settings again (twice per display).
 const ADDED = { hudExclusive: [true, false] };
 function unchanged(raw) {

@@ -216,7 +216,7 @@ function previewShows(pv,on,match){return !!(pv&&(match(pv.part||'')||pv.display
 function clockText(cfg,date){const d=date||new Date(),t=cfg.clockZone==='utc9'?new Date(d.getTime()+9*3600000):d,h=cfg.clockZone==='utc9'?t.getUTCHours():t.getHours(),m=cfg.clockZone==='utc9'?t.getUTCMinutes():t.getMinutes();return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 // (1.3.107) a part moved or enlarged stays on the HUD (800 x 480): it stops at the edge instead of going off it
 // unclamped(fn): fn's rectangles where they would be, not pulled onto the HUD (the editor's check that a larger size
-// would leave it, 1.3.110)
+// would leave it, 1.3.109)
 let FREE=false;function unclamped(fn){FREE=true;try{return fn();}finally{FREE=false;}}
 function onHud(r){if(FREE)return r;const w=Math.min(800,r.w),h=Math.min(480,r.h);return {x:Math.max(0,Math.min(800-w,r.x)),y:Math.max(0,Math.min(480-h,r.y)),w,h};}
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);

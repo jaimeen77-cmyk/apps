@@ -98,7 +98,7 @@ const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[[
 // 1.3.100: cut-in and pedestrian / cyclist warnings on the lane picture (road-alerts.js), on by default
 const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type:'choice',options:[['on',tr('On')],['off',tr('Off')]]};
 // 1.3.100: QR log collection: both logs to a phone (the helper's page), the warning recording, Save a miss, Delete logs
-// (1.3.110) Position / size: every size 50-150 %
+// (1.3.109) Position / size: every size 50-150 %
 const SIZE_LO=50,SIZE_HI=150,RATIO=1.3;
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'},clusterPlace:{key:'clusterPlace',label:'Cluster position / size',type:'action'}};
@@ -1027,7 +1027,7 @@ class SettingsPage{
   const edits=parts.map(p=>{
    const prefix=this.layoutPrefix(p),key=param<2?prefix+(param?'OffsetY':'OffsetX'):nav?p.scale:prefix+(param===2?'WidthScale':'HeightScale');
    let lo=param<2?-1000:SIZE_LO,hi=param<2?1000:SIZE_HI;
-   // (1.3.110) 50-150 %: a size already outside it (set before) moves only back towards it
+   // (1.3.109) 50-150 %: a size already outside it (set before) moves only back towards it
    if(param>=2){lo=Math.min(lo,cfg[key]);hi=Math.max(hi,cfg[key]);}
    // width and height differ by 30 % at most
    if(!nav&&param>=2){const other=cfg[prefix+(param===2?'HeightScale':'WidthScale')],v=cfg[key];lo=Math.max(lo,Math.min(v,Math.ceil(other/RATIO/5)*5));hi=Math.min(hi,Math.max(v,Math.floor(other*RATIO/5)*5));}
@@ -1102,7 +1102,7 @@ class SettingsPage{
  keepPreview(){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(m&&Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview',this.previewValue());}
  // whether a HUD feature is switched on (its part shown dimmed in HUD features when it is not)
  featureOn(cfg,p){const k=p.kind;if(k==='turn')return /^Blind/.test(p.key)?cfg.hudTurnBlindSpot==='on':cfg.hudTurnSignals==='on';if(k==='door')return cfg.hudDoorAlert!=='off';if(k==='headway')return cfg.hudHeadway!=='off'||cfg.hudLaneLines==='on';if(k==='launch')return cfg.hudLaunch==='on';if(k==='nav')return p.key==='CarAlert'?true:cfg.hudNavigationEnabled!==false&&cfg.navDisplayMode!=='stock';return true;}
- // (1.3.110, the user) a larger size that would take a selected part (or the selected parts together) past the HUD's
+ // (1.3.109, the user) a larger size that would take a selected part (or the selected parts together) past the HUD's
  // edge (the cluster's for the cluster) is not taken: the part stays as it is. Measured where the part would be, not
  // where it is pulled back to.
  rawRects(cfg,p){

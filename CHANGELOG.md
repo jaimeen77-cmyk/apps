@@ -2,7 +2,9 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.3.110 (CPU check of 1.3.98-1.3.109; redline-lead 0.9.1)
+## Cluster Redline 1.4.0 (CPU check of 1.3.98-1.3.109; redline-lead 0.9.1)
+
+1.4.0 gathers 1.3.98-1.3.109 (Position / size in Basic, the HUD layouts centred, fewer false warnings, the QR logs and the car's service list) with this check.
 
 CPU and memory check of the changes since 1.3.97 (host, 2026-11-29). Measured with the real worker loop and painters, against 1.3.97.
 

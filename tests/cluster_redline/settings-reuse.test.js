@@ -1,5 +1,5 @@
 'use strict';
-// 1.3.110 (CPU check, 2026-11-29): normalised settings are reused. The outputs' hudExclusive (1.3.98) made the controller
+// 1.4.0 (CPU check, 2026-11-29): normalised settings are reused. The outputs' hudExclusive (1.3.98) made the controller
 // normalise the whole settings again twice per display every frame; the worker normalised them every frame.
 const assert=require('assert'),fs=require('fs'),path=require('path'),{settings,unchanged}=require('../../apps/cluster_redline/policy');
 const cfg=settings({appEnabled:true,hudDesign:'rl-arc'});

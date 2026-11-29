@@ -315,7 +315,7 @@ function start(ctx) {
             }
             controller.turn = turnSignal.read(at);
             if (fesSub && (fesSub.available === false || fesSub.error)) controller.telemetry.clear();
-            // (1.3.110) the settings are read every frame but normalised only when one of them changed (the full
+            // (1.4.0) the settings are read every frame but normalised only when one of them changed (the full
             // normalisation was a third of the loop's own time on the host, 2026-11-29)
             const raw = {};let same = !!lastRaw;
             for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }

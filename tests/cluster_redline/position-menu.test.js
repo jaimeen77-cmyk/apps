@@ -35,7 +35,7 @@ if(process.argv[2]){
  // the M mark on the layout picker
  page.selectTab(1);page.focus=page.keys().indexOf('design');page.activate();assert.strictEqual(page.open,'rlDesign');const before=!!page.config().hudRlMarkHidden;tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,!before,'the M mark switched on the picker');tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,before);
 
- // (1.3.110) sizes 50-150 %; a larger size that would leave the HUD is not taken (one part, or the parts together)
+ // (1.3.109) sizes 50-150 %; a larger size that would leave the HUD is not taken (one part, or the parts together)
  {const v2={};spec.settings.forEach(x=>{v2[x.key]=x.default;});v2.hudDesign='rl-standard';
   const pg=new SettingsPage({schema:spec.settings,get:k=>v2[k],set:(k,v)=>{v2[k]=v;},onChange(){}},()=>{},'test');pg.selectTab(0);
   pg.openLayout('features','Headway');for(let n=0;n<40;n++)pg.adjust(2,1);assert(v2.hudHeadwayScale<=150,'at most 150 %: '+v2.hudHeadwayScale);
