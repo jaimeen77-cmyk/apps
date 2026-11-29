@@ -83,7 +83,8 @@ function drawAux(cv,state,display,geometry){
   const x=side?columns.right:columns.left,w=columns.width,group=slots.filter(s=>s.side===side);
   const top=Math.min(columns.top-20,...group.map(s=>valueY(h,cfg,s,shift)-(s.rows===2?25:h?46:55)-labelSize-8))-12;
   const bottom=Math.max(columns.bottom+12,...group.map(s=>valueY(h,cfg,s,shift)+12));
-  part(cv,cfg,display,side?'AuxRight':'AuxLeft',{x:x-10,y:top,w:w+20,h:bottom-top},c=>{
+  // (1.4.14) on the HUD: the letters bolder and 5 % larger
+  part(cv,cfg,display,side?'AuxRight':'AuxLeft',{x:x-10,y:top,w:w+20,h:bottom-top},c0=>{const c=h?require('./bold-text').look(c0,{grow:require('./bold-text').HUD_GROW}):c0;
    if(selected.mode==='off')return;
    group.forEach(s=>{
     const item=metric(state,s.id),text=item.text||(valid(item.value)?item.value.toFixed(item.decimals):'--');

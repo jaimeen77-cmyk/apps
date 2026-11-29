@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.14 (bolder letters: six cluster layouts, every HUD layout 5 % larger)
+
+- **Cluster: bolder letters** (the user) on Hexagon, Classic dial, Luxury arc, Analog needle, Mode ribbon and Sport dial: each text drawn in the bold face, twice a little apart (the figures keep their own face).
+- **HUD: every layout's letters bolder and 5 % larger** (the default design with its readouts, and every Redline layout).
+- An element's measured size is kept apart for the HUD and the cluster, so the HUD's larger letters are not cut at an element's edge (G-G trail's peaks were).
+
 ## Cluster Redline 1.4.13 (sizes up to 200 % with the reason when they stop, Width / Height on Redline elements, larger text on five layouts, no cluster ACC row)
 
 - **Position / size: 50-200 %** (was 50-150 %), on the HUD and the cluster; a part that would leave the HUD still stops growing.

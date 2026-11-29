@@ -292,7 +292,9 @@ function lightsRow(x, y, w, d) {
  * peak, readouts: [items], chip (verdict or null), opts: { style, palette, lights, gt3, dim, gear,
  * lightStyle } }.
  */
-function drawLayer(cv, f, layer) {
+function drawLayer(cv0, f, layer) {
+    // (1.4.14) bolder letters: six cluster layouts, every HUD layout (5 % larger)
+    const cv = require('./bold-text').forLayout(cv0, f);
     const o = f.opts, d = f.d, P = palette(o.style === 'vfd' ? 'vfd' : o.palette), cue = f.cue;
     // f.only: one element ('gear', 'mode', 'alert', 'rpm', 'gauge', 'read' or 'readA'..'readD'), else all
     const want = (part) => !f.only || f.only === part;
