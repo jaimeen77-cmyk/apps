@@ -10,7 +10,7 @@ const W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','qrLogs','hudPlace','clusterPlace'],['hudYieldAcc','hudModes','design','bcFollow','hudHideWaze'],['clusterModes','design','bcFollow','clusterYieldAcc'],['navDisplayMode','navColor','clusterYieldGuidance','hudCarCams']];
+const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','qrLogs','hudPlace','clusterPlace'],['hudModes','design','bcFollow','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldAcc'],['navDisplayMode','navColor','clusterYieldGuidance','hudCarCams']];
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
 const SUBMENUS={hudLamps:['hudHeadway','hudLaneLines','hudRoadAlerts','hudTrafficLight','hudLaunch','turn','hudDoorAlert'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
@@ -103,7 +103,7 @@ const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type
 // (1.3.109) Position / size: every size 50-150 %
 const SIZE_LO=50,SIZE_HI=150,RATIO=1.3;
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
-// (1.4.8, the user) the HUD giving the stock ACC its place, first on the HUD tab
+// (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Waze)
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'},clusterPlace:{key:'clusterPlace',label:'Cluster position / size',type:'action'}};
 // the HUD's own parts in one Position / size screen (HUD features): turn signals, blind spot, door, headway, 0-100, navigation

@@ -56,8 +56,8 @@ if(process.argv[2]){
  const {SettingsPage}=require(path.join(dir,'settings-ui')),spec=require(path.join(dir,'kit/app-spec.json'));const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
  const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'test');p.selectTab(0);
  p.open='light';const cv=new Canvas(1600,520);p.draw(cv,'',{});const tg=cv.targets.find(t=>t.id==='lightgo-off');(tg.run||tg.act)();assert.strictEqual(v.hudLightGo,'off');
- // (1.4.8) HUD display setting → HUD · give way to ACC, the first row
- p.open=null;p.selectTab(1);assert.strictEqual(p.keys()[0],'hudYieldAcc');p.focus=0;p.activate();assert.strictEqual(p.open,'accHud');{const cv2=new Canvas(1600,520);p.draw(cv2,'',{});const off=cv2.targets.find(t=>t.id==='accHud-off');(off.run||off.act)();assert.strictEqual(v.hudYieldAcc,'off');
+ // (1.4.8) HUD display setting → HUD · give way to ACC, the last row
+ p.open=null;p.selectTab(1);assert.strictEqual(p.keys()[p.keys().length-1],'hudYieldAcc','the last row');p.focus=p.keys().indexOf('hudYieldAcc');p.activate();assert.strictEqual(p.open,'accHud');{const cv2=new Canvas(1600,520);p.draw(cv2,'',{});const off=cv2.targets.find(t=>t.id==='accHud-off');(off.run||off.act)();assert.strictEqual(v.hudYieldAcc,'off');
   const pl=cv2.targets.find(t=>t.id==='accHud-place');(pl.run||pl.act)();assert.strictEqual(p.open,'layout');assert(/^hud:Acc@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudAccOffsetY,10);p.back();assert.strictEqual(p.open,'accHud','back to its screen');p.back();}
  p.open=null;p.selectTab(0);
  p.open=null;p.openLayout('features','Light');assert(/^hud:Light@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudLightOffsetY,10);
