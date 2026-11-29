@@ -60,7 +60,15 @@ if(process.argv[2]){
  {const v3={};spec.settings.forEach(x=>{v3[x.key]=x.default;});v3.hudDesign='own';
   const pg=new SettingsPage({schema:spec.settings,get:k=>v3[k],set:(k,v)=>{v3[k]=v;},onChange(){}},()=>{},'test');pg.selectTab(0);pg.openLayout('hud','Gear');
   const ids=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return (cv.targets||[]).map(t=>t.id);})();assert(ids.includes('size-plus0')&&!ids.includes('size-plus1'),'one Size row: '+ids.filter(i=>/^size/.test(i)));
-  pg.adjust(2,1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[105,105],'width and height together');}
+  pg.adjust(2,1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[105,105],'width and height together');
+  // the tick beside Size: Width or Height alone (the 30 % limit kept), All again
+  const tapId=id=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});const x=cv.targets.find(t=>t.id===id);assert(x,'no '+id);(x.run||x.act)();};
+  tapId('axis-w');pg.adjust(2,1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[110,105],'width only');
+  tapId('axis-h');pg.adjust(2,-1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[110,100],'height only');
+  for(let n=0;n<20;n++)pg.adjust(2,-1);assert(v3.hudGearWidthScale/v3.hudGearHeightScale<=1.3+1e-9,'30 % at most');
+  tapId('axis-both');const w0=v3.hudGearWidthScale;pg.adjust(2,1);assert(v3.hudGearWidthScale>w0&&v3.hudGearHeightScale>0);
+  pg.back();pg.openPlace(null);assert.strictEqual(pg.sizeAxis,'both','Whole size again when a screen opens');
+  pg.back();pg.openLayout('features','Door');const f=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return cv.targets.map(t=>t.id);})();assert(!f.includes('axis-w'),'HUD features: Size only');}
  // the lamp screens have no Position / size button
  page.back();page.selectTab(0);['door','turn','headway','launch'].forEach(o=>{page.open=o;assert(!scr().some(t=>/-layout$/.test(t.id||'')),o+': no Position / size button');});
 }

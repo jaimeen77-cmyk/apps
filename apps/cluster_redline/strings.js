@@ -7,6 +7,7 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
+ 'Whole size':'전체 크기',
  'HUD position / size':'HUD 위치·크기','Cluster position / size':'계기판 위치·크기','HUD layout':'HUD 레이아웃','HUD features':'HUD 기능 표시','Cluster layout':'계기판 레이아웃',
  'Preview':'미리보기','Preview screens set':'켜진 화면 미리보기','Preview all screens':'모든 화면 미리보기','Turn signals':'깜빡이',
  'Shows the parts switched on together on the HUD, even with no guidance or warning; ends when the settings screen closes.':'켜 둔 기능을 길안내·경고가 없어도 HUD에 한꺼번에 띄웁니다. 설정 화면을 닫으면 저절로 꺼집니다.',

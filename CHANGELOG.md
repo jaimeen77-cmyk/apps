@@ -15,7 +15,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - **HUD features:** turn signals, blind spot, door-open warning, lead-car headway and lane picture, 0-100 screen, and navigation (direction, road name, lane guidance, next turn, vehicle alerts), all in one screen. A feature switched off is dimmed but can still be moved.
 - **Cluster position / size** has the same preview and **Cluster layout**. A BC page's last step opens the same Position / size screen.
 - **M mark** on or off is now on the layout picker (HUD and cluster), no longer in Position / size.
-- **One Size for everything**: the default design's single parts no longer have Width and Height; every part keeps its shape (width and height by the same factor). A part set before with a different width and height keeps that shape.
+- **One Size row for everything**, with **Whole size** (ticked by default: the shape kept) / **Width** / **Height** beside it for the default design's parts; − / + change what is ticked (width / height differ by 30 % at most). Redline layouts and HUD features have Size only (drawn to their shape). Whole size again each time a screen opens.
 - **Sizes 50-150 %** for every part, 5 % a press. A size set before outside that range only moves back towards it.
 - **Nothing grows past the HUD's edge** (the cluster's for the cluster): a larger size that would take the selected part, or the selected parts together (both turn signals, a group, All), past it is not taken. A part held at the edge can still be made smaller, or moved in first.
 
