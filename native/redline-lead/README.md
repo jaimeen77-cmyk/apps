@@ -56,3 +56,4 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   interface (name, service id, version, the apps that have it) with its events, fields and methods by name. Read only:
   plain files (no symlink followed), at most 2 MB each and 4000 files; nothing is subscribed, asked or written. To find
   what else the car offers (new root features).
+- 0.9.1: the service list made for the phone is dropped when the page closes (not kept in memory).

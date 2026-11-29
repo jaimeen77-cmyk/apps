@@ -41,15 +41,20 @@ Object.assign(DEFAULTS,displayConfig.defaults);
 // overrides with valid values, is taken as it is; any other change is normalised in full.
 const NORMALISED = Symbol('normalised');
 const OVERRIDES = { displayMode: ['sport', 'all'], displayTarget: ['map', 'hud', 'panel'], appEnabled: [true, false] };
+// (1.3.110) values the outputs add for the controller only (read from its input, never normalised): hudExclusive (1.3.98,
+// hiding Waze on the HUD). Before, it made every frame normalise the whole settings again (twice per display).
+const ADDED = { hudExclusive: [true, false] };
 function unchanged(raw) {
     const snap = raw[NORMALISED], keys = Object.keys(raw);
-    if (!snap || typeof snap !== 'object' || keys.length !== Object.keys(snap).length) return false;
+    if (!snap || typeof snap !== 'object') return false;
+    let added = 0;
     for (let i = 0; i < keys.length; i++) {
-        const k = keys[i];
-        if (raw[k] === snap[k]) continue;
-        if (!OVERRIDES[k] || OVERRIDES[k].indexOf(raw[k]) < 0 || !Object.prototype.hasOwnProperty.call(snap, k)) return false;
+        const k = keys[i], own = Object.prototype.hasOwnProperty.call(snap, k);
+        if (own && raw[k] === snap[k]) continue;
+        if (!own && ADDED[k] && ADDED[k].indexOf(raw[k]) >= 0) { added++; continue; }
+        if (!OVERRIDES[k] || OVERRIDES[k].indexOf(raw[k]) < 0 || !own) return false;
     }
-    return true;
+    return keys.length - added === Object.keys(snap).length;
 }
 function settings(raw) {
     if (raw && raw[NORMALISED] && unchanged(raw)) return Object.assign({}, raw);
@@ -172,4 +177,4 @@ function screenSettings(cfg, display, mode) {
     if (snap) { if (!per) { per = {}; SCREENS.set(snap, per); } per[key] = out; }
     return out;
 }
-module.exports = { Policy, DEFAULTS, FRAME_RATE, PROFILES, settings, modeOf, SPORT, screenSettings };
+module.exports = { Policy, DEFAULTS, FRAME_RATE, PROFILES, settings, modeOf, SPORT, screenSettings, unchanged };
