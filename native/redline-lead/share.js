@@ -10,7 +10,8 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), child = require('child_process');
 // 18885: 18884 is the GIF player's (127.0.0.1, lending GIFs to Cluster Redline); sharing it, one of the two could not listen
 const { Services } = require('./services');
-const PORT = 18885, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share';
+// 0.10.1 (the user): 18889. On the user's car another app answered on 18885 ("Invalid link"), so this page never opened.
+const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share';
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
 // the only folder: an OAP app's data folder; the only files in it
 const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;

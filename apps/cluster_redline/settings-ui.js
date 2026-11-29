@@ -814,7 +814,7 @@ class SettingsPage{
     const hw=cv.textWidth(host,24,{literal:true}),pw=cv.textWidth(port,24,{literal:true}),hx=1300-(hw+pw)/2;
     cv.text(host,hx,y1,24,'#f3f5f7',{literal:true});cv.text(port,hx+hw,y1,24,'#ffd84a',{literal:true});
     cv.text(net+(urls.length>1?' · '+(k+1)+'/'+urls.length:''),1300,y1+24,17,'#91a1b6',{align:'center',literal:true});
-    cv.text(tr('Without :18885 in the address bar it is another app\'s page ("Invalid link").'),1300,y1+48,16,'#ffad45',{align:'center',literal:true});
+    cv.text(tr('Without {port} in the address bar it is another app\'s page ("Invalid link").').replace('{port}',port||':18889'),1300,y1+48,16,'#ffad45',{align:'center',literal:true});
     cv.text('services.txt: '+host+port+'/services.txt',1300,y1+70,16,'#c1cddd',{align:'center',literal:true});}
    if(urls.length>1)this.button(cv,local,tr('Next address'),716,448,280,64,()=>{this.shareIndex=(k+1)%urls.length;this.changed();},false,'qrlog-next');}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);

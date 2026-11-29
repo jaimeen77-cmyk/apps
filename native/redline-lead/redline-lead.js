@@ -29,13 +29,14 @@
 // ACC off, 13 00 20 with it on (decodeAcc: on when any is not 0).
 // 0.8.0: share.js gives both of the app's logs (nav-probe.log, road-alerts.log) and both together, from {share, dir}.
 // 0.10.0: the front camera's traffic light (0xd536) for Cluster Redline's HUD traffic light and green light alert.
+// 0.10.1: the QR log page on port 18889 (18885 was taken by another app on the user's car).
 // 0.9.0: share.js also gives services.txt (services.js): the car's SOME/IP interface descriptions, read only, to find new features.
 // Serves /run/redline-lead/lead.sock (0666, JSON lines). Subscribes only while a client is connected.
 const net = require('net'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.10.0', { Share } = require('./share');
+const VERSION = '0.10.1', { Share } = require('./share');
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)

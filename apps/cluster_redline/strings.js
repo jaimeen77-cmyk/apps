@@ -96,7 +96,7 @@ const KO={
  // (1.4.15)
  'Width / height: 70-145 %, at most 30 % apart':'가로·세로: 70~145%, 둘의 차이는 최대 30%입니다',
  'car hotspot':'차 핫스팟',
- 'Without :18885 in the address bar it is another app\'s page ("Invalid link").':'주소창에 :18885가 없으면 다른 앱 페이지입니다("Invalid link").',
+ 'Without {port} in the address bar it is another app\'s page ("Invalid link").':'주소창에 {port}가 없으면 다른 앱 페이지입니다("Invalid link").',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}

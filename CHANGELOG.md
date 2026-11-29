@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.16 (QR log collection on port 18889; redline-lead 0.10.1)
+
+- **QR log collection: the page moves to port 18889** (the user: the QR's 192.168.1.151 opened a page saying "Invalid link", the other addresses nothing). Another app on the car answered on 18885, so the helper's page never opened there and services.txt could not be fetched. The lead-car helper (**0.10.1**) now listens on **18889**; the QR, the address under it and the note say :18889. Only the address on the phone's own network opens (the others are the car's internal networks).
+- Cluster Redline asks for redline-lead 0.10.1 (the Store updates it with the app).
+
 ## Cluster Redline 1.4.15 (Width / Height for the HUD features)
 
 - **HUD features: Whole size / Width / Height** (the user), as for the layouts: turn signals, blind spot signs, door-open warning, lead-car headway (and its lane picture), traffic light, 0-100 screen, stock ACC area, navigation direction / text / lanes and the vehicle alerts. Size (ticked Whole size) works as before; Width or Height stretches the feature round its middle, 70-145 %, the two at most 30 % apart. The feature is still drawn at its whole-size shape and its layer stretches it, so nothing is redrawn smaller or cut. A press that does nothing says why in red (as 1.4.13). The turn arrows share one stretch (both sides), so do the blind spot signs.
