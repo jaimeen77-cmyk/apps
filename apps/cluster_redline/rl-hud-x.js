@@ -325,6 +325,7 @@ function drawLuxury(cv,f,h){
 // the gear big inside a stepped frame, the rpm big under it, the drive mode at the foot, readouts left/right.
 const SH={x0:80,x1:1000,y:128,hgt:18,slant:10,seg:40};
 function drawSportHud(cv,f,h){
+ // (1.4.14, the user: the letters far too small, the look may change) every figure and word much larger, spaced to fit
  const d=f.d,max=f.max,cx=544,rpm=isNum(d.rpm)?clamp(d.rpm,0,max):0,q=cue(f),ko=language()==='ko';
  const W=[236,236,236],Y=[255,214,0],R=[255,40,30],X=v=>SH.x0+(SH.x1-SH.x0)*clamp(v,0,max)/max;
  const zone=v=>v>=f.redline?R:v>=f.cue.from?Y:W;
@@ -335,8 +336,8 @@ function drawSportHud(cv,f,h){
    cv.quad([[x0,SH.y],[x1,SH.y],[x1+SH.slant,top],[x0+SH.slant,top]],on?rgbA(hot,255):rgbA(c,60));}
   cv.line(SH.x0-4,SH.y+4,SH.x1+SH.slant,SH.y+4,2,[200,200,200,200]);
   for(let v=0;v<=max+1;v+=1000){const x=X(v);cv.line(x,SH.y+4,x,SH.y+16,2,[220,220,220,230]);
-   cv.text(String(v/1000),x,SH.y+50,32,v>=f.redline?rgbA(R,255):[230,230,230,255],{align:'center',font:'bold'});}
-  cv.text(ko?'RPM ×1000':'RPM ×1000',SH.x1+SH.slant,SH.y+92,20,[200,200,200,230],{align:'right',font:'bold',literal:true});
+   cv.text(String(v/1000),x,SH.y+56,44,v>=f.redline?rgbA(R,255):[230,230,230,255],{align:'center',font:'bold'});}
+  cv.text(ko?'RPM ×1000':'RPM ×1000',SH.x1+SH.slant,SH.y-SH.hgt-10,28,[200,200,200,230],{align:'right',font:'bold',literal:true});
  }
  if(want(f,'alert')){
   const n=7,lit=q.flash?n:Math.floor(q.p*n+1e-6);
@@ -346,22 +347,22 @@ function drawSportHud(cv,f,h){
  if(want(f,'gear')){
   const lc=[220,220,220,200];
   [1,-1].forEach(s=>{const X2=x=>cx+s*x;cv.polyline([[X2(250),300],[X2(160),300],[X2(130),226],[X2(80),226]],2,lc);});
-  cv.text(h.gearText(d),cx,300,112,[240,240,240,255],{align:'center',font:'bold'});
+  cv.text(h.gearText(d),cx,304,150,[240,240,240,255],{align:'center',font:'bold'});
  }
  if(want(f,'rpm')){
   const t=rpmText(d),c=f.cue.shift&&f.blink?rgbA(R,255):[240,240,240,255];
-  cv.text(t,cx+20,422,108,c,{align:'right',font:'bold'});cv.text('rpm',cx+34,422,32,[220,220,220,230],{align:'left',font:'bold',literal:true});
+  cv.text(t,cx+30,428,124,c,{align:'right',font:'bold'});cv.text('rpm',cx+44,428,44,[220,220,220,230],{align:'left',font:'bold',literal:true});
  }
  if(want(f,'mode')){const m=String(f.drive||''),th=sdTheme(m),word=/SPORT/.test(m)?(ko?'스포츠':'SPORT'):/ECO/.test(m)?(ko?'에코 프로':'ECO PRO'):m?(ko?'컴포트':'COMFORT'):'';
-  if(word){cv.text(word,cx,470,30,rgbA(th.main,255),{align:'center',font:'bold',literal:true});
-   cv.line(cx-170,460,cx-100,460,2,[200,200,200,170]);cv.line(cx+100,460,cx+170,460,2,[200,200,200,170]);}}
+  if(word){cv.text(word,cx,472,42,rgbA(th.main,255),{align:'center',font:'bold',literal:true});
+   cv.line(cx-200,458,cx-120,458,2,[200,200,200,170]);cv.line(cx+120,458,cx+200,458,2,[200,200,200,170]);}}
  // readouts: two on each side beside the gear and rpm, with a thin divider on the inner side
- [[80,'left',150],[1008,'right',938]].forEach(([x,al,dx],side)=>{[0,1].forEach(r=>{const i=side+2*r,it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y=262+r*110;
+ [[80,'left',150],[1008,'right',938]].forEach(([x,al,dx],side)=>{[0,1].forEach(r=>{const i=side+2*r,it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y=258+r*116;
   cv.line(side?dx-100:dx+100,y-34,side?dx-100:dx+100,y+20,2,[200,200,200,150]);
-  cv.text(it.label,x,y-10,24,[190,190,190,230],{align:al,font:'bold'});cv.text(it.value,x,y+38,44,[240,240,240,255],{align:al,font:'bold'});
+  cv.text(it.label,x,y-14,36,[200,200,200,235],{align:al,font:'bold'});cv.text(it.value,x,y+46,64,[240,240,240,255],{align:al,font:'bold'});
   // gauge mode: slanted white segments like the rev bar, the top two yellow
-  if(gb(it)){const x0=side?x-150:x;if(isTemp(it))thermo(cv,x0,y+63,152,11,it.frac,[240,240,240,255],{glass:[190,190,190,230]});
-   else slants(cv,x0,y+56,150,14,12,6,it.frac,(k,n)=>k>=n-2?[255,210,40,255]:[240,240,240,255],null,3);}});});
+  if(gb(it)){const x0=side?x-150:x;if(isTemp(it))thermo(cv,x0,y+69,152,11,it.frac,[240,240,240,255],{glass:[190,190,190,230]});
+   else slants(cv,x0,y+62,150,14,12,6,it.frac,(k,n)=>k>=n-2?[255,210,40,255]:[240,240,240,255],null,3);}});});
 }
 // Tyres & trip (cluster only): the car from above, nose up, gear and drive mode in its middle, each tyre's
 // temperature (colour: cold blue, warm green, hot yellow, very hot red) and pressure in psi beside it, and up to

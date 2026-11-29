@@ -6,6 +6,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - **Cluster: bolder letters** (the user) on Hexagon, Classic dial, Luxury arc, Analog needle, Mode ribbon and Sport dial: each text drawn in the bold face, twice a little apart (the figures keep their own face).
 - **HUD: every layout's letters bolder and 5 % larger** (the default design with its readouts, and every Redline layout).
+- **Sport HUD layout: much larger letters** (the user: far too small; the look may change): the scale figures, the gear, the rpm, the drive mode and the readouts (labels and values) larger and re-spaced; RPM ×1000 above the bar's right end.
 - An element's measured size is kept apart for the HUD and the cluster, so the HUD's larger letters are not cut at an element's edge (G-G trail's peaks were).
 
 ## Cluster Redline 1.4.13 (sizes up to 200 % with the reason when they stop, Width / Height on Redline elements, larger text on five layouts, no cluster ACC row)
