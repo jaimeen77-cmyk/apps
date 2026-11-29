@@ -12,6 +12,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - the 0-100 screen from y 164;
   - vehicle alerts to the top right at 55 % (they started at x 25, outside);
   - the road name 10 px right (off the right turn signal).
+- **New: HUD grid** (QR log collection → **HUD grid**): the whole HUD picture ruled every 50 px with its x and y written, while that screen is open. A photo of the windscreen shows where it cuts the picture off, to set the area above exactly. Back or leaving the screen ends it.
+- **Fix: HUD lamps → Lane lines showed "Check required"** whatever it was set to; it shows On / Off.
 - **Taken out for now: hiding HUD parts over the stock ACC** (1.4.1). The stock ACC's exact place is to be measured first. While the ACC shows, the stock HUD is still uncovered (Waze hiding paused; Lead-car headway → Stock HUD uncovered with ACC).
 
 ## Cluster Redline 1.4.1 (the HUD traffic light; the stock ACC given its place; redline-lead 0.10.0)
