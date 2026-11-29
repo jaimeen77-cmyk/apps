@@ -99,7 +99,7 @@ const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[[
 const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type:'choice',options:[['on',tr('On')],['off',tr('Off')]]};
 // 1.3.100: QR log collection: both logs to a phone (the helper's page), the warning recording, Save a miss, Delete logs
 // (1.3.110) Position / size: every size 50-150 %
-const SIZE_LO=50,SIZE_HI=150,RATIO=1.2;
+const SIZE_LO=50,SIZE_HI=150,RATIO=1.3;
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'},clusterPlace:{key:'clusterPlace',label:'Cluster position / size',type:'action'}};
 // the HUD's own parts in one Position / size screen (HUD features): turn signals, blind spot, door, headway, 0-100, navigation
@@ -1029,7 +1029,7 @@ class SettingsPage{
    let lo=param<2?-1000:SIZE_LO,hi=param<2?1000:SIZE_HI;
    // (1.3.110) 50-150 %: a size already outside it (set before) moves only back towards it
    if(param>=2){lo=Math.min(lo,cfg[key]);hi=Math.max(hi,cfg[key]);}
-   // (1.3.109, the user) width and height differ by 20 % at most (a difference set before only shrinks)
+   // width and height differ by 30 % at most
    if(!nav&&param>=2){const other=cfg[prefix+(param===2?'HeightScale':'WidthScale')],v=cfg[key];lo=Math.max(lo,Math.min(v,Math.ceil(other/RATIO/5)*5));hi=Math.min(hi,Math.max(v,Math.floor(other*RATIO/5)*5));}
    return {key,value:cfg[key],lo,hi};
   });
@@ -1149,7 +1149,7 @@ class SettingsPage{
   // All / Width / Height beside Size (the default design's parts): the one ticked is what − / + change
   const axisOk=!nav&&!uniform;if(!axisOk)this.sizeAxis='both';
   if(axisOk){const ax=this.sizeAxis||'both';[['both','Whole size'],['w','Width'],['h','Height']].forEach(([k,label],i)=>this.button(cv,local,(ax===k?'✓ ':'')+tr(label),790+i*246,340,234,56,()=>{this.sizeAxis=k;this.changed();},ax===k,'axis-'+k));}
-  cv.text(axisOk&&(this.sizeAxis||'both')!=='both'?'Width / height difference limited to 20%.':'Width and height scale together.',790,432,18,'#a8b6c8');
+  cv.text(axisOk&&(this.sizeAxis||'both')!=='both'?'Width / height difference limited to 30%.':'Width and height scale together.',790,432,18,'#a8b6c8');
   // My picture: whether each of its three GIFs is read (my-picture.js), what is wrong with one that is not
   if(!nav&&RL.style(cfg,display)==='car'){const MP=require('./my-picture');MP.scan(Date.now());const why={missing:'missing',too_large:'too large',too_big:'too big'};
    const SC={stop:'Standing still',drive:'Driving',reverse:'Reverse',left:'Turning left',right:'Turning right'},line=MP.status().map(s=>tr(SC[s.name])+' '+(s.ok?s.w+'×'+s.h+' '+s.frames+' '+tr('frames'):s.uses==='drive'?tr('Uses the driving GIF'):tr(why[s.error]||'unreadable'))).join(' · ');

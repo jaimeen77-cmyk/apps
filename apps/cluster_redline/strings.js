@@ -7,7 +7,6 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
- 'Width / height difference limited to 20%.':'가로·세로 비율 차이는 최대 20%입니다.',
  'Whole size':'전체 크기',
  'HUD position / size':'HUD 위치·크기','Cluster position / size':'계기판 위치·크기','HUD layout':'HUD 레이아웃','HUD features':'HUD 기능 표시','Cluster layout':'계기판 레이아웃',
  'Preview':'미리보기','Preview screens set':'켜진 화면 미리보기','Preview all screens':'모든 화면 미리보기','Turn signals':'깜빡이',

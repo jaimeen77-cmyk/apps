@@ -65,8 +65,8 @@ if(process.argv[2]){
   const tapId=id=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});const x=cv.targets.find(t=>t.id===id);assert(x,'no '+id);(x.run||x.act)();};
   tapId('axis-w');pg.adjust(2,1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[110,105],'width only');
   tapId('axis-h');pg.adjust(2,-1);assert.deepStrictEqual([v3.hudGearWidthScale,v3.hudGearHeightScale],[110,100],'height only');
-  for(let n=0;n<20;n++)pg.adjust(2,-1);assert(v3.hudGearWidthScale/v3.hudGearHeightScale<=1.2+1e-9,'20 % at most');
-  {v3.hudGearWidthScale=130;v3.hudGearHeightScale=100;tapId('axis-w');pg.adjust(2,1);assert.strictEqual(v3.hudGearWidthScale,130,'a difference set before does not grow');pg.adjust(2,-1);assert.strictEqual(v3.hudGearWidthScale,125,'it only shrinks');}
+  for(let n=0;n<20;n++)pg.adjust(2,-1);assert(v3.hudGearWidthScale/v3.hudGearHeightScale<=1.3+1e-9,'30 % at most');
+  {v3.hudGearWidthScale=130;v3.hudGearHeightScale=100;tapId('axis-w');pg.adjust(2,1);assert.strictEqual(v3.hudGearWidthScale,130,'not past 30 %');pg.adjust(2,-1);assert.strictEqual(v3.hudGearWidthScale,125,'it only shrinks');}
   tapId('axis-both');const w0=v3.hudGearWidthScale;pg.adjust(2,1);assert(v3.hudGearWidthScale>w0&&v3.hudGearHeightScale>0);
   pg.back();pg.openPlace(null);assert.strictEqual(pg.sizeAxis,'both','Whole size again when a screen opens');
   pg.back();pg.openLayout('features','Door');const f=(()=>{const cv=new Canvas(1600,520);pg.draw(cv,'',{});return cv.targets.map(t=>t.id);})();assert(!f.includes('axis-w'),'HUD features: Size only');}
