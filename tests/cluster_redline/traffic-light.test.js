@@ -52,9 +52,7 @@ if(process.argv[2]){
  const {SettingsPage}=require(path.join(dir,'settings-ui')),spec=require(path.join(dir,'kit/app-spec.json'));const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
  const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'test');p.selectTab(0);
  p.open='light';const cv=new Canvas(1600,520);p.draw(cv,'',{});const tg=cv.targets.find(t=>t.id==='lightgo-off');(tg.run||tg.act)();assert.strictEqual(v.hudLightGo,'off');
- // (1.4.4) the ACC option on the HUD tab, right under HUD · hide Waze
- p.open=null;p.selectTab(1);const ks=p.keys();assert.strictEqual(ks.indexOf('hudYieldAcc'),ks.indexOf('hudHideWaze')+1);p.focus=ks.indexOf('hudYieldAcc');p.activate();assert.strictEqual(p.open,'hudYieldAcc');p.choose(1);assert.strictEqual(v.hudYieldAcc,'off');
- p.open='headway';const cv2=new Canvas(1600,520);p.draw(cv2,'',{});assert(!cv2.targets.some(t=>t.id==='headway-yield-acc'),'no longer in Lead-car headway');p.open=null;p.selectTab(0);
+ p.open='headway';const cv2=new Canvas(1600,520);p.draw(cv2,'',{});const ya=cv2.targets.find(t=>t.id==='headway-yield-acc');(ya.run||ya.act)();assert.strictEqual(v.hudYieldAcc,'off');
  p.open=null;p.openLayout('features','Light');assert(/^hud:Light@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudLightOffsetY,10);
 }
 console.log('PASS: traffic light: helper 0xd536 decoded, colour settled and held, green light alert, the public list ahead, under the headway, turn signals centred, the stock ACC given its place');
