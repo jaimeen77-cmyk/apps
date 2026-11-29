@@ -290,7 +290,9 @@ class SettingsPage{
  modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,c=this.config();
   if(save){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});
    const screen={design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout};this.modeSave(d,all=>{all[e.group].screen=screen;});}
-  Object.keys(e.snap).forEach(k=>{if(e.snap[k]!==undefined)this.settings.set(k,e.snap[k]);});
+  // (1.4.10) a value the common screen never had (a Redline element's place or size, not in the schema) goes back to its
+  // default too: it was left as edited, so the mode's own sizes and places showed on the common screen (the other modes)
+  Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
   this.bcEdit=null;this.draft=null;this.open='modes';this.choice=0;this.setPreview(false);this.changed();return true;}
  drawModes(cv,cfg,targets){
   const local=[],d=this.display(),all=D.modeSetup(cfg,d);
@@ -952,7 +954,12 @@ class SettingsPage{
  }
  selectLayoutPart(index,only){
   const parts=this.layoutParts(),p=parts[index];if(!p)return;
-  if(only)this.layoutSelected=new Set([p.key]);else if(this.layoutSelected.has(p.key))this.layoutSelected.delete(p.key);else this.layoutSelected.add(p.key);
+  // (1.4.10, the user's bug) a Redline layout's Whole layout and its elements are never selected together: Whole layout
+  // is selected on opening, and a tapped element (Drive mode on the Animation layout) was added to it, so Size grew the
+  // whole layout about its centre (the element seemed to move, not grow) and Move moved the element twice as far
+  // (Whole layout: RpmGauge, uniform only on a Redline layout; the default design's RPM gauge is a part like the others)
+  const isWhole=v=>v.key==='RpmGauge'&&v.uniform,whole=parts.some(v=>isWhole(v)&&this.layoutSelected.has(v.key));
+  if(only||(isWhole(p)||whole)&&!this.layoutSelected.has(p.key))this.layoutSelected=new Set([p.key]);else if(this.layoutSelected.has(p.key))this.layoutSelected.delete(p.key);else this.layoutSelected.add(p.key);
   this.layoutPart=this.layoutSelected.has(p.key)?index:Math.max(0,parts.findIndex(v=>this.layoutSelected.has(v.key)));this.choice=index;const refresh=this.previewRefresh();if(refresh.layoutPreview!==undefined)this.settings.set('layoutPreview',refresh.layoutPreview);this.changed();
  }
  selectedLayoutParts(){return this.layoutParts().filter(p=>this.layoutSelected.has(p.key));}

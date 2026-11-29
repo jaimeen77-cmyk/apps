@@ -7,7 +7,7 @@ const { ClusterRender } = require('./cluster_render_client');
 const { Outputs } = require('./outputs');
 const painter = require('./draw');
 const hudPainter = require('./hud-compose');
-const { settings, DEFAULTS } = require('./policy');
+const { settings, DEFAULTS, screenSettings } = require('./policy');
 const renderer = require('./renderer');
 const gear = require('./gear');
 const guidance = require('./guidance');
@@ -325,6 +325,9 @@ function start(ctx) {
             for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
             if (!same) { config = settings(raw); lastRaw = raw; }navProbe.record(config.navProbeLog==='on');
             const before=collection;collection=demand(config,controller.policy.mode);
+            // (1.4.10) the displays with the Animation layout: on the common screen, or on the drive mode's own screen (a mode set
+            // to its own Animation screen over another common design had no car frames, so its picture never showed)
+            const carFacesNow=['cluster','hud'].filter(d=>carMeterFaces(config).includes(d)||carMeterFaces(screenSettings(config,d,controller.policy.mode)).includes(d));
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
             if(before.torque&&!collection.torque)controller.telemetry.clear();
             if(before.gear&&!collection.gear)gearbox.clear();
@@ -347,7 +350,7 @@ function start(ctx) {
                 if(!available){if(!entry.notifyOnly)auxInfo.clearSource(source,'unavailable');return;}
                 if(!wanted&&!entry.notifyOnly){auxInfo.clearSource(source);return;}
                 // the Car picture follows the G: its two sources are read more often while it is shown
-                const pollMs=source.carPollMs&&carMeterFaces(config).length?source.carPollMs:source.pollMs;
+                const pollMs=source.carPollMs&&carFacesNow.length?source.carPollMs:source.pollMs;
                 if(entry.notifyOnly||!wanted||!sub.proxy||typeof sub.proxy.getValue!=='function'||entry.pending||at-entry.lastPoll<pollMs)return;
                 entry.pending=true;entry.lastPoll=at;const epoch=entry.epoch,revision=entry.revision;
                 Promise.resolve().then(()=>sub.proxy.getValue(source.field,1000)).then(value=>{
@@ -365,7 +368,7 @@ function start(ctx) {
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on
             const scrC=require('./policy').screenSettings(config,'cluster',controller.policy.mode),scrH=require('./policy').screenSettings(config,'hud',controller.policy.mode);
             if(['rl-calm','rl-navfocus','rl-gg'].includes(scrC.clusterDesign)||['rl-calm','rl-gg'].includes(scrH.hudDesign))controller.aux.speedNow=carSpeed.at!==null&&at-carSpeed.at<=2000&&typeof carSpeed.v==='number'?Math.round(carSpeed.v):null;
-            const carFaces=carMeterFaces(config);
+            const carFaces=carFacesNow;
             if(carFaces.length){const CM=require('./car-meter'),MP=require('./my-picture'),stage=require('./redline-hud').gearOf(gearbox.gear).stage,g={lat:controller.aux.gLat,long:controller.aux.gLong};
                 const speed=carSpeed.at!==null&&at-carSpeed.at<=2000?carSpeed.v:null;   // (a speed older than 2 s is not known)
                 // the Animation layout shows your GIFs (my-picture.js) when there are any, else the car; on the HUD too

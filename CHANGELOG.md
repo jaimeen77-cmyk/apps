@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.10 (Position / size: an element tapped is the one that sizes and moves)
+
+- **Fixed (the user's bug): HUD Animation layout, Position / size, Drive mode tapped: Size did not grow it, it moved.** On a Redline layout Whole layout is selected when the screen opens, and an element tapped was added to it (2 selected). Size then grew the whole layout about its centre, so every element shifted and the tapped one seemed to move rather than grow (and, at the HUD's edge, stopped while the setting kept counting); Move moved the tapped element twice as far as the rest. Now Whole layout and the layout's elements are never selected together: tapping an element selects it alone, tapping Whole layout selects it alone, and elements tapped after one another still select together. Every Redline layout, on the HUD and the cluster, on the common screen and in a drive mode's own screen. The default design's parts (RPM gauge, gear, …) select together as before (test: whole-layout-select).
+- **Fixed: a drive mode's own screen leaked its element places and sizes into the common screen.** Done with a mode's own screen (Drive-mode display → This mode only · edit), the common screen's values were put back, but not those it had never had (a Redline element's place or size, kept only once changed): they stayed as set for the mode, so the other modes showed them too. They go back to their defaults now.
+- **Fixed: a drive mode's own Animation screen had no picture** when the common screen's design was another one: the car's frames (and your GIFs) were made only for the common screen's design. They follow the drive mode's screen now.
 ## Cluster Redline 1.4.9 (Cluster now: why the cluster yields)
 
 - **Cluster display setting tab: a live line "Cluster now"** (the user: "Do not yield" on the cruise row seemed not to work). It names the ACC state and what the cluster does now: Redline shown; giving way to ACC / navigation (this app); the car's stock display took the place (car); another app holds the display (e.g. Waze on cluster); stock display in this drive mode (setting). The worker's state now carries the ACC reading (acc: asked, helper, on), so a QR log shows it too. Nothing else changes.
