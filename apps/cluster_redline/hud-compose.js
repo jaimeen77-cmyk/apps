@@ -4,7 +4,7 @@ const face=require('./hud-draw'),nav=require('./nav-draw'),text=require('./nav-t
 const lanes=require('./lane-draw'),RL=require('./redline-hud');
 const D=require('./display-config'),turn=require('./turn-draw');
 const {placement}=require('./layout');
-const W=800,H=480;
+const W=800,H=480,OWN_DY=30;
 const {blitScaled,drawWithParts}=require('./component-canvas');
 // Default HUD design, tuned on the car (1.2.27): the whole design two presses (10 each) lower and the gear
 // two more down and two to the left, for both the top alert bar and the circle beside the gear. Added to what
@@ -29,7 +29,9 @@ function draw(state) {
             // onto the cache's surface and never cleared, so its alert bar / circle stayed behind (1.2.27-1.2.37).
             const own=Object.assign({},state,{config:ownTuned(state.config)});
             if(cache)Object.defineProperty(own,'renderCache',{value:cache,enumerable:false});
-            drawWithParts(face,own,cv,at,'hud');
+            // (1.4.5) 30 px lower: the windscreen shows from y 100 (display-config HUD_VIEW) and the default design's alert
+            // bar was drawn from y 75 (the user: Jam top alert line outside the HUD); its stored Y offset is kept
+            drawWithParts(face,own,cv,Object.assign({},at,{y:Math.min(at.th-at.h,at.y+OWN_DY)}),'hud');
         }
     }
     if(D.navAllowed(state.config,state.mode)&&state.navigation&&state.navigation.visible){
