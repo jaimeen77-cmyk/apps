@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.6 (Drive-mode display: clearer names)
+
+- The Drive-mode display screen's choices are named for what they do (the user's wording): **Common** → **모든 모드 공통** (All modes: the screen of the Design and Position / size rows), **Set own** / **Own · edit** → **이 모드만 따로** / **이 모드 · 수정** (This mode only / This mode · edit). The column is **레드라인 디자인** (Redline design), and the note under it says that 모든 모드 공통 deletes a mode's own screen. The buttons are wider for the longer names. Nothing else changes.
+- The guides' 5-0 (KO/EN) use the new names, with the note.
+
 ## Cluster Redline 1.4.5 (the default design inside the HUD's view)
 
 (1.4.4, the ACC option moved to the HUD tab, was taken back before release: it stays in HUD lamps → Lead-car headway.)
