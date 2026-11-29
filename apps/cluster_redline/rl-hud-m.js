@@ -42,9 +42,10 @@ function fitLabel(cv, text, x, y, size, col, room, opts) {
     cv.text(text, x, y, s, col, lo);
 }
 /** A small readout: label then value on one line (row) or label over value (stack); align 'left' | 'right' | 'center'. */
-function small(cv, x, y, it, P, o, base, mode, align, vsize) {
-    const vs = vsize || 19;
-    const lab = labelOf(o, base);
+// k (1.4.14, the Dial): the label and the stacked value that much larger
+function small(cv, x, y, it, P, o, base, mode, align, vsize, k) {
+    const vs = vsize || 19, kk = k || 1;
+    const lab0 = labelOf(o, base), lab = { s: lab0.s * kk, c: lab0.c };
     if (mode === 'row') {
         // label at x, value right-aligned at the row's right edge (x + w); a label too long for the room the
         // value leaves (GEARBOX 120°, BOOST in kPa) is drawn smaller, down to 7 px, rather than run into it
@@ -59,7 +60,7 @@ function small(cv, x, y, it, P, o, base, mode, align, vsize) {
         return;
     }
     cv.text(it.label, x, y, lab.s, lab.c, { align: align, font: 'bold', spacing: 1 });
-    cv.text(it.value, x, y + 21, 20, toneCol(it, P, base), { align: align, font: 'bold' });
+    cv.text(it.value, x, y + 21 * kk, 20 * kk, toneCol(it, P, base), { align: align, font: 'bold' });
 }
 /** The shift grade at (x, y): pops in (burst), holds, fades over its last 300 ms. */
 function grade(cv, x, y, chip, P, size, align) {
@@ -330,8 +331,9 @@ function drawDial(cv, f, layer, h) {
     const items = f.readouts || [];
     if (f.chip && want('gauge')) ring(cv, D.cx, D.cy, D.r1 + 2, D.r1 + 34, f.chip, h.P);
     // readouts 2 and 3: a list on the right; 4: top left (kept high, clear of BMW's assistance graphic)
-    [1, 2].forEach((i, k) => { if (items[i] && want('read' + 'ABCD'[i])) small(cv, 284, 30 + k * 28, items[i], h.P, o, DC.speed, 'row', 112); });
-    if (items[3] && want('readD')) small(cv, 70, 30, items[3], h.P, o, DC.speed, 'stack', 'center');
+    // (1.4.14, the user: less room round them, larger letters) the readouts nearer the dial and about 40 % larger
+    [1, 2].forEach((i, k) => { if (items[i] && want('read' + 'ABCD'[i])) small(cv, 268, 34 + k * 36, items[i], h.P, o, DC.speed, 'row', 128, 27, 1.4); });
+    if (items[3] && want('readD')) small(cv, 92, 34, items[3], h.P, o, DC.speed, 'stack', 'center', null, 1.4);
     if (o.gear && want('gear')) cv.text(h.gearText(d), D.cx, D.cy + 20, 56, cue.limiter && f.blink ? DC.red : DC.text, { align: 'center', font: h.gearFont(o) });
     if (f.mode && o.gear && want('mode')) cv.text(f.mode, D.cx + 24, D.cy - 14, 14, withAlpha(DC.text, 0.85), { font: 'bold' });
     if (want('gear')) h.drawDown(cv, D.cx, D.cy + 30, f.down || 0, 0.9, h.P.arrow);
@@ -340,8 +342,8 @@ function drawDial(cv, f, layer, h) {
     else {
         const it = items[0];
         if (it && want('readA')) {
-            cv.text(it.value, 300, 122, 26, it.tone && it.tone !== 'text' ? h.P[it.tone] : DC.speed, { align: 'right', font: o.valFont || 'bold' });
-            fitLabel(cv, it.label.toLowerCase(), 304, 122, labelOf(o, DC.speed).s, DC.speed, 94, { spacing: 0 });
+            cv.text(it.value, 298, 128, 36, it.tone && it.tone !== 'text' ? h.P[it.tone] : DC.speed, { align: 'right', font: o.valFont || 'bold' });
+            fitLabel(cv, it.label.toLowerCase(), 302, 128, labelOf(o, DC.speed).s * 1.4, DC.speed, 96, { spacing: 0 });
         }
     }
 }

@@ -2,6 +2,35 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.15 (Width / Height for the HUD features)
+
+- **HUD features: Whole size / Width / Height** (the user), as for the layouts: turn signals, blind spot signs, door-open warning, lead-car headway (and its lane picture), traffic light, 0-100 screen, stock ACC area, navigation direction / text / lanes and the vehicle alerts. Size (ticked Whole size) works as before; Width or Height stretches the feature round its middle, 70-145 %, the two at most 30 % apart. The feature is still drawn at its whole-size shape and its layer stretches it, so nothing is redrawn smaller or cut. A press that does nothing says why in red (as 1.4.13). The turn arrows share one stretch (both sides), so do the blind spot signs.
+- **QR log collection: the address can't be missed** (the user's phone opened another app's page, "Invalid link", and got no services.txt). Under the QR: the address large with its port **:18885** marked, which network it is on (car hotspot or the interface), a note that a page without :18885 in the address bar is another app's ("Invalid link"), and the direct services.txt address to type in.
+- (1.4.14 was not released: its changes come with this one.)
+
+## Cluster Redline 1.4.14 (bolder and larger letters: six cluster layouts bolder, every HUD layout 5 % larger, 14 layouts with less room and larger text, Sport HUD much larger)
+
+- **Cluster: bolder letters** (the user) on Hexagon, Classic dial, Luxury arc, Analog needle, Mode ribbon and Sport dial: each text drawn in the bold face, twice a little apart (the figures keep their own face).
+- **HUD: every layout's letters bolder and 5 % larger** (the default design with its readouts, and every Redline layout).
+- **Sport HUD layout: much larger letters** (the user: far too small; the look may change): the scale figures, the gear, the rpm, the drive mode and the readouts (labels and values) larger and re-spaced; RPM ×1000 above the bar's right end.
+- **Room used, letters larger, on 14 layouts** (the user's list), the cluster and the HUD:
+  - Calm clock: the date and the readouts larger and nearer; the rpm bar, the gear, the speed and the drive mode larger.
+  - Classic dial: the gauge tubes right beside the clock, their words on the outer side.
+  - Hexagon: the readout boxes nearer and taller, their letters larger; the rpm and the scale's 0-7 larger.
+  - Luxury arc: the scale, the rpm, the gear, the drive mode and the readouts much larger.
+  - Analog needle: the readouts nearer the dial and larger.
+  - Mode ribbon: the gear, the drive mode and the readouts larger, less room round them.
+  - G-force + RPM rings: the readouts larger, in the middle between the two circles.
+  - M shift lights: the readouts on the gear's line, left and right of it, twice as large.
+  - Retro VU meters: the row under the meters larger and nearer them.
+  - Dial (E60 M5): the readouts nearer the dial and about 40 % larger.
+  - G-G trail: the picture larger; G now, the rpm larger; this drive's highest G as three larger lines under the gear.
+  - Sport dial: the readouts' labels and values much larger.
+  - Tyres & trip: the temperatures and pressures 10 % larger; the readouts higher and larger.
+  - Navigation focus: the rpm ring, its number and "rpm" larger; the gear and the speed nearer the middle and larger.
+  - On the HUD the layouts' own enlargement of the readouts is smaller to match (M shift lights, Analog needle, rings, ribbon, Hexagon).
+- An element's measured size is kept apart for the HUD and the cluster, so the HUD's larger letters are not cut at an element's edge (G-G trail's peaks were).
+
 ## Cluster Redline 1.4.13 (sizes up to 200 % with the reason when they stop, Width / Height on Redline elements, larger text on five layouts, no cluster ACC row)
 
 - **Position / size: 50-200 %** (was 50-150 %), on the HUD and the cluster; a part that would leave the HUD still stops growing.

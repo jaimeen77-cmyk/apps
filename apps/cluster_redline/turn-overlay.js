@@ -20,17 +20,17 @@ class TurnOverlay{
   if(!want){this.hide();this.state={want:false,sides:[]};return this.state;}
   const lit=preview?SIDES:D.turnSides(cfg,active?dir:'off',!!t.lit,false),count=D.turnCount(cfg,t.step,!!preview);
   SIDES.forEach(side=>{
-   const r=D.turnRect(cfg,side),key=[cfg.hudTurnStyle,cfg.hudTurnColor,r.w,r.h,count].join('|');
+   const g=D.turnRect(cfg,side),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},key=[cfg.hudTurnStyle,cfg.hudTurnColor,r.w,r.h,count].join('|');
    let l=this.layers[side];
    if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layers[side]=null;}
    if(!l){
-    const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:r.x,y:r.y,w:r.w,h:r.h,iw:r.w,ih:r.h,visible:false,opacity:0});
+    const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false,opacity:0});
     if(!ref)return;
-    l=this.layers[side]={ref,x:r.x,y:r.y,w:r.w,h:r.h,key:null,opacity:0,visible:false};
+    l=this.layers[side]={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,key:null,opacity:0,visible:false};
    }
    if(l.key!==key){const p=require('./turn-draw').painter(r.w,r.h,side,cfg.hudTurnStyle,cfg.hudTurnColor,count).draw(),px=p.d;
     this.client.pixels(l.ref,null,Buffer.from(px.buffer,px.byteOffset,px.byteLength));l.key=key;}
-   if(l.x!==r.x||l.y!==r.y){this.client.set(l.ref,{x:r.x,y:r.y});l.x=r.x;l.y=r.y;}
+   if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
    const opacity=lit.includes(side)?1:0;
    if(!l.visible){this.client.set(l.ref,{visible:true,opacity});l.visible=true;l.opacity=opacity;}
    else if(l.opacity!==opacity){this.client.set(l.ref,{opacity});l.opacity=opacity;}

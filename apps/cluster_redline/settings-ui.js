@@ -806,9 +806,16 @@ class SettingsPage{
   this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),400,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
   if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
    const k=(this.shareIndex||0)%urls.length,url=urls[k].url;let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
-   if(code){const box=230,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=104;cv.fillRect(x0,y0,side,side,'#ffffff');
+   if(code){const box=200,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=96;cv.fillRect(x0,y0,side,side,'#ffffff');
     for(let y=0;y<code.size;y++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,y))cv.fillRect(x0+(xx+4)*m,y0+(y+4)*m,m,m,'#000000');
-    cv.text(url+(urls.length>1?'  ('+(k+1)+'/'+urls.length+')':''),1300,y0+side+24,17,'#c1cddd',{align:'center',literal:true});}
+    // (1.4.15, the user: the phone opened another app's page, "Invalid link") the address large, its port marked, the
+    // network named, the direct services.txt link, and what that other page means
+    const m2=/^(http:\/\/[^:/]+)(:\d+)(\/.*)?$/.exec(url),host=m2?m2[1].replace('http://',''):url,port=m2?m2[2]:'',net=urls[k].iface==='wlan_bridge'?tr('car hotspot'):String(urls[k].iface||''),y1=y0+side+28;
+    const hw=cv.textWidth(host,24,{literal:true}),pw=cv.textWidth(port,24,{literal:true}),hx=1300-(hw+pw)/2;
+    cv.text(host,hx,y1,24,'#f3f5f7',{literal:true});cv.text(port,hx+hw,y1,24,'#ffd84a',{literal:true});
+    cv.text(net+(urls.length>1?' · '+(k+1)+'/'+urls.length:''),1300,y1+24,17,'#91a1b6',{align:'center',literal:true});
+    cv.text(tr('Without :18885 in the address bar it is another app\'s page ("Invalid link").'),1300,y1+48,16,'#ffad45',{align:'center',literal:true});
+    cv.text('services.txt: '+host+port+'/services.txt',1300,y1+70,16,'#c1cddd',{align:'center',literal:true});}
    if(urls.length>1)this.button(cv,local,tr('Next address'),716,448,280,64,()=>{this.shareIndex=(k+1)%urls.length;this.changed();},false,'qrlog-next');}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -1080,16 +1087,19 @@ class SettingsPage{
  // (1.4.13, the user) Size or Move pressed and nothing changed: why, in red at the bottom of the screen (4 s)
  adjust(param,delta){
   const parts=this.selectedLayoutParts();if(!parts.length)return this.adjustRaw(param,delta);
-  const keys=[];parts.forEach(p=>{const pre=this.layoutPrefix(p);['OffsetX','OffsetY','WidthScale','HeightScale'].forEach(x=>keys.push(pre+x));if(p.scale)keys.push(p.scale);});
+  const keys=[];parts.forEach(p=>{const pre=this.layoutPrefix(p);['OffsetX','OffsetY','WidthScale','HeightScale'].forEach(x=>keys.push(pre+x));if(p.scale)keys.push(p.scale);const st=this.stretchOf(p);if(st)keys.push(st+'ScaleX',st+'ScaleY');});
   const snap=()=>JSON.stringify(keys.map(k=>this.settings.get(k)));const before=snap();this.adjustWhy=null;
   this.adjustRaw(param,delta);
   if(snap()!==before){this.layoutNote=null;return;}
   const size=param>=2,why=this.adjustWhy||(size?(delta>0?'max':'min'):'edge');
   const text={max:'Not larger: 200 % is the largest (width and height at most 30 % apart)',min:'Not smaller: 50 % is the smallest (width and height at most 30 % apart)',
    leave:'Not larger: it would go outside the HUD',edge:size?'Not larger: it is at the edge of the screen. Move it inwards first':'Not moved: it is at the edge of the screen',
-   full:'Not larger: this layout is already as large as the screen allows'}[why];
+   full:'Not larger: this layout is already as large as the screen allows',stretch:'Width / height: 70-145 %, at most 30 % apart'}[why];
   this.layoutNote={text,at:Date.now()};this.changed();
  }
+ // (1.4.15) a HUD feature's width / height stretch: the turn arrows (both and each side) share hudTurn, the blind spot
+ // signs hudTurnBlind; the others their own prefix (D.STRETCH)
+ stretchOf(p){const x=p&&p.prefix||'';if(/^hudTurnBlind/.test(x))return 'hudTurnBlind';if(/^hudTurn/.test(x))return 'hudTurn';return D.STRETCH.includes(x)?x:null;}
  adjustRaw(param,delta){
   this.layoutParam=param;const cfg=this.config(),nav=this.rectKind(),parts=this.selectedLayoutParts();if(!parts.length)return;
   // Several parts (or All) resize as one picture: every part by the same factor, about the group's
@@ -1098,6 +1108,14 @@ class SettingsPage{
   // (1.3.109, the user) Size works on what is ticked beside it: All (the default, the shape kept), Width or Height (the default
   // design's parts only; the others are drawn to their shape)
   const axis=!nav&&!parts.some(p=>p.uniform)?this.sizeAxis||'both':'both';
+  // (1.4.15) a HUD feature's Width / Height: its own stretch (70-145 %, the two at most 30 % apart), round its middle
+  if(nav&&param>=2&&this.sizeAxis&&this.sizeAxis!=='both'){const pre=[...new Set(parts.map(p=>this.stretchOf(p)).filter(Boolean))];if(pre.length){
+   const ax=this.sizeAxis==='w'?'ScaleX':'ScaleY',ot=ax==='ScaleX'?'ScaleY':'ScaleX',changes=this.previewRefresh();let blocked=false;
+   pre.forEach(k=>{const v=cfg[k+ax]||100,o=cfg[k+ot]||100,n=v+5*delta,lo=Math.max(D.STRETCH_LO,Math.ceil(o/RATIO/5)*5),hi=Math.min(D.STRETCH_HI,Math.floor(o*RATIO/5)*5);
+    if(n<lo||n>hi)blocked=true;else changes[k+ax]=n;});
+   if(blocked){this.adjustWhy='stretch';return;}
+   if(delta>0&&this.wouldLeave(cfg,parts,changes)){this.adjustWhy='leave';return;}
+   this.setValues(changes);this.changed();return;}}
   if(param>=2&&axis!=='both')param=axis==='w'?2:3;
   else if(!nav&&!parts.some(p=>p.uniform)&&param>=2){this.groupScale(cfg,parts,delta);return;}
   if(!nav&&(parts.length>1||parts.some(p=>p.uniform))&&param>=2&&axis==='both'){
@@ -1220,7 +1238,8 @@ class SettingsPage{
   btn('Up',300,246,()=>this.adjust(1,-1),'up');btn('Left',170,307,()=>this.adjust(0,-1),'left');btn('Right',430,307,()=>this.adjust(0,1),'right');btn('Down',300,368,()=>this.adjust(1,1),'down');
   const uniform=group.some(p=>p.uniform),rows=['Size'];rows.forEach((label,i)=>{
    const y=240+i*84,key=nav?selected.scale:prefix+(i?'HeightScale':'WidthScale');
-   cv.text(label,790,y+20,28,'#b8c5d4');btn('−',1010,y+26,()=>this.adjust(i+2,-1),'size-minus'+i);btn('+',1140,y+26,()=>this.adjust(i+2,1),'size-plus'+i);cv.text(!nav&&!uniform&&cfg[prefix+'WidthScale']!==cfg[prefix+'HeightScale']?cfg[prefix+'WidthScale']+' × '+cfg[prefix+'HeightScale']+' %':String(cfg[key])+' %',1500,y+67,30,'#f3f5f7',{align:'right',font:'num'});
+   cv.text(label,790,y+20,28,'#b8c5d4');btn('−',1010,y+26,()=>this.adjust(i+2,-1),'size-minus'+i);btn('+',1140,y+26,()=>this.adjust(i+2,1),'size-plus'+i);const st=nav&&this.stretchOf(selected),sx=st?cfg[st+'ScaleX']||100:100,sy=st?cfg[st+'ScaleY']||100:100;
+   cv.text(!nav&&!uniform&&cfg[prefix+'WidthScale']!==cfg[prefix+'HeightScale']?cfg[prefix+'WidthScale']+' × '+cfg[prefix+'HeightScale']+' %':String(cfg[key])+' %'+(st&&(sx!==100||sy!==100)?' · '+sx+' × '+sy:''),1500,y+67,30,'#f3f5f7',{align:'right',font:'num'});
   });
   let width,height;
   if(this.layoutKind==='features'){let rect=this.lampRect(cfg,selected);if(Array.isArray(rect))rect=rect[0];width=rect?rect.w:0;height=rect?rect.h:0;}
@@ -1235,7 +1254,7 @@ class SettingsPage{
   cv.text(group.length?group.length+' '+t('selected')+' · '+tr(selected.label):t('Select items to adjust'),84,456,21,'#b8c5d4',{literal:true});
   cv.text(group.length?'X '+cfg[prefix+'OffsetX']+' · Y '+cfg[prefix+'OffsetY']+' · '+width+' × '+height+' px':'',84,500,21,'#ffad45',{literal:true});
   // All / Width / Height beside Size (the default design's parts): the one ticked is what − / + change
-  const axisOk=!nav&&!uniform;if(!axisOk)this.sizeAxis='both';
+  const axisOk=!nav&&!uniform||nav&&group.length>0&&group.every(p=>this.stretchOf(p));if(!axisOk)this.sizeAxis='both';
   if(axisOk){const ax=this.sizeAxis||'both';[['both','Whole size'],['w','Width'],['h','Height']].forEach(([k,label],i)=>this.button(cv,local,(ax===k?'✓ ':'')+tr(label),790+i*246,340,234,56,()=>{this.sizeAxis=k;this.changed();},ax===k,'axis-'+k));}
   const note=this.layoutNote&&Date.now()-this.layoutNote.at<4000?this.layoutNote.text:null;
   if(note){let t=tr(note);while(t.length>4&&cv.textWidth(t,20,{literal:true})>740)t=t.slice(0,-2);cv.text(t,790,434,20,'#ff4a3a',{literal:true});}

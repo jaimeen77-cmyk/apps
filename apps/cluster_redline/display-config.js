@@ -30,7 +30,7 @@ const NAV_LAYOUT_PARTS=NAV_PARTS.concat([ALERT_PART]);
 // The door-open warning's picture (door-alert.js): placed by its own rectangle like the turn signals, in the middle
 // of the HUD below the RPM face by default; moved and sized in Basic → Door-open warning → Position / size.
 const DOOR_PARTS=[{key:'Door',label:'Door-open warning',prefix:'hudDoor',scale:'hudDoorScale',w:120,h:150}];
-function doorRect(cfg){const s=(cfg.hudDoorScale||75)/100,w=Math.round(120*s),h=Math.round(150*s);return onHud({x:Math.round((800-w)/2+(cfg.hudDoorOffsetX||0)),y:Math.round(267+(cfg.hudDoorOffsetY||0)),w,h});}
+function doorRect(cfg){const s=(cfg.hudDoorScale||75)/100,w=Math.round(120*s),h=Math.round(150*s);return grown(cfg,'hudDoor',{x:Math.round((800-w)/2+(cfg.hudDoorOffsetX||0)),y:Math.round(267+(cfg.hudDoorOffsetY||0)),w,h});}
 // The blind spot signs (blind-spot-overlay.js): their own place and size, not the turn arrows' (1.3.24). By default each
 // sits under the default place of its side's turn arrow; moved and sized in HUD turn signals → Position / size, next to the arrows.
 const BLIND_PARTS=[{key:'Blind',label:'Both blind spot signs',prefix:'hudTurnBlind',scale:'hudTurnBlindScale'},{key:'BlindLeft',label:'Left blind spot sign',prefix:'hudTurnBlindLeft',scale:'hudTurnBlindScale'},{key:'BlindRight',label:'Right blind spot sign',prefix:'hudTurnBlindRight',scale:'hudTurnBlindScale'}];
@@ -42,8 +42,8 @@ Object.assign(defaults,{greetHello:'on',greetBye:'on'});
 // (+ closing speed); placed by its own rectangle, between the turn arrows under the RPM face by default.
 const HEADWAY_PARTS=[{key:'Headway',label:'Lead-car headway',prefix:'hudHeadway',scale:'hudHeadwayScale',w:112,h:60}];
 // Lane lines (lane-lines.js, 1.3.77): just above the headway badge, at its size
-function laneRect(cfg){const h0=headwayRect(cfg),s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(84*s);return onHud({x:Math.round(h0.x+(h0.w-w)/2),y:h0.y-h-4,w,h});}
-function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return onHud({x:Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)),y:Math.round(238+(cfg.hudHeadwayOffsetY||0)),w,h});}
+function laneRect(cfg){const h0=headwayRect(cfg),s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(84*s),sy=(cfg.hudHeadwayScaleY||100)/100;return grown(cfg,'hudHeadway',{x:Math.round(h0.x+(h0.w-w)/2),y:Math.round(h0.y-h*sy-4+(h*sy-h)/2),w,h});}
+function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return grown(cfg,'hudHeadway',{x:Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)),y:Math.round(238+(cfg.hudHeadwayOffsetY||0)),w,h});}
 // (1.3.105) the 0-100 screen (launch-timer.js, launch-draw.js): speed, acceleration in g with its bar, the 0-100 km/h
 // time; HUD lamps → 0-100 screen, moved and sized in its Position / size. 240 x 160 at 100 %, centred above the
 // lead-car headway's place by default.
@@ -55,15 +55,15 @@ const ACC_AREA={x:344,y:145,w:112,h:155};
 // (1.4.8, the user) the stock ACC's place set by the user (HUD position / size → HUD features → Stock ACC area), 1.4.1's
 // place by default; while the ACC shows (and HUD · ACC give way is on), a HUD part over it is hidden
 const ACC_PARTS=[{key:'Acc',label:'Stock ACC area',prefix:'hudAcc',scale:'hudAccScale',w:112,h:155}];
-function accRect(cfg){const s=(cfg.hudAccScale||100)/100,w=Math.round(112*s),h=Math.round(155*s);return onHud({x:Math.round((800-w)/2+(cfg.hudAccOffsetX||0)),y:Math.round(145+(cfg.hudAccOffsetY||0)),w,h});}
+function accRect(cfg){const s=(cfg.hudAccScale||100)/100,w=Math.round(112*s),h=Math.round(155*s);return grown(cfg,'hudAcc',{x:Math.round((800-w)/2+(cfg.hudAccOffsetX||0)),y:Math.round(145+(cfg.hudAccOffsetY||0)),w,h});}
 Object.assign(defaults,{hudAccOffsetX:0,hudAccOffsetY:0,hudAccScale:100});
 function overlaps(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;}
 Object.assign(defaults,{hudYieldAcc:'on'});
 const LIGHT_PARTS=[{key:'Light',label:'Traffic light',prefix:'hudLight',scale:'hudLightScale',w:112,h:66}];
-function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(304+(cfg.hudLightOffsetY||0)),w,h});}
+function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return grown(cfg,'hudLight',{x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(304+(cfg.hudLightOffsetY||0)),w,h});}
 Object.assign(defaults,{hudTrafficLight:'on',hudLightGo:'on',hudLightOffsetX:0,hudLightOffsetY:0,hudLightScale:100,hudLightHidden:false});
 const LAUNCH_PARTS=[{key:'Launch',label:'0-100 screen',prefix:'hudLaunch',scale:'hudLaunchScale',w:240,h:160}];
-function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return onHud({x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(100+(cfg.hudLaunchOffsetY||0)),w,h});}
+function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return grown(cfg,'hudLaunch',{x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(100+(cfg.hudLaunchOffsetY||0)),w,h});}
 Object.assign(defaults,{hudLaunch:'off',hudLaunchOffsetX:0,hudLaunchOffsetY:0,hudLaunchScale:100,hudLaunchHidden:false,launchBest:0,launchRuns:'[]'});
 Object.assign(defaults,{hudHeadway:'off',hudHeadwayCorrection:-2,hudHeadwayOffsetX:0,hudHeadwayOffsetY:0,hudHeadwayScale:100,hudHeadwayHidden:false,hudHeadwayDepart:'quick'});
 // Following the BC button (bc-follow.js, 1.3.40): on / off, the head unit's list (ID7 / ID8), each page's setup (JSON),
@@ -112,6 +112,8 @@ function normalize(raw,out){
  ['hud','cluster'].forEach(d=>RL_PARTS.forEach(p=>{const k=d+p;out[k+'Hidden']=p==='RlMark'?raw[k+'Hidden']!==false:raw[k+'Hidden']===true;['OffsetX','OffsetY'].forEach(s=>{const v=raw[k+s];if(typeof v==='number'&&isFinite(v))out[k+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});const v=raw[k+'WidthScale'];if(typeof v==='number'&&isFinite(v))out[k+'WidthScale']=Math.max(20,Math.min(200,Math.round(v/5)*5));
   // (1.4.13, the user: width and height on the HUD as on the cluster) an element's height its own; until set, its width
   const hv=raw[k+'HeightScale'];out[k+'HeightScale']=typeof hv==='number'&&isFinite(hv)?Math.max(20,Math.min(200,Math.round(hv/5)*5)):out[k+'WidthScale'];}));
+ // (1.4.15) the HUD features' width / height stretch
+ STRETCH.forEach(p=>['ScaleX','ScaleY'].forEach(x=>{const v=raw[p+x];out[p+x]=typeof v==='number'&&isFinite(v)?Math.max(STRETCH_LO,Math.min(STRETCH_HI,Math.round(v/5)*5)):100;}));
  ['hudText','hudLanes','hudThen'].forEach(prefix=>['OffsetX','OffsetY','Scale'].forEach(s=>{const k=prefix+s,v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=s==='Scale'?Math.max(20,Math.min(200,Math.round(v/5)*5)):Math.max(-1000,Math.min(1000,Math.round(v)));}));
  NAV_PARTS.forEach(p=>{out[p.prefix+'Hidden']=raw[p.prefix+'Hidden']===true;});
  if(typeof raw.hudAuxTextOffsetY==='number'&&isFinite(raw.hudAuxTextOffsetY))out.hudAuxTextOffsetY=Math.max(-1000,Math.min(1000,raw.hudAuxTextOffsetY));
@@ -204,13 +206,13 @@ const TURN_BASE={w:44,h:36,gap:62,x:400,y:264};
 function turnRect(cfg,side){
  const s=(cfg.hudTurnScale||100)/100,w=Math.round(TURN_BASE.w*s),h=Math.round(TURN_BASE.h*s),own=side==='left'?'hudTurnLeft':'hudTurnRight';
  const cx=TURN_BASE.x+(side==='left'?-1:1)*(TURN_BASE.gap*s+w/2)+(cfg.hudTurnOffsetX||0)+(cfg[own+'OffsetX']||0),cy=TURN_BASE.y+(cfg.hudTurnOffsetY||0)+(cfg[own+'OffsetY']||0);
- return onHud({x:Math.round(cx-w/2),y:Math.round(cy-h/2),w,h});
+ return grown(cfg,'hudTurn',{x:Math.round(cx-w/2),y:Math.round(cy-h/2),w,h});
 }
 /** A side's blind spot sign: under the default place of that side's turn arrow, then its own offsets and size. */
 function blindRect(cfg,side){
  const a=turnRect({},side),s=(cfg.hudTurnBlindScale||100)/100,w=Math.round(BLIND_BASE.w*s),h=Math.round(BLIND_BASE.h*s),own=side==='left'?'hudTurnBlindLeft':'hudTurnBlindRight';
  const x=a.x+a.w/2-w/2+(cfg.hudTurnBlindOffsetX||0)+(cfg[own+'OffsetX']||0),y=a.y+a.h+BLIND_BASE.gap+(cfg.hudTurnBlindOffsetY||0)+(cfg[own+'OffsetY']||0);
- return onHud({x:Math.round(x),y:Math.round(y),w,h});
+ return grown(cfg,'hudTurnBlind',{x:Math.round(x),y:Math.round(y),w,h});
 }
 // The sides drawn now: lit ones, or both while a turn signal part is being moved in Position / size.
 // <<< >>> does not go dark: it fills one, two, three chevrons in turn (turnStep) while the signal is on.
@@ -241,13 +243,22 @@ let FREE=false;function unclamped(fn){FREE=true;try{return fn();}finally{FREE=fa
 // x 119-681, y 100-380, its middle (1.4.2 had it 76 / 64 px off, from a turn signal's offsets). HUD parts stay inside it.
 const HUD_VIEW={x:119,y:100,w:562,h:280};
 function onHud(r){if(FREE)return r;const V=HUD_VIEW,w=Math.min(V.w,r.w),h=Math.min(V.h,r.h);return {x:Math.max(V.x,Math.min(V.x+V.w-w,r.x)),y:Math.max(V.y,Math.min(V.y+V.h-h,r.y)),w,h};}
+// (1.4.15, the user: Whole size / Width / Height for the HUD features too) a feature's width and height each stretched
+// round its middle (<prefix>ScaleX / ScaleY, %); it is still drawn at its whole-size shape (iw x ih) and its layer stretches
+// that picture to w x h on the HUD
+const STRETCH=['hudTurn','hudTurnBlind','hudDoor','hudHeadway','hudLight','hudLaunch','hudAcc','hudNav','hudText','hudLanes','hudCarAlert'],STRETCH_LO=70,STRETCH_HI=145;
+STRETCH.forEach(p=>{defaults[p+'ScaleX']=100;defaults[p+'ScaleY']=100;});
+function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[prefix+'ScaleY']||100)/100,W=Math.max(1,Math.round(r.w*sx)),H=Math.max(1,Math.round(r.h*sy));
+ const out=onHud({x:Math.round(r.x-(W-r.w)/2),y:Math.round(r.y-(H-r.h)/2),w:W,h:H});
+ // (not listed: a rect still compares / prints as {x, y, w, h})
+ Object.defineProperty(out,'iw',{value:r.w});Object.defineProperty(out,'ih',{value:r.h});return out;}
 // (1.4.3) where the navigation parts are measured from, moved into the windscreen's view (HUD_VIEW) with their stored
 // offsets kept (the app's schema has their defaults): 25 px up, the direction and lanes 13 px left (off the right edge), the
 // road name 8 px right (off the right turn signal)
 const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Text:[8,-25],CarAlert:[0,-25]};
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
- const b=NAV_BASE[key]||[0,0];return onHud({x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
+ const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
 function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off')return [];
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own')return a.items.slice(0,4);return metricSlots(a.items).filter(s=>!cfg[display+(s.side?'AuxRight':'AuxLeft')+'Hidden']).map(s=>s.id);}
@@ -255,4 +266,4 @@ function faceVisible(cfg,d){if(cfg[d+'Design']&&cfg[d+'Design']!=='own')return !
 function faceRpmNeeded(cfg,d){return !cfg[d+'RpmGaugeHidden']||!cfg[d+'RpmValueHidden']||!cfg[d+'AlertHidden']&&(d!=='hud'||cfg.hudAlertStyle!=='circle'||!cfg.hudGearHidden)||visibleMetrics(cfg,d).includes('power');}
 // the last 10 runs (1.3.105): [{t: seconds, at: ms since 1970}], newest first
 function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.t==='number'&&r.t>0&&r.t<60&&typeof r.at==='number').slice(0,10):[];}
-module.exports={ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};

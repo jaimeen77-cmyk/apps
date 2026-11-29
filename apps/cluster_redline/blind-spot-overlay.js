@@ -49,11 +49,11 @@ class BlindSpotOverlay{
    const s=preview?1:state?state[side]:0,warn=s===2||s===1&&(dir===side||dir==='both');
    const hidden=!preview&&(cfg.hudTurnBlindHidden||cfg[(side==='left'?'hudTurnBlindLeft':'hudTurnBlindRight')+'Hidden']);
    if(!s||hidden){this.hide(side);return;}
-   const r=rect(cfg,side),color=warn?'red':'amber';let l=this.layers[side];
+   const g=rect(cfg,side),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},color=warn?'red':'amber';let l=this.layers[side];
    if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layers[side]=null;}
-   if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:r.x,y:r.y,w:r.w,h:r.h,iw:r.w,ih:r.h,visible:false});if(!ref)return;l=this.layers[side]={ref,x:r.x,y:r.y,w:r.w,h:r.h,color:null,visible:false};}
+   if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return;l=this.layers[side]={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,color:null,visible:false};}
    if(l.color!==color){const cv=draw(r.w,r.h,side,color==='red'?RED:AMBER);this.client.pixels(l.ref,null,Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength));l.color=color;}
-   if(l.x!==r.x||l.y!==r.y){this.client.set(l.ref,{x:r.x,y:r.y});l.x=r.x;l.y=r.y;}
+   if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
    if(!l.visible){this.client.set(l.ref,{visible:true});l.visible=true;}
   });
  }

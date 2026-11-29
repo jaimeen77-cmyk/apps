@@ -3,7 +3,9 @@ const { Canvas } = require('./kit/canvas');
 const fonts = require('./kit/fonts');
 const { drawMark } = require('./m-mark');
 const rpmColors = require('./rpm-colors');
-const {part}=require('./component-canvas');
+const BT=require('./bold-text'),{part:part0}=require('./component-canvas');
+// (1.4.14, the user) every letter on the HUD bolder and 5 % larger: each part draws on a surface that does so
+const part=(cv,cfg,d,n,b,paint,sub)=>part0(cv,cfg,d,n,b,c=>paint(BT.look(c,{grow:BT.HUD_GROW})),sub);
 const {drawAux}=require('./aux-draw');
 const {alertStage,alertState}=require('./shift-alert');
 const W = 800, H = 240;
