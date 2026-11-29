@@ -117,9 +117,10 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 // drawn extent is the same height as Standard's (about 124 px, at most 400 px wide), its middle on the same line
 // (Standard's, tuned on the car): scale % and y below. Before, the taller ones (Shift, Logger, Rings, Hexagon, Arc...)
 // sat lower and reached past the window's bottom.
-const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17},
- shift:{y:17,scale:86,read:200,lift:{RlRead:-40}},logger:{y:18,scale:86},needle:{y:18,scale:86,read:150,lift:{RlReadA:[60,-60],RlReadB:[-60,-60],RlReadC:[60,50],RlReadD:[-60,50]}},rings:{y:17,scale:86,read:120,lift:{RlRead:-20}},ribbon:{y:17,scale:91,read:120},hexagon:{y:18,scale:86,read:200,rpm:150,lift:{RlReadA:[50,-20],RlReadB:[50,-30],RlReadC:[-50,-20],RlReadD:[-50,-30]},
-  gauge:{read:140,centre:true,lift:{RlReadA:[40,-10],RlReadB:[-40,-10]}}},
+// (1.4.14) the readouts drawn larger in the layouts themselves: the HUD's own enlargement of them smaller
+const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
+ shift:{y:17,scale:86,read:140},logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
+  gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
  luxury:{y:18,scale:86},sporthud:{y:18,scale:86},calm:{y:18,scale:85},gg:{y:17,scale:86},car:{y:18,scale:86}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
 const CLUSTER_BASE={tyres:{scale:150,size:{RlCar:110}}};
