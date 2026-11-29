@@ -27,6 +27,10 @@ if(process.argv[2]){
  assert(atEdge>-1000,'no move past the edge stored: '+atEdge);
  page.adjust(0,1);assert(D.navRect(page.config(),'CarAlert').x>0,'the first press back moves it');
  page.back();
+ // (1.4.5) the default design (Jam top line / circle) drawn inside the windscreen's view (its alert line was at y 75)
+ {const H=require(path.join(dir,'hud-compose')),V=D.HUD_VIEW;for(const st of ['bar','circle']){const cv=H.draw({config:settings({appEnabled:true,allHudOutput:'redline',hudAlertStyle:st}),mode:'SPORT',rpm:6800,gear:'D4',renderRpm:true,shift:true,flash:true,aux:{boost:0.5,oil:96},torqueNm:250,powerPS:180});
+  let y0=1e9,y1=0,x0=1e9,x1=0;for(let y=0;y<cv.h;y++)for(let x=0;x<cv.w;x++)if(cv.d[(y*cv.w+x)*4+3]>20){y0=Math.min(y0,y);y1=Math.max(y1,y);x0=Math.min(x0,x);x1=Math.max(x1,x);}
+  assert(y0>=V.y&&y1<=V.y+V.h&&x0>=V.x&&x1<=V.x+V.w,st+': drawn '+[x0,y0,x1,y1]+' inside the view');}}
  // the lane picture's lead car
  const LL=require(path.join(dir,'lane-lines'));
  const lane={left:{y:1.6,type:'dashed',color:'white',margin:0.65},right:{y:-1.6,type:'solid',color:'white',margin:0.65},levels:{left:'ok',right:'ok'}};
