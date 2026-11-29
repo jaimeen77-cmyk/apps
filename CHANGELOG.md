@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.12 (changes made in BC mode stay with the BC page)
+
+- **Fixed (the user's bug, from 1.4.11): screen changes made in BC mode were gone after Sport and Comfort again.** 1.4.11 puts the common screen back when BC mode ends, and that also took what had just been changed.
+  - A BC page being set up (BC mode screens → Set screen) when the drive mode leaves BC mode is finished and saved for that page first.
+  - A screen changed by hand in BC mode (Change design, auxiliary values, Position / size) is kept for the BC page in step, so it comes back with that page. A page set to No change or Waze map is left as it is.
+  - Sport still shows the common screen (test: bc-keep-page).
+
 ## Cluster Redline 1.4.11 (BC mode no longer overwrites the common screen; ACC and the car's Assist view; 0-100 screen under BC mode screens)
 
 - **Found (the user's car, photos):** with ACC on, the car turns the cluster's centre to its own Assist view (the road, the car ahead, ours). Redline keeps its place (the map slot) but that place is not shown, so "Do not yield" looked as if it did not work. Nothing in the app can stop it; the car's own cluster settings can (keep the centre on the map).

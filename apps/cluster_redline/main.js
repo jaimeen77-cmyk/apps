@@ -74,6 +74,9 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     const bcFollow = new (require('./bc-follow').BcFollow)({ settings: ctx.settings, signals: ctx.signals, log: ctx.log, changed: () => queue.request(),
         apply: (values, display) => { const d = display === 'hud' ? 'hud' : 'cluster', v = Object.assign({}, values); delete v[d + 'Design']; page.setValues(Object.assign(values[d + 'Design'] ? page.designSwitch(values[d + 'Design'], d) : {}, v)); } });
     page.bcFollow = bcFollow;
+    // (1.4.12) leaving BC mode while a page (or a drive mode's own screen) is being set up for that display: finished and
+    // saved first, so the common screen coming back does not take its changes
+    bcFollow.beforeLeave = (d) => { const e = page.bcEdit; if (!e || (e.display === 'hud' ? 'hud' : 'cluster') !== d) return false; if (page.open === 'layout') { page.setPreview(false); page.placeDisplay = null; } page.bcSave(); return true; };
     // 1.3.40-1.3.41 had its own on / off: on becomes BC mode in all drive modes (1.3.42)
     // vehicle alerts (1.3.48): always all of them; the Navigation tab has no option for them any more
     if (ctx.settings.get('hudCarAlerts') !== 'all') ctx.settings.set('hudCarAlerts', 'all');

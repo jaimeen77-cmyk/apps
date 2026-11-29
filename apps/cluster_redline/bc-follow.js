@@ -53,6 +53,9 @@ function setNow(on){const next=typeof on==='object'&&on?{cluster:!!on.cluster,hu
 // kept (bcCommon, the car's state) as a display goes into BC mode and put back as it leaves (Sport with the common
 // screen, Comfort with BC mode, Sport again: the common screen as it was, not the BC page's)
 const COMMON=/^(hud|cluster)(Design|AuxConfig|AlertStyle|RlLayouts|(RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|Rl[A-Za-z]+)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden))$/;
+// every position / size / shown setting of a display, as the settings screen keeps for a page (settings-ui bcLayoutKeys)
+function layoutKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
+ return Array.from(keys).filter(k=>k.indexOf(d)===0&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}
 function commonKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
  return Array.from(keys).filter(k=>k.indexOf(d)===0&&COMMON.test(k)&&COMMON.exec(k)[1]===d);}
 // a display in BC mode in some drive mode (1.3.84: the drive-mode setup, else the older rows)
@@ -131,7 +134,19 @@ class BcFollow {
  keep(d){const all=this.saved();if(all[d])return;const v={};commonKeys(d,this.settings).forEach(k=>{const x=this.get(k);if(x!==undefined)v[k]=x;});
   all[d]=v;this.settings.set('bcCommon',JSON.stringify(all));}
  /** Back to the common screen kept, as the display leaves BC mode. */
- restore(d){const all=this.saved(),v=all[d];if(!v)return;delete all[d];
+ // (1.4.12, the user's bug: changes made in BC mode were gone after Sport and Comfort again) before the common screen
+ // comes back: a page being set up on the settings screen is finished and saved there (beforeLeave, main.js); else
+ // what the display shows now (changed by hand in BC mode, or the page as it was) is kept for the page in step
+ keepPage(d){const page=this.current();if(!page)return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
+  if(!setup||setup.kind!=='redline')return;
+  const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if(/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
+  const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};
+  const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
+  if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;
+  all[hmi][page]=next;this.settings.set(pk,JSON.stringify(all));}
+ restore(d){if(!this.saved()[d])return;let edited=false;try{edited=!!(this.beforeLeave&&this.beforeLeave(d));}catch(e){this.log.warn('bc follow: '+e);}
+  if(!edited)this.keepPage(d);
+  const all=this.saved(),v=all[d];if(!v)return;delete all[d];
   const set=(k,x)=>{if(this.get(k)!==x)this.settings.set(k,x);};
   if(typeof this.settings.setMany==='function'){const ch={};Object.keys(v).forEach(k=>{if(this.get(k)!==v[k])ch[k]=v[k];});ch.bcCommon=JSON.stringify(all);this.settings.setMany(ch);}
   else{Object.keys(v).forEach(k=>set(k,v[k]));this.settings.set('bcCommon',JSON.stringify(all));}
