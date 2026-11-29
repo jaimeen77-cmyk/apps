@@ -2,6 +2,20 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.3.109 (every Position / size in one place)
+
+- **Position / size moved to Basic.** Two new rows: **HUD position / size** and **Cluster position / size**. The old Position / size entries are gone: the HUD, cluster and navigation tabs' rows, and the turn signal, door, headway and 0-100 screens' buttons.
+- **HUD position / size** has a preview at the top and two rows under it.
+  - **Preview** has three buttons:
+    - **Off:** a part shows only while you move it, as before.
+    - **Preview screens set:** every feature switched on is drawn on the HUD at once, even with no route guidance or warning.
+    - **Preview all screens:** every feature is drawn, including the ones switched off.
+  - The preview ends by itself when the settings screen closes, without Back.
+  - **HUD layout:** the chosen design's parts. The default design and the Redline layouts are edited in the same screen.
+  - **HUD features:** turn signals, blind spot, door-open warning, lead-car headway and lane picture, 0-100 screen, and navigation (direction, road name, lane guidance, next turn, vehicle alerts), all in one screen. A feature switched off is dimmed but can still be moved.
+- **Cluster position / size** has the same preview and **Cluster layout**. A BC page's last step opens the same Position / size screen.
+- **M mark** on or off is now on the layout picker (HUD and cluster), no longer in Position / size.
+
 ## Cluster Redline 1.3.108 (the car's service list on the QR page; redline-lead 0.9.0)
 
 - **Car service list for finding new features** (QR log collection → `services.txt`, also in `redline-logs.tar.gz`). The lead-car helper (now **0.9.0**) reads, read only, every SOME/IP interface description the head unit keeps for its apps (`/var/opt/public/oap/oap_<n>/someipInterfaces/*.json`) and lists, one line per interface:

@@ -467,9 +467,10 @@ function start(ctx) {
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
+            // (1.3.109) also the Position / size menu's preview of every screen set (on) or every screen (all): D.previewShows
             const pv = previewPresence.fresh() ? D.layoutPreview(config) : null;
             if (controller.turnPainted && controller.hudShown) turnOverlay.hide();
-            else turnOverlay.tick(at, config, controller.turn, !!(pv && /^(Turn|Blind)/.test(pv.part || '')));
+            else turnOverlay.tick(at, config, controller.turn, D.previewShows(pv, config.hudTurnSignals === 'on', (p) => /^(Turn|Blind)/.test(p)));
             // Vehicle alerts (vehicle-alerts.js): the car's speeding, school zone and speed camera events, on their
             // own HUD overlay; the Position / size preview shows every alert at once.
             // Speeding and children signs from the camera's sign recognition (traffic-signs.js, as the drive logs
@@ -527,8 +528,8 @@ function start(ctx) {
                  // a run just finished: kept with the others (the last 10, newest first; the settings screen lists them)
                  if (store && was === 'run' && launchTimer.state === 'done') { try { ctx.settings.set('launchRuns', JSON.stringify([{ t: launchTimer.result, at: Date.now() }].concat(D.launchRuns(config)).slice(0, 10))); } catch (e) {} } }
              const gl = controller.aux && typeof controller.aux.gLong === 'number' ? controller.aux.gLong : null;
-             launchOverlay.tick(launchOn ? Object.assign({ speed: speedKmh, g: gl }, launchTimer.view(at)) : null, config, !!(pv && pv.part === 'Launch'));}
-            headwayOverlay.tick(headwayOn ? leadShown : null, config, config.hudHeadway === 'simple' ? 'simple' : 'detail', !!(pv && pv.part === 'Headway'));
+             launchOverlay.tick(launchOn ? Object.assign({ speed: speedKmh, g: gl }, launchTimer.view(at)) : null, config, D.previewShows(pv, config.hudLaunch === 'on', (p) => p === 'Launch'));}
+            headwayOverlay.tick(headwayOn ? leadShown : null, config, config.hudHeadway === 'simple' ? 'simple' : 'detail', D.previewShows(pv, config.hudHeadway !== 'off', (p) => p === 'Headway'));
             laneLines.sync(lanesOn);
             const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
             // (1.3.100) a cut-in or a pedestrian / cyclist on the lane picture (road-alerts.js), from the same helper messages
@@ -539,14 +540,14 @@ function start(ctx) {
             // the two buttons of QR log collection: their time stamps (a change since this run started is a press)
             {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log']); if (navProbe.written !== undefined) navProbe.written = 0; } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;
-            laneOverlay.tick(lanesNow ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, !!(pv && pv.part === 'Headway' && config.hudLaneLines === 'on'));
-            doorOverlay.tick(pv && pv.part === 'Door' ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' ? doors.open : null, config);
+            laneOverlay.tick(lanesNow ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'));
+            doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
             // engine runs; signs beside the turn arrows (blind-spot-overlay.js).
             const engineRuns = controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500;
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';
             blindSpot.tick(at, blindOn && engineRuns);
-            blindSpotOverlay.tick(config, blindOn ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, !!(pv && (/^Blind/.test(pv.part || '') || blindOn && /^Turn/.test(pv.part || ''))));
+            blindSpotOverlay.tick(config, blindOn ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, D.previewShows(pv, config.hudTurnBlindSpot === 'on', (p) => /^Blind/.test(p) || blindOn && /^Turn/.test(p)));
             driverGreeting.setHybrid(config.engineProfile === 'hybrid');
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off');
             driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);
@@ -557,7 +558,7 @@ function start(ctx) {
             clusterGreeting.tick(mapReady ? greetingNow : null);
             // (1.3.99) one badge: the navigation's own camera event first, else the public list's (speed-cams.js); the speed now
             const navCam = carAlerts && carAlerts.camera, listCam = camAlert && camAlert.camera, shownAlerts = carAlerts || listCam ? Object.assign({}, carAlerts || {}, { camera: navCam || listCam || null, speed: speedKmh }) : null;
-            alertOverlay.tick(config, pv && pv.part === 'CarAlert' ? Object.assign({ preview: true }, ALERT_SAMPLE) : shownAlerts);
+            alertOverlay.tick(config, D.previewShows(pv, config.hudCarAlerts !== 'off', (p) => p === 'CarAlert') ? Object.assign({ preview: true }, ALERT_SAMPLE) : shownAlerts);
             if (at - lastStatus >= 500) {
                 lastStatus = at;
                 latest = ({

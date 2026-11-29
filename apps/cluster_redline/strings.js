@@ -7,6 +7,10 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
+ 'HUD position / size':'HUD 위치·크기','Cluster position / size':'계기판 위치·크기','HUD layout':'HUD 레이아웃','HUD features':'HUD 기능 표시','Cluster layout':'계기판 레이아웃',
+ 'Preview':'미리보기','Preview screens set':'켜진 화면 미리보기','Preview all screens':'모든 화면 미리보기','Turn signals':'깜빡이',
+ 'Shows the parts switched on together on the HUD, even with no guidance or warning; ends when the settings screen closes.':'켜 둔 기능을 길안내·경고가 없어도 HUD에 한꺼번에 띄웁니다. 설정 화면을 닫으면 저절로 꺼집니다.',
+ 'Shows the cluster layout; ends when the settings screen closes.':'계기판 레이아웃을 미리 띄웁니다. 설정 화면을 닫으면 저절로 꺼집니다.',
  'Car service list (helper 0.9.0+, read only)':'차량 서비스 목록 (도우미 0.9.0 이상, 읽기 전용)',
  'HUD not active · check display and renderer':'HUD 표시 대기 · 표시 설정과 렌더러를 확인하세요',
  'Traffic signs':'교통 표지','Select Redline HUD in the current drive mode':'현재 주행 모드의 HUD를 레드라인 앱으로 선택하세요','Camera input missing · reinstall from Store':'카메라 신호 미설치 · 스토어에서 다시 설치','Waiting for camera sign data':'카메라 표지 데이터 수신 대기','Camera':'카메라','Combined recognition':'종합 인식','Alert data ready':'알림 표시 조건 충족','Camera data expired or disconnected':'카메라 데이터 만료 또는 연결 끊김','Combined input missing · reinstall from Store':'종합 인식 신호 미설치 · 스토어에서 다시 설치','Speed limit outside supported test range':'시험 지원 범위 밖 제한속도','No fresh matching sign · children alert lasts 6 s':'유효한 일치 표지 대기 · 어린이 알림은 6초 표시',

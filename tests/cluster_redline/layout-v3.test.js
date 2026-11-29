@@ -14,7 +14,7 @@ for(const [display,painter] of [['hud',HUD],['cluster',CLUSTER]])for(const mode 
  const items=mode==='gauges'?['torque','power']:['boost','torque','outside','oil'],cfg={[display+'AuxConfig']:JSON.stringify({mode,items})};
  const right=capture(painter,cfg,'AuxRight').cv,rightMoved=capture(painter,Object.assign({},cfg,{[display+'AuxLeftOffsetY']:60}),'AuxRight').cv;assert(equal(right,rightMoved),'left settings never alter right content');
  const actual=frame(painter,cfg),moved=frame(painter,Object.assign({},cfg,{[display+'AuxLeftOffsetX']:30}));assert(!equal(actual,moved));
- const storeValues={};spec.settings.forEach(s=>storeValues[s.key]=s.default);storeValues[display+'AlertStyle']='bar';const page=new SettingsPage({schema:spec.settings,get:k=>storeValues[k],set:(k,v)=>{storeValues[k]=v;}});page.selectTab(display==='hud'?1:2);page.activate(page.keys().indexOf('layout'));
+ const storeValues={};spec.settings.forEach(s=>storeValues[s.key]=s.default);storeValues[display+'AlertStyle']='bar';const page=new SettingsPage({schema:spec.settings,get:k=>storeValues[k],set:(k,v)=>{storeValues[k]=v;}});page.selectTab(display==='hud'?1:2);page.openLayout();
  const partNames=D.partsFor(display,page.config());for(let i=0;i<partNames.length;i++){page.selectLayoutPart(i,true);const cv=page.draw(new Canvas(1600,520));for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);if(/^Mark/.test(partNames[i].key)){const key=display+partNames[i].key;cv.targets.find(t=>t.id==='toggle-LineHidden').act();assert(storeValues[key+'LineHidden']);cv.targets.find(t=>t.id==='toggle-Hidden').act();assert(storeValues[key+'Hidden']);}}
 }
 for(const [display,painter,mark] of [['hud',HUD,'Mark'],['cluster',CLUSTER,'MarkTop'],['cluster',CLUSTER,'MarkBottom']]){
