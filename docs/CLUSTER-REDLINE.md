@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.8 user guide
+# Cluster Redline 1.4.9 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 

@@ -1,4 +1,4 @@
-# 계기판 레드라인 1.4.8 설명서
+# 계기판 레드라인 1.4.9 설명서
 
 [English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 이력](../CHANGELOG.md)
 
