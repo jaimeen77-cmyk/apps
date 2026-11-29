@@ -30,9 +30,10 @@ const ph=require(root+'/hud-compose'),pc=require(root+'/draw'),RL=require(root+'
   const norm=settings(Object.assign({},DEFAULTS,{hudDesign:d,clusterDesign:d,shiftRpm:6100})),fast=settings(Object.assign({},norm,over)),slow=settings(JSON.parse(JSON.stringify(Object.assign({},norm,over))));
   assert.strictEqual(JSON.stringify(fast),JSON.stringify(slow),d);
  }
- // any other change to a normalised copy is normalised again (here: uniform element size)
+ // any other change to a normalised copy is normalised again (here: an element's size; 1.4.13: its height its own)
  const n=settings(Object.assign({},DEFAULTS,{hudDesign:'rl-standard'}));
- assert.strictEqual(settings(Object.assign({},n,{hudRlReadWidthScale:150,hudRlReadHeightScale:100})).hudRlReadHeightScale,150);
+ assert.strictEqual(settings(Object.assign({},n,{hudRlReadWidthScale:150,hudRlReadHeightScale:100})).hudRlReadHeightScale,100);
+ assert.strictEqual(settings(Object.assign({},n,{hudRlReadWidthScale:150,hudRlReadHeightScale:'x'})).hudRlReadHeightScale,150,'no height: its width');
  assert.strictEqual(settings(Object.assign({},n,{displayTarget:'bogus'})).displayTarget,settings(JSON.parse(JSON.stringify(Object.assign({},n,{displayTarget:'bogus'})))).displayTarget);
 }
 

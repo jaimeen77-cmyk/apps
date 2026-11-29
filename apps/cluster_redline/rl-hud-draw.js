@@ -410,21 +410,24 @@ let shakeBuf = null;
  * A drawing surface that scales by k and moves by (ox, oy) on the way to r: the HUD's drawing at
  * another size on the screen (the software renderer doesn't do the Recorder's xf transform).
  */
-function scaled(r, k, ox, oy) {
-    const X = (x) => ox + x * k, Y = (y) => oy + y * k, P = (pts) => pts.map((p) => [X(p[0]), Y(p[1])]);
+// (1.4.13) ky: an element's height scaled on its own (Width / Height in Position / size); places stretch, round
+// things (circles, arcs) and letters take the smaller of the two, so they keep their shape
+function scaled(r, k, ox, oy, ky) {
+    if (ky === undefined) ky = k;
+    const m = Math.min(k, ky), X = (x) => ox + x * k, Y = (y) => oy + y * ky, P = (pts) => pts.map((p) => [X(p[0]), Y(p[1])]);
     return {
-        circle: (cx, cy, rad, c) => r.circle(X(cx), Y(cy), rad * k, c),
-        arc: (cx, cy, r0, r1, a0, a1, c) => r.arc(X(cx), Y(cy), r0 * k, r1 * k, a0, a1, c),
-        fillRect: (x, y, w, h, c) => r.fillRect(X(x), Y(y), w * k, h * k, c),
+        circle: (cx, cy, rad, c) => r.circle(X(cx), Y(cy), rad * m, c),
+        arc: (cx, cy, r0, r1, a0, a1, c) => r.arc(X(cx), Y(cy), r0 * m, r1 * m, a0, a1, c),
+        fillRect: (x, y, w, h, c) => r.fillRect(X(x), Y(y), w * k, h * ky, c),
         quad: (pts, c) => r.quad(P(pts), c),
-        polyline: (pts, w, c) => r.polyline(P(pts), w * k, c),
-        line: (xa, ya, xb, yb, w, c) => r.line(X(xa), Y(ya), X(xb), Y(yb), w * k, c),
-        text: (s, x, y, size, c, o) => r.text(s, X(x), Y(y), size * k, c, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * k }) : o),
-        textWidth: (s, size, o) => r.textWidth(s, size * k, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * k }) : o) / k,
+        polyline: (pts, w, c) => r.polyline(P(pts), w * m, c),
+        line: (xa, ya, xb, yb, w, c) => r.line(X(xa), Y(ya), X(xb), Y(yb), w * m, c),
+        text: (s, x, y, size, c, o) => r.text(s, X(x), Y(y), size * m, c, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o),
+        textWidth: (s, size, o) => r.textWidth(s, size * m, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o) / k,
         // the G-force meter's Car picture (car-meter.js): frame f in the box x, y, w x h
         // room an element keeps without drawing in it (measured by redline-hud.js bounds only)
-        reserve: (x, y, w, h) => { if (typeof r.reserve === 'function') r.reserve(X(x), Y(y), w * k, h * k); },
-        picture: (f, x, y, w, h) => (typeof r.picture === 'function' ? r.picture(f, X(x), Y(y), w * k, h * k) : require('./car-meter').draw(r, f, X(x), Y(y), w * k, h * k)),
+        reserve: (x, y, w, h) => { if (typeof r.reserve === 'function') r.reserve(X(x), Y(y), w * k, h * ky); },
+        picture: (f, x, y, w, h) => (typeof r.picture === 'function' ? r.picture(f, X(x), Y(y), w * k, h * ky) : require('./car-meter').draw(r, f, X(x), Y(y), w * k, h * ky)),
     };
 }
 

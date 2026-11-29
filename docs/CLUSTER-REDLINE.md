@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.12 user guide
+# Cluster Redline 1.4.13 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.4.12** at the top right means it is done.
+4. Open the app: **v1.4.13** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -370,6 +370,8 @@ On the **Cluster display setting** tab from 1.4.7 (it was on the Nav display set
 | stock display in this drive mode (setting) | Drive-mode display: that mode is set to stock |
 
 **A car that turns the cluster's centre to its Assist view when ACC comes on** shows that view even with "Do not yield", and Redline is not seen (from 1.4.11 the line says "Redline shown (not seen if the car turned to its Assist view)"). In the car's settings, keep the cluster's centre on the map, with no Assist view on its own.
+
+**From 1.4.13 the "Cluster · yield to cruise control" row is gone.** The cluster cannot give way to ACC (with ACC on the car shows its Assist view in the cluster's centre); a yellow line under the tab says so.
 
 It starts with the ACC state (on / off / helper not connected). The ACC is read only while the cruise yield or HUD · give way to ACC is on.
 

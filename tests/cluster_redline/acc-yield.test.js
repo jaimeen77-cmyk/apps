@@ -41,14 +41,15 @@ const assert=require('assert'),fs=require('fs'),path=require('path'),vm=require(
  for(let at=500;at<=4000;at+=50)await tick(at);
  assert(sent.some(c=>c.acc===true),'the helper is asked for the ACC state');
  assert.notStrictEqual(cluster().reason,'acc_yield','no ACC: not released');
+ // (1.4.13, the user) the cluster cannot give way to ACC (the car shows its Assist view there): never released for it,
+ // whatever an older setting says; the helper is still asked (the HUD gives the ACC its place, Cluster now shows it)
  helper.last={acc:{on:true,value:{on:true}}};for(let at=4050;at<=5000;at+=50)await tick(at);
- assert.strictEqual(cluster().reason,'acc_yield','ACC on: the cluster released');
- helper.last={acc:{on:true,value:{on:false}}};for(let at=5050;at<=6500;at+=50)await tick(at);
- assert.strictEqual(cluster().reason,'acc_yield','held 2 s after ACC goes');
- for(let at=6550;at<=9000;at+=50)await tick(at);
- assert.notStrictEqual(cluster().reason,'acc_yield','back after 2 s');
+ assert.notStrictEqual(cluster().reason,'acc_yield','ACC on: the cluster not released (1.4.13)');
+ assert.strictEqual(settings({clusterYieldAcc:'on'}).clusterYieldAcc,'off','the old setting is off for good');
+ helper.last={acc:{on:true,value:{on:false}}};for(let at=5050;at<=9000;at+=50)await tick(at);
+ assert.notStrictEqual(cluster().reason,'acc_yield','ACC off: still shown');
  helper.state='absent';helper.last=null;for(let at=9050;at<=10000;at+=50)await tick(at);
  assert.notStrictEqual(cluster().reason,'acc_yield','no helper: nothing changes');
  worker.stop();
- console.log('PASS: ACC: the helper reads the car\'s FASuS (off / on), the cluster gives way while ACC shows and is back 2 s after, the HUD stays, nothing without the helper');
+ console.log('PASS: ACC: the helper reads the car\'s FASuS (off / on); the outputs still release the cluster for acc_yield if asked, but since 1.4.13 the worker never asks (the cluster cannot give way to ACC); nothing without the helper');
 })().catch(e=>{console.error(e);process.exitCode=1;});

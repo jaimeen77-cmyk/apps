@@ -10,7 +10,7 @@ const W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlace','clusterPlace','qrLogs'],['hudModes','design','bcFollow','hudLaunch','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldAcc','clusterYieldGuidance'],['navDisplayMode','navColor','hudCarCams']];
+const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlace','clusterPlace','qrLogs'],['hudModes','design','bcFollow','hudLaunch','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldGuidance'],['navDisplayMode','navColor','hudCarCams']];
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
 // on the Cluster tab (was on the NAV tab)
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
@@ -105,8 +105,8 @@ const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[[
 // 1.3.100: cut-in and pedestrian / cyclist warnings on the lane picture (road-alerts.js), on by default
 const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type:'choice',options:[['on',tr('On')],['off',tr('Off')]]};
 // 1.3.100: QR log collection: both logs to a phone (the helper's page), the warning recording, Save a miss, Delete logs
-// (1.3.109) Position / size: every size 50-150 %
-const SIZE_LO=50,SIZE_HI=150,RATIO=1.3;
+// (1.3.109) Position / size: every size 50-150 % (1.4.13: 50-200 %)
+const SIZE_LO=50,SIZE_HI=200,RATIO=1.3;
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 // (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Waze)
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
@@ -386,7 +386,8 @@ class SettingsPage{
   if(this.tab===1){cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});let o=this.outsideStatus(cfg);if(o){while(o.length>5&&cv.textWidth(o,21,{literal:true})>1000)o=o.slice(0,-2);cv.text(o,84,462,21,'#ffad45',{literal:true});}}
   // (1.4.9) the Cluster tab: what the cluster does now first, then the navigation yield's state (or the outside
   // temperature's, or the tab's note)
-  if(this.tab===2){cv.text(fit(this.clusterStatus(),21),84,462,21,'#ffad45',{literal:true});const y=this.yieldStatus(cfg)||this.outsideStatus(cfg);
+  // (1.4.13, the user) the cluster cannot give way to ACC (the car turns its centre to the Assist view): the row is gone, this says so
+  if(this.tab===2){cv.text(fit(tr('The cluster cannot give way to ACC: with ACC on the car shows its Assist view in the cluster\'s centre.'),21),84,432,21,'#ffd84a',{literal:true});cv.text(fit(this.clusterStatus(),21),84,462,21,'#ffad45',{literal:true});const y=this.yieldStatus(cfg)||this.outsideStatus(cfg);
    if(y)cv.text(fit(y,19),84,492,19,'#ffad45',{literal:true});else cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});}
   if(this.tab===3){const a=this.alertStatus(cfg);if(a)cv.text(a,84,428,21,'#ffad45',{literal:true});}
   // Cafe watermark in the free bottom-right corner of the HUD, cluster and navigation tabs (not on Basic: its rows fill the screen).
@@ -1076,7 +1077,20 @@ class SettingsPage{
  // Add or remove the M mark on a Redline layout; added, it is selected so it can be moved straight away.
  toggleMMark(){const d=this.display(),on=!this.config()[d+'RlMarkHidden'],values=this.previewRefresh();values[d+'RlMarkHidden']=on;this.setValues(values);
   if(!on){const i=this.layoutParts().findIndex(p=>p.key==='RlMark');if(i>=0){this.layoutPart=i;this.layoutSelected=new Set(['RlMark']);}}this.changed();}
+ // (1.4.13, the user) Size or Move pressed and nothing changed: why, in red at the bottom of the screen (4 s)
  adjust(param,delta){
+  const parts=this.selectedLayoutParts();if(!parts.length)return this.adjustRaw(param,delta);
+  const keys=[];parts.forEach(p=>{const pre=this.layoutPrefix(p);['OffsetX','OffsetY','WidthScale','HeightScale'].forEach(x=>keys.push(pre+x));if(p.scale)keys.push(p.scale);});
+  const snap=()=>JSON.stringify(keys.map(k=>this.settings.get(k)));const before=snap();this.adjustWhy=null;
+  this.adjustRaw(param,delta);
+  if(snap()!==before){this.layoutNote=null;return;}
+  const size=param>=2,why=this.adjustWhy||(size?(delta>0?'max':'min'):'edge');
+  const text={max:'Not larger: 200 % is the largest (width and height at most 30 % apart)',min:'Not smaller: 50 % is the smallest (width and height at most 30 % apart)',
+   leave:'Not larger: it would go outside the HUD',edge:size?'Not larger: it is at the edge of the screen. Move it inwards first':'Not moved: it is at the edge of the screen',
+   full:'Not larger: this layout is already as large as the screen allows'}[why];
+  this.layoutNote={text,at:Date.now()};this.changed();
+ }
+ adjustRaw(param,delta){
   this.layoutParam=param;const cfg=this.config(),nav=this.rectKind(),parts=this.selectedLayoutParts();if(!parts.length)return;
   // Several parts (or All) resize as one picture: every part by the same factor, about the group's
   // centre, so their sizes and the gaps between them keep their proportions.
@@ -1090,13 +1104,13 @@ class SettingsPage{
    const values=parts.map(p=>{const prefix=this.layoutPrefix(p),w=cfg[prefix+'WidthScale'],h=cfg[prefix+'HeightScale'];return {prefix,w,h,lo:Math.max(Math.min(0,SIZE_LO-w),Math.min(0,SIZE_LO-h),Math.min(0,Math.ceil((Math.max(w-RATIO*h,h-RATIO*w)/(RATIO-1)-1e-7)/5)*5)),hi:Math.min(Math.max(0,SIZE_HI-w),Math.max(0,SIZE_HI-h))};});
    const step=Math.max(...values.map(v=>v.lo),Math.min(delta*5,...values.map(v=>v.hi)));if(!step)return;
    const changes=this.previewRefresh();values.forEach(v=>{changes[v.prefix+'WidthScale']=v.w+step;changes[v.prefix+'HeightScale']=v.h+step;});
-   if(step>0&&this.wouldLeave(cfg,parts,changes))return;
-   if(this.rlUnchanged(cfg,parts,changes))return;this.setValues(changes);this.changed();return;
+   if(step>0&&this.wouldLeave(cfg,parts,changes)){this.adjustWhy='leave';return;}if(step>0&&this.rlDrifts(cfg,parts,changes)){this.adjustWhy='edge';return;}
+   if(this.rlUnchanged(cfg,parts,changes)){this.adjustWhy='full';return;}this.setValues(changes);this.changed();return;
   }
   const edits=parts.map(p=>{
    const prefix=this.layoutPrefix(p),key=param<2?prefix+(param?'OffsetY':'OffsetX'):nav?p.scale:prefix+(param===2?'WidthScale':'HeightScale');
    let lo=param<2?-1000:SIZE_LO,hi=param<2?1000:SIZE_HI;
-   // (1.3.109) 50-150 %: a size already outside it (set before) moves only back towards it
+   // (1.3.109) 50-150 % (1.4.13: 50-200 %): a size already outside it (set before) moves only back towards it
    if(param>=2){lo=Math.min(lo,cfg[key]);hi=Math.max(hi,cfg[key]);}
    // width and height differ by 30 % at most
    if(!nav&&param>=2){const other=cfg[prefix+(param===2?'HeightScale':'WidthScale')],v=cfg[key];lo=Math.max(lo,Math.min(v,Math.ceil(other/RATIO/5)*5));hi=Math.min(hi,Math.max(v,Math.floor(other*RATIO/5)*5));}
@@ -1114,10 +1128,14 @@ class SettingsPage{
    let v=step,n=0;while(at(v)===now&&n<200&&edits.some(e=>e.value+v>e.lo&&e.value+v<e.hi)){v+=step;n++;}
    if(at(v)===now)return;edits.forEach(e=>{changes[e.key]=Math.max(e.lo,Math.min(e.hi,e.value+v));});
   }
-  if(param>=2&&step>0&&this.wouldLeave(cfg,parts,changes))return;
-  if(param>=2&&this.rlUnchanged(cfg,parts,changes))return;
+  if(param>=2&&step>0&&this.wouldLeave(cfg,parts,changes)){this.adjustWhy='leave';return;}if(param>=2&&step>0&&this.rlDrifts(cfg,parts,changes)){this.adjustWhy='edge';return;}
+  if(param>=2&&this.rlUnchanged(cfg,parts,changes)){this.adjustWhy='full';return;}
   this.setValues(changes);this.changed();
  }
+ // (1.4.13, the user's bug: a part grown in Position / size moved left or right) a Redline layout or one of its elements
+ // grows about its centre; one that would only grow by being pushed aside (held at the screen's edge) stops growing
+ rlDrifts(cfg,parts,changes){if(this.rectKind()||!RL.active(cfg,this.display())||parts.length!==1)return false;const after=Object.assign({},cfg,changes),p=parts[0];
+  const a=this.rlRect(cfg,p),b=this.rlRect(after,p);if(!a||!b)return false;return Math.abs((b.x+b.w/2)-(a.x+a.w/2))>2||Math.abs((b.y+b.h/2)-(a.y+a.h/2))>2;}
  // A Redline layout already as large as the HUD allows (or held at its edge) does not store a size it cannot show.
  rlUnchanged(cfg,parts,changes){if(this.rectKind()||!RL.active(cfg,this.display()))return false;const after=Object.assign({},cfg,changes);return JSON.stringify(parts.map(p=>this.rlRect(cfg,p)))===JSON.stringify(parts.map(p=>this.rlRect(after,p)));}
  partBase(cfg,p){
@@ -1137,8 +1155,9 @@ class SettingsPage{
   const f=Math.max(lo,Math.min(hi,(lead.w+5*delta)/lead.w));if(Math.abs(f-1)<1e-6)return;
   const changes=this.previewRefresh(),fit=(v,n)=>Math.max(Math.min(SIZE_LO,v),Math.min(Math.max(SIZE_HI,v),n));
   items.forEach(i=>{changes[i.prefix+'WidthScale']=fit(i.w,Math.round(i.w*f));changes[i.prefix+'HeightScale']=fit(i.h,Math.round(i.h*f));
-   changes[i.prefix+'OffsetX']=Math.max(-1000,Math.min(1000,Math.round(i.ox+(i.cx-C.x)*(f-1))));changes[i.prefix+'OffsetY']=Math.max(-1000,Math.min(1000,Math.round(i.oy+(i.cy-C.y)*(f-1))));});
-  if(f>1&&this.wouldLeave(cfg,parts,changes))return;
+   // (an offset only when it moves: one part alone grows in place)
+   const nx=Math.max(-1000,Math.min(1000,Math.round(i.ox+(i.cx-C.x)*(f-1)))),ny=Math.max(-1000,Math.min(1000,Math.round(i.oy+(i.cy-C.y)*(f-1))));if(nx!==i.ox)changes[i.prefix+'OffsetX']=nx;if(ny!==i.oy)changes[i.prefix+'OffsetY']=ny;});
+  if(f>1&&this.wouldLeave(cfg,parts,changes)){this.adjustWhy='leave';return;}if(f>1&&this.rlDrifts(cfg,parts,changes)){this.adjustWhy='edge';return;}
   this.setValues(changes);this.changed();
  }
  selectAllParts(){const parts=this.layoutParts().filter(p=>!p.uniform),all=parts.every(p=>this.layoutSelected.has(p.key));
@@ -1218,7 +1237,9 @@ class SettingsPage{
   // All / Width / Height beside Size (the default design's parts): the one ticked is what − / + change
   const axisOk=!nav&&!uniform;if(!axisOk)this.sizeAxis='both';
   if(axisOk){const ax=this.sizeAxis||'both';[['both','Whole size'],['w','Width'],['h','Height']].forEach(([k,label],i)=>this.button(cv,local,(ax===k?'✓ ':'')+tr(label),790+i*246,340,234,56,()=>{this.sizeAxis=k;this.changed();},ax===k,'axis-'+k));}
-  cv.text(axisOk&&(this.sizeAxis||'both')!=='both'?'Width / height difference limited to 30%.':'Width and height scale together.',790,432,18,'#a8b6c8');
+  const note=this.layoutNote&&Date.now()-this.layoutNote.at<4000?this.layoutNote.text:null;
+  if(note){let t=tr(note);while(t.length>4&&cv.textWidth(t,20,{literal:true})>740)t=t.slice(0,-2);cv.text(t,790,434,20,'#ff4a3a',{literal:true});}
+  else cv.text(axisOk&&(this.sizeAxis||'both')!=='both'?'Width / height difference limited to 30%.':'Width and height scale together.',790,432,18,'#a8b6c8');
   // My picture: whether each of its three GIFs is read (my-picture.js), what is wrong with one that is not
   if(!nav&&RL.style(cfg,display)==='car'){const MP=require('./my-picture');MP.scan(Date.now());const why={missing:'missing',too_large:'too large',too_big:'too big'};
    const SC={stop:'Standing still',drive:'Driving',reverse:'Reverse',left:'Turning left',right:'Turning right'},line=MP.status().map(s=>tr(SC[s.name])+' '+(s.ok?s.w+'×'+s.h+' '+s.frames+' '+tr('frames'):s.uses==='drive'?tr('Uses the driving GIF'):tr(why[s.error]||'unreadable'))).join(' · ');

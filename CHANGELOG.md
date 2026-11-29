@@ -2,6 +2,20 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.13 (sizes up to 200 % with the reason when they stop, Width / Height on Redline elements, larger text on five layouts, no cluster ACC row)
+
+- **Position / size: 50-200 %** (was 50-150 %), on the HUD and the cluster; a part that would leave the HUD still stops growing.
+- **Width / Height on the Redline layouts' elements** (the user: the HUD had only one Size), as on the default design: Whole size (ticked by default), Width or Height, at most 30 % apart. An element's height is its own now (it followed its width); places stretch, round dials and letters keep their shape. Whole layout still sizes as one.
+- **Fixed (the user's bug): a part grown in Position / size moved left or right** (HUD Animation, also in a drive mode's own screen). Checked on every layout and element of the HUD and the cluster: a part that could only grow by being pushed aside at the screen's edge now stops growing instead; one part alone grows in place (no offset written).
+- **Position / size says why nothing happened** (the user): pressing Size or Move with no change shows the reason in red at the bottom for 4 s: largest 200 % / smallest 50 % (width and height at most 30 % apart), it would go outside the HUD, it is at the edge of the screen (move it inwards first), or the layout is as large as the screen allows (test: adjust-notes).
+- **Cluster · yield to cruise control removed** (the user: the cluster cannot give way to ACC; with ACC on the car shows its Assist view there). The cluster never gives way to ACC now, whatever the old setting said; the Cluster tab says so in yellow. HUD · give way to ACC stays.
+- **Larger text** (the user: too small to read), on the HUD and the cluster:
+  - Calm clock: the gear, the speed, the drive mode, the date and the readouts.
+  - Navigation focus: the rpm ring, the guidance and the speed / gear drawn closer to the middle and larger.
+  - Retro VU meters: the scale, the readout and the gear / drive mode / clock row under the meters.
+  - Animation: the readouts, the G figure and GEAR.
+  - G-G trail: the picture larger, the gear larger and beside it, the peaks, scale, rpm and speed larger; **G now is an element of its own** (moved and sized apart in Position / size).
+
 ## Cluster Redline 1.4.12 (changes made in BC mode stay with the BC page)
 
 - **Fixed (the user's bug, from 1.4.11): screen changes made in BC mode were gone after Sport and Comfort again.** 1.4.11 puts the common screen back when BC mode ends, and that also took what had just been changed.

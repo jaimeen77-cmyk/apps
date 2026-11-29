@@ -83,6 +83,16 @@ const KO={
  'Redline shown (not seen if the car turned to its Assist view)':'레드라인 표시 중(차가 어시스트 뷰로 바꾸면 안 보임)',
  'Do not yield: Redline keeps its place, but a car that turns the cluster\'s centre to its Assist view with ACC on shows that instead.':'양보 안 함: 레드라인은 자리를 지키지만, ACC가 켜질 때 차가 계기판 가운데를 어시스트 뷰로 바꾸면 그 화면이 나옵니다.',
  'Redline is then not seen whatever this says: in the car\'s settings, keep the cluster\'s centre on the map (no Assist view on its own).':'그때는 이 설정과 상관없이 레드라인이 안 보입니다. 차 설정에서 계기판 가운데를 지도로 두고 어시스트 뷰 자동 표시를 꺼 주세요.',
+ // (1.4.13) the G-G trail's G now, an element of its own
+ 'G now':'G 지금',
+ // (1.4.13) Position / size: why Size or Move did nothing; the cluster and ACC
+ 'Not larger: 200 % is the largest (width and height at most 30 % apart)':'더 커지지 않음: 최대 200%입니다 (가로·세로 차이는 최대 30%)',
+ 'Not smaller: 50 % is the smallest (width and height at most 30 % apart)':'더 작아지지 않음: 최소 50%입니다 (가로·세로 차이는 최대 30%)',
+ 'Not larger: it would go outside the HUD':'더 커지지 않음: 커지면 HUD 화면 밖으로 나갑니다',
+ 'Not larger: it is at the edge of the screen. Move it inwards first':'더 커지지 않음: 화면 가장자리에 닿았습니다. 먼저 안쪽으로 옮기세요',
+ 'Not moved: it is at the edge of the screen':'움직이지 않음: 화면 가장자리라 더 갈 수 없습니다',
+ 'Not larger: this layout is already as large as the screen allows':'더 커지지 않음: 화면이 허용하는 최대 크기입니다',
+ 'The cluster cannot give way to ACC: with ACC on the car shows its Assist view in the cluster\'s centre.':'계기판은 ACC에 양보할 수 없습니다: ACC가 켜지면 차가 계기판 가운데를 어시스트 뷰로 바꿉니다.',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}

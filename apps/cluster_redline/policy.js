@@ -93,7 +93,8 @@ function full(raw) {
     ['roadLogMissAt', 'logClearAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     out.hudRoadAlerts = raw.hudRoadAlerts === 'off' ? 'off' : 'on';
     out.hudHideWaze = raw.hudHideWaze === 'always' || raw.hudHideWaze === 'off' ? raw.hudHideWaze : 'sport';
-    out.clusterYieldAcc = raw.clusterYieldAcc === 'off' ? 'off' : 'on';
+    // (1.4.13, the user) the cluster cannot give way to ACC (the car shows its Assist view there): off for good, the row gone
+    out.clusterYieldAcc = 'off';
     out.clusterYieldGuidance = raw.clusterYieldGuidance === 'nosport' ? 'nosport' : raw.clusterYieldGuidance === 'phone' || raw.clusterYieldGuidance === 'any' ? 'phone' : 'off';
     ['redlineRpm', 'maxRpm', 'torqueScale', 'powerScale'].forEach((key) => { out[key] = profile[key]; });
     // Fixed request ceiling. Retired saved 12/30/60 fps choices never override it.

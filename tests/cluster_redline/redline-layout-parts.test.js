@@ -19,7 +19,7 @@ const expected={standard:['mode','gear','alert','gauge','read','mark'],minimal:[
  shift:['alert','gear','mode','rpm','read','mark'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],needle:['gauge','gear','mode','readA','readB','readC','readD','mark'],
  rings:['gmeter','gauge','gear','mode','rpm','read','mark'],ribbon:['gauge','gear','mode','readA','readB','readC','readD','mark'],
  calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD','mark'],
- gg:['gauge','gmeter','gear','speed','rpm','mark'],vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],
+ gg:['gauge','gmeter','gnow','gear','speed','rpm','mark'],vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],
  hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD','mark'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],classic:['gauge','alert','readA','readB','readC','readD','mark'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD','mark'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};
 RL.stylesFor('hud').forEach(st=>{
  const cfg=settings({hudDesign:'rl-'+st,hudAuxConfig:AUX}),state=stateOf(cfg);
@@ -37,7 +37,7 @@ RL.stylesFor('hud').forEach(st=>{
 
 // 2. Move, size and hide one element; the others stay put.
 const base=settings({hudDesign:'rl-standard',hudAuxConfig:AUX}),moved=settings(Object.assign({},base,{hudRlGearOffsetX:120,hudRlAlertHidden:true,hudRlReadWidthScale:150,hudRlReadHeightScale:100}));
-assert.strictEqual(moved.hudRlReadHeightScale,150,'element size is uniform: height follows width');
+assert.strictEqual(moved.hudRlReadHeightScale,100,'(1.4.13) an element\'s height its own (Width / Height)');
 const before=RL.placed(stateOf(base),layout),after=RL.placed(stateOf(moved),layout),at=(list,id)=>list.find(e=>e.id===id);
 assert.strictEqual(at(after,'gear').r.x-at(before,'gear').r.x,120,'gear moved by its offset (400-unit image at scale 1)');
 assert.deepStrictEqual(at(after,'gauge').r,at(before,'gauge').r,'other elements stay');

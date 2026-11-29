@@ -39,10 +39,10 @@ if(process.argv[2]){
  // the M mark on the layout picker
  page.selectTab(1);page.focus=page.keys().indexOf('design');page.activate();assert.strictEqual(page.open,'rlDesign');const before=!!page.config().hudRlMarkHidden;tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,!before,'the M mark switched on the picker');tap('rl-mmark');assert.strictEqual(!!page.config().hudRlMarkHidden,before);
 
- // (1.3.109) sizes 50-150 %; a larger size that would leave the HUD is not taken (one part, or the parts together)
+ // (1.3.109) sizes 50-150 % (1.4.13: 50-200 %); a larger size that would leave the HUD is not taken (one part, or the parts together)
  {const v2={};spec.settings.forEach(x=>{v2[x.key]=x.default;});v2.hudDesign='rl-standard';
   const pg=new SettingsPage({schema:spec.settings,get:k=>v2[k],set:(k,v)=>{v2[k]=v;},onChange(){}},()=>{},'test');pg.selectTab(0);
-  pg.openLayout('features','Headway');for(let n=0;n<40;n++)pg.adjust(2,1);assert(v2.hudHeadwayScale<=150,'at most 150 %: '+v2.hudHeadwayScale);
+  pg.openLayout('features','Headway');for(let n=0;n<40;n++)pg.adjust(2,1);assert(v2.hudHeadwayScale<=200,'at most 200 %: '+v2.hudHeadwayScale);
   for(let n=0;n<40;n++)pg.adjust(2,-1);assert.strictEqual(v2.hudHeadwayScale,50,'at least 50 %');
   // vehicle alerts at the left edge: no larger size that would pass it
   pg.openLayout('features','CarAlert');for(let n=0;n<80;n++)pg.adjust(0,-1);const x0=v2.hudCarAlertOffsetX,s0=v2.hudCarAlertScale;
@@ -58,7 +58,7 @@ if(process.argv[2]){
   // a Redline layout element near the HUD's edge
   pg.openLayout('hud','RlGear');for(let n=0;n<60;n++)pg.adjust(0,-1);const gp=pg.layoutParts().find(p=>p.key==='RlGear'),gpast=()=>{const r=pg.rawRects(pg.config(),gp);return r.rects.reduce((n,q)=>n+Math.max(0,r.area.x-q.x)+Math.max(0,q.x+q.w-r.area.x-r.area.w),0);},g0=gpast(),gs=pg.config().hudRlGearWidthScale;
   for(let n=0;n<20;n++)pg.adjust(2,1);assert(gpast()<=g0+0.5,'the element does not grow past the HUD\'s edge');assert.strictEqual(pg.config().hudRlGearWidthScale,gs,'held at the edge it does not grow');
-  const gw=pg.config().hudRlGearWidthScale||100;assert(gw>=50&&gw<=150);}
+  const gw=pg.config().hudRlGearWidthScale||100;assert(gw>=50&&gw<=200);}
 
  // (1.3.109) one Size row everywhere: a single part of the default design keeps its shape too
  {const v3={};spec.settings.forEach(x=>{v3[x.key]=x.default;});v3.hudDesign='own';
