@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.8 user guide
+# Cluster Redline 1.4.9 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.4.8** at the top right means it is done.
+4. Open the app: **v1.4.9** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -357,6 +357,19 @@ On the **Cluster display setting** tab from 1.4.7 (it was on the Nav display set
 - **Do not yield** (default) / **Yield during Waze guidance · all modes** / **Yield during Waze guidance · except Sport**.
 - While the HUD shows guidance (Waze included) the cluster's RPM screen goes, so the stock or phone map shows. It comes back about 8 s after the guidance ends.
 - If the phone's guidance does not reach the HUD, the app cannot know a route is running and cannot yield.
+
+
+**Cluster now** (1.4.9): the orange line at the bottom of the tab says what the cluster does now and why. Look here first when a yield setting seems not to work.
+
+| Shown | Meaning |
+|---|---|
+| Redline shown | the app holds the cluster's place |
+| giving way to ACC / navigation (this app) | the app steps aside as its yield setting says. Shown with "Do not yield": an app problem (please send a QR log) |
+| the car's stock display took the place (car) | the car put its own picture in the cluster's centre; not the yield setting |
+| another app holds the display (e.g. Waze on cluster) | another app showing a map on the cluster holds the place |
+| stock display in this drive mode (setting) | Drive-mode display: that mode is set to stock |
+
+It starts with the ACC state (on / off / helper not connected). The ACC is read only while the cruise yield or HUD · give way to ACC is on.
 
 ---
 

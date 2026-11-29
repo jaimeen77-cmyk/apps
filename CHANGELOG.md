@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.9 (Cluster now: why the cluster yields)
+
+- **Cluster display setting tab: a live line "Cluster now"** (the user: "Do not yield" on the cruise row seemed not to work). It names the ACC state and what the cluster does now: Redline shown; giving way to ACC / navigation (this app); the car's stock display took the place (car); another app holds the display (e.g. Waze on cluster); stock display in this drive mode (setting). The worker's state now carries the ACC reading (acc: asked, helper, on), so a QR log shows it too. Nothing else changes.
+- The tab's note moves below it, or gives its place to the navigation-yield state while that yield is on.
+
 ## Cluster Redline 1.4.8 (the HUD gives the stock ACC its place, where the user sets it)
 
 - **HUD · give way to ACC, last on the HUD display setting tab** (under HUD · hide Waze; on by default). While the car's cruise control (ACC) shows, the HUD parts over the stock ACC's area are hidden (headway, lane picture, traffic light, 0-100), as in 1.4.1. A part moved off the area keeps showing.
