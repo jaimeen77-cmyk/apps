@@ -4,12 +4,15 @@ rows, or the portal's whole file 전국신호등표준데이터.json: {fields, r
 
 Vehicle lights only (TFCLGHT_SE 1); heads within MERGE_M of one another are one place (a junction has several). Each
 place: latitude, longitude (int32, 1e-6 degrees), base64. The date is the newest REFERENCE_DATE.
-    python3 tools/traffic-lights/build.py lights-all.json
+    python3 tools/traffic-lights/build.py lights-all.json   (or fetch-api.py's traffic-lights-small.json)
 """
 import base64, json, math, struct, sys
 MERGE_M = 15.0
 def main():
     rows = json.load(open(sys.argv[1]))
+    # fetch-api.py's small file: {date, places: [[lat, lon], ...]} (already vehicle lights, already merged)
+    if isinstance(rows, dict) and 'places' in rows:
+        rows = [{'TFCLGHT_SE': '1', 'LATITUDE': a, 'LONGITUDE': b, 'REFERENCE_DATE': rows.get('date', '')} for a, b in rows['places']]
     # the portal's whole-file JSON (전국신호등표준데이터.json): {fields, records} with Korean names
     if isinstance(rows, dict) and 'records' in rows:
         K = {'신호등구분': 'TFCLGHT_SE', '위도': 'LATITUDE', '경도': 'LONGITUDE', '데이터기준일자': 'REFERENCE_DATE'}
