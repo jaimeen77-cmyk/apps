@@ -6,7 +6,7 @@
 //
 // The list has no direction a light faces: a place is taken when it lies ahead along the way the car is going, within
 // SIDE_M to the side, NEAR_M at most; it is let go once passed (PASSED_M behind it) or off to the side. The list covers
-// the areas whose authorities gave it (the portal's download is capped at 50 000 rows): where it has nothing, nothing
+// the areas whose authorities gave it (1.4.17: the whole list through the Open API, 78 653 rows, 22 344 places; Seoul and Jeju have few or none in it): where it has nothing, nothing
 // shows. Nothing is written; positions are not kept.
 const { local } = require('./speed-cams');
 const SIDE_M = 20, LET_GO_SIDE_M = 35, PASSED_M = 15, NEAR_M = 300, HEAD_MIN_M = 10, FIX_STALE_MS = 4000, CELL = 0.01;
