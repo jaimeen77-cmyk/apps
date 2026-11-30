@@ -527,7 +527,10 @@ function start(ctx) {
              const acc = accOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.acc, accShown = !!(acc && acc.value && acc.value.on);
              if (accShown) accSeenAt = at;
              // (1.4.9) for the Cluster tab's live line: asked, the helper's state, the ACC display now
-             accLive = { asked: accOn, helper: accOn ? shareHelper.state : 'off', on: accShown };
+             // (1.4.18, a user: the HUD parts hidden with the ACC off) the bytes read, as the helper decodes them (3-4 displayXCC,
+             // 5 the active function): ACC counts as on when any is not 0, as on the car it was tried on; shown to find other cars' values
+             const hex = (n, w) => (typeof n === 'number' && isFinite(n) ? ('000' + n.toString(16)).slice(-w) : null), xcc = acc && acc.value ? hex(acc.value.xcc, 4) : null, act = acc && acc.value ? hex(acc.value.active, 2) : null;
+             accLive = { asked: accOn, helper: accOn ? shareHelper.state : 'off', on: accShown, raw: xcc && act ? (xcc.slice(0, 2) + ' ' + xcc.slice(2) + ' ' + act).toUpperCase() : null };
              controller.accYield = accCluster && at - accSeenAt < ACC_HOLD_MS;
              // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden (1.4.8: the Waze hiding no longer paused)
              controller.accHud = accHud && at - accSeenAt < ACC_HOLD_MS; if (controller.accHud) accHudAt = at;

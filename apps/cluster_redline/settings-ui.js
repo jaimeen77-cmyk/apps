@@ -109,6 +109,8 @@ const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type
 const SIZE_LO=50,SIZE_HI=200,RATIO=1.3;
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 // (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Waze)
+// (1.4.18) the ACC as the background app reads it, with the bytes read (00 00 00 off on the car it was tried on)
+function accText(a){return !a||!a.asked?tr('ACC not read'):a.helper!=='connected'?tr('ACC: helper not connected'):tr(a.on?'ACC on':'ACC off')+(a.raw?' ('+a.raw+')':'');}
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'},clusterPlace:{key:'clusterPlace',label:'Cluster position / size',type:'action'}};
 // the HUD's own parts in one Position / size screen (HUD features): turn signals, blind spot, door, headway, 0-100, navigation
@@ -448,7 +450,7 @@ class SettingsPage{
  // way, or the car's own display (or another app) holding the place. From the background app's state; nothing is changed.
  clusterStatus(){
   const s=this.liveState,o=s&&s.outputs&&s.outputs.cluster;if(!o)return tr('Cluster now')+': '+tr('waiting for the background app');
-  const a=s.acc,acc=!a||!a.asked?tr('ACC not read'):a.helper!=='connected'?tr('ACC: helper not connected'):tr(a.on?'ACC on':'ACC off');
+  const a=s.acc,acc=accText(a);
   const R={acc_yield:'giving way to ACC (this app)',cluster_yield:'giving way to navigation (this app)',stock:'stock display in this drive mode (setting)',bc_yield:'stock display for this BC page (setting)',door_yield:'giving way to the door warning',greeting:'greeting'};
   let now;
   if(o.requested)now=o.targetState==='shown'?(a&&a.asked&&a.helper==='connected'&&a.on?'Redline shown (not seen if the car turned to its Assist view)':'Redline shown'):o.targetHolder==='foreign'?'another app holds the display (e.g. Waze on cluster)':o.targetHolder==='stock'||o.targetState==='parked'?"the car's stock display took the place (car)":'waiting for the display';
@@ -732,6 +734,8 @@ class SettingsPage{
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudYieldAcc',o[0]),(cfg.hudYieldAcc==='off'?'off':'on')===o[0],'accHud-'+o[0]));
   [tr('While the car\'s cruise control (ACC) shows, the HUD parts over the stock ACC\'s area are hidden'),tr('(headway, lane picture, traffic light, 0-100). HUD · hide Waze works as set.'),tr('A part moved off the area keeps showing. Set the area where your car draws its ACC.')].forEach((l,i)=>cv.text(l,100,262+i*30,20,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   cv.text(tr('Stock ACC area')+': '+r.x+', '+r.y+' · '+r.w+' × '+r.h,100,372,20,'#ffad45',{literal:true});
+  // (1.4.18, a user: parts hidden with the ACC off) what the car says now, so a wrong 'on' shows here
+  {const l=this.liveState;cv.text(tr('ACC now')+': '+(l?accText(l.acc):tr('waiting for the background app')),100,410,20,'#ffad45',{literal:true});}
   this.button(cv,local,tr('Stock ACC area')+' · '+tr('Position / size'),84,448,700,64,()=>{this.accReturn=true;this.openLayout('features','Acc');},false,'accHud-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
