@@ -2,7 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.4.17 (larger words on the vehicle alert and the lane picture)
+## Cluster Redline 1.4.18 (the ACC's value shown, to find why it reads on with the ACC off)
+
+- **A user's report: with HUD · give way to ACC on, HUD pictures disappeared though the ACC was off.** The ACC counts as shown when any of the three bytes read from the car (FASuS displayXCC and the active function) is not 0. That was tried on one car only (00 00 00 off, 13 00 20 on); another car may send something else with the ACC off, and the parts over the stock ACC's area (headway, lane picture, traffic light, 0-100) are then hidden. The bytes are now shown beside ACC on / off: on **HUD · give way to ACC** (a new line, **지금 ACC**) and on the Cluster tab's **계기판 지금** line, and they go into the QR log. With the values from such a car (ACC off and on), the reading can be fixed for both. Until then, HUD · give way to ACC: Off keeps the pictures. Nothing else changes (test: acc-raw).
+
+(larger words on the vehicle alert and the lane picture)
 
 - **Vehicle alerts (HUD): the title ("Speed camera · Slow down") and the speed now about the size of the middle line** (the user: too small). The badge is wider (230 x 76 design, 460 x 150 at 100 %; at the default 50 % 230 x 75 on the HUD), the limit sign a little larger; its default place 50 px further right so it stays inside the HUD's view. A place set before keeps its offset.
 - **Traffic light list: the whole country's public list** (the user fetched it through the Open API with tools/traffic-lights/get-traffic-lights.py; the file download stopped at 50 000 rows): 78 653 rows, 49 516 vehicle lights, **22 344 junctions** (13 403 before). Most regions grow (Daejeon / Chungcheong 2 723 → 8 180, Gyeonggi / Incheon 3 770 → 6 708); Seoul (1 564) and Jeju (none) are what their authorities registered.
