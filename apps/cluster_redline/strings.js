@@ -99,6 +99,8 @@ const KO={
  'Without {port} in the address bar it is another app\'s page ("Invalid link").':'주소창에 {port}가 없으면 다른 앱 페이지입니다("Invalid link").',
  // (1.4.17) the lane picture's cut-in label, short
  'Cut-in (short)':'끼기',
+ 'Where the MGU keeps its weather (helper 0.10.2+, read only)':'MGU 날씨 파일 찾기 (도우미 0.10.2 이상, 읽기 전용)',
+ 'Parking distance test: 1 min, reverse or near a wall (helper 0.10.2+)':'주차 거리 시험: 1분, 후진하거나 벽 가까이 (도우미 0.10.2 이상)',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}

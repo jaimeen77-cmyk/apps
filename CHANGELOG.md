@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.18 (where the MGU keeps its weather, a parking distance test; redline-lead 0.10.2)
+
+- **QR log collection: weather-files.txt** (the user: the MGU collects the weather; can the HUD show it?). The lead-car helper (**0.10.2**) searches the head unit, read only, for files and folders named weather / wetter / meteo (in /var, /opt, /run, /tmp, /data, /home, /mnt, /usr/share, /etc; a matching folder's contents two levels down; the first 600 bytes of small files), made when asked (about 10 s), kept 60 s, no link followed, nothing changed. If the MGU keeps its weather in a file, the HUD can read it; if not, the weather icon is given up (the user).
+- **QR log collection: pdc-probe.txt** (the user: look for the parking distance as root). The helper finds the car's own descriptions of its parking services (ParkDistanceInformation, PDCFunctions), listens to their fields and events for a minute, read only, and writes what came (how many, the first and the latest payloads) with each one's layout. The first fetch starts it: put the car in reverse or near a wall so the sensors sound, then fetch again. If it brings distances, a PDC picture on the HUD follows.
+- Cluster Redline asks for redline-lead 0.10.2.
+
 ## Cluster Redline 1.4.17 (larger words on the vehicle alert and the lane picture)
 
 - **Vehicle alerts (HUD): the title ("Speed camera · Slow down") and the speed now about the size of the middle line** (the user: too small). The badge is wider (230 x 76 design, 460 x 150 at 100 %; at the default 50 % 230 x 75 on the HUD), the limit sign a little larger; its default place 50 px further right so it stays inside the HUD's view. A place set before keeps its offset.

@@ -791,6 +791,8 @@ class SettingsPage{
    ['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
    ['services.txt · '+tr('Car service list (helper 0.9.0+, read only)'),'#8d97a4'],
+   ['weather-files.txt · '+tr('Where the MGU keeps its weather (helper 0.10.2+, read only)'),'#8d97a4'],
+   ['pdc-probe.txt · '+tr('Parking distance test: 1 min, reverse or near a wall (helper 0.10.2+)'),'#8d97a4'],
    [st,x&&x.listening?'#5ee08f':'#ffad45']];
   lines.forEach((l,i)=>cv.text(l[0],100,236+i*24,17,l[1],{literal:true}));
   // (1.3.100) both recordings switched here: the received turns (nav-probe.log) and the warnings (road-alerts.log)

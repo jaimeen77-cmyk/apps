@@ -9,7 +9,7 @@
 // to the car. (0.4.0 served scene clips; 0.5.0-0.7.0 nav-probe.log only.)
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), child = require('child_process');
 // 18885: 18884 is the GIF player's (127.0.0.1, lending GIFs to Cluster Redline); sharing it, one of the two could not listen
-const { Services } = require('./services');
+const { Services } = require('./services'), { WeatherFiles } = require('./weather-files'), { PdcProbe } = require('./pdc-probe');
 // 0.10.1 (the user): 18889. On the user's car another app answered on 18885 ("Invalid link"), so this page never opened.
 const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share';
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
@@ -77,7 +77,7 @@ function tar(entries) {
     return Buffer.concat(parts);
 }
 class Share {
-    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); }
+    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); this.weather = new WeatherFiles(); this.pdc = new PdcProbe(); }
     // c: the app's command ({share, dir} or 0.5.0's {share, file})
     sync(on, c) {
         const dir = on ? folderOf(c) : null;
@@ -91,6 +91,7 @@ class Share {
         } else if (!on && this.server) {
             try { this.server.close(); } catch (e) {} this.server = null;
             if (this.services) this.services.cache = null;   // (0.9.0) the list made for the phone is not kept
+            if (this.weather) this.weather.cache = null;   // (0.10.2) nor the weather files' list
             ruleOff().then(() => { this.rule = null; }, () => { this.rule = null; });
         }
     }
@@ -116,6 +117,19 @@ class Share {
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="services.txt"', 'Content-Length': b.length });
             return r.end(b);
         }
+        // 0.10.2: where the head unit keeps its weather (weather-files.js), made when asked
+        if (u === 'weather-files.txt') {
+            let b = null; try { b = this.weather.read(); } catch (e) { b = null; }
+            if (!b) { r.writeHead(404); return r.end(); }
+            r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="weather-files.txt"', 'Content-Length': b.length });
+            return r.end(b);
+        }
+        // 0.10.2: the parking distance probe (pdc-probe.js): the first fetch starts a minute's listening, the next shows it
+        if (u === 'pdc-probe.txt') {
+            let b = null; try { b = this.pdc.read(); } catch (e) { b = Buffer.from('error: ' + e.message + '\n'); }
+            r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Length': b.length });
+            return r.end(b);
+        }
         if (u === 'redline-logs.tar.gz') {
             const entries = FILES.map((n) => ({ name: n, data: this.read(n) })).filter((e) => e.data);
             try { const sv = this.services.read(); if (sv) entries.push({ name: 'services.txt', data: sv }); } catch (e) {}
@@ -132,6 +146,8 @@ class Share {
             '<style>body{font:17px sans-serif;background:#111;color:#eee;margin:16px;line-height:1.5}a{color:#5ab0ff;font-size:20px}.no{color:#999}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' +
             '<h2>Cluster Redline · QR 로그 수집</h2>' + row('nav-probe.log', '받은 회전 정보') + row('road-alerts.log', '끼어들기·보행자 경고 기록') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
+            '<p>MGU 날씨 파일 찾기 (읽기 전용, 10초쯤 걸림)<br><a href="/weather-files.txt">weather-files.txt 받기</a></p>' +
+            '<p>주차 거리(PDC) 시험 (읽기 전용): 누르면 1분 동안 받습니다. 그동안 후진하거나 벽 가까이에서 센서를 울린 뒤 다시 누르세요<br><a href="/pdc-probe.txt">pdc-probe.txt 보기</a></p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
     }
     status() { const l = addresses(); return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir ? this.sizes() : null, size: this.dir ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error }; }
