@@ -10,12 +10,13 @@ const W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlace','clusterPlace','qrLogs'],['hudModes','design','bcFollow','hudLaunch','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldGuidance'],['navDisplayMode','navColor','hudCarCams']];
+const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlace','clusterPlace'],['hudModes','design','bcFollow','hudLaunch','hudHideWaze','hudYieldAcc'],['clusterModes','design','bcFollow','clusterYieldGuidance'],['navDisplayMode','navColor','hudCarCams']];
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
 // on the Cluster tab (was on the NAV tab)
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
-const SUBMENUS={hudLamps:['hudHeadway','hudLaneLines','hudRoadAlerts','hudTrafficLight','turn','hudDoorAlert'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
-const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
+// (1.4.18, the user) the hidden menu (Basic settings tapped three times within 2 s): Surrounding vehicles (a test) and QR log collection
+const SUBMENUS={hidden:['adasView','qrLogs'],hudLamps:['hudHeadway','hudLaneLines','hudRoadAlerts','hudTrafficLight','turn','hudDoorAlert'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
+const SUBMENU_ITEMS={hidden:{key:'hidden',label:'Hidden menu',type:'action'},hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
 const RENDERER_NOTICE='Install Cluster renderer (cluster-render) from MGU Store first.';
 const MAP_WARNING='Set Central display area to Map view or Off. Assist or route preview may cover the widget.';
 const HUD_WARNING='HUD navigation shows received turn guidance; unavailable data preserves stock guidance.';
@@ -53,7 +54,7 @@ function designList(display){return Object.keys(JAM).concat(RL.stylesFor(display
 // the design's name for a Position / size menu row
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
-const ACTION_SCREENS=['accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','navLog','position','headway','bcCheck','bc','myPic','laneLines','modes','navShare','qrLogs','launch'];
+const ACTION_SCREENS=['accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','navLog','position','headway','bcCheck','bc','myPic','laneLines','modes','navShare','qrLogs','launch','adas'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -108,6 +109,8 @@ const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type
 // (1.3.109) Position / size: every size 50-150 % (1.4.13: 50-200 %)
 const SIZE_LO=50,SIZE_HI=200,RATIO=1.3;
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
+// (1.4.18) Surrounding vehicles: the road picture from the front camera's objects (adas-view.js), settings screen only
+const ADAS_ITEM={key:'adasView',label:'Surrounding vehicles (test)',type:'action'};
 // (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Waze)
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'},clusterPlace:{key:'clusterPlace',label:'Cluster position / size',type:'action'}};
@@ -141,19 +144,23 @@ function vector(cv,x,y,s){
 }
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();}
- config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','adasView','calmTone','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
  keys(){return this.tab===FAV_TAB?[]:this.sub&&SUBMENUS[this.sub]?SUBMENUS[this.sub]:GROUPS[this.tab];}
  item(){return this.itemOf(this.keys()[this.focus]);}
- itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
- // Keep Basic a normal tab, including repeated taps from older hosts.
- tapBasic(){this.selectTab(0);}
- selectTab(i){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(FAV_TAB,i|0));this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
+ itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='adasView')return ADAS_ITEM;if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
+ // (1.4.18, the user) Basic settings tapped three times within 2 s opens the hidden menu; a second report of one tap
+ // (within 150 ms) is not counted
+ tapBasic(now){const at=now===undefined?Date.now():now,taps=(this.basicTaps||[]).filter(x=>at-x<2000);if(taps.length&&at-taps[taps.length-1]<150)return;taps.push(at);
+  if(taps.length>=3){this.basicTaps=[];this.selectTab(0);this.sub='hidden';this.focus=0;this.changed();return;}this.basicTaps=taps;this.selectTab(0);}
+ // the surrounding vehicles' screen ends with its menu: the helper is asked for nothing more
+ adasEnd(){if(this.settings.get('adasView')==='on')this.settings.set('adasView','off');this.adasSample=false;}
+ selectTab(i){if(this.open==='adas')this.adasEnd();if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(FAV_TAB,i|0));this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
  // The settings screen left without Back (Home, another app, screen off): end Position / size so its
  // preview never stays on the HUD or cluster.
- leave(){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
+ leave(){if(this.open==='adas'){this.adasEnd();this.open=null;}if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
  back(){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
   if(!this.open&&this.sub){const k=this.sub;this.sub=null;this.focus=Math.max(0,GROUPS[this.tab].indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
@@ -168,6 +175,7 @@ class SettingsPage{
   if(this.open==='navLog'||this.open==='position'){this.open='navMode';this.choice=0;this.changed();return;}
   if(this.open==='navShare'){this.open='navLog';this.choice=0;this.changed();return;}
   if(this.open==='myPic'&&!this.bcEdit){this.open='rlDesign';this.choice=Math.max(0,designList(this.display()).indexOf('car'));this.changed();return;}
+  if(this.open==='adas'){this.adasEnd();this.open=null;this.changed();return;}
   if(this.open==='favView'){this.open=null;}
   else if(this.open==='auxMode'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display()).indexOf(designNow(this.config(),this.display())));}
   else if(this.open==='auxSelect'){this.open='auxMode';this.draft=null;this.choice=0;}
@@ -192,6 +200,7 @@ class SettingsPage{
   if(item.key==='hudPlace')return tr('HUD layout')+' · '+tr('HUD features');
   if(item.key==='clusterPlace')return tr('Cluster layout');
   // (1.4.7, the user) the turn recording only named while it is on (off by default since 1.3.95)
+  if(item.key==='adasView')return tr('Test · shown here only, not on the HUD or cluster');
   if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(cfg.navProbeLog==='on'?' · '+tr('Received turns recording')+' '+tr('On'):'');
   // (1.4.2 fix) it showed "Check required" whatever it was set to
   if(item.key==='hudLaneLines')return tr(cfg.hudLaneLines==='on'?'On':'Off');
@@ -215,7 +224,7 @@ class SettingsPage{
   if(item.key==='comfortShiftRpm')return cfg.comfortShiftRpm?cfg.comfortShiftRpm+' rpm':tr('Automatic')+' · '+Math.round(cfg.shiftRpm*0.9/100)*100+' rpm';
   const selected=options(item,cfg).find(o=>o[0]===(item.key==='clusterYieldGuidance'||item.key==='clusterYieldAcc'||item.key==='hudHideWaze'||item.key==='hudCarCams'||item.key==='hudRoadAlerts'||item.key==='hudCarAlerts'?cfg[item.key]:this.settings.get(item.key)));return selected?t(selected[1]):t('Check required');
  }
- change(delta){if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='navLog'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
+ change(delta){if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='navLog'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare'||this.open==='adas')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
  activate(index){
   if(index!==undefined)this.focus=index;
   if(this.tab===FAV_TAB&&!this.open){this.favAction(Math.floor(this.focus/3)+1,this.focus%3);return;}
@@ -227,6 +236,7 @@ class SettingsPage{
   else if(item.key==='driverProfiles')this.open='driver';
   else if(item.key==='navDisplayMode')this.open='navMode';
   else if(item.key==='qrLogs'){this.open='qrLogs';this.shareIndex=0;this.clearArmed=null;}
+  else if(item.key==='adasView'){this.open='adas';this.adasSample=false;this.settings.set('adasView','on');}
   else if(item.key==='hudYieldAcc'){this.open='accHud';}
   else if(PLACE_ITEMS[item.key]){this.open='place';this.placeDisplay=item.key==='hudPlace'?'hud':'cluster';this.placeMode='off';this.layoutKind=null;this.setPreview(false);}
   else if(item.key==='hudHeadway')this.open='headway';
@@ -349,6 +359,7 @@ class SettingsPage{
   else if(this.open==='modes')this.drawModes(cv,cfg,targets);
   else if(this.open==='navShare')this.drawNavShare(cv,cfg,targets);
   else if(this.open==='qrLogs')this.drawQrLogs(cv,cfg,targets);
+  else if(this.open==='adas')this.drawAdas(cv,cfg,targets);
   else if(this.open==='bcCheck')this.drawBcCheck(cv,cfg,targets);
   else if(this.open==='bc')this.drawBc(cv,cfg,targets);
   else if(this.open==='myPic')this.drawMyPic(cv,cfg,targets);
@@ -780,6 +791,24 @@ class SettingsPage{
  // QR log collection (1.3.100): the helper's page (redline-lead 0.8.0) gives nav-probe.log and road-alerts.log to a phone,
  // each or both together; the warning recording (road-log.js) on / off; Save a miss (the last 20 s); Delete logs (pressed
  // twice within 5 s). The logs stay in the app's data folder, at most 1 MB (nav-probe) and 3 MB (warnings).
+ // (1.4.18) Surrounding vehicles (hidden menu, a test): the road ahead from the front camera's objects and lane lines
+ // (the lead-car helper), drawn on this screen only; the helper is asked for them while it is open (adasView)
+ drawAdas(cv,cfg,targets){
+  const A=require('./adas-view'),local=[],a=this.liveState&&this.liveState.adasView,scene=this.adasSample?A.SAMPLE:a&&a.scene;
+  cv.text(tr('Surrounding vehicles (test)'),100,126,30,'#ef4050',{literal:true});
+  A.draw(cv,560,92,976,340,scene);
+  const helper=!a?tr('waiting for the background app'):a.helper==='connected'?tr('Lead-car helper')+': '+tr('connected'):a.helper==='connecting'?tr('Lead-car helper')+': '+tr('waiting'):tr('Lead-car helper')+': '+tr('not installed (Store: Cluster Redline lead-car helper)');
+  const n=scene&&scene.objects?scene.objects.length:0,kinds=A.counts(scene).map(k=>tr(k[0])+' '+k[1]).join(' · ');
+  const lines=[[this.adasSample?tr('Sample picture (not from the car)'):helper,this.adasSample?'#ffd84a':a&&a.helper==='connected'?'#5ee08f':'#ffad45'],
+   [tr('Road users')+' '+n+(kinds?' · '+kinds:''),'#c1cddd'],
+   [tr('Lane lines')+' '+(scene&&scene.lines?scene.lines.length:0)+(scene&&scene.lead!==null&&scene.lead!==undefined?' · '+tr('car followed')+' #'+scene.lead:''),'#c1cddd'],
+   [!this.adasSample&&a&&typeof a.ageMs==='number'?tr('received')+' '+(a.ageMs/1000).toFixed(1)+' s '+tr('ago'):'','#8d97a4'],
+   [tr('A test: shown here only, not on the HUD or cluster.'),'#91a1b6'],
+   [tr('Green: the car followed. Grey-blue: car. Sand: truck / bus.'),'#91a1b6'],[tr('Yellow: motorbike / cyclist. Red: pedestrian.'),'#91a1b6']];
+  lines.forEach((l,i)=>{if(!l[0])return;let t=l[0],size=i<4?19:16;while(size>13&&cv.textWidth(t,size,{literal:true})>440)size--;while(cv.textWidth(t,size,{literal:true})>440&&t.length>6)t=t.slice(0,-2);cv.text(t,100,186+i*34-(i>5?8:0),size,l[1],{literal:true});});
+  this.button(cv,local,tr('Sample picture')+' · '+tr(this.adasSample?'On':'Off'),84,448,420,64,()=>{this.adasSample=!this.adasSample;this.changed();},!!this.adasSample,'adas-sample');
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
  drawQrLogs(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],rl=x&&x.roadLog||{};
   const kb=n=>typeof n==='number'?Math.max(1,Math.round(n/1024))+' KB':tr('no file yet');

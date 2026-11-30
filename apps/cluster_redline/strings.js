@@ -100,6 +100,14 @@ const KO={
  // (1.4.17) the lane picture's cut-in label, short
  'Cut-in (short)':'끼기',
  'Waze map':'Waze map',
+ // (1.4.18) the hidden menu and the surrounding vehicles' screen
+ 'Hidden menu':'숨김 메뉴','Surrounding vehicles (test)':'주변 차량 (시험)',
+ 'Test · shown here only, not on the HUD or cluster':'시험 · 여기서만 보기, HUD·계기판에는 안 나옴',
+ 'A test: shown here only, not on the HUD or cluster.':'시험 기능: 이 화면에서만 보이고 HUD·계기판에는 나오지 않습니다.',
+ 'Green: the car followed. Grey-blue: car. Sand: truck / bus.':'초록: 따라가는 앞차 · 회청: 승용차 · 황토: 트럭·버스',
+ 'Yellow: motorbike / cyclist. Red: pedestrian.':'노랑: 오토바이·자전거 · 빨강: 보행자',
+ 'Sample picture':'샘플 그림','Sample picture (not from the car)':'샘플 그림 (차에서 받은 값 아님)','Road users':'주변 물체',
+ 'Motorbike':'오토바이','Passenger car':'승용차','Truck / bus':'트럭·버스','Other':'기타','ago':'전',
 };
 function language(){return getLanguage();}
 function tr(value){return getLanguage()==='ko'&&Object.prototype.hasOwnProperty.call(KO,value)?KO[value]:t(value);}

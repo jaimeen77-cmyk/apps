@@ -83,6 +83,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // the Position check (1.3.93) never carries over an app start: whatever a new interface does while it is on, the next
     // start is as without it (an app that stopped in the middle of the check starts with it off)
     if (ctx.settings.get('positionCheck') === 'on') ctx.settings.set('positionCheck', 'off');
+    // (1.4.18) nor the surrounding vehicles' screen (hidden menu): it asks the helper only while it is open
+    if (ctx.settings.get('adasView') === 'on') ctx.settings.set('adasView', 'off');
     // 1.3.95: the nav-probe recording off once (the user's clean-up); it can be switched on again, then fetched by QR
     if (ctx.settings.get('navProbeReset95') !== true) { ctx.settings.set('navProbeLog', 'off'); ctx.settings.set('navProbeReset95', true); }
     // and the page for it never left open by an earlier run
@@ -119,7 +121,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         page.targets = cv.targets;
         await ctx.ui.image('MAIN_GFX', cv);
     }
-    ctx.ui.onClick('BTN_BASIC', () => page.selectTab(0));
+    // (1.4.18) Basic three times: the hidden menu (settings-ui.js tapBasic)
+    ctx.ui.onClick('BTN_BASIC', () => page.tapBasic());
     ctx.ui.onClick('BTN_HUD',()=>page.selectTab(1));
     ctx.ui.onClick('BTN_CLUSTER',()=>page.selectTab(2));
     // NAV pressed again (on the navigation tab) opens Favorites, so the bar buttons reach it without a new button.
@@ -133,7 +136,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         const target = (page.targets || []).find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
         if (target) target.act();
     });
-    ctx.onTab((i) => page.selectTab(i));
+    ctx.onTab((i) => (i === 0 ? page.tapBasic() : page.selectTab(i)));
     ctx.onLayout(() => queue.request());
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.

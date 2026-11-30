@@ -7,7 +7,7 @@ if(process.argv[2]){
  const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json'));
  const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'test');
  const tap=id=>{const cv=new Canvas(1600,520);p.draw(cv,'',{});const t=cv.targets.find(t=>t.id===id);assert(t,'no '+id);for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);(t.run||t.act)();};
- p.selectTab(0);p.focus=p.keys().indexOf('qrLogs');p.activate();assert.strictEqual(p.open,'qrLogs');
+ [1000,1300,1600].forEach(t=>p.tapBasic(t));assert.strictEqual(p.sub,'hidden','(1.4.18) Basic three times: the hidden menu');p.focus=p.keys().indexOf('qrLogs');p.activate();assert.strictEqual(p.open,'qrLogs');
  tap('qrlog-grid');assert(/^hud:Grid@\d+$/.test(v.layoutPreview),'the grid asked: '+v.layoutPreview);tap('qrlog-grid');assert.strictEqual(v.layoutPreview,'','and let go');
  tap('qrlog-grid');p.back();assert.strictEqual(v.layoutPreview,'','Back ends it');assert.strictEqual(p.open,null);
  p.focus=p.keys().indexOf('qrLogs');p.activate();tap('qrlog-grid');p.leave();assert.strictEqual(v.layoutPreview,'','leaving the screen ends it');

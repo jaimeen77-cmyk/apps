@@ -56,7 +56,7 @@ if(process.argv[2]){
  if(process.argv[3])require('fs').writeFileSync(process.argv[3],scr().png());
  page.back();assert.strictEqual(page.open,'navMode','back to Navigation display');
  // 1.3.100: Basic settings → QR log collection switches it
- page.back();page.selectTab(0);page.activate(page.keys().indexOf('qrLogs'));assert.strictEqual(page.open,'qrLogs');
+ page.back();[1000,1300,1600].forEach(t=>page.tapBasic(t));page.activate(page.keys().indexOf('qrLogs'));assert.strictEqual(page.open,'qrLogs');
  scr().targets.find(t=>t.id==='navprobe-on').run();assert.strictEqual(v.navProbeLog,'on');scr().targets.find(t=>t.id==='navprobe-off').run();assert.strictEqual(v.navProbeLog,'off');
 }
 console.log('PASS: navigation record: raw values per turn, newest first, one line per turn, the file while on (whole turn, route list once, 1 MB + .1, errors shown), the setting, Received turns screen'+(process.argv[2]?'':' (no package: screen not checked)'));
