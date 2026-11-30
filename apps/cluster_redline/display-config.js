@@ -62,6 +62,10 @@ Object.assign(defaults,{hudYieldAcc:'on'});
 const LIGHT_PARTS=[{key:'Light',label:'Traffic light',prefix:'hudLight',scale:'hudLightScale',w:112,h:66}];
 function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return grown(cfg,'hudLight',{x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(304+(cfg.hudLightOffsetY||0)),w,h});}
 Object.assign(defaults,{hudTrafficLight:'on',hudLightGo:'on',hudLightOffsetX:0,hudLightOffsetY:0,hudLightScale:100,hudLightHidden:false});
+// (1.4.18, the user: style B) the compass (compass.js, compass-draw.js): "북동 47°", right of the RPM face by default; off by default
+const COMPASS_PARTS=[{key:'Compass',label:'Compass',prefix:'hudCompass',scale:'hudCompassScale',w:110,h:34}];
+function compassRect(cfg){const s=(cfg.hudCompassScale||100)/100,w=Math.round(110*s),h=Math.round(34*s);return grown(cfg,'hudCompass',{x:Math.round((800-w)/2+(cfg.hudCompassOffsetX||0)),y:Math.round(300+(cfg.hudCompassOffsetY||0)),w,h});}
+Object.assign(defaults,{hudCompass:'off',hudCompassOffsetX:215,hudCompassOffsetY:0,hudCompassScale:100,hudCompassHidden:false});
 const LAUNCH_PARTS=[{key:'Launch',label:'0-100 screen',prefix:'hudLaunch',scale:'hudLaunchScale',w:240,h:160}];
 function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return grown(cfg,'hudLaunch',{x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(100+(cfg.hudLaunchOffsetY||0)),w,h});}
 Object.assign(defaults,{hudLaunch:'off',hudLaunchOffsetX:0,hudLaunchOffsetY:0,hudLaunchScale:100,hudLaunchHidden:false,launchBest:0,launchRuns:'[]'});
@@ -144,6 +148,7 @@ function normalize(raw,out){
  if(typeof raw.hudDoorScale==='number'&&isFinite(raw.hudDoorScale))out.hudDoorScale=Math.max(20,Math.min(200,Math.round(raw.hudDoorScale/5)*5));
  // vehicle alerts (1.3.48): all of them by default and no option any more (main.js sets 'all' at the start); hidden
  // only in the Navigation tab's Position / size
+ out.hudCompass=raw.hudCompass==='on'?'on':'off';out.hudCompassHidden=raw.hudCompassHidden===true;['hudCompassOffsetX','hudCompassOffsetY'].forEach(k=>{const v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=Math.max(-1000,Math.min(1000,Math.round(v)));});if(typeof raw.hudCompassScale==='number'&&isFinite(raw.hudCompassScale))out.hudCompassScale=Math.max(20,Math.min(200,Math.round(raw.hudCompassScale/5)*5));
  out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=raw.hudCarCams==='nav'?'nav':'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudCarAlert'+s];if(typeof v==='number'&&isFinite(v))out['hudCarAlert'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
  if(typeof raw.hudCarAlertScale==='number'&&isFinite(raw.hudCarAlertScale))out.hudCarAlertScale=Math.max(20,Math.min(200,Math.round(raw.hudCarAlertScale/5)*5));
@@ -192,7 +197,7 @@ function bcModeNow(cfg,mode,name){return modeEntry(cfg,dispOf(name||'Cluster'),m
 // (1.3.103) the HUD lamps (lead-car headway and lane lines, turn signals and blind spot, door, vehicle alerts) and the
 // navigation parts (arrow, text, then, lanes) keep their own place whatever the design, drive mode or BC page: a screen
 // or a BC page's layout never carries them (a BC page in BC mode moved the lane picture for good: the user, 1.3.102)
-const LAMP_KEY=/^(hud|cluster)(Headway|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch|Light|Acc)(?![a-z])/;
+const LAMP_KEY=/^(hud|cluster)(Headway|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch|Light|Acc|Compass)(?![a-z])/;
 const designKey=(k)=>!LAMP_KEY.test(k);
 function screenValues(screen,d){if(!screen)return null;const v={};v[d+'Design']=screen.design;if(screen.aux!==undefined)v[d+'AuxConfig']=screen.aux;if(screen.alert!==undefined)v[d+'AlertStyle']=screen.alert;
  Object.keys(screen.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k))v[k]=screen.layout[k];});return v;}
@@ -246,7 +251,7 @@ function onHud(r){if(FREE)return r;const V=HUD_VIEW,w=Math.min(V.w,r.w),h=Math.m
 // (1.4.15, the user: Whole size / Width / Height for the HUD features too) a feature's width and height each stretched
 // round its middle (<prefix>ScaleX / ScaleY, %); it is still drawn at its whole-size shape (iw x ih) and its layer stretches
 // that picture to w x h on the HUD
-const STRETCH=['hudTurn','hudTurnBlind','hudDoor','hudHeadway','hudLight','hudLaunch','hudAcc','hudNav','hudText','hudLanes','hudCarAlert'],STRETCH_LO=70,STRETCH_HI=145;
+const STRETCH=['hudTurn','hudTurnBlind','hudDoor','hudHeadway','hudLight','hudCompass','hudLaunch','hudAcc','hudNav','hudText','hudLanes','hudCarAlert'],STRETCH_LO=70,STRETCH_HI=145;
 STRETCH.forEach(p=>{defaults[p+'ScaleX']=100;defaults[p+'ScaleY']=100;});
 function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[prefix+'ScaleY']||100)/100,W=Math.max(1,Math.round(r.w*sx)),H=Math.max(1,Math.round(r.h*sy));
  const out=onHud({x:Math.round(r.x-(W-r.w)/2),y:Math.round(r.y-(H-r.h)/2),w:W,h:H});
@@ -266,4 +271,4 @@ function faceVisible(cfg,d){if(cfg[d+'Design']&&cfg[d+'Design']!=='own')return !
 function faceRpmNeeded(cfg,d){return !cfg[d+'RpmGaugeHidden']||!cfg[d+'RpmValueHidden']||!cfg[d+'AlertHidden']&&(d!=='hud'||cfg.hudAlertStyle!=='circle'||!cfg.hudGearHidden)||visibleMetrics(cfg,d).includes('power');}
 // the last 10 runs (1.3.105): [{t: seconds, at: ms since 1970}], newest first
 function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.t==='number'&&r.t>0&&r.t<60&&typeof r.at==='number').slice(0,10):[];}
-module.exports={STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={COMPASS_PARTS,compassRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};

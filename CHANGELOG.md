@@ -2,8 +2,9 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.4.18 (where the MGU keeps its weather, a parking distance test; redline-lead 0.10.2)
+## Cluster Redline 1.4.18 (a HUD compass; where the MGU keeps its weather, a parking distance test; redline-lead 0.10.2)
 
+- **HUD compass** (the user: a compass only, no altitude; style B). Basic → HUD lamps → Compass (off by default): the way the car is going as a small label, "북동 47°" ("NE 47°" in English), right of the RPM face; moved and sized (whole, width, height) in HUD position / size → HUD features → Compass. The heading comes from the car's position the lead-car helper reads (as the traffic light list): taken once the car has moved 10 m, kept while standing still, "--" with no position for 20 s. Hidden while the stock ACC shows over it. Its HUD layer is released while it is off.
 - **QR log collection: weather-files.txt** (the user: the MGU collects the weather; can the HUD show it?). The lead-car helper (**0.10.2**) searches the head unit, read only, for files and folders named weather / wetter / meteo (in /var, /opt, /run, /tmp, /data, /home, /mnt, /usr/share, /etc; a matching folder's contents two levels down; the first 600 bytes of small files), made when asked (about 10 s), kept 60 s, no link followed, nothing changed. If the MGU keeps its weather in a file, the HUD can read it; if not, the weather icon is given up (the user).
 - **QR log collection: pdc-probe.txt** (the user: look for the parking distance as root). The helper finds the car's own descriptions of its parking services (ParkDistanceInformation, PDCFunctions), listens to their fields and events for a minute, read only, and writes what came (how many, the first and the latest payloads) with each one's layout. The first fetch starts it: put the car in reverse or near a wall so the sensors sound, then fetch again. If it brings distances, a PDC picture on the HUD follows.
 - Cluster Redline asks for redline-lead 0.10.2.

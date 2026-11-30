@@ -101,6 +101,8 @@ const KO={
  'Cut-in (short)':'끼기',
  'Where the MGU keeps its weather (helper 0.10.2+, read only)':'MGU 날씨 파일 찾기 (도우미 0.10.2 이상, 읽기 전용)',
  'Parking distance test: 1 min, reverse or near a wall (helper 0.10.2+)':'주차 거리 시험: 1분, 후진하거나 벽 가까이 (도우미 0.10.2 이상)',
+ // (1.4.18) the HUD compass
+ 'Compass':'나침반',
  'Waze map':'Waze map',
 };
 function language(){return getLanguage();}
