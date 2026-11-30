@@ -57,8 +57,8 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
  // settings
  {assert.strictEqual(settings({}).hudCarAlerts,'all');assert.strictEqual(settings({hudCarAlerts:'bogus'}).hudCarAlerts,'all');
   ['speed','school','camera','all'].forEach(m=>assert.strictEqual(settings({hudCarAlerts:m}).hudCarAlerts,m));
-  const c=settings({hudCarAlertOffsetX:40,hudCarAlertOffsetY:-20,hudCarAlertScale:100}),r=D.navRect(c,'CarAlert');
-  assert.deepStrictEqual(r,{x:Math.round((800-330)/2+40),y:195,w:330,h:150});   // (1.4.3: measured 25 px higher)
+  const c=settings({hudCarAlertOffsetX:-20,hudCarAlertOffsetY:-20,hudCarAlertScale:100}),r=D.navRect(c,'CarAlert');
+  assert.deepStrictEqual(r,{x:Math.round((800-460)/2+50-20),y:195,w:460,h:150});   // (1.4.3: measured 25 px higher; 1.4.17: 460 wide, 50 px right)
  assert(!D.NAV_PARTS.some(p=>p.key==='CarAlert'),'navigation picture unchanged');
   assert.strictEqual(settings({}).hudAlertOffsetX,0,'the shift alert part keeps its own keys');}
  // overlay (stub painter: the kit canvas is not loaded on the host)

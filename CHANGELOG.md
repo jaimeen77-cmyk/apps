@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.17 (larger words on the vehicle alert and the lane picture)
+
+- **Vehicle alerts (HUD): the title ("Speed camera · Slow down") and the speed now about the size of the middle line** (the user: too small). The badge is wider (230 x 76 design, 460 x 150 at 100 %; at the default 50 % 230 x 75 on the HUD), the limit sign a little larger; its default place 50 px further right so it stays inside the HUD's view. A place set before keeps its offset.
+- **Traffic light list: the whole country's public list** (the user fetched it through the Open API with tools/traffic-lights/get-traffic-lights.py; the file download stopped at 50 000 rows): 78 653 rows, 49 516 vehicle lights, **22 344 junctions** (13 403 before). Most regions grow (Daejeon / Chungcheong 2 723 → 8 180, Gyeonggi / Incheon 3 770 → 6 708); Seoul (1 564) and Jeju (none) are what their authorities registered.
+- **Lane picture (HUD): its words much larger, close to the edges** (the user): the cut-in label shortened to 끼기 with its distance right under it, Pedestrian / Cyclist and the distance, the lead car's distance and closing speed, Moving off (about 1.6-2x).
+
 ## Cluster Redline 1.4.16 (QR log collection on port 18889; redline-lead 0.10.1)
 
 - **QR log collection: the page moves to port 18889** (the user: the QR's 192.168.1.151 opened a page saying "Invalid link", the other addresses nothing). Another app on the car answered on 18885, so the helper's page never opened there and services.txt could not be fetched. The lead-car helper (**0.10.1**) now listens on **18889**; the QR, the address under it and the note say :18889. Only the address on the phone's own network opens (the others are the car's internal networks).
