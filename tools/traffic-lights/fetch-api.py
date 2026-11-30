@@ -32,11 +32,26 @@ def page(end, key, n, rows):
                                          'a new key can take 1-2 hours to work.' % he.code)
             else:
                 raise last
-            body = json.loads(text)
-            b = body.get('response', {}).get('body', {})
-            items = b.get('items')
-            if isinstance(items, dict): items = items.get('item', [])
-            return int(b.get('totalCount') or 0), items or [], body.get('response', {}).get('header', {})
+            # (the user's "no rows: {}") the answer's shape varies: response.body.items.item, body at the top, a data
+            # list (odcloud), or XML; the count and the rows are looked for wherever they are
+            try: body = json.loads(text)
+            except ValueError:
+                raise SystemExit('not JSON (the start of the answer):\n' + text[:600])
+            def find(o, names):
+                if isinstance(o, dict):
+                    for k, v in o.items():
+                        if k in names: return v
+                    for v in o.values():
+                        r = find(v, names)
+                        if r is not None: return r
+                return None
+            total = find(body, ('totalCount', 'totalcount', 'matchCount'))
+            items = find(body, ('item', 'data', 'items'))
+            if isinstance(items, dict): items = find(items, ('item',)) or [items]
+            head = find(body, ('header', 'cmmMsgHeader')) or {}
+            if not total and not items:
+                print('  the answer (start):', text[:600].replace('\n', ' '))
+            return int(total or (len(items) if isinstance(items, list) else 0)), items if isinstance(items, list) else [], head
         except Exception as e:
             print('  retry', n, e); time.sleep(3 * (attempt + 1))
     raise SystemExit('failed at page %d' % n)
@@ -65,6 +80,8 @@ def main():
     pts, date = [], ''
     for r in out:
         low = {str(k).lower().replace('_', ''): v for k, v in r.items()}
+        for ko, en in (('신호등구분', 'tfclghtse'), ('위도', 'latitude'), ('경도', 'longitude'), ('데이터기준일자', 'referencedate')):
+            if ko in r and en not in low: low[en] = r[ko]
         if str(low.get('tfclghtse', '')).lstrip('0') != '1': continue
         try: lat, lon = float(low.get('latitude')), float(low.get('longitude'))
         except (TypeError, ValueError): continue
