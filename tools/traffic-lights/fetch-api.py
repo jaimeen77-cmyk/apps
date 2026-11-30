@@ -7,14 +7,32 @@ Run on your own computer with your 인증키 (일반 인증키 Decoding, from �
 writes traffic-lights-small.json next to it (only what the app needs, a few MB; zip it to send). The End Point is the 요청주소 shown on the
 same page; without it the usual one is tried.
 """
-import json, math, sys, time, urllib.parse, urllib.request
+import json, math, sys, time, urllib.error, urllib.parse, urllib.request
 END = 'https://api.data.go.kr/openapi/tn_pubr_public_traffic_light_api'
+# (the user's 403 Forbidden) the portal turns away Python's own User-Agent: a browser's is sent; https, then http
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36', 'Accept': 'application/json, */*'}
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+        return r.read().decode('utf-8')
 def page(end, key, n, rows):
-    q = urllib.parse.urlencode({'serviceKey': key, 'pageNo': n, 'numOfRows': rows, 'type': 'json'})
+    # the key as given: a Decoding key (with + / =) is encoded here; an Encoding key (with %) is sent as it is
+    kq = key if '%' in key else urllib.parse.quote(key, safe='')
+    q = 'serviceKey=' + kq + '&' + urllib.parse.urlencode({'pageNo': n, 'numOfRows': rows, 'type': 'json'})
+    ends = [end] + ([end.replace('https://', 'http://', 1)] if end.startswith('https://') else [])
     for attempt in range(5):
         try:
-            with urllib.request.urlopen(end + '?' + q, timeout=120) as r:
-                body = json.loads(r.read().decode('utf-8'))
+            last = None
+            for e in ends:
+                try: text = get(e + '?' + q); break
+                except urllib.error.HTTPError as he:
+                    last = he; body = he.read().decode('utf-8', 'replace')[:300]
+                    print('  HTTP', he.code, e, '->', body.replace('\n', ' '))
+                    if he.code in (401, 403) and e is ends[-1]:
+                        raise SystemExit('refused (%d): check the key (일반 인증키, Decoding) and that 전국신호등표준데이터 is approved; '
+                                         'a new key can take 1-2 hours to work.' % he.code)
+            else:
+                raise last
+            body = json.loads(text)
             b = body.get('response', {}).get('body', {})
             items = b.get('items')
             if isinstance(items, dict): items = items.get('item', [])
