@@ -5,6 +5,11 @@
 // descriptions (/var/opt/public/oap/oap_<n>/someipInterfaces/<name>.json, as services.js reads them); a field
 // without a notifier there is left out. Only subscribed: nothing is sent to the car. The values go to the app as
 // received (hex, at most MAX_BYTES), with how many came, for the app's QR log.
+// 0.11.1 (the user's car: the weather came as root, the park distance not, its beeps going): probe.txt on the QR page
+// says why: each interface's description as the car has it, the subscriptions made, every line redline-someip printed
+// (offered or not, any event that came, also one not asked for), and the instances the car offers (a second
+// redline-someip asks for any instance, availability only used); a park distance service offered on another instance
+// than 1 is then subscribed there.
 const fs = require('fs'), path = require('path');
 const ROOT = '/var/opt/public/oap', APP = /^oap_\d+$/, MAX_FILE = 2 * 1024 * 1024, MAX_BYTES = 64;
 const TARGETS = [
@@ -14,14 +19,15 @@ const TARGETS = [
 ];
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);
+const ANY = 0xffff, LOG_MAX = 120, DESC_MAX = 12000;
 function readJson(p) {
     try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > MAX_FILE) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; }
 }
-/** The interface's description on the car (the first app folder that has it), or null. */
-function describe(iface, root) {
+/** The interface's description on the car (the first app folder that has it), or null; where: its folder. */
+function describe(iface, root, where) {
     const file = iface.replace(/\./g, '_') + '.json';
     let apps = []; try { apps = fs.readdirSync(root).filter((n) => APP.test(n)).sort(); } catch (e) { return null; }
-    for (const a of apps) { const j = readJson(path.join(root, a, 'someipInterfaces', file)); if (j && typeof j === 'object') return j; }
+    for (const a of apps) { const j = readJson(path.join(root, a, 'someipInterfaces', file)); if (j && typeof j === 'object') { if (where) where.app = a; return j; } }
     return null;
 }
 function fieldOf(j, name) {
@@ -48,15 +54,16 @@ function groupOf(n) {
     const id = idOf(n); return id !== null && id >= 0x8000 ? id - 0x8000 : null;
 }
 /** [{iface, field, sid, major, group, event, spec}] for redline-someip, and what could not be found ([iface.field: why]). */
-function specs(root) {
-    root = root || ROOT; const out = [], missing = [];
+function specs(root, inst) {
+    root = root || ROOT; inst = inst || {}; const out = [], missing = [];
     for (const [iface, fields] of TARGETS) {
         const j = describe(iface, root); if (!j) { fields.forEach((f) => missing.push(iface + '.' + f + ': no description')); continue; }
         const sid = num(j.serviceId), mj = major(j.version);
         for (const name of fields) {
             const f = fieldOf(j, name), n = notifierOf(f), ev = n ? idOf(n) : null, g = n ? groupOf(n) : null;
             if (sid === null || mj === null || ev === null || g === null) { missing.push(iface + '.' + name + ': ' + (!f ? 'no such field' : !n ? 'no notifier ' + shape(f) : 'no numbers ' + shape({ serviceId: j.serviceId, version: j.version, field: f }))); continue; }
-            out.push({ iface, field: name, sid, major: mj, group: g, event: ev, spec: [hex(sid), 1, mj, g, hex(ev), 'f'].join(':') });
+            const i = inst[hex(sid)] || 1;
+            out.push({ iface, field: name, sid, inst: i, major: mj, group: g, event: ev, spec: [hex(sid), i, mj, g, hex(ev), 'f'].join(':') });
         }
     }
     return { list: out, missing };
@@ -64,20 +71,47 @@ function specs(root) {
 /** The probe's state for the app: {on, child, avail: {sid: bool}, values: {field: {n, hex, at}}, missing}. */
 class Probe {
     constructor(root) { this.root = root || ROOT; this.reset(); }
-    reset() { this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; }
-    start() { const r = specs(this.root); this.list = r.list; this.missing = r.missing; return r.list.map((s) => s.spec); }
+    reset() { this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; }
+    start(now) { const r = specs(this.root, this.inst); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
+    /** The second redline-someip's specs: each service on any instance (only its availability lines are read). */
+    discoverSpecs() { const by = {}; this.list.forEach((s) => { if (!by[s.sid]) by[s.sid] = [hex(s.sid), ANY, s.major, s.group, hex(s.event), 'f'].join(':'); }); return Object.keys(by).map((k) => by[k]); }
+    note(l, now) { if (this.lines.length < LOG_MAX) this.lines.push(new Date(now || Date.now()).toISOString().slice(11, 19) + ' ' + l.slice(0, 160)); }
+    /** A line of the second one: 'av <sid> <inst> 1' for an instance offered. Returns a service to subscribe again on another instance (its sid), or null. */
+    discover(l, now) {
+        const p = l.split(' '); this.note('any: ' + l, now);
+        if (p[0] !== 'av' || p.length < 4) return null;
+        const inst = Number(p[2]), f = this.found[p[1]] || (this.found[p[1]] = {}); f[inst] = p[3] === '1';
+        if (p[3] !== '1' || inst === ANY || inst === 1 || this.avail[p[1] + '/1'] === true || this.inst[p[1]]) return null;
+        if (this.list.some((s) => hex(s.sid) === p[1] && this.values[s.field])) return null;
+        this.inst[p[1]] = inst; return p[1];
+    }
     /** One line from redline-someip: 'ok', 'av <sid> <inst> <0|1>', 'error ...', 'ev <sid> <event> <hex>'. Returns true on a new value. */
     line(l, now) {
         const p = l.split(' ');
+        if (p[0] !== 'ev') this.note(l, now);
         if (p[0] === 'ok') { this.child = 'registered'; return false; }
         if (p[0] === 'error') { this.child = 'error'; return false; }
-        if (p[0] === 'av' && p.length >= 4) { this.avail[p[1]] = p[3] === '1'; return false; }
+        if (p[0] === 'av' && p.length >= 4) { this.avail[p[1]] = p[3] === '1'; this.avail[p[1] + '/' + p[2]] = p[3] === '1'; return false; }
         if (p[0] !== 'ev' || p.length < 4) return false;
+        const k = p[1] + ' ' + p[2], seen = this.seen[k] || (this.seen[k] = { n: 0, hex: '' }); seen.n++; seen.hex = p[3].slice(0, 64);
         const s = this.list.find((x) => hex(x.sid) === p[1] && hex(x.event) === p[2]); if (!s) return false;
         const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, MAX_BYTES * 2).toLowerCase() : '';
         const v = this.values[s.field] || (this.values[s.field] = { n: 0, hex: null, at: null });
         const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now(); return changed;
     }
-    status() { return { on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec) }; }
+    status() { return { on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
+    /** probe.txt: why a value comes or not. */
+    text(now) {
+        const out = ['# Cluster Redline helper · probe (read only) · ' + new Date(now || Date.now()).toISOString() + (this.on ? ' · running since ' + new Date(this.since || 0).toISOString() : ' · not running (QR log collection or the warning recording on starts it)'), ''];
+        out.push('## subscriptions'); this.list.forEach((s) => out.push(s.field + '  ' + s.spec + '  offered: ' + (this.avail[hex(s.sid) + '/' + s.inst] === undefined ? '?' : this.avail[hex(s.sid) + '/' + s.inst]) + '  values: ' + (this.values[s.field] ? this.values[s.field].n + ' last ' + this.values[s.field].hex : 0)));
+        this.missing.forEach((m) => out.push('not subscribed: ' + m));
+        out.push('', '## instances offered (any instance asked)'); Object.keys(this.found).forEach((k) => out.push(k + ': ' + JSON.stringify(this.found[k])));
+        if (Object.keys(this.inst).length) out.push('subscribed on another instance: ' + JSON.stringify(this.inst));
+        out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
+        out.push('', '## redline-someip lines'); this.lines.forEach((l) => out.push(l));
+        out.push('', '## the descriptions on the car');
+        TARGETS.forEach(([iface]) => { const w = {}, j = describe(iface, this.root, w); let t = j ? JSON.stringify(j) : 'none'; if (t.length > DESC_MAX) t = t.slice(0, DESC_MAX) + '… (cut)'; out.push(iface + (w.app ? ' [' + w.app + ']' : '') + ': ' + t); });
+        return out.join('\n') + '\n';
+    }
 }
-module.exports = { Probe, specs, TARGETS, groupOf, notifierOf, MAX_BYTES };
+module.exports = { Probe, specs, describe, TARGETS, groupOf, notifierOf, MAX_BYTES, ANY };

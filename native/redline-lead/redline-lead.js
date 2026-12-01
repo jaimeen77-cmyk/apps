@@ -34,12 +34,13 @@
 // 0.11.0: probe.js reads, while the app asks ({t: 'cmd', probe: true}), fields the car does not give the app: the
 // weather recognition (0xd028) and the park distance (0x3532, 0x300e), numbers from the car's interface descriptions,
 // sent raw (hex) for the app's QR log: to see what they carry before the HUD parking radar is made.
+// 0.11.1: probe.txt on the QR page (why a probed value comes or not) and the instances the car offers them on.
 // Serves /run/redline-lead/lead.sock (0666, JSON lines). Subscribes only while a client is connected.
 const net = require('net'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.11.0', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.11.1', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
@@ -211,21 +212,35 @@ function syncAcc(on) {
     if (c) { try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
 }
 // 0.11.0: the probe, one more redline-someip of the same kind, only while the app asks (every second; 5 s without it ends it)
+// 0.11.1: and a second one asking for the services on any instance (its availability lines only), to find where the car
+// offers them; a service offered elsewhere than instance 1 is subscribed there (the first one started again)
 const probe = new Probe(process.env.REDLINE_OAP_ROOT);
-let probeChild = null, probeBuf = '', probeAskedAt = 0;
-function syncProbe(on) {
-    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true;
-        const list = probe.start(); if (!list.length) { probe.child = 'none'; schedule(); return; }
-        try { probeChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { probe.child = 'error'; return; }
-        const c = probeChild; probe.child = 'starting'; probeBuf = '';
-        c.stdout.on('data', (d) => { if (probeChild !== c) return; probeBuf += d; let i; while ((i = probeBuf.indexOf('\n')) >= 0) { const l = probeBuf.slice(0, i); probeBuf = probeBuf.slice(i + 1); if (probe.line(l.trim())) schedule(); } if (probeBuf.length > 1e6) probeBuf = ''; });
-        c.on('error', () => { probe.child = 'error'; });
-        c.on('exit', () => { if (probeChild === c) { probeChild = null; probe.child = 'exited'; } });
-        log('probe started: ' + list.join(' ')); return; }
-    if (!probe.on) return;
-    const c = probeChild; probeChild = null; probe.reset();
-    if (c) { try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
+let probeChild = null, probeBuf = '', probeAskedAt = 0, discChild = null, discBuf = '', probeLast = null;
+const endChild = (c) => { if (!c) return; try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); };
+function lines(c, take, onLine) { let b = ''; c.stdout.on('data', (d) => { if (!take()) return; b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const l = b.slice(0, i); b = b.slice(i + 1); onLine(l.trim()); } if (b.length > 1e6) b = ''; }); }
+function startProbeChild() {
+    const list = probe.start(); if (!list.length) { probe.child = 'none'; schedule(); return; }
+    try { probeChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { probe.child = 'error'; return; }
+    const c = probeChild; probe.child = 'starting';
+    lines(c, () => probeChild === c, (l) => { if (probe.line(l)) schedule(); });
+    c.on('error', () => { probe.child = 'error'; });
+    c.on('exit', () => { if (probeChild === c) { probeChild = null; probe.child = 'exited'; } });
+    log('probe started: ' + list.join(' '));
 }
+function syncProbe(on) {
+    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild();
+        const any = probe.discoverSpecs();
+        if (any.length) { try { discChild = spawn(BIN, any, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { discChild = null; }
+            const c = discChild; if (c) { lines(c, () => discChild === c, (l) => { const sid = probe.discover(l);
+                if (sid && probe.on) { log('probe: ' + sid + ' offered on instance ' + probe.inst[sid] + ', subscribed there'); const old = probeChild; probeChild = null; endChild(old); startProbeChild(); } });
+                c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
+        return; }
+    if (!probe.on) return;
+    probeLast = probe.text();
+    const c = probeChild, d = discChild; probeChild = null; discChild = null; probe.reset(); endChild(c); endChild(d);
+}
+// probe.txt for the QR page: the running probe's, else the last one's
+share.probeText = () => (probe.on ? probe.text() : probeLast);
 // the app asks again every second while it wants the position; 5 s without asking ends it
 let posAskedAt = 0;
 function syncPos(on) { posWanted = on; state.position.on = on; if (on) { posAskedAt = Date.now(); startPos(); } else stopPos(); }
@@ -263,4 +278,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { VERSION, syncProbe, command, message, decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, SPECS, POS_SPECS, ACC_SPECS };
+module.exports = { VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, SPECS, POS_SPECS, ACC_SPECS };

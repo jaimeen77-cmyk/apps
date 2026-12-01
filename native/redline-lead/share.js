@@ -116,9 +116,18 @@ class Share {
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="services.txt"', 'Content-Length': b.length });
             return r.end(b);
         }
+        // 0.11.1: the probe's state (probe.js text()), when there is one
+        if (u === 'probe.txt') {
+            let t = null; try { t = this.probeText ? this.probeText() : null; } catch (e) { t = null; }
+            if (!t) { r.writeHead(404); return r.end(); }
+            const b = Buffer.from(t);
+            r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="probe.txt"', 'Content-Length': b.length });
+            return r.end(b);
+        }
         if (u === 'redline-logs.tar.gz') {
             const entries = FILES.map((n) => ({ name: n, data: this.read(n) })).filter((e) => e.data);
             try { const sv = this.services.read(); if (sv) entries.push({ name: 'services.txt', data: sv }); } catch (e) {}
+            try { const pt = this.probeText && this.probeText(); if (pt) entries.push({ name: 'probe.txt', data: Buffer.from(pt) }); } catch (e) {}
             if (!entries.length) { r.writeHead(404); return r.end(); }
             const gz = zlib.gzipSync(tar(entries));
             r.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': 'attachment; filename="redline-logs.tar.gz"', 'Content-Length': gz.length });
@@ -132,6 +141,7 @@ class Share {
             '<style>body{font:17px sans-serif;background:#111;color:#eee;margin:16px;line-height:1.5}a{color:#5ab0ff;font-size:20px}.no{color:#999}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' +
             '<h2>Cluster Redline · QR 로그 수집</h2>' + row('nav-probe.log', '받은 회전 정보') + row('road-alerts.log', '끼어들기·보행자 경고 기록') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
+            '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
     }
     status() { const l = addresses(); return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir ? this.sizes() : null, size: this.dir ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error }; }
