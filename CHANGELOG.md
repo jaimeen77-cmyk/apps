@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.22 (the turn signal's value shown, to find it on other bodies)
+
+- **The user: the HUD turn signals show on no other body.** The turn signal screen (Basic → HUD lamps → HUD turn signals) now says what the car's light module (de.bmw.body.Light, StatusFunctionsIndicators) gives, to tell why on such a car:
+  - not in the car's software;
+  - a subscription error, with its text;
+  - nothing received yet, with whether the car offers the service;
+  - or the value as received (**값 {control:…, active:…}**, other field names as they come), with the direction read from it.
+- The lines moved to the left, clear of Back.
+- The warning recording (QR log collection → Warning recording, Save a miss) writes the turn signal's value with each frame (`tn: [read, received, value]`) (test: turn-raw).
+
 ## Cluster Redline 1.4.21 (the traffic light's arrow values, to find out whether turn arrows can be read)
 
 - **The user: can left / right turn arrows be read?** The front camera's traffic light carries an arrow and a direction besides the colour; a G20 in Korea sent arrow 0 only, so 1.4.1 shows the colour alone. Now the values are shown and recorded to find out on more cars and junctions:

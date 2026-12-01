@@ -25,6 +25,8 @@ class RoadLog {
         // the ACC's bytes as read (HUD · give way to ACC)
         if (li) { const t = li.data; f.tl = [t.id, t.arrow, t.dir, t.color, t.status]; }
         if (extra && extra.acc) f.acc = extra.acc;
+        // (1.4.22) the turn signal as the car sent it: [direction read, notifications, the value] (another body's car)
+        if (extra && extra.turn) f.tn = extra.turn;
         this.frames.push(f);
         while (this.frames.length && c.at - this.frames[0].at > KEEP_MS) this.frames.shift();
         // a warning's record is written once its 3 s after have come
@@ -36,8 +38,8 @@ class RoadLog {
     miss() { const last = this.frames.length ? this.frames[this.frames.length - 1].at : null; if (last === null) { this.error = 'no frames'; return false; } this.write({ at: last, why: 'miss' }, this.frames.filter((f) => f.at >= last - MISS_MS)); return true; }
     write(p, frames) {
         const file = this.file(); if (!file || !frames.length) return;
-        const head = { clip: (this.saved + 1), why: p.why, at: new Date(this.clock()).toISOString(), kind: p.kind || null, id: p.id === undefined ? null : p.id, app: this.version, frames: frames.length, keys: 'o: [id, type, x, y]; ln: [y, angle]; tl: [id, arrow, direction, colour, status] (the traffic light); acc: the ACC bytes' };
-        const text = [JSON.stringify(head)].concat(frames.map((f) => JSON.stringify(Object.assign({ t: f.at - p.at, v: f.v, o: f.o, ln: f.ln }, f.tl ? { tl: f.tl } : {}, f.acc ? { acc: f.acc } : {})))).join('\n') + '\n';
+        const head = { clip: (this.saved + 1), why: p.why, at: new Date(this.clock()).toISOString(), kind: p.kind || null, id: p.id === undefined ? null : p.id, app: this.version, frames: frames.length, keys: 'o: [id, type, x, y]; ln: [y, angle]; tl: [id, arrow, direction, colour, status] (the traffic light); acc: the ACC bytes; tn: [turn signal read, received, its value]' };
+        const text = [JSON.stringify(head)].concat(frames.map((f) => JSON.stringify(Object.assign({ t: f.at - p.at, v: f.v, o: f.o, ln: f.ln }, f.tl ? { tl: f.tl } : {}, f.acc ? { acc: f.acc } : {}, f.tn ? { tn: f.tn } : {})))).join('\n') + '\n';
         try {
             let size = 0; try { size = this.fs.statSync(file).size; } catch (e) {}
             if (size + text.length > PART_BYTES && size > 0) { try { this.fs.unlinkSync(file + '.1'); } catch (e) {} this.fs.renameSync(file, file + '.1'); }
