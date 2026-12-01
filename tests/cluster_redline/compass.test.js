@@ -55,11 +55,16 @@ assert.strictEqual(require(root+'/rl-hud-x').dirName(245),require(root+'/strings
  assert(!sent.some(c=>c.position),'another layout: no position asked for the compass');
  raw.hudDesign='rl-compass';for(let at=2550;at<=4000;at+=50)await tick(at);
  assert(sent.some(c=>c.position),'the Compass layout: the helper asked for the position');
- assert.strictEqual(worker.controller.aux.heading,null,'no position yet: no heading');
+ // (1.4.25) what the HUD output was drawn with (its aux at the frame), not the worker's after it: 1.4.20-1.4.24 set the
+ // heading after the drawing, the next frame's readouts dropped it, and the HUD showed '--' while this test passed
+ // (the outputs share the readouts object with the worker: what it held when the frame was drawn is copied at the call)
+ let atDraw=null;const tick0=worker.controller.tick.bind(worker.controller);worker.controller.tick=(t,c)=>{const h=worker.controller.aux&&worker.controller.aux.heading;atDraw=h?JSON.parse(JSON.stringify(h)):null;return tick0(t,c);};
+ const drawnWith=()=>atDraw;
+ assert.strictEqual(drawnWith()||null,null,'no position yet: no heading');
  const fix=(lat,at)=>({position:{map:{lat,lon:127,at,valid:true}}});
  helper.last=fix(37.5,1);for(let at=4050;at<=4500;at+=50)await tick(at);helper.last=fix(37.5+30/110540,2);for(let at=4550;at<=5000;at+=50)await tick(at);
- const h=worker.controller.aux.heading;assert(h&&Math.abs(h.deg)<1&&!h.stale,'driving north: '+JSON.stringify(h));
- raw.hudDesign='own';for(let at=5050;at<=6000;at+=50)await tick(at);assert.strictEqual(worker.controller.aux.heading,null,'layout gone: no heading');
+ const h=drawnWith();assert(h&&Math.abs(h.deg)<1&&!h.stale,'driving north, drawn with it: '+JSON.stringify(h));
+ raw.hudDesign='own';for(let at=5050;at<=6000;at+=50)await tick(at);assert.strictEqual(drawnWith()||null,null,'layout gone: no heading');
  worker.stop();
  console.log('PASS: Compass: the GPS track from 12 m (unknown before, dimmed standing), the tape and box following it (repainted per degree, readouts apart), HUD and cluster; the worker asks for the position only with the layout up and hands the heading over');
 })().catch(e=>{console.error(e);process.exitCode=1;});
