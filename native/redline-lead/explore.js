@@ -9,9 +9,14 @@
 const fs = require('fs'), path = require('path');
 const P = require('./probe');
 const CATALOG = process.env.REDLINE_CATALOG || '/etc/oap/someip/someip-interfaces.json', MAX_CATALOG = 64 * 1024 * 1024, MAX_APP_FILE = 2 * 1024 * 1024;
-const NAME = /park|pdc|flank|obstacle|uss|ultrason|sonar|surround|xview|sideview|sideprot|collision/i;
-const MEMBER = /flank|obstacle|sideprot|side.?dist|lateral.?dist|ultrason|sonar|gapbarrier/i;
-const MAX_IFACES = 16, MAX_SPECS = 96, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
+// 0.11.5: "uss" dropped (it took USSO, the login, and StatusSpeechControl in the user's catalog)
+const NAME = /park|pdc|flank|obstacle|ultrason|sonar|surround|xview|sideview|sideprot|collision/i;
+const MEMBER = /flank|obstacle|sideprot|side.?dist|lateral.?dist|ultrason|sonar|gapbarrier|distancesideprotection|objectdataside|pdcdistance/i;
+// 0.11.5 (the user's probe.txt: FASuS's statusDistanceSideProtectionLeft / Right came after the first 16, not subscribed):
+// the members most likely the sides first, then the rest of their interfaces, then the other interfaces; only the matching
+// members of a large interface (more than 20)
+const SIDE = /sideprotection|flank|objectdataside|side.?dist|pdcdistance|parkingobjects/i, BIG = 20;
+const MAX_IFACES = 24, MAX_SPECS = 128, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
 /** Every interface description inside a JSON tree: an object with a serviceId and fields or events; its name from "name" or its key. */
@@ -58,13 +63,19 @@ function find(catalog, root) {
 }
 class Explore {
     constructor(catalog, root) { this.catalog = catalog; this.root = root; this.reset(); }
-    reset() { this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; }
+    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; }
     /** The specs for redline-someip: each member with its numbers, on each instance described (at most MAX_SPECS). */
     start() {
         this.found = find(this.catalog, this.root); const out = [];
-        this.found.list.slice(0, MAX_IFACES).forEach((f) => { if (f.major === null) return;
-            f.instances.forEach((inst) => f.members.forEach((m) => { if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
-                out.push({ iface: f.name, member: m.name, spec: [hex(f.sid), inst, f.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':'), sid: hex(f.sid), id: hex(m.id) }); })); });
+        const side = (f) => SIDE.test(f.name) || f.members.some((m) => SIDE.test(m.name));
+        const order = this.found.list.filter(side).concat(this.found.list.filter((f) => !side(f)));
+        this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
+        const add = (f, m, inst) => { if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
+            out.push({ iface: f.name, member: m.name, spec: [hex(f.sid), inst, f.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':'), sid: hex(f.sid), id: hex(m.id) }); };
+        const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
+        // the side members of all first, then the others (a large interface: only its matching ones)
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => SIDE.test(m.name)).forEach((m) => add(f, m, inst))));
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !SIDE.test(m.name) && (f.members.length <= BIG || MEMBER.test(m.name))).forEach((m) => add(f, m, inst))));
         this.specs = out; return out.map((s) => s.spec);
     }
     line(l, now) {
@@ -80,7 +91,7 @@ class Explore {
     text() {
         const f = this.found; if (!f) return '## parking interfaces (0.11.3)\nnot searched yet\n';
         const out = ['## parking interfaces in the car\'s catalog (0.11.3: ' + (f.catalog ? 'catalog read' : 'no catalog') + ', ' + f.total + ' interfaces, ' + f.list.length + ' matching)'];
-        f.list.forEach((x, i) => out.push((i < MAX_IFACES ? '' : '(not subscribed) ') + x.name + '  ' + hex(x.sid) + '  v' + x.major + '  instances ' + x.instances.join(',') + '  offered ' + JSON.stringify(x.instances.reduce((o, n) => { const v = this.avail[hex(x.sid) + '/' + n]; if (v !== undefined) o[n] = v; return o; }, {})),
+        f.list.forEach((x) => out.push(((this.subscribed || []).includes(x.name) ? '' : '(not subscribed) ') + x.name + '  ' + hex(x.sid) + '  v' + x.major + '  instances ' + x.instances.join(',') + '  offered ' + JSON.stringify(x.instances.reduce((o, n) => { const v = this.avail[hex(x.sid) + '/' + n]; if (v !== undefined) o[n] = v; return o; }, {})),
             '  ' + x.members.map((m) => m.kind[0] + ':' + m.name + (m.id !== null ? ' ' + hex(m.id) + '/' + m.group : ' ?')).join(', ')));
         out.push('', '## parking values that came (service event: count, last bytes; the different ones with how often)');
         Object.keys(this.seen).sort().forEach((k) => { const s = this.seen[k], sp = this.specs.find((x) => x.sid + ' ' + x.id === k);

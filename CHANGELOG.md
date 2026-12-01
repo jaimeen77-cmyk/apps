@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.36 · redline-lead 0.11.5 (the side distances looked for first)
+
+- **From the user's probe.txt (0.11.3, a drive past pillars):**
+  - The park distance is in cm. The rear went 100 → 90 → 122 → 129 → 133.
+  - 253 is nothing in range, 254 is presumably while starting.
+  - Sector 4 is the middle: the left and right halves' 4 read the same 122. Sector 1 is the corner.
+- The catalog had 29 parking interfaces. The likely side ones came after the first 16 by name, so they were not subscribed:
+  - FASuS (0xb50e, which the ACC reading already gets as root): `statusDistanceSideProtectionLeft` / `Right`, `objectDataSideDriver` / `Passenger`, `statusPDCDistanceFront2` / `Rear2`;
+  - ParkingObjects (0x3014): `objectDataSideDriver` / `Passenger`.
+- 0.11.5 subscribes the side members of every match first, then the rest (of a large interface only its matching members), up to 24 interfaces and 128 subscriptions.
+- "uss" is no longer a match: it took the login (USSO) and the speech control.
+- 1.4.36 asks for the helper 0.11.5, so it comes with the app (tests: redline-explore, store).
+
 ## Cluster Redline 1.4.35 (the lead-car helper 0.11.4 comes with the app)
 
 - **The user: the helper did not update with the app; it had to be updated on its own.** The Store updates a component with the app only when the installed one is older than what the app asks for. The helper went to 0.11.3 and 0.11.4, but Cluster Redline still asked for 0.11.2, so the Store left it.
