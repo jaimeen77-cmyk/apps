@@ -995,7 +995,10 @@ class SettingsPage{
   cv.text(tr('Alert sounds'),100,126,32,'#ef4050',{literal:true});
   const name=v=>{const s=snd.find(x=>x[0]===v);return s?s[1]:String(v);};
   ALERT_SOUNDS.forEach(([key,label],i)=>{const x=i<4?84:816,y=146+(i%4)*72,on=cfg[key]==='on',id=typeof cfg[key+'Id']==='number'?cfg[key+'Id']:16;
-   cv.text(tr(label),x+16,y+28,19,'#f3f5f7',{literal:true});cv.text(tr('Sound')+': '+name(id),x+16,y+54,15,on?'#ffad45':'#7f8b9a',{literal:true});
+   // (the door and the headway: when, in a small third line)
+   const note=key==='soundDoor'?tr('every 5 s while driving with a door open'):key==='soundHeadway'?tr('under 0.5 s and closing in (stricter than the red)'):'';
+   cv.text(tr(label),x+16,y+(note?22:28),note?18:19,'#f3f5f7',{literal:true});cv.text(tr('Sound')+': '+name(id),x+16,y+(note?41:54),note?13:15,on?'#ffad45':'#7f8b9a',{literal:true});
+   if(note)cv.text(note,x+16,y+58,12,'#91a1b6',{literal:true});
    [['on','On'],['off','Off']].forEach((o,j)=>this.button(cv,local,tr(o[1]),x+300+j*134,y,124,60,()=>set(key,o[0]),(on?'on':'off')===o[0],key+'-'+o[0]));
    this.button(cv,local,tr('Listen'),x+568,y,148,60,()=>{this.settings.set('gongTestId',id);set('gongTestAt',Date.now());},false,key+'-listen');});
   cv.text(tr('Listen: standing still. Each sounds once as its warning starts; the door one repeats while driving with a door open.'),100,474,17,'#91a1b6',{literal:true});

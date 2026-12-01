@@ -18,7 +18,7 @@ const PROFILES = {
 };
 // Zero RPM settings mean the selected profile's defaults, rather than engine-off.
 const FRAME_RATE = 20;
-const DEFAULTS = { appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 16, soundBlind: 'off', soundBlindId: 16, soundLightGo: 'off', soundLightGoId: 16, soundLeadGo: 'off', soundLeadGoId: 16, soundCutin: 'off', soundCutinId: 16, soundVru: 'off', soundVruId: 16, soundLane: 'off', soundLaneId: 16, soundHeadway: 'off', soundHeadwayId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
+const DEFAULTS = { appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
 Object.assign(DEFAULTS,{hudTrafficMode:'off'});
 Object.assign(DEFAULTS, { sportClusterOutput: 'redline', sportHudOutput: 'stock', allClusterOutput: 'stock', allHudOutput: 'stock',
     clusterOffsetX: 0, clusterOffsetY: 0, clusterWidthScale: 80, clusterHeightScale: 80,
@@ -95,7 +95,10 @@ function full(raw) {
     ['gongTestAt', 'gongListAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.40) the greetings' sounds: on / off (off by default) and the car's gong type value (16 SAMPLE_GONG by default)
     // (1.4.41) the alerts' sounds the same way (Basic → HUD lamps → Alert sounds)
-    ['greetSoundHello', 'greetSoundBye', 'soundDoor', 'soundBlind', 'soundLightGo', 'soundLeadGo', 'soundCutin', 'soundVru', 'soundLane', 'soundHeadway'].forEach((k) => { out[k] = raw[k] === 'on' ? 'on' : 'off'; const v = raw[k + 'Id']; out[k + 'Id'] = typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(255, Math.round(v)) : 16; });
+    // (1.4.40, 1.4.41) the greetings' and the alerts' sounds: on / off (off by default) and the car's gong type value; the
+    // alerts' sounds are the user's choice (2026-12-02) and have no - / +: a value saved before does not hold them
+    const SOUND_IDS = { greetSoundHello: 16, greetSoundBye: 16, soundDoor: 42, soundBlind: 29, soundLightGo: 12, soundLeadGo: 12, soundCutin: 6, soundVru: 0, soundLane: 55, soundHeadway: 2 };
+    Object.keys(SOUND_IDS).forEach((k) => { out[k] = raw[k] === 'on' ? 'on' : 'off'; const v = raw[k + 'Id']; out[k + 'Id'] = /^greet/.test(k) && typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(255, Math.round(v)) : SOUND_IDS[k]; });
     out.gongTestId = typeof raw.gongTestId === 'number' && isFinite(raw.gongTestId) ? Math.max(0, Math.min(255, Math.round(raw.gongTestId))) : 0;
     out.hudRoadAlerts = raw.hudRoadAlerts === 'off' ? 'off' : 'on';
     out.hudHideWaze = raw.hudHideWaze === 'always' || raw.hudHideWaze === 'off' ? raw.hudHideWaze : 'sport';
