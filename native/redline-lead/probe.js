@@ -48,7 +48,9 @@ function major(v) { if (v && typeof v === 'object') return num(v.major !== undef
 // the notifier's event group: given in the description when it is (a few spellings), else its id's low part (as the
 // fields the helper reads already: 0x8002 in event group 2, 0x8004 in 4)
 function groupOf(n) {
-    for (const k of ['eventGroups', 'eventgroups', 'eventGroupIds', 'eventGroup', 'eventgroup']) {
+    // 0.11.2: the car's descriptions say "groups" ({"event": {"id": 32772, "groups": [2]}}, the user's probe.txt): 0.11.1 took the
+    // id's low part instead (4 for 0x8004), so the park distance was asked in the wrong event group and never came
+    for (const k of ['groups', 'eventGroups', 'eventgroups', 'eventGroupIds', 'eventGroup', 'eventgroup']) {
         const v = n[k]; const g = Array.isArray(v) ? num(v[0]) : num(v); if (g !== null) return g;
     }
     const id = idOf(n); return id !== null && id >= 0x8000 ? id - 0x8000 : null;

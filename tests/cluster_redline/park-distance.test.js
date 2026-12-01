@@ -16,11 +16,11 @@ const spec=require(root+'/kit/app-spec.json'),repo=path.join(__dirname,'../..');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pdc-'));
 const put=(app,iface,o)=>{const d=path.join(tmp,app,'someipInterfaces');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,iface.replace(/\./g,'_')+'.json'),JSON.stringify(o));};
 put('oap_12206','de.bmw.dass.ParkDistanceInformation',{serviceId:0x3532,version:{major:1,minor:0},fields:{RearDistanceNotificationPDC2:{notifier:{id:0x8002,eventGroups:[5]}},FrontDistanceNotificationPDC2:{notifier:{eventId:0x8001}}}});
-put('oap_12227','de.bmw.dass.parking.PDCFunctions',{serviceId:0x300e,version:{major:1},fields:{distanceNotificationFlankProtectionLeft:{notifier:{id:0x8003}},distanceNotificationFlankProtectionRight:{notifier:{id:0x8004}}}});
+put('oap_12227','de.bmw.dass.parking.PDCFunctions',{serviceId:0x300e,version:{major:1},fields:{distanceNotificationFlankProtectionLeft:{event:{id:0x8005,groups:[1,4]}},distanceNotificationFlankProtectionRight:{notifier:{id:0x8004}}}});
 put('oap_12206','de.bmw.environmentalmodel.environmentalconditions.Weather',{serviceId:0xd028,version:{major:1},fields:[{name:'RecognitionWeather',getter:{id:1}}]});
 const probe=require(path.join(repo,'native/redline-lead/probe'));
 {const r=probe.specs(tmp);
- assert.deepStrictEqual(r.list.map(s=>s.spec),['0x3532:1:1:5:0x8002:f','0x3532:1:1:1:0x8001:f','0x300e:1:1:3:0x8003:f','0x300e:1:1:4:0x8004:f'],'the event group given, else the notifier id\'s low part');
+ assert.deepStrictEqual(r.list.map(s=>s.spec),['0x3532:1:1:5:0x8002:f','0x3532:1:1:1:0x8001:f','0x300e:1:1:1:0x8005:f','0x300e:1:1:4:0x8004:f'],'the event group given, else the notifier id\'s low part');
  assert(r.missing.some(m=>/RecognitionWeather: no notifier \{"name":"RecognitionWeather","getter"/.test(m)),'the description\'s shape when no notifier: '+r.missing);
  assert(r.missing.some(m=>/PDCFunctions\.statusFunctionActivePDC: no such field/.test(m)));}
 // redline-someip's lines: the values raw, counted
@@ -32,7 +32,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 (async()=>{
  const bin=path.join(tmp,'fake-someip');fs.writeFileSync(bin,'#!/usr/bin/env node\nconst a=process.argv.slice(2).join(" ");console.log("ok");if(/:65535:/.test(a)){setTimeout(()=>console.log("av 0x3532 2 1"),300);}else if(/0x3532:2:/.test(a)){console.log("av 0x3532 2 1");console.log("ev 0x3532 0x8002 1122");console.log("ev 0x3532 0x8009 ab");}else{console.log("av 0x3532 1 0");}setTimeout(()=>{},60000);process.stdin.on("end",()=>process.exit(0));process.stdin.resume();\n');fs.chmodSync(bin,0o755);
  process.env.REDLINE_SOMEIP=bin;process.env.REDLINE_OAP_ROOT=tmp;process.env.REDLINE_LEAD_DIR=path.join(tmp,'run');
- const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.11.1');
+ const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.11.2');
  const msg=()=>JSON.parse(lead.message());assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
  lead.command(JSON.stringify({t:'cmd',probe:true}));await new Promise(r=>setTimeout(r,500));
  assert.strictEqual(msg().probe.avail['0x3532/1'],false,'instance 1 not offered');
@@ -45,7 +45,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/subscriptions/.test(String(out.b)));
   const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/probe\.txt 받기/.test(pg.b));}
  lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/subscriptions/.test(lead.probeText()),'the last probe.txt kept');
- const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.11.1');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
+ const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.11.2');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
  // the app's side: the state for the screen, the frame for the recording
  const pd=new PD.ParkDistance();assert.strictEqual(pd.frame(null),null,'nothing came: no pd in the frame');
  pd.sample('RearDistanceNotificationPDC2',{sector:[3,4]},1);pd.sample('statusFunctionActivePDC',1,2);pd.sample('distanceNotificationFlankProtectionLeft',{d:45},3);pd.sub={proxy:{},available:true};
@@ -63,6 +63,11 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  assert(/(not in this car's software|이 차 소프트웨어에 없음)/.test(park({parkDistance:new PD.ParkDistance().status(null)})));
  const none=new PD.ParkDistance();none.state='subscribing';none.sub={proxy:{},available:false};assert(/(not offered by the car|차가 제공 안 함)/.test(park({parkDistance:none.status({child:'old_helper'})}))&&/0\.11\.0/.test(park({parkDistance:none.status({child:'old_helper'})})),'an older helper');
  const w=wx({weather:{state:'subscribed',available:false,received:0},parkDistance:st});assert(/(not found|못 찾음) \(no notifier\)/.test(w),'the weather line: what the helper found: '+w);
+ // (1.4.31) the car's layouts decoded: the gaps (255 none), the weather (the user's ff0400: clear, sight unknown, intensity 0)
+ assert.deepStrictEqual(PD.gaps('1e28ffff32ffff0a',8),[30,40,null,null,50,null,null,10]);assert.strictEqual(PD.gaps('1e28',8),null);
+ assert.deepStrictEqual(PD.weatherOf('ff0400'),{weather:'clear',sight:null,intensity:0});assert.strictEqual(PD.weatherOf('030007').weather,'rain');
+ {const dec=page.parkStatus.call(at({parkDistance:Object.assign({},st,{helper:Object.assign({},st.helper,{values:{RearDistanceNotificationPDC2:{n:9,hex:'1e28ffff32ffff0a'}}})})}));assert(/9 · 30 40 - - \| 50 - - 10/.test(dec),dec);
+  const w2=wx({weather:{state:'subscribed',available:false,received:0},parkDistance:{helper:{child:'registered',values:{RecognitionWeather:{n:399,hex:'ff0400'}}}}});assert(/399 · (weather clear|맑음) · (sight|시야) (unknown|모름) · (intensity|강도) 0/.test(w2),w2);}
  // the recording writes it
  const files={};const fsx={statSync:f=>{if(!(f in files))throw new Error('none');return {size:files[f].length};},appendFileSync:(f,t)=>{files[f]=(files[f]||'')+t;},renameSync(){},unlinkSync(){}};
  const log=new RoadLog({fs:fsx,dir:'/d',clock:()=>0});log.frame({light:{at:1000,data:{id:63,arrow:15,dir:15,color:15,status:15}}},2,{pd:pd.frame(hp)});log.miss();

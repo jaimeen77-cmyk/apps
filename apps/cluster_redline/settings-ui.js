@@ -809,7 +809,11 @@ class SettingsPage{
  probeValue(field,noOffer){
   const pd=this.liveState&&this.liveState.parkDistance,h=pd&&pd.helper;if(!h)return '';
   const head=' · '+tr('root')+': ';if(h.child==='old_helper')return head+tr('helper 0.11.0 needed');
-  const v=h.values&&h.values[field];if(v&&v.n)return head+v.n+' · '+(v.hex.length>40?v.hex.slice(0,40)+'…':v.hex||tr('empty'));
+  // (1.4.31) decoded as the car's descriptions lay them out: the gaps (left half | right half, - none), the weather
+  const v=h.values&&h.values[field];if(v&&v.n){const PD=require('./park-distance'),n=/Flank/.test(field)?6:/DistanceNotificationPDC2$/.test(field)?8:0;
+   if(n){const g=PD.gaps(v.hex,n);if(g){const s=g.map(x=>x===null?'-':String(x));return head+v.n+' · '+(n===8?s.slice(0,4).join(' ')+' | '+s.slice(4).join(' '):s.join(' '));}}
+   if(field==='RecognitionWeather'){const w=PD.weatherOf(v.hex);if(w)return head+v.n+' · '+tr(w.weather?'weather '+w.weather:'weather unknown')+' · '+tr('sight')+' '+(w.sight||tr('unknown'))+' · '+tr('intensity')+' '+w.intensity;}
+   return head+v.n+' · '+(v.hex.length>40?v.hex.slice(0,40)+'…':v.hex||tr('empty'));}
   const miss=(h.missing||[]).find(m=>m.indexOf('.'+field+':')>=0);if(miss)return head+tr('not found')+' ('+miss.slice(miss.indexOf(': ')+2).split(' ').slice(0,2).join(' ')+')';
   // (1.4.30, helper 0.11.1) whether the car offers that field's service on the instance subscribed (its spec), as root
   const sp=(h.specs||[]).find(x=>x.indexOf(field+'=')===0),q=sp?sp.slice(field.length+1).split(':'):null,av=q&&h.avail?h.avail[q[0]+'/'+Number(q[1])]:undefined;
