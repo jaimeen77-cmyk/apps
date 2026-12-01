@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.38 (the sound test: played when parked, all of it shown)
+
+- **From the user's photo (1.4.37):**
+  - The car offers the gong player to the app.
+  - The sound list comes (`{"listSampleNames":[{"sample":"SET1", …`).
+  - requestGong's description starts `{"id":3,"schema":{"t":"Struct","e":[{"n":"location", …`.
+- **Fixed: Play said "refused: only standing still" when parked.** Parked, the app does not read the speed, and 1.4.37 also refused when the speed was unknown. Now it refuses only while the speed says moving.
+- requestGong's description and the sound list are shown whole, over several lines (1.4.37 cut them at one line).
+- A text member of requestGong whose name has sample / set / name in it gets the first sample set's name from the list (e.g. SET1). Its `schema` part is read first (test: gong).
+
 ## Cluster Redline 1.4.37 (a sound test: the car's gong player)
 
 - **The user: a sound with the welcome greeting.** Playing a sound file of our own has no safe way to the car's speakers yet (no aplay or ffmpeg on the unit; the car's audio routing is not touched). The car's service list does have its **gong player** (`de.bmw.infotainment.gp.gongplayer.IGPCommand`, 0xb028): getAllSampleSets, requestGong, stopGong.
