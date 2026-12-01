@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.26 (a larger left-turn arrow)
+
+- **HUD traffic light: the left-turn arrow larger** (the user: it works on the car; the arrow a little larger). The arrow lamp is now larger than the other three (13.5 against 10.5), and the arrow fills more of it (head and shaft about a quarter larger and thicker).
+
 ## Cluster Redline 1.4.25 (the Compass shows its heading)
 
 - **Fixed (the user's bug): the Compass showed `--` while driving.** 1.4.24's QR log showed the position fine (about 5 a second, all valid) and the heading computed and steady (119° → 115° → 112°, 313° → 298° in a turn).
