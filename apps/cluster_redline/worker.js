@@ -566,7 +566,8 @@ function start(ctx) {
             const roadOn = lanesOn && config.hudRoadAlerts !== 'off';
             const roadHit = roadOn ? roadAlerts.fromHelper(laneLines.helper.last, speedKmh) : (roadAlerts.frameAt !== null && roadAlerts.reset(), null);
             // (1.3.100) the warning recording (road-log.js, QR log collection): frames kept while on, a warning's 8 s or a miss's 20 s written
-            if (roadOn && config.roadLog === 'on') { roadLog.frame(laneLines.helper.last, speedKmh); if (roadHit) roadLog.warned(roadHit, roadAlerts.frameAt); } else if (roadLog.frames.length) roadLog.stop();
+            // (1.4.21) with the traffic light on too (its raw values, the ACC's bytes): QR log collection → Warning recording, Save a miss
+            if ((roadOn || lightOn) && config.roadLog === 'on') { roadLog.frame(laneLines.helper.last, speedKmh, { acc: accLive && accLive.raw || null }); if (roadHit) roadLog.warned(roadHit, roadAlerts.frameAt); } else if (roadLog.frames.length) roadLog.stop();
             // the two buttons of QR log collection: their time stamps (a change since this run started is a press)
             {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log']); if (navProbe.written !== undefined) navProbe.written = 0; } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;

@@ -16,14 +16,20 @@ const HOLD_MS = 1500, SETTLE_MS = 300, RED_MS = 2000, GO_AFTER_MS = 1000, GO_MS 
 function colourOf(d) { return d && typeof d.color === 'number' && d.id !== 63 ? COLOURS[d.color] || null : null; }
 class TrafficLight {
     constructor() { this.reset(); }
-    reset() { this.shown = null; this.shownAt = -Infinity; this.cand = null; this.candAt = 0; this.frameAt = null; this.seen = 0; this.redSince = null; this.greenAt = null; this.goAt = null; this.goes = 0; }
+    reset() { this.raw = null; this.values = {}; this.shown = null; this.shownAt = -Infinity; this.cand = null; this.candAt = 0; this.frameAt = null; this.seen = 0; this.redSince = null; this.greenAt = null; this.goAt = null; this.goes = 0; }
     /** The helper's message: a new camera instant is one sample. */
     fromHelper(m, now) {
         const l = m && m.light; if (!l || !l.data || typeof l.at !== 'number' || l.at === this.frameAt) return;
         this.frameAt = l.at; this.sample(now, l.data);
     }
     sample(now, d) {
-        this.seen++; const c = colourOf(d); if (!c) return;
+        this.seen++;
+        // (1.4.21, the user: can left / right turn arrows be read?) what the camera sends besides the colour, kept to find out:
+        // the last light's raw fields and every arrow / direction pair a light came with (and how often), so an arrow lit for a
+        // moment at a junction is not missed (a G20 in Korea sent arrow 0 only)
+        if (d && d.id !== 63) { this.raw = { id: d.id, arrow: d.arrow, dir: d.dir, color: d.color, status: d.status };
+            const k = d.arrow + '/' + d.dir; if (this.values[k] !== undefined || Object.keys(this.values).length < 16) this.values[k] = (this.values[k] || 0) + 1; }
+        const c = colourOf(d); if (!c) return;
         if (c === this.shown) { this.shownAt = now; this.cand = null; return; }
         if (this.cand !== c) { this.cand = c; this.candAt = now; return; }
         if (now - this.candAt >= SETTLE_MS) { this.shown = c; this.shownAt = now; this.cand = null; }
@@ -44,6 +50,6 @@ class TrafficLight {
     }
     /** {colour, go} for the HUD, or null when there is nothing to show. */
     view(now) { const c = this.colour(now), go = this.goAt !== null; return c || go ? { colour: c, go } : null; }
-    status(now) { return { seen: this.seen, colour: this.colour(now), go: this.goAt !== null, goes: this.goes }; }
+    status(now) { return { seen: this.seen, colour: this.colour(now), go: this.goAt !== null, goes: this.goes, raw: this.raw, values: Object.assign({}, this.values) }; }
 }
 module.exports = { TrafficLight, colourOf, COLOURS, HOLD_MS, SETTLE_MS, RED_MS, GO_AFTER_MS, GO_MS };

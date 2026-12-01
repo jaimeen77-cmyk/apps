@@ -2,7 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.4.20 (a Compass layout; our car's turn signal in the lane picture)
+## Cluster Redline 1.4.21 (the traffic light's arrow values, to find out whether turn arrows can be read)
+
+- **The user: can left / right turn arrows be read?** The front camera's traffic light carries an arrow and a direction besides the colour; a G20 in Korea sent arrow 0 only, so 1.4.1 shows the colour alone. Now the values are shown and recorded to find out on more cars and junctions:
+  - **Traffic light screen** (Basic → HUD lamps → Traffic light): a new line **카메라 값(화살표/방향)**: the pair now, and every pair seen since the app started with how often (a moment's arrow is kept).
+  - **QR log collection → Warning recording**: each frame of road-alerts.log now carries the camera's light (`tl: [id, arrow, direction, colour, status]`) and the ACC's bytes (`acc`). It also records with the traffic light alone (the lane lines off). At a junction with a turn arrow lit, **Save a miss** writes the last 20 s; then download it by QR.
+- Correction to 1.4.18: the ACC's bytes were on the screens but not in any QR log file; they are in road-alerts.log now (test: light-raw).
+
+(a Compass layout; our car's turn signal in the lane picture)
 
 - **New layout: Compass** (the user; cluster and HUD, 25 and 21 designs). A heading tape across the top as on a fighter's HUD (north in red, the compass points every 45°, a number every 15°, fading towards the ends), the heading under an orange pointer in a box (`245° 남서` / `245° SW`) and the four readouts under it. No rpm or shift alert. Position / size has the tape, the heading and each readout as elements of their own.
   - The heading is the GPS track: from the car's map-matched position that the lead-car helper (redline-lead) already sends for the speed cameras and traffic lights, asked for only while the layout is up (no helper update). Known once the car has moved about 12 m (`--` before); the last one dimmed while the car stands; dropped after 30 minutes. The layout editor's preview shows a sample heading before the car has moved.
