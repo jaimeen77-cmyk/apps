@@ -475,6 +475,11 @@ function start(ctx) {
             controller.greetingHold = !!greetingNow;
             // BC mode (bc-follow.js): whether the drive mode now follows the BC button; the settings side applies its page
             require('./bc-follow').setNow({ cluster: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Cluster'), hud: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Hud') });
+            // (1.4.25, the user: '--' while driving; the QR log had the heading) the Compass's heading handed over before the frame
+            // is drawn: 1.4.20-1.4.24 set it after the drawing, and the readouts rebuilt at the next frame's start dropped it
+            // (its position is still read from the helper further down; the heading is that of the last frame)
+            { const on = live && config.appEnabled && compassFaces.length > 0, hd = on ? compass.read(at) : null, pv0 = previewPresence.fresh() ? D.layoutPreview(config) : null;
+              controller.aux.heading = hd || (pv0 && compassFaces.includes(pv0.display) ? { deg: 245, stale: false, sample: true } : null); }
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
@@ -543,7 +548,6 @@ function start(ctx) {
                  const m = p && p.map, r = p && p.raw, c = compass.status();
                  compassLive = [shareHelper.state, p ? p.child : null, p ? p.avail : null, p ? p.rx : null, m ? (m.valid ? 1 : 0) : null, m ? m.len : null, r ? (r.valid ? 1 : 0) : null, r ? r.fix : null, c.fixes, c.invalid, c.none, c.step, c.deg];
              } else { if (compass.deg !== null || compass.fixes) compass.reset(); compassLive = null; }
-             { const hd = compassOn ? compass.read(at) : null; controller.aux.heading = hd || (pv && compassFaces.includes(pv.display) ? { deg: 245, stale: false, sample: true } : null); }
              if (listOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; trafficLights.position(p && p.map, at); } else if (trafficLights.fix) trafficLights.reset();
              if (posOn) position.fromHelper(shareHelper.last && shareHelper.last.position, at, shareHelper.state);}
             // (1.3.91) shown from the bumper: the correction (Lead-car headway, -2 m by default) on the distance and the time gap

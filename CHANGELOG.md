@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.25 (the Compass shows its heading)
+
+- **Fixed (the user's bug): the Compass showed `--` while driving.** 1.4.24's QR log showed the position fine (about 5 a second, all valid) and the heading computed and steady (119° → 115° → 112°, 313° → 298° in a turn).
+  - The heading never reached the picture. The worker set it after drawing the frame, and the readouts rebuilt at the next frame's start dropped it. The layout editor's sample heading was lost the same way.
+  - It is now handed over before the frame is drawn.
+  - The test checked the heading after the frame. Since the outputs share that object it looked fine; it now records what the frame was drawn with, and fails on 1.4.24 (test: compass).
+
 ## Cluster Redline 1.4.24 (the Compass's position source in the QR log)
 
 - **The user: the Compass shows `--` while driving.** The app side was checked: the helper connection and its commands work on the car (the ACC's bytes come by the same connection and command). What is left is the position itself, and the warning recording wrote no position by design.
