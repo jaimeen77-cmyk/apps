@@ -58,6 +58,14 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   what else the car offers (new root features).
 - 0.9.1: the service list made for the phone is dropped when the page closes (not kept in memory).
 - 0.10.1: the QR log page on port 18889 (on a user's car another app answered on 18885 with "Invalid link").
+- 0.11.0: `probe.js`, a value check for Cluster Redline 1.4.29 (the HUD parking radar to come, and the weather):
+  while the app asks (`{t: 'cmd', probe: true}` each second, while QR log collection or the warning recording is on;
+  5 s without it and it stops) one more redline-someip subscribes `RecognitionWeather` (0xd028),
+  `RearDistanceNotificationPDC2` / `FrontDistanceNotificationPDC2` (0x3532) and `statusFunctionActivePDC` / `distanceNotificationFlankProtectionLeft` / `Right` (0x300e, the sides) on
+  instance 1. Their numbers (service id, major, the field's notifier and event group) come from the car's interface
+  descriptions (the files services.js reads); a field not found there is listed in `probe.missing` with its
+  description's shape. Sent as `probe: {on, child, avail, values: {field: {n, hex, at}}, missing, specs}`, the payloads
+  raw (hex, at most 64 bytes). Read only: nothing is sent to the car.
 - 0.10.0: the front camera's traffic light (0xd536 TrafficLightRecognitionFrontCameraLegacy, event 0x8001: nine UInt8s,
   ID 63 none; Color 0 red, 2 green, 3 yellow on a Korean G20) sent as `light: {rx, at, data: {id, x, y, z, status, arrow,
   dir, color, q}}` for Cluster Redline's HUD traffic light and green light alert. Read only.

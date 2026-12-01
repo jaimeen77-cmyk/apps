@@ -22,7 +22,9 @@ const hex = (n) => (typeof n === 'number' && isFinite(n) ? '0x' + n.toString(16)
 // the names of an events / fields / methods part (an object by name, or a list of {name}), with an event's id
 function names(part) {
     if (!part || typeof part !== 'object') return [];
-    const one = (n, v) => n + (v && typeof v === 'object' && typeof (v.eventId || v.id || v.methodId) === 'number' ? ' ' + hex(v.eventId || v.id || v.methodId) : '');
+    // (0.11.0) a field's notifier id too, when its description has one (the numbers probe.js subscribes)
+    const idOf = (v) => (v && typeof v === 'object' ? (typeof (v.eventId || v.id || v.methodId) === 'number' ? v.eventId || v.id || v.methodId : v.notifier && typeof v.notifier === 'object' && typeof (v.notifier.eventId || v.notifier.id) === 'number' ? v.notifier.eventId || v.notifier.id : null) : null);
+    const one = (n, v) => n + (idOf(v) !== null ? ' ' + hex(idOf(v)) : '');
     if (Array.isArray(part)) return part.filter((v) => v && typeof v.name === 'string').map((v) => one(v.name, v));
     return Object.keys(part).map((n) => one(n, part[n]));
 }
