@@ -14,7 +14,7 @@ const GROUPS=[['appEnabled','driverProfiles','hudLamps','vehiclePreset','hudPlac
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
 // on the Cluster tab (was on the NAV tab)
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
-const SUBMENUS={hudLamps:['hudLaneLines','hudRoadAlerts','hudTrafficLight','hudWeather','turn','hudDoorAlert','alertSounds'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
+const SUBMENUS={hudLamps:['hudLaneLines','hudTrafficLight','hudWeather','turn','hudDoorAlert','alertSounds'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
 const RENDERER_NOTICE='Install Cluster renderer (cluster-render) from MGU Store first.';
 const MAP_WARNING='Set Central display area to Map view or Off. Assist or route preview may cover the widget.';
@@ -725,16 +725,20 @@ class SettingsPage{
   // the lane's surface (1.3.85): the dark road, or lit green like the reference
   cv.text(tr('Lane colour'),830,190,22,'#8d97a4',{literal:true});
   [['dark','Default'],['green','Lime green']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1000+i*266,146,254,64,()=>set('hudLaneSurface',o[0]),cfg.hudLaneSurface===o[0],'lanesurface-'+o[0]));
-  cv.text(tr('The lines either side of the car as the front camera sees them, above the headway badge. Near a line for 0.7 s amber (from 30 km/h), on the line red (blue with the turn signal: a lane change).'),100,252,19,'#c1cddd',{literal:true});
-  cv.text(tr('Needs the lead-car helper (installed with Cluster Redline from the Store).'),100,284,19,'#91a1b6',{literal:true});
+  cv.text(tr('The lines either side of the car as the front camera sees them, above the headway badge. Near a line for 0.7 s amber (from 30 km/h), on the line red (blue with the turn signal: a lane change).'),100,236,17,'#c1cddd',{literal:true});
+  cv.text(tr('Needs the lead-car helper (installed with Cluster Redline from the Store).'),100,258,16,'#91a1b6',{literal:true});
   if(cfg.hudLaneLines==='on'&&x){const on=x.helper==='connected',n=x.now,side=(s,lb)=>tr(lb)+' '+(s?Math.abs(s.y).toFixed(2)+' m · '+tr(s.type)+' · '+tr(s.color)+' · '+tr('margin')+' '+s.margin.toFixed(2)+' m':'-');
-   cv.text(tr('Lead-car helper')+': '+(on?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)'))+' · '+tr('received')+' '+f(x.rx)+' · '+tr('lines')+' '+f(x.lines)+' · '+tr('visibility')+' '+f(x.visibility),100,330,17,on&&x.rx?'#5ee08f':on?'#c1cddd':'#ffad45',{literal:true});
-   cv.text(n?side(n.left,'Left')+'   '+side(n.right,'Right')+(n.width!==null?'   '+tr('lane width')+' '+n.width.toFixed(2)+' m':''):tr('no lane lines seen'),100,364,17,n?'#c1cddd':'#7f8b9a',{literal:true});}
+   cv.text(tr('Lead-car helper')+': '+(on?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)'))+' · '+tr('received')+' '+f(x.rx)+' · '+tr('lines')+' '+f(x.lines)+' · '+tr('visibility')+' '+f(x.visibility),100,282,15,on&&x.rx?'#5ee08f':on?'#c1cddd':'#ffad45',{literal:true});
+   cv.text(n?side(n.left,'Left')+'   '+side(n.right,'Right')+(n.width!==null?'   '+tr('lane width')+' '+n.width.toFixed(2)+' m':''):tr('no lane lines seen'),100,302,15,n?'#c1cddd':'#7f8b9a',{literal:true});}
+  // (1.4.41, the user: it belongs to the lane picture) the cut-in and pedestrian / cyclist warnings set here, not in HUD lamps
+  cv.text(tr('Cut-in and pedestrian warnings'),100,349,20,'#f3f5f7',{literal:true});
+  [['on','On'],['off','Off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),556+i*212,318,200,48,()=>set('hudRoadAlerts',o[0]),(cfg.hudRoadAlerts==='off'?'off':'on')===o[0],'lanes-road-'+o[0]));
+  cv.text(tr('On the lane picture (the lane lines on)'),992,349,16,'#91a1b6',{literal:true});
   // (1.4.41, the user: too many items in HUD lamps) the lead-car headway set here too: its mode, and its own screen
   // (distance correction, the departure alert, what the radar sends) from Headway settings
   cv.text(tr('Lead-car headway'),100,409,22,'#f3f5f7',{literal:true});
-  [['off','Off'],['simple','Simple'],['detail','Detailed']].forEach((o,i)=>this.button(cv,local,tr(o[1]),320+i*212,376,200,50,()=>set('hudHeadway',o[0]),cfg.hudHeadway===o[0],'lanes-headway-'+o[0]));
-  this.button(cv,local,tr('Headway settings'),968,376,568,50,()=>{this.headwayReturn=true;this.open='headway';this.choice=0;this.changed();},false,'lanes-headway-more');
+  [['off','Off'],['simple','Simple'],['detail','Detailed']].forEach((o,i)=>this.button(cv,local,tr(o[1]),344+i*212,376,200,50,()=>set('hudHeadway',o[0]),cfg.hudHeadway===o[0],'lanes-headway-'+o[0]));
+  this.button(cv,local,tr('Headway settings'),992,376,544,50,()=>{this.headwayReturn=true;this.open='headway';this.choice=0;this.changed();},false,'lanes-headway-more');
   // the amber warning's sensitivity (1.3.95): off, low (5 cm, the default), normal (15 cm)
   cv.text(tr('Warning sensitivity'),100,442,16,'#8d97a4',{literal:true});
   [['off','Off'],['low','Low (5 cm)'],['normal','Normal (15 cm)']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*372,448,360,64,()=>set('hudLaneSensitivity',o[0]),(cfg.hudLaneSensitivity||'low')===o[0],'lanesens-'+o[0]));
