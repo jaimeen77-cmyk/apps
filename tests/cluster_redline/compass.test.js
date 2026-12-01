@@ -14,7 +14,14 @@ const {CompassHeading,STALE_MS}=require(root+'/compass-heading'),RL=require(root
  const dLon=m=>m/(111320*Math.cos(lat*Math.PI/180));c.position({lat:lat+dLat(20),lon:lon-dLon(30),at:4},3000);assert(Math.abs(c.read(3000).deg-270)<1,'then west');
  assert.strictEqual(c.read(3000).stale,false);assert.strictEqual(c.read(3000+STALE_MS+1).stale,true,'standing: the last one, dimmed');
  c.position({lat:0,lon:0,at:4},4000);assert(Math.abs(c.read(4000).deg-270)<1,'the same position message again: ignored');
- c.position({lat:1,lon:1,valid:false,at:5},5000);assert(Math.abs(c.read(5000).deg-270)<1,'an invalid one: ignored');}
+ c.position({lat:1,lon:1,valid:false,at:5},5000);assert(Math.abs(c.read(5000).deg-270)<1,'an invalid one: ignored');
+ // (1.4.24) counted for the QR log: taken, invalid, none, the last step (no position kept in it)
+ c.position(null,6000);const st=c.status();assert.deepStrictEqual([st.fixes,st.invalid,st.none,st.deg],[4,1,1,270]);assert(st.step>=29&&st.step<=31,'the last step: '+st.step);assert(!('lat' in st)&&!('lon' in st));}
+// the warning recording writes the compass's source, no position
+{const {RoadLog}=require(root+'/road-log'),files={};const fs={statSync:f=>{if(!(f in files))throw new Error('none');return {size:files[f].length};},appendFileSync:(f,t)=>{files[f]=(files[f]||'')+t;},renameSync(){},unlinkSync(){}};
+ const log=new RoadLog({fs,dir:'/d',clock:()=>0}),cmp=['connected','registered',true,12,0,40,1,2,0,12,0,null,null];log.frame({light:{at:1000,data:{id:63,arrow:15,dir:15,color:15,status:15}}},30,{cmp});log.miss();
+ const ls=files['/d/road-alerts.log'].trim().split('\n').map(l=>JSON.parse(l));assert(/cmp: \[helper, position service/.test(ls[0].keys));assert.deepStrictEqual(ls[1].cmp,cmp);}
+assert(/cmp: compassLive/.test(require('fs').readFileSync(root+'/worker.js','utf8')),'the worker passes it');
 // the picture follows the heading (and the key with it); unknown draws '--'
 const AUX=JSON.stringify({mode:'values',items:['boost','outside']});
 for(const d of ['hud','cluster']){const cfg=settings({[d+'Design']:'rl-compass',[d+'AuxConfig']:AUX});

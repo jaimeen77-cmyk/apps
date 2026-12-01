@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.24 (the Compass's position source in the QR log)
+
+- **The user: the Compass shows `--` while driving.** The app side was checked: the helper connection and its commands work on the car (the ACC's bytes come by the same connection and command). What is left is the position itself, and the warning recording wrote no position by design.
+- Now each frame of road-alerts.log (QR log collection → Warning recording, Save a miss) carries the Compass's source while the layout is up, **without any position**: `cmp: [helper, position service, offered, received, map valid, map bytes, raw valid, raw fix, taken, invalid, none, last step m, heading]`.
+- One drive with the Compass and Save a miss tells whether the car sends no position, an invalid one, or one the compass should have taken (test: compass).
+
 ## Cluster Redline 1.4.23 (the left-turn arrow on the HUD traffic light)
 
 - **The HUD traffic light shows the left-turn arrow** (the user's drives, 2026-12-01, recorded with 1.4.21's values). The front camera's arrow came as **1** with red + the green left arrow (standing, then moving off left) and with green + the left arrow, **0** with the plain green while waiting to turn left, and **4** only for a moment from another lane's light.
