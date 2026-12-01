@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.31 user guide
+# Cluster Redline 1.4.32 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.4.31** at the top right means it is done.
+4. Open the app: **v1.4.32** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -90,6 +90,7 @@ Now switch the drive mode to Sport and the Redline screen shows on the cluster.
 | **Lead-car headway** | Off (default) / Simple (time gap + distance) / Detailed (+ closing speed). The time gap to the car ahead, small between the HUD's turn arrows: under 1.0 s red, 1.0–1.5 s orange, 1.5 s and more teal. Below 12 km/h the distance takes the big place. The **lead car departure alert** and the **distance correction** are on this screen too. See [Lead-car headway](#lead-car-headway). |
 | **Lane lines** | Off (default) / On. With the turn signal on, our car in the picture flashes its rear lamp on that side in amber (both with the hazards). The lines either side of your lane, and the car ahead, as the front camera sees them, drawn in perspective above the headway badge. See [Lane lines](#lane-lines). |
 | **Turn signals on HUD** | On / Off (default). When the indicators or the hazards flash, HUD arrows flash with the car's rhythm (about 0.64 s). Shape (arrow · `<<< >>>` · `< >`), colour (green, blue, orange) and position / size. Also over the stock HUD. The same screen has the **blind spot warning** (when a door mirror's warning lamp lights, a top view under that side's arrow; red with that indicator on). The blind spot warning uses frequent diagnostic reads, so it is off by default. |
+| **Weather** | Off (default) / Always / When it changes. The weather the front camera sees (clear, rain, snow, fog, glare; rain and snow with their intensity) and the outside temperature, in a small box on the HUD. When it changes: only a few seconds when it turns to rain, snow, fog or glare ("Rain starts"). The car does not give it to apps: it needs the **lead-car helper 0.11.2**. Right of the traffic light by default; moved in HUD position / size → HUD features. |
 | **Door-open warning** | On (default) / Off. With a door, the bonnet or the boot open, a top view of the car shows in the middle of the HUD with the open parts in red. Also while parked; gone when all are shut. It has its own position / size. |
 
 While you adjust their position / size, the turn arrows, blind spot and door pictures show on the HUD as a preview; they go when you leave the screen.

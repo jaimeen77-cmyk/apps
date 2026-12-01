@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.32 (the HUD weather badge)
+
+- **HUD features → Weather** (the user: the weather as a feature, only a small box): Off (default) / Always / When it changes.
+- A small box on the HUD shows the car's weather recognition and the outside temperature: an icon, the weather (clear, rain, snow, fog, glare; rain and snow with their intensity) and the temperature.
+- When it changes: only for 8 s when it turns to rain, snow, fog or glare ("비 시작" / "Rain starts", a coloured frame). The same look shows for that moment with Always too.
+- A weather counts once it has held 3 s, so a moment's glare at a tunnel's end is not taken. Nothing shows when no value came for 15 s or the camera says unknown.
+- It comes from the lead-car helper (0.11.2), as root: the car does not give it to the app. The app's own value is taken too if a car does.
+- Right of the traffic light by default, with its own Position / size in HUD features. Hidden like the other HUD parts while the stock ACC shows over it.
+- The Weather screen shows what the camera says now (test: weather-hud).
+
 ## Cluster Redline 1.4.31 (the park distance's event group fixed; the weather read) · redline-lead 0.11.2
 
 - **From the user's probe.txt (R gear, PDC beeping):**
