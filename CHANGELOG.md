@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.39 (the sound test sends what the gong player takes)
+
+- **From the user's photo (1.4.38).** requestGong takes `location`, `identifier` and `handle` (UInt8), `duration` (an enum: SINGLE / INTERMITTENT), `type` and `distance…`. `type` is the sound, an enum of about 55: ASILAGONG 0, CWA 1, ETC_SUCCESS 3, SAMPLE_GONG 16, GEN 27, SAMPLE_PDC 33, ACT 35 and so on.
+- The car answered **"duration: Not a string"**: an enum is sent by its name, not its number.
+- Now enums go by name, and the sound is the enum named type, gong, sound or sample. Numbers are 0; the other enums take their lowest value (duration SINGLE).
+- − / + step through the sounds the car lists, shown with the name (e.g. "번호 16 · SAMPLE_GONG"). From the last they go round to the first (test: gong).
+
 ## Cluster Redline 1.4.38 (the sound test: played when parked, all of it shown)
 
 - **From the user's photo (1.4.37):**

@@ -982,14 +982,16 @@ class SettingsPage{
   const lines=[[st+' · '+tr('Methods')+': '+(g&&g.methods&&g.methods.length?g.methods.join(', '):'-'),'#ffad45']]
    .concat(wrap('requestGong: '+(g&&g.request||'-'),150,5).map(t=>[t,'#c1cddd']))
    .concat(wrap(tr('Sounds')+': '+(g&&g.listError?tr('error')+' · '+g.listError:g&&g.sets||'-'),150,4).map(t=>[t,'#91a1b6']))
-   .concat([[tr('Sent')+': '+cutl(g&&g.sent,70)+' · '+tr('Result')+': '+cutl(g&&g.result,60),'#ffad45']]);
+   .concat([[tr('Sent')+': '+cutl(g&&g.sent,120)+' · '+tr('Result')+': '+cutl(g&&g.result,60),'#ffad45']]);
   lines.forEach((l,i)=>cv.text(l[0],100,164+i*19,14,l[1],{literal:true}));
-  cv.text(tr('Number')+' '+n,100,410,28,'#f3f5f7',{literal:true});
-  this.button(cv,local,'−',300,372,96,60,()=>set('gongTestId',Math.max(0,n-1)),false,'gong-minus');
-  this.button(cv,local,'+',408,372,96,60,()=>set('gongTestId',Math.min(255,n+1)),false,'gong-plus');
+  // (1.4.39) the number steps through the sounds requestGong offers (its type enum), shown with its name
+  const snd=g&&Array.isArray(g.sounds)?g.sounds:[],cur=snd.find(v=>v[0]===n),prev=snd.filter(v=>v[0]<n).pop(),next=snd.find(v=>v[0]>n);
+  cv.text(tr('Number')+' '+n+(cur?' · '+cur[1]:''),100,410,24,'#f3f5f7',{literal:true});
+  this.button(cv,local,'−',540,372,96,60,()=>set('gongTestId',snd.length?(prev?prev[0]:snd[snd.length-1][0]):Math.max(0,n-1)),false,'gong-minus');
+  this.button(cv,local,'+',648,372,96,60,()=>set('gongTestId',snd.length?(next?next[0]:snd[0][0]):Math.min(255,n+1)),false,'gong-plus');
   this.button(cv,local,tr('Play'),84,448,300,64,()=>set('gongTestAt',Date.now()),false,'gong-play');
   this.button(cv,local,tr('List again'),400,448,300,64,()=>set('gongListAt',Date.now()),false,'gong-list');
-  cv.text(tr('Not while driving. It asks the car to play one of its own sounds.'),540,410,18,'#91a1b6',{literal:true});
+  cv.text(tr('Not while driving. It asks the car to play one of its own sounds.'),760,410,16,'#91a1b6',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The door-open warning: on / off, what it does, and Position / size of its HUD picture.

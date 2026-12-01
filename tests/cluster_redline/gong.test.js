@@ -8,16 +8,21 @@ const {Gong,IFACE,params}=require(root+'/gong'),{SettingsPage}=require(root+'/se
 assert.strictEqual(IFACE,'de.bmw.infotainment.gp.gongplayer.IGPCommand');
 {const app=JSON.parse(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/app.json'),'utf8')),s=app.signals[IFACE];assert(s&&s._optional&&s._methods.join()==='getAllSampleSets,requestGong,stopGong','declared, optional, its methods');}
 const def={methodId:3,in:{t:'Struct',e:[{n:'gongId',t:'UInt8'},{n:'priority',t:'Enum',e:{HIGH:2,LOW:5}},{n:'repeat',t:'Boolean'},{n:'sampleSet',t:'Enum',e:{A:0,B:7}}]}};
-assert.deepStrictEqual(params(def,7),{gongId:7,priority:2,repeat:false,sampleSet:7});assert.deepStrictEqual(params(def,3).sampleSet,0,'a number the enum does not have: its first');assert.deepStrictEqual(params(null,3),{});
+assert.deepStrictEqual(params(def,7),{gongId:0,priority:'HIGH',repeat:false,sampleSet:'B'},'the sound enum (sampleSet) by name, numbers 0');assert.deepStrictEqual(params(def,3).sampleSet,'A','a number the enum does not have: its lowest');assert.deepStrictEqual(params(null,3),{});
+// (1.4.39) the user's car's requestGong (its photo): enums by name ("duration: Not a string"), the number picks the type
+{const car={id:3,schema:{t:'Struct',e:[{n:'location',t:'UInt8'},{n:'identifier',t:'UInt8'},{n:'handle',t:'UInt8'},{n:'duration',t:'Enum',w:1,e:{INTERMITTENT:1,SINGLE:0}},{n:'type',t:'Enum',w:1,e:{ACT:35,ASILAGONG:0,CWA:1,ETC_SUCCESS:3,SAMPLE_GONG:16,SAMPLE_PDC:33,GEN:27}},{n:'distance',t:'UInt8'}]}};
+ assert.deepStrictEqual(params(car,16),{location:0,identifier:0,handle:0,duration:'SINGLE',type:'SAMPLE_GONG',distance:0});
+ assert.strictEqual(params(car,99).type,'ASILAGONG','a value it does not have: the lowest');
+ assert.deepStrictEqual(require(root+'/gong').sounds(car).map(v=>v[1]).slice(0,4),['ASILAGONG','CWA','ETC_SUCCESS','SAMPLE_GONG']);}
 // (1.4.38) the user's car's shape: {id: 3, schema: {t: 'Struct', e: [...]}}, a text member with the first sample set's name
-assert.deepStrictEqual(params({id:3,schema:{t:'Struct',e:[{n:'location',t:'Enum',e:{FRONT:1,ALL:0}},{n:'sampleSet',t:'String'},{n:'gongId',t:'UInt16'}]}},4,'SET1'),{location:0,sampleSet:'SET1',gongId:4});
+assert.deepStrictEqual(params({id:3,schema:{t:'Struct',e:[{n:'location',t:'Enum',e:{FRONT:1,ALL:0}},{n:'sampleSet',t:'String'},{n:'gongId',t:'UInt16'}]}},4,'SET1'),{location:'ALL',sampleSet:'SET1',gongId:4},'no sound enum: the id-like number');
 (async()=>{
  const calls=[];const sig={loadConfig:i=>{if(i!==IFACE)throw new Error('none');return {methods:{getAllSampleSets:{methodId:16},requestGong:def,stopGong:{methodId:4}}};},
   proxy:async()=>({shutdown(){}}),onAvailable:async(p,fn)=>fn(true),on:async()=>{},call:async(p,m,a)=>{calls.push([m,a]);if(m==='getAllSampleSets')return {listSampleNames:[{sample:'SET1',name:'Chime'}]};return {accepted:true};}};
  const g=new Gong(sig,null,()=>1000);await g.start();
  assert.strictEqual(g.status().state,'ready');assert.deepStrictEqual(g.status().methods,['getAllSampleSets','requestGong','stopGong']);assert(/Chime/.test(g.status().sets),'listed on start');
  assert.strictEqual(await g.play(7,30),false);assert(/standing still/.test(g.status().result),'not while moving');assert(!calls.some(c=>c[0]==='requestGong'));
- assert.strictEqual(await g.play(7,0),true);assert.deepStrictEqual(calls.find(c=>c[0]==='requestGong')[1],{gongId:7,priority:2,repeat:false,sampleSet:7});assert(/^ok .*accepted/.test(g.status().result));assert(/gongId":7/.test(g.status().sent));
+ assert.strictEqual(await g.play(7,0),true);assert.deepStrictEqual(calls.find(c=>c[0]==='requestGong')[1],{gongId:0,priority:'HIGH',repeat:false,sampleSet:'B'});assert(/^ok .*accepted/.test(g.status().result));assert(/sampleSet":"B/.test(g.status().sent));
  // (1.4.38) parked with the speed not read: played (1.4.37 refused it on the user's car)
  assert.strictEqual(await g.play(5,null),true,'no speed known: played');
  // refused by the car: the error shown
@@ -28,9 +33,9 @@ assert.deepStrictEqual(params({id:3,schema:{t:'Struct',e:[{n:'location',t:'Enum'
  // the screen: Settings per driver → Sound test → - / + / Play / List again, back to Settings per driver
  const values={};spec.settings.forEach(x=>{values[x.key]=x.default;});const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
  const {Canvas}=require(root+'/kit/canvas');const tap=id=>{const cv=new Canvas(1600,520);page.draw(cv,'',{gong:g.status()});const t=cv.targets.find(x=>x.id===id);assert(t,id);(t.run||t.act)();};
- page.open='driver';tap('driver-gong');assert.strictEqual(page.open,'gong');tap('gong-plus');tap('gong-plus');assert.strictEqual(values.gongTestId,2);tap('gong-minus');assert.strictEqual(values.gongTestId,1);
+ page.open='driver';tap('driver-gong');assert.strictEqual(page.open,'gong');tap('gong-plus');assert.strictEqual(values.gongTestId,7,'+: the next sound value (0 → 7)');tap('gong-plus');assert.strictEqual(values.gongTestId,0,'past the last: the first');tap('gong-minus');assert.strictEqual(values.gongTestId,7,'−: before the first, the last');
  tap('gong-play');assert(values.gongTestAt>0);tap('gong-list');assert(values.gongListAt>0);
- {const cv=new Canvas(1600,520),texts=[];const t0=cv.text;cv.text=function(v){texts.push(String(v));return t0.apply(this,arguments);};page.draw(cv,'',{gong:g.status()});assert(texts.some(t=>/Chime/.test(t))&&texts.some(t=>/gongId/.test(t)),'the sets and what was sent shown');}
+ {const cv=new Canvas(1600,520),texts=[];const t0=cv.text;cv.text=function(v){texts.push(String(v));return t0.apply(this,arguments);};page.draw(cv,'',{gong:g.status()});assert(texts.some(t=>/Chime/.test(t))&&texts.some(t=>/sampleSet/.test(t))&&texts.some(t=>/· B$/.test(t)),'the sets and what was sent shown');}
  page.back();assert.strictEqual(page.open,'driver','back to Settings per driver');
  // the worker: started, the presses each once, the speed passed, its state for the screen, stopped
  const src=fs.readFileSync(root+'/worker.js','utf8');assert(/gong\.start\(\)/.test(src)&&/gong\.play\(config\.gongTestId, speedKmh\)/.test(src)&&/gong\.list\(\)/.test(src)&&/gong: gong\.status\(\)/.test(src)&&/gong\.stop\(\)/.test(src));
