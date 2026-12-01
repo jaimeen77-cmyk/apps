@@ -61,7 +61,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.11.0: `probe.js`, a value check for Cluster Redline 1.4.29 (the HUD parking radar to come, and the weather):
   while the app asks (`{t: 'cmd', probe: true}` each second, while QR log collection or the warning recording is on;
   5 s without it and it stops) one more redline-someip subscribes `RecognitionWeather` (0xd028),
-  `RearDistanceNotificationPDC2` / `FrontDistanceNotificationPDC2` (0x3532) and `statusFunctionActivePDC` (0x300e) on
+  `RearDistanceNotificationPDC2` / `FrontDistanceNotificationPDC2` (0x3532) and `statusFunctionActivePDC` / `distanceNotificationFlankProtectionLeft` / `Right` (0x300e, the sides) on
   instance 1. Their numbers (service id, major, the field's notifier and event group) come from the car's interface
   descriptions (the files services.js reads); a field not found there is listed in `probe.missing` with its
   description's shape. Sent as `probe: {on, child, avail, values: {field: {n, hex, at}}, missing, specs}`, the payloads

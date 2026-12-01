@@ -819,9 +819,15 @@ class SettingsPage{
   const head=tr('Park distance'),p=this.liveState&&this.liveState.parkDistance;if(!p)return head+': '+tr('waiting for the background app');
   const one=(v)=>v&&v.received?v.received+' · '+String(v.raw||'').replace(/"/g,'').slice(0,40):'-';
   let app;if(p.state==='not_installed')app=tr('not in this car\'s software');else if(p.state==='error')app=tr('subscription error')+(p.error?' · '+p.error:'');
-  else if(!p.rear.received&&!p.front.received&&!p.active.received)app=tr('no value from the car yet')+' · '+(p.available===true?tr('offered by the car'):p.available===false?tr('not offered by the car'):tr('not yet known'));
-  else app=tr('rear')+' '+one(p.rear)+' · '+tr('front')+' '+one(p.front)+' · PDC '+one(p.active);
+  else if(!p.rear.received&&!p.front.received&&!(p.left&&p.left.received)&&!(p.right&&p.right.received)&&!p.active.received)app=tr('no value from the car yet')+' · '+(p.available===true?tr('offered by the car'):p.available===false?tr('not offered by the car'):tr('not yet known'));
+  else app=tr('rear')+' '+one(p.rear)+' · '+tr('front')+' '+one(p.front)+' · '+tr('left')+' '+one(p.left)+' · '+tr('right')+' '+one(p.right)+' · PDC '+one(p.active);
   return head+': '+app+this.probeValue('RearDistanceNotificationPDC2');
+ }
+ // (1.4.29) the helper's sides and front, raw (the user: the left and right too): one line under the park distance
+ parkHelperStatus(){
+  const pd=this.liveState&&this.liveState.parkDistance;if(!pd||!pd.helper)return '';
+  const v=(f,l)=>l+this.probeValue(f).replace(/^ · [^:]*: /,' ');
+  return tr('Park distance')+' '+tr('root')+': '+[v('FrontDistanceNotificationPDC2',tr('front')),v('distanceNotificationFlankProtectionLeft',tr('left')),v('distanceNotificationFlankProtectionRight',tr('right')),v('statusFunctionActivePDC','PDC')].join(' · ');
  }
  drawQrLogs(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],rl=x&&x.roadLog||{};
@@ -838,8 +844,8 @@ class SettingsPage{
    // (1.4.28) the car's weather recognition as it comes (what it carries is not known yet; it goes into the warning recording too)
    [this.weatherStatus(),'#ffad45'],
    // (1.4.29) the park distance as it comes (the parking radar to come; also in the warning recording)
-   [this.parkStatus(),'#ffad45']];
-  lines.forEach((l,i)=>cv.text(l[0],100,230+i*17,16,l[1],{literal:true}));
+   [this.parkStatus(),'#ffad45'],[this.parkHelperStatus(),'#ffad45']].filter(l=>l[0]);
+  lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));
   // (1.3.100) both recordings switched here: the received turns (nav-probe.log) and the warnings (road-alerts.log)
   [['navProbeLog','Received turns recording','navprobe'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;
    cv.text(tr(label),100,y+35,22,'#f3f5f7',{literal:true});

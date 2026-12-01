@@ -4,12 +4,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 ## Cluster Redline 1.4.29 (the park distance, read to see what it sends) · redline-lead 0.11.0
 
-- **The user: a parking radar on the HUD while reversing, the near side shown.** The car's service list has the park distance: `RearDistanceNotificationPDC2` and `FrontDistanceNotificationPDC2` of `de.bmw.dass.ParkDistanceInformation` (0x3532), and whether PDC is on (`statusFunctionActivePDC` of `de.bmw.dass.parking.PDCFunctions`, 0x300e).
+- **The user: a parking radar on the HUD while reversing, the near side shown.** The car's service list has the park distance: `RearDistanceNotificationPDC2` and `FrontDistanceNotificationPDC2` of `de.bmw.dass.ParkDistanceInformation` (0x3532), the sides, left and right (`distanceNotificationFlankProtectionLeft` / `Right`, the user: the left and right too), and whether PDC is on (`statusFunctionActivePDC`), both of `de.bmw.dass.parking.PDCFunctions` (0x300e).
 - What they carry is not known yet, so this version only reads them, two ways (as the driving assistant's data needed):
-  - **The app** subscribes them (optional, park-distance.js). QR log collection has a new line, **주차 센서**: not in the software, a subscription error, nothing yet (offered or not), or the rear, front and PDC values as received.
+  - **The app** subscribes them (optional, park-distance.js). QR log collection has a new line, **주차 센서**: not in the software, a subscription error, nothing yet (offered or not), or the rear, front, left, right and PDC values as received. A second line shows the helper's front, left, right and PDC values.
   - **The lead-car helper 0.11.0** reads the same fields and the weather recognition as root (probe.js), while QR log collection or the warning recording is on. Their numbers come from the car's own interface descriptions. Read only. The QR log lines show what it got after **루트:** (the bytes, or not found / nothing yet / not offered).
-  - Each frame of the warning recording carries both (`pd: [subscription, rear, front, PDC on, helper, rear hex, front hex, PDC on hex, weather hex]`).
-- To read them: the warning recording on, reverse slowly towards a wall, then **Save a miss** and send road-alerts.log by QR. The radar is drawn from those values in a later version.
+  - Each frame of the warning recording carries both (`pd: [subscription, rear, front, left, right, PDC on, helper, rear hex, front hex, left hex, right hex, PDC on hex, weather hex]`).
+- To read them: the warning recording on, reverse slowly towards a wall (and pass close by a wall or pillar on each side), then **Save a miss** and send road-alerts.log by QR. The radar is drawn from those values in a later version.
 - The Store templates carry the two interfaces (`tools/store-template-signals.py`, only their manifest.json).
 
 ## Cluster Redline 1.4.28 (the car's weather recognition, read to see what it sends)

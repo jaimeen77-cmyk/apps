@@ -1,6 +1,6 @@
 'use strict';
 // redline-lead 0.11.0: fields the car does not give the app, read as root to see what they carry (the user's weather and
-// parking radar on the HUD): the car's weather recognition, the park distance (rear, front) and whether PDC is on. Their
+// parking radar on the HUD): the car's weather recognition, the park distance (rear, front, the sides left and right) and whether PDC is on. Their
 // numbers (service id, major version, the field's notifier and its event group) come from the car's own interface
 // descriptions (/var/opt/public/oap/oap_<n>/someipInterfaces/<name>.json, as services.js reads them); a field
 // without a notifier there is left out. Only subscribed: nothing is sent to the car. The values go to the app as
@@ -10,7 +10,7 @@ const ROOT = '/var/opt/public/oap', APP = /^oap_\d+$/, MAX_FILE = 2 * 1024 * 102
 const TARGETS = [
     ['de.bmw.environmentalmodel.environmentalconditions.Weather', ['RecognitionWeather']],
     ['de.bmw.dass.ParkDistanceInformation', ['RearDistanceNotificationPDC2', 'FrontDistanceNotificationPDC2']],
-    ['de.bmw.dass.parking.PDCFunctions', ['statusFunctionActivePDC']],
+    ['de.bmw.dass.parking.PDCFunctions', ['statusFunctionActivePDC', 'distanceNotificationFlankProtectionLeft', 'distanceNotificationFlankProtectionRight']],
 ];
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);

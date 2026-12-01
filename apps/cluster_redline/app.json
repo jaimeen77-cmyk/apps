@@ -106,8 +106,10 @@
       "FrontDistanceNotificationPDC2": "rs"
     },
     "de.bmw.dass.parking.PDCFunctions": {
-      "_optional": "Whether the park distance control is on (QR log collection); without it nothing changes",
-      "statusFunctionActivePDC": "rs"
+      "_optional": "Whether the park distance control is on and the side (flank) distances, left and right (QR log collection); without it nothing changes",
+      "statusFunctionActivePDC": "rs",
+      "distanceNotificationFlankProtectionLeft": "rs",
+      "distanceNotificationFlankProtectionRight": "rs"
     }
   },
   "screens": [

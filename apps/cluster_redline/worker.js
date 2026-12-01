@@ -189,12 +189,12 @@ function start(ctx) {
           weatherState = hasWx ? 'subscribing' : 'not_installed';
           if (hasWx) signals.watch(WX.IFACE, '1', { [WX.FIELD]: (v) => weather.sample(v, mono()) }, log, {}).then((s) => { weatherSub = s; keep(s); weatherState = s.error ? 'error' : 'subscribed'; if (s.error) reportError('optional weather', s.error); }).catch((e) => { weatherState = 'error'; weatherError = String(e && e.message || e).slice(0, 90); reportError('optional weather', e); }); }
         // (1.4.29) the park distance (park-distance.js), read and shown only: what it sends is not known yet
-        { const watchPd = (iface, fields, put, label) => { let has = false; try { const c = signals.loadConfig(iface); has = !!(c.fields && fields.every((f) => c.fields[f])); } catch (e) {}
+        { const watchPd = (iface, fields, put, label) => { let has = false; try { const c = signals.loadConfig(iface); fields = fields.filter((f) => c.fields && c.fields[f]); has = fields.length > 0; } catch (e) {}
               put(null, has ? 'subscribing' : 'not_installed'); if (!has) return;
               const h = {}; fields.forEach((f) => { h[f] = (v) => parkDistance.sample(f, v, mono()); });
               signals.watch(iface, '1', h, log, {}).then((s) => { put(s); keep(s); if (s.error) reportError(label, s.error); }).catch((e) => { put(null, 'error'); parkDistance.error = String(e && e.message || e).slice(0, 90); reportError(label, e); }); };
           watchPd(PD.IFACE, PD.FIELDS, (s, st) => { if (s) parkDistance.sub = s; else parkDistance.state = st; }, 'optional park distance');
-          watchPd(PD.ACTIVE_IFACE, [PD.ACTIVE_FIELD], (s, st) => { if (s) parkDistance.activeSub = s; else parkDistance.activeState = st; }, 'optional PDC status'); }
+          watchPd(PD.ACTIVE_IFACE, [PD.ACTIVE_FIELD].concat(PD.SIDE_FIELDS), (s, st) => { if (s) parkDistance.activeSub = s; else parkDistance.activeState = st; }, 'optional PDC status'); }
         if (hasLight) signals.watch(LIGHT, '1', {
             StatusFunctionsIndicators: (v) => turnSignal.sample(v, mono()),
             StatusFunctionsIndicators2: (v) => turnSignal.sample(v, mono()),
