@@ -25,6 +25,9 @@ function demand(base,mode){
  if(gear){add(V,'statusGearboxDrive');add(V,'DataPowerTrain2');add('de.bmw.infotainment.misc.MDrive','dataDisplayGearbox');}
  // The Tyres & trip layout's car reads the tyre temperatures and pressures.
  faces.forEach(d=>{if(cfg[d+'Design']==='rl-tyres'&&!cfg[d+'RlCarHidden'])aux.add('tyres');});
+ // (1.4.33 fix) the HUD weather badge's outside temperature: asked here, where the subscriptions are made (1.4.32 asked
+ // for it after them, so it came only while a face showed the outside temperature)
+ if(enabled&&cfg.hudWeather&&cfg.hudWeather!=='off')aux.add('outside');
  SOURCES.forEach(s=>{if(Object.keys(s.members).some(k=>aux.has(auxOf(k))))add(s.iface,s.field);});
  // Cluster yields to route guidance: watch the guidance state while the cluster face is shown.
  const yieldNav=enabled&&cfg.clusterYieldGuidance!=='off'&&faces.includes('cluster');

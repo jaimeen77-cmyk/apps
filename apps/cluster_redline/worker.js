@@ -354,8 +354,6 @@ function start(ctx) {
             // Auxiliary values are not used by the maneuver decoder. Do not
             // compete with its reads for metrics that neither RPM face shows.
             const neededAux=collection.aux;
-            // (1.4.32) the HUD weather badge shows the outside temperature
-            if(config.appEnabled&&config.hudWeather!=='off')neededAux.add('outside');
             auxSubs.forEach(entry=>{
                 const {source,sub}=entry,available=!!(sub.available&&!sub.error);
                 const wanted=Object.keys(source.members).some(key=>neededAux.has(auxOf(key)));
