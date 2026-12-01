@@ -197,7 +197,7 @@ class SettingsPage{
   if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(cfg.navProbeLog==='on'?' · '+tr('Received turns recording')+' '+tr('On'):'');
   // (1.4.2 fix) it showed "Check required" whatever it was set to
   if(item.key==='hudLaneLines')return tr(cfg.hudLaneLines==='on'?'On':'Off');
-  if(item.key==='hudTrafficLight')return tr(cfg.hudTrafficLight==='off'?'Off':'On')+(cfg.hudTrafficLight!=='off'?' · '+tr('Green light alert')+' '+tr(cfg.hudLightGo==='off'?'Off':'On'):'');
+  if(item.key==='hudTrafficLight')return tr(cfg.hudTrafficLight==='off'?'Off':'On');
   if(item.key==='hudLaunch')return tr(cfg.hudLaunch==='on'?'On':'Off')+(cfg.launchBest>0?' · '+tr('best')+' '+cfg.launchBest.toFixed(2)+' s':'');
   if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudTrafficLight!=='off','Traffic light'],[cfg.hudTurnSignals==='on','Turn signals on HUD'],[cfg.hudDoorAlert!=='off','Door-open warning']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
   if(item.key==='vehiclePreset'){const e=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===cfg.engineProfile);return (e?t(e[1]):'')+' · '+cfg.powerUnit+' · '+(cfg.torqueUnit==='kgfm'?'kgf·m':'Nm')+' · '+cfg.shiftRpm+' rpm';}
@@ -750,9 +750,8 @@ class SettingsPage{
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.trafficLight||{};
   cv.text(tr('Traffic light'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudTrafficLight',o[0]),(cfg.hudTrafficLight==='off'?'off':'on')===o[0],'light-'+o[0]));
-  cv.text(tr('Green light alert'),100,262,24,'#f3f5f7',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,226,184,52,()=>set('hudLightGo',o[0]),(cfg.hudLightGo==='off'?'off':'on')===o[0],'lightgo-'+o[0]));
-  [tr('The colour the front camera sees (lead-car helper 0.10.0), and the left-turn arrow on cars that send it.'),tr('Stopped at red, it turns green and the car has not moved: Go.'),tr('A light ahead from the public list shows grey with its distance.'),tr('Position / size: Basic → HUD position / size → HUD features.')].forEach((l,i)=>cv.text(l,100,322+i*28,18,i<3?'#c1cddd':'#91a1b6',{literal:true}));
+  // (1.4.28, the user) the green light alert (Go) taken out: no row
+  [tr('The colour the front camera sees (lead-car helper 0.10.0), and the left-turn arrow on cars that send it.'),tr('A light ahead from the public list shows grey with its distance.'),tr('Position / size: Basic → HUD position / size → HUD features.')].forEach((l,i)=>cv.text(l,100,262+i*28,18,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   const st=x.seen?tr('Camera')+': '+(x.colour?tr({red:'Red',yellow:'Yellow',green:'Green'}[x.colour]):tr('no light'))+' · '+x.seen:tr('Camera')+': '+tr('nothing received yet');cv.text(st+(x.list?' · '+tr('List')+' '+x.list.places+(x.list.near!==null?' · '+x.list.near+' m':''):''),100,450,18,'#ffad45',{literal:true});
   // (1.4.21, the user: can turn arrows be read?) what the camera sends besides the colour: the arrow / direction now, and every
   // pair seen since the app started with how often (a moment's arrow at a junction kept); in the QR log's warning recording too

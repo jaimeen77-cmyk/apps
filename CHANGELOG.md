@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.28 (no Go from the traffic light)
+
+- **The green light alert taken out** (the user: no "Go" from the traffic light at all). It showed "Go" (출발) under the HUD traffic light when the car stood at red and did not move off once the light turned green. It is off for good, a saved On included, and its row is gone from the Traffic light screen. Waiting to turn left with the straight-ahead light green, it could show "Go" wrongly.
+- The traffic light itself (the colour, the left-turn arrow, a listed light's distance) and the lead car's moving-off alert (Lead-car headway) are unchanged (test: traffic-light).
+
 ## Cluster Redline 1.4.27 (fewer wrong cut-in and pedestrian warnings)
 
 - **From the user's recorded warnings (2026-12-01; 4 cut-ins, 6 pedestrians, the warning recording's frames replayed).**
