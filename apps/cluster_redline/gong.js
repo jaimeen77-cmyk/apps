@@ -15,20 +15,30 @@ function requestOf(def) {
     for (const k of Object.keys(def)) { const v = def[k]; if (v && typeof v === 'object' && (v.t === 'Struct' || Array.isArray(v.e))) return v; }
     return null;
 }
-/** A value of a schema node ({t, e, n}): n into an id-like number or enum, else the first / zero value. */
-function fill(node, n, name, text) {
+// (1.4.39, the user's photo: requestGong is {location, identifier, handle: UInt8, duration: Enum SINGLE / INTERMITTENT,
+// type: Enum ACT 35, ASILAGONG 0, ..., SAMPLE_GONG 16, SAMPLE_PDC 33, ..., distanc...}, and the car said "duration: Not a
+// string"): an enum is sent by its name, and the sound is the enum named type / gong / sound / sample; the number picks
+// its value. The others: numbers 0, an enum its lowest value's name (duration SINGLE).
+const SOUND = /type|gong|sound|sample|tone/i;
+function enumNames(node) { const e = node && node.e; return e && typeof e === 'object' && !Array.isArray(e) ? Object.keys(e).filter((k) => typeof e[k] === 'number').sort((a, b) => e[a] - e[b] || (a < b ? -1 : 1)) : []; }
+function soundMember(r) { return (r && Array.isArray(r.e) ? r.e : []).find((m) => m && m.t === 'Enum' && SOUND.test(m.n || '')) || null; }
+/** A value of a schema node ({t, e, n}). */
+function fill(node, n, name, text, target) {
     if (!node || typeof node !== 'object') return 0;
     const t = String(node.t || '');
-    if (t === 'Struct' || Array.isArray(node.e)) { const o = {}; (Array.isArray(node.e) ? node.e : []).forEach((m) => { if (m && typeof m.n === 'string') o[m.n] = fill(m, n, m.n, text); }); return o; }
-    if (t === 'Enum') { const vals = node.e && typeof node.e === 'object' ? Object.keys(node.e).map((k) => node.e[k]).filter((v) => typeof v === 'number').sort((a, b) => a - b) : [];
-        return ID.test(name || '') && vals.includes(n) ? n : vals.length ? vals[0] : 0; }
-    if (/^(U?Int|Float|Double)/i.test(t)) return ID.test(name || '') ? n : 0;
+    if (t === 'Struct' || Array.isArray(node.e)) { const o = {}; (Array.isArray(node.e) ? node.e : []).forEach((m) => { if (m && typeof m.n === 'string') o[m.n] = fill(m, n, m.n, text, target); }); return o; }
+    if (t === 'Enum') { const names = enumNames(node); if (!names.length) return 0;
+        if (name === target) return names.find((k) => node.e[k] === n) || names[0];
+        return names[0]; }
+    if (/^(U?Int|Float|Double)/i.test(t)) return !target && ID.test(name || '') ? n : 0;
     if (/bool/i.test(t)) return false;
     if (/string/i.test(t)) return /sample|set|name/i.test(name || '') && text ? text : '';
     if (/array|vector|list/i.test(t)) return [];
     return 0;
 }
-function params(def, n, text) { const r = requestOf(def); if (!r) return {}; const v = fill(r, n, '', text); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+function params(def, n, text) { const r = requestOf(def); if (!r) return {}; const s = soundMember(r), v = fill(r, n, '', text, s ? s.n : null); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+/** The sounds requestGong offers: [[value, name]] of its sound enum, by value. */
+function sounds(def) { const s = soundMember(requestOf(def)); return s ? enumNames(s).map((k) => [s.e[k], k]) : []; }
 class Gong {
     constructor(signals, log, clock) { this.signals = signals; this.log = log; this.clock = clock || Date.now; this.state = 'not_started'; this.available = null; this.proxy = null; this.cfg = null;
         this.sets = null; this.listError = null; this.sent = null; this.result = null; this.error = null; this.events = []; this.at = null; this.busy = false; }
@@ -64,8 +74,8 @@ class Gong {
     }
     status() {
         const m = this.cfg && this.cfg.methods || {};
-        return { state: this.state, available: this.available, error: this.error, methods: this.methods(), request: cut(m.requestGong || null, 1200), listDef: cut(m.getAllSampleSets || null),
+        return { state: this.state, available: this.available, error: this.error, methods: this.methods(), request: cut(m.requestGong || null, 1200), sounds: sounds(m.requestGong), listDef: cut(m.getAllSampleSets || null),
             sets: this.sets, listError: this.listError, sent: this.sent, result: this.result, events: this.events.slice(), at: this.at };
     }
 }
-module.exports = { Gong, IFACE, params, requestOf, fill };
+module.exports = { Gong, IFACE, params, requestOf, fill, sounds };
