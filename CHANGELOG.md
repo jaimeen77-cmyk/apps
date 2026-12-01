@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.20 (our car's turn signal in the lane picture)
+
+- **HUD lane picture: our car shows its turn signal** (the user). With the turn signal on, the car's rear lamp on that side flashes amber, with a glow out past the car's side so it reads at the HUD's size; both lamps with the hazards. It flashes with the car's own flasher (the HUD turn signals' timing) and is drawn again only on each flash. Needs the turn signal input (HUD lamps → turn signals: 깜빡이 신호 received) (test: lane-turn).
+
 ## Cluster Redline 1.4.19 (the greeting and the goodbye at the lights)
 
 - **The user's report: the greeting came again moving off after a long red light, and now and then a goodbye at the lights.** A restart after the engine stopped counts as auto start-stop for **10 minutes** now (was 3): moving off after a long wait at the lights is not greeted. A door opened while the engine was off still makes the next start a greeting, and a stop of 1 to 10 minutes is noted on the Settings per driver screen ("인사 건너뜀(10분 내 재시동)").

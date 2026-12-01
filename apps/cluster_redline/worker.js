@@ -569,7 +569,7 @@ function start(ctx) {
             {let lv = lightOn ? trafficLight.view(at) : null; const near = lightOn && (!lv || !lv.colour) ? trafficLights.tick(at, speedKmh) : null;
              if (near) lv = { colour: null, go: !!(lv && lv.go), m: near.m }; if (lv && config.hudLightGo === 'off') lv = lv.colour || typeof lv.m === 'number' ? Object.assign({}, lv, { go: false }) : null;
              lightOverlay.tick(lv && !accOver(D.lightRect(config)) ? lv : null, config, D.previewShows(pv, config.hudTrafficLight !== 'off', (p) => p === 'Light'));}
-            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'));
+            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'), controller.turn);
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
             // engine runs; signs beside the turn arrows (blind-spot-overlay.js).
