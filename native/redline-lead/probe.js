@@ -12,10 +12,19 @@
 // than 1 is then subscribed there.
 const fs = require('fs'), path = require('path');
 const ROOT = '/var/opt/public/oap', APP = /^oap_\d+$/, MAX_FILE = 2 * 1024 * 1024, MAX_BYTES = 64;
+// 0.11.6 (the user: the side distances for the cut-in / pedestrian warnings): FASuS's side protection, left and right,
+// recorded with each frame of the warning recording. The apps' FASuS descriptions hold only the fields those apps asked
+// for, so when a field is not described its numbers come from KNOWN: the car's own catalog as the explore found it on
+// the user's car (probe.txt, 2026-12-01: 0x8022 / 0x8023, event group 1, FASuS v1, offered to root on instance 1).
+const KNOWN = {
+    'de.bmw.infotainment.fasus.FASuS.statusDistanceSideProtectionLeft': { sid: 0xb50e, major: 1, group: 1, event: 0x8022 },
+    'de.bmw.infotainment.fasus.FASuS.statusDistanceSideProtectionRight': { sid: 0xb50e, major: 1, group: 1, event: 0x8023 },
+};
 const TARGETS = [
     ['de.bmw.environmentalmodel.environmentalconditions.Weather', ['RecognitionWeather']],
     ['de.bmw.dass.ParkDistanceInformation', ['RearDistanceNotificationPDC2', 'FrontDistanceNotificationPDC2']],
     ['de.bmw.dass.parking.PDCFunctions', ['statusFunctionActivePDC', 'distanceNotificationFlankProtectionLeft', 'distanceNotificationFlankProtectionRight']],
+    ['de.bmw.infotainment.fasus.FASuS', ['statusDistanceSideProtectionLeft', 'statusDistanceSideProtectionRight']],
 ];
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);
@@ -59,11 +68,15 @@ function groupOf(n) {
 function specs(root, inst) {
     root = root || ROOT; inst = inst || {}; const out = [], missing = [];
     for (const [iface, fields] of TARGETS) {
-        const j = describe(iface, root); if (!j) { fields.forEach((f) => missing.push(iface + '.' + f + ': no description')); continue; }
-        const sid = num(j.serviceId), mj = major(j.version);
+        const j = describe(iface, root);
+        const sid0 = j ? num(j.serviceId) : null, mj0 = j ? major(j.version) : null;
         for (const name of fields) {
-            const f = fieldOf(j, name), n = notifierOf(f), ev = n ? idOf(n) : null, g = n ? groupOf(n) : null;
-            if (sid === null || mj === null || ev === null || g === null) { missing.push(iface + '.' + name + ': ' + (!f ? 'no such field' : !n ? 'no notifier ' + shape(f) : 'no numbers ' + shape({ serviceId: j.serviceId, version: j.version, field: f }))); continue; }
+            const k = KNOWN[iface + '.' + name], f = j ? fieldOf(j, name) : null;
+            if (!j && !k) { missing.push(iface + '.' + name + ': no description'); continue; }
+            const n = notifierOf(f), described = n && idOf(n) !== null && groupOf(n) !== null;
+            const sid = described ? sid0 : k ? k.sid : sid0, mj = described ? mj0 : k ? k.major : mj0;
+            const ev = described ? idOf(n) : k ? k.event : null, g = described ? groupOf(n) : k ? k.group : null;
+            if (sid === null || mj === null || ev === null || g === null) { missing.push(iface + '.' + name + ': ' + (!j ? 'no description' : !f ? 'no such field' : !n ? 'no notifier ' + shape(f) : 'no numbers ' + shape({ serviceId: j.serviceId, version: j.version, field: f }))); continue; }
             const i = inst[hex(sid)] || 1;
             out.push({ iface, field: name, sid, inst: i, major: mj, group: g, event: ev, spec: [hex(sid), i, mj, g, hex(ev), 'f'].join(':') });
         }
@@ -116,4 +129,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

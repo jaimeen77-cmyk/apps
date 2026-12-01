@@ -18,7 +18,8 @@ const ACTIVE_IFACE = 'de.bmw.dass.parking.PDCFunctions', ACTIVE_FIELD = 'statusF
 const NONE = 255, WEATHER = { 0: 'rain', 1: 'snow', 2: 'fog', 3: 'glare', 4: 'clear' }, SIGHT = { 0: '0 m', 1: '1-50 m', 2: '50-100 m', 3: '100-150 m', 4: '150-300 m', 5: '300 m+' };
 function bytes(hex) { return typeof hex === 'string' && /^([0-9a-f]{2})*$/i.test(hex) ? hex.match(/../g) ? hex.match(/../g).map((b) => parseInt(b, 16)) : [] : null; }
 /** The gaps of a front / rear (8) or side (6) value: numbers, null for none (255); null when the bytes do not fit. */
-function gaps(hex, n) { const b = bytes(hex); return b && b.length >= n ? b.slice(0, n).map((v) => (v === NONE ? null : v)) : null; }
+// (1.4.42) 253 (nothing in range) and 254 (not measured) shown as none too, as 255
+function gaps(hex, n) { const b = bytes(hex); return b && b.length >= n ? b.slice(0, n).map((v) => (v >= 253 ? null : v)) : null; }
 /** The weather recognition's bytes: {weather: 'clear'|..|null, sight: '150-300 m'|..|null, intensity} or null. */
 function weatherOf(hex) { const b = bytes(hex); return b && b.length >= 3 ? { weather: WEATHER[b[1]] || null, sight: SIGHT[b[0]] || null, intensity: b[2] } : null; }
 const HEX_MAX = 48;   // bytes of each helper value in the warning recording
