@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const { settings } = require('../../apps/cluster_redline/policy');
+const D = require('../../apps/cluster_redline/display-config');
 const project = path.resolve(process.argv[2] || '');
 const stage = path.resolve(process.argv[3] || path.join(project, 'dist/cluster_redline'));
 if (!process.argv[2]) throw new Error('Pass the original idrive7-apps project path');
@@ -11,7 +12,8 @@ fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ shiftRpm: 620
 let frames = 0;
 const hu = headUnit(stage, { dataDir: dir, image: async () => { frames++; }, log: { info() {}, warn() {}, error() {} } });
 function effective() {
-    const raw = {}; hu.spec.settings.forEach((s) => { raw[s.key] = hu.settings.get(s.key); }); return settings(raw);
+    // (the drive-mode setup is kept outside app.json: read too)
+    const raw = {}; hu.spec.settings.map((s) => s.key).concat(['hudModeSetup', 'clusterModeSetup']).forEach((k) => { raw[k] = hu.settings.get(k); }); return settings(raw);
 }
 (async () => {
     try {
@@ -27,16 +29,21 @@ function effective() {
         assert.strictEqual(effective().gearPrefix, undefined); assert.strictEqual(effective().torqueScale, 500);
         assert.strictEqual(effective().sportClusterOutput,'redline');assert.strictEqual(effective().sportHudOutput,'stock');
         const chooseNext=()=>{hu.handlers.BTN_VALUE_UP();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();};
-        // Basic tab: auto start, app, settings per driver (1.3.13), door-open warning (1.3.19), then the vehicle preset
-        hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().engineProfile,'diesel');assert.strictEqual(effective().shiftRpm,4200);
+        // Basic tab: app, settings per driver, HUD lamps, then Vehicle preset (its own list since 1.3.x: engine profile, power
+        // unit, torque unit, shift rpm); the test pressed through the old flat list and had stopped reaching the engine profile
+        hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();chooseNext();assert.strictEqual(effective().engineProfile,'diesel');assert.strictEqual(effective().shiftRpm,4200);
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().powerUnit,'kW');
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().torqueUnit,'kgfm');
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().shiftRpm,2000);
-        hu.handlers.BTN_HUD();hu.handlers.BTN_VALUE_UP();hu.handlers.BTN_PREVIOUS();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().sportHudOutput,'redline');
-        hu.handlers.BTN_NAV();hu.handlers.BTN_VALUE_UP();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().navDisplayMode,'excludeSport');
-        hu.handlers.BTN_CLUSTER();hu.handlers.BTN_VALUE_UP();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().sportClusterOutput,'stock');
+        // the HUD and cluster tabs' first row is Drive-mode display (1.3.84; the Sport / All modes output rows before): its
+        // first button is Sport → Redline, the second Sport → stock
+        // (a screen's buttons exist once it has been drawn: wait for the frame, as a driver's press does)
+        const drawn=()=>new Promise((r)=>setTimeout(r,60));
+        hu.handlers.BTN_HUD();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_VALUE_UP();assert.strictEqual(D.modeSetup(effective(),'hud').sport.out,'redline');
+        hu.handlers.BTN_NAV();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().navDisplayMode,'excludeSport');
+        hu.handlers.BTN_CLUSTER();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(D.modeSetup(effective(),'cluster').sport.out,'stock');
         const saved=JSON.parse(fs.readFileSync(path.join(dir,'settings.json')));
-        for(const key of ['appEnabled','engineProfile','powerUnit','torqueUnit','shiftRpm','sportHudOutput','sportClusterOutput','navDisplayMode','hudAlertStyle','clusterAlertStyle'])assert.strictEqual(saved[key],hu.settings.get(key),'persisted '+key);
+        for(const key of ['appEnabled','engineProfile','powerUnit','torqueUnit','shiftRpm','hudModeSetup','clusterModeSetup','navDisplayMode','hudAlertStyle','clusterAlertStyle'])assert.strictEqual(saved[key],hu.settings.get(key),'persisted '+key);
         assert.strictEqual(saved._outputsV,1);
         assert(!hu.spec.settings.some(s => ['gearPrefix','redlineRpm','maxRpm','torqueScale','powerScale','autoSport','frameRate'].includes(s.key)));
         console.log('PASS: actual bilingual-ready entry/UI, legacy OFF and fixed 20fps migration, preset reset, four tabs and persisted per-display/NAV choices');

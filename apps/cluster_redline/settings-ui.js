@@ -532,15 +532,21 @@ class SettingsPage{
  }
  // The car's turn signal input, for checking in the car: subscription, notifications received, last direction.
  turnStatus(){
+  // (1.4.22, the user: the turn signal shows on no other body) what the car's light module gives, for checking another car:
+  // the subscription, whether the car offers it, the error, and the value as received (what to read it from)
   const head=tr('Turn signal input'),s=this.liveState&&this.liveState.turnSignal;if(!s)return [head,tr('waiting for the background app')];
-  if(s.state==='not_installed')return [head,tr('not installed (reinstall from the Store)')];
-  if(s.state==='error')return [head,tr('subscription error')];
-  if(!s.received){const b=this.liveState&&this.liveState.blindSpot;return [head,tr('no value from the car yet')+(b&&b.on?' · '+tr('Blind spot')+' '+(b.refused?tr('not supported by this car'):b.good?tr('received')+' '+b.good:b.reading?tr('reading'):tr('engine off')):'')];}
-  const dir={off:'Off',left:'Left',right:'Right',both:'Both (hazards)'}[s.indicator]||String(s.indicator);
+  if(s.state==='not_installed')return [head+': '+tr('not installed (reinstall from the Store)'),tr('No light module (de.bmw.body.Light) in this car\'s software')];
+  if(s.state==='error')return [head+': '+tr('subscription error'),s.error||''];
+  const offered=s.available===true?tr('offered by the car'):s.available===false?tr('not offered by the car'):tr('not yet known');
   const b=this.liveState&&this.liveState.blindSpot,side=v=>v===2?tr('warning'):v===1?tr('car'):'-';
   const blind=!b||!b.on?'':' · '+tr('Blind spot')+' '+(b.refused?tr('not supported by this car'):b.good?side(b.left)+' / '+side(b.right):b.reading?tr('reading'):tr('engine off'));
-  return [head+': '+tr('received')+' '+s.received,tr(dir)+(s.drawnIn?' · '+tr(s.drawnIn==='redline-hud'?'in the Redline HUD':'overlay'):'')+blind];
+  if(!s.received)return [head+': '+tr('no value from the car yet')+' · '+offered,blind?blind.slice(3):''];
+  const dir={off:'Off',left:'Left',right:'Right',both:'Both (hazards)'}[s.indicator]||String(s.indicator);
+  // (the two known fields' names shortened; any other name as it came)
+  const raw=String(s.raw||'').replace(/"/g,'').replace(/controlIndicateDirection/g,'control').replace(/activeFunctionIndicateDirection/g,'active');
+  return [head+': '+tr('received')+' '+s.received+' · '+tr(dir)+(s.drawnIn?' · '+tr(s.drawnIn==='redline-hud'?'in the Redline HUD':'overlay'):'')+blind,tr('Value')+' '+(raw.length>68?raw.slice(0,67)+'…':raw)];
  }
+
  // Following the BC button (1.3.40): on / off, the head unit's list, where the next drive starts, the check; then the
  // stock BC pages in the order a press goes through them, each with what the Redline cluster shows there (Set screen:
  // its auxiliary values, then its design), Waze / the stock map, no change, or left out; the page in step marked, and
@@ -922,7 +928,8 @@ class SettingsPage{
   // the blind spot warning (the door mirror lamps, read from the car while the engine runs); its signs are placed in
   // the same Position / size as the arrows, as parts of their own
   [['on','Blind spot warning on'],['off','Blind spot warning off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),820+i*366,392,352,48,()=>set('hudTurnBlindSpot',o[0]),cfg.hudTurnBlindSpot===o[0],'blind-'+o[0]));
-  this.turnStatus().forEach((line,i)=>cv.text(line,804,474+i*28,20,'#8d97a4',{literal:true}));
+  // (1.4.22) on the left, clear of Back: the second line is the value as received
+  this.turnStatus().forEach((line,i)=>cv.text(line,100,456+i*28,19,i?'#ffad45':'#8d97a4',{literal:true}));
   // (1.3.109) Position / size: Basic → HUD position / size → HUD features
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
