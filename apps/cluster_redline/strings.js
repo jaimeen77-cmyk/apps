@@ -14,7 +14,7 @@ const KO={
  'HUD grid':'HUD 격자 띄우기',
  'Stock HUD uncovered with ACC':'ACC 켜지면 순정 가리기 해제',
  'Traffic light':'신호등','Green light alert':'초록불 출발 알림','Go':'출발','List':'목록','no light':'신호등 없음','nothing received yet':'아직 받은 값 없음','Red':'빨강','Yellow':'노랑',
- 'The colour the front camera sees (lead-car helper 0.10.0); no arrows.':'앞 카메라가 본 신호 색을 표시합니다(앞차 도우미 0.10.0). 화살표 신호는 인식하지 않습니다.',
+ 'The colour the front camera sees (lead-car helper 0.10.0), and the left-turn arrow on cars that send it.':'앞 카메라가 본 신호 색과, 카메라가 알려 주는 차에서는 좌회전 화살표를 표시합니다(앞차 도우미 0.10.0).',
  'Stopped at red, it turns green and the car has not moved: Go.':'빨간불에 서 있다가 초록불로 바뀌었는데 출발하지 않으면 "출발"을 띄웁니다.',
  'A light ahead from the public list shows grey with its distance.':'카메라가 못 보면 공공데이터 신호등 목록의 앞 신호등을 회색과 거리로 표시합니다.',
  'Position / size: Basic → HUD position / size → HUD features.':'위치·크기: 기본설정 → HUD 위치·크기 → HUD 기능 표시',
