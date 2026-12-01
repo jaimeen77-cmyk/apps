@@ -24,5 +24,14 @@ e.line('ok');e.line('av 0x3550 1 1');['0a0b','0a0b','0c0d'].forEach(h=>e.line('e
 const t=e.text();assert(/SideProtectionInfo  0x3550  v2  instances 1,2  offered \{"1":true\}/.test(t)&&/0x3550 0x8001 SideProtectionInfo\.sideDistanceLeft: 3 last 0c0d/.test(t)&&/2x 0a0b/.test(t)&&/1x 0c0d/.test(t),t);
 // no catalog, no app descriptions: nothing, said so
 const none=new Explore(path.join(tmp,'nope.json'),path.join(tmp,'nothing'));assert.deepStrictEqual(none.start(),[]);assert(/no catalog, 0 interfaces, 0 matching/.test(none.text()));
+// (0.11.5) the user's catalog: 30 parking interfaces sorted before FASuS, whose side protection came after the first 16
+{const big={list:[]};for(let i=0;i<30;i++)big.list.push({name:'de.bmw.dass.parking.Aaa'+String(i).padStart(2,'0'),serviceId:0x3100+i,version:{major:1},fields:{x:{event:{id:0x8001,groups:[1]}}}});
+ const fasus={name:'de.bmw.infotainment.fasus.FASuS',serviceId:0xb50e,version:{major:1},instances:{'1':1},fields:{statusDistanceSideProtectionLeft:{event:{id:0x8022,groups:[1]}},statusDistanceSideProtectionRight:{event:{id:0x8023,groups:[1]}},statusPDCDistanceRear2:{event:{id:0x8027,groups:[1]}},parkingSystemActivation3:{}}};
+ for(let i=0;i<25;i++)fasus.fields['other'+i]={event:{id:0x8100+i,groups:[1]}};big.list.push(fasus);
+ big.list.push({name:'de.bmw.infotainment.telematic.usso.USSO',serviceId:0xfa03,version:{major:1},fields:{loggedIn:{event:{id:0x8004,groups:[4]}}}});
+ const f2=path.join(tmp,'big.json');fs.writeFileSync(f2,JSON.stringify(big));const x=new Explore(f2,path.join(tmp,'none')),sp=x.start();
+ assert.deepStrictEqual(sp.slice(0,3),['0xb50e:1:1:1:0x8022:f','0xb50e:1:1:1:0x8023:f','0xb50e:1:1:1:0x8027:f'],'the side members first: '+sp.slice(0,4));
+ assert(!sp.some(v=>/^0xb50e:1:1:1:0x81/.test(v)),'not the large interface\'s other members');assert(!x.found.list.some(f=>/USSO/.test(f.name)),'not USSO (uss dropped)');
+ assert(x.subscribed.includes('de.bmw.infotainment.fasus.FASuS'));assert(/\(not subscribed\) de\.bmw\.dass\.parking\.Aaa/.test(x.text()),'the ones past 24 said so');}
 fs.rmSync(tmp,{recursive:true,force:true});
 console.log('PASS: redline-lead 0.11.3 explore: the parking interfaces of the catalog found (by name or member, nested), subscribed on their instances read only, their values with the different ones in probe.txt');
