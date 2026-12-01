@@ -571,7 +571,31 @@ function drawGg(cv,f,h){
  if(want(f,'speed')){if(cv.reserve)cv.reserve(120,280,212,56);if(isNum(f.speed))cv.text(f.speed+' km/h',226,318,48,DM,{align:'center',font:'num',literal:true});}
  if(want(f,'rpm'))cv.text(rpmText(d)+' rpm',950,390,62,DM,{align:'center',font:'num',literal:true});
 }
-const DRAW={vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
+// Compass (1.4.20, the user): a heading tape across the top (N red; the 45 degree names, every 15 degrees a number, fading
+// towards its ends), the heading under a pointer in a box (245° SW), the readouts in a row under it. The heading is the GPS
+// track (compass-heading.js): '--' until the car has moved, the last one dimmed while it stands.
+// (Korean: 북, 북동 ... as the Korean app's other words; English N, NE ...)
+const DIRS=['N','NE','E','SE','S','SW','W','NW'],DIRS_KO=['북','북동','동','남동','남','남서','서','북서'],dirs=()=>language()==='ko'?DIRS_KO:DIRS,dirName=d=>dirs()[Math.round((((d%360)+360)%360)/45)%8];
+function drawCompass(cv,f){
+ const hud=f.display!=='cluster',cx=544,T='#f4f7fb',DM=hud?'#b4bfcc':'#8d97a4',A='#ff7a2a',RED='#ff4a3a',TK=hud?'#dfe6ee':'#c8d2df';
+ const hd=f.heading||{},deg=isNum(hd.deg)?((hd.deg%360)+360)%360:null,dim=deg===null||!!hd.stale;
+ if(want(f,'compass')){const y0=150,span=120,pxd=920/span,H0=deg===null?0:deg;if(cv.reserve)cv.reserve(cx-470,40,940,120);
+  cv.line(cx-460,y0,cx+460,y0,2,fade(DM,0.5));
+  for(let dd=Math.ceil((H0-span/2)/5)*5;dd<=H0+span/2;dd+=5){const x=cx+(dd-H0)*pxd,a=(1-Math.abs(dd-H0)/(span/2)*0.75)*(dim?0.5:1),v=((dd%360)+360)%360,major=v%15===0;
+   cv.line(x,y0,x,y0-(major?30:14),major?5:3,fade(TK,a));
+   if(v%45===0){const n=dirs()[v/45];cv.text(n,x,y0-44,v%90?44:56,fade(v===0?RED:T,a),{align:'center',font:'bold',literal:true});}
+   else if(major)cv.text(String(v),x,y0-44,34,fade(DM,a),{align:'center',font:'num',literal:true});}}
+ if(want(f,'heading')){const bw=360,bh=112,bx=cx-bw/2,by=190;if(cv.reserve)cv.reserve(bx-6,156,bw+12,bh+40);
+  cv.quad([[cx-22,186],[cx+22,186],[cx,160],[cx,160]],A);
+  cv.fillRect(bx,by,bw,bh,fade('#ffffff',hud?0.08:0.05));[[bx,by,bx+bw,by],[bx+bw,by,bx+bw,by+bh],[bx+bw,by+bh,bx,by+bh],[bx,by+bh,bx,by]].forEach(l=>cv.line(l[0],l[1],l[2],l[3],4,A));
+  if(deg===null)cv.text('--',cx,by+86,84,fade(T,0.6),{align:'center',font:'num',literal:true});
+  else{cv.text(Math.round(deg)%360+'°',cx-40,by+86,84,fade(T,dim?0.55:1),{align:'center',font:'num',literal:true});cv.text(dirName(deg),cx+118,by+84,56,fade(A,dim?0.55:1),{align:'center',font:'bold',literal:true});}}
+ const list=f.readouts||[],n=Math.min(4,list.length);
+ for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const x=cx+(i-(n-1)/2)*(n>3?230:260);
+  cv.text(it.label,x,362,40,DM,{align:'center',font:'bold',literal:true});
+  cv.text(it.value,x,438,72,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T,{align:'center',font:'bold',literal:true});}
+}
+const DRAW={compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
-module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S};
+module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};

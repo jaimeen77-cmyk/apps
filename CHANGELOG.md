@@ -2,7 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.4.20 (our car's turn signal in the lane picture)
+## Cluster Redline 1.4.20 (a Compass layout; our car's turn signal in the lane picture)
+
+- **New layout: Compass** (the user; cluster and HUD, 25 and 21 designs). A heading tape across the top as on a fighter's HUD (north in red, the compass points every 45°, a number every 15°, fading towards the ends), the heading under an orange pointer in a box (`245° 남서` / `245° SW`) and the four readouts under it. No rpm or shift alert. Position / size has the tape, the heading and each readout as elements of their own.
+  - The heading is the GPS track: from the car's map-matched position that the lead-car helper (redline-lead) already sends for the speed cameras and traffic lights, asked for only while the layout is up (no helper update). Known once the car has moved about 12 m (`--` before); the last one dimmed while the car stands; dropped after 30 minutes. The layout editor's preview shows a sample heading before the car has moved.
+  - Korean: the compass points as 북, 북동, 동 … (English N, NE, E …) (test: compass).
 
 - **HUD lane picture: our car shows its turn signal** (the user). With the turn signal on, the car's rear lamp on that side flashes amber, with a glow out past the car's side so it reads at the HUD's size; both lamps with the hazards. It flashes with the car's own flasher (the HUD turn signals' timing) and is drawn again only on each flash. Needs the turn signal input (HUD lamps → turn signals: 깜빡이 신호 received) (test: lane-turn).
 
