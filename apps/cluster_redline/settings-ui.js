@@ -852,7 +852,7 @@ class SettingsPage{
   const pd=this.liveState&&this.liveState.parkDistance,h=pd&&pd.helper;if(!h)return '';
   const head=' · '+tr('root')+': ';if(h.child==='old_helper')return head+tr('helper 0.11.0 needed');
   // (1.4.31) decoded as the car's descriptions lay them out: the gaps (left half | right half, - none), the weather
-  const v=h.values&&h.values[field];if(v&&v.n){const PD=require('./park-distance'),n=/Flank/.test(field)?6:/DistanceNotificationPDC2$/.test(field)?8:0;
+  const v=h.values&&h.values[field];if(v&&v.n){const PD=require('./park-distance'),n=/Flank|SideProtection/.test(field)?6:/DistanceNotificationPDC2$/.test(field)?8:0;
    if(n){const g=PD.gaps(v.hex,n);if(g){const s=g.map(x=>x===null?'-':String(x));return head+v.n+' · '+(n===8?s.slice(0,4).join(' ')+' | '+s.slice(4).join(' '):s.join(' '));}}
    if(field==='RecognitionWeather'){const w=PD.weatherOf(v.hex);if(w)return head+v.n+' · '+tr(w.weather?'weather '+w.weather:'weather unknown')+' · '+tr('sight')+' '+(w.sight||tr('unknown'))+' · '+tr('intensity')+' '+w.intensity;}
    return head+v.n+' · '+(v.hex.length>40?v.hex.slice(0,40)+'…':v.hex||tr('empty'));}
@@ -876,7 +876,7 @@ class SettingsPage{
   const v=(f,l)=>l+this.probeValue(f,true).replace(/^ · [^:]*: /,' ');
   const sv=[];(pd.helper.specs||[]).forEach(x=>{const q=x.split('=')[1].split(':'),k=q[0]+'/'+Number(q[1]);if(sv.indexOf(k)<0)sv.push(k);});
   const offer=sv.map(k=>k+' '+(pd.helper.avail&&pd.helper.avail[k]===true?tr('offered by the car'):pd.helper.avail&&pd.helper.avail[k]===false?tr('not offered by the car'):'?')).join(' · ');
-  return tr('Park distance')+' '+tr('root')+': '+(offer?offer+' · ':'')+[v('FrontDistanceNotificationPDC2',tr('front')),v('distanceNotificationFlankProtectionLeft',tr('left')),v('distanceNotificationFlankProtectionRight',tr('right')),v('statusFunctionActivePDC','PDC')].join(' · ');
+  return tr('Park distance')+' '+tr('root')+': '+(offer?offer+' · ':'')+[v('FrontDistanceNotificationPDC2',tr('front')),v('statusDistanceSideProtectionLeft',tr('left')),v('statusDistanceSideProtectionRight',tr('right')),v('statusFunctionActivePDC','PDC')].join(' · ');
  }
  drawQrLogs(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],rl=x&&x.roadLog||{};

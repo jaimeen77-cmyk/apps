@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.42 · redline-lead 0.11.6 (the side distances recorded, for the cut-in warnings)
+
+- **The user: the side distances, now readable, could make the cut-in and pedestrian / cyclist warnings more accurate.** They are the parking ultrasonic sensors' side protection (FASuS `statusDistanceSideProtectionLeft` / `Right`): short range (about 1–1.5 m) and probably only at low speed. So first a value check: when do they come while driving, and do they see a car cutting in before the camera does?
+- **Helper 0.11.6:** the probe reads them. Their numbers come from the car's catalog as found on the user's car (0x8022 / 0x8023, event group 1), since the apps' FASuS descriptions do not have them. A description that has them still wins.
+- **App 1.4.42:**
+  - Each frame of the warning recording carries them: `sp: [left, right]`, 6 sectors each as sent, beside the speed `v`.
+  - The QR log screen's 주차 센서 루트 line shows them as left / right (253 / 254 as `-`).
+- 1.4.42 asks for the helper 0.11.6, so it comes with the app.
+- To check: with the warning recording on, drive in slow traffic. If a car cuts in, press **Save a miss** (tests: park-distance).
+
 ## Cluster Redline 1.4.41 (alert sounds; Lane lines holds the headway and the cut-in warnings)
 
 - **Alert sounds** (Basic → HUD lamps → Alert sounds). Each warning has a sound with **On / Off / Listen**, using the car's own chimes chosen by the user:

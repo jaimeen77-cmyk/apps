@@ -70,6 +70,10 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.11.6: the probe also reads FASuS's side protection (`statusDistanceSideProtectionLeft` / `Right`, 0xb50e
+  0x8022 / 0x8023, event group 1) for Cluster Redline 1.4.42's warning recording (the cut-in warnings). The apps'
+  FASuS descriptions do not have these fields, so their numbers come from `KNOWN` in probe.js (the car's catalog as the
+  explore found it); a description that has them wins.
 - 0.11.3: `explore.js`, to find the side distances (PDCFunctions not offered on the user's car, its PDC showing side
   alarms): while the probe runs, the parking interfaces of the car's catalog (`/etc/oap/someip/someip-interfaces.json`)
   and of the apps' descriptions, by name or member, are subscribed read only on their instances (at most 16 interfaces,
