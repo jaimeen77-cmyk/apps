@@ -2,6 +2,30 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.32 (the HUD weather badge)
+
+- **HUD features → Weather** (the user: the weather as a feature, only a small box): Off (default) / Always / When it changes.
+- A small box on the HUD shows the car's weather recognition and the outside temperature: an icon, the weather (clear, rain, snow, fog, glare; rain and snow with their intensity) and the temperature.
+- When it changes: only for 8 s when it turns to rain, snow, fog or glare ("비 시작" / "Rain starts", a coloured frame). The same look shows for that moment with Always too.
+- A weather counts once it has held 3 s, so a moment's glare at a tunnel's end is not taken. Nothing shows when no value came for 15 s or the camera says unknown.
+- It comes from the lead-car helper (0.11.2), as root: the car does not give it to the app. The app's own value is taken too if a car does.
+- Right of the traffic light by default, with its own Position / size in HUD features. Hidden like the other HUD parts while the stock ACC shows over it.
+- The Weather screen shows what the camera says now (test: weather-hud).
+
+## Cluster Redline 1.4.31 (the park distance's event group fixed; the weather read) · redline-lead 0.11.2
+
+- **From the user's probe.txt (R gear, PDC beeping):**
+  - The car offers the park distance (0x3532) to root on instance 1.
+  - It never came because the helper asked for it in the wrong event group. The car's descriptions give the group as `"event": {"id": 32772, "groups": [2]}`. The helper did not know "groups" and took the id's low part instead: 4 for the rear, 3 for the front, where both are in 2.
+  - The weather got 1 that way too, which happened to be right.
+  - 0.11.2 reads "groups".
+- **PDCFunctions (0x300e)** (whether PDC is on, the sides) is not offered to root on any instance on that car. It is still asked for.
+- **The values decoded** on the QR log screen, by the layouts in the car's descriptions:
+  - front and rear: 8 gaps to a barrier, sectors 1-4 left half and 1-4 right half (255 = none, shown as -);
+  - the sides: 6 each;
+  - the weather recognition: the sight range, the weather (rain, snow, fog, glare, clear) and its intensity. The user's `ff 04 00` reads clear, sight unknown, intensity 0.
+- The gaps' unit is read from the next drive (test: park-distance).
+
 ## Cluster Redline 1.4.30 (why the park distance does not come) · redline-lead 0.11.1
 
 - **From the user's car (1.4.29):** the weather recognition comes as root (400 values, `ff 04 00`), so the helper's probe works. The park distance does not come, with PDC on and beeping while reversing; the app is refused it too.

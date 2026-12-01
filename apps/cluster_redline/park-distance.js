@@ -11,6 +11,16 @@
 const { WeatherRecognition: RawValue } = require('./weather-recognition');
 const IFACE = 'de.bmw.dass.ParkDistanceInformation', FIELDS = ['RearDistanceNotificationPDC2', 'FrontDistanceNotificationPDC2'];
 const ACTIVE_IFACE = 'de.bmw.dass.parking.PDCFunctions', ACTIVE_FIELD = 'statusFunctionActivePDC', SIDE_FIELDS = ['distanceNotificationFlankProtectionLeft', 'distanceNotificationFlankProtectionRight'];
+// (1.4.31) the layouts, from the car's own descriptions (the user's probe.txt, 2026-12-01): the front and rear each 8 UInt8
+// gaps to a barrier, sectors 1-4 left half then 1-4 right half (255 = none); a side 6 UInt8 (flank protection 1-6);
+// the weather recognition rangeOfSightCamera (enum), statusWeatherCamera (RAIN 0, SNOW 1, FOG 2, GLARE 3, CLEAR 4,
+// UNKNOWN 255) and its intensity (UInt8). What a gap's unit is (cm?) is read from the next drive.
+const NONE = 255, WEATHER = { 0: 'rain', 1: 'snow', 2: 'fog', 3: 'glare', 4: 'clear' }, SIGHT = { 0: '0 m', 1: '1-50 m', 2: '50-100 m', 3: '100-150 m', 4: '150-300 m', 5: '300 m+' };
+function bytes(hex) { return typeof hex === 'string' && /^([0-9a-f]{2})*$/i.test(hex) ? hex.match(/../g) ? hex.match(/../g).map((b) => parseInt(b, 16)) : [] : null; }
+/** The gaps of a front / rear (8) or side (6) value: numbers, null for none (255); null when the bytes do not fit. */
+function gaps(hex, n) { const b = bytes(hex); return b && b.length >= n ? b.slice(0, n).map((v) => (v === NONE ? null : v)) : null; }
+/** The weather recognition's bytes: {weather: 'clear'|..|null, sight: '150-300 m'|..|null, intensity} or null. */
+function weatherOf(hex) { const b = bytes(hex); return b && b.length >= 3 ? { weather: WEATHER[b[1]] || null, sight: SIGHT[b[0]] || null, intensity: b[2] } : null; }
 const HEX_MAX = 48;   // bytes of each helper value in the warning recording
 class ParkDistance {
     constructor() { this.rear = new RawValue(); this.front = new RawValue(); this.active = new RawValue(); this.left = new RawValue(); this.right = new RawValue(); this.state = 'not_installed'; this.activeState = 'not_installed'; this.sub = null; this.activeSub = null; this.error = null; }
@@ -31,4 +41,4 @@ class ParkDistance {
         return out.some((x, i) => i > 0 && i !== 6 && x !== null) ? out : null;
     }
 }
-module.exports = { ParkDistance, IFACE, FIELDS, ACTIVE_IFACE, ACTIVE_FIELD, SIDE_FIELDS };
+module.exports = { ParkDistance, IFACE, FIELDS, ACTIVE_IFACE, ACTIVE_FIELD, SIDE_FIELDS, gaps, weatherOf };
