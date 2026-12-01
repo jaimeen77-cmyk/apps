@@ -106,7 +106,7 @@ async function checkSettingsEntry(file, id, version) {
         assert(catalog.components.filter((c) => c.kind === 'app').every((c) => c.script.node === 'tools/store-build.js' && !c.script.network));
         for (const id of ['cluster_redline', 'cluster_redline_en']) {
             assert.strictEqual(catalog.components.find((c) => c.id === id).requires['cluster-render'], '0.4.0');
-            assert.strictEqual(catalog.components.find((c) => c.id === id).requires['redline-lead'], '0.11.2');
+            assert.strictEqual(catalog.components.find((c) => c.id === id).requires['redline-lead'], JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../native/redline-lead/component.json'), 'utf8')).version, 'Cluster Redline asks for the helper as released, so the Store brings it along with the app');
         }
     }
     const identities = new Set();

@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Store: Cluster Redline asks for the lead-car helper 0.11.4
+
+- **The user: the helper did not update with the app; it had to be updated on its own.** The Store updates a component with the app only when the installed one is older than what the app asks for. The helper went to 0.11.3 and 0.11.4, but Cluster Redline still asked for 0.11.2, so the Store left it.
+- Both Cluster Redline entries (Korean, English) now ask for redline-lead **0.11.4**, so installing or updating the app brings the helper along. From now on the app's requirement goes up with each helper release it needs (test: store).
+
 ## Cluster Redline 1.4.34 · redline-lead 0.11.4 (HUD · give way to ACC on another car)
 
 - **Fixed (a user's car; HUD · give way to ACC hid the HUD parts with the ACC off).** That car sends the ACC display's bytes as `00 40 00` with the ACC off and `13 40 80` with it on. The second byte is set with the ACC off too, and the helper counted any byte not 0 as on, so the ACC looked on all the time.
