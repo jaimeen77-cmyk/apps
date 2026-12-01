@@ -145,7 +145,7 @@ function vector(cv,x,y,s){
 }
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();}
- config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gongTestAt','gongListAt','gongTestId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -164,6 +164,8 @@ class SettingsPage{
   // a BC page's last step, Position / size: leaving it keeps the page's setup, positions and sizes too (1.3.41)
   if(this.bcEdit&&this.open==='layout'&&!this.layoutKind){this.setPreview(false);this.placeDisplay=null;this.bcSave();return;}
   // (1.3.109) from a Position / size screen back to its menu; from the menu back to Basic (the preview ends)
+  // (1.4.37) the sound test back to Settings per driver
+  if(this.open==='gong'){this.open='driver';this.choice=0;this.changed();return;}
   // (1.4.32) and to the Weather screen
   if(this.placeDisplay&&this.open==='layout'&&this.weatherReturn){this.weatherReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='weather';this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'&&this.accReturn){this.accReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='accHud';this.choice=0;this.setPreview(false);this.changed();return;}
@@ -353,6 +355,7 @@ class SettingsPage{
   else if(this.open==='launch')this.drawLaunch(cv,cfg,targets);
   else if(this.open==='light')this.drawLight(cv,cfg,targets);
   else if(this.open==='weather')this.drawWeather(cv,cfg,targets);
+  else if(this.open==='gong')this.drawGong(cv,cfg,targets);
   else if(this.open==='accHud')this.drawAccHud(cv,cfg,targets);
   else if(this.open==='laneLines')this.drawLaneLines(cv,cfg,targets);
   else if(this.open==='modes')this.drawModes(cv,cfg,targets);
@@ -963,6 +966,27 @@ class SettingsPage{
   });
   cv.text(tr('The greeting and the goodbye need settings per driver on. On the HUD and the cluster, 5 s.'),100,420,20,'#91a1b6',{literal:true});
   cv.text(this.driverValue(),100,470,22,'#c1cddd',{literal:true});
+  // (1.4.37) the car's gong player: a test before a sound comes with the greeting
+  this.button(cv,local,tr('Sound test'),820,448,352,64,()=>{this.open='gong';this.choice=0;this.changed();},false,'driver-gong');
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // (1.4.37) The sound test (gong.js): the car's gong player, its sample sets and methods as the car describes them, a
+ // gong's number (- / +) and Play (only standing still), what was sent and what came back
+ drawGong(cv,cfg,targets){
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},g=this.liveState&&this.liveState.gong,n=cfg.gongTestId||0;
+  cv.text(tr('Sound test'),100,126,32,'#ef4050',{literal:true});
+  const st=!g?tr('waiting for the background app'):g.state==='not_installed'?tr("not in this car's software"):g.state==='error'?tr('error')+' · '+(g.error||''):g.state==='ready'?tr('Gong player')+' · '+(g.available===true?tr('offered by the car'):g.available===false?tr('not offered by the car'):tr('not yet known')):tr('connecting');
+  const cutl=(t,k)=>{t=String(t||'-');return t.length>k?t.slice(0,k)+'…':t;};
+  const lines=[[st,'#ffad45'],[tr('Methods')+': '+(g&&g.methods&&g.methods.length?g.methods.join(', '):'-'),'#c1cddd'],['requestGong: '+cutl(g&&g.request,130),'#91a1b6'],
+   [tr('Sounds')+': '+(g&&g.listError?tr('error')+' · '+g.listError:cutl(g&&g.sets,130)),'#c1cddd'],[tr('Sent')+': '+cutl(g&&g.sent,60)+' · '+tr('Result')+': '+cutl(g&&g.result,70),'#ffad45'],
+   [tr('From the car')+': '+cutl(g&&g.events&&g.events[0],130),'#91a1b6']];
+  lines.forEach((l,i)=>cv.text(l[0],100,182+i*30,18,l[1],{literal:true}));
+  cv.text(tr('Number')+' '+n,100,410,28,'#f3f5f7',{literal:true});
+  this.button(cv,local,'−',300,372,96,60,()=>set('gongTestId',Math.max(0,n-1)),false,'gong-minus');
+  this.button(cv,local,'+',408,372,96,60,()=>set('gongTestId',Math.min(255,n+1)),false,'gong-plus');
+  this.button(cv,local,tr('Play'),84,448,300,64,()=>set('gongTestAt',Date.now()),false,'gong-play');
+  this.button(cv,local,tr('List again'),400,448,300,64,()=>set('gongListAt',Date.now()),false,'gong-list');
+  cv.text(tr('Only standing still. It asks the car to play one of its own sounds.'),540,410,18,'#91a1b6',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The door-open warning: on / off, what it does, and Position / size of its HUD picture.
