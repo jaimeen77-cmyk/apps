@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.19 user guide
+# Cluster Redline 1.4.20 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.4.19** at the top right means it is done.
+4. Open the app: **v1.4.20** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -88,7 +88,7 @@ Now switch the drive mode to Sport and the Redline screen shows on the cluster.
 | Item | What it does |
 |---|---|
 | **Lead-car headway** | Off (default) / Simple (time gap + distance) / Detailed (+ closing speed). The time gap to the car ahead, small between the HUD's turn arrows: under 1.0 s red, 1.0–1.5 s orange, 1.5 s and more teal. Below 12 km/h the distance takes the big place. The **lead car departure alert** and the **distance correction** are on this screen too. See [Lead-car headway](#lead-car-headway). |
-| **Lane lines** | Off (default) / On. The lines either side of your lane, and the car ahead, as the front camera sees them, drawn in perspective above the headway badge. See [Lane lines](#lane-lines). |
+| **Lane lines** | Off (default) / On. With the turn signal on, our car in the picture flashes its rear lamp on that side in amber (both with the hazards). The lines either side of your lane, and the car ahead, as the front camera sees them, drawn in perspective above the headway badge. See [Lane lines](#lane-lines). |
 | **Turn signals on HUD** | On / Off (default). When the indicators or the hazards flash, HUD arrows flash with the car's rhythm (about 0.64 s). Shape (arrow · `<<< >>>` · `< >`), colour (green, blue, orange) and position / size. Also over the stock HUD. The same screen has the **blind spot warning** (when a door mirror's warning lamp lights, a top view under that side's arrow; red with that indicator on). The blind spot warning uses frequent diagnostic reads, so it is off by default. |
 | **Door-open warning** | On (default) / Off. With a door, the bonnet or the boot open, a top view of the car shows in the middle of the HUD with the open parts in red. Also while parked; gone when all are shut. It has its own position / size. |
 
@@ -188,7 +188,7 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 
 ![HUD design](../screenshots/cluster_redline/manual/t1-hud-design-en.jpg)
 
-- The first two, **Jam top alert bar / Jam circle alert**, are this app's own designs; the rest are the Redline app layouts (18 on the HUD, 20 designs in all). Pictures: [10. All designs](#hud-20). Each tile says **Gauge support** or **Text only** at its top right.
+- The first two, **Jam top alert bar / Jam circle alert**, are this app's own designs; the rest are the Redline app layouts (19 on the HUD, 21 designs in all). Pictures: [10. All designs](#hud-20). Each tile says **Gauge support** or **Text only** at its top right.
 - After a design you choose the **auxiliary information**: **Gauges** (up to 2) / **Text** (up to 4) / **No auxiliary information**. They are placed in the order you press them, and saved only with **OK**.
 
 | Auxiliary information | What it is |
@@ -250,7 +250,7 @@ The same menus as the HUD tab; the cluster and the HUD have **separate** outputs
 
 ![Cluster design](../screenshots/cluster_redline/manual/t2-cluster-design-en.jpg)
 
-The cluster has **24 designs** (pictures: [10. All designs](#cluster-24)): Jam top alert bar, Jam circle alert and 22 Redline app layouts (Standard, 80s digital dash, VFD glow, Vector arcade, Arc (F80 M3/M4), Ramp (G80 M3/M4), Dial (E60 M5), M shift lights, Data logger, Analog needle, G-force + RPM rings, Mode ribbon, Hexagon, Sport dial, Classic dial, Luxury arc, Tyres & trip, Calm clock, Retro VU meters, Navigation focus, G-G trail, **Animation**). Animation is always last.
+The cluster has **25 designs** (pictures: [10. All designs](#cluster-25)): Jam top alert bar, Jam circle alert and 23 Redline app layouts (Standard, 80s digital dash, VFD glow, Vector arcade, Arc (F80 M3/M4), Ramp (G80 M3/M4), Dial (E60 M5), M shift lights, Data logger, Analog needle, G-force + RPM rings, Mode ribbon, Hexagon, Sport dial, Classic dial, Luxury arc, Tyres & trip, Calm clock, Retro VU meters, Navigation focus, G-G trail, Compass, **Animation**). Animation is always last.
 
 **Calm clock** (1.3.71, cluster and HUD): the time big and thin with its date, up to four readouts in quiet figures under it (the auxiliary items chosen), the gear, speed and drive mode small at the top. The rpm stays out of sight until 1,500 rpm before the shift point, then a thin bar fills above the clock. **Cool / warm** colours on the Auxiliary information screen. The clock and the speed are Position / size parts of their own.
 
@@ -259,6 +259,8 @@ The cluster has **24 designs** (pictures: [10. All designs](#cluster-24)): Jam t
 **Navigation focus** (1.3.72, cluster): the turn big in the middle, its distance and description (highway exits and entries named), the lanes and the turn after it; a small rpm ring on the left, gear and speed on the right. Without guidance the speed takes the middle. It uses the HUD's guidance and follows the Navigation display setting.
 
 **G-G trail** (1.3.72, cluster and HUD): the sideways and forward G of the last 2.5 s as a fading tail over rings at 0.4 / 0.8 / 1.2 G, this drive's highest left, right and braking G, and the G now; an rpm ring around it, gear and speed on the left.
+
+**Compass** (1.4.20, cluster and HUD): a heading tape across the top (north in red, the compass points every 45°, a number every 15°), the heading under an orange pointer in a box (e.g. `245° SW`) and the four readouts under it. The heading is the GPS track from the positions the lead-car helper (`redline-lead`) sends: known once the car has moved about 12 m (`--` before), the last one dimmed while the car stands. No rpm or shift alert. Position / size moves and sizes the tape, the heading and the readouts on their own.
 
 | Four text values | Two gauges |
 |---|---|
@@ -453,7 +455,7 @@ Save the current settings (design, auxiliary information, position / size, navig
 
 Every design you can choose in 1.3.92, drawn by the actual package with example data (4,600 rpm, 3rd gear, four text values: boost, torque, oil temperature, outside). They change with the auxiliary information and position / size.
 
-### Cluster (24)
+### Cluster (25)
 
 Sport dial, Classic dial, Tyres & trip, Retro VU meters and Navigation focus are cluster only (too detailed for the HUD). Animation is the M3 picture shown without your own GIFs.
 
@@ -466,9 +468,10 @@ Sport dial, Classic dial, Tyres & trip, Retro VU meters and Navigation focus are
 | ![G-force + RPM rings](../screenshots/cluster_redline/designs/cluster-rl-rings-en.jpg)<br>13. **G-force + RPM rings** | ![Mode ribbon](../screenshots/cluster_redline/designs/cluster-rl-ribbon-en.jpg)<br>14. **Mode ribbon** | ![Hexagon](../screenshots/cluster_redline/designs/cluster-rl-hexagon-en.jpg)<br>15. **Hexagon** |
 | ![Sport dial](../screenshots/cluster_redline/designs/cluster-rl-sportdial-en.jpg)<br>16. **Sport dial** | ![Classic dial](../screenshots/cluster_redline/designs/cluster-rl-classic-en.jpg)<br>17. **Classic dial** | ![Luxury arc](../screenshots/cluster_redline/designs/cluster-rl-luxury-en.jpg)<br>18. **Luxury arc** |
 | ![Tyres & trip](../screenshots/cluster_redline/designs/cluster-rl-tyres-en.jpg)<br>19. **Tyres & trip** | ![Calm clock](../screenshots/cluster_redline/designs/cluster-rl-calm-en.jpg)<br>20. **Calm clock** | ![Retro VU meters](../screenshots/cluster_redline/designs/cluster-rl-vu-en.jpg)<br>21. **Retro VU meters** |
-| ![Navigation focus](../screenshots/cluster_redline/designs/cluster-rl-navfocus-en.jpg)<br>22. **Navigation focus** | ![G-G trail](../screenshots/cluster_redline/designs/cluster-rl-gg-en.jpg)<br>23. **G-G trail** | ![Animation](../screenshots/cluster_redline/designs/cluster-rl-car-en.jpg)<br>24. **Animation** |
+| ![Navigation focus](../screenshots/cluster_redline/designs/cluster-rl-navfocus-en.jpg)<br>22. **Navigation focus** | ![G-G trail](../screenshots/cluster_redline/designs/cluster-rl-gg-en.jpg)<br>23. **G-G trail** | ![Compass](../screenshots/cluster_redline/designs/cluster-rl-compass-en.jpg)<br>24. **Compass** |
+| ![Animation](../screenshots/cluster_redline/designs/cluster-rl-car-en.jpg)<br>25. **Animation** |  |  |
 
-### HUD (20)
+### HUD (21)
 
 Sport HUD is HUD only. On the HUD black is see-through.
 
@@ -480,7 +483,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | ![M shift lights](../screenshots/cluster_redline/designs/hud-rl-shift-en.jpg)<br>10. **M shift lights** | ![Data logger](../screenshots/cluster_redline/designs/hud-rl-logger-en.jpg)<br>11. **Data logger** | ![Analog needle](../screenshots/cluster_redline/designs/hud-rl-needle-en.jpg)<br>12. **Analog needle** |
 | ![G-force + RPM rings](../screenshots/cluster_redline/designs/hud-rl-rings-en.jpg)<br>13. **G-force + RPM rings** | ![Mode ribbon](../screenshots/cluster_redline/designs/hud-rl-ribbon-en.jpg)<br>14. **Mode ribbon** | ![Hexagon](../screenshots/cluster_redline/designs/hud-rl-hexagon-en.jpg)<br>15. **Hexagon** |
 | ![Luxury arc](../screenshots/cluster_redline/designs/hud-rl-luxury-en.jpg)<br>16. **Luxury arc** | ![Sport HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-en.jpg)<br>17. **Sport HUD** | ![Calm clock](../screenshots/cluster_redline/designs/hud-rl-calm-en.jpg)<br>18. **Calm clock** |
-| ![G-G trail](../screenshots/cluster_redline/designs/hud-rl-gg-en.jpg)<br>19. **G-G trail** | ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>20. **Animation** |  |
+| ![G-G trail](../screenshots/cluster_redline/designs/hud-rl-gg-en.jpg)<br>19. **G-G trail** | ![Compass](../screenshots/cluster_redline/designs/hud-rl-compass-en.jpg)<br>20. **Compass** | ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>21. **Animation** |
 
 ## Troubleshooting
 

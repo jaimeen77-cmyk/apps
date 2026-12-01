@@ -116,7 +116,7 @@ function start(ctx) {
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     const accOver = (r) => !!controller.accHud && !!r && D.overlaps(r, D.accRect(config));
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
-    const turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
+    const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
     const reportError = (name, e) => { const s = (name + ': ' + e).slice(0, 320); if (errors.indexOf(s) < 0) { errors.push(s); if (errors.length > 8) errors.shift(); } };   // kept for the settings screen, not logged
@@ -328,6 +328,8 @@ function start(ctx) {
             // (1.4.10) the displays with the Animation layout: on the common screen, or on the drive mode's own screen (a mode set
             // to its own Animation screen over another common design had no car frames, so its picture never showed)
             const carFacesNow=['cluster','hud'].filter(d=>carMeterFaces(config).includes(d)||carMeterFaces(screenSettings(config,d,controller.policy.mode)).includes(d));
+            // (1.4.20) the displays with the Compass layout now (the common screen or the drive mode's own): the helper's position
+            const compassFaces=['cluster','hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden']));
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
             if(before.torque&&!collection.torque)controller.telemetry.clear();
             if(before.gear&&!collection.gear)gearbox.clear();
@@ -519,9 +521,10 @@ function start(ctx) {
              const listOn = live && config.appEnabled && config.hudTrafficLight !== 'off';
              // (1.3.99) speed cameras from the public list: the car's position from the helper while the vehicle alerts are on
              const camOn = alertsOn && config.hudCarCams !== 'nav';
-             shareHelper.sync(shareOn || posOn || accOn || camOn || listOn, mono());
-             if ((shareOn || posOn || accOn || camOn || listOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd' };
-                 if (shareOn) { cmd.share = true; cmd.dir = ctx.dataDir; cmd.file = navProbeFile; } if (posOn || camOn || listOn) cmd.position = true; if (accOn) cmd.acc = true; shareHelper.send(cmd); }
+             const compassOn = live && config.appEnabled && compassFaces.length > 0;
+             shareHelper.sync(shareOn || posOn || accOn || camOn || listOn || compassOn, mono());
+             if ((shareOn || posOn || accOn || camOn || listOn || compassOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd' };
+                 if (shareOn) { cmd.share = true; cmd.dir = ctx.dataDir; cmd.file = navProbeFile; } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; shareHelper.send(cmd); }
              if (camOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; speedCams.position(p && p.map, at); camAlert = speedCams.tick(at, speedKmh); }
              else { if (camAlert || speedCams.fix) speedCams.reset(); camAlert = null; }
              const acc = accOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.acc, accShown = !!(acc && acc.value && acc.value.on);
@@ -534,6 +537,9 @@ function start(ctx) {
              controller.accYield = accCluster && at - accSeenAt < ACC_HOLD_MS;
              // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden (1.4.8: the Waze hiding no longer paused)
              controller.accHud = accHud && at - accSeenAt < ACC_HOLD_MS; if (controller.accHud) accHudAt = at;
+             // (1.4.20) the Compass layout's heading: the GPS track (compass-heading.js); a sample in the layout editor's preview before the car has moved
+             if (compassOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; compass.position(p && p.map, at); } else if (compass.deg !== null) compass.reset();
+             { const hd = compassOn ? compass.read(at) : null; controller.aux.heading = hd || (pv && compassFaces.includes(pv.display) ? { deg: 245, stale: false, sample: true } : null); }
              if (listOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; trafficLights.position(p && p.map, at); } else if (trafficLights.fix) trafficLights.reset();
              if (posOn) position.fromHelper(shareHelper.last && shareHelper.last.position, at, shareHelper.state);}
             // (1.3.91) shown from the bumper: the correction (Lead-car headway, -2 m by default) on the distance and the time gap
@@ -569,7 +575,7 @@ function start(ctx) {
             {let lv = lightOn ? trafficLight.view(at) : null; const near = lightOn && (!lv || !lv.colour) ? trafficLights.tick(at, speedKmh) : null;
              if (near) lv = { colour: null, go: !!(lv && lv.go), m: near.m }; if (lv && config.hudLightGo === 'off') lv = lv.colour || typeof lv.m === 'number' ? Object.assign({}, lv, { go: false }) : null;
              lightOverlay.tick(lv && !accOver(D.lightRect(config)) ? lv : null, config, D.previewShows(pv, config.hudTrafficLight !== 'off', (p) => p === 'Light'));}
-            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'));
+            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'), controller.turn);
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
             // engine runs; signs beside the turn arrows (blind-spot-overlay.js).

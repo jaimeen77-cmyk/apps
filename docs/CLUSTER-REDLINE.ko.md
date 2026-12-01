@@ -1,4 +1,4 @@
-# 계기판 레드라인 1.4.19 설명서
+# 계기판 레드라인 1.4.20 설명서
 
 [English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 이력](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@
 3. 함께 설치되는 도구:
    - 계기판 렌더러 **`cluster-render` 0.4.0 이상**: MGU Store 기본 소스(`robertnisipeanu/idrive-apps`)가 제공하므로, 그 소스가 등록되어 있어야 합니다.
    - **Cluster Redline 앞차 도우미(`redline-lead`) 0.4.0**: 이 소스에 들어 있습니다. 앞 카메라·레이더의 앞차, 차선, 주변 물체를 루트 권한으로 **읽기만** 합니다(앱 권한으로는 막혀 있는 차가 있어서). 앞차 간격·차선 표시·상황 기록에 씁니다.
-4. 앱을 열어 오른쪽 위에 **v1.4.19**이 보이면 끝입니다.
+4. 앱을 열어 오른쪽 위에 **v1.4.20**이 보이면 끝입니다.
 
 iDrive 7과 iDrive 8에 설치됩니다. 자세한 내용은 [설치 안내](INSTALL.ko.md)를 보세요.
 
@@ -88,7 +88,7 @@ iDrive 7과 iDrive 8에 설치됩니다. 자세한 내용은 [설치 안내](INS
 | 항목 | 설명 |
 |---|---|
 | **앞차 간격** | 꺼짐(기본) / 간단히(시간 간격 + 거리) / 자세히(+ 다가오는·멀어지는 속도). 앞차와의 시간 간격을 HUD의 깜빡이 화살표 사이에 작게 보여 줍니다. 1.0초 미만 빨강, 1.0~1.5초 주황, 1.5초 이상 청록. 시속 12 km 미만에서는 거리만 크게 나옵니다. **앞차 출발 알림**과 **거리 보정**이 이 화면에 함께 있습니다. 아래 [앞차 간격](#앞차-간격). |
-| **차선 표시** | 꺼짐(기본) / 켜짐. 앞 카메라가 보는 내 차로 양쪽 차선과 앞차를 원근 그림으로 앞차 간격 위에 보여 줍니다. 아래 [차선 표시](#차선-표시). |
+| **차선 표시** | 꺼짐(기본) / 켜짐. 앞 카메라가 보는 내 차로 양쪽 차선과 앞차를 원근 그림으로 앞차 간격 위에 보여 줍니다. 깜빡이를 켜면 그림 속 우리 차의 그쪽 뒤 램프가 주황색으로 깜빡입니다(비상등은 양쪽). 아래 [차선 표시](#차선-표시). |
 | **HUD 깜빡이 표시** | 켜짐 / 꺼짐(기본). 방향지시등·비상등이 깜빡이면 HUD에 화살표가 차의 주기(약 0.64초)에 맞춰 깜빡입니다. 모양(기본 화살표 · `<<< >>>` · `< >`), 색(초록·파랑·주황), 위치/크기를 고릅니다. 순정 HUD일 때도 위에 겹쳐 보입니다. 같은 화면에 **측후방 경고**(사이드미러 경고등이 켜지면 그쪽 화살표 밑에 위에서 본 차 그림, 깜빡이를 켜면 빨강)가 있습니다. 측후방 경고는 진단 읽기를 자주 쓰므로 기본 꺼짐입니다. |
 | **문 열림 경고** | 켜짐(기본) / 꺼짐. 문·보닛·트렁크가 열려 있으면 HUD 가운데에 위에서 본 차 그림을 띄우고 열린 곳을 빨갛게 그립니다. 정차 중에도 보이고, 모두 닫히면 사라집니다. 위치/크기를 따로 맞출 수 있습니다. |
 
@@ -188,7 +188,7 @@ HUD에는 이렇게 보입니다(왼쪽부터: 기본 바닥색과 청록 1.6초
 
 ![HUD 디자인](../screenshots/cluster_redline/manual/t1-hud-design-ko.jpg)
 
-- 목록 맨 앞의 **잼상단알림선 / 잼원형알림**은 이 앱의 기본 디자인이고, 나머지는 Redline 앱 레이아웃(HUD 18종, 모두 20종)입니다. 그림은 [10. 디자인 전체 목록](#hud-20종). 각 칸 오른쪽 위에 **게이지 지원 / 텍스트만**이 표시됩니다.
+- 목록 맨 앞의 **잼상단알림선 / 잼원형알림**은 이 앱의 기본 디자인이고, 나머지는 Redline 앱 레이아웃(HUD 19종, 모두 21종)입니다. 그림은 [10. 디자인 전체 목록](#hud-20종). 각 칸 오른쪽 위에 **게이지 지원 / 텍스트만**이 표시됩니다.
 - 디자인을 고르면 바로 **부가정보**를 고릅니다: **게이지**(최대 2개) / **텍스트**(최대 4개) / **부가정보 없음**. 항목을 누른 순서대로 놓이고, **확인**을 눌러야 저장됩니다.
 
 | 부가정보 항목 | 내용 |
@@ -251,7 +251,7 @@ HUD에는 이렇게 보입니다(왼쪽부터: 기본 바닥색과 청록 1.6초
 
 ![계기판 디자인](../screenshots/cluster_redline/manual/t2-cluster-design-ko.jpg)
 
-계기판 디자인은 **24종**입니다(그림은 [10. 디자인 전체 목록](#계기판-24종)): 잼상단알림선, 잼원형알림, 그리고 Redline 앱 레이아웃 22종(스탠다드, 80년대 디지털, VFD 글로우, 벡터 아케이드, 아크(F80 M3/M4), 램프(G80 M3/M4), 다이얼(E60 M5), M 시프트 라이트, 데이터로거, 아날로그 바늘, G-포스 + 회전수 링, 모드 리본, 헥사곤, 스포츠 다이얼, 클래식 다이얼, 럭셔리 아크, 타이어 · 트립, 차분한 시계, 레트로 VU 미터, 길안내 중심, G-G 궤적, **애니메이션**). 애니메이션은 항상 맨 끝입니다.
+계기판 디자인은 **25종**입니다(그림은 [10. 디자인 전체 목록](#계기판-25종)): 잼상단알림선, 잼원형알림, 그리고 Redline 앱 레이아웃 23종(스탠다드, 80년대 디지털, VFD 글로우, 벡터 아케이드, 아크(F80 M3/M4), 램프(G80 M3/M4), 다이얼(E60 M5), M 시프트 라이트, 데이터로거, 아날로그 바늘, G-포스 + 회전수 링, 모드 리본, 헥사곤, 스포츠 다이얼, 클래식 다이얼, 럭셔리 아크, 타이어 · 트립, 차분한 시계, 레트로 VU 미터, 길안내 중심, G-G 궤적, 나침반, **애니메이션**). 애니메이션은 항상 맨 끝입니다.
 
 **차분한 시계**(1.3.71, 계기판·HUD): 가운데 큰 시계와 날짜, 아래에 고른 부가정보(최대 4개, 예: 외기·주행 시간·연비), 위에 기어·속도·주행 모드가 작게 나옵니다. 회전수는 평소 보이지 않다가 변속 시점 1,500 rpm 전부터 시계 위에 가는 막대로 나타납니다. 색상은 부가정보 화면에서 **차가운 색 / 따뜻한 색** 중 고릅니다. 시계·속도도 위치/크기에서 따로 옮기고 숨길 수 있습니다.
 
@@ -260,6 +260,8 @@ HUD에는 이렇게 보입니다(왼쪽부터: 기본 바닥색과 청록 1.6초
 **길안내 중심**(1.3.72, 계기판): 가운데에 큰 회전 화살표, 거리, 방면(고속도로 진출·진입 표시 포함), 아래에 차로 안내와 "그다음 ○○ 120 m". 왼쪽 작은 회전수 링, 오른쪽 기어·속도. 길안내가 없으면 가운데에 속도가 크게 나옵니다. 길안내는 HUD와 같은 데이터를 쓰고, 길안내 표시(주행 모드) 설정을 따릅니다.
 
 **G-G 궤적**(1.3.72, 계기판·HUD): 0.4·0.8·1.2 G 동심원 위에 최근 2.5초의 좌우·앞뒤 G가 꼬리처럼 남아 코너 모양을 그립니다. 바깥은 회전수 링, 왼쪽 기어·속도, 오른쪽 지금 G와 회전수, 아래에 이번 주행의 최고 좌·우·제동 G.
+
+**나침반**(1.4.20, 계기판·HUD): 위쪽에 방위 눈금띠(북쪽은 빨간색, 45°마다 방위, 15°마다 각도)가 흐르고, 가운데 주황 삼각형 아래 상자에 지금 진행 방향(예: `245° 남서`), 그 아래 부가정보 4칸이 나옵니다. 방향은 앞차 도우미(`redline-lead`)가 보내는 GPS 위치로 계산합니다. 차가 12 m쯤 움직여야 정해지고(그 전에는 `--`), 서 있는 동안에는 마지막 방향이 흐리게 남습니다. 회전수·변속 알림은 없습니다. 위치 / 크기에서 나침반 눈금·진행 방향·부가정보를 따로 옮기고 키웁니다.
 
 | 텍스트 부가정보 4개 | 게이지 부가정보 2개 |
 |---|---|
@@ -453,7 +455,7 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 
 1.3.92에서 고를 수 있는 모든 디자인입니다. 그림은 실제 패키지로 그린 예시(4,600 rpm, 3단, 부가정보 텍스트 4개: 부스트·토크·오일 온도·외기)입니다. 부가정보 종류와 위치/크기에 따라 달라집니다.
 
-### 계기판 (24종)
+### 계기판 (25종)
 
 스포츠 다이얼, 클래식 다이얼, 타이어 · 트립, 레트로 VU 미터, 길안내 중심은 계기판 전용입니다(HUD에는 너무 자세해서). 애니메이션은 GIF를 넣지 않았을 때의 M3 그림입니다.
 
@@ -466,9 +468,10 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 | ![G-포스 + 회전수 링](../screenshots/cluster_redline/designs/cluster-rl-rings-ko.jpg)<br>13. **G-포스 + 회전수 링** | ![모드 리본](../screenshots/cluster_redline/designs/cluster-rl-ribbon-ko.jpg)<br>14. **모드 리본** | ![헥사곤](../screenshots/cluster_redline/designs/cluster-rl-hexagon-ko.jpg)<br>15. **헥사곤** |
 | ![스포츠 다이얼](../screenshots/cluster_redline/designs/cluster-rl-sportdial-ko.jpg)<br>16. **스포츠 다이얼** | ![클래식 다이얼](../screenshots/cluster_redline/designs/cluster-rl-classic-ko.jpg)<br>17. **클래식 다이얼** | ![럭셔리 아크](../screenshots/cluster_redline/designs/cluster-rl-luxury-ko.jpg)<br>18. **럭셔리 아크** |
 | ![타이어 · 트립](../screenshots/cluster_redline/designs/cluster-rl-tyres-ko.jpg)<br>19. **타이어 · 트립** | ![차분한 시계](../screenshots/cluster_redline/designs/cluster-rl-calm-ko.jpg)<br>20. **차분한 시계** | ![레트로 VU 미터](../screenshots/cluster_redline/designs/cluster-rl-vu-ko.jpg)<br>21. **레트로 VU 미터** |
-| ![길안내 중심](../screenshots/cluster_redline/designs/cluster-rl-navfocus-ko.jpg)<br>22. **길안내 중심** | ![G-G 궤적](../screenshots/cluster_redline/designs/cluster-rl-gg-ko.jpg)<br>23. **G-G 궤적** | ![애니메이션](../screenshots/cluster_redline/designs/cluster-rl-car-ko.jpg)<br>24. **애니메이션** |
+| ![길안내 중심](../screenshots/cluster_redline/designs/cluster-rl-navfocus-ko.jpg)<br>22. **길안내 중심** | ![G-G 궤적](../screenshots/cluster_redline/designs/cluster-rl-gg-ko.jpg)<br>23. **G-G 궤적** | ![나침반](../screenshots/cluster_redline/designs/cluster-rl-compass-ko.jpg)<br>24. **나침반** |
+| ![애니메이션](../screenshots/cluster_redline/designs/cluster-rl-car-ko.jpg)<br>25. **애니메이션** |  |  |
 
-### HUD (20종)
+### HUD (21종)
 
 스포츠 HUD는 HUD 전용입니다. HUD에서는 검은 부분이 투명하게 보입니다.
 
@@ -480,7 +483,7 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 | ![M 시프트 라이트](../screenshots/cluster_redline/designs/hud-rl-shift-ko.jpg)<br>10. **M 시프트 라이트** | ![데이터로거](../screenshots/cluster_redline/designs/hud-rl-logger-ko.jpg)<br>11. **데이터로거** | ![아날로그 바늘](../screenshots/cluster_redline/designs/hud-rl-needle-ko.jpg)<br>12. **아날로그 바늘** |
 | ![G-포스 + 회전수 링](../screenshots/cluster_redline/designs/hud-rl-rings-ko.jpg)<br>13. **G-포스 + 회전수 링** | ![모드 리본](../screenshots/cluster_redline/designs/hud-rl-ribbon-ko.jpg)<br>14. **모드 리본** | ![헥사곤](../screenshots/cluster_redline/designs/hud-rl-hexagon-ko.jpg)<br>15. **헥사곤** |
 | ![럭셔리 아크](../screenshots/cluster_redline/designs/hud-rl-luxury-ko.jpg)<br>16. **럭셔리 아크** | ![스포츠 HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-ko.jpg)<br>17. **스포츠 HUD** | ![차분한 시계](../screenshots/cluster_redline/designs/hud-rl-calm-ko.jpg)<br>18. **차분한 시계** |
-| ![G-G 궤적](../screenshots/cluster_redline/designs/hud-rl-gg-ko.jpg)<br>19. **G-G 궤적** | ![애니메이션](../screenshots/cluster_redline/designs/hud-rl-car-ko.jpg)<br>20. **애니메이션** |  |
+| ![G-G 궤적](../screenshots/cluster_redline/designs/hud-rl-gg-ko.jpg)<br>19. **G-G 궤적** | ![나침반](../screenshots/cluster_redline/designs/hud-rl-compass-ko.jpg)<br>20. **나침반** | ![애니메이션](../screenshots/cluster_redline/designs/hud-rl-car-ko.jpg)<br>21. **애니메이션** |
 
 ## 문제 해결
 

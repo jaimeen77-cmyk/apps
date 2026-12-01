@@ -191,21 +191,32 @@ function draw(v, w, h) {
     // (1.3.80) the car cut from the user's reference picture (hud-art.js), its shadow included
     const [, by] = project(CAR_D, 0), cw = 1.9 * F / (CAR_D + D) * 0.66, art = require('./hud-art'), OWN = art.size('veh/own') ? 'veh/own' : 'car', sz = art.size(OWN), ch = cw * sz.h / sz.w;   // (1.3.87) our car: the user's own, seen from behind
     art.paint(cv, OWN, W / 2 - cw / 2, by - ch + 2, cw, ch);
+    // (1.4.20, the user) our car's turn signal: its rear lamp on that side lit amber, in the car's own flash (turn-signal.js
+    // lit), both with the hazards; a glow round it and out past the car's side so it reads at the HUD's small size
+    const t = v.turn, x0 = W / 2 - cw / 2, ly = by - ch + 2 + ch * 0.62;
+    if (t && t.lit && t.indicator !== 'off') ['left', 'right'].filter((sd) => t.indicator === sd || t.indicator === 'both').forEach((sd) => {
+        const k = sd === 'left' ? -1 : 1, lx = x0 + cw * (sd === 'left' ? 0.19 : 0.81), lw = cw * 0.2, lh = ch * 0.1;
+        [[3.2, 2.6, 40], [2.2, 1.9, 70], [1.5, 1.4, 120]].forEach(([kw, kh, a0]) => cv.roundRect(lx + k * lw * (kw - 1) * 0.3 - lw * kw / 2, ly - lh * kh / 2, lw * kw, lh * kh, lh * kh / 2, [255, 154, 31, a0]));
+        cv.roundRect(lx - lw / 2, ly - lh / 2, lw, lh, lh / 2, [255, 176, 40, 255]);
+        cv.roundRect(lx - lw * 0.3, ly - lh * 0.25, lw * 0.6, lh * 0.5, lh / 4, [255, 236, 170, 255]);
+    });
     return cv.canvas;
 }
 class LaneOverlay {
     constructor(client) { this.client = client; this.layer = null; }
-    tick(value, cfg, preview) {
+    // turn: the turn signal now ({ indicator, lit }, turn-signal.js read), shown on our car (the preview's too)
+    tick(value, cfg, preview, turn) {
         const surface = cfg.hudLaneSurface === 'green' ? 'green' : 'dark';
         let v = preview ? { left: { y: 1.7, type: 'dashed', color: 'white', margin: 0.75 }, right: { y: -1.05, type: 'solid', color: 'white', margin: 0.1 }, levels: { left: 'ok', right: 'near' }, lead: { gap: 22, level: 'ok', closing: -3, type: 3 } } : value;
         if (!v || (cfg.hudLaneLines !== 'on' && !preview)) { this.hide(); return false; }
         const g = require('./display-config').laneRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
         if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 12, x: g.x, y: g.y, w: g.w, h: g.h, iw: r.w, ih: r.h, visible: false }); if (!ref) return false; l = this.layer = { ref, x: g.x, y: g.y, dw: g.w, dh: g.h, w: r.w, h: r.h, key: null, visible: false }; }
-        v = Object.assign({}, v, { surface });
+        const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
+        v = Object.assign({}, v, { surface, turn: tn });
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;
         const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir] : null;
-        const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al]);
+        const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '']);
         if (l.key !== key) { const im = draw(v, r.w, r.h), px = Buffer.alloc(r.w * r.h * 4);
             for (let y = 0; y < Math.min(r.h, im.h); y++) Buffer.from(im.d.buffer, im.d.byteOffset + y * im.w * 4, Math.min(r.w, im.w) * 4).copy(px, y * r.w * 4);
             this.client.pixels(l.ref, null, px); l.key = key; }
