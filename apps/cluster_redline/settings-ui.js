@@ -739,9 +739,9 @@ class SettingsPage{
   cv.text(tr('Lead-car headway'),100,409,22,'#f3f5f7',{literal:true});
   [['off','Off'],['simple','Simple'],['detail','Detailed']].forEach((o,i)=>this.button(cv,local,tr(o[1]),344+i*212,376,200,50,()=>set('hudHeadway',o[0]),cfg.hudHeadway===o[0],'lanes-headway-'+o[0]));
   this.button(cv,local,tr('Headway settings'),992,376,544,50,()=>{this.headwayReturn=true;this.open='headway';this.choice=0;this.changed();},false,'lanes-headway-more');
-  // the amber warning's sensitivity (1.3.95): off, low (5 cm, the default), normal (15 cm)
-  cv.text(tr('Warning sensitivity'),100,442,16,'#8d97a4',{literal:true});
-  [['off','Off'],['low','Low (5 cm)'],['normal','Normal (15 cm)']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*372,448,360,64,()=>set('hudLaneSensitivity',o[0]),(cfg.hudLaneSensitivity||'low')===o[0],'lanesens-'+o[0]));
+  // the amber warning's sensitivity (1.3.95; 1.4.41, the user: off, 1, 5 (the default) or 10 cm from the line)
+  cv.text(tr('Lane line warning'),100,489,20,'#f3f5f7',{literal:true});
+  [['off','Off'],['1','1 cm'],['5','5 cm'],['10','10 cm']].forEach((o,i)=>this.button(cv,local,tr(o[1]),344+i*212,448,200,64,()=>set('hudLaneSensitivity',o[0]),(cfg.hudLaneSensitivity||'5')===o[0],'lanesens-'+o[0]));
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The nav-probe.log for a phone (1.3.95, redline-lead 0.5.0): the helper's small page while this is on, its addresses

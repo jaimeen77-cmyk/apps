@@ -15,6 +15,15 @@ page.activate(page.keys().indexOf('hudLaneLines'));assert.strictEqual(page.open,
 {const ts=draw();for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++){const a=ts[i],b=ts[j];assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id);}}
 tap('lanes-headway-detail');assert.strictEqual(values.hudHeadway,'detail');tap('lanes-headway-off');assert.strictEqual(values.hudHeadway,'off');
 tap('lanes-road-off');assert.strictEqual(values.hudRoadAlerts,'off','the cut-in and pedestrian warnings set here too');tap('lanes-road-on');assert.strictEqual(values.hudRoadAlerts,'on');
+// (1.4.41, the user) the last row: Lane line warning Off / 1 / 5 / 10 cm (5 by default; the old low / normal carried over)
+{const D=require(root+'/display-config'),n=v=>{const o={};D.normalize({hudLaneSensitivity:v},o);return o.hudLaneSensitivity;};
+ assert.deepStrictEqual([n(undefined),n('low'),n('normal'),n('off'),n('1'),n('10'),n('x')],['5','5','10','off','1','10','5']);
+ tap('lanesens-1');assert.strictEqual(values.hudLaneSensitivity,'1');tap('lanesens-10');assert.strictEqual(values.hudLaneSensitivity,'10');tap('lanesens-off');assert.strictEqual(values.hudLaneSensitivity,'off');
+ // the distance it warns at: amber after 0.7 s within 1 / 5 / 10 cm of the line (the red over the line whatever it is)
+ const {LaneLines}=require(root+'/lane-lines'),L=new LaneLines(()=>0,()=>{const e=new (require('events').EventEmitter)();e.destroy=()=>{};return e;});
+ const lv=(m,sens)=>{L.held=null;L.levelHeld('right',{margin:m},false,0,{sensitivity:sens,speed:60});return L.levelHeld('right',{margin:m},false,800,{sensitivity:sens,speed:60});};
+ assert.strictEqual(lv(0.03,'1'),'ok');assert.strictEqual(lv(0.005,'1'),'near');assert.strictEqual(lv(0.08,'5'),'ok');assert.strictEqual(lv(0.04,'5'),'near');assert.strictEqual(lv(0.08,'10'),'near');assert.strictEqual(lv(0.12,'10'),'ok');
+ assert.strictEqual(lv(0.005,'off'),'ok','off: no amber');assert.strictEqual(lv(-0.02,'off'),'over','over the line: red still');}
 tap('lanes-headway-more');assert.strictEqual(page.open,'headway','Headway settings: its own screen');tap('headway-simple');assert.strictEqual(values.hudHeadway,'simple');
 page.back();assert.strictEqual(page.open,'laneLines','back to Lane lines');
 console.log('PASS: the lead-car headway and the cut-in / pedestrian warnings set inside Lane lines (Headway settings and back), not listed in HUD lamps');
