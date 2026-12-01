@@ -794,6 +794,16 @@ class SettingsPage{
  // QR log collection (1.3.100): the helper's page (redline-lead 0.8.0) gives nav-probe.log and road-alerts.log to a phone,
  // each or both together; the warning recording (road-log.js) on / off; Save a miss (the last 20 s); Delete logs (pressed
  // twice within 5 s). The logs stay in the app's data folder, at most 1 MB (nav-probe) and 3 MB (warnings).
+ // (1.4.28) the car's weather recognition (de.bmw.environmentalmodel.environmentalconditions.Weather): not in the software,
+ // an error, nothing yet (offered or not), or the value as received and how many different ones came
+ weatherStatus(){
+  const head=tr('Weather recognition'),w=this.liveState&&this.liveState.weather;if(!w)return head+': '+tr('waiting for the background app');
+  if(w.state==='not_installed')return head+': '+tr('not in this car\'s software');
+  if(w.state==='error')return head+': '+tr('subscription error')+(w.error?' · '+w.error:'');
+  if(!w.received)return head+': '+tr('no value from the car yet')+' · '+(w.available===true?tr('offered by the car'):w.available===false?tr('not offered by the car'):tr('not yet known'));
+  const raw=String(w.raw||'').replace(/"/g,''),n=Object.keys(w.values||{}).length;
+  return head+': '+tr('received')+' '+w.received+' · '+(n>1?n+' '+tr('values')+' · ':'')+(raw.length>80?raw.slice(0,79)+'…':raw);
+ }
  drawQrLogs(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],rl=x&&x.roadLog||{};
   const kb=n=>typeof n==='number'?Math.max(1,Math.round(n/1024))+' KB':tr('no file yet');
@@ -805,8 +815,10 @@ class SettingsPage{
    ['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
    ['services.txt · '+tr('Car service list (helper 0.9.0+, read only)'),'#8d97a4'],
-   [st,x&&x.listening?'#5ee08f':'#ffad45']];
-  lines.forEach((l,i)=>cv.text(l[0],100,236+i*24,17,l[1],{literal:true}));
+   [st,x&&x.listening?'#5ee08f':'#ffad45'],
+   // (1.4.28) the car's weather recognition as it comes (what it carries is not known yet; it goes into the warning recording too)
+   [this.weatherStatus(),'#ffad45']];
+  lines.forEach((l,i)=>cv.text(l[0],100,232+i*20,17,l[1],{literal:true}));
   // (1.3.100) both recordings switched here: the received turns (nav-probe.log) and the warnings (road-alerts.log)
   [['navProbeLog','Received turns recording','navprobe'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;
    cv.text(tr(label),100,y+35,22,'#f3f5f7',{literal:true});
