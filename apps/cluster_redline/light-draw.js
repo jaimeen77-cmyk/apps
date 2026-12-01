@@ -12,17 +12,18 @@ function drawSized(v, w, h) {
     cv.roundRect(x, y, DW * s, lh, 10 * s, [18, 20, 24, 235]); cv.roundRect(x + 1.5 * s, y + 1.5 * s, DW * s - 3 * s, lh - 3 * s, 9 * s, [40, 44, 52, 255]); cv.roundRect(x + 3 * s, y + 3 * s, DW * s - 6 * s, lh - 6 * s, 8 * s, [10, 12, 15, 255]);
     // (1.4.23) with the left-turn arrow lit: the Korean four-lamp light (red, yellow, the left arrow, green), the arrow lamp a
     // green arrow on black; three lamps otherwise, as before
-    const lamps = v.left ? ['red', 'yellow', 'left', 'green'] : ['red', 'yellow', 'green'], step = v.left ? 28 : 39, r = v.left ? 11.5 : 14, x0 = v.left ? 17 : 20;
+    // (1.4.26, the user: the arrow larger) the arrow lamp larger than the others (13.5 against 10.5) and the arrow filling it
+    const lamps = v.left ? ['red', 'yellow', 'left', 'green'] : ['red', 'yellow', 'green'], step = v.left ? 28 : 39, x0 = v.left ? 16 : 20;
     lamps.forEach((c, i) => {
-        const cx = x + (x0 + i * step) * s, cy = y + lh / 2, arrow = c === 'left', lit = arrow ? true : v.colour === c, col = COL[arrow ? 'green' : c];
+        const cx = x + (x0 + i * step + (v.left && i === 3 ? 1.5 : 0)) * s, cy = y + lh / 2, arrow = c === 'left', r = !v.left ? 14 : arrow ? 13.5 : 10.5, lit = arrow ? true : v.colour === c, col = COL[arrow ? 'green' : c];
         // the glow kept inside the light's frame (17 of the lamp's 14: the frame's inner height is 19)
         if (lit) [[1.22, 60], [1.1, 110]].forEach(([k, a]) => cv.circle(cx, cy, r * s * k, col.concat([a])));
         if (arrow) {
             // the arrow lamp: black, the arrow in green (head and shaft)
             cv.circle(cx, cy, r * s, [8, 10, 12, 255]);
             const u = r * s;
-            cv.convex([[cx - u * 0.78, cy], [cx - u * 0.05, cy - u * 0.62], [cx - u * 0.05, cy + u * 0.62]], col);
-            cv.fillRect(cx - u * 0.15, cy - u * 0.2, u * 0.85, u * 0.4, col);
+            cv.convex([[cx - u * 0.9, cy], [cx + u * 0.02, cy - u * 0.78], [cx + u * 0.02, cy + u * 0.78]], col);
+            cv.fillRect(cx - u * 0.1, cy - u * 0.27, u * 0.95, u * 0.54, col);
             return;
         }
         cv.circle(cx, cy, r * s, lit ? col : grey ? [52, 56, 64, 255] : col.map((n) => Math.round(n * 0.22)).concat([255]));
