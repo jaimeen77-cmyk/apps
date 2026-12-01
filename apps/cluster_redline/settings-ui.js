@@ -748,6 +748,10 @@ class SettingsPage{
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,226,184,52,()=>set('hudLightGo',o[0]),(cfg.hudLightGo==='off'?'off':'on')===o[0],'lightgo-'+o[0]));
   [tr('The colour the front camera sees (lead-car helper 0.10.0); no arrows.'),tr('Stopped at red, it turns green and the car has not moved: Go.'),tr('A light ahead from the public list shows grey with its distance.'),tr('Position / size: Basic → HUD position / size → HUD features.')].forEach((l,i)=>cv.text(l,100,322+i*28,18,i<3?'#c1cddd':'#91a1b6',{literal:true}));
   const st=x.seen?tr('Camera')+': '+(x.colour?tr({red:'Red',yellow:'Yellow',green:'Green'}[x.colour]):tr('no light'))+' · '+x.seen:tr('Camera')+': '+tr('nothing received yet');cv.text(st+(x.list?' · '+tr('List')+' '+x.list.places+(x.list.near!==null?' · '+x.list.near+' m':''):''),100,450,18,'#ffad45',{literal:true});
+  // (1.4.21, the user: can turn arrows be read?) what the camera sends besides the colour: the arrow / direction now, and every
+  // pair seen since the app started with how often (a moment's arrow at a junction kept); in the QR log's warning recording too
+  {const r=x.raw,v=x.values||{},seen=Object.keys(v).sort((a,b)=>v[b]-v[a]).slice(0,6).map(k=>k+'×'+v[k]).join(', ');
+   cv.text(tr('Camera values (arrow / direction)')+': '+(r?tr('now')+' '+r.arrow+'/'+r.dir:'-')+(seen?' · '+tr('seen so far')+' '+seen:''),100,478,18,'#ffad45',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The 0-100 screen (1.3.105): on / off, its Position / size, the best time and clearing it
