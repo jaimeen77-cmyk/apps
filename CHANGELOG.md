@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.37 (a sound test: the car's gong player)
+
+- **The user: a sound with the welcome greeting.** Playing a sound file of our own has no safe way to the car's speakers yet (no aplay or ffmpeg on the unit; the car's audio routing is not touched). The car's service list does have its **gong player** (`de.bmw.infotainment.gp.gongplayer.IGPCommand`, 0xb028): getAllSampleSets, requestGong, stopGong.
+- Whether the app is allowed it, which sounds there are and what requestGong takes are not known yet. So this version only adds a test: **Basic → Settings per driver → Sound test**. It shows:
+  - the gong player's state (not in the software, an error, offered or not);
+  - its methods, and requestGong's description from the app's own interface config;
+  - the sound list as the car sends it (asked at start and with **List again**);
+  - a number (− / +) and **Play**: one gong, only standing still (under 1 km/h, a known speed). The number goes into requestGong's id-like member; the others are left at their first or zero value;
+  - what was sent and what came back.
+- Declared optional: a car without it builds and runs as before. The Store templates carry the interface (`tools/store-template-signals.py`).
+- Once a sound plays, it can come with the greeting (test: gong).
+
 ## Cluster Redline 1.4.36 · redline-lead 0.11.5 (the side distances looked for first)
 
 - **From the user's probe.txt (0.11.3, a drive past pillars):**
