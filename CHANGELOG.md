@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.28 (the car's weather recognition, read to see what it sends)
+
+- **The user: weather from what the head unit already has.** The car's service list (QR log collection → services.txt) has no weather forecast for apps. It has the car's own weather recognition: `RecognitionWeather` of `de.bmw.environmentalmodel.environmentalconditions.Weather` (0xD028), presumably rain / snow / fog seen by the car's camera and sensors.
+- What it carries is not known yet, so this version only reads it:
+  - **QR log collection** has a new line, **날씨 인식**. It shows either that it is not in the car's software, a subscription error with its text, nothing yet (with whether the car offers it), or the value as received with how many different values came.
+  - Each frame of the warning recording carries it (`wx: [state, received, value]`).
+- It is optional: a car without it builds and runs as before. With the values from a dry and a rainy drive, a HUD alert or a weather readout can follow (test: weather-raw).
+- The Store templates (store/runtime, Korean and English) carry the new interface. The only change to app.json since they were made is this interface, so `tools/store-template-signals.py` (new) adds it to their manifest.json without an SDK build, refusing when anything else changed (position, store tests: the Store build).
+
 ## Cluster Redline 1.4.27 (fewer wrong cut-in and pedestrian warnings)
 
 - **From the user's recorded warnings (2026-12-01; 4 cut-ins, 6 pedestrians, the warning recording's frames replayed).**
