@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.27 (fewer wrong cut-in and pedestrian warnings)
+
+- **From the user's recorded warnings (2026-12-01; 4 cut-ins, 6 pedestrians, the warning recording's frames replayed).**
+- **Cut-in: no longer for our own lane change or turn.**
+  - In two, the other cars all moved sideways the same way at the same time.
+  - In one, the nearest lane line jumped from 2.3 to 5.1 m just before (we changed lanes).
+  - In one, the lines were steep (-8°) and then gone.
+  - A cut-in now needs a lane line seen in the last 2 s. It is not taken while the other cars' median sideways speed goes the same way (0.3 m/s and more), nor for 2 s after a line near us was steep (5° and more), moved 0.8 m within a second or was crossed.
+- **Pedestrian / cyclist: fewer wrong warnings.**
+  - The time to reach it now comes from the speed we close on it; one going along ahead of us is not in our path.
+  - It must be within 2.2 m to the side (3.0 before; people on the road's edge warned).
+  - One leaving our path (outward at 0.5 m/s and more, not back in it by then) is not warned.
+- **On those recordings:** 12 warnings become 1, a pedestrian 21 m ahead inside our lane. Also gone: something crossing 15 m ahead at about 6 m/s, too fast for a pedestrian, whose closing speed was low.
+- The synthetic real cut-in (the others steady) still warns. The 2026-11-27 / 28 recordings are not kept here and could not be replayed again (test: road-alerts).
+
 ## Cluster Redline 1.4.26 (a larger left-turn arrow)
 
 - **HUD traffic light: the left-turn arrow larger** (the user: it works on the car; the arrow a little larger). The arrow lamp is now larger than the other three (13.5 against 10.5), and the arrow fills more of it (head and shaft about a quarter larger and thicker).
