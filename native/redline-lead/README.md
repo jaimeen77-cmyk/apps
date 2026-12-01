@@ -70,6 +70,10 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.11.3: `explore.js`, to find the side distances (PDCFunctions not offered on the user's car, its PDC showing side
+  alarms): while the probe runs, the parking interfaces of the car's catalog (`/etc/oap/someip/someip-interfaces.json`)
+  and of the apps' descriptions, by name or member, are subscribed read only on their instances (at most 16 interfaces,
+  96 subscriptions, a third redline-someip); probe.txt lists them and every value that came, the different ones counted.
 - 0.11.2: the event group read from the descriptions' `"groups"` (`{"event": {"id": 32772, "groups": [2]}}` on the user's
   car); 0.11.1 took the id's low part and asked for the park distance in the wrong group.
 - 0.10.0: the front camera's traffic light (0xd536 TrafficLightRecognitionFrontCameraLegacy, event 0x8001: nine UInt8s,

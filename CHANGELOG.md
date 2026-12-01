@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## redline-lead 0.11.3 (finding the side distances)
+
+- **The user's probe.txt (R gear, PDC beeping):** the park distance came, rear and front, 8 sectors each (e.g. rear `88 253 123 119 | 253 123 123 119`; 253 presumably nothing in range).
+- The sides did not come. `PDCFunctions` (0x300e), where the apps' catalog puts `distanceNotificationFlankProtectionLeft` / `Right`, is not offered on any instance, yet the car's own PDC shows side alarms. So the side values reach the head unit some other way.
+- 0.11.3 searches the car's whole interface catalog (`/etc/oap/someip/someip-interfaces.json`) and the apps' descriptions while the probe runs. It looks for parking interfaces: a name, or a member's name, with park / PDC / flank / obstacle / ultrasonic / sonar / surround / XView / side protection in it.
+- It subscribes their events and fields on the instances described. Read only: nothing is sent to the car.
+- **probe.txt** gets two new sections:
+  - each interface found, its members' numbers, and whether it is offered;
+  - every value that came, with how often each different value came.
+- The app is unchanged (test: redline-explore).
+
 ## Cluster Redline 1.4.33 (the weather badge's temperature)
 
 - **Fixed (the user): the HUD weather badge showed no outside temperature** unless a HUD or cluster face showed it as well.

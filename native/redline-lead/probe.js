@@ -116,4 +116,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { Probe, specs, describe, TARGETS, groupOf, notifierOf, MAX_BYTES, ANY };
+module.exports = { Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
