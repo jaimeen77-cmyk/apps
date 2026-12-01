@@ -977,16 +977,19 @@ class SettingsPage{
   cv.text(tr('Sound test'),100,126,32,'#ef4050',{literal:true});
   const st=!g?tr('waiting for the background app'):g.state==='not_installed'?tr("not in this car's software"):g.state==='error'?tr('error')+' · '+(g.error||''):g.state==='ready'?tr('Gong player')+' · '+(g.available===true?tr('offered by the car'):g.available===false?tr('not offered by the car'):tr('not yet known')):tr('connecting');
   const cutl=(t,k)=>{t=String(t||'-');return t.length>k?t.slice(0,k)+'…':t;};
-  const lines=[[st,'#ffad45'],[tr('Methods')+': '+(g&&g.methods&&g.methods.length?g.methods.join(', '):'-'),'#c1cddd'],['requestGong: '+cutl(g&&g.request,130),'#91a1b6'],
-   [tr('Sounds')+': '+(g&&g.listError?tr('error')+' · '+g.listError:cutl(g&&g.sets,130)),'#c1cddd'],[tr('Sent')+': '+cutl(g&&g.sent,60)+' · '+tr('Result')+': '+cutl(g&&g.result,70),'#ffad45'],
-   [tr('From the car')+': '+cutl(g&&g.events&&g.events[0],130),'#91a1b6']];
-  lines.forEach((l,i)=>cv.text(l[0],100,182+i*30,18,l[1],{literal:true}));
+  // (1.4.38, the user's photo: cut at one line) the description and the list wrapped over several lines, all of them
+  const wrap=(t,w,k)=>{t=String(t||'-');const o=[];for(let i=0;i<t.length&&o.length<k;i+=w)o.push(t.slice(i,i+w));if(t.length>w*k)o[k-1]+='…';return o;};
+  const lines=[[st+' · '+tr('Methods')+': '+(g&&g.methods&&g.methods.length?g.methods.join(', '):'-'),'#ffad45']]
+   .concat(wrap('requestGong: '+(g&&g.request||'-'),150,5).map(t=>[t,'#c1cddd']))
+   .concat(wrap(tr('Sounds')+': '+(g&&g.listError?tr('error')+' · '+g.listError:g&&g.sets||'-'),150,4).map(t=>[t,'#91a1b6']))
+   .concat([[tr('Sent')+': '+cutl(g&&g.sent,70)+' · '+tr('Result')+': '+cutl(g&&g.result,60),'#ffad45']]);
+  lines.forEach((l,i)=>cv.text(l[0],100,164+i*19,14,l[1],{literal:true}));
   cv.text(tr('Number')+' '+n,100,410,28,'#f3f5f7',{literal:true});
   this.button(cv,local,'−',300,372,96,60,()=>set('gongTestId',Math.max(0,n-1)),false,'gong-minus');
   this.button(cv,local,'+',408,372,96,60,()=>set('gongTestId',Math.min(255,n+1)),false,'gong-plus');
   this.button(cv,local,tr('Play'),84,448,300,64,()=>set('gongTestAt',Date.now()),false,'gong-play');
   this.button(cv,local,tr('List again'),400,448,300,64,()=>set('gongListAt',Date.now()),false,'gong-list');
-  cv.text(tr('Only standing still. It asks the car to play one of its own sounds.'),540,410,18,'#91a1b6',{literal:true});
+  cv.text(tr('Not while driving. It asks the car to play one of its own sounds.'),540,410,18,'#91a1b6',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The door-open warning: on / off, what it does, and Position / size of its HUD picture.
