@@ -33,11 +33,28 @@ assert.deepStrictEqual(params({id:3,schema:{t:'Struct',e:[{n:'location',t:'Enum'
  // the screen: Settings per driver → Sound test → - / + / Play / List again, back to Settings per driver
  const values={};spec.settings.forEach(x=>{values[x.key]=x.default;});const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
  const {Canvas}=require(root+'/kit/canvas');const tap=id=>{const cv=new Canvas(1600,520);page.draw(cv,'',{gong:g.status()});const t=cv.targets.find(x=>x.id===id);assert(t,id);(t.run||t.act)();};
- page.open='driver';tap('driver-gong');assert.strictEqual(page.open,'gong');tap('gong-plus');assert.strictEqual(values.gongTestId,7,'+: the next sound value (0 → 7)');tap('gong-plus');assert.strictEqual(values.gongTestId,0,'past the last: the first');tap('gong-minus');assert.strictEqual(values.gongTestId,7,'−: before the first, the last');
+ page.open='driver';tap('driver-sounds');assert.strictEqual(page.open,'greetSounds');tap('greet-gong');assert.strictEqual(page.open,'gong');tap('gong-plus');assert.strictEqual(values.gongTestId,7,'+: the next sound value (0 → 7)');tap('gong-plus');assert.strictEqual(values.gongTestId,0,'past the last: the first');tap('gong-minus');assert.strictEqual(values.gongTestId,7,'−: before the first, the last');
  tap('gong-play');assert(values.gongTestAt>0);tap('gong-list');assert(values.gongListAt>0);
  {const cv=new Canvas(1600,520),texts=[];const t0=cv.text;cv.text=function(v){texts.push(String(v));return t0.apply(this,arguments);};page.draw(cv,'',{gong:g.status()});assert(texts.some(t=>/Chime/.test(t))&&texts.some(t=>/sampleSet/.test(t))&&texts.some(t=>/· B$/.test(t)),'the sets and what was sent shown');}
- page.back();assert.strictEqual(page.open,'driver','back to Settings per driver');
+ page.back();assert.strictEqual(page.open,'greetSounds','back to Greeting sounds');
+ // (1.4.40) Greeting sounds (the user's layout): the welcome's sound on / off and its sound, the goodbye's the same; Listen plays it
+ {assert.strictEqual(settings({}).greetSoundHello,'off');assert.strictEqual(settings({}).greetSoundHelloId,16);assert.strictEqual(settings({greetSoundBye:'on',greetSoundByeId:900}).greetSoundByeId,255);
+  values.greetSoundHello='off';values.greetSoundHelloId=0;values.greetSoundBye='off';values.greetSoundByeId=7;
+  tap('greetSoundHello-on');assert.strictEqual(values.greetSoundHello,'on');tap('greetSoundHello-next');assert.strictEqual(values.greetSoundHelloId,7,'+: the next of the car\'s sounds');
+  tap('greetSoundBye-prev');assert.strictEqual(values.greetSoundByeId,0,'−');values.gongTestAt=0;tap('greetSoundBye-listen');assert(values.gongTestAt>0&&values.gongTestId===0,'Listen: the test plays that sound');
+  const cv=new Canvas(1600,520),texts=[];const t0=cv.text;cv.text=function(v){texts.push(String(v));return t0.apply(this,arguments);};page.draw(cv,'',{gong:g.status()});
+  assert(texts.some(t=>/(Sound|소리): B \(7\)/.test(t)),'the sound by its name: '+texts.filter(t=>/7/.test(t)));
+  for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520,'on the screen');
+  page.back();assert.strictEqual(page.open,'driver','back to Settings per driver');}
+ // the sounds play once as the greeting / the goodbye starts, only when on, at most one every 1.5 s
+ {const {SoundAlerts}=require(root+'/sound-alerts'),played=[],sa=new SoundAlerts({play:(n,sp,o)=>played.push([n,o&&o.alert])});
+  const cfg=settings({greetSoundHello:'on',greetSoundHelloId:16,greetSoundBye:'off',greetSoundByeId:27});
+  sa.tick({hello:true},cfg,0);sa.tick({hello:true},cfg,100);sa.tick({hello:false},cfg,5000);assert.deepStrictEqual(played,[[16,true]],'once as it starts, while driving too');
+  sa.tick({bye:true},cfg,6000);assert.strictEqual(played.length,1,'the goodbye\'s sound off');
+  const cfg2=settings({greetSoundHello:'on',greetSoundHelloId:16,greetSoundBye:'on',greetSoundByeId:27});sa.tick({bye:false},cfg2,6100);sa.tick({bye:true},cfg2,6200);assert.deepStrictEqual(played[1],[27,true]);
+  sa.tick({hello:true},cfg2,6300);assert.strictEqual(played.length,2,'not within 1.5 s of the last');}
+ const src0=fs.readFileSync(root+'/worker.js','utf8');assert(/soundAlerts\.tick\(\{ hello: !!\(greetingNow && !greetingNow\.bye\), bye: !!\(greetingNow && greetingNow\.bye\) \}, config, at\)/.test(src0),'the worker: from the greeting shown');
  // the worker: started, the presses each once, the speed passed, its state for the screen, stopped
- const src=fs.readFileSync(root+'/worker.js','utf8');assert(/gong\.start\(\)/.test(src)&&/gong\.play\(config\.gongTestId, speedKmh\)/.test(src)&&/gong\.list\(\)/.test(src)&&/gong: gong\.status\(\)/.test(src)&&/gong\.stop\(\)/.test(src));
+ const src=fs.readFileSync(root+'/worker.js','utf8');assert(/gong\.start\(\)/.test(src)&&/gong\.play\(config\.gongTestId, speedKmh\)/.test(src)&&/gong\.list\(\)/.test(src)&&/gong: Object\.assign\(gong\.status\(\), soundAlerts\.status\(\)\)/.test(src)&&/gong\.stop\(\)/.test(src));
  console.log('PASS: the sound test: the car\'s gong player listed, one gong played only standing still (its number in the id-like member), errors shown, its screen and settings');
 })().catch(e=>{console.error(e);process.exit(1);});

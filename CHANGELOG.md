@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.40 (sounds with the greetings)
+
+- **The user: the gong player plays.** The welcome and the goodbye each get one of the car's own sounds, as the user laid it out. **Basic → Settings per driver → Greeting sounds** shows:
+  - **Welcome greeting sound**: On / Off;
+  - its sound: − / + through the car's sounds, shown by name (e.g. SAMPLE_GONG (16)), and **Listen**;
+  - **Goodbye sound**: On / Off;
+  - its sound, the same way.
+- Each sound plays once as the greeting or the goodbye shows, also while driving off (it is the car's own chime). At most one comes every 1.5 s. Both are off by default; the sound starts at SAMPLE_GONG.
+- Listen plays the sound through the sound test (standing still). Sound test, with the car's list and requestGong's description, is now on this screen.
+- The same sounds can come with other alerts (the moving-off ones) next (test: gong).
+
 ## Cluster Redline 1.4.39 (the sound test sends what the gong player takes)
 
 - **From the user's photo (1.4.38).** requestGong takes `location`, `identifier` and `handle` (UInt8), `duration` (an enum: SINGLE / INTERMITTENT), `type` and `distance…`. `type` is the sound, an enum of about 55: ASILAGONG 0, CWA 1, ETC_SUCCESS 3, SAMPLE_GONG 16, GEN 27, SAMPLE_PDC 33, ACT 35 and so on.
