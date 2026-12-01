@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.30 (why the park distance does not come) · redline-lead 0.11.1
+
+- **From the user's car (1.4.29):** the weather recognition comes as root (400 values, `ff 04 00`), so the helper's probe works. The park distance does not come, with PDC on and beeping while reversing; the app is refused it too.
+- **probe.txt** on the QR page (and in "모두 받기") says why. It lists:
+  - the subscriptions made and whether the car offers each service on that instance;
+  - every event that came, also ones not asked for;
+  - redline-someip's lines;
+  - the car's own descriptions of the three interfaces.
+- The helper also asks for the services **on any instance**. A park distance service offered on an instance other than 1 is then subscribed there.
+- The QR log screen's 주차 센서 루트 line shows, for each service, whether the car offers it to root (test: park-distance).
+
 ## Cluster Redline 1.4.29 (the park distance, read to see what it sends) · redline-lead 0.11.0
 
 - **The user: a parking radar on the HUD while reversing, the near side shown.** The car's service list has the park distance: `RearDistanceNotificationPDC2` and `FrontDistanceNotificationPDC2` of `de.bmw.dass.ParkDistanceInformation` (0x3532), the sides, left and right (`distanceNotificationFlankProtectionLeft` / `Right`, the user: the left and right too), and whether PDC is on (`statusFunctionActivePDC`), both of `de.bmw.dass.parking.PDCFunctions` (0x300e).

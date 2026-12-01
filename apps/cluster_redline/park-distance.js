@@ -21,7 +21,7 @@ class ParkDistance {
         const one = (v) => ({ received: v.received, raw: v.raw, values: Object.keys(v.values).length });
         return { state: this.subState(this.sub, this.state), available: this.sub ? this.sub.available : null, activeState: this.subState(this.activeSub, this.activeState),
             activeAvailable: this.activeSub ? this.activeSub.available : null, error: this.error, rear: one(this.rear), front: one(this.front), left: one(this.left), right: one(this.right), active: one(this.active),
-            helper: probe ? { child: probe.child, avail: probe.avail || {}, values: probe.values || {}, missing: probe.missing || [] } : null };
+            helper: probe ? { child: probe.child, avail: probe.avail || {}, values: probe.values || {}, missing: probe.missing || [], specs: probe.specs || [], found: probe.found || {} } : null };
     }
     /** For each frame of the warning recording: [app state, rear, front, left, right, active, helper child, helper rear, front, left, right, active, weather] or null when nothing came. */
     frame(probe) {

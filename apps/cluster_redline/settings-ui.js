@@ -806,13 +806,14 @@ class SettingsPage{
   return head+': '+tr('received')+' '+w.received+' · '+(n>1?n+' '+tr('values')+' · ':'')+(raw.length>80?raw.slice(0,79)+'…':raw)+r;
  }
  // (1.4.29, helper 0.11.0) what the helper reads as root of a field, or why not: ' · 루트: <hex>' ('' while the helper is not asked)
- probeValue(field){
+ probeValue(field,noOffer){
   const pd=this.liveState&&this.liveState.parkDistance,h=pd&&pd.helper;if(!h)return '';
   const head=' · '+tr('root')+': ';if(h.child==='old_helper')return head+tr('helper 0.11.0 needed');
   const v=h.values&&h.values[field];if(v&&v.n)return head+v.n+' · '+(v.hex.length>40?v.hex.slice(0,40)+'…':v.hex||tr('empty'));
   const miss=(h.missing||[]).find(m=>m.indexOf('.'+field+':')>=0);if(miss)return head+tr('not found')+' ('+miss.slice(miss.indexOf(': ')+2).split(' ').slice(0,2).join(' ')+')';
-  const off=Object.keys(h.avail||{}).length&&Object.keys(h.avail).every(k=>h.avail[k]===false);
-  return head+(h.child==='error'?tr('error'):h.child==='none'?tr('not found'):tr('nothing yet'))+(off?' · '+tr('not offered by the car'):'');
+  // (1.4.30, helper 0.11.1) whether the car offers that field's service on the instance subscribed (its spec), as root
+  const sp=(h.specs||[]).find(x=>x.indexOf(field+'=')===0),q=sp?sp.slice(field.length+1).split(':'):null,av=q&&h.avail?h.avail[q[0]+'/'+Number(q[1])]:undefined;
+  return head+(h.child==='error'?tr('error'):h.child==='none'?tr('not found'):tr('nothing yet'))+(noOffer?'':av===false?' · '+tr('not offered by the car'):av===true?' · '+tr('offered by the car'):'');
  }
  // (1.4.29) the park distance (park-distance.js): the app's subscription (rear, front, PDC on) and the helper's, raw
  parkStatus(){
@@ -826,8 +827,10 @@ class SettingsPage{
  // (1.4.29) the helper's sides and front, raw (the user: the left and right too): one line under the park distance
  parkHelperStatus(){
   const pd=this.liveState&&this.liveState.parkDistance;if(!pd||!pd.helper)return '';
-  const v=(f,l)=>l+this.probeValue(f).replace(/^ · [^:]*: /,' ');
-  return tr('Park distance')+' '+tr('root')+': '+[v('FrontDistanceNotificationPDC2',tr('front')),v('distanceNotificationFlankProtectionLeft',tr('left')),v('distanceNotificationFlankProtectionRight',tr('right')),v('statusFunctionActivePDC','PDC')].join(' · ');
+  const v=(f,l)=>l+this.probeValue(f,true).replace(/^ · [^:]*: /,' ');
+  const sv=[];(pd.helper.specs||[]).forEach(x=>{const q=x.split('=')[1].split(':'),k=q[0]+'/'+Number(q[1]);if(sv.indexOf(k)<0)sv.push(k);});
+  const offer=sv.map(k=>k+' '+(pd.helper.avail&&pd.helper.avail[k]===true?tr('offered by the car'):pd.helper.avail&&pd.helper.avail[k]===false?tr('not offered by the car'):'?')).join(' · ');
+  return tr('Park distance')+' '+tr('root')+': '+(offer?offer+' · ':'')+[v('FrontDistanceNotificationPDC2',tr('front')),v('distanceNotificationFlankProtectionLeft',tr('left')),v('distanceNotificationFlankProtectionRight',tr('right')),v('statusFunctionActivePDC','PDC')].join(' · ');
  }
  drawQrLogs(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],rl=x&&x.roadLog||{};
@@ -839,7 +842,7 @@ class SettingsPage{
   const lines=[['nav-probe.log · '+kb(x&&x.navProbeSize)+' · '+tr('Received turns recording')+' '+tr(cfg.navProbeLog==='on'?'On':'Off'),'#c1cddd'],
    ['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
-   ['services.txt · '+tr('Car service list (helper 0.9.0+, read only)'),'#8d97a4'],
+   ['services.txt · '+tr('Car service list (helper 0.9.0+, read only)')+' · probe.txt · '+tr('weather / park distance check (helper 0.11.1)'),'#8d97a4'],
    [st,x&&x.listening?'#5ee08f':'#ffad45'],
    // (1.4.28) the car's weather recognition as it comes (what it carries is not known yet; it goes into the warning recording too)
    [this.weatherStatus(),'#ffad45'],

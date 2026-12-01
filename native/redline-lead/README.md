@@ -66,6 +66,10 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   descriptions (the files services.js reads); a field not found there is listed in `probe.missing` with its
   description's shape. Sent as `probe: {on, child, avail, values: {field: {n, hex, at}}, missing, specs}`, the payloads
   raw (hex, at most 64 bytes). Read only: nothing is sent to the car.
+- 0.11.1: on the user's car the weather came this way, the park distance not (PDC on, beeping). `probe.txt` on the QR
+  page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
+  or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
+  services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
 - 0.10.0: the front camera's traffic light (0xd536 TrafficLightRecognitionFrontCameraLegacy, event 0x8001: nine UInt8s,
   ID 63 none; Color 0 red, 2 green, 3 yellow on a Korean G20) sent as `light: {rx, at, data: {id, x, y, z, status, arrow,
   dir, color, q}}` for Cluster Redline's HUD traffic light and green light alert. Read only.
