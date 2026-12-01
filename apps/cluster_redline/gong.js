@@ -63,10 +63,11 @@ class Gong {
         this.busy = false;
     }
     /** One gong, number n; refused while moving. */
-    async play(n, speedKmh) {
+    async play(n, speedKmh, opts) {
         if (!this.proxy || this.busy) return false;
         // (1.4.38, the user's car: parked, the speed not read, so 1.4.37 refused) refused only while the speed says moving
-        if (typeof speedKmh === 'number' && speedKmh >= 1) { this.result = 'refused: only standing still'; return false; }
+        // (1.4.40) an alert's sound (sound-alerts.js) plays while driving too: it is the car's own gong
+        if (!(opts && opts.alert) && typeof speedKmh === 'number' && speedKmh >= 1) { this.result = 'refused: only standing still'; return false; }
         const def = this.cfg && this.cfg.methods && this.cfg.methods.requestGong, p = params(def, n, this.firstSample());
         this.busy = true; this.sent = cut(p); this.at = this.clock();
         try { this.result = 'ok ' + cut(await this.signals.call(this.proxy, 'requestGong', p, 3000)); } catch (e) { this.result = 'error ' + String(e && e.message || e).slice(0, 120); }

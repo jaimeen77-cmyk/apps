@@ -145,7 +145,7 @@ function vector(cv,x,y,s){
 }
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();}
- config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gongTestAt','gongListAt','gongTestId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -165,7 +165,8 @@ class SettingsPage{
   if(this.bcEdit&&this.open==='layout'&&!this.layoutKind){this.setPreview(false);this.placeDisplay=null;this.bcSave();return;}
   // (1.3.109) from a Position / size screen back to its menu; from the menu back to Basic (the preview ends)
   // (1.4.37) the sound test back to Settings per driver
-  if(this.open==='gong'){this.open='driver';this.choice=0;this.changed();return;}
+  if(this.open==='gong'){this.open='greetSounds';this.choice=0;this.changed();return;}
+  if(this.open==='greetSounds'){this.open='driver';this.choice=0;this.changed();return;}
   // (1.4.32) and to the Weather screen
   if(this.placeDisplay&&this.open==='layout'&&this.weatherReturn){this.weatherReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='weather';this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'&&this.accReturn){this.accReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='accHud';this.choice=0;this.setPreview(false);this.changed();return;}
@@ -356,6 +357,7 @@ class SettingsPage{
   else if(this.open==='light')this.drawLight(cv,cfg,targets);
   else if(this.open==='weather')this.drawWeather(cv,cfg,targets);
   else if(this.open==='gong')this.drawGong(cv,cfg,targets);
+  else if(this.open==='greetSounds')this.drawGreetSounds(cv,cfg,targets);
   else if(this.open==='accHud')this.drawAccHud(cv,cfg,targets);
   else if(this.open==='laneLines')this.drawLaneLines(cv,cfg,targets);
   else if(this.open==='modes')this.drawModes(cv,cfg,targets);
@@ -967,7 +969,28 @@ class SettingsPage{
   cv.text(tr('The greeting and the goodbye need settings per driver on. On the HUD and the cluster, 5 s.'),100,420,20,'#91a1b6',{literal:true});
   cv.text(this.driverValue(),100,470,22,'#c1cddd',{literal:true});
   // (1.4.37) the car's gong player: a test before a sound comes with the greeting
-  this.button(cv,local,tr('Sound test'),820,448,352,64,()=>{this.open='gong';this.choice=0;this.changed();},false,'driver-gong');
+  this.button(cv,local,tr('Greeting sounds'),820,448,352,64,()=>{this.open='greetSounds';this.choice=0;this.changed();},false,'driver-sounds');
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // (1.4.40) The greetings' sounds (the user's layout): the welcome's sound on / off, its sound; the goodbye's sound on /
+ // off, its sound. A sound is one of the car's own gongs (gong.js sounds), - / + through them, Listen plays it (standing still)
+ drawGreetSounds(cv,cfg,targets){
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},g=this.liveState&&this.liveState.gong,snd=g&&Array.isArray(g.sounds)?g.sounds:[];
+  cv.text(tr('Greeting sounds'),100,126,32,'#ef4050',{literal:true});
+  const name=v=>{const s=snd.find(x=>x[0]===v);return s?s[1]+' ('+v+')':tr('Sound')+' '+v;};
+  const step=(v,d)=>{if(!snd.length)return Math.max(0,Math.min(255,v+d));const i=snd.findIndex(x=>x[0]===v);if(i<0)return snd[0][0];return snd[(i+d+snd.length)%snd.length][0];};
+  [['greetSoundHello','Welcome greeting sound'],['greetSoundBye','Goodbye sound']].forEach(([key,label],k)=>{
+   const y=146+k*144,on=cfg[key]==='on',id=typeof cfg[key+'Id']==='number'?cfg[key+'Id']:16;
+   cv.text(tr(label),100,y+40,26,'#f3f5f7',{literal:true});
+   [['on','On'],['off','Off']].forEach((o,j)=>this.button(cv,local,tr(o[1]),820+j*366,y,352,60,()=>set(key,o[0]),(on?'on':'off')===o[0],key+'-'+o[0]));
+   const y2=y+68;cv.text(tr('Sound')+': '+name(id),130,y2+38,22,on?'#ffad45':'#7f8b9a',{literal:true});
+   this.button(cv,local,'−',820,y2,170,56,()=>set(key+'Id',step(id,-1)),false,key+'-prev');
+   this.button(cv,local,'+',1002,y2,170,56,()=>set(key+'Id',step(id,1)),false,key+'-next');
+   this.button(cv,local,tr('Listen'),1186,y2,352,56,()=>{this.settings.set('gongTestId',id);set('gongTestAt',Date.now());},false,key+'-listen');
+  });
+  const st=!g?tr('waiting for the background app'):g.state==='ready'?(g.result?tr('Result')+': '+String(g.result).slice(0,60):tr('Gong player')+' · '+(g.available===false?tr('not offered by the car'):tr('offered by the car'))):g.state==='not_installed'?tr("not in this car's software"):g.state==='error'?tr('error')+' · '+(g.error||''):tr('connecting');
+  cv.text(st,100,474,18,'#91a1b6',{literal:true});
+  this.button(cv,local,tr('Sound test'),820,448,352,64,()=>{this.open='gong';this.choice=0;this.changed();},false,'greet-gong');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.37) The sound test (gong.js): the car's gong player, its sample sets and methods as the car describes them, a

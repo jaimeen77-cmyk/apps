@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.39 user guide
+# Cluster Redline 1.4.40 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,7 +38,7 @@ For each drive mode you choose the Redline screen, the stock one or BC mode, and
 3. Installed with it:
    - The cluster renderer **`cluster-render` 0.4.0 or later**. It comes from the Store's default source (`robertnisipeanu/idrive-apps`), which must be registered.
    - **Cluster Redline lead-car helper (`redline-lead`) 0.4.0**, from this source. It **only reads** the front camera's and the radar's car ahead, the lane lines and the road users, as root (some cars keep them from apps). The lead-car headway, lane lines and scene recording use it.
-4. Open the app: **v1.4.39** at the top right means it is done.
+4. Open the app: **v1.4.40** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md) for details.
 
@@ -151,6 +151,7 @@ The shift alert is green from 50 % of the set rpm, yellow from 80 %, and flashes
 - Kept per driver: design, position / size, auxiliary information, navigation colours, turn signals, vehicle alerts and so on, the **five favourites** and the position / size slots. The **vehicle preset** and auto start are shared by all drivers.
 - The row shows the current driver's name and number, e.g. `On · John (2 / 3)`.
 - **Driver greeting**: at engine start `Hello, John` shows for 5 s on top of the HUD and in the middle of the cluster; switching off in P (or putting it in P within 2 s of the engine stopping) shows `Goodbye` for 5 s. A restart within 10 minutes of the engine stopping is taken for auto start-stop and not greeted (unless a door was opened meanwhile). The hello and the goodbye can be turned off separately on the Settings per driver screen.
+- **Greeting sounds** (Settings per driver, bottom right): the **welcome greeting sound** on / off and its sound, the **goodbye sound** on / off and its sound. A sound is one of the car's own chimes (its gong player), chosen with − / + and tried with **Listen** (standing still). It plays once as the greeting shows. Off by default. **Sound test** shows the sound list and the request as the car describes them.
 
 ---
 
