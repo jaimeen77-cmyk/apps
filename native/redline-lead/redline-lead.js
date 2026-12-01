@@ -35,12 +35,13 @@
 // weather recognition (0xd028) and the park distance (0x3532, 0x300e), numbers from the car's interface descriptions,
 // sent raw (hex) for the app's QR log: to see what they carry before the HUD parking radar is made.
 // 0.11.1: probe.txt on the QR page (why a probed value comes or not) and the instances the car offers them on.
+// 0.11.3: the parking interfaces of the car's whole catalog subscribed too (explore.js), their values in probe.txt.
 // Serves /run/redline-lead/lead.sock (0666, JSON lines). Subscribes only while a client is connected.
 const net = require('net'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.11.2', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.11.3', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
@@ -215,6 +216,18 @@ function syncAcc(on) {
 // 0.11.1: and a second one asking for the services on any instance (its availability lines only), to find where the car
 // offers them; a service offered elsewhere than instance 1 is subscribed there (the first one started again)
 const probe = new Probe(process.env.REDLINE_OAP_ROOT);
+// 0.11.3: and the parking interfaces of the car's catalog (explore.js), a third redline-someip of its own
+const explore = new (require('./explore').Explore)(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT);
+let exploreChild = null;
+function startExplore() {
+    let list = []; try { list = explore.start(); } catch (e) { explore.child = 'error'; return; }
+    if (!list.length) { explore.child = 'none'; return; }
+    try { exploreChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { explore.child = 'error'; return; }
+    const c = exploreChild; explore.child = 'starting';
+    lines(c, () => exploreChild === c, (l) => explore.line(l));
+    c.on('error', () => { explore.child = 'error'; }); c.on('exit', () => { if (exploreChild === c) { exploreChild = null; explore.child = 'exited'; } });
+    log('explore started: ' + list.length + ' subscriptions');
+}
 let probeChild = null, probeBuf = '', probeAskedAt = 0, discChild = null, discBuf = '', probeLast = null;
 const endChild = (c) => { if (!c) return; try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); };
 function lines(c, take, onLine) { let b = ''; c.stdout.on('data', (d) => { if (!take()) return; b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const l = b.slice(0, i); b = b.slice(i + 1); onLine(l.trim()); } if (b.length > 1e6) b = ''; }); }
@@ -228,7 +241,7 @@ function startProbeChild() {
     log('probe started: ' + list.join(' '));
 }
 function syncProbe(on) {
-    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild();
+    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild(); explore.reset(); startExplore();
         const any = probe.discoverSpecs();
         if (any.length) { try { discChild = spawn(BIN, any, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { discChild = null; }
             const c = discChild; if (c) { lines(c, () => discChild === c, (l) => { const sid = probe.discover(l);
@@ -236,11 +249,11 @@ function syncProbe(on) {
                 c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
         return; }
     if (!probe.on) return;
-    probeLast = probe.text();
-    const c = probeChild, d = discChild; probeChild = null; discChild = null; probe.reset(); endChild(c); endChild(d);
+    probeLast = probe.text() + '\n' + explore.text();
+    const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
 }
 // probe.txt for the QR page: the running probe's, else the last one's
-share.probeText = () => (probe.on ? probe.text() : probeLast);
+share.probeText = () => (probe.on ? probe.text() + '\n' + explore.text() : probeLast);
 // the app asks again every second while it wants the position; 5 s without asking ends it
 let posAskedAt = 0;
 function syncPos(on) { posWanted = on; state.position.on = on; if (on) { posAskedAt = Date.now(); startPos(); } else stopPos(); }
