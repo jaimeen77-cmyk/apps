@@ -1,6 +1,6 @@
 # 작업 인계 노트 (Cluster Redline · 앞차 도우미)
 
-다른 세션이 이 문서만 읽고 이어서 작업할 수 있게 정리했습니다. 기준은 2026-12-02이고, main은 **Cluster Redline 1.4.40, 앞차 도우미(redline-lead) 0.11.5**입니다.
+다른 세션이 이 문서만 읽고 이어서 작업할 수 있게 정리했습니다. 기준은 2026-12-02이고, main은 **Cluster Redline 1.4.41(병합 후), 앞차 도우미(redline-lead) 0.11.5**입니다.
 변경 이력은 `CHANGELOG.md`, 사용자 설명서는 `docs/CLUSTER-REDLINE.ko.md`, PDC 레이더 계획은 `docs/PDC-RADAR-PLAN.md`에 있습니다.
 
 ## 1. 작업 규칙 (사용자와 정한 것)
@@ -169,10 +169,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 
 ## 5. 다음 할 일 (우선순위)
 
-1. **출발 알림에 소리**: 사용자가 요청했고, 인사 소리 다음으로 미뤘습니다.
-   - `sound-alerts.js`의 `EVENTS`에 앞차 출발(worker의 `going`, `departureOn`일 때)과 초록불 Go(`lightOverlay.tick` 직전의 `lv.go`)를 넣습니다.
-   - 설정 키는 같은 방식으로 `…Sound` 'on'|'off'와 `…SoundId`를 씁니다.
-   - 화면은 '인사 소리'와 같은 배치(켬/끔 → 소리 선택)로, 앞차 간격 화면과 신호등 화면에 넣습니다.
+1. **경고 소리는 1.4.41에서 완료됐습니다.** `sound-alerts.js`의 `EVENTS`, worker의 `soundAlerts.tick({...})`, 설정 화면 `drawAlertSounds`, 소리 값 `policy.js`의 `SOUND_IDS`(사용자가 고른 것, 화면에서 바꾸지 않음)가 있습니다. 소리를 바꾸려면 사용자가 이름을 주면 SOUND_IDS를 고칩니다. 측후방 29와 앞차 간격 2는 사용자가 'uee', 'wa'라고 했습니다(이름은 차의 목록 기준으로 화면에 나옵니다).
 2. **PDC 레이더**: 사용자가 "조만간 할 것, 잊지 말 것"이라고 했습니다. `docs/PDC-RADAR-PLAN.md`의 할 일 순서대로 진행합니다. 시안은 `tools/mockups/pdc-radar.js`에 있습니다.
 3. **날씨 강도 기준**: 비나 눈 오는 날 probe.txt나 화면 값을 받으면 '약함/보통/강함'으로 바꿉니다.
 4. **아직 답을 못 받은 질문**: "허드 기능에 날씨"를 'HUD 표시 설정' 탭에도 넣을지. 지금은 기본설정 → HUD 표시등 → 날씨에만 있습니다. 질문 도중 사용자가 차 사진을 보내 넘어갔습니다.

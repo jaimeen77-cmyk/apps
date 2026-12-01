@@ -53,7 +53,7 @@ assert.deepStrictEqual(params({id:3,schema:{t:'Struct',e:[{n:'location',t:'Enum'
   sa.tick({bye:true},cfg,6000);assert.strictEqual(played.length,1,'the goodbye\'s sound off');
   const cfg2=settings({greetSoundHello:'on',greetSoundHelloId:16,greetSoundBye:'on',greetSoundByeId:27});sa.tick({bye:false},cfg2,6100);sa.tick({bye:true},cfg2,6200);assert.deepStrictEqual(played[1],[27,true]);
   sa.tick({hello:true},cfg2,6300);assert.strictEqual(played.length,2,'not within 1.5 s of the last');}
- const src0=fs.readFileSync(root+'/worker.js','utf8');assert(/soundAlerts\.tick\(\{ hello: !!\(greetingNow && !greetingNow\.bye\), bye: !!\(greetingNow && greetingNow\.bye\) \}, config, at\)/.test(src0),'the worker: from the greeting shown');
+ const src0=fs.readFileSync(root+'/worker.js','utf8');assert(src0.includes('soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye),'),'the worker: from the greeting shown');
  // the worker: started, the presses each once, the speed passed, its state for the screen, stopped
  const src=fs.readFileSync(root+'/worker.js','utf8');assert(/gong\.start\(\)/.test(src)&&/gong\.play\(config\.gongTestId, speedKmh\)/.test(src)&&/gong\.list\(\)/.test(src)&&/gong: Object\.assign\(gong\.status\(\), soundAlerts\.status\(\)\)/.test(src)&&/gong\.stop\(\)/.test(src));
  console.log('PASS: the sound test: the car\'s gong player listed, one gong played only standing still (its number in the id-like member), errors shown, its screen and settings');

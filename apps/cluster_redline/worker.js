@@ -116,7 +116,7 @@ function start(ctx) {
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     const accOver = (r) => !!controller.accHud && !!r && D.overlaps(r, D.accRect(config));
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
-    const WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();let probeLive=null;const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
+    const WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();let probeLive=null;const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
     const reportError = (name, e) => { const s = (name + ': ' + e).slice(0, 320); if (errors.indexOf(s) < 0) { errors.push(s); if (errors.length > 8) errors.shift(); } };   // kept for the settings screen, not logged
@@ -607,6 +607,7 @@ function start(ctx) {
             {let lv = lightOn ? trafficLight.view(at) : null; const near = lightOn && (!lv || !lv.colour) ? trafficLights.tick(at, speedKmh) : null;
              // (1.4.23) the left-turn arrow kept with a listed light's distance, and with the green light alert off
              if (near) lv = { colour: null, go: !!(lv && lv.go), left: !!(lv && lv.left), m: near.m }; if (lv && config.hudLightGo === 'off') lv = lv.colour || lv.left || typeof lv.m === 'number' ? Object.assign({}, lv, { go: false }) : null;
+             lightGoNow = !!(lv && lv.go);
              lightOverlay.tick(lv && !accOver(D.lightRect(config)) ? lv : null, config, D.previewShows(pv, config.hudTrafficLight !== 'off', (p) => p === 'Light'));}
             // (1.4.32) the HUD weather badge: the car's weather recognition (weather-hud.js) with the outside temperature
             { const wv = live && config.appEnabled ? weatherHud.view(at, config.hudWeather, auxNow && auxNow.outside) : null;
@@ -627,8 +628,16 @@ function start(ctx) {
             greetingNow = driverGreeting.read(live && config.appEnabled && !!client.ready && (hudReady || mapReady));
             greetingOverlay.tick(hudReady ? greetingNow : null);
             clusterGreeting.tick(mapReady ? greetingNow : null);
-            // (1.4.40) the greetings' sounds, each once as it starts
-            soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye) }, config, at);
+            // (1.4.40, 1.4.41) the greetings' and the alerts' sounds, each once as it starts (the door every 5 s): the door open
+            // while moving (3 km/h+), the blind spot red (as its picture: a car there and the turn signal towards it, or the
+            // mirror flashing), a cut-in, a pedestrian / cyclist, over the lane line (red), the green light's Go, the lead car
+            // moving off, and the headway under 0.5 s while closing in (1 km/h+; stricter than its red: 1.0 s at 5 km/h+)
+            { const bs = blindOn ? blindSpot.read(at) : null, dir = controller.turn && controller.turn.indicator, red = (side) => !!bs && (bs[side] === 2 || bs[side] === 1 && (dir === side || dir === 'both'));
+              const lv = lanesNow && lanesNow.levels, hw = leadNow && headwayOn && typeof leadNow.headway === 'number' && leadNow.headway < 0.5 && typeof leadNow.closing === 'number' && leadNow.closing <= -1;
+              soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye),
+                  door: live && config.appEnabled && doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3,
+                  blind: red('left') || red('right'), cutin: !!(roadHit && roadHit.kind === 'cutin'), vru: !!(roadHit && roadHit.kind === 'vru'),
+                  lane: !!(lv && (lv.left === 'over' || lv.right === 'over')), light: live && lightGoNow, lead: !!(live && departureOn && going), headway: !!(live && hw) }, config, at); }
             // (1.3.99) one badge: the navigation's own camera event first, else the public list's (speed-cams.js); the speed now
             const navCam = carAlerts && carAlerts.camera, listCam = camAlert && camAlert.camera, shownAlerts = carAlerts || listCam ? Object.assign({}, carAlerts || {}, { camera: navCam || listCam || null, speed: speedKmh }) : null;
             alertOverlay.tick(config, D.previewShows(pv, config.hudCarAlerts !== 'off', (p) => p === 'CarAlert') ? Object.assign({ preview: true }, ALERT_SAMPLE) : shownAlerts);

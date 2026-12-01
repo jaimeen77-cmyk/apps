@@ -39,7 +39,7 @@ class LaneLines {
     }
     sync(on) { this.helper.sync(on, this.clock()); if (!on) { this.last = null; this.at = null; this.held = {}; this.good = null; } }
     /** What the HUD shows now, or null: {left, right, width, levels: {left, right}}; indicator: 'left' / 'right' / 'off';
-     *  o: {speed (km/h or null), sensitivity: 'off' | 'low' | 'normal'} (1.3.95). */
+     *  o: {speed (km/h or null), sensitivity: 'off' | '1' | '5' | '10' (cm; 1.4.41, the user) | 'low' (5) | 'normal' (15)} (1.3.95). */
     read(now, indicator, o) {
         // (1.3.95) lines lost (no list, or none seen: 38 % of the user's town driving) for up to 3 s: the last ones kept on the
         // HUD as they were, without warnings (an old place warns nothing); only then the picture goes
@@ -66,7 +66,8 @@ class LaneLines {
     levelHeld(side, s, signal, now, o) {
         if (!s) return null;
         this.held = this.held || {}; const h = this.held[side] || (this.held[side] = { since: null, on: false });
-        o = o || {}; const sens = o.sensitivity === 'off' || o.sensitivity === 'normal' ? o.sensitivity : 'low', step = sens === 'normal' ? NEAR_M : NEAR_LOW_M;
+        // (1.4.41, the user) 1, 5 or 10 cm from the line; the older 'low' / 'normal' kept for settings saved before
+        o = o || {}; const STEPS = { '1': 0.01, '5': 0.05, '10': 0.10, low: NEAR_LOW_M, normal: NEAR_M }, sens = o.sensitivity === 'off' ? 'off' : STEPS[o.sensitivity] !== undefined ? o.sensitivity : '5', step = sens === 'off' ? NEAR_LOW_M : STEPS[sens];
         const slow = typeof o.speed === 'number' && o.speed < NEAR_KMH;
         if (s.margin < 0) { h.since = null; h.on = false; return signal ? 'change' : 'over'; }
         if (sens === 'off' || slow) { h.since = null; h.on = false; return 'ok'; }

@@ -2,6 +2,31 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.41 (alert sounds; Lane lines holds the headway and the cut-in warnings)
+
+- **Alert sounds** (Basic → HUD lamps → Alert sounds). Each warning has a sound with **On / Off / Listen**, using the car's own chimes chosen by the user:
+
+  | Warning | Sound |
+  |---|---|
+  | Pedestrian / cyclist | ASILAGONG (0) |
+  | Cut-in | ETC_FAILURE_2 (6) |
+  | Green light Go | POC (12) |
+  | Lead car moving off | POC (12) |
+  | Blind spot (red) | 29 |
+  | Door open while driving | HAD_AVAILABLE (42) |
+  | Over the lane line (red) | FBS_M (55) |
+  | Headway | 2 |
+
+  - Each sounds once as its warning starts. The door one sounds every 5 s while driving (3 km/h and more) with a door open.
+  - The headway one sounds under a 0.5 s time gap while closing in (1 km/h and more), a little stricter than its red (1.0 s at 5 km/h and more).
+  - The blind spot one goes with its red picture (a car there and the turn signal towards it, or the mirror flashing).
+  - At most one sound every 1.5 s. One held back plays when the gap is over, while its warning lasts. A sound comes only with its warning on.
+  - All are off by default. Their sounds are fixed (no − / +). The door and headway rows say when they sound.
+- **Lane lines holds more** (the user: too many items in HUD lamps).
+  - The lead-car headway (Off / Simple / Detailed, and Headway settings for its own screen) and the cut-in and pedestrian warnings (On / Off) are set inside Lane lines. HUD lamps no longer lists them.
+  - Its last row is **Lane line warning: Off / 1 cm / 5 cm / 10 cm**: the amber when that close to a line (5 cm by default). Saved settings carry over: low → 5, normal (15 cm) → 10. The red over the line comes whatever it is.
+- Tests: alert-sounds, lanes-headway, gong.
+
 ## Cluster Redline 1.4.40 (sounds with the greetings)
 
 - **The user: the gong player plays.** The welcome and the goodbye each get one of the car's own sounds, as the user laid it out. **Basic → Settings per driver → Greeting sounds** shows:
