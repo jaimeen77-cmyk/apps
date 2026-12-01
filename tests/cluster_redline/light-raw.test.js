@@ -21,5 +21,5 @@ const {TrafficLight}=require(root+'/traffic-light'),{RoadLog}=require(root+'/roa
  assert.deepStrictEqual(lines[1].tl,[3,0,0,2,1]);assert.strictEqual(lines[1].acc,'00 00 00');assert(lines.some(l=>l.tl&&l.tl[1]===1&&l.tl[2]===2),'the arrow written');
  const last=lines[lines.length-1];assert.deepStrictEqual(last.o,[[1,3,20,0]]);assert.deepStrictEqual(last.tl,[3,0,0,0,1]);assert.strictEqual(last.acc,undefined,'no ACC bytes: none written');}
 // the worker records with the traffic light on (not only with the lane lines), the ACC's bytes beside
-assert(/if \(\(roadOn \|\| lightOn\) && config\.roadLog === 'on'\) \{ roadLog\.frame\(laneLines\.helper\.last, speedKmh, \{ acc:/.test(require('fs').readFileSync(root+'/worker.js','utf8')));
+assert(/if \(\(roadOn \|\| lightOn\) && config\.roadLog === 'on'\) \{ roadLog\.frame\(laneLines\.helper\.last, speedKmh, \{[^}]*acc: accLive/.test(require('fs').readFileSync(root+'/worker.js','utf8')));
 console.log('PASS: the camera\'s traffic light: arrow / direction now and every pair seen; written with each frame of the warning recording (the light alone too) with the ACC\'s bytes');

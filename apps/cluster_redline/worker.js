@@ -116,7 +116,7 @@ function start(ctx) {
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     const accOver = (r) => !!controller.accHud && !!r && D.overlaps(r, D.accRect(config));
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
-    const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
+    let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
     const reportError = (name, e) => { const s = (name + ': ' + e).slice(0, 320); if (errors.indexOf(s) < 0) { errors.push(s); if (errors.length > 8) errors.shift(); } };   // kept for the settings screen, not logged
@@ -538,7 +538,11 @@ function start(ctx) {
              // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden (1.4.8: the Waze hiding no longer paused)
              controller.accHud = accHud && at - accSeenAt < ACC_HOLD_MS; if (controller.accHud) accHudAt = at;
              // (1.4.20) the Compass layout's heading: the GPS track (compass-heading.js); a sample in the layout editor's preview before the car has moved
-             if (compassOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; compass.position(p && p.map, at); } else if (compass.deg !== null) compass.reset();
+             if (compassOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; compass.position(p && p.map, at);
+                 // (1.4.24) for the QR log: the helper's position service as it stands, and what the compass did with it (no position)
+                 const m = p && p.map, r = p && p.raw, c = compass.status();
+                 compassLive = [shareHelper.state, p ? p.child : null, p ? p.avail : null, p ? p.rx : null, m ? (m.valid ? 1 : 0) : null, m ? m.len : null, r ? (r.valid ? 1 : 0) : null, r ? r.fix : null, c.fixes, c.invalid, c.none, c.step, c.deg];
+             } else { if (compass.deg !== null || compass.fixes) compass.reset(); compassLive = null; }
              { const hd = compassOn ? compass.read(at) : null; controller.aux.heading = hd || (pv && compassFaces.includes(pv.display) ? { deg: 245, stale: false, sample: true } : null); }
              if (listOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; trafficLights.position(p && p.map, at); } else if (trafficLights.fix) trafficLights.reset();
              if (posOn) position.fromHelper(shareHelper.last && shareHelper.last.position, at, shareHelper.state);}
@@ -567,7 +571,7 @@ function start(ctx) {
             const roadHit = roadOn ? roadAlerts.fromHelper(laneLines.helper.last, speedKmh) : (roadAlerts.frameAt !== null && roadAlerts.reset(), null);
             // (1.3.100) the warning recording (road-log.js, QR log collection): frames kept while on, a warning's 8 s or a miss's 20 s written
             // (1.4.21) with the traffic light on too (its raw values, the ACC's bytes): QR log collection → Warning recording, Save a miss
-            if ((roadOn || lightOn) && config.roadLog === 'on') { roadLog.frame(laneLines.helper.last, speedKmh, { acc: accLive && accLive.raw || null, turn: turnSignal.raw ? [turnSignal.dir, turnSignal.received, turnSignal.raw] : null }); if (roadHit) roadLog.warned(roadHit, roadAlerts.frameAt); } else if (roadLog.frames.length) roadLog.stop();
+            if ((roadOn || lightOn) && config.roadLog === 'on') { roadLog.frame(laneLines.helper.last, speedKmh, { cmp: compassLive, acc: accLive && accLive.raw || null, turn: turnSignal.raw ? [turnSignal.dir, turnSignal.received, turnSignal.raw] : null }); if (roadHit) roadLog.warned(roadHit, roadAlerts.frameAt); } else if (roadLog.frames.length) roadLog.stop();
             // the two buttons of QR log collection: their time stamps (a change since this run started is a press)
             {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log']); if (navProbe.written !== undefined) navProbe.written = 0; } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;
