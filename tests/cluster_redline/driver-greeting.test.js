@@ -13,7 +13,7 @@ const settle=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
  G.engine(800,true,5000);assert.strictEqual(G.read(false,5100),null,'HUD not ready: waits');
  assert.deepStrictEqual(G.read(true,6000),{name:'홍길동'},'engine started: greeted by name');assert.strictEqual(G.read(true,6000+G.SHOW_MS),null,'3 s');
  G.engine(0,true,60000);G.engine(900,true,90000);assert.strictEqual(G.read(true,90100),null,'auto start-stop (30 s stop): not greeted');
- G.engine(0,true,100000);G.engine(900,true,100000+T);assert.deepStrictEqual(G.read(true,100000+T+10),{name:'홍길동'},'engine off 3 min or more: greeted again');
+ G.engine(0,true,100000);G.engine(900,true,100000+T);assert.deepStrictEqual(G.read(true,100000+T+10),{name:'홍길동'},'engine off 10 min or more: greeted again');
  G.driver('김철수',true,500000);assert.deepStrictEqual(G.read(true,500100),{name:'김철수'},'a driver change while running: greeted at once');
  // a door opened: the head unit wakes, the key's driver replaces the account it woke with; greeted at the engine start
  G.reset();G.setEnabled(true);G.engine(0,true,0);G.driver('게스트',false,0);G.driver('홍길동',true,2000);assert.strictEqual(G.read(true,2100),null,'driver change with the engine off: no greeting yet');
@@ -39,10 +39,17 @@ const settle=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
  // the goodbye: the engine switched off in P (or P within 5 s): 10 s; an auto start-stop stop in D: none
  G.reset();G.setEnabled(true);G.driver('홍길동',false,0);G.engine(900,true,1000,'D');G.read(true,1100);G.read(true,1100+G.SHOW_MS);
  G.engine(0,true,200000,'D');assert.strictEqual(G.read(true,200100),null,'stopped in D (auto start-stop): no goodbye');
- G.engine(0,true,203000,'P');assert.deepStrictEqual(G.read(true,203100),{name:'홍길동',bye:true},'put in P within 5 s: goodbye');assert.strictEqual(G.read(true,203100+G.SHOW_MS),null);assert.strictEqual(G.status().last.what,'bye');
+ G.engine(0,true,201500,'P');assert.deepStrictEqual(G.read(true,201600),{name:'홍길동',bye:true},'put in P within 2 s: goodbye');assert.strictEqual(G.read(true,203100+G.SHOW_MS),null);assert.strictEqual(G.status().last.what,'bye');
  G.engine(900,true,500000,'P');G.read(true,500100);G.read(true,500100+G.SHOW_MS);
  G.engine(0,true,600000,'D');G.engine(0,true,600000+G.PARK_MS+1,'P');assert.strictEqual(G.read(true,606000),null,'P long after the stop: no goodbye');
  G.engine(900,true,700000,'P');G.read(true,700100);G.read(true,700100+G.SHOW_MS);G.engine(0,true,800000,'P');assert.strictEqual(G.read(false,800000+G.BYE_WAIT_MS+1),null);assert.strictEqual(G.status().last.what,'bye_not_ready','display gone: dropped');
+ // (1.4.19, the user) P 3 s after the engine stopped (a hand on the selector at the lights): no goodbye; a 9 min stop at a
+ // long red light, moving off: not greeted; 10 min: greeted
+ assert.strictEqual(G.PARK_MS,2000);assert.strictEqual(G.RESTART_MS,600000);
+ G.reset();G.setEnabled(true);G.driver('홍길동',false,0);G.engine(900,true,1000,'D');G.read(true,1100);G.read(true,1100+G.SHOW_MS);
+ G.engine(900,true,99900,'D');G.engine(0,true,100000,'D');G.engine(0,true,101000,'D');G.engine(0,true,103000,'P');assert.strictEqual(G.read(true,103100),null,'P 3 s after the stop: no goodbye');
+ G.engine(0,true,104000,'D');G.engine(900,true,100000+9*60000,'D');assert.strictEqual(G.read(true,100000+9*60000+100),null,'moving off after a 9 min stop: not greeted');
+ G.read(true,700000);G.engine(900,true,699900,'D');G.engine(0,true,700000,'D');G.engine(900,true,700000+10*60000,'D');assert.deepStrictEqual(G.read(true,700000+10*60000+100),{name:'홍길동'},'after 10 min: greeted');
  G.reset();G.engine(900,true,0);G.driver('홍길동',false,10);assert.strictEqual(G.read(true,20000),null,'settings per driver off: no greeting');assert.strictEqual(G.wantsEngine(),false);
  // eDrive: the driver's recognition at the start is the start
  G.reset();G.setEnabled(true);G.setHybrid(true);G.driver('홍길동',false,0);assert.deepStrictEqual(G.read(true,10),{name:'홍길동'},'eDrive: greeted when recognised');assert.strictEqual(G.wantsEngine(),false);
