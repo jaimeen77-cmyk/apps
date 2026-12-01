@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.11.3', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.11.4', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
@@ -137,7 +137,9 @@ function decodeWgs(b) {
 function decodeLight(b) { return b.length < 8 ? null : { id: b[0], x: b[1], y: b[2], z: b[3], status: b[4], arrow: b[5], dir: b[6], color: b[7], q: b.length > 8 ? b[8] : null }; }
 function decodeAcc(b) {
     if (!b || b.length < 6) return null;
-    return { on: (b[3] | b[4] | b[5]) !== 0, xcc: b.readUInt16BE(3), active: b[5] };
+    // 0.11.4 (another user's car: 00 40 00 with the ACC off, 13 40 80 on): byte 4 is set with the ACC off too, so only
+    // bytes 3 and 5 count (the user's car: 00 00 00 off, 13 00 20 on)
+    return { on: (b[3] | b[5]) !== 0, xcc: b.readUInt16BE(3), active: b[5] };
 }
 
 const state = { light: { rx: 0, data: null, at: null }, lane: { rx: 0, data: null, at: null }, cam: { rx: 0, lead: null, n: null, at: null, objects: [] }, radar: { rx: 0, front: null, gap: null, at: null }, avail: {}, child: 'off', error: null,

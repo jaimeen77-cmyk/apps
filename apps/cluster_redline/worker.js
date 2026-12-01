@@ -549,7 +549,9 @@ function start(ctx) {
              { const hv = probeLive && probeLive.values && probeLive.values.RecognitionWeather; if (hv && hv.at !== wxHelperAt) { wxHelperAt = hv.at; const w = PD.weatherOf(hv.hex); if (w) weatherHud.sample({ kind: w.weather, intensity: w.intensity }, at); } }
              if (camOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; speedCams.position(p && p.map, at); camAlert = speedCams.tick(at, speedKmh); }
              else { if (camAlert || speedCams.fix) speedCams.reset(); camAlert = null; }
-             const acc = accOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.acc, accShown = !!(acc && acc.value && acc.value.on);
+             // (1.4.34, another user's car: 00 40 00 with the ACC off) on from displayXCC's first byte or the active function, the second
+             // byte left out, also with a helper before 0.11.4 (which counted any byte)
+             const acc = accOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.acc, av = acc && acc.value, accShown = !!(av && (typeof av.xcc === 'number' && typeof av.active === 'number' ? (av.xcc >> 8) !== 0 || av.active !== 0 : av.on));
              if (accShown) accSeenAt = at;
              // (1.4.9) for the Cluster tab's live line: asked, the helper's state, the ACC display now
              // (1.4.18, a user: the HUD parts hidden with the ACC off) the bytes read, as the helper decodes them (3-4 displayXCC,

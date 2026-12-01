@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.34 · redline-lead 0.11.4 (HUD · give way to ACC on another car)
+
+- **Fixed (a user's car; HUD · give way to ACC hid the HUD parts with the ACC off).** That car sends the ACC display's bytes as `00 40 00` with the ACC off and `13 40 80` with it on. The second byte is set with the ACC off too, and the helper counted any byte not 0 as on, so the ACC looked on all the time.
+- The user's own car sends `00 00 00` off and `13 00 20` on. Now only the first and the third byte count (displayXCC's first byte, the active function), which reads both cars right.
+- The helper 0.11.4 decodes it so. The app reads the bytes itself too, so it is right with an older helper (tests: acc-yield, acc-raw).
+
 ## redline-lead 0.11.3 (finding the side distances)
 
 - **The user's probe.txt (R gear, PDC beeping):** the park distance came, rear and front, 8 sectors each (e.g. rear `88 253 123 119 | 253 123 123 119`; 253 presumably nothing in range).
