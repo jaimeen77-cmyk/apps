@@ -1,0 +1,110 @@
+{
+ "2026-12-01T04:12:53.312Z#1": {
+  "why": "cutin",
+  "verdict": "wrong",
+  "note": "cut-in #33: the other car moved the same way at the same time, no lane lines: our own turn (slowing 24 to 7 km/h)",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T04:18:40.111Z#2": {
+  "why": "vru",
+  "verdict": "wrong",
+  "note": "pedestrian #2: going along ahead of us in our lane (we closed on it at 3.6 m/s): not in our path",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T07:45:59.307Z#1": {
+  "why": "cutin",
+  "verdict": "wrong",
+  "note": "cut-in #54: every car ahead moved +5 m sideways at once (our lane change to the right), one line only then",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T07:49:20.877Z#2": {
+  "why": "cutin",
+  "verdict": "wrong",
+  "note": "cut-in #107: stayed on the right line while the lead and the cars on the left drifted the same way: our own drift moving off",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T07:50:35.586Z#3": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ },
+ "2026-12-01T07:50:55.770Z#4": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ },
+ "2026-12-01T07:51:40.786Z#5": {
+  "why": "vru",
+  "verdict": "wrong",
+  "note": "pedestrian #27: on the right edge (2.3 m), walking along, leaving outward",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T07:53:19.306Z#6": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ },
+ "2026-12-01T07:55:17.598Z#7": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ },
+ "2026-12-01T07:55:41.452Z#8": {
+  "why": "vru",
+  "verdict": "unsure",
+  "note": "pedestrian #67: crossed 15 m ahead from 6 m left to 8 m right at about 6 m/s (too fast for a pedestrian: a scooter?); not warned since 1.4.27",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T08:16:48.946Z#1": {
+  "why": "vru",
+  "verdict": "wrong",
+  "note": "pedestrian #97: on the right edge, 3 m aside",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T08:16:52.072Z#2": {
+  "why": "vru",
+  "verdict": "wrong",
+  "note": "pedestrian #114 (and #97): on the right edge, 3-4 m aside, in a bend",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T08:17:08.738Z#3": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ },
+ "2026-12-01T08:17:09.780Z#4": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ },
+ "2026-12-01T08:18:59.931Z#5": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ },
+ "2026-12-01T08:20:01.825Z#6": {
+  "why": "cutin",
+  "verdict": "wrong",
+  "note": "cut-in #84: the nearest line jumped 2.3 to 5.1 m just before, steep lines before that: our own lane change to the right",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T08:20:35.120Z#7": {
+  "why": "vru",
+  "verdict": "right",
+  "note": "pedestrian #11: inside our lane (1.1 m right) 21 m ahead at 31 km/h",
+  "by": "replay reading 2026-12-01 (not confirmed by the driver)"
+ },
+ "2026-12-01T08:23:15.659Z#8": {
+  "why": "miss",
+  "verdict": "quiet",
+  "note": "saved by hand for the traffic light / compass, nothing to warn about",
+  "by": "driver (2026-12-01: saved at left-turn arrows and for the compass)"
+ }
+}

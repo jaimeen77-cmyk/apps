@@ -16,6 +16,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - One leaving our path (outward at 0.5 m/s and more, not back in it by then) is not warned.
 - **On those recordings:** 12 warnings become 1, a pedestrian 21 m ahead inside our lane. Also gone: something crossing 15 m ahead at about 6 m/s, too fast for a pedestrian, whose closing speed was low.
 - The synthetic real cut-in (the others steady) still warns. The 2026-11-27 / 28 recordings are not kept here and could not be replayed again (test: road-alerts).
+- **The recordings are kept now** (the user: keep them, even if the car does not): `tests/cluster_redline/fixtures/road-scenes` holds each clip's frames (speed, the camera's objects and lane lines; no position) with a label (a real warning, a wrong one, saved by hand). The new road-scenes test replays every scene on each change of the rules: 18 so far, all as labelled with 1.4.27 (8 fail with 1.4.26's rules). `tools/road-scenes-add.py` adds a new log (test: road-scenes).
 
 ## Cluster Redline 1.4.26 (a larger left-turn arrow)
 
