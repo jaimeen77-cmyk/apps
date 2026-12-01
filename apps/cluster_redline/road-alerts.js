@@ -26,19 +26,37 @@ const VEH = [2, 3, 4, 5], VRU = [0, 1];
 // pedestrian / cyclist must be seen 0.8 s (5 frames), within 3 m to the side now, moving sideways at 4 m/s at most (a
 // cyclist 8): faster is the camera's noise. On those 37 (and the 32 earlier scenes): 24 cut-ins become about 11 (nearly all
 // real; the 2026-11-27 one still warned), 13 pedestrians become 3 (a person crossing 16 m ahead, a cyclist in our lane).
-const P = { cutV: 15, cutX: 35, cutGx: 3, cutLat: 0.3, cutTt: 1.5, sideMs: 600, away: 1.5, moved: 0.5, ayMax: 2.4, inLaneMs: 3000, vruV: 5, vruX: 30, vruTtc: 2.5, vruN: 5, vruMs: 800, pedVy: 4, cycVy: 8, vruAy: 3.0 };
+// (1.4.27, from the user's 10 recorded warnings of 2026-12-01: 4 cut-ins, 6 pedestrians, the cut-ins not real) a cut-in only
+// while the camera sees a lane line (in the last LINES_MS: without one our own lane change or turn cannot be told from a
+// car coming in), and not while the other cars move sideways the same way (egoN of them, their median sideways speed
+// at least egoVy: we are changing lanes or turning); a pedestrian / cyclist's time to reach it from the speed we close on
+// it (one walking or riding ahead of us along the road is not in our path), and within 2.2 m to the side now (3.0 before:
+// people on the road's edge warned)
+const P = { cutV: 15, cutX: 35, cutGx: 3, cutLat: 0.3, cutTt: 1.5, sideMs: 600, away: 1.5, moved: 0.5, ayMax: 2.4, inLaneMs: 3000, vruV: 5, vruX: 30, vruTtc: 2.5, vruN: 5, vruMs: 800, pedVy: 4, cycVy: 8, vruAy: 2.2, linesMs: 2000, egoN: 2, egoVy: 0.3, steep: 5, jump: 0.8, changeMs: 2000, outVy: 0.5 };
+// (1.4.27) our own lane change or turn from the lines too: a line near us steep (5 degrees and more), or the nearest line
+// on a side moved 0.8 m within a second (crossed, or another taken): no cut-in for 2 s. A pedestrian / cyclist in our
+// path but leaving it (sideways outward at 0.5 m/s and more, not back in it by the time we reach it) is not warned
 const HIST_MS = 1500, SIDE_KEEP_MS = 1500, ONLINE_MS = 2000, AGAIN_MS = 3000, SHOW_MS = 2500;
 // a time kept in a map, or -Infinity (0 is a time: not 'none')
 const at = (m, k) => (m.has(k) ? m.get(k) : -Infinity);
 const median = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
 class RoadAlerts {
     constructor(params) { this.p = Object.assign({}, P, params || {}); this.reset(); }
-    reset() { this.hist = new Map(); this.side = new Map(); this.angs = []; this.online = -Infinity; this.last = new Map(); this.shown = null; this.frameAt = null; this.fired = 0; this.lanes = []; this.inLane = new Map(); }
+    reset() { this.lineAt = -Infinity; this.changeAt = -Infinity; this.near = []; this.hist = new Map(); this.side = new Map(); this.angs = []; this.online = -Infinity; this.last = new Map(); this.shown = null; this.frameAt = null; this.fired = 0; this.lanes = []; this.inLane = new Map(); }
     /** One camera frame: t (ms), speed (km/h), objects [{id, type, x, y}], lines [{y, angle}]. The new warning or null. */
     frame(t, speed, objects, lines) {
         const p = this.p, v = (speed || 0) / 3.6, ls = Array.isArray(lines) ? lines : [];
         if (ls.some((l) => typeof l.y === 'number' && Math.abs(l.y) < 0.6)) this.online = t;
         const lft = ls.filter((l) => l.y > 0 && l.y < 3), rgt = ls.filter((l) => l.y < 0 && l.y > -3);
+        if (lft.length || rgt.length) this.lineAt = t;
+        if (ls.some((l) => typeof l.y === 'number' && Math.abs(l.y) < 3 && typeof l.angle === 'number' && Math.abs(l.angle) >= p.steep)) this.changeAt = t;
+        const nl = lft.length ? lft.reduce((a, b) => (b.y < a.y ? b : a)).y : null, nr = rgt.length ? rgt.reduce((a, b) => (b.y > a.y ? b : a)).y : null;
+        this.near.push([t, nl, nr]); while (this.near.length && t - this.near[0][0] > 1000) this.near.shift();
+        [1, 2].forEach((k) => { const ys = this.near.map((n) => n[k]).filter((y) => y !== null); if (ys.length >= 2 && Math.max(...ys) - Math.min(...ys) >= p.jump) this.changeAt = t; });
+        // (a line beyond 3 m now nearest on its side: the near one was crossed) as nl / nr go from one line to the next
+        const far = ls.filter((l) => typeof l.y === 'number' && Math.abs(l.y) >= 3 && Math.abs(l.y) < 6);
+        if (!lft.length && far.some((l) => l.y > 0) && this.near.some((n) => n[1] !== null)) this.changeAt = t;
+        if (!rgt.length && far.some((l) => l.y < 0) && this.near.some((n) => n[2] !== null)) this.changeAt = t;
         if (lft.length && rgt.length) {
             const a1 = lft.reduce((a, b) => (b.y < a.y ? b : a)).angle, a2 = rgt.reduce((a, b) => (b.y > a.y ? b : a)).angle;
             if (typeof a1 === 'number' && typeof a2 === 'number' && Math.abs(a1 - a2) < 2 && Math.abs(a1 + a2) / 2 < 8) this.angs.push([t, (a1 + a2) / 2]);
@@ -66,15 +84,23 @@ class RoadAlerts {
             if (par) { const w = this.side.get(id) || [t, t, Math.abs(s.y)]; w[1] = t; w[2] = Math.abs(s.y); this.side.set(id, w); } else if (this.side.has(id) && t - this.side.get(id)[1] > SIDE_KEEP_MS) this.side.delete(id);
         });
         let hit = null;
+        // (1.4.27) the other vehicles' sideways speeds (tracked 0.8 s): their median, when enough of them, is our own sideways
+        // motion (a lane change, a turn); a car coming in while they all move the same way is our doing
+        const vehs = []; st.forEach((s, id) => { if (VEH.indexOf(s.type) >= 0) vehs.push([id, s.vy]); });
+        const egoOf = (id) => { const o = vehs.filter((e) => e[0] !== id).map((e) => e[1]); return o.length >= p.egoN ? median(o) : 0; };
         st.forEach((s, id) => {
             const gx = v + s.vx, ay = Math.abs(s.y), ay0 = Math.abs(s.y0), inward = s.y > 0 ? -s.vy : s.vy, w = this.side.get(id);
+            const ego = egoOf(id), egoIn = s.y > 0 ? -ego : ego;
             let kind = null;
             if (VEH.indexOf(s.type) >= 0 && t - this.online > ONLINE_MS && v * 3.6 >= p.cutV && s.x >= 3 && s.x <= p.cutX && gx > p.cutGx && Math.abs(s.vy) < 0.3 * gx
                 && w && w[1] - w[0] >= p.sideMs && ay < ay0 && inward >= p.cutLat && inward <= 2.5 && ay - inward * p.cutTt < 1.2 && ay < 3.2 && s.vx <= p.away
-                && w[2] - ay >= p.moved && ay <= p.ayMax && !(at(this.inLane, id) > w[0] - p.inLaneMs)) kind = 'cutin';
+                && w[2] - ay >= p.moved && ay <= p.ayMax && !(at(this.inLane, id) > w[0] - p.inLaneMs)
+                && t - this.lineAt <= p.linesMs && !(Math.abs(ego) >= p.egoVy && egoIn > 0) && t - this.changeAt > p.changeMs) kind = 'cutin';
             if (VRU.indexOf(s.type) >= 0 && v * 3.6 >= p.vruV && s.x > 0 && s.x <= p.vruX) {
-                const ttc = s.x / Math.max(v, 0.5), ypred = s.y + s.vy * ttc;
-                if (ttc <= p.vruTtc && (Math.abs(ypred) < 1.3 || ay < 1.3) && s.n >= p.vruN && s.span >= p.vruMs && Math.abs(s.vy) <= (s.type === 0 ? p.pedVy : p.cycVy) && ay < p.vruAy) kind = 'vru';
+                // (1.4.27) from the speed we close on it (its own speed along the road counted), not ours alone
+                const ttc = s.x / Math.max(-s.vx, 0.5), ypred = s.y + s.vy * ttc;
+                const outward = s.y > 0 ? s.vy : -s.vy;
+                if (ttc <= p.vruTtc && (Math.abs(ypred) < 1.3 || ay < 1.3 && !(outward >= p.outVy)) && s.n >= p.vruN && s.span >= p.vruMs && Math.abs(s.vy) <= (s.type === 0 ? p.pedVy : p.cycVy) && ay < p.vruAy) kind = 'vru';
             }
             if (kind && t - at(this.last, kind + id) > AGAIN_MS && (!hit || s.x < hit.x)) hit = { kind, id, type: s.type, x: s.x, y: s.y, vy: s.vy };
         });
