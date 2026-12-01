@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.33 (the weather badge's temperature)
+
+- **Fixed (the user): the HUD weather badge showed no outside temperature** unless a HUD or cluster face showed it as well.
+  - 1.4.32 asked for the temperature after the app had already chosen what to subscribe, so it was never subscribed for the badge alone.
+  - It is now asked where the subscriptions are chosen (test: weather-hud).
+
 ## Cluster Redline 1.4.32 (the HUD weather badge)
 
 - **HUD features → Weather** (the user: the weather as a feature, only a small box): Off (default) / Always / When it changes.

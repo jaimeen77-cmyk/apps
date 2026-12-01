@@ -41,7 +41,12 @@ assert.deepStrictEqual(fromApp({statusWeatherCamera:255}),{kind:null,intensity:n
  tap('weather-always');assert.strictEqual(values.hudWeather,'always');assert.strictEqual(page.config().hudWeather,'always','the screen reads it back');tap('weather-change');assert.strictEqual(values.hudWeather,'change');tap('weather-off');assert.strictEqual(values.hudWeather,'off');
  tap('weather-place');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts()[page.layoutPart].key,'Weather','the Weather part chosen');
  page.back();assert.strictEqual(page.open,'weather','back to the Weather screen');}
+// (1.4.33 fix, the user: no temperature on the car) the outside temperature subscribed for the badge, also when no face shows it
+{const {demand}=require(root+'/data-demand'),{SOURCES}=require(root+'/aux-info'),ext=SOURCES.find(x=>x.field==='ExteriorTemperature');
+ const base=(w)=>{const c={};spec.settings.forEach(x=>{c[x.key]=x.default;});D.normalize({hudWeather:w,hudAuxConfig:JSON.stringify({mode:'values',items:['boost','torque']}),clusterAuxConfig:JSON.stringify({mode:'values',items:['boost','torque']})},c);c.appEnabled=true;return c;};
+ const on=demand(base('always'),'COMFORT'),off=demand(base('off'),'COMFORT');
+ assert(on.fields.has(ext.iface+'.'+ext.field)&&on.aux.has('outside'),'asked with the badge on');assert(!off.aux.has('outside'),'not with it off (no face shows it)');}
 // the worker: the helper's and the app's readings, the outside temperature asked for, the probe on, the overlay with the preview
 {const src=fs.readFileSync(root+'/worker.js','utf8');
- assert(/weatherHud\.sample\(WH\.fromApp\(v\)/.test(src)&&/PD\.weatherOf\(hv\.hex\)/.test(src)&&/neededAux\.add\('outside'\)/.test(src)&&/live && config\.hudWeather !== 'off'\)/.test(src)&&/weatherOverlay\.tick\(/.test(src)&&/p === 'Weather'/.test(src)&&/weatherOverlay\.close\(\)/.test(src));}
+ assert(/weatherHud\.sample\(WH\.fromApp\(v\)/.test(src)&&/PD\.weatherOf\(hv\.hex\)/.test(src)&&/live && config\.hudWeather !== 'off'\)/.test(src)&&/weatherOverlay\.tick\(/.test(src)&&/p === 'Weather'/.test(src)&&/weatherOverlay\.close\(\)/.test(src));}
 console.log('PASS: the HUD weather badge: the helper\'s and the app\'s readings settled, always / when it changes / off (off by default), the outside temperature, drawn for each weather, its screen and Position / size part');
