@@ -50,10 +50,13 @@ def main(paths):
                 continue
             have.append(c); keys.add(c['key']); added += 1
             labels.setdefault(c['key'], {'why': c['why'], 'verdict': 'unknown', 'note': ''})
+    if not added:
+        print('added 0 clip(s); %d in all (nothing written)' % len(have))
+        return
     have.sort(key=lambda c: c['key'])
-    with gzip.open(SCENES, 'wt', encoding='utf-8', compresslevel=9) as f:
-        for c in have:
-            f.write(json.dumps(c, separators=(',', ':')) + '\n')
+    # (no time in the gzip header: the same scenes give the same file)
+    text = ''.join(json.dumps(c, separators=(',', ':')) + '\n' for c in have).encode('utf-8')
+    SCENES.write_bytes(gzip.compress(text, compresslevel=9, mtime=0))
     LABELS.write_text(json.dumps(dict(sorted(labels.items())), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print('added %d clip(s); %d in all' % (added, len(have)))
 
