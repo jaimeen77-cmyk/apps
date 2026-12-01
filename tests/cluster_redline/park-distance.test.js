@@ -1,0 +1,62 @@
+'use strict';
+// 1.4.29 / redline-lead 0.11.0 (the user: a parking radar on the HUD while reversing): the park distance is read to see
+// what it sends, by the app (optional ParkDistanceInformation / PDCFunctions) and by the helper as root (probe.js, the
+// numbers from the car's interface descriptions), shown on the QR log screen and written with each frame of the
+// warning recording. Nothing is drawn yet; nothing is sent to the car.
+// Usage: node park-distance.test.js <built cluster_redline stage>
+const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
+const PD=require(root+'/park-distance'),{RoadLog}=require(root+'/road-log'),{SettingsPage}=require(root+'/settings-ui');
+const spec=require(root+'/kit/app-spec.json'),repo=path.join(__dirname,'../..');
+// the app asks for them, optional
+{const app=JSON.parse(fs.readFileSync(path.join(repo,'apps/cluster_redline/app.json'),'utf8'));
+ const a=app.signals[PD.IFACE],b=app.signals[PD.ACTIVE_IFACE];assert(a&&a._optional&&a.RearDistanceNotificationPDC2==='rs'&&a.FrontDistanceNotificationPDC2==='rs','declared, optional');assert(b&&b._optional&&b.statusFunctionActivePDC==='rs');}
+// the helper's numbers from the car's descriptions; a field not found listed with why
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'pdc-'));
+const put=(app,iface,o)=>{const d=path.join(tmp,app,'someipInterfaces');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,iface.replace(/\./g,'_')+'.json'),JSON.stringify(o));};
+put('oap_12206','de.bmw.dass.ParkDistanceInformation',{serviceId:0x3532,version:{major:1,minor:0},fields:{RearDistanceNotificationPDC2:{notifier:{id:0x8002,eventGroups:[5]}},FrontDistanceNotificationPDC2:{notifier:{eventId:0x8001}}}});
+put('oap_12206','de.bmw.environmentalmodel.environmentalconditions.Weather',{serviceId:0xd028,version:{major:1},fields:[{name:'RecognitionWeather',getter:{id:1}}]});
+const probe=require(path.join(repo,'native/redline-lead/probe'));
+{const r=probe.specs(tmp);
+ assert.deepStrictEqual(r.list.map(s=>s.spec),['0x3532:1:1:5:0x8002:f','0x3532:1:1:1:0x8001:f'],'the event group given, else the notifier id\'s low part');
+ assert(r.missing.some(m=>/RecognitionWeather: no notifier \{"name":"RecognitionWeather","getter"/.test(m)),'the description\'s shape when no notifier: '+r.missing);
+ assert(r.missing.some(m=>/PDCFunctions\.statusFunctionActivePDC: no description/.test(m)));}
+// redline-someip's lines: the values raw, counted
+{const p=new probe.Probe(tmp);p.on=true;p.start();assert.strictEqual(p.line('ok'),false);assert.strictEqual(p.child,'registered');p.line('av 0x3532 1 1');
+ assert.strictEqual(p.line('ev 0x3532 0x8002 0A0B0C',5),true);assert.strictEqual(p.line('ev 0x3532 0x8002 0a0b0c',6),false,'the same value: no new message');
+ assert.strictEqual(p.line('ev 0x3532 0x9999 00'),false,'not one it asked for');assert.strictEqual(p.line('ev 0x3532 0x8001 '+'ff'.repeat(100)),true);
+ const s=p.status();assert.deepStrictEqual(s.values.RearDistanceNotificationPDC2,{n:2,hex:'0a0b0c',at:6});assert.strictEqual(s.values.FrontDistanceNotificationPDC2.hex.length,probe.MAX_BYTES*2,'cut at 64 bytes');assert.deepStrictEqual(s.avail,{'0x3532':true});}
+// the helper: started and stopped by the app's command, its state in the message, nothing when no field is found
+(async()=>{
+ const bin=path.join(tmp,'fake-someip');fs.writeFileSync(bin,'#!/usr/bin/env node\nconsole.log("ok");console.log("args "+process.argv.slice(2).join(" "));console.log("ev 0x3532 0x8002 1122");setTimeout(()=>{},60000);process.stdin.on("end",()=>process.exit(0));process.stdin.resume();\n');fs.chmodSync(bin,0o755);
+ process.env.REDLINE_SOMEIP=bin;process.env.REDLINE_OAP_ROOT=tmp;process.env.REDLINE_LEAD_DIR=path.join(tmp,'run');
+ const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.11.0');
+ const msg=()=>JSON.parse(lead.message());assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
+ lead.command(JSON.stringify({t:'cmd',probe:true}));await new Promise(r=>setTimeout(r,800));
+ const m=msg().probe;assert(m&&m.on&&m.child==='registered','started: '+JSON.stringify(m));assert.deepStrictEqual(m.values.RearDistanceNotificationPDC2&&m.values.RearDistanceNotificationPDC2.hex,'1122');
+ lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');
+ const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.11.0');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
+ // the app's side: the state for the screen, the frame for the recording
+ const pd=new PD.ParkDistance();assert.strictEqual(pd.frame(null),null,'nothing came: no pd in the frame');
+ pd.sample('RearDistanceNotificationPDC2',{sector:[3,4]},1);pd.sample('statusFunctionActivePDC',1,2);pd.sub={proxy:{},available:true};
+ const hp={child:'registered',avail:{'0xd028':false},values:{RearDistanceNotificationPDC2:{n:3,hex:'0a0b'}},missing:['de.bmw.environmentalmodel.environmentalconditions.Weather.RecognitionWeather: no notifier {"getter":{}}']};
+ assert.deepStrictEqual(pd.frame(hp),['subscribed','{"sector":[3,4]}',null,'1','registered','0a0b',null,null,null]);
+ const st=pd.status(hp);assert.strictEqual(st.state,'subscribed');assert.strictEqual(st.rear.received,1);
+ // the QR log screen
+ const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
+ const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
+ const at=(live)=>Object.assign(Object.create(page),{liveState:live});
+ const park=(live)=>page.parkStatus.call(at(live)),wx=(live)=>page.weatherStatus.call(at(live));
+ const got=park({parkDistance:st});assert(/sector:\[3,4\]/.test(got)&&/(root|루트): 3 · 0a0b/.test(got),got);
+ assert(/(not in this car's software|이 차 소프트웨어에 없음)/.test(park({parkDistance:new PD.ParkDistance().status(null)})));
+ const none=new PD.ParkDistance();none.state='subscribing';none.sub={proxy:{},available:false};assert(/(not offered by the car|차가 제공 안 함)/.test(park({parkDistance:none.status({child:'old_helper'})}))&&/0\.11\.0/.test(park({parkDistance:none.status({child:'old_helper'})})),'an older helper');
+ const w=wx({weather:{state:'subscribed',available:false,received:0},parkDistance:st});assert(/(not found|못 찾음) \(no notifier\)/.test(w),'the weather line: what the helper found: '+w);
+ // the recording writes it
+ const files={};const fsx={statSync:f=>{if(!(f in files))throw new Error('none');return {size:files[f].length};},appendFileSync:(f,t)=>{files[f]=(files[f]||'')+t;},renameSync(){},unlinkSync(){}};
+ const log=new RoadLog({fs:fsx,dir:'/d',clock:()=>0});log.frame({light:{at:1000,data:{id:63,arrow:15,dir:15,color:15,status:15}}},2,{pd:pd.frame(hp)});log.miss();
+ const ls=files['/d/road-alerts.log'].trim().split('\n').map(l=>JSON.parse(l));assert(/pd: \[park distance/.test(ls[0].keys));assert.strictEqual(ls[1].pd[5],'0a0b');
+ // the worker: subscribes, asks the helper while QR log collection or the warning recording is on, hands both on
+ const src=fs.readFileSync(root+'/worker.js','utf8');assert(/watchPd\(PD\.IFACE/.test(src)&&/cmd\.probe = true/.test(src)&&/config\.navShare === 'on' \|\| config\.roadLog === 'on'/.test(src)&&/pd: parkDistance\.frame\(probeLive\)/.test(src)&&/parkDistance: parkDistance\.status\(probeLive\)/.test(src));
+ fs.rmSync(tmp,{recursive:true,force:true});
+ console.log('PASS: the park distance: declared optional, the helper\'s numbers from the car\'s descriptions (probe 0.11.0, started and stopped by the app), raw on the QR log screen and in the warning recording');
+ process.exit(0);
+})().catch(e=>{console.error(e);process.exit(1);});

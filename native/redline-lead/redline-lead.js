@@ -31,12 +31,15 @@
 // 0.10.0: the front camera's traffic light (0xd536) for Cluster Redline's HUD traffic light and green light alert.
 // 0.10.1: the QR log page on port 18889 (18885 was taken by another app on the user's car).
 // 0.9.0: share.js also gives services.txt (services.js): the car's SOME/IP interface descriptions, read only, to find new features.
+// 0.11.0: probe.js reads, while the app asks ({t: 'cmd', probe: true}), fields the car does not give the app: the
+// weather recognition (0xd028) and the park distance (0x3532, 0x300e), numbers from the car's interface descriptions,
+// sent raw (hex) for the app's QR log: to see what they carry before the HUD parking radar is made.
 // Serves /run/redline-lead/lead.sock (0666, JSON lines). Subscribes only while a client is connected.
 const net = require('net'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.10.1', { Share } = require('./share');
+const VERSION = '0.11.0', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
@@ -207,6 +210,22 @@ function syncAcc(on) {
     const c = accChild; accChild = null; Object.assign(state.acc, { child: 'off', rx: 0, avail: null, value: null });
     if (c) { try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
 }
+// 0.11.0: the probe, one more redline-someip of the same kind, only while the app asks (every second; 5 s without it ends it)
+const probe = new Probe(process.env.REDLINE_OAP_ROOT);
+let probeChild = null, probeBuf = '', probeAskedAt = 0;
+function syncProbe(on) {
+    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true;
+        const list = probe.start(); if (!list.length) { probe.child = 'none'; schedule(); return; }
+        try { probeChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { probe.child = 'error'; return; }
+        const c = probeChild; probe.child = 'starting'; probeBuf = '';
+        c.stdout.on('data', (d) => { if (probeChild !== c) return; probeBuf += d; let i; while ((i = probeBuf.indexOf('\n')) >= 0) { const l = probeBuf.slice(0, i); probeBuf = probeBuf.slice(i + 1); if (probe.line(l.trim())) schedule(); } if (probeBuf.length > 1e6) probeBuf = ''; });
+        c.on('error', () => { probe.child = 'error'; });
+        c.on('exit', () => { if (probeChild === c) { probeChild = null; probe.child = 'exited'; } });
+        log('probe started: ' + list.join(' ')); return; }
+    if (!probe.on) return;
+    const c = probeChild; probeChild = null; probe.reset();
+    if (c) { try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
+}
 // the app asks again every second while it wants the position; 5 s without asking ends it
 let posAskedAt = 0;
 function syncPos(on) { posWanted = on; state.position.on = on; if (on) { posAskedAt = Date.now(); startPos(); } else stopPos(); }
@@ -221,12 +240,13 @@ function startChild() {
     log('redline-someip started');
 }
 function stopChild() { if (!child) return; try { child.stdin.end(); } catch (e) {} const c = child; setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
-function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined }) + '\n'; }
+function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, probe: probe.on ? probe.status() : undefined }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
     if (typeof c.position === 'boolean') syncPos(c.position);
-    if (typeof c.acc === 'boolean') syncAcc(c.acc); }
+    if (typeof c.acc === 'boolean') syncAcc(c.acc);
+    if (typeof c.probe === 'boolean') syncProbe(c.probe); }
 function schedule() { if (sendTimer || !clients.size) return; sendTimer = setTimeout(() => { sendTimer = null; const m = message(); clients.forEach((s) => { try { s.write(m); } catch (e) {} }); }, SEND_MS); }
 
 function serve() {
@@ -235,12 +255,12 @@ function serve() {
     const server = net.createServer((s) => {
         clients.add(s); if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; } startChild(); s.write(message());
         let cb = ''; s.on('error', () => {}); s.on('data', (d) => { cb += d; let i; while ((i = cb.indexOf('\n')) >= 0) { const l = cb.slice(0, i); cb = cb.slice(i + 1); command(l); } if (cb.length > 65536) cb = ''; });
-        s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); } }, IDLE_STOP_MS); });
+        s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); syncProbe(false); } }, IDLE_STOP_MS); });
     });
     server.listen(SOCK, () => { try { fs.chmodSync(SOCK, 0o666); } catch (e) {} log('listening ' + SOCK); });
-    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
+    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); }, 1000);   // a heartbeat with the counts, also when nothing comes
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncProbe(false); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { VERSION, decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, SPECS, POS_SPECS, ACC_SPECS };
+module.exports = { VERSION, syncProbe, command, message, decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, SPECS, POS_SPECS, ACC_SPECS };

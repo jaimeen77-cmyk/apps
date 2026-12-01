@@ -2,7 +2,7 @@
   "id": "cluster_redline",
   "title": "Cluster Redline",
   "description": "Independent cluster/HUD RPM and navigation with retained component rendering and batched custom settings",
-  "version": "1.4.28",
+  "version": "1.4.29",
   "vendor": "custom",
   "loggingId": "OAC7",
   "iconGlyph": "rpm",
@@ -99,6 +99,15 @@
     "de.bmw.environmentalmodel.environmentalconditions.Weather": {
       "_optional": "The car's weather recognition (QR log collection shows what it sends); without it nothing changes",
       "RecognitionWeather": "rs"
+    },
+    "de.bmw.dass.ParkDistanceInformation": {
+      "_optional": "The park distance (QR log collection shows what it sends, for the parking radar to come); without it nothing changes",
+      "RearDistanceNotificationPDC2": "rs",
+      "FrontDistanceNotificationPDC2": "rs"
+    },
+    "de.bmw.dass.parking.PDCFunctions": {
+      "_optional": "Whether the park distance control is on (QR log collection); without it nothing changes",
+      "statusFunctionActivePDC": "rs"
     }
   },
   "screens": [
