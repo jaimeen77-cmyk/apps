@@ -2,7 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.4.18 (the ACC's value shown, to find why it reads on with the ACC off)
+## Cluster Redline 1.4.19 (the greeting and the goodbye at the lights)
+
+- **The user's report: the greeting came again moving off after a long red light, and now and then a goodbye at the lights.** A restart after the engine stopped counts as auto start-stop for **10 minutes** now (was 3): moving off after a long wait at the lights is not greeted. A door opened while the engine was off still makes the next start a greeting, and a stop of 1 to 10 minutes is noted on the Settings per driver screen ("인사 건너뜀(10분 내 재시동)").
+- **The goodbye only when the gear is P within 2 s of the engine stopping** (was 5 s): switched off in P, or D → P right after. A stop at the lights with the selector moved to P later is not a goodbye (test: driver-greeting).
+
+(the ACC's value shown, to find why it reads on with the ACC off)
 
 - **A user's report: with HUD · give way to ACC on, HUD pictures disappeared though the ACC was off.** The ACC counts as shown when any of the three bytes read from the car (FASuS displayXCC and the active function) is not 0. That was tried on one car only (00 00 00 off, 13 00 20 on); another car may send something else with the ACC off, and the parts over the stock ACC's area (headway, lane picture, traffic light, 0-100) are then hidden. The bytes are now shown beside ACC on / off: on **HUD · give way to ACC** (a new line, **지금 ACC**) and on the Cluster tab's **계기판 지금** line, and they go into the QR log. With the values from such a car (ACC off and on), the reading can be fixed for both. Until then, HUD · give way to ACC: Off keeps the pictures. Nothing else changes (test: acc-raw).
 

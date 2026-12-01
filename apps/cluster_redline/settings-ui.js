@@ -438,13 +438,13 @@ class SettingsPage{
   if(s.state==='ready'&&s.driver)return tr('On')+' · '+(s.name?s.name+(s.drivers>1?' ('+s.driver+' / '+s.drivers+')':''):tr('Driver')+' '+s.driver+(s.drivers>1?' / '+s.drivers:''))+this.greetingValue();
   return tr('On')+' · '+tr(s.state==='error'||s.state==='unavailable'?'driver not readable':'reading the driver');
  }
- // What the greeting did last (driver-greeting.js status): shown, a restart within 3 minutes not greeted, or no
+ // What the greeting did last (driver-greeting.js status): shown, a restart within 10 minutes not greeted, or no
  // display ready in time; with how long ago.
  greetingValue(){
   let g=null;try{g=require('./driver-greeting').status();}catch(e){}if(!g||!g.last&&!g.waiting)return '';
   if(g.waiting)return ' · '+tr('Greeting waiting');
   const m=Math.max(0,Math.round((Date.now()-g.last.wall)/60000)),ago=m<1?tr('just now'):m+tr(' min ago');
-  return ' · '+tr({shown:'Greeting shown',restart:'Greeting skipped (restart within 3 min)',not_ready:'Greeting missed (display not ready)',bye:'Goodbye shown',bye_not_ready:'Goodbye missed (display off)'}[g.last.what]||g.last.what)+' '+ago;
+  return ' · '+tr({shown:'Greeting shown',restart:'Greeting skipped (restart within 10 min)',not_ready:'Greeting missed (display not ready)',bye:'Goodbye shown',bye_not_ready:'Goodbye missed (display off)'}[g.last.what]||g.last.what)+' '+ago;
  }
  // (1.4.9, the user: "Do not yield" on the ACC row seemed not to work) what the cluster does now and why: this app giving
  // way, or the car's own display (or another app) holding the place. From the background app's state; nothing is changed.
