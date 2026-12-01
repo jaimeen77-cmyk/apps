@@ -574,7 +574,8 @@ function start(ctx) {
             // (1.4.1) the traffic light: the camera's colour and the green light alert, else a listed light ahead (grey, its distance)
             if (lightOn) { trafficLight.fromHelper(laneLines.helper.last, at); trafficLight.tick(at, speedKmh); } else if (trafficLight.shown || trafficLight.redSince !== null) trafficLight.reset();
             {let lv = lightOn ? trafficLight.view(at) : null; const near = lightOn && (!lv || !lv.colour) ? trafficLights.tick(at, speedKmh) : null;
-             if (near) lv = { colour: null, go: !!(lv && lv.go), m: near.m }; if (lv && config.hudLightGo === 'off') lv = lv.colour || typeof lv.m === 'number' ? Object.assign({}, lv, { go: false }) : null;
+             // (1.4.23) the left-turn arrow kept with a listed light's distance, and with the green light alert off
+             if (near) lv = { colour: null, go: !!(lv && lv.go), left: !!(lv && lv.left), m: near.m }; if (lv && config.hudLightGo === 'off') lv = lv.colour || lv.left || typeof lv.m === 'number' ? Object.assign({}, lv, { go: false }) : null;
              lightOverlay.tick(lv && !accOver(D.lightRect(config)) ? lv : null, config, D.previewShows(pv, config.hudTrafficLight !== 'off', (p) => p === 'Light'));}
             laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'), controller.turn);
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' ? doors.open : null, config);

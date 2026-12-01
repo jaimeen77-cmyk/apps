@@ -2,7 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.4.22 (the turn signal's value shown, to find it on other bodies)
+## Cluster Redline 1.4.23 (the left-turn arrow on the HUD traffic light)
+
+- **The HUD traffic light shows the left-turn arrow** (the user's drives, 2026-12-01, recorded with 1.4.21's values). The front camera's arrow came as **1** with red + the green left arrow (standing, then moving off left) and with green + the left arrow, **0** with the plain green while waiting to turn left, and **4** only for a moment from another lane's light.
+  - Arrow 1, held 0.3 s, now draws the light as the Korean four-lamp light (red, yellow, ←, green), the arrow lamp lit green; it is held 1.5 s like the colour, as the junction's other lights come in between.
+  - Three lamps as before otherwise, and on cars whose camera sends 0 only (a G20 did).
+  - The 4 and the direction values are not used yet; still recorded.
+  - The arrow stays with a listed light's distance and with the green light alert off. The Traffic light screen says so (test: light-left).
+
+(the turn signal's value shown, to find it on other bodies)
 
 - **The user: the HUD turn signals show on no other body.** The turn signal screen (Basic → HUD lamps → HUD turn signals) now says what the car's light module (de.bmw.body.Light, StatusFunctionsIndicators) gives, to tell why on such a car:
   - not in the car's software;
