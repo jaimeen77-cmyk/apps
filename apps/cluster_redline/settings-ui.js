@@ -1016,15 +1016,21 @@ class SettingsPage{
  drawAlertSounds(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},g=this.liveState&&this.liveState.gong,snd=g&&Array.isArray(g.sounds)?g.sounds:[];
   cv.text(tr('Alert sounds'),100,126,32,'#ef4050',{literal:true});
-  const name=v=>{const s=snd.find(x=>x[0]===v);return s?s[1]:String(v);};
+  const name=v=>String(v);
+  const step=(v,d)=>{if(!snd.length)return (v+d+256)%256;const i=snd.findIndex(x=>x[0]===v);if(i<0)return snd[0][0];return snd[(i+d+snd.length)%snd.length][0];};
   ALERT_SOUNDS.forEach(([key,label],i)=>{const x=i<4?84:816,y=146+(i%4)*72,on=cfg[key]==='on',id=typeof cfg[key+'Id']==='number'?cfg[key+'Id']:16;
    // (the door and the headway: when, in a small third line)
    const note=key==='soundBlind'?tr('Also with side lanes on (blind spot signs off)'):key==='soundDoor'?tr('every 5 s while driving with a door open'):key==='soundHeadway'?tr('under 0.5 s and closing in (stricter than the red)'):'';
    cv.text(tr(label),x+16,y+(note?22:28),note?18:19,'#f3f5f7',{literal:true});cv.text(tr('Sound')+': '+name(id),x+16,y+(note?41:54),note?13:15,on?'#ffad45':'#7f8b9a',{literal:true});
    if(note)cv.text(note,x+16,y+58,12,'#91a1b6',{literal:true});
-   [['on','On'],['off','Off']].forEach((o,j)=>this.button(cv,local,tr(o[1]),x+300+j*134,y,124,60,()=>set(key,o[0]),(on?'on':'off')===o[0],key+'-'+o[0]));
-   this.button(cv,local,tr('Listen'),x+568,y,148,60,()=>{this.settings.set('gongTestId',id);set('gongTestAt',Date.now());},false,key+'-listen');});
-  cv.text(tr('Listen: standing still. Each sounds once as its warning starts; the door one repeats while driving with a door open.'),100,474,17,'#91a1b6',{literal:true});
+   [['on','On'],['off','Off']].forEach((o,j)=>this.button(cv,local,tr(o[1]),x+262+j*96,y,90,60,()=>set(key,o[0]),(on?'on':'off')===o[0],key+'-'+o[0]));
+   // (1.4.52) some sounds are not heard in some cars: < / > change the warning's sound number (no names) and keep it at
+   // once, playing it (standing still); Listen plays it again
+   const play=v=>{this.settings.set('gongTestId',v);set('gongTestAt',Date.now());};
+   this.button(cv,local,'<',x+458,y,76,60,()=>{const v=step(id,-1);this.settings.set(key+'Id',v);play(v);},false,key+'-prev');
+   this.button(cv,local,'>',x+540,y,76,60,()=>{const v=step(id,1);this.settings.set(key+'Id',v);play(v);},false,key+'-next');
+   this.button(cv,local,tr('Listen'),x+622,y,106,60,()=>play(id),false,key+'-listen');});
+  cv.text(tr('< > change the sound number: the last one shown is kept and plays once (standing still). Not heard in this car: try another.'),100,474,17,'#91a1b6',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.40) The greetings' sounds (the user's layout): the welcome's sound on / off, its sound; the goodbye's sound on /

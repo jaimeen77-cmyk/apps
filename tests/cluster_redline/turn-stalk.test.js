@@ -36,4 +36,7 @@ assert.deepStrictEqual([0,1,2,4,8,64,65,68,5].map(stalkDirection),['off','right'
  e.line('ev 0x5532 0x8005 00',1000);e.line('ev 0x5532 0x8005 01',1500);e.line('ev 0x5532 0x8001 0101020001',1600);e.line('ev 0x5532 0x8002 aa',1700);e.line('ev 0x5532 0x8002 bb',1800);e.line('ev 0x5532 0x8005 01',1900);e.line('ev 0x5532 0x8005 00',2500);
  const txt=e.text();assert(/turn signal changes in order/.test(txt));assert(/\+0\.50s IndicatorSteeringColumn 01/.test(txt)&&/\+0\.60s Indicators 0101020001/.test(txt)&&/\+1\.50s IndicatorSteeringColumn 00/.test(txt),txt.slice(txt.indexOf('## turn')));
  assert(!/LampExterior aa/.test(txt.slice(txt.indexOf('## turn'))),'only the turn signal members');}
+// (0.12.1) probe.txt starts with the helper's own subscriptions
+{const L=require('../../native/redline-lead/redline-lead');L.state.avail['0xd024']=true;L.state.lane.rx=3;L.state.lane.data={lines:[1,2]};const t=L.mainText(Date.now());
+ assert(/lane lines  0xd024 offered yes · received 3 · lines 2/.test(t)&&/front camera objects .* 0xf139 offered \?/.test(t)&&/parking radar  not asked/.test(t),t);assert(!/lat|lon/.test(t),'no position');}
 console.log('turn stalk ok');

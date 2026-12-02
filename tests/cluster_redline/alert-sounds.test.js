@@ -8,7 +8,7 @@ const {SoundAlerts}=require(root+'/sound-alerts'),{settings}=require(root+'/poli
 // the user's sounds (2026-12-02), off by default, not changed by a value saved before
 {const c=settings({});const want={soundVru:0,soundCutin:6,soundLightGo:12,soundLeadGo:12,soundBlind:29,soundDoor:42,soundLane:55,soundHeadway:2};
  Object.keys(want).forEach(k=>{assert.strictEqual(c[k],'off',k+' off by default');assert.strictEqual(c[k+'Id'],want[k],k+'Id');});
- assert.strictEqual(settings({soundDoor:'on',soundDoorId:3}).soundDoorId,42,'the user\'s choice, not a saved value');assert.strictEqual(settings({soundDoor:'on'}).soundDoor,'on');}
+ assert.strictEqual(settings({soundDoor:'on',soundDoorId:3}).soundDoorId,3,'(1.4.52) the user\'s choice of sound');assert.strictEqual(settings({soundDoorId:-1}).soundDoorId,42,'a bad number: the default');assert.strictEqual(settings({soundDoor:'on'}).soundDoor,'on');}
 // once as it starts; the door every 5 s; nothing when off
 {const played=[],sa=new SoundAlerts({play:(n,s,o)=>played.push([n,o&&o.alert])}),cfg=settings({soundCutin:'on',soundDoor:'on',soundLane:'on'});
  sa.tick({cutin:true},cfg,0);sa.tick({cutin:false},cfg,100);assert.deepStrictEqual(played,[[6,true]]);
@@ -22,10 +22,10 @@ const {SoundAlerts}=require(root+'/sound-alerts'),{settings}=require(root+'/poli
  const sounds=[[0,'ASILAGONG'],[2,'WA'],[6,'ETC_FAILURE_2'],[12,'POC'],[29,'UEE'],[42,'HAD_AVAILABLE'],[55,'FBS_M']];
  const draw=()=>{const cv=new Canvas(1600,520),texts=[];const t0=cv.text;cv.text=function(v){texts.push(String(v));return t0.apply(this,arguments);};page.draw(cv,'',{gong:{state:'ready',sounds}});return {t:cv.targets,texts};};
  const {t,texts}=draw();for(let i=0;i<t.length;i++){const a=t[i];assert(a.x>=0&&a.y>=0&&a.x+a.w<=1600&&a.y+a.h<=520);for(let j=i+1;j<t.length;j++){const b=t[j];assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id);}}
- assert(!t.some(x=>/-(prev|next)$/.test(x.id)),'no - / +');assert(texts.some(x=>/HAD_AVAILABLE/.test(x))&&texts.some(x=>/FBS_M/.test(x)),'the sounds by name');
+ assert(t.some(x=>x.id==='soundDoor-prev')&&t.some(x=>x.id==='soundHeadway-next'),'(1.4.52) < / > on each');assert(!texts.some(x=>/HAD_AVAILABLE|FBS_M/.test(x))&&texts.some(x=>/: 42$/.test(x))&&texts.some(x=>/: 55$/.test(x)),'(1.4.52) the sounds by number, no names');
  assert(texts.some(x=>/(every 5 s|5초마다)/.test(x))&&texts.some(x=>/(0\.5 s|0\.5초)/.test(x)),'the door and the headway notes');
  const tap=id=>{const x=draw().t.find(z=>z.id===id);assert(x,id);(x.run||x.act)();};
- tap('soundBlind-on');assert.strictEqual(values.soundBlind,'on');values.gongTestAt=0;tap('soundBlind-listen');assert(values.gongTestAt>0&&values.gongTestId===29,'Listen: its sound');}
+ tap('soundBlind-on');assert.strictEqual(values.soundBlind,'on');values.gongTestAt=0;tap('soundBlind-listen');assert(values.gongTestAt>0&&values.gongTestId===29,'Listen: its sound');values.gongTestAt=0;tap('soundBlind-next');assert(typeof values.soundBlindId==='number'&&values.soundBlindId!==29,'> keeps the next number at once');assert(values.gongTestAt>0&&values.gongTestId===values.soundBlindId,'> plays it');const kept=values.soundBlindId;tap('soundBlind-prev');assert.strictEqual(values.soundBlindId,29,'< goes back');void kept;}
 // the worker: each warning's moment handed to the sounds
 {const src=fs.readFileSync(root+'/worker.js','utf8');['door: live && config.appEnabled && doors.open.length > 0','blind: red(\'left\') || red(\'right\')',"cutin: !!(roadHit && roadHit.kind === 'cutin')","vru: !!(roadHit && roadHit.kind === 'vru')","lane: !!(lv && (lv.left === 'over' || lv.right === 'over'))",'light: live && lightGoNow','lead: !!(live && departureOn && going)','leadNow.headway < 0.5'].forEach(x=>assert(src.includes(x),x));}
 console.log('PASS: the alert sounds: the user\'s sounds, off by default; once as each warning starts, the door every 5 s, held back sounds played after the gap; the screen and Listen');
