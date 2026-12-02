@@ -103,7 +103,7 @@ const KO={
  // (1.4.45) the HUD parking radar
  'Parking radar':'주차 레이더','Front':'앞','Rear':'뒤','Sensors':'센서','helper 0.11.8 needed':'도우미 0.11.8 필요',
  'In the HUD\'s middle: the car from above with the parking sensors round it (green 150, orange 80, red 40 cm).':'HUD 가운데: 위에서 본 차와 둘레의 주차 센서 (초록 150, 주황 80, 빨강 40 cm).',
- 'Shows in R and stays while you go back and forth; ends in P, above 15 km/h for 3 s, or 10 s with nothing near.':'R에서 뜨고 앞뒤로 오가는 동안 유지됩니다. P, 15 km/h 넘게 3초, 또는 10초 동안 가까운 것이 없으면 꺼집니다.',
+ 'Shows in R and stays while you go back and forth; ends in P, above 10 km/h for 3 s, or 5 s with nothing near.':'R에서 뜨고 앞뒤로 오가는 동안 유지됩니다. P, 10 km/h 넘게 3초, 또는 5초 동안 가까운 것이 없으면 꺼집니다.',
  'While it shows, the HUD parts under it are hidden. It needs the lead-car helper 0.11.8 (Store).':'떠 있는 동안 그 아래의 HUD 요소는 숨겨집니다. 앞차 도우미 0.11.8이 필요합니다(스토어).',
 };
 function language(){return getLanguage();}

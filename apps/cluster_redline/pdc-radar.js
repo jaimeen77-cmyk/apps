@@ -7,7 +7,7 @@
 // - Ends: P; over FAST_KMH for FAST_MS (left the car park); nothing within NEAR_CM for QUIET_MS out of R (in R it only
 //   hides, and shows again when something comes near); the engine or the app off (reset()).
 // - Without R (a jam, a car 1 m ahead) it never starts.
-const FAST_KMH = 15, FAST_MS = 3000, QUIET_MS = 10000, NEAR_CM = 150, STALE_MS = 2500;
+const FAST_KMH = 10, FAST_MS = 3000, QUIET_MS = 5000, NEAR_CM = 150, STALE_MS = 2500;
 const SIZES = { front: 8, rear: 8, left: 6, right: 6 };
 function gapsOf(a, n) { return Array.isArray(a) && a.length >= n ? a.slice(0, n).map((v) => (typeof v === 'number' && v >= 0 && v <= 255 ? v : 255)) : null; }
 /** The nearest distance (cm) of a reading, or null: 253 / 254 / 255 are none. */

@@ -22,9 +22,9 @@ assert.strictEqual(nearest({front:[F,E,255,90],rear:[60]}),60);
  step('D1',3,Object.assign({},far,{front:[F,F,60,F,F,F,F,F]}),4000);assert(r.view(t,'D1')&&r.view(t,'D1').gear==='D','going forward while parking: kept');
  step('R',2,near(35),2000);assert.strictEqual(r.view(t,'R').m,35);
  step('P',0,near(35),200);assert.strictEqual(r.view(t,'P'),null,'P: ended');assert(!r.session);}
-// leaving the car park: above 15 km/h for 3 s
+// leaving the car park: above 10 km/h for 3 s
 {const r=new PdcRadar();let t=0;const step=(g,v,p,ms)=>{for(let e=t+ms;t<e;t+=100){r.fromHelper(p,t);r.tick(t,g,v);}};
- step('R',3,near(80),1000);step('D2',12,near(80),2000);assert(r.view(t,'D2'));step('D3',20,near(120),FAST_MS-300);assert(r.view(t,'D3'),'not yet');step('D3',20,near(120),600);assert.strictEqual(r.view(t,'D3'),null,'gone');}
+ step('R',3,near(80),1000);step('D2',8,near(80),2000);assert(r.view(t,'D2'),'8 km/h: kept');step('D3',12,near(120),FAST_MS-300);assert(r.view(t,'D3'),'not yet');step('D3',20,near(120),600);assert.strictEqual(r.view(t,'D3'),null,'gone');}
 // nothing near: in R hidden after 10 s and back when something comes; out of R the parking ends
 {const r=new PdcRadar();let t=0;const step=(g,v,p,ms)=>{for(let e=t+ms;t<e;t+=100){r.fromHelper(p,t);r.tick(t,g,v);}};
  step('R',2,far,1000);assert(r.view(t,'R'),'R in an open place: shown at first');step('R',2,far,QUIET_MS);assert.strictEqual(r.view(t,'R'),null,'10 s with nothing: hidden');
