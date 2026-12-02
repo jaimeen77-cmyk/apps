@@ -45,6 +45,13 @@ Examples from the probe:
 - **Placing:** a HUD feature like the weather badge: Basic → HUD lamps → on / off, and its own Position / size part (HUD features).
 - **Already on the QR log screen:** the 주차 센서 line, which decodes front and rear as `30 40 - - | 50 - - 10`. Still to do there: show 253 / 254 as `-`.
 
+## Built (Cluster Redline 1.4.45, helper 0.11.8)
+
+- Helper: `PDC_SPECS` (0x3532 group 2 front / rear, FASuS group 1 sides), `{pdc: true}` command, `pdc: {front, rear, left, right, at}` on the socket.
+- App: `pdc-radar.js` (when it shows), `pdc-draw.js` (the bumper-following picture the user chose: corner sectors round the car's corners), `pdc-overlay.js`, `display-config` `pdcRect` (the HUD's middle, 240 × 264), Basic → HUD lamps → Parking radar, HUD features → Parking radar.
+- While it shows, the HUD parts under it are hidden (worker `controller.pdcAvoid`; `hud-compose.js` leaves out the layout / navigation / turn parts under it).
+- Still to check on the car: left / right halves, the sides' order.
+
 ## To do
 
 1. **Helper:** read the four FASuS fields (or 0x3532 plus FASuS side) all the time while the app asks for the radar, not only during the probe. Decode them as above and send `pdc: {front: [8], rear: [8], left: [6], right: [6], at}` on the socket.
