@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.49 (the stalk's left and right the right way round)
+
+- **Fixed (the other user's ID6.5 5 Series): the HUD turn signal from the stalk showed the other side** (1.4.48). Its probe.txt from redline-lead 0.11.9, the changes in order, settled it: left came as the stalk's `04` then `08` with Indicators' direction byte `01`, right as `01` then `02` with `02`, a left tap as `04` then `00`, the hazards as Indicators `03` with the stalk unchanged. Now 4 / 8 left, 1 / 2 right (test: turn-stalk).
+- On that car the front camera's other weather service (BlockageAndWeatherFrontCameraMain 0xd103) is not offered either: no weather there.
+- The probe files are kept in `tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02` (probe-turns.txt, services-2.txt).
+
 ## Cluster Redline 1.4.48 · redline-lead 0.11.9 (HUD turn signals from the stalk on another car; a value check for its hazards and weather)
 
 - **HUD turn signals from the stalk** (another user's ID6.5 5 Series with an ID7 head unit, services.txt and probe.txt of 2026-12-02 in `tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02`). The light module's indicator fields (StatusFunctionsIndicators / 2) never came there, but the left stalk's value (Light.IndicatorSteeringColumn, the one the BC button is read from) did, as 1, 2, 4 and 8, and it is in the apps' descriptions.

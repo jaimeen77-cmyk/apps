@@ -45,11 +45,12 @@ class TurnSignal{
 }
 // (1.4.48, another user's ID6.5 5 Series with an ID7 head unit: StatusFunctionsIndicators / 2 never came) the turn signal
 // from the left stalk instead (de.bmw.body.Light IndicatorSteeringColumn, {operationColumnStalks}, the field the BC button
-// is read from, bit 64): its turn bits came as 1, 2, 4, 8 with the indicators. Taken as 1 / 2 left (tap / latched) and
-// 4 / 8 right, to be confirmed with that car's probe.txt (redline-lead 0.11.9 records the changes in order). Used only
+// is read from, bit 64): its turn bits came as 1, 2, 4, 8 with the indicators. (1.4.49) 4 / 8 left and 1 / 2 right, from
+// that car's probe.txt (redline-lead 0.11.9, the changes in order: left 04 then 08 with Indicators' direction 1, right
+// 01 then 02 with 2; 1.4.48 had them the other way round, so the HUD showed the other side). Used only
 // while the indicator fields have sent nothing; a tap flashes three times as the car does, a latched stalk until it
 // comes back. The hazard button is not on the stalk: not seen this way.
-const STALK_LEFT=0x01|0x02,STALK_RIGHT=0x04|0x08,TAP_MS=3*CYCLE_MS;
+const STALK_LEFT=0x04|0x08,STALK_RIGHT=0x01|0x02,TAP_MS=3*CYCLE_MS;
 function stalkOf(v){const r=v&&typeof v==='object'?v.operationColumnStalks:v;return typeof r==='number'&&isFinite(r)&&r>=0&&r<255?r:null;}
 function stalkDirection(r){const l=!!(r&STALK_LEFT),rt=!!(r&STALK_RIGHT);return l&&rt?'both':l?'left':rt?'right':'off';}
 module.exports={direction,stalkOf,stalkDirection,TurnSignal,ON_MS,CYCLE_MS,TAP_MS};

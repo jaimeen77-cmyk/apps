@@ -1,0 +1,668 @@
+# Cluster Redline helper · the car's service descriptions (read only) · 2026-12-02T13:40:46.761Z
+# 243 interfaces from 1287 files. A description here does not mean the car offers it to everyone: root may get it, an app may not.
+
+acl  ?  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+com.harman.infotainment.systemfunctions.logistic.logistic.LogisticInternalVIN  0xf8a8  v1.0  [oap_12203]
+  methods: readInternalVIN 0x0001
+com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu  0xf8a6  v1.2  [oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12450]
+  events: sendTasuResponse 0x8001
+  methods: sendTasuRequest 0x0001
+com.harman.infotainment.systeminfrastructure.autotime.autotime.AutoTime  0xf90e  v1.0  [oap_12203]
+  fields: askAgain, current, dstSwitch, queryState
+  methods: startQuery 0x000e
+com.harman.infotainment.systeminfrastructure.timemanager.timemanager.TimeManager  0xf90d  v2.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  events: securityLevel 0x8006
+  fields: automatedTimeAdjustment, lastSecurityCheck, quality, statusWaiting, timeZoneId
+  methods: checkTimeSecurity 0x0008
+de.bmw.body.ComfortFunction  0x5534  v1.0  [oap_12203, oap_12212]
+  fields: StatusBodyTrainingPneumaticSeatRearLeft, StatusBodyTrainingPneumaticSeatRearRight, StatusPressureValueBodyTrainingRearLeft, StatusPressureValueBodyTrainingRearRight, WCAStatus
+de.bmw.body.DoorsWindowsRoofMirrors  0x5530  v1.0  [oap_12203, oap_12212, oap_12215, oap_12220, oap_12221, oap_12223]
+  fields: CabrioRoof, CentralLockingAndDoorLock, CentralLockingSystemAndPanelStatus, CentralLockingSystemAndPanelStatus2, ExteriorMirrors, PositionSHD
+de.bmw.body.Environment  0x5533  v1.0  [oap_12203, oap_12212]
+  fields: FogUpWindowFront, StatusBrightnessEnvironment, statusBrightnessPrefield
+de.bmw.body.Light  0x5532  v1.0  [oap_12203, oap_12212, oap_12220, oap_12221, oap_12223]
+  fields: IndicatorSteeringColumn, IndicatorSteeringColumnComplete, LampExterior, LampExterior2, LowBeam, StatusFunctionsIndicators, StatusFunctionsIndicators2, statusOperationLightExterior
+de.bmw.body.Wiper  0x5531  v1.0  [oap_12203, oap_12212]
+de.bmw.body.cleaning.SensorCleaningMaster  0x5005  v1.0  [oap_12212]
+  fields: cleaningStatus, cleaningSystemHardwareStatus
+  methods: abortSensorCleaning 0x0003, controlSensorCleaning 0x0002
+de.bmw.body.doorsandwindows.SunProtectionRoofWindows  0x5501  v1.0  [oap_12212]
+  fields: configRainClosePanoramicRoof, controlShadowingPanoramicRoof, controlSwitchShadowingPanoramicRoof, operationSHDMDS, setupRainCloseSHD, statusPositionPanoramicRoof, statusRainMonitoringSHD, statusRoofSwitchCompartmentMaster, statusSwitchBlindAllWindows
+de.bmw.body.drivinglight.LightswitchOperation  0x500c  v1.0  [oap_12212]
+  events: showLightswitchOperationFeedback 0x8007, showLightswitchOperationMenu 0x8006
+  fields: foglightFront, foglightRear, headlampRangeAdjustment, lightswitchButtonAvailability, mainLightswitchState
+de.bmw.body.interiorillumination.AmbientLight  0xb09e  v1.0  [oap_12212]
+  fields: alertsAmbientLightActive, ambientLightActive, brightnessAmbientContourLine, brightnessAmbientLight, chargingStagingActive, currentInteriorLightProfile, currentProgram, dimmedWhileDrivingAtNight, incomingCallAmbientLightActive, ipaAmbientLightActive, lockUnlockAmbientLightActive, loudspeakerAmbientLightActive, mModeAmbientLightActive, smartbarAmbientLightActive, startupInteriorLightProfile, welcomeGoodbyeAmbientLightActive, wirelessChargingAmbientLightActive
+de.bmw.body.steeringwheelcomfort.SteeringWheelClimate  0x5002  v1.0  [oap_12203, oap_12215, oap_12220]
+  fields: heatingState
+  methods: requestHeating 0x0002
+de.bmw.body.windowmaster.WindowLifter  0x5001  v1.0  [oap_12203, oap_12212, oap_12215]
+  fields: windowAvailable, windowControl, windowLifterDriveRequest, windowMovement, windowOpeningWidth, windowStatus
+  methods: moveWindow 0x0002
+de.bmw.chassis.DrivingVector  0x7531  v1.0  [oap_12203, oap_12212]
+  fields: ActualVectorVehicleMove, VehicleDynamicDataEstimatedVerified
+de.bmw.chassis.SpeedAcceleration  0x7533  v1.0  [oap_12203, oap_12212]
+  fields: CharacteristicSpeed, LateralAccelerationCenterOfGravity, LongitudinalAccelerationCentreOfGravity, VehicleDynamicDataLongitudinalAndMassVehicle, YawSpeedVehicle, drivingDirection, vehicleSpeed
+de.bmw.chassis.SteeringAngle  0x7532  v1.0  [oap_12220, oap_12222]
+  fields: ActualSteeringAngleDriver, actualSteeringAngleDriverNoCRC
+de.bmw.chassis.VehicleModel  0x7530  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220]
+  fields: HeightLevelVehicle1, LaneSlope, MassVehicle, MassVehicle2, MileageVehicle, OdometryVehicle1, OdometryVehicle2, OdometryVehicle3, StatusLevelControlSystemVehicle2Full, StatusLevelControlSystemVehicle2_2, StatusLevelControlSystemVehicle2_3, Trailer
+de.bmw.chassis.VehicleStabilizationManagement  0x7534  v1.0  [oap_12212, oap_12220]
+  fields: RequestStandStillFunction, StabilizationManagement, StandStillFunction, dataFunctionHdc, displayEPBOperation, hmiConfigEPBOperation, hmiConfigHdcOperation
+de.bmw.dass.AssistedDrivingViewFunctionInput  0x3505  v1.0  [oap_12223]
+  events: assistedDrivingViewFunctionInputIbVip 0x8001
+de.bmw.dass.BeltContactSeatOccupancy  0x3530  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  fields: StatusActivationSeatbeltReminder, StatusBeltContactSeatOccupying
+de.bmw.dass.GapVehicleAhead  0x3539  v1.0  [oap_12212, oap_12223]
+  fields: DataFrontVehicle, DataFrontVehicleExtended, GapVehicleDrivingAhead
+de.bmw.dass.HMIControlAD  0x3169  v1.0  [oap_12212]
+  events: popUpPrimaryDisplay 0x8004, popUpSecondaryDisplay 0x8005
+  fields: controlNavigationVisualization, controlParkingVisualization, controlSpeedLock, desiredDisplayedVelocity, stateAD, statusDataPrivacyButton
+  methods: driverConfirmation 0x0001, driverSettingsControl 0x0002
+de.bmw.dass.ParkDistanceInformation  0x3532  v1.0  [oap_12203, oap_12212, oap_12223]
+  fields: FrontDistanceNotificationPDC2, RearDistanceNotificationPDC2
+de.bmw.dass.TrafficSignRecognition  0x3540  v1.0  [oap_12212, oap_12223]
+  events: TrafficSignRecognition 0x8001
+de.bmw.dass.XView3D  0x3003  v1.0  [oap_12203, oap_12225]
+  events: PerspectiveChangeTriggered 0x800c
+  fields: ActivationMode, BowlMolding, Brightness, Contrast, CurrentState, DegradationDriveRecorder, DegradationSideView, DegradationTopView, FeedbackSA2, Handshake, LeftPanelBirdsEyeView, ObstacleIdentification, PBAactive, PosAngleFreecamera, SBAactive, Trajectories
+  methods: changeActivationMode 0x0012, changePerspective 0x0014
+de.bmw.dass.configurations.AirbagConfiguration  0x3506  v1.0  [oap_12212]
+  fields: statusSuppressionAirbag
+de.bmw.dass.dassproposal.DassFunctionsProposals  0x355b  v1.0  [oap_12215]
+  events: proposedFunction 0x8001
+de.bmw.dass.dassproposal.DassFunctionsSuggestions  0x355a  v1.0  [oap_12215]
+  fields: suggestedFunctions
+de.bmw.dass.driverassistanceapplications.KeepDistanceObjectsLegacy  0x781f  v1.0  [oap_12212]
+  events: keepDistanceObjects1 0x8001, keepDistanceObjects2 0x8002, keepDistanceParameters 0x8003
+de.bmw.dass.driverassistanceapplications.LateralCollisionAvoidance  0xd005  v1.0  [oap_12212]
+  events: requestWarningSteeringWheelExteriorMirror 0x8001
+  fields: lateralCollisionAvoidanceQualifiers
+de.bmw.dass.driverassistanceapplications.TrafficSignDisplayControl  0x33f5  v1.0  [oap_12212]
+  fields: displayColorLabel, displayDriverAssistanceLongitudinal, displayForesight, displaySpeedLimitAndNoPassingRestriction
+de.bmw.dass.pad.communication.ObjectListSuAAR  0x31af  v1.0  [oap_12223]
+  events: suAARObjectList 0x8001
+de.bmw.dass.pad.communication.RoadOutputAssistedDrivingView  0x31ae  v1.0  [oap_12212]
+  events: egoVehiclePositionUpdate 0x8002, roadSegmentUpdate 0x8001
+de.bmw.dass.parking.PDCFunctions  0x300e  v1.0  [oap_12212, oap_12223]
+  fields: audibleMessagePDC, configurationStatusPDCFunctions, distanceNotificationFlankProtectionLeft, distanceNotificationFlankProtectionRight, drivingTube, statusFunctionActivePDC, statusFunctionPAL
+de.bmw.dass.svsrecorder.svsrecordercontrol.SvsRecorderControlCoordinator  0x3089  v1.0  [oap_12212]
+  events: resultSvsRecorderPersistentStorage 0x8011, svsRecorderStreamStopped 0x8010, svsRecorderWakeup 0x8012
+  fields: svsRecorderExportStatus, svsRecorderExportTargetStatus, svsRecorderOnboardAppStatus, svsRecorderStatus
+  methods: abortSvsRecorderPersistentStorage 0x0004, configSvsRecorderExport 0x0005, factoryReset 0x000b, goToPositionSvsRecorderExport 0x0009, pauseSvsRecorderExport 0x0008, startSvsRecorderExport 0x0006, startSvsRecorderPersistentStorage 0x0003, stopSvsRecorderExport 0x0007, stopSvsRecorderPersistentStorage 0x0013
+de.bmw.dass.svsrecorder.svsrecorderdata.SvsRecorderData  0x3080  v1.0  [oap_12212]
+  events: transferPreviewImage 0x8004
+  fields: currentStreamTime, outputBitrate, storedRecordings
+  methods: deleteRecording 0x0010, getPreviewImage 0x0011, setOutputBitrate 0x0021, setTargetName 0x0009
+de.bmw.dass.svsrecorder.svsrecordersettings.SvsRecorderSettings  0x3073  v1.0  [oap_12212]
+  fields: allRecorderFunctionsDeactivated, drCrashActivated, drEventActivated, drJoyActivated, rtrActivated, secondsAfterTriggerDr, secondsAfterTriggerRtr, secondsBeforeTriggerDr
+de.bmw.dass.vehiclesafetybasic.CrashSeverity  0x3000  v1.0  [oap_12212]
+  fields: statusCrashSeverity
+de.bmw.drivermodel.DriverModelData  0xd538  v1.0  [oap_12203, oap_12212]
+  events: Fatigue 0x8002, VisualAttention 0x8001
+de.bmw.drivermodel.FaceTrackingData2  0xd050  v2.0  [oap_12212]
+  events: faceTrackingExtended 0x8003, facialFeatures 0x8002
+de.bmw.environmentalmodel.LaneBoundaries  0xd024  v1.0  [oap_12203, oap_12212]
+  events: LaneBoundaries 0x8003, LaneChange 0x8002
+de.bmw.environmentalmodel.LanePreciseLocalization  0xd009  v1.0  [oap_12212]
+  events: LplData 0x8001
+de.bmw.environmentalmodel.ObjectRecognitionFrontCamera2  0xf139  v2.0  [oap_12223]
+  events: ObjectPosition 0x8002, ObjectRecognition 0x8001
+de.bmw.environmentalmodel.SignRecognitionFrontCamera  0xd00a  v1.0  [oap_12203, oap_12212, oap_12223]
+  events: TrafficSignRecognitionFrontCamera 0x8001
+de.bmw.environmentalmodel.SignRecognitionFrontCameraLegacy  0xd534  v1.0  [oap_12212]
+  events: RecognitionTrafficSignCamera 0x8001, recognitionTrafficSignCamera2 0x8002
+de.bmw.environmentalmodel.environmentalconditions.BlockageAndWeatherFrontCameraMain  0xd103  v1.0  [oap_12212]
+  events: blockageAndWeatherFrontcameraMain 0x8001
+de.bmw.environmentalmodel.environmentalconditions.Weather  0xd028  v1.0  [oap_12203, oap_12212, oap_12223]
+  fields: RecognitionWeather
+de.bmw.environmentalmodel.learning.Learning  0xd008  v1.0  [oap_12203, oap_12212]
+  events: Bytestream 0x8001
+de.bmw.environmentalmodel.learning.RoadSegmentData  0x1537  v1.0  [oap_12203, oap_12212]
+  events: RoadSegmentDataByteStream 0x8001
+de.bmw.infotainment.ConsumptionHistory2  0xb064  v1.3  [oap_12203, oap_12212]
+  fields: consumptionHistoryFull, counterDistance, counterDistanceCoasting, counterDistanceEDrive, resetOption, unitDistance
+  methods: resetConsumptionHistory 0x0006
+de.bmw.infotainment.ConsumptionHistory3  0xb07a  v1.0  [oap_12203]
+  fields: consumptionHistoryFull, counterDistance, counterDistanceCoasting, counterDistanceEDrive, resetOption, unitDistance
+  methods: resetConsumptionHistory 0x0006
+de.bmw.infotainment.ControllerElements  0xb530  v1.2  [oap_12203, oap_12212]
+  fields: AbsoluteCoordinatesGestureRecognitionCamera, ConfigurationGestureRecognitionCamera, RemoteControlFondCommander, StatusGestureRecognitionCamera, ZBETouchFrontSide, ZBETouchRearSide, operationZBETouch2, operationZBETouch3
+de.bmw.infotainment.GPSData  0xb535  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  fields: GPSDateCAN, GPSPositionCAN, GPSPositionExtendedCAN, GPSTimeCAN, gpsRawData
+de.bmw.infotainment.KombiIF  0xb51b  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12450]
+  fields: basicConfigKombi, configurationHUD, configurationHUD2, dataInstrumentPack, displayRangeElectricVehicle, statusActiveCCMessage, statusAutomaticServiceCallTrigger, statusAutomaticServiceCallTriggerExt, statusBOSExternalDisplay, statusBordcomputerAverage, statusBordcomputerElectricData, statusBordcomputerStatus2, statusBordcomputerTravelData, statusBordcomputerTravelStart, statusConfigurationKombi5, statusConsumptionAverageElectricVehicle, statusConsumptionValueECOa, statusConsumptionValueECOb, statusConsumptionValueECOc, statusConsumptionValueRegularA, statusConsumptionValueRegularB, statusConsumptionValueRegularC, statusDisplayElectricalPowerDistribution, statusDisplayMileageSailing, statusDrivingStyleDisplay, statusECORange, statusECORangeWon, statusEfficiencyValueElectricVehicle1, statusEfficiencyValueElectricVehicle2, statusEfficiencyValueElectricVehicle3, statusEfficiencyValueHybrid1, statusEfficiencyValueHybrid2, statusEfficiencyValueHybrid3, statusHUDSelection, statusKombiExternalDisplay, statusKombiSelection, statusKombiSelectionAvailability, statusMenuCCMessage, statusRangeTankStatus, statusShowTimeDate, statusTimeDate, statusTimerExt, statusWelcomeAnimation, timeDateUTC
+de.bmw.infotainment.KombiInterface.2  0xb011  v2.2  [oap_12203, oap_12207, oap_12211, oap_12212, oap_12213, oap_12220, oap_12225, oap_12450]
+  fields: cbsDataSBA, cbsDataServiceList, ccList, newCCMessage
+  methods: receiptRequestInstrument 0x000e, requestCBSServiceHint 0x0002, requestCCMessage 0x0001, requestDefaultSymbols 0x000f
+de.bmw.infotainment.LaneGuiding  0xb075  v1.0  [oap_12212]
+  fields: laneGuiding
+de.bmw.infotainment.SatellitePositioning  0xb003  v1.0  [oap_12203, oap_12207]
+  events: updatePPS 0x8003, updatePosition 0x8002
+  fields: basicPearlChain
+de.bmw.infotainment.Telephone  0xb001  v1.2  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  fields: callState, currentNetworkOperator, lockState, nadInfo, registerState, signalQuality
+de.bmw.infotainment.a4a.appgateway.rsu.TeleserviceTrigger  0xfb62  v1.0  [oap_12203, oap_12206]
+  fields: subscribed
+  methods: triggerTeleserviceReport 0x000a
+de.bmw.infotainment.a4a.baiducarlife.carlifehmi.BaiduCarLifeManager  0xfb70  v1.1  [oap_12212]
+  fields: projectedGuidanceActive, projectedSpeechActive, projectedUiActive, sessionActive
+de.bmw.infotainment.a4a.carplay.CarPlayManager  0xfb61  v0.5  [oap_12203, oap_12212, oap_12223]
+  events: onScreenChange 0x8005, requestDisplayOn 0x8006
+  fields: entryButtonSetup, projectedGuidanceActive, projectedGuidanceMetadataAvailable, projectedSpeechActive, projectedTelephonyActive
+  methods: configureScreen 0x0005, displayOnOffStateChanged 0x0009, requestNativeScreen 0x0007, requestProjectedScreen 0x0006, setLimitedUi 0x0008
+de.bmw.infotainment.a4a.cegateway.devicelink.DeviceLink  0xfb66  v2.0  [oap_12203]
+  events: onConnect 0x8001, onDisconnect 0x8002, onReceiveData 0x8003
+  methods: acknowledgeEvent 0x0006, disconnect 0x0005, registerID 0x0001, sendData 0x0004, unregisterID 0x0003, validateRegistration 0x0002
+de.bmw.infotainment.certification.Certification  0xfbd6  v0.1  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225]
+  methods: getRootCertificate 0x0001, signCsr 0x0002
+de.bmw.infotainment.checkcontrol.CheckControlMaster  0xb54c  v1.0  [oap_12212, oap_12220, oap_12225]
+  fields: basicList
+de.bmw.infotainment.climate.Climate  0xb511  v1.0  [oap_12203, oap_12212, oap_12215, oap_12220]
+  fields: controlClimateCompressor, statusACFond, statusACFond2, statusACFront, statusACFunctionsAvailibility, statusACScent, statusAURAIndicator, statusAURAPerso, statusArmSupportHeating, statusClimateFond, statusSeatAutoClimateDR, statusSeatAutoClimateDRR, statusSeatAutoClimatePS, statusSeatAutoClimatePSR, statusSeatClimateDR, statusSeatClimateDRR, statusSeatClimatePS, statusSeatClimatePSR, statusSeatHeating3Tier, statusSeatHeatingDR, statusSeatHeatingDRR, statusSeatHeatingLamination, statusSeatHeatingPS, statusSeatHeatingPSR
+de.bmw.infotainment.climate.Climate2  0xb516  v1.1  [oap_12203, oap_12212, oap_12215, oap_12220]
+  fields: operationSeatHeatingSeatClimateDR, operationSeatHeatingSeatClimatePS, statusACFront, statusACFrontFunctions, statusActualValuePowerACCompressor, statusActualValueTorqueACCompressor, statusAirConditionControlPanelFront, statusAirConditionDRStatus, statusAirConditionInternalControl, statusAirConditionPSStatus, statusAirConditionParkFunctions, statusOperatingElementStratification, statusPreconditioningParkAirConditioning, statusResidualHeat, statusScentGenerator, statusTemperatureInside
+de.bmw.infotainment.climate.climatemaster.ClimateMaster  0xb09a  v1.0  [oap_12212, oap_12220]
+  events: airBlowLevelOperated 0x8009, airBlowStyleOperated 0x8004, airCondACOperated 0x8054, airCondMaxACOperated 0x8057, airCondSyncOperated 0x8051, airDistributionDefrostOperated 0x8013, airDistributionDirectionOperated 0x8011, airDistributionIndirectOperated 0x8012, airDistributionOperated 0x8014, airQualityDisplay 0x8016, airQualityFreshOperated 0x8018, airQualityIonizerOperated 0x8019, airQualityOperated 0x8015, autoModeOperated 0x804c, blowerSequenceProgramOperated 0x8006, climateNeckHeatingOperated 0x803b, climateSystemOnOperated 0x804e, deltaTemperatureOperated 0x8002, functionEcoOperated 0x8074, intelligentPassengerClimateOperated 0x8007, openAirDistributionOperated 0x8010, parkingFunctionsOnOperated 0x806a, parkingFunctionsRESOperated 0x806d, rearClimateLockChanged 0x8061, rearClimateStandOperated 0x8067, rearWindowHeatingOperated 0x8064, requestPopUp 0x805d, scentGeneratorOperated 0x8017, seatClimateArmSupportHeatingOperated 0x801b, seatClimateCoolingStratificationOperated 0x8041, seatClimateHeatingStratificationOperated 0x803e, seatClimateSeatCoolingOperated 0x801c, seatClimateSeatHeatingOperated 0x801a, steeringWheelHeatingOperated 0x8047, stratificationTemperatureOperated 0x8003, surfaceHeatingOperated 0x8044, temperatureOperated 0x8001
+  fields: airConditioningSync, blowerIntensityReduced, conditionTemperatureScentGenerator, exitFunctionAC, parkingFunctionsRES, returnRearWindowHeating, scentCartridgePresent, scentDrawerClosed, statusAirBlowLevel, statusAirBlowStyle, statusAirCondAC, statusAirCondMaxAC, statusAirDistribution, statusAirDistributionDefrost, statusAirDistributionDirection, statusAirDistributionIndirect, statusAirQualityFresh, statusAirQualityIonizer, statusAirQualityScent, statusAutoMode, statusAvailableAirBlow, statusAvailableAirConditioning, statusAvailableAirDistribution, statusAvailableAirQuality, statusAvailableFreshAirRecirculation, statusAvailableParkingFunctionsRES, statusAvailableSeatClimate, statusAvailableSteeringWheelHeating, statusAvailableSurfaceHeating, statusAvailableSwipeOperations, statusAvailableTemperature, statusBlowerSequenceProgram, statusClimateEco, statusClimateFeaturesAvailability, statusClimateIndicator, statusClimateIndicatorInfo, statusClimateSystemOn, statusClimateUpdateAutomatic, statusIntelligentPassengerClimate, statusOpenAirDistribution, statusParkingFunctionsOn, statusRearClimateDefault, statusRearClimateLock, statusScentOn, statusSeatClimateArmSupportHeating, statusSeatClimateCooling, statusSeatClimateCoolingStratification, statusSeatClimateHeating, statusSeatClimateHeatingStratification, statusSeatClimateNeckHeating, statusSteeringWheelHeating, statusSurfaceHeating, statusTemperature, statusTemperatureStratification
+  methods: requestAirBlowLevel 0x0009, requestAirBlowStyle 0x0007, requestAirCondAC 0x0052, requestAirCondMaxAC 0x0055, requestAirCondSync 0x004e, requestAirDistribution 0x0017, requestAirDistributionDefrost 0x0015, requestAirDistributionDirection 0x0012, requestAirDistributionIndirect 0x0013, requestAirQualityFresh 0x0023, requestAirQualityIonizer 0x0026, requestAirQualityScentIntensity 0x001a, requestAirQualityScentSelection 0x001b, requestAutoMode 0x004a, requestBlowerIntensityReductionForTelephone 0x000d, requestBlowerSequenceProgram 0x0011, requestClimateFunctionECO 0x0072, requestClimateSystemOn 0x004c, requestDeltaTemperature 0x0004, requestIntelligentPassengerClimate 0x0074, requestOpenAirDistribution 0x000f, requestParkingFunctionsOn 0x0068, requestParkingFunctionsRES 0x006b, requestRearClimateDefault 0x0065, requestRearClimateLock 0x005e, requestRearWindowHeating 0x0062, requestScentOn 0x0021, requestSeatClimateArmSupportHeating 0x002b, requestSeatClimateCoolingStratification 0x003f, requestSeatClimateHeatingStratification 0x003c, requestSeatClimateNeckHeating 0x0039, requestSeatClimateSeatCooling 0x0037, requestSeatClimateSeatHeating 0x0029, requestSteeringWheelHeating 0x0045, requestStratificationTemperature 0x0006, requestSurfaceHeating 0x0042, requestTemperature 0x0001, smartInteriorExit 0x0071
+de.bmw.infotainment.connectivity.telephony.ConnectivityAggregator  0xb04b  v1.0  [oap_12220]
+  fields: aggregatedCallState
+de.bmw.infotainment.connectivity.telephony.ModemManager  0xb014  v1.2  [oap_12203, oap_12207, oap_12210, oap_12212, oap_12216]
+  events: modemAdded 0x8002, modemAutoDisconnected 0x8005, modemRemoved 0x8003, modemUpdated 0x8004
+  fields: ringToneList
+  methods: enableInbandRinging 0x0002, getModemList 0x0003, getRingToneList 0x0004, setRingTone 0x0005, unlockModem 0x0006
+de.bmw.infotainment.connectivity.telephony.VoiceCall  0xb012  v1.1  [oap_12203, oap_12207, oap_12210, oap_12212]
+  fields: contactID, duration, modem, multiparty, name, number, pictureSource, state, switchAudioToModem, wideband
+  methods: answer 0x0008, hangup 0x0009, hold 0x000a, resume 0x000b
+de.bmw.infotainment.connectivity.telephony.VoiceCallManager  0xb013  v1.2  [oap_12203, oap_12207, oap_12210, oap_12216]
+  events: callAutoRejected 0x800e, displayCallStatusMessage 0x800f
+  fields: communicationBlocked, hfpBlocked, micMuted, nadBlocked, voiceRecognitionActiveOnModem
+  methods: createMultiparty 0x0004, dial 0x0003, dialExtended 0x0014, hangupMultiparty 0x0005, privateChat 0x0009, sendTone 0x000a, startVoiceRecognition 0x0006, stopVoiceRecognition 0x0007, swapCalls 0x0008
+de.bmw.infotainment.controlelements.CenterStack  0xb504  v1.0  [oap_12212]
+  fields: statusAudioVolumeButtonCS, statusFunctionalBookmarkButtons, statusPushButtonAmFmTP, statusPushButtonAudio, statusPushButtonEject, statusPushButtonMode, statusPushButtonSkip
+de.bmw.infotainment.controlelements.FrontCCU  0xb508  v1.1  [oap_12203, oap_12212, oap_12219, oap_12220, oap_12221, oap_12222]
+  fields: statusPushButtonsState, statusRotaryEncoderState
+de.bmw.infotainment.controlelements.MyCarButton  0xb546  v1.0  [oap_12212]
+  events: displayDassComfortSettingsMenu 0x8003
+  fields: operationModeButtons, operationMyCarButton
+de.bmw.infotainment.controlelements.SteeringWheelPushButton  0xb505  v1.0  [oap_12203, oap_12207, oap_12212]
+  fields: operationSteerWheelFAV, operationSteerWheelFC, statusAudioVolumeButton, statusPTTButton1, statusRotaryPress, statusRotarySteps, statusSearchSwitch1, statusSpecialFunctionButton, statusSpecialFunctionButton2, statusTelephoneButton
+de.bmw.infotainment.controllerelements.gesture.GestureRecognition  0xb07e  v1.0  [oap_12212]
+  events: gestures 0x8003
+  fields: activations, cameraStatus
+  methods: activateGestureCamera 0x0005, activateIRLeds 0x0006, configureGestureRecognition 0x0003, statusCIDTouchOperation 0x0004
+de.bmw.infotainment.dataprivacy.privacysettings.PrivacySettings  0xb074  v1.1  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12450]
+  fields: allSettings, alwaysListening, automaticTime, chargeNow, driverCameraSystem, lastStateCall, learningMap, mapUpdate, onlineDestinationAndDynamicPOI, onlineRoutes, onlineTraffic, parking, remote360, remoteSoftwareUpdate, remoteTheftRecorder, siriusConnected, speech, speedLimitNcap, userProfileCloudSync, vehicleFinder, wakeUpWord, weatherOnMap
+  methods: addOrUpdateSetting 0x0017, removeSetting 0x0018, setAvailable 0x0014, setConfirmed 0x001a, setDynamicAvailable 0x0019, setDynamicConfirmed 0x001b, setDynamicEnable 0x0016, setEnable 0x0015
+de.bmw.infotainment.devicemanager.devicemanagement.DeviceManagement  0xb019  v2.0  [oap_12203, oap_12215]
+  events: deviceConnected 0x8001, deviceDeleted 0x8002, deviceDisconnected 0x8003, mergeEvent 0x8005, metadataEvent 0x8006, switchConnection 0x8004
+  methods: connectionStatus 0x0003, registerHandler 0x0001, setMetadata 0x0004, unregisterHandler 0x0002
+de.bmw.infotainment.devicemanager.devicepresentation.DevicePresentation  0xb01a  v3.2  [oap_12203, oap_12210, oap_12212]
+  events: actionRequired 0x800a, addNewDeviceStatus 0x8008, cancelActionRequired 0x8012, cancelConnectConfirmationRequired 0x8011, connectConfirmationRequired 0x8007, deviceConnected 0x800c, deviceLost 0x800b, enableCapabilityStatus 0x800d, mergeEvent 0x8009, newDeviceActionRequired 0x8013
+  fields: activeFrontendRequest, activeRoles, activeTechnologies, automaticReconnectionState, availableRoles, availableTechnologies, deviceList, eSimConfiguredDeviceList, enabledRoles, enabledTechnologies, globalSettings, vehicleDetails
+  methods: actionRequiredConfirmation 0x001a, addNewDevice 0x000e, cancelAddNewDevice 0x000f, cancelEnableAllConfigured 0x0019, cancelEnableCapability 0x0012, changeGlobalSetting 0x0024, configureCapability 0x0008, connectConfirmation 0x0011, deconfigureCapability 0x000a, deleteDevice 0x000b, disableAllConfigured 0x000d, disableCapability 0x0009, disableRole 0x001c, disableTechnology 0x0014, enableAllConfigured 0x000c, enableCapability 0x0007, enableRole 0x001b, enableTechnology 0x0013, moveDevice 0x0016, notifyReady 0x0020, notifyReadyInstance 0x0023, renameDevice 0x0021, selectNewDevice 0x0010, setESimConfigured 0x0026, setHotspotDetails 0x0015, setPersistentAttributes 0x0018, setPersonalizedMode 0x0017
+de.bmw.infotainment.drivingexcitement.Efficiencytainment  0xb506  v1.1  [oap_12220]
+  fields: statusPowerRelativRecuperation
+de.bmw.infotainment.drivingexcitement.Efficiencytainment2  0xb517  v1.1  [oap_12203, oap_12212, oap_12213, oap_12220]
+  fields: displayPowerDrive, statusAnticipatedModeHybrid, statusBatteryTemperature, statusChargeOfBatteryHybrid, statusOperatingModeHybrid, statusPowerRelativHybrid, statusSocHoldConfiguration, statusTEGState
+de.bmw.infotainment.drivingexcitement.FES  0xb50d  v1.3  [oap_12203, oap_12212, oap_12215, oap_12220, oap_12221, oap_12222, oap_12223, oap_12450]
+  events: statusSwitchDriveDynamicSport2Event 0x8029
+  fields: displaySportPowertrain, statusActualValueTorque2, statusDSCSwitchHMI, statusEDriveEVSystemState, statusElectricVehicleDriveSystemState, statusFESDisplay, statusFESDriveDynamics, statusFESDriveStrategy, statusFESInterior, statusFESVehicleDynamicSwitchHMI, statusSwitchDriveDynamicSport2, statusVehicleDynamicEngine, statusVehicleDynamicEngineMaxValue, statusVehicleDynamicEngineScaling
+de.bmw.infotainment.drivingexcitement.XView  0xb507  v1.1  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  fields: statusActualValueTransverseGradientRoadway, statusDisplayDriveDynamic, statusFrontAxleSteeringAngle, statusGradientRoadway, statusSteeringAngleDriver
+de.bmw.infotainment.entertainment.cache.Cache  0xb045  v1.0  [oap_12203]
+  methods: clearCache 0x0001, deleteContent 0x0002, deleteObject 0x0003, getObject 0x0004, setObject 0x0005, updateContentItem 0x0006
+de.bmw.infotainment.entertainment.download.Download  0xb046  v1.0  [oap_12203]
+  events: downloadStatus 0x8001
+  methods: controlDownload 0x0003, setDownloadCover 0x0001, setDownloadTrack 0x0002
+de.bmw.infotainment.entertainment.fingerprint.Fingerprint  0xb047  v1.0  [oap_12203]
+  events: fingerprintStatus 0x8001
+  methods: getFingerprint 0x0001
+de.bmw.infotainment.entertainment.login.Login  0xb06e  v1.0  [oap_12203, oap_12212]
+  events: loginResult 0x8002
+  fields: status
+  methods: login 0x0002
+de.bmw.infotainment.entertainment.mediabrowser.MediaBrowser  0xb043  v2.1  [oap_12203]
+  events: candidatesChanged 0x8404, createPlaylistFromQueryResult 0x8406, initialsChanged 0x8405, viewChanged 0x8402, windowChanged 0x8403
+  fields: capabilities
+  methods: createPlaylistFromQuery 0x0408, createView 0x0402, destroyView 0x0403, moveView 0x0406, moveViewByItem 0x0407, queryView 0x0404, queryViewWithoutCandidates 0x0409
+de.bmw.infotainment.entertainment.mediacontentmanager.MediaContentManager  0xb04a  v1.1  [oap_12203]
+  events: albumMatchesOnlineResult 0x8006, albumMatchesResult 0x8005, createPlaylistFromQueryResult 0x8007, operationResult 0x8008
+  fields: metadataProviderInfos, operations, volumes
+  methods: abortOperation 0x000a, addFavorite 0x0010, backup 0x0005, copy 0x0007, createPlaylistFromQuery 0x0013, getAlbumMatches 0x000c, remove 0x0008, removeAllFavorites 0x0012, removeFavorite 0x0011, rename 0x0009, resetAlbumSelection 0x000f, restore 0x0006, selectAlbum 0x000e, storePlaylist 0x0014, updateAlbumMatchesOnline 0x000d, updateMetadataProvider 0x000b
+de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer  0xb042  v2.0  [oap_12203, oap_12210, oap_12215]
+  events: copyProtectionEvent 0x8304, mmpRequestFocusEvent 0x8305, pipSuppressedEvent 0x8307, playbackErrorEvent 0x8101, uopRestrictionEvent 0x8306
+  fields: angle, audioStream, autoplay, availableAngles, availableAudioStreams, availableSubtitles, chapter, currentItemId, currentItemMetadata, currentItemMetadataConfig, currentItemPath, currentItemPosition, currentItemTime, deviceInfo, isPipEnabled, nextItemMetadata, playbackSpeed, playerCacheSize, playerCacheStatus, playerCapabilities, playerState, playlist, playlistNumAlbums, playlistNumArtists, prevItemMetadata, random, repeat, shuffle, subtitle, thirdPartyMode
+  methods: addToPlaylist 0x0316, clearPlayerCache 0x0304, createPlaylist 0x031a, getSongsPlayedInLUM 0x0317, playFile 0x0102, removeFromPlaylist 0x0318, sendButtonEvent 0x0101, sendTouchEvent 0x0305, setChapter 0x0106, setCombiListMode 0x0319, setCurrentItem 0x0103, setCurrentItemPosition 0x0109, setCurrentItemPositionAndTime 0x010a, setMetadataConfig 0x0104, setPlaybackSpeed 0x0107, setPlaylist 0x0105, setTime 0x0108
+de.bmw.infotainment.fasus.FASuS  0xb50e  v1.3  [oap_12203, oap_12212, oap_12215]
+  fields: controlConfigurationFAS, displayDriverAssistenceSystemLongitudinalGuidance, displayDrivingAssistentSystemsMode, displayForesight, displayForesight2, objectDataSideDriver, objectDataSidePassenger, parkingSpaceDataSideDriver, parkingSpaceDataSidePassenger, requestWarnBrakeCoordinatorDisplay, statusCrossTrafficAlert, statusDisplayFASManeuver, statusDisplayFASParking, statusDistanceSideProtectionLeft, statusDistanceSideProtectionRight, statusFAS, statusIDriveFAS, statusIDriveFASExtended, statusNPITextMessage, statusNextSpeedLimitRecognition, statusNightVision, statusOvertakeRecognition, statusPDCDistanceFront2, statusPDCDistanceRear2, statusPDCStatusFunction, statusParkingSystemDisclaimer, statusParkingSystemDisplaySymbols, statusParkingSystemDistance, statusParkingSystemParkingSpotAllignment, statusParkingSystemParkingSpotPopUp, statusParkingSystemParkingSpotSound, statusParkingSystemState2, statusParkingSystemTextAndRequest, statusPositioningInductiveCharging, statusRequestEMS, statusRoadSignConfigStatus, statusSLITextMessage, statusStateDrivingTrajectory
+de.bmw.infotainment.gp.gongplayer.IGPCommand  0xb028  v1.0  [oap_12203, oap_12212, oap_12223]
+  events: gongStatusChangeAndConfirmation 0x8002, reportGongAvailability 0x8003
+  fields: sampleSetStatus
+  methods: getAllSampleSets 0x0010, requestGong 0x0003, requestGong_sync 0x0005, stopGong 0x0004
+de.bmw.infotainment.hmi.entrypoint.EntryPoint  0xfca0  v1.3  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: execute 0x8002
+  fields: availability, bookmarkable, configIcon, configPreviewText, configText, configurable, focusId, groupId, groupState, icon, isGroupHeader, listOrder, previewIcon, previewStateId, previewText, previewType, priority, selected, text, uuid
+  methods: setGroupActive 0x0022, updateConfiguration 0x0023
+de.bmw.infotainment.hmi.entrypoint.EntryPointManager  0xfca1  v1.2  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: createEntryPoint 0x0001, destroyEntryPoint 0x0002, registerEntryPoint 0x0003, unregisterEntryPoint 0x0004
+de.bmw.infotainment.hmi.entrypoint2.EntryPoint2  0xfcaf  v1.0  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: execute 0x8002
+  fields: appletId, availability, bookmarkable, configurable, customWidget, focusId, groupId, groupState, isGroupHeader, locationData, order, previewStateId, previewType, priority, selected, uri, uuid
+  methods: clearWidgetData 0x001c, setGroupActive 0x0019, setWidgetData 0x001b, updateConfiguration 0x001a
+de.bmw.infotainment.hmi.entrypoint2.EntryPointManager2  0xfcb0  v1.0  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: uriStatusChanged 0x8003
+  methods: createEntryPoint 0x001d, destroyEntryPoint 0x001e, getInstancesforApplet 0x0021, registerEntryPoint 0x001f, setObservedURIs 0x0022, unregisterEntryPoint 0x0020
+de.bmw.infotainment.hmi.hmicontext.HMIContext  0xb038  v1.3  [oap_12203, oap_12212, oap_12215, oap_12219, oap_12225]
+  fields: availableDisplayLanguages, currentActiveApplication, currentDisplayLanguage, currentGraphicalContext, currentICGraphicalContext, currentICWidget, currentSplitScreenState, currentTimeZone, cursorRectangle, hmiVersion
+de.bmw.infotainment.hmi.hmicontext2.HMIContext2  0xb0a4  v1.0  [oap_12212, oap_12219, oap_12225]
+  fields: availableDisplayLanguages, currentDisplayLanguage, currentGraphicalContext, currentICGraphicalContext, currentICWidget, currentTimeZone, cursorRectangle, hmiVersion
+de.bmw.infotainment.hmi.hmicontrol.HMIControl  0xb039  v2.0  [oap_12203]
+  events: theaterModeChanged 0x800a
+  methods: executeFunction 0x0002, hideTestScreen 0x0004, requestGraphicalContext 0x0005, selectLanguage 0x0006, selectTimeZone 0x0007, showNextICWidget 0x0009, showTestScreen 0x0008, startSharing 0x0001
+de.bmw.infotainment.hmi.remote.RemoteHmi  0xfca7  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  fields: capabilityMap
+  methods: createRemoteHmiApplication 0x0002, destroyRemoteHmiApplication 0x0003
+de.bmw.infotainment.hmi.remote.RemoteHmiApplication  0xfca8  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: notify 0x8003
+  fields: applicationStack, applicationState, entryPoints, uuid
+  methods: closeState 0x000b, initialize 0x0005, mapEntryState 0x0008, openEntryState 0x0009, openState 0x000a, setActive 0x0006, update 0x0007
+de.bmw.infotainment.hmi.remote2.RemoteHmi2  0xfcb4  v1.0  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: createRemoteHmiApplication 0x0001, destroyRemoteHmiApplication 0x0002
+de.bmw.infotainment.hmi.remote2.RemoteHmiApplication2  0xfcb5  v1.0  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: notify 0x8003
+  fields: appletID, applicationStack, applicationState, entryPoints, uuid
+  methods: closeState 0x000e, closeTask 0x0011, initialize 0x0008, mapEntryState 0x000b, openEntryState 0x000c, openState 0x000d, removeStateFromHistory 0x000f, removeTaskFromHistory 0x0010, setActive 0x0009, update 0x000a
+de.bmw.infotainment.hmi.resourcemanagement.ResourceBundle  0xfca2  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  fields: currentSize, maxSize, resourceHandleLimit, uuid
+  methods: createResourceHandles 0x0005, destroyResourceHandles 0x0006
+de.bmw.infotainment.hmi.resourcemanagement.ResourceManager  0xfca3  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: createResourceBundle 0x0003, createStringBundle 0x0001, destroyResourceBundle 0x0004, destroyStringBundle 0x0002, getString 0x0005
+de.bmw.infotainment.hmi.resourcemanagement.StringBundle  0xfca4  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: notify 0x8001
+  fields: resourceHandles, uuid
+  methods: update 0x0003
+de.bmw.infotainment.hmi.resourcemanagement2.ResourceBundle2  0xfcb1  v1.0  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  fields: appletId, currentSize, maxSize, resourceHandleLimit, uriMap, uuid
+  methods: createResourceHandles 0x0007, destroyResourceHandles 0x0008
+de.bmw.infotainment.hmi.resourcemanagement2.ResourceManager2  0xfcb2  v1.0  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: createResourceBundle 0x000c, createStringBundle 0x0009, destroyResourceBundle 0x000d, destroyStringBundle 0x000a, getAppletInfo 0x0010, getResourceBundlesforApplet 0x000e, getString 0x000f, getStringBundlesforApplet 0x000b
+de.bmw.infotainment.hmi.resourcemanagement2.StringBundle2  0xfcb3  v1.0  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: notify 0x8002
+  fields: appletId, resourceHandles, uuid
+  methods: update 0x0014
+de.bmw.infotainment.hmi.usecasemanagement.UseCaseContext  0xfca9  v1.0  [oap_12203, oap_12208, oap_12209, oap_12210, oap_12212, oap_12213, oap_12214, oap_12215, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: notify 0x8002
+  fields: contextKeys
+  methods: setObservedContextKeys 0x0002
+de.bmw.infotainment.hmi.usecasemanagement.UseCaseInstance  0xfcaa  v1.2  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: heartBeat 0x8002, notify 0x8001
+  fields: interactionState
+  methods: abort 0x0004, keepAlive 0x0005, proceed 0x0003, start 0x0002
+de.bmw.infotainment.hmi.usecasemanagement.UseCaseProvider  0xfcab  v1.2  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: instanceDestroyed 0x8002
+  fields: useCaseMap
+  methods: createUseCaseInstance 0x0002
+de.bmw.infotainment.hmi.usecasemanagement.UseCaseRegistry  0xfcac  v1.2  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: notify 0x8002, registryUpdate 0x8001
+  fields: useCaseIds
+  methods: attachProvider 0x0002, detachProvider 0x0003, getProvider 0x0004, setObservedUseCaseIds 0x0005
+de.bmw.infotainment.intelligence.intelligentcoordination.IntelligentCoordination  0xf9af  v1.0  [oap_12212]
+  fields: appList, availableHMIChannels, userFeedbackList
+  methods: addUserFeedback 0x006b, requestAppUserInteraction 0x0069, requestRegistration 0x006a, setHmiChannelAvailability 0x006c
+de.bmw.infotainment.intelligence.taskchoreography.TaskChoreography  0xb0ac  v1.0  [oap_12212]
+  fields: activeMode, availableFeatureList, availableFeatureRearList, customerDeactivationList, featureConfiguration, hmiConfigurationActiveMode, hmiConfigurationStartupMode, preventedFunctions, startupMode
+de.bmw.infotainment.lifecycle.lifecycle.Lifecycle  0xb015  v1.2  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12450]
+  fields: entertainmentModeTrigger, powerStateDetailed, powerStateDetailedExternal, rseHmiMenu, rseLock, rseLowPowerMode, theatreMode
+  methods: goodbyeAnimationFinished 0x0004, requestApplicationPartialNetwork 0x0001, requestApplicationPartialNetworkExtended 0x0007, requestEntertainmentMode 0x0002, requestRSE 0x0005, requestRSEEntertainmentMode 0x0006, statusInfotainmentFunction 0x0003, statusInfotainmentFunctionExtended 0x0008
+de.bmw.infotainment.lifecycle.showroom.Showroom  0xb067  v1.1  [oap_12203, oap_12212]
+  fields: automaticShowroomMode, currentKombiAnimation, hudSimulation, naviForecastSimulation, requestedKombiAnimation, status
+  methods: activateMesseMode 0x0006, deactivateMesseMode 0x0007, interactionDetectedByHMI 0x0008
+de.bmw.infotainment.lsc.LSCDataSink  0xb538  v1.0  [oap_12207, oap_12212, oap_12220]
+  fields: displayConditionHybrid, fuelSupply
+de.bmw.infotainment.misc.ComfortFunction2  0xb518  v1.0  [oap_12203, oap_12212, oap_12215]
+  fields: operationDRDAuxiliaryFunctionSeat, statusDRS, statusRequestMMIDisplay, statusSeatMassageFL, statusSeatMassageFR
+de.bmw.infotainment.misc.ComfortFunctionIuK  0xb512  v1.1  [oap_12203, oap_12212, oap_12215, oap_12220, oap_12221]
+  fields: statusALEV4, statusAdjustmentLumbarRL, statusAdjustmentLumbarRR, statusAmbientLightInteriorColour, statusAmbientLightInteriorUserSetting, statusMemoryModeDR, statusMemoryModeDRR, statusMemoryModePS, statusMemoryModePSR, statusRemoteControlSeatAdjustmentDRPS, statusRemoteControlSeatAdjustmentPSRPS, statusSeatAdditionalFunctionSeatDR, statusSeatAdditionalFunctionSeatPS, statusSeatAdjustmentDR, statusSeatAdjustmentDRR, statusSeatAdjustmentPS, statusSeatAdjustmentPSR, statusSeatBackInterlockDR, statusSeatBackInterlockDRR, statusSeatBackInterlockPS, statusSeatBackInterlockPSR, statusSeatMassageRL, statusSeatMassageRR
+de.bmw.infotainment.misc.MDrive  0xb51f  v1.3  [oap_12212, oap_12216, oap_12220, oap_12223]
+  fields: controlDisplayDrift, controlDisplayMSystems, controlDisplayMSystemsMDrive, controlSetting1MDrive, controlSetting2MDrive, controlShiftligts, dataDisplayGearbox, operationModeButtons, statusActivationMIKO, statusDriftBest, statusDriftLast, statusDriftTrackInfoDistance, statusDriftTrackInfoMeta, statusDriftTrackInfoPlot, statusMConfigurationMDrive, statusMDriveThree, statusMDriveTwo, statusMSystem
+de.bmw.infotainment.misc.SeatFunction  0xb547  v1.0  [oap_12212]
+  fields: operationSeatMenuDR, operationSeatMenuPS, statusAdjustmentLumbarRL, statusAdjustmentLumbarRR, statusConfigSMFAMode, statusRemoteControlSeatAdjustmentDRPS, statusRequestMMIDisplay, statusSeatAdjustment, statusSeatAdjustmentDR, statusSeatAdjustmentDRR, statusSeatAdjustmentPS, statusSeatAdjustmentPSR, statusSeatBackInterlockDR, statusSeatBackInterlockDRR, statusSeatBackInterlockPS, statusSeatBackInterlockPSR, statusSeatMassageFLH, statusSeatMassageFRH, statusSeatMassageRLH, statusSeatMassageRRH
+de.bmw.infotainment.navigation.ADAS  0xb51d  v1.3  [oap_12203, oap_12212]
+  fields: resynchronisationNavigationGraph
+de.bmw.infotainment.navigation.PositioningCAN  0xb527  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12223]
+  fields: gpsRawData, statusGpsDate, statusGpsPosition, statusGpsPositionExtension, statusGpsTime
+de.bmw.infotainment.navigation.currentlinkinfo.CurrentLinkInfo  0xfb23  v1.1  [oap_12203, oap_12212, oap_12215]
+  fields: currentLinkInfo
+de.bmw.infotainment.navigation.database.DatabaseUpdate  0xfb22  v1.5  [oap_12203, oap_12212]
+  fields: allRegions, fullUpdateRequestReason, installedDatabase, lastUpdateResult, legalInformation, otaMapUpdatesEnabled, updatePackageInfo, updateProgress, updateStatus, updatedRegions
+  methods: cancelUpdate 0x000d, installNewDatabase 0x000e, setRegionAction 0x000f, startUpdate 0x000c
+de.bmw.infotainment.navigation.dataprofile.DataProfile  0xfb33  v1.2  [oap_12203, oap_12212]
+  events: trafficFlowsUpdated 0x8002
+  fields: trafficLights
+  methods: getTrafficFlows 0x0003
+de.bmw.infotainment.navigation.freetextsearch.FreeTextSearch  0xfb1e  v5.10  [oap_12203, oap_12212]
+  events: resultList 0x8013, searchStatus 0x8014
+  fields: filterOptions, saveFilterOptions, smartCandidates, smartCandidatesList, sortingOptions, wordCompletion
+  methods: cancelSearch 0x0030, createSession 0x0031, deleteSession 0x0032, deleteSmartCandidates 0x003c, getValidatedLocation 0x0033, setCCPLocation 0x0034, setConfiguration 0x0036, setFilters 0x003e, setLocation 0x0035, setRoute 0x0037, setSaveFilterOptions 0x003d, setSorting 0x003f, startSearch 0x003a, updateFTSLearningData 0x003b
+de.bmw.infotainment.navigation.futuredestinations.FutureDestinations  0xfb14  v3.1  [oap_12212]
+  events: changedViewInfo 0xd002, azIndexChanged 0xd003, resultList 0x800a, suggestionNotification 0x800b
+  fields: lists, commuteNotificationPopupAllowed, connectionAvailable, learningNavAvailable, marketAvailable, mostLikelyDestination, serviceAvailable
+  methods: createViewByIndex 0x5005, createViewByKey 0x5004, destroyView 0x5006, getListSize 0x5002, getViewSize 0x5003, moveViewPosition 0x500a, setViewFixedOffset 0x500b, setViewPositionByIndex 0x5009, setViewPositionByKey 0x5008, setViewSize 0x5007, getSortOrder 0x500d, setSortOrder 0x500c, clearList 0x001e, deleteListEntries 0x001f, notifyListVisibility 0x0020
+de.bmw.infotainment.navigation.geofencing.Geofencing  0xfb1d  v2.0  [oap_12203, oap_12215, oap_12217]
+  events: geofenceTransitionDetected 0x8001
+  methods: deregisterGeofences 0x0002, getLastTransitionStateByGeofenceId 0x0004, getLastTransitionStatesByClientTag 0x0003, registerGeofences 0x0001
+de.bmw.infotainment.navigation.guiding.Guidance  0xfb1a  v7.8  [oap_12203, oap_12207, oap_12210, oap_12212, oap_12215, oap_12223]
+  events: activeRouteChanged 0x8020
+  fields: additionalInformationEnabled, allowTpegOnlyForSpeedLimitWarnings, automaticVoiceGuidanceEnabled, cityHighwayMapPopupsEnabled, conclusiveDart, currentLaneGuiding, currentRoad, currentRoute, currentTrafficSituation, directionToMecca, finalDestinationInfo, generalWarningsEnabled, guidanceState, guidingPopupsEnabled, guidingProvider, isOnGuidableRoad, junction3dViewEnabled, nextDestinationInfo, nextIntersection, resumeGuidanceStatus, saPaPopupsEnabled, speedLimitWarningsEnabled, trafficFlowInRoutePreviewEnabled, travelledDistance, travelledTime, voiceGuidanceEnabled, voiceGuidanceProfile
+  methods: playVolumeChangeAnnouncement 0x0036, repeatVoiceAnnouncement 0x0031, startGuidance 0x002f, stopGuidance 0x0030, terminateHighGuiding 0x0032
+de.bmw.infotainment.navigation.guiding.GuidanceEventList  0xfb1b  v5.0  [oap_12203, oap_12212, oap_12223]
+  events: viewsChanged 0x8002
+  fields: registeredViews
+  methods: getViewConfig 0x0006, getViewContent 0x0003, getViewportConfig 0x0008, queryContent 0x0004, setViewConfig 0x0005, setViewportConfig 0x0007
+de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent  0xfb1c  v3.2  [oap_12223]
+  fields: registeredViews
+  methods: getViewConfig 0x0005, getViewContent 0x0003
+de.bmw.infotainment.navigation.mapcontrol.MapControl  0xb081  v9.8  [oap_12203, oap_12212]
+  events: selectedRouteMagnetStatus 0x800d
+  fields: centerBox, compassAngle, currentMapPosition, indoorPosition, mapMode, mapScroll, mapType, scale, scaleList, transactionCount, transactionMode, viewEnabled, viewPort
+  methods: createAvoidArea 0x000d, discardAvoidAreaChanges 0x0010, discardRouteMagnetChanges 0x0012, editAvoidArea 0x000e, endTransaction 0x0013, getBuildingDetailData 0x002d, getMapElementInfo 0x0014, moveMapPosition 0x0015, selectRouteMagnet 0x0011, setCenterBox 0x0016, setMapMode 0x0017, setMapPosition 0x0018, setMapScale 0x0019, setMapScroll 0x001a, setMapType 0x001b, setRecognizedTouchGesture 0x0029, setViewEnable 0x001c, setViewPort 0x001d, showAvoidArea 0x001e, showBuildingDetail 0x002c, showDestinations 0x0022, showListEntries 0x001f, showLocation 0x0021, showLocationEntrances 0x0023, showLocationPOIs 0x0024, showNumberedListEntries 0x0020, showOptionsPreview 0x002a, showRoutes 0x0027, showTrafficEvent 0x0025, showTrafficITSEvent 0x0026, startTransaction 0x0028, storeAvoidAreaChanges 0x000f
+de.bmw.infotainment.navigation.mapdata.MapData  0xfb16  v3.0  [oap_12203, oap_12212]
+  fields: mpp
+  methods: configureMpp 0x0003, getDataAttributesForLinks 0x0002
+de.bmw.infotainment.navigation.mapkmlcontent.MapKMLContent  0xfb15  v3.1  [oap_12203, oap_12210, oap_12215]
+  methods: highlightKMLObjects 0x000a, revokeKMLContent 0x0003, setAppPreviewMapObjectVisibilities 0x0004, setCamera 0x0009, setKMLContentRenderLayer 0x0008, setKMLContentVisibility 0x0005, setKMLContentVisibleScales 0x0007, shareKMLContent 0x0001, shareKMLContentWithLOD 0x0002, unhighlightKMLObjects 0x000b
+de.bmw.infotainment.navigation.mapsettings.MapSettings  0xb080  v2.4  [oap_12203, oap_12212]
+  fields: activeThemeMapNotifications, dayNightMode, mapApperancePerMapType, mapOrientationPerMapType, previewSettings, routeFocusOn, sedatedModeOn, standardColorSetOn, trafficDelayLabelsOn, trafficFlowFreeOn, trafficFlowRoadTypeRestrictions, weatherOnMapAllowed
+  methods: setMapAppearance 0x0016, setMapOrientation 0x0017
+de.bmw.infotainment.navigation.memorizedpoints.MemorizedPoints  0xfb13  v3.3  [oap_12212]
+  events: changedViewInfo 0xd002, azIndexChanged 0xd003, listView 0x8012, memorizedPointsListChanged 0x8013
+  fields: lists, currentSortOption, possibleSortOptions, listRemainingEntries, availablePins, favouriteChargingStation, filter, homeAddress, officeAddress
+  methods: createViewByIndex 0x5005, createViewByKey 0x5004, destroyView 0x5006, getListSize 0x5002, getViewSize 0x5003, moveViewPosition 0x500a, setViewFixedOffset 0x500b, setViewPositionByIndex 0x5009, setViewPositionByKey 0x5008, setViewSize 0x5007, getSortOrder 0x500d, setSortOrder 0x500c, clearList 0x001f, deleteListEntries 0x001e, generateDynamicData 0x001d, setSortOption 0x0020, addDestination 0x0033, deleteDestination 0x0034, getDestination 0x0035, getEntryByLocation 0x003a, modifyEntryName 0x0036, moveListEntry 0x0037, setAlert 0x0039, setPinType 0x0038
+de.bmw.infotainment.navigation.navigationstatus.NavigationStatus  0xb09f  v1.0  [oap_12212]
+  fields: guidingState, remainingAdAvailability
+de.bmw.infotainment.navigation.navigationutils.NavigationUtils  0xfb12  v3.0  [oap_12203, oap_12207, oap_12210, oap_12212, oap_12215, oap_12216]
+  events: destinationHandover 0x8002, destinationsHandover 0x8003
+  fields: fbmLocations
+  methods: registerFBMLocation 0x0008, resolvePoiDetailResource 0x0009, resolveResource 0x0002, reverseGeocode 0x0005, startDestinationHandover 0x0006, startDestinationsHandover 0x0007, transformGeolocation 0x0004, tryBestMatch 0x0003
+de.bmw.infotainment.navigation.parkingussupload.ParkingUssUpload  0xfb10  v1.1  [oap_12203, oap_12212]
+  events: onReports 0x8001
+de.bmw.infotainment.navigation.poicategorytree.POICategoryTree  0xfb0e  v3.4  [oap_12212]
+  fields: favoriteCategoryList, specialCategoryList, visibleCategories
+  methods: getCategoryDetails 0x0006, getChildrenCategories 0x0007, getNodesOnPathToRoot 0x0008, getRootCategory 0x0009
+de.bmw.infotainment.navigation.poisearch.POISearch  0xfb0d  v8.1  [oap_12203, oap_12215]
+  events: availableDatabase 0x8015, coveredSearchRadius 0x8011, iconIndexChanged 0x800e, poiDetailUpdated 0x8013, poiDynamicDataMonitoringUpdated 0x8012, poiEventUpdate 0x8014, resultList 0x800f, searchStatus 0x8010
+  fields: dynamicDataMonitoringAvailability
+  methods: cancelPOISearch 0x002b, clearSearchSettings 0x002c, createPOIDetailSession 0x002f, createPOISearchSession 0x002d, deletePOIDetailSession 0x0030, deletePOISearchSession 0x002e, enableDynamicDataMonitoring 0x003b, getPOIDetail 0x0031, registerPoiDetail 0x0032, removeAttributeData 0x003d, setAttributes 0x0034, setCCPLocation 0x0036, setCategories 0x0035, setLocation 0x0037, setRoute 0x0038, setSearchConfiguration 0x0039, startPOISearch 0x003a, unregisterPoiDetail 0x0033, updatePoiAttributeData 0x003c
+de.bmw.infotainment.navigation.positioning.Positioning  0xfb0c  v4.2  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12223]
+  fields: currentLocation, currentParkingDistrictName, currentParkingLevelName, demoModeActive, demoModeVelocity, rawPositionData
+  methods: setCurrentLocation 0x000b
+de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding  0xfb35  v1.3  [oap_12212, oap_12223]
+  events: streamCommandChanged 0x8005
+  fields: activeRouteChange, currentLaneGuiding, currentRoad, waypoints
+de.bmw.infotainment.navigation.routing.Routing  0xfb0a  v6.7  [oap_12203, oap_12207, oap_12210, oap_12212, oap_12215]
+  events: detourAvailable 0x800f, routeExported 0x800e, routeImported 0x800d, routeInfoUpdate 0x800b, routeInfoUpdateForTripSegments 0x800c
+  fields: blockedRouteSectionsActive, currentAlternativeRoutes, currentTrips, electricMobilityProviders, licensePlate, onlineRoutesOn, routeSummary, supportedReferencingMethods, userCommonOptions, vignettePreferences
+  methods: activateTripSegments 0x0025, addTripSegment 0x0021, calculateAlternativeRoutes 0x0016, calculateRoute 0x0015, cancelAlternativeRoutes 0x0017, createRoutingSession 0x000f, deActivateTripSegments 0x0026, deleteBlockedRouteSections 0x001e, deleteRoute 0x0018, deleteSession 0x0010, deleteTripSegment 0x0024, exportActiveRoute 0x0029, getStartingPoint 0x0013, getTripDefinition 0x0014, importRoute 0x0027, importRouteWaypoints 0x0028, insertTripSegment 0x0022, modifyTrip 0x001f, modifyTripSegment 0x0020, moveTripSegment 0x0023, removeStartingPoint 0x0012, requestRouteInfoUpdate 0x001b, requestRouteInfoUpdateForTripSegments 0x0019, setBlockedRouteSections 0x001d, setPreferredElectricMobilityProvider 0x002a, setStartingPoint 0x0011, stopRouteInfoUpdate 0x001c, stopRouteInfoUpdateForTripSegments 0x001a
+de.bmw.infotainment.navigation.routing2.Routing2  0xfb27  v1.4  [oap_12212]
+  events: recalculateAlternativeRoutes 0x8003, routeExported 0x8002
+  methods: importRouteWaypoints 0x0003
+de.bmw.infotainment.navigation.statelifecycle.StateLifeCycle  0xfb08  v1.1  [oap_12203, oap_12212]
+  fields: naviState
+de.bmw.infotainment.navigation.traffic.TrafficInformation  0xfb06  v1.3  [oap_12203, oap_12212]
+  events: tiDetourStatus 0x800a, tiDisplayPopup 0x8009, trafficMessageDetails 0x8007, trafficMessageList 0x8008
+  fields: currentServiceStatus, receptionStatus, tiSwitch
+  methods: cancelTrafficMessageDetails 0x001b, filterTrafficMessageList 0x001d, requestTrafficMessageDetails 0x001c
+de.bmw.infotainment.navigation.videoar.VideoAR  0xfb38  v2.0  [oap_12212]
+  fields: augmentationActive, augmentationMode, settings
+  methods: startAugmentation 0x0005, stopAugmentation 0x0006
+de.bmw.infotainment.personalization.Authentication  0xfc00  v1.7  [oap_12203]
+  fields: valetModeProtection
+  methods: activateValetMode 0x5559, login 0x5555, loginWithConnectedDriveCredentials 0x5558, loginWithKeyFob 0x5556, loginWithNfc 0x555a, loginWithPin 0x5557, searchKeys 0x555b
+de.bmw.infotainment.personalization.DeletionManager  0xfc04  v1.2  [oap_12203]
+  methods: deleteAllData 0x5556, deleteAllDataForCurrentUser 0x5559, deleteAllPublicData 0x5557, deleteApplicationDataForAllUsers 0x5555, deleteApplicationDataForCurrentUser 0x555a, deleteApplicationPublicData 0x5558
+de.bmw.infotainment.personalization.SessionManager  0xfc01  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: currentUserOnChange 0x8001, requestUserLogout 0x8002
+  fields: currentUserAccountReference
+  methods: confirmUserLogout 0x5555
+de.bmw.infotainment.personalization.Synchronization  0xfbca  v1.0  [oap_12215]
+  events: requestChangedClientData 0x8001, requestToMarkAllClientDataDirty 0x8004, serverDataChanged 0x8003, uploadFinished 0x8002
+  methods: notifyClientDataChanged 0x0003, registerForSynchronization 0x0001, replyChangedClientData 0x0004, replyMarkAllClientDataDirty 0x0005, unregisterFromSynchronization 0x0002
+de.bmw.infotainment.personalization.UserAccount  0xfc03  v1.12  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12450]
+  events: requestUpdateConnectedDriveCredentials 0x800f
+  fields: avatar, avatarType, connectedDriveUsername, creationDate, emailAddress, firstName, gcid, gender, id, lastLoginDate, name, pinAuthenticationLocked, protection, salutation, synchronizationEnabled, synchronizationStatus, type
+  methods: configureKeyFobProtection 0x5558, configureNfcProtection 0x555a, configurePinProtection 0x5557, updateConnectedDriveCredentials 0x5559
+de.bmw.infotainment.personalization.UserAccountManager  0xfc02  v1.5  [oap_12203, oap_12225]
+  fields: prefetchedDataAvailableForUserAccounts
+  methods: copyGuestData 0x555b, createAssociatedUserAccount 0x5557, createAssociatedUserAccountFromPrefetchedData 0x5558, createAssociatedUserAccountWithoutPassword 0x555a, createUserAccount 0x5555, removePrefetchedDataForUserAccount 0x5559, removeUserAccount 0x5556
+de.bmw.infotainment.remoteservices.RemoteServices  0xb007  v1.2  [oap_12212]
+  fields: dealerMode, lscOtdFStatus, lscProvisioningState, lscSwitch, lscZiaAttributeList, remote360KeyGenerationState, remote360ProvisioningState, remote360PublicKey, remote360Switch, vehicleFinderSwitch
+  methods: generateKeyRemote360 0x0001, updateZiaLscAttributes 0x0005
+de.bmw.infotainment.resetlogic.ResetLogic  0xb048  v1.4  [oap_12203, oap_12220]
+  fields: averageConsumption, bcDataAll, currentConsumption, gwsz, rangeWarning, statusCoastingIgr
+  methods: manualReset 0x0003, resetIndividual 0x0002
+de.bmw.infotainment.rsu.control.RsuControl  0xfbe0  v5.0  [oap_12212]
+  fields: statusInfo
+de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager  0xfb73  v1.0  [oap_12212, oap_12223]
+  events: requestDisplayOn 0x8009, videoFocusRequest 0x8008
+  fields: entryButtonVisibility, featureConfiguration, isVideoStreaming, projectedGuidanceActive, projectedGuidanceMetadataAvailable, projectedSpeechActive, showAttentionScreen
+  methods: displayOnOffStateChanged 0x000b, requestProjectedUi 0x0008, updateSpeedlockStatus 0x0009, videoFocusNotification 0x000a
+de.bmw.infotainment.security.NecemaStatus  0xfc12  v1.0  [oap_12203]
+  events: backendCertificatesChanged 0x8005, type1BindingsChanged 0x8004
+  fields: validBackendCertificatesPresent, validType1BindingsPresent
+de.bmw.infotainment.servicecallhandover.ServiceCallHandover  0xb065  v1.0  [oap_12203]
+  fields: startServiceCall, stopServiceCall
+  methods: acknowledgeHandover 0x0003
+de.bmw.infotainment.speech.dialog.Dialog  0xf9a3  v1.1  [oap_12203]
+  fields: dialogState, mode, speechHints, speechHintsCount, speechHintsTimeout
+  methods: wakeUpWordEvent 0x0018, wakeUpWordRecognition 0x0019
+de.bmw.infotainment.speech.externalcommand.ExternalCommandService  0xf9ab  v1.0  [oap_12203]
+  fields: availableCommands
+  methods: executeCommand 0x0058, registerExternalCommandClient 0x0059, unregisterExternalCommandClient 0x005a
+de.bmw.infotainment.speech.externaldialog.ExternalDialogInstance  0xf9a6  v1.3  [oap_12203, oap_12207, oap_12215]
+  events: dialogEnded 0x8022, globalCommandRecognized 0x8024, newRecognitionResult 0x8025, promptFinished 0x8023
+  fields: activeCommands, activeFlag, activeGlobalIntents, currentStatus, prioritizedGlobalIntents, uuid
+  methods: activateDynamicVocabulary 0x0054, endDialog 0x0041, handoverDialog 0x0043, isAuthenticationAvailable 0x005d, promptText 0x0042, requestActiveFlag 0x0048, requestAuthentication 0x005e, requestPrioritizedGlobalIntents 0x0047, setGlobalCommands 0x0046, setGlobalIntents 0x0044, startRecognition 0x0045
+de.bmw.infotainment.speech.externaldialog.ExternalDialogService  0xf9a7  v1.0  [oap_12203, oap_12207, oap_12212, oap_12215]
+  fields: currentApp
+  methods: registerDialogClient 0x004a, unregisterDialogClient 0x004b
+de.bmw.infotainment.speech.ipamaster.IPAMaster  0xf9ac  v1.0  [oap_12203, oap_12212, oap_12215]
+  fields: currentIPAState, currentIPAStateExtended
+  methods: setIPAState 0x005b
+de.bmw.infotainment.speech.prompter.Prompter  0xf9a5  v1.0  [oap_12203]
+  fields: availableLanguages, availableUsecases, currentLanguage, currentPosition, currentUsecase, prompterState, serverTTSStatus
+  methods: abortPrompt 0x0034, pausePrompt 0x0035, resumePrompt 0x0036, skipPrompt 0x0037, startPrompt 0x0038, switchLanguage 0x0039, switchUsecase 0x003a
+de.bmw.infotainment.speech.readout.ReadoutInstance  0xf9a8  v1.0  [oap_12203, oap_12210, oap_12215]
+  events: queryNextElement 0x802a, queryPreviousElement 0x8029, showReadoutApplication 0x8028
+  fields: currentStatus, uuid
+  methods: openReadoutPopup 0x004f, startReadout 0x004e
+de.bmw.infotainment.speech.readout.ReadoutService  0xf9a9  v1.0  [oap_12203, oap_12210, oap_12215]
+  fields: currentApp
+  methods: registerReadoutClient 0x0065, unregisterReadoutClient 0x0066
+de.bmw.infotainment.speech.recognizer.Recognizer  0xf9a4  v6.0  [oap_12203, oap_12215]
+  events: commandDetected 0x8015
+  fields: availableDictationLanguages, availableLanguages, availableUsecases, currentDictationLanguage, currentLanguage, currentUsecase, intentsForApplications, keywordList, microphoneLevel, recognizerState, thirdPartyKeyword
+  methods: abortRecognition 0x0022, loadNavigationFile 0x0023, setConfigurationData 0x005f, setDynamicVocabulary 0x0024, setKeywords 0x005c, setMediaFilter 0x0025, setNavigationContext 0x0026, startRecognition 0x0027, stopRecognition 0x0028, storeRecognitionFiles 0x002c, switchDictationLanguage 0x0029, switchLanguage 0x002a, switchUsecase 0x002b
+de.bmw.infotainment.systemfunctions.diagnostics.job.Connectivity.DiagConnectivityBluetooth  0xfe82  v0.1  [oap_12203, oap_12212]
+  methods: StatusBle 0x0001, StatusBleGeraeteadresse 0x0002, StatusBleGeraetename 0x0003, StatusBt 0x0004, StatusBtErkennungsmodus 0x0005, StatusBtGeraeteadresse 0x0006, StatusBtGeraetename 0x0007, StatusBtSspDebugMode 0x0008, SteuernBle 0x0009, SteuernBt 0x000a, SteuernBtDeleteAllPhoneId 0x000b, SteuernBtErkennungsmodus 0x000c, SteuernBtReadPhoneId 0x000d, SteuernBtSspDebugMode 0x000e, SteuernDeleteBleDevice 0x000f, SteuernDeleteBtDevice 0x0010, SteuernInfoBleDevice 0x0011, SteuernInfoBtDevice 0x0012
+de.bmw.infotainment.telematic.acm.ACM  0xb062  v1.1  [oap_12203, oap_12207, oap_12209, oap_12210]
+  events: callState 0x800d
+  fields: dataConnectionStatus, phoneState
+  methods: blockTelephonyDevice 0x0003, getTransferCount 0x0005, getTransferCountForApp 0x0006, hangupCall 0x0007, renewBlockTelephonyDevice 0x0008, reportConnectedDriveError 0x000d, reportTransferCountForApp 0x000c, resetCount 0x0009, resetCountForApp 0x000a, setupCall 0x0004, unblockTelephonyDevice 0x000b
+de.bmw.infotainment.telematic.dumm.DUMM  0xb063  v1.1  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  events: transferFinished 0x8009, transferStatus 0x800a
+  fields: driveId
+  methods: abortTransfer 0x0001, pauseTransfer 0x0003, pinCertificate 0x0004, resumeTransfer 0x0005, sendHTTPRequest 0x0007, setFilterTransferStatusAll 0x0008, startHTTPTransfer 0x0006
+de.bmw.infotainment.telematic.ecall.ECall  0xb520  v1.0  [oap_12212]
+  fields: eCallStatus
+de.bmw.infotainment.telematic.ecall.EmergencyCall  0xb100  v1.0  [oap_12212]
+  events: currentTestStep 0x8010, triggerSource 0x8011
+  fields: alivecounter, callConnectionState, connectedDevices, countdown, dataConnectionState, functionAvailability, functionState, provisionedType, testModeAvailability
+de.bmw.infotainment.telematic.esimproxy.EsimProxy  0xfa08  v1.1  [oap_12212]
+  events: profileOnboardingFinished 0x8007
+  fields: activeCallHandover, dataEnabled, lockStatus, roamingEnabled, signalStrength, status, telephonyEnabled
+de.bmw.infotainment.telematic.journeyhistory.BcPersonal  0xb03b  v1.1  [oap_12203, oap_12212, oap_12213]
+  fields: bcState, driveSegment, driveSegmentExtension, driveSegmentStatus, fubiVersion
+  methods: startNewSegment 0x0004
+de.bmw.infotainment.telematic.oap.AppBookmarks  0xf9cc  v0.1  [oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: registerBookmark 0x0001
+de.bmw.infotainment.telematic.oap.AppStart  0xf9ca  v0.1  [oap_12203]
+  events: startableChanged 0x8001
+  methods: isStartable 0x0002, setFilterForApp 0x0003, startApp 0x0001
+de.bmw.infotainment.telematic.oap.AppStatus  0xf9c2  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: heartbeat 0x8004
+  fields: appStatus, audioStatus, hmiStatus
+  methods: changeVisibility 0x0004, configureStartWidgetApp 0x0005
+de.bmw.infotainment.telematic.oap.AppToApp  0xf9c5  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  events: genericBroadcast 0x8001
+  methods: genericMethod 0x0001
+de.bmw.infotainment.telematic.oap.AppUpdate  0xf9c7  v0.1  [oap_12203]
+  fields: updateStatus
+  methods: getLatestAvailableVersion 0x0002, updateApp 0x0003
+de.bmw.infotainment.telematic.oap.PrivateEntryPoint  0xf9cb  v0.1  [oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: registerEntryPoint 0x0001, setAvailability 0x0004, setSelected 0x0003, unregisterEntryPoint 0x0002
+de.bmw.infotainment.telematic.oap.PrivateEntryPoint2  0xf9d4  v0.1  [oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: genericMethod 0x0001
+de.bmw.infotainment.telematic.oap.TriggersControl  0xf9c4  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12450]
+  events: triggersConfigurationChanged 0x8002, triggersStatusRequested 0x8001
+  methods: sendTriggersStatus 0x0001
+de.bmw.infotainment.telematic.oap.TriggersRegistry  0xf9c3  v1.0  [oap_12203]
+  events: triggersActivated 0x8001, triggersDeactivated 0x8002
+  fields: activeTriggers
+de.bmw.infotainment.telematic.oap.WakeUpOnDemand  0xf9cd  v0.1  [oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: registerParticipant 0x0001, unregisterParticipant 0x0002
+de.bmw.infotainment.telematic.oap.WodControl  0xf9c1  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  methods: offerService 0x0002, stopOfferingService 0x0003
+de.bmw.infotainment.telematic.oap.WodRegistry  0xf9c0  v1.0  [oap_12203]
+  events: serviceActivated 0x8001, serviceDeactivated 0x8002
+  fields: activeServices
+de.bmw.infotainment.telematic.oapcontroller.OAPController  0xf9c9  v2.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: appGetsTerminated 0x8005, appTerminated 0x8006, cpuWatchdog 0x8004, memoryLevelChanged 0x8003
+  fields: systemState
+  methods: getAppDiskSpace 0x0004, getAppHandle 0x0015, getAppPath 0x0009, getCurrentlyUsedCPU 0x000b, getCurrentlyUsedMemory 0x000a, getHwPU 0x0011, getMemoryAndCPUStatus 0x000c, getOapControllerInstance 0x000d, getSwVersion 0x0012, initialized 0x0013, pauseApp 0x0007, registerApp 0x0014, resumeApp 0x0008, setAppPriority 0x000f, setAppVisibility 0x000e, setLatencyClass 0x0010, startApp 0x0005, stopApp 0x0006
+de.bmw.infotainment.telematic.pinguin.Pinguin  0xfa01  v1.1  [oap_12203, oap_12218]
+  fields: pinguinTriggers
+  methods: clearTrigger 0x0002
+de.bmw.infotainment.telematic.provisioning.Provisioning  0xb060  v1.1  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: provisioningDataJSON 0x800d, provisioningDataMap 0x800e, provisioningDataXML 0x800c
+  fields: environment, isTestOTA, lastTimestamp, otaID, provisioningAttributes, provisioningDataState, provisioningUpdateState, updateStartable
+  methods: getValue 0x0007, getValueJSON 0x0008, setFilterForProvisioningData 0x0009, setProvisioning 0x000a, updateProvisioning 0x000b
+de.bmw.infotainment.telematic.teleservicecan.TeleserviceCAN  0xb521  v1.0  [oap_12203]
+  fields: automaticServiceCallStatus, batteryGuardStatus, teleserviceCallStatus
+de.bmw.infotainment.telematic.usso.USSO  0xfa03  v1.4  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218]
+  fields: autoLogInActive, currentUser, deviceRegistrationStatus, gcid, lastUserNames, loggedIn, showUSSOWindow, token, ussoAvailable, ussoResult
+  methods: abortDeviceRegistration 0x0014, cancelUSSOAuth 0x000a, deleteAllLastUserNames 0x000c, deleteLastUserName 0x000d, logIn 0x000e, logInWithAuthCode 0x000b, logInWithOAuthToken 0x0012, logOut 0x000f, renewToken 0x0011, startDeviceRegistration 0x0013, startUSSOAuth 0x0010
+de.bmw.infotainment.telematics.cdc.CDCHealthMonitor  0xf9d1  v1.0  [oap_12212]
+  methods: getMetrics 0x0001
+de.bmw.infotainment.telematics.cdc.cdccore.CDCCoreService  0xfa06  v1.1  [oap_12203, oap_12212, oap_12215]
+  events: onEvent 0x8001, onJob 0x8002
+  methods: sendEvent 0x0001, sendJob 0x0002, subscribeTo 0x0003, unsubscribeFrom 0x0004
+de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab  0xb034  v2.0  [oap_12203, oap_12212, oap_12215]
+  events: missingMetadataStationList 0x8007
+  fields: currentStationAm, currentStationFmDab, currentStationFmDabAm, dataTrafficAnnouncement, fmDabFmFollowingSwitchStatus, frequencyManualSeekAm, frequencyManualSeekFm, hdSwitchStatus, rdsSwitchStatus, stateTuner, tpSwitchStatus
+  methods: receiveMetadataStationList 0x0056, stopTA 0x0026, tuneBestTrfStation 0x0055
+de.bmw.infotainment.tuner.sdars.tunersdars.TunerSdars  0xb036  v2.0  [oap_12203, oap_12212]
+  events: seekAlert 0x800a, timeShiftStatus 0x8007
+  fields: categoryList, currentStationSdars, favoriteAlertSwitchStatus, favorites, phoneNumberName, radioIdName, serviceProvider, smartFavorites, sportsLeagueList, statusSdarsModule, subscriptionReminderAck, subscriptionReminderDayToExpire, timeShiftMode, timeShiftSwitchStatus, trafficJump, trafficWeatherList
+  methods: activateFavoriteAlert 0x002d, addFavorite 0x002c, addSmartFavorite 0x0030, getSeekInfo 0x0032, getSportsTeamList 0x0002, removeFavorite 0x002e, removeSmartFavorite 0x0031, selectTrafficWeather 0x0028, setTimeShiftPlayPosition 0x001f
+de.bmw.infotainment.tuner.sxm.tunersxm.TunerSxm  0xb076  v1.0  [oap_12212]
+  events: dataSeek 0x8006, dataStationList 0x8008, categoriesList 0x8030, relatedList 0x8033, searchResultAutoComplete 0x8034, searchResultList 0x8035, timeShiftStatus 0x8036
+  fields: epgReferenceTime, activeTuneStart, blockExplicitSwitchStatus, channelList, channelListPresets, channelListPresetsFbm, channelListRecommendations, channelListSxmFavorites, contactInformation, currentChannel, dataTransferCustomerPermission, listenerProfilesList, listeningMode, locationServices, notificationsList, reception, subscription, timeShiftMode, timeShiftSkips, timeShiftSwitchStatus, versionInformation, welcomeMessage, welcomeMessageStatus
+  methods: deleteAllStations 0x001c, deleteStation 0x001b, getEpgEventInformation 0x001e, getStationListMetaData 0x0008, moveStation 0x001d, saveListStationName 0x0006, saveStation 0x001a, seek 0x0017, selectStation 0x0019, skip 0x0018, triggerStationListBroadcast 0x0007, acknoledgeSubscriptionReminder 0x0027, addListenerProfile 0x0024, addNotification 0x0040, createArtistChannel 0x0020, getCategoriesList 0x010a, getRelatedList 0x010b, removeListenersProfile 0x002e, removeNotification 0x010e, resetCurrentListenersProfile 0x0026, restartShowOrEpisode 0x001f, search 0x010c, selectCategoriesListItem 0x010d, selectFeedsListItem 0x0021, selectListenerProfile 0x0023, selectNotificationChannel 0x0029, selectRelatedListItem 0x0122, selectSearchListItem 0x002a, setCurrentListenersProfileName 0x0025, setRating 0x0042, setTimeShiftPlayPosition 0x0028, switchNotification 0x0041
+de.bmw.infotainment.tuner.tv.tunertv.TunerTv  0xb035  v2.0  [oap_12203]
+  fields: browserMode, browserPicture, caModuleStatus, currentChannelInfo, currentStationTv, dataErrorRate, ewsMessageList, operatorProfiles, regionCodesList, stationNameFollowingSwitchStatus, tvAntennaInfoList
+  methods: controlBrowser 0x0025, selectOperatorProfile 0x0005, selectSubtitleId 0x0026, selectTvAudioFormatId 0x0027, setRegionCode 0x0002
+de.bmw.infotainment.usbrwcontrol.USBRWControl  0xf843  v1.0  [oap_12203]
+  methods: accquireRWSession 0x0001, releaseRWSession 0x0002
+de.bmw.infotainment.vehicle.A4A  0xb50b  v1.1  [oap_12215, oap_12216]
+  fields: shadowingRoof, statusA4AFDRControl, statusA4ALids, statusA4AWindowRegulatorDRD, statusA4AWindowRegulatorDRDR, statusA4AWindowRegulatorPSD, statusA4AWindowRegulatorPSDR, statusShadowingRoof, statusSunblind, statusSunroof2, sunblind
+de.bmw.infotainment.vehicle.CDS  0xb513  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12222, oap_12223, oap_12225, oap_12450]
+  fields: datenFahrdynamiksensorErweitert, statusBattery2, statusEngineSpeed2, statusEngineStatus, statusEngineTemperature, statusGearIndicator, statusHandBrake, statusSwitchClutch2
+de.bmw.infotainment.vehicle.CDS2  0xb514  v1.1  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12222, oap_12223, oap_12450]
+  fields: statusBeltContacts2, statusChildSafetyLock, statusIndicate, statusInjectionVolume, statusLateralAccelerationMassCenter, statusLongitudinalAccelerationMassCenter, statusPushButtonMSA2, statusSeatOccupancy, statusYawVelocityVehicle
+de.bmw.infotainment.vehicle.Charging  0xb51e  v1.2  [oap_12203, oap_12212]
+  fields: displayChargingStatus, infoChargingERoute, infoChargingERoute2, infoChargingERoute3, infoChargingERoute4, infoChargingERoute5, lastStateCallCharging, smartChargingInformation, statusChargingCable, statusChargingConfiguration, statusFunctionHospitality, statusSChargePreferenceSettings, teleserviceTriggerStatus
+de.bmw.infotainment.vehicle.InductiveCharging  0xb522  v1.1  [oap_12203]
+  fields: addStationListEntryInductiveCharging, removeStationListEntryInductiveCharging, stationInductiveCharging, updateStationListEntryInductiveCharging
+de.bmw.infotainment.vehicle.TPMS  0xb50c  v1.0  [oap_12203, oap_12207, oap_12212, oap_12213, oap_12220, oap_12223]
+  events: statusAvailableTypeTyreListEvent 0x8010
+  fields: statusAvailableTypeTyreList, statusFrontAxleTyre, statusRearAxleTyre, statusSummerTyre, statusTargetTyrePressure, statusTyrePressure, statusTyreState, statusTyreTemperature, statusTyresStatus, statusWinterTyre
+de.bmw.infotainment.vehicle.VSGSwitch  0xb526  v1.0  [oap_12203]
+  fields: statusVehicleTone
+de.bmw.infotainment.vehicle.Vehicle  0xb510  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  fields: chargingStatus2, combinedChargerUnit100msNo1, dataFunctionDAC, displayChargingCurrentLimit2, displayDataWaterInjection, displaycontrolEngineoil1, displaycontrolEngineoil2, displaycontrolEngineoil3, displaycontrolEngineoil4, informationChargingWindow, intelligentRangeCalculation, statusCentralLockingCKM, statusDayNightChangeOver, statusDriveVehicle, statusMotorStartAuto, statusNewCurrentUnitsStatusExt, statusTripInformationElectricHybrid, statusVehicleDamage, statusVirtualBattery
+de.bmw.infotainment.vehicle.Vehicle2  0xb519  v1.3  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  fields: anforderungKlimaanlage1, highVoltageStorageInfoToExternal, positionFensterheberHeckscheibe, statusCarSpeed2, statusConfigDWA, statusConfigHK, statusConfigLM, statusConfigLM2, statusConfigSMFAMode, statusControlParkConsumer, statusDACControl, statusDimmer, statusDisplayKombi, statusDisplayedCCMessage, statusExteriorLightDynamic, statusKeySearch, statusLightStatus, statusMaxCapacityHVBattery, statusOilDipstick2, statusOperationBootLidTrigger, statusPDCAcousticMessage, statusPWFCKM, statusPowerFollowUpTime, statusPowerSupplyState, statusSCRState, statusSHD, statusSOCPredictionHVBattery, statusSnowChain, statusStandstillFunctions, statusTeleServiceBatteryGuardTrigger, statusTeleServiceHVBatteryGuardTrigger, statusTrailer, statusVehicleMass, statusVehiclePartType, statusWheeltravel, statusWheeltravelRear, statusZVStatus
+de.bmw.infotainment.video.cameraproxy.CameraProxy  0xf789  v2.0  [oap_12225]
+  fields: cameraProxyState, streamInfo, targetBitrate
+  methods: clientAttach 0x0005, clientDetach 0x0006, getCurrentPTS 0x0007
+de.bmw.infotainment.video.cameraproxy.ICAM2Proxy  0xf78a  v1.0  [oap_12203, oap_12225]
+  fields: currentState
+  methods: changeState 0x0009
+de.bmw.infotainment.video.videobuffer.VideoBuffer  0xf78c  v1.0  [oap_12203]
+  fields: currentConfiguration, currentStatus
+  methods: reset 0x0005, setConfiguration 0x0006, startRecording 0x0003, storeVideo 0x0004
+de.bmw.infotainment.wca.WirelessChargingAdapter  0xb545  v1.0  [oap_12212]
+  fields: wcaFrontControl, wcaNfcFrontStatus, wcaRearControl, wcaRearStatus
+de.bmw.infrastructure.ControlPaDI  0x1032  v1.0  [oap_12212]
+  fields: controlPaDi, statusPaDi
+de.bmw.infrastructure.ControlRoofsystem  0x1543  v1.0  [oap_12212]
+  fields: responseRoofSystem, statusRoofSystem
+de.bmw.infrastructure.CrowdDataCollector  0x100a  v1.1  [oap_12212]
+  events: CDCEvent 0x8002
+  methods: CDCJob 0x0001
+de.bmw.infrastructure.CrowdDataCollector21  0x1026  v1.1  [oap_12212]
+  events: cDCClientActive 0x8805, cDCComponentInformation 0x8004, cDCEvent 0x8003
+  methods: cDCJob 0x0001, cDCStatusQuery 0x0002
+de.bmw.infrastructure.CrowdDataCollector21SmallClient  0x1027  v1.1  [oap_12212]
+  events: cDCClientActive 0x8005, cDCComponentInformation 0x8004, cDCEvent 0x8002
+  methods: cDCJob 0x0001, cDCStatusQuery 0x0003
+de.bmw.infrastructure.EnvironmentalInformation  0x1535  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12209, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12219, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  fields: ExteriorTemperature, UnitBN2020
+de.bmw.infrastructure.Inquiry  0x1533  v2.0  [oap_12212]
+  fields: InquiryFromLegacy, InquiryToLegacy
+de.bmw.infrastructure.MileageSupreme  0x101d  v1.0  [oap_12203]
+  fields: mileageSupreme
+de.bmw.infrastructure.RsuInterface  0x1502  v1.0  [oap_12212]
+  fields: FEPMRequestFollowUpRSU, statusRsuMaster
+de.bmw.infrastructure.RsuInterfaceGW  0x1505  v1.0  [oap_12212]
+  fields: FEPMReleaseFollowUpRSU
+de.bmw.infrastructure.StatusEnergy  0x1506  v1.0  [oap_12204]
+  fields: VehicleStatus
+de.bmw.infrastructure.TripRecorder  0x1508  v1.0  [oap_12203, oap_12212]
+  fields: informationCrowdDataCollectorFunktionID
+de.bmw.infrastructure.ValetMode  0x1503  v1.0  [oap_12212]
+  fields: ValetMode
+de.bmw.infrastructure.VehicleCondition  0x1531  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12221, oap_12222, oap_12450]
+  fields: VehicleCondition, vehicleConditionNoCrc
+de.bmw.infrastructure.VehicleInformation  0x1536  v1.0  [oap_12203, oap_12204, oap_12206, oap_12207, oap_12208, oap_12210, oap_12211, oap_12212, oap_12213, oap_12214, oap_12215, oap_12216, oap_12217, oap_12218, oap_12220, oap_12222, oap_12223]
+  events: RelativeTimeBN2020 0x8003
+  fields: ChassisNumber, DataPowerTrain2, DataPowerTrain2CRC, Range, StatusReverseGear, VehicleType, statusGearboxDrive
+de.bmw.infrastructure.analytics.UsageCounterCanFr  0x1017  v1.0  [oap_12212]
+  events: usageCounterEvent 0x8001
+de.bmw.infrastructure.occupantmodel.SeatInformation  0x1030  v1.0  [oap_12212]
+  fields: seatOccupancyStatusForEachSeat
+de.bmw.infrastructure.sfa.feature.SfaFeature  0x102d  v1.0  [oap_12203]
+  events: featureStatusChanged 0x8001
+  methods: resyncRequest 0x0002
+de.bmw.infrastructure.sfa.subfeature.SfaSubFeature  0x102e  v1.0  [oap_12203]
+  events: statusChanged 0x8001
+  methods: triggerAction 0x0001
+de.bmw.powertrain.AcceleratorPedal  0x9531  v1.0  [oap_12203, oap_12212, oap_12215, oap_12216, oap_12220]
+  fields: AngleAcceleratorPedal
+de.bmw.powertrain.Powertrain  0x9530  v1.0  [oap_12203, oap_12212, oap_12220, oap_12222]
+  fields: InformationVehicleDrive
+de.bmw.powertrain.Range  0x9500  v1.0  [oap_12212]
+  fields: dataRangeCalculation, dataRangeDisplay, rangeHorizonDisplay
+de.bmw.sensors.camerainfo.CameraBasedOccupancyDetection  0xe020  v1.0  [oap_12212]
+  fields: cameraBasedSeatOccupancyExtendedStatus, cameraBasedSeatOccupancyStatus
+  methods: disableCameraBasedFeatureDetection 0x0005, enableCameraBasedFeatureDetection 0x0004, requestCameraBasedOccupancyDetection 0x0002
+org.genivi.am.commandinterface.CommandControl  0xb020  v1.1  [oap_12203, oap_12210, oap_12212, oap_12215]
+  events: mainConnectionStateChanged 0x800a, mainSinkNotificationConfigurationChanged 0x8017, mainSinkSoundPropertyChanged 0x800b, mainSourceNotificationConfigurationChanged 0x8018, mainSourceSoundPropertyChanged 0x800c, newMainConnection 0x8002, newSink 0x8004, newSource 0x8006, numberOfSinkClassesChanged 0x8008, numberOfSourceClassesChanged 0x8009, removedMainConnection 0x8003, removedSink 0x8005, removedSource 0x8007, sinkAvailabilityChanged 0x800d, sinkMuteStateChanged 0x8010, sinkNotification 0x8015, sinkUpdated 0x8013, sourceAvailabilityChanged 0x800e, sourceNotification 0x8016, sourceUpdated 0x8014, systemPropertyChanged 0x8011, timingInformationChanged 0x8012, volumeChanged 0x800f
+  fields: listOfMainConnections
+  methods: connect 0x0001, disconnect 0x0002, getListMainConnections 0x0009, getListMainSinkNotificationConfigurations 0x0012, getListMainSinkSoundProperties 0x000c, getListMainSinks 0x000a, getListMainSourceNotificationConfigurations 0x0013, getListMainSourceSoundProperties 0x000d, getListMainSources 0x000b, getListSinkClasses 0x000e, getListSourceClasses 0x000f, getListSystemProperties 0x0010, getTimingInformation 0x0011, getVolume 0x0019, setConnectionVolumeStep 0x0018, setMainSinkNotificationConfiguration 0x0014, setMainSinkSoundProperty 0x0006, setMainSourceNotificationConfiguration 0x0015, setMainSourceSoundProperty 0x0007, setSinkMuteState 0x0005, setSystemProperty 0x0008, setVolume 0x0003, setVolumeInPercent 0x0017, volumeStep 0x0004
+org.genivi.nodestatemanager.Consumer  0xf901  v1.0  [oap_12203, oap_12207, oap_12212, oap_12213, oap_12215, oap_12216, oap_12218, oap_12220, oap_12221, oap_12222, oap_12223, oap_12225, oap_12450]
+  events: NodeApplicationMode 0x8006, NodeState 0x8007, SessionStateChanged 0x8008, ShutdownEvents 0x8005
+  fields: BootMode, RestartReason, ShutdownReason, WakeUpReason
+  methods: GetAppHealthCount 0x0011, GetApplicationMode 0x000c, GetInterfaceVersion 0x0012, GetNodeState 0x0009, GetSessionState 0x000b, LifecycleRequestComplete 0x0013, RegisterSession 0x000f, RegisterShutdownClient 0x000d, SetSessionState 0x000a, UnRegisterSession 0x0010, UnRegisterShutdownClient 0x000e

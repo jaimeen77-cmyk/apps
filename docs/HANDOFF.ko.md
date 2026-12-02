@@ -167,7 +167,8 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - **깜빡이**: `de.bmw.body.Light` StatusFunctionsIndicators. 다른 바디에서는 안 나온다는 제보가 있고, 진단 화면이 있습니다(1.4.22).
 - **다른 분 차 (ID6.5 5시리즈 + ID7, 2026-12-02)**: `tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02/`
   - 날씨 0xd028은 제공되지 않음(날씨 표시 불가). `BlockageAndWeatherFrontCameraMain` 0xd103은 아직 확인 안 함.
-  - 깜빡이: StatusFunctionsIndicators/2가 안 옴. `IndicatorSteeringColumn`(앱이 읽을 수 있음, 1/3 왼쪽 2/4 오른쪽 8 양쪽)과 `Indicators` 0x8001(루트만, 둘째 바이트 1 왼쪽 2 오른쪽 3 양쪽으로 보임)이 바뀜.
+  - 깜빡이: StatusFunctionsIndicators/2가 안 옴. 순서 기록(probe-turns.txt)으로 확정: 레버 `IndicatorSteeringColumn`(앱이 읽을 수 있음)은 **4/8 왼쪽, 1/2 오른쪽**(1.4.49에서 바로잡음), `Indicators` 0x8001(루트만)은 둘째 바이트 1 왼쪽 2 오른쪽 3 비상등. 비상등은 레버에 안 나오므로 HUD에 띄우려면 도우미가 Indicators를 전달해야 함.
+  - 날씨는 0xd103도 제공 안 됨: 이 차는 날씨 불가.
   - 주차 거리는 정상으로 옴.
 - **끼어들기·보행자 경고**: 녹화된 장면 18개로 기준을 다듬었습니다. 새 로그는 `python3 tools/road-scenes-add.py road-alerts.log`로 넣고 labels.json에 표시합니다.
 

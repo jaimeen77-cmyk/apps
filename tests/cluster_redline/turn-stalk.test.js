@@ -5,11 +5,12 @@
 const assert=require('assert'),path=require('path'),fs=require('fs');
 const root=path.join(__dirname,'../../apps/cluster_redline');
 const {TurnSignal,stalkDirection,TAP_MS}=require(root+'/turn-signal');
-assert.deepStrictEqual([0,1,2,4,8,64,65,68,5].map(stalkDirection),['off','left','left','right','right','off','left','right','both']);
+// (1.4.49) 4 / 8 left, 1 / 2 right: that car's probe.txt in order (fixtures/cars/id65-g30-2026-12-02/probe-turns.txt)
+assert.deepStrictEqual([0,1,2,4,8,64,65,68,5].map(stalkDirection),['off','right','right','left','left','off','right','left','both']);
 // a tap: three flashes after the stalk comes back; latched: until it comes back
-{const t=new TurnSignal();t.sampleStalk({operationColumnStalks:1},1000);assert.strictEqual(t.read(1100).indicator,'left');t.sampleStalk({operationColumnStalks:0},1200);
+{const t=new TurnSignal();t.sampleStalk({operationColumnStalks:4},1000);assert.strictEqual(t.read(1100).indicator,'left');t.sampleStalk({operationColumnStalks:0},1200);
  assert.strictEqual(t.read(1000+TAP_MS-100).indicator,'left','a tap: three flashes');assert.strictEqual(t.read(1000+TAP_MS+100).indicator,'off');
- t.sampleStalk({operationColumnStalks:8},5000);assert.strictEqual(t.read(12000).indicator,'right','latched: until it comes back');t.sampleStalk({operationColumnStalks:0},12100);assert.strictEqual(t.read(12200).indicator,'off');
+ t.sampleStalk({operationColumnStalks:2},5000);assert.strictEqual(t.read(12000).indicator,'right','latched: until it comes back');t.sampleStalk({operationColumnStalks:0},12100);assert.strictEqual(t.read(12200).indicator,'off');
  t.sampleStalk({operationColumnStalks:64},13000);assert.strictEqual(t.read(13100).indicator,'off','the BC button is not a turn signal');
  const r=t.read(5000+100);assert(r.lit,'flashing from the stalk press');}
 // with the indicator fields coming (the user's car) the stalk is not used
