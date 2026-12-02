@@ -239,7 +239,7 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 - **When it ends**: **P**; above **10 km/h for 3 s**; out of R, **nothing within 150 cm for 5 s**; the engine, the app or this setting off. In R, 5 s with nothing near only hides it until something comes near again.
 - **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes.
 - The bottom **Sensors:** line shows the front, rear, left and right values as received (cm, `-` for none).
-- Still to check on the car: that the left and right halves are not swapped (one corner near a wall), and the sides' order.
+- Left and right checked on the car (2026-12-02, the user's car: one corner near a wall lights that same corner). The sides' order (sector 1 at the front) is still to check.
 
 #### Turn signals on HUD and the blind spot warning
 
