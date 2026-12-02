@@ -70,6 +70,9 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.11.7: the explore also looks for the turn signal (another user's G60: de.bmw.body.Light offered, its indicator
+  fields silent): the light module by name and any member named indicator / blink / turn signal / direction indicator /
+  hazard, subscribed first (a large interface only its matching members); 32 interfaces and 160 subscriptions at most.
 - 0.11.6: the probe also reads FASuS's side protection (`statusDistanceSideProtectionLeft` / `Right`, 0xb50e
   0x8022 / 0x8023, event group 1) for Cluster Redline 1.4.42's warning recording (the cut-in warnings). The apps'
   FASuS descriptions do not have these fields, so their numbers come from `KNOWN` in probe.js (the car's catalog as the
