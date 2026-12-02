@@ -16,7 +16,11 @@ const MEMBER = /flank|obstacle|sideprot|side.?dist|lateral.?dist|ultrason|sonar|
 // the members most likely the sides first, then the rest of their interfaces, then the other interfaces; only the matching
 // members of a large interface (more than 20)
 const SIDE = /sideprotection|flank|objectdataside|side.?dist|pdcdistance|parkingobjects/i, BIG = 20;
-const MAX_IFACES = 24, MAX_SPECS = 128, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
+// 0.11.7 (another user's G60 5 Series: de.bmw.body.Light offered to the app, but StatusFunctionsIndicators / 2 never
+// came): the turn signal looked for as well, the light module (by name) and any member named as a turn signal; those
+// are subscribed first, then the side ones, then the rest
+const TURN = /indicator|blink|turn.?signal|directionindic|hazard|warnblink|richtungsblink/i, TURN_NAME = /\.body\.light$|\.light\.|turnsignal|indicator/i;
+const MAX_IFACES = 32, MAX_SPECS = 160, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
 /** Every interface description inside a JSON tree: an object with a serviceId and fields or events; its name from "name" or its key. */
@@ -56,7 +60,7 @@ function find(catalog, root) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (!NAME.test(name) && !m.some((x) => MEMBER.test(x.name))) return;
+        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name))) return;
         out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
@@ -68,14 +72,16 @@ class Explore {
     start() {
         this.found = find(this.catalog, this.root); const out = [];
         const side = (f) => SIDE.test(f.name) || f.members.some((m) => SIDE.test(m.name));
-        const order = this.found.list.filter(side).concat(this.found.list.filter((f) => !side(f)));
+        const turn = (f) => TURN_NAME.test(f.name) || f.members.some((m) => TURN.test(m.name));
+        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && side(f)), this.found.list.filter((f) => !turn(f) && !side(f)));
         this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
         const add = (f, m, inst) => { if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
             out.push({ iface: f.name, member: m.name, spec: [hex(f.sid), inst, f.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':'), sid: hex(f.sid), id: hex(m.id) }); };
         const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
         // the side members of all first, then the others (a large interface: only its matching ones)
-        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => SIDE.test(m.name)).forEach((m) => add(f, m, inst))));
-        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !SIDE.test(m.name) && (f.members.length <= BIG || MEMBER.test(m.name))).forEach((m) => add(f, m, inst))));
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => TURN.test(m.name)).forEach((m) => add(f, m, inst))));
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && SIDE.test(m.name)).forEach((m) => add(f, m, inst))));
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && !SIDE.test(m.name) && (f.members.length <= BIG || MEMBER.test(m.name))).forEach((m) => add(f, m, inst))));
         this.specs = out; return out.map((s) => s.spec);
     }
     line(l, now) {
@@ -90,7 +96,7 @@ class Explore {
     }
     text() {
         const f = this.found; if (!f) return '## parking interfaces (0.11.3)\nnot searched yet\n';
-        const out = ['## parking interfaces in the car\'s catalog (0.11.3: ' + (f.catalog ? 'catalog read' : 'no catalog') + ', ' + f.total + ' interfaces, ' + f.list.length + ' matching)'];
+        const out = ['## parking and turn signal interfaces in the car\'s catalog (0.11.3; 0.11.7 turn signals: ' + (f.catalog ? 'catalog read' : 'no catalog') + ', ' + f.total + ' interfaces, ' + f.list.length + ' matching)'];
         f.list.forEach((x) => out.push(((this.subscribed || []).includes(x.name) ? '' : '(not subscribed) ') + x.name + '  ' + hex(x.sid) + '  v' + x.major + '  instances ' + x.instances.join(',') + '  offered ' + JSON.stringify(x.instances.reduce((o, n) => { const v = this.avail[hex(x.sid) + '/' + n]; if (v !== undefined) o[n] = v; return o; }, {})),
             '  ' + x.members.map((m) => m.kind[0] + ':' + m.name + (m.id !== null ? ' ' + hex(m.id) + '/' + m.group : ' ?')).join(', ')));
         out.push('', '## parking values that came (service event: count, last bytes; the different ones with how often)');

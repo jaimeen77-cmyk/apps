@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.43 · redline-lead 0.11.7 (finding the turn signal on other cars)
+
+- **Another user's G60 5 Series: no HUD turn signals.** Its turn signal screen says the light module (`de.bmw.body.Light`) is offered to the app, but no value came on `StatusFunctionsIndicators` / `StatusFunctionsIndicators2`, the fields the user's G20 sends. That car seems to send the turn signal elsewhere.
+- **0.11.7:** while the probe runs (QR log collection on), the helper also looks for it in the car's whole catalog:
+  - the light module itself, by name;
+  - any member named as a turn signal (indicator, blink, turn signal, direction indicator, hazard).
+- Those are subscribed first (a large interface only its matching members), read only. Every value that came goes into **probe.txt**, with the different ones counted. Up to 32 interfaces and 160 subscriptions now.
+- To find it: QR log collection on, the left and the right turn signal on and off a few times, then send probe.txt and services.txt. 1.4.43 asks for the helper 0.11.7 so it comes with the app (test: redline-explore).
+
 ## Cluster Redline 1.4.42 · redline-lead 0.11.6 (the side distances recorded, for the cut-in warnings)
 
 - **The user: the side distances, now readable, could make the cut-in and pedestrian / cyclist warnings more accurate.** They are the parking ultrasonic sensors' side protection (FASuS `statusDistanceSideProtectionLeft` / `Right`): short range (about 1–1.5 m) and probably only at low speed. So first a value check: when do they come while driving, and do they see a car cutting in before the camera does?

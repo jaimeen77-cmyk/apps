@@ -170,6 +170,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 ## 5. 다음 할 일 (우선순위)
 
 1. **경고 소리는 1.4.41에서 완료됐습니다.** `sound-alerts.js`의 `EVENTS`, worker의 `soundAlerts.tick({...})`, 설정 화면 `drawAlertSounds`, 소리 값 `policy.js`의 `SOUND_IDS`(사용자가 고른 것, 화면에서 바꾸지 않음)가 있습니다. 소리를 바꾸려면 사용자가 이름을 주면 SOUND_IDS를 고칩니다. 측후방 29와 앞차 간격 2는 사용자가 'uee', 'wa'라고 했습니다(이름은 차의 목록 기준으로 화면에 나옵니다).
+2. **다른 차(G60 5시리즈)의 깜빡이 찾기 (0.11.7):** 그 차는 `de.bmw.body.Light`가 제공되지만 StatusFunctionsIndicators/2 값이 오지 않습니다. 그분의 probe.txt(QR 켜고 좌/우 깜빡이를 켰다 껐을 때)와 services.txt를 받으면, 값이 바뀐 항목을 `turn-signal.js`(앱의 깜빡이 해석)와 app.json signals에 추가합니다. 루트로만 오면 도우미가 깜빡이를 앱에 전달하게 해야 합니다.
 2. **옆 거리로 끼어들기 정확도 높이기 (1.4.42에서 값 확인 시작):** 경고 기록 프레임의 `sp: [왼쪽, 오른쪽]`(FASuS 측면 보호, 6구간, cm)과 속도 `v`를 보고, 몇 km/h까지 값이 오는지와 끼어드는 차가 옆 거리에 먼저 잡히는지 확인한 뒤 `road-alerts.js`에 반영합니다. 사용자에게 막히는 길에서 경고 기록을 켜고 '놓침 저장'을 부탁해 둔 상태입니다.
 2. **PDC 레이더**: 사용자가 "조만간 할 것, 잊지 말 것"이라고 했습니다. `docs/PDC-RADAR-PLAN.md`의 할 일 순서대로 진행합니다. 시안은 `tools/mockups/pdc-radar.js`에 있습니다.
 3. **날씨 강도 기준**: 비나 눈 오는 날 probe.txt나 화면 값을 받으면 '약함/보통/강함'으로 바꿉니다.
