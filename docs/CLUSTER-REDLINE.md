@@ -20,7 +20,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 1. [Install](#1-install)
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
-4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps, vehicle preset, position / size, QR log collection
+4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [door](#door-open-warning) · [alert sounds](#alert-sounds)), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): drive-mode display, design, BC mode, 0-100, hide Waze, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): drive-mode display, design and animation, BC mode, yield to navigation
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
@@ -117,7 +117,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
 | Row | Default | In a line |
 |---|---|---|
-| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective; side lanes, the headway, cut-in and pedestrian warnings and the lane line warning are set here too |
+| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective; [side lanes](#side-lanes), the [headway](#lead-car-headway), cut-in and pedestrian warnings and the lane line warning are set here too |
 | [Traffic light](#traffic-light) | On | the colour the front camera sees, the left-turn arrow, the green light alert, the public list |
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
@@ -153,7 +153,9 @@ What the picture shows:
 - No lines seen for 1.2 s hides the picture. The bottom lines show the helper's connection, what was received, the lines seen, each line's distance, type and margin, and the lane width.
 - **It needs the lead-car helper.**
 
-**Side lanes** (1.4.46)
+#### Side lanes
+
+**Basic settings → HUD lamps → Lane lines → On → Side lanes** (1.4.46, off by default)
 
 | Side lanes on | Lime green · blind spot warning on the left |
 |---|---|
