@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.51 · redline-lead 0.12.1 (probe.txt says what the helper reads)
+
+- **QR log collection → probe.txt starts with the helper's own subscriptions** (the user: to tell from the file alone whether the lane lines and the side lanes work on another car; the ID6.5 car's probe.txt could not say). For each: whether the car offers it, how many values came and how long ago the last one: the front camera's objects (lane lines, cut-in, side lanes, headway), the lane lines, the radar's car ahead, the traffic light camera; then the position, ACC, parking radar and turn signal (Indicators) requests. Counts and ages only, no position.
+- Cluster Redline asks for redline-lead 0.12.1, so the helper comes with the app.
+
 ## Cluster Redline 1.4.50 · redline-lead 0.12.0 (the hazards on cars without the indicator fields)
 
 - **The HUD turn signals and the hazards from the light module's Indicators** on cars whose indicator fields (StatusFunctionsIndicators / 2) send the app nothing (the other user's ID6.5 5 Series with an ID7 head unit). The hazards are not on the stalk, so 1.4.48-1.4.49 could not show them.

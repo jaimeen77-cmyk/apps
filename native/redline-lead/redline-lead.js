@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.12.0', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.12.1', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
@@ -264,11 +264,29 @@ function syncProbe(on) {
                 c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
         return; }
     if (!probe.on) return;
-    probeLast = probe.text() + '\n' + explore.text();
+    probeLast = mainText() + probe.text() + '\n' + explore.text();
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
 }
 // probe.txt for the QR page: the running probe's, else the last one's
-share.probeText = () => (probe.on ? probe.text() + '\n' + explore.text() : probeLast);
+// 0.12.1 (the user: to tell from probe.txt alone whether lane lines and the rest work on another car): the helper's own
+// subscriptions at the top, what each feature reads and how much came (counts and ages only, no position)
+function mainText(now) {
+    now = now || Date.now(); const age = (at) => (typeof at === 'number' ? Math.round((now - at) / 1000) + ' s ago' : 'never');
+    const av = (sid) => (state.avail[sid] === undefined ? '?' : state.avail[sid] ? 'yes' : 'NO');
+    const ln = state.lane.data && Array.isArray(state.lane.data.lines) ? state.lane.data.lines.length : 0, P = state.position, A = state.acc, D = state.pdc, T = state.turn;
+    const out = ['## the helper\'s subscriptions (0.12.1: offered by the car, received, the last value\'s age)',
+        'subscriber ' + state.child + (state.error ? ' · ' + state.error : '') + ' · helper ' + VERSION,
+        'front camera objects (lane lines, cut-in, side lanes, headway)  0xf139 offered ' + av('0xf139') + ' · received ' + state.cam.rx + ' · objects ' + (Array.isArray(state.cam.objects) ? state.cam.objects.length : 0) + (state.cam.lead ? ' · car ahead' : '') + ' · ' + age(state.cam.at),
+        'lane lines  0xd024 offered ' + av('0xd024') + ' · received ' + state.lane.rx + ' · lines ' + ln + ' · ' + age(state.lane.at),
+        'radar car ahead (headway)  0x3539 offered ' + av('0x3539') + ' · received ' + state.radar.rx + ' · ' + age(state.radar.at),
+        'traffic light camera  0xd536 offered ' + av('0xd536') + ' · received ' + state.light.rx + ' · ' + age(state.light.at),
+        'position (cameras, light list, compass)  ' + (P && P.on ? P.child + ' · received ' + (P.rx || 0) : 'not asked'),
+        'ACC display  ' + (A.on ? A.child + ' · offered ' + (A.avail === null ? '?' : A.avail ? 'yes' : 'NO') + ' · received ' + A.rx + (A.value ? ' · on ' + A.value.on : '') : 'not asked'),
+        'parking radar  ' + (D.on ? D.child + ' · received ' + D.rx + ' · ' + age(D.at) : 'not asked (Parking radar off)'),
+        'turn signal Indicators  ' + (T.on ? T.child + ' · received ' + T.rx + (T.hex ? ' · ' + T.hex : '') : 'not asked'), ''];
+    return out.join('\n') + '\n';
+}
+share.probeText = () => (probe.on ? mainText() + probe.text() + '\n' + explore.text() : probeLast);
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 let turnChild = null, turnAskedAt = 0;
@@ -354,4 +372,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
