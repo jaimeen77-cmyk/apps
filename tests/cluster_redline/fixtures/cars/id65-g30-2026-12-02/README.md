@@ -15,5 +15,9 @@ What they show:
     so the app can read it.
   - `Indicators` 0x8001 (group 1), root only: 5 bytes, e.g. `01 01 02 00 01`, `01 02 01 00 02`, `01 03 02 00 01`; the
     second byte looks like 1 left, 2 right, 3 both. To be confirmed.
+- **Confirmed with probe-turns.txt** (redline-lead 0.11.9, the turn signal changes in order; left, right, a left tap,
+  the hazards): the stalk's `04` / `08` are left (tap / latched), `01` / `02` right; Indicators' second byte 1 left,
+  2 right, 3 hazards (the stalk unchanged), third byte the flash (02 at the start, then 00 / 01). BlockageAndWeatherFront-
+  CameraMain 0xd103 is not offered either: no weather on this car.
 - **Park distance**: front / rear (0x3532 group 2) and sides (FASuS 0x8022 / 0x8023) all came, as on the user's car:
   the parking radar should work there.

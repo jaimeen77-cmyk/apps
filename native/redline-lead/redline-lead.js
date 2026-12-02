@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.11.9', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.12.0', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
@@ -50,6 +50,11 @@ const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the use
 // 1-4 right half, 1 the corner), the sides from FASuS (0xb50e group 1: 0x8022 left, 0x8023 right, 6 UInt8). cm; 253
 // nothing in range, 254 not measured (the user's probe.txt, 2026-12-01; docs/PDC-RADAR-PLAN.md).
 const PDC_SPECS = ['0x3532:1:1:2:0x8003,0x8004:f', '0xb50e:1:1:1:0x8022,0x8023:f'];
+// 0.12.0: the light module's Indicators (Light 0x5532 group 1, 0x8001), root only, for cars whose indicator fields
+// (StatusFunctionsIndicators / 2) send the app nothing (another user's ID6.5 5 Series with an ID7 head unit): 5 bytes,
+// the second the direction (1 left, 2 right, 3 hazards, 0 off), confirmed with that car's probe.txt (0.11.9). Read while
+// the app asks ({turn: true}); sent as turn: {hex, at, rx}.
+const TURN_SPECS = ['0x5532:1:1:1:0x8001:f'];
 const PDC_FIELDS = { '0x3532 0x8003': ['front', 8], '0x3532 0x8004': ['rear', 8], '0xb50e 0x8022': ['left', 6], '0xb50e 0x8023': ['right', 6] };
 /** One radar value: {key, gaps: [cm...]} or null (fewer bytes than the sectors) */
 function decodePdc(sid, evt, b) { const f = PDC_FIELDS[sid + ' ' + evt]; return f && b && b.length >= f[1] ? { key: f[0], gaps: Array.prototype.slice.call(b, 0, f[1]) } : null; }
@@ -152,7 +157,7 @@ function decodeAcc(b) {
 
 const state = { light: { rx: 0, data: null, at: null }, lane: { rx: 0, data: null, at: null }, cam: { rx: 0, lead: null, n: null, at: null, objects: [] }, radar: { rx: 0, front: null, gap: null, at: null }, avail: {}, child: 'off', error: null,
     position: { on: false, child: 'off', rx: 0, avail: null, map: null, raw: null },
-    acc: { on: false, child: 'off', rx: 0, avail: null, value: null }, pdc: { on: false, child: 'off', rx: 0, avail: {}, front: null, rear: null, left: null, right: null, at: null } };
+    acc: { on: false, child: 'off', rx: 0, avail: null, value: null }, pdc: { on: false, child: 'off', rx: 0, avail: {}, front: null, rear: null, left: null, right: null, at: null }, turn: { on: false, child: 'off', rx: 0, avail: null, hex: null, at: null } };
 const share = new Share(log);
 let posChild = null, posBuf = '', posWanted = false, child = null, buf = '', rec = null, pos = null, clients = new Set(), stopTimer = null, sendTimer = null, restartTimer = null;
 function onLine(l) {
@@ -265,6 +270,28 @@ function syncProbe(on) {
 // probe.txt for the QR page: the running probe's, else the last one's
 share.probeText = () => (probe.on ? probe.text() + '\n' + explore.text() : probeLast);
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
+// 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
+let turnChild = null, turnAskedAt = 0;
+function onTurnLine(l) {
+    const p = l.split(' '), T = state.turn;
+    if (p[0] === 'ok') { T.child = 'registered'; return; }
+    if (p[0] === 'av') { if (p[1] === '0x5532') T.avail = p[3] === '1'; return; }
+    if (p[0] === 'error') { T.child = 'error'; return; }
+    if (p[0] !== 'ev' || p.length < 4 || p[1] !== '0x5532' || p[2] !== '0x8001' || !/^[0-9a-f]{4,64}$/i.test(p[3])) return;
+    T.rx++; const h = p[3].toLowerCase(), same = T.hex === h; T.hex = h; T.at = Date.now(); if (!same) schedule();
+}
+function syncTurn(on) {
+    state.turn.on = on;
+    if (on) { turnAskedAt = Date.now(); if (turnChild) return;
+        try { turnChild = spawn(BIN, TURN_SPECS, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { state.turn.child = 'error'; return; }
+        const c = turnChild; state.turn.child = 'starting';
+        lines(c, () => turnChild === c, onTurnLine);
+        c.on('error', () => { state.turn.child = 'error'; });
+        c.on('exit', () => { if (turnChild === c) { turnChild = null; state.turn.child = 'off'; } });
+        return; }
+    const c = turnChild; turnChild = null; Object.assign(state.turn, { child: 'off', rx: 0, avail: null, hex: null, at: null });
+    endChild(c);
+}
 let pdcChild = null, pdcAskedAt = 0;
 function onPdcLine(l) {
     const p = l.split(' '), P = state.pdc;
@@ -302,13 +329,14 @@ function startChild() {
     log('redline-someip started');
 }
 function stopChild() { if (!child) return; try { child.stdin.end(); } catch (e) {} const c = child; setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
-function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, probe: probe.on ? probe.status() : undefined }) + '\n'; }
+function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: probe.on ? probe.status() : undefined }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
     if (typeof c.position === 'boolean') syncPos(c.position);
     if (typeof c.acc === 'boolean') syncAcc(c.acc);
     if (typeof c.pdc === 'boolean') syncPdc(c.pdc);
+    if (typeof c.turn === 'boolean') syncTurn(c.turn);
     if (typeof c.probe === 'boolean') syncProbe(c.probe); }
 function schedule() { if (sendTimer || !clients.size) return; sendTimer = setTimeout(() => { sendTimer = null; const m = message(); clients.forEach((s) => { try { s.write(m); } catch (e) {} }); }, SEND_MS); }
 
@@ -318,12 +346,12 @@ function serve() {
     const server = net.createServer((s) => {
         clients.add(s); if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; } startChild(); s.write(message());
         let cb = ''; s.on('error', () => {}); s.on('data', (d) => { cb += d; let i; while ((i = cb.indexOf('\n')) >= 0) { const l = cb.slice(0, i); cb = cb.slice(i + 1); command(l); } if (cb.length > 65536) cb = ''; });
-        s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); syncPdc(false); syncProbe(false); } }, IDLE_STOP_MS); });
+        s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); } }, IDLE_STOP_MS); });
     });
     server.listen(SOCK, () => { try { fs.chmodSync(SOCK, 0o666); } catch (e) {} log('listening ' + SOCK); });
-    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncProbe(false); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
+    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); }, 1000);   // a heartbeat with the counts, also when nothing comes
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS };
+module.exports = { VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

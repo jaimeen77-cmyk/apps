@@ -1,0 +1,319 @@
+# Cluster Redline helper · probe (read only) · 2026-12-02T13:40:40.197Z · running since 2026-12-02T13:39:22.281Z
+
+## subscriptions
+RecognitionWeather  0xd028:1:1:1:0x8001:f  offered: false  values: 0
+RearDistanceNotificationPDC2  0x3532:1:1:2:0x8004:f  offered: true  values: 40 last fd4642414c434141
+FrontDistanceNotificationPDC2  0x3532:1:1:2:0x8003:f  offered: true  values: 40 last fdfdfdfdfdfdfdfd
+statusFunctionActivePDC  0x300e:1:1:2:0x8003:f  offered: false  values: 0
+distanceNotificationFlankProtectionLeft  0x300e:1:1:1:0x8005:f  offered: false  values: 0
+distanceNotificationFlankProtectionRight  0x300e:1:1:1:0x8006:f  offered: false  values: 0
+statusDistanceSideProtectionLeft  0xb50e:1:1:1:0x8022:f  offered: true  values: 40 last 3ffefefefe50
+statusDistanceSideProtectionRight  0xb50e:1:1:1:0x8023:f  offered: true  values: 40 last 7ffefefefefd
+
+## instances offered (any instance asked)
+0x300e: {"65535":false}
+0x3532: {"1":true,"65535":false}
+0xb50e: {"1":true,"65535":false}
+0xd028: {"65535":false}
+
+## events that came (service event: count, last bytes)
+0x3532 0x8004: 40 fd4642414c434141
+0x3532 0x8003: 40 fdfdfdfdfdfdfdfd
+0xb50e 0x8023: 40 7ffefefefefd
+0xb50e 0x8022: 40 3ffefefefe50
+
+## redline-someip lines
+13:39:26 av 0x300e 1 0
+13:39:26 av 0x3532 1 0
+13:39:26 av 0xb50e 1 0
+13:39:26 av 0xd028 1 0
+13:39:26 ok
+13:39:26 av 0x3532 1 1
+13:39:26 av 0xb50e 1 1
+13:39:27 any: av 0x300e 65535 0
+13:39:27 any: av 0x3532 65535 0
+13:39:27 any: av 0xb50e 65535 0
+13:39:27 any: av 0xd028 65535 0
+13:39:27 any: ok
+13:39:27 any: av 0x3532 1 1
+13:39:27 any: av 0xb50e 1 1
+
+## the descriptions on the car
+de.bmw.environmentalmodel.environmentalconditions.Weather [oap_12203]: {"name":"Weather","serviceId":53288,"version":{"major":1,"minor":0},"instances":{"1":1},"methods":{},"fields":{"RecognitionWeather":{"schema":{"t":"Struct","e":[{"n":"rangeOfSightCamera","t":"Enum","w":1,"e":{"SIGHT_0":0,"SIGHT_100_TO_150":3,"SIGHT_150_TO_300":4,"SIGHT_1_TO_50":1,"SIGHT_50_TO_100":2,"SIGHT_GREATER_THAN_300":5,"UNKNOWN":255}},{"n":"statusWeatherCamera","t":"Enum","w":1,"e":{"CLEAR":4,"FOG":2,"GLARE":3,"RAIN":0,"SNOW":1,"UNKNOWN":255}},{"n":"statusWeatherIntensityCamera","t":"UInt8"}]},"event":{"id":32769,"groups":[1]}}},"events":{},"eventGroups":{"fields":{"32769":[1]},"events":{}}}
+de.bmw.dass.ParkDistanceInformation [oap_12203]: {"name":"ParkDistanceInformation","serviceId":13618,"version":{"major":1,"minor":0},"instances":{"1":1},"methods":{},"fields":{"FrontDistanceNotificationPDC2":{"schema":{"t":"Struct","e":[{"n":"gapBarrierSector1PDCFSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector2PDCFSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector3PDCFSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector4PDCFSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector1PDCFSRH","d":255,"t":"UInt8"},{"n":"gapBarrierSector2PDCFSRH","d":255,"t":"UInt8"},{"n":"gapBarrierSector3PDCFSRH","d":255,"t":"UInt8"},{"n":"gapBarrierSector4PDCFSRH","d":255,"t":"UInt8"}]},"event":{"id":32771,"groups":[2]}},"RearDistanceNotificationPDC2":{"schema":{"t":"Struct","e":[{"n":"gapBarrierSector1PDCRSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector2PDCRSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector3PDCRSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector4PDCRSLH","d":255,"t":"UInt8"},{"n":"gapBarrierSector1PDCRSRH","d":255,"t":"UInt8"},{"n":"gapBarrierSector2PDCRSRH","d":255,"t":"UInt8"},{"n":"gapBarrierSector3PDCRSRH","d":255,"t":"UInt8"},{"n":"gapBarrierSector4PDCRSRH","d":255,"t":"UInt8"}]},"event":{"id":32772,"groups":[2]}}},"events":{},"eventGroups":{"fields":{"32771":[2],"32772":[2]},"events":{}}}
+de.bmw.dass.parking.PDCFunctions [oap_12212]: {"name":"PDCFunctions","serviceId":12302,"version":{"major":1,"minor":0},"instances":{"1":1,"2":2},"methods":{},"fields":{"audibleMessagePDC":{"schema":{"t":"Struct","e":[{"n":"audibleMessagePDCRLH","d":255,"t":"UInt8"},{"n":"audibleMessagePDCRRH","d":255,"t":"UInt8"},{"n":"audibleMessagePDCFLH","d":255,"t":"UInt8"},{"n":"audibleMessagePDCFRH","d":255,"t":"UInt8"},{"n":"pDCGongAngleFrontSide","d":255,"t":"UInt8"},{"n":"pDCGongAngleRearSide","d":255,"t":"UInt8"},{"n":"pDCGongHandle","d":255,"t":"UInt8"},{"n":"pDCGongFadeOut","d":3,"t":"Enum","w":1,"e":{"FADE_OUT":1,"KEIN_FADE_OUT":0,"SIGNAL_UNBEFUELLT":3}}]},"event":{"id":32772,"groups":[3]}},"configurationStatusPDCFunctions":{"schema":{"t":"Struct","e":[{"n":"activationSettingsPDC","d":255,"t":"UInt8"},{"n":"activationRequestPDC","d":15,"t":"UInt8"}]},"setter":{"id":2}},"distanceNotificationFlankProtectionLeft":{"schema":{"t":"Struct","e":[{"n":"flankProtectionLH1","d":255,"t":"UInt8"},{"n":"flankProtectionLH2","d":255,"t":"UInt8"},{"n":"flankProtectionLH3","d":255,"t":"UInt8"},{"n":"flankProtectionLH4","d":255,"t":"UInt8"},{"n":"flankProtectionLH5","d":255,"t":"UInt8"},{"n":"flankProtectionLH6","d":255,"t":"UInt8"}]},"event":{"id":32773,"groups":[1,4]}},"distanceNotificationFlankProtectionRight":{"schema":{"t":"Struct","e":[{"n":"flankProtectionRH1","d":255,"t":"UInt8"},{"n":"flankProtectionRH2","d":255,"t":"UInt8"},{"n":"flankProtectionRH3","d":255,"t":"UInt8"},{"n":"flankProtectionRH4","d":255,"t":"UInt8"},{"n":"flankProtectionRH5","d":255,"t":"UInt8"},{"n":"flankProtectionRH6","d":255,"t":"UInt8"}]},"event":{"id":32774,"groups":[1,4]}},"drivingTube":{"schema":{"t":"Struct","e":[{"n":"distanceOuterDrivingTube","d":255,"t":"UInt8"},{"n":"distanceInnerDrivingTube","d":255,"t":"UInt8"},{"n":"curvatureInnerDrivingTube","d":1023,"t":"UInt16"},{"n":"displayDrivingTubeSection","d":15,"t":"UInt8"}]},"event":{"id":32770,"groups":[1]}},"statusFunctionActivePDC":{"schema":{"t":"Struct","e":[{"n":"cRCStatusFunktionActivePDC","t":"UInt8"},{"n":"aliveStatusFunktionActivePDC","d":15,"t":"UInt8","bw":4},{"n":"cHLStatusFunktionActivePDC","d":15,"t":"UInt8","bw":4},{"n":"qualifierFunctionActivePDC","d":255,"t":"UInt8"},{"n":"qualifierActivePDCRequestLongitudinalGuidance","d":15,"t":"Enum","w":1,"e":{"FUNKTION_APDC_AN":9,"FUNKTION_APDC_AUS":1,"FUNKTION_APDC_FEHLER":6,"INITIALISIERUNG":14,"SIGNAL_UNBEFUELLT":15},"bw":4},{"n":"dummy1","t":"UInt8","bw":4},{"n":"dummy2","t":"UInt32"}]},"event":{"id":32771,"groups":[2]}},"statusFunctionPAL":{"schema":{"t":"Struct","e":[{"n":"cRCStatusFunctionPAL","t":"UInt8"},{"n":"alivStatusFunctionPAL","d":15,"t":"UInt8","bw":4},{"n":"cHLStatusFunctionPAL","d":15,"t":"UInt8","bw":4},{"n":"qualifierFunctionPAL","d":255,"t":"UInt8"},{"n":"dummy","t":"UInt64","bw":40}]},"event":{"id":32775,"groups":[2]}}},"events":{},"eventGroups":{"fields":{"32770":[1],"32771":[2],"32772":[3],"32773":[1,4],"32774":[1,4],"32775":[2]},"events":{}}}
+de.bmw.infotainment.fasus.FASuS [oap_12203]: {"name":"FASuS","serviceId":46350,"version":{"major":1,"minor":3},"instances":{"1":1},"methods":{},"fields":{"controlConfigurationFAS":{"schema":{"t":"Struct","e":[{"n":"optionSLIOffset","d":63,"t":"UInt8"},{"n":"optionSLIDisplay","d":3,"t":"Enum","w":1,"e":{"AUS":0,"EIN":1,"SIGNAL_UNBEFUELLT":3}},{"n":"optionSLIWarning","d":3,"t":"Enum","w":1,"e":{"AUS":0,"EIN":1,"NICHT_AKTIVIERBAR":2,"SIGNAL_UNBEFUELLT":3}},{"n":"optionSLIStaging","d":3,"t":"Enum","w":1,"e":{"AUS":0,"EIN":1,"NICHT_AKTIVIERBAR":2,"SIGNAL_UNBEFUELLT":3}},{"n":"optionSLIOffsetSlow","d":63,"t":"UInt8"},{"n":"optionSpeedLimitWarningSecondLevel","d":3,"t":"Enum","w":1,"e":{"AUS":0,"EIN":1,"NICHT_AKTIVIERBAR":2,"SIGNAL_UNBEFUELLT":3}},{"n":"optionSpeedLimitChangeWarning","t":"Enum","w":1,"e":{"AUS":0,"EIN":1,"NICHT_AKTIVIERBAR":2,"SIGNAL_UNBEFUELLT":3},"d":3}]},"event":{"id":32806,"groups":[2]}},"displayDriverAssistenceSystemLongitudinalGuidance":{"schema":{"t":"Struct","e":[{"n":"cRCDisplayDriverAssistenceSystemLongitudinalGuidance","t":"UInt8"},{"n":"aliveDisplayDriverAssistenceSystemLongitudinalGuidance","d":15,"t":"UInt8","bw":4},{"n":"cHLDisplayDriverAssistenceSystemLongitudinalGuidance","d":15,"t":"UInt8","bw":4},{"n":"displayXCC","d":4095,"t":"UInt16","bw":12},{"n":"activeFunctionDriverAssistenceSystemLDM","d":15,"t":"Enum","w":1,"e":{"HDC_AKTIV":2,"KEINE_LAENGSDYNAMIKFUNKTION_AKTIV":0,"RESERVIERT_FEHLER":14,"RESERVIERT_NICHT_VERFUEGBAR":13,"SIGNAL_UNBEFUELLT":15,"SLD_AKTIV":3,"XCC_AKTIV":1},"bw":4},{"n":"displaySLD","d":15,"t":"UInt8","bw":4},{"n":"statusISA2","d":3,"t":"Enum","w":1,"e":{"ISA_AKTIV_AUTOMATISCH":2,"ISA_AKTIV_MANUELL":1,"ISA_NICHT_AKTIV":0,"SIGNAL_UNBEFUELLT":3},"bw":2},{"n":"displayGapChoiceMode","d":3,"t":"Enum","w":1,"e":{"ADAPTIVE_ABSTANDSSTUFEN":1,"KEINE_ANFORDERUNG":0,"SIGNAL_UNBEFUELLT":3},"bw":2},{"n":"displayHDC","d":3,"t":"Enum","w":1,"e":{"HDC_AKTIV":2,"HDC_MINUS_STANDBY":1,"KEINE_HDC_MINUS_ANZEIGE":0,"SIGNAL_UNBEFUELLT":3},"bw":2},{"n":"displayGapInformation","d":3,"t":"Enum","w":1,"e":{"ANZEIGE_DER_AI":2,"KEINE_ANZEIGE_DER_AI":0,"SIGNAL_UNBEFUELLT":3},"bw":2},{"n":"displayGapChoice","d":15,"t":"UInt8","bw":4},{"n":"displayRequestSpeed","d":15,"t":"UInt8","bw":4},{"n":"valueRequestSpeed","d":4095,"t":"UInt16","bw":12}]},"event":{"id":32770,"groups":[2]}},"displayDrivingAssistentSystemsMode":{"schema":{"t":"Struct","e":[{"n":"dispFasModMnu","d":15,"t":"UInt8"},{"n":"dispFasModCurs","d":15,"t":"Enum","w":1,"e":{"KEINE_ANZEIGE":0,"MODUS_1":1,"MODUS_2":2,"MODUS_3":3,"MODUS_4":4,"MODUS_5":5,"MODUS_6":6,"RESERVIERT_FEHLER":14,"RESERVIERT_NICHT_VERFUEGBAR":13,"SIGNAL_UNBEFUELLT":15}},{"n":"dispFasMod1","d":15,"t":"UInt8"},{"n":"dispFasMod2","d":15,"t":"UInt8"},{"n":"dispFasMod3","d":15,"t":"UInt8"},{"n":"dispFasMod4","d":15,"t":"UInt8"},{"n":"dispFasMod5","d":15,"t":"UInt8"},{"n":"dispFasMod6","d":15,"t":"UInt8"},{"n":"dispVlOffsVLim","d":63,"t":"UInt8"}]},"event":{"id":32836,"groups":[1]}},"displayForesight":{"schema":{"t":"Struct","e":[{"n":"displayCascading","d":3,"t":"Enum","w":1,"e":{"ANZEIGE_KASKADE":1,"KEINE_ANZEIGE":0,"NICHT_BEFUELLT":2,"SIGNAL_UNBEFUELLT":3}},{"n":"unitOfMeasurementSpeedForesight","d":3,"t":"Enum","w":1,"e":{"EINHEIT_KM_S_H":1,"EINHEIT_MPH":0,"SIGNAL_UNGUELTIG":3}},{"n":"unitOfMeasurementDistanceForesight","d":3,"t":"Enum","w":1,"e":{"EINHEIT_FEET":1,"EINHEIT_METER":0,"EINHEIT_YARD":2,"SIGNAL_UNGUELTIG":3}},{"n":"displaySpeedForesight","d":255,"t":"Enum","w":1,"e":{"AUFHEBUNG_ALLES":0,"RESERVIERT_FEHLER":254,"RESERVIERT_NICHT_VERFUEGBAR":253,"SIGNAL_UNBEFUELLT":255,"_10":2,"_100":20,"_105":21,"_110":22,"_115":23,"_120":24,"_125":25,"_130":26,"_135":27,"_140":28,"_145":29,"_15":3,"_150":30,"_20":4,"_25":5,"_30":6,"_35":7,"_40":8,"_45":9,"_5":1,"_50":10,"_55":11,"_60":12,"_65":13,"_70":14,"_75":15,"_80":16,"_85":17,"_90":18,"_95":19}},{"n":"displaySpeedForesightDistance","d":255,"t":"UInt8"},{"n":"displaySpeedForesightType","d":3,"t":"Enum","w":1,"e":{"GESETZLICHES_TEMPOLIMIT":1,"KEINE_ANZEIGE":0,"RICHTGESCHWINDIGKEIT":2,"SIGNAL_UNGUELTIG":3}},{"n":"displayOperationTakeOverSuggestionSpeed","d":3,"t":"Enum","w":1,"e":{"ANGEBOT_ZUR_ERHOEHUNG_DER_SETZGESCHWINDIGKEIT":2,"ANGEBOT_ZUR_REDUKTION_DER_SETZGESCHWINDIGKEIT":1,"KEIN_UEBERNAHMEANGEBOT":0,"SIGNAL_UNGUELTIG":3}},{"n":"displayTakeOverSuggestionSpeed","d":15,"t":"UInt8"},{"n":"displayValueOffsetSuggestionSpeed","d":255,"t":"UInt8"},{"n":"statusISA","d":3,"t":"Enum","w":1,"e":{"ISA_AKTIV_AUTOMATISCH":2,"ISA_AKTIV_MANUELL":1,"ISA_NICHT_AKTIV":0,"SIGNAL_UNBEFUELLT":3}},{"n":"displayActivityDecelerationAssistant2","d":3,"t":"Enum","w":1,"e":{"AKTIV":1,"NICHT_AKTIV":2,"NICHT_VERFUEGBAR":0,"SIGNAL_UNGUELTIG":3}},{"n":"targetTypeReasonDeceleration2","d":15,"t":"Enum","w":1,"e":{"ABBIEGEMOEGLICHKEIT":5,"AUFHEBUNG":3,"GESCHWINDIGKEITSBEGRENZUNG":1,"KEINE_ANZEIGE":0,"KEINE_BEFUELLUNG_SIGNAL":12,"KREISVERKEHR__LINKSVERKEHR":8,"KREISVERKEHR__RECHTSVERKEHR":10,"RESERVIERT_FEHLER":14,"RESERVIERT_NICHT_VERFUEGBAR":13,"SIGNAL_UNBEFUELLT":15,"STRASSENVERLAUF":2}},{"n":"countryCodingDisplaySpeedForesight","d":15,"t":"Enum","w":1,"e":{"CHINA_SURE":5,"CHINA_UNSURE":6,"ECE_SURE":0,"ECE_UNSURE":1,"GENERISCHE_ANZEIGE":4,"JAPAN_SURE":9,"JAPAN_UNSURE":10,"KOREA_SURE":7,"KOREA_UNSURE":8,"RESERVIERT_FEHLER":14,"RESERVIERT_NICHT_VERFUEGBAR":13,"SIGNAL_UNBEFUELLT":15,"US_SURE":2,"US_UNSURE":3}},{"n":"displayOperationTakeOverSuggestionSpeed2","d":15,"t":"Enum","w":1,"e":{"ANFAHRERINNERUNG_GLOCKE":10,"KEIN_UEBERNAHMEANGEBOT":0,"RESERVIERT_FEHLER":14,"RESERVIERT_NICHT_VERFUEGBAR":13,"SIGNAL_UNBEFUELLT":15,"UEBERNAHME_AUTOMATISCH_ANKUENDIGUNG":5,"UEBERNAHME_ERFOLGT":6,"UEBERNAHME_MIT_ERHOEHUNG":2,"UEBERNAHME_MIT_REDUZIERUNG":1,"UEBERNAHME_MIT_RESUME":4,"UEBERNAHME_MIT_SET":3,"UEBERNAHME_NICHT_MOEGLICH":9,"UEBERNAHME_VERZOEGERUNGSASSISTENT":7,"UEBERNAHME_VERZOEGERUNGSASSISTENT_ERFOLGT":8}},{"n":"displayOperationTakeOverSuggestionSpeedForesight","d":15,"t":"Enum","w":1,"e":{"ANFAHRERINNERUNG_GLOCKE":10,"FUNKTIONSSCHNITTSTELLE_IST_NICHT_VERFUEGBAR":13,"FUNKTION_MELDET_FEHLER":14,"KEIN_UEBERNAHMEANGEBOT":0,"SIGNAL_UNBEFUELLT":15,"UEBERNAHME_AUTOMATISCH_ANKUENDIGUNG":5,"UEBERNAHME_ERFOLGT":6,"UEBERNAHME_MIT_ERHOEHUNG":2,"UEBERNAHME_MIT_REDUZIERUNG":1,"UEBERNAHME_MIT_RESUME":4,"UEBERNAHME_MIT_SET":3,"UEBERNAHME_NICHT_MOEGLICH":9,"UEBERNAHME_VERZOEGERUNGSASSISTENT":7,"UEBERNAHME_VERZOEGERUNGSASSISTENT_ERFOLGT":8}}]},"event":{"id":32823,"groups":[1]}},"displayForesight2":{"schema":{"t":"Struct","e":[{"n":"targetTypeReasonDeceleration3","d":255,"t":"Enum","w":1,"e":{"ABBIEGEMOEGLICHKEIT":5,"AMPEL_GELB":24,"AMPEL_GRUEN":25,"AMPEL_GRUEN_PULSIEREND":26,"AMPEL_GRUEN_SCHILD_RECHTS_OBEN":27,"AMPEL_GRUEN_SCHILD_RECHTS_UNTEN":28,"AMPEL_OHNE_PRAEDIKTION":20,"AMPEL_ROT":22,"AMPEL_ROT_GELB":23,"AMPEL_UNSICHER":21,"AUFHEBUNG":3,"GESCHWINDIGKEITSBEGRENZUNG":1,"KEINE_ANZEIGE":0,"KREISVERKEHR_LINKSVERKEHR":8,"KREISVERKEHR_RECHTSVERKEHR":10,"RESERVIERT_FEHLER":254,"RESERVIERT_NICHT_VERFUEGBAR":253,"SIGNAL_UNBEFUELLT":255,"SPURWECHSEL_LINKS":16,"SPURWECHSEL_RECHTS":17,"STOPPSCHILD":19,"STRASSENVERLAUF":2}},{"n":"laneGuidingManeuverID","d":15,"t":"UInt8"},{"n":"displayUCCPriority","d":3,"t":"Enum","w":1,"e":{"ANZEIGE_NICHT_UNTERDRUECKEN":0,"ANZEIGE_UNTERDRUECKEN":1,"SIGNAL_UNBEFUELLT":3}},{"n":"displayEmergencyLane","d":15,"t":"UInt8"}]},"getter":{"id":66},"event":{"id":32834,"groups":[1]}},"objectDataSideDriver":{"schema":{"t":"Struct","e":[{"n":"dataUltrasoundSensorXPositionCorner1Driver","d":4095,"t":"UInt16"},{"n":"dataUltrasoundSensorXPositionCorner2Driver","d":4095,"t":"UInt16"},{"n":"dataUltrasoundSensorYPositionCorner1Driver","d":2047,"t":"UInt16"},{"n":"dataUltrasoundSensorObjectIDDriver","d":7,"t":"UInt8"},{"n":"dataUltrasoundSensorObjectMeasurementAvailibilityDriver","d":3,"t":"Enum","w":1,"e":{"AVAILABLE":0,"NOT_AVAILABLE":1,"SIGNAL_UNBEFUELLT":3}},{"n":"dataUltrasoundSensorYPositionCorner2Driver","d":2047,"t":"UInt16"},{"n":"dataUltrasoundSensorObjectTypeDriver","d":7,"t":"Enum","w":1,"e":{"CAR_CROSS":2,"CAR_PARALLEL":3,"NONE":0,"ROUND":1,"SIGNAL_UNBEFUELLT":7}},{"n":"dataUltrasoundSensorObjectTimeStampDriver","d":1023,"t":"UInt16"}]},"getter":{"id":57},"event":{"id":32825,"groups":[1]}},"objectDataSidePassenger":{"schema":{"t":"Struct","e":[{"n":"dataUltrasoundSensorXPositionCorner1Passenger","d":4095,"t":"UInt16"},{"n":"dataUltrasoundSensorXPositionCorner2Passenger","d":4095,"t":"UInt16"},{"n":"dataUltrasoundSensorYPositionCorner1Passenger","d":2047,"t":"UInt16"},{"n":"dataUltrasoundSensorObjectIDPassenger","d":7,"t":"UInt8"},{"n":"dataUltrasoundSensorObjectMeasurementAvailibilityPassenger","d":3,"t":"Enum","w":1,"e":{"AVAILABLE":0,"NOT_AVAILABLE":1,"SIGNAL_UNBEFUELLT":3}},{"n":"dataUltrasoundSensorYPositionCorner2Passenger","d":2047,"t":"UInt16"},{"n":"dataUltrasoundSensorObjectTypePassenger","d":7,"t":"Enum","w":1,"e":{"CAR_CROSS":2,"CAR_PARALLEL":3,"NONE":0,"ROUND":1,"SIGNAL_UNBEFUELLT":7}},{"n":"dataUltrasoundSensorObjectTimeStampPassenger","d":1023,"t":"UInt16"}]},"getter":{"id":64},"event":{"id":32832,"groups":[1]}},"parkingSpaceDataSideDriver":{"schema":{"t":"Struct","e":[{"n":"dataUltrasoundSensorParkingSpaceTimeStampDriver","d":1023,"t":"UInt16"},{"n":"dataUltrasoundSensorParkingSpaceDepthDriver","d":63,"t":"UInt8"},{"n":"dataUltrasoundSensorParkingSpaceLengthDriver","d":511,"t":"UInt16"},{"n":"dataUltrasoundSensorParkingSpaceIDDriver","d":7,"t":"UInt8"},{"n":"dataUltrasoundSensorAngleParkingSpaceDriver","d":15,"t":"Enum","w":1,"e":{"SIGNAL_UNBEFUELLT":15,"WINKEL_AB_0_BIS_PLUS_4":8,"WINKEL_AB_MINUS_12_BIS_MINUS_8":5,"WINKEL_AB_MINUS_16_BIS_MINUS_12":4,"WINKEL_AB_MINUS_26_BIS_MINUS_16":3,"WINKEL_AB_MINUS_36_BIS_MINUS_26":2,"WINKEL_AB_MINUS_4_BIS_0":7,"WINKEL_AB_MINUS_8_BIS_MINUS_4":6,"WINKEL_AB_PLUS_12_BIS_PLUS_16":11,"WINKEL_AB_PLUS_16_BIS_PLUS_26":12,"WINKEL_AB_PLUS_26_BIS_PLUS_36":13,"WINKEL_AB_PLUS_4_BIS_PLUS_8":9,"WINKEL_AB_PLUS_8_BIS_PLUS_12":10,"WINKEL_GROESSER_PLUS_36":14,"WINKEL_KLEINER_MINUS_36":1}},{"n":"dataUltrasoundSensorXPositionDriver","d":511,"t":"UInt16"},{"n":"dataUltrasoundSensorObjectType1Driver","d":7,"t":"Enum","w":1,"e":{"CAR_CROSS":2,"CAR_PARALLEL":3,"NONE":0,"ROUND":1,"SIGNAL_UNBEFUELLT":7}},{"n":"dataUltrasoundSensorYPositionDriver","d":15,"t":"Enum","w":1,"e":{"SIGNAL_UNBEFUELLT":15,"Y_POSITION_AB_0_BIS_PLUS_50":8,"Y_POSITION_AB_MINUS_100_BIS_MINUS_50":6,"Y_POSITION_AB_MINUS_150_BIS_MINUS_100":5,"Y_POSITION_AB_MINUS_200_BIS_MINUS_150":4,"Y_POSITION_AB_MINUS_250_BIS_MINUS_200":3,"Y_POSITION_AB_MINUS_300_BIS_MINUS_250":2,"Y_POSITION_AB_MINUS_350_BIS_MINUS_300":1,"Y_POSITION_AB_MINUS_50_BIS_0":7,"Y_POSITION_AB_PLUS_100_BIS_PLUS_150":10,"Y_POSITION_AB_PLUS_150_BIS_PLUS_200":11,"Y_POSITION_AB_PLUS_250_BIS_PLUS_300":12,"Y_POSITION_AB_PLUS_300_BIS_PLUS_350":13,"Y_POSITION_AB_PLUS_50_BIS_PLUS_100":9,"Y_POSITION_GROESSER_PLUS_350":14,"Y_POSITION_KLEINER_MINUS_350":0}},{"n":"dataUltrasoundSensorObjectType2Driver","d":7,"t":"Enum","w":1,"e":{"CAR_CROSS":2,"CAR_PARALLEL":3,"NONE":0,"ROUND":1,"SIGNAL_UNBEFUELLT":7}},{"n":"dataUltrasoundSensorOffsetVehicleLimitDriver","d":7,"t":"UInt8"},{"n":"dataUltrasoundSensorParkingSpaceTypeDriver","d":3,"t":"Enum","w":1,"e":{"CROSS":1,"PARALLEL":0,"PARALLEL_CROSS":2,"SIGNAL_UNBEFUELLT":3}},{"n":"dataUltrasoundSensorLateralReferenceType1Driver","d":3,"t":"Enum","w":1,"e":{"HIGH":2,"LOW":1,"SIGNAL_UNBEFUELLT":3,"VIRTUAL":0}},{"n":"dataUltrasoundSensorLateralReferenceType2Driver","d":3,"t":"Enum","w":1,"e":{"HIGH":2,"LOW":1,"SIGNAL_UNBEFUELLT":3,"VIRTUAL":0}},{"n":"dataUltrasoundSensorParkingSpaceCurbDriver","d":3,"t":"Enum","w":1,"e":{"FOUR_WHEELS_ON_CURBSTONE":2,"NOT_ON_CURBSTONE":0,"SIGNAL_UNBEFUELLT":3,"TWO_WHEELS_ON_CURBSTONE":1}},{"n":"dataUltrasoundSensorParkingSpaceMeasurementAvailibilityDriver","d":3,"t":"Enum","w":1,"e":{"AVAILABLE":0,"NOT_AVAILABLE":1,"SIGNAL_UNBEFUELLT":3}}]},"getter":{"id":9},"event":{"id":32777,"groups":[1]}},"parkingSpaceDataSidePassenger":{"schema":{"t":"Struct","e":[{"n":"dataUltrasoundSensorParkingSpaceTimeStampPassenger","d":1023,"t":"UInt16"},{"n":"dataUltra… (cut)
+
+## parking and turn signal interfaces in the car's catalog (0.11.3; 0.11.7 turn signals: catalog read, 1932 interfaces, 35 matching)
+de.bmw.body.Light  0x5532  v1  instances 1  offered {"1":true}
+  f:IndicatorSteeringColumn 0x8005/5, f:IndicatorSteeringColumnComplete 0x8008/8, f:Indicators 0x8001/1, f:LampExterior 0x8002/2, f:LampExterior2 0x8004/4, f:LowBeam 0x8003/3, f:StatusFunctionsIndicators 0x8006/6, f:StatusFunctionsIndicators2 0x8009/8, f:statusOperationLightExterior 0x8007/8
+de.bmw.dass.ParkDistanceInformation  0x3532  v1  instances 1  offered {"1":true}
+  f:FrontDistanceNotificationPDC2 0x8003/2, f:RearDistanceNotificationPDC2 0x8004/2
+de.bmw.dass.RemoteParkingFunction  0xb00d  v1  instances 1  offered {"1":true}
+  f:cameraData 0x8002/1, f:downloadInformation 0x8001/1
+de.bmw.dass.XView3D  0x3003  v1  instances 1  offered {"1":true}
+  f:ActivationMode 0x8015/1, f:BowlMolding 0x8013/1, f:Brightness 0x8001/1, f:Contrast 0x8002/1, f:CurrentState 0x8009/1, f:DegradationDriveRecorder 0x8014/1, f:DegradationSideView 0x8010/1, f:DegradationTopView 0x800f/1, f:FeedbackSA2 0x8011/1, f:Handshake 0x8004/1, f:LeftPanelBirdsEyeView 0x8008/1, f:ObstacleIdentification 0x8005/1, f:PBAactive 0x800d/1, f:PosAngleFreecamera 0x8012/1, f:SBAactive 0x800e/1, f:Trajectories 0x8007/1, e:PerspectiveChangeTriggered 0x800c/1
+de.bmw.dass.driverassistanceapplications.LateralCollisionAvoidance  0xd005  v1  instances 1  offered {"1":false}
+  f:lateralCollisionAvoidanceQualifiers 0x8002/2, e:requestWarningSteeringWheelExteriorMirror 0x8001/1
+de.bmw.dass.parking.PDCFunctions  0x300e  v1  instances 1  offered {"1":false}
+  f:audibleMessagePDC 0x8004/3, f:configurationStatusPDCFunctions ?, f:distanceNotificationFlankProtectionLeft 0x8005/1, f:distanceNotificationFlankProtectionRight 0x8006/1, f:drivingTube 0x8002/1, f:statusFunctionActivePDC 0x8003/2, f:statusFunctionPAL 0x8007/2
+de.bmw.dass.parking.ParkDistanceInformationProvision  0x3020  v1  instances 1  offered {"1":false}
+  f:distanceNotificationPDCFront 0x8001/1, f:distanceNotificationPDCRear 0x8002/1, f:statusFunctionPDC2 0x8003/1
+de.bmw.dass.parking.ParkingFunctionsForDisplayUltrasonic  0x3558  v1  instances 1  offered {"1":false}
+  f:ahaManeuverDetails 0x8002/1, f:maneuverDetailsRfaDistance 0x8004/1, f:maneuverDetailsRfaPath 0x8003/1, f:paManeuverDetails 0x8001/1
+de.bmw.dass.parking.ParkingFunctionsForSeamlessParking  0x300c  v1  instances 1  offered {"1":false}
+  f:activePDCPALRequestPopUp 0x8006/1, f:ahaStatus 0x8002/1, f:amaRemainingPathLength 0x8009/1, f:amaStatus 0x8001/1, f:degradationOffer 0x800d/1, f:exploreModeStatus 0x8008/1, f:paManeuverDetailsHigh 0x800c/2, f:paProfStatus 0x8003/1, f:parkingFunctionIncident 0x8004/1, f:parkingFunctionOffer 0x8005/1, f:rfaStatus 0x8007/1, f:statusFunctionReducedAvailable 0x800a/1, e:requestedAmaManeuverName 0x800b/1
+de.bmw.dass.parking.ParkmenuInstrumentCluster  0x3064  v1  instances 1  offered {"1":false}
+  f:displayMessage 0x8001/1, f:parkmenuRequest 0x8002/1, f:popUpRequest 0x8003/1
+de.bmw.dass.parking.ParkmenuTextForDisplayCid  0x3076  v1  instances 1  offered {"1":false}
+  f:displayMessage 0x8002/1, f:displayPopUp 0x8001/1
+de.bmw.dass.parking.SeamlessParkingForDisplay  0x3077  v1  instances 1  offered {"1":false}
+  f:displayParkingOffer 0x8001/1, f:statusParkingFunctions 0x8002/1
+de.bmw.dass.parking.UserInteractionParking  0x3800  v1  instances 1  offered {"1":false}
+  f:userInteractionParkingManeuver 0x8001/1
+de.bmw.dass.parking.functionsfordisplay.ParkingFunctionsForDisplay  0x3557  v1  instances 1  offered {"1":false}
+  f:ahaManeuverDetails 0x8002/1, f:amaPathMetadata 0x8003/1, f:maneuverDetailsAndEnvironment 0x8001/1
+de.bmw.dass.parking.parkmenu.parkmenuandlayout.ParkmenuAndLayout  0x3059  v1  instances 1  offered {"1":false}
+  f:requestParkmenu 0x8001/1
+de.bmw.dass.parking.parkmenu.userinteraction.UserInteractionParkmenu  0x3056  v1  instances 1  offered {"1":false}
+  f:addPointOperable 0x8007/1, f:automaticCameraSelected 0x8005/1, f:controlCameraCleaningButton 0x8006/1, f:operabilitySelectionBar 0x8001/1, f:pdcSoundButton 0x8002/1, f:selectedCamera 0x8004/1, f:selectedCameraMode 0x8003/1
+de.bmw.dass.settingsdriverassistancefunctions.SettingsDriverAssistanceFunctions  0x3055  v1  instances 1  offered {"1":false}
+  f:displaySafetyFunctionsLocked 0x8002/1, f:displayStatusGiveWayWarning 0x8009/1, f:displayStatusHandsOffOption 0x8043/1, f:displayStatusLaneChangeAssistant 0x8044/1, f:displayStatusQmaN 0x8008/1, f:displayStatusSpeedLimitAssist 0x8003/1, f:displayStatusSpeedLimitAssistForesight 0x8005/1, f:displayStatusSpeedLimitAssistForesightStreet 0x8006/1, f:displayStatusSpeedLimitAssistMode 0x8004/1, f:displayStatusUrbanCruiseControl 0x8007/1, f:settingActivePdcFlank 0x802b/1, f:settingActivePdcRear 0x802a/1, f:settingAdAdjustSpeedLimits 0x804c/1, f:settingAdDistanceToVehicleInFront 0x804a/1, f:settingAdOvertaking 0x804b/1, f:settingAdPopUpAvailable 0x804d/1, f:settingAdSpeechOutputReduced 0x804e/1, f:settingAdSteeringWheelLED 0x8047/1, f:settingAdSteeringWheelLedBrightness 0x8048/1, f:settingAdSteeringWheelMovement 0x8049/1, f:settingAdaptiveGap 0x8021/1, f:settingAutoPdc 0x802c/1, f:settingAutomatedEmergencyStop 0x8025/1, f:settingCrossTrafficBrake 0x8024/1, f:settingCrossTrafficBrakeWithBraking 0x803b/1, f:settingDCC 0x8028/1, f:settingDefaultCameraSelectionAutomaticCamera 0x8033/1, f:settingDriveOffReminder 0x8014/1, f:settingEfficientGap 0x8027/1, f:settingEmergencyCorridorAssistant 0x802d/1, f:settingEmergencyStopAssist 0x8039/1, f:settingForesightStreet 0x8019/1, f:settingForesightStreetCurveSpeed 0x8031/1, f:settingFrontCollisionWarning 0x800a/1, f:settingFrontCollisionWarningSound 0x8041/1, f:settingGiveWayWarning 0x800b/1, f:settingHandsOffOption 0x8042/1, f:settingLaneChangeAssistant 0x800f/1, f:settingLaneChangeWarning 0x8011/1, f:settingLaneChangeWarningSteeringIntervention 0x8035/1, f:settingLaneDepartureWarning 0x8010/1, f:settingLaneDepartureWarningSteeringIntervention 0x8032/1, f:settingNarrowPassageAssistant 0x8013/1, f:settingOffsetSpeed 0x8015/1, f:settingOffsetSpeedSlow 0x8017/1, f:settingOffsetSpeedSlowActivation 0x8016/1, f:settingPalFront 0x8037/1, f:settingPalRear 0x8038/1, f:settingParkingOfferAvailableSound 0x8034/1, f:settingPointBasedActivation 0x802e/1, f:settingPreferredGap 0x8026/1, f:settingPreventionOvertakingSlowLane 0x8020/1, f:settingQmaN 0x8012/1, f:settingSafeExit 0x8022/1, f:settingSafeExitSound 0x8023/1, f:settingSideCollisionWarning 0x800e/1, f:settingSpeedLimitAssist 0x8018/1, f:settingSpeedLimitInfoPresentation 0x801b/1, f:settingSpeedLimitInfoWarning 0x801a/1, f:settingSpeedLimitTrailer 0x8029/1, f:settingSpeedLimitWarningSecondLevel 0x804f/1, f:settingSteeringWheelLED 0x800c/1, f:settingSteeringWheelVibration 0x800d/1, f:settingStopSignBraking 0x801e/1, f:settingTrafficlightBraking 0x801d/1, f:settingTrafficlightDriveOff 0x801f/1, f:settingTrailerType 0x803a/1, f:settingTurnAcrossPath 0x8040/1, f:settingUrbanCruiseControlMode 0x801c/1, f:settingVisibilityManeuver 0x8046/1, f:settingVisibilityObstacleMarker 0x802f/1, f:settingVisibilityTrajectories 0x8030/1, f:settingWrongWayAssistant 0x8045/1, f:settingsTrailerAssistEmergencyBrake 0x8036/1, f:settingsTrailerTutorialPopup 0x8051/1
+de.bmw.environmentalmodel.environmentalconditions.BlockageAndWeatherFrontCameraMain  0xd103  v1  instances 1  offered {"1":false}
+  e:blockageAndWeatherFrontcameraMain 0x8001/1
+de.bmw.environmentalmodel.environmentalconditions.Weather  0xd028  v1  instances 1  offered {"1":false}
+  f:RecognitionWeather 0x8001/1
+de.bmw.infotainment.climate.Climate  0xb511  v1  instances 1  offered {"1":true}
+  f:acFond ?, f:acSpecialFunction ?, f:armSupportHeating ?, f:climateFond ?, f:controlClimateCompressor 0x8033/1, f:operationAURAPerso ?, f:operationAutomaticSwitchDriverSeat ?, f:operationStratificationSeatHeating ?, f:seatAutoClimateDR ?, f:seatAutoClimateDRR ?, f:seatAutoClimatePS ?, f:seatAutoClimatePSR ?, f:seatHeatingLamination ?, f:statusACFond 0x8001/1, f:statusACFond2 0x8029/1, f:statusACFront 0x8030/1, f:statusACFunctionsAvailibility 0x8031/1, f:statusACScent 0x8020/1, f:statusAURAIndicator 0x802a/1, f:statusAURAPerso 0x802b/1, f:statusAURAPerso2 0x8002/1, f:statusArmSupportHeating 0x800a/1, f:statusClimateFond 0x801d/1, f:statusSeatAutoClimateDR 0x800f/1, f:statusSeatAutoClimateDRR 0x8010/1, f:statusSeatAutoClimatePS 0x8011/1, f:statusSeatAutoClimatePSR 0x8012/1, f:statusSeatClimateDR 0x801b/1, f:statusSeatClimateDRR 0x8017/1, f:statusSeatClimatePS 0x8018/1, f:statusSeatClimatePSR 0x8019/1, f:statusSeatHeating3Tier 0x8032/1, f:statusSeatHeatingDR 0x8013/1, f:statusSeatHeatingDRR 0x8014/1, f:statusSeatHeatingLamination 0x801a/1, f:statusSeatHeatingPS 0x8015/1, f:statusSeatHeatingPSR 0x8016/1
+de.bmw.infotainment.climate.climatemaster.ClimateMaster  0xb09a  v1  instances 1  offered {"1":false}
+  f:airConditioningSync 0x804f/1, f:blowerIntensityReduced 0x809a/1, f:conditionTemperatureScentGenerator 0x801d/1, f:exitFunctionAC 0x8059/1, f:parkingFunctionsRES 0x806c/1, f:returnRearWindowHeating 0x8063/1, f:scentCartridgePresent 0x8034/1, f:scentDrawerClosed 0x800f/1, f:statusAirBlowLevel 0x800a/1, f:statusAirBlowStyle 0x8033/1, f:statusAirCondAC 0x8053/1, f:statusAirCondMaxAC 0x8056/1, f:statusAirDistribution 0x8032/1, f:statusAirDistributionDefrost 0x8031/1, f:statusAirDistributionDirection 0x802f/1, f:statusAirDistributionIndirect 0x801f/1, f:statusAirQualityFresh 0x8024/1, f:statusAirQualityIonizer 0x8027/1, f:statusAirQualityScent 0x801e/1, f:statusAutoMode 0x804b/1, f:statusAvailableAirBlow 0x800e/1, f:statusAvailableAirConditioning 0x8058/1, f:statusAvailableAirDistribution 0x802d/1, f:statusAvailableAirQuality 0x8028/1, f:statusAvailableFreshAirRecirculation 0x8025/1, f:statusAvailableParkingFunctionsRES 0x806e/1, f:statusAvailableSeatClimate 0x8036/1, f:statusAvailableSteeringWheelHeating 0x8049/1, f:statusAvailableSurfaceHeating 0x8048/1, f:statusAvailableSwipeOperations 0x8005/1, f:statusAvailableTemperature 0x8035/1, f:statusBlowerSequenceProgram 0x8076/1, f:statusClimateEco 0x8073/1, f:statusClimateFeaturesAvailability 0x806f/1, f:statusClimateIndicator 0x805a/1, f:statusClimateIndicatorInfo 0x805b/1, f:statusClimateSystemOn 0x804d/1, f:statusClimateUpdateAutomatic 0x805c/1, f:statusIntelligentPassengerClimate 0x809b/1, f:statusOpenAirDistribution 0x8020/1, f:statusParkingFunctionsOn 0x8069/1, f:statusRearClimateDefault 0x8066/1, f:statusRearClimateLock 0x805f/1, f:statusScentOn 0x8022/1, f:statusSeatClimateArmSupportHeating 0x802c/1, f:statusSeatClimateCooling 0x8038/1, f:statusSeatClimateCoolingStratification 0x8040/1, f:statusSeatClimateHeating 0x802a/1, f:statusSeatClimateHeatingStratification 0x803d/1, f:statusSeatClimateNeckHeating 0x803a/1, f:statusSteeringWheelHeating 0x8046/1, f:statusSurfaceHeating 0x8043/1, f:statusTemperature 0x8021/1, f:statusTemperatureStratification 0x8078/1, e:airBlowLevelOperated 0x8009/2, e:airBlowStyleOperated 0x8004/2, e:airCondACOperated 0x8054/2, e:airCondMaxACOperated 0x8057/2, e:airCondSyncOperated 0x8051/2, e:airDistributionDefrostOperated 0x8013/2, e:airDistributionDirectionOperated 0x8011/2, e:airDistributionIndirectOperated 0x8012/2, e:airDistributionOperated 0x8014/2, e:airQualityDisplay 0x8016/2, e:airQualityFreshOperated 0x8018/2, e:airQualityIonizerOperated 0x8019/2, e:airQualityOperated 0x8015/2, e:autoModeOperated 0x804c/2, e:blowerSequenceProgramOperated 0x8006/2, e:climateNeckHeatingOperated 0x803b/2, e:climateSystemOnOperated 0x804e/2, e:deltaTemperatureOperated 0x8002/2, e:functionEcoOperated 0x8074/2, e:intelligentPassengerClimateOperated 0x8007/2, e:openAirDistributionOperated 0x8010/2, e:parkingFunctionsOnOperated 0x806a/2, e:parkingFunctionsRESOperated 0x806d/2, e:rearClimateLockChanged 0x8061/2, e:rearClimateStandOperated 0x8067/2, e:rearWindowHeatingOperated 0x8064/2, e:requestPopUp 0x805d/2, e:scentGeneratorOperated 0x8017/2, e:seatClimateArmSupportHeatingOperated 0x801b/2, e:seatClimateCoolingStratificationOperated 0x8041/2, e:seatClimateHeatingStratificationOperated 0x803e/2, e:seatClimateSeatCoolingOperated 0x801c/2, e:seatClimateSeatHeatingOperated 0x801a/2, e:steeringWheelHeatingOperated 0x8047/2, e:stratificationTemperatureOperated 0x8003/2, e:surfaceHeatingOperated 0x8044/2, e:temperatureOperated 0x8001/2
+de.bmw.infotainment.drivingexcitement.XView  0xb507  v1  instances 1  offered {"1":true}
+  f:statusActualValueTransverseGradientRoadway 0x8001/1, f:statusDisplayDriveDynamic 0x8004/1, f:statusFrontAxleSteeringAngle 0x8021/1, f:statusGradientRoadway 0x8002/1, f:statusSteeringAngleDriver 0x8003/1
+de.bmw.infotainment.fasus.FASuS  0xb50e  v1  instances 1  offered {"1":true}
+  f:controlConfigurationFAS 0x8026/2, f:dataMueEstimationNormalizationReply ?, f:displayDriverAssistenceSystemLongitudinalGuidance 0x8002/2, f:displayDrivingAssistentSystemsMode 0x8044/1, f:displayForesight 0x8037/1, f:displayForesight2 0x8042/1, f:iDriveFAS ?, f:iDriveFASExtended ?, f:nightVision ?, f:objectDataSideDriver 0x8039/1, f:objectDataSidePassenger 0x8040/1, f:operationZBEFAS ?, f:parkingSpaceDataSideDriver 0x8009/1, f:parkingSpaceDataSidePassenger 0x8038/1, f:parkingSystemActivation3 ?, f:requestWarnBrakeCoordinatorDisplay 0x8041/1, f:statusCrossTrafficAlert 0x8021/1, f:statusDisplayFASManeuver 0x8034/1, f:statusDisplayFASParking 0x8035/1, f:statusDistanceSideProtectionLeft 0x8022/1, f:statusDistanceSideProtectionRight 0x8023/1, f:statusFAS 0x8043/1, f:statusIDriveFAS 0x8001/1, f:statusIDriveFASExtended 0x8033/1, f:statusNPITextMessage 0x8005/1, f:statusNextSpeedLimitRecognition 0x8004/1, f:statusNightVision 0x8011/1, f:statusOvertakeRecognition 0x8006/1, f:statusPDCDistanceFront2 0x8025/1, f:statusPDCDistanceRear2 0x8027/1, f:statusPDCStatusFunction 0x8028/1, f:statusParkingSystemDisclaimer 0x8029/1, f:statusParkingSystemDisplaySymbols 0x802a/1, f:statusParkingSystemDistance 0x802b/1, f:statusParkingSystemParkingSpotAllignment 0x802c/1, f:statusParkingSystemParkingSpotPopUp 0x802d/1, f:statusParkingSystemParkingSpotSound 0x802e/1, f:statusParkingSystemState2 0x802f/1, f:statusParkingSystemTextAndRequest 0x8030/1, f:statusPositioningInductiveCharging 0x8031/1, f:statusRequestEMS 0x8036/1, f:statusRoadSignConfigStatus 0x8007/1, f:statusSLITextMessage 0x8008/1, f:statusStateDrivingTrajectory 0x8032/1
+de.bmw.infotainment.lifecycle.lifecyclerse.LifecycleRSE  0xb016  v1  instances 1  offered {"1":false}
+  f:focusIndicatorHMI 0x8005/1, f:powerStateDetailedLeft 0x8001/1, f:powerStateDetailedRight 0x8002/1
+de.bmw.infotainment.navigation.ADAS  0xb51d  v1  instances 1  offered {}
+  f:chargeStationNavGraph2 ?, f:crossoverNavGraph2 ?, f:currentSegmentNavGraph2 ?, f:curveProfileNavGraph2 ?, f:destinationAddressNavGraph2 ?, f:energieProfileNavGraph2 ?, f:estimatedSpeedProfileNavGraph2 ?, f:intermediateGoalNavGraph2 ?, f:matchNavigationGraph ?, f:navGraph ?, f:navGraphExtended ?, f:navGraphExtendedLane ?, f:navGraphExtendedSpeed ?, f:navGraphExtendedSpeed2 ?, f:navGraphMapData ?, f:navGraphSpeedHazardEvent ?, f:navigationGPS1 ?, f:navigationGPS2 ?, f:navigationSystemInformation ?, f:resynchronisationNavigationGraph 0x8001/1, f:routeDescriptionNavGraph2 ?, f:routeOffsetNavGraph2 ?, f:slopeProfileNavGraph2 ?, f:specialStreetFormNavGraph2 ?, f:speedLimitProfileNavGraph2 ?, f:synchronisationNavigationGraph ?, f:trafficJamNavGraph2 ?, f:trafficLightNavGraph2 ?, f:trafficSignNavGraph2 ?, f:typStreetProfileNavGraph2 ?
+de.bmw.infotainment.navigation.externalize.adasng.ConfidenceIndicatorData  0xb083  v1  instances 1  offered {"1":false}
+  e:confidenceIndicatorLiveData 0x8001/1
+de.bmw.infotainment.navigation.externalize.adasng.NdsData  0xb103  v1  instances 1  offered {"1":false}
+  e:LocationData 0x8009/9, e:currentMapRevision 0x8007/9, e:landmarkBuildingBlockData 0x8003/9, e:laneBuildingBlockData 0x8002/9, e:ndsMetadata 0x8006/9, e:obstacleBuildingBlockData 0x8004/9, e:routingBuildingBlockData 0x8001/9, e:sharedBuildingBlockData 0x8005/9, e:variableSpeedLimitsPerGantry 0x8008/9
+de.bmw.infotainment.navigation.ipark.IParkCityList  0xfb19  v1  instances 1  offered {"1":false}
+  e:listView 0x8004/4
+de.bmw.infotainment.navigation.iparkar.IParkAR  0xfb3a  v1  instances 1  offered {"1":false}
+  f:ospiContentAvailable 0x8001/1
+de.bmw.infotainment.navigation.iparkospi.IParkOspi  0xfb3b  v3  instances 1  offered {}
+  
+(not subscribed) de.bmw.infotainment.navigation.parkingfinder.ParkingFinder  0xfb11  v3  instances 1  offered {}
+  f:moreResultsAvailable 0x8001/1, e:parkingSuggestions 0x8002/2, e:suggestionsForTokenCalculated 0x8003/3
+(not subscribed) de.bmw.infotainment.navigation.parkingussupload.ParkingUssUpload  0xfb10  v1  instances 1  offered {}
+  e:onReports 0x8001/1
+de.bmw.infotainment.vehicle.CDS  0xb513  v1  instances 1  offered {"1":true}
+  f:datenFahrdynamiksensorErweitert 0x8008/1, f:statusBattery2 0x8005/1, f:statusEngineSpeed2 0x8019/1, f:statusEngineStatus 0x801a/1, f:statusEngineTemperature 0x801b/1, f:statusGearIndicator 0x8023/1, f:statusHandBrake 0x8024/1, f:statusSwitchClutch2 0x8044/1
+(not subscribed) de.bmw.infotainment.video.cameraplayer.ParkCameraPlayer  0xf78f  v1  instances 1  offered {}
+  f:watchdogState 0x8002/2
+de.bmw.sensors.objects.ParkingObjects  0x3014  v1  instances 1  offered {"1":false}
+  f:objectDataSideDriver 0x8001/1, f:objectDataSidePassenger 0x8002/1, f:parkingSpaceDataSideDriver 0x8003/1, f:parkingSpaceDataSidePassenger 0x8004/1
+
+## parking values that came (service event: count, last bytes; the different ones with how often)
+0x3003 0x8001 XView3D.Brightness: 1 last 32
+    1x 32
+0x3003 0x8002 XView3D.Contrast: 1 last 32
+    1x 32
+0x3003 0x8004 XView3D.Handshake: 1 last 01
+    1x 01
+0x3003 0x8005 XView3D.ObstacleIdentification: 1 last 01
+    1x 01
+0x3003 0x8007 XView3D.Trajectories: 1 last 01
+    1x 01
+0x3003 0x8008 XView3D.LeftPanelBirdsEyeView: 1 last 00
+    1x 00
+0x3003 0x8009 XView3D.CurrentState: 1 last 000300
+    1x 000300
+0x3003 0x800d XView3D.PBAactive: 1 last 01
+    1x 01
+0x3003 0x800e XView3D.SBAactive: 1 last 01
+    1x 01
+0x3003 0x800f XView3D.DegradationTopView: 1 last 00
+    1x 00
+0x3003 0x8010 XView3D.DegradationSideView: 1 last 00
+    1x 00
+0x3003 0x8011 XView3D.FeedbackSA2: 1 last 00
+    1x 00
+0x3003 0x8012 XView3D.PosAngleFreecamera: 1 last 0000
+    1x 0000
+0x3532 0x8003 ParkDistanceInformation.FrontDistanceNotificationPDC2: 38 last fdfdfdfdfdfdfdfd
+    38x fdfdfdfdfdfdfdfd
+0x3532 0x8004 ParkDistanceInformation.RearDistanceNotificationPDC2: 38 last fd4642414c434141
+    38x fd4642414c434141
+0x5532 0x8001 Light.Indicators: 80 last 0000000001
+    27x 0000000001
+    2x 0101020001
+    1x 0101000002
+    17x 0101010002
+    1x 0102020001
+    1x 0102000002
+    14x 0102010002
+    2x 0101010001
+0x5532 0x8002 Light.LampExterior: 1471 last 4ffb11131151f1ff
+    99x 4ffb11131151f1ff
+    98x c1fc11131151f1ff
+    98x 9cfd11131151f1ff
+    98x 7bfe11131151f1ff
+    98x 7af011131151f1ff
+    98x 27f111131151f1ff
+    98x c0f211131151f1ff
+    98x 9df311131151f1ff
+0x5532 0x8003 Light.LowBeam: 1 last 0100014200ff0f
+    1x 0100014200ff0f
+0x5532 0x8004 Light.LampExterior2: 1475 last 2cf91a1a22111111
+    29x 42f51a1a11111111
+    29x a5f61a1a11111111
+    29x f8f71a1a11111111
+    29x a4f81a1a11111111
+    29x f9f91a1a11111111
+    29x 1efa1a1a11111111
+    29x 43fb1a1a11111111
+    29x cdfc1a1a11111111
+0x5532 0x8005 Light.IndicatorSteeringColumn: 9 last 00
+    4x 00
+    2x 04
+    1x 08
+    1x 01
+    1x 02
+0xb00d 0x8001 RemoteParkingFunction.downloadInformation: 1 last 000000000000000000000000
+    1x 000000000000000000000000
+0xb00d 0x8002 RemoteParkingFunction.cameraData: 1 last 406ba5e5800000003f2b439600003faaabf74333b3003e95ace33f7fe22d0000443227a74420f00b43eee0dd000000003f9114f3053d00a084be0824c9ba1baf
+    1x 406ba5e5800000003f2b439600003faaabf74333b3003e95ace33f7fe22d0000443227a74420f00b43eee0dd000000003f9114f3053d00a084be0824c9ba1baf
+0xb507 0x8001 XView.statusActualValueTransverseGradientRoadway: 424 last 0104e9
+    149x 0104ea
+    93x 0104e9
+    128x 0104eb
+    20x 0104e8
+    31x 0104ec
+    2x 0104e7
+    1x 0104ed
+0xb507 0x8002 XView.statusGradientRoadway: 424 last 020504
+    98x 020503
+    236x 020504
+    82x 020505
+    8x 020506
+0xb507 0x8003 XView.statusSteeringAngleDriver: 1 last 7ff602
+    1x 7ff602
+0xb507 0x8004 XView.statusDisplayDriveDynamic: 29 last ffffffffff050364
+    9x ffffffffff050364
+    12x ffffffffff050464
+    5x ffffffffff050564
+    2x ffffffffff050664
+    1x ffffffffff050665
+0xb507 0x8021 XView.statusFrontAxleSteeringAngle: 1 last 7ff7
+    1x 7ff7
+0xb50e 0x8022 FASuS.statusDistanceSideProtectionLeft: 38 last 3ffefefefe50
+    38x 3ffefefefe50
+0xb50e 0x8023 FASuS.statusDistanceSideProtectionRight: 38 last 7ffefefefefd
+    38x 7ffefefefefd
+0xb50e 0x8025 FASuS.statusPDCDistanceFront2: 38 last fdfdfdfdfdfdfdfd
+    38x fdfdfdfdfdfdfdfd
+0xb50e 0x8027 FASuS.statusPDCDistanceRear2: 38 last fd4642414c434141
+    38x fd4642414c434141
+0xb513 0x8005 CDS.statusBattery2: 4 last 4b
+    1x 4a
+    3x 4b
+0xb513 0x8008 CDS.datenFahrdynamiksensorErweitert: 696 last 802208030202
+    34x 803008030202
+    27x 802c08020202
+    18x 802608020202
+    45x 802e08030202
+    8x 803608020202
+    32x 802c08030202
+    29x 802608030202
+    6x 802e08040202
+0xb513 0x8019 CDS.statusEngineSpeed2: 612 last 0a44
+    2x 0a80
+    31x 0a64
+    35x 0a50
+    37x 0a40
+    5x 0a20
+    8x 0a24
+    25x 0a38
+    39x 0a48
+0xb513 0x801a CDS.statusEngineStatus: 75 last 02
+    75x 02
+0xb513 0x801b CDS.statusEngineTemperature: 75 last 797e
+    54x 787e
+    21x 797e
+0xb513 0x8023 CDS.statusGearIndicator: 1 last 00
+    1x 00
+0xb513 0x8024 CDS.statusHandBrake: 1 last 00
+    1x 00
+0xb513 0x8044 CDS.statusSwitchClutch2: 75 last 03
+    75x 03
+
+## turn signal changes in order (0.11.9: seconds from the first, member, bytes; turn left, right, then the hazards)
++0.00s Indicators 0000000001
++0.00s IndicatorSteeringColumn 00
++0.00s statusGearIndicator 00
++21.01s Indicators 0101020001
++21.01s IndicatorSteeringColumn 04
++21.11s IndicatorSteeringColumn 08
++21.32s Indicators 0101000002
++21.64s Indicators 0101010002
++32.10s IndicatorSteeringColumn 00
++32.21s Indicators 0000000001
++40.62s Indicators 0102020001
++40.62s IndicatorSteeringColumn 01
++40.73s IndicatorSteeringColumn 02
++40.95s Indicators 0102000002
++41.27s Indicators 0102010002
++49.91s Indicators 0000000001
++49.92s IndicatorSteeringColumn 00
++51.37s Indicators 0101020001
++51.37s IndicatorSteeringColumn 04
++51.87s IndicatorSteeringColumn 00
++52.02s Indicators 0101010001
++52.96s Indicators 0000000001
++54.34s Indicators 0103020001
++54.98s Indicators 0103010001
++63.71s Indicators 0000000001
+
+## redline-someip (parking) lines
+13:39:26 av 0x3003 1 0
+13:39:26 av 0x300c 1 0
+13:39:26 av 0x300e 1 0
+13:39:26 av 0x3014 1 0
+13:39:26 av 0x3020 1 0
+13:39:26 av 0x3055 1 0
+13:39:26 av 0x3056 1 0
+13:39:26 av 0x3059 1 0
+13:39:26 av 0x3064 1 0
+13:39:26 av 0x3076 1 0
+13:39:26 av 0x3077 1 0
+13:39:26 av 0x3532 1 0
+13:39:26 av 0x3557 1 0
+13:39:26 av 0x3558 1 0
+13:39:26 av 0x3800 1 0
+13:39:26 av 0x5532 1 0
+13:39:26 av 0xb00d 1 0
+13:39:26 av 0xb016 1 0
+13:39:26 av 0xb083 1 0
+13:39:26 av 0xb09a 1 0
+13:39:26 av 0xb103 1 0
+13:39:26 av 0xb507 1 0
+13:39:26 av 0xb50e 1 0
+13:39:26 av 0xb511 1 0
+13:39:26 av 0xb513 1 0
+13:39:26 av 0xd005 1 0
+13:39:26 av 0xd028 1 0
+13:39:26 av 0xd103 1 0
+13:39:26 av 0xfb19 1 0
+13:39:26 av 0xfb3a 1 0
+13:39:26 ok
+13:39:26 av 0x3003 1 1
+13:39:26 av 0x3532 1 1
+13:39:26 av 0x5532 1 1
+13:39:26 av 0xb00d 1 1
+13:39:26 av 0xb507 1 1
+13:39:26 av 0xb50e 1 1
+13:39:26 av 0xb511 1 1
+13:39:26 av 0xb513 1 1
