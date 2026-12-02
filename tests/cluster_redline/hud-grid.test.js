@@ -13,8 +13,10 @@ if(process.argv[2]){
  p.focus=p.keys().indexOf('qrLogs');p.activate();tap('qrlog-grid');p.leave();assert.strictEqual(v.layoutPreview,'','leaving the screen ends it');
  // the grid's picture: lines and numbers
  const G=require(path.join(dir,'grid-overlay'));const im=G.drawGrid();let n=0;for(let i=3;i<im.d.length;i+=4)if(im.d[i])n++;assert(n>20000&&im.w===800&&im.h===480,'drawn: '+n);
- const calls=[];const o=new G.GridOverlay({image:x=>{calls.push('image');return 1;},pixels:()=>calls.push('pixels'),set:(r,x)=>calls.push('set '+x.visible),drop(){}});o.tick(true);o.tick(true);o.tick(false);
- assert.deepStrictEqual(calls,['image','pixels','set true','set false'],'drawn once, shown, hidden');
+ const calls=[];const o=new G.GridOverlay({image:x=>{calls.push('image');return 1;},pixels:()=>calls.push('pixels'),set:(r,x)=>calls.push('set '+x.visible),drop(){calls.push('drop');}});o.tick(true);o.tick(true);o.tick(false);o.tick(false);
+ // (1.4.47) hidden, its layer is given back (800 x 480 of the renderer's shared pixel memory); shown again, a new one
+ assert.deepStrictEqual(calls,['image','pixels','set true','drop'],'drawn once, shown, given back');
+ o.tick(true);assert.deepStrictEqual(calls.slice(4),['image','pixels','set true'],'shown again: a new layer');
  // HUD lamps → Lane lines: On / Off
  p.selectTab(0);p.focus=p.keys().indexOf('hudLamps');p.activate();const it=p.itemOf('hudLaneLines');
  v.hudLaneLines='off';assert.strictEqual(p.value(it,p.config()),require(path.join(dir,'strings')).tr('Off'));v.hudLaneLines='on';assert.strictEqual(p.value(it,p.config()),require(path.join(dir,'strings')).tr('On'));

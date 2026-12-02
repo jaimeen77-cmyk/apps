@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.46 user guide
+# Cluster Redline 1.4.47 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -38,9 +38,9 @@ This guide goes through **every item** of the settings screen in menu order. The
 1. MGU Store → **Settings → Add source**: add the repository **`jaimeen77-cmyk/apps`**, branch **`main`**, and press **Check now**.
 2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
 3. Installed with it:
-   - the cluster renderer **`cluster-render` 0.4.0 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added;
+   - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.11.8**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.4.46** at the top right means it is done.
+4. Open the app: **v1.4.47** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -779,7 +779,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | Symptom | What to check |
 |---|---|
 | The app is not in the Store | the source `jaimeen77-cmyk/apps`, branch `main`, Check now, the internet |
-| No RPM screen on the cluster | App on; the current mode is Redline app in Drive-mode display; central display area Map view / Off; `cluster-render` 0.4.0+; the **Cluster now** line |
+| No RPM screen on the cluster | App on; the current mode is Redline app in Drive-mode display; central display area Map view / Off; `cluster-render` 0.4.2+; the **Cluster now** line |
 | The cluster's Redline goes with ACC on | the car turns the middle to its Assist view (6-5); change it in the car's settings |
 | Updated but nothing changed | the version at the top right; the other language edition not running |
 | Something is not where expected | Position / size → Save / Load → reset to defaults, then set it again; check the visible area with the HUD grid |

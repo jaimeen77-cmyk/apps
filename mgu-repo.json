@@ -49,7 +49,7 @@
       ],
       "requires": {
         "mgu-deploy": "0.7.17",
-        "cluster-render": "0.4.0",
+        "cluster-render": "0.4.2",
         "redline-lead": "0.11.8"
       },
       "build": {
@@ -126,7 +126,7 @@
       ],
       "requires": {
         "mgu-deploy": "0.7.17",
-        "cluster-render": "0.4.0",
+        "cluster-render": "0.4.2",
         "redline-lead": "0.11.8"
       },
       "build": {

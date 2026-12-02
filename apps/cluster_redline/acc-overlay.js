@@ -22,7 +22,8 @@ class AccOverlay {
         if (!l.visible) { this.client.set(l.ref, { visible: true }); l.visible = true; }
         return true;
     }
-    hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
+    // (1.4.47) given back when hidden: shown only while it is being placed
+    hide() { this.close(); }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
 module.exports = { AccOverlay, drawArea };
