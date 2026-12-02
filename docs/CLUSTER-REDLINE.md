@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.51 user guide
+# Cluster Redline 1.4.52 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.12.1**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.4.51** at the top right means it is done.
+4. Open the app: **v1.4.52** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -276,7 +276,10 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 
 ![Alert sounds](../screenshots/cluster_redline/manual/t0-sounds-en.jpg)
 
-Each warning has **On / Off (default) / Listen**. The sound is one of the car's own chimes, shown after `Sound:` (fixed).
+Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of the car's own chimes, its number shown after `Sound:`.
+
+- Some sounds are not heard in some cars, so **`<` `>` change the number.** Each press keeps the number at once and plays it (standing still); the last one shown is the warning's sound.
+- They step through the car's sound list when it gives one, else 0-255.
 
 | Warning | When it sounds |
 |---|---|

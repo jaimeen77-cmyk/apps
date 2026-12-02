@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.52 (alert sounds: pick the sound by number)
+
+- **Basic → HUD lamps → Alert sounds: `<` `>` on each warning change its sound** (the user: some sounds are not heard in some cars). Numbers only, no names; each press keeps the number at once and plays it once (standing still), so the last one shown is the warning's sound. They step through the car's sound list when it gives one, else 0-255. Listen plays it again.
+- Before, the alert sounds were fixed (only the greeting sounds could be changed).
+
 ## Cluster Redline 1.4.51 · redline-lead 0.12.1 (probe.txt says what the helper reads)
 
 - **QR log collection → probe.txt starts with the helper's own subscriptions** (the user: to tell from the file alone whether the lane lines and the side lanes work on another car; the ID6.5 car's probe.txt could not say). For each: whether the car offers it, how many values came and how long ago the last one: the front camera's objects (lane lines, cut-in, side lanes, headway), the lane lines, the radar's car ahead, the traffic light camera; then the position, ACC, parking radar and turn signal (Indicators) requests. Counts and ages only, no position.

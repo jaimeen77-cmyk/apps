@@ -104,7 +104,7 @@ function full(raw) {
     // (1.4.40, 1.4.41) the greetings' and the alerts' sounds: on / off (off by default) and the car's gong type value; the
     // alerts' sounds are the user's choice (2026-12-02) and have no - / +: a value saved before does not hold them
     const SOUND_IDS = { greetSoundHello: 16, greetSoundBye: 16, soundDoor: 42, soundBlind: 29, soundLightGo: 12, soundLeadGo: 12, soundCutin: 6, soundVru: 0, soundLane: 55, soundHeadway: 2 };
-    Object.keys(SOUND_IDS).forEach((k) => { out[k] = raw[k] === 'on' ? 'on' : 'off'; const v = raw[k + 'Id']; out[k + 'Id'] = /^greet/.test(k) && typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(255, Math.round(v)) : SOUND_IDS[k]; });
+    Object.keys(SOUND_IDS).forEach((k) => { out[k] = raw[k] === 'on' ? 'on' : 'off'; const v = raw[k + 'Id']; out[k + 'Id'] = typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(255, Math.round(v)) : SOUND_IDS[k]; });
     out.gongTestId = typeof raw.gongTestId === 'number' && isFinite(raw.gongTestId) ? Math.max(0, Math.min(255, Math.round(raw.gongTestId))) : 0;
     out.hudRoadAlerts = raw.hudRoadAlerts === 'off' ? 'off' : 'on';
     out.hudHideWaze = raw.hudHideWaze === 'always' || raw.hudHideWaze === 'off' ? raw.hudHideWaze : 'sport';
