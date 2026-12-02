@@ -87,7 +87,10 @@ const COLORS = { white: [232, 238, 246, 255], yellow: [255, 206, 58, 255], near:
 // the lane in the picture: 2.2 m, our car (drawn at 0.66 of its 1.9 m) about half of it, as the user's reference
 const PIC_LANE = 2.2;
 const F = 454, D = 20, EYE = 4.07, HZ = -26, NEAR_D = -3.2, FAR_D = 38, MARK = 0.1, CAR_D = -1.6;
-function project(d, y) { const q = d + D; return [W / 2 - F * y / q, HZ + F * EYE / q]; }
+// (1.4.46) W_WIDE: the picture with the lanes beside ours (the user); CX its middle, set by draw()
+const W_WIDE = 200;
+let CX = W / 2;
+function project(d, y) { const q = d + D; return [CX - F * y / q, HZ + F * EYE / q]; }
 const px2m = (px, d) => px * (d + D) / F;
 // (1.3.107) a road user ahead drawn to the scale of our own car, a little smaller (85 %, the user: right behind us it still
 // looked a little big): right behind us (gap 0) a car is just narrower than ours, and
@@ -97,7 +100,10 @@ const OWN_K = 0.66 * 0.85, GAP0_D = CAR_D + 4.7;   // our car: 0.66 of its real 
 const vehW = (m, d) => m * F / (CAR_D + D) * OWN_K * (GAP0_D + D) / (d + D);
 function draw(v, w, h) {
     const { ScaledCanvas } = require('./kit/canvas');
-    const cv = new ScaledCanvas(W, H, Math.min((w || W) / W, (h || H) / H)); cv.clear([0, 0, 0, 0]);
+    const PW = v.wide ? W_WIDE : W; CX = PW / 2;
+    const cv = new ScaledCanvas(PW, H, Math.min((w || PW) / PW, (h || H) / H)); cv.clear([0, 0, 0, 0]);
+    // (1.4.46, the user) the grid as far ahead as the road goes: its cross lines spaced out with the distance
+    const GRID_D = []; for (let d = -3, st = 2; d < FAR_D - 2; d += st, st = Math.min(7, st * 1.25)) GRID_D.push(d);
     // (1.3.97, the user's request) one lane of a fixed width with our car fitted in it: the lines never move or widen with
     // what the camera measures; a warning colours only the half of the lane on its side (and that side's line), and a
     // line the camera does not see is drawn where it would be (virtual), so the picture always looks the same
@@ -116,10 +122,17 @@ function draw(v, w, h) {
     const lv0 = v.levels || {}, lv = { left: v.left ? lv0.left : null, right: v.right ? lv0.right : null };
     const worst = ['over', 'near'].find((x) => lv.left === x || lv.right === x) || null;
     // the road: dark, a little beyond the lines, lighter near the car; the grid
+    // (1.4.46, the user) the lanes beside ours (v.wide): the same floor and grid as ours
+    const OUT = PIC_LANE * 1.5;
+    if (v.wide) [1, -1].forEach((sd) => { const a = () => sd * (OUT + 0.45), b = () => sd * PIC_LANE / 2, o0 = sd > 0 ? a : b, o1 = sd > 0 ? b : a;
+        strip(o0, o1, NEAR_D, FAR_D, [20, 24, 30, 230]); strip(o0, o1, NEAR_D, 8, [36, 41, 49, 120]);
+        GRID_D.forEach((d) => strip(o0, o1, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]));
+        const e0 = () => sd * OUT, e1 = () => sd * PIC_LANE / 2;
+        for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => e0(d) + (e1(d) - e0(d)) * t + px2m(0.25, d), (d) => e0(d) + (e1(d) - e0(d)) * t - px2m(0.25, d), NEAR_D, FAR_D, [120, 140, 160, 26]); } });
     strip((d) => fl(d) + 0.45, (d) => fr(d) - 0.45, NEAR_D, FAR_D, [20, 24, 30, 230]);
     strip((d) => fl(d) + 0.45, (d) => fr(d) - 0.45, NEAR_D, 8, [36, 41, 49, 120]);
-    for (let d = -3; d <= 9; d += 2) strip((x) => fl(x) + 0.5, (x) => fr(x) - 0.5, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]);
-    for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => fl(d) + (fr(d) - fl(d)) * t + px2m(0.25, d), (d) => fl(d) + (fr(d) - fl(d)) * t - px2m(0.25, d), NEAR_D, 9, [120, 140, 160, 26]); }
+    GRID_D.forEach((d) => strip((x) => fl(x) + 0.5, (x) => fr(x) - 0.5, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]));
+    for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => fl(d) + (fr(d) - fl(d)) * t + px2m(0.25, d), (d) => fl(d) + (fr(d) - fl(d)) * t - px2m(0.25, d), NEAR_D, FAR_D, [120, 140, 160, 26]); }
     // the warned half of the lane: from the middle to the line, in the warning's colour
     const tint = (side, lvl) => { if (!lvl || lvl === 'ok') return; const c = COLORS[lvl], a = lvl === 'over' ? 92 : lvl === 'near' ? 78 : 46, mid = (d) => (fl(d) + fr(d)) / 2;
         strip(side > 0 ? fl : mid, side > 0 ? mid : fr, NEAR_D, FAR_D, [c[0], c[1], c[2], a]); };
@@ -130,6 +143,7 @@ function draw(v, w, h) {
         // painted row by row on the pixels (no bands, no seams): each screen row is one distance ahead
         const c = cv.canvas, k = cv.k, px = c && c.d, mid = (d) => (fl(d) + fr(d)) / 2;
         const sides = [[fl, mid, SURF[lv.left && lv.left !== 'ok' ? lv.left : 'ok']], [mid, fr, SURF[lv.right && lv.right !== 'ok' ? lv.right : 'ok']]];
+        if (v.wide) sides.push([() => OUT + 0.45, fl, SURF.ok], [fr, () => -OUT - 0.45, SURF.ok]);   // (1.4.46) the lanes beside ours lit too
         const yNear = project(NEAR_D, 0)[1], yFar = project(FAR_D, 0)[1];
         if (px) for (let py = Math.max(0, Math.floor(yFar * k)); py < Math.min(c.h, Math.ceil(yNear * k)); py++) {
             const y = (py + 0.5) / k, d = F * EYE / (y - HZ) - D; if (d < NEAR_D || d > FAR_D) continue;
@@ -159,6 +173,7 @@ function draw(v, w, h) {
         })));
     };
     mark(L, lv.left); mark(R, lv.right);
+    if (v.wide) { const dim = (y) => ({ type: 'dashed', color: 'white', y }); fade = 0.55; mark(dim(OUT)); mark(dim(-OUT)); fade = 1; }
     // the car in the middle, over the lines (a line it is on goes under it)
     fade = 1;   // the cars at full strength
     // (1.3.100) a cut-in or a pedestrian / cyclist (road-alerts.js): that road user at its place (its side scaled to the
@@ -171,7 +186,7 @@ function draw(v, w, h) {
         art1.paint(cv, nm, ax - aw / 2, ay - ah, aw, ah);
         const col = A0.level === 'red' ? '#ff343a' : '#ff9a1f';
         if (A0.dir) { const sx = ax + (A0.dir > 0 ? -1 : 1) * (aw / 2 + 3), tx = sx + (A0.dir > 0 ? 1 : -1) * 0; cv.triangle(A0.dir > 0 ? [[sx + 4, ay - ah / 2], [sx - 2, ay - ah / 2 - 4], [sx - 2, ay - ah / 2 + 4]] : [[sx - 4, ay - ah / 2], [sx + 2, ay - ah / 2 - 4], [sx + 2, ay - ah / 2 + 4]], col); }
-        const lx0 = A0.y < 0 ? 0.5 : W - 0.5, al = A0.y < 0 ? 'left' : 'right'; const label = require('./strings').tr(A0.label === 'Cut-in' ? 'Cut-in (short)' : A0.label); cv.text(label, lx0, 13, 15, col, { font: 'bold', align: al, literal: true }); cv.text(Math.round(A0.x) + ' m', lx0, 27, 15, col, { font: 'bold', align: al, literal: true });   // (1.4.17, the user) much larger, the two close together at the edge
+        const lx0 = A0.y < 0 ? 0.5 : PW - 0.5, al = A0.y < 0 ? 'left' : 'right'; const label = require('./strings').tr(A0.label === 'Cut-in' ? 'Cut-in (short)' : A0.label); cv.text(label, lx0, 13, 15, col, { font: 'bold', align: al, literal: true }); cv.text(Math.round(A0.x) + ' m', lx0, 27, 15, col, { font: 'bold', align: al, literal: true });   // (1.4.17, the user) much larger, the two close together at the edge
     }
     // (1.3.87) the car ahead in our lane at its distance (its rear: our front + the gap; camera metres from the windscreen)
     if (v.lead && typeof v.lead.gap === 'number') {
@@ -185,16 +200,27 @@ function draw(v, w, h) {
         art0.paint(cv, name, lx - lw / 2, ly - lh, lw, lh);
         // the numbers in the picture's empty top right corner (the road is narrow there), small
         const col = L0.go ? '#3ddc6a' : L0.level === 'red' ? '#ff343a' : L0.level === 'amber' ? '#ff9a1f' : '#3ec8f5';
-        if (!v.alert) cv.text(Math.round(L0.gap) + ' m', W - 0.5, 14, 17, '#e6edf5', { font: 'bold', align: 'right', literal: true });
-        if (L0.closing && !v.alert) cv.text((L0.closing > 0 ? '+' : '') + Math.round(L0.closing) + ' km/h', W - 0.5, 28, 13, col, { font: 'bold', align: 'right', literal: true });
+        if (!v.alert) cv.text(Math.round(L0.gap) + ' m', PW - 0.5, 14, 17, '#e6edf5', { font: 'bold', align: 'right', literal: true });
+        if (L0.closing && !v.alert) cv.text((L0.closing > 0 ? '+' : '') + Math.round(L0.closing) + ' km/h', PW - 0.5, 28, 13, col, { font: 'bold', align: 'right', literal: true });
         if (L0.go) { cv.triangle([[lx - 4, ly - lh - 1], [lx + 4, ly - lh - 1], [lx, ly - lh - 6]], '#3ddc6a'); cv.text(require('./strings').tr('Moving off'), 0.5, 14, 17, '#3ddc6a', { font: 'bold', literal: true }); }
+    }
+    // (1.4.46, the user) the road users in the lanes beside ours, as the front camera sees them (no distance: only the car
+    // ahead in ours has one); a car in the blind spot beside us at 90 % of our car, its shadow amber (a car there) or red
+    // (the warning), as the blind spot signs
+    if (v.wide) {
+        const art2 = require('./hud-art'), cw0 = 1.9 * F / (CAR_D + D) * 0.66;
+        const put = (d, y, type, glow, beside) => { const T = { 2: ['motorbike', 0.8], 4: ['truck', 2.5] }[type] || ['car', 1.85], nm = 'veh/' + T[0], sz = art2.size(nm), [px, py] = project(d, y), aw = beside ? cw0 * 0.9 : vehW(T[1], d), ah = aw * sz.h / sz.w;
+            if (glow) [[1.7, 40], [1.45, 70], [1.25, 110], [1.08, 170]].forEach(([k0, a0]) => cv.roundRect(px - aw * k0 / 2, py - ah * 0.3 - (k0 - 1) * aw * 0.3, aw * k0, ah * 0.4 + (k0 - 1) * aw * 0.6, aw * 0.25 * k0, glow.concat([a0])));
+            art2.paint(cv, nm, px - aw / 2, py - ah + (beside ? 2 : 0), aw, ah); };
+        (v.others || []).filter((o) => o && typeof o.x === 'number' && typeof o.y === 'number').sort((a, b) => b.x - a.x).forEach((o) => put(Math.min(FAR_D - 2, CAR_D + 4.7 + o.x), o.y > 0 ? PIC_LANE : -PIC_LANE, o.type, null, false));
+        ['left', 'right'].forEach((sd) => { const b = v.blind && v.blind[sd]; if (b) put(CAR_D, sd === 'left' ? PIC_LANE : -PIC_LANE, 3, b === 2 ? [255, 52, 58] : [255, 154, 31], true); });
     }
     // (1.3.80) the car cut from the user's reference picture (hud-art.js), its shadow included
     const [, by] = project(CAR_D, 0), cw = 1.9 * F / (CAR_D + D) * 0.66, art = require('./hud-art'), OWN = art.size('veh/own') ? 'veh/own' : 'car', sz = art.size(OWN), ch = cw * sz.h / sz.w;   // (1.3.87) our car: the user's own, seen from behind
-    art.paint(cv, OWN, W / 2 - cw / 2, by - ch + 2, cw, ch);
+    art.paint(cv, OWN, CX - cw / 2, by - ch + 2, cw, ch);
     // (1.4.20, the user) our car's turn signal: its rear lamp on that side lit amber, in the car's own flash (turn-signal.js
     // lit), both with the hazards; a glow round it and out past the car's side so it reads at the HUD's small size
-    const t = v.turn, x0 = W / 2 - cw / 2, ly = by - ch + 2 + ch * 0.62;
+    const t = v.turn, x0 = CX - cw / 2, ly = by - ch + 2 + ch * 0.62;
     if (t && t.lit && t.indicator !== 'off') ['left', 'right'].filter((sd) => t.indicator === sd || t.indicator === 'both').forEach((sd) => {
         const k = sd === 'left' ? -1 : 1, lx = x0 + cw * (sd === 'left' ? 0.19 : 0.81), lw = cw * 0.2, lh = ch * 0.1;
         [[3.2, 2.6, 40], [2.2, 1.9, 70], [1.5, 1.4, 120]].forEach(([kw, kh, a0]) => cv.roundRect(lx + k * lw * (kw - 1) * 0.3 - lw * kw / 2, ly - lh * kh / 2, lw * kw, lh * kh, lh * kh / 2, [255, 154, 31, a0]));
@@ -209,6 +235,8 @@ class LaneOverlay {
     tick(value, cfg, preview, turn) {
         const surface = cfg.hudLaneSurface === 'green' ? 'green' : 'dark';
         let v = preview ? { left: { y: 1.7, type: 'dashed', color: 'white', margin: 0.75 }, right: { y: -1.05, type: 'solid', color: 'white', margin: 0.1 }, levels: { left: 'ok', right: 'near' }, lead: { gap: 22, level: 'ok', closing: -3, type: 3 } } : value;
+        // (1.4.46) the preview with the lanes beside ours when they are on: a car ahead on the left, one beside us on the right
+        if (preview && v && cfg.hudLaneLines === 'on' && cfg.hudLaneSides === 'on') v = Object.assign({}, v, { wide: true, others: [{ x: 14, y: 3.4, type: 3 }], blind: { left: 0, right: 1 } });
         if (!v || (cfg.hudLaneLines !== 'on' && !preview)) { this.hide(); return false; }
         const g = require('./display-config').laneRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
@@ -217,7 +245,8 @@ class LaneOverlay {
         v = Object.assign({}, v, { surface, turn: tn });
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;
         const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir] : null;
-        const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '']);
+        const sd = v.wide ? [(v.others || []).map((o) => [Math.round(o.x), o.y > 0 ? 1 : -1, o.type]), v.blind ? [v.blind.left, v.blind.right] : null] : null;   // (1.4.46) the side lanes, to the metre
+        const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd]);
         if (l.key !== key) { const im = draw(v, r.w, r.h), px = Buffer.alloc(r.w * r.h * 4);
             for (let y = 0; y < Math.min(r.h, im.h); y++) Buffer.from(im.d.buffer, im.d.byteOffset + y * im.w * 4, Math.min(r.w, im.w) * 4).copy(px, y * r.w * 4);
             this.client.pixels(l.ref, null, px); l.key = key; }
@@ -228,4 +257,4 @@ class LaneOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { vehW, OWN_K, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };
+module.exports = { W_WIDE, vehW, OWN_K, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };

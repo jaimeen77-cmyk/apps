@@ -600,6 +600,7 @@ function start(ctx) {
             accOverlay.tick(config, D.previewShows(pv, config.hudYieldAcc !== 'off', (p) => p === 'Acc'));
             const lightOn = live && config.appEnabled && config.hudTrafficLight !== 'off';
             laneLines.sync(lanesOn || lightOn);
+            const sidesOn = lanesOn && config.hudLaneSides === 'on';
             const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
             // (1.3.100) a cut-in or a pedestrian / cyclist on the lane picture (road-alerts.js), from the same helper messages
             const roadOn = lanesOn && config.hudRoadAlerts !== 'off';
@@ -623,13 +624,18 @@ function start(ctx) {
             { const wv = live && config.appEnabled ? weatherHud.view(at, config.hudWeather, auxNow && auxNow.outside) : null;
               weatherOverlay.tick(wv && !accOver(D.weatherRect(config)) ? wv : null, config, D.previewShows(pv, config.hudWeather !== 'off', (p) => p === 'Weather')); }
             pdcOverlay.tick(pdcView, config, D.previewShows(pv, config.hudPdc === 'on', (p) => p === 'Pdc'));
-            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'), controller.turn);
+            // (1.4.46, the user) the lanes beside ours: the front camera's road users there, and the blind spot (amber a car, red the warning)
+            const sides = sidesOn ? (() => { const m = laneLines.helper && laneLines.helper.last, cam = m && m.cam, bs = blindSpot.read(at), dir = controller.turn && controller.turn.indicator;
+                const lvl = (sd) => !bs || !bs[sd] ? 0 : bs[sd] === 2 || dir === sd || dir === 'both' ? 2 : 1;
+                const others = cam && Array.isArray(cam.objects) ? cam.objects.filter((o) => o && [2, 3, 4, 5, 6].indexOf(o.type) >= 0 && o.x > 2 && o.x < 40 && Math.abs(o.y) >= 1.6 && Math.abs(o.y) <= 5.5).slice(0, 8).map((o) => ({ x: o.x, y: o.y, type: o.type })) : [];
+                return { wide: true, others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
+            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'Headway' && config.hudLaneLines === 'on'), controller.turn);
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
             // engine runs; signs beside the turn arrows (blind-spot-overlay.js).
             const engineRuns = controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500;
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';
-            blindSpot.tick(at, blindOn && engineRuns);
+            blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);   // (1.4.46) also for the lane picture's side lanes
             blindSpotOverlay.tick(config, blindOn && !underPdc([D.blindRect(config, 'left'), D.blindRect(config, 'right')]) ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, D.previewShows(pv, config.hudTurnBlindSpot === 'on', (p) => /^Blind/.test(p) || blindOn && /^Turn/.test(p)));
             driverGreeting.setHybrid(config.engineProfile === 'hybrid');
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off');
@@ -643,7 +649,7 @@ function start(ctx) {
             // while moving (3 km/h+), the blind spot red (as its picture: a car there and the turn signal towards it, or the
             // mirror flashing), a cut-in, a pedestrian / cyclist, over the lane line (red), the green light's Go, the lead car
             // moving off, and the headway under 0.5 s while closing in (1 km/h+; stricter than its red: 1.0 s at 5 km/h+)
-            { const bs = blindOn ? blindSpot.read(at) : null, dir = controller.turn && controller.turn.indicator, red = (side) => !!bs && (bs[side] === 2 || bs[side] === 1 && (dir === side || dir === 'both'));
+            { const bs = blindOn || sidesOn ? blindSpot.read(at) : null, dir = controller.turn && controller.turn.indicator, red = (side) => !!bs && (bs[side] === 2 || bs[side] === 1 && (dir === side || dir === 'both'));
               const lv = lanesNow && lanesNow.levels, hw = leadNow && headwayOn && typeof leadNow.headway === 'number' && leadNow.headway < 0.5 && typeof leadNow.closing === 'number' && leadNow.closing <= -1;
               soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye),
                   door: live && config.appEnabled && doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3,
