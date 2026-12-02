@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.46 (the lane picture's side lanes)
+
+- **New: side lanes on the lane picture** (the user; Basic → HUD lamps → Lane lines → **Off / On / Side lanes**: Side lanes is chosen once the lane lines are on, dimmed while off; pressed again it goes off; off by default).
+  - The picture gets the lanes either side of ours, with the same floor and grid (lime green too when the lane colour is lime green); it is wider (200 against 112 at 100 %) round the same middle.
+  - The road users the front camera sees in those lanes (cars, trucks, motorbikes) at their distance, in their own colours; only the car ahead in our lane has its distance.
+  - A car in the blind spot (the mirror lamps, as the blind spot signs read them) beside us at 90 % of our car's size, its shadow amber (a car there) or red (the warning, or a car there with the turn signal on that side).
+  - The blind spot sound (Alert sounds → Blind spot) also with the side lanes on, even with the HUD blind spot signs off; the Alert sounds screen says so.
+- **The lane picture's grid now reaches as far ahead as the road** (it stopped 9 m ahead), with or without the side lanes.
+- Test: `lane-sides`.
+
 ## Cluster Redline 1.4.45 (the HUD parking radar; redline-lead 0.11.8)
 
 - **New: parking radar on the HUD** (the user; Basic → HUD lamps → **Parking radar**, off by default). The car from above with its parking sensors round it, as in the mock-up the user chose (2026-12-02):

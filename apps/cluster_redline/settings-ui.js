@@ -83,7 +83,7 @@ const TURN_STYLE_LABELS={arrow:'Default arrow',chevron3:'<<<  >>>',chevron:'<  >
 const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','hudRlLayouts','clusterRlLayouts','navTextColor','bcHmi','bcPages','bcHudPages','bcStart',
  // (1.3.106) the options added since that a favourite left out: drive-mode display, BC follow, lane lines, the 3D icons, the
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
- 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','calmTone','greetHello','greetBye','myPicIds'].concat(DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
+ 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneSurface','hudLaneSides','hudLaneSensitivity','navArrowStyle','calmTone','greetHello','greetBye','myPicIds'].concat(DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
@@ -150,7 +150,7 @@ function vector(cv,x,y,s){
 }
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();}
- config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSides','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -727,7 +727,9 @@ class SettingsPage{
  drawLaneLines(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.laneLines,f=v=>v===null||v===undefined?'-':String(v);
   cv.text(tr('Lane lines'),100,126,32,'#ef4050',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*366,146,352,64,()=>set('hudLaneLines',o[0]),cfg.hudLaneLines===o[0],'lanes-'+o[0]));
+  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*242,146,230,64,()=>set('hudLaneLines',o[0]),cfg.hudLaneLines===o[0],'lanes-'+o[0]));
+  // (1.4.46, the user) the lanes beside ours: chosen once the lane lines are on (dimmed while off); pressed again it goes off
+  {const on=cfg.hudLaneLines==='on',sides=cfg.hudLaneSides==='on';this.button(cv,local,tr('Side lanes'),568,146,230,64,()=>{if(on)set('hudLaneSides',sides?'off':'on');},on&&sides,'lanes-sides');if(!on)cv.roundRect(568,146,230,64,6,[0,0,0,140]);}
   // the lane's surface (1.3.85): the dark road, or lit green like the reference
   cv.text(tr('Lane colour'),830,190,22,'#8d97a4',{literal:true});
   [['dark','Default'],['green','Lime green']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1000+i*266,146,254,64,()=>set('hudLaneSurface',o[0]),cfg.hudLaneSurface===o[0],'lanesurface-'+o[0]));
@@ -1014,7 +1016,7 @@ class SettingsPage{
   const name=v=>{const s=snd.find(x=>x[0]===v);return s?s[1]:String(v);};
   ALERT_SOUNDS.forEach(([key,label],i)=>{const x=i<4?84:816,y=146+(i%4)*72,on=cfg[key]==='on',id=typeof cfg[key+'Id']==='number'?cfg[key+'Id']:16;
    // (the door and the headway: when, in a small third line)
-   const note=key==='soundDoor'?tr('every 5 s while driving with a door open'):key==='soundHeadway'?tr('under 0.5 s and closing in (stricter than the red)'):'';
+   const note=key==='soundBlind'?tr('Also with side lanes on (blind spot signs off)'):key==='soundDoor'?tr('every 5 s while driving with a door open'):key==='soundHeadway'?tr('under 0.5 s and closing in (stricter than the red)'):'';
    cv.text(tr(label),x+16,y+(note?22:28),note?18:19,'#f3f5f7',{literal:true});cv.text(tr('Sound')+': '+name(id),x+16,y+(note?41:54),note?13:15,on?'#ffad45':'#7f8b9a',{literal:true});
    if(note)cv.text(note,x+16,y+58,12,'#91a1b6',{literal:true});
    [['on','On'],['off','Off']].forEach((o,j)=>this.button(cv,local,tr(o[1]),x+300+j*134,y,124,60,()=>set(key,o[0]),(on?'on':'off')===o[0],key+'-'+o[0]));
