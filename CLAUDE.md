@@ -11,7 +11,7 @@
 요점:
 
 - 사용자에게는 한국어로 답합니다. 새 기능은 시안(그림)을 먼저 보여 줍니다. 차가 무엇을 보내는지 모르면 값 확인 버전을 먼저 만듭니다.
-- `claude/hud-animation-move-size-bug-xds3lo`에 커밋하고 푸시합니다. **main 병합은 사용자가 "병합" 또는 "배포"라고 말할 때만** 합니다. PR과 병합은 `gh api` REST로 합니다.
+- 세션이 정해 준 개발 브랜치(예: `claude/hud-animation-move-size-bug-xds3lo`, `ccr-6d4b7b1c-u4rdw4`)에 커밋하고 푸시합니다. **main 병합은 사용자가 "병합" 또는 "배포"라고 말할 때만** 합니다. PR과 병합은 `gh api` REST로 합니다.
 - 앱이 바뀌면 앱 버전을 올리고 CHANGELOG를 씁니다. 도우미가 바뀌면 도우미 버전과 앱의 `requires`를 같이 올립니다(`tests/store.test.js`가 확인합니다).
 - app.json의 `signals`에 인터페이스를 추가한 뒤에는 `python3 tools/store-template-signals.py cluster_redline`을 실행합니다. 이 환경에는 SDK가 없습니다.
 - 커밋하거나 푸시하기 전에 `tools/dev-test.sh`로 테스트를 돌립니다.
