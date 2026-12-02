@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.47 user guide
+# Cluster Redline 1.4.48 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.11.8**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.4.47** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.11.9**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.4.48** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -259,6 +259,7 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 | ![Arrow](../screenshots/cluster_redline/manual/hud-turn-arrow-en.jpg) | ![<<< >>>](../screenshots/cluster_redline/manual/hud-turn-chevron3-en.jpg) | ![< >](../screenshots/cluster_redline/manual/hud-turn-chevron-en.jpg) |
 
 - **Turn signal input** line (bottom right): what the car's light module (`de.bmw.body.Light`) sent, the direction and where it is drawn (Redline HUD / overlay). Cars without it show `not installed (reinstall from the Store)`, `subscription error`, `no value from the car yet` or the raw value. Send a photo of it when the arrows do not show on another body.
+- **Cars whose indicator fields send nothing** (1.4.48, e.g. an ID6.5 5 Series with an ID7 head unit): the direction comes from the **stalk**. A tap flashes three times as the car does; a latched stalk until it comes back. The line then says `from the stalk` with its value. The hazard button is not on the stalk, so hazards do not show this way.
 - Places: HUD features → both / left / right turn signals, both / left / right blind spot signs.
 
 #### Door-open warning

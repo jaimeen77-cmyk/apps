@@ -107,6 +107,8 @@ const KO={
  'While it shows, the HUD parts under it are hidden. It needs the lead-car helper 0.11.8 (Store).':'떠 있는 동안 그 아래의 HUD 요소는 숨겨집니다. 앞차 도우미 0.11.8이 필요합니다(스토어).',
  // (1.4.46) the lane picture's side lanes
  'Side lanes':'옆 차선','Also with side lanes on (blind spot signs off)':'옆 차선 켜짐이면 측후방 표시 꺼도 울림',
+ // (1.4.48) the turn signal from the stalk
+ 'Stalk':'레버','from the stalk':'레버로 판단','indicator fields send nothing':'깜빡이 값이 오지 않는 차',
 };
 function language(){return getLanguage();}
 function tr(value){return getLanguage()==='ko'&&Object.prototype.hasOwnProperty.call(KO,value)?KO[value]:t(value);}

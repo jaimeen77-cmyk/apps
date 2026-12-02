@@ -39,7 +39,7 @@ function demand(base,mode){
  // HUD turn signals: the light module's two indicator fields, whenever the arrows are switched on (they show with
  // the stock HUD too, so no RPM face or navigation is needed).
  const turnSignals=enabled&&cfg.hudTurnSignals==='on'&&!cfg.hudTurnHidden;
- if(turnSignals){add('de.bmw.body.Light','StatusFunctionsIndicators');add('de.bmw.body.Light','StatusFunctionsIndicators2');}
+ if(turnSignals){add('de.bmw.body.Light','StatusFunctionsIndicators');add('de.bmw.body.Light','StatusFunctionsIndicators2');add('de.bmw.body.Light','IndicatorSteeringColumn');}   // (1.4.48) the stalk too
  // Vehicle alerts: the car's route events (speeding, school zones, speed cameras) by query, whenever they are on.
  const carAlerts=enabled&&cfg.hudCarAlerts!=='off'&&!cfg.hudCarAlertHidden;
  // Speeding and children signs: the vehicle speed and the camera's sign recognition (traffic-signs.js);

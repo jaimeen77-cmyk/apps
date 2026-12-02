@@ -1,0 +1,29 @@
+'use strict';
+// 1.4.48 (another user's ID6.5 5 Series with an ID7 head unit): the HUD turn signal from the left stalk while the
+// indicator fields send nothing; redline-lead 0.11.9 records the turn signal changes in order and looks for the
+// camera's other weather service.
+const assert=require('assert'),path=require('path'),fs=require('fs');
+const root=path.join(__dirname,'../../apps/cluster_redline');
+const {TurnSignal,stalkDirection,TAP_MS}=require(root+'/turn-signal');
+assert.deepStrictEqual([0,1,2,4,8,64,65,68,5].map(stalkDirection),['off','left','left','right','right','off','left','right','both']);
+// a tap: three flashes after the stalk comes back; latched: until it comes back
+{const t=new TurnSignal();t.sampleStalk({operationColumnStalks:1},1000);assert.strictEqual(t.read(1100).indicator,'left');t.sampleStalk({operationColumnStalks:0},1200);
+ assert.strictEqual(t.read(1000+TAP_MS-100).indicator,'left','a tap: three flashes');assert.strictEqual(t.read(1000+TAP_MS+100).indicator,'off');
+ t.sampleStalk({operationColumnStalks:8},5000);assert.strictEqual(t.read(12000).indicator,'right','latched: until it comes back');t.sampleStalk({operationColumnStalks:0},12100);assert.strictEqual(t.read(12200).indicator,'off');
+ t.sampleStalk({operationColumnStalks:64},13000);assert.strictEqual(t.read(13100).indicator,'off','the BC button is not a turn signal');
+ const r=t.read(5000+100);assert(r.lit,'flashing from the stalk press');}
+// with the indicator fields coming (the user's car) the stalk is not used
+{const t=new TurnSignal();t.sample({controlIndicateDirection:0,activeFunctionIndicateDirection:0},0);t.sampleStalk({operationColumnStalks:1},100);assert.strictEqual(t.read(200).indicator,'off');}
+// the worker subscribes the stalk with the light module's fields; the screen says where the direction came from
+{const w=fs.readFileSync(root+'/worker.js','utf8');assert(w.includes('IndicatorSteeringColumn: (v) => turnSignal.sampleStalk(v, mono()),')&&w.includes('cfg.fields.IndicatorSteeringColumn'));
+ assert(fs.readFileSync(root+'/settings-ui.js','utf8').includes("tr('from the stalk')"));}
+// the helper's explore: the weather service looked for, the turn signal changes in order
+{const {Explore}=require('../../native/redline-lead/explore');const os=require('os');const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'stalk-'));
+ const cat={interfaces:[{name:'de.bmw.body.Light',serviceId:0x5532,version:{major:1},instances:{'1':1},fields:{Indicators:{event:{id:0x8001,groups:[1]}},IndicatorSteeringColumn:{event:{id:0x8005,groups:[5]}},LampExterior:{event:{id:0x8002,groups:[2]}}}},
+  {name:'de.bmw.environmentalmodel.environmentalconditions.BlockageAndWeatherFrontCameraMain',serviceId:0xd103,version:{major:1},instances:{'1':1},events:{blockageAndWeatherFrontcameraMain:{id:0x8001,groups:[1]}}}]};
+ fs.writeFileSync(path.join(tmp,'cat.json'),JSON.stringify(cat));const e=new Explore(path.join(tmp,'cat.json'),path.join(tmp,'none'));const sp=e.start();
+ assert(sp.includes('0xd103:1:1:1:0x8001'),'the weather service: '+sp.join(' '));assert(sp.includes('0x5532:1:1:1:0x8001:f')&&sp.includes('0x5532:1:1:5:0x8005:f'));
+ e.line('ev 0x5532 0x8005 00',1000);e.line('ev 0x5532 0x8005 01',1500);e.line('ev 0x5532 0x8001 0101020001',1600);e.line('ev 0x5532 0x8002 aa',1700);e.line('ev 0x5532 0x8002 bb',1800);e.line('ev 0x5532 0x8005 01',1900);e.line('ev 0x5532 0x8005 00',2500);
+ const txt=e.text();assert(/turn signal changes in order/.test(txt));assert(/\+0\.50s IndicatorSteeringColumn 01/.test(txt)&&/\+0\.60s Indicators 0101020001/.test(txt)&&/\+1\.50s IndicatorSteeringColumn 00/.test(txt),txt.slice(txt.indexOf('## turn')));
+ assert(!/LampExterior aa/.test(txt.slice(txt.indexOf('## turn'))),'only the turn signal members');}
+console.log('turn stalk ok');
