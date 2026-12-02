@@ -56,10 +56,16 @@ function unchanged(raw) {
     }
     return keys.length - added === Object.keys(snap).length;
 }
+// (1.4.44, CPU) settings are read, never changed, once made: a result handed back is used as it is, and a copy that
+// still matches its snapshot is taken as it is (no new copy). With 500+ keys each copy and check cost ~0.1-0.2 ms
+// on the host, five a frame (the outputs, both displays' controllers and their policies): about 1 ms a frame.
+const RESULTS = new WeakSet();
 function settings(raw) {
-    if (raw && raw[NORMALISED] && unchanged(raw)) return Object.assign({}, raw);
+    if (raw && typeof raw === 'object' && RESULTS.has(raw)) return raw;
+    if (raw && raw[NORMALISED] && unchanged(raw)) { RESULTS.add(raw); return raw; }
     const out = full(raw);
     out[NORMALISED] = Object.assign({}, out);
+    RESULTS.add(out);
     return out;
 }
 function full(raw) {

@@ -114,7 +114,12 @@ class Outputs {
             // ...or steps it aside for Waze / the stock map
             const bcYield=name==='cluster'&&bcNow&&cfg.bcCluster==='yield';
             const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield;
-            states[name] = out.tick(now, Object.assign({}, local, { displayMode: pv||bcShow||D.allOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode)||nav?'all':'sport', displayTarget: name === 'hud' ? 'hud' : 'map', hudExclusive: name === 'hud' && (cfg.hudHideWaze === 'always' || cfg.hudHideWaze !== 'off' && D.sportMode(this.policy.mode)), appEnabled: cfg.appEnabled && selected === 'redline' && !blocked }));
+            const ov = { displayMode: pv||bcShow||D.allOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode)||nav?'all':'sport', displayTarget: name === 'hud' ? 'hud' : 'map', hudExclusive: name === 'hud' && (cfg.hudHideWaze === 'always' || cfg.hudHideWaze !== 'off' && D.sportMode(this.policy.mode)), appEnabled: cfg.appEnabled && selected === 'redline' && !blocked };
+            // (1.4.44, CPU) the display's settings with these four: the same object while they and the settings are the
+            // same (a copy of 500+ keys, and its check, was ~0.3 ms a frame on the host)
+            const memo = this.displayCfg || (this.displayCfg = {}), m = memo[name];
+            const arg = m && m.local === local && m.displayMode === ov.displayMode && m.hudExclusive === ov.hudExclusive && m.appEnabled === ov.appEnabled ? m.arg : (memo[name] = Object.assign({ local, arg: Object.assign({}, local, ov) }, ov)).arg;
+            states[name] = out.tick(now, arg);
             if (selected === 'stock' && cfg.appEnabled) states[name].reason = 'stock';
             else if(greeting && cfg.appEnabled)states[name].reason='greeting';
             else if(bcYield && cfg.appEnabled)states[name].reason='bc_yield';
