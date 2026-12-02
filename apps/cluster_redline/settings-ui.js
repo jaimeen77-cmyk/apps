@@ -576,7 +576,7 @@ class SettingsPage{
   let a=null;try{a=JSON.parse(s.aux||'null');}catch(e){}
   const design=s.design&&/^rl-/.test(s.design)?tr(RL.NAMES[s.design.slice(3)]||s.design):s.design==='own'?tr(s.alert==='circle'?JAM['jam-circle']:JAM['jam-bar']):'';
   if(a&&a.mode==='off')return design+' / '+tr('No auxiliary information');
-  const items=a&&Array.isArray(a.items)?a.items.map(id=>t(D.LABELS[id]||id)).join(' · '):'';
+  const items=a&&Array.isArray(a.items)?a.items.map(id=>tr(D.LABELS[id]||id)).join(' · '):'';
   return [design,items].filter(Boolean).join(' / ')+(s.layout&&Object.keys(s.layout).length?' · '+tr('own position'):'')||tr('Redline cluster');
  }
  drawBc(cv,cfg,targets){

@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.44 (CPU check after 1.4.19-1.4.43)
+
+The user: many updates since; check them and make it faster. Measured with the real worker loop (stub painters, 3 000 frames at 20 Hz on the host) and the HUD painters, against 1.4.18.
+
+- **Fix: the settings were copied and checked again five times every frame** (the outputs, then each display's controller and its policy). With 517 settings (467 in 1.4.18) each copy and check took 0.1-0.2 ms, so the loop had grown from 1.6 ms (1.4.18) to **2.0 ms a frame**. Now:
+  - settings already normalised are used as they are, not copied again (they are only read);
+  - each display's settings with its four output values (mode, target, hiding Waze, on / off) are kept while nothing changes, instead of a new 500-key copy every frame.
+  - Result: **0.33 ms a frame** (features off and on alike), about a sixth of before and lower than 1.4.18. A setting changed is still normalised in full the next frame.
+- **Checked, unchanged:** the HUD layouts draw as in 1.4.18 (function totals within a few %); heap growth the same.
+- **Fix: BC mode screens' summary showed "Clock" in English** (Korean: 애니메이션 / Clock): its auxiliary names used the kit's words, not the app's.
+- Test: `settings-cpu`.
+
 ## Cluster Redline 1.4.43 · redline-lead 0.11.7 (finding the turn signal on other cars)
 
 - **Another user's G60 5 Series: no HUD turn signals.** Its turn signal screen says the light module (`de.bmw.body.Light`) is offered to the app, but no value came on `StatusFunctionsIndicators` / `StatusFunctionsIndicators2`, the fields the user's G20 sends. That car seems to send the turn signal elsewhere.
