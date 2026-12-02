@@ -13,11 +13,20 @@ assert.deepStrictEqual([0,1,2,4,8,64,65,68,5].map(stalkDirection),['off','right'
  t.sampleStalk({operationColumnStalks:2},5000);assert.strictEqual(t.read(12000).indicator,'right','latched: until it comes back');t.sampleStalk({operationColumnStalks:0},12100);assert.strictEqual(t.read(12200).indicator,'off');
  t.sampleStalk({operationColumnStalks:64},13000);assert.strictEqual(t.read(13100).indicator,'off','the BC button is not a turn signal');
  const r=t.read(5000+100);assert(r.lit,'flashing from the stalk press');}
+// (1.4.50, helper 0.12.0) the helper's Indicators first: the hazards too; the stalk when the helper sends none
+{const {helperDirection}=require(root+'/turn-signal');assert.deepStrictEqual(['0000000001','0101020001','0102000002','0103010001','zz',null].map(helperDirection),['off','left','right','both',null,null]);
+ const t=new TurnSignal();t.sampleStalk({operationColumnStalks:2},0);assert.strictEqual(t.read(10).indicator,'right','the stalk alone');
+ t.sampleHelper('0101020001',20);assert.strictEqual(t.read(30).indicator,'left','the helper over the stalk');
+ t.sampleHelper('0103020001',40);assert.strictEqual(t.read(50).indicator,'both','the hazards');
+ t.sampleHelper('0000000001',60);t.sampleStalk({operationColumnStalks:0},61);assert.strictEqual(t.read(70).indicator,'off');
+ t.sampleHelper(null,80);t.sampleStalk({operationColumnStalks:8},90);assert.strictEqual(t.read(100).indicator,'left','helper gone: the stalk again');
+ const w=fs.readFileSync(root+'/worker.js','utf8');assert(w.includes("config.hudTurnSignals === 'on' && turnSignal.received === 0;")&&w.includes('if (turnOn) cmd.turn = true;'));
+ const L=require('../../native/redline-lead/redline-lead');assert.deepStrictEqual(L.TURN_SPECS,['0x5532:1:1:1:0x8001:f']);L.state.turn.on=true;L.onTurnLine('ev 0x5532 0x8001 0103020001');assert.strictEqual(L.state.turn.hex,'0103020001');L.onTurnLine('ev 0x5532 0x8002 ff');assert.strictEqual(L.state.turn.rx,1,'only Indicators');}
 // with the indicator fields coming (the user's car) the stalk is not used
 {const t=new TurnSignal();t.sample({controlIndicateDirection:0,activeFunctionIndicateDirection:0},0);t.sampleStalk({operationColumnStalks:1},100);assert.strictEqual(t.read(200).indicator,'off');}
 // the worker subscribes the stalk with the light module's fields; the screen says where the direction came from
 {const w=fs.readFileSync(root+'/worker.js','utf8');assert(w.includes('IndicatorSteeringColumn: (v) => turnSignal.sampleStalk(v, mono()),')&&w.includes('cfg.fields.IndicatorSteeringColumn'));
- assert(fs.readFileSync(root+'/settings-ui.js','utf8').includes("tr('from the stalk')"));}
+ assert(fs.readFileSync(root+'/settings-ui.js','utf8').includes("'from the stalk'"));}
 // the helper's explore: the weather service looked for, the turn signal changes in order
 {const {Explore}=require('../../native/redline-lead/explore');const os=require('os');const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'stalk-'));
  const cat={interfaces:[{name:'de.bmw.body.Light',serviceId:0x5532,version:{major:1},instances:{'1':1},fields:{Indicators:{event:{id:0x8001,groups:[1]}},IndicatorSteeringColumn:{event:{id:0x8005,groups:[5]}},LampExterior:{event:{id:0x8002,groups:[2]}}}},

@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.50 · redline-lead 0.12.0 (the hazards on cars without the indicator fields)
+
+- **The HUD turn signals and the hazards from the light module's Indicators** on cars whose indicator fields (StatusFunctionsIndicators / 2) send the app nothing (the other user's ID6.5 5 Series with an ID7 head unit). The hazards are not on the stalk, so 1.4.48-1.4.49 could not show them.
+  - **Lead-car helper 0.12.0** reads Light.Indicators (0x5532 group 1, 0x8001; root only) while the app asks, and sends its bytes. Its second byte is the direction: 1 left, 2 right, 3 hazards, 0 off (that car's probe.txt in order, 1.4.49).
+  - The app asks for it only with HUD turn signals on while the indicator fields have sent nothing (on cars where they come, as the user's, the helper stops asking at the first turn signal).
+  - Order: the indicator fields; else the helper's Indicators; else the stalk (1.4.48). The turn signal screen's line says `from the helper` with the bytes.
+- Cluster Redline asks for redline-lead 0.12.0. Test: turn-stalk.
+
 ## Cluster Redline 1.4.49 (the stalk's left and right the right way round)
 
 - **Fixed (the other user's ID6.5 5 Series): the HUD turn signal from the stalk showed the other side** (1.4.48). Its probe.txt from redline-lead 0.11.9, the changes in order, settled it: left came as the stalk's `04` then `08` with Indicators' direction byte `01`, right as `01` then `02` with `02`, a left tap as `04` then `00`, the hazards as Indicators `03` with the stalk unchanged. Now 4 / 8 left, 1 / 2 right (test: turn-stalk).

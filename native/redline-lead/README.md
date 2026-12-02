@@ -70,6 +70,9 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.12.0: the light module's Indicators (Light 0x5532 group 1, 0x8001) while the app asks (`{turn: true}`), sent as
+  `turn: {hex, at, rx}`: Cluster Redline 1.4.50 shows the turn signals and the hazards from it on cars whose indicator
+  fields send the app nothing (another user's ID6.5 5 Series with an ID7 head unit; second byte 1 left, 2 right, 3 both).
 - 0.11.9: a value check for another user's ID6.5 5 Series with an ID7 head unit (no Weather 0xd028, turn signals not in
   StatusFunctionsIndicators): the probe's explore also subscribes the front camera's other weather service
   (BlockageAndWeatherFrontCameraMain 0xd103, any interface named weather / blockage) and writes the turn signal members'

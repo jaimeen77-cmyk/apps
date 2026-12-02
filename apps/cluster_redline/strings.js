@@ -109,6 +109,7 @@ const KO={
  'Side lanes':'옆 차선','Also with side lanes on (blind spot signs off)':'옆 차선 켜짐이면 측후방 표시 꺼도 울림',
  // (1.4.48) the turn signal from the stalk
  'Stalk':'레버','from the stalk':'레버로 판단','indicator fields send nothing':'깜빡이 값이 오지 않는 차',
+ 'from the helper':'도우미로 판단',
 };
 function language(){return getLanguage();}
 function tr(value){return getLanguage()==='ko'&&Object.prototype.hasOwnProperty.call(KO,value)?KO[value]:t(value);}
