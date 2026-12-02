@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.48 · redline-lead 0.11.9 (HUD turn signals from the stalk on another car; a value check for its hazards and weather)
+
+- **HUD turn signals from the stalk** (another user's ID6.5 5 Series with an ID7 head unit, services.txt and probe.txt of 2026-12-02 in `tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02`). The light module's indicator fields (StatusFunctionsIndicators / 2) never came there, but the left stalk's value (Light.IndicatorSteeringColumn, the one the BC button is read from) did, as 1, 2, 4 and 8, and it is in the apps' descriptions.
+  - While the indicator fields have sent nothing, the direction comes from the stalk's turn bits: 1 / 2 left, 4 / 8 right (to be confirmed with the probe below). A tap flashes three times as the car does (about 1.9 s), a latched stalk until it comes back. Cars whose fields come (the user's) are unchanged.
+  - The turn signal screen's line says `from the stalk` with the stalk's value. The hazard button is not on the stalk: not shown this way.
+- **Lead-car helper 0.11.9, a value check** for that car: probe.txt also subscribes the front camera's other weather service (BlockageAndWeatherFrontCameraMain 0xd103; Weather 0xd028 is not offered there) and writes the turn signal members' changes in order (time, member, bytes), so the stalk's bits and the root-only Indicators field (its second byte looks like 1 left, 2 right, 3 both) can be matched: turn left, right, then the hazards with QR log collection on.
+- Cluster Redline asks for redline-lead 0.11.9. Test: `turn-stalk`.
+
 ## Cluster Redline 1.4.47 (the cluster renderer 0.4.2 or later; the HUD grid's memory given back)
 
 - **Asks for `cluster-render` 0.4.2 or later** (was 0.4.0), so the Store brings a newer renderer from its default source with the app. The renderer allowed 8 layers a client before 0.4.2 (a 9th refused with "too many layers"); from 0.4.2 64 a client, 96 in all (checked in the default source's renderer 0.8.20, `compositor.h` and `PROTOCOL.md`). Cluster Redline can hold up to about 20 (the HUD and the cluster, the greetings, My GIF, 13 HUD overlays with both turn signal and blind spot sides), and everyday use reached 7-9 with the lane lines on: with 0.4.0-0.4.1 a picture shown later (the HUD grid, for one) could fail to show.

@@ -20,6 +20,11 @@ const SIDE = /sideprotection|flank|objectdataside|side.?dist|pdcdistance|parking
 // came): the turn signal looked for as well, the light module (by name) and any member named as a turn signal; those
 // are subscribed first, then the side ones, then the rest
 const TURN = /indicator|blink|turn.?signal|directionindic|hazard|warnblink|richtungsblink/i, TURN_NAME = /\.body\.light$|\.light\.|turnsignal|indicator/i;
+// 0.11.9 (another user's ID6.5 5 Series with an ID7 head unit: Weather 0xd028 not offered): the front camera's other
+// weather service (BlockageAndWeatherFrontCameraMain 0xd103) and anything named weather / blockage looked for too, right
+// after the turn signals; and the turn signal members' changes kept in order (time, member, bytes), so the stalk's bits
+// can be matched to Indicators' direction byte (left, right, hazards).
+const WEATHER = /weather|blockage/i, CHANGES_MAX = 240;
 const MAX_IFACES = 32, MAX_SPECS = 160, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
@@ -60,26 +65,28 @@ function find(catalog, root) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name))) return;
+        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name))) return;
         out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
 }
 class Explore {
     constructor(catalog, root) { this.catalog = catalog; this.root = root; this.reset(); }
-    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; }
+    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; }
     /** The specs for redline-someip: each member with its numbers, on each instance described (at most MAX_SPECS). */
     start() {
         this.found = find(this.catalog, this.root); const out = [];
         const side = (f) => SIDE.test(f.name) || f.members.some((m) => SIDE.test(m.name));
         const turn = (f) => TURN_NAME.test(f.name) || f.members.some((m) => TURN.test(m.name));
-        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && side(f)), this.found.list.filter((f) => !turn(f) && !side(f)));
+        const weather = (f) => WEATHER.test(f.name);
+        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && weather(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && side(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && !side(f)));
         this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
         const add = (f, m, inst) => { if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
             out.push({ iface: f.name, member: m.name, spec: [hex(f.sid), inst, f.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':'), sid: hex(f.sid), id: hex(m.id) }); };
         const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
         // the side members of all first, then the others (a large interface: only its matching ones)
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => TURN.test(m.name)).forEach((m) => add(f, m, inst))));
+        picked.filter(weather).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && SIDE.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && !SIDE.test(m.name) && (f.members.length <= BIG || MEMBER.test(m.name))).forEach((m) => add(f, m, inst))));
         this.specs = out; return out.map((s) => s.spec);
@@ -91,7 +98,12 @@ class Explore {
         else if (p[0] === 'av' && p.length >= 4) this.avail[p[1] + '/' + p[2]] = p[3] === '1';
         else if (p[0] === 'ev' && p.length >= 4) {
             const k = p[1] + ' ' + p[2], h = p[3].slice(0, HEX_MAX).toLowerCase(), s = this.seen[k] || (this.seen[k] = { n: 0, hex: '', values: {} });
+            const changed = s.hex !== h;
             s.n++; s.hex = h; if (s.values[h] !== undefined || Object.keys(s.values).length < KEEP) s.values[h] = (s.values[h] || 0) + 1;
+            // 0.11.9: a turn signal member's change, in order
+            const sp = this.specs.find((x) => x.sid + ' ' + x.id === k);
+            if (changed && sp && TURN.test(sp.member) && this.changes.length < CHANGES_MAX) { const t = now || Date.now(); if (this.t0 === null) this.t0 = t;
+                this.changes.push('+' + ((t - this.t0) / 1000).toFixed(2) + 's ' + sp.member + ' ' + h); }
         }
     }
     text() {
@@ -104,6 +116,8 @@ class Explore {
             out.push(k + (sp ? ' ' + sp.iface.split('.').pop() + '.' + sp.member : '') + ': ' + s.n + ' last ' + s.hex);
             Object.keys(s.values).forEach((v) => out.push('    ' + s.values[v] + 'x ' + v)); });
         if (!Object.keys(this.seen).length) out.push('none yet');
+        out.push('', '## turn signal changes in order (0.11.9: seconds from the first, member, bytes; turn left, right, then the hazards)');
+        if (this.changes.length) this.changes.forEach((c) => out.push(c)); else out.push('none yet');
         out.push('', '## redline-someip (parking) lines'); this.lines.forEach((l) => out.push(l));
         return out.join('\n') + '\n';
     }

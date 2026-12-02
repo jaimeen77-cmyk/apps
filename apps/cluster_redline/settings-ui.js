@@ -566,6 +566,9 @@ class SettingsPage{
   const offered=s.available===true?tr('offered by the car'):s.available===false?tr('not offered by the car'):tr('not yet known');
   const b=this.liveState&&this.liveState.blindSpot,side=v=>v===2?tr('warning'):v===1?tr('car'):'-';
   const blind=!b||!b.on?'':' · '+tr('Blind spot')+' '+(b.refused?tr('not supported by this car'):b.good?side(b.left)+' / '+side(b.right):b.reading?tr('reading'):tr('engine off'));
+  // (1.4.48) the left stalk instead, on cars whose indicator fields send nothing
+  const st=s.stalk&&s.stalk.n?tr('Stalk')+' '+s.stalk.raw+' · '+tr('received')+' '+s.stalk.n:'';
+  if(!s.received&&st){const d={off:'Off',left:'Left',right:'Right',both:'Both (hazards)'}[s.indicator]||String(s.indicator);return [head+': '+tr('from the stalk')+' · '+tr(d)+(blind||''),st+' · '+tr('indicator fields send nothing')];}
   if(!s.received)return [head+': '+tr('no value from the car yet')+' · '+offered,blind?blind.slice(3):''];
   const dir={off:'Off',left:'Left',right:'Right',both:'Both (hazards)'}[s.indicator]||String(s.indicator);
   // (the two known fields' names shortened; any other name as it came)
