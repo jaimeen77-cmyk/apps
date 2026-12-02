@@ -50,7 +50,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 |---|---|
 | iDrive 7 (G20, G30, ...) | everything |
 | iDrive 8 | everything |
-| **ID6.5** (e.g. an ID6.5 5 Series with an ID7 head unit) | supported. The turn signals and the hazards come through the lead-car helper 0.12.0 or later ([turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)). **Weather** does not show: this car does not give the front camera's weather. |
+| **ID6.5** (e.g. an ID6.5 5 Series with an ID7 head unit) | supported, with the lane lines, the side lanes and the parking radar. The turn signals and the hazards come through the lead-car helper 0.12.0 or later ([turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)). **Weather** does not show: this car does not give the front camera's weather. |
 
 > The Korean and English editions are separate apps. With both installed, set the one you do not use to **Stop app (no auto start)**, so the two do not fight over the cluster.
 
