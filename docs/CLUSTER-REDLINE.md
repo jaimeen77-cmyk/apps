@@ -44,6 +44,14 @@ This guide goes through **every item** of the settings screen in menu order. The
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
+**Supported cars**
+
+| Car | Support |
+|---|---|
+| iDrive 7 (G20, G30, ...) | everything |
+| iDrive 8 | everything |
+| **ID6.5** (e.g. an ID6.5 5 Series with an ID7 head unit) | supported. The turn signals and the hazards come through the lead-car helper 0.12.0 or later ([turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)). **Weather** does not show: this car does not give the front camera's weather. |
+
 > The Korean and English editions are separate apps. With both installed, set the one you do not use to **Stop app (no auto start)**, so the two do not fight over the cluster.
 
 ## 2. First setup (5 minutes)
@@ -164,7 +172,8 @@ What the picture shows:
 - The lanes either side of ours on the lane picture; it gets wider (112 → 200 at 100 %) round the same middle.
 - The **cars, trucks and motorbikes** the front camera sees in those lanes, at their distance, in their own colours. Only **the car ahead in our lane** has its distance.
 - **The car beside us**: a car the mirror lamps (blind spot) report, drawn beside ours at 90 % of its size: **amber shadow** with a car there, **red shadow** with the warning (the turn signal towards it, or the mirror flashing). With no position from the car it is always right beside us.
-- With side lanes on, the blind spot is read even with the HUD blind spot signs off, and the blind spot [alert sound](#alert-sounds) plays too.
+- With side lanes on, the blind spot is read even with the HUD blind spot signs off.
+- **Sound**: when the car beside us turns **red**, the **Blind spot warning (red)** [alert sound](#alert-sounds) plays (with that row on); not with amber. Its number is changed with `<` `>` in Alert sounds.
 
 #### Lead-car headway
 
@@ -241,6 +250,7 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 - **When it ends**: **P**; above **10 km/h for 3 s**; out of R, **nothing within 150 cm for 5 s**; the engine, the app or this setting off. In R, 5 s with nothing near only hides it until something comes near again.
 - **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes.
 - The bottom **Sensors:** line shows the front, rear, left and right values as received (cm, `-` for none).
+- **Sound**: the parking radar makes no sound of its own; the beeping is the car's own park distance control. So Alert sounds has no parking radar row.
 - Left and right and the sides' order (sector 1 at the front) checked on the car (2026-12-02, the user's car).
 
 #### Turn signals on HUD and the blind spot warning
@@ -294,6 +304,8 @@ Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of 
 
 - Each sounds once as its warning starts; at most one every 1.5 s; one held back plays while its warning lasts.
 - A sound comes only with its warning on. **Listen** works standing still.
+- **Side lanes**: no row of their own; they use **Blind spot warning (red)**, which with side lanes on plays even with the HUD blind spot signs off.
+- **Parking radar**: no app sound (the car's own park distance beeps).
 
 ### 4-3. Vehicle preset
 
@@ -732,6 +744,7 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 | Weather recognition | weather | 0.11.2+ |
 | Park distance (front / rear 8, sides 6) | parking radar | 0.11.8 |
 | Service list, raw values | QR log collection (services.txt, probe.txt) | 0.9.0+ / 0.11.1+ |
+| Light module blinking (`Indicators`) | turn signals and hazards (cars whose indicator fields send nothing, e.g. ID6.5) | 0.12.0+ |
 
 - Positions are never written anywhere.
 - **Only what is needed**: the app subscribes only the car's signals for the features on and the parts shown; switching a feature off stops its signals and its helper requests.
