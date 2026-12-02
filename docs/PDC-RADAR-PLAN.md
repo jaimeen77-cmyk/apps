@@ -50,7 +50,7 @@ Examples from the probe:
 - Helper: `PDC_SPECS` (0x3532 group 2 front / rear, FASuS group 1 sides), `{pdc: true}` command, `pdc: {front, rear, left, right, at}` on the socket.
 - App: `pdc-radar.js` (when it shows), `pdc-draw.js` (the bumper-following picture the user chose: corner sectors round the car's corners), `pdc-overlay.js`, `display-config` `pdcRect` (the HUD's middle, 240 × 264), Basic → HUD lamps → Parking radar, HUD features → Parking radar.
 - While it shows, the HUD parts under it are hidden (worker `controller.pdcAvoid`; `hud-compose.js` leaves out the layout / navigation / turn parts under it).
-- Checked on the car (2026-12-02, the user): left and right are right (one corner near a wall lights that corner). Still to check: the sides' order.
+- Checked on the car (2026-12-02, the user): left and right are right (one corner near a wall lights that corner), and the sides' order (sector 1 at the front).
 
 ## To do
 
