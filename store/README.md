@@ -30,7 +30,7 @@ the `main` branch. Each app has a **한국어** and **English** listing.
 They install separately and retain separate settings; use only one Cluster Redline
 edition's Sport auto-display. See [Korean guide](../docs/MGU-STORE.ko.md).
 
-Both Cluster Redline entries declare `cluster-render >= 0.4.0` and
+Both Cluster Redline entries declare `cluster-render >= 0.4.2` and
 `mgu-deploy >= 0.7.17`. The Store queues missing/older requirements before
 the app; a compatible installed renderer is reused. Its registered upstream
 source must offer the dependency (normally the default

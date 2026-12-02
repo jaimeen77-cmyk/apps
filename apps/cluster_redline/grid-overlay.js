@@ -22,7 +22,9 @@ class GridOverlay {
         if (!l.visible) { this.client.set(l.ref, { visible: true }); l.visible = true; }
         return true;
     }
-    hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
+    // (1.4.47) given back when hidden: 800 x 480, about 1.5 MB of the renderer's pixel memory every app shares, for a
+    // screen used now and then (it was held until the app restarted)
+    hide() { this.close(); }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
 module.exports = { GridOverlay, drawGrid };

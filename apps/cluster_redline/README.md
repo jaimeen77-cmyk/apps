@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.46
+# Cluster Redline 1.4.47
 
 [한국어](README.ko.md)
 

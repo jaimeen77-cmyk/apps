@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.47 (the cluster renderer 0.4.2 or later; the HUD grid's memory given back)
+
+- **Asks for `cluster-render` 0.4.2 or later** (was 0.4.0), so the Store brings a newer renderer from its default source with the app. The renderer allowed 8 layers a client before 0.4.2 (a 9th refused with "too many layers"); from 0.4.2 64 a client, 96 in all (checked in the default source's renderer 0.8.20, `compositor.h` and `PROTOCOL.md`). Cluster Redline can hold up to about 20 (the HUD and the cluster, the greetings, My GIF, 13 HUD overlays with both turn signal and blind spot sides), and everyday use reached 7-9 with the lane lines on: with 0.4.0-0.4.1 a picture shown later (the HUD grid, for one) could fail to show.
+- **The HUD grid and the stock ACC area's dashed box give their layer back when they close** (they were kept, hidden, until the app restarted). The grid is 800 × 480, about 1.5 MB of the pixel memory (16 MB) every app's pictures share. The other HUD overlays keep theirs while hidden: together about 1 MB, never drawn while hidden (no CPU), and no new layer each time they show again.
+- The user guides, the installation pages and the Store notes say 0.4.2.
+
 ## Cluster Redline 1.4.46 (the lane picture's side lanes)
 
 - **New: side lanes on the lane picture** (the user; Basic → HUD lamps → Lane lines → **Off / On / Side lanes**: Side lanes is chosen once the lane lines are on, dimmed while off; pressed again it goes off; off by default).
