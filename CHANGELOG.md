@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.45 (the HUD parking radar; redline-lead 0.11.8)
+
+- **New: parking radar on the HUD** (the user; Basic → HUD lamps → **Parking radar**, off by default). The car from above with its parking sensors round it, as in the mock-up the user chose (2026-12-02):
+  - front and rear 8 sectors following the bumper, 4 a side from the corner (round the car's corner by the lights) to the middle; the sides 6 bars by the doors; each sector lit in the band of its distance: ≤150 cm green, ≤80 orange, ≤40 red; the nearest distance in cm under the car; the gear (R / D) at the top left.
+  - **In the HUD's middle** by default (240 × 264); moved and sized (whole, width, height) in HUD position / size → HUD features → Parking radar, or from its own screen.
+  - **While it shows, the HUD parts under it are hidden:** the Redline layout's elements and the stock design, the navigation parts, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather and 0-100.
+  - **When:** shown as soon as the car is in R; kept while going back and forth (R → D → R); ends in P, above 10 km/h for 3 s, or 5 s with nothing within 150 cm out of R (the user's numbers) (in R it then only hides, and comes back when something is near). Without R (a jam, a car close ahead) it does not show.
+- **Lead-car helper 0.11.8:** while the radar is on it reads the distances all the time (ParkDistanceInformation 0x3532 group 2: front 0x8003, rear 0x8004; FASuS 0xb50e group 1: left 0x8022, right 0x8023) and sends them to the app; the car keeps them from the app itself. Cluster Redline asks for 0.11.8.
+- The radar screen shows the sensors' values now (front / rear / left / right, cm; - for none).
+- HUD position / size → HUD features: the 17 parts in two rows (9 a row).
+- To check on the car: that the left and right halves are not swapped (one corner near a wall), and the sides' order (1 the front end).
+- Test: `pdc-radar`.
+
 ## Cluster Redline 1.4.44 (CPU check after 1.4.19-1.4.43)
 
 The user: many updates since; check them and make it faster. Measured with the real worker loop (stub painters, 3 000 frames at 20 Hz on the host) and the HUD painters, against 1.4.18.

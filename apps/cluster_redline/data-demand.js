@@ -22,7 +22,9 @@ function demand(base,mode){
  const modeNeeded=navPotential||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
  const add=(i,f)=>fields.add(i+(f?'.'+f:''));
  if(modeNeeded)add(F,'statusFESVehicleDynamicSwitchHMI');if(rpm)add(C,'statusEngineSpeed2');if(torque)add(F,'statusActualValueTorque2');
- if(gear){add(V,'statusGearboxDrive');add(V,'DataPowerTrain2');add('de.bmw.infotainment.misc.MDrive','dataDisplayGearbox');}
+ // (1.4.45) the parking radar: the gear (R / P) and the speed, whatever the layouts show
+ const pdc=enabled&&cfg.hudPdc==='on'&&!cfg.hudPdcHidden;
+ if(gear||pdc){add(V,'statusGearboxDrive');add(V,'DataPowerTrain2');add('de.bmw.infotainment.misc.MDrive','dataDisplayGearbox');}
  // The Tyres & trip layout's car reads the tyre temperatures and pressures.
  faces.forEach(d=>{if(cfg[d+'Design']==='rl-tyres'&&!cfg[d+'RlCarHidden'])aux.add('tyres');});
  // (1.4.33 fix) the HUD weather badge's outside temperature: asked here, where the subscriptions are made (1.4.32 asked

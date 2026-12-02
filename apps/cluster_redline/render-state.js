@@ -36,6 +36,8 @@ function key(s,d){
  }
  if(d==='hud')D.NAV_PARTS.forEach(p=>{const n=navKey(s,p.key);if(n)values.push([p.key,n,D.navRect(c,p.key)]);});
  if(d==='hud'&&s.turnInLayer){const sides=D.turnSides(c,s.indicator,s.turnLit,!!s.turnPreview);if(sides.length)values.push(['turn',sides,c.hudTurnStyle,c.hudTurnColor,D.turnCount(c,s.turnStep,!!s.turnPreview),sides.map(v=>D.turnRect(c,v))]);}
+ // (1.4.45) the parking radar's place while it shows: the parts under it left out
+ if(d==='hud'&&s.avoid)values.push(['avoid',s.avoid.x,s.avoid.y,s.avoid.w,s.avoid.h]);
  return JSON.stringify(values);
 }
 module.exports={key,partKey,navKey,auxiliary};

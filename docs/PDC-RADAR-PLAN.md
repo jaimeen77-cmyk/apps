@@ -41,9 +41,16 @@ Examples from the probe:
 - **Shape:** the car seen from above (door-alert.js's top view), with fans of 8 sectors at the front and the rear and 6 bars on each side.
 - **Bands:** each sector has 3 bands, the near one lit when close. ≤150 cm green, ≤80 orange, ≤40 red. 253 / 254 stay dark.
 - **Readout:** the nearest distance in cm under the car, in its colour. "R" in a corner in reverse.
-- **When it shows (proposed):** in R, or under about 15 km/h with something within 150 cm on any side.
+- **When it shows (agreed, 1.4.45):** from R; kept while parking back and forth; ends in P, above 10 km/h for 3 s, or 5 s with nothing within 150 cm (out of R).
 - **Placing:** a HUD feature like the weather badge: Basic → HUD lamps → on / off, and its own Position / size part (HUD features).
 - **Already on the QR log screen:** the 주차 센서 line, which decodes front and rear as `30 40 - - | 50 - - 10`. Still to do there: show 253 / 254 as `-`.
+
+## Built (Cluster Redline 1.4.45, helper 0.11.8)
+
+- Helper: `PDC_SPECS` (0x3532 group 2 front / rear, FASuS group 1 sides), `{pdc: true}` command, `pdc: {front, rear, left, right, at}` on the socket.
+- App: `pdc-radar.js` (when it shows), `pdc-draw.js` (the bumper-following picture the user chose: corner sectors round the car's corners), `pdc-overlay.js`, `display-config` `pdcRect` (the HUD's middle, 240 × 264), Basic → HUD lamps → Parking radar, HUD features → Parking radar.
+- While it shows, the HUD parts under it are hidden (worker `controller.pdcAvoid`; `hud-compose.js` leaves out the layout / navigation / turn parts under it).
+- Still to check on the car: left / right halves, the sides' order.
 
 ## To do
 
