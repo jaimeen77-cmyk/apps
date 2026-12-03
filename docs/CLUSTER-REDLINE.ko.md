@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.1 설명서 (전 계기판 레드라인)
+# 허드레드라인 1.5.1 설명서 (영문판 HUD RED LINE PRO, 전 계기판 레드라인)
 
 [English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 이력](../CHANGELOG.md)
 

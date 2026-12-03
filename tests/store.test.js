@@ -135,7 +135,7 @@ async function checkSettingsEntry(file, id, version) {
         if (options.template === 'cluster_redline') await checkSettingsEntry(file, id, spec.version);
         // (1.5.1) the name the car shows comes from --title (HUD RED LINE PRO), the icon from the source
         if (options.title) { const k = 'SID_' + id.toUpperCase() + '_TITLE'; ['ko_KR', 'en_US'].forEach((l) => assert.strictEqual(JSON.parse(read(file, 'package/rhmiData/variantGroups/Common/texts/' + l + '.json'))[k], options.title, id + ' ' + l)); }
-        if (options.template === 'cluster_redline') { assert.strictEqual(component.title.indexOf('HUD RED LINE PRO'), 0); assert(read(file, 'package/rhmiData/variantGroups/Common/images/' + id + '_icon.png').equals(fs.readFileSync(path.join(ROOT, source, 'icon.png'))), id + ' icon'); }
+        if (options.template === 'cluster_redline') { assert.strictEqual(component.title.indexOf(options.language === 'en' ? 'HUD RED LINE PRO' : '허드레드라인'), 0); assert(read(file, 'package/rhmiData/variantGroups/Common/images/' + id + '_icon.png').equals(fs.readFileSync(path.join(ROOT, source, 'icon.png'))), id + ' icon'); }
         assert(!identities.has(originalUuid), 'language variants need separate RHMI identities'); identities.add(originalUuid);
         assert(read(file, 'package/javascript/app.js').equals(fs.readFileSync(path.join(ROOT, source, 'main.js'))));
         const runtime = options.template + (options.language === 'en' ? '.en' : '');

@@ -41,7 +41,7 @@
       "id": "cluster_redline",
       "kind": "app",
       "path": "apps/cluster_redline",
-      "title": "HUD RED LINE PRO (한국어)",
+      "title": "허드레드라인 (한국어)",
       "description": "그림 재사용·부분 갱신 · 설정 중복 요청 수정 · 한글 HUD·계기판·길안내 · ID8 미검증",
       "mguHmi": [
         "ID7",
@@ -66,7 +66,7 @@
           "--language",
           "ko",
           "--title",
-          "HUD RED LINE PRO"
+          "허드레드라인"
         ],
         "sdk": "oap-sdk",
         "network": false,
