@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.1 (formerly Cluster Redline: new name and icon)
+
+- **The app is now HUD RED LINE PRO** (the user: it has become an app that adds features to the HUD). The car's menu and title show the new name in both editions, the MGU Store lists `HUD RED LINE PRO (한국어)` / `(English)`. The app id stays `cluster_redline` (`cluster_redline_en`), so updates and saved settings carry on.
+- **New icon** (the user's own design): the yellow R with the red swoosh, a chrome H far behind, a chrome PRO badge.
+- How: app.json's title is part of the Store UI template's fingerprint (it cannot change without the SDK), so the Store list passes `--title` to `tools/store-build.js`, which writes it into the RHMI title text of every language; the icon is copied in at build as before.
+- Guides and READMEs: the new name. Tests: `store` (the title text and the icon in both packages).
+
 ## Cluster Redline 1.5.0 · redline-lead 0.13.1 (Korean edition: Hidden settings; brake lamp value check)
 
 Collects 1.4.54-1.4.56. **The English edition is as before** (every tab shown, Animation on the HUD, nothing locked).

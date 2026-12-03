@@ -211,6 +211,17 @@ function build(options) {
         if (!fs.existsSync(path.join(stage, 'javascript/app.js'))) throw new Error('App main.js is missing');
         const icon = path.join(sourceDir, 'icon.png');
         if (fs.existsSync(icon)) fs.writeFileSync(path.join(stage, 'rhmiData/variantGroups/Common/images', template + '_icon.png'), fs.readFileSync(icon));
+        // --title (the Store list's build args): the name the car shows (the RHMI title text in every language), without a
+        // new UI template; app.json's own title stays, as it is part of the template's fingerprint (Cluster Redline 1.5.1)
+        if (options.title !== undefined) {
+            const title = String(options.title);
+            if (!/^[^\u0000-\u001f"\\<>]{1,40}$/.test(title)) throw new Error('Bad --title');
+            const key = 'SID_' + template.toUpperCase() + '_TITLE';
+            walk(stage).filter((f) => /[\\/]texts[\\/][^\\/]+\.json$/.test(f)).forEach((f) => {
+                let j; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return; }
+                if (j && typeof j === 'object' && typeof j[key] === 'string') { j[key] = title; fs.writeFileSync(f, JSON.stringify(j)); }
+            });
+        }
         const packageFile = path.join(stage, 'package.json');
         const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8')), oldVersion = pkg.version;
         const identityFiles = walk(stage).filter((f) => {
@@ -279,7 +290,7 @@ function build(options) {
 function cli(args) {
     const options = {};
     for (let i = 0; i < args.length; i += 2) {
-        if (!/^--(?:template|id|version|dir|out|language|source|catalog)$/.test(args[i]) || args[i + 1] === undefined) throw new Error('Usage: --template <source-id> --id <id> --version <x.y.z> --dir <app-folder> [--language ko|en] [--source <source-folder>] [--catalog <vehicle-catalog>] [--out <empty-folder>]');
+        if (!/^--(?:template|id|version|dir|out|language|source|catalog|title)$/.test(args[i]) || args[i + 1] === undefined) throw new Error('Usage: --template <source-id> --id <id> --version <x.y.z> --dir <app-folder> [--language ko|en] [--source <source-folder>] [--catalog <vehicle-catalog>] [--out <empty-folder>]');
         options[args[i].slice(2)] = args[i + 1];
     }
     build(options);
