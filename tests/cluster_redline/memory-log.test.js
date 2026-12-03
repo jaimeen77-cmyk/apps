@@ -48,4 +48,8 @@ const comp=JSON.parse(fs.readFileSync(path.join(__dirname,'../../native/redline-
 {const {cgroupOf,cgroupProcs,MemoryLog}=require('../../native/redline-lead/memory');const c=cgroupOf(process.pid);
  if(c){const ps=cgroupProcs(c);assert(ps.some(p=>p.pid===process.pid),'this process listed');assert(ps.every(p=>p.rss>0&&typeof p.app==='string'));
   const m=new MemoryLog();m.kernel=false;m.app({pid:process.pid,rss:1,heap:1,ext:1},1e12);assert(/who uses it .*\n .* MB  pid \d+ .*\n/.test(m.text(1e12+1)),'shown');}}
+// (0.13.9 / 1.5.13) the heap by space and the journal line in probe.txt
+{const {MemoryLog}=require('../../native/redline-lead/memory');const m=new MemoryLog(()=>null);m.kernel=false;m.app({pid:process.pid,rss:1,heap:1,ext:1,node:'v12.0.0',spaces:[['new',1048576,4194304],['old',30*1048576,40*1048576]]},1e12);m.journal=['2026-12-03T16:05:29 oapcontroller[1]: killing cluster_redline: rss limit'];
+ const t=m.text(1e12+1);assert(/JS heap by space \(Node v12\.0\.0; used \/ reserved MB\): new 1\.0\/4\.0 · old 30\.0\/40\.0/.test(t),t);assert(/system journal about this app .*\n  2026-12-03T16:05:29 oapcontroller\[1\]: killing cluster_redline/.test(t),t);
+ assert(/cmd\.mem\.spaces = require\('v8'\)\.getHeapSpaceStatistics\(\)/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')));}
 console.log('PASS: memory log: the app reports, the helper keeps 10 s samples for an hour, the highest values, the app restarts with its last report; probe.txt shows them');

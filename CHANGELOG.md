@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.13 · redline-lead 0.13.9 (why the app manager restarts the app)
+
+- **The shared pool is not it this time** (the user's probe.txt of 1.5.12): the pool held 700 MB of processes' memory (file cache 17 MB, the RAM disk 0.3 MB; `/tmp` 5.4 MB in all), and its refused allocations stayed at 364675 while the app restarted twice, last at 224 MB. The user's reading, the head unit's app manager restarting an app past about 200 MB, fits better.
+- Helper 0.13.9 shows the **system journal's lines about the app** (its id, its user id, killing / memory / watchdog / restart), where the app manager says why it restarts it, and the **app's JS heap by space** with its Node version (the car's heap is 40-75 MB, a PC's 17), which the app now sends every 30 s.
+
 ## HUD RED LINE PRO 1.5.12 · redline-lead 0.13.8 (what fills the shared Node memory pool)
 
 - **The shared pool is full of something other than processes** (the user's probe.txt of 1.5.11): `/oap.slice/nodejs.slice` at 842 MB of its 1000 MB, its refused allocations up from 316785 to 364675, while its processes were this app (154 MB) and the Store app (81 MB): about 600 MB are files the pool is charged for, such as files left in the RAM disk `/tmp`. Helper 0.13.8 shows what the pool holds (`memory.stat`: processes, file cache, RAM disk / shared) and the RAM disk's use with its twelve biggest entries, in probe.txt.

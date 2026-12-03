@@ -53,6 +53,7 @@ class MemoryLog {
         if (!mem || typeof mem !== 'object') return;
         const pid = Number(mem.pid) || null, n = (v) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : null);
         const a = { pid, rss: n(mem.rss), heap: n(mem.heap), ext: n(mem.ext) };
+        if (Array.isArray(mem.spaces)) { this.spaces = mem.spaces.filter((x) => Array.isArray(x) && x.length >= 3).slice(0, 12); this.node = String(mem.node || '').slice(0, 20); }
         if (pid && this.pid && pid !== this.pid) {
             this.restarts.push({ at: now, from: this.pid, to: pid, before: this.last });
             if (this.restarts.length > RESTARTS) this.restarts.shift();
@@ -63,7 +64,7 @@ class MemoryLog {
         this.lastAt = now;
         if (pid && this.cgroups !== false) { try { this.cgroup = cgroupOf(pid); } catch (e) { this.cgroup = null; }
             if (now - (this.procsAt || -Infinity) >= 30000) { this.procsAt = now; try { this.procs = cgroupProcs(this.cgroup); } catch (e) { this.procs = []; } } }
-        if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); this.readTmp(); }
+        if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); this.readTmp(); this.readJournal(); }
         const s = { at: now, app: a, vm: pid ? this.read('/proc/' + pid + '/status', 'VmRSS') : null,
             helper: process.memoryUsage().rss, free: this.read('/proc/meminfo', 'MemAvailable') };
         this.samples.push(s); if (this.samples.length > KEEP) this.samples.shift();
@@ -79,6 +80,17 @@ class MemoryLog {
         try { cp.execFile('df', ['-k', '/tmp'], { timeout: 3000 }, (e, out) => { const l = String(out || '').trim().split('\n').pop() || ''; const p = l.split(/\s+/); this.tmpDf = p.length >= 5 ? { size: Number(p[1]) * 1024, used: Number(p[2]) * 1024, fs: p[0] } : null; }); } catch (e) {}
         try { cp.execFile('sh', ['-c', 'du -sk /tmp/* /tmp/.[!.]* 2>/dev/null | sort -n | tail -12'], { timeout: 8000, maxBuffer: 1024 * 1024 }, (e, out) => {
             this.tmpTop = String(out || '').trim().split('\n').filter(Boolean).map((l) => { const m = /^(\d+)\s+(.*)$/.exec(l); return m ? { kb: Number(m[1]), path: m[2].slice(0, 120) } : null; }).filter(Boolean).reverse(); }); } catch (e) {}
+    }
+    // (0.13.9) why the app is restarted, as the head unit's app manager writes it: the system journal's lines about this
+    // app (its id, its user id oap_<n>) and about killing / memory / watchdogs, the last 40 (journalctl, read only, async)
+    readJournal() {
+        const uid = this.pid ? (() => { try { const m = /Uid:\s+(\d+)/.exec(fs.readFileSync('/proc/' + this.pid + '/status', 'utf8')); return m ? m[1] : null; } catch (e) { return null; } })() : null;
+        if (uid) this.uid = uid;
+        const words = ['cluster_redline'].concat(this.uid ? [this.uid, 'oap_' + this.uid] : []).map((w) => w.replace(/[^\w]/g, ''));
+        const re = new RegExp(words.join('|') + '|memory limit|out of memory|watchdog|killing|killed|sigkill|lowmem|rss limit|restart', 'i');
+        try { require('child_process').execFile('journalctl', ['--no-pager', '-n', '4000', '-o', 'short-iso'], { timeout: 8000, maxBuffer: 16 * 1024 * 1024 }, (e, out) => {
+            if (e && !out) { this.journalError = String(e.message || e).slice(0, 120); return; }
+            this.journal = String(out || '').split('\n').filter((l) => re.test(l) && !/redline-lead|redline-someip/.test(l)).slice(-40).map((l) => l.slice(0, 300)); }); } catch (e) { this.journalError = String(e.message || e); }
     }
     readKernel() {
         try { require('child_process').execFile('dmesg', [], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (e, out) => {
@@ -97,6 +109,7 @@ class MemoryLog {
         out.push('app restarts (closed or crashed, then started again): ' + (this.restarts.length ? '' : 'none'));
         this.restarts.forEach((r) => out.push('  ' + t(r.at) + ' pid ' + r.from + ' -> ' + r.to + (r.before ? '; its last report ' + t(r.before.at) + ': rss ' + mb(r.before.rss) + ', heap ' + mb(r.before.heap) + ', buffers ' + mb(r.before.ext) : '')));
         const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
+        if (this.spaces) out.push('the app\'s JS heap by space (Node ' + (this.node || '?') + '; used / reserved MB): ' + this.spaces.map((x) => String(x[0]).slice(0, 20) + ' ' + mb(x[1]) + '/' + mb(x[2])).join(' · '));
         out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +
             ' · out-of-memory kills ' + (c.oom === undefined || c.oom === null ? '?' : c.oom) + (c.maxHits !== undefined ? ' · at the limit ' + c.maxHits + 'x' : '') + (c.fails !== undefined && c.fails !== null ? ' · failed allocations ' + c.fails : '') : 'not found'));
         if (c && c.stat && Object.keys(c.stat).length) { const st = c.stat, g = (k) => (typeof st[k] === 'number' ? mb(st[k]) : '?');
@@ -107,6 +120,8 @@ class MemoryLog {
         if (this.procs && this.procs.length) { out.push('who uses it (each process of that cgroup, every 30 s; the app by its package):');
             this.procs.slice(0, 15).forEach((p) => out.push('  ' + mb(p.rss).padStart(7) + ' MB  pid ' + p.pid + '  ' + p.app + (p.pid === this.pid ? '  <- this app' : '')));
             out.push('  total ' + mb(this.procs.reduce((t, p) => t + p.rss, 0)) + ' MB in ' + this.procs.length + ' processes'); }
+        out.push('the system journal about this app (user ' + (this.uid || '?') + ') and app restarts, the last 40:' + (this.journal && this.journal.length ? '' : ' ' + (this.journalError ? 'not read: ' + this.journalError : this.journal ? 'none' : 'not read yet')));
+        (this.journal || []).forEach((l) => out.push('  ' + l));
         out.push('the kernel\'s out-of-memory lines (dmesg, the last 15):' + (this.kernelLines && this.kernelLines.length ? '' : ' ' + (this.kernelError ? 'not read: ' + this.kernelError : this.kernelLines ? 'none' : 'not read yet')));
         (this.kernelLines || []).forEach((l) => out.push('  ' + l));
         out.push('samples (newest last):'); this.samples.slice(-60).forEach((s) => out.push('  ' + line(s)));
