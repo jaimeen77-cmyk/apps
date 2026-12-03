@@ -7,7 +7,7 @@ const labels={
     'Usage log period':{en:'Compressed log: {seconds}s / 30 days',ko:'압축 로그 · {seconds}초 간격 · 30일 보관'},
     'App name pending':{en:'App name pending',ko:'앱 이름 조회 대기'},
 };
-const tr = (s, values) => Object.keys(values || {}).reduce((out,k) => out.split('{'+k+'}').join(String(values[k])),labels[s]?(labels[s][getLanguage()]||labels[s].en):t(s));
+const tr = (s, values) => Object.keys(values || {}).reduce((out,k) => out.split('{'+k+'}').join(String(values[k])),labels[s]?(labels[s][getLanguage()]||t(labels[s].en)):t(s));
 const pct = (v) => G.isNum(v) ? v.toFixed(1)+'%' : '--';
 const MB = 1048576;
 class UsageView {
