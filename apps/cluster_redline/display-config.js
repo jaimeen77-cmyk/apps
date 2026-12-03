@@ -28,7 +28,8 @@ const ALERT_MODES=['off','speed','school','camera','all'];
 // (1.5.14, the user: too large, and already at the smallest 50 %) its size is hudCarAlertSize, drawn on a third of the old
 // base: what 50 % (hudCarAlertScale, the smallest) showed is now 150 %, and it goes down to 50 %, a third of it
 // values (settings, a favourite, a driver's): their vehicle alerts size, from the old key when only that is there
-function alertSize(values){const n=x=>typeof x==='number'&&isFinite(x),v=values||{},s=n(v.hudCarAlertSize)?v.hudCarAlertSize:n(v.hudCarAlertScale)?v.hudCarAlertScale*3:null;
+// (the user) the default is 100 %: an old size left at the old default (50) is the new default, not 150 %
+function alertSize(values){const n=x=>typeof x==='number'&&isFinite(x),v=values||{},s=n(v.hudCarAlertSize)?v.hudCarAlertSize:n(v.hudCarAlertScale)&&v.hudCarAlertScale!==50?v.hudCarAlertScale*3:null;
  return s===null?undefined:Math.max(50,Math.min(600,Math.round(s/5)*5));}
 const ALERT_PART={key:'CarAlert',label:'Vehicle alerts',prefix:'hudCarAlert',scale:'hudCarAlertSize',w:460/3,h:50};   // (1.4.17: wider, the badge's words larger)
 const NAV_LAYOUT_PARTS=NAV_PARTS.concat([ALERT_PART]);
@@ -90,7 +91,7 @@ Object.assign(defaults,{hudModeSetup:'',clusterModeSetup:'',bcFollow:'off',bcHmi
 // HUD navigation: the turn after the next one under the arrow when it follows close behind (1.3.35)
 Object.assign(defaults,{myPicIds:'',hudNavThen:'off',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneSurface:'dark',hudLaneSides:'off',hudLaneSensitivity:'5',navShare:'off',navProbeReset95:false});
 Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoorHidden:false});
-Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:150,hudCarAlertHidden:false});
+Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:100,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});
  PARTS.concat(LEGACY_PARTS).forEach(p=>{defaults[d+p+'OffsetX']=0;defaults[d+p+'OffsetY']=d==='cluster'&&/^Aux(Left|Right)$/.test(p)?50:0;defaults[d+p+'WidthScale']=100;defaults[d+p+'HeightScale']=100;defaults[d+p+'Hidden']=false;});

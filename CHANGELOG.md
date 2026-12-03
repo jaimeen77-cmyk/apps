@@ -15,8 +15,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   kept for every BC page.
 - Test: `bc-feature-places` (new; every HUD feature part now and to come).
 - **Vehicle alerts (the speed signs) can be made smaller** (the user: too large, and Position / size said 50 % is the
-  smallest). The look of 50 % is now called 150 % and it goes down to 50 %, a third of it (`hudCarAlertSize` on a base a
-  third of the old one). A size set before comes along three times: the settings (once, at the start), a favourite and a
+  smallest). The look of 50 % is now called 150 %, the default is 100 % (two thirds of it), and it goes down to 50 %, a third (`hudCarAlertSize` on a base a
+  third of the old one). A size left at the old default (50 %) becomes the new default, 100 %; one set by hand comes along three times: the settings (once, at the start), a favourite and a
   driver's saved settings. At 50 % the sign shows but its words are hard to read; 80-100 % reads well.
 - **With the cluster hidden** (Korean edition, Hidden settings -> Cluster settings menu off) Basic no longer offers
   Cluster position / size; turning the menu on brings it back. The English edition is as before.
