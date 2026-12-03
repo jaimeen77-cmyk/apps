@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.15 · redline-lead 0.13.10 (where the memory churns; the JS heap's new space capped)
+
+- probe-3/4 (1.5.14): the app was restarted three times, its last reports at 177, 224 and 237 MB rss; the journal says
+  nothing of it (only `covered by the HMI`) and the shared cgroup was not at its limit. Its JS heap is 45-60 MB and its
+  buffers 20-45 MB: the other ~100 MB is the process's own C memory. Before the last restart rss rose 42 MB in 10 s
+  (buffers +14 MB).
+- **Where it churns** (`alloc-watch.js`, new): every drawing makes a new Canvas (w x h x 4 bytes) that is freed again,
+  and freed C memory is rarely given back. The app now counts the canvases it makes (one in 16 is looked up by its
+  caller) and sends them every 30 s; probe.txt (helper 0.13.10) shows `canvases the app made`: MB, how many, and the
+  biggest makers by file and line. With it, the next release reuses those canvases.
+- **The JS heap's new space capped at 8 MB** (it was 32 MB reserved for 4-5 MB used on the car's Node 8): once it
+  reaches 8 MB the app sets V8's `semi_space_growth_factor` to 1, so it grows no more: up to about 24 MB less rss. The
+  heap line in probe.txt shows whether the car's Node took it (`new x/8.0`).
+- Test: `alloc-watch` (new).
+
 ## HUD RED LINE PRO 1.5.14 (the weather keeps its place in BC mode; vehicle alerts smaller; no cluster Position / size when the cluster is hidden)
 
 - **The weather followed BC mode** (the user: the HUD features tab's items should be kept whatever BC does). A BC page

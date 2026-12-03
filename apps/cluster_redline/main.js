@@ -1,4 +1,8 @@
 'use strict';
+// (1.5.15) first: counts the canvases the drawing modules make, and caps the JS heap's new space (alloc-watch.js)
+const allocWatch = require('./alloc-watch');
+allocWatch.install();
+if (typeof setInterval === 'function') { const capTimer = setInterval(() => { allocWatch.capNewSpace(); if (allocWatch.cap()) clearInterval(capTimer); }, 1000); if (capTimer.unref) capTimer.unref(); }
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
