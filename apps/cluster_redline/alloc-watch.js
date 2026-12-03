@@ -43,8 +43,8 @@ function install(kit) {
 /** Since the last call: MB of canvases made, how many, the biggest makers [site, MB]; then starts again. */
 function count() {
     const top = Array.from(sites.entries()).sort((a, b) => b[1] - a[1]).slice(0, SITES).map((x) => [x[0], x[1]]);
-    const out = { bytes, made, top, installed };
-    bytes = 0; made = 0; sites = new Map();
+    const out = { bytes, made, top, installed, gcs };
+    bytes = 0; made = 0; sites = new Map(); gcs = 0;
     return out;
 }
 
@@ -60,4 +60,25 @@ function capNewSpace(v8) {
 
 function cap() { return capped; }
 
-module.exports = { install, count, capNewSpace, cap, SAMPLE, CAP };
+// (1.5.16) a collection after the kit's software frames: with no GPU renderer showing the page (an HMI screen over it),
+// each settings frame is a new full-screen picture and its PNG (probe-5/6: ~100 MB in 30 s). The kit collects after
+// them when global.gc exists, which it does not on the car; the app takes V8's gc for itself (not global.gc, so the
+// kit's own loops stay as they are) and collects at most once every GC_MS.
+const GC_MS = 3000;
+let gcFn, gcAt = -Infinity, gcs = 0;
+function gcOf(v8, vm) {
+    if (gcFn !== undefined) return gcFn;
+    gcFn = null;
+    try { (v8 || require('v8')).setFlagsFromString('--expose_gc'); const f = (vm || require('vm')).runInNewContext('gc'); if (typeof f === 'function') gcFn = f; } catch (e) {}
+    return gcFn;
+}
+/** After a software frame: collects if GC_MS went by since the last time. now: ms. Returns true when it collected. */
+function relieve(now, v8, vm) {
+    if (now - gcAt < GC_MS) return false;
+    const f = gcOf(v8, vm); if (!f) return false;
+    gcAt = now; gcs++;
+    try { f(); } catch (e) { return false; }
+    return true;
+}
+
+module.exports = { install, count, capNewSpace, cap, relieve, SAMPLE, CAP, GC_MS };

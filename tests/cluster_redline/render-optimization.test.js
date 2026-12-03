@@ -23,7 +23,7 @@ for(const [display,painter] of [['hud',HUD],['cluster',CLUSTER]])for(const style
  for(const change of [{[display+'RpmGaugeOffsetX']:30,[display+'GearOffsetY']:40},{[display+'AuxLeftHidden']:true},{[display+'AuxLeftHidden']:false,[display+'MarkHidden']:true},{[display+'RpmGaugeWidthScale']:120,[display+'RpmGaugeHeightScale']:110},{[display+'AuxConfig']:JSON.stringify({mode:'values',items:['oil','torque','outside','batteryCharge']})}]){
   state.config=settings(Object.assign({},state.config,change));const actual=painter.draw(Object.assign({},state,{renderCache:scene}));visibleEqual(actual,painter.draw(state));const fresh=painter.draw(Object.assign({},state,{renderCache:painter.createCache()}));assert(Buffer.from(actual.d).equals(Buffer.from(fresh.d)),'move/hide/scale must erase prior pixels');
  }
- assert(scene.stats().bytes<12*1024*1024&&scene.stats().nodes<20);scene.reset();assert.strictEqual(scene.stats().bytes,0);
+ assert(scene.stats().bytes<12*1024*1024&&scene.stats().nodes<20);scene.reset();assert.strictEqual(scene.stats().nodes,0);assert.strictEqual(scene.stats().bytes,scene.surface.d.length,"1.5.16: reset keeps only its surface (cleared) and the pool");assert(scene.surface.d.every(v=>v===0));
 }
 {
  const scene=HUD.createCache(),s=Object.assign({},base,{config:settings(),navigation:{visible:true,maneuver:'RIGHT',description:'첫 안내',distanceText:'300 m',ageMs:1}});

@@ -108,6 +108,11 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     });
     // MainApp starts a lightweight settings host; OFF stops live subscriptions and cluster output.
     syncWorker();
+    // (1.5.16) the kit's display: on the GPU renderer or not, and covered by an HMI popup or the HMI's settings screen
+    // (the kit's own test, display.js _shown)
+    const disp = ctx.ui && ctx.ui.display;
+    const softFrames = () => { try { return !!(disp && typeof disp.active === 'function' && !disp.active()); } catch (e) { return false; } };
+    const coveredByHmi = () => { try { const u = ctx.ui; return !!(u && ((typeof u.hasFocus === 'function' && !u.hasFocus('MAIN')) || (typeof u.isVisible === 'function' && u.isVisible('SETTINGS')))); } catch (e) { return false; } };
     async function render() {
         let state = background && background.status ? background.status() : null;
         if (state && (!isFinite(Date.parse(state.at)) || Date.now() - Date.parse(state.at) > 5000)) state = null;
@@ -122,6 +127,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         const cv = page.draw(ctx.canvas(W, H), status, state);
         page.targets = cv.targets;
         await ctx.ui.image('MAIN_GFX', cv);
+        // (1.5.16) a software frame (no GPU renderer showing the page): its picture and PNG collected soon (alloc-watch.js)
+        if (softFrames()) allocWatch.relieve(Date.now());
     }
     // (1.4.56, Korean edition) every input goes through page.guard: nothing while driving with the lock on
     const G = (fn) => typeof page.guard === 'function' ? page.guard(fn) : fn;
@@ -153,12 +160,19 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     }
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.
-    let periodicAt = -Infinity;
+    let periodicAt = -Infinity, wasCovered = false;
     ctx.loop('MAIN', 2, () => {
         const now = Date.now();
+        // (1.5.16, probe-5/6: ~100 MB of new pictures in 30 s after `covered by the HMI`, then the app restarted) with no
+        // GPU renderer showing the page, each status refresh is a new full-screen picture and its PNG: every 3 s then,
+        // and none while an HMI screen covers it (drawn again as it goes); menu actions still redraw at once
+        const cov = coveredByHmi();
+        if (wasCovered && !cov) periodicAt = -Infinity;
+        wasCovered = cov;
+        const gap = cov ? Infinity : softFrames() ? 3000 : 500;
         // Position / size previews last only while this screen is drawn (preview-presence.js).
         presence.touch(now);
-        if (now < periodicAt || now - periodicAt >= 500) { periodicAt = now; queue.request(); }
+        if (now < periodicAt || now - periodicAt >= gap) { periodicAt = now; queue.request(); }
     });
     // Static native button labels are set once, not on every position update.
     await Promise.all([ctx.ui.text('BTN_VALUE_DOWN','Back'),ctx.ui.text('BTN_VALUE_UP','Select')]);
