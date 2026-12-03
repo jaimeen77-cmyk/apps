@@ -20,7 +20,7 @@ function nameOf(v){
  return t||null;
 }
 // bcIndex / bcCluster: the BC page in step now and what it asks of the cluster (the car's state, not a driver's)
-const CAR_KEYS=['engineProfile','autoStart','driverProfiles','bcIndex','bcCluster','bcCommon'];
+const SAVE_MS=1000,CAR_KEYS=['engineProfile','autoStart','driverProfiles','bcIndex','bcCluster','bcCommon'];
 function idOf(v){
  if(typeof v==='string'||typeof v==='number')return String(v)||null;
  if(v&&typeof v==='object'){for(const k of ['value',FIELD,'id','reference']){const r=idOf(v[k]);if(r)return r;}}
@@ -35,8 +35,9 @@ class DriverProfiles{
   this.migrate();
   this.settings.onChange((k,v)=>{
    if(k==='driverProfiles'){this.sync();return;}
-   if(this.applying||!this.on()||!this.current||this.keys().indexOf(k)<0)return;
-   this.profiles[this.current]=Object.assign(this.profiles[this.current]||this.snapshot(),{[k]:v});this.save();
+   if(this.applying||!this.on()||!this.current||!this.keySet().has(k))return;
+   // (1.5.9) a favourite or a BC page changes hundreds of keys at once: the profile file is written once, a moment later
+   this.profiles[this.current]=Object.assign(this.profiles[this.current]||this.snapshot(),{[k]:v});this.saveSoon();
   });
   this.sync();
  }
@@ -53,7 +54,10 @@ class DriverProfiles{
  // Never throws: a broken key list means nothing is kept per driver, not an app that cannot start.
  keys(){let list=[];try{list=this.keysOf()||[];}catch(e){this.log.warn('driver profiles: '+e);}return list.filter(k=>CAR_KEYS.indexOf(k)<0);}
  snapshot(){const o={};this.keys().forEach(k=>{const v=this.settings.get(k);if(v!==undefined)o[k]=v;});return o;}
- save(){try{this.fs.writeFileSync(this.file,JSON.stringify({profiles:this.profiles,order:this.order,names:this.names}));}catch(e){this.log.warn('driver profiles: '+e);}}
+ // (1.5.9) the key list once per schema (it was built for every key changed: ~500 keys, a quadratic dedupe)
+ keySet(){if(!this._keySet)this._keySet=new Set(this.keys());return this._keySet;}
+ saveSoon(){if(this.saveTimer)return;this.saveTimer=setTimeout(()=>{this.saveTimer=null;this.save();},SAVE_MS);if(this.saveTimer.unref)this.saveTimer.unref();}
+ save(){if(this.saveTimer){clearTimeout(this.saveTimer);this.saveTimer=null;}try{this.fs.writeFileSync(this.file,JSON.stringify({profiles:this.profiles,order:this.order,names:this.names}));}catch(e){this.log.warn('driver profiles: '+e);}}
  // Start or stop reading the current driver as the setting says.
  sync(){
   if(this.active)try{this.active(this.on());}catch(e){}
@@ -97,6 +101,6 @@ class DriverProfiles{
  dropName(keepState){if(this.nameSub){try{this.nameSub.shutdown();}catch(e){}this.nameSub=null;}if(this.nameTimer){clearTimeout(this.nameTimer);this.nameTimer=null;}if(!keepState){this.nameToken=null;this.nameState=null;}}
  /** For the settings screen: { state, driver: 1-based number in the order first seen, or null, drivers, name }. */
  status(){return {state:this.state,driver:this.current?this.order.indexOf(this.current)+1:null,drivers:this.order.length,error:this.error,name:this.current&&this.names[this.current]||null,nameState:this.nameState};}
- stop(){if(this.sub){try{this.sub.shutdown();}catch(e){}this.sub=null;}this.dropName();}
+ stop(){if(this.saveTimer)this.save();if(this.sub){try{this.sub.shutdown();}catch(e){}this.sub=null;}this.dropName();}
 }
 module.exports={DriverProfiles,IFACE,FIELD,ACCOUNT,idOf,nameOf,CAR_KEYS};

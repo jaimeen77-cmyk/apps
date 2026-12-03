@@ -138,6 +138,15 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     }));
     ctx.onTab(G((i) => page.tapTab(i)));   // (1.4.54) the index among the visible tabs
     ctx.onLayout(() => queue.request());
+    // (1.5.9) why the app closes (the user's probe.txt: restarts with no error in the log): a blocked event loop (the
+    // head unit closes an app that stops answering) and the system's signals are written to the app's own log
+    if (typeof setInterval === 'function' && typeof process !== 'undefined') {
+        const L = ctx.log || { warn() {} }, mbNow = () => Math.round(process.memoryUsage().rss / 1048576);
+        let lagAt = Date.now();
+        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
+        if (lag && lag.unref) lag.unref();
+        ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { L.warn('signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
+    }
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.
     let periodicAt = -Infinity;

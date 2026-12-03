@@ -21,6 +21,11 @@ const comp=JSON.parse(fs.readFileSync(path.join(__dirname,'../../native/redline-
 // (0.13.3) the app's own log: its crashes in full, the last errors / warnings
 {const os=require('os'),{appLog}=require('../../native/redline-lead/memory'),d=fs.mkdtempSync(path.join(os.tmpdir(),'applog-'));
  fs.writeFileSync(path.join(d,'cluster_redline.log'),'2026-12-03T13:05:00.000Z INFO started\n2026-12-03T13:05:03.100Z WARN settings save: x\n2026-12-03T13:05:03.200Z FATAL uncaught: TypeError: boom\n    at draw (settings-ui.js:1:2)\n    at render (app.js:3:4)\n2026-12-03T13:05:14.000Z INFO started\n');
- const t=appLog(d);assert(/crashes \(FATAL\): 1/.test(t)&&/FATAL uncaught: TypeError: boom\n    \s*at draw \(settings-ui\.js:1:2\)\n    \s*at render/.test(t),t);assert(/WARN settings save: x/.test(t));assert(!/INFO started/.test(t),'only errors');
- assert(/not known yet/.test(appLog(null)));}
+ const t=appLog(d);assert(/crashes \(FATAL\): 1/.test(t)&&/FATAL uncaught: TypeError: boom\n    \s*at draw \(settings-ui\.js:1:2\)\n    \s*at render/.test(t),t);assert(/WARN settings save: x/.test(t));
+ assert(/not known yet/.test(appLog(null)));
+ // (0.13.4) the files found, how the app ended, blocked moments, signals, the last lines (the user's restarts had no error)
+ fs.appendFileSync(path.join(d,'cluster_redline.log'),'2026-12-03T13:29:30.000Z WARN event loop blocked 4200 ms (rss 180 MB)\n2026-12-03T13:29:31.000Z WARN signal SIGTERM (rss 180 MB): closing\n2026-12-03T13:29:31.100Z INFO exit code 143 rss=180MB\n');
+ const u=appLog(d);assert(/files: cluster_redline\.log \d+ KB/.test(u),u);assert(/event loop blocked 4200 ms/.test(u)&&/signal SIGTERM/.test(u)&&/exit code 143/.test(u));assert(/the last 25 lines:/.test(u));
+ assert(/files: none found/.test(appLog(fs.mkdtempSync(path.join(os.tmpdir(),'applog-')))),'no log: said');
+ const main=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');assert(/event loop blocked/.test(main)&&/'SIGTERM'/.test(main),'the app writes them');}
 console.log('PASS: memory log: the app reports, the helper keeps 10 s samples for an hour, the highest values, the app restarts with its last report; probe.txt shows them');

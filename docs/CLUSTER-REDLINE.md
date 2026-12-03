@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.8 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.9 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.3**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.8** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.4**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.5.9** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -712,7 +712,7 @@ The last 10 turns the navigation sent (newest first) and the route's turn list (
 
 Save the current settings (design, auxiliary information, position / size, navigation colours, turn signals, vehicle alerts…) in five slots and switch them in one go.
 
-**Load once shows the favourite on the HUD itself; press it again to keep it** (1.5.6). Another favourite's Load shows that one; another button, Back, another tab or leaving restore the settings before. (1.5.2's pictures took too much memory and are gone.)
+**One press on Load loads the favourite and shows it on the HUD while the Favorites screen is open** (1.5.9): what the drive mode would show, the HUD features switched on with samples at their places. Leaving keeps it loaded. (1.5.2's pictures took too much memory and are gone.)
 
 | Button | What it does |
 |---|---|
