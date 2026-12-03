@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.3 (fix: the app closing in use)
+
+- **The app was closed in use, often while BC mode moved pages** (the user). 1.5.2's favourite pictures drew each favourite's whole HUD and cluster screens with the real HUD / cluster painters inside the settings process: that loaded them there and left it about 47 MB larger (0.3 s per picture on a PC, several times that on the head unit); with the background app at its peak (BC mode switching the cluster's layout) the app likely went over the head unit's memory. The favourites are back to their list (no pictures; each row in its own box as the other menus), and **Load shows the favourite on the HUD itself instead** (the user): the first press sets it with the layout preview (the HUD shows whatever the drive mode is set to), a second press keeps it; another favourite's Load shows that one; another button, Back, another tab or leaving the screen restore the settings before.
+- The design list's small pictures no longer redraw all at every press of the layout try-out (the preview marker and the BC page were part of their cache key).
+- Guides: Favorites. Tests: `favorite-tryout` (new; also that the settings screen no longer loads the HUD painter).
+
 ## HUD RED LINE PRO 1.5.2 (layouts: press to try on the HUD, press again to select; favourite pictures; new menu look)
 
 - **Design → Redline app layouts: one press shows the layout on the HUD itself** (the cluster from the cluster tab), through the layout preview, so it shows even when the current drive mode is set to stock; **a second press on it selects it** and goes on to its auxiliary information as before (the user: no preview inside the head unit's screen, the car's own display instead). The list says so at the top right.
