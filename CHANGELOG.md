@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.8 (fix: a favourite's try-out showed the same screen for every favourite)
+
+- **Favorites → Load showed the same thing for two favourites** (the user: favourite 2 registered anew, favourite 1 loaded, the same shown). The try-out (1.5.6) showed the favourite through the layout preview, which draws the **common** screen; a favourite also keeps each drive mode's own screen, so two favourites that differ there looked the same, and leaving without the second press put the settings back. The try-out now shows what the drive mode would show with that favourite, its own screen too (preview marker part `Screen`); the layout list's try-out still shows the common design it changes.
+- Tests: `favorite-tryout` (the drive mode's own screen in the try-out, the common one in the layout list).
+
 ## HUD RED LINE PRO 1.5.7 · redline-lead 0.13.2 (memory in the QR log)
 
 - **The app's memory in probe.txt** (the user: how much does it use, and what was it when the app closed?). The app sends its own memory (resident size, JS heap, buffers; the settings screen and the outputs are one process) with its command to the helper every second; the helper keeps a sample every 10 s for an hour with its own size, the head unit's free memory and the app's resident size as /proc sees it, the highest values, and **each restart of the app's process** (closed or crashed) with the app's last report before it. It is at the top of probe.txt (QR log collection on).
