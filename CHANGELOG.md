@@ -2,6 +2,23 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.16 (the settings screen's software frames; outputs reuse their pictures when shown again)
+
+- probe-5/6 (1.5.15, the app did not close): the canvases the app made showed where the memory churns. Right after
+  `covered by the HMI` (an HMI popup or screen over the app), `app.js:124` (the settings screen's `ui.image`) made
+  ~100 MB in 30 s: with no GPU renderer showing the page, the kit draws each frame into a new full-screen picture and its
+  PNG, and the status refreshed every 0.5 s. `retained-scene.js:31` made 30-60 MB: each time an output was hidden
+  (BC page, HMI screen) it dropped its surface and its parts' pictures, and made them all anew when shown again.
+- **No status refresh while an HMI popup or the HMI's settings screen covers the app** (drawn again as it goes), and
+  every 3 s instead of 0.5 s while the page is drawn in software; menu actions still redraw at once.
+- **A collection after software frames** (at most every 3 s): the kit collects after them only when `global.gc`
+  exists, which it does not on the car; the app takes V8's gc for itself (the kit's own loops stay as they are).
+- **A hidden output keeps its surface** (cleared) and gives its parts' pictures to the pool, so it is shown again with
+  them instead of new ones.
+- The new space: capped at 16 MB on the car (it was 32; the 8 MB mark went by between two looks), in probe-6
+  `new 2.4/16.0`.
+- Tests: `alloc-watch` (more), `render-optimization` (reset keeps the surface).
+
 ## HUD RED LINE PRO 1.5.15 · redline-lead 0.13.10 (where the memory churns; the JS heap's new space capped)
 
 - probe-3/4 (1.5.14): the app was restarted three times, its last reports at 177, 224 and 237 MB rss; the journal says

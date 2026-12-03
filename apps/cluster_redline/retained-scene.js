@@ -86,6 +86,9 @@ class RetainedScene{
   if(regions.length)this.metrics.composites++;return this.surface;
  }
  stats(){let bytes=this.surface?this.surface.d.length:0;this.nodes.forEach(n=>{bytes+=n.image.d.length+n.tile.d.length+n.columns.byteLength+n.rows.byteLength;});return Object.assign({nodes:this.nodes.size,bytes},this.metrics);}
- reset(){this.nodes.clear();this.surface=null;this.pool.clear();this.poolBytes=0;}
+ // (1.5.16, probe-5/6: a new surface and every part's pictures at each show, 30-60 MB in 30 s) an output hidden (an HMI
+ // screen over it, a BC page, the renderer gone) forgets what it drew but keeps its surface (cleared) and the parts'
+ // pictures in the pool, so showing it again reuses them instead of allocating anew
+ reset(){this.nodes.forEach(n=>{this.give(n.image);this.give(n.tile);});this.nodes.clear();if(this.surface)this.surface.d.fill(0);}
 }
 module.exports={RetainedScene};

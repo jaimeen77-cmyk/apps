@@ -26,4 +26,21 @@ size=8*1048576;aw.capNewSpace(V);aw.capNewSpace(V);assert.deepStrictEqual(flags,
 const {MemoryLog}=require('../../native/redline-lead/memory');const m=new MemoryLog(()=>null),t=1e12;
 m.app({pid:5,rss:1,heap:1,ext:1,alloc:{bytes:30*1048576,made:900,top:[['lane-draw.js:70',12*1048576]],installed:true,cap:{at:8*1048576}}},t);
 const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.0/.test(txt),txt);assert(/  \d\d:\d\d:\d\d  30\.0 \/ 900  lane-draw\.js:70 12\.0/.test(txt),txt);
+// 1.5.16 (probe-5/6: ~100 MB of the kit's software frames in 30 s after `covered by the HMI`; the cluster/HUD outputs'
+// surfaces made anew at each show): a collection after software frames at most every GC_MS, with V8's gc taken by the
+// app (not global.gc); no status refresh while covered, every 3 s in software; an output hidden keeps its surface.
+{const f=[];let calls=0;const V8={setFlagsFromString:x=>f.push(x)},VM={runInNewContext:c=>{assert.strictEqual(c,'gc');return ()=>{calls++;};}};
+ assert.strictEqual(aw.relieve(1e9,V8,VM),true);assert.deepStrictEqual(f,['--expose_gc']);assert.strictEqual(calls,1);
+ assert.strictEqual(aw.relieve(1e9+aw.GC_MS-1,V8,VM),false,'not again so soon');assert.strictEqual(aw.relieve(1e9+aw.GC_MS,V8,VM),true);assert.strictEqual(calls,2);
+ assert.strictEqual(typeof global.gc,'undefined','the kit\'s global.gc left alone');assert.strictEqual(aw.count().gcs,2);}
+{const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');
+ assert(/const gap = cov \? Infinity : softFrames\(\) \? 3000 : 500;/.test(src),'status refresh: none while covered, 3 s in software');
+ assert(/if \(softFrames\(\)\) allocWatch\.relieve\(Date\.now\(\)\);/.test(src),'collected after a software frame');
+ assert(/hasFocus\('MAIN'\)/.test(src)&&/isVisible\('SETTINGS'\)/.test(src),'covered: an HMI popup or the HMI settings screen');}
+{const CL=require(root+'/draw'),{settings}=require(root+'/policy'),c=CL.createCache(),cfg=settings({clusterDesign:'rl-standard'});
+ const st=()=>({config:cfg,rpm:2500,gear:'3',speed:50,aux:{oil:90,outside:20},mode:'SPORT',renderRpm:true,renderCache:c});
+ CL.draw(st());CL.draw(st());const surface=c.surface;aw.count();
+ for(let i=0;i<5;i++){c.reset();CL.draw(st());}
+ assert.strictEqual(c.surface,surface,'the same surface after a hide');const r=aw.count();assert.strictEqual(r.top.filter(x=>/^retained-scene\.js:31/.test(x[0])).length,0,'no new surface: '+JSON.stringify(r.top));
+ assert(r.bytes<surface.d.length,'shown again from the pool: '+r.bytes+' bytes made');}
 console.log('alloc-watch ok');
