@@ -43,4 +43,8 @@ const comp=JSON.parse(fs.readFileSync(path.join(__dirname,'../../native/redline-
 // (0.13.6) QR log collection no longer starts the catalog-wide explore: only on the app's request
 {const lead=fs.readFileSync(path.join(__dirname,'../../native/redline-lead/redline-lead.js'),'utf8');assert(/probe\.on = true; startProbeChild\(\); explore\.reset\(\); if \(exploreWanted\) startExplore\(\);/.test(lead),'explore only when asked');
  assert(!/explore:\s*true/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')),'the app does not ask for it now');}
+// (0.13.7) who uses the shared cgroup: its processes with their sizes and apps
+{const {cgroupOf,cgroupProcs,MemoryLog}=require('../../native/redline-lead/memory');const c=cgroupOf(process.pid);
+ if(c){const ps=cgroupProcs(c);assert(ps.some(p=>p.pid===process.pid),'this process listed');assert(ps.every(p=>p.rss>0&&typeof p.app==='string'));
+  const m=new MemoryLog();m.kernel=false;m.app({pid:process.pid,rss:1,heap:1,ext:1},1e12);assert(/who uses it .*\n .* MB  pid \d+ .*\n/.test(m.text(1e12+1)),'shown');}}
 console.log('PASS: memory log: the app reports, the helper keeps 10 s samples for an hour, the highest values, the app restarts with its last report; probe.txt shows them');

@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.11 · redline-lead 0.13.7 (who uses the memory the app is closed for)
+
+- **Why the app closes, found** (the user's probe.txt of 1.5.10): the app's memory cgroup is `/oap.slice/nodejs.slice`, shared by **every OAP Node app** on the head unit, with a 1000 MB limit: it was at 932 MB, had reached 1000 MB, and had refused **316785 allocations**. This app uses 190-230 MB of it; the other apps the rest. When the shared pool is full the app asking for memory (this one, drawing all the time) fails and closes, too fast for a log.
+- **Helper 0.13.7 lists who uses that pool:** each process of the cgroup with its resident size and the app it is, every 30 s, in probe.txt, so the apps taking the most can be found.
+
 ## HUD RED LINE PRO 1.5.10 · redline-lead 0.13.6 (Animation off on the cluster too; the QR screen lighter; why the app closes: its log and its memory limit)
 
 - **The app closed as the QR screen opened** (the user). QR log collection also started the helper's catalog-wide explore: the car's whole interface list read (the helper's memory jumped to 130-190 MB as the app restarted) and about 160 subscriptions, some 50-100 a second (the brake check of 0.13.1 among them), on the same SOME/IP the app uses. Helper 0.13.6 runs it only when the app asks for it, which it does not now: QR log collection keeps its small probe (weather, park distance) and the logs.

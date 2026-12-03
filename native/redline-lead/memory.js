@@ -26,6 +26,26 @@ function cgroupOf(pid, root) {
         now: readNum(P.join(d, 'memory.current')), peak: readNum(P.join(d, 'memory.peak')), oom: ev.oom_kill, ooms: ev.oom, maxHits: ev.max }; }
     return null;
 }
+// 0.13.7 (the user's probe.txt: the app's cgroup /oap.slice/nodejs.slice, shared by every OAP Node app, at its 1000 MB
+// limit with 316785 failed allocations): who uses it, each process of that cgroup with its resident size and the app it is
+// (the package.json above its working folder, else its command line), read as root, read only.
+function appOf(pid) {
+    const P = require('path'); let cwd = null; try { cwd = fs.readlinkSync('/proc/' + pid + '/cwd'); } catch (e) {}
+    if (cwd) for (const f of [P.join(cwd, '..', 'package.json'), P.join(cwd, '..', 'source', 'package.json'), P.join(cwd, 'package.json')]) {
+        try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (j && j.name) return String(j.name).slice(0, 40) + (j.version ? ' ' + String(j.version).slice(0, 12) : ''); } catch (e) {} }
+    try { return fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0').filter(Boolean).slice(-1)[0].slice(-60); } catch (e) { return '?'; }
+}
+function cgroupProcs(c, root) {
+    if (!c) return [];
+    const P = require('path'), d = c.v === 1 ? P.join(root || '/sys/fs/cgroup', 'memory', c.path) : P.join(root || '/sys/fs/cgroup', c.path);
+    let pids = []; try { pids = fs.readFileSync(P.join(d, 'cgroup.procs'), 'utf8').split('\n').filter((x) => /^\d+$/.test(x)); } catch (e) { return []; }
+    const out = [];
+    const walk = (dir, depth) => { if (depth > 3) return; let subs = []; try { subs = fs.readdirSync(dir).filter((n) => { try { return fs.statSync(P.join(dir, n)).isDirectory(); } catch (e) { return false; } }); } catch (e) {}
+        subs.forEach((n) => { try { fs.readFileSync(P.join(dir, n, 'cgroup.procs'), 'utf8').split('\n').filter((x) => /^\d+$/.test(x)).forEach((x) => pids.push(x)); } catch (e) {} walk(P.join(dir, n), depth + 1); }); };
+    walk(d, 0);
+    Array.from(new Set(pids)).slice(0, 60).forEach((pid) => { const rss = procKb('/proc/' + pid + '/status', 'VmRSS'); if (rss === null) return; out.push({ pid: Number(pid), rss, app: appOf(pid) }); });
+    return out.sort((a, b) => b.rss - a.rss);
+}
 class MemoryLog {
     constructor(read) { this.read = read || procKb; this.samples = []; this.restarts = []; this.max = {}; this.pid = null; this.lastAt = -Infinity; this.last = null; }
     /** The app's report (from its command); now: ms. */
@@ -41,7 +61,8 @@ class MemoryLog {
         this.last = Object.assign({ at: now }, a);
         if (now - this.lastAt < STEP_MS) return;
         this.lastAt = now;
-        if (pid && this.cgroups !== false) { try { this.cgroup = cgroupOf(pid); } catch (e) { this.cgroup = null; } }
+        if (pid && this.cgroups !== false) { try { this.cgroup = cgroupOf(pid); } catch (e) { this.cgroup = null; }
+            if (now - (this.procsAt || -Infinity) >= 30000) { this.procsAt = now; try { this.procs = cgroupProcs(this.cgroup); } catch (e) { this.procs = []; } } }
         if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); }
         const s = { at: now, app: a, vm: pid ? this.read('/proc/' + pid + '/status', 'VmRSS') : null,
             helper: process.memoryUsage().rss, free: this.read('/proc/meminfo', 'MemAvailable') };
@@ -70,6 +91,9 @@ class MemoryLog {
         const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
         out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +
             ' · out-of-memory kills ' + (c.oom === undefined || c.oom === null ? '?' : c.oom) + (c.maxHits !== undefined ? ' · at the limit ' + c.maxHits + 'x' : '') + (c.fails !== undefined && c.fails !== null ? ' · failed allocations ' + c.fails : '') : 'not found'));
+        if (this.procs && this.procs.length) { out.push('who uses it (each process of that cgroup, every 30 s; the app by its package):');
+            this.procs.slice(0, 15).forEach((p) => out.push('  ' + mb(p.rss).padStart(7) + ' MB  pid ' + p.pid + '  ' + p.app + (p.pid === this.pid ? '  <- this app' : '')));
+            out.push('  total ' + mb(this.procs.reduce((t, p) => t + p.rss, 0)) + ' MB in ' + this.procs.length + ' processes'); }
         out.push('the kernel\'s out-of-memory lines (dmesg, the last 15):' + (this.kernelLines && this.kernelLines.length ? '' : ' ' + (this.kernelError ? 'not read: ' + this.kernelError : this.kernelLines ? 'none' : 'not read yet')));
         (this.kernelLines || []).forEach((l) => out.push('  ' + l));
         out.push('samples (newest last):'); this.samples.slice(-60).forEach((s) => out.push('  ' + line(s)));
@@ -109,4 +133,4 @@ function appLog(dir, sent, sentAt) {
     out.push('the last 25 lines:'); last.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
     return out.join('\n') + '\n\n';
 }
-module.exports = { MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf };
+module.exports = { MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };
