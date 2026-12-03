@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.5 (eDrive: the HUD shows while driving on electricity)
+
+- **Fixed (the user: no HUD on eDrive).** A design that draws the RPM showed nothing until the engine had run once since the start (`hybrid_engine_stopped`, meant to wait for a petrol / diesel engine after a cold boot). An eDrive car (PHEV) drives off on its electric motor, so the HUD could stay away for the whole drive.
+- With the **eDrive** vehicle preset, a fresh zero RPM now shows the display. The RPM bar stays empty until the engine runs. The other presets still wait for the engine after a cold boot.
+- A missing RPM signal (none from the car) still hides it (`rpm_unknown`). A fully electric BMW without an engine is not covered.
+- Guide: Vehicle preset. Test: `profiles`.
+
 ## HUD RED LINE PRO 1.5.4 (a favourite / driver / NAV slot keeps the navigation parts' width and height)
 
 - **Fixed (found looking for "a choice that does not show"):** the HUD navigation parts' width and height (Direction, Text, Lane guidance: `hudNav` / `hudText` / `hudLanes` `ScaleX` / `ScaleY`, the Width / Height of Position / size since 1.4.15) were not kept by a **favourite**, a **driver's setup** or a **NAV Position / size slot**. So loading one, or switching drivers, kept the width and height set now: the arrow or the distance stayed the size it was. They are kept now.

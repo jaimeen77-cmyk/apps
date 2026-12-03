@@ -36,7 +36,8 @@ function zeroState(state) {
 for (const profile of Object.keys(PROFILES)) {
     const cfg = { engineProfile: profile, sportHudOutput: 'redline' };
     const policy = new Policy(); sample(policy, 0, 0); sample(policy, 1000, 0);
-    assert.strictEqual(policy.evaluate(1000, true, cfg).show, false, profile + ': cold boot at zero remains hidden');
+    // (1.5.5) eDrive drives off on electricity: shown at zero before the engine runs; the others wait for the engine
+    assert.strictEqual(policy.evaluate(1000, true, cfg).show, profile === 'hybrid', profile + (profile === 'hybrid' ? ': cold boot at zero shown (eDrive)' : ': cold boot at zero remains hidden'));
     sample(policy, 1100, 1500); assert.strictEqual(policy.evaluate(1100, true, cfg).show, true);
     sample(policy, 1200, 0); let state = policy.evaluate(1200, true, cfg);
     assert.strictEqual(state.show, true); assert.strictEqual(state.rpm, 0); assert.strictEqual(state.shift, false);
@@ -50,13 +51,14 @@ for (const profile of Object.keys(PROFILES)) {
     policy.modeSample(1, 63201);
     assert.strictEqual(policy.evaluate(63201, true, cfg).reason, 'rpm_unknown');
     sample(policy, 64000, null); assert.strictEqual(policy.evaluate(64000, true, cfg).show, false);
-    sample(policy, 65000, 0); assert.strictEqual(policy.evaluate(65000, true, cfg).show, false, 'invalid RPM clears the previous-running latch');
+    // (eDrive (1.5.5) shows at zero without the latch)
+    sample(policy, 65000, 0); assert.strictEqual(policy.evaluate(65000, true, cfg).show, profile === 'hybrid', 'invalid RPM clears the previous-running latch');
     sample(policy, 66000, 1600); assert.strictEqual(policy.evaluate(66000, true, cfg).show, true);
     sample(policy, 67000, NaN); sample(policy, 68000, 0);
-    assert.strictEqual(policy.evaluate(68000, true, cfg).show, false);
+    assert.strictEqual(policy.evaluate(68000, true, cfg).show, profile === 'hybrid');
     sample(policy, 69000, 1600); sample(policy, 70000, 0);
     policy.reset(); sample(policy, 71000, 0); sample(policy, 72000, 0);
-    assert.strictEqual(policy.evaluate(72000, true, cfg).show, false, 'renderer/process reset waits for a running engine again');
+    assert.strictEqual(policy.evaluate(72000, true, cfg).show, profile === 'hybrid', 'renderer/process reset waits for a running engine again (eDrive does not)');
 }
 
 // Exercise the real two-output coordinator: stop/start is a pixel update, not

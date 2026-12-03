@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.4 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.5 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.1**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.4** at the top right means it is done.
+4. Open the app: **v1.5.5** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -313,7 +313,7 @@ Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of 
 
 | Row | Choices | What it does |
 |---|---|---|
-| Vehicle type | Petrol / Diesel / eDrive (PHEV) / M | Sets the RPM scale and the default shift RPM; the car is not detected. |
+| Vehicle type | Petrol / Diesel / eDrive (PHEV) / M | Sets the RPM scale and the default shift RPM; the car is not detected. With **eDrive** the HUD shows while driving on electricity before the engine has run (the RPM bar empty until it runs, 1.5.5). |
 | Power unit | PS / kW | |
 | Torque unit | Nm / kgf·m | |
 | Shift alert RPM · Sport | Preset default, 2000-7500 rpm | for the Sport modes; 5500 for petrol, eDrive and M, 4200 for diesel |
