@@ -6,6 +6,8 @@
 // picture pixel by pixel in WebGL by hand: identical on the cluster, the HUD, mirrored and fading.)
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),{EventEmitter}=require('events');
 const root=path.join(path.resolve(process.argv[2]),'source/javascript'),fx=path.join(__dirname,'fixtures');
+// (1.4.54) the Korean edition offers no Animation on the HUD; the GIF layers on both displays are checked as the English one has them
+require(root+'/strings').language=()=>'en';
 const MP=require(root+'/my-picture'),GIF=require(root+'/gif-decode'),FB=require(root+'/flipbook'),{Outputs}=require(root+'/outputs');
 FB.setEnabled(true);   // (off by default since 1.3.63)
 const fit=(f)=>MP.fit(GIF.decode(fs.readFileSync(path.join(fx,f)),Object.assign({box:MP.BOX},MP.SOURCE)));

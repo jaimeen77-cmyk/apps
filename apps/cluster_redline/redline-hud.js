@@ -9,14 +9,17 @@ let drawing=null;const kit=()=>drawing||(drawing={DRAW:require('./rl-hud-draw'),
 const {shiftSpec}=require('./shift-alert'),{auxConfig}=require('./display-config'),{gauges}=require('./units'),{language}=require('./strings');
 // The Redline app's layouts (Minimal and Split wings not offered: Standard with parts hidden covers them),
 // then Cluster Redline's own six (rl-hud-x.js, a taller 400x176 image).
-const STYLES=['standard','digital','vfd','vector','arc','ramp','dial','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','car'],TALL=['compass','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','car','mypic'];
-const NAMES={compass:'Compass',vu:'Retro VU meters',navfocus:'Navigation focus',gg:'G-G trail',calm:'Calm clock',car:'Animation',mypic:'Animation',standard:'Standard',minimal:'Minimal',wings:'Split wings',digital:'80s digital dash',vfd:'VFD glow',vector:'Vector arcade',arc:'Arc (F80 M3/M4)',ramp:'Ramp (G80 M3/M4)',dial:'Dial (E60 M5)',shift:'M shift lights',logger:'Data logger',needle:'Analog needle',rings:'G-force + RPM rings',ribbon:'Mode ribbon',hexagon:'Hexagon',sportdial:'Sport dial',classic:'Classic dial',luxury:'Luxury arc',sporthud:'Sport HUD',tyres:'Tyres & trip'};
+const STYLES=['standard','digital','vfd','vector','arc','ramp','dial','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','aux','car'],TALL=['compass','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','car','mypic','aux'];
+const NAMES={aux:'Readouts only',compass:'Compass',vu:'Retro VU meters',navfocus:'Navigation focus',gg:'G-G trail',calm:'Calm clock',car:'Animation',mypic:'Animation',standard:'Standard',minimal:'Minimal',wings:'Split wings',digital:'80s digital dash',vfd:'VFD glow',vector:'Vector arcade',arc:'Arc (F80 M3/M4)',ramp:'Ramp (G80 M3/M4)',dial:'Dial (E60 M5)',shift:'M shift lights',logger:'Data logger',needle:'Analog needle',rings:'G-force + RPM rings',ribbon:'Mode ribbon',hexagon:'Hexagon',sportdial:'Sport dial',classic:'Classic dial',luxury:'Luxury arc',sporthud:'Sport HUD',tyres:'Tyres & trip'};
 // Layouts made for the cluster only (too detailed for the HUD's glass): not offered on the HUD.
 // Layouts that draw the auxiliary items as bar gauges in gauge mode (the others show them as text).
-const GAUGE_LAYOUTS=['standard','digital','vfd','vector','ramp','shift','logger','ribbon','hexagon','classic','sporthud','sportdial','tyres','car'];
+const GAUGE_LAYOUTS=['standard','digital','vfd','vector','ramp','shift','logger','ribbon','hexagon','classic','sporthud','sportdial','tyres','car','aux'];
 // Layouts whose gauges stand upright: the clock (a horizontal gauge only) is left out of them.
 const VERTICAL_GAUGES=['hexagon','classic'];
-const CLUSTER_ONLY=['sportdial','classic','tyres','vu','navfocus'],HUD_ONLY=['sporthud'],stylesFor=d=>STYLES.filter(s=>!(d==='hud'?CLUSTER_ONLY:HUD_ONLY).includes(s));
+// (1.4.54, Korean edition) Animation (the M3, your GIFs) is not offered on the HUD: moving pictures in the driver's view while
+// driving fall foul of Korea's rule against showing video while driving (the user); it stays on the cluster. English: as before.
+const CLUSTER_ONLY=['sportdial','classic','tyres','vu','navfocus'],HUD_ONLY=['sporthud'],hudAnimation=cfg=>require('./strings').language()!=='ko'||!!(cfg&&cfg.hudAnimation==='on');   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
+const stylesFor=(d,cfg)=>STYLES.filter(s=>!(d==='hud'?CLUSTER_ONLY:HUD_ONLY).includes(s)&&!(d==='hud'&&s==='car'&&!hudAnimation(cfg)));
 const IW=400,IH=130,heightOf=st=>TALL.includes(st)?176:IH,isNum=x=>typeof x==='number'&&isFinite(x);
 function style(cfg,d){const m=/^rl-([a-z]+)$/.exec(cfg&&cfg[(d||'hud')+'Design']||'');return m&&STYLES.includes(m[1])?m[1]:null;}
 function active(cfg,d){return !!style(cfg,d);}
@@ -29,7 +32,7 @@ function gearOf(text){
  return {gear:null,stage:null,mode:null};
 }
 const LABEL={boost:'BOOST',torque:'TORQUE',power:'POWER',gforce:'G',outside:'OUT',oil:'OIL',coolant:'WATER',gearbox:'TRANS',batteryCharge:'BATT',batteryVoltage:'VOLT',economy:'ECON',avgSpeed:'AVG SPD',tripTime:'TIME',clock:'CLOCK'};
-const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',BATT:'배터리',VOLT:'전압',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계'};
+const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',WATER:'냉각수',TRANS:'미션',BATT:'배터리',VOLT:'전압',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계'};
 function readouts(state,d){
  const cfg=state.config,a=auxConfig(cfg[(d||'hud')+'AuxConfig']),v=state.aux||{},g=gauges(state),label=id=>{const l=LABEL[id];return language()==='ko'&&KO[l]?KO[l]:l;};
  if(a.mode==='off')return [];
@@ -123,7 +126,7 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
  shift:{y:17,scale:86,read:140},logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
   gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
- luxury:{y:18,scale:86},sporthud:{y:18,scale:86},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},car:{y:18,scale:86}};   // gauge mode: one tall box each side
+ luxury:{y:18,scale:86},sporthud:{y:18,scale:86},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:96},car:{y:18,scale:86}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
 const CLUSTER_BASE={tyres:{scale:150,size:{RlCar:110}}};
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}
@@ -156,6 +159,7 @@ const ELEMENTS={
  vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],gg:['gauge','gmeter','gnow','gear','speed','rpm','mark'],
  compass:['compass','heading','readA','readB','readC','readD','mark'],   // (1.4.20, the user: the heading tape)
  car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark'],
+ aux:['gauge','gear','readA','readB','readC','readD','mark'],   // (Readouts only, 1.3.107)
  mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};   // (My picture: the Car layout with your own GIFs)
 const PART={compass:'RlCompass',heading:'RlHeading',nav:'RlNav',clock:'RlClock',speed:'RlSpeed',carpic:'RlCarPic',gear:'RlGear',mode:'RlMode',alert:'RlAlert',rpm:'RlRpm',gauge:'RlGauge',read:'RlRead',readA:'RlReadA',readB:'RlReadB',readC:'RlReadC',readD:'RlReadD',gmeter:'RlGMeter',gnow:'RlGNow',temp:'RlTemp',car:'RlCar',mark:'RlMark'};
 const PART_NAMES=Object.keys(PART).map(k=>PART[k]);

@@ -10,14 +10,14 @@ function open(design){const v={};spec.settings.forEach(s=>v[s.key]=s.default);Ob
  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>v[k]=x,setMany:o=>Object.assign(v,o),onChange(){}},()=>{},spec.version);page.selectTab(0);page.openPlace('hud');return {v,page};}
 const texts=(page)=>{const out=[],cv=new Canvas(1600,520),t=cv.text.bind(cv);cv.text=(s,x,y,size,col,o)=>{out.push({s:String(s),col});return t(s,x,y,size,col,o);};page.draw(cv);return out;};
 // Size up to the limit: then the red note
-{const {v,page}=open('rl-car');const i=page.layoutParts().findIndex(p=>p.key==='RlMode');page.layoutPart=i;page.layoutSelected=new Set(['RlMode']);
+{const {v,page}=open(require(path.join(js,'redline-hud')).stylesFor('hud').includes('car')?'rl-car':'rl-calm');const i=page.layoutParts().findIndex(p=>p.key==='RlMode');page.layoutPart=i;page.layoutSelected=new Set(['RlMode']);
  for(let n=0;n<60;n++)page.adjust(2,1);assert(page.layoutNote,'a note once Size does nothing');
  const red=texts(page).filter(x=>x.col==='#ff4a3a');assert(red.length===1&&/커지지 않음|Not larger/.test(red[0].s),'red: why not larger: '+JSON.stringify(red));
  page.adjust(2,-1);assert.strictEqual(page.layoutNote,null,'a change clears it');
  for(let n=0;n<60;n++)page.adjust(2,-1);assert(/작아지지 않음|Not smaller/.test(tr(page)),'smallest');}
 function tr(page){return texts(page).filter(x=>x.col==='#ff4a3a').map(x=>x.s).join(' ');}
 // Move to the edge: the red note
-{const {page}=open('rl-car');const i=page.layoutParts().findIndex(p=>p.key==='RlMode');page.layoutPart=i;page.layoutSelected=new Set(['RlMode']);
+{const {page}=open(require(path.join(js,'redline-hud')).stylesFor('hud').includes('car')?'rl-car':'rl-calm');const i=page.layoutParts().findIndex(p=>p.key==='RlMode');page.layoutPart=i;page.layoutSelected=new Set(['RlMode']);
  for(let n=0;n<200;n++)page.adjust(0,-1);assert(/움직이지 않음|Not moved/.test(tr(page)),'edge: '+tr(page));}
 // the Cluster tab: no ACC row; the yellow note
 {const v={};spec.settings.forEach(s=>v[s.key]=s.default);Object.keys(D.defaults).forEach(k=>{if(v[k]===undefined)v[k]=D.defaults[k];});

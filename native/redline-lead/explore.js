@@ -25,6 +25,12 @@ const TURN = /indicator|blink|turn.?signal|directionindic|hazard|warnblink|richt
 // after the turn signals; and the turn signal members' changes kept in order (time, member, bytes), so the stalk's bits
 // can be matched to Indicators' direction byte (left, right, hazards).
 const WEATHER = /weather|blockage/i, CHANGES_MAX = 240;
+// 0.13.1 (the user: is the car braking while ACC drives? the rear brake lamps): the light module's exterior lamps
+// (LampExterior / 2, already subscribed with the light module) and the stability control's StabilizationManagement
+// (statusBrakingDriver) looked for too, right after the turn signals; their changes kept in order like the turn signal's,
+// with the bytes that change all the time (counters, checksums: BUSY different values or more) shown as '..', so a press
+// on the brake pedal stands out. Read only.
+const BRAKE = /lampexterior|brak|brems|stoplamp|stoplight|stabilizationmanagement/i, BRAKE_NAME = /stabilizationmanagement|\.brake/i, BRAKE_MAX = 400, BUSY = 6;
 const MAX_IFACES = 32, MAX_SPECS = 160, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
@@ -65,27 +71,30 @@ function find(catalog, root) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name))) return;
+        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name))) return;
         out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
 }
 class Explore {
     constructor(catalog, root) { this.catalog = catalog; this.root = root; this.reset(); }
-    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; }
+    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; }
     /** The specs for redline-someip: each member with its numbers, on each instance described (at most MAX_SPECS). */
     start() {
         this.found = find(this.catalog, this.root); const out = [];
         const side = (f) => SIDE.test(f.name) || f.members.some((m) => SIDE.test(m.name));
         const turn = (f) => TURN_NAME.test(f.name) || f.members.some((m) => TURN.test(m.name));
-        const weather = (f) => WEATHER.test(f.name);
-        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && weather(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && side(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && !side(f)));
+        const weather = (f) => WEATHER.test(f.name), brake = (f) => BRAKE_NAME.test(f.name);
+        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && brake(f)), this.found.list.filter((f) => !turn(f) && !brake(f) && weather(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && side(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && !side(f)));
         this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
         const add = (f, m, inst) => { if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
+            if (out.some((o) => o.sid === hex(f.sid) && o.id === hex(m.id) && o.spec.split(':')[1] === String(inst))) return;   // (0.13.1) once each
             out.push({ iface: f.name, member: m.name, spec: [hex(f.sid), inst, f.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':'), sid: hex(f.sid), id: hex(m.id) }); };
         const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
         // the side members of all first, then the others (a large interface: only its matching ones)
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => TURN.test(m.name)).forEach((m) => add(f, m, inst))));
+        picked.filter(brake).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name)).forEach((m) => add(f, m, inst))));
+        picked.filter((f) => !brake(f)).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && BRAKE.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.filter(weather).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && SIDE.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && !SIDE.test(m.name) && (f.members.length <= BIG || MEMBER.test(m.name))).forEach((m) => add(f, m, inst))));
@@ -104,7 +113,19 @@ class Explore {
             const sp = this.specs.find((x) => x.sid + ' ' + x.id === k);
             if (changed && sp && TURN.test(sp.member) && this.changes.length < CHANGES_MAX) { const t = now || Date.now(); if (this.t0 === null) this.t0 = t;
                 this.changes.push('+' + ((t - this.t0) / 1000).toFixed(2) + 's ' + sp.member + ' ' + h); }
+            // 0.13.1: a brake candidate's change, in order, the busy bytes masked
+            if (sp && (BRAKE.test(sp.member) || BRAKE_NAME.test(sp.iface))) this.brake(k, sp, h, now);
         }
+    }
+    /** The brake candidate's bytes with the busy ones (BUSY different values or more seen) as '..'; a change of the rest is kept. */
+    brake(k, sp, h, now) {
+        const b = this.bytes[k] || (this.bytes[k] = { pos: [], last: null });
+        for (let i = 0; i < h.length / 2; i++) { const set = b.pos[i] || (b.pos[i] = {}); if (Object.keys(set).length < 32) set[h.substr(i * 2, 2)] = 1; }
+        const masked = h.replace(/../g, (x, o) => (Object.keys(b.pos[o / 2] || {}).length >= BUSY ? '..' : x));
+        if (masked === b.last) return; b.last = masked;
+        if (this.brakes.length >= BRAKE_MAX) return;
+        const t = now || Date.now(); if (this.t0 === null) this.t0 = t;
+        this.brakes.push('+' + ((t - this.t0) / 1000).toFixed(2) + 's ' + sp.iface.split('.').pop() + '.' + sp.member + ' ' + masked);
     }
     text() {
         const f = this.found; if (!f) return '## parking interfaces (0.11.3)\nnot searched yet\n';
@@ -118,8 +139,11 @@ class Explore {
         if (!Object.keys(this.seen).length) out.push('none yet');
         out.push('', '## turn signal changes in order (0.11.9: seconds from the first, member, bytes; turn left, right, then the hazards)');
         if (this.changes.length) this.changes.forEach((c) => out.push(c)); else out.push('none yet');
+        out.push('', '## brake lamp / braking changes in order (0.13.1: seconds from the first, member, bytes, ".." = a byte that changes all the time; press and release the brake pedal five times standing, then drive with ACC)');
+        if (this.brakes.length) this.brakes.forEach((c) => out.push(c)); else out.push('none yet');
+        Object.keys(this.bytes).sort().forEach((k) => out.push('  bytes ' + k + ': ' + this.bytes[k].pos.map((set) => { const v = Object.keys(set || {}); return v.length >= BUSY ? '..' : v.sort().join('/'); }).join(' ')));
         out.push('', '## redline-someip (parking) lines'); this.lines.forEach((l) => out.push(l));
         return out.join('\n') + '\n';
     }
 }
-module.exports = { Explore, find, walk, members, NAME, MEMBER };
+module.exports = { Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY };

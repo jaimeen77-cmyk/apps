@@ -15,7 +15,7 @@ function setup(S,hud,cluster,extra){const p=S.page;p.selectTab(1);S.store.setMan
 const def=k=>{const d=spec.settings.find(s=>s.key===k);return d&&d.default!==undefined?d.default:DEFAULTS[k];};
 const snapshot=S=>{const o={};Object.keys(S.values).concat(Object.keys(DEFAULTS)).forEach(k=>{if(!/^favorite\d|LayoutSlot|^appEnabled$|^layoutPreview$|^_/.test(k))o[k]=S.values[k]!==undefined?S.values[k]:def(k);});return JSON.stringify(o,Object.keys(o).sort());};
 
-assert.strictEqual(TABS.length,5);assert.strictEqual(TABS[4],'Favorites');
+assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
 
 // 1. Register: compact, overwrite needs a second press within 4 s.
 {
@@ -47,7 +47,7 @@ assert.strictEqual(TABS.length,5);assert.strictEqual(TABS[4],'Favorites');
  clock+=5000;const w1=S.writes();for(let k=0;k<200;k++){clock+=10;p.loadFavorite(1+k%2);}
  const n=S.writes()-w1;assert(n>=1&&n<=2,'writes during 200 presses in 2 s: '+n);
  // controller path: focus walks the 15 buttons; activate runs the focused one
- p.focus=0;p.move(-1);assert.strictEqual(p.focus,14);p.move(1);p.move(1);assert.strictEqual(p.focus,1);
+ p.focus=0;p.move(-1);assert.strictEqual(p.focus,15,"1.4.55: All settings: default last");p.move(1);p.move(1);assert.strictEqual(p.focus,1);
  clock+=2000;p.focus=5;p.activate();assert.strictEqual(p.open,'favView');assert.strictEqual(p.favIndex,2);p.move(1);p.back();assert.strictEqual(p.open,null);
 }
 

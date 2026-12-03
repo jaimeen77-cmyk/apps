@@ -29,7 +29,7 @@ function previous(store,old){
  store.set('displaySettingsRevision',2);store.set('_displaySettingsV',2);
 }
 function migrate(store,old){
- old=old||{};previous(store,old);if(store.get('_layoutV3')!==1){
+ old=old||{};const fresh=!Object.keys(old).length;previous(store,old);if(store.get('_layoutV3')!==1){
  ['hud','cluster'].forEach(d=>['Left','Right'].forEach(side=>['OffsetX','OffsetY','WidthScale','HeightScale'].forEach(s=>{
   const key=d+'Aux'+side+s,legacy=old[d+'Aux'+s];
   if(old[key]===undefined){const value=typeof legacy==='number'&&isFinite(legacy)?legacy:/Scale/.test(s)?100:0;store.set(key,d==='cluster'&&s==='OffsetY'&&value===0?50:value);}
@@ -42,5 +42,9 @@ function migrate(store,old){
   [['hudLanesOffsetX',store.get('hudNavOffsetX')],['hudLanesOffsetY',(Number(store.get('hudNavOffsetY'))||0)+Math.round(112*scale/100)+7],['hudLanesScale',scale],['hudAuxTextOffsetY',10]].forEach(v=>{if(old[v[0]]===undefined)store.set(v[0],v[1]);});
   store.set('displaySettingsRevision',4);store.set('_visibilityV4',1);
  }
+ // (1.4.54, Korean edition) a fresh install (no settings saved yet) leaves the cluster as the car shows it in every drive mode: the cluster
+ // settings are a hidden menu now (three presses on the HUD tab), so nothing turns them on unasked. Settings already
+ // saved (an update) are left as they are.
+ if(fresh&&require('./strings').language()==='ko'){store.set('sportClusterOutput','stock');store.set('allClusterOutput','stock');store.set('clusterModeSetup','');}
 }
 module.exports={migrate};

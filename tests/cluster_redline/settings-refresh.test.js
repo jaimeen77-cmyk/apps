@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'../../apps/cluster_redline');
 let entry,loop,requests=0,now=0;const clicks={};
 const mocks={fs:{statSync(){throw Error('ENOENT');},mkdirSync(){},readFileSync(){return '{}';}},path,
  './kit/mgu':{run:e=>entry=e},'./kit/i18n':{t:x=>x},
- './settings-ui':{SettingsPage:class{constructor(s,changed){this.changed=changed;}selectTab(){this.changed();}},W:1600,H:520},
+ './settings-ui':{SettingsPage:class{constructor(s,changed){this.changed=changed;}selectTab(){this.changed();}tapBasic(){this.selectTab(0);}},W:1600,H:520},
  './settings-chrome':{configure(){}},'./worker':{start(){throw Error('disabled app must not start');}},
  './migrate':{migrate(){}},'./output-status':{mapStatus:()=>''},
  './render-queue':{RenderQueue:class{request(){requests++;}async flush(){}stop(){}}},'./preview-presence':{touch(){}},'./driver-profiles':{DriverProfiles:class{status(){return {};}stop(){}}},'./bc-diag':{BcDiag:class{status(){return {};}start(){}stop(){}}},'./bc-follow':{BcFollow:class{status(){return {};}current(){return null;}stop(){}}}};

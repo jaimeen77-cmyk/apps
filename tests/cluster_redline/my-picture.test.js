@@ -116,7 +116,9 @@ if(process.env.MY_PICTURE_PREVIEW){const out=path.resolve(process.env.MY_PICTURE
   // the same GIFs on the HUD (1.3.59): one copy, both displays; black see-through there
   {MPR.reset();const hf=MPR.frameOf('hud','D',40,60000,{lat:0});assert.strictEqual(hf.mine,'drive');assert.strictEqual(hf.set,'hud');
    const RLh=require(path.join(repo,'apps/cluster_redline/redline-hud'));
-   assert.strictEqual(RLh.frame({config:settings({hudDesign:'rl-car'}),gear:'D3',aux:{}},0,'hud').car.mine,'drive','the HUD preview shows the GIF too');}
+   // (1.4.54) the Korean edition offers no Animation on the HUD: a HUD set to it draws the own design, no picture
+   if(settings({hudDesign:'rl-car'}).hudDesign!=='rl-car')assert.strictEqual(RLh.frame({config:settings({hudDesign:'rl-car'}),gear:'D3',aux:{}},0,'hud').car,null,'no picture on the Korean HUD');
+   else assert.strictEqual(RLh.frame({config:settings({hudDesign:'rl-car'}),gear:'D3',aux:{}},0,'hud').car.mine,'drive','the HUD preview shows the GIF too');}
   // the share answers only GET from this head unit, only listed GIFs
   const st=await new Promise(res=>require('http').get({host:'127.0.0.1',port:18884,path:'/gif?id=../library.json'},r=>{r.resume();res(r.statusCode);}));assert.strictEqual(st,404);
  }finally{share.stop();}

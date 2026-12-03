@@ -42,9 +42,9 @@ const STATES=['stop','cruise','accel','brake','reverse','turn1_left','turn2_left
 {const F=CM.frames();STATES.forEach(s=>assert.strictEqual(F.states[s].length,F.W*F.H*F.N,s));assert.strictEqual(F.pal.length,768);}
 
 // the layout: on the cluster and the HUD, with its own elements
-assert(RL.STYLES.includes('car')&&RL.stylesFor('cluster').includes('car')&&RL.stylesFor('hud').includes('car'),'on both displays');
-assert.strictEqual(settings({clusterDesign:'rl-car'}).clusterDesign,'rl-car');assert.strictEqual(settings({hudDesign:'rl-car'}).hudDesign,'rl-car');
-assert.deepStrictEqual(D.carMeterFaces(settings({clusterDesign:'rl-car',hudDesign:'rl-car'})),['cluster','hud']);
+assert(RL.STYLES.includes('car')&&RL.stylesFor('cluster').includes('car')&&!RL.stylesFor('hud').includes('car'),'on the cluster only (1.4.54: no moving pictures on the HUD)');
+assert.strictEqual(settings({clusterDesign:'rl-car'}).clusterDesign,'rl-car');assert.strictEqual(settings({hudDesign:'rl-car'}).hudDesign,'own','a HUD set to Animation before 1.4.54 falls back to the own design');
+assert.deepStrictEqual(D.carMeterFaces(settings({clusterDesign:'rl-car',hudDesign:'rl-car'})),['cluster']);
 {const F=CM.frames('hud');STATES.forEach(s=>assert.strictEqual(F.states[s].length,F.W*F.H*F.N,'HUD '+s));assert.strictEqual(CM.frameOf('hud',{},'D',0).set,'hud');assert.strictEqual(CM.frameOf('cluster',{},'D',0).set,'cluster');}
 const cfgOf=(o)=>settings(Object.assign({clusterDesign:'rl-car',clusterAuxConfig:JSON.stringify({mode:'values',items:['power','gforce','boost','torque']})},o||{}));
 assert.deepStrictEqual(RL.elements(cfgOf(),'cluster').map(e=>e.id),['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']);
@@ -109,17 +109,11 @@ assert.notStrictEqual(K.key(st(car('cruise',0)),'cluster'),K.key(st(car('cruise'
  assert(red(sport,g)>red(comfort,g)+40,'Sport: a red rpm bar');assert(blue(comfort,all)>blue(sport,all)+40,'Comfort: blue');assert(blue(eco,all)>40,'Eco: sky blue');
  assert(red(sport,all)>red(comfort,all)+200,'Sport: the neon frame and the word');assert(diff(sport,comfort,m)>20,'the drive mode spelt out');
  assert.notStrictEqual(RL.keys(Object.assign(st(),{mode:'SPORT'}),'cluster')('carpic'),RL.keys(Object.assign(st(),{mode:'COMFORT'}),'cluster')('carpic'),'the frame repaints with the mode');}
-// on the HUD: the HUD's pictures (the car alone, its black see-through), no frame round it
+// (1.4.54) not on the HUD: a HUD set to Animation draws the own design, no car picture
 const HUDC=require(root+'/hud-compose'),hst=(aux,mode)=>Object.assign({},base,{mode:mode||'SPORT',config:settings({hudDesign:'rl-car',hudAuxConfig:JSON.stringify({mode:'values',items:['power','gforce']})}),aux:Object.assign({gLat:0.1,gLong:0.05,gforce:0.11},aux||{})});
-{const hf=require(root+'/layout').placement(hst().config,'hud',require(root+'/hud-draw')),lay=RL.rect(hst().config,hf,'hud'),hp=RL.placed(hst(),lay,'hud',hf).find(e=>e.id==='carpic');assert(hp,'the picture is placed on the HUD');const r=hp.r;
- const im=HUDC.draw(hst({car:{hud:{state:'cruise',mirror:false,i:0,set:'hud'}}}));
- let clear=0,on=0;for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){const a=im.d[(y*im.w+x)*4+3];if(!a)clear++;else on++;}
- assert(on>r.w*r.h*0.05,'the car shows');assert(clear>r.w*r.h*0.3,'its black ground is clear on the glass (no road, no frame)');
- if(process.env.CAR_METER_PREVIEW){const out=path.resolve(process.env.CAR_METER_PREVIEW);fs.mkdirSync(out,{recursive:true});
-  ['cruise','accel','brake','turn1_left','turn3_left','drift'].forEach(s=>{const h=HUDC.draw(hst({car:{hud:{state:s,mirror:false,i:2,set:'hud'}}})),p=new Canvas(h.w,h.h);p.clear('#2a3440');p.blit(h,0,0);fs.writeFileSync(path.join(out,'hud-'+s+'.png'),p.png());});}}
+assert.strictEqual(RL.frame(hst(),0,'hud').car,null,'no car picture on the HUD');
 // without the worker's frame (settings preview): the state the G shows now
 assert.deepStrictEqual(RL.frame(st({gLat:0,gLong:-0.5}),0,'cluster').car,{state:'brake',mirror:false,i:0,set:'cluster'});
-assert.strictEqual(RL.frame(hst({gLat:0,gLong:0}),0,'hud').car.set,'hud');
 assert.strictEqual(RL.frame(Object.assign(st(),{config:settings({clusterDesign:'rl-rings'})}),0,'cluster').car,null,'other layouts: no picture');
 // the rings layout's G meter is unchanged (still the dot)
 {const rings=Object.assign(st(),{config:settings({clusterDesign:'rl-rings'})});assert(RL.elements(rings.config,'cluster').some(e=>e.id==='gmeter'));}

@@ -13,7 +13,7 @@ function header(cv, theme, x, y, w, h, title, tabs, selected, badges, flat, comp
     const room = w - 40 - badgeWidth, sum = (a) => a.reduce((p, q) => p + q, 0);
     if (sum(widths) > room) widths = names.map((s) => cv.textWidth(s, textSize, opt) + 40);
     while (sum(widths) > room && textSize > 20) { textSize--; widths = names.map((s) => cv.textWidth(s, textSize, opt) + 32); }
-    const showTitle = 40 + titleWidth + 32 + widths.reduce((a, b) => a + b, 0) + badgeWidth <= w;
+    const showTitle = false;   // (1.5.0, the user) never: it came and went with the number of tabs
     const contentWidth = 40 + (showTitle ? titleWidth + 32 : 0) + widths.reduce((a, b) => a + b, 0) + badgeWidth;
     const end = compact ? x + Math.min(w, contentWidth) : x + w;
     cv.fillRect(x, y, end - x, h, theme.bg);
