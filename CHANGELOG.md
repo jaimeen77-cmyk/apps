@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.19 (the layout try-out taken out)
+
+- probe-10 (1.5.18): the app closed at 213 MB rss with its CPU at 69 % of a core and its event loop never stopped for
+  more than 0.7 s: memory again, not a hang. The user: take features out if need be; first the layout preview.
+- **The layout try-out (1.5.2) is gone**: a press on a layout in the layout list selects it at once (then its auxiliary
+  values), as before 1.5.2. The first press no longer sets the layout and the HUD / cluster layout preview, and Back, another
+  tab or leaving no longer switch the layout back (each switch saved and brought back every position).
+- **The layout pictures stay, drawn again less** (the user): each picture in the layout list was kept under a key holding
+  every setting, so any change anywhere (the other display, the app's bookkeeping)
+  drew them all again as new layers (the kit keeps up to 120). The key now holds only what a picture can show: its
+  display's settings and the engine's.
+- Tests: `layout-tryout` (now: one press selects), `controls-size`, `layout-thumbs` (new).
+
 ## HUD RED LINE PRO 1.5.18 · redline-lead 0.13.11 (is it the CPU?)
 
 - The user: is the app closed for its CPU? The logs so far had no CPU at all. The app now sends the longest its event
