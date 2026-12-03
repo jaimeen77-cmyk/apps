@@ -2,14 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.20 · redline-lead 0.13.12 (where the other ~100 MB go)
+## HUD RED LINE PRO 1.5.20 · redline-lead 0.13.12 (where the memory and the CPU go)
 
 - The user: where do the ~100 MB beyond the JS heap and buffers go? The helper now reads the app's memory map
   (`/proc/<pid>/smaps`, read only, once a minute, nothing done in the app) and probe.txt shows it by kind, in memory /
   reserved: the node program, libraries, the C heap (`[heap]`, where freed pictures leave their holes), anonymous memory
   (the JS heap's pages, big C blocks and buffers, threads), stacks, and the biggest anonymous areas.
-- The app itself is as in 1.5.19 (the version moves with the helper's).
-- Test: `alloc-watch` (more).
+- **What fills the JS heap** (the user: look into every suspect; the car's heap is 35-65 MB, a PC's 12 with every module
+  loaded): V8's sampling heap profiler (Node's inspector, one sample per 64 KB allocated) from the first report;
+  every 10 minutes (the first after 5) the objects still alive are summed by the line that allocated them.
+- **What takes the CPU** (40-90 % of a core in probe-10): V8's sampling CPU profiler for 20 s, 3 minutes after the first
+  report and then every 30 minutes; the time by function and line, the garbage collector apart. A short stop of the HUD
+  can come as it ends.
+- **What the app keeps on purpose**: the outputs' scenes (surface, parts' pictures, pool) and the menu picture layers.
+- All only while QR log collection is on (as the memory reports); probe.txt shows them, or why they could not run.
+- Tests: `alloc-watch` (more), `profile-watch` (new).
 
 ## HUD RED LINE PRO 1.5.19 (the layout try-out taken out)
 
