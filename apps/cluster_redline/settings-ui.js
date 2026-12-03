@@ -148,6 +148,11 @@ function options(item,cfg){
 // On the car (a recorded frame) a design preview is recorded once as a layer the renderer keeps, and only
 // drawn again when what it shows changes; the settings screen repaints twice a second and on every press.
 // draw(c,x,y) paints at x, y; key covers everything it depends on. Other canvases draw it directly.
+// (1.5.19, the user: keep the layout pictures, draw them again less) a layout picture's key: only what it can show, its
+// display's own settings (hud... or cluster...) and the engine's, not every setting: before, any change anywhere (another
+// display, the app's bookkeeping) drew all 21 again as new layers (the kit keeps up to 120)
+const THUMB_GLOBAL=['engineProfile','displayMode','powerUnit','torqueUnit','shiftRpm','maxRpm','redlineRpm','navColor','navTextColor','navArrowStyle','navDisplayMode','clockZone','calmTone'];
+function thumbKey(c,d){const o={};Object.keys(c).sort().forEach(k=>{if((k.indexOf(d)===0&&!/RlLayouts$|Preview/.test(k))||THUMB_GLOBAL.indexOf(k)>=0)o[k]=c[k];});return JSON.stringify(o);}
 function cached(cv,key,x,y,w,h,draw){
  if(typeof cv.words!=='function'||typeof cv.blit!=='function'||typeof G.layer!=='function'){draw(cv,x,y);return;}
  const L=G.layer('redline-preview|'+key,Math.ceil(w),Math.ceil(h),r=>draw(r,0,0),cv.textScale||1);cv.blit(L,x,y);
@@ -587,14 +592,14 @@ class SettingsPage{
   list.forEach((st,i)=>{const x=84+(i%4)*366,y=138+Math.floor(i/4)*pitch,on=st===now;
    if(JAM[st]){this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
     const pc=Object.assign({},cfg);pc[d+'Design']='own';pc[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';const painter=d==='cluster'?CLUSTER:HUD,pw=Math.min(330,(bh-24)*painter.W/painter.H);
-    cached(cv,'jam|'+d+'|'+st+'|'+JSON.stringify(pc,(k,v)=>/^(layoutPreview|bcIndex|bcCluster|bcCommon)$/.test(k)?undefined:v),x+8,y+4,pw,painter.H*pw/painter.W+2,(c,px,py)=>this.preview(c,pc,px,py,pw,d));
+    cached(cv,'jam|'+d+'|'+st+'|'+thumbKey(pc,d),x+8,y+4,pw,painter.H*pw/painter.W+2,(c,px,py)=>this.preview(c,pc,px,py,pw,d));
     cv.text(tr(JAM[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    const k=Math.min(200/RL.IW,(bh-24)/RL.heightOf(st));
    this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
    // whether the layout draws the auxiliary items as bar gauges in gauge mode, or as text only
    const g=RL.GAUGE_LAYOUTS.includes(st);cv.text(tr(g?'Gauge support':'Text only'),x+346,y+22,15,g?'#5ee08f':'#7d8794',{align:'right',literal:true});
    sample[d+'Design']='rl-'+st;const shown=Object.assign({},state,{config:Object.assign({},sample),aux:Object.assign({gLat:0.3,gLong:-0.25,gforce:0.39},state.aux)});
-   cached(cv,'rl|'+d+'|'+st+'|'+require('./strings').language()+'|'+JSON.stringify(shown.config,(k,v)=>/^(layoutPreview|bcIndex|bcCluster|bcCommon)$/.test(k)?undefined:v),x+8,y+4,RL.IW*k+2,RL.heightOf(st)*k+2,(c,px,py)=>RL.paint(c,shown,k,px,py,0,d));
+   cached(cv,'rl|'+d+'|'+st+'|'+require('./strings').language()+'|'+thumbKey(shown.config,d),x+8,y+4,RL.IW*k+2,RL.heightOf(st)*k+2,(c,px,py)=>RL.paint(c,shown,k,px,py,0,d));
    cv.text(tr(RL.NAMES[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});
   });
   // (1.3.109) the M mark is added or removed here, for the HUD and the cluster (a Redline layout's)
