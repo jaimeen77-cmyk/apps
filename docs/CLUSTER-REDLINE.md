@@ -1,4 +1,4 @@
-# Cluster Redline 1.4.52 user guide
+# Cluster Redline 1.4.53 user guide
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.12.1**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.4.52** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.0**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.4.53** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -50,7 +50,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 |---|---|
 | iDrive 7 (G20, G30, ...) | everything |
 | iDrive 8 | everything |
-| **ID6.5** (e.g. an ID6.5 5 Series with an ID7 head unit) | supported. The turn signals and the hazards come through the lead-car helper 0.12.0 or later ([turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)). **Weather** does not show: this car does not give the front camera's weather. |
+| **ID6.5** (e.g. an ID6.5 5 Series with an ID7 head unit) | supported, with the lane lines, the side lanes and the parking radar. The turn signals and the hazards come through the lead-car helper 0.12.0 or later ([turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)). **Weather** does not show: this car does not give the front camera's weather. |
 
 > The Korean and English editions are separate apps. With both installed, set the one you do not use to **Stop app (no auto start)**, so the two do not fight over the cluster.
 
@@ -545,13 +545,16 @@ The HUD's Animation design goes through the same M3 scenes (on the HUD black is 
 
 #### Adding your pictures
 
-**Before**: install the GIF player (0.4.3 or later), upload the GIFs you want from your phone, and run the GIF player once. Nothing needs setting up in the GIF player. ([How to upload](../apps/gif_home/README.md#4-uploading-gifs-from-your-phone))
+**Before**: there are two ways to bring GIFs.
+
+- **Upload from your phone** (1.4.53, lead-car helper 0.13.0): see [Uploading GIFs from a phone](#uploading-gifs-from-a-phone) below. No GIF player needed.
+- **From the GIF player**: install the GIF player (0.4.3 or later), upload the GIFs from your phone, and run it once. ([How to upload](../apps/gif_home/README.md#4-uploading-gifs-from-your-phone))
 
 **1. Open the Animation screen**: Cluster display setting → **Design** → **Animation**.
 
 ![1. My GIFs screen](../screenshots/cluster_redline/manual/mypic-1-list-en.jpg)
 
-The top line shows how many GIFs came from the GIF player, e.g. `GIF player: GIF 5`. If it says waiting or an error, run the GIF player once and press **Refresh**.
+The top line shows how many GIFs there are, e.g. `Phone: GIF 2 · GIF player: GIF 5`. The list has the GIFs uploaded from a phone (`Phone · name`) first, then the GIF player's. With the GIF player off, the phone's GIFs still work. If a newly uploaded GIF is missing, press **Refresh**.
 
 **2. Choose a GIF per scene**: use **− / +** on each row. The GIF's name, size and file size show in the middle.
 
@@ -564,7 +567,7 @@ The top line shows how many GIFs came from the GIF player, e.g. `GIF player: GIF
 | Reverse | R gear |
 | Turning left / right | Lateral G above 0.12 G (ends below 0.08 G). With only one chosen, the other turn uses it mirrored |
 
-**3. Fetch**: press **Fetch from GIF player**. When the right side says `In use: 192 × 128 · 18 frames`, it is on the cluster.
+**3. Apply**: press **Apply GIFs**. When the right side shows the scene's small picture and `In use: 320 × 180 · 30 frames`, it is on the cluster. A scene without its own GIF shows the picture of the one it uses (the driving GIF and so on).
 
 ![3. Fetched](../screenshots/cluster_redline/manual/mypic-3-fetched-en.jpg)
 
@@ -580,8 +583,27 @@ The HUD's Animation design shows the same GIFs (black is see-through).
 - **Smaller GIFs run faster**: 160 × 90 at about 10–20 frames a second, 320 × 180 at about 2–6 (depending on the car).
 - Scene changes fade over 0.4 s.
 - The GIF is always drawn on its own fast layer (from 1.3.66; the old Fast GIF layer switch is gone).
-- Once fetched, the GIF player may be off. After changing the GIFs in the GIF player, or choosing others, press **Fetch** again.
-- To go back to the animated car, set all five rows to none and press **Fetch**.
+- Once applied, the cluster keeps its GIFs even with the GIF player off or the phone's GIF deleted. After choosing others, press **Apply GIFs** again.
+- To go back to the animated car, set all five rows to none and press **Apply GIFs**.
+
+#### Uploading GIFs from a phone
+
+From 1.4.53, straight from the phone, without the GIF player. It needs the **lead-car helper 0.13.0** (it comes with the app's update).
+
+1. On the My GIFs screen press **Upload from phone (QR)**.
+2. Connect the phone to the car's Wi-Fi (hotspot) and scan the QR. The address ends in `…:18889/gif`.
+3. On the phone page press **+ GIF 올리기** (upload) and choose GIFs (several at once).
+4. Back on the car's My GIFs screen (**Back**), the uploaded GIFs are in the list. Choose the scenes and press **Apply GIFs**.
+
+| The car | The phone page (Korean) |
+|---|---|
+| ![Upload from phone QR](../screenshots/cluster_redline/manual/mypic-qr-en.jpg) | ![Phone page](../screenshots/cluster_redline/manual/mypic-phone-ko.jpg) |
+
+- The phone page only **uploads, shows the GIFs in the car (playing previews, tap for large) and deletes**. The scenes are chosen in the car; the phone only shows e.g. `주행에 사용 중` (used for driving).
+- At most **6 MB** and **640 × 360** each, GIFs only, 30 files (60 MB) in all. Shrink a bigger GIF on the phone first; a file that does not fit says why on the phone.
+- The page stays open **30 minutes**; **Close the page** closes it at once.
+- The **로그 / 내 GIF** (Logs / My GIFs) tabs at the top go to the [QR log collection](#4-5-qr-log-collection) page and back. The logs can be fetched only while QR log collection is on.
+- The uploaded GIFs are kept in the app's data folder (`phone-gifs/`); delete them on the phone page.
 
 ### 6-4. BC mode screens
 
@@ -744,6 +766,7 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 | Weather recognition | weather | 0.11.2+ |
 | Park distance (front / rear 8, sides 6) | parking radar | 0.11.8 |
 | Service list, raw values | QR log collection (services.txt, probe.txt) | 0.9.0+ / 0.11.1+ |
+| GIFs from a phone (written into `phone-gifs/` only) | My GIFs · Upload from phone | 0.13.0+ |
 | Light module blinking (`Indicators`) | turn signals and hazards (cars whose indicator fields send nothing, e.g. ID6.5) | 0.12.0+ |
 
 - Positions are never written anywhere.

@@ -70,6 +70,10 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.13.0: GIFs from a phone for Cluster Redline's My GIFs (`gifs.js`): the page has two tabs (Logs, My GIFs); while the
+  app's My GIFs QR screen is open (`{gif: true}`, 30 minutes) the phone uploads GIFs (GIF87a / GIF89a only, at most
+  6 MB and 640 x 360, 30 files and 60 MB in all) into the app's data folder `phone-gifs/` (owned like that folder),
+  sees them with a preview and deletes them. The logs are served only while QR log collection is on (`{logs: false}`).
 - 0.12.1: probe.txt starts with the helper's own subscriptions: whether the car offers each (front camera objects,
   lanes, radar, traffic light camera), how many came and the last one's age, and the position / ACC / parking radar /
   turn signal requests (counts and ages only, no position), to tell from one file what works on another car.
