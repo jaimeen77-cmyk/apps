@@ -43,4 +43,23 @@ const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.
  for(let i=0;i<5;i++){c.reset();CL.draw(st());}
  assert.strictEqual(c.surface,surface,'the same surface after a hide');const r=aw.count();assert.strictEqual(r.top.filter(x=>/^retained-scene\.js:31/.test(x[0])).length,0,'no new surface: '+JSON.stringify(r.top));
  assert(r.bytes<surface.d.length,'shown again from the pool: '+r.bytes+' bytes made');}
+// 1.5.17 (probe-8/9: closed at 135 and 186 MB as the head unit's free memory fell; buffers 25 MB at rest; the heap 69 MB
+// reserved for 41 used): the scenes' pools 12 MB and emptied when the head unit runs short; a collection then, and every
+// minute while the app's screen is not open; the new space looked at every 0.2 s.
+{const RS=require(root+'/retained-scene');assert.strictEqual(RS.POOL_BYTES,12*1048576);const a=new RS.RetainedScene();
+ a.give(new Base(500,500));assert.strictEqual(a.poolBytes,1e6);a.give(new Base(1600,1000));assert.strictEqual(a.poolBytes,1e6,'over half the pool: not kept');
+ assert(RS.trimAll()>=1e6);assert.strictEqual(a.poolBytes,0);assert.strictEqual(a.pool.size,0);}
+{let calls=0,trimmed=0,mb=1400;const V8={setFlagsFromString(){}},VM={runInNewContext:()=>()=>{calls++;}},read=()=>'MemTotal: 1 kB\nMemAvailable: '+Math.round(mb*1024)+' kB\n',trim=()=>{trimmed++;};
+ assert.strictEqual(aw.availableMb(read),1400);let t=2e9;
+ assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false);t+=2000;mb=1300;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'100 MB less: not yet');
+ t+=2000;mb=1240;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),true,'160 MB less within 10 s');assert.strictEqual(trimmed,1);
+ t+=2000;mb=1100;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'not again within '+aw.TRIM_MS+' ms');
+ t+=aw.TRIM_MS;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),true,'below '+aw.LOW_MB+' MB');assert.strictEqual(trimmed,2);
+ t+=aw.TRIM_MS*3;mb=1400;aw.pressure(t,trim,read,V8,VM);t+=3000;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'plenty again');
+ t+=10000;assert.strictEqual(aw.idle(t,true,V8,VM),false,'the screen open: no idle collection');assert.strictEqual(aw.idle(t,false,V8,VM),true);
+ assert.strictEqual(aw.idle(t+aw.IDLE_MS-1,false,V8,VM),false);assert.strictEqual(aw.idle(t+aw.IDLE_MS,false,V8,VM),true);
+ assert.strictEqual(aw.availableMb(()=>'nothing'),null);const n=aw.count();assert(n.trims>=2);assert(n.gcs>=4,'a collection at each trim and idle: '+n.gcs);}
+{const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');
+ assert(/allocWatch\.cap\(\)\) clearInterval\(capTimer\); \}, 200\)/.test(src),'the new space looked at every 0.2 s');
+ assert(/allocWatch\.pressure\(now, trim\)/.test(src)&&/trimAll\(\)/.test(src)&&/allocWatch\.idle\(now, open\)/.test(src),'pressure and idle every 2 s');}
 console.log('alloc-watch ok');

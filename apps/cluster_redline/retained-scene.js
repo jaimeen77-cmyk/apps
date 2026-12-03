@@ -20,11 +20,14 @@ function blend(dst,tile,r,clip){
 // (1.5.11, the user's car: the app closes as the shared Node memory pool fills) a part's pictures (image, tile) are reused
 // by size, not dropped: a BC page or a design switch freed and allocated them again each time (14 MB a round of six BC
 // pages), and the memory freed that way is not given back, so the app grew with every round. Kept up to POOL_BYTES.
-const POOL_BYTES=16*1048576;
+// (1.5.17, probe-8/9: buffers 25 MB at rest) 12 MB a scene instead of 16 (at 10 MB or less a round of six BC pages
+// allocates again, memory-reuse.test.js); a picture up to half of it is kept. trimAll()
+// empties every scene's pool when the head unit runs short of memory (alloc-watch.js pressure).
+const POOL_BYTES=12*1048576,SCENES=new Set();
 class RetainedScene{
- constructor(){this.nodes=new Map();this.surface=null;this.metrics={paints:0,hits:0,composites:0,clearedPixels:0,reused:0};this.pool=new Map();this.poolBytes=0;}
+ constructor(){SCENES.add(this);this.nodes=new Map();this.surface=null;this.metrics={paints:0,hits:0,composites:0,clearedPixels:0,reused:0};this.pool=new Map();this.poolBytes=0;}
  take(w,h){const k=w+'x'+h,a=this.pool.get(k);if(a&&a.length){const c=a.pop();if(!a.length)this.pool.delete(k);this.poolBytes-=c.d.length;this.metrics.reused++;return c;}return new Canvas(w,h);}
- give(c){if(!c||!c.d||c.d.length>POOL_BYTES/4)return;
+ give(c){if(!c||!c.d||c.d.length>POOL_BYTES/2)return;
   // over the cap: the oldest sizes go first (a Map keeps the order they came in)
   while(this.poolBytes+c.d.length>POOL_BYTES&&this.pool.size){const k=this.pool.keys().next().value,a=this.pool.get(k),o=a.shift();this.poolBytes-=o.d.length;if(!a.length)this.pool.delete(k);}
   const k=c.w+'x'+c.h,a=this.pool.get(k)||[];if(!a.length)this.pool.set(k,a);a.push(c);this.poolBytes+=c.d.length;}
@@ -91,4 +94,6 @@ class RetainedScene{
  // pictures in the pool, so showing it again reuses them instead of allocating anew
  reset(){this.nodes.forEach(n=>{this.give(n.image);this.give(n.tile);});this.nodes.clear();if(this.surface)this.surface.d.fill(0);}
 }
-module.exports={RetainedScene};
+/** Every scene's pool emptied; returns the bytes let go. */
+function trimAll(){let n=0;SCENES.forEach(s=>{n+=s.poolBytes;s.pool.clear();s.poolBytes=0;});return n;}
+module.exports={RetainedScene,trimAll,POOL_BYTES};

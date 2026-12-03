@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.17 (smaller at rest; lets go when the head unit runs short of memory)
+
+- probe-8/9 (1.5.16): the canvases made fell from 60-100 MB to 0-25 MB in 30 s, but the app still closed three times:
+  at 211 and 208 MB, and at 135 and 186 MB as the head unit's free memory fell by 270-1000 MB in seconds (at start-up,
+  another app growing; the app is the biggest Node app). At rest it grew from 130 to 190 MB: JS heap 69 MB reserved for
+  41 used, buffers 25 MB.
+- **When the head unit runs short** (less than 1200 MB available, or 150 MB less than 10 s before; looked at every 2 s,
+  at most once every 15 s): the outputs' kept pictures are let go and the app collects at once.
+- **A collection every minute while the app's screen is not open**, to give back what the JS heap holds unused.
+- **The outputs keep 12 MB of pictures each instead of 16** (at 10 MB or less a round of six BC pages allocates again).
+- **The JS heap's new space capped at 8 MB every time**: looked at every 0.2 s (at 1 s it went past 8 to 16, probe-9).
+- Test: `alloc-watch` (more).
+
 ## HUD RED LINE PRO 1.5.16 (the settings screen's software frames; outputs reuse their pictures when shown again)
 
 - probe-5/6 (1.5.15, the app did not close): the canvases the app made showed where the memory churns. Right after
