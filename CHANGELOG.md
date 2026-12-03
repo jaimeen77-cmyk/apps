@@ -2,6 +2,28 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.3 (the HUD drawn in about half the time, the same pixels)
+
+- **The user: look for what can be made faster.** On the car the settings screens are drawn by the renderer from recorded commands, but the HUD is drawn in JavaScript every frame. Profiled there (host JS, HUD only as the Korean edition's default), three changes; each keeps every pixel the same:
+  - **The RPM bar from a kept picture** (`band-cache.js`). The default design filled the bar with a quad every 50 rpm (up to 160 a frame), about a third of a frame. The quads under the rpm now never change, so their picture is kept: a running one advanced as the rpm rises, one every 2000 rpm to go back to, only the bar's rows, about 415 KB. Each frame copies it and draws the last one or two quads.
+  - **A faster convex fill** (`fast-convex.js`, over the kit's `Canvas.convex`, as `crisp-text.js` does for text). The fully covered middle of each row is filled at once; the edges use the kit's own formula.
+  - **The default design's tuned settings worked out once per settings object** (`hud-compose.js` ownTuned). It copied the whole settings (hundreds of keys) every frame, about a tenth of a frame.
+- **Host JS ms per frame, median of 3 × 1500 frames, 1.5.2 → 1.5.3:**
+
+  | HUD only | 1.5.2 | 1.5.3 | Change |
+  |---|---|---|---|
+  | rpm changing | 1.99 | 0.93 | −53 % |
+  | navigation changing | 2.60 | 1.42 | −45 % |
+  | steady | 0.18 | 0.07 | −59 % |
+
+  - With the cluster as well, rpm changing went 5.0 → 3.7 ms (−27 %).
+  - The 1.3.x features' HUD went 2.06 → 1.07 ms, the alert overlay −24 to −28 %, the rest unchanged.
+- Details and what is left: `docs/REDLINE-PERFORMANCE-1.5.3.ko.md`.
+- Test: `hud-speed` (new):
+  - 1500 random shapes byte for byte against the kit;
+  - 1400 HUD frames with the rpm going up and down at random, against drawing every quad;
+  - the band cache's memory.
+
 ## HUD RED LINE PRO 1.5.2 (layouts: press to try on the HUD, press again to select; favourite pictures; new menu look)
 
 - **Design → Redline app layouts: one press shows the layout on the HUD itself** (the cluster from the cluster tab), through the layout preview, so it shows even when the current drive mode is set to stock; **a second press on it selects it** and goes on to its auxiliary information as before (the user: no preview inside the head unit's screen, the car's own display instead). The list says so at the top right.
