@@ -70,6 +70,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.13.1: brake value check (Cluster Redline 1.5.0; the user: is the car braking while ACC drives?): while the probe runs, the light module's exterior lamps (`LampExterior` / `LampExterior2`) and the stability control's `StabilizationManagement` (`statusBrakingDriver`) are subscribed with the explore, and probe.txt lists their changes in order with the bytes that change all the time (counters, checksums) shown as `..`, plus each byte's values. Read only.
 - 0.13.0: GIFs from a phone for Cluster Redline's My GIFs (`gifs.js`): the page has two tabs (Logs, My GIFs); while the
   app's My GIFs QR screen is open (`{gif: true}`, 30 minutes) the phone uploads GIFs (GIF87a / GIF89a only, at most
   6 MB and 640 x 360, 30 files and 60 MB in all) into the app's data folder `phone-gifs/` (owned like that folder),

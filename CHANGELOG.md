@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.5.0 (Korean edition: Hidden settings)
+## Cluster Redline 1.5.0 · redline-lead 0.13.1 (Korean edition: Hidden settings; brake lamp value check)
 
 Collects 1.4.54-1.4.56. **The English edition is as before** (every tab shown, Animation on the HUD, nothing locked).
 - **Hidden settings** (숨김 설정; the Driving lock tab of 1.4.56): three presses on Basic settings within 2 s show it until the app restarts; three switches, each On / Off:
@@ -11,6 +11,7 @@ Collects 1.4.54-1.4.56. **The English edition is as before** (every tab shown, A
   - **Cluster settings menu** (off): when on, the cluster display settings tab and the car's CLUSTER button appear.
 - **Three presses on the HUD tab no longer open the cluster settings** (the user): the switch above replaces them; the HUD tab and button only open the HUD tab.
 - All settings: default sets the three back (on / off / off).
+- **Brake lamp value check** (redline-lead 0.13.1; the user: to know whether the car is braking while ACC drives, from the rear brake lamps): with QR log collection on, probe.txt lists the changes of the light module's exterior lamps (`LampExterior` / `LampExterior2`) and the stability control's `StabilizationManagement` (`statusBrakingDriver`) in order, the bytes that change all the time shown as `..`, and each byte's values. Nothing is shown in the car yet; the bit is chosen from the user's log. Test: `brake-lamp` (new).
 - The settings screen's tab bar no longer shows the app name: it came and went with the number of tabs (the user).
 - Guides: first setup and the cluster and Animation sections (Korean). Tests: `settings-ui`, `profile-settings`, `drive-lock`, `korean-cluster-hidden`, `display-settings`.
 
