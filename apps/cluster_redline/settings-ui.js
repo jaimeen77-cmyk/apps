@@ -207,7 +207,7 @@ class SettingsPage{
   this.changed();
  }
  move(delta){
-  if(this.tab===FAV_TAB&&!this.open){const n=FAV_COUNT*3;this.focus=(this.focus+delta+n)%n;}
+  if(this.tab===FAV_TAB&&!this.open){const n=FAV_COUNT*3+1;this.focus=(this.focus+delta+n)%n;}
   else if(this.open==='favView'){this.choice=(this.choice+delta+2)%2;}
   else if(!this.open)this.focus=(this.focus+delta+this.keys().length)%this.keys().length;
   else{const n=this.open==='navMode'?options(this.settings.schema.find(s=>s.key==='navDisplayMode'),this.config()).length+3:ACTION_SCREENS.includes(this.open)?this.layoutActions.length:this.open==='auxMode'?3:this.open==='design'?3:this.open==='rlDesign'?designList(this.display()).length:this.open==='auxSelect'?D.METRICS.length+1+(this.draft&&this.draft.items.includes('clock')?1:0):options(this.item(),this.config()).length;this.choice=(this.choice+delta+Math.max(1,n))%Math.max(1,n);}
@@ -251,7 +251,7 @@ class SettingsPage{
  change(delta){if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='navLog'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
  activate(index){
   if(index!==undefined)this.focus=index;
-  if(this.tab===FAV_TAB&&!this.open){this.favAction(Math.floor(this.focus/3)+1,this.focus%3);return;}
+  if(this.tab===FAV_TAB&&!this.open){if(this.focus>=FAV_COUNT*3)this.resetAll();else this.favAction(Math.floor(this.focus/3)+1,this.focus%3);return;}
   const item=this.item();if(!item)return;
   this.choice=0;
   if(SUBMENUS[item.key]){this.sub=item.key;this.focus=0;this.changed();return;}
@@ -1249,6 +1249,20 @@ class SettingsPage{
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
   this.favSay(n,tr('Loaded'));return true;
  }
+ // (1.4.55, the user) All settings: default, below the favourites: the first press arms, the second within FAV_ARM sets
+ // every key a favourite holds to its default (the favourites themselves, layout slots and 0-100 records are kept); the
+ // Korean edition then leaves the cluster stock, as on a fresh install (migrate.js).
+ resetAll(now){
+  now=typeof now==='number'?now:Date.now();this.favArmed=null;
+  if(!(this.resetAllArmed&&now-this.resetAllArmed<FAV_ARM)){this.resetAllArmed=now;this.favSay(0,tr('Press again within 4 s to reset all settings'));return false;}
+  this.resetAllArmed=null;const target=this.favValues({values:{}}),changes={};
+  if(require('./strings').language()==='ko')Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:''});
+  Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
+  if(this.settings.get('layoutPreview'))changes.layoutPreview='';
+  if(Object.keys(changes).length)this.setValues(changes);this.lastFavLoad=now;
+  if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
+  this.favSay(0,tr('All settings are back to default'));return true;
+ }
  viewFavorite(n){this.favArmed=null;if(!this.favorite(n)){this.favSay(n,tr('Favorite is empty'));return;}this.open='favView';this.favIndex=n;this.choice=0;this.changed();}
  // A read-only page over the favourite's values, so the same labels and formats as the tabs are used.
  favPage(fav){const values=this.favValues(fav),schema=this.settings.schema;return new SettingsPage({schema,get:k=>values[k]!==undefined?values[k]:this.settings.get(k),set:()=>{},setMany:()=>{}},null,'');}
@@ -1257,17 +1271,19 @@ class SettingsPage{
   return 'HUD '+name('hud')+' · '+tr('Cluster')+' '+name('cluster');}
  favWhen(fav){const d=new Date(fav.savedAt||0),z=v=>(v<10?'0':'')+v;return isFinite(d)?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()):'';}
  drawFavorites(cv,targets){
-  const h=80;let y=96;
+  const h=72;let y=90;
   for(let n=1;n<=FAV_COUNT;n++){
    const fav=this.favorite(n),row=n-1,on=Math.floor(this.focus/3)===row;
    if(on){cv.gradientRect(78,y,1460,h-2,[[0,'#30131a'],[1,'#090b0e']]);cv.fillRect(78,y+10,4,h-22,'#f32b40');}
-   cv.text(tr('Favorite')+' '+n,100,y+34,30,'#f3f5f7',{literal:true});
+   cv.text(tr('Favorite')+' '+n,100,y+30,28,'#f3f5f7',{literal:true});
    let sub=fav?this.favSummary(fav)+'  ·  '+this.favWhen(fav):tr('Empty');let size=21;while(size>16&&cv.textWidth(sub,size)>800)size--;
-   cv.text(sub,100,y+64,size,fav?'#b8c5d4':'#6f7c8c',{literal:true});
-   const m=this.favMessage;if(m&&m.n===n&&Date.now()-m.at<4000)cv.text(m.text,920,y+34,22,'#ffad45',{align:'right',literal:true});
-   [['Register',0],['Load',1],['Check settings',2]].forEach(([label,k])=>this.button(cv,targets,tr(label),940+k*200,y+12,188,h-24,()=>{this.focus=row*3+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n),'fav-'+(row*3+k)));
+   cv.text(sub,100,y+59,size,fav?'#b8c5d4':'#6f7c8c',{literal:true});
+   const m=this.favMessage;if(m&&m.n===n&&Date.now()-m.at<4000)cv.text(m.text,920,y+30,22,'#ffad45',{align:'right',literal:true});
+   [['Register',0],['Load',1],['Check settings',2]].forEach(([label,k])=>this.button(cv,targets,tr(label),940+k*200,y+10,188,h-20,()=>{this.focus=row*3+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n),'fav-'+(row*3+k)));
    cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   }
+  const m=this.favMessage,armed=!!(this.resetAllArmed&&Date.now()-this.resetAllArmed<FAV_ARM),said=m&&m.n===0&&Date.now()-m.at<4000;
+  this.button(cv,targets,said?m.text:tr('All settings: default'),84,y+8,1452,52,()=>{this.focus=FAV_COUNT*3;this.resetAll();},armed,'fav-'+FAV_COUNT*3);
  }
  drawFavoriteView(cv,targets){
   const fav=this.favorite(this.favIndex);if(!fav){this.open=null;this.drawFavorites(cv,targets);return;}

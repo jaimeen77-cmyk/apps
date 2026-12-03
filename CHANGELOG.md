@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.55 (Favorites: All settings: default)
+
+- **Favorites → All settings: default** (the user), a button below the five favourites. The first press asks for a second within 4 s; the second sets every setting a favourite keeps back to its default in one write. The five favourites, the position / size slots, the 0-100 records and the internal markers are kept. In the Korean edition the cluster is then stock in every drive mode, as on a fresh install. Reachable with the controller too (the last item after Favorite 5).
+- The favourite rows are a little lower (72 px) to make room.
+- Guides: the Favorites table. Tests: `favorites-reset` (new).
+
 ## Cluster Redline 1.4.54 (Korean edition: hidden cluster settings, cluster stock on a fresh install, no Animation on the HUD; Readouts only design)
 
 The user, after asking whether replacing the cluster's map is a legal problem (Korea's Road Traffic Act forbids showing video in the driver's view while driving, except route and traffic guidance). **The English edition is as before**: these three are the Korean edition's only.
