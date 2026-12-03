@@ -17,8 +17,10 @@ run('ko',()=>{
  const u=store({sportClusterOutput:'redline',_outputsV:1,_displaySettingsV:2,_layoutV3:1,_visibilityV4:1});migrate(u,{sportClusterOutput:'redline',_outputsV:1});
  assert.strictEqual(u.v.sportClusterOutput,'redline','update: kept');assert(D.rpmOutput(settings(u.v),'Cluster','SPORT'));
  // the HUD: no Animation; a saved one falls back to the own design; the cluster keeps it
- assert(!RL.stylesFor('hud').includes('car')&&RL.stylesFor('cluster').includes('car'));
- assert.strictEqual(settings({hudDesign:'rl-car'}).hudDesign,'own');assert.strictEqual(settings({clusterDesign:'rl-car'}).clusterDesign,'rl-car');
+ // (1.5.10) Hidden settings -> Animation layout covers the cluster too: off (the default), neither offers it, a saved one shows the own design
+ assert(!RL.stylesFor('hud').includes('car')&&!RL.stylesFor('cluster').includes('car'));
+ assert.strictEqual(settings({hudDesign:'rl-car'}).hudDesign,'own');assert.strictEqual(settings({clusterDesign:'rl-car'}).clusterDesign,'own');
+ assert(RL.stylesFor('cluster',{hudAnimation:'on'}).includes('car'));assert.strictEqual(settings({clusterDesign:'rl-car',hudAnimation:'on'}).clusterDesign,'rl-car');
  // (1.5.0) Hidden settings -> HUD Animation layout: On offers it again and keeps a saved one
  assert(RL.stylesFor('hud',{hudAnimation:'on'}).includes('car'));assert.strictEqual(settings({hudDesign:'rl-car',hudAnimation:'on'}).hudDesign,'rl-car');
  assert.strictEqual(settings({}).hudAnimation,'off','off by default');assert.strictEqual(settings({}).driveLock,'on');assert.strictEqual(settings({}).clusterMenu,'off');

@@ -128,7 +128,7 @@ class Explore {
         this.brakes.push('+' + ((t - this.t0) / 1000).toFixed(2) + 's ' + sp.iface.split('.').pop() + '.' + sp.member + ' ' + masked);
     }
     text() {
-        const f = this.found; if (!f) return '## parking interfaces (0.11.3)\nnot searched yet\n';
+        const f = this.found; if (!f) return '## the catalog-wide explore (turn signal, parking, brake checks)\noff: run only when asked (helper 0.13.6; it loaded the car\'s SOME/IP while QR log collection was on)\n';
         const out = ['## parking and turn signal interfaces in the car\'s catalog (0.11.3; 0.11.7 turn signals: ' + (f.catalog ? 'catalog read' : 'no catalog') + ', ' + f.total + ' interfaces, ' + f.list.length + ' matching)'];
         f.list.forEach((x) => out.push(((this.subscribed || []).includes(x.name) ? '' : '(not subscribed) ') + x.name + '  ' + hex(x.sid) + '  v' + x.major + '  instances ' + x.instances.join(',') + '  offered ' + JSON.stringify(x.instances.reduce((o, n) => { const v = this.avail[hex(x.sid) + '/' + n]; if (v !== undefined) o[n] = v; return o; }, {})),
             '  ' + x.members.map((m) => m.kind[0] + ':' + m.name + (m.id !== null ? ' ' + hex(m.id) + '/' + m.group : ' ?')).join(', ')));

@@ -11,7 +11,7 @@ const hiddenCluster=()=>require('./strings').language()==='ko';
 // restarts), with three switches:
 //  - No operation while driving (driveLock, on): every press is ignored while the car moves (Road Traffic Act art. 49(1)11-2;
 //    the background app's vehicle speed, LOCK_KMH and up, no older than LOCK_FRESH_MS; unknown speed: not locked);
-//  - HUD Animation layout (hudAnimation, off): the HUD offers Animation only when on (redline-hud.js stylesFor);
+//  - Animation layout (hudAnimation, off): the HUD and (1.5.10) the cluster offer Animation only when on (redline-hud.js stylesFor);
 //  - Cluster settings menu (clusterMenu, off): the CLUSTER tab and the car's CLUSTER bar button only when on.
 // The English edition has none of them (everything shown, nothing locked).
 const driveLockable=()=>require('./strings').language()==='ko',HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'];
@@ -1351,7 +1351,7 @@ class SettingsPage{
  }
  drawDriveLock(cv,targets){
   const rows=[['No operation while driving','While the car moves (5 km/h and up) the settings screen takes no input.'],
-   ['HUD Animation layout','Off: the HUD has no Animation (moving pictures in the driver\'s view).'],
+   ['Animation layout','Off: no Animation layout on the HUD or the cluster (moving pictures in the driver\'s view).'],
    ['Cluster settings menu','On: the cluster display settings tab and the CLUSTER button work.']];
   rows.forEach(([name,note],row)=>{const y=96+row*112,on=this.hiddenOn(row);
    // (1.5.2, the user's picture) each switch on its own raised panel
