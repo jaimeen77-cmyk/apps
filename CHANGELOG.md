@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.4 (a favourite / driver / NAV slot keeps the navigation parts' width and height)
+
+- **Fixed (found looking for "a choice that does not show"):** the HUD navigation parts' width and height (Direction, Text, Lane guidance: `hudNav` / `hudText` / `hudLanes` `ScaleX` / `ScaleY`, the Width / Height of Position / size since 1.4.15) were not kept by a **favourite**, a **driver's setup** or a **NAV Position / size slot**. So loading one, or switching drivers, kept the width and height set now: the arrow or the distance stayed the size it was. They are kept now.
+- **How it was looked for:** a settings crawler pressed every tab, row and button, three screens deep (52 screens, about 1000 presses):
+  - nothing threw;
+  - buttons that changed nothing were already chosen or need the car (BC follow's "This page now");
+  - every value a screen wrote reads back the same through the worker's settings (shift RPM 0 is "automatic", as meant).
+- Test: `saved-setups` (new). Every place / size / hidden key of a HUD or cluster part must be kept by favourites and drivers (it lists any one added later and left out), and a NAV slot keeps the widths / heights.
+
 ## HUD RED LINE PRO 1.5.3 (the HUD drawn in about half the time, the same pixels)
 
 - **The user: look for what can be made faster.** On the car the settings screens are drawn by the renderer from recorded commands, but the HUD is drawn in JavaScript every frame. Profiled there (host JS, HUD only as the Korean edition's default), three changes; each keeps every pixel the same:
