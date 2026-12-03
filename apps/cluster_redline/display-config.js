@@ -134,7 +134,9 @@ function normalize(raw,out){
  // usually UTC); the English version keeps the head unit's time.
  out.clockZone=['auto','utc9'].includes(raw.clockZone)?raw.clockZone:require('./strings').language()==='ko'?'utc9':'auto';
  // (1.4.54) the Korean edition has no Animation on the HUD (Korea's rule against video while driving): a saved one falls back
- out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&require('./strings').language()==='ko')?raw.hudDesign:'own';
+ out.hudAnimation=raw.hudAnimation==='on'?'on':'off';out.clusterMenu=raw.clusterMenu==='on'?'on':'off';out.driveLock=raw.driveLock==='off'?'off':'on';
+ // (1.5.0) unless Hidden settings -> HUD Animation layout is on
+ out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&require('./strings').language()==='ko'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster
  out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'?raw.clusterDesign:'own';
  out.hudTurnBlindSpot=raw.hudTurnBlindSpot==='on'?'on':'off';out.hudTurnSignals=raw.hudTurnSignals==='on'?'on':'off';out.hudTurnStyle=TURN_STYLES.includes(raw.hudTurnStyle)?raw.hudTurnStyle:'arrow';out.hudTurnColor=Object.prototype.hasOwnProperty.call(TURN_COLORS,raw.hudTurnColor)?raw.hudTurnColor:'green';

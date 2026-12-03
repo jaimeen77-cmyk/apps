@@ -41,8 +41,8 @@ function effective() {
         const drawn=()=>new Promise((r)=>setTimeout(r,60));
         hu.handlers.BTN_HUD();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_VALUE_UP();assert.strictEqual(D.modeSetup(effective(),'hud').sport.out,'redline');
         hu.handlers.BTN_NAV();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().navDisplayMode,'excludeSport');
-        // (1.4.54) Korean edition: the cluster settings are hidden until three presses on HUD; then the CLUSTER button works
-        if(require(path.join(stage,'source/javascript/strings')).language()==='ko'){hu.handlers.BTN_HUD();hu.handlers.BTN_HUD();hu.handlers.BTN_HUD();}
+        // (1.5.0) Korean edition: the cluster settings show with Hidden settings (three presses on Basic) -> Cluster settings menu: On
+        if(require(path.join(stage,'source/javascript/strings')).language()==='ko'){hu.handlers.BTN_BASIC();hu.handlers.BTN_BASIC();hu.handlers.BTN_BASIC();for(let i=0;i<4;i++)hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(hu.settings.get('clusterMenu'),'on');}
         hu.handlers.BTN_CLUSTER();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(D.modeSetup(effective(),'cluster').sport.out,'stock');
         const saved=JSON.parse(fs.readFileSync(path.join(dir,'settings.json')));
         for(const key of ['appEnabled','engineProfile','powerUnit','torqueUnit','shiftRpm','hudModeSetup','clusterModeSetup','navDisplayMode','hudAlertStyle','clusterAlertStyle'])assert.strictEqual(saved[key],hu.settings.get(key),'persisted '+key);

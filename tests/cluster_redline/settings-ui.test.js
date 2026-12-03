@@ -9,9 +9,10 @@ try{
   assert.strictEqual(cv.tabRects.length,ko?4:5,'cluster tab hidden in Korean');assert.strictEqual(cv.targets.some(r=>r.id==='tab2'),!ko);
   if(ko){p.tapCluster();assert.strictEqual(p.tab,0,'the CLUSTER bar button does nothing while hidden');
    p.tapTab(2);assert.strictEqual(p.tab,3,'the third visible tab is NAV while hidden');
-   p.tapHud(1000);p.tapHud(1500);assert.strictEqual(p.tab,1);p.tapHud(5000);assert.strictEqual(p.tab,1,'three presses must come within 2 s');
-   p.tapHud(5500);p.tapHud(6000);assert.strictEqual(p.tab,2,'three presses open the cluster settings');
-   const c2=p.draw(new Canvas(1600,520));assert.strictEqual(c2.tabRects.length,5);assert(c2.targets.some(r=>r.id==='tab2'));
+   p.tapHud(1000);p.tapHud(1500);p.tapHud(1800);assert.strictEqual(p.tab,1,'(1.5.0) HUD presses no longer open it');assert(!p.visibleTabs().includes(2));
+   // (1.5.0) Hidden settings (three presses on Basic) -> Cluster settings menu: On
+   p.tapBasic(9000);p.tapBasic(9300);p.tapBasic(9600);assert.strictEqual(p.tab,5);p.move(4);p.activate();assert.strictEqual(store.get('clusterMenu'),'on');p.tapCluster();assert.strictEqual(p.tab,2,'three presses open the cluster settings');
+   const c2=p.draw(new Canvas(1600,520));assert.strictEqual(c2.tabRects.length,6,'all five and Hidden settings');assert(c2.targets.some(r=>r.id==='tab2'));
    p.tapTab(3);assert.strictEqual(p.tab,3,'then the tabs are all there');p.tapCluster();assert.strictEqual(p.tab,2,'and the bar button works');}}
  for(let i=0;i<4;i++){
   page.selectTab(i);const cv=page.draw(new Canvas(1600,520));assert.strictEqual(cv.tabRects.length,page.visibleTabs().length);for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);

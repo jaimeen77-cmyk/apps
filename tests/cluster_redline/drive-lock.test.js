@@ -1,5 +1,5 @@
 'use strict';
-// 1.4.56 (the user, Korean edition): the settings screen takes no input while driving (on by default); the switch is a hidden
+// 1.4.56 / 1.5.0 (the user, Korean edition; 5 km/h): the settings screen takes no input while driving (on by default); the switch is a hidden
 // tab, three presses on Basic. Unknown or stale speed does not lock. The English edition has neither.
 // Usage: node drive-lock.test.js <built cluster_redline stage>
 const assert=require('assert'),fs=require('fs'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
@@ -17,11 +17,12 @@ run('ko',()=>{
  assert(p.driveLockOn());drive(p,50,100);assert(p.driveLocked());
  let ran=0;const f=p.guard(()=>{ran++;});f();assert.strictEqual(ran,0,'moving: nothing runs');assert(p.lockSaid,'a notice');
  // standing, slow, unknown or stale speed: not locked
- for(const [k,a] of [[0,100],[2,100],[null,null],[60,20000]]){drive(p,k,a);assert(!p.driveLocked(),k+' '+a);}
+ for(const [k,a] of [[0,100],[4,100],[null,null],[60,20000]]){drive(p,k,a);assert(!p.driveLocked(),k+' '+a);}
  drive(p,null,null);f();assert.strictEqual(ran,1,'standing: runs');
  // the tab: controller and touch switch it
  p.selectTab(5);p.move(1);p.activate();assert.strictEqual(v.driveLock,'off');drive(p,80,50);assert(!p.driveLocked(),'off: allowed while driving');f();assert.strictEqual(ran,2);
- drive(p,null,null);p.move(1);p.activate();assert.strictEqual(v.driveLock,'on');p.change(1);assert.strictEqual(v.driveLock,'off');p.change(-1);assert.strictEqual(v.driveLock,'on');
+ drive(p,null,null);p.move(-1);p.activate();assert.strictEqual(v.driveLock,'on');p.change(1);assert.strictEqual(v.driveLock,'off');p.change(-1);assert.strictEqual(v.driveLock,'on');
+ drive(p,5,10);assert(p.driveLocked(),'5 km/h: locked');drive(p,null,null);
  // the lock tab itself is locked while driving too (turned off only standing)
  drive(p,40,10);let t=0;p.guard(()=>{t++;p.setDriveLock(false);})();assert.strictEqual(v.driveLock,'on');assert.strictEqual(t,0);
  // drawn: the tab and the bar while moving

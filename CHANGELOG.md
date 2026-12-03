@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.5.0 (Korean edition: Hidden settings)
+
+Collects 1.4.54-1.4.56. **The English edition is as before** (every tab shown, Animation on the HUD, nothing locked).
+- **Hidden settings** (숨김 설정; the Driving lock tab of 1.4.56): three presses on Basic settings within 2 s show it until the app restarts; three switches, each On / Off:
+  - **No operation while driving** (on): from **5 km/h** (was 3) the settings screen takes no input;
+  - **HUD Animation layout** (off): when on, the HUD offers Animation again (and a HUD saved on it shows it);
+  - **Cluster settings menu** (off): when on, the cluster display settings tab and the car's CLUSTER button appear.
+- **Three presses on the HUD tab no longer open the cluster settings** (the user): the switch above replaces them; the HUD tab and button only open the HUD tab.
+- All settings: default sets the three back (on / off / off).
+- Guides: first setup and the cluster and Animation sections (Korean). Tests: `settings-ui`, `profile-settings`, `drive-lock`, `korean-cluster-hidden`, `display-settings`.
+
 ## Cluster Redline 1.4.56 (Korean edition: no operation while driving)
 
 The user, after asking about the law (Road Traffic Act art. 49(1)11-2 forbids operating a display while driving). **The English edition is as before.**
