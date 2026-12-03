@@ -130,7 +130,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     ctx.ui.onClick('BTN_PREVIOUS', G(() => page.move(-1)));
     ctx.ui.onClick('BTN_NEXT', G(() => page.move(1)));
     ctx.ui.onClick('BTN_VALUE_DOWN',G(()=>page.back()));
-    ctx.ui.onClick('BTN_VALUE_UP',G(()=>page.open?page.choose(page.choice):page.activate()));
+    ctx.ui.onClick('BTN_VALUE_UP',G(()=>page.open?(typeof page.press==='function'?page.press():page.choose(page.choice)):page.activate()));   // (1.5.2) a layout: show, then select
     // Native RHMI bar buttons remain usable without a GPU/touch renderer.
     ctx.onTap(G((x, y) => {
         const target = (page.targets || []).find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
