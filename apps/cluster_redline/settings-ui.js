@@ -188,11 +188,11 @@ class SettingsPage{
  tapCluster(){if(this.clusterShown())this.selectTab(2);}
  // a press on the drawn tab bar (index among the visible tabs)
  tapTab(i){const t=this.visibleTabs()[i];if(t===undefined)return;if(t===0)this.tapBasic();else if(t===1)this.tapHud();else this.selectTab(t);}
- selectTab(i){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
+ selectTab(i){if(this.tryDesign)this.endTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
  // The settings screen left without Back (Home, another app, screen off): end Position / size so its
  // preview never stays on the HUD or cluster.
- leave(){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
- back(){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
+ leave(){if(this.tryDesign)this.endTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
+ back(){if(this.open==='rlDesign'&&this.tryDesign)this.endTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
   if(!this.open&&this.sub){const k=this.sub;this.sub=null;this.focus=Math.max(0,GROUPS[this.tab].indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
   // a BC page's last step, Position / size: leaving it keeps the page's setup, positions and sizes too (1.3.41)
@@ -312,6 +312,7 @@ class SettingsPage{
    if(index===2){this.open='rlDesign';this.choice=Math.max(0,RL.stylesFor(this.display(),this.config()).indexOf(RL.style(this.config(),this.display())));this.changed();return;}
    const values=this.designSwitch('own');values[this.display()+'AlertStyle']=index===1?'circle':'bar';this.setValues(values);if(this.bcLayout())return;this.open=null;this.changed();return;}
   if(this.open==='rlDesign'){const d=this.display(),st=designList(d,this.config())[index];if(!st)return;
+   this.endTry(true);   // (1.5.2) selected: a try-out of it ends here
    if(JAM[st]){const values=this.designSwitch('own');values[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';this.setValues(values);}else this.setValues(this.designSwitch('rl-'+st));
    // My design (1.3.50): first its GIFs from the GIF player, then its auxiliary values
    // the Animation layout (1.3.55, with My design merged in): on the cluster its GIFs first
@@ -568,18 +569,22 @@ class SettingsPage{
  // The Redline app's nine HUD layouts with live previews (sample: 6300 rpm, 3rd gear).
  drawRedlineDesigns(cv,cfg,targets){
   cv.text(tr('Redline app layouts'),100,126,32,'#ef4050',{literal:true});
+  // (1.5.2) the try-out: its hint, and the preview marker kept fresh (it lasts two minutes)
+  if(!this.bcEdit){const t=this.tryDesign,hud=this.display()==='hud';
+   cv.text(tr(t?(hud?'Shown on the HUD · press it again to select':'Shown on the cluster · press it again to select'):(hud?'Press a layout to see it on the HUD':'Press a layout to see it on the cluster')),1536,126,20,t?'#ffad45':'#8d9aab',{align:'right',literal:true});
+   if(t&&Date.now()-t.at>60000){t.at=Date.now();this.settings.set('layoutPreview',t.display+':Design@'+t.at);}}
   const d=this.display(),current=RL.style(cfg,d),sample=Object.assign({},cfg),state={config:sample,rpm:6300,gear:'M3',shift:false,flash:false,mode:'SPORT',torqueNm:380,powerPS:260,aux:{boost:1.1,oil:96,coolant:92,gearbox:81,outside:18,clock:'23:00'}};
   // Four columns: the Redline app's nine, then Cluster Redline's five; each preview fitted to its cell.
   // Rows shrink when the list needs a fifth row (the cluster's seventeen layouts).
   const list=designList(d,this.config()),rows=Math.ceil(list.length/4),pitch=Math.min(80,Math.floor(304/rows)),bh=pitch-4;
   const now=designNow(cfg,d);
   list.forEach((st,i)=>{const x=84+(i%4)*366,y=138+Math.floor(i/4)*pitch,on=st===now;
-   if(JAM[st]){this.button(cv,targets,'',x,y,354,bh,()=>this.choose(i),on,'rl-'+st);
+   if(JAM[st]){this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
     const pc=Object.assign({},cfg);pc[d+'Design']='own';pc[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';const painter=d==='cluster'?CLUSTER:HUD,pw=Math.min(330,(bh-24)*painter.W/painter.H);
     cached(cv,'jam|'+d+'|'+st+'|'+JSON.stringify(pc),x+8,y+4,pw,painter.H*pw/painter.W+2,(c,px,py)=>this.preview(c,pc,px,py,pw,d));
     cv.text(tr(JAM[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    const k=Math.min(200/RL.IW,(bh-24)/RL.heightOf(st));
-   this.button(cv,targets,'',x,y,354,bh,()=>this.choose(i),on,'rl-'+st);
+   this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
    // whether the layout draws the auxiliary items as bar gauges in gauge mode, or as text only
    const g=RL.GAUGE_LAYOUTS.includes(st);cv.text(tr(g?'Gauge support':'Text only'),x+346,y+22,15,g?'#5ee08f':'#7d8794',{align:'right',literal:true});
    sample[d+'Design']='rl-'+st;const shown=Object.assign({},state,{config:Object.assign({},sample),aux:Object.assign({gLat:0.3,gLong:-0.25,gforce:0.39},state.aux)});
@@ -1364,6 +1369,24 @@ class SettingsPage{
  // Each design keeps its own Whole layout / element positions and sizes: switching saves the current
  // design's values under it (in <display>RlLayouts, outside app.json) and brings back the new design's,
  // or its defaults the first time. Returns the values to set.
+ // (1.5.2) Layout try-out: the layout is set at once (its saved positions with it, designSwitch) and the HUD / cluster is
+ // shown through the layout preview (whatever the drive mode shows, as Position / size does); Back, another tab or leaving
+ // the screen without the second press put the layout there before back.
+ // a press on a layout (touch or the controller's select): the first shows it, a second on the same one selects it
+ pickLayout(index){const d=this.display(),st=designList(d,this.config())[index];if(!st)return;
+  if(this.bcEdit||this.tryDesign&&this.tryDesign.st===st&&this.tryDesign.display===d){this.choose(index);return;}
+  this.tryLayout(d,st,index);}
+ // the controller's select on an open list: a layout list goes through pickLayout
+ press(){if(this.open==='rlDesign')this.pickLayout(this.choice);else this.choose(this.choice);}
+ tryLayout(d,st,index){
+  const cfg=this.config();if(!this.tryDesign||this.tryDesign.display!==d)this.tryDesign={display:d,design:cfg[d+'Design']||'own',alert:cfg[d+'AlertStyle']};
+  const values=JAM[st]?Object.assign(this.designSwitch('own'),{[d+'AlertStyle']:st==='jam-circle'?'circle':'bar'}):this.designSwitch('rl-'+st);
+  values.layoutPreview=d+':Design@'+Date.now();this.setValues(values);Object.assign(this.tryDesign,{st,at:Date.now()});this.choice=index;this.changed();
+ }
+ // keep: the layout stays (selected); else the one before comes back. The preview ends either way.
+ endTry(keep){const t=this.tryDesign;if(!t)return;this.tryDesign=null;
+  const values=keep?{}:Object.assign(this.designSwitch(t.design,t.display),t.alert!==undefined?{[t.display+'AlertStyle']:t.alert}:{});
+  if(this.settings.get('layoutPreview'))values.layoutPreview='';if(Object.keys(values).length)this.setValues(values);}
  designSwitch(next,display){
   const d=display||this.display(),cur=this.config()[d+'Design']||'own',values={[d+'Design']:next};if(cur===next)return values;
   const keys=['RpmGauge'].concat(D.RL_PARTS).reduce((a,p)=>a.concat(['OffsetX','OffsetY','WidthScale','HeightScale','Hidden'].map(x=>d+p+x)),[]);

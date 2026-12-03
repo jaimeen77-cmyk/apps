@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.2 (layouts: press to try on the HUD, press again to select)
+
+- **Design → Redline app layouts: one press shows the layout on the HUD itself** (the cluster from the cluster tab), through the layout preview, so it shows even when the current drive mode is set to stock; **a second press on it selects it** and goes on to its auxiliary information as before (the user: no preview inside the head unit's screen, the car's own display instead). The list says so at the top right.
+- Back, another tab or leaving the screen without the second press put the layout there before back, with its saved positions (designSwitch); the preview ends. The controller's select does the same. BC mode's screen setup selects at once as before.
+- Guides: Design and auxiliary information. Tests: `layout-tryout` (new), `controls-size` (two presses).
+
 ## HUD RED LINE PRO 1.5.1 (formerly Cluster Redline: new name and icon)
 
 - **The app is now HUD RED LINE PRO, 허드레드라인 in Korean** (the user: it has become an app that adds features to the HUD). The car's menu and title show the new name (the Korean edition 허드레드라인, the English HUD RED LINE PRO); the MGU Store lists `허드레드라인 (한국어)` / `HUD RED LINE PRO (English)`. The app id stays `cluster_redline` (`cluster_redline_en`), so updates and saved settings carry on.
