@@ -36,7 +36,12 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  {press();press();assert.strictEqual(f.current(),'trip');settings.set('clusterDesign','rl-luxury');settings.set('clusterAuxConfig',V(['oil']));
   press();assert.strictEqual(f.current(),'torque');press();press();press();press();assert.strictEqual(f.current(),'efficiency');press();assert.strictEqual(f.current(),'trip');
   const back=applied.pop();assert.strictEqual(back.clusterDesign,'rl-luxury','the change came back with its page');assert.strictEqual(back.clusterAuxConfig,V(['oil']));
-  const saved=pagesOf(values.bcPages,'ID7').trip;assert.strictEqual(saved.design,'rl-luxury');press();press();press();press();assert.strictEqual(f.current(),'none');}assert.strictEqual(values.bcCluster,'yield');
+  const saved=pagesOf(values.bcPages,'ID7').trip;assert.strictEqual(saved.design,'rl-luxury');press();press();press();press();assert.strictEqual(f.current(),'none');}
+ // the HUD in BC mode too: its auxiliary values set on a page stay with it
+ {settings.set('allHudOutput','bc');setNow({cluster:true,hud:true});press();assert.strictEqual(f.current(),'efficiency');
+  settings.set('hudAuxConfig',V(['coolant','gearbox']));press();press();press();press();press();press();assert.strictEqual(f.current(),'efficiency');
+  assert.strictEqual(values.hudAuxConfig,V(['coolant','gearbox']),'the HUD\'s auxiliary values came back with the page');
+  settings.set('allHudOutput','stock');setNow(true);while(f.current()!=='none')press();}assert.strictEqual(values.bcCluster,'yield');
  // held, a bounce, other stalk switches: one step only
  t+=500;feed.IndicatorSteeringColumn({operationColumnStalks:64});feed.IndicatorSteeringColumn({operationColumnStalks:64});t+=50;feed.IndicatorSteeringColumn({operationColumnStalks:0});t+=50;feed.IndicatorSteeringColumn({operationColumnStalks:64});
  assert.strictEqual(f.current(),'efficiency','one press, its bounce ignored');t+=300;feed.IndicatorSteeringColumn({operationColumnStalks:0});

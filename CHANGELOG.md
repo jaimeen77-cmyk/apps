@@ -5,7 +5,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## HUD RED LINE PRO 1.5.10 (fix: settings made in BC mode were gone after a BC press)
 
 - **A change made while the cluster (or HUD) is in BC mode was lost at the next BC press** (the user: set up the cluster, moved with BC, the setting gone). A BC press put the next page's screen on without keeping what had been changed on the page in step (it was kept only as BC mode ended), and the page came back with its old screen. Now the page in step keeps its changes before the next one is put on (also for This page now).
-- Tests: `bc-follow` (a change on a page comes back with it; the test's apply now sets the values as the app does).
+- Tests: `bc-follow` (a change on a page comes back with it, the cluster and the HUD; the test's apply now sets the values as the app does).
 
 ## HUD RED LINE PRO 1.5.9 · redline-lead 0.13.4 (Favorites load with one press; the app closing: per-driver saves, its log)
 
