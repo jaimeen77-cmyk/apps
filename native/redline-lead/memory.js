@@ -47,4 +47,29 @@ class MemoryLog {
         return out.join('\n') + '\n\n';
     }
 }
-module.exports = { MemoryLog, STEP_MS, KEEP, procKb };
+// 0.13.3 (the user: the app closed again, its memory was fine): the kit writes an uncaught error to the app's own log
+// (<data>/<id>.log, 'FATAL uncaught: <stack>', and errors / warnings) before the app exits; probe.txt shows its crashes in
+// full and the last errors / warnings. Read only, the app's data folder only (the share's, checked there), the end of each file.
+const LOGS = ['cluster_redline.log.1', 'cluster_redline.log', 'cluster_redline_en.log.1', 'cluster_redline_en.log'], TAIL = 256 * 1024;
+const STAMP = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/;
+function tail(file) {
+    let fd = null;
+    try { const st = fs.lstatSync(file); if (!st.isFile()) return ''; fd = fs.openSync(file, 'r'); const n = Math.min(TAIL, st.size), b = Buffer.alloc(n);
+        fs.readSync(fd, b, 0, n, st.size - n); return b.toString('utf8'); } catch (e) { return ''; } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
+}
+function appLog(dir) {
+    const out = ['## the app\'s own log (helper 0.13.3: crashes in full, the last errors and warnings)'];
+    if (!dir) { out.push('the app\'s folder is not known yet (QR log collection on)', ''); return out.join('\n') + '\n'; }
+    const lines = [].concat.apply([], LOGS.map((n) => tail(require('path').join(dir, n)).split('\n'))).filter((l) => l.length);
+    const fatal = [], issues = [];
+    for (let i = 0; i < lines.length; i++) {
+        if (/^\S+ FATAL /.test(lines[i])) { const block = [lines[i]]; while (i + 1 < lines.length && !STAMP.test(lines[i + 1]) && block.length < 25) block.push(lines[++i]); fatal.push(block); }
+        else if (/^\S+ (ERROR|WARN) /.test(lines[i])) issues.push(lines[i].slice(0, 300));
+    }
+    out.push('crashes (FATAL): ' + (fatal.length ? fatal.length + ', the last three:' : 'none in the log'));
+    fatal.slice(-3).forEach((b) => b.forEach((l, k) => out.push((k ? '    ' : '  ') + l.slice(0, 400))));
+    out.push('errors / warnings, the last 30:' + (issues.length ? '' : ' none'));
+    issues.slice(-30).forEach((l) => out.push('  ' + l));
+    return out.join('\n') + '\n\n';
+}
+module.exports = { MemoryLog, STEP_MS, KEEP, procKb, appLog };

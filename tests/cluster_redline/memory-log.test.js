@@ -18,4 +18,9 @@ m.app(null,t);m.app({pid:'x'},t);   // nothing breaks
 const L=require('../../native/redline-lead/redline-lead');L.command(JSON.stringify({t:'cmd',mem:{pid:333,rss:5*MB,heap:MB,ext:MB}}));assert.strictEqual(L.memory.pid,333);
 assert(/cmd\.mem = \{ pid: process\.pid, rss: m\.rss, heap: m\.heapUsed, ext: m\.external \}/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')));
 const comp=JSON.parse(fs.readFileSync(path.join(__dirname,'../../native/redline-lead/component.json'),'utf8'));assert(comp.files.some(f=>f.path==='memory.js'),'installed');
+// (0.13.3) the app's own log: its crashes in full, the last errors / warnings
+{const os=require('os'),{appLog}=require('../../native/redline-lead/memory'),d=fs.mkdtempSync(path.join(os.tmpdir(),'applog-'));
+ fs.writeFileSync(path.join(d,'cluster_redline.log'),'2026-12-03T13:05:00.000Z INFO started\n2026-12-03T13:05:03.100Z WARN settings save: x\n2026-12-03T13:05:03.200Z FATAL uncaught: TypeError: boom\n    at draw (settings-ui.js:1:2)\n    at render (app.js:3:4)\n2026-12-03T13:05:14.000Z INFO started\n');
+ const t=appLog(d);assert(/crashes \(FATAL\): 1/.test(t)&&/FATAL uncaught: TypeError: boom\n    \s*at draw \(settings-ui\.js:1:2\)\n    \s*at render/.test(t),t);assert(/WARN settings save: x/.test(t));assert(!/INFO started/.test(t),'only errors');
+ assert(/not known yet/.test(appLog(null)));}
 console.log('PASS: memory log: the app reports, the helper keeps 10 s samples for an hour, the highest values, the app restarts with its last report; probe.txt shows them');
