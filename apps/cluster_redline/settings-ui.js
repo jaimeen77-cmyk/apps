@@ -432,25 +432,25 @@ class SettingsPage{
  }
  drawRows(cv,cfg,targets,status){
   let y=100;
-  // (1.5.2, the user's picture) the rows on a raised panel
-  {const n=this.keys().length,h=this.tab===0||this.tab===1&&n>6?46:this.tab===1||this.tab===3||this.tab===2&&n>5?56:68;
-   if(n&&typeof cv.card==='function'&&typeof cv.strokeRoundRect==='function'){cv.card(70,92,1476,n*h+16,14,[[0,'#262a31'],[1,'#191c21']]);cv.strokeRoundRect(70.5,92.5,1475,n*h+15,14,1,'#3d434c');}}
+  const boxes=typeof cv.card==='function'&&typeof cv.strokeRoundRect==='function';
   this.keys().forEach((key,i)=>{
    const item=this.itemOf(key);
    // the HUD tab's seven rows (1.3.37: + Lead-car headway) as tight as the Basic tab's, above its notes
-   const h=this.tab===0||this.tab===1&&this.keys().length>6?46:this.tab===1||this.tab===3||this.tab===2&&this.keys().length>5?56:68,ty=h===50?35:39;
-   if(i===this.focus){cv.gradientRect(78,y,1460,h-1,[[0,'#30131a'],[1,'#090b0e']]);cv.fillRect(78,y+(h===50?6:8),4,h===50?37:42,'#f32b40');}
+   const h=this.tab===0||this.tab===1&&this.keys().length>6?46:this.tab===1||this.tab===3||this.tab===2&&this.keys().length>5?56:68,ty=h<=50?35:39;
+   // (1.5.2, the user) each row in its own raised box, as Hidden settings; the cursor's box red-edged
+   if(boxes){const on=i===this.focus;cv.card(70,y+2,1476,h-4,10,on?[[0,'#3a1820'],[1,'#1c1013']]:[[0,'#262a31'],[1,'#191c21']]);cv.strokeRoundRect(70.5,y+2.5,1475,h-5,10,on?1.5:1,on?'#d23445':'#3d434c');if(on)cv.fillRect(74,y+8,4,h-16,'#f32b40');}
+   else if(i===this.focus){cv.gradientRect(78,y,1460,h-1,[[0,'#30131a'],[1,'#090b0e']]);cv.fillRect(78,y+(h===50?6:8),4,h===50?37:42,'#f32b40');}
    const label=/^sport/.test(key)?'Sport mode RPM display':/^all/.test(key)?'All modes RPM display':ROW_LABELS[key]||item.label;
    cv.text(tr(label),100,y+ty,32,'#f3f5f7');
    if(key==='appEnabled'){
     // 1.3.48: one row for both: Start also starts it with the car, Stop also no longer starts it
-    [[true,'Start app (auto start)'],[false,'Stop app (no auto start)']].forEach((v,n)=>this.button(cv,targets,tr(v[1]),860+n*340,y+3,330,h===50?44:50,()=>{this.settings.set(key,v[0]);this.settings.set('autoStart',v[0]);this.changed();},cfg.appEnabled===v[0],'operation-'+v[0],24));
+    [[true,'Start app (auto start)'],[false,'Stop app (no auto start)']].forEach((v,n)=>this.button(cv,targets,tr(v[1]),860+n*340,y+5,330,h<=50?h-10:50,()=>{this.settings.set(key,v[0]);this.settings.set('autoStart',v[0]);this.changed();},cfg.appEnabled===v[0],'operation-'+v[0],24));
    }else{
     let size=30,value=this.value(item,cfg);while(size>18&&cv.textWidth(value,size)>850)size--;
     cv.text(value,1480,y+ty,size,'#c1cddd',{align:'right'});targets.push({x:78,y,w:1460,h:h-1,act:()=>this.activate(i),label,id:key});
    }
    // (1.3.13: the Basic tab's renderer / display-area notices are gone; the guide keeps them)
-   cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
+   if(!boxes)cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   });
   const fit=(o,size)=>{while(o.length>5&&cv.textWidth(o,size,{literal:true})>1440)o=o.slice(0,-2);return o;};
   if(this.tab===1){cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});let o=this.outsideStatus(cfg);if(o){while(o.length>5&&cv.textWidth(o,21,{literal:true})>1000)o=o.slice(0,-2);cv.text(o,84,462,21,'#ffad45',{literal:true});}}
