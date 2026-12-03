@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.18 · redline-lead 0.13.11 (is it the CPU?)
+
+- The user: is the app closed for its CPU? The logs so far had no CPU at all. The app now sends the longest its event
+  loop stood still since its last report (a head unit can close an app that stops answering), and the helper keeps,
+  every 10 s, the app's CPU (% of one core) and the head unit's (all cores, busy %), from /proc, read only.
+- probe.txt: each sample `cpu app X% head unit Y% · stopped Z s`, the highest of each, and the same before each restart.
+- Test: `alloc-watch` (more).
+
 ## HUD RED LINE PRO 1.5.17 (smaller at rest; lets go when the head unit runs short of memory)
 
 - probe-8/9 (1.5.16): the canvases made fell from 60-100 MB to 0-25 MB in 30 s, but the app still closed three times:

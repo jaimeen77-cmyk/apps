@@ -114,4 +114,11 @@ function idle(now, open, v8, vm) {
     idleAt = now; return relieve(now, v8, vm);
 }
 
-module.exports = { install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+
+// (1.5.18, helper 0.13.11; the user: is it the CPU?) the longest the event loop stood still (main.js's 1 s timer came
+// late), sent with each report: probe.txt shows it beside the app's and the head unit's CPU
+let lagMax = 0;
+function noteLag(ms) { if (typeof ms === 'number' && ms > lagMax) lagMax = ms; }
+function takeLag() { const v = lagMax; lagMax = 0; return v; }
+
+module.exports = { noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

@@ -46,13 +46,24 @@ function cgroupProcs(c, root) {
     Array.from(new Set(pids)).slice(0, 60).forEach((pid) => { const rss = procKb('/proc/' + pid + '/status', 'VmRSS'); if (rss === null) return; out.push({ pid: Number(pid), rss, app: appOf(pid) }); });
     return out.sort((a, b) => b.rss - a.rss);
 }
+// 0.13.11 (the user: is it the CPU?): the app's CPU (its utime + stime, % of one core) and the head unit's (all cores,
+// busy %) between two samples, from /proc/<pid>/stat and /proc/stat, read only
+function cpuOf(pid, readFile) {
+    const rd = readFile || ((f) => fs.readFileSync(f, 'utf8'));
+    let app = null, total = null, idle = null, cores = 0;
+    try { const st = rd('/proc/' + pid + '/stat'), f = st.slice(st.lastIndexOf(')') + 2).split(' '); app = Number(f[11]) + Number(f[12]); } catch (e) {}
+    try { rd('/proc/stat').split('\n').forEach((l) => { if (/^cpu\d+\s/.test(l)) cores++; else if (/^cpu\s/.test(l)) { const v = l.trim().split(/\s+/).slice(1).map(Number); total = v.reduce((a, b) => a + b, 0); idle = v[3] + (v[4] || 0); } }); } catch (e) {}
+    return { app: isFinite(app) ? app : null, total, idle, cores: cores || 1 };
+}
 class MemoryLog {
-    constructor(read) { this.read = read || procKb; this.samples = []; this.restarts = []; this.max = {}; this.pid = null; this.lastAt = -Infinity; this.last = null; }
+    constructor(read, readFile) { this.read = read || procKb; this.readFile = readFile; this.samples = []; this.restarts = []; this.max = {}; this.pid = null; this.lastAt = -Infinity; this.last = null; }
     /** The app's report (from its command); now: ms. */
     app(mem, now) {
         if (!mem || typeof mem !== 'object') return;
         const pid = Number(mem.pid) || null, n = (v) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : null);
         const a = { pid, rss: n(mem.rss), heap: n(mem.heap), ext: n(mem.ext) };
+        // (0.13.11, app 1.5.18) the longest the app's event loop stood still since its last report (ms)
+        const lag = n(mem.lag); if (lag !== null) this.lagMax = Math.max(this.lagMax || 0, lag);
         // (0.13.10, app 1.5.15) the canvases the app made in the last 30 s, by whom, and its new-space cap
         if (mem.alloc && typeof mem.alloc === 'object' && typeof mem.alloc.bytes === 'number') {
             const al = mem.alloc, top = Array.isArray(al.top) ? al.top.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 8).map((x) => [String(x[0]).slice(0, 40), Number(x[1]) || 0]) : [];
@@ -62,7 +73,7 @@ class MemoryLog {
         }
         if (Array.isArray(mem.spaces)) { this.spaces = mem.spaces.filter((x) => Array.isArray(x) && x.length >= 3).slice(0, 12); this.node = String(mem.node || '').slice(0, 20); }
         if (pid && this.pid && pid !== this.pid) {
-            this.restarts.push({ at: now, from: this.pid, to: pid, before: this.last });
+            this.restarts.push({ at: now, from: this.pid, to: pid, before: this.last, sample: this.samples[this.samples.length - 1] || null });
             if (this.restarts.length > RESTARTS) this.restarts.shift();
         }
         if (pid) this.pid = pid;
@@ -74,9 +85,15 @@ class MemoryLog {
         if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); this.readTmp(); this.readJournal(); }
         const s = { at: now, app: a, vm: pid ? this.read('/proc/' + pid + '/status', 'VmRSS') : null,
             helper: process.memoryUsage().rss, free: this.read('/proc/meminfo', 'MemAvailable') };
+        // (0.13.11) CPU since the last sample, and the longest stop of the app's event loop meanwhile
+        if (pid) { const c = cpuOf(pid, this.readFile), p = this.cpuPrev;
+            if (p && p.pid === pid && c.app !== null && p.app !== null && c.total > p.total) { const dt = c.total - p.total;
+                s.cpu = Math.round((c.app - p.app) / (dt / c.cores) * 100); s.sys = Math.round((dt - (c.idle - p.idle)) / dt * 100); }
+            this.cpuPrev = Object.assign({ pid }, c); }
+        s.lag = this.lagMax || 0; this.lagMax = 0;
         this.samples.push(s); if (this.samples.length > KEEP) this.samples.shift();
         const up = (k, v) => { if (typeof v === 'number' && !(this.max[k] && this.max[k].v >= v)) this.max[k] = { v, at: now }; };
-        up('rss', a.rss); up('heap', a.heap); up('ext', a.ext); up('vm', s.vm); up('helper', s.helper);
+        up('rss', a.rss); up('heap', a.heap); up('ext', a.ext); up('vm', s.vm); up('helper', s.helper); up('cpu', s.cpu); up('sys', s.sys); up('lag', s.lag);
         if (typeof s.free === 'number' && !(this.max.lowFree && this.max.lowFree.v <= s.free)) this.max.lowFree = { v: s.free, at: now };
     }
     // the kernel's out-of-memory lines (dmesg, read only, at most once a minute, never waited for)
@@ -107,14 +124,16 @@ class MemoryLog {
     text(now) {
         now = now || Date.now(); const t = (at) => new Date(at).toISOString().slice(11, 19);
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
-            ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB';
+            ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB' + cpuText(s);
+        // (0.13.11) CPU: the app's (% of one core), the head unit's (all cores), the longest stop of the app's event loop
+        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : ''); }
         const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));
         const mx = (k, label) => this.max[k] ? label + ' ' + mb(this.max[k].v) + ' at ' + t(this.max[k].at) : null;
-        out.push('highest: ' + [mx('rss', 'app rss'), mx('heap', 'heap'), mx('ext', 'buffers'), mx('vm', '/proc'), mx('helper', 'helper')].filter(Boolean).join(' · ') + (this.max.lowFree ? ' · lowest head unit free ' + mb(this.max.lowFree.v) + ' at ' + t(this.max.lowFree.at) : ''));
+        out.push('highest: ' + [mx('rss', 'app rss'), mx('heap', 'heap'), mx('ext', 'buffers'), mx('vm', '/proc'), mx('helper', 'helper'), this.max.cpu ? 'cpu app ' + this.max.cpu.v + '% at ' + t(this.max.cpu.at) : null, this.max.sys ? 'cpu head unit ' + this.max.sys.v + '% at ' + t(this.max.sys.at) : null, this.max.lag && this.max.lag.v ? 'longest stop ' + (this.max.lag.v / 1000).toFixed(1) + ' s at ' + t(this.max.lag.at) : null].filter(Boolean).join(' · ') + (this.max.lowFree ? ' · lowest head unit free ' + mb(this.max.lowFree.v) + ' at ' + t(this.max.lowFree.at) : ''));
         out.push('app restarts (closed or crashed, then started again): ' + (this.restarts.length ? '' : 'none'));
-        this.restarts.forEach((r) => out.push('  ' + t(r.at) + ' pid ' + r.from + ' -> ' + r.to + (r.before ? '; its last report ' + t(r.before.at) + ': rss ' + mb(r.before.rss) + ', heap ' + mb(r.before.heap) + ', buffers ' + mb(r.before.ext) : '')));
+        this.restarts.forEach((r) => out.push('  ' + t(r.at) + ' pid ' + r.from + ' -> ' + r.to + (r.before ? '; its last report ' + t(r.before.at) + ': rss ' + mb(r.before.rss) + ', heap ' + mb(r.before.heap) + ', buffers ' + mb(r.before.ext) : '') + (r.sample ? cpuText(r.sample) : '')));
         const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
         if (this.spaces) out.push('the app\'s JS heap by space (Node ' + (this.node || '?') + '; used / reserved MB): ' + this.spaces.map((x) => String(x[0]).slice(0, 20) + ' ' + mb(x[1]) + '/' + mb(x[2])).join(' · '));
         if (this.allocs && this.allocs.length) {

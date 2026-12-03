@@ -155,7 +155,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     if (typeof setInterval === 'function' && typeof process !== 'undefined') {
         const L = ctx.log || { warn() {} }, mbNow = () => Math.round(process.memoryUsage().rss / 1048576);
         let lagAt = Date.now();
-        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
+        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; allocWatch.noteLag(late); if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
         if (lag && lag.unref) lag.unref();
         ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { L.warn('signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
     }
