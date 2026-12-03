@@ -712,6 +712,8 @@ The last 10 turns the navigation sent (newest first) and the route's turn list (
 
 Save the current settings (design, auxiliary information, position / size, navigation colours, turn signals, vehicle alerts…) in five slots and switch them in one go.
 
+From 1.5.2 each favourite is a card with a picture of its **whole HUD screen** (the windscreen part, sample values and route) and of its **whole cluster screen**.
+
 | Button | What it does |
 |---|---|
 | **Register** | Saves the current settings in that slot. Over a saved slot, press it again within 4 s to overwrite. |

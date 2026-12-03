@@ -15,7 +15,7 @@ const hiddenCluster=()=>require('./strings').language()==='ko';
 //  - Cluster settings menu (clusterMenu, off): the CLUSTER tab and the car's CLUSTER bar button only when on.
 // The English edition has none of them (everything shown, nothing locked).
 const driveLockable=()=>require('./strings').language()==='ko',HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'];
-const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_GAP=1500,FAV_ARM=4000;
+const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_CARD=280,FAV_IMAGE=0x46A70000,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
@@ -375,7 +375,10 @@ class SettingsPage{
   const layoutFocus=ACTION_SCREENS.includes(this.open)&&targets.length===this.choice,focused=layoutFocus&&!/^part/.test(id||'')||this.open==='auxSelect'&&(id==='metric-'+D.METRICS[this.choice]||id==='ok'&&this.choice===D.METRICS.length||id==='clock-zone'&&this.choice===D.METRICS.length+1)||this.open==='rlDesign'&&id==='rl-'+designList(this.display(),this.config())[this.choice]||this.open==='design'&&id==='design'+this.choice||this.tab===FAV_TAB&&!this.open&&id==='fav-'+this.focus||this.tab===LOCK_TAB&&id==='lock-'+(this.lockFocus|0)||this.open==='favView'&&id==='favview-'+this.choice;
   // On the design pickers the fill marks the design in use and a white outline the cursor; elsewhere the cursor fills.
   const picker=(this.open==='design'||this.open==='rlDesign')&&focused;
-  cv.roundRect(x,y,w,h,6,on||focused&&!picker?'#57202d':'#252a31');if(picker)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],3,'#f3f5f7');if(layoutFocus&&/^part/.test(id||'')&&!on)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],2,'#9bacc4');let size=max||30;while(size>18&&cv.textWidth(t(label),size)>w-24)size--;
+  // (1.5.2, the user's picture) raised graphite buttons; the chosen / cursor one red with a soft glow
+  if(typeof cv.card!=='function'||typeof cv.strokeRoundRect!=='function')cv.roundRect(x,y,w,h,6,on||focused&&!picker?'#57202d':'#252a31');   // a canvas without gradients
+  else if(on||focused&&!picker){cv.roundRect(x-4,y-4,w+8,h+8,12,'#e8283c1c');cv.roundRect(x-2,y-2,w+4,h+4,10,'#ff3b4d40');cv.card(x,y,w,h,8,[[0,'#a01f30'],[0.5,'#6e1422'],[1,'#4c0d17']]);cv.strokeRoundRect(x+0.5,y+0.5,w-1,h-1,8,1.5,'#ff5d6b');}
+  else{cv.card(x,y,w,h,8,[[0,'#454a53'],[0.5,'#31353c'],[1,'#22252b']]);cv.strokeRoundRect(x+0.5,y+0.5,w-1,h-1,8,1,'#5a606a');cv.line(x+9,y+1.5,x+w-9,y+1.5,1,'#ffffff26');}if(picker)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],3,'#f3f5f7');if(layoutFocus&&/^part/.test(id||'')&&!on)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],2,'#9bacc4');let size=max||30;while(size>18&&cv.textWidth(t(label),size)>w-24)size--;
   if(label==='−'||label==='+'){cv.line(x+w/2-17,y+h/2,x+w/2+17,y+h/2,3,'#f3f5f7');if(label==='+')cv.line(x+w/2,y+h/2-17,x+w/2,y+h/2+17,3,'#f3f5f7');}
   else cv.text(label,x+w/2,y+h/2+size*0.36,size,'#f3f5f7',{align:'center',font:'bold'});targets.push({x,y,w,h,act,label,id:id||label});
  }
@@ -383,7 +386,7 @@ class SettingsPage{
   this.liveState=liveState||null;
   // My picture's previews read the GIFs from the app's data folder (my-picture.js), once the layout is chosen
   if(this.dataDir&&!this.myPictureDir&&(this.config().clusterDesign==='rl-car'||this.config().hudDesign==='rl-car')){this.myPictureDir=true;require('./my-picture').setDir(this.dataDir);}
-  const cfg=this.config(),targets=[],theme={bg:'#090b0e',text:'#f3f5f7',dim:'#8d97a4',sel:'#f32b40',accent:'#f32b40'};cv.clear(theme.bg);{const B=require('./settings-bg');B.paint(cv,W,H,B.left(cv),B.top(cv,cv.chrome?0:80));}
+  const cfg=this.config(),targets=[],theme={bg:'#090b0e',text:'#f3f5f7',dim:'#8d97a4',sel:'#f32b40',accent:'#f32b40'};cv.clear(theme.bg);{const B=require('./settings-bg'),y0=B.top(cv,cv.chrome?0:80);cv.gradientRect(0,y0,W,H-y0,[[0,'#1e2228'],[0.6,'#14171b'],[1,'#0c0e11']]);}   // (1.5.2) graphite, as the user's picture
   const badges=this.version?[{text:'v'+this.version,color:'#8d97a4'}]:[];
   // 'Favorites' is not in the kit's own catalogue: its Korean comes from strings.js.
   const vis=this.visibleTabs(),tabs=vis.map(i=>TABS[i]==='Favorites'||TABS[i]==='Hidden settings'?tr(TABS[i]):TABS[i]),sel=Math.max(0,vis.indexOf(this.tab));
@@ -429,6 +432,9 @@ class SettingsPage{
  }
  drawRows(cv,cfg,targets,status){
   let y=100;
+  // (1.5.2, the user's picture) the rows on a raised panel
+  {const n=this.keys().length,h=this.tab===0||this.tab===1&&n>6?46:this.tab===1||this.tab===3||this.tab===2&&n>5?56:68;
+   if(n&&typeof cv.card==='function'&&typeof cv.strokeRoundRect==='function'){cv.card(70,92,1476,n*h+16,14,[[0,'#262a31'],[1,'#191c21']]);cv.strokeRoundRect(70.5,92.5,1475,n*h+15,14,1,'#3d434c');}}
   this.keys().forEach((key,i)=>{
    const item=this.itemOf(key);
    // the HUD tab's seven rows (1.3.37: + Lead-car headway) as tight as the Basic tab's, above its notes
@@ -1297,20 +1303,57 @@ class SettingsPage{
  favSummaryOf(fav){const p=this.favPage(fav),c=p.config(),name=d=>RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
   return 'HUD '+name('hud')+' · '+tr('Cluster')+' '+name('cluster');}
  favWhen(fav){const d=new Date(fav.savedAt||0),z=v=>(v<10?'0':'')+v;return isFinite(d)?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()):'';}
+ // (1.5.2, the user) each favourite as a card: its whole HUD screen (the windscreen part, D.HUD_VIEW) as the HUD would
+ // show it with sample values and a sample route, and its whole cluster screen only while the cluster settings are shown
+ // (Korean edition: Hidden settings -> Cluster settings menu). Drawn once per favourite text and kept (the tab repaints
+ // twice a second), then fitted into the card.
+ favShots(fav,n){
+  const raw=this.settings.get('favorite'+n)||'',lang=require('./strings').language(),key=raw.length+'|'+(fav.savedAt||0)+'|'+lang,memo=(this.favShotCache||(this.favShotCache={}))[n];
+  if(memo&&memo.key===key)return memo;
+  const c=this.favPage(fav).config(),lane=(d,hl)=>({directions:[d],other:[],highlighted:hl,blocked:false});
+  const nav={visible:true,maneuverVisible:true,reason:'layout_preview',kind:'intersection',maneuver:'RIGHT',distanceText:'300 m',description:tr('Navigation preview'),provider:'PREVIEW',then:{maneuver:'LEFT',gap:120},
+   lanes:{visible:true,lanes:[lane('LEFT',false),lane('STRAIGHT_ON',false),lane('STRAIGHT_ON',false),lane('RIGHT',true)]}};
+  const state=(painter,d)=>{const st={config:c,rpm:5200,gear:'M3',shift:false,flash:false,mode:'SPORT',torqueNm:380,powerPS:260,torquePeak:400,powerPeak:270,speed:88,
+   aux:{boost:1.1,oil:96,coolant:92,gearbox:81,outside:18,clock:'23:00',gLat:0.3,gLong:-0.25,gforce:0.39,batteryCharge:78,batteryVoltage:14.2,economy:12.4},
+   navigation:d==='hud'&&D.navAllowed(c,'SPORT')?nav:null};if(painter.createCache)st.renderCache=painter.createCache();return st;};
+  const shot=(d)=>{try{const painter=d==='hud'?require('./hud-compose'):CLUSTER,im=painter.draw(state(painter,d));if(!im||!im.d)return null;
+   if(d!=='hud')return {w:im.w,h:im.h,d:im.d};
+   const v=D.HUD_VIEW,out=new Uint8ClampedArray(v.w*v.h*4);for(let y=0;y<v.h;y++)out.set(im.d.subarray(((v.y+y)*im.w+v.x)*4,((v.y+y)*im.w+v.x+v.w)*4),y*v.w*4);return {w:v.w,h:v.h,d:out};}catch(e){return null;}};
+  // fitted to the card once (box average), each with its own image id for the car's renderer
+  const fit=(img,tw,th,id)=>{if(!img)return null;const k=Math.min(tw/img.w,th/img.h),w=Math.max(1,Math.round(img.w*k)),h=Math.max(1,Math.round(img.h*k)),d=new Uint8ClampedArray(w*h*4);
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const x0=Math.floor(x/k),x1=Math.max(x0+1,Math.floor((x+1)/k)),y0=Math.floor(y/k),y1=Math.max(y0+1,Math.floor((y+1)/k));let r=0,g=0,b=0,a=0,c=0;
+    for(let yy=y0;yy<y1&&yy<img.h;yy++)for(let xx=x0;xx<x1&&xx<img.w;xx++){const q=(yy*img.w+xx)*4,al=img.d[q+3];r+=img.d[q]*al;g+=img.d[q+1]*al;b+=img.d[q+2]*al;a+=al;c++;}
+    const o=(y*w+x)*4;if(a){d[o]=r/a;d[o+1]=g/a;d[o+2]=b/a;}d[o+3]=c?a/c:0;}
+   return {w,h,d,id:(FAV_IMAGE+id)>>>0,sent:false};};
+  const hw=FAV_CARD,hh=Math.round(FAV_CARD*D.HUD_VIEW.h/D.HUD_VIEW.w),ch=Math.round(FAV_CARD*CLUSTER.H/CLUSTER.W);
+  return (this.favShotCache[n]={key,hud:fit(shot('hud'),hw,hh,n*2),cluster:fit(shot('cluster'),hw,ch,n*2+1)});
+ }
+ // the picture: on the car's renderer an image by id (sent again only when the favourite changed), else drawn
+ favShot(cv,img,x,y,w,h){
+  cv.fillRect(x,y,w,h,'#000000');if(!img)return;const px=Math.round(x+(w-img.w)/2),py=Math.round(y+(h-img.h)/2);
+  if(typeof cv.image==='function'&&!cv.d){let rec=null;try{rec=require('./kit/record');}catch(e){}
+   if(rec&&typeof rec.setImage==='function'){if(!img.sent){rec.setImage(img.id,img.w,img.h,Buffer.from(img.d.buffer,img.d.byteOffset,img.d.length));img.sent=true;}cv.image(img.id,px,py,img.w,img.h);}return;}
+  if(typeof cv.drawImage==='function')cv.drawImage(img.d,img.w,img.h,px,py,img.w,img.h);
+ }
  drawFavorites(cv,targets){
-  const h=72;let y=90;
+  const cw=FAV_CARD,gap=13,showCluster=this.clusterShown();
   for(let n=1;n<=FAV_COUNT;n++){
-   const fav=this.favorite(n),row=n-1,on=Math.floor(this.focus/3)===row;
-   if(on){cv.gradientRect(78,y,1460,h-2,[[0,'#30131a'],[1,'#090b0e']]);cv.fillRect(78,y+10,4,h-22,'#f32b40');}
-   cv.text(tr('Favorite')+' '+n,100,y+30,28,'#f3f5f7',{literal:true});
-   let sub=fav?this.favSummary(fav)+'  ·  '+this.favWhen(fav):tr('Empty');let size=21;while(size>16&&cv.textWidth(sub,size)>800)size--;
-   cv.text(sub,100,y+59,size,fav?'#b8c5d4':'#6f7c8c',{literal:true});
-   const m=this.favMessage;if(m&&m.n===n&&Date.now()-m.at<4000)cv.text(m.text,920,y+30,22,'#ffad45',{align:'right',literal:true});
-   [['Register',0],['Load',1],['Check settings',2]].forEach(([label,k])=>this.button(cv,targets,tr(label),940+k*200,y+10,188,h-20,()=>{this.focus=row*3+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n),'fav-'+(row*3+k)));
-   cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
+   const fav=this.favorite(n),row=n-1,on=Math.floor(this.focus/3)===row,x=84+row*(cw+gap);
+   if(on){cv.gradientRect(x-4,88,cw+8,364,[[0,'#30131a'],[1,'#090b0e']]);cv.fillRect(x-4,88,cw+8,3,'#f32b40');}
+   cv.text(tr('Favorite')+' '+n,x,116,24,'#f3f5f7',{literal:true});
+   const m=this.favMessage,said=m&&m.n===n&&Date.now()-m.at<4000;
+   if(fav&&!said)cv.text(this.favWhen(fav),x+cw,116,16,'#8d9aab',{align:'right',literal:true});
+   let y=126;const hh=Math.round(cw*D.HUD_VIEW.h/D.HUD_VIEW.w);
+   if(fav){const sh=this.favShots(fav,n);
+    this.favShot(cv,sh.hud,x,y,cw,hh);y+=hh+6;
+    if(showCluster){const ch=Math.round(cw*CLUSTER.H/CLUSTER.W);this.favShot(cv,sh.cluster,x,y,cw,ch);y+=ch+6;}}
+   else{cv.fillRect(x,y,cw,hh,'#05070a');cv.text(tr('Empty'),x+cw/2,y+hh/2+8,20,'#6f7c8c',{align:'center',literal:true});y+=hh+6;}
+   const hh0=Math.round(cw*D.HUD_VIEW.h/D.HUD_VIEW.w),by=126+hh0+6+(showCluster?Math.round(cw*CLUSTER.H/CLUSTER.W)+6:0),bw=Math.floor((cw-12)/3);
+   [['Register',0],['Load',1],['Check settings',2]].forEach(([label,k])=>this.button(cv,targets,tr(label),x+k*(bw+6),by,bw,48,()=>{this.focus=row*3+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n),'fav-'+(row*3+k),18));
+   if(said){let size=17;while(size>12&&cv.textWidth(m.text,size)>cw)size--;cv.text(m.text,x,by+70,size,'#ffad45',{literal:true});}
   }
   const m=this.favMessage,armed=!!(this.resetAllArmed&&Date.now()-this.resetAllArmed<FAV_ARM),said=m&&m.n===0&&Date.now()-m.at<4000;
-  this.button(cv,targets,said?m.text:tr('All settings: default'),84,y+8,1452,52,()=>{this.focus=FAV_COUNT*3;this.resetAll();},armed,'fav-'+FAV_COUNT*3);
+  this.button(cv,targets,said?m.text:tr('All settings: default'),84,462,1452,50,()=>{this.focus=FAV_COUNT*3;this.resetAll();},armed,'fav-'+FAV_COUNT*3);
  }
  drawDriveLock(cv,targets){
   const rows=[['No operation while driving','While the car moves (5 km/h and up) the settings screen takes no input.'],

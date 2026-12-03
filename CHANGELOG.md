@@ -2,11 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.2 (layouts: press to try on the HUD, press again to select)
+## HUD RED LINE PRO 1.5.2 (layouts: press to try on the HUD, press again to select; favourite pictures; new menu look)
 
 - **Design → Redline app layouts: one press shows the layout on the HUD itself** (the cluster from the cluster tab), through the layout preview, so it shows even when the current drive mode is set to stock; **a second press on it selects it** and goes on to its auxiliary information as before (the user: no preview inside the head unit's screen, the car's own display instead). The list says so at the top right.
 - Back, another tab or leaving the screen without the second press put the layout there before back, with its saved positions (designSwitch); the preview ends. The controller's select does the same. BC mode's screen setup selects at once as before.
-- Guides: Design and auxiliary information. Tests: `layout-tryout` (new), `controls-size` (two presses).
+- **Favorites: each favourite as a card with its whole HUD screen** (the windscreen part, with sample values and a sample route), and **its whole cluster screen only while the cluster settings are shown** (Korean edition: Hidden settings -> Cluster settings menu). The pictures are made once per favourite and sent to the car's renderer once (the tab repaints twice a second at about 10 ms).
+- **New menu look** (the user's picture): raised graphite buttons with a light top edge, the chosen one red with a soft glow, the rows on a rounded panel, a plain graphite background in place of the photo (the cafe watermark stays).
+- Guides: Design and auxiliary information, Favorites. Tests: `layout-tryout` (new), `controls-size` (two presses).
 
 ## HUD RED LINE PRO 1.5.1 (formerly Cluster Redline: new name and icon)
 
