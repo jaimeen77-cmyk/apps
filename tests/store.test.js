@@ -14,7 +14,7 @@ function entries(archive) { return cp.execFileSync('tar', ['-tzf', archive], { e
 function read(archive, name) { return cp.execFileSync('tar', ['-xOzf', archive, name]); }
 function json(archive, name) { return JSON.parse(read(archive, 'package/' + name)); }
 function copy(from, to) { fs.mkdirSync(to, { recursive: true }); fs.readdirSync(from).forEach((n) => { const a = path.join(from, n), b = path.join(to, n); if (fs.statSync(a).isDirectory()) copy(a, b); else fs.copyFileSync(a, b); }); }
-function checkPackage(file, id, version, start, language) {
+function checkPackage(file, id, version, start, language, named) {
     const names = entries(file);
     assert(!names.some((n) => /(^|\/)node_modules\//.test(n) || /(^|\/)oap-sdk\//.test(n)), 'published/build output must contain no SDK');
     const p = json(file, 'package.json');
@@ -27,7 +27,8 @@ function checkPackage(file, id, version, start, language) {
     assert.strictEqual(p.mguAppStartType || 'manually', start);
     assert.strictEqual(json(file, 'javascript/kit/locale.json').language, language);
     const title = json(file, 'rhmiData/variantGroups/Common/texts/en_GB.json')['SID_' + id.toUpperCase() + '_TITLE'];
-    assert.strictEqual(/[가-힣]/.test(title), language === 'ko', 'RHMI title must use the chosen language');
+    // (1.5.1) a name given with --title (HUD RED LINE PRO, both editions) is shown as given; else the chosen language's
+    if (named) assert.strictEqual(title, named, 'RHMI title as given'); else assert.strictEqual(/[가-힣]/.test(title), language === 'ko', 'RHMI title must use the chosen language');
     const spec = json(file, 'javascript/kit/app-spec.json');
     assert.strictEqual(spec.id, id);
     if (id.indexOf('cluster_redline') === 0) {
@@ -125,13 +126,16 @@ async function checkSettingsEntry(file, id, version) {
         if (hasFullTemplate) fs.renameSync(runtimeFile, heldFile);
         try { file = build(options); } finally { if (hasFullTemplate) fs.renameSync(heldFile, runtimeFile); }
         const start = ['cluster_redline', 'seats_easy_access'].includes(options.template) ? 'autostart' : 'manually';
-        const originalUuid = checkPackage(file, id, spec.version, start, options.language);
+        const originalUuid = checkPackage(file, id, spec.version, start, options.language, options.title);
         if (id === 'seats_easy_access') {
             const defaultFile = build(Object.assign({}, options, { language: undefined, out: path.join(temp, id + '-default') }));
             checkPackage(defaultFile, id, spec.version, start, 'en');
             assert(entries(file).includes('package/javascript/i18n.js'));
         }
         if (options.template === 'cluster_redline') await checkSettingsEntry(file, id, spec.version);
+        // (1.5.1) the name the car shows comes from --title (HUD RED LINE PRO), the icon from the source
+        if (options.title) { const k = 'SID_' + id.toUpperCase() + '_TITLE'; ['ko_KR', 'en_US'].forEach((l) => assert.strictEqual(JSON.parse(read(file, 'package/rhmiData/variantGroups/Common/texts/' + l + '.json'))[k], options.title, id + ' ' + l)); }
+        if (options.template === 'cluster_redline') { assert.strictEqual(component.title.indexOf(options.language === 'en' ? 'HUD RED LINE PRO' : '허드레드라인'), 0); assert(read(file, 'package/rhmiData/variantGroups/Common/images/' + id + '_icon.png').equals(fs.readFileSync(path.join(ROOT, source, 'icon.png'))), id + ' icon'); }
         assert(!identities.has(originalUuid), 'language variants need separate RHMI identities'); identities.add(originalUuid);
         assert(read(file, 'package/javascript/app.js').equals(fs.readFileSync(path.join(ROOT, source, 'main.js'))));
         const runtime = options.template + (options.language === 'en' ? '.en' : '');
@@ -176,7 +180,7 @@ async function checkSettingsEntry(file, id, version) {
         }
         fs.appendFileSync(path.join(sourceDir, 'main.js'), '\n// latest source supplied by the repository\n');
         const aliasFile = build(aliasOptions);
-        const aliasUuid = checkPackage(aliasFile, alias, spec.version, start, options.language);
+        const aliasUuid = checkPackage(aliasFile, alias, spec.version, start, options.language, aliasOptions.title);
         assert.notStrictEqual(aliasUuid, originalUuid, 'aliased apps need distinct RHMI identities');
         assert(read(aliasFile, 'package/javascript/app.js').includes(Buffer.from('latest source supplied by the repository')));
         const aliasStrings = json(aliasFile, 'rhmiData/variantGroups/Common/texts/en_GB.json');
@@ -198,7 +202,7 @@ async function checkSettingsEntry(file, id, version) {
             fs.writeFileSync(path.join(target, 'app.json'), renamed.files[1].data);
             const actualOptions = Object.assign(optionsFor(renamed.entry.script.args), { out: path.join(temp, id + '3') });
             const renamedFile = build(actualOptions);
-            checkPackage(renamedFile, id + '3', spec.version, start, options.language);
+            checkPackage(renamedFile, id + '3', spec.version, start, options.language, actualOptions.title);
         }
     }
     console.log('PASS: eight Store listings including English/Korean Seats, SDK-free builds, packaged settings, distinct identities, collision-id builds, autostart and stale-UI rejection');

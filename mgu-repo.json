@@ -41,7 +41,7 @@
       "id": "cluster_redline",
       "kind": "app",
       "path": "apps/cluster_redline",
-      "title": "계기판 레드라인 (한국어)",
+      "title": "허드레드라인 (한국어)",
       "description": "그림 재사용·부분 갱신 · 설정 중복 요청 수정 · 한글 HUD·계기판·길안내 · ID8 미검증",
       "mguHmi": [
         "ID7",
@@ -64,7 +64,9 @@
           "--dir",
           "{dir}",
           "--language",
-          "ko"
+          "ko",
+          "--title",
+          "허드레드라인"
         ],
         "sdk": "oap-sdk",
         "network": false,
@@ -118,7 +120,7 @@
       "id": "cluster_redline_en",
       "kind": "app",
       "path": "store/apps/cluster_redline_en",
-      "title": "Cluster Redline (English)",
+      "title": "HUD RED LINE PRO (English)",
       "description": "Retained partial rendering, independent outputs and batched custom settings with HUD navigation · ID8 unverified",
       "mguHmi": [
         "ID7",
@@ -143,7 +145,9 @@
           "--language",
           "en",
           "--source",
-          "apps/cluster_redline"
+          "apps/cluster_redline",
+          "--title",
+          "HUD RED LINE PRO"
         ],
         "sdk": "oap-sdk",
         "network": false,
