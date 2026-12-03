@@ -4,7 +4,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 ## Cluster Redline 1.4.55 (Favorites: All settings: default)
 
-- **Favorites → All settings: default** (the user), a button below the five favourites. The first press asks for a second within 4 s; the second sets every setting a favourite keeps back to its default in one write. The five favourites, the position / size slots, the 0-100 records and the internal markers are kept. In the Korean edition the cluster is then stock in every drive mode, as on a fresh install. Reachable with the controller too (the last item after Favorite 5).
+- **Favorites → All settings: default** (the user), a button below the five favourites. The first press asks for a second within 4 s; the second sets every setting a favourite keeps back to its default in one write. **The saved favourites are never touched** (the user): all five, each driver's own with Settings per driver (which stays on), still load afterwards; the position / size slots, the 0-100 records and the internal markers are kept too. In the Korean edition the cluster is then stock in every drive mode, as on a fresh install. Reachable with the controller too (the last item after Favorite 5).
 - The favourite rows are a little lower (72 px) to make room.
 - Guides: the Favorites table. Tests: `favorites-reset` (new).
 

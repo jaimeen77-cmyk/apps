@@ -716,7 +716,7 @@ Save the current settings (design, auxiliary information, position / size, navig
 | **Register** | Saves the current settings in that slot. Over a saved slot, press it again within 4 s to overwrite. |
 | **Load** | Applies the slot. If it is already in use, `Already in use` shows; pressed in quick succession, it asks you to wait a moment. |
 | **Check settings** | Shows what the slot holds; it can be loaded from there too. |
-| **All settings: default** (at the bottom, 1.4.55) | Pressed twice within 4 s, it sets everything a favourite keeps back to its default. The five favourites, the position / size slots and the 0-100 records are kept. |
+| **All settings: default** (at the bottom, 1.4.55) | Pressed twice within 4 s, it sets the current settings back to their defaults. **The saved favourites are never erased** (all five; per driver with Settings per driver) and still load afterwards; the position / size slots and the 0-100 records are kept too. |
 
 - Since 1.3.106 a favourite also keeps the drive-mode display, BC follow, the lane lines (colour, warning sensitivity), the 3D navigation icons, the next-turn box's place, the moving-off alert, the greetings and My picture's GIFs. Checks and logs (Position check, log recording) are not kept.
 - With Settings per driver on, each driver has their own five favourites.

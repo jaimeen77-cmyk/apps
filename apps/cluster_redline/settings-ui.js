@@ -1257,7 +1257,8 @@ class SettingsPage{
   if(!(this.resetAllArmed&&now-this.resetAllArmed<FAV_ARM)){this.resetAllArmed=now;this.favSay(0,tr('Press again within 4 s to reset all settings'));return false;}
   this.resetAllArmed=null;const target=this.favValues({values:{}}),changes={};
   if(require('./strings').language()==='ko')Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:''});
-  Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
+  // (the user) the saved favourites are never touched, nor the layout slots or the per-driver switch
+  Object.keys(target).forEach(k=>{if(/^favorite\d|LayoutSlot\d|^driverProfiles$/.test(k))return;if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
   if(this.settings.get('layoutPreview'))changes.layoutPreview='';
   if(Object.keys(changes).length)this.setValues(changes);this.lastFavLoad=now;
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
