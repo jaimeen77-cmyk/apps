@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.8 · redline-lead 0.13.3 (favourite try-out fix; why the app closes: its log in probe.txt)
+
+- **Favorites → Load showed the same thing for two favourites** (the user: favourite 2 registered anew, favourite 1 loaded, the same shown). The try-out (1.5.6) showed the favourite through the layout preview, which draws the **common** screen; a favourite also keeps each drive mode's own screen, so two favourites that differ there looked the same, and leaving without the second press put the settings back. The try-out now shows what the drive mode would show with that favourite, its own screen too (preview marker part `Screen`); the layout list's try-out still shows the common design it changes.
+- **The try-out also shows the HUD features switched on with samples at their places** (the user: the weather's place did not seem to be in the favourite; it was kept, but the weather showed only when the car sends weather): the preview's 'on' mode, as Position / size's preview has it.
+- **Checked: a favourite keeps every HUD feature's place** (the user): all 438 HUD / cluster / navigation settings (each part's position, size and hidden flag, each option) come back after Register, change, Load; only Hidden settings, removed features (the next-turn box, taken out in 1.3.x, left its keys) and checks / logs stay out. Test: `favorites-roundtrip` (new).
+- **Why the app closes, in probe.txt** (the user's probe.txt of 1.5.7: a restart at 13:05:14 with 203 MB, while later 211 MB ran on and the head unit had 1.1-1.5 GB free: not memory). The kit writes an uncaught error to the app's own log before the app exits; the helper now puts that log's crashes in full (the error and where) and its last 30 errors / warnings at the top of probe.txt.
+- Tests: `favorite-tryout` (the drive mode's own screen in the try-out, the common one in the layout list), `memory-log` (the app's log).
+
 ## HUD RED LINE PRO 1.5.7 · redline-lead 0.13.2 (memory in the QR log)
 
 - **The app's memory in probe.txt** (the user: how much does it use, and what was it when the app closed?). The app sends its own memory (resident size, JS heap, buffers; the settings screen and the outputs are one process) with its command to the helper every second; the helper keeps a sample every 10 s for an hour with its own size, the head unit's free memory and the app's resident size as /proc sees it, the highest values, and **each restart of the app's process** (closed or crashed) with the app's last report before it. It is at the top of probe.txt (QR log collection on).

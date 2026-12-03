@@ -1261,14 +1261,15 @@ class SettingsPage{
  favAction(n,which){if(which!==1&&this.favTry)this.endFavTry(false);if(which===0)this.registerFavorite(n);else if(which===1)this.tryFavorite(n);else this.viewFavorite(n);}
  // (1.5.3, the user) Load: the first press shows the favourite on the HUD itself (its settings set, the layout preview so the
  // HUD shows whatever the drive mode is set to); a second press on it keeps it. Another favourite's Load shows that one;
- // another button, Back, another tab or leaving the screen put the settings there before back.
+ // another button, Back, another tab or leaving the screen put the settings there before back. (1.5.8) With the
+ // preview's 'on' mode the HUD features switched on (weather, route, lanes...) show with sample values at their places.
  tryFavorite(n){
   if(this.favTry&&this.favTry.n===n){this.endFavTry(true);this.lastFavLoad=Date.now();this.favSay(n,tr('Loaded'));return true;}
   const fav=this.favorite(n);this.favArmed=null;if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}
   const target=this.favValues(fav),changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
   if(!this.favTry&&!Object.keys(changes).length){this.favSay(n,tr('Already in use'));return false;}
   const undo=this.favTry?this.favTry.undo:{};Object.keys(changes).forEach(k=>{if(!(k in undo))undo[k]=this.settings.get(k);});
-  const now=Date.now();changes.layoutPreview='hud:Design@'+now;this.setValues(changes);this.favTry={n,undo,at:now};
+  const now=Date.now();changes.layoutPreview='hud:Screen@'+now+'~on';this.setValues(changes);this.favTry={n,undo,at:now};
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
   this.favMessage=null;this.changed();return true;   // (the row says so while it lasts)
  }
@@ -1337,7 +1338,7 @@ class SettingsPage{
    if(typeof cv.card!=='function')cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   }
   // the try-out's preview marker kept fresh (it lasts two minutes)
-  if(this.favTry&&Date.now()-this.favTry.at>60000){this.favTry.at=Date.now();this.settings.set('layoutPreview','hud:Design@'+this.favTry.at);}
+  if(this.favTry&&Date.now()-this.favTry.at>60000){this.favTry.at=Date.now();this.settings.set('layoutPreview','hud:Screen@'+this.favTry.at+'~on');}
   const m=this.favMessage,armed=!!(this.resetAllArmed&&Date.now()-this.resetAllArmed<FAV_ARM),said=m&&m.n===0&&Date.now()-m.at<4000;
   this.button(cv,targets,said?m.text:tr('All settings: default'),84,y+8,1452,52,()=>{this.focus=FAV_COUNT*3;this.resetAll();},armed,'fav-'+FAV_COUNT*3);
  }
