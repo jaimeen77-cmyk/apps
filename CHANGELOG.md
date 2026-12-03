@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.20 · redline-lead 0.13.12 (where the other ~100 MB go)
+
+- The user: where do the ~100 MB beyond the JS heap and buffers go? The helper now reads the app's memory map
+  (`/proc/<pid>/smaps`, read only, once a minute, nothing done in the app) and probe.txt shows it by kind, in memory /
+  reserved: the node program, libraries, the C heap (`[heap]`, where freed pictures leave their holes), anonymous memory
+  (the JS heap's pages, big C blocks and buffers, threads), stacks, and the biggest anonymous areas.
+- The app itself is as in 1.5.19 (the version moves with the helper's).
+- Test: `alloc-watch` (more).
+
 ## HUD RED LINE PRO 1.5.19 (the layout try-out taken out)
 
 - probe-10 (1.5.18): the app closed at 213 MB rss with its CPU at 69 % of a core and its event loop never stopped for
