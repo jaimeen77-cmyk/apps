@@ -1,0 +1,63 @@
+'use strict';
+// (1.5.15, helper 0.13.10) Where the app's memory churns, and a cap on the JS heap's new space.
+//
+// probe-3/4 (1.5.14): the app is restarted at 220-240 MB rss; its JS heap is 45-60 MB, its buffers 20-45 MB, and the
+// rest (about 100 MB) is the process's own C memory. Every drawing makes a new Canvas (a Uint8Array of w*h*4 bytes)
+// that is freed again: freed C memory is rarely given back, so the churn shows as rss. count() reports how many MB of
+// canvases were made since the last report and where (one in SAMPLE is looked up by its caller), for probe.txt.
+//
+// The new space (Node 8 on the car) was 32 MB reserved for 4-5 MB used: it grows 1 -> 2 -> ... -> 16 MB a half as
+// the app allocates and does not shrink back. capNewSpace() stops its growth at CAP (V8's semi_space_growth_factor,
+// read each time it grows), so up to about 24 MB less rss; the next probe shows if the car's Node takes the flag.
+const SAMPLE = 16, CAP = 8 * 1048576, SITES = 8;
+let installed = false, bytes = 0, made = 0, seen = 0, sites = new Map(), capped = null;
+
+function siteOf() {
+    const lines = String(new Error().stack || '').split('\n');
+    for (let i = 3; i < lines.length; i++) {
+        const l = lines[i];
+        if (l.indexOf('/alloc-watch.js:') >= 0 || l.indexOf('/kit/') >= 0) continue;
+        const m = /([\w.-]+\.js):(\d+)/.exec(l);
+        if (m) return m[1] + ':' + m[2];
+    }
+    return '?';
+}
+
+/** Puts a counting Canvas into the kit's canvas module, before the drawing modules take it (main.js, first). */
+function install(kit) {
+    if (installed) return true;
+    try {
+        const K = kit || require('./kit/canvas'), Base = K.Canvas;
+        if (typeof Base !== 'function') return false;
+        class Canvas extends Base {
+            constructor(w, h) {
+                super(w, h);
+                const n = this.d ? this.d.length : 0; bytes += n; made++;
+                if (++seen >= SAMPLE) { seen = 0; const s = siteOf(); sites.set(s, (sites.get(s) || 0) + n * SAMPLE); }
+            }
+        }
+        K.Canvas = Canvas; installed = true; return true;
+    } catch (e) { return false; }
+}
+
+/** Since the last call: MB of canvases made, how many, the biggest makers [site, MB]; then starts again. */
+function count() {
+    const top = Array.from(sites.entries()).sort((a, b) => b[1] - a[1]).slice(0, SITES).map((x) => [x[0], x[1]]);
+    const out = { bytes, made, top, installed };
+    bytes = 0; made = 0; sites = new Map();
+    return out;
+}
+
+/** Once the new space reaches CAP, it grows no more. Returns its reserved bytes (or null). */
+function capNewSpace(v8) {
+    try {
+        const V = v8 || require('v8'), s = V.getHeapSpaceStatistics().filter((x) => x.space_name === 'new_space')[0];
+        if (!s) return null;
+        if (!capped && s.space_size >= CAP) { V.setFlagsFromString('--semi_space_growth_factor=1'); capped = { at: s.space_size }; }
+        return s.space_size;
+    } catch (e) { return null; }
+}
+
+function cap() { return capped; }
+
+module.exports = { install, count, capNewSpace, cap, SAMPLE, CAP };

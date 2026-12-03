@@ -53,6 +53,13 @@ class MemoryLog {
         if (!mem || typeof mem !== 'object') return;
         const pid = Number(mem.pid) || null, n = (v) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : null);
         const a = { pid, rss: n(mem.rss), heap: n(mem.heap), ext: n(mem.ext) };
+        // (0.13.10, app 1.5.15) the canvases the app made in the last 30 s, by whom, and its new-space cap
+        if (mem.alloc && typeof mem.alloc === 'object' && typeof mem.alloc.bytes === 'number') {
+            const al = mem.alloc, top = Array.isArray(al.top) ? al.top.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 8).map((x) => [String(x[0]).slice(0, 40), Number(x[1]) || 0]) : [];
+            (this.allocs = this.allocs || []).push({ at: now, bytes: al.bytes, made: Number(al.made) || 0, top, installed: al.installed !== false });
+            if (this.allocs.length > 12) this.allocs.shift();
+            this.newCap = al.cap && typeof al.cap === 'object' ? Number(al.cap.at) || 0 : null;
+        }
         if (Array.isArray(mem.spaces)) { this.spaces = mem.spaces.filter((x) => Array.isArray(x) && x.length >= 3).slice(0, 12); this.node = String(mem.node || '').slice(0, 20); }
         if (pid && this.pid && pid !== this.pid) {
             this.restarts.push({ at: now, from: this.pid, to: pid, before: this.last });
@@ -110,6 +117,10 @@ class MemoryLog {
         this.restarts.forEach((r) => out.push('  ' + t(r.at) + ' pid ' + r.from + ' -> ' + r.to + (r.before ? '; its last report ' + t(r.before.at) + ': rss ' + mb(r.before.rss) + ', heap ' + mb(r.before.heap) + ', buffers ' + mb(r.before.ext) : '')));
         const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
         if (this.spaces) out.push('the app\'s JS heap by space (Node ' + (this.node || '?') + '; used / reserved MB): ' + this.spaces.map((x) => String(x[0]).slice(0, 20) + ' ' + mb(x[1]) + '/' + mb(x[2])).join(' · '));
+        if (this.allocs && this.allocs.length) {
+            out.push('canvases the app made (every 30 s; MB made / how many; new space ' + (this.newCap ? 'capped at ' + mb(this.newCap) : 'not capped') + '):');
+            this.allocs.forEach((a) => out.push('  ' + t(a.at) + '  ' + mb(a.bytes) + ' / ' + a.made + (a.installed ? '' : ' (not counted)') + (a.top.length ? '  ' + a.top.map((x) => x[0] + ' ' + mb(x[1])).join(' · ') : '')));
+        }
         out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +
             ' · out-of-memory kills ' + (c.oom === undefined || c.oom === null ? '?' : c.oom) + (c.maxHits !== undefined ? ' · at the limit ' + c.maxHits + 'x' : '') + (c.fails !== undefined && c.fails !== null ? ' · failed allocations ' + c.fails : '') : 'not found'));
         if (c && c.stat && Object.keys(c.stat).length) { const st = c.stat, g = (k) => (typeof st[k] === 'number' ? mb(st[k]) : '?');
