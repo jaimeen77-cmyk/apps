@@ -2,7 +2,8 @@
 // (1.5.15) first: counts the canvases the drawing modules make, and caps the JS heap's new space (alloc-watch.js)
 const allocWatch = require('./alloc-watch');
 allocWatch.install();
-if (typeof setInterval === 'function') { const capTimer = setInterval(() => { allocWatch.capNewSpace(); if (allocWatch.cap()) clearInterval(capTimer); }, 1000); if (capTimer.unref) capTimer.unref(); }
+// (1.5.17) looked at every 0.2 s: at 1 s it went past 8 MB to 16 between two looks (probe-9)
+if (typeof setInterval === 'function') { const capTimer = setInterval(() => { allocWatch.capNewSpace(); if (allocWatch.cap()) clearInterval(capTimer); }, 200); if (capTimer.unref) capTimer.unref(); }
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
@@ -157,6 +158,13 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
         if (lag && lag.unref) lag.unref();
         ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { L.warn('signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
+    }
+    // (1.5.17) the head unit short of memory: the scenes' pools let go and a collection at once (every 2 s a look); and
+    // while the app's screen is not open, a collection every minute (alloc-watch.js pressure / idle)
+    if (typeof setInterval === 'function') {
+        const trim = () => require('./retained-scene').trimAll();
+        const mem = setInterval(() => { const now = Date.now(); if (!allocWatch.pressure(now, trim)) { let open = false; try { open = !!(ctx.ui && ctx.ui.isVisible && ctx.ui.isVisible('MAIN')); } catch (e) {} allocWatch.idle(now, open); } }, 2000);
+        if (mem.unref) mem.unref();
     }
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.

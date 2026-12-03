@@ -43,8 +43,8 @@ function install(kit) {
 /** Since the last call: MB of canvases made, how many, the biggest makers [site, MB]; then starts again. */
 function count() {
     const top = Array.from(sites.entries()).sort((a, b) => b[1] - a[1]).slice(0, SITES).map((x) => [x[0], x[1]]);
-    const out = { bytes, made, top, installed, gcs };
-    bytes = 0; made = 0; sites = new Map(); gcs = 0;
+    const out = { bytes, made, top, installed, gcs, trims };
+    bytes = 0; made = 0; sites = new Map(); gcs = 0; trims = 0;
     return out;
 }
 
@@ -81,4 +81,37 @@ function relieve(now, v8, vm) {
     return true;
 }
 
-module.exports = { install, count, capNewSpace, cap, relieve, SAMPLE, CAP, GC_MS };
+
+// (1.5.17, probe-8/9: the app closed at 135 and 186 MB as the head unit's free memory fell by 270-1000 MB in seconds,
+// at start-up and as another app grew; the app is the biggest Node app) when the head unit runs short, the app lets
+// go of what it keeps for later (the scenes' pools) and collects at once, so it is smaller when the system looks for
+// memory. Short: less than LOW_MB available, or DROP_MB less than PRESSURE_MS ago; at most once every TRIM_MS.
+const LOW_MB = 1200, DROP_MB = 150, PRESSURE_MS = 10000, TRIM_MS = 15000;
+let avail = [], trimAt = -Infinity, trims = 0;
+function availableMb(read) {
+    try {
+        const txt = read ? read() : require('fs').readFileSync('/proc/meminfo', 'utf8'), m = /MemAvailable:\s+(\d+)\s*kB/.exec(txt);
+        return m ? Number(m[1]) / 1024 : null;
+    } catch (e) { return null; }
+}
+/** Looks at the head unit's free memory (every 2 s); returns true when it trimmed. trim(): lets go (the scenes' pools). */
+function pressure(now, trim, read, v8, vm) {
+    const mb = availableMb(read); if (mb === null) return false;
+    avail = avail.filter((a) => now - a.at <= PRESSURE_MS); avail.push({ at: now, mb });
+    const top = Math.max.apply(null, avail.map((a) => a.mb));
+    if (!(mb < LOW_MB || top - mb >= DROP_MB) || now - trimAt < TRIM_MS) return false;
+    trimAt = now; trims++;
+    try { if (trim) trim(); } catch (e) {}
+    gcAt = -Infinity; relieve(now, v8, vm);
+    return true;
+}
+
+// (1.5.17) while the app's screen is not open, a collection every IDLE_MS: probe-8/9's JS heap held 69 MB for 41 used
+const IDLE_MS = 60000;
+let idleAt = -Infinity;
+function idle(now, open, v8, vm) {
+    if (open || now - idleAt < IDLE_MS) return false;
+    idleAt = now; return relieve(now, v8, vm);
+}
+
+module.exports = { install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
