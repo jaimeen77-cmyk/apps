@@ -15,7 +15,7 @@ function setup(S,hud,cluster,extra){const p=S.page;p.selectTab(1);S.store.setMan
 const def=k=>{const d=spec.settings.find(s=>s.key===k);return d&&d.default!==undefined?d.default:DEFAULTS[k];};
 const snapshot=S=>{const o={};Object.keys(S.values).concat(Object.keys(DEFAULTS)).forEach(k=>{if(!/^favorite\d|LayoutSlot|^appEnabled$|^layoutPreview$|^_/.test(k))o[k]=S.values[k]!==undefined?S.values[k]:def(k);});return JSON.stringify(o,Object.keys(o).sort());};
 
-assert.strictEqual(TABS.length,5);assert.strictEqual(TABS[4],'Favorites');
+assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
 
 // 1. Register: compact, overwrite needs a second press within 4 s.
 {

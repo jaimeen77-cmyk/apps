@@ -7,7 +7,12 @@ const D=require('./display-config'),RL=require('./redline-hud'),HUD=require('./h
 const {measurePart}=require('./component-canvas'),{placement}=require('./layout'),NAV_TEXT=require('./nav-text');
 // (1.4.54) the cluster settings are hidden in the Korean edition only; the English one shows them as before
 const hiddenCluster=()=>require('./strings').language()==='ko';
-const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites'],FAV_TAB=4,FAV_COUNT=5,FAV_GAP=1500,FAV_ARM=4000;
+// (1.4.56, the user, Korean edition) Settings cannot be operated while driving (Road Traffic Act art. 49(1)11-2): every press
+// is ignored while the car moves (the background app's vehicle speed, LOCK_KMH and up, no older than LOCK_FRESH_MS); the
+// switch is a hidden tab (three presses on Basic within HIDDEN_MS), on by default. Unknown speed: not locked (cars without
+// the speed field can still be set up). The English edition has neither.
+const driveLockable=()=>require('./strings').language()==='ko';
+const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Driving lock'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=3,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
@@ -156,14 +161,22 @@ class SettingsPage{
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
- keys(){return this.tab===FAV_TAB?[]:this.sub&&SUBMENUS[this.sub]?SUBMENUS[this.sub]:GROUPS[this.tab];}
+ keys(){return this.tab===FAV_TAB||this.tab===LOCK_TAB?[]:this.sub&&SUBMENUS[this.sub]?SUBMENUS[this.sub]:GROUPS[this.tab];}
  item(){return this.itemOf(this.keys()[this.focus]);}
  itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
  // Keep Basic a normal tab, including repeated taps from older hosts.
- tapBasic(){this.selectTab(0);}
+ tapBasic(now){now=typeof now==='number'?now:Date.now();this.basicTaps=(this.basicTaps||[]).filter(t=>now-t<HIDDEN_MS);this.basicTaps.push(now);
+  if(driveLockable()&&this.basicTaps.length>=3){this.basicTaps=[];this.lockOpen=true;this.selectTab(LOCK_TAB);return;}
+  this.selectTab(0);}
+ driveLockOn(){return driveLockable()&&this.settings.get('driveLock')!=='off';}
+ moving(){const d=this.liveState&&this.liveState.driving;return !!(d&&typeof d.kmh==='number'&&d.kmh>=LOCK_KMH&&(typeof d.age!=='number'||d.age<=LOCK_FRESH_MS));}
+ driveLocked(){return this.driveLockOn()&&this.moving();}
+ // every input from main.js goes through here: nothing happens while locked, only a notice
+ guard(fn){return (...a)=>{if(this.driveLocked()){this.lockSaid=Date.now();this.changed();return;}return fn(...a);};}
+ setDriveLock(on){this.settings.set('driveLock',on?'on':'off');this.lockFocus=on?0:1;this.changed();}
  // (1.4.54, Korean edition) The cluster display settings are a hidden menu: their tab shows only after three presses on the HUD tab within
  // HIDDEN_MS (then it stays until the app restarts). The tabs drawn are the visible ones; a tab bar index is mapped back.
- visibleTabs(){return this.clusterOpen||!hiddenCluster()?[0,1,2,3,4]:[0,1,3,4];}
+ visibleTabs(){const v=this.clusterOpen||!hiddenCluster()?[0,1,2,3,4]:[0,1,3,4];if(this.lockOpen&&driveLockable())v.push(LOCK_TAB);return v;}
  tapHud(now){now=typeof now==='number'?now:Date.now();this.hudTaps=(this.hudTaps||[]).filter(t=>now-t<HIDDEN_MS);this.hudTaps.push(now);
   if(hiddenCluster()&&!this.clusterOpen&&this.hudTaps.length>=3){this.hudTaps=[];this.clusterOpen=true;this.selectTab(2);return;}
   this.selectTab(1);}
@@ -171,7 +184,7 @@ class SettingsPage{
  tapCluster(){if(this.clusterOpen||!hiddenCluster())this.selectTab(2);}
  // a press on the drawn tab bar (index among the visible tabs)
  tapTab(i){const t=this.visibleTabs()[i];if(t===undefined)return;if(t===0)this.tapBasic();else if(t===1)this.tapHud();else this.selectTab(t);}
- selectTab(i){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(FAV_TAB,i|0));if(this.tab===2)this.clusterOpen=true;this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
+ selectTab(i){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=this.driveLockOn()?0:1;if(this.tab===2)this.clusterOpen=true;this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
  // The settings screen left without Back (Home, another app, screen off): end Position / size so its
  // preview never stays on the HUD or cluster.
  leave(){if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
@@ -207,7 +220,8 @@ class SettingsPage{
   this.changed();
  }
  move(delta){
-  if(this.tab===FAV_TAB&&!this.open){const n=FAV_COUNT*3+1;this.focus=(this.focus+delta+n)%n;}
+  if(this.tab===LOCK_TAB){this.lockFocus=((this.lockFocus|0)+delta+2)%2;}
+  else if(this.tab===FAV_TAB&&!this.open){const n=FAV_COUNT*3+1;this.focus=(this.focus+delta+n)%n;}
   else if(this.open==='favView'){this.choice=(this.choice+delta+2)%2;}
   else if(!this.open)this.focus=(this.focus+delta+this.keys().length)%this.keys().length;
   else{const n=this.open==='navMode'?options(this.settings.schema.find(s=>s.key==='navDisplayMode'),this.config()).length+3:ACTION_SCREENS.includes(this.open)?this.layoutActions.length:this.open==='auxMode'?3:this.open==='design'?3:this.open==='rlDesign'?designList(this.display()).length:this.open==='auxSelect'?D.METRICS.length+1+(this.draft&&this.draft.items.includes('clock')?1:0):options(this.item(),this.config()).length;this.choice=(this.choice+delta+Math.max(1,n))%Math.max(1,n);}
@@ -248,9 +262,10 @@ class SettingsPage{
   if(item.key==='comfortShiftRpm')return cfg.comfortShiftRpm?cfg.comfortShiftRpm+' rpm':tr('Automatic')+' · '+Math.round(cfg.shiftRpm*0.9/100)*100+' rpm';
   const selected=options(item,cfg).find(o=>o[0]===(item.key==='clusterYieldGuidance'||item.key==='clusterYieldAcc'||item.key==='hudHideWaze'||item.key==='hudCarCams'||item.key==='hudRoadAlerts'||item.key==='hudCarAlerts'?cfg[item.key]:this.settings.get(item.key)));return selected?t(selected[1]):t('Check required');
  }
- change(delta){if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='navLog'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
+ change(delta){if(this.tab===LOCK_TAB){this.setDriveLock(delta<0);return;}if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='navLog'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
  activate(index){
   if(index!==undefined)this.focus=index;
+  if(this.tab===LOCK_TAB){this.setDriveLock(!(this.lockFocus|0));return;}
   if(this.tab===FAV_TAB&&!this.open){if(this.focus>=FAV_COUNT*3)this.resetAll();else this.favAction(Math.floor(this.focus/3)+1,this.focus%3);return;}
   const item=this.item();if(!item)return;
   this.choice=0;
@@ -352,7 +367,7 @@ class SettingsPage{
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  button(cv,targets,label,x,y,w,h,act,on,id,max){
-  const layoutFocus=ACTION_SCREENS.includes(this.open)&&targets.length===this.choice,focused=layoutFocus&&!/^part/.test(id||'')||this.open==='auxSelect'&&(id==='metric-'+D.METRICS[this.choice]||id==='ok'&&this.choice===D.METRICS.length||id==='clock-zone'&&this.choice===D.METRICS.length+1)||this.open==='rlDesign'&&id==='rl-'+designList(this.display())[this.choice]||this.open==='design'&&id==='design'+this.choice||this.tab===FAV_TAB&&!this.open&&id==='fav-'+this.focus||this.open==='favView'&&id==='favview-'+this.choice;
+  const layoutFocus=ACTION_SCREENS.includes(this.open)&&targets.length===this.choice,focused=layoutFocus&&!/^part/.test(id||'')||this.open==='auxSelect'&&(id==='metric-'+D.METRICS[this.choice]||id==='ok'&&this.choice===D.METRICS.length||id==='clock-zone'&&this.choice===D.METRICS.length+1)||this.open==='rlDesign'&&id==='rl-'+designList(this.display())[this.choice]||this.open==='design'&&id==='design'+this.choice||this.tab===FAV_TAB&&!this.open&&id==='fav-'+this.focus||this.tab===LOCK_TAB&&id==='lock-'+(this.lockFocus|0)||this.open==='favView'&&id==='favview-'+this.choice;
   // On the design pickers the fill marks the design in use and a white outline the cursor; elsewhere the cursor fills.
   const picker=(this.open==='design'||this.open==='rlDesign')&&focused;
   cv.roundRect(x,y,w,h,6,on||focused&&!picker?'#57202d':'#252a31');if(picker)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],3,'#f3f5f7');if(layoutFocus&&/^part/.test(id||'')&&!on)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],2,'#9bacc4');let size=max||30;while(size>18&&cv.textWidth(t(label),size)>w-24)size--;
@@ -366,7 +381,7 @@ class SettingsPage{
   const cfg=this.config(),targets=[],theme={bg:'#090b0e',text:'#f3f5f7',dim:'#8d97a4',sel:'#f32b40',accent:'#f32b40'};cv.clear(theme.bg);{const B=require('./settings-bg');B.paint(cv,W,H,B.left(cv),B.top(cv,cv.chrome?0:80));}
   const badges=this.version?[{text:'v'+this.version,color:'#8d97a4'}]:[];
   // 'Favorites' is not in the kit's own catalogue: its Korean comes from strings.js.
-  const vis=this.visibleTabs(),tabs=vis.map(i=>TABS[i]==='Favorites'?tr(TABS[i]):TABS[i]),sel=Math.max(0,vis.indexOf(this.tab));
+  const vis=this.visibleTabs(),tabs=vis.map(i=>TABS[i]==='Favorites'||TABS[i]==='Driving lock'?tr(TABS[i]):TABS[i]),sel=Math.max(0,vis.indexOf(this.tab));
   if(cv.chrome)G.frame(cv,theme,tabs,sel,badges);else{header(cv,theme,0,0,W,80,'Cluster Redline',tabs,sel,badges,true,false);(cv.tabRects||[]).forEach(r=>targets.push(Object.assign({},r,{act:()=>this.tapTab(r.i),label:TABS[vis[r.i]],id:'tab'+vis[r.i]})));}
   if(this.open==='layout')this.drawLayout(cv,cfg,targets);
   else if(this.open==='layoutPresets')this.drawPresets(cv,cfg,targets);
@@ -401,8 +416,10 @@ class SettingsPage{
   else if(this.open==='navColor')this.drawColors(cv,cfg,targets);
   else if(this.open==='favView')this.drawFavoriteView(cv,targets);
   else if(this.open)this.drawChoices(cv,cfg,targets);
+  else if(this.tab===LOCK_TAB)this.drawDriveLock(cv,targets);
   else if(this.tab===FAV_TAB)this.drawFavorites(cv,targets);
   else this.drawRows(cv,cfg,targets,status);
+  if(this.driveLocked())this.drawLockBar(cv);
   cv.targets=targets.map((r,i)=>Object.assign({key:this.tab+':'+(this.open||'rows')+':'+i,run:r.act},r));return cv;
  }
  drawRows(cv,cfg,targets,status){
@@ -1256,7 +1273,7 @@ class SettingsPage{
   now=typeof now==='number'?now:Date.now();this.favArmed=null;
   if(!(this.resetAllArmed&&now-this.resetAllArmed<FAV_ARM)){this.resetAllArmed=now;this.favSay(0,tr('Press again within 4 s to reset all settings'));return false;}
   this.resetAllArmed=null;const target=this.favValues({values:{}}),changes={};
-  if(require('./strings').language()==='ko')Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:''});
+  if(require('./strings').language()==='ko')Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:'',driveLock:'on'});
   // (the user) the saved favourites are never touched, nor the layout slots or the per-driver switch
   Object.keys(target).forEach(k=>{if(/^favorite\d|LayoutSlot\d|^driverProfiles$/.test(k))return;if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
   if(this.settings.get('layoutPreview'))changes.layoutPreview='';
@@ -1285,6 +1302,23 @@ class SettingsPage{
   }
   const m=this.favMessage,armed=!!(this.resetAllArmed&&Date.now()-this.resetAllArmed<FAV_ARM),said=m&&m.n===0&&Date.now()-m.at<4000;
   this.button(cv,targets,said?m.text:tr('All settings: default'),84,y+8,1452,52,()=>{this.focus=FAV_COUNT*3;this.resetAll();},armed,'fav-'+FAV_COUNT*3);
+ }
+ drawDriveLock(cv,targets){
+  const on=this.driveLockOn();
+  cv.text(tr('Operation while driving'),100,140,32,'#ef4050',{literal:true});
+  cv.text(tr('On: while the car moves, the settings screen takes no input (touch, controller, buttons).'),100,184,22,'#b8c5d4',{literal:true});
+  cv.text(tr('Off: settings can be changed while driving. Operating a display while driving is against the law.'),100,214,22,'#b8c5d4',{literal:true});
+  [[tr('On (blocked while driving)'),true],[tr('Off (allowed)'),false]].forEach(([label,v],i)=>{
+   this.button(cv,targets,label,100+i*720,250,700,80,()=>{this.lockFocus=i;this.setDriveLock(v);},on===v,'lock-'+i);
+  });
+  const d=this.liveState&&this.liveState.driving,kmh=d&&typeof d.kmh==='number'?Math.round(d.kmh)+' km/h':tr('unknown');
+  cv.text(tr('Vehicle speed now')+': '+kmh+(this.moving()?'  ·  '+tr('moving'):''),100,380,22,'#6f7c8c',{literal:true});
+  cv.text(tr('The tab shows after three presses on Basic settings within 2 s, until the app restarts.'),100,412,20,'#6f7c8c',{literal:true});
+ }
+ drawLockBar(cv){
+  const fresh=this.lockSaid&&Date.now()-this.lockSaid<3000;
+  cv.fillRect(0,462,W,58,fresh?'#7a1622':'#3a0d14');
+  cv.text(tr('Settings cannot be changed while driving. Stop the car first.'),W/2,500,26,'#f3f5f7',{align:'center',literal:true});
  }
  drawFavoriteView(cv,targets){
   const fav=this.favorite(this.favIndex);if(!fav){this.open=null;this.drawFavorites(cv,targets);return;}

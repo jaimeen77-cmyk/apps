@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.56 (Korean edition: no operation while driving)
+
+The user, after asking about the law (Road Traffic Act art. 49(1)11-2 forbids operating a display while driving). **The English edition is as before.**
+- **The settings screen takes no input while the car moves** (Korean edition, on by default): touch, the drawn tabs, the controller and every bar button are ignored from 3 km/h (the vehicle speed the background app already reads, no older than 10 s); a bar at the bottom says so, brighter when something was pressed. Standing still, everything works at once. Unknown speed (a car without the speed field, the background app off) does not lock.
+- **The switch is a hidden tab, Driving lock (운전 중 조작)**: three presses on Basic settings within 2 s show it until the app restarts; On (blocked while driving) / Off (allowed), with the speed now. It cannot be switched off while driving. All settings: default turns it back on.
+- Guides: first setup (Korean). Tests: `drive-lock` (new).
+
 ## Cluster Redline 1.4.55 (Favorites: All settings: default)
 
 - **Favorites → All settings: default** (the user), a button below the five favourites. The first press asks for a second within 4 s; the second sets every setting a favourite keeps back to its default in one write. **The saved favourites are never touched** (the user): all five, each driver's own with Settings per driver (which stays on), still load afterwards; the position / size slots, the 0-100 records and the internal markers are kept too. In the Korean edition the cluster is then stock in every drive mode, as on a fresh install. Reachable with the controller too (the last item after Favorite 5).

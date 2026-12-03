@@ -119,22 +119,24 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         page.targets = cv.targets;
         await ctx.ui.image('MAIN_GFX', cv);
     }
-    ctx.ui.onClick('BTN_BASIC', () => page.selectTab(0));
+    // (1.4.56, Korean edition) every input goes through page.guard: nothing while driving with the lock on
+    const G = (fn) => typeof page.guard === 'function' ? page.guard(fn) : fn;
+    ctx.ui.onClick('BTN_BASIC', G(() => page.tapBasic()));   // three presses: the hidden Driving lock tab
     // (1.4.54) HUD three times opens the hidden cluster settings; the CLUSTER bar button does nothing until then
-    ctx.ui.onClick('BTN_HUD',()=>page.tapHud());
-    ctx.ui.onClick('BTN_CLUSTER',()=>page.tapCluster());
+    ctx.ui.onClick('BTN_HUD',G(()=>page.tapHud()));
+    ctx.ui.onClick('BTN_CLUSTER',G(()=>page.tapCluster()));
     // NAV pressed again (on the navigation tab) opens Favorites, so the bar buttons reach it without a new button.
-    ctx.ui.onClick('BTN_NAV',()=>page.selectTab(page.tab===3&&!page.open?4:3));
-    ctx.ui.onClick('BTN_PREVIOUS', () => page.move(-1));
-    ctx.ui.onClick('BTN_NEXT', () => page.move(1));
-    ctx.ui.onClick('BTN_VALUE_DOWN',()=>page.back());
-    ctx.ui.onClick('BTN_VALUE_UP',()=>page.open?page.choose(page.choice):page.activate());
+    ctx.ui.onClick('BTN_NAV',G(()=>page.selectTab(page.tab===3&&!page.open?4:3)));
+    ctx.ui.onClick('BTN_PREVIOUS', G(() => page.move(-1)));
+    ctx.ui.onClick('BTN_NEXT', G(() => page.move(1)));
+    ctx.ui.onClick('BTN_VALUE_DOWN',G(()=>page.back()));
+    ctx.ui.onClick('BTN_VALUE_UP',G(()=>page.open?page.choose(page.choice):page.activate()));
     // Native RHMI bar buttons remain usable without a GPU/touch renderer.
-    ctx.onTap((x, y) => {
+    ctx.onTap(G((x, y) => {
         const target = (page.targets || []).find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
         if (target) target.act();
-    });
-    ctx.onTab((i) => page.tapTab(i));   // (1.4.54) the index among the visible tabs
+    }));
+    ctx.onTab(G((i) => page.tapTab(i)));   // (1.4.54) the index among the visible tabs
     ctx.onLayout(() => queue.request());
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.

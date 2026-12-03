@@ -6,7 +6,7 @@ const spec=require(root+'/kit/app-spec.json'),values={hudTrafficMode:'both'};
 spec.settings.forEach(s=>values[s.key]=s.default);
 const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>values[k]=v});
 for(let i=0;i<12;i++)page.tapBasic(1000+i*100);
-assert.equal(page.open,null);assert.equal(page.tab,0);
+assert.equal(page.open,null);assert(page.tab===0||page.tab===5,'Basic, or (1.4.56, Korean) the hidden Driving lock tab: no traffic menu');
 assert(![].concat(...GROUPS).includes('hudTrafficMode'));
 page.selectTab(1);const cv=page.draw(new Canvas(1600,520));
 assert(!cv.targets.some(t=>/probe|traffic/i.test(t.id||'')));
