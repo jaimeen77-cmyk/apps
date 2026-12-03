@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.4', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.5', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -266,10 +266,11 @@ function syncProbe(on) {
                 c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
         return; }
     if (!probe.on) return;
-    probeLast = memory.text() + require('./memory').appLog(share.dir) + mainText() + probe.text() + '\n' + explore.text();
+    probeLast = memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text();
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
 }
 // probe.txt for the QR page: the running probe's, else the last one's
+// 0.13.5: the app sends its own log (its id as installed can differ); the folder's .log files listed
 // 0.13.4: the app's log: the files found, how the app ended each time, the last lines
 // 0.13.3: the app's own log (crashes, errors) in probe.txt (memory.js appLog)
 // 0.13.2: the app's memory for probe.txt (memory.js)
@@ -294,7 +295,7 @@ function mainText(now) {
         'turn signal Indicators  ' + (T.on ? T.child + ' · received ' + T.rx + (T.hex ? ' · ' + T.hex : '') : 'not asked'), ''];
     return out.join('\n') + '\n';
 }
-share.probeText = () => (probe.on ? memory.text() + require('./memory').appLog(share.dir) + mainText() + probe.text() + '\n' + explore.text() : probeLast);
+share.probeText = () => (probe.on ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text() : probeLast);
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 let turnChild = null, turnAskedAt = 0;
@@ -364,7 +365,8 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.pdc === 'boolean') syncPdc(c.pdc);
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
-    if (c.mem) memory.app(c.mem, Date.now()); }
+    if (c.mem) memory.app(c.mem, Date.now());
+    if (c.appLog && typeof c.appLog === 'object') { memory.sentLog = c.appLog; memory.sentLogAt = Date.now(); } }
 function schedule() { if (sendTimer || !clients.size) return; sendTimer = setTimeout(() => { sendTimer = null; const m = message(); clients.forEach((s) => { try { s.write(m); } catch (e) {} }); }, SEND_MS); }
 
 function serve() {

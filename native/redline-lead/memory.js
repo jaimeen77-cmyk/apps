@@ -10,6 +10,22 @@ const mb = (n) => (typeof n === 'number' && isFinite(n) ? (n / 1048576).toFixed(
 function procKb(file, key) {
     try { const m = new RegExp('^' + key + ':\\s+(\\d+)\\s+kB', 'm').exec(fs.readFileSync(file, 'utf8')); return m ? Number(m[1]) * 1024 : null; } catch (e) { return null; }
 }
+// 0.13.5 (the user's probe.txt: the app restarted each time its memory rose to 210-230 MB, the head unit's own memory
+// plentiful): the app's memory cgroup as the kernel keeps it (its limit, now, highest, out-of-memory kills) and the kernel's
+// out-of-memory lines (dmesg), read as root, read only, to tell whether the app is killed at a limit.
+function readNum(f) { try { const t = fs.readFileSync(f, 'utf8').trim(); return t === 'max' ? Infinity : /^\d+$/.test(t) ? Number(t) : null; } catch (e) { return null; } }
+function readKV(f) { const o = {}; try { fs.readFileSync(f, 'utf8').split('\n').forEach((l) => { const m = /^(\S+)\s+(\d+)$/.exec(l.trim()); if (m) o[m[1]] = Number(m[2]); }); } catch (e) {} return o; }
+function cgroupOf(pid, root) {
+    root = root || '/sys/fs/cgroup'; let lines = [];
+    try { lines = fs.readFileSync('/proc/' + pid + '/cgroup', 'utf8').split('\n'); } catch (e) { return null; }
+    const P = require('path'), v1 = lines.map((l) => l.split(':')).find((p) => p.length >= 3 && p[1].split(',').indexOf('memory') >= 0);
+    if (v1) { const d = P.join(root, 'memory', v1[2]); return { path: v1[2], v: 1, limit: readNum(P.join(d, 'memory.limit_in_bytes')), now: readNum(P.join(d, 'memory.usage_in_bytes')),
+        peak: readNum(P.join(d, 'memory.max_usage_in_bytes')), fails: readNum(P.join(d, 'memory.failcnt')), oom: readKV(P.join(d, 'memory.oom_control')).oom_kill }; }
+    const v2 = lines.map((l) => l.split(':')).find((p) => p.length >= 3 && p[0] === '0' && p[1] === '');
+    if (v2) { const d = P.join(root, v2[2]), ev = readKV(P.join(d, 'memory.events')); return { path: v2[2], v: 2, limit: readNum(P.join(d, 'memory.max')), high: readNum(P.join(d, 'memory.high')),
+        now: readNum(P.join(d, 'memory.current')), peak: readNum(P.join(d, 'memory.peak')), oom: ev.oom_kill, ooms: ev.oom, maxHits: ev.max }; }
+    return null;
+}
 class MemoryLog {
     constructor(read) { this.read = read || procKb; this.samples = []; this.restarts = []; this.max = {}; this.pid = null; this.lastAt = -Infinity; this.last = null; }
     /** The app's report (from its command); now: ms. */
@@ -25,6 +41,8 @@ class MemoryLog {
         this.last = Object.assign({ at: now }, a);
         if (now - this.lastAt < STEP_MS) return;
         this.lastAt = now;
+        if (pid && this.cgroups !== false) { try { this.cgroup = cgroupOf(pid); } catch (e) { this.cgroup = null; } }
+        if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); }
         const s = { at: now, app: a, vm: pid ? this.read('/proc/' + pid + '/status', 'VmRSS') : null,
             helper: process.memoryUsage().rss, free: this.read('/proc/meminfo', 'MemAvailable') };
         this.samples.push(s); if (this.samples.length > KEEP) this.samples.shift();
@@ -32,17 +50,28 @@ class MemoryLog {
         up('rss', a.rss); up('heap', a.heap); up('ext', a.ext); up('vm', s.vm); up('helper', s.helper);
         if (typeof s.free === 'number' && !(this.max.lowFree && this.max.lowFree.v <= s.free)) this.max.lowFree = { v: s.free, at: now };
     }
+    // the kernel's out-of-memory lines (dmesg, read only, at most once a minute, never waited for)
+    readKernel() {
+        try { require('child_process').execFile('dmesg', [], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (e, out) => {
+            if (e && !out) { this.kernelError = String(e.message || e).slice(0, 120); return; }
+            this.kernelLines = String(out || '').split('\n').filter((l) => /out of memory|oom|killed process|memory cgroup|lowmemory|lmk/i.test(l)).slice(-15).map((l) => l.slice(0, 240)); }); } catch (e) { this.kernelError = String(e.message || e); }
+    }
     text(now) {
         now = now || Date.now(); const t = (at) => new Date(at).toISOString().slice(11, 19);
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
             ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB';
-        const out = ['## memory (helper 0.13.2: the app reports every second, kept every 10 s for an hour; MB)'];
+        const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));
         const mx = (k, label) => this.max[k] ? label + ' ' + mb(this.max[k].v) + ' at ' + t(this.max[k].at) : null;
         out.push('highest: ' + [mx('rss', 'app rss'), mx('heap', 'heap'), mx('ext', 'buffers'), mx('vm', '/proc'), mx('helper', 'helper')].filter(Boolean).join(' · ') + (this.max.lowFree ? ' · lowest head unit free ' + mb(this.max.lowFree.v) + ' at ' + t(this.max.lowFree.at) : ''));
         out.push('app restarts (closed or crashed, then started again): ' + (this.restarts.length ? '' : 'none'));
         this.restarts.forEach((r) => out.push('  ' + t(r.at) + ' pid ' + r.from + ' -> ' + r.to + (r.before ? '; its last report ' + t(r.before.at) + ': rss ' + mb(r.before.rss) + ', heap ' + mb(r.before.heap) + ', buffers ' + mb(r.before.ext) : '')));
+        const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
+        out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +
+            ' · out-of-memory kills ' + (c.oom === undefined || c.oom === null ? '?' : c.oom) + (c.maxHits !== undefined ? ' · at the limit ' + c.maxHits + 'x' : '') + (c.fails !== undefined && c.fails !== null ? ' · failed allocations ' + c.fails : '') : 'not found'));
+        out.push('the kernel\'s out-of-memory lines (dmesg, the last 15):' + (this.kernelLines && this.kernelLines.length ? '' : ' ' + (this.kernelError ? 'not read: ' + this.kernelError : this.kernelLines ? 'none' : 'not read yet')));
+        (this.kernelLines || []).forEach((l) => out.push('  ' + l));
         out.push('samples (newest last):'); this.samples.slice(-60).forEach((s) => out.push('  ' + line(s)));
         return out.join('\n') + '\n\n';
     }
@@ -57,28 +86,27 @@ function tail(file) {
     try { const st = fs.lstatSync(file); if (!st.isFile()) return ''; fd = fs.openSync(file, 'r'); const n = Math.min(TAIL, st.size), b = Buffer.alloc(n);
         fs.readSync(fd, b, 0, n, st.size - n); return b.toString('utf8'); } catch (e) { return ''; } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
 }
-function appLog(dir) {
-    const out = ['## the app\'s own log (helper 0.13.4: the files, how the app ended each time, crashes in full, errors and warnings, the last lines)'];
-    if (!dir) { out.push('the app\'s folder is not known yet (QR log collection on)', ''); return out.join('\n') + '\n'; }
-    const P = require('path'), found = [];
-    const lines = [].concat.apply([], LOGS.map((n) => { const f = P.join(dir, n); let st = null; try { st = fs.statSync(f); } catch (e) {}
-        if (st) found.push(n + ' ' + Math.round(st.size / 1024) + ' KB, written ' + new Date(st.mtimeMs || st.mtime).toISOString().slice(0, 19));
-        return tail(f).split('\n'); })).filter((l) => l.length);
-    out.push('files: ' + (found.length ? found.join(' · ') : 'none found in ' + dir));
-    const fatal = [], ends = [], issues = [];
-    for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        if (/^\S+ FATAL /.test(l)) { const block = [l]; while (i + 1 < lines.length && !STAMP.test(lines[i + 1]) && block.length < 25) block.push(lines[++i]); fatal.push(block); continue; }
-        if (/exit code|shutdown|signal SIG|start(ed|ing)|safe boot|event loop blocked/i.test(l)) ends.push(l.slice(0, 300));
-        if (/^\S+ (SDK_)?(ERROR|WARN) /.test(l)) issues.push(l.slice(0, 300));
-    }
-    out.push('starts, ends, signals, blocked moments (the last 30):' + (ends.length ? '' : ' none'));
-    ends.slice(-30).forEach((l) => out.push('  ' + l));
+// 0.13.5 (the user's probe.txt: the helper read an old cluster_redline.log of 11-29, its last lines empty): the app reads its
+// own log (its id as installed can differ) and sends it with its command (Cluster Redline 1.5.10, sent: {file, size, at, ends,
+// fatal, issues, last}); the helper adds the folder's .log files as it sees them (a link is named, not followed).
+function listLogs(dir) {
+    let names = []; try { names = fs.readdirSync(dir).filter((n) => /\.log(\.1)?$/.test(n) && !/^(nav-probe|road-alerts)\.log/.test(n)); } catch (e) { return 'the folder cannot be listed'; }
+    return names.map((n) => { try { const p = require('path').join(dir, n), l = fs.lstatSync(p);
+        if (l.isSymbolicLink()) { let t = '?'; try { t = fs.readlinkSync(p); } catch (e) {} return n + ' -> ' + t + ' (a link, not read)'; }
+        return n + ' ' + Math.round(l.size / 1024) + ' KB, written ' + new Date(l.mtime).toISOString().slice(0, 19); } catch (e) { return n + ' ?'; } }).join(' · ') || 'none';
+}
+function appLog(dir, sent, sentAt) {
+    const out = ['## the app\'s own log (helper 0.13.5: sent by the app itself, Cluster Redline 1.5.10 or later)'];
+    out.push('the folder\'s log files: ' + (dir ? listLogs(dir) : 'the folder is not known yet (QR log collection on)'));
+    if (!sent || typeof sent !== 'object') { out.push('no log sent by the app yet (it sends it every 30 s)', ''); return out.join('\n') + '\n'; }
+    const arr = (a) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' || Array.isArray(x)) : []);
+    out.push('file: ' + String(sent.file || '?').slice(0, 80) + ' · ' + Math.round((Number(sent.size) || 0) / 1024) + ' KB · written ' + String(sent.at || '?').slice(0, 19) + (sentAt ? ' · sent ' + new Date(sentAt).toISOString().slice(11, 19) : ''));
+    const ends = arr(sent.ends), fatal = arr(sent.fatal), issues = arr(sent.issues), last = arr(sent.last);
+    out.push('starts, ends, signals, blocked moments (the last 30):' + (ends.length ? '' : ' none')); ends.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
     out.push('crashes (FATAL): ' + (fatal.length ? fatal.length + ', the last three:' : 'none'));
-    fatal.slice(-3).forEach((b) => b.forEach((l, k) => out.push((k ? '    ' : '  ') + l.slice(0, 400))));
-    out.push('errors / warnings, the last 30:' + (issues.length ? '' : ' none'));
-    issues.slice(-30).forEach((l) => out.push('  ' + l));
-    out.push('the last 25 lines:'); lines.slice(-25).forEach((l) => out.push('  ' + l.slice(0, 300)));
+    fatal.forEach((b) => (Array.isArray(b) ? b : [b]).forEach((l, k) => out.push((k ? '    ' : '  ') + String(l).slice(0, 300))));
+    out.push('errors / warnings, the last 30:' + (issues.length ? '' : ' none')); issues.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
+    out.push('the last 25 lines:'); last.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
     return out.join('\n') + '\n\n';
 }
-module.exports = { MemoryLog, STEP_MS, KEEP, procKb, appLog };
+module.exports = { MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf };

@@ -2,7 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.10 (fix: settings made in BC mode were gone after a BC press)
+## HUD RED LINE PRO 1.5.10 · redline-lead 0.13.5 (BC-mode changes kept; why the app closes: its log and its memory limit)
+
+- **The app's own log, sent by the app** (the user's probe.txt: five restarts in 16 minutes; the helper had read an old `cluster_redline.log` of 11-29, as the app's id on the car can differ): the app reads its own `<data>/<id>.log` every 30 s and sends it to the helper (`app-log.js`): how each run started and ended (exit codes, signals, blocked moments), crashes in full, errors / warnings, the last lines. The helper also lists the folder's .log files.
+- **The app's memory limit** (the same probe.txt: each restart came as the app's memory rose to 210-230 MB, the head unit's own memory plentiful): helper 0.13.5 reads, as root and read only, the app's memory cgroup (its limit, now, highest, out-of-memory kills) and the kernel's out-of-memory lines, at the top of probe.txt, to tell whether the app is killed at a limit.
 
 - **A change made while the cluster (or HUD) is in BC mode was lost at the next BC press** (the user: set up the cluster, moved with BC, the setting gone). A BC press put the next page's screen on without keeping what had been changed on the page in step (it was kept only as BC mode ended), and the page came back with its old screen. Now the page in step keeps its changes before the next one is put on (also for This page now).
 - Tests: `bc-follow` (a change on a page comes back with it, the cluster and the HUD; the test's apply now sets the values as the app does).
