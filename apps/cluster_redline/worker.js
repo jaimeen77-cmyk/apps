@@ -558,6 +558,8 @@ function start(ctx) {
              if ((shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd' };
                  // (1.5.7, helper 0.13.2) the app's memory (the settings screen and the outputs are one process), kept by the helper for probe.txt
                  try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
+                 // (1.5.18, helper 0.13.11) the longest stop of the event loop since the last report (alloc-watch.js)
+                 try { if (cmd.mem) cmd.mem.lag = require('./alloc-watch').takeLag(); } catch (e) {}
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
                  // itself every 30 s: how the previous run ended, errors, blocked moments, the last lines
                  if (ctx.dataDir && at - appLogAt >= 30000) { appLogAt = at; try { cmd.appLog = require('./app-log').read(ctx.dataDir, ctx.spec && ctx.spec.id); } catch (e) {}

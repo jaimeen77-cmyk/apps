@@ -62,4 +62,16 @@ const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');
  assert(/allocWatch\.cap\(\)\) clearInterval\(capTimer\); \}, 200\)/.test(src),'the new space looked at every 0.2 s');
  assert(/allocWatch\.pressure\(now, trim\)/.test(src)&&/trimAll\(\)/.test(src)&&/allocWatch\.idle\(now, open\)/.test(src),'pressure and idle every 2 s');}
+// 1.5.18 / helper 0.13.11 (the user: is it the CPU?): the longest stop of the event loop, sent with each report
+aw.takeLag();aw.noteLag(120);aw.noteLag(3400);aw.noteLag(800);assert.strictEqual(aw.takeLag(),3400);assert.strictEqual(aw.takeLag(),0,'from nothing again');
+assert(/allocWatch\.noteLag\(late\)/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8')));
+assert(/cmd\.mem\.lag = require\('\.\/alloc-watch'\)\.takeLag\(\)/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')));
+{const files={'/proc/7/stat':'7 (node app) S 1 '+'0 '.repeat(9)+'1000 200 0 0','/proc/stat':'cpu  1000 0 1000 8000 0 0 0 0\ncpu0 1 0 0 0\ncpu1 1 0 0 0\n'};
+ const {MemoryLog}=require('../../native/redline-lead/memory');const m=new MemoryLog(()=>null,f=>{if(!(f in files))throw new Error('no '+f);return files[f];});m.cgroups=false;m.kernel=false;let t=3e12;
+ m.app({pid:7,rss:1,heap:1,ext:1,lag:50},t);
+ files['/proc/7/stat']='7 (node app) S 1 '+'0 '.repeat(9)+'1600 300 0 0';files['/proc/stat']='cpu  1500 0 1500 9000 0 0 0 0\ncpu0 1 0 0 0\ncpu1 1 0 0 0\n';
+ m.app({pid:7,rss:1,heap:1,ext:1,lag:2500},t+5000);m.app({pid:7,rss:1,heap:1,ext:1,lag:10},t+10000);
+ const s=m.samples[m.samples.length-1];assert.strictEqual(s.cpu,70,'700 ticks of 1000 a core: '+s.cpu);assert.strictEqual(s.sys,50);assert.strictEqual(s.lag,2500,'the longest stop since the last sample');
+ const txt=m.text(t+11000);assert(/cpu app 70% head unit 50% · stopped 2\.5 s/.test(txt),txt);assert(/highest: .*cpu app 70% at .*longest stop 2\.5 s/.test(txt),txt);
+ m.app({pid:8,rss:1,heap:1,ext:1},t+12000);assert(/pid 7 -> 8; its last report .* · cpu app 70% head unit 50% · stopped 2\.5 s/.test(m.text(t+13000)),'the restart with the CPU before it');}
 console.log('alloc-watch ok');
