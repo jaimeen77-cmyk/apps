@@ -171,7 +171,10 @@ class Policy {
         // a reason to release the display at every automatic stop/start.
         // A cold boot still waits for the engine; stale/invalid data and
         // lifecycle/provider loss keep their normal release behavior.
-        else if (requireRpm!==false&&this.rpm < 100 && !this.runningSeen) reason = cfg.engineProfile === 'hybrid' ? 'hybrid_engine_stopped' : 'engine_stopped';
+        // (1.5.5, the user: eDrive shows no HUD) an eDrive car (PHEV) drives off on its electric motor: the engine may not
+        // run for the whole drive, so with the eDrive profile a fresh zero RPM shows the display (the bar empty until the
+        // engine starts); the other profiles still wait for the engine after a cold boot
+        else if (requireRpm!==false&&this.rpm < 100 && !this.runningSeen && cfg.engineProfile !== 'hybrid') reason = 'engine_stopped';
         else if (requireRpm!==false&&this.rpm > cfg.maxRpm + 1000) reason = 'rpm_invalid';
         else if (cfg.displayMode === 'sport' && (this.activeSince === null || now - this.activeSince < 1000)) reason = 'stabilizing';
         const show = reason === 'sport' || reason === 'all_modes';
