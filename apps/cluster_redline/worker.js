@@ -556,6 +556,8 @@ function start(ctx) {
              const gifOn = config.appEnabled && !!ctx.dataDir && config.gifPageUntil > Date.now();
              shareHelper.sync(shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn, mono());
              if ((shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd' };
+                 // (1.5.7, helper 0.13.2) the app's memory (the settings screen and the outputs are one process), kept by the helper for probe.txt
+                 try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
                  cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (shareOn) cmd.file = navProbeFile; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) cmd.probe = true; if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true; shareHelper.send(cmd); }
              { const ht = turnOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.turn; turnSignal.sampleHelper(ht && typeof ht.hex === 'string' ? ht.hex : null, mono()); }
