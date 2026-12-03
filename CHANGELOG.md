@@ -2,8 +2,9 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.10 · redline-lead 0.13.5 (Animation off on the cluster too; why the app closes: its log and its memory limit)
+## HUD RED LINE PRO 1.5.10 · redline-lead 0.13.6 (Animation off on the cluster too; the QR screen lighter; why the app closes: its log and its memory limit)
 
+- **The app closed as the QR screen opened** (the user). QR log collection also started the helper's catalog-wide explore: the car's whole interface list read (the helper's memory jumped to 130-190 MB as the app restarted) and about 160 subscriptions, some 50-100 a second (the brake check of 0.13.1 among them), on the same SOME/IP the app uses. Helper 0.13.6 runs it only when the app asks for it, which it does not now: QR log collection keeps its small probe (weather, park distance) and the logs.
 - **Hidden settings → Animation layout** (was HUD Animation layout) **covers the cluster too** (the user; Korean edition): off by default, neither the HUD nor the cluster offers Animation, and a screen set to it (a BC page such as Media's, a drive mode's own screen, a favourite) shows the own design meanwhile. On, both offer it as before. The English edition is as before.
 - **The app's own log, sent by the app** (the user's probe.txt: five restarts in 16 minutes; the helper had read an old `cluster_redline.log` of 11-29, as the app's id on the car can differ): the app reads its own `<data>/<id>.log` every 30 s and sends it to the helper (`app-log.js`): how each run started and ended (exit codes, signals, blocked moments), crashes in full, errors / warnings, the last lines. The helper also lists the folder's .log files.
 - **The app's memory limit** (the same probe.txt: each restart came as the app's memory rose to 210-230 MB, the head unit's own memory plentiful): helper 0.13.5 reads, as root and read only, the app's memory cgroup (its limit, now, highest, out-of-memory kills) and the kernel's out-of-memory lines, at the top of probe.txt, to tell whether the app is killed at a limit.
