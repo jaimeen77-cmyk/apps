@@ -25,7 +25,13 @@ const NAV_COLOR_NAMES=['orange','green','blue','white','lime'];
 // Moved and sized in the NAV tab's Position / size with the navigation parts, but drawn on an overlay of their
 // own (alert-overlay.js), so NAV_PARTS (the navigation picture) is unchanged.
 const ALERT_MODES=['off','speed','school','camera','all'];
-const ALERT_PART={key:'CarAlert',label:'Vehicle alerts',prefix:'hudCarAlert',scale:'hudCarAlertScale',w:460,h:150};   // (1.4.17: wider, the badge's words larger)
+// (1.5.14, the user: too large, and already at the smallest 50 %) its size is hudCarAlertSize, drawn on a third of the old
+// base: what 50 % (hudCarAlertScale, the smallest) showed is now 150 %, and it goes down to 50 %, a third of it
+// values (settings, a favourite, a driver's): their vehicle alerts size, from the old key when only that is there
+// (the user) the default is 100 %: an old size left at the old default (50) is the new default, not 150 %
+function alertSize(values){const n=x=>typeof x==='number'&&isFinite(x),v=values||{},s=n(v.hudCarAlertSize)?v.hudCarAlertSize:n(v.hudCarAlertScale)&&v.hudCarAlertScale!==50?v.hudCarAlertScale*3:null;
+ return s===null?undefined:Math.max(50,Math.min(600,Math.round(s/5)*5));}
+const ALERT_PART={key:'CarAlert',label:'Vehicle alerts',prefix:'hudCarAlert',scale:'hudCarAlertSize',w:460/3,h:50};   // (1.4.17: wider, the badge's words larger)
 const NAV_LAYOUT_PARTS=NAV_PARTS.concat([ALERT_PART]);
 // The door-open warning's picture (door-alert.js): placed by its own rectangle like the turn signals, in the middle
 // of the HUD below the RPM face by default; moved and sized in Basic → Door-open warning → Position / size.
@@ -85,7 +91,7 @@ Object.assign(defaults,{hudModeSetup:'',clusterModeSetup:'',bcFollow:'off',bcHmi
 // HUD navigation: the turn after the next one under the arrow when it follows close behind (1.3.35)
 Object.assign(defaults,{myPicIds:'',hudNavThen:'off',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneSurface:'dark',hudLaneSides:'off',hudLaneSensitivity:'5',navShare:'off',navProbeReset95:false});
 Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoorHidden:false});
-Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertScale:50,hudCarAlertHidden:false});
+Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:100,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});
  PARTS.concat(LEGACY_PARTS).forEach(p=>{defaults[d+p+'OffsetX']=0;defaults[d+p+'OffsetY']=d==='cluster'&&/^Aux(Left|Right)$/.test(p)?50:0;defaults[d+p+'WidthScale']=100;defaults[d+p+'HeightScale']=100;defaults[d+p+'Hidden']=false;});
@@ -163,7 +169,8 @@ function normalize(raw,out){
  // only in the Navigation tab's Position / size
  out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=raw.hudCarCams==='nav'?'nav':'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudCarAlert'+s];if(typeof v==='number'&&isFinite(v))out['hudCarAlert'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
- if(typeof raw.hudCarAlertScale==='number'&&isFinite(raw.hudCarAlertScale))out.hudCarAlertScale=Math.max(20,Math.min(200,Math.round(raw.hudCarAlertScale/5)*5));
+ // (1.5.14) the size on the new base; a size set before (hudCarAlertScale, also in a favourite or a driver's saved settings) three times
+ {const v=alertSize(raw);if(v!==undefined)out.hudCarAlertSize=v;}
  // (1.4.1 fix) also the Position / size menu's preview (no part, '~on' / '~all'): 1.3.109-1.4.0 dropped it here, so
  // neither preview showed anything (a user's report, 2026-11-29)
  out.layoutPreview=typeof raw.layoutPreview==='string'&&/^(hud|cluster|nav):[A-Za-z]{0,20}@[0-9]{1,15}(~(on|all))?$/.test(raw.layoutPreview)&&!/:@[0-9]+$/.test(raw.layoutPreview)?raw.layoutPreview:'';
@@ -209,7 +216,8 @@ function bcModeNow(cfg,mode,name){return modeEntry(cfg,dispOf(name||'Cluster'),m
 // (1.3.103) the HUD lamps (lead-car headway and lane lines, turn signals and blind spot, door, vehicle alerts) and the
 // navigation parts (arrow, text, then, lanes) keep their own place whatever the design, drive mode or BC page: a screen
 // or a BC page's layout never carries them (a BC page in BC mode moved the lane picture for good: the user, 1.3.102)
-const LAMP_KEY=/^(hud|cluster)(Headway|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch|Light|Acc|Pdc)(?![a-z])/;
+// (1.5.14, the user's bug: the weather followed BC mode) the weather too: every HUD feature (test: bc-feature-places)
+const LAMP_KEY=/^(hud|cluster)(Headway|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch|Light|Acc|Pdc|Weather)(?![a-z])/;
 const designKey=(k)=>!LAMP_KEY.test(k);
 function screenValues(screen,d){if(!screen)return null;const v={};v[d+'Design']=screen.design;if(screen.aux!==undefined)v[d+'AuxConfig']=screen.aux;if(screen.alert!==undefined)v[d+'AlertStyle']=screen.alert;
  Object.keys(screen.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k))v[k]=screen.layout[k];});return v;}
@@ -283,4 +291,4 @@ function faceVisible(cfg,d){if(cfg[d+'Design']&&cfg[d+'Design']!=='own')return !
 function faceRpmNeeded(cfg,d){return !cfg[d+'RpmGaugeHidden']||!cfg[d+'RpmValueHidden']||!cfg[d+'AlertHidden']&&(d!=='hud'||cfg.hudAlertStyle!=='circle'||!cfg.hudGearHidden)||visibleMetrics(cfg,d).includes('power');}
 // the last 10 runs (1.3.105): [{t: seconds, at: ms since 1970}], newest first
 function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.t==='number'&&r.t>0&&r.t<60&&typeof r.at==='number').slice(0,10):[];}
-module.exports={PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={alertSize,PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};

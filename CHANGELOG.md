@@ -2,6 +2,31 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.14 (the weather keeps its place in BC mode; vehicle alerts smaller; no cluster Position / size when the cluster is hidden)
+
+- **The weather followed BC mode** (the user: the HUD features tab's items should be kept whatever BC does). A BC page
+  and a drive mode's own screen keep every position / size of their display and put them back as they come; the HUD
+  features (lane lines, headway, turn signals, door, traffic light, ACC, parking radar, ...) are left out there
+  (`LAMP_KEY`, 1.3.103), but the weather (1.4.4x) was never added: each BC page put back the weather's place it was
+  saved with. The weather is now one of them, and a BC page or a mode's screen no longer keeps any feature's place.
+- Setting up a drive mode's own screen put every kept place back as it ended, the features' too: a feature moved
+  meanwhile went back. Now only the design's own places are put back.
+- After updating, set the weather's place once more (its Position / size): it is then
+  kept for every BC page.
+- Test: `bc-feature-places` (new; every HUD feature part now and to come).
+- **Vehicle alerts (the speed signs) can be made smaller** (the user: too large, and Position / size said 50 % is the
+  smallest). The look of 50 % is now called 150 %, the default is 100 % (two thirds of it), and it goes down to 50 %, a third (`hudCarAlertSize` on a base a
+  third of the old one). A size left at the old default (50 %) becomes the new default, 100 %; one set by hand comes along three times: the settings (once, at the start), a favourite and a
+  driver's saved settings. At 50 % the sign shows but its words are hard to read; 80-100 % reads well.
+- **With the cluster hidden** (Korean edition, Hidden settings -> Cluster settings menu off) Basic no longer offers
+  Cluster position / size; turning the menu on brings it back. The English edition is as before.
+- Test: `alert-size-cluster-row` (new).
+
+## HUD RED LINE PRO 1.5.13 · redline-lead 0.13.9 (why the app manager restarts the app)
+
+- **The shared pool is not it this time** (the user's probe.txt of 1.5.12): the pool held 700 MB of processes' memory (file cache 17 MB, the RAM disk 0.3 MB; `/tmp` 5.4 MB in all), and its refused allocations stayed at 364675 while the app restarted twice, last at 224 MB. The user's reading, the head unit's app manager restarting an app past about 200 MB, fits better.
+- Helper 0.13.9 shows the **system journal's lines about the app** (its id, its user id, killing / memory / watchdog / restart), where the app manager says why it restarts it, and the **app's JS heap by space** with its Node version (the car's heap is 40-75 MB, a PC's 17), which the app now sends every 30 s.
+
 ## HUD RED LINE PRO 1.5.12 · redline-lead 0.13.8 (what fills the shared Node memory pool)
 
 - **The shared pool is full of something other than processes** (the user's probe.txt of 1.5.11): `/oap.slice/nodejs.slice` at 842 MB of its 1000 MB, its refused allocations up from 316785 to 364675, while its processes were this app (154 MB) and the Store app (81 MB): about 600 MB are files the pool is charged for, such as files left in the RAM disk `/tmp`. Helper 0.13.8 shows what the pool holds (`memory.stat`: processes, file cache, RAM disk / shared) and the RAM disk's use with its twelve biggest entries, in probe.txt.

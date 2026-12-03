@@ -18,7 +18,7 @@ const assert=require('assert'),path=require('path'),D=require('../../apps/cluste
  assert(!D.previewShows({display:'cluster',part:'',mode:'all'},true,m),'the cluster menu shows no HUD feature');}
 if(process.argv[2]){
  const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage,GROUPS}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json'));
- const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});vals.hudDesign='rl-standard';
+ const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});vals.hudDesign='rl-standard';vals.clusterMenu='on';   // (1.5.14) Cluster position / size only with the cluster menu on (Korean edition)
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};
  assert.deepStrictEqual(GROUPS[0].slice(-3),['hudPlace','clusterPlace','qrLogs'],'(1.4.7) QR log collection last');[1,2,3].forEach(i=>assert(!GROUPS[i].includes('layout'),'no Position / size row on tab '+i));
@@ -45,11 +45,11 @@ if(process.argv[2]){
   pg.openLayout('features','Headway');for(let n=0;n<40;n++)pg.adjust(2,1);assert(v2.hudHeadwayScale<=200,'at most 200 %: '+v2.hudHeadwayScale);
   for(let n=0;n<40;n++)pg.adjust(2,-1);assert.strictEqual(v2.hudHeadwayScale,50,'at least 50 %');
   // vehicle alerts at the left edge: no larger size that would pass it
-  pg.openLayout('features','CarAlert');for(let n=0;n<80;n++)pg.adjust(0,-1);const x0=v2.hudCarAlertOffsetX,s0=v2.hudCarAlertScale;
+  pg.openLayout('features','CarAlert');for(let n=0;n<80;n++)pg.adjust(0,-1);const x0=v2.hudCarAlertOffsetX,s0=v2.hudCarAlertSize;
   const raw=()=>D.unclamped(()=>D.navRect(pg.config(),'CarAlert')),past=q=>{const V=D.HUD_VIEW;return Math.max(0,V.x-q.x)+Math.max(0,V.y-q.y)+Math.max(0,q.x+q.w-V.x-V.w)+Math.max(0,q.y+q.h-V.y-V.h);},o0=past(raw());assert.strictEqual(D.navRect(pg.config(),'CarAlert').x,D.HUD_VIEW.x,'held at the edge');
-  for(let n=0;n<20;n++)pg.adjust(2,1);assert(past(raw())<=o0+0.5,'no larger size past the edge');assert.strictEqual(v2.hudCarAlertScale,s0,'at the edge it does not grow');
+  for(let n=0;n<20;n++)pg.adjust(2,1);assert(past(raw())<=o0+0.5,'no larger size past the edge');assert.strictEqual(v2.hudCarAlertSize,s0,'at the edge it does not grow');
   pg.adjust(0,1);pg.adjust(0,1);pg.adjust(0,1);pg.adjust(2,1);assert(past(raw())<=0.5,'moved in, it grows only while it fits');void x0;
-  pg.adjust(2,-1);assert(v2.hudCarAlertScale>=50,'smaller always works');
+  pg.adjust(2,-1);assert(v2.hudCarAlertSize>=50,'smaller always works');
   // both turn signals together: the pair stops growing when one of them would leave
   pg.openLayout('features','Turn');for(let n=0;n<60;n++)pg.adjust(0,-1);for(let n=0;n<20;n++)pg.adjust(2,1);
   {const sc=v2.hudTurnScale;pg.adjust(2,1);assert.strictEqual(v2.hudTurnScale,sc,'the pair held at the edge does not grow');}

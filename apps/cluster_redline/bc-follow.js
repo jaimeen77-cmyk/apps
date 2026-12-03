@@ -55,7 +55,7 @@ function setNow(on){const next=typeof on==='object'&&on?{cluster:!!on.cluster,hu
 const COMMON=/^(hud|cluster)(Design|AuxConfig|AlertStyle|RlLayouts|(RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|Rl[A-Za-z]+)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden))$/;
 // every position / size / shown setting of a display, as the settings screen keeps for a page (settings-ui bcLayoutKeys)
 function layoutKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
- return Array.from(keys).filter(k=>k.indexOf(d)===0&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}
+ return Array.from(keys).filter(k=>k.indexOf(d)===0&&D.designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}   // (1.5.14) not the HUD features'
 function commonKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
  return Array.from(keys).filter(k=>k.indexOf(d)===0&&COMMON.test(k)&&COMMON.exec(k)[1]===d);}
 // a display in BC mode in some drive mode (1.3.84: the drive-mode setup, else the older rows)
