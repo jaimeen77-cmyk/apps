@@ -2,9 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.11 · redline-lead 0.13.7 (who uses the memory the app is closed for)
+## HUD RED LINE PRO 1.5.11 · redline-lead 0.13.7 (the app's memory steadier; who uses the memory the app is closed for)
 
 - **Why the app closes, found** (the user's probe.txt of 1.5.10): the app's memory cgroup is `/oap.slice/nodejs.slice`, shared by **every OAP Node app** on the head unit, with a 1000 MB limit: it was at 932 MB, had reached 1000 MB, and had refused **316785 allocations**. This app uses 190-230 MB of it; the other apps the rest. When the shared pool is full the app asking for memory (this one, drawing all the time) fails and closes, too fast for a log.
+- **The app's own memory made steadier** (the user: first this app's): its pictures are reused instead of made anew, as freed memory is not given back to the system and a new buffer at every switch or update grew the app:
+  - the HUD's and cluster's parts across design switches (each BC page with its own layout): **14.4 MB allocated a round of six BC pages → 0.1 MB** from the second round (a pool by size, up to 16 MB); on a PC the process after 12 rounds 109 → 101 MB;
+  - the lane lines' overlay, redrawn at the camera's rate: **26 MB per 200 updates → 0.1 MB** (its canvas and the layer's pixels kept), and the same for the front-car gap, the warning and the parking radar overlays.
+  - Test: `memory-reuse` (new).
 - **Helper 0.13.7 lists who uses that pool:** each process of the cgroup with its resident size and the app it is, every 30 s, in probe.txt, so the apps taking the most can be found.
 
 ## HUD RED LINE PRO 1.5.10 · redline-lead 0.13.6 (Animation off on the cluster too; the QR screen lighter; why the app closes: its log and its memory limit)

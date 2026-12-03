@@ -37,7 +37,8 @@ function paint(cv,v,mode) {
     if(c.closing)cv.text(c.closing,x,57,13,col,{literal:true});
     return cv;
 }
-function draw(v,mode,w,h){const {ScaledCanvas}=require('./kit/canvas');const cv=new ScaledCanvas(W,H,Math.min((w||W)/W,(h||H)/H));cv.clear([0,0,0,0]);paint(cv,v,mode);return cv.canvas;}
+// hold (1.5.11): the caller's object, its canvas reused while the size is the same
+function draw(v,mode,w,h,hold){const {ScaledCanvas}=require('./kit/canvas'),k=Math.min((w||W)/W,(h||H)/H),old=hold&&hold.cv;const cv=old&&old.k===k?old:new ScaledCanvas(W,H,k);if(hold)hold.cv=cv;cv.clear([0,0,0,0]);paint(cv,v,mode);return cv.canvas;}
 // the Position / size preview
 const SAMPLE={gap:36,headway:1.8,closing:-6,level:'ok'};
 class HeadwayOverlay {
@@ -50,7 +51,7 @@ class HeadwayOverlay {
         if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}
         if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return false;l=this.layer={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,key:null,visible:false};}
         const c=content(v,mode),key=[mode,c.big,c.dist,c.closing,c.color].join('/');
-        if(l.key!==key){const im=draw(v,mode,r.w,r.h),px=Buffer.alloc(r.w*r.h*4);
+        if(l.key!==key){const im=draw(v,mode,r.w,r.h,l),px=l.px&&l.px.length===r.w*r.h*4?l.px.fill(0):(l.px=Buffer.alloc(r.w*r.h*4));
             for(let y=0;y<Math.min(r.h,im.h);y++)Buffer.from(im.d.buffer,im.d.byteOffset+y*im.w*4,Math.min(r.w,im.w)*4).copy(px,y*r.w*4);
             this.client.pixels(l.ref,null,px);l.key=key;}
         if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
