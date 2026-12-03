@@ -4,9 +4,18 @@ const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{Settings
 const values={};spec.settings.forEach(s=>values[s.key]=s.default);const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>values[k]=v},page=new SettingsPage(store,null,'test');
 const labels=[],text=Canvas.prototype.text;Canvas.prototype.text=function(v){labels.push(t(v));return text.apply(this,arguments);};
 try{
+ // (1.4.54) Korean edition: the cluster tab is a hidden menu until three presses on HUD within 2 s; English shows it as before
+ {const ko=require(dir+'/strings').language()==='ko',p=new SettingsPage(store,null,'test'),cv=p.draw(new Canvas(1600,520));
+  assert.strictEqual(cv.tabRects.length,ko?4:5,'cluster tab hidden in Korean');assert.strictEqual(cv.targets.some(r=>r.id==='tab2'),!ko);
+  if(ko){p.tapCluster();assert.strictEqual(p.tab,0,'the CLUSTER bar button does nothing while hidden');
+   p.tapTab(2);assert.strictEqual(p.tab,3,'the third visible tab is NAV while hidden');
+   p.tapHud(1000);p.tapHud(1500);assert.strictEqual(p.tab,1);p.tapHud(5000);assert.strictEqual(p.tab,1,'three presses must come within 2 s');
+   p.tapHud(5500);p.tapHud(6000);assert.strictEqual(p.tab,2,'three presses open the cluster settings');
+   const c2=p.draw(new Canvas(1600,520));assert.strictEqual(c2.tabRects.length,5);assert(c2.targets.some(r=>r.id==='tab2'));
+   p.tapTab(3);assert.strictEqual(p.tab,3,'then the tabs are all there');p.tapCluster();assert.strictEqual(p.tab,2,'and the bar button works');}}
  for(let i=0;i<4;i++){
-  page.selectTab(i);const cv=page.draw(new Canvas(1600,520));assert.strictEqual(cv.tabRects.length,5);for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);
-  const full=new Canvas(1600,520);full.chrome={};page.draw(full);assert.strictEqual(full.chrome.tabs.tabs.length,5);
+  page.selectTab(i);const cv=page.draw(new Canvas(1600,520));assert.strictEqual(cv.tabRects.length,page.visibleTabs().length);for(const r of cv.targets)assert(r.x>=0&&r.y>=0&&r.x+r.w<=1600&&r.y+r.h<=520);
+  const full=new Canvas(1600,520);full.chrome={};page.draw(full);assert.strictEqual(full.chrome.tabs.tabs.length,page.visibleTabs().length);
  }
  // 1.3.84: the drive-mode display screen replaces the Sport / All modes rows: a group's output, written for every group
  page.selectTab(1);page.activate(page.keys().indexOf('hudModes'));assert.strictEqual(page.open,'modes');{const cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-redline').run();}

@@ -22,7 +22,7 @@ const ui = { rhmi: { getByName(name) { return components[name] || (components[na
 const settings = { schema: spec.settings, get: (k) => values[k], set(k, v) { values[k] = v; }, onChange() {} };
 const log = { info() {}, warn() {}, error(e) { throw e; } };
 const box = { module: { exports: {} }, process: { env: {} }, Date, Buffer,
-    setTimeout() {}, clearTimeout() {}, setInterval() { return { unref() {} }; },
+    setTimeout() {}, clearTimeout() {}, setInterval() { return { unref() {} }; }, clearInterval() {},
     require(name) { return name === './renderd' ? { RenderClient: Renderer } : require(path.join(js, 'kit', name)); } };
 vm.runInNewContext(fs.readFileSync(path.join(js, 'kit/display.js'), 'utf8'), box);
 const display = new box.module.exports.Display(ui, log, spec, settings, () => require(path.join(js, 'kit/themes')).theme());
@@ -55,8 +55,10 @@ try {
     render();assert(display.own());assert.strictEqual(display.barH(),80);
     assert.deepStrictEqual(Array.from(display.buttons(),b=>b.id),['BTN_PREVIOUS','BTN_NEXT','BTN_VALUE_DOWN','BTN_VALUE_UP']);
     display.buttons().forEach(b=>assert(b.w>=450));
-    for(const name of ['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting'])assert(calls.some(c=>c.value===t(name).toUpperCase()&&c.size===28));
-    assert.strictEqual(display.tabs.length,5);
+    // (1.4.54) Korean edition: the CLUSTER tab is a hidden menu (three presses on HUD)
+    const ko=require(path.join(js,'strings')).language()==='ko';
+    for(const name of ['Basic settings','HUD display setting','NAV display setting'].concat(ko?[]:['CLUSTER display setting']))assert(calls.some(c=>c.value===t(name).toUpperCase()&&c.size===28));
+    assert.strictEqual(display.tabs.length,ko?4:5);
     const tap=id=>{const target=display.pageTargets.find(r=>r.id===id);assert(target,'missing target '+id);tapLogical(target);};
     tap('vehiclePreset');tap('shiftRpm');assert.strictEqual(page.open,'shiftRpm');tap('back');tap('back');
     tapLogical(display.tabs[1]);assert.strictEqual(page.tab,1);tap('hudModes');assert.strictEqual(page.open,'modes');tap('mode-sport-redline');assert.strictEqual(JSON.parse(values.hudModeSetup).sport.out,'redline');tap('back');

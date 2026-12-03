@@ -120,8 +120,9 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         await ctx.ui.image('MAIN_GFX', cv);
     }
     ctx.ui.onClick('BTN_BASIC', () => page.selectTab(0));
-    ctx.ui.onClick('BTN_HUD',()=>page.selectTab(1));
-    ctx.ui.onClick('BTN_CLUSTER',()=>page.selectTab(2));
+    // (1.4.54) HUD three times opens the hidden cluster settings; the CLUSTER bar button does nothing until then
+    ctx.ui.onClick('BTN_HUD',()=>page.tapHud());
+    ctx.ui.onClick('BTN_CLUSTER',()=>page.tapCluster());
     // NAV pressed again (on the navigation tab) opens Favorites, so the bar buttons reach it without a new button.
     ctx.ui.onClick('BTN_NAV',()=>page.selectTab(page.tab===3&&!page.open?4:3));
     ctx.ui.onClick('BTN_PREVIOUS', () => page.move(-1));
@@ -133,7 +134,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         const target = (page.targets || []).find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
         if (target) target.act();
     });
-    ctx.onTab((i) => page.selectTab(i));
+    ctx.onTab((i) => page.tapTab(i));   // (1.4.54) the index among the visible tabs
     ctx.onLayout(() => queue.request());
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.

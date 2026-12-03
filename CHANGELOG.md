@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.54 (Korean edition: hidden cluster settings, cluster stock on a fresh install, no Animation on the HUD; Readouts only design)
+
+The user, after asking whether replacing the cluster's map is a legal problem (Korea's Road Traffic Act forbids showing video in the driver's view while driving, except route and traffic guidance). **The English edition is as before**: these three are the Korean edition's only.
+- **The cluster display settings are a hidden menu** (Korean edition). Their tab is not in the tab bar; **three presses on the HUD tab within 2 s** open it, and it stays until the app restarts. While hidden, the car's own CLUSTER bar button (fixed in the Store template) does nothing.
+- **A fresh install leaves the cluster as the car shows it** in every drive mode (Korean edition): with no settings saved yet, the cluster outputs are set to stock. An update keeps what was saved.
+- **No Animation layout on the HUD** (Korean edition): the M3 picture and your GIFs move in the driver's view, so the HUD no longer offers it; a HUD set to it falls back to the own design. The cluster keeps it.
+- **New design: Readouts only** (부가정보만), on the HUD and the cluster: the chosen auxiliary items big without the RPM picture (up to three in a row with their thermometer / bar in gauge mode, four two by two; hot red, cold blue), the gear small, a thin rpm bar only near the shift point. Made for a user who wants the oil, coolant and gearbox oil temperatures alone. Drawn at the common HUD size (scale 96 %).
+- Guides: the hidden menu, the fresh-install default and the HUD without Animation (Korean); the design lists with Readouts only (cluster 26; HUD 22, Korean 21).
+- Tests: `korean-cluster-hidden` (new: fresh install stock, update kept, no HUD Animation; English as before), `settings-ui` (the hidden tab, three presses, the bar button), `store` (the CLUSTER tab hidden in Korean, shown in English), `car-meter`, `my-picture`, `whole-layout-select`, `adjust-notes`, `controls-size`, `profile-settings`, `redline-layouts`, `redline-layout-parts`; `flipbook` and `picture-layer` check the GIF layers as the English edition has them.
+
 ## Cluster Redline 1.4.53 · redline-lead 0.13.0 (GIFs straight from a phone)
 
 - **Cluster display setting → Animation → My GIFs → Upload from phone (QR)** (the user: upload GIFs without the GIF player). The lead-car helper's page (the QR log page's server, port 18889) gets a **My GIFs** tab: the phone uploads GIFs (several at once), sees the ones in the car with playing previews (tap for large) and which scene uses them, and deletes them. The scenes are still chosen in the car (the user: the phone only uploads, checks and deletes).

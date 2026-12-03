@@ -59,7 +59,7 @@ async function checkSettingsEntry(file, id, version) {
     const js = path.join(stage, 'package/javascript');
     const spec = JSON.parse(fs.readFileSync(path.join(js, 'kit/app-spec.json')));
     const { Canvas } = require(path.join(js, 'kit/canvas'));
-    const { t } = require(path.join(js, 'kit/i18n'));
+    const { t, getLanguage } = require(path.join(js, 'kit/i18n'));
     const values = { frameRate: 60 }, handlers = {}, listeners = [], labels = [];
     spec.settings.forEach((s) => { values[s.key] = s.default; });
     const settings = { schema: spec.settings, get: (k) => values[k],
@@ -85,7 +85,9 @@ async function checkSettingsEntry(file, id, version) {
         await start;
         assert(frames > 0, 'installed entry must show the new settings immediately');
         assert.strictEqual(spec.version, version);
-        for (const text of ['Basic settings', 'HUD display setting', 'CLUSTER display setting', 'NAV display setting', 'App operation', 'Vehicle preset']) assert(labels.some((label) => label.toLowerCase() === t(text).toLowerCase()), text);
+        for (const text of ['Basic settings', 'HUD display setting', 'NAV display setting', 'App operation', 'Vehicle preset']) assert(labels.some((label) => label.toLowerCase() === t(text).toLowerCase()), text);
+        // (1.4.54) the cluster settings are a hidden menu in the Korean edition (three presses on HUD); the English one shows them
+        assert.strictEqual(labels.some((label) => label.toLowerCase() === t('CLUSTER display setting').toLowerCase()), getLanguage() !== 'ko', 'CLUSTER tab: hidden in Korean, shown in English');
         assert(labels.includes('v' + version), 'visible version must match the installed package');
         assert(!handlers.BTN_SETTINGS, 'entry must not show the old status page and Settings button');
         labels.length = 0; const before=frames;handlers.BTN_HUD();

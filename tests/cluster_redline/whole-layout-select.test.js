@@ -17,6 +17,7 @@ function open(d,design,mode){
 }
 const changed=(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])&&!/layoutPreview|ModeSetup/.test(k)).sort();
 for(const d of ['hud','cluster'])for(const mode of [false,true])for(const st of ['car','standard','arc']){
+ if(!RL.stylesFor(d).includes(st))continue;   // (1.4.54) Korean edition: no Animation on the HUD
  const tag=d+' rl-'+st+(mode?' (drive mode\'s own screen)':'');
  let o=open(d,'rl-'+st,mode);
  assert.deepStrictEqual([...o.page.layoutSelected],['RpmGauge'],tag+': Whole layout on opening');
