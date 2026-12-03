@@ -11,6 +11,7 @@ Collects 1.4.54-1.4.56. **The English edition is as before** (every tab shown, A
   - **Cluster settings menu** (off): when on, the cluster display settings tab and the car's CLUSTER button appear.
 - **Three presses on the HUD tab no longer open the cluster settings** (the user): the switch above replaces them; the HUD tab and button only open the HUD tab.
 - All settings: default sets the three back (on / off / off).
+- The settings screen's tab bar no longer shows the app name: it came and went with the number of tabs (the user).
 - Guides: first setup and the cluster and Animation sections (Korean). Tests: `settings-ui`, `profile-settings`, `drive-lock`, `korean-cluster-hidden`, `display-settings`.
 
 ## Cluster Redline 1.4.56 (Korean edition: no operation while driving)
