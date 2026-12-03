@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.13 (the weather keeps its place in BC mode)
+
+- **The weather followed BC mode** (the user: the HUD features tab's items should be kept whatever BC does). A BC page
+  and a drive mode's own screen keep every position / size of their display and put them back as they come; the HUD
+  features (lane lines, headway, turn signals, door, traffic light, ACC, parking radar, ...) are left out there
+  (`LAMP_KEY`, 1.3.103), but the weather (1.4.4x) was never added: each BC page put back the weather's place it was
+  saved with. The weather is now one of them, and a BC page or a mode's screen no longer keeps any feature's place.
+- Setting up a drive mode's own screen put every kept place back as it ended, the features' too: a feature moved
+  meanwhile went back. Now only the design's own places are put back.
+- After updating, set the weather's place once more (its Position / size): it is then
+  kept for every BC page.
+- Test: `bc-feature-places` (new; every HUD feature part now and to come).
+
 ## HUD RED LINE PRO 1.5.12 · redline-lead 0.13.8 (what fills the shared Node memory pool)
 
 - **The shared pool is full of something other than processes** (the user's probe.txt of 1.5.11): `/oap.slice/nodejs.slice` at 842 MB of its 1000 MB, its refused allocations up from 316785 to 364675, while its processes were this app (154 MB) and the Store app (81 MB): about 600 MB are files the pool is charged for, such as files left in the RAM disk `/tmp`. Helper 0.13.8 shows what the pool holds (`memory.stat`: processes, file cache, RAM disk / shared) and the RAM disk's use with its twelve biggest entries, in probe.txt.
