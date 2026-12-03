@@ -98,10 +98,13 @@ const px2m = (px, d) => px * (d + D) / F;
 // ahead looked bigger than ours)
 const OWN_K = 0.66 * 0.85, GAP0_D = CAR_D + 4.7;   // our car: 0.66 of its real width (below)
 const vehW = (m, d) => m * F / (CAR_D + D) * OWN_K * (GAP0_D + D) / (d + D);
-function draw(v, w, h) {
+// hold (1.5.11): an object the caller keeps, the canvas reused while its size is the same (the overlay redraws at the
+// camera's rate: a new canvas each time grew the app's memory)
+function draw(v, w, h, hold) {
     const { ScaledCanvas } = require('./kit/canvas');
     const PW = v.wide ? W_WIDE : W; CX = PW / 2;
-    const cv = new ScaledCanvas(PW, H, Math.min((w || PW) / PW, (h || H) / H)); cv.clear([0, 0, 0, 0]);
+    const k = Math.min((w || PW) / PW, (h || H) / H), old = hold && hold.cv;
+    const cv = old && old.w === PW && old.h === H && old.k === k ? old : new ScaledCanvas(PW, H, k); if (hold) hold.cv = cv; cv.clear([0, 0, 0, 0]);
     // (1.4.46, the user) the grid as far ahead as the road goes: its cross lines spaced out with the distance
     const GRID_D = []; for (let d = -3, st = 2; d < FAR_D - 2; d += st, st = Math.min(7, st * 1.25)) GRID_D.push(d);
     // (1.3.97, the user's request) one lane of a fixed width with our car fitted in it: the lines never move or widen with
@@ -247,7 +250,7 @@ class LaneOverlay {
         const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir] : null;
         const sd = v.wide ? [(v.others || []).map((o) => [Math.round(o.x), o.y > 0 ? 1 : -1, o.type]), v.blind ? [v.blind.left, v.blind.right] : null] : null;   // (1.4.46) the side lanes, to the metre
         const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd]);
-        if (l.key !== key) { const im = draw(v, r.w, r.h), px = Buffer.alloc(r.w * r.h * 4);
+        if (l.key !== key) { const im = draw(v, r.w, r.h, l), px = l.px && l.px.length === r.w * r.h * 4 ? l.px.fill(0) : (l.px = Buffer.alloc(r.w * r.h * 4));   // (1.5.11) reused
             for (let y = 0; y < Math.min(r.h, im.h); y++) Buffer.from(im.d.buffer, im.d.byteOffset + y * im.w * 4, Math.min(r.w, im.w) * 4).copy(px, y * r.w * 4);
             this.client.pixels(l.ref, null, px); l.key = key; }
         if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}

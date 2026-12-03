@@ -47,10 +47,14 @@ function side(cv, x, top, h, dir, dist) {
 const carCache = {};
 function car(w, h) { const k = w + 'x' + h; if (!carCache[k]) { Object.keys(carCache).forEach((n) => delete carCache[n]); carCache[k] = require('./door-alert').drawSized([], w, h); } return carCache[k]; }
 /** v: {front: [8], rear: [8], left: [6], right: [6], m: nearest cm | null, gear: 'R' | 'D' | 'N' | ''} */
-function drawSized(v, w, h) {
+// hold (1.5.11): the caller's object, its two canvases reused while the size is the same (the radar redraws several times
+// a second while parking: new ones each time grew the app's memory)
+function drawSized(v, w, h, hold) {
     const { Canvas, ScaledCanvas } = require('./kit/canvas');
-    const out = new Canvas(Math.max(1, w), Math.max(1, h)); out.clear([0, 0, 0, 0]);
-    const k = Math.min(w / DW, h / DH), cv = new ScaledCanvas(DW, DH, k); cv.clear([0, 0, 0, 0]);
+    const W1 = Math.max(1, w), H1 = Math.max(1, h), k = Math.min(w / DW, h / DH);
+    const out = hold && hold.out && hold.out.w === W1 && hold.out.h === H1 ? hold.out : new Canvas(W1, H1); out.clear([0, 0, 0, 0]);
+    const cv = hold && hold.cv && hold.cv.k === k ? hold.cv : new ScaledCanvas(DW, DH, k); cv.clear([0, 0, 0, 0]);
+    if (hold) { hold.out = out; hold.cv = cv; }
     const cx = DW / 2, hw = Math.round(CAR_W * 0.236), R = Math.round(CAR_W * 0.1), L1 = 2, by0 = TOP + CAR_H * 0.071, by1 = TOP + CAR_H * 0.918;
     cv.canvas.blit(car(Math.round(CAR_W * k), Math.round(CAR_H * k)), Math.round((cx - CAR_W / 2) * k), Math.round(TOP * k));
     bumper(cv, cx, by1, hw, R, L1, -1, 1, v.rear.slice(0, 4)); bumper(cv, cx, by1, hw, R, L1, 1, 1, v.rear.slice(4, 8));

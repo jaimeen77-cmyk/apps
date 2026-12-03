@@ -17,17 +17,26 @@ function blend(dst,tile,r,clip){
   }
  }
 }
+// (1.5.11, the user's car: the app closes as the shared Node memory pool fills) a part's pictures (image, tile) are reused
+// by size, not dropped: a BC page or a design switch freed and allocated them again each time (14 MB a round of six BC
+// pages), and the memory freed that way is not given back, so the app grew with every round. Kept up to POOL_BYTES.
+const POOL_BYTES=16*1048576;
 class RetainedScene{
- constructor(){this.nodes=new Map();this.surface=null;this.metrics={paints:0,hits:0,composites:0,clearedPixels:0};}
+ constructor(){this.nodes=new Map();this.surface=null;this.metrics={paints:0,hits:0,composites:0,clearedPixels:0,reused:0};this.pool=new Map();this.poolBytes=0;}
+ take(w,h){const k=w+'x'+h,a=this.pool.get(k);if(a&&a.length){const c=a.pop();if(!a.length)this.pool.delete(k);this.poolBytes-=c.d.length;this.metrics.reused++;return c;}return new Canvas(w,h);}
+ give(c){if(!c||!c.d||c.d.length>POOL_BYTES/4)return;
+  // over the cap: the oldest sizes go first (a Map keeps the order they came in)
+  while(this.poolBytes+c.d.length>POOL_BYTES&&this.pool.size){const k=this.pool.keys().next().value,a=this.pool.get(k),o=a.shift();this.poolBytes-=o.d.length;if(!a.length)this.pool.delete(k);}
+  const k=c.w+'x'+c.h,a=this.pool.get(k)||[];if(!a.length)this.pool.set(k,a);a.push(c);this.poolBytes+=c.d.length;}
  begin(w,h){if(!this.surface||this.surface.w!==w||this.surface.h!==h){this.nodes.clear();this.surface=new Canvas(w,h);}this.order=[];this.changed=[];this.seen=new Set();}
  add(id,key,b,paint,project){
   const rawBounds=project.type==='scaled'?{x:b.x,y:b.y,w:Math.ceil(b.w),h:Math.ceil(b.h)}:bounds(b),geometry=JSON.stringify([rawBounds,project]),old=this.nodes.get(id),changed=!old||old.key!==key||old.geometry!==geometry;
   let node=old;
   if(changed){
-   let image=old&&same(old.rawBounds,rawBounds)?old.image:new Canvas(rawBounds.w,rawBounds.h);
+   let image=old&&same(old.rawBounds,rawBounds)?old.image:this.take(rawBounds.w,rawBounds.h);if(old&&image!==old.image)this.give(old.image);
    if(!old||old.key!==key||!same(old.rawBounds,rawBounds)){image.clear([0,0,0,0]);paint(translated(image,-rawBounds.x,-rawBounds.y),image,rawBounds);this.metrics.paints++;}else this.metrics.hits++;
    const region=project.region(rawBounds),r=intersection(region,{x:0,y:0,w:this.surface.w,h:this.surface.h})||{x:0,y:0,w:0,h:0};
-   const tile=old&&old.tile.w===r.w&&old.tile.h===r.h?old.tile:new Canvas(r.w,r.h);tile.clear([0,0,0,0]);
+   const tile=old&&old.tile.w===r.w&&old.tile.h===r.h?old.tile:this.take(r.w,r.h);if(old&&tile!==old.tile)this.give(old.tile);tile.clear([0,0,0,0]);
    let columns,rows;
    if(old&&old.geometry===geometry){columns=old.columns;rows=old.rows;}
    else{
@@ -71,12 +80,12 @@ class RetainedScene{
   // A painter that can draw on the cleared tile does so; otherwise its own canvas is copied in.
   if(painter.into&&image&&image.w===painter.W&&image.h===painter.H)painter.into(image,state);else{const im=painter.draw(state);c.blit(im,0,0);}},r);}
  finish(){
-  this.nodes.forEach((n,id)=>{if(!this.seen.has(id)){this.changed.push(n.r);this.nodes.delete(id);}});
+  this.nodes.forEach((n,id)=>{if(!this.seen.has(id)){this.changed.push(n.r);this.nodes.delete(id);this.give(n.image);this.give(n.tile);}});
   const regions=[];this.changed.forEach(r=>{if(!r.w||!r.h)return;let current=Object.assign({},r),again=true;while(again){again=false;for(let i=regions.length-1;i>=0;i--)if(intersection(current,regions[i])){const b=regions.splice(i,1)[0],x=Math.min(current.x,b.x),y=Math.min(current.y,b.y);current={x,y,w:Math.max(current.x+current.w,b.x+b.w)-x,h:Math.max(current.y+current.h,b.y+b.h)-y};again=true;}}regions.push(current);});
   regions.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)this.surface.d.fill(0,(y*this.surface.w+r.x)*4,(y*this.surface.w+r.x+r.w)*4);this.order.forEach(n=>blend(this.surface,n.tile,n.r,r));this.metrics.clearedPixels+=r.w*r.h;});
   if(regions.length)this.metrics.composites++;return this.surface;
  }
  stats(){let bytes=this.surface?this.surface.d.length:0;this.nodes.forEach(n=>{bytes+=n.image.d.length+n.tile.d.length+n.columns.byteLength+n.rows.byteLength;});return Object.assign({nodes:this.nodes.size,bytes},this.metrics);}
- reset(){this.nodes.clear();this.surface=null;}
+ reset(){this.nodes.clear();this.surface=null;this.pool.clear();this.poolBytes=0;}
 }
 module.exports={RetainedScene};

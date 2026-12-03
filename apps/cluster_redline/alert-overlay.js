@@ -17,7 +17,7 @@ class AlertOverlay{
    if(!ref)return this.state;
    l=this.layer={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,key:null,visible:false};
   }
-  if(l.key!==key){const im=draw.drawSized(value,r.w,r.h),px=Buffer.alloc(r.w*r.h*4);
+  if(l.key!==key){const im=draw.drawSized(value,r.w,r.h),px=l.px&&l.px.length===r.w*r.h*4?l.px.fill(0):(l.px=Buffer.alloc(r.w*r.h*4));   // (1.5.11) the pixels reused
    // drawSized may round one pixel short: copy row by row into the layer's exact size
    for(let y=0;y<Math.min(r.h,im.h);y++)Buffer.from(im.d.buffer,im.d.byteOffset+y*im.w*4,Math.min(r.w,im.w)*4).copy(px,y*r.w*4);
    this.client.pixels(l.ref,null,px);l.key=key;}
