@@ -11,6 +11,7 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
  const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},setMany:o=>Object.assign(v,o)};const p=new SettingsPage(st,()=>{},'t');p.selectTab(4);return {p,v};}
 {const {p,v}=page();
  p.favAction(1,1);assert.strictEqual(v.hudDesign,'rl-aux','shown at once');assert.strictEqual(v.shiftRpm,6000);const pv=D.layoutPreview(settings(v));assert(pv&&pv.display==='hud','on the HUD: '+v.layoutPreview);
+ assert.strictEqual(pv.mode,'on','(1.5.8) the features switched on show with samples (weather at its place)');assert(D.previewShows(pv,true,()=>false)&&!D.previewShows(pv,false,()=>false));
  p.favAction(2,1);assert.strictEqual(v.hudDesign,'rl-gg','another favourite shown');
  p.back();assert.strictEqual(v.hudDesign,'rl-standard','Back: the settings before');assert.strictEqual(v.shiftRpm,5000);assert.strictEqual(v.layoutPreview,'');}
 {const {p,v}=page();p.focus=1;p.activate();assert.strictEqual(v.hudDesign,'rl-aux');p.activate();assert.strictEqual(v.hudDesign,'rl-aux','the second press keeps it');assert.strictEqual(v.layoutPreview,'');
