@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.3', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.4', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -270,6 +270,7 @@ function syncProbe(on) {
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
 }
 // probe.txt for the QR page: the running probe's, else the last one's
+// 0.13.4: the app's log: the files found, how the app ended each time, the last lines
 // 0.13.3: the app's own log (crashes, errors) in probe.txt (memory.js appLog)
 // 0.13.2: the app's memory for probe.txt (memory.js)
 // 0.13.1: the explore also reads the brake lamps and the stability control (explore.js, value check)

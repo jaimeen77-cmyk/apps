@@ -58,18 +58,27 @@ function tail(file) {
         fs.readSync(fd, b, 0, n, st.size - n); return b.toString('utf8'); } catch (e) { return ''; } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
 }
 function appLog(dir) {
-    const out = ['## the app\'s own log (helper 0.13.3: crashes in full, the last errors and warnings)'];
+    const out = ['## the app\'s own log (helper 0.13.4: the files, how the app ended each time, crashes in full, errors and warnings, the last lines)'];
     if (!dir) { out.push('the app\'s folder is not known yet (QR log collection on)', ''); return out.join('\n') + '\n'; }
-    const lines = [].concat.apply([], LOGS.map((n) => tail(require('path').join(dir, n)).split('\n'))).filter((l) => l.length);
-    const fatal = [], issues = [];
+    const P = require('path'), found = [];
+    const lines = [].concat.apply([], LOGS.map((n) => { const f = P.join(dir, n); let st = null; try { st = fs.statSync(f); } catch (e) {}
+        if (st) found.push(n + ' ' + Math.round(st.size / 1024) + ' KB, written ' + new Date(st.mtimeMs || st.mtime).toISOString().slice(0, 19));
+        return tail(f).split('\n'); })).filter((l) => l.length);
+    out.push('files: ' + (found.length ? found.join(' · ') : 'none found in ' + dir));
+    const fatal = [], ends = [], issues = [];
     for (let i = 0; i < lines.length; i++) {
-        if (/^\S+ FATAL /.test(lines[i])) { const block = [lines[i]]; while (i + 1 < lines.length && !STAMP.test(lines[i + 1]) && block.length < 25) block.push(lines[++i]); fatal.push(block); }
-        else if (/^\S+ (ERROR|WARN) /.test(lines[i])) issues.push(lines[i].slice(0, 300));
+        const l = lines[i];
+        if (/^\S+ FATAL /.test(l)) { const block = [l]; while (i + 1 < lines.length && !STAMP.test(lines[i + 1]) && block.length < 25) block.push(lines[++i]); fatal.push(block); continue; }
+        if (/exit code|shutdown|signal SIG|start(ed|ing)|safe boot|event loop blocked/i.test(l)) ends.push(l.slice(0, 300));
+        if (/^\S+ (SDK_)?(ERROR|WARN) /.test(l)) issues.push(l.slice(0, 300));
     }
-    out.push('crashes (FATAL): ' + (fatal.length ? fatal.length + ', the last three:' : 'none in the log'));
+    out.push('starts, ends, signals, blocked moments (the last 30):' + (ends.length ? '' : ' none'));
+    ends.slice(-30).forEach((l) => out.push('  ' + l));
+    out.push('crashes (FATAL): ' + (fatal.length ? fatal.length + ', the last three:' : 'none'));
     fatal.slice(-3).forEach((b) => b.forEach((l, k) => out.push((k ? '    ' : '  ') + l.slice(0, 400))));
     out.push('errors / warnings, the last 30:' + (issues.length ? '' : ' none'));
     issues.slice(-30).forEach((l) => out.push('  ' + l));
+    out.push('the last 25 lines:'); lines.slice(-25).forEach((l) => out.push('  ' + l.slice(0, 300)));
     return out.join('\n') + '\n\n';
 }
 module.exports = { MemoryLog, STEP_MS, KEEP, procKb, appLog };
