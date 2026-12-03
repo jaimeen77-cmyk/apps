@@ -3,7 +3,7 @@ const METRICS=['boost','torque','power','gforce','outside','oil','coolant','gear
 // The clock is a gauge-only item (it has no text-mode form).
 const GAUGE_ONLY=['clock'];
 // HUD designs: Cluster Redline's own face, or a Redline app layout (redline-hud.js).
-const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-aux','rl-car','rl-mypic'];
+const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-car','rl-mypic'];
 // The HUD offers every layout but the cluster-only ones.
 const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>d!=='rl-sportdial'&&d!=='rl-classic'&&d!=='rl-tyres'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic');
 const LABELS={boost:'Boost',torque:'Torque',power:'Power*',gforce:'G-force',outside:'Outside temperature',oil:'Oil temperature',coolant:'Coolant temperature',gearbox:'Gearbox oil temperature',batteryCharge:'12 V battery charge',batteryVoltage:'Battery voltage',economy:'Average fuel economy',avgSpeed:'Average speed',tripTime:'Driving time',clock:'Clock'};
@@ -12,11 +12,9 @@ const PART_LABELS=['RPM gauge','Gear','RPM alert','Auxiliary left','Auxiliary ri
 const LEGACY_PARTS=['Aux'];
 // The Redline app layouts' elements (redline-hud.js), on the HUD and the cluster. Kept in the saved settings like hudDesign,
 // outside app.json, so the Store's settings templates stay valid.
-const RL_PARTS=['RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];
+const RL_PARTS=['RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];
 const NAV_PARTS=[{key:'Direction',label:'Direction',prefix:'hudNav',scale:'navUniformScale',w:240,h:112},{key:'Text',label:'Text',prefix:'hudText',scale:'hudTextScale',w:240,h:48},{key:'Lanes',label:'Lane guidance',prefix:'hudLanes',scale:'hudLanesScale',w:240,h:72},
- // the turn after the next one (1.3.43, its own part; until then drawn inside Direction): placed from Direction's own
- // place, so it follows Direction, then moved and sized on its own
- {key:'Then',label:'Next turn',prefix:'hudThen',scale:'hudThenScale',w:132,h:44}];
+];   // (1.4.6) Next turn (1.3.43) taken out: the phones never sent the turn after the next one
 const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:180,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
 NAV_PARTS.forEach(p=>{defaults[p.prefix+'Hidden']=false;});
 // Navigation colours: the arrow (navColor, also the recommended lanes) and the text (navTextColor: distance, road and
@@ -27,12 +25,12 @@ const NAV_COLOR_NAMES=['orange','green','blue','white','lime'];
 // Moved and sized in the NAV tab's Position / size with the navigation parts, but drawn on an overlay of their
 // own (alert-overlay.js), so NAV_PARTS (the navigation picture) is unchanged.
 const ALERT_MODES=['off','speed','school','camera','all'];
-const ALERT_PART={key:'CarAlert',label:'Vehicle alerts',prefix:'hudCarAlert',scale:'hudCarAlertScale',w:330,h:150};
+const ALERT_PART={key:'CarAlert',label:'Vehicle alerts',prefix:'hudCarAlert',scale:'hudCarAlertScale',w:460,h:150};   // (1.4.17: wider, the badge's words larger)
 const NAV_LAYOUT_PARTS=NAV_PARTS.concat([ALERT_PART]);
 // The door-open warning's picture (door-alert.js): placed by its own rectangle like the turn signals, in the middle
 // of the HUD below the RPM face by default; moved and sized in Basic → Door-open warning → Position / size.
 const DOOR_PARTS=[{key:'Door',label:'Door-open warning',prefix:'hudDoor',scale:'hudDoorScale',w:120,h:150}];
-function doorRect(cfg){const s=(cfg.hudDoorScale||75)/100,w=Math.round(120*s),h=Math.round(150*s);return {x:Math.round((800-w)/2+(cfg.hudDoorOffsetX||0)),y:Math.round(286+(cfg.hudDoorOffsetY||0)),w,h};}
+function doorRect(cfg){const s=(cfg.hudDoorScale||75)/100,w=Math.round(120*s),h=Math.round(150*s);return grown(cfg,'hudDoor',{x:Math.round((800-w)/2+(cfg.hudDoorOffsetX||0)),y:Math.round(267+(cfg.hudDoorOffsetY||0)),w,h});}
 // The blind spot signs (blind-spot-overlay.js): their own place and size, not the turn arrows' (1.3.24). By default each
 // sits under the default place of its side's turn arrow; moved and sized in HUD turn signals → Position / size, next to the arrows.
 const BLIND_PARTS=[{key:'Blind',label:'Both blind spot signs',prefix:'hudTurnBlind',scale:'hudTurnBlindScale'},{key:'BlindLeft',label:'Left blind spot sign',prefix:'hudTurnBlindLeft',scale:'hudTurnBlindScale'},{key:'BlindRight',label:'Right blind spot sign',prefix:'hudTurnBlindRight',scale:'hudTurnBlindScale'}];
@@ -44,24 +42,50 @@ Object.assign(defaults,{greetHello:'on',greetBye:'on'});
 // (+ closing speed); placed by its own rectangle, between the turn arrows under the RPM face by default.
 const HEADWAY_PARTS=[{key:'Headway',label:'Lead-car headway',prefix:'hudHeadway',scale:'hudHeadwayScale',w:112,h:60}];
 // Lane lines (lane-lines.js, 1.3.77): just above the headway badge, at its size
-function laneRect(cfg){const h0=headwayRect(cfg),s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(84*s);return {x:Math.max(0,Math.min(800-w,Math.round(h0.x+(h0.w-w)/2))),y:Math.max(0,h0.y-h-4),w,h};}
-function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return {x:Math.max(0,Math.min(800-w,Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)))),y:Math.max(0,Math.min(480-h,Math.round(238+(cfg.hudHeadwayOffsetY||0)))),w,h};}
+// (1.4.46) wider with the lanes beside ours (hudLaneSides), round the same middle
+function laneRect(cfg){const h0=headwayRect(cfg),s=(cfg.hudHeadwayScale||100)/100,w=Math.round((cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on'?200:112)*s),h=Math.round(84*s),sy=(cfg.hudHeadwayScaleY||100)/100;return grown(cfg,'hudHeadway',{x:Math.round(h0.x+(h0.w-w)/2),y:Math.round(h0.y-h*sy-4+(h*sy-h)/2),w,h});}
+function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(112*s),h=Math.round(60*s);return grown(cfg,'hudHeadway',{x:Math.round((800-w)/2+(cfg.hudHeadwayOffsetX||0)),y:Math.round(238+(cfg.hudHeadwayOffsetY||0)),w,h});}
 // (1.3.105) the 0-100 screen (launch-timer.js, launch-draw.js): speed, acceleration in g with its bar, the 0-100 km/h
 // time; HUD lamps → 0-100 screen, moved and sized in its Position / size. 240 x 160 at 100 %, centred above the
 // lead-car headway's place by default.
+// (1.4.1) the traffic light (traffic-light.js, light-draw.js): under the lead-car headway's place by default, as wide;
+// on by default, with the green light alert (hudLightGo)
+// (1.4.1, the user's photo) where the stock HUD draws the cruise control (ACC: the car ahead, the gap): the middle, where
+// the lane picture and the headway are by default. While the ACC shows, a HUD lamp over it gives it its place.
+const ACC_AREA={x:344,y:145,w:112,h:155};
+// (1.4.8, the user) the stock ACC's place set by the user (HUD position / size → HUD features → Stock ACC area), 1.4.1's
+// place by default; while the ACC shows (and HUD · ACC give way is on), a HUD part over it is hidden
+const ACC_PARTS=[{key:'Acc',label:'Stock ACC area',prefix:'hudAcc',scale:'hudAccScale',w:112,h:155}];
+function accRect(cfg){const s=(cfg.hudAccScale||100)/100,w=Math.round(112*s),h=Math.round(155*s);return grown(cfg,'hudAcc',{x:Math.round((800-w)/2+(cfg.hudAccOffsetX||0)),y:Math.round(145+(cfg.hudAccOffsetY||0)),w,h});}
+Object.assign(defaults,{hudAccOffsetX:0,hudAccOffsetY:0,hudAccScale:100});
+function overlaps(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;}
+Object.assign(defaults,{hudYieldAcc:'on'});
+const LIGHT_PARTS=[{key:'Light',label:'Traffic light',prefix:'hudLight',scale:'hudLightScale',w:112,h:66}];
+function lightRect(cfg){const s=(cfg.hudLightScale||100)/100,w=Math.round(112*s),h=Math.round(66*s);return grown(cfg,'hudLight',{x:Math.round((800-w)/2+(cfg.hudLightOffsetX||0)),y:Math.round(304+(cfg.hudLightOffsetY||0)),w,h});}
+Object.assign(defaults,{hudTrafficLight:'on',hudLightGo:'on',hudLightOffsetX:0,hudLightOffsetY:0,hudLightScale:100,hudLightHidden:false});
+// (1.4.32) the weather badge (weather-draw.js): off by default (it needs the lead-car helper 0.11.2), 'always' or 'change';
+// right of the traffic light, its bottom on the light's
+const WEATHER_PARTS=[{key:'Weather',label:'Weather',prefix:'hudWeather',scale:'hudWeatherScale',w:150,h:40}];
+function weatherRect(cfg){const s=(cfg.hudWeatherScale||100)/100,w=Math.round(150*s),h=Math.round(40*s);return grown(cfg,'hudWeather',{x:Math.round(468+(cfg.hudWeatherOffsetX||0)),y:Math.round(330+(cfg.hudWeatherOffsetY||0)),w,h});}
+Object.assign(defaults,{hudWeather:'off',hudWeatherOffsetX:0,hudWeatherOffsetY:0,hudWeatherScale:100,hudWeatherHidden:false});
+// (1.4.45, the user) the parking radar (pdc-radar.js, pdc-draw.js): in the middle of what the windscreen shows (HUD_VIEW,
+// its centre 400, 240) by default, 240 x 264 at 100 %; off by default, as the other new HUD features. While it shows, the HUD parts under it are hidden.
+const PDC_PARTS=[{key:'Pdc',label:'Parking radar',prefix:'hudPdc',scale:'hudPdcScale',w:240,h:264}];
+function pdcRect(cfg){const s=(cfg.hudPdcScale||100)/100,w=Math.round(240*s),h=Math.round(264*s);return grown(cfg,'hudPdc',{x:Math.round(400-w/2+(cfg.hudPdcOffsetX||0)),y:Math.round(240-h/2+(cfg.hudPdcOffsetY||0)),w,h});}
+Object.assign(defaults,{hudPdc:'off',hudPdcOffsetX:0,hudPdcOffsetY:0,hudPdcScale:100,hudPdcHidden:false});
 const LAUNCH_PARTS=[{key:'Launch',label:'0-100 screen',prefix:'hudLaunch',scale:'hudLaunchScale',w:240,h:160}];
-function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return {x:Math.max(0,Math.min(800-w,Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)))),y:Math.max(0,Math.min(480-h,Math.round(100+(cfg.hudLaunchOffsetY||0)))),w,h};}
+function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return grown(cfg,'hudLaunch',{x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(100+(cfg.hudLaunchOffsetY||0)),w,h});}
 Object.assign(defaults,{hudLaunch:'off',hudLaunchOffsetX:0,hudLaunchOffsetY:0,hudLaunchScale:100,hudLaunchHidden:false,launchBest:0,launchRuns:'[]'});
 Object.assign(defaults,{hudHeadway:'off',hudHeadwayCorrection:-2,hudHeadwayOffsetX:0,hudHeadwayOffsetY:0,hudHeadwayScale:100,hudHeadwayHidden:false,hudHeadwayDepart:'quick'});
 // Following the BC button (bc-follow.js, 1.3.40): on / off, the head unit's list (ID7 / ID8), each page's setup (JSON),
 // where the next drive starts (the page reached last / the first page); bcIndex: the page in step now; bcCluster: what
 // it asks of the cluster ('redline' shows it in every mode, 'yield' steps it aside for Waze / the stock map, '' leaves
 // the drive mode rules). bcIndex and bcCluster are the car's state, not a favourite's or a driver's.
-Object.assign(defaults,{hudModeSetup:'',clusterModeSetup:'',bcFollow:'off',bcHmi:'ID7',bcPages:'',bcHudPages:'',bcStart:'last',bcIndex:0,bcCluster:''});
+Object.assign(defaults,{hudModeSetup:'',clusterModeSetup:'',bcFollow:'off',bcHmi:'ID7',bcPages:'',bcHudPages:'',bcStart:'last',bcIndex:0,bcCluster:'',bcCommon:''});
 // HUD navigation: the turn after the next one under the arrow when it follows close behind (1.3.35)
-Object.assign(defaults,{myPicIds:'',hudNavThen:'on',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneSurface:'dark',hudLaneSensitivity:'low',navShare:'off',navProbeReset95:false});
+Object.assign(defaults,{myPicIds:'',hudNavThen:'off',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneSurface:'dark',hudLaneSides:'off',hudLaneSensitivity:'5',navShare:'off',navProbeReset95:false});
 Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoorHidden:false});
-Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-260,hudCarAlertOffsetY:30,hudCarAlertScale:70,hudCarAlertHidden:false});
+Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertScale:50,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});
  PARTS.concat(LEGACY_PARTS).forEach(p=>{defaults[d+p+'OffsetX']=0;defaults[d+p+'OffsetY']=d==='cluster'&&/^Aux(Left|Right)$/.test(p)?50:0;defaults[d+p+'WidthScale']=100;defaults[d+p+'HeightScale']=100;defaults[d+p+'Hidden']=false;});
@@ -72,7 +96,7 @@ Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'whi
 function carMeterFaces(cfg){return ['cluster','hud'].filter(d=>cfg[d+'Design']==='rl-car'&&!cfg[d+'RlCarPicHidden']&&!cfg[d+'RpmGaugeHidden']);}
 function partsFor(display,cfg){
  // A Redline app layout: the RPM gauge part moves and sizes it whole, then each of its elements on its own.
- if(cfg[display+'Design']&&cfg[display+'Design']!=='own'){const RL=require('./redline-hud');const order=['RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];return [{key:'RpmGauge',label:'Whole layout',uniform:true}].concat(RL.elements(cfg,display).sort((x,y)=>order.indexOf(x.key)-order.indexOf(y.key)).map(e=>({key:e.key,label:RL.LABELS[e.key],uniform:true})));}
+ if(cfg[display+'Design']&&cfg[display+'Design']!=='own'){const RL=require('./redline-hud');const order=['RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];return [{key:'RpmGauge',label:'Whole layout',uniform:true}].concat(RL.elements(cfg,display).sort((x,y)=>order.indexOf(x.key)-order.indexOf(y.key)).map(e=>({key:e.key,label:RL.LABELS[e.key]})));}
  const keys=display==='hud'?['RpmGauge','Gear'].concat(cfg.hudAlertStyle==='circle'?[]:['Alert'],['AuxLeft','AuxRight','RpmValue','Mark']):['RpmGauge','Gear','Alert','AuxLeft','AuxRight','RpmValue','MarkTop','MarkBottom'];
  return keys.map(key=>({key,label:display==='hud'&&key==='Gear'&&cfg.hudAlertStyle==='circle'?'Gear + circle alert':PART_LABELS[PARTS.indexOf(key)]}));
 }
@@ -96,7 +120,11 @@ function normalize(raw,out){
   ['Mark','MarkTop','MarkBottom'].forEach(p=>['Hidden','LineHidden'].forEach(s=>{out[d+p+s]=raw[d+p+s]===true;}));
  });
  // Redline layout elements size uniformly (text can't stretch): height follows width.
- ['hud','cluster'].forEach(d=>RL_PARTS.forEach(p=>{const k=d+p;out[k+'Hidden']=p==='RlMark'?raw[k+'Hidden']!==false:raw[k+'Hidden']===true;['OffsetX','OffsetY'].forEach(s=>{const v=raw[k+s];if(typeof v==='number'&&isFinite(v))out[k+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});const v=raw[k+'WidthScale'];if(typeof v==='number'&&isFinite(v))out[k+'WidthScale']=Math.max(20,Math.min(200,Math.round(v/5)*5));out[k+'HeightScale']=out[k+'WidthScale'];}));
+ ['hud','cluster'].forEach(d=>RL_PARTS.forEach(p=>{const k=d+p;out[k+'Hidden']=p==='RlMark'?raw[k+'Hidden']!==false:raw[k+'Hidden']===true;['OffsetX','OffsetY'].forEach(s=>{const v=raw[k+s];if(typeof v==='number'&&isFinite(v))out[k+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});const v=raw[k+'WidthScale'];if(typeof v==='number'&&isFinite(v))out[k+'WidthScale']=Math.max(20,Math.min(200,Math.round(v/5)*5));
+  // (1.4.13, the user: width and height on the HUD as on the cluster) an element's height its own; until set, its width
+  const hv=raw[k+'HeightScale'];out[k+'HeightScale']=typeof hv==='number'&&isFinite(hv)?Math.max(20,Math.min(200,Math.round(hv/5)*5)):out[k+'WidthScale'];}));
+ // (1.4.15) the HUD features' width / height stretch
+ STRETCH.forEach(p=>['ScaleX','ScaleY'].forEach(x=>{const v=raw[p+x];out[p+x]=typeof v==='number'&&isFinite(v)?Math.max(STRETCH_LO,Math.min(STRETCH_HI,Math.round(v/5)*5)):100;}));
  ['hudText','hudLanes','hudThen'].forEach(prefix=>['OffsetX','OffsetY','Scale'].forEach(s=>{const k=prefix+s,v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=s==='Scale'?Math.max(20,Math.min(200,Math.round(v/5)*5)):Math.max(-1000,Math.min(1000,Math.round(v)));}));
  NAV_PARTS.forEach(p=>{out[p.prefix+'Hidden']=raw[p.prefix+'Hidden']===true;});
  if(typeof raw.hudAuxTextOffsetY==='number'&&isFinite(raw.hudAuxTextOffsetY))out.hudAuxTextOffsetY=Math.max(-1000,Math.min(1000,raw.hudAuxTextOffsetY));
@@ -111,15 +139,15 @@ function normalize(raw,out){
  out.hudTurnBlindSpot=raw.hudTurnBlindSpot==='on'?'on':'off';out.hudTurnSignals=raw.hudTurnSignals==='on'?'on':'off';out.hudTurnStyle=TURN_STYLES.includes(raw.hudTurnStyle)?raw.hudTurnStyle:'arrow';out.hudTurnColor=Object.prototype.hasOwnProperty.call(TURN_COLORS,raw.hudTurnColor)?raw.hudTurnColor:'green';
  TURN_PARTS.forEach(p=>{['OffsetX','OffsetY'].forEach(s=>{const v=raw[p.prefix+s];if(typeof v==='number'&&isFinite(v))out[p.prefix+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});out[p.prefix+'Hidden']=raw[p.prefix+'Hidden']===true;});
  if(typeof raw.hudTurnScale==='number'&&isFinite(raw.hudTurnScale))out.hudTurnScale=Math.max(20,Math.min(300,Math.round(raw.hudTurnScale/5)*5));
- out.hudModeSetup=typeof raw.hudModeSetup==='string'?raw.hudModeSetup:'';out.clusterModeSetup=typeof raw.clusterModeSetup==='string'?raw.clusterModeSetup:'';out.bcFollow=raw.bcFollow==='on'?'on':'off';out.bcHmi=raw.bcHmi==='ID8'?'ID8':'ID7';out.bcPages=typeof raw.bcPages==='string'?raw.bcPages:'';out.bcHudPages=typeof raw.bcHudPages==='string'?raw.bcHudPages:'';out.bcStart=raw.bcStart==='first'?'first':'last';
+ out.hudModeSetup=typeof raw.hudModeSetup==='string'?raw.hudModeSetup:'';out.clusterModeSetup=typeof raw.clusterModeSetup==='string'?raw.clusterModeSetup:'';out.bcFollow=raw.bcFollow==='on'?'on':'off';out.bcHmi=raw.bcHmi==='ID8'?'ID8':'ID7';out.bcCommon=typeof raw.bcCommon==='string'?raw.bcCommon:'';out.bcPages=typeof raw.bcPages==='string'?raw.bcPages:'';out.bcHudPages=typeof raw.bcHudPages==='string'?raw.bcHudPages:'';out.bcStart=raw.bcStart==='first'?'first':'last';
  out.bcIndex=Number.isInteger(raw.bcIndex)&&raw.bcIndex>=0&&raw.bcIndex<20?raw.bcIndex:0;out.bcCluster=raw.bcCluster==='redline'||raw.bcCluster==='yield'?raw.bcCluster:'';
- out.hudNavThen=raw.hudNavThen==='off'?'off':'on';out.navProbeLog=raw.navProbeLog==='on'?'on':'off';out.positionCheck=raw.positionCheck==='on'?'on':'off';out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLines==='on'?'on':'off';out.hudLaneSurface=raw.hudLaneSurface==='green'?'green':'dark';out.hudLaneSensitivity=raw.hudLaneSensitivity==='off'||raw.hudLaneSensitivity==='normal'?raw.hudLaneSensitivity:'low';out.navShare=raw.navShare==='on'?'on':'off';out.navProbeReset95=raw.navProbeReset95===true;out.myPicIds=typeof raw.myPicIds==='string'&&raw.myPicIds.length<2000?raw.myPicIds:'';out.hudHeadway=['simple','detail'].indexOf(raw.hudHeadway)>=0?raw.hudHeadway:'off';out.hudHeadwayHidden=raw.hudHeadwayHidden===true;
+ out.hudNavThen='off';out.navProbeLog=raw.navProbeLog==='on'?'on':'off';out.positionCheck=raw.positionCheck==='on'?'on':'off';out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLines==='on'?'on':'off';out.hudLaneSurface=raw.hudLaneSurface==='green'?'green':'dark';out.hudLaneSides=raw.hudLaneSides==='on'?'on':'off';out.hudLaneSensitivity=(v=>['off','1','5','10'].includes(v)?v:v==='normal'?'10':'5')(String(raw.hudLaneSensitivity));out.navShare=raw.navShare==='on'?'on':'off';out.navProbeReset95=raw.navProbeReset95===true;out.myPicIds=typeof raw.myPicIds==='string'&&raw.myPicIds.length<2000?raw.myPicIds:'';out.hudHeadway=['simple','detail'].indexOf(raw.hudHeadway)>=0?raw.hudHeadway:'off';out.hudHeadwayHidden=raw.hudHeadwayHidden===true;
  // the distance correction (1.3.91, issue appsKOR#5): the car measures from its sensor behind the windscreen, not from
  // the bumper; 0 to -3 m in 0.5 m steps, -2 m by default
  out.hudHeadwayDepart=['off','faster','quick','relaxed'].includes(raw.hudHeadwayDepart)?raw.hudHeadwayDepart:'quick';   // the moving-off alert's speed (1.3.106)
  {const v=raw.hudHeadwayCorrection;out.hudHeadwayCorrection=typeof v==='number'&&isFinite(v)?Math.max(-3,Math.min(0,Math.round(v*2)/2)):-2;}
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudHeadway'+s];if(typeof v==='number'&&isFinite(v))out['hudHeadway'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
- if(typeof raw.hudHeadwayScale==='number'&&isFinite(raw.hudHeadwayScale))out.hudHeadwayScale=Math.max(20,Math.min(200,Math.round(raw.hudHeadwayScale/5)*5));out.hudLaunch=raw.hudLaunch==='on'?'on':'off';['hudLaunchOffsetX','hudLaunchOffsetY'].forEach(k=>{const v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=Math.max(-1000,Math.min(1000,Math.round(v)));});if(typeof raw.hudLaunchScale==='number'&&isFinite(raw.hudLaunchScale))out.hudLaunchScale=Math.max(20,Math.min(200,Math.round(raw.hudLaunchScale/5)*5));out.launchBest=typeof raw.launchBest==='number'&&raw.launchBest>0&&raw.launchBest<60?raw.launchBest:0;out.launchRuns=typeof raw.launchRuns==='string'?raw.launchRuns:'[]';out.greetHello=raw.greetHello==='off'?'off':'on';out.greetBye=raw.greetBye==='off'?'off':'on';
+ if(typeof raw.hudHeadwayScale==='number'&&isFinite(raw.hudHeadwayScale))out.hudHeadwayScale=Math.max(20,Math.min(200,Math.round(raw.hudHeadwayScale/5)*5));out.hudLaunch=raw.hudLaunch==='on'?'on':'off';out.hudTrafficLight=raw.hudTrafficLight==='off'?'off':'on';out.hudYieldAcc=raw.hudYieldAcc==='off'?'off':'on';['hudAccOffsetX','hudAccOffsetY'].forEach(k=>{const v=raw[k];out[k]=typeof v==='number'&&isFinite(v)?Math.max(-1000,Math.min(1000,Math.round(v))):0;});out.hudAccScale=typeof raw.hudAccScale==='number'&&isFinite(raw.hudAccScale)?Math.max(20,Math.min(200,Math.round(raw.hudAccScale/5)*5)):100;out.hudLightGo=raw.hudLightGo==='off'?'off':'on';out.hudLightHidden=raw.hudLightHidden===true;out.hudWeather=['always','change'].includes(raw.hudWeather)?raw.hudWeather:'off';out.hudPdc=raw.hudPdc==='on'?'on':'off';out.hudPdcHidden=raw.hudPdcHidden===true;['hudPdcOffsetX','hudPdcOffsetY'].forEach(k=>{const v=raw[k];out[k]=typeof v==='number'&&isFinite(v)?Math.max(-1000,Math.min(1000,Math.round(v))):0;});out.hudPdcScale=typeof raw.hudPdcScale==='number'&&isFinite(raw.hudPdcScale)?Math.max(20,Math.min(200,Math.round(raw.hudPdcScale/5)*5)):100;out.hudWeatherHidden=raw.hudWeatherHidden===true;['hudWeatherOffsetX','hudWeatherOffsetY'].forEach(k=>{const v=raw[k];out[k]=typeof v==='number'&&isFinite(v)?Math.max(-1000,Math.min(1000,Math.round(v))):0;});out.hudWeatherScale=typeof raw.hudWeatherScale==='number'&&isFinite(raw.hudWeatherScale)?Math.max(20,Math.min(200,Math.round(raw.hudWeatherScale/5)*5)):100;['hudLightOffsetX','hudLightOffsetY'].forEach(k=>{const v=raw[k];out[k]=typeof v==='number'&&isFinite(v)?Math.max(-1000,Math.min(1000,Math.round(v))):0;});out.hudLightScale=typeof raw.hudLightScale==='number'&&isFinite(raw.hudLightScale)?Math.max(20,Math.min(200,Math.round(raw.hudLightScale/5)*5)):100;['hudLaunchOffsetX','hudLaunchOffsetY'].forEach(k=>{const v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=Math.max(-1000,Math.min(1000,Math.round(v)));});if(typeof raw.hudLaunchScale==='number'&&isFinite(raw.hudLaunchScale))out.hudLaunchScale=Math.max(20,Math.min(200,Math.round(raw.hudLaunchScale/5)*5));out.launchBest=typeof raw.launchBest==='number'&&raw.launchBest>0&&raw.launchBest<60?raw.launchBest:0;out.launchRuns=typeof raw.launchRuns==='string'?raw.launchRuns:'[]';out.greetHello=raw.greetHello==='off'?'off':'on';out.greetBye=raw.greetBye==='off'?'off':'on';
  out.hudDoorAlert=raw.hudDoorAlert==='off'?'off':'on';out.hudDoorHidden=raw.hudDoorHidden===true;
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudDoor'+s];if(typeof v==='number'&&isFinite(v))out['hudDoor'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
  BLIND_PARTS.forEach(p=>{['OffsetX','OffsetY'].forEach(s=>{const v=raw[p.prefix+s];if(typeof v==='number'&&isFinite(v))out[p.prefix+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});out[p.prefix+'Hidden']=raw[p.prefix+'Hidden']===true;});
@@ -130,7 +158,9 @@ function normalize(raw,out){
  out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=raw.hudCarCams==='nav'?'nav':'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudCarAlert'+s];if(typeof v==='number'&&isFinite(v))out['hudCarAlert'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
  if(typeof raw.hudCarAlertScale==='number'&&isFinite(raw.hudCarAlertScale))out.hudCarAlertScale=Math.max(20,Math.min(200,Math.round(raw.hudCarAlertScale/5)*5));
- out.layoutPreview=typeof raw.layoutPreview==='string'&&/^(hud|cluster|nav):[A-Za-z]{1,20}@[0-9]{1,15}$/.test(raw.layoutPreview)?raw.layoutPreview:'';
+ // (1.4.1 fix) also the Position / size menu's preview (no part, '~on' / '~all'): 1.3.109-1.4.0 dropped it here, so
+ // neither preview showed anything (a user's report, 2026-11-29)
+ out.layoutPreview=typeof raw.layoutPreview==='string'&&/^(hud|cluster|nav):[A-Za-z]{0,20}@[0-9]{1,15}(~(on|all))?$/.test(raw.layoutPreview)&&!/:@[0-9]+$/.test(raw.layoutPreview)?raw.layoutPreview:'';
  return out;
 }
 function metricSlots(items){if(items.length<3)return items.map((id,i)=>({id,side:i,row:0,rows:1,index:i+1}));return items.map((id,i)=>({id,side:i<2?0:1,row:i%2,rows:i<2||items.length===4?2:1,index:i+1}));}
@@ -173,7 +203,7 @@ function bcModeNow(cfg,mode,name){return modeEntry(cfg,dispOf(name||'Cluster'),m
 // (1.3.103) the HUD lamps (lead-car headway and lane lines, turn signals and blind spot, door, vehicle alerts) and the
 // navigation parts (arrow, text, then, lanes) keep their own place whatever the design, drive mode or BC page: a screen
 // or a BC page's layout never carries them (a BC page in BC mode moved the lane picture for good: the user, 1.3.102)
-const LAMP_KEY=/^(hud|cluster)(Headway|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch)(?![a-z])/;
+const LAMP_KEY=/^(hud|cluster)(Headway|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch|Light|Acc|Pdc)(?![a-z])/;
 const designKey=(k)=>!LAMP_KEY.test(k);
 function screenValues(screen,d){if(!screen)return null;const v={};v[d+'Design']=screen.design;if(screen.aux!==undefined)v[d+'AuxConfig']=screen.aux;if(screen.alert!==undefined)v[d+'AlertStyle']=screen.alert;
  Object.keys(screen.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k))v[k]=screen.layout[k];});return v;}
@@ -181,17 +211,19 @@ function screenValues(screen,d){if(!screen)return null;const v={};v[d+'Design']=
 const TURN_STYLES=['arrow','chevron3','chevron'],TURN_COLORS={green:'#2fd65a',blue:'#3d8bff',orange:'#ff9a1f'};
 const TURN_PARTS=[{key:'Turn',label:'Both turn signals',prefix:'hudTurn',scale:'hudTurnScale'},{key:'TurnLeft',label:'Left turn signal',prefix:'hudTurnLeft',scale:'hudTurnScale'},{key:'TurnRight',label:'Right turn signal',prefix:'hudTurnRight',scale:'hudTurnScale'}];
 // Default: a pair just under the default HUD design's RPM gauge (it spans x 146-559, y 93-234), centred on it.
-const TURN_BASE={w:44,h:36,gap:44,x:352,y:264};
+// (1.4.1, the user) centred on the HUD, a little wider apart: beside the headway and the traffic light, not over them
+// (they were centred on x 352: the right ones over the headway's figures); a part moved keeps its offset
+const TURN_BASE={w:44,h:36,gap:62,x:400,y:264};
 function turnRect(cfg,side){
  const s=(cfg.hudTurnScale||100)/100,w=Math.round(TURN_BASE.w*s),h=Math.round(TURN_BASE.h*s),own=side==='left'?'hudTurnLeft':'hudTurnRight';
  const cx=TURN_BASE.x+(side==='left'?-1:1)*(TURN_BASE.gap*s+w/2)+(cfg.hudTurnOffsetX||0)+(cfg[own+'OffsetX']||0),cy=TURN_BASE.y+(cfg.hudTurnOffsetY||0)+(cfg[own+'OffsetY']||0);
- return {x:Math.max(0,Math.min(800-w,Math.round(cx-w/2))),y:Math.max(0,Math.min(480-h,Math.round(cy-h/2))),w,h};
+ return grown(cfg,'hudTurn',{x:Math.round(cx-w/2),y:Math.round(cy-h/2),w,h});
 }
 /** A side's blind spot sign: under the default place of that side's turn arrow, then its own offsets and size. */
 function blindRect(cfg,side){
  const a=turnRect({},side),s=(cfg.hudTurnBlindScale||100)/100,w=Math.round(BLIND_BASE.w*s),h=Math.round(BLIND_BASE.h*s),own=side==='left'?'hudTurnBlindLeft':'hudTurnBlindRight';
  const x=a.x+a.w/2-w/2+(cfg.hudTurnBlindOffsetX||0)+(cfg[own+'OffsetX']||0),y=a.y+a.h+BLIND_BASE.gap+(cfg.hudTurnBlindOffsetY||0)+(cfg[own+'OffsetY']||0);
- return {x:Math.max(0,Math.min(800-w,Math.round(x))),y:Math.max(0,Math.min(480-h,Math.round(y))),w,h};
+ return grown(cfg,'hudTurnBlind',{x:Math.round(x),y:Math.round(y),w,h});
 }
 // The sides drawn now: lit ones, or both while a turn signal part is being moved in Position / size.
 // <<< >>> does not go dark: it fills one, two, three chevrons in turn (turnStep) while the signal is on.
@@ -206,12 +238,38 @@ function turnSides(cfg,indicator,lit,preview){
 function turnCount(cfg,step,preview){return cfg.hudTurnStyle==='chevron3'&&!preview?Math.max(1,Math.min(3,step||3)):0;}
 function navVisible(cfg,mode){const on=navAllowed(cfg,mode);return {direction:on&&!cfg.hudNavHidden,text:on&&!cfg.hudTextHidden,lanes:on&&!cfg.hudLanesHidden};}
 // Settings layout editor: the part being adjusted, honoured for two minutes after the last edit.
-function layoutPreview(cfg,now){const m=/^(hud|cluster|nav):([A-Za-z]+)@([0-9]+)$/.exec(cfg.layoutPreview||'');if(!m)return null;const at=Number(m[3]),t=typeof now==='number'?now:Date.now();return t>=at-5000&&t-at<=120000?{display:m[1]==='nav'?'hud':m[1],tab:m[1],part:m[2]}:null;}
+// (1.3.109) '~on' / '~all' after the time: the Position / size menu's preview of every screen set (on) or every screen
+// (all); the part may then be empty (the menu itself)
+function layoutPreview(cfg,now){const m=/^(hud|cluster|nav):([A-Za-z]*)@([0-9]+)(?:~(on|all))?$/.exec(cfg.layoutPreview||'');if(!m||!m[2]&&!m[4])return null;const at=Number(m[3]),t=typeof now==='number'?now:Date.now();return t>=at-5000&&t-at<=120000?{display:m[1]==='nav'?'hud':m[1],tab:m[1],part:m[2],mode:m[4]||null}:null;}
+/** (1.3.109) Whether a HUD feature is drawn as a preview: the part being moved, or the menu's preview of every screen
+ *  set (on: when that feature is switched on) or every screen (all). */
+function previewShows(pv,on,match){return !!(pv&&(match(pv.part||'')||pv.display==='hud'&&(pv.mode==='all'||pv.mode==='on'&&on)));}
 // HH:MM in the head unit's local time, or fixed UTC+9 when the system clock has no Korean time zone.
 function clockText(cfg,date){const d=date||new Date(),t=cfg.clockZone==='utc9'?new Date(d.getTime()+9*3600000):d,h=cfg.clockZone==='utc9'?t.getUTCHours():t.getHours(),m=cfg.clockZone==='utc9'?t.getUTCMinutes():t.getMinutes();return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+// (1.3.107) a part moved or enlarged stays on the HUD (800 x 480): it stops at the edge instead of going off it
+// unclamped(fn): fn's rectangles where they would be, not pulled onto the HUD (the editor's check that a larger size
+// would leave it, 1.3.109)
+let FREE=false;function unclamped(fn){FREE=true;try{return fn();}finally{FREE=false;}}
+// (1.4.3, the user's photo of the HUD grid on the car, ID7) the part of the HUD picture (800 x 480) the windscreen shows:
+// x 119-681, y 100-380, its middle (1.4.2 had it 76 / 64 px off, from a turn signal's offsets). HUD parts stay inside it.
+const HUD_VIEW={x:119,y:100,w:562,h:280};
+function onHud(r){if(FREE)return r;const V=HUD_VIEW,w=Math.min(V.w,r.w),h=Math.min(V.h,r.h);return {x:Math.max(V.x,Math.min(V.x+V.w-w,r.x)),y:Math.max(V.y,Math.min(V.y+V.h-h,r.y)),w,h};}
+// (1.4.15, the user: Whole size / Width / Height for the HUD features too) a feature's width and height each stretched
+// round its middle (<prefix>ScaleX / ScaleY, %); it is still drawn at its whole-size shape (iw x ih) and its layer stretches
+// that picture to w x h on the HUD
+const STRETCH=['hudTurn','hudTurnBlind','hudDoor','hudHeadway','hudLight','hudWeather','hudPdc','hudLaunch','hudAcc','hudNav','hudText','hudLanes','hudCarAlert'],STRETCH_LO=70,STRETCH_HI=145;
+STRETCH.forEach(p=>{defaults[p+'ScaleX']=100;defaults[p+'ScaleY']=100;});
+function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[prefix+'ScaleY']||100)/100,W=Math.max(1,Math.round(r.w*sx)),H=Math.max(1,Math.round(r.h*sy));
+ const out=onHud({x:Math.round(r.x-(W-r.w)/2),y:Math.round(r.y-(H-r.h)/2),w:W,h:H});
+ // (not listed: a rect still compares / prints as {x, y, w, h})
+ Object.defineProperty(out,'iw',{value:r.w});Object.defineProperty(out,'ih',{value:r.h});return out;}
+// (1.4.3) where the navigation parts are measured from, moved into the windscreen's view (HUD_VIEW) with their stored
+// offsets kept (the app's schema has their defaults): 25 px up, the direction and lanes 13 px left (off the right edge), the
+// road name 8 px right (off the right turn signal)
+const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Text:[8,-25],CarAlert:[50,-25]};
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
- if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return {x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h};}
- return {x:Math.round((800-w)/2+cfg[p.prefix+'OffsetX']),y:Math.round(240+cfg[p.prefix+'OffsetY']),w,h};}
+ if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
+ const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
 function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off')return [];
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own')return a.items.slice(0,4);return metricSlots(a.items).filter(s=>!cfg[display+(s.side?'AuxRight':'AuxLeft')+'Hidden']).map(s=>s.id);}
@@ -219,4 +277,4 @@ function faceVisible(cfg,d){if(cfg[d+'Design']&&cfg[d+'Design']!=='own')return !
 function faceRpmNeeded(cfg,d){return !cfg[d+'RpmGaugeHidden']||!cfg[d+'RpmValueHidden']||!cfg[d+'AlertHidden']&&(d!=='hud'||cfg.hudAlertStyle!=='circle'||!cfg.hudGearHidden)||visibleMetrics(cfg,d).includes('power');}
 // the last 10 runs (1.3.105): [{t: seconds, at: ms since 1970}], newest first
 function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.t==='number'&&r.t>0&&r.t<60&&typeof r.at==='number').slice(0,10):[];}
-module.exports={launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};

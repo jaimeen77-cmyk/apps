@@ -49,7 +49,7 @@ function fixture(apps, options) {
     assert.deepStrictEqual(parsed.skipped, []);
     const apps = ids.map((id) => parsed.components.find((c) => c.id === id));
     apps.forEach((app) => {
-        assert(app); assert.strictEqual(app.requires['cluster-render'], '0.4.0');
+        assert(app); assert.strictEqual(app.requires['cluster-render'], '0.4.2');
         assert.strictEqual(app.requires['mgu-deploy'], '0.7.17');
     });
     for (const id of ids) {

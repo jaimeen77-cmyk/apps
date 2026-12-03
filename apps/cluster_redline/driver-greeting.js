@@ -1,7 +1,7 @@
 'use strict';
 // The HUD greeting (settings per driver), when the engine starts: the worker reports the engine (RPM) each frame,
 // the settings host (driver-profiles.js, in main.js, same process) reports the driver it recognises. A start counts
-// when the engine had been off at least RESTART_MS (so auto start-stop restarts are not greeted) or is the first
+// when the engine had been off at least RESTART_MS (10 minutes) (so auto start-stop restarts are not greeted) or is the first
 // since the app started. A driver change is greeted at once only while the engine runs (1.3.30: the head unit wakes
 // when a door opens and the key's driver replaces the account it woke with; that is not a start, the engine start is). An eDrive (plug-in hybrid) car may
 // start without its engine: there the driver's recognition at the app's start is the start.
@@ -10,9 +10,11 @@
 // The greeting waits up to NAME_WAIT_MS for the driver to be recognised (the engine may start first), then shows for
 // SHOW_MS as soon as the HUD or the cluster can take it; dropped if that does not happen within WAIT_MS (1.3.28: 3
 // minutes, was 1: the renderer can come up late after the head unit wakes).
-// status() keeps what happened last (shown, a restart after a stop of 1 to 3 minutes not greeted, no display ready),
+// status() keeps what happened last (shown, a restart after a stop of 1 to 10 minutes not greeted, no display ready),
 // for the settings screen; auto start-stop restarts at the lights (under a minute) are not noted, so they do not hide it.
-const SHOW_MS=5000,WAIT_MS=180000,BYE_WAIT_MS=8000,PARK_MS=5000,NOTE_STOP_MS=60000,NAME_WAIT_MS=15000,RESTART_MS=180000,RUNNING_RPM=400;
+// (1.4.19, the user: greeted again moving off after a long red light, a goodbye now and then at the lights) a restart
+// after a stop under 10 minutes is auto start-stop (was 3), and the goodbye needs P within 2 s of the engine stopping (was 5)
+const SHOW_MS=5000,WAIT_MS=180000,BYE_WAIT_MS=8000,PARK_MS=2000,NOTE_STOP_MS=60000,NAME_WAIT_MS=15000,RESTART_MS=600000,RUNNING_RPM=400;
 const s={hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true};
 function note(what){s.last={what,wall:Date.now()};}
 const now0=t=>typeof t==='number'?t:Date.now();
@@ -28,7 +30,7 @@ function driver(name,change,now){
  if(!s.enabled)return;
  if(s.hello&&(change&&s.running||s.hybrid))queue(t);
 }
-// The goodbye (1.3.29): the engine switched off in P (or put in P within PARK_MS of stopping) is the end of the drive;
+// The goodbye (1.3.29): the engine switched off in P (or put in P within PARK_MS, 2 s, of stopping) is the end of the drive;
 // an auto start-stop stop (in D, held on the brake) is not. Shown at once, for SHOW_MS; dropped after BYE_WAIT_MS
 // (the HUD goes dark with the ignition, the cluster a little later).
 /** The engine each frame: rpm (null when unknown), whether that reading is fresh, and the gear ('P', 'D', ...). */

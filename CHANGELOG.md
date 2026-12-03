@@ -2,14 +2,564 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Cluster Redline 1.3.107 (Readouts only design; two settings fixes)
+## Cluster Redline 1.4.53 · redline-lead 0.13.0 (GIFs straight from a phone)
 
-- **New design: Readouts only** (부가정보만), on the HUD and the cluster, just before Animation in the list. The chosen auxiliary items big, without the RPM picture: up to three in a row (with their thermometer / bar in gauge mode), four two by two; hot red, cold blue. The gear small in the top corner; the RPM only as a thin bar that comes up 1,500 rpm before the shift point (flashing at it). Each part moves, sizes and hides in Position / size. Made for a user who wants the oil, coolant and gearbox oil temperatures alone.
-- Redline layouts: the coolant and gearbox oil readouts are labelled in Korean (냉각수, 미션).
-- **Fix: the headway screen's colour line ran off the right edge**: two lines now.
-- **Fix: a BC page's summary showed "Clock" (and the new readouts) in English** in the Korean edition.
-- The user guide's design lists have the new design (cluster 25, HUD 21) with pictures.
-- Tests: `redline-layouts`, `redline-layout-parts` (the new layout); `korean-ui` passes again.
+- **Cluster display setting → Animation → My GIFs → Upload from phone (QR)** (the user: upload GIFs without the GIF player). The lead-car helper's page (the QR log page's server, port 18889) gets a **My GIFs** tab: the phone uploads GIFs (several at once), sees the ones in the car with playing previews (tap for large) and which scene uses them, and deletes them. The scenes are still chosen in the car (the user: the phone only uploads, checks and deletes).
+- Only GIFs (GIF87a / GIF89a), at most 6 MB and 640 × 360 each (what My GIFs can fit), 30 files and 60 MB in all; names made safe; kept in the app's data folder `phone-gifs/` owned like that folder; links not followed. Uploads only while the car's QR screen asks (30 minutes, or until Close the page).
+- Both phone pages have **Logs / My GIFs** tabs (the user: the two QR screens stay, each going to its own page). The logs are served only while QR log collection is on; the app now always tells the helper whether to keep the page open (before, it stayed open until the connection went).
+- My GIFs lists the phone's GIFs first (`Phone · name`), even with the GIF player not running; **Apply GIFs** (was Fetch from GIF player) copies either kind. Each scene shows a small picture of the GIF it shows now.
+- Cluster Redline asks for redline-lead 0.13.0.
+
+## Cluster Redline 1.4.52 (alert sounds: pick the sound by number)
+
+- **Basic → HUD lamps → Alert sounds: `<` `>` on each warning change its sound** (the user: some sounds are not heard in some cars). Numbers only, no names; each press keeps the number at once and plays it once (standing still), so the last one shown is the warning's sound. They step through the car's sound list when it gives one, else 0-255. Listen plays it again.
+- Before, the alert sounds were fixed (only the greeting sounds could be changed).
+
+## Cluster Redline 1.4.51 · redline-lead 0.12.1 (probe.txt says what the helper reads)
+
+- **QR log collection → probe.txt starts with the helper's own subscriptions** (the user: to tell from the file alone whether the lane lines and the side lanes work on another car; the ID6.5 car's probe.txt could not say). For each: whether the car offers it, how many values came and how long ago the last one: the front camera's objects (lane lines, cut-in, side lanes, headway), the lane lines, the radar's car ahead, the traffic light camera; then the position, ACC, parking radar and turn signal (Indicators) requests. Counts and ages only, no position.
+- Cluster Redline asks for redline-lead 0.12.1, so the helper comes with the app.
+
+## Cluster Redline 1.4.50 · redline-lead 0.12.0 (the hazards on cars without the indicator fields)
+
+- **The HUD turn signals and the hazards from the light module's Indicators** on cars whose indicator fields (StatusFunctionsIndicators / 2) send the app nothing (the other user's ID6.5 5 Series with an ID7 head unit). The hazards are not on the stalk, so 1.4.48-1.4.49 could not show them.
+  - **Lead-car helper 0.12.0** reads Light.Indicators (0x5532 group 1, 0x8001; root only) while the app asks, and sends its bytes. Its second byte is the direction: 1 left, 2 right, 3 hazards, 0 off (that car's probe.txt in order, 1.4.49).
+  - The app asks for it only with HUD turn signals on while the indicator fields have sent nothing (on cars where they come, as the user's, the helper stops asking at the first turn signal).
+  - Order: the indicator fields; else the helper's Indicators; else the stalk (1.4.48). The turn signal screen's line says `from the helper` with the bytes.
+- Cluster Redline asks for redline-lead 0.12.0. Test: turn-stalk.
+
+## Cluster Redline 1.4.49 (the stalk's left and right the right way round)
+
+- **Fixed (the other user's ID6.5 5 Series): the HUD turn signal from the stalk showed the other side** (1.4.48). Its probe.txt from redline-lead 0.11.9, the changes in order, settled it: left came as the stalk's `04` then `08` with Indicators' direction byte `01`, right as `01` then `02` with `02`, a left tap as `04` then `00`, the hazards as Indicators `03` with the stalk unchanged. Now 4 / 8 left, 1 / 2 right (test: turn-stalk).
+- On that car the front camera's other weather service (BlockageAndWeatherFrontCameraMain 0xd103) is not offered either: no weather there.
+- The probe files are kept in `tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02` (probe-turns.txt, services-2.txt).
+
+## Cluster Redline 1.4.48 · redline-lead 0.11.9 (HUD turn signals from the stalk on another car; a value check for its hazards and weather)
+
+- **HUD turn signals from the stalk** (another user's ID6.5 5 Series with an ID7 head unit, services.txt and probe.txt of 2026-12-02 in `tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02`). The light module's indicator fields (StatusFunctionsIndicators / 2) never came there, but the left stalk's value (Light.IndicatorSteeringColumn, the one the BC button is read from) did, as 1, 2, 4 and 8, and it is in the apps' descriptions.
+  - While the indicator fields have sent nothing, the direction comes from the stalk's turn bits: 1 / 2 left, 4 / 8 right (to be confirmed with the probe below). A tap flashes three times as the car does (about 1.9 s), a latched stalk until it comes back. Cars whose fields come (the user's) are unchanged.
+  - The turn signal screen's line says `from the stalk` with the stalk's value. The hazard button is not on the stalk: not shown this way.
+- **Lead-car helper 0.11.9, a value check** for that car: probe.txt also subscribes the front camera's other weather service (BlockageAndWeatherFrontCameraMain 0xd103; Weather 0xd028 is not offered there) and writes the turn signal members' changes in order (time, member, bytes), so the stalk's bits and the root-only Indicators field (its second byte looks like 1 left, 2 right, 3 both) can be matched: turn left, right, then the hazards with QR log collection on.
+- Cluster Redline asks for redline-lead 0.11.9. Test: `turn-stalk`.
+
+## Cluster Redline 1.4.47 (the cluster renderer 0.4.2 or later; the HUD grid's memory given back)
+
+- **Asks for `cluster-render` 0.4.2 or later** (was 0.4.0), so the Store brings a newer renderer from its default source with the app. The renderer allowed 8 layers a client before 0.4.2 (a 9th refused with "too many layers"); from 0.4.2 64 a client, 96 in all (checked in the default source's renderer 0.8.20, `compositor.h` and `PROTOCOL.md`). Cluster Redline can hold up to about 20 (the HUD and the cluster, the greetings, My GIF, 13 HUD overlays with both turn signal and blind spot sides), and everyday use reached 7-9 with the lane lines on: with 0.4.0-0.4.1 a picture shown later (the HUD grid, for one) could fail to show.
+- **The HUD grid and the stock ACC area's dashed box give their layer back when they close** (they were kept, hidden, until the app restarted). The grid is 800 × 480, about 1.5 MB of the pixel memory (16 MB) every app's pictures share. The other HUD overlays keep theirs while hidden: together about 1 MB, never drawn while hidden (no CPU), and no new layer each time they show again.
+- The user guides, the installation pages and the Store notes say 0.4.2.
+
+## Cluster Redline 1.4.46 (the lane picture's side lanes)
+
+- **New: side lanes on the lane picture** (the user; Basic → HUD lamps → Lane lines → **Off / On / Side lanes**: Side lanes is chosen once the lane lines are on, dimmed while off; pressed again it goes off; off by default).
+  - The picture gets the lanes either side of ours, with the same floor and grid (lime green too when the lane colour is lime green); it is wider (200 against 112 at 100 %) round the same middle.
+  - The road users the front camera sees in those lanes (cars, trucks, motorbikes) at their distance, in their own colours; only the car ahead in our lane has its distance.
+  - A car in the blind spot (the mirror lamps, as the blind spot signs read them) beside us at 90 % of our car's size, its shadow amber (a car there) or red (the warning, or a car there with the turn signal on that side).
+  - The blind spot sound (Alert sounds → Blind spot) also with the side lanes on, even with the HUD blind spot signs off; the Alert sounds screen says so.
+- **The lane picture's grid now reaches as far ahead as the road** (it stopped 9 m ahead), with or without the side lanes.
+- Test: `lane-sides`.
+
+## Cluster Redline 1.4.45 (the HUD parking radar; redline-lead 0.11.8)
+
+- **New: parking radar on the HUD** (the user; Basic → HUD lamps → **Parking radar**, off by default). The car from above with its parking sensors round it, as in the mock-up the user chose (2026-12-02):
+  - front and rear 8 sectors following the bumper, 4 a side from the corner (round the car's corner by the lights) to the middle; the sides 6 bars by the doors; each sector lit in the band of its distance: ≤150 cm green, ≤80 orange, ≤40 red; the nearest distance in cm under the car; the gear (R / D) at the top left.
+  - **In the HUD's middle** by default (240 × 264); moved and sized (whole, width, height) in HUD position / size → HUD features → Parking radar, or from its own screen.
+  - **While it shows, the HUD parts under it are hidden:** the Redline layout's elements and the stock design, the navigation parts, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather and 0-100.
+  - **When:** shown as soon as the car is in R; kept while going back and forth (R → D → R); ends in P, above 10 km/h for 3 s, or 5 s with nothing within 150 cm out of R (the user's numbers) (in R it then only hides, and comes back when something is near). Without R (a jam, a car close ahead) it does not show.
+- **Lead-car helper 0.11.8:** while the radar is on it reads the distances all the time (ParkDistanceInformation 0x3532 group 2: front 0x8003, rear 0x8004; FASuS 0xb50e group 1: left 0x8022, right 0x8023) and sends them to the app; the car keeps them from the app itself. Cluster Redline asks for 0.11.8.
+- The radar screen shows the sensors' values now (front / rear / left / right, cm; - for none).
+- HUD position / size → HUD features: the 17 parts in two rows (9 a row).
+- To check on the car: that the left and right halves are not swapped (one corner near a wall), and the sides' order (1 the front end).
+- Test: `pdc-radar`.
+
+## Cluster Redline 1.4.44 (CPU check after 1.4.19-1.4.43)
+
+The user: many updates since; check them and make it faster. Measured with the real worker loop (stub painters, 3 000 frames at 20 Hz on the host) and the HUD painters, against 1.4.18.
+
+- **Fix: the settings were copied and checked again five times every frame** (the outputs, then each display's controller and its policy). With 517 settings (467 in 1.4.18) each copy and check took 0.1-0.2 ms, so the loop had grown from 1.6 ms (1.4.18) to **2.0 ms a frame**. Now:
+  - settings already normalised are used as they are, not copied again (they are only read);
+  - each display's settings with its four output values (mode, target, hiding Waze, on / off) are kept while nothing changes, instead of a new 500-key copy every frame.
+  - Result: **0.33 ms a frame** (features off and on alike), about a sixth of before and lower than 1.4.18. A setting changed is still normalised in full the next frame.
+- **Checked, unchanged:** the HUD layouts draw as in 1.4.18 (function totals within a few %); heap growth the same.
+- **Fix: BC mode screens' summary showed "Clock" in English** (Korean: 애니메이션 / Clock): its auxiliary names used the kit's words, not the app's.
+- Test: `settings-cpu`.
+
+## Cluster Redline 1.4.43 · redline-lead 0.11.7 (finding the turn signal on other cars)
+
+- **Another user's G60 5 Series: no HUD turn signals.** Its turn signal screen says the light module (`de.bmw.body.Light`) is offered to the app, but no value came on `StatusFunctionsIndicators` / `StatusFunctionsIndicators2`, the fields the user's G20 sends. That car seems to send the turn signal elsewhere.
+- **0.11.7:** while the probe runs (QR log collection on), the helper also looks for it in the car's whole catalog:
+  - the light module itself, by name;
+  - any member named as a turn signal (indicator, blink, turn signal, direction indicator, hazard).
+- Those are subscribed first (a large interface only its matching members), read only. Every value that came goes into **probe.txt**, with the different ones counted. Up to 32 interfaces and 160 subscriptions now.
+- To find it: QR log collection on, the left and the right turn signal on and off a few times, then send probe.txt and services.txt. 1.4.43 asks for the helper 0.11.7 so it comes with the app (test: redline-explore).
+
+## Cluster Redline 1.4.42 · redline-lead 0.11.6 (the side distances recorded, for the cut-in warnings)
+
+- **The user: the side distances, now readable, could make the cut-in and pedestrian / cyclist warnings more accurate.** They are the parking ultrasonic sensors' side protection (FASuS `statusDistanceSideProtectionLeft` / `Right`): short range (about 1–1.5 m) and probably only at low speed. So first a value check: when do they come while driving, and do they see a car cutting in before the camera does?
+- **Helper 0.11.6:** the probe reads them. Their numbers come from the car's catalog as found on the user's car (0x8022 / 0x8023, event group 1), since the apps' FASuS descriptions do not have them. A description that has them still wins.
+- **App 1.4.42:**
+  - Each frame of the warning recording carries them: `sp: [left, right]`, 6 sectors each as sent, beside the speed `v`.
+  - The QR log screen's 주차 센서 루트 line shows them as left / right (253 / 254 as `-`).
+- 1.4.42 asks for the helper 0.11.6, so it comes with the app.
+- To check: with the warning recording on, drive in slow traffic. If a car cuts in, press **Save a miss** (tests: park-distance).
+
+## Cluster Redline 1.4.41 (alert sounds; Lane lines holds the headway and the cut-in warnings)
+
+- **Alert sounds** (Basic → HUD lamps → Alert sounds). Each warning has a sound with **On / Off / Listen**, using the car's own chimes chosen by the user:
+
+  | Warning | Sound |
+  |---|---|
+  | Pedestrian / cyclist | ASILAGONG (0) |
+  | Cut-in | ETC_FAILURE_2 (6) |
+  | Green light Go | POC (12) |
+  | Lead car moving off | POC (12) |
+  | Blind spot (red) | 29 |
+  | Door open while driving | HAD_AVAILABLE (42) |
+  | Over the lane line (red) | FBS_M (55) |
+  | Headway | 2 |
+
+  - Each sounds once as its warning starts. The door one sounds every 5 s while driving (3 km/h and more) with a door open.
+  - The headway one sounds under a 0.5 s time gap while closing in (1 km/h and more), a little stricter than its red (1.0 s at 5 km/h and more).
+  - The blind spot one goes with its red picture (a car there and the turn signal towards it, or the mirror flashing).
+  - At most one sound every 1.5 s. One held back plays when the gap is over, while its warning lasts. A sound comes only with its warning on.
+  - All are off by default. Their sounds are fixed (no − / +). The door and headway rows say when they sound.
+- **Lane lines holds more** (the user: too many items in HUD lamps).
+  - The lead-car headway (Off / Simple / Detailed, and Headway settings for its own screen) and the cut-in and pedestrian warnings (On / Off) are set inside Lane lines. HUD lamps no longer lists them.
+  - Its last row is **Lane line warning: Off / 1 cm / 5 cm / 10 cm**: the amber when that close to a line (5 cm by default). Saved settings carry over: low → 5, normal (15 cm) → 10. The red over the line comes whatever it is.
+- Tests: alert-sounds, lanes-headway, gong.
+
+## Cluster Redline 1.4.40 (sounds with the greetings)
+
+- **The user: the gong player plays.** The welcome and the goodbye each get one of the car's own sounds, as the user laid it out. **Basic → Settings per driver → Greeting sounds** shows:
+  - **Welcome greeting sound**: On / Off;
+  - its sound: − / + through the car's sounds, shown by name (e.g. SAMPLE_GONG (16)), and **Listen**;
+  - **Goodbye sound**: On / Off;
+  - its sound, the same way.
+- Each sound plays once as the greeting or the goodbye shows, also while driving off (it is the car's own chime). At most one comes every 1.5 s. Both are off by default; the sound starts at SAMPLE_GONG.
+- Listen plays the sound through the sound test (standing still). Sound test, with the car's list and requestGong's description, is now on this screen.
+- The same sounds can come with other alerts (the moving-off ones) next (test: gong).
+
+## Cluster Redline 1.4.39 (the sound test sends what the gong player takes)
+
+- **From the user's photo (1.4.38).** requestGong takes `location`, `identifier` and `handle` (UInt8), `duration` (an enum: SINGLE / INTERMITTENT), `type` and `distance…`. `type` is the sound, an enum of about 55: ASILAGONG 0, CWA 1, ETC_SUCCESS 3, SAMPLE_GONG 16, GEN 27, SAMPLE_PDC 33, ACT 35 and so on.
+- The car answered **"duration: Not a string"**: an enum is sent by its name, not its number.
+- Now enums go by name, and the sound is the enum named type, gong, sound or sample. Numbers are 0; the other enums take their lowest value (duration SINGLE).
+- − / + step through the sounds the car lists, shown with the name (e.g. "번호 16 · SAMPLE_GONG"). From the last they go round to the first (test: gong).
+
+## Cluster Redline 1.4.38 (the sound test: played when parked, all of it shown)
+
+- **From the user's photo (1.4.37):**
+  - The car offers the gong player to the app.
+  - The sound list comes (`{"listSampleNames":[{"sample":"SET1", …`).
+  - requestGong's description starts `{"id":3,"schema":{"t":"Struct","e":[{"n":"location", …`.
+- **Fixed: Play said "refused: only standing still" when parked.** Parked, the app does not read the speed, and 1.4.37 also refused when the speed was unknown. Now it refuses only while the speed says moving.
+- requestGong's description and the sound list are shown whole, over several lines (1.4.37 cut them at one line).
+- A text member of requestGong whose name has sample / set / name in it gets the first sample set's name from the list (e.g. SET1). Its `schema` part is read first (test: gong).
+
+## Cluster Redline 1.4.37 (a sound test: the car's gong player)
+
+- **The user: a sound with the welcome greeting.** Playing a sound file of our own has no safe way to the car's speakers yet (no aplay or ffmpeg on the unit; the car's audio routing is not touched). The car's service list does have its **gong player** (`de.bmw.infotainment.gp.gongplayer.IGPCommand`, 0xb028): getAllSampleSets, requestGong, stopGong.
+- Whether the app is allowed it, which sounds there are and what requestGong takes are not known yet. So this version only adds a test: **Basic → Settings per driver → Sound test**. It shows:
+  - the gong player's state (not in the software, an error, offered or not);
+  - its methods, and requestGong's description from the app's own interface config;
+  - the sound list as the car sends it (asked at start and with **List again**);
+  - a number (− / +) and **Play**: one gong, only standing still (under 1 km/h, a known speed). The number goes into requestGong's id-like member; the others are left at their first or zero value;
+  - what was sent and what came back.
+- Declared optional: a car without it builds and runs as before. The Store templates carry the interface (`tools/store-template-signals.py`).
+- Once a sound plays, it can come with the greeting (test: gong).
+
+## Cluster Redline 1.4.36 · redline-lead 0.11.5 (the side distances looked for first)
+
+- **From the user's probe.txt (0.11.3, a drive past pillars):**
+  - The park distance is in cm. The rear went 100 → 90 → 122 → 129 → 133.
+  - 253 is nothing in range, 254 is presumably while starting.
+  - Sector 4 is the middle: the left and right halves' 4 read the same 122. Sector 1 is the corner.
+- The catalog had 29 parking interfaces. The likely side ones came after the first 16 by name, so they were not subscribed:
+  - FASuS (0xb50e, which the ACC reading already gets as root): `statusDistanceSideProtectionLeft` / `Right`, `objectDataSideDriver` / `Passenger`, `statusPDCDistanceFront2` / `Rear2`;
+  - ParkingObjects (0x3014): `objectDataSideDriver` / `Passenger`.
+- 0.11.5 subscribes the side members of every match first, then the rest (of a large interface only its matching members), up to 24 interfaces and 128 subscriptions.
+- "uss" is no longer a match: it took the login (USSO) and the speech control.
+- 1.4.36 asks for the helper 0.11.5, so it comes with the app (tests: redline-explore, store).
+
+## Cluster Redline 1.4.35 (the lead-car helper 0.11.4 comes with the app)
+
+- **The user: the helper did not update with the app; it had to be updated on its own.** The Store updates a component with the app only when the installed one is older than what the app asks for. The helper went to 0.11.3 and 0.11.4, but Cluster Redline still asked for 0.11.2, so the Store left it.
+- Both Cluster Redline entries (Korean, English) now ask for redline-lead **0.11.4**, so installing or updating the app brings the helper along. From now on the app's requirement goes up with each helper release it needs (test: store).
+
+## Cluster Redline 1.4.34 · redline-lead 0.11.4 (HUD · give way to ACC on another car)
+
+- **Fixed (a user's car; HUD · give way to ACC hid the HUD parts with the ACC off).** That car sends the ACC display's bytes as `00 40 00` with the ACC off and `13 40 80` with it on. The second byte is set with the ACC off too, and the helper counted any byte not 0 as on, so the ACC looked on all the time.
+- The user's own car sends `00 00 00` off and `13 00 20` on. Now only the first and the third byte count (displayXCC's first byte, the active function), which reads both cars right.
+- The helper 0.11.4 decodes it so. The app reads the bytes itself too, so it is right with an older helper (tests: acc-yield, acc-raw).
+
+## redline-lead 0.11.3 (finding the side distances)
+
+- **The user's probe.txt (R gear, PDC beeping):** the park distance came, rear and front, 8 sectors each (e.g. rear `88 253 123 119 | 253 123 123 119`; 253 presumably nothing in range).
+- The sides did not come. `PDCFunctions` (0x300e), where the apps' catalog puts `distanceNotificationFlankProtectionLeft` / `Right`, is not offered on any instance, yet the car's own PDC shows side alarms. So the side values reach the head unit some other way.
+- 0.11.3 searches the car's whole interface catalog (`/etc/oap/someip/someip-interfaces.json`) and the apps' descriptions while the probe runs. It looks for parking interfaces: a name, or a member's name, with park / PDC / flank / obstacle / ultrasonic / sonar / surround / XView / side protection in it.
+- It subscribes their events and fields on the instances described. Read only: nothing is sent to the car.
+- **probe.txt** gets two new sections:
+  - each interface found, its members' numbers, and whether it is offered;
+  - every value that came, with how often each different value came.
+- The app is unchanged (test: redline-explore).
+
+## Cluster Redline 1.4.33 (the weather badge's temperature)
+
+- **Fixed (the user): the HUD weather badge showed no outside temperature** unless a HUD or cluster face showed it as well.
+  - 1.4.32 asked for the temperature after the app had already chosen what to subscribe, so it was never subscribed for the badge alone.
+  - It is now asked where the subscriptions are chosen (test: weather-hud).
+
+## Cluster Redline 1.4.32 (the HUD weather badge)
+
+- **HUD features → Weather** (the user: the weather as a feature, only a small box): Off (default) / Always / When it changes.
+- A small box on the HUD shows the car's weather recognition and the outside temperature: an icon, the weather (clear, rain, snow, fog, glare; rain and snow with their intensity) and the temperature.
+- When it changes: only for 8 s when it turns to rain, snow, fog or glare ("비 시작" / "Rain starts", a coloured frame). The same look shows for that moment with Always too.
+- A weather counts once it has held 3 s, so a moment's glare at a tunnel's end is not taken. Nothing shows when no value came for 15 s or the camera says unknown.
+- It comes from the lead-car helper (0.11.2), as root: the car does not give it to the app. The app's own value is taken too if a car does.
+- Right of the traffic light by default, with its own Position / size in HUD features. Hidden like the other HUD parts while the stock ACC shows over it.
+- The Weather screen shows what the camera says now (test: weather-hud).
+
+## Cluster Redline 1.4.31 (the park distance's event group fixed; the weather read) · redline-lead 0.11.2
+
+- **From the user's probe.txt (R gear, PDC beeping):**
+  - The car offers the park distance (0x3532) to root on instance 1.
+  - It never came because the helper asked for it in the wrong event group. The car's descriptions give the group as `"event": {"id": 32772, "groups": [2]}`. The helper did not know "groups" and took the id's low part instead: 4 for the rear, 3 for the front, where both are in 2.
+  - The weather got 1 that way too, which happened to be right.
+  - 0.11.2 reads "groups".
+- **PDCFunctions (0x300e)** (whether PDC is on, the sides) is not offered to root on any instance on that car. It is still asked for.
+- **The values decoded** on the QR log screen, by the layouts in the car's descriptions:
+  - front and rear: 8 gaps to a barrier, sectors 1-4 left half and 1-4 right half (255 = none, shown as -);
+  - the sides: 6 each;
+  - the weather recognition: the sight range, the weather (rain, snow, fog, glare, clear) and its intensity. The user's `ff 04 00` reads clear, sight unknown, intensity 0.
+- The gaps' unit is read from the next drive (test: park-distance).
+
+## Cluster Redline 1.4.30 (why the park distance does not come) · redline-lead 0.11.1
+
+- **From the user's car (1.4.29):** the weather recognition comes as root (400 values, `ff 04 00`), so the helper's probe works. The park distance does not come, with PDC on and beeping while reversing; the app is refused it too.
+- **probe.txt** on the QR page (and in "모두 받기") says why. It lists:
+  - the subscriptions made and whether the car offers each service on that instance;
+  - every event that came, also ones not asked for;
+  - redline-someip's lines;
+  - the car's own descriptions of the three interfaces.
+- The helper also asks for the services **on any instance**. A park distance service offered on an instance other than 1 is then subscribed there.
+- The QR log screen's 주차 센서 루트 line shows, for each service, whether the car offers it to root (test: park-distance).
+
+## Cluster Redline 1.4.29 (the park distance, read to see what it sends) · redline-lead 0.11.0
+
+- **The user: a parking radar on the HUD while reversing, the near side shown.** The car's service list has the park distance: `RearDistanceNotificationPDC2` and `FrontDistanceNotificationPDC2` of `de.bmw.dass.ParkDistanceInformation` (0x3532), the sides, left and right (`distanceNotificationFlankProtectionLeft` / `Right`, the user: the left and right too), and whether PDC is on (`statusFunctionActivePDC`), both of `de.bmw.dass.parking.PDCFunctions` (0x300e).
+- What they carry is not known yet, so this version only reads them, two ways (as the driving assistant's data needed):
+  - **The app** subscribes them (optional, park-distance.js). QR log collection has a new line, **주차 센서**: not in the software, a subscription error, nothing yet (offered or not), or the rear, front, left, right and PDC values as received. A second line shows the helper's front, left, right and PDC values.
+  - **The lead-car helper 0.11.0** reads the same fields and the weather recognition as root (probe.js), while QR log collection or the warning recording is on. Their numbers come from the car's own interface descriptions. Read only. The QR log lines show what it got after **루트:** (the bytes, or not found / nothing yet / not offered).
+  - Each frame of the warning recording carries both (`pd: [subscription, rear, front, left, right, PDC on, helper, rear hex, front hex, left hex, right hex, PDC on hex, weather hex]`).
+- To read them: the warning recording on, reverse slowly towards a wall (and pass close by a wall or pillar on each side), then **Save a miss** and send road-alerts.log by QR. The radar is drawn from those values in a later version.
+- The Store templates carry the two interfaces (`tools/store-template-signals.py`, only their manifest.json).
+
+## Cluster Redline 1.4.28 (the car's weather recognition, read to see what it sends)
+
+- **The user: weather from what the head unit already has.** The car's service list (QR log collection → services.txt) has no weather forecast for apps. It has the car's own weather recognition: `RecognitionWeather` of `de.bmw.environmentalmodel.environmentalconditions.Weather` (0xD028), presumably rain / snow / fog seen by the car's camera and sensors.
+- What it carries is not known yet, so this version only reads it:
+  - **QR log collection** has a new line, **날씨 인식**. It shows either that it is not in the car's software, a subscription error with its text, nothing yet (with whether the car offers it), or the value as received with how many different values came.
+  - Each frame of the warning recording carries it (`wx: [state, received, value]`).
+- It is optional: a car without it builds and runs as before. With the values from a dry and a rainy drive, a HUD alert or a weather readout can follow (test: weather-raw).
+- The Store templates (store/runtime, Korean and English) carry the new interface. The only change to app.json since they were made is this interface, so `tools/store-template-signals.py` (new) adds it to their manifest.json without an SDK build, refusing when anything else changed (position, store tests: the Store build).
+
+## Cluster Redline 1.4.27 (fewer wrong cut-in and pedestrian warnings)
+
+- **From the user's recorded warnings (2026-12-01; 4 cut-ins, 6 pedestrians, the warning recording's frames replayed).**
+- **Cut-in: no longer for our own lane change or turn.**
+  - In two, the other cars all moved sideways the same way at the same time.
+  - In one, the nearest lane line jumped from 2.3 to 5.1 m just before (we changed lanes).
+  - In one, the lines were steep (-8°) and then gone.
+  - A cut-in now needs a lane line seen in the last 2 s. It is not taken while the other cars' median sideways speed goes the same way (0.3 m/s and more), nor for 2 s after a line near us was steep (5° and more), moved 0.8 m within a second or was crossed.
+- **Pedestrian / cyclist: fewer wrong warnings.**
+  - The time to reach it now comes from the speed we close on it; one going along ahead of us is not in our path.
+  - It must be within 2.2 m to the side (3.0 before; people on the road's edge warned).
+  - One leaving our path (outward at 0.5 m/s and more, not back in it by then) is not warned.
+- **On those recordings:** 12 warnings become 1, a pedestrian 21 m ahead inside our lane. Also gone: something crossing 15 m ahead at about 6 m/s, too fast for a pedestrian, whose closing speed was low.
+- The synthetic real cut-in (the others steady) still warns. The 2026-11-27 / 28 recordings are not kept here and could not be replayed again (test: road-alerts).
+- **The recordings are kept now** (the user: keep them, even if the car does not): `tests/cluster_redline/fixtures/road-scenes` holds each clip's frames (speed, the camera's objects and lane lines; no position) with a label (a real warning, a wrong one, saved by hand). The new road-scenes test replays every scene on each change of the rules: 18 so far, all as labelled with 1.4.27 (8 fail with 1.4.26's rules). `tools/road-scenes-add.py` adds a new log (test: road-scenes).
+
+## Cluster Redline 1.4.26 (a larger left-turn arrow)
+
+- **HUD traffic light: the left-turn arrow larger** (the user: it works on the car; the arrow a little larger). The arrow lamp is now larger than the other three (13.5 against 10.5), and the arrow fills more of it (head and shaft about a quarter larger and thicker).
+
+## Cluster Redline 1.4.25 (the Compass shows its heading)
+
+- **Fixed (the user's bug): the Compass showed `--` while driving.** 1.4.24's QR log showed the position fine (about 5 a second, all valid) and the heading computed and steady (119° → 115° → 112°, 313° → 298° in a turn).
+  - The heading never reached the picture. The worker set it after drawing the frame, and the readouts rebuilt at the next frame's start dropped it. The layout editor's sample heading was lost the same way.
+  - It is now handed over before the frame is drawn.
+  - The test checked the heading after the frame. Since the outputs share that object it looked fine; it now records what the frame was drawn with, and fails on 1.4.24 (test: compass).
+
+## Cluster Redline 1.4.24 (the Compass's position source in the QR log)
+
+- **The user: the Compass shows `--` while driving.** The app side was checked: the helper connection and its commands work on the car (the ACC's bytes come by the same connection and command). What is left is the position itself, and the warning recording wrote no position by design.
+- Now each frame of road-alerts.log (QR log collection → Warning recording, Save a miss) carries the Compass's source while the layout is up, **without any position**: `cmp: [helper, position service, offered, received, map valid, map bytes, raw valid, raw fix, taken, invalid, none, last step m, heading]`.
+- One drive with the Compass and Save a miss tells whether the car sends no position, an invalid one, or one the compass should have taken (test: compass).
+
+## Cluster Redline 1.4.23 (the left-turn arrow on the HUD traffic light)
+
+- **The HUD traffic light shows the left-turn arrow** (the user's drives, 2026-12-01, recorded with 1.4.21's values). The front camera's arrow came as **1** with red + the green left arrow (standing, then moving off left) and with green + the left arrow, **0** with the plain green while waiting to turn left, and **4** only for a moment from another lane's light.
+  - Arrow 1, held 0.3 s, now draws the light as the Korean four-lamp light (red, yellow, ←, green), the arrow lamp lit green; it is held 1.5 s like the colour, as the junction's other lights come in between.
+  - Three lamps as before otherwise, and on cars whose camera sends 0 only (a G20 did).
+  - The 4 and the direction values are not used yet; still recorded.
+  - The arrow stays with a listed light's distance and with the green light alert off. The Traffic light screen says so (test: light-left).
+
+(the turn signal's value shown, to find it on other bodies)
+
+- **The user: the HUD turn signals show on no other body.** The turn signal screen (Basic → HUD lamps → HUD turn signals) now says what the car's light module (de.bmw.body.Light, StatusFunctionsIndicators) gives, to tell why on such a car:
+  - not in the car's software;
+  - a subscription error, with its text;
+  - nothing received yet, with whether the car offers the service;
+  - or the value as received (**값 {control:…, active:…}**, other field names as they come), with the direction read from it.
+- The lines moved to the left, clear of Back.
+- The warning recording (QR log collection → Warning recording, Save a miss) writes the turn signal's value with each frame (`tn: [read, received, value]`) (test: turn-raw).
+
+## Cluster Redline 1.4.21 (the traffic light's arrow values, to find out whether turn arrows can be read)
+
+- **The user: can left / right turn arrows be read?** The front camera's traffic light carries an arrow and a direction besides the colour; a G20 in Korea sent arrow 0 only, so 1.4.1 shows the colour alone. Now the values are shown and recorded to find out on more cars and junctions:
+  - **Traffic light screen** (Basic → HUD lamps → Traffic light): a new line **카메라 값(화살표/방향)**: the pair now, and every pair seen since the app started with how often (a moment's arrow is kept).
+  - **QR log collection → Warning recording**: each frame of road-alerts.log now carries the camera's light (`tl: [id, arrow, direction, colour, status]`) and the ACC's bytes (`acc`). It also records with the traffic light alone (the lane lines off). At a junction with a turn arrow lit, **Save a miss** writes the last 20 s; then download it by QR.
+- Correction to 1.4.18: the ACC's bytes were on the screens but not in any QR log file; they are in road-alerts.log now (test: light-raw).
+
+(a Compass layout; our car's turn signal in the lane picture)
+
+- **New layout: Compass** (the user; cluster and HUD, 25 and 21 designs). A heading tape across the top as on a fighter's HUD (north in red, the compass points every 45°, a number every 15°, fading towards the ends), the heading under an orange pointer in a box (`245° 남서` / `245° SW`) and the four readouts under it. No rpm or shift alert. Position / size has the tape, the heading and each readout as elements of their own.
+  - The heading is the GPS track: from the car's map-matched position that the lead-car helper (redline-lead) already sends for the speed cameras and traffic lights, asked for only while the layout is up (no helper update). Known once the car has moved about 12 m (`--` before); the last one dimmed while the car stands; dropped after 30 minutes. The layout editor's preview shows a sample heading before the car has moved.
+  - Korean: the compass points as 북, 북동, 동 … (English N, NE, E …) (test: compass).
+
+- **HUD lane picture: our car shows its turn signal** (the user). With the turn signal on, the car's rear lamp on that side flashes amber, with a glow out past the car's side so it reads at the HUD's size; both lamps with the hazards. It flashes with the car's own flasher (the HUD turn signals' timing) and is drawn again only on each flash. Needs the turn signal input (HUD lamps → turn signals: 깜빡이 신호 received) (test: lane-turn).
+
+## Cluster Redline 1.4.19 (the greeting and the goodbye at the lights)
+
+- **The user's report: the greeting came again moving off after a long red light, and now and then a goodbye at the lights.** A restart after the engine stopped counts as auto start-stop for **10 minutes** now (was 3): moving off after a long wait at the lights is not greeted. A door opened while the engine was off still makes the next start a greeting, and a stop of 1 to 10 minutes is noted on the Settings per driver screen ("인사 건너뜀(10분 내 재시동)").
+- **The goodbye only when the gear is P within 2 s of the engine stopping** (was 5 s): switched off in P, or D → P right after. A stop at the lights with the selector moved to P later is not a goodbye (test: driver-greeting).
+
+(the ACC's value shown, to find why it reads on with the ACC off)
+
+- **A user's report: with HUD · give way to ACC on, HUD pictures disappeared though the ACC was off.** The ACC counts as shown when any of the three bytes read from the car (FASuS displayXCC and the active function) is not 0. That was tried on one car only (00 00 00 off, 13 00 20 on); another car may send something else with the ACC off, and the parts over the stock ACC's area (headway, lane picture, traffic light, 0-100) are then hidden. The bytes are now shown beside ACC on / off: on **HUD · give way to ACC** (a new line, **지금 ACC**) and on the Cluster tab's **계기판 지금** line, and they go into the QR log. With the values from such a car (ACC off and on), the reading can be fixed for both. Until then, HUD · give way to ACC: Off keeps the pictures. Nothing else changes (test: acc-raw).
+
+(larger words on the vehicle alert and the lane picture)
+
+- **Vehicle alerts (HUD): the title ("Speed camera · Slow down") and the speed now about the size of the middle line** (the user: too small). The badge is wider (230 x 76 design, 460 x 150 at 100 %; at the default 50 % 230 x 75 on the HUD), the limit sign a little larger; its default place 50 px further right so it stays inside the HUD's view. A place set before keeps its offset.
+- **Traffic light list: the whole country's public list** (the user fetched it through the Open API with tools/traffic-lights/get-traffic-lights.py; the file download stopped at 50 000 rows): 78 653 rows, 49 516 vehicle lights, **22 344 junctions** (13 403 before). Most regions grow (Daejeon / Chungcheong 2 723 → 8 180, Gyeonggi / Incheon 3 770 → 6 708); Seoul (1 564) and Jeju (none) are what their authorities registered.
+- **Lane picture (HUD): its words much larger, close to the edges** (the user): the cut-in label shortened to 끼기 with its distance right under it, Pedestrian / Cyclist and the distance, the lead car's distance and closing speed, Moving off (about 1.6-2x).
+
+## Cluster Redline 1.4.16 (QR log collection on port 18889; redline-lead 0.10.1)
+
+- **QR log collection: the page moves to port 18889** (the user: the QR's 192.168.1.151 opened a page saying "Invalid link", the other addresses nothing). Another app on the car answered on 18885, so the helper's page never opened there and services.txt could not be fetched. The lead-car helper (**0.10.1**) now listens on **18889**; the QR, the address under it and the note say :18889. Only the address on the phone's own network opens (the others are the car's internal networks).
+- Cluster Redline asks for redline-lead 0.10.1 (the Store updates it with the app).
+
+## Cluster Redline 1.4.15 (Width / Height for the HUD features)
+
+- **HUD features: Whole size / Width / Height** (the user), as for the layouts: turn signals, blind spot signs, door-open warning, lead-car headway (and its lane picture), traffic light, 0-100 screen, stock ACC area, navigation direction / text / lanes and the vehicle alerts. Size (ticked Whole size) works as before; Width or Height stretches the feature round its middle, 70-145 %, the two at most 30 % apart. The feature is still drawn at its whole-size shape and its layer stretches it, so nothing is redrawn smaller or cut. A press that does nothing says why in red (as 1.4.13). The turn arrows share one stretch (both sides), so do the blind spot signs.
+- **QR log collection: the address can't be missed** (the user's phone opened another app's page, "Invalid link", and got no services.txt). Under the QR: the address large with its port **:18885** marked, which network it is on (car hotspot or the interface), a note that a page without :18885 in the address bar is another app's ("Invalid link"), and the direct services.txt address to type in.
+- (1.4.14 was not released: its changes come with this one.)
+
+## Cluster Redline 1.4.14 (bolder and larger letters: six cluster layouts bolder, every HUD layout 5 % larger, 14 layouts with less room and larger text, Sport HUD much larger)
+
+- **Cluster: bolder letters** (the user) on Hexagon, Classic dial, Luxury arc, Analog needle, Mode ribbon and Sport dial: each text drawn in the bold face, twice a little apart (the figures keep their own face).
+- **HUD: every layout's letters bolder and 5 % larger** (the default design with its readouts, and every Redline layout).
+- **Sport HUD layout: much larger letters** (the user: far too small; the look may change): the scale figures, the gear, the rpm, the drive mode and the readouts (labels and values) larger and re-spaced; RPM ×1000 above the bar's right end.
+- **Room used, letters larger, on 14 layouts** (the user's list), the cluster and the HUD:
+  - Calm clock: the date and the readouts larger and nearer; the rpm bar, the gear, the speed and the drive mode larger.
+  - Classic dial: the gauge tubes right beside the clock, their words on the outer side.
+  - Hexagon: the readout boxes nearer and taller, their letters larger; the rpm and the scale's 0-7 larger.
+  - Luxury arc: the scale, the rpm, the gear, the drive mode and the readouts much larger.
+  - Analog needle: the readouts nearer the dial and larger.
+  - Mode ribbon: the gear, the drive mode and the readouts larger, less room round them.
+  - G-force + RPM rings: the readouts larger, in the middle between the two circles.
+  - M shift lights: the readouts on the gear's line, left and right of it, twice as large.
+  - Retro VU meters: the row under the meters larger and nearer them.
+  - Dial (E60 M5): the readouts nearer the dial and about 40 % larger.
+  - G-G trail: the picture larger; G now, the rpm larger; this drive's highest G as three larger lines under the gear.
+  - Sport dial: the readouts' labels and values much larger.
+  - Tyres & trip: the temperatures and pressures 10 % larger; the readouts higher and larger.
+  - Navigation focus: the rpm ring, its number and "rpm" larger; the gear and the speed nearer the middle and larger.
+  - On the HUD the layouts' own enlargement of the readouts is smaller to match (M shift lights, Analog needle, rings, ribbon, Hexagon).
+- An element's measured size is kept apart for the HUD and the cluster, so the HUD's larger letters are not cut at an element's edge (G-G trail's peaks were).
+
+## Cluster Redline 1.4.13 (sizes up to 200 % with the reason when they stop, Width / Height on Redline elements, larger text on five layouts, no cluster ACC row)
+
+- **Position / size: 50-200 %** (was 50-150 %), on the HUD and the cluster; a part that would leave the HUD still stops growing.
+- **Width / Height on the Redline layouts' elements** (the user: the HUD had only one Size), as on the default design: Whole size (ticked by default), Width or Height, at most 30 % apart. An element's height is its own now (it followed its width); places stretch, round dials and letters keep their shape. Whole layout still sizes as one.
+- **Fixed (the user's bug): a part grown in Position / size moved left or right** (HUD Animation, also in a drive mode's own screen). Checked on every layout and element of the HUD and the cluster: a part that could only grow by being pushed aside at the screen's edge now stops growing instead; one part alone grows in place (no offset written).
+- **Position / size says why nothing happened** (the user): pressing Size or Move with no change shows the reason in red at the bottom for 4 s: largest 200 % / smallest 50 % (width and height at most 30 % apart), it would go outside the HUD, it is at the edge of the screen (move it inwards first), or the layout is as large as the screen allows (test: adjust-notes).
+- **Cluster · yield to cruise control removed** (the user: the cluster cannot give way to ACC; with ACC on the car shows its Assist view there). The cluster never gives way to ACC now, whatever the old setting said; the Cluster tab says so in yellow. HUD · give way to ACC stays.
+- **Larger text** (the user: too small to read), on the HUD and the cluster:
+  - Calm clock: the gear, the speed, the drive mode, the date and the readouts.
+  - Navigation focus: the rpm ring, the guidance and the speed / gear drawn closer to the middle and larger.
+  - Retro VU meters: the scale, the readout and the gear / drive mode / clock row under the meters.
+  - Animation: the readouts, the G figure and GEAR.
+  - G-G trail: the picture larger, the gear larger and beside it, the peaks, scale, rpm and speed larger; **G now is an element of its own** (moved and sized apart in Position / size).
+
+## Cluster Redline 1.4.12 (changes made in BC mode stay with the BC page)
+
+- **Fixed (the user's bug, from 1.4.11): screen changes made in BC mode were gone after Sport and Comfort again.** 1.4.11 puts the common screen back when BC mode ends, and that also took what had just been changed.
+  - A BC page being set up (BC mode screens → Set screen) when the drive mode leaves BC mode is finished and saved for that page first.
+  - A screen changed by hand in BC mode (Change design, auxiliary values, Position / size) is kept for the BC page in step, so it comes back with that page. A page set to No change or Waze map is left as it is.
+  - Sport still shows the common screen (test: bc-keep-page).
+
+## Cluster Redline 1.4.11 (BC mode no longer overwrites the common screen; ACC and the car's Assist view; 0-100 screen under BC mode screens)
+
+- **Found (the user's car, photos):** with ACC on, the car turns the cluster's centre to its own Assist view (the road, the car ahead, ours). Redline keeps its place (the map slot) but that place is not shown, so "Do not yield" looked as if it did not work. Nothing in the app can stop it; the car's own cluster settings can (keep the centre on the map).
+  - **Cluster · yield to cruise control** says so under its options.
+  - **Cluster now** says "Redline shown (not seen if the car turned to its Assist view)" while the ACC shows.
+- **Fixed (the user's bug): after Comfort with BC mode, Sport no longer showed its common screen** (HUD: Jam top alert set in All modes; the cluster too). A BC page's screen was set on the display's common screen and stayed when BC mode ended. Now the common screen (design, auxiliary values, alert style, element places, each design's saved places) is kept as a display goes into BC mode and put back as it leaves; also after a restart in BC mode (test: bc-common).
+  - A common screen already overwritten before 1.4.11 cannot be put back: choose it once more in Sport.
+- **0-100 screen** is now under **BC mode screens** on the HUD display setting tab (the user; it was the first row).
+
+## Cluster Redline 1.4.10 (Position / size: an element tapped is the one that sizes and moves)
+
+- **Fixed (the user's bug): HUD Animation layout, Position / size, Drive mode tapped: Size did not grow it, it moved.** On a Redline layout Whole layout is selected when the screen opens, and an element tapped was added to it (2 selected). Size then grew the whole layout about its centre, so every element shifted and the tapped one seemed to move rather than grow (and, at the HUD's edge, stopped while the setting kept counting); Move moved the tapped element twice as far as the rest. Now Whole layout and the layout's elements are never selected together: tapping an element selects it alone, tapping Whole layout selects it alone, and elements tapped after one another still select together. Every Redline layout, on the HUD and the cluster, on the common screen and in a drive mode's own screen. The default design's parts (RPM gauge, gear, …) select together as before (test: whole-layout-select).
+- **Fixed: a drive mode's own screen leaked its element places and sizes into the common screen.** Done with a mode's own screen (Drive-mode display → This mode only · edit), the common screen's values were put back, but not those it had never had (a Redline element's place or size, kept only once changed): they stayed as set for the mode, so the other modes showed them too. They go back to their defaults now.
+- **Fixed: a drive mode's own Animation screen had no picture** when the common screen's design was another one: the car's frames (and your GIFs) were made only for the common screen's design. They follow the drive mode's screen now.
+## Cluster Redline 1.4.9 (Cluster now: why the cluster yields)
+
+- **Cluster display setting tab: a live line "Cluster now"** (the user: "Do not yield" on the cruise row seemed not to work). It names the ACC state and what the cluster does now: Redline shown; giving way to ACC / navigation (this app); the car's stock display took the place (car); another app holds the display (e.g. Waze on cluster); stock display in this drive mode (setting). The worker's state now carries the ACC reading (acc: asked, helper, on), so a QR log shows it too. Nothing else changes.
+- The tab's note moves below it, or gives its place to the navigation-yield state while that yield is on.
+
+## Cluster Redline 1.4.8 (the HUD gives the stock ACC its place, where the user sets it)
+
+- **HUD · give way to ACC, last on the HUD display setting tab** (under HUD · hide Waze; on by default). While the car's cruise control (ACC) shows, the HUD parts over the stock ACC's area are hidden (headway, lane picture, traffic light, 0-100), as in 1.4.1. A part moved off the area keeps showing.
+- **Fixed (the user's bug): "Cluster · yield to cruise control: Do not yield" and the HUD still gave way.** Up to 1.4.7 the HUD's own ACC option (on by default, under Lead-car headway) dropped HUD · hide Waze while the ACC showed, so Waze came through on the HUD whatever the cluster row said. Now the cluster row alone decides the cluster, and the ACC never lets Waze through on the HUD (test: acc-yield-off).
+- **Taken out: "Stock HUD uncovered with ACC"** (HUD lamps → Lead-car headway, 1.4.1-1.4.5). The user's bug: HUD · hide Waze only worked with it off. It is off for good and gone from the options; the ACC no longer pauses the Waze hiding.
+- **The stock ACC's area set by the user:** that screen's **Stock ACC area · Position / size**, also in HUD position / size → HUD features.
+  - Its default is 1.4.1's place: x 344, y 145, 112 x 155.
+  - While it is placed (or in the menu's preview), a dashed outline marked ACC shows on the HUD, to line it up with the car's own ACC picture.
+
+- **Next turn taken out** (the user: it never worked). The phones never sent the turn after the next one (Android Auto: one turn a reply; CarPlay: extra items without a distance), so the HUD's "Then 120 m" under the arrow never showed. Removed:
+  - Navigation display → Next turn on HUD;
+  - "· Next turn" in the row;
+  - Next turn in HUD position / size → HUD features;
+  - its painting;
+  - reading the route's event list for it under BMW's own guidance.
+
+## Cluster Redline 1.4.7 (the 0-100 screen on the HUD tab, yielding to navigation on the Cluster tab)
+
+- **0-100 screen** is now the first row of the **HUD display setting** tab (it was under Basic settings → HUD lamps). The screen itself is unchanged.
+- **Cluster · yield to navigation** (Korean: now **계기판 · 네비게이션에 양보**, was 클러스터 · …, as the tab and the ACC row say 계기판) is now on the **Cluster display setting** tab, under the yield to the cruise control (it was on the Nav display setting tab); its status line moved with it. Settings, favourites and behaviour are unchanged.
+- **QR log collection** is now the last row of Basic settings (after HUD / Cluster position · size); its summary names the warning recording, and the received-turns recording only while it is on.
+- Guides (KO/EN): a 0-100 section (5-4), the yield section moved to 6-5, the tab tables and troubleshooting.
+
+## Cluster Redline 1.4.6 (Drive-mode display: clearer names)
+
+- The Drive-mode display screen's choices are named for what they do (the user's wording): **Common** → **모든 모드 공통** (All modes: the screen of the Design and Position / size rows), **Set own** / **Own · edit** → **이 모드만 따로** / **이 모드 · 수정** (This mode only / This mode · edit). The column is **레드라인 디자인** (Redline design), and the note under it says that 모든 모드 공통 deletes a mode's own screen. The buttons are wider for the longer names. Nothing else changes.
+- The guides' 5-0 (KO/EN) use the new names, with the note.
+
+## Cluster Redline 1.4.5 (the default design inside the HUD's view)
+
+(1.4.4, the ACC option moved to the HUD tab, was taken back before release: it stays in HUD lamps → Lead-car headway.)
+
+- **Fix: the default design's top alert line was outside the HUD** (the user: Jam top alert line). The default design (Jam top line and circle) is drawn 30 px lower: from y 105 (was 75) to 273, inside the windscreen's view (y 100-380). A Y offset already set is kept on top of it. Redline layouts were already inside (1.4.3).
+
+## Cluster Redline 1.4.3 (the HUD's visible area from the grid photo)
+
+- **The windscreen's view measured with the HUD grid** (the user's photo, ID7): **x 119-681, y 100-380**, the middle of the 800 x 480 HUD picture. 1.4.2's area (x 194-752, y 164-444) was 76 / 64 px off: it came from a turn signal's offsets. HUD parts stay inside it and a larger size past it is not taken, as in 1.4.2.
+- **Defaults placed in it:**
+  - headway, lane picture, traffic light, turn signals and 0-100 back where they were before 1.4.2 (they fit);
+  - door 19 px higher;
+  - navigation 25 px higher and 13 px left: the direction and lane guidance left the right edge and bottom; the road name 8 px right, off the right turn signal;
+  - vehicle alerts at the left middle (50 %).
+  - The navigation's stored offsets stay as they are: the place they are measured from moved.
+- **Redline layouts 5 px lower** (Standard's top was at y 95): all 18 drawn between y 99 and 225.
+
+## Cluster Redline 1.4.2 (HUD parts kept to what the windscreen shows; ACC hiding taken out for now)
+
+- **HUD parts stay inside what the windscreen shows** (the user's measurement on the car, ID7). The HUD picture is 800 x 480, but a part was cut beyond **x 194-752, y 164-444**.
+  - Every HUD feature stops at that area's edge: turn signals, blind spot, door, headway and lane picture, 0-100, traffic light, navigation and vehicle alerts. It was the whole 800 x 480.
+  - A larger size past it is not taken.
+- **Defaults moved inside it:**
+  - the headway, lane picture, traffic light and turn signals 14 px lower (the lane picture's top was cut);
+  - the 0-100 screen from y 164;
+  - vehicle alerts to the top right at 55 % (they started at x 25, outside);
+  - the road name 10 px right (off the right turn signal).
+- **Fix: the traffic light showed a small 0-100 screen** (1.4.1). Its layer loaded the 0-100 picture instead of the light, on the road and while being moved; it draws the light now.
+- **New: HUD grid** (QR log collection → **HUD grid**): the whole HUD picture ruled every 50 px with its x and y written, while that screen is open. A photo of the windscreen shows where it cuts the picture off, to set the area above exactly. Back or leaving the screen ends it.
+- **Fix: HUD lamps → Lane lines showed "Check required"** whatever it was set to; it shows On / Off.
+- **Taken out for now: hiding HUD parts over the stock ACC** (1.4.1). The stock ACC's exact place is to be measured first. While the ACC shows, the stock HUD is still uncovered (Waze hiding paused; Lead-car headway → Stock HUD uncovered with ACC).
+
+## Cluster Redline 1.4.1 (the HUD traffic light; the stock ACC given its place; redline-lead 0.10.0)
+
+- **New: traffic light on the HUD** (HUD lamps → Traffic light, **on by default**), under the lead-car headway (moved in HUD position / size → HUD features).
+  - **The colour the front camera sees:** a Korean three-lamp light, red, yellow or green, from the lead-car helper (**redline-lead 0.10.0**: TrafficLightRecognitionFrontCameraLegacy, read only).
+    - The colour codes come from another developer's drives on a G20 in Korea: 0 red, 2 green, 3 yellow.
+    - A new colour is taken once it has held 0.3 s, and the last one is kept 1.5 s (a junction's lights come in turn).
+    - The car's camera does not report arrows, so none is shown.
+  - **Green light alert** (on by default): stopped at a red light for 2 s or more, the light turns green, and the car has not moved off a second later: **Go** under the light, until it moves (5 km/h) or 6 s have passed.
+  - **A light ahead from the public list** (공공데이터포털 전국신호등표준데이터) when the camera sees none: a grey light with the distance, from 300 m. Vehicle lights only, the heads at one junction as one place (13 403 places).
+    - The portal's download stops at 50 000 rows: Gyeonggi, Gyeongbuk, Jeonbuk, Chungnam and others are in; Busan, Daegu, Incheon, Daejeon and Ulsan are not, and Seoul only in part.
+- **The stock ACC given its place on the HUD** (Lead-car headway → **Give way to the stock ACC**, on by default). While the car's cruise control shows:
+  - the HUD parts over the stock ACC's place (the middle, where the lane picture and the headway are by default) are hidden;
+  - a part moved elsewhere keeps showing;
+  - the stock HUD is no longer covered (the Waze hiding paused).
+- **Fix: the Position / size menu's previews showed nothing** (a user's report, 1.3.109-1.4.0). The settings' normalisation dropped the preview marker's new form (no part, "~on" / "~all"); with either preview chosen, moving a part showed nothing either. Now on the HUD: Preview screens set shows the parts switched on, Preview all screens all of them (10 layers on the host's check).
+- **Turn signals and blind spot signs centred** on the HUD, a little wider apart: beside the headway and the traffic light instead of over the headway's figures. A part already moved keeps its offset.
+
+## Cluster Redline 1.4.0 (CPU check of 1.3.98-1.3.109; redline-lead 0.9.1)
+
+1.4.0 gathers 1.3.98-1.3.109 (Position / size in Basic, the HUD layouts centred, fewer false warnings, the QR logs and the car's service list) with this check.
+
+CPU and memory check of the changes since 1.3.97 (host, 2026-11-29). Measured with the real worker loop and painters, against 1.3.97.
+
+- **Fix: the settings were normalised again two to four times every frame.**
+  - Since 1.3.98, the outputs pass `hudExclusive` (hiding Waze on the HUD) to the controller. The controller did not recognise it as unchanged, so it normalised the whole settings twice per display.
+  - The worker also normalised them every frame. It now does so only when a setting changed.
+  - Result: the worker loop went from 2.0-2.3 ms to 1.3-1.4 ms a frame on the host, lower than 1.3.97's 1.5 ms.
+- **HUD layouts** (1.3.107's common size): 15 of the 18 layouts draw 0.5-1.2 ms faster; the rest are about the same. Ramp, drawn 5 % larger, sends 1.3 KB a frame more.
+- **Checked, unchanged:**
+  - cut-in / pedestrian rules: 0.013 ms a frame at 16 Hz;
+  - lane picture: 1.9 ms a redraw, as before;
+  - warning recording: 25 s kept, about 1.2 MB;
+  - new Position / size screens: 15-20 ms a draw, as the old ones;
+  - a 40 000-frame run levels off at about 10 MB heap.
+- **redline-lead 0.9.1:** the service list made for the phone is dropped when QR log collection closes. 3000 interface files took 0.2 s to list; memory came back afterwards.
+
+## Cluster Redline 1.3.109 (every Position / size in one place)
+
+- **Position / size moved to Basic.** Two new rows: **HUD position / size** and **Cluster position / size**. The old Position / size entries are gone: the HUD, cluster and navigation tabs' rows, and the turn signal, door, headway and 0-100 screens' buttons.
+- **HUD position / size** has a preview at the top and two rows under it.
+  - **Preview** has three buttons:
+    - **Off:** a part shows only while you move it, as before.
+    - **Preview screens set:** every feature switched on is drawn on the HUD at once, even with no route guidance or warning.
+    - **Preview all screens:** every feature is drawn, including the ones switched off.
+  - The preview ends by itself when the settings screen closes, without Back.
+  - **HUD layout:** the chosen design's parts. The default design and the Redline layouts are edited in the same screen.
+  - **HUD features:** turn signals, blind spot, door-open warning, lead-car headway and lane picture, 0-100 screen, and navigation (direction, road name, lane guidance, next turn, vehicle alerts), all in one screen. A feature switched off is dimmed but can still be moved.
+- **Cluster position / size** has the same preview and **Cluster layout**. A BC page's last step opens the same Position / size screen.
+- **M mark** on or off is now on the layout picker (HUD and cluster), no longer in Position / size.
+- **One Size row for everything**, with **Whole size** (ticked by default: the shape kept) / **Width** / **Height** beside it for the default design's parts; − / + change what is ticked (width and height differ by 30 % at most). Redline layouts and HUD features have Size only (drawn to their shape). Whole size again each time a screen opens.
+- **Sizes 50-150 %** for every part, 5 % a press. A size set before outside that range only moves back towards it.
+- **Nothing grows past the HUD's edge** (the cluster's for the cluster): a larger size that would take the selected part, or the selected parts together (both turn signals, a group, All), past it is not taken. A part held at the edge can still be made smaller, or moved in first.
+
+## Cluster Redline 1.3.108 (the car's service list on the QR page; redline-lead 0.9.0)
+
+- **Car service list for finding new features** (QR log collection → `services.txt`, also in `redline-logs.tar.gz`). The lead-car helper (now **0.9.0**) reads, read only, every SOME/IP interface description the head unit keeps for its apps (`/var/opt/public/oap/oap_<n>/someipInterfaces/*.json`) and lists, one line per interface:
+  - its name, service id and version, and which apps have it;
+  - its events, fields and methods by name.
+- Nothing is subscribed, asked of the car or written. It only reads plain files (no symlink followed), at most 2 MB each and 4000 files, and the list is made when asked (kept 1 minute).
+- The QR screen shows the new line. The app needs helper 0.9.0 for it; the rest works with an older helper.
+
+## Cluster Redline 1.3.107 (cut-in / pedestrian warnings and the turn arrow from the user's logs; HUD layouts centred; parts stay on the HUD)
+
+- **Every Redline layout in the middle of the HUD, ready to use untouched.**
+  - Each layout is now drawn the same height as Standard (about 124 px, at most 400 px wide).
+  - Every layout's middle sits on Standard's line, which was tuned on the car.
+  - Before, Shift, Logger, Rings, Hexagon, Arc and others sat lower, and their bottom reached past the HUD window.
+  - Moves and sizes set in Position / size are added to the new default; Reset brings it back.
+- **The lead car in the lane picture at our car's scale.** Right behind us it is a little smaller than our car (85 %), and it gets smaller as it gets further away. Before, a close lead car looked bigger than ours. A cut-in car in the warning picture uses the same scale.
+- **Parts stay on the HUD.**
+  - Navigation (direction, road name, lane guidance, next turn), vehicle alerts and the door picture now stop at the HUD's edge however far they are moved or enlarged. Before, they could leave the HUD entirely.
+  - In Position / size, no move past the edge is stored for any HUD part (these, plus the turn signals, blind spot, headway and 0-100), so the first press back moves it.
+
+- **Cut-in and pedestrian warnings, fewer false ones.** The user's road-alerts.log (2026-11-28) had 37 warnings: 24 cut-ins and 13 pedestrians/cyclists, most of them wrong. The rules now need:
+  - **Cut-in:** the car moved in at least 0.5 m from where it drove beside us, and is now within 2.4 m of our axis. A car that was in our lane in the 3 s before it was beside us does not count: that is our lead weaving, or our own lane change. Sideways speeds are measured against the lane lines, so our own drift in the lane is not read as a car coming in. A car pulling away at up to 1.5 m/s still counts.
+  - **Pedestrian / cyclist:** seen for at least 0.8 s (5 frames), within 3 m to the side, and moving sideways at most 4 m/s (a cyclist 8). Faster than that is the camera's noise.
+  - **Result on the recorded data:** 24 cut-ins became about 11, nearly all real. 13 pedestrians became 3: a person crossing 16 m ahead and a cyclist in our lane. The 2026-11-27 real cut-in still warns.
+  - **Fix:** a time of 0 was read as "never", so an object first seen at time 0 skipped its 3 s repeat wait.
+- **The HUD turn arrow no longer flickers.** In the user's nav-probe.log (Android Auto), the arrow went away 45 times and came back within 3 s 38 times, mostly within 1 s, because the turn list was read empty for a moment while guidance went on. The last arrow now stays up to 3 s through such a gap. It still goes at once when:
+  - guidance ends;
+  - the provider changes;
+  - the turn list is lost;
+  - answers stop coming (the last one over 2 s old).
 
 ## Cluster Redline 1.3.106 (coolant and gearbox oil temperature readouts; moving-off alert speed; favourites keep the options added since)
 

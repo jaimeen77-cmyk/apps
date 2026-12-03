@@ -14,11 +14,28 @@ class RoadLog {
     constructor(o) { o = o || {}; this.fs = o.fs || require('fs'); this.dir = o.dir || null; this.clock = o.clock || Date.now; this.version = o.version || ''; this.frames = []; this.pending = []; this.saved = 0; this.error = null; this.frameAt = null; }
     file() { return this.dir ? path.join(this.dir, NAME) : null; }
     /** One camera frame from the helper's message (kept only while recording). */
-    frame(m, speed) {
-        const c = m && m.cam; if (!c || !Array.isArray(c.objects) || typeof c.at !== 'number' || c.at === this.frameAt) return;
+    // (1.4.21) with the traffic light alone (no lane lines), a frame of its light only; extra: {acc} (the ACC bytes, Cluster now)
+    frame(m, speed, extra) {
+        const cam = m && m.cam && Array.isArray(m.cam.objects) && typeof m.cam.at === 'number' ? m.cam : null, li = m && m.light && m.light.data && typeof m.light.at === 'number' ? m.light : null;
+        const c = cam || (li ? { at: li.at, objects: [] } : null); if (!c || c.at === this.frameAt) return;
         this.frameAt = c.at;
         const lines = m.lane && m.lane.data && Array.isArray(m.lane.data.lines) ? m.lane.data.lines : [];
-        this.frames.push({ at: c.at, v: typeof speed === 'number' ? Math.round(speed * 10) / 10 : null, o: c.objects.map((x) => [x.id, x.type, r2(x.x), r2(x.y)]), ln: lines.map((l) => [r2(l.y), typeof l.angle === 'number' ? r2(l.angle) : null]) });
+        const f = { at: c.at, v: typeof speed === 'number' ? Math.round(speed * 10) / 10 : null, o: c.objects.map((x) => [x.id, x.type, r2(x.x), r2(x.y)]), ln: lines.map((l) => [r2(l.y), typeof l.angle === 'number' ? r2(l.angle) : null]) };
+        // (1.4.21) the camera's traffic light as sent: [id, arrow, direction, colour, status] (left / right arrows looked for);
+        // the ACC's bytes as read (HUD · give way to ACC)
+        if (li) { const t = li.data; f.tl = [t.id, t.arrow, t.dir, t.color, t.status]; }
+        if (extra && extra.acc) f.acc = extra.acc;
+        // (1.4.22) the turn signal as the car sent it: [direction read, notifications, the value] (another body's car)
+        if (extra && extra.turn) f.tn = extra.turn;
+        // (1.4.24) the Compass layout's position source, no position: see the header's keys
+        if (extra && extra.cmp) f.cmp = extra.cmp;
+        // (1.4.28) the car's weather recognition as sent: [state, received, its value]
+        if (extra && extra.wx) f.wx = extra.wx;
+        // (1.4.29) the park distance as sent (park-distance.js frame()): see the header's keys
+        if (extra && extra.pd) f.pd = extra.pd;
+        // (1.4.42) the side distances (FASuS side protection, left and right, as sent; for the cut-in / pedestrian warnings)
+        if (extra && extra.sp) f.sp = extra.sp;
+        this.frames.push(f);
         while (this.frames.length && c.at - this.frames[0].at > KEEP_MS) this.frames.shift();
         // a warning's record is written once its 3 s after have come
         this.pending = this.pending.filter((p) => { if (c.at - p.at < AFTER_MS) return true; this.write(p, this.frames.filter((f) => f.at >= p.at - BEFORE_MS && f.at <= p.at + AFTER_MS)); return false; });
@@ -29,8 +46,8 @@ class RoadLog {
     miss() { const last = this.frames.length ? this.frames[this.frames.length - 1].at : null; if (last === null) { this.error = 'no frames'; return false; } this.write({ at: last, why: 'miss' }, this.frames.filter((f) => f.at >= last - MISS_MS)); return true; }
     write(p, frames) {
         const file = this.file(); if (!file || !frames.length) return;
-        const head = { clip: (this.saved + 1), why: p.why, at: new Date(this.clock()).toISOString(), kind: p.kind || null, id: p.id === undefined ? null : p.id, app: this.version, frames: frames.length, keys: 'o: [id, type, x, y]; ln: [y, angle]' };
-        const text = [JSON.stringify(head)].concat(frames.map((f) => JSON.stringify({ t: f.at - p.at, v: f.v, o: f.o, ln: f.ln }))).join('\n') + '\n';
+        const head = { clip: (this.saved + 1), why: p.why, at: new Date(this.clock()).toISOString(), kind: p.kind || null, id: p.id === undefined ? null : p.id, app: this.version, frames: frames.length, keys: 'o: [id, type, x, y]; ln: [y, angle]; tl: [id, arrow, direction, colour, status] (the traffic light); acc: the ACC bytes; tn: [turn signal read, received, its value]; cmp: [helper, position service, offered, received, map valid, map bytes, raw valid, raw fix, taken, invalid, none, last step m, heading] (no position); wx: [weather recognition, received, its value]; pd: [park distance subscription, rear, front, left, right, PDC on, helper probe, helper rear hex, front hex, left hex, right hex, PDC on hex, weather hex]; sp: [side protection left hex, right hex] (6 sectors each, cm; 253 none, 254 not measured)' };
+        const text = [JSON.stringify(head)].concat(frames.map((f) => JSON.stringify(Object.assign({ t: f.at - p.at, v: f.v, o: f.o, ln: f.ln }, f.tl ? { tl: f.tl } : {}, f.acc ? { acc: f.acc } : {}, f.tn ? { tn: f.tn } : {}, f.cmp ? { cmp: f.cmp } : {}, f.wx ? { wx: f.wx } : {}, f.pd ? { pd: f.pd } : {}, f.sp ? { sp: f.sp } : {})))).join('\n') + '\n';
         try {
             let size = 0; try { size = this.fs.statSync(file).size; } catch (e) {}
             if (size + text.length > PART_BYTES && size > 0) { try { this.fs.unlinkSync(file + '.1'); } catch (e) {} this.fs.renameSync(file, file + '.1'); }

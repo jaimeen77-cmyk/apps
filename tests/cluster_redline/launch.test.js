@@ -37,10 +37,10 @@ if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/ja
  const a=L.drawSized({speed:87,g:0.78,time:4.82,state:'done',best:4.08},240,160);let lit=0,cyan=0;for(let i=0;i<a.d.length;i+=4){if(a.d[i+3]>200)lit++;if(a.d[i+2]>200&&a.d[i+1]>180&&a.d[i]<80&&a.d[i+3]>200)cyan++;}
  assert(lit>2000&&cyan>300,'drawn: '+lit+' / '+cyan);
  const {SettingsPage}=require(dir+'/settings-ui'),{Canvas}=require(dir+'/kit/canvas'),spec=require(dir+'/kit/app-spec.json'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
- const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');page.selectTab(0);page.activate(page.keys().indexOf('hudLamps'));
+ const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');page.selectTab(1);assert.strictEqual(page.keys()[page.keys().indexOf('bcFollow')+1],'hudLaunch','(1.4.11) the 0-100 screen under BC mode screens on the HUD tab');
  page.activate(page.keys().indexOf('hudLaunch'));assert.strictEqual(page.open,'launch');const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets;};
  scr().find(t=>t.id==='launch-on').run();assert.strictEqual(v.hudLaunch,'on');
- scr().find(t=>t.id==='launch-layout').run();assert.strictEqual(page.open,'layout');assert(/:Launch@/.test(v.layoutPreview),'preview: '+v.layoutPreview);page.adjust(0,1);assert.strictEqual(v.hudLaunchOffsetX,10);page.back();assert.strictEqual(page.open,'launch');
+ page.openLayout('features','Launch');assert.strictEqual(page.open,'layout');assert(/:Launch@/.test(v.layoutPreview),'preview: '+v.layoutPreview);page.adjust(0,1);assert.strictEqual(v.hudLaunchOffsetX,10);page.back();assert.strictEqual(page.open,'place');page.back();page.open='launch';
  v.launchBest=4.08;v.launchRuns=JSON.stringify([{t:4.31,at:Date.UTC(2026,10,28,8,0)},{t:4.08,at:Date.UTC(2026,10,27,8,0)}]);
  {const texts=[],cv=new Canvas(1600,520),tx=cv.text;cv.text=function(t){texts.push(String(t));return tx.apply(this,arguments);};page.draw(cv,'',{});const i1=texts.indexOf('4.31 s'),i2=texts.lastIndexOf('4.08 s');assert(i1>0&&i2>i1,'the last runs listed, newest first');assert(texts.includes('BEST')&&texts.indexOf('4.08 s')<i1,'the best on top');assert(texts.includes('+0.23'),'against the best');}
  scr().find(t=>t.id==='launch-clear').run();assert.strictEqual(v.launchBest,4.08,'once: armed');scr().find(t=>t.id==='launch-clear').run();assert.strictEqual(v.launchBest,0,'twice: cleared');assert.strictEqual(v.launchRuns,'[]','and the runs');}

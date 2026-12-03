@@ -29,6 +29,28 @@ function list(done) {
         done(null, v.files.filter((f) => f && typeof f.id === 'string').map((f) => ({ id: f.id, name: String(f.name || f.id), bytes: f.bytes | 0, width: f.width | 0, height: f.height | 0, preset: !!f.preset })));
     });
 }
+// (1.4.53, helper 0.13.0) GIFs uploaded from a phone (the helper's My GIFs page) into the data folder's phone-gifs/:
+// listed with the GIF player's, their ids 'phone:<name>', copied from the folder instead of the GIF player
+const PHONE = 'phone-gifs', PHONE_ID = /^phone:([0-9A-Za-z\uac00-\ud7a3._-]+\.gif)$/;
+function phoneFile(dataDir, id) { const m = PHONE_ID.exec(String(id || '')); return dataDir && m && !/^\./.test(m[1]) ? path.join(dataDir, PHONE, m[1]) : null; }
+/** The phone's GIFs: [{id, name, bytes, width, height, phone: true}], newest first. */
+function phoneList(dataDir) {
+    if (!dataDir) return [];
+    let names = []; try { names = fs.readdirSync(path.join(dataDir, PHONE)); } catch (e) { return []; }
+    const out = [];
+    names.forEach((n) => {
+        const p = phoneFile(dataDir, 'phone:' + n); if (!p) return;
+        let st = null; try { st = fs.lstatSync(p); } catch (e) { return; } if (!st.isFile()) return;
+        let w = 0, h = 0, fd = null; try { const b = Buffer.alloc(10); fd = fs.openSync(p, 'r'); fs.readSync(fd, b, 0, 10, 0); if (/^GIF8[79]a/.test(b.toString('latin1'))) { w = b.readUInt16LE(6); h = b.readUInt16LE(8); } } catch (e) {} finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
+        out.push({ id: 'phone:' + n, name: n, bytes: st.size, width: w, height: h, phone: true, at: st.mtimeMs || 0 });
+    });
+    return out.sort((a, b) => b.at - a.at);
+}
+/** Both: the phone's first, then the GIF player's; done(playerError, files) (the phone's even when the player fails). */
+function listAll(dataDir, done) {
+    const phone = phoneList(dataDir);
+    list((e, files) => done(e, phone.concat(files || [])));
+}
 /** Whether a GIF can be used (before it is fetched): 'ok', 'too_large' (bytes) or 'too_big' (width / height). Any
  *  size up to the GIF player's own limits is fitted to the picture's box when it is copied (my-picture.js fit). */
 function fits(f) {
@@ -59,7 +81,10 @@ function fetchChosen(dataDir, choice, done) {
         const n = names.shift(); if (!n) { MP.scan(Date.now(), true); return done(out); }
         const id = choice[n];
         if (!id) { drop(n); out[n] = { none: true }; return next(); }
-        get('/gif?id=' + encodeURIComponent(id), MP.SOURCE.maxBytes, (e, b) => {
+        const local = phoneFile(dataDir, id);
+        const from = local ? (cb) => { let b = null; try { const st = fs.lstatSync(local); if (!st.isFile()) throw new Error('missing'); if (st.size > MP.SOURCE.maxBytes) return cb(new Error('too_large')); b = fs.readFileSync(local); } catch (x) { return cb(new Error(x.message === 'too_large' ? 'too_large' : 'missing')); } cb(null, b); }
+            : /^phone:/.test(String(id)) ? (cb) => cb(new Error('missing')) : (cb) => get('/gif?id=' + encodeURIComponent(id), MP.SOURCE.maxBytes, cb);
+        from((e, b) => {
             if (e) { out[n] = { error: e.message }; return next(); }
             let p; try { p = MP.prepare(b); } catch (x) { out[n] = { error: x.code || 'broken' }; return next(); }
             const file = path.join(dir, n + '.mpic');
@@ -70,4 +95,4 @@ function fetchChosen(dataDir, choice, done) {
     };
     next();
 }
-module.exports = { list, fits, resized, fetchChosen, RECOMMENDED, PORT };
+module.exports = { list, listAll, phoneList, phoneFile, PHONE, fits, resized, fetchChosen, RECOMMENDED, PORT };

@@ -35,7 +35,7 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
   class FakeHelper{constructor(){this.state='off';this.last=null;}sync(on){this.state=on?'connected':'off';this.last=on?{position:{map:Object.assign({valid:true},pos)}}:null;}send(c){sent.push(c);return true;}status(){return {state:this.state};}read(){return null;}frontGap(){return null;}}
   class FakeClient extends EventEmitter{constructor(){super();this.ready=false;this.backend='id7';this.targets='map:1088x480,panel:1920x720,hud:800x480';this.next=0;}connect(){this.ready=true;this.emit('ready');}image(){return ++this.next;}pixels(){}set(){}drop(){}close(){}}
   const painter={W:1088,H:480,draw:()=>({d:Buffer.alloc(4)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};
-  const config=settings({allHudOutput:'stock',allClusterOutput:'stock',hudCarCams:cams});
+  const config=settings({allHudOutput:'stock',allClusterOutput:'stock',hudCarCams:cams,hudTrafficLight:'off'});   // (1.4.1) the traffic light list asks for the position too
   const box={module:{exports:{}},require:name=>{
     if(name==='fs')return {readFileSync:f=>{if(/manifest\.json$/.test(f))throw new Error('none');return JSON.stringify({id:'cluster-render',version:'0.4.0'});},writeFileSync(){},renameSync(){},mkdirSync(){}};
     if(name==='path')return path;if(name==='./cluster_render_client')return {ClusterRender:FakeClient};if(name==='./draw')return painter;

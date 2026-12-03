@@ -20,12 +20,12 @@ const expected={standard:['mode','gear','alert','gauge','read','mark'],minimal:[
  rings:['gmeter','gauge','gear','mode','rpm','read','mark'],ribbon:['gauge','gear','mode','readA','readB','readC','readD','mark'],
  calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD','mark'],
  aux:['gauge','gear','readA','readB','readC','readD','mark'],
- gg:['gauge','gmeter','gear','speed','rpm','mark'],vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],
+ gg:['gauge','gmeter','gnow','gear','speed','rpm','mark'],compass:['compass','heading','readA','readB','readC','readD','mark'],vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],
  hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD','mark'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],classic:['gauge','alert','readA','readB','readC','readD','mark'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD','mark'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};
 RL.stylesFor('hud').forEach(st=>{
  const cfg=settings({hudDesign:'rl-'+st,hudAuxConfig:AUX}),state=stateOf(cfg);
  assert.deepStrictEqual(RL.elements(cfg).map(e=>e.id),expected[st],st+' elements');
- const ih=RL.heightOf(st),at={x:200,y:100,w:400,h:ih};assert.strictEqual(ih,['shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','car','mypic','aux'].includes(st)?176:130);
+ const ih=RL.heightOf(st),at={x:200,y:100,w:400,h:ih};assert.strictEqual(ih,['shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','car','mypic','aux'].includes(st)?176:130);
  const a=new Canvas(800,480);a.clear([0,0,0,0]);blitScaled(a,RL.drawSized(state,400,ih),at);const b=compose(state,at);
  let worst=0;for(let i=0;i<a.d.length;i++)worst=Math.max(worst,Math.abs(a.d[i]-b.d[i]));
  // the Car layout's parts overlap a little (the mode band over the rpm and the readouts): drawn part by part, a few
@@ -38,7 +38,7 @@ RL.stylesFor('hud').forEach(st=>{
 
 // 2. Move, size and hide one element; the others stay put.
 const base=settings({hudDesign:'rl-standard',hudAuxConfig:AUX}),moved=settings(Object.assign({},base,{hudRlGearOffsetX:120,hudRlAlertHidden:true,hudRlReadWidthScale:150,hudRlReadHeightScale:100}));
-assert.strictEqual(moved.hudRlReadHeightScale,150,'element size is uniform: height follows width');
+assert.strictEqual(moved.hudRlReadHeightScale,100,'(1.4.13) an element\'s height its own (Width / Height)');
 const before=RL.placed(stateOf(base),layout),after=RL.placed(stateOf(moved),layout),at=(list,id)=>list.find(e=>e.id===id);
 assert.strictEqual(at(after,'gear').r.x-at(before,'gear').r.x,120,'gear moved by its offset (400-unit image at scale 1)');
 assert.deepStrictEqual(at(after,'gauge').r,at(before,'gauge').r,'other elements stay');
@@ -51,7 +51,7 @@ assert(D.faceVisible(base,'hud'));
 // 3. Position / size: parts listed, uniform size, save / load / reset with the other parts.
 const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});values.hudDesign='rl-arc';values.hudAuxConfig=AUX;
 const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}};
-const page=new SettingsPage(store,null,'test');page.selectTab(1);page.activate(page.keys().indexOf('layout'));
+const page=new SettingsPage(store,null,'test');page.selectTab(1);page.openLayout();
 const parts=page.layoutParts();
 assert.deepStrictEqual(parts.map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD','RlMark']);
 assert.strictEqual(parts[0].label,'Whole layout');
@@ -96,7 +96,7 @@ const withMark=settings({clusterDesign:'rl-hexagon',clusterRlMarkHidden:false}),
 assert(m,'drawn once added');const mi=RL.partPainter(stateOf(withMark),'mark',m.b,m.r,'cluster').draw();let mpx=0;for(let i=3;i<mi.d.length;i+=4)if(mi.d[i])mpx++;assert(mpx>mi.w*mi.h*0.3,'the mark is painted');
 const mv={};spec.settings.forEach(x=>{mv[x.key]=x.default;});mv.hudDesign='rl-ramp';
 const mp=new SettingsPage({schema:spec.settings,get:k=>mv[k],set:(k,v)=>{mv[k]=v;},setMany(c){Object.assign(mv,c);}},null,'1.2.15');
-mp.selectTab(1);mp.activate(mp.keys().indexOf('layout'));mp.toggleMMark();assert.strictEqual(mv.hudRlMarkHidden,false,'added');assert.deepStrictEqual([...mp.layoutSelected],['RlMark'],'and selected');
+mp.selectTab(1);mp.openLayout();mp.toggleMMark();assert.strictEqual(mv.hudRlMarkHidden,false,'added');assert.deepStrictEqual([...mp.layoutSelected],['RlMark'],'and selected');
 mp.adjust(0,1);assert.strictEqual(mv.hudRlMarkOffsetX,10);mp.saveSlot(2);mp.toggleMMark();assert.strictEqual(mv.hudRlMarkHidden,true,'removed');
 mp.loadSlot(2);assert.strictEqual(mv.hudRlMarkHidden,false,'saved and loaded with the layout');mp.resetLayout();mp.resetLayout();assert.strictEqual(mv.hudRlMarkHidden,true,'reset: off');
 const drawn=[];const ecv=new Canvas(1600,520),text=ecv.text;ecv.text=function(v){drawn.push(String(v));return text.apply(this,arguments);};mp.toggleMMark();mp.draw(ecv,null,null);
@@ -107,7 +107,7 @@ assert(mp.layoutActions.every(a=>a.x+a.w<=1600&&a.y+a.h<=520),'editor buttons fi
 {const {placement}=require(root+'/layout'),HUDP=require(root+'/hud-draw'),pv={};spec.settings.forEach(x=>{pv[x.key]=x.default;});pv.hudAuxConfig=AUX;
  const pg=new SettingsPage({schema:spec.settings,get:k=>pv[k],set:(k,v)=>{pv[k]=v;},setMany(c){Object.assign(pv,c);}},null,'1.2.18');pg.selectTab(1);
  const pick=st=>{pg.activate(pg.keys().indexOf('design'));pg.choose(2+RL.stylesFor('hud').indexOf(st));pg.back();};
- pick('arc');pg.activate(pg.keys().indexOf('layout'));pg.selectLayoutPart(1,true);pg.adjust(0,1);pg.adjust(0,1);pg.back();assert.strictEqual(pv.hudRlGearOffsetX,20);
+ pick('arc');pg.openLayout();pg.selectLayoutPart(1,true);pg.adjust(0,1);pg.adjust(0,1);pg.back();assert.strictEqual(pv.hudRlGearOffsetX,20);
  pick('ramp');assert.strictEqual(pv.hudRlGearOffsetX,0,'another layout starts from its own (default) positions');pv.hudRlGearOffsetX=-30;
  pick('arc');assert.strictEqual(pv.hudRlGearOffsetX,20,'back on Arc: its positions again');pick('ramp');assert.strictEqual(pv.hudRlGearOffsetX,-30);
  pg.activate(pg.keys().indexOf('design'));pg.choose(0);pg.back();assert.strictEqual(pv.hudDesign,'own');assert.strictEqual(pv.hudRlGearOffsetX,0);

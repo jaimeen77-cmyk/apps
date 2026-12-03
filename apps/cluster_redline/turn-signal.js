@@ -26,16 +26,37 @@ function direction(value){
  return dir;
 }
 class TurnSignal{
- constructor(){this.dir='off';this.at=null;this.since=0;this.received=0;this.raw=null;this.lastAt=null;}
+ constructor(){this.dir='off';this.at=null;this.since=0;this.received=0;this.raw=null;this.lastAt=null;this.stalk={n:0,raw:null,dir:'off',held:false,since:0,until:0};}
+ /** The left stalk's value (1.4.48): its turn bits, for cars whose indicator fields send nothing. */
+ sampleStalk(value,now){const r=stalkOf(value);if(r===null)return;const s=this.stalk;s.n++;s.raw=r;const d=stalkDirection(r);
+  if(d!=='off'){if(!s.held||d!==s.dir){s.dir=d;s.since=now-LEAD_MS;s.until=0;}s.held=true;}
+  else if(s.held){s.held=false;s.until=s.since+TAP_MS;}}
+ /** The helper's Indicators (1.4.50): its bytes now, or null when the helper does not send them (cleared). */
+ sampleHelper(hex,now){if(hex===null||hex===undefined){this.helper=null;return;}const d=helperDirection(hex);if(d===null)return;const h=this.helper||(this.helper={n:0,hex:null,dir:'off',since:0});if(h.hex!==hex)h.n++;h.hex=hex;if(d!==h.dir){h.dir=d;h.since=now-LEAD_MS;}}
+ helperNow(){const h=this.helper;return this.received===0&&h&&h.n>0?h:null;}
+ stalkNow(now){const s=this.stalk;return this.received===0&&s.n>0&&s.dir!=='off'&&(s.held||now<s.until)?s:null;}
  sample(value,now){this.received++;this.lastAt=now;try{this.raw=JSON.stringify(value);if(this.raw&&this.raw.length>160)this.raw=this.raw.slice(0,160)+'…';}catch(e){this.raw=String(value);}
   const d=direction(value);if(d===null)return;if(d!==this.dir){this.dir=d;this.since=now-LEAD_MS;}this.at=now;}
  clear(){this.dir='off';this.at=null;}
  // The fields notify on change only: the direction holds (flashing) until the car says otherwise or the
  // interface goes away (clear()).
  /** { indicator, lit, step }: lit is the flash phase (on while the cluster's arrow is lit). */
- read(now){const dir=this.at!==null?this.dir:'off';
-  const t=((now-this.since)%CYCLE_MS+CYCLE_MS)%CYCLE_MS;
+ read(now){const hp=this.helperNow(),st=hp?null:this.stalkNow(now),dir=hp?hp.dir:st?st.dir:this.at!==null?this.dir:'off',since=hp?hp.since:st?st.since:this.since;
+  const t=((now-since)%CYCLE_MS+CYCLE_MS)%CYCLE_MS;
   // step: 1, 2, 3 chevrons, a third of the flasher's cycle each (the sequential <<< >>> style).
   return {indicator:dir,lit:dir!=='off'&&t<ON_MS,step:dir==='off'?0:Math.min(3,1+Math.floor(t*3/CYCLE_MS))};}
 }
-module.exports={direction,TurnSignal,ON_MS,CYCLE_MS};
+// (1.4.48, another user's ID6.5 5 Series with an ID7 head unit: StatusFunctionsIndicators / 2 never came) the turn signal
+// from the left stalk instead (de.bmw.body.Light IndicatorSteeringColumn, {operationColumnStalks}, the field the BC button
+// is read from, bit 64): its turn bits came as 1, 2, 4, 8 with the indicators. (1.4.49) 4 / 8 left and 1 / 2 right, from
+// that car's probe.txt (redline-lead 0.11.9, the changes in order: left 04 then 08 with Indicators' direction 1, right
+// 01 then 02 with 2; 1.4.48 had them the other way round, so the HUD showed the other side). Used only
+// while the indicator fields have sent nothing; a tap flashes three times as the car does, a latched stalk until it
+// comes back. The hazard button is not on the stalk: not seen this way.
+const STALK_LEFT=0x04|0x08,STALK_RIGHT=0x01|0x02,TAP_MS=3*CYCLE_MS;
+function stalkOf(v){const r=v&&typeof v==='object'?v.operationColumnStalks:v;return typeof r==='number'&&isFinite(r)&&r>=0&&r<255?r:null;}
+// (1.4.50, redline-lead 0.12.0) the light module's Indicators as the helper reads them (root only): the second byte the
+// direction, 1 left, 2 right, 3 hazards, 0 off (that car's probe.txt); the hazards come only this way
+function helperDirection(hex){if(typeof hex!=='string'||!/^[0-9a-f]{4,}$/i.test(hex))return null;const d=parseInt(hex.slice(2,4),16);return d===1?'left':d===2?'right':d===3?'both':d===0?'off':null;}
+function stalkDirection(r){const l=!!(r&STALK_LEFT),rt=!!(r&STALK_RIGHT);return l&&rt?'both':l?'left':rt?'right':'off';}
+module.exports={direction,helperDirection,stalkOf,stalkDirection,TurnSignal,ON_MS,CYCLE_MS,TAP_MS};

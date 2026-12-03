@@ -4,7 +4,7 @@ const face=require('./hud-draw'),nav=require('./nav-draw'),text=require('./nav-t
 const lanes=require('./lane-draw'),RL=require('./redline-hud');
 const D=require('./display-config'),turn=require('./turn-draw');
 const {placement}=require('./layout');
-const W=800,H=480;
+const W=800,H=480,OWN_DY=30;
 const {blitScaled,drawWithParts}=require('./component-canvas');
 // Default HUD design, tuned on the car (1.2.27): the whole design two presses (10 each) lower and the gear
 // two more down and two to the left, for both the top alert bar and the circle beside the gear. Added to what
@@ -17,27 +17,32 @@ function ownTuned(cfg){
 }
 function draw(state) {
     const cache=state.renderCache,cv=cache?(cache.begin(W,H),cache.surface):new Canvas(W,H);if(!cache)cv.clear([0,0,0,0]);
+    // (1.4.45) the parking radar's place while it shows (state.avoid): the parts that would be under it are left out
+    const under=r=>!!(state.avoid&&r&&D.overlaps(r,state.avoid));
     if(state.renderRpm!==false){
         const at=placement(state.config,'hud',face);
         if(RL.active(state.config)){
             // A Redline app layout replaces the RPM face; painted at HUD size (no resampling).
             // "Whole layout" (the RPM gauge part) places it; each element then has its own move, size and hide.
-            if(!state.config.hudRpmGaugeHidden){const key=RL.keys(state,'hud');RL.scene(state,RL.rect(state.config,at,'hud'),'hud',at,key).forEach(({id,key:k,painter,r})=>{if(cache)cache.navigation('redline.'+id,k,painter,state,r);else blitScaled(cv,painter.draw(state),r);});}
+            if(!state.config.hudRpmGaugeHidden){const key=RL.keys(state,'hud');RL.scene(state,RL.rect(state.config,at,'hud'),'hud',at,key).filter(n=>!under(n.r)).forEach(({id,key:k,painter,r})=>{if(cache)cache.navigation('redline.'+id,k,painter,state,r);else blitScaled(cv,painter.draw(state),r);});}
         }else{
             // The tuned copy keeps the render cache: the controller adds it as a hidden (non-enumerable)
             // property, which Object.assign does not copy. Without it the default design was painted straight
             // onto the cache's surface and never cleared, so its alert bar / circle stayed behind (1.2.27-1.2.37).
             const own=Object.assign({},state,{config:ownTuned(state.config)});
             if(cache)Object.defineProperty(own,'renderCache',{value:cache,enumerable:false});
-            drawWithParts(face,own,cv,at,'hud');
+            // (1.4.5) 30 px lower: the windscreen shows from y 100 (display-config HUD_VIEW) and the default design's alert
+            // bar was drawn from y 75 (the user: Jam top alert line outside the HUD); its stored Y offset is kept
+            const ownAt=Object.assign({},at,{y:Math.min(at.th-at.h,at.y+OWN_DY)});if(!under(ownAt))drawWithParts(face,own,cv,ownAt,'hud');
         }
     }
     if(D.navAllowed(state.config,state.mode)&&state.navigation&&state.navigation.visible){
         const hasTurn=state.navigation.maneuverVisible!==false;
         // Painters with drawSized() paint at the final HUD size (1:1 copy, no resampling).
-        const paintNav=(id,base,value)=>{const r=D.navRect(state.config,id),painter=base.drawSized?{W:r.w,H:r.h,draw:v=>base.drawSized(v,r.w,r.h)}:base;if(cache){const key=require('./render-state').navKey(state,id);if(key)cache.navigation(id,key,painter,value,r);}else blitScaled(cv,painter.draw(value),r);};
+        const paintNav=(id,base,value)=>{const r=D.navRect(state.config,id);if(under(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=base.drawSized?{W:iw,H:ih,draw:v=>base.drawSized(v,iw,ih)}:base;   // (1.4.15: drawn at iw x ih, stretched to r)
+           if(cache){const key=require('./render-state').navKey(state,id);if(key)cache.navigation(id,key,painter,value,r);}else blitScaled(cv,painter.draw(value),r);};
         if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle}));
-        if(hasTurn&&!state.config.hudThenHidden&&state.navigation.then&&state.navigation.then.maneuver)paintNav('Then',nav.then,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle}));
+        // (1.4.6) Next turn taken out: not painted
         if(!state.config.hudLanesHidden&&state.navigation.lanes&&state.navigation.lanes.visible){
             paintNav('Lanes',lanes,Object.assign({},state.navigation.lanes,{color:state.config.navColor,arrowStyle:state.config.navArrowStyle}));
         }
@@ -48,8 +53,9 @@ function draw(state) {
     if(state.turnInLayer){
         const c=state.config,preview=!!state.turnPreview,count=D.turnCount(c,state.turnStep,preview);
         D.turnSides(c,state.indicator,state.turnLit,preview).forEach(side=>{
-            const r=D.turnRect(c,side),painter=turn.painter(r.w,r.h,side,c.hudTurnStyle,c.hudTurnColor,count);
-            if(cache)cache.navigation('turn.'+side,[c.hudTurnStyle,c.hudTurnColor,r.w,r.h,count],painter,state,r);else blitScaled(cv,painter.draw(state),r);
+            // (1.4.15) drawn at its whole-size shape (iw x ih), stretched to its place (width / height)
+            const r=D.turnRect(c,side);if(under(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=turn.painter(iw,ih,side,c.hudTurnStyle,c.hudTurnColor,count);
+            if(cache)cache.navigation('turn.'+side,[c.hudTurnStyle,c.hudTurnColor,iw,ih,count],painter,state,r);else blitScaled(cv,painter.draw(state),r);
         });
     }
     return cache?cache.finish():cv;

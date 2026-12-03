@@ -27,7 +27,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   criteria are set from the clips already taken).
 - 0.5.0: `share.js` gives Cluster Redline's `nav-probe.log` to a phone, read only, while the app's "Download by QR"
   is on (`{t: 'cmd', share: true, file}` on the socket; only `/var/opt/public/oap/oap_<n>/data/nav-probe.log` can be
-  given). A page on port 18885 (18884 is the GIF player's own, for Cluster Redline's GIFs) and one firewall rule of its own (tag `redline-lead-share`, private senders, any
+  given). A page on port 18889 (0.10.1; 18885 until then, taken by another app on a user's car; 18884 is the GIF player's own, for Cluster Redline's GIFs) and one firewall rule of its own (tag `redline-lead-share`, private senders, any
   interface: the car's own Wi-Fi or one it joined), both gone when the app stops asking or leaves.
 - 0.6.0: the car's GPS position for Cluster Redline's Position check (and the speed camera warnings to come), while
   the app asks for it (`{t: 'cmd', position: true}` each second; 5 s without it and it stops). A second
@@ -51,3 +51,55 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.8.1: the shared folder's path is tidied (a trailing slash, `..`) and its real place (symlinks resolved) checked and
   then used; a refused folder is reported with its path (`folder not allowed: ...`), which the app shows. On the user's
   car the 0.8.0 page did not open.
+- 0.9.0: `services.js` gives `services.txt` on the QR page (and in `redline-logs.tar.gz`): every SOME/IP interface
+  description the head unit keeps for its apps (`/var/opt/public/oap/oap_<n>/someipInterfaces/*.json`), one line an
+  interface (name, service id, version, the apps that have it) with its events, fields and methods by name. Read only:
+  plain files (no symlink followed), at most 2 MB each and 4000 files; nothing is subscribed, asked or written. To find
+  what else the car offers (new root features).
+- 0.9.1: the service list made for the phone is dropped when the page closes (not kept in memory).
+- 0.10.1: the QR log page on port 18889 (on a user's car another app answered on 18885 with "Invalid link").
+- 0.11.0: `probe.js`, a value check for Cluster Redline 1.4.29 (the HUD parking radar to come, and the weather):
+  while the app asks (`{t: 'cmd', probe: true}` each second, while QR log collection or the warning recording is on;
+  5 s without it and it stops) one more redline-someip subscribes `RecognitionWeather` (0xd028),
+  `RearDistanceNotificationPDC2` / `FrontDistanceNotificationPDC2` (0x3532) and `statusFunctionActivePDC` / `distanceNotificationFlankProtectionLeft` / `Right` (0x300e, the sides) on
+  instance 1. Their numbers (service id, major, the field's notifier and event group) come from the car's interface
+  descriptions (the files services.js reads); a field not found there is listed in `probe.missing` with its
+  description's shape. Sent as `probe: {on, child, avail, values: {field: {n, hex, at}}, missing, specs}`, the payloads
+  raw (hex, at most 64 bytes). Read only: nothing is sent to the car.
+- 0.11.1: on the user's car the weather came this way, the park distance not (PDC on, beeping). `probe.txt` on the QR
+  page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
+  or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
+  services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.13.0: GIFs from a phone for Cluster Redline's My GIFs (`gifs.js`): the page has two tabs (Logs, My GIFs); while the
+  app's My GIFs QR screen is open (`{gif: true}`, 30 minutes) the phone uploads GIFs (GIF87a / GIF89a only, at most
+  6 MB and 640 x 360, 30 files and 60 MB in all) into the app's data folder `phone-gifs/` (owned like that folder),
+  sees them with a preview and deletes them. The logs are served only while QR log collection is on (`{logs: false}`).
+- 0.12.1: probe.txt starts with the helper's own subscriptions: whether the car offers each (front camera objects,
+  lanes, radar, traffic light camera), how many came and the last one's age, and the position / ACC / parking radar /
+  turn signal requests (counts and ages only, no position), to tell from one file what works on another car.
+- 0.12.0: the light module's Indicators (Light 0x5532 group 1, 0x8001) while the app asks (`{turn: true}`), sent as
+  `turn: {hex, at, rx}`: Cluster Redline 1.4.50 shows the turn signals and the hazards from it on cars whose indicator
+  fields send the app nothing (another user's ID6.5 5 Series with an ID7 head unit; second byte 1 left, 2 right, 3 both).
+- 0.11.9: a value check for another user's ID6.5 5 Series with an ID7 head unit (no Weather 0xd028, turn signals not in
+  StatusFunctionsIndicators): the probe's explore also subscribes the front camera's other weather service
+  (BlockageAndWeatherFrontCameraMain 0xd103, any interface named weather / blockage) and writes the turn signal members'
+  changes in order to probe.txt (time, member, bytes), to match the stalk's bits to Indicators' direction byte.
+- 0.11.8: the parking radar for Cluster Redline 1.4.45: while the app asks (`{pdc: true}`, every second; 5 s without
+  it ends it) one more redline-someip reads ParkDistanceInformation (0x3532 group 2: 0x8003 front, 0x8004 rear) and
+  FASuS's side protection (0xb50e group 1: 0x8022 left, 0x8023 right) and sends `pdc: {front, rear, left, right, at}` (cm).
+- 0.11.7: the explore also looks for the turn signal (another user's G60: de.bmw.body.Light offered, its indicator
+  fields silent): the light module by name and any member named indicator / blink / turn signal / direction indicator /
+  hazard, subscribed first (a large interface only its matching members); 32 interfaces and 160 subscriptions at most.
+- 0.11.6: the probe also reads FASuS's side protection (`statusDistanceSideProtectionLeft` / `Right`, 0xb50e
+  0x8022 / 0x8023, event group 1) for Cluster Redline 1.4.42's warning recording (the cut-in warnings). The apps'
+  FASuS descriptions do not have these fields, so their numbers come from `KNOWN` in probe.js (the car's catalog as the
+  explore found it); a description that has them wins.
+- 0.11.3: `explore.js`, to find the side distances (PDCFunctions not offered on the user's car, its PDC showing side
+  alarms): while the probe runs, the parking interfaces of the car's catalog (`/etc/oap/someip/someip-interfaces.json`)
+  and of the apps' descriptions, by name or member, are subscribed read only on their instances (at most 16 interfaces,
+  96 subscriptions, a third redline-someip); probe.txt lists them and every value that came, the different ones counted.
+- 0.11.2: the event group read from the descriptions' `"groups"` (`{"event": {"id": 32772, "groups": [2]}}` on the user's
+  car); 0.11.1 took the id's low part and asked for the park distance in the wrong group.
+- 0.10.0: the front camera's traffic light (0xd536 TrafficLightRecognitionFrontCameraLegacy, event 0x8001: nine UInt8s,
+  ID 63 none; Color 0 red, 2 green, 3 yellow on a Korean G20) sent as `light: {rx, at, data: {id, x, y, z, status, arrow,
+  dir, color, q}}` for Cluster Redline's HUD traffic light and green light alert. Read only.

@@ -14,8 +14,8 @@ assert.strictEqual(settings({}).clusterYieldGuidance,'off');assert.strictEqual(s
 assert.strictEqual(settings({clusterYieldGuidance:'any'}).clusterYieldGuidance,'phone','the retired third choice reads as on');
 assert.strictEqual(settings({clusterYieldGuidance:'nosport'}).clusterYieldGuidance,'nosport');
 const page=(values)=>new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}},null,'1.2.19');
-{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});const p=page(v);p.selectTab(3);const at=p.keys().indexOf('clusterYieldGuidance');assert(at>=0&&at<p.keys().indexOf('layout'));assert(!p.keys().includes('hudCarAlerts')&&p.keys().includes('hudCarCams'),'NAV tab: no Vehicle alerts row (always on since 1.3.48); the camera source row (1.3.99) (always on since 1.3.48)');
- p.activate(at);assert.strictEqual(p.open,'clusterYieldGuidance');p.choose(2);assert.strictEqual(v.clusterYieldGuidance,'nosport','except Sport');p.activate(at);p.choose(1);assert.strictEqual(v.clusterYieldGuidance,'phone');assert.strictEqual(p.config().clusterYieldGuidance,'phone');}
+{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});const p=page(v);p.selectTab(3);assert(!p.keys().includes('clusterYieldGuidance'),'(1.4.7) yielding to navigation on the Cluster tab');p.selectTab(2);const at=p.keys().indexOf('clusterYieldGuidance');p.selectTab(3);assert(at>=0&&p.keys().indexOf('layout')<0,'Position / size moved to Basic (1.3.109)');assert(!p.keys().includes('hudCarAlerts')&&p.keys().includes('hudCarCams'),'NAV tab: no Vehicle alerts row (always on since 1.3.48); the camera source row (1.3.99) (always on since 1.3.48)');
+ p.selectTab(2);p.activate(at);assert.strictEqual(p.open,'clusterYieldGuidance');p.choose(2);assert.strictEqual(v.clusterYieldGuidance,'nosport','except Sport');p.activate(at);p.choose(1);assert.strictEqual(v.clusterYieldGuidance,'phone');assert.strictEqual(p.config().clusterYieldGuidance,'phone');}
 
 // Outputs: with guidance running the cluster output is released; the HUD is not affected.
 const {Outputs}=require(root+'/outputs');
@@ -36,7 +36,7 @@ for(const st of RL.stylesFor('hud'))for(const extra of [{},{hudRpmGaugeWidthScal
  RL.placed({config:cfg,rpm:0,gear:'--',aux:{}},lay,'hud',face).forEach(e=>assert(e.r.x>=sa.x-1&&e.r.y>=sa.y-1&&e.r.x+e.r.w<=sa.x+sa.w+1&&e.r.y+e.r.h<=sa.y+sa.h+1,st+' '+e.id+' '+JSON.stringify(extra)));}
 
 // Default design: All selects every part; Size scales them as one picture (same factor, gaps scaled too).
-{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});const p=page(v);p.selectTab(1);p.activate(p.keys().indexOf('layout'));p.selectAllParts();
+{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});const p=page(v);p.selectTab(1);p.openLayout();p.selectAllParts();
  assert.strictEqual(p.selectedLayoutParts().length,p.layoutParts().length);const before=p.config(),keys=p.selectedLayoutParts().map(x=>'hud'+x.key);
  for(let i=0;i<4;i++)p.adjust(2,-1);const after=p.config();
  keys.forEach(k=>{const f=after[k+'WidthScale']/before[k+'WidthScale'];assert(f<0.85&&f>0.75,k+' '+f);assert(Math.abs(after[k+'HeightScale']/before[k+'HeightScale']-f)<0.02,k+' keeps its shape');});
@@ -45,7 +45,7 @@ for(const st of RL.stylesFor('hud'))for(const extra of [{},{hudRpmGaugeWidthScal
 
 // No dead zone: a layout pushed against the HUD edge comes back on the first opposite press, and a stored
 // overshoot from an earlier version is skipped.
-{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});v.hudDesign='rl-standard';v.hudRpmGaugeOffsetY=900;const p=page(v);p.selectTab(1);p.activate(p.keys().indexOf('layout'));p.selectLayoutPart(0,true);
+{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});v.hudDesign='rl-standard';v.hudRpmGaugeOffsetY=900;const p=page(v);p.selectTab(1);p.openLayout();p.selectLayoutPart(0,true);
  const part=p.layoutParts()[0],y0=p.rlRect(p.config(),part).y;p.adjust(1,-1);assert(p.rlRect(p.config(),part).y<y0,'moves up at once');
  for(let i=0;i<50;i++)p.adjust(1,1);const low=p.rlRect(p.config(),part).y,stored=v.hudRpmGaugeOffsetY;p.adjust(1,1);assert.strictEqual(v.hudRpmGaugeOffsetY,stored,'nothing stored past the edge');
  p.adjust(1,-1);assert(p.rlRect(p.config(),part).y<low,'and back up on the first press');}

@@ -105,8 +105,8 @@ async function checkSettingsEntry(file, id, version) {
         assert.deepStrictEqual(catalog.components.map((c) => c.id).sort(), ['cluster_redline', 'cluster_redline_en', 'gif_home_ko', 'idrive_circuit', 'idrive_circuit_en', 'mgu-gif-net', 'mgu-monitor-names', 'parked_games', 'redline-lead', 'seats_easy_access', 'seats_easy_access_ko', 'spotify_ko', 'storage', 'storage_en']);
         assert(catalog.components.filter((c) => c.kind === 'app').every((c) => c.script.node === 'tools/store-build.js' && !c.script.network));
         for (const id of ['cluster_redline', 'cluster_redline_en']) {
-            assert.strictEqual(catalog.components.find((c) => c.id === id).requires['cluster-render'], '0.4.0');
-            assert.strictEqual(catalog.components.find((c) => c.id === id).requires['redline-lead'], '0.8.1');
+            assert.strictEqual(catalog.components.find((c) => c.id === id).requires['cluster-render'], '0.4.2');   // (1.4.47) 64 layers a client (8 before 0.4.2)
+            assert.strictEqual(catalog.components.find((c) => c.id === id).requires['redline-lead'], JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../native/redline-lead/component.json'), 'utf8')).version, 'Cluster Redline asks for the helper as released, so the Store brings it along with the app');
         }
     }
     const identities = new Set();

@@ -30,10 +30,12 @@ function drawShift(cv,f,h){
  if(want(f,'gear'))cv.text(h.gearText(d),544,330,230,C.text,{align:'center',font:h.gearFont(f.opts)});
  if(want(f,'mode')&&f.mode)cv.text(f.mode,640,170,44,C.accent,{font:'bold'});
  if(want(f,'rpm'))cv.text(rpmText(d),544,395,46,'#9aa6b6',{align:'center',font:'bold',spacing:6});
- if(want(f,'read')&&f.readouts.length){const n=f.readouts.length;f.readouts.forEach((it,i)=>{const x=544+(i-(n-1)/2)*250,bar=gb(it);cv.text(it.label+' '+it.value,x,it.gauge?432:450,30,C.soft,{align:'center',font:'bold'});
+ // (1.4.14, the user) the readouts on the gear's line, left and right of it, twice as large
+ if(want(f,'read')&&f.readouts.length){const slots=[[372,'right'],[716,'left'],[176,'right'],[912,'left']];f.readouts.forEach((it,i)=>{const sl=slots[i];if(!sl)return;const [x,al]=sl,bar=gb(it),mid=al==='right'?x-80:x+80;
+  cv.text(it.label,x,232,36,C.dim,{align:al,font:'bold'});cv.text(it.value,x,300,64,C.soft,{align:al,font:'bold'});
   // gauge mode: ten round dots, green / yellow / red like the shift lights
-  if(bar){if(isTemp(it)){thermo(cv,x-80,454,160,9,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});return;}
-   const lit=Math.round(clamp(it.frac,0,1)*10),pc=k=>k<4?h.P.low:k<7?h.P.mid:h.P.high;for(let k=0;k<10;k++)cv.circle(x+(k-4.5)*14,456,5,k<lit?pc(k):fade(pc(k),0.25));}});}
+  if(bar){if(isTemp(it)){thermo(cv,mid-80,322,160,9,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});return;}
+   const lit=Math.round(clamp(it.frac,0,1)*10),pc=k=>k<4?h.P.low:k<7?h.P.mid:h.P.high;for(let k=0;k<10;k++)cv.circle(mid+(k-4.5)*16,326,6,k<lit?pc(k):fade(pc(k),0.25));}});}
 }
 function drawLogger(cv,f,h){
  const d=f.d,max=f.max;
@@ -60,8 +62,9 @@ function drawNeedle(cv,f,h){
  }
  if(want(f,'gear'))cv.text(h.gearText(d),544,345,130,C.text,{align:'center',font:h.gearFont(f.opts)});
  if(want(f,'mode')&&f.mode)cv.text(f.mode,600,255,36,C.accent,{font:'bold'});
- const at=[[60,415,'left'],[1028,415,'right'],[60,40,'left'],[1028,40,'right']];
- at.forEach((p,i)=>{if(want(f,'read'+'ABCD'[i]))readout(cv,f.readouts[i],p[0],p[1],26,40,p[2],C.soft);});
+ // (1.4.14, the user) the readouts nearer the dial (inside its corners) and larger
+ const at=[[140,398,'right'],[948,398,'left'],[130,150,'left'],[958,150,'right']];
+ at.forEach((p,i)=>{if(want(f,'read'+'ABCD'[i]))readout(cv,f.readouts[i],p[0],p[1],34,60,p[2],C.soft);});
 }
 function drawRings(cv,f,h){
  const d=f.d,max=f.max,g=f.g||{};
@@ -74,17 +77,19 @@ function drawRings(cv,f,h){
  if(want(f,'gear'))cv.text(h.gearText(d),800,290,150,C.text,{align:'center',font:h.gearFont(f.opts)});
  if(want(f,'mode')&&f.mode)cv.text(f.mode,868,175,40,C.accent,{font:'bold'});
  if(want(f,'rpm'))cv.text(rpmText(d),800,440,40,'#9aa6b6',{align:'center',font:'bold',spacing:4});
- if(want(f,'read'))f.readouts.forEach((it,i)=>readout(cv,it,544,110+i*92,22,40,'center'));
+ // (1.4.14, the user) larger, in the middle between the two circles (x 452-624), not over them
+ if(want(f,'read')){const n=f.readouts.length,gap=n>3?104:118,y0=240-(n-1)*gap/2-20;f.readouts.forEach((it,i)=>readout(cv,it,538,y0+i*gap,30,56,'center'));}
 }
 function drawRibbon(cv,f,h){
  const d=f.d,dm=drive(f.drive),B=t=>{const u=1-t;return [u*u*u*60+3*u*u*t*330+3*u*t*t*520+t*t*t*1028,u*u*u*410+3*u*u*t*410+3*u*t*t*140+t*t*t*90];};
  if(want(f,'gauge')){const pts=[];for(let i=0;i<=64;i++)pts.push(B(i/64));cv.polyline(pts,40,C.track);
   const p=isNum(d.rpm)?clamp(d.rpm/f.max,0,1):0,n=Math.round(p*64);if(n>0)cv.polyline(pts.slice(0,n+1),40,f.cue.shift?(f.blink?h.P.flash:C.track):dm.col);}
- if(want(f,'gear'))cv.text(h.gearText(d),90,230,190,C.text,{font:h.gearFont(f.opts)});
- if(want(f,'mode')&&(dm.name||f.mode))cv.text(dm.name||f.mode,96,290,34,dm.col,{font:'bold',spacing:4});
- [[640,290],[850,290],[640,395],[850,395]].forEach((p,i)=>{if(!want(f,'read'+'ABCD'[i]))return;const it=f.readouts[i];readout(cv,it,p[0],p[1],26,52,'left');
+ // (1.4.14, the user: least room round them, larger letters)
+ if(want(f,'gear'))cv.text(h.gearText(d),70,240,236,C.text,{font:h.gearFont(f.opts)});
+ if(want(f,'mode')&&(dm.name||f.mode))cv.text(dm.name||f.mode,76,304,48,dm.col,{font:'bold',spacing:4});
+ [[600,282],[848,282],[600,398],[848,398]].forEach((p,i)=>{if(!want(f,'read'+'ABCD'[i]))return;const it=f.readouts[i];readout(cv,it,p[0],p[1],36,72,'left');
   // gauge mode: a slanted band in the drive mode's colour, like the ribbon
-  if(gb(it)){const c=it.tone==='hot'?'#ff3a3a':dm.col;if(isTemp(it))thermo(cv,p[0],p[1]+80,172,13,it.frac,c,{glass:C.soft});else slants(cv,p[0],p[1]+72,170,18,10,8,it.frac,c,null,3);}});
+  if(gb(it)){const c=it.tone==='hot'?'#ff3a3a':dm.col;if(isTemp(it))thermo(cv,p[0],p[1]+92,200,13,it.frac,c,{glass:C.soft});else slants(cv,p[0],p[1]+84,200,18,10,8,it.frac,c,null,3);}});
 }
 // Hexagon: an angular hexagonal tachometer (yellow, red past the redline) round a hexagonal gear cell,
 // readouts in angled side boxes, two chevrons as the shift light.
@@ -100,16 +105,16 @@ function drawHexagon(cv,f,h){
   cv.polyline([[544,30],[760,140],[760,360],[544,470],[328,360],[328,140],[544,30]],3,'#2a2f37');
   cv.polyline(P,22,C.track);cv.polyline(sub(P,red,1),22,C.redDim);
   if(r>0){const flash=q.flash&&!q.on;cv.polyline(sub(P,0,Math.min(r,red)),22,flash?C.track:q.flash?h.P.flash:YEL);if(r>red)cv.polyline(sub(P,red,r),22,flash?C.track:'#ff2a2a');}
-  for(let k=0;k*1000<=max;k++){const p=pointAt(P,k*1000/max),x=p[0]+(544-p[0])*0.16,y=p[1]+(250-p[1])*0.16;cv.text(String(k),x,y+9,24,k*1000>=f.redline?'#ff4a55':'#e6ecf3',{align:'center',font:'bold'});}}
+  for(let k=0;k*1000<=max;k++){const p=pointAt(P,k*1000/max),x=p[0]+(544-p[0])*0.16,y=p[1]+(250-p[1])*0.16;cv.text(String(k),x,y+11,30,k*1000>=f.redline?'#ff4a55':'#e6ecf3',{align:'center',font:'bold'});}}
  if(want(f,'alert')){const lit=q.flash?(q.on?h.P.flash:C.off):q.p>=0.66?h.P.high:q.p>=0.33?h.P.mid:q.p>0?h.P.low:C.off;cv.quad([[300,40],[330,40],[316,62],[314,62]],lit);cv.quad([[758,40],[788,40],[774,62],[772,62]],lit);}
  if(want(f,'gear')){cv.polyline([[544,170],[613,210],[613,290],[544,330],[475,290],[475,210],[544,170]],3,YEL);cv.text(h.gearText(d),544,292,120,C.text,{align:'center',font:h.gearFont(f.opts)});}
  if(want(f,'mode')&&f.mode)cv.text(f.mode,624,206,32,YEL,{font:'bold'});
- if(want(f,'rpm'))cv.text(rpmText(d),544,385,40,q.flash?h.P.flash:YEL,{align:'center',font:'bold',spacing:4});
+ if(want(f,'rpm'))cv.text(rpmText(d),544,396,54,q.flash?h.P.flash:YEL,{align:'center',font:'bold',spacing:4});
  if(f.readouts.length&&f.readouts[0].gauge){
   // gauge mode: one tall angled box each side, the value and a vertical stack of hex cells on its inner edge
-  [[60,1],[1028,-1]].forEach(([x,s],i)=>{const it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y0=150,y1=380;
+  [[90,1],[998,-1]].forEach(([x,s],i)=>{const it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y0=150,y1=380;
    cv.polyline([[x,y0],[x+190*s,y0],[x+230*s,y0+30],[x+230*s,y1],[x+30*s,y1],[x,y1-30],[x,y0]],3,'#2a2f37');
-   readout(cv,it,x+20*s,y0+40,24,48,s>0?'left':'right');
+   readout(cv,it,x+20*s,y0+42,30,62,s>0?'left':'right');
    if(!gb(it))return;const t=isTemp(it),fm=v=>Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*10)/10),n=t?8:9,cx=x+196*s,base=t?y1-56:y1-24,lit=Math.round(clamp(it.frac,0,1)*n);
    const hex=(cy,r,col)=>{cv.quad([[cx-r,cy],[cx-r/2,cy-r*0.87],[cx+r/2,cy-r*0.87],[cx+r,cy]],col);cv.quad([[cx-r,cy],[cx+r,cy],[cx+r/2,cy+r*0.87],[cx-r/2,cy+r*0.87]],col);};
    // a temperature stands up as a thermometer: a big hex bulb at the bottom, the cells as its column
@@ -117,9 +122,10 @@ function drawHexagon(cv,f,h){
    else for(let k=0;k<n;k++){const c=k>=n-2?'#ff2a2a':YEL;hex(base-k*21,11,k<lit?c:fade(c,0.22));}
    cv.text(fm(it.hi),cx-24*s,base-(n-1)*21+6,18,C.dim,{align:s>0?'right':'left',font:'bold'});cv.text(fm(it.lo),cx-24*s,base+6,18,C.dim,{align:s>0?'right':'left',font:'bold'});});
   return;}
- const box=[[60,150,1],[60,270,1],[1028,150,-1],[1028,270,-1]];
- box.forEach((b,i)=>{if(!want(f,'read'+'ABCD'[i])||!f.readouts[i])return;const [x,y,s]=b;cv.polyline([[x,y],[x+190*s,y],[x+220*s,y+30],[x+220*s,y+90],[x+30*s,y+90],[x,y+60],[x,y]],3,'#2a2f37');
-  readout(cv,f.readouts[i],x+20*s,y+35,22,44,s>0?'left':'right');});
+ // (1.4.14, the user) the boxes nearer the hexagon, taller, their letters larger
+ const box=[[100,136,1],[100,266,1],[988,136,-1],[988,266,-1]];
+ box.forEach((b,i)=>{if(!want(f,'read'+'ABCD'[i])||!f.readouts[i])return;const [x,y,s]=b;cv.polyline([[x,y],[x+190*s,y],[x+220*s,y+30],[x+220*s,y+112],[x+30*s,y+112],[x,y+82],[x,y]],3,'#2a2f37');
+  readout(cv,f.readouts[i],x+18*s,y+40,30,60,s>0?'left':'right');});
 }
 // Sport dial: a big round tachometer with a glow in the drive mode's colour (Sport red, Comfort blue, Eco sky blue) in the middle (0 at bottom left round to the end at
 // the right, numbers from the redline in yellow, a yellow needle), the rpm in big digits inside it, the gear
@@ -137,10 +143,11 @@ function sdBox(cv,it,x,y,w,hh,right,th){
  cv.fillRect(right?x+w-4:x,y+10,4,hh-20,rgbA((th||sdTheme('')).main,200));
  if(!it)return;
  const ko=language()==='ko',bar=it.gauge&&it.frac!==null;
- cv.text(it.label,x+24,y+38,26,C.soft,{font:'bold'});
- const unitless=/[°%:]/.test(it.value)||!it.unit,vy=bar?y+96:y+hh-34;
- cv.text(it.value,x+w-(unitless?24:70),vy,bar?50:58,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'right',font:'bold'});
- if(!unitless)cv.text(it.unit,x+w-24,vy,22,C.dim,{align:'right',font:'bold'});
+ // (1.4.14, the user: much room) the label and the value much larger
+ cv.text(it.label,x+24,y+44,36,C.soft,{font:'bold'});
+ const unitless=/[°%:]/.test(it.value)||!it.unit,vy=bar?y+108:y+hh-28;
+ cv.text(it.value,x+w-(unitless?24:84),vy,bar?66:84,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'right',font:'bold'});
+ if(!unitless)cv.text(it.unit,x+w-24,vy,30,C.dim,{align:'right',font:'bold'});
  if(bar){const b0=x+24,bx=b0,bw=w-48,by=y+hh-46,n=16,seg=bw/n,lit=Math.round(it.frac*n);
   if(isTemp(it))thermo(cv,b0,by+4,bw,14,it.frac,SD.yellow,{glass:C.soft});
   else for(let i=0;i<n;i++)cv.fillRect(bx+i*seg+1,by,seg-3,12,i<lit?SD.yellow:fade(SD.yellow,0.22));
@@ -205,7 +212,8 @@ const CL={cx:544,cy:230,R:184,a0:-128,a1:128,cream:'#efe6cf',ink:'#26231e',bronz
 // gauge mode: a vertical chrome-rimmed tube on the outer edge (side -1 left, 1 right), cream inside with black ticks
 // and a red column (faint red to the top); a temperature gets the bulb (a thermometer); label and value on the inner side
 function clTube(cv,it,side){
- const tx=side<0?64:1024,y0=70,y1=380,tw=30,al=side<0?'left':'right',ix=tx-side*48,bar=gb(it);
+ // (1.4.14, the user: the tubes far from the clock) right beside the dial's bezel, their words on the outer side
+ const tx=side<0?286:802,y0=70,y1=380,tw=30,al=side<0?'right':'left',ix=tx+side*30,bar=gb(it);
  rr(cv,tx-tw/2-4,y0-4,tw+8,y1-y0+8,(tw+8)/2,[150,156,164,255]);rr(cv,tx-tw/2-1,y0-1,tw+2,y1-y0+2,(tw+2)/2,[236,240,244,255]);rr(cv,tx-tw/2+2,y0+2,tw-4,y1-y0-4,(tw-4)/2,[218,206,174,255]);
  const t=isTemp(it);if(t){cv.circle(tx,y1+26,28,[150,156,164,255]);cv.circle(tx,y1+26,24,[236,240,244,255]);cv.circle(tx,y1+26,20,'#c8402a');}
  const ty0=y0+14,ty1=y1-6,hh=ty1-ty0;
@@ -214,7 +222,7 @@ function clTube(cv,it,side){
  const fr=bar?clamp(it.frac,0,1):0;cv.fillRect(tx-5,ty0,10,hh,[200,64,42,60]);cv.fillRect(tx-5,ty1-hh*fr,10,hh*fr+(t?8:0),'#c8402a');if(t)cv.fillRect(tx-5,ty1,10,22,'#c8402a');
  const fm=v=>Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*10)/10);
  if(bar){cv.text(fm(it.hi),ix,ty0+8,20,'#cdbf98',{align:al,font:'bold'});cv.text(fm(it.lo),ix,ty1+6,20,'#cdbf98',{align:al,font:'bold'});}
- const lx=tx-side*84;
+ const lx=tx+side*44;
  cv.text(it.label,lx+2,182,26,[0,0,0,200],{align:al,font:'bold'});cv.text(it.label,lx,180,26,'#d8c99e',{align:al,font:'bold'});
  cv.text(it.value,lx+2,248,58,[0,0,0,200],{align:al,font:'bold'});cv.text(it.value,lx,246,58,it.tone==='hot'?'#ff6a4a':it.tone==='cold'?'#7fc4ff':'#f3ead2',{align:al,font:'bold'});
  if(it.unit&&!/[°%:]/.test(it.value))cv.text(it.unit,lx,282,22,'#cdbf98',{align:al,font:'bold'});
@@ -290,7 +298,7 @@ function drawLuxury(cv,f,h){
   cv.arc(cx,cy,r-3,r+3,-LX.half,LX.half,lxc(LX.dim,200));
   cv.arc(cx,cy,r-3,r+3,A(f.redline),LX.half,lxc([210,120,60],220));
   for(let v=0;v<=max+1;v+=250){const major=v%1000===0,a=A(v),p=pt(a,r+4),q2=pt(a,r+(major?26:12));cv.line(p[0],p[1],q2[0],q2[1],major?3:1.6,lxc(major?LX.gold:LX.dim,major?255:220));
-   if(major){const l=pt(a,r+52);cv.text(String(v/1000),l[0],l[1]+10,30,lxc(v>=f.redline?[235,150,90]:LX.gold),{align:'center',font:'bold'});}}
+   if(major){const l=pt(a,r+52);cv.text(String(v/1000),l[0],l[1]+12,40,lxc(v>=f.redline?[235,150,90]:LX.gold),{align:'center',font:'bold'});}}
   if(rpm>50){const hot=f.cue.shift?(f.blink?[255,90,60]:LX.gold):LX.bright;
    cv.arc(cx,cy,r-5,r+5,-LX.half,A(rpm),lxc(hot));cv.arc(cx,cy,r-12,r-5,-LX.half,A(rpm),lxc(hot,60));
    const a=A(rpm),p=pt(a,r-22),q2=pt(a,r+30);cv.line(p[0],p[1],q2[0],q2[1],12,lxc(LX.bright,50));cv.line(p[0],p[1],q2[0],q2[1],4,lxc([255,245,220]));}
@@ -305,26 +313,28 @@ function drawLuxury(cv,f,h){
    cv.quad([[x,y-7],[x+7,y],[x,y+7],[x-7,y]],on?lxc(c):lxc(LX.dim,150));}
  }
  if(want(f,'rpm')){
-  const t=rpmText(d);cv.text(t,cx+3,330+4,150,[40,28,10,180],{align:'center',font:'bold'});cv.text(t,cx,330,150,lxc(f.cue.shift&&f.blink?[255,110,80]:LX.bright),{align:'center',font:'bold'});
-  cv.text('rpm',cx,368,28,lxc(LX.gold),{align:'center',font:'bold',literal:true});
+  const t=rpmText(d);cv.text(t,cx+3,338+4,172,[40,28,10,180],{align:'center',font:'bold'});cv.text(t,cx,338,172,lxc(f.cue.shift&&f.blink?[255,110,80]:LX.bright),{align:'center',font:'bold'});
+  cv.text('rpm',cx,372,36,lxc(LX.gold),{align:'center',font:'bold',literal:true});
  }
  if(want(f,'gear')){
   // the gear in a gold pill between two rules that fade outwards
-  const w=118,y=380,g=h.gearText(d)+(f.mode&&f.mode!==h.gearText(d)?'':'');
-  cv.polyline([[cx-w/2+16,y],[cx+w/2-16,y],[cx+w/2,y+20],[cx+w/2-16,y+40],[cx-w/2+16,y+40],[cx-w/2,y+20],[cx-w/2+16,y]],2.4,lxc(LX.gold));
-  for(let k=0;k<6;k++){const a=220-k*36;cv.line(cx-w/2-12-k*36,y+20,cx-w/2-12-(k+1)*36,y+20,2,lxc(LX.gold,a));cv.line(cx+w/2+12+k*36,y+20,cx+w/2+12+(k+1)*36,y+20,2,lxc(LX.gold,a));}
-  cv.text((f.mode||'')+h.gearText(d),cx,y+33,32,lxc(LX.bright),{align:'center',font:'bold'});
+  const w=150,y=382,g=h.gearText(d)+(f.mode&&f.mode!==h.gearText(d)?'':'');
+  cv.polyline([[cx-w/2+18,y],[cx+w/2-18,y],[cx+w/2,y+25],[cx+w/2-18,y+50],[cx-w/2+18,y+50],[cx-w/2,y+25],[cx-w/2+18,y]],2.4,lxc(LX.gold));
+  for(let k=0;k<6;k++){const a=220-k*36;cv.line(cx-w/2-12-k*36,y+25,cx-w/2-12-(k+1)*36,y+25,2,lxc(LX.gold,a));cv.line(cx+w/2+12+k*36,y+25,cx+w/2+12+(k+1)*36,y+25,2,lxc(LX.gold,a));}
+  cv.text((f.mode||'')+h.gearText(d),cx,y+41,42,lxc(LX.bright),{align:'center',font:'bold'});
  }
  if(want(f,'mode')){const m=String(f.drive||''),word=/SPORT/.test(m)?(ko?'스포츠':'SPORT'):/ECO/.test(m)?(ko?'에코 프로':'ECO PRO'):m?(ko?'컴포트':'COMFORT'):'';
-  if(word)cv.text(ko?word:word.split('').join(' '),cx,462,26,lxc(LX.gold),{align:'center',font:'bold',literal:true});}
+  if(word)cv.text(ko?word:word.split('').join(' '),cx,470,36,lxc(LX.gold),{align:'center',font:'bold',literal:true});}
  // readouts: two left and two right, under the arc's ends
- [[96,250,'left'],[992,250,'right'],[96,350,'left'],[992,350,'right']].forEach((p,i)=>{const it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;
-  cv.text(it.label,p[0],p[1],24,lxc(LX.gold,220),{align:p[2],font:'bold'});cv.text(it.value,p[0],p[1]+50,46,lxc(LX.bright),{align:p[2],font:'bold'});});
+ // (1.4.14, the user: much room) the readouts' letters much larger
+ [[70,236,'left'],[1018,236,'right'],[70,352,'left'],[1018,352,'right']].forEach((p,i)=>{const it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;
+  cv.text(it.label,p[0],p[1],34,lxc(LX.gold,230),{align:p[2],font:'bold'});cv.text(it.value,p[0],p[1]+66,68,lxc(LX.bright),{align:p[2],font:'bold'});});
 }
 // Sport HUD: four yellow and three red pips, a long slanted segment bar 0..max with the scale under it,
 // the gear big inside a stepped frame, the rpm big under it, the drive mode at the foot, readouts left/right.
 const SH={x0:80,x1:1000,y:128,hgt:18,slant:10,seg:40};
 function drawSportHud(cv,f,h){
+ // (1.4.14, the user: the letters far too small, the look may change) every figure and word much larger, spaced to fit
  const d=f.d,max=f.max,cx=544,rpm=isNum(d.rpm)?clamp(d.rpm,0,max):0,q=cue(f),ko=language()==='ko';
  const W=[236,236,236],Y=[255,214,0],R=[255,40,30],X=v=>SH.x0+(SH.x1-SH.x0)*clamp(v,0,max)/max;
  const zone=v=>v>=f.redline?R:v>=f.cue.from?Y:W;
@@ -335,8 +345,8 @@ function drawSportHud(cv,f,h){
    cv.quad([[x0,SH.y],[x1,SH.y],[x1+SH.slant,top],[x0+SH.slant,top]],on?rgbA(hot,255):rgbA(c,60));}
   cv.line(SH.x0-4,SH.y+4,SH.x1+SH.slant,SH.y+4,2,[200,200,200,200]);
   for(let v=0;v<=max+1;v+=1000){const x=X(v);cv.line(x,SH.y+4,x,SH.y+16,2,[220,220,220,230]);
-   cv.text(String(v/1000),x,SH.y+50,32,v>=f.redline?rgbA(R,255):[230,230,230,255],{align:'center',font:'bold'});}
-  cv.text(ko?'RPM ×1000':'RPM ×1000',SH.x1+SH.slant,SH.y+92,20,[200,200,200,230],{align:'right',font:'bold',literal:true});
+   cv.text(String(v/1000),x,SH.y+56,44,v>=f.redline?rgbA(R,255):[230,230,230,255],{align:'center',font:'bold'});}
+  cv.text(ko?'RPM ×1000':'RPM ×1000',SH.x1+SH.slant,SH.y-SH.hgt-10,28,[200,200,200,230],{align:'right',font:'bold',literal:true});
  }
  if(want(f,'alert')){
   const n=7,lit=q.flash?n:Math.floor(q.p*n+1e-6);
@@ -346,22 +356,22 @@ function drawSportHud(cv,f,h){
  if(want(f,'gear')){
   const lc=[220,220,220,200];
   [1,-1].forEach(s=>{const X2=x=>cx+s*x;cv.polyline([[X2(250),300],[X2(160),300],[X2(130),226],[X2(80),226]],2,lc);});
-  cv.text(h.gearText(d),cx,300,112,[240,240,240,255],{align:'center',font:'bold'});
+  cv.text(h.gearText(d),cx,304,150,[240,240,240,255],{align:'center',font:'bold'});
  }
  if(want(f,'rpm')){
   const t=rpmText(d),c=f.cue.shift&&f.blink?rgbA(R,255):[240,240,240,255];
-  cv.text(t,cx+20,422,108,c,{align:'right',font:'bold'});cv.text('rpm',cx+34,422,32,[220,220,220,230],{align:'left',font:'bold',literal:true});
+  cv.text(t,cx+30,428,124,c,{align:'right',font:'bold'});cv.text('rpm',cx+44,428,44,[220,220,220,230],{align:'left',font:'bold',literal:true});
  }
  if(want(f,'mode')){const m=String(f.drive||''),th=sdTheme(m),word=/SPORT/.test(m)?(ko?'스포츠':'SPORT'):/ECO/.test(m)?(ko?'에코 프로':'ECO PRO'):m?(ko?'컴포트':'COMFORT'):'';
-  if(word){cv.text(word,cx,470,30,rgbA(th.main,255),{align:'center',font:'bold',literal:true});
-   cv.line(cx-170,460,cx-100,460,2,[200,200,200,170]);cv.line(cx+100,460,cx+170,460,2,[200,200,200,170]);}}
+  if(word){cv.text(word,cx,472,42,rgbA(th.main,255),{align:'center',font:'bold',literal:true});
+   cv.line(cx-200,458,cx-120,458,2,[200,200,200,170]);cv.line(cx+120,458,cx+200,458,2,[200,200,200,170]);}}
  // readouts: two on each side beside the gear and rpm, with a thin divider on the inner side
- [[80,'left',150],[1008,'right',938]].forEach(([x,al,dx],side)=>{[0,1].forEach(r=>{const i=side+2*r,it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y=262+r*110;
+ [[80,'left',150],[1008,'right',938]].forEach(([x,al,dx],side)=>{[0,1].forEach(r=>{const i=side+2*r,it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y=258+r*116;
   cv.line(side?dx-100:dx+100,y-34,side?dx-100:dx+100,y+20,2,[200,200,200,150]);
-  cv.text(it.label,x,y-10,24,[190,190,190,230],{align:al,font:'bold'});cv.text(it.value,x,y+38,44,[240,240,240,255],{align:al,font:'bold'});
+  cv.text(it.label,x,y-14,36,[200,200,200,235],{align:al,font:'bold'});cv.text(it.value,x,y+46,64,[240,240,240,255],{align:al,font:'bold'});
   // gauge mode: slanted white segments like the rev bar, the top two yellow
-  if(gb(it)){const x0=side?x-150:x;if(isTemp(it))thermo(cv,x0,y+63,152,11,it.frac,[240,240,240,255],{glass:[190,190,190,230]});
-   else slants(cv,x0,y+56,150,14,12,6,it.frac,(k,n)=>k>=n-2?[255,210,40,255]:[240,240,240,255],null,3);}});});
+  if(gb(it)){const x0=side?x-150:x;if(isTemp(it))thermo(cv,x0,y+69,152,11,it.frac,[240,240,240,255],{glass:[190,190,190,230]});
+   else slants(cv,x0,y+62,150,14,12,6,it.frac,(k,n)=>k>=n-2?[255,210,40,255]:[240,240,240,255],null,3);}});});
 }
 // Tyres & trip (cluster only): the car from above, nose up, gear and drive mode in its middle, each tyre's
 // temperature (colour: cold blue, warm green, hot yellow, very hot red) and pressure in psi beside it, and up to
@@ -386,8 +396,8 @@ function drawTyres(cv,f,h){
   [['FL',-1,-1],['FR',1,-1],['RL',-1,1],['RR',1,1]].forEach(([k,sx,sy])=>{
    const t=ty.temp&&ty.temp[k],b=ty.bar&&ty.bar[k],x=cx+sx*(hw+10),y=cy+sy*94,col=tyreCol(t),al=sx<0?'right':'left',tx=sx<0?x-26:x+26;
    rr(cv,x-11,y-28,22,56,7,col);rr(cv,x-6,y-23,12,46,4,[0,0,0,90]);
-   cv.text(isNum(t)?Math.round(t)+'°C':'--°C',tx,y+2,34,col,{align:al,font:'bold'});
-   cv.text(isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',tx,y+28,19,C.dim,{align:al,font:'bold'});
+   cv.text(isNum(t)?Math.round(t)+'°C':'--°C',tx,y+2,38,col,{align:al,font:'bold'});
+   cv.text(isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',tx,y+30,21,C.dim,{align:al,font:'bold'});
   });
  }
  if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+18,54,C.text,{align:'center',font:h.gearFont(f.opts)});
@@ -395,11 +405,12 @@ function drawTyres(cv,f,h){
  // readouts: four text columns, or two wider columns with bars in gauge mode
  const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=140,w=808/n;
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id))continue;
-  const x=x0+i*w;if(i&&(it||list[i-1]))cv.line(x,366,x,446,1,'#2a3038');if(!it)continue;const mid=x+w/2;
-  cv.text(it.label,mid,386,19,C.dim,{align:'center',font:'bold'});
-  const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,40,{font:'bold'}),uw=unitless?0:cv.textWidth(it.unit,17,{font:'bold'})+6;
-  const vx=mid-(vw+uw)/2,vy=gauges?424:436,col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
-  cv.text(it.value,vx,vy,40,col,{font:'bold'});if(!unitless)cv.text(it.unit,vx+vw+6,vy,17,C.dim,{font:'bold'});
+  // (1.4.14, the user: room above them) the readouts a little higher and larger
+  const x=x0+i*w;if(i&&(it||list[i-1]))cv.line(x,350,x,450,1,'#2a3038');if(!it)continue;const mid=x+w/2;
+  cv.text(it.label,mid,374,28,C.dim,{align:'center',font:'bold'});
+  const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,56,{font:'bold'}),uw=unitless?0:cv.textWidth(it.unit,22,{font:'bold'})+6;
+  const vx=mid-(vw+uw)/2,vy=gauges?420:436,col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
+  cv.text(it.value,vx,vy,56,col,{font:'bold'});if(!unitless)cv.text(it.unit,vx+vw+6,vy,22,C.dim,{font:'bold'});
   if(gauges&&it.frac!==null){const b0=x+24,bx=b0,bw=w-48,n=16,seg=bw/n,lit=Math.round(it.frac*n);
    if(isTemp(it))thermo(cv,b0,440,bw,13,it.frac,'#ff9a1a',{glass:C.soft});
    else for(let k=0;k<n;k++)cv.fillRect(bx+k*seg+1,436,seg-3,10,k<lit?'#ff9a1a':fade('#ff9a1a',0.22));}
@@ -428,18 +439,19 @@ function drawCar(cv,f,h){
   for(let i=0;i<n;i++){const v=(i+0.5)/n*max,on=v<=r,col=v>=f.redline?h.P.high:v>=f.cue.from?h.P.mid:lo,fl=on&&q.flash;
    cv.fillRect(CAR.x+i*pitch+1,346,pitch-3,14,fl?(q.on?h.P.flash:C.off):on?col:v>=f.redline?C.redDim:C.off);}
  }
- if(want(f,'gear')){cv.text(language()==='ko'?'기어':'GEAR',128,92,24,dm.sport?main:C.dim,{align:'center',font:'bold',literal:true});cv.text(h.gearText(d),128,246,150,C.text,{align:'center',font:h.gearFont(f.opts)});}
+ if(want(f,'gear')){cv.text(language()==='ko'?'기어':'GEAR',128,92,32,dm.sport?main:C.dim,{align:'center',font:'bold',literal:true});cv.text(h.gearText(d),128,246,150,C.text,{align:'center',font:h.gearFont(f.opts)});}
  if(want(f,'mode')){if(f.mode)cv.text(f.mode,196,128,34,C.accent,{font:'bold'});
   // the drive mode spelt out under the rpm, in its colour
   if(dm.word)cv.text(dm.word,960,270,dm.sport?36:28,main,{align:'center',font:'bold',literal:true,spacing:dm.sport?3:1});}
  if(want(f,'rpm')){cv.text(rpmText(d),960,176,64,q.flash&&q.on?h.P.flash:dm.sport?main:C.text,{align:'center',font:'bold'});cv.text('rpm',960,214,24,C.dim,{align:'center',font:'bold',literal:true});}
  if(want(f,'gmeter')){const cx=128,cy=416;ring(cv,cx,cy,54,3,'#2a3039');ring(cv,cx,cy,27,2,'#1f252d');cv.line(cx-54,cy,cx+54,cy,2,'#1f252d');cv.line(cx,cy-54,cx,cy+54,2,'#1f252d');
   const lat=isNum(g.lat)?clamp(g.lat,-1.2,1.2):0,lon=isNum(g.long)?clamp(g.long,-1.2,1.2):0;cv.circle(cx+lat*48,cy-lon*48,9,'#ffd522');
-  cv.text(isNum(g.total)?g.total.toFixed(2)+' G':'-- G',cx,346,26,'#ffd522',{align:'center',font:'bold'});}
+  cv.text(isNum(g.total)?g.total.toFixed(2)+' G':'-- G',cx,344,38,'#ffd522',{align:'center',font:'bold'});}
  const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=250,w=(1068-x0)/n;
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const mid=x0+w*(i+0.5);
-  cv.text(it.label,mid,404,24,C.dim,{align:'center',font:'bold'});
-  cv.text(it.value,mid,gauges?446:458,gauges?42:50,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'center',font:'bold'});
+  // (1.4.13, the user: too small to read) larger label and figures
+  cv.text(it.label,mid,400,36,C.dim,{align:'center',font:'bold'});
+  cv.text(it.value,mid,gauges?450:468,gauges?56:68,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'center',font:'bold'});
   if(gauges&&gb(it)){if(isTemp(it))thermo(cv,mid-150,464,300,10,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});else slants(cv,mid-150,458,300,14,16,6,it.frac,(k,m)=>k>=m-3?h.P.high:h.P.low,null,3);}}
 }
 // Calm clock (1.3.71): the time, big and thin, its date under it, then up to four readouts in quiet figures; the gear,
@@ -451,23 +463,24 @@ const WEEK_KO=['일','월','화','수','목','금','토'],WEEK_EN=['Sun','Mon','
 function drawCalm(cv,f,h){
  const hud=f.display!=='cluster',T=Object.assign({},CALM[f.tone]||CALM.cool,hud?{dim:'#b4bfcc',rule:'#5b6672',off:'#3a434d'}:{}),cx=544,ko=language()==='ko',q=cue(f),d=f.d;
  if(want(f,'gauge')){const from=f.cue.from,r=isNum(d.rpm)?d.rpm:0;
-  if(cv.reserve)cv.reserve(cx-260,90,560,14);
-  if(r>=from){const t=clamp((r-from)/Math.max(1,f.cue.at-from),0,1),w=520,x0=cx-w/2,n=30,lit=q.flash&&!q.on;
-   for(let i=0;i<n;i++){const on=i/n<t,c=i/n>0.8?'#ff5a4a':i/n>0.5?'#ffb43a':T.accent;cv.fillRect(x0+i*w/n+1,96,w/n-3,5,on&&!lit?c:T.off);}
-   cv.text(rpmText(d),cx+w/2+14,103,16,t>0.8?'#ff5a4a':T.dim,{align:'left',font:'num',literal:true});}}
+  if(cv.reserve)cv.reserve(cx-290,98,640,18);
+  if(r>=from){const t=clamp((r-from)/Math.max(1,f.cue.at-from),0,1),w=580,x0=cx-w/2,n=30,lit=q.flash&&!q.on;
+   for(let i=0;i<n;i++){const on=i/n<t,c=i/n>0.8?'#ff5a4a':i/n>0.5?'#ffb43a':T.accent;cv.fillRect(x0+i*w/n+1,100,w/n-3,9,on&&!lit?c:T.off);}
+   cv.text(rpmText(d),cx+w/2+12,112,24,t>0.8?'#ff5a4a':T.dim,{align:'left',font:'num',literal:true});}}
  if(want(f,'clock')&&f.clock){const c=f.clock,hh=String(c.h).padStart(2,'0')+':'+String(c.m).padStart(2,'0');
   // (1.3.104, the user: too thin to read) the bold face, drawn a little apart a few times to be thicker still
   for(let dx=-2;dx<=2;dx+=1)for(let dy=-1;dy<=1;dy+=1)cv.text(hh,cx+dx,250+dy,150,T.text,{align:'center',font:'bold',literal:true});
   const date=c.mo?(ko?c.mo+'월 '+c.day+'일 '+WEEK_KO[c.wd]+'요일':WEEK_EN[c.wd]+' '+c.day+' '+MON_EN[c.mo-1]):'';
-  if(date)cv.text(date,cx,294,24,T.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'gear'))cv.text(h.gearText(d),cx-200,64,30,T.dim,{align:'center',font:'bold',literal:true});
- if(want(f,'speed')){if(cv.reserve)cv.reserve(cx-70,40,140,30);if(isNum(f.speed))cv.text(f.speed+' km/h',cx,64,22,T.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(cx+130,44,140,26);if(dm.word)cv.text(dm.word,cx+200,64,18,T.dim,{align:'center',font:'bold',literal:true,spacing:1});}
+  if(date)cv.text(date,cx,300,42,T.dim,{align:'center',font:'bold',literal:true});}
+ // (1.4.13, the user: the gear, the drive mode and the readouts too small) larger, the gear brighter
+ if(want(f,'gear'))cv.text(h.gearText(d),cx-250,86,84,T.text,{align:'center',font:'bold',literal:true});
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(cx-130,28,260,66);if(isNum(f.speed))cv.text(f.speed+' km/h',cx,84,52,T.dim,{align:'center',font:'bold',literal:true});}
+ if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(cx+130,28,240,66);if(dm.word)cv.text(dm.word,cx+250,84,50,T.dim,{align:'center',font:'bold',literal:true,spacing:1});}
  const list=f.readouts||[],n=Math.min(4,list.length);
- for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const x=cx+(i-(n-1)/2)*(n>3?150:190);
-  cv.line(x-70,320,x+70,320,1.5,T.rule);   // a short rule over each (each readout moves on its own)
-  cv.text(it.value,x,372,34,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
-  cv.text(it.label,x,400,17,T.dim,{align:'center',font:'bold',literal:true});}
+ for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const x=cx+(i-(n-1)/2)*(n>3?200:240);
+  cv.line(x-85,318,x+85,318,1.5,T.rule);   // a short rule over each (each readout moves on its own)
+  cv.text(it.value,x,380,76,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
+  cv.text(it.label,x,426,44,T.dim,{align:'center',font:'bold',literal:true});}
 }
 // Retro VU meters (1.3.72, cluster): two lit cream meters as on a hi-fi amplifier, the rpm and the first readout
 // (boost, torque ... as chosen; without one the rpm meter alone, centred), the drive mode, the gear and the clock under
@@ -482,25 +495,26 @@ function vuMeter(cv,x,y,frac,redFrac,labels,title,unit,value,lit){
  cv.arc(cx,cy,R-2,R+2,a0,A(redFrac),VU.ink);cv.arc(cx,cy,R-2,R+6,A(redFrac),a1,VU.red);
  const n=labels.length-1;
  for(let i=0;i<=n*2;i++){const t=i/(n*2),a=A(t),red=t>=redFrac-1e-6,p1=P(cx,cy,R,a),p2=P(cx,cy,R+(i%2?10:18),a);cv.line(p1[0],p1[1],p2[0],p2[1],2,red?VU.red:VU.ink);
-  if(i%2===0){const p=P(cx,cy,R+34,a);cv.text(labels[i/2],p[0],p[1]+6,17,red?VU.red:VU.ink,{align:'center',font:'num',literal:true});}}
- cv.text(title,cx,y+h*0.62,28,VU.ink,{align:'center',font:'bold',literal:true,spacing:4});
- cv.text(unit,cx,y+h*0.62+24,15,VU.ink2,{align:'center',font:'bold',literal:true});
- if(value)cv.text(value,x+30,y+h-22,18,VU.ink2,{font:'num',literal:true});
+  if(i%2===0){const p=P(cx,cy,R+34,a);cv.text(labels[i/2],p[0],p[1]+9,28,red?VU.red:VU.ink,{align:'center',font:'num',literal:true});}}
+ cv.text(title,cx,y+h*0.62,36,VU.ink,{align:'center',font:'bold',literal:true,spacing:4});
+ cv.text(unit,cx,y+h*0.62+30,26,VU.ink2,{align:'center',font:'bold',literal:true});
+ if(value)cv.text(value,x+26,y+h-16,42,VU.ink2,{font:'num',literal:true});
  const a=A(frac),tip=P(cx,cy,R+12,a),base=P(cx,cy,18,a),hot=frac>=redFrac;
  cv.line(base[0],base[1],tip[0],tip[1],3,hot?VU.red:'#1b140c');if(hot){const t1=P(cx,cy,R-14,a);cv.line(t1[0],t1[1],tip[0],tip[1],5,VU.hot);}
  cv.circle(cx,cy,14,'#1b140c');cv.circle(cx,cy,6,VU.ink2);
- cv.circle(x+w-30,y+28,8,lit?'#ff3a24':VU.lamp);cv.text(language()==='ko'?'피크':'PEAK',x+w-48,y+33,12,VU.ink2,{align:'right',font:'bold',literal:true});
+ cv.circle(x+w-30,y+28,8,lit?'#ff3a24':VU.lamp);cv.text(language()==='ko'?'피크':'PEAK',x+w-44,y+35,20,VU.ink2,{align:'right',font:'bold',literal:true});
 }
 function drawVu(cv,f,h){
  const d=f.d,max=f.max,q=cue(f),list=f.readouts||[],it=list[0],two=!!it,ko=language()==='ko';
  if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,top=Math.ceil(max/1000),labels=[];for(let i=0;i<=top;i++)labels.push(String(i));
-  vuMeter(cv,two?70:324,70,r/(top*1000),f.redline/(top*1000),labels,'RPM','×1000',null,(q.flash&&q.on)||r>=f.redline);}
+  vuMeter(cv,two?70:324,56,r/(top*1000),f.redline/(top*1000),labels,'RPM','×1000',null,(q.flash&&q.on)||r>=f.redline);}
  if(two&&want(f,'readA')){const lo=isNum(it.lo)?it.lo:0,hi=isNum(it.hi)?it.hi:1,labels=[];
   for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5;labels.push(Math.abs(hi-lo)>=20?String(Math.round(v)):v.toFixed(1));}
-  vuMeter(cv,578,70,isNum(it.frac)?it.frac:0,0.8,labels,it.label,it.unit||'',it.value,isNum(it.frac)&&it.frac>=0.8);}
- if(want(f,'gear')){if(cv.reserve)cv.reserve(504,396,80,52);cv.text(h.gearText(d),544,440,44,VU.face,{align:'center',font:'num',literal:true});}
- if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(350,414,140,30);if(dm.word)cv.text(dm.word,420,436,20,VU.under,{align:'center',font:'bold',literal:true,spacing:3});}
- if(want(f,'clock')&&f.clock){if(cv.reserve)cv.reserve(610,414,120,30);cv.text(String(f.clock.h).padStart(2,'0')+':'+String(f.clock.m).padStart(2,'0'),668,436,22,VU.under,{align:'center',font:'num',literal:true});}
+  vuMeter(cv,578,56,isNum(it.frac)?it.frac:0,0.8,labels,it.label,it.unit||'',it.value,isNum(it.frac)&&it.frac>=0.8);}
+ // (1.4.13, the user: the row under the meters too small) the gear, the drive mode and the clock larger
+ if(want(f,'gear')){if(cv.reserve)cv.reserve(470,366,148,110);cv.text(h.gearText(d),544,456,104,VU.face,{align:'center',font:'num',literal:true});}
+ if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(190,386,280,80);if(dm.word)cv.text(dm.word,330,450,64,VU.under,{align:'center',font:'bold',literal:true,spacing:3});}
+ if(want(f,'clock')&&f.clock){if(cv.reserve)cv.reserve(620,386,280,80);cv.text(String(f.clock.h).padStart(2,'0')+':'+String(f.clock.m).padStart(2,'0'),760,452,68,VU.under,{align:'center',font:'num',literal:true});}
 }
 // Navigation focus (1.3.72, cluster): the turn big in the middle (the HUD's own arrows, three times their size), its
 // distance and description over it, the lanes and the turn after it under it; a small rpm ring on the left, the gear
@@ -510,45 +524,52 @@ const TURN_KO={LEFT:'좌회전',RIGHT:'우회전',SLIGHT_LEFT:'왼쪽 방향',SL
 function navArrow(cv,state,x,y,s,color,small){const N=require('./nav-draw'),m=p=>[x+p[0]*s,y+p[1]*s];
  return N.arrow({art:(n,ax,ay,w,h,o)=>require('./hud-art').paint(cv,n,x+ax*s,y+ay*s,w*s,h*s,o),arc:(ax,ay,r0,r1,a0,a1,c,o)=>cv.arc(x+ax*s,y+ay*s,r0*s,r1*s,a0,a1,c,o),polyline:(pts,w,c)=>cv.polyline(pts.map(m),w*s,c),quad:(pts,c)=>cv.quad(pts.map(m),c),text:(t,tx,ty,size,c,o)=>cv.text(t,x+tx*s,y+ty*s,size*s,c,Object.assign({literal:true},o))},state,color,small);}
 function drawNavFocus(cv,f,h){
- const d=f.d,n=f.nav,ko=language()==='ko',max=f.max;
- if(want(f,'nav')){if(cv.reserve)cv.reserve(290,30,508,440);
-  if(n){let size=72;while(size>36&&cv.textWidth(n.distanceText,size,{font:'num',literal:true})>480)size--;
-   cv.text(n.distanceText||'',544,112,size,NF.text,{align:'center',font:'num',literal:true});
+ // (1.4.13, the user: the gear, the rpm and the guidance too small, too far apart) the three drawn closer to the middle
+ // and larger: the rpm ring at x 236, the guidance 344-744, the speed and the gear at x 860
+ const d=f.d,n=f.nav,ko=language()==='ko',max=f.max,L=222,M=544,Rx=840;
+ if(want(f,'nav')){if(cv.reserve)cv.reserve(344,24,400,452);
+  if(n){let size=92;while(size>40&&cv.textWidth(n.distanceText,size,{font:'num',literal:true})>396)size--;
+   cv.text(n.distanceText||'',M,110,size,NF.text,{align:'center',font:'num',literal:true});
    const hw=/^HIGHWAY_(IN|OUT)/.exec(n.branchType||''),desc=(hw?(hw[1]==='OUT'?(ko?'고속도로 진출':'Highway exit'):(ko?'고속도로 진입':'Highway entry'))+(n.description?' · ':''):'')+(n.description||'');
-   let line=desc;while(line.length>2&&cv.textWidth(line,26,{font:'bold',literal:true})>500)line=line.slice(0,-2);
-   if(line)cv.text(line,544,152,26,NF.dim,{align:'center',font:'bold',literal:true});
-   const s=n.lanes&&n.lanes.length?1.55:1.9,turn=hw&&n.arrowStyle==='drawn'?{maneuver:/LEFT/.test(n.branchType)?'SLIGHT_LEFT':/RIGHT/.test(n.branchType)?'SLIGHT_RIGHT':'STRAIGHT_ON',arrowStyle:'drawn'}:n;
-   if(!navArrow(cv,turn,544-52*s,168,s,NF.blue))navArrow(cv,{maneuver:'STRAIGHT_ON',arrowStyle:n.arrowStyle},544-52*s,168,s,NF.blue);
-   if(n.lanes&&n.lanes.length){const k=n.lanes.length,bw=Math.min(80,400/k-12),x0=544-(k*(bw+12)-12)/2;
-    n.lanes.forEach((l,i)=>{const x=x0+i*(bw+12);rrect(cv,x,364,bw,58,8,l.on?NF.laneOn:NF.lane);navArrow(cv,{maneuver:l.d,arrowStyle:n.arrowStyle},x+bw/2-52*0.42,368,0.42,l.on?NF.blue:NF.dim,true);});}
-   if(n.then){const w=ko?(TURN_KO[n.then.maneuver]||'안내'):String(n.then.maneuver).toLowerCase().replace(/_/g,' ');cv.text((ko?'그다음 ':'Then ')+w+(isNum(n.then.gap)?' '+n.then.gap+' m':''),544,458,20,NF.dim,{align:'center',font:'bold',literal:true});}}
-  else{cv.text(isNum(f.speed)?String(f.speed):'--',544,290,140,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',544,330,24,NF.dim,{align:'center',font:'bold',literal:true});
-   cv.text(ko?'길안내 없음':'No route guidance',544,400,18,NF.dim,{align:'center',font:'bold',literal:true});}}
- if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,A=v=>-130+260*clamp(v/max,0,1),q=cue(f);if(cv.reserve)cv.reserve(40,150,220,220);
-  cv.arc(150,260,96,104,-130,130,NF.ring);cv.arc(150,260,96,104,A(f.redline),130,'#3a1416');if(r>0)cv.arc(150,260,96,104,-130,A(r),r>=f.redline||q.flash&&q.on?'#ff4a3a':NF.blue);
-  cv.text(rpmText(d),150,270,34,NF.text,{align:'center',font:'num',literal:true});cv.text('rpm',150,296,16,NF.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'speed')){if(cv.reserve)cv.reserve(860,212,160,100);if(n){cv.text(isNum(f.speed)?String(f.speed):'--',938,272,64,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',938,302,18,NF.dim,{align:'center',font:'bold',literal:true});}}
- if(want(f,'gear'))cv.text(h.gearText(d),938,180,40,NF.dim,{align:'center',font:'num',literal:true});
+   let line=desc;while(line.length>2&&cv.textWidth(line,42,{font:'bold',literal:true})>396)line=line.slice(0,-2);
+   if(line)cv.text(line,M,158,42,NF.dim,{align:'center',font:'bold',literal:true});
+   const s=n.lanes&&n.lanes.length?1.75:2.15,turn=hw&&n.arrowStyle==='drawn'?{maneuver:/LEFT/.test(n.branchType)?'SLIGHT_LEFT':/RIGHT/.test(n.branchType)?'SLIGHT_RIGHT':'STRAIGHT_ON',arrowStyle:'drawn'}:n;
+   if(!navArrow(cv,turn,M-52*s,166,s,NF.blue))navArrow(cv,{maneuver:'STRAIGHT_ON',arrowStyle:n.arrowStyle},M-52*s,166,s,NF.blue);
+   if(n.lanes&&n.lanes.length){const k=n.lanes.length,bw=Math.min(88,396/k-10),x0=M-(k*(bw+10)-10)/2;
+    n.lanes.forEach((l,i)=>{const x=x0+i*(bw+10);rrect(cv,x,358,bw,66,8,l.on?NF.laneOn:NF.lane);navArrow(cv,{maneuver:l.d,arrowStyle:n.arrowStyle},x+bw/2-52*0.5,362,0.5,l.on?NF.blue:NF.dim,true);});}
+   if(n.then){const w=ko?(TURN_KO[n.then.maneuver]||'안내'):String(n.then.maneuver).toLowerCase().replace(/_/g,' ');cv.text((ko?'그다음 ':'Then ')+w+(isNum(n.then.gap)?' '+n.then.gap+' m':''),M,466,40,NF.dim,{align:'center',font:'bold',literal:true});}}
+  else{cv.text(isNum(f.speed)?String(f.speed):'--',M,290,150,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',M,340,40,NF.dim,{align:'center',font:'bold',literal:true});
+   cv.text(ko?'길안내 없음':'No route guidance',M,410,36,NF.dim,{align:'center',font:'bold',literal:true});}}
+ if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,A=v=>-130+260*clamp(v/max,0,1),q=cue(f);if(cv.reserve)cv.reserve(L-134,116,268,268);
+  cv.arc(L,250,118,130,-130,130,NF.ring);cv.arc(L,250,118,130,A(f.redline),130,'#3a1416');if(r>0)cv.arc(L,250,118,130,-130,A(r),r>=f.redline||q.flash&&q.on?'#ff4a3a':NF.blue);
+  cv.text(rpmText(d),L,274,80,NF.text,{align:'center',font:'num',literal:true});cv.text('rpm',L,320,46,NF.dim,{align:'center',font:'bold',literal:true});}
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(Rx-120,214,240,150);if(n){cv.text(isNum(f.speed)?String(f.speed):'--',Rx,306,124,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',Rx,352,48,NF.dim,{align:'center',font:'bold',literal:true});}}
+ if(want(f,'gear'))cv.text(h.gearText(d),Rx,192,124,NF.text,{align:'center',font:'num',literal:true});
 }
 // G-G trail (1.3.72): the sideways and forward G of the last 2.5 s left as a fading tail over rings at 0.4, 0.8 and 1.2 G,
 // so a corner draws its shape; this drive's highest left, right and braking G under it, the G now on the right. Around
 // it the rpm as a ring of segments (amber, then yellow and red towards the shift point); the gear and speed on the left.
 function drawGg(cv,f,h){
- const d=f.d,max=f.max,cx=544,cy=232,R=170,hud=f.display!=='cluster',A='#ff7a2a',T='#eef3f8',DM=hud?'#aab6c4':'#6f7b88',LN=hud?'#5b6672':'#232b34',g=f.gg||{trail:[],peaks:{left:0,right:0,brake:0}},ko=language()==='ko',q=cue(f);
- if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,t=r/max,red=f.redline/max;if(cv.reserve)cv.reserve(cx-R-40,cy-R-40,2*R+80,2*R+80);
-  cv.arc(cx,cy,R+22,R+34,-135,135,hud?'#3a434d':'#171d24');
-  for(let i=0;i<54;i++){const a0=-135+i*5,u=i/54;if(u<t){const c=u>=red||q.flash&&q.on?'#ff3a2a':u>red-0.15?'#ffd21a':A;cv.arc(cx,cy,R+22,R+34,a0,a0+4,c);}}}
- if(want(f,'gmeter')){if(cv.reserve)cv.reserve(cx-R,cy-R,2*R,2*R+54);
+ // (1.4.13, the user) the G-G picture larger; the gear larger and next to it; the G now an element of its own (moved and
+ // sized apart); every small figure larger
+ const d=f.d,max=f.max,cx=544,cy=236,R=200,hud=f.display!=='cluster',A='#ff7a2a',T='#eef3f8',DM=hud?'#aab6c4':'#8a96a4',LN=hud?'#5b6672':'#232b34',g=f.gg||{trail:[],peaks:{left:0,right:0,brake:0}},ko=language()==='ko',q=cue(f);
+ if(want(f,'gauge')){const r=isNum(d.rpm)?clamp(d.rpm,0,max):0,t=r/max,red=f.redline/max;if(cv.reserve)cv.reserve(cx-R-36,cy-R-36,2*R+72,2*R+72);
+  cv.arc(cx,cy,R+20,R+32,-135,135,hud?'#3a434d':'#171d24');
+  for(let i=0;i<54;i++){const a0=-135+i*5,u=i/54;if(u<t){const c=u>=red||q.flash&&q.on?'#ff3a2a':u>red-0.15?'#ffd21a':A;cv.arc(cx,cy,R+20,R+32,a0,a0+4,c);}}}
+ const lat=isNum(f.g.lat)?f.g.lat:0,lon=isNum(f.g.long)?f.g.long:0;
+ if(want(f,'gmeter')){if(cv.reserve)cv.reserve(cx-R,cy-R,2*R,2*R+60);
   [1,2/3,1/3].forEach(k=>cv.arc(cx,cy,R*k-1,R*k+1,0,360,LN));cv.line(cx-R,cy,cx+R,cy,1.5,LN);cv.line(cx,cy-R,cx,cy+R,1.5,LN);
-  ['0.4','0.8','1.2'].forEach((l,i)=>cv.text(l+' G',cx+R*(i+1)/3+4,cy-6,13,DM,{font:'num',literal:true}));
+  ['0.4','0.8','1.2'].forEach((l,i)=>cv.text(l+' G',cx+R*(i+1)/3+4,cy-8,30,DM,{font:'num',literal:true}));
   const P=p=>[cx+clamp(p[0],-1.2,1.2)*R/1.2,cy-clamp(p[1],-1.2,1.2)*R/1.2],tr=g.trail,n=tr.length;
   for(let i=1;i<n;i++){const a=P(tr[i-1]),b=P(tr[i]);cv.line(a[0],a[1],b[0],b[1],2+5*i/n,fade(A,0.15+0.85*i/n));}
-  const lat=isNum(f.g.lat)?f.g.lat:0,lon=isNum(f.g.long)?f.g.long:0,p=P([lat,lon]);cv.circle(p[0],p[1],12,'#ffd21a');cv.circle(p[0],p[1],5,hud?'#000':'#06080b');
-  const pk=g.peaks;cv.text((ko?'최고 좌 ':'Max L ')+pk.left.toFixed(2)+(ko?' · 우 ':' · R ')+pk.right.toFixed(2)+(ko?' · 제동 ':' · brake ')+pk.brake.toFixed(2),cx,cy+R+46,18,DM,{align:'center',font:'bold',literal:true});
-  const now=isNum(f.g.total)?f.g.total:Math.hypot(lat,lon);cv.text(now.toFixed(2),938,240,72,'#ffd21a',{align:'center',font:'num',literal:true});cv.text(ko?'G 지금':'G now',938,276,20,DM,{align:'center',font:'bold',literal:true});}
- if(want(f,'gear'))cv.text(h.gearText(d),150,240,110,T,{align:'center',font:'num',literal:true});
- if(want(f,'speed')){if(cv.reserve)cv.reserve(80,266,140,32);if(isNum(f.speed))cv.text(f.speed+' km/h',150,290,24,DM,{align:'center',font:'num',literal:true});}
- if(want(f,'rpm'))cv.text(rpmText(d)+' rpm',938,330,24,DM,{align:'center',font:'num',literal:true});
+  const p=P([lat,lon]);cv.circle(p[0],p[1],13,'#ffd21a');cv.circle(p[0],p[1],5,hud?'#000':'#06080b');
+  // (1.4.14, the user: the line under the circle too small) this drive's highest G as three larger lines under the gear
+  const pk=g.peaks;[[ko?'최고 좌':'Max L',pk.left],[ko?'최고 우':'Max R',pk.right],[ko?'최고 제동':'Max brake',pk.brake]].forEach(([l,v],i)=>cv.text(l+' '+v.toFixed(2),226,372+i*46,42,DM,{align:'center',font:'bold',literal:true}));}
+ if(want(f,'gnow')){const now=isNum(f.g.total)?f.g.total:Math.hypot(lat,lon);if(cv.reserve)cv.reserve(810,96,276,240);
+  cv.text(now.toFixed(2),950,250,150,'#ffd21a',{align:'center',font:'num',literal:true});cv.text(ko?'G 지금':'G now',950,312,54,DM,{align:'center',font:'bold',literal:true});}
+ if(want(f,'gear'))cv.text(h.gearText(d),226,254,200,T,{align:'center',font:'num',literal:true});
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(120,280,212,56);if(isNum(f.speed))cv.text(f.speed+' km/h',226,318,48,DM,{align:'center',font:'num',literal:true});}
+ if(want(f,'rpm'))cv.text(rpmText(d)+' rpm',950,390,62,DM,{align:'center',font:'num',literal:true});
 }
 // Readouts only (1.3.107, a user's request: oil, coolant and gearbox oil on their own): the chosen auxiliary items big, one
 // row for one to three (with their thermometer / bar in gauge mode), two by two for four; the gear small in the top
@@ -569,7 +590,31 @@ function drawAux(cv,f,h){
    if(isTemp(it))thermo(cv,cx-bw/2,by,bw,12,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});
    else slants(cv,cx-bw/2,by-4,bw,16,20,6,it.frac,(k,m)=>k>=m-3?h.P.high:h.P.low,null,3);}}
 }
-const DRAW={aux:drawAux,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
+// Compass (1.4.20, the user): a heading tape across the top (N red; the 45 degree names, every 15 degrees a number, fading
+// towards its ends), the heading under a pointer in a box (245° SW), the readouts in a row under it. The heading is the GPS
+// track (compass-heading.js): '--' until the car has moved, the last one dimmed while it stands.
+// (Korean: 북, 북동 ... as the Korean app's other words; English N, NE ...)
+const DIRS=['N','NE','E','SE','S','SW','W','NW'],DIRS_KO=['북','북동','동','남동','남','남서','서','북서'],dirs=()=>language()==='ko'?DIRS_KO:DIRS,dirName=d=>dirs()[Math.round((((d%360)+360)%360)/45)%8];
+function drawCompass(cv,f){
+ const hud=f.display!=='cluster',cx=544,T='#f4f7fb',DM=hud?'#b4bfcc':'#8d97a4',A='#ff7a2a',RED='#ff4a3a',TK=hud?'#dfe6ee':'#c8d2df';
+ const hd=f.heading||{},deg=isNum(hd.deg)?((hd.deg%360)+360)%360:null,dim=deg===null||!!hd.stale;
+ if(want(f,'compass')){const y0=150,span=120,pxd=920/span,H0=deg===null?0:deg;if(cv.reserve)cv.reserve(cx-470,40,940,120);
+  cv.line(cx-460,y0,cx+460,y0,2,fade(DM,0.5));
+  for(let dd=Math.ceil((H0-span/2)/5)*5;dd<=H0+span/2;dd+=5){const x=cx+(dd-H0)*pxd,a=(1-Math.abs(dd-H0)/(span/2)*0.75)*(dim?0.5:1),v=((dd%360)+360)%360,major=v%15===0;
+   cv.line(x,y0,x,y0-(major?30:14),major?5:3,fade(TK,a));
+   if(v%45===0){const n=dirs()[v/45];cv.text(n,x,y0-44,v%90?44:56,fade(v===0?RED:T,a),{align:'center',font:'bold',literal:true});}
+   else if(major)cv.text(String(v),x,y0-44,34,fade(DM,a),{align:'center',font:'num',literal:true});}}
+ if(want(f,'heading')){const bw=360,bh=112,bx=cx-bw/2,by=190;if(cv.reserve)cv.reserve(bx-6,156,bw+12,bh+40);
+  cv.quad([[cx-22,186],[cx+22,186],[cx,160],[cx,160]],A);
+  cv.fillRect(bx,by,bw,bh,fade('#ffffff',hud?0.08:0.05));[[bx,by,bx+bw,by],[bx+bw,by,bx+bw,by+bh],[bx+bw,by+bh,bx,by+bh],[bx,by+bh,bx,by]].forEach(l=>cv.line(l[0],l[1],l[2],l[3],4,A));
+  if(deg===null)cv.text('--',cx,by+86,84,fade(T,0.6),{align:'center',font:'num',literal:true});
+  else{cv.text(Math.round(deg)%360+'°',cx-40,by+86,84,fade(T,dim?0.55:1),{align:'center',font:'num',literal:true});cv.text(dirName(deg),cx+118,by+84,56,fade(A,dim?0.55:1),{align:'center',font:'bold',literal:true});}}
+ const list=f.readouts||[],n=Math.min(4,list.length);
+ for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const x=cx+(i-(n-1)/2)*(n>3?230:260);
+  cv.text(it.label,x,362,40,DM,{align:'center',font:'bold',literal:true});
+  cv.text(it.value,x,438,72,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T,{align:'center',font:'bold',literal:true});}
+}
+const DRAW={aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
-module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S};
+module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};

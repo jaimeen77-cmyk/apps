@@ -57,8 +57,9 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
  // settings
  {assert.strictEqual(settings({}).hudCarAlerts,'all');assert.strictEqual(settings({hudCarAlerts:'bogus'}).hudCarAlerts,'all');
   ['speed','school','camera','all'].forEach(m=>assert.strictEqual(settings({hudCarAlerts:m}).hudCarAlerts,m));
-  const c=settings({hudCarAlertOffsetX:40,hudCarAlertOffsetY:-20,hudCarAlertScale:100}),r=D.navRect(c,'CarAlert');
-  assert.deepStrictEqual(r,{x:Math.round((800-330)/2+40),y:220,w:330,h:150});assert(!D.NAV_PARTS.some(p=>p.key==='CarAlert'),'navigation picture unchanged');
+  const c=settings({hudCarAlertOffsetX:-20,hudCarAlertOffsetY:-20,hudCarAlertScale:100}),r=D.navRect(c,'CarAlert');
+  assert.deepStrictEqual(r,{x:Math.round((800-460)/2+50-20),y:195,w:460,h:150});   // (1.4.3: measured 25 px higher; 1.4.17: 460 wide, 50 px right)
+ assert(!D.NAV_PARTS.some(p=>p.key==='CarAlert'),'navigation picture unchanged');
   assert.strictEqual(settings({}).hudAlertOffsetX,0,'the shift alert part keeps its own keys');}
  // overlay (stub painter: the kit canvas is not loaded on the host)
  {const Module=require('module'),orig=Module._load;Module._load=function(req){if(req==='./alert-draw')return {key:v=>JSON.stringify(v),drawSized:(v,w,h)=>({w,h,d:new Uint8Array(w*h*4)})};return orig.apply(this,arguments);};
@@ -112,9 +113,9 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
   const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});
   const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
   page.selectTab(3);assert(!page.keys().includes('hudCarAlerts'),'no option: always on (1.3.48)');
-  page.focus=page.keys().indexOf('layout');page.activate();const i=page.layoutParts().findIndex(p=>p.key==='CarAlert');assert(i>=0,'Vehicle alerts in the NAV Position / size');
+  page.openLayout();const i=page.layoutParts().findIndex(p=>p.key==='CarAlert');assert(i>=0,'Vehicle alerts in the NAV Position / size');
   page.selectLayoutPart(i,true);assert(/^nav:CarAlert@/.test(vals.layoutPreview));page.adjust(0,1);page.adjust(2,1);
-  assert.strictEqual(vals.hudCarAlertOffsetX,D.defaults.hudCarAlertOffsetX+10);assert.strictEqual(vals.hudCarAlertScale,75);
+  assert.strictEqual(vals.hudCarAlertOffsetX,D.defaults.hudCarAlertOffsetX+10);assert.strictEqual(vals.hudCarAlertScale,D.defaults.hudCarAlertScale+5,'(1.4.3: the view\'s left middle by default)');
   page.back();assert.strictEqual(vals.layoutPreview,'');
   const cv=new Canvas(1600,520);page.draw(cv,'',{vehicleAlerts:{state:'ready',queries:3,replies:2,kinds:{speedCamera:1}}});
  }

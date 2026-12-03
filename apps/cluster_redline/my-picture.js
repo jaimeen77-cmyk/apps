@@ -227,6 +227,8 @@ const mixes = new Map();
 function draw(r, f, x, y, w, h) {
     x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); if (w < 2 || h < 2) return;
     let px = render(f, w, h); if (!px) return;
+    // (1.4.53) a settings screen thumbnail (f.thumb: a number of its own): not kept among the cluster's results
+    if (f.thumb) { const last = results[results.length - 1]; if (last && last.px === px) { results.pop(); px = px.slice(); } }
     if (f.from && isNum(f.t) && f.t < 1) {
         const old = render(f.from, w, h);
         if (old) { const t = Math.max(0, f.t); let mix = mixes.get(px.length); if (!mix) { if (mixes.size >= 4) mixes.clear(); mix = new Uint8ClampedArray(px.length); mixes.set(px.length, mix); } else mix.fill(0);
@@ -246,7 +248,7 @@ function draw(r, f, x, y, w, h) {
     }
     // the GPU renderer's recorder (the settings screen on the car): a pixel image by id (its blit takes only layers)
     if (typeof r.image === 'function' && !r.d) { let rec = null; try { rec = require('./kit/record'); } catch (e) {}
-        if (rec && typeof rec.setImage === 'function') { const id = (0x43A30000 + ((w * 131 + h) & 0xffff)) >>> 0; rec.setImage(id, w, h, Buffer.from(px)); r.image(id, x, y, w, h); return; } }
+        if (rec && typeof rec.setImage === 'function') { const id = (0x43A30000 + ((w * 131 + h + (f.thumb | 0) * 4099) & 0xffff)) >>> 0; rec.setImage(id, w, h, Buffer.from(px)); r.image(id, x, y, w, h); return; } }
     if (typeof r.blit === 'function') { const { Canvas } = require('./kit/canvas'), c = new Canvas(w, h); c.d.set(px); r.blit(c, x, y); }
 }
 // The GIFs loaded now, for the GPU flipbook (flipbook.js): [{name, sig, gif}] of each scene that has its own.

@@ -7,8 +7,8 @@ const {Canvas}=require(root+'/kit/canvas'),{getLanguage,t}=require(root+'/kit/i1
 const RL=require(root+'/redline-hud'),HUD=require(root+'/hud-compose'),D=require(root+'/display-config'),K=require(root+'/render-state'),{settings}=require(root+'/policy'),{placement}=require(root+'/layout'),face=require(root+'/hud-draw');
 const {SettingsPage}=require(root+'/settings-ui');
 const alpha=(im,x0,y0,x1,y1)=>{let n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(im.d[(y*im.w+x)*4+3])n++;return n;};
-assert.strictEqual(RL.STYLES.length,24,'Redline app layouts and Cluster Redline\'s own');
-assert.deepStrictEqual(RL.CLUSTER_ONLY,['sportdial','classic','tyres','vu','navfocus']);assert.deepStrictEqual(RL.GAUGE_LAYOUTS,['standard','digital','vfd','vector','ramp','shift','logger','ribbon','hexagon','classic','sporthud','sportdial','tyres','car','aux']);assert.strictEqual(RL.stylesFor('hud').length,19,'the HUD offers 16');assert.deepStrictEqual(RL.HUD_ONLY,['sporthud']);assert(!RL.stylesFor('cluster').includes('sporthud'));assert.strictEqual(settings({clusterDesign:'rl-sporthud'}).clusterDesign,'own');assert.strictEqual(settings({hudDesign:'rl-sporthud'}).hudDesign,'rl-sporthud');assert.strictEqual(settings({hudDesign:'rl-classic'}).hudDesign,'own','cluster-only on the HUD: back to the default design');assert.strictEqual(settings({clusterDesign:'rl-classic'}).clusterDesign,'rl-classic');assert(!RL.STYLES.includes('minimal')&&!RL.STYLES.includes('wings'));assert.strictEqual(settings({hudDesign:'rl-minimal',clusterDesign:'rl-wings'}).hudDesign,'own','a removed layout falls back to the own design');
+assert.strictEqual(RL.STYLES.length,25,'Redline app layouts and Cluster Redline\'s own (1.4.20: Compass; 1.4.54: Readouts only)');
+assert.deepStrictEqual(RL.CLUSTER_ONLY,['sportdial','classic','tyres','vu','navfocus']);assert.deepStrictEqual(RL.GAUGE_LAYOUTS,['standard','digital','vfd','vector','ramp','shift','logger','ribbon','hexagon','classic','sporthud','sportdial','tyres','car','aux']);assert.strictEqual(RL.stylesFor('hud').length,20,'the HUD offers 20 (1.4.20: Compass; 1.4.54: Readouts only)');assert.deepStrictEqual(RL.HUD_ONLY,['sporthud']);assert(!RL.stylesFor('cluster').includes('sporthud'));assert.strictEqual(settings({clusterDesign:'rl-sporthud'}).clusterDesign,'own');assert.strictEqual(settings({hudDesign:'rl-sporthud'}).hudDesign,'rl-sporthud');assert.strictEqual(settings({hudDesign:'rl-classic'}).hudDesign,'own','cluster-only on the HUD: back to the default design');assert.strictEqual(settings({clusterDesign:'rl-classic'}).clusterDesign,'rl-classic');assert(!RL.STYLES.includes('minimal')&&!RL.STYLES.includes('wings'));assert.strictEqual(settings({hudDesign:'rl-minimal',clusterDesign:'rl-wings'}).hudDesign,'own','a removed layout falls back to the own design');
 assert.strictEqual(settings({}).hudDesign,'own');assert.strictEqual(settings({hudDesign:'rl-fivedial',clusterDesign:'rl-fivedial'}).clusterDesign,'own','a removed layout falls back to the own design');assert.strictEqual(settings({hudDesign:'rl-nope'}).hudDesign,'own');
 assert.deepStrictEqual(RL.gearOf('M3'),{gear:3,stage:'D',mode:'M'});assert.deepStrictEqual(RL.gearOf('P'),{gear:0,stage:'P',mode:null});assert.strictEqual(RL.gearOf('--').gear,null);
 const base={renderRpm:true,rpm:5900,gear:'M3',shift:false,flash:false,torqueNm:380,powerPS:260,mode:'SPORT',aux:{boost:1.05,oil:96,outside:18,clock:'23:00'}};
@@ -17,8 +17,10 @@ const images={};
 for(const st of RL.stylesFor('hud')){
  const cfg=settings({hudDesign:'rl-'+st,hudAuxConfig:JSON.stringify({mode:'gauges',items:['boost','clock']})}),state=Object.assign({},base,{config:cfg});
  const hf=placement(cfg,'hud',face),r=RL.rect(cfg,hf,'hud'),sa=RL.safe(hf,'hud');
- if(RL.heightOf(st)===RL.IH)assert.deepStrictEqual([r.w,r.h],[400,RL.IH],'400 × 130 at the default HUD size');
- else assert(r.w<=400&&r.w>=320&&Math.abs(r.h/r.w-RL.heightOf(st)/400)<0.01,st+': a taller layout keeps its shape, shrunk only to stay in the HUD');
+ assert(Math.abs(r.h/r.w-RL.heightOf(st)/400)<0.01,st+': a layout keeps its shape');
+ // (1.3.107) every layout the same drawn height as Standard's, at most 400 px wide, its middle on Standard's line
+ {const u=RL.extent(cfg,'hud'),k=r.w/RL.IW,dh=(u.y1-u.y0)*k,dw=(u.x1-u.x0)*k,cy=r.y+(u.y0+u.y1)/2*k,cx=r.x+(u.x0+u.x1)/2*k;
+  assert(dh>=118&&dh<=126&&dw<=401,st+': '+Math.round(dw)+' x '+Math.round(dh)+' drawn, like Standard');assert(Math.abs(cy-162)<=2&&Math.abs(cx-400)<=2,st+': in the middle, on one line (1.4.3: 5 px lower)');}
  {const u=RL.extent(cfg,'hud'),k=r.w/RL.IW;const down=((RL.HUD_BASE[st]||{}).y||0)*hf.h/240;assert(r.x+u.x0*k>=sa.x-1&&r.y+u.y0*k>=sa.y-1&&r.x+u.x1*k<=sa.x+sa.w+1&&r.y+u.y1*k<=sa.y+sa.h+down+1,st+' starts in the default design area, lowered by its tuned default');}
  const direct=HUD.draw(state),cached=HUD.draw(Object.assign({},state,{renderCache:HUD.createCache()}));
  assert(alpha(direct,r.x,r.y,r.x+r.w,r.y+r.h)>800,st+' draws its layout');
@@ -27,7 +29,7 @@ for(const st of RL.stylesFor('hud')){
  assert(!Buffer.from(direct.d).equals(Buffer.from(own.d)));images[st]=Buffer.from(direct.d);
  // rpm, gear and the shift flash change the picture and its cache key
  const hi=Object.assign({},state,{rpm:6900,shift:true,flash:true});assert.notStrictEqual(K.key(hi,'hud'),K.key(state,'hud'));
- assert(!Buffer.from(HUD.draw(hi).d).equals(images[st]));
+ if(st!=='compass')assert(!Buffer.from(HUD.draw(hi).d).equals(images[st]));   // (1.4.20) Compass shows no revs: the heading and the readouts only
  assert.strictEqual(alpha(HUD.draw(Object.assign({},state,{config:settings({hudDesign:'rl-'+st,hudRpmGaugeHidden:true})})),0,0,800,480),0,'hidden RPM gauge hides the layout');
 }
 // (My design is on the cluster only since 1.3.50: not among the HUD's images)
@@ -49,7 +51,7 @@ const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{v
 const english=[];const draw=()=>{const cv=new Canvas(1600,520),text=cv.text;cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|Redline|appsKOR|MIT|VFD|M3|M4|M5|F80|G80|E60)\b/g,'')))english.push(shown);return text.apply(this,arguments);};page.draw(cv);};
 page.selectTab(1);page.activate(page.keys().indexOf('design'));assert.strictEqual(page.open,'rlDesign','the design row opens the layouts (1.3.48)');draw();
 page.choose(2+RL.stylesFor('hud').indexOf('arc'));page.back();assert.strictEqual(values.hudDesign,'rl-arc');assert(/F80/.test(page.value(page.item(),page.config())));
-page.activate(page.keys().indexOf('layout'));assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlMark']);draw();page.back();
+page.openLayout();assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlMark']);draw();page.back();
 page.activate(page.keys().indexOf('design'));page.choose(1);page.back();assert.strictEqual(values.hudDesign,'own');assert.strictEqual(values.hudAlertStyle,'circle');
 page.selectTab(2);page.activate(page.keys().indexOf('design'));assert.strictEqual(page.open,'rlDesign','the cluster offers the Redline layouts too');draw();page.choose(2+RL.stylesFor('cluster').indexOf('ramp'));page.back();assert.strictEqual(values.clusterDesign,'rl-ramp');assert.strictEqual(values.hudDesign,'own','HUD and cluster designs are separate');
 page.activate(page.keys().indexOf('design'));page.choose(0);page.back();assert.strictEqual(values.clusterDesign,'own');assert.strictEqual(values.clusterAlertStyle,'bar');

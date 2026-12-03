@@ -1,0 +1,132 @@
+'use strict';
+// redline-lead 0.11.0: fields the car does not give the app, read as root to see what they carry (the user's weather and
+// parking radar on the HUD): the car's weather recognition, the park distance (rear, front, the sides left and right) and whether PDC is on. Their
+// numbers (service id, major version, the field's notifier and its event group) come from the car's own interface
+// descriptions (/var/opt/public/oap/oap_<n>/someipInterfaces/<name>.json, as services.js reads them); a field
+// without a notifier there is left out. Only subscribed: nothing is sent to the car. The values go to the app as
+// received (hex, at most MAX_BYTES), with how many came, for the app's QR log.
+// 0.11.1 (the user's car: the weather came as root, the park distance not, its beeps going): probe.txt on the QR page
+// says why: each interface's description as the car has it, the subscriptions made, every line redline-someip printed
+// (offered or not, any event that came, also one not asked for), and the instances the car offers (a second
+// redline-someip asks for any instance, availability only used); a park distance service offered on another instance
+// than 1 is then subscribed there.
+const fs = require('fs'), path = require('path');
+const ROOT = '/var/opt/public/oap', APP = /^oap_\d+$/, MAX_FILE = 2 * 1024 * 1024, MAX_BYTES = 64;
+// 0.11.6 (the user: the side distances for the cut-in / pedestrian warnings): FASuS's side protection, left and right,
+// recorded with each frame of the warning recording. The apps' FASuS descriptions hold only the fields those apps asked
+// for, so when a field is not described its numbers come from KNOWN: the car's own catalog as the explore found it on
+// the user's car (probe.txt, 2026-12-01: 0x8022 / 0x8023, event group 1, FASuS v1, offered to root on instance 1).
+const KNOWN = {
+    'de.bmw.infotainment.fasus.FASuS.statusDistanceSideProtectionLeft': { sid: 0xb50e, major: 1, group: 1, event: 0x8022 },
+    'de.bmw.infotainment.fasus.FASuS.statusDistanceSideProtectionRight': { sid: 0xb50e, major: 1, group: 1, event: 0x8023 },
+};
+const TARGETS = [
+    ['de.bmw.environmentalmodel.environmentalconditions.Weather', ['RecognitionWeather']],
+    ['de.bmw.dass.ParkDistanceInformation', ['RearDistanceNotificationPDC2', 'FrontDistanceNotificationPDC2']],
+    ['de.bmw.dass.parking.PDCFunctions', ['statusFunctionActivePDC', 'distanceNotificationFlankProtectionLeft', 'distanceNotificationFlankProtectionRight']],
+    ['de.bmw.infotainment.fasus.FASuS', ['statusDistanceSideProtectionLeft', 'statusDistanceSideProtectionRight']],
+];
+const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
+const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);
+const ANY = 0xffff, LOG_MAX = 120, DESC_MAX = 12000;
+function readJson(p) {
+    try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > MAX_FILE) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; }
+}
+/** The interface's description on the car (the first app folder that has it), or null; where: its folder. */
+function describe(iface, root, where) {
+    const file = iface.replace(/\./g, '_') + '.json';
+    let apps = []; try { apps = fs.readdirSync(root).filter((n) => APP.test(n)).sort(); } catch (e) { return null; }
+    for (const a of apps) { const j = readJson(path.join(root, a, 'someipInterfaces', file)); if (j && typeof j === 'object') { if (where) where.app = a; return j; } }
+    return null;
+}
+function fieldOf(j, name) {
+    const f = j && j.fields; if (!f) return null;
+    if (Array.isArray(f)) return f.find((x) => x && x.name === name) || null;
+    return f[name] || null;
+}
+// the field's notifier: its own part when it has one (spellings vary), else the field itself when it carries the id
+function notifierOf(f) {
+    if (!f || typeof f !== 'object') return null;
+    for (const k of ['notifier', 'notification', 'event', 'notifierEvent']) if (f[k] && typeof f[k] === 'object') return f[k];
+    return idOf(f) !== null ? f : null;
+}
+function idOf(n) { for (const k of ['id', 'eventId', 'notifierId', 'notificationId', 'eventID']) { const v = num(n[k]); if (v !== null) return v; } return null; }
+// the description as it is (keys and numbers, at most 300 characters), when the numbers are not where they are looked for
+function shape(f) { let t = ''; try { t = JSON.stringify(f); } catch (e) {} return t.length > 300 ? t.slice(0, 300) + '…' : t; }
+function major(v) { if (v && typeof v === 'object') return num(v.major !== undefined ? v.major : v.majorVersion); return num(v) !== null ? Math.floor(num(v)) : null; }
+// the notifier's event group: given in the description when it is (a few spellings), else its id's low part (as the
+// fields the helper reads already: 0x8002 in event group 2, 0x8004 in 4)
+function groupOf(n) {
+    // 0.11.2: the car's descriptions say "groups" ({"event": {"id": 32772, "groups": [2]}}, the user's probe.txt): 0.11.1 took the
+    // id's low part instead (4 for 0x8004), so the park distance was asked in the wrong event group and never came
+    for (const k of ['groups', 'eventGroups', 'eventgroups', 'eventGroupIds', 'eventGroup', 'eventgroup']) {
+        const v = n[k]; const g = Array.isArray(v) ? num(v[0]) : num(v); if (g !== null) return g;
+    }
+    const id = idOf(n); return id !== null && id >= 0x8000 ? id - 0x8000 : null;
+}
+/** [{iface, field, sid, major, group, event, spec}] for redline-someip, and what could not be found ([iface.field: why]). */
+function specs(root, inst) {
+    root = root || ROOT; inst = inst || {}; const out = [], missing = [];
+    for (const [iface, fields] of TARGETS) {
+        const j = describe(iface, root);
+        const sid0 = j ? num(j.serviceId) : null, mj0 = j ? major(j.version) : null;
+        for (const name of fields) {
+            const k = KNOWN[iface + '.' + name], f = j ? fieldOf(j, name) : null;
+            if (!j && !k) { missing.push(iface + '.' + name + ': no description'); continue; }
+            const n = notifierOf(f), described = n && idOf(n) !== null && groupOf(n) !== null;
+            const sid = described ? sid0 : k ? k.sid : sid0, mj = described ? mj0 : k ? k.major : mj0;
+            const ev = described ? idOf(n) : k ? k.event : null, g = described ? groupOf(n) : k ? k.group : null;
+            if (sid === null || mj === null || ev === null || g === null) { missing.push(iface + '.' + name + ': ' + (!j ? 'no description' : !f ? 'no such field' : !n ? 'no notifier ' + shape(f) : 'no numbers ' + shape({ serviceId: j.serviceId, version: j.version, field: f }))); continue; }
+            const i = inst[hex(sid)] || 1;
+            out.push({ iface, field: name, sid, inst: i, major: mj, group: g, event: ev, spec: [hex(sid), i, mj, g, hex(ev), 'f'].join(':') });
+        }
+    }
+    return { list: out, missing };
+}
+/** The probe's state for the app: {on, child, avail: {sid: bool}, values: {field: {n, hex, at}}, missing}. */
+class Probe {
+    constructor(root) { this.root = root || ROOT; this.reset(); }
+    reset() { this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; }
+    start(now) { const r = specs(this.root, this.inst); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
+    /** The second redline-someip's specs: each service on any instance (only its availability lines are read). */
+    discoverSpecs() { const by = {}; this.list.forEach((s) => { if (!by[s.sid]) by[s.sid] = [hex(s.sid), ANY, s.major, s.group, hex(s.event), 'f'].join(':'); }); return Object.keys(by).map((k) => by[k]); }
+    note(l, now) { if (this.lines.length < LOG_MAX) this.lines.push(new Date(now || Date.now()).toISOString().slice(11, 19) + ' ' + l.slice(0, 160)); }
+    /** A line of the second one: 'av <sid> <inst> 1' for an instance offered. Returns a service to subscribe again on another instance (its sid), or null. */
+    discover(l, now) {
+        const p = l.split(' '); this.note('any: ' + l, now);
+        if (p[0] !== 'av' || p.length < 4) return null;
+        const inst = Number(p[2]), f = this.found[p[1]] || (this.found[p[1]] = {}); f[inst] = p[3] === '1';
+        if (p[3] !== '1' || inst === ANY || inst === 1 || this.avail[p[1] + '/1'] === true || this.inst[p[1]]) return null;
+        if (this.list.some((s) => hex(s.sid) === p[1] && this.values[s.field])) return null;
+        this.inst[p[1]] = inst; return p[1];
+    }
+    /** One line from redline-someip: 'ok', 'av <sid> <inst> <0|1>', 'error ...', 'ev <sid> <event> <hex>'. Returns true on a new value. */
+    line(l, now) {
+        const p = l.split(' ');
+        if (p[0] !== 'ev') this.note(l, now);
+        if (p[0] === 'ok') { this.child = 'registered'; return false; }
+        if (p[0] === 'error') { this.child = 'error'; return false; }
+        if (p[0] === 'av' && p.length >= 4) { this.avail[p[1]] = p[3] === '1'; this.avail[p[1] + '/' + p[2]] = p[3] === '1'; return false; }
+        if (p[0] !== 'ev' || p.length < 4) return false;
+        const k = p[1] + ' ' + p[2], seen = this.seen[k] || (this.seen[k] = { n: 0, hex: '' }); seen.n++; seen.hex = p[3].slice(0, 64);
+        const s = this.list.find((x) => hex(x.sid) === p[1] && hex(x.event) === p[2]); if (!s) return false;
+        const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, MAX_BYTES * 2).toLowerCase() : '';
+        const v = this.values[s.field] || (this.values[s.field] = { n: 0, hex: null, at: null });
+        const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now(); return changed;
+    }
+    status() { return { on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
+    /** probe.txt: why a value comes or not. */
+    text(now) {
+        const out = ['# Cluster Redline helper · probe (read only) · ' + new Date(now || Date.now()).toISOString() + (this.on ? ' · running since ' + new Date(this.since || 0).toISOString() : ' · not running (QR log collection or the warning recording on starts it)'), ''];
+        out.push('## subscriptions'); this.list.forEach((s) => out.push(s.field + '  ' + s.spec + '  offered: ' + (this.avail[hex(s.sid) + '/' + s.inst] === undefined ? '?' : this.avail[hex(s.sid) + '/' + s.inst]) + '  values: ' + (this.values[s.field] ? this.values[s.field].n + ' last ' + this.values[s.field].hex : 0)));
+        this.missing.forEach((m) => out.push('not subscribed: ' + m));
+        out.push('', '## instances offered (any instance asked)'); Object.keys(this.found).forEach((k) => out.push(k + ': ' + JSON.stringify(this.found[k])));
+        if (Object.keys(this.inst).length) out.push('subscribed on another instance: ' + JSON.stringify(this.inst));
+        out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
+        out.push('', '## redline-someip lines'); this.lines.forEach((l) => out.push(l));
+        out.push('', '## the descriptions on the car');
+        TARGETS.forEach(([iface]) => { const w = {}, j = describe(iface, this.root, w); let t = j ? JSON.stringify(j) : 'none'; if (t.length > DESC_MAX) t = t.slice(0, DESC_MAX) + '… (cut)'; out.push(iface + (w.app ? ' [' + w.app + ']' : '') + ': ' + t); });
+        return out.join('\n') + '\n';
+    }
+}
+module.exports = { KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

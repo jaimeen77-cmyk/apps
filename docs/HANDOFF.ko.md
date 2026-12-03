@@ -1,0 +1,204 @@
+# 작업 인계 노트 (Cluster Redline · 앞차 도우미)
+
+다른 세션이 이 문서만 읽고 이어서 작업할 수 있게 정리했습니다. 기준은 2026-12-02이고, main은 **Cluster Redline 1.4.52, 앞차 도우미(redline-lead) 0.12.1**입니다(PR #174까지 병합).
+변경 이력은 `CHANGELOG.md`, 사용자 설명서는 `docs/CLUSTER-REDLINE.ko.md`, PDC 레이더 계획은 `docs/PDC-RADAR-PLAN.md`에 있습니다.
+
+## 1. 작업 규칙 (사용자와 정한 것)
+
+### 사용자와 대화할 때
+
+- **답은 한국어로** 합니다. 커밋 메시지, 코드 주석, CHANGELOG, 영어 설명서는 영어로 씁니다.
+- 새 기능은 **"시안 먼저"** 보여 줍니다. 그림은 앱 코드로 그린 PNG를 SendUserFile로 보냅니다. 사용자가 "ㄱ"이나 "만들어줘"라고 해야 만듭니다.
+- 차가 무엇을 보내는지 모르는 기능은 **값 확인 버전**을 먼저 만듭니다. 받은 값을 그대로 QR 로그 화면이나 probe.txt에 보여 주고, 사용자의 차 사진이나 로그를 받은 뒤에 실제 기능을 만듭니다.
+  - 날씨, PDC, ACC 바이트, 공 플레이어가 모두 이 순서로 진행됐습니다.
+- 사용자는 기록이 쌓이길 원합니다("너는 기록을 모아야지"). 차에서 받은 값과 로그에서 알아낸 것은 문서와 테스트 자료로 남깁니다.
+  - 예: `tests/cluster_redline/fixtures/road-scenes`, 이 문서.
+
+### 브랜치와 배포
+
+- **브랜치**: 세션이 정해 준 개발 브랜치에 커밋하고 푸시합니다. 지금까지 `claude/hud-animation-move-size-bug-xds3lo`와 `ccr-6d4b7b1c-u4rdw4`를 썼습니다. 세션 지시와 이 문서가 다르면 세션 지시를 따릅니다.
+  - force push는 하지 않습니다.
+  - main에 새 커밋이 있으면 병합(merge)합니다.
+- **main 병합은 사용자가 "병합"(또는 "배포")이라고 말할 때만** 합니다. "둘 다 해줘"나 "만들어줘"는 배포가 아닙니다. 말하지 않았는데 병합하면 자동 분류기가 거부합니다.
+- 작업이나 배포 전에 사용자에게 먼저 묻습니다("항상 작업하기전에 배포하기전에 물어봐").
+- 시안만 만든 상태에서 끝낼 때는 커밋하지 않습니다. stop 훅이 커밋을 요구하면 `git diff > <스크래치>/x.patch`로 남기고 작업 트리를 되돌립니다.
+- **PR과 병합 방법** (`gh pr`는 GraphQL이라 안 되고 REST만 됩니다):
+  ```sh
+  n=$(gh api repos/jaimeen77-cmyk/apps/pulls -f title="…" -f head=<브랜치> -f base=main -F body=@pr.md --jq .number)
+  gh api -X PUT repos/jaimeen77-cmyk/apps/pulls/$n/merge -f merge_method=merge --jq .merged
+  ```
+  - "Base branch was modified"(405)가 나오면 몇 초 뒤 다시 시도합니다.
+  - PR 본문은 `## Summary` / `## Tests` 순서로 쓰고, 끝에 아래 두 줄을 넣습니다.
+    - `🤖 Generated with [Claude Code](https://claude.com/claude-code)`
+    - 세션 링크
+- **커밋 메시지 끝** (세션 지시에 따라 바뀔 수 있음):
+  ```
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_…
+  ```
+  모델 ID는 커밋이나 PR에 쓰지 않습니다.
+- 저장소는 **공개**입니다. API 키를 넣지 않고, 사용자 이메일은 쓰지 않습니다.
+
+### 앱 버전 올리기 (앱이 바뀔 때마다)
+
+```sh
+for f in README.md README.ko.md apps/cluster_redline/README.md apps/cluster_redline/README.ko.md docs/CLUSTER-REDLINE.md docs/CLUSTER-REDLINE.ko.md docs/INSTALL.md docs/INSTALL.ko.md; do sed -i '0,/1\.4\.52/s//1.4.53/' $f; done
+sed -i 's/\*\*v1\.4\.52\*\*/**v1.4.53**/' docs/CLUSTER-REDLINE.ko.md docs/CLUSTER-REDLINE.md
+sed -i 's/"version": "1.4.52"/"version": "1.4.53"/' apps/cluster_redline/app.json store/apps/cluster_redline_en/app.json
+```
+
+그다음 `CHANGELOG.md` 맨 위에 `## Cluster Redline 1.4.53 (…)` 항목을 영어로 씁니다. 사용자의 말과 차에서 확인된 값을 근거로 적습니다.
+
+### 도우미 버전 올리기 (redline-lead가 바뀔 때)
+
+다음을 모두 바꿉니다. 하나라도 빠뜨리면 `tests/store.test.js`가 실패합니다.
+
+- `native/redline-lead/redline-lead.js`의 `VERSION`
+- `native/redline-lead/component.json`의 `version`. 새 파일이 생기면 `files`에도 추가합니다.
+- `mgu-repo.json`
+  - redline-lead 항목의 `version`
+  - Cluster Redline 두 항목(한국어 / 영어)의 `requires["redline-lead"]`. 이게 같이 올라가야 Store가 앱 업데이트 때 도우미도 함께 받습니다(1.4.35에서 고침).
+- `docs/INSTALL*.md` 34번 줄
+- `tests/cluster_redline/park-distance.test.js`의 `lead.VERSION` / `comp.version` 확인
+- `native/redline-lead/README.md`의 버전별 설명
+- 설명서 두 개(`docs/CLUSTER-REDLINE*.md`) 1장의 "(`redline-lead`) 0.x"
+- 도우미만 바뀌어도 앱 버전을 하나 올려야 사용자가 Store에서 함께 받습니다.
+
+### app.json의 `signals`를 바꿀 때 (SDK 없음)
+
+- Store 템플릿 `store/runtime/cluster_redline[.en].tgz.part-*`의 `ui_sha256`이 달라져서 Store 빌드가 거부됩니다.
+- **새 인터페이스를 추가한 것뿐이면** `python3 tools/store-template-signals.py cluster_redline`을 실행합니다. 템플릿의 manifest.json에 proxy만 추가하고 기록을 갱신합니다.
+- 다른 것(화면, 설정, 기존 인터페이스)이 바뀌면 이 도구는 거부합니다. 그때는 SDK 빌드(`tools/prepare-store.py`)가 필요한데, 이 환경에는 SDK가 없습니다. 사용자에게 먼저 묻습니다("왜 sdk없이 했어"라고 물은 적이 있습니다).
+- 여러 번 추가할 때는 `git checkout <이전 커밋> -- store/runtime/`으로 템플릿을 되돌린 뒤 한 번에 다시 실행해도 됩니다.
+- HUD 기능 설정(hudWeather 등)은 app.json이 아니라 `display-config.js` 기본값에 있어서 템플릿과 상관없습니다.
+
+## 2. 빌드와 테스트
+
+`tools/dev-test.sh`를 쓰면 SDK 없이 미리보기를 빌드하고 테스트를 돌립니다.
+
+- `appsKOR_fork`가 옆 폴더에 있어야 합니다(`../appsKOR_fork`). 클라우드 세션이면 `add_repo jaimeen77-cmyk/appsKOR_fork`로 붙여서 `/home/user/appsKOR_fork`에 둡니다.
+
+```sh
+tools/dev-test.sh /tmp/redline-dev          # 전부(현재 126개 + store.test.js, 약 3~4분)
+tools/dev-test.sh /tmp/redline-dev gong      # 일부만
+```
+
+이 스크립트가 하는 일:
+
+1. fork를 복사합니다.
+2. Korean 단어를 합칩니다. `install-overlay.py`가 새 fork의 설치기 anchor 때문에 실패하면 단어만 직접 합칩니다.
+3. `tools/upstream-integration.py`의 `settings_runtime_source` / `build_source`로 kit의 `mgu.js`와 `build.py`를 고칩니다. 차의 설치기가 하는 것과 같습니다.
+4. `apps/cluster_redline`을 넣고 `kit/tools/build.py --preview-only --language ko`로 빌드합니다.
+5. 테스트를 돌립니다. 인자 규칙:
+   - `profile-settings`, `target-migration`: fork 루트
+   - `handoff`: 인자 없음
+   - 나머지: `dist/cluster_redline`
+
+**참고**
+
+- 저장소 최상위 `tests/*.test.js` 중 metadata, renderer-dependencies, seats-screen, storage-names, storage-process는 원래부터 실패합니다(다른 인자 필요). 회귀가 아닙니다.
+- 테스트 후 `storage.log` / `storage_en.log`가 바뀌면 `git checkout -- storage.log storage_en.log`로 되돌립니다. 스크립트가 해 줍니다.
+- 새 모듈을 `worker.js`에서 `require`하면 `tests/cluster_redline/worker.test.js`와 `worker-navigation.test.js`의 의존성 허용 목록에 추가합니다(`'./gong','./sound-alerts',` 등).
+- 화면 문구를 추가하면 `apps/cluster_redline/strings.js`에 한국어를 넣습니다. `korean-ui` 테스트가 번역 안 된 영어를 잡습니다. 파일 이름 같은 영어는 테스트의 허용 목록에 추가합니다.
+- 전체를 돌릴 때 부하로 테스트 하나가 가끔 실패할 수 있습니다(1.4.52 때 `redline-1-2-39`). 그 테스트만 다시 돌리고 전체를 한 번 더 돌려 확인합니다.
+- 설명서 그림은 `screenshots/cluster_redline/manual/`(t0-*, hud-*-{ko,en}.jpg, 1600×520)입니다. 화면을 바꾸면 한국어 빌드와 영어 빌드(`build.py --preview-only --language en`) 둘 다로 다시 그려 jpg로 바꿉니다.
+- 화면 스크린샷 그리기: 빌드된 `dist/cluster_redline/source/javascript`에서 `SettingsPage`와 `kit/canvas`의 `Canvas(1600,520)`를 쓰고 `page.draw(cv,'',liveState)` 뒤 `cv.png()`. 색은 `'#rrggbb'` 문자열로 씁니다(`rgb()`는 안 됨).
+
+## 3. 구조 요약
+
+### 앱 (`apps/cluster_redline`, Node 8, 헤드유닛)
+
+- **`worker.js`**: 백그라운드 루프. 차 신호 구독(`signals.watch`), 앞차 도우미 소켓(`shareHelper`), HUD와 계기판 오버레이, QR 로그 상태(`status()`).
+  - 루프 순서가 중요합니다. aux 값을 다시 만든 뒤 `controller.tick`이 오고, 그 뒤가 도우미 블록입니다.
+  - 그림에 쓸 값은 `controller.tick` 전에 넣습니다(1.4.25 나침반 `--` 버그).
+- **`settings-ui.js`**: 설정 화면.
+  - 탭별 목록은 `GROUPS`, 하위 메뉴(HUD 표시등)는 `SUBMENUS.hudLamps`.
+  - 화면은 `this.open`으로 고르고 `draw…` 함수가 그립니다. 뒤로가기는 `back()`.
+  - schema에 없는 설정 키는 `config()`의 키 목록에 넣어야 읽힙니다.
+  - HUD 기능 키는 `LIGHT_KEYS` 정규식.
+- **`policy.js`**: 설정 기본값(`DEFAULTS`)과 정리(`settings()` 안 normalize).
+- **`display-config.js`**: HUD와 계기판 표시 설정 기본값, 각 HUD 요소의 위치(`lightRect`, `weatherRect` …), 위치/크기 편집 부품(`*_PARTS`), `STRETCH` 목록.
+- **`data-demand.js`**: 지금 화면에 필요한 차 신호를 고릅니다(구독 결정). 새 기능이 차 값(예: 외기)을 쓰면 여기에 넣습니다. worker에서 나중에 넣으면 구독되지 않습니다(1.4.33 버그).
+- **`strings.js`**: 한국어.
+- **렌더러**: `cluster-render` 0.4.2부터 앱 하나가 레이어 64개(전에는 8개)를 씁니다. mgu-repo.json이 0.4.2를 요구합니다. 숨긴 레이어는 그리지 않고, 픽셀 메모리 16 MB를 같이 씁니다. 오버레이는 `hide()`에서 `close()`로 레이어를 반납합니다.
+- **성능**: `policy.settings()`는 이미 정리된 결과(`RESULTS` WeakSet)를 다시 정리하지 않습니다. 워커 루프 한 번은 약 0.3 ms입니다(1.4.44).
+- 오버레이 패턴: `light-overlay.js`와 `weather-overlay.js`는 그림 모듈(`*-draw.js`의 `drawSized`/`key`/`SAMPLE`)을 레이어로 띄웁니다.
+
+**최근 기능 모듈**
+
+| 기능 | 파일 |
+|---|---|
+| 날씨 네모 | `weather-hud.js`, `weather-draw.js`, `weather-overlay.js` |
+| 날씨 원래 값 | `weather-recognition.js` |
+| 주차 거리 값 | `park-distance.js` |
+| 공 플레이어 | `gong.js` |
+| 휴대폰 GIF 올리기 | 도우미 `gifs.js`(받기·목록·삭제·휴대폰 페이지), `share.js`(`/gif` 경로, 로그/내 GIF 탭), 앱 `my-picture-source.js`(`phone:<이름>`), 설정 `drawMyPicQr` |
+| 인사·경고 소리 | `sound-alerts.js`(`EVENTS`), 소리 번호 기본값 `policy.js` `SOUND_IDS` |
+| 주차 레이더 | `pdc-radar.js`(켜짐/꺼짐 규칙), `pdc-draw.js`, `pdc-overlay.js` |
+| 깜빡이 | `turn-signal.js`(도우미 → 레버 → 필드 순서) |
+| 나침반 | `compass-heading.js` |
+| 신호등 | `traffic-light.js`, `light-draw.js` |
+| 차선·옆 차선 | `lane-lines.js` |
+| 끼어들기·보행자 | `road-alerts.js` |
+| 경고 기록 | `road-log.js` |
+| 운전자 인사 | `driver-greeting.js` |
+
+### 앞차 도우미 (`native/redline-lead`, 루트, systemd)
+
+- `redline-someip`(직접 만든 vsomeip 구독기, 읽기만)를 띄우고 소켓 `/run/redline-lead/lead.sock`으로 앱과 JSON을 주고받습니다.
+  - 앱의 명령: `{t:'cmd', share, position, acc, probe}`
+  - 명령은 매초 다시 보내고, 5초 동안 오지 않으면 멈춥니다.
+- **spec 형식**: `0xSID:instance:major:eventgroup:0xEVENT[,…][:f]`. `:f`는 필드라는 뜻입니다. 줄 형식은 `ev 0xSID 0xEVT HEX`, `av 0xSID inst 0|1`, `ok`.
+- **이벤트 그룹은 차의 설명 파일의 `"groups"`에서 읽습니다**(`{"event":{"id":32772,"groups":[2]}}`). id에서 짐작하면 틀립니다(0.11.2 수정).
+- `redline-lead.js`: `PDC_SPECS`(주차 거리), `TURN_SPECS`(라이트 모듈 `Indicators`, 깜빡이·비상등)를 구독해 앱에 넘깁니다. probe.txt 맨 위에 도우미 구독 요약(제공 여부, 받은 수, 마지막 값이 몇 초 전인지)을 적습니다(`mainText()`, 0.12.1).
+- `probe.js`: 날씨, PDC 값 확인. `explore.js`: 차의 전체 인터페이스 목록(`/etc/oap/someip/someip-interfaces.json`, 2810개)에서 주차 관련 서비스를 찾아 구독합니다.
+  - 결과는 QR 페이지의 **probe.txt**에 나옵니다. QR 로그 수집이나 경고 기록이 켜져 있을 때, 또는 HUD 날씨가 켜져 있을 때 동작합니다.
+- `services.js`: services.txt(앱용 인터페이스 목록). `share.js`: QR 페이지(포트 18889).
+- 차의 앱 권한(uid)으로는 막히고 루트로만 받아지는 것이 많습니다. 앞차, 차선, 위치, ACC, 날씨, PDC가 그렇습니다.
+
+## 4. 차에서 확인된 사실 (사용자 차 기준, 2026-11~12)
+
+- **ACC 표시** (FASuS 0xb50e, 0x8002 그룹 2, 바이트 3·4·5)
+  - 사용자 차: 꺼짐 `00 00 00`, 켜짐 `13 00 20`
+  - 다른 분 차: 꺼짐 `00 40 00`, 켜짐 `13 40 80`
+  - **첫째와 셋째 바이트로만 판단합니다**(1.4.34). 앱도 직접 다시 판단합니다.
+- **날씨 인식** (`environmentalconditions.Weather` 0xd028, `RecognitionWeather` 0x8001 그룹 1): 앱에는 안 오고 루트로만 옵니다. 3바이트: 시야, 날씨, 강도.
+  - 시야: 0 SIGHT_0, 1 1–50 m, 2 50–100 m, 3 100–150 m, 4 150–300 m, 5 300 m+, 255 모름
+  - 날씨: 0 비, 1 눈, 2 안개, 3 눈부심, 4 맑음, 255 모름
+  - 확인된 값은 `ff 04 00`(맑음)뿐입니다. 강도는 숫자로만 쓰고 약함/보통/강함으로 나누지 않기로 했습니다(2026-12-02).
+- **PDC**: `docs/PDC-RADAR-PLAN.md`에 자세히 있습니다.
+  - 앞·뒤: ParkDistanceInformation 0x3532의 8구간. 옆: FASuS `statusDistanceSideProtectionLeft/Right`의 6구간.
+  - 단위는 cm, 253은 감지 없음, 254는 측정 안 함.
+- **공 플레이어** (`gp.gongplayer.IGPCommand` 0xb028): **앱 권한으로 됩니다.** 소리가 나는 것도 확인했습니다(1.4.39).
+  - 차마다 안 들리는 소리 번호가 있습니다. 그래서 1.4.52부터 경고 소리도 설정 화면에서 `<` `>`로 번호를 바꿉니다(누르면 바로 저장).
+  - `getAllSampleSets` 결과: `{"listSampleNames":[{"sample":"SET1","sampleName":"SampleSET1"}]}`
+  - `requestGong` schema: `{location UInt8, identifier UInt8, handle UInt8, duration Enum {SINGLE 0, INTERMITTENT 1}, type Enum {…약 55개: ASILAGONG 0, CWA 1, ETC_SUCCESS 3, ETC_FAILURE 4, ETC_STOP 5, DIW 10, POC 12, REV 13, SAMPLE_GONG 16, FBS 22, SIO 24, SIC 25, GEN 27, GEP 28, OBS 31, SAMPLE_PDC 33, DEA 34, ACT 35, HAD_* 36–42, PAF_* 43–46, ATR 47, REC 48, IWS 49, SCL 50, LCO 52, PB1 53, PB2 54, FBS_M 55 …}, distance…}`
+  - **Enum은 이름(문자열)으로 보내야 합니다**. 숫자로 보내면 "duration: Not a string" 오류가 납니다.
+- **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
+- **나침반**: 도우미의 위치(Positioning 0xfb0c 인스턴스 128)로 방향을 계산합니다. 차에서 잘 됩니다.
+- **깜빡이**: `de.bmw.body.Light` StatusFunctionsIndicators. 이 값이 오지 않는 차(ID6.5)는 도우미의 `Indicators`(1.4.50, 비상등 포함), 그다음 레버 값(1.4.48~49)으로 판단합니다. 설정의 깜빡이 신호 줄에 `도우미로 판단` / `레버로 판단`이 나옵니다.
+- **주차 레이더**: 사용자 차에서 좌우와 옆 6칸 순서(1번이 앞쪽)를 확인했습니다. 차가 주차 경고음을 직접 내므로 앱은 소리를 내지 않습니다.
+- **다른 분 차 (ID6.5 5시리즈 + ID7, 2026-12-02)**: `tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02/`
+  - 날씨 0xd028과 `BlockageAndWeatherFrontCameraMain` 0xd103 모두 제공되지 않음: 이 차는 날씨 불가(설명서 지원 차량 표에 적음).
+  - 깜빡이: StatusFunctionsIndicators/2가 안 옴. 순서 기록(probe-turns.txt)으로 확정: 레버 `IndicatorSteeringColumn`(앱이 읽을 수 있음)은 **4/8 왼쪽, 1/2 오른쪽**(1.4.49에서 바로잡음), `Indicators` 0x8001(루트만)은 둘째 바이트 1 왼쪽 2 오른쪽 3 비상등. 비상등은 레버에 안 나오므로 HUD에 띄우려면 도우미가 Indicators를 전달해야 함.
+  - 깜빡이·비상등: 1.4.50(도우미 0.12.0)부터 나옴. 사용자가 "ID6.5도 지원됨"이라고 확인(설명서에 지원 차량으로 적음).
+  - 주차 거리는 정상으로 옴.
+  - 차선·옆 차선: 된다고 사용자가 확인(2026-12-02).
+- **끼어들기·보행자 경고**: 녹화된 장면 18개로 기준을 다듬었습니다. 새 로그는 `python3 tools/road-scenes-add.py road-alerts.log`로 넣고 labels.json에 표시합니다.
+
+## 5. 다음 할 일 (우선순위)
+
+끝난 것: 휴대폰으로 GIF 올리기(1.4.53, 도우미 0.13.0, 차에서 아직 확인 전), 경고 소리와 번호 고르기(1.4.41, 1.4.52), 주차 레이더(1.4.45), 옆 차선(1.4.46), 렌더러 0.4.2 요구(1.4.47), ID6.5 깜빡이·비상등(1.4.48~1.4.50), probe 요약(1.4.51), 교차로 알림·100기능 목록 삭제. ID6.5 차선·옆 차선 확인됨. 날씨 강도(약함/보통/강함)는 하지 않기로 함. 날씨를 HUD 표시 설정 탭에 넣을지는 넣지 않기로 함(기본설정 → HUD 표시등과 HUD 기능 표시에 이미 있음, 2026-12-02).
+
+1. **끼어들기 정확도 (옆 거리 사용)**: 경고 기록 프레임의 `sp: [왼쪽, 오른쪽]`(FASuS 측면 보호, 6구간, cm)과 속도 `v`로 몇 km/h까지 값이 오는지, 끼어드는 차가 옆 거리에 먼저 잡히는지 보고 `road-alerts.js`에 반영합니다. 사용자에게 막히는 길에서 '놓침 저장'을 부탁해 둔 상태입니다.
+2. **G60 5시리즈 깜빡이**: StatusFunctionsIndicators/2가 오지 않는다는 제보가 있었습니다. 1.4.50의 도우미 `Indicators`나 레버 값으로 해결됐을 수 있으니, 그 차의 깜빡이 신호 줄 사진(`도우미로 판단`/`레버로 판단`)이나 probe.txt로 확인합니다.
+
+## 6. 차에서 값을 받는 방법 (사용자에게 안내할 때)
+
+- **QR 로그 수집**(기본설정 → QR 로그 수집 → QR 켜짐): 휴대폰으로 QR을 찍어 같은 Wi-Fi에서 다음 파일을 받습니다.
+  - `nav-probe.log`
+  - `road-alerts.log`: 경고 기록. '놓침 저장'으로 최근 20초를 남깁니다.
+  - `services.txt`
+  - `probe.txt`
+  - 모두 받기(tar.gz)
+- **화면 사진**: 각 기능 화면에 차가 보낸 원래 값이 나오게 해 두었습니다. 날씨, 주차 센서, ACC, 신호등 카메라 값, 깜빡이, 소리 시험 화면이 있습니다.
