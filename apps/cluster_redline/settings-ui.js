@@ -1360,9 +1360,10 @@ class SettingsPage{
    ['HUD Animation layout','Off: the HUD has no Animation (moving pictures in the driver\'s view).'],
    ['Cluster settings menu','On: the cluster display settings tab and the CLUSTER button work.']];
   rows.forEach(([name,note],row)=>{const y=96+row*112,on=this.hiddenOn(row);
+   // (1.5.2, the user's picture) each switch on its own raised panel
+   if(typeof cv.card==='function'&&typeof cv.strokeRoundRect==='function'){cv.card(70,y+2,1476,104,14,[[0,'#262a31'],[1,'#191c21']]);cv.strokeRoundRect(70.5,y+2.5,1475,103,14,1,'#3d434c');}
    cv.text(tr(name),100,y+40,28,'#f3f5f7',{literal:true});cv.text(tr(note),100,y+76,19,'#8d9aab',{literal:true});
-   [['On',true],['Off',false]].forEach(([label,v],k)=>this.button(cv,targets,tr(label),940+k*300,y+16,280,64,()=>{this.setHidden(row,v);},on===v,'lock-'+(row*2+k)));
-   cv.line(84,y+108,1536,y+108,0.6,'#292d34');});
+   [['On',true],['Off',false]].forEach(([label,v],k)=>this.button(cv,targets,tr(label),940+k*300,y+22,280,60,()=>{this.setHidden(row,v);},on===v,'lock-'+(row*2+k)));});
   const d=this.liveState&&this.liveState.driving,kmh=d&&typeof d.kmh==='number'?Math.round(d.kmh)+' km/h':tr('unknown');
   cv.text(tr('Vehicle speed now')+': '+kmh+(this.moving()?'  ·  '+tr('moving'):'')+'   ·   '+tr('Shown after three presses on Basic settings within 2 s, until the app restarts.'),100,452,19,'#6f7c8c',{literal:true});
  }
