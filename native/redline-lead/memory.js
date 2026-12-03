@@ -5,7 +5,7 @@
 // the highest values, and each change of the app's process (a restart: it was closed or crashed). probe.txt shows them.
 // Read only: /proc only.
 const fs = require('fs');
-const STEP_MS = 10000, KEEP = 360, RESTARTS = 20;
+const STEP_MS = 10000, KEEP = 360, RESTARTS = 20, RECENT = 30;
 const mb = (n) => (typeof n === 'number' && isFinite(n) ? (n / 1048576).toFixed(1) : '?');
 function procKb(file, key) {
     try { const m = new RegExp('^' + key + ':\\s+(\\d+)\\s+kB', 'm').exec(fs.readFileSync(file, 'utf8')); return m ? Number(m[1]) * 1024 : null; } catch (e) { return null; }
@@ -47,19 +47,21 @@ function cgroupProcs(c, root) {
     return out.sort((a, b) => b.rss - a.rss);
 }
 class MemoryLog {
-    constructor(read) { this.read = read || procKb; this.samples = []; this.restarts = []; this.max = {}; this.pid = null; this.lastAt = -Infinity; this.last = null; }
+    constructor(read) { this.read = read || procKb; this.samples = []; this.restarts = []; this.max = {}; this.pid = null; this.lastAt = -Infinity; this.last = null; this.recent = []; }
     /** The app's report (from its command); now: ms. */
     app(mem, now) {
         if (!mem || typeof mem !== 'object') return;
         const pid = Number(mem.pid) || null, n = (v) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : null);
-        const a = { pid, rss: n(mem.rss), heap: n(mem.heap), ext: n(mem.ext) };
+        const a = { pid, rss: n(mem.rss), heap: n(mem.heap), ext: n(mem.ext), pic: n(mem.pic), pool: n(mem.pool) };   // pic / pool: 0.13.10, Cluster Redline 1.5.15
         if (Array.isArray(mem.spaces)) { this.spaces = mem.spaces.filter((x) => Array.isArray(x) && x.length >= 3).slice(0, 12); this.node = String(mem.node || '').slice(0, 20); }
         if (pid && this.pid && pid !== this.pid) {
-            this.restarts.push({ at: now, from: this.pid, to: pid, before: this.last });
+            // (0.13.10, the user's probe.txt: 14 s with no sample before a restart) the old process's last 30 reports, a second apart
+            this.restarts.push({ at: now, from: this.pid, to: pid, before: this.last, recent: this.recent.slice() }); this.recent = [];
             if (this.restarts.length > RESTARTS) this.restarts.shift();
         }
         if (pid) this.pid = pid;
         this.last = Object.assign({ at: now }, a);
+        this.recent.push(this.last); if (this.recent.length > RECENT) this.recent.shift();
         if (now - this.lastAt < STEP_MS) return;
         this.lastAt = now;
         if (pid && this.cgroups !== false) { try { this.cgroup = cgroupOf(pid); } catch (e) { this.cgroup = null; }
@@ -100,7 +102,7 @@ class MemoryLog {
     text(now) {
         now = now || Date.now(); const t = (at) => new Date(at).toISOString().slice(11, 19);
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
-            ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB';
+            (typeof s.app.pic === 'number' ? ' · pictures ' + mb(s.app.pic) + ' + kept ' + mb(s.app.pool) : '') + ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB';
         const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));
@@ -108,6 +110,7 @@ class MemoryLog {
         out.push('highest: ' + [mx('rss', 'app rss'), mx('heap', 'heap'), mx('ext', 'buffers'), mx('vm', '/proc'), mx('helper', 'helper')].filter(Boolean).join(' · ') + (this.max.lowFree ? ' · lowest head unit free ' + mb(this.max.lowFree.v) + ' at ' + t(this.max.lowFree.at) : ''));
         out.push('app restarts (closed or crashed, then started again): ' + (this.restarts.length ? '' : 'none'));
         this.restarts.forEach((r) => out.push('  ' + t(r.at) + ' pid ' + r.from + ' -> ' + r.to + (r.before ? '; its last report ' + t(r.before.at) + ': rss ' + mb(r.before.rss) + ', heap ' + mb(r.before.heap) + ', buffers ' + mb(r.before.ext) : '')));
+        this.restarts.forEach((r) => { if (r.recent && r.recent.length) out.push('  before ' + t(r.at) + ', pid ' + r.from + ', rss MB a second apart from ' + t(r.recent[0].at) + ' (heap / buffers at the end ' + mb(r.recent[r.recent.length - 1].heap) + ' / ' + mb(r.recent[r.recent.length - 1].ext) + '): ' + r.recent.map((x) => (typeof x.rss === 'number' ? Math.round(x.rss / 1048576) : '?')).join(' ')); });
         const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
         if (this.spaces) out.push('the app\'s JS heap by space (Node ' + (this.node || '?') + '; used / reserved MB): ' + this.spaces.map((x) => String(x[0]).slice(0, 20) + ' ' + mb(x[1]) + '/' + mb(x[2])).join(' · '));
         out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +

@@ -70,6 +70,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.13.10: before each app restart, the old process's last 30 memory reports a second apart (the 10 s samples left the seconds before a restart out).
 - 0.13.9: the system journal's lines about the app (its id and user, killing / memory / watchdog / restart) and the app's JS heap by space with its Node version (sent by Cluster Redline 1.5.13), in probe.txt. Read only.
 - 0.13.8: what the app's memory cgroup holds (memory.stat: processes, file cache, RAM disk / shared) and the RAM disk /tmp's use and biggest entries (df, du), in probe.txt (the user's car: the cgroup at 842 MB with only 235 MB of processes in it). Read only.
 - 0.13.7: who uses the app's memory cgroup (`/oap.slice/nodejs.slice` on the user's car: every OAP Node app shares it, 1000 MB, found full with 316785 failed allocations): each process with its resident size and its app (package.json above its working folder, else its command line), in probe.txt. Read only.
