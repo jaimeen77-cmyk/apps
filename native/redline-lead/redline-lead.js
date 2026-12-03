@@ -41,7 +41,9 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.1', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.2', { Share } = require('./share'), { Probe } = require('./probe');
+// 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
+const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
 const SPECS = ['0xf139:1:2:1:0x8001,0x8002', '0x3539:1:1:1:0x8001:f', '0x3539:1:1:2:0x8002:f', '0xd024:1:1:3:0x8003', '0xd536:1:1:1:0x8001'];
 const ACC_SPECS = ['0xb50e:1:1:2:0x8002:f'];   // instance 1 (offered on the user's car)
@@ -264,10 +266,11 @@ function syncProbe(on) {
                 c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
         return; }
     if (!probe.on) return;
-    probeLast = mainText() + probe.text() + '\n' + explore.text();
+    probeLast = memory.text() + mainText() + probe.text() + '\n' + explore.text();
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
 }
 // probe.txt for the QR page: the running probe's, else the last one's
+// 0.13.2: the app's memory for probe.txt (memory.js)
 // 0.13.1: the explore also reads the brake lamps and the stability control (explore.js, value check)
 // 0.13.0: share.js also takes GIFs from a phone for My GIFs (gifs.js): {gif: true}, while the app's My GIFs QR screen
 // is open; {logs: false} keeps the logs closed then.
@@ -289,7 +292,7 @@ function mainText(now) {
         'turn signal Indicators  ' + (T.on ? T.child + ' · received ' + T.rx + (T.hex ? ' · ' + T.hex : '') : 'not asked'), ''];
     return out.join('\n') + '\n';
 }
-share.probeText = () => (probe.on ? mainText() + probe.text() + '\n' + explore.text() : probeLast);
+share.probeText = () => (probe.on ? memory.text() + mainText() + probe.text() + '\n' + explore.text() : probeLast);
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 let turnChild = null, turnAskedAt = 0;
@@ -358,7 +361,8 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.acc === 'boolean') syncAcc(c.acc);
     if (typeof c.pdc === 'boolean') syncPdc(c.pdc);
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
-    if (typeof c.probe === 'boolean') syncProbe(c.probe); }
+    if (typeof c.probe === 'boolean') syncProbe(c.probe);
+    if (c.mem) memory.app(c.mem, Date.now()); }
 function schedule() { if (sendTimer || !clients.size) return; sendTimer = setTimeout(() => { sendTimer = null; const m = message(); clients.forEach((s) => { try { s.write(m); } catch (e) {} }); }, SEND_MS); }
 
 function serve() {
@@ -375,4 +379,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.7 · redline-lead 0.13.2 (memory in the QR log)
+
+- **The app's memory in probe.txt** (the user: how much does it use, and what was it when the app closed?). The app sends its own memory (resident size, JS heap, buffers; the settings screen and the outputs are one process) with its command to the helper every second; the helper keeps a sample every 10 s for an hour with its own size, the head unit's free memory and the app's resident size as /proc sees it, the highest values, and **each restart of the app's process** (closed or crashed) with the app's last report before it. It is at the top of probe.txt (QR log collection on).
+- Measured on a PC for reference: the settings screen about 23 MB of data, the outputs about 32-36 MB and steady across many BC layout switches; Node itself about 40 MB.
+- Tests: `memory-log` (new).
+
 ## HUD RED LINE PRO 1.5.6 (fix: the app closing in use)
 
 - **The app was closed in use, often while BC mode moved pages** (the user). 1.5.2's favourite pictures drew each favourite's whole HUD and cluster screens with the real HUD / cluster painters inside the settings process: that loaded them there and left it about 47 MB larger (0.3 s per picture on a PC, several times that on the head unit); with the background app at its peak (BC mode switching the cluster's layout) the app likely went over the head unit's memory. The favourites are back to their list (no pictures; each row in its own box as the other menus), and **Load shows the favourite on the HUD itself instead** (the user): the first press sets it with the layout preview (the HUD shows whatever the drive mode is set to), a second press keeps it; another favourite's Load shows that one; another button, Back, another tab or leaving the screen restore the settings before.
