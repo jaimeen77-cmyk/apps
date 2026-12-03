@@ -5,7 +5,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## HUD RED LINE PRO 1.5.9 (fix: Favorites → Load loads with one press)
 
 - **A favourite did not load** (the user: favourite 1 with the cluster's auxiliary values and the weather moved, favourite 2 loaded, then 1: no auxiliary values, the weather at favourite 2's place). Since 1.5.6 Load's first press only showed the favourite and a second press kept it; leaving after one press put the settings back. **Load now loads at once** and shows the favourite on the HUD while the Favorites screen is open (the drive mode's screen, the features switched on with samples); leaving ends the preview and keeps the favourite.
-- Guides: Favorites. Tests: `favorite-tryout` (one press; the user's case: the cluster's auxiliary values and the weather's place come back).
+- **The cluster's auxiliary values in a favourite with BC mode** (the user: not kept). In BC mode the cluster shows its page's screen and BC mode keeps the cluster's own screen aside (`bcCommon`) until it ends: Register kept the page's values, and a load was replaced by the page, then by the kept screen as BC mode ended. Register now keeps the display's own screen (the kept one) and Load puts the favourite's there too, so it comes back as BC mode ends (the page still shows meanwhile). The same for the HUD in BC mode; the Check settings screen's Load as well.
+- Guides: Favorites. Tests: `favorite-tryout` (one press; the user's case: the cluster's auxiliary values and the weather's place come back; BC mode: Register keeps and Load fills the screen BC mode keeps).
 
 ## HUD RED LINE PRO 1.5.8 · redline-lead 0.13.3 (favourite try-out fix; why the app closes: its log in probe.txt)
 

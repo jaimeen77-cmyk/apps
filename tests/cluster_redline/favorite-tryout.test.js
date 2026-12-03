@@ -19,6 +19,15 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
 {const {p,v}=page();Object.assign(v,{clusterAuxConfig:JSON.stringify({mode:'values',items:['oil','coolant']}),hudWeatherOffsetX:-80,hudWeatherOffsetY:-30});p.registerFavorite(3);
  p.favAction(2,1);p.selectTab(0);p.selectTab(4);p.favAction(3,1);p.selectTab(0);
  assert.strictEqual(v.clusterAuxConfig,JSON.stringify({mode:'values',items:['oil','coolant']}),'the cluster\'s auxiliary values back');assert.deepStrictEqual([v.hudWeatherOffsetX,v.hudWeatherOffsetY],[-80,-30],'the weather\'s place back');}
+// (1.5.9, the user: the cluster's auxiliary values not kept) the cluster in BC mode shows its page's screen and keeps its own
+// aside (bcCommon): a favourite registers the cluster's own screen, and a load puts the favourite's there (it comes back as
+// BC mode ends)
+{const {p,v}=page();const own=JSON.stringify({mode:'values',items:['oil','coolant']}),pageAux=JSON.stringify({mode:'off',items:[]});
+ Object.assign(v,{clusterDesign:'rl-classic',clusterAuxConfig:pageAux,bcCommon:JSON.stringify({cluster:{clusterDesign:'rl-standard',clusterAuxConfig:own}})});
+ p.registerFavorite(4);const f4=JSON.parse(v.favorite4).values;assert.strictEqual(f4.clusterAuxConfig,own,'registered: the cluster\'s own auxiliary values, not the BC page\'s');assert.notStrictEqual(f4.clusterDesign,'rl-classic','its own design, not the page\'s');
+ v.favorite5=JSON.stringify({version:1,savedAt:5,values:{clusterDesign:'rl-luxury',clusterAuxConfig:JSON.stringify({mode:'gauges',items:['boost','oil']})}});
+ p.favAction(5,1);const kept=JSON.parse(v.bcCommon).cluster;assert.strictEqual(kept.clusterDesign,'rl-luxury','loaded into what BC mode keeps');assert.strictEqual(kept.clusterAuxConfig,JSON.stringify({mode:'gauges',items:['boost','oil']}));
+ p.favAction(4,1);assert.strictEqual(JSON.parse(v.bcCommon).cluster.clusterAuxConfig,own,'and back');}
 // (1.5.8) the try-out shows the drive mode's own screen: two favourites that differ only there look different
 {const {Outputs}=require(root+'/outputs');const painter={W:800,H:353,draw:()=>({d:Buffer.alloc(64)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};
  const client=new (require('events').EventEmitter)();Object.assign(client,{ready:true,targets:'map:1088x480,hud:800x480',n:0,image(){return ++this.n;},pixels(){},showWhenSent(){},set(){},drop(){},close(){}});

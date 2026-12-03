@@ -1263,9 +1263,19 @@ class SettingsPage{
  // settings back, so a favourite seemed not to load) and shows it on the HUD itself while the Favorites screen is open:
  // the layout preview (part Screen: what the drive mode shows, its own screen too; 'on': the HUD features switched on
  // with samples at their places), so it shows whatever the drive mode is set to.
+ // (1.5.9) BC mode keeps each display's own screen aside while it shows its pages (bc-follow.js, bcCommon) and puts it
+ // back as it leaves: {key: value} of what is kept, for the displays in BC mode now
+ bcKept(){let all={};try{all=JSON.parse(this.settings.get('bcCommon')||'{}')||{};}catch(e){all={};}const out={};
+  ['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')Object.assign(out,v);});return out;}
+ // the settings a favourite changes; a display in BC mode: its screen also goes where BC mode keeps the display's own one
+ // (it comes back as BC mode ends; the page shows meanwhile, as before)
+ favChanges(fav){const target=this.favValues(fav),changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
+  let all={};try{all=JSON.parse(this.settings.get('bcCommon')||'{}')||{};}catch(e){all={};}let moved=false;
+  ['hud','cluster'].forEach(d=>{const v=all[d];if(!v||typeof v!=='object')return;Object.keys(v).forEach(k=>{if(target[k]!==undefined&&v[k]!==target[k]){v[k]=target[k];moved=true;}});});
+  if(moved)changes.bcCommon=JSON.stringify(all);return changes;}
  tryFavorite(n){
   const fav=this.favorite(n);this.favArmed=null;if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}
-  const target=this.favValues(fav),changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
+  const changes=this.favChanges(fav);
   const now=Date.now();changes.layoutPreview='hud:Screen@'+now+'~on';this.setValues(changes);this.favTry={n,at:now};this.lastFavLoad=now;
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
   this.favSay(n,tr(Object.keys(changes).length>1?'Loaded':'Already in use'));return true;
@@ -1277,8 +1287,9 @@ class SettingsPage{
  registerFavorite(n){
   const now=Date.now();
   if(this.favorite(n)&&!(this.favArmed&&this.favArmed.n===n&&now-this.favArmed.at<FAV_ARM)){this.favArmed={n,at:now};this.favSay(n,tr('Press Register again to overwrite'));return false;}
-  this.favArmed=null;const schema=this.settings.schema,values={};
-  favKeys(schema).forEach(k=>{const v=this.settings.get(k);if(v!==undefined&&v!==defaultOf(schema,k))values[k]=v;});
+  this.favArmed=null;const schema=this.settings.schema,values={},kept=this.bcKept();
+  // (1.5.9) a display in BC mode shows its page's screen: the favourite keeps its own (common) screen, kept by BC mode
+  favKeys(schema).forEach(k=>{const v=k in kept?kept[k]:this.settings.get(k);if(v!==undefined&&v!==defaultOf(schema,k))values[k]=v;});
   this.settings.set('favorite'+n,JSON.stringify({version:1,savedAt:now,values}));this.favSay(n,tr('Registered'));return true;
  }
  // Load sets every key of the favourite (defaults for those it does not list) in one write, only the keys
@@ -1288,7 +1299,7 @@ class SettingsPage{
   const fav=this.favorite(n),now=Date.now();this.favArmed=null;
   if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}
   if(this.lastFavLoad&&now>=this.lastFavLoad&&now-this.lastFavLoad<FAV_GAP){this.favSay(n,tr('Wait a moment, then press again'));return false;}
-  const target=this.favValues(fav),changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
+  const changes=this.favChanges(fav);
   if(this.settings.get('layoutPreview'))changes.layoutPreview='';
   if(!Object.keys(changes).length){this.favSay(n,tr('Already in use'));return false;}
   this.lastFavLoad=now;this.setValues(changes);
