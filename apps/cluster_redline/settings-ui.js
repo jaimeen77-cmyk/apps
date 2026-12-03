@@ -1258,24 +1258,20 @@ class SettingsPage{
   let fav=null;try{const v=JSON.parse(raw||'null');fav=v&&v.values&&typeof v.values==='object'?v:null;}catch(e){fav=null;}
   this.favCache[n]={raw,fav};return fav;}
  favSay(n,text){this.favMessage={n,text,at:Date.now()};this.changed();}
- favAction(n,which){if(which!==1&&this.favTry)this.endFavTry(false);if(which===0)this.registerFavorite(n);else if(which===1)this.tryFavorite(n);else this.viewFavorite(n);}
- // (1.5.3, the user) Load: the first press shows the favourite on the HUD itself (its settings set, the layout preview so the
- // HUD shows whatever the drive mode is set to); a second press on it keeps it. Another favourite's Load shows that one;
- // another button, Back, another tab or leaving the screen put the settings there before back. (1.5.8) With the
- // preview's 'on' mode the HUD features switched on (weather, route, lanes...) show with sample values at their places.
+ favAction(n,which){if(which===0)this.registerFavorite(n);else if(which===1)this.tryFavorite(n);else this.viewFavorite(n);}
+ // (1.5.9, the user) Load sets the favourite at once (one press: 1.5.6's first press only showed it and leaving put the
+ // settings back, so a favourite seemed not to load) and shows it on the HUD itself while the Favorites screen is open:
+ // the layout preview (part Screen: what the drive mode shows, its own screen too; 'on': the HUD features switched on
+ // with samples at their places), so it shows whatever the drive mode is set to.
  tryFavorite(n){
-  if(this.favTry&&this.favTry.n===n){this.endFavTry(true);this.lastFavLoad=Date.now();this.favSay(n,tr('Loaded'));return true;}
   const fav=this.favorite(n);this.favArmed=null;if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}
   const target=this.favValues(fav),changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
-  if(!this.favTry&&!Object.keys(changes).length){this.favSay(n,tr('Already in use'));return false;}
-  const undo=this.favTry?this.favTry.undo:{};Object.keys(changes).forEach(k=>{if(!(k in undo))undo[k]=this.settings.get(k);});
-  const now=Date.now();changes.layoutPreview='hud:Screen@'+now+'~on';this.setValues(changes);this.favTry={n,undo,at:now};
+  const now=Date.now();changes.layoutPreview='hud:Screen@'+now+'~on';this.setValues(changes);this.favTry={n,at:now};this.lastFavLoad=now;
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
-  this.favMessage=null;this.changed();return true;   // (the row says so while it lasts)
+  this.favSay(n,tr(Object.keys(changes).length>1?'Loaded':'Already in use'));return true;
  }
- endFavTry(keep){const t=this.favTry;if(!t)return;this.favTry=null;
-  const values=keep?{}:Object.assign({},t.undo);values.layoutPreview='';this.setValues(values);
-  if(this.bcFollow)try{this.bcFollow.show();}catch(e){}}
+ // the preview ends (the favourite stays loaded)
+ endFavTry(){const t=this.favTry;if(!t)return;this.favTry=null;if(this.settings.get('layoutPreview'))this.setValues({layoutPreview:''});}
  // Register keeps only values that differ from the defaults (a favourite is a few hundred bytes, not ~10 KB).
  // Over an existing favourite the first press arms, the second within 4 s overwrites.
  registerFavorite(n){
@@ -1331,7 +1327,7 @@ class SettingsPage{
    else if(on){cv.gradientRect(78,y,1460,h-2,[[0,'#30131a'],[1,'#090b0e']]);cv.fillRect(78,y+10,4,h-22,'#f32b40');}
    const trying=!!(this.favTry&&this.favTry.n===n);
    cv.text(tr('Favorite')+' '+n,100,y+30,28,'#f3f5f7',{literal:true});
-   let sub=trying?tr('On the HUD now · press Load again to keep it'):fav?this.favSummary(fav)+'  ·  '+this.favWhen(fav):tr('Empty');let size=21;while(size>16&&cv.textWidth(sub,size)>800)size--;
+   let sub=trying?tr('Loaded · shown on the HUD while this screen is open'):fav?this.favSummary(fav)+'  ·  '+this.favWhen(fav):tr('Empty');let size=21;while(size>16&&cv.textWidth(sub,size)>800)size--;
    cv.text(sub,100,y+59,size,trying?'#ffad45':fav?'#b8c5d4':'#6f7c8c',{literal:true});
    const m=this.favMessage;if(m&&m.n===n&&Date.now()-m.at<4000)cv.text(m.text,920,y+30,22,'#ffad45',{align:'right',literal:true});
    [['Register',0],['Load',1],['Check settings',2]].forEach(([label,k])=>this.button(cv,targets,tr(label),940+k*200,y+10,188,h-20,()=>{this.focus=row*3+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n||k===1&&trying),'fav-'+(row*3+k)));
