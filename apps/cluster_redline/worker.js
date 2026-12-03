@@ -552,9 +552,12 @@ function start(ctx) {
              const pdcOn = live && config.appEnabled && config.hudPdc === 'on';
              // (1.4.50, helper 0.12.0) the light module's Indicators (hazards too) while the car's indicator fields have sent nothing
              const turnOn = live && config.appEnabled && config.hudTurnSignals === 'on' && turnSignal.received === 0;
-             shareHelper.sync(shareOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn, mono());
-             if ((shareOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd' };
-                 if (shareOn) { cmd.share = true; cmd.dir = ctx.dataDir; cmd.file = navProbeFile; } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) cmd.probe = true; if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true; shareHelper.send(cmd); }
+             // (1.4.53, helper 0.13.0) the phone's My GIFs page: open for 30 minutes from the My GIFs QR screen
+             const gifOn = config.appEnabled && !!ctx.dataDir && config.gifPageUntil > Date.now();
+             shareHelper.sync(shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn, mono());
+             if ((shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd' };
+                 // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
+                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (shareOn) cmd.file = navProbeFile; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) cmd.probe = true; if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true; shareHelper.send(cmd); }
              { const ht = turnOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.turn; turnSignal.sampleHelper(ht && typeof ht.hex === 'string' ? ht.hex : null, mono()); }
              // (1.4.45) the radar: from R until P, fast or nothing near (pdc-radar.js); its place hides the HUD parts under it
              if (pdcOn) { if (shareHelper.state === 'connected' && shareHelper.last) pdcRadar.fromHelper(shareHelper.last.pdc || { child: 'old_helper' }, at); pdcRadar.tick(at, controller.gear, speedKmh); }

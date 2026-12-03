@@ -18,7 +18,7 @@ const PROFILES = {
 };
 // Zero RPM settings mean the selected profile's defaults, rather than engine-off.
 const FRAME_RATE = 20;
-const DEFAULTS = { appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
+const DEFAULTS = { appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
 Object.assign(DEFAULTS,{hudTrafficMode:'off'});
 Object.assign(DEFAULTS, { sportClusterOutput: 'redline', sportHudOutput: 'stock', allClusterOutput: 'stock', allHudOutput: 'stock',
     clusterOffsetX: 0, clusterOffsetY: 0, clusterWidthScale: 80, clusterHeightScale: 80,
@@ -96,7 +96,7 @@ function full(raw) {
     // Cluster yields while route guidance (Waze included) shows on the HUD (kept outside app.json): off / on ('phone';
     // the earlier third choice 'any' reads as on).
     out.roadLog = raw.roadLog === 'on' ? 'on' : 'off';
-    ['roadLogMissAt', 'logClearAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
+    ['roadLogMissAt', 'logClearAt', 'gifPageUntil'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.37) the gong test: when Play / List was pressed, and the gong's number (0-255)
     ['gongTestAt', 'gongListAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.40) the greetings' sounds: on / off (off by default) and the car's gong type value (16 SAMPLE_GONG by default)

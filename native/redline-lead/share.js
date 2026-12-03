@@ -10,6 +10,7 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), child = require('child_process');
 // 18885: 18884 is the GIF player's (127.0.0.1, lending GIFs to Cluster Redline); sharing it, one of the two could not listen
 const { Services } = require('./services');
+const GIFS = require('./gifs');
 // 0.10.1 (the user): 18889. On the user's car another app answered on 18885 ("Invalid link"), so this page never opened.
 const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share';
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
@@ -77,10 +78,13 @@ function tar(entries) {
     return Buffer.concat(parts);
 }
 class Share {
-    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); }
-    // c: the app's command ({share, dir} or 0.5.0's {share, file})
+    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); this.logs = true; this.gif = false; this.used = {}; }
+    // c: the app's command ({share, dir} or 0.5.0's {share, file}). 0.13.0: {logs: false} without the logs (QR log
+    // collection off), {gif: true} the phone's My GIFs page (gifs.js) open for uploads, {gifUsed: {scene: name}}
     sync(on, c) {
         const dir = on ? folderOf(c) : null;
+        this.logs = !!on && !(c && c.logs === false); this.gif = !!on && !!(c && c.gif === true);
+        this.used = c && c.gifUsed && typeof c.gifUsed === 'object' ? c.gifUsed : {};
         if (on && c && !dir) { this.error = 'folder not allowed: ' + String(c.dir || c.file || '').slice(0, 80); on = false; }
         if (on && dir) this.dir = dir;
         if (on && !this.server) {
@@ -101,9 +105,40 @@ class Share {
         return parts.length ? Buffer.concat(parts) : null;
     }
     sizes() { const out = {}; FILES.forEach((n) => { let k = null; [n + '.1', n].forEach((p) => { const z = this.dir ? sizePlain(path.join(this.dir, p)) : null; if (z !== null) k = (k || 0) + z; }); out[n] = k; }); return out; }
+    // (0.13.0) the phone's My GIFs: the page, the list, a GIF, upload and delete (uploads only while the app asks)
+    serveGif(q, r, u) {
+        const n = (/[?&]n=([^&]*)/.exec(String(q.url || '')) || [])[1] || '';
+        const json = (code, v) => { const b = Buffer.from(JSON.stringify(v)); r.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store' }); r.end(b); };
+        if (u === 'gif' && q.method === 'GET') { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return r.end(GIFS.page(this.gif && !!this.dir)); }
+        if (!this.gif || !this.dir) return json(403, { error: 'off' });
+        if (u === 'gif/list' && q.method === 'GET') {
+            const used = {}; Object.keys(this.used).forEach((s) => { const v = String(this.used[s] || ''); if (/^phone:/.test(v)) (used[v.slice(6)] = used[v.slice(6)] || []).push(s); });
+            return json(200, { files: GIFS.list(this.dir), used });
+        }
+        if (u === 'gif/file' && q.method === 'GET') {
+            let name = n; try { name = decodeURIComponent(n); } catch (e) {}
+            const b = GIFS.read(this.dir, name); if (!b) { r.writeHead(404); return r.end(); }
+            r.writeHead(200, { 'Content-Type': 'image/gif', 'Content-Length': b.length, 'Cache-Control': 'no-store' }); return r.end(b);
+        }
+        if (u === 'gif/delete' && q.method === 'POST') { let name = n; try { name = decodeURIComponent(n); } catch (e) {} const v = GIFS.remove(this.dir, name); q.resume(); return json(v.ok ? 200 : 404, v); }
+        if (u === 'gif/upload' && q.method === 'POST') {
+            const len = Number(q.headers && q.headers['content-length']);
+            if (isFinite(len) && len > GIFS.MAX_BYTES) { q.resume(); return json(413, { error: 'too_large' }); }
+            const parts = []; let size = 0, over = false;
+            q.on('data', (d) => { if (over) return; size += d.length; if (size > GIFS.MAX_BYTES) { over = true; parts.length = 0; } else parts.push(d); });
+            q.on('end', () => { if (over) return json(413, { error: 'too_large' }); const v = GIFS.save(this.dir, n, Buffer.concat(parts)); if (v.ok) this.log('share: GIF kept ' + v.name); json(v.ok ? 200 : 400, v); });
+            q.on('error', () => {});
+            return;
+        }
+        r.writeHead(405); return r.end();
+    }
     serve(q, r) {
         const u = String(q.url || '/').split('?')[0].replace(/^\//, '');
+        if (/^gif(\/|$)/.test(u)) return this.serveGif(q, r, u);
         if (q.method !== 'GET') { r.writeHead(405); return r.end(); }
+        // (0.13.0) the logs only while QR log collection is on (the server may be open for the GIFs alone)
+        if (!this.logs && u !== '') { r.writeHead(404); return r.end(); }
+        if (!this.logs) { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title><style>' + GIFS.STYLE + '</style>' + GIFS.tabs('logs') + '<h2>Cluster Redline · QR 로그 수집</h2><p class="no">QR 로그 수집이 꺼져 있습니다. 차에서 <b>기본설정 → QR 로그 수집 → QR 켜짐</b>으로 켜면 여기서 받을 수 있습니다.</p>'); }
         if (FILES.indexOf(u) >= 0) {
             const b = this.read(u); if (!b) { r.writeHead(404); return r.end(); }
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + u + '"', 'Content-Length': b.length });
@@ -138,13 +173,15 @@ class Share {
         const row = (n, label) => '<p>' + label + '<br>' + (s[n] === null ? '<span class="no">아직 없음</span>' : '<a href="/' + n + '">' + n + ' 받기</a> · ' + kb(s[n])) + '</p>';
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
-            '<style>body{font:17px sans-serif;background:#111;color:#eee;margin:16px;line-height:1.5}a{color:#5ab0ff;font-size:20px}.no{color:#999}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' +
+            '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
             '<h2>Cluster Redline · QR 로그 수집</h2>' + row('nav-probe.log', '받은 회전 정보') + row('road-alerts.log', '끼어들기·보행자 경고 기록') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
             '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
     }
-    status() { const l = addresses(); return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir ? this.sizes() : null, size: this.dir ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error }; }
+    status() { const l = addresses(), g = this.gif && this.dir ? GIFS.list(this.dir) : null;
+        return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir && this.logs ? this.sizes() : null, size: this.dir && this.logs ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error,
+            logs: this.logs, gif: g ? { on: true, count: g.length, bytes: g.reduce((a, f) => a + f.bytes, 0), names: g.slice(0, 8).map((f) => f.name) } : { on: false } }; }
     stop() { this.sync(false); }
 }
 module.exports = { Share, PORT, ALLOWED, DIR_OK, FILES, addresses, tar, folderOf, readPlain };

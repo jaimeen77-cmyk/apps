@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Cluster Redline 1.4.53 · redline-lead 0.13.0 (GIFs straight from a phone)
+
+- **Cluster display setting → Animation → My GIFs → Upload from phone (QR)** (the user: upload GIFs without the GIF player). The lead-car helper's page (the QR log page's server, port 18889) gets a **My GIFs** tab: the phone uploads GIFs (several at once), sees the ones in the car with playing previews (tap for large) and which scene uses them, and deletes them. The scenes are still chosen in the car (the user: the phone only uploads, checks and deletes).
+- Only GIFs (GIF87a / GIF89a), at most 6 MB and 640 × 360 each (what My GIFs can fit), 30 files and 60 MB in all; names made safe; kept in the app's data folder `phone-gifs/` owned like that folder; links not followed. Uploads only while the car's QR screen asks (30 minutes, or until Close the page).
+- Both phone pages have **Logs / My GIFs** tabs (the user: the two QR screens stay, each going to its own page). The logs are served only while QR log collection is on; the app now always tells the helper whether to keep the page open (before, it stayed open until the connection went).
+- My GIFs lists the phone's GIFs first (`Phone · name`), even with the GIF player not running; **Apply GIFs** (was Fetch from GIF player) copies either kind. Each scene shows a small picture of the GIF it shows now.
+- Cluster Redline asks for redline-lead 0.13.0.
+
 ## Cluster Redline 1.4.52 (alert sounds: pick the sound by number)
 
 - **Basic → HUD lamps → Alert sounds: `<` `>` on each warning change its sound** (the user: some sounds are not heard in some cars). Numbers only, no names; each press keeps the number at once and plays it once (standing still), so the last one shown is the warning's sound. They step through the car's sound list when it gives one, else 0-255. Listen plays it again.

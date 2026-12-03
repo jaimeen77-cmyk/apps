@@ -53,7 +53,7 @@ function designList(display){return Object.keys(JAM).concat(RL.stylesFor(display
 // the design's name for a Position / size menu row
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
-const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','navLog','position','headway','bcCheck','bc','myPic','laneLines','modes','navShare','qrLogs','launch'];
+const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','navLog','position','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -150,7 +150,7 @@ function vector(cv,x,y,s){
 }
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();}
- config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSides','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSides','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -170,6 +170,7 @@ class SettingsPage{
   if(this.bcEdit&&this.open==='layout'&&!this.layoutKind){this.setPreview(false);this.placeDisplay=null;this.bcSave();return;}
   // (1.3.109) from a Position / size screen back to its menu; from the menu back to Basic (the preview ends)
   // (1.4.37) the sound test back to Settings per driver
+  if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
   if(this.open==='gong'){this.open='greetSounds';this.choice=0;this.changed();return;}
   if(this.open==='greetSounds'){this.open='driver';this.choice=0;this.changed();return;}
   // (1.4.41) the headway screen back to the lane lines when opened from there
@@ -380,6 +381,7 @@ class SettingsPage{
   else if(this.open==='bcCheck')this.drawBcCheck(cv,cfg,targets);
   else if(this.open==='bc')this.drawBc(cv,cfg,targets);
   else if(this.open==='myPic')this.drawMyPic(cv,cfg,targets);
+  else if(this.open==='myPicQr')this.drawMyPicQr(cv,cfg,targets);
   else if(this.open==='auxMode')this.drawAuxMode(cv,cfg,targets);
   else if(this.open==='auxSelect')this.drawAuxSelect(cv,cfg,targets);
   else if(this.open==='design')this.drawDesign(cv,cfg,targets);
@@ -619,7 +621,8 @@ class SettingsPage{
  // driving, reverse), the sizes that fit shown first; Fetch copies them into my-pictures/; Next: auxiliary values.
  openMyPic(){this.open='myPic';this.choice=0;if(this.dataDir)require('./my-picture').setDir(this.dataDir);this.myPicList();this.changed();}
  myPicList(){const st=this.myPic=Object.assign(this.myPic||{},{state:'loading',error:null});
-  require('./my-picture-source').list((e,files)=>{st.state=e?'error':'ready';st.error=e?e.message:null;st.files=files||[];this.changed();});}
+  // (1.4.53) the phone's GIFs (helper 0.13.0, phone-gifs/) first, then the GIF player's (theirs even when it is not running)
+  require('./my-picture-source').listAll(this.dataDir,(e,files)=>{st.state=e?'error':'ready';st.error=e?e.message:null;st.files=files||[];this.changed();});}
  myPicChoice(){let v={};try{v=JSON.parse(this.settings.get('myPicIds')||'{}')||{};}catch(e){}return v;}
  myPicStep(slot,delta){const files=(this.myPic&&this.myPic.files)||[],ids=[''].concat(files.map(f=>f.id)),c=this.myPicChoice(),i=Math.max(0,ids.indexOf(c[slot]||''));
   c[slot]=ids[(i+delta+ids.length)%ids.length];this.settings.set('myPicIds',JSON.stringify(c));this.changed();}
@@ -631,7 +634,8 @@ class SettingsPage{
   cv.text(tr('Animation')+' · '+tr('My GIFs'),100,118,32,'#ef4050',{literal:true});
   // the sizes (1.3.51): another size is fitted when it is copied, so only the GIF player's own limits apply
   cv.text(tr('Recommended')+': '+tr('canvas')+' '+B.w+' × '+B.h+' · '+tr('other sizes are fitted automatically')+' ('+tr('at most')+' '+SRC.maxW+' × '+SRC.maxH+', '+kb(SRC.maxBytes)+') · '+tr('Over N frames: N kept').replace(/N/g,MP.MAX_FRAMES),100,152,19,'#5ee08f',{literal:true});
-  const src=st.state==='loading'?tr('GIF player')+': '+tr('waiting'):st.state==='error'?tr('GIF player')+': '+tr(st.error==='not_running'?'not running or older than 0.4.3 (update it and open it once)':'not reachable')+' ('+st.error+')':tr('GIF player')+': GIF '+(st.files||[]).length;
+  const nPhone=(st.files||[]).filter(f=>f.phone).length,phoneTxt=tr('Phone')+': GIF '+nPhone+' · ';
+  const src=phoneTxt+(st.state==='loading'?tr('GIF player')+': '+tr('waiting'):st.state==='error'?tr('GIF player')+': '+tr(st.error==='not_running'?'not running or older than 0.4.3 (update it and open it once)':'not reachable'):tr('GIF player')+': GIF '+(st.files||[]).filter(f=>!f.phone).length);
   cv.text(src+'  ·  '+tr('Smaller GIFs run faster: 160 × 90 10-20 frames a second, 320 × 180 2-6'),100,180,19,st.state==='error'?'#ffad45':'#c1cddd',{literal:true});
   const status=MP.status(),why={missing:'not set',too_large:'file too large',too_big:'canvas too big',not_gif:'not a GIF',no_frames:'no frames',broken:'unreadable',not_running:'GIF player not running',need_drive:'choose the driving GIF first'};
   const res=st.result||{};
@@ -644,20 +648,45 @@ class SettingsPage{
    const fit=f?MPS.fits(f):'ok';
    // no GIF at all: the Animation layout's car (1.3.55); the driving GIF is required once any other is chosen
    const any=Object.keys(choice).some(k=>choice[k]),need=must&&!id&&any;
-   let line=!id?(must?tr(any?'Required: choose a GIF':'None: the car picture'):any?stand(slot):tr('None: the car picture')):(f?(f.preset?tr('Built-in')+' · ':'')+f.name:id)+(f&&f.width?' · '+f.width+' × '+f.height+(MPS.resized(f)&&fit==='ok'?' → '+tr('fitted to')+' '+B.w+' × '+B.h:''):'')+(f&&f.bytes?' · '+kb(f.bytes):'')+(fit!=='ok'?' · '+tr(why[fit]):'');
+   let line=!id?(must?tr(any?'Required: choose a GIF':'None: the car picture'):any?stand(slot):tr('None: the car picture')):(f?(f.preset?tr('Built-in')+' · ':f.phone?tr('Phone')+' · ':'')+f.name:/^phone:/.test(id)?tr('Phone')+' · '+id.slice(6)+' · '+tr('deleted'):id)+(f&&f.width?' · '+f.width+' × '+f.height+(MPS.resized(f)&&fit==='ok'?' → '+tr('fitted to')+' '+B.w+' × '+B.h:''):'')+(f&&f.bytes?' · '+kb(f.bytes):'')+(fit!=='ok'?' · '+tr(why[fit]):'');
    while(line.length>4&&cv.textWidth(line,20,{literal:true})>560)line=line.slice(0,-2);
    cv.roundRect(372,y,580,40,6,'#1b2027');cv.text(line,386,y+28,19,fit!=='ok'||need?'#ff8a8a':!id?'#91a1b6':'#f3f5f7',{literal:true});
    this.button(cv,local,'+',964,y,70,40,()=>this.myPicStep(slot,1),false,'mypic-'+slot+'-next');
    const s=status.find(x=>x.name===slot)||{},r=res[slot];
    let now=s.ok?tr('In use')+': '+s.w+' × '+s.h+' · '+s.frames+' '+tr('frames'):s.mirrored?tr(s.uses==='right'?'Uses the right-turn GIF mirrored':'Uses the left-turn GIF mirrored'):s.uses==='drive'?tr('Uses the driving GIF'):tr('Car picture (none)');
    if(r&&r.error)now+=' · '+tr('not kept')+' ('+(why[r.error]?tr(why[r.error]):r.error)+')';
-   cv.text(now,1050,y+28,17,s.ok||s.uses?'#5ee08f':'#91a1b6',{literal:true});
+   // (1.4.53) the GIF it shows now, small (its first frame; a turn's mirrored one as it shows)
+   cv.roundRect(1046,y,75,40,4,'#1b2027');if(s.ok||s.uses){try{MP.draw(cv,{mine:s.ok?slot:s.uses,i:0,set:'cluster',mirror:!!s.mirrored,thumb:i+1},1048,y+1,71,38);}catch(e){}}
+   cv.text(now,1132,y+28,16,s.ok||s.uses?'#5ee08f':'#91a1b6',{literal:true});
   });
   const note=res.cleared?tr('No GIF: the Car layout\'s own car is shown.'):res.error?tr(why[res.error]||res.error):tr('No GIF: the car picture. With GIFs the driving GIF is required; scenes without their own show it (a turn: the other turn mirrored first). A change of scene fades.');
   cv.text(note,100,432,16,res.cleared?'#5ee08f':res.error?'#ff8a8a':'#91a1b6',{literal:true});
-  this.button(cv,local,st.busy?tr('Fetching'):tr('Fetch from GIF player'),84,448,380,64,()=>this.myPicFetch(),false,'mypic-fetch',24);
-  this.button(cv,local,tr('Refresh'),476,448,200,64,()=>this.myPicList(),false,'mypic-refresh',24);
-  this.button(cv,local,tr('Next')+': '+tr('Auxiliary information'),688,448,500,64,()=>{const a=D.auxConfig(this.config()[this.display()+'AuxConfig']);this.open='auxMode';this.choice=a.mode==='off'?2:a.mode==='values'?1:0;this.changed();},false,'mypic-next',24);
+  this.button(cv,local,st.busy?tr('Fetching'):tr('Apply GIFs'),84,448,236,64,()=>this.myPicFetch(),false,'mypic-fetch',24);
+  this.button(cv,local,tr('Refresh'),332,448,170,64,()=>this.myPicList(),false,'mypic-refresh',24);
+  // (1.4.53) GIFs straight from a phone (helper 0.13.0): its page opens for 30 minutes
+  this.button(cv,local,tr('Upload from phone (QR)'),514,448,318,64,()=>{this.settings.set('gifPageUntil',Date.now()+30*60000);this.open='myPicQr';this.choice=0;this.changed();},false,'mypic-phone',22);
+  this.button(cv,local,tr('Next')+': '+tr('Auxiliary information'),844,448,354,64,()=>{const a=D.auxConfig(this.config()[this.display()+'AuxConfig']);this.open='auxMode';this.choice=a.mode==='off'?2:a.mode==='values'?1:0;this.changed();},false,'mypic-next',24);
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // (1.4.53) My GIFs from a phone: the helper's page (its My GIFs tab) by QR while this page is open (30 minutes,
+ // gifPageUntil); the phone uploads, sees and deletes them; the scenes are chosen on the My GIFs screen
+ drawMyPicQr(cv,cfg,targets){
+  const local=[],x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],g=x&&x.gif||{},left=Math.max(0,(cfg.gifPageUntil||0)-Date.now()),kb=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+  cv.text(tr('Animation')+' · '+tr('Upload GIFs from a phone'),100,126,32,'#ef4050',{literal:true});
+  [tr('1. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('2. Scan the QR on the right: the upload page opens'),tr('3. Uploaded GIFs join My GIFs; choose the scenes there with - / +')].forEach((t,i)=>cv.text(t,100,190+i*40,22,'#f3f5f7',{literal:true}));
+  const helper=!x?tr('waiting for the background app'):x.state!=='connected'?tr('Lead-car helper')+': '+tr('not installed (Store: Cluster Redline lead-car helper)'):x.error?tr('Lead-car helper')+': '+x.error:!x.listening?tr('opening the page'):!g.on?tr('Lead-car helper 0.13.0 needed (update the app in the Store)'):tr('Page open')+' · '+Math.ceil(left/60000)+' '+tr('min left');
+  cv.text(helper,100,310,19,x&&x.listening&&g.on?'#5ee08f':'#ffad45',{literal:true});
+  cv.text(tr('GIFs in the car')+': '+(g.on?g.count+' · '+kb(g.bytes||0):'-')+' ('+tr('see and delete them on the phone page')+')',100,350,19,'#c1cddd',{literal:true});
+  cv.text(tr('One at most 6 MB and 640 × 360 · other sizes fitted to 320 × 180 · GIFs only · at most 30'),100,390,17,'#91a1b6',{literal:true});
+  if(x&&x.listening&&urls.length){
+   const k=(this.shareIndex||0)%urls.length,url=urls[k].url+'gif';let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
+   if(code){const box=220,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=96;cv.fillRect(x0,y0,side,side,'#ffffff');
+    for(let yy=0;yy<code.size;yy++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,yy))cv.fillRect(x0+(xx+4)*m,y0+(yy+4)*m,m,m,'#000000');
+    const m2=/^http:\/\/([^:/]+)(:\d+\/gif)$/.exec(url),host=m2?m2[1]:url,rest=m2?m2[2]:'',hw=cv.textWidth(host,24,{literal:true}),pw=cv.textWidth(rest,24,{literal:true}),hx=1300-(hw+pw)/2,y1=y0+side+30;
+    cv.text(host,hx,y1,24,'#f3f5f7',{literal:true});cv.text(rest,hx+hw,y1,24,'#ffd84a',{literal:true});
+    if(urls.length>1)this.button(cv,local,tr('Other address'),1150,y1+12,300,44,()=>{this.shareIndex=(this.shareIndex||0)+1;this.changed();},false,'mypicqr-next',20);}
+  }
+  this.button(cv,local,tr('Close the page'),84,448,300,64,()=>{this.settings.set('gifPageUntil',0);this.open='myPic';this.choice=0;this.myPicList();this.changed();},false,'mypicqr-close',24);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The BC button check (1.3.39): press BC through the stock BC pages; if each page brings back its own value, each
