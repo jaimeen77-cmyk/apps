@@ -1,5 +1,7 @@
 'use strict';
 const {Canvas}=require('./kit/canvas');
+// (1.5.3) the kit's convex fill made faster for every canvas the painters use (fast-convex.js; the same pixels)
+require('./fast-convex');
 // Nearest-neighbour scaled "source over" blit. Output is bit-identical to the original
 // per-pixel formula; the source column table is computed once per call instead of once per
 // pixel, and fully opaque source pixels / empty destination pixels are copied directly.
@@ -26,7 +28,8 @@ function translated(cv,x,y){
   fillRect:(a,b,w,h,c)=>cv.fillRect(a+x,b+y,w,h,c),roundRect:(a,b,w,h,r,c)=>cv.roundRect(a+x,b+y,w,h,r,c),blit:(im,a,b)=>cv.blit(im,a+x,b+y)};
 }
 function part(cv,cfg,display,name,bounds,paint,sub){
- const visiblePaint=c=>{if(!cfg[display+name+'Hidden'])paint(c);};
+ // (1.5.3) the part's own canvas and bounds passed on too (retained-scene.js gives them; band-cache.js uses them)
+ const visiblePaint=(c,...more)=>{if(!cfg[display+name+'Hidden'])paint(c,...more);};
  if(typeof cv.part==='function'){cv.part(cfg,display,name,bounds,visiblePaint,sub);return;}
  if(cfg[display+name+'Hidden'])return;
  const prefix=display+name,x=cfg[prefix+'OffsetX']||0,y=cfg[prefix+'OffsetY']||0,sx=(cfg[prefix+'WidthScale']||100)/100,sy=(cfg[prefix+'HeightScale']||100)/100;

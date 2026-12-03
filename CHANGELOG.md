@@ -2,11 +2,48 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.3 (fix: the app closing in use)
+## HUD RED LINE PRO 1.5.6 (fix: the app closing in use)
 
 - **The app was closed in use, often while BC mode moved pages** (the user). 1.5.2's favourite pictures drew each favourite's whole HUD and cluster screens with the real HUD / cluster painters inside the settings process: that loaded them there and left it about 47 MB larger (0.3 s per picture on a PC, several times that on the head unit); with the background app at its peak (BC mode switching the cluster's layout) the app likely went over the head unit's memory. The favourites are back to their list (no pictures; each row in its own box as the other menus), and **Load shows the favourite on the HUD itself instead** (the user): the first press sets it with the layout preview (the HUD shows whatever the drive mode is set to), a second press keeps it; another favourite's Load shows that one; another button, Back, another tab or leaving the screen restore the settings before.
 - The design list's small pictures no longer redraw all at every press of the layout try-out (the preview marker and the BC page were part of their cache key).
 - Guides: Favorites. Tests: `favorite-tryout` (new; also that the settings screen no longer loads the HUD painter).
+## HUD RED LINE PRO 1.5.5 (eDrive: the HUD shows while driving on electricity)
+
+- **Fixed (the user: no HUD on eDrive).** A design that draws the RPM showed nothing until the engine had run once since the start (`hybrid_engine_stopped`, meant to wait for a petrol / diesel engine after a cold boot). An eDrive car (PHEV) drives off on its electric motor, so the HUD could stay away for the whole drive.
+- With the **eDrive** vehicle preset, a fresh zero RPM now shows the display. The RPM bar stays empty until the engine runs. The other presets still wait for the engine after a cold boot.
+- A missing RPM signal (none from the car) still hides it (`rpm_unknown`). A fully electric BMW without an engine is not covered.
+- Guide: Vehicle preset. Test: `profiles`.
+
+## HUD RED LINE PRO 1.5.4 (a favourite / driver / NAV slot keeps the navigation parts' width and height)
+
+- **Fixed (found looking for "a choice that does not show"):** the HUD navigation parts' width and height (Direction, Text, Lane guidance: `hudNav` / `hudText` / `hudLanes` `ScaleX` / `ScaleY`, the Width / Height of Position / size since 1.4.15) were not kept by a **favourite**, a **driver's setup** or a **NAV Position / size slot**. So loading one, or switching drivers, kept the width and height set now: the arrow or the distance stayed the size it was. They are kept now.
+- **How it was looked for:** a settings crawler pressed every tab, row and button, three screens deep (52 screens, about 1000 presses):
+  - nothing threw;
+  - buttons that changed nothing were already chosen or need the car (BC follow's "This page now");
+  - every value a screen wrote reads back the same through the worker's settings (shift RPM 0 is "automatic", as meant).
+- Test: `saved-setups` (new). Every place / size / hidden key of a HUD or cluster part must be kept by favourites and drivers (it lists any one added later and left out), and a NAV slot keeps the widths / heights.
+
+## HUD RED LINE PRO 1.5.3 (the HUD drawn in about half the time, the same pixels)
+
+- **The user: look for what can be made faster.** On the car the settings screens are drawn by the renderer from recorded commands, but the HUD is drawn in JavaScript every frame. Profiled there (host JS, HUD only as the Korean edition's default), three changes; each keeps every pixel the same:
+  - **The RPM bar from a kept picture** (`band-cache.js`). The default design filled the bar with a quad every 50 rpm (up to 160 a frame), about a third of a frame. The quads under the rpm now never change, so their picture is kept: a running one advanced as the rpm rises, one every 2000 rpm to go back to, only the bar's rows, about 415 KB. Each frame copies it and draws the last one or two quads.
+  - **A faster convex fill** (`fast-convex.js`, over the kit's `Canvas.convex`, as `crisp-text.js` does for text). The fully covered middle of each row is filled at once; the edges use the kit's own formula.
+  - **The default design's tuned settings worked out once per settings object** (`hud-compose.js` ownTuned). It copied the whole settings (hundreds of keys) every frame, about a tenth of a frame.
+- **Host JS ms per frame, median of 3 × 1500 frames, 1.5.2 → 1.5.3:**
+
+  | HUD only | 1.5.2 | 1.5.3 | Change |
+  |---|---|---|---|
+  | rpm changing | 1.99 | 0.93 | −53 % |
+  | navigation changing | 2.60 | 1.42 | −45 % |
+  | steady | 0.18 | 0.07 | −59 % |
+
+  - With the cluster as well, rpm changing went 5.0 → 3.7 ms (−27 %).
+  - The 1.3.x features' HUD went 2.06 → 1.07 ms, the alert overlay −24 to −28 %, the rest unchanged.
+- Details and what is left: `docs/REDLINE-PERFORMANCE-1.5.3.ko.md`.
+- Test: `hud-speed` (new):
+  - 1500 random shapes byte for byte against the kit;
+  - 1400 HUD frames with the rpm going up and down at random, against drawing every quad;
+  - the band cache's memory.
 
 ## HUD RED LINE PRO 1.5.2 (layouts: press to try on the HUD, press again to select; favourite pictures; new menu look)
 

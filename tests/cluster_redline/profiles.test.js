@@ -31,7 +31,9 @@ assert.strictEqual(g20.redlineRpm, 6000, 'shift alert must not raise the request
 assert.strictEqual(g20.maxRpm, 7000);
 assert.strictEqual(settings({ engineProfile: 'petrol', shiftRpm: 2000 }).shiftRpm, 2000);
 const hybrid = new Policy(); hybrid.modeSample(1, 0); hybrid.rpmSample(0, 1000);
-assert.strictEqual(hybrid.evaluate(1000, true, { engineProfile: 'hybrid' }).reason, 'hybrid_engine_stopped');
+// (1.5.5, the user: eDrive shows no HUD) an eDrive car driving off on electricity: shown at zero RPM, the engine never run
+{const e = hybrid.evaluate(1000, true, { engineProfile: 'hybrid' }); assert.strictEqual(e.show, true, 'eDrive: shown before the engine runs'); assert.strictEqual(e.engineStopped, true);}
+{const petrol = new Policy(); petrol.modeSample(1, 0); petrol.rpmSample(0, 1000); assert.strictEqual(petrol.evaluate(1000, true, { engineProfile: 'petrol' }).reason, 'engine_stopped', 'petrol: still waits for the engine after a cold boot');}
 hybrid.rpmSample(3500, 1200);
 assert.strictEqual(hybrid.evaluate(1200, true, { engineProfile: 'hybrid' }).show, true, 'fresh engine restart resumes RPM output');
 hybrid.rpmSample(null, 1300);

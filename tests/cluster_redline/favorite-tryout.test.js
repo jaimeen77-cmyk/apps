@@ -1,5 +1,5 @@
 'use strict';
-// 1.5.3 (the user): Favorites -> Load: the first press shows the favourite on the HUD (its settings and the layout preview),
+// 1.5.6 (the user): Favorites -> Load: the first press shows the favourite on the HUD (its settings and the layout preview),
 // a second press keeps it; another favourite shows that one; another button, Back, another tab or leaving restore the
 // settings before. No whole-screen pictures in the settings process any more (they took ~47 MB: the app was closed in use).
 // Usage: node favorite-tryout.test.js <built cluster_redline stage>
