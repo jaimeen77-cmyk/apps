@@ -19,10 +19,10 @@ function cgroupOf(pid, root) {
     root = root || '/sys/fs/cgroup'; let lines = [];
     try { lines = fs.readFileSync('/proc/' + pid + '/cgroup', 'utf8').split('\n'); } catch (e) { return null; }
     const P = require('path'), v1 = lines.map((l) => l.split(':')).find((p) => p.length >= 3 && p[1].split(',').indexOf('memory') >= 0);
-    if (v1) { const d = P.join(root, 'memory', v1[2]); return { path: v1[2], v: 1, limit: readNum(P.join(d, 'memory.limit_in_bytes')), now: readNum(P.join(d, 'memory.usage_in_bytes')),
+    if (v1) { const d = P.join(root, 'memory', v1[2]); return { stat: readKV(P.join(d, 'memory.stat')), path: v1[2], v: 1, limit: readNum(P.join(d, 'memory.limit_in_bytes')), now: readNum(P.join(d, 'memory.usage_in_bytes')),
         peak: readNum(P.join(d, 'memory.max_usage_in_bytes')), fails: readNum(P.join(d, 'memory.failcnt')), oom: readKV(P.join(d, 'memory.oom_control')).oom_kill }; }
     const v2 = lines.map((l) => l.split(':')).find((p) => p.length >= 3 && p[0] === '0' && p[1] === '');
-    if (v2) { const d = P.join(root, v2[2]), ev = readKV(P.join(d, 'memory.events')); return { path: v2[2], v: 2, limit: readNum(P.join(d, 'memory.max')), high: readNum(P.join(d, 'memory.high')),
+    if (v2) { const d = P.join(root, v2[2]), ev = readKV(P.join(d, 'memory.events')); return { stat: readKV(P.join(d, 'memory.stat')), path: v2[2], v: 2, limit: readNum(P.join(d, 'memory.max')), high: readNum(P.join(d, 'memory.high')),
         now: readNum(P.join(d, 'memory.current')), peak: readNum(P.join(d, 'memory.peak')), oom: ev.oom_kill, ooms: ev.oom, maxHits: ev.max }; }
     return null;
 }
@@ -63,7 +63,7 @@ class MemoryLog {
         this.lastAt = now;
         if (pid && this.cgroups !== false) { try { this.cgroup = cgroupOf(pid); } catch (e) { this.cgroup = null; }
             if (now - (this.procsAt || -Infinity) >= 30000) { this.procsAt = now; try { this.procs = cgroupProcs(this.cgroup); } catch (e) { this.procs = []; } } }
-        if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); }
+        if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); this.readTmp(); }
         const s = { at: now, app: a, vm: pid ? this.read('/proc/' + pid + '/status', 'VmRSS') : null,
             helper: process.memoryUsage().rss, free: this.read('/proc/meminfo', 'MemAvailable') };
         this.samples.push(s); if (this.samples.length > KEEP) this.samples.shift();
@@ -72,6 +72,14 @@ class MemoryLog {
         if (typeof s.free === 'number' && !(this.max.lowFree && this.max.lowFree.v <= s.free)) this.max.lowFree = { v: s.free, at: now };
     }
     // the kernel's out-of-memory lines (dmesg, read only, at most once a minute, never waited for)
+    // (0.13.8) the RAM disk: the cgroup's 842 MB held only 235 MB of processes (the rest files, the shared /tmp tmpfs
+    // among them): /tmp's use and its biggest entries (df, du: read only, never waited for)
+    readTmp() {
+        const cp = require('child_process');
+        try { cp.execFile('df', ['-k', '/tmp'], { timeout: 3000 }, (e, out) => { const l = String(out || '').trim().split('\n').pop() || ''; const p = l.split(/\s+/); this.tmpDf = p.length >= 5 ? { size: Number(p[1]) * 1024, used: Number(p[2]) * 1024, fs: p[0] } : null; }); } catch (e) {}
+        try { cp.execFile('sh', ['-c', 'du -sk /tmp/* /tmp/.[!.]* 2>/dev/null | sort -n | tail -12'], { timeout: 8000, maxBuffer: 1024 * 1024 }, (e, out) => {
+            this.tmpTop = String(out || '').trim().split('\n').filter(Boolean).map((l) => { const m = /^(\d+)\s+(.*)$/.exec(l); return m ? { kb: Number(m[1]), path: m[2].slice(0, 120) } : null; }).filter(Boolean).reverse(); }); } catch (e) {}
+    }
     readKernel() {
         try { require('child_process').execFile('dmesg', [], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (e, out) => {
             if (e && !out) { this.kernelError = String(e.message || e).slice(0, 120); return; }
@@ -91,6 +99,11 @@ class MemoryLog {
         const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
         out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +
             ' · out-of-memory kills ' + (c.oom === undefined || c.oom === null ? '?' : c.oom) + (c.maxHits !== undefined ? ' · at the limit ' + c.maxHits + 'x' : '') + (c.fails !== undefined && c.fails !== null ? ' · failed allocations ' + c.fails : '') : 'not found'));
+        if (c && c.stat && Object.keys(c.stat).length) { const st = c.stat, g = (k) => (typeof st[k] === 'number' ? mb(st[k]) : '?');
+            out.push('  what it holds (memory.stat): ' + (c.v === 1 ? 'processes (rss) ' + g('total_rss') + ' · file cache ' + g('total_cache') + ' · of it RAM-disk / shared ' + g('total_shmem') + ' · mapped files ' + g('total_mapped_file') + ' · inactive files ' + g('total_inactive_file')
+                : 'processes (anon) ' + g('anon') + ' · files ' + g('file') + ' · of it RAM-disk / shared ' + g('shmem') + ' · inactive files ' + g('inactive_file'))); }
+        if (this.tmpDf) out.push('the RAM disk /tmp (' + this.tmpDf.fs + '): ' + mb(this.tmpDf.used) + ' of ' + mb(this.tmpDf.size) + ' MB used');
+        if (this.tmpTop && this.tmpTop.length) { out.push('its biggest entries:'); this.tmpTop.forEach((t) => out.push('  ' + (t.kb / 1024).toFixed(1).padStart(7) + ' MB  ' + t.path)); }
         if (this.procs && this.procs.length) { out.push('who uses it (each process of that cgroup, every 30 s; the app by its package):');
             this.procs.slice(0, 15).forEach((p) => out.push('  ' + mb(p.rss).padStart(7) + ' MB  pid ' + p.pid + '  ' + p.app + (p.pid === this.pid ? '  <- this app' : '')));
             out.push('  total ' + mb(this.procs.reduce((t, p) => t + p.rss, 0)) + ' MB in ' + this.procs.length + ' processes'); }

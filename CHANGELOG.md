@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.12 · redline-lead 0.13.8 (what fills the shared Node memory pool)
+
+- **The shared pool is full of something other than processes** (the user's probe.txt of 1.5.11): `/oap.slice/nodejs.slice` at 842 MB of its 1000 MB, its refused allocations up from 316785 to 364675, while its processes were this app (154 MB) and the Store app (81 MB): about 600 MB are files the pool is charged for, such as files left in the RAM disk `/tmp`. Helper 0.13.8 shows what the pool holds (`memory.stat`: processes, file cache, RAM disk / shared) and the RAM disk's use with its twelve biggest entries, in probe.txt.
+
 ## HUD RED LINE PRO 1.5.11 · redline-lead 0.13.7 (the app's memory steadier; who uses the memory the app is closed for)
 
 - **Why the app closes, found** (the user's probe.txt of 1.5.10): the app's memory cgroup is `/oap.slice/nodejs.slice`, shared by **every OAP Node app** on the head unit, with a 1000 MB limit: it was at 932 MB, had reached 1000 MB, and had refused **316785 allocations**. This app uses 190-230 MB of it; the other apps the rest. When the shared pool is full the app asking for memory (this one, drawing all the time) fails and closes, too fast for a log.
