@@ -5,7 +5,9 @@
 // the settings status and the PC tool's check. MY_PICTURE_PREVIEW=<dir> writes PNGs.
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),{spawnSync}=require('child_process');
 const root=path.join(path.resolve(process.argv[2]),'source/javascript'),repo=path.resolve(__dirname,'../..'),fx=path.join(__dirname,'fixtures');
-const {Canvas}=require(root+'/kit/canvas'),GIF=require(root+'/gif-decode'),MP=require(root+'/my-picture'),RL=require(root+'/redline-hud'),D=require(root+'/display-config'),{settings}=require(root+'/policy');
+const {Canvas}=require(root+'/kit/canvas'),GIF=require(root+'/gif-decode'),MP=require(root+'/my-picture'),RL=require(root+'/redline-hud'),D=require(root+'/display-config'),{settings:settings0}=require(root+'/policy');
+// (1.5.10) the Animation layout is offered with Hidden settings -> Animation layout on (Korean edition): on here
+const settings=(o)=>settings0(Object.assign({hudAnimation:'on'},o));
 const {draw,W,H}=require(root+'/draw'),{demand}=require(root+'/data-demand');
 
 // the decoder: every pixel of a known pattern (index = (x + 3y + 5f) % 7), its delays, transparency, the limits
@@ -39,7 +41,7 @@ assert.strictEqual(MP.frameAt('reverse','cluster',0).mine,'drive','no usable rev
 
 // the layout (My design, 1.3.50): on the cluster only, the Car layout's elements, G read only for its small G meter
 // (1.3.55: My design is the Animation layout's GIFs; the old design id reads as the Animation layout)
-assert(!RL.stylesFor('cluster').includes('mypic')&&RL.stylesFor('cluster').includes('car'),'one Animation layout');assert.strictEqual(RL.NAMES.car,'Animation');assert.strictEqual(settings({clusterDesign:'rl-mypic'}).clusterDesign,'rl-car','My design: now the Animation layout');
+assert(!RL.stylesFor('cluster',{hudAnimation:'on'}).includes('mypic')&&RL.stylesFor('cluster',{hudAnimation:'on'}).includes('car'),'one Animation layout');assert.strictEqual(RL.NAMES.car,'Animation');assert.strictEqual(settings({clusterDesign:'rl-mypic'}).clusterDesign,'rl-car','My design: now the Animation layout');
 const cfg=o=>settings(Object.assign({clusterDesign:'rl-car',clusterAuxConfig:JSON.stringify({mode:'values',items:['power','gforce','boost','torque']})},o||{}));
 assert.deepStrictEqual(RL.elements(cfg(),'cluster').map(e=>e.id),RL.elements(cfg({clusterDesign:'rl-car'}),'cluster').map(e=>e.id),'the Car layout\'s elements');
 assert.deepStrictEqual(D.carMeterFaces(cfg()),['cluster']);assert.strictEqual(settings({hudDesign:'rl-mypic'}).hudDesign,'own','not on the HUD');

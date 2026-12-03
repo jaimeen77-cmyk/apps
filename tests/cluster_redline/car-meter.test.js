@@ -3,7 +3,9 @@
 // under it, gear, rpm, a small G meter and up to four readouts. The state the G and gear pick, held against noise;
 // the frames; the layout on the cluster; repaint keys; faster G reads. CAR_METER_PREVIEW=<dir> writes PNGs.
 const assert=require('assert'),fs=require('fs'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
-const {Canvas}=require(root+'/kit/canvas'),CM=require(root+'/car-meter'),RL=require(root+'/redline-hud'),D=require(root+'/display-config'),{settings}=require(root+'/policy');
+const {Canvas}=require(root+'/kit/canvas'),CM=require(root+'/car-meter'),RL=require(root+'/redline-hud'),D=require(root+'/display-config'),{settings:settings0}=require(root+'/policy');
+// (1.5.10) the Animation layout is offered with Hidden settings -> Animation layout on (Korean edition): on here
+const settings=(o)=>settings0(Object.assign({hudAnimation:'on'},o));
 const {draw,W,H}=require(root+'/draw'),K=require(root+'/render-state'),{SOURCES}=require(root+'/aux-info'),{demand}=require(root+'/data-demand');
 
 // the state from G and gear
@@ -42,9 +44,9 @@ const STATES=['stop','cruise','accel','brake','reverse','turn1_left','turn2_left
 {const F=CM.frames();STATES.forEach(s=>assert.strictEqual(F.states[s].length,F.W*F.H*F.N,s));assert.strictEqual(F.pal.length,768);}
 
 // the layout: on the cluster and the HUD, with its own elements
-assert(RL.STYLES.includes('car')&&RL.stylesFor('cluster').includes('car')&&!RL.stylesFor('hud').includes('car'),'on the cluster only (1.4.54: no moving pictures on the HUD)');
-assert.strictEqual(settings({clusterDesign:'rl-car'}).clusterDesign,'rl-car');assert.strictEqual(settings({hudDesign:'rl-car'}).hudDesign,'own','a HUD set to Animation before 1.4.54 falls back to the own design');
-assert.deepStrictEqual(D.carMeterFaces(settings({clusterDesign:'rl-car',hudDesign:'rl-car'})),['cluster']);
+assert(RL.STYLES.includes('car')&&RL.stylesFor('cluster',{hudAnimation:'on'}).includes('car'),'offered (1.5.10, Korean edition: with Hidden settings -> Animation layout on, the HUD and the cluster)');
+assert.strictEqual(settings({clusterDesign:'rl-car'}).clusterDesign,'rl-car');{const ko=require(root+'/strings').language()==='ko';assert.strictEqual(settings0({hudDesign:'rl-car'}).hudDesign,ko?'own':'rl-car','Korean: a HUD set to Animation shows the own design while Animation layout is off');assert.strictEqual(settings0({clusterDesign:'rl-car'}).clusterDesign,ko?'own':'rl-car','(1.5.10) the cluster too');}
+assert.deepStrictEqual(D.carMeterFaces(settings({clusterDesign:'rl-car'})),['cluster']);
 {const F=CM.frames('hud');STATES.forEach(s=>assert.strictEqual(F.states[s].length,F.W*F.H*F.N,'HUD '+s));assert.strictEqual(CM.frameOf('hud',{},'D',0).set,'hud');assert.strictEqual(CM.frameOf('cluster',{},'D',0).set,'cluster');}
 const cfgOf=(o)=>settings(Object.assign({clusterDesign:'rl-car',clusterAuxConfig:JSON.stringify({mode:'values',items:['power','gforce','boost','torque']})},o||{}));
 assert.deepStrictEqual(RL.elements(cfgOf(),'cluster').map(e=>e.id),['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']);
@@ -109,8 +111,8 @@ assert.notStrictEqual(K.key(st(car('cruise',0)),'cluster'),K.key(st(car('cruise'
  assert(red(sport,g)>red(comfort,g)+40,'Sport: a red rpm bar');assert(blue(comfort,all)>blue(sport,all)+40,'Comfort: blue');assert(blue(eco,all)>40,'Eco: sky blue');
  assert(red(sport,all)>red(comfort,all)+200,'Sport: the neon frame and the word');assert(diff(sport,comfort,m)>20,'the drive mode spelt out');
  assert.notStrictEqual(RL.keys(Object.assign(st(),{mode:'SPORT'}),'cluster')('carpic'),RL.keys(Object.assign(st(),{mode:'COMFORT'}),'cluster')('carpic'),'the frame repaints with the mode');}
-// (1.4.54) not on the HUD: a HUD set to Animation draws the own design, no car picture
-const HUDC=require(root+'/hud-compose'),hst=(aux,mode)=>Object.assign({},base,{mode:mode||'SPORT',config:settings({hudDesign:'rl-car',hudAuxConfig:JSON.stringify({mode:'values',items:['power','gforce']})}),aux:Object.assign({gLat:0.1,gLong:0.05,gforce:0.11},aux||{})});
+// (1.4.54) not on the HUD (Korean edition, Animation layout off): a HUD set to Animation draws the own design, no car picture
+const HUDC=require(root+'/hud-compose'),hst=(aux,mode)=>Object.assign({},base,{mode:mode||'SPORT',config:settings0({hudDesign:'rl-car',hudAuxConfig:JSON.stringify({mode:'values',items:['power','gforce']})}),aux:Object.assign({gLat:0.1,gLong:0.05,gforce:0.11},aux||{})});
 assert.strictEqual(RL.frame(hst(),0,'hud').car,null,'no car picture on the HUD');
 // without the worker's frame (settings preview): the state the G shows now
 assert.deepStrictEqual(RL.frame(st({gLat:0,gLong:-0.5}),0,'cluster').car,{state:'brake',mirror:false,i:0,set:'cluster'});

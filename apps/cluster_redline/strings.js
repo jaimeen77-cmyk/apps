@@ -68,7 +68,7 @@ const KO={
  'Shown on the HUD · press it again to select':'HUD에 띄웠습니다 · 한 번 더 누르면 선택','Shown on the cluster · press it again to select':'계기판에 띄웠습니다 · 한 번 더 누르면 선택',
  'Press a layout to see it on the HUD':'누르면 HUD에 띄워 보고, 한 번 더 누르면 선택합니다','Press a layout to see it on the cluster':'누르면 계기판에 띄워 보고, 한 번 더 누르면 선택합니다',
  'Hidden settings':'숨김 설정','No operation while driving':'운전 중 조작 막기','While the car moves (5 km/h and up) the settings screen takes no input.':'차가 움직이는 동안(5 km/h 이상) 설정 화면이 입력을 받지 않습니다.',
- 'HUD Animation layout':'HUD 애니메이션 레이아웃','Off: the HUD has no Animation (moving pictures in the driver\'s view).':'꺼짐: HUD에 애니메이션 레이아웃이 없습니다(운전자 시야에 움직이는 그림).',
+ 'HUD Animation layout':'HUD 애니메이션 레이아웃','Animation layout':'애니메이션 레이아웃','Off: no Animation layout on the HUD or the cluster (moving pictures in the driver\'s view).':'꺼짐: HUD와 계기판 모두 애니메이션 레이아웃이 없습니다(운전자 시야에 움직이는 그림).','Off: the HUD has no Animation (moving pictures in the driver\'s view).':'꺼짐: HUD에 애니메이션 레이아웃이 없습니다(운전자 시야에 움직이는 그림).',
  'Cluster settings menu':'계기판 설정 메뉴','On: the cluster display settings tab and the CLUSTER button work.':'켜짐: 계기판 표시 설정 탭과 CLUSTER 버튼이 나타납니다.',
  'Shown after three presses on Basic settings within 2 s, until the app restarts.':'기본설정을 2초 안에 세 번 누르면 나타나고, 앱을 다시 켤 때까지 보입니다.',
  'Driving lock':'운전 중 조작','Operation while driving':'운전 중 조작','On: while the car moves, the settings screen takes no input (touch, controller, buttons).':'켜짐: 차가 움직이는 동안 설정 화면이 터치·컨트롤러·버튼 입력을 받지 않습니다.',

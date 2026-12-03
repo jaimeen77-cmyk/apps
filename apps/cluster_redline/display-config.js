@@ -139,6 +139,9 @@ function normalize(raw,out){
  out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&require('./strings').language()==='ko'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster
  out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'?raw.clusterDesign:'own';
+ // (1.5.10) the cluster's Animation too only with Hidden settings -> Animation layout on (Korean edition; a BC page or a
+ // drive mode's screen set to it shows the own design meanwhile)
+ if(out.clusterDesign==='rl-car'&&require('./strings').language()==='ko'&&out.hudAnimation!=='on')out.clusterDesign='own';
  out.hudTurnBlindSpot=raw.hudTurnBlindSpot==='on'?'on':'off';out.hudTurnSignals=raw.hudTurnSignals==='on'?'on':'off';out.hudTurnStyle=TURN_STYLES.includes(raw.hudTurnStyle)?raw.hudTurnStyle:'arrow';out.hudTurnColor=Object.prototype.hasOwnProperty.call(TURN_COLORS,raw.hudTurnColor)?raw.hudTurnColor:'green';
  TURN_PARTS.forEach(p=>{['OffsetX','OffsetY'].forEach(s=>{const v=raw[p.prefix+s];if(typeof v==='number'&&isFinite(v))out[p.prefix+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});out[p.prefix+'Hidden']=raw[p.prefix+'Hidden']===true;});
  if(typeof raw.hudTurnScale==='number'&&isFinite(raw.hudTurnScale))out.hudTurnScale=Math.max(20,Math.min(300,Math.round(raw.hudTurnScale/5)*5));
