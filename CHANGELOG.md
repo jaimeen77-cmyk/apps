@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.10 (fix: settings made in BC mode were gone after a BC press)
+
+- **A change made while the cluster (or HUD) is in BC mode was lost at the next BC press** (the user: set up the cluster, moved with BC, the setting gone). A BC press put the next page's screen on without keeping what had been changed on the page in step (it was kept only as BC mode ended), and the page came back with its old screen. Now the page in step keeps its changes before the next one is put on (also for This page now).
+- Tests: `bc-follow` (a change on a page comes back with it; the test's apply now sets the values as the app does).
+
 ## HUD RED LINE PRO 1.5.9 · redline-lead 0.13.4 (Favorites load with one press; the app closing: per-driver saves, its log)
 
 - **The app closing in use (likely cause found):** the user's probe.txt showed four restarts in 14 minutes with no error in the app's log and the memory well within what ran before: the app was closed from outside, as the head unit does with an app that stops answering. With Settings per driver on, **every changed key rebuilt the ~500-key list and wrote the whole drivers' file**: a favourite load (about 200 keys) wrote it 204 times, 106 KB each (21 MB; 0.18 s on a PC, much longer on the head unit's storage), and each BC page move did the same for its keys. The drivers' file is now written once, a second after the changes (on stop too), and the key list is made once: a favourite load is 1 ms and one write on a PC.

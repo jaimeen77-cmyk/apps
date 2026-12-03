@@ -22,7 +22,7 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  const values={sportClusterOutput:'redline',allClusterOutput:'stock',bcHmi:'ID7',bcPages:'',bcStart:'last',bcIndex:0,bcCluster:''},L=[],applied=[];let t=0,feed=null,watched=0;
  const settings={get:k=>values[k],set:(k,v)=>{values[k]=v;L.forEach(f=>f(k,v));},onChange:f=>L.push(f)};
  const signals={loadConfig:()=>({fields:{IndicatorSteeringColumn:{}}}),watch:(i,inst,h)=>{watched++;feed=h;return Promise.resolve({shutdown(){}});}};
- const f=new BcFollow({settings,signals,apply:(v)=>applied.push(v),clock:()=>t});await flush();
+ const f=new BcFollow({settings,signals,apply:(v)=>{applied.push(v);Object.assign(values,v);},clock:()=>t});await flush();   // (apply as main.js: the page's screen is set)
  assert.strictEqual(watched,1,'read whenever the app runs, BC mode or not (1.3.45)');
  // BC mode chosen on a cluster RPM row (1.3.42); the worker says the drive mode now is one in BC mode
  settings.set('allClusterOutput','bc');setNow(true);await flush();assert.strictEqual(watched,1,'one reader');assert.strictEqual(f.current(),'none');
@@ -31,7 +31,12 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  press();assert.strictEqual(f.current(),'efficiency');assert.strictEqual(values.bcCluster,'redline');assert.deepStrictEqual(applied.pop(),{clusterDesign:'rl-needle',clusterAuxConfig:want.efficiency.aux});
  press();assert.strictEqual(f.current(),'trip');assert.deepStrictEqual(applied.pop(),{clusterDesign:'rl-tyres',clusterAuxConfig:want.trip.aux});
  press();press();press();assert.strictEqual(f.current(),'media');assert.deepStrictEqual(applied.pop(),{clusterDesign:'rl-car',clusterAuxConfig:want.media.aux});
- press();assert.strictEqual(f.current(),'none','round again');assert.strictEqual(values.bcCluster,'yield');
+ press();assert.strictEqual(f.current(),'none','round again');
+ // (1.5.10, the user) a change made on a page in BC mode is kept for it as BC moves on, and comes back with the page
+ {press();press();assert.strictEqual(f.current(),'trip');settings.set('clusterDesign','rl-luxury');settings.set('clusterAuxConfig',V(['oil']));
+  press();assert.strictEqual(f.current(),'torque');press();press();press();press();assert.strictEqual(f.current(),'efficiency');press();assert.strictEqual(f.current(),'trip');
+  const back=applied.pop();assert.strictEqual(back.clusterDesign,'rl-luxury','the change came back with its page');assert.strictEqual(back.clusterAuxConfig,V(['oil']));
+  const saved=pagesOf(values.bcPages,'ID7').trip;assert.strictEqual(saved.design,'rl-luxury');press();press();press();press();assert.strictEqual(f.current(),'none');}assert.strictEqual(values.bcCluster,'yield');
  // held, a bounce, other stalk switches: one step only
  t+=500;feed.IndicatorSteeringColumn({operationColumnStalks:64});feed.IndicatorSteeringColumn({operationColumnStalks:64});t+=50;feed.IndicatorSteeringColumn({operationColumnStalks:0});t+=50;feed.IndicatorSteeringColumn({operationColumnStalks:64});
  assert.strictEqual(f.current(),'efficiency','one press, its bounce ignored');t+=300;feed.IndicatorSteeringColumn({operationColumnStalks:0});

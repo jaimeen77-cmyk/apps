@@ -105,13 +105,16 @@ class BcFollow {
   if(down&&!this.held&&now-this.lastPress>=DEBOUNCE_MS){this.lastPress=now;this.press();}
   this.held=down;
  }
+ // (1.5.10, the user: settings made in BC mode were gone after a BC press) what was changed on the page in step is kept for
+ // it before the next page's screen is put on (until then only as BC mode ended, keepPage)
+ keepShown(){DISPLAYS.forEach(d=>{if(this.bcOn(d)&&shared.now[d])try{this.keepPage(d);}catch(e){this.log.warn('bc follow: '+e);}});}
  press(){
-  const cycle=cycleOf(this.get('bcPages'),hmiOf(k=>this.get(k)));if(!cycle.length)return;
+  const cycle=cycleOf(this.get('bcPages'),hmiOf(k=>this.get(k)));if(!cycle.length)return;this.keepShown();
   const i=Math.max(0,Math.min(cycle.length-1,Number(this.get('bcIndex'))||0));this.presses++;
   this.settings.set('bcIndex',(i+1)%cycle.length);this.show();this.changed();
  }
  /** Put the pages back in step: the stock BC shows page (key) now. */
- here(page){const cycle=cycleOf(this.get('bcPages'),hmiOf(k=>this.get(k))),i=cycle.indexOf(page);if(i<0)return;this.settings.set('bcIndex',i);this.show();this.changed();}
+ here(page){const cycle=cycleOf(this.get('bcPages'),hmiOf(k=>this.get(k))),i=cycle.indexOf(page);if(i<0)return;if(page!==this.current())this.keepShown();this.settings.set('bcIndex',i);this.show();this.changed();}
  /** The page in step now (key), or null. */
  current(){const cycle=cycleOf(this.get('bcPages'),hmiOf(k=>this.get(k)));if(!cycle.length)return null;return cycle[Math.max(0,Math.min(cycle.length-1,Number(this.get('bcIndex'))||0))];}
  // the page's screen on each display in BC mode now: its design / auxiliary values / alert style / positions, or (the
