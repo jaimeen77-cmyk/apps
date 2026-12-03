@@ -1,5 +1,5 @@
 'use strict';
-// 1.5.13 (the user's bug): the HUD features (Basic -> HUD features: the weather among them) keep their own place
+// 1.5.14 (the user's bug): the HUD features (Basic -> HUD features: the weather among them) keep their own place
 // whatever the BC page, the drive mode or the design. A BC page's layout kept the weather's place and put it back at
 // every page (display-config LAMP_KEY left Weather out), so the weather followed BC mode.
 const assert=require('assert'),fs=require('fs'),path=require('path');
