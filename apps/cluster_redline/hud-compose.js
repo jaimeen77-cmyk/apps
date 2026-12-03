@@ -10,10 +10,14 @@ const {blitScaled,drawWithParts}=require('./component-canvas');
 // two more down and two to the left, for both the top alert bar and the circle beside the gear. Added to what
 // Position / size stores, so stored 0 is this default.
 const OWN_SHIFT={all:[0,20],Gear:[-20,20]};
+// (1.5.3) once per settings object: it was copied whole (hundreds of keys) every frame, about a tenth of a HUD frame.
+// The settings are a new object whenever they change (policy settings / screenSettings), so the copy follows them.
+const TUNED=new WeakMap();
 function ownTuned(cfg){
+    const was=TUNED.get(cfg);if(was)return was;
     const out=Object.assign({},cfg);
     D.PARTS.concat(['MarkLine']).forEach(n=>{const extra=OWN_SHIFT[n]||[0,0],k='hud'+n;out[k+'OffsetX']=(cfg[k+'OffsetX']||0)+OWN_SHIFT.all[0]+extra[0];out[k+'OffsetY']=(cfg[k+'OffsetY']||0)+OWN_SHIFT.all[1]+extra[1];});
-    return out;
+    TUNED.set(cfg,out);return out;
 }
 function draw(state) {
     const cache=state.renderCache,cv=cache?(cache.begin(W,H),cache.surface):new Canvas(W,H);if(!cache)cv.clear([0,0,0,0]);

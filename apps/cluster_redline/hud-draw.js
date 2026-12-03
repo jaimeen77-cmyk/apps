@@ -5,7 +5,9 @@ const { drawMark } = require('./m-mark');
 const rpmColors = require('./rpm-colors');
 const BT=require('./bold-text'),{part:part0}=require('./component-canvas');
 // (1.4.14, the user) every letter on the HUD bolder and 5 % larger: each part draws on a surface that does so
-const part=(cv,cfg,d,n,b,paint,sub)=>part0(cv,cfg,d,n,b,c=>paint(BT.look(c,{grow:BT.HUD_GROW})),sub);
+const part=(cv,cfg,d,n,b,paint,sub)=>part0(cv,cfg,d,n,b,(c,...more)=>paint(BT.look(c,{grow:BT.HUD_GROW}),...more),sub);
+// (1.5.3) the RPM bar's quads kept up to the rpm now (band-cache.js: the same pixels, a few quads a frame)
+const BAND=new (require('./band-cache').BandCache)();
 const {drawAux}=require('./aux-draw');
 const {alertStage,alertState}=require('./shift-alert');
 const W = 800, H = 240;
@@ -59,10 +61,11 @@ function draw(state,target) {
     part(cv,cfg,'hud','RpmGauge',gaugeBounds,c=>{
         gaugeBand(c,0,cfg.maxRpm,'#1b212b');gaugeBand(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');
     },'track');
-    part(cv,cfg,'hud','RpmGauge',gaugeBounds,c=>{
-        const band=(a,b,tint)=>{if(b<=a)return;const x=l.left+span*a/cfg.maxRpm,z=l.left+span*b/cfg.maxRpm;c.quad([[x+l.slant,l.barTop],[z+l.slant,l.barTop],[z,l.barBottom],[x,l.barBottom]],tint);};
+    part(cv,cfg,'hud','RpmGauge',gaugeBounds,(c,image,raw)=>{
+        const quad=(q,a,b,tint)=>{if(b<=a)return;const x=l.left+span*a/cfg.maxRpm,z=l.left+span*b/cfg.maxRpm;q.quad([[x+l.slant,l.barTop],[z+l.slant,l.barTop],[z,l.barBottom],[x,l.barBottom]],tint);};
         const top=clamp(state.rpm,0,cfg.maxRpm);
-        for(let rpm=0;rpm<top;rpm+=50)band(rpm,Math.min(rpm+75,top),rpmColors.colorAt(rpm,cfg));
+        if(BAND.fill(image,raw,[l.left,l.slant,l.barTop,l.barBottom,span,cfg.maxRpm],top,(q,a,b)=>quad(q,a,b,rpmColors.colorAt(a,cfg)),[l.barTop,l.barBottom]))return;
+        for(let rpm=0;rpm<top;rpm+=50)quad(c,rpm,Math.min(rpm+75,top),rpmColors.colorAt(rpm,cfg));
     },'fill');
     part(cv,cfg,'hud','RpmGauge',gaugeBounds,c=>{
         for(let rpm=500;rpm<cfg.maxRpm;rpm+=500){const x=l.left+span*rpm/cfg.maxRpm;c.line(x+l.slant,l.barTop,x,l.barBottom,0.8,'#000000');}
