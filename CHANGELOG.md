@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.14 (the weather keeps its place in BC mode)
+## HUD RED LINE PRO 1.5.14 (the weather keeps its place in BC mode; vehicle alerts smaller; no cluster Position / size when the cluster is hidden)
 
 - **The weather followed BC mode** (the user: the HUD features tab's items should be kept whatever BC does). A BC page
   and a drive mode's own screen keep every position / size of their display and put them back as they come; the HUD
@@ -14,6 +14,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - After updating, set the weather's place once more (its Position / size): it is then
   kept for every BC page.
 - Test: `bc-feature-places` (new; every HUD feature part now and to come).
+- **Vehicle alerts (the speed signs) can be made smaller** (the user: too large, and Position / size said 50 % is the
+  smallest). The look of 50 % is now called 150 % and it goes down to 50 %, a third of it (`hudCarAlertSize` on a base a
+  third of the old one). A size set before comes along three times: the settings (once, at the start), a favourite and a
+  driver's saved settings. At 50 % the sign shows but its words are hard to read; 80-100 % reads well.
+- **With the cluster hidden** (Korean edition, Hidden settings -> Cluster settings menu off) Basic no longer offers
+  Cluster position / size; turning the menu on brings it back. The English edition is as before.
+- Test: `alert-size-cluster-row` (new).
 
 ## HUD RED LINE PRO 1.5.13 · redline-lead 0.13.9 (why the app manager restarts the app)
 

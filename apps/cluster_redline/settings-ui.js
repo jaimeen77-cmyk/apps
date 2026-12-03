@@ -167,7 +167,9 @@ class SettingsPage{
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
- keys(){return this.tab===FAV_TAB||this.tab===LOCK_TAB?[]:this.sub&&SUBMENUS[this.sub]?SUBMENUS[this.sub]:GROUPS[this.tab];}
+ keys(){return this.tab===FAV_TAB||this.tab===LOCK_TAB?[]:this.sub&&SUBMENUS[this.sub]?SUBMENUS[this.sub]:this.groupKeys(this.tab);}
+ // (1.5.14, the user) the cluster hidden (Korean edition, Hidden settings -> Cluster settings menu off): its Position / size row too
+ groupKeys(tab){const g=GROUPS[tab]||[];return this.clusterShown()?g:g.filter(k=>k!=='clusterPlace');}
  item(){return this.itemOf(this.keys()[this.focus]);}
  itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
  // Keep Basic a normal tab, including repeated taps from older hosts.
@@ -196,7 +198,7 @@ class SettingsPage{
  // preview never stays on the HUD or cluster.
  leave(){if(this.tryDesign)this.endTry(false);if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
  back(){if(this.open==='rlDesign'&&this.tryDesign)this.endTry(false);if(this.favTry&&!this.open)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
-  if(!this.open&&this.sub){const k=this.sub;this.sub=null;this.focus=Math.max(0,GROUPS[this.tab].indexOf(k));this.changed();return;}
+  if(!this.open&&this.sub){const k=this.sub;this.sub=null;this.focus=Math.max(0,this.groupKeys(this.tab).indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
   // a BC page's last step, Position / size: leaving it keeps the page's setup, positions and sizes too (1.3.41)
   if(this.bcEdit&&this.open==='layout'&&!this.layoutKind){this.setPreview(false);this.placeDisplay=null;this.bcSave();return;}
@@ -1294,7 +1296,8 @@ class SettingsPage{
  }
  // Load sets every key of the favourite (defaults for those it does not list) in one write, only the keys
  // that differ; nothing when already in use; at most once per FAV_GAP, so presses cannot pile up redraws.
- favValues(fav){const schema=this.settings.schema,out={};favKeys(schema).forEach(k=>{const v=fav.values[k];const d=defaultOf(schema,k);out[k]=v!==undefined&&(d===undefined||typeof v===typeof d)?v:d;});return out;}
+ // (1.5.14) a favourite saved before: its vehicle alerts size, the old one three times (display-config alertSize)
+ favValues(fav){const schema=this.settings.schema,out={};favKeys(schema).forEach(k=>{const v=k==='hudCarAlertSize'&&fav.values[k]===undefined?D.alertSize(fav.values):fav.values[k];const d=defaultOf(schema,k);out[k]=v!==undefined&&(d===undefined||typeof v===typeof d)?v:d;});return out;}
  loadFavorite(n){
   const fav=this.favorite(n),now=Date.now();this.favArmed=null;
   if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}

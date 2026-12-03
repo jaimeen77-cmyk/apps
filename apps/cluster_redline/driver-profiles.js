@@ -77,6 +77,8 @@ class DriverProfiles{
   // a driver recognised (at the start or a change): hello on the HUD, with their name once it is known
   this.greetFor=id;this.askName(id);if(this.names[id])this.hello(id);
   const saved=this.profiles[id];
+  // (1.5.14) a driver saved before keeps their vehicle alerts size, on its new scale
+  if(saved&&saved.hudCarAlertSize===undefined){const v=require('./display-config').alertSize(saved);if(v!==undefined)saved.hudCarAlertSize=v;}
   if(!saved){this.profiles[id]=this.snapshot();this.save();this.log.info('driver profile: first seen, current settings kept');this.changed();return;}
   const changes={};Object.keys(saved).forEach(k=>{if(this.keys().indexOf(k)>=0&&saved[k]!==undefined&&this.settings.get(k)!==saved[k])changes[k]=saved[k];});
   if(Object.keys(changes).length){this.applying=true;
