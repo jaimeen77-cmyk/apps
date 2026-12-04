@@ -7,7 +7,7 @@ const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc
 // The HUD offers every layout but the cluster-only ones.
 // (1.5.26, the user) taken out (redline-hud REMOVED): a saved one falls back to 'own'
 const HUD_GONE=['rl-vfd','rl-vector','rl-luxury'],CLUSTER_GONE=HUD_GONE.concat(['rl-vu','rl-navfocus','rl-gg']);
-const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>!HUD_GONE.includes(d)&&d!=='rl-sportdial'&&d!=='rl-classic'&&d!=='rl-tyres'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic');
+const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>!HUD_GONE.includes(d)&&d!=='rl-sportdial'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic');
 const LABELS={boost:'Boost',torque:'Torque',power:'Power*',gforce:'G-force',outside:'Outside temperature',oil:'Oil temperature',coolant:'Coolant temperature',gearbox:'Gearbox oil temperature',batteryCharge:'12 V battery charge',batteryVoltage:'Battery voltage',economy:'Average fuel economy',avgSpeed:'Average speed',tripTime:'Driving time',clock:'Clock'};
 const PARTS=['RpmGauge','Gear','Alert','AuxLeft','AuxRight','RpmValue','Mark','MarkTop','MarkBottom'];
 const PART_LABELS=['RPM gauge','Gear','RPM alert','Auxiliary left','Auxiliary right','RPM number','M mark','Upper M mark','Lower M mark'];

@@ -31,7 +31,7 @@ RL.stylesFor('hud').forEach(st=>{
  // the Car layout's parts overlap a little (the mode band over the rpm and the readouts): drawn part by part, a few
  // pixels where they meet differ in which part is on top; at most 40 such pixels
  let carOff=0;for(let i=0;i<a.d.length;i+=4){let d=0;for(let k=0;k<4;k++)d=Math.max(d,Math.abs(a.d[i+k]-b.d[i+k]));if(d>48)carOff++;}
- const tuned=RL.HUD_BASE[st]&&(RL.HUD_BASE[st].read||RL.HUD_BASE[st].rpm);if(!tuned)assert(st==='car'?carOff<=40:worst<=48,st+': default positions match the original image (worst channel difference '+worst+', '+carOff+' pixels)');
+ const tuned=RL.HUD_BASE[st]&&(RL.HUD_BASE[st].read||RL.HUD_BASE[st].rpm);/* (1.5.39) Classic dial on the HUD: its readouts beside the clock, over the bezel's soft shadow, so drawn part by part a few pixels there differ in which is on top: at most 160 */if(!tuned)assert(st==='car'?carOff<=40:st==='classic'?carOff<=160:worst<=48,st+': default positions match the original image (worst channel difference '+worst+', '+carOff+' pixels)');
  const off=settings({hudDesign:'rl-'+st,hudAuxConfig:JSON.stringify({mode:'off',items:['boost']})});
  assert(!RL.elements(off).some(e=>/^read/.test(e.id)),st+': no readout elements without readouts');
 });
@@ -89,7 +89,8 @@ const ribbon=mode=>{const st=Object.assign(stateOf(settings({hudDesign:'rl-ribbo
  const n={};for(let i=0;i<cv.d.length;i+=4)if(cv.d[i+3]>200){const k=cv.d[i]>200&&cv.d[i+2]<80?'orange':cv.d[i+2]>200&&cv.d[i]<120?'blue':cv.d[i+1]>180&&cv.d[i]<120?'green':'';if(k)n[k]=(n[k]||0)+1;}return Object.keys(n).sort((x,y)=>n[y]-n[x])[0];};
 assert.strictEqual(ribbon('SPORT'),'orange');assert.strictEqual(ribbon('COMFORT'),'blue');assert.strictEqual(ribbon('ECO_PRO'),'green');
 // 6. M mark: on every layout, HUD and cluster; off until added (Add / Remove M mark), then a normal element.
-RL.stylesFor('hud').forEach(st=>assert(RL.elements(settings({hudDesign:'rl-'+st}),'hud').some(e=>e.id==='mark'),st+' offers the M mark'));
+// (1.5.39) Tyres & trip on the HUD too: drawn as on the cluster, which has no M mark (its car and tyres take the room)
+RL.stylesFor('hud').filter(st=>st!=='tyres').forEach(st=>assert(RL.elements(settings({hudDesign:'rl-'+st}),'hud').some(e=>e.id==='mark'),st+' offers the M mark'));
 const plain=settings({clusterDesign:'rl-hexagon'});assert.strictEqual(plain.clusterRlMarkHidden,true,'off by default');assert.strictEqual(plain.hudRlMarkHidden,true);
 assert(!RL.placed(stateOf(plain),{x:0,y:0,w:800,h:352},'cluster').some(e=>e.id==='mark'));
 const withMark=settings({clusterDesign:'rl-hexagon',clusterRlMarkHidden:false}),m=RL.placed(stateOf(withMark),{x:0,y:0,w:800,h:352},'cluster').find(e=>e.id==='mark');

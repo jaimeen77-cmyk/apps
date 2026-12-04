@@ -228,15 +228,16 @@ function clTube(cv,it,side){
  cv.text(it.value,lx+2,248,58,[0,0,0,200],{align:al,font:'bold'});cv.text(it.value,lx,246,58,it.tone==='hot'?'#ff6a4a':it.tone==='cold'?'#7fc4ff':'#f3ead2',{align:al,font:'bold'});
  if(it.unit&&!/[°%:]/.test(it.value))cv.text(it.unit,lx,282,22,'#cdbf98',{align:al,font:'bold'});
 }
-function clPanel(cv,it,x,y,w,hh){
- // no box: label and value straight on the black
- 
+// (1.5.39, the user: in text mode the names and numbers next to the clock) the label over its value, both aligned to the
+// side facing the dial (side -1: a left panel, right-aligned; 1: a right panel, left-aligned), the unit after the value
+function clPanel(cv,it,x,y,w,hh,side){
  if(!it)return;
- cv.text(it.label,x+24,y+42,24,[0,0,0,200],{font:'bold'});cv.text(it.label,x+22,y+40,24,'#d8c99e',{font:'bold'});
- const unitless=/[°%:]/.test(it.value)||!it.unit;
- cv.text(it.value,x+w-(unitless?22:66)+2,y+hh-28,54,[0,0,0,200],{align:'right',font:'bold'});
- cv.text(it.value,x+w-(unitless?22:66),y+hh-30,54,it.tone==='hot'?'#ff6a4a':it.tone==='cold'?'#7fc4ff':'#f3ead2',{align:'right',font:'bold'});
- if(!unitless)cv.text(it.unit,x+w-22,y+hh-30,21,'#cdbf98',{align:'right',font:'bold'});
+ const toDial=side<0,ax=toDial?x+w-13:x+13,al=toDial?'right':'left',vs=54,us=21,tw=(t,z)=>cv.textWidth?cv.textWidth(String(t),z,{font:'bold'}):String(t).length*z*0.55;
+ cv.text(it.label,ax+2,y+54,24,[0,0,0,200],{align:al,font:'bold'});cv.text(it.label,ax,y+52,24,'#d8c99e',{align:al,font:'bold'});
+ const unitless=/[°%:]/.test(it.value)||!it.unit,col=it.tone==='hot'?'#ff6a4a':it.tone==='cold'?'#7fc4ff':'#f3ead2',uw=unitless?0:tw(it.unit,us)+6;
+ const vx=toDial?ax-uw:ax,ux=toDial?ax:ax+tw(it.value,vs)+6;
+ cv.text(it.value,vx+2,y+114,vs,[0,0,0,200],{align:al,font:'bold'});cv.text(it.value,vx,y+112,vs,col,{align:al,font:'bold'});
+ if(!unitless)cv.text(it.unit,ux,y+112,us,'#cdbf98',{align:toDial?'right':'left',font:'bold'});
 }
 // light from the top left: 1 facing it, 0 facing away (angle in degrees clockwise from 12)
 const lit=a=>0.5+0.5*Math.cos((a+45)*Math.PI/180);
@@ -282,7 +283,7 @@ function drawClassic(cv,f,h){
  }
 
  if(f.readouts.length&&f.readouts[0].gauge)[0,1].forEach(i=>{if(want(f,'read'+'ABCD'[i])&&f.readouts[i])clTube(cv,f.readouts[i],i?1:-1);});
- else [[24,52],[764,52],[24,252],[764,252]].forEach((p,i)=>{if(want(f,'read'+'ABCD'[i])&&f.readouts[i])clPanel(cv,f.readouts[i],p[0],p[1],300,170);});
+ else [[24,52,-1],[764,52,1],[24,252,-1],[764,252,1]].forEach((p,i)=>{if(want(f,'read'+'ABCD'[i])&&f.readouts[i])clPanel(cv,f.readouts[i],p[0],p[1],300,170,p[2]);});
 }
 // Luxury arc (for the HUD): a wide shallow gold arc across the top (rpm, 0 at the left), finely ticked, lit
 // brighter up to the rpm with a glowing marker; the rpm in big gold digits under it; the gear in a gold pill
