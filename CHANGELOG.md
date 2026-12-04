@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.33 (each frame's key made without sorting every setting)
+
+- probe-16 (1.5.32, Android Auto and Waze on, the RPM gauge slow again): the head unit busy, and in the app's own CPU
+  `Object.keys`, sorting (`aB`, `QuickSort`), `charCodeAt` and `render-state.js key` together ~8 %: each frame, for each
+  display, the frame's key (what tells whether the picture changed) sorted the ~600 settings and wrote that display's out
+  again, 20-30 times a second.
+- That part of the key is now written once per settings object (a new one comes only when a setting changes) and reused;
+  the key is the same as before (checked against 1.5.32's for several layouts). On a PC: 0.44 -> 0.05 ms a frame for both
+  displays.
+- Test: `render-key` (new).
+
 ## HUD RED LINE PRO 1.5.32 (the turn signal drawn on its own beat; the RPM gauges eased)
 
 - probe-15 (1.5.31): the CPU steadier (`screenOk` gone, the collector 6.9 %), but the user still saw the HUD turn signal
