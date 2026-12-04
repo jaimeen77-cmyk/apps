@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.28 (the headway in the lane lines' drive modes)
+
+- The user: the **Drive modes shown in** row of the lane lines (Sport / Comfort / Eco / Adaptive, 1.5.22) now applies to
+  the **headway badge** too, with its moving-off alert, whether the lane lines are on or not (`display-config.js`
+  `inChosenModes`, `worker.js` `headwayOn`). All four modes at first, so nothing changes on updating. The row's note says
+  so: "Lane lines and headway: only in the modes chosen".
+- Test: `lane-modes` (more).
+
 ## HUD RED LINE PRO 1.5.27 (the weather the car sends, on the weather screen)
 
 - A user saw "Clear" on the HUD on a rainy day. The badge shows what the front camera's weather recognition sends
