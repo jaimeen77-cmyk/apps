@@ -87,7 +87,7 @@ function start(ctx) {
         maneuvers.projectionSample(provider,field,value,mono());protectGuidance();
     }
     let lastYieldAt = -Infinity;
-    const SETTING_KEYS = Object.keys(DEFAULTS).filter((k) => k !== 'frameRate');let lastRaw = null, lastModeEv;
+    const SETTING_KEYS = Object.keys(DEFAULTS).filter((k) => k !== 'frameRate');let lastRaw = null;
     let config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;
     let rendererInfo = renderer.inspect(undefined, fs), lastRendererCheck = -Infinity, connectionStarted = false, gearSub, fesSub, programSub;
@@ -346,10 +346,7 @@ function start(ctx) {
             // normalisation was a third of the loop's own time on the host, 2026-11-29)
             const raw = {};let same = !!lastRaw;
             for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
-            if (!same) { if (lastRaw) try { const ch = SETTING_KEYS.filter((k) => lastRaw[k] !== raw[k]); require('./event-log').note('setting ' + ch.slice(0, 3).join(',') + (ch.length > 3 ? ' +' + (ch.length - 3) : '')); } catch (e) {}   // (1.5.36)
-                config = settings(raw); lastRaw = raw; }
-            // (1.5.36) a drive mode change, for the probe's last lines (event-log.js)
-            if(controller.policy.mode!==lastModeEv){if(lastModeEv!==undefined)try{require('./event-log').note('mode '+(lastModeEv||'-')+'>'+(controller.policy.mode||'-'));}catch(e){}lastModeEv=controller.policy.mode;}
+            if (!same) { config = settings(raw); lastRaw = raw; }
             const before=collection;collection=demand(config,controller.policy.mode);
             // (1.4.10) the displays with the Animation layout: on the common screen, or on the drive mode's own screen (a mode set
             // to its own Animation screen over another common design had no car frames, so its picture never showed)
@@ -567,9 +564,6 @@ function start(ctx) {
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
                  // itself every 30 s: how the previous run ended, errors, blocked moments, the last lines
                  if (ctx.dataDir && at - appLogAt >= 30000) { appLogAt = at; try { cmd.appLog = require('./app-log').read(ctx.dataDir, ctx.spec && ctx.spec.id); } catch (e) {}
-                     // (1.5.36) what the app did just before (event-log.js), after the file's own last lines: drive modes, the menu
-                     // covered, presses, layers, trims, with the rss each second after; and whether the log file can be written
-                     try { const EV = require('./event-log'); EV.checkFile(require('path').join(ctx.dataDir, ((ctx.spec && ctx.spec.id) || 'cluster_redline') + '.log')); const ev = EV.text(); if (cmd.appLog && ev.length) cmd.appLog.last = (cmd.appLog.last || []).slice(-Math.max(0, 25 - ev.length)).concat(ev); } catch (e) {}
                      // (1.5.13) what the JS heap holds, by space (the car's heap is 40-75 MB, a PC's 17), and the Node version
                      try { cmd.mem.node = process.version; cmd.mem.spaces = require('v8').getHeapSpaceStatistics().map((x) => [x.space_name.replace(/_space$/, ''), x.space_used_size, x.space_size]); } catch (e) {}
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)

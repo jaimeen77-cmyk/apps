@@ -132,8 +132,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         if (softFrames()) allocWatch.relieve(Date.now());
     }
     // (1.4.56, Korean edition) every input goes through page.guard: nothing while driving with the lock on
-    // (1.5.36) each press noted for the probe's last lines (event-log.js)
-    const G = (fn) => { const g = typeof page.guard === 'function' ? page.guard(fn) : fn; return function () { try { require('./event-log').note('menu press'); } catch (e) {} return g.apply(this, arguments); }; };
+    const G = (fn) => typeof page.guard === 'function' ? page.guard(fn) : fn;
     ctx.ui.onClick('BTN_BASIC', G(() => page.tapBasic()));   // three presses: the hidden Driving lock tab
     // (1.4.54) HUD three times opens the hidden cluster settings; the CLUSTER bar button does nothing until then
     ctx.ui.onClick('BTN_HUD',G(()=>page.tapHud()));
@@ -156,14 +155,14 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     if (typeof setInterval === 'function' && typeof process !== 'undefined') {
         const L = ctx.log || { warn() {} }, mbNow = () => Math.round(process.memoryUsage().rss / 1048576);
         let lagAt = Date.now();
-        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; allocWatch.noteLag(late); try { require('./event-log').step(); } catch (e) {} if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
+        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; allocWatch.noteLag(late); if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
         if (lag && lag.unref) lag.unref();
         ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { L.warn('signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
     }
     // (1.5.17) the head unit short of memory: the scenes' pools let go and a collection at once (every 2 s a look); and
     // while the app's screen is not open, a collection every minute (alloc-watch.js pressure / idle)
     if (typeof setInterval === 'function') {
-        const trim = () => { const n = require('./retained-scene').trimAll(); if (n > 0) require('./event-log').note('pools trimmed ' + (n / 1048576).toFixed(1) + ' MB'); return n; };
+        const trim = () => require('./retained-scene').trimAll();
         const mem = setInterval(() => { const now = Date.now(); if (!allocWatch.pressure(now, trim)) { let open = false; try { open = !!(ctx.ui && ctx.ui.isVisible && ctx.ui.isVisible('MAIN')); } catch (e) {} let rss; try { rss = process.memoryUsage().rss; } catch (e) {} allocWatch.idle(now, open, undefined, undefined, rss); } }, 2000);
         if (mem.unref) mem.unref();
     }
@@ -176,7 +175,6 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         // GPU renderer showing the page, each status refresh is a new full-screen picture and its PNG: every 3 s then,
         // and none while an HMI screen covers it (drawn again as it goes); menu actions still redraw at once
         const cov = coveredByHmi();
-        if (cov !== wasCovered) require('./event-log').note(cov ? 'menu covered' : 'menu shown');   // (1.5.36)
         if (wasCovered && !cov) periodicAt = -Infinity;
         wasCovered = cov;
         const gap = cov ? Infinity : softFrames() ? 3000 : 500;

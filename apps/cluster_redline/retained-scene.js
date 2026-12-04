@@ -42,7 +42,7 @@ class RetainedScene{
   // over the cap: the oldest go first
   while(this.poolBytes+cap>POOL_BYTES&&this.pool.length){const o=this.pool.shift();this.poolBytes-=roomOf(o);}
   this.pool.push(c);this.poolBytes+=cap;}
- begin(w,h){if(!this.surface||this.surface.w!==w||this.surface.h!==h){this.nodes.forEach(n=>{this.give(n.image);this.give(n.tile);});this.nodes.clear();this.surface=new Canvas(w,h);}this.order=[];this.changed=[];this.seen=new Set();if(this.whole){this.whole=false;this.changed.push({x:0,y:0,w:w,h:h});}}
+ begin(w,h){if(!this.surface||this.surface.w!==w||this.surface.h!==h){this.nodes.clear();this.surface=new Canvas(w,h);}this.order=[];this.changed=[];this.seen=new Set();}
  add(id,key,b,paint,project){
   const rawBounds=project.type==='scaled'?{x:b.x,y:b.y,w:Math.ceil(b.w),h:Math.ceil(b.h)}:bounds(b),geometry=JSON.stringify([rawBounds,project]),old=this.nodes.get(id),changed=!old||old.key!==key||old.geometry!==geometry;
   let node=old;
@@ -104,18 +104,10 @@ class RetainedScene{
  // (1.5.16, probe-5/6: a new surface and every part's pictures at each show, 30-60 MB in 30 s) an output hidden (an HMI
  // screen over it, a BC page, the renderer gone) forgets what it drew but keeps its surface (cleared) and the parts'
  // pictures in the pool, so showing it again reuses them instead of allocating anew
- // (1.5.36, the user's probes 16-18: the app restarted while switching Sport / Comfort or turning the lane lines on and off
- // in the menu, 30-45 MB of new memory in seconds) the pool is emptied when memory runs short, so each show drew every
- // part into new memory again: the parts are now kept as they are while hidden (the same pictures it was showing) and the
- // next frame only puts the whole surface together again from them; nothing is painted or allocated anew
- // (the surface still cleared: the uploader compares against it, and the new layer starts empty)
- reset(){this.whole=true;if(this.surface)this.surface.d.fill(0);}
+ reset(){this.nodes.forEach(n=>{this.give(n.image);this.give(n.tile);});this.nodes.clear();if(this.surface)this.surface.d.fill(0);}
 }
 /** Every scene's pool emptied; returns the bytes let go. */
-// (1.5.36) the newest KEEP_BYTES of each pool stay: the head unit is short of memory nearly all the time (under LOW_MB),
-// so an emptied pool made every layout change (a drive mode's own screen, a menu preview) allocate all its parts again
-const KEEP_BYTES=4*1048576;
-function trimAll(keep){const k=typeof keep==='number'?keep:KEEP_BYTES;let n=0;SCENES.forEach(s=>{while(s.pool.length&&s.poolBytes>k){const o=s.pool.shift(),b=roomOf(o);s.poolBytes-=b;n+=b;}});return n;}
+function trimAll(){let n=0;SCENES.forEach(s=>{n+=s.poolBytes;s.pool.length=0;s.poolBytes=0;});return n;}
 /** The scenes there are (alloc-watch kept()). */
 function scenes(){return Array.from(SCENES);}
-module.exports={RetainedScene,trimAll,scenes,POOL_BYTES,KEEP_BYTES};
+module.exports={RetainedScene,trimAll,scenes,POOL_BYTES};

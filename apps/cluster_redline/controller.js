@@ -51,7 +51,7 @@ class Controller {
         });
     }
     hide() {
-        if (this.ref) { this.client.drop(this.ref); try { require('./event-log').note((this.targetName || 'output') + ' layer dropped'); } catch (e) {} }   // (1.5.36)
+        if (this.ref) this.client.drop(this.ref);
         this.ref = 0; this.previous = null; this.paintKey = null; this.layerState = 'hidden'; this.turnPainted = false;
         if (this.ownsUpload) this.upload.reset();
         this.placementKey = null;
@@ -152,7 +152,6 @@ class Controller {
         if (!this.ref) {
             // Preserve alpha inside the image too; shrink its footprint so the
             // frame/text do not extend into the factory dials as 0.5.0 did.
-            try { require('./event-log').note(cfg.displayTarget + ' layer made'); } catch (e) {}   // (1.5.36)
             this.ref = this.client.image({ target: cfg.displayTarget, klass: panel ? 'overlay' : 'content', z: 100,
                 x: rect.x, y: rect.y, w: rect.w, h: rect.h, iw: painter.W, ih: painter.H, sampling: 'bilinear',
                 // An exclusive image keeps its last complete frame if a write
