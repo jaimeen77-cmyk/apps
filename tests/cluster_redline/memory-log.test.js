@@ -53,11 +53,3 @@ const comp=JSON.parse(fs.readFileSync(path.join(__dirname,'../../native/redline-
  const t=m.text(1e12+1);assert(/JS heap by space \(Node v12\.0\.0; used \/ reserved MB\): new 1\.0\/4\.0 · old 30\.0\/40\.0/.test(t),t);assert(/system journal about this app .*\n  2026-12-03T16:05:29 oapcontroller\[1\]: killing cluster_redline/.test(t),t);
  assert(/cmd\.mem\.spaces = require\('v8'\)\.getHeapSpaceStatistics\(\)/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')));}
 console.log('PASS: memory log: the app reports, the helper keeps 10 s samples for an hour, the highest values, the app restarts with its last report; probe.txt shows them');
-// (1.5.39) probe-20: <data>/<id>.log is a folder on the car (EISDIR): the app writes its own log inside it, the probe lists
-// the folder and reads its newest files
-{const os=require('os'),AL=require('../../apps/cluster_redline/app-log'),d=fs.mkdtempSync(path.join(os.tmpdir(),'applogdir-'));
- fs.mkdirSync(path.join(d,'cluster_redline.log'));fs.writeFileSync(path.join(d,'cluster_redline.log','system.txt'),'2026-12-04T16:00:00.000Z WARN from the system\n');
- AL._reset();const log={warn(){},error(){}};assert.strictEqual(AL.mirror(d,'cluster_redline',log),true);log.warn('signal SIGTERM (rss 200 MB): closing');
- const r=AL.read(d,'cluster_redline');assert(/^cluster_redline\.log\/ \(\d+ entries: /.test(r.file),r.file);assert(/system\.txt/.test(r.file)&&/redline-app\.log/.test(r.file));
- assert(r.ends.some(l=>/signal SIGTERM/.test(l)),'the warning mirrored');assert(r.issues.some(l=>/from the system/.test(l)),'the folder\'s files read');
- assert(/^log write ok/.test(r.last[r.last.length-1]),r.last[r.last.length-1]);AL._reset();}

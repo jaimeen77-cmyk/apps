@@ -78,10 +78,7 @@ class Outputs {
             this.hide(); this.policy.reset(); this.telemetry.clear();
         }
         this.profile = cfg.engineProfile;
-        // (1.5.39, the user: with a cluster layout the HUD came up late; without one at once) the two share one upload
-        // allowance and a first frame is a whole picture (the cluster's 2 MB waits ~2 s of it): until the HUD has its
-        // first frame it goes first, then they take turns
-        const states = {}, order = !this.hud.previous || this.order++ % 2 ? ['hud','cluster'] : ['cluster','hud'];
+        const states = {}, order = this.order++ % 2 ? ['hud','cluster'] : ['cluster','hud'];
         // Settings layout editor: draw the part being moved even when it is hidden, unused
         // in the current drive mode or has no live data (sample guidance / lit alert).
         const preview = presence.fresh()?D.layoutPreview(cfg):null;

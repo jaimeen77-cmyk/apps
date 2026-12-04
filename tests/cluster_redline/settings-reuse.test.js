@@ -10,5 +10,5 @@ assert(!unchanged(Object.assign({},cfg,{hudDesign:'rl-ramp'})),'a real change is
 assert(!unchanged(Object.assign({},cfg,{somethingNew:1})),'an unknown key is normalised');
 // the worker reads the settings every frame but normalises them only on a change
 const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
-assert(/if \(!same\) \{[^\n]*\n\s*config = settings\(raw\); lastRaw = raw; \}/.test(src),'the worker normalises only on a change');
+assert(/if \(!same\) \{ config = settings\(raw\); lastRaw = raw; \}/.test(src),'the worker normalises only on a change');
 console.log('PASS: settings reused: hudExclusive no longer forces a full normalisation; the worker normalises only on a change');
