@@ -891,6 +891,8 @@ class SettingsPage{
   const NAMES={clear:'Clear',rain:'Rain',snow:'Snow',fog:'Fog',glare:'Glare'},h=pd&&pd.helper;
   const now=!w?tr('waiting for the background app'):w.kind?tr(NAMES[w.kind])+(typeof w.intensity==='number'?' · '+tr('intensity')+' '+w.intensity:''):h&&h.child==='old_helper'?tr('helper 0.11.2 needed'):!h?tr('Lead-car helper')+': '+tr('not connected'):typeof w.age==='number'?tr('weather unknown'):tr('nothing received yet');
   cv.text(tr('Camera')+': '+now,100,400,20,'#ffad45',{literal:true});
+  // (1.5.27, the user) what the car sends now, small: the bytes as received (sight, weather, intensity) and how they read
+  cv.text(this.weatherRaw(),100,428,17,'#8d97a4',{literal:true});
   this.button(cv,local,tr('Weather')+' · '+tr('Position / size'),84,448,700,64,()=>{this.weatherReturn=true;this.openLayout('features','Weather');},false,'weather-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -945,6 +947,13 @@ class SettingsPage{
  // twice within 5 s). The logs stay in the app's data folder, at most 1 MB (nav-probe) and 3 MB (warnings).
  // (1.4.28) the car's weather recognition (de.bmw.environmentalmodel.environmentalconditions.Weather): not in the software,
  // an error, nothing yet (offered or not), or the value as received and how many different ones came
+ weatherRaw(){
+  const pd=this.liveState&&this.liveState.parkDistance,h=pd&&pd.helper,v=h&&h.values&&h.values.RecognitionWeather,w=this.liveState&&this.liveState.weather,head=tr('Car sends')+': ';
+  const read=(hex)=>{const x=require('./park-distance').weatherOf(hex);return x?' ('+tr('sight')+' '+(x.sight||tr('unknown'))+' · '+tr(x.weather?'weather '+x.weather:'weather unknown')+' · '+tr('intensity')+' '+x.intensity+')':'';};
+  if(v&&v.hex)return head+(v.hex.match(/../g)||[]).join(' ')+read(v.hex)+' · '+tr('received')+' '+v.n;
+  if(w&&w.received)return head+String(w.raw||'').replace(/"/g,'').slice(0,90)+' · '+tr('received')+' '+w.received;
+  return head+tr('nothing yet');
+ }
  weatherStatus(){
   const head=tr('Weather recognition'),w=this.liveState&&this.liveState.weather;if(!w)return head+': '+tr('waiting for the background app');
   if(w.state==='not_installed')return head+': '+tr('not in this car\'s software');

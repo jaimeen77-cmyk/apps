@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.27 (the weather the car sends, on the weather screen)
+
+- A user saw "Clear" on the HUD on a rainy day. The badge shows what the front camera's weather recognition sends
+  (`RecognitionWeather`, read by the helper as root), and only `ff 04 00` (clear) has been seen so far.
+- **The weather screen shows what the car sends now**, small under the Camera line: the bytes as received (sight,
+  weather, intensity), how they read and how many came, e.g. `ff 04 00 (sight unknown · clear · intensity 0) · received 42`
+  (`settings-ui.js` `weatherRaw`). Without the helper's value, the app's own as received; else nothing yet.
+- Test: `weather-raw` (more).
+
 ## HUD RED LINE PRO 1.5.26 (six layouts taken out)
 
 - The user: take out of the layout list **on the HUD VFD glow, Vector arcade and Luxury arc**, and **on the cluster those
