@@ -96,4 +96,6 @@ class RetainedScene{
 }
 /** Every scene's pool emptied; returns the bytes let go. */
 function trimAll(){let n=0;SCENES.forEach(s=>{n+=s.poolBytes;s.pool.clear();s.poolBytes=0;});return n;}
-module.exports={RetainedScene,trimAll,POOL_BYTES};
+/** The scenes there are (alloc-watch kept()). */
+function scenes(){return Array.from(SCENES);}
+module.exports={RetainedScene,trimAll,scenes,POOL_BYTES};

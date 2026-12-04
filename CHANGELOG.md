@@ -2,6 +2,22 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.28 · redline-lead 0.13.13 (where the memory and the CPU go)
+
+- The user: where do the ~100 MB beyond the JS heap and buffers go, and what takes the CPU (40-90 % of a core in
+  probe-10)? Measured, only while QR log collection is on:
+- **The app's memory map** (helper): `/proc/<pid>/smaps` read once a minute, nothing done in the app; probe.txt shows it by
+  kind, in memory / reserved: the node program, libraries, the C heap (`[heap]`, where freed pictures leave their holes),
+  anonymous memory (with the JS heap's share), stacks, and the biggest anonymous areas.
+- **What fills the JS heap** (`profile-watch.js`): V8's sampling heap profiler (Node's inspector, one sample per 64 KB
+  allocated) from the first report; every 10 minutes (the first after 5) the objects still alive summed by the line that
+  allocated them.
+- **What takes the CPU**: V8's sampling CPU profiler for 20 s, 3 minutes after the first report and then every 30 minutes;
+  the time by function and line, the garbage collector apart. A short stop of the HUD can come as it ends.
+- **What the app keeps on purpose**: the outputs' scenes (surface, parts' pictures, pool) and the menu picture layers.
+- If this Node has no inspector, probe.txt says so and nothing else runs. (Built in 1.5.21, held back; now on 1.5.27.)
+- Tests: `alloc-watch` (more), `profile-watch` (new).
+
 ## HUD RED LINE PRO 1.5.27 (the weather the car sends, on the weather screen)
 
 - A user saw "Clear" on the HUD on a rainy day. The badge shows what the front camera's weather recognition sends

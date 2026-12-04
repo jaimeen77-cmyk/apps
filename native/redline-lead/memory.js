@@ -55,6 +55,23 @@ function cpuOf(pid, readFile) {
     try { rd('/proc/stat').split('\n').forEach((l) => { if (/^cpu\d+\s/.test(l)) cores++; else if (/^cpu\s/.test(l)) { const v = l.trim().split(/\s+/).slice(1).map(Number); total = v.reduce((a, b) => a + b, 0); idle = v[3] + (v[4] || 0); } }); } catch (e) {}
     return { app: isFinite(app) ? app : null, total, idle, cores: cores || 1 };
 }
+// 0.13.13 (the user: where do the ~100 MB beyond the JS heap and buffers go?): the app's memory map (/proc/<pid>/smaps,
+// read only, once a minute, async) summed by kind: the node program, libraries, other files, the C memory heap ([heap]),
+// anonymous memory (the JS heap's pages, big C blocks and buffers, threads' memory), stacks; the biggest anonymous areas
+function smapsSummary(txt) {
+    const kinds = {}, anon = []; let cur = null;
+    const add = (k, rss, size) => { const o = kinds[k] || (kinds[k] = { rss: 0, size: 0, n: 0 }); o.rss += rss; o.size += size; o.n++; };
+    const flush = () => { if (!cur) return; add(cur.kind, cur.rss, cur.size); if (cur.kind === 'anonymous') anon.push({ rss: cur.rss, size: cur.size, perms: cur.perms }); cur = null; };
+    String(txt || '').split('\n').forEach((l) => {
+        const h = /^([0-9a-f]+)-([0-9a-f]+)\s+(\S+)\s+\S+\s+\S+\s+\d+\s*(.*)$/.exec(l);
+        if (h) { flush(); const p = h[4].trim(), size = parseInt(h[2], 16) - parseInt(h[1], 16);
+            const kind = !p ? 'anonymous' : p === '[heap]' ? 'C heap ([heap])' : /^\[stack/.test(p) ? 'stacks' : /^\[/.test(p) ? 'other kernel areas' : /\/node$|\/nodejs$|\/node\d*$/.test(p) ? 'node program' : /\.so(\.|$)/.test(p) ? 'libraries' : 'other files';
+            cur = { kind, rss: 0, size, perms: h[3] }; return; }
+        const r = /^Rss:\s+(\d+)\s+kB/.exec(l); if (r && cur) cur.rss = Number(r[1]) * 1024;
+    });
+    flush();
+    return { kinds, anon: anon.sort((a, b) => b.rss - a.rss).slice(0, 6), anonAreas: anon.length };
+}
 class MemoryLog {
     constructor(read, readFile) { this.read = read || procKb; this.readFile = readFile; this.samples = []; this.restarts = []; this.max = {}; this.pid = null; this.lastAt = -Infinity; this.last = null; }
     /** The app's report (from its command); now: ms. */
@@ -71,6 +88,12 @@ class MemoryLog {
             if (this.allocs.length > 12) this.allocs.shift();
             this.newCap = al.cap && typeof al.cap === 'object' ? Number(al.cap.at) || 0 : null;
         }
+        // (0.13.13, app 1.5.28) what fills the JS heap and takes the CPU (the app's own profilers), each kept as it comes
+        if (mem.prof && typeof mem.prof === 'object') { const P = mem.prof, top = (a, f) => (Array.isArray(a) ? a.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 12).map((x) => [String(x[0]).slice(0, 70), f(x[1])]) : []);
+            if (P.heap && typeof P.heap === 'object') this.profHeap = { at: Number(P.heap.at) || now, since: Number(P.heap.since) || null, total: Number(P.heap.total) || 0, top: top(P.heap.top, Number) };
+            if (P.cpu && typeof P.cpu === 'object') this.profCpu = { at: Number(P.cpu.at) || now, ms: Number(P.cpu.ms) || null, busy: Number(P.cpu.busy) || 0, top: top(P.cpu.top, Number) };
+            if (P.error) this.profError = String(P.error).slice(0, 120); }
+        if (mem.alloc && mem.alloc.kept && typeof mem.alloc.kept === 'object') this.kept = mem.alloc.kept;
         if (Array.isArray(mem.spaces)) { this.spaces = mem.spaces.filter((x) => Array.isArray(x) && x.length >= 3).slice(0, 12); this.node = String(mem.node || '').slice(0, 20); }
         if (pid && this.pid && pid !== this.pid) {
             this.restarts.push({ at: now, from: this.pid, to: pid, before: this.last, sample: this.samples[this.samples.length - 1] || null });
@@ -82,7 +105,7 @@ class MemoryLog {
         this.lastAt = now;
         if (pid && this.cgroups !== false) { try { this.cgroup = cgroupOf(pid); } catch (e) { this.cgroup = null; }
             if (now - (this.procsAt || -Infinity) >= 30000) { this.procsAt = now; try { this.procs = cgroupProcs(this.cgroup); } catch (e) { this.procs = []; } } }
-        if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); this.readTmp(); this.readJournal(); }
+        if (now - (this.kernelAt || -Infinity) > 60000 && this.kernel !== false) { this.kernelAt = now; this.readKernel(); this.readTmp(); this.readJournal(); this.readSmaps(); }
         const s = { at: now, app: a, vm: pid ? this.read('/proc/' + pid + '/status', 'VmRSS') : null,
             helper: process.memoryUsage().rss, free: this.read('/proc/meminfo', 'MemAvailable') };
         // (0.13.11) CPU since the last sample, and the longest stop of the app's event loop meanwhile
@@ -116,6 +139,10 @@ class MemoryLog {
             if (e && !out) { this.journalError = String(e.message || e).slice(0, 120); return; }
             this.journal = String(out || '').split('\n').filter((l) => re.test(l) && !/redline-lead|redline-someip/.test(l)).slice(-40).map((l) => l.slice(0, 300)); }); } catch (e) { this.journalError = String(e.message || e); }
     }
+    readSmaps() {
+        const pid = this.pid; if (!pid) return;
+        try { fs.readFile('/proc/' + pid + '/smaps', 'utf8', (e, txt) => { if (e) { this.smapsError = String(e.message || e).slice(0, 120); return; } this.smaps = Object.assign({ at: Date.now(), pid }, smapsSummary(txt)); this.smapsError = null; }); } catch (e) { this.smapsError = String(e.message || e); }
+    }
     readKernel() {
         try { require('child_process').execFile('dmesg', [], { timeout: 3000, maxBuffer: 4 * 1024 * 1024 }, (e, out) => {
             if (e && !out) { this.kernelError = String(e.message || e).slice(0, 120); return; }
@@ -135,7 +162,20 @@ class MemoryLog {
         out.push('app restarts (closed or crashed, then started again): ' + (this.restarts.length ? '' : 'none'));
         this.restarts.forEach((r) => out.push('  ' + t(r.at) + ' pid ' + r.from + ' -> ' + r.to + (r.before ? '; its last report ' + t(r.before.at) + ': rss ' + mb(r.before.rss) + ', heap ' + mb(r.before.heap) + ', buffers ' + mb(r.before.ext) : '') + (r.sample ? cpuText(r.sample) : '')));
         const c = this.cgroup, M = (v) => (v === Infinity ? 'none' : mb(v));
+        // (0.13.13) the app's memory map by kind (rss: in memory now; size: reserved)
+        if (this.smaps) { const S = this.smaps, ks = Object.keys(S.kinds).sort((a, b) => S.kinds[b].rss - S.kinds[a].rss), tot = ks.reduce((a, k) => a + S.kinds[k].rss, 0);
+            out.push('the app\'s memory map at ' + t(S.at) + ' (pid ' + S.pid + '; in memory / reserved MB): total ' + mb(tot) + ' · ' + ks.map((k) => k + ' ' + mb(S.kinds[k].rss) + '/' + mb(S.kinds[k].size)).join(' · '));
+            const js = this.spaces ? this.spaces.reduce((a, x) => a + (Number(x[2]) || 0), 0) : null, an = S.kinds.anonymous;
+            if (an) out.push('  anonymous ' + mb(an.rss) + ' in ' + S.anonAreas + ' areas' + (js !== null ? '; of it the JS heap reserves up to ' + mb(js) + ', so big C blocks, buffers and threads at least ' + mb(Math.max(0, an.rss - js)) : '') + '; the biggest: ' + S.anon.map((a) => mb(a.rss) + '/' + mb(a.size)).join(' · '));
+        } else if (this.smapsError) out.push('the app\'s memory map: not read (' + this.smapsError + ')');
         if (this.spaces) out.push('the app\'s JS heap by space (Node ' + (this.node || '?') + '; used / reserved MB): ' + this.spaces.map((x) => String(x[0]).slice(0, 20) + ' ' + mb(x[1]) + '/' + mb(x[2])).join(' · '));
+        // (0.13.13) what the app keeps on purpose, and its profiles
+        if (this.kept) { const k = this.kept; out.push('kept on purpose: ' + (Number(k.scenes) || 0) + ' output scenes ' + mb(Number(k.sceneBytes) || 0) + ' MB (+ pool ' + mb(Number(k.poolBytes) || 0) + ') · ' + (Number(k.layers) || 0) + ' menu picture layers ' + mb(Number(k.layerBytes) || 0) + ' MB (in software)'); }
+        if (this.profHeap) { const h = this.profHeap; out.push('the JS heap by the line that made it (objects still alive, sampled since ' + (h.since ? t(h.since) : '?') + '; at ' + t(h.at) + '; ' + mb(h.total) + ' MB in all):');
+            h.top.forEach((x) => out.push('  ' + mb(x[1]).padStart(6) + '  ' + x[0])); }
+        if (this.profCpu) { const c = this.profCpu; out.push('the app\'s CPU by function (' + (c.ms ? Math.round(c.ms / 1000) + ' s' : '?') + ' at ' + t(c.at) + '; busy ' + c.busy + '% of that time):');
+            c.top.forEach((x) => out.push('  ' + String(x[1]).padStart(5) + '%  ' + x[0])); }
+        if (this.profError) out.push('profiles: ' + this.profError);
         if (this.allocs && this.allocs.length) {
             out.push('canvases the app made (every 30 s; MB made / how many; new space ' + (this.newCap ? 'capped at ' + mb(this.newCap) : 'not capped') + '):');
             this.allocs.forEach((a) => out.push('  ' + t(a.at) + '  ' + mb(a.bytes) + ' / ' + a.made + (a.installed ? '' : ' (not counted)') + (a.top.length ? '  ' + a.top.map((x) => x[0] + ' ' + mb(x[1])).join(' · ') : '')));
@@ -191,4 +231,4 @@ function appLog(dir, sent, sentAt) {
     out.push('the last 25 lines:'); last.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
     return out.join('\n') + '\n\n';
 }
-module.exports = { MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };
+module.exports = { smapsSummary, MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };
