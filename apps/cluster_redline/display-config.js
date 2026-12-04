@@ -112,7 +112,13 @@ function partsFor(display,cfg){
  const keys=display==='hud'?['RpmGauge','Gear'].concat(cfg.hudAlertStyle==='circle'?[]:['Alert'],['AuxLeft','AuxRight','RpmValue','Mark']):['RpmGauge','Gear','Alert','AuxLeft','AuxRight','RpmValue','MarkTop','MarkBottom'];
  return keys.map(key=>({key,label:display==='hud'&&key==='Gear'&&cfg.hudAlertStyle==='circle'?'Gear + circle alert':PART_LABELS[PARTS.indexOf(key)]}));
 }
+// (1.5.31, probe-14: 1 % of the CPU) a text read once (a copy given each time: callers may change it)
+const AUX_MEMO=new Map();
 function auxConfig(value){
+ if(typeof value==='string'){let m=AUX_MEMO.get(value);if(!m){m=auxConfigOf(value);if(AUX_MEMO.size>32)AUX_MEMO.clear();AUX_MEMO.set(value,m);}return {mode:m.mode,items:m.items.slice()};}
+ return auxConfigOf(value);
+}
+function auxConfigOf(value){
  let v=value;try{if(typeof v==='string')v=JSON.parse(v);}catch(e){v=null;}
  if(!v||!['gauges','values','off'].includes(v.mode)||!Array.isArray(v.items))return {mode:'gauges',items:['boost','torque']};
  const items=v.items.filter((x,i,a)=>METRICS.includes(x)&&a.indexOf(x)===i&&(v.mode==='gauges'||!GAUGE_ONLY.includes(x))).slice(0,v.mode==='gauges'?2:4);
@@ -217,7 +223,14 @@ const screenOk=(v)=>v&&typeof v==='object'&&typeof v.design==='string'?{design:v
 // parsed object is only read here
 const MODE_PARSED={hud:{s:null,v:{}},cluster:{s:null,v:{}}};
 function savedSetup(cfg,d){const raw=cfg[d+'ModeSetup']||'{}',c=MODE_PARSED[d]||(MODE_PARSED[d]={s:null,v:{}});if(c.s!==raw){let v={};try{v=JSON.parse(raw)||{};}catch(e){v={};}c.s=raw;c.v=v&&typeof v==='object'?v:{};}return c.v;}
-function modeSetup(cfg,d){d=dispOf(d);const saved=savedSetup(cfg,d);
+// (1.5.31, probe-14: screenOk 12 % of the app's CPU and the garbage it made, as 1.5.30 copied each screen's layout at
+// every call) the whole setup kept per display while its text and the older rows are the same; it is shared, so a
+// caller that changes it takes modeSetupCopy()
+const MODE_BUILT={};
+function modeSetup(cfg,d){d=dispOf(d);const raw=cfg[d+'ModeSetup']||'{}',k=raw+'|'+cfg['sport'+capOf(d)+'Output']+'|'+cfg['all'+capOf(d)+'Output'],c=MODE_BUILT[d];
+ if(c&&c.k===k)return c.v;const v=buildModeSetup(cfg,d);MODE_BUILT[d]={k,v};return v;}
+function modeSetupCopy(cfg,d){return JSON.parse(JSON.stringify(modeSetup(cfg,d)));}
+function buildModeSetup(cfg,d){const saved=savedSetup(cfg,d);
  const out={};MODE_GROUPS.forEach(g=>{const v=saved[g]||{},ok=MODE_OUTS.concat(g==='other'?['comfort']:[]);out[g]={out:ok.includes(v.out)?v.out:legacyOut(cfg,d,g),screen:screenOk(v.screen)};});return out;}
 /** The group in force for a drive mode: 'other' set to follow Comfort gives Comfort's. */
 function modeEntry(cfg,d,mode){const all=modeSetup(cfg,d),g=groupOf(mode);return g==='other'&&all.other.out==='comfort'?Object.assign({group:'comfort'},all.comfort):Object.assign({group:g},all[g]);}
@@ -310,4 +323,4 @@ function faceVisible(cfg,d){if(cfg[d+'Design']&&cfg[d+'Design']!=='own')return !
 function faceRpmNeeded(cfg,d){return !cfg[d+'RpmGaugeHidden']||!cfg[d+'RpmValueHidden']||!cfg[d+'AlertHidden']&&(d!=='hud'||cfg.hudAlertStyle!=='circle'||!cfg.hudGearHidden)||visibleMetrics(cfg,d).includes('power');}
 // the last 10 runs (1.3.105): [{t: seconds, at: ms since 1970}], newest first
 function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.t==='number'&&r.t>0&&r.t<60&&typeof r.at==='number').slice(0,10):[];}
-module.exports={LANE_MODES,laneModesOf,laneGroup,lanesInMode,inChosenModes,alertSize,PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={modeSetupCopy,LANE_MODES,laneModesOf,laneGroup,lanesInMode,inChosenModes,alertSize,PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};

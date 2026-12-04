@@ -345,7 +345,8 @@ class SettingsPage{
   const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});
   all[e.hmi][e.page]={kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout};this.settings.set(pk,JSON.stringify(all));this.bcEdit=null;this.open='bc';this.choice=0;this.changed();return true;}
  // Drive-mode display (1.3.84): the setup as saved, every group written out (so the older rows no longer matter)
- modeSave(d,f){const all=D.modeSetup(this.config(),d);f(all);const out={};D.MODE_GROUPS.forEach(g=>{out[g]={out:all[g].out};if(all[g].screen)out[g].screen=all[g].screen;});this.settings.set(d+'ModeSetup',JSON.stringify(out));this.changed();}
+ modeSave(d,f){const all=D.modeSetupCopy(this.config(),d);f(all);   // (1.5.31) its own copy: f changes it
+ const out={};D.MODE_GROUPS.forEach(g=>{out[g]={out:all[g].out};if(all[g].screen)out[g].screen=all[g].screen;});this.settings.set(d+'ModeSetup',JSON.stringify(out));this.changed();}
  // a group's own screen: the common screen's settings kept aside, the group's (if any) put up to be edited with the BC
  // page's steps (design, auxiliary values, Position / size); done: kept for the group, the common screen put back
  modeEditKeys(d){return [d+'Design',d+'AuxConfig',d+'AlertStyle',d+'RlLayouts'].concat(this.bcLayoutKeys(d));}

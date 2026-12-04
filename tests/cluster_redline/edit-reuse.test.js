@@ -31,6 +31,6 @@ r=run(car,30,(x,s)=>{x.hudRlCarPicWidthScale=100+s*3;x.hudRlCarPicHeightScale=10
 // the drive-mode setup read once per text, the same answers, a new text read again
 {const D=require(root+'/display-config'),a={hudModeSetup:JSON.stringify({sport:{out:'bc'}})},b={hudModeSetup:JSON.stringify({sport:{out:'redline'}})};
  assert.strictEqual(D.modeSetup(a,'hud').sport.out,'bc');assert.strictEqual(D.modeSetup(a,'hud').sport.out,'bc');assert.strictEqual(D.modeSetup(b,'hud').sport.out,'redline');
- const s1=D.modeSetup({hudModeSetup:JSON.stringify({sport:{out:'redline',screen:{design:'own',layout:{hudRpmGaugeOffsetX:3}}}})},'hud');s1.sport.screen.layout.hudRpmGaugeOffsetX=99;
+ const s1=D.modeSetupCopy({hudModeSetup:JSON.stringify({sport:{out:'redline',screen:{design:'own',layout:{hudRpmGaugeOffsetX:3}}}})},'hud');s1.sport.screen.layout.hudRpmGaugeOffsetX=99;   // (1.5.31: shared; a copy to change)
  assert.strictEqual(D.modeSetup({hudModeSetup:JSON.stringify({sport:{out:'redline',screen:{design:'own',layout:{hudRpmGaugeOffsetX:3}}}})},'hud').sport.screen.layout.hudRpmGaugeOffsetX,3,'a caller changing it changes no other');}
 console.log('PASS: moving / resizing items and the animation reuse their memory (the same pictures as drawn afresh)');
