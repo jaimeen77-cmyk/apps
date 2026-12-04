@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.32 (the turn signal drawn on its own beat)
+
+- probe-15 (1.5.31): the CPU steadier (`screenOk` gone, the collector 6.9 %), but the user still saw the HUD turn signal
+  stutter. The app works out the flash itself (on 335 ms of a 638 ms cycle) and the background app drew it on its own
+  20-a-second beat, so each on and off came up to 50 ms late, unevenly, and later still when the CPU was busy.
+- The next frame is now moved up to the flash's next on / off (and to each third of the cycle for the <<< >>> style), so
+  the HUD shows the change as it happens (`TurnSignal.nextIn`). While a signal is on that is a few more frames a second.
+- Test: `turn-edge` (new).
+
 ## HUD RED LINE PRO 1.5.31 (the drive-mode setup built once, not at every call)
 
 - probe-14 (1.5.30): `screenOk` took 12 % of the app's CPU and the garbage collector 8.8 %: 1.5.30 copied every screen's

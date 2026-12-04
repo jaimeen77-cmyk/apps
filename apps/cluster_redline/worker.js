@@ -692,7 +692,11 @@ function start(ctx) {
                 });
             }
         } catch (e) { controller.hide(); reportError('worker', e.message || e); }
-        if (!stopped) timer = setTimeout(tick, Math.max(15, 1000 / config.frameRate - (mono() - at)));
+        // (1.5.32, the user: the HUD turn signal stutters) the next frame moved up to the flash's next on / off (and the
+        // <<< >>> steps), so it is drawn at that moment and not up to 50 ms late on the app's own beat
+        if (!stopped) { let wait = Math.max(15, 1000 / config.frameRate - (mono() - at));
+            try { const e = turnSignal.nextIn(mono(), config.hudTurnStyle === 'chevron3'); if (e !== null && e + 2 < wait) wait = Math.max(1, e + 2); } catch (e) {}
+            timer = setTimeout(tick, wait); }
     }
     if (ctx.app && ctx.app.once) ctx.app.once('shutdown', stop);
     process.once('exit', stop);
