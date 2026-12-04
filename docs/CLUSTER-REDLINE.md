@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.24 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.25 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.12**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.24** at the top right means it is done.
+4. Open the app: **v1.5.25** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -750,6 +750,21 @@ When they overlap:
 - While the **parking radar** shows, every HUD part over its place is hidden.
 - With **HUD · give way to ACC** on and the ACC showing, the headway, lane picture, traffic light, weather and 0-100 over the stock ACC area are hidden.
 - During a **greeting**, the greeting has the HUD and the cluster.
+
+### Choosing the looks (1.5.25)
+
+Except the distance steps (on by default), each starts with today's look; change only the ones you want. Favourites and driver profiles keep them.
+
+| Feature | Where | Looks |
+|---|---|---|
+| Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left) |
+| Navigation distance steps | Navigation display → colours → Distance steps | **On** (the default: ten steps on the left of every arrow style, lit from the bottom within 600 m) / Off |
+| Parking radar | Parking radar screen → Nearest glow | Off / On (the nearest sector glows in its colour) |
+| Weather | Weather screen → Style · Temperature size | Box / **Text only** (white words; the temperature blue at 5 °C and under, red at 30 °C and over, white between; centred) · Same size / Larger |
+| Traffic light | Traffic light screen → Style | Black frame / **White frame** |
+| Blind spot | HUD turn signals screen → Blind spot colour | Blue / **White** (our car and the lane). The other car small while amber, as large as ours once red |
+| Lead-car headway | Headway screen → Usual colour | Blue / **White** (amber and red as before) |
+| Lane picture | Lane lines screen → Car colour | Grey / **White** (flat white cars, no grid, a ring round the car beside us) |
 
 ---
 

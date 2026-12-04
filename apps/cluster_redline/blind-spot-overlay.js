@@ -7,7 +7,7 @@
 const D=require('./display-config');
 const AMBER='#ff9a1f',RED='#ff2b3a',W=60,H=64;
 // our car and the lane line keep the reference picture's blue; only the other car and the waves take the warning colour
-const OURS='#4cc6f2',LANE='#3f8fc4';
+const OURS='#4cc6f2',LANE='#3f8fc4',WHITE='#f2f5f9',WHITE_LANE='#cfd6df';
 // (black is see-through on the HUD: the windows are drawn black so they read as glass)
 const GLASS='#05070b';
 /** Where a side's sign goes: its own place and size (display-config blindRect), apart from the turn arrows. */
@@ -32,15 +32,18 @@ function car(cv,cx,top,s,color){
  cv.fill(at(MIRROR),color);cv.fill(at(MIRROR.map(([x,y])=>[-x,y])),color);
  cv.fill(at(GLASS_BAND),GLASS);cv.fill(at(ROOF),color);cv.fill(at(SUNROOF),GLASS);
 }
-function paint(cv,w,h,side,color){
+function paint(cv,w,h,side,color,white){
  const k=Math.min(w/W,h/H),right=side==='right',X=x=>(right?x:W-x)*k;
- car(cv,X(17),2*k,0.56*k,OURS);                                          // ours, large (25 x 54)
- for(let y=2;y<H;y+=12)cv.roundRect(X(right?35:37),y*k,2*k,7*k,1*k,LANE);  // the lane line, dashed
- car(cv,X(48.5),32*k,0.31*k,color);                                       // the other car, smaller, its nose just below our middle
- const cx=X(30.5),cy=24*k;
+ // (1.5.25, the user) ours and the lane white or blue (Blind spot colour); the other car small behind while it is only
+ // there (amber), as large as ours beside us once it is a warning (red)
+ const red=color===RED,ours=white?WHITE:OURS,lane=white?WHITE_LANE:LANE;
+ car(cv,X(14),4*k,0.42*k,ours);                                           // ours (18.5 x 40)
+ for(let y=2;y<H;y+=12)cv.roundRect(X(right?30:32),y*k,2*k,7*k,1*k,lane);  // the lane line, dashed
+ if(red)car(cv,X(46),22*k,0.42*k,color);else car(cv,X(45),34*k,0.29*k,color);
+ const cx=X(31),cy=(red?18:26)*k;
  [4,7.5,11].forEach(r=>cv.arc(cx,cy,(r-1.1)*k,(r+1.1)*k,right?100:215,right?145:260,color));
 }
-function draw(w,h,side,color){const {Canvas}=require('./kit/canvas');const cv=new Canvas(w,h);cv.clear([0,0,0,0]);paint(cv,w,h,side,color);return cv;}
+function draw(w,h,side,color,white){const {Canvas}=require('./kit/canvas');const cv=new Canvas(w,h);cv.clear([0,0,0,0]);paint(cv,w,h,side,color,white);return cv;}
 class BlindSpotOverlay{
  constructor(client){this.client=client;this.layers={left:null,right:null};}
  // state: { left, right } 0 nothing / 1 a car there / 2 warning; dir: the turn signal; preview: both shown.
@@ -49,10 +52,10 @@ class BlindSpotOverlay{
    const s=preview?1:state?state[side]:0,warn=s===2||s===1&&(dir===side||dir==='both');
    const hidden=!preview&&(cfg.hudTurnBlindHidden||cfg[(side==='left'?'hudTurnBlindLeft':'hudTurnBlindRight')+'Hidden']);
    if(!s||hidden){this.hide(side);return;}
-   const g=rect(cfg,side),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},color=warn?'red':'amber';let l=this.layers[side];
+   const g=rect(cfg,side),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h},color=(warn?'red':'amber')+(cfg.hudTurnBlindColor==='white'?'/white':'');let l=this.layers[side];
    if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layers[side]=null;}
    if(!l){const ref=this.client.image({target:'hud',klass:'overlay',z:12,x:g.x,y:g.y,w:g.w,h:g.h,iw:r.w,ih:r.h,visible:false});if(!ref)return;l=this.layers[side]={ref,x:g.x,y:g.y,dw:g.w,dh:g.h,w:r.w,h:r.h,color:null,visible:false};}
-   if(l.color!==color){const cv=draw(r.w,r.h,side,color==='red'?RED:AMBER);this.client.pixels(l.ref,null,Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength));l.color=color;}
+   if(l.color!==color){const cv=draw(r.w,r.h,side,/^red/.test(color)?RED:AMBER,/white$/.test(color));this.client.pixels(l.ref,null,Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength));l.color=color;}
    if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
    if(!l.visible){this.client.set(l.ref,{visible:true});l.visible=true;}
   });

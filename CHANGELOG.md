@@ -2,6 +2,31 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.25 (seven looks from the user's pictures)
+
+The user sent reference pictures and picked each look (2026-12-04); every one is an option, today's look by default,
+kept in favourites and driver profiles.
+- **Glow navigation arrows** (`nav-glow.js`, Navigation display → colours → Arrow style): a white arrow glowing in the
+  arrow colour, ten distance steps on the left (lit within 600 m), the distance in large figures; straight, turns, slight,
+  sharp, U-turn, lane change, merge, highway exit, roundabout (its exit number) and arrival.
+- **Parking radar, nearest glow**: the nearest sector glows in its colour.
+- **Weather, text only**: no box, white words, the temperature blue at 5 °C and under, red at 30 °C and over, white
+  between, centred; the temperature the same size or larger.
+- **Traffic light, white frame** (the user's picture): a light pill with a white rim, black lamps, only the lit one coloured.
+- **Blind spot colour** white or blue; the other car now small while amber and as large as ours once red (both colours).
+- **Headway, usual colour** white (amber and red as before).
+- **Lane picture, white cars** (the user's picture): flat white cars, no grid, a slightly lighter road, rings round the car
+  beside us.
+- **Distance steps on every arrow style** (Navigation display → colours → Distance steps, **on by default**): the Glow
+  style's ten steps on the left of the 3D and Drawn arrows too; the arrow and distance move right and are 6 % smaller to
+  make room (the part keeps its place and size). Off hides them in every style, Glow included.
+- **Glow highway exit** as the user's sheet: the road on a white arrow with its head, the exit filled in the arrow colour
+  branching from its foot and leaning right.
+- **Glow laid out as the other styles**: the arrow in the same box, the highway label ("Highway exit") above the distance,
+  the distance from the same place and height (its unit smaller, as the user's sheet).
+- Cost (PC): Glow 0.8-1.8 ms a picture, drawn only when the distance or turn changes; the others the same or less; no
+  larger pictures.
+- Tests: `hud-looks` (new), `blind-spot` (the new sizes).
 ## HUD RED LINE PRO 1.5.24 (the rear and side parking sectors red earlier)
 
 - The user: the rear red from 60 cm too (was 40), and the sides from 50 cm (was 40). Orange and green stay where they

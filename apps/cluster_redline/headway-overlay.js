@@ -6,13 +6,14 @@
 // whatever the HUD shows; nothing else gives way. Placed by display-config headwayRect (between the turn arrows, under
 // the RPM face, by default; HUD tab → Lead-car headway → Position / size). Redrawn only when what it shows changes.
 const W=112,H=60;
-const COLORS={red:'#ff2b3a',amber:'#ff9a1f',ok:'#3ec8f5'},DIST='#a9c4e6',CLOSE='#f5a742',AWAY='#a9c4e6';
+const COLORS={red:'#ff2b3a',amber:'#ff9a1f',ok:'#3ec8f5'},WHITE='#f4f7fb',DIST='#a9c4e6',CLOSE='#f5a742',AWAY='#a9c4e6';
 const fmtClosing=(k)=>{const r=Math.round(k);return (r>0?'+':r<0?'-':'')+Math.abs(r)+' km/h';};
 /** What the badge shows: { big (with its unit), dist, closing, color } (mode: 'simple' or 'detail'). */
 function content(v,mode) {
     // the car ahead pulling away (lead-departure.js, 1.3.87): 'Moving off' in green, the distance under it
     if(v.go)return {big:require('./strings').tr('Moving off'),dist:Math.round(v.gap||0)+' m',closing:null,color:'#3ddc6a'};
-    const color=COLORS[v.level]||COLORS.ok,gap=Math.round(v.gap)+' m';
+    // (1.5.25, the user) Usual colour white: the safe step white, amber and red as before
+    const color=v.level!=='red'&&v.level!=='amber'&&v.white?WHITE:COLORS[v.level]||COLORS.ok,gap=Math.round(v.gap)+' m';
     const closing=mode==='detail'&&v.closing!==null&&Math.abs(v.closing)>=0.5?fmtClosing(v.closing):null;
     // below 12 km/h there is no time gap: the distance takes the big place
     return v.headway!==null?{big:v.headway.toFixed(1)+'s',dist:gap,closing,color}:{big:gap,dist:null,closing,color};
@@ -24,7 +25,7 @@ const RGB={red:[255,52,58],amber:[255,154,31],ok:[62,200,245]};
 function paint(cv,v,mode) {
     const c=content(v,mode),col=c.color,rgb=v.go?[61,220,106]:RGB[v.level]||RGB.ok;
     // (1.3.80) the icon cut from the user's reference picture, its glow included (hud-art.js)
-    const art=require('./hud-art'),name=v.level==='red'?'red':v.level==='amber'?'amber':'ok',sz=art.size(name),iw=34,ih=iw*sz.h/sz.w;art.paint(cv,name,0,35-ih,iw,ih,v.go?{tint:'#3ddc6a'}:undefined);
+    const art=require('./hud-art'),name=v.level==='red'?'red':v.level==='amber'?'amber':'ok',sz=art.size(name),iw=34,ih=iw*sz.h/sz.w;art.paint(cv,name,0,35-ih,iw,ih,v.go?{tint:'#3ddc6a'}:name==='ok'&&v.white?{tint:'#ffffff'}:undefined);
     if(v.level==='red')[36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,col));
     // (1.3.92) the thin figures' atlas holds digits and units only: a word ("Moving off") goes in the bold face, which
     // has every letter (the English edition drew "Mig"); Korean picks its Hangul atlas either way
@@ -45,7 +46,7 @@ class HeadwayOverlay {
     constructor(client){this.client=client;this.layer=null;}
     // value: lead-vehicle read() or null; mode: 'simple' / 'detail'; preview: the sample, whatever the car says
     tick(value,cfg,mode,preview) {
-        const v=preview?SAMPLE:value;
+        const v0=preview?SAMPLE:value,v=v0&&cfg.hudHeadwayColor==='white'?Object.assign({},v0,{white:true}):v0;   // (1.5.25) Usual colour
         if(!v||(cfg.hudHeadwayHidden&&!preview)){this.hide();return false;}
         const g=require('./display-config').headwayRect(cfg),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h};let l=this.layer;
         if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}
