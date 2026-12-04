@@ -69,14 +69,33 @@ function frameOf(display,g,stage,now,speed){
  }else m.fade=null;
  return out;
 }
-function reset(){Object.keys(shown).forEach(k=>delete shown[k]);}
+function reset(){Object.keys(shown).forEach(k=>delete shown[k]);sizeSeen.clear();}
 // One frame as RGBA at w x h (bilinear), its edges fading out into the dark cluster.
-const scaledCache=new Map();
+// (1.5.30, the user: the app closed while resizing the animation; 53 MB allocated for 30 steps on a PC) the scaled frames
+// and the in-betweens share one cache kept under CACHE_BYTES, the least recently used size going first (before: six
+// sizes each, whatever their size: up to ~88 MB for an enlarged picture, all made again at each step of a resize).
+const CACHE_BYTES=12*1048576,frameCache=new Map();let cacheBytes=0;
+function listOf(kind,key){const k=kind+key;let e=frameCache.get(k);if(e){frameCache.delete(k);frameCache.set(k,e);return e;}e={list:[],bytes:0};frameCache.set(k,e);return e;}
+function keep(e,i,px){e.list[i]=px;e.bytes+=px.length;cacheBytes+=px.length;
+ for(const [k,o] of frameCache){if(cacheBytes<=CACHE_BYTES)break;if(o===e)continue;frameCache.delete(k);cacheBytes-=o.bytes;}
+ return px;}
+// (1.5.30) while a display's picture size is changing (a resize in Position / size), its frames are not kept: each is
+// drawn into one buffer kept for that display (cut to the size), so a resize allocates nothing new for them; once the
+// size has stayed for STEADY_MS, frames are kept again
+const STEADY_MS=1000,sizeSeen=new Map(),scratch={};
+// a size is steady once drawn for STEADY_MS without a pause of more than a second, or when this display drew no
+// other size just before it
+function steady(set,w,h){const k=(set||'cluster')+'|'+w+'x'+h,now=Date.now();let s=sizeSeen.get(k);
+ if(!s||now-s.last>1000){s={first:now,last:now};sizeSeen.set(k,s);if(sizeSeen.size>16)for(const [kk,o] of sizeSeen)if(now-o.last>5000)sizeSeen.delete(kk);}
+ s.last=now;if(now-s.first>=STEADY_MS)return true;
+ // new: a resize only when this display drew another size just before (a size seen for the first time alone is steady)
+ const pre=(set||'cluster')+'|';for(const [kk,o] of sizeSeen)if(kk!==k&&kk.indexOf(pre)===0&&now-o.last<=2000&&o.first<s.first)return false;return true;}
+function scratchOf(set,n){const k=set||'cluster';let b=scratch[k];if(!b||b.length<n)b=scratch[k]=new Uint8ClampedArray(Math.ceil(n*4/3));return b.subarray(0,n);}
 function rgba(f,w,h){
- const key=(f.set||'cluster')+'|'+f.state+'|'+(f.mirror?1:0)+'|'+w+'|'+h;let list=scaledCache.get(key);
- if(!list){if(scaledCache.size>=6)scaledCache.clear();list=[];scaledCache.set(key,list);}   // (a fade on each display: 4)
- if(list[f.i])return list[f.i];
- const D=frames(f.set),sw=D.W,sh=D.H,src=D.states[f.state]||D.states.cruise,off=(D.states[f.state]?f.i:0)*sw*sh,pal=D.pal,out=new Uint8ClampedArray(w*h*4);
+ const st=steady(f.set,w,h),key=(f.set||'cluster')+'|'+f.state+'|'+(f.mirror?1:0)+'|'+w+'|'+h,had=frameCache.get('S|'+key);
+ if(had&&had.list[f.i])return listOf('S|',key).list[f.i];
+ const e=st?listOf('S|',key):null;
+ const D=frames(f.set),sw=D.W,sh=D.H,src=D.states[f.state]||D.states.cruise,off=(D.states[f.state]?f.i:0)*sw*sh,pal=D.pal,out=st?new Uint8ClampedArray(w*h*4):scratchOf(f.set,w*h*4);
  const fade=Math.max(1,Math.round(Math.min(w,h)*0.14)),hud=f.set==='hud';
  for(let y=0;y<h;y++){
   const fy=Math.max(0,Math.min(sh-1,(y+0.5)*sh/h-0.5)),y0=Math.floor(fy),y1=Math.min(sh-1,y0+1),ty=fy-y0;
@@ -92,19 +111,18 @@ function rgba(f,w,h){
    out[p+3]=al;
   }
  }
- return (list[f.i]=out);
+ return e?keep(e,f.i,out):out;
 }
 // Frame f half and half with the next one (f.next), as RGBA at w x h; kept like the frames (one in-between per frame).
-const halfCache=new Map();
 function between(f,w,h){
  const a=rgba(f,w,h);if(f.next===undefined)return a;
- const key=(f.set||'cluster')+'|'+f.state+'|'+(f.mirror?1:0)+'|'+w+'|'+h;let list=halfCache.get(key);
- if(!list){if(halfCache.size>=6)halfCache.clear();list=[];halfCache.set(key,list);}
+ if(!steady(f.set,w,h))return a;   // (1.5.30) resizing: no in-between
+ const key=(f.set||'cluster')+'|'+f.state+'|'+(f.mirror?1:0)+'|'+w+'|'+h,e=listOf('H|',key),list=e.list;
  if(list[f.i])return list[f.i];
  const b=rgba({state:f.state,mirror:f.mirror,i:f.next,set:f.set},w,h),mix=new Uint8ClampedArray(a.length);
  for(let p=0;p<a.length;p+=4){const wa=a[p+3],wb=b[p+3],al=wa+wb;if(!al)continue;
   mix[p]=(a[p]*wa+b[p]*wb)/al;mix[p+1]=(a[p+1]*wa+b[p+1]*wb)/al;mix[p+2]=(a[p+2]*wa+b[p+2]*wb)/al;mix[p+3]=al/2;}
- return (list[f.i]=mix);
+ return keep(e,f.i,mix);
 }
 // Draws frame f into r (a kit Canvas, or anything with blit) at x, y (pixels), w x h.
 function draw(r,f,x,y,w,h){
@@ -113,7 +131,9 @@ function draw(r,f,x,y,w,h){
  x=Math.round(x);y=Math.round(y);w=Math.round(w);h=Math.round(h);if(w<2||h<2)return;
  let px=between(f,w,h);
  // fading from the old picture: the two mixed (colour weighted by each one's cover, so edges stay soft)
- if(f.from&&f.t>0&&f.t<1){const a=rgba(f.from,w,h),b=px,t=f.t,mix=new Uint8ClampedArray(b.length);
+ // (1.5.30) into one buffer kept for it, not a new one each frame of the fade
+ const resizing=!steady(f.set,w,h);
+ if(f.from&&f.t>0&&f.t<1&&!resizing){const a=rgba(f.from,w,h),b=px,t=f.t,mix=fadeBuf=fadeBuf&&fadeBuf.length===b.length?fadeBuf:new Uint8ClampedArray(b.length);mix.fill(0);
   for(let p=0;p<b.length;p+=4){const wa=a[p+3]*(1-t),wb=b[p+3]*t,al=wa+wb;if(!al)continue;
    mix[p]=(a[p]*wa+b[p]*wb)/al;mix[p+1]=(a[p+1]*wa+b[p+1]*wb)/al;mix[p+2]=(a[p+2]*wa+b[p+2]*wb)/al;mix[p+3]=al;}
   px=mix;}
@@ -132,8 +152,11 @@ function draw(r,f,x,y,w,h){
  if(typeof r.image==='function'&&!r.d){let rec=null;try{rec=require('./kit/record');}catch(e){}
   if(rec&&typeof rec.setImage==='function'){const id=(IMAGE_ID+((w*131+h)&0xffff))>>>0,data=Buffer.from(px);
    rec.setImage(id,w,h,data);r.image(id,x,y,w,h);return;}}
- if(typeof r.blit==='function'){const {Canvas}=require('./kit/canvas'),c=new Canvas(w,h);c.d.set(px);r.blit(c,x,y);}
+ // (1.5.30) one canvas kept for it while the size stays
+ if(typeof r.blit==='function'){if(!blitCv||blitCv.w!==w||blitCv.h!==h){const {Canvas}=require('./kit/canvas');blitCv=new Canvas(w,h);}blitCv.d.set(px);r.blit(blitCv,x,y);}
 }
+let fadeBuf=null,blitCv=null;
 // pixel image ids for the recorder path (one per picture size)
 const IMAGE_ID=0x43A20000;
-module.exports={TH,TURN,want,look,pick,frameOf,reset,draw,frames,FPS,FADE_MS};
+function cacheStats(){return {bytes:cacheBytes,entries:frameCache.size,cap:CACHE_BYTES};}
+module.exports={TH,TURN,want,look,pick,frameOf,reset,draw,frames,FPS,FADE_MS,cacheStats};

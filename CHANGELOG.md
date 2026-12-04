@@ -2,6 +2,27 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.30 (moving / resizing items and the animation reuse their memory)
+
+- probe-11/12/13 (1.5.28's measurements): the app grew in its C memory (37 -> 60 MB, buffers 21 -> 49 MB) and closed at
+  211-223 MB right after the user resized the Animation layout's picture on the HUD and the cluster and pressed BC; it
+  also closes while moving or resizing items. Its CPU was not the cause (76 %, never stopped).
+- **A part's picture is taken from the pool by room** (`retained-scene.js`): a kept buffer as big or up to twice as big is
+  cut to the size asked (a view on the same memory), a new one is made a third taller so the next steps of a growing
+  resize fit in it, and the old picture goes back to the pool before the new one is taken (a move reuses its own).
+- **The animation's frames** (`car-meter.js`): the scaled frames and the in-betweens share one cache under 12 MB, the least
+  recently used size going first (before: six sizes each whatever their size, up to ~88 MB for an enlarged picture); while
+  a display's picture size is changing its frames are drawn into one kept buffer and not cached (no in-between or fade
+  until the size has stayed a second); the fade and the blit reuse one buffer each.
+- On a PC (allocated for the whole run): animation resize 30 steps 52.8 -> 13.2 MB; own design gauge resize 50 steps
+  16.7 -> 2.6 MB; Redline layout gauge / gear resize 50 steps 8.8 -> 2.6 MB; moves 0.2-0.9 MB as before. The pictures are
+  the same as drawn afresh (checked pixel for pixel).
+- **The drive-mode setup read once per text** (`display-config.js` `modeSetup`, 6 % of the app's CPU in probe-11).
+- **A collection every minute with the settings screen open too** (the JS heap held 74 MB for 31 used).
+- **The heap profile on Node 8**: `getSamplingProfile` is missing there (probe-11); `stopSampling` gives it, then sampling
+  starts again.
+- Tests: `edit-reuse`, `profile-node8` (new); `alloc-watch`.
+
 ## HUD RED LINE PRO 1.5.29 (the headway in the lane lines' drive modes; a larger turn lamp on the white car)
 
 - The user: the **Drive modes shown in** row of the lane lines (Sport / Comfort / Eco / Adaptive, 1.5.22) now applies to

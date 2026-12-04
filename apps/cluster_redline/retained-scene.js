@@ -24,22 +24,34 @@ function blend(dst,tile,r,clip){
 // allocates again, memory-reuse.test.js); a picture up to half of it is kept. trimAll()
 // empties every scene's pool when the head unit runs short of memory (alloc-watch.js pressure).
 const POOL_BYTES=12*1048576,SCENES=new Set();
+// a picture's room: the bytes of the buffer it was cut from (cut() keeps it)
+function roomOf(c){return c.room||c.d.length;}
+// the picture c's memory as a w x h picture (c itself when it is that size already)
+function cut(c,w,h){if(c.w===w&&c.h===h)return c;const room=roomOf(c),v=Object.create(Object.getPrototypeOf(c));v.w=w;v.h=h;v.d=new Uint8Array(c.d.buffer,c.d.byteOffset,w*h*4);v.room=room;return v;}
 class RetainedScene{
- constructor(){SCENES.add(this);this.nodes=new Map();this.surface=null;this.metrics={paints:0,hits:0,composites:0,clearedPixels:0,reused:0};this.pool=new Map();this.poolBytes=0;}
- take(w,h){const k=w+'x'+h,a=this.pool.get(k);if(a&&a.length){const c=a.pop();if(!a.length)this.pool.delete(k);this.poolBytes-=c.d.length;this.metrics.reused++;return c;}return new Canvas(w,h);}
- give(c){if(!c||!c.d||c.d.length>POOL_BYTES/2)return;
-  // over the cap: the oldest sizes go first (a Map keeps the order they came in)
-  while(this.poolBytes+c.d.length>POOL_BYTES&&this.pool.size){const k=this.pool.keys().next().value,a=this.pool.get(k),o=a.shift();this.poolBytes-=o.d.length;if(!a.length)this.pool.delete(k);}
-  const k=c.w+'x'+c.h,a=this.pool.get(k)||[];if(!a.length)this.pool.set(k,a);a.push(c);this.poolBytes+=c.d.length;}
+ constructor(){SCENES.add(this);this.nodes=new Map();this.surface=null;this.metrics={paints:0,hits:0,composites:0,clearedPixels:0,reused:0};this.pool=[];this.poolBytes=0;}
+ // (1.5.30, the user: the app closed while moving or resizing items, and resizing the animation) a picture is taken from
+ // the pool by room, not by its exact size: a kept buffer as big or up to twice as big is cut to the size asked (a view
+ // on the same memory, nothing allocated), so each step of a resize no longer allocates new pictures and drops the old.
+ take(w,h){const need=w*h*4;let best=-1,bc=Infinity;
+  for(let i=0;i<this.pool.length;i++){const c=this.pool[i],cap=roomOf(c);if(cap>=need&&cap<=need*2+65536&&cap<bc){bc=cap;best=i;if(cap===need)break;}}
+  // none fits: made with room to grow (a third taller), so the next steps of a growing resize fit in it
+  if(best<0)return need>=65536?cut(new Canvas(w,Math.ceil(h*4/3)+1),w,h):new Canvas(w,h);
+  const c=this.pool.splice(best,1)[0];this.poolBytes-=bc;this.metrics.reused++;return cut(c,w,h);}
+ give(c){if(!c||!c.d)return;const cap=roomOf(c);if(cap>POOL_BYTES/2)return;
+  // over the cap: the oldest go first
+  while(this.poolBytes+cap>POOL_BYTES&&this.pool.length){const o=this.pool.shift();this.poolBytes-=roomOf(o);}
+  this.pool.push(c);this.poolBytes+=cap;}
  begin(w,h){if(!this.surface||this.surface.w!==w||this.surface.h!==h){this.nodes.clear();this.surface=new Canvas(w,h);}this.order=[];this.changed=[];this.seen=new Set();}
  add(id,key,b,paint,project){
   const rawBounds=project.type==='scaled'?{x:b.x,y:b.y,w:Math.ceil(b.w),h:Math.ceil(b.h)}:bounds(b),geometry=JSON.stringify([rawBounds,project]),old=this.nodes.get(id),changed=!old||old.key!==key||old.geometry!==geometry;
   let node=old;
   if(changed){
-   let image=old&&same(old.rawBounds,rawBounds)?old.image:this.take(rawBounds.w,rawBounds.h);if(old&&image!==old.image)this.give(old.image);
+   // (1.5.30) the old picture back to the pool first, so a move (same size) or a small resize takes its own memory again
+   let image;if(old&&same(old.rawBounds,rawBounds))image=old.image;else{if(old)this.give(old.image);image=this.take(rawBounds.w,rawBounds.h);}
    if(!old||old.key!==key||!same(old.rawBounds,rawBounds)){image.clear([0,0,0,0]);paint(translated(image,-rawBounds.x,-rawBounds.y),image,rawBounds);this.metrics.paints++;}else this.metrics.hits++;
    const region=project.region(rawBounds),r=intersection(region,{x:0,y:0,w:this.surface.w,h:this.surface.h})||{x:0,y:0,w:0,h:0};
-   const tile=old&&old.tile.w===r.w&&old.tile.h===r.h?old.tile:this.take(r.w,r.h);if(old&&tile!==old.tile)this.give(old.tile);tile.clear([0,0,0,0]);
+   let tile;if(old&&old.tile.w===r.w&&old.tile.h===r.h)tile=old.tile;else{if(old)this.give(old.tile);tile=this.take(r.w,r.h);}tile.clear([0,0,0,0]);
    let columns,rows;
    if(old&&old.geometry===geometry){columns=old.columns;rows=old.rows;}
    else{
@@ -95,7 +107,7 @@ class RetainedScene{
  reset(){this.nodes.forEach(n=>{this.give(n.image);this.give(n.tile);});this.nodes.clear();if(this.surface)this.surface.d.fill(0);}
 }
 /** Every scene's pool emptied; returns the bytes let go. */
-function trimAll(){let n=0;SCENES.forEach(s=>{n+=s.poolBytes;s.pool.clear();s.poolBytes=0;});return n;}
+function trimAll(){let n=0;SCENES.forEach(s=>{n+=s.poolBytes;s.pool.length=0;s.poolBytes=0;});return n;}
 /** The scenes there are (alloc-watch kept()). */
 function scenes(){return Array.from(SCENES);}
 module.exports={RetainedScene,trimAll,scenes,POOL_BYTES};

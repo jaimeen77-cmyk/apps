@@ -211,9 +211,13 @@ function legacyOut(cfg,d,g){const s=cfg['sport'+capOf(d)+'Output'],a=cfg['all'+c
  if(g==='sport')return s==='bc'?'bc':a==='redline'||s==='redline'?'redline':a==='bc'?'bc':'stock';
  if(g==='other')return 'comfort';
  return a==='redline'||a==='nosport'?'redline':a==='bc'?'bc':'stock';}
-const screenOk=(v)=>v&&typeof v==='object'&&typeof v.design==='string'?{design:v.design,aux:typeof v.aux==='string'?v.aux:undefined,alert:typeof v.alert==='string'?v.alert:undefined,layout:v.layout&&typeof v.layout==='object'?v.layout:{}}:null;
+const screenOk=(v)=>v&&typeof v==='object'&&typeof v.design==='string'?{design:v.design,aux:typeof v.aux==='string'?v.aux:undefined,alert:typeof v.alert==='string'?v.alert:undefined,layout:v.layout&&typeof v.layout==='object'?Object.assign({},v.layout):{}}:null;
 /** Every group's {out, screen} for a display ('hud' / 'cluster'), from the saved setup, else from the older rows. */
-function modeSetup(cfg,d){d=dispOf(d);let saved={};try{saved=JSON.parse(cfg[d+'ModeSetup']||'{}')||{};}catch(e){saved={};}
+// (1.5.30, probe-11: 6 % of the app's CPU) the saved setup read once per text, not at each call (many a frame); the
+// parsed object is only read here
+const MODE_PARSED={hud:{s:null,v:{}},cluster:{s:null,v:{}}};
+function savedSetup(cfg,d){const raw=cfg[d+'ModeSetup']||'{}',c=MODE_PARSED[d]||(MODE_PARSED[d]={s:null,v:{}});if(c.s!==raw){let v={};try{v=JSON.parse(raw)||{};}catch(e){v={};}c.s=raw;c.v=v&&typeof v==='object'?v:{};}return c.v;}
+function modeSetup(cfg,d){d=dispOf(d);const saved=savedSetup(cfg,d);
  const out={};MODE_GROUPS.forEach(g=>{const v=saved[g]||{},ok=MODE_OUTS.concat(g==='other'?['comfort']:[]);out[g]={out:ok.includes(v.out)?v.out:legacyOut(cfg,d,g),screen:screenOk(v.screen)};});return out;}
 /** The group in force for a drive mode: 'other' set to follow Comfort gives Comfort's. */
 function modeEntry(cfg,d,mode){const all=modeSetup(cfg,d),g=groupOf(mode);return g==='other'&&all.other.out==='comfort'?Object.assign({group:'comfort'},all.comfort):Object.assign({group:g},all[g]);}

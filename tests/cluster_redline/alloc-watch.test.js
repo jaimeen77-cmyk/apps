@@ -48,7 +48,7 @@ const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.
 // minute while the app's screen is not open; the new space looked at every 0.2 s.
 {const RS=require(root+'/retained-scene');assert.strictEqual(RS.POOL_BYTES,12*1048576);const a=new RS.RetainedScene();
  a.give(new Base(500,500));assert.strictEqual(a.poolBytes,1e6);a.give(new Base(1600,1000));assert.strictEqual(a.poolBytes,1e6,'over half the pool: not kept');
- assert(RS.trimAll()>=1e6);assert.strictEqual(a.poolBytes,0);assert.strictEqual(a.pool.size,0);}
+ assert(RS.trimAll()>=1e6);assert.strictEqual(a.poolBytes,0);assert.strictEqual(a.pool.length,0);}
 {let calls=0,trimmed=0,mb=1400;const V8={setFlagsFromString(){}},VM={runInNewContext:()=>()=>{calls++;}},read=()=>'MemTotal: 1 kB\nMemAvailable: '+Math.round(mb*1024)+' kB\n',trim=()=>{trimmed++;};
  assert.strictEqual(aw.availableMb(read),1400);let t=2e9;
  assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false);t+=2000;mb=1300;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'100 MB less: not yet');
@@ -56,7 +56,7 @@ const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.
  t+=2000;mb=1100;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'not again within '+aw.TRIM_MS+' ms');
  t+=aw.TRIM_MS;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),true,'below '+aw.LOW_MB+' MB');assert.strictEqual(trimmed,2);
  t+=aw.TRIM_MS*3;mb=1400;aw.pressure(t,trim,read,V8,VM);t+=3000;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'plenty again');
- t+=10000;assert.strictEqual(aw.idle(t,true,V8,VM),false,'the screen open: no idle collection');assert.strictEqual(aw.idle(t,false,V8,VM),true);
+ t+=10000;assert.strictEqual(aw.idle(t,true,V8,VM),true,'1.5.30: the screen open too');assert.strictEqual(aw.idle(t+1,false,V8,VM),false,'not again so soon');
  assert.strictEqual(aw.idle(t+aw.IDLE_MS-1,false,V8,VM),false);assert.strictEqual(aw.idle(t+aw.IDLE_MS,false,V8,VM),true);
  assert.strictEqual(aw.availableMb(()=>'nothing'),null);const n=aw.count();assert(n.trims>=2);assert(n.gcs>=4,'a collection at each trim and idle: '+n.gcs);}
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');
