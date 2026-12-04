@@ -224,6 +224,7 @@ function rBlock(cv, i, max, redline, c, outline) {
     const q = [[x + sl, top], [x + w - g + sl, top], [x + w - g, bot], [x, bot]];
     if (outline) cv.polyline(q.concat([q[0]]), 1.6, c); else cv.quad(q, c);
 }
+const READ_GAP = 48;   // (1.5.34) between a readout's label and the widest value, about four characters
 function drawRamp(cv0, f, layer, h) {
     const cv = require('./rl-hud-draw').scaled(cv0, RK, 0, 0);
     const o = f.opts, d = f.d, cue = f.cue, BG = layer !== 'fg', fg = layer !== 'bg', max = f.max, want = wants(f);
@@ -276,10 +277,15 @@ function drawRamp(cv0, f, layer, h) {
         if (fg) bText(cv, txt, 57, 150, 34, 27, 7, 4.5, RC.text);
     }
     // readouts: label centred under 6, value right-aligned under 8, one row each
+    // (1.5.34, the user: the label and its number too far apart, about ten characters) text only: the labels right-aligned
+    // about four characters (READ_GAP) before the widest value, so each sits close to its number; the values stay in their
+    // column under 8. Gauge mode keeps the label centred under 6 over its row of blocks.
+    const valueW = cv.textWidth ? Math.max(0, ...[0, 1, 2, 3].map((i) => items[i] && !items[i].gauge ? cv.textWidth(String(items[i].value), 23, { font: 'bold' }) : 0)) : 60;
     if (fg) [0, 1, 2, 3].forEach((i) => {
         const it = items[i]; if (!it || !want('read' + 'ABCD'[i])) return;
         const bar = it.gauge && it.frac !== null && it.frac !== undefined, y = it.gauge ? 113 + i * 40 : 113 + i * 22;
-        fitLabel(cv, it.label.toUpperCase(), 400, y, 15, RC.text, 120, { align: 'center' });
+        if (it.gauge) fitLabel(cv, it.label.toUpperCase(), 400, y, 15, RC.text, 120, { align: 'center' });
+        else fitLabel(cv, it.label.toUpperCase(), 566 - valueW - READ_GAP, y, 15, RC.text, 150, { align: 'right' });
         cv.text(it.value, 566, y + 2, 23, it.tone && it.tone !== 'text' ? h.P[it.tone] : RC.text, { align: 'right', font: 'bold' });
         // gauge mode: a row of the ramp's slanted blocks under the row, yellow lit, outlined unlit
         if (bar) {
