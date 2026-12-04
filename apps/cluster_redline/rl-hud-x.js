@@ -114,7 +114,8 @@ function drawHexagon(cv,f,h){
   // gauge mode: one tall angled box each side, the value and a vertical stack of hex cells on its inner edge
   [[90,1],[998,-1]].forEach(([x,s],i)=>{const it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y0=150,y1=380;
    cv.polyline([[x,y0],[x+190*s,y0],[x+230*s,y0+30],[x+230*s,y1],[x+30*s,y1],[x,y1-30],[x,y0]],3,'#2a2f37');
-   readout(cv,it,x+20*s,y0+42,30,62,s>0?'left':'right');
+   // (1.5.34, the user) the name and the value next to the gauge: aligned to its side, clear of its scale numbers
+   readout(cv,it,x+132*s,y0+42,30,62,s>0?'right':'left');
    if(!gb(it))return;const t=isTemp(it),fm=v=>Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*10)/10),n=t?8:9,cx=x+196*s,base=t?y1-56:y1-24,lit=Math.round(clamp(it.frac,0,1)*n);
    const hex=(cy,r,col)=>{cv.quad([[cx-r,cy],[cx-r/2,cy-r*0.87],[cx+r/2,cy-r*0.87],[cx+r,cy]],col);cv.quad([[cx-r,cy],[cx+r,cy],[cx+r/2,cy+r*0.87],[cx-r/2,cy+r*0.87]],col);};
    // a temperature stands up as a thermometer: a big hex bulb at the bottom, the cells as its column
