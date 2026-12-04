@@ -45,7 +45,7 @@ function draw(state) {
         // Painters with drawSized() paint at the final HUD size (1:1 copy, no resampling).
         const paintNav=(id,base,value)=>{const r=D.navRect(state.config,id);if(under(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=base.drawSized?{W:iw,H:ih,draw:v=>base.drawSized(v,iw,ih)}:base;   // (1.4.15: drawn at iw x ih, stretched to r)
            if(cache){const key=require('./render-state').navKey(state,id);if(key)cache.navigation(id,key,painter,value,r);}else blitScaled(cv,painter.draw(value),r);};
-        if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle}));
+        if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle,steps:state.config.navSteps!=='off'}));
         // (1.4.6) Next turn taken out: not painted
         if(!state.config.hudLanesHidden&&state.navigation.lanes&&state.navigation.lanes.visible){
             paintNav('Lanes',lanes,Object.assign({},state.navigation.lanes,{color:state.config.navColor,arrowStyle:state.config.navArrowStyle}));

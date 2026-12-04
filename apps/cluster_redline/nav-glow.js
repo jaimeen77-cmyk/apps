@@ -30,7 +30,8 @@ const SHAPES = {
     uturn: () => [arrowShape([[68, 100], [68, 40], [68, 18], [32, 18], [32, 40], [32, 76]], 18, 17, 22)],
     lane: () => [arrowShape([[70, 100], [70, 74], [32, 44], [32, 14]], 18, 17, 22)],
     merge: () => [arrowShape([[42, 100], [42, 14]], 0, 17, 22), arrowShape([[64, 92], [64, 74], [82, 52]], 10, 10, 13, 6)],
-    exit: () => [{ shaft: [[40, 100], [40, 16]], w: 6, faint: true }, arrowShape([[46, 100], [46, 72], [86, 34]], 30, 17, 22)],
+    // the highway exit (the user's sheet): the road on, a thin white arrow; the exit, the lane to take, in the arrow colour
+    exit: () => [arrowShape([[34, 100], [34, 12]], 0, 14, 18, 9), Object.assign(arrowShape([[38, 100], [38, 74], [52, 52], [92, 44]], 22, 17, 22), { lit: true })],
 };
 // the maneuver (and a highway / fork branch) as a shape name, mirrored for the right
 function shapeOf(state) {
@@ -49,7 +50,12 @@ function shapeOf(state) {
 }
 // four passes: two soft glows and the arrow colour round the white arrow
 function glow(cv, shapes, col) {
-    [[20, col.concat([34])], [13, col.concat([70])], [7, col.concat([255])], [0, [255, 255, 255, 255]]].forEach(([ex, c]) => shapes.forEach((s) => {
+    const light = col.map((v) => Math.round(v + (255 - v) * 0.3)).concat([255]);
+    [[20, col.concat([34])], [13, col.concat([70])], [7, col.concat([255])], [0, [255, 255, 255, 255]]].forEach(([ex, c0]) => shapes.forEach((s) => {
+        // plain: a soft white glow only; lit: the arrow itself in the arrow colour
+        let c = c0;
+        if (s.plain) { if (ex === 13) return; c = ex === 20 ? [255, 255, 255, 30] : ex === 7 ? [255, 255, 255, 90] : c0; }
+        else if (s.lit && !ex) c = light;
         if (s.ring) { cv.arc(s.ring[0], s.ring[1], s.ring[2] - (11 + ex) / 2, s.ring[2] + (11 + ex) / 2, 0, 360, c); return; }
         cv.stroke(s.shaft, (s.w || 11) + ex, c);
         if (s.head) { cv.fill(s.head, c); if (ex) cv.stroke(s.head.concat([s.head[0]]), ex, c); }
@@ -77,12 +83,17 @@ function metres(text) {
     return { m: /^km$/i.test(u) ? n * 1000 : /^mi$/i.test(u) ? n * 1609 : /^ft$/i.test(u) ? n * 0.3048 : /^yd$/i.test(u) ? n * 0.9144 : n, num: m[1], unit: u };
 }
 const FAR = 600;   // the steps start to light inside 600 m
+/** The ten distance steps at x (a 9-unit column, y 22..100), lit from the bottom as the turn comes within FAR. */
+function steps(cv, d, col, x) {
+    if (typeof d === 'string' || d == null) d = metres(d);
+    const lit = d ? Math.max(1, Math.min(10, Math.round(10 * (1 - Math.min(1, d.m / FAR))))) : 0;
+    for (let i = 0; i < 10; i++) cv.roundRect(x, 93 - i * 9, 9, 7, 1.5, i < lit ? col.concat([255]) : [70, 76, 86, 200]);
+}
 /** Paint the Direction part's Glow style on cv (240 x 112 units). colour, ink: '#rrggbb'. False when the turn has no shape. */
 function paint(cv, state, colour, ink) {
     const [name, flip] = shapeOf(state); if (!name) return false;
     const col = rgb(colour), d = metres(state.distanceText);
-    const lit = d ? Math.max(1, Math.min(10, Math.round(10 * (1 - Math.min(1, d.m / FAR))))) : 0;
-    for (let i = 0; i < 10; i++) cv.roundRect(4, 93 - i * 9, 9, 7, 1.5, i < lit ? col.concat([255]) : [70, 76, 86, 200]);
+    if (state.steps !== false) steps(cv, d, col, 4);
     const box = { stroke: (p, w, c) => cv.stroke(p.map(([x, y]) => [x + 24, y + 2]), w, c), fill: (p, c) => cv.fill(p.map(([x, y]) => [x + 24, y + 2]), c),
         arc: (x, y, r0, r1, a0, a1, c) => cv.arc(x + 24, y + 2, r0, r1, a0, a1, c), circle: (x, y, r, c) => cv.circle(x + 24, y + 2, r, c),
         text: (t, x, y, s, c, o) => cv.text(t, x + 24, y + 2, s, c, o) };
@@ -90,7 +101,7 @@ function paint(cv, state, colour, ink) {
     else if (name === 'roundabout') roundabout(box, state.exitNumber, col, ink);
     else {
         const shapes = SHAPES[name]().map((s) => flip ? mirror(s) : s);
-        glow(box, shapes.filter((s) => !s.faint), col);
+        glow(box, shapes.filter((s) => !s.faint && s.plain), col); glow(box, shapes.filter((s) => !s.faint && !s.plain), col);
         shapes.filter((s) => s.faint).forEach((s) => { box.stroke(s.shaft, s.w + 6, [255, 255, 255, 40]); box.stroke(s.shaft, s.w, [230, 234, 240, 200]); });
     }
     if (d) {
@@ -104,4 +115,4 @@ function drawSized(state, w, h, colour, ink) {
     if (state && state.visible) paint(cv, state, colour, ink);
     return cv.canvas;
 }
-module.exports = { paint, drawSized, shapeOf, metres, W, H, FAR };
+module.exports = { paint, drawSized, shapeOf, metres, steps, rgb, W, H, FAR };

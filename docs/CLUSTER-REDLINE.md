@@ -753,11 +753,12 @@ When they overlap:
 
 ### Choosing the looks (1.5.25)
 
-Each starts with today's look; change only the ones you want. Favourites and driver profiles keep them.
+Except the distance steps (on by default), each starts with today's look; change only the ones you want. Favourites and driver profiles keep them.
 
 | Feature | Where | Looks |
 |---|---|---|
 | Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left) |
+| Navigation distance steps | Navigation display → colours → Distance steps | **On** (the default: ten steps on the left of every arrow style, lit from the bottom within 600 m) / Off |
 | Parking radar | Parking radar screen → Nearest glow | Off / On (the nearest sector glows in its colour) |
 | Weather | Weather screen → Style · Temperature size | Box / **Text only** (white words; the temperature blue at 5 °C and under, red at 30 °C and over, white between; centred) · Same size / Larger |
 | Traffic light | Traffic light screen → Style | Black frame / **White frame** |

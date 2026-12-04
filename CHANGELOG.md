@@ -17,6 +17,11 @@ kept in favourites and driver profiles.
 - **Headway, usual colour** white (amber and red as before).
 - **Lane picture, white cars** (the user's picture): flat white cars, no grid, a slightly lighter road, rings round the car
   beside us.
+- **Distance steps on every arrow style** (Navigation display → colours → Distance steps, **on by default**): the Glow
+  style's ten steps on the left of the 3D and Drawn arrows too; the arrow and distance move right and are 6 % smaller to
+  make room (the part keeps its place and size). Off hides them in every style, Glow included.
+- **Glow highway exit** as the user's sheet: the road on a white arrow with its head, the exit filled in the arrow colour
+  branching from its foot and leaning right.
 - Cost (PC): Glow 0.8-1.8 ms a picture, drawn only when the distance or turn changes; the others the same or less; no
   larger pictures.
 - Tests: `hud-looks` (new), `blind-spot` (the new sizes).

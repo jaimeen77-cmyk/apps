@@ -163,10 +163,15 @@ function arrow(cv,state,color,small){
 }
 // Paint at the final HUD size: the same 240x112 drawing through a scaled view,
 // so no resampled image loses thin strokes.
-function scaled(cv,s){return {art:(n,x,y,w,h,o)=>require('./hud-art').paint(cv,n,x*s,y*s,w*s,h*s,o),line:(a,b,c,d,w,col)=>cv.line(a*s,b*s,c*s,d*s,w*s,col),polyline:(p,w,c)=>cv.polyline(p.map(v=>[v[0]*s,v[1]*s]),w*s,c),
- quad:(p,c)=>cv.quad(p.map(v=>[v[0]*s,v[1]*s]),c),arc:(x,y,r0,r1,a0,a1,c,o)=>cv.arc(x*s,y*s,r0*s,r1*s,a0,a1,c,o),
- text:(t,x,y,size,c,o)=>cv.text(t,x*s,y*s,size*s,c,o),textWidth:(t,size,o)=>cv.textWidth(t,size*s,o)/s};}
+function scaled(cv,s,ox){ox=ox||0;const X=x=>ox+x*s;return {art:(n,x,y,w,h,o)=>require('./hud-art').paint(cv,n,X(x),y*s,w*s,h*s,o),line:(a,b,c,d,w,col)=>cv.line(X(a),b*s,X(c),d*s,w*s,col),polyline:(p,w,c)=>cv.polyline(p.map(v=>[X(v[0]),v[1]*s]),w*s,c),
+ quad:(p,c)=>cv.quad(p.map(v=>[X(v[0]),v[1]*s]),c),arc:(x,y,r0,r1,a0,a1,c,o)=>cv.arc(X(x),y*s,r0*s,r1*s,a0,a1,c,o),roundRect:(x,y,w,h,r,c)=>cv.roundRect(X(x),y*s,w*s,h*s,r*s,c),
+ text:(t,x,y,size,c,o)=>cv.text(t,X(x),y*s,size*s,c,o),textWidth:(t,size,o)=>cv.textWidth(t,size*s,o)/s};}
+// (1.5.25, the user) the distance steps of the Glow style beside the other styles too: the steps in a 14-unit column on
+// the left, the arrow and distance drawn as before in the rest (94 % of the size)
+const STEP_W=14,STEP_K=(W-STEP_W)/W;
 // (1.5.25) the Glow style (nav-glow.js) paints itself at the part's size
-function drawSized(state,w,h){if(state&&state.arrowStyle==='glow')return require('./nav-glow').drawSized(state,w,h,arrowColor(state),textColor(state));const s=(w||W)/W,cv=new Canvas(Math.max(1,Math.round(w||W)),Math.max(1,Math.round(h||H*s)));cv.clear([0,0,0,0]);draw(state,scaled(cv,s));return cv;}
+function drawSized(state,w,h){if(state&&state.arrowStyle==='glow')return require('./nav-glow').drawSized(state,w,h,arrowColor(state),textColor(state));const s=(w||W)/W,cv=new Canvas(Math.max(1,Math.round(w||W)),Math.max(1,Math.round(h||H*s)));cv.clear([0,0,0,0]);
+ if(state&&state.visible&&state.steps){const G=require('./nav-glow');G.steps(scaled(cv,s),state.distanceText,G.rgb(arrowColor(state)),2);draw(state,scaled(cv,s*STEP_K,STEP_W*s));}
+ else draw(state,scaled(cv,s));return cv;}
 const then={W:THEN_W,H:THEN_H,draw:drawThen,drawSized(state,w,h){const s=(w||THEN_W)/THEN_W,cv=new Canvas(Math.max(1,Math.round(w||THEN_W)),Math.max(1,Math.round(h||THEN_H*s)));cv.clear([0,0,0,0]);drawThen(state,scaled(cv,s));return cv;}};
 module.exports={draw,drawSized,then,W,H,highwayInfo,diagramKind,arrow};

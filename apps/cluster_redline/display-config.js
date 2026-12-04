@@ -95,7 +95,7 @@ Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoo
 // glow, the weather as text only (its temperature larger), the white-frame traffic light, the blind spot white, the
 // headway's usual colour white, the lane picture's white cars
 Object.assign(defaults,{hudPdcGlow:'off',hudWeatherStyle:'box',hudWeatherTemp:'same',hudLightStyle:'black',hudTurnBlindColor:'blue',hudHeadwayColor:'blue',hudLaneCars:'grey'});
-Object.assign(defaults,{navArrowStyle:'icon',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:100,hudCarAlertHidden:false});
+Object.assign(defaults,{navArrowStyle:'icon',navSteps:'on',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:100,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});
  PARTS.concat(LEGACY_PARTS).forEach(p=>{defaults[d+p+'OffsetX']=0;defaults[d+p+'OffsetY']=d==='cluster'&&/^Aux(Left|Right)$/.test(p)?50:0;defaults[d+p+'WidthScale']=100;defaults[d+p+'HeightScale']=100;defaults[d+p+'Hidden']=false;});
@@ -119,7 +119,7 @@ function auxConfig(value){
 function normalize(raw,out){
  Object.keys(defaults).forEach(k=>{out[k]=defaults[k];});out.displaySettingsRevision=4;
  out.clusterAlertStyle=['circle','bar'].includes(raw.clusterAlertStyle)?raw.clusterAlertStyle:'circle';
- out.navDisplayMode=['all','excludeSport','stock'].includes(raw.navDisplayMode)?raw.navDisplayMode:'all';out.navColor=raw.navColor==='gray'?'white':NAV_COLOR_NAMES.includes(raw.navColor)?raw.navColor:'blue';out.navTextColor=NAV_COLOR_NAMES.includes(raw.navTextColor)?raw.navTextColor:'white';out.navArrowStyle=raw.navArrowStyle==='drawn'||raw.navArrowStyle==='glow'?raw.navArrowStyle:'icon';out.hudPdcGlow=raw.hudPdcGlow==='on'?'on':'off';out.hudWeatherStyle=raw.hudWeatherStyle==='text'?'text':'box';out.hudWeatherTemp=raw.hudWeatherTemp==='big'?'big':'same';out.hudLightStyle=raw.hudLightStyle==='white'?'white':'black';out.hudTurnBlindColor=raw.hudTurnBlindColor==='white'?'white':'blue';out.hudHeadwayColor=raw.hudHeadwayColor==='white'?'white':'blue';out.hudLaneCars=raw.hudLaneCars==='white'?'white':'grey';
+ out.navDisplayMode=['all','excludeSport','stock'].includes(raw.navDisplayMode)?raw.navDisplayMode:'all';out.navColor=raw.navColor==='gray'?'white':NAV_COLOR_NAMES.includes(raw.navColor)?raw.navColor:'blue';out.navTextColor=NAV_COLOR_NAMES.includes(raw.navTextColor)?raw.navTextColor:'white';out.navArrowStyle=raw.navArrowStyle==='drawn'||raw.navArrowStyle==='glow'?raw.navArrowStyle:'icon';out.navSteps=raw.navSteps==='off'?'off':'on';out.hudPdcGlow=raw.hudPdcGlow==='on'?'on':'off';out.hudWeatherStyle=raw.hudWeatherStyle==='text'?'text':'box';out.hudWeatherTemp=raw.hudWeatherTemp==='big'?'big':'same';out.hudLightStyle=raw.hudLightStyle==='white'?'white':'black';out.hudTurnBlindColor=raw.hudTurnBlindColor==='white'?'white':'blue';out.hudHeadwayColor=raw.hudHeadwayColor==='white'?'white':'blue';out.hudLaneCars=raw.hudLaneCars==='white'?'white':'grey';
  ['hud','cluster'].forEach(d=>{
   let value=raw[d+'AuxConfig'];if(value===undefined&&d==='hud'&&raw.hudAuxDisplay!==undefined)value={mode:raw.hudAuxDisplay,items:['torque','power']};out[d+'AuxConfig']=JSON.stringify(auxConfig(value));
   PARTS.concat(LEGACY_PARTS).forEach(p=>{

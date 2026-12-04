@@ -123,7 +123,7 @@ const KO={
  // (1.4.48) the turn signal from the stalk
  'Stalk':'레버','from the stalk':'레버로 판단','indicator fields send nothing':'깜빡이 값이 오지 않는 차',
  'from the helper':'도우미로 판단',
- 'Glow':'글로우','Nearest glow':'가까운 칸 빛','Style':'모양','Box':'상자','Text only':'글자만','Temperature size':'온도 크기','Same size':'같게','Larger':'크게','Black frame':'검은 테두리','White frame':'흰 테두리','Blind spot colour':'측후방 색','Usual colour':'평소 색','Car colour':'차 색','Grey':'회색',
+ 'Glow':'글로우','Distance steps':'거리 칸','Nearest glow':'가까운 칸 빛','Style':'모양','Box':'상자','Text only':'글자만','Temperature size':'온도 크기','Same size':'같게','Larger':'크게','Black frame':'검은 테두리','White frame':'흰 테두리','Blind spot colour':'측후방 색','Usual colour':'평소 색','Car colour':'차 색','Grey':'회색',
 };
 function language(){return getLanguage();}
 function tr(value){return getLanguage()==='ko'&&Object.prototype.hasOwnProperty.call(KO,value)?KO[value]:t(value);}

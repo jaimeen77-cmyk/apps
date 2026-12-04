@@ -51,4 +51,14 @@ const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudW
   page.open=open;page.choice=0;const targets=[];const old=page.button;page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(bid===id)targets.push(act);return old.apply(this,arguments);};
   page.draw(new Canvas(1600,520),'',{});page.button=old;assert.strictEqual(targets.length,1,open+': '+id);targets[0]();});
  assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars],['glow','on','text','big','white','white','white','white']);}
-console.log('PASS: 1.5.25 looks: Glow arrows, nearest glow, weather text only, white frame, blind spot white, headway white, white cars; off by default, in favourites and their screens');
+// the distance steps (on by default) beside every arrow style; off draws without them, the exit as the user's sheet
+{const S=settings({});assert.strictEqual(S.navSteps,'on');assert.strictEqual(settings({navSteps:'off'}).navSteps,'off');assert.strictEqual(settings({navSteps:'x'}).navSteps,'on');
+ const n2=Object.assign({},nav,{color:'orange'});['icon','drawn','glow'].forEach((st)=>assert(!same(N.drawSized(Object.assign({arrowStyle:st,steps:true},n2),240,112),N.drawSized(Object.assign({arrowStyle:st,steps:false},n2),240,112)),st+': the steps'));
+ let lit=0;const c=N.drawSized(Object.assign({arrowStyle:'icon',steps:true},n2),240,112);for(let y=40;y<100;y++)for(let x=0;x<10;x++){const i=(y*c.w+x)*4;if(c.d[i]>220&&c.d[i+1]>120&&c.d[i+2]<80&&c.d[i+3]>200)lit++;}assert(lit>40,'lit steps on the left');
+ assert(UI.favKeys([]).includes('navSteps'));
+ assert.notDeepStrictEqual(R('render-state').navKey({config:Object.assign({},def,{navSteps:'off'}),navigation:nav},'Direction'),R('render-state').navKey({config:def,navigation:nav},'Direction'));
+ assert(!same(G.drawSized({visible:true,kind:'branch',branchType:'HIGHWAY_OUT_RIGHT',distanceText:'500 m'},240,112,'#ff9a1f','#f4f7fb'),G.drawSized({visible:true,kind:'branch',branchType:'HIGHWAY_OUT_LEFT',distanceText:'500 m'},240,112,'#ff9a1f','#f4f7fb')));
+ const {Canvas}=R('kit/canvas'),spec=require(root+'/kit/app-spec.json'),values={};spec.settings.forEach((s)=>values[s.key]=s.default);
+ const page=new UI.SettingsPage({schema:spec.settings,get:(k)=>values[k],set:(k,v)=>{values[k]=v;}},null,'t');page.open='navColor';page.choice=0;const t=[];const old=page.button;
+ page.button=function(cv,tg,l,x,y,w,h,act,o,bid){if(bid==='navsteps-off')t.push(act);return old.apply(this,arguments);};page.draw(new Canvas(1600,520),'',{});assert.strictEqual(t.length,1);t[0]();assert.strictEqual(values.navSteps,'off');}
+console.log('PASS: 1.5.25 looks: Glow arrows, nearest glow, weather text only, white frame, blind spot white, headway white, white cars, distance steps (on); off by default, in favourites and their screens');
