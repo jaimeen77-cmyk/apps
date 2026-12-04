@@ -141,12 +141,11 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // (1.5.9) why the app closes (the user's probe.txt: restarts with no error in the log): a blocked event loop (the
     // head unit closes an app that stops answering) and the system's signals are written to the app's own log
     if (typeof setInterval === 'function' && typeof process !== 'undefined') {
-        // (1.5.15) to RAM (run-log.js): ctx.log writes nothing (quiet above), so these never reached a log before
-        const R = require('./run-log'); R.install(ctx.spec && ctx.spec.version);
+        const L = ctx.log || { warn() {} }, mbNow = () => Math.round(process.memoryUsage().rss / 1048576);
         let lagAt = Date.now();
-        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; if (late >= 1500) R.line('WARN', 'event loop blocked ' + late + ' ms (rss ' + R.mb() + ' MB)'); }, 1000);
+        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
         if (lag && lag.unref) lag.unref();
-        ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { R.line('WARN', 'signal ' + sig + ' (rss ' + R.mb() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
+        ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { L.warn('signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
     }
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.

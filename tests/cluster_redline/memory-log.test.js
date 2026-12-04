@@ -23,25 +23,14 @@ const comp=JSON.parse(fs.readFileSync(path.join(__dirname,'../../native/redline-
 {const os=require('os'),{appLog}=require('../../native/redline-lead/memory'),{read}=require('../../apps/cluster_redline/app-log'),d=fs.mkdtempSync(path.join(os.tmpdir(),'applog-'));
  fs.writeFileSync(path.join(d,'cluster_redline.log'),'2026-11-29T10:00:00.000Z INFO old\n');
  fs.writeFileSync(path.join(d,'cluster_redline7.log'),'2026-12-03T13:05:00.000Z INFO started\n2026-12-03T13:05:03.100Z WARN settings save: x\n2026-12-03T13:05:03.200Z FATAL uncaught: TypeError: boom\n    at draw (settings-ui.js:1:2)\n    at render (app.js:3:4)\n2026-12-03T13:29:30.000Z WARN event loop blocked 4200 ms (rss 180 MB)\n2026-12-03T13:29:31.000Z WARN signal SIGTERM (rss 180 MB): closing\n2026-12-03T13:29:31.100Z INFO exit code 143 rss=180MB\n');
- const sent=read(d,'cluster_redline7',path.join(d,'cluster_redline7.log'));   // (1.5.15) the file given: the app's run log in RAM by defaultassert.strictEqual(sent.file,'cluster_redline7.log');assert.strictEqual(sent.fatal.length,1);assert(/at draw/.test(sent.fatal[0][1]));
+ const sent=read(d,'cluster_redline7');assert.strictEqual(sent.file,'cluster_redline7.log');assert.strictEqual(sent.fatal.length,1);assert(/at draw/.test(sent.fatal[0][1]));
  assert(sent.ends.some(l=>/event loop blocked 4200/.test(l))&&sent.ends.some(l=>/signal SIGTERM/.test(l))&&sent.ends.some(l=>/exit code 143/.test(l)));assert(sent.issues.some(l=>/settings save/.test(l)));assert(sent.last.length>=6);
  const t=appLog(d,JSON.parse(JSON.stringify(sent)),Date.now());
  assert(/log files: .*cluster_redline\.log 0 KB.*cluster_redline7\.log \d+ KB/.test(t),t);assert(/file: cluster_redline7\.log/.test(t));assert(/crashes \(FATAL\): 1/.test(t)&&/FATAL uncaught: TypeError: boom\n    \s*at draw/.test(t),t);
  assert(/exit code 143/.test(t)&&/the last 25 lines:\n  2026/.test(t));assert(/no log sent by the app yet/.test(appLog(d,null)));assert(/not known yet/.test(appLog(null,null)));
  const L=require('../../native/redline-lead/redline-lead');L.command(JSON.stringify({t:'cmd',appLog:{file:'x.log',last:['a']}}));assert.strictEqual(L.memory.sentLog.file,'x.log','the helper keeps what the app sent');
  const w=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');assert(/cmd\.appLog = require\('\.\/app-log'\)\.read\(ctx\.dataDir, ctx\.spec && ctx\.spec\.id\)/.test(w),'the app sends it');
- const main=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');assert(/event loop blocked/.test(main)&&/'SIGTERM'/.test(main),'the app writes them');
- // (1.5.15) to RAM: ctx.log writes nothing (quiet()), so the run log is the app's own file in /tmp
- assert(/R\.line\('WARN', 'event loop blocked/.test(main)&&/R\.install\(/.test(main),'the app writes them to the run log');
- const R=require('../../apps/cluster_redline/run-log');assert(/^\/tmp\/redline-run-\d+\.log$/.test(R.FILE));
- if(fs.existsSync('/tmp')){const before=fs.existsSync(R.FILE)?fs.readFileSync(R.FILE,'utf8'):null;R.line('INFO','start: test');const now=read(null,null);assert(now.ends.some(l=>/start: test/.test(l)),'read back');
-  if(before===null)fs.unlinkSync(R.FILE);else fs.writeFileSync(R.FILE,before);}}
-// (0.13.10) the old process's last 30 reports a second apart before a restart, and the pictures held
-{const {MemoryLog}=require('../../native/redline-lead/memory'),m=new MemoryLog(()=>null);let t=1e12;
- for(let i=0;i<40;i++){t+=1000;m.app({pid:7,rss:(150+i)*MB,heap:MB,ext:MB,pic:3*MB,pool:2*MB},t);}t+=1000;m.app({pid:8,rss:100*MB,heap:MB,ext:MB},t);
- assert.strictEqual(m.restarts[0].recent.length,30);const tx=m.text(t);assert(/before \S+, pid 7, rss MB a second apart from \S+ \(heap \/ buffers at the end 1\.0 \/ 1\.0\): 160 161 .* 189/.test(tx),tx);
- assert(/pictures 3\.0 \+ kept 2\.0/.test(tx),'the pictures in the samples');
- assert(/cmd\.mem\.pic = pic; cmd\.mem\.pool = pool/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')),'the app sends them');}
+ const main=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');assert(/event loop blocked/.test(main)&&/'SIGTERM'/.test(main),'the app writes them');}
 // (0.13.5) the app's memory cgroup (its limit, highest, out-of-memory kills): from /proc/<pid>/cgroup under a cgroup root
 {const os=require('os'),{cgroupOf,MemoryLog}=require('../../native/redline-lead/memory'),root=fs.mkdtempSync(path.join(os.tmpdir(),'cg-'));
  const line=fs.readFileSync('/proc/self/cgroup','utf8').split('\n').map(l=>l.split(':')).find(p=>p.length>=3&&p[1].split(',').indexOf('memory')>=0)||fs.readFileSync('/proc/self/cgroup','utf8').split('\n').map(l=>l.split(':')).find(p=>p[0]==='0');

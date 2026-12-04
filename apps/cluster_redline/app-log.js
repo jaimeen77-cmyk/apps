@@ -11,11 +11,10 @@ function tail(file) {
         fs.readSync(fd, b, 0, n, st.size - n); return b.toString('utf8'); } catch (e) { return ''; } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
 }
 /** {file, size, at, ends, fatal, issues, last}: what the log says (lines cut to 300 characters). */
-// (1.5.15) the app's run log in RAM (run-log.js): the kit's <id>.log is never written (main.js quiet())
-function read(dir, id, file) {
-    const f = file || require('./run-log').FILE, name = path.basename(f), files = [f];
+function read(dir, id) {
+    const name = (id || 'cluster_redline') + '.log', files = [name + '.1', name].map((n) => path.join(dir, n));
     let size = 0, at = null;
-    try { const st = fs.statSync(files[0]); size = st.size; at = new Date(st.mtime).toISOString(); } catch (e) {}
+    try { const st = fs.statSync(files[1]); size = st.size; at = new Date(st.mtime).toISOString(); } catch (e) {}
     const lines = [].concat.apply([], files.map((f) => tail(f).split('\n'))).filter((l) => l.length);
     const ends = [], fatal = [], issues = [];
     for (let i = 0; i < lines.length; i++) {

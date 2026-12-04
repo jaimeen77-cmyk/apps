@@ -2,20 +2,6 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.15 · redline-lead 0.13.10 (why the app restarts: its run log in RAM, the last 30 s before a restart)
-
-- **The app's log was never written** (the user's probe.txt of 1.5.14: two restarts, at 177 and 224 MB, and a log last
-  written on 11-29). The app keeps no log on the head unit's storage (main.js `quiet()`: the kit's `<id>.log` removed
-  and a folder put in its place), so the kit's crash and exit lines and the blocked / signal lines of 1.5.9 never
-  reached a file. They now go to RAM, `/tmp/redline-run-<uid>.log` (tmpfs, at most 64 KB, gone at a restart of the
-  head unit), with a line at each start: a start with no exit line before it means the app was killed outright (as
-  the head unit's app manager does). The app sends it as before (`app-log.js`).
-- **Helper 0.13.10: the 30 seconds before a restart**, the old process's reports a second apart (probe.txt kept a
-  sample every 10 s, so the last 14 s before the first restart were missing).
-- **The HUD's and cluster's pictures in the memory samples** (in use, and kept for reuse by 1.5.11's pool): the app's
-  buffers rose 10 -> 29 MB before the second restart, so the next probe.txt shows how much of it they are.
-- Tests: `memory-log` (the run log, the last 30 s, the pictures).
-
 ## HUD RED LINE PRO 1.5.14 (the weather keeps its place in BC mode; vehicle alerts smaller; no cluster Position / size when the cluster is hidden)
 
 - **The weather followed BC mode** (the user: the HUD features tab's items should be kept whatever BC does). A BC page
