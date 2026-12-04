@@ -164,6 +164,8 @@ class Policy {
         if (Math.abs(this.rpm - d.v) < 5) d.v = this.rpm;
         return Math.round(d.v / 10) * 10;
     }
+    /** (1.5.32) the drawn rpm still on its way to the car's (the background app then draws more often) */
+    rpmMoving() { return !!(this.drawn && this.rpm !== null && Math.abs(this.rpm - this.drawn.v) > 20); }
     rpmSample(rpm, now) {
         if (this.drawn && this.rpm !== null) this.shownRpm(now);   // eased up to now towards the old value, then on from there
         this.rpm = typeof rpm === 'number' && isFinite(rpm) && rpm >= 0 && rpm <= 10000 ? rpm : null;

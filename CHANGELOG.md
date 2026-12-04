@@ -7,14 +7,20 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - probe-15 (1.5.31): the CPU steadier (`screenOk` gone, the collector 6.9 %), but the user still saw the HUD turn signal
   stutter. The app works out the flash itself (on 335 ms of a 638 ms cycle) and the background app drew it on its own
   20-a-second beat, so each on and off came up to 50 ms late, unevenly, and later still when the CPU was busy.
-- The next frame is now moved up to the flash's next on / off (and to each third of the cycle for the <<< >>> style), so
-  the HUD shows the change as it happens (`TurnSignal.nextIn`). While a signal is on that is a few more frames a second.
+- The flash's next on / off (and each third of the cycle for the <<< >>> style) is worked out (`TurnSignal.nextIn`) and
+  shown at that moment (below).
 - **The RPM gauges eased** (the user: they move in jerks): the rpm drawn went straight to each value the car sent, so the
   gauges jumped at each one. It now eases towards it (70 ms, from where it was drawn when the value came), so they move at
   every frame; the shift light, engine stopped and the display checks use the rpm as sent. The first value, an engine
   stopping or starting (under 100 rpm), a jump of more
   than 3000 rpm and no rpm are drawn at once.
-- Tests: `turn-edge`, `rpm-ease` (new); `stop-go` (an engine stopping or starting is drawn at once).
+- **Drawn right, a little more memory or CPU allowed** (the user):
+  - the HUD turn signal is always on its own two overlay layers (never painted into the Redline HUD picture), and a timer
+    of its own flips their opacity at each on / off (a few bytes, no frame redrawn), instead of the background app's beat
+    after the whole frame's work; the 1.5.32 frame moved up to the edge is so no longer needed;
+  - while a gauge is on its way to the car's rpm the background app draws 30 frames a second, then the usual 20.
+- Tests: `turn-edge`, `rpm-ease` (new); `stop-go` (an engine stopping or starting is drawn at once), `except-sport-turn`
+  (the turn signal never in the HUD picture), `worker-turn-signal` (two timers).
 
 ## HUD RED LINE PRO 1.5.31 (the drive-mode setup built once, not at every call)
 

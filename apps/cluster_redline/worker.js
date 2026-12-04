@@ -297,11 +297,23 @@ function start(ctx) {
     }catch(e){ /* No lane capability: existing arrows/RPM continue normally. */ }
     function stop() {
         if (stopped) return;
-        stopped = true; collectors.stop(); lanes.stop(); batteryVoltage.stop(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); pdcOverlay.close(); weatherOverlay.close(); gong.stop(); gridOverlay.close(); accOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
+        stopped = true; if (turnEdgeTimer) clearTimeout(turnEdgeTimer); collectors.stop(); lanes.stop(); batteryVoltage.stop(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); pdcOverlay.close(); weatherOverlay.close(); gong.stop(); gridOverlay.close(); accOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
         process.removeListener('exit', stop);
         if (ctx.app && ctx.app.removeListener) ctx.app.removeListener('shutdown', stop);
         subs.forEach((s) => { try { s.shutdown(); } catch (e) {} });
         latest = { at: new Date().toISOString(), reason: 'stopped', requested: false, layerState: 'hidden' };
+    }
+    // (1.5.32, the user: the HUD turn signal stutters; draw it right) the flash's on / off is applied at its own moment by a
+    // timer of its own that only flips the overlay layers' opacity (a few bytes), not on the background app's 50 ms beat
+    // after the whole frame's work
+    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30;
+    function armTurnEdge() {
+        if (turnEdgeTimer) { clearTimeout(turnEdgeTimer); turnEdgeTimer = null; }
+        if (!turnEdgeArgs || stopped) return;
+        let e = null; try { e = turnSignal.nextIn(mono(), turnEdgeArgs.config.hudTurnStyle === 'chevron3'); } catch (x) { e = null; }
+        if (e === null) return;
+        turnEdgeTimer = setTimeout(() => { turnEdgeTimer = null; if (stopped || !turnEdgeArgs) return; const now = mono();
+            try { turnOverlay.tick(now, turnEdgeArgs.config, turnSignal.read(now), turnEdgeArgs.preview); } catch (x) {} armTurnEdge(); }, Math.max(1, e + 1));
     }
     function tick() {
         const at = mono();
@@ -489,8 +501,8 @@ function start(ctx) {
             // (1.3.109) also the Position / size menu's preview of every screen set (on) or every screen (all): D.previewShows
             const pv = previewPresence.fresh() ? D.layoutPreview(config) : null;
             const underPdc = (rs) => !!controller.pdcAvoid && rs.some((r) => r && D.overlaps(r, controller.pdcAvoid));
-            if (controller.turnPainted && controller.hudShown || underPdc([D.turnRect(config, 'left'), D.turnRect(config, 'right')])) turnOverlay.hide();
-            else turnOverlay.tick(at, config, controller.turn, D.previewShows(pv, config.hudTurnSignals === 'on', (p) => /^(Turn|Blind)/.test(p)));
+            if (controller.turnPainted && controller.hudShown || underPdc([D.turnRect(config, 'left'), D.turnRect(config, 'right')])) { turnOverlay.hide(); turnEdgeArgs = null; }
+            else { const tp = D.previewShows(pv, config.hudTurnSignals === 'on', (p) => /^(Turn|Blind)/.test(p)); turnOverlay.tick(at, config, controller.turn, tp); turnEdgeArgs = { config, preview: tp }; }
             // Vehicle alerts (vehicle-alerts.js): the car's speeding, school zone and speed camera events, on their
             // own HUD overlay; the Position / size preview shows every alert at once.
             // Speeding and children signs from the camera's sign recognition (traffic-signs.js, as the drive logs
@@ -692,11 +704,10 @@ function start(ctx) {
                 });
             }
         } catch (e) { controller.hide(); reportError('worker', e.message || e); }
-        // (1.5.32, the user: the HUD turn signal stutters) the next frame moved up to the flash's next on / off (and the
-        // <<< >>> steps), so it is drawn at that moment and not up to 50 ms late on the app's own beat
-        if (!stopped) { let wait = Math.max(15, 1000 / config.frameRate - (mono() - at));
-            try { const e = turnSignal.nextIn(mono(), config.hudTurnStyle === 'chevron3'); if (e !== null && e + 2 < wait) wait = Math.max(1, e + 2); } catch (e) {}
-            timer = setTimeout(tick, wait); }
+        // (1.5.32, the user: draw the RPM gauges right) 30 frames a second while a gauge is on its way to the car's rpm,
+        // the usual rate (20) once it is there
+        if (!stopped) { let fr = config.frameRate; try { if (controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); } catch (e) {}
+            timer = setTimeout(tick, Math.max(15, 1000 / fr - (mono() - at))); armTurnEdge(); }
     }
     if (ctx.app && ctx.app.once) ctx.app.once('shutdown', stop);
     process.once('exit', stop);

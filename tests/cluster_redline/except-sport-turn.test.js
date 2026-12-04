@@ -117,8 +117,10 @@ assert.strictEqual(K.key(state('left',true),'hud'),K.key(state('off',false),'hud
     out.policy.rpmSample(3000,1100);out.tick(1100,cfg);out.policy.rpmSample(3000,1200);out.tick(1200,cfg);
     assert.strictEqual(out.turnPainted,false,'until a frame with the arrows is sent, the overlay stays');
     out.policy.rpmSample(3000,1600);out.tick(1600,cfg);
-    assert.strictEqual(seen.turnInLayer,true,'Redline HUD on screen: drawn in it');assert.strictEqual(out.turnPainted&&out.hudShown,true,'the worker hides the overlay');
-    client.emit('target','hud','shown','stock','');out.policy.rpmSample(3000,1700);out.tick(1700,cfg);assert.strictEqual(out.hudShown,false,'stock takes the slot: back to the overlay');
+    // (1.5.32, the user: draw the turn signal right) never drawn into the Redline HUD picture any more: always its own overlay
+    // layers, a flash an opacity flip
+    assert.strictEqual(seen.turnInLayer,false,'Redline HUD on screen: still the overlay');assert.strictEqual(out.turnPainted,false,'the worker keeps the overlay');
+    client.emit('target','hud','shown','stock','');out.policy.rpmSample(3000,1700);out.tick(1700,cfg);assert.strictEqual(out.hudShown,false,'stock takes the slot');assert.strictEqual(seen.turnInLayer,false);
     out.close();
 }
 // The Redline HUD face is not forced on for a turn signal preview (the overlay shows it), and other

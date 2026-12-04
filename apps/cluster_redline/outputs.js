@@ -84,7 +84,7 @@ class Outputs {
         const preview = presence.fresh()?D.layoutPreview(cfg):null;
         // HUD turn signals go into the Redline HUD image while it is on screen (shown, its slot not held by the
         // stock HUD or another app); otherwise turn-overlay.js shows them above whatever the HUD shows.
-        const turnPreview=!!(preview&&preview.display==='hud'&&/^(Turn|Blind)/.test(preview.part||'')),turnInLayer=!!this.hudShown;
+        const turnPreview=!!(preview&&preview.display==='hud'&&/^(Turn|Blind)/.test(preview.part||'')),turnInLayer=false;   // (1.5.32, the user: draw the turn signal right, a little more memory is fine) always its own overlay layers (an opacity flip at each flash, no HUD frame redrawn); was !!this.hudShown
         this.turnInLayer=turnInLayer;
         order.forEach((name) => {
             // Turn signal and blind spot parts are previewed on their own overlay layers, not by the Redline face.
