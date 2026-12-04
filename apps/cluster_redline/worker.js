@@ -547,7 +547,7 @@ function start(ctx) {
                  try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
                  // (1.5.18, helper 0.13.11) the longest stop of the event loop since the last report (alloc-watch.js)
                  try { if (cmd.mem) cmd.mem.lag = require('./alloc-watch').takeLag(); } catch (e) {}
-                 // (1.5.20, helper 0.13.12) what fills the JS heap and what takes the CPU, sent once each (profile-watch.js)
+                 // (1.5.28, helper 0.13.13) what fills the JS heap and what takes the CPU, sent once each (profile-watch.js)
                  try { const pw = require('./profile-watch'); pw.tick(Date.now()); const pr = pw.take(); if (pr && cmd.mem) cmd.mem.prof = pr; } catch (e) {}
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
                  // itself every 30 s: how the previous run ended, errors, blocked moments, the last lines

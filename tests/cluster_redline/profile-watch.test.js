@@ -1,5 +1,5 @@
 'use strict';
-// 1.5.20 / redline-lead 0.13.12 (the user: look into every suspect): the JS heap by the line that allocated what is still
+// 1.5.28 / redline-lead 0.13.13 (the user: look into every suspect): the JS heap by the line that allocated what is still
 // alive (V8's sampling heap profiler), the CPU by function (V8's sampling CPU profiler, 20 s, 3 min after the first report
 // and every 30 min), what the app keeps on purpose (scenes, menu picture layers); all in probe.txt.
 // Usage: node profile-watch.test.js <built cluster_redline stage>

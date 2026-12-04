@@ -1,5 +1,5 @@
 'use strict';
-// (1.5.20, helper 0.13.12; the user: look into every suspect) what fills the JS heap and what takes the CPU, measured
+// (1.5.28, helper 0.13.13; the user: look into every suspect) what fills the JS heap and what takes the CPU, measured
 // in the app with Node's own inspector (no tool on the car needed), only while the helper takes reports (QR log
 // collection on):
 // - the JS heap: V8's sampling heap profiler (one sample per SAMPLE_BYTES allocated, small cost) runs from the first
