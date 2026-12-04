@@ -246,7 +246,7 @@ function draw(v, w, h, hold) {
     const t = v.turn, x0 = CX - cw / 2, ly = by - ch + 2 + ch * 0.62;
     if (t && t.lit && t.indicator !== 'off') ['left', 'right'].filter((sd) => t.indicator === sd || t.indicator === 'both').forEach((sd) => {
         const k = sd === 'left' ? -1 : 1, lx = x0 + cw * (sd === 'left' ? 0.19 : 0.81), lw = cw * (white ? 0.36 : 0.2), lh = ch * (white ? 0.24 : 0.1);
-        // (1.5.28, the user: too small on the white car) a large amber lamp with a strong glow out past the car's side (no arrow)
+        // (1.5.29, the user: too small on the white car) a large amber lamp with a strong glow out past the car's side (no arrow)
         if (white) {
             [[2.6, 3.0, 70], [1.9, 2.2, 140], [1.35, 1.5, 220]].forEach(([kw, kh, a0]) => cv.roundRect(lx + k * lw * (kw - 1) * 0.3 - lw * kw / 2, ly - lh * kh / 2, lw * kw, lh * kh, lh * kh / 2, [255, 154, 31, a0]));
         } else [[3.2, 2.6, 40], [2.2, 1.9, 70], [1.5, 1.4, 120]].forEach(([kw, kh, a0]) => cv.roundRect(lx + k * lw * (kw - 1) * 0.3 - lw * kw / 2, ly - lh * kh / 2, lw * kw, lh * kh, lh * kh / 2, [255, 154, 31, a0]));

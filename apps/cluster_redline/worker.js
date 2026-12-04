@@ -514,7 +514,7 @@ function start(ctx) {
             if (doorSub && doorSub.error || config.hudDoorAlert === 'off') doors.clear();
             // The HUD headway badge (lead-vehicle.js): the car ahead read only while it is on; the preview shows a sample.
             // (1.3.87) the car ahead is read for the badge, for the lane lines (drawn in the road) and for the departure alert
-            const headwayOn = live && config.appEnabled && config.hudHeadway !== 'off' && D.inChosenModes(config, controller.policy.mode);   // (1.5.28) the lane lines' drive modes
+            const headwayOn = live && config.appEnabled && config.hudHeadway !== 'off' && D.inChosenModes(config, controller.policy.mode);   // (1.5.29) the lane lines' drive modes
             // (1.5.22) only in the drive modes chosen for them (display-config lanesInMode)
             const lanesOn = live && config.appEnabled && D.lanesInMode(config, controller.policy.mode);
             departureOn = headwayOn;   // the departure alert comes with the headway badge (no setting of its own)
@@ -547,13 +547,15 @@ function start(ctx) {
                  try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
                  // (1.5.18, helper 0.13.11) the longest stop of the event loop since the last report (alloc-watch.js)
                  try { if (cmd.mem) cmd.mem.lag = require('./alloc-watch').takeLag(); } catch (e) {}
+                 // (1.5.28, helper 0.13.13) what fills the JS heap and what takes the CPU, sent once each (profile-watch.js)
+                 try { const pw = require('./profile-watch'); pw.tick(Date.now()); const pr = pw.take(); if (pr && cmd.mem) cmd.mem.prof = pr; } catch (e) {}
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
                  // itself every 30 s: how the previous run ended, errors, blocked moments, the last lines
                  if (ctx.dataDir && at - appLogAt >= 30000) { appLogAt = at; try { cmd.appLog = require('./app-log').read(ctx.dataDir, ctx.spec && ctx.spec.id); } catch (e) {}
                      // (1.5.13) what the JS heap holds, by space (the car's heap is 40-75 MB, a PC's 17), and the Node version
                      try { cmd.mem.node = process.version; cmd.mem.spaces = require('v8').getHeapSpaceStatistics().map((x) => [x.space_name.replace(/_space$/, ''), x.space_used_size, x.space_size]); } catch (e) {}
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
-                     try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); } catch (e) {} }
+                     try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
                  cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) cmd.probe = true; if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true; shareHelper.send(cmd); }
              { const ht = turnOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.turn; turnSignal.sampleHelper(ht && typeof ht.hex === 'string' ? ht.hex : null, mono()); }

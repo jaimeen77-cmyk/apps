@@ -28,7 +28,7 @@ tap('lanemode-comfort');assert.strictEqual(v.hudLaneModes,'sport,eco,adaptive');
 tap('lanemode-comfort');assert.strictEqual(v.hudLaneModes,'sport,comfort,eco','back in its place');
 ['sport','comfort','eco'].forEach(m=>tap('lanemode-'+m));assert.strictEqual(v.hudLaneModes,'');
 assert(/'hudLaneLines','hudLaneModes'/.test(fs.readFileSync(path.join(root,'settings-ui.js'),'utf8')),'kept in a favourite and a driver\'s settings');
-// (1.5.28, the user) the headway badge (and its moving-off alert) in the same modes, whether the lane lines are on or not
+// (1.5.29, the user) the headway badge (and its moving-off alert) in the same modes, whether the lane lines are on or not
 {const D2=require(path.join(root,'display-config'));assert.strictEqual(D2.inChosenModes({hudLaneModes:'sport,eco'},'SPORT'),true);assert.strictEqual(D2.inChosenModes({hudLaneModes:'sport,eco'},'COMFORT'),false);
  assert.strictEqual(D2.inChosenModes({},'COMFORT'),true,'all four at first');assert.strictEqual(D2.inChosenModes({hudLaneModes:''},'SPORT'),false);
  assert(/const headwayOn = [^\n]*D\.inChosenModes\(config, controller\.policy\.mode\)/.test(fs.readFileSync(path.join(root,'worker.js'),'utf8')),'the worker gates the headway by them');}

@@ -70,6 +70,8 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   page (and in the archive) has the subscriptions, whether each service is offered, every event that came (asked for
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
+- 0.13.13: the app's memory map (/proc/<pid>/smaps, read only, once a minute) by kind, and the app's own profiles (app
+  1.5.28): the JS heap by the line that allocated it, the CPU by function, what it keeps on purpose.
 - 0.13.12: nav-probe.log is no longer listed on the QR log page (app 1.5.22 no longer records it).
 - 0.13.11: the app's CPU (% of one core) and the head unit's (all cores) every 10 s, and the longest stop of the app's
   event loop (app 1.5.18), beside its memory and before each restart.

@@ -202,7 +202,7 @@ function groupOf(mode){const m=String(mode||'');if(!m)return 'comfort';if(sportM
 const LANE_MODES=['sport','comfort','eco','adaptive'];
 function laneModesOf(v){if(v===undefined||v===null)return LANE_MODES.join(',');const set=String(v).split(',').map(x=>x.trim());return LANE_MODES.filter(m=>set.indexOf(m)>=0).join(',');}
 function laneGroup(mode){const m=String(mode||'');if(m==='ADAPTIVE')return 'adaptive';const g=groupOf(m);return g==='other'?'comfort':g;}
-// (1.5.28, the user) the same drive modes for the headway badge (and its moving-off alert) as for the lane lines
+// (1.5.29, the user) the same drive modes for the headway badge (and its moving-off alert) as for the lane lines
 function inChosenModes(cfg,mode){return laneModesOf(cfg.hudLaneModes).split(',').indexOf(laneGroup(mode))>=0;}
 function lanesInMode(cfg,mode){return cfg.hudLaneLines==='on'&&inChosenModes(cfg,mode);}
 const dispOf=(name)=>/^h/i.test(String(name||''))?'hud':'cluster',capOf=(d)=>d==='hud'?'Hud':'Cluster';

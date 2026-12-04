@@ -36,7 +36,7 @@ function install(kit) {
                 if (++seen >= SAMPLE) { seen = 0; const s = siteOf(); sites.set(s, (sites.get(s) || 0) + n * SAMPLE); }
             }
         }
-        K.Canvas = Canvas; installed = true; return true;
+        K.Canvas = Canvas; installed = true; wrapLayers(); return true;
     } catch (e) { return false; }
 }
 
@@ -121,4 +121,22 @@ let lagMax = 0;
 function noteLag(ms) { if (typeof ms === 'number' && ms > lagMax) lagMax = ms; }
 function takeLag() { const v = lagMax; lagMax = 0; return v; }
 
-module.exports = { noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+
+// (1.5.28) what the app keeps on purpose: the outputs' scenes (surface, parts' pictures, pool) and the kit's layers it
+// asked for (the layout pictures; the kit keeps the last 120, a picture of w x h x 4 bytes when drawn in software)
+let layers = new Map(), layersWrapped = false;
+function wrapLayers(G) {
+    if (layersWrapped) return; layersWrapped = true;
+    try {
+        const K = G || require('./kit/gauges'), orig = K.layer; if (typeof orig !== 'function') return;
+        K.layer = function (key, w, h) { layers.delete(key); layers.set(key, (w | 0) * (h | 0) * 4); while (layers.size > 120) layers.delete(layers.keys().next().value); return orig.apply(this, arguments); };
+    } catch (e) {}
+}
+function kept() {
+    const out = { scenes: 0, sceneBytes: 0, poolBytes: 0, layers: layers.size, layerBytes: 0 };
+    layers.forEach((b) => { out.layerBytes += b; });
+    try { require('./retained-scene').scenes().forEach((s) => { out.scenes++; const st = s.stats(); out.sceneBytes += st.bytes; out.poolBytes += s.poolBytes || 0; }); } catch (e) {}
+    return out;
+}
+
+module.exports = { kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

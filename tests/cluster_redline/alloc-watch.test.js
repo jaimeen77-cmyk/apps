@@ -74,4 +74,12 @@ assert(/cmd\.mem\.lag = require\('\.\/alloc-watch'\)\.takeLag\(\)/.test(fs.readF
  const s=m.samples[m.samples.length-1];assert.strictEqual(s.cpu,70,'700 ticks of 1000 a core: '+s.cpu);assert.strictEqual(s.sys,50);assert.strictEqual(s.lag,2500,'the longest stop since the last sample');
  const txt=m.text(t+11000);assert(/cpu app 70% head unit 50% · stopped 2\.5 s/.test(txt),txt);assert(/highest: .*cpu app 70% at .*longest stop 2\.5 s/.test(txt),txt);
  m.app({pid:8,rss:1,heap:1,ext:1},t+12000);assert(/pid 7 -> 8; its last report .* · cpu app 70% head unit 50% · stopped 2\.5 s/.test(m.text(t+13000)),'the restart with the CPU before it');}
+// helper 0.13.13 / 1.5.28 (the user: where do the ~100 MB go?): the app's memory map by kind
+{const {MemoryLog}=require('../../native/redline-lead/memory');const m=new MemoryLog(()=>null);m.cgroups=false;m.kernel=false;const MB=1048576;
+ const area=(a,b,perms,path,rss)=>a.toString(16)+'-'+b.toString(16)+' '+perms+' 00000000 00:00 0 '+(path?'      '+path:'')+'\nSize: '+((b-a)/1024)+' kB\nRss: '+(rss/1024)+' kB\nVmFlags: rd wr\n';
+ const txt=area(0x1000,0x1000+40*MB,'r-xp','/usr/bin/node',30*MB)+area(0x9000000,0x9000000+8*MB,'r-xp','/lib/libc.so.6',2*MB)+area(0x20000000,0x20000000+64*MB,'rw-p','[heap]',50*MB)+area(0x40000000,0x40000000+30*MB,'rw-p','',20*MB)+area(0x50000000,0x50000000+10*MB,'rw-p','',9*MB)+area(0x60000000,0x60000000+MB,'rw-p','[stack]',MB/4);
+ m.app({pid:9,rss:1,heap:1,ext:1,spaces:[['new',1,8*MB],['old',1,12*MB]],node:'v8'},1e12);m.smaps=Object.assign({at:1e12,pid:9},m.constructor.smapsSummary?m.constructor.smapsSummary(txt):require('../../native/redline-lead/memory').smapsSummary(txt));
+ const out=m.text(1e12+1000);
+ assert(/memory map .*total 111\.3 · C heap \(\[heap\]\) 50\.0\/64\.0 · node program 30\.0\/40\.0 · anonymous 29\.0\/40\.0 · libraries 2\.0\/8\.0 · stacks 0\.3\/1\.0/.test(out),out);
+ assert(/anonymous 29\.0 in 2 areas; of it the JS heap reserves up to 20\.0, so big C blocks, buffers and threads at least 9\.0; the biggest: 20\.0\/30\.0 · 9\.0\/10\.0/.test(out),out);}
 console.log('alloc-watch ok');
