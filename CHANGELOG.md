@@ -22,6 +22,8 @@ kept in favourites and driver profiles.
   make room (the part keeps its place and size). Off hides them in every style, Glow included.
 - **Glow highway exit** as the user's sheet: the road on a white arrow with its head, the exit filled in the arrow colour
   branching from its foot and leaning right.
+- **Glow laid out as the other styles**: the arrow in the same box, the highway label ("Highway exit") above the distance,
+  the distance from the same place and height (its unit smaller, as the user's sheet).
 - Cost (PC): Glow 0.8-1.8 ms a picture, drawn only when the distance or turn changes; the others the same or less; no
   larger pictures.
 - Tests: `hud-looks` (new), `blind-spot` (the new sizes).

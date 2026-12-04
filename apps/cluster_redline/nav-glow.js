@@ -89,14 +89,24 @@ function steps(cv, d, col, x) {
     const lit = d ? Math.max(1, Math.min(10, Math.round(10 * (1 - Math.min(1, d.m / FAR))))) : 0;
     for (let i = 0; i < 10; i++) cv.roundRect(x, 93 - i * 9, 9, 7, 1.5, i < lit ? col.concat([255]) : [70, 76, 86, 200]);
 }
-/** Paint the Direction part's Glow style on cv (240 x 112 units). colour, ink: '#rrggbb'. False when the turn has no shape. */
+// cv seen through an offset and a scale (strokes, fills, arcs, circles, text, rectangles)
+function view(cv, ox, oy, k) {
+    const P = (p) => p.map(([x, y]) => [ox + x * k, oy + y * k]);
+    return { stroke: (p, w, c) => cv.stroke(P(p), w * k, c), fill: (p, c) => cv.fill(P(p), c),
+        arc: (x, y, r0, r1, a0, a1, c) => cv.arc(ox + x * k, oy + y * k, r0 * k, r1 * k, a0, a1, c), circle: (x, y, r, c) => cv.circle(ox + x * k, oy + y * k, r * k, c),
+        roundRect: (x, y, w, h, r, c) => cv.roundRect(ox + x * k, oy + y * k, w * k, h * k, r * k, c),
+        text: (t, x, y, s, c, o) => cv.text(t, ox + x * k, oy + y * k, s * k, c, o), textWidth: (t, s, o) => cv.textWidth(t, s * k, o) / k };
+}
+/** Paint the Direction part's Glow style on cv (240 x 112 units). colour, ink: '#rrggbb'. False when the turn has no shape.
+ *  (1.5.25, the user) laid out as the other styles (nav-draw.js): the steps at x 2 and the rest 94 % to their right when
+ *  on, the arrow in the 96 x 98 box at (4, 8), the highway label and the distance from x 108 at the same heights. */
 function paint(cv, state, colour, ink) {
     const [name, flip] = shapeOf(state); if (!name) return false;
-    const col = rgb(colour), d = metres(state.distanceText);
-    if (state.steps !== false) steps(cv, d, col, 4);
-    const box = { stroke: (p, w, c) => cv.stroke(p.map(([x, y]) => [x + 24, y + 2]), w, c), fill: (p, c) => cv.fill(p.map(([x, y]) => [x + 24, y + 2]), c),
-        arc: (x, y, r0, r1, a0, a1, c) => cv.arc(x + 24, y + 2, r0, r1, a0, a1, c), circle: (x, y, r, c) => cv.circle(x + 24, y + 2, r, c),
-        text: (t, x, y, s, c, o) => cv.text(t, x + 24, y + 2, s, c, o) };
+    const col = rgb(colour), d = metres(state.distanceText), on = state.steps !== false;
+    if (on) steps(cv, d, col, 2);
+    const v = on ? view(cv, 14, 0, (W - 14) / W) : view(cv, 0, 0, 1), box = { stroke: (p, w, c) => v.stroke(p.map(([x, y]) => [4 + x * 0.96, 8 + y * 0.98]), w * 0.96, c),
+        fill: (p, c) => v.fill(p.map(([x, y]) => [4 + x * 0.96, 8 + y * 0.98]), c), arc: (x, y, r0, r1, a0, a1, c) => v.arc(4 + x * 0.96, 8 + y * 0.98, r0 * 0.96, r1 * 0.96, a0, a1, c),
+        circle: (x, y, r, c) => v.circle(4 + x * 0.96, 8 + y * 0.98, r * 0.96, c), text: (t, x, y, s, c, o) => v.text(t, 4 + x * 0.96, 8 + y * 0.98, s * 0.96, c, o) };
     if (name === 'dest') flag(box, col);
     else if (name === 'roundabout') roundabout(box, state.exitNumber, col, ink);
     else {
@@ -104,10 +114,14 @@ function paint(cv, state, colour, ink) {
         glow(box, shapes.filter((s) => !s.faint && s.plain), col); glow(box, shapes.filter((s) => !s.faint && !s.plain), col);
         shapes.filter((s) => s.faint).forEach((s) => { box.stroke(s.shaft, s.w + 6, [255, 255, 255, 40]); box.stroke(s.shaft, s.w, [230, 234, 240, 200]); });
     }
+    // the highway label ("Highway exit") as the other styles; the distance below it, or at 67 alone
+    const info = require('./nav-draw').highwayInfo(state);
+    if (info) { let ls = 22; while (ls > 14 && v.textWidth(info.label, ls, { font: 'bold' }) > 130) ls--; v.text(info.label, 108, 32, ls, ink, { font: 'bold' }); }
     if (d) {
-        let size = 40; while (size > 22 && cv.textWidth(d.num, size, { font: 'bold', literal: true }) > 96) size--;
-        cv.text(d.num, 214, 84, size, ink, { font: 'bold', literal: true, align: 'right' }); cv.text(d.unit, 236, 84, 22, ink, { font: 'bold', literal: true, align: 'right' });
-    }
+        const y = info ? 84 : 67, o = { font: 'num', literal: true }, unit = (s) => Math.round(s * 0.55);
+        let size = 40; while (size > 20 && v.textWidth(d.num, size, o) + 4 + v.textWidth(d.unit, unit(size), o) > 130) size--;
+        v.text(d.num, 108, y, size, ink, o); v.text(d.unit, 108 + v.textWidth(d.num, size, o) + 4, y, unit(size), ink, o);
+    } else if (state.distanceText) v.text(String(state.distanceText), 108, info ? 84 : 67, 40, ink, { font: 'num', literal: true });
     return true;
 }
 function drawSized(state, w, h, colour, ink) {

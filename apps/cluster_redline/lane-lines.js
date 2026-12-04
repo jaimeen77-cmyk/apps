@@ -102,8 +102,10 @@ const vehW = (m, d) => m * F / (CAR_D + D) * OWN_K * (GAP0_D + D) / (d + D);
 // a truck or bus; people and two-wheelers keep theirs), no grid on the road, the road a little lighter and the car beside
 // us ringed in its colour. hud-art's paint / size for the rest.
 const WHITE_CARS = { 'veh/car': 1, 'veh/own': 1, 'veh/truck': 1, 'veh/bus': 1 };
-function whiteCar(cv, x, y, w, h) {
-    const P = (u, v) => [x + u * w, y + v * h], BODY = [244, 246, 249, 255], GLASS = [24, 27, 32, 255], TRIM = [226, 230, 236, 255];
+const TONE = { own: [244, 246, 249], other: [244, 246, 249] };
+function whiteCar(cv, x, y, w, h, tone) {
+    const t = tone || TONE.own, sh = (k) => t.map((c) => Math.round(c * k)).concat([255]);
+    const P = (u, v) => [x + u * w, y + v * h], BODY = t.concat([255]), GLASS = [24, 27, 32, 255], TRIM = sh(0.93);
     cv.roundRect(x + 0.04 * w, y + 0.9 * h, 0.92 * w, 0.1 * h, 0.05 * h, [0, 0, 0, 140]);
     cv.roundRect(x - 0.03 * w, y + 0.4 * h, 0.1 * w, 0.07 * h, 0.03 * h, TRIM); cv.roundRect(x + 0.93 * w, y + 0.4 * h, 0.1 * w, 0.07 * h, 0.03 * h, TRIM);
     cv.convex([P(0.17, 0.46), P(0.83, 0.46), P(0.74, 0.06), P(0.26, 0.06)], BODY); cv.roundRect(x + 0.25 * w, y + 0.04 * h, 0.5 * w, 0.08 * h, 0.04 * h, BODY);
@@ -113,7 +115,7 @@ function whiteCar(cv, x, y, w, h) {
     cv.roundRect(x + 0.41 * w, y + 0.7 * h, 0.18 * w, 0.075 * h, 0.015 * h, [178, 184, 194, 255]);
 }
 const WHITE_ART = { size: (n) => WHITE_CARS[n] ? { w: 150, h: 100 } : require('./hud-art').size(n),
-    paint: (cv, n, x, y, w, h, o) => { if (!WHITE_CARS[n]) return require('./hud-art').paint(cv, n, x, y, w, h, o); whiteCar(cv, x, y, w, h); return true; } };
+    paint: (cv, n, x, y, w, h, o) => { if (!WHITE_CARS[n]) return require('./hud-art').paint(cv, n, x, y, w, h, o); whiteCar(cv, x, y, w, h, n === 'veh/own' ? TONE.own : TONE.other); return true; } };
 // hold (1.5.11): an object the caller keeps, the canvas reused while its size is the same (the overlay redraws at the
 // camera's rate: a new canvas each time grew the app's memory)
 function draw(v, w, h, hold) {
@@ -278,4 +280,4 @@ class LaneOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { W_WIDE, vehW, OWN_K, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };
+module.exports = { TONE, W_WIDE, vehW, OWN_K, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };
