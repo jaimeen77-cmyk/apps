@@ -547,7 +547,9 @@ class SettingsPage{
   ['Gauges','Text','No auxiliary information'].forEach((name,i)=>this.button(cv,targets,tr(name),84+i*488,180,464,110,()=>this.choose(i),this.choice===i,'aux-mode'+i));
   cv.text('Select items on the next screen. Changes apply only after OK.',100,360,26,'#a8b6c8');
   // the Calm clock's colours (1.3.71): cool or warm, for both displays
-  if(RL.style(cfg,this.display())==='calm'){const warm=cfg.calmTone==='warm';this.button(cv,targets,tr('Calm clock')+' · '+tr('Colours')+': '+tr(warm?'Warm':'Cool'),84,448,700,64,()=>{this.settings.set('calmTone',warm?'cool':'warm');this.changed();},false,'calm-tone');}
+  if(RL.style(cfg,this.display())==='calm'){const warm=cfg.calmTone==='warm';this.button(cv,targets,tr('Colours')+': '+tr(warm?'Warm':'Cool'),84,448,440,64,()=>{this.settings.set('calmTone',warm?'cool':'warm');this.changed();},false,'calm-tone');
+   // (1.5.38, the user) the clock's time here too: Korea (UTC+9) or the head unit's (the setting the clock readout uses)
+   this.button(cv,targets,tr('Clock time')+': '+tr(cfg.clockZone==='utc9'?'UTC+9 (Korea)':'Head unit time'),540,448,650,64,()=>this.toggleClockZone(),false,'calm-zone');cv.text(tr('Calm clock'),100,420,22,'#a8b6c8');}
   this.backButton(cv,targets);
  }
  drawAuxSelect(cv,cfg,targets){
