@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.34 (Ramp: the readouts' labels next to their numbers)
+
+- The user (a photo of the Ramp HUD): the auxiliary items' names and their numbers about ten characters apart. With text
+  readouts, the names are now right-aligned about four characters (48 px) before the widest number, the numbers staying in
+  their column under 8; gauge readouts keep the name centred under 6 over their row of blocks (`rl-hud-m.js` `drawRamp`).
+  The parts drawn one by one still match the whole layout (`redline-layout-parts`).
+
 ## HUD RED LINE PRO 1.5.33 (each frame's key made without sorting every setting; a little more memory for less CPU)
 
 - probe-16 (1.5.32, Android Auto and Waze on, the RPM gauge slow again): the head unit busy, and in the app's own CPU
