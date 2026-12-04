@@ -2,6 +2,20 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.39 (The HUD first at start; the app's log written again; what happened, in the probe)
+
+- **The HUD first** (the user: with a cluster layout the HUD came up late, without one at once): the cluster and the HUD
+  share one upload allowance and a first frame is a whole picture (the cluster's 2 MB holds the next one back about
+  2 s at 1 MB/s). Until the HUD has its first frame it goes first; then they take turns as before (`outputs.js`).
+- **The app's log** (probe-20: `log write failed: EISDIR`): on the car `<data>/<id>.log` is a folder, so the kit never
+  wrote its log there (the last one was 11-29). The app now keeps its own log inside it (`redline-app.log`: its start,
+  warnings, errors, signals, the exit and an uncaught error), and the probe lists the folder and reads its newest
+  files (`app-log.js`).
+- **What happened, in the probe** (`event-log.js`; first tried in 1.5.36, whose screen did not open on the car: now
+  only from the background loop, nothing in the screen's code): drive mode changes, settings changed, an output's
+  layer dropped / made and its first frame (ms after the layer, ms to draw, KB), each with the app's rss then and each
+  second for 8 s, in the app log's last lines.
+
 ## HUD RED LINE PRO 1.5.38 (1.5.36's memory change again, the log's write check, the Calm clock's time setting)
 
 - Probe-19: with 1.5.36 the app's background ran normally for 10 minutes (its memory reported each second, no crash)

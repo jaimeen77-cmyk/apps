@@ -51,7 +51,7 @@ class Controller {
         });
     }
     hide() {
-        if (this.ref) this.client.drop(this.ref);
+        if (this.ref) { this.client.drop(this.ref); try { require('./event-log').note((this.targetName || 'output') + ' layer dropped'); } catch (e) {} }   // (1.5.39)
         this.ref = 0; this.previous = null; this.paintKey = null; this.layerState = 'hidden'; this.turnPainted = false;
         if (this.ownsUpload) this.upload.reset();
         this.placementKey = null;
@@ -152,6 +152,7 @@ class Controller {
         if (!this.ref) {
             // Preserve alpha inside the image too; shrink its footprint so the
             // frame/text do not extend into the factory dials as 0.5.0 did.
+            try { require('./event-log').note(cfg.displayTarget + ' layer made'); } catch (e) {} this.madeAt = now;   // (1.5.39)
             this.ref = this.client.image({ target: cfg.displayTarget, klass: panel ? 'overlay' : 'content', z: 100,
                 x: rect.x, y: rect.y, w: rect.w, h: rect.h, iw: painter.W, ih: painter.H, sampling: 'bilinear',
                 // An exclusive image keeps its last complete frame if a write
@@ -191,12 +192,14 @@ class Controller {
         if (this.previous && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if (!this.previous && !this.ownsUpload && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if(painter.createCache){if(!this.renderCache)this.renderCache=painter.createCache();Object.defineProperty(d,'renderCache',{value:this.renderCache,enumerable:false});}
-        const canvas = painter.draw(d), source=canvas.d;
+        const t0 = Date.now(), canvas = painter.draw(d), source=canvas.d;
         const pixels=ArrayBuffer.isView(source)?Buffer.from(source.buffer,source.byteOffset,source.byteLength):Buffer.from(source);
         if (!this.previous) {
             this.upload.allow(pixels.length, now, true, this);
             if (!this.ownsUpload) this.upload.waitUntil = now + Math.max(250, Math.ceil(pixels.length / this.upload.rate * 1000));
             this.client.pixels(this.ref, null, pixels);
+            // (1.5.39) how long its first frame took after the layer was made, and drawing it (event-log.js)
+            try { require('./event-log').note(cfg.displayTarget + ' first frame ' + (typeof this.madeAt === 'number' ? now - this.madeAt : '?') + ' ms after the layer, drawn in ' + (Date.now() - t0) + ' ms, ' + Math.round(pixels.length / 1024) + ' KB'); } catch (e) {}
             // The production client waits if pixels are still queued behind
             // socket backpressure. Simple synchronous test/legacy clients can
             // keep the original frame -> visible calls.
