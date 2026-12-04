@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.22 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.23 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.12**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.22** at the top right means it is done.
+4. Open the app: **v1.5.23** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -245,7 +245,7 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 ![Parking radar picture](../screenshots/cluster_redline/manual/hud-pdc-en.jpg)
 
 - **Sectors**: front and rear 4 a side along the bumper, sector 1 (the corner) round the car's corner by the lights, 4 in the middle; the sides 6 by the doors.
-- **Colours**: each sector has 3 bands, the one for its distance lit: green ≤150 cm, amber ≤80, red ≤40. Nothing in range (253) and not measured (254) stay dark.
+- **Colours**: each sector has 3 bands, the one for its distance lit: rear and sides green ≤150 cm, amber ≤80, red ≤40; **the front** green ≤150 cm, amber ≤100, red ≤60 (1.5.23: as the car's own front alarm). Nothing in range (253) and not measured (254) stay dark.
 - Under the car the **nearest distance (cm)** in its colour; at the top left the **gear (R / D / N)**.
 - **When it shows**: **as soon as the car is in R**, starting a parking; kept while going back and forth (R → D → R). Without R (coming forward only, or close behind a car in a jam) it does not show.
 - **When it ends**: **P**; above **10 km/h for 3 s**; out of R, **nothing within 150 cm for 5 s**; the engine, the app or this setting off. In R, 5 s with nothing near only hides it until something comes near again.

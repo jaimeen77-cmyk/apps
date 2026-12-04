@@ -2,13 +2,16 @@
 // The HUD parking radar's picture (1.4.45; the mock-up the user chose, 2026-12-02): the car from above (door-alert.js's
 // top view) with the sectors around it hugging the body: front and rear 4 a side along the bumper (1 the corner, round
 // the car's corner by the lights; 4 the middle), the sides 6 bars by the doors. Each sector 3 bands, the near one lit:
-// <= 150 cm green, <= 80 orange, <= 40 red; 253 / 254 dark. The nearest distance under the car in its colour; the gear
+// <= 150 cm green, <= 80 orange, <= 40 red (the front: 150 / 100 / 60, 1.5.23); 253 / 254 dark. The nearest distance under the car in its colour; the gear
 // (R / D / N) at the top left. Dark is see-through on the HUD glass. (The canvas is loaded when drawing.)
 const DW = 300, DH = 330, CAR_W = 150, CAR_H = 189, TOP = 40;
 const COL = { near: [255, 52, 44], mid: [255, 176, 32], far: [61, 220, 106] }, DIM = [90, 100, 112];
 const BANDS = { near: [3, 12], mid: [15, 24], far: [27, 36] }, ORDER = ['far', 'mid', 'near'];
 const hex = (c) => '#' + c.map((n) => n.toString(16).padStart(2, '0')).join('');
-function bandOf(cm) { return typeof cm !== 'number' || cm >= 253 ? null : cm <= 40 ? 'near' : cm <= 80 ? 'mid' : cm <= 150 ? 'far' : null; }
+// (1.5.23, the user's car: the front sensors' alarm already red where the radar showed orange) the front sectors change colour
+// earlier: <= 60 cm red, <= 100 orange, <= 150 green; the rear and the sides as before (<= 40 / 80 / 150)
+const LIMITS = { other: [40, 80, 150], front: [60, 100, 150] };
+function bandOf(cm, front) { const L = LIMITS[front ? 'front' : 'other']; return typeof cm !== 'number' || cm >= 253 ? null : cm <= L[0] ? 'near' : cm <= L[1] ? 'mid' : cm <= L[2] ? 'far' : null; }
 // one half of a bumper (s: -1 left, 1 right; v: 1 rear (down), -1 front (up)), from the side round the corner to the
 // middle: points [x, y, nx, ny] (the outward normal)
 function halfPath(cx, cy, hw, R, L1, s, v) {
@@ -23,7 +26,7 @@ function bumper(cv, cx, cy, hw, R, L1, s, v, dist) {
     for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
     const T = L[L.length - 1], gap = 2;
     dist.forEach((dcm, i) => {
-        const b = bandOf(dcm), t0 = T * i / 4 + gap / 2, t1 = T * (i + 1) / 4 - gap / 2;
+        const b = bandOf(dcm, v < 0), t0 = T * i / 4 + gap / 2, t1 = T * (i + 1) / 4 - gap / 2;
         ORDER.forEach((name) => {
             const [r0, r1] = BANDS[name], c = b === name ? COL[name].concat([255]) : DIM.concat([b && ORDER.indexOf(name) < ORDER.indexOf(b) ? 110 : 40]);
             for (let k = 0; k < p.length - 1; k++) {
@@ -61,14 +64,15 @@ function drawSized(v, w, h, hold) {
     bumper(cv, cx, by0, hw, R, L1, -1, -1, v.front.slice(0, 4)); bumper(cv, cx, by0, hw, R, L1, 1, -1, v.front.slice(4, 8));
     const sideTop = by0 + R + L1 + 4, sideH = by1 - by0 - 2 * (R + L1 + 4);
     side(cv, cx - hw, sideTop, sideH, -1, v.left); side(cv, cx + hw, sideTop, sideH, 1, v.right);
-    const b = bandOf(v.m);
+    // the nearest in the colour of the side it is on (a front one with the front's limits)
+    const fromFront = typeof v.m === 'number' && (v.front || []).indexOf(v.m) >= 0, b = bandOf(v.m, fromFront);
     if (b) cv.text(v.m + ' cm', cx, DH - 8, 30, hex(COL[b]), { align: 'center', font: 'bold', literal: true });
     if (v.gear) cv.text(v.gear, 14, 26, 22, '#e6edf5', { font: 'bold', literal: true });
     out.blit(cv.canvas, Math.round((w - cv.canvas.w) / 2), Math.round((h - cv.canvas.h) / 2));
     return out;
 }
 // what is drawn: each sector's band, the nearest, the gear
-function key(v) { if (!v) return ''; const s = (a) => (a || []).map((d) => { const b = bandOf(d); return b ? b[0] : '-'; }).join(''); return [s(v.front), s(v.rear), s(v.left), s(v.right), typeof v.m === 'number' && bandOf(v.m) ? v.m : '', v.gear || ''].join('|'); }
+function key(v) { if (!v) return ''; const s = (a, f) => (a || []).map((d) => { const b = bandOf(d, f); return b ? b[0] : '-'; }).join(''); return [s(v.front, true), s(v.rear), s(v.left), s(v.right), typeof v.m === 'number' && bandOf(v.m) ? v.m : '', v.gear || ''].join('|'); }
 const F = 253, E = 254;
 const SAMPLE = { front: [F, F, F, F, F, F, F, F], rear: [F, F, 90, 60, 35, 70, F, F], left: [F, E, E, E, E, 120], right: [F, E, E, E, E, 75], m: 35, gear: 'R' };
 module.exports = { drawSized, key, SAMPLE, bandOf, DW, DH };
