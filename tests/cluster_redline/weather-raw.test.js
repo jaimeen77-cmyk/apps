@@ -28,4 +28,9 @@ assert.strictEqual(IFACE,'de.bmw.environmentalmodel.environmentalconditions.Weat
  const ls=files['/d/road-alerts.log'].trim().split('\n').map(l=>JSON.parse(l));assert(/wx: \[weather recognition/.test(ls[0].keys));assert.deepStrictEqual(ls[1].wx,['subscribed',4,'{"weather":"RAIN"}']);}
 // the worker subscribes to it and hands its state to the screen and the recording
 {const src=fs.readFileSync(root+'/worker.js','utf8');assert(/signals\.watch\(WX\.IFACE/.test(src)&&/weather: Object\.assign\(\{ state:/.test(src)&&/wx: weather\.raw \?/.test(src));}
-console.log('PASS: the car\'s weather recognition: declared optional, read as received (each different value counted), on the QR log screen in each state, in the warning recording');
+// (1.5.27, the user) the weather screen: what the car sends now, small under the camera line (the helper's bytes read)
+{const values={};spec.settings.forEach((x)=>values[x.key]=x.default);const p=new SettingsPage({schema:spec.settings,get:(k)=>values[k],set:(k,v)=>{values[k]=v;}},null,'t');
+ p.liveState={parkDistance:{helper:{child:'running',values:{RecognitionWeather:{n:42,hex:'ff0000'}}}}};const t=p.weatherRaw();assert(/ff 00 00/.test(t)&&/rain|비/i.test(t)&&/42/.test(t),t);
+ p.liveState={weather:{received:3,raw:'{"x":1}'}};assert(/x:1/.test(p.weatherRaw())&&/3$/.test(p.weatherRaw()));p.liveState=null;assert(p.weatherRaw().length>0);
+ const said=[];p.open='weather';const {Canvas}=require(root+'/kit/canvas'),cv=new Canvas(1600,520),old=cv.text.bind(cv);cv.text=(t,...r)=>{said.push(String(t));return old(t,...r);};p.draw(cv,'',null);assert(said.some((t)=>t===p.weatherRaw()),'on the weather screen');}
+console.log('PASS: the car\'s weather recognition: declared optional, read as received (each different value counted), on the QR log screen in each state, in the warning recording, under the weather screen\'s camera line');
