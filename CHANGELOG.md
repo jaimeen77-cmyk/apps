@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.23 (the front parking sectors change colour earlier)
+
+- The user's test in the car: the front sensors' own alarm was already red while the parking radar showed orange. The front
+  sectors now change colour earlier: red from 60 cm (was 40), orange from 100 cm (was 80), green from 150 cm. The rear and
+  the side sectors stay as they were (40 / 80 / 150). The nearest distance under the car takes the front's limits when it
+  is a front sensor's (`pdc-draw.js` `bandOf(cm, front)`).
+- (The measurement release comes after this one.)
+- Test: `pdc-front-colours` (new).
+
 ## HUD RED LINE PRO 1.5.22 · redline-lead 0.13.12 (lane lines by drive mode; Received turns taken out)
 
 - **The lane lines only in the drive modes chosen** (the user): Basic → HUD lamps → Lane lines has a row **Drive modes
