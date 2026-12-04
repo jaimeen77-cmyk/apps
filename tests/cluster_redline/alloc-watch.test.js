@@ -61,7 +61,7 @@ const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.
  assert.strictEqual(aw.availableMb(()=>'nothing'),null);const n=aw.count();assert(n.trims>=2);assert(n.gcs>=4,'a collection at each trim and idle: '+n.gcs);}
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');
  assert(/allocWatch\.cap\(\)\) clearInterval\(capTimer\); \}, 200\)/.test(src),'the new space looked at every 0.2 s');
- assert(/allocWatch\.pressure\(now, trim\)/.test(src)&&/trimAll\(\)/.test(src)&&/allocWatch\.idle\(now, open\)/.test(src),'pressure and idle every 2 s');}
+ assert(/allocWatch\.pressure\(now, trim\)/.test(src)&&/trimAll\(\)/.test(src)&&/allocWatch\.idle\(now, open, undefined, undefined, rss\)/.test(src),'pressure and idle every 2 s');}
 // 1.5.18 / helper 0.13.11 (the user: is it the CPU?): the longest stop of the event loop, sent with each report
 aw.takeLag();aw.noteLag(120);aw.noteLag(3400);aw.noteLag(800);assert.strictEqual(aw.takeLag(),3400);assert.strictEqual(aw.takeLag(),0,'from nothing again');
 assert(/allocWatch\.noteLag\(late\)/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8')));
@@ -82,4 +82,7 @@ assert(/cmd\.mem\.lag = require\('\.\/alloc-watch'\)\.takeLag\(\)/.test(fs.readF
  const out=m.text(1e12+1000);
  assert(/memory map .*total 111\.3 · C heap \(\[heap\]\) 50\.0\/64\.0 · node program 30\.0\/40\.0 · anonymous 29\.0\/40\.0 · libraries 2\.0\/8\.0 · stacks 0\.3\/1\.0/.test(out),out);
  assert(/anonymous 29\.0 in 2 areas; of it the JS heap reserves up to 20\.0, so big C blocks, buffers and threads at least 9\.0; the biggest: 20\.0\/30\.0 · 9\.0\/10\.0/.test(out),out);}
+// 1.5.33 (a little more memory for less CPU): the minute's collection only over 180 MB; the new space up to 32 MB
+{let n=0;const V8={setFlagsFromString(){}},VM={runInNewContext:()=>()=>{n++;}};let t=5e9;
+ assert.strictEqual(aw.idle(t,false,V8,VM,150*1048576),false,'150 MB: none');assert.strictEqual(aw.idle(t+1,false,V8,VM,190*1048576),true,'190 MB: collected');assert.strictEqual(aw.CAP,32*1048576);}
 console.log('alloc-watch ok');
