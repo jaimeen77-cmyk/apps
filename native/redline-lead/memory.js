@@ -88,7 +88,7 @@ class MemoryLog {
             if (this.allocs.length > 12) this.allocs.shift();
             this.newCap = al.cap && typeof al.cap === 'object' ? Number(al.cap.at) || 0 : null;
         }
-        // (0.13.12, app 1.5.20) what fills the JS heap and takes the CPU (the app's own profilers), each kept as it comes
+        // (0.13.12, app 1.5.21) what fills the JS heap and takes the CPU (the app's own profilers), each kept as it comes
         if (mem.prof && typeof mem.prof === 'object') { const P = mem.prof, top = (a, f) => (Array.isArray(a) ? a.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 12).map((x) => [String(x[0]).slice(0, 70), f(x[1])]) : []);
             if (P.heap && typeof P.heap === 'object') this.profHeap = { at: Number(P.heap.at) || now, since: Number(P.heap.since) || null, total: Number(P.heap.total) || 0, top: top(P.heap.top, Number) };
             if (P.cpu && typeof P.cpu === 'object') this.profCpu = { at: Number(P.cpu.at) || now, ms: Number(P.cpu.ms) || null, busy: Number(P.cpu.busy) || 0, top: top(P.cpu.top, Number) };

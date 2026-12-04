@@ -274,7 +274,7 @@ function syncProbe(on) {
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
 }
 // probe.txt for the QR page: the running probe's, else the last one's
-// 0.13.12: the app's memory map by kind (memory.js; app 1.5.20)
+// 0.13.12: the app's memory map by kind (memory.js; app 1.5.21)
 // 0.13.11: the app's and the head unit's CPU, the app's longest stops (memory.js; app 1.5.18)
 // 0.13.10: the canvases the app made (memory.js; app 1.5.15)
 // 0.13.9: the system journal's lines about this app (why the app manager restarts it)

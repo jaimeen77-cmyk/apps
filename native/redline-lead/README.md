@@ -72,7 +72,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
 - 0.13.12: the app's memory map (/proc/<pid>/smaps, read only, once a minute) by kind: the node program, libraries,
   the C heap, anonymous memory (with the JS heap's share), stacks; the biggest anonymous areas. The app's own profiles
-  (app 1.5.20): the JS heap by the line that allocated it, the CPU by function, what it keeps on purpose.
+  (app 1.5.21): the JS heap by the line that allocated it, the CPU by function, what it keeps on purpose.
 - 0.13.11: the app's CPU (% of one core) and the head unit's (all cores) every 10 s, and the longest stop of the app's
   event loop (app 1.5.18), beside its memory and before each restart.
 - 0.13.10: the canvases the app made every 30 s (MB, how many, the biggest makers) and whether its JS heap's new space was

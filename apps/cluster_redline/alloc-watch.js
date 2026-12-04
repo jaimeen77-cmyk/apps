@@ -122,7 +122,7 @@ function noteLag(ms) { if (typeof ms === 'number' && ms > lagMax) lagMax = ms; }
 function takeLag() { const v = lagMax; lagMax = 0; return v; }
 
 
-// (1.5.20) what the app keeps on purpose: the outputs' scenes (surface, parts' pictures, pool) and the kit's layers it
+// (1.5.21) what the app keeps on purpose: the outputs' scenes (surface, parts' pictures, pool) and the kit's layers it
 // asked for (the layout pictures; the kit keeps the last 120, a picture of w x h x 4 bytes when drawn in software)
 let layers = new Map(), layersWrapped = false;
 function wrapLayers(G) {

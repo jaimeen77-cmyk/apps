@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.20 · redline-lead 0.13.12 (where the memory and the CPU go)
+## HUD RED LINE PRO 1.5.21 · redline-lead 0.13.12 (where the memory and the CPU go)
 
 - The user: where do the ~100 MB beyond the JS heap and buffers go? The helper now reads the app's memory map
   (`/proc/<pid>/smaps`, read only, once a minute, nothing done in the app) and probe.txt shows it by kind, in memory /
@@ -17,6 +17,18 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - **What the app keeps on purpose**: the outputs' scenes (surface, parts' pictures, pool) and the menu picture layers.
 - All only while QR log collection is on (as the memory reports); probe.txt shows them, or why they could not run.
 - Tests: `alloc-watch` (more), `profile-watch` (new).
+## HUD RED LINE PRO 1.5.20 (the settings screen lighter)
+
+- The user: the app almost always closes while going back and forth in the settings, hardly ever when the settings are
+  left alone. A PC run of the settings screen (1.5.19, open the layout list, back, change a setting, again, five times)
+  grew from 64 to 106 MB rss and spent 13-16 ms on each layout-list frame.
+- **The layout list's pictures are drawn from a fixed sample** (the user chose this): not from the settings now, so a
+  change of a HUD setting, the auxiliary gauges, the engine's rpm or the alert style no longer draws them all again as new
+  layers. A picture is drawn once per language and kept (22 for the HUD, 47 with the cluster's).
+- **The settings are worked out once a frame**: each button of the layout list asked for all ~500 settings again (24 times a
+  frame, ~11.5 ms on a PC, and the garbage that goes with it). A frame now works them out once.
+- The same PC run now: 3 ms a layout-list frame (was 13-16 ms), rss stays near 90 MB (was rising to 106 MB).
+- Tests: `layout-thumbs` (a setting change leaves the same pictures), `controls-size`, `settings-ui`.
 
 ## HUD RED LINE PRO 1.5.19 (the layout try-out taken out)
 
