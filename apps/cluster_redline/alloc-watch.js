@@ -9,7 +9,8 @@
 // The new space (Node 8 on the car) was 32 MB reserved for 4-5 MB used: it grows 1 -> 2 -> ... -> 16 MB a half as
 // the app allocates and does not shrink back. capNewSpace() stops its growth at CAP (V8's semi_space_growth_factor,
 // read each time it grows), so up to about 24 MB less rss; the next probe shows if the car's Node takes the flag.
-const SAMPLE = 16, CAP = 8 * 1048576, SITES = 8;
+// (1.5.31, the user: saving memory costs CPU; probe-14: the collector 8.8 %) 16 MB: half as many collections of the new space
+const SAMPLE = 16, CAP = 16 * 1048576, SITES = 8;
 let installed = false, bytes = 0, made = 0, seen = 0, sites = new Map(), capped = null;
 
 function siteOf() {

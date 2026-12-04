@@ -26,11 +26,13 @@ r=run(std,50,(x,s)=>{x.hudRlGaugeWidthScale=100+s;x.hudRlGaugeHeightScale=100+s;
 const car={hudDesign:'rl-car',clusterDesign:'rl-car',hudAnimation:'on'};
 r=run(car,30,(x,s)=>{x.hudRlCarPicWidthScale=100+s*3;x.hudRlCarPicHeightScale=100+s*3;x.clusterRlCarPicWidthScale=100+s*3;x.clusterRlCarPicHeightScale=100+s*3;},3);assert(r.bytes<20*MB,'animation resize: '+(r.bytes/MB).toFixed(1)+' MB');
 // the animation's cache stays under its cap however many sizes
-{const {Canvas}=require(root+'/kit/canvas');CM.reset();for(let k=0;k<20;k++){const w=200+k*40,h=Math.round(w*9/16),cv=new Canvas(w,h);for(let i=0;i<8;i++)CM.draw(cv,{state:'cruise',i,set:'hud',next:(i+1)%8},0,0,w,h);}
- const c=CM.cacheStats();assert(c.bytes<=c.cap+2*MB,'the animation cache: '+(c.bytes/MB).toFixed(1)+' MB of '+(c.cap/MB));}
+{const {Canvas}=require(root+'/kit/canvas'),now0=Date.now;let fake=Date.now();Date.now=()=>fake;CM.reset();for(let k=0;k<20;k++){fake+=4000;   // (1.5.31: a size drawn in the last 3 s stays; each size here 4 s after the last)
+ const w=200+k*40,h=Math.round(w*9/16),cv=new Canvas(w,h);for(let i=0;i<8;i++)CM.draw(cv,{state:'cruise',i,set:'hud',next:(i+1)%8},0,0,w,h);}
+ Date.now=now0;const c=CM.cacheStats(),last=(200+19*40)*Math.round((200+19*40)*9/16)*4*8*2;assert(c.bytes<=c.cap+last,'the animation cache: '+(c.bytes/MB).toFixed(1)+' MB of '+(c.cap/MB)+' + the size in use');
+ assert(c.entries<=6,'the older sizes gone: '+c.entries+' entries');}
 // the drive-mode setup read once per text, the same answers, a new text read again
 {const D=require(root+'/display-config'),a={hudModeSetup:JSON.stringify({sport:{out:'bc'}})},b={hudModeSetup:JSON.stringify({sport:{out:'redline'}})};
  assert.strictEqual(D.modeSetup(a,'hud').sport.out,'bc');assert.strictEqual(D.modeSetup(a,'hud').sport.out,'bc');assert.strictEqual(D.modeSetup(b,'hud').sport.out,'redline');
- const s1=D.modeSetup({hudModeSetup:JSON.stringify({sport:{out:'redline',screen:{design:'own',layout:{hudRpmGaugeOffsetX:3}}}})},'hud');s1.sport.screen.layout.hudRpmGaugeOffsetX=99;
+ const s1=D.modeSetupCopy({hudModeSetup:JSON.stringify({sport:{out:'redline',screen:{design:'own',layout:{hudRpmGaugeOffsetX:3}}}})},'hud');s1.sport.screen.layout.hudRpmGaugeOffsetX=99;   // (1.5.31: shared; a copy to change)
  assert.strictEqual(D.modeSetup({hudModeSetup:JSON.stringify({sport:{out:'redline',screen:{design:'own',layout:{hudRpmGaugeOffsetX:3}}}})},'hud').sport.screen.layout.hudRpmGaugeOffsetX,3,'a caller changing it changes no other');}
 console.log('PASS: moving / resizing items and the animation reuse their memory (the same pictures as drawn afresh)');

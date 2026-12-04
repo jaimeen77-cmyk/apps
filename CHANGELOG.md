@@ -2,6 +2,23 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.31 (the drive-mode setup built once, not at every call)
+
+- probe-14 (1.5.30): `screenOk` took 12 % of the app's CPU and the garbage collector 8.8 %: 1.5.30 copied every screen's
+  layout each time the drive-mode setup was read (many times a frame), to keep its parsed text safe. The whole setup is now
+  built once per display while its text and the older output rows stay the same, and shared; the settings screen's save
+  changes its own copy (`modeSetupCopy`). 40000 lookups on a PC: ~2.9 s -> ~0.08 s.
+- `auxConfig` reads a text once (a copy each time; 1 % of the CPU).
+- The same probe's heap profile (it works on Node 8 now): only 7 MB sampled in 10 minutes, mostly the speed camera and
+  traffic light lists as they load; the JS heap is not what grows.
+- **Less CPU spent saving memory** (the user: saving memory seems to cost CPU):
+  - the JS heap sampler is off (its answer is in: the JS heap is not what grows; on the car it sampled hundreds of times a
+    second); the memory map and the CPU profile stay;
+  - the JS heap's new space capped at 16 MB instead of 8 (half as many collections; probe-14: the collector 8.8 %);
+  - the animation's frames of a size drawn in the last 3 s stay whatever the 12 MB cap (an enlarged picture on both
+    displays went over it and would drop and scale its frames again at every frame).
+- Tests: `mode-cache` (new); `alloc-watch`, `profile-watch`, `profile-node8`, `edit-reuse`.
+
 ## HUD RED LINE PRO 1.5.30 (moving / resizing items and the animation reuse their memory)
 
 - probe-11/12/13 (1.5.28's measurements): the app grew in its C memory (37 -> 60 MB, buffers 21 -> 49 MB) and closed at

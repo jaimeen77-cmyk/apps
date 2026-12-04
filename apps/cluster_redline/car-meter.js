@@ -74,10 +74,12 @@ function reset(){Object.keys(shown).forEach(k=>delete shown[k]);sizeSeen.clear()
 // (1.5.30, the user: the app closed while resizing the animation; 53 MB allocated for 30 steps on a PC) the scaled frames
 // and the in-betweens share one cache kept under CACHE_BYTES, the least recently used size going first (before: six
 // sizes each, whatever their size: up to ~88 MB for an enlarged picture, all made again at each step of a resize).
-const CACHE_BYTES=12*1048576,frameCache=new Map();let cacheBytes=0;
-function listOf(kind,key){const k=kind+key;let e=frameCache.get(k);if(e){frameCache.delete(k);frameCache.set(k,e);return e;}e={list:[],bytes:0};frameCache.set(k,e);return e;}
+const CACHE_BYTES=12*1048576,IN_USE_MS=3000,frameCache=new Map();let cacheBytes=0;
+function listOf(kind,key){const k=kind+key;let e=frameCache.get(k);if(e){frameCache.delete(k);frameCache.set(k,e);e.used=Date.now();return e;}e={list:[],bytes:0,used:Date.now()};frameCache.set(k,e);return e;}
 function keep(e,i,px){e.list[i]=px;e.bytes+=px.length;cacheBytes+=px.length;
- for(const [k,o] of frameCache){if(cacheBytes<=CACHE_BYTES)break;if(o===e)continue;frameCache.delete(k);cacheBytes-=o.bytes;}
+ // (1.5.31) a size drawn in the last few seconds stays whatever the cap (else an enlarged picture on both displays,
+ // over 12 MB, would drop and scale its frames again at every frame: CPU for memory)
+ const now=Date.now();for(const [k,o] of frameCache){if(cacheBytes<=CACHE_BYTES)break;if(o===e||now-o.used<IN_USE_MS)continue;frameCache.delete(k);cacheBytes-=o.bytes;}
  return px;}
 // (1.5.30) while a display's picture size is changing (a resize in Position / size), its frames are not kept: each is
 // drawn into one buffer kept for that display (cut to the size), so a resize allocates nothing new for them; once the
