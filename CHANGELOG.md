@@ -16,7 +16,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   can come as it ends.
 - **What the app keeps on purpose**: the outputs' scenes (surface, parts' pictures, pool) and the menu picture layers.
 - All only while QR log collection is on (as the memory reports); probe.txt shows them, or why they could not run.
-- Tests: `alloc-watch` (more), `profile-watch` (new).
+- **Received turns (nav probe) taken out** (the user: no longer needed): the Navigation display tab's Received turns screen,
+  the received-turns recording (nav-probe.log) and its switch in QR log collection, the background code that kept every
+  turn the navigation sent, and its row on the helper's page; the old nav-probe.log is deleted once. The warning recording
+  (road-alerts.log) and the cut-in / pedestrian warnings stay as they are.
+- Tests: `alloc-watch` (more), `profile-watch` (new); `nav-probe` removed with it.
 ## HUD RED LINE PRO 1.5.20 (the settings screen lighter)
 
 - The user: the app almost always closes while going back and forth in the settings, hardly ever when the settings are

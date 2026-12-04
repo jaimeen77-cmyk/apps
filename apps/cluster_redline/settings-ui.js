@@ -45,17 +45,6 @@ const DRIVER_ITEM={key:'driverProfiles',label:'Settings per driver',type:'action
 const ALERT_KEYS=Object.keys(D.defaults).filter(k=>/^hudCarAlert/.test(k));
 const ALERT_ITEM={key:'hudCarAlerts',label:'Vehicle alerts',type:'choice',options:[['off',tr('Off')],['speed',tr('Speeding')],['school',tr('School zone')],['camera',tr('Speed camera')],['all',tr('Show all')]]};
 // Screens whose buttons are the cursor's stops (layoutActions).
-// One received turn on the Received turns screen (nav-probe.js list()): time, source, kind, its raw values, distance,
-// description, and what the HUD drew.
-const NAVLOG_KIND={intersection:'Intersection',branch:'Junction',roundabout:'Roundabout',alongMainRoad:'Along the main road',laneChange:'Lane change',destinationManeuver:'Destination'};
-const NAVLOG_DRAWN={highway:'Highway picture',branch:'Junction picture',roundabout:'Roundabout picture',road:'Road picture',arrow:'Arrow',none:'Not shown'};
-const NAVLOG_SOURCE={dart:'Guidance',route:'Route list',hud:'Stock HUD'};
-const NAVLOG_PROVIDER={CAR_PLAY:'CarPlay',ANDROID_AUTO:'AA',NONE:'BMW','':'-'};
-function navLogLine(e){
- const kind=NAVLOG_KIND[e.kind]?tr(NAVLOG_KIND[e.kind])+' ('+e.kind+')':e.kind;
- return [e.time,(NAVLOG_PROVIDER[e.provider]||e.provider)+' '+tr(NAVLOG_SOURCE[e.source]||e.source),kind,(e.fields||[]).join(' '),e.dist,e.text?'"'+e.text+'"':'']
-  .filter(Boolean).join(' · ')+' → '+tr(NAVLOG_DRAWN[e.drawn]||e.drawn)+(e.count>1?' ×'+e.count:'');
-}
 // The design picker (1.3.48): the default design's two alert styles first, as Redline layouts ('Jam' layouts), then
 // the Redline app layouts; a design chosen, then its auxiliary values (or none)
 const JAM={'jam-bar':'Jam top alert bar','jam-circle':'Jam circle alert'};
@@ -63,7 +52,7 @@ function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(dis
 // the design's name for a Position / size menu row
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
-const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','navLog','position','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch'];
+const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','position','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -229,8 +218,7 @@ class SettingsPage{
   if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.changed();return;}
   if(this.bcEdit&&this.bcEdit.kind==='mode'&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.modeEditEnd(false);return;}
   if(this.open==='bcCheck'&&this.bcFromFollow||this.bcEdit&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.open='bc';this.bcEdit=null;this.bcFromFollow=false;this.draft=null;this.choice=0;this.changed();return;}
-  if(this.open==='navLog'||this.open==='position'){this.open='navMode';this.choice=0;this.changed();return;}
-  if(this.open==='navShare'){this.open='navLog';this.choice=0;this.changed();return;}
+  if(this.open==='position'){this.open='navMode';this.choice=0;this.changed();return;}
   if(this.open==='myPic'&&!this.bcEdit){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('car'));this.changed();return;}
   if(this.open==='favView'){this.open=null;}
   else if(this.open==='auxMode'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf(designNow(this.config(),this.display())));}
@@ -257,7 +245,7 @@ class SettingsPage{
   if(item.key==='hudPlace')return tr('HUD layout')+' · '+tr('HUD features');
   if(item.key==='clusterPlace')return tr('Cluster layout');
   // (1.4.7, the user) the turn recording only named while it is on (off by default since 1.3.95)
-  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(cfg.navProbeLog==='on'?' · '+tr('Received turns recording')+' '+tr('On'):'');
+  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off');
   // (1.4.2 fix) it showed "Check required" whatever it was set to
   if(item.key==='hudLaneLines')return tr(cfg.hudLaneLines==='on'?'On':'Off');
   if(item.key==='alertSounds'){const n=ALERT_SOUNDS.filter(a=>cfg[a[0]]==='on').length;return n?n+' '+tr('sounds on'):tr('Off');}
@@ -283,7 +271,7 @@ class SettingsPage{
   if(item.key==='comfortShiftRpm')return cfg.comfortShiftRpm?cfg.comfortShiftRpm+' rpm':tr('Automatic')+' · '+Math.round(cfg.shiftRpm*0.9/100)*100+' rpm';
   const selected=options(item,cfg).find(o=>o[0]===(item.key==='clusterYieldGuidance'||item.key==='clusterYieldAcc'||item.key==='hudHideWaze'||item.key==='hudCarCams'||item.key==='hudRoadAlerts'||item.key==='hudCarAlerts'?cfg[item.key]:this.settings.get(item.key)));return selected?t(selected[1]):t('Check required');
  }
- change(delta){if(this.tab===LOCK_TAB){this.setHidden(Math.floor((this.lockFocus|0)/2),delta<0);return;}if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='navLog'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
+ change(delta){if(this.tab===LOCK_TAB){this.setHidden(Math.floor((this.lockFocus|0)/2),delta<0);return;}if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
  activate(index){
   if(index!==undefined)this.focus=index;
   if(this.tab===LOCK_TAB){const f=this.lockFocus|0;this.setHidden(Math.floor(f/2),f%2===0);return;}
@@ -415,7 +403,6 @@ class SettingsPage{
   else if(this.open==='door')this.drawDoor(cv,cfg,targets);
   else if(this.open==='driver')this.drawDriver(cv,cfg,targets);
   else if(this.open==='navMode')this.drawNavMode(cv,cfg,targets);
-  else if(this.open==='navLog')this.drawNavLog(cv,cfg,targets);
   else if(this.open==='position')this.drawPosition(cv,cfg,targets);
   else if(this.open==='headway')this.drawHeadway(cv,cfg,targets);
   else if(this.open==='launch')this.drawLaunch(cv,cfg,targets);
@@ -428,7 +415,6 @@ class SettingsPage{
   else if(this.open==='accHud')this.drawAccHud(cv,cfg,targets);
   else if(this.open==='laneLines')this.drawLaneLines(cv,cfg,targets);
   else if(this.open==='modes')this.drawModes(cv,cfg,targets);
-  else if(this.open==='navShare')this.drawNavShare(cv,cfg,targets);
   else if(this.open==='qrLogs')this.drawQrLogs(cv,cfg,targets);
   else if(this.open==='bcCheck')this.drawBcCheck(cv,cfg,targets);
   else if(this.open==='bc')this.drawBc(cv,cfg,targets);
@@ -845,24 +831,6 @@ class SettingsPage{
   [['off','Off'],['1','1 cm'],['5','5 cm'],['10','10 cm']].forEach((o,i)=>this.button(cv,local,tr(o[1]),344+i*212,448,200,64,()=>set('hudLaneSensitivity',o[0]),(cfg.hudLaneSensitivity||'5')===o[0],'lanesens-'+o[0]));
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // The nav-probe.log for a phone (1.3.95, redline-lead 0.5.0): the helper's small page while this is on, its addresses
- // as QR codes (the car's own Wi-Fi first; Next address for a Wi-Fi the car joined), shown only while it answers
- drawNavShare(cv,cfg,targets){
-  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[];
-  cv.text(tr('Download by QR'),100,126,32,'#ef4050',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('navShare',o[0]),cfg.navShare===o[0],'navshare-'+o[0]));
-  const lines=[tr('The phone on the same Wi-Fi as the car (the car\'s own, or one it joined), then scan the code.'),
-   cfg.navProbeLog==='on'?tr('Recording to a file: on'):tr('Recording to a file is off: switch it on in Received turns first.')];
-  const st=!x||cfg.navShare!=='on'?tr('Off'):x.state!=='connected'?tr('Lead-car helper')+': '+tr('not installed (Store: Cluster Redline lead-car helper)'):!x.listening?tr('opening the page'):tr('Page open')+(typeof x.size==='number'?' · nav-probe.log '+Math.max(1,Math.round(x.size/1024))+' KB':' · '+tr('no file yet'));
-  lines.concat([st]).forEach((l,i)=>cv.text(l,100,262+i*32,18,i<2?'#c1cddd':x&&x.listening?'#5ee08f':'#ffad45',{literal:true}));
-  if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
-   const k=(this.shareIndex||0)%urls.length,url=urls[k].url;let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
-   if(code){const box=250,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=104;cv.fillRect(x0,y0,side,side,'#ffffff');
-    for(let y=0;y<code.size;y++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,y))cv.fillRect(x0+(xx+4)*m,y0+(y+4)*m,m,m,'#000000');
-    cv.text(url+(urls.length>1?'  ('+(k+1)+'/'+urls.length+')':''),1300,y0+side+24,17,'#c1cddd',{align:'center',literal:true});}
-   if(urls.length>1)this.button(cv,local,tr('Next address'),84,448,420,64,()=>{this.shareIndex=(k+1)%urls.length;this.changed();},false,'navshare-next');}
-  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
- }
  // (1.4.8) HUD · give way to ACC: on / off, what it does, and the stock ACC's area (Position / size)
  drawAccHud(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},r=D.accRect(cfg);
@@ -946,7 +914,7 @@ class SettingsPage{
    if(!runs.length)cv.text(tr('No runs yet: they appear here after each 0-100.'),X0+16,164+20,16,'#6f7c8a',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // QR log collection (1.3.100): the helper's page (redline-lead 0.8.0) gives nav-probe.log and road-alerts.log to a phone,
+ // QR log collection (1.3.100): the helper's page (redline-lead 0.8.0) gives road-alerts.log (and nav-probe.log until 1.5.21) to a phone,
  // each or both together; the warning recording (road-log.js) on / off; Save a miss (the last 20 s); Delete logs (pressed
  // twice within 5 s). The logs stay in the app's data folder, at most 1 MB (nav-probe) and 3 MB (warnings).
  // (1.4.28) the car's weather recognition (de.bmw.environmentalmodel.environmentalconditions.Weather): not in the software,
@@ -998,8 +966,8 @@ class SettingsPage{
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,'QR '+tr(o[1]),84+i*266,146,254,64,()=>set('navShare',o[0]),cfg.navShare===o[0],'qrlog-'+o[0]));
   // (1.3.102) the helper's own error (a refused folder, a port in use) shown as it says it
   const st=!x||cfg.navShare!=='on'?tr('QR off'):x.state==='connected'&&x.error?tr('Lead-car helper')+': '+x.error:x.state!=='connected'?tr('Lead-car helper')+': '+tr('not installed (Store: Cluster Redline lead-car helper)'):!x.listening?tr('opening the page'):tr('Page open')+' · '+tr('scan the code with the phone on the same Wi-Fi as the car');
-  const lines=[['nav-probe.log · '+kb(x&&x.navProbeSize)+' · '+tr('Received turns recording')+' '+tr(cfg.navProbeLog==='on'?'On':'Off'),'#c1cddd'],
-   ['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
+  // (1.5.21, the user) nav-probe.log (the received turns) is no longer recorded
+  const lines=[['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
    ['services.txt · '+tr('Car service list (helper 0.9.0+, read only)')+' · probe.txt · '+tr('weather / park distance check (helper 0.11.1)'),'#8d97a4'],
    [st,x&&x.listening?'#5ee08f':'#ffad45'],
@@ -1008,8 +976,8 @@ class SettingsPage{
    // (1.4.29) the park distance as it comes (the parking radar to come; also in the warning recording)
    [this.parkStatus(),'#ffad45'],[this.parkHelperStatus(),'#ffad45']].filter(l=>l[0]);
   lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));
-  // (1.3.100) both recordings switched here: the received turns (nav-probe.log) and the warnings (road-alerts.log)
-  [['navProbeLog','Received turns recording','navprobe'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;
+  // (1.3.100) the warnings' recording (road-alerts.log) switched here
+  [['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;
    cv.text(tr(label),100,y+35,22,'#f3f5f7',{literal:true});
    [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,52,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
   this.button(cv,local,tr('Save a miss'),84,448,300,64,()=>{set('roadLogMissAt',Date.now());},false,'roadlog-miss');
@@ -1042,9 +1010,8 @@ class SettingsPage{
   const modes=options(item,cfg),w=Math.floor((1452-(modes.length-1)*14)/modes.length);
   modes.forEach((o,i)=>this.button(cv,local,t(o[1]),84+i*(w+14),146,w,64,()=>set('navDisplayMode',o[0]),cfg.navDisplayMode===o[0],'navmode-'+o[0]));
   // (1.4.6) Next turn on HUD taken out (the phones never sent the turn after the next one)
-  const p=this.liveState&&this.liveState.navProbe,n=p&&p.turns?p.turns.length:0;
-  this.button(cv,local,tr('Received turns')+(n?' · '+n:''),84,448,700,64,()=>{this.open='navLog';this.choice=0;this.changed();},false,'navlog');
-  this.button(cv,local,tr('Position check')+' · '+tr(cfg.positionCheck==='on'?'On':'Off'),800,448,396,64,()=>{this.open='position';this.choice=0;this.changed();},cfg.positionCheck==='on','position');
+  // (1.5.21, the user) Received turns (nav-probe) taken out
+  this.button(cv,local,tr('Position check')+' · '+tr(cfg.positionCheck==='on'?'On':'Off'),84,448,396,64,()=>{this.open='position';this.choice=0;this.changed();},cfg.positionCheck==='on','position');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // Position check (1.3.93, position.js): whether the app gets the car's GPS position, and from which of the fields the
@@ -1065,26 +1032,6 @@ class SettingsPage{
     let size=17;while(size>13&&cv.textWidth(line,size,{literal:true})>1440)size--;while(cv.textWidth(line,size,{literal:true})>1440&&line.length>8)line=line.slice(0,-2);
     cv.text(line,100,300+i*24,size,c.inUse?'#5ee08f':c.received?'#c1cddd':c.error||c.available===false?'#ffad45':'#7f8b9a',{literal:true});});
   }
-  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
- }
- // What the navigation sends (1.3.43, nav-probe.js): the last turns received, newest first, with the raw values of
- // each (as they came), its distance and description, and what the HUD drew; and the record to a file on / off.
- drawNavLog(cv,cfg,targets){
-  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},p=this.liveState&&this.liveState.navProbe;
-  cv.text(tr('Received turns'),100,126,32,'#ef4050',{literal:true});
-  // (1.3.100) the recording is switched in Basic settings → QR log collection; shown here
-  cv.text(tr('Record to a file')+' (nav-probe.log): '+tr(cfg.navProbeLog==='on'?'On':'Off')+' · '+tr('switched in Basic settings → QR log collection'),100,189,22,cfg.navProbeLog==='on'?'#5ee08f':'#c1cddd',{literal:true});
-  const turns=p&&p.turns||[];
-  if(!turns.length)cv.text(tr(p?'No turns received yet · start route guidance':'waiting for the background app'),100,270,22,'#91a1b6',{literal:true});
-  turns.slice(0,6).forEach((e,i)=>{let line=navLogLine(e),size=18;while(size>13&&cv.textWidth(line,size,{literal:true})>1440)size--;
-   while(cv.textWidth(line,size,{literal:true})>1440&&line.length>8)line=line.slice(0,-2);
-   cv.text(line,96,262+i*31,size,i?'#c1cddd':'#f3f5f7',{literal:true});});
-  // the route's turn list (1.3.67): how many turns it holds; one only (a phone sending just the next turn): no next turn
-  {const r=p&&p.route,txt=r?tr('Route turn list')+': '+tr('last')+' '+r.last+' · '+tr('most')+' '+r.max+' · '+r.count+' '+tr('times')+(r.provider?' · '+r.provider:'')+(r.gap!==null?' · '+tr('1st to 2nd')+' '+r.gap+' m':'')+' · '+r.time+' → '+tr(r.max>=2?'next turns arrive':'only one turn: no next turn'):tr('Route turn list')+': '+tr('none received yet');
-   cv.text(txt,100,452,18,r?(r.max>=2?'#5ee08f':'#ffad45'):'#91a1b6',{literal:true});}
-  const status=tr('Newest first · the same turn again only updates its distance')+(p&&p.arrowHidden?' · '+tr('arrow hidden')+' '+p.arrowHidden:'')+(p&&p.recording?' · nav-probe.log '+p.written+' '+tr('lines saved'):'')+(p&&p.error?' · '+p.error:'');
-  cv.text(status,100,482,18,'#91a1b6',{literal:true});
-  this.button(cv,local,tr('QR log collection')+' · '+tr(cfg.navShare==='on'?'On':'Off'),800,448,396,64,()=>{this.open='qrLogs';this.shareIndex=0;this.clearArmed=null;this.choice=0;this.changed();},cfg.navShare==='on','navlog-share');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // Settings per driver (1.3.34): the setting itself, the greeting at the engine start and the goodbye when it is

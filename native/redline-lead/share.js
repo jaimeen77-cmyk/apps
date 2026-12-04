@@ -16,6 +16,7 @@ const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share';
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
 // the only folder: an OAP app's data folder; the only files in it
 const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
+// (0.13.12, app 1.5.21) nav-probe.log is no longer recorded nor listed on the page; kept here for older apps' commands
 const FILES = ['nav-probe.log', 'road-alerts.log'];
 // (0.5.0's form, kept for the check: a file must be one of FILES in such a folder)
 const ALLOWED = /^\/var\/opt\/public\/oap\/oap_\d+\/data\/(nav-probe|road-alerts)\.log$/;
@@ -174,7 +175,7 @@ class Share {
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
             '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
-            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('nav-probe.log', '받은 회전 정보') + row('road-alerts.log', '끼어들기·보행자 경고 기록') +
+            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
             '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
