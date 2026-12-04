@@ -514,7 +514,7 @@ function start(ctx) {
             if (doorSub && doorSub.error || config.hudDoorAlert === 'off') doors.clear();
             // The HUD headway badge (lead-vehicle.js): the car ahead read only while it is on; the preview shows a sample.
             // (1.3.87) the car ahead is read for the badge, for the lane lines (drawn in the road) and for the departure alert
-            const headwayOn = live && config.appEnabled && config.hudHeadway !== 'off';
+            const headwayOn = live && config.appEnabled && config.hudHeadway !== 'off' && D.inChosenModes(config, controller.policy.mode);   // (1.5.29) the lane lines' drive modes
             // (1.5.22) only in the drive modes chosen for them (display-config lanesInMode)
             const lanesOn = live && config.appEnabled && D.lanesInMode(config, controller.policy.mode);
             departureOn = headwayOn;   // the departure alert comes with the headway badge (no setting of its own)

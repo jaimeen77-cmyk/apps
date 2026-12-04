@@ -829,7 +829,7 @@ class SettingsPage{
   {const chosen=D.laneModesOf(cfg.hudLaneModes).split(',').filter(Boolean);cv.text(tr('Drive modes shown in'),100,295,20,'#dce2ea',{literal:true});
    [['sport','Sport'],['comfort','Comfort'],['eco','Eco'],['adaptive','Adaptive']].forEach(([m,l],i)=>{const on=chosen.indexOf(m)>=0;
     this.button(cv,local,tr(l),344+i*212,266,200,46,()=>{const next=on?chosen.filter(c=>c!==m):chosen.concat(m);set('hudLaneModes',D.laneModesOf(next.join(',')));},on,'lanemode-'+m);});
-   cv.text(tr(chosen.length?'Only in the modes chosen (several at once; a press switches one)':'No mode chosen: the lane lines show in none'),1196,295,16,chosen.length?'#ffad45':'#ff6b6b',{literal:true});}
+   cv.text(tr(chosen.length?'Lane lines and headway: only in the modes chosen':'No mode chosen: the lane lines and headway show in none'),1196,295,16,chosen.length?'#ffad45':'#ff6b6b',{literal:true});}
   // (1.4.41, the user: it belongs to the lane picture) the cut-in and pedestrian / cyclist warnings set here, not in HUD lamps
   cv.text(tr('Cut-in and pedestrian warnings'),100,349,20,'#f3f5f7',{literal:true});
   [['on','On'],['off','Off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),556+i*212,318,200,48,()=>set('hudRoadAlerts',o[0]),(cfg.hudRoadAlerts==='off'?'off':'on')===o[0],'lanes-road-'+o[0]));

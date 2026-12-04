@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.29 (the headway in the lane lines' drive modes; a larger turn lamp on the white car)
+
+- The user: the **Drive modes shown in** row of the lane lines (Sport / Comfort / Eco / Adaptive, 1.5.22) now applies to
+  the **headway badge** too, with its moving-off alert, whether the lane lines are on or not (`display-config.js`
+  `inChosenModes`, `worker.js` `headwayOn`). All four modes at first, so nothing changes on updating. The row's note says
+  so: "Lane lines and headway: only in the modes chosen".
+- **The turn signal on the white car larger** (the user: too small to see): with Car colour white, our car's rear lamp on
+  the signalled side is about twice the size (36 % of the car's width, 24 % of its height) with a three-layer amber glow
+  reaching out past that side; no arrow (the user's choice). The grey car's lamp is as before (`lane-lines.js`).
+- Test: `lane-modes` (more).
 ## HUD RED LINE PRO 1.5.28 · redline-lead 0.13.13 (where the memory and the CPU go)
 
 - The user: where do the ~100 MB beyond the JS heap and buffers go, and what takes the CPU (40-90 % of a core in

@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.28 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.29 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.28** at the top right means it is done.
+4. Open the app: **v1.5.29** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -142,7 +142,7 @@ Each feature's place and size is set in **HUD features** ([4-4](#4-4-hud-positio
 | Row | Choices | What it does |
 |---|---|---|
 | Lane lines | Off (default) / On / **Side lanes** | The lines either side of our lane and the car ahead in perspective, above the headway badge. **Side lanes** can be pressed only with On (dimmed while off); pressed again it goes off. |
-| Drive modes shown in (1.5.22) | Sport / Comfort / Eco / Adaptive (any of them; all at first) | The lane lines show only in the modes chosen; a press adds or takes one away. Sport Plus, Sport Individual, the PHEV sports and Boost count as **Sport**, Comfort Plus / Individual as **Comfort**, Eco Pro Plus / Individual as **Eco**. Any other mode (off-road, electric, ...) and a mode not known yet count as **Comfort**. |
+| Drive modes shown in (1.5.22) | Sport / Comfort / Eco / Adaptive (any of them; all at first) | The lane lines show only in the modes chosen; from 1.5.29 the headway badge (with its moving-off alert) too, even with the lane lines off; a press adds or takes one away. Sport Plus, Sport Individual, the PHEV sports and Boost count as **Sport**, Comfort Plus / Individual as **Comfort**, Eco Pro Plus / Individual as **Eco**. Any other mode (off-road, electric, ...) and a mode not known yet count as **Comfort**. |
 | Lane colour | Default (dark road) / Lime green | Lime green is lighter nearer the car. With side lanes, all three lanes alike. |
 | Cut-in and pedestrian warnings | On (default) / Off | A car cutting in and a pedestrian or cyclist in our path drawn in the warning colour on the lane picture (lane lines on). |
 | Lead-car headway | Off (default) / Simple / Detailed + **Headway settings** | see [Lead-car headway](#lead-car-headway) |
