@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.20 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.22 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.11**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.20** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.12**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.5.22** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -142,6 +142,7 @@ Each feature's place and size is set in **HUD features** ([4-4](#4-4-hud-positio
 | Row | Choices | What it does |
 |---|---|---|
 | Lane lines | Off (default) / On / **Side lanes** | The lines either side of our lane and the car ahead in perspective, above the headway badge. **Side lanes** can be pressed only with On (dimmed while off); pressed again it goes off. |
+| Drive modes shown in (1.5.22) | Sport / Comfort / Eco / Adaptive (any of them; all at first) | The lane lines show only in the modes chosen; a press adds or takes one away. Sport Plus, Sport Individual, the PHEV sports and Boost count as **Sport**, Comfort Plus / Individual as **Comfort**, Eco Pro Plus / Individual as **Eco**. Any other mode (off-road, electric, ...) and a mode not known yet count as **Comfort**. |
 | Lane colour | Default (dark road) / Lime green | Lime green is lighter nearer the car. With side lanes, all three lanes alike. |
 | Cut-in and pedestrian warnings | On (default) / Off | A car cutting in and a pedestrian or cyclist in our path drawn in the warning colour on the lane picture (lane lines on). |
 | Lead-car headway | Off (default) / Simple / Detailed + **Headway settings** | see [Lead-car headway](#lead-car-headway) |
@@ -363,14 +364,13 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 |---|---|
 | QR Off / QR On | On: the lead-car helper opens a read-only page and a QR shows. Join the **car's hotspot (Wi-Fi)** with the phone and scan it. The address ends in **port 18889** (without 18889 it is another app's page: "Invalid link"). |
 | HUD grid | The whole HUD picture ruled every 50 px with its x and y; a photo of the windscreen shows where it is cut off. Back or leaving the screen ends it. |
-| Received turns recording | **nav-probe.log**: why the guidance arrow came and went (off by default). |
 | Warning recording | **road-alerts.log**, for tuning the cut-in and pedestrian warnings (off by default). While on, the last 25 s of the camera's objects and lines, the speed, the side distances, the traffic light and the ACC values are kept; a warning writes 5 s before it and 3 s after. No position. At most 3 MB (two parts of 1.5 MB). |
 | Save a miss | A warning that should have come and did not: writes **the last 20 s** at once. |
 | Delete logs | press again within 5 s to delete |
 
 On the page:
 
-- **nav-probe.log**, **road-alerts.log**: the records above.
+- **road-alerts.log**: the record above. (nav-probe.log was taken out in 1.5.22.)
 - **services.txt**: the car's list of vehicle services (helper 0.9.0+, read only), to find why a feature does not work on another car.
 - **probe.txt**: values that come only as root, such as the weather and the park distance, and whether the car offers them (helper 0.11.1+). From helper 0.12.1 its top says **what the helper reads**: whether the car offers the front camera's objects, the lanes, the radar and the traffic light camera, how many came and how long ago, and the position, ACC, parking radar and turn signal requests, so one file tells whether lane lines, side lanes and the headway work on another car.
 - **All at once**: everything in one tar.gz.
@@ -666,11 +666,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - **All drive modes** (default) / **Except Sport** / **Stock display**: when the turn direction, distance, road name and lanes sent by T map, Kakao Navi, the stock navigation and others are drawn on the HUD. Stock display switches the app's guidance off.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
 
-**Received turns**
-
-![Received turns](../screenshots/cluster_redline/manual/t3-navlog-en.jpg)
-
-The last 10 turns the navigation sent (newest first) and the route's turn list (up to 10). `Only one turn in the list: no next turn` when the navigation sends just the next turn. The file (nav-probe.log) is switched in QR log collection.
+**Received turns** was taken out in 1.5.22.
 
 **Position check**
 

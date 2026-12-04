@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.22 · redline-lead 0.13.12 (lane lines by drive mode; Received turns taken out)
+
+- **The lane lines only in the drive modes chosen** (the user): Basic → HUD lamps → Lane lines has a row **Drive modes
+  shown in**: Sport / Comfort / Eco / Adaptive, any of them (a press adds or takes one away; all four at first, so nothing
+  changes on updating). Every sporty mode (Sport Plus, Sport Individual, the PHEV sports, Boost) counts as Sport, Comfort
+  Plus / Individual as Comfort, Eco Pro Plus / Individual as Eco; any other mode and a mode not known yet as Comfort
+  (`hudLaneModes`, display-config `laneGroup` / `lanesInMode`). Kept in a favourite and a driver's settings. With the car's
+  live lane status on that screen, it now takes the description's two lines so the new row fits.
+- **Received turns (nav probe) taken out** (the user: no longer needed): the Navigation display tab's Received turns screen,
+  the received-turns recording (nav-probe.log) and its switch in QR log collection, the background code that kept every
+  turn the navigation sent, and its row on the helper's page (helper 0.13.12); the old nav-probe.log is deleted once. The
+  warning recording (road-alerts.log) and the cut-in / pedestrian warnings stay as they are.
+- (1.5.21 was the measurement release; it is held back and comes as 1.5.23.)
+- Tests: `lane-modes` (new); `nav-probe` removed with it.
+
 ## HUD RED LINE PRO 1.5.20 (the settings screen lighter)
 
 - The user: the app almost always closes while going back and forth in the settings, hardly ever when the settings are
