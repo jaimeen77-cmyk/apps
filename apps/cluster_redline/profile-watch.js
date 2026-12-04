@@ -11,7 +11,7 @@
 // Node): said once, and nothing else runs.
 const SAMPLE_BYTES = 64 * 1024, HEAP_FIRST_MS = 5 * 60000, HEAP_MS = 10 * 60000, TOP = 12;
 const CPU_FIRST_MS = 3 * 60000, CPU_EVERY_MS = 30 * 60000, CPU_RUN_MS = 20000, CPU_TICK_US = 10000;
-let session = null, startedAt = 0, heapOn = false, heapAt = 0, cpuAt = 0, cpuOn = false, fresh = {};
+let heapSince = 0, session = null, startedAt = 0, heapOn = false, heapAt = 0, cpuAt = 0, cpuOn = false, fresh = {};
 
 const base = (u) => String(u || '').replace(/^.*[\\/]/, '');
 const paren = (n) => (!n ? '(native)' : n.charAt(0) === '(' ? n : '(' + n + ')');
@@ -55,7 +55,7 @@ function tick(now, I) {
     if (session === false) return;
     if (!session) {
         try { const S = (I || require('inspector')).Session; session = new S(); session.connect(); } catch (e) { session = false; fresh.error = 'no inspector: ' + String(e && e.message || e).slice(0, 80); return; }
-        startedAt = now;
+        startedAt = now; heapSince = Date.now();
     }
     if (!heapOn) {
         heapOn = true; heapAt = now - HEAP_MS + HEAP_FIRST_MS;
@@ -63,7 +63,13 @@ function tick(now, I) {
     }
     if (now - heapAt >= HEAP_MS) {
         heapAt = now;
-        post('HeapProfiler.getSamplingProfile', {}, (e, r) => { if (e) { fresh.error = 'heap profile: ' + String(e.message || e).slice(0, 80); return; } fresh.heap = Object.assign({ at: Date.now(), since: startedAt }, heapTop(r && r.profile)); });
+        // (1.5.30, probe-11: the car's Node 8 has no getSamplingProfile) stopSampling gives the profile; sampling goes on at
+        // once (the next profile then holds what was made since; what is still alive of it is what grows)
+        const got = (e, r) => { if (e) { fresh.error = 'heap profile: ' + String(e.message || e).slice(0, 80); return; } fresh.heap = Object.assign({ at: Date.now(), since: heapSince }, heapTop(r && r.profile)); };
+        post('HeapProfiler.getSamplingProfile', {}, (e, r) => {
+            if (!e) { got(e, r); return; }
+            post('HeapProfiler.stopSampling', {}, (e2, r2) => { got(e2, r2); heapSince = Date.now(); post('HeapProfiler.startSampling', { samplingInterval: SAMPLE_BYTES }); });
+        });
     }
     if (!cpuOn && now - startedAt >= CPU_FIRST_MS && (!cpuAt || now - cpuAt >= CPU_EVERY_MS)) {
         cpuOn = true; cpuAt = now;

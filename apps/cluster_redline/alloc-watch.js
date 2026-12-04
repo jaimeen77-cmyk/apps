@@ -110,7 +110,8 @@ function pressure(now, trim, read, v8, vm) {
 const IDLE_MS = 60000;
 let idleAt = -Infinity;
 function idle(now, open, v8, vm) {
-    if (open || now - idleAt < IDLE_MS) return false;
+    // (1.5.30, probe-11/12: the JS heap held 74 MB for 31 used with the settings screen open) the screen open or not
+    if (now - idleAt < IDLE_MS) return false;
     idleAt = now; return relieve(now, v8, vm);
 }
 
