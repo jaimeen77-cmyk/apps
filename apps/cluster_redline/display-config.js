@@ -5,7 +5,9 @@ const GAUGE_ONLY=['clock'];
 // HUD designs: Cluster Redline's own face, or a Redline app layout (redline-hud.js).
 const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-car','rl-mypic'];
 // The HUD offers every layout but the cluster-only ones.
-const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>d!=='rl-sportdial'&&d!=='rl-classic'&&d!=='rl-tyres'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic');
+// (1.5.26, the user) taken out (redline-hud REMOVED): a saved one falls back to 'own'
+const HUD_GONE=['rl-vfd','rl-vector','rl-luxury'],CLUSTER_GONE=HUD_GONE.concat(['rl-vu','rl-navfocus','rl-gg']);
+const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>!HUD_GONE.includes(d)&&d!=='rl-sportdial'&&d!=='rl-classic'&&d!=='rl-tyres'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic');
 const LABELS={boost:'Boost',torque:'Torque',power:'Power*',gforce:'G-force',outside:'Outside temperature',oil:'Oil temperature',coolant:'Coolant temperature',gearbox:'Gearbox oil temperature',batteryCharge:'12 V battery charge',batteryVoltage:'Battery voltage',economy:'Average fuel economy',avgSpeed:'Average speed',tripTime:'Driving time',clock:'Clock'};
 const PARTS=['RpmGauge','Gear','Alert','AuxLeft','AuxRight','RpmValue','Mark','MarkTop','MarkBottom'];
 const PART_LABELS=['RPM gauge','Gear','RPM alert','Auxiliary left','Auxiliary right','RPM number','M mark','Upper M mark','Lower M mark'];
@@ -148,7 +150,7 @@ function normalize(raw,out){
  // (1.5.0) unless Hidden settings -> HUD Animation layout is on
  out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&require('./strings').language()==='ko'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster
- out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'?raw.clusterDesign:'own';
+ out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
  // (1.5.10) the cluster's Animation too only with Hidden settings -> Animation layout on (Korean edition; a BC page or a
  // drive mode's screen set to it shows the own design meanwhile)
  if(out.clusterDesign==='rl-car'&&require('./strings').language()==='ko'&&out.hudAnimation!=='on')out.clusterDesign='own';

@@ -20,9 +20,12 @@ const VERTICAL_GAUGES=['hexagon','classic'];
 // driving fall foul of Korea's rule against showing video while driving (the user); it stays on the cluster. English: as before.
 const CLUSTER_ONLY=['sportdial','classic','tyres','vu','navfocus'],HUD_ONLY=['sporthud'],hudAnimation=cfg=>require('./strings').language()!=='ko'||!!(cfg&&cfg.hudAnimation==='on');   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
 // (1.5.10, the user) Hidden settings -> Animation layout covers the cluster too: off, neither offers it (Korean edition)
-const stylesFor=(d,cfg)=>STYLES.filter(s=>!(d==='hud'?CLUSTER_ONLY:HUD_ONLY).includes(s)&&!(s==='car'&&!hudAnimation(cfg)));
+// (1.5.26, the user) layouts taken out: on the HUD VFD glow, Vector arcade, Luxury arc; on the cluster those and Retro VU
+// meters, Navigation focus, G-G trail. A saved one falls back to the app's own face (display-config).
+const REMOVED={hud:['vfd','vector','luxury'],cluster:['vfd','vector','luxury','vu','navfocus','gg']};
+const stylesFor=(d,cfg)=>STYLES.filter(s=>!(d==='hud'?CLUSTER_ONLY:HUD_ONLY).includes(s)&&!REMOVED[d==='hud'?'hud':'cluster'].includes(s)&&!(s==='car'&&!hudAnimation(cfg)));
 const IW=400,IH=130,heightOf=st=>TALL.includes(st)?176:IH,isNum=x=>typeof x==='number'&&isFinite(x);
-function style(cfg,d){const m=/^rl-([a-z]+)$/.exec(cfg&&cfg[(d||'hud')+'Design']||'');return m&&STYLES.includes(m[1])?m[1]:null;}
+function style(cfg,d){const m=/^rl-([a-z]+)$/.exec(cfg&&cfg[(d||'hud')+'Design']||'');return m&&STYLES.includes(m[1])&&!REMOVED[(d||'hud')==='hud'?'hud':'cluster'].includes(m[1])?m[1]:null;}
 function active(cfg,d){return !!style(cfg,d);}
 // Cluster Redline's gear text ('M3', 'S4', 'D', 'P', '--') as Redline's { gear, stage } and mode letter.
 function gearOf(text){
@@ -290,4 +293,4 @@ function pictureBox(state,d){
  const X=require('./rl-hud-x'),k=e.r.w/e.b.w,ky=e.r.h/e.b.h;   // (1.4.13: width and height each their own)
  return (c.v={x:e.r.x+(X.CAR.x*X.S-e.b.x)*k,y:e.r.y+(X.CAR.y*X.S-e.b.y)*ky,w:X.CAR.w*X.S*k,h:X.CAR.h*X.S*ky});
 }
-module.exports={pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,bounds,partRect,partPainter,nodes,placed};
+module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,bounds,partRect,partPainter,nodes,placed};

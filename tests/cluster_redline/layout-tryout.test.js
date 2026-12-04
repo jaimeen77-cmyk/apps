@@ -15,7 +15,7 @@ const idx=(p,st)=>{const list=['jam-bar','jam-circle'].concat(RL.stylesFor(p.dis
 {const {p,v}=page({hudDesign:'rl-standard'});p.choice=idx(p,'digital');p.press();assert.strictEqual(v.hudDesign,'rl-digital');assert.strictEqual(p.open,'auxMode','the controller: one press selects');assert(!v.layoutPreview);}
 {const {p,v}=page({hudDesign:'own',hudAlertStyle:'bar'});p.pickLayout(idx(p,'jam-circle'));assert.strictEqual(v.hudAlertStyle,'circle');p.selectTab(0);assert.strictEqual(v.hudAlertStyle,'circle','kept on another tab');assert(!v.layoutPreview);}
 // the cluster too, by touch; no try-out hint on the list
-{const {p,v}=page({clusterDesign:'rl-standard'});p.selectTab(2);p.open='rlDesign';const cv=p.draw(new Canvas(1600,520));const t=cv.targets.find(r=>r.id==='rl-luxury');t.act();
- assert.strictEqual(v.clusterDesign,'rl-luxury');assert(!v.layoutPreview);assert.notStrictEqual(p.open,'rlDesign','selected');
+{const {p,v}=page({clusterDesign:'rl-standard'});p.selectTab(2);p.open='rlDesign';const cv=p.draw(new Canvas(1600,520));const t=cv.targets.find(r=>r.id==='rl-arc');t.act();
+ assert.strictEqual(v.clusterDesign,'rl-arc');assert(!v.layoutPreview);assert.notStrictEqual(p.open,'rlDesign','selected');
  assert.strictEqual(typeof p.tryLayout,'undefined');assert.strictEqual(typeof p.endTry,'undefined');}
 console.log('PASS: layout list: a press selects the layout at once (the 1.5.2 try-out on the HUD / cluster is gone), no layout preview');
