@@ -2,6 +2,26 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.36 (Fewer restarts on drive mode changes and menu toggles; what happened, in the probe)
+
+- The user's probes 16-18: the app restarted three times in 20 minutes, each time right after switching Sport / Comfort
+  with the menu open (the car's drive mode screen covered it) or turning the lane lines on and off. Each time its rss
+  jumped 30-45 MB in seconds (its JS heap and buffers unchanged) and the shared 1000 MB Node group was at its limit.
+  The head unit is nearly always under `LOW_MB`, so the scenes' pools were emptied every 15 s, and every hide / show or
+  layout change drew all the HUD's and cluster's parts into new memory again.
+- **Parts kept while hidden** (`retained-scene.js` `reset`): an output hidden (a drive mode without it, the HMI over it)
+  keeps its parts as they are; shown again, the surface is only put together from them: nothing painted or allocated
+  anew, the same picture (test).
+- **The pools keep their newest 4 MB** when memory runs short (`trimAll`), so a layout change (a drive mode's own
+  screen, a menu preview) takes its pictures from there.
+- **What happened, in the probe** (`event-log.js`): drive mode changes, the menu covered / shown, menu presses, settings
+  changed, an output's layer dropped / made and pools trimmed, each with the app's rss then and every second for 8 s,
+  are sent with the app log's last lines. The app's log file was last written on 11-29 on the user's car: the probe now
+  also says whether it can be written.
+- Menu redraws were already folded into one (`render-queue.js`, 40 ms).
+- On a PC, 6 hides and shows with memory short: 18.7 MB / 60 new pictures before, none now; 6 layout switches (a drive
+  mode's own screen): 9.3 MB before, 1.5 MB now (HUD and cluster).
+
 ## HUD RED LINE PRO 1.5.35 (Lane picture: the road drawn once, about 4× less CPU)
 
 - The user asked why the app takes so much memory and CPU, and whether the vehicle alerts are the cause. Measured on a PC

@@ -48,7 +48,7 @@ const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.
 // minute while the app's screen is not open; the new space looked at every 0.2 s.
 {const RS=require(root+'/retained-scene');assert.strictEqual(RS.POOL_BYTES,12*1048576);const a=new RS.RetainedScene();
  a.give(new Base(500,500));assert.strictEqual(a.poolBytes,1e6);a.give(new Base(1600,1000));assert.strictEqual(a.poolBytes,1e6,'over half the pool: not kept');
- assert(RS.trimAll()>=1e6);assert.strictEqual(a.poolBytes,0);assert.strictEqual(a.pool.length,0);}
+ assert.strictEqual(RS.trimAll(),0,'1.5.36: the newest 4 MB stay');assert.strictEqual(a.poolBytes,1e6);assert(RS.trimAll(0)>=1e6);assert.strictEqual(a.poolBytes,0);assert.strictEqual(a.pool.length,0);}
 {let calls=0,trimmed=0,mb=1400;const V8={setFlagsFromString(){}},VM={runInNewContext:()=>()=>{calls++;}},read=()=>'MemTotal: 1 kB\nMemAvailable: '+Math.round(mb*1024)+' kB\n',trim=()=>{trimmed++;};
  assert.strictEqual(aw.availableMb(read),1400);let t=2e9;
  assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false);t+=2000;mb=1300;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'100 MB less: not yet');
