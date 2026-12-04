@@ -10,7 +10,9 @@
 // the app allocates and does not shrink back. capNewSpace() stops its growth at CAP (V8's semi_space_growth_factor,
 // read each time it grows), so up to about 24 MB less rss; the next probe shows if the car's Node takes the flag.
 // (1.5.31, the user: saving memory costs CPU; probe-14: the collector 8.8 %) 16 MB: half as many collections of the new space
-const SAMPLE = 16, CAP = 16 * 1048576, SITES = 8;
+// (1.5.33, the user: memory stays under 200 MB now; spend a little more of it for less CPU) 32 MB, V8's own size: half as
+// many collections again
+const SAMPLE = 16, CAP = 32 * 1048576, SITES = 8;
 let installed = false, bytes = 0, made = 0, seen = 0, sites = new Map(), capped = null;
 
 function siteOf() {
@@ -110,9 +112,13 @@ function pressure(now, trim, read, v8, vm) {
 // (1.5.17) while the app's screen is not open, a collection every IDLE_MS: probe-8/9's JS heap held 69 MB for 41 used
 const IDLE_MS = 60000;
 let idleAt = -Infinity;
-function idle(now, open, v8, vm) {
+// (1.5.33, the user: a little more memory for less CPU) only while the app's rss is over IDLE_RSS (rss given): below it a
+// full collection every minute costs CPU (and a stutter) for nothing that matters
+const IDLE_RSS = 180 * 1048576;
+function idle(now, open, v8, vm, rss) {
     // (1.5.30, probe-11/12: the JS heap held 74 MB for 31 used with the settings screen open) the screen open or not
     if (now - idleAt < IDLE_MS) return false;
+    if (typeof rss === 'number' && rss < IDLE_RSS) return false;
     idleAt = now; return relieve(now, v8, vm);
 }
 
@@ -141,4 +147,4 @@ function kept() {
     return out;
 }
 
-module.exports = { kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+module.exports = { IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
