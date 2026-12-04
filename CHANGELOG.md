@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.35 (Lane picture: the road drawn once, about 4× less CPU)
+
+- The user asked why the app takes so much memory and CPU, and whether the vehicle alerts are the cause. Measured on a PC
+  at 20 fps: the vehicle alerts cost 0–0.3 ms a frame; the **lane picture** cost 5 ms (grey cars) / 2.6 ms (white cars),
+  more than the whole HUD, about 80 % of it filling the road, its grid and lane sublines again every frame.
+- That floor never changes for a size and a look (grey / white cars, the lanes beside ours): it is now drawn once, kept,
+  and copied in each frame; the lines, warnings, the green surface and the cars are drawn over it as before
+  (`lane-lines.js` `FLOOR`). The same pixels (288 test frames identical); 5.0 → 1.3 ms (grey), 2.6 → 1.3 ms (white).
+- Test: `lane-lines` (the picture the same after another look, size or warning was drawn).
+
 ## HUD RED LINE PRO 1.5.34 (Ramp and Hexagon: the readouts next to their numbers / gauges)
 
 - The user (a photo of the Ramp HUD): the auxiliary items' names and their numbers about ten characters apart. With text

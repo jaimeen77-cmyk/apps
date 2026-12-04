@@ -90,4 +90,11 @@ if(process.argv[2]){const X=require(path.join(path.resolve(process.argv[2]),'sou
  const px=(im,x,y)=>Array.from(im.d.slice((y*im.w+x)*4,(y*im.w+x)*4+4));
  const warn=X.draw(Object.assign({},v0,{levels:{left:'ok',right:'over'}}),112,84),r=px(warn,70,76),l=px(warn,42,76),l0=px(a,42,76);
  assert(r[0]>r[1]+60&&r[0]>r[2]+60,'the right half red '+r);assert.deepStrictEqual(l,l0,'the left half unchanged');}
+// (1.5.35) the static floor drawn once and copied: the same pixels whatever was drawn before (another look, size, a warning)
+if(process.argv[2]){const X=require(path.join(path.resolve(process.argv[2]),'source/javascript','lane-lines'));
+ const v0={left:{y:1.6,type:'dashed',color:'white'},right:{y:-1.6,type:'solid',color:'white'},levels:{left:'ok',right:'ok'}},hold={};
+ const shot=(o,w,h,hd)=>Array.from(X.draw(Object.assign({},v0,o),w,h,hd).d);
+ const a=shot({},300,200),b=shot({cars:'white'},300,200),c=shot({wide:true,levels:{left:'over',right:'near'}},300,200,hold);shot({},112,84,hold);
+ assert.deepStrictEqual(shot({},300,200,hold),a,'grey again');assert.deepStrictEqual(shot({cars:'white'},300,200),b,'white again');
+ assert.deepStrictEqual(shot({wide:true,levels:{left:'over',right:'near'}},300,200),c,'wide again');}
 console.log('lane-lines ok');
