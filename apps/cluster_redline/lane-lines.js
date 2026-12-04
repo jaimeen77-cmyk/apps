@@ -118,6 +118,7 @@ const WHITE_ART = { size: (n) => WHITE_CARS[n] ? { w: 150, h: 100 } : require('.
     paint: (cv, n, x, y, w, h, o) => { if (!WHITE_CARS[n]) return require('./hud-art').paint(cv, n, x, y, w, h, o); whiteCar(cv, x, y, w, h, n === 'veh/own' ? TONE.own : TONE.other); return true; } };
 // hold (1.5.11): an object the caller keeps, the canvas reused while its size is the same (the overlay redraws at the
 // camera's rate: a new canvas each time grew the app's memory)
+const FLOOR = { key: '', d: null };   // (1.5.35) the static floor's pixels
 function draw(v, w, h, hold) {
     const { ScaledCanvas } = require('./kit/canvas');
     const PW = v.wide ? W_WIDE : W; CX = PW / 2;
@@ -146,6 +147,11 @@ function draw(v, w, h, hold) {
     // the road: dark, a little beyond the lines, lighter near the car; the grid
     // (1.4.46, the user) the lanes beside ours (v.wide): the same floor and grid as ours
     const OUT = PIC_LANE * 1.5;
+    // (1.5.35) the floor, its grid and sublines never change for a size and a look: drawn once, then copied (they were
+    // ~80 % of this picture's CPU every frame); the same pixels
+    const SKEY = PW + '|' + k + '|' + white + '|' + !!v.wide, px0 = cv.canvas.d;
+    if (FLOOR.key === SKEY && FLOOR.d.length === px0.length) px0.set(FLOOR.d);
+    else {
     if (v.wide) [1, -1].forEach((sd) => { const a = () => sd * (OUT + 0.45), b = () => sd * PIC_LANE / 2, o0 = sd > 0 ? a : b, o1 = sd > 0 ? b : a;
         strip(o0, o1, NEAR_D, FAR_D, ROAD); strip(o0, o1, NEAR_D, 8, [36, 41, 49, 120]);
         GRID_D.forEach((d) => strip(o0, o1, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]));
@@ -155,6 +161,8 @@ function draw(v, w, h, hold) {
     strip((d) => fl(d) + 0.45, (d) => fr(d) - 0.45, NEAR_D, 8, [36, 41, 49, 120]);
     GRID_D.forEach((d) => strip((x) => fl(x) + 0.5, (x) => fr(x) - 0.5, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]));
     if (!white) for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => fl(d) + (fr(d) - fl(d)) * t + px2m(0.25, d), (d) => fl(d) + (fr(d) - fl(d)) * t - px2m(0.25, d), NEAR_D, FAR_D, [120, 140, 160, 26]); }
+    FLOOR.key = SKEY; FLOOR.d = FLOOR.d && FLOOR.d.length === px0.length ? (FLOOR.d.set(px0), FLOOR.d) : px0.slice();
+    }
     // the warned half of the lane: from the middle to the line, in the warning's colour
     const tint = (side, lvl) => { if (!lvl || lvl === 'ok') return; const c = COLORS[lvl], a = lvl === 'over' ? 92 : lvl === 'near' ? 78 : 46, mid = (d) => (fl(d) + fr(d)) / 2;
         strip(side > 0 ? fl : mid, side > 0 ? mid : fr, NEAR_D, FAR_D, [c[0], c[1], c[2], a]); };
