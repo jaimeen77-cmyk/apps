@@ -2,14 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.32 (the turn signal drawn on its own beat)
+## HUD RED LINE PRO 1.5.32 (the turn signal drawn on its own beat; the RPM gauges eased)
 
 - probe-15 (1.5.31): the CPU steadier (`screenOk` gone, the collector 6.9 %), but the user still saw the HUD turn signal
   stutter. The app works out the flash itself (on 335 ms of a 638 ms cycle) and the background app drew it on its own
   20-a-second beat, so each on and off came up to 50 ms late, unevenly, and later still when the CPU was busy.
 - The next frame is now moved up to the flash's next on / off (and to each third of the cycle for the <<< >>> style), so
   the HUD shows the change as it happens (`TurnSignal.nextIn`). While a signal is on that is a few more frames a second.
-- Test: `turn-edge` (new).
+- **The RPM gauges eased** (the user: they move in jerks): the rpm drawn went straight to each value the car sent, so the
+  gauges jumped at each one. It now eases towards it (70 ms, from where it was drawn when the value came), so they move at
+  every frame; the shift light, engine stopped and the display checks use the rpm as sent. The first value, an engine
+  stopping or starting (under 100 rpm), a jump of more
+  than 3000 rpm and no rpm are drawn at once.
+- Tests: `turn-edge`, `rpm-ease` (new); `stop-go` (an engine stopping or starting is drawn at once).
 
 ## HUD RED LINE PRO 1.5.31 (the drive-mode setup built once, not at every call)
 

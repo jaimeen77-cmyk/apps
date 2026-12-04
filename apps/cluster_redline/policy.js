@@ -142,16 +142,30 @@ function full(raw) {
     return displayConfig.normalize(raw,out);
 }
 function modeOf(raw) { return (typeof raw === 'number' || typeof raw === 'string') && Object.prototype.hasOwnProperty.call(MODES, raw) ? MODES[raw] : null; }
+const RPM_EASE_MS = 70, RPM_SNAP = 3000;
 class Policy {
     constructor() { this.reset(); }
-    reset() { this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
+    reset() { this.drawn = null; this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
     modeSample(raw, now) {
         const next = modeOf(raw), wasActive = AUTOMATIC_MODES.indexOf(this.mode) >= 0 && this.modeAt !== null && now >= this.modeAt && now - this.modeAt <= 3500;
         const isActive = AUTOMATIC_MODES.indexOf(next) >= 0;
         this.activeSince = isActive ? (wasActive && this.activeSince !== null ? this.activeSince : now) : null;
         this.mode = next; this.modeAt = next ? now : null;
     }
+    // (1.5.32, the user: the RPM gauges move in jerks) the rpm drawn eases towards the rpm the car sent (RPM_EASE_MS), so a
+    // gauge moves at every frame instead of jumping at each value the car sends; the shift light, the engine stopped and
+    // the checks above use the rpm as sent. A big jump (more than RPM_SNAP), the first value and an engine stopped or starting (under
+    // 100) are drawn at once.
+    shownRpm(now) {
+        if (this.rpm === null) { this.drawn = null; return null; }
+        const d = this.drawn;
+        if (!d || this.rpm < 100 || d.v < 100 || Math.abs(this.rpm - d.v) > RPM_SNAP || now < d.at) { this.drawn = { v: this.rpm, at: now }; return Math.round(this.rpm); }
+        const dt = now - d.at; if (dt > 0) { d.v += (this.rpm - d.v) * (1 - Math.exp(-dt / RPM_EASE_MS)); d.at = now; }
+        if (Math.abs(this.rpm - d.v) < 5) d.v = this.rpm;
+        return Math.round(d.v / 10) * 10;
+    }
     rpmSample(rpm, now) {
+        if (this.drawn && this.rpm !== null) this.shownRpm(now);   // eased up to now towards the old value, then on from there
         this.rpm = typeof rpm === 'number' && isFinite(rpm) && rpm >= 0 && rpm <= 10000 ? rpm : null;
         this.rpmAt = this.rpm === null ? null : now;
         if (this.rpm === null) this.runningSeen = false;
@@ -178,7 +192,7 @@ class Policy {
         else if (requireRpm!==false&&this.rpm > cfg.maxRpm + 1000) reason = 'rpm_invalid';
         else if (cfg.displayMode === 'sport' && (this.activeSince === null || now - this.activeSince < 1000)) reason = 'stabilizing';
         const show = reason === 'sport' || reason === 'all_modes';
-        return { show: show, reason: reason, mode: this.mode, rpm: this.rpm, engineStopped: this.rpm !== null && this.rpm < 100,
+        return { show: show, reason: reason, mode: this.mode, rpm: this.shownRpm(now), engineStopped: this.rpm !== null && this.rpm < 100,
             shift: show && this.rpm >= shiftSpec(cfg, this.mode).shift, config: cfg };
     }
 }
