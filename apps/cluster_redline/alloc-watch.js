@@ -1,0 +1,124 @@
+'use strict';
+// (1.5.15, helper 0.13.10) Where the app's memory churns, and a cap on the JS heap's new space.
+//
+// probe-3/4 (1.5.14): the app is restarted at 220-240 MB rss; its JS heap is 45-60 MB, its buffers 20-45 MB, and the
+// rest (about 100 MB) is the process's own C memory. Every drawing makes a new Canvas (a Uint8Array of w*h*4 bytes)
+// that is freed again: freed C memory is rarely given back, so the churn shows as rss. count() reports how many MB of
+// canvases were made since the last report and where (one in SAMPLE is looked up by its caller), for probe.txt.
+//
+// The new space (Node 8 on the car) was 32 MB reserved for 4-5 MB used: it grows 1 -> 2 -> ... -> 16 MB a half as
+// the app allocates and does not shrink back. capNewSpace() stops its growth at CAP (V8's semi_space_growth_factor,
+// read each time it grows), so up to about 24 MB less rss; the next probe shows if the car's Node takes the flag.
+const SAMPLE = 16, CAP = 8 * 1048576, SITES = 8;
+let installed = false, bytes = 0, made = 0, seen = 0, sites = new Map(), capped = null;
+
+function siteOf() {
+    const lines = String(new Error().stack || '').split('\n');
+    for (let i = 3; i < lines.length; i++) {
+        const l = lines[i];
+        if (l.indexOf('/alloc-watch.js:') >= 0 || l.indexOf('/kit/') >= 0) continue;
+        const m = /([\w.-]+\.js):(\d+)/.exec(l);
+        if (m) return m[1] + ':' + m[2];
+    }
+    return '?';
+}
+
+/** Puts a counting Canvas into the kit's canvas module, before the drawing modules take it (main.js, first). */
+function install(kit) {
+    if (installed) return true;
+    try {
+        const K = kit || require('./kit/canvas'), Base = K.Canvas;
+        if (typeof Base !== 'function') return false;
+        class Canvas extends Base {
+            constructor(w, h) {
+                super(w, h);
+                const n = this.d ? this.d.length : 0; bytes += n; made++;
+                if (++seen >= SAMPLE) { seen = 0; const s = siteOf(); sites.set(s, (sites.get(s) || 0) + n * SAMPLE); }
+            }
+        }
+        K.Canvas = Canvas; installed = true; return true;
+    } catch (e) { return false; }
+}
+
+/** Since the last call: MB of canvases made, how many, the biggest makers [site, MB]; then starts again. */
+function count() {
+    const top = Array.from(sites.entries()).sort((a, b) => b[1] - a[1]).slice(0, SITES).map((x) => [x[0], x[1]]);
+    const out = { bytes, made, top, installed, gcs, trims };
+    bytes = 0; made = 0; sites = new Map(); gcs = 0; trims = 0;
+    return out;
+}
+
+/** Once the new space reaches CAP, it grows no more. Returns its reserved bytes (or null). */
+function capNewSpace(v8) {
+    try {
+        const V = v8 || require('v8'), s = V.getHeapSpaceStatistics().filter((x) => x.space_name === 'new_space')[0];
+        if (!s) return null;
+        if (!capped && s.space_size >= CAP) { V.setFlagsFromString('--semi_space_growth_factor=1'); capped = { at: s.space_size }; }
+        return s.space_size;
+    } catch (e) { return null; }
+}
+
+function cap() { return capped; }
+
+// (1.5.16) a collection after the kit's software frames: with no GPU renderer showing the page (an HMI screen over it),
+// each settings frame is a new full-screen picture and its PNG (probe-5/6: ~100 MB in 30 s). The kit collects after
+// them when global.gc exists, which it does not on the car; the app takes V8's gc for itself (not global.gc, so the
+// kit's own loops stay as they are) and collects at most once every GC_MS.
+const GC_MS = 3000;
+let gcFn, gcAt = -Infinity, gcs = 0;
+function gcOf(v8, vm) {
+    if (gcFn !== undefined) return gcFn;
+    gcFn = null;
+    try { (v8 || require('v8')).setFlagsFromString('--expose_gc'); const f = (vm || require('vm')).runInNewContext('gc'); if (typeof f === 'function') gcFn = f; } catch (e) {}
+    return gcFn;
+}
+/** After a software frame: collects if GC_MS went by since the last time. now: ms. Returns true when it collected. */
+function relieve(now, v8, vm) {
+    if (now - gcAt < GC_MS) return false;
+    const f = gcOf(v8, vm); if (!f) return false;
+    gcAt = now; gcs++;
+    try { f(); } catch (e) { return false; }
+    return true;
+}
+
+
+// (1.5.17, probe-8/9: the app closed at 135 and 186 MB as the head unit's free memory fell by 270-1000 MB in seconds,
+// at start-up and as another app grew; the app is the biggest Node app) when the head unit runs short, the app lets
+// go of what it keeps for later (the scenes' pools) and collects at once, so it is smaller when the system looks for
+// memory. Short: less than LOW_MB available, or DROP_MB less than PRESSURE_MS ago; at most once every TRIM_MS.
+const LOW_MB = 1200, DROP_MB = 150, PRESSURE_MS = 10000, TRIM_MS = 15000;
+let avail = [], trimAt = -Infinity, trims = 0;
+function availableMb(read) {
+    try {
+        const txt = read ? read() : require('fs').readFileSync('/proc/meminfo', 'utf8'), m = /MemAvailable:\s+(\d+)\s*kB/.exec(txt);
+        return m ? Number(m[1]) / 1024 : null;
+    } catch (e) { return null; }
+}
+/** Looks at the head unit's free memory (every 2 s); returns true when it trimmed. trim(): lets go (the scenes' pools). */
+function pressure(now, trim, read, v8, vm) {
+    const mb = availableMb(read); if (mb === null) return false;
+    avail = avail.filter((a) => now - a.at <= PRESSURE_MS); avail.push({ at: now, mb });
+    const top = Math.max.apply(null, avail.map((a) => a.mb));
+    if (!(mb < LOW_MB || top - mb >= DROP_MB) || now - trimAt < TRIM_MS) return false;
+    trimAt = now; trims++;
+    try { if (trim) trim(); } catch (e) {}
+    gcAt = -Infinity; relieve(now, v8, vm);
+    return true;
+}
+
+// (1.5.17) while the app's screen is not open, a collection every IDLE_MS: probe-8/9's JS heap held 69 MB for 41 used
+const IDLE_MS = 60000;
+let idleAt = -Infinity;
+function idle(now, open, v8, vm) {
+    if (open || now - idleAt < IDLE_MS) return false;
+    idleAt = now; return relieve(now, v8, vm);
+}
+
+
+// (1.5.18, helper 0.13.11; the user: is it the CPU?) the longest the event loop stood still (main.js's 1 s timer came
+// late), sent with each report: probe.txt shows it beside the app's and the head unit's CPU
+let lagMax = 0;
+function noteLag(ms) { if (typeof ms === 'number' && ms > lagMax) lagMax = ms; }
+function takeLag() { const v = lagMax; lagMax = 0; return v; }
+
+module.exports = { noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

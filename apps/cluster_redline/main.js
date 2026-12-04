@@ -1,4 +1,9 @@
 'use strict';
+// (1.5.15) first: counts the canvases the drawing modules make, and caps the JS heap's new space (alloc-watch.js)
+const allocWatch = require('./alloc-watch');
+allocWatch.install();
+// (1.5.17) looked at every 0.2 s: at 1 s it went past 8 MB to 16 between two looks (probe-9)
+if (typeof setInterval === 'function') { const capTimer = setInterval(() => { allocWatch.capNewSpace(); if (allocWatch.cap()) clearInterval(capTimer); }, 200); if (capTimer.unref) capTimer.unref(); }
 const fs = require('fs');
 const path = require('path');
 const mgu = require('./kit/mgu');
@@ -104,6 +109,11 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     });
     // MainApp starts a lightweight settings host; OFF stops live subscriptions and cluster output.
     syncWorker();
+    // (1.5.16) the kit's display: on the GPU renderer or not, and covered by an HMI popup or the HMI's settings screen
+    // (the kit's own test, display.js _shown)
+    const disp = ctx.ui && ctx.ui.display;
+    const softFrames = () => { try { return !!(disp && typeof disp.active === 'function' && !disp.active()); } catch (e) { return false; } };
+    const coveredByHmi = () => { try { const u = ctx.ui; return !!(u && ((typeof u.hasFocus === 'function' && !u.hasFocus('MAIN')) || (typeof u.isVisible === 'function' && u.isVisible('SETTINGS')))); } catch (e) { return false; } };
     async function render() {
         let state = background && background.status ? background.status() : null;
         if (state && (!isFinite(Date.parse(state.at)) || Date.now() - Date.parse(state.at) > 5000)) state = null;
@@ -118,6 +128,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         const cv = page.draw(ctx.canvas(W, H), status, state);
         page.targets = cv.targets;
         await ctx.ui.image('MAIN_GFX', cv);
+        // (1.5.16) a software frame (no GPU renderer showing the page): its picture and PNG collected soon (alloc-watch.js)
+        if (softFrames()) allocWatch.relieve(Date.now());
     }
     // (1.4.56, Korean edition) every input goes through page.guard: nothing while driving with the lock on
     const G = (fn) => typeof page.guard === 'function' ? page.guard(fn) : fn;
@@ -143,18 +155,32 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     if (typeof setInterval === 'function' && typeof process !== 'undefined') {
         const L = ctx.log || { warn() {} }, mbNow = () => Math.round(process.memoryUsage().rss / 1048576);
         let lagAt = Date.now();
-        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
+        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; allocWatch.noteLag(late); if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
         if (lag && lag.unref) lag.unref();
         ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { L.warn('signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
     }
+    // (1.5.17) the head unit short of memory: the scenes' pools let go and a collection at once (every 2 s a look); and
+    // while the app's screen is not open, a collection every minute (alloc-watch.js pressure / idle)
+    if (typeof setInterval === 'function') {
+        const trim = () => require('./retained-scene').trimAll();
+        const mem = setInterval(() => { const now = Date.now(); if (!allocWatch.pressure(now, trim)) { let open = false; try { open = !!(ctx.ui && ctx.ui.isVisible && ctx.ui.isVisible('MAIN')); } catch (e) {} allocWatch.idle(now, open); } }, 2000);
+        if (mem.unref) mem.unref();
+    }
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
     // Only the periodic status refresh is throttled; menu actions still redraw immediately.
-    let periodicAt = -Infinity;
+    let periodicAt = -Infinity, wasCovered = false;
     ctx.loop('MAIN', 2, () => {
         const now = Date.now();
+        // (1.5.16, probe-5/6: ~100 MB of new pictures in 30 s after `covered by the HMI`, then the app restarted) with no
+        // GPU renderer showing the page, each status refresh is a new full-screen picture and its PNG: every 3 s then,
+        // and none while an HMI screen covers it (drawn again as it goes); menu actions still redraw at once
+        const cov = coveredByHmi();
+        if (wasCovered && !cov) periodicAt = -Infinity;
+        wasCovered = cov;
+        const gap = cov ? Infinity : softFrames() ? 3000 : 500;
         // Position / size previews last only while this screen is drawn (preview-presence.js).
         presence.touch(now);
-        if (now < periodicAt || now - periodicAt >= 500) { periodicAt = now; queue.request(); }
+        if (now < periodicAt || now - periodicAt >= gap) { periodicAt = now; queue.request(); }
     });
     // Static native button labels are set once, not on every position update.
     await Promise.all([ctx.ui.text('BTN_VALUE_DOWN','Back'),ctx.ui.text('BTN_VALUE_UP','Select')]);

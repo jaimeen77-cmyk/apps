@@ -2,6 +2,72 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.19 (the layout try-out taken out)
+
+- probe-10 (1.5.18): the app closed at 213 MB rss with its CPU at 69 % of a core and its event loop never stopped for
+  more than 0.7 s: memory again, not a hang. The user: take features out if need be; first the layout preview.
+- **The layout try-out (1.5.2) is gone**: a press on a layout in the layout list selects it at once (then its auxiliary
+  values), as before 1.5.2. The first press no longer sets the layout and the HUD / cluster layout preview, and Back, another
+  tab or leaving no longer switch the layout back (each switch saved and brought back every position).
+- **The layout pictures stay, drawn again less** (the user): each picture in the layout list was kept under a key holding
+  every setting, so any change anywhere (the other display, the app's bookkeeping)
+  drew them all again as new layers (the kit keeps up to 120). The key now holds only what a picture can show: its
+  display's settings and the engine's.
+- Tests: `layout-tryout` (now: one press selects), `controls-size`, `layout-thumbs` (new).
+
+## HUD RED LINE PRO 1.5.18 · redline-lead 0.13.11 (is it the CPU?)
+
+- The user: is the app closed for its CPU? The logs so far had no CPU at all. The app now sends the longest its event
+  loop stood still since its last report (a head unit can close an app that stops answering), and the helper keeps,
+  every 10 s, the app's CPU (% of one core) and the head unit's (all cores, busy %), from /proc, read only.
+- probe.txt: each sample `cpu app X% head unit Y% · stopped Z s`, the highest of each, and the same before each restart.
+- Test: `alloc-watch` (more).
+
+## HUD RED LINE PRO 1.5.17 (smaller at rest; lets go when the head unit runs short of memory)
+
+- probe-8/9 (1.5.16): the canvases made fell from 60-100 MB to 0-25 MB in 30 s, but the app still closed three times:
+  at 211 and 208 MB, and at 135 and 186 MB as the head unit's free memory fell by 270-1000 MB in seconds (at start-up,
+  another app growing; the app is the biggest Node app). At rest it grew from 130 to 190 MB: JS heap 69 MB reserved for
+  41 used, buffers 25 MB.
+- **When the head unit runs short** (less than 1200 MB available, or 150 MB less than 10 s before; looked at every 2 s,
+  at most once every 15 s): the outputs' kept pictures are let go and the app collects at once.
+- **A collection every minute while the app's screen is not open**, to give back what the JS heap holds unused.
+- **The outputs keep 12 MB of pictures each instead of 16** (at 10 MB or less a round of six BC pages allocates again).
+- **The JS heap's new space capped at 8 MB every time**: looked at every 0.2 s (at 1 s it went past 8 to 16, probe-9).
+- Test: `alloc-watch` (more).
+
+## HUD RED LINE PRO 1.5.16 (the settings screen's software frames; outputs reuse their pictures when shown again)
+
+- probe-5/6 (1.5.15, the app did not close): the canvases the app made showed where the memory churns. Right after
+  `covered by the HMI` (an HMI popup or screen over the app), `app.js:124` (the settings screen's `ui.image`) made
+  ~100 MB in 30 s: with no GPU renderer showing the page, the kit draws each frame into a new full-screen picture and its
+  PNG, and the status refreshed every 0.5 s. `retained-scene.js:31` made 30-60 MB: each time an output was hidden
+  (BC page, HMI screen) it dropped its surface and its parts' pictures, and made them all anew when shown again.
+- **No status refresh while an HMI popup or the HMI's settings screen covers the app** (drawn again as it goes), and
+  every 3 s instead of 0.5 s while the page is drawn in software; menu actions still redraw at once.
+- **A collection after software frames** (at most every 3 s): the kit collects after them only when `global.gc`
+  exists, which it does not on the car; the app takes V8's gc for itself (the kit's own loops stay as they are).
+- **A hidden output keeps its surface** (cleared) and gives its parts' pictures to the pool, so it is shown again with
+  them instead of new ones.
+- The new space: capped at 16 MB on the car (it was 32; the 8 MB mark went by between two looks), in probe-6
+  `new 2.4/16.0`.
+- Tests: `alloc-watch` (more), `render-optimization` (reset keeps the surface).
+
+## HUD RED LINE PRO 1.5.15 · redline-lead 0.13.10 (where the memory churns; the JS heap's new space capped)
+
+- probe-3/4 (1.5.14): the app was restarted three times, its last reports at 177, 224 and 237 MB rss; the journal says
+  nothing of it (only `covered by the HMI`) and the shared cgroup was not at its limit. Its JS heap is 45-60 MB and its
+  buffers 20-45 MB: the other ~100 MB is the process's own C memory. Before the last restart rss rose 42 MB in 10 s
+  (buffers +14 MB).
+- **Where it churns** (`alloc-watch.js`, new): every drawing makes a new Canvas (w x h x 4 bytes) that is freed again,
+  and freed C memory is rarely given back. The app now counts the canvases it makes (one in 16 is looked up by its
+  caller) and sends them every 30 s; probe.txt (helper 0.13.10) shows `canvases the app made`: MB, how many, and the
+  biggest makers by file and line. With it, the next release reuses those canvases.
+- **The JS heap's new space capped at 8 MB** (it was 32 MB reserved for 4-5 MB used on the car's Node 8): once it
+  reaches 8 MB the app sets V8's `semi_space_growth_factor` to 1, so it grows no more: up to about 24 MB less rss. The
+  heap line in probe.txt shows whether the car's Node took it (`new x/8.0`).
+- Test: `alloc-watch` (new).
+
 ## HUD RED LINE PRO 1.5.14 (the weather keeps its place in BC mode; vehicle alerts smaller; no cluster Position / size when the cluster is hidden)
 
 - **The weather followed BC mode** (the user: the HUD features tab's items should be kept whatever BC does). A BC page
