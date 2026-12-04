@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.37 (1.5.36 undone: the app did not start)
+
+- The user: with 1.5.36 the app did not start at all on the car (it starts on a PC). Its changes are undone; this is
+  1.5.35's code again (the lane picture's floor drawn once stays) until the cause is found.
+
 ## HUD RED LINE PRO 1.5.35 (Lane picture: the road drawn once, about 4× less CPU)
 
 - The user asked why the app takes so much memory and CPU, and whether the vehicle alerts are the cause. Measured on a PC
