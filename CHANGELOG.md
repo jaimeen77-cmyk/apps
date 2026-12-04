@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.20 (the settings screen lighter)
+
+- The user: the app almost always closes while going back and forth in the settings, hardly ever when the settings are
+  left alone. A PC run of the settings screen (1.5.19, open the layout list, back, change a setting, again, five times)
+  grew from 64 to 106 MB rss and spent 13-16 ms on each layout-list frame.
+- **The layout list's pictures are drawn from a fixed sample** (the user chose this): not from the settings now, so a
+  change of a HUD setting, the auxiliary gauges, the engine's rpm or the alert style no longer draws them all again as new
+  layers. A picture is drawn once per language and kept (22 for the HUD, 47 with the cluster's).
+- **The settings are worked out once a frame**: each button of the layout list asked for all ~500 settings again (24 times a
+  frame, ~11.5 ms on a PC, and the garbage that goes with it). A frame now works them out once.
+- The same PC run now: 3 ms a layout-list frame (was 13-16 ms), rss stays near 90 MB (was rising to 106 MB).
+- Tests: `layout-thumbs` (a setting change leaves the same pictures), `controls-size`, `settings-ui`.
+
 ## HUD RED LINE PRO 1.5.19 (the layout try-out taken out)
 
 - probe-10 (1.5.18): the app closed at 213 MB rss with its CPU at 69 % of a core and its event loop never stopped for

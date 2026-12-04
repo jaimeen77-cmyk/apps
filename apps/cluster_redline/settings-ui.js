@@ -151,8 +151,12 @@ function options(item,cfg){
 // (1.5.19, the user: keep the layout pictures, draw them again less) a layout picture's key: only what it can show, its
 // display's own settings (hud... or cluster...) and the engine's, not every setting: before, any change anywhere (another
 // display, the app's bookkeeping) drew all 21 again as new layers (the kit keeps up to 120)
-const THUMB_GLOBAL=['engineProfile','displayMode','powerUnit','torqueUnit','shiftRpm','maxRpm','redlineRpm','navColor','navTextColor','navArrowStyle','navDisplayMode','clockZone','calmTone'];
-function thumbKey(c,d){const o={};Object.keys(c).sort().forEach(k=>{if((k.indexOf(d)===0&&!/RlLayouts$|Preview/.test(k))||THUMB_GLOBAL.indexOf(k)>=0)o[k]=c[k];});return JSON.stringify(o);}
+// (1.5.20, the user: the app closes while going back and forth in the settings) the layout list's pictures are drawn from a
+// fixed sample, not the settings now: before, any change on a display drew its 20-25 pictures again (the HUD's and cluster's
+// painters in the settings screen, about 40 MB more rss after a few rounds on a PC: 64 -> 106 MB, never given back), so a
+// picture is drawn once a language and kept. The pictures show each layout's look, not its places or chosen readouts.
+let previewBaseCfg=null;
+function previewBase(){if(!previewBaseCfg){const g=JSON.stringify({mode:'gauges',items:['boost','oil']});previewBaseCfg=effective({hudAuxConfig:g,clusterAuxConfig:g});}return previewBaseCfg;}
 function cached(cv,key,x,y,w,h,draw){
  if(typeof cv.words!=='function'||typeof cv.blit!=='function'||typeof G.layer!=='function'){draw(cv,x,y);return;}
  const L=G.layer('redline-preview|'+key,Math.ceil(w),Math.ceil(h),r=>draw(r,0,0),cv.textScale||1);cv.blit(L,x,y);
@@ -168,7 +172,10 @@ function vector(cv,x,y,s){
 }
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();}
- config(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSides','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
+ // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
+ config(){return this._frameCfg||this.configNow();}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','calmTone','hudLaneLines','hudLaneSurface','hudLaneSides','hudLaneSensitivity','navArrowStyle','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -391,7 +398,8 @@ class SettingsPage{
   if(label==='−'||label==='+'){cv.line(x+w/2-17,y+h/2,x+w/2+17,y+h/2,3,'#f3f5f7');if(label==='+')cv.line(x+w/2,y+h/2-17,x+w/2,y+h/2+17,3,'#f3f5f7');}
   else cv.text(label,x+w/2,y+h/2+size*0.36,size,'#f3f5f7',{align:'center',font:'bold'});targets.push({x,y,w,h,act,label,id:id||label});
  }
- draw(cv,status,liveState){
+ draw(cv,status,liveState){this._frameCfg=null;this._frameCfg=this.configNow();try{return this.drawFrame(cv,status,liveState);}finally{this._frameCfg=null;}}
+ drawFrame(cv,status,liveState){
   this.liveState=liveState||null;
   // My picture's previews read the GIFs from the app's data folder (my-picture.js), once the layout is chosen
   if(this.dataDir&&!this.myPictureDir&&(this.config().clusterDesign==='rl-car'||this.config().hudDesign==='rl-car')){this.myPictureDir=true;require('./my-picture').setDir(this.dataDir);}
@@ -584,22 +592,22 @@ class SettingsPage{
  // The Redline app's nine HUD layouts with live previews (sample: 6300 rpm, 3rd gear).
  drawRedlineDesigns(cv,cfg,targets){
   cv.text(tr('Redline app layouts'),100,126,32,'#ef4050',{literal:true});
-  const d=this.display(),current=RL.style(cfg,d),sample=Object.assign({},cfg),state={config:sample,rpm:6300,gear:'M3',shift:false,flash:false,mode:'SPORT',torqueNm:380,powerPS:260,aux:{boost:1.1,oil:96,coolant:92,gearbox:81,outside:18,clock:'23:00'}};
+  const d=this.display(),current=RL.style(cfg,d),sample=Object.assign({},previewBase()),state={config:sample,rpm:6300,gear:'M3',shift:false,flash:false,mode:'SPORT',torqueNm:380,powerPS:260,aux:{boost:1.1,oil:96,coolant:92,gearbox:81,outside:18,clock:'23:00'}};
   // Four columns: the Redline app's nine, then Cluster Redline's five; each preview fitted to its cell.
   // Rows shrink when the list needs a fifth row (the cluster's seventeen layouts).
   const list=designList(d,this.config()),rows=Math.ceil(list.length/4),pitch=Math.min(80,Math.floor(304/rows)),bh=pitch-4;
   const now=designNow(cfg,d);
   list.forEach((st,i)=>{const x=84+(i%4)*366,y=138+Math.floor(i/4)*pitch,on=st===now;
    if(JAM[st]){this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
-    const pc=Object.assign({},cfg);pc[d+'Design']='own';pc[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';const painter=d==='cluster'?CLUSTER:HUD,pw=Math.min(330,(bh-24)*painter.W/painter.H);
-    cached(cv,'jam|'+d+'|'+st+'|'+thumbKey(pc,d),x+8,y+4,pw,painter.H*pw/painter.W+2,(c,px,py)=>this.preview(c,pc,px,py,pw,d));
+    const pc=Object.assign({},previewBase());pc[d+'Design']='own';pc[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';const painter=d==='cluster'?CLUSTER:HUD,pw=Math.min(330,(bh-24)*painter.W/painter.H);
+    cached(cv,'jam|'+d+'|'+st+'|'+require('./strings').language()+'|sample',x+8,y+4,pw,painter.H*pw/painter.W+2,(c,px,py)=>this.preview(c,pc,px,py,pw,d));
     cv.text(tr(JAM[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    const k=Math.min(200/RL.IW,(bh-24)/RL.heightOf(st));
    this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
    // whether the layout draws the auxiliary items as bar gauges in gauge mode, or as text only
    const g=RL.GAUGE_LAYOUTS.includes(st);cv.text(tr(g?'Gauge support':'Text only'),x+346,y+22,15,g?'#5ee08f':'#7d8794',{align:'right',literal:true});
    sample[d+'Design']='rl-'+st;const shown=Object.assign({},state,{config:Object.assign({},sample),aux:Object.assign({gLat:0.3,gLong:-0.25,gforce:0.39},state.aux)});
-   cached(cv,'rl|'+d+'|'+st+'|'+require('./strings').language()+'|'+thumbKey(shown.config,d),x+8,y+4,RL.IW*k+2,RL.heightOf(st)*k+2,(c,px,py)=>RL.paint(c,shown,k,px,py,0,d));
+   cached(cv,'rl|'+d+'|'+st+'|'+require('./strings').language()+'|sample',x+8,y+4,RL.IW*k+2,RL.heightOf(st)*k+2,(c,px,py)=>RL.paint(c,shown,k,px,py,0,d));
    cv.text(tr(RL.NAMES[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});
   });
   // (1.3.109) the M mark is added or removed here, for the HUD and the cluster (a Redline layout's)
