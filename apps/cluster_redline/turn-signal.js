@@ -45,6 +45,11 @@ class TurnSignal{
   const t=((now-since)%CYCLE_MS+CYCLE_MS)%CYCLE_MS;
   // step: 1, 2, 3 chevrons, a third of the flasher's cycle each (the sequential <<< >>> style).
   return {indicator:dir,lit:dir!=='off'&&t<ON_MS,step:dir==='off'?0:Math.min(3,1+Math.floor(t*3/CYCLE_MS))};}
+ /** (1.5.32, the user: the HUD turn signal stutters) ms until the flash next goes on or off (null while off), so the
+  *  background app draws that moment then and not on its own 50 ms beat (steps: also the <<< >>> thirds). */
+ nextIn(now,steps){const hp=this.helperNow(),st=hp?null:this.stalkNow(now),dir=hp?hp.dir:st?st.dir:this.at!==null?this.dir:'off',since=hp?hp.since:st?st.since:this.since;
+  if(dir==='off')return null;const t=((now-since)%CYCLE_MS+CYCLE_MS)%CYCLE_MS,edges=steps?[CYCLE_MS/3,ON_MS,2*CYCLE_MS/3,CYCLE_MS]:[ON_MS,CYCLE_MS];
+  for(const e of edges)if(e>t+0.5)return e-t;return CYCLE_MS-t;}
 }
 // (1.4.48, another user's ID6.5 5 Series with an ID7 head unit: StatusFunctionsIndicators / 2 never came) the turn signal
 // from the left stalk instead (de.bmw.body.Light IndicatorSteeringColumn, {operationColumnStalks}, the field the BC button

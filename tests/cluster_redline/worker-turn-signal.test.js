@@ -7,7 +7,7 @@ const source=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/wor
 const LIGHT='de.bmw.body.Light';
 const config0={hudTurnSignals:'on'};
 async function run(lightSub){
- let time=0,timer=null,feed=null;const config=settings(config0),images=[];
+ let time=0,timer=null,feed=null,timerIds=0,mainId=0;const config=settings(config0),images=[];
  class FakeClient extends EventEmitter{constructor(){super();this.ready=false;this.backend='id7';this.targets='map:1088x480,panel:1920x720,hud:800x480';this.next=0;}
   connect(){this.ready=true;this.emit('ready');}image(o){images.push(o);return ++this.next;}pixels(){}set(){}drop(){}close(){this.ready=false;}}
  const painter={W:1088,H:480,draw:()=>({d:Buffer.alloc(4)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};
@@ -21,7 +21,8 @@ async function run(lightSub){
    if(name==='./turn-overlay')return {TurnOverlay:class{tick(){}hide(){}close(){}status(){return {};}}};
    return real(name);
   },process:{hrtime:()=>[Math.floor(time/1000),Math.floor((time%1000)*1e6)],once(){},removeListener(){}},
-  setTimeout:(fn)=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;},console};
+  setTimeout:(fn)=>{const id=++timerIds;if(fn.name==='tick'){timer=fn;mainId=id;}return id;},   // (1.5.32: the turn edge timer is another, left alone here)
+  clearTimeout:(id)=>{if(id===mainId)timer=null;},console};
  vm.runInNewContext(source,box,{filename:'worker.js'});
  const worker=box.module.exports.start({dataDir:'/data',app:new EventEmitter(),settings:{get:k=>config[k]},log:{warn(){},info(){}},
   signals:{hasNative:()=>true,loadConfig:iface=>{if(iface===LIGHT)return {fields:{StatusFunctionsIndicators:{notifier:{id:1}},StatusFunctionsIndicators2:{notifier:{id:2}}}};throw new Error('absent');},

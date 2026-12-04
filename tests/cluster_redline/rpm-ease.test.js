@@ -1,0 +1,20 @@
+'use strict';
+// 1.5.32 (the user: the RPM gauges move in jerks): the rpm drawn eases towards the rpm the car sent (70 ms), from where it
+// was drawn when the new value came, so a gauge moves at every frame; the shift light and the checks use the rpm as sent;
+// the first value, a jump of more than 3000, an engine stopped and no rpm are drawn at once.
+// Usage: node rpm-ease.test.js <built cluster_redline stage>
+const assert=require('assert'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
+const {Policy,settings}=require(root+'/policy');
+const p=new Policy();p.rpmSample(2000,0);assert.strictEqual(p.shownRpm(0),2000,'the first value at once');
+p.rpmSample(3000,100);const a=p.shownRpm(100),b=p.shownRpm(150),c=p.shownRpm(200),d=p.shownRpm(400);
+assert.strictEqual(a,2000,'from where it was when the value came');assert(b>2000&&b<c&&c<d,'eases up: '+[a,b,c,d]);assert(d>=2980,'there in a few frames: '+d);
+p.rpmSample(7500,500);assert.strictEqual(p.shownRpm(500),7500,'a jump over 3000: at once');
+p.rpmSample(800,550);p.shownRpm(560);p.rpmSample(0,570);assert.strictEqual(p.shownRpm(570),0,'the engine stopped: at once');
+p.rpmSample(null,600);assert.strictEqual(p.shownRpm(600),null);
+// the shift light from the rpm as sent
+const q=new Policy(),cfg=settings({displayMode:'all',engineProfile:'petrol'});q.modeSample&&q.modeSample('SPORT',0);q.rpmSample(1000,0);q.shownRpm(0);q.rpmSample(3500,10);
+const e=q.evaluate(10,true,cfg,true);assert(e.rpm<3500,'drawn rpm still easing: '+e.rpm);assert.strictEqual(e.engineStopped,false);
+// while a gauge is on its way: drawn 30 times a second, then the usual 20
+{const m=new Policy();m.rpmSample(2000,0);m.shownRpm(0);assert.strictEqual(m.rpmMoving(),false);m.rpmSample(3000,10);m.shownRpm(10);assert.strictEqual(m.rpmMoving(),true);m.shownRpm(2000);assert.strictEqual(m.rpmMoving(),false,'there');
+ const w=require('fs').readFileSync(path.join(root,'worker.js'),'utf8');assert(/if \(controller\.policy\.rpmMoving\(\)\) fr = Math\.max\(fr, MOVING_FPS\);/.test(w)&&/const MOVING_FPS = 30;/.test(w));}
+console.log('PASS: the rpm drawn eases between the car\'s values; the checks use the values as sent');
