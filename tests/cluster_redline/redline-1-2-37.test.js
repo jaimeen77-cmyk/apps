@@ -45,13 +45,13 @@ const {SettingsPage}=require(root+'/settings-ui'),spec=require(root+'/kit/app-sp
  const sw=n=>store.setMany(page.designSwitch(n));
  RL.stylesFor('hud').forEach(st=>sw('rl-'+st));
  assert(String(values.hudRlLayouts||'').length<10,'untouched designs keep nothing: '+values.hudRlLayouts);
- sw('rl-luxury');values.hudRlGaugeOffsetX=30;sw('rl-sporthud');assert.strictEqual(values.hudRlGaugeOffsetX,0);sw('rl-luxury');assert.strictEqual(values.hudRlGaugeOffsetX,30);
+ sw('rl-arc');values.hudRlGaugeOffsetX=30;sw('rl-sporthud');assert.strictEqual(values.hudRlGaugeOffsetX,0);sw('rl-arc');assert.strictEqual(values.hudRlGaugeOffsetX,30);
 }
 
 // 4. No afterimage on the HUD: the controller hides the render cache from Object.assign (non-enumerable); the
 // default design used to drop it and paint on the cache's surface, so its alert bar / circle stayed behind.
 {
- const seq=[['own','bar',6200,true],['own','bar',2500,false],['own','circle',6300,true],['own','circle',1800,false],['rl-luxury','circle',6200,true],['own','bar',6200,true],['rl-sporthud','bar',3000,false],['own','circle',6400,true],['rl-standard','circle',2000,false]];
+ const seq=[['own','bar',6200,true],['own','bar',2500,false],['own','circle',6300,true],['own','circle',1800,false],['rl-arc','circle',6200,true],['own','bar',6200,true],['rl-sporthud','bar',3000,false],['own','circle',6400,true],['rl-standard','circle',2000,false]];
  const cache=HUD.createCache();
  seq.forEach(([design,alert,rpm,shift],i)=>{
   const s=()=>({config:settings({hudDesign:design,hudAlertStyle:alert}),renderRpm:true,rpm,gear:'D4',mode:'SPORT',aux:{},shift,flash:true});

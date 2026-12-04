@@ -25,16 +25,16 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
 {const {p,v}=page();const own=JSON.stringify({mode:'values',items:['oil','coolant']}),pageAux=JSON.stringify({mode:'off',items:[]});
  Object.assign(v,{clusterDesign:'rl-classic',clusterAuxConfig:pageAux,bcCommon:JSON.stringify({cluster:{clusterDesign:'rl-standard',clusterAuxConfig:own}})});
  p.registerFavorite(4);const f4=JSON.parse(v.favorite4).values;assert.strictEqual(f4.clusterAuxConfig,own,'registered: the cluster\'s own auxiliary values, not the BC page\'s');assert.notStrictEqual(f4.clusterDesign,'rl-classic','its own design, not the page\'s');
- v.favorite5=JSON.stringify({version:1,savedAt:5,values:{clusterDesign:'rl-luxury',clusterAuxConfig:JSON.stringify({mode:'gauges',items:['boost','oil']})}});
- p.favAction(5,1);const kept=JSON.parse(v.bcCommon).cluster;assert.strictEqual(kept.clusterDesign,'rl-luxury','loaded into what BC mode keeps');assert.strictEqual(kept.clusterAuxConfig,JSON.stringify({mode:'gauges',items:['boost','oil']}));
+ v.favorite5=JSON.stringify({version:1,savedAt:5,values:{clusterDesign:'rl-arc',clusterAuxConfig:JSON.stringify({mode:'gauges',items:['boost','oil']})}});
+ p.favAction(5,1);const kept=JSON.parse(v.bcCommon).cluster;assert.strictEqual(kept.clusterDesign,'rl-arc','loaded into what BC mode keeps');assert.strictEqual(kept.clusterAuxConfig,JSON.stringify({mode:'gauges',items:['boost','oil']}));
  p.favAction(4,1);assert.strictEqual(JSON.parse(v.bcCommon).cluster.clusterAuxConfig,own,'and back');}
 // (1.5.8) the try-out shows the drive mode's own screen: two favourites that differ only there look different
 {const {Outputs}=require(root+'/outputs');const painter={W:800,H:353,draw:()=>({d:Buffer.alloc(64)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};
  const client=new (require('events').EventEmitter)();Object.assign(client,{ready:true,targets:'map:1088x480,hud:800x480',n:0,image(){return ++this.n;},pixels(){},showWhenSent(){},set(){},drop(){},close(){}});
  const out=new Outputs(client,Object.assign({},painter,{W:1088,H:480}),painter);out.policy.modeSample(1,0);out.policy.rpmSample(3000,1000);
- const setup=JSON.stringify({sport:{out:'redline',screen:{design:'rl-vfd'}},comfort:{out:'redline',screen:{design:'rl-vfd'}},eco:{out:'redline',screen:{design:'rl-vfd'}},other:{out:'comfort'}});
+ const setup=JSON.stringify({sport:{out:'redline',screen:{design:'rl-digital'}},comfort:{out:'redline',screen:{design:'rl-digital'}},eco:{out:'redline',screen:{design:'rl-digital'}},other:{out:'comfort'}});
  const raw={hudDesign:'rl-standard',hudModeSetup:setup,sportHudOutput:'redline',layoutPreview:'hud:Screen@'+Date.now()};out.tick(1000,raw);
- assert.strictEqual(out.displayCfg.hud.local.hudDesign,'rl-vfd','the drive mode\'s own screen, not the common one');
+ assert.strictEqual(out.displayCfg.hud.local.hudDesign,'rl-digital','the drive mode\'s own screen, not the common one');
  out.tick(1100,Object.assign({},raw,{layoutPreview:'hud:Design@'+Date.now()}));assert.strictEqual(out.displayCfg.hud.local.hudDesign,'rl-standard','the layout list still shows the common design');}
 assert(!/hud-compose/.test(fs.readFileSync(path.join(root,'settings-ui.js'),'utf8')),'the settings screen does not load the HUD painter');
 console.log('PASS: favourite Load: one press loads it and shows it on the HUD while the screen is open (the drive mode\'s screen, features with samples); leaving keeps it; no whole-screen painters in the settings process');

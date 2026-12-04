@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.26 (six layouts taken out)
+
+- The user: take out of the layout list **on the HUD VFD glow, Vector arcade and Luxury arc**, and **on the cluster those
+  three and Retro VU meters, Navigation focus and G-G trail** (G-G trail stays on the HUD). They are no longer offered
+  (`redline-hud.js` `REMOVED`, `stylesFor`); a HUD or cluster design, favourite, driver profile or drive-mode screen that
+  still holds one shows the app's own design (Jam) instead (`display-config.js`, `style()`).
+- HUD 18 designs in Korean (19 with Animation in English), cluster 20; the guide's lists and pictures follow.
+- Tests: `redline-layouts` (the removed ones not offered, a saved one back to own), `favorite-tryout`, `layout-tryout`,
+  `redline-1-2-37` (another layout in place of the removed ones).
+
 ## HUD RED LINE PRO 1.5.25 (seven looks from the user's pictures)
 
 The user sent reference pictures and picked each look (2026-12-04); every one is an option, today's look by default,
