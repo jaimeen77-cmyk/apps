@@ -30,7 +30,7 @@ const labels = {
     'Demo': { en: 'Demo data (not from the logs)', ko: '데모 데이터 (실제 로그 아님)' },
 };
 const tr = (s, values) => Object.keys(values || {}).reduce((out, k) => out.split('{' + k + '}').join(String(values[k])),
-    labels[s] ? (labels[s][getLanguage()] || labels[s].en) : t(s));
+    labels[s] ? (labels[s][getLanguage()] || t(labels[s].en)) : t(s));
 const MB = 1048576;
 const pct = (v) => (G.isNum(v) ? v.toFixed(1) + '%' : '--');
 const shortDay = (day) => day.slice(5).replace('-', '/');
