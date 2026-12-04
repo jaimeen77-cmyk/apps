@@ -15,7 +15,7 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 
 ## The apps
 
-### HUD RED LINE PRO (허드레드라인 in Korean; formerly Cluster Redline) 1.5.23 · iDrive 7·8 · English/Korean
+### HUD RED LINE PRO (허드레드라인 in Korean; formerly Cluster Redline) 1.5.24 · iDrive 7·8 · English/Korean
 
 ![Cluster Redline](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
 
