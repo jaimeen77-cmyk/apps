@@ -2,6 +2,25 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.21 (seven looks from the user's pictures)
+
+The user sent reference pictures and picked each look (2026-12-04); every one is an option, today's look by default,
+kept in favourites and driver profiles.
+- **Glow navigation arrows** (`nav-glow.js`, Navigation display → colours → Arrow style): a white arrow glowing in the
+  arrow colour, ten distance steps on the left (lit within 600 m), the distance in large figures; straight, turns, slight,
+  sharp, U-turn, lane change, merge, highway exit, roundabout (its exit number) and arrival.
+- **Parking radar, nearest glow**: the nearest sector glows in its colour.
+- **Weather, text only**: no box, white words, the temperature blue at 5 °C and under, red at 30 °C and over, white
+  between, centred; the temperature the same size or larger.
+- **Traffic light, white frame** (the user's picture): a light pill with a white rim, black lamps, only the lit one coloured.
+- **Blind spot colour** white or blue; the other car now small while amber and as large as ours once red (both colours).
+- **Headway, usual colour** white (amber and red as before).
+- **Lane picture, white cars** (the user's picture): flat white cars, no grid, a slightly lighter road, rings round the car
+  beside us.
+- Cost (PC): Glow 0.8-1.8 ms a picture, drawn only when the distance or turn changes; the others the same or less; no
+  larger pictures.
+- Tests: `hud-looks` (new), `blind-spot` (the new sizes).
+
 ## HUD RED LINE PRO 1.5.20 (the settings screen lighter)
 
 - The user: the app almost always closes while going back and forth in the settings, hardly ever when the settings are

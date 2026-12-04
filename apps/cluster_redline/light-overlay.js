@@ -7,7 +7,7 @@ class LightOverlay {
     constructor(client) { this.client = client; this.layer = null; }
     // value: {colour, go, m} or null; preview: the Position / size sample
     tick(value, cfg, preview) {
-        const draw = require('./light-draw'), v = preview ? draw.SAMPLE : value;   // (1.4.2 fix: 1.4.1 drew the 0-100 picture here)
+        const draw = require('./light-draw'), v0 = preview ? draw.SAMPLE : value, v = v0 && cfg.hudLightStyle === 'white' ? Object.assign({}, v0, { style: 'white' }) : v0;   // (1.5.21) White frame   // (1.4.2 fix: 1.4.1 drew the 0-100 picture here)
         if (!v || (cfg.hudTrafficLight === 'off' && !preview) || cfg.hudLightHidden) { this.hide(); return false; }
         const g = D.lightRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }

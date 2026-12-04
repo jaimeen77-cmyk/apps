@@ -98,6 +98,22 @@ const px2m = (px, d) => px * (d + D) / F;
 // ahead looked bigger than ours)
 const OWN_K = 0.66 * 0.85, GAP0_D = CAR_D + 4.7;   // our car: 0.66 of its real width (below)
 const vehW = (m, d) => m * F / (CAR_D + D) * OWN_K * (GAP0_D + D) / (d + D);
+// (1.5.21, the user's picture) Car colour white: flat white cars seen from behind in place of the car art (a car, our own,
+// a truck or bus; people and two-wheelers keep theirs), no grid on the road, the road a little lighter and the car beside
+// us ringed in its colour. hud-art's paint / size for the rest.
+const WHITE_CARS = { 'veh/car': 1, 'veh/own': 1, 'veh/truck': 1, 'veh/bus': 1 };
+function whiteCar(cv, x, y, w, h) {
+    const P = (u, v) => [x + u * w, y + v * h], BODY = [244, 246, 249, 255], GLASS = [24, 27, 32, 255], TRIM = [226, 230, 236, 255];
+    cv.roundRect(x + 0.04 * w, y + 0.9 * h, 0.92 * w, 0.1 * h, 0.05 * h, [0, 0, 0, 140]);
+    cv.roundRect(x - 0.03 * w, y + 0.4 * h, 0.1 * w, 0.07 * h, 0.03 * h, TRIM); cv.roundRect(x + 0.93 * w, y + 0.4 * h, 0.1 * w, 0.07 * h, 0.03 * h, TRIM);
+    cv.convex([P(0.17, 0.46), P(0.83, 0.46), P(0.74, 0.06), P(0.26, 0.06)], BODY); cv.roundRect(x + 0.25 * w, y + 0.04 * h, 0.5 * w, 0.08 * h, 0.04 * h, BODY);
+    cv.convex([P(0.24, 0.42), P(0.76, 0.42), P(0.69, 0.13), P(0.31, 0.13)], GLASS);
+    cv.roundRect(x + 0.04 * w, y + 0.42 * h, 0.92 * w, 0.48 * h, 0.12 * h, BODY);
+    [0.09, 0.69].forEach((u) => { cv.roundRect(x + u * w, y + 0.55 * h, 0.22 * w, 0.085 * h, 0.04 * h, [60, 64, 72, 255]); cv.roundRect(x + (u + 0.02) * w, y + 0.565 * h, 0.18 * w, 0.055 * h, 0.027 * h, [206, 210, 218, 255]); });
+    cv.roundRect(x + 0.41 * w, y + 0.7 * h, 0.18 * w, 0.075 * h, 0.015 * h, [178, 184, 194, 255]);
+}
+const WHITE_ART = { size: (n) => WHITE_CARS[n] ? { w: 150, h: 100 } : require('./hud-art').size(n),
+    paint: (cv, n, x, y, w, h, o) => { if (!WHITE_CARS[n]) return require('./hud-art').paint(cv, n, x, y, w, h, o); whiteCar(cv, x, y, w, h); return true; } };
 // hold (1.5.11): an object the caller keeps, the canvas reused while its size is the same (the overlay redraws at the
 // camera's rate: a new canvas each time grew the app's memory)
 function draw(v, w, h, hold) {
@@ -106,7 +122,8 @@ function draw(v, w, h, hold) {
     const k = Math.min((w || PW) / PW, (h || H) / H), old = hold && hold.cv;
     const cv = old && old.w === PW && old.h === H && old.k === k ? old : new ScaledCanvas(PW, H, k); if (hold) hold.cv = cv; cv.clear([0, 0, 0, 0]);
     // (1.4.46, the user) the grid as far ahead as the road goes: its cross lines spaced out with the distance
-    const GRID_D = []; for (let d = -3, st = 2; d < FAR_D - 2; d += st, st = Math.min(7, st * 1.25)) GRID_D.push(d);
+    const white = v.cars === 'white', ART = white ? WHITE_ART : require('./hud-art'), ROAD = white ? [32, 35, 42, 235] : [20, 24, 30, 230];
+    const GRID_D = []; if (!white) for (let d = -3, st = 2; d < FAR_D - 2; d += st, st = Math.min(7, st * 1.25)) GRID_D.push(d);
     // (1.3.97, the user's request) one lane of a fixed width with our car fitted in it: the lines never move or widen with
     // what the camera measures; a warning colours only the half of the lane on its side (and that side's line), and a
     // line the camera does not see is drawn where it would be (virtual), so the picture always looks the same
@@ -128,14 +145,14 @@ function draw(v, w, h, hold) {
     // (1.4.46, the user) the lanes beside ours (v.wide): the same floor and grid as ours
     const OUT = PIC_LANE * 1.5;
     if (v.wide) [1, -1].forEach((sd) => { const a = () => sd * (OUT + 0.45), b = () => sd * PIC_LANE / 2, o0 = sd > 0 ? a : b, o1 = sd > 0 ? b : a;
-        strip(o0, o1, NEAR_D, FAR_D, [20, 24, 30, 230]); strip(o0, o1, NEAR_D, 8, [36, 41, 49, 120]);
+        strip(o0, o1, NEAR_D, FAR_D, ROAD); strip(o0, o1, NEAR_D, 8, [36, 41, 49, 120]);
         GRID_D.forEach((d) => strip(o0, o1, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]));
         const e0 = () => sd * OUT, e1 = () => sd * PIC_LANE / 2;
-        for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => e0(d) + (e1(d) - e0(d)) * t + px2m(0.25, d), (d) => e0(d) + (e1(d) - e0(d)) * t - px2m(0.25, d), NEAR_D, FAR_D, [120, 140, 160, 26]); } });
-    strip((d) => fl(d) + 0.45, (d) => fr(d) - 0.45, NEAR_D, FAR_D, [20, 24, 30, 230]);
+        if (!white) for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => e0(d) + (e1(d) - e0(d)) * t + px2m(0.25, d), (d) => e0(d) + (e1(d) - e0(d)) * t - px2m(0.25, d), NEAR_D, FAR_D, [120, 140, 160, 26]); } });
+    strip((d) => fl(d) + 0.45, (d) => fr(d) - 0.45, NEAR_D, FAR_D, ROAD);
     strip((d) => fl(d) + 0.45, (d) => fr(d) - 0.45, NEAR_D, 8, [36, 41, 49, 120]);
     GRID_D.forEach((d) => strip((x) => fl(x) + 0.5, (x) => fr(x) - 0.5, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]));
-    for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => fl(d) + (fr(d) - fl(d)) * t + px2m(0.25, d), (d) => fl(d) + (fr(d) - fl(d)) * t - px2m(0.25, d), NEAR_D, FAR_D, [120, 140, 160, 26]); }
+    if (!white) for (let k = 1; k < 5; k++) { const t = k / 5; strip((d) => fl(d) + (fr(d) - fl(d)) * t + px2m(0.25, d), (d) => fl(d) + (fr(d) - fl(d)) * t - px2m(0.25, d), NEAR_D, FAR_D, [120, 140, 160, 26]); }
     // the warned half of the lane: from the middle to the line, in the warning's colour
     const tint = (side, lvl) => { if (!lvl || lvl === 'ok') return; const c = COLORS[lvl], a = lvl === 'over' ? 92 : lvl === 'near' ? 78 : 46, mid = (d) => (fl(d) + fr(d)) / 2;
         strip(side > 0 ? fl : mid, side > 0 ? mid : fr, NEAR_D, FAR_D, [c[0], c[1], c[2], a]); };
@@ -182,7 +199,7 @@ function draw(v, w, h, hold) {
     // (1.3.100) a cut-in or a pedestrian / cyclist (road-alerts.js): that road user at its place (its side scaled to the
     // picture's lane), lit in the warning's colour, an arrow towards our lane; what and how far in the top corner away from it
     if (v.alert) {
-        const A0 = v.alert, art1 = require('./hud-art'), d = Math.min(FAR_D - 2, CAR_D + 4.7 + A0.x), [ax, ay] = project(d, Math.max(-PIC_LANE * 0.9, Math.min(PIC_LANE * 0.9, A0.y * PIC_LANE / 3.3)));
+        const A0 = v.alert, art1 = ART, d = Math.min(FAR_D - 2, CAR_D + 4.7 + A0.x), [ax, ay] = project(d, Math.max(-PIC_LANE * 0.9, Math.min(PIC_LANE * 0.9, A0.y * PIC_LANE / 3.3)));
         const T = { 0: ['pedestrian', 0.55], 1: ['bicycle', 0.6], 2: ['motorbike', 0.8], 4: ['truck', 2.5] }[A0.type] || ['car', 1.85];
         const nm = 'veh/' + T[0], sz = art1.size(nm), aw = vehW(T[1], d) * (A0.type <= 1 ? 1.3 : 1), ah = aw * sz.h / sz.w, gc = A0.level === 'red' ? [255, 52, 58] : [255, 154, 31];
         [[1.3, 28], [1.12, 46], [1.0, 70]].forEach(([k0, a0]) => cv.roundRect(ax - aw * k0 / 2, ay - ah * 0.3 - (k0 - 1) * aw * 0.3, aw * k0, ah * 0.4 + (k0 - 1) * aw * 0.6, aw * 0.25 * k0, gc.concat([a0])));
@@ -193,7 +210,7 @@ function draw(v, w, h, hold) {
     }
     // (1.3.87) the car ahead in our lane at its distance (its rear: our front + the gap; camera metres from the windscreen)
     if (v.lead && typeof v.lead.gap === 'number') {
-        const L0 = v.lead, art0 = require('./hud-art'), d = Math.min(FAR_D - 2, CAR_D + 4.7 + L0.gap), [lx, ly] = project(d, 0);
+        const L0 = v.lead, art0 = ART, d = Math.min(FAR_D - 2, CAR_D + 4.7 + L0.gap), [lx, ly] = project(d, 0);
         // the road user seen from behind by its class (camera: 2 motorbike, 3 car, 4 truck / bus / van ...), its real width
         const T = { 0: ['pedestrian', 0.55], 1: ['bicycle', 0.6], 2: ['motorbike', 0.8], 4: ['truck', 2.5] }[L0.type] || ['car', 1.85];
         const name = 'veh/' + T[0], sz0 = art0.size(name), base = vehW(T[1], d), fit = Math.min(1, (ly - 2) / (base * sz0.h / sz0.w)), lw = base * fit, lh = lw * sz0.h / sz0.w;   // a tall one kept inside the picture
@@ -211,15 +228,16 @@ function draw(v, w, h, hold) {
     // ahead in ours has one); a car in the blind spot beside us at 90 % of our car, its shadow amber (a car there) or red
     // (the warning), as the blind spot signs
     if (v.wide) {
-        const art2 = require('./hud-art'), cw0 = 1.9 * F / (CAR_D + D) * 0.66;
+        const art2 = ART, cw0 = 1.9 * F / (CAR_D + D) * 0.66;
         const put = (d, y, type, glow, beside) => { const T = { 2: ['motorbike', 0.8], 4: ['truck', 2.5] }[type] || ['car', 1.85], nm = 'veh/' + T[0], sz = art2.size(nm), [px, py] = project(d, y), aw = beside ? cw0 * 0.9 : vehW(T[1], d), ah = aw * sz.h / sz.w;
-            if (glow) [[1.7, 40], [1.45, 70], [1.25, 110], [1.08, 170]].forEach(([k0, a0]) => cv.roundRect(px - aw * k0 / 2, py - ah * 0.3 - (k0 - 1) * aw * 0.3, aw * k0, ah * 0.4 + (k0 - 1) * aw * 0.6, aw * 0.25 * k0, glow.concat([a0])));
+            if (glow && white) [[1.75, 50], [1.5, 0], [1.38, 110], [1.2, 0]].forEach(([k0, a0]) => { const rx = aw * k0 / 2, ry = rx * 0.42, cy0 = py - ah * 0.08; for (let t = -ry; t <= ry; t += 0.25) { const hw = rx * Math.sqrt(Math.max(0, 1 - t * t / (ry * ry))); cv.fillRect(px - hw, cy0 + t, hw * 2, 0.25, a0 ? glow.concat([a0]) : ROAD); } });   // (1.5.21) rings, as the user's picture
+            else if (glow) [[1.7, 40], [1.45, 70], [1.25, 110], [1.08, 170]].forEach(([k0, a0]) => cv.roundRect(px - aw * k0 / 2, py - ah * 0.3 - (k0 - 1) * aw * 0.3, aw * k0, ah * 0.4 + (k0 - 1) * aw * 0.6, aw * 0.25 * k0, glow.concat([a0])));
             art2.paint(cv, nm, px - aw / 2, py - ah + (beside ? 2 : 0), aw, ah); };
         (v.others || []).filter((o) => o && typeof o.x === 'number' && typeof o.y === 'number').sort((a, b) => b.x - a.x).forEach((o) => put(Math.min(FAR_D - 2, CAR_D + 4.7 + o.x), o.y > 0 ? PIC_LANE : -PIC_LANE, o.type, null, false));
         ['left', 'right'].forEach((sd) => { const b = v.blind && v.blind[sd]; if (b) put(CAR_D, sd === 'left' ? PIC_LANE : -PIC_LANE, 3, b === 2 ? [255, 52, 58] : [255, 154, 31], true); });
     }
     // (1.3.80) the car cut from the user's reference picture (hud-art.js), its shadow included
-    const [, by] = project(CAR_D, 0), cw = 1.9 * F / (CAR_D + D) * 0.66, art = require('./hud-art'), OWN = art.size('veh/own') ? 'veh/own' : 'car', sz = art.size(OWN), ch = cw * sz.h / sz.w;   // (1.3.87) our car: the user's own, seen from behind
+    const [, by] = project(CAR_D, 0), cw = 1.9 * F / (CAR_D + D) * 0.66, art = ART, OWN = art.size('veh/own') ? 'veh/own' : 'car', sz = art.size(OWN), ch = cw * sz.h / sz.w;   // (1.3.87) our car: the user's own, seen from behind
     art.paint(cv, OWN, CX - cw / 2, by - ch + 2, cw, ch);
     // (1.4.20, the user) our car's turn signal: its rear lamp on that side lit amber, in the car's own flash (turn-signal.js
     // lit), both with the hazards; a glow round it and out past the car's side so it reads at the HUD's small size
@@ -245,11 +263,11 @@ class LaneOverlay {
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
         if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 12, x: g.x, y: g.y, w: g.w, h: g.h, iw: r.w, ih: r.h, visible: false }); if (!ref) return false; l = this.layer = { ref, x: g.x, y: g.y, dw: g.w, dh: g.h, w: r.w, h: r.h, key: null, visible: false }; }
         const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
-        v = Object.assign({}, v, { surface, turn: tn });
+        v = Object.assign({}, v, { surface, turn: tn, cars: cfg.hudLaneCars === 'white' ? 'white' : 'grey' });
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;
         const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir] : null;
         const sd = v.wide ? [(v.others || []).map((o) => [Math.round(o.x), o.y > 0 ? 1 : -1, o.type]), v.blind ? [v.blind.left, v.blind.right] : null] : null;   // (1.4.46) the side lanes, to the metre
-        const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd]);
+        const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars]);
         if (l.key !== key) { const im = draw(v, r.w, r.h, l), px = l.px && l.px.length === r.w * r.h * 4 ? l.px.fill(0) : (l.px = Buffer.alloc(r.w * r.h * 4));   // (1.5.11) reused
             for (let y = 0; y < Math.min(r.h, im.h); y++) Buffer.from(im.d.buffer, im.d.byteOffset + y * im.w * 4, Math.min(r.w, im.w) * 4).copy(px, y * r.w * 4);
             this.client.pixels(l.ref, null, px); l.key = key; }

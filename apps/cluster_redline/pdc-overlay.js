@@ -7,7 +7,7 @@ class PdcOverlay {
     constructor(client) { this.client = client; this.layer = null; }
     // value: pdc-radar.js view() or null; preview: the Position / size sample
     tick(value, cfg, preview) {
-        const draw = require('./pdc-draw'), v = preview ? draw.SAMPLE : value;
+        const draw = require('./pdc-draw'), v0 = preview ? draw.SAMPLE : value, v = v0 && cfg.hudPdcGlow === 'on' ? Object.assign({}, v0, { glow: true }) : v0;   // (1.5.21) Nearest glow
         if (!v || (cfg.hudPdc !== 'on' && !preview) || cfg.hudPdcHidden) { this.hide(); return false; }
         const g = D.pdcRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }

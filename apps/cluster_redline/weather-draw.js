@@ -28,6 +28,7 @@ function icon(cv, kind, x, y, s) {
 function drawSized(v, w, h) {
     const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr;
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
+    if (v.style === 'text') return textOnly(cv, v, w, h);
     const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, c = COL[v.kind] || GREY, bw = DW * s, bh = DH * s;
     cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, v.alert ? c.concat([60]) : [30, 34, 40, 230]);
     cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 1.6 * s, v.alert ? c.concat([255]) : [90, 98, 110, 255]);
@@ -39,7 +40,23 @@ function drawSized(v, w, h) {
     if (temp) cv.text(temp, x + bw - 24 * s, y + 28 * s, 17 * s, hex(WHITE), { align: 'center', literal: true });
     return cv;
 }
+// (1.5.21, the user) Text only: no box, the icon, the weather in white and the temperature coloured (5 °C and under blue,
+// 30 °C and over red, white between), all centred; big: the temperature larger. "Rain starts" keeps its colour.
+const TEMP = { cold: [79, 178, 255], hot: [255, 59, 59] };
+function textOnly(cv, v, w, h) {
+    const tr = require('./strings').tr, s = Math.min(w / DW, h / DH), oy = (h - DH * s) / 2;
+    const name = v.alert && STARTS[v.kind] ? tr(STARTS[v.kind]) : tr(NAME[v.kind] || 'Weather') + ((v.kind === 'rain' || v.kind === 'snow') && typeof v.intensity === 'number' ? ' ' + v.intensity : '');
+    const t = typeof v.temp === 'number' && isFinite(v.temp) ? Math.round(v.temp) : null, temp = t === null ? '' : t + '°C';
+    const tc = t === null ? WHITE : t <= 5 ? TEMP.cold : t >= 30 ? TEMP.hot : WHITE, nc = v.alert ? COL[v.kind] || WHITE : WHITE;
+    const sN = (name.length > 4 ? 17 : 19) * s, sT = (v.big ? 24 : 19) * s, wI = 30 * s, gap = 8 * s;
+    const wN = cv.textWidth(name, sN, { font: 'bold', literal: true }), wT = temp ? cv.textWidth(temp, sT, { font: 'bold', literal: true }) : 0;
+    const x0 = (w - (wI + gap + wN + (temp ? gap + 2 * s + wT : 0))) / 2;
+    icon(cv, v.kind, x0 + wI / 2, oy + (v.kind === 'clear' || v.kind === 'glare' ? 20 : 19) * s, 0.42 * s);
+    cv.text(name, x0 + wI + gap, oy + 28 * s, sN, hex(nc), { font: 'bold', literal: true });
+    if (temp) cv.text(temp, x0 + wI + gap + wN + gap + 2 * s, oy + (v.big ? 29 : 28) * s, sT, hex(tc), { font: 'bold', literal: true });
+    return cv;
+}
 // a new picture only when what it shows changes
-function key(v) { return v ? JSON.stringify([v.kind, v.intensity === undefined ? null : v.intensity, typeof v.temp === 'number' ? Math.round(v.temp) : null, !!v.alert]) : ''; }
+function key(v) { return v ? JSON.stringify([v.kind, v.intensity === undefined ? null : v.intensity, typeof v.temp === 'number' ? Math.round(v.temp) : null, !!v.alert, v.style || '', !!v.big]) : ''; }
 const SAMPLE = { kind: 'rain', intensity: 3, temp: 6, alert: false };
 module.exports = { drawSized, key, icon, SAMPLE, DW, DH, COL };

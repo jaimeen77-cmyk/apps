@@ -1,0 +1,54 @@
+'use strict';
+// 1.5.21 (the user's reference pictures): seven looks, each an option that keeps today's look by default — the Glow
+// navigation arrows, the parking radar's nearest glow, the weather as text only (the temperature coloured, larger), the
+// white-frame traffic light, the blind spot white (the other car small, as large as ours once red), the headway's usual
+// colour white, the lane picture's white cars. Each changes the picture and its redraw key, is kept in favourites, and has
+// its buttons in its settings screen.
+// Usage: node hud-looks.test.js <built cluster_redline stage>
+const assert=require('assert'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
+const R=(f)=>require(root+'/'+f),{settings}=R('policy');
+const same=(a,b)=>Buffer.from(a.d).equals(Buffer.from(b.d));
+// defaults: today's looks; the stored values kept, anything else falls back
+const def=settings({});
+assert.deepStrictEqual([def.navArrowStyle,def.hudPdcGlow,def.hudWeatherStyle,def.hudWeatherTemp,def.hudLightStyle,def.hudTurnBlindColor,def.hudHeadwayColor,def.hudLaneCars],['icon','off','box','same','black','blue','blue','grey']);
+const on=settings({navArrowStyle:'glow',hudPdcGlow:'on',hudWeatherStyle:'text',hudWeatherTemp:'big',hudLightStyle:'white',hudTurnBlindColor:'white',hudHeadwayColor:'white',hudLaneCars:'white'});
+assert.deepStrictEqual([on.navArrowStyle,on.hudPdcGlow,on.hudWeatherStyle,on.hudWeatherTemp,on.hudLightStyle,on.hudTurnBlindColor,on.hudHeadwayColor,on.hudLaneCars],['glow','on','text','big','white','white','white','white']);
+assert.strictEqual(settings({navArrowStyle:'neon',hudLightStyle:'x'}).navArrowStyle,'icon');
+// 1 Glow: every maneuver has its shape, mirrored to the right; the distance steps; drawn at the part's size
+const G=R('nav-glow'),N=R('nav-draw');
+['STRAIGHT_ON','LEFT','RIGHT','SLIGHT_LEFT','SLIGHT_RIGHT','SHARP_LEFT','HARD_RIGHT','UTURN_LEFT','UTURN_RIGHT','KEEP_LEFT','LANE_RIGHT','ROUNDABOUT','ARRIVAL_LEFT'].forEach((m)=>assert(G.shapeOf({maneuver:m})[0],m));
+assert.deepStrictEqual(G.shapeOf({maneuver:'RIGHT'}),['left',true]);assert.deepStrictEqual(G.shapeOf({kind:'branch',branchType:'HIGHWAY_OUT_RIGHT'}),['exit',false]);
+assert.strictEqual(G.metres('1.2 km').m,1200);assert.strictEqual(G.metres('300 m').m,300);assert.strictEqual(G.metres(''),null);
+const nav={visible:true,maneuver:'RIGHT',distanceText:'150 m',color:'orange',textColor:'white'};
+const glow=N.drawSized(Object.assign({arrowStyle:'glow'},nav),240,112),icon=N.drawSized(Object.assign({arrowStyle:'icon'},nav),240,112);
+assert.strictEqual(glow.w,240);assert(!same(glow,icon),'Glow draws its own arrow');
+let orange=0;for(let i=0;i<glow.d.length;i+=4)if(glow.d[i]>220&&glow.d[i+1]>90&&glow.d[i+1]<160&&glow.d[i+2]<80&&glow.d[i+3]>200)orange++;assert(orange>200,'the glow in the arrow colour');
+assert.notDeepStrictEqual(R('render-state').navKey({config:on,navigation:nav},'Direction'),R('render-state').navKey({config:def,navigation:nav},'Direction'),'a new style redraws');
+// 2 the parking radar's nearest glow
+const P=R('pdc-draw');assert(!same(P.drawSized(P.SAMPLE,300,330),P.drawSized(Object.assign({glow:true},P.SAMPLE),300,330)));assert.notStrictEqual(P.key(P.SAMPLE),P.key(Object.assign({glow:true},P.SAMPLE)));
+// 3 the weather as text: no box; the temperature blue at 5 °C and under, red at 30 °C and over, white between
+const WD=R('weather-draw'),px=(c,f)=>{let n=0;for(let i=0;i<c.d.length;i+=4)if(c.d[i+3]>200&&f(c.d[i],c.d[i+1],c.d[i+2]))n++;return n;};
+const box=WD.drawSized({kind:'clear',temp:18},150,40),txt=WD.drawSized({kind:'clear',temp:18,style:'text'},150,40);
+assert(px(box,(r,g,b)=>r<40&&g<45&&b<50)>500&&px(txt,(r,g,b)=>r<40&&g<45&&b<50)<20,'text only: no box');
+const blue=(r,g,b)=>b>220&&r<120,red=(r,g,b)=>r>220&&g<90&&b<90;
+assert(px(WD.drawSized({kind:'clear',temp:3,style:'text'},150,40),blue)>30);assert(px(WD.drawSized({kind:'clear',temp:32,style:'text'},150,40),red)>30);
+assert.strictEqual(px(WD.drawSized({kind:'clear',temp:18,style:'text'},150,40),red)+px(WD.drawSized({kind:'clear',temp:18,style:'text'},150,40),blue),0);
+assert.notStrictEqual(WD.key({kind:'rain',temp:6}),WD.key({kind:'rain',temp:6,style:'text',big:true}));
+// 4 the white frame
+const LD=R('light-draw'),wf=LD.drawSized({colour:'green',left:true,style:'white'},118,70);assert(px(wf,(r,g,b)=>r>215&&g>215&&b>215)>800,'a white frame');assert.notStrictEqual(LD.key({colour:'red'}),LD.key({colour:'red',style:'white'}));
+// 6 the headway's usual colour: white for the safe step only
+const HW=R('headway-overlay');assert.strictEqual(HW.content({gap:36,headway:1.8,level:'ok',white:true},'detail').color,'#f4f7fb');assert.strictEqual(HW.content({gap:9,headway:0.7,level:'red',white:true},'detail').color,'#ff2b3a');
+// 7 white cars: another picture, and the key follows the option
+const LL=R('lane-lines'),lv={left:{y:1.7,type:'dashed',color:'white'},right:{y:-1.05,type:'solid',color:'white'},levels:{left:'ok',right:'near'},lead:{gap:22,level:'ok',closing:-3,type:3},surface:'dark'};
+assert(!same(LL.draw(lv,112,84),LL.draw(Object.assign({cars:'white'},lv),112,84)));
+{const layers=new Map();let k=0,up=0;const client={image(o){layers.set(++k,o);return k;},pixels(){up++;},set(){},drop(){}};const O=new LL.LaneOverlay(client);
+ const c1=Object.assign({},on,{hudLaneLines:'on'});O.tick(lv,c1,false,null);const n=up;assert(n>0);O.tick(lv,c1,false,null);assert.strictEqual(up,n,'the same: no new picture');O.tick(lv,Object.assign({},c1,{hudLaneCars:'grey'}),false,null);assert.strictEqual(up,n+1,'the cars\' colour redraws');}
+// favourites keep them; the settings screens have their buttons
+const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudWeatherStyle','hudWeatherTemp','hudLightStyle','hudTurnBlindColor','hudHeadwayColor','hudLaneCars'].forEach((k)=>assert(fav.includes(k),'favourite keeps '+k));
+{const {Canvas}=R('kit/canvas'),spec=require(root+'/kit/app-spec.json'),values={};spec.settings.forEach((s)=>values[s.key]=s.default);
+ const page=new UI.SettingsPage({schema:spec.settings,get:(k)=>values[k],set:(k,v)=>{values[k]=v;}},null,'t');
+ [['navColor','navArrowStyle-glow'],['pdc','pdcglow-on'],['weather','weatherstyle-text'],['weather','weathertemp-big'],['light','lightstyle-white'],['turn','blindcolor-white'],['headway','headwaycolor-white'],['laneLines','lanecars-white']].forEach(([open,id])=>{
+  page.open=open;page.choice=0;const targets=[];const old=page.button;page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(bid===id)targets.push(act);return old.apply(this,arguments);};
+  page.draw(new Canvas(1600,520),'',{});page.button=old;assert.strictEqual(targets.length,1,open+': '+id);targets[0]();});
+ assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars],['glow','on','text','big','white','white','white','white']);}
+console.log('PASS: 1.5.21 looks: Glow arrows, nearest glow, weather text only, white frame, blind spot white, headway white, white cars; off by default, in favourites and their screens');
