@@ -18,7 +18,7 @@ const GAUGE_LAYOUTS=['standard','digital','vfd','vector','ramp','shift','logger'
 const VERTICAL_GAUGES=['hexagon','classic'];
 // (1.4.54, Korean edition) Animation (the M3, your GIFs) is not offered on the HUD: moving pictures in the driver's view while
 // driving fall foul of Korea's rule against showing video while driving (the user); it stays on the cluster. English: as before.
-const CLUSTER_ONLY=['sportdial','classic','tyres','vu','navfocus'],HUD_ONLY=['sporthud'],hudAnimation=cfg=>require('./strings').language()!=='ko'||!!(cfg&&cfg.hudAnimation==='on');   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
+const CLUSTER_ONLY=['sportdial','vu','navfocus'],HUD_ONLY=['sporthud'],hudAnimation=cfg=>require('./strings').language()!=='ko'||!!(cfg&&cfg.hudAnimation==='on');   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
 // (1.5.10, the user) Hidden settings -> Animation layout covers the cluster too: off, neither offers it (Korean edition)
 // (1.5.26, the user) layouts taken out: on the HUD VFD glow, Vector arcade, Luxury arc; on the cluster those and Retro VU
 // meters, Navigation focus, G-G trail. A saved one falls back to the app's own face (display-config).
@@ -130,7 +130,7 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
  shift:{y:17,scale:86,read:140},logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
   gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
- luxury:{y:18,scale:86},sporthud:{y:18,scale:86},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:96},car:{y:18,scale:86}};   // gauge mode: one tall box each side
+ luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:96},car:{y:18,scale:86}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
 const CLUSTER_BASE={tyres:{scale:150,size:{RlCar:110}}};
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}

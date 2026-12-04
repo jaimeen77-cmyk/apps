@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.39 (Classic dial and Tyres & trip on the HUD; Classic dial's text readouts next to the clock)
+
+- **Classic dial and Tyres & trip can be chosen on the HUD** (the user; they were cluster only): drawn as on the cluster,
+  scaled to the HUD at 86 % so they are the height of the other HUD layouts and on the same line (`HUD_BASE`;
+  `redline-hud.js` `CLUSTER_ONLY`, `display-config.js` `HUD_ONLY_DESIGNS`). Neither shows the RPM.
+  Sport dial stays cluster only.
+- **Classic dial, text readouts** (the user, mock-up chosen): the name over its value (e.g. Power / 200 PS), both next to the
+  clock's bezel: the left ones right-aligned, the right ones left-aligned, the unit just after the value (`clPanel`). The
+  gauge mode (the tubes either side) is as before.
+- Tests: `redline-layouts`, `redline-layout-parts` (Classic dial: up to 160 px where its readouts meet the bezel's shadow), `redline-1-2-46`.
+
 ## HUD RED LINE PRO 1.5.38 (1.5.36's memory change again, the log's write check, the Calm clock's time setting)
 
 - Probe-19: with 1.5.36 the app's background ran normally for 10 minutes (its memory reported each second, no crash)
