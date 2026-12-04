@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.38 (1.5.36's memory change again, the log's write check, the Calm clock's time setting)
+
+- Probe-19: with 1.5.36 the app's background ran normally for 10 minutes (its memory reported each second, no crash)
+  while its screen did not open, and the app's system user changed on that update (12211 -> 12247). So 1.5.36 comes back
+  in parts, this one without the event log:
+  - **Parts kept while hidden** (`retained-scene.js` `reset`) and **the pools keep their newest 4 MB** when memory runs
+    short (`trimAll`): a drive mode change, the HMI over an output or a menu preview no longer draws every part into new
+    memory (PC, 6 hides and shows: 18.7 MB before, none now).
+  - **Whether the log can be written** (`app-log.js` `checkWrite`): the app's log was last written on 11-29; the probe's
+    last log line now says whether it can be, with the file's owner and the app's user.
+- **Calm clock: Clock time** (the user): its page has the clock time button too, Korea (UTC+9) or the head unit's,
+  next to its colours (the setting the clock readout already uses).
+
 ## HUD RED LINE PRO 1.5.37 (1.5.36 undone: the app did not start)
 
 - The user: with 1.5.36 the app did not start at all on the car (it starts on a PC). Its changes are undone; this is
