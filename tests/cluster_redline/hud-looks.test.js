@@ -1,5 +1,5 @@
 'use strict';
-// 1.5.21 (the user's reference pictures): seven looks, each an option that keeps today's look by default — the Glow
+// 1.5.25 (the user's reference pictures): seven looks, each an option that keeps today's look by default — the Glow
 // navigation arrows, the parking radar's nearest glow, the weather as text only (the temperature coloured, larger), the
 // white-frame traffic light, the blind spot white (the other car small, as large as ours once red), the headway's usual
 // colour white, the lane picture's white cars. Each changes the picture and its redraw key, is kept in favourites, and has
@@ -51,4 +51,4 @@ const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudW
   page.open=open;page.choice=0;const targets=[];const old=page.button;page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(bid===id)targets.push(act);return old.apply(this,arguments);};
   page.draw(new Canvas(1600,520),'',{});page.button=old;assert.strictEqual(targets.length,1,open+': '+id);targets[0]();});
  assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars],['glow','on','text','big','white','white','white','white']);}
-console.log('PASS: 1.5.21 looks: Glow arrows, nearest glow, weather text only, white frame, blind spot white, headway white, white cars; off by default, in favourites and their screens');
+console.log('PASS: 1.5.25 looks: Glow arrows, nearest glow, weather text only, white frame, blind spot white, headway white, white cars; off by default, in favourites and their screens');

@@ -34,7 +34,7 @@ function car(cv,cx,top,s,color){
 }
 function paint(cv,w,h,side,color,white){
  const k=Math.min(w/W,h/H),right=side==='right',X=x=>(right?x:W-x)*k;
- // (1.5.21, the user) ours and the lane white or blue (Blind spot colour); the other car small behind while it is only
+ // (1.5.25, the user) ours and the lane white or blue (Blind spot colour); the other car small behind while it is only
  // there (amber), as large as ours beside us once it is a warning (red)
  const red=color===RED,ours=white?WHITE:OURS,lane=white?WHITE_LANE:LANE;
  car(cv,X(14),4*k,0.42*k,ours);                                           // ours (18.5 x 40)

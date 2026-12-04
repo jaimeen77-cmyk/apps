@@ -1,5 +1,5 @@
 'use strict';
-// (1.5.21, the user's reference sheet) the "Glow" arrow style of the HUD's Direction part: a white arrow with a glow in the
+// (1.5.25, the user's reference sheet) the "Glow" arrow style of the HUD's Direction part: a white arrow with a glow in the
 // arrow colour (navColor), the distance to the turn as ten steps on the left (lit from the bottom as it comes near) and
 // the distance in large white figures on the right. Drawn at the part's size (240 x 112 units through a scaled
 // canvas: no resampling); a new picture only when the Direction key (render-state navKey) changes.

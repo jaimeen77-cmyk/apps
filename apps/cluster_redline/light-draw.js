@@ -34,7 +34,7 @@ function drawSized(v, w, h) {
     else if (grey && typeof v.m === 'number') cv.text(Math.max(0, Math.round(v.m / 10) * 10) + ' m', x + DW * s / 2, y + lh + 20 * s, 17 * s, '#e6edf5', { align: 'center', literal: true, font: 'bold' });
     return cv;
 }
-// (1.5.21, the user's picture) the White frame: a light pill with a white rim and a thin dark line inside it, the lamps
+// (1.5.25, the user's picture) the White frame: a light pill with a white rim and a thin dark line inside it, the lamps
 // black and only the lit one in its colour; with the left arrow, a green arrow at the left on the pill itself.
 const WCOL = { red: [255, 48, 40], yellow: [255, 190, 0], green: [104, 226, 24] };
 function white(cv, v, s, x, lh, grey, tr) {

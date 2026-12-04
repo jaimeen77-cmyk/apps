@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.21 (seven looks from the user's pictures)
+## HUD RED LINE PRO 1.5.25 (seven looks from the user's pictures)
 
 The user sent reference pictures and picked each look (2026-12-04); every one is an option, today's look by default,
 kept in favourites and driver profiles.
@@ -20,6 +20,36 @@ kept in favourites and driver profiles.
 - Cost (PC): Glow 0.8-1.8 ms a picture, drawn only when the distance or turn changes; the others the same or less; no
   larger pictures.
 - Tests: `hud-looks` (new), `blind-spot` (the new sizes).
+## HUD RED LINE PRO 1.5.24 (the rear and side parking sectors red earlier)
+
+- The user: the rear red from 60 cm too (was 40), and the sides from 50 cm (was 40). Orange and green stay where they
+  were there (rear and sides orange from 80 cm, green from 150); the front as in 1.5.23 (60 / 100 / 150). The nearest
+  distance under the car takes the limits of the side it is on (`pdc-draw.js` `LIMITS`).
+- (The measurement release moves to the next version.)
+- Test: `pdc-front-colours` (rear and sides added).
+
+## HUD RED LINE PRO 1.5.23 (the front parking sectors change colour earlier)
+
+- The user's test in the car: the front sensors' own alarm was already red while the parking radar showed orange. The front
+  sectors now change colour earlier: red from 60 cm (was 40), orange from 100 cm (was 80), green from 150 cm. The rear and
+  the side sectors stay as they were (40 / 80 / 150). The nearest distance under the car takes the front's limits when it
+  is a front sensor's (`pdc-draw.js` `bandOf(cm, front)`).
+- Test: `pdc-front-colours` (new).
+
+## HUD RED LINE PRO 1.5.22 · redline-lead 0.13.12 (lane lines by drive mode; Received turns taken out)
+
+- **The lane lines only in the drive modes chosen** (the user): Basic → HUD lamps → Lane lines has a row **Drive modes
+  shown in**: Sport / Comfort / Eco / Adaptive, any of them (a press adds or takes one away; all four at first, so nothing
+  changes on updating). Every sporty mode (Sport Plus, Sport Individual, the PHEV sports, Boost) counts as Sport, Comfort
+  Plus / Individual as Comfort, Eco Pro Plus / Individual as Eco; any other mode and a mode not known yet as Comfort
+  (`hudLaneModes`, display-config `laneGroup` / `lanesInMode`). Kept in a favourite and a driver's settings. With the car's
+  live lane status on that screen, it now takes the description's two lines so the new row fits.
+- **Received turns (nav probe) taken out** (the user: no longer needed): the Navigation display tab's Received turns screen,
+  the received-turns recording (nav-probe.log) and its switch in QR log collection, the background code that kept every
+  turn the navigation sent, and its row on the helper's page (helper 0.13.12); the old nav-probe.log is deleted once. The
+  warning recording (road-alerts.log) and the cut-in / pedestrian warnings stay as they are.
+- (1.5.21 was the measurement release; it is held back and comes as 1.5.23.)
+- Tests: `lane-modes` (new); `nav-probe` removed with it.
 
 ## HUD RED LINE PRO 1.5.20 (the settings screen lighter)
 

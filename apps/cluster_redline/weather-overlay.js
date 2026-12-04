@@ -7,7 +7,7 @@ class WeatherOverlay {
     constructor(client) { this.client = client; this.layer = null; }
     // value: weather-hud.js view() or null; preview: the Position / size sample
     tick(value, cfg, preview) {
-        const draw = require('./weather-draw'), v0 = preview ? draw.SAMPLE : value, v = v0 && cfg.hudWeatherStyle === 'text' ? Object.assign({}, v0, { style: 'text', big: cfg.hudWeatherTemp === 'big' }) : v0;   // (1.5.21) Text only
+        const draw = require('./weather-draw'), v0 = preview ? draw.SAMPLE : value, v = v0 && cfg.hudWeatherStyle === 'text' ? Object.assign({}, v0, { style: 'text', big: cfg.hudWeatherTemp === 'big' }) : v0;   // (1.5.25) Text only
         if (!v || (cfg.hudWeather === 'off' && !preview) || cfg.hudWeatherHidden) { this.hide(); return false; }
         const g = D.weatherRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }

@@ -12,7 +12,7 @@ const fmtClosing=(k)=>{const r=Math.round(k);return (r>0?'+':r<0?'-':'')+Math.ab
 function content(v,mode) {
     // the car ahead pulling away (lead-departure.js, 1.3.87): 'Moving off' in green, the distance under it
     if(v.go)return {big:require('./strings').tr('Moving off'),dist:Math.round(v.gap||0)+' m',closing:null,color:'#3ddc6a'};
-    // (1.5.21, the user) Usual colour white: the safe step white, amber and red as before
+    // (1.5.25, the user) Usual colour white: the safe step white, amber and red as before
     const color=v.level!=='red'&&v.level!=='amber'&&v.white?WHITE:COLORS[v.level]||COLORS.ok,gap=Math.round(v.gap)+' m';
     const closing=mode==='detail'&&v.closing!==null&&Math.abs(v.closing)>=0.5?fmtClosing(v.closing):null;
     // below 12 km/h there is no time gap: the distance takes the big place
@@ -46,7 +46,7 @@ class HeadwayOverlay {
     constructor(client){this.client=client;this.layer=null;}
     // value: lead-vehicle read() or null; mode: 'simple' / 'detail'; preview: the sample, whatever the car says
     tick(value,cfg,mode,preview) {
-        const v0=preview?SAMPLE:value,v=v0&&cfg.hudHeadwayColor==='white'?Object.assign({},v0,{white:true}):v0;   // (1.5.21) Usual colour
+        const v0=preview?SAMPLE:value,v=v0&&cfg.hudHeadwayColor==='white'?Object.assign({},v0,{white:true}):v0;   // (1.5.25) Usual colour
         if(!v||(cfg.hudHeadwayHidden&&!preview)){this.hide();return false;}
         const g=require('./display-config').headwayRect(cfg),r={x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h};let l=this.layer;
         if(l&&(l.w!==r.w||l.h!==r.h)){this.client.drop(l.ref);l=this.layer=null;}

@@ -98,7 +98,7 @@ const px2m = (px, d) => px * (d + D) / F;
 // ahead looked bigger than ours)
 const OWN_K = 0.66 * 0.85, GAP0_D = CAR_D + 4.7;   // our car: 0.66 of its real width (below)
 const vehW = (m, d) => m * F / (CAR_D + D) * OWN_K * (GAP0_D + D) / (d + D);
-// (1.5.21, the user's picture) Car colour white: flat white cars seen from behind in place of the car art (a car, our own,
+// (1.5.25, the user's picture) Car colour white: flat white cars seen from behind in place of the car art (a car, our own,
 // a truck or bus; people and two-wheelers keep theirs), no grid on the road, the road a little lighter and the car beside
 // us ringed in its colour. hud-art's paint / size for the rest.
 const WHITE_CARS = { 'veh/car': 1, 'veh/own': 1, 'veh/truck': 1, 'veh/bus': 1 };
@@ -230,7 +230,7 @@ function draw(v, w, h, hold) {
     if (v.wide) {
         const art2 = ART, cw0 = 1.9 * F / (CAR_D + D) * 0.66;
         const put = (d, y, type, glow, beside) => { const T = { 2: ['motorbike', 0.8], 4: ['truck', 2.5] }[type] || ['car', 1.85], nm = 'veh/' + T[0], sz = art2.size(nm), [px, py] = project(d, y), aw = beside ? cw0 * 0.9 : vehW(T[1], d), ah = aw * sz.h / sz.w;
-            if (glow && white) [[1.75, 50], [1.5, 0], [1.38, 110], [1.2, 0]].forEach(([k0, a0]) => { const rx = aw * k0 / 2, ry = rx * 0.42, cy0 = py - ah * 0.08; for (let t = -ry; t <= ry; t += 0.25) { const hw = rx * Math.sqrt(Math.max(0, 1 - t * t / (ry * ry))); cv.fillRect(px - hw, cy0 + t, hw * 2, 0.25, a0 ? glow.concat([a0]) : ROAD); } });   // (1.5.21) rings, as the user's picture
+            if (glow && white) [[1.75, 50], [1.5, 0], [1.38, 110], [1.2, 0]].forEach(([k0, a0]) => { const rx = aw * k0 / 2, ry = rx * 0.42, cy0 = py - ah * 0.08; for (let t = -ry; t <= ry; t += 0.25) { const hw = rx * Math.sqrt(Math.max(0, 1 - t * t / (ry * ry))); cv.fillRect(px - hw, cy0 + t, hw * 2, 0.25, a0 ? glow.concat([a0]) : ROAD); } });   // (1.5.25) rings, as the user's picture
             else if (glow) [[1.7, 40], [1.45, 70], [1.25, 110], [1.08, 170]].forEach(([k0, a0]) => cv.roundRect(px - aw * k0 / 2, py - ah * 0.3 - (k0 - 1) * aw * 0.3, aw * k0, ah * 0.4 + (k0 - 1) * aw * 0.6, aw * 0.25 * k0, glow.concat([a0])));
             art2.paint(cv, nm, px - aw / 2, py - ah + (beside ? 2 : 0), aw, ah); };
         (v.others || []).filter((o) => o && typeof o.x === 'number' && typeof o.y === 'number').sort((a, b) => b.x - a.x).forEach((o) => put(Math.min(FAR_D - 2, CAR_D + 4.7 + o.x), o.y > 0 ? PIC_LANE : -PIC_LANE, o.type, null, false));

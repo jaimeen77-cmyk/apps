@@ -40,7 +40,7 @@ function drawSized(v, w, h) {
     if (temp) cv.text(temp, x + bw - 24 * s, y + 28 * s, 17 * s, hex(WHITE), { align: 'center', literal: true });
     return cv;
 }
-// (1.5.21, the user) Text only: no box, the icon, the weather in white and the temperature coloured (5 °C and under blue,
+// (1.5.25, the user) Text only: no box, the icon, the weather in white and the temperature coloured (5 °C and under blue,
 // 30 °C and over red, white between), all centred; big: the temperature larger. "Rain starts" keeps its colour.
 const TEMP = { cold: [79, 178, 255], hot: [255, 59, 59] };
 function textOnly(cv, v, w, h) {
