@@ -14,9 +14,9 @@ const pw=require(root+'/profile-watch');
   {id:3,callFrame:{functionName:'paint',url:'/a/rl-hud-draw.js',lineNumber:9},hitCount:30},{id:4,callFrame:{functionName:'(garbage collector)'},hitCount:20}]});
  assert.strictEqual(c.ms,20000);assert.strictEqual(c.busy,50);assert.deepStrictEqual(c.top,[['rl-hud-draw.js:10 paint',30],['(garbage collector)',20]]);}
 // the heap profiler for real (this Node's inspector): the first profile HEAP_FIRST_MS after the first report
-const keep=[];let t=1e9;pw.tick(t);
-setTimeout(()=>{for(let i=0;i<300;i++)keep.push(new Array(2000).fill(i));pw.tick(t+pw.HEAP_FIRST_MS-1000);
- setTimeout(()=>{assert.strictEqual(pw.take(),null,'not yet');pw.tick(t+pw.HEAP_FIRST_MS);
+const keep=[];let t=1e9;pw.tick(t,undefined,{heap:true});
+setTimeout(()=>{for(let i=0;i<300;i++)keep.push(new Array(2000).fill(i));pw.tick(t+pw.HEAP_FIRST_MS-1000,undefined,{heap:true});
+ setTimeout(()=>{assert.strictEqual(pw.take(),null,'not yet');pw.tick(t+pw.HEAP_FIRST_MS,undefined,{heap:true});
   setTimeout(()=>{const r=pw.take();assert(r&&r.heap,'a heap profile: '+JSON.stringify(r));assert(r.heap.total>1e6,'sampled: '+r.heap.total);
    assert(r.heap.top.some(x=>/^profile-watch\.test\.js:\d+/.test(x[0])),'the line that made it: '+JSON.stringify(r.heap.top.slice(0,4)));
    assert.strictEqual(pw.take(),null,'sent once');

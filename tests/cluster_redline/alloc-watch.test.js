@@ -21,7 +21,7 @@ const main=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.
 // the new space: capped once it reaches 8 MB
 const flags=[];let size=4*1048576;const V={getHeapSpaceStatistics:()=>[{space_name:'new_space',space_size:size}],setFlagsFromString:f=>flags.push(f)};
 assert.strictEqual(aw.capNewSpace(V),size);assert.strictEqual(flags.length,0);assert.strictEqual(aw.cap(),null);
-size=8*1048576;aw.capNewSpace(V);aw.capNewSpace(V);assert.deepStrictEqual(flags,['--semi_space_growth_factor=1']);assert.strictEqual(aw.cap().at,size);
+size=aw.CAP;aw.capNewSpace(V);aw.capNewSpace(V);assert.deepStrictEqual(flags,['--semi_space_growth_factor=1']);assert.strictEqual(aw.cap().at,size);
 // probe.txt
 const {MemoryLog}=require('../../native/redline-lead/memory');const m=new MemoryLog(()=>null),t=1e12;
 m.app({pid:5,rss:1,heap:1,ext:1,alloc:{bytes:30*1048576,made:900,top:[['lane-draw.js:70',12*1048576]],installed:true,cap:{at:8*1048576}}},t);

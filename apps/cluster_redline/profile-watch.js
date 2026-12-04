@@ -51,17 +51,20 @@ function post(method, params, done) {
 }
 
 /** Called with each report (every second); now: ms. I: the inspector module (tests). */
-function tick(now, I) {
+// (1.5.31, the user: saving memory costs CPU) the heap sampler off unless asked (opts.heap): its answer is in (probe-14:
+// the JS heap is not what grows) and on the car it samples hundreds of times a second; the CPU profile stays
+function tick(now, I, opts) {
+    const heapWanted = !!(opts && opts.heap);
     if (session === false) return;
     if (!session) {
         try { const S = (I || require('inspector')).Session; session = new S(); session.connect(); } catch (e) { session = false; fresh.error = 'no inspector: ' + String(e && e.message || e).slice(0, 80); return; }
         startedAt = now; heapSince = Date.now();
     }
-    if (!heapOn) {
+    if (heapWanted && !heapOn) {
         heapOn = true; heapAt = now - HEAP_MS + HEAP_FIRST_MS;
         post('HeapProfiler.enable', {}, () => post('HeapProfiler.startSampling', { samplingInterval: SAMPLE_BYTES }, (e) => { if (e) fresh.error = 'heap sampling: ' + String(e.message || e).slice(0, 80); }));
     }
-    if (now - heapAt >= HEAP_MS) {
+    if (heapOn && now - heapAt >= HEAP_MS) {
         heapAt = now;
         // (1.5.30, probe-11: the car's Node 8 has no getSamplingProfile) stopSampling gives the profile; sampling goes on at
         // once (the next profile then holds what was made since; what is still alive of it is what grows)

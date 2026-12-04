@@ -11,7 +11,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - `auxConfig` reads a text once (a copy each time; 1 % of the CPU).
 - The same probe's heap profile (it works on Node 8 now): only 7 MB sampled in 10 minutes, mostly the speed camera and
   traffic light lists as they load; the JS heap is not what grows.
-- Test: `mode-cache` (new).
+- **Less CPU spent saving memory** (the user: saving memory seems to cost CPU):
+  - the JS heap sampler is off (its answer is in: the JS heap is not what grows; on the car it sampled hundreds of times a
+    second); the memory map and the CPU profile stay;
+  - the JS heap's new space capped at 16 MB instead of 8 (half as many collections; probe-14: the collector 8.8 %);
+  - the animation's frames of a size drawn in the last 3 s stay whatever the 12 MB cap (an enlarged picture on both
+    displays went over it and would drop and scale its frames again at every frame).
+- Tests: `mode-cache` (new); `alloc-watch`, `profile-watch`, `profile-node8`, `edit-reuse`.
 
 ## HUD RED LINE PRO 1.5.30 (moving / resizing items and the animation reuse their memory)
 
