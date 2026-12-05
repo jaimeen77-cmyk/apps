@@ -895,6 +895,9 @@ class SettingsPage{
   [tr('A small box on the HUD: the weather the front camera sees (clear, rain, snow, fog, glare) and the outside temperature.'),tr('When it changes: only for a few seconds when it turns to rain, snow, fog or glare.'),tr('It needs the lead-car helper 0.11.2 (Store); the car does not give it to the app.'),tr('Position / size: Basic → HUD position / size → HUD features.')].forEach((l,i)=>cv.text(l,100,262+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   const NAMES={clear:'Clear',rain:'Rain',snow:'Snow',fog:'Fog',glare:'Glare'},h=pd&&pd.helper;
   const now=!w?tr('waiting for the background app'):w.kind?tr(NAMES[w.kind])+(typeof w.intensity==='number'?' · '+tr('intensity')+' '+w.intensity:''):h&&h.child==='old_helper'?tr('helper 0.11.2 needed'):!h?tr('Lead-car helper')+': '+tr('not connected'):typeof w.age==='number'?tr('weather unknown'):tr('nothing received yet');
+  // (1.5.42, helper 0.13.15) rain from the wipers: 3 wipes within a minute is rain, 2 minutes without one ends it
+  {const wp=w&&w.wiper,txt=!wp||wp.hex===null?tr('Wipers')+': '+tr('nothing received yet')+' ('+tr('helper 0.13.15 needed')+')':tr('Wipers')+': '+tr(wp.hex==='0e'?'at rest':'wiping')+' · '+tr('wipes in the last minute')+' '+wp.recent+(wp.rain?' · '+tr('rain (wipers)'):'');
+   cv.text(txt+' · '+tr('3 wipes within a minute show rain'),100,376,18,wp&&wp.rain?'#5ee08f':'#c1cddd',{literal:true});}
   cv.text(tr('Camera')+': '+now,100,400,20,'#ffad45',{literal:true});
   // (1.5.27, the user) what the car sends now, small: the bytes as received (sight, weather, intensity) and how they read
   cv.text(this.weatherRaw(),100,428,17,'#8d97a4',{literal:true});
@@ -1073,7 +1076,7 @@ class SettingsPage{
   if(e&&on)cv.text('economy.log · '+(e.lines||0)+' '+tr('log lines')+' · '+tr('Download it with QR log collection (helper 0.13.14)')+(e.logError?' · '+e.logError:''),640,226,16,e.logError?'#ffad45':'#5ee08f',{literal:true});
   if(!e)cv.text(tr('waiting for the background app'),100,262,22,'#91a1b6',{literal:true});
   else if(!on)cv.text(tr('Off: nothing is read'),100,262,22,'#91a1b6',{literal:true});
-  else cands.forEach((c,i)=>{const y=240+i*30;
+  else cands.forEach((c,i)=>{const y=240+i*(cands.length>7?26:30);
    const head=tr(c.label)+' · '+c.name+' · '+tr('received')+' '+c.received+(c.changes?' · '+tr('changed')+' '+c.changes:'')+(c.age!==null?' · '+c.age+' s':'')+(c.available===false?' · '+tr('not offered'):'')+(c.error?' · '+tr(c.error):'');
    const rf=c.root&&c.root.fresh,col=c.fresh||rf?'#5ee08f':c.received||c.root?'#c1cddd':c.error||c.available===false?'#ffad45':'#7f8b9a';
    let size=15,line=head;while(size>12&&cv.textWidth(line,size,{literal:true})>1440)size--;while(cv.textWidth(line,size,{literal:true})>1440&&line.length>8)line=line.slice(0,-2);

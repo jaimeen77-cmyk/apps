@@ -19,6 +19,12 @@ const ROOT = '/var/opt/public/oap', APP = /^oap_\d+$/, MAX_FILE = 2 * 1024 * 102
 const KNOWN = {
     'de.bmw.infotainment.fasus.FASuS.statusDistanceSideProtectionLeft': { sid: 0xb50e, major: 1, group: 1, event: 0x8022 },
     'de.bmw.infotainment.fasus.FASuS.statusDistanceSideProtectionRight': { sid: 0xb50e, major: 1, group: 1, event: 0x8023 },
+    // 0.13.15 (the user's probe.txt in the rain, 2026-12-05): the wiper module, Wiper v1 0x5531 on instance 1, offered to
+    // root: wiper 0x8001 in group 1 (0e at rest, 0d for each wipe, about 1.2 s), rainSensorWiperSpeed 0x8003 in group 3
+    'de.bmw.body.Wiper.wiper': { sid: 0x5531, major: 1, group: 1, event: 0x8001 },
+    'de.bmw.body.Wiper.rainSensorWiperSpeed': { sid: 0x5531, major: 1, group: 3, event: 0x8003 },
+    // ResetLogic v1 0xb048 (the car's description, probe.txt 2026-12-05): bcDataAll 0x8001 in group 1
+    'de.bmw.infotainment.resetlogic.ResetLogic.bcDataAll': { sid: 0xb048, major: 1, group: 1, event: 0x8001 },
 };
 const TARGETS = [
     ['de.bmw.environmentalmodel.environmentalconditions.Weather', ['RecognitionWeather']],
@@ -27,11 +33,19 @@ const TARGETS = [
     ['de.bmw.infotainment.fasus.FASuS', ['statusDistanceSideProtectionLeft', 'statusDistanceSideProtectionRight']],
     // 0.13.14 (app 1.5.41, the user's car: the app's Fuel economy check got none of them): the coming fuel economy gauge's
     // fields as root, their numbers from the descriptions the app's install made (economy-config.js)
-    ['de.bmw.infotainment.resetlogic.ResetLogic', ['currentConsumption', 'averageConsumption', 'statusCoastingIgr']],
+    // 0.13.15 (app 1.5.42): currentConsumption / averageConsumption came once as zeros and never again on the user's car;
+    // the trip computer's own list (bcDataAll: per reset option its average and current consumption) tried as well
+    ['de.bmw.infotainment.resetlogic.ResetLogic', ['currentConsumption', 'averageConsumption', 'statusCoastingIgr', 'bcDataAll']],
     ['de.bmw.infotainment.drivingexcitement.Efficiencytainment', ['statusPowerRelativRecuperation']],
     ['de.bmw.infotainment.drivingexcitement.Efficiencytainment2', ['statusPowerRelativHybrid']],
     ['de.bmw.powertrain.AcceleratorPedal', ['AngleAcceleratorPedal']],
+    // 0.13.15: the wipers for the HUD rain badge (the camera's weather recognition stays "clear" in the rain)
+    ['de.bmw.body.Wiper', ['wiper', 'rainSensorWiperSpeed']],
 ];
+// the wiper's value at rest (anything else counted as a wipe when it comes, for the app's rain badge)
+const WIPER_REST = '0e';
+// 0.13.15: fields longer than MAX_BYTES kept whole up to their own size (bcDataAll: a list of the trip computer's resets)
+const LONG = { bcDataAll: 512 };
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);
 const ANY = 0xffff, LOG_MAX = 120, DESC_MAX = 12000;
@@ -116,9 +130,12 @@ class Probe {
         if (p[0] !== 'ev' || p.length < 4) return false;
         const k = p[1] + ' ' + p[2], seen = this.seen[k] || (this.seen[k] = { n: 0, hex: '' }); seen.n++; seen.hex = p[3].slice(0, 64);
         const s = this.list.find((x) => hex(x.sid) === p[1] && hex(x.event) === p[2]); if (!s) return false;
-        const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, MAX_BYTES * 2).toLowerCase() : '';
+        const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, (LONG[s.field] || MAX_BYTES) * 2).toLowerCase() : '';
         const v = this.values[s.field] || (this.values[s.field] = { n: 0, hex: null, at: null });
-        const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now(); return changed;
+        const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now();
+        // 0.13.15: each wipe counted (its start), so the app sees every one though it reads the values once a second
+        if (s.field === 'wiper' && changed && h && h !== WIPER_REST) v.wipes = (v.wipes || 0) + 1;
+        return changed;
     }
     status() { return { on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
     /** probe.txt: why a value comes or not. */
@@ -135,4 +152,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

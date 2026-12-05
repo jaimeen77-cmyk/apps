@@ -71,6 +71,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   or not), redline-someip's lines and the car's descriptions of the interfaces. A second redline-someip asks for the
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
 - 0.13.14: economy.log on the QR log page (app 1.5.41, the Fuel economy check's values, one line a second while it is on);
+- 0.13.15: the probe reads the wipers (Wiper.wiper, each wipe counted, for the app's HUD rain badge) and the trip computer's bcDataAll (app 1.5.42);
   the probe also reads the fuel economy fields (ResetLogic, Efficiencytainment / 2, AcceleratorPedal) as root while the app asks;
   the explore also finds the wipers and rain members and writes their changes in order into probe.txt (app's Wiper check).
 - 0.13.13: the app's memory map (/proc/<pid>/smaps, read only, once a minute) by kind, and the app's own profiles (app

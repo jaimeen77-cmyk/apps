@@ -2,6 +2,24 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.42 (rain from the wipers on the HUD weather badge; helper 0.13.15)
+
+- **Rain from the wipers** (the user's probe.txt in the rain, 2026-12-05: the camera's weather recognition stayed
+  `ff 04 00`, clear, while `Wiper.wiper` went from `0e` at rest to `0d` for each wipe, every 8 to 12 s on auto): the
+  helper's probe reads `de.bmw.body.Wiper` `wiper` and `rainSensorWiperSpeed` as root (0x5531, `KNOWN` numbers from the
+  car's catalog) and counts each wipe. The HUD weather badge (`weather-hud.js`) shows **rain** after 3 wipes within a
+  minute, at least 5 s apart (the washer's wipes in a row count once), for 2 minutes after the last wipe. It replaces
+  clear or nothing from the camera; snow, fog and glare from the camera stay. Turning to rain this way is the same
+  `Rain starts` alert in When it changes. The Weather screen shows a Wipers line (at rest / wiping, wipes in the last
+  minute, rain).
+- **Trip computer in the Fuel economy check** (economy.log, 2026-12-05: ResetLogic `currentConsumption` /
+  `averageConsumption` / `statusCoastingIgr` came once as zeros and never again; `statusPowerRelativRecuperation` went
+  `0a` with the foot off and `00` on the accelerator; the accelerator pedal angle came every second): ResetLogic
+  `bcDataAll` (per reset option: average and current consumption) is read too, as the app (`trip`) and as root (helper,
+  kept up to 512 bytes), into economy.log, to find the km/L for the coming fuel economy gauge.
+- **The app's log as a folder** (probe.txt: `log write failed: EISDIR`, the log last written on 11-29): when the kit
+  keeps `<id>.log` as a folder, the newest two files in it are read for probe.txt instead, and no write is tried.
+
 ## HUD RED LINE PRO 1.5.41 (Fuel economy check as a log: economy.log; helper 0.13.14)
 
 - **economy.log** (the user: "just give it as a log"): while the Fuel economy check is on, one JSON line a second in the

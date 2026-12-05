@@ -175,6 +175,13 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - `requestGong` schema: `{location UInt8, identifier UInt8, handle UInt8, duration Enum {SINGLE 0, INTERMITTENT 1}, type Enum {…약 55개: ASILAGONG 0, CWA 1, ETC_SUCCESS 3, ETC_FAILURE 4, ETC_STOP 5, DIW 10, POC 12, REV 13, SAMPLE_GONG 16, FBS 22, SIO 24, SIC 25, GEN 27, GEP 28, OBS 31, SAMPLE_PDC 33, DEA 34, ACT 35, HAD_* 36–42, PAF_* 43–46, ATR 47, REC 48, IWS 49, SCL 50, LCO 52, PB1 53, PB2 54, FBS_M 55 …}, distance…}`
   - **Enum은 이름(문자열)으로 보내야 합니다**. 숫자로 보내면 "duration: Not a string" 오류가 납니다.
 - **날씨 인식은 비를 알려 주지 않음 (사용자 차, 2026-12-05)**: 비를 맞고 주행해도 루트 값이 계속 `ff 04 00`(맑음)이었습니다. 그래서 HUD 비 표시는 와이퍼로 판단하기로 했습니다. 1.5.41에 **와이퍼 값 확인**(도우미 0.13.14 explore `WIPER`, probe.txt의 'wiper / rain changes in order')을 넣었습니다. 사용자가 비 오는 날 받아 줄 probe.txt로 어떤 값이 와이퍼 작동인지 정한 뒤 `weather-hud.js`에 비 판단을 추가합니다.
+- **와이퍼 (사용자 차, 2026-12-05, probe.txt)**: `de.bmw.body.Wiper` 0x5531 v1 인스턴스 1, 루트로만 받습니다. `wiper` 0x8001(그룹 1)은 쉴 때 `0e`이고 한 번 닦을 때마다 약 1.2초 `0d`가 됩니다(자동 모드, 약한 비에서 8~12초 간격). `rainSensorWiperSpeed` 0x8003(그룹 3)은 닦는 동안 셋째 바이트가 `04`이고 첫 바이트는 빗물 센서 값으로 보입니다. `wiperSteeringColumn` 0x8002는 끝 바이트가 계속 바뀌는 카운터이고 앞 두 바이트는 `01 01`에서 바뀌지 않았습니다(레버를 돌렸는지는 확인하지 못함). 1.5.42(도우미 0.13.15)부터 이 값으로 HUD 비를 판단합니다(`weather-hud.js`: 1분 안에 5초 이상 간격으로 3번 닦으면 비, 2분 동안 안 닦으면 끝).
+- **연비 값 (사용자 차, 2026-12-05, economy.log)**: 앱 권한으로는 아무것도 안 옵니다. 루트로는:
+  - ResetLogic `currentConsumption`·`averageConsumption`·`statusCoastingIgr`: 시동 때 0으로 한 번만 오고 그 뒤로 오지 않습니다. 쓸 수 없습니다.
+  - Efficiencytainment `statusPowerRelativRecuperation`: 엑셀을 떼면 `0a`, 밟으면 `00`. 게이지 오른쪽 충전 칸에 씁니다.
+  - Efficiencytainment2 `statusPowerRelativHybrid`: `0f0f`(비어 있음, PHEV가 아닌 차).
+  - AcceleratorPedal: 8바이트 `CRC, alive, [값 12비트 + qualifier 4비트] LE, …`. 셋째·넷째 바이트를 LE로 읽어 아래 12비트가 페달 값입니다(쉴 때 0, 가장 크게 밟은 값 0x75f). 단위는 0.025%로 보입니다(약 47%).
+  - 1.5.42에 ResetLogic `bcDataAll`(트립 컴퓨터 목록: 리셋 종류별 평균·현재 연비)을 추가했습니다. 여기서 km/L을 찾습니다.
 - **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
 - **나침반**: 도우미의 위치(Positioning 0xfb0c 인스턴스 128)로 방향을 계산합니다. 차에서 잘 됩니다.
 - **깜빡이**: `de.bmw.body.Light` StatusFunctionsIndicators. 이 값이 오지 않는 차(ID6.5)는 도우미의 `Indicators`(1.4.50, 비상등 포함), 그다음 레버 값(1.4.48~49)으로 판단합니다. 설정의 깜빡이 신호 줄에 `도우미로 판단` / `레버로 판단`이 나옵니다.
@@ -214,6 +221,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
      - 오른쪽 칸: 엑셀을 떼면 하늘색으로 켜지고, 배터리 아이콘과 `99 km/L`가 같이 나옵니다.
    - 차량 종류(가솔린·디젤·M·eDrive)를 따릅니다. eDrive가 전기로만 달릴 때는 EV 표시로 바꿉니다.
    - 먼저 **1.5.40 연비 값 확인**(QR 로그 수집 → 연비 값 확인, `economy-check.js`)으로 차의 사진을 받습니다(주행 중·엑셀 뗌·정차). 그 값으로 막대와 충전 칸을 정합니다.
+   - 2026-12-05 결과: km/L 값은 아직 없음(위 3절 '연비 값'). 1.5.42의 `bcDataAll` economy.log를 받아 숫자가 있으면 게이지를 만듭니다. 충전 칸은 `statusPowerRelativRecuperation`(`0a`)로 켭니다.
 
 끝난 것: 휴대폰으로 GIF 올리기(1.4.53, 도우미 0.13.0, 차에서 아직 확인 전), 경고 소리와 번호 고르기(1.4.41, 1.4.52), 주차 레이더(1.4.45), 옆 차선(1.4.46), 렌더러 0.4.2 요구(1.4.47), ID6.5 깜빡이·비상등(1.4.48~1.4.50), probe 요약(1.4.51), 교차로 알림·100기능 목록 삭제. ID6.5 차선·옆 차선 확인됨. 날씨 강도(약함/보통/강함)는 하지 않기로 함. 날씨를 HUD 표시 설정 탭에 넣을지는 넣지 않기로 함(기본설정 → HUD 표시등과 HUD 기능 표시에 이미 있음, 2026-12-02).
 
