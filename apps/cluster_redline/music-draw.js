@@ -37,6 +37,19 @@ function fit(cv, s, size, maxW, o) {
     while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cv.textWidth(s.slice(0, m) + '…', size, o) <= maxW) lo = m; else hi = m - 1; }
     return s.slice(0, lo).replace(/\s+$/, '') + '…';
 }
+/** (1.5.54, the user: a long title goes on to the next line) s in at most n lines of maxW: broken between words (inside
+ *  a word only when it alone is too wide), the last line cut with an ellipsis. */
+function wrap(cv, s, size, maxW, o, n) {
+    s = String(s || '').replace(/\s+/g, ' ').trim(); const out = [], w = (t) => (cv.textWidth ? cv.textWidth(t, size, o) : t.length * size * 0.5);
+    while (s && out.length < n - 1 && w(s) > maxW) {
+        let cut = 0; for (let i = 1; i <= s.length; i++) { if (w(s.slice(0, i)) > maxW) break; cut = i; }
+        const sp = s.lastIndexOf(' ', cut); if (sp > 0 && (cut >= s.length || s[cut] !== ' ')) cut = sp; else if (s[cut] === ' ') { /* a word ends here */ }
+        if (!cut) cut = 1;
+        out.push(s.slice(0, cut).trim()); s = s.slice(cut).trim();
+    }
+    if (s) out.push(fit(cv, s, size, maxW, o));
+    return out;
+}
 /** A sample for the Position / size preview: a song and a gradient square for its cover. */
 function sample() {
     const n = 48, rgb = Buffer.alloc(n * n * 3);
@@ -57,4 +70,4 @@ function drawLine(v, w, h) {
 }
 /** What the line shows, for its picture's key. */
 function key(v) { return JSON.stringify([v.title, v.artist, v.playing, v.cover ? v.cover.seq : null]); }
-module.exports = { cover, fit, sample, rgbaOf, drawLine, key };
+module.exports = { wrap, cover, fit, sample, rgbaOf, drawLine, key };
