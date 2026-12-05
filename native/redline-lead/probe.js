@@ -39,13 +39,22 @@ const TARGETS = [
     ['de.bmw.infotainment.drivingexcitement.Efficiencytainment', ['statusPowerRelativRecuperation']],
     ['de.bmw.infotainment.drivingexcitement.Efficiencytainment2', ['statusPowerRelativHybrid']],
     ['de.bmw.powertrain.AcceleratorPedal', ['AngleAcceleratorPedal']],
+    // 0.13.16 (app 1.5.43, the user's economy.log 2026-12-05: ResetLogic's fields, bcDataAll too, are all zeros on an
+    // iDrive 7 car): other places the km/L may be, from the car's descriptions (services.txt): the consumption history,
+    // the range calculation, the vehicle information's range and powertrain data, the cluster's range / tank status, the
+    // powertrain's drive information
+    ['de.bmw.infotainment.ConsumptionHistory2', ['consumptionHistoryFull', 'counterDistance', 'counterDistanceCoasting']],
+    ['de.bmw.powertrain.Range', ['dataRangeCalculation', 'dataRangeDisplay']],
+    ['de.bmw.infrastructure.VehicleInformation', ['Range', 'DataPowerTrain2']],
+    ['de.bmw.infotainment.KombiIF', ['statusRangeTankStatus']],
+    ['de.bmw.powertrain.Powertrain', ['InformationVehicleDrive']],
     // 0.13.15: the wipers for the HUD rain badge (the camera's weather recognition stays "clear" in the rain)
     ['de.bmw.body.Wiper', ['wiper', 'rainSensorWiperSpeed']],
 ];
 // the wiper's value at rest (anything else counted as a wipe when it comes, for the app's rain badge)
 const WIPER_REST = '0e';
 // 0.13.15: fields longer than MAX_BYTES kept whole up to their own size (bcDataAll: a list of the trip computer's resets)
-const LONG = { bcDataAll: 512 };
+const LONG = { bcDataAll: 512, consumptionHistoryFull: 512, dataRangeCalculation: 256, dataRangeDisplay: 256, Range: 256, DataPowerTrain2: 256, InformationVehicleDrive: 256 };
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);
 const ANY = 0xffff, LOG_MAX = 120, DESC_MAX = 12000;

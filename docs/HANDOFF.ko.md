@@ -181,7 +181,9 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - Efficiencytainment `statusPowerRelativRecuperation`: 엑셀을 떼면 `0a`, 밟으면 `00`. 게이지 오른쪽 충전 칸에 씁니다.
   - Efficiencytainment2 `statusPowerRelativHybrid`: `0f0f`(비어 있음, PHEV가 아닌 차).
   - AcceleratorPedal: 8바이트 `CRC, alive, [값 12비트 + qualifier 4비트] LE, …`. 셋째·넷째 바이트를 LE로 읽어 아래 12비트가 페달 값입니다(쉴 때 0, 가장 크게 밟은 값 0x75f). 단위는 0.025%로 보입니다(약 47%).
-  - 1.5.42에 ResetLogic `bcDataAll`(트립 컴퓨터 목록: 리셋 종류별 평균·현재 연비)을 추가했습니다. 여기서 km/L을 찾습니다.
+  - ResetLogic `bcDataAll`(트립 컴퓨터 목록): 1.5.42에서 확인, 한 번만 오고 리셋 6칸(174바이트) 전부 0. **ResetLogic은 이 차에서 쓸 수 없습니다.**
+  - 1.5.43(도우미 0.13.16): ConsumptionHistory2, Range(0x9500), VehicleInformation `Range`·`DataPowerTrain2`, KombiIF `statusRangeTankStatus`, Powertrain `InformationVehicleDrive`를 루트로 읽어 economy.log에 남깁니다. 여기서도 km/L이 없으면 게이지를 엑셀 개도 막대 + 회생 칸으로 바꾸는 시안을 보여 주기로 했습니다.
+- **와이퍼 비 표시는 차에서 잘 됨** (사용자, 2026-12-05, 1.5.42).
 - **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
 - **나침반**: 도우미의 위치(Positioning 0xfb0c 인스턴스 128)로 방향을 계산합니다. 차에서 잘 됩니다.
 - **깜빡이**: `de.bmw.body.Light` StatusFunctionsIndicators. 이 값이 오지 않는 차(ID6.5)는 도우미의 `Indicators`(1.4.50, 비상등 포함), 그다음 레버 값(1.4.48~49)으로 판단합니다. 설정의 깜빡이 신호 줄에 `도우미로 판단` / `레버로 판단`이 나옵니다.

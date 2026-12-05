@@ -18,6 +18,16 @@ const CANDIDATES=[
  // (1.5.42) the trip computer's list (per reset option: average and current consumption): currentConsumption and
  // averageConsumption came once as zeros on the user's car (economy.log, 2026-12-05)
  {id:'trip',iface:'de.bmw.infotainment.resetlogic.ResetLogic',name:'bcDataAll',label:'Trip computer'},
+ // (1.5.43) bcDataAll was all zeros too (economy.log, 2026-12-05): other places the km/L may be (services.txt)
+ {id:'history',iface:'de.bmw.infotainment.ConsumptionHistory2',name:'consumptionHistoryFull',label:'Consumption history'},
+ {id:'distance',iface:'de.bmw.infotainment.ConsumptionHistory2',name:'counterDistance',label:'History distance'},
+ {id:'coastDistance',iface:'de.bmw.infotainment.ConsumptionHistory2',name:'counterDistanceCoasting',label:'Coasting distance'},
+ {id:'rangeCalc',iface:'de.bmw.powertrain.Range',name:'dataRangeCalculation',label:'Range calculation'},
+ {id:'rangeShown',iface:'de.bmw.powertrain.Range',name:'dataRangeDisplay',label:'Range shown'},
+ {id:'vehicleRange',iface:'de.bmw.infrastructure.VehicleInformation',name:'Range',label:'Vehicle range'},
+ {id:'powertrain',iface:'de.bmw.infrastructure.VehicleInformation',name:'DataPowerTrain2',label:'Powertrain data'},
+ {id:'tank',iface:'de.bmw.infotainment.KombiIF',name:'statusRangeTankStatus',label:'Range / tank (cluster)'},
+ {id:'drive',iface:'de.bmw.powertrain.Powertrain',name:'InformationVehicleDrive',label:'Drive information'},
  {id:'pedal',iface:'de.bmw.powertrain.AcceleratorPedal',name:'AngleAcceleratorPedal',label:'Accelerator pedal'},
  {id:'injection',iface:'de.bmw.infotainment.vehicle.CDS2',name:'statusInjectionVolume',label:'Fuel injection'}
 ];

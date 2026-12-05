@@ -1076,14 +1076,19 @@ class SettingsPage{
   if(e&&on)cv.text('economy.log · '+(e.lines||0)+' '+tr('log lines')+' · '+tr('Download it with QR log collection (helper 0.13.14)')+(e.logError?' · '+e.logError:''),640,226,16,e.logError?'#ffad45':'#5ee08f',{literal:true});
   if(!e)cv.text(tr('waiting for the background app'),100,262,22,'#91a1b6',{literal:true});
   else if(!on)cv.text(tr('Off: nothing is read'),100,262,22,'#91a1b6',{literal:true});
-  else cands.forEach((c,i)=>{const y=240+i*(cands.length>7?26:30);
-   const head=tr(c.label)+' · '+c.name+' · '+tr('received')+' '+c.received+(c.changes?' · '+tr('changed')+' '+c.changes:'')+(c.age!==null?' · '+c.age+' s':'')+(c.available===false?' · '+tr('not offered'):'')+(c.error?' · '+tr(c.error):'');
+  // (1.5.43) more than 8 fields: two columns, half each, a little tighter, below the economy.log line
+  else cands.forEach((c,i)=>{const two=cands.length>8,half=Math.ceil(cands.length/2),y=two?250+(i%half)*23:240+i*(cands.length>7?26:30),x=two&&i>=half?820:100,W=two?680:1440;
+   // (1.5.43) two columns: one line each, the field without its interface, then its value
+   const head=tr(c.label)+' · '+(two?String(c.name).split('.').pop():c.name)+' · '+tr('received')+' '+c.received+(c.changes?' · '+tr('changed')+' '+c.changes:'')+(c.age!==null?' · '+c.age+' s':'')+(c.available===false?' · '+tr('not offered'):'')+(c.error?' · '+tr(c.error):'');
    const rf=c.root&&c.root.fresh,col=c.fresh||rf?'#5ee08f':c.received||c.root?'#c1cddd':c.error||c.available===false?'#ffad45':'#7f8b9a';
-   let size=15,line=head;while(size>12&&cv.textWidth(line,size,{literal:true})>1440)size--;while(cv.textWidth(line,size,{literal:true})>1440&&line.length>8)line=line.slice(0,-2);
-   cv.text(line,100,y,size,col,{literal:true});
+   let vals=c.values.join('  ')+(c.root?(c.values.length?'  ·  ':'')+tr('root')+' '+c.root.n+' · '+(c.root.hex||'-'):'');
+   if(two){let ln=head+(vals?'  '+vals:''),sz=13;while(sz>11&&cv.textWidth(ln,sz,{literal:true})>W)sz--;while(cv.textWidth(ln,sz,{literal:true})>W&&ln.length>8)ln=ln.slice(0,-2);
+    cv.text(ln,x,y,sz,col,{literal:true});return;}
+   let size=15,line=head;while(size>12&&cv.textWidth(line,size,{literal:true})>W)size--;while(cv.textWidth(line,size,{literal:true})>W&&line.length>8)line=line.slice(0,-2);
+   cv.text(line,x,y,size,col,{literal:true});
    // (1.5.41) what the helper reads as root (helper 0.13.14): how many and the last bytes
-   let vals=c.values.join('  ')+(c.root?(c.values.length?'  ·  ':'')+tr('root')+' '+c.root.n+' · '+(c.root.hex||'-'):'');if(!vals)vals='-';let vs=14;while(vs>11&&cv.textWidth(vals,vs,{literal:true})>1400)vs--;while(cv.textWidth(vals,vs,{literal:true})>1400&&vals.length>8)vals=vals.slice(0,-2);
-   cv.text(vals,124,y+15,vs,c.fresh||rf?'#f3f5f7':'#8d97a4',{literal:true});});
+   if(!vals)vals='-';let vs=14;while(vs>10&&cv.textWidth(vals,vs,{literal:true})>W-40)vs--;while(cv.textWidth(vals,vs,{literal:true})>W-40&&vals.length>8)vals=vals.slice(0,-2);
+   cv.text(vals,x+24,y+15,vs,c.fresh||rf?'#f3f5f7':'#8d97a4',{literal:true});});
   // (1.5.41) the helper's state: its root reading needs helper 0.13.14
   if(e&&on){const h=e.helper;cv.text(tr('Lead-car helper')+' (root): '+(!h||h.state!=='connected'?tr('not installed (Store: Cluster Redline lead-car helper)'):h.child==='old_helper'?tr('helper older than 0.13.14'):tr('reading')+(h.missing&&h.missing.length?' · '+tr('not described')+': '+h.missing.length:'')),100,460,15,h&&h.state==='connected'?'#91a1b6':'#ffad45',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
