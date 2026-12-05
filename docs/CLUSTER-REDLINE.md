@@ -1,8 +1,8 @@
-# HUD Redline 1.5.59 user guide (formerly Cluster Redline)
+# HUD Redline 1.5.59 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
-Cluster Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
+HUD Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
 For each drive mode you choose the Redline screen, the stock one or BC mode. On the HUD it adds navigation, vehicle alerts, the lead-car headway, lane lines (with the lanes beside ours), a traffic light, the weather, a parking radar, turn signals, the door-open warning and a 0-100 screen, and each warning can play one of the car's own chimes.
 
 This guide goes through **every item** of the settings screen in menu order. The pictures are drawn by the 1.4.46 package's own drawing code with example data; colours and positions on the car can differ a little.
@@ -805,10 +805,10 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 
 ## 11. Update, stop, remove
 
-- **Update**: MGU Store, Check now on the source → **Installed → Cluster Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
+- **Update**: MGU Store, Check now on the source → **Installed → HUD Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
 - **Stop for a while**: Basic settings → App operation → **Stop app (no auto start)**.
 - **Stock in some modes**: HUD / CLUSTER display setting → Drive-mode display → **Stock display** for those modes.
-- **Remove**: MGU Store → Installed → Cluster Redline → remove.
+- **Remove**: MGU Store → Installed → HUD Redline → remove.
 
 ## 12. All designs
 
@@ -871,6 +871,23 @@ Sport HUD is HUD only. On the HUD black is see-through.
 
 When asking for help, send the app version, a photo of the settings screen and of the check line.
 Earlier versions' changes are in the [Changelog](../CHANGELOG.md).
+
+## Hidden settings: how to open them
+
+Some settings are **hidden on purpose** because of **memory issues**: the CLUSTER display setting and the Animation
+layout use more of the head unit's memory, so they are off and out of the menus unless you turn them on yourself.
+
+1. Stop the car (the tab does not work while driving).
+2. Press the **BASIC SETTINGS** tab **three times within 2 seconds**.
+3. The **HIDDEN SETTINGS** tab appears at the right (until the app restarts).
+
+| Item | Default | What it does |
+|---|---|---|
+| No operation while driving | On | The settings screen takes no input at 5 km/h or more. |
+| Animation layout | Off | On: Animation is offered in the HUD and cluster design lists. |
+| Cluster settings menu | Off | On: the CLUSTER display setting tab and the CLUSTER button appear. |
+
+**All settings: default** (Favorites) sets these three back to their defaults too.
 
 ---
 
