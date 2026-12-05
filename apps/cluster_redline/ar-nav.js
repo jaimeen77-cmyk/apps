@@ -8,10 +8,10 @@
 //     else the GPS heading change, else in TURN_GUESS_MS), then a straight arrow for DONE_MS; a next turn inside NEAR_M
 //     then shows at once, coming closer.
 //   - (the user) No guidance at all: the arrow follows the steering wheel (left positive, as Live Data reads it): bent
-//     towards where the wheel points, STEER_DEAD ° of play (1.5.62, the user: from about the 45 ° of turning into a road), STEER_DEG ° of the wheel for each degree of the bend.
+//     towards where the wheel points, STEER_DEAD ° of play (1.5.62, the user: from about the 45 ° of turning into a road), then the darts bend one at a time (45 °, then 90 °).
 // The car sends no junction angle: a turn's angle comes from its kind (slight 45, turn 90, hard 135, U-turn 180).
 const NEAR_M = 100, PRE_FULL = 4, PRE_U = 3, PRE_U_MIN = 1, ARRIVE_M = 40, START_M = 30, DONE_MS = 1000, TURN_MAX_MS = 20000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
-const STEER_DEAD = 45, STEER_DEG = 3, STEER_MAX = 90;
+const STEER_DEAD = 45, STEER_MID = 150, STEER_FULL = 300;
 const W = 300, H = 200;   // (1.5.62, the user: 1.5.60's 480 x 200 too big) its size at 100 %
 const ANGLES = { SLIGHT: 45, HARD: 135, UTURN: 180 };
 /** The turn a maneuver asks for: {side: -1 left / 1 right, deg} or null (straight, a lane change, arrival...). */
@@ -77,8 +77,10 @@ class ArNav {
             return { side: k.side, turn: q(left), pre: preOf(k.m, k.deg) };
         }
         if (!man && typeof steer === 'number' && isFinite(steer) && Math.abs(steer) > STEER_DEAD) {
-            const turn = q(Math.min(STEER_MAX, (Math.abs(steer) - STEER_DEAD) / STEER_DEG));
-            if (turn > 0) return { side: steer > 0 ? -1 : 1, turn, pre: 0, free: 1 };
+            // (1.5.62, the user: "one dart at a time from 45°, the 90° too") wheel 45-150°: 1 to 4 darts bent 45°, then
+            // 150-300°: 1 to 4 darts bent 90° (the corner up top, as a guided turn)
+            const a = Math.abs(steer), two = a >= STEER_MID, t = Math.min(1, two ? (a - STEER_MID) / (STEER_FULL - STEER_MID) : (a - STEER_DEAD) / (STEER_MID - STEER_DEAD));
+            return { side: steer > 0 ? -1 : 1, turn: two ? 90 : 45, pre: Math.round((PRE_FULL - 3.1 * t) * 10) / 10, free: 1 };
         }
         return STRAIGHT;
     }
@@ -130,7 +132,7 @@ function paint(cv, v, w, h, phase) {
     const parts = path(v.pre || 0, turn, side), unit = ah / 6.2, x0 = w / 2 - side * unit * (turn >= 160 ? 1.3 : turn > 60 ? 1.5 : turn > 20 ? 1 : 0), y0 = top + ah * 0.93;
     // (1.5.62, the user: "the arrow aligned up"; "the 45° one went past the line") every guided arrow's top on one line,
     // the straight arrow's: the corner of a turn stays up there, closer only fewer darts below it and more past it
-    const lift = v.free ? 0 : topOf([[0, COUNT]]) - topOf(parts);
+    const lift = topOf([[0, COUNT]]) - topOf(parts);
     const d = depth(v), C = colours(v.color), pale = mix(C.pale, C.deep, d), rim = mix(C.rim, C.deepRim, d);
     for (let k = 0; k < COUNT; k++) {
         const s = 0.5 + k + (phase || 0) / PHASES, u = s - 0.5, fade = Math.min(1, (u + 0.001) * 1.6, (COUNT - u) * 1.6); if (fade <= 0) continue;

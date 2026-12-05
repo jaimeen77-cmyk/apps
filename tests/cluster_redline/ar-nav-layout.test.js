@@ -44,11 +44,14 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     const a = new A.ArNav(); let t = 0; const go = (n, st) => { const v = a.tick(t, n, null, null, st); t += 100; return v; };
     assert.deepStrictEqual(go(null, 8), { side: 0, turn: 0, pre: 0 }, 'the play: straight');
     assert.deepStrictEqual(go(null, 44), { side: 0, turn: 0, pre: 0 }, '(1.5.62, the user) under 45°: straight');
-    assert.deepStrictEqual(go(null, 100), { side: -1, turn: 20, pre: 0, free: 1 }, 'wheel 100° left');
-    assert.deepStrictEqual(go(null, -400), { side: 1, turn: 90, pre: 0, free: 1 }, 'wheel hard right: at most 90');
+    // (1.5.62, the user) one dart at a time: 45° from the wheel's 45° (1 to 4 darts), then 90° from 150° (1 to 4 again)
+    assert.deepStrictEqual(go(null, 46), { side: -1, turn: 45, pre: 4, free: 1 }, 'wheel 46° left: one dart bent 45°');
+    assert.deepStrictEqual(go(null, 100), { side: -1, turn: 45, pre: 2.4, free: 1 }, 'wheel 100° left');
+    assert.deepStrictEqual(go(null, 150), { side: -1, turn: 90, pre: 4, free: 1 }, 'wheel 150°: one dart bent 90°');
+    assert.deepStrictEqual(go(null, -400), { side: 1, turn: 90, pre: 0.9, free: 1 }, 'wheel hard right: four darts bent 90°');
     assert.strictEqual(go(null, null).turn, 0, 'no wheel angle: straight');
     assert.strictEqual(go(nav('STRAIGHT_ON', '2 km'), 95).turn, 0, 'guided: the wheel not followed');
-    assert.strictEqual(A.depth({ side: -1, turn: 30, pre: 0, free: 1 }), 0, 'following the wheel: pale');
+    assert.strictEqual(A.depth({ side: -1, turn: 90, pre: 0.9, free: 1 }), 0, 'following the wheel: pale');
     const X = require('../../apps/cluster_redline/aux-info');
     // (1.5.61, the user's ar.log) 0x8000 straight ahead, low byte first on the wire; either byte order taken, the nearer one
     const st = (r) => X.steer({ actualValueSteeringAngleDriver: r }), near = (a, b) => Math.abs(a - b) < 0.05;

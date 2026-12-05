@@ -12,7 +12,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - **The dong name without guidance** (the user: "at least the dong name"): currentLocation has no road name, so the
   dong (for example 금호동2가) is shown over the arrow. It comes from the lead-car helper 0.13.26 (root), which now
   sends the dong with the position.
-- **No guidance: the arrow follows the wheel only from 45 °** (about the angle of turning into a side road).
+- **No guidance: the arrow follows the wheel from 45 °, one dart at a time** (the user): from the wheel's 45 ° one to
+  four darts bend 45 °, then from 150 ° one to four darts bend 90 °, the corner up top as in a guided turn.
 - **Place and size of the AR navigation** in Position / size → HUD features (AR navigation). The default is smaller
   (300 x 200, at the bottom middle of the HUD; 1.5.60 was 480 x 200). Every guided arrow has its top on one line:
   the corner stays up there, and only the darts below and past it change.
