@@ -401,12 +401,18 @@ function drawTyres(cv,f,h){
    // (1.5.48, the user: too small on the HUD) larger, on the HUD only (the cluster's as they were)
    const big=f.display!=='cluster';
    // (the user: the pressure as large as the temperature) both 50 on the HUD
-   cv.text(isNum(t)?Math.round(t)+'°C':'--°C',tx,y+(big?-4:2),big?50:38,col,{align:al,font:'bold'});
-   cv.text(isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',tx,y+(big?48:30),big?50:21,big?'#c9d2dc':C.dim,{align:al,font:'bold'});
+   // (1.5.49, the user: left-aligned) on the HUD the left wheels' two lines start at one x too, the wider one ending by the wheel
+   const tt=isNum(t)?Math.round(t)+'°C':'--°C',bt=isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',ts=big?50:38,bs=big?50:21;
+   let lx=tx,la=al;if(big&&sx<0&&cv.textWidth){lx=tx-Math.max(cv.textWidth(tt,ts,{font:'bold'}),cv.textWidth(bt,bs,{font:'bold'}));la='left';}
+   cv.text(tt,lx,y+(big?-4:2),ts,col,{align:la,font:'bold'});
+   cv.text(bt,lx,y+(big?48:30),bs,big?'#c9d2dc':C.dim,{align:la,font:'bold'});
   });
  }
- if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+18,54,C.text,{align:'center',font:h.gearFont(f.opts)});
- if(want(f,'mode')&&dm.name)cv.text(dm.name,cx,cy+48,18,dm.col,{align:'center',font:'bold'});
+ // (1.5.49, the user: the gear and the mode as large as the tyre temperatures) on the HUD larger, with the gear and mode
+ // parts at 150 / 130 % (HUD_BASE.tyres); the cluster's as they were
+ const hb=f.display!=='cluster';
+ if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+(hb?-6:18),hb?58:54,C.text,{align:'center',font:h.gearFont(f.opts)});
+ if(want(f,'mode')&&dm.name)cv.text(dm.name,cx,cy+(hb?60:48),hb?42:18,dm.col,{align:'center',font:'bold'});
  // readouts: four text columns, or two wider columns with bars in gauge mode
  // (1.5.48, the user: the car 130 % as its default on the HUD) the readouts lower there, clear of the bigger car
  const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=140,w=808/n,dy=f.display!=='cluster'?56:0;
