@@ -5,7 +5,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## HUD RED LINE PRO 1.5.49 (Tyres & trip: the gear and mode larger on the HUD)
 
 - **Tyres & trip on the HUD** (the user: the gear and the mode in the middle as large as the tyre temperatures): the gear
-  and the drive mode larger (their parts at 150 % / 130 % by default on the HUD). The cluster's unchanged.
+  and the drive mode larger (their parts at 150 % / 130 % by default on the HUD), the gear higher clear of the mode, and the
+  tyre figures left-aligned on both sides. The cluster's unchanged.
 
 ## HUD RED LINE PRO 1.5.48 (Fuel economy gauge with the engine off; Tyres & trip larger on the HUD)
 

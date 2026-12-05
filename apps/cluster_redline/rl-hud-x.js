@@ -401,8 +401,11 @@ function drawTyres(cv,f,h){
    // (1.5.48, the user: too small on the HUD) larger, on the HUD only (the cluster's as they were)
    const big=f.display!=='cluster';
    // (the user: the pressure as large as the temperature) both 50 on the HUD
-   cv.text(isNum(t)?Math.round(t)+'°C':'--°C',tx,y+(big?-4:2),big?50:38,col,{align:al,font:'bold'});
-   cv.text(isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',tx,y+(big?48:30),big?50:21,big?'#c9d2dc':C.dim,{align:al,font:'bold'});
+   // (1.5.49, the user: left-aligned) on the HUD the left wheels' two lines start at one x too, the wider one ending by the wheel
+   const tt=isNum(t)?Math.round(t)+'°C':'--°C',bt=isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',ts=big?50:38,bs=big?50:21;
+   let lx=tx,la=al;if(big&&sx<0&&cv.textWidth){lx=tx-Math.max(cv.textWidth(tt,ts,{font:'bold'}),cv.textWidth(bt,bs,{font:'bold'}));la='left';}
+   cv.text(tt,lx,y+(big?-4:2),ts,col,{align:la,font:'bold'});
+   cv.text(bt,lx,y+(big?48:30),bs,big?'#c9d2dc':C.dim,{align:la,font:'bold'});
   });
  }
  // (1.5.49, the user: the gear and the mode as large as the tyre temperatures) on the HUD larger, with the gear and mode
