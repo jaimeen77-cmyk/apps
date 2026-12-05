@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.50 (Music value check)
+
+- **Music value check** (the user: the music on the HUD): lead-car helper 0.13.18 reads, as root while QR log collection
+  is on, what the car's own screens show as playing: HmiMediaState `playerMetadata` / `trackProgress`, MediaPlayer
+  `currentItemMetadata` and the radio's `currentStationFmDab`. probe.txt lists each change in order with its bytes and the
+  text found in them (UTF-8 or UTF-16), so the HUD's music display can be built on what comes. Nothing is shown yet.
+
 ## HUD RED LINE PRO 1.5.49 (Tyres & trip: the gear and mode larger on the HUD)
 
 - **Tyres & trip on the HUD** (the user: the gear and the mode in the middle as large as the tyre temperatures): the gear
