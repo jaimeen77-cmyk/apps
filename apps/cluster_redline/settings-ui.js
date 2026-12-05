@@ -1011,11 +1011,8 @@ class SettingsPage{
   const lines=[['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
    ['services.txt · '+tr('Car service list (helper 0.9.0+, read only)')+' · probe.txt · '+tr('weather / park distance check (helper 0.11.1)'),'#8d97a4'],
-   [st,x&&x.listening?'#5ee08f':'#ffad45'],
-   // (1.4.28) the car's weather recognition as it comes (what it carries is not known yet; it goes into the warning recording too)
-   [this.weatherStatus(),'#ffad45'],
-   // (1.4.29) the park distance as it comes (the parking radar to come; also in the warning recording)
-   [this.parkStatus(),'#ffad45'],[this.parkHelperStatus(),'#ffad45']].filter(l=>l[0]);
+   [st,x&&x.listening?'#5ee08f':'#ffad45']].filter(l=>l[0]);
+  // (1.5.53, the user) the weather recognition and park distance check lines (1.4.28-1.4.30) are no longer shown here
   lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));
   // (1.3.100) the warnings' recording (road-alerts.log) switched here
   [['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;

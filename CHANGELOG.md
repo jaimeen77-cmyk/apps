@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.53 (lead-car helper 0.13.21: the songs read, the cover pictures checked)
+
+- **Classic dial: thick, dark hands** (the user: the hands were hard to see on the HUD). The hour and minute hands are
+  about twice as wide and dark brown on the cream face; the red seconds hand is wider too.
+- **QR log page:** the weather recognition and park distance check lines (1.4.28-1.4.30) are gone (the user: no
+  longer needed).
+- **Music value check, third round** (the user's probe.txt from 1.5.52: Android Auto came on instance 41, USB on 2,
+  with every song): the media player's item is now read in probe.txt as title, artist, album and the cover picture's
+  file (Android Auto `/var/cache/projectedmodes/aapd-cover-art-<n>.png`, USB `/mnt/share/ent/covers/...`). A new
+  "cover pictures" part gives each cover file's size, kind (PNG / JPEG) and pixel size, so the HUD can show the cover
+  next to the song. Only files in those two folders are read.
+
 ## HUD RED LINE PRO 1.5.52 (lead-car helper 0.13.20: the music check on each source)
 
 - **Music value check, second round** (the user's probe.txt from 1.5.51: Android and USB music played, nothing came):

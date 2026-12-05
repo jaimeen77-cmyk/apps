@@ -275,10 +275,11 @@ function drawClassic(cv,f,h){
   const t=f.clock||{h:10,m:10,s:0},hand=(a,L1,L0,w,c,edge)=>{const u=[Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)],n=[-u[1],u[0]];
    const blade=(ox,oy,cc)=>cv.quad([[cx+ox-u[0]*L0+n[0]*w*1.6,cy+oy-u[1]*L0+n[1]*w*1.6],[cx+ox+u[0]*L1+n[0]*w*0.3,cy+oy+u[1]*L1+n[1]*w*0.3],[cx+ox+u[0]*L1-n[0]*w*0.3,cy+oy+u[1]*L1-n[1]*w*0.3],[cx+ox-u[0]*L0-n[0]*w*1.6,cy+oy-u[1]*L0-n[1]*w*1.6]],cc);
    blade(5,7,[0,0,0,70]);blade(0,0,c);if(edge)cv.line(cx-u[0]*L0+n[0]*2,cy-u[1]*L0+n[1]*2,cx+u[0]*L1,cy+u[1]*L1,1.4,edge);};
-  hand((t.h+t.m/60)*30,R*0.52,26,6,[150,92,40,255],[255,214,160,200]);
-  hand((t.m+t.s/60)*6,R-30,30,4,[176,112,54,255],[255,214,160,220]);
+  // 1.5.53 (the user: the hands hard to see on the HUD): thick and dark on the cream face, the seconds hand wider
+  hand((t.h+t.m/60)*30,R*0.54,26,12,[34,24,16,255],[150,110,70,200]);
+  hand((t.m+t.s/60)*6,R-26,30,9,[44,30,18,255],[150,110,70,220]);
   const sa=t.s*6,su=[Math.sin(sa*Math.PI/180),-Math.cos(sa*Math.PI/180)];
-  cv.line(cx-su[0]*40+3,cy-su[1]*40+5,cx+su[0]*(R-20)+3,cy+su[1]*(R-20)+5,2,[0,0,0,60]);cv.line(cx-su[0]*40,cy-su[1]*40,cx+su[0]*(R-20),cy+su[1]*(R-20),2,CL.red);cv.circle(cx-su[0]*32,cy-su[1]*32,6,CL.red);
+  cv.line(cx-su[0]*40+3,cy-su[1]*40+5,cx+su[0]*(R-20)+3,cy+su[1]*(R-20)+5,5,[0,0,0,70]);cv.line(cx-su[0]*40,cy-su[1]*40,cx+su[0]*(R-20),cy+su[1]*(R-20),5,[210,20,20,255]);cv.circle(cx-su[0]*32,cy-su[1]*32,9,[210,20,20,255]);
   cv.circle(cx+3,cy+4,24,[0,0,0,70]);for(let k=0;k<8;k++)cv.circle(cx-k*0.9,cy-k*0.9,22-k*2.4,mixc([92,98,106],[250,252,255],k/7));
  }
 

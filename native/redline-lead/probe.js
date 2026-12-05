@@ -88,6 +88,33 @@ function textOf(h) {
     }
     return out.join('  ·  ').slice(0, 400);
 }
+// 0.13.21 (the user's probe.txt, 1.5.52: Android Auto on instance 41 and USB on 2 sent the songs): the media player's
+// item is [u32 length] then entries [u8 key][u32 length][u32 type][value]; type 2 a string ([u32 length] UTF-16 BE with
+// its BOM, 0-terminated). Keys seen: 3 title, 5 artist, 7 album, 0x11 the cover picture's file (Android Auto
+// /var/cache/projectedmodes/aapd-cover-art-<n>.png, USB /mnt/share/ent/covers/...).
+const ITEM_KEYS = { 3: 'title', 5: 'artist', 7: 'album', 0x11: 'cover' };
+function itemOf(h) {
+    if (typeof h !== 'string' || h.length < 16) return null;
+    const b = Buffer.from(h, 'hex'), out = {}; let i = 4, any = false;
+    while (i + 9 <= b.length) {
+        const k = b[i], ln = b.readUInt32BE(i + 1), typ = b.readUInt32BE(i + 5), v = b.slice(i + 9, i + 9 + ln); i += 9 + ln;
+        if (typ !== 2 || !ITEM_KEYS[k] || v.length < 4) continue;
+        let s = v.slice(4, 4 + v.readUInt32BE(0));
+        if (s[0] === 0xfe && s[1] === 0xff) { s = Buffer.from(s.slice(2)); for (let j = 0; j + 1 < s.length; j += 2) { const x = s[j]; s[j] = s[j + 1]; s[j + 1] = x; } s = s.toString('utf16le'); } else s = s.toString('utf8');
+        out[ITEM_KEYS[k]] = s.replace(/\u0000+$/, '').trim(); any = true;
+    }
+    return any ? out : null;
+}
+// the cover picture's file, read only where the car keeps them: its size, kind and pixel size (PNG / JPEG headers)
+const COVER_DIRS = ['/var/cache/projectedmodes/', '/mnt/share/ent/covers/'];
+function coverOf(p) {
+    if (typeof p !== 'string' || !COVER_DIRS.some((d) => p.indexOf(d) === 0) || p.indexOf('..') >= 0) return 'not read (' + p + ')';
+    let st, b; try { st = fs.statSync(p); const fd = fs.openSync(p, 'r'); b = Buffer.alloc(Math.min(st.size, 65536)); fs.readSync(fd, b, 0, b.length, 0); fs.closeSync(fd); } catch (e) { return p + ': ' + (e.code || 'error'); }
+    let kind = b.slice(0, 8).toString('hex'), wh = '';
+    if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) { kind = 'png'; wh = b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); }
+    else if (b[0] === 0xff && b[1] === 0xd8) { kind = 'jpeg'; for (let i = 2; i + 9 < b.length;) { if (b[i] !== 0xff) break; const m = b[i + 1], n = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { wh = b.readUInt16BE(i + 7) + 'x' + b.readUInt16BE(i + 5) + (m === 0xc2 ? ' progressive' : ''); break; } i += 2 + n; } }
+    return p + ': ' + st.size + ' bytes · ' + kind + (wh ? ' ' + wh : '');
+}
 // the wiper's value at rest (anything else counted as a wipe when it comes, for the app's rain badge)
 const WIPER_REST = '0e';
 // 0.13.15: fields longer than MAX_BYTES kept whole up to their own size (bcDataAll: a list of the trip computer's resets)
@@ -218,7 +245,11 @@ class Probe {
         if (Object.keys(this.inst).length) out.push('subscribed on another instance: ' + JSON.stringify(this.inst));
         out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
         // 0.13.18: the music fields' changes in order, with the text in them
-        out.push('', '## music changes in order (field, bytes, text)'); this.media.forEach((m) => out.push(new Date(m.at).toISOString().slice(11, 19) + ' ' + m.field + ' ' + m.hex + (textOf(m.hex) ? '\n    ' + textOf(m.hex) : '')));
+        // 0.13.21: the media player's items read (title, artist, album, cover), and each cover file's kind and size
+        const covers = {};
+        out.push('', '## music changes in order (field, bytes, text)'); this.media.forEach((m) => { const it = /^currentItemMetadata/.test(m.field) ? itemOf(m.hex) : null; if (it && it.cover) covers[it.cover] = true;
+            out.push(new Date(m.at).toISOString().slice(11, 19) + ' ' + m.field + ' ' + m.hex + (it ? '\n    item: ' + JSON.stringify(it) : textOf(m.hex) ? '\n    ' + textOf(m.hex) : '')); });
+        out.push('', '## cover pictures (as the probe.txt is made)'); Object.keys(covers).forEach((c) => out.push(coverOf(c)));
         out.push('', '## redline-someip lines'); this.lines.forEach((l) => out.push(l));
         out.push('', '## the descriptions on the car');
         // 0.13.17: each folder a target's fields were found in, once
@@ -226,4 +257,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
