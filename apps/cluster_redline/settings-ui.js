@@ -52,7 +52,7 @@ function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(dis
 // the design's name for a Position / size menu row
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
-const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','position','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch','economy'];
+const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','position','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -221,7 +221,6 @@ class SettingsPage{
   if(this.bcEdit&&this.bcEdit.kind==='mode'&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.modeEditEnd(false);return;}
   if(this.open==='bcCheck'&&this.bcFromFollow||this.bcEdit&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.open='bc';this.bcEdit=null;this.bcFromFollow=false;this.draft=null;this.choice=0;this.changed();return;}
   if(this.open==='position'){this.open='navMode';this.choice=0;this.changed();return;}
-  if(this.open==='economy'){this.open='qrLogs';this.choice=0;this.changed();return;}
   if(this.open==='myPic'&&!this.bcEdit){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('car'));this.changed();return;}
   if(this.open==='favView'){this.open=null;}
   else if(this.open==='auxMode'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf(designNow(this.config(),this.display())));}
@@ -420,7 +419,6 @@ class SettingsPage{
   else if(this.open==='laneLines')this.drawLaneLines(cv,cfg,targets);
   else if(this.open==='modes')this.drawModes(cv,cfg,targets);
   else if(this.open==='qrLogs')this.drawQrLogs(cv,cfg,targets);
-  else if(this.open==='economy')this.drawEconomy(cv,cfg,targets);
   else if(this.open==='bcCheck')this.drawBcCheck(cv,cfg,targets);
   else if(this.open==='bc')this.drawBc(cv,cfg,targets);
   else if(this.open==='myPic')this.drawMyPic(cv,cfg,targets);
@@ -1028,8 +1026,7 @@ class SettingsPage{
   // windscreen cuts the HUD picture off
   {if(this.gridOn){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(!/^hud:Grid@/.test(cur)||!m||Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview','hud:Grid@'+Date.now());}
    this.button(cv,local,tr('HUD grid')+' · '+tr(this.gridOn?'On':'Off'),616,146,360,64,()=>{this.gridOn=!this.gridOn;this.settings.set('layoutPreview',this.gridOn?'hud:Grid@'+Date.now():'');this.changed();},!!this.gridOn,'qrlog-grid');}
-  // (1.5.40) the Fuel economy check: what the car sends for the coming fuel economy gauge
-  this.button(cv,local,tr('Value checks'),776,330,300,52,()=>{this.open='economy';this.choice=0;this.changed();},cfg.economyCheck==='on'||cfg.wiperCheck==='on','economy');
+  // (1.5.47, the user: no longer needed) the fuel economy and wiper value checks (1.5.40-1.5.45) taken off this screen
   const armed=this.clearArmed&&Date.now()-this.clearArmed<5000;
   this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),400,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
   if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
@@ -1057,40 +1054,6 @@ class SettingsPage{
   // (1.4.6) Next turn on HUD taken out (the phones never sent the turn after the next one)
   // (1.5.22, the user) Received turns (nav-probe) taken out
   this.button(cv,local,tr('Position check')+' · '+tr(cfg.positionCheck==='on'?'On':'Off'),84,448,396,64,()=>{this.open='position';this.choice=0;this.changed();},cfg.positionCheck==='on','position');
-  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
- }
- // Fuel economy check (1.5.40, economy-check.js): each field the coming fuel economy gauge may use, its raw members as
- // the car sends them, to be photographed while driving, coasting (foot off) and standing. Read only while it is on.
- drawEconomy(cv,cfg,targets){
-  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},e=this.liveState&&this.liveState.economyCheck,on=cfg.economyCheck==='on';
-  const d=this.liveState&&this.liveState.driving,kmh=d&&typeof d.kmh==='number'?Math.round(d.kmh)+' km/h':'-';
-  cv.text(tr('Fuel economy check'),100,126,32,'#ef4050',{literal:true});
-  // (1.5.41, the user: rain, yet the camera says clear) the Wiper check: the helper looks for the wipers and any rain
-  // sensor in the car's catalog and writes their changes in order into probe.txt (QR log collection)
-  this.button(cv,local,tr('Wiper check (probe.txt)')+' · '+tr(cfg.wiperCheck==='on'?'On':'Off'),700,448,460,64,()=>set('wiperCheck',cfg.wiperCheck==='on'?'off':'on'),cfg.wiperCheck==='on','wiper-check');
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('economyCheck',o[0]),cfg.economyCheck===o[0],'economy-'+o[0]));
-  cv.text(tr('What the car sends for the fuel economy gauge (km/L, coasting, recuperation). Nothing is shown on the displays yet.'),640,172,19,'#c1cddd',{literal:true});
-  cv.text(tr('Turn it on, drive, take the foot off and stand, then send economy.log (QR log collection).')+' · '+tr('Speed')+' '+kmh,640,200,17,'#91a1b6',{literal:true});
-  const cands=e&&e.candidates||[];
-  // (1.5.41) the same values go into economy.log once a second, for the QR page
-  if(e&&on)cv.text('economy.log · '+(e.lines||0)+' '+tr('log lines')+' · '+tr('Download it with QR log collection (helper 0.13.14)')+(e.logError?' · '+e.logError:''),640,226,16,e.logError?'#ffad45':'#5ee08f',{literal:true});
-  if(!e)cv.text(tr('waiting for the background app'),100,262,22,'#91a1b6',{literal:true});
-  else if(!on)cv.text(tr('Off: nothing is read'),100,262,22,'#91a1b6',{literal:true});
-  // (1.5.43) more than 8 fields: two columns, half each, a little tighter, below the economy.log line
-  else cands.forEach((c,i)=>{const two=cands.length>8,half=Math.ceil(cands.length/2),y=two?250+(i%half)*23:240+i*(cands.length>7?26:30),x=two&&i>=half?820:100,W=two?680:1440;
-   // (1.5.43) two columns: one line each, the field without its interface, then its value
-   const head=tr(c.label)+' · '+(two?String(c.name).split('.').pop():c.name)+' · '+tr('received')+' '+c.received+(c.changes?' · '+tr('changed')+' '+c.changes:'')+(c.age!==null?' · '+c.age+' s':'')+(c.available===false?' · '+tr('not offered'):'')+(c.error?' · '+tr(c.error):'');
-   const rf=c.root&&c.root.fresh,col=c.fresh||rf?'#5ee08f':c.received||c.root?'#c1cddd':c.error||c.available===false?'#ffad45':'#7f8b9a';
-   let vals=c.values.join('  ')+(c.root?(c.values.length?'  ·  ':'')+tr('root')+' '+c.root.n+' · '+(c.root.hex||'-'):'');
-   if(two){let ln=head+(vals?'  '+vals:''),sz=13;while(sz>11&&cv.textWidth(ln,sz,{literal:true})>W)sz--;while(cv.textWidth(ln,sz,{literal:true})>W&&ln.length>8)ln=ln.slice(0,-2);
-    cv.text(ln,x,y,sz,col,{literal:true});return;}
-   let size=15,line=head;while(size>12&&cv.textWidth(line,size,{literal:true})>W)size--;while(cv.textWidth(line,size,{literal:true})>W&&line.length>8)line=line.slice(0,-2);
-   cv.text(line,x,y,size,col,{literal:true});
-   // (1.5.41) what the helper reads as root (helper 0.13.14): how many and the last bytes
-   if(!vals)vals='-';let vs=14;while(vs>10&&cv.textWidth(vals,vs,{literal:true})>W-40)vs--;while(cv.textWidth(vals,vs,{literal:true})>W-40&&vals.length>8)vals=vals.slice(0,-2);
-   cv.text(vals,x+24,y+15,vs,c.fresh||rf?'#f3f5f7':'#8d97a4',{literal:true});});
-  // (1.5.41) the helper's state: its root reading needs helper 0.13.14
-  if(e&&on){const h=e.helper;cv.text(tr('Lead-car helper')+' (root): '+(!h||h.state!=='connected'?tr('not installed (Store: Cluster Redline lead-car helper)'):h.child==='old_helper'?tr('helper older than 0.13.14'):tr('reading')+(h.missing&&h.missing.length?' · '+tr('not described')+': '+h.missing.length:'')),100,460,15,h&&h.state==='connected'?'#91a1b6':'#ffad45',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // Position check (1.3.93, position.js): whether the app gets the car's GPS position, and from which of the fields the

@@ -2,11 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.47 (Fuel economy gauge: the average number shown)
+## HUD RED LINE PRO 1.5.47 (Fuel economy gauge: the average number shown; value checks taken off)
 
 - **Fuel economy gauge**: the trip average's Ø number above the bar was cut off on the HUD (the user's photo: the white
   line showed, the number not), as the layout's extent took in the bar only. Its room is now part of the extent, and the
   layout's default size is a little smaller so the whole of it fits.
+- **Value checks taken off** (the user: no longer needed): the fuel economy and wiper checks (1.5.40-1.5.45) are gone
+  from QR log collection; a saved one is off. The gauges and the rain badge read what they need on their own.
 
 ## HUD RED LINE PRO 1.5.46 (Fuel economy gauge HUD layout)
 

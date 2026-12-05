@@ -74,7 +74,8 @@ const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1'
   x.line('ev 0x5531 0x8001 00',1000);x.line('ev 0x5531 0x8001 00',1500);x.line('ev 0x5531 0x8001 02',2000);x.line('ev 0x5531 0x8001 00',3000);
   const t=x.text();assert(/## wiper \/ rain changes in order/.test(t));assert.strictEqual(x.wipers.length,3,'each change once');assert(/Wiper\.statusWiperFront 02/.test(t));
   fs.rmSync(tmp,{recursive:true,force:true});}
- {const src=fs0().readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');assert(/cmd\.explore = !!\(probeOn && live && config\.wiperCheck === 'on'\)/.test(src),'the app asks for the explore while the Wiper check is on');}
+ // 1.5.47 (the user: no longer needed): the Wiper check taken off, the explore no longer asked for
+ {const src=fs0().readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');assert(/cmd\.explore = false;/.test(src));assert(!/economyCheck/.test(src),'the check no longer run');}
  // a refused interface shows its error
  {const e=new EC.EconomyCheck({watch:()=>Promise.resolve({error:'not allowed',shutdown(){}})},null,()=>0,list);e.sync(true);await new Promise((r)=>setImmediate(r));
   assert.strictEqual(e.status(0).candidates[0].error,'not allowed');e.sync(false);}
@@ -86,11 +87,8 @@ const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1'
   {v.navShare='on';page.draw(new Canvas(1600,520),null,{navShare:{state:'connected',listening:true,urls:[{iface:'a',url:'http://172.16.222.97:18889/'},{iface:'b',url:'http://192.168.1.5:18889/'}],roadLog:{}}});
    const bs=page.layoutActions;assert(bs.some((x)=>x.id==='qrlog-next'));
    bs.forEach((a,i)=>bs.slice(i+1).forEach((b)=>assert(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.id+' overlaps '+b.id)));v.navShare='off';}
-  try{page.draw(new Canvas(1600,520),null,{});const b=page.layoutActions.find((x)=>x.id==='economy');assert(b,'the Fuel economy check button');b.act();assert.strictEqual(page.open,'economy');
-   page.draw(new Canvas(1600,520),null,{});page.layoutActions.find((x)=>x.id==='economy-on').act();assert.strictEqual(v.economyCheck,'on');
-   const e=new EC.EconomyCheck(null,null,()=>0,list);e.value(e.cands[0],{consumptionCurrent:183},100);
-   texts.length=0;page.draw(new Canvas(1600,520),null,{economyCheck:Object.assign(e.status(200),{on:true}),driving:{kmh:72}});
-   assert(texts.some((x)=>/consumptionCurrent 183/.test(x)),'the raw value shown');assert(texts.some((x)=>/72 km\/h/.test(x)),'the speed shown');
-   page.back();assert.strictEqual(page.open,'qrLogs');}finally{Canvas.prototype.text=t0;}}
- console.log('PASS: fuel economy check: install entries read only, read only while on, raw members, the screen');
+  // 1.5.47 (the user: no longer needed): the Value checks button taken off QR log collection; a saved check is off
+  try{page.draw(new Canvas(1600,520),null,{});assert(!page.layoutActions.some((x)=>x.id==='economy'),'no Value checks button');}finally{Canvas.prototype.text=t0;}
+  {const {settings}=require(dir+'/policy');assert.strictEqual(settings({economyCheck:'on',wiperCheck:'on'}).economyCheck,'off');assert.strictEqual(settings({wiperCheck:'on'}).wiperCheck,'off');}}
+ console.log('PASS: fuel economy check: install entries read only, read only while on, raw members; its screen taken off (1.5.47)');
 })().catch((e)=>{console.error(e);process.exit(1);});
