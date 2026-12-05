@@ -18,6 +18,9 @@ const TARGETS = [
 ];
 // the location and the road only when they change (with the text in them), the others every line
 const CHANGES = ['currentLocation', 'currentRoad'];
+// 0.13.27 (app 1.5.63, the user's ar.log: the app's own SteeringAngle read had no value): also while the app's AR
+// navigation layout shows ({ar: {..., log: false}}): the wheel angle read here goes to the app in every message
+// (status().wheel); ar.log is written only when the app's AR log is on (log not false)
 class ArLog {
     constructor(root) { this.root = root; this.reset(); }
     reset() { this.on = false; this.dir = null; this.askedAt = 0; this.list = []; this.missing = []; this.values = {}; this.logged = {}; this.app = null; this.lines = 0; this.error = null; this.child = 'off'; }
@@ -55,7 +58,7 @@ class ArLog {
     }
     /** Once a second: a line of ar.log (the first one says what is subscribed). */
     write(now) {
-        if (!this.dir) return false;
+        if (!this.dir || (this.app && this.app.log === false)) return false;
         const e = this.entry(now); if (!e) return false;
         if (!this.lines) e.subscribed = this.list.map((s) => s.field + '=' + s.spec).concat(this.missing.map((m) => 'not: ' + m));
         const p = path.join(this.dir, NAME);
@@ -69,6 +72,8 @@ class ArLog {
             this.lines++; this.error = null; return true;
         } catch (x) { this.error = x.code || 'error'; return false; }
     }
-    status() { return { on: this.on, child: this.child, lines: this.lines, error: this.error, subscribed: this.list.map((s) => s.field), missing: this.missing.length }; }
+    /** The latest wheel angle payload {hex, at} (ms since 1970), or null. */
+    wheel() { const v = this.values.ActualSteeringAngleDriver; return v && v.hex ? { hex: v.hex.slice(0, 16), at: v.at } : null; }
+    status() { return { on: this.on, child: this.child, lines: this.lines, error: this.error, subscribed: this.list.map((s) => s.field), missing: this.missing.length, log: !(this.app && this.app.log === false), wheel: this.wheel() }; }
 }
 module.exports = { ArLog, TARGETS, NAME };

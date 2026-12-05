@@ -23,8 +23,8 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     assert.strictEqual(v.side, -1); assert(Math.abs(v.turn - 45) <= 5, 'half straightened: ' + v.turn);
     for (let i = 0; i < 25; i++) v = go(nav('STRAIGHT_ON', '900 m'), 18, 10);
     assert.deepStrictEqual(v, { side: 0, turn: 0, pre: 0 }, 'turned: straight');
-    v = go(nav('RIGHT', '75 m'), 0, 10); assert.strictEqual(v.turn, 0, 'straight a moment after the turn');
-    t += A.DONE_MS; v = go(nav('RIGHT', '70 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.7 }, 'then the next turn');
+    // (1.5.63, the user: "30 m after a turn another, and it showed straight") the next turn at once
+    v = go(nav('RIGHT', '70 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.7 }, 'then the next turn at once');
 }
 // no yaw rate: the GPS heading; neither: the arrow straightens in 3 s
 {
@@ -49,9 +49,11 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     assert.deepStrictEqual(go(null, 100), { side: -1, turn: 45, pre: 2.4, free: 1 }, 'wheel 100° left');
     assert.deepStrictEqual(go(null, 150), { side: -1, turn: 90, pre: 4, free: 1 }, 'wheel 150°: one dart bent 90°');
     assert.deepStrictEqual(go(null, -350), { side: 1, turn: 90, pre: 0.9, free: 1 }, 'wheel 350° right: four darts bent 90°');
-    assert.deepStrictEqual(go(null, -400), { side: 1, turn: 180, pre: 1, free: 1 }, '(the user) wheel near full lock: the U-turn');
+    assert.deepStrictEqual(go(null, -400), { side: 1, turn: 90, pre: 0.9, free: 1 }, '400°: still a turn');
+    assert.deepStrictEqual(go(null, -430), { side: 1, turn: 180, pre: 1, free: 1 }, '(the user) wheel near full lock: the U-turn');
     assert.strictEqual(go(null, null).turn, 0, 'no wheel angle: straight');
-    assert.strictEqual(go(nav('STRAIGHT_ON', '2 km'), 95).turn, 0, 'guided: the wheel not followed');
+    assert.strictEqual(go(nav('STRAIGHT_ON', '2 km'), 95).turn, 45, '(1.5.63) guided but no turn near: the wheel followed');
+    assert.strictEqual(go(nav('LEFT', '80 m'), -200).side, -1, 'a guided turn near: the guidance, not the wheel');
     assert.strictEqual(A.depth({ side: -1, turn: 90, pre: 0.9, free: 1 }), 0, 'following the wheel: pale');
     const X = require('../../apps/cluster_redline/aux-info');
     // (1.5.61, the user's ar.log) 0x8000 straight ahead, low byte first on the wire; either byte order taken, the nearer one
@@ -62,6 +64,34 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     assert.strictEqual(X.steer.raw(), 0x9b2a); assert.strictEqual(X.steer({}), null); X.steer.reset();
     const { settings } = require('../../apps/cluster_redline/policy'), src = X.SOURCES.find((s) => s.members.steer);
     assert(src.iface === 'de.bmw.chassis.SteeringAngle' && src.pollMs === 200 && src.ttlMs === 1000 && src.fresh);
+}
+// (1.5.63, the user's drive) a left turn only 60° turned with the wheel back: straight, not a diagonal for 20 s;
+// a right turn right after a left one: shown at once; full lock with the car turned 100°: the U, else a turn
+{
+    const a = new A.ArNav(); let t = 0, v; const go = (n, yaw, st) => { v = a.tick(t, n, yaw, null, st); t += 100; return v; };
+    go(nav('LEFT', '40 m'), 0, 0); go(nav('LEFT', '20 m'), 0, 0); go(nav('LEFT', '5 m'), 0, 0);
+    for (let i = 0; i < 20; i++) go(nav('STRAIGHT_ON', '900 m'), 20, 300);   // 2 s at 20°/s: 40° turned
+    assert(v.side === -1 && v.turn >= 45, 'still turning: ' + JSON.stringify(v));
+    for (let i = 0; i < 10; i++) go(nav('STRAIGHT_ON', '900 m'), 20, 300);   // 60° turned
+    go(nav('STRAIGHT_ON', '900 m'), 2, 10); assert.strictEqual(a.turning, null, 'the wheel back after 60°: done');
+    t += A.DONE_MS; assert.strictEqual(go(nav('STRAIGHT_ON', '900 m'), 0, 10).turn, 0);
+    const b = new A.ArNav(); t = 0; const g2 = (n, yaw) => { v = b.tick(t, n, yaw, null, null); t += 100; return v; };
+    g2(nav('LEFT', '30 m'), 0); g2(nav('LEFT', '5 m'), 0);
+    g2(nav('RIGHT', '35 m'), 20); assert.deepStrictEqual([v.side, v.turn], [1, 90], 'the right turn 35 m on at once: ' + JSON.stringify(v));
+    const c = new A.ArNav(); t = 0; const g3 = (yaw, st) => { v = c.tick(t, null, yaw, null, st); t += 100; return v; };
+    g3(0, 450); assert.strictEqual(v.turn, 90, 'full lock, not turned yet: a turn');
+    for (let i = 0; i < 40; i++) g3(30, 450); assert.strictEqual(v.turn, 180, 'turned 120°: the U');
+}
+// (1.5.63, the user's ar.log 20:32) the guidance stuck at "LEFT 40 m" while the car turned left: straight once turned,
+// and the right turn after it at once (1.5.62 kept a left diagonal through the whole right turn)
+{
+    const a = new A.ArNav(); let t = 0, v; const go = (n, yaw, w) => { for (let k = 0; k < 10; k++) { v = a.tick(t, n, yaw, null, w); t += 100; } return v; };
+    for (let i = 0; i < 3; i++) go(nav('LEFT', '40 m'), 0, 5);
+    [8, 13, 13, 17, 16, 15, 6].forEach((y) => go(nav('LEFT', '40 m'), y, 120)); assert.strictEqual(v.turn, 0, 'turned under the stuck guidance: ' + JSON.stringify(v));
+    go(nav('RIGHT', '90 m'), 2, 27); assert.deepStrictEqual([v.side, v.turn], [1, 90], 'the right turn at once: ' + JSON.stringify(v));
+    // the same maneuver again 60 m on (RIGHT 10 m, then RIGHT 60 m): a new turn
+    go(nav('RIGHT', '10 m'), 0, 0); [-5, -10, -17, -18, -3].forEach((y) => go(nav('RIGHT', '10 m'), y, -150)); go(nav('RIGHT', '10 m'), -1, -7); assert.strictEqual(v.turn, 0);
+    go(nav('RIGHT', '60 m'), 0, -7); assert.deepStrictEqual([v.side, v.turn, v.pre], [1, 90, 2.2], 'RIGHT 60 m after RIGHT 10 m: the next one');
 }
 // (the user) the closer the turn, the deeper the colour; straight stays pale
 assert.strictEqual(A.depth({ side: 0, turn: 0, pre: 0 }), 0); assert.strictEqual(A.depth({ side: -1, turn: 90, pre: A.PRE_FULL }), 0);
@@ -101,5 +131,9 @@ if (process.argv[2]) {
     const k1 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 1 })), 'hud'), k2 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 2 })), 'hud');
     assert.notStrictEqual(k1, k2, 'the streaks move: the frame changes');
     assert(HUD.arView(st('rl-arnav', null)).v.side === 0, 'no view yet: straight');
+    // (1.5.63, the user: "the AR navigation shows only with the M mark shown") the M mark hidden: the arrow still drawn
+    { const D = require(js + '/display-config'), s2 = st('rl-arnav', ar); s2.config = settings({ hudDesign: 'rl-arnav', hudNavigationEnabled: true, hudRlMarkHidden: true });
+      assert(D.faceVisible(s2.config, 'hud'), 'the layout shown without its M mark'); assert(blue(HUD.draw(s2), 180) - blue(off, 180) > 200, 'the arrow drawn without the M mark');
+      assert(!D.faceVisible(settings({ hudDesign: 'rl-arnav', hudRpmGaugeHidden: true }), 'hud'), 'the whole layout hidden: not shown'); }
 }
 console.log('ar-nav-layout: ok');

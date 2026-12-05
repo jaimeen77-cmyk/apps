@@ -10,8 +10,12 @@
 //   - (the user) No guidance at all: the arrow follows the steering wheel (left positive, as Live Data reads it): bent
 //     towards where the wheel points, STEER_DEAD ° of play (1.5.62, the user: from about the 45 ° of turning into a road), then the darts bend one at a time (45 °, then 90 °).
 // The car sends no junction angle: a turn's angle comes from its kind (slight 45, turn 90, hard 135, U-turn 180).
-const NEAR_M = 100, PRE_FULL = 4, PRE_U = 3, PRE_U_MIN = 1, ARRIVE_M = 40, START_M = 30, DONE_MS = 1000, TURN_MAX_MS = 20000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
-const STEER_DEAD = 45, STEER_MID = 150, STEER_FULL = 300, STEER_U = 400;
+const NEAR_M = 100, PRE_FULL = 4, PRE_U = 3, PRE_U_MIN = 1, ARRIVE_M = 40, START_M = 40, JUMP_M = 20, DONE_MS = 1000, TURN_MAX_MS = 8000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
+const STEER_DEAD = 45, STEER_MID = 150, STEER_FULL = 300, STEER_U = 420, U_TURNED = 100;
+// (1.5.63, the user: "after a left turn a diagonal arrow for a long while"; "a turn 30 m after a turn showed straight")
+// a turn is done when the car has turned 70 % of it, or turned 40 % with the wheel back (under 60 °), or after 8 s;
+// the next guided turn ends it at once when it is 60 m away or the car has turned half of this one
+const DONE_PART = 0.7, BACK_PART = 0.4, WHEEL_BACK = 60, NEXT_M = 60;
 const W = 300, H = 200;   // (1.5.62, the user: 1.5.60's 480 x 200 too big) its size at 100 %
 const ANGLES = { SLIGHT: 45, HARD: 135, UTURN: 180 };
 /** The turn a maneuver asks for: {side: -1 left / 1 right, deg} or null (straight, a lane change, arrival...). */
@@ -21,6 +25,14 @@ function angleOf(m) {
     if (/^KEEP_/.test(s)) return { side, deg: 45 };   // (1.5.62, the user: a merge feels like one, 45 °)
     const kind = /^(SLIGHT|HARD|UTURN)_/.exec(s);
     return { side, deg: kind ? ANGLES[kind[1]] : 90 };
+}
+/** (1.5.63, the helper's root SteeringAngle, the user's ar.log) the wheel angle in a 7-byte ActualSteeringAngleDriver
+ *  payload: crc, alive, the angle low byte first (0x8000 straight, 0.04395 ° a step, left positive), or null. */
+function wheelOf(hex) {
+    if (typeof hex !== 'string' || !/^[0-9a-f]{8,}$/i.test(hex)) return null;
+    const r = parseInt(hex.slice(4, 6), 16) | (parseInt(hex.slice(6, 8), 16) << 8);
+    if (r === 0xffff) return null;
+    const d = (r - 32768) * 0.04395; return Math.abs(d) <= 900 ? Math.round(d * 10) / 10 : null;
 }
 function metres(text) {
     const m = /^\s*([\d.,]+)\s*([a-zA-Z]*)/.exec(String(text || '')); if (!m) return null;
@@ -37,7 +49,7 @@ const STRAIGHT = { side: 0, turn: 0, pre: 0 };
 function preOf(m, deg) { const u = deg >= 160, v = u ? PRE_U_MIN + (m - 30) / 35 : (m - 10) / 22.5; return Math.round(Math.max(u ? PRE_U_MIN : 0, Math.min(u ? PRE_U : PRE_FULL, v)) * 10) / 10; }
 class ArNav {
     constructor() { this.reset(); }
-    reset() { this.cum = 0; this.yaw = null; this.yawAt = null; this.lastAt = null; this.heading = null; this.near = null; this.turning = null; this.doneAt = null; }
+    reset() { this.wheelFrom = null; this.cum = 0; this.yaw = null; this.yawAt = null; this.lastAt = null; this.heading = null; this.near = null; this.turning = null; this.doneAt = null; }
     /** How far the car has turned since a start {cum, heading, at} (degrees, whatever the side). */
     done(s, now) {
         if (this.yawAt !== null && now - this.yawAt <= YAW_TTL && s.cum !== null) return Math.abs(this.cum - s.cum);
@@ -51,39 +63,54 @@ class ArNav {
         if (typeof yaw === 'number' && isFinite(yaw)) { this.yaw = yaw; this.yawAt = now; }
         if (this.lastAt !== null && now > this.lastAt && this.yawAt !== null && now - this.yawAt <= YAW_TTL) this.cum += this.yaw * Math.min(MAX_DT, (now - this.lastAt) / 1000);
         this.lastAt = now; this.heading = typeof heading === 'number' && isFinite(heading) ? heading : null;
+        const wheel = typeof steer === 'number' && isFinite(steer) ? steer : null;
         const man = nav && nav.visible && nav.maneuver ? String(nav.maneuver) : null, m = man ? metres(nav.distanceText) : null, a = angleOf(man);
         // the guidance moved on (another maneuver, the distance back up, or none) right at the turn: the car turns now
         const n = this.near;
-        if (n && (man !== n.man || m === null || m > n.m + 50)) {
+        // (1.5.63, the user's ar.log: RIGHT 10 m then RIGHT 60 m is the next turn) a jump back up of 20 m is a new one
+        if (n && (man !== n.man || m === null || m > n.m + JUMP_M)) {
             if (n.m <= ARRIVE_M && !this.turning) { this.turning = { side: n.side, deg: n.deg, from: n.from || this.start(now), at: now }; this.doneAt = null; }
             this.near = null;
         }
+        // the next guided turn inside 100 m (also while turning: two turns close together)
+        if (a && m !== null && m <= NEAR_M) {
+            if (!this.near || this.near.man !== man) this.near = { man, side: a.side, deg: a.deg, m, from: null };
+            this.near.m = m; if (m <= START_M && !this.near.from) this.near.from = this.start(now);
+        } else if (this.near && (!a || m === null || m > NEAR_M)) this.near = null;
         if (this.turning) {
             const t = this.turning, d = this.done(t.from, now), got = d !== null ? d : t.deg * (now - t.at) / TURN_GUESS_MS;
             t.left = Math.max(0, t.deg - got);
-            if (t.left <= 4 || now - t.at > TURN_MAX_MS) { this.turning = null; this.doneAt = now; }
+            const back = wheel !== null && Math.abs(wheel) < WHEEL_BACK && got >= t.deg * BACK_PART && now - t.at > 500;
+            const next = this.near && (this.near.m <= NEXT_M || got >= t.deg * 0.5);
+            if (got >= t.deg * DONE_PART || back || next || now - t.at > TURN_MAX_MS) { this.turning = null; this.doneAt = next ? null : now; }
         }
-        if (a && m !== null && m <= NEAR_M && !this.turning) {
-            if (!this.near || this.near.man !== man) this.near = { man, side: a.side, deg: a.deg, m, from: null };
-            this.near.m = m; if (m <= START_M && !this.near.from) this.near.from = this.start(now);
-        } else if (!this.turning && this.near && (!a || m === null || m > NEAR_M)) this.near = null;
         const q = (v) => Math.round(v / 5) * 5;
         if (this.turning) return { side: this.turning.side, turn: q(this.turning.left), pre: 0 };
-        if (this.doneAt !== null && now - this.doneAt < DONE_MS) return STRAIGHT;
-        this.doneAt = null;
         if (this.near) {
+            this.doneAt = null;
             // turning already before the guidance moves on: straighten as the car turns
-            const k = this.near, d = k.from ? this.done(k.from, now) : null, left = Math.max(0, k.deg - (d !== null && d > 10 ? d : 0));
+            // (1.5.63, the user's ar.log: the guidance stuck at 10 m while the car had turned) turned 70 %, or 40 % with the
+            // wheel back: straight
+            const k = this.near, d = k.from ? this.done(k.from, now) : null, over = d !== null && (d >= k.deg * DONE_PART || d >= k.deg * BACK_PART && wheel !== null && Math.abs(wheel) < WHEEL_BACK && k.m <= ARRIVE_M);
+            const left = over ? 0 : Math.max(0, k.deg - (d !== null && d > 10 ? d : 0));
             return { side: k.side, turn: q(left), pre: preOf(k.m, k.deg) };
         }
-        if (!man && typeof steer === 'number' && isFinite(steer) && Math.abs(steer) > STEER_DEAD) {
+        if (this.doneAt !== null && now - this.doneAt < DONE_MS) return STRAIGHT;
+        this.doneAt = null;
+        // (1.5.63, the user: "guidance off, a 90° turn showed nothing") the wheel is followed whenever no guided turn is
+        // near, with guidance on too
+        if (wheel !== null && Math.abs(wheel) > STEER_DEAD) {
+            if (this.wheelFrom === null) this.wheelFrom = this.start(now);
+            const a2 = Math.abs(wheel), side = wheel > 0 ? -1 : 1, d = this.done(this.wheelFrom, now);
+            // (the user: "the U-turn shape without guidance") near full lock (420 °) and, with the yaw rate or the heading,
+            // 100 ° turned already: the U (a tight 90 ° corner at full lock stays a turn)
+            if (a2 >= STEER_U && (d === null || d >= U_TURNED)) return { side, turn: 180, pre: PRE_U_MIN, free: 1 };
             // (1.5.62, the user: "one dart at a time from 45°, the 90° too") wheel 45-150°: 1 to 4 darts bent 45°, then
             // 150-300°: 1 to 4 darts bent 90° (the corner up top, as a guided turn)
-            // (the user: "the U-turn shape without guidance") the wheel near full lock, 400° and more: the U
-            if (Math.abs(steer) >= STEER_U) return { side: steer > 0 ? -1 : 1, turn: 180, pre: PRE_U_MIN, free: 1 };
-            const a = Math.abs(steer), two = a >= STEER_MID, t = Math.min(1, two ? (a - STEER_MID) / (STEER_FULL - STEER_MID) : (a - STEER_DEAD) / (STEER_MID - STEER_DEAD));
-            return { side: steer > 0 ? -1 : 1, turn: two ? 90 : 45, pre: Math.round((PRE_FULL - 3.1 * t) * 10) / 10, free: 1 };
+            const two = a2 >= STEER_MID, t = Math.min(1, two ? (a2 - STEER_MID) / (STEER_FULL - STEER_MID) : (a2 - STEER_DEAD) / (STEER_MID - STEER_DEAD));
+            return { side, turn: two ? 90 : 45, pre: Math.round((PRE_FULL - 3.1 * t) * 10) / 10, free: 1 };
         }
+        this.wheelFrom = null;
         return STRAIGHT;
     }
 }
@@ -111,7 +138,7 @@ function along(parts, s) {
 }
 // (the user) not one ribbon but swept-back arrowheads one after another, flowing on towards the turn: five (COUNT),
 // moved a PHASES-th of a unit at each phase; the far one fades out as the next fades in.
-const PHASES = 8, PHASE_MS = 100, COUNT = 5;
+const PHASES = 16, PHASE_MS = 50, COUNT = 5;   // (1.5.63, the user: "the arrow looks laggy") the flow in 50 ms steps, the same speed
 // one arrowhead: along the path u, across it v; the tip at u 0.55, the wing tips at u -0.5, the notch at -0.05
 const DART = [[0.55, 0], [-0.5, -0.6], [-0.05, 0], [-0.5, 0.6]];
 const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
@@ -169,5 +196,5 @@ function view(state) {
     const v = { side: a.side, turn: a.turn, pre: a.pre, free: a.free ? 1 : 0, phase: a.phase || 0, color: require('./display-config').NAV_COLORS[c.navColor] || null, place };
     return { v, r, key: [v.side, v.turn, v.pre, v.free, v.phase, v.color, v.place, r.iw || r.w, r.ih || r.h, r.x, r.y, r.w, r.h] };
 }
-const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 2 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
-module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, metres, preOf, path, along, paint, painter, rect, phaseAt, depth, colours, SAMPLE, NEAR_M, PRE_FULL, PRE_U, PRE_U_MIN, DONE_MS, W, H };
+const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 4 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
+module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, wheelOf, metres, preOf, path, along, paint, painter, rect, phaseAt, depth, colours, SAMPLE, NEAR_M, PRE_FULL, PRE_U, PRE_U_MIN, DONE_MS, W, H };
