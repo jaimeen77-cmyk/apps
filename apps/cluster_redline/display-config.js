@@ -3,7 +3,7 @@ const METRICS=['boost','torque','power','gforce','outside','oil','coolant','gear
 // The clock is a gauge-only item (it has no text-mode form).
 const GAUGE_ONLY=['clock'];
 // HUD designs: Cluster Redline's own face, or a Redline app layout (redline-hud.js).
-const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-car','rl-mypic','rl-eco','rl-fuel','rl-music'];
+const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-car','rl-mypic','rl-eco','rl-fuel','rl-music','rl-arnav'];
 // The HUD offers every layout but the cluster-only ones.
 // (1.5.26, the user) taken out (redline-hud REMOVED): a saved one falls back to 'own'
 const HUD_GONE=['rl-vfd','rl-vector','rl-luxury'],CLUSTER_GONE=HUD_GONE.concat(['rl-vu','rl-navfocus','rl-gg']);
@@ -96,7 +96,7 @@ Object.assign(defaults,{hudHeadway:'off',hudHeadwayCorrection:-2,hudHeadwayOffse
 // the drive mode rules). bcIndex and bcCluster are the car's state, not a favourite's or a driver's.
 Object.assign(defaults,{hudModeSetup:'',clusterModeSetup:'',bcFollow:'off',bcHmi:'ID7',bcPages:'',bcHudPages:'',bcStart:'last',bcIndex:0,bcCluster:'',bcCommon:''});
 // HUD navigation: the turn after the next one under the arrow when it follows close behind (1.3.35)
-Object.assign(defaults,{myPicIds:'',hudNavThen:'off',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',economyCheck:'off',wiperCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneModes:'sport,comfort,eco,adaptive',hudLaneSurface:'dark',hudLaneSides:'off',hudLaneSensitivity:'5',navShare:'off',navProbeReset95:false});
+Object.assign(defaults,{myPicIds:'',hudNavThen:'off',hudThenOffsetX:0,hudThenOffsetY:0,hudThenScale:70,navProbeLog:'off',positionCheck:'off',arTurnCheck:'off',economyCheck:'off',wiperCheck:'off',calmTone:'cool',hudLaneLines:'off',hudLaneModes:'sport,comfort,eco,adaptive',hudLaneSurface:'dark',hudLaneSides:'off',hudLaneSensitivity:'5',navShare:'off',navProbeReset95:false});
 Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoorHidden:false});
 // (1.5.25) the looks the user asked for, each off by default (today's look): Glow arrows, the parking radar's nearest
 // glow, the weather as text only (its temperature larger), the white-frame traffic light, the blind spot white, the
@@ -161,7 +161,7 @@ function normalize(raw,out){
  // (1.5.0) unless Hidden settings -> HUD Animation layout is on
  out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster
- out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&raw.clusterDesign!=='rl-eco'&&raw.clusterDesign!=='rl-fuel'&&raw.clusterDesign!=='rl-music'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
+ out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&raw.clusterDesign!=='rl-eco'&&raw.clusterDesign!=='rl-fuel'&&raw.clusterDesign!=='rl-music'&&raw.clusterDesign!=='rl-arnav'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
  // (1.5.10) the cluster's Animation too only with Hidden settings -> Animation layout on (Korean edition; a BC page or a
  // drive mode's screen set to it shows the own design meanwhile)
  if(out.clusterDesign==='rl-car'&&out.hudAnimation!=='on')out.clusterDesign='own';
@@ -170,7 +170,7 @@ function normalize(raw,out){
  if(typeof raw.hudTurnScale==='number'&&isFinite(raw.hudTurnScale))out.hudTurnScale=Math.max(20,Math.min(300,Math.round(raw.hudTurnScale/5)*5));
  out.hudModeSetup=typeof raw.hudModeSetup==='string'?raw.hudModeSetup:'';out.clusterModeSetup=typeof raw.clusterModeSetup==='string'?raw.clusterModeSetup:'';out.bcFollow=raw.bcFollow==='on'?'on':'off';out.bcHmi=raw.bcHmi==='ID8'?'ID8':'ID7';out.bcCommon=typeof raw.bcCommon==='string'?raw.bcCommon:'';out.bcPages=typeof raw.bcPages==='string'?raw.bcPages:'';out.bcHudPages=typeof raw.bcHudPages==='string'?raw.bcHudPages:'';out.bcStart=raw.bcStart==='first'?'first':'last';
  out.bcIndex=Number.isInteger(raw.bcIndex)&&raw.bcIndex>=0&&raw.bcIndex<20?raw.bcIndex:0;out.bcCluster=raw.bcCluster==='redline'||raw.bcCluster==='yield'?raw.bcCluster:'';
- out.hudNavThen='off';out.navProbeLog=raw.navProbeLog==='on'?'on':'off';out.positionCheck=raw.positionCheck==='on'?'on':'off';out.economyCheck='off';out.wiperCheck='off';   // (1.5.47) the value checks taken off
+ out.hudNavThen='off';out.navProbeLog=raw.navProbeLog==='on'?'on':'off';out.positionCheck=raw.positionCheck==='on'?'on':'off';out.arTurnCheck=raw.arTurnCheck==='on'?'on':'off';out.economyCheck='off';out.wiperCheck='off';   // (1.5.47) the value checks taken off
 out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLines==='on'?'on':'off';out.hudLaneModes=laneModesOf(raw.hudLaneModes);out.hudLaneSurface=raw.hudLaneSurface==='green'?'green':'dark';out.hudLaneSides=raw.hudLaneSides==='on'?'on':'off';out.hudLaneSensitivity=(v=>['off','1','5','10'].includes(v)?v:v==='normal'?'10':'5')(String(raw.hudLaneSensitivity));out.navShare=raw.navShare==='on'?'on':'off';out.navProbeReset95=raw.navProbeReset95===true;out.myPicIds=typeof raw.myPicIds==='string'&&raw.myPicIds.length<2000?raw.myPicIds:'';out.hudHeadway=['simple','detail'].indexOf(raw.hudHeadway)>=0?raw.hudHeadway:'off';out.hudHeadwayHidden=raw.hudHeadwayHidden===true;
  // the distance correction (1.3.91, issue appsKOR#5): the car measures from its sensor behind the windscreen, not from
  // the bumper; 0 to -3 m in 0.5 m steps, -2 m by default

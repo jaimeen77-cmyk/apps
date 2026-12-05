@@ -1,4 +1,4 @@
-# HUD Redline 1.5.59 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.5.60 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.23**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.59** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.24**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.5.60** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -841,7 +841,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | ![Hexagon](../screenshots/cluster_redline/designs/hud-rl-hexagon-en.jpg)<br>13. **Hexagon** | ![Sport HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-en.jpg)<br>14. **Sport HUD** | ![Calm clock](../screenshots/cluster_redline/designs/hud-rl-calm-en.jpg)<br>15. **Calm clock** |
 | ![G-G trail](../screenshots/cluster_redline/designs/hud-rl-gg-en.jpg)<br>16. **G-G trail** | ![Compass](../screenshots/cluster_redline/designs/hud-rl-compass-en.jpg)<br>17. **Compass** | ![Readouts only](../screenshots/cluster_redline/designs/hud-rl-aux-en.jpg)<br>18. **Readouts only** |
 | ![Pedal gauge](../screenshots/cluster_redline/designs/hud-rl-eco-en.jpg)<br>19. **Pedal gauge** | ![Fuel economy gauge](../screenshots/cluster_redline/designs/hud-rl-fuel-en.jpg)<br>20. **Fuel economy gauge** | ![Music](../screenshots/cluster_redline/designs/hud-rl-music-en.jpg)<br>21. **Music** |
-| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** |  |  |
+| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** | ![AR navigation](../screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg)<br>20. **AR navigation** (1.5.60, HUD only): five arrowheads flow towards a guided turn inside 100 m, straight ahead otherwise, in the navigation colour, deeper as the turn comes closer, only the speed and gear above it (the stock navigation shows as usual), following the steering wheel with no guidance; shown together with the normal navigation |  |
 
 ## 13. Troubleshooting
 

@@ -717,7 +717,17 @@ function drawMusic(cv,f,h){
   else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
 }
-const DRAW={music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
+// (1.5.60, the user: AR navigation, docs/NAV-AR-TURN-PLAN.ko.md) the top line of the AR navigation layout: the speed, the
+// distance to the next maneuver and its road over a thin rpm bar, the gear. The AR arrow itself is ar-nav.js, painted
+// under the layout by hud-compose.js (the car's own guidance parts can show with it).
+// (1.5.60, the user) the AR navigation layout: only the speed and the gear above the arrow (ar-nav.js, drawn by
+// hud-compose); no rpm bar, and the guidance not here: the stock navigation display shows as it does with any layout
+function drawArNav(cv,f,h){
+ const ko=language()==='ko',o={align:'center',font:'num',literal:true},b={align:'center',font:'bold',literal:true};
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(170,40,200,240);cv.text(isNum(f.speed)?String(f.speed):'--',270,180,150,NF.text,o);cv.text('km/h',270,246,44,NF.dim,b);}
+ if(want(f,'gear')){if(cv.reserve)cv.reserve(738,40,160,240);cv.text(h.gearText(f.d),818,180,150,NF.text,o);cv.text(ko?'기어':'gear',818,246,44,NF.dim,b);}
+}
+const DRAW={arnav:drawArNav,music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
 module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};

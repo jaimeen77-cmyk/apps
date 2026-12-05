@@ -25,6 +25,8 @@ const KNOWN = {
     'de.bmw.body.Wiper.rainSensorWiperSpeed': { sid: 0x5531, major: 1, group: 3, event: 0x8003 },
     // ResetLogic v1 0xb048 (the car's description, probe.txt 2026-12-05): bcDataAll 0x8001 in group 1
     'de.bmw.infotainment.resetlogic.ResetLogic.bcDataAll': { sid: 0xb048, major: 1, group: 1, event: 0x8001 },
+    // 0.13.24 (ar-log.js): the map-matched location as the helper's position reads it (0.6.0: 0xfb0c major 4, group 1)
+    'de.bmw.infotainment.navigation.positioning.Positioning.currentLocation': { sid: 0xfb0c, major: 4, group: 1, event: 0x8001 },
 };
 const TARGETS = [
     ['de.bmw.environmentalmodel.environmentalconditions.Weather', ['RecognitionWeather']],
@@ -217,9 +219,10 @@ function groupOf(n) {
     const id = idOf(n); return id !== null && id >= 0x8000 ? id - 0x8000 : null;
 }
 /** [{iface, field, sid, major, group, event, spec}] for redline-someip, and what could not be found ([iface.field: why]). */
-function specs(root, inst) {
+function specs(root, inst, targets) {
     root = root || ROOT; inst = inst || {}; const out = [], missing = [];
-    for (const [iface, fields] of TARGETS) {
+    // 0.13.24: other targets too (ar-log.js), each with its own instance when given ({inst})
+    for (const [iface, fields, opt] of targets || TARGETS) {
         for (const name of fields) {
             const j = describe(iface, root, null, name);
             const sid0 = j ? num(j.serviceId) : null, mj0 = j ? major(j.version) : null;
@@ -229,7 +232,7 @@ function specs(root, inst) {
             const sid = described ? sid0 : k ? k.sid : sid0, mj = described ? mj0 : k ? k.major : mj0;
             const ev = described ? idOf(n) : k ? k.event : null, g = described ? groupOf(n) : k ? k.group : null;
             if (sid === null || mj === null || ev === null || g === null) { missing.push(iface + '.' + name + ': ' + (!j ? 'no description' : !f ? 'no such field' : !n ? 'no notifier ' + shape(f) : 'no numbers ' + shape({ serviceId: j.serviceId, version: j.version, field: f }))); continue; }
-            const i = inst[hex(sid)] || 1;
+            const i = opt && opt.inst || inst[hex(sid)] || 1;
             out.push({ iface, field: name, sid, inst: i, major: mj, group: g, event: ev, spec: [hex(sid), i, mj, g, hex(ev), 'f'].join(':') });
         }
     }

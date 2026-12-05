@@ -2,6 +2,30 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.60
+
+- **ar.log, written as root** (lead-car helper 0.13.24; the user: "leave the log with root rights"): while the AR turn
+  check is on, the helper writes ar.log in the app's data folder, a line a second: the app's guidance, arrow, yaw rate,
+  wheel angle, heading and speed (no position), and as root the car's SteeringAngle and yaw rate raw, the map-matched
+  location (Positioning.currentLocation) and the projected guidance's current road when they change, with the text
+  found in them (is the road name there?). On the QR log collection page; the check screen shows the wheel angle and
+  how many lines are written.
+- **AR navigation HUD layout** (HUD design -> Redline app layouts; the user, docs/NAV-AR-TURN-PLAN.ko.md): the speed
+  and the gear on top (no rpm bar), and under them five arrowheads in the navigation's own colour (pale, with a rim)
+  flowing along the path in a light perspective. The guidance itself is not in the layout: the stock navigation
+  display shows as with any layout. With no guidance or the next turn farther than 100 m they flow
+  straight; a left / right turn inside 100 m bends them towards it, the bend coming closer as the distance falls. At the
+  junction the arrow straightens by what the car has turned (the yaw rate summed, else the GPS heading change, else in
+  3 s), then shows straight for 1 s, and a next turn inside 100 m shows at once. The closer the turn, the deeper the
+  colour. With no guidance at all the arrow follows the steering wheel (`de.bmw.chassis.SteeringAngle`, as Live Data reads
+  it; added at install where the car has it). The normal navigation shows too. The yaw rate and the wheel angle are
+  read 5 times a second only while this layout shows.
+- **AR turn check** (NAV tab -> Navigation display; the user, docs/NAV-AR-TURN-PLAN.ko.md): the value check before the
+  AR navigation layout. While it is on, at each left / right turn guided inside 200 m it shows (the last 6 turns) the
+  maneuver, the distances it came with (from where, down to where, how many changes and how often), the yaw rate summed over the turn (CDS2 `statusYawVelocityVehicle`, °/s as Live Data reads it, read 5 times
+  a second only during the check; added at install where the car's catalog has it), how much of it was done when the
+  guidance moved on, and the GPS heading change over the same time. Nothing shows on the HUD. Off at each app start.
+
 ## HUD Redline 1.5.59 (the English edition renamed from HUD RED LINE PRO)
 
 - **The English edition as the Korean one** (the user): the CLUSTER display setting tab and the cluster's position / size

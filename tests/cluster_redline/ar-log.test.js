@@ -1,0 +1,33 @@
+'use strict';
+// helper 0.13.24 (app 1.5.60, the user: "leave the log with root rights"): ar.log written by the helper (ar-log.js)
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const { ArLog, TARGETS } = require('../../native/redline-lead/ar-log'), PR = require('../../native/redline-lead/probe');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'arlog-')), app = path.join(root, 'oap_7'), desc = path.join(app, 'someipInterfaces'), data = fs.mkdtempSync(path.join(os.tmpdir(), 'arlog-data-'));
+fs.mkdirSync(app); fs.mkdirSync(desc);
+const field = (id, g) => ({ notifier: { id, groups: [g] }, getter: { id: 1 } });
+fs.writeFileSync(path.join(desc, 'de_bmw_chassis_SteeringAngle.json'), JSON.stringify({ serviceId: 0x7532, version: { major: 1 }, fields: { ActualSteeringAngleDriver: field(0x8001, 1) } }));
+fs.writeFileSync(path.join(desc, 'de_bmw_infotainment_vehicle_CDS2.json'), JSON.stringify({ serviceId: 0x6f4b, version: { major: 2 }, fields: { statusYawVelocityVehicle: field(0x8030, 3) } }));
+// the subscriptions: SteeringAngle and CDS2 from the descriptions, Positioning from KNOWN on instance 128, the road missing here
+const a = new ArLog(root), specs = a.start();
+assert(specs.indexOf('0x7532:1:1:1:0x8001:f') >= 0 && specs.indexOf('0x6f4b:1:2:3:0x8030:f') >= 0 && specs.indexOf('0xfb0c:128:4:1:0x8001:f') >= 0, specs.join(' '));
+assert(a.missing.some((m) => /currentRoad/.test(m)));
+assert(TARGETS.length === 4 && PR.specs(root, {}).list.every((s) => s.field !== 'ActualSteeringAngleDriver'), 'the probe\'s own targets unchanged');
+// asked by the app; lines of redline-someip; one line a second
+assert.strictEqual(a.ask({ man: 'LEFT', dist: '80 m', steer: -12.3, yaw: 4.1, arrow: { side: -1, turn: 90, pre: 2.9, free: 0 }, dir: 'x' }, data, 1000), true);
+assert.strictEqual(a.ask({ man: 'LEFT', dist: '70 m' }, data, 2000), false);
+a.line('ok'); a.line('ev 0x7532 0x8001 0a0bfc00'); a.line('ev 0xfb0c 0x8001 ' + Buffer.from('\u0000\u0000테헤란로\u0000', 'utf8').toString('hex'), 2000);
+assert(a.write(2000)); assert(a.write(3000));
+const lines = fs.readFileSync(path.join(data, 'ar.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+assert.strictEqual(lines.length, 2); assert(lines[0].subscribed && !lines[1].subscribed);
+assert.strictEqual(lines[0].app.dist, '70 m'); assert.strictEqual(lines[0].app.dir, undefined);
+assert.strictEqual(lines[0].car.ActualSteeringAngleDriver.hex, '0a0bfc00');
+assert(/테헤란로/.test(lines[0].car.currentLocation.text), 'the road name found in the location: ' + JSON.stringify(lines[0].car.currentLocation));
+assert.strictEqual(lines[1].car.currentLocation, undefined, 'the location only when it changes');
+// never through a link; stopped 5 s after the app stops asking
+fs.unlinkSync(path.join(data, 'ar.log')); fs.symlinkSync('/tmp/nowhere-ar', path.join(data, 'ar.log'));
+assert.strictEqual(a.write(4000), false); assert(!fs.existsSync('/tmp/nowhere-ar'));
+assert(a.wanted(6900)); assert(!a.wanted(7100));
+// the QR page lists it; the app's folder only
+const S = require('../../native/redline-lead/share');
+assert(S.FILES.indexOf('ar.log') >= 0 && S.ALLOWED.test('/var/opt/public/oap/oap_3/data/ar.log'));
+console.log('ar-log: ok');

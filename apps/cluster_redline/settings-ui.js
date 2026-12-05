@@ -53,7 +53,7 @@ function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(dis
 // the design's name for a Position / size menu row
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
-const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','position','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch'];
+const ACTION_SCREENS=['pdc','accHud','light','place','layout','layoutPresets','turn','navColor','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -169,7 +169,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -224,7 +224,7 @@ class SettingsPage{
   if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.changed();return;}
   if(this.bcEdit&&this.bcEdit.kind==='mode'&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.modeEditEnd(false);return;}
   if(this.open==='bcCheck'&&this.bcFromFollow||this.bcEdit&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.open='bc';this.bcEdit=null;this.bcFromFollow=false;this.draft=null;this.choice=0;this.changed();return;}
-  if(this.open==='position'){this.open='navMode';this.choice=0;this.changed();return;}
+  if(this.open==='position'||this.open==='arTurn'){this.open='navMode';this.choice=0;this.changed();return;}
   if(this.open==='myPic'&&!this.bcEdit){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('car'));this.changed();return;}
   if(this.open==='favView'){this.open=null;}
   else if(this.open==='auxMode'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf(designNow(this.config(),this.display())));}
@@ -413,6 +413,7 @@ class SettingsPage{
   else if(this.open==='driver')this.drawDriver(cv,cfg,targets);
   else if(this.open==='navMode')this.drawNavMode(cv,cfg,targets);
   else if(this.open==='position')this.drawPosition(cv,cfg,targets);
+  else if(this.open==='arTurn')this.drawArTurn(cv,cfg,targets);
   else if(this.open==='headway')this.drawHeadway(cv,cfg,targets);
   else if(this.open==='launch')this.drawLaunch(cv,cfg,targets);
   else if(this.open==='light')this.drawLight(cv,cfg,targets);
@@ -1069,6 +1070,8 @@ class SettingsPage{
   // (1.4.6) Next turn on HUD taken out (the phones never sent the turn after the next one)
   // (1.5.22, the user) Received turns (nav-probe) taken out
   this.button(cv,local,tr('Position check')+' · '+tr(cfg.positionCheck==='on'?'On':'Off'),84,448,396,64,()=>{this.open='position';this.choice=0;this.changed();},cfg.positionCheck==='on','position');
+  // (1.5.60) the AR turn check (ar-turn-check.js): what the car gives for the AR navigation layout
+  this.button(cv,local,tr('AR turn check')+' · '+tr(cfg.arTurnCheck==='on'?'On':'Off'),494,448,396,64,()=>{this.open='arTurn';this.choice=0;this.changed();},cfg.arTurnCheck==='on','arturn');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // Position check (1.3.93, position.js): whether the app gets the car's GPS position, and from which of the fields the
@@ -1088,6 +1091,29 @@ class SettingsPage{
    cands.slice(0,6).forEach((c,i)=>{let line=(c.inUse?'> ':'   ')+c.name+' · '+tr('received')+' '+c.received+(c.rate!==null?' ('+c.rate+'/s)':'')+' · '+tr('unit')+' '+f(c.unit)+(c.age!==null?' · '+c.age+' s':'')+(c.misses?' · '+tr('no pair')+' '+c.misses:'')+(c.available===false?' · '+tr('not offered'):'')+(c.error?' · '+tr(c.error):'');
     let size=17;while(size>13&&cv.textWidth(line,size,{literal:true})>1440)size--;while(cv.textWidth(line,size,{literal:true})>1440&&line.length>8)line=line.slice(0,-2);
     cv.text(line,100,300+i*24,size,c.inUse?'#5ee08f':c.received?'#c1cddd':c.error||c.available===false?'#ffad45':'#7f8b9a',{literal:true});});
+  }
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // AR turn check (1.5.60, ar-turn-check.js): for the AR navigation layout to come, at each turn inside 200 m the guidance's
+ // distances, the yaw rate summed over the turn and the GPS heading change. Nothing shows on the HUD.
+ drawArTurn(cv,cfg,targets){
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},a=this.liveState&&this.liveState.arTurn,f=v=>v===null||v===undefined?'-':String(v);
+  cv.text(tr('AR turn check'),100,126,32,'#ef4050',{literal:true});
+  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('arTurnCheck',o[0]),cfg.arTurnCheck===o[0],'arturn-'+o[0]));
+  cv.text(tr('For the AR navigation layout: what the car sends at a turn. Nothing shows on the HUD.'),640,172,19,'#c1cddd',{literal:true});
+  cv.text(tr('Turn it on, drive a left and a right turn (with and without guidance), then download ar.log on QR log collection.'),640,200,17,'#91a1b6',{literal:true});
+  if(!a)cv.text(tr('waiting for the background app'),100,262,22,'#91a1b6',{literal:true});
+  else if(cfg.arTurnCheck!=='on')cv.text(tr('Off: nothing is read'),100,262,24,'#91a1b6',{literal:true});
+  else{
+   const now=(a.maneuver?a.maneuver+' · '+f(a.m)+' m':tr('no turn guided'))+(a.turnedNow!==null?' · '+tr('turned')+' '+a.turnedNow+'°':'')+' · '+tr('yaw')+' '+(a.yaw===null?(a.yawSeen?tr('stale'):tr('not received')):a.yaw+'°/s')+' · '+tr('heading')+' '+(a.heading===null?'-':a.heading+'°')+(a.waiting?' · '+tr('measuring')+' '+a.waiting:'');
+   cv.text(now,100,262,24,a.yaw!==null?'#5ee08f':'#ffad45',{literal:true});
+   // (1.5.60, helper 0.13.24) the wheel angle, and ar.log as the helper writes it (root)
+   const lg=a.log,logText=lg==='no_helper'?tr('helper not connected'):lg==='old_helper'?tr('helper 0.13.24 needed'):lg&&typeof lg==='object'?(lg.error?lg.error:f(lg.lines)+' '+tr('lines'))+' · '+f(lg.child):'-';
+   cv.text(tr('steering')+' '+(a.steer===null||a.steer===undefined?'-':a.steer+'°')+'  ·  '+tr('ar.log (helper, root)')+' '+logText,1500,232,18,lg&&typeof lg==='object'&&!lg.error?'#5ee08f':'#91a1b6',{align:'right',literal:true});
+   if(!a.records.length)cv.text(tr('No turn yet: a turn is written 12 s after the guidance moves on.'),100,300,18,'#91a1b6',{literal:true});
+   a.records.slice(0,6).forEach((r,i)=>{let line=r.maneuver+' · '+f(r.fromM)+'→'+f(r.lastM)+' m · '+tr('changes')+' '+r.changes+(r.every!==null?' ('+r.every+' s)':'')+' · '+tr('yaw')+' '+f(r.yaw)+'° ('+tr('at the switch')+' '+f(r.yawAtEnd)+'°, '+tr('peak')+' '+f(r.peak)+'°/s) · GPS '+f(r.gps)+'°';
+    let size=18;while(size>13&&cv.textWidth(line,size,{literal:true})>1440)size--;
+    cv.text(line,100,300+i*26,size,'#c1cddd',{literal:true});});
   }
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }

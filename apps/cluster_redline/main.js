@@ -88,6 +88,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // the Position check (1.3.93) never carries over an app start: whatever a new interface does while it is on, the next
     // start is as without it (an app that stopped in the middle of the check starts with it off)
     if (ctx.settings.get('positionCheck') === 'on') ctx.settings.set('positionCheck', 'off');
+    if (ctx.settings.get('arTurnCheck') === 'on') ctx.settings.set('arTurnCheck', 'off');   // (1.5.60) the AR turn check too
     // the Fuel economy check (1.5.40) the same
     if (ctx.settings.get('economyCheck') === 'on') ctx.settings.set('economyCheck', 'off');
     // the Wiper check (1.5.41) the same
