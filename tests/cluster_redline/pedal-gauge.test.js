@@ -16,7 +16,7 @@ assert.strictEqual(EG.recupOf('0a'),true);assert.strictEqual(EG.recupOf('00'),fa
  assert.strictEqual(EG.ecoOf(null,0),null);assert.strictEqual(EG.ecoOf({values:{}},0),null);}
 // the layout: HUD only, gauge + gear (+ the M mark, off), a saved cluster one falls back
 {const cfg=settings({hudDesign:'rl-eco'});assert.strictEqual(RL.style(cfg,'hud'),'eco');
- assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlMark']);
+ assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlReadA','RlReadB','RlMark']);
  assert(RL.stylesFor('hud',cfg).includes('eco'));assert(!RL.stylesFor('cluster',cfg).includes('eco'),'not on the cluster');
  assert.strictEqual(settings({clusterDesign:'rl-eco'}).clusterDesign,'own');
  // the picture follows the pedal and the recuperation (and the gauge's key with them)
@@ -27,7 +27,7 @@ assert.strictEqual(EG.recupOf('0a'),true);assert.strictEqual(EG.recupOf('00'),fa
  assert.strictEqual(RL.keys(st({pedal:10,recup:false}),'hud')('gear'),RL.keys(st({pedal:50,recup:false}),'hud')('gear'),'the gear does not follow the pedal');
  // the gear hidden: only the gauge is placed
  const face=require(root+'/layout').placement(cfg,'hud',require(root+'/hud-draw')),c2=settings({hudDesign:'rl-eco',hudRlGearHidden:true});
- assert.deepStrictEqual(RL.placed({config:c2,rpm:0,gear:'D3',aux:{}},RL.rect(c2,face,'hud'),'hud',face).map(e=>e.key),['RlGauge']);
+ assert.deepStrictEqual(RL.placed({config:c2,rpm:0,gear:'D3',aux:{}},RL.rect(c2,face,'hud'),'hud',face).map(e=>e.key),['RlGauge','RlReadA','RlReadB'],'the gear hidden: the gauge and the readouts');
  assert(D.partsFor('hud',cfg).some(p=>p.key==='RlGear'),'the gear in Position / size');}
 // the worker: the probe while the layout is up, the values handed to it
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');

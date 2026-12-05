@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.46 (Fuel economy gauge HUD layout)
+
+- **Fuel economy gauge** (HUD layout `rl-fuel`, the user's picture and photo of the car's own gauge): the bar is the live
+  km/L on 0-60 (ticks at 15 / 30 / 45), from the injected fuel (CDS2 statusInjectionVolume, a 16-bit counter read as root:
+  l/h = counts a second x 0.0036, as the Live Data app takes it) and the speed; the trip average (KombiIF
+  statusBordcomputerAverage, 35 = 3.5 km/L as the user's cluster showed) a white line across the bar with its Ø number;
+  the big number the live km/L, 99.9 while the fuel is cut, -- standing; the charging segment as in the Pedal gauge.
+  `economy-gauge.js` decodes the bytes and works out the rate (the counter wraps at 65536).
+- **Readouts on the Pedal and Fuel economy gauges** (the user: the readouts chosen did not show): up to four under the
+  scale, left of the big number, each its own element in Position / size.
+
 ## HUD RED LINE PRO 1.5.45 (Fuel economy check: trip average and injected fuel)
 
 - **Fuel economy check** (value check before a BMW-like economy gauge with the live km/L and the trip average Ø, the user's

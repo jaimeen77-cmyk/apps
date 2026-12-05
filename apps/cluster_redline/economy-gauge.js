@@ -9,7 +9,55 @@
 //  - statusPowerRelativRecuperation (Efficiencytainment, 1 byte, 4 bits used, 15 unfilled): 0a with the foot off, 00 on the
 //    accelerator. Sent on a change only, so its last value holds while the helper reads.
 const PEDAL_STALE_MS = 3000, STEP = 0.025;
-const SAMPLE = { pedal: 38, recup: false };
+const SAMPLE = { pedal: 38, recup: false, kml: 18.3, avg: 10.8 };
+// (1.5.46, Fuel economy gauge; the user's economy.log 2026-12-05 with helper 0.13.17)
+//  - statusInjectionVolume (CDS2, 3 bytes, about once a second as root only): injectionVolumeFuelEngine UInt16 big-endian, a
+//    counter of injected fuel that wraps at 65536 (about 320 a second idling, 2,400 at 35 % pedal), then the oil temperature.
+//    Taken as µl as the Live Data app does: l/h = counts a second x 0.0036. km/L = km/h / (l/h).
+//  - statusBordcomputerAverage (KombiIF, 10 bytes): speedAverage1BC1, consumptionAverage1BC1, speedAverage2BC2,
+//    consumptionAverage2BC2 (UInt16 each), the speed unit, the consumption unit (4 km/L, 1 l/100 km): 35 = 3.5 km/L, as the
+//    user's cluster showed.
+const UL_TO_LPH = 0.0036, FLOW_STALE_MS = 3000, FLOW_SPAN_MS = 2500, STAND_KMH = 3, CUT_LPH = 0.3, KML_MAX = 99.9;
+/** The injection counter from the helper's bytes, or null. */
+function counterOf(hex) {
+    if (typeof hex !== 'string' || !/^[0-9a-f]{4}/i.test(hex)) return null;
+    const v = parseInt(hex.slice(0, 4), 16); return v === 0xffff ? null : v;
+}
+/** The trip average in km/L from the cluster's bytes, or null. */
+function averageOf(hex) {
+    if (typeof hex !== 'string' || !/^[0-9a-f]{20}/i.test(hex)) return null;
+    const raw = parseInt(hex.slice(4, 8), 16), unit = parseInt(hex.slice(18, 20), 16);
+    if (raw <= 0 || raw >= 4095) return null; const n = raw * 0.1;
+    return unit === 4 ? n : unit === 1 ? 100 / n : unit === 2 ? n * 0.3540061899 : unit === 3 ? n * 0.425143707 : null;
+}
+/** The live km/L from the injection counter and the speed: feed it the helper's probe each frame. */
+class Fuel {
+    constructor() { this.samples = []; this.lastN = null; }
+    /** {kml, cut, stand} now (the helper's clock) at speed (km/h, or null), or null without a fresh rate. */
+    read(probe, now, speed) {
+        const v = probe && probe.values && probe.values.statusInjectionVolume;
+        if (v && v.n !== this.lastN && typeof v.at === 'number') {
+            this.lastN = v.n; const c = counterOf(v.hex);
+            if (c !== null) { const last = this.samples[this.samples.length - 1]; if (!last || v.at > last.at) this.samples.push({ at: v.at, c }); }
+        }
+        while (this.samples.length > 2 && this.samples[1].at <= now - FLOW_SPAN_MS) this.samples.shift();
+        const s = this.samples, a = s[0], b = s[s.length - 1];
+        if (!b || now - b.at > FLOW_STALE_MS || s.length < 2 || b.at - a.at < 900) return null;
+        let n = 0; for (let i = 1; i < s.length; i++) n += (s[i].c - s[i - 1].c + 65536) % 65536;
+        const lph = n / ((b.at - a.at) / 1000) * UL_TO_LPH;
+        if (typeof speed !== 'number' || !isFinite(speed) || speed < STAND_KMH) return { kml: null, cut: false, stand: true, lph };
+        if (lph < CUT_LPH) return { kml: KML_MAX, cut: true, stand: false, lph };
+        return { kml: Math.min(KML_MAX, speed / lph), cut: false, stand: false, lph };
+    }
+}
+/** The Fuel economy gauge's values: the Pedal gauge's (ecoOf) with the live km/L and the trip average, or null. */
+function fuelOf(probe, now, speed, fuel) {
+    if (!probe) return null;
+    const e = ecoOf(probe, now), f = fuel ? fuel.read(probe, now, speed) : null, av = probe && probe.values && probe.values.statusBordcomputerAverage;
+    const avg = av ? averageOf(av.hex) : null;
+    if (!e && !f && avg === null) return null;
+    return Object.assign({ pedal: null, recup: false }, e || {}, { kml: f ? f.kml : null, cut: !!(f && f.cut), stand: !!(f && f.stand), avg });
+}
 /** The pedal in % (0-100, one decimal) from the helper's bytes, or null. */
 function pedalOf(hex) {
     if (typeof hex !== 'string' || !/^[0-9a-f]{8,}$/i.test(hex)) return null;
@@ -30,4 +78,4 @@ function ecoOf(probe, now) {
     if (pedal === null && recup === null) return null;
     return { pedal, recup: !!recup };
 }
-module.exports = { ecoOf, pedalOf, recupOf, SAMPLE, PEDAL_STALE_MS };
+module.exports = { ecoOf, pedalOf, recupOf, SAMPLE, PEDAL_STALE_MS, Fuel, fuelOf, counterOf, averageOf, UL_TO_LPH };
