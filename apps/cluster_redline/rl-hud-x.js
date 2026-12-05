@@ -692,7 +692,7 @@ function drawFuel(cv,f,h){
 function drawMusic(cv,f,h){
  const m=f.music,d=f.d,MD=require('./music-draw');
  if(want(f,'gauge')){const x=250,y=70,s=250,tx=x+s+36,tw=1080-tx;
-  if(cv.reserve)cv.reserve(x,y,1080-x,s+(m&&m.time&&m.time.dur>0?76:0));
+  if(cv.reserve)cv.reserve(x,y,1080-x,s+76);   // (1.5.57) the song time row always in the box: the HUD measures the layout once, without a song, and draws nothing outside it
   if(!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s))){cv.fillRect(x,y,s,s,[38,40,46,255]);
    const n=s*0.36,cx=x+s/2-n*0.15,cy=y+s/2+n*0.45;cv.circle(cx,cy,n*0.3,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.14,n*1.2,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.6,n*0.16,ECO.dim);}
   if(m&&(m.title||m.artist)){const o={font:'bold',literal:true};
