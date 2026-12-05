@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.47 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.48 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.17**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.47** at the top right means it is done.
+4. Open the app: **v1.5.48** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -422,7 +422,7 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 
 - The first two, **Jam top alert bar / Jam circle alert**, are this app's own designs; the rest are the Redline app layouts (17 on the HUD, 19 designs in all). Pictures: [12. All designs](#hud-19). Each tile says **Gauge support** or **Text only** at its top right.
 - **Pedal gauge** (1.5.44, HUD only): a BMW-style economy gauge showing how far the accelerator is pressed (0-100 %, orange over 75 %). When the car recuperates with the foot off, the right segment and the battery light cyan and `CHARGE` shows. The car sends no km/L, so the pedal stands in for it. Read by the lead-car helper (root). The gear on the left can be hidden in Position / size.
-- **Fuel economy gauge** (1.5.46, HUD only): like the car's own economy gauge. The bar shows the live km/L (0-60, ticks at 15 / 30 / 45), worked out from the injected fuel and the speed; the trip average is a white line across the bar with its Ø number next to it (the cluster's own average). The big number is the live km/L, 99.9 while the fuel is cut (foot off) and -- standing. The right segment lights while the car recuperates. The live km/L needs the lead-car helper (root); the average comes without it. The chosen readouts show under the scale (on the Pedal gauge too, from 1.5.46).
+- **Fuel economy gauge** (1.5.46, HUD only): like the car's own economy gauge. The bar shows the live km/L (0-60, ticks at 15 / 30 / 45), worked out from the injected fuel and the speed; the trip average is a white line across the bar with its Ø number next to it (the cluster's own average). The big number is the live km/L; 99.9 with the bar full while the fuel is cut (foot off) or the engine is off (auto start-stop too), -- standing with the engine running. The right segment lights while the car recuperates. The live km/L needs the lead-car helper (root); the average comes without it. The chosen readouts show under the scale (on the Pedal gauge too, from 1.5.46).
 - **Readouts only** (1.4.54): the chosen auxiliary items big, without the RPM picture: up to three in a row, four two by two; cold blue, hot red. The gear small; the RPM only as a thin bar from 1,500 rpm before the shift point (both can be hidden in Position / size). For example: oil, coolant and gearbox oil temperatures alone.
 - **One press selects** (1.5.19): a press on a layout selects it. The 1.5.2 try-out (a press showed it on the HUD / cluster, a second selected it) was taken out to make the app close less.
 - After a design you choose the **auxiliary information**: **Gauges** (up to 2) / **Text** (up to 4) / **No auxiliary information**. They are placed in the order you press them, and saved only with **OK**.

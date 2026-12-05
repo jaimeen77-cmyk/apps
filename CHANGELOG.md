@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.48 (Fuel economy gauge with the engine off; Tyres & trip larger on the HUD)
+
+- **Fuel economy gauge**: with the engine off, by the key or by auto start-stop (no rpm), the bar is full and the number
+  99.9, as the car's own gauge shows it (the user); standing with the engine running stays --.
+- **Tyres & trip on the HUD** (the user: the letters too small, the car 130 % as its 100 %): the tyre temperatures and
+  pressures larger (both the same size), the readouts 125 %, and the car drawn at 130 % for its 100 % (a car set to 130 % before shows larger
+  now: set it back to 100 %). The cluster's unchanged.
+
 ## HUD RED LINE PRO 1.5.47 (Fuel economy gauge: the average number shown; value checks taken off)
 
 - **Fuel economy gauge**: the trip average's Ø number above the bar was cut off on the HUD (the user's photo: the white

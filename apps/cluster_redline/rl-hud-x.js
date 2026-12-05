@@ -398,24 +398,28 @@ function drawTyres(cv,f,h){
   [['FL',-1,-1],['FR',1,-1],['RL',-1,1],['RR',1,1]].forEach(([k,sx,sy])=>{
    const t=ty.temp&&ty.temp[k],b=ty.bar&&ty.bar[k],x=cx+sx*(hw+10),y=cy+sy*94,col=tyreCol(t),al=sx<0?'right':'left',tx=sx<0?x-26:x+26;
    rr(cv,x-11,y-28,22,56,7,col);rr(cv,x-6,y-23,12,46,4,[0,0,0,90]);
-   cv.text(isNum(t)?Math.round(t)+'°C':'--°C',tx,y+2,38,col,{align:al,font:'bold'});
-   cv.text(isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',tx,y+30,21,C.dim,{align:al,font:'bold'});
+   // (1.5.48, the user: too small on the HUD) larger, on the HUD only (the cluster's as they were)
+   const big=f.display!=='cluster';
+   // (the user: the pressure as large as the temperature) both 50 on the HUD
+   cv.text(isNum(t)?Math.round(t)+'°C':'--°C',tx,y+(big?-4:2),big?50:38,col,{align:al,font:'bold'});
+   cv.text(isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',tx,y+(big?48:30),big?50:21,big?'#c9d2dc':C.dim,{align:al,font:'bold'});
   });
  }
  if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+18,54,C.text,{align:'center',font:h.gearFont(f.opts)});
  if(want(f,'mode')&&dm.name)cv.text(dm.name,cx,cy+48,18,dm.col,{align:'center',font:'bold'});
  // readouts: four text columns, or two wider columns with bars in gauge mode
- const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=140,w=808/n;
+ // (1.5.48, the user: the car 130 % as its default on the HUD) the readouts lower there, clear of the bigger car
+ const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=140,w=808/n,dy=f.display!=='cluster'?56:0;
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id))continue;
   // (1.4.14, the user: room above them) the readouts a little higher and larger
-  const x=x0+i*w;if(i&&(it||list[i-1]))cv.line(x,350,x,450,1,'#2a3038');if(!it)continue;const mid=x+w/2;
-  cv.text(it.label,mid,374,28,C.dim,{align:'center',font:'bold'});
+  const x=x0+i*w;if(i&&(it||list[i-1]))cv.line(x,350+dy,x,450+dy,1,'#2a3038');if(!it)continue;const mid=x+w/2;
+  cv.text(it.label,mid,374+dy,28,C.dim,{align:'center',font:'bold'});
   const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,56,{font:'bold'}),uw=unitless?0:cv.textWidth(it.unit,22,{font:'bold'})+6;
-  const vx=mid-(vw+uw)/2,vy=gauges?420:436,col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
+  const vx=mid-(vw+uw)/2,vy=(gauges?420:436)+dy,col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
   cv.text(it.value,vx,vy,56,col,{font:'bold'});if(!unitless)cv.text(it.unit,vx+vw+6,vy,22,C.dim,{font:'bold'});
   if(gauges&&it.frac!==null){const b0=x+24,bx=b0,bw=w-48,n=16,seg=bw/n,lit=Math.round(it.frac*n);
-   if(isTemp(it))thermo(cv,b0,440,bw,13,it.frac,'#ff9a1a',{glass:C.soft});
-   else for(let k=0;k<n;k++)cv.fillRect(bx+k*seg+1,436,seg-3,10,k<lit?'#ff9a1a':fade('#ff9a1a',0.22));}
+   if(isTemp(it))thermo(cv,b0,440+dy,bw,13,it.frac,'#ff9a1a',{glass:C.soft});
+   else for(let k=0;k<n;k++)cv.fillRect(bx+k*seg+1,436+dy,seg-3,10,k<lit?'#ff9a1a':fade('#ff9a1a',0.22));}
  }
  void ko;
 }
