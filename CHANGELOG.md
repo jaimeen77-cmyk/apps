@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.63
+
+- **AR navigation follows the wheel again** (the user's ar.log: the app's own SteeringAngle read never had a value,
+  so the arrow never bent without guidance). The lead-car helper 0.13.27 reads the wheel angle as root and sends it to
+  the app while the AR layout shows. The wheel is also followed with guidance on when no guided turn is near. A
+  U-turn shows only at near full lock (420 °) once the car has turned 100 °, so a tight 90 ° corner stays a turn.
+- **Turns end when they are done** (the user: "a diagonal for a long while after a left turn", "a turn 30 m after a
+  turn showed straight"). A turn is measured from 40 m. It is done at 70 % turned, or at 40 % with the wheel back,
+  or after 8 s (was 20 s), also while the guidance is stuck at 10 m. The next guided turn shows at once, including
+  the same maneuver again (RIGHT 10 m, then RIGHT 60 m).
+- **AR navigation without its M mark** (the user): hiding the M mark no longer hides the whole layout and its arrow,
+  so its place and size can be set.
+- **AR navigation log on the QR log collection page** (the user): the AR log (ar.log) on / off with its line count.
+  ar.log is written only while it is on.
+
 ## HUD Redline 1.5.62
 
 - **AR navigation: a new arrow** (the user's two sketches): five chevrons go straight up, then turn at the top. For a

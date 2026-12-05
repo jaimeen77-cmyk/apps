@@ -38,3 +38,14 @@ console.log('ar-log: ok');
     const p = L.placeOf(b); require('assert').strictEqual(p && p.dong, '금호동2가', JSON.stringify(p));
     require('assert').strictEqual(L.placeOf(Buffer.alloc(30)), null, 'no strings: none');
 }
+// (0.13.27, app 1.5.63: the app's own SteeringAngle read had no value) the wheel to the app; ar.log only when asked
+{
+    const assert = require('assert'), { ArLog } = require('../../native/redline-lead/ar-log'), A = require('../../apps/cluster_redline/ar-nav');
+    const l = new ArLog('/nonexistent'); l.list = [{ field: 'ActualSteeringAngleDriver', sid: 0x7532, event: 0x8001 }];
+    l.ask({ log: false }, null, 1000); l.line('ev 0x7532 0x8001 2a9bffff2f0000', 1100);
+    assert.deepStrictEqual(l.status().wheel, { hex: '2a9bffff2f0000', at: 1100 }); assert.strictEqual(l.status().log, false);
+    l.dir = '/nonexistent'; assert.strictEqual(l.write(1200), false, 'no ar.log while the app only wants the wheel');
+    // the user's ar.log: 92 80 at rest = 6.4°, 9b 2a = +306°, b8 7f = -3.2°
+    assert.strictEqual(A.wheelOf('01c69280ffff2f'), 6.4); assert.strictEqual(A.wheelOf('cfceb87fffff2f'), -3.2); assert(Math.abs(A.wheelOf('00002a9bffff2f') - 305.6) < 0.1);
+    assert.strictEqual(A.wheelOf('0000ffffffff2f'), null); assert.strictEqual(A.wheelOf(null), null);
+}
