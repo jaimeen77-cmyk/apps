@@ -624,6 +624,14 @@ function drawCompass(cv,f){
 const ECO={bar:'#b2b2b2',hot:'#ffaa3c',off:'#383838',frame:'#ffffff',zone:'#163a46',zoneOn:'#18dcff',dim:'#cdcdcd'};
 function battery(cv,x,y,s,c){const k=s/26;cv.fillRect(x,y+3*k,26*k,2*k,c);cv.fillRect(x,y+16*k,26*k,2*k,c);cv.fillRect(x,y+3*k,2*k,15*k,c);cv.fillRect(x+24*k,y+3*k,2*k,15*k,c);
  cv.fillRect(x+4*k,y,4*k,3*k,c);cv.fillRect(x+18*k,y,4*k,3*k,c);cv.fillRect(x+5*k,y+9.5*k,5*k,2*k,c);cv.fillRect(x+16*k,y+9.5*k,5*k,2*k,c);cv.fillRect(x+17.5*k,y+8*k,2*k,5*k,c);}
+// (1.5.46, the user: the readouts chosen did not show on the Pedal gauge) the Pedal / Fuel economy gauges' readouts: up
+// to four in a row under the scale, left of the big number
+function ecoReadouts(cv,f,h){
+ const list=f.readouts||[],n=Math.min(4,list.length);if(!n)return;const x0=236,w=(690-x0)/n,big=n<=2;
+ for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const mid=x0+w*(i+0.5);
+  cv.text(it.label,mid,364,big?34:28,C.dim,{align:'center',font:'bold'});
+  cv.text(it.value,mid,big?432:424,big?60:48,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'center',font:'bold'});}
+}
 function drawEco(cv,f,h){
  const e=f.eco||{},rec=!!e.recup,v=isNum(e.pedal)?clamp(e.pedal,0,100):null,d=f.d;
  if(want(f,'gauge')){const x=250,y=150,w=800,hh=70,b=8,zw=w*0.2,bw=w-zw,fx=x+b,inner=bw-b*1.5,o={font:'bold'};   // (the user's photo: no dark gap at the bar's start) from just inside the frame to the divider
@@ -638,8 +646,36 @@ function drawEco(cv,f,h){
   const ny=ly+132;if(rec)cv.text(language()==='ko'?'충전':'CHARGE',x+w,ny,84,ECO.zoneOn,{align:'right',font:'bold'});
   else{const uw=cv.textWidth?cv.textWidth('%',60,o):46;cv.text('%',x+w,ny,60,C.text,{align:'right',font:'bold'});cv.text(v===null?'--':String(Math.round(v)),x+w-uw-12,ny,110,C.text,{align:'right',font:'bold'});}}
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
+ ecoReadouts(cv,f,h);
 }
-const DRAW={eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
+// (1.5.46, the user's picture of the BMW gauge) Fuel economy gauge: the bar is the live km/L on 0-60 (ticks at 15 / 30 / 45),
+// full while the fuel is cut; the trip average a white line across it with its Ø number above; the live number at the
+// right (99.9 while the fuel is cut, -- standing); the charging segment as in the Pedal gauge.
+const FUEL_MAX=60;
+function drawFuel(cv,f,h){
+ const e=f.eco||{},rec=!!e.recup,d=f.d,kml=e.cut?FUEL_MAX:isNum(e.kml)?clamp(e.kml,0,FUEL_MAX):null;
+ if(want(f,'gauge')){const x=250,y=150,w=800,hh=70,b=8,zw=w*0.2,bw=w-zw,fx=x+b,inner=bw-b*1.5,o={font:'bold'};
+  if(cv.reserve)cv.reserve(x,y,w,hh);
+  cv.fillRect(x,y,w,hh,ECO.frame);cv.fillRect(x+b,y+b,w-b*2,hh-b*2,ECO.off);
+  if(kml!==null&&!e.stand)cv.fillRect(fx,y+b,inner*kml/FUEL_MAX,hh-b*2,ECO.bar);
+  cv.fillRect(x+bw+b,y+b,zw-b*2,hh-b*2,rec?ECO.zoneOn:ECO.zone);cv.fillRect(x+bw-b/2,y,b,hh,ECO.frame);
+  [15,30,45].forEach(t=>cv.fillRect(fx+inner*t/FUEL_MAX-b/2,y+b,b,hh*0.55,ECO.frame));
+  // (the user's photo of the car's own gauge) the trip average a white line across the bar, its Ø number next to it on the
+  // other side from the scale (above the bar); the scale's numbers below
+  const ly=y+hh+70;[0,15,30,45].forEach(t=>cv.text(String(t),fx+inner*t/FUEL_MAX,ly,60,ECO.frame,{align:t?'center':'left',font:'bold'}));
+  const avg=isNum(e.avg)&&e.avg>0?e.avg:null;
+  if(avg!==null){const ax=fx+inner*clamp(avg,0,FUEL_MAX)/FUEL_MAX,lw=12;cv.fillRect(ax-lw/2,y-34,lw,hh+34,ECO.frame);
+   const r=24,cx=ax+lw/2+14+r,cy=y-62;   // Ø drawn: the number font has none
+   for(let a=0;a<48;a++){const t=a/48*Math.PI*2;cv.fillRect(cx+Math.cos(t)*r-4,cy+Math.sin(t)*r*1.15-4,8,8,C.text);}
+   for(let k=0;k<=20;k++){const u=k/20;cv.fillRect(cx-r-6+u*(2*r+12)-4,cy+r*1.4-u*(r*2.8)-4,8,8,C.text);}
+   cv.text(avg.toFixed(1),cx+r+10,y-30,72,C.text,{font:'bold'});}
+  battery(cv,x+w-66,ly-52,60,rec?ECO.zoneOn:ECO.dim);
+  const ny=ly+132,uw=cv.textWidth?cv.textWidth('km/L',56,o):130,num=e.stand?'--':e.cut?'99.9':isNum(e.kml)?(e.kml>=99.9?'99.9':e.kml.toFixed(1)):'--';
+  cv.text('km/L',x+w,ny,56,C.text,{align:'right',font:'bold'});cv.text(num,x+w-uw-18,ny,110,C.text,{align:'right',font:'bold'});}
+ if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
+ ecoReadouts(cv,f,h);
+}
+const DRAW={fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
 module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};
