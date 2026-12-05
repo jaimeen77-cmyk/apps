@@ -131,6 +131,14 @@ if (process.argv[2]) {
     const k1 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 1 })), 'hud'), k2 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 2 })), 'hud');
     assert.notStrictEqual(k1, k2, 'the streaks move: the frame changes');
     assert(HUD.arView(st('rl-arnav', null)).v.side === 0, 'no view yet: straight');
+    // (1.5.64, the user) the dong name its own part; the arrow and the name each move and resize
+    { const D = require(js + '/display-config'), AR = require(js + '/ar-nav'), s3 = st('rl-arnav', ar); s3.navigation = null; s3.aux.place = '금호동2가';
+      const base = AR.placeView(s3); assert(base && base.v.place === '금호동2가' && base.r.y + base.r.h <= D.arNavRect(s3.config).y, 'the name over the arrow: ' + JSON.stringify(base && base.r));
+      s3.config = settings({ hudDesign: 'rl-arnav', hudArPlaceOffsetY: -30, hudArPlaceScale: 150, hudArNavOffsetX: 60, hudArNavScale: 80 });
+      const p2 = AR.placeView(s3).r, a2 = D.arNavRect(s3.config); assert(p2.w === 390 && p2.y < base.r.y, 'the name moved and larger: ' + JSON.stringify(p2));
+      assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
+      const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
+      s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
     // (1.5.63, the user: "the AR navigation shows only with the M mark shown") the M mark hidden: the arrow still drawn
     { const D = require(js + '/display-config'), s2 = st('rl-arnav', ar); s2.config = settings({ hudDesign: 'rl-arnav', hudNavigationEnabled: true, hudRlMarkHidden: true });
       assert(D.faceVisible(s2.config, 'hud'), 'the layout shown without its M mark'); assert(blue(HUD.draw(s2), 180) - blue(off, 180) > 200, 'the arrow drawn without the M mark');

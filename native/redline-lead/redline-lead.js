@@ -43,9 +43,10 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
 // 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.27', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.28', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -314,13 +315,24 @@ function syncAr(ar, c) {
         if (!list.length) { arLog.child = 'none'; return; }
         try { arChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { arLog.child = 'error'; return; }
         const k = arChild; arLog.child = 'starting';
-        lines(k, () => arChild === k, (l) => { arLog.line(l, Date.now()); if (/^ev 0x7532 /.test(l)) schedule(); });   // 0.13.27: the wheel to the app at once
+        lines(k, () => arChild === k, (l) => { arLog.line(l, Date.now()); if (/^ev 0x7532 /.test(l)) sendWheel(); });
         k.on('error', () => { arLog.child = 'error'; }); k.on('exit', () => { if (arChild === k) { arChild = null; arLog.child = 'exited'; } });
         log('ar log started: ' + list.join(' '));
         return;
     }
     if (!arLog.on) return;
     const k = arChild; arChild = null; arLog.reset(); endChild(k);
+}
+// 0.13.28 (app 1.5.64, the user's probe-4: the app's lead-helper.js at 6.5 % CPU parsing the whole message up to 10
+// times a second): the wheel alone in a small line {t: 'wheel', hex, at}, when it moved 1 ° (23 steps) or more, at most
+// every 80 ms (and at least once a second)
+let wheelSent = { raw: null, at: 0 };
+function sendWheel() {
+    const w = arLog.wheel(), now = Date.now(); if (!w || !clients.size || now - wheelSent.at < 80) return;
+    const raw = parseInt(w.hex.slice(4, 6), 16) | (parseInt(w.hex.slice(6, 8), 16) << 8);
+    if (wheelSent.raw !== null && Math.abs(raw - wheelSent.raw) < 23 && now - wheelSent.at < 1000) return;
+    wheelSent = { raw, at: now }; const m = JSON.stringify({ t: 'wheel', hex: w.hex, at: w.at }) + '\n';
+    clients.forEach((s) => { try { s.write(m); } catch (e) {} });
 }
 // probe.txt for the QR page: the running probe's, else the last one's
 // 0.13.14: economy.log on the QR log page (share.js; app 1.5.41)

@@ -49,3 +49,13 @@ console.log('ar-log: ok');
     assert.strictEqual(A.wheelOf('01c69280ffff2f'), 6.4); assert.strictEqual(A.wheelOf('cfceb87fffff2f'), -3.2); assert(Math.abs(A.wheelOf('00002a9bffff2f') - 305.6) < 0.1);
     assert.strictEqual(A.wheelOf('0000ffffffff2f'), null); assert.strictEqual(A.wheelOf(null), null);
 }
+// (1.5.64, the user: AR navigation shows no auxiliary values) chosen: no auxiliary values asked
+{
+    const assert = require('assert'), src = require('fs').readFileSync(require('path').join(__dirname, '../../apps/cluster_redline/settings-ui.js'), 'utf8');
+    assert(/if\(st==='arnav'\)\{if\(this\.bcLayout\(\)\)return;this\.open=null;/.test(src), 'AR navigation chosen: done');
+    // (helper 0.13.28) the wheel in its own small line, read by the app
+    const { LeadHelper } = require('../../apps/cluster_redline/lead-helper'), E = require('events'), sock = new E(), got = [];
+    const h = new LeadHelper((m) => got.push(m.t), () => 0, () => sock); h.sync(true, 0); sock.emit('connect');
+    sock.emit('data', '{"t":"wheel","hex":"00002a9bffff2f","at":5}\n{"t":"lead","v":"0.13.28"}\n');
+    assert.deepStrictEqual(h.wheel, { hex: '00002a9bffff2f', at: 5 }, 'the wheel line kept'); assert(h.last && h.last.v === '0.13.28', 'the full message still read');
+}

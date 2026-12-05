@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.64
+
+- **Less memory and CPU** (the user: "it died a few times"; probe-4). The car's Node apps share one 1000 MB memory
+  limit, which was full (124,406 failed allocations). The app (170-220 MB, the largest) restarted three times, each
+  right after a spike to 210-220 MB.
+  - The stock guidance arrow (`nav-draw.js`) is drawn on the render cache's own picture. It no longer makes a new
+    canvas at each distance change: 18.6 MB in 30 s in probe-4, 5 MB per 100 changes in a test, now none.
+  - Lead-car helper 0.13.28 sends the wheel angle in its own small line when it moved 1 °, at most every 80 ms. The
+    app no longer parses the whole helper message up to ten times a second (`lead-helper.js` was 6.5 % of the CPU).
+- **The dong name has its own place and size** (the user): Position / size → HUD features → AR dong name (260 x 40,
+  over the arrow). The arrow (AR navigation) keeps its own and now uses its whole box.
+- **Choosing AR navigation asks no auxiliary values** (the user): it shows none.
+
 ## HUD Redline 1.5.63
 
 - **AR navigation follows the wheel again** (the user's ar.log: the app's own SteeringAngle read never had a value,
