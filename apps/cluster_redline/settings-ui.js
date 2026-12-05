@@ -166,7 +166,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','economyCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -1026,7 +1026,7 @@ class SettingsPage{
   {if(this.gridOn){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(!/^hud:Grid@/.test(cur)||!m||Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview','hud:Grid@'+Date.now());}
    this.button(cv,local,tr('HUD grid')+' · '+tr(this.gridOn?'On':'Off'),616,146,360,64,()=>{this.gridOn=!this.gridOn;this.settings.set('layoutPreview',this.gridOn?'hud:Grid@'+Date.now():'');this.changed();},!!this.gridOn,'qrlog-grid');}
   // (1.5.40) the Fuel economy check: what the car sends for the coming fuel economy gauge
-  this.button(cv,local,tr('Fuel economy check')+' · '+tr(cfg.economyCheck==='on'?'On':'Off'),776,330,300,52,()=>{this.open='economy';this.choice=0;this.changed();},cfg.economyCheck==='on','economy');
+  this.button(cv,local,tr('Value checks'),776,330,300,52,()=>{this.open='economy';this.choice=0;this.changed();},cfg.economyCheck==='on'||cfg.wiperCheck==='on','economy');
   const armed=this.clearArmed&&Date.now()-this.clearArmed<5000;
   this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),400,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
   if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
@@ -1062,9 +1062,12 @@ class SettingsPage{
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},e=this.liveState&&this.liveState.economyCheck,on=cfg.economyCheck==='on';
   const d=this.liveState&&this.liveState.driving,kmh=d&&typeof d.kmh==='number'?Math.round(d.kmh)+' km/h':'-';
   cv.text(tr('Fuel economy check'),100,126,32,'#ef4050',{literal:true});
+  // (1.5.41, the user: rain, yet the camera says clear) the Wiper check: the helper looks for the wipers and any rain
+  // sensor in the car's catalog and writes their changes in order into probe.txt (QR log collection)
+  this.button(cv,local,tr('Wiper check (probe.txt)')+' · '+tr(cfg.wiperCheck==='on'?'On':'Off'),700,448,460,64,()=>set('wiperCheck',cfg.wiperCheck==='on'?'off':'on'),cfg.wiperCheck==='on','wiper-check');
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('economyCheck',o[0]),cfg.economyCheck===o[0],'economy-'+o[0]));
   cv.text(tr('What the car sends for the fuel economy gauge (km/L, coasting, recuperation). Nothing is shown on the displays yet.'),640,172,19,'#c1cddd',{literal:true});
-  cv.text(tr('Turn it on and send photos: driving, foot off the accelerator, standing still.')+' · '+tr('Speed')+' '+kmh,640,200,17,'#91a1b6',{literal:true});
+  cv.text(tr('Turn it on, drive, take the foot off and stand, then send economy.log (QR log collection).')+' · '+tr('Speed')+' '+kmh,640,200,17,'#91a1b6',{literal:true});
   const cands=e&&e.candidates||[];
   // (1.5.41) the same values go into economy.log once a second, for the QR page
   if(e&&on)cv.text('economy.log · '+(e.lines||0)+' '+tr('log lines')+' · '+tr('Download it with QR log collection (helper 0.13.14)')+(e.logError?' · '+e.logError:''),640,226,16,e.logError?'#ffad45':'#5ee08f',{literal:true});

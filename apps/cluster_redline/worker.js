@@ -552,7 +552,7 @@ function start(ctx) {
              const compassOn = live && config.appEnabled && compassFaces.length > 0;
              // (1.4.29, helper 0.11.0) the weather recognition and the park distance as root, raw: while QR log collection or the warning recording is on
              // (1.4.32) and for the HUD weather badge
-             const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && config.economyCheck === 'on' || live && config.hudWeather !== 'off');
+             const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && (config.economyCheck === 'on' || config.wiperCheck === 'on') || live && config.hudWeather !== 'off');
              // (1.4.45, helper 0.11.8) the parking radar's distances, read all the time while it is on
              const pdcOn = live && config.appEnabled && config.hudPdc === 'on';
              // (1.4.50, helper 0.12.0) the light module's Indicators (hazards too) while the car's indicator fields have sent nothing
@@ -575,7 +575,7 @@ function start(ctx) {
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
                      try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
-                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) cmd.probe = true; if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true; shareHelper.send(cmd); }
+                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) cmd.probe = true; cmd.explore = !!(probeOn && live && config.wiperCheck === 'on'); if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true; shareHelper.send(cmd); }
              { const ht = turnOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.turn; turnSignal.sampleHelper(ht && typeof ht.hex === 'string' ? ht.hex : null, mono()); }
              // (1.4.45) the radar: from R until P, fast or nothing near (pdc-radar.js); its place hides the HUD parts under it
              if (pdcOn) { if (shareHelper.state === 'connected' && shareHelper.last) pdcRadar.fromHelper(shareHelper.last.pdc || { child: 'old_helper' }, at); pdcRadar.tick(at, controller.gear, speedKmh); }

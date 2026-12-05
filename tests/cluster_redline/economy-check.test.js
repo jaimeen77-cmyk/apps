@@ -2,7 +2,7 @@
 // 1.5.40 Fuel economy check: the install adds the consumption, coasting, recuperation and accelerator pedal fields this
 // unit's catalog has (economy-config.js), read only; economy-check.js reads them only while the check is on and shows
 // each one's raw members. Optional: node economy-check.test.js <built package dir> (the screen).
-const assert=require('assert'),path=require('path');
+const assert=require('assert'),path=require('path'),fs0=()=>require('fs');
 const EC=require('../../apps/cluster_redline/economy-check'),CFG=require('../../apps/cluster_redline/economy-config');
 const RL='de.bmw.infotainment.resetlogic.ResetLogic',EFF='de.bmw.infotainment.drivingexcitement.Efficiencytainment',PEDAL='de.bmw.powertrain.AcceleratorPedal',CDS2='de.bmw.infotainment.vehicle.CDS2';
 // a catalog: ResetLogic with three fields (one without ids), recuperation notified only, the pedal on instance 'Inst1'
@@ -59,6 +59,22 @@ const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1'
   e.record(1500,40,'/d',fsm);assert.deepStrictEqual(JSON.parse(files['/d/economy.log']).root,{current:'00b7'});
   e.fromHelper({values:{currentConsumption:{n:3,hex:'00b7',at:1}}},'connected',9000);assert(!e.status(9000).candidates[0].root.fresh,'no new value: stale');
   e.on=false;e.fromHelper(null,'connected',9100);assert.strictEqual(e.status(9100).helper,null);}
+ // 1.5.41 / helper 0.13.14 the Wiper check: the explore finds the wiper module and rain members, subscribes them first
+ // after the turn signals, and writes their changes in order (busy bytes masked) into probe.txt
+ {const fs=require('fs'),os=require('os'),X=require('../../native/redline-lead/explore');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'wiper-')),catFile=path.join(tmp,'cat.json');
+  fs.writeFileSync(catFile,JSON.stringify({interfaces:[
+   {name:'de.bmw.body.Wiper',serviceId:0x5531,version:{major:1},fields:[{name:'statusWiperFront',notifier:{id:0x8001,eventGroups:[1]}},{name:'statusIntervalWiper',notifier:{id:0x8002,eventGroups:[1]}}]},
+   {name:'de.bmw.body.doorsandwindows.SunProtectionRoofWindows',serviceId:0x5501,version:{major:1},fields:[{name:'statusRainMonitoringSHD',notifier:{id:0x8003,eventGroups:[2]}},{name:'controlShadowingPanoramicRoof',notifier:{id:0x8004,eventGroups:[2]}}]},
+   {name:'de.bmw.powertrain.Powertrain',serviceId:0x9530,version:{major:1},fields:[{name:'DataPowerTrain2',notifier:{id:0x8005,eventGroups:[1]}}]}]}));
+  const x=new X.Explore(catFile,tmp),specs=x.start();
+  assert(x.found.list.some((f)=>f.name==='de.bmw.body.Wiper'),'the wiper module found');assert(!x.found.list.some((f)=>/Powertrain/.test(f.name)),'not the powertrain');
+  assert(specs.some((sp)=>/^0x5531:1:1:1:0x8001/.test(sp)),'its front wiper subscribed: '+specs.join(' '));
+  assert(specs.some((sp)=>/^0x5501:.*0x8003/.test(sp)),'the rain member of another interface');assert(specs.findIndex((sp)=>/0x5531/.test(sp))<specs.findIndex((sp)=>/0x8004/.test(sp)),'the wipers before the rest');
+  x.line('ev 0x5531 0x8001 00',1000);x.line('ev 0x5531 0x8001 00',1500);x.line('ev 0x5531 0x8001 02',2000);x.line('ev 0x5531 0x8001 00',3000);
+  const t=x.text();assert(/## wiper \/ rain changes in order/.test(t));assert.strictEqual(x.wipers.length,3,'each change once');assert(/Wiper\.statusWiperFront 02/.test(t));
+  fs.rmSync(tmp,{recursive:true,force:true});}
+ {const src=fs0().readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');assert(/cmd\.explore = !!\(probeOn && live && config\.wiperCheck === 'on'\)/.test(src),'the app asks for the explore while the Wiper check is on');}
  // a refused interface shows its error
  {const e=new EC.EconomyCheck({watch:()=>Promise.resolve({error:'not allowed',shutdown(){}})},null,()=>0,list);e.sync(true);await new Promise((r)=>setImmediate(r));
   assert.strictEqual(e.status(0).candidates[0].error,'not allowed');e.sync(false);}

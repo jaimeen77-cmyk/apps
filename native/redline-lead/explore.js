@@ -31,6 +31,11 @@ const WEATHER = /weather|blockage/i, CHANGES_MAX = 240;
 // with the bytes that change all the time (counters, checksums: BUSY different values or more) shown as '..', so a press
 // on the brake pedal stands out. Read only.
 const BRAKE = /lampexterior|brak|brems|stoplamp|stoplight|stabilizationmanagement/i, BRAKE_NAME = /stabilizationmanagement|\.brake/i, BRAKE_MAX = 400, BUSY = 6;
+// 0.13.14 (the user: rain on the windscreen, the camera's weather recognition still "clear"): the wipers and any rain
+// sensor looked for too (the wiper module by name, members named wiper / rain), right after the turn signals; their
+// changes kept in order as the brake's (busy bytes masked), to match wiper off / auto / fast to their bytes. Case
+// matters: "Rain" or a word starting with "rain", never powertrain, training or drain.
+const WIPER = /wiper|Wiper|wisch|Wisch|(^|[^A-Za-z])rain|Rain|Niederschlag|niederschlag|Precip|precip/, WIPER_NAME = /\.wiper$|\.wiper\.|wiper|rainsensor/i, WIPER_MAX = 400;
 const MAX_IFACES = 32, MAX_SPECS = 160, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
@@ -71,21 +76,21 @@ function find(catalog, root) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name))) return;
+        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
         out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
 }
 class Explore {
     constructor(catalog, root) { this.catalog = catalog; this.root = root; this.reset(); }
-    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; }
+    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; this.wipers = []; }
     /** The specs for redline-someip: each member with its numbers, on each instance described (at most MAX_SPECS). */
     start() {
         this.found = find(this.catalog, this.root); const out = [];
         const side = (f) => SIDE.test(f.name) || f.members.some((m) => SIDE.test(m.name));
         const turn = (f) => TURN_NAME.test(f.name) || f.members.some((m) => TURN.test(m.name));
-        const weather = (f) => WEATHER.test(f.name), brake = (f) => BRAKE_NAME.test(f.name);
-        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && brake(f)), this.found.list.filter((f) => !turn(f) && !brake(f) && weather(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && side(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && !side(f)));
+        const weather = (f) => WEATHER.test(f.name), brake = (f) => BRAKE_NAME.test(f.name), wiper = (f) => WIPER_NAME.test(f.name) || f.members.some((m) => WIPER.test(m.name));
+        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && wiper(f)), this.found.list.filter((f) => !turn(f) && brake(f)), this.found.list.filter((f) => !turn(f) && !brake(f) && weather(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && side(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && !side(f)));
         this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
         const add = (f, m, inst) => { if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
             if (out.some((o) => o.sid === hex(f.sid) && o.id === hex(m.id) && o.spec.split(':')[1] === String(inst))) return;   // (0.13.1) once each
@@ -93,6 +98,8 @@ class Explore {
         const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
         // the side members of all first, then the others (a large interface: only its matching ones)
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => TURN.test(m.name)).forEach((m) => add(f, m, inst))));
+        // 0.13.14: the wiper module's members, and any wiper / rain member elsewhere, right after the turn signals
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && (WIPER.test(m.name) || WIPER_NAME.test(f.name) && f.members.length <= BIG)).forEach((m) => add(f, m, inst))));
         picked.filter(brake).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.filter((f) => !brake(f)).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && BRAKE.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.filter(weather).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name)).forEach((m) => add(f, m, inst))));
@@ -115,17 +122,19 @@ class Explore {
                 this.changes.push('+' + ((t - this.t0) / 1000).toFixed(2) + 's ' + sp.member + ' ' + h); }
             // 0.13.1: a brake candidate's change, in order, the busy bytes masked
             if (sp && (BRAKE.test(sp.member) || BRAKE_NAME.test(sp.iface))) this.brake(k, sp, h, now);
+            if (sp && (WIPER.test(sp.member) || WIPER_NAME.test(sp.iface))) this.brake(k, sp, h, now, this.wipers, WIPER_MAX);
         }
     }
     /** The brake candidate's bytes with the busy ones (BUSY different values or more seen) as '..'; a change of the rest is kept. */
-    brake(k, sp, h, now) {
+    brake(k, sp, h, now, list, max) {
+        list = list || this.brakes; max = max || BRAKE_MAX;
         const b = this.bytes[k] || (this.bytes[k] = { pos: [], last: null });
         for (let i = 0; i < h.length / 2; i++) { const set = b.pos[i] || (b.pos[i] = {}); if (Object.keys(set).length < 32) set[h.substr(i * 2, 2)] = 1; }
         const masked = h.replace(/../g, (x, o) => (Object.keys(b.pos[o / 2] || {}).length >= BUSY ? '..' : x));
         if (masked === b.last) return; b.last = masked;
-        if (this.brakes.length >= BRAKE_MAX) return;
+        if (list.length >= max) return;
         const t = now || Date.now(); if (this.t0 === null) this.t0 = t;
-        this.brakes.push('+' + ((t - this.t0) / 1000).toFixed(2) + 's ' + sp.iface.split('.').pop() + '.' + sp.member + ' ' + masked);
+        list.push('+' + ((t - this.t0) / 1000).toFixed(2) + 's ' + sp.iface.split('.').pop() + '.' + sp.member + ' ' + masked);
     }
     text() {
         const f = this.found; if (!f) return '## the catalog-wide explore (turn signal, parking, brake checks)\noff: run only when asked (helper 0.13.6; it loaded the car\'s SOME/IP while QR log collection was on)\n';
@@ -142,8 +151,10 @@ class Explore {
         out.push('', '## brake lamp / braking changes in order (0.13.1: seconds from the first, member, bytes, ".." = a byte that changes all the time; press and release the brake pedal five times standing, then drive with ACC)');
         if (this.brakes.length) this.brakes.forEach((c) => out.push(c)); else out.push('none yet');
         Object.keys(this.bytes).sort().forEach((k) => out.push('  bytes ' + k + ': ' + this.bytes[k].pos.map((set) => { const v = Object.keys(set || {}); return v.length >= BUSY ? '..' : v.sort().join('/'); }).join(' ')));
+        out.push('', '## wiper / rain changes in order (0.13.14: seconds from the first, member, bytes, ".." = a byte that changes all the time; in the rain: wipers off, auto, slow, fast, off again, each for 10 s)');
+        if (this.wipers.length) this.wipers.forEach((c) => out.push(c)); else out.push('none yet');
         out.push('', '## redline-someip (parking) lines'); this.lines.forEach((l) => out.push(l));
         return out.join('\n') + '\n';
     }
 }
-module.exports = { Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY };
+module.exports = { Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };
