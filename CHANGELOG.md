@@ -8,8 +8,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   left or right turn one chevron is past the corner at 100 m, two at 80 m, three at 50 m and four at 30 m. A merge
   (keep left / right) is a 45 ° slant. A U-turn goes up, across the top and back down: six darts, the whole U at every
   distance (the colour shows how close it is).
-- **Stronger colours** (the user: "they all look white"): the chevrons are the navigation colour with less white,
-  and they get deeper as the turn comes closer.
+- **Stronger colours** (the user: "they all look white"): no white mixed in. The chevrons are the navigation colour
+  itself far away and while following the wheel, and more saturated as the turn comes closer.
 - **The dong name without guidance** (the user: "at least the dong name"): currentLocation has no road name, so the
   dong (for example 금호동2가) is shown over the arrow. It comes from the lead-car helper 0.13.26 (root), which now
   sends the dong with the position.

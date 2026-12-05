@@ -116,11 +116,14 @@ const PHASES = 8, PHASE_MS = 100, COUNT = 5;
 const DART = [[0.55, 0], [-0.5, -0.6], [-0.05, 0], [-0.5, 0.6]];
 const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
 const rgb = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-/** The colours for a navigation colour (#rrggbb, blue by default): {pale, rim, deep, deepRim}. (1.5.62, the user: 1.5.60's
- *  looked white) the colour itself, a little lighter far away, full and darker-rimmed near the turn. */
+// the colour more saturated: its lesser channels pushed down from its strongest (white stays white)
+const saturate = (c, k) => { const M = Math.max.apply(null, c); return c.map((x) => Math.max(0, Math.round(M - (M - x) * (1 + k)))); };
+/** The colours for a navigation colour (#rrggbb, blue by default): {pale, rim, deep, deepRim}. (1.5.62, the user: "too
+ *  pale, it looks white") no white mixed in: the navigation colour itself far away (and following the wheel), more
+ *  saturated near the turn, each with a darker rim. */
 function colours(hex) {
-    const c = rgb(hex) || [55, 198, 255];
-    return { pale: mix(c, [255, 255, 255], 0.3), rim: mix(c, [0, 0, 0], 0.2), deep: c, deepRim: mix(c, [0, 0, 0], 0.55) };
+    const c = rgb(hex) || [55, 198, 255], d = saturate(c, 0.6);
+    return { pale: c, rim: mix(c, [0, 0, 0], 0.35), deep: d, deepRim: mix(d, [0, 0, 0], 0.5) };
 }
 /** 0 (light) .. 1 (deep) for an arrow {side, turn, pre}: the closer the turn, the deeper; straight or following the wheel: light. */
 function depth(v) { const u = v.turn >= 160, lo = u ? PRE_U_MIN : 0, hi = u ? PRE_U : PRE_FULL; return v.side && v.turn && !v.free ? Math.max(0, Math.min(1, 1 - ((v.pre || 0) - lo) / (hi - lo))) : 0; }

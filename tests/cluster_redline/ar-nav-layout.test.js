@@ -79,7 +79,7 @@ assert(Math.abs(A.depth({ side: 1, turn: 90, pre: A.PRE_FULL / 2 }) - 0.5) < 1e-
     assert(A.preOf(100, 180) === A.PRE_U && A.preOf(34, 180) === 1.1 && A.preOf(10, 180) === 1, 'a U-turn: 3 to 1 before it, the U whole');
     assert.strictEqual(A.depth({ side: -1, turn: 180, pre: 1 }), 1, 'a U-turn close: deep');
     // (the user: "all looks white") the arrow's colours stay the navigation colour
-    const c = A.colours('#37c6ff'); assert(c.pale[0] < 140 && c.pale[2] === 255, 'pale but blue: ' + c.pale);
+    const c = A.colours('#37c6ff'); assert.deepStrictEqual(c.pale, [55, 198, 255], 'no white mixed in'); assert(c.deep[0] < 10 && c.deep[1] < 180 && c.deep[2] === 255, 'deeper near: ' + c.deep);
 }
 // the layout and the HUD (from the built package)
 if (process.argv[2]) {
@@ -88,12 +88,12 @@ if (process.argv[2]) {
     assert.strictEqual(settings({ clusterDesign: 'rl-arnav' }).clusterDesign, 'own');
     const n = { visible: true, maneuverVisible: true, maneuver: 'LEFT', distanceText: '120 m', description: 'Road', kind: 'intersection' };
     const st = (design, ar) => ({ renderRpm: true, rpm: 2400, gear: 'D3', mode: 'COMFORT', config: settings({ hudDesign: design, hudNavigationEnabled: true }), navigation: n, aux: { arNav: ar, speedNow: 42 } });
-    const blue = (c, y0) => { let k = 0; for (let y = y0; y < 480; y++) for (let x = 0; x < 800; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p + 1] > 150 && c.d[p + 2] > 240) k++; /* (1.5.62) the navigation colour, less white */ } return k; };
+    const blue = (c, y0) => { let k = 0; for (let y = y0; y < 480; y++) for (let x = 250; x < 500; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p + 1] > 150 && c.d[p + 2] > 240) k++; /* (1.5.62) the navigation colour, less white */ } return k; };
     const ar = Object.assign({}, A.SAMPLE, { pre: A.PRE_FULL }), on = HUD.draw(st('rl-arnav', ar)), off = HUD.draw(st('rl-music', ar));
-    const deepPx = (c) => { let k = 0; for (let y = 180; y < 480; y++) for (let x = 0; x < 800; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p] < 80 && c.d[p + 1] > 140 && c.d[p + 2] > 240) k++; } return k; };
+    const deepPx = (c) => { let k = 0; for (let y = 180; y < 480; y++) for (let x = 0; x < 800; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p] < 30 && c.d[p + 1] > 140 && c.d[p + 2] > 240) k++; } return k; };
     const near = HUD.draw(st('rl-arnav', Object.assign({}, A.SAMPLE, { pre: 0 })));
     assert(deepPx(near) - deepPx(on) > 200,   /* the stock turn icon is deep blue in both */ 'the turn close: deep blue ' + deepPx(near) + ' (at 100 m ' + deepPx(on) + ')');
-    assert(blue(on, 180) - blue(off, 180) > 50, 'the AR arrowheads drawn at the bottom middle: ' + blue(on, 180) + ' (another layout ' + blue(off, 180) + ')');
+    assert(blue(on, 180) - blue(off, 180) > 200, 'the AR arrowheads drawn at the bottom middle (left of the stock turn icon): ' + blue(on, 180) + ' (another layout ' + blue(off, 180) + ')');
     assert(HUD.arView(st('rl-arnav', ar)).v.side === -1 && HUD.arView(st('rl-standard', ar)) === null);
     // (1.5.61, probe-3) drawn into the cache's own picture: the same pixels, no canvas made
     { const { Canvas } = require(js + '/kit/canvas'), AR = require(js + '/ar-nav'), p = AR.painter(AR.W, AR.H), v = Object.assign({ color: '#37c6ff' }, A.SAMPLE), c = new Canvas(AR.W, AR.H); c.clear([0, 0, 0, 0]);
