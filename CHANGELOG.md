@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.56
+
+- **Music layout: the progress line moved down** (the user): out of the text column to its own row under the cover
+  and the text, across the whole width (time played, the line, the length). The title block has the cover's full
+  height again.
+
 ## HUD RED LINE PRO 1.5.55 (lead-car helper 0.13.23: USB covers and the song's time)
 
 - **Music layout: a line from the song's start to its end** (the user, on this layout only): the time played at the
