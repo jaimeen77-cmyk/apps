@@ -79,7 +79,7 @@ const MODES_ITEMS={hudModes:{key:'hudModes',label:'Drive-mode display',type:'act
 const MODE_LABELS={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},OUT_LABELS={redline:'Redline app',stock:'Stock display',bc:'BC mode',comfort:'As Comfort'};
 const HEADWAY_KEYS=Object.keys(D.defaults).filter(k=>/^hudHeadway/.test(k));
 const LAUNCH_KEYS=Object.keys(D.defaults).filter(k=>/^hudLaunch/.test(k));
-const LIGHT_KEYS=Object.keys(D.defaults).filter(k=>/^hud(Light|TrafficLight|YieldAcc|Acc|Weather|Music|Pdc)/.test(k));
+const LIGHT_KEYS=Object.keys(D.defaults).filter(k=>/^hud(Light|TrafficLight|YieldAcc|Acc|Weather|Music|ArNav|Pdc)/.test(k));
 const NAV_COLOR_LABELS={orange:'Orange',green:'Green',blue:'Blue',white:'White',lime:'Neon'};
 const TURN_STYLE_LABELS={arrow:'Default arrow',chevron3:'<<<  >>>',chevron:'<  >'},TURN_COLOR_LABELS={green:'Green',blue:'Blue',orange:'Orange'};
 // (1.5.4 fix) the navigation parts' width / height (display-config STRETCH, since 1.4.15) kept too: a NAV slot, a favourite
@@ -126,7 +126,7 @@ function accText(a){return !a||!a.asked?tr('ACC not read'):a.helper!=='connected
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'},clusterPlace:{key:'clusterPlace',label:'Cluster position / size',type:'action'}};
 // the HUD's own parts in one Position / size screen (HUD features): turn signals, blind spot, door, headway, 0-100, navigation
-const FEATURE_PARTS=[].concat(D.TURN_PARTS.map(p=>Object.assign({kind:'turn'},p)),D.BLIND_PARTS.map(p=>Object.assign({kind:'turn'},p)),D.DOOR_PARTS.map(p=>Object.assign({kind:'door'},p)),D.HEADWAY_PARTS.map(p=>Object.assign({kind:'headway'},p)),D.LAUNCH_PARTS.map(p=>Object.assign({kind:'launch'},p)),D.LIGHT_PARTS.map(p=>Object.assign({kind:'light'},p)),D.ACC_PARTS.map(p=>Object.assign({kind:'acc'},p)),D.NAV_LAYOUT_PARTS.map(p=>Object.assign({kind:'nav'},p)),D.WEATHER_PARTS.map(p=>Object.assign({kind:'weather'},p)),D.MUSIC_PARTS.map(p=>Object.assign({kind:'music'},p)),D.PDC_PARTS.map(p=>Object.assign({kind:'pdc'},p)));
+const FEATURE_PARTS=[].concat(D.TURN_PARTS.map(p=>Object.assign({kind:'turn'},p)),D.BLIND_PARTS.map(p=>Object.assign({kind:'turn'},p)),D.DOOR_PARTS.map(p=>Object.assign({kind:'door'},p)),D.HEADWAY_PARTS.map(p=>Object.assign({kind:'headway'},p)),D.LAUNCH_PARTS.map(p=>Object.assign({kind:'launch'},p)),D.LIGHT_PARTS.map(p=>Object.assign({kind:'light'},p)),D.ACC_PARTS.map(p=>Object.assign({kind:'acc'},p)),D.NAV_LAYOUT_PARTS.map(p=>Object.assign({kind:'nav'},p)),D.WEATHER_PARTS.map(p=>Object.assign({kind:'weather'},p)),D.MUSIC_PARTS.map(p=>Object.assign({kind:'music'},p)),D.AR_PARTS.map(p=>Object.assign({kind:'arnav'},p)),D.PDC_PARTS.map(p=>Object.assign({kind:'pdc'},p)));
 const YIELD_ITEM={key:'clusterYieldGuidance',label:'Cluster · yield to navigation',type:'choice',options:[['off',tr('Do not yield')],['phone',tr('Yield during Waze guidance · all modes')],['nosport',tr('Yield during Waze guidance · except Sport')]]};
 const COMFORT_ITEM={key:'comfortShiftRpm',label:'Shift alert RPM · Comfort / Eco',type:'choice',options:[[0,tr('Automatic (90 % of Sport)')]].concat([2000,2250,2500,2750,3000,3250,3500,4000,4500,5000].map(v=>[v,v+' rpm']))};
 function options(item,cfg){
@@ -1574,7 +1574,7 @@ class SettingsPage{
   this.layoutSelected=new Set(all?[parts[0].key]:parts.map(p=>p.key));this.layoutPart=Math.max(0,this.layoutParts().findIndex(p=>this.layoutSelected.has(p.key)));
   const refresh=this.previewRefresh();if(refresh.layoutPreview!==undefined)this.settings.set('layoutPreview',refresh.layoutPreview);this.changed();}
  // A HUD lamp part's place (null for anything else)
- lampRect(cfg,p){const k=p&&p.kind||this.layoutKind,key=p&&p.key;if(k==='light')return D.lightRect(cfg);if(k==='music')return D.musicRect(cfg);if(k==='pdc')return D.pdcRect(cfg);if(k==='acc')return D.accRect(cfg);
+ lampRect(cfg,p){const k=p&&p.kind||this.layoutKind,key=p&&p.key;if(k==='light')return D.lightRect(cfg);if(k==='music')return D.musicRect(cfg);if(k==='arnav')return D.arNavRect(cfg);if(k==='pdc')return D.pdcRect(cfg);if(k==='acc')return D.accRect(cfg);
   if(k==='door')return D.doorRect(cfg);if(k==='headway')return D.headwayRect(cfg);if(k==='launch')return D.launchRect(cfg);
   if(k==='turn'){const f=/^Blind/.test(key)?D.blindRect:D.turnRect,sides=/Right$/.test(key)?['right']:/Left$/.test(key)?['left']:['left','right'];return sides.map(sd=>f(cfg,sd));}
   if((k==='nav'||this.layoutTab()===3)&&D.NAV_LAYOUT_PARTS.some(n=>n.key===key))return D.navRect(cfg,key);return null;}
@@ -1599,7 +1599,7 @@ class SettingsPage{
  // the preview marker kept fresh while a Position / size screen is open (it expires two minutes after it was set)
  keepPreview(){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(m&&Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview',this.previewValue());}
  // whether a HUD feature is switched on (its part shown dimmed in HUD features when it is not)
- featureOn(cfg,p){const k=p.kind;if(k==='turn')return /^Blind/.test(p.key)?cfg.hudTurnBlindSpot==='on':cfg.hudTurnSignals==='on';if(k==='pdc')return cfg.hudPdc==='on';if(k==='door')return cfg.hudDoorAlert!=='off';if(k==='headway')return cfg.hudHeadway!=='off'||cfg.hudLaneLines==='on';if(k==='launch')return cfg.hudLaunch==='on';if(k==='light')return cfg.hudTrafficLight!=='off';if(k==='weather')return cfg.hudWeather!=='off';if(k==='music')return cfg.hudMusic==='on';if(k==='acc')return cfg.hudYieldAcc!=='off';if(k==='nav')return p.key==='CarAlert'?true:cfg.hudNavigationEnabled!==false&&cfg.navDisplayMode!=='stock';return true;}
+ featureOn(cfg,p){const k=p.kind;if(k==='turn')return /^Blind/.test(p.key)?cfg.hudTurnBlindSpot==='on':cfg.hudTurnSignals==='on';if(k==='pdc')return cfg.hudPdc==='on';if(k==='door')return cfg.hudDoorAlert!=='off';if(k==='headway')return cfg.hudHeadway!=='off'||cfg.hudLaneLines==='on';if(k==='launch')return cfg.hudLaunch==='on';if(k==='light')return cfg.hudTrafficLight!=='off';if(k==='weather')return cfg.hudWeather!=='off';if(k==='music')return cfg.hudMusic==='on';if(k==='arnav')return cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(k==='acc')return cfg.hudYieldAcc!=='off';if(k==='nav')return p.key==='CarAlert'?true:cfg.hudNavigationEnabled!==false&&cfg.navDisplayMode!=='stock';return true;}
  // (1.3.109, the user) a larger size that would take a selected part (or the selected parts together) past the HUD's
  // edge (the cluster's for the cluster) is not taken: the part stays as it is. Measured where the part would be, not
  // where it is pulled back to.

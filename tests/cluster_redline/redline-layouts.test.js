@@ -24,11 +24,12 @@ for(const st of RL.stylesFor('hud')){
  assert(Math.abs(r.h/r.w-RL.heightOf(st)/400)<0.01,st+': a layout keeps its shape');
  // (1.5.60) AR navigation's arrow is drawn under its layout on purpose (ar-nav-layout.test.js): not counted below
  // (1.3.107) every layout the same drawn height as Standard's, at most 400 px wide, its middle on Standard's line
- {const u=RL.extent(cfg,'hud'),k=r.w/RL.IW,dh=(u.y1-u.y0)*k,dw=(u.x1-u.x0)*k,cy=r.y+(u.y0+u.y1)/2*k,cx=r.x+(u.x0+u.x1)/2*k;
+ // (1.5.62) AR navigation draws nothing of its own in its rectangle (the arrow has its own place and size): not measured
+ if(st!=='arnav'){const u=RL.extent(cfg,'hud'),k=r.w/RL.IW,dh=(u.y1-u.y0)*k,dw=(u.x1-u.x0)*k,cy=r.y+(u.y0+u.y1)/2*k,cx=r.x+(u.x0+u.x1)/2*k;
   assert(dh>=118&&dh<=126&&dw<=401,st+': '+Math.round(dw)+' x '+Math.round(dh)+' drawn, like Standard');assert(Math.abs(cy-162)<=2&&Math.abs(cx-400)<=2,st+': in the middle, on one line (1.4.3: 5 px lower)');}
- {const u=RL.extent(cfg,'hud'),k=r.w/RL.IW;const down=((RL.HUD_BASE[st]||{}).y||0)*hf.h/240;assert(r.x+u.x0*k>=sa.x-1&&r.y+u.y0*k>=sa.y-1&&r.x+u.x1*k<=sa.x+sa.w+1&&r.y+u.y1*k<=sa.y+sa.h+down+1,st+' starts in the default design area, lowered by its tuned default');}
+ if(st!=='arnav'){const u=RL.extent(cfg,'hud'),k=r.w/RL.IW;const down=((RL.HUD_BASE[st]||{}).y||0)*hf.h/240;assert(r.x+u.x0*k>=sa.x-1&&r.y+u.y0*k>=sa.y-1&&r.x+u.x1*k<=sa.x+sa.w+1&&r.y+u.y1*k<=sa.y+sa.h+down+1,st+' starts in the default design area, lowered by its tuned default');}
  const direct=HUD.draw(state),cached=HUD.draw(Object.assign({},state,{renderCache:HUD.createCache()}));
- assert(alpha(direct,r.x,r.y,r.x+r.w,r.y+r.h)>800,st+' draws its layout');
+ if(st!=='arnav')assert(alpha(direct,r.x,r.y,r.x+r.w,r.y+r.h)>800,st+' draws its layout');
  if(!((RL.HUD_BASE[st]||{}).read)&&st!=='arnav')assert.strictEqual(alpha(direct,0,0,800,480),alpha(direct,r.x,r.y,r.x+r.w,r.y+r.h),st+' draws nothing outside its rectangle (no RPM face)');
  {let diff=0;for(let i=3;i<direct.d.length;i+=4)if((direct.d[i]>0)!==(cached.d[i]>0)||Math.abs(direct.d[i]-cached.d[i])>8)diff++;assert(diff<=direct.w*direct.h*0.001,st+': cached and direct paths agree ('+diff+' px)');}
  assert(!Buffer.from(direct.d).equals(Buffer.from(own.d)));images[st]=Buffer.from(direct.d);

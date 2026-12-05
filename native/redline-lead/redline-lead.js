@@ -42,7 +42,9 @@ const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.joi
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
-const VERSION = '0.13.24', { Share } = require('./share'), { Probe } = require('./probe');
+// 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
+const VERSION = '0.13.26', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -185,6 +187,20 @@ function onLine(l) {
     }
     schedule();
 }
+// 0.13.26 (app 1.5.62, the user: "the dong name with no guidance"; ar.log 2026-12-05): currentLocation holds the address
+// as strings, each [u32 length][EF BB BF + UTF-8]: 서울특별시 / 성동구 / 대한민국 / 금호동2가 / KOR / 서울특별시 (no road name).
+/** The address strings in order, and the dong (the first ending 동 / 가 / 읍 / 면 / 리, the country left out), or null. */
+function placeOf(b) {
+    const list = [];
+    for (let i = 4; i + 3 <= b.length; i++) {
+        if (b[i] !== 0xef || b[i + 1] !== 0xbb || b[i + 2] !== 0xbf) continue;
+        const n = b.readUInt32BE(i - 4); if (n < 4 || n > 200 || i + n > b.length) continue;
+        const t = b.slice(i + 3, i + n).toString('utf8').replace(/\u0000+$/, '').trim(); if (t) list.push(t); i += n - 1;
+    }
+    if (!list.length) return null;
+    const dong = list.find((t) => /[\uac00-\ud7a3][0-9]*[동가읍면리]$/.test(t) && !/국$/.test(t)) || null;
+    return { dong, list: list.slice(0, 8) };
+}
 function onPosLine(l) {
     const p = l.split(' '), P = state.position;
     if (p[0] === 'ok') { P.child = 'registered'; return; }
@@ -194,7 +210,7 @@ function onPosLine(l) {
     let b; try { b = Buffer.from(p[3], 'hex'); } catch (e) { return; }
     P.rx++; const w = decodeWgs(b), at = Date.now();
     const v = w ? { lat: w.lat, lon: w.lon, valid: w.valid, off: w.off, endian: w.endian, len: b.length, at } : { lat: null, lon: null, valid: false, len: b.length, at };
-    if (p[2] === '0x8001') P.map = v; else if (p[2] === '0x8004') { v.fix = b[0] <= 3 ? b[0] : null; P.raw = v; }
+    if (p[2] === '0x8001') { P.map = v; const pl = placeOf(b); if (pl) P.place = Object.assign({ at }, pl); } else if (p[2] === '0x8004') { v.fix = b[0] <= 3 ? b[0] : null; P.raw = v; }
     schedule();
 }
 function startPos() {
@@ -205,7 +221,7 @@ function startPos() {
     c.on('error', () => { state.position.child = 'error'; });
     c.on('exit', () => { if (posChild === c) { posChild = null; state.position.child = 'off'; } });
 }
-function stopPos() { const c = posChild; posChild = null; state.position.child = 'off'; state.position.map = null; state.position.raw = null; state.position.rx = 0; state.position.avail = null;
+function stopPos() { const c = posChild; posChild = null; state.position.child = 'off'; state.position.map = null; state.position.raw = null; state.position.place = null; state.position.rx = 0; state.position.avail = null;
     if (!c) return; try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
 // 0.7.0: the ACC display, a third redline-someip of the same kind as the position's, only while the app asks
 let accChild = null, accBuf = '', accAskedAt = 0;
@@ -345,7 +361,9 @@ function mainText(now) {
         'position (cameras, light list, compass)  ' + (P && P.on ? P.child + ' · received ' + (P.rx || 0) : 'not asked'),
         'ACC display  ' + (A.on ? A.child + ' · offered ' + (A.avail === null ? '?' : A.avail ? 'yes' : 'NO') + ' · received ' + A.rx + (A.value ? ' · on ' + A.value.on : '') : 'not asked'),
         'parking radar  ' + (D.on ? D.child + ' · received ' + D.rx + ' · ' + age(D.at) : 'not asked (Parking radar off)'),
-        'turn signal Indicators  ' + (T.on ? T.child + ' · received ' + T.rx + (T.hex ? ' · ' + T.hex : '') : 'not asked'), ''];
+        'turn signal Indicators  ' + (T.on ? T.child + ' · received ' + T.rx + (T.hex ? ' · ' + T.hex : '') : 'not asked'),
+        // 0.13.25: the AR log (ar-log.js) as it is now
+        'AR log (ar.log)  ' + (arLog.on ? arLog.child + ' · lines ' + arLog.lines + (arLog.error ? ' · ' + arLog.error : '') + ' · ' + (arLog.dir ? 'folder ok' : 'no folder') + ' · subscribed ' + arLog.list.map((s) => s.field + (arLog.values[s.field] ? ' ' + arLog.values[s.field].n : ' 0')).join(', ') + (arLog.missing.length ? ' · not: ' + arLog.missing.join('; ') : '') : 'not asked (AR turn check off)'), ''];
     return out.join('\n') + '\n';
 }
 share.probeText = () => (probe.on ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text() : probeLast);
@@ -444,4 +462,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

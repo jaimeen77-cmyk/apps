@@ -2,6 +2,39 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.62
+
+- **AR navigation: a new arrow** (the user's two sketches): five chevrons go straight up, then turn at the top. For a
+  left or right turn one chevron is past the corner at 100 m, two at 80 m, three at 50 m and four at 30 m. A merge
+  (keep left / right) is a 45 ° slant. A U-turn goes up, across the top and back down: six darts, the whole U at every
+  distance (the colour shows how close it is).
+- **Stronger colours** (the user: "they all look white"): no white mixed in. The chevrons are the navigation colour
+  itself far away and while following the wheel, and more saturated as the turn comes closer.
+- **The dong name without guidance** (the user: "at least the dong name"): currentLocation has no road name, so the
+  dong (for example 금호동2가) is shown over the arrow. It comes from the lead-car helper 0.13.26 (root), which now
+  sends the dong with the position.
+- **No guidance: the arrow follows the wheel from 45 °, one dart at a time** (the user): from the wheel's 45 ° one to
+  four darts bend 45 °, then from 150 ° one to four darts bend 90 °, the corner up top as in a guided turn. From 400 ° (near
+  full lock) the arrow is a U-turn.
+- **Place and size of the AR navigation** in Position / size → HUD features (AR navigation). The default is smaller
+  (300 x 200, at the bottom middle of the HUD; 1.5.60 was 480 x 200). Every guided arrow has its top on one line:
+  the corner stays up there, and only the darts below and past it change.
+- **The layout shows no speed or gear** (the user): only the arrow and the dong name. The stock navigation is shown
+  as before.
+- Lead-car helper 0.13.26: the dong name in `Positioning.currentLocation` sent with the position (`placeOf`).
+
+## HUD Redline 1.5.61
+
+- **The steering wheel angle read right** (the user's ar.log, read as root): SteeringAngle's angle is 0x8000 for
+  straight ahead, 0.04395 ° a step, low byte first (92 80 at rest = 6 °; +306 ° with the yaw rate +30 °/s), not the
+  signed value Live Data reads: 1.5.60 read about -1433 ° and dropped it, so the AR arrow never followed the wheel.
+  The app's value is taken with its bytes either way round (the one nearer the last angle), and its raw number goes
+  to ar.log. The play before the arrow bends is now 10 °.
+- **AR navigation: no new canvas at each step of the flow** (the user's probe-3: `ar-nav.js` made 60-110 MB of
+  canvases every 30 s, CPU 50-100 %): the arrow is drawn on the render cache's own picture (`into`), nothing allocated.
+- Lead-car helper 0.13.25: probe.txt shows the AR log (ar.log): its subscriptions, the values received, the lines
+  written, and why not.
+
 ## HUD Redline 1.5.60
 
 - **ar.log, written as root** (lead-car helper 0.13.24; the user: "leave the log with root rights"): while the AR turn

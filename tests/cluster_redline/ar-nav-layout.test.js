@@ -2,7 +2,8 @@
 // 1.5.60 (the user, docs/NAV-AR-TURN-PLAN.ko.md): the AR navigation HUD layout. A straight arrow without a turn inside
 // 100 m (the user); a left / right turn inside 100 m with its bend coming closer; at the turn the arrow straightens by what the car
 // has turned (the yaw rate, else the GPS heading, else in 3 s), then straight; the next turn inside 100 m at once.
-// The car's own guidance parts show with it. The layout: speed, distance and road over an rpm bar, gear.
+// The car's own guidance parts show with it. (1.5.62) the layout draws nothing of its own; the arrow has its own place and
+// size; past the corner 1 dart at 100 m, 2 at 80 m, 3 at 50 m, 4 at 30 m (the user's sketch); the dong name without guidance.
 const assert = require('assert'), path = require('path');
 const A = require('../../apps/cluster_redline/ar-nav');
 assert.deepStrictEqual(A.angleOf('LEFT'), { side: -1, deg: 90 }); assert.deepStrictEqual(A.angleOf('SLIGHT_RIGHT'), { side: 1, deg: 45 });
@@ -15,15 +16,15 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     assert.deepStrictEqual(go(null, 0, 10), { side: 0, turn: 0, pre: 0 }, 'no guidance: straight');
     assert.strictEqual(go(nav('LEFT', '400 m'), 0, 10).turn, 0, 'a turn farther than 100 m: straight');
     assert.strictEqual(go(nav('LEFT', '150 m'), 0, 10).turn, 0, '150 m: still straight');
-    let v = go(nav('LEFT', '75 m'), 0, 10); assert.deepStrictEqual(v, { side: -1, turn: 90, pre: 2.7 });
-    v = go(nav('LEFT', '25 m'), 0, 10); assert.strictEqual(v.pre, 0.9, 'the bend closer');
+    let v = go(nav('LEFT', '75 m'), 0, 10); assert.deepStrictEqual(v, { side: -1, turn: 90, pre: 2.9 });
+    v = go(nav('LEFT', '25 m'), 0, 10); assert.strictEqual(v.pre, 0.7, 'the bend closer');
     go(nav('LEFT', '20 m'), 0, 10); go(nav('LEFT', '10 m'), 0, 10);
     for (let i = 0; i < 25; i++) v = go(nav('STRAIGHT_ON', '900 m'), 18, 10);   // 2.5 s at 18°/s: 45° turned
     assert.strictEqual(v.side, -1); assert(Math.abs(v.turn - 45) <= 5, 'half straightened: ' + v.turn);
     for (let i = 0; i < 25; i++) v = go(nav('STRAIGHT_ON', '900 m'), 18, 10);
     assert.deepStrictEqual(v, { side: 0, turn: 0, pre: 0 }, 'turned: straight');
     v = go(nav('RIGHT', '75 m'), 0, 10); assert.strictEqual(v.turn, 0, 'straight a moment after the turn');
-    t += A.DONE_MS; v = go(nav('RIGHT', '70 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.5 }, 'then the next turn');
+    t += A.DONE_MS; v = go(nav('RIGHT', '70 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.7 }, 'then the next turn');
 }
 // no yaw rate: the GPS heading; neither: the arrow straightens in 3 s
 {
@@ -41,15 +42,24 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
 // (the user) no guidance: the arrow follows the steering wheel (left positive); with guidance the wheel is not used
 {
     const a = new A.ArNav(); let t = 0; const go = (n, st) => { const v = a.tick(t, n, null, null, st); t += 100; return v; };
-    assert.deepStrictEqual(go(null, 3), { side: 0, turn: 0, pre: 0 }, 'the play: straight');
-    assert.deepStrictEqual(go(null, 95), { side: -1, turn: 30, pre: 0, free: 1 }, 'wheel 95° left');
-    assert.deepStrictEqual(go(null, -400), { side: 1, turn: 90, pre: 0, free: 1 }, 'wheel hard right: at most 90');
+    assert.deepStrictEqual(go(null, 8), { side: 0, turn: 0, pre: 0 }, 'the play: straight');
+    assert.deepStrictEqual(go(null, 44), { side: 0, turn: 0, pre: 0 }, '(1.5.62, the user) under 45°: straight');
+    // (1.5.62, the user) one dart at a time: 45° from the wheel's 45° (1 to 4 darts), then 90° from 150° (1 to 4 again)
+    assert.deepStrictEqual(go(null, 46), { side: -1, turn: 45, pre: 4, free: 1 }, 'wheel 46° left: one dart bent 45°');
+    assert.deepStrictEqual(go(null, 100), { side: -1, turn: 45, pre: 2.4, free: 1 }, 'wheel 100° left');
+    assert.deepStrictEqual(go(null, 150), { side: -1, turn: 90, pre: 4, free: 1 }, 'wheel 150°: one dart bent 90°');
+    assert.deepStrictEqual(go(null, -350), { side: 1, turn: 90, pre: 0.9, free: 1 }, 'wheel 350° right: four darts bent 90°');
+    assert.deepStrictEqual(go(null, -400), { side: 1, turn: 180, pre: 1, free: 1 }, '(the user) wheel near full lock: the U-turn');
     assert.strictEqual(go(null, null).turn, 0, 'no wheel angle: straight');
     assert.strictEqual(go(nav('STRAIGHT_ON', '2 km'), 95).turn, 0, 'guided: the wheel not followed');
-    assert.strictEqual(A.depth({ side: -1, turn: 30, pre: 0, free: 1 }), 0, 'following the wheel: pale');
+    assert.strictEqual(A.depth({ side: -1, turn: 90, pre: 0.9, free: 1 }), 0, 'following the wheel: pale');
     const X = require('../../apps/cluster_redline/aux-info');
-    assert(Math.abs(X.steer({ actualValueSteeringAngleDriver: 1000 }) - 43.95) < 1e-9); assert(Math.abs(X.steer({ actualValueSteeringAngleDriver: 65536 - 1000 }) + 43.95) < 1e-9);
-    assert.strictEqual(X.steer({ actualValueSteeringAngleDriver: 32767 }), null); assert.strictEqual(X.steer({}), null);
+    // (1.5.61, the user's ar.log) 0x8000 straight ahead, low byte first on the wire; either byte order taken, the nearer one
+    const st = (r) => X.steer({ actualValueSteeringAngleDriver: r }), near = (a, b) => Math.abs(a - b) < 0.05;
+    X.steer.reset(); assert(near(st(0x8092), 6.4), 'at rest: ' + st(0x8092)); X.steer.reset(); assert(near(st(0x9280), 6.4), 'the bytes the other way round');
+    assert(near(st(0x2a9b), 305.6), 'turning (yaw +30): ' + st(0x2a9b)); assert(near(st(0x6338), -323.8), 'the other way (yaw -34)');
+    assert(near(st(0x2a9b), 305.6)); assert(near(st(0x9b2a), 305.6), 'kept near the last angle, the bytes either way: ' + st(0x9b2a));
+    assert.strictEqual(X.steer.raw(), 0x9b2a); assert.strictEqual(X.steer({}), null); X.steer.reset();
     const { settings } = require('../../apps/cluster_redline/policy'), src = X.SOURCES.find((s) => s.members.steer);
     assert(src.iface === 'de.bmw.chassis.SteeringAngle' && src.pollMs === 200 && src.ttlMs === 1000 && src.fresh);
 }
@@ -57,10 +67,19 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
 assert.strictEqual(A.depth({ side: 0, turn: 0, pre: 0 }), 0); assert.strictEqual(A.depth({ side: -1, turn: 90, pre: A.PRE_FULL }), 0);
 assert(Math.abs(A.depth({ side: 1, turn: 90, pre: A.PRE_FULL / 2 }) - 0.5) < 1e-9); assert.strictEqual(A.depth({ side: 1, turn: 45, pre: 0 }), 1);
 // the arrow's path: the part after the bend keeps its length; the bend moves with pre
+// (1.5.62, the user's sketches) a 90° left: up, then left at the top; a merge 45°; a U-turn up, across, down
 {
-    const p1 = A.path(3.6, 90, -1), p2 = A.path(0, 90, -1), last = (p) => p.pts[p.end];
-    assert(Math.abs(last(p1).z - 3.6 - last(p2).z) < 0.05, 'pre moves the whole bend forward');
-    assert(Math.abs(Math.abs(last(p2).x) - (1.6 + 1.7)) < 0.15, 'the arm after the bend: 1.7');
+    const near = (a, b) => Math.abs(a - b) < 1e-6, end = (p) => A.along(p, p.reduce((s, x) => s + x[1], 0));
+    assert.deepStrictEqual(A.path(2, 0, 0), [[0, 2 + 9]]);
+    const l = end(A.path(2, 90, -1)); assert(near(l.y, 2) && near(l.x, -9) && l.h === -90, 'left at the top: ' + JSON.stringify(l));
+    assert.deepStrictEqual(A.angleOf('KEEP_LEFT'), { side: -1, deg: 45 });
+    const m = end(A.path(1, 45, 1)); assert(m.x > 6 && near(m.x, m.y - 1), 'a 45° slant: ' + JSON.stringify(m));
+    const u = end(A.path(1, 180, -1)); assert(u.x < -1.5 && u.y < 0 && Math.abs(u.h) === 180, 'a U-turn comes back down: ' + JSON.stringify(u));
+    [[100, 4], [80, 3.1], [50, 1.8], [30, 0.9], [10, 0]].forEach(([m2, pre]) => assert.strictEqual(A.preOf(m2, 90), pre, m2 + ' m'));
+    assert(A.preOf(100, 180) === A.PRE_U && A.preOf(34, 180) === 1.1 && A.preOf(10, 180) === 1, 'a U-turn: 3 to 1 before it, the U whole');
+    assert.strictEqual(A.depth({ side: -1, turn: 180, pre: 1 }), 1, 'a U-turn close: deep');
+    // (the user: "all looks white") the arrow's colours stay the navigation colour
+    const c = A.colours('#37c6ff'); assert.deepStrictEqual(c.pale, [55, 198, 255], 'no white mixed in'); assert(c.deep[0] < 10 && c.deep[1] < 180 && c.deep[2] === 255, 'deeper near: ' + c.deep);
 }
 // the layout and the HUD (from the built package)
 if (process.argv[2]) {
@@ -69,13 +88,16 @@ if (process.argv[2]) {
     assert.strictEqual(settings({ clusterDesign: 'rl-arnav' }).clusterDesign, 'own');
     const n = { visible: true, maneuverVisible: true, maneuver: 'LEFT', distanceText: '120 m', description: 'Road', kind: 'intersection' };
     const st = (design, ar) => ({ renderRpm: true, rpm: 2400, gear: 'D3', mode: 'COMFORT', config: settings({ hudDesign: design, hudNavigationEnabled: true }), navigation: n, aux: { arNav: ar, speedNow: 42 } });
-    const blue = (c, y0) => { let k = 0; for (let y = y0; y < 480; y++) for (let x = 0; x < 800; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p] > 170 && c.d[p + 1] > 220 && c.d[p + 2] > 240) k++; } return k; };
+    const blue = (c, y0) => { let k = 0; for (let y = y0; y < 480; y++) for (let x = 250; x < 500; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p + 1] > 150 && c.d[p + 2] > 240) k++; /* (1.5.62) the navigation colour, less white */ } return k; };
     const ar = Object.assign({}, A.SAMPLE, { pre: A.PRE_FULL }), on = HUD.draw(st('rl-arnav', ar)), off = HUD.draw(st('rl-music', ar));
-    const deepPx = (c) => { let k = 0; for (let y = 300; y < 480; y++) for (let x = 0; x < 800; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p] < 120 && c.d[p + 1] > 140 && c.d[p + 2] > 240) k++; } return k; };
+    const deepPx = (c) => { let k = 0; for (let y = 180; y < 480; y++) for (let x = 0; x < 800; x++) { const p = (y * 800 + x) * 4; if (c.d[p + 3] > 200 && c.d[p] < 30 && c.d[p + 1] > 140 && c.d[p + 2] > 240) k++; } return k; };
     const near = HUD.draw(st('rl-arnav', Object.assign({}, A.SAMPLE, { pre: 0 })));
-    assert(deepPx(near) > 400 && deepPx(near) > deepPx(on) * 4, 'the turn close: deep blue ' + deepPx(near) + ' (at 100 m ' + deepPx(on) + ')');
-    assert(blue(on, 300) > 400, 'the AR arrowheads drawn under the layout: ' + blue(on, 300)); assert(blue(off, 300) < 50, 'not with another layout: ' + blue(off, 300));
+    assert(deepPx(near) - deepPx(on) > 200,   /* the stock turn icon is deep blue in both */ 'the turn close: deep blue ' + deepPx(near) + ' (at 100 m ' + deepPx(on) + ')');
+    assert(blue(on, 180) - blue(off, 180) > 200, 'the AR arrowheads drawn at the bottom middle (left of the stock turn icon): ' + blue(on, 180) + ' (another layout ' + blue(off, 180) + ')');
     assert(HUD.arView(st('rl-arnav', ar)).v.side === -1 && HUD.arView(st('rl-standard', ar)) === null);
+    // (1.5.61, probe-3) drawn into the cache's own picture: the same pixels, no canvas made
+    { const { Canvas } = require(js + '/kit/canvas'), AR = require(js + '/ar-nav'), p = AR.painter(AR.W, AR.H), v = Object.assign({ color: '#37c6ff' }, A.SAMPLE), c = new Canvas(AR.W, AR.H); c.clear([0, 0, 0, 0]);
+      assert.strictEqual(typeof p.into, 'function'); p.into(c, v); assert(Buffer.from(c.d).equals(Buffer.from(p.draw(v).d)), 'into = draw'); }
     const k1 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 1 })), 'hud'), k2 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 2 })), 'hud');
     assert.notStrictEqual(k1, k2, 'the streaks move: the frame changes');
     assert(HUD.arView(st('rl-arnav', null)).v.side === 0, 'no view yet: straight');

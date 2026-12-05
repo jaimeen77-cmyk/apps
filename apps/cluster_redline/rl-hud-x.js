@@ -722,11 +722,9 @@ function drawMusic(cv,f,h){
 // under the layout by hud-compose.js (the car's own guidance parts can show with it).
 // (1.5.60, the user) the AR navigation layout: only the speed and the gear above the arrow (ar-nav.js, drawn by
 // hud-compose); no rpm bar, and the guidance not here: the stock navigation display shows as it does with any layout
-function drawArNav(cv,f,h){
- const ko=language()==='ko',o={align:'center',font:'num',literal:true},b={align:'center',font:'bold',literal:true};
- if(want(f,'speed')){if(cv.reserve)cv.reserve(170,40,200,240);cv.text(isNum(f.speed)?String(f.speed):'--',270,180,150,NF.text,o);cv.text('km/h',270,246,44,NF.dim,b);}
- if(want(f,'gear')){if(cv.reserve)cv.reserve(738,40,160,240);cv.text(h.gearText(f.d),818,180,150,NF.text,o);cv.text(ko?'기어':'gear',818,246,44,NF.dim,b);}
-}
+// (1.5.62, the user: "take the speed and the gear out of the HUD layout") nothing of its own: the arrow and the dong name are
+// ar-nav.js (its own place and size, Settings), the stock navigation as it is
+function drawArNav(){}
 const DRAW={arnav:drawArNav,music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}

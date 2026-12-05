@@ -517,8 +517,9 @@ function start(ctx) {
               controller.aux.music = musicNow || (pv2 && pv2.display === 'hud' && config.hudDesign === 'rl-music' ? musicSample() : null); }
             // (1.5.60) the AR navigation arrow (ar-nav.js): a sample in the layout editor's preview
             { const on = live && config.appEnabled && arFaces.length > 0, pv3 = previewPresence.fresh() ? D.layoutPreview(config) : null;
-              if (on) { const hd = compass.read(at); controller.aux.arNav = Object.assign({ phase: AR.phaseAt(at) }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null, auxNow.steer)); }
-              else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; } }
+              if (on) { const ps = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, pl = ps && ps.place; controller.aux.place = pl && typeof pl.dong === 'string' && typeof pl.at === 'number' && Date.now() - pl.at <= 600000 ? pl.dong.slice(0, 24) : null;   // (1.5.62) the dong name without guidance (the helper, root)
+                const hd = compass.read(at); controller.aux.arNav = Object.assign({ phase: AR.phaseAt(at) }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null, auxNow.steer)); }
+              else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.place = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? (require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga') : null; controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; } }
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
@@ -599,7 +600,7 @@ function start(ctx) {
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  if (arOn && ctx.dataDir) { if (!cmd.dir) cmd.dir = ctx.dataDir; const nv = controller.navigation || {}, ax = auxInfo.read(at), hd = compass.read(at), ar = controller.aux && controller.aux.arNav, r1 = (v) => typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : null;
                      cmd.ar = { man: nv.visible && nv.maneuver ? String(nv.maneuver) : null, dist: nv.visible && nv.distanceText ? String(nv.distanceText) : null, kind: nv.visible && nv.kind || null,
-                         yaw: r1(ax.yaw), steer: r1(ax.steer), heading: hd && !hd.stale ? Math.round(hd.deg) : null, speed: carSpeed.at !== null && at - carSpeed.at <= 2000 ? Math.round(carSpeed.v) : null,
+                         yaw: r1(ax.yaw), steer: r1(ax.steer), steerRaw: require('./aux-info').steer.raw(), heading: hd && !hd.stale ? Math.round(hd.deg) : null, speed: carSpeed.at !== null && at - carSpeed.at <= 2000 ? Math.round(carSpeed.v) : null,
                          arrow: ar ? { side: ar.side, turn: ar.turn, pre: ar.pre, free: ar.free ? 1 : 0 } : null, layout: config.hudDesign === 'rl-arnav' }; }
                  shareHelper.send(cmd); }
              { const ht = turnOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.turn; turnSignal.sampleHelper(ht && typeof ht.hex === 'string' ? ht.hex : null, mono()); }
