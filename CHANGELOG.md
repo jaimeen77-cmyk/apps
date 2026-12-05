@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.47 (Fuel economy gauge: the average number shown)
+
+- **Fuel economy gauge**: the trip average's Ø number above the bar was cut off on the HUD (the user's photo: the white
+  line showed, the number not), as the layout's extent took in the bar only. Its room is now part of the extent, and the
+  layout's default size is a little smaller so the whole of it fits.
+
 ## HUD RED LINE PRO 1.5.46 (Fuel economy gauge HUD layout)
 
 - **Fuel economy gauge** (HUD layout `rl-fuel`, the user's picture and photo of the car's own gauge): the bar is the live

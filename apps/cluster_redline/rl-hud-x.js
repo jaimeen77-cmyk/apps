@@ -655,7 +655,8 @@ const FUEL_MAX=60;
 function drawFuel(cv,f,h){
  const e=f.eco||{},rec=!!e.recup,d=f.d,kml=e.cut?FUEL_MAX:isNum(e.kml)?clamp(e.kml,0,FUEL_MAX):null;
  if(want(f,'gauge')){const x=250,y=150,w=800,hh=70,b=8,zw=w*0.2,bw=w-zw,fx=x+b,inner=bw-b*1.5,o={font:'bold'};
-  if(cv.reserve)cv.reserve(x,y,w,hh);
+  if(cv.reserve)cv.reserve(x,y-96,w,hh+96);   // (the user's photo: the Ø number above the bar was cut off on the HUD) its room kept in the layout's extent
+  
   cv.fillRect(x,y,w,hh,ECO.frame);cv.fillRect(x+b,y+b,w-b*2,hh-b*2,ECO.off);
   if(kml!==null&&!e.stand)cv.fillRect(fx,y+b,inner*kml/FUEL_MAX,hh-b*2,ECO.bar);
   cv.fillRect(x+bw+b,y+b,zw-b*2,hh-b*2,rec?ECO.zoneOn:ECO.zone);cv.fillRect(x+bw-b/2,y,b,hh,ECO.frame);
