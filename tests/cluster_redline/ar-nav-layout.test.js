@@ -139,6 +139,12 @@ if (process.argv[2]) {
       assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
       const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
       s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
+    // (1.5.64, the user: "the whole layout smaller, the M mark too: the arrow did not change") the layout's own place / size
+    { const D = require(js + '/display-config'), c0 = settings({ hudDesign: 'rl-arnav' }), c1 = settings({ hudDesign: 'rl-arnav', hudRpmGaugeWidthScale: 60, hudRpmGaugeHeightScale: 60, hudRpmGaugeOffsetX: 30, hudRpmGaugeOffsetY: -40 });
+      const a0 = D.arNavRect(c0), a1 = D.arNavRect(c1), p1 = D.arPlaceRect(c1);
+      assert(a1.w === 180 && a1.h === 120 && a1.x === a0.x + 60 + 30 && a1.y === 380 - 120 - 80, 'the arrow follows the whole layout: ' + JSON.stringify(a1));
+      assert(p1.w === 156 && p1.y + p1.h <= a1.y, 'the name over it, smaller too: ' + JSON.stringify(p1));
+      assert.deepStrictEqual(D.arNavRect(settings({ hudDesign: 'rl-standard', hudRpmGaugeWidthScale: 60 })), a0, 'another layout: the arrow its own'); }
     // (1.5.63, the user: "the AR navigation shows only with the M mark shown") the M mark hidden: the arrow still drawn
     { const D = require(js + '/display-config'), s2 = st('rl-arnav', ar); s2.config = settings({ hudDesign: 'rl-arnav', hudNavigationEnabled: true, hudRlMarkHidden: true });
       assert(D.faceVisible(s2.config, 'hud'), 'the layout shown without its M mark'); assert(blue(HUD.draw(s2), 180) - blue(off, 180) > 200, 'the arrow drawn without the M mark');

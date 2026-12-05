@@ -11,6 +11,9 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
     canvas at each distance change: 18.6 MB in 30 s in probe-4, 5 MB per 100 changes in a test, now none.
   - Lead-car helper 0.13.28 sends the wheel angle in its own small line when it moved 1 °, at most every 80 ms. The
     app no longer parses the whole helper message up to ten times a second (`lead-helper.js` was 6.5 % of the CPU).
+- **The AR arrow follows the layout's own place and size** (the user: "made the whole layout smaller, with the M mark
+  too, and the arrow did not change"). Moving or resizing the AR layout in Position / size → layout now moves and
+  scales the arrow and the dong name too, on top of their own settings. Before, only HUD features → AR navigation did.
 - **The dong name has its own place and size** (the user): Position / size → HUD features → AR dong name (260 x 40,
   over the arrow). The arrow (AR navigation) keeps its own and now uses its whole box.
 - **Choosing AR navigation asks no auxiliary values** (the user): it shows none.

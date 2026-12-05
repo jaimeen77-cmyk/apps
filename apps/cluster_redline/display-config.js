@@ -82,9 +82,14 @@ Object.assign(defaults,{hudWeather:'off',hudWeatherOffsetX:0,hudWeatherOffsetY:0
 // arrow (and the dong name over it): 300 x 200 at 100 %, at the bottom middle of the HUD (its bottom kept when scaled)
 // (1.5.64, the user: "the dong name's size and place too") the dong name its own part over the arrow: 260 x 40 at 100 %
 const AR_PARTS=[{key:'ArNav',label:'AR navigation',prefix:'hudArNav',scale:'hudArNavScale',w:300,h:200},{key:'ArPlace',label:'AR dong name',prefix:'hudArPlace',scale:'hudArPlaceScale',w:260,h:40}];
-function arPlaceRect(cfg){const s=(cfg.hudArPlaceScale||100)/100,w=Math.round(260*s),h=Math.round(40*s);return grown(cfg,'hudArPlace',{x:Math.round((800-w)/2+(cfg.hudArPlaceOffsetX||0)),y:Math.round(176-h+(cfg.hudArPlaceOffsetY||0)),w,h});}
+// the dong name just over the arrow as drawn (not following the arrow's own up / down; the whole layout's followed)
+function arPlaceRect(cfg){const W0=arWhole(cfg),s=(cfg.hudArPlaceScale||100)/100*W0.g,w=Math.round(260*s),h=Math.round(40*s),top=arNavRect(cfg).y-(cfg.hudArNavOffsetY||0)-4;return grown(cfg,'hudArPlace',{x:Math.round((800-w)/2+(cfg.hudArPlaceOffsetX||0)+W0.ox),y:Math.round(top-h+(cfg.hudArPlaceOffsetY||0)),w,h});}
 Object.assign(defaults,{hudArPlaceOffsetX:0,hudArPlaceOffsetY:0,hudArPlaceScale:100,hudArPlaceHidden:false});
-function arNavRect(cfg){const s=(cfg.hudArNavScale||100)/100,w=Math.round(300*s),h=Math.round(200*s);return grown(cfg,'hudArNav',{x:Math.round((800-w)/2+(cfg.hudArNavOffsetX||0)),y:Math.round(380-h+(cfg.hudArNavOffsetY||0)),w,h});}
+// (1.5.64, the user: "made the whole layout smaller, with the M mark too: the arrow did not change") the AR layout's
+// whole-layout place and size (Position / size -> layout: hudRpmGauge, x in HUD px, y in 1/240 of the HUD) move and
+// scale the arrow and the dong name as well, on top of their own
+function arWhole(cfg){if(cfg.hudDesign!=='rl-arnav')return {g:1,ox:0,oy:0};const g=Math.max(0.2,Math.min(2,(cfg.hudRpmGaugeWidthScale||100)/100));return {g,ox:cfg.hudRpmGaugeOffsetX||0,oy:(cfg.hudRpmGaugeOffsetY||0)*2};}
+function arNavRect(cfg){const W0=arWhole(cfg),s=(cfg.hudArNavScale||100)/100*W0.g,w=Math.round(300*s),h=Math.round(200*s);return grown(cfg,'hudArNav',{x:Math.round((800-w)/2+(cfg.hudArNavOffsetX||0)+W0.ox),y:Math.round(380-h+(cfg.hudArNavOffsetY||0)+W0.oy),w,h});}
 Object.assign(defaults,{hudArNavOffsetX:0,hudArNavOffsetY:0,hudArNavScale:100,hudArNavHidden:false});
 const MUSIC_PARTS=[{key:'Music',label:'Music',prefix:'hudMusic',scale:'hudMusicScale',w:340,h:88}];
 function musicRect(cfg){const s=(cfg.hudMusicScale||100)/100,w=Math.round(340*s),h=Math.round(88*s);return grown(cfg,'hudMusic',{x:Math.round((800-w)/2+(cfg.hudMusicOffsetX||0)),y:Math.round(384+(cfg.hudMusicOffsetY||0)),w,h});}
