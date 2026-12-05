@@ -183,6 +183,8 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - AcceleratorPedal: 8바이트 `CRC, alive, [값 12비트 + qualifier 4비트] LE, …`. 셋째·넷째 바이트를 LE로 읽어 아래 12비트가 페달 값입니다(쉴 때 0, 가장 크게 밟은 값 0x75f). 단위는 0.025%로 보입니다(약 47%).
   - ResetLogic `bcDataAll`(트립 컴퓨터 목록): 1.5.42에서 확인, 한 번만 오고 리셋 6칸(174바이트) 전부 0. **ResetLogic은 이 차에서 쓸 수 없습니다.**
   - 1.5.43(도우미 0.13.16): ConsumptionHistory2, Range(0x9500), VehicleInformation `Range`·`DataPowerTrain2`, KombiIF `statusRangeTankStatus`, Powertrain `InformationVehicleDrive`를 루트로 읽어 economy.log에 남깁니다. 여기서도 km/L이 없으면 게이지를 엑셀 개도 막대 + 회생 칸으로 바꾸는 시안을 보여 주기로 했습니다.
+  - 1.5.43 결과 (economy.log): ConsumptionHistory2도 모두 0, Range(0x9500)는 제공 안 됨, VehicleInformation `Range`는 누적 주행거리(40,793 km), KombiIF `statusRangeTankStatus`는 연료 52 L·주행 가능 542 km(1 L 단위), `DataPowerTrain2`는 **변속 기어**(P·R·N·1~9단). **km/L은 이 차에서 받을 수 없습니다.**
+  - 그래서 1.5.44에서 **엑셀 게이지** 레이아웃(`rl-eco`, HUD 전용)을 만들었습니다. 엑셀 개도 막대 + 회생 충전 칸, 기어는 별도 요소(숨김 가능). 글자는 볼드(사용자 요청).
 - **와이퍼 비 표시는 차에서 잘 됨** (사용자, 2026-12-05, 1.5.42).
 - **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
 - **나침반**: 도우미의 위치(Positioning 0xfb0c 인스턴스 128)로 방향을 계산합니다. 차에서 잘 됩니다.

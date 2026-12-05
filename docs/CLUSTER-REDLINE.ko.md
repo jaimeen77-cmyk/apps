@@ -1,4 +1,4 @@
-# 허드레드라인 1.5.43 설명서 (영문판 HUD RED LINE PRO, 전 계기판 레드라인)
+# 허드레드라인 1.5.44 설명서 (영문판 HUD RED LINE PRO, 전 계기판 레드라인)
 
 [English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 이력](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@
 3. 함께 설치되는 도구:
    - 계기판 렌더러 **`cluster-render` 0.4.2 이상**: MGU Store 기본 소스(`robertnisipeanu/idrive-apps`)가 제공하므로, 그 소스가 등록되어 있어야 합니다. 0.4.2부터 앱 하나가 레이어를 64개까지 쓸 수 있습니다(전에는 8개라 HUD 기능을 여러 개 켜면 일부 그림이 안 나올 수 있었음).
    - **Cluster Redline 앞차 도우미(`redline-lead`) 0.13.16**: 이 소스에 들어 있고 앱을 설치·업데이트할 때 맞는 버전이 함께 설치됩니다. 차가 앱에 주지 않는 값(앞 카메라·레이더의 앞차와 차선, 위치, 크루즈 표시, 신호등, 날씨, 주차 거리)을 루트 권한으로 **읽기만** 합니다. 자세한 것은 [10장](#10-앞차-도우미와-차에서-받는-값).
-4. 앱을 열어 오른쪽 위에 **v1.5.43**이 보이면 끝입니다.
+4. 앱을 열어 오른쪽 위에 **v1.5.44**이 보이면 끝입니다.
 
 iDrive 7과 iDrive 8에 설치됩니다. 자세한 내용은 [설치 안내](INSTALL.ko.md)를 보세요.
 
@@ -431,6 +431,7 @@ HUD와 계기판의 모든 위치·크기를 여기에서 맞춥니다.
 ![HUD 디자인](../screenshots/cluster_redline/manual/t1-hud-design-ko.jpg)
 
 - 목록 맨 앞의 **잼상단알림선 / 잼원형알림**은 이 앱의 기본 디자인이고, 나머지는 Redline 앱 레이아웃(HUD 16종, 모두 18종)입니다. 그림은 [12. 디자인 전체 목록](#hud-18종). 각 칸 오른쪽 위에 **게이지 지원 / 텍스트만**이 표시됩니다.
+- **엑셀 게이지**(1.5.44, HUD 전용): BMW 연비 게이지 모양으로 엑셀을 밟은 양(0~100%, 75% 넘으면 주황)을 막대로 보여 줍니다. 엑셀을 떼서 회생 충전이 되면 오른쪽 칸과 배터리가 하늘색으로 켜지고 `충전`이 나옵니다. 이 차는 순간 연비(km/L)를 보내지 않아 연비 대신 엑셀 개도를 씁니다. 앞차 도우미(루트)로 값을 읽습니다. 왼쪽 기어는 위치 / 크기에서 숨길 수 있습니다.
 - **부가정보만**(1.4.54): RPM 화면 없이 고른 부가정보를 크게 보여 줍니다. 3개까지는 한 줄, 4개는 2×2이고, 차가우면 파랑·뜨거우면 빨강입니다. 기어는 작게, RPM은 변속 시점 1,500 rpm 전부터만 위쪽에 얇은 막대로 나옵니다(위치/크기에서 숨길 수 있음). 예: 오일·냉각수·미션오일 온도만 보기.
 - **한 번 누르면 선택**(1.5.19): 레이아웃을 누르면 바로 선택됩니다. 1.5.2의 "누르면 HUD·계기판에 띄워 보고 한 번 더 누르면 선택"은 앱이 꺼지는 문제를 줄이려고 뺐습니다.
 - 디자인을 고르면 바로 **부가정보**를 고릅니다: **게이지**(최대 2개) / **텍스트**(최대 4개) / **부가정보 없음**. 항목을 누른 순서대로 놓이고, **확인**을 눌러야 저장됩니다.
@@ -835,6 +836,7 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 | ![아날로그 바늘](../screenshots/cluster_redline/designs/hud-rl-needle-ko.jpg)<br>10. **아날로그 바늘** | ![G-포스 + 회전수 링](../screenshots/cluster_redline/designs/hud-rl-rings-ko.jpg)<br>11. **G-포스 + 회전수 링** | ![모드 리본](../screenshots/cluster_redline/designs/hud-rl-ribbon-ko.jpg)<br>12. **모드 리본** |
 | ![헥사곤](../screenshots/cluster_redline/designs/hud-rl-hexagon-ko.jpg)<br>13. **헥사곤** | ![스포츠 HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-ko.jpg)<br>14. **스포츠 HUD** | ![차분한 시계](../screenshots/cluster_redline/designs/hud-rl-calm-ko.jpg)<br>15. **차분한 시계** |
 | ![G-G 궤적](../screenshots/cluster_redline/designs/hud-rl-gg-ko.jpg)<br>16. **G-G 궤적** | ![나침반](../screenshots/cluster_redline/designs/hud-rl-compass-ko.jpg)<br>17. **나침반** | ![부가정보만](../screenshots/cluster_redline/designs/hud-rl-aux-ko.jpg)<br>18. **부가정보만** |
+| ![엑셀 게이지](../screenshots/cluster_redline/designs/hud-rl-eco-ko.jpg)<br>19. **엑셀 게이지** |  |  |
 
 ## 13. 문제 해결
 
