@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.57
+
+- **Fix: the Music layout's progress line did not show on the car in 1.5.56** (the user). The HUD measures each
+  layout's box once, without a song, and draws nothing outside it; the line's new row under the cover was outside.
+  The box now always holds that row, and the layout is a little smaller (scale 106 -> 100) to keep the height every
+  layout has. A test draws it the way the car does (hud-compose).
+
 ## HUD RED LINE PRO 1.5.56
 
 - **Music layout: the progress line moved down** (the user): out of the text column to its own row under the cover

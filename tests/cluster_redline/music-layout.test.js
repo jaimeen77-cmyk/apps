@@ -93,4 +93,9 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  assert(!out.includes('0:00')&&!out.some(x=>/^\d+:\d\d$/.test(x)),'no length: no line');
  // the music line (any layout) stays without it
  assert(!/clock\(|timeNow/.test(fs.readFileSync(path.join(root,'music-overlay.js'),'utf8')));}
+// (1.5.57, the user: the line was gone on the car in 1.5.56) drawn as the car draws the HUD (hud-compose: each part clipped
+// to its box, measured once without a song): the line under the cover is inside the box
+{const HC=require(root+'/hud-compose'),red=(m)=>{const r=HC.draw({renderRpm:true,rpm:900,gear:'D3',mode:'COMFORT',config:settings({hudDesign:'rl-music'}),aux:{music:m}});let n=0;for(let i=0;i<r.d.length;i+=4)if(r.d[i]>200&&r.d[i+1]<70&&r.d[i+2]<70)n++;return n;};
+ const base={title:'bad guy',artist:'Billie Eilish',source:'',playing:true},a=red(base),b=red(Object.assign({},base,{time:{pos:120000,dur:194063}}));
+ assert(b-a>300,'the progress line drawn on the HUD: '+a+' -> '+b+' red pixels');}
 console.log('PASS: music on the HUD: the song now and its cover from the helper, the Music layout and the music line');
