@@ -124,7 +124,10 @@ const KO={
  'Stalk':'레버','from the stalk':'레버로 판단','indicator fields send nothing':'깜빡이 값이 오지 않는 차',
  'from the helper':'도우미로 판단',
  'Glow':'글로우','Car sends':'차가 보낸 값','Distance steps':'거리 칸','Nearest glow':'가까운 칸 빛','Style':'모양','Box':'상자','Text only':'글자만','Temperature size':'온도 크기','Same size':'같게','Larger':'크게','Black frame':'검은 테두리','White frame':'흰 테두리','Blind spot colour':'측후방 색','Usual colour':'평소 색','Car colour':'차 색','Grey':'회색',
- 'Fuel economy check':'연비 값 확인','changed':'바뀜','not in this car\'s catalog':'이 차의 목록에 없음','What the car sends for the fuel economy gauge (km/L, coasting, recuperation). Nothing is shown on the displays yet.':'연비 게이지에 쓸 차의 값(km/L, 엑셀 뗌, 회생 충전)을 확인합니다. 아직 계기판·HUD에는 아무것도 나오지 않습니다.','Turn it on and send photos: driving, foot off the accelerator, standing still.':'켜고 주행 중·엑셀 뗐을 때·정차 중 사진을 보내 주세요.','Current consumption':'실시간 연비','Average consumption':'평균 연비','Coasting':'타력 주행','Recuperation':'회생 충전','eDrive / recuperation (PHEV)':'eDrive·회생 (PHEV)','Accelerator pedal':'가속 페달','Fuel injection':'연료 분사',
+ 'Fuel economy check':'연비 값 확인','changed':'바뀜','not in this car\'s catalog':'이 차의 목록에 없음','What the car sends for the fuel economy gauge (km/L, coasting, recuperation). Nothing is shown on the displays yet.':'연비 게이지에 쓸 차의 값(km/L, 엑셀 뗌, 회생 충전)을 확인합니다. 아직 계기판·HUD에는 아무것도 나오지 않습니다.','Turn it on, drive, take the foot off and stand, then send economy.log (QR log collection).':'켜고 주행·엑셀 뗌·정차를 거친 뒤 QR 로그 수집에서 economy.log를 보내 주세요.','Current consumption':'실시간 연비','Average consumption':'평균 연비','Coasting':'타력 주행','Recuperation':'회생 충전','eDrive / recuperation (PHEV)':'eDrive·회생 (PHEV)','Accelerator pedal':'가속 페달','Fuel injection':'연료 분사',
+ 'log lines':'줄','Download it with QR log collection (helper 0.13.14)':'QR 로그 수집에서 받기 (도우미 0.13.14)',
+ 'helper older than 0.13.14':'도우미가 0.13.14보다 오래됨','not described':'설명 없음',
+ 'Value checks':'연비·와이퍼 값 확인','Wiper check (probe.txt)':'와이퍼 값 확인 (probe.txt)',
 };
 function language(){return getLanguage();}
 function tr(value){return getLanguage()==='ko'&&Object.prototype.hasOwnProperty.call(KO,value)?KO[value]:t(value);}

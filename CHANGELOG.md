@@ -2,6 +2,28 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.41 (Fuel economy check as a log: economy.log; helper 0.13.14)
+
+- **economy.log** (the user: "just give it as a log"): while the Fuel economy check is on, one JSON line a second in the
+  app's data folder: `{at, v (km/h), <field id>: {member: value}}` for each field fresh then (`current`, `average`,
+  `coasting`, `recup`, `hybrid`, `pedal`, `injection`); one empty line at most while nothing comes. At most 2 MB
+  (1 MB, then `economy.log.1`). Delete logs deletes it too. The check's screen shows how many lines were written.
+- **Helper 0.13.14**: the QR log page lists economy.log and puts it in the tar.gz (`share.js` `FILES`).
+- **The fields as root too** (the user's car on 1.5.40: the check got none of them as the app): the helper's probe
+  (`probe.js` `TARGETS`) also subscribes ResetLogic `currentConsumption` / `averageConsumption` / `statusCoastingIgr`,
+  Efficiencytainment `statusPowerRelativRecuperation`, Efficiencytainment2 `statusPowerRelativHybrid` and
+  AcceleratorPedal `AngleAcceleratorPedal` while the check is on (the app asks for the probe then). The check's screen
+  shows each field's root count and last bytes next to the app's own value, and economy.log carries them as
+  `root: {<id>: hex}` while new. The helper's state is on the screen's last line.
+- **Wiper check** (the user: rain on the windscreen, yet the front camera's weather recognition said clear the whole
+  time, `ff 04 00`): the screen's **Wiper check (probe.txt)** asks the helper for its catalog-wide explore, which now
+  also looks for the wiper module and any member named wiper / rain (helper 0.13.14 `explore.js` `WIPER`), subscribes
+  them right after the turn signals and writes their changes in order into probe.txt (busy bytes masked, as the brake
+  check). In the rain: wipers off, auto, slow, fast, off, each for 10 s, then probe.txt. The rain badge is to come from it.
+  The QR screen's button is now **Value checks** (fuel economy and wipers).
+- **The button no longer hidden** (the user's photo): with QR on and two addresses, Next address covered the Fuel
+  economy check button; it is now on the Warning recording row, right of its On (test: no button covers another).
+
 ## HUD RED LINE PRO 1.5.40 (Fuel economy check: what the car sends for the coming fuel economy gauge)
 
 - **Fuel economy check** (the user's fuel economy gauge picture: a km/L bar with the average and a battery segment lit

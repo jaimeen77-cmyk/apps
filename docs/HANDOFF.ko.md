@@ -174,6 +174,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - `getAllSampleSets` 결과: `{"listSampleNames":[{"sample":"SET1","sampleName":"SampleSET1"}]}`
   - `requestGong` schema: `{location UInt8, identifier UInt8, handle UInt8, duration Enum {SINGLE 0, INTERMITTENT 1}, type Enum {…약 55개: ASILAGONG 0, CWA 1, ETC_SUCCESS 3, ETC_FAILURE 4, ETC_STOP 5, DIW 10, POC 12, REV 13, SAMPLE_GONG 16, FBS 22, SIO 24, SIC 25, GEN 27, GEP 28, OBS 31, SAMPLE_PDC 33, DEA 34, ACT 35, HAD_* 36–42, PAF_* 43–46, ATR 47, REC 48, IWS 49, SCL 50, LCO 52, PB1 53, PB2 54, FBS_M 55 …}, distance…}`
   - **Enum은 이름(문자열)으로 보내야 합니다**. 숫자로 보내면 "duration: Not a string" 오류가 납니다.
+- **날씨 인식은 비를 알려 주지 않음 (사용자 차, 2026-12-05)**: 비를 맞고 주행해도 루트 값이 계속 `ff 04 00`(맑음)이었습니다. 그래서 HUD 비 표시는 와이퍼로 판단하기로 했습니다. 1.5.41에 **와이퍼 값 확인**(도우미 0.13.14 explore `WIPER`, probe.txt의 'wiper / rain changes in order')을 넣었습니다. 사용자가 비 오는 날 받아 줄 probe.txt로 어떤 값이 와이퍼 작동인지 정한 뒤 `weather-hud.js`에 비 판단을 추가합니다.
 - **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
 - **나침반**: 도우미의 위치(Positioning 0xfb0c 인스턴스 128)로 방향을 계산합니다. 차에서 잘 됩니다.
 - **깜빡이**: `de.bmw.body.Light` StatusFunctionsIndicators. 이 값이 오지 않는 차(ID6.5)는 도우미의 `Indicators`(1.4.50, 비상등 포함), 그다음 레버 값(1.4.48~49)으로 판단합니다. 설정의 깜빡이 신호 줄에 `도우미로 판단` / `레버로 판단`이 나옵니다.

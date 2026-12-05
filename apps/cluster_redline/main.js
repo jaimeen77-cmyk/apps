@@ -90,6 +90,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     if (ctx.settings.get('positionCheck') === 'on') ctx.settings.set('positionCheck', 'off');
     // the Fuel economy check (1.5.40) the same
     if (ctx.settings.get('economyCheck') === 'on') ctx.settings.set('economyCheck', 'off');
+    // the Wiper check (1.5.41) the same
+    if (ctx.settings.get('wiperCheck') === 'on') ctx.settings.set('wiperCheck', 'off');
     // 1.3.95: the nav-probe recording off once (the user's clean-up); it can be switched on again, then fetched by QR
     if (ctx.settings.get('navProbeReset95') !== true) { ctx.settings.set('navProbeLog', 'off'); ctx.settings.set('navProbeReset95', true); }
     // and the page for it never left open by an earlier run
