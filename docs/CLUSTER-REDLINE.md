@@ -841,7 +841,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | ![Hexagon](../screenshots/cluster_redline/designs/hud-rl-hexagon-en.jpg)<br>13. **Hexagon** | ![Sport HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-en.jpg)<br>14. **Sport HUD** | ![Calm clock](../screenshots/cluster_redline/designs/hud-rl-calm-en.jpg)<br>15. **Calm clock** |
 | ![G-G trail](../screenshots/cluster_redline/designs/hud-rl-gg-en.jpg)<br>16. **G-G trail** | ![Compass](../screenshots/cluster_redline/designs/hud-rl-compass-en.jpg)<br>17. **Compass** | ![Readouts only](../screenshots/cluster_redline/designs/hud-rl-aux-en.jpg)<br>18. **Readouts only** |
 | ![Pedal gauge](../screenshots/cluster_redline/designs/hud-rl-eco-en.jpg)<br>19. **Pedal gauge** | ![Fuel economy gauge](../screenshots/cluster_redline/designs/hud-rl-fuel-en.jpg)<br>20. **Fuel economy gauge** | ![Music](../screenshots/cluster_redline/designs/hud-rl-music-en.jpg)<br>21. **Music** |
-| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** | ![AR navigation](../screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg)<br>20. **AR navigation** (1.5.60, HUD only): five arrowheads flow towards a guided turn inside 100 m, straight ahead otherwise; shown together with the normal navigation |  |
+| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** | ![AR navigation](../screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg)<br>20. **AR navigation** (1.5.60, HUD only): five arrowheads flow towards a guided turn inside 100 m, straight ahead otherwise, deeper blue as the turn comes closer, following the steering wheel with no guidance; shown together with the normal navigation |  |
 
 ## 13. Troubleshooting
 

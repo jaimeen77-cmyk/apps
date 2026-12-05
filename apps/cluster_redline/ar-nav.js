@@ -7,8 +7,11 @@
 //   - At the junction the guidance moves on: the arrow straightens by what the car has turned (the yaw rate summed,
 //     else the GPS heading change, else in TURN_GUESS_MS), then a straight arrow for DONE_MS; a next turn inside NEAR_M
 //     then shows at once, coming closer.
+//   - (the user) No guidance at all: the arrow follows the steering wheel (left positive, as Live Data reads it): bent
+//     towards where the wheel points, STEER_DEAD ° of play, STEER_DEG ° of the wheel for each degree of the bend.
 // The car sends no junction angle: a turn's angle comes from its kind (slight 45, turn 90, hard 135, U-turn 180).
 const NEAR_M = 100, PRE_FULL = 3.6, ARRIVE_M = 40, START_M = 30, DONE_MS = 1000, TURN_MAX_MS = 20000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
+const STEER_DEAD = 5, STEER_DEG = 3, STEER_MAX = 90;
 const W = 480, H = 200;
 const ANGLES = { SLIGHT: 45, HARD: 135, UTURN: 180 };
 /** The turn a maneuver asks for: {side: -1 left / 1 right, deg} or null (straight, a lane change, arrival...). */
@@ -37,8 +40,9 @@ class ArNav {
         return null;
     }
     start(now) { return { cum: this.yawAt !== null && now - this.yawAt <= YAW_TTL ? this.cum : null, heading: this.heading, at: now }; }
-    /** One worker tick: nav (controller.navigation), yaw (°/s or null), heading (° or null). Returns the arrow: {side, turn, pre}. */
-    tick(now, nav, yaw, heading) {
+    /** One worker tick: nav (controller.navigation), yaw (°/s or null), heading (° or null), steer (the wheel, °, or null).
+     *  Returns the arrow: {side, turn, pre} (free: 1 when it follows the wheel). */
+    tick(now, nav, yaw, heading, steer) {
         if (typeof yaw === 'number' && isFinite(yaw)) { this.yaw = yaw; this.yawAt = now; }
         if (this.lastAt !== null && now > this.lastAt && this.yawAt !== null && now - this.yawAt <= YAW_TTL) this.cum += this.yaw * Math.min(MAX_DT, (now - this.lastAt) / 1000);
         this.lastAt = now; this.heading = typeof heading === 'number' && isFinite(heading) ? heading : null;
@@ -67,6 +71,10 @@ class ArNav {
             const k = this.near, d = k.from ? this.done(k.from, now) : null, left = Math.max(0, k.deg - (d !== null && d > 10 ? d : 0));
             return { side: k.side, turn: q(left), pre: Math.round(Math.min(1, k.m / NEAR_M) * PRE_FULL * 10) / 10 };
         }
+        if (!man && typeof steer === 'number' && isFinite(steer) && Math.abs(steer) > STEER_DEAD) {
+            const turn = q(Math.min(STEER_MAX, (Math.abs(steer) - STEER_DEAD) / STEER_DEG));
+            if (turn > 0) return { side: steer > 0 ? -1 : 1, turn, pre: 0, free: 1 };
+        }
         return STRAIGHT;
     }
 }
@@ -85,6 +93,12 @@ function path(pre, turn, side) {
 // (the user's photo, the S-Class AR look) not one ribbon but swept-back arrowheads one after another along the path,
 // pale cyan with a blue rim and glow, flowing on towards the turn: five of them (COUNT), moved a PHASES-th of their gap at each phase.
 const PHASES = 8, PHASE_MS = 100, COUNT = 5, PALE = [205, 245, 255], RIM = [40, 170, 255];
+// (the user) the closer the turn, the deeper the colour: from PALE / RIM at NEAR_M to DEEP / DEEP_RIM at the junction
+// and while turning; a straight arrow keeps the pale one
+const DEEP = [60, 175, 255], DEEP_RIM = [0, 80, 220];
+const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
+/** 0 (pale) .. 1 (deep) for an arrow {side, turn, pre}. */
+function depth(v) { return v.side && v.turn && !v.free ? Math.max(0, Math.min(1, 1 - (v.pre || 0) / PRE_FULL)) : 0; }
 // one arrowhead, standing up to the driver as in the photo (not laid flat on the road): along the path u, across it v;
 // the tip at u 0.55, the wing tips at u -0.5, the notch at -0.05
 const DART = [[0.55, 0], [-0.5, -0.6], [-0.05, 0], [-0.5, 0.6]];
@@ -95,6 +109,7 @@ function paint(cv, v, w, h, phase) {
     const { pts, end } = path(v.pre || 0, turn, side), last = end * SEG, at = (s) => pts[Math.max(0, Math.min(pts.length - 1, Math.round(s / SEG)))];
     // (the user) five arrowheads, evenly along the path, flowing on: one fades out at the end while the next fades in
     const gap = (last - 0.35) / COUNT;
+    const d = depth(v), pale = mix(PALE, DEEP, d), rim = mix(RIM, DEEP_RIM, d);
     for (let k = 0; k < COUNT; k++) {
         const s = 0.35 + (k + (phase || 0) / PHASES) * gap;
         const p = at(s), q = at(s + 0.1), P = proj(p.x, p.z), Q = proj(q.x, q.z), N = proj(at(s + gap).x, at(s + gap).z);
@@ -102,9 +117,9 @@ function paint(cv, v, w, h, phase) {
         const f = 1 / (1 + p.z * 0.07), len = Math.min(Math.hypot(N[0] - P[0], N[1] - P[1]) * 1.1, unit * 1.6 * f), wide = unit * 1.05 * f;
         const u = (s - 0.35) / gap, fade = Math.min(1, u * 1.4, (COUNT - u) * 1.4); if (fade <= 0) continue;   // (u: 0..COUNT along the five places)
         const dart = (k, du) => DART.map(([u, n]) => { u = u * k + (du || 0); n *= k; return [P[0] + dx * u * len - dy * n * wide, P[1] + dy * u * len + dx * n * wide]; });
-        cv.fill(dart(1.32), RIM.concat([Math.round(45 * fade)]));
-        cv.fill(dart(1.12), RIM.concat([Math.round(255 * fade)]));
-        cv.fill(dart(0.96, 0.04), PALE.concat([Math.round(255 * fade)]));
+        cv.fill(dart(1.32), rim.concat([Math.round(45 * fade)]));
+        cv.fill(dart(1.12), rim.concat([Math.round(255 * fade)]));
+        cv.fill(dart(0.96, 0.04), pale.concat([Math.round(255 * fade)]));
     }
     return cv;
 }
@@ -119,8 +134,8 @@ function rect() { return { x: 160, y: 226, w: W, h: H }; }
 /** (hud-compose / render-state) the arrow while the AR navigation layout shows: {v, r, key} or null. */
 function view(state) {
     const c = state.config; if (state.renderRpm === false || c.hudDesign !== 'rl-arnav' || c.hudRpmGaugeHidden || !require('./redline-hud').active(c)) return null;
-    const a = (state.aux || {}).arNav || STRAIGHT_VIEW, r = rect(c), v = { side: a.side, turn: a.turn, pre: a.pre, phase: a.phase || 0 };
-    return { v, r, key: [v.side, v.turn, v.pre, v.phase, r.x, r.y, r.w, r.h] };
+    const a = (state.aux || {}).arNav || STRAIGHT_VIEW, r = rect(c), v = { side: a.side, turn: a.turn, pre: a.pre, free: a.free ? 1 : 0, phase: a.phase || 0 };
+    return { v, r, key: [v.side, v.turn, v.pre, v.free, v.phase, r.x, r.y, r.w, r.h] };
 }
 const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 2 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
-module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, metres, path, paint, painter, rect, phaseAt, SAMPLE, NEAR_M, PRE_FULL, DONE_MS, W, H };
+module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, metres, path, paint, painter, rect, phaseAt, depth, SAMPLE, NEAR_M, PRE_FULL, DONE_MS, W, H };

@@ -18,7 +18,7 @@ function demand(base,mode){
  // the blind spot warning reads the mirror lamps (and the gearbox oil readout its unit, 1.3.106) only while the engine runs: it needs the engine speed
  const rpm=faces.some(d=>D.faceRpmNeeded(cfg,d))||aux.has('batteryVoltage')||aux.has('gearbox')||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden']);
  // (1.5.60) the AR navigation layout: the yaw rate (how far the car has turned), the speed, the guidance
- const arNav=faces.includes('hud')&&cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(arNav)aux.add('yaw');
+ const arNav=faces.includes('hud')&&cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(arNav){aux.add('yaw');aux.add('steer');}
  const navAny=enabled&&(nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav),turns=enabled&&(nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav);
  const navPotential=enabled&&cfg.hudNavigationEnabled&&cfg.navDisplayMode!=='stock'&&D.NAV_PARTS.some(p=>p.key!=='Then'&&!cfg[p.prefix+'Hidden']);
  const modeNeeded=navPotential||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));

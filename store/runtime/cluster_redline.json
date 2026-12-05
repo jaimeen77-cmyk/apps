@@ -3,9 +3,9 @@
   "id": "cluster_redline",
   "language": "ko",
   "source_version": "1.3.0",
-  "ui_sha256": "d2a485445f71055f5a23a1e752cb76f71d890a2ca541f4d5e0d36d165ac61726",
-  "size": 1208452,
-  "sha256": "528a3c1baaa9a04b75c6f011729ec1f0a6800bfe23cc93844f91a575665db5fc",
+  "ui_sha256": "a62af2ea124d16fda2876929c65f65d66e25570098de62c8361c4665b5df48cf",
+  "size": 1208470,
+  "sha256": "00e996306ef7bbf6d75e9ee80f5f368a2d90211ab3dc06772da878c1279f3e5b",
   "parts": [
     "cluster_redline.tgz.part-00",
     "cluster_redline.tgz.part-01",

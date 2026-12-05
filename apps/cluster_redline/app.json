@@ -118,6 +118,10 @@
       "statusFunctionActivePDC": "rs",
       "distanceNotificationFlankProtectionLeft": "rs",
       "distanceNotificationFlankProtectionRight": "rs"
+    },
+    "de.bmw.chassis.SteeringAngle": {
+      "_optional": "steering wheel angle for the AR navigation layout without guidance; the arrow stays straight without it",
+      "ActualSteeringAngleDriver": "rs"
     }
   },
   "screens": [

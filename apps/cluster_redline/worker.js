@@ -142,7 +142,7 @@ function start(ctx) {
                     // A notifier-only field cannot be polled, and the exterior temperature is read from its
                     // notifications whenever the car sends them, as the eDrive app does (some cars' getter answers
                     // with no usable value): keep the last notified value while the interface is available.
-                    const notifyOnly=!f.getter||!!(source.subscribe&&f.notifier),kept=notifyOnly?Object.assign({},source,{ttlMs:6*3600000}):source;
+                    const notifyOnly=!f.getter||!!(source.subscribe&&f.notifier),kept=notifyOnly&&!source.fresh?Object.assign({},source,{ttlMs:6*3600000}):source;
                     const entry={source,kept,notifyOnly,sub:null,pending:false,lastPoll:-Infinity,epoch:0,revision:0,available:false,wanted:false};entries.push(entry);
                     handlers[source.field]=value=>{if(!stopped){entry.revision++;entry.received=(entry.received||0)+1;entry.lastAt=mono();if(entry.wanted||notifyOnly){entry.lastPoll=mono();auxInfo.sample(kept,value,entry.lastPoll);}}};
                 });
@@ -517,7 +517,7 @@ function start(ctx) {
               controller.aux.music = musicNow || (pv2 && pv2.display === 'hud' && config.hudDesign === 'rl-music' ? musicSample() : null); }
             // (1.5.60) the AR navigation arrow (ar-nav.js): a sample in the layout editor's preview
             { const on = live && config.appEnabled && arFaces.length > 0, pv3 = previewPresence.fresh() ? D.layoutPreview(config) : null;
-              if (on) { const hd = compass.read(at); controller.aux.arNav = Object.assign({ phase: AR.phaseAt(at) }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null)); }
+              if (on) { const hd = compass.read(at); controller.aux.arNav = Object.assign({ phase: AR.phaseAt(at) }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null, auxNow.steer)); }
               else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; } }
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers

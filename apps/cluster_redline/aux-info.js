@@ -2,7 +2,10 @@
 // Same signal scales as the existing Live Data app. No estimated substitutes.
 const BDS='de.bmw.infrastructure.analytics.BasicDataSet';
 const TPMS='de.bmw.infotainment.vehicle.TPMS',CDS='de.bmw.infotainment.vehicle.CDS',CDS2=CDS+'2',FES='de.bmw.infotainment.drivingexcitement.FES',ENV='de.bmw.infrastructure.EnvironmentalInformation',KOMBI='de.bmw.infotainment.KombiIF';
+const STEER='de.bmw.chassis.SteeringAngle';
 const {supported:voltageSupported,IFACE:TASU}=require('./battery-voltage');
+// (1.5.60) the steering wheel angle as Live Data reads it: signed 16 bit, 0.04395 ° a step (left positive, ISO 8855)
+function steer(value){const r=value&&value.actualValueSteeringAngleDriver;if(!Number.isInteger(r)||r<0||r>65535)return null;const d=(r>=32768?r-65536:r)*0.04395;return Math.abs(d)<=900?d:null;}
 function economy(value){
  const raw=value&&value.consumptionAverage1BC1,u=value&&value.statusUnitOfMeasurementConsumptionBC;
  if(!Number.isInteger(raw)||raw<=0||raw===4095||raw>=65535)return null;
@@ -31,6 +34,8 @@ const SOURCES=[
  // (1.5.60) the yaw rate in °/s, as Live Data reads it: only for the AR turn check (ar-turn-check.js), read 5 times a second
  {iface:CDS2,field:'statusYawVelocityVehicle',members:{yaw:['yawVelocityVehicle',0.005,-163.84,65535]},optionalField:true},
  // Read as the eDrive app does: from its notifications whenever the car sends them, keeping the last good value.
+ // (1.5.60) the steering wheel angle: the AR navigation arrow follows it without guidance (ar-nav.js), read 5 times a second
+ {iface:STEER,field:'ActualSteeringAngleDriver',members:{steer:[]},decode:{steer},optionalField:true,fresh:true},
  {iface:ENV,field:'ExteriorTemperature',members:{outside:['temperatureExterior',0.5,-40,255]},subscribe:true,keepLast:true},
  {iface:CDS,field:'statusBattery2',members:{batteryCharge:['conditionBatteryChargingCondition',1,0,101]}},
  {iface:KOMBI,field:'statusBordcomputerAverage',members:{economy:[],avgSpeed:[]},decode:{economy,avgSpeed}},
@@ -50,7 +55,7 @@ SOURCES.forEach(source=>{
  source.ttlMs=slow?source.pollMs*3:2500;
  // the G-force meter's Car picture reads the G five times a second (worker.js)
  if(ids.includes('gLat')||ids.includes('gLong'))source.carPollMs=200;
- if(ids.includes('yaw')){source.pollMs=200;source.ttlMs=1000;}
+ if(ids.includes('yaw')||ids.includes('steer')){source.pollMs=200;source.ttlMs=1000;}
 });
 class AuxInfo {
  constructor(){this.samples={};this.diag={};}
@@ -65,7 +70,7 @@ class AuxInfo {
   const get=k=>{const s=this.samples[k];return s&&typeof now==='number'&&now>=s.at&&now-s.at<=s.ttl?s.v:null;};
   const gl=get('gLong'),ga=get('gLat'),gforce=gl!==null&&ga!==null&&Math.abs(gl)<=3&&Math.abs(ga)<=3?Math.sqrt(gl*gl+ga*ga):null;
   const corner=p=>{const o={};let any=false;CORNERS.forEach(c=>{o[c]=get(p+c);if(o[c]!==null)any=true;});return any?o:null;};
-  return {yaw:get('yaw'),boost:get('boost'),oil:get('oil')===null?get('oilFallback'):get('oil'),coolant:get('coolant'),gearboxSignal:get('gearboxSignal'),outside:get('outside'),batteryCharge:get('batteryCharge'),economy:get('economy'),avgSpeed:get('avgSpeed'),tripTime:get('tripTime'),tyreTemp:corner('t'),tyrePressure:corner('p'),gforce,gLong:gl,gLat:ga};
+  return {yaw:get('yaw'),steer:get('steer'),boost:get('boost'),oil:get('oil')===null?get('oilFallback'):get('oil'),coolant:get('coolant'),gearboxSignal:get('gearboxSignal'),outside:get('outside'),batteryCharge:get('batteryCharge'),economy:get('economy'),avgSpeed:get('avgSpeed'),tripTime:get('tripTime'),tyreTemp:corner('t'),tyrePressure:corner('p'),gforce,gLong:gl,gLat:ga};
  }
 }
 function validId(n,lo,hi){return Number.isInteger(n)&&n>=lo&&n<=hi;}
@@ -87,10 +92,10 @@ function filterAux(manifest,catalog){
   // cars with a placeholder, so it is not read.
   p.attributes[s.field]=s.subscribe&&notifier?'s':getter?(notifier?'rs':'r'):'s';
  });
- [CDS2,KOMBI,TPMS].forEach(i=>{if(proxies[i]&&!Object.keys(proxies[i].attributes||{}).length)delete proxies[i];});
+ [CDS2,KOMBI,TPMS,STEER].forEach(i=>{if(proxies[i]&&!Object.keys(proxies[i].attributes||{}).length)delete proxies[i];});
  if(proxies[TASU]){if(!voltageSupported(catalog))delete proxies[TASU];else proxies[TASU]={instances:'SystemFunctionsInternalTasuInst1',methods:['sendTasuRequest'],broadcasts:['sendTasuResponse']};}
  // vehicle alerts: the vehicle speed and the camera sign inputs, read-only (traffic-config.js)
  require('./traffic-config').filterTraffic(manifest,catalog);
  return manifest;
 }
-module.exports={AuxInfo,SOURCES,filterAux,economy,avgSpeed,tripTime,auxOf,TPMS};
+module.exports={AuxInfo,SOURCES,filterAux,steer,economy,avgSpeed,tripTime,auxOf,TPMS};

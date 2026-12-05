@@ -410,8 +410,9 @@ async function optionalAuxiliaryWorker(){
   // (1.3.106) the gearbox oil signal (BasicDataSet) is added only at install, from the car's catalog (traffic-config.js): not here
   const own=SOURCES.filter(s=>s.iface!=='de.bmw.infrastructure.analytics.BasicDataSet');
   // (1.5.60) the yaw rate is read only during the AR turn check (not shown by any face)
-  const shown=own.filter(s=>!s.members.yaw);
-  assert.strictEqual(watched.length,new Set(own.map(s=>s.iface)).size,'auxiliary fields reuse one proxy per interface');assert.strictEqual(h.auxReads.length,shown.length);
+  const shown=own.filter(s=>!s.members.yaw&&!s.members.steer);
+  // (1.5.60) the steering wheel angle (SteeringAngle) only for the AR navigation layout, not in this harness's car
+  assert.strictEqual(watched.length,new Set(own.filter(s=>!s.members.steer).map(s=>s.iface)).size,'auxiliary fields reuse one proxy per interface');assert.strictEqual(h.auxReads.length,shown.length);
   const boost=watched.find(w=>w.handlers.statusSwitchDriveDynamicSport2);boost.handlers.statusSwitchDriveDynamicSport2({displayBoostPressure:85});
   for(const read of h.auxReads){const source=SOURCES.find(s=>s.iface===read.iface&&s.field===read.field),value={};for(const [name,spec] of Object.entries(source.members))value[spec[0]]=name==='boost'?40:name==='oil'||name==='oilFallback'?143:name==='outside'?116:32500;read.resolve(value);}
   await flush();h.tick(1050);assert.strictEqual(h.worker.controller.aux.boost,0.85,'an older getter must not overwrite a newer notification');assert.strictEqual(h.worker.controller.aux.oil,95);assert.strictEqual(h.worker.controller.aux.outside,18);

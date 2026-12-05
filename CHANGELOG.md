@@ -9,8 +9,10 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   flowing along the path in a light perspective. With no guidance or the next turn farther than 100 m they flow
   straight; a left / right turn inside 100 m bends them towards it, the bend coming closer as the distance falls. At the
   junction the arrow straightens by what the car has turned (the yaw rate summed, else the GPS heading change, else in
-  3 s), then shows straight for 1 s, and a next turn inside 100 m shows at once. The normal navigation shows too. The
-  yaw rate is read 5 times a second only while this layout shows.
+  3 s), then shows straight for 1 s, and a next turn inside 100 m shows at once. The closer the turn, the deeper the
+  blue. With no guidance at all the arrow follows the steering wheel (`de.bmw.chassis.SteeringAngle`, as Live Data reads
+  it; added at install where the car has it). The normal navigation shows too. The yaw rate and the wheel angle are
+  read 5 times a second only while this layout shows.
 - **AR turn check** (NAV tab -> Navigation display; the user, docs/NAV-AR-TURN-PLAN.ko.md): the value check before the
   AR navigation layout. While it is on, at each left / right turn guided inside 200 m it shows (the last 6 turns) the
   maneuver, the distances it came with (from where, down to where, how many changes and how often), the yaw rate summed over the turn (CDS2 `statusYawVelocityVehicle`, °/s as Live Data reads it, read 5 times
