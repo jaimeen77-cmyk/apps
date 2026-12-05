@@ -43,6 +43,10 @@ assert.strictEqual(run(['500064'],[60]),null);
  // the numbers drawn: the live one, 99.9 cut, -- standing, the average next to its line
  const texts=eco=>{const out=[],{Canvas}=require(root+'/kit/canvas'),t0=Canvas.prototype.text;Canvas.prototype.text=function(s){out.push(String(s));return t0.apply(this,arguments);};try{RL.drawSized(st(eco),400,176);}finally{Canvas.prototype.text=t0;}return out;};
  assert(texts(a).includes('5.0')&&texts(a).includes('3.5'));assert(texts({cut:true,kml:99.9,avg:3.5}).includes('99.9'));assert(texts({stand:true,avg:3.5}).includes('--'));}
+// 1.5.47 (the user's photo: the line showed, the Ø number above the bar was cut off on the HUD): the gauge's room takes in
+// the number above the bar even before an average comes, so the layout is fitted with it
+{const c=settings({hudDesign:'rl-fuel'}),g=RL.bounds({config:c,rpm:0,gear:'--',aux:{}},'gauge','hud'),e=RL.bounds({config:settings({hudDesign:'rl-eco'}),rpm:0,gear:'--',aux:{}},'gauge','hud');
+ assert(g.y<e.y-20,'room above the bar: '+g.y+' vs '+e.y);}
 // the worker: the probe asked for while it is up, the speed handed over
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
  assert(/c\[d\+'Design'\]==='rl-fuel'/.test(src));assert(/EG\.fuelOf\(probeLive, Date\.now\(\), kmh, fuelFlow\)/.test(src));}

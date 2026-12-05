@@ -31,5 +31,5 @@ assert.strictEqual(EG.recupOf('0a'),true);assert.strictEqual(EG.recupOf('00'),fa
  assert(D.partsFor('hud',cfg).some(p=>p.key==='RlGear'),'the gear in Position / size');}
 // the worker: the probe while the layout is up, the values handed to it
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
- assert(/config\.wiperCheck === 'on' \|\| ecoFaces\.length > 0\)/.test(src),'the probe asked for');assert(/controller\.aux\.eco = /.test(src));}
+ assert(/live && \(ecoFaces\.length > 0\)/.test(src),'the probe asked for');assert(/controller\.aux\.eco = /.test(src));}
 console.log('PASS: Pedal gauge layout: pedal and recuperation from the helper, HUD only, the gear its own element');

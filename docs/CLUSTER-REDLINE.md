@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.46 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.47 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -40,7 +40,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.17**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.46** at the top right means it is done.
+4. Open the app: **v1.5.47** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -368,7 +368,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | Warning recording | **road-alerts.log**, for tuning the cut-in and pedestrian warnings (off by default). While on, the last 25 s of the camera's objects and lines, the speed, the side distances, the traffic light and the ACC values are kept; a warning writes 5 s before it and 3 s after. No position. At most 3 MB (two parts of 1.5 MB). |
 | Save a miss | A warning that should have come and did not: writes **the last 20 s** at once. |
 | Delete logs | press again within 5 s to delete |
-| Value checks | (1.5.41) **Wiper check**: for a car whose camera weather recognition says clear in the rain (the user's), the helper finds the wiper and rain sensor values as root and writes their changes in order into **probe.txt**. In the rain set the wipers off, auto, slow, fast, off for 10 s each, then send probe.txt; the HUD rain badge is built from it. **Fuel economy check**: (1.5.40) What the car sends for the coming **fuel economy gauge layout**, as it comes (off by default, read only while on, off again at the next app start): current and average consumption, coasting (foot off), recuperation, the PHEV's eDrive / recuperation, the accelerator pedal, the fuel injection and the cluster's trip average (1.5.45), each with how many came and its raw members. From 1.5.41 the same values go into **economy.log**, one line a second, on the QR page (helper 0.13.14+). Turn it on, drive, take the foot off and stand, then send economy.log; the gauge is built from it. A field this car's catalog does not have is not added at install. |
+| Value checks | Taken off in 1.5.47: the Fuel economy gauge and the HUD rain badge read what they need on their own. |
 
 On the page:
 

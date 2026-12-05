@@ -63,12 +63,4 @@ assert(EC.CANDIDATES.some((c)=>c.id==='trip'&&c.name==='bcDataAll'));
  const texts=[],t0=Canvas.prototype.text;Canvas.prototype.text=function(s){texts.push(String(s));return t0.apply(this,arguments);};
  try{page.selectTab(0);page.open='weather';page.draw(new Canvas(1600,520),null,{weatherHud:{kind:'rain',wiper:{hex:'0e',count:4,wipes:4,recent:3,lastAge:2000,rain:true}}});}finally{Canvas.prototype.text=t0;}
  assert(texts.some((x)=>/(Wipers|와이퍼).*(3)/.test(x)),'the wipers line: '+texts.filter((x)=>/ip|와이퍼/.test(x)).join(' | '));}
-// the check's screen: 16 fields in two columns, none past the wiper button
-{const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),sp=require(root+'/kit/app-spec.json');
- const v={};sp.settings.forEach((s)=>v[s.key]=s.default);v.economyCheck='on';const page=new SettingsPage({schema:sp.settings,get:(k)=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');
- const at=[],t0=Canvas.prototype.text;Canvas.prototype.text=function(s,x,y){at.push([String(s),x,y]);return t0.apply(this,arguments);};
- const e=new EC.EconomyCheck(null,null,()=>0,null);e.on=true;
- try{page.selectTab(0);page.open='economy';page.draw(new Canvas(1600,520),null,{economyCheck:e.status(0)});}finally{Canvas.prototype.text=t0;}
- const rows=at.filter(([s])=>/·/.test(s)&&EC.CANDIDATES.some((c)=>s.indexOf(c.name)>=0));assert.strictEqual(rows.length,EC.CANDIDATES.length,'every field shown');
- assert(rows.every(([,,y])=>y<=440),'above the helper line and the wiper button');assert(rows.some(([,x])=>x>=800),'a second column');}
 console.log('PASS: rain from the wipers, bcDataAll, the app log folder');
