@@ -20,6 +20,11 @@ function run(seq,speeds){const f=new EG.Fuel();let out=null;seq.forEach((h,i)=>{
 // standing (35:19, 0 km/h): --; the fuel cut (no counting while rolling): 99.9
 assert.strictEqual(run(['3bf064','3cf064','3dcd64'],[0,0,0]).stand,true);
 {const r=run(['500064','500564','500a64'],[60,60,60]);assert.strictEqual(r.cut,true);assert.strictEqual(r.kml,99.9);}
+// 1.5.48 (the user: a full gauge when the engine is off, by the key or by auto start-stop): 99.9, the bar full, standing too
+{const f=new EG.Fuel();['500064','500164','500264'].forEach((h,i)=>f.read({values:{statusInjectionVolume:{n:i+1,hex:h,at:i*1000}}},i*1000,0,false));
+ const r=f.read({values:{statusInjectionVolume:{n:3,hex:'500264',at:2000}}},2100,0,false);assert.strictEqual(r.cut,true);assert.strictEqual(r.kml,99.9);assert.strictEqual(r.stand,false);
+ const v=EG.fuelOf({values:{statusBordcomputerAverage:{n:1,hex:'00350023003500230104',at:0}}},0,null,new EG.Fuel(),false);assert.strictEqual(v.cut,true);assert.strictEqual(v.stand,false);
+ assert.strictEqual(run(['3bf064','3cf064','3dcd64'],[0,0,0]).stand,true,'the engine running, standing: --');}
 // one value only, or an old one: nothing yet
 assert.strictEqual(run(['500064'],[60]),null);
 {const f=new EG.Fuel();f.read({values:{statusInjectionVolume:{n:1,hex:'500064',at:0}}},0,50);f.read({values:{statusInjectionVolume:{n:2,hex:'510064',at:1000}}},1000,50);
@@ -49,5 +54,5 @@ assert.strictEqual(run(['500064'],[60]),null);
  assert(g.y<e.y-20,'room above the bar: '+g.y+' vs '+e.y);}
 // the worker: the probe asked for while it is up, the speed handed over
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
- assert(/c\[d\+'Design'\]==='rl-fuel'/.test(src));assert(/EG\.fuelOf\(probeLive, Date\.now\(\), kmh, fuelFlow\)/.test(src));}
+ assert(/c\[d\+'Design'\]==='rl-fuel'/.test(src));assert(/EG\.fuelOf\(probeLive, Date\.now\(\), kmh, fuelFlow, running\)/.test(src));}
 console.log('PASS: Fuel economy gauge: the live km/L from the injection counter, the trip average line, 99.9 cut, -- standing');

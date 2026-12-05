@@ -501,8 +501,8 @@ function start(ctx) {
             // a sample in the layout editor's preview before any comes
             { const on = live && config.appEnabled && ecoFaces.length > 0, pv1 = previewPresence.fresh() ? D.layoutPreview(config) : null;
               // (1.5.46) the Fuel economy gauge: the live km/L from the injection counter and the speed, the cluster's trip average
-              const kmh = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null;
-              controller.aux.eco = (on ? EG.fuelOf(probeLive, Date.now(), kmh, fuelFlow) : null) || (pv1 && pv1.display === 'hud' && (config.hudDesign === 'rl-eco' || config.hudDesign === 'rl-fuel') ? EG.SAMPLE : null); }
+              const kmh = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null, running = controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500;
+              controller.aux.eco = (on ? EG.fuelOf(probeLive, Date.now(), kmh, fuelFlow, running) : null) || (pv1 && pv1.display === 'hud' && (config.hudDesign === 'rl-eco' || config.hudDesign === 'rl-fuel') ? EG.SAMPLE : null); }
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.

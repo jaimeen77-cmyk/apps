@@ -34,7 +34,7 @@ function averageOf(hex) {
 class Fuel {
     constructor() { this.samples = []; this.lastN = null; }
     /** {kml, cut, stand} now (the helper's clock) at speed (km/h, or null), or null without a fresh rate. */
-    read(probe, now, speed) {
+    read(probe, now, speed, running) {
         const v = probe && probe.values && probe.values.statusInjectionVolume;
         if (v && v.n !== this.lastN && typeof v.at === 'number') {
             this.lastN = v.n; const c = counterOf(v.hex);
@@ -45,18 +45,20 @@ class Fuel {
         if (!b || now - b.at > FLOW_STALE_MS || s.length < 2 || b.at - a.at < 900) return null;
         let n = 0; for (let i = 1; i < s.length; i++) n += (s[i].c - s[i - 1].c + 65536) % 65536;
         const lph = n / ((b.at - a.at) / 1000) * UL_TO_LPH;
+        // (1.5.48, the user: a full gauge when the engine is off, by the key or by auto start-stop) no fuel used: as the fuel cut
+        if (running === false) return { kml: KML_MAX, cut: true, stand: false, lph };
         if (typeof speed !== 'number' || !isFinite(speed) || speed < STAND_KMH) return { kml: null, cut: false, stand: true, lph };
         if (lph < CUT_LPH) return { kml: KML_MAX, cut: true, stand: false, lph };
         return { kml: Math.min(KML_MAX, speed / lph), cut: false, stand: false, lph };
     }
 }
 /** The Fuel economy gauge's values: the Pedal gauge's (ecoOf) with the live km/L and the trip average, or null. */
-function fuelOf(probe, now, speed, fuel) {
+function fuelOf(probe, now, speed, fuel, running) {
     if (!probe) return null;
-    const e = ecoOf(probe, now), f = fuel ? fuel.read(probe, now, speed) : null, av = probe && probe.values && probe.values.statusBordcomputerAverage;
+    const e = ecoOf(probe, now), f = fuel ? fuel.read(probe, now, speed, running) : null, av = probe && probe.values && probe.values.statusBordcomputerAverage;
     const avg = av ? averageOf(av.hex) : null;
     if (!e && !f && avg === null) return null;
-    return Object.assign({ pedal: null, recup: false }, e || {}, { kml: f ? f.kml : null, cut: !!(f && f.cut), stand: !!(f && f.stand), avg });
+    return Object.assign({ pedal: null, recup: false }, e || {}, { kml: f ? f.kml : null, cut: !!(f && f.cut) || running === false, stand: !!(f && f.stand) && running !== false, avg });
 }
 /** The pedal in % (0-100, one decimal) from the helper's bytes, or null. */
 function pedalOf(hex) {
