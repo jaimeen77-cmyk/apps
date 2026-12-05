@@ -4,6 +4,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 ## HUD Redline 1.5.61
 
+- **The steering wheel angle read right** (the user's ar.log, read as root): SteeringAngle's angle is 0x8000 for
+  straight ahead, 0.04395 ° a step, low byte first (92 80 at rest = 6 °; +306 ° with the yaw rate +30 °/s), not the
+  signed value Live Data reads: 1.5.60 read about -1433 ° and dropped it, so the AR arrow never followed the wheel.
+  The app's value is taken with its bytes either way round (the one nearer the last angle), and its raw number goes
+  to ar.log. The play before the arrow bends is now 10 °.
 - **AR navigation: no new canvas at each step of the flow** (the user's probe-3: `ar-nav.js` made 60-110 MB of
   canvases every 30 s, CPU 50-100 %): the arrow is drawn on the render cache's own picture (`into`), nothing allocated.
 - Lead-car helper 0.13.25: probe.txt shows the AR log (ar.log): its subscriptions, the values received, the lines

@@ -8,10 +8,10 @@
 //     else the GPS heading change, else in TURN_GUESS_MS), then a straight arrow for DONE_MS; a next turn inside NEAR_M
 //     then shows at once, coming closer.
 //   - (the user) No guidance at all: the arrow follows the steering wheel (left positive, as Live Data reads it): bent
-//     towards where the wheel points, STEER_DEAD ° of play, STEER_DEG ° of the wheel for each degree of the bend.
+//     towards where the wheel points, STEER_DEAD ° of play (1.5.61: about 6 ° at rest on the user's car), STEER_DEG ° of the wheel for each degree of the bend.
 // The car sends no junction angle: a turn's angle comes from its kind (slight 45, turn 90, hard 135, U-turn 180).
 const NEAR_M = 100, PRE_FULL = 3.6, ARRIVE_M = 40, START_M = 30, DONE_MS = 1000, TURN_MAX_MS = 20000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
-const STEER_DEAD = 5, STEER_DEG = 3, STEER_MAX = 90;
+const STEER_DEAD = 10, STEER_DEG = 3, STEER_MAX = 90;
 const W = 480, H = 200;
 const ANGLES = { SLIGHT: 45, HARD: 135, UTURN: 180 };
 /** The turn a maneuver asks for: {side: -1 left / 1 right, deg} or null (straight, a lane change, arrival...). */

@@ -41,15 +41,19 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
 // (the user) no guidance: the arrow follows the steering wheel (left positive); with guidance the wheel is not used
 {
     const a = new A.ArNav(); let t = 0; const go = (n, st) => { const v = a.tick(t, n, null, null, st); t += 100; return v; };
-    assert.deepStrictEqual(go(null, 3), { side: 0, turn: 0, pre: 0 }, 'the play: straight');
-    assert.deepStrictEqual(go(null, 95), { side: -1, turn: 30, pre: 0, free: 1 }, 'wheel 95° left');
+    assert.deepStrictEqual(go(null, 8), { side: 0, turn: 0, pre: 0 }, 'the play: straight');
+    assert.deepStrictEqual(go(null, 100), { side: -1, turn: 30, pre: 0, free: 1 }, 'wheel 100° left');
     assert.deepStrictEqual(go(null, -400), { side: 1, turn: 90, pre: 0, free: 1 }, 'wheel hard right: at most 90');
     assert.strictEqual(go(null, null).turn, 0, 'no wheel angle: straight');
     assert.strictEqual(go(nav('STRAIGHT_ON', '2 km'), 95).turn, 0, 'guided: the wheel not followed');
     assert.strictEqual(A.depth({ side: -1, turn: 30, pre: 0, free: 1 }), 0, 'following the wheel: pale');
     const X = require('../../apps/cluster_redline/aux-info');
-    assert(Math.abs(X.steer({ actualValueSteeringAngleDriver: 1000 }) - 43.95) < 1e-9); assert(Math.abs(X.steer({ actualValueSteeringAngleDriver: 65536 - 1000 }) + 43.95) < 1e-9);
-    assert.strictEqual(X.steer({ actualValueSteeringAngleDriver: 32767 }), null); assert.strictEqual(X.steer({}), null);
+    // (1.5.61, the user's ar.log) 0x8000 straight ahead, low byte first on the wire; either byte order taken, the nearer one
+    const st = (r) => X.steer({ actualValueSteeringAngleDriver: r }), near = (a, b) => Math.abs(a - b) < 0.05;
+    X.steer.reset(); assert(near(st(0x8092), 6.4), 'at rest: ' + st(0x8092)); X.steer.reset(); assert(near(st(0x9280), 6.4), 'the bytes the other way round');
+    assert(near(st(0x2a9b), 305.6), 'turning (yaw +30): ' + st(0x2a9b)); assert(near(st(0x6338), -323.8), 'the other way (yaw -34)');
+    assert(near(st(0x2a9b), 305.6)); assert(near(st(0x9b2a), 305.6), 'kept near the last angle, the bytes either way: ' + st(0x9b2a));
+    assert.strictEqual(X.steer.raw(), 0x9b2a); assert.strictEqual(X.steer({}), null); X.steer.reset();
     const { settings } = require('../../apps/cluster_redline/policy'), src = X.SOURCES.find((s) => s.members.steer);
     assert(src.iface === 'de.bmw.chassis.SteeringAngle' && src.pollMs === 200 && src.ttlMs === 1000 && src.fresh);
 }

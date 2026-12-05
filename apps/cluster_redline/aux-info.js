@@ -4,8 +4,16 @@ const BDS='de.bmw.infrastructure.analytics.BasicDataSet';
 const TPMS='de.bmw.infotainment.vehicle.TPMS',CDS='de.bmw.infotainment.vehicle.CDS',CDS2=CDS+'2',FES='de.bmw.infotainment.drivingexcitement.FES',ENV='de.bmw.infrastructure.EnvironmentalInformation',KOMBI='de.bmw.infotainment.KombiIF';
 const STEER='de.bmw.chassis.SteeringAngle';
 const {supported:voltageSupported,IFACE:TASU}=require('./battery-voltage');
-// (1.5.60) the steering wheel angle as Live Data reads it: signed 16 bit, 0.04395 ° a step (left positive, ISO 8855)
-function steer(value){const r=value&&value.actualValueSteeringAngleDriver;if(!Number.isInteger(r)||r<0||r>65535)return null;const d=(r>=32768?r-65536:r)*0.04395;return Math.abs(d)<=900?d:null;}
+// (1.5.61, the user's ar.log 2026-12-05, read as root: SteeringAngle 0x8001 is crc, alive, the angle, ffff, 2f) the
+// wheel angle is 0x8000 for straight ahead, 0.04395 ° a step, its two bytes low first (92 80 at rest = 0x8092, 6 °;
+// 2a 9b turning = +306 °, the yaw rate +30 °/s; 38 63 = -324 °, the yaw rate -34 °/s): not the signed value Live Data
+// reads (1.5.60 read -1433 ° and dropped it). The app's member may come with its bytes either way round: both are tried,
+// the one nearer the last angle taken (the smaller at first).
+let steerLast=null,steerRaw=null;
+function steer(value){const r=value&&value.actualValueSteeringAngleDriver;steerRaw=Number.isInteger(r)?r:null;if(!Number.isInteger(r)||r<0||r>65535)return null;
+ const c=[r,((r&255)<<8)|(r>>8)].map(x=>(x-32768)*0.04395).filter(d=>Math.abs(d)<=900);if(!c.length)return null;
+ const ref=steerLast===null?0:steerLast,d=c.reduce((a,b)=>Math.abs(b-ref)<Math.abs(a-ref)?b:a);steerLast=d;return d;}
+steer.raw=()=>steerRaw;steer.reset=()=>{steerLast=null;steerRaw=null;};
 function economy(value){
  const raw=value&&value.consumptionAverage1BC1,u=value&&value.statusUnitOfMeasurementConsumptionBC;
  if(!Number.isInteger(raw)||raw<=0||raw===4095||raw>=65535)return null;

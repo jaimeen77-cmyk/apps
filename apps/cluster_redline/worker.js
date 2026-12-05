@@ -599,7 +599,7 @@ function start(ctx) {
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  if (arOn && ctx.dataDir) { if (!cmd.dir) cmd.dir = ctx.dataDir; const nv = controller.navigation || {}, ax = auxInfo.read(at), hd = compass.read(at), ar = controller.aux && controller.aux.arNav, r1 = (v) => typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : null;
                      cmd.ar = { man: nv.visible && nv.maneuver ? String(nv.maneuver) : null, dist: nv.visible && nv.distanceText ? String(nv.distanceText) : null, kind: nv.visible && nv.kind || null,
-                         yaw: r1(ax.yaw), steer: r1(ax.steer), heading: hd && !hd.stale ? Math.round(hd.deg) : null, speed: carSpeed.at !== null && at - carSpeed.at <= 2000 ? Math.round(carSpeed.v) : null,
+                         yaw: r1(ax.yaw), steer: r1(ax.steer), steerRaw: require('./aux-info').steer.raw(), heading: hd && !hd.stale ? Math.round(hd.deg) : null, speed: carSpeed.at !== null && at - carSpeed.at <= 2000 ? Math.round(carSpeed.v) : null,
                          arrow: ar ? { side: ar.side, turn: ar.turn, pre: ar.pre, free: ar.free ? 1 : 0 } : null, layout: config.hudDesign === 'rl-arnav' }; }
                  shareHelper.send(cmd); }
              { const ht = turnOn && shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.turn; turnSignal.sampleHelper(ht && typeof ht.hex === 'string' ? ht.hex : null, mono()); }
