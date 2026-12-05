@@ -31,3 +31,10 @@ assert(a.wanted(6900)); assert(!a.wanted(7100));
 const S = require('../../native/redline-lead/share');
 assert(S.FILES.indexOf('ar.log') >= 0 && S.ALLOWED.test('/var/opt/public/oap/oap_3/data/ar.log'));
 console.log('ar-log: ok');
+// (0.13.26, the user's ar.log) the dong in Positioning.currentLocation: [u32 BE length][EF BB BF + UTF-8] strings
+{
+    const L = require('../../native/redline-lead/redline-lead'), str = (t) => { const u = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(t, 'utf8')]), n = Buffer.alloc(4); n.writeUInt32BE(u.length); return Buffer.concat([n, u]); };
+    const b = Buffer.concat([Buffer.alloc(9)].concat(['서울특별시', '성동구', '대한민국', '금호동2가', 'KOR', '서울특별시'].map(str)));
+    const p = L.placeOf(b); require('assert').strictEqual(p && p.dong, '금호동2가', JSON.stringify(p));
+    require('assert').strictEqual(L.placeOf(Buffer.alloc(30)), null, 'no strings: none');
+}

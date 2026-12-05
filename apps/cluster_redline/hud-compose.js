@@ -31,7 +31,7 @@ function draw(state) {
             // "Whole layout" (the RPM gauge part) places it; each element then has its own move, size and hide.
             if(!state.config.hudRpmGaugeHidden){const key=RL.keys(state,'hud');RL.scene(state,RL.rect(state.config,at,'hud'),'hud',at,key).filter(n=>!under(n.r)).forEach(({id,key:k,painter,r})=>{if(cache)cache.navigation('redline.'+id,k,painter,state,r);else blitScaled(cv,painter.draw(state),r);});}
             // (1.5.60) the AR navigation layout's arrow (ar-nav.js) under it; the car's own guidance parts still show as set
-            const ar=arView(state);if(ar&&!under(ar.r)){const AR=require('./ar-nav'),p=AR.painter(ar.r.w,ar.r.h);if(cache)cache.navigation('ar',ar.key,p,ar.v,ar.r);else blitScaled(cv,p.draw(ar.v),ar.r);}
+            const ar=arView(state);if(ar&&!under(ar.r)){const AR=require('./ar-nav'),p=AR.painter(ar.r.iw||ar.r.w,ar.r.ih||ar.r.h);if(cache)cache.navigation('ar',ar.key,p,ar.v,ar.r);else blitScaled(cv,p.draw(ar.v),ar.r);}
         }else{
             // The tuned copy keeps the render cache: the controller adds it as a hidden (non-enumerable)
             // property, which Object.assign does not copy. Without it the default design was painted straight

@@ -2,6 +2,24 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.62
+
+- **AR navigation: a new arrow** (the user's two sketches): five chevrons go straight up, then turn at the top. For a
+  left or right turn one chevron is past the corner at 100 m, two at 80 m, three at 50 m and four at 30 m. A merge
+  (keep left / right) is a 45 ° slant. A U-turn goes up, across the top and back down.
+- **Stronger colours** (the user: "they all look white"): the chevrons are the navigation colour with less white,
+  and they get deeper as the turn comes closer.
+- **The dong name without guidance** (the user: "at least the dong name"): currentLocation has no road name, so the
+  dong (for example 금호동2가) is shown over the arrow. It comes from the lead-car helper 0.13.26 (root), which now
+  sends the dong with the position.
+- **No guidance: the arrow follows the wheel only from 45 °** (about the angle of turning into a side road).
+- **Place and size of the AR navigation** in Position / size → HUD features (AR navigation). The default is smaller
+  (300 x 200, at the bottom middle of the HUD; 1.5.60 was 480 x 200). Every guided arrow has its top on one line:
+  the corner stays up there, and only the darts below and past it change.
+- **The layout shows no speed or gear** (the user): only the arrow and the dong name. The stock navigation is shown
+  as before.
+- Lead-car helper 0.13.26: the dong name in `Positioning.currentLocation` sent with the position (`placeOf`).
+
 ## HUD Redline 1.5.61
 
 - **The steering wheel angle read right** (the user's ar.log, read as root): SteeringAngle's angle is 0x8000 for

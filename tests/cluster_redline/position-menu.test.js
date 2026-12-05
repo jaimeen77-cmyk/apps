@@ -25,7 +25,7 @@ if(process.argv[2]){
  page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');
  tap('place-on');assert(/^hud:@\d+~on$/.test(vals.layoutPreview),vals.layoutPreview);tap('place-all');assert(/~all$/.test(vals.layoutPreview));
  // HUD features: fourteen parts, the preview kept while moving one
- tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,18,'with the traffic light (1.4.1), the stock ACC area (1.4.8), the weather (1.4.32), the music line (1.5.53) and the parking radar (1.4.45), without Next turn (1.4.6)');assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
+ tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,19,'with the traffic light (1.4.1), the stock ACC area (1.4.8), the weather (1.4.32), the music line (1.5.53), the AR navigation (1.5.62) and the parking radar (1.4.45), without Next turn (1.4.6)');assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
  const i=page.layoutParts().findIndex(p=>p.key==='Headway');page.selectLayoutPart(i,true);page.adjust(0,1);assert.strictEqual(vals.hudHeadwayOffsetX,10);
  const j=page.layoutParts().findIndex(p=>p.key==='Text');page.selectLayoutPart(j,true);assert(/^nav:Text@/.test(vals.layoutPreview),'a navigation part is previewed as navigation');page.adjust(1,1);assert.strictEqual(vals.hudTextOffsetY,D.defaults.hudTextOffsetY+10);
  for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520,'inside the screen');
