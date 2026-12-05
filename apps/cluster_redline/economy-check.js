@@ -29,7 +29,10 @@ const CANDIDATES=[
  {id:'tank',iface:'de.bmw.infotainment.KombiIF',name:'statusRangeTankStatus',label:'Range / tank (cluster)'},
  {id:'drive',iface:'de.bmw.powertrain.Powertrain',name:'InformationVehicleDrive',label:'Drive information'},
  {id:'pedal',iface:'de.bmw.powertrain.AcceleratorPedal',name:'AngleAcceleratorPedal',label:'Accelerator pedal'},
- {id:'injection',iface:'de.bmw.infotainment.vehicle.CDS2',name:'statusInjectionVolume',label:'Fuel injection'}
+ {id:'injection',iface:'de.bmw.infotainment.vehicle.CDS2',name:'statusInjectionVolume',label:'Fuel injection'},
+ // 1.5.45 (the user: a BMW-like gauge, the live km/L and the trip average Ø): the cluster's trip average (consumption and
+ // average speed, as aux-info.js reads it) as the app and as root
+ {id:'tripAverage',iface:'de.bmw.infotainment.KombiIF',name:'statusBordcomputerAverage',label:'Trip average (cluster)'}
 ];
 /** The numbers inside a value, flattened: [[path, number]], at most 12 (arrays: their first entry). */
 function flat(v){

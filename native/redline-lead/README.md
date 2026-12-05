@@ -72,6 +72,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
 - 0.13.14: economy.log on the QR log page (app 1.5.41, the Fuel economy check's values, one line a second while it is on);
 - 0.13.15: the probe reads the wipers (Wiper.wiper, each wipe counted, for the app's HUD rain badge) and the trip computer's bcDataAll (app 1.5.42);
+- 0.13.17: the probe also reads KombiIF statusBordcomputerAverage (the trip average) and CDS2 statusInjectionVolume (the injected fuel) for the Fuel economy check (app 1.5.45); each field's numbers come from the first app folder whose description has that field.
 - 0.13.16: the probe also reads ConsumptionHistory2, Range, VehicleInformation, KombiIF statusRangeTankStatus and Powertrain InformationVehicleDrive for the Fuel economy check (app 1.5.43);
   the probe also reads the fuel economy fields (ResetLogic, Efficiencytainment / 2, AcceleratorPedal) as root while the app asks;
   the explore also finds the wipers and rain members and writes their changes in order into probe.txt (app's Wiper check).

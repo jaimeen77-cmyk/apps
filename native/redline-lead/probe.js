@@ -46,7 +46,10 @@ const TARGETS = [
     ['de.bmw.infotainment.ConsumptionHistory2', ['consumptionHistoryFull', 'counterDistance', 'counterDistanceCoasting']],
     ['de.bmw.powertrain.Range', ['dataRangeCalculation', 'dataRangeDisplay']],
     ['de.bmw.infrastructure.VehicleInformation', ['Range', 'DataPowerTrain2']],
-    ['de.bmw.infotainment.KombiIF', ['statusRangeTankStatus']],
+    ['de.bmw.infotainment.KombiIF', ['statusRangeTankStatus', 'statusBordcomputerAverage']],
+    // 0.13.17 (app 1.5.45, the user: a BMW-like economy gauge, its live km/L and the trip average Ø): the cluster's trip
+    // average above, and the injected fuel (CDS2, a counter the Live Data app turns into l/h), as root
+    ['de.bmw.infotainment.vehicle.CDS2', ['statusInjectionVolume']],
     ['de.bmw.powertrain.Powertrain', ['InformationVehicleDrive']],
     // 0.13.15: the wipers for the HUD rain badge (the camera's weather recognition stays "clear" in the rain)
     ['de.bmw.body.Wiper', ['wiper', 'rainSensorWiperSpeed']],
@@ -61,12 +64,21 @@ const ANY = 0xffff, LOG_MAX = 120, DESC_MAX = 12000;
 function readJson(p) {
     try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > MAX_FILE) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; }
 }
-/** The interface's description on the car (the first app folder that has it), or null; where: its folder. */
-function describe(iface, root, where) {
+/** The interface's description on the car (the first app folder that has it), or null; where: its folder.
+ *  0.13.17: with field, the first folder whose description has that field (each app's description holds only the fields
+ *  it asked for: on the user's car the first KombiIF one had statusRangeTankStatus but not statusBordcomputerAverage),
+ *  else the first one. */
+function describe(iface, root, where, field) {
     const file = iface.replace(/\./g, '_') + '.json';
     let apps = []; try { apps = fs.readdirSync(root).filter((n) => APP.test(n)).sort(); } catch (e) { return null; }
-    for (const a of apps) { const j = readJson(path.join(root, a, 'someipInterfaces', file)); if (j && typeof j === 'object') { if (where) where.app = a; return j; } }
-    return null;
+    let first = null, firstApp = null;
+    for (const a of apps) {
+        const j = readJson(path.join(root, a, 'someipInterfaces', file)); if (!j || typeof j !== 'object') continue;
+        if (!field || fieldOf(j, field)) { if (where) where.app = a; return j; }
+        if (!first) { first = j; firstApp = a; }
+    }
+    if (first && where) where.app = firstApp;
+    return first;
 }
 function fieldOf(j, name) {
     const f = j && j.fields; if (!f) return null;
@@ -97,9 +109,9 @@ function groupOf(n) {
 function specs(root, inst) {
     root = root || ROOT; inst = inst || {}; const out = [], missing = [];
     for (const [iface, fields] of TARGETS) {
-        const j = describe(iface, root);
-        const sid0 = j ? num(j.serviceId) : null, mj0 = j ? major(j.version) : null;
         for (const name of fields) {
+            const j = describe(iface, root, null, name);
+            const sid0 = j ? num(j.serviceId) : null, mj0 = j ? major(j.version) : null;
             const k = KNOWN[iface + '.' + name], f = j ? fieldOf(j, name) : null;
             if (!j && !k) { missing.push(iface + '.' + name + ': no description'); continue; }
             const n = notifierOf(f), described = n && idOf(n) !== null && groupOf(n) !== null;
@@ -157,7 +169,8 @@ class Probe {
         out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
         out.push('', '## redline-someip lines'); this.lines.forEach((l) => out.push(l));
         out.push('', '## the descriptions on the car');
-        TARGETS.forEach(([iface]) => { const w = {}, j = describe(iface, this.root, w); let t = j ? JSON.stringify(j) : 'none'; if (t.length > DESC_MAX) t = t.slice(0, DESC_MAX) + '… (cut)'; out.push(iface + (w.app ? ' [' + w.app + ']' : '') + ': ' + t); });
+        // 0.13.17: each folder a target's fields were found in, once
+        TARGETS.forEach(([iface, fields]) => { const done = {}; fields.forEach((name) => { const w = {}, j = describe(iface, this.root, w, name); if (done[w.app || '-']) return; done[w.app || '-'] = true; let t = j ? JSON.stringify(j) : 'none'; if (t.length > DESC_MAX) t = t.slice(0, DESC_MAX) + '… (cut)'; out.push(iface + (w.app ? ' [' + w.app + ']' : '') + ': ' + t); }); });
         return out.join('\n') + '\n';
     }
 }
