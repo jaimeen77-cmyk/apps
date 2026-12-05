@@ -44,6 +44,11 @@ function drive(starts,until,hold){const h=new WH.WeatherHud();let count=0;const 
  c.wiper(null,0,17000);assert.strictEqual(c.status(17000).wiper.recent,3,'no value: nothing changes');}
 // the worker gives the helper's wiper to the badge
 {const src=fs.readFileSync(path.join(repo,'apps/cluster_redline/worker.js'),'utf8');assert(/weatherHud\.wiper\(wp\.hex, wp\.wipes, at\)/.test(src));}
+// 1.5.43 / helper 0.13.16: more places for the km/L, in the app's check and the helper's probe
+['consumptionHistoryFull','counterDistanceCoasting','dataRangeCalculation','Range','DataPowerTrain2','statusRangeTankStatus','InformationVehicleDrive'].forEach((f)=>{
+ assert(EC.CANDIDATES.some((c)=>c.name===f),f+' in the check');assert(PR.TARGETS.some(([,fs])=>fs.indexOf(f)>=0),f+' probed');});
+{const names=PR.TARGETS.reduce((a,[,fs])=>a.concat(fs),[]);assert.strictEqual(new Set(names).size,names.length,'each probed field name once (the values are kept by name)');
+ const ids=EC.CANDIDATES.map((c)=>c.id);assert.strictEqual(new Set(ids).size,ids.length);}
 // the Fuel economy check: the trip computer too
 assert(EC.CANDIDATES.some((c)=>c.id==='trip'&&c.name==='bcDataAll'));
 // the app's log as a folder: its newest two files read, no write tried
@@ -58,4 +63,12 @@ assert(EC.CANDIDATES.some((c)=>c.id==='trip'&&c.name==='bcDataAll'));
  const texts=[],t0=Canvas.prototype.text;Canvas.prototype.text=function(s){texts.push(String(s));return t0.apply(this,arguments);};
  try{page.selectTab(0);page.open='weather';page.draw(new Canvas(1600,520),null,{weatherHud:{kind:'rain',wiper:{hex:'0e',count:4,wipes:4,recent:3,lastAge:2000,rain:true}}});}finally{Canvas.prototype.text=t0;}
  assert(texts.some((x)=>/(Wipers|와이퍼).*(3)/.test(x)),'the wipers line: '+texts.filter((x)=>/ip|와이퍼/.test(x)).join(' | '));}
+// the check's screen: 16 fields in two columns, none past the wiper button
+{const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),sp=require(root+'/kit/app-spec.json');
+ const v={};sp.settings.forEach((s)=>v[s.key]=s.default);v.economyCheck='on';const page=new SettingsPage({schema:sp.settings,get:(k)=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');
+ const at=[],t0=Canvas.prototype.text;Canvas.prototype.text=function(s,x,y){at.push([String(s),x,y]);return t0.apply(this,arguments);};
+ const e=new EC.EconomyCheck(null,null,()=>0,null);e.on=true;
+ try{page.selectTab(0);page.open='economy';page.draw(new Canvas(1600,520),null,{economyCheck:e.status(0)});}finally{Canvas.prototype.text=t0;}
+ const rows=at.filter(([s])=>/·/.test(s)&&EC.CANDIDATES.some((c)=>s.indexOf(c.name)>=0));assert.strictEqual(rows.length,EC.CANDIDATES.length,'every field shown');
+ assert(rows.every(([,,y])=>y<=440),'above the helper line and the wiper button');assert(rows.some(([,x])=>x>=800),'a second column');}
 console.log('PASS: rain from the wipers, bcDataAll, the app log folder');

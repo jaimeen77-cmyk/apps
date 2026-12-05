@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.43 (Fuel economy check: more places for the km/L; helper 0.13.16)
+
+- **The trip computer is empty on the user's car** (economy.log, 2026-12-05): ResetLogic `bcDataAll` came once, its six
+  reset entries (174 bytes) all zeros, as `currentConsumption` / `averageConsumption` / `statusCoastingIgr`. The rain
+  badge from the wipers (1.5.42) worked in the rain (the user).
+- **More candidates** from the car's descriptions (services.txt), in the Fuel economy check and the helper's probe (root),
+  into economy.log: ConsumptionHistory2 `consumptionHistoryFull` / `counterDistance` / `counterDistanceCoasting`, Range
+  `dataRangeCalculation` / `dataRangeDisplay`, VehicleInformation `Range` / `DataPowerTrain2`, KombiIF
+  `statusRangeTankStatus`, Powertrain `InformationVehicleDrive` (long ones kept up to 256 / 512 bytes). probe.txt
+  carries their descriptions (schemas).
+- The check's screen puts more than 8 fields in two columns.
+
 ## HUD RED LINE PRO 1.5.42 (rain from the wipers on the HUD weather badge; helper 0.13.15)
 
 - **Rain from the wipers** (the user's probe.txt in the rain, 2026-12-05: the camera's weather recognition stayed
