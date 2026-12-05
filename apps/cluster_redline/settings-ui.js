@@ -1026,7 +1026,7 @@ class SettingsPage{
   {if(this.gridOn){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(!/^hud:Grid@/.test(cur)||!m||Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview','hud:Grid@'+Date.now());}
    this.button(cv,local,tr('HUD grid')+' · '+tr(this.gridOn?'On':'Off'),616,146,360,64,()=>{this.gridOn=!this.gridOn;this.settings.set('layoutPreview',this.gridOn?'hud:Grid@'+Date.now():'');this.changed();},!!this.gridOn,'qrlog-grid');}
   // (1.5.40) the Fuel economy check: what the car sends for the coming fuel economy gauge
-  this.button(cv,local,tr('Fuel economy check')+' · '+tr(cfg.economyCheck==='on'?'On':'Off'),716,448,360,64,()=>{this.open='economy';this.choice=0;this.changed();},cfg.economyCheck==='on','economy');
+  this.button(cv,local,tr('Fuel economy check')+' · '+tr(cfg.economyCheck==='on'?'On':'Off'),776,330,300,52,()=>{this.open='economy';this.choice=0;this.changed();},cfg.economyCheck==='on','economy');
   const armed=this.clearArmed&&Date.now()-this.clearArmed<5000;
   this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),400,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
   if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
@@ -1072,11 +1072,14 @@ class SettingsPage{
   else if(!on)cv.text(tr('Off: nothing is read'),100,262,22,'#91a1b6',{literal:true});
   else cands.forEach((c,i)=>{const y=240+i*30;
    const head=tr(c.label)+' · '+c.name+' · '+tr('received')+' '+c.received+(c.changes?' · '+tr('changed')+' '+c.changes:'')+(c.age!==null?' · '+c.age+' s':'')+(c.available===false?' · '+tr('not offered'):'')+(c.error?' · '+tr(c.error):'');
-   const col=c.fresh?'#5ee08f':c.received?'#c1cddd':c.error||c.available===false?'#ffad45':'#7f8b9a';
+   const rf=c.root&&c.root.fresh,col=c.fresh||rf?'#5ee08f':c.received||c.root?'#c1cddd':c.error||c.available===false?'#ffad45':'#7f8b9a';
    let size=15,line=head;while(size>12&&cv.textWidth(line,size,{literal:true})>1440)size--;while(cv.textWidth(line,size,{literal:true})>1440&&line.length>8)line=line.slice(0,-2);
    cv.text(line,100,y,size,col,{literal:true});
-   let vals=c.values.join('  ');if(!vals)vals='-';let vs=14;while(vs>11&&cv.textWidth(vals,vs,{literal:true})>1400)vs--;while(cv.textWidth(vals,vs,{literal:true})>1400&&vals.length>8)vals=vals.slice(0,-2);
-   cv.text(vals,124,y+15,vs,c.fresh?'#f3f5f7':'#8d97a4',{literal:true});});
+   // (1.5.41) what the helper reads as root (helper 0.13.14): how many and the last bytes
+   let vals=c.values.join('  ')+(c.root?(c.values.length?'  ·  ':'')+tr('root')+' '+c.root.n+' · '+(c.root.hex||'-'):'');if(!vals)vals='-';let vs=14;while(vs>11&&cv.textWidth(vals,vs,{literal:true})>1400)vs--;while(cv.textWidth(vals,vs,{literal:true})>1400&&vals.length>8)vals=vals.slice(0,-2);
+   cv.text(vals,124,y+15,vs,c.fresh||rf?'#f3f5f7':'#8d97a4',{literal:true});});
+  // (1.5.41) the helper's state: its root reading needs helper 0.13.14
+  if(e&&on){const h=e.helper;cv.text(tr('Lead-car helper')+' (root): '+(!h||h.state!=='connected'?tr('not installed (Store: Cluster Redline lead-car helper)'):h.child==='old_helper'?tr('helper older than 0.13.14'):tr('reading')+(h.missing&&h.missing.length?' · '+tr('not described')+': '+h.missing.length:'')),100,460,15,h&&h.state==='connected'?'#91a1b6':'#ffad45',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // Position check (1.3.93, position.js): whether the app gets the car's GPS position, and from which of the fields the

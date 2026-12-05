@@ -9,6 +9,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   `coasting`, `recup`, `hybrid`, `pedal`, `injection`); one empty line at most while nothing comes. At most 2 MB
   (1 MB, then `economy.log.1`). Delete logs deletes it too. The check's screen shows how many lines were written.
 - **Helper 0.13.14**: the QR log page lists economy.log and puts it in the tar.gz (`share.js` `FILES`).
+- **The fields as root too** (the user's car on 1.5.40: the check got none of them as the app): the helper's probe
+  (`probe.js` `TARGETS`) also subscribes ResetLogic `currentConsumption` / `averageConsumption` / `statusCoastingIgr`,
+  Efficiencytainment `statusPowerRelativRecuperation`, Efficiencytainment2 `statusPowerRelativHybrid` and
+  AcceleratorPedal `AngleAcceleratorPedal` while the check is on (the app asks for the probe then). The check's screen
+  shows each field's root count and last bytes next to the app's own value, and economy.log carries them as
+  `root: {<id>: hex}` while new. The helper's state is on the screen's last line.
+- **The button no longer hidden** (the user's photo): with QR on and two addresses, Next address covered the Fuel
+  economy check button; it is now on the Warning recording row, right of its On (test: no button covers another).
 
 ## HUD RED LINE PRO 1.5.40 (Fuel economy check: what the car sends for the coming fuel economy gauge)
 

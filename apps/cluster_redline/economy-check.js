@@ -71,11 +71,22 @@ class EconomyCheck {
    if(!c.logged){c.logged=true;this.log.info('economy check: '+c.name+' members '+f.map((x)=>x[0]).join(' ').slice(0,300));}
   }catch(e){this.log.warn('economy check '+c.name+': '+e);}
  }
+ /** (1.5.41) The helper's probe (root, helper 0.13.14): {values: {field: {n, hex, at}}} or null; its connection state. */
+ fromHelper(probe,state,now){
+  if(!this.on){this.root=null;return;}
+  const vals=probe&&probe.values||{},out={};
+  this.cands.forEach((c)=>{const v=vals[c.name];if(v&&typeof v.n==='number')out[c.id]={n:v.n,hex:typeof v.hex==='string'?v.hex:null,at:v.at};});
+  this.root={state:state||null,child:probe&&probe.child||null,values:out,missing:probe&&Array.isArray(probe.missing)?probe.missing.filter((m)=>this.cands.some((c)=>String(m).indexOf(c.name)>=0)):[]};
+  // a new value from the helper counts as fresh for the log
+  Object.keys(out).forEach((id)=>{const v=out[id],k=this.rootSeen||(this.rootSeen={});if(v.n!==k[id]){k[id]=v.n;(this.rootAt||(this.rootAt={}))[id]=now;}});
+ }
  /** Once a second while on: a line of economy.log in dir (the app's data folder) with the speed and the fresh fields. */
  record(now,speed,dir,fsm){
   if(!this.on||!dir){return;}if(this.loggedAt!==undefined&&now>=this.loggedAt&&now-this.loggedAt<LOG_MS)return;this.loggedAt=now;
   const line={at:new Date().toISOString(),v:typeof speed==='number'?Math.round(speed*10)/10:null};let any=false;
   this.cands.forEach((c)=>{if(c.last&&c.lastAt!==null&&now-c.lastAt<=STALE_MS){const o={};c.last.forEach(([k,x])=>{o[k]=x;});line[c.id]=o;any=true;}});
+  // the helper's (root) values as received (hex), while fresh
+  const rv=this.root&&this.root.values||{},ra=this.rootAt||{};Object.keys(rv).forEach((id)=>{if(ra[id]!==undefined&&now-ra[id]<=STALE_MS&&rv[id].hex){(line.root||(line.root={}))[id]=rv[id].hex;any=true;}});
   if(!any&&this.emptyLogged)return;this.emptyLogged=!any;
   const f=fsm||require('fs'),file=require('path').join(dir,LOG_NAME),text=JSON.stringify(line)+'\n';
   try{let size=0;try{size=f.statSync(file).size;}catch(e){}
@@ -84,10 +95,11 @@ class EconomyCheck {
  }
  /** For the screen and the QR log: each candidate's raw members now, how many came, how often they changed. */
  status(now){
-  return {on:this.on,lines:this.lines||0,logError:this.logError||null,candidates:this.cands.map((c)=>{const fresh=c.lastAt!==null&&now-c.lastAt<=STALE_MS;
+  const rv=this.root&&this.root.values||{},ra=this.rootAt||{};
+  return {on:this.on,lines:this.lines||0,logError:this.logError||null,helper:this.root?{state:this.root.state,child:this.root.child,missing:this.root.missing}:null,candidates:this.cands.map((c)=>{const fresh=c.lastAt!==null&&now-c.lastAt<=STALE_MS,r=rv[c.id];
    return {id:c.id,label:c.label,name:c.iface.split('.').pop()+'.'+c.name,received:c.count,changes:c.changes,error:c.missing?'not in this car\'s catalog':c.error,missing:c.missing,
     available:c.sub?c.sub.available===undefined?null:c.sub.available:null,age:c.lastAt===null?null:Math.round((now-c.lastAt)/100)/10,fresh,
-    values:c.last?c.last.map(([k,x])=>shortKey(k)+' '+x):[]};})};
+    values:c.last?c.last.map(([k,x])=>shortKey(k)+' '+x):[],root:r?{n:r.n,hex:r.hex,fresh:ra[c.id]!==undefined&&now-ra[c.id]<=STALE_MS}:null};})};
  }
 }
 module.exports={EconomyCheck,CANDIDATES,flat,STALE_MS,LOG_NAME};

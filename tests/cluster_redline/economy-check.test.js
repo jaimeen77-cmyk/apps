@@ -50,6 +50,15 @@ const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1'
   e.record(6000,0,'/d',fsm);e.record(7000,0,'/d',fsm);lines=files['/d/economy.log'].trim().split('\n');assert.strictEqual(lines.length,2,'one empty line at most while nothing comes');
   assert.strictEqual(e.status(7000).lines,2);
   files['/d/economy.log']='x'.repeat(1024*1024);e.value(e.cands[0],{consumptionCurrent:1},8000);e.record(8100,1,'/d',fsm);assert(files['/d/economy.log.1']&&files['/d/economy.log'].length<200,'rolled over');}
+ // 1.5.41 the helper's root reading (0.13.14 probe): shown per field and logged as hex while new
+ {const PR=require('../../native/redline-lead/probe');['currentConsumption','statusCoastingIgr','statusPowerRelativRecuperation','AngleAcceleratorPedal'].forEach((f)=>assert(PR.TARGETS.some(([,fs])=>fs.indexOf(f)>=0),f+' probed as root'));
+  const files={},fsm={statSync:(f)=>{if(!(f in files))throw new Error('x');return {size:files[f].length};},appendFileSync:(f,t)=>{files[f]=(files[f]||'')+t;},renameSync(){},unlinkSync(){}};
+  const e=new EC.EconomyCheck(null,null,()=>0,[]);e.on=true;
+  e.fromHelper({child:'running',values:{currentConsumption:{n:3,hex:'00b7',at:1},RecognitionWeather:{n:9,hex:'ff0400',at:1}},missing:['statusCoastingIgr (no description)']},'connected',1000);
+  let st=e.status(1500),c=st.candidates.find((x)=>x.id==='current');assert.deepStrictEqual(c.root,{n:3,hex:'00b7',fresh:true});assert.strictEqual(st.helper.missing.length,1,'only our fields');
+  e.record(1500,40,'/d',fsm);assert.deepStrictEqual(JSON.parse(files['/d/economy.log']).root,{current:'00b7'});
+  e.fromHelper({values:{currentConsumption:{n:3,hex:'00b7',at:1}}},'connected',9000);assert(!e.status(9000).candidates[0].root.fresh,'no new value: stale');
+  e.on=false;e.fromHelper(null,'connected',9100);assert.strictEqual(e.status(9100).helper,null);}
  // a refused interface shows its error
  {const e=new EC.EconomyCheck({watch:()=>Promise.resolve({error:'not allowed',shutdown(){}})},null,()=>0,list);e.sync(true);await new Promise((r)=>setImmediate(r));
   assert.strictEqual(e.status(0).candidates[0].error,'not allowed');e.sync(false);}
@@ -57,6 +66,10 @@ const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1'
  if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(dir+'/settings-ui'),{Canvas}=require(dir+'/kit/canvas'),sp=require(dir+'/kit/app-spec.json');
   const v={};sp.settings.forEach((s)=>v[s.key]=s.default);const page=new SettingsPage({schema:sp.settings,get:(k)=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');
   page.selectTab(0);page.open='qrLogs';const texts=[],t0=Canvas.prototype.text;Canvas.prototype.text=function(s){texts.push(String(s));return t0.apply(this,arguments);};
+  // 1.5.41 (the user's photo): with QR on and two addresses, no button covers another (Next address hid it in 1.5.40)
+  {v.navShare='on';page.draw(new Canvas(1600,520),null,{navShare:{state:'connected',listening:true,urls:[{iface:'a',url:'http://172.16.222.97:18889/'},{iface:'b',url:'http://192.168.1.5:18889/'}],roadLog:{}}});
+   const bs=page.layoutActions;assert(bs.some((x)=>x.id==='qrlog-next'));
+   bs.forEach((a,i)=>bs.slice(i+1).forEach((b)=>assert(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.id+' overlaps '+b.id)));v.navShare='off';}
   try{page.draw(new Canvas(1600,520),null,{});const b=page.layoutActions.find((x)=>x.id==='economy');assert(b,'the Fuel economy check button');b.act();assert.strictEqual(page.open,'economy');
    page.draw(new Canvas(1600,520),null,{});page.layoutActions.find((x)=>x.id==='economy-on').act();assert.strictEqual(v.economyCheck,'on');
    const e=new EC.EconomyCheck(null,null,()=>0,list);e.value(e.cands[0],{consumptionCurrent:183},100);

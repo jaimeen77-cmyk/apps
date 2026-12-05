@@ -25,6 +25,12 @@ const TARGETS = [
     ['de.bmw.dass.ParkDistanceInformation', ['RearDistanceNotificationPDC2', 'FrontDistanceNotificationPDC2']],
     ['de.bmw.dass.parking.PDCFunctions', ['statusFunctionActivePDC', 'distanceNotificationFlankProtectionLeft', 'distanceNotificationFlankProtectionRight']],
     ['de.bmw.infotainment.fasus.FASuS', ['statusDistanceSideProtectionLeft', 'statusDistanceSideProtectionRight']],
+    // 0.13.14 (app 1.5.41, the user's car: the app's Fuel economy check got none of them): the coming fuel economy gauge's
+    // fields as root, their numbers from the descriptions the app's install made (economy-config.js)
+    ['de.bmw.infotainment.resetlogic.ResetLogic', ['currentConsumption', 'averageConsumption', 'statusCoastingIgr']],
+    ['de.bmw.infotainment.drivingexcitement.Efficiencytainment', ['statusPowerRelativRecuperation']],
+    ['de.bmw.infotainment.drivingexcitement.Efficiencytainment2', ['statusPowerRelativHybrid']],
+    ['de.bmw.powertrain.AcceleratorPedal', ['AngleAcceleratorPedal']],
 ];
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);

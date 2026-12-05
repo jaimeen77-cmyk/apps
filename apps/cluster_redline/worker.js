@@ -552,7 +552,7 @@ function start(ctx) {
              const compassOn = live && config.appEnabled && compassFaces.length > 0;
              // (1.4.29, helper 0.11.0) the weather recognition and the park distance as root, raw: while QR log collection or the warning recording is on
              // (1.4.32) and for the HUD weather badge
-             const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && config.hudWeather !== 'off');
+             const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && config.economyCheck === 'on' || live && config.hudWeather !== 'off');
              // (1.4.45, helper 0.11.8) the parking radar's distances, read all the time while it is on
              const pdcOn = live && config.appEnabled && config.hudPdc === 'on';
              // (1.4.50, helper 0.12.0) the light module's Indicators (hazards too) while the car's indicator fields have sent nothing
@@ -583,6 +583,8 @@ function start(ctx) {
              pdcView = pdcOn ? pdcRadar.view(at, controller.gear) : null;
              controller.pdcAvoid = pdcView ? D.pdcRect(config) : null;
              probeLive = probeOn && shareHelper.state === 'connected' && shareHelper.last ? (shareHelper.last.probe || { child: 'old_helper' }) : null;
+             // (1.5.41) the economy fields as the helper reads them (root), for the Fuel economy check and economy.log
+             if (economyCheck) economyCheck.fromHelper(probeLive, shareHelper.state, at);
              // (1.4.32) the weather recognition the helper reads, each new value once, for the HUD weather badge
              { const hv = probeLive && probeLive.values && probeLive.values.RecognitionWeather; if (hv && hv.at !== wxHelperAt) { wxHelperAt = hv.at; const w = PD.weatherOf(hv.hex); if (w) weatherHud.sample({ kind: w.weather, intensity: w.intensity }, at); } }
              if (camOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; speedCams.position(p && p.map, at); camAlert = speedCams.tick(at, speedKmh); }
