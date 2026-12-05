@@ -10,7 +10,9 @@ const d=fs.mkdtempSync(path.join(os.tmpdir(),'oap-'));
 function put(app,iface,sid,fields){const dir=path.join(d,app,'someipInterfaces');fs.mkdirSync(dir,{recursive:true});
  fs.writeFileSync(path.join(dir,iface.replace(/\./g,'_')+'.json'),JSON.stringify({name:iface.split('.').pop(),serviceId:sid,version:{major:1,minor:0},fields}));}
 put('oap_1','de.bmw.infotainment.hmi.hmimediastate.HmiMediaState',0xb07d,{playerMetadata:{event:{id:0x8001,groups:[1]}},trackProgress:{event:{id:0x8002,groups:[1]}}});
-put('oap_1','de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer',0xb042,{currentItemMetadata:{event:{id:0x8010,groups:[2]}}});
+put('oap_1','de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer',0xb042,{currentItemMetadata:{event:{id:0x8010,groups:[2]}},playerState:{event:{id:0x8011,groups:[2]}}});
+// the car's own description names the instances (probe.txt 1.5.51)
+{const f=path.join(d,'oap_1/someipInterfaces/de_bmw_infotainment_entertainment_mediaplayer_MediaPlayer.json'),j=JSON.parse(fs.readFileSync(f,'utf8'));j.instances={OnlineEntertainmentComponent_1:1,ExternalDeviceUsbFrontA:2,ExternalDeviceBtA:4,AndroidAutoProjected:41};fs.writeFileSync(f,JSON.stringify(j));}
 put('oap_1','de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab',0xb034,{currentStationFmDab:{event:{id:0x8005,groups:[1]}}});
 try{
  const r=PR.specs(d),by=(f)=>r.list.find((s)=>s.field===f);
@@ -26,6 +28,21 @@ try{
  p.line('ev 0xb07d 0x8001 '+long,1000);p.line('ev 0xb07d 0x8001 '+long,2000);p.line('ev 0xb034 0x8005 '+Buffer.from('KBS 2FM').toString('hex'),3000);
  assert.strictEqual(p.status().values.playerMetadata.hex,long.slice(0,PR.LONG.playerMetadata*2),'kept long');assert.strictEqual(p.media.length,2,'each change once');
  const t=p.text(4000);assert(/## music changes in order/.test(t));assert(/playerMetadata [0-9a-f]+\n    utf8: .*Artist/.test(t));assert(/currentStationFmDab .*\n    utf8: KBS 2FM/.test(t));
- for(let i=0;i<100;i++)p.line('ev 0xb07d 0x8002 '+i.toString(16).padStart(4,'0'),5000+i);assert(p.media.length<=60,'bounded');
+ for(let i=0;i<300;i++)p.line('ev 0xb07d 0x8002 '+i.toString(16).padStart(4,'0'),5000+i);assert(p.media.length<=200,'bounded');
+// 1.5.52 / helper 0.13.20 (the user's probe.txt: Android and USB music played, instance 1 empty): the media player on each
+// source's own instance, one more redline-someip each (its event lines do not say the instance), kept as field@instance
+{const p=new PR.Probe(d);p.start(1);const m=p.multiSpecs(),i4=m.find((x)=>x.inst===4);
+ assert.deepStrictEqual(m.map((x)=>x.inst),PR.MULTI['de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer']);
+ assert(m.every((x)=>x.inst!==1),'instance 1 stays in the main one');
+ assert.deepStrictEqual(i4.specs,['0xb042:4:1:2:0x8010:f','0xb042:4:1:2:0x8011:f']);
+ const title=Buffer.from('\x00\x00\x00\x0cNewJeans Ditto','utf8').toString('hex');
+ p.line('av 0xb042 1 1',900);p.line('av 0xb042 4 1',1000,4);assert.strictEqual(p.avail['0xb042'],true,'the main availability kept');
+ assert.strictEqual(p.line('ev 0xb042 0x8010 '+title,1100,4),true);p.line('ev 0xb042 0x8011 02',1200,41);p.line('ok',1300,4);
+ assert.strictEqual(p.child,'off','an instance child does not set the main state');
+ assert.strictEqual(p.values['currentItemMetadata@4'].hex,title);assert.strictEqual(p.values.currentItemMetadata,undefined);
+ const t=p.text(2000);assert(/currentItemMetadata@4 \(ExternalDeviceBtA\)  0xb042:4:1:2:0x8010:f  offered: true  values: 1/.test(t),t);
+ assert(/playerState@41 \(AndroidAutoProjected\)/.test(t));assert(/currentItemMetadata@4 [0-9a-f]+\n    utf8: NewJeans Ditto/.test(t));assert(/playerState@41 02/.test(t));assert(/i4: av 0xb042 4 1/.test(t));}
+// the helper starts and ends them with the probe
+{const src=fs.readFileSync(path.join(repo,'native/redline-lead/redline-lead.js'),'utf8');assert(/startMultiChildren\(\)/.test(src)&&/probe\.line\(l, null, m\.inst\)/.test(src)&&/m\.forEach\(endChild\)/.test(src));}
 }finally{fs.rmSync(d,{recursive:true,force:true});}
-console.log('PASS: music value check: what is playing read as root, each change with its text in probe.txt');
+console.log('PASS: music value check: what is playing read as root (the media player on each source), each change with its text in probe.txt');

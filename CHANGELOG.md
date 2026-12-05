@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.52 (lead-car helper 0.13.20: the music check on each source)
+
+- **Music value check, second round** (the user's probe.txt from 1.5.51: Android and USB music played, nothing came):
+  BMW's media player has an instance per source, and 1.5.51 read only instance 1 (the online entertainment). The helper
+  now also reads the player's item (`currentItemMetadata`) and state (`playerState`) on the USB, Bluetooth, music
+  collection, CarPlay, OAP media and Android Auto instances (2, 3, 4, 5, 7, 10, 33, 34, 40, 41), one more read-only
+  subscriber each, only while QR log collection is on. probe.txt lists each as `field@instance` with the source's name
+  and every change with the text in its bytes. No HUD display yet: it follows once the car's data is known.
+
 ## HUD RED LINE PRO 1.5.51 (lead-car helper 0.13.19: back on the car's Node 8)
 
 - **QR log collection works again** (the user: the QR page gave "null" on 1.5.50): helper 0.13.18's music check used a
