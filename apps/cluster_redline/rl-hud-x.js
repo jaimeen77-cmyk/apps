@@ -616,7 +616,30 @@ function drawCompass(cv,f){
   cv.text(it.label,x,362,40,DM,{align:'center',font:'bold',literal:true});
   cv.text(it.value,x,438,72,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T,{align:'center',font:'bold',literal:true});}
 }
-const DRAW={aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
+// (1.5.43+, the user: a BMW-style fuel economy gauge on the HUD) Pedal gauge: this car sends no km/L (economy.log, 2026-12-05:
+// the trip computer and the consumption history all zeros), so the bar is the accelerator pedal (0-100 %, over 75 orange),
+// and the segment on the right with the battery lights cyan while the car recuperates (foot off: Efficiencytainment
+// statusPowerRelativRecuperation not 0), as the BMW gauge's charging segment. f.eco: {pedal (0-100 or null), recup}.
+// The gear on the left is its own element (hidden in Position / size when not wanted).
+const ECO={bar:'#b2b2b2',hot:'#ffaa3c',off:'#383838',frame:'#ffffff',zone:'#163a46',zoneOn:'#18dcff',dim:'#cdcdcd'};
+function battery(cv,x,y,s,c){const k=s/26;cv.fillRect(x,y+3*k,26*k,2*k,c);cv.fillRect(x,y+16*k,26*k,2*k,c);cv.fillRect(x,y+3*k,2*k,15*k,c);cv.fillRect(x+24*k,y+3*k,2*k,15*k,c);
+ cv.fillRect(x+4*k,y,4*k,3*k,c);cv.fillRect(x+18*k,y,4*k,3*k,c);cv.fillRect(x+5*k,y+9.5*k,5*k,2*k,c);cv.fillRect(x+16*k,y+9.5*k,5*k,2*k,c);cv.fillRect(x+17.5*k,y+8*k,2*k,5*k,c);}
+function drawEco(cv,f,h){
+ const e=f.eco||{},rec=!!e.recup,v=isNum(e.pedal)?clamp(e.pedal,0,100):null,d=f.d;
+ if(want(f,'gauge')){const x=250,y=150,w=800,hh=70,b=8,zw=w*0.2,bw=w-zw,fx=x+b,inner=bw-b*1.5,o={font:'bold'};   // (the user's photo: no dark gap at the bar's start) from just inside the frame to the divider
+  if(cv.reserve)cv.reserve(x,y,w,hh);
+  cv.fillRect(x,y,w,hh,ECO.frame);cv.fillRect(x+b,y+b,w-b*2,hh-b*2,ECO.off);
+  if(v!==null){cv.fillRect(fx,y+b,inner*Math.min(v,75)/100,hh-b*2,ECO.bar);if(v>75)cv.fillRect(fx+inner*0.75,y+b,inner*(v-75)/100,hh-b*2,ECO.hot);}
+  cv.fillRect(x+bw+b,y+b,zw-b*2,hh-b*2,rec?ECO.zoneOn:ECO.zone);cv.fillRect(x+bw-b/2,y,b,hh,ECO.frame);
+  [25,50,75].forEach(t=>cv.fillRect(fx+inner*t/100-b/2,y+b,b,hh*0.55,ECO.frame));
+    // (the user: bold, a little larger) every letter in the bold font, about 15 % over the draft
+  const ly=y+hh+70;cv.text('0',fx,ly,60,ECO.frame,o);[25,50,75].forEach(t=>cv.text(String(t),fx+inner*t/100,ly,60,ECO.frame,{align:'center',font:'bold'}));
+  battery(cv,x+w-66,ly-52,60,rec?ECO.zoneOn:ECO.dim);
+  const ny=ly+132;if(rec)cv.text(language()==='ko'?'충전':'CHARGE',x+w,ny,84,ECO.zoneOn,{align:'right',font:'bold'});
+  else{const uw=cv.textWidth?cv.textWidth('%',60,o):46;cv.text('%',x+w,ny,60,C.text,{align:'right',font:'bold'});cv.text(v===null?'--':String(Math.round(v)),x+w-uw-12,ny,110,C.text,{align:'right',font:'bold'});}}
+ if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
+}
+const DRAW={eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
 module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};

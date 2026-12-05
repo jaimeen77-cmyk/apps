@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.44 (Pedal gauge HUD layout)
+
+- **Pedal gauge** (HUD layout `rl-eco`, the user's BMW fuel economy gauge picture, design B): the user's car sends no km/L
+  (1.5.43's economy.log: ResetLogic, bcDataAll and ConsumptionHistory2 all zeros; Range not offered), so the bar shows the
+  accelerator pedal (AngleAcceleratorPedal, 12 bits at 0.025 %, 0-100 %, orange over 75 %), and the right segment with the
+  battery lights cyan with `CHARGE` while the car recuperates (Efficiencytainment statusPowerRelativRecuperation not 0).
+  Both read by the lead-car helper's probe (root, helper 0.13.14 or later), asked for while the layout is up. The gear on
+  the left is its own element (hidden in Position / size). Letters in the bold font (the user). A sample in the layout
+  editor before any value comes. `economy-gauge.js` decodes the bytes.
+
 ## HUD RED LINE PRO 1.5.43 (Fuel economy check: more places for the km/L; helper 0.13.16)
 
 - **The trip computer is empty on the user's car** (economy.log, 2026-12-05): ResetLogic `bcDataAll` came once, its six

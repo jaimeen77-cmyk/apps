@@ -1,0 +1,35 @@
+'use strict';
+// 1.5.44 (the user: the BMW fuel economy gauge as a HUD layout; the car sends no km/L): the Pedal gauge layout (rl-eco, HUD
+// only). The accelerator pedal and the recuperation from the helper's probe (root) as the user's car sent them
+// (economy.log, 2026-12-05); the gear its own element; the worker asks for the probe while the layout is up.
+// Usage: node pedal-gauge.test.js <built cluster_redline stage>
+const assert=require('assert'),fs=require('fs'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
+const EG=require(root+'/economy-gauge'),RL=require(root+'/redline-hud'),D=require(root+'/display-config'),{settings}=require(root+'/policy');
+// the car's bytes: at rest 0, 0x3c6 = 24.2 %, 0x75f = 47.2 %, invalid at the start
+assert.strictEqual(EG.pedalOf('2bfb001000f07fcf'),0);assert.strictEqual(EG.pedalOf('dbf3c61302047ecf'),24.2);assert.strictEqual(EG.pedalOf('e0f25f175ef77fcf'),47.2);
+assert.strictEqual(EG.pedalOf('ffffffffffffffff'),null);assert.strictEqual(EG.pedalOf(''),null);assert.strictEqual(EG.pedalOf(null),null);
+assert.strictEqual(EG.recupOf('0a'),true);assert.strictEqual(EG.recupOf('00'),false);assert.strictEqual(EG.recupOf('0f'),null);
+// from the probe: the pedal while fresh, the recuperation's last value
+{const v={AngleAcceleratorPedal:{hex:'dbf3c61302047ecf',at:1000},statusPowerRelativRecuperation:{hex:'0a',at:10}};
+ assert.deepStrictEqual(EG.ecoOf({values:v},1500),{pedal:24.2,recup:true});
+ assert.deepStrictEqual(EG.ecoOf({values:v},1000+EG.PEDAL_STALE_MS+1),{pedal:null,recup:true},'an old pedal: none');
+ assert.strictEqual(EG.ecoOf(null,0),null);assert.strictEqual(EG.ecoOf({values:{}},0),null);}
+// the layout: HUD only, gauge + gear (+ the M mark, off), a saved cluster one falls back
+{const cfg=settings({hudDesign:'rl-eco'});assert.strictEqual(RL.style(cfg,'hud'),'eco');
+ assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlMark']);
+ assert(RL.stylesFor('hud',cfg).includes('eco'));assert(!RL.stylesFor('cluster',cfg).includes('eco'),'not on the cluster');
+ assert.strictEqual(settings({clusterDesign:'rl-eco'}).clusterDesign,'own');
+ // the picture follows the pedal and the recuperation (and the gauge's key with them)
+ const st=eco=>({config:cfg,rpm:1500,gear:'D3',aux:{eco},renderRpm:true}),pic=eco=>Buffer.from(RL.drawSized(st(eco),400,176).d);
+ assert(!pic({pedal:10,recup:false}).equals(pic({pedal:60,recup:false})),'the bar moves');
+ assert(!pic({pedal:0,recup:false}).equals(pic({pedal:0,recup:true})),'the charging segment lights');
+ const k=RL.keys(st({pedal:10,recup:false}),'hud')('gauge');assert.notStrictEqual(k,RL.keys(st({pedal:11,recup:false}),'hud')('gauge'));
+ assert.strictEqual(RL.keys(st({pedal:10,recup:false}),'hud')('gear'),RL.keys(st({pedal:50,recup:false}),'hud')('gear'),'the gear does not follow the pedal');
+ // the gear hidden: only the gauge is placed
+ const face=require(root+'/layout').placement(cfg,'hud',require(root+'/hud-draw')),c2=settings({hudDesign:'rl-eco',hudRlGearHidden:true});
+ assert.deepStrictEqual(RL.placed({config:c2,rpm:0,gear:'D3',aux:{}},RL.rect(c2,face,'hud'),'hud',face).map(e=>e.key),['RlGauge']);
+ assert(D.partsFor('hud',cfg).some(p=>p.key==='RlGear'),'the gear in Position / size');}
+// the worker: the probe while the layout is up, the values handed to it
+{const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
+ assert(/config\.wiperCheck === 'on' \|\| ecoFaces\.length > 0\)/.test(src),'the probe asked for');assert(/controller\.aux\.eco = /.test(src));}
+console.log('PASS: Pedal gauge layout: pedal and recuperation from the helper, HUD only, the gear its own element');

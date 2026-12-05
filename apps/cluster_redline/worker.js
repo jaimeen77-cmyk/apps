@@ -113,7 +113,7 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid));
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(client); let pdcView = null;
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
-    const WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();let probeLive=null;const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
+    const EG=require('./economy-gauge'),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();let probeLive=null;const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
     const reportError = (name, e) => { const s = (name + ': ' + e).slice(0, 320); if (errors.indexOf(s) < 0) { errors.push(s); if (errors.length > 8) errors.shift(); } };   // kept for the settings screen, not logged
@@ -355,6 +355,8 @@ function start(ctx) {
             // to its own Animation screen over another common design had no car frames, so its picture never showed)
             const carFacesNow=['cluster','hud'].filter(d=>carMeterFaces(config).includes(d)||carMeterFaces(screenSettings(config,d,controller.policy.mode)).includes(d));
             // (1.4.20) the displays with the Compass layout now (the common screen or the drive mode's own): the helper's position
+            // (1.5.44) the displays showing the Pedal gauge layout (HUD only): the helper's probe reads its pedal and recuperation
+            const ecoFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-eco'&&!c[d+'RpmGaugeHidden']));
             const compassFaces=['cluster','hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden']));
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
             if(before.torque&&!collection.torque)controller.telemetry.clear();
@@ -498,6 +500,10 @@ function start(ctx) {
             // (its position is still read from the helper further down; the heading is that of the last frame)
             { const on = live && config.appEnabled && compassFaces.length > 0, hd = on ? compass.read(at) : null, pv0 = previewPresence.fresh() ? D.layoutPreview(config) : null;
               controller.aux.heading = hd || (pv0 && compassFaces.includes(pv0.display) ? { deg: 245, stale: false, sample: true } : null); }
+            // (1.5.44) the Pedal gauge (economy-gauge.js): the accelerator pedal and the recuperation as the helper reads them (root);
+            // a sample in the layout editor's preview before any comes
+            { const on = live && config.appEnabled && ecoFaces.length > 0, pv1 = previewPresence.fresh() ? D.layoutPreview(config) : null;
+              controller.aux.eco = (on ? EG.ecoOf(probeLive, Date.now()) : null) || (pv1 && pv1.display === 'hud' && config.hudDesign === 'rl-eco' ? EG.SAMPLE : null); }
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
@@ -552,7 +558,7 @@ function start(ctx) {
              const compassOn = live && config.appEnabled && compassFaces.length > 0;
              // (1.4.29, helper 0.11.0) the weather recognition and the park distance as root, raw: while QR log collection or the warning recording is on
              // (1.4.32) and for the HUD weather badge
-             const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && (config.economyCheck === 'on' || config.wiperCheck === 'on') || live && config.hudWeather !== 'off');
+             const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && (config.economyCheck === 'on' || config.wiperCheck === 'on' || ecoFaces.length > 0) || live && config.hudWeather !== 'off');
              // (1.4.45, helper 0.11.8) the parking radar's distances, read all the time while it is on
              const pdcOn = live && config.appEnabled && config.hudPdc === 'on';
              // (1.4.50, helper 0.12.0) the light module's Indicators (hazards too) while the car's indicator fields have sent nothing
