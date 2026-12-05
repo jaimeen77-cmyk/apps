@@ -408,8 +408,8 @@ function drawTyres(cv,f,h){
  // (1.5.49, the user: the gear and the mode as large as the tyre temperatures) on the HUD larger, with the gear and mode
  // parts at 150 / 130 % (HUD_BASE.tyres); the cluster's as they were
  const hb=f.display!=='cluster';
- if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+(hb?14:18),hb?58:54,C.text,{align:'center',font:h.gearFont(f.opts)});
- if(want(f,'mode')&&dm.name)cv.text(dm.name,cx,cy+(hb?58:48),hb?38:18,dm.col,{align:'center',font:'bold'});
+ if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+(hb?-6:18),hb?58:54,C.text,{align:'center',font:h.gearFont(f.opts)});
+ if(want(f,'mode')&&dm.name)cv.text(dm.name,cx,cy+(hb?60:48),hb?42:18,dm.col,{align:'center',font:'bold'});
  // readouts: four text columns, or two wider columns with bars in gauge mode
  // (1.5.48, the user: the car 130 % as its default on the HUD) the readouts lower there, clear of the bigger car
  const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=140,w=808/n,dy=f.display!=='cluster'?56:0;
