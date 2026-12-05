@@ -587,6 +587,8 @@ function start(ctx) {
              if (economyCheck) economyCheck.fromHelper(probeLive, shareHelper.state, at);
              // (1.4.32) the weather recognition the helper reads, each new value once, for the HUD weather badge
              { const hv = probeLive && probeLive.values && probeLive.values.RecognitionWeather; if (hv && hv.at !== wxHelperAt) { wxHelperAt = hv.at; const w = PD.weatherOf(hv.hex); if (w) weatherHud.sample({ kind: w.weather, intensity: w.intensity }, at); } }
+             // (1.5.42, helper 0.13.15) the wipers (root): rain on the HUD badge where the camera says clear (weather-hud.js)
+             { const wp = probeLive && probeLive.values && probeLive.values.wiper; if (wp) weatherHud.wiper(wp.hex, wp.wipes, at); }
              if (camOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; speedCams.position(p && p.map, at); camAlert = speedCams.tick(at, speedKmh); }
              else { if (camAlert || speedCams.fix) speedCams.reset(); camAlert = null; }
              // (1.4.34, another user's car: 00 40 00 with the ACC off) on from displayXCC's first byte or the active function, the second

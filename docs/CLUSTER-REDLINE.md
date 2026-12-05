@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.41 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.42 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.14**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.41** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.15**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.5.42** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -229,6 +229,7 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 
 - **When it changes**: a few seconds only when it turns to rain, snow, fog or glare (e.g. `Rain starts`); nothing on a clear day.
 - A new weather is taken once it has held 3 s (a moment's glare at a tunnel's end is not); no value for 15 s clears it.
+- **Rain from the wipers** (1.5.42, lead-car helper 0.13.15): some cars' cameras say clear in the rain (the user's), so **3 wipes within a minute** (at least 5 s apart) show rain. The washer's wipes in a row do not count. 2 minutes without a wipe ends it. Snow, fog or glare from the camera still come first. The Weather screen's **Wipers** line shows the wipes in the last minute.
 - The car does not give the weather to apps: it needs the **lead-car helper 0.11.2+**. The temperature is the car's outside temperature.
 - The bottom **Camera:** line shows the weather now or why none comes (helper not connected, helper 0.11.2 needed, nothing received yet, weather unknown).
 - Its default place is right of the traffic light.

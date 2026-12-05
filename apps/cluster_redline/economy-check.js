@@ -15,6 +15,9 @@ const CANDIDATES=[
  {id:'coasting',iface:'de.bmw.infotainment.resetlogic.ResetLogic',name:'statusCoastingIgr',label:'Coasting'},
  {id:'recup',iface:'de.bmw.infotainment.drivingexcitement.Efficiencytainment',name:'statusPowerRelativRecuperation',label:'Recuperation'},
  {id:'hybrid',iface:'de.bmw.infotainment.drivingexcitement.Efficiencytainment2',name:'statusPowerRelativHybrid',label:'eDrive / recuperation (PHEV)'},
+ // (1.5.42) the trip computer's list (per reset option: average and current consumption): currentConsumption and
+ // averageConsumption came once as zeros on the user's car (economy.log, 2026-12-05)
+ {id:'trip',iface:'de.bmw.infotainment.resetlogic.ResetLogic',name:'bcDataAll',label:'Trip computer'},
  {id:'pedal',iface:'de.bmw.powertrain.AcceleratorPedal',name:'AngleAcceleratorPedal',label:'Accelerator pedal'},
  {id:'injection',iface:'de.bmw.infotainment.vehicle.CDS2',name:'statusInjectionVolume',label:'Fuel injection'}
 ];

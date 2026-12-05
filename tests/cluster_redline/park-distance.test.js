@@ -20,14 +20,14 @@ put('oap_12227','de.bmw.dass.parking.PDCFunctions',{serviceId:0x300e,version:{ma
 put('oap_12206','de.bmw.environmentalmodel.environmentalconditions.Weather',{serviceId:0xd028,version:{major:1},fields:[{name:'RecognitionWeather',getter:{id:1}}]});
 const probe=require(path.join(repo,'native/redline-lead/probe'));
 {const r=probe.specs(tmp);
- assert.deepStrictEqual(r.list.map(s=>s.spec),['0x3532:1:1:5:0x8002:f','0x3532:1:1:1:0x8001:f','0x300e:1:1:1:0x8005:f','0x300e:1:1:4:0x8004:f','0xb50e:1:1:1:0x8022:f','0xb50e:1:1:1:0x8023:f'],'the event group given, else the notifier id\'s low part');
+ assert.deepStrictEqual(r.list.map(s=>s.spec),['0x3532:1:1:5:0x8002:f','0x3532:1:1:1:0x8001:f','0x300e:1:1:1:0x8005:f','0x300e:1:1:4:0x8004:f','0xb50e:1:1:1:0x8022:f','0xb50e:1:1:1:0x8023:f','0xb048:1:1:1:0x8001:f','0x5531:1:1:1:0x8001:f','0x5531:1:1:3:0x8003:f'],'the event group given, else the notifier id\'s low part');
  assert(r.missing.some(m=>/RecognitionWeather: no notifier \{"name":"RecognitionWeather","getter"/.test(m)),'the description\'s shape when no notifier: '+r.missing);
  assert(r.missing.some(m=>/PDCFunctions\.statusFunctionActivePDC: no such field/.test(m)));}
 // (0.11.6) FASuS's side protection: not in the apps' descriptions (they hold only what those apps asked for), so the
 // numbers found in the car's catalog (0x8022 / 0x8023, group 1); a description that has them wins
-{assert.deepStrictEqual(probe.specs(path.join(tmp,'none')).list.map(x=>x.field+'='+x.spec),['statusDistanceSideProtectionLeft=0xb50e:1:1:1:0x8022:f','statusDistanceSideProtectionRight=0xb50e:1:1:1:0x8023:f']);
+{assert.deepStrictEqual(probe.specs(path.join(tmp,'none')).list.map(x=>x.field+'='+x.spec),['statusDistanceSideProtectionLeft=0xb50e:1:1:1:0x8022:f','statusDistanceSideProtectionRight=0xb50e:1:1:1:0x8023:f','bcDataAll=0xb048:1:1:1:0x8001:f','wiper=0x5531:1:1:1:0x8001:f','rainSensorWiperSpeed=0x5531:1:1:3:0x8003:f']);
  const d=path.join(tmp,'fasus','oap_12205','someipInterfaces');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'de_bmw_infotainment_fasus_FASuS.json'),JSON.stringify({serviceId:0xb50e,version:{major:1},fields:{displayDriverAssistenceSystemLongitudinalGuidance:{event:{id:0x8002,groups:[2]}},statusDistanceSideProtectionLeft:{event:{id:0x8022,groups:[7]}}}}));
- assert.deepStrictEqual(probe.specs(path.join(tmp,'fasus')).list.map(x=>x.spec),['0xb50e:1:1:7:0x8022:f','0xb50e:1:1:1:0x8023:f'],'described: its own; not: the known one');}
+ assert.deepStrictEqual(probe.specs(path.join(tmp,'fasus')).list.map(x=>x.spec),['0xb50e:1:1:7:0x8022:f','0xb50e:1:1:1:0x8023:f','0xb048:1:1:1:0x8001:f','0x5531:1:1:1:0x8001:f','0x5531:1:1:3:0x8003:f'],'described: its own; not: the known one');}
 // redline-someip's lines: the values raw, counted
 {const p=new probe.Probe(tmp);p.on=true;p.start();assert.strictEqual(p.line('ok'),false);assert.strictEqual(p.child,'registered');p.line('av 0x3532 1 1');
  assert.strictEqual(p.line('ev 0x3532 0x8002 0A0B0C',5),true);assert.strictEqual(p.line('ev 0x3532 0x8002 0a0b0c',6),false,'the same value: no new message');
@@ -37,7 +37,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 (async()=>{
  const bin=path.join(tmp,'fake-someip');fs.writeFileSync(bin,'#!/usr/bin/env node\nconst a=process.argv.slice(2).join(" ");console.log("ok");if(/:65535:/.test(a)){setTimeout(()=>console.log("av 0x3532 2 1"),300);}else if(/0x3532:2:/.test(a)){console.log("av 0x3532 2 1");console.log("ev 0x3532 0x8002 1122");console.log("ev 0x3532 0x8009 ab");}else{console.log("av 0x3532 1 0");}setTimeout(()=>{},60000);process.stdin.on("end",()=>process.exit(0));process.stdin.resume();\n');fs.chmodSync(bin,0o755);
  process.env.REDLINE_SOMEIP=bin;process.env.REDLINE_OAP_ROOT=tmp;process.env.REDLINE_LEAD_DIR=path.join(tmp,'run');
- const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.14');
+ const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.15');
  const msg=()=>JSON.parse(lead.message());assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
  lead.command(JSON.stringify({t:'cmd',probe:true}));await new Promise(r=>setTimeout(r,500));
  assert.strictEqual(msg().probe.avail['0x3532/1'],false,'instance 1 not offered');
@@ -50,7 +50,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/subscriptions/.test(String(out.b)));
   const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/probe\.txt 받기/.test(pg.b));}
  lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/subscriptions/.test(lead.probeText()),'the last probe.txt kept');
- const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.14');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
+ const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.15');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
  // the app's side: the state for the screen, the frame for the recording
  const pd=new PD.ParkDistance();assert.strictEqual(pd.frame(null),null,'nothing came: no pd in the frame');
  pd.sample('RearDistanceNotificationPDC2',{sector:[3,4]},1);pd.sample('statusFunctionActivePDC',1,2);pd.sample('distanceNotificationFlankProtectionLeft',{d:45},3);pd.sub={proxy:{},available:true};
