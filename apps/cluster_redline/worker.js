@@ -511,7 +511,7 @@ function start(ctx) {
               if (mv && mv.cover && mv.cover.seq !== musicCoverSeq) { const c = mv.cover;
                   if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; }
                   else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
-              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
+              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
               controller.aux.music = musicNow || (pv2 && pv2.display === 'hud' && config.hudDesign === 'rl-music' ? musicSample() : null); }
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers

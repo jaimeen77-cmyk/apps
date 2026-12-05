@@ -702,10 +702,18 @@ function drawMusic(cv,f,h){
    const L=[[70,1,80,70,160,56,232,44],[62,2,62,66,190,48,244,40],[50,3,50,52,206,42,248,34],[42,4,42,44,218,38,250,30]],ok=(z,n)=>MD.wrap(cv,m.title,z,tw,o,99).length<=n;
    const pick=L.find(l=>ok(l[0],l[1]))||L[3],tl=MD.wrap(cv,m.title,pick[0],tw,o,pick[1]);
    // placed by the lines there are (a title on one line at the smaller size leaves no gap), the whole block in the middle
-   const z=pick[0],step=Math.round(z*1.06),az=tl.length>1?pick[5]:56,sz=tl.length>1?pick[7]:44,hgt=z*0.8+(tl.length-1)*step+az*1.3+(m.source?sz*1.35:0),top=y+Math.max(0,(s-hgt)/2)+z*0.8;
+   // (1.5.55, the user: a line from the song's start to its end, on this layout only) the song time at the bottom of the
+   // text column (elapsed, the line, the length); the title block then fits above it, made smaller if it must
+   const tm=m.time&&m.time.dur>0?m.time:null,avail=tm?s-56:s;
+   let z=pick[0],step=Math.round(z*1.06),az=tl.length>1?pick[5]:56,sz=tl.length>1?pick[7]:44,hgt=z*0.8+(tl.length-1)*step+az*1.3+(m.source?sz*1.35:0);
+   if(hgt>avail){const k=avail/hgt;z*=k;step*=k;az*=k;sz*=k;hgt=avail;}
+   const top=y+Math.max(0,(avail-hgt)/2)+z*0.8;
    tl.forEach((t,i)=>cv.text(t,tx,top+i*step,z,m.playing?C.text:ECO.dim,o));
    const ay=top+(tl.length-1)*step+az*1.3;cv.text(MD.fit(cv,m.artist,az,tw,o),tx,ay,az,ECO.dim,o);
-   if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,[230,40,40,255],o);}
+   if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,[230,40,40,255],o);
+   if(tm){const ts=40,by=y+s-24,l0=MD.clock(tm.pos),l1=MD.clock(tm.dur),w0=(cv.textWidth?cv.textWidth('00:00',ts,{font:'bold'}):ts*2.6)+18,bx=tx+w0,bw=1080-w0-bx,k=Math.max(0,Math.min(1,tm.pos/tm.dur));
+    cv.text(l0,tx,by+ts*0.36,ts,ECO.dim,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,ECO.dim,{font:'bold',align:'right'});
+    if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,m.playing?[230,40,40,255]:ECO.dim);cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
   else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
 }
