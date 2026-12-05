@@ -11,7 +11,7 @@
 //     towards where the wheel points, STEER_DEAD ° of play (1.5.62, the user: from about the 45 ° of turning into a road), then the darts bend one at a time (45 °, then 90 °).
 // The car sends no junction angle: a turn's angle comes from its kind (slight 45, turn 90, hard 135, U-turn 180).
 const NEAR_M = 100, PRE_FULL = 4, PRE_U = 3, PRE_U_MIN = 1, ARRIVE_M = 40, START_M = 30, DONE_MS = 1000, TURN_MAX_MS = 20000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
-const STEER_DEAD = 45, STEER_MID = 150, STEER_FULL = 300;
+const STEER_DEAD = 45, STEER_MID = 150, STEER_FULL = 300, STEER_U = 400;
 const W = 300, H = 200;   // (1.5.62, the user: 1.5.60's 480 x 200 too big) its size at 100 %
 const ANGLES = { SLIGHT: 45, HARD: 135, UTURN: 180 };
 /** The turn a maneuver asks for: {side: -1 left / 1 right, deg} or null (straight, a lane change, arrival...). */
@@ -79,6 +79,8 @@ class ArNav {
         if (!man && typeof steer === 'number' && isFinite(steer) && Math.abs(steer) > STEER_DEAD) {
             // (1.5.62, the user: "one dart at a time from 45°, the 90° too") wheel 45-150°: 1 to 4 darts bent 45°, then
             // 150-300°: 1 to 4 darts bent 90° (the corner up top, as a guided turn)
+            // (the user: "the U-turn shape without guidance") the wheel near full lock, 400° and more: the U
+            if (Math.abs(steer) >= STEER_U) return { side: steer > 0 ? -1 : 1, turn: 180, pre: PRE_U_MIN, free: 1 };
             const a = Math.abs(steer), two = a >= STEER_MID, t = Math.min(1, two ? (a - STEER_MID) / (STEER_FULL - STEER_MID) : (a - STEER_DEAD) / (STEER_MID - STEER_DEAD));
             return { side: steer > 0 ? -1 : 1, turn: two ? 90 : 45, pre: Math.round((PRE_FULL - 3.1 * t) * 10) / 10, free: 1 };
         }
@@ -88,10 +90,10 @@ class ArNav {
 // ---- the picture (1.5.62, the user's sketches): five arrowheads one unit apart on a path with a sharp corner ----
 // straight up for pre units, then the arm at the turn's angle (90 ° across, 45 ° slanting in); a U-turn goes up, across
 // for U_ACROSS and back down. Each arrowhead points along its part of the path.
-const U_ACROSS = 1.6, ARM = 9;   // a U-turn: about one dart up, two across, two down
+const U_UP = 2, U_ACROSS = 1.5, ARM = 9, U_COUNT = 6;   // (1.5.62, the user: "the U-turn's shape?") a U-turn: the whole U always, 2 up, 1.5 across, down; six darts
 /** The path's parts [[heading ° (0 up, + right), length]]. */
 function path(pre, turn, side) {
-    const parts = [[0, pre]];
+    const parts = [[0, turn >= 160 && side ? U_UP : pre]];   // a U-turn: its closeness in the colour only
     if (!side || !turn) parts[0][1] = pre + ARM;
     else if (turn >= 160) { parts.push([side * 90, U_ACROSS]); parts.push([side * 180, ARM]); }
     else parts.push([side * turn, ARM]);
@@ -125,17 +127,17 @@ function depth(v) { const u = v.turn >= 160, lo = u ? PRE_U_MIN : 0, hi = u ? PR
 /** The arrow ({side, turn, pre, free, color, place}) at w x h, phase 0..PHASES-1, on canvas cv (cleared by the caller).
  *  place: the dong name over it (no guidance). */
 /** The highest the darts reach on a path (in darts, the flow included). */
-function topOf(parts) { let m = 0; for (let s = 0; s <= COUNT; s += 0.25) m = Math.max(m, along(parts, s).y); return m; }
+function topOf(parts, n) { let m = 0; for (let s = 0; s <= n; s += 0.25) m = Math.max(m, along(parts, s).y); return m; }
 function paint(cv, v, w, h, phase) {
     const side = v.side || 0, turn = side ? v.turn || 0 : 0, top = v.place ? Math.round(h * 0.2) : 0, ah = h - top;
     if (v.place) { let size = Math.round(top * 0.8); while (size > 10 && cv.textWidth(v.place, size, { font: 'bold', literal: true }) > w * 0.96) size--; cv.text(v.place, w / 2, Math.round(top * 0.82), size, '#f4f7fb', { align: 'center', font: 'bold', literal: true }); }
     const parts = path(v.pre || 0, turn, side), unit = ah / 6.2, x0 = w / 2 - side * unit * (turn >= 160 ? 1.3 : turn > 60 ? 1.5 : turn > 20 ? 1 : 0), y0 = top + ah * 0.93;
     // (1.5.62, the user: "the arrow aligned up"; "the 45° one went past the line") every guided arrow's top on one line,
     // the straight arrow's: the corner of a turn stays up there, closer only fewer darts below it and more past it
-    const lift = topOf([[0, COUNT]]) - topOf(parts);
+    const n = side && turn >= 160 ? U_COUNT : COUNT, lift = COUNT - topOf(parts, n);
     const d = depth(v), C = colours(v.color), pale = mix(C.pale, C.deep, d), rim = mix(C.rim, C.deepRim, d);
-    for (let k = 0; k < COUNT; k++) {
-        const s = 0.5 + k + (phase || 0) / PHASES, u = s - 0.5, fade = Math.min(1, (u + 0.001) * 1.6, (COUNT - u) * 1.6); if (fade <= 0) continue;
+    for (let k = 0; k < n; k++) {
+        const s = 0.5 + k + (phase || 0) / PHASES, u = s - 0.5, fade = Math.min(1, (u + 0.001) * 1.6, (n - u) * 1.6); if (fade <= 0) continue;
         const p = along(parts, s), py = p.y + lift, f = 1 / (1 + py * 0.05), X = x0 + p.x * unit * f, Y = y0 - py * unit * 0.95 * f, r = p.h * Math.PI / 180;
         const dx = Math.sin(r), dy = -Math.cos(r), len = unit * 0.62 * f, wide = unit * 0.62 * f;
         const dart = (kk, du) => DART.map(([a, n]) => { a = a * kk + (du || 0); n *= kk; return [X + dx * a * len - dy * n * wide, Y + dy * a * len + dx * n * wide]; });

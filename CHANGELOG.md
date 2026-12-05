@@ -6,14 +6,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - **AR navigation: a new arrow** (the user's two sketches): five chevrons go straight up, then turn at the top. For a
   left or right turn one chevron is past the corner at 100 m, two at 80 m, three at 50 m and four at 30 m. A merge
-  (keep left / right) is a 45 ° slant. A U-turn goes up, across the top and back down.
+  (keep left / right) is a 45 ° slant. A U-turn goes up, across the top and back down: six darts, the whole U at every
+  distance (the colour shows how close it is).
 - **Stronger colours** (the user: "they all look white"): the chevrons are the navigation colour with less white,
   and they get deeper as the turn comes closer.
 - **The dong name without guidance** (the user: "at least the dong name"): currentLocation has no road name, so the
   dong (for example 금호동2가) is shown over the arrow. It comes from the lead-car helper 0.13.26 (root), which now
   sends the dong with the position.
 - **No guidance: the arrow follows the wheel from 45 °, one dart at a time** (the user): from the wheel's 45 ° one to
-  four darts bend 45 °, then from 150 ° one to four darts bend 90 °, the corner up top as in a guided turn.
+  four darts bend 45 °, then from 150 ° one to four darts bend 90 °, the corner up top as in a guided turn. From 400 ° (near
+  full lock) the arrow is a U-turn.
 - **Place and size of the AR navigation** in Position / size → HUD features (AR navigation). The default is smaller
   (300 x 200, at the bottom middle of the HUD; 1.5.60 was 480 x 200). Every guided arrow has its top on one line:
   the corner stays up there, and only the darts below and past it change.
