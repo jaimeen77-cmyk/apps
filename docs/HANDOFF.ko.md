@@ -185,6 +185,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - 1.5.43(도우미 0.13.16): ConsumptionHistory2, Range(0x9500), VehicleInformation `Range`·`DataPowerTrain2`, KombiIF `statusRangeTankStatus`, Powertrain `InformationVehicleDrive`를 루트로 읽어 economy.log에 남깁니다. 여기서도 km/L이 없으면 게이지를 엑셀 개도 막대 + 회생 칸으로 바꾸는 시안을 보여 주기로 했습니다.
   - 1.5.43 결과 (economy.log): ConsumptionHistory2도 모두 0, Range(0x9500)는 제공 안 됨, VehicleInformation `Range`는 누적 주행거리(40,793 km), KombiIF `statusRangeTankStatus`는 연료 52 L·주행 가능 542 km(1 L 단위), `DataPowerTrain2`는 **변속 기어**(P·R·N·1~9단). **km/L은 이 차에서 받을 수 없습니다.**
   - 그래서 1.5.44에서 **엑셀 게이지** 레이아웃(`rl-eco`, HUD 전용)을 만들었습니다. 엑셀 개도 막대 + 회생 충전 칸, 기어는 별도 요소(숨김 가능). 글자는 볼드(사용자 요청).
+  - 사용자가 BMW 연비 게이지처럼 **실시간 연비 막대 + Ø 평균연비 + 오른쪽 실시간 km/L 숫자(엑셀 off 99)** 그림을 보냈습니다(2026-12-05). 1.5.45(도우미 0.13.17) 값 확인: KombiIF `statusBordcomputerAverage`(트립 평균)와 CDS2 `statusInjectionVolume`(분사량 카운터, Live Data처럼 l/h로 환산)을 앱과 루트로 읽어 economy.log에 남깁니다. 도우미는 필드마다 그 필드를 설명한 첫 oap 폴더의 번호를 씁니다. 값이 오면 그림대로 연비 게이지를 만듭니다. 평균이 안 오면 연료량(1 L)과 누적 주행거리로 계산하는 방법이 있습니다.
 - **와이퍼 비 표시는 차에서 잘 됨** (사용자, 2026-12-05, 1.5.42).
 - **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
 - **나침반**: 도우미의 위치(Positioning 0xfb0c 인스턴스 128)로 방향을 계산합니다. 차에서 잘 됩니다.

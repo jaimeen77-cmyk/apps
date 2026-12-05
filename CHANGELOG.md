@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.45 (Fuel economy check: trip average and injected fuel)
+
+- **Fuel economy check** (value check before a BMW-like economy gauge with the live km/L and the trip average Ø, the user's
+  picture): the cluster's trip average (KombiIF `statusBordcomputerAverage`) added to the check, read as the app and as
+  root; the injected fuel (CDS2 `statusInjectionVolume`, a counter the Live Data app turns into l/h) now read as root too.
+  Both go into economy.log with the speed. Nothing is shown on the displays yet.
+- **Lead-car helper 0.13.17**: the probe reads those two fields, and takes each field's numbers from the first app folder
+  whose description has that field (the first KombiIF one on the user's car described only the tank status). probe.txt
+  shows each folder used.
+
 ## HUD RED LINE PRO 1.5.44 (Pedal gauge HUD layout)
 
 - **Pedal gauge** (HUD layout `rl-eco`, the user's BMW fuel economy gauge picture, design B): the user's car sends no km/L
