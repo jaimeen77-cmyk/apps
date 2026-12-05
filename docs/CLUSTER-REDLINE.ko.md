@@ -828,7 +828,7 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 
 ### HUD (18종)
 
-스포츠 HUD는 HUD 전용입니다. HUD에서는 검은 부분이 투명하게 보입니다.
+스포츠 HUD와 AR 길안내는 HUD 전용입니다. AR 길안내는 길안내 회전이 200 m 안에 들어오면 화살촉 5개가 회전 방향으로 흐르고, 그 밖에서는 직진으로 흐릅니다. 순정 길안내 표시와 같이 나옵니다. HUD에서는 검은 부분이 투명하게 보입니다.
 
 |  |  |  |
 |---|---|---|
@@ -839,6 +839,7 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 | ![헥사곤](../screenshots/cluster_redline/designs/hud-rl-hexagon-ko.jpg)<br>13. **헥사곤** | ![스포츠 HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-ko.jpg)<br>14. **스포츠 HUD** | ![차분한 시계](../screenshots/cluster_redline/designs/hud-rl-calm-ko.jpg)<br>15. **차분한 시계** |
 | ![G-G 궤적](../screenshots/cluster_redline/designs/hud-rl-gg-ko.jpg)<br>16. **G-G 궤적** | ![나침반](../screenshots/cluster_redline/designs/hud-rl-compass-ko.jpg)<br>17. **나침반** | ![부가정보만](../screenshots/cluster_redline/designs/hud-rl-aux-ko.jpg)<br>18. **부가정보만** |
 | ![엑셀 게이지](../screenshots/cluster_redline/designs/hud-rl-eco-ko.jpg)<br>19. **엑셀 게이지** | ![연비 게이지](../screenshots/cluster_redline/designs/hud-rl-fuel-ko.jpg)<br>20. **연비 게이지** | ![음악](../screenshots/cluster_redline/designs/hud-rl-music-ko.jpg)<br>21. **음악** |
+| ![AR 길안내](../screenshots/cluster_redline/designs/hud-rl-arnav-ko.jpg)<br>22. **AR 길안내** (1.5.60, HUD 전용) |  |  |
 
 ## 13. 문제 해결
 

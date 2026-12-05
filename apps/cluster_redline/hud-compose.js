@@ -19,6 +19,7 @@ function ownTuned(cfg){
     D.PARTS.concat(['MarkLine']).forEach(n=>{const extra=OWN_SHIFT[n]||[0,0],k='hud'+n;out[k+'OffsetX']=(cfg[k+'OffsetX']||0)+OWN_SHIFT.all[0]+extra[0];out[k+'OffsetY']=(cfg[k+'OffsetY']||0)+OWN_SHIFT.all[1]+extra[1];});
     TUNED.set(cfg,out);return out;
 }
+const arView=state=>require('./ar-nav').view(state);
 function draw(state) {
     const cache=state.renderCache,cv=cache?(cache.begin(W,H),cache.surface):new Canvas(W,H);if(!cache)cv.clear([0,0,0,0]);
     // (1.4.45) the parking radar's place while it shows (state.avoid): the parts that would be under it are left out
@@ -29,6 +30,8 @@ function draw(state) {
             // A Redline app layout replaces the RPM face; painted at HUD size (no resampling).
             // "Whole layout" (the RPM gauge part) places it; each element then has its own move, size and hide.
             if(!state.config.hudRpmGaugeHidden){const key=RL.keys(state,'hud');RL.scene(state,RL.rect(state.config,at,'hud'),'hud',at,key).filter(n=>!under(n.r)).forEach(({id,key:k,painter,r})=>{if(cache)cache.navigation('redline.'+id,k,painter,state,r);else blitScaled(cv,painter.draw(state),r);});}
+            // (1.5.60) the AR navigation layout's arrow (ar-nav.js) under it; the car's own guidance parts still show as set
+            const ar=arView(state);if(ar&&!under(ar.r)){const AR=require('./ar-nav'),p=AR.painter(ar.r.w,ar.r.h);if(cache)cache.navigation('ar',ar.key,p,ar.v,ar.r);else blitScaled(cv,p.draw(ar.v),ar.r);}
         }else{
             // The tuned copy keeps the render cache: the controller adds it as a hidden (non-enumerable)
             // property, which Object.assign does not copy. Without it the default design was painted straight
@@ -65,4 +68,4 @@ function draw(state) {
     return cache?cache.finish():cv;
 }
 function difference(previous,next) { return require('./component-canvas').dirtyRects(previous,next,W,H); }
-module.exports={draw,difference,W,H,fullTarget:true,key:state=>require('./render-state').key(state,'hud'),createCache:()=>new (require('./retained-scene').RetainedScene)()};
+module.exports={arView,draw,difference,W,H,fullTarget:true,key:state=>require('./render-state').key(state,'hud'),createCache:()=>new (require('./retained-scene').RetainedScene)()};

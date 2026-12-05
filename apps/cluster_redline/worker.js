@@ -112,7 +112,7 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid));
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(client); let pdcView = null;
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
-    const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(client);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
+    const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();const AR=require('./ar-nav'),arNav=new AR.ArNav();let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(client);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
     const reportError = (name, e) => { const s = (name + ': ' + e).slice(0, 320); if (errors.indexOf(s) < 0) { errors.push(s); if (errors.length > 8) errors.shift(); } };   // kept for the settings screen, not logged
@@ -355,6 +355,8 @@ function start(ctx) {
             // (1.5.44) the displays showing the Pedal gauge layout (HUD only): the helper's probe reads its pedal and recuperation
             const ecoFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>(c[d+'Design']==='rl-eco'||c[d+'Design']==='rl-fuel')&&!c[d+'RpmGaugeHidden']));
             // (1.5.53) the Music layout, and the music line over any layout (music-overlay.js): the song read by the helper's probe
+            // (1.5.60) the HUD showing the AR navigation layout: its arrow follows the guidance, the yaw rate and the heading
+            const arFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-arnav'&&!c[d+'RpmGaugeHidden']));
             const musicFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden'])),musicOn=live&&config.appEnabled&&(musicFaces.length>0||config.hudMusic==='on');
             const compassFaces=['cluster','hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden']));
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
@@ -396,7 +398,7 @@ function start(ctx) {
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on
             const scrC=require('./policy').screenSettings(config,'cluster',controller.policy.mode),scrH=require('./policy').screenSettings(config,'hud',controller.policy.mode);
-            if(['rl-calm','rl-navfocus','rl-gg'].includes(scrC.clusterDesign)||['rl-calm','rl-gg'].includes(scrH.hudDesign))controller.aux.speedNow=carSpeed.at!==null&&at-carSpeed.at<=2000&&typeof carSpeed.v==='number'?Math.round(carSpeed.v):null;
+            if(['rl-calm','rl-navfocus','rl-gg'].includes(scrC.clusterDesign)||['rl-calm','rl-gg','rl-arnav'].includes(scrH.hudDesign))controller.aux.speedNow=carSpeed.at!==null&&at-carSpeed.at<=2000&&typeof carSpeed.v==='number'?Math.round(carSpeed.v):null;
             const carFaces=carFacesNow;
             if(carFaces.length){const CM=require('./car-meter'),MP=require('./my-picture'),stage=require('./redline-hud').gearOf(gearbox.gear).stage,g={lat:controller.aux.gLat,long:controller.aux.gLong};
                 const speed=carSpeed.at!==null&&at-carSpeed.at<=2000?carSpeed.v:null;   // (a speed older than 2 s is not known)
@@ -513,6 +515,10 @@ function start(ctx) {
                   else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
               musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
               controller.aux.music = musicNow || (pv2 && pv2.display === 'hud' && config.hudDesign === 'rl-music' ? musicSample() : null); }
+            // (1.5.60) the AR navigation arrow (ar-nav.js): a sample in the layout editor's preview
+            { const on = live && config.appEnabled && arFaces.length > 0, pv3 = previewPresence.fresh() ? D.layoutPreview(config) : null;
+              if (on) { const hd = compass.read(at); controller.aux.arNav = Object.assign({ phase: AR.phaseAt(at) }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null)); }
+              else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; } }
             const state = controller.tick(at, config);
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
@@ -563,7 +569,7 @@ function start(ctx) {
              // (1.3.99) speed cameras from the public list: the car's position from the helper while the vehicle alerts are on
              const camOn = alertsOn && config.hudCarCams !== 'nav';
              const arOn = live && config.appEnabled && config.arTurnCheck === 'on';   // (1.5.60) the AR turn check: the GPS heading too
-             const compassOn = live && config.appEnabled && (compassFaces.length > 0 || arOn);
+             const compassOn = live && config.appEnabled && (compassFaces.length > 0 || arOn || arFaces.length > 0);
              // (1.4.29, helper 0.11.0) the weather recognition and the park distance as root, raw: while QR log collection or the warning recording is on
              // (1.4.32) and for the HUD weather badge
              const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && (ecoFaces.length > 0) || live && config.hudWeather !== 'off' || musicOn);
