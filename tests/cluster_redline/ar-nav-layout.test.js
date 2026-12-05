@@ -1,7 +1,7 @@
 'use strict';
 // 1.5.60 (the user, docs/NAV-AR-TURN-PLAN.ko.md): the AR navigation HUD layout. A straight arrow without a turn inside
-// 200 m; a left / right turn inside 200 m with its bend coming closer; at the turn the arrow straightens by what the car
-// has turned (the yaw rate, else the GPS heading, else in 3 s), then straight; the next turn inside 200 m at once.
+// 100 m (the user); a left / right turn inside 100 m with its bend coming closer; at the turn the arrow straightens by what the car
+// has turned (the yaw rate, else the GPS heading, else in 3 s), then straight; the next turn inside 100 m at once.
 // The car's own guidance parts show with it. The layout: speed, distance and road over an rpm bar, gear.
 const assert = require('assert'), path = require('path');
 const A = require('../../apps/cluster_redline/ar-nav');
@@ -9,20 +9,21 @@ assert.deepStrictEqual(A.angleOf('LEFT'), { side: -1, deg: 90 }); assert.deepStr
 assert.deepStrictEqual(A.angleOf('HARD_LEFT'), { side: -1, deg: 135 }); assert.deepStrictEqual(A.angleOf('UTURN_LEFT'), { side: -1, deg: 180 });
 ['STRAIGHT_ON', 'LANE_LEFT', 'ARRIVAL_RIGHT', 'ROUNDABOUT', null].forEach((m) => assert.strictEqual(A.angleOf(m), null, String(m)));
 const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
-// a left turn with the yaw rate: straight from afar, the bend inside 200 m, straightening as the car turns, the next turn
+// a left turn with the yaw rate: straight from afar, the bend inside 100 m, straightening as the car turns, the next turn
 {
     const a = new A.ArNav(); let t = 0; const go = (n, yaw, heading) => { const v = a.tick(t, n, yaw, heading); t += 100; return v; };
     assert.deepStrictEqual(go(null, 0, 10), { side: 0, turn: 0, pre: 0 }, 'no guidance: straight');
-    assert.strictEqual(go(nav('LEFT', '400 m'), 0, 10).turn, 0, 'a turn farther than 200 m: straight');
-    let v = go(nav('LEFT', '150 m'), 0, 10); assert.deepStrictEqual(v, { side: -1, turn: 90, pre: 2.7 });
-    v = go(nav('LEFT', '50 m'), 0, 10); assert.strictEqual(v.pre, 0.9, 'the bend closer');
+    assert.strictEqual(go(nav('LEFT', '400 m'), 0, 10).turn, 0, 'a turn farther than 100 m: straight');
+    assert.strictEqual(go(nav('LEFT', '150 m'), 0, 10).turn, 0, '150 m: still straight');
+    let v = go(nav('LEFT', '75 m'), 0, 10); assert.deepStrictEqual(v, { side: -1, turn: 90, pre: 2.7 });
+    v = go(nav('LEFT', '25 m'), 0, 10); assert.strictEqual(v.pre, 0.9, 'the bend closer');
     go(nav('LEFT', '20 m'), 0, 10); go(nav('LEFT', '10 m'), 0, 10);
     for (let i = 0; i < 25; i++) v = go(nav('STRAIGHT_ON', '900 m'), 18, 10);   // 2.5 s at 18°/s: 45° turned
     assert.strictEqual(v.side, -1); assert(Math.abs(v.turn - 45) <= 5, 'half straightened: ' + v.turn);
     for (let i = 0; i < 25; i++) v = go(nav('STRAIGHT_ON', '900 m'), 18, 10);
     assert.deepStrictEqual(v, { side: 0, turn: 0, pre: 0 }, 'turned: straight');
-    v = go(nav('RIGHT', '150 m'), 0, 10); assert.strictEqual(v.turn, 0, 'straight a moment after the turn');
-    t += A.DONE_MS; v = go(nav('RIGHT', '140 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.5 }, 'then the next turn');
+    v = go(nav('RIGHT', '75 m'), 0, 10); assert.strictEqual(v.turn, 0, 'straight a moment after the turn');
+    t += A.DONE_MS; v = go(nav('RIGHT', '70 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.5 }, 'then the next turn');
 }
 // no yaw rate: the GPS heading; neither: the arrow straightens in 3 s
 {
@@ -35,7 +36,7 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     for (let i = 0; i < 15; i++) g2(null); assert(v.turn > 30 && v.turn < 60, 'half way in 1.5 s: ' + v.turn);
     for (let i = 0; i < 20; i++) g2(null); assert.strictEqual(v.turn, 0);
     // a turn guided but left far away (rerouted): no turn shown
-    const c = new A.ArNav(); t = 0; c.tick(t, nav('LEFT', '150 m'), null, null); v = c.tick(t + 100, nav('LEFT', '600 m'), null, null); assert.strictEqual(v.turn, 0);
+    const c = new A.ArNav(); t = 0; c.tick(t, nav('LEFT', '75 m'), null, null); v = c.tick(t + 100, nav('LEFT', '600 m'), null, null); assert.strictEqual(v.turn, 0);
 }
 // the arrow's path: the part after the bend keeps its length; the bend moves with pre
 {

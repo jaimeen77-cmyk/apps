@@ -6,10 +6,10 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - **AR navigation HUD layout** (HUD design -> Redline app layouts; the user, docs/NAV-AR-TURN-PLAN.ko.md): speed, the
   guidance distance and road, the rpm bar and the gear on top, and under them five pale-cyan, blue-rimmed arrowheads
-  flowing along the path in a light perspective. With no guidance or the next turn farther than 200 m they flow
-  straight; a left / right turn inside 200 m bends them towards it, the bend coming closer as the distance falls. At the
+  flowing along the path in a light perspective. With no guidance or the next turn farther than 100 m they flow
+  straight; a left / right turn inside 100 m bends them towards it, the bend coming closer as the distance falls. At the
   junction the arrow straightens by what the car has turned (the yaw rate summed, else the GPS heading change, else in
-  3 s), then shows straight for 1 s, and a next turn inside 200 m shows at once. The normal navigation shows too. The
+  3 s), then shows straight for 1 s, and a next turn inside 100 m shows at once. The normal navigation shows too. The
   yaw rate is read 5 times a second only while this layout shows.
 - **AR turn check** (NAV tab -> Navigation display; the user, docs/NAV-AR-TURN-PLAN.ko.md): the value check before the
   AR navigation layout. While it is on, at each left / right turn guided inside 200 m it shows (the last 6 turns) the

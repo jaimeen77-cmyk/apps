@@ -2,13 +2,13 @@
 // The AR navigation HUD layout's arrow (1.5.60, the user; docs/NAV-AR-TURN-PLAN.ko.md, mockup img/nav-ar-turn/ar-layout-200m.gif):
 // arrowheads one after another flowing along the path (the user's photo), in a light perspective.
 //   - No guidance, or the next turn farther than NEAR_M: a straight arrow.
-//   - A left / right turn inside NEAR_M: the turn, its bend coming closer as the distance falls (only the straight part
+//   - A left / right turn inside NEAR_M (100 m; 1.5.60 the user: not 200): the turn, its bend coming closer as the distance falls (only the straight part
 //     before the bend shortens; the part after it keeps its length).
 //   - At the junction the guidance moves on: the arrow straightens by what the car has turned (the yaw rate summed,
 //     else the GPS heading change, else in TURN_GUESS_MS), then a straight arrow for DONE_MS; a next turn inside NEAR_M
 //     then shows at once, coming closer.
 // The car sends no junction angle: a turn's angle comes from its kind (slight 45, turn 90, hard 135, U-turn 180).
-const NEAR_M = 200, PRE_FULL = 3.6, ARRIVE_M = 40, START_M = 30, DONE_MS = 1000, TURN_MAX_MS = 20000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
+const NEAR_M = 100, PRE_FULL = 3.6, ARRIVE_M = 40, START_M = 30, DONE_MS = 1000, TURN_MAX_MS = 20000, TURN_GUESS_MS = 3000, YAW_TTL = 1000, MAX_DT = 0.5;
 const W = 480, H = 200;
 const ANGLES = { SLIGHT: 45, HARD: 135, UTURN: 180 };
 /** The turn a maneuver asks for: {side: -1 left / 1 right, deg} or null (straight, a lane change, arrival...). */
