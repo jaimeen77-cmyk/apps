@@ -26,11 +26,18 @@ function total(user,idle){fs.writeFileSync(path.join(proc,'stat'),`cpu ${user} 0
     fs.mkdirSync(path.join(proc,'105'));total(700,900);
     const gone=await sampler.sample();assert(gone.skipped>0&&gone.apps.length===2);
     fs.chmodSync(path.join(proc,'103/status'),0);total(800,1000);
-    const denied=await sampler.sample();assert(denied.denied>0);assert(denied.apps.some(a=>a.uid===12210));
+    const denied=await sampler.sample();if(global.process.getuid()!==0)assert(denied.denied>0);// root reads a mode-0 file anywayassert(denied.apps.some(a=>a.uid===12210));
     fs.chmodSync(path.join(proc,'103/status'),0o600);
     const base=Date.parse('2026-11-17T00:00:00Z');
     const history=Array.from({length:91},(_,i)=>({time:base+i*10000,apps:[{uid:12210,name:'growing',cpu:20+i/3,rss:(32+i*2/3)*1048576,partial:false}]}));
     const trend=appTrend(history,history[90].apps[0]);assert(trend.memoryRising&&trend.leakSuspected);assert.strictEqual(trend.memoryDelta,20);
     history[15].apps[0].partial=true;assert(!appTrend(history,history[90].apps[0]).leakSuspected);
-    console.log('PASS: per-app UID grouping, summed RSS/helpers, normalized CPU, PID reuse, inaccessible/disappearing processes and app memory-growth indicators');
+    // (1.1.11) synchronous reads in batches: no thread-pool readFile, and the event loop gets turns during a long scan
+    for(let pid=200;pid<330;pid++)process(pid,12211,1,1,4,pid);
+    const fsMod=require('fs'),asyncRead=fsMod.readFile;let threadPool=0;fsMod.readFile=function(){threadPool++;return asyncRead.apply(this,arguments);};
+    let turns=0;const tick=()=>{turns++;if(turns<10)setImmediate(tick);};setImmediate(tick);
+    const many=await sampler.sample();fsMod.readFile=asyncRead;
+    assert.strictEqual(threadPool,0,'no thread-pool reads');assert(turns>=2,'the event loop ran between batches: '+turns);
+    assert.strictEqual(many.apps.find(a=>a.uid===12211).processes,131);
+    console.log('PASS: per-app UID grouping, summed RSS/helpers, normalized CPU, PID reuse, inaccessible/disappearing processes, app memory-growth indicators, batched synchronous /proc reads');
 })().catch(e=>{console.error(e);global.process.exitCode=1;}).finally(()=>fs.rmSync(root,{recursive:true,force:true}));

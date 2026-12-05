@@ -11,7 +11,7 @@ const tr = (s, values) => Object.keys(values || {}).reduce((out,k) => out.split(
 const pct = (v) => G.isNum(v) ? v.toFixed(1)+'%' : '--';
 const MB = 1048576;
 class UsageView {
-    constructor(onSelect) { this.selected = null; this.onSelect = onSelect; }
+    constructor(onSelect, collecting) { this.selected = null; this.onSelect = onSelect; this.collecting = collecting || (() => true); }
     next(usage) {
         const last=usage.history[usage.history.length-1], ids=[null].concat((last ? last.apps : []).map(a=>a.uid));
         this.selected=ids[(ids.indexOf(this.selected)+1)%ids.length];
@@ -46,7 +46,8 @@ class UsageView {
             cv.text(G.isNum(delta)?(delta>0?'+':'')+delta.toFixed(1):'--',616,y+25,17,color,{align:'right'});
             if(cv.target)cv.target(36,y,586,42,()=>{this.selected=app.uid;this.onSelect();},'usage-app-'+app.uid);
         });
-        if(!apps.length)cv.text(tr('No readable app processes'),46,top+height-16,16,theme.dim);
+        if(!apps.length&&!usage.demo&&!this.collecting())cv.text(fit(cv,tr('Per-app collection off - Settings: Collect per-app CPU / RAM'),16,570,'label'),46,top+height-16,16,theme.dim);
+        else if(!apps.length)cv.text(tr('No readable app processes'),46,top+height-16,16,theme.dim);
         else cv.text(tr('CPU order - select a row or Next app'),46,top+height-16,15,theme.dim);
         const title=selected?t(selected.name):tr('Whole head unit'), trend=selected?selected.trend:(last?last.trend:{});
         const appOf=(sample)=>selected?(sample.apps||[]).find(a=>a.uid===selected.uid&&a.name===selected.name):null;

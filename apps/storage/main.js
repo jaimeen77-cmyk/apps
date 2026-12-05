@@ -77,11 +77,12 @@ mgu.run({
             try {
                 const mode = useDemo();
                 if (mode !== lastMode) { processUsage = new ProcessUsage(ROOT); lastMode = mode; }
-                const processes = mode ? null : await processUsage.sample();
+                // (1.1.11) the per-app /proc scan only with Collect per-app CPU / RAM (off by default: it costs memory)
+                const processes = mode || settings.get('appUsage') !== true ? null : await processUsage.sample();
                 if (mode === useDemo()) usage.sample(Date.now(), mode, settings.get('usageLogging'), processes);
             } finally { usageBusy = false; }
         };
-        const usageView = new UsageView(() => render());
+        const usageView = new UsageView(() => render(), () => settings.get('appUsage') === true);
         // Log history: daily averages from the saved usage logs (read in the background, a day's file once)
         const history = new UsageHistory(ctx.dataDir);
         const historyView = new UsageHistoryView(() => render());
@@ -292,7 +293,6 @@ mgu.run({
             const t = ctx.theme(), cv = ctx.canvas(W, H).clear(t.bg);
             // the photo from the menu's left edge (right of the HMI's back arrow column on the full-screen layout)
             // and under the tab bar, scaled into that area
-            BG.paint(cv, W, H, BG.left(cv), BG.top(cv, G.BAR_H));
             const alert = over();
             const BH = 50, top = G.TOP + (alert ? BH + 8 : 0);
             if (alert) drawBanner(cv, t, G.TOP + 2, BH);

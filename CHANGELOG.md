@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## MGU 모니터 1.1.11
+
+- **About 14 MB less memory while collecting** (the user: MGU Monitor used about 100 MB). The 10-second per-app CPU / RAM scan read `/proc` with four parallel `fs.readFile` readers. Those ran on libuv's thread pool, and each thread kept its own malloc arena, about 25 MB of resident memory that was never given back. `/proc` is now read synchronously, 50 processes at a time, with a turn for the event loop between batches (measured on a PC: +26 MB → +12 MB over 1,080 scans, flat after the first minutes). There was no leak: the JS heap stayed at 5–6 MB.
+- **Per-app collection is a setting, off by default** (the user): *Collect per-app CPU / RAM*. Off, the `/proc` scan does not run at all; the whole head unit's CPU / memory graphs, the logs and the storage pages stay. With no per-app rows, the CPU / Memory page says where to turn it on.
+- **No background photo** (the user): the pages are drawn on the theme's plain background. The 480 × 156 photo data (129 KB of source) and its enlarged copy or layer are gone, about 5 MB. The Korean edition's small mark stays.
+- Measured on a PC with the Korean package: about 58 MB after start (was 64), with no growth from the scan while it is off (was +26 MB).
+- Store runtime templates for the new setting: only the UI description, `app-spec.json` and two strings in `locale.json` changed; the patched kit files are kept.
+- Tests: `storage-process` (no thread-pool reads, the event loop runs between batches; the denied-file check is skipped as root), `storage` (the setting off by default, no photo).
+
 ## HUD Redline 1.5.63
 
 - **AR navigation follows the wheel again** (the user's ar.log: the app's own SteeringAngle read never had a value,
