@@ -31,8 +31,9 @@ run('ko',()=>{
  v.driveLock='off';drive(p,null,null);p.resetAll(1000);p.resetAll(2000);assert.strictEqual(v.driveLock,'on');
 });
 run('en',()=>{
- const {p}=page();p.tapBasic(1000);p.tapBasic(1300);p.tapBasic(1600);assert.strictEqual(p.tab,0);assert(!p.visibleTabs().includes(5),'English: no tab');
- drive(p,80,10);assert(!p.driveLocked(),'English: never locked');let ran=0;p.guard(()=>{ran++;})();assert.strictEqual(ran,1);
+ // (1.5.59, the user: the English edition as the Korean one) the Hidden settings tab and the drive lock in English too
+ const {p}=page();p.tapBasic(1000);p.tapBasic(1300);p.tapBasic(1600);assert(p.visibleTabs().includes(5),'English: the Hidden settings tab');
+ drive(p,80,10);assert(p.driveLocked(),'English: locked while driving');
 });
 // every input in main.js goes through the guard; the worker reports the speed
 {const m=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8');const calls=m.match(/ctx\.(ui\.onClick\([^,]+,|onTap\(|onTab\()\s*\S/g)||[];

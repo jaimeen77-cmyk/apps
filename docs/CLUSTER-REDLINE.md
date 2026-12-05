@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.58 user guide (formerly Cluster Redline)
+# HUD Redline 1.5.59 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -36,11 +36,11 @@ This guide goes through **every item** of the settings screen in menu order. The
 ## 1. Install
 
 1. MGU Store → **Settings → Add source**: add the repository **`jaimeen77-cmyk/apps`**, branch **`main`**, and press **Check now**.
-2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
+2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.23**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.58** at the top right means it is done.
+4. Open the app: **v1.5.59** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -57,11 +57,21 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 ## 2. First setup (5 minutes)
 
 1. **Basic settings → Vehicle preset**: choose the vehicle type (Petrol / Diesel / eDrive / M). The default shift RPM follows it.
-2. **CLUSTER display setting → Drive-mode display**: check that Sport is **Redline app** (the default). For Comfort and Eco too, set those rows to Redline app.
+2. **The CLUSTER display setting is a hidden menu** (1.5.59, as in the Korean edition). While stopped, press the **Basic settings tab three times within 2 s** to open the **Hidden settings** tab, and set **Cluster settings menu** to **On**: the CLUSTER display setting tab and the cluster button appear. A fresh install leaves the cluster **stock** in every drive mode; to show the app there, choose Redline app in **CLUSTER display setting → Drive-mode display**.
 3. For the HUD, do the same in **HUD display setting → Drive-mode display** (the HUD is stock in every mode at first).
 4. In the car's **cluster settings → central display area**, choose **Map view** or **Off**. Another display there (driving assistance and others) can cover the Redline screen.
 5. **Basic settings → App operation → Start app (auto start)**. It starts with every engine start from then on.
 6. Switch on the HUD features you want (lane lines, traffic light, weather, parking radar, turn signals, alert sounds …) one by one in **Basic settings → HUD lamps**. Most new features start switched off.
+7. **The settings screen does not take input while driving** (on by default, 1.5.59 in English): at 5 km/h or more, touches, the controller and buttons are ignored and a note shows at the bottom. Stopped, it works at once. When the car's speed is unknown, nothing is blocked.
+8. **Hidden settings tab** (1.5.59 in English): while stopped, press the **Basic settings tab three times within 2 s** (it stays until the app restarts).
+
+   | Item | Default | What it does |
+   |---|---|---|
+   | Drive lock | On | No settings input at 5 km/h or more. |
+   | Animation layout | Off | On: Animation is offered in the HUD and cluster design lists. |
+   | Cluster settings menu | Off | On: the CLUSTER display setting tab and the cluster button appear. |
+
+   **All settings: default** sets these three back to their defaults too.
 
 ## 3. Using the settings screen
 

@@ -47,6 +47,7 @@ function migrate(store,old){
  // saved (an update) are left as they are.
  // (1.5.14) the vehicle alerts' size on its new scale (display-config alertSize): what was set, three times
  if(store.get('hudCarAlertSize')===undefined){const v=require('./display-config').alertSize({hudCarAlertScale:store.get('hudCarAlertScale')});if(v!==undefined)store.set('hudCarAlertSize',v);}
- if(fresh&&require('./strings').language()==='ko'){store.set('sportClusterOutput','stock');store.set('allClusterOutput','stock');store.set('clusterModeSetup','');}
+ if(fresh){   // (1.5.59) both editions
+  store.set('sportClusterOutput','stock');store.set('allClusterOutput','stock');store.set('clusterModeSetup','');}
 }
 module.exports={migrate};

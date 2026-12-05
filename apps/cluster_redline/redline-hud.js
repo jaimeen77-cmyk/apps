@@ -18,7 +18,7 @@ const GAUGE_LAYOUTS=['standard','digital','vfd','vector','ramp','shift','logger'
 const VERTICAL_GAUGES=['hexagon','classic'];
 // (1.4.54, Korean edition) Animation (the M3, your GIFs) is not offered on the HUD: moving pictures in the driver's view while
 // driving fall foul of Korea's rule against showing video while driving (the user); it stays on the cluster. English: as before.
-const CLUSTER_ONLY=['sportdial','vu','navfocus'],HUD_ONLY=['sporthud','eco','fuel','music'],hudAnimation=cfg=>require('./strings').language()!=='ko'||!!(cfg&&cfg.hudAnimation==='on');   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
+const CLUSTER_ONLY=['sportdial','vu','navfocus'],HUD_ONLY=['sporthud','eco','fuel','music'],hudAnimation=cfg=>!!(cfg&&cfg.hudAnimation==='on');   // (1.5.59) both editions;   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
 // (1.5.10, the user) Hidden settings -> Animation layout covers the cluster too: off, neither offers it (Korean edition)
 // (1.5.26, the user) layouts taken out: on the HUD VFD glow, Vector arcade, Luxury arc; on the cluster those and Retro VU
 // meters, Navigation focus, G-G trail. A saved one falls back to the app's own face (display-config).
