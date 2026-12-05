@@ -58,7 +58,8 @@ const TARGETS = [
     ['de.bmw.infotainment.hmi.hmimediastate.HmiMediaState', ['playerMetadata', 'trackProgress']],
     // 0.13.20 (the user's probe.txt, 1.5.51: Android and USB music played, the item on instance 1 empty): the player's state
     // too, and both on the sources' own instances (MULTI)
-    ['de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', ['currentItemMetadata', 'playerState']],
+    // 0.13.22 (the user: a line from the song's start to its end): the play position too, a value check (probe.txt)
+    ['de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', ['currentItemMetadata', 'playerState', 'currentItemTime']],
     ['de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab', ['currentStationFmDab']],
 ];
 // 0.13.20: the media player has an instance per source (the car's description: 1 the online entertainment, 2 / 3 USB
@@ -87,6 +88,70 @@ function textOf(h) {
         if (pick(be).length) out.push('utf16be: ' + pick(be).join(' / ')); if (pick(le).length) out.push('utf16le: ' + pick(le).join(' / '));
     }
     return out.join('  ·  ').slice(0, 400);
+}
+// 0.13.21 (the user's probe.txt, 1.5.52: Android Auto on instance 41 and USB on 2 sent the songs): the media player's
+// item is [u32 length] then entries [u8 key][u32 length][u32 type][value]; type 2 a string ([u32 length] UTF-16 BE with
+// its BOM, 0-terminated). Keys seen: 3 title, 5 artist, 7 album, 0x11 the cover picture's file (Android Auto
+// /var/cache/projectedmodes/aapd-cover-art-<n>.png, USB /mnt/share/ent/covers/...).
+const ITEM_KEYS = { 3: 'title', 5: 'artist', 7: 'album', 0x11: 'cover' };
+function itemOf(h) {
+    if (typeof h !== 'string' || h.length < 16) return null;
+    const b = Buffer.from(h, 'hex'), out = {}; let i = 4, any = false;
+    while (i + 9 <= b.length) {
+        const k = b[i], ln = b.readUInt32BE(i + 1), typ = b.readUInt32BE(i + 5), v = b.slice(i + 9, i + 9 + ln); i += 9 + ln;
+        if (typ !== 2 || !ITEM_KEYS[k] || v.length < 4) continue;
+        let s = v.slice(4, 4 + v.readUInt32BE(0));
+        if (s[0] === 0xfe && s[1] === 0xff) { s = Buffer.from(s.slice(2)); for (let j = 0; j + 1 < s.length; j += 2) { const x = s[j]; s[j] = s[j + 1]; s[j + 1] = x; } s = s.toString('utf16le'); } else s = s.toString('utf8');
+        out[ITEM_KEYS[k]] = s.replace(/\u0000+$/, '').trim(); any = true;
+    }
+    return any ? out : null;
+}
+// the cover picture's file, read only where the car keeps them: its size, kind and pixel size (PNG / JPEG headers)
+const COVER_DIRS = ['/var/cache/projectedmodes/', '/mnt/share/ent/covers/'];
+function coverOf(p) {
+    if (typeof p !== 'string' || !COVER_DIRS.some((d) => p.indexOf(d) === 0) || p.indexOf('..') >= 0) return 'not read (' + p + ')';
+    let st, b; try { st = fs.statSync(p); const fd = fs.openSync(p, 'r'); b = Buffer.alloc(Math.min(st.size, 65536)); fs.readSync(fd, b, 0, b.length, 0); fs.closeSync(fd); } catch (e) { return p + ': ' + (e.code || 'error'); }
+    let kind = b.slice(0, 8).toString('hex'), wh = '';
+    if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) { kind = 'png'; wh = b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); }
+    else if (b[0] === 0xff && b[1] === 0xd8) { kind = 'jpeg'; for (let i = 2; i + 9 < b.length;) { if (b[i] !== 0xff) break; const m = b[i + 1], n = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { wh = b.readUInt16BE(i + 7) + 'x' + b.readUInt16BE(i + 5) + (m === 0xc2 ? ' progressive' : ''); break; } i += 2 + n; } }
+    return p + ': ' + st.size + ' bytes · ' + kind + (wh ? ' ' + wh : '');
+}
+// 0.13.22 (the user: the music on the HUD, a line under the layout and a layout of its own): the song now for the app:
+// the instance playing (playerState 01), else the one changed last; its title, artist, album, source; the cover picture
+// (PNG) made small here (png.js) and handed over once for each new one (the app says which it has: coverWant)
+const SOURCES = { 1: 'Online', 2: 'USB', 3: 'USB', 33: 'USB', 34: 'USB', 4: 'Bluetooth', 5: 'Bluetooth', 7: 'Music', 10: 'CarPlay', 40: 'OAP', 41: 'Android Auto' };
+const COVER_SIZE = 96, COVER_MAX = 4 * 1024 * 1024, COVER_CHECK_MS = 1000;
+/** The song now from the probe's values, or null. */
+function songOf(values) {
+    let best = null;
+    Object.keys(values || {}).forEach((k) => {
+        const m = /^currentItemMetadata(@(\d+))?$/.exec(k); if (!m) return;
+        const v = values[k], it = v && itemOf(v.hex); if (!it || !(it.title || it.artist)) return;
+        if (it.title === 'Android Auto' && !it.artist) return;   // (Android Auto's own name while nothing plays)
+        const st = values['playerState' + (m[1] || '')], playing = !!(st && st.hex === '01'), at = Math.max(v.at || 0, st && st.at || 0), inst = m[2] ? Number(m[2]) : 1;
+        if (!best || playing > best.playing || playing === best.playing && at > best.at) best = { inst, source: SOURCES[inst] || String(inst), playing, title: it.title || '', artist: it.artist || '', album: it.album || '', cover: it.cover || '', at };
+    });
+    return best;
+}
+class Cover {
+    constructor() { this.seq = 0; this.key = null; this.checkedAt = -Infinity; this.info = { seq: 0 }; this.data = null; }
+    /** The cover file looked at (at most once a second): a new one read, made small, its seq counted up. */
+    update(p, now) {
+        if (!p) { if (this.key !== '') { this.key = ''; this.seq++; this.info = { seq: this.seq }; this.data = null; } return; }
+        if (now - this.checkedAt < COVER_CHECK_MS && this.key && this.key.indexOf(p + '|') === 0) return;
+        this.checkedAt = now; let st = null;
+        if (COVER_DIRS.some((d) => p.indexOf(d) === 0) && p.indexOf('..') < 0) { try { st = fs.statSync(p); } catch (e) {} }
+        const key = p + '|' + (st ? st.size + '|' + st.mtime.getTime() : 'none'); if (key === this.key) return;
+        this.key = key; this.seq++; this.data = null; this.info = { seq: this.seq };
+        if (!st) { this.info.error = 'no file'; return; }
+        if (st.size > COVER_MAX) { this.info.error = 'too large'; return; }
+        try {
+            const b = fs.readFileSync(p);
+            if (b[0] === 0xff && b[1] === 0xd8) { this.info.kind = 'jpeg'; this.info.error = 'jpeg not read yet'; return; }
+            const PNG = require('./png'), img = PNG.decode(b);
+            this.data = PNG.thumb(img, COVER_SIZE).toString('base64'); Object.assign(this.info, { kind: 'png', w: COVER_SIZE, h: COVER_SIZE, from: img.w + 'x' + img.h });
+        } catch (e) { this.info.error = String(e && e.message || e).slice(0, 60); }
+    }
 }
 // the wiper's value at rest (anything else counted as a wipe when it comes, for the app's rain badge)
 const WIPER_REST = '0e';
@@ -161,7 +226,7 @@ function specs(root, inst) {
 /** The probe's state for the app: {on, child, avail: {sid: bool}, values: {field: {n, hex, at}}, missing}. */
 class Probe {
     constructor(root) { this.root = root || ROOT; this.reset(); }
-    reset() { this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; this.media = []; }
+    reset() { this.coverWant = this.coverWant || 0; this.coverArt = this.coverArt || new Cover(); this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; this.media = []; }
     start(now) { const r = specs(this.root, this.inst); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
     /** 0.13.20: the media player's other instances, one redline-someip each: [{inst, specs}] (from this.list, after start). */
     multiSpecs() {
@@ -204,7 +269,14 @@ class Probe {
     }
     /** The source names the car's description gives an instance of the media player. */
     instNames(i) { const r = []; Object.keys(MULTI).forEach((iface) => { const j = describe(iface, this.root), n = j && j.instances; if (n && typeof n === 'object') Object.keys(n).forEach((k) => { if (num(n[k]) === i) r.push(k); }); }); return r.join(', '); }
-    status() { return { on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
+    /** 0.13.22: the song now, its cover's state, and the cover itself while the app does not have this one yet. */
+    music(now) {
+        const s = songOf(this.values); if (!s) return null;
+        this.coverArt.update(s.cover, now || Date.now()); const c = Object.assign({}, this.coverArt.info);
+        if (this.coverArt.data && this.coverWant !== c.seq) c.data = this.coverArt.data;
+        return { inst: s.inst, source: s.source, playing: s.playing, title: s.title, artist: s.artist, album: s.album, at: s.at, cover: c };
+    }
+    status() { return { music: this.music(), on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
     /** probe.txt: why a value comes or not. */
     text(now) {
         const out = ['# Cluster Redline helper · probe (read only) · ' + new Date(now || Date.now()).toISOString() + (this.on ? ' · running since ' + new Date(this.since || 0).toISOString() : ' · not running (QR log collection or the warning recording on starts it)'), ''];
@@ -218,7 +290,13 @@ class Probe {
         if (Object.keys(this.inst).length) out.push('subscribed on another instance: ' + JSON.stringify(this.inst));
         out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
         // 0.13.18: the music fields' changes in order, with the text in them
-        out.push('', '## music changes in order (field, bytes, text)'); this.media.forEach((m) => out.push(new Date(m.at).toISOString().slice(11, 19) + ' ' + m.field + ' ' + m.hex + (textOf(m.hex) ? '\n    ' + textOf(m.hex) : '')));
+        // 0.13.21: the media player's items read (title, artist, album, cover), and each cover file's kind and size
+        const covers = {};
+        out.push('', '## music changes in order (field, bytes, text)'); this.media.forEach((m) => { const it = /^currentItemMetadata/.test(m.field) ? itemOf(m.hex) : null; if (it && it.cover) covers[it.cover] = true;
+            out.push(new Date(m.at).toISOString().slice(11, 19) + ' ' + m.field + ' ' + m.hex + (it ? '\n    item: ' + JSON.stringify(it) : textOf(m.hex) ? '\n    ' + textOf(m.hex) : '')); });
+        out.push('', '## cover pictures (as the probe.txt is made)'); Object.keys(covers).forEach((c) => out.push(coverOf(c)));
+        // 0.13.22: the song the app shows now and its cover as handed over
+        { const m = this.music(now); if (m) { delete m.cover.data; out.push('song now: ' + JSON.stringify(m)); } else out.push('song now: none'); }
         out.push('', '## redline-someip lines'); this.lines.forEach((l) => out.push(l));
         out.push('', '## the descriptions on the car');
         // 0.13.17: each folder a target's fields were found in, once
@@ -226,4 +304,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

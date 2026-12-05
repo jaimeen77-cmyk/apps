@@ -429,6 +429,8 @@ function scaled(r, k, ox, oy, ky) {
         // the G-force meter's Car picture (car-meter.js): frame f in the box x, y, w x h
         // room an element keeps without drawing in it (measured by redline-hud.js bounds only)
         reserve: (x, y, w, h) => { if (typeof r.reserve === 'function') r.reserve(X(x), Y(y), w * k, h * ky); },
+        // (1.5.53) the Music layout's cover picture (music-draw.js)
+        cover: (img, x, y, w, h) => (typeof r.cover === 'function' ? r.cover(img, X(x), Y(y), w * k, h * ky) : require('./music-draw').cover(r, img, X(x), Y(y), w * k, h * ky)),
         picture: (f, x, y, w, h) => (typeof r.picture === 'function' ? r.picture(f, X(x), Y(y), w * k, h * ky) : require('./car-meter').draw(r, f, X(x), Y(y), w * k, h * ky)),
     };
 }
