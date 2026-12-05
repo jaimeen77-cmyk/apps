@@ -2,6 +2,22 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.40 (Fuel economy check: what the car sends for the coming fuel economy gauge)
+
+- **Fuel economy check** (the user's fuel economy gauge picture: a km/L bar with the average and a battery segment lit
+  when the foot is off): before the gauge is drawn, what the car sends for it. **Basic settings → QR log collection →
+  Fuel economy check** (off by default, read only while on, off again at each app start as the Position check).
+  For each field it shows how many came, how often they changed, how old the last is and its raw members:
+  ResetLogic `currentConsumption`, `averageConsumption`, `statusCoastingIgr`; Efficiencytainment
+  `statusPowerRelativRecuperation`; Efficiencytainment2 `statusPowerRelativHybrid` (PHEV); AcceleratorPedal
+  `AngleAcceleratorPedal`; CDS2 `statusInjectionVolume` (`economy-check.js`). Nothing is drawn on the displays yet.
+- **Install**: the fields this unit's catalog has with a valid getter or notifier are added to the manifest read only
+  (`economy-config.js`, called by `tools/store-build.js` as the Position check's candidates; `economy-candidates.json`
+  goes with the package). An interface the app already has keeps its entries; nothing is ever set. The fields are in
+  the G30's service list (`tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02/services.txt`); which ones the
+  app's uid is given is what the check shows.
+- Guides (KO/EN): the QR log collection table. Test: `economy-check.test.js`.
+
 ## HUD RED LINE PRO 1.5.39 (Classic dial and Tyres & trip on the HUD; Classic dial's text readouts next to the clock)
 
 - **Classic dial and Tyres & trip can be chosen on the HUD** (the user; they were cluster only): drawn as on the cluster,

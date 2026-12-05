@@ -1,0 +1,57 @@
+'use strict';
+// 1.5.40 Fuel economy check: the install adds the consumption, coasting, recuperation and accelerator pedal fields this
+// unit's catalog has (economy-config.js), read only; economy-check.js reads them only while the check is on and shows
+// each one's raw members. Optional: node economy-check.test.js <built package dir> (the screen).
+const assert=require('assert'),path=require('path');
+const EC=require('../../apps/cluster_redline/economy-check'),CFG=require('../../apps/cluster_redline/economy-config');
+const RL='de.bmw.infotainment.resetlogic.ResetLogic',EFF='de.bmw.infotainment.drivingexcitement.Efficiencytainment',PEDAL='de.bmw.powertrain.AcceleratorPedal',CDS2='de.bmw.infotainment.vehicle.CDS2';
+// a catalog: ResetLogic with three fields (one without ids), recuperation notified only, the pedal on instance 'Inst1'
+const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1':1}},
+ interfaces:{[RL]:{fields:{currentConsumption:{getter:{id:1},notifier:{id:32769}},averageConsumption:{getter:{id:2}},statusCoastingIgr:{}}},
+  [EFF]:{fields:{statusPowerRelativRecuperation:{notifier:{id:32770}}}},
+  [PEDAL]:{fields:{AngleAcceleratorPedal:{getter:{id:3},notifier:{id:32771}}}},
+  [CDS2]:{fields:{statusInjectionVolume:{getter:{id:4},notifier:{id:32772}}}}}};
+(async()=>{
+ // the install: read-only entries for what the unit has; the app's own CDS2 entry untouched
+ const manifest={proxies:{[CDS2]:{instances:'1',attributes:{statusInjectionVolume:'rs',statusLateralAccelerationMassCenter:'rs'}}}};
+ const list=CFG.filterEconomy(manifest,cat);
+ assert.deepStrictEqual(list.map((c)=>c.id),['current','average','recup','pedal','injection'],'no coasting (no ids), no PHEV field (not in the catalog)');
+ assert.deepStrictEqual(manifest.proxies[RL],{instances:'1',attributes:{currentConsumption:'rs',averageConsumption:'r'}});
+ assert.deepStrictEqual(manifest.proxies[EFF],{instances:'1',attributes:{statusPowerRelativRecuperation:'s'}});
+ assert.deepStrictEqual(manifest.proxies[PEDAL],{instances:'Inst1',attributes:{AngleAcceleratorPedal:'rs'}});
+ assert.deepStrictEqual(manifest.proxies[CDS2],{instances:'1',attributes:{statusInjectionVolume:'rs',statusLateralAccelerationMassCenter:'rs'}},'our other inputs untouched');
+ assert.strictEqual(list.find((c)=>c.id==='pedal').inst,'Inst1');
+ assert.deepStrictEqual(CFG.filterEconomy({},{}),[],'no catalog: nothing');
+ // nothing is ever set
+ Object.values(manifest.proxies).forEach((p)=>Object.values(p.attributes||{}).forEach((m)=>assert(/^r?s?$/.test(m),m)));
+ // the raw members, flattened
+ assert.deepStrictEqual(EC.flat({a:{b:3,c:[{d:true}]},e:'X'}),[['a.b',3],['a.c[0].d',1],['e','X']]);
+ // reading: one watch per interface and instance, only while on; values counted, changes counted, polled when it can
+ {let t=0;const watched=[],subs=[];const signals={watch:(iface,inst,handlers)=>{const s={available:true,shutdown(){s.down=true;},proxy:{getValue:(n)=>Promise.resolve({value:7})}};watched.push([iface,inst,Object.keys(handlers),handlers]);subs.push(s);return Promise.resolve(s);}};
+  const e=new EC.EconomyCheck(signals,{info(){},warn(){}},()=>t,list);
+  assert.strictEqual(e.status(0).candidates.find((c)=>c.id==='coasting').error,'not in this car\'s catalog');
+  e.sync(false);assert.strictEqual(watched.length,0,'off: nothing read');
+  e.sync(true);await new Promise((r)=>setImmediate(r));
+  assert.deepStrictEqual(watched.map((w)=>[w[0].split('.').pop(),w[1],w[2]]),[['ResetLogic','1',['currentConsumption','averageConsumption']],['Efficiencytainment','1',['statusPowerRelativRecuperation']],['AcceleratorPedal','Inst1',['AngleAcceleratorPedal']],['CDS2','1',['statusInjectionVolume']]]);
+  const h=watched[0][3];t=1000;h.currentConsumption({consumptionCurrent:183,unit:'KM_L'});t=1100;h.currentConsumption({consumptionCurrent:184,unit:'KM_L'});
+  t=1300;h.currentConsumption({consumptionCurrent:990,unit:'KM_L'});
+  let st=e.status(1400),c=st.candidates.find((x)=>x.id==='current');
+  assert.strictEqual(c.received,2,'200 ms between looks');assert.strictEqual(c.changes,1);assert.deepStrictEqual(c.values,['consumptionCurrent 990','unit KM_L']);assert(c.fresh);
+  assert(!e.status(7000).candidates.find((x)=>x.id==='current').fresh,'stale after 5 s');
+  e.sync(false);assert(subs.every((s)=>s.down),'all let go');
+  st=e.status(8000);assert.strictEqual(st.on,false);}
+ // a refused interface shows its error
+ {const e=new EC.EconomyCheck({watch:()=>Promise.resolve({error:'not allowed',shutdown(){}})},null,()=>0,list);e.sync(true);await new Promise((r)=>setImmediate(r));
+  assert.strictEqual(e.status(0).candidates[0].error,'not allowed');e.sync(false);}
+ // the screen, from the built package: QR log collection -> Fuel economy check
+ if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(dir+'/settings-ui'),{Canvas}=require(dir+'/kit/canvas'),sp=require(dir+'/kit/app-spec.json');
+  const v={};sp.settings.forEach((s)=>v[s.key]=s.default);const page=new SettingsPage({schema:sp.settings,get:(k)=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');
+  page.selectTab(0);page.open='qrLogs';const texts=[],t0=Canvas.prototype.text;Canvas.prototype.text=function(s){texts.push(String(s));return t0.apply(this,arguments);};
+  try{page.draw(new Canvas(1600,520),null,{});const b=page.layoutActions.find((x)=>x.id==='economy');assert(b,'the Fuel economy check button');b.act();assert.strictEqual(page.open,'economy');
+   page.draw(new Canvas(1600,520),null,{});page.layoutActions.find((x)=>x.id==='economy-on').act();assert.strictEqual(v.economyCheck,'on');
+   const e=new EC.EconomyCheck(null,null,()=>0,list);e.value(e.cands[0],{consumptionCurrent:183},100);
+   texts.length=0;page.draw(new Canvas(1600,520),null,{economyCheck:Object.assign(e.status(200),{on:true}),driving:{kmh:72}});
+   assert(texts.some((x)=>/consumptionCurrent 183/.test(x)),'the raw value shown');assert(texts.some((x)=>/72 km\/h/.test(x)),'the speed shown');
+   page.back();assert.strictEqual(page.open,'qrLogs');}finally{Canvas.prototype.text=t0;}}
+ console.log('PASS: fuel economy check: install entries read only, read only while on, raw members, the screen');
+})().catch((e)=>{console.error(e);process.exit(1);});
