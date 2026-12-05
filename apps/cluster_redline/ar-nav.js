@@ -132,7 +132,9 @@ const phaseAt = (now) => Math.floor(now / PHASE_MS) % PHASES;
 /** A painter for the render cache: {W, H, draw(v) -> Canvas}. */
 function painter(w, h) {
     const { Canvas } = require('./kit/canvas');
-    return { W: w, H: h, draw: (v) => { const cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paint(cv, v, w, h, v.phase || 0); } };
+    // (1.5.61, the user's probe-3: ar-nav.js made 60-110 MB of canvases every 30 s, a new 480 x 200 one at each step of
+    // the flow) into(): drawn on the render cache's own cleared picture, nothing allocated
+    return { W: w, H: h, into: (cv, v) => paint(cv, v, w, h, v.phase || 0), draw: (v) => { const cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paint(cv, v, w, h, v.phase || 0); } };
 }
 /** Where the arrow goes on the HUD (800 x 480): under the layout, in the middle, as in the mockup. */
 function rect() { return { x: 160, y: 226, w: W, h: H }; }

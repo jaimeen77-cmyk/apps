@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.61
+
+- **AR navigation: no new canvas at each step of the flow** (the user's probe-3: `ar-nav.js` made 60-110 MB of
+  canvases every 30 s, CPU 50-100 %): the arrow is drawn on the render cache's own picture (`into`), nothing allocated.
+- Lead-car helper 0.13.25: probe.txt shows the AR log (ar.log): its subscriptions, the values received, the lines
+  written, and why not.
+
 ## HUD Redline 1.5.60
 
 - **ar.log, written as root** (lead-car helper 0.13.24; the user: "leave the log with root rights"): while the AR turn

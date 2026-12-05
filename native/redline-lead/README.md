@@ -72,6 +72,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
 - 0.13.14: economy.log on the QR log page (app 1.5.41, the Fuel economy check's values, one line a second while it is on);
 - 0.13.15: the probe reads the wipers (Wiper.wiper, each wipe counted, for the app's HUD rain badge) and the trip computer's bcDataAll (app 1.5.42);
+- 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written; app 1.5.61);
 - 0.13.24: ar.log on the QR log page (app 1.5.60, the AR turn check): written by the helper as root in the app's data folder, a line a second while the app asks: the app's guidance, arrow, yaw rate, wheel angle and heading, and the car's SteeringAngle and yaw rate raw, the map-matched location (Positioning.currentLocation, instance 128) and the projected guidance's current road when they change, with the text found in them (ar-log.js);
 - 0.13.23: USB song covers (JPEG) read too (jpeg.js, baseline), and the song's time (currentItemTime: position and length in ms) for the Music layout's line (app 1.5.55); the music services no longer written to probe.txt (MUSIC_LOG).
 - 0.13.22: the song now for the app's Music layout and line (probe.js songOf, the playing source first), its PNG cover made small (png.js) and sent once for each new one (the app's coverSeq).

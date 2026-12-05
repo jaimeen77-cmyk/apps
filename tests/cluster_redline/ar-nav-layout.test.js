@@ -76,6 +76,9 @@ if (process.argv[2]) {
     assert(deepPx(near) > 400 && deepPx(near) > deepPx(on) * 4, 'the turn close: deep blue ' + deepPx(near) + ' (at 100 m ' + deepPx(on) + ')');
     assert(blue(on, 300) > 400, 'the AR arrowheads drawn under the layout: ' + blue(on, 300)); assert(blue(off, 300) < 50, 'not with another layout: ' + blue(off, 300));
     assert(HUD.arView(st('rl-arnav', ar)).v.side === -1 && HUD.arView(st('rl-standard', ar)) === null);
+    // (1.5.61, probe-3) drawn into the cache's own picture: the same pixels, no canvas made
+    { const { Canvas } = require(js + '/kit/canvas'), AR = require(js + '/ar-nav'), p = AR.painter(AR.W, AR.H), v = Object.assign({ color: '#37c6ff' }, A.SAMPLE), c = new Canvas(AR.W, AR.H); c.clear([0, 0, 0, 0]);
+      assert.strictEqual(typeof p.into, 'function'); p.into(c, v); assert(Buffer.from(c.d).equals(Buffer.from(p.draw(v).d)), 'into = draw'); }
     const k1 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 1 })), 'hud'), k2 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 2 })), 'hud');
     assert.notStrictEqual(k1, k2, 'the streaks move: the frame changes');
     assert(HUD.arView(st('rl-arnav', null)).v.side === 0, 'no view yet: straight');
