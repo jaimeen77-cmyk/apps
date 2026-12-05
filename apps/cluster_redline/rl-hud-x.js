@@ -692,7 +692,7 @@ function drawFuel(cv,f,h){
 function drawMusic(cv,f,h){
  const m=f.music,d=f.d,MD=require('./music-draw');
  if(want(f,'gauge')){const x=250,y=70,s=250,tx=x+s+36,tw=1080-tx;
-  if(cv.reserve)cv.reserve(x,y,1080-x,s+(m&&m.time&&m.time.dur>0?64:0));
+  if(cv.reserve)cv.reserve(x,y,1080-x,s+(m&&m.time&&m.time.dur>0?76:0));
   if(!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s))){cv.fillRect(x,y,s,s,[38,40,46,255]);
    const n=s*0.36,cx=x+s/2-n*0.15,cy=y+s/2+n*0.45;cv.circle(cx,cy,n*0.3,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.14,n*1.2,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.6,n*0.16,ECO.dim);}
   if(m&&(m.title||m.artist)){const o={font:'bold',literal:true};
@@ -711,8 +711,8 @@ function drawMusic(cv,f,h){
    tl.forEach((t,i)=>cv.text(t,tx,top+i*step,z,m.playing?C.text:ECO.dim,o));
    const ay=top+(tl.length-1)*step+az*1.3;cv.text(MD.fit(cv,m.artist,az,tw,o),tx,ay,az,ECO.dim,o);
    if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,[230,40,40,255],o);
-   if(tm){const ts=40,by=y+s+36,l0=MD.clock(tm.pos),l1=MD.clock(tm.dur),w0=(cv.textWidth?cv.textWidth('00:00',ts,{font:'bold'}):ts*2.6)+18,bx=x+w0,bw=1080-w0-bx,k=Math.max(0,Math.min(1,tm.pos/tm.dur));
-    cv.text(l0,x,by+ts*0.36,ts,ECO.dim,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,ECO.dim,{font:'bold',align:'right'});
+   if(tm){const ts=56,by=y+s+44,l0=MD.clock(tm.pos),l1=MD.clock(tm.dur),w0=(cv.textWidth?cv.textWidth('00:00',ts,{font:'bold'}):ts*2.6)+18,bx=x+w0,bw=1080-w0-bx,k=Math.max(0,Math.min(1,tm.pos/tm.dur));
+    const tc=m.playing?[225,225,225,255]:ECO.dim;cv.text(l0,x,by+ts*0.36,ts,tc,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,tc,{font:'bold',align:'right'});
     if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,m.playing?[230,40,40,255]:ECO.dim);cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
   else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
