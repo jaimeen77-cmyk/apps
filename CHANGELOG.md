@@ -4,6 +4,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 ## HUD Redline 1.5.60
 
+- **ar.log, written as root** (lead-car helper 0.13.24; the user: "leave the log with root rights"): while the AR turn
+  check is on, the helper writes ar.log in the app's data folder, a line a second: the app's guidance, arrow, yaw rate,
+  wheel angle, heading and speed (no position), and as root the car's SteeringAngle and yaw rate raw, the map-matched
+  location (Positioning.currentLocation) and the projected guidance's current road when they change, with the text
+  found in them (is the road name there?). On the QR log collection page; the check screen shows the wheel angle and
+  how many lines are written.
 - **AR navigation HUD layout** (HUD design -> Redline app layouts; the user, docs/NAV-AR-TURN-PLAN.ko.md): the speed
   and the gear on top (no rpm bar), and under them five arrowheads in the navigation's own colour (pale, with a rim)
   flowing along the path in a light perspective. The guidance itself is not in the layout: the stock navigation

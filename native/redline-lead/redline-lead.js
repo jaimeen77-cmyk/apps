@@ -41,7 +41,8 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.23', { Share } = require('./share'), { Probe } = require('./probe');
+// 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
+const VERSION = '0.13.24', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -283,6 +284,27 @@ function syncProbe(on) {
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
     const m = multiChildren; multiChildren = []; m.forEach(endChild);
 }
+// 0.13.24: the AR log (ar-log.js), one more redline-someip while the app's AR turn check asks ({ar: {...}}, every
+// second; 5 s without it ends it), a line of ar.log a second in the app's (checked) data folder
+const arLog = new (require('./ar-log').ArLog)(process.env.REDLINE_OAP_ROOT);
+let arChild = null;
+function syncAr(ar, c) {
+    const now = Date.now();
+    if (ar) {
+        const dir = require('./share').folderOf(c);
+        if (!arLog.ask(ar, dir, now)) return;
+        let list = []; try { list = arLog.start(); } catch (e) { arLog.child = 'error'; return; }
+        if (!list.length) { arLog.child = 'none'; return; }
+        try { arChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { arLog.child = 'error'; return; }
+        const k = arChild; arLog.child = 'starting';
+        lines(k, () => arChild === k, (l) => arLog.line(l, Date.now()));
+        k.on('error', () => { arLog.child = 'error'; }); k.on('exit', () => { if (arChild === k) { arChild = null; arLog.child = 'exited'; } });
+        log('ar log started: ' + list.join(' '));
+        return;
+    }
+    if (!arLog.on) return;
+    const k = arChild; arChild = null; arLog.reset(); endChild(k);
+}
 // probe.txt for the QR page: the running probe's, else the last one's
 // 0.13.14: economy.log on the QR log page (share.js; app 1.5.41)
 // 0.13.15: the wipers (Wiper.wiper, its wipes counted) and the trip computer's bcDataAll read by the probe (probe.js; app 1.5.42)
@@ -387,7 +409,7 @@ function startChild() {
     log('redline-someip started');
 }
 function stopChild() { if (!child) return; try { child.stdin.end(); } catch (e) {} const c = child; setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
-function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: probe.on ? probe.status() : undefined }) + '\n'; }
+function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: probe.on ? probe.status() : undefined, ar: arLog.on ? arLog.status() : undefined }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
@@ -396,6 +418,7 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.pdc === 'boolean') syncPdc(c.pdc);
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
+    if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);
     // 0.13.22: the cover picture the app has (probe.js music: sent again only for a new one)
     if (typeof c.coverSeq === 'number') probe.coverWant = c.coverSeq;
     if (typeof c.explore === 'boolean' && c.explore !== exploreWanted) { exploreWanted = c.explore;
@@ -414,8 +437,10 @@ function serve() {
         s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); } }, IDLE_STOP_MS); });
     });
     server.listen(SOCK, () => { try { fs.chmodSync(SOCK, 0o666); } catch (e) {} log('listening ' + SOCK); });
+    // 0.13.24: a line of ar.log a second while the app asks, and the log stopped 5 s after it no longer does
+    setInterval(() => { const now = Date.now(); if (!arLog.on) return; if (!arLog.wanted(now)) syncAr(null); else arLog.write(now); }, 1000);
     setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();

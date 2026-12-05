@@ -235,7 +235,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 
 ## 5. 다음 할 일 (우선순위)
 
-- **길안내 AR 길안내 HUD 레이아웃** (2026-12-05, 사용자 요청·시안 확정): 계획·시안·결정은 **`docs/NAV-AR-TURN-PLAN.ko.md`**. 1.5.60에 값 확인 버전(NAV 탭 → AR 회전 값 확인)과 레이아웃 `rl-arnav`(`ar-nav.js`, 화살촉 5개, 테스트 `tests/cluster_redline/ar-nav-layout.test.js`)을 넣었습니다. 다음: 차에서 요(yaw) 부호·회전 직선화가 맞는지 값 확인 결과로 확인.
+- **길안내 AR 길안내 HUD 레이아웃** (2026-12-05, 사용자 요청·시안 확정): 계획·시안·결정은 **`docs/NAV-AR-TURN-PLAN.ko.md`**. 1.5.60에 값 확인 버전(NAV 탭 → AR 회전 값 확인)과 레이아웃 `rl-arnav`(`ar-nav.js`, 화살촉 5개, 테스트 `tests/cluster_redline/ar-nav-layout.test.js`)을 넣었습니다. 다음: 사용자가 보낼 **ar.log**(도우미 0.13.24, 루트로 기록)로 핸들 부호, 요 부호, 회전 직선화, 현재 도로명(`currentLocation`/`currentRoad` 안 글자)을 확인.
 
 0. **HUD 연비 게이지 레이아웃** (2026-12-05, 사용자 요청·시안 결정):
    - 사용자가 보낸 BMW 연비 게이지 그림대로 **HUD 레이아웃**으로 넣습니다. 계기판은 이번에 하지 않습니다.

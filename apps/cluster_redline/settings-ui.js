@@ -1101,12 +1101,15 @@ class SettingsPage{
   cv.text(tr('AR turn check'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('arTurnCheck',o[0]),cfg.arTurnCheck===o[0],'arturn-'+o[0]));
   cv.text(tr('For the AR navigation layout: what the car sends at a turn. Nothing shows on the HUD.'),640,172,19,'#c1cddd',{literal:true});
-  cv.text(tr('Turn it on, follow a route through a left and a right turn, then send a photo of this screen.'),640,200,17,'#91a1b6',{literal:true});
+  cv.text(tr('Turn it on, drive a left and a right turn (with and without guidance), then download ar.log on QR log collection.'),640,200,17,'#91a1b6',{literal:true});
   if(!a)cv.text(tr('waiting for the background app'),100,262,22,'#91a1b6',{literal:true});
   else if(cfg.arTurnCheck!=='on')cv.text(tr('Off: nothing is read'),100,262,24,'#91a1b6',{literal:true});
   else{
    const now=(a.maneuver?a.maneuver+' · '+f(a.m)+' m':tr('no turn guided'))+(a.turnedNow!==null?' · '+tr('turned')+' '+a.turnedNow+'°':'')+' · '+tr('yaw')+' '+(a.yaw===null?(a.yawSeen?tr('stale'):tr('not received')):a.yaw+'°/s')+' · '+tr('heading')+' '+(a.heading===null?'-':a.heading+'°')+(a.waiting?' · '+tr('measuring')+' '+a.waiting:'');
    cv.text(now,100,262,24,a.yaw!==null?'#5ee08f':'#ffad45',{literal:true});
+   // (1.5.60, helper 0.13.24) the wheel angle, and ar.log as the helper writes it (root)
+   const lg=a.log,logText=lg==='no_helper'?tr('helper not connected'):lg==='old_helper'?tr('helper 0.13.24 needed'):lg&&typeof lg==='object'?(lg.error?lg.error:f(lg.lines)+' '+tr('lines'))+' · '+f(lg.child):'-';
+   cv.text(tr('steering')+' '+(a.steer===null||a.steer===undefined?'-':a.steer+'°')+'  ·  '+tr('ar.log (helper, root)')+' '+logText,1500,232,18,lg&&typeof lg==='object'&&!lg.error?'#5ee08f':'#91a1b6',{align:'right',literal:true});
    if(!a.records.length)cv.text(tr('No turn yet: a turn is written 12 s after the guidance moves on.'),100,300,18,'#91a1b6',{literal:true});
    a.records.slice(0,6).forEach((r,i)=>{let line=r.maneuver+' · '+f(r.fromM)+'→'+f(r.lastM)+' m · '+tr('changes')+' '+r.changes+(r.every!==null?' ('+r.every+' s)':'')+' · '+tr('yaw')+' '+f(r.yaw)+'° ('+tr('at the switch')+' '+f(r.yawAtEnd)+'°, '+tr('peak')+' '+f(r.peak)+'°/s) · GPS '+f(r.gps)+'°';
     let size=18;while(size>13&&cv.textWidth(line,size,{literal:true})>1440)size--;

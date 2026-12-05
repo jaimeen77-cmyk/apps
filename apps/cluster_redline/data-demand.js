@@ -34,7 +34,7 @@ function demand(base,mode){
  // for it after them, so it came only while a face showed the outside temperature)
  if(enabled&&cfg.hudWeather&&cfg.hudWeather!=='off')aux.add('outside');
  // (1.5.60) the AR turn check: the yaw rate, and the guidance as for the HUD arrow (ar-turn-check.js)
- const arCheck=enabled&&cfg.arTurnCheck==='on';if(arCheck)aux.add('yaw');
+ const arCheck=enabled&&cfg.arTurnCheck==='on';if(arCheck){aux.add('yaw');aux.add('steer');}
  SOURCES.forEach(s=>{if(Object.keys(s.members).some(k=>aux.has(auxOf(k))))add(s.iface,s.field);});
  // Cluster yields to route guidance: watch the guidance state while the cluster face is shown.
  const yieldNav=enabled&&cfg.clusterYieldGuidance!=='off'&&faces.includes('cluster');

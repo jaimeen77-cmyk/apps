@@ -1,7 +1,7 @@
 {
   "id": "redline-lead",
   "kind": "tool",
-  "version": "0.13.23",
+  "version": "0.13.24",
   "title": "Cluster Redline lead-car helper",
   "description": "The car ahead, the road users and the lane lines for Cluster Redline's HUD, from the front camera's objects and lane boundaries and the radar, and the weather recognition and park distance raw for the QR log (read only, root: apps are not allowed these services)",
   "mguHmi": [
@@ -29,6 +29,10 @@
     },
     {
       "path": "probe.js",
+      "mode": "0644"
+    },
+    {
+      "path": "ar-log.js",
       "mode": "0644"
     },
     {
