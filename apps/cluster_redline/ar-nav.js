@@ -138,7 +138,7 @@ function along(parts, s) {
 }
 // (the user) not one ribbon but swept-back arrowheads one after another, flowing on towards the turn: five (COUNT),
 // moved a PHASES-th of a unit at each phase; the far one fades out as the next fades in.
-const PHASES = 16, PHASE_MS = 50, COUNT = 5;   // (1.5.63, the user: "the arrow looks laggy") the flow in 50 ms steps, the same speed
+const PHASES = 8, PHASE_MS = 100, COUNT = 5;
 // one arrowhead: along the path u, across it v; the tip at u 0.55, the wing tips at u -0.5, the notch at -0.05
 const DART = [[0.55, 0], [-0.5, -0.6], [-0.05, 0], [-0.5, 0.6]];
 const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
@@ -179,25 +179,11 @@ function paint(cv, v, w, h, phase) {
 }
 const phaseAt = (now) => Math.floor(now / PHASE_MS) % PHASES;
 /** A painter for the render cache: {W, H, draw(v) -> Canvas}. */
-// (1.5.63, the user: "more memory for no lag") the 16 steps of the flow for the arrow as it is now, each drawn once and
-// then copied: PHASES pictures of w x h kept (300 x 200 at 100 %: 3.8 MB, made once and reused, never more), drawn
-// again only when the arrow's shape, colour, name or size changes
-const FRAMES = { w: 0, h: 0, key: null, list: [], done: [] };
-function framed(cv, v, w, h) {
-    if (!cv || cv.w !== w || cv.h !== h || !cv.d) return paint(cv, v, w, h, v.phase || 0);
-    const { Canvas } = require('./kit/canvas'), F = FRAMES, ph = ((v.phase || 0) % PHASES + PHASES) % PHASES;
-    if (F.w !== w || F.h !== h) { F.w = w; F.h = h; F.list = []; F.done = []; F.key = null; }
-    const key = [v.side, v.turn, v.pre, v.free, v.color, v.place].join('|');
-    if (F.key !== key) { F.key = key; F.done = []; }
-    let f = F.list[ph]; if (!f) f = F.list[ph] = new Canvas(w, h);
-    if (!F.done[ph]) { f.clear([0, 0, 0, 0]); paint(f, v, w, h, ph); F.done[ph] = true; }
-    cv.d.set(f.d); return cv;
-}
 function painter(w, h) {
     const { Canvas } = require('./kit/canvas');
     // (1.5.61, the user's probe-3: ar-nav.js made 60-110 MB of canvases every 30 s, a new 480 x 200 one at each step of
     // the flow) into(): drawn on the render cache's own cleared picture, nothing allocated
-    return { W: w, H: h, into: (cv, v) => framed(cv, v, w, h), draw: (v) => { const cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paint(cv, v, w, h, v.phase || 0); } };
+    return { W: w, H: h, into: (cv, v) => paint(cv, v, w, h, v.phase || 0), draw: (v) => { const cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paint(cv, v, w, h, v.phase || 0); } };
 }
 /** Where the arrow goes on the HUD (800 x 480): its own place and size (HUD position / size: AR navigation). */
 function rect(c) { return require('./display-config').arNavRect(c || {}); }
@@ -210,5 +196,5 @@ function view(state) {
     const v = { side: a.side, turn: a.turn, pre: a.pre, free: a.free ? 1 : 0, phase: a.phase || 0, color: require('./display-config').NAV_COLORS[c.navColor] || null, place };
     return { v, r, key: [v.side, v.turn, v.pre, v.free, v.phase, v.color, v.place, r.iw || r.w, r.ih || r.h, r.x, r.y, r.w, r.h] };
 }
-const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 4 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
+const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 2 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
 module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, wheelOf, metres, preOf, path, along, paint, painter, rect, phaseAt, depth, colours, SAMPLE, NEAR_M, PRE_FULL, PRE_U, PRE_U_MIN, DONE_MS, W, H };
