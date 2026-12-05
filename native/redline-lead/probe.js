@@ -56,15 +56,23 @@ const TARGETS = [
     // 0.13.18 (app 1.5.50, the user: the music on the HUD): what is playing, as the car's own screens show it: the HMI's
     // media state (any source), the media player's item, the radio station; each change kept in order for probe.txt
     ['de.bmw.infotainment.hmi.hmimediastate.HmiMediaState', ['playerMetadata', 'trackProgress']],
-    ['de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', ['currentItemMetadata']],
+    // 0.13.20 (the user's probe.txt, 1.5.51: Android and USB music played, the item on instance 1 empty): the player's state
+    // too, and both on the sources' own instances (MULTI)
+    ['de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', ['currentItemMetadata', 'playerState']],
     ['de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab', ['currentStationFmDab']],
 ];
+// 0.13.20: the media player has an instance per source (the car's description: 1 the online entertainment, 2 / 3 USB
+// front, 4 / 5 Bluetooth, 7 the music collection, 10 CarPlay, 33 / 34 USB single, 40 the OAP media, 41 Android Auto),
+// and redline-someip's event lines do not say the instance: one more redline-someip for each of them, its lines kept as
+// field@instance
+const MULTI = { 'de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer': [2, 3, 4, 5, 7, 10, 33, 34, 40, 41] };
 // 0.13.19 (the user: the QR page gave "null" on 0.13.18): letters by their ranges, not \\p{L}, which the car's Node 8
 // cannot parse (the helper stopped at its start): Latin, Greek / Cyrillic, Hangul, kana, CJK
 const L = 'A-Za-z\\u00c0-\\u024f\\u0370-\\u04ff\\u1100-\\u11ff\\u3040-\\u30ff\\u3130-\\u318f\\u4e00-\\u9fff\\uac00-\\ud7a3';
 const WORDS = new RegExp('^[' + L + '0-9 \\-\'.,&()!?:]+$'), LETTERS2 = new RegExp('[' + L + ']{2}');
 // 0.13.18: the music fields, each change kept (at most MEDIA_MAX) with the text found in it, for probe.txt
-const MEDIA = ['playerMetadata', 'trackProgress', 'currentItemMetadata', 'currentStationFmDab'], MEDIA_MAX = 60;
+// 0.13.20: the player's state too, and more changes kept (one per instance and source)
+const MEDIA = ['playerMetadata', 'trackProgress', 'currentItemMetadata', 'playerState', 'currentStationFmDab'], MEDIA_MAX = 200;
 /** The readable text in a value's bytes: UTF-8 runs, and UTF-16 (BE / LE) when every other byte is 0. */
 function textOf(h) {
     if (typeof h !== 'string' || !h) return '';
@@ -83,7 +91,7 @@ function textOf(h) {
 // the wiper's value at rest (anything else counted as a wipe when it comes, for the app's rain badge)
 const WIPER_REST = '0e';
 // 0.13.15: fields longer than MAX_BYTES kept whole up to their own size (bcDataAll: a list of the trip computer's resets)
-const LONG = { playerMetadata: 1024, currentItemMetadata: 1024, currentStationFmDab: 512, trackProgress: 64, bcDataAll: 512, consumptionHistoryFull: 512, dataRangeCalculation: 256, dataRangeDisplay: 256, Range: 256, DataPowerTrain2: 256, InformationVehicleDrive: 256 };
+const LONG = { playerState: 64, playerMetadata: 1024, currentItemMetadata: 1024, currentStationFmDab: 512, trackProgress: 64, bcDataAll: 512, consumptionHistoryFull: 512, dataRangeCalculation: 256, dataRangeDisplay: 256, Range: 256, DataPowerTrain2: 256, InformationVehicleDrive: 256 };
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);
 const ANY = 0xffff, LOG_MAX = 120, DESC_MAX = 12000;
@@ -155,6 +163,13 @@ class Probe {
     constructor(root) { this.root = root || ROOT; this.reset(); }
     reset() { this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; this.media = []; }
     start(now) { const r = specs(this.root, this.inst); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
+    /** 0.13.20: the media player's other instances, one redline-someip each: [{inst, specs}] (from this.list, after start). */
+    multiSpecs() {
+        const out = [];
+        Object.keys(MULTI).forEach((iface) => { const own = this.list.filter((s) => s.iface === iface); if (!own.length) return;
+            MULTI[iface].forEach((i) => { if (own.some((s) => s.inst === i)) return; out.push({ inst: i, specs: own.map((s) => [hex(s.sid), i, s.major, s.group, hex(s.event), 'f'].join(':')) }); }); });
+        return out;
+    }
     /** The second redline-someip's specs: each service on any instance (only its availability lines are read). */
     discoverSpecs() { const by = {}; this.list.forEach((s) => { if (!by[s.sid]) by[s.sid] = [hex(s.sid), ANY, s.major, s.group, hex(s.event), 'f'].join(':'); }); return Object.keys(by).map((k) => by[k]); }
     note(l, now) { if (this.lines.length < LOG_MAX) this.lines.push(new Date(now || Date.now()).toISOString().slice(11, 19) + ' ' + l.slice(0, 160)); }
@@ -168,28 +183,36 @@ class Probe {
         this.inst[p[1]] = inst; return p[1];
     }
     /** One line from redline-someip: 'ok', 'av <sid> <inst> <0|1>', 'error ...', 'ev <sid> <event> <hex>'. Returns true on a new value. */
-    line(l, now) {
+    line(l, now, inst) {
         const p = l.split(' ');
-        if (p[0] !== 'ev') this.note(l, now);
+        if (p[0] !== 'ev') this.note(inst ? 'i' + inst + ': ' + l : l, now);
+        // 0.13.20: a line of one instance's own redline-someip (multiSpecs): its values as field@instance
+        if (inst && p[0] !== 'ev' && p[0] !== 'av') return false;
         if (p[0] === 'ok') { this.child = 'registered'; return false; }
         if (p[0] === 'error') { this.child = 'error'; return false; }
-        if (p[0] === 'av' && p.length >= 4) { this.avail[p[1]] = p[3] === '1'; this.avail[p[1] + '/' + p[2]] = p[3] === '1'; return false; }
+        if (p[0] === 'av' && p.length >= 4) { if (!inst) this.avail[p[1]] = p[3] === '1'; this.avail[p[1] + '/' + p[2]] = p[3] === '1'; return false; }
         if (p[0] !== 'ev' || p.length < 4) return false;
         const k = p[1] + ' ' + p[2], seen = this.seen[k] || (this.seen[k] = { n: 0, hex: '' }); seen.n++; seen.hex = p[3].slice(0, 64);
         const s = this.list.find((x) => hex(x.sid) === p[1] && hex(x.event) === p[2]); if (!s) return false;
-        const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, (LONG[s.field] || MAX_BYTES) * 2).toLowerCase() : '';
-        const v = this.values[s.field] || (this.values[s.field] = { n: 0, hex: null, at: null });
+        const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, (LONG[s.field] || MAX_BYTES) * 2).toLowerCase() : '', key = inst ? s.field + '@' + inst : s.field;
+        const v = this.values[key] || (this.values[key] = { n: 0, hex: null, at: null });
         const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now();
         // 0.13.15: each wipe counted (its start), so the app sees every one though it reads the values once a second
         if (s.field === 'wiper' && changed && h && h !== WIPER_REST) v.wipes = (v.wipes || 0) + 1;
-        if (changed && MEDIA.indexOf(s.field) >= 0 && this.media.length < MEDIA_MAX) this.media.push({ at: now || Date.now(), field: s.field, hex: h });
+        if (changed && MEDIA.indexOf(s.field) >= 0 && this.media.length < MEDIA_MAX) this.media.push({ at: now || Date.now(), field: key, hex: h });
         return changed;
     }
+    /** The source names the car's description gives an instance of the media player. */
+    instNames(i) { const r = []; Object.keys(MULTI).forEach((iface) => { const j = describe(iface, this.root), n = j && j.instances; if (n && typeof n === 'object') Object.keys(n).forEach((k) => { if (num(n[k]) === i) r.push(k); }); }); return r.join(', '); }
     status() { return { on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
     /** probe.txt: why a value comes or not. */
     text(now) {
         const out = ['# Cluster Redline helper · probe (read only) · ' + new Date(now || Date.now()).toISOString() + (this.on ? ' · running since ' + new Date(this.since || 0).toISOString() : ' · not running (QR log collection or the warning recording on starts it)'), ''];
         out.push('## subscriptions'); this.list.forEach((s) => out.push(s.field + '  ' + s.spec + '  offered: ' + (this.avail[hex(s.sid) + '/' + s.inst] === undefined ? '?' : this.avail[hex(s.sid) + '/' + s.inst]) + '  values: ' + (this.values[s.field] ? this.values[s.field].n + ' last ' + this.values[s.field].hex : 0)));
+        // 0.13.20: the media player on each source's instance, named as the car's description names it
+        this.multiSpecs().forEach((m) => { const names = this.instNames(m.inst);
+            this.list.filter((s) => MULTI[s.iface]).forEach((s) => { const k = s.field + '@' + m.inst, a = this.avail[hex(s.sid) + '/' + m.inst];
+                out.push(k + (names ? ' (' + names + ')' : '') + '  ' + [hex(s.sid), m.inst, s.major, s.group, hex(s.event), 'f'].join(':') + '  offered: ' + (a === undefined ? '?' : a) + '  values: ' + (this.values[k] ? this.values[k].n + ' last ' + this.values[k].hex : 0)); }); });
         this.missing.forEach((m) => out.push('not subscribed: ' + m));
         out.push('', '## instances offered (any instance asked)'); Object.keys(this.found).forEach((k) => out.push(k + ': ' + JSON.stringify(this.found[k])));
         if (Object.keys(this.inst).length) out.push('subscribed on another instance: ' + JSON.stringify(this.inst));
@@ -203,4 +226,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

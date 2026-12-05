@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.19', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.20', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -261,8 +261,17 @@ function startProbeChild() {
     c.on('exit', () => { if (probeChild === c) { probeChild = null; probe.child = 'exited'; } });
     log('probe started: ' + list.join(' '));
 }
+// 0.13.20 (the user's probe.txt: Android and USB music played, the media player's instance 1 sent an empty item): one more
+// redline-someip for each of the media player's other instances (probe.js MULTI), its lines kept as field@instance
+let multiChildren = [];
+function startMultiChildren() {
+    probe.multiSpecs().forEach((m) => { let c = null; try { c = spawn(BIN, m.specs, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { return; }
+        multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
+        c.on('error', () => {}); c.on('exit', () => { const i = multiChildren.indexOf(c); if (i >= 0) multiChildren.splice(i, 1); }); });
+    if (multiChildren.length) log('probe: media player on ' + multiChildren.length + ' more instances');
+}
 function syncProbe(on) {
-    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild(); explore.reset(); if (exploreWanted) startExplore();
+    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild(); startMultiChildren(); explore.reset(); if (exploreWanted) startExplore();
         const any = probe.discoverSpecs();
         if (any.length) { try { discChild = spawn(BIN, any, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { discChild = null; }
             const c = discChild; if (c) { lines(c, () => discChild === c, (l) => { const sid = probe.discover(l);
@@ -272,10 +281,12 @@ function syncProbe(on) {
     if (!probe.on) return;
     probeLast = memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text();
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
+    const m = multiChildren; multiChildren = []; m.forEach(endChild);
 }
 // probe.txt for the QR page: the running probe's, else the last one's
 // 0.13.14: economy.log on the QR log page (share.js; app 1.5.41)
 // 0.13.15: the wipers (Wiper.wiper, its wipes counted) and the trip computer's bcDataAll read by the probe (probe.js; app 1.5.42)
+// 0.13.20: the media player's item and state on each source's instance (USB, Bluetooth, CarPlay, Android Auto; app 1.5.52)
 // 0.13.19: probe.js back on the car's Node 8 (0.13.18's \\p{L} regex stopped the helper at its start)
 // 0.13.18: the probe reads what is playing (the HMI's media state, the media player, the radio) for the music on the HUD (app 1.5.50)
 // 0.13.17: the probe reads the cluster's trip average and the injected fuel (app 1.5.45, a BMW-like economy gauge)
