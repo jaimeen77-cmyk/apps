@@ -28,6 +28,8 @@ const SOURCES=[
  {iface:CDS2,field:'statusInjectionVolume',members:{oilFallback:['oilTemperature',1,-48,255]}},
  {iface:CDS2,field:'statusLongitudinalAccelerationMassCenter',members:{gLong:['longitudinalAccelerationCentreOfGravity',0.002/9.80665,-65/9.80665,65535]}},
  {iface:CDS2,field:'statusLateralAccelerationMassCenter',members:{gLat:['lateralAccelerationCentreOfGravity',0.002/9.80665,-65/9.80665,65535]}},
+ // (1.5.60) the yaw rate in °/s, as Live Data reads it: only for the AR turn check (ar-turn-check.js), read 5 times a second
+ {iface:CDS2,field:'statusYawVelocityVehicle',members:{yaw:['yawVelocityVehicle',0.005,-163.84,65535]},optionalField:true},
  // Read as the eDrive app does: from its notifications whenever the car sends them, keeping the last good value.
  {iface:ENV,field:'ExteriorTemperature',members:{outside:['temperatureExterior',0.5,-40,255]},subscribe:true,keepLast:true},
  {iface:CDS,field:'statusBattery2',members:{batteryCharge:['conditionBatteryChargingCondition',1,0,101]}},
@@ -48,6 +50,7 @@ SOURCES.forEach(source=>{
  source.ttlMs=slow?source.pollMs*3:2500;
  // the G-force meter's Car picture reads the G five times a second (worker.js)
  if(ids.includes('gLat')||ids.includes('gLong'))source.carPollMs=200;
+ if(ids.includes('yaw')){source.pollMs=200;source.ttlMs=1000;}
 });
 class AuxInfo {
  constructor(){this.samples={};this.diag={};}
@@ -62,7 +65,7 @@ class AuxInfo {
   const get=k=>{const s=this.samples[k];return s&&typeof now==='number'&&now>=s.at&&now-s.at<=s.ttl?s.v:null;};
   const gl=get('gLong'),ga=get('gLat'),gforce=gl!==null&&ga!==null&&Math.abs(gl)<=3&&Math.abs(ga)<=3?Math.sqrt(gl*gl+ga*ga):null;
   const corner=p=>{const o={};let any=false;CORNERS.forEach(c=>{o[c]=get(p+c);if(o[c]!==null)any=true;});return any?o:null;};
-  return {boost:get('boost'),oil:get('oil')===null?get('oilFallback'):get('oil'),coolant:get('coolant'),gearboxSignal:get('gearboxSignal'),outside:get('outside'),batteryCharge:get('batteryCharge'),economy:get('economy'),avgSpeed:get('avgSpeed'),tripTime:get('tripTime'),tyreTemp:corner('t'),tyrePressure:corner('p'),gforce,gLong:gl,gLat:ga};
+  return {yaw:get('yaw'),boost:get('boost'),oil:get('oil')===null?get('oilFallback'):get('oil'),coolant:get('coolant'),gearboxSignal:get('gearboxSignal'),outside:get('outside'),batteryCharge:get('batteryCharge'),economy:get('economy'),avgSpeed:get('avgSpeed'),tripTime:get('tripTime'),tyreTemp:corner('t'),tyrePressure:corner('p'),gforce,gLong:gl,gLat:ga};
  }
 }
 function validId(n,lo,hi){return Number.isInteger(n)&&n>=lo&&n<=hi;}

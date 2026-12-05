@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.60
+
+- **AR turn check** (NAV tab -> Navigation display; the user, docs/NAV-AR-TURN-PLAN.ko.md): the value check before the
+  AR navigation layout. While it is on, at each left / right turn guided inside 200 m it shows (the last 6 turns) the
+  maneuver, the distances it came with (from where, down to where, how many changes and how often), the yaw rate summed over the turn (CDS2 `statusYawVelocityVehicle`, °/s as Live Data reads it, read 5 times
+  a second only during the check; added at install where the car's catalog has it), how much of it was done when the
+  guidance moved on, and the GPS heading change over the same time. Nothing shows on the HUD. Off at each app start.
+
 ## HUD Redline 1.5.59 (the English edition renamed from HUD RED LINE PRO)
 
 - **The English edition as the Korean one** (the user): the CLUSTER display setting tab and the cluster's position / size
