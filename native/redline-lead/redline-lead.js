@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.17', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.18', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -276,6 +276,7 @@ function syncProbe(on) {
 // probe.txt for the QR page: the running probe's, else the last one's
 // 0.13.14: economy.log on the QR log page (share.js; app 1.5.41)
 // 0.13.15: the wipers (Wiper.wiper, its wipes counted) and the trip computer's bcDataAll read by the probe (probe.js; app 1.5.42)
+// 0.13.18: the probe reads what is playing (the HMI's media state, the media player, the radio) for the music on the HUD (app 1.5.50)
 // 0.13.17: the probe reads the cluster's trip average and the injected fuel (app 1.5.45, a BMW-like economy gauge)
 // 0.13.16: the probe reads more places the km/L may be (consumption history, range, vehicle information, cluster tank status; app 1.5.43)
 // 0.13.13: the app's memory map by kind and its own profiles (memory.js; app 1.5.28)

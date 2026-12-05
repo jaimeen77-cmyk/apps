@@ -53,11 +53,33 @@ const TARGETS = [
     ['de.bmw.powertrain.Powertrain', ['InformationVehicleDrive']],
     // 0.13.15: the wipers for the HUD rain badge (the camera's weather recognition stays "clear" in the rain)
     ['de.bmw.body.Wiper', ['wiper', 'rainSensorWiperSpeed']],
+    // 0.13.18 (app 1.5.50, the user: the music on the HUD): what is playing, as the car's own screens show it: the HMI's
+    // media state (any source), the media player's item, the radio station; each change kept in order for probe.txt
+    ['de.bmw.infotainment.hmi.hmimediastate.HmiMediaState', ['playerMetadata', 'trackProgress']],
+    ['de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', ['currentItemMetadata']],
+    ['de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab', ['currentStationFmDab']],
 ];
+// 0.13.18: the music fields, each change kept (at most MEDIA_MAX) with the text found in it, for probe.txt
+const MEDIA = ['playerMetadata', 'trackProgress', 'currentItemMetadata', 'currentStationFmDab'], MEDIA_MAX = 60;
+/** The readable text in a value's bytes: UTF-8 runs, and UTF-16 (BE / LE) when every other byte is 0. */
+function textOf(h) {
+    if (typeof h !== 'string' || !h) return '';
+    const b = Buffer.from(h, 'hex'), out = [];
+    const runs = (t) => t.replace(/[\u0000-\u001f\u007f\ufffd]+/g, '|').split('|').map((x) => x.trim()).filter((x) => x.length >= 2);
+    const u8 = runs(b.toString('utf8')); if (u8.length) out.push('utf8: ' + u8.join(' / '));
+    let z = 0; for (let i = 0; i < b.length; i++) if (!b[i]) z++;
+    // UTF-16 tried too (Korean has no zero bytes there), kept only where whole words of letters come out
+    if (b.length >= 4 && b.length % 2 === 0 || z / b.length >= 0.25) {
+        const le = runs(b.toString('utf16le')), sw = Buffer.from(b); for (let i = 0; i + 1 < sw.length; i += 2) { const x = sw[i]; sw[i] = sw[i + 1]; sw[i + 1] = x; }
+        const be = runs(sw.toString('utf16le')), pick = (l) => l.filter((x) => /^[\p{L}\p{N} \-'.,&()!?:]+$/u.test(x) && /\p{L}{2}/u.test(x));
+        if (pick(be).length) out.push('utf16be: ' + pick(be).join(' / ')); if (pick(le).length) out.push('utf16le: ' + pick(le).join(' / '));
+    }
+    return out.join('  ·  ').slice(0, 400);
+}
 // the wiper's value at rest (anything else counted as a wipe when it comes, for the app's rain badge)
 const WIPER_REST = '0e';
 // 0.13.15: fields longer than MAX_BYTES kept whole up to their own size (bcDataAll: a list of the trip computer's resets)
-const LONG = { bcDataAll: 512, consumptionHistoryFull: 512, dataRangeCalculation: 256, dataRangeDisplay: 256, Range: 256, DataPowerTrain2: 256, InformationVehicleDrive: 256 };
+const LONG = { playerMetadata: 1024, currentItemMetadata: 1024, currentStationFmDab: 512, trackProgress: 64, bcDataAll: 512, consumptionHistoryFull: 512, dataRangeCalculation: 256, dataRangeDisplay: 256, Range: 256, DataPowerTrain2: 256, InformationVehicleDrive: 256 };
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : typeof v === 'string' && /^(0x[0-9a-f]+|\d+)$/i.test(v) ? Number(v) : null);
 const ANY = 0xffff, LOG_MAX = 120, DESC_MAX = 12000;
@@ -127,7 +149,7 @@ function specs(root, inst) {
 /** The probe's state for the app: {on, child, avail: {sid: bool}, values: {field: {n, hex, at}}, missing}. */
 class Probe {
     constructor(root) { this.root = root || ROOT; this.reset(); }
-    reset() { this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; }
+    reset() { this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; this.media = []; }
     start(now) { const r = specs(this.root, this.inst); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
     /** The second redline-someip's specs: each service on any instance (only its availability lines are read). */
     discoverSpecs() { const by = {}; this.list.forEach((s) => { if (!by[s.sid]) by[s.sid] = [hex(s.sid), ANY, s.major, s.group, hex(s.event), 'f'].join(':'); }); return Object.keys(by).map((k) => by[k]); }
@@ -156,6 +178,7 @@ class Probe {
         const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now();
         // 0.13.15: each wipe counted (its start), so the app sees every one though it reads the values once a second
         if (s.field === 'wiper' && changed && h && h !== WIPER_REST) v.wipes = (v.wipes || 0) + 1;
+        if (changed && MEDIA.indexOf(s.field) >= 0 && this.media.length < MEDIA_MAX) this.media.push({ at: now || Date.now(), field: s.field, hex: h });
         return changed;
     }
     status() { return { on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
@@ -167,6 +190,8 @@ class Probe {
         out.push('', '## instances offered (any instance asked)'); Object.keys(this.found).forEach((k) => out.push(k + ': ' + JSON.stringify(this.found[k])));
         if (Object.keys(this.inst).length) out.push('subscribed on another instance: ' + JSON.stringify(this.inst));
         out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
+        // 0.13.18: the music fields' changes in order, with the text in them
+        out.push('', '## music changes in order (field, bytes, text)'); this.media.forEach((m) => out.push(new Date(m.at).toISOString().slice(11, 19) + ' ' + m.field + ' ' + m.hex + (textOf(m.hex) ? '\n    ' + textOf(m.hex) : '')));
         out.push('', '## redline-someip lines'); this.lines.forEach((l) => out.push(l));
         out.push('', '## the descriptions on the car');
         // 0.13.17: each folder a target's fields were found in, once
@@ -174,4 +199,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
