@@ -271,6 +271,12 @@ function build(options) {
             const list = require('../apps/cluster_redline/position-config').filterPosition(manifest, catalog);
             fs.writeFileSync(path.join(stage, 'javascript/position-candidates.json'), JSON.stringify({ list, note: Object.keys(catalog.interfaces || {}).length ? list.length + ' found in this unit\'s catalog' : 'built without the car\'s catalog' }, null, 1));
         }
+        // Cluster Redline (1.5.40): the fields the Fuel economy check reads, wherever this unit's catalog has them
+        // (economy-config.js), added read-only; the list goes with the package for economy-check.js
+        if (fs.existsSync(path.join(stage, 'javascript/economy-check.js')) && fs.existsSync(path.join(ROOT, 'apps/cluster_redline/economy-config.js'))) {
+            const list = require('../apps/cluster_redline/economy-config').filterEconomy(manifest, catalog);
+            fs.writeFileSync(path.join(stage, 'javascript/economy-candidates.json'), JSON.stringify({ list }, null, 1));
+        }
         fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2) + '\n');
         // As the App Kit's build.py does with the Store's "sdk": "oap-sdk": the oap-sdk module the Store made on
         // this head unit from its own donor goes into the package (it is never in this repository). Without it
