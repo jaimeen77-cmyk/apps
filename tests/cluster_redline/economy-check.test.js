@@ -40,6 +40,16 @@ const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1'
   assert(!e.status(7000).candidates.find((x)=>x.id==='current').fresh,'stale after 5 s');
   e.sync(false);assert(subs.every((s)=>s.down),'all let go');
   st=e.status(8000);assert.strictEqual(st.on,false);}
+ // 1.5.41 economy.log: a line a second while on, the fresh fields only, rolled over at 1 MB
+ {const files={},fsm={statSync:(f)=>{if(!(f in files))throw new Error('ENOENT');return {size:files[f].length};},appendFileSync:(f,t)=>{files[f]=(files[f]||'')+t;},
+   renameSync:(a,b)=>{files[b]=files[a];delete files[a];},unlinkSync:(f)=>{delete files[f];}};
+  const e=new EC.EconomyCheck(null,null,()=>0,list);e.record(0,50,'/d',fsm);assert.deepStrictEqual(files,{},'off: nothing written');
+  e.on=true;e.value(e.cands[0],{consumptionCurrent:183},100);e.record(200,72.34,'/d',fsm);e.record(700,72,'/d',fsm);
+  let lines=files['/d/economy.log'].trim().split('\n').map((l)=>JSON.parse(l));assert.strictEqual(lines.length,1,'once a second');
+  assert.strictEqual(lines[0].v,72.3);assert.deepStrictEqual(lines[0].current,{consumptionCurrent:183});assert(!('average' in lines[0]),'only what came');
+  e.record(6000,0,'/d',fsm);e.record(7000,0,'/d',fsm);lines=files['/d/economy.log'].trim().split('\n');assert.strictEqual(lines.length,2,'one empty line at most while nothing comes');
+  assert.strictEqual(e.status(7000).lines,2);
+  files['/d/economy.log']='x'.repeat(1024*1024);e.value(e.cands[0],{consumptionCurrent:1},8000);e.record(8100,1,'/d',fsm);assert(files['/d/economy.log.1']&&files['/d/economy.log'].length<200,'rolled over');}
  // a refused interface shows its error
  {const e=new EC.EconomyCheck({watch:()=>Promise.resolve({error:'not allowed',shutdown(){}})},null,()=>0,list);e.sync(true);await new Promise((r)=>setImmediate(r));
   assert.strictEqual(e.status(0).candidates[0].error,'not allowed');e.sync(false);}

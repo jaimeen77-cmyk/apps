@@ -1,4 +1,4 @@
-# HUD RED LINE PRO 1.5.40 user guide (formerly Cluster Redline)
+# HUD RED LINE PRO 1.5.41 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.40** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.14**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.5.41** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -367,11 +367,12 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | Warning recording | **road-alerts.log**, for tuning the cut-in and pedestrian warnings (off by default). While on, the last 25 s of the camera's objects and lines, the speed, the side distances, the traffic light and the ACC values are kept; a warning writes 5 s before it and 3 s after. No position. At most 3 MB (two parts of 1.5 MB). |
 | Save a miss | A warning that should have come and did not: writes **the last 20 s** at once. |
 | Delete logs | press again within 5 s to delete |
-| Fuel economy check | (1.5.40) What the car sends for the coming **fuel economy gauge layout**, as it comes (off by default, read only while on, off again at the next app start): current and average consumption, coasting (foot off), recuperation, the PHEV's eDrive / recuperation, the accelerator pedal and the fuel injection, each with how many came and its raw members. Turn it on and send photos **driving, foot off the accelerator and standing**; the gauge is built from them. A field this car's catalog does not have is not added at install. |
+| Fuel economy check | (1.5.40) What the car sends for the coming **fuel economy gauge layout**, as it comes (off by default, read only while on, off again at the next app start): current and average consumption, coasting (foot off), recuperation, the PHEV's eDrive / recuperation, the accelerator pedal and the fuel injection, each with how many came and its raw members. From 1.5.41 the same values go into **economy.log**, one line a second, on the QR page (helper 0.13.14+). Turn it on, drive, take the foot off and stand, then send economy.log; the gauge is built from it. A field this car's catalog does not have is not added at install. |
 
 On the page:
 
 - **road-alerts.log**: the record above. (nav-probe.log was taken out in 1.5.22.)
+- **economy.log**: one line a second while the Fuel economy check is on (time, speed, the values received). At most 2 MB; Delete logs deletes it too.
 - **services.txt**: the car's list of vehicle services (helper 0.9.0+, read only), to find why a feature does not work on another car.
 - **probe.txt**: values that come only as root, such as the weather and the park distance, and whether the car offers them (helper 0.11.1+). From helper 0.12.1 its top says **what the helper reads**: whether the car offers the front camera's objects, the lanes, the radar and the traffic light camera, how many came and how long ago, and the position, ACC, parking radar and turn signal requests, so one file tells whether lane lines, side lanes and the headway work on another car.
 - **All at once**: everything in one tar.gz.

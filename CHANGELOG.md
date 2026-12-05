@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.41 (Fuel economy check as a log: economy.log; helper 0.13.14)
+
+- **economy.log** (the user: "just give it as a log"): while the Fuel economy check is on, one JSON line a second in the
+  app's data folder: `{at, v (km/h), <field id>: {member: value}}` for each field fresh then (`current`, `average`,
+  `coasting`, `recup`, `hybrid`, `pedal`, `injection`); one empty line at most while nothing comes. At most 2 MB
+  (1 MB, then `economy.log.1`). Delete logs deletes it too. The check's screen shows how many lines were written.
+- **Helper 0.13.14**: the QR log page lists economy.log and puts it in the tar.gz (`share.js` `FILES`).
+
 ## HUD RED LINE PRO 1.5.40 (Fuel economy check: what the car sends for the coming fuel economy gauge)
 
 - **Fuel economy check** (the user's fuel economy gauge picture: a km/L bar with the average and a battery segment lit

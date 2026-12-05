@@ -538,6 +538,8 @@ function start(ctx) {
             if (economyCheck) economyCheck.sync(live && config.appEnabled && config.economyCheck === 'on');
             const leadNow = lead && (headwayOn || lanesOn) ? lead.read(at) : null;
             const speedKmh = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null;
+            // (1.5.41) the Fuel economy check's values into economy.log, once a second while it is on
+            if (economyCheck && economyCheck.on) economyCheck.record(at, speedKmh, ctx.dataDir);
             const going = departureOn ? departure.tick(at, speedKmh, controller.gear, leadNow ? leadNow.gap : lead ? lead.frontGap(at) : null, config.hudHeadwayDepart) : false;
             // (1.3.95) the nav-probe.log for a phone: the helper's page open while the screen asks for it, engine on or not
             // (1.3.96) the same connection asks the helper (0.6.0) for the car's position while the Position check is on
@@ -635,7 +637,7 @@ function start(ctx) {
             // the two buttons of QR log collection: their time stamps (a change since this run started is a press)
             // (1.4.37) the sound test: Play (only standing still) and List again, each once when pressed
             { const g = [config.gongTestAt, config.gongListAt]; if (gongStamps) { if (g[0] !== gongStamps[0]) gong.play(config.gongTestId, speedKmh); if (g[1] !== gongStamps[1]) gong.list(); } gongStamps = g; }
-            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log']); } } logStamps = st;}
+            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log']); } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;
             // (1.4.1) the traffic light: the camera's colour and the green light alert, else a listed light ahead (grey, its distance)
             if (lightOn) { trafficLight.fromHelper(laneLines.helper.last, at); trafficLight.tick(at, speedKmh); } else if (trafficLight.shown || trafficLight.redSince !== null) trafficLight.reset();

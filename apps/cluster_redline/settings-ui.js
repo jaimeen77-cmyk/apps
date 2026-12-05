@@ -1066,6 +1066,8 @@ class SettingsPage{
   cv.text(tr('What the car sends for the fuel economy gauge (km/L, coasting, recuperation). Nothing is shown on the displays yet.'),640,172,19,'#c1cddd',{literal:true});
   cv.text(tr('Turn it on and send photos: driving, foot off the accelerator, standing still.')+' · '+tr('Speed')+' '+kmh,640,200,17,'#91a1b6',{literal:true});
   const cands=e&&e.candidates||[];
+  // (1.5.41) the same values go into economy.log once a second, for the QR page
+  if(e&&on)cv.text('economy.log · '+(e.lines||0)+' '+tr('log lines')+' · '+tr('Download it with QR log collection (helper 0.13.14)')+(e.logError?' · '+e.logError:''),640,226,16,e.logError?'#ffad45':'#5ee08f',{literal:true});
   if(!e)cv.text(tr('waiting for the background app'),100,262,22,'#91a1b6',{literal:true});
   else if(!on)cv.text(tr('Off: nothing is read'),100,262,22,'#91a1b6',{literal:true});
   else cands.forEach((c,i)=>{const y=240+i*30;

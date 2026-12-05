@@ -5,7 +5,10 @@
 // the screen shows each one's raw members as they come, to be photographed while driving, coasting and standing.
 // The fields are in the car's catalog (services.txt of a G30, 2026-12-02); the install adds the ones this unit has
 // (economy-config.js); CDS2.statusInjectionVolume is already in the app's manifest.
-const STALE_MS=5000,POLL_MS=1000,MIN_GAP_MS=200;
+// (1.5.41, the user: "just give it as a log") economy.log in the app's data folder, one JSON line a second while the
+// check is on: {at, v (km/h), <id>: {member: value} for each field fresh then}. Taken off the phone with QR log
+// collection (helper 0.13.14). At most 2 MB: economy.log up to 1 MB, then it becomes economy.log.1.
+const STALE_MS=5000,POLL_MS=1000,MIN_GAP_MS=200,LOG_MS=1000,LOG_NAME='economy.log',PART_BYTES=1024*1024;
 const CANDIDATES=[
  {id:'current',iface:'de.bmw.infotainment.resetlogic.ResetLogic',name:'currentConsumption',label:'Current consumption'},
  {id:'average',iface:'de.bmw.infotainment.resetlogic.ResetLogic',name:'averageConsumption',label:'Average consumption'},
@@ -68,12 +71,23 @@ class EconomyCheck {
    if(!c.logged){c.logged=true;this.log.info('economy check: '+c.name+' members '+f.map((x)=>x[0]).join(' ').slice(0,300));}
   }catch(e){this.log.warn('economy check '+c.name+': '+e);}
  }
+ /** Once a second while on: a line of economy.log in dir (the app's data folder) with the speed and the fresh fields. */
+ record(now,speed,dir,fsm){
+  if(!this.on||!dir){return;}if(this.loggedAt!==undefined&&now>=this.loggedAt&&now-this.loggedAt<LOG_MS)return;this.loggedAt=now;
+  const line={at:new Date().toISOString(),v:typeof speed==='number'?Math.round(speed*10)/10:null};let any=false;
+  this.cands.forEach((c)=>{if(c.last&&c.lastAt!==null&&now-c.lastAt<=STALE_MS){const o={};c.last.forEach(([k,x])=>{o[k]=x;});line[c.id]=o;any=true;}});
+  if(!any&&this.emptyLogged)return;this.emptyLogged=!any;
+  const f=fsm||require('fs'),file=require('path').join(dir,LOG_NAME),text=JSON.stringify(line)+'\n';
+  try{let size=0;try{size=f.statSync(file).size;}catch(e){}
+   if(size+text.length>PART_BYTES&&size>0){try{f.unlinkSync(file+'.1');}catch(e){}f.renameSync(file,file+'.1');}
+   f.appendFileSync(file,text);this.lines=(this.lines||0)+1;this.logError=null;}catch(e){this.logError=String(e&&e.message||e).slice(0,80);}
+ }
  /** For the screen and the QR log: each candidate's raw members now, how many came, how often they changed. */
  status(now){
-  return {on:this.on,candidates:this.cands.map((c)=>{const fresh=c.lastAt!==null&&now-c.lastAt<=STALE_MS;
+  return {on:this.on,lines:this.lines||0,logError:this.logError||null,candidates:this.cands.map((c)=>{const fresh=c.lastAt!==null&&now-c.lastAt<=STALE_MS;
    return {id:c.id,label:c.label,name:c.iface.split('.').pop()+'.'+c.name,received:c.count,changes:c.changes,error:c.missing?'not in this car\'s catalog':c.error,missing:c.missing,
     available:c.sub?c.sub.available===undefined?null:c.sub.available:null,age:c.lastAt===null?null:Math.round((now-c.lastAt)/100)/10,fresh,
     values:c.last?c.last.map(([k,x])=>shortKey(k)+' '+x):[]};})};
  }
 }
-module.exports={EconomyCheck,CANDIDATES,flat,STALE_MS};
+module.exports={EconomyCheck,CANDIDATES,flat,STALE_MS,LOG_NAME};
