@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.51 (lead-car helper 0.13.19: back on the car's Node 8)
+
+- **QR log collection works again** (the user: the QR page gave "null" on 1.5.50): helper 0.13.18's music check used a
+  regex Unicode property escape (`\p{L}`), which the car's Node 8 cannot parse, so the helper stopped at its start and
+  its QR page with it. 0.13.19 names the letter ranges instead. A new test (`node8-syntax.test.js`) keeps the app's and
+  the helper's JavaScript to what Node 8 runs.
+
 ## HUD RED LINE PRO 1.5.50 (Music value check)
 
 - **Music value check** (the user: the music on the HUD): lead-car helper 0.13.18 reads, as root while QR log collection
