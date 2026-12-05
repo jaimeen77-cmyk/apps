@@ -42,7 +42,7 @@ function key(s,d){
  if(d==='hud'&&s.turnInLayer){const sides=D.turnSides(c,s.indicator,s.turnLit,!!s.turnPreview);if(sides.length)values.push(['turn',sides,c.hudTurnStyle,c.hudTurnColor,D.turnCount(c,s.turnStep,!!s.turnPreview),sides.map(v=>D.turnRect(c,v))]);}
  // (1.4.45) the parking radar's place while it shows: the parts under it left out
  // (1.5.60) the AR navigation layout's arrow
- if(d==='hud'){const ar=require('./ar-nav').view(s);if(ar)values.push(['ar',ar.key]);}
+ if(d==='hud'){const A=require('./ar-nav'),ar=A.view(s);if(ar){values.push(['ar',ar.key]);const pl=A.placeView(s);if(pl)values.push(['arplace',pl.key]);}}
  if(d==='hud'&&s.avoid)values.push(['avoid',s.avoid.x,s.avoid.y,s.avoid.w,s.avoid.h]);
  const out=JSON.stringify(values);
  return face?out.replace(JSON.stringify(CONFIG_MARK),()=>configKey(c,d)):out;
