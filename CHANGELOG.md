@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.58
+
+- The Music setting's text names the helper it needs as 0.13.23 (USB covers and the song time), not 0.13.22.
+
 ## HUD RED LINE PRO 1.5.57
 
 - **Fix: the Music layout's progress line did not show on the car in 1.5.56** (the user). The HUD measures each

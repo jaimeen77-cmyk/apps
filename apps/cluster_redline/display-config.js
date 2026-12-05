@@ -77,7 +77,7 @@ const WEATHER_PARTS=[{key:'Weather',label:'Weather',prefix:'hudWeather',scale:'h
 function weatherRect(cfg){const s=(cfg.hudWeatherScale||100)/100,w=Math.round(150*s),h=Math.round(40*s);return grown(cfg,'hudWeather',{x:Math.round(468+(cfg.hudWeatherOffsetX||0)),y:Math.round(330+(cfg.hudWeatherOffsetY||0)),w,h});}
 Object.assign(defaults,{hudWeather:'off',hudWeatherOffsetX:0,hudWeatherOffsetY:0,hudWeatherScale:100,hudWeatherHidden:false});
 // (1.5.53, the user) the music line (music-overlay.js): the cover, the title and the artist over any layout; off by default
-// (it needs the lead-car helper 0.13.22); at the bottom in the middle, 420 x 72 at 100 %
+// (it needs the lead-car helper 0.13.23); at the bottom in the middle, 420 x 72 at 100 %
 const MUSIC_PARTS=[{key:'Music',label:'Music',prefix:'hudMusic',scale:'hudMusicScale',w:420,h:72}];
 function musicRect(cfg){const s=(cfg.hudMusicScale||100)/100,w=Math.round(420*s),h=Math.round(72*s);return grown(cfg,'hudMusic',{x:Math.round((800-w)/2+(cfg.hudMusicOffsetX||0)),y:Math.round(392+(cfg.hudMusicOffsetY||0)),w,h});}
 Object.assign(defaults,{hudMusic:'off',hudMusicOffsetX:0,hudMusicOffsetY:0,hudMusicScale:100,hudMusicHidden:false});
