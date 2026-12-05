@@ -59,6 +59,10 @@ const TARGETS = [
     ['de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', ['currentItemMetadata']],
     ['de.bmw.infotainment.tuner.fmamdab.tunerfmamdab.TunerFmAmDab', ['currentStationFmDab']],
 ];
+// 0.13.19 (the user: the QR page gave "null" on 0.13.18): letters by their ranges, not \\p{L}, which the car's Node 8
+// cannot parse (the helper stopped at its start): Latin, Greek / Cyrillic, Hangul, kana, CJK
+const L = 'A-Za-z\\u00c0-\\u024f\\u0370-\\u04ff\\u1100-\\u11ff\\u3040-\\u30ff\\u3130-\\u318f\\u4e00-\\u9fff\\uac00-\\ud7a3';
+const WORDS = new RegExp('^[' + L + '0-9 \\-\'.,&()!?:]+$'), LETTERS2 = new RegExp('[' + L + ']{2}');
 // 0.13.18: the music fields, each change kept (at most MEDIA_MAX) with the text found in it, for probe.txt
 const MEDIA = ['playerMetadata', 'trackProgress', 'currentItemMetadata', 'currentStationFmDab'], MEDIA_MAX = 60;
 /** The readable text in a value's bytes: UTF-8 runs, and UTF-16 (BE / LE) when every other byte is 0. */
@@ -71,7 +75,7 @@ function textOf(h) {
     // UTF-16 tried too (Korean has no zero bytes there), kept only where whole words of letters come out
     if (b.length >= 4 && b.length % 2 === 0 || z / b.length >= 0.25) {
         const le = runs(b.toString('utf16le')), sw = Buffer.from(b); for (let i = 0; i + 1 < sw.length; i += 2) { const x = sw[i]; sw[i] = sw[i + 1]; sw[i + 1] = x; }
-        const be = runs(sw.toString('utf16le')), pick = (l) => l.filter((x) => /^[\p{L}\p{N} \-'.,&()!?:]+$/u.test(x) && /\p{L}{2}/u.test(x));
+        const be = runs(sw.toString('utf16le')), pick = (l) => l.filter((x) => WORDS.test(x) && LETTERS2.test(x));
         if (pick(be).length) out.push('utf16be: ' + pick(be).join(' / ')); if (pick(le).length) out.push('utf16le: ' + pick(le).join(' / '));
     }
     return out.join('  ·  ').slice(0, 400);

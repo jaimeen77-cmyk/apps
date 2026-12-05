@@ -192,6 +192,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - 1.5.47: 차에서 평균 흰 선은 나왔지만 막대 위 Ø 숫자가 HUD 위로 잘렸습니다(레이아웃 범위가 막대만 잡음). Ø 자리를 `reserve`에 넣고 기본 크기 104 → 86으로 줄였습니다.
   - 1.5.48: 시동 꺼짐·오토 스톱(rpm 없음)일 때 연비 게이지는 막대 가득 + 99.9(사용자 요청, 차의 게이지와 같음). 타이어 트립 HUD: 타이어 글씨 크게, 부가정보 125%, 차 모양 기본 크기를 예전 130%로(`HUD_BASE.tyres.size.RlCar=130`).
   - 1.5.49: 타이어 트립 HUD 가운데 기어·모드를 타이어 온도만큼 크게(`HUD_BASE.tyres.size` RlGear 150, RlMode 130).
+- **차의 Node는 8입니다 (앱과 도우미 모두)**: 1.5.50(도우미 0.13.18)의 정규식 `\p{L}`을 Node 8이 읽지 못해 도우미가 시작하지 못했고 QR 페이지가 'null'로 나왔습니다. 1.5.51(0.13.19)에서 고쳤고 `tests/cluster_redline/node8-syntax.test.js`가 `\p{}`, 뒤쪽 검사(lookbehind), 이름 있는 그룹, `?.`, `??`, 바인딩 없는 catch, `flat`, `Object.fromEntries` 등을 막습니다.
 - **음악 정보 (사용자 요청, 2026-12-05)**: HUD에 곡 정보를 띄우고 싶다고 함. 1.5.50(도우미 0.13.18) 값 확인: QR 로그 수집이 켜진 동안 도우미가 루트로 HmiMediaState `playerMetadata`·`trackProgress`, MediaPlayer `currentItemMetadata`, TunerFmAmDab `currentStationFmDab`를 읽고 probe.txt의 '## music changes in order'에 바뀐 순서대로 바이트와 글자(UTF-8/UTF-16)를 남깁니다. 블루투스·라디오·USB로 몇 곡 바꿔 본 probe.txt를 받아 어떤 필드에 제목·아티스트가 오는지 정한 뒤 시안을 보여 줍니다.
 - **와이퍼 비 표시는 차에서 잘 됨** (사용자, 2026-12-05, 1.5.42).
 - **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
