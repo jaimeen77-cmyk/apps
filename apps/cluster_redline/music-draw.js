@@ -1,0 +1,60 @@
+'use strict';
+// (1.5.53, the user: the song on the HUD with its cover) the cover picture (the helper's small RGB square, probe.js music)
+// drawn into a surface: a canvas, the GPU renderer's recorder (a pixel image by id) or anything with blit, as
+// car-meter.js does for the Car picture; and text cut to a width with an ellipsis.
+const IMAGE_ID = 0x4d550000;
+let blitCv = null, last = { key: null, w: 0, h: 0, px: null };
+const isNum = (x) => typeof x === 'number' && isFinite(x);
+/** The picture {w, h, rgb} scaled to w x h as RGBA (kept while the same picture and size come again). */
+function rgbaOf(img, w, h) {
+    const key = img.seq + '|' + w + 'x' + h;
+    if (last.key === key && last.px) return last.px;
+    const px = new Uint8ClampedArray(w * h * 4), sw = img.w, sh = img.h, src = img.rgb;
+    for (let y = 0; y < h; y++) { const sy = Math.min(sh - 1, Math.floor(y * sh / h));
+        for (let x = 0; x < w; x++) { const sx = Math.min(sw - 1, Math.floor(x * sw / w)), s = (sy * sw + sx) * 3, d = (y * w + x) * 4;
+            px[d] = src[s]; px[d + 1] = src[s + 1]; px[d + 2] = src[s + 2]; px[d + 3] = 255; } }
+    last = { key, w, h, px };
+    return px;
+}
+function cover(r, img, x, y, w, h) {
+    if (!img || !img.rgb || !img.w || !img.h) return false;
+    x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); if (w < 2 || h < 2) return false;
+    const px = rgbaOf(img, w, h);
+    if (r.d && isNum(r.w) && isNum(r.h)) {
+        const dd = r.d, dw = r.w, x0 = Math.max(0, x), x1 = Math.min(r.w, x + w), y0 = Math.max(0, y), y1 = Math.min(r.h, y + h);
+        for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const s = ((yy - y) * w + (xx - x)) * 4, p = (yy * dw + xx) * 4; dd[p] = px[s]; dd[p + 1] = px[s + 1]; dd[p + 2] = px[s + 2]; dd[p + 3] = 255; }
+        return true;
+    }
+    if (typeof r.image === 'function' && !r.d) { let rec = null; try { rec = require('./kit/record'); } catch (e) {}
+        if (rec && typeof rec.setImage === 'function') { const id = (IMAGE_ID + ((w * 131 + h) & 0xffff)) >>> 0; rec.setImage(id, w, h, Buffer.from(px.buffer, px.byteOffset, px.byteLength)); r.image(id, x, y, w, h); return true; } }
+    if (typeof r.blit === 'function') { if (!blitCv || blitCv.w !== w || blitCv.h !== h) { const { Canvas } = require('./kit/canvas'); blitCv = new Canvas(w, h); } blitCv.d.set(px); r.blit(blitCv, x, y); return true; }
+    return false;
+}
+/** s cut to fit maxW at that size (an ellipsis at the end), with the surface's own measure. */
+function fit(cv, s, size, maxW, o) {
+    s = String(s || ''); if (!cv.textWidth || cv.textWidth(s, size, o) <= maxW) return s;
+    let lo = 0, hi = s.length;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (cv.textWidth(s.slice(0, m) + '…', size, o) <= maxW) lo = m; else hi = m - 1; }
+    return s.slice(0, lo).replace(/\s+$/, '') + '…';
+}
+/** A sample for the Position / size preview: a song and a gradient square for its cover. */
+function sample() {
+    const n = 48, rgb = Buffer.alloc(n * n * 3);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 3, t = y / n, d = Math.hypot(x - n / 2, y - n / 2) / (n / 2);
+        rgb[i] = 40 * (1 - t) + 10 * t + (d < 0.55 ? 60 : 0); rgb[i + 1] = 90 * (1 - t) + 20 * t + (d < 0.55 ? 60 : 0); rgb[i + 2] = 160 * (1 - t) + 50 * t + (d < 0.55 ? 60 : 0); }
+    return { title: 'River Flows in You', artist: require('./strings').language() === 'ko' ? '이루마' : 'Yiruma', source: 'Android Auto', playing: true, cover: { seq: -1, w: n, h: n, rgb } };
+}
+/** The music line (music-overlay.js): the cover square at the left, the title over the artist, at w x h (420 x 72 at 100 %). */
+function drawLine(v, w, h) {
+    const { Canvas } = require('./kit/canvas'), cv = new Canvas(w, h), k = Math.min(w / 420, h / 72), s = Math.round(h - 4 * k), tx = s + Math.round(14 * k), tw = w - tx - 2, o = { literal: true, font: 'bold' };
+    if (!(v.cover && cover(cv, v.cover, 0, Math.round((h - s) / 2), s, s))) {
+        const y0 = Math.round((h - s) / 2); cv.fillRect(0, y0, s, s, [38, 40, 46, 255]); const n = s * 0.36, cx = s / 2 - n * 0.15, cy = y0 + s / 2 + n * 0.45;
+        cv.circle(cx, cy, n * 0.3, [205, 205, 205, 255]); cv.fillRect(cx + n * 0.22, cy - n * 1.2, n * 0.14, n * 1.2, [205, 205, 205, 255]); cv.fillRect(cx + n * 0.22, cy - n * 1.2, n * 0.6, n * 0.16, [205, 205, 205, 255]);
+    }
+    cv.text(fit(cv, v.title, 30 * k, tw, o), tx, Math.round(32 * k), 30 * k, v.playing === false ? [190, 190, 190, 255] : [255, 255, 255, 255], o);
+    cv.text(fit(cv, v.artist, 24 * k, tw, o), tx, Math.round(64 * k), 24 * k, [175, 175, 175, 255], o);
+    return cv;
+}
+/** What the line shows, for its picture's key. */
+function key(v) { return JSON.stringify([v.title, v.artist, v.playing, v.cover ? v.cover.seq : null]); }
+module.exports = { cover, fit, sample, rgbaOf, drawLine, key };

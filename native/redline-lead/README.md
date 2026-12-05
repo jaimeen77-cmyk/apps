@@ -72,6 +72,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   services on any instance (0xffff, availability only); a service offered elsewhere than instance 1 is subscribed there.
 - 0.13.14: economy.log on the QR log page (app 1.5.41, the Fuel economy check's values, one line a second while it is on);
 - 0.13.15: the probe reads the wipers (Wiper.wiper, each wipe counted, for the app's HUD rain badge) and the trip computer's bcDataAll (app 1.5.42);
+- 0.13.22: the song now for the app's Music layout and line (probe.js songOf, the playing source first), its PNG cover made small (png.js) and sent once for each new one (the app's coverSeq).
 - 0.13.21: probe.txt reads the media player's item (title, artist, album, cover file) and gives each cover file's size, kind and pixel size (only under /var/cache/projectedmodes and /mnt/share/ent/covers).
 - 0.13.20: the media player's item and state also on each source's instance (USB, Bluetooth, CarPlay, Android Auto and more), one more redline-someip each while the probe runs; probe.txt lists them as `field@instance`.
 - 0.13.19: 0.13.18 did not start on the car's Node 8 (a regex `\p{L}` in probe.js): letter ranges instead.

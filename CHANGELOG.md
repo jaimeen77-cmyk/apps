@@ -2,7 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD RED LINE PRO 1.5.53 (lead-car helper 0.13.21: the songs read, the cover pictures checked)
+## HUD RED LINE PRO 1.5.53 (lead-car helper 0.13.22: the song on the HUD, with its cover)
+
+- **Music on the HUD** (the user chose both drafts): a new HUD-only layout, **Music**, shows the song playing with its
+  cover picture, the title, the artist and the source (USB, Bluetooth, Android Auto, CarPlay), the gear at the left; a
+  paused song's title is grey, nothing playing says "No music". **Basic → HUD features → Music** puts the same as one
+  line (cover, title, artist) over any layout, placed under HUD position / size → HUD features; off by default.
+- Helper 0.13.22 picks the song now (the source whose player state is playing, else the one changed last; Android
+  Auto's own name while nothing plays left out) and reads its cover: a PNG (Android Auto's) is made a 96 x 96 square
+  (png.js, Node 8 zlib) and handed to the app once for each new cover. Other formats (USB's own covers) show a note for
+  now; probe.txt gives their kind and size. While the Music layout or line is on, the helper's probe runs, as for the
+  weather badge.
+- The play position (`currentItemTime`) is read as a value check for a progress line on the Music layout (the user: a
+  line from the song's start to its end), shown in probe.txt.
 
 - **Classic dial: thick, dark hands** (the user: the hands were hard to see on the HUD). The hour and minute hands are
   about twice as wide and dark brown on the cream face; the red seconds hand is wider too.

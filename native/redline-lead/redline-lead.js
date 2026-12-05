@@ -41,7 +41,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.21', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.22', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -286,6 +286,7 @@ function syncProbe(on) {
 // probe.txt for the QR page: the running probe's, else the last one's
 // 0.13.14: economy.log on the QR log page (share.js; app 1.5.41)
 // 0.13.15: the wipers (Wiper.wiper, its wipes counted) and the trip computer's bcDataAll read by the probe (probe.js; app 1.5.42)
+// 0.13.22: the song now and its PNG cover (made small) for the Music layout and line (app 1.5.53)
 // 0.13.21: probe.txt reads the songs (title, artist, album, cover file) and checks the cover pictures' files (app 1.5.53)
 // 0.13.20: the media player's item and state on each source's instance (USB, Bluetooth, CarPlay, Android Auto; app 1.5.52)
 // 0.13.19: probe.js back on the car's Node 8 (0.13.18's \\p{L} regex stopped the helper at its start)
@@ -395,6 +396,8 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.pdc === 'boolean') syncPdc(c.pdc);
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
+    // 0.13.22: the cover picture the app has (probe.js music: sent again only for a new one)
+    if (typeof c.coverSeq === 'number') probe.coverWant = c.coverSeq;
     if (typeof c.explore === 'boolean' && c.explore !== exploreWanted) { exploreWanted = c.explore;
         if (exploreWanted && probe.on && !exploreChild) { explore.reset(); startExplore(); }
         else if (!exploreWanted && exploreChild) { const e = exploreChild; exploreChild = null; explore.reset(); endChild(e); } }

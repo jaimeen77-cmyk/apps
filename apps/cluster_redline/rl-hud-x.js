@@ -687,7 +687,23 @@ function drawFuel(cv,f,h){
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
  ecoReadouts(cv,f,h);
 }
-const DRAW={fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
+// (1.5.53, the user's choice of the two drafts) Music: the cover picture at the left (a note on a dark square until it
+// comes), the title big, the artist under it, the source in red; the gear at the left as in the gauges
+function drawMusic(cv,f,h){
+ const m=f.music,d=f.d,MD=require('./music-draw');
+ if(want(f,'gauge')){const x=250,y=70,s=250,tx=x+s+36,tw=1080-tx;
+  if(cv.reserve)cv.reserve(x,y,1080-x,s);
+  if(!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s))){cv.fillRect(x,y,s,s,[38,40,46,255]);
+   const n=s*0.36,cx=x+s/2-n*0.15,cy=y+s/2+n*0.45;cv.circle(cx,cy,n*0.3,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.14,n*1.2,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.6,n*0.16,ECO.dim);}
+  if(m&&(m.title||m.artist)){const o={font:'bold',literal:true};
+   // (paused: the title grey)
+   cv.text(MD.fit(cv,m.title,70,tw,o),tx,y+80,70,m.playing?C.text:ECO.dim,o);
+   cv.text(MD.fit(cv,m.artist,56,tw,o),tx,y+160,56,ECO.dim,o);
+   if(m.source)cv.text(m.source,tx,y+232,44,[230,40,40,255],o);}
+  else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}
+ if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
+}
+const DRAW={music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
 module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};
