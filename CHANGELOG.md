@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.58
+
+- **Music line (over any layout): narrower, the title on two lines when long** (the user): 340 x 88 at 100 % (was
+  420 x 72). A title that fits stays on one line; a longer one goes onto two, a little smaller, broken between
+  words (an ellipsis only past two lines); the artist under it.
+- The Music setting's text names the helper it needs as 0.13.23 (USB covers and the song time), not 0.13.22.
+
 ## HUD RED LINE PRO 1.5.57
 
 - **Fix: the Music layout's progress line did not show on the car in 1.5.56** (the user). The HUD measures each

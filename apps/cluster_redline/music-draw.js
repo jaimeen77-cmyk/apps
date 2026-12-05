@@ -68,15 +68,19 @@ function sample() {
         rgb[i] = 40 * (1 - t) + 10 * t + (d < 0.55 ? 60 : 0); rgb[i + 1] = 90 * (1 - t) + 20 * t + (d < 0.55 ? 60 : 0); rgb[i + 2] = 160 * (1 - t) + 50 * t + (d < 0.55 ? 60 : 0); }
     return { title: 'River Flows in You', artist: require('./strings').language() === 'ko' ? '이루마' : 'Yiruma', source: 'Android Auto', playing: true, time: { pos: 83000, dur: 214000 }, cover: { seq: -1, w: n, h: n, rgb } };
 }
-/** The music line (music-overlay.js): the cover square at the left, the title over the artist, at w x h (420 x 72 at 100 %). */
+/** The music line (music-overlay.js): the cover square at the left, the title (on two lines when long, 1.5.58) over the
+ *  artist, at w x h (340 x 88 at 100 %). */
 function drawLine(v, w, h) {
-    const { Canvas } = require('./kit/canvas'), cv = new Canvas(w, h), k = Math.min(w / 420, h / 72), s = Math.round(h - 4 * k), tx = s + Math.round(14 * k), tw = w - tx - 2, o = { literal: true, font: 'bold' };
+    const { Canvas } = require('./kit/canvas'), cv = new Canvas(w, h), k = Math.min(w / 340, h / 88), s = Math.round(h - 4 * k), tx = s + Math.round(12 * k), tw = w - tx - 2, o = { literal: true, font: 'bold' };
     if (!(v.cover && cover(cv, v.cover, 0, Math.round((h - s) / 2), s, s))) {
         const y0 = Math.round((h - s) / 2); cv.fillRect(0, y0, s, s, [38, 40, 46, 255]); const n = s * 0.36, cx = s / 2 - n * 0.15, cy = y0 + s / 2 + n * 0.45;
         cv.circle(cx, cy, n * 0.3, [205, 205, 205, 255]); cv.fillRect(cx + n * 0.22, cy - n * 1.2, n * 0.14, n * 1.2, [205, 205, 205, 255]); cv.fillRect(cx + n * 0.22, cy - n * 1.2, n * 0.6, n * 0.16, [205, 205, 205, 255]);
     }
-    cv.text(fit(cv, v.title, 30 * k, tw, o), tx, Math.round(32 * k), 30 * k, v.playing === false ? [190, 190, 190, 255] : [255, 255, 255, 255], o);
-    cv.text(fit(cv, v.artist, 24 * k, tw, o), tx, Math.round(64 * k), 24 * k, [175, 175, 175, 255], o);
+    // one line at 30 when it fits; else two lines at 25 (an ellipsis only past two), the artist under them
+    const one = wrap(cv, v.title, 30 * k, tw, o, 99).length <= 1, z = (one ? 30 : 25) * k, az = (one ? 24 : 21) * k, tl = wrap(cv, v.title, z, tw, o, one ? 1 : 2);
+    const step = Math.round(z * 1.08), hgt = z * 0.8 + (tl.length - 1) * step + az * 1.25, top = Math.max(0, (h - hgt) / 2) + z * 0.8, col = v.playing === false ? [190, 190, 190, 255] : [255, 255, 255, 255];
+    tl.forEach((t, i) => cv.text(t, tx, Math.round(top + i * step), z, col, o));
+    cv.text(fit(cv, v.artist, az, tw, o), tx, Math.round(top + (tl.length - 1) * step + az * 1.25), az, [175, 175, 175, 255], o);
     return cv;
 }
 /** What the line shows, for its picture's key. */

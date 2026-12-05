@@ -56,8 +56,8 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  {const w=MD.wrap({textWidth:(t)=>t.length*10},'River Flows in You',10,100,{},2);assert.strictEqual(w.length,2);assert(!/ $/.test(w[0]));}}
 // the music line: off by default, its place in HUD features, kept by a favourite, not by a screen or BC page
 {assert.strictEqual(settings({}).hudMusic,'off');assert.strictEqual(settings({hudMusic:'on'}).hudMusic,'on');assert.strictEqual(settings({hudMusic:'x'}).hudMusic,'off');
- const r=D.musicRect(settings({}));assert.deepStrictEqual([r.w,r.h,r.x],[420,72,190]);assert(!D.designKey('hudMusicOffsetX'));
- const L=MD.drawLine(MD.sample(),420,72);assert.strictEqual(L.w,420);assert(L.d.some((v,i)=>i%4===3&&v>0));
+ const r=D.musicRect(settings({}));assert.deepStrictEqual([r.w,r.h,r.x],[340,88,230]);assert(!D.designKey('hudMusicOffsetX'));
+ const L=MD.drawLine(MD.sample(),340,88);assert.strictEqual(L.w,340);assert(L.d.some((v,i)=>i%4===3&&v>0));
  assert.notStrictEqual(MD.key({title:'a',artist:'b'}),MD.key({title:'a',artist:'c'}));}
 // the worker: the probe asked for while either shows, the cover it has said, the line not over the Music layout
 {const src=fs.readFileSync(path.join(repo,'apps/cluster_redline/worker.js'),'utf8');

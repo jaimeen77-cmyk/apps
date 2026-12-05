@@ -77,9 +77,9 @@ const WEATHER_PARTS=[{key:'Weather',label:'Weather',prefix:'hudWeather',scale:'h
 function weatherRect(cfg){const s=(cfg.hudWeatherScale||100)/100,w=Math.round(150*s),h=Math.round(40*s);return grown(cfg,'hudWeather',{x:Math.round(468+(cfg.hudWeatherOffsetX||0)),y:Math.round(330+(cfg.hudWeatherOffsetY||0)),w,h});}
 Object.assign(defaults,{hudWeather:'off',hudWeatherOffsetX:0,hudWeatherOffsetY:0,hudWeatherScale:100,hudWeatherHidden:false});
 // (1.5.53, the user) the music line (music-overlay.js): the cover, the title and the artist over any layout; off by default
-// (it needs the lead-car helper 0.13.22); at the bottom in the middle, 420 x 72 at 100 %
-const MUSIC_PARTS=[{key:'Music',label:'Music',prefix:'hudMusic',scale:'hudMusicScale',w:420,h:72}];
-function musicRect(cfg){const s=(cfg.hudMusicScale||100)/100,w=Math.round(420*s),h=Math.round(72*s);return grown(cfg,'hudMusic',{x:Math.round((800-w)/2+(cfg.hudMusicOffsetX||0)),y:Math.round(392+(cfg.hudMusicOffsetY||0)),w,h});}
+// (it needs the lead-car helper 0.13.23); at the bottom in the middle, 340 x 88 at 100 % (1.5.58, the user: narrower, the title on two lines; was 420 x 72)
+const MUSIC_PARTS=[{key:'Music',label:'Music',prefix:'hudMusic',scale:'hudMusicScale',w:340,h:88}];
+function musicRect(cfg){const s=(cfg.hudMusicScale||100)/100,w=Math.round(340*s),h=Math.round(88*s);return grown(cfg,'hudMusic',{x:Math.round((800-w)/2+(cfg.hudMusicOffsetX||0)),y:Math.round(384+(cfg.hudMusicOffsetY||0)),w,h});}
 Object.assign(defaults,{hudMusic:'off',hudMusicOffsetX:0,hudMusicOffsetY:0,hudMusicScale:100,hudMusicHidden:false});
 // (1.4.45, the user) the parking radar (pdc-radar.js, pdc-draw.js): in the middle of what the windscreen shows (HUD_VIEW,
 // its centre 400, 240) by default, 240 x 264 at 100 %; off by default, as the other new HUD features. While it shows, the HUD parts under it are hidden.
