@@ -179,11 +179,25 @@ function paint(cv, v, w, h, phase) {
 }
 const phaseAt = (now) => Math.floor(now / PHASE_MS) % PHASES;
 /** A painter for the render cache: {W, H, draw(v) -> Canvas}. */
+// (1.5.63, the user: "more memory for no lag") the 16 steps of the flow for the arrow as it is now, each drawn once and
+// then copied: PHASES pictures of w x h kept (300 x 200 at 100 %: 3.8 MB, made once and reused, never more), drawn
+// again only when the arrow's shape, colour, name or size changes
+const FRAMES = { w: 0, h: 0, key: null, list: [], done: [] };
+function framed(cv, v, w, h) {
+    if (!cv || cv.w !== w || cv.h !== h || !cv.d) return paint(cv, v, w, h, v.phase || 0);
+    const { Canvas } = require('./kit/canvas'), F = FRAMES, ph = ((v.phase || 0) % PHASES + PHASES) % PHASES;
+    if (F.w !== w || F.h !== h) { F.w = w; F.h = h; F.list = []; F.done = []; F.key = null; }
+    const key = [v.side, v.turn, v.pre, v.free, v.color, v.place].join('|');
+    if (F.key !== key) { F.key = key; F.done = []; }
+    let f = F.list[ph]; if (!f) f = F.list[ph] = new Canvas(w, h);
+    if (!F.done[ph]) { f.clear([0, 0, 0, 0]); paint(f, v, w, h, ph); F.done[ph] = true; }
+    cv.d.set(f.d); return cv;
+}
 function painter(w, h) {
     const { Canvas } = require('./kit/canvas');
     // (1.5.61, the user's probe-3: ar-nav.js made 60-110 MB of canvases every 30 s, a new 480 x 200 one at each step of
     // the flow) into(): drawn on the render cache's own cleared picture, nothing allocated
-    return { W: w, H: h, into: (cv, v) => paint(cv, v, w, h, v.phase || 0), draw: (v) => { const cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paint(cv, v, w, h, v.phase || 0); } };
+    return { W: w, H: h, into: (cv, v) => framed(cv, v, w, h), draw: (v) => { const cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paint(cv, v, w, h, v.phase || 0); } };
 }
 /** Where the arrow goes on the HUD (800 x 480): its own place and size (HUD position / size: AR navigation). */
 function rect(c) { return require('./display-config').arNavRect(c || {}); }

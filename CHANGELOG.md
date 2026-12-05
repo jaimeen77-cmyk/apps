@@ -14,7 +14,9 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   the same maneuver again (RIGHT 10 m, then RIGHT 60 m).
 - **AR navigation without its M mark** (the user): hiding the M mark no longer hides the whole layout and its arrow,
   so its place and size can be set.
-- **Smoother flow**: the darts move in 50 ms steps (was 100 ms), at the same speed.
+- **Smoother flow**: the darts move in 50 ms steps (was 100 ms), at the same speed. The 16 steps of the arrow as it is now
+  are drawn once and then copied (300 x 200: 3.8 MB kept, made once), so the smoother flow takes less drawing than
+  1.5.62's (on a PC 0.16 ms a frame against 0.59 ms; the arrow's shape changing every frame 0.62 ms).
 - **AR navigation log on the QR log collection page** (the user): the AR log (ar.log) on / off with its line count.
   ar.log is written only while it is on.
 
