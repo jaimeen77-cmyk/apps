@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.54
+
+- **Music layout: a long title goes on to the next line** (the user): a title too wide for one line is broken between
+  words onto two lines, a little smaller; still too long, smaller again onto three (an ellipsis only past that). The
+  artist and source move down under it. The music line stays one line each for the title and the artist.
+
 ## HUD RED LINE PRO 1.5.53 (lead-car helper 0.13.22: the song on the HUD, with its cover)
 
 - **Music on the HUD** (the user chose both drafts): a new HUD-only layout, **Music**, shows the song playing with its

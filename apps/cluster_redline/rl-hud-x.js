@@ -697,9 +697,15 @@ function drawMusic(cv,f,h){
    const n=s*0.36,cx=x+s/2-n*0.15,cy=y+s/2+n*0.45;cv.circle(cx,cy,n*0.3,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.14,n*1.2,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.6,n*0.16,ECO.dim);}
   if(m&&(m.title||m.artist)){const o={font:'bold',literal:true};
    // (paused: the title grey)
-   cv.text(MD.fit(cv,m.title,70,tw,o),tx,y+80,70,m.playing?C.text:ECO.dim,o);
-   cv.text(MD.fit(cv,m.artist,56,tw,o),tx,y+160,56,ECO.dim,o);
-   if(m.source)cv.text(m.source,tx,y+232,44,[230,40,40,255],o);}
+   // (1.5.54, the user) a long title goes on to the next line, and smaller again onto a third while it still does not fit
+   // (an ellipsis only past that); the artist and source move down under it
+   const L=[[70,1,80,70,160,56,232,44],[62,2,62,66,190,48,244,40],[50,3,50,52,206,42,248,34],[42,4,42,44,218,38,250,30]],ok=(z,n)=>MD.wrap(cv,m.title,z,tw,o,99).length<=n;
+   const pick=L.find(l=>ok(l[0],l[1]))||L[3],tl=MD.wrap(cv,m.title,pick[0],tw,o,pick[1]);
+   // placed by the lines there are (a title on one line at the smaller size leaves no gap), the whole block in the middle
+   const z=pick[0],step=Math.round(z*1.06),az=tl.length>1?pick[5]:56,sz=tl.length>1?pick[7]:44,hgt=z*0.8+(tl.length-1)*step+az*1.3+(m.source?sz*1.35:0),top=y+Math.max(0,(s-hgt)/2)+z*0.8;
+   tl.forEach((t,i)=>cv.text(t,tx,top+i*step,z,m.playing?C.text:ECO.dim,o));
+   const ay=top+(tl.length-1)*step+az*1.3;cv.text(MD.fit(cv,m.artist,az,tw,o),tx,ay,az,ECO.dim,o);
+   if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,[230,40,40,255],o);}
   else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
 }

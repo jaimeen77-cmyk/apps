@@ -52,7 +52,8 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  const texts=m=>{const out=[],{Canvas}=require(root+'/kit/canvas'),t0=Canvas.prototype.text;Canvas.prototype.text=function(x){out.push(String(x));return t0.apply(this,arguments);};try{RL.drawSized(st(m),400,176);}finally{Canvas.prototype.text=t0;}return out;};
  assert(texts(a).includes('봄날')&&texts(a).includes('방탄소년단')&&texts(a).includes('USB'));
  assert(texts(null).some(x=>/음악 정보 없음|No music/.test(x)),'nothing playing');
- const long=texts(Object.assign({},a,{title:'꽃날(Flower Day) - 황진이(Hwang Jin Yi) OST (서웅석) | 피아노 커버'}));assert(long.some(x=>/…$/.test(x)),'a long title cut with an ellipsis');}
+ const long=texts(Object.assign({},a,{title:'꽃날(Flower Day) - 황진이(Hwang Jin Yi) OST (서웅석) | 피아노 커버'}));assert(long.some(x=>/^꽃날/.test(x))&&long.filter(x=>x!=='PianiCast'&&x!=='USB'&&x!=='방탄소년단'&&!/^[0-9D]+$/.test(x)).length>=2,'(1.5.54) a long title on more lines, smaller: '+long.join(' | '));
+ {const w=MD.wrap({textWidth:(t)=>t.length*10},'River Flows in You',10,100,{},2);assert.strictEqual(w.length,2);assert(!/ $/.test(w[0]));}}
 // the music line: off by default, its place in HUD features, kept by a favourite, not by a screen or BC page
 {assert.strictEqual(settings({}).hudMusic,'off');assert.strictEqual(settings({hudMusic:'on'}).hudMusic,'on');assert.strictEqual(settings({hudMusic:'x'}).hudMusic,'off');
  const r=D.musicRect(settings({}));assert.deepStrictEqual([r.w,r.h,r.x],[420,72,190]);assert(!D.designKey('hudMusicOffsetX'));
@@ -65,4 +66,8 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  const lead=fs.readFileSync(path.join(repo,'native/redline-lead/redline-lead.js'),'utf8');assert(/probe\.coverWant = c\.coverSeq/.test(lead));}
 // png.js goes to the car with the helper
 {const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert(comp.files.some(f=>f.path==='png.js'),'png.js installed');}
+// (1.5.54) still too long on two lines: smaller, on three (or four), whole
+{const cfg=settings({hudDesign:'rl-music'}),out=[],{Canvas}=require(root+'/kit/canvas'),t0=Canvas.prototype.text;Canvas.prototype.text=function(x,a,b,size){out.push([String(x),size]);return t0.apply(this,arguments);};
+ try{RL.drawSized({config:cfg,rpm:900,gear:'D3',aux:{music:{title:'꽃날(Flower Day) - 황진이(Hwang Jin Yi) OST (서웅석) | 피아노 커버',artist:'PianiCast',source:'Android Auto',playing:true}},renderRpm:true},400,176);}finally{Canvas.prototype.text=t0;}
+ const t=out.filter((x,i)=>!['PianiCast','Android Auto'].includes(x[0])&&!/^[0-9D]+$/.test(x[0])&&out.findIndex(y=>y[0]===x[0])===i);assert(t.length>=3&&!t.some(x=>/…$/.test(x[0])),'three lines or more, smaller, nothing cut: '+t.map(x=>x[0]).join(' | '));assert(t.join(' ').indexOf('피아노')>=0||t.map(x=>x[0]).join(' ').indexOf('커버')>=0);}
 console.log('PASS: music on the HUD: the song now and its cover from the helper, the Music layout and the music line');
