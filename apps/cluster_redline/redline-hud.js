@@ -95,7 +95,7 @@ function headingOf(state){const h=(state.aux||{}).heading;return h&&isNum(h.deg)
 function ecoOf(state){const e=(state.aux||{}).eco;return e?{pedal:isNum(e.pedal)?Math.round(e.pedal):null,recup:!!e.recup,kml:isNum(e.kml)?Math.round(e.kml*10)/10:null,cut:!!e.cut,stand:!!e.stand,avg:isNum(e.avg)?Math.round(e.avg*10)/10:null}:null;}
 // (1.5.53, the user: the song on the HUD) Music: the song now (the helper's probe.js music) without its picture, which is
 // passed on its own (the picture's seq stands for it in the keys)
-function musicOf(state){const m=(state.aux||{}).music;if(!m)return null;return {title:String(m.title||''),artist:String(m.artist||''),source:String(m.source||''),playing:!!m.playing,seq:m.cover&&isNum(m.cover.seq)?m.cover.seq:0};}
+function musicOf(state){const m=(state.aux||{}).music;if(!m)return null;return {title:String(m.title||''),artist:String(m.artist||''),source:String(m.source||''),playing:!!m.playing,seq:m.cover&&isNum(m.cover.seq)?m.cover.seq:0,time:m.time&&isNum(m.time.dur)&&m.time.dur>0&&isNum(m.time.pos)?{pos:Math.floor(m.time.pos/1000)*1000,dur:m.time.dur}:null};}   // (1.5.55: the song time to the second, so the line moves once a second)
 function frame(state,now,d){
  const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.mode),g=gearOf(state.gear);
  const limiter=rpm!==null&&rpm>=cfg.maxRpm-50,flash=!!state.shift||limiter,blink=flash?state.flash!==false:true;

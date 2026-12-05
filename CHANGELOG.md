@@ -2,6 +2,20 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD RED LINE PRO 1.5.55 (lead-car helper 0.13.23: USB covers and the song's time)
+
+- **Music layout: a line from the song's start to its end** (the user, on this layout only): the time played at the
+  left, a red line with a dot where the song is now, the length at the right, under the title and artist. The car's
+  `currentItemTime` is `[u32 position ms][u32 length ms]` (probe-2: USB "bad guy" 43.5 s of 3:14); the app moves the
+  position on between the helper's values while the song plays. A source that gives no length shows no line. The
+  title block fits above it, smaller if it must.
+- **USB song covers** (probe-2: JPEG, 300 x 300): helper 0.13.23 reads baseline JPEG (`jpeg.js`: Huffman, any chroma
+  sampling, restart markers, greyscale) and makes it small as it does Android Auto's PNG. Progressive JPEG is still
+  refused (shown as a note).
+- **No more music in probe.txt** (the user: the music works): the helper still reads the media player for the HUD, but
+  the QR page's probe.txt no longer lists it (subscriptions, events, the changes in order, covers, the song, the
+  redline-someip lines and the car's descriptions of the music services).
+
 ## HUD RED LINE PRO 1.5.54
 
 - **Music layout: a long title goes on to the next line** (the user): a title too wide for one line is broken between

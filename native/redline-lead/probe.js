@@ -74,6 +74,10 @@ const WORDS = new RegExp('^[' + L + '0-9 \\-\'.,&()!?:]+$'), LETTERS2 = new RegE
 // 0.13.18: the music fields, each change kept (at most MEDIA_MAX) with the text found in it, for probe.txt
 // 0.13.20: the player's state too, and more changes kept (one per instance and source)
 const MEDIA = ['playerMetadata', 'trackProgress', 'currentItemMetadata', 'playerState', 'currentStationFmDab'], MEDIA_MAX = 200;
+// 0.13.23 (the user: the music works, no more music in the probe log): the music services are still read for the HUD,
+// but probe.txt no longer lists them (subscriptions, events, changes, covers, the song, redline-someip lines, descriptions)
+const MUSIC_LOG = false, MUSIC_SIDS = ['0xb042', '0xb034'], MUSIC_IFACES = /hmimediastate|mediaplayer|tunerfmamdab/i;
+const musicLine = (l) => !MUSIC_LOG && (MUSIC_SIDS.some((s) => String(l).indexOf(s) >= 0) || MUSIC_IFACES.test(String(l)));
 /** The readable text in a value's bytes: UTF-8 runs, and UTF-16 (BE / LE) when every other byte is 0. */
 function textOf(h) {
     if (typeof h !== 'string' || !h) return '';
@@ -121,6 +125,13 @@ function coverOf(p) {
 // (PNG) made small here (png.js) and handed over once for each new one (the app says which it has: coverWant)
 const SOURCES = { 1: 'Online', 2: 'USB', 3: 'USB', 33: 'USB', 34: 'USB', 4: 'Bluetooth', 5: 'Bluetooth', 7: 'Music', 10: 'CarPlay', 40: 'OAP', 41: 'Android Auto' };
 const COVER_SIZE = 96, COVER_MAX = 4 * 1024 * 1024, COVER_CHECK_MS = 1000;
+/** 0.13.23 (probe-2, USB: 0000a9d4 0002f60f = 43.5 s of 3:14 "bad guy"): currentItemTime as [u32 position ms][u32 length ms],
+ *  with when it came; null while the length is 0 (nothing playing, or a source that does not tell it). */
+function timeOf(v) {
+    if (!v || !v.hex || v.hex.length < 16 || !/^[0-9a-f]+$/.test(v.hex)) return null;
+    const pos = parseInt(v.hex.slice(0, 8), 16), dur = parseInt(v.hex.slice(8, 16), 16);
+    return dur > 0 && dur < 24 * 3600 * 1000 ? { pos: Math.min(pos, dur), dur, at: v.at || 0 } : null;
+}
 /** The song now from the probe's values, or null. */
 function songOf(values) {
     let best = null;
@@ -129,7 +140,7 @@ function songOf(values) {
         const v = values[k], it = v && itemOf(v.hex); if (!it || !(it.title || it.artist)) return;
         if (it.title === 'Android Auto' && !it.artist) return;   // (Android Auto's own name while nothing plays)
         const st = values['playerState' + (m[1] || '')], playing = !!(st && st.hex === '01'), at = Math.max(v.at || 0, st && st.at || 0), inst = m[2] ? Number(m[2]) : 1;
-        if (!best || playing > best.playing || playing === best.playing && at > best.at) best = { inst, source: SOURCES[inst] || String(inst), playing, title: it.title || '', artist: it.artist || '', album: it.album || '', cover: it.cover || '', at };
+        if (!best || playing > best.playing || playing === best.playing && at > best.at) best = { inst, source: SOURCES[inst] || String(inst), playing, title: it.title || '', artist: it.artist || '', album: it.album || '', cover: it.cover || '', at, time: timeOf(values['currentItemTime' + (m[1] || '')]) };
     });
     return best;
 }
@@ -147,9 +158,10 @@ class Cover {
         if (st.size > COVER_MAX) { this.info.error = 'too large'; return; }
         try {
             const b = fs.readFileSync(p);
-            if (b[0] === 0xff && b[1] === 0xd8) { this.info.kind = 'jpeg'; this.info.error = 'jpeg not read yet'; return; }
-            const PNG = require('./png'), img = PNG.decode(b);
-            this.data = PNG.thumb(img, COVER_SIZE).toString('base64'); Object.assign(this.info, { kind: 'png', w: COVER_SIZE, h: COVER_SIZE, from: img.w + 'x' + img.h });
+            // 0.13.23: USB covers are JPEG (probe-2: 300 x 300), read by jpeg.js
+            const jpg = b[0] === 0xff && b[1] === 0xd8, PNG = require('./png'); this.info.kind = jpg ? 'jpeg' : 'png';
+            const img = jpg ? require('./jpeg').decode(b) : PNG.decode(b);
+            this.data = PNG.thumb(img, COVER_SIZE).toString('base64'); Object.assign(this.info, { w: COVER_SIZE, h: COVER_SIZE, from: img.w + 'x' + img.h });
         } catch (e) { this.info.error = String(e && e.message || e).slice(0, 60); }
     }
 }
@@ -237,7 +249,7 @@ class Probe {
     }
     /** The second redline-someip's specs: each service on any instance (only its availability lines are read). */
     discoverSpecs() { const by = {}; this.list.forEach((s) => { if (!by[s.sid]) by[s.sid] = [hex(s.sid), ANY, s.major, s.group, hex(s.event), 'f'].join(':'); }); return Object.keys(by).map((k) => by[k]); }
-    note(l, now) { if (this.lines.length < LOG_MAX) this.lines.push(new Date(now || Date.now()).toISOString().slice(11, 19) + ' ' + l.slice(0, 160)); }
+    note(l, now) { if (musicLine(l) || !MUSIC_LOG && /^i\d+: /.test(l)) return; if (this.lines.length < LOG_MAX) this.lines.push(new Date(now || Date.now()).toISOString().slice(11, 19) + ' ' + l.slice(0, 160)); }
     /** A line of the second one: 'av <sid> <inst> 1' for an instance offered. Returns a service to subscribe again on another instance (its sid), or null. */
     discover(l, now) {
         const p = l.split(' '); this.note('any: ' + l, now);
@@ -264,7 +276,7 @@ class Probe {
         const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now();
         // 0.13.15: each wipe counted (its start), so the app sees every one though it reads the values once a second
         if (s.field === 'wiper' && changed && h && h !== WIPER_REST) v.wipes = (v.wipes || 0) + 1;
-        if (changed && MEDIA.indexOf(s.field) >= 0 && this.media.length < MEDIA_MAX) this.media.push({ at: now || Date.now(), field: key, hex: h });
+        if (MUSIC_LOG && changed && MEDIA.indexOf(s.field) >= 0 && this.media.length < MEDIA_MAX) this.media.push({ at: now || Date.now(), field: key, hex: h });
         return changed;
     }
     /** The source names the car's description gives an instance of the media player. */
@@ -274,21 +286,22 @@ class Probe {
         const s = songOf(this.values); if (!s) return null;
         this.coverArt.update(s.cover, now || Date.now()); const c = Object.assign({}, this.coverArt.info);
         if (this.coverArt.data && this.coverWant !== c.seq) c.data = this.coverArt.data;
-        return { inst: s.inst, source: s.source, playing: s.playing, title: s.title, artist: s.artist, album: s.album, at: s.at, cover: c };
+        return { inst: s.inst, source: s.source, playing: s.playing, title: s.title, artist: s.artist, album: s.album, at: s.at, time: s.time, cover: c };
     }
     status() { return { music: this.music(), on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
     /** probe.txt: why a value comes or not. */
     text(now) {
         const out = ['# Cluster Redline helper · probe (read only) · ' + new Date(now || Date.now()).toISOString() + (this.on ? ' · running since ' + new Date(this.since || 0).toISOString() : ' · not running (QR log collection or the warning recording on starts it)'), ''];
-        out.push('## subscriptions'); this.list.forEach((s) => out.push(s.field + '  ' + s.spec + '  offered: ' + (this.avail[hex(s.sid) + '/' + s.inst] === undefined ? '?' : this.avail[hex(s.sid) + '/' + s.inst]) + '  values: ' + (this.values[s.field] ? this.values[s.field].n + ' last ' + this.values[s.field].hex : 0)));
+        out.push('## subscriptions'); this.list.filter((s) => MUSIC_LOG || !MUSIC_IFACES.test(s.iface)).forEach((s) => out.push(s.field + '  ' + s.spec + '  offered: ' + (this.avail[hex(s.sid) + '/' + s.inst] === undefined ? '?' : this.avail[hex(s.sid) + '/' + s.inst]) + '  values: ' + (this.values[s.field] ? this.values[s.field].n + ' last ' + this.values[s.field].hex : 0)));
         // 0.13.20: the media player on each source's instance, named as the car's description names it
-        this.multiSpecs().forEach((m) => { const names = this.instNames(m.inst);
+        if (MUSIC_LOG) this.multiSpecs().forEach((m) => { const names = this.instNames(m.inst);
             this.list.filter((s) => MULTI[s.iface]).forEach((s) => { const k = s.field + '@' + m.inst, a = this.avail[hex(s.sid) + '/' + m.inst];
                 out.push(k + (names ? ' (' + names + ')' : '') + '  ' + [hex(s.sid), m.inst, s.major, s.group, hex(s.event), 'f'].join(':') + '  offered: ' + (a === undefined ? '?' : a) + '  values: ' + (this.values[k] ? this.values[k].n + ' last ' + this.values[k].hex : 0)); }); });
-        this.missing.forEach((m) => out.push('not subscribed: ' + m));
-        out.push('', '## instances offered (any instance asked)'); Object.keys(this.found).forEach((k) => out.push(k + ': ' + JSON.stringify(this.found[k])));
+        this.missing.filter((m) => !musicLine(m)).forEach((m) => out.push('not subscribed: ' + m));
+        out.push('', '## instances offered (any instance asked)'); Object.keys(this.found).filter((k) => !musicLine(k)).forEach((k) => out.push(k + ': ' + JSON.stringify(this.found[k])));
         if (Object.keys(this.inst).length) out.push('subscribed on another instance: ' + JSON.stringify(this.inst));
-        out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
+        out.push('', '## events that came (service event: count, last bytes)'); Object.keys(this.seen).filter((k) => !musicLine(k)).forEach((k) => out.push(k + ': ' + this.seen[k].n + ' ' + this.seen[k].hex));
+        if (MUSIC_LOG) {
         // 0.13.18: the music fields' changes in order, with the text in them
         // 0.13.21: the media player's items read (title, artist, album, cover), and each cover file's kind and size
         const covers = {};
@@ -297,11 +310,12 @@ class Probe {
         out.push('', '## cover pictures (as the probe.txt is made)'); Object.keys(covers).forEach((c) => out.push(coverOf(c)));
         // 0.13.22: the song the app shows now and its cover as handed over
         { const m = this.music(now); if (m) { delete m.cover.data; out.push('song now: ' + JSON.stringify(m)); } else out.push('song now: none'); }
+        }
         out.push('', '## redline-someip lines'); this.lines.forEach((l) => out.push(l));
         out.push('', '## the descriptions on the car');
         // 0.13.17: each folder a target's fields were found in, once
-        TARGETS.forEach(([iface, fields]) => { const done = {}; fields.forEach((name) => { const w = {}, j = describe(iface, this.root, w, name); if (done[w.app || '-']) return; done[w.app || '-'] = true; let t = j ? JSON.stringify(j) : 'none'; if (t.length > DESC_MAX) t = t.slice(0, DESC_MAX) + '… (cut)'; out.push(iface + (w.app ? ' [' + w.app + ']' : '') + ': ' + t); }); });
+        TARGETS.filter(([iface]) => MUSIC_LOG || !MUSIC_IFACES.test(iface)).forEach(([iface, fields]) => { const done = {}; fields.forEach((name) => { const w = {}, j = describe(iface, this.root, w, name); if (done[w.app || '-']) return; done[w.app || '-'] = true; let t = j ? JSON.stringify(j) : 'none'; if (t.length > DESC_MAX) t = t.slice(0, DESC_MAX) + '… (cut)'; out.push(iface + (w.app ? ' [' + w.app + ']' : '') + ': ' + t); }); });
         return out.join('\n') + '\n';
     }
 }
-module.exports = { songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { MUSIC_LOG, timeOf, songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

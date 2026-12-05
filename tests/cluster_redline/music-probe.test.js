@@ -26,8 +26,8 @@ try{
  // each change kept whole (long titles), in order, in probe.txt
  const p=new PR.Probe(d);p.start(1);const long=Buffer.from('x'.repeat(10)+'Artist — A long song title '.repeat(10),'utf8').toString('hex');
  p.line('ev 0xb07d 0x8001 '+long,1000);p.line('ev 0xb07d 0x8001 '+long,2000);p.line('ev 0xb034 0x8005 '+Buffer.from('KBS 2FM').toString('hex'),3000);
- assert.strictEqual(p.status().values.playerMetadata.hex,long.slice(0,PR.LONG.playerMetadata*2),'kept long');assert.strictEqual(p.media.length,2,'each change once');
- const t=p.text(4000);assert(/## music changes in order/.test(t));assert(/playerMetadata [0-9a-f]+\n    utf8: .*Artist/.test(t));assert(/currentStationFmDab .*\n    utf8: KBS 2FM/.test(t));
+ assert.strictEqual(p.status().values.playerMetadata.hex,long.slice(0,PR.LONG.playerMetadata*2),'kept long');assert.strictEqual(p.media.length,0,'0.13.23 (the user): no music changes kept for probe.txt any more');
+ const t=p.text(4000);assert(!/## music changes in order/.test(t)&&!/playerMetadata|currentStationFmDab|0xb034|KBS/.test(t),'0.13.23: no music in probe.txt');assert.strictEqual(PR.MUSIC_LOG,false);
  for(let i=0;i<300;i++)p.line('ev 0xb07d 0x8002 '+i.toString(16).padStart(4,'0'),5000+i);assert(p.media.length<=200,'bounded');
 // 1.5.52 / helper 0.13.20 (the user's probe.txt: Android and USB music played, instance 1 empty): the media player on each
 // source's own instance, one more redline-someip each (its event lines do not say the instance), kept as field@instance
@@ -40,8 +40,7 @@ try{
  assert.strictEqual(p.line('ev 0xb042 0x8010 '+title,1100,4),true);p.line('ev 0xb042 0x8011 02',1200,41);p.line('ok',1300,4);
  assert.strictEqual(p.child,'off','an instance child does not set the main state');
  assert.strictEqual(p.values['currentItemMetadata@4'].hex,title);assert.strictEqual(p.values.currentItemMetadata,undefined);
- const t=p.text(2000);assert(/currentItemMetadata@4 \(ExternalDeviceBtA\)  0xb042:4:1:2:0x8010:f  offered: true  values: 1/.test(t),t);
- assert(/playerState@41 \(AndroidAutoProjected\)/.test(t));assert(/currentItemMetadata@4 [0-9a-f]+\n    utf8: NewJeans Ditto/.test(t));assert(/playerState@41 02/.test(t));assert(/i4: av 0xb042 4 1/.test(t));}
+ const t=p.text(2000);assert(!/currentItemMetadata|playerState|0xb042|i4: /.test(t),'0.13.23: the media player read, not written to probe.txt');}
 // the helper starts and ends them with the probe
 {const src=fs.readFileSync(path.join(repo,'native/redline-lead/redline-lead.js'),'utf8');assert(/startMultiChildren\(\)/.test(src)&&/probe\.line\(l, null, m\.inst\)/.test(src)&&/m\.forEach\(endChild\)/.test(src));}
 // 1.5.53 / helper 0.13.21: the media player's item as the user's car sent it (probe.txt 2026-12-05, USB on 2 and
@@ -51,6 +50,6 @@ try{
  assert.deepStrictEqual([aa.title,aa.artist,aa.cover],['River Flows in You','이루마','/var/cache/projectedmodes/aapd-cover-art-1.png']);
  assert.strictEqual(PR.itemOf('00000000'),null);assert(/^not read/.test(PR.coverOf('/etc/passwd')));assert(/^not read/.test(PR.coverOf('/var/cache/projectedmodes/../../etc/passwd')));
  const p=new PR.Probe(d);p.start(1);p.line('ev 0xb042 0x8010 0000018f030000000c0000000200000008feffbd04b0a000000500000012000000020000000efeffbc29d0c4c18cb144b2e80000060000000e000000030000000a041a000000000000006c0700000030000000020000002cfeff0059004f00550020004e0045005600450052002000570041004c004b00200041004c004f004e00450000080000000e000000030000000a041d000000000000004b0c0000000e000000030000000a041e0000000000000001010000000400000001000000011200000004000000010000000411000000be00000002000000bafeff002f006d006e0074002f00730068006100720065002f0065006e0074002f0063006f0076006500720073002f00680075002f002f006d00730063005f005b007600690064003a0031003000380036005d005b006400690064003a00320038003800380036005d005b00730065007200690061006c003a00450033004300480047004600310039003000300030003000300030003300320031005d002f0037003700450042002d0032004500410032002f0032003000340000',1000,2);const t=p.text(2000);
- assert(/item: \{"title":"봄날","artist":"방탄소년단"/.test(t));assert(/## cover pictures/.test(t)&&/\/mnt\/share\/ent\/covers\/.*: ENOENT/.test(t));}
+ assert(!/item: |## cover pictures|song now|0xb042/.test(t),'0.13.23: no music in probe.txt');}
 }finally{fs.rmSync(d,{recursive:true,force:true});}
 console.log('PASS: music value check: what is playing read as root (the media player on each source), each change with its text in probe.txt');

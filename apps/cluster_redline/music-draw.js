@@ -50,12 +50,23 @@ function wrap(cv, s, size, maxW, o, n) {
     if (s) out.push(fit(cv, s, size, maxW, o));
     return out;
 }
+/** (1.5.55) ms as m:ss (h:mm:ss past an hour). */
+function clock(ms) {
+    const t = Math.max(0, Math.floor((Number(ms) || 0) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60, two = (n) => (n < 10 ? '0' : '') + n;
+    return h ? h + ':' + two(m) + ':' + two(sec) : m + ':' + two(sec);
+}
+/** (1.5.55) The song time now: the helper's position moved on by the time since it came while playing; null without a length. */
+function timeNow(t, playing, now) {
+    if (!t || !(t.dur > 0) || typeof t.pos !== 'number') return null;
+    const run = playing && t.at > 0 && now > t.at ? Math.min(now - t.at, 10000) : 0;
+    return { pos: Math.min(t.dur, t.pos + run), dur: t.dur };
+}
 /** A sample for the Position / size preview: a song and a gradient square for its cover. */
 function sample() {
     const n = 48, rgb = Buffer.alloc(n * n * 3);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 3, t = y / n, d = Math.hypot(x - n / 2, y - n / 2) / (n / 2);
         rgb[i] = 40 * (1 - t) + 10 * t + (d < 0.55 ? 60 : 0); rgb[i + 1] = 90 * (1 - t) + 20 * t + (d < 0.55 ? 60 : 0); rgb[i + 2] = 160 * (1 - t) + 50 * t + (d < 0.55 ? 60 : 0); }
-    return { title: 'River Flows in You', artist: require('./strings').language() === 'ko' ? '이루마' : 'Yiruma', source: 'Android Auto', playing: true, cover: { seq: -1, w: n, h: n, rgb } };
+    return { title: 'River Flows in You', artist: require('./strings').language() === 'ko' ? '이루마' : 'Yiruma', source: 'Android Auto', playing: true, time: { pos: 83000, dur: 214000 }, cover: { seq: -1, w: n, h: n, rgb } };
 }
 /** The music line (music-overlay.js): the cover square at the left, the title over the artist, at w x h (420 x 72 at 100 %). */
 function drawLine(v, w, h) {
@@ -70,4 +81,4 @@ function drawLine(v, w, h) {
 }
 /** What the line shows, for its picture's key. */
 function key(v) { return JSON.stringify([v.title, v.artist, v.playing, v.cover ? v.cover.seq : null]); }
-module.exports = { wrap, cover, fit, sample, rgbaOf, drawLine, key };
+module.exports = { clock, timeNow, wrap, cover, fit, sample, rgbaOf, drawLine, key };
