@@ -93,10 +93,15 @@ function path(pre, turn, side) {
 // (the user's photo, the S-Class AR look) not one ribbon but swept-back arrowheads one after another along the path,
 // pale cyan with a blue rim and glow, flowing on towards the turn: five of them (COUNT), moved a PHASES-th of their gap at each phase.
 const PHASES = 8, PHASE_MS = 100, COUNT = 5, PALE = [205, 245, 255], RIM = [40, 170, 255];
-// (the user) the closer the turn, the deeper the colour: from PALE / RIM at NEAR_M to DEEP / DEEP_RIM at the junction
-// and while turning; a straight arrow keeps the pale one
-const DEEP = [60, 175, 255], DEEP_RIM = [0, 80, 220];
+// (the user) the closer the turn, the deeper the colour: pale at NEAR_M, deep at the junction and while turning; a
+// straight arrow keeps the pale one. (the user) In the navigation's own colour (navColor: the stock arrow's), blue by default.
 const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
+const rgb = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+/** The four colours for a navigation colour (#rrggbb): {pale, rim, deep, deepRim}; the default (no colour) as before. */
+function colours(hex) {
+    const c = rgb(hex); if (!c) return { pale: PALE, rim: RIM, deep: [60, 175, 255], deepRim: [0, 80, 220] };
+    return { pale: mix(c, [255, 255, 255], 0.72), rim: c, deep: mix(c, [255, 255, 255], 0.15), deepRim: mix(c, [0, 0, 0], 0.5) };
+}
 /** 0 (pale) .. 1 (deep) for an arrow {side, turn, pre}. */
 function depth(v) { return v.side && v.turn && !v.free ? Math.max(0, Math.min(1, 1 - (v.pre || 0) / PRE_FULL)) : 0; }
 // one arrowhead, standing up to the driver as in the photo (not laid flat on the road): along the path u, across it v;
@@ -109,7 +114,7 @@ function paint(cv, v, w, h, phase) {
     const { pts, end } = path(v.pre || 0, turn, side), last = end * SEG, at = (s) => pts[Math.max(0, Math.min(pts.length - 1, Math.round(s / SEG)))];
     // (the user) five arrowheads, evenly along the path, flowing on: one fades out at the end while the next fades in
     const gap = (last - 0.35) / COUNT;
-    const d = depth(v), pale = mix(PALE, DEEP, d), rim = mix(RIM, DEEP_RIM, d);
+    const d = depth(v), C = colours(v.color), pale = mix(C.pale, C.deep, d), rim = mix(C.rim, C.deepRim, d);
     for (let k = 0; k < COUNT; k++) {
         const s = 0.35 + (k + (phase || 0) / PHASES) * gap;
         const p = at(s), q = at(s + 0.1), P = proj(p.x, p.z), Q = proj(q.x, q.z), N = proj(at(s + gap).x, at(s + gap).z);
@@ -134,8 +139,8 @@ function rect() { return { x: 160, y: 226, w: W, h: H }; }
 /** (hud-compose / render-state) the arrow while the AR navigation layout shows: {v, r, key} or null. */
 function view(state) {
     const c = state.config; if (state.renderRpm === false || c.hudDesign !== 'rl-arnav' || c.hudRpmGaugeHidden || !require('./redline-hud').active(c)) return null;
-    const a = (state.aux || {}).arNav || STRAIGHT_VIEW, r = rect(c), v = { side: a.side, turn: a.turn, pre: a.pre, free: a.free ? 1 : 0, phase: a.phase || 0 };
-    return { v, r, key: [v.side, v.turn, v.pre, v.free, v.phase, r.x, r.y, r.w, r.h] };
+    const a = (state.aux || {}).arNav || STRAIGHT_VIEW, r = rect(c), v = { side: a.side, turn: a.turn, pre: a.pre, free: a.free ? 1 : 0, phase: a.phase || 0, color: require('./display-config').NAV_COLORS[c.navColor] || null };
+    return { v, r, key: [v.side, v.turn, v.pre, v.free, v.phase, v.color, r.x, r.y, r.w, r.h] };
 }
 const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 2 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
-module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, metres, path, paint, painter, rect, phaseAt, depth, SAMPLE, NEAR_M, PRE_FULL, DONE_MS, W, H };
+module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, metres, path, paint, painter, rect, phaseAt, depth, colours, SAMPLE, NEAR_M, PRE_FULL, DONE_MS, W, H };

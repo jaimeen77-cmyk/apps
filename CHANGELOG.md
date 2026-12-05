@@ -4,13 +4,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 ## HUD Redline 1.5.60
 
-- **AR navigation HUD layout** (HUD design -> Redline app layouts; the user, docs/NAV-AR-TURN-PLAN.ko.md): speed, the
-  guidance distance and road, the rpm bar and the gear on top, and under them five pale-cyan, blue-rimmed arrowheads
-  flowing along the path in a light perspective. With no guidance or the next turn farther than 100 m they flow
+- **AR navigation HUD layout** (HUD design -> Redline app layouts; the user, docs/NAV-AR-TURN-PLAN.ko.md): the speed
+  and the gear on top (no rpm bar), and under them five arrowheads in the navigation's own colour (pale, with a rim)
+  flowing along the path in a light perspective. The guidance itself is not in the layout: the stock navigation
+  display shows as with any layout. With no guidance or the next turn farther than 100 m they flow
   straight; a left / right turn inside 100 m bends them towards it, the bend coming closer as the distance falls. At the
   junction the arrow straightens by what the car has turned (the yaw rate summed, else the GPS heading change, else in
   3 s), then shows straight for 1 s, and a next turn inside 100 m shows at once. The closer the turn, the deeper the
-  blue. With no guidance at all the arrow follows the steering wheel (`de.bmw.chassis.SteeringAngle`, as Live Data reads
+  colour. With no guidance at all the arrow follows the steering wheel (`de.bmw.chassis.SteeringAngle`, as Live Data reads
   it; added at install where the car has it). The normal navigation shows too. The yaw rate and the wheel angle are
   read 5 times a second only while this layout shows.
 - **AR turn check** (NAV tab -> Navigation display; the user, docs/NAV-AR-TURN-PLAN.ko.md): the value check before the

@@ -720,17 +720,12 @@ function drawMusic(cv,f,h){
 // (1.5.60, the user: AR navigation, docs/NAV-AR-TURN-PLAN.ko.md) the top line of the AR navigation layout: the speed, the
 // distance to the next maneuver and its road over a thin rpm bar, the gear. The AR arrow itself is ar-nav.js, painted
 // under the layout by hud-compose.js (the car's own guidance parts can show with it).
+// (1.5.60, the user) the AR navigation layout: only the speed and the gear above the arrow (ar-nav.js, drawn by
+// hud-compose); no rpm bar, and the guidance not here: the stock navigation display shows as it does with any layout
 function drawArNav(cv,f,h){
- const d=f.d,n=f.nav,ko=language()==='ko',o={align:'center',font:'num',literal:true},b={align:'center',font:'bold',literal:true};
- if(want(f,'gauge')){if(cv.reserve)cv.reserve(290,40,510,262);
-  const M=544;
-  if(n){let size=130;while(size>60&&cv.textWidth(n.distanceText,size,o)>500)size--;cv.text(n.distanceText||'',M,170,size,NF.text,o);
-   let line=n.description||'';while(line.length>2&&cv.textWidth(line,48,b)>500)line=line.slice(0,-2);if(line)cv.text(line,M,236,48,NF.dim,b);}
-  else cv.text(ko?'길안내 없음':'No route guidance',M,200,52,NF.dim,b);
-  const max=f.max,r=isNum(d.rpm)?clamp(d.rpm,0,max):0,q=cue(f),n0=30,x0=290,gw=17,gap=5,red=Math.floor(n0*clamp(f.redline/max,0,1)),lit=Math.round(n0*r/max);
-  for(let i=0;i<n0;i++)cv.fillRect(x0+i*(gw+gap),270,gw,16,i<lit?(i>=red||q.flash&&q.on?'#ff4a3a':NF.blue):i>=red?'#3a1416':NF.ring);}
- if(want(f,'speed')){if(cv.reserve)cv.reserve(70,40,200,240);cv.text(isNum(f.speed)?String(f.speed):'--',170,180,150,NF.text,o);cv.text('km/h',170,246,44,NF.dim,b);}
- if(want(f,'gear')){cv.text(h.gearText(d),918,180,150,NF.text,o);cv.text(ko?'기어':'gear',918,246,44,NF.dim,b);}
+ const ko=language()==='ko',o={align:'center',font:'num',literal:true},b={align:'center',font:'bold',literal:true};
+ if(want(f,'speed')){if(cv.reserve)cv.reserve(170,40,200,240);cv.text(isNum(f.speed)?String(f.speed):'--',270,180,150,NF.text,o);cv.text('km/h',270,246,44,NF.dim,b);}
+ if(want(f,'gear')){if(cv.reserve)cv.reserve(738,40,160,240);cv.text(h.gearText(f.d),818,180,150,NF.text,o);cv.text(ko?'기어':'gear',818,246,44,NF.dim,b);}
 }
 const DRAW={arnav:drawArNav,music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
