@@ -6,7 +6,7 @@ const {settings:effective,PROFILES,DEFAULTS}=require('./policy');
 const D=require('./display-config'),RL=require('./redline-hud'),HUD=require('./hud-draw'),CLUSTER=require('./draw'),NAV=require('./nav-draw');
 const {measurePart}=require('./component-canvas'),{placement}=require('./layout'),NAV_TEXT=require('./nav-text');
 // (1.4.54) the cluster settings are hidden in the Korean edition only; the English one shows them as before
-const hiddenCluster=()=>require('./strings').language()==='ko';
+const hiddenCluster=()=>true;   // (1.5.59, the user: the English edition as the Korean one) the cluster menu hidden in both
 // (1.5.0, the user, Korean edition) A hidden tab, Hidden settings (three presses on Basic within HIDDEN_MS, shown until the app
 // restarts), with three switches:
 //  - No operation while driving (driveLock, on): every press is ignored while the car moves (Road Traffic Act art. 49(1)11-2;
@@ -14,7 +14,8 @@ const hiddenCluster=()=>require('./strings').language()==='ko';
 //  - Animation layout (hudAnimation, off): the HUD and (1.5.10) the cluster offer Animation only when on (redline-hud.js stylesFor);
 //  - Cluster settings menu (clusterMenu, off): the CLUSTER tab and the car's CLUSTER bar button only when on.
 // The English edition has none of them (everything shown, nothing locked).
-const driveLockable=()=>require('./strings').language()==='ko',HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'];
+const driveLockable=()=>true,   // (1.5.59) the Hidden settings (drive lock, HUD animation, cluster menu) in both editions
+ HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'];
 const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
@@ -1339,7 +1340,7 @@ class SettingsPage{
   now=typeof now==='number'?now:Date.now();this.favArmed=null;if(this.favTry)this.endFavTry(false);
   if(!(this.resetAllArmed&&now-this.resetAllArmed<FAV_ARM)){this.resetAllArmed=now;this.favSay(0,tr('Press again within 4 s to reset all settings'));return false;}
   this.resetAllArmed=null;const target=this.favValues({values:{}}),changes={};
-  if(require('./strings').language()==='ko')Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:'',driveLock:'on',hudAnimation:'off',clusterMenu:'off'});
+  /* (1.5.59) both editions */Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:'',driveLock:'on',hudAnimation:'off',clusterMenu:'off'});
   // (the user) the saved favourites are never touched, nor the layout slots or the per-driver switch
   Object.keys(target).forEach(k=>{if(/^favorite\d|LayoutSlot\d|^driverProfiles$/.test(k))return;if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
   if(this.settings.get('layoutPreview'))changes.layoutPreview='';

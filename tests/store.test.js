@@ -27,7 +27,7 @@ function checkPackage(file, id, version, start, language, named) {
     assert.strictEqual(p.mguAppStartType || 'manually', start);
     assert.strictEqual(json(file, 'javascript/kit/locale.json').language, language);
     const title = json(file, 'rhmiData/variantGroups/Common/texts/en_GB.json')['SID_' + id.toUpperCase() + '_TITLE'];
-    // (1.5.1) a name given with --title (HUD RED LINE PRO, both editions) is shown as given; else the chosen language's
+    // (1.5.1) a name given with --title (HUD Redline, both editions) is shown as given; else the chosen language's
     if (named) assert.strictEqual(title, named, 'RHMI title as given'); else assert.strictEqual(/[가-힣]/.test(title), language === 'ko', 'RHMI title must use the chosen language');
     const spec = json(file, 'javascript/kit/app-spec.json');
     assert.strictEqual(spec.id, id);
@@ -88,7 +88,7 @@ async function checkSettingsEntry(file, id, version) {
         assert.strictEqual(spec.version, version);
         for (const text of ['Basic settings', 'HUD display setting', 'NAV display setting', 'App operation', 'Vehicle preset']) assert(labels.some((label) => label.toLowerCase() === t(text).toLowerCase()), text);
         // (1.4.54) the cluster settings are a hidden menu in the Korean edition (three presses on HUD); the English one shows them
-        assert.strictEqual(labels.some((label) => label.toLowerCase() === t('CLUSTER display setting').toLowerCase()), getLanguage() !== 'ko', 'CLUSTER tab: hidden in Korean, shown in English');
+        assert.strictEqual(labels.some((label) => label.toLowerCase() === t('CLUSTER display setting').toLowerCase()), false, 'CLUSTER tab: hidden in both editions (1.5.59: English as Korean)');
         assert(labels.includes('v' + version), 'visible version must match the installed package');
         assert(!handlers.BTN_SETTINGS, 'entry must not show the old status page and Settings button');
         labels.length = 0; const before=frames;handlers.BTN_HUD();
@@ -133,9 +133,9 @@ async function checkSettingsEntry(file, id, version) {
             assert(entries(file).includes('package/javascript/i18n.js'));
         }
         if (options.template === 'cluster_redline') await checkSettingsEntry(file, id, spec.version);
-        // (1.5.1) the name the car shows comes from --title (HUD RED LINE PRO), the icon from the source
+        // (1.5.1) the name the car shows comes from --title (HUD Redline), the icon from the source
         if (options.title) { const k = 'SID_' + id.toUpperCase() + '_TITLE'; ['ko_KR', 'en_US'].forEach((l) => assert.strictEqual(JSON.parse(read(file, 'package/rhmiData/variantGroups/Common/texts/' + l + '.json'))[k], options.title, id + ' ' + l)); }
-        if (options.template === 'cluster_redline') { assert.strictEqual(component.title.indexOf(options.language === 'en' ? 'HUD RED LINE PRO' : '허드레드라인'), 0); assert(read(file, 'package/rhmiData/variantGroups/Common/images/' + id + '_icon.png').equals(fs.readFileSync(path.join(ROOT, source, 'icon.png'))), id + ' icon'); }
+        if (options.template === 'cluster_redline') { assert.strictEqual(component.title.indexOf(options.language === 'en' ? 'HUD Redline' : '허드레드라인'), 0); assert(read(file, 'package/rhmiData/variantGroups/Common/images/' + id + '_icon.png').equals(fs.readFileSync(path.join(ROOT, source, 'icon.png'))), id + ' icon'); }
         assert(!identities.has(originalUuid), 'language variants need separate RHMI identities'); identities.add(originalUuid);
         assert(read(file, 'package/javascript/app.js').equals(fs.readFileSync(path.join(ROOT, source, 'main.js'))));
         const runtime = options.template + (options.language === 'en' ? '.en' : '');

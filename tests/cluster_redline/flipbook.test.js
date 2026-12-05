@@ -47,7 +47,7 @@ fs.writeFileSync(path.join(tmp,'my-pictures','drive.mpic'),MP.encode(fit('big-64
 fs.writeFileSync(path.join(tmp,'my-pictures','stop.mpic'),MP.encode(fit('pattern-64x36.gif')));
 MP.setDir(tmp);MP.scan(0,true);MP.reset();
 const client=new Client(),out=new Outputs(client,require(root+'/draw'),require(root+'/hud-compose'));
-const cfg={clusterDesign:'rl-car',hudDesign:'rl-car',sportClusterOutput:'redline',sportHudOutput:'redline'};
+const cfg={clusterDesign:'rl-car',hudDesign:'rl-car',sportClusterOutput:'redline',sportHudOutput:'redline',hudAnimation:'on'};   // (1.5.59: Animation a hidden setting in both editions)
 let speed=50;const tick=(t)=>{out.policy.modeSample(1,t-1000);out.policy.rpmSample(3000,t);out.aux={car:{cluster:MP.frameOf('cluster','D',speed,t,{lat:0,long:0}),hud:MP.frameOf('hud','D',speed,t,{lat:0,long:0})}};return out.tick(t,cfg);};
 let s=tick(1000);for(let t=1050;t<=1500;t+=50)s=tick(t);
 const early=client.of('effect').length;for(let t=1550;t<=4600;t+=50)s=tick(t);

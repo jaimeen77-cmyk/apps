@@ -159,12 +159,12 @@ function normalize(raw,out){
  // (1.4.54) the Korean edition has no Animation on the HUD (Korea's rule against video while driving): a saved one falls back
  out.hudAnimation=raw.hudAnimation==='on'?'on':'off';out.clusterMenu=raw.clusterMenu==='on'?'on':'off';out.driveLock=raw.driveLock==='off'?'off':'on';
  // (1.5.0) unless Hidden settings -> HUD Animation layout is on
- out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&require('./strings').language()==='ko'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
+ out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster
  out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&raw.clusterDesign!=='rl-eco'&&raw.clusterDesign!=='rl-fuel'&&raw.clusterDesign!=='rl-music'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
  // (1.5.10) the cluster's Animation too only with Hidden settings -> Animation layout on (Korean edition; a BC page or a
  // drive mode's screen set to it shows the own design meanwhile)
- if(out.clusterDesign==='rl-car'&&require('./strings').language()==='ko'&&out.hudAnimation!=='on')out.clusterDesign='own';
+ if(out.clusterDesign==='rl-car'&&out.hudAnimation!=='on')out.clusterDesign='own';
  out.hudTurnBlindSpot=raw.hudTurnBlindSpot==='on'?'on':'off';out.hudTurnSignals=raw.hudTurnSignals==='on'?'on':'off';out.hudTurnStyle=TURN_STYLES.includes(raw.hudTurnStyle)?raw.hudTurnStyle:'arrow';out.hudTurnColor=Object.prototype.hasOwnProperty.call(TURN_COLORS,raw.hudTurnColor)?raw.hudTurnColor:'green';
  TURN_PARTS.forEach(p=>{['OffsetX','OffsetY'].forEach(s=>{const v=raw[p.prefix+s];if(typeof v==='number'&&isFinite(v))out[p.prefix+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});out[p.prefix+'Hidden']=raw[p.prefix+'Hidden']===true;});
  if(typeof raw.hudTurnScale==='number'&&isFinite(raw.hudTurnScale))out.hudTurnScale=Math.max(20,Math.min(300,Math.round(raw.hudTurnScale/5)*5));

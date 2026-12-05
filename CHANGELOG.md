@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.59 (the English edition renamed from HUD RED LINE PRO)
+
+- **The English edition as the Korean one** (the user): the CLUSTER display setting tab and the cluster's position / size
+  are hidden until Hidden settings -> Cluster settings menu is on; a fresh install leaves the cluster stock in every
+  drive mode; the Animation layout is offered only with Hidden settings -> HUD Animation layout on (a saved one falls
+  back to the own design); the Hidden settings tab (three presses on Basic settings) with the drive lock, on by
+  default; All settings: default resets these as in Korean. The clock zone, the watermark and the texts stay per
+  language.
+- **The English edition's name is HUD Redline** (the Store, the car's app list, the docs).
+
 ## HUD RED LINE PRO 1.5.58
 
 - **Music line (over any layout): narrower, the title on two lines when long** (the user): 340 x 88 at 100 % (was

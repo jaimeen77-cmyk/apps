@@ -29,5 +29,5 @@ function page(extra){const v={};spec.settings.forEach(s=>v[s.key]=s.default);Obj
 const lang=S.language,run=(l,fn)=>{S.language=()=>l;try{fn();}finally{S.language=lang;}};
 run('ko',()=>{let {pg}=page({clusterMenu:'off'});pg.tab=0;assert(!pg.keys().includes('clusterPlace'),'cluster hidden: no Cluster position / size');assert(pg.keys().includes('hudPlace'));
  ({pg}=page({clusterMenu:'on'}));pg.tab=0;assert(pg.keys().includes('clusterPlace'),'Cluster settings menu on: offered');});
-run('en',()=>{const {pg}=page();pg.tab=0;assert(pg.keys().includes('clusterPlace'),'English: as before');});
+run('en',()=>{let {pg}=page({clusterMenu:'off'});pg.tab=0;assert(!pg.keys().includes('clusterPlace'),'1.5.59: English as Korean, cluster hidden');({pg}=page({clusterMenu:'on'}));pg.tab=0;assert(pg.keys().includes('clusterPlace'));});
 console.log('alert-size-cluster-row: ok');

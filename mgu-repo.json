@@ -120,7 +120,7 @@
       "id": "cluster_redline_en",
       "kind": "app",
       "path": "store/apps/cluster_redline_en",
-      "title": "HUD RED LINE PRO (English)",
+      "title": "HUD Redline (English)",
       "description": "Retained partial rendering, independent outputs and batched custom settings with HUD navigation · ID8 unverified",
       "mguHmi": [
         "ID7",
@@ -147,7 +147,7 @@
           "--source",
           "apps/cluster_redline",
           "--title",
-          "HUD RED LINE PRO"
+          "HUD Redline"
         ],
         "sdk": "oap-sdk",
         "network": false,
