@@ -43,6 +43,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), spawnRaw
 const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
+// 0.13.39 (the user: still 17): not listened to again right after a prune; the helper and its media player readers at the top of probe.txt
 // 0.13.38: the media player's instances listened to for a minute, then only those with a song (all ten were offered: 10 of 17 redline-someip)
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
@@ -59,7 +60,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.38', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.39', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -310,10 +311,14 @@ function multiTick(now) {
     if (!probe.on) return;
     if (multiPlaying()) multiState.playAt = now;
     if (multiState.scanAt !== null && now - multiState.scanAt >= MULTI_SCAN_MS) { multiState.scanAt = null;
+        multiState.rescanAt = now;   // (0.13.39) not listened to again at once: with nothing seen playing, the prune was undone the next second
         multiChildren.filter((c) => !multiSong(c.inst)).forEach((c) => { multiState.pruned.add(c.sid + '/' + c.inst); multiChildren.splice(multiChildren.indexOf(c), 1); endChild(c); log('probe: instance ' + c.inst + ' without a song, its redline-someip ended'); }); }
     if (multiState.pruned.size && now - multiState.playAt >= MULTI_QUIET_MS && now - multiState.rescanAt >= MULTI_RESCAN_MS) { multiState.rescanAt = now; const back = Array.from(multiState.pruned); multiState.pruned.clear();
         back.forEach((k) => { const i = k.indexOf('/'); startMultiFor(k.slice(0, i), Number(k.slice(i + 1))); }); }
 }
+// (0.13.39, the user: still 17 with 0.13.38) the helper's version and the media player readers at the top of probe.txt
+memory.extra = () => 'helper ' + VERSION + ' · media player readers ' + multiChildren.length + (multiChildren.length ? ' on ' + multiChildren.map((c) => c.inst).join(',') : '') + ' · with a song ' + Object.keys(probe.values).filter((k) => /^currentItemMetadata@\d+$/.test(k) && multiSong(Number(k.split('@')[1]))).map((k) => k.split('@')[1]).join(',') +
+    ' · playing ' + (multiPlaying() ? 'yes' : 'no') + ' · let go ' + multiState.pruned.size + (multiState.scanAt !== null ? ' · listening to all since ' + Math.round((Date.now() - multiState.scanAt) / 1000) + ' s' : '');
 function startMultiFor(sid, inst) {
     if (multiChildren.some((c) => c.inst === inst && c.sid === sid) || probe.inst[sid] === inst || multiState.pruned.has(sid + '/' + inst)) return;
     if (multiState.scanAt === null) multiState.scanAt = Date.now();
