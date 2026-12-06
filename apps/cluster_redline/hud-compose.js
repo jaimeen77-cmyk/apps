@@ -46,15 +46,13 @@ function draw(state) {
     }
     if(D.navAllowed(state.config,state.mode)&&state.navigation&&state.navigation.visible){
         const hasTurn=state.navigation.maneuverVisible!==false;
-        // (1.5.65, the user) no Glow on the AR layout: its arrows draw into the cache's picture, no canvas made
-        const navStyle=state.config.hudDesign==='rl-arnav'&&state.config.navArrowStyle==='glow'?'icon':state.config.navArrowStyle;
         // Painters with drawSized() paint at the final HUD size (1:1 copy, no resampling).
         const paintNav=(id,base,value)=>{const r=D.navRect(state.config,id);if(under(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=base.drawSized?{W:iw,H:ih,draw:v=>base.drawSized(v,iw,ih),into:base.intoSized?(c,v)=>{if(!base.intoSized(c,v,iw,ih))c.blit(base.drawSized(v,iw,ih),0,0);}:undefined}:base;   // (1.5.64) intoSized: no canvas made   // (1.4.15: drawn at iw x ih, stretched to r)
            if(cache){const key=require('./render-state').navKey(state,id);if(key)cache.navigation(id,key,painter,value,r);}else blitScaled(cv,painter.draw(value),r);};
-        if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:navStyle,steps:state.config.navSteps!=='off'}));
+        if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle,steps:state.config.navSteps!=='off'}));
         // (1.4.6) Next turn taken out: not painted
         if(!state.config.hudLanesHidden&&state.navigation.lanes&&state.navigation.lanes.visible){
-            paintNav('Lanes',lanes,Object.assign({},state.navigation.lanes,{color:state.config.navColor,arrowStyle:navStyle}));
+            paintNav('Lanes',lanes,Object.assign({},state.navigation.lanes,{color:state.config.navColor,arrowStyle:state.config.navArrowStyle}));
         }
         if(hasTurn&&!state.config.hudTextHidden)paintNav('Text',text,Object.assign({},state.navigation,{textColor:state.config.navTextColor}));
     }
