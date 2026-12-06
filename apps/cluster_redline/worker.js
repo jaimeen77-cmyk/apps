@@ -316,7 +316,9 @@ function start(ctx) {
             try { turnOverlay.tick(now, turnEdgeArgs.config, turnSignal.read(now), turnEdgeArgs.preview); } catch (x) {} armTurnEdge(); }, Math.max(1, e + 1));
     }
     // (1.5.85) the outputs' tick, the hottest closure, watched for V8 optimizing it again and again (opt-watch.js)
-    try { require('./opt-watch').add('worker.js tick', tick); } catch (e) {}
+    // (1.5.86, probe-9: 23 times optimized and 22 times thrown away in 8 minutes, each compile 10-48 MB of V8's compiler
+    // memory and seconds of a core on its helper threads: the CPU jumps) never optimized; what it calls still is
+    try { const ow = require('./opt-watch'); ow.neverOptimize('worker.js tick', tick); ow.add('worker.js tick', tick); } catch (e) {}
     function tick() {
         const at = mono(), wt = require('./work-meter').start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
         try {

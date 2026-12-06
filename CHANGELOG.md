@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.86
+
+- **The outputs' tick is no longer optimized** (probe-9: `worker.js tick` was optimized 23 times and thrown away 22
+  times in 8 minutes, and every CPU jump named it; each compile took 10-48 MB of V8's compiler memory and seconds
+  of a core on its helper threads). The tick now runs in V8's interpreter. The functions it calls are still
+  optimized on their own; the rest of the app is unchanged.
+- **Fix: the probe log froze the app for 3-7 s every 10 s** (1.5.85). V8 6.2's optimization status call waited for a
+  function being compiled. Asked for the tick in the middle of its compile, it held the JS thread for the whole
+  compile. It is now asked not to wait ("no sync"); a V8 without that form is not asked.
+
 ## HUD Redline 1.5.85
 
 - **Which functions V8 keeps compiling** (probe-8 with 1.5.84: its flags applied, and still a compile every 30-60
