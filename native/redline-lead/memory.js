@@ -53,12 +53,15 @@ function threadsOf(pid, prev, now, readFile) {
     // (0.14.0) the busiest other thread (its id and % of a core): one of V8's helpers or libuv's pool, or many at once
     const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, by = {}; let dt = null, top = [null, 0];
     fs.readdirSync('/proc/' + pid + '/task').forEach((tid) => { try { const st = rd('/proc/' + pid + '/task/' + tid + '/stat'), comm = st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')), f = st.slice(st.lastIndexOf(')') + 2).split(' ');
-        raw[tid] = { comm, t: Number(f[11]) + Number(f[12]), at: now };
+        raw[tid] = { comm, t: Number(f[11]) + Number(f[12]), at: now, start: Number(f[19]) };
         // (0.13.43) the JS thread (its id the process's) apart from the other 'node' threads (V8's collector, libuv's pool)
         const name = String(tid) === String(pid) ? 'main (JS)' : comm;
         const p = prev && prev[tid]; if (p && now > p.at) { dt = (now - p.at) / 1000; by[name] = (by[name] || 0) + (raw[tid].t - p.t); if (name !== 'main (JS)' && raw[tid].t - p.t > top[1]) top = [tid, raw[tid].t - p.t]; } } catch (e) {} });
     const hz = 100, list = dt ? Object.keys(by).map((k) => [k, Math.round(by[k] / hz / dt * 1000) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 12) : [];
-    return { raw, list, count: Object.keys(raw).length, top: dt && top[0] ? [Number(top[0]), Math.round(top[1] / hz / dt * 1000) / 10] : null };
+    // (0.14.1) the busiest one's start, seconds after the process's: V8's helper threads start with it (0.0 s), libuv's pool
+    // at its first file or zlib job, the kit's native ones later
+    const st = (t) => (raw[t] && raw[pid] && isFinite(raw[t].start) && isFinite(raw[pid].start) ? Math.round((raw[t].start - raw[pid].start) / hz * 10) / 10 : null);
+    return { raw, list, count: Object.keys(raw).length, top: dt && top[0] ? [Number(top[0]), Math.round(top[1] / hz / dt * 1000) / 10, st(top[0])] : null };
 }
 // 0.13.37 (the user's System Monitor: 16, then 17 redline-someip) every redline-someip on the head unit, from /proc: its
 // parent (the helper, or 1 for one left behind), its threads, its CPU since the last look (% of one core), its memory
@@ -103,6 +106,9 @@ class MemoryLog {
         const a = { pid, rss: n(mem.rss), heap: n(mem.heap), ext: n(mem.ext) };
         // (0.13.11, app 1.5.18) the longest the app's event loop stood still since its last report (ms)
         const lag = n(mem.lag); if (lag !== null) this.lagMax = Math.max(this.lagMax || 0, lag);
+        // (0.14.1, app 1.5.83) V8's memory outside its heap (the compiler's and the parser's zones; the highest of the
+        // reports in each sample) and its compiled code
+        if (Array.isArray(mem.v8m)) { const z = n(mem.v8m[0]), cd = n(mem.v8m[1]); if (z !== null) this.zoneMax = Math.max(this.zoneMax || 0, z); if (cd !== null) this.code = cd; }
         // (0.13.10, app 1.5.15) the canvases the app made in the last 30 s, by whom, and its new-space cap
         if (mem.alloc && typeof mem.alloc === 'object' && typeof mem.alloc.bytes === 'number') {
             const al = mem.alloc, top = Array.isArray(al.top) ? al.top.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 8).map((x) => [String(x[0]).slice(0, 40), Number(x[1]) || 0]) : [];
@@ -141,9 +147,10 @@ class MemoryLog {
             this.cpuPrev = Object.assign({ pid }, c); }
         // (0.13.34) the app's CPU by thread (/proc/<pid>/task/*/stat: its JS thread, V8's and libuv's, the kit's native ones)
         if (pid) { try { this.threads = threadsOf(pid, this.threadPrev, now); this.threadPrev = this.threads.raw; } catch (e) { this.threads = null; } }
-        if (this.threads && this.threads.list.length) { const m = this.threads.list.find((x) => x[0] === 'main (JS)'), o = this.threads.list.filter((x) => x[0] !== 'main (JS)').reduce((a, x) => a + x[1], 0); s.thr = [m ? Math.round(m[1]) : 0, Math.round(o), this.threads.count, this.threads.top ? this.threads.top[0] : null, this.threads.top ? Math.round(this.threads.top[1]) : null]; }
+        if (this.threads && this.threads.list.length) { const m = this.threads.list.find((x) => x[0] === 'main (JS)'), o = this.threads.list.filter((x) => x[0] !== 'main (JS)').reduce((a, x) => a + x[1], 0); s.thr = [m ? Math.round(m[1]) : 0, Math.round(o), this.threads.count, this.threads.top ? this.threads.top[0] : null, this.threads.top ? Math.round(this.threads.top[1]) : null, this.threads.top ? this.threads.top[2] : null]; }
         if (now - (this.someipAt || -Infinity) >= 30000) { this.someipAt = now; try { this.someip = someipProcs(this.someip && this.someip.raw, now, this.readFile); } catch (e) { this.someip = null; } }
         s.lag = this.lagMax || 0; this.lagMax = 0;
+        if (typeof this.zoneMax === 'number') { s.zone = this.zoneMax; this.zoneMax = null; } if (typeof this.code === 'number') s.code = this.code;
         // (0.13.36; probe-11: the minute of CPU by part was the QR page's own minute) each sample's parts, % of one core
         const prevAt = this.samples.length ? this.samples[this.samples.length - 1].at : null;
         if (prevAt !== null && this.work && this.work.length) { const span = (now - prevAt) / 1000, sum = {};
@@ -189,7 +196,7 @@ class MemoryLog {
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
             ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB' + cpuText(s);
         // (0.13.11) CPU: the app's (% of one core), the head unit's (all cores), the longest stop of the app's event loop
-        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' + (s.thr[2] ? ' (' + s.thr[2] + ' threads' + (s.thr[3] ? ', busiest ' + s.thr[3] + ' ' + s.thr[4] + '%' : '') + ')' : '') : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
+        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' + (s.thr[2] ? ' (' + s.thr[2] + ' threads' + (s.thr[3] ? ', busiest ' + s.thr[3] + ' ' + s.thr[4] + '%' + (typeof s.thr[5] === 'number' ? ' started +' + s.thr[5] + ' s' : '') : '') + ')' : '') : '') + (typeof s.zone === 'number' ? ' · V8 compiler ' + (s.zone / 1048576).toFixed(1) + ' MB' + (typeof s.code === 'number' ? ' code ' + (s.code / 1048576).toFixed(1) + ' MB' : '') : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
         const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));

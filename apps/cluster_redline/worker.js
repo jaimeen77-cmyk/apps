@@ -603,6 +603,10 @@ function start(ctx) {
                  try { if (cmd.mem) cmd.mem.lag = require('./alloc-watch').takeLag(); } catch (e) {}
                  // (1.5.73, helper 0.13.34) the CPU since the last report and the time its parts took (work-meter.js)
                  try { if (cmd.mem) cmd.mem.work = require('./work-meter').take(); } catch (e) {}
+                 // (1.5.83, probe-6: the jumps every ~30 s on one of the threads beside the JS one, 30-45 %, with no major
+                 // collection) V8's own memory outside its heap (the optimizing compiler's and the parser's zones) and its
+                 // compiled code: a compile on V8's helper threads shows as a jump in the first and a step in the second
+                 try { if (cmd.mem) { const V = require('v8'), h = V.getHeapStatistics(), c = V.getHeapSpaceStatistics().filter((x) => x.space_name === 'code_space')[0]; cmd.mem.v8m = [h.malloced_memory, c ? c.space_used_size : null]; } } catch (e) {}
                  // (1.5.28, helper 0.13.13) what fills the JS heap and what takes the CPU, sent once each (profile-watch.js)
                  if (probeLogOn) try { const pw = require('./profile-watch'); pw.tick(Date.now()); const pr = pw.take(); if (pr && cmd.mem) cmd.mem.prof = pr; } catch (e) {}
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
