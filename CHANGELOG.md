@@ -8,6 +8,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   app used 20 %, the head unit busy at 97 %: clock time counted the time the app waited for a free core). The parts
   are now measured with the process's CPU time, and each repaint of the HUD (draw, difference, copy) is a part of its
   own, counted, so probe.txt (helper 0.13.37) shows the repaints a second while driving.
+- **The lane picture no longer redrawn for the camera's noise** (the user: lane lines, the car ahead and Android Auto
+  music on, 30 % CPU): the front camera's lines come 10-20 times a second, to the centimetre, and each new value drew
+  the whole lane picture again and sent all its pixels. A line now moves on only when it has moved by more than a
+  pixel at the car (5 cm, its angle 0.005); the car ahead by half a metre (a metre from 20 m, under a pixel there)
+  and its closing speed by 2 km/h. A new line type or colour still shows at once.
 
 ## HUD Redline 1.5.74
 
