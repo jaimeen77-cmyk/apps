@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.90
+
+- **The AR navigation log (ar.log) can be switched on again** (the user: to see why the route distance lags). The QR
+  log collection page has **AR navigation log** On / Off again, on the right (taken out in 1.5.69); the line above shows
+  `ar.log · N lines` while it is on. It goes back to Off at each app start, as before. The lead-car helper (0.14.5) still
+  writes ar.log as root, a line a second, and the QR page serves it: no new helper.
+- **ar.log tells where the distance came from and how old it is**: each line's app part also has `src` (the guidance's
+  provider), `distMs` (ms since the distance shown changed), `dartMs` and `dartBy` (the age of BMW's own guidance and
+  whether it came as an event or the 1 s read), `routeMs` and `hudMs` (the age of the phone's turn list and HUD view,
+  read once a second). A slow car or phone shows as an old source value; a slow app as a fresh one not yet shown.
+- Tests: `ar-log`, `ar-nav-layout`, `ar-turn-check`, `korean-ui`.
+
 ## Seats Easy Access 0.7.13 (less memory while unseen; no background photo)
 
 - **Nothing is drawn while the screen is not shown** (the user: it used a lot of memory). The app starts by itself and

@@ -30,6 +30,14 @@ assert(a.wanted(6900)); assert(!a.wanted(7100));
 // the QR page lists it; the app's folder only
 const S = require('../../native/redline-lead/share');
 assert(S.FILES.indexOf('ar.log') >= 0 && S.ALLOWED.test('/var/opt/public/oap/oap_3/data/ar.log'));
+// (1.5.90, the user: the distance lags) the app's distance source and ages go into each line as they come
+{ const b = new ArLog(root), d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'arlog-d2-')); b.start();
+  b.ask({ man: 'LEFT', dist: '300 m', src: 'CAR_PLAY', distMs: 1800, dartMs: null, dartBy: null, routeMs: 400, hudMs: null }, d2, 1000); assert(b.write(1000));
+  const l = JSON.parse(fs.readFileSync(path.join(d2, 'ar.log'), 'utf8').trim());
+  assert.deepStrictEqual([l.app.src, l.app.distMs, l.app.routeMs, l.app.dartMs], ['CAR_PLAY', 1800, 400, null], JSON.stringify(l.app));
+  const w = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8');
+  assert(/src: nv\.visible && nv\.provider \|\| null, distMs: ms\(arDistAt\), dartMs: ms\(maneuvers\.dartAt\), dartBy: navigationReadState\.conclusiveDart \|\| null, routeMs: ms\(routeEvents\.at\), hudMs: ms\(hudGuidance\.at\)/.test(w), 'the worker sends them');
+  assert(/if\(k!==arDistKey\)\{arDistKey=k;arDistAt=k\?at:null;\}/.test(w), 'the distance change timed every tick'); }
 console.log('ar-log: ok');
 // (0.13.26, the user's ar.log) the dong in Positioning.currentLocation: [u32 BE length][EF BB BF + UTF-8] strings
 {
