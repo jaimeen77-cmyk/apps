@@ -75,6 +75,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written; app 1.5.61);
 - 0.13.26: the dong name in Positioning.currentLocation sent with the position (`placeOf`; app 1.5.62, the AR navigation without guidance);
 - 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows (`status().wheel`), ar.log only when the app's AR log is on (app 1.5.63; the app's own read had no value);
+- 0.14.4: probe.txt names the functions the app keeps V8 from optimizing (app 1.5.86: the outputs' tick, optimized 23 times and thrown away 22 times in 8 minutes in probe-9).
 - 0.14.3: probe.txt lists the functions V8 optimized again and again (app 1.5.85, opt-watch.js), and each 10 s sample those optimized in it (probe-8: with the memory reducer and code flushing off, still a compile of 20-48 MB every 30-60 s).
 - 0.14.2: probe.txt says which V8 flags the app set to keep its compiled code (app 1.5.84; probe-7: each CPU jump was V8 compiling again, 22-47 MB of compiler memory, after its code was thrown away).
 - 0.14.1: each 10 s probe sample shows V8's memory outside its heap (the optimizing compiler's and the parser's zones, the highest of the app's reports) and its compiled code, and when the busiest other thread started after the app (V8's helper threads at 0 s, libuv's pool at its first job) (probe-6: the jumps every ~30 s on one thread beside the JS one, without a major collection).
