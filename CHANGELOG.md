@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.68
+
+- **The AR layout no longer repaints the HUD at every rpm change** (the user: "find everything that takes the CPU").
+  The layout draws no rpm, gear or readouts, but its frame key held them: while driving the whole HUD (800 × 480) was
+  drawn, compared with the last frame and copied (1.5 MB each) up to 30 times a second for an unchanged picture. Its
+  key now holds only what it shows (the M mark, the arrow, the text, the guidance); the arrow's streaks still move.
+
 ## HUD Redline 1.5.67
 
 - **Less CPU reading the helper** (probe-6: 7.8 % of the app's CPU). Lead-car helper 0.13.29 sends the QR log's and

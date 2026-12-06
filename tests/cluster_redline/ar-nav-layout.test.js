@@ -144,6 +144,13 @@ if (process.argv[2]) {
       assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
       const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
       s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
+    // (1.5.68, the user: "find what takes the CPU") the AR layout's key leaves out what it does not draw (rpm, gear,
+    // torque, shift): before, every rpm change repainted the whole HUD while driving; its picture is the same
+    { const sa = st('rl-arnav', ar), sb = Object.assign({}, sa, { rpm: 6100, gear: 'D5', torqueNm: 300, powerPS: 200 });
+      assert.strictEqual(HUD.key(sa), HUD.key(sb), 'rpm / gear: no repaint');
+      assert(Buffer.from(HUD.draw(sa).d).equals(Buffer.from(HUD.draw(sb).d)), 'and the same picture');
+      assert.notStrictEqual(HUD.key(sa), HUD.key(Object.assign({}, sa, { aux: Object.assign({}, sa.aux, { arNav: Object.assign({}, ar, { phase: 5 }) }) })), 'the streaks still repaint');
+      const sm = st('rl-music', ar); assert.notStrictEqual(HUD.key(sm), HUD.key(Object.assign({}, sm, { gear: 'D5' })), 'other layouts: as before'); }
     // (1.5.66, the user: "the dong name cannot be moved") while the layout is edited the name shows, guidance or not
     { const g = st('rl-arnav', ar); g.aux.place = '금호동2가'; const AR = require(js + '/ar-nav'); assert.strictEqual(AR.placeView(g), null, 'guided: no name');
       g.aux.placeAlways = true; assert(AR.placeView(g), 'being placed: the name shown');

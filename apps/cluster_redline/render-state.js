@@ -33,7 +33,10 @@ const CONFIG_KEYS=new WeakMap(),CONFIG_MARK='\u0000cfg';
 function configKey(c,d){let m=CONFIG_KEYS.get(c);if(!m){m={};CONFIG_KEYS.set(c,m);}if(m[d]===undefined){const config={};Object.keys(c).sort().forEach(k=>{if(k.indexOf(d)===0&&!(d==='hud'&&/^hud(?:Nav|Text|Lanes|Navigation)/.test(k)))config[k]=c[k];});m[d]=JSON.stringify(config);}return m[d];}
 function key(s,d){
  const c=s.config,face=s.renderRpm!==false,values=[];
- if(face){
+ // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its M mark: the
+ // rpm in its key repainted (and compared, and copied: 1.5 MB each) the whole HUD at every frame while driving
+ if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(CONFIG_MARK,['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
+ else if(face){
   values.push(CONFIG_MARK);
   D.partsFor(d,c).forEach(p=>{if(!c[d+p.key+'Hidden'])values.push(partKey(s,d,p.key));});
   if(c[d+'Design']&&c[d+'Design']!=='own')values.push(['redline',require('./redline-hud').key(s,d)]);
