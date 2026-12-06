@@ -66,7 +66,7 @@ try{
  L.multiTick(1e6+59000);assert.strictEqual(M.length,4,'not before a minute');
  L.multiTick(1e6+60000);assert.deepStrictEqual(M.map(c=>c.inst),[2,41,4],'the known ones stay, the one with a song learned');assert.deepStrictEqual(ended,[3]);assert(L.multiKnown.has(4));
  L.startMultiFor('0xb042',3);assert.strictEqual(M.length,3,'a let-go one not started again by its av line');
- assert(/helper 0\.13\.\d+ · media player readers 3 on 2,41,4 · with a song 4 · playing never seen · known 2,10,41,4 · not listened to 1/.test(L.memory.extra()),L.memory.extra());
+ assert(/helper 0\.1[34]\.\d+ · media player readers 3 on 2,41,4 · with a song 4 · playing never seen · known 2,10,41,4 · not listened to 1/.test(L.memory.extra()),L.memory.extra());
  /* the HMI's song changed and a kept instance's with it: no scan; with none: listened to again */
  {const T=2e6;S.rescanAt=0;S.hmi=null;S.hmiAt=null;L.probe.values.playerMetadata={n:1,hex:'aa',at:T};L.multiTick(T);
   L.probe.values.playerMetadata={n:2,hex:'bb',at:T+1000};L.probe.values['currentItemMetadata@4'].at=T+1500;L.multiTick(T+1000);L.multiTick(T+6000);assert.strictEqual(S.pruned.size,1,'the kept instance changed with it');

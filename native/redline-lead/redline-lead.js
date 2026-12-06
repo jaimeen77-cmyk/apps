@@ -43,7 +43,8 @@ const net = require('net'), fs = require('fs'), path = require('path'), spawnRaw
 const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
-// 0.13.44 (probe-4: the jumps in the other threads, 30-59 %, the app 20-40 MB bigger for a moment): each sample's thread count and busiest other thread; the app's V8 collections (gc minor/major, how many) as parts
+// 0.14.0 (the user: 18 down to 9 made the CPU and the memory better; only as many as asked?): the readers share redline-someip processes (bus.js): one for the main ones, more only for one service on two instances (the media player's)
+// (and, first made as 0.13.44, probe-4: the jumps in the other threads, 30-59 %, the app 20-40 MB bigger for a moment): each sample's thread count and busiest other thread; the app's V8 collections (gc minor/major, how many) as parts
 // 0.13.43 (probe-3: the car's signals 0.2 %, the CPU in 'the rest'): the app's JS thread apart from its other threads, in each sample
 // 0.13.42 (the user: 8 with USB and Android Auto alike): only the known song instances (USB 2, CarPlay 10, Android Auto 41) from the start; others only when the HMI's song changes elsewhere
 // 0.13.41 (probe: 'playing no' with the music on): the media player listened to again when the HMI's song changes elsewhere, not every 5 minutes
@@ -51,6 +52,9 @@ const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.joi
 // 0.13.39 (the user: still 17): not listened to again right after a prune; the helper and its media player readers at the top of probe.txt
 // 0.13.38: the media player's instances listened to for a minute, then only those with a song (all ten were offered: 10 of 17 redline-someip)
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
+// 0.14.0 (the user: 18 down to 9 made the CPU and the memory better): the readers share redline-someip processes (bus.js)
+const bus = new (require('./bus').Bus)(spawn, BIN, { debounce: Number(process.env.REDLINE_BUS_MS) > 0 ? Number(process.env.REDLINE_BUS_MS) : undefined });   // (a test's shorter wait)
+function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = name; return v; }
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
 // 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
@@ -65,7 +69,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.44', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.0', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -236,7 +240,7 @@ function onPosLine(l) {
 }
 function startPos() {
     if (posChild) return;
-    try { posChild = spawn(BIN, POS_SPECS, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { state.position.child = 'error'; return; }
+    try { posChild = someip(POS_SPECS, 'position'); } catch (e) { state.position.child = 'error'; return; }
     const c = posChild; state.position.child = 'starting'; posBuf = '';
     c.stdout.on('data', (d) => { if (posChild !== c) return; posBuf += d; let i; while ((i = posBuf.indexOf('\n')) >= 0) { const l = posBuf.slice(0, i); posBuf = posBuf.slice(i + 1); onPosLine(l.trim()); } if (posBuf.length > 1e6) posBuf = ''; });
     c.on('error', () => { state.position.child = 'error'; });
@@ -258,7 +262,7 @@ function onAccLine(l) {
 function syncAcc(on) {
     state.acc.on = on;
     if (on) { accAskedAt = Date.now(); if (accChild) return;
-        try { accChild = spawn(BIN, ACC_SPECS, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { state.acc.child = 'error'; return; }
+        try { accChild = someip(ACC_SPECS, 'acc'); } catch (e) { state.acc.child = 'error'; return; }
         const c = accChild; state.acc.child = 'starting'; accBuf = '';
         c.stdout.on('data', (d) => { if (accChild !== c) return; accBuf += d; let i; while ((i = accBuf.indexOf('\n')) >= 0) { const l = accBuf.slice(0, i); accBuf = accBuf.slice(i + 1); onAccLine(l.trim()); } if (accBuf.length > 1e6) accBuf = ''; });
         c.on('error', () => { state.acc.child = 'error'; });
@@ -277,7 +281,7 @@ let exploreChild = null;
 function startExplore() {
     let list = []; try { list = explore.start(); } catch (e) { explore.child = 'error'; return; }
     if (!list.length) { explore.child = 'none'; return; }
-    try { exploreChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { explore.child = 'error'; return; }
+    try { exploreChild = someip(list, 'explore', 'alone'); } catch (e) { explore.child = 'error'; return; }
     const c = exploreChild; explore.child = 'starting';
     lines(c, () => exploreChild === c, (l) => explore.line(l));
     c.on('error', () => { explore.child = 'error'; }); c.on('exit', () => { if (exploreChild === c) { exploreChild = null; explore.child = 'exited'; } });
@@ -292,7 +296,7 @@ const endChild = (c) => { if (!c) return; try { c.stdin.end(); } catch (e) {} se
 function lines(c, take, onLine) { let b = ''; c.stdout.on('data', (d) => { if (!take()) return; b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const l = b.slice(0, i); b = b.slice(i + 1); onLine(l.trim()); } if (b.length > 1e6) b = ''; }); }
 function startProbeChild() {
     const list = probe.start(); if (!list.length) { probe.child = 'none'; schedule(); return; }
-    try { probeChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { probe.child = 'error'; return; }
+    try { probeChild = someip(list, 'probe'); } catch (e) { probe.child = 'error'; return; }
     const c = probeChild; probe.child = 'starting';
     lines(c, () => probeChild === c, (l) => { if (probe.line(l)) schedule(); });
     c.on('error', () => { probe.child = 'error'; });
@@ -344,7 +348,7 @@ function startMultiFor(sid, inst, scanning) {
     if (multiChildren.some((c) => c.inst === inst && c.sid === sid) || probe.inst[sid] === inst || multiState.pruned.has(sid + '/' + inst)) return;
     if (!multiKnown.has(inst) && !scanning) { if (probe.multiSpecs().some((m) => m.specs.length && m.specs[0].split(':')[0] === sid)) multiState.pruned.add(sid + '/' + inst); return; }   // (0.13.43, probe-3: 'not listened to 23', other services' instances counted)
     if (scanning && multiState.scanAt === null) multiState.scanAt = Date.now();
-    probe.multiSpecs().filter((m) => m.inst === inst && m.specs.length && m.specs[0].split(':')[0] === sid).forEach((m) => { let c = null; try { c = spawn(BIN, m.specs, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { return; }
+    probe.multiSpecs().filter((m) => m.inst === inst && m.specs.length && m.specs[0].split(':')[0] === sid).forEach((m) => { let c = null; try { c = someip(m.specs, 'media player ' + sid + '@' + inst, 'extra'); } catch (e) { return; }
         c.inst = inst; c.sid = sid; multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
         c.on('error', () => {}); c.on('exit', () => { const i = multiChildren.indexOf(c); if (i >= 0) multiChildren.splice(i, 1); });
         log('probe: ' + sid + ' offered on instance ' + inst + ', its own redline-someip'); });
@@ -352,7 +356,7 @@ function startMultiFor(sid, inst, scanning) {
 function syncProbe(on) {
     if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild(); explore.reset(); if (exploreWanted) startExplore();
         const any = probe.discoverSpecs();
-        if (any.length) { try { discChild = spawn(BIN, any, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { discChild = null; }
+        if (any.length) { try { discChild = someip(any, 'discover', 'extra'); } catch (e) { discChild = null; }
             const c = discChild; if (c) { lines(c, () => discChild === c, (l) => { const sid = probe.discover(l), av = /^av (0x[0-9a-f]+) (\d+) 1$/.exec(l);
                 if (av && probe.on && Number(av[2]) !== 1) startMultiFor(av[1], Number(av[2]));
                 if (sid && probe.on) { log('probe: ' + sid + ' offered on instance ' + probe.inst[sid] + ', subscribed there'); const old = probeChild; probeChild = null; endChild(old); startProbeChild(); } });
@@ -374,7 +378,7 @@ function syncAr(ar, c) {
         if (!arLog.ask(ar, dir, now)) return;
         let list = []; try { list = arLog.start(); } catch (e) { arLog.child = 'error'; return; }
         if (!list.length) { arLog.child = 'none'; return; }
-        try { arChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { arLog.child = 'error'; return; }
+        try { arChild = someip(list, 'ar'); } catch (e) { arLog.child = 'error'; return; }
         const k = arChild; arLog.child = 'starting';
         lines(k, () => arChild === k, (l) => { arLog.line(l, Date.now()); if (/^ev 0x7532 /.test(l)) sendWheel(); });
         k.on('error', () => { arLog.child = 'error'; }); k.on('exit', () => { if (arChild === k) { arChild = null; arLog.child = 'exited'; } });
@@ -432,7 +436,7 @@ function mainText(now) {
     const ln = state.lane.data && Array.isArray(state.lane.data.lines) ? state.lane.data.lines.length : 0, P = state.position, A = state.acc, D = state.pdc, T = state.turn;
     const out = ['## the helper\'s subscriptions (0.12.1: offered by the car, received, the last value\'s age)',
         'subscriber ' + state.child + (state.error ? ' · ' + state.error : '') + ' · helper ' + VERSION,
-        'redline-someip running ' + readers().length + ': ' + readers().join(', '),
+        'redline-someip running ' + bus.list().length + ' for ' + readers().length + ' readers: ' + bus.list().map((p) => (p.running ? '' : '(starting) ') + p.readers.join('+') + ' (' + p.specs + ')').join(' · '),
         'front camera objects (lane lines, cut-in, side lanes, headway)  0xf139 offered ' + av('0xf139') + ' · received ' + state.cam.rx + ' · objects ' + (Array.isArray(state.cam.objects) ? state.cam.objects.length : 0) + (state.cam.lead ? ' · car ahead' : '') + ' · ' + age(state.cam.at),
         'lane lines  0xd024 offered ' + av('0xd024') + ' · received ' + state.lane.rx + ' · lines ' + ln + ' · ' + age(state.lane.at),
         'radar car ahead (headway)  0x3539 offered ' + av('0x3539') + ' · received ' + state.radar.rx + ' · ' + age(state.radar.at),
@@ -462,7 +466,7 @@ function onTurnLine(l) {
 function syncTurn(on) {
     state.turn.on = on;
     if (on) { turnAskedAt = Date.now(); if (turnChild) return;
-        try { turnChild = spawn(BIN, TURN_SPECS, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { state.turn.child = 'error'; return; }
+        try { turnChild = someip(TURN_SPECS, 'turn'); } catch (e) { state.turn.child = 'error'; return; }
         const c = turnChild; state.turn.child = 'starting';
         lines(c, () => turnChild === c, onTurnLine);
         c.on('error', () => { state.turn.child = 'error'; });
@@ -485,7 +489,7 @@ function onPdcLine(l) {
 function syncPdc(on) {
     state.pdc.on = on;
     if (on) { pdcAskedAt = Date.now(); if (pdcChild) return;
-        try { pdcChild = spawn(BIN, PDC_SPECS, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { state.pdc.child = 'error'; return; }
+        try { pdcChild = someip(PDC_SPECS, 'pdc'); } catch (e) { state.pdc.child = 'error'; return; }
         const c = pdcChild; state.pdc.child = 'starting';
         lines(c, () => pdcChild === c, onPdcLine);
         c.on('error', () => { state.pdc.child = 'error'; });
@@ -499,7 +503,7 @@ let posAskedAt = 0;
 function syncPos(on) { posWanted = on; state.position.on = on; if (on) { posAskedAt = Date.now(); startPos(); } else stopPos(); }
 function startChild() {
     if (child) return;
-    try { child = spawn(BIN, SPECS, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { state.error = String(e.message || e); return; }
+    try { child = someip(SPECS, 'main'); } catch (e) { state.error = String(e.message || e); return; }
     state.child = 'starting'; buf = ''; rec = null; pos = null;
     child.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); onLine(l.trim()); } if (buf.length > 1e6) buf = ''; });
     child.on('error', (e) => { state.error = String(e.message || e); });
@@ -549,4 +553,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

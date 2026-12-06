@@ -50,7 +50,7 @@ function cgroupProcs(c, root) {
 // busy %) between two samples, from /proc/<pid>/stat and /proc/stat, read only
 /** 0.13.34: the process's threads' CPU since prev ({raw: {tid: {comm, t, at}}, list: [[comm, % of a core]]}). */
 function threadsOf(pid, prev, now, readFile) {
-    // (0.13.44) the busiest other thread (its id and % of a core): one of V8's helpers or libuv's pool, or many at once
+    // (0.14.0) the busiest other thread (its id and % of a core): one of V8's helpers or libuv's pool, or many at once
     const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, by = {}; let dt = null, top = [null, 0];
     fs.readdirSync('/proc/' + pid + '/task').forEach((tid) => { try { const st = rd('/proc/' + pid + '/task/' + tid + '/stat'), comm = st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')), f = st.slice(st.lastIndexOf(')') + 2).split(' ');
         raw[tid] = { comm, t: Number(f[11]) + Number(f[12]), at: now };

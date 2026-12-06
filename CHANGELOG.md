@@ -6,9 +6,15 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - **Which threads jump, and V8's collections** (probe-4: the JS thread steady at 18-25 %, the jumps all in the other
   threads, 30-59 %, the app 20-40 MB bigger for a moment and back in the next sample): each 10 s sample of probe.txt
-  (helper 0.13.44) adds the app's thread count and its busiest other thread (id, % of a core), and V8's collections
+  (helper 0.14.0) adds the app's thread count and its busiest other thread (id, % of a core), and V8's collections
   as parts (`gc minor`, `gc major`: the JS thread's stops and how many a second, from perf_hooks), so the next probe
   says whether the collector, libuv's pool or the kit's native threads make the jumps.
+- **Fewer redline-someip** (probe-5: 10 of them, 67 MB and 70 threads; the user: going from 18 to 9 made the CPU and
+  the memory better and the app closed less often): helper 0.14.0's readers share processes (`bus.js`). The car
+  ahead, position, ACC, parking radar, turn signal, the probe's fields and the AR log share one; only the media
+  player's instances (USB, CarPlay, Android Auto) and the any-instance look need one each, since redline-someip's
+  lines do not say which instance sent them. About 5 instead of 10. A feature switched on restarts the shared one
+  once (a second or two without values); one switched off does not.
 
 ## HUD Redline 1.5.81
 
