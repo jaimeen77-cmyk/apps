@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.81
+
+- **The app's JS thread apart from its other threads** (probe-3: the car's signals' handlers 0.2 % of a core, 24 a
+  second, not the cause; the CPU in 'the rest'): each 10 s sample of probe.txt (helper 0.13.43) shows the JS thread
+  (our code, the kit's JavaScript) and the others (V8's collector, libuv's pool, the kit's native threads) apart, so
+  the next probe says which side the jumps are on. The CPU profile's '(program)' counted the idle event loop too.
+
 ## HUD Redline 1.5.80
 
 - **Only the music sources the car uses, from the start** (the user: 8 redline-someip with USB and with Android Auto
