@@ -4,6 +4,9 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 ## HUD Redline 1.5.66
 
+- **The AR arrow's streaks move every 0.2 s** (the user; it was 0.1 s). Half the arrow redraws and HUD frames while
+  driving, for less CPU (probe-5: the app at 40-110 % of a core, most of it outside the app's own code). At a stop they
+  stand still (below).
 - **The AR arrow stands still at a stop, now in the car too** (the user: "did not work"; probe-5). The car may send no
   speed while it stands, so the arrow went by a speed reading 2 s old at most and found none. It now uses the car's
   last speed, up to 5 minutes old.
