@@ -65,6 +65,12 @@ try{
  L.probe.values['playerState@41'].hex='02';L.multiTick(1e6+80000);assert.strictEqual(L.multiState.pruned.size,2,'paused under 20 s');
  L.multiTick(1e6+91000);assert.strictEqual(L.multiState.pruned.size,2,'0.13.39: not within 5 min of the prune');
  assert(/helper 0\.13\.\d+ · media player readers 1 on 41 · with a song 41 · playing no · let go 2/.test(L.memory.extra()),L.memory.extra());
- L.multiTick(1e6+60000+300000);assert.strictEqual(L.multiState.pruned.size,0,'5 min after it, nothing playing: listened to again');L.probe.on=false;}
+ L.multiTick(1e6+60000+300000);assert.strictEqual(L.multiState.pruned.size,0,'5 min after it, nothing playing: listened to again');
+ /* (0.13.41) the HMI's song changed and no kept instance's with it: another source, listened to again; with the kept one: not */
+ {const S=L.multiState,T=2e6;S.pruned.add('0xb042/2');S.rescanAt=0;S.seenPlaying=false;S.hmi=null;S.hmiAt=null;L.probe.values.playerMetadata={n:1,hex:'aa',at:T};L.multiTick(T);
+  L.probe.values.playerMetadata={n:2,hex:'bb',at:T+1000};L.probe.values['currentItemMetadata@41'].at=T+1500;L.multiTick(T+1000);L.multiTick(T+6000);assert.strictEqual(S.pruned.size,1,'the kept instance changed with it');
+  L.probe.values.playerMetadata={n:3,hex:'cc',at:T+100000};L.multiTick(T+100000);L.multiTick(T+104000);assert.strictEqual(S.pruned.size,1,'not before 5 s');
+  L.multiTick(T+105000);assert.strictEqual(S.pruned.size,0,'another source: listened to again');
+  S.pruned.add('0xb042/3');L.multiTick(T+400000);assert.strictEqual(S.pruned.size,1,'0.13.41: no playing ever seen: no 20 s rule');}L.probe.on=false;}
 }finally{fs.rmSync(d,{recursive:true,force:true});}
 console.log('PASS: music value check: what is playing read as root (the media player on each source), each change with its text in probe.txt');

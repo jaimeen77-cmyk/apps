@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.79
+
+- **The media player's readers stay let go while the same source plays** (the user's probe: 'playing no' with the music
+  on, so all ten instances were listened to again every 5 minutes, 16 redline-someip for a minute): the helper
+  (0.13.41) listens to them again when the HMI's own song changes and no kept instance's song changed with it (another
+  source), at most once a minute; the 20 s quiet rule only once a playing state was ever seen.
+
 ## HUD Redline 1.5.78
 
 - **The car's signals measured** (the user: the CPU still up now and then; the last probe: not the frame, which
