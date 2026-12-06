@@ -29,7 +29,20 @@ function siteOf() {
 }
 
 /** Puts a counting Canvas into the kit's canvas module, before the drawing modules take it (main.js, first). */
+// (1.5.84, probe-7: each CPU jump came with V8's compiler memory at 22-47 MB on one of its helper threads (started with
+// the app) and the compiled code shrinking at a major collection just before: the code V8 had optimized was thrown
+// away when idle (its memory reducer's collections age all code and flush it) and made again a few seconds later,
+// 3-4 s of a core each time, every 30-60 s) the code kept: no memory reducer (the app's own collections stay:
+// over HIGH_RSS, while the screen is closed, under memory pressure) and no code flushing or ageing. Costs the 2-3 MB of
+// code the app runs anyway. Node 8's V8 6.2 knows these flags.
+const V8_KEEP = ['--no-memory-reducer', '--no-flush-code', '--no-age-code'];
+let tuned = null;
+function keepCode(v8) { if (tuned !== null) return tuned; tuned = [];
+    // (code flushing and ageing are gone from V8 7 on: there only the memory reducer, so nothing prints)
+    const ver = String(process.versions && process.versions.v8 || '').split('.'), old = Number(ver[0]) < 7;
+    V8_KEEP.filter((f) => old || f === '--no-memory-reducer').forEach((f) => { try { (v8 || require('v8')).setFlagsFromString(f); tuned.push(f.slice(5)); } catch (e) {} }); return tuned; }
 function install(kit) {
+    keepCode();
     if (installed) return true;
     try {
         const K = kit || require('./kit/canvas'), Base = K.Canvas;
@@ -162,4 +175,4 @@ function kept() {
     return out;
 }
 
-module.exports = { HIGH_BACK_MS, HIGH_RSS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+module.exports = { keepCode, V8_KEEP, tuned: () => tuned, HIGH_BACK_MS, HIGH_RSS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

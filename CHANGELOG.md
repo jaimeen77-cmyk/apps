@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.84
+
+- **V8 keeps the code it compiled** (probe-7: every CPU jump came with V8's compiler memory at 22-47 MB on one of
+  its helper threads, 3-4 s of a core, and the compiled code shrank at a major collection just before): V8's
+  memory reducer collected while the app was quiet, aged and threw away its optimized code, and the code was
+  compiled again a few seconds later, every 30-60 s. The app now turns off the memory reducer and code flushing
+  and ageing (Node 8's V8 6.2 flags). The app's own collections stay (over the high line, screen closed, low
+  memory). The cost is the 2-3 MB of code the app runs anyway. probe.txt (helper 0.14.2) shows the flags set.
+
 ## HUD Redline 1.5.83
 
 - **Is it V8's compiler?** (probe-6: 4 redline-someip, 29 MB and 28 threads, was 10, 67 MB and 70; the CPU jumps

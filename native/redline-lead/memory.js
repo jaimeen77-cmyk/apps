@@ -108,7 +108,7 @@ class MemoryLog {
         const lag = n(mem.lag); if (lag !== null) this.lagMax = Math.max(this.lagMax || 0, lag);
         // (0.14.1, app 1.5.83) V8's memory outside its heap (the compiler's and the parser's zones; the highest of the
         // reports in each sample) and its compiled code
-        if (Array.isArray(mem.v8m)) { const z = n(mem.v8m[0]), cd = n(mem.v8m[1]); if (z !== null) this.zoneMax = Math.max(this.zoneMax || 0, z); if (cd !== null) this.code = cd; }
+        if (Array.isArray(mem.v8m)) { const z = n(mem.v8m[0]), cd = n(mem.v8m[1]); if (z !== null) this.zoneMax = Math.max(this.zoneMax || 0, z); if (cd !== null) this.code = cd; if (typeof mem.v8m[2] === 'string') this.v8keep = mem.v8m[2].slice(0, 80); }
         // (0.13.10, app 1.5.15) the canvases the app made in the last 30 s, by whom, and its new-space cap
         if (mem.alloc && typeof mem.alloc === 'object' && typeof mem.alloc.bytes === 'number') {
             const al = mem.alloc, top = Array.isArray(al.top) ? al.top.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 8).map((x) => [String(x[0]).slice(0, 40), Number(x[1]) || 0]) : [];
@@ -220,6 +220,7 @@ class MemoryLog {
         if (this.work && this.work.length) { const W = this.work, cpu = W.reduce((a, w) => a + w.cpu, 0), span = Math.max(1, (W[W.length - 1].at - W[0].at) / 1000 + 1), parts = {};
             W.forEach((w) => Object.keys(w.parts).forEach((k) => { parts[k] = (parts[k] || 0) + w.parts[k]; }));
             const sub = (k) => k === 'paint' || k.indexOf('sig:') === 0 || k.indexOf('gc ') === 0, own = Object.keys(parts).reduce((a, k) => a + (sub(k) ? 0 : parts[k]), 0), pc = (v) => (v / span / 10).toFixed(1) + '%';
+            if (typeof this.v8keep === 'string') out.push('V8 keeps its compiled code (app 1.5.84): ' + (this.v8keep ? 'no ' + this.v8keep.split(' ').join(', no ') : 'nothing set'));
             out.push('the app\'s CPU by part (' + Math.round(span) + ' s, % of one core): all ' + pc(cpu) + ' · ' + Object.keys(parts).filter((k) => k.indexOf('sig:') !== 0).sort((a, b) => parts[b] - parts[a]).map((k) => k + ' ' + pc(parts[k])).join(' · ') + ' · the rest (the kit, the signals\' native side, collections, threads; paint is part of frame, the gc parts are the JS thread stopped for V8 collections, inside the others) ' + pc(Math.max(0, cpu - own)));
             // (0.13.40, app 1.5.78) the car's signals by interface: their handlers' CPU and how many a second
             const cnt = {}; W.forEach((w) => Object.keys(w.times || {}).forEach((k) => { cnt[k] = (cnt[k] || 0) + w.times[k]; }));
