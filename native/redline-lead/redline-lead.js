@@ -43,6 +43,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), spawnRaw
 const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
+// 0.13.42 (the user: 8 with USB and Android Auto alike): only the known song instances (USB 2, Android Auto 41) from the start; others only when the HMI's song changes elsewhere
 // 0.13.41 (probe: 'playing no' with the music on): the media player listened to again when the HMI's song changes elsewhere, not every 5 minutes
 // 0.13.40 (app 1.5.78): probe.txt shows the car's signals' handlers (CPU, a second), by interface
 // 0.13.39 (the user: still 17): not listened to again right after a prune; the helper and its media player readers at the top of probe.txt
@@ -62,7 +63,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.41', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.42', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -312,6 +313,11 @@ const multiState = { scanAt: null, pruned: new Set(), offered: [], playAt: 0, re
 // the song comes from another source, listened to again then (at most every MULTI_HMI_MS); the 20 s quiet rule only
 // once a playing state was ever seen
 const HMI_WAIT_MS = 5000, MULTI_HMI_MS = 60000;
+// (0.13.42, the user: 8 with USB and with Android Auto alike, so why all ten?) only the instances known to carry a song
+// are listened to from the start: USB on 2, Android Auto on 41 (the user's probe of 0.13.21); the others only when the
+// HMI's song changes elsewhere (Bluetooth, ...), and one found with a song then is kept from then on
+const MULTI_KNOWN = [2, 41];
+const multiKnown = new Set(MULTI_KNOWN);
 function multiSong(inst) { const P = require('./probe'), v = probe.values['currentItemMetadata@' + inst], it = v && P.itemOf(v.hex); return !!(it && (it.title || it.artist) && !(it.title === 'Android Auto' && !it.artist)); }
 function multiPlaying() { return Object.keys(probe.values).some((k) => /^playerState(@\d+)?$/.test(k) && probe.values[k] && probe.values[k].hex === '01'); }
 function multiTick(now) {
@@ -322,19 +328,20 @@ function multiTick(now) {
     if (multiState.hmiAt !== null && now - multiState.hmiAt >= HMI_WAIT_MS) { const at = multiState.hmiAt; multiState.hmiAt = null;
         const kept = multiChildren.some((c) => { const v = probe.values['currentItemMetadata@' + c.inst]; return v && v.at && Math.abs(v.at - at) <= HMI_WAIT_MS + 1000; }) || (probe.values.currentItemMetadata && Math.abs((probe.values.currentItemMetadata.at || 0) - at) <= HMI_WAIT_MS + 1000);
         if (!kept && multiState.pruned.size && now - multiState.rescanAt >= MULTI_HMI_MS) { multiState.rescanAt = now; const back = Array.from(multiState.pruned); multiState.pruned.clear(); log('probe: the HMI\'s song changed elsewhere, the media player listened to again');
-            back.forEach((k) => { const i = k.indexOf('/'); startMultiFor(k.slice(0, i), Number(k.slice(i + 1))); }); } }
+            back.forEach((k) => { const i = k.indexOf('/'); startMultiFor(k.slice(0, i), Number(k.slice(i + 1)), true); }); } }
     if (multiState.scanAt !== null && now - multiState.scanAt >= MULTI_SCAN_MS) { multiState.scanAt = null;
         multiState.rescanAt = now;   // (0.13.39) not listened to again at once: with nothing seen playing, the prune was undone the next second
-        multiChildren.filter((c) => !multiSong(c.inst)).forEach((c) => { multiState.pruned.add(c.sid + '/' + c.inst); multiChildren.splice(multiChildren.indexOf(c), 1); endChild(c); log('probe: instance ' + c.inst + ' without a song, its redline-someip ended'); }); }
-    if (multiState.seenPlaying && multiState.pruned.size && now - multiState.playAt >= MULTI_QUIET_MS && now - multiState.rescanAt >= MULTI_RESCAN_MS) { multiState.rescanAt = now; const back = Array.from(multiState.pruned); multiState.pruned.clear();
-        back.forEach((k) => { const i = k.indexOf('/'); startMultiFor(k.slice(0, i), Number(k.slice(i + 1))); }); }
+        multiChildren.forEach((c) => { if (multiSong(c.inst)) multiKnown.add(c.inst); });
+        multiChildren.filter((c) => !multiKnown.has(c.inst)).forEach((c) => { multiState.pruned.add(c.sid + '/' + c.inst); multiChildren.splice(multiChildren.indexOf(c), 1); endChild(c); log('probe: instance ' + c.inst + ' without a song, its redline-someip ended'); }); }
+    // (0.13.42) no rescan for a quiet player: the known instances stay, and another source shows in the HMI's song
 }
 // (0.13.39, the user: still 17 with 0.13.38) the helper's version and the media player readers at the top of probe.txt
 memory.extra = () => 'helper ' + VERSION + ' · media player readers ' + multiChildren.length + (multiChildren.length ? ' on ' + multiChildren.map((c) => c.inst).join(',') : '') + ' · with a song ' + Object.keys(probe.values).filter((k) => /^currentItemMetadata@\d+$/.test(k) && multiSong(Number(k.split('@')[1]))).map((k) => k.split('@')[1]).join(',') +
-    ' · playing ' + (multiPlaying() ? 'yes' : multiState.seenPlaying ? 'no' : 'never seen') + ' · let go ' + multiState.pruned.size + (multiState.scanAt !== null ? ' · listening to all since ' + Math.round((Date.now() - multiState.scanAt) / 1000) + ' s' : '');
-function startMultiFor(sid, inst) {
+    ' · playing ' + (multiPlaying() ? 'yes' : multiState.seenPlaying ? 'no' : 'never seen') + ' · known ' + Array.from(multiKnown).join(',') + ' · not listened to ' + multiState.pruned.size + (multiState.scanAt !== null ? ' · listening to all since ' + Math.round((Date.now() - multiState.scanAt) / 1000) + ' s' : '');
+function startMultiFor(sid, inst, scanning) {
     if (multiChildren.some((c) => c.inst === inst && c.sid === sid) || probe.inst[sid] === inst || multiState.pruned.has(sid + '/' + inst)) return;
-    if (multiState.scanAt === null) multiState.scanAt = Date.now();
+    if (!multiKnown.has(inst) && !scanning) { multiState.pruned.add(sid + '/' + inst); return; }
+    if (scanning && multiState.scanAt === null) multiState.scanAt = Date.now();
     probe.multiSpecs().filter((m) => m.inst === inst && m.specs.length && m.specs[0].split(':')[0] === sid).forEach((m) => { let c = null; try { c = spawn(BIN, m.specs, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { return; }
         c.inst = inst; c.sid = sid; multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
         c.on('error', () => {}); c.on('exit', () => { const i = multiChildren.indexOf(c); if (i >= 0) multiChildren.splice(i, 1); });
@@ -540,4 +547,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

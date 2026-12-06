@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.80
+
+- **Only the music sources the car uses, from the start** (the user: 8 redline-someip with USB and with Android Auto
+  alike, so why listen to all ten?): the helper (0.13.42) listens to the media player's instances known to carry a
+  song, USB on 2 and Android Auto on 41, and not to the other eight (no minute with all ten at the start). Those are
+  listened to only when the HMI's song changes and no kept instance's song with it (Bluetooth, ...), and one found
+  with a song is kept from then on. 9 redline-someip with the music on, steady.
+
 ## HUD Redline 1.5.79
 
 - **The media player's readers stay let go while the same source plays** (the user's probe: 'playing no' with the music
