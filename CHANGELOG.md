@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.69
+
+- **No log collection but two, switched on the QR log page** (the user). The QR log page has **Probe log (CPU / memory)**
+  and **Warning recording**, each On / Off. Lead-car helper 0.13.30:
+  - the probe log's probe.txt holds only the app's memory, CPU, restarts and its own log; the app sends its memory
+    reports and runs its CPU profile only while it is on;
+  - the car values the helper reads as root for the app's features (weather, parking, music, the eco / fuel gauges) are
+    read only for the features that are on, not all twenty-odd whenever one is on; the QR page no longer starts them;
+  - Position check, AR turn check and the AR navigation log are taken out of the app (and off).
+- **No 30 frames a second for the AR layout alone** (the user). The faster rate while the rpm moves is kept only while
+  a shown output draws the rpm.
+
 ## HUD Redline 1.5.68
 
 - **The AR layout no longer repaints the HUD at every rpm change** (the user: "find everything that takes the CPU").
