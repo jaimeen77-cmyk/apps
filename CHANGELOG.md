@@ -21,7 +21,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - **Where the CPU goes, measured on the car** (the user: find why it takes this CPU, engine on or off; on a PC one
   frame with nothing shown takes 0.1 ms, too little to explain 13-16 %). With the probe log on, probe.txt shows the
   app's CPU split by part: its background frame, the helper's messages, the settings screen, and the rest (the kit, the
-  car's signals, collections, threads); and by thread. Lead-car helper 0.13.34.
+  car's signals, collections, threads); and by thread.
+- **Far fewer SOME/IP readers for the music** (the user's System Monitor: 16 `redline-someip`). For the music on the
+  HUD the lead-car helper started a reader of its own for each of the media player's ten other instances at once,
+  offered by the car or not: each one a SOME/IP client of the car's `vsomeipd`. Helper 0.13.35 starts one only for an
+  instance the car says it offers.
 
 ## HUD Redline 1.5.72
 

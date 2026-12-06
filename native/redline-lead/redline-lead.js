@@ -43,6 +43,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
 // 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.35: the media player's other instances get their redline-someip only once the car offers them (was ten at once)
 // 0.13.34: probe.txt shows the app's CPU by part (its frame, the helper's messages, the settings screen, the rest) and by thread (app 1.5.73)
 // 0.13.33: the same as 0.13.31, back with app 1.5.72 (after the 1.5.71 rollback)
 // 0.13.31: the economy gauges' group subscribes only the four fields the gauges read (probe.js wanted; app 1.5.70)
@@ -51,7 +52,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.34', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.35', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -288,17 +289,22 @@ function startProbeChild() {
 // 0.13.20 (the user's probe.txt: Android and USB music played, the media player's instance 1 sent an empty item): one more
 // redline-someip for each of the media player's other instances (probe.js MULTI), its lines kept as field@instance
 let multiChildren = [];
-function startMultiChildren() {
-    probe.multiSpecs().forEach((m) => { let c = null; try { c = spawn(BIN, m.specs, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { return; }
-        multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
-        c.on('error', () => {}); c.on('exit', () => { const i = multiChildren.indexOf(c); if (i >= 0) multiChildren.splice(i, 1); }); });
-    if (multiChildren.length) log('probe: media player on ' + multiChildren.length + ' more instances');
+// 0.13.35 (the user's System Monitor: 16 redline-someip with the music on, ten of them for these instances, each one a
+// SOME/IP client of its own whether the car offers that instance or not) one only for an instance the car says it
+// offers (the second redline-someip's 'av <sid> <inst> 1', discover), never two for one instance
+function startMultiFor(sid, inst) {
+    if (multiChildren.some((c) => c.inst === inst && c.sid === sid) || probe.inst[sid] === inst) return;
+    probe.multiSpecs().filter((m) => m.inst === inst && m.specs.length && m.specs[0].split(':')[0] === sid).forEach((m) => { let c = null; try { c = spawn(BIN, m.specs, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { return; }
+        c.inst = inst; c.sid = sid; multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
+        c.on('error', () => {}); c.on('exit', () => { const i = multiChildren.indexOf(c); if (i >= 0) multiChildren.splice(i, 1); });
+        log('probe: ' + sid + ' offered on instance ' + inst + ', its own redline-someip'); });
 }
 function syncProbe(on) {
-    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild(); startMultiChildren(); explore.reset(); if (exploreWanted) startExplore();
+    if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild(); explore.reset(); if (exploreWanted) startExplore();
         const any = probe.discoverSpecs();
         if (any.length) { try { discChild = spawn(BIN, any, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { discChild = null; }
-            const c = discChild; if (c) { lines(c, () => discChild === c, (l) => { const sid = probe.discover(l);
+            const c = discChild; if (c) { lines(c, () => discChild === c, (l) => { const sid = probe.discover(l), av = /^av (0x[0-9a-f]+) (\d+) 1$/.exec(l);
+                if (av && probe.on && Number(av[2]) !== 1) startMultiFor(av[1], Number(av[2]));
                 if (sid && probe.on) { log('probe: ' + sid + ' offered on instance ' + probe.inst[sid] + ', subscribed there'); const old = probeChild; probeChild = null; endChild(old); startProbeChild(); } });
                 c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
         return; }
