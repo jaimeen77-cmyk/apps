@@ -112,7 +112,7 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid));
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(client); let pdcView = null;
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
-    const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();const AR=require('./ar-nav'),arNav=new AR.ArNav();let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(client);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
+    const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();const AR=require('./ar-nav'),arNav=new AR.ArNav();let arPhase=0;let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(client);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
     const reportError = (name, e) => { const s = (name + ': ' + e).slice(0, 320); if (errors.indexOf(s) < 0) { errors.push(s); if (errors.length > 8) errors.shift(); } };   // kept for the settings screen, not logged
@@ -306,7 +306,7 @@ function start(ctx) {
     // (1.5.32, the user: the HUD turn signal stutters; draw it right) the flash's on / off is applied at its own moment by a
     // timer of its own that only flips the overlay layers' opacity (a few bytes), not on the background app's 50 ms beat
     // after the whole frame's work
-    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30;
+    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30, IDLE_FPS = 5;let boostRpm = true, idleNow = false;
     function armTurnEdge() {
         if (turnEdgeTimer) { clearTimeout(turnEdgeTimer); turnEdgeTimer = null; }
         if (!turnEdgeArgs || stopped) return;
@@ -315,8 +315,12 @@ function start(ctx) {
         turnEdgeTimer = setTimeout(() => { turnEdgeTimer = null; if (stopped || !turnEdgeArgs) return; const now = mono();
             try { turnOverlay.tick(now, turnEdgeArgs.config, turnSignal.read(now), turnEdgeArgs.preview); } catch (x) {} armTurnEdge(); }, Math.max(1, e + 1));
     }
+    // (1.5.85) the outputs' tick, the hottest closure, watched for V8 optimizing it again and again (opt-watch.js)
+    // (1.5.86, probe-9: 23 times optimized and 22 times thrown away in 8 minutes, each compile 10-48 MB of V8's compiler
+    // memory and seconds of a core on its helper threads: the CPU jumps) never optimized; what it calls still is
+    try { const ow = require('./opt-watch'); ow.neverOptimize('worker.js tick', tick); ow.add('worker.js tick', tick); } catch (e) {}
     function tick() {
-        const at = mono();
+        const at = mono(), wt = require('./work-meter').start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
         try {
             if (live && at - lastRendererCheck >= 1000) {
                 lastRendererCheck = at;
@@ -520,10 +524,18 @@ function start(ctx) {
               if (on) { const ps = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, pl = ps && ps.place; controller.aux.place = pl && typeof pl.dong === 'string' && typeof pl.at === 'number' && Date.now() - pl.at <= 600000 ? pl.dong.slice(0, 24) : null;   // (1.5.62) the dong name without guidance (the helper, root)
                 // (1.5.63, the user's ar.log: the app's own SteeringAngle read never had a value, the helper's root one did) the
                 // wheel from the helper (0.13.27) when the app has none
-                const ha = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.ar, hw = ha && ha.wheel, wheel = typeof auxNow.steer === 'number' ? auxNow.steer : hw && typeof hw.hex === 'string' && typeof hw.at === 'number' && Date.now() - hw.at <= 1000 ? AR.wheelOf(hw.hex) : null;
-                const hd = compass.read(at); controller.aux.arNav = Object.assign({ phase: AR.phaseAt(at) }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null, wheel)); controller.aux.wheel = wheel; }
-              else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.place = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? (require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga') : null; controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; } }
+                const ha = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.ar, hw = shareHelper.state === 'connected' && shareHelper.wheel || ha && ha.wheel, wheel = typeof auxNow.steer === 'number' ? auxNow.steer : hw && typeof hw.hex === 'string' && typeof hw.at === 'number' && Date.now() - hw.at <= 1000 ? AR.wheelOf(hw.hex) : null;
+                const hd = compass.read(at); arPhase = AR.phaseWhile(at, carSpeed.at !== null && at - carSpeed.at <= 300000 ? carSpeed.v : null, arPhase);   /* (1.5.66, probe-5) the car may send no speed while it stands: its last one */ controller.aux.arNav = Object.assign({ phase: arPhase }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null, wheel)); controller.aux.wheel = wheel; }
+              else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.place = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? (require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga') : null; controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; }
+              // (1.5.66, the user: "the dong name does not move") while its place is set, the name shows (a sample without one), guidance or not
+              controller.aux.placeAlways = !!(pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav'); if (controller.aux.placeAlways && !controller.aux.place) controller.aux.place = require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga'; }
             const state = controller.tick(at, config);
+            // (1.5.69, the user) 30 frames a second only while a shown output draws the rpm: not for the AR layout's HUD alone (1.5.70: nor the Pedal / Fuel economy / Music layouts)
+            // (1.5.73, the user: 28 % CPU with the engine off, only the music on) the engine off, nothing shown on either display
+            // and the settings screen not open: the whole frame's work 5 times a second instead of 20 (a display asked for again
+            // within 0.2 s)
+            idleNow = !(controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500) && !(state && state.outputs && ['cluster', 'hud'].some((n) => state.outputs[n] && state.outputs[n].requested)) && !previewPresence.fresh();
+            boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && ((sc) => ['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'].indexOf(sc.hudDesign) >= 0 || sc.hudDesign !== 'own' && sc.hudRpmGaugeHidden)(require('./policy').screenSettings(config, 'hud', controller.policy.mode))); }));
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
             // (1.3.109) also the Position / size menu's preview of every screen set (on) or every screen (all): D.previewShows
@@ -576,30 +588,42 @@ function start(ctx) {
              const compassOn = live && config.appEnabled && (compassFaces.length > 0 || arOn || arFaces.length > 0);
              // (1.4.29, helper 0.11.0) the weather recognition and the park distance as root, raw: while QR log collection or the warning recording is on
              // (1.4.32) and for the HUD weather badge
-             const probeOn = config.appEnabled && (config.navShare === 'on' || config.roadLog === 'on' || live && (ecoFaces.length > 0) || live && config.hudWeather !== 'off' || musicOn);
+             const probeNeed = config.appEnabled ? [].concat(config.roadLog === 'on' ? ['weather', 'pdc'] : [], live && ecoFaces.length > 0 ? ['eco'] : [], live && config.hudWeather !== 'off' || config.roadLog === 'on' ? ['weather'] : [], musicOn ? ['music'] : []).filter((x, i, a) => a.indexOf(x) === i) : [];
+             // (1.5.69, the user: "no other log collection") the helper's probe only for the features on, each its own fields
+             // (helper 0.13.30); the QR log page no longer starts it; the probe log (the app's CPU and memory) switched there
+             const probeOn = probeNeed.length > 0, probeLogOn = config.appEnabled && config.probeLog === 'on';
              // (1.4.45, helper 0.11.8) the parking radar's distances, read all the time while it is on
              const pdcOn = live && config.appEnabled && config.hudPdc === 'on';
              // (1.4.50, helper 0.12.0) the light module's Indicators (hazards too) while the car's indicator fields have sent nothing
              const turnOn = live && config.appEnabled && config.hudTurnSignals === 'on' && turnSignal.received === 0;
              // (1.4.53, helper 0.13.0) the phone's My GIFs page: open for 30 minutes from the My GIFs QR screen
              const gifOn = config.appEnabled && !!ctx.dataDir && config.gifPageUntil > Date.now();
-             shareHelper.sync(shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn, mono());
-             if ((shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || pdcOn || turnOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd' };
+             shareHelper.sync(shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn, mono());
+             if ((shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd', probeLog: probeLogOn };
                  // (1.5.7, helper 0.13.2) the app's memory (the settings screen and the outputs are one process), kept by the helper for probe.txt
-                 try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
+                 // (1.5.69) only with the probe log on
+                 if (probeLogOn) try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
                  // (1.5.18, helper 0.13.11) the longest stop of the event loop since the last report (alloc-watch.js)
                  try { if (cmd.mem) cmd.mem.lag = require('./alloc-watch').takeLag(); } catch (e) {}
+                 // (1.5.73, helper 0.13.34) the CPU since the last report and the time its parts took (work-meter.js)
+                 try { if (cmd.mem) cmd.mem.work = require('./work-meter').take(); } catch (e) {}
+                 // (1.5.83, probe-6: the jumps every ~30 s on one of the threads beside the JS one, 30-45 %, with no major
+                 // collection) V8's own memory outside its heap (the optimizing compiler's and the parser's zones) and its
+                 // compiled code: a compile on V8's helper threads shows as a jump in the first and a step in the second
+                 try { if (cmd.mem) { const V = require('v8'), h = V.getHeapStatistics(), c = V.getHeapSpaceStatistics().filter((x) => x.space_name === 'code_space')[0]; cmd.mem.v8m = [h.malloced_memory, c ? c.space_used_size : null, (require('./alloc-watch').tuned() || []).join(' ')]; } } catch (e) {}
                  // (1.5.28, helper 0.13.13) what fills the JS heap and what takes the CPU, sent once each (profile-watch.js)
-                 try { const pw = require('./profile-watch'); pw.tick(Date.now()); const pr = pw.take(); if (pr && cmd.mem) cmd.mem.prof = pr; } catch (e) {}
+                 // (1.5.85, probe-8) which functions V8 optimizes again and again (opt-watch.js)
+                 if (probeLogOn && cmd.mem) try { const ow = require('./opt-watch'); ow.poll(Date.now()); cmd.mem.opt = ow.take(); } catch (e) {}
+                 if (probeLogOn) try { const pw = require('./profile-watch'); pw.tick(Date.now()); const pr = pw.take(); if (pr && cmd.mem) cmd.mem.prof = pr; } catch (e) {}
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
                  // itself every 30 s: how the previous run ended, errors, blocked moments, the last lines
-                 if (ctx.dataDir && at - appLogAt >= 30000) { appLogAt = at; try { cmd.appLog = require('./app-log').read(ctx.dataDir, ctx.spec && ctx.spec.id); } catch (e) {}
+                 if (probeLogOn && ctx.dataDir && at - appLogAt >= 30000) { appLogAt = at; try { cmd.appLog = require('./app-log').read(ctx.dataDir, ctx.spec && ctx.spec.id); } catch (e) {}
                      // (1.5.13) what the JS heap holds, by space (the car's heap is 40-75 MB, a PC's 17), and the Node version
                      try { cmd.mem.node = process.version; cmd.mem.spaces = require('v8').getHeapSpaceStatistics().map((x) => [x.space_name.replace(/_space$/, ''), x.space_used_size, x.space_size]); } catch (e) {}
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
                      try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
-                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.coverSeq = musicCoverSeq; } cmd.explore = false; /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
+                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; } cmd.explore = false; /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  // (1.5.63) also while the AR navigation layout shows: the helper reads the wheel as root (log: false, no ar.log)
                  const arWheel = live && config.appEnabled && arFaces.length > 0;
@@ -752,7 +776,8 @@ function start(ctx) {
         } catch (e) { controller.hide(); reportError('worker', e.message || e); }
         // (1.5.32, the user: draw the RPM gauges right) 30 frames a second while a gauge is on its way to the car's rpm,
         // the usual rate (20) once it is there
-        if (!stopped) { let fr = config.frameRate; try { if (controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); } catch (e) {}
+        require('./work-meter').add('frame', wt);
+        if (!stopped) { let fr = config.frameRate; try { if (boostRpm && controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); if (idleNow) fr = Math.min(fr, IDLE_FPS); } catch (e) {}
             timer = setTimeout(tick, Math.max(15, 1000 / fr - (mono() - at))); armTurnEdge(); }
     }
     if (ctx.app && ctx.app.once) ctx.app.once('shutdown', stop);

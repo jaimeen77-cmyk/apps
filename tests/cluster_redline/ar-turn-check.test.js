@@ -37,9 +37,9 @@ assert.strictEqual(A.turned(10, 280), -90); assert.strictEqual(A.turned(350, 80)
     assert(src && src.field === 'statusYawVelocityVehicle' && src.optionalField && src.pollMs === 200);
     const aux = new X.AuxInfo(); aux.sample(src, { yawVelocityVehicle: Math.round((163.84 + 20) / 0.005) }, 0); assert(Math.abs(aux.read(100).yaw - 20) < 0.01); assert.strictEqual(aux.read(2000).yaw, null);
     const { settings } = require('../../apps/cluster_redline/policy'), { demand } = require('../../apps/cluster_redline/data-demand');
-    assert.strictEqual(settings({}).arTurnCheck, 'off'); assert.strictEqual(settings({ arTurnCheck: 'on' }).arTurnCheck, 'on');
+    assert.strictEqual(settings({}).arTurnCheck, 'off'); assert.strictEqual(settings({ arTurnCheck: 'on' }).arTurnCheck, 'off', '(1.5.69, the user) taken out: off');
     assert(!demand(settings({}), null).aux.has('yaw'), 'not read while off');
-    const on = demand(settings({ arTurnCheck: 'on' }), null); assert(on.aux.has('yaw') && on.fields.has('de.bmw.infotainment.vehicle.CDS2.statusYawVelocityVehicle'));
+    const on = demand(Object.assign(settings({}), { arTurnCheck: 'on' }), null); assert(on.aux.has('yaw') && on.fields.has('de.bmw.infotainment.vehicle.CDS2.statusYawVelocityVehicle'));
     assert(on.fields.has('de.bmw.infotainment.navigation.guiding.Guidance.conclusiveDart'), 'the guidance asked too');
     const fs = require('fs'), main = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/main.js'), 'utf8');
     assert(/get\('arTurnCheck'\) === 'on'\) ctx\.settings\.set\('arTurnCheck', 'off'\)/.test(main), 'off at each start');
@@ -50,14 +50,8 @@ if (process.argv[2]) {
     const v = {}; sp.settings.forEach((s) => v[s.key] = s.default); const page = new SettingsPage({ schema: sp.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; } }, null, 't');
     page.selectTab(3); page.open = 'navMode'; const texts = [], t0 = Canvas.prototype.text; Canvas.prototype.text = function (s) { texts.push(String(s)); return t0.apply(this, arguments); };
     try {
-        page.draw(new Canvas(1600, 520), null, {}); const b = page.layoutActions.find((x) => x.id === 'arturn'); assert(b, 'the AR turn check button'); b.act(); assert.strictEqual(page.open, 'arTurn');
-        page.draw(new Canvas(1600, 520), null, {}); page.layoutActions.find((x) => x.id === 'arturn-on').act(); assert.strictEqual(v.arTurnCheck, 'on');
-        texts.length = 0;
-        page.draw(new Canvas(1600, 520), null, { arTurn: { on: true, maneuver: 'LEFT', m: 120, near: true, turnedNow: 3.5, yaw: 1.2, yawSeen: true, heading: 87, speed: 30, waiting: 0, gaps: 0,
-            records: [{ maneuver: 'RIGHT', fromM: 200, lastM: 12, changes: 15, every: 1.1, nearS: 17, yaw: -88.5, yawAtEnd: -20, peak: -19.5, gps: 86 }] } });
-        assert(texts.some((x) => /LEFT · 120 m/.test(x) && /1\.2°\/s/.test(x)), 'the value now: ' + texts.join(' | '));
-        assert(texts.some((x) => /^RIGHT · 200→12 m/.test(x) && /-88\.5°/.test(x) && /GPS 86°/.test(x)), 'the turn written');
-        page.back(); assert.strictEqual(page.open, 'navMode');
+        // (1.5.69, the user: no other log collection, not shown) the AR turn check's button taken out
+        page.draw(new Canvas(1600, 520), null, {}); assert(!page.layoutActions.find((x) => x.id === 'arturn'), 'no AR turn check button'); void texts;
     } finally { Canvas.prototype.text = t0; }
 }
 console.log('ar-turn-check: ok');

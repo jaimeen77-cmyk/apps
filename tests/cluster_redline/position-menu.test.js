@@ -25,7 +25,7 @@ if(process.argv[2]){
  page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');
  tap('place-on');assert(/^hud:@\d+~on$/.test(vals.layoutPreview),vals.layoutPreview);tap('place-all');assert(/~all$/.test(vals.layoutPreview));
  // HUD features: fourteen parts, the preview kept while moving one
- tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,19,'with the traffic light (1.4.1), the stock ACC area (1.4.8), the weather (1.4.32), the music line (1.5.53), the AR navigation (1.5.62) and the parking radar (1.4.45), without Next turn (1.4.6)');assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
+ tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,20,'with the traffic light (1.4.1), the stock ACC area (1.4.8), the weather (1.4.32), the music line (1.5.53), the AR navigation and its dong name (1.5.62, 1.5.64) and the parking radar (1.4.45), without Next turn (1.4.6)');assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
  const i=page.layoutParts().findIndex(p=>p.key==='Headway');page.selectLayoutPart(i,true);page.adjust(0,1);assert.strictEqual(vals.hudHeadwayOffsetX,10);
  const j=page.layoutParts().findIndex(p=>p.key==='Text');page.selectLayoutPart(j,true);assert(/^nav:Text@/.test(vals.layoutPreview),'a navigation part is previewed as navigation');page.adjust(1,1);assert.strictEqual(vals.hudTextOffsetY,D.defaults.hudTextOffsetY+10);
  for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520,'inside the screen');
@@ -47,14 +47,14 @@ if(process.argv[2]){
   // vehicle alerts at the left edge: no larger size that would pass it
   pg.openLayout('features','CarAlert');for(let n=0;n<80;n++)pg.adjust(0,-1);const x0=v2.hudCarAlertOffsetX,s0=v2.hudCarAlertSize;
   const raw=()=>D.unclamped(()=>D.navRect(pg.config(),'CarAlert')),past=q=>{const V=D.HUD_VIEW;return Math.max(0,V.x-q.x)+Math.max(0,V.y-q.y)+Math.max(0,q.x+q.w-V.x-V.w)+Math.max(0,q.y+q.h-V.y-V.h);},o0=past(raw());assert.strictEqual(D.navRect(pg.config(),'CarAlert').x,D.HUD_VIEW.x,'held at the edge');
-  for(let n=0;n<20;n++)pg.adjust(2,1);assert(past(raw())<=o0+0.5,'no larger size past the edge');assert.strictEqual(v2.hudCarAlertSize,s0,'at the edge it does not grow');
+  for(let n=0;n<20;n++)pg.adjust(2,1);assert(past(raw())<=o0+0.5,'no larger size past the edge');assert(v2.hudCarAlertSize>(s0||100),'(1.5.67) at the edge it grows inwards');
   pg.adjust(0,1);pg.adjust(0,1);pg.adjust(0,1);pg.adjust(2,1);assert(past(raw())<=0.5,'moved in, it grows only while it fits');void x0;
   pg.adjust(2,-1);assert(v2.hudCarAlertSize>=50,'smaller always works');
   // both turn signals together: the pair stops growing when one of them would leave
   pg.openLayout('features','Turn');for(let n=0;n<60;n++)pg.adjust(0,-1);for(let n=0;n<20;n++)pg.adjust(2,1);
   {const sc=v2.hudTurnScale;pg.adjust(2,1);assert.strictEqual(v2.hudTurnScale,sc,'the pair held at the edge does not grow');}
-  // a size set before outside 50-150 only moves back towards it
-  v2.hudDoorScale=180;pg.openLayout('features','Door');pg.adjust(2,1);assert.strictEqual(v2.hudDoorScale,180,'no larger');pg.adjust(2,-1);assert.strictEqual(v2.hudDoorScale,175,'smaller works');
+  // a size set before outside 50-200 (1.5.67: one at the HUD's edge grows inwards) only moves back towards it
+  v2.hudDoorScale=200;pg.openLayout('features','Door');pg.adjust(2,1);assert.strictEqual(pg.config().hudDoorScale,200,'no larger than 200 %');pg.adjust(2,-1);assert.strictEqual(pg.config().hudDoorScale,195,'smaller works');
   // a Redline layout element near the HUD's edge
   pg.openLayout('hud','RlGear');for(let n=0;n<60;n++)pg.adjust(0,-1);const gp=pg.layoutParts().find(p=>p.key==='RlGear'),gpast=()=>{const r=pg.rawRects(pg.config(),gp);return r.rects.reduce((n,q)=>n+Math.max(0,r.area.x-q.x)+Math.max(0,q.x+q.w-r.area.x-r.area.w),0);},g0=gpast(),gs=pg.config().hudRlGearWidthScale;
   for(let n=0;n<20;n++)pg.adjust(2,1);assert(gpast()<=g0+0.5,'the element does not grow past the HUD\'s edge');assert.strictEqual(pg.config().hudRlGearWidthScale,gs,'held at the edge it does not grow');

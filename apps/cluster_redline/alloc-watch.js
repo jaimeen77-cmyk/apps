@@ -12,7 +12,9 @@
 // (1.5.31, the user: saving memory costs CPU; probe-14: the collector 8.8 %) 16 MB: half as many collections of the new space
 // (1.5.33, the user: memory stays under 200 MB now; spend a little more of it for less CPU) 32 MB, V8's own size: half as
 // many collections again
-const SAMPLE = 16, CAP = 32 * 1048576, SITES = 8;
+// (1.5.73, probe-7/8/9: the car closed the app each time its rss went over about 210 MB, the new space's 32 MB swing
+// among it) 16 MB again: the peaks up to 16 MB lower for a few more young collections
+const SAMPLE = 16, CAP = 16 * 1048576, SITES = 8;
 let installed = false, bytes = 0, made = 0, seen = 0, sites = new Map(), capped = null;
 
 function siteOf() {
@@ -27,7 +29,20 @@ function siteOf() {
 }
 
 /** Puts a counting Canvas into the kit's canvas module, before the drawing modules take it (main.js, first). */
+// (1.5.84, probe-7: each CPU jump came with V8's compiler memory at 22-47 MB on one of its helper threads (started with
+// the app) and the compiled code shrinking at a major collection just before: the code V8 had optimized was thrown
+// away when idle (its memory reducer's collections age all code and flush it) and made again a few seconds later,
+// 3-4 s of a core each time, every 30-60 s) the code kept: no memory reducer (the app's own collections stay:
+// over HIGH_RSS, while the screen is closed, under memory pressure) and no code flushing or ageing. Costs the 2-3 MB of
+// code the app runs anyway. Node 8's V8 6.2 knows these flags.
+const V8_KEEP = ['--no-memory-reducer', '--no-flush-code', '--no-age-code'];
+let tuned = null;
+function keepCode(v8) { if (tuned !== null) return tuned; tuned = [];
+    // (code flushing and ageing are gone from V8 7 on: there only the memory reducer, so nothing prints)
+    const ver = String(process.versions && process.versions.v8 || '').split('.'), old = Number(ver[0]) < 7;
+    V8_KEEP.filter((f) => old || f === '--no-memory-reducer').forEach((f) => { try { (v8 || require('v8')).setFlagsFromString(f); tuned.push(f.slice(5)); } catch (e) {} }); return tuned; }
 function install(kit) {
+    keepCode();
     if (installed) return true;
     try {
         const K = kit || require('./kit/canvas'), Base = K.Canvas;
@@ -89,7 +104,11 @@ function relieve(now, v8, vm) {
 // at start-up and as another app grew; the app is the biggest Node app) when the head unit runs short, the app lets
 // go of what it keeps for later (the scenes' pools) and collects at once, so it is smaller when the system looks for
 // memory. Short: less than LOW_MB available, or DROP_MB less than PRESSURE_MS ago; at most once every TRIM_MS.
-const LOW_MB = 1200, DROP_MB = 150, PRESSURE_MS = 10000, TRIM_MS = 15000;
+// (1.5.75, the user: standing, only the car ahead and music shown, the CPU up now and then; probe-11/12: the head unit
+// has 1230-1490 MB free as a rule) 1200 MB was its everyday low: each dip let go of the scenes' pools, collected, and the
+// next frames made their pictures again (the 6-21 MB bursts of 'canvases the app made'). Now a real shortage only, and
+// once a minute at most
+const LOW_MB = 800, DROP_MB = 250, PRESSURE_MS = 10000, TRIM_MS = 60000;
 let avail = [], trimAt = -Infinity, trims = 0;
 function availableMb(read) {
     try {
@@ -115,7 +134,16 @@ let idleAt = -Infinity;
 // (1.5.33, the user: a little more memory for less CPU) only while the app's rss is over IDLE_RSS (rss given): below it a
 // full collection every minute costs CPU (and a stutter) for nothing that matters
 const IDLE_RSS = 180 * 1048576;
-function idle(now, open, v8, vm, rss) {
+// (1.5.73, probe-7/8/9: closed by the car at 211-232 MB, never below) over HIGH_RSS a collection at once (every GC_MS
+// at most), the scenes' pools let go too (trim), not once a minute: the app stays under the line the car closes it at
+const HIGH_RSS = 190 * 1048576;
+// (1.5.75) when a collection over the line did not bring the app 10 MB lower (memory V8 does not hold), the next one waits
+// HIGH_BACK_MS, not GC_MS: a full collection and the pools made again every 3 s for nothing
+const HIGH_BACK_MS = 30000;
+let highs = 0, highRss = null, highAt = -Infinity;
+function idle(now, open, v8, vm, rss, trim) {
+    if (typeof rss === 'number' && rss >= HIGH_RSS && now - gcAt >= GC_MS && !(highRss !== null && rss > highRss - 10 * 1048576 && now - highAt < HIGH_BACK_MS)) {
+        highs++; highRss = rss; highAt = now; try { if (trim) trim(); } catch (e) {} idleAt = now; return relieve(now, v8, vm); }
     // (1.5.30, probe-11/12: the JS heap held 74 MB for 31 used with the settings screen open) the screen open or not
     if (now - idleAt < IDLE_MS) return false;
     if (typeof rss === 'number' && rss < IDLE_RSS) return false;
@@ -147,4 +175,4 @@ function kept() {
     return out;
 }
 
-module.exports = { IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+module.exports = { keepCode, V8_KEEP, tuned: () => tuned, HIGH_BACK_MS, HIGH_RSS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

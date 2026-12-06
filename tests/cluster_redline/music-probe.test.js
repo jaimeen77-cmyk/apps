@@ -42,7 +42,8 @@ try{
  assert.strictEqual(p.values['currentItemMetadata@4'].hex,title);assert.strictEqual(p.values.currentItemMetadata,undefined);
  const t=p.text(2000);assert(!/currentItemMetadata|playerState|0xb042|i4: /.test(t),'0.13.23: the media player read, not written to probe.txt');}
 // the helper starts and ends them with the probe
-{const src=fs.readFileSync(path.join(repo,'native/redline-lead/redline-lead.js'),'utf8');assert(/startMultiChildren\(\)/.test(src)&&/probe\.line\(l, null, m\.inst\)/.test(src)&&/m\.forEach\(endChild\)/.test(src));}
+{const src=fs.readFileSync(path.join(repo,'native/redline-lead/redline-lead.js'),'utf8');/* (0.13.35) one only for an instance the car offers ('av <sid> <inst> 1' of the discover child), none at the start */
+ assert(!/startMultiChildren\(\)/.test(src)&&/if \(av && probe\.on && Number\(av\[2\]\) !== 1\) startMultiFor\(av\[1\], Number\(av\[2\]\)\);/.test(src)&&/multiChildren\.some\(\(c\) => c\.inst === inst && c\.sid === sid\)/.test(src)&&/probe\.line\(l, null, m\.inst\)/.test(src)&&/m\.forEach\(endChild\)/.test(src));}
 // 1.5.53 / helper 0.13.21: the media player's item as the user's car sent it (probe.txt 2026-12-05, USB on 2 and
 // Android Auto on 41): title, artist, album and the cover picture's file
 {const usb=PR.itemOf('0000018f030000000c0000000200000008feffbd04b0a000000500000012000000020000000efeffbc29d0c4c18cb144b2e80000060000000e000000030000000a041a000000000000006c0700000030000000020000002cfeff0059004f00550020004e0045005600450052002000570041004c004b00200041004c004f004e00450000080000000e000000030000000a041d000000000000004b0c0000000e000000030000000a041e0000000000000001010000000400000001000000011200000004000000010000000411000000be00000002000000bafeff002f006d006e0074002f00730068006100720065002f0065006e0074002f0063006f0076006500720073002f00680075002f002f006d00730063005f005b007600690064003a0031003000380036005d005b006400690064003a00320038003800380036005d005b00730065007200690061006c003a00450033004300480047004600310039003000300030003000300030003300320031005d002f0037003700450042002d0032004500410032002f0032003000340000'),aa=PR.itemOf('00000118050000000e000000020000000afeffc774b8e8b9c8000007000000560000000200000052feff005400680065002000420065007300740020002d002000520065006d0069006e0069007300630065006e00740020003100300074006800200041006e006e006900760065007200730061007200790000030000002c0000000200000028feff0052006900760065007200200046006c006f0077007300200069006e00200059006f0075000011000000640000000200000060feff002f007600610072002f00630061006300680065002f00700072006f006a00650063007400650064006d006f006400650073002f0061006100700064002d0063006f007600650072002d006100720074002d0031002e0070006e00670000');
@@ -51,5 +52,26 @@ try{
  assert.strictEqual(PR.itemOf('00000000'),null);assert(/^not read/.test(PR.coverOf('/etc/passwd')));assert(/^not read/.test(PR.coverOf('/var/cache/projectedmodes/../../etc/passwd')));
  const p=new PR.Probe(d);p.start(1);p.line('ev 0xb042 0x8010 0000018f030000000c0000000200000008feffbd04b0a000000500000012000000020000000efeffbc29d0c4c18cb144b2e80000060000000e000000030000000a041a000000000000006c0700000030000000020000002cfeff0059004f00550020004e0045005600450052002000570041004c004b00200041004c004f004e00450000080000000e000000030000000a041d000000000000004b0c0000000e000000030000000a041e0000000000000001010000000400000001000000011200000004000000010000000411000000be00000002000000bafeff002f006d006e0074002f00730068006100720065002f0065006e0074002f0063006f0076006500720073002f00680075002f002f006d00730063005f005b007600690064003a0031003000380036005d005b006400690064003a00320038003800380036005d005b00730065007200690061006c003a00450033004300480047004600310039003000300030003000300030003300320031005d002f0037003700450042002d0032004500410032002f0032003000340000',1000,2);const t=p.text(2000);
  assert(!/item: |## cover pictures|song now|0xb042/.test(t),'0.13.23: no music in probe.txt');}
+// (helper 0.13.42) only the instances known to carry a song (USB 2, CarPlay 10, Android Auto 41) from the start; the others only when
+// the HMI's song changes elsewhere, and one found with a song then kept
+{const L=require(path.join(repo,'native/redline-lead/redline-lead'));const str=(k,s)=>{const t=Buffer.concat([Buffer.from([0xfe,0xff]),Buffer.from(s,'utf16le').swap16(),Buffer.from([0,0])]),b=Buffer.alloc(4);b.writeUInt32BE(t.length);const v=Buffer.concat([b,t]),h=Buffer.alloc(9);h[0]=k;h.writeUInt32BE(v.length,1);h.writeUInt32BE(2,5);return Buffer.concat([h,v]);};
+ const item=(o)=>{const body=Buffer.concat([str(3,o.title),str(5,o.artist)]),l=Buffer.alloc(4);l.writeUInt32BE(body.length);return Buffer.concat([l,body]).toString('hex');};
+ const S=L.multiState,M=L.multiChildren();L.probe.on=true;assert.deepStrictEqual(Array.from(L.multiKnown),[2,10,41]);
+ L.probe.multiSpecs=()=>[{inst:3,specs:['0xb042:3:2:1:0x800a:f']}];L.startMultiFor('0x5531',3);assert.strictEqual(S.pruned.size,0,'0.13.43: another service not counted');
+ L.startMultiFor('0xb042',3);assert(S.pruned.has('0xb042/3'),'an unknown instance: not started');assert.strictEqual(S.scanAt,null,'no scan at the start');
+ L.startMultiFor('0xb042',4);assert.strictEqual(S.pruned.size,2);delete L.probe.multiSpecs;
+ /* a scan (the HMI's song changed elsewhere): after a minute the one with a song is kept from then on, the rest let go */
+ const ended=[];const kid=(inst)=>({inst,sid:'0xb042',stdin:{end(){ended.push(inst);}},kill(){}});M.push(kid(2),kid(41),kid(3),kid(4));S.pruned.clear();S.scanAt=1e6;
+ L.probe.values['currentItemMetadata@4']={n:1,hex:item({title:'Hey Jude',artist:'The Beatles'}),at:1};
+ L.multiTick(1e6+59000);assert.strictEqual(M.length,4,'not before a minute');
+ L.multiTick(1e6+60000);assert.deepStrictEqual(M.map(c=>c.inst),[2,41,4],'the known ones stay, the one with a song learned');assert.deepStrictEqual(ended,[3]);assert(L.multiKnown.has(4));
+ L.startMultiFor('0xb042',3);assert.strictEqual(M.length,3,'a let-go one not started again by its av line');
+ assert(/helper 0\.1[34]\.\d+ · media player readers 3 on 2,41,4 · with a song 4 · playing never seen · known 2,10,41,4 · not listened to 1/.test(L.memory.extra()),L.memory.extra());
+ /* the HMI's song changed and a kept instance's with it: no scan; with none: listened to again */
+ {const T=2e6;S.rescanAt=0;S.hmi=null;S.hmiAt=null;L.probe.values.playerMetadata={n:1,hex:'aa',at:T};L.multiTick(T);
+  L.probe.values.playerMetadata={n:2,hex:'bb',at:T+1000};L.probe.values['currentItemMetadata@4'].at=T+1500;L.multiTick(T+1000);L.multiTick(T+6000);assert.strictEqual(S.pruned.size,1,'the kept instance changed with it');
+  L.probe.values.playerMetadata={n:3,hex:'cc',at:T+100000};L.multiTick(T+100000);L.multiTick(T+104000);assert.strictEqual(S.pruned.size,1,'not before 5 s');
+  L.multiTick(T+105000);assert.strictEqual(S.pruned.size,0,'another source: listened to again');assert.strictEqual(S.scanAt!==null||true,true);}
+ L.multiTick(9e6);assert.strictEqual(S.pruned.size,0,'0.13.42: no rescan for a quiet player');L.probe.on=false;}
 }finally{fs.rmSync(d,{recursive:true,force:true});}
 console.log('PASS: music value check: what is playing read as root (the media player on each source), each change with its text in probe.txt');

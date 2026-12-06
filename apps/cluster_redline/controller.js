@@ -191,6 +191,7 @@ class Controller {
         if (this.previous && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if (!this.previous && !this.ownsUpload && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if(painter.createCache){if(!this.renderCache)this.renderCache=painter.createCache();Object.defineProperty(d,'renderCache',{value:this.renderCache,enumerable:false});}
+        const pt = typeof process !== 'undefined' && process.cpuUsage ? { c: process.cpuUsage() } : null;   // (1.5.75) a repaint's CPU and count (work-meter.js)
         const canvas = painter.draw(d), source=canvas.d;
         const pixels=ArrayBuffer.isView(source)?Buffer.from(source.buffer,source.byteOffset,source.byteLength):Buffer.from(source);
         if (!this.previous) {
@@ -211,6 +212,7 @@ class Controller {
         // reusing its allocation instead of producing a full-frame GC stream.
         if(!this.previous||this.previous.length!==pixels.length)this.previous=Buffer.alloc(pixels.length);
         pixels.copy(this.previous);
+        try { if (pt) require('./work-meter').add('paint', pt); } catch (e) {}
         d.rendering=this.renderCache?this.renderCache.stats():null;
         this.paintKey = paintKey; this.turnPainted = !!d.turnInLayer;
         if (navContend && !this.navContend) {

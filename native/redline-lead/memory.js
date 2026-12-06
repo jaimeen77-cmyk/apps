@@ -48,6 +48,31 @@ function cgroupProcs(c, root) {
 }
 // 0.13.11 (the user: is it the CPU?): the app's CPU (its utime + stime, % of one core) and the head unit's (all cores,
 // busy %) between two samples, from /proc/<pid>/stat and /proc/stat, read only
+/** 0.13.34: the process's threads' CPU since prev ({raw: {tid: {comm, t, at}}, list: [[comm, % of a core]]}). */
+function threadsOf(pid, prev, now, readFile) {
+    // (0.14.0) the busiest other thread (its id and % of a core): one of V8's helpers or libuv's pool, or many at once
+    const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, by = {}; let dt = null, top = [null, 0];
+    fs.readdirSync('/proc/' + pid + '/task').forEach((tid) => { try { const st = rd('/proc/' + pid + '/task/' + tid + '/stat'), comm = st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')), f = st.slice(st.lastIndexOf(')') + 2).split(' ');
+        raw[tid] = { comm, t: Number(f[11]) + Number(f[12]), at: now, start: Number(f[19]) };
+        // (0.13.43) the JS thread (its id the process's) apart from the other 'node' threads (V8's collector, libuv's pool)
+        const name = String(tid) === String(pid) ? 'main (JS)' : comm;
+        const p = prev && prev[tid]; if (p && now > p.at) { dt = (now - p.at) / 1000; by[name] = (by[name] || 0) + (raw[tid].t - p.t); if (name !== 'main (JS)' && raw[tid].t - p.t > top[1]) top = [tid, raw[tid].t - p.t]; } } catch (e) {} });
+    const hz = 100, list = dt ? Object.keys(by).map((k) => [k, Math.round(by[k] / hz / dt * 1000) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 12) : [];
+    // (0.14.1) the busiest one's start, seconds after the process's: V8's helper threads start with it (0.0 s), libuv's pool
+    // at its first file or zlib job, the kit's native ones later
+    const st = (t) => (raw[t] && raw[pid] && isFinite(raw[t].start) && isFinite(raw[pid].start) ? Math.round((raw[t].start - raw[pid].start) / hz * 10) / 10 : null);
+    return { raw, list, count: Object.keys(raw).length, top: dt && top[0] ? [Number(top[0]), Math.round(top[1] / hz / dt * 1000) / 10, st(top[0])] : null };
+}
+// 0.13.37 (the user's System Monitor: 16, then 17 redline-someip) every redline-someip on the head unit, from /proc: its
+// parent (the helper, or 1 for one left behind), its threads, its CPU since the last look (% of one core), its memory
+function someipProcs(prev, now, readFile) {
+    const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, list = [];
+    fs.readdirSync('/proc').forEach((pid) => { if (!/^\d+$/.test(pid)) return; try { const st = rd('/proc/' + pid + '/stat'); if (st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')) !== 'redline-someip') return;
+        const f = st.slice(st.lastIndexOf(')') + 2).split(' '), t = Number(f[11]) + Number(f[12]), p = prev && prev[pid];
+        raw[pid] = { t, at: now }; let args = ''; try { args = rd('/proc/' + pid + '/cmdline').split('\0').slice(1, 3).join(' ').slice(0, 60); } catch (e) {}
+        list.push({ pid: Number(pid), ppid: Number(f[1]), threads: Number(f[17]), rss: Number(f[21]) * 4096, cpu: p && now > p.at ? Math.round((t - p.t) / ((now - p.at) / 1000)) : null, args }); } catch (e) {} });
+    return { raw, list: list.sort((a, b) => a.pid - b.pid) };
+}
 function cpuOf(pid, readFile) {
     const rd = readFile || ((f) => fs.readFileSync(f, 'utf8'));
     let app = null, total = null, idle = null, cores = 0;
@@ -81,10 +106,17 @@ class MemoryLog {
         const a = { pid, rss: n(mem.rss), heap: n(mem.heap), ext: n(mem.ext) };
         // (0.13.11, app 1.5.18) the longest the app's event loop stood still since its last report (ms)
         const lag = n(mem.lag); if (lag !== null) this.lagMax = Math.max(this.lagMax || 0, lag);
+        // (0.14.1, app 1.5.83) V8's memory outside its heap (the compiler's and the parser's zones; the highest of the
+        // reports in each sample) and its compiled code
+        // (0.14.3, app 1.5.85) the functions V8 optimized again and again (opt-watch.js), and those optimized this sample
+        if (mem.opt && typeof mem.opt === 'object') { const O = mem.opt; this.opt = { fns: Number(O.fns) || 0, optimized: Number(O.optimized) || 0, polls: Number(O.polls) || 0, error: O.error ? String(O.error).slice(0, 80) : null, never: Array.isArray(O.never) ? O.never.slice(0, 8).map((x) => String(x).slice(0, 60)) : [],
+            top: Array.isArray(O.top) ? O.top.filter((x) => Array.isArray(x) && x.length >= 4).slice(0, 12).map((x) => [String(x[0]).slice(0, 60), Number(x[1]) || 0, Number(x[2]) || 0, x[3] ? 1 : 0]) : [] };
+            if (Array.isArray(O.fresh)) O.fresh.slice(0, 20).forEach((nm) => { const k = String(nm).slice(0, 60); (this.optFresh = this.optFresh || []); if (this.optFresh.length < 8 && this.optFresh.indexOf(k) < 0) this.optFresh.push(k); }); }
+        if (Array.isArray(mem.v8m)) { const z = n(mem.v8m[0]), cd = n(mem.v8m[1]); if (z !== null) this.zoneMax = Math.max(this.zoneMax || 0, z); if (cd !== null) this.code = cd; if (typeof mem.v8m[2] === 'string') this.v8keep = mem.v8m[2].slice(0, 80); }
         // (0.13.10, app 1.5.15) the canvases the app made in the last 30 s, by whom, and its new-space cap
         if (mem.alloc && typeof mem.alloc === 'object' && typeof mem.alloc.bytes === 'number') {
             const al = mem.alloc, top = Array.isArray(al.top) ? al.top.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 8).map((x) => [String(x[0]).slice(0, 40), Number(x[1]) || 0]) : [];
-            (this.allocs = this.allocs || []).push({ at: now, bytes: al.bytes, made: Number(al.made) || 0, top, installed: al.installed !== false });
+            (this.allocs = this.allocs || []).push({ at: now, bytes: al.bytes, made: Number(al.made) || 0, top, installed: al.installed !== false, gcs: typeof al.gcs === 'number' ? al.gcs : null, trims: typeof al.trims === 'number' ? al.trims : null });
             if (this.allocs.length > 12) this.allocs.shift();
             this.newCap = al.cap && typeof al.cap === 'object' ? Number(al.cap.at) || 0 : null;
         }
@@ -93,6 +125,10 @@ class MemoryLog {
             if (P.heap && typeof P.heap === 'object') this.profHeap = { at: Number(P.heap.at) || now, since: Number(P.heap.since) || null, total: Number(P.heap.total) || 0, top: top(P.heap.top, Number) };
             if (P.cpu && typeof P.cpu === 'object') this.profCpu = { at: Number(P.cpu.at) || now, ms: Number(P.cpu.ms) || null, busy: Number(P.cpu.busy) || 0, top: top(P.cpu.top, Number) };
             if (P.error) this.profError = String(P.error).slice(0, 120); }
+        // (0.13.34, app 1.5.73) the app's CPU since its last report and the time its own parts took (work-meter.js)
+        if (mem.work && typeof mem.work === 'object' && typeof mem.work.cpu === 'number') {
+            const parts = {}, times = {}; (Array.isArray(mem.work.parts) ? mem.work.parts : []).forEach((x) => { if (Array.isArray(x) && typeof x[1] === 'number') { parts[String(x[0]).slice(0, 40)] = x[1]; if (typeof x[2] === 'number') times[String(x[0]).slice(0, 40)] = x[2]; } });
+            (this.work = this.work || []).push({ at: now, cpu: mem.work.cpu, parts, times }); if (this.work.length > 60) this.work.shift(); }
         if (mem.alloc && mem.alloc.kept && typeof mem.alloc.kept === 'object') this.kept = mem.alloc.kept;
         if (Array.isArray(mem.spaces)) { this.spaces = mem.spaces.filter((x) => Array.isArray(x) && x.length >= 3).slice(0, 12); this.node = String(mem.node || '').slice(0, 20); }
         if (pid && this.pid && pid !== this.pid) {
@@ -113,7 +149,19 @@ class MemoryLog {
             if (p && p.pid === pid && c.app !== null && p.app !== null && c.total > p.total) { const dt = c.total - p.total;
                 s.cpu = Math.round((c.app - p.app) / (dt / c.cores) * 100); s.sys = Math.round((dt - (c.idle - p.idle)) / dt * 100); }
             this.cpuPrev = Object.assign({ pid }, c); }
+        // (0.13.34) the app's CPU by thread (/proc/<pid>/task/*/stat: its JS thread, V8's and libuv's, the kit's native ones)
+        if (pid) { try { this.threads = threadsOf(pid, this.threadPrev, now); this.threadPrev = this.threads.raw; } catch (e) { this.threads = null; } }
+        if (this.threads && this.threads.list.length) { const m = this.threads.list.find((x) => x[0] === 'main (JS)'), o = this.threads.list.filter((x) => x[0] !== 'main (JS)').reduce((a, x) => a + x[1], 0); s.thr = [m ? Math.round(m[1]) : 0, Math.round(o), this.threads.count, this.threads.top ? this.threads.top[0] : null, this.threads.top ? Math.round(this.threads.top[1]) : null, this.threads.top ? this.threads.top[2] : null]; }
+        if (now - (this.someipAt || -Infinity) >= 30000) { this.someipAt = now; try { this.someip = someipProcs(this.someip && this.someip.raw, now, this.readFile); } catch (e) { this.someip = null; } }
         s.lag = this.lagMax || 0; this.lagMax = 0;
+        if (this.optFresh && this.optFresh.length) { s.opt = this.optFresh; this.optFresh = []; }
+        if (typeof this.zoneMax === 'number') { s.zone = this.zoneMax; this.zoneMax = null; } if (typeof this.code === 'number') s.code = this.code;
+        // (0.13.36; probe-11: the minute of CPU by part was the QR page's own minute) each sample's parts, % of one core
+        const prevAt = this.samples.length ? this.samples[this.samples.length - 1].at : null;
+        if (prevAt !== null && this.work && this.work.length) { const span = (now - prevAt) / 1000, sum = {};
+            const cnt = {}; this.work.filter((w) => w.at > prevAt).forEach((w) => Object.keys(w.parts).forEach((k) => { sum[k] = (sum[k] || 0) + w.parts[k]; if (w.times && typeof w.times[k] === 'number') cnt[k] = (cnt[k] || 0) + w.times[k]; }));
+            // (0.13.37, app 1.5.75) the repaints a second next to the paint's CPU
+            if (span > 0) s.parts = Object.keys(sum).filter((k) => k.indexOf('sig:') !== 0).sort().map((k) => [k, Math.round(sum[k] / span / 10), (k === 'paint' || k === 'signals' || k.indexOf('gc ') === 0) && cnt[k] !== undefined ? Math.round(cnt[k] / span * 10) / 10 : null]); }
         this.samples.push(s); if (this.samples.length > KEEP) this.samples.shift();
         const up = (k, v) => { if (typeof v === 'number' && !(this.max[k] && this.max[k].v >= v)) this.max[k] = { v, at: now }; };
         up('rss', a.rss); up('heap', a.heap); up('ext', a.ext); up('vm', s.vm); up('helper', s.helper); up('cpu', s.cpu); up('sys', s.sys); up('lag', s.lag);
@@ -153,7 +201,7 @@ class MemoryLog {
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
             ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB' + cpuText(s);
         // (0.13.11) CPU: the app's (% of one core), the head unit's (all cores), the longest stop of the app's event loop
-        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : ''); }
+        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' + (s.thr[2] ? ' (' + s.thr[2] + ' threads' + (s.thr[3] ? ', busiest ' + s.thr[3] + ' ' + s.thr[4] + '%' + (typeof s.thr[5] === 'number' ? ' started +' + s.thr[5] + ' s' : '') : '') + ')' : '') : '') + (s.opt ? ' · optimized: ' + s.opt.join(', ') : '') + (typeof s.zone === 'number' ? ' · V8 compiler ' + (s.zone / 1048576).toFixed(1) + ' MB' + (typeof s.code === 'number' ? ' code ' + (s.code / 1048576).toFixed(1) + ' MB' : '') : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
         const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));
@@ -173,12 +221,26 @@ class MemoryLog {
         if (this.kept) { const k = this.kept; out.push('kept on purpose: ' + (Number(k.scenes) || 0) + ' output scenes ' + mb(Number(k.sceneBytes) || 0) + ' MB (+ pool ' + mb(Number(k.poolBytes) || 0) + ') · ' + (Number(k.layers) || 0) + ' menu picture layers ' + mb(Number(k.layerBytes) || 0) + ' MB (in software)'); }
         if (this.profHeap) { const h = this.profHeap; out.push('the JS heap by the line that made it (objects still alive, sampled since ' + (h.since ? t(h.since) : '?') + '; at ' + t(h.at) + '; ' + mb(h.total) + ' MB in all):');
             h.top.forEach((x) => out.push('  ' + mb(x[1]).padStart(6) + '  ' + x[0])); }
+        // (0.13.34, app 1.5.73) the app's CPU split: its own parts against all of it, over its last minute of reports
+        if (this.work && this.work.length) { const W = this.work, cpu = W.reduce((a, w) => a + w.cpu, 0), span = Math.max(1, (W[W.length - 1].at - W[0].at) / 1000 + 1), parts = {};
+            W.forEach((w) => Object.keys(w.parts).forEach((k) => { parts[k] = (parts[k] || 0) + w.parts[k]; }));
+            const sub = (k) => k === 'paint' || k.indexOf('sig:') === 0 || k.indexOf('gc ') === 0, own = Object.keys(parts).reduce((a, k) => a + (sub(k) ? 0 : parts[k]), 0), pc = (v) => (v / span / 10).toFixed(1) + '%';
+            if (this.opt) out.push('functions V8 optimized again and again (app 1.5.85; ' + this.opt.fns + ' watched, ' + this.opt.optimized + ' optimized now, every 2 s since the probe log came on' + (this.opt.error ? '; ' + this.opt.error : '') + (this.opt.never.length ? '; never optimized (1.5.86): ' + this.opt.never.join(', ') : '') + '): ' + (this.opt.top.length ? this.opt.top.map((x) => x[0] + ' ' + x[1] + 'x optimized, ' + x[2] + 'x lost' + (x[3] ? '' : ' (not now)')).join(' · ') : 'none yet'));
+            if (typeof this.v8keep === 'string') out.push('V8 keeps its compiled code (app 1.5.84): ' + (this.v8keep ? 'no ' + this.v8keep.split(' ').join(', no ') : 'nothing set'));
+            out.push('the app\'s CPU by part (' + Math.round(span) + ' s, % of one core): all ' + pc(cpu) + ' · ' + Object.keys(parts).filter((k) => k.indexOf('sig:') !== 0).sort((a, b) => parts[b] - parts[a]).map((k) => k + ' ' + pc(parts[k])).join(' · ') + ' · the rest (the kit, the signals\' native side, collections, threads; paint is part of frame, the gc parts are the JS thread stopped for V8 collections, inside the others) ' + pc(Math.max(0, cpu - own)));
+            // (0.13.40, app 1.5.78) the car's signals by interface: their handlers' CPU and how many a second
+            const cnt = {}; W.forEach((w) => Object.keys(w.times || {}).forEach((k) => { cnt[k] = (cnt[k] || 0) + w.times[k]; }));
+            const sg = Object.keys(parts).filter((k) => k.indexOf('sig:') === 0).sort((a, b) => parts[b] - parts[a]).slice(0, 10);
+            if (sg.length) out.push('the car\'s signals by interface (their handlers, % of one core, a second): ' + sg.map((k) => k.slice(4) + ' ' + pc(parts[k]) + ' ' + Math.round((cnt[k] || 0) / span * 10) / 10 + '/s').join(' · ')); }
+        if (this.someip) { const L = this.someip.list, me = process.pid; out.push('redline-someip on the head unit (every 30 s): ' + L.length + (typeof this.extra === 'function' ? (() => { try { return ' (' + this.extra() + ')'; } catch (e) { return ''; } })() : '') + (L.length ? ' · ' + L.filter((x) => x.ppid === me).length + ' of this helper, ' + L.filter((x) => x.ppid !== me).length + ' of others or left behind · threads ' + L.reduce((a, x) => a + x.threads, 0) + ' · memory ' + mb(L.reduce((a, x) => a + x.rss, 0)) + ' MB · cpu ' + L.reduce((a, x) => a + (x.cpu || 0), 0) + '%' : ''));
+            L.forEach((x) => out.push('  pid ' + x.pid + ' parent ' + (x.ppid === me ? 'helper' : x.ppid) + ' · threads ' + x.threads + ' · ' + mb(x.rss) + ' MB' + (x.cpu !== null ? ' · cpu ' + x.cpu + '%' : '') + ' · ' + x.args)); }
+        if (this.threads && this.threads.list.length) out.push('the app\'s CPU by thread (' + this.threads.count + ' threads, % of one core over 10 s): ' + this.threads.list.map((x) => x[0] + ' ' + x[1] + '%').join(' · '));
         if (this.profCpu) { const c = this.profCpu; out.push('the app\'s CPU by function (' + (c.ms ? Math.round(c.ms / 1000) + ' s' : '?') + ' at ' + t(c.at) + '; busy ' + c.busy + '% of that time):');
             c.top.forEach((x) => out.push('  ' + String(x[1]).padStart(5) + '%  ' + x[0])); }
         if (this.profError) out.push('profiles: ' + this.profError);
         if (this.allocs && this.allocs.length) {
             out.push('canvases the app made (every 30 s; MB made / how many; new space ' + (this.newCap ? 'capped at ' + mb(this.newCap) : 'not capped') + '):');
-            this.allocs.forEach((a) => out.push('  ' + t(a.at) + '  ' + mb(a.bytes) + ' / ' + a.made + (a.installed ? '' : ' (not counted)') + (a.top.length ? '  ' + a.top.map((x) => x[0] + ' ' + mb(x[1])).join(' · ') : '')));
+            this.allocs.forEach((a) => out.push('  ' + t(a.at) + '  ' + mb(a.bytes) + ' / ' + a.made + (a.installed ? '' : ' (not counted)') + (a.gcs ? ' · collected ' + a.gcs + 'x' : '') + (a.trims ? ' · pools let go ' + a.trims + 'x' : '') + (a.top.length ? '  ' + a.top.map((x) => x[0] + ' ' + mb(x[1])).join(' · ') : '')));
         }
         out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +
             ' · out-of-memory kills ' + (c.oom === undefined || c.oom === null ? '?' : c.oom) + (c.maxHits !== undefined ? ' · at the limit ' + c.maxHits + 'x' : '') + (c.fails !== undefined && c.fails !== null ? ' · failed allocations ' + c.fails : '') : 'not found'));
@@ -231,4 +293,4 @@ function appLog(dir, sent, sentAt) {
     out.push('the last 25 lines:'); last.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
     return out.join('\n') + '\n\n';
 }
-module.exports = { smapsSummary, MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };
+module.exports = { someipProcs, threadsOf, smapsSummary, MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };

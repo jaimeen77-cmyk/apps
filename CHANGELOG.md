@@ -11,6 +11,257 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Store runtime templates for the new setting: only the UI description, `app-spec.json` and two strings in `locale.json` changed; the patched kit files are kept.
 - Tests: `storage-process` (no thread-pool reads, the event loop runs between batches; the denied-file check is skipped as root), `storage` (the setting off by default, no photo).
 
+## HUD Redline 1.5.87
+
+- The settings page drawn without the GPU renderer (software frames) is no longer handed to the kit again when it is the same as the last one. The kit played every such frame into a new full-screen picture (~3 MB) before it noticed the pixels had not changed; probe 1.5.86 showed 70 MB of them in 30 s while the menu was used, with the app at 47-69 % CPU. A changed page, every 5 s, the screen opened again and GPU frames still go through. Test: `menu-same-frame`.
+
+## HUD Redline 1.5.86
+
+- **The outputs' tick is no longer optimized** (probe-9: `worker.js tick` was optimized 23 times and thrown away 22
+  times in 8 minutes, and every CPU jump named it; each compile took 10-48 MB of V8's compiler memory and seconds
+  of a core on its helper threads). The tick now runs in V8's interpreter. The functions it calls are still
+  optimized on their own; the rest of the app is unchanged.
+- **Fix: the probe log froze the app for 3-7 s every 10 s** (1.5.85). V8 6.2's optimization status call waited for a
+  function being compiled. Asked for the tick in the middle of its compile, it held the JS thread for the whole
+  compile. It is now asked not to wait ("no sync"); a V8 without that form is not asked.
+
+## HUD Redline 1.5.85
+
+- **Which functions V8 keeps compiling** (probe-8 with 1.5.84: its flags applied, and still a compile every 30-60
+  s, V8's compiler at 20-48 MB on one of its helper threads; the compiled code grows to 3 MB and shrinks at a
+  major collection, so code is optimized, dropped and optimized again): while the probe log is on, `opt-watch.js`
+  asks V8 every 2 s for the optimization state of the app's functions. These are its modules' exports, their
+  classes' methods, the outputs' tick and the helper messages' reader. probe.txt (helper 0.14.3) lists those
+  optimized most often, and each 10 s sample names the functions optimized in it. Nothing in what V8 does changes.
+
+## HUD Redline 1.5.84
+
+- **V8 keeps the code it compiled** (probe-7: every CPU jump came with V8's compiler memory at 22-47 MB on one of
+  its helper threads, 3-4 s of a core, and the compiled code shrank at a major collection just before): V8's
+  memory reducer collected while the app was quiet, aged and threw away its optimized code, and the code was
+  compiled again a few seconds later, every 30-60 s. The app now turns off the memory reducer and code flushing
+  and ageing (Node 8's V8 6.2 flags). The app's own collections stay (over the high line, screen closed, low
+  memory). The cost is the 2-3 MB of code the app runs anyway. probe.txt (helper 0.14.2) shows the flags set.
+
+## HUD Redline 1.5.83
+
+- **Is it V8's compiler?** (probe-6: 4 redline-someip, 29 MB and 28 threads, was 10, 67 MB and 70; the CPU jumps
+  come about every 30 s, 30-45 % of a core on one thread beside the JS one, the app 20-40 MB bigger for a moment,
+  with no major collection at the same time): each 10 s sample of probe.txt (helper 0.14.1) adds V8's memory
+  outside its heap (the optimizing compiler's and the parser's working memory, the highest of the app's reports)
+  and its compiled code, and when the busiest thread started after the app (V8's helper threads start with it,
+  libuv's file and zlib pool at its first job). A compile in the background shows as a jump in the first.
+
+## HUD Redline 1.5.82
+
+- **Which threads jump, and V8's collections** (probe-4: the JS thread steady at 18-25 %, the jumps all in the other
+  threads, 30-59 %, the app 20-40 MB bigger for a moment and back in the next sample): each 10 s sample of probe.txt
+  (helper 0.14.0) adds the app's thread count and its busiest other thread (id, % of a core), and V8's collections
+  as parts (`gc minor`, `gc major`: the JS thread's stops and how many a second, from perf_hooks), so the next probe
+  says whether the collector, libuv's pool or the kit's native threads make the jumps.
+- **Fewer redline-someip** (probe-5: 10 of them, 67 MB and 70 threads; the user: going from 18 to 9 made the CPU and
+  the memory better and the app closed less often): helper 0.14.0's readers share processes (`bus.js`). The car
+  ahead, position, ACC, parking radar, turn signal, the probe's fields and the AR log share one; only the media
+  player's instances (USB, CarPlay, Android Auto) need one each, since redline-someip's lines do not say which
+  instance sent them; those three start at once (the media player is no longer looked for on any instance), so the
+  any-instance look shares a process with one of them. 4 instead of 10. A feature switched on restarts the shared one
+  once (a second or two without values); one switched off does not.
+
+## HUD Redline 1.5.81
+
+- **The app's JS thread apart from its other threads** (probe-3: the car's signals' handlers 0.2 % of a core, 24 a
+  second, not the cause; the CPU in 'the rest'): each 10 s sample of probe.txt (helper 0.13.43) shows the JS thread
+  (our code, the kit's JavaScript) and the others (V8's collector, libuv's pool, the kit's native threads) apart, so
+  the next probe says which side the jumps are on. The CPU profile's '(program)' counted the idle event loop too.
+
+## HUD Redline 1.5.80
+
+- **Only the music sources the car uses, from the start** (the user: 8 redline-someip with USB and with Android Auto
+  alike, so why listen to all ten?): the helper (0.13.42) listens to the media player's instances known to carry a
+  song, USB on 2, CarPlay on 10 and Android Auto on 41, and not to the other seven (no minute with all ten at the start). Those are
+  listened to only when the HMI's song changes and no kept instance's song with it (Bluetooth, ...), and one found
+  with a song is kept from then on. 10 redline-someip with the music on, steady.
+
+## HUD Redline 1.5.79
+
+- **The media player's readers stay let go while the same source plays** (the user's probe: 'playing no' with the music
+  on, so all ten instances were listened to again every 5 minutes, 16 redline-someip for a minute): the helper
+  (0.13.41) listens to them again when the HMI's own song changes and no kept instance's song changed with it (another
+  source), at most once a minute; the 20 s quiet rule only once a playing state was ever seen.
+
+## HUD Redline 1.5.78
+
+- **The car's signals measured** (the user: the CPU still up now and then; the last probe: not the frame, which
+  repainted 0.2 times a second, but 'the rest'): each car signal's handler is timed (CPU) and counted by interface;
+  probe.txt (helper 0.13.40) shows them in each 10 s sample and by interface over the last minute, so what is left in
+  'the rest' is the kit and the signals' native side, collections and threads.
+
+## HUD Redline 1.5.77
+
+- **The media player's readers stay let go** (the user: still 17 redline-someip with 1.5.76): with nothing seen
+  playing, the helper (0.13.39) let the instances without a song go and started them again the next second. Now not
+  for 5 minutes after. probe.txt's redline-someip line shows the helper's version and its media player readers (on
+  which instances, which have a song, playing or not, how many let go).
+
+## HUD Redline 1.5.76
+
+- **Fewer redline-someip with the music on** (the user's probe: 17 redline-someip, all the helper's, none left
+  behind; 10 of them for the media player's instances 2-41, all offered by the car, 67 MB and 70 threads): the helper
+  (0.13.38) listens to the instances for a minute, then keeps only those with a song; the others end and are listened
+  to again when nothing plays for 20 s (another source, or paused), at most once every 5 minutes.
+
+## HUD Redline 1.5.75
+
+- **The CPU by part in CPU time, with the repaints counted** (probe-12: 'frame' read 65 % of a core while the whole
+  app used 20 %, the head unit busy at 97 %: clock time counted the time the app waited for a free core). The parts
+  are now measured with the process's CPU time, and each repaint of the HUD (draw, difference, copy) is a part of its
+  own, counted, so probe.txt (helper 0.13.37) shows the repaints a second while driving.
+- **The lane picture no longer redrawn for the camera's noise** (the user: lane lines, the car ahead and Android Auto
+  music on, 30 % CPU): the front camera's lines come 10-20 times a second, to the centimetre, and each new value drew
+  the whole lane picture again and sent all its pixels. A line now moves on only when it has moved by more than a
+  pixel at the car (5 cm, its angle 0.005); the car ahead by half a metre (a metre from 20 m, under a pixel there)
+  and its closing speed by 2 km/h. A new line type or colour still shows at once.
+- **Every redline-someip on the head unit in probe.txt, none left behind** (the user's System Monitor: 16, then 17):
+  the helper (0.13.37) lists each one at the top of probe.txt, its parent (the helper, or another for one left
+  behind), threads, memory and CPU; it keeps all it starts, ends them when it exits (before, they got their signal
+  1 s after it had gone) and kills one that does not end on SIGTERM 3 s later.
+- **Fewer clean-ups standing still** (the user: lane lines off, standing, only the car ahead and music shown, the CPU
+  up now and then). The head unit has 1230-1490 MB free as a rule, and below 1200 MB (or 150 MB less within 10 s) the
+  app let go of its scenes' pools and collected, every 15 s at most; the next frames then made their pictures again
+  (probe-11/12's 6-21 MB bursts). Now below 800 MB or 250 MB less, once a minute at most. Over 190 MB, a collection that
+  did not bring the app 10 MB lower waits 30 s before the next (not 3 s). probe.txt shows the collections and clean-ups
+  every 30 s.
+
+## HUD Redline 1.5.74
+
+- **Which SOME/IP readers run, in probe.txt** (the user's System Monitor still showed 16 redline-someip with helper
+  0.13.35): the helper (0.13.36) lists the redline-someip it runs (main, position, probe, discover, each media player
+  instance, ...), so the next probe says whether the car offers all ten media player instances or something else
+  keeps them.
+- **The CPU by part in every 10 s sample** (probe-11: the minute of CPU by part was the minute the probe page itself
+  was open): each sample line now ends with the app's frame, menu and helper time for those 10 s (% of one core), so
+  the time with the menu closed, standing or driving, can be read apart.
+
+## HUD Redline 1.5.73
+
+- **The app kept under the size the car closes it at** (probe-7/8/9: every time the car closed the app, its memory had
+  just gone over about 210 MB; never below). Over 190 MB the app now collects at once (every 3 s at most) and lets go
+  of its scenes' pools, instead of once a minute; and the JS heap's new space is capped at 16 MB again (32 MB since
+  1.5.33), so its peaks are up to 16 MB lower for a little more collecting.
+- **No repaints for the idle rpm's wandering** (the user: 26 % CPU now and then standing still). The idle rpm moves by
+  10-30 rpm all the time: each 10 rpm step repainted the whole HUD, and over 20 rpm the frames went to 30 a second
+  (in a 20 s idle test: 210 repaints of 400 frames, 60 frames at 30 fps; now 1 and 0). The rpm drawn moves on by 30 rpm
+  or more (about a pixel of a gauge), and the 30 frames a second only 60 rpm or more away from it.
+- **No repaints for the rpm where no rpm is drawn** (the user: no RPM gauge on the screen). The Tyres and Compass
+  layouts, and any Redline layout switched off (its RPM gauge row hidden), no longer repaint the HUD or go to 30 frames
+  a second when the rpm changes; only the limiter's flash stays.
+- **5 frames a second while nothing is shown** (the user: up to 28 % CPU with the engine off, only the music on). With
+  the engine off, neither display showing the app and its settings screen closed, the background app does its frame's
+  work 5 times a second instead of 20; a display asked for again is drawn within 0.2 s.
+- **Where the CPU goes, measured on the car** (the user: find why it takes this CPU, engine on or off; on a PC one
+  frame with nothing shown takes 0.1 ms, too little to explain 13-16 %). With the probe log on, probe.txt shows the
+  app's CPU split by part: its background frame, the helper's messages, the settings screen, and the rest (the kit, the
+  car's signals, collections, threads); and by thread.
+- **Far fewer SOME/IP readers for the music** (the user's System Monitor: 16 `redline-someip`). For the music on the
+  HUD the lead-car helper started a reader of its own for each of the media player's ten other instances at once,
+  offered by the car or not: each one a SOME/IP client of the car's `vsomeipd`. Helper 0.13.35 starts one only for an
+  instance the car says it offers.
+
+## HUD Redline 1.5.72
+
+- **1.5.70 back** (the user: the missing route guidance was the Atlan navigation's own problem, not the app). The app,
+  the lead-car helper (0.13.33, the same as 0.13.31), their tests and the store runtime are those of 1.5.70 again: the
+  AR navigation layout, the gauges' and AR layout's CPU changes, the probe log switch and the app's events log.
+
+## HUD Redline 1.5.71
+
+- **Back to the app as it was before the AR navigation work** (the user: the route guidance no longer showed after
+  1.5.70). The app, the lead-car helper (0.13.32, the same as 0.13.23), their tests and the store runtime are those of
+  1.5.59; 1.5.60-1.5.70 (the AR turn check and AR navigation layout, ar.log, the app's events log, the probe log switch,
+  the CPU changes made for the AR layout and the gauges) are taken back. A HUD set to the AR layout shows the default
+  design again.
+
+## HUD Redline 1.5.70
+
+- **The Pedal, Fuel economy and Music layouts no longer repaint the HUD at every rpm change** (the user: check the
+  gauges' CPU). They draw the gear, their gauge and the readouts but no rpm; their frame key held it, so while driving
+  the whole HUD was drawn, compared and copied (1.5 MB each) up to 30 times a second. Their key now keeps only whether
+  the rpm is at the limiter (the shift flash), and they no longer raise the frame rate to 30 while the rpm moves.
+- **The gauges read only the four car values they show** (lead-car helper 0.13.31): the accelerator pedal, the
+  recuperation, the injected fuel and the trip average. The other economy values, left from the old Fuel economy check
+  (the drive information ten times a second, the range, the consumption history...), are no longer subscribed.
+
+## HUD Redline 1.5.69
+
+- **No log collection but two, switched on the QR log page** (the user). The QR log page has **Probe log (CPU / memory)**
+  and **Warning recording**, each On / Off. Lead-car helper 0.13.30:
+  - the probe log's probe.txt holds only the app's memory, CPU, restarts and its own log; the app sends its memory
+    reports and runs its CPU profile only while it is on;
+  - the car values the helper reads as root for the app's features (weather, parking, music, the eco / fuel gauges) are
+    read only for the features that are on, not all twenty-odd whenever one is on; the QR page no longer starts them;
+  - Position check, AR turn check and the AR navigation log are taken out of the app (and off).
+- **No 30 frames a second for the AR layout alone** (the user). The faster rate while the rpm moves is kept only while
+  a shown output draws the rpm.
+
+## HUD Redline 1.5.68
+
+- **The AR layout no longer repaints the HUD at every rpm change** (the user: "find everything that takes the CPU").
+  The layout draws no rpm, gear or readouts, but its frame key held them: while driving the whole HUD (800 × 480) was
+  drawn, compared with the last frame and copied (1.5 MB each) up to 30 times a second for an unchanged picture. Its
+  key now holds only what it shows (the M mark, the arrow, the text, the guidance); the arrow's streaks still move.
+
+## HUD Redline 1.5.67
+
+- **Less CPU reading the helper** (probe-6: 7.8 % of the app's CPU). Lead-car helper 0.13.29 sends the QR log's and
+  ar.log's status, the big parts of its message, once a second instead of ten times; the messages between carry
+  `keep: 1` and the app keeps the last ones.
+- **The app keeps its own small log again** (the user; probe-6: the restarts left no reason, the kit's log being a
+  folder). `<data>/redline-events.log` (at most 64 KB, then `.1`) gets the app's start, a blocked event loop (1.5 s or
+  more), a signal and its exit, each with its memory; probe.txt reads it. An app closed from outside leaves no exit line.
+- **The AR layout's own Position / size page lists the arrow and the text** (the user: "no button for the text").
+  Beside the whole layout and the M mark it has AR navigation and AR text (dong name), each moved and sized there.
+- **The AR arrow's streaks every 0.3 s** (the user; 0.2 s in 1.5.66).
+- **A HUD feature at the HUD's edge grows inwards** (the user: "the text's size still does not change"). On the AR
+  layout the guidance's text and arrow sit at the HUD's right edge, so their size buttons were refused ("it would go
+  outside the HUD"); the part is now moved in as far as it would stick out.
+
+## HUD Redline 1.5.66
+
+- **The AR arrow's streaks move every 0.2 s** (the user; it was 0.1 s). Half the arrow redraws and HUD frames while
+  driving, for less CPU (probe-5: the app at 40-110 % of a core, most of it outside the app's own code). At a stop they
+  stand still (below).
+- **The AR arrow stands still at a stop, now in the car too** (the user: "did not work"; probe-5). The car may send no
+  speed while it stands, so the arrow went by a speed reading 2 s old at most and found none. It now uses the car's
+  last speed, up to 5 minutes old.
+- **The AR layout's size in Position / size → layout** (the user: "its size does not change"). The size buttons were
+  refused ("already as large as the screen allows") because the layout draws no face of its own; they now scale the
+  arrow and the dong name.
+- **The dong name shows while it is being placed** (the user: "the dong name cannot be resized or moved"). It was
+  hidden whenever guidance was on, so its moves could not be seen; while Position / size is open it shows (a sample
+  without a place).
+
+## HUD Redline 1.5.65
+
+- **The AR arrow stands still while the car stands** (the user). Under 1 km/h its streaks keep their place, so the
+  arrow is not redrawn and the HUD frame does not change ten times a second at a red light. They move again as the
+  car moves; with no speed reading they move as before. The arrow's shape (turns, wheel) still follows at once.
+
+## HUD Redline 1.5.64
+
+- **Less memory and CPU** (the user: "it died a few times"; probe-4). The car's Node apps share one 1000 MB memory
+  limit, which was full (124,406 failed allocations). The app (170-220 MB, the largest) restarted three times, each
+  right after a spike to 210-220 MB.
+  - The stock guidance arrow (`nav-draw.js`) is drawn on the render cache's own picture. It no longer makes a new
+    canvas at each distance change: 18.6 MB in 30 s in probe-4, 5 MB per 100 changes in a test, now none.
+  - Lead-car helper 0.13.28 sends the wheel angle in its own small line when it moved 1 °, at most every 80 ms. The
+    app no longer parses the whole helper message up to ten times a second (`lead-helper.js` was 6.5 % of the CPU).
+- **The AR arrow follows the layout's own place and size** (the user: "made the whole layout smaller, with the M mark
+  too, and the arrow did not change"). Moving or resizing the AR layout in Position / size → layout now moves and
+  scales the arrow and the dong name too, on top of their own settings. Before, only HUD features → AR navigation did.
+- **The dong name has its own place and size** (the user): Position / size → HUD features → AR dong name (260 x 40,
+  over the arrow). The arrow (AR navigation) keeps its own and now uses its whole box.
+- **Choosing AR navigation asks no auxiliary values** (the user): it shows none.
+
 ## HUD Redline 1.5.63
 
 - **AR navigation follows the wheel again** (the user's ar.log: the app's own SteeringAngle read never had a value,

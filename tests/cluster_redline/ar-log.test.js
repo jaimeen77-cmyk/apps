@@ -49,3 +49,24 @@ console.log('ar-log: ok');
     assert.strictEqual(A.wheelOf('01c69280ffff2f'), 6.4); assert.strictEqual(A.wheelOf('cfceb87fffff2f'), -3.2); assert(Math.abs(A.wheelOf('00002a9bffff2f') - 305.6) < 0.1);
     assert.strictEqual(A.wheelOf('0000ffffffff2f'), null); assert.strictEqual(A.wheelOf(null), null);
 }
+// (1.5.64, the user: AR navigation shows no auxiliary values) chosen: no auxiliary values asked
+{
+    const assert = require('assert'), src = require('fs').readFileSync(require('path').join(__dirname, '../../apps/cluster_redline/settings-ui.js'), 'utf8');
+    assert(/if\(st==='arnav'\)\{if\(this\.bcLayout\(\)\)return;this\.open=null;/.test(src), 'AR navigation chosen: done');
+    // (helper 0.13.28) the wheel in its own small line, read by the app
+    const { LeadHelper } = require('../../apps/cluster_redline/lead-helper'), E = require('events'), sock = new E(), got = [];
+    const h = new LeadHelper((m) => got.push(m.t), () => 0, () => sock); h.sync(true, 0); sock.emit('connect');
+    sock.emit('data', '{"t":"wheel","hex":"00002a9bffff2f","at":5}\n{"t":"lead","v":"0.13.28"}\n');
+    assert.deepStrictEqual(h.wheel, { hex: '00002a9bffff2f', at: 5 }, 'the wheel line kept'); assert(h.last && h.last.v === '0.13.28', 'the full message still read');
+    // (helper 0.13.29) the QR log's and ar.log's status once a second: the messages between (keep: 1) keep the last ones
+    sock.emit('data', '{"t":"lead","probe":{"on":true},"ar":{"on":true,"lines":3}}\n{"t":"lead","keep":1}\n');
+    assert.deepStrictEqual([h.last.probe, h.last.ar], [{ on: true }, { on: true, lines: 3 }], 'kept between');
+    sock.emit('data', '{"t":"lead"}\n'); assert.strictEqual(h.last.ar, undefined, 'a full message without them: off');
+    const hsrc = require('fs').readFileSync(require('path').join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8');
+    assert(/probe: slow \? \(probe\.on \? probe\.status\(\) : undefined\) : undefined/.test(hsrc) && /keep: slow \? undefined : 1/.test(hsrc), 'the helper sends them once a second');
+    // (1.5.67) the app's own small log: written, read back, kept small
+    { const AL = require('../../apps/cluster_redline/app-log'), os = require('os'), fs = require('fs'), d = fs.mkdtempSync(require('path').join(os.tmpdir(), 'rl-ev-'));
+      AL.note(d, 'event loop blocked 1800 ms (rss 210 MB)'); const r = AL.read(d, 'cluster_redline');
+      assert(r.ends.some((l) => /event loop blocked 1800 ms/.test(l)) && r.issues.length === 1, JSON.stringify(r));
+      for (let i = 0; i < 400; i++) AL.note(d, 'x'.repeat(250)); assert(fs.statSync(require('path').join(d, 'redline-events.log')).size < 80 * 1024, 'rotated'); }
+}

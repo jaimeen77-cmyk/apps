@@ -85,7 +85,7 @@ const COLORS = { white: [232, 238, 246, 255], yellow: [255, 206, 58, 255], near:
 // that side's line turns cyan. A point d metres ahead of the car and y metres to its left: x = cx - F y / (d + D),
 // y = HZ + F EYE / (d + D). The lines are 15 cm (a double line two of 12 cm), dashes 3 m on and 5 m off.
 // the lane in the picture: 2.2 m, our car (drawn at 0.66 of its 1.9 m) about half of it, as the user's reference
-const PIC_LANE = 2.2;
+const PIC_LANE = 2.2, LANE_STEP = 0.05, SLOPE_STEP = 0.005;
 const F = 454, D = 20, EYE = 4.07, HZ = -26, NEAR_D = -3.2, FAR_D = 38, MARK = 0.1, CAR_D = -1.6;
 // (1.4.46) W_WIDE: the picture with the lanes beside ours (the user); CX its middle, set by draw()
 const W_WIDE = 200;
@@ -275,6 +275,10 @@ class LaneOverlay {
         const g = require('./display-config').laneRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
         if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 12, x: g.x, y: g.y, w: g.w, h: g.h, iw: r.w, ih: r.h, visible: false }); if (!ref) return false; l = this.layer = { ref, x: g.x, y: g.y, dw: g.w, dh: g.h, w: r.w, h: r.h, key: null, visible: false }; }
+        // (1.5.75, the user: lane lines, the car ahead and music on, 30 % CPU) the camera's lines come 10-20 times a second
+        // to the centimetre and their angle to a thousandth: each new one drew the whole picture again and sent all its
+        // pixels. A side now moves on only when it has moved by more than a pixel at the car (5 cm; its angle 0.005)
+        if (!preview) v = this.steady(v);
         const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
         v = Object.assign({}, v, { surface, turn: tn, cars: cfg.hudLaneCars === 'white' ? 'white' : 'grey' });
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;
@@ -287,6 +291,19 @@ class LaneOverlay {
         if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
         if (!l.visible) { this.client.set(l.ref, { visible: true }); l.visible = true; }
         return true;
+    }
+    steady(v) {
+        const held = this.held || (this.held = {}), out = Object.assign({}, v);
+        ['left', 'right'].forEach((k) => { const n = v[k], h = held[k];
+            if (!n) { held[k] = null; return; }
+            if (h && h.type === n.type && h.color === n.color && Math.abs(n.y - h.y) < LANE_STEP && Math.abs((n.slope || 0) - (h.slope || 0)) < SLOPE_STEP) { out[k] = Object.assign({}, n, { y: h.y, slope: h.slope, margin: h.margin }); return; }
+            held[k] = { y: n.y, slope: n.slope, margin: n.margin, type: n.type, color: n.color }; });
+        // the car ahead: its gap to half a metre near (a metre from 20 m, under a pixel there), its closing speed by 2 km/h
+        const L = v.lead; if (L && typeof L.gap === 'number') { const hl = held.lead, st = L.gap < 20 ? 0.5 : 1;
+            const gap = hl && Math.abs(L.gap - hl.gap) < st ? hl.gap : L.gap, cl = typeof L.closing === 'number' ? (hl && typeof hl.closing === 'number' && Math.abs(L.closing - hl.closing) < 2 ? hl.closing : L.closing) : L.closing;
+            held.lead = { gap, closing: cl }; out.lead = Object.assign({}, L, { gap, closing: cl }); } else held.lead = null;
+        if (typeof v.width === 'number') { if (typeof held.width !== 'number' || Math.abs(v.width - held.width) >= 0.1) held.width = v.width; out.width = held.width; }
+        return out;
     }
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }

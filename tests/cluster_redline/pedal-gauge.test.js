@@ -31,5 +31,19 @@ assert.strictEqual(EG.recupOf('0a'),true);assert.strictEqual(EG.recupOf('00'),fa
  assert(D.partsFor('hud',cfg).some(p=>p.key==='RlGear'),'the gear in Position / size');}
 // the worker: the probe while the layout is up, the values handed to it
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
- assert(/live && \(ecoFaces\.length > 0\)/.test(src),'the probe asked for');assert(/controller\.aux\.eco = /.test(src));}
+ assert(/live && ecoFaces\.length > 0 \? \['eco'\]/.test(src),'the probe asked for (1.5.69: its own fields)');assert(/controller\.aux\.eco = /.test(src));}
 console.log('PASS: Pedal gauge layout: pedal and recuperation from the helper, HUD only, the gear its own element');
+// (1.5.70, the user: the gauges' CPU) no repaint for an rpm change on the Pedal / Fuel economy / Music layouts (they draw no
+// rpm); the limiter (shift flash), the gear and the pedal still change the key; no 30 fps boost for them
+{const RS=require(root+'/render-state');for(const des of ['rl-eco','rl-fuel','rl-music']){const cfg=settings({hudDesign:des});
+ const st=(o)=>Object.assign({renderRpm:true,rpm:2400,gear:'D3',mode:'COMFORT',config:cfg,navigation:null,aux:{eco:{pedal:38,recup:false,kml:18.3,avg:10.8}}},o||{}),k0=RS.key(st(),'hud');
+ assert.strictEqual(RS.key(st({rpm:3100}),'hud'),k0,des+': rpm alone');assert.notStrictEqual(RS.key(st({gear:'D4'}),'hud'),k0,des+': gear');
+ assert.notStrictEqual(RS.key(st({rpm:cfg.maxRpm}),'hud'),k0,des+': the limiter');
+ if(des!=='rl-music')assert.notStrictEqual(RS.key(st({aux:{eco:{pedal:45,recup:false,kml:18.3,avg:10.8}}}),'hud'),k0,des+': the pedal');}
+ const s2=settings({hudDesign:'rl-standard'}),b=(o)=>RS.key(Object.assign({renderRpm:true,rpm:2400,gear:'D3',mode:'COMFORT',config:s2,navigation:null,aux:{}},o||{}),'hud');assert.notStrictEqual(b({rpm:3100}),b(),'other layouts: the rpm still');
+ assert(/\['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'\]\.indexOf/.test(fs.readFileSync(path.join(root,'worker.js'),'utf8')),'no 30 fps boost for them');}
+// (1.5.73, the user: no RPM gauge on the screen) the Tyres and Compass layouts draw no rpm; a Redline layout switched off
+// (RPM gauge row hidden) draws nothing: the rpm changes none of their keys
+{const RS=require(root+'/render-state'),k=(cfg,r)=>RS.key({renderRpm:true,rpm:r,gear:'D3',mode:'COMFORT',config:cfg,navigation:null,aux:{}},'hud');
+ for(const cfg of [settings({hudDesign:'rl-tyres'}),settings({hudDesign:'rl-compass'}),settings({hudDesign:'rl-standard',hudRpmGaugeHidden:true})])assert.strictEqual(k(cfg,1400),k(cfg,4400),cfg.hudDesign+': rpm alone');
+ assert.notStrictEqual(k(settings({hudDesign:'rl-standard'}),1400),k(settings({hudDesign:'rl-standard'}),4400),'shown: the rpm still');}

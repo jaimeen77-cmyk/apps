@@ -26,6 +26,11 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     // (1.5.63, the user: "30 m after a turn another, and it showed straight") the next turn at once
     v = go(nav('RIGHT', '70 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.7 }, 'then the next turn at once');
 }
+// (1.5.65, the user) standing: the streaks stand still (no redraw); moving or speed unknown: they move
+assert.strictEqual(A.phaseWhile(300, 0, 5), 5); assert.strictEqual(A.phaseWhile(300, 0.4, 5), 5); assert.strictEqual(A.phaseWhile(300, 12, 5), A.phaseAt(300));
+assert.strictEqual(A.phaseWhile(300, null, 5), A.phaseAt(300)); assert.strictEqual(A.phaseWhile(300, 0, undefined), 0);
+// (1.5.66, probe-5: it kept moving at a stop) the car's last speed up to 5 min old: it may send none while standing
+assert(/arPhase = AR\.phaseWhile\(at, carSpeed\.at !== null && at - carSpeed\.at <= 300000 \? carSpeed\.v : null, arPhase\)/.test(require('fs').readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8')), 'the worker holds the phase while standing');
 // no yaw rate: the GPS heading; neither: the arrow straightens in 3 s
 {
     const a = new A.ArNav(); let t = 0, v; const go = (n, h) => { v = a.tick(t, n, null, h); t += 100; return v; };
@@ -131,6 +136,62 @@ if (process.argv[2]) {
     const k1 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 1 })), 'hud'), k2 = RS.key(st('rl-arnav', Object.assign({}, ar, { phase: 2 })), 'hud');
     assert.notStrictEqual(k1, k2, 'the streaks move: the frame changes');
     assert(HUD.arView(st('rl-arnav', null)).v.side === 0, 'no view yet: straight');
+    // (1.5.64, the user) the dong name its own part; the arrow and the name each move and resize
+    { const D = require(js + '/display-config'), AR = require(js + '/ar-nav'), s3 = st('rl-arnav', ar); s3.navigation = null; s3.aux.place = '금호동2가';
+      const base = AR.placeView(s3); assert(base && base.v.place === '금호동2가' && base.r.y + base.r.h <= D.arNavRect(s3.config).y, 'the name over the arrow: ' + JSON.stringify(base && base.r));
+      s3.config = settings({ hudDesign: 'rl-arnav', hudArPlaceOffsetY: -30, hudArPlaceScale: 150, hudArNavOffsetX: 60, hudArNavScale: 80 });
+      const p2 = AR.placeView(s3).r, a2 = D.arNavRect(s3.config); assert(p2.w === 390 && p2.y < base.r.y, 'the name moved and larger: ' + JSON.stringify(p2));
+      assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
+      const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
+      s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
+    // (1.5.68, the user: "find what takes the CPU") the AR layout's key leaves out what it does not draw (rpm, gear,
+    // torque, shift): before, every rpm change repainted the whole HUD while driving; its picture is the same
+    { const sa = st('rl-arnav', ar), sb = Object.assign({}, sa, { rpm: 6100, gear: 'D5', torqueNm: 300, powerPS: 200 });
+      assert.strictEqual(HUD.key(sa), HUD.key(sb), 'rpm / gear: no repaint');
+      assert(Buffer.from(HUD.draw(sa).d).equals(Buffer.from(HUD.draw(sb).d)), 'and the same picture');
+      assert.notStrictEqual(HUD.key(sa), HUD.key(Object.assign({}, sa, { aux: Object.assign({}, sa.aux, { arNav: Object.assign({}, ar, { phase: 5 }) }) })), 'the streaks still repaint');
+      const sm = st('rl-music', ar); assert.notStrictEqual(HUD.key(sm), HUD.key(Object.assign({}, sm, { gear: 'D5' })), 'other layouts: as before'); }
+    // (1.5.66, the user: "the dong name cannot be moved") while the layout is edited the name shows, guidance or not
+    { const g = st('rl-arnav', ar); g.aux.place = '금호동2가'; const AR = require(js + '/ar-nav'); assert.strictEqual(AR.placeView(g), null, 'guided: no name');
+      g.aux.placeAlways = true; assert(AR.placeView(g), 'being placed: the name shown');
+      assert(/controller\.aux\.placeAlways = !!\(pv3 && pv3\.display === 'hud' && config\.hudDesign === 'rl-arnav'\)/.test(require('fs').readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8'))); }
+    // (1.5.66, the user: "the AR layout's size does not change") Position / size -> layout: its size buttons work
+    { const { SettingsPage } = require(js + '/settings-ui'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
+      spec.settings.forEach((x) => { vals[x.key] = x.default; }); vals.hudDesign = 'rl-arnav';
+      const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't'), D = require(js + '/display-config');
+      page.selectTab(0); page.focus = page.keys().indexOf('hudPlace'); page.activate(); page.layoutKind = null; page.placeDisplay = 'hud'; page.open = 'layout';
+      const i = page.layoutParts().findIndex((p) => p.key === 'RpmGauge'); assert(i >= 0); page.selectLayoutPart(i, true);
+      const w0 = D.arNavRect(page.config()).w; for (let k = 0; k < 4; k++) page.adjust(2, -1); const w1 = D.arNavRect(page.config()).w;
+      assert(w1 < w0, 'smaller: ' + w0 + ' -> ' + w1); for (let k = 0; k < 8; k++) page.adjust(2, 1); assert(D.arNavRect(page.config()).w > w0, 'larger'); }
+    // (1.5.67, the user: "the AR layout's size screen has no button for the text") the layout's own page lists the arrow and the text
+    { const { SettingsPage } = require(js + '/settings-ui'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
+      spec.settings.forEach((x) => { vals[x.key] = x.default; }); vals.hudDesign = 'rl-arnav'; const D = require(js + '/display-config');
+      const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't');
+      page.selectTab(0); page.focus = page.keys().indexOf('hudPlace'); page.activate(); page.layoutKind = null; page.placeDisplay = 'hud'; page.open = 'layout';
+      const keys = page.layoutParts().map((p) => p.key); assert(keys.includes('ArNav') && keys.includes('ArPlace') && keys.includes('RpmGauge'), keys.join());
+      page.selectLayoutPart(keys.indexOf('ArPlace'), true); { const { Canvas } = require(js + '/kit/canvas'); page.draw(new Canvas(1600, 520), '', {}); }   /* drawn with it chosen */
+      const r0 = D.arPlaceRect(page.config()); for (let k = 0; k < 3; k++) page.adjust(2, 1); page.adjust(1, -1);
+      const r1 = D.arPlaceRect(page.config()); assert(r1.h > r0.h && vals.hudArPlaceScale === 115 && vals.hudArPlaceOffsetY < 0, 'the text larger and moved: ' + JSON.stringify([r0, r1])); }
+    // (1.5.69, the user) the QR log page: the probe log and the warnings' recording only, each On / Off
+    { const { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
+      spec.settings.forEach((x) => { vals[x.key] = x.default; }); const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't');
+      page.selectTab(0); page.open = 'qrLogs'; const cv = new Canvas(1600, 520); page.draw(cv, '', {}); const ids = (cv.targets || []).map((t) => t.id);
+      assert(ids.includes('probelog-on') && ids.includes('roadlog-on') && !ids.includes('arlog-on'), ids.join());
+      (cv.targets.find((t) => t.id === 'probelog-on').act)(); assert.strictEqual(page.config().probeLog, 'on'); }
+    // (1.5.67, the user: "the text's size still does not change") the guidance text at the HUD's right edge grows inwards
+    { const { SettingsPage } = require(js + '/settings-ui'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
+      spec.settings.forEach((x) => { vals[x.key] = x.default; }); vals.hudDesign = 'rl-arnav'; const D = require(js + '/display-config');
+      const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't');
+      page.selectTab(0); page.focus = page.keys().indexOf('hudPlace'); page.activate(); page.layoutKind = 'features'; page.placeDisplay = 'hud'; page.open = 'layout';
+      ['Text', 'Direction'].forEach((key) => { page.selectLayoutPart(page.layoutParts().findIndex((p) => p.key === key), true);
+        const w0 = D.navRect(page.config(), key).w; for (let k = 0; k < 4; k++) page.adjust(2, 1); const r = D.navRect(page.config(), key);
+        assert(r.w > w0 && r.x + r.w <= 681, key + ' larger, inside: ' + w0 + ' -> ' + JSON.stringify(r)); }); }
+    // (1.5.64, the user: "the whole layout smaller, the M mark too: the arrow did not change") the layout's own place / size
+    { const D = require(js + '/display-config'), c0 = settings({ hudDesign: 'rl-arnav' }), c1 = settings({ hudDesign: 'rl-arnav', hudRpmGaugeWidthScale: 60, hudRpmGaugeHeightScale: 60, hudRpmGaugeOffsetX: 30, hudRpmGaugeOffsetY: -40 });
+      const a0 = D.arNavRect(c0), a1 = D.arNavRect(c1), p1 = D.arPlaceRect(c1);
+      assert(a1.w === 180 && a1.h === 120 && a1.x === a0.x + 60 + 30 && a1.y === 380 - 120 - 80, 'the arrow follows the whole layout: ' + JSON.stringify(a1));
+      assert(p1.w === 156 && p1.y + p1.h <= a1.y, 'the name over it, smaller too: ' + JSON.stringify(p1));
+      assert.deepStrictEqual(D.arNavRect(settings({ hudDesign: 'rl-standard', hudRpmGaugeWidthScale: 60 })), a0, 'another layout: the arrow its own'); }
     // (1.5.63, the user: "the AR navigation shows only with the M mark shown") the M mark hidden: the arrow still drawn
     { const D = require(js + '/display-config'), s2 = st('rl-arnav', ar); s2.config = settings({ hudDesign: 'rl-arnav', hudNavigationEnabled: true, hudRlMarkHidden: true });
       assert(D.faceVisible(s2.config, 'hud'), 'the layout shown without its M mark'); assert(blue(HUD.draw(s2), 180) - blue(off, 180) > 200, 'the arrow drawn without the M mark');

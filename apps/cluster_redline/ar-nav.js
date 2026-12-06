@@ -138,7 +138,7 @@ function along(parts, s) {
 }
 // (the user) not one ribbon but swept-back arrowheads one after another, flowing on towards the turn: five (COUNT),
 // moved a PHASES-th of a unit at each phase; the far one fades out as the next fades in.
-const PHASES = 8, PHASE_MS = 100, COUNT = 5;
+const PHASES = 8, PHASE_MS = 300, COUNT = 5;   // (1.5.66, the user) 0.2 s: half the redraws; (1.5.67) 0.3 s
 // one arrowhead: along the path u, across it v; the tip at u 0.55, the wing tips at u -0.5, the notch at -0.05
 const DART = [[0.55, 0], [-0.5, -0.6], [-0.05, 0], [-0.5, 0.6]];
 const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
@@ -154,13 +154,12 @@ function colours(hex) {
 }
 /** 0 (light) .. 1 (deep) for an arrow {side, turn, pre}: the closer the turn, the deeper; straight or following the wheel: light. */
 function depth(v) { const u = v.turn >= 160, lo = u ? PRE_U_MIN : 0, hi = u ? PRE_U : PRE_FULL; return v.side && v.turn && !v.free ? Math.max(0, Math.min(1, 1 - ((v.pre || 0) - lo) / (hi - lo))) : 0; }
-/** The arrow ({side, turn, pre, free, color, place}) at w x h, phase 0..PHASES-1, on canvas cv (cleared by the caller).
- *  place: the dong name over it (no guidance). */
+/** The arrow ({side, turn, pre, free, color}) at w x h, phase 0..PHASES-1, on canvas cv (cleared by the caller). */
 /** The highest the darts reach on a path (in darts, the flow included). */
 function topOf(parts, n) { let m = 0; for (let s = 0; s <= n; s += 0.25) m = Math.max(m, along(parts, s).y); return m; }
 function paint(cv, v, w, h, phase) {
-    const side = v.side || 0, turn = side ? v.turn || 0 : 0, top = v.place ? Math.round(h * 0.2) : 0, ah = h - top;
-    if (v.place) { let size = Math.round(top * 0.8); while (size > 10 && cv.textWidth(v.place, size, { font: 'bold', literal: true }) > w * 0.96) size--; cv.text(v.place, w / 2, Math.round(top * 0.82), size, '#f4f7fb', { align: 'center', font: 'bold', literal: true }); }
+    // (1.5.64) the dong name is its own part (placeView): the arrow has the whole picture
+    const side = v.side || 0, turn = side ? v.turn || 0 : 0, top = 0, ah = h;
     const parts = path(v.pre || 0, turn, side), unit = ah / 6.2, x0 = w / 2 - side * unit * (turn >= 160 ? 1.3 : turn > 60 ? 1.5 : turn > 20 ? 1 : 0), y0 = top + ah * 0.93;
     // (1.5.62, the user: "the arrow aligned up"; "the 45° one went past the line") every guided arrow's top on one line,
     // the straight arrow's: the corner of a turn stays up there, closer only fewer darts below it and more past it
@@ -178,6 +177,8 @@ function paint(cv, v, w, h, phase) {
     return cv;
 }
 const phaseAt = (now) => Math.floor(now / PHASE_MS) % PHASES;
+// (1.5.65, the user) the streaks stand still while the car stands (under 1 km/h): no redraw then; unknown speed: they move
+const phaseWhile = (now, kmh, last) => typeof kmh === 'number' && kmh < 1 ? (last || 0) : phaseAt(now);
 /** A painter for the render cache: {W, H, draw(v) -> Canvas}. */
 function painter(w, h) {
     const { Canvas } = require('./kit/canvas');
@@ -191,10 +192,22 @@ function rect(c) { return require('./display-config').arNavRect(c || {}); }
 function view(state) {
     const c = state.config; if (state.renderRpm === false || c.hudDesign !== 'rl-arnav' || c.hudRpmGaugeHidden || !require('./redline-hud').active(c)) return null;
     const a = (state.aux || {}).arNav || STRAIGHT_VIEW, r = rect(c), nav = state.navigation, guided = !!(nav && nav.visible && nav.maneuver);
-    // (1.5.62, the user) the dong name over the arrow while there is no guidance (the helper's currentLocation)
-    const place = !guided && typeof (state.aux || {}).place === 'string' && state.aux.place ? state.aux.place : null;
-    const v = { side: a.side, turn: a.turn, pre: a.pre, free: a.free ? 1 : 0, phase: a.phase || 0, color: require('./display-config').NAV_COLORS[c.navColor] || null, place };
-    return { v, r, key: [v.side, v.turn, v.pre, v.free, v.phase, v.color, v.place, r.iw || r.w, r.ih || r.h, r.x, r.y, r.w, r.h] };
+    const v = { side: a.side, turn: a.turn, pre: a.pre, free: a.free ? 1 : 0, phase: a.phase || 0, color: require('./display-config').NAV_COLORS[c.navColor] || null };
+    return { v, r, key: [v.side, v.turn, v.pre, v.free, v.phase, v.color, r.iw || r.w, r.ih || r.h, r.x, r.y, r.w, r.h] };
+}
+/** (1.5.62, the user) the dong name while there is no guidance (the helper's currentLocation); (1.5.64, the user) its own
+ *  place and size (HUD position / size: AR dong name): {v: {place}, r, key} or null. */
+function placeView(state) {
+    const c = state.config; if (c.hudArPlaceHidden || !view(state)) return null;
+    const nav = state.navigation, guided = !!(nav && nav.visible && nav.maneuver), p = (state.aux || {}).place;
+    if (guided && !(state.aux || {}).placeAlways || typeof p !== 'string' || !p) return null;   // (1.5.66) shown while the layout is edited
+    const r = require('./display-config').arPlaceRect(c);
+    return { v: { place: p }, r, key: ['place', p, r.iw || r.w, r.ih || r.h, r.x, r.y, r.w, r.h] };
+}
+/** The dong name's painter: white bold, as large as the part allows (drawn on the cache's cleared picture). */
+function placePainter(w, h) {
+    const paintText = (cv, v) => { const o = { font: 'bold', literal: true }; let size = Math.round(h * 0.8); while (size > 8 && cv.textWidth(v.place, size, o) > w * 0.98) size--; cv.text(v.place, w / 2, Math.round(h * 0.8), size, '#f4f7fb', { align: 'center', font: 'bold', literal: true }); return cv; };
+    return { W: w, H: h, into: paintText, draw: (v) => { const { Canvas } = require('./kit/canvas'), cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paintText(cv, v); } };
 }
 const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 2 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
-module.exports = { view, STRAIGHT_VIEW, ArNav, angleOf, wheelOf, metres, preOf, path, along, paint, painter, rect, phaseAt, depth, colours, SAMPLE, NEAR_M, PRE_FULL, PRE_U, PRE_U_MIN, DONE_MS, W, H };
+module.exports = { view, placeView, placePainter, STRAIGHT_VIEW, ArNav, angleOf, wheelOf, metres, preOf, path, along, paint, painter, rect, phaseAt, phaseWhile, depth, colours, SAMPLE, NEAR_M, PRE_FULL, PRE_U, PRE_U_MIN, DONE_MS, W, H };
