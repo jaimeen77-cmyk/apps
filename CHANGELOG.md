@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.87
+
+- The settings page drawn without the GPU renderer (software frames) is no longer handed to the kit again when it is the same as the last one. The kit played every such frame into a new full-screen picture (~3 MB) before it noticed the pixels had not changed; probe 1.5.86 showed 70 MB of them in 30 s while the menu was used, with the app at 47-69 % CPU. A changed page, every 5 s, the screen opened again and GPU frames still go through. Test: `menu-same-frame`.
+
 ## HUD Redline 1.5.86
 
 - **The outputs' tick is no longer optimized** (probe-9: `worker.js tick` was optimized 23 times and thrown away 22

@@ -100,7 +100,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     if (ctx.settings.get('bcFollow') === 'on') { if (ctx.settings.get('allClusterOutput') !== 'bc' && ctx.settings.get('sportClusterOutput') !== 'bc') ctx.settings.set('allClusterOutput', 'bc'); ctx.settings.set('bcFollow', 'off'); }
     // A preview left by an earlier process ends now; leaving the settings screen ends Position / size.
     if (ctx.settings.get('layoutPreview')) ctx.settings.set('layoutPreview', '');
-    if (ctx.ui && typeof ctx.ui.onVisible === 'function') ctx.ui.onVisible((name, visible) => { if (name === 'MAIN' && !visible) page.leave(); });
+    const SOFT_SAME_MS = 5000; let softLast = null, softAt = 0;
+    if (ctx.ui && typeof ctx.ui.onVisible === 'function') ctx.ui.onVisible((name, visible) => { if (name === 'MAIN') softLast = null; if (name === 'MAIN' && !visible) page.leave(); });
     if (ctx.app && ctx.app.once) ctx.app.once('shutdown', () => { queue.stop(); drivers.stop(); bcDiag.stop(); bcFollow.stop(); });
     function report() {}   // no logs
     function syncWorker() {
@@ -119,6 +120,13 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     const disp = ctx.ui && ctx.ui.display;
     const softFrames = () => { try { return !!(disp && typeof disp.active === 'function' && !disp.active()); } catch (e) { return false; } };
     const coveredByHmi = () => { try { const u = ctx.ui; return !!(u && ((typeof u.hasFocus === 'function' && !u.hasFocus('MAIN')) || (typeof u.isVisible === 'function' && u.isVisible('SETTINGS')))); } catch (e) { return false; } };
+    function sameSoft(cv) {
+        if (!softFrames() || !cv || typeof cv.words !== 'function') { softLast = null; return false; }
+        let b; try { const w = cv.words(); b = Buffer.from(w.buffer, w.byteOffset, w.byteLength); } catch (e) { softLast = null; return false; }
+        const now = Date.now();
+        if (softLast && now - softAt < SOFT_SAME_MS && softLast.equals(b)) return true;
+        softLast = Buffer.from(b); softAt = now; return false;
+    }
     async function render() {
         const wt = typeof process !== 'undefined' && process.cpuUsage ? require('./work-meter').start() : null;   // (1.5.73) the settings screen's time measured (work-meter.js), up to its picture handed over
         let state = background && background.status ? background.status() : null;
@@ -133,6 +141,11 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         });
         const cv = page.draw(ctx.canvas(W, H), status, state);
         page.targets = cv.targets;
+        // (1.5.87, probe 1.5.86: 70 MB of new full-screen pictures in 30 s at this line while the menu was used, the app's
+        // CPU 47-69%) with no GPU renderer showing the page the kit plays every frame into a new picture before it sees
+        // that its pixels did not change; a page drawn the same as the last one (a BC press, a setting changed elsewhere)
+        // is not handed over again; once every SOFT_SAME_MS anyway, and after the screen is opened again
+        if (sameSoft(cv)) { require('./work-meter').add('menu', wt); return; }
         const shown = ctx.ui.image('MAIN_GFX', cv); require('./work-meter').add('menu', wt);
         await shown;
         // (1.5.16) a software frame (no GPU renderer showing the page): its picture and PNG collected soon (alloc-watch.js)
