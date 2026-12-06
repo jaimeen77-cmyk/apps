@@ -240,13 +240,21 @@ function specs(root, inst, targets) {
 }
 /** 0.13.30: which of the app's features a target is for: weather (the weather HUD), pdc, music, eco (the gauges). */
 function needOf(iface) { return /environmentalconditions\.Weather|body\.Wiper/.test(iface) ? 'weather' : /ParkDistanceInformation|PDCFunctions|fasus\.FASuS/.test(iface) ? 'pdc' : MUSIC_IFACES.test(iface) ? 'music' : 'eco'; }
+// 0.13.31 (app 1.5.70, the user: the Pedal / Fuel economy gauges' CPU) the gauges read only these four (economy-gauge.js);
+// the rest of the economy fields (InformationVehicleDrive ten times a second, DataPowerTrain2...) were for the Fuel
+// economy check, gone since app 1.5.69: subscribed only when the app asks for all (an older app, no need sent)
+const ECO_FIELDS = ['AngleAcceleratorPedal', 'statusPowerRelativRecuperation', 'statusInjectionVolume', 'statusBordcomputerAverage'];
+/** The targets for the app's features' groups: [iface, fields] with only the fields they read. */
+function wanted(need) {
+    return TARGETS.filter(([iface]) => need.indexOf(needOf(iface)) >= 0).map(([iface, fields, opt]) => [iface, needOf(iface) === 'eco' ? fields.filter((f) => ECO_FIELDS.indexOf(f) >= 0) : fields, opt]).filter((t) => t[1].length > 0);
+}
 /** The probe's state for the app: {on, child, avail: {sid: bool}, values: {field: {n, hex, at}}, missing}. */
 class Probe {
     constructor(root) { this.root = root || ROOT; this.reset(); }
     reset() { this.coverWant = this.coverWant || 0; this.coverArt = this.coverArt || new Cover(); this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; this.media = []; }
     // 0.13.30 (the user: no log collection but what the app's features need): this.need, the app's features' groups
     // (needOf), subscribes only their fields; null: all (as before)
-    start(now) { const r = specs(this.root, this.inst, this.need ? TARGETS.filter(([iface]) => this.need.indexOf(needOf(iface)) >= 0) : null); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
+    start(now) { const r = specs(this.root, this.inst, this.need ? wanted(this.need) : null); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
     /** 0.13.20: the media player's other instances, one redline-someip each: [{inst, specs}] (from this.list, after start). */
     multiSpecs() {
         const out = [];
@@ -325,4 +333,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { needOf, MUSIC_LOG, timeOf, songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { needOf, wanted, ECO_FIELDS, MUSIC_LOG, timeOf, songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

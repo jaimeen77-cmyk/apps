@@ -526,8 +526,8 @@ function start(ctx) {
               // (1.5.66, the user: "the dong name does not move") while its place is set, the name shows (a sample without one), guidance or not
               controller.aux.placeAlways = !!(pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav'); if (controller.aux.placeAlways && !controller.aux.place) controller.aux.place = require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga'; }
             const state = controller.tick(at, config);
-            // (1.5.69, the user) 30 frames a second only while a shown output draws the rpm: not for the AR layout's HUD alone
-            boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && require('./policy').screenSettings(config, 'hud', controller.policy.mode).hudDesign === 'rl-arnav'); }));
+            // (1.5.69, the user) 30 frames a second only while a shown output draws the rpm: not for the AR layout's HUD alone (1.5.70: nor the Pedal / Fuel economy / Music layouts)
+            boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && ['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music'].indexOf(require('./policy').screenSettings(config, 'hud', controller.policy.mode).hudDesign) >= 0); }));
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
             // (1.3.109) also the Position / size menu's preview of every screen set (on) or every screen (all): D.previewShows

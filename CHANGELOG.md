@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.70
+
+- **The Pedal, Fuel economy and Music layouts no longer repaint the HUD at every rpm change** (the user: check the
+  gauges' CPU). They draw the gear, their gauge and the readouts but no rpm; their frame key held it, so while driving
+  the whole HUD was drawn, compared and copied (1.5 MB each) up to 30 times a second. Their key now keeps only whether
+  the rpm is at the limiter (the shift flash), and they no longer raise the frame rate to 30 while the rpm moves.
+- **The gauges read only the four car values they show** (lead-car helper 0.13.31): the accelerator pedal, the
+  recuperation, the injected fuel and the trip average. The other economy values, left from the old Fuel economy check
+  (the drive information ten times a second, the range, the consumption history...), are no longer subscribed.
+
 ## HUD Redline 1.5.69
 
 - **No log collection but two, switched on the QR log page** (the user). The QR log page has **Probe log (CPU / memory)**
