@@ -103,7 +103,7 @@ class MemoryLog {
         // (0.13.10, app 1.5.15) the canvases the app made in the last 30 s, by whom, and its new-space cap
         if (mem.alloc && typeof mem.alloc === 'object' && typeof mem.alloc.bytes === 'number') {
             const al = mem.alloc, top = Array.isArray(al.top) ? al.top.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 8).map((x) => [String(x[0]).slice(0, 40), Number(x[1]) || 0]) : [];
-            (this.allocs = this.allocs || []).push({ at: now, bytes: al.bytes, made: Number(al.made) || 0, top, installed: al.installed !== false });
+            (this.allocs = this.allocs || []).push({ at: now, bytes: al.bytes, made: Number(al.made) || 0, top, installed: al.installed !== false, gcs: typeof al.gcs === 'number' ? al.gcs : null, trims: typeof al.trims === 'number' ? al.trims : null });
             if (this.allocs.length > 12) this.allocs.shift();
             this.newCap = al.cap && typeof al.cap === 'object' ? Number(al.cap.at) || 0 : null;
         }
@@ -218,7 +218,7 @@ class MemoryLog {
         if (this.profError) out.push('profiles: ' + this.profError);
         if (this.allocs && this.allocs.length) {
             out.push('canvases the app made (every 30 s; MB made / how many; new space ' + (this.newCap ? 'capped at ' + mb(this.newCap) : 'not capped') + '):');
-            this.allocs.forEach((a) => out.push('  ' + t(a.at) + '  ' + mb(a.bytes) + ' / ' + a.made + (a.installed ? '' : ' (not counted)') + (a.top.length ? '  ' + a.top.map((x) => x[0] + ' ' + mb(x[1])).join(' · ') : '')));
+            this.allocs.forEach((a) => out.push('  ' + t(a.at) + '  ' + mb(a.bytes) + ' / ' + a.made + (a.installed ? '' : ' (not counted)') + (a.gcs ? ' · collected ' + a.gcs + 'x' : '') + (a.trims ? ' · pools let go ' + a.trims + 'x' : '') + (a.top.length ? '  ' + a.top.map((x) => x[0] + ' ' + mb(x[1])).join(' · ') : '')));
         }
         out.push('the app\'s memory limit (cgroup' + (c ? ' v' + c.v + ' ' + c.path : '') + '): ' + (c ? 'limit ' + M(c.limit) + (c.high !== undefined && c.high !== null ? ' · high ' + M(c.high) : '') + ' · now ' + M(c.now) + ' · highest ' + M(c.peak) +
             ' · out-of-memory kills ' + (c.oom === undefined || c.oom === null ? '?' : c.oom) + (c.maxHits !== undefined ? ' · at the limit ' + c.maxHits + 'x' : '') + (c.fails !== undefined && c.fails !== null ? ' · failed allocations ' + c.fails : '') : 'not found'));

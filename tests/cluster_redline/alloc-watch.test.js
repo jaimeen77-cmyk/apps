@@ -51,9 +51,9 @@ const txt=m.text(t+1000);assert(/canvases the app made .*new space capped at 8\.
  assert.strictEqual(RS.trimAll(),0,'1.5.36: the newest 4 MB stay');assert.strictEqual(a.poolBytes,1e6);assert(RS.trimAll(0)>=1e6);assert.strictEqual(a.poolBytes,0);assert.strictEqual(a.pool.length,0);}
 {let calls=0,trimmed=0,mb=1400;const V8={setFlagsFromString(){}},VM={runInNewContext:()=>()=>{calls++;}},read=()=>'MemTotal: 1 kB\nMemAvailable: '+Math.round(mb*1024)+' kB\n',trim=()=>{trimmed++;};
  assert.strictEqual(aw.availableMb(read),1400);let t=2e9;
- assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false);t+=2000;mb=1300;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'100 MB less: not yet');
- t+=2000;mb=1240;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),true,'160 MB less within 10 s');assert.strictEqual(trimmed,1);
- t+=2000;mb=1100;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'not again within '+aw.TRIM_MS+' ms');
+ assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false);t+=2000;mb=1200;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'1.5.75: 200 MB less, 1200 MB free: not yet');
+ t+=2000;mb=1140;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),true,'260 MB less within 10 s');assert.strictEqual(trimmed,1);
+ t+=2000;mb=700;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'not again within '+aw.TRIM_MS+' ms');
  t+=aw.TRIM_MS;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),true,'below '+aw.LOW_MB+' MB');assert.strictEqual(trimmed,2);
  t+=aw.TRIM_MS*3;mb=1400;aw.pressure(t,trim,read,V8,VM);t+=3000;assert.strictEqual(aw.pressure(t,trim,read,V8,VM),false,'plenty again');
  t+=10000;assert.strictEqual(aw.idle(t,true,V8,VM),true,'1.5.30: the screen open too');assert.strictEqual(aw.idle(t+1,false,V8,VM),false,'not again so soon');
@@ -87,7 +87,9 @@ assert(/cmd\.mem\.lag = require\('\.\/alloc-watch'\)\.takeLag\(\)/.test(fs.readF
  assert.strictEqual(aw.idle(t,false,V8,VM,150*1048576),false,'150 MB: none');assert.strictEqual(aw.idle(t+1,false,V8,VM,190*1048576),true,'190 MB: collected');assert.strictEqual(aw.CAP,16*1048576,'1.5.73: 16 MB again');
  /* (1.5.73) over 190 MB: at once (not once a minute), the pools let go too, every 3 s at most */
  let tr=0;const tm=()=>{tr++;};t+=1e6;assert.strictEqual(aw.idle(t,true,V8,VM,195*1048576,tm),true,'195 MB: collected');assert.strictEqual(tr,1);
- assert.strictEqual(aw.idle(t+1000,true,V8,VM,195*1048576,tm),false,'not within 3 s');assert.strictEqual(aw.idle(t+aw.GC_MS,true,V8,VM,195*1048576,tm),true,'again after 3 s');assert.strictEqual(tr,2);
- assert.strictEqual(aw.idle(t+2*aw.GC_MS,true,V8,VM,185*1048576,tm),false,'185 MB with the screen open: the minute rule');}
+ assert.strictEqual(aw.idle(t+1000,true,V8,VM,195*1048576,tm),false,'not within 3 s');assert.strictEqual(aw.idle(t+aw.GC_MS,true,V8,VM,195*1048576,tm),false,'1.5.75: no lower after it: waits');assert.strictEqual(tr,1);
+ assert.strictEqual(aw.idle(t+aw.HIGH_BACK_MS,true,V8,VM,195*1048576,tm),true,'again after 30 s');assert.strictEqual(tr,2);
+ assert.strictEqual(aw.idle(t+aw.HIGH_BACK_MS+aw.GC_MS,true,V8,VM,184*1048576,tm),false,'184 MB with the screen open: the minute rule');
+ t+=1e6;aw.idle(t,true,V8,VM,215*1048576,tm);assert.strictEqual(aw.idle(t+aw.GC_MS,true,V8,VM,200*1048576,tm),true,'15 MB lower: again after 3 s');}
 assert(/allocWatch\.idle\(now, open, undefined, undefined, rss, trim\)/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8')),'main.js gives the trim');
 console.log('alloc-watch ok');

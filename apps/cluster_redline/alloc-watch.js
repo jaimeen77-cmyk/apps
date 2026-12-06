@@ -91,7 +91,11 @@ function relieve(now, v8, vm) {
 // at start-up and as another app grew; the app is the biggest Node app) when the head unit runs short, the app lets
 // go of what it keeps for later (the scenes' pools) and collects at once, so it is smaller when the system looks for
 // memory. Short: less than LOW_MB available, or DROP_MB less than PRESSURE_MS ago; at most once every TRIM_MS.
-const LOW_MB = 1200, DROP_MB = 150, PRESSURE_MS = 10000, TRIM_MS = 15000;
+// (1.5.75, the user: standing, only the car ahead and music shown, the CPU up now and then; probe-11/12: the head unit
+// has 1230-1490 MB free as a rule) 1200 MB was its everyday low: each dip let go of the scenes' pools, collected, and the
+// next frames made their pictures again (the 6-21 MB bursts of 'canvases the app made'). Now a real shortage only, and
+// once a minute at most
+const LOW_MB = 800, DROP_MB = 250, PRESSURE_MS = 10000, TRIM_MS = 60000;
 let avail = [], trimAt = -Infinity, trims = 0;
 function availableMb(read) {
     try {
@@ -120,9 +124,13 @@ const IDLE_RSS = 180 * 1048576;
 // (1.5.73, probe-7/8/9: closed by the car at 211-232 MB, never below) over HIGH_RSS a collection at once (every GC_MS
 // at most), the scenes' pools let go too (trim), not once a minute: the app stays under the line the car closes it at
 const HIGH_RSS = 190 * 1048576;
-let highs = 0;
+// (1.5.75) when a collection over the line did not bring the app 10 MB lower (memory V8 does not hold), the next one waits
+// HIGH_BACK_MS, not GC_MS: a full collection and the pools made again every 3 s for nothing
+const HIGH_BACK_MS = 30000;
+let highs = 0, highRss = null, highAt = -Infinity;
 function idle(now, open, v8, vm, rss, trim) {
-    if (typeof rss === 'number' && rss >= HIGH_RSS && now - gcAt >= GC_MS) { highs++; try { if (trim) trim(); } catch (e) {} idleAt = now; return relieve(now, v8, vm); }
+    if (typeof rss === 'number' && rss >= HIGH_RSS && now - gcAt >= GC_MS && !(highRss !== null && rss > highRss - 10 * 1048576 && now - highAt < HIGH_BACK_MS)) {
+        highs++; highRss = rss; highAt = now; try { if (trim) trim(); } catch (e) {} idleAt = now; return relieve(now, v8, vm); }
     // (1.5.30, probe-11/12: the JS heap held 74 MB for 31 used with the settings screen open) the screen open or not
     if (now - idleAt < IDLE_MS) return false;
     if (typeof rss === 'number' && rss < IDLE_RSS) return false;
@@ -154,4 +162,4 @@ function kept() {
     return out;
 }
 
-module.exports = { HIGH_RSS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+module.exports = { HIGH_BACK_MS, HIGH_RSS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

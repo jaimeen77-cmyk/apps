@@ -17,6 +17,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   the helper (0.13.37) lists each one at the top of probe.txt, its parent (the helper, or another for one left
   behind), threads, memory and CPU; it keeps all it starts, ends them when it exits (before, they got their signal
   1 s after it had gone) and kills one that does not end on SIGTERM 3 s later.
+- **Fewer clean-ups standing still** (the user: lane lines off, standing, only the car ahead and music shown, the CPU
+  up now and then). The head unit has 1230-1490 MB free as a rule, and below 1200 MB (or 150 MB less within 10 s) the
+  app let go of its scenes' pools and collected, every 15 s at most; the next frames then made their pictures again
+  (probe-11/12's 6-21 MB bursts). Now below 800 MB or 250 MB less, once a minute at most. Over 190 MB, a collection that
+  did not bring the app 10 MB lower waits 30 s before the next (not 3 s). probe.txt shows the collections and clean-ups
+  every 30 s.
 
 ## HUD Redline 1.5.74
 
