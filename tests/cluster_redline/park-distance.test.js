@@ -37,7 +37,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 (async()=>{
  const bin=path.join(tmp,'fake-someip');fs.writeFileSync(bin,'#!/usr/bin/env node\nconst a=process.argv.slice(2).join(" ");console.log("ok");if(/:65535:/.test(a)){setTimeout(()=>console.log("av 0x3532 2 1"),300);}else if(/0x3532:2:/.test(a)){console.log("av 0x3532 2 1");console.log("ev 0x3532 0x8002 1122");console.log("ev 0x3532 0x8009 ab");}else{console.log("av 0x3532 1 0");}setTimeout(()=>{},60000);process.stdin.on("end",()=>process.exit(0));process.stdin.resume();\n');fs.chmodSync(bin,0o755);
  process.env.REDLINE_SOMEIP=bin;process.env.REDLINE_OAP_ROOT=tmp;process.env.REDLINE_LEAD_DIR=path.join(tmp,'run');
- const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.35');
+ const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.36');
  const msg=()=>JSON.parse(lead.message(true));assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
  lead.command(JSON.stringify({t:'cmd',probe:true}));await new Promise(r=>setTimeout(r,500));
  assert.strictEqual(msg().probe.avail['0x3532/1'],false,'instance 1 not offered');
@@ -56,7 +56,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/memory/.test(String(out.b)));
   const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/probe\.txt 받기/.test(pg.b));}
  lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/memory/.test(lead.probeText()),'the probe log kept');
- const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.35');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
+ const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.36');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
  // the app's side: the state for the screen, the frame for the recording
  const pd=new PD.ParkDistance();assert.strictEqual(pd.frame(null),null,'nothing came: no pd in the frame');
  pd.sample('RearDistanceNotificationPDC2',{sector:[3,4]},1);pd.sample('statusFunctionActivePDC',1,2);pd.sample('distanceNotificationFlankProtectionLeft',{d:45},3);pd.sub={proxy:{},available:true};
@@ -98,5 +98,8 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 {const {MemoryLog,threadsOf}=require(path.join(repo,'native/redline-lead/memory'));const m=new MemoryLog();m.cgroups=false;m.kernel=false;
  for(let i=0;i<5;i++)m.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',20],['helper',5]]}},1e12+i*1000);
  assert(/CPU by part \(5 s, % of one core\): all 15\.0% · frame 2\.0% · helper 0\.5% · the rest \(the kit, the car's signals, collections, threads\) 12\.5%/.test(m.text(1e12+6000)));
+ /* (0.13.36) each 10 s sample carries its own parts, % of one core */
+ {const m2=new MemoryLog();m2.cgroups=false;m2.kernel=false;for(let i=0;i<=10;i++)m2.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',30],['menu',10]]}},2e12+i*1000);
+  assert(/· frame 3% menu 1%$/m.test(m2.text(2e12+11000)),'sample parts');}
  const a=threadsOf(process.pid,null,0),b=threadsOf(process.pid,a.raw,1000);assert(b.count>=1&&Array.isArray(b.list));
  const W=require(path.join(repo,'apps/cluster_redline/work-meter'));W.take();W.add('frame',process.hrtime());const t=W.take();assert(typeof t.cpu==='number'&&t.parts[0][0]==='frame');}

@@ -43,6 +43,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
 // 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.36: probe.txt lists the redline-someip readers running (main, position, probe, discover, each media player instance ...)
 // 0.13.35: the media player's other instances get their redline-someip only once the car offers them (was ten at once)
 // 0.13.34: probe.txt shows the app's CPU by part (its frame, the helper's messages, the settings screen, the rest) and by thread (app 1.5.73)
 // 0.13.33: the same as 0.13.31, back with app 1.5.72 (after the 1.5.71 rollback)
@@ -52,7 +53,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.35', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.36', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -372,12 +373,17 @@ function sendWheel() {
 // is open; {logs: false} keeps the logs closed then.
 // 0.12.1 (the user: to tell from probe.txt alone whether lane lines and the rest work on another car): the helper's own
 // subscriptions at the top, what each feature reads and how much came (counts and ages only, no position)
+// 0.13.36 (the user's System Monitor: still 16 redline-someip with 0.13.35) which ones run, so the probe says why
+function readers() { const r = [];
+    [['main', child], ['position', posChild], ['acc', accChild], ['explore', exploreChild], ['probe', probeChild], ['discover', discChild], ['ar', arChild], ['turn', turnChild], ['pdc', pdcChild]].forEach((x) => { if (x[1]) r.push(x[0]); });
+    multiChildren.forEach((c) => r.push('media player ' + c.sid + '@' + c.inst)); return r; }
 function mainText(now) {
     now = now || Date.now(); const age = (at) => (typeof at === 'number' ? Math.round((now - at) / 1000) + ' s ago' : 'never');
     const av = (sid) => (state.avail[sid] === undefined ? '?' : state.avail[sid] ? 'yes' : 'NO');
     const ln = state.lane.data && Array.isArray(state.lane.data.lines) ? state.lane.data.lines.length : 0, P = state.position, A = state.acc, D = state.pdc, T = state.turn;
     const out = ['## the helper\'s subscriptions (0.12.1: offered by the car, received, the last value\'s age)',
         'subscriber ' + state.child + (state.error ? ' · ' + state.error : '') + ' · helper ' + VERSION,
+        'redline-someip running ' + readers().length + ': ' + readers().join(', '),
         'front camera objects (lane lines, cut-in, side lanes, headway)  0xf139 offered ' + av('0xf139') + ' · received ' + state.cam.rx + ' · objects ' + (Array.isArray(state.cam.objects) ? state.cam.objects.length : 0) + (state.cam.lead ? ' · car ahead' : '') + ' · ' + age(state.cam.at),
         'lane lines  0xd024 offered ' + av('0xd024') + ' · received ' + state.lane.rx + ' · lines ' + ln + ' · ' + age(state.lane.at),
         'radar car ahead (headway)  0x3539 offered ' + av('0x3539') + ' · received ' + state.radar.rx + ' · ' + age(state.radar.at),
