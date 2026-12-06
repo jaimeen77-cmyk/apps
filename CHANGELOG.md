@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.65
+
+- **The AR arrow stands still while the car stands** (the user). Under 1 km/h its streaks keep their place, so the
+  arrow is not redrawn and the HUD frame does not change ten times a second at a red light. They move again as the
+  car moves; with no speed reading they move as before. The arrow's shape (turns, wheel) still follows at once.
+
 ## HUD Redline 1.5.64
 
 - **Less memory and CPU** (the user: "it died a few times"; probe-4). The car's Node apps share one 1000 MB memory

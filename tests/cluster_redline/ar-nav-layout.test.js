@@ -26,6 +26,10 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
     // (1.5.63, the user: "30 m after a turn another, and it showed straight") the next turn at once
     v = go(nav('RIGHT', '70 m'), 0, 10); assert.deepStrictEqual(v, { side: 1, turn: 90, pre: 2.7 }, 'then the next turn at once');
 }
+// (1.5.65, the user) standing: the streaks stand still (no redraw); moving or speed unknown: they move
+assert.strictEqual(A.phaseWhile(300, 0, 5), 5); assert.strictEqual(A.phaseWhile(300, 0.4, 5), 5); assert.strictEqual(A.phaseWhile(300, 12, 5), A.phaseAt(300));
+assert.strictEqual(A.phaseWhile(300, null, 5), A.phaseAt(300)); assert.strictEqual(A.phaseWhile(300, 0, undefined), 0);
+assert(/arPhase = AR\.phaseWhile\(at, controller\.aux\.speedNow, arPhase\)/.test(require('fs').readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8')), 'the worker holds the phase while standing');
 // no yaw rate: the GPS heading; neither: the arrow straightens in 3 s
 {
     const a = new A.ArNav(); let t = 0, v; const go = (n, h) => { v = a.tick(t, n, null, h); t += 100; return v; };

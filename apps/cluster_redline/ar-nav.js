@@ -177,6 +177,8 @@ function paint(cv, v, w, h, phase) {
     return cv;
 }
 const phaseAt = (now) => Math.floor(now / PHASE_MS) % PHASES;
+// (1.5.65, the user) the streaks stand still while the car stands (under 1 km/h): no redraw then; unknown speed: they move
+const phaseWhile = (now, kmh, last) => typeof kmh === 'number' && kmh < 1 ? (last || 0) : phaseAt(now);
 /** A painter for the render cache: {W, H, draw(v) -> Canvas}. */
 function painter(w, h) {
     const { Canvas } = require('./kit/canvas');
@@ -208,4 +210,4 @@ function placePainter(w, h) {
     return { W: w, H: h, into: paintText, draw: (v) => { const { Canvas } = require('./kit/canvas'), cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paintText(cv, v); } };
 }
 const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 2 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };
-module.exports = { view, placeView, placePainter, STRAIGHT_VIEW, ArNav, angleOf, wheelOf, metres, preOf, path, along, paint, painter, rect, phaseAt, depth, colours, SAMPLE, NEAR_M, PRE_FULL, PRE_U, PRE_U_MIN, DONE_MS, W, H };
+module.exports = { view, placeView, placePainter, STRAIGHT_VIEW, ArNav, angleOf, wheelOf, metres, preOf, path, along, paint, painter, rect, phaseAt, phaseWhile, depth, colours, SAMPLE, NEAR_M, PRE_FULL, PRE_U, PRE_U_MIN, DONE_MS, W, H };
