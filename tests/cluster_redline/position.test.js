@@ -83,7 +83,7 @@ const cat={
  // without candidates
  assert.deepStrictEqual(new P.Position(signals,log,()=>0,{list:[],note:'x'}).status(0).candidates.map((c)=>c.kind),['helper','helper'],'only the helper sources');
  // settings: off by default
- const {settings}=require('../../apps/cluster_redline/policy');assert.strictEqual(settings({}).positionCheck,'off');assert.strictEqual(settings({positionCheck:'on'}).positionCheck,'off','(1.5.69, the user) taken out: off');
+ const {settings}=require('../../apps/cluster_redline/policy');assert.strictEqual(settings({}).positionCheck,'off');assert.strictEqual(settings({positionCheck:'on'}).positionCheck,'on');
  // the install (store-build.js) with this catalog: the manifest and position-candidates.json
  {const os=require('os'),cp=require('child_process'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'rl-pos-')),catFile=path.join(tmp,'cat.json');fs.writeFileSync(catFile,JSON.stringify(cat));
   const spec=require('../../apps/cluster_redline/app.json'),root=path.join(__dirname,'..','..');
@@ -98,7 +98,10 @@ const cat={
  if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(dir+'/settings-ui'),{Canvas}=require(dir+'/kit/canvas'),sp=require(dir+'/kit/app-spec.json');
   const v={};sp.settings.forEach((s)=>v[s.key]=s.default);const page=new SettingsPage({schema:sp.settings,get:(k)=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');
   page.selectTab(3);page.open='navMode';const tg=[];const texts=[],t0=Canvas.prototype.text;Canvas.prototype.text=function(s){texts.push(String(s));return t0.apply(this,arguments);};
-  try{page.draw(new Canvas(1600,520),null,{});assert(!page.layoutActions.find((x)=>x.id==='position')&&!page.layoutActions.find((x)=>x.id==='arturn'),'(1.5.69, the user) Position check and AR turn check taken out');void pos;void st;}finally{Canvas.prototype.text=t0;}}
+  try{page.draw(new Canvas(1600,520),null,{});const b=page.layoutActions.find((x)=>x.id==='position');assert(b,'the Position check button');b.act();assert.strictEqual(page.open,'position');
+   page.draw(new Canvas(1600,520),null,{position:pos.status(4500)});page.layoutActions.find((x)=>x.id==='position-on').act();assert.strictEqual(v.positionCheck,'on');
+   texts.length=0;page.draw(new Canvas(1600,520),null,{position:{on:true,note:'',candidates:st.candidates,fix:{lat:37.5665,lon:126.978,korea:true,heading:0}}});
+   assert(texts.some((x)=>/37\.5665, 126\.9780/.test(x)),'the position shown');page.back();assert.strictEqual(page.open,'navMode');}finally{Canvas.prototype.text=t0;}}
  // 1.3.96: the helper's position (redline-lead 0.6.0) first; its state shown while it is missing
  {let t=0;const p=new P.Position({watch:()=>Promise.resolve({available:true,shutdown(){}})},{info(){},warn(){}},()=>t,{list:[],note:''});
   p.sync(true);p.fromHelper(undefined,0,'absent');let st=p.status(0);assert.strictEqual(st.candidates[0].name,'redline-lead.Positioning.currentLocation');assert(/not installed/.test(st.candidates[0].error));

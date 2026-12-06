@@ -18,10 +18,9 @@ const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'
 const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
 // (0.13.12, app 1.5.22) nav-probe.log is no longer recorded nor listed on the page; kept here for older apps' commands
 // (0.13.14, app 1.5.41) economy.log: the Fuel economy check's values, one line a second while it is on
-// (0.13.24, app 1.5.60) ar.log: the AR turn check's values, written by the helper (ar-log.js)
-const FILES = ['nav-probe.log', 'road-alerts.log', 'economy.log', 'ar.log'];
+const FILES = ['nav-probe.log', 'road-alerts.log', 'economy.log'];
 // (0.5.0's form, kept for the check: a file must be one of FILES in such a folder)
-const ALLOWED = /^\/var\/opt\/public\/oap\/oap_\d+\/data\/(nav-probe|road-alerts|economy|ar)\.log$/;
+const ALLOWED = /^\/var\/opt\/public\/oap\/oap_\d+\/data\/(nav-probe|road-alerts|economy)\.log$/;
 function nft(args) { return new Promise((resolve, reject) => child.execFile('nft', args, { timeout: 3000 }, (e, out, err) => (e ? reject(new Error(String(err || e.message).trim())) : resolve(String(out))))); }
 async function ruleOff() {
     const out = await nft(['-a', 'list', 'chain'].concat(CHAIN));
@@ -177,7 +176,7 @@ class Share {
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
             '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
-            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') + row('ar.log', 'AR 길안내 값 기록 (NAV 탭 → 길안내 표시 → AR 회전 값 확인을 켜고 주행)') + row('economy.log', '연비 값 기록 (기본설정 → QR 로그 수집 → 연비 값 확인)') +
+            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') + row('economy.log', '연비 값 기록 (기본설정 → QR 로그 수집 → 연비 값 확인)') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
             '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
