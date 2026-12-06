@@ -51,6 +51,11 @@ const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudW
   page.open=open;page.choice=0;const targets=[];const old=page.button;page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(bid===id)targets.push(act);return old.apply(this,arguments);};
   page.draw(new Canvas(1600,520),'',{});page.button=old;assert.strictEqual(targets.length,1,open+': '+id);targets[0]();});
  assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars],['glow','on','text','big','white','white','white','white']);}
+// (1.5.65, the user) the AR layout: no Glow button, Glow saved shows 3D chosen
+{const {Canvas}=R('kit/canvas'),spec=require(root+'/kit/app-spec.json'),values={};spec.settings.forEach((s)=>values[s.key]=s.default);values.hudDesign='rl-arnav';values.navArrowStyle='glow';
+ const page=new UI.SettingsPage({schema:spec.settings,get:(k)=>values[k],set:(k,v)=>{values[k]=v;}},null,'t');page.open='navColor';const seen={};const old=page.button;
+ page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(/^navArrowStyle-/.test(bid||''))seen[bid]=!!o;return old.apply(this,arguments);};page.draw(new Canvas(1600,520),'',{});page.button=old;
+ assert.deepStrictEqual(seen,{'navArrowStyle-icon':true,'navArrowStyle-drawn':false},JSON.stringify(seen));}
 // the distance steps (on by default) beside every arrow style; off draws without them, the exit as the user's sheet
 {const S=settings({});assert.strictEqual(S.navSteps,'on');assert.strictEqual(settings({navSteps:'off'}).navSteps,'off');assert.strictEqual(settings({navSteps:'x'}).navSteps,'on');
  const n2=Object.assign({},nav,{color:'orange'});['icon','drawn','glow'].forEach((st)=>assert(!same(N.drawSized(Object.assign({arrowStyle:st,steps:true},n2),240,112),N.drawSized(Object.assign({arrowStyle:st,steps:false},n2),240,112)),st+': the steps'));

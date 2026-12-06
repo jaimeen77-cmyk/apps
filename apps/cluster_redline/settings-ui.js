@@ -1252,14 +1252,16 @@ class SettingsPage{
   // the arrow style (1.3.82, after the colours so their buttons keep their order): the icons from the user's sheet or the drawn arrows
   cv.text(tr('Arrow style'),1180,126,28,'#ef4050',{literal:true});
   // (1.5.25) Glow: the user's reference sheet (nav-glow.js)
-  [['icon','3D'],['drawn','Drawn arrows'],['glow','Glow']].forEach(([v,l],i)=>this.button(cv,local,tr(l),1164,146+i*76,352,62,()=>set('navArrowStyle',v),cfg.navArrowStyle===v,'navArrowStyle-'+v));
+  // (1.5.65, the user) no Glow on the AR layout: its button hidden, the 3D style shown chosen and in the preview
+  const arNoGlow=cfg.hudDesign==='rl-arnav',navSt=arNoGlow&&cfg.navArrowStyle==='glow'?'icon':cfg.navArrowStyle;
+  [['icon','3D'],['drawn','Drawn arrows']].concat(arNoGlow?[]:[['glow','Glow']]).forEach(([v,l],i)=>this.button(cv,local,tr(l),1164,146+i*76,352,62,()=>set('navArrowStyle',v),navSt===v,'navArrowStyle-'+v));
   // (1.5.25, the user) the distance steps on the left of every style (on by default)
   cv.text(tr('Distance steps'),830,366,28,'#ef4050',{literal:true});
   [['on','On'],['off','Off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),814+i*166,382,156,58,()=>set('navSteps',o[0]),cfg.navSteps===o[0],'navsteps-'+o[0]));
   // preview: a right turn with its distance, and a road name, as the HUD draws them
   cv.roundRect(84,340,700,100,10,[0,0,0,170]);
-  const sampleNav={visible:true,maneuver:'RIGHT',color:cfg.navColor,textColor:cfg.navTextColor,distanceText:'300 m',arrowStyle:cfg.navArrowStyle,steps:cfg.navSteps!=='off'};
-  if(cfg.navArrowStyle==='glow')require('./nav-glow').paint(vector(cv,104,342,0.86),sampleNav,D.NAV_COLORS[cfg.navColor]||'#37c6ff',D.NAV_COLORS[cfg.navTextColor]||'#f4f7fb');
+  const sampleNav={visible:true,maneuver:'RIGHT',color:cfg.navColor,textColor:cfg.navTextColor,distanceText:'300 m',arrowStyle:navSt,steps:cfg.navSteps!=='off'};
+  if(navSt==='glow')require('./nav-glow').paint(vector(cv,104,342,0.86),sampleNav,D.NAV_COLORS[cfg.navColor]||'#37c6ff',D.NAV_COLORS[cfg.navTextColor]||'#f4f7fb');
   else if(sampleNav.steps){const G=require('./nav-glow');G.steps(vector(cv,104,342,0.86),sampleNav.distanceText,G.rgb(D.NAV_COLORS[cfg.navColor]||'#37c6ff'),2);NAV.draw(sampleNav,vector(cv,104+14*0.86,342,0.86*228/240));}
   else NAV.draw(sampleNav,vector(cv,104,342,0.86));
   cv.text(tr('Sample road'),560,402,30,D.NAV_COLORS[cfg.navTextColor]||'#f4f7fb',{font:'bold',align:'center',literal:true});

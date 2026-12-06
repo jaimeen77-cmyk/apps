@@ -7,6 +7,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - **No Glow on the AR layout** (the user). With the navigation arrow style set to Glow, the AR layout draws the stock
   guidance arrow and lanes in the icon style. Glow needs new canvases at each change; the icon style draws into the
   render cache's own picture (1.5.64). Other layouts keep Glow.
+  The settings page does the same: with the AR layout the Glow button is hidden, and a saved Glow shows 3D chosen
+  and in the preview.
 
 ## HUD Redline 1.5.64
 
