@@ -1266,8 +1266,10 @@ class SettingsPage{
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // Parts placed by their own rectangle (navigation, turn signals) rather than measured on the face.
- rectKind(){return this.layoutTab()===3||this.layoutKind==='features'||this.layoutKind==='turn'||this.layoutKind==='door'||this.layoutKind==='headway'||this.layoutKind==='launch';}
- layoutParts(){return this.layoutKind==='features'?FEATURE_PARTS:this.layoutKind==='launch'?D.LAUNCH_PARTS:this.layoutKind==='headway'?D.HEADWAY_PARTS:this.layoutKind==='door'?D.DOOR_PARTS:this.layoutKind==='turn'?D.TURN_PARTS.concat(D.BLIND_PARTS):this.layoutTab()===3?D.NAV_LAYOUT_PARTS:D.partsFor(this.display(),this.config());}
+ rectKind(){if(this.arLayout()){const sel=this.selectedLayoutParts();return sel.length>0&&sel.every(p=>p.kind==='arnav');}return this.layoutTab()===3||this.layoutKind==='features'||this.layoutKind==='turn'||this.layoutKind==='door'||this.layoutKind==='headway'||this.layoutKind==='launch';}
+ layoutParts(){return this.layoutKind==='features'?FEATURE_PARTS:this.layoutKind==='launch'?D.LAUNCH_PARTS:this.layoutKind==='headway'?D.HEADWAY_PARTS:this.layoutKind==='door'?D.DOOR_PARTS:this.layoutKind==='turn'?D.TURN_PARTS.concat(D.BLIND_PARTS):this.layoutTab()===3?D.NAV_LAYOUT_PARTS:this.arLayout()?D.partsFor('hud',this.config()).concat(FEATURE_PARTS.filter(p=>p.kind==='arnav')):D.partsFor(this.display(),this.config());}
+ // (1.5.67, the user: "the AR layout's size screen has no button for the dong name") the AR layout's own page lists the arrow and the name too
+ arLayout(){return !this.layoutKind&&this.layoutTab()!==3&&this.display()==='hud'&&this.config().hudDesign==='rl-arnav';}
  // Tell the renderer which part is being adjusted so hidden or unused parts are drawn while moving them.
  previewValue(){const p=this.layoutParts()[this.layoutPart],mode=this.placeDisplay&&this.placeMode&&this.placeMode!=='off'?'~'+this.placeMode:'';
   // (1.3.109) the Position / size menu itself: no part, only the preview of every screen set (on) or every screen (all)
@@ -1542,6 +1544,11 @@ class SettingsPage{
    let v=step,n=0;while(at(v)===now&&n<200&&edits.some(e=>e.value+v>e.lo&&e.value+v<e.hi)){v+=step;n++;}
    if(at(v)===now)return;edits.forEach(e=>{changes[e.key]=Math.max(e.lo,Math.min(e.hi,e.value+v));});
   }
+  // (1.5.67, the user: "the text's size does not change") a HUD feature at the HUD's edge grows inwards: it is moved in
+  // as far as it would stick out, instead of the press refused
+  if(param>=2&&step>0&&nav&&parts.length===1&&this.wouldLeave(cfg,parts,changes)){const pre=this.layoutPrefix(parts[0]),ox=pre+'OffsetX',oy=pre+'OffsetY',x0=cfg[ox]||0,y0=cfg[oy]||0;
+   let fit=null;for(let d=2;d<=400&&!fit;d+=2)for(const [dx,dy] of [[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,-d],[-d,d],[d,d]]){const c=Object.assign({},changes);c[ox]=x0+dx;c[oy]=y0+dy;if(!this.wouldLeave(cfg,parts,c)){fit=c;break;}}
+   if(fit)Object.assign(changes,fit);}
   if(param>=2&&step>0&&this.wouldLeave(cfg,parts,changes)){this.adjustWhy='leave';return;}if(param>=2&&step>0&&this.rlDrifts(cfg,parts,changes)){this.adjustWhy='edge';return;}
   if(param>=2&&this.rlUnchanged(cfg,parts,changes)){this.adjustWhy='full';return;}
   this.setValues(changes);this.changed();
@@ -1643,6 +1650,7 @@ class SettingsPage{
   else if(this.layoutKind==='door'){const rect=D.doorRect(cfg);width=rect.w;height=rect.h;}
   else if(this.layoutKind==='headway'){const rect=D.headwayRect(cfg);width=rect.w;height=rect.h;}
   else if(this.layoutKind==='launch'){const rect=D.launchRect(cfg);width=rect.w;height=rect.h;}
+  else if(selected&&selected.kind==='arnav'){const rect=this.lampRect(cfg,selected);width=rect.w;height=rect.h;}   // (1.5.67) the AR arrow / text, on either page
   else if(turn&&/^Blind/.test(selected.key)){const rect=D.blindRect(cfg,selected.key==='BlindRight'?'right':'left');width=rect.w;height=rect.h;}
   else if(turn){const rect=D.turnRect(cfg,selected.key==='TurnRight'?'right':'left');width=rect.w;height=rect.h;}
   else if(nav){const rect=D.navRect(cfg,selected.key);width=rect.w;height=rect.h;}

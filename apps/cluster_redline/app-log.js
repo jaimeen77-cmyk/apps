@@ -31,6 +31,15 @@ function inFolder(folder) {
     const files = []; names.forEach((n) => { try { const p = path.join(folder, n), st = fs.statSync(p); if (st.isFile()) files.push({ p, n, size: st.size, at: st.mtime.getTime() }); } catch (e) {} });
     files.sort((a, b) => a.at - b.at || (a.n < b.n ? -1 : 1)); return files;
 }
+// (1.5.67, the user: "keep the app's log"; probe-6: the folder empty, so a restart left no reason) the app's own few lines,
+// <data>/redline-events.log: its start, a blocked event loop, a signal, its exit (with rss), at most 64 KB (then .1)
+const EVENTS = 'redline-events.log', EVENTS_MAX = 64 * 1024;
+function note(dir, text) {
+    if (!dir) return;
+    try { const f = path.join(dir, EVENTS); let n = 0; try { n = fs.statSync(f).size; } catch (e) {}
+        if (n > EVENTS_MAX) try { fs.renameSync(f, f + '.1'); } catch (e) {}
+        fs.appendFileSync(f, new Date().toISOString() + ' WARN ' + String(text).slice(0, 300) + '\n'); } catch (e) {}
+}
 /** {file, size, at, ends, fatal, issues, last}: what the log says (lines cut to 300 characters). */
 function read(dir, id) {
     const name = (id || 'cluster_redline') + '.log';
@@ -43,6 +52,7 @@ function read(dir, id) {
         check = 'log is a folder: ' + list.length + ' files' + (last.length ? ', newest ' + last[last.length - 1].n : ''); }
     else { try { check = checkWrite(files[1]); } catch (e) {}
         try { const st = fs.statSync(files[1]); size = st.size; at = new Date(st.mtime).toISOString(); } catch (e) {} }
+    files = files.concat([EVENTS + '.1', EVENTS].map((n) => path.join(dir, n)));   // (1.5.67) the app's own lines
     const lines = [].concat.apply([], files.map((f) => tail(f).split('\n'))).filter((l) => l.length);
     const ends = [], fatal = [], issues = [];
     for (let i = 0; i < lines.length; i++) {
@@ -53,4 +63,4 @@ function read(dir, id) {
     }
     return { file, size, at, ends: ends.slice(-30), fatal: fatal.slice(-3), issues: issues.slice(-30), last: lines.slice(check ? -24 : -25).map((l) => l.slice(0, 300)).concat(check ? [check] : []) };
 }
-module.exports = { read, checkWrite, _reset: () => { writable = null; } };
+module.exports = { read, note, checkWrite, _reset: () => { writable = null; } };

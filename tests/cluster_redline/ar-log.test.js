@@ -58,4 +58,15 @@ console.log('ar-log: ok');
     const h = new LeadHelper((m) => got.push(m.t), () => 0, () => sock); h.sync(true, 0); sock.emit('connect');
     sock.emit('data', '{"t":"wheel","hex":"00002a9bffff2f","at":5}\n{"t":"lead","v":"0.13.28"}\n');
     assert.deepStrictEqual(h.wheel, { hex: '00002a9bffff2f', at: 5 }, 'the wheel line kept'); assert(h.last && h.last.v === '0.13.28', 'the full message still read');
+    // (helper 0.13.29) the QR log's and ar.log's status once a second: the messages between (keep: 1) keep the last ones
+    sock.emit('data', '{"t":"lead","probe":{"on":true},"ar":{"on":true,"lines":3}}\n{"t":"lead","keep":1}\n');
+    assert.deepStrictEqual([h.last.probe, h.last.ar], [{ on: true }, { on: true, lines: 3 }], 'kept between');
+    sock.emit('data', '{"t":"lead"}\n'); assert.strictEqual(h.last.ar, undefined, 'a full message without them: off');
+    const hsrc = require('fs').readFileSync(require('path').join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8');
+    assert(/probe: slow \? \(probe\.on \? probe\.status\(\) : undefined\) : undefined/.test(hsrc) && /keep: slow \? undefined : 1/.test(hsrc), 'the helper sends them once a second');
+    // (1.5.67) the app's own small log: written, read back, kept small
+    { const AL = require('../../apps/cluster_redline/app-log'), os = require('os'), fs = require('fs'), d = fs.mkdtempSync(require('path').join(os.tmpdir(), 'rl-ev-'));
+      AL.note(d, 'event loop blocked 1800 ms (rss 210 MB)'); const r = AL.read(d, 'cluster_redline');
+      assert(r.ends.some((l) => /event loop blocked 1800 ms/.test(l)) && r.issues.length === 1, JSON.stringify(r));
+      for (let i = 0; i < 400; i++) AL.note(d, 'x'.repeat(250)); assert(fs.statSync(require('path').join(d, 'redline-events.log')).size < 80 * 1024, 'rotated'); }
 }
