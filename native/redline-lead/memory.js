@@ -53,8 +53,10 @@ function threadsOf(pid, prev, now, readFile) {
     const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, by = {}; let dt = null;
     fs.readdirSync('/proc/' + pid + '/task').forEach((tid) => { try { const st = rd('/proc/' + pid + '/task/' + tid + '/stat'), comm = st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')), f = st.slice(st.lastIndexOf(')') + 2).split(' ');
         raw[tid] = { comm, t: Number(f[11]) + Number(f[12]), at: now };
-        const p = prev && prev[tid]; if (p && now > p.at) { dt = (now - p.at) / 1000; by[comm] = (by[comm] || 0) + (raw[tid].t - p.t); } } catch (e) {} });
-    const hz = 100, list = dt ? Object.keys(by).map((k) => [k, Math.round(by[k] / hz / dt * 1000) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
+        // (0.13.43) the JS thread (its id the process's) apart from the other 'node' threads (V8's collector, libuv's pool)
+        const name = String(tid) === String(pid) ? 'main (JS)' : comm;
+        const p = prev && prev[tid]; if (p && now > p.at) { dt = (now - p.at) / 1000; by[name] = (by[name] || 0) + (raw[tid].t - p.t); } } catch (e) {} });
+    const hz = 100, list = dt ? Object.keys(by).map((k) => [k, Math.round(by[k] / hz / dt * 1000) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 12) : [];
     return { raw, list, count: Object.keys(raw).length };
 }
 // 0.13.37 (the user's System Monitor: 16, then 17 redline-someip) every redline-someip on the head unit, from /proc: its
@@ -138,6 +140,7 @@ class MemoryLog {
             this.cpuPrev = Object.assign({ pid }, c); }
         // (0.13.34) the app's CPU by thread (/proc/<pid>/task/*/stat: its JS thread, V8's and libuv's, the kit's native ones)
         if (pid) { try { this.threads = threadsOf(pid, this.threadPrev, now); this.threadPrev = this.threads.raw; } catch (e) { this.threads = null; } }
+        if (this.threads && this.threads.list.length) { const m = this.threads.list.find((x) => x[0] === 'main (JS)'), o = this.threads.list.filter((x) => x[0] !== 'main (JS)').reduce((a, x) => a + x[1], 0); s.thr = [m ? Math.round(m[1]) : 0, Math.round(o)]; }
         if (now - (this.someipAt || -Infinity) >= 30000) { this.someipAt = now; try { this.someip = someipProcs(this.someip && this.someip.raw, now, this.readFile); } catch (e) { this.someip = null; } }
         s.lag = this.lagMax || 0; this.lagMax = 0;
         // (0.13.36; probe-11: the minute of CPU by part was the QR page's own minute) each sample's parts, % of one core
@@ -185,7 +188,7 @@ class MemoryLog {
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
             ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB' + cpuText(s);
         // (0.13.11) CPU: the app's (% of one core), the head unit's (all cores), the longest stop of the app's event loop
-        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
+        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
         const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));

@@ -57,8 +57,9 @@ try{
 {const L=require(path.join(repo,'native/redline-lead/redline-lead'));const str=(k,s)=>{const t=Buffer.concat([Buffer.from([0xfe,0xff]),Buffer.from(s,'utf16le').swap16(),Buffer.from([0,0])]),b=Buffer.alloc(4);b.writeUInt32BE(t.length);const v=Buffer.concat([b,t]),h=Buffer.alloc(9);h[0]=k;h.writeUInt32BE(v.length,1);h.writeUInt32BE(2,5);return Buffer.concat([h,v]);};
  const item=(o)=>{const body=Buffer.concat([str(3,o.title),str(5,o.artist)]),l=Buffer.alloc(4);l.writeUInt32BE(body.length);return Buffer.concat([l,body]).toString('hex');};
  const S=L.multiState,M=L.multiChildren();L.probe.on=true;assert.deepStrictEqual(Array.from(L.multiKnown),[2,10,41]);
+ L.probe.multiSpecs=()=>[{inst:3,specs:['0xb042:3:2:1:0x800a:f']}];L.startMultiFor('0x5531',3);assert.strictEqual(S.pruned.size,0,'0.13.43: another service not counted');
  L.startMultiFor('0xb042',3);assert(S.pruned.has('0xb042/3'),'an unknown instance: not started');assert.strictEqual(S.scanAt,null,'no scan at the start');
- L.startMultiFor('0xb042',4);assert.strictEqual(S.pruned.size,2);
+ L.startMultiFor('0xb042',4);assert.strictEqual(S.pruned.size,2);delete L.probe.multiSpecs;
  /* a scan (the HMI's song changed elsewhere): after a minute the one with a song is kept from then on, the rest let go */
  const ended=[];const kid=(inst)=>({inst,sid:'0xb042',stdin:{end(){ended.push(inst);}},kill(){}});M.push(kid(2),kid(41),kid(3),kid(4));S.pruned.clear();S.scanAt=1e6;
  L.probe.values['currentItemMetadata@4']={n:1,hex:item({title:'Hey Jude',artist:'The Beatles'}),at:1};
