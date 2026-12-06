@@ -1,4 +1,4 @@
-# MGU Monitor 1.1.11 guide
+# MGU Monitor 1.1.10 guide
 
 [한국어](README.ko.md) · [Installation](../../docs/INSTALL.md) · [The apps](../../README.md)
 
@@ -94,7 +94,6 @@ The space each app under `/var/opt/public/oap` really takes, largest first. A `*
 |---|---|---|
 | Alert when apps storage above | 80 % | 70 / 80 / 90 / 95 % |
 | Start page | Disks | Disks / Apps / CPU / Memory |
-| Collect per-app CPU / RAM | Off | On: every 10 s the app reads each process in `/proc` for the per-app rows, graphs and log averages. This costs about 12 MB of memory, so it is off by default. Off: the whole head unit's CPU / memory graphs still work. |
 | Save CPU / memory usage logs | On | Off: no new logs (old ones are still pruned) |
 | Show RAM disks (tmpfs) | Off | |
 | Show read-only system partitions | On | |

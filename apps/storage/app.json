@@ -2,7 +2,7 @@
   "id": "storage",
   "title": "MGU Monitor",
   "description": "Storage and per-app CPU / RAM graphs, growth alerts and 30-day usage logs",
-  "version": "1.1.11",
+  "version": "1.1.10",
   "vendor": "custom",
   "loggingId": "OST1",
   "iconGlyph": "GB",
@@ -98,12 +98,6 @@
           "CPU / Memory"
         ]
       ]
-    },
-    {
-      "key": "appUsage",
-      "label": "Collect per-app CPU / RAM",
-      "type": "bool",
-      "default": false
     },
     {
       "key": "usageLogging",
@@ -260,8 +254,6 @@
       "Log error: {error}": "로그 오류: {error}",
       "CPU: waiting for two valid samples": "CPU: 유효한 측정값 2개를 기다리는 중",
       "Save CPU / memory usage logs": "CPU·메모리 사용률 로그 저장",
-      "Collect per-app CPU / RAM": "앱별 CPU·메모리 수집",
-      "Per-app collection off - Settings: Collect per-app CPU / RAM": "앱별 수집 꺼짐 · 설정에서 앱별 CPU·메모리 수집을 켜세요",
       "Head-unit storage, CPU and memory graphs with 30-day usage logs": "헤드유닛 저장공간·CPU·메모리 그래프와 30일 사용률 로그",
       "30-second samples - last 30 minutes": "30초 간격 · 최근 30분",
       "CSV log: every 30 seconds - kept for 30 days": "CSV 기록 중 · 30초 간격 · 30일 보관",

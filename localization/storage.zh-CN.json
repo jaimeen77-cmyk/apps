@@ -116,7 +116,5 @@
   "{count} apps - {size} in all": "{count} 个应用，共 {size}",
   "{minutes}m ago": "{minutes} 分钟前",
   "{size} free": "可用 {size}",
-  "{used} of {total}": "{used} / {total}",
-  "Collect per-app CPU / RAM": "收集各应用 CPU / 内存",
-  "Per-app collection off - Settings: Collect per-app CPU / RAM": "各应用收集已关闭 · 在设置中开启“收集各应用 CPU / 内存”"
+  "{used} of {total}": "{used} / {total}"
 }
