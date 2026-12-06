@@ -138,7 +138,7 @@ function along(parts, s) {
 }
 // (the user) not one ribbon but swept-back arrowheads one after another, flowing on towards the turn: five (COUNT),
 // moved a PHASES-th of a unit at each phase; the far one fades out as the next fades in.
-const PHASES = 8, PHASE_MS = 100, COUNT = 5;
+const PHASES = 8, PHASE_MS = 200, COUNT = 5;   // (1.5.66, the user) 0.2 s: half the redraws
 // one arrowhead: along the path u, across it v; the tip at u 0.55, the wing tips at u -0.5, the notch at -0.05
 const DART = [[0.55, 0], [-0.5, -0.6], [-0.05, 0], [-0.5, 0.6]];
 const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
@@ -200,7 +200,7 @@ function view(state) {
 function placeView(state) {
     const c = state.config; if (c.hudArPlaceHidden || !view(state)) return null;
     const nav = state.navigation, guided = !!(nav && nav.visible && nav.maneuver), p = (state.aux || {}).place;
-    if (guided || typeof p !== 'string' || !p) return null;
+    if (guided && !(state.aux || {}).placeAlways || typeof p !== 'string' || !p) return null;   // (1.5.66) shown while the layout is edited
     const r = require('./display-config').arPlaceRect(c);
     return { v: { place: p }, r, key: ['place', p, r.iw || r.w, r.ih || r.h, r.x, r.y, r.w, r.h] };
 }

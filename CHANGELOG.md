@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.66
+
+- **The AR arrow's streaks move every 0.2 s** (the user; it was 0.1 s). Half the arrow redraws and HUD frames while
+  driving, for less CPU (probe-5: the app at 40-110 % of a core, most of it outside the app's own code). At a stop they
+  stand still (below).
+- **The AR arrow stands still at a stop, now in the car too** (the user: "did not work"; probe-5). The car may send no
+  speed while it stands, so the arrow went by a speed reading 2 s old at most and found none. It now uses the car's
+  last speed, up to 5 minutes old.
+- **The AR layout's size in Position / size → layout** (the user: "its size does not change"). The size buttons were
+  refused ("already as large as the screen allows") because the layout draws no face of its own; they now scale the
+  arrow and the dong name.
+- **The dong name shows while it is being placed** (the user: "the dong name cannot be resized or moved"). It was
+  hidden whenever guidance was on, so its moves could not be seen; while Position / size is open it shows (a sample
+  without a place).
+
 ## HUD Redline 1.5.65
 
 - **The AR arrow stands still while the car stands** (the user). Under 1 km/h its streaks keep their place, so the
