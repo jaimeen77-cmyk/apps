@@ -144,6 +144,13 @@ if (process.argv[2]) {
       assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
       const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
       s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
+    // (1.5.68, the user: "find what takes the CPU") the AR layout's key leaves out what it does not draw (rpm, gear,
+    // torque, shift): before, every rpm change repainted the whole HUD while driving; its picture is the same
+    { const sa = st('rl-arnav', ar), sb = Object.assign({}, sa, { rpm: 6100, gear: 'D5', torqueNm: 300, powerPS: 200 });
+      assert.strictEqual(HUD.key(sa), HUD.key(sb), 'rpm / gear: no repaint');
+      assert(Buffer.from(HUD.draw(sa).d).equals(Buffer.from(HUD.draw(sb).d)), 'and the same picture');
+      assert.notStrictEqual(HUD.key(sa), HUD.key(Object.assign({}, sa, { aux: Object.assign({}, sa.aux, { arNav: Object.assign({}, ar, { phase: 5 }) }) })), 'the streaks still repaint');
+      const sm = st('rl-music', ar); assert.notStrictEqual(HUD.key(sm), HUD.key(Object.assign({}, sm, { gear: 'D5' })), 'other layouts: as before'); }
     // (1.5.66, the user: "the dong name cannot be moved") while the layout is edited the name shows, guidance or not
     { const g = st('rl-arnav', ar); g.aux.place = '금호동2가'; const AR = require(js + '/ar-nav'); assert.strictEqual(AR.placeView(g), null, 'guided: no name');
       g.aux.placeAlways = true; assert(AR.placeView(g), 'being placed: the name shown');
@@ -165,6 +172,12 @@ if (process.argv[2]) {
       page.selectLayoutPart(keys.indexOf('ArPlace'), true); { const { Canvas } = require(js + '/kit/canvas'); page.draw(new Canvas(1600, 520), '', {}); }   /* drawn with it chosen */
       const r0 = D.arPlaceRect(page.config()); for (let k = 0; k < 3; k++) page.adjust(2, 1); page.adjust(1, -1);
       const r1 = D.arPlaceRect(page.config()); assert(r1.h > r0.h && vals.hudArPlaceScale === 115 && vals.hudArPlaceOffsetY < 0, 'the text larger and moved: ' + JSON.stringify([r0, r1])); }
+    // (1.5.69, the user) the QR log page: the probe log and the warnings' recording only, each On / Off
+    { const { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
+      spec.settings.forEach((x) => { vals[x.key] = x.default; }); const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't');
+      page.selectTab(0); page.open = 'qrLogs'; const cv = new Canvas(1600, 520); page.draw(cv, '', {}); const ids = (cv.targets || []).map((t) => t.id);
+      assert(ids.includes('probelog-on') && ids.includes('roadlog-on') && !ids.includes('arlog-on'), ids.join());
+      (cv.targets.find((t) => t.id === 'probelog-on').act)(); assert.strictEqual(page.config().probeLog, 'on'); }
     // (1.5.67, the user: "the text's size still does not change") the guidance text at the HUD's right edge grows inwards
     { const { SettingsPage } = require(js + '/settings-ui'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
       spec.settings.forEach((x) => { vals[x.key] = x.default; }); vals.hudDesign = 'rl-arnav'; const D = require(js + '/display-config');

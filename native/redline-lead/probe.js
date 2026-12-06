@@ -238,11 +238,15 @@ function specs(root, inst, targets) {
     }
     return { list: out, missing };
 }
+/** 0.13.30: which of the app's features a target is for: weather (the weather HUD), pdc, music, eco (the gauges). */
+function needOf(iface) { return /environmentalconditions\.Weather|body\.Wiper/.test(iface) ? 'weather' : /ParkDistanceInformation|PDCFunctions|fasus\.FASuS/.test(iface) ? 'pdc' : MUSIC_IFACES.test(iface) ? 'music' : 'eco'; }
 /** The probe's state for the app: {on, child, avail: {sid: bool}, values: {field: {n, hex, at}}, missing}. */
 class Probe {
     constructor(root) { this.root = root || ROOT; this.reset(); }
     reset() { this.coverWant = this.coverWant || 0; this.coverArt = this.coverArt || new Cover(); this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; this.media = []; }
-    start(now) { const r = specs(this.root, this.inst); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
+    // 0.13.30 (the user: no log collection but what the app's features need): this.need, the app's features' groups
+    // (needOf), subscribes only their fields; null: all (as before)
+    start(now) { const r = specs(this.root, this.inst, this.need ? TARGETS.filter(([iface]) => this.need.indexOf(needOf(iface)) >= 0) : null); this.list = r.list; this.missing = r.missing; this.since = this.since || now || Date.now(); return r.list.map((s) => s.spec); }
     /** 0.13.20: the media player's other instances, one redline-someip each: [{inst, specs}] (from this.list, after start). */
     multiSpecs() {
         const out = [];
@@ -321,4 +325,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { MUSIC_LOG, timeOf, songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { needOf, MUSIC_LOG, timeOf, songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

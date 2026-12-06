@@ -43,11 +43,12 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
 // 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.30: the probe subscribes only the fields of the app's features on (probeNeed); probe.txt only the app's CPU and memory, when the probe log is on (probeLog) (app 1.5.69)
 // 0.13.29: the QR log's and ar.log's status once a second, keep: 1 between (app 1.5.67)
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.29', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.30', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -380,7 +381,9 @@ function mainText(now) {
         'AR log (ar.log)  ' + (arLog.on ? arLog.child + ' · lines ' + arLog.lines + (arLog.error ? ' · ' + arLog.error : '') + ' · ' + (arLog.dir ? 'folder ok' : 'no folder') + ' · subscribed ' + arLog.list.map((s) => s.field + (arLog.values[s.field] ? ' ' + arLog.values[s.field].n : ' 0')).join(', ') + (arLog.missing.length ? ' · not: ' + arLog.missing.join('; ') : '') : 'not asked (AR turn check off)'), ''];
     return out.join('\n') + '\n';
 }
-share.probeText = () => (probe.on ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text() : probeLast);
+// 0.13.30 (the user: the probe log only the app's CPU and memory, switched on the QR page): nothing else in probe.txt
+let probeLogOn = false;
+share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) : '# probe log off (QR page: Probe log)\n');
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 let turnChild = null, turnAskedAt = 0;
@@ -452,6 +455,9 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.acc === 'boolean') syncAcc(c.acc);
     if (typeof c.pdc === 'boolean') syncPdc(c.pdc);
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
+    // 0.13.30 (app 1.5.69): the fields of only the features the app has on; changed while on: subscribed again
+    if (Array.isArray(c.probeNeed)) { const need = c.probeNeed.filter((x) => typeof x === 'string').sort(); if (String(need) !== String(probe.need || '')) { probe.need = need; if (probe.on) { syncProbe(false); } } }
+    if (typeof c.probeLog === 'boolean') probeLogOn = c.probeLog;
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
     if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);
     // 0.13.22: the cover picture the app has (probe.js music: sent again only for a new one)
