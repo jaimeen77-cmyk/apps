@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.74
+
+- **Which SOME/IP readers run, in probe.txt** (the user's System Monitor still showed 16 redline-someip with helper
+  0.13.35): the helper (0.13.36) lists the redline-someip it runs (main, position, probe, discover, each media player
+  instance, ...), so the next probe says whether the car offers all ten media player instances or something else
+  keeps them.
+
 ## HUD Redline 1.5.73
 
 - **The app kept under the size the car closes it at** (probe-7/8/9: every time the car closed the app, its memory had

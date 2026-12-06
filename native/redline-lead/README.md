@@ -75,6 +75,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written; app 1.5.61);
 - 0.13.26: the dong name in Positioning.currentLocation sent with the position (`placeOf`; app 1.5.62, the AR navigation without guidance);
 - 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows (`status().wheel`), ar.log only when the app's AR log is on (app 1.5.63; the app's own read had no value);
+- 0.13.36: probe.txt lists which redline-someip readers run (the user's System Monitor still showed 16 with 0.13.35), so the next probe says whether the car offers all ten media player instances.
 - 0.13.35: the media player's other instances (music) get their own redline-someip only once the car says it offers that instance; before, ten started at once with the music on, offered or not (the user's System Monitor: 16 redline-someip).
 - 0.13.34: probe.txt shows the app's CPU split by part (the app's own measurement: its frame, the helper's messages, the settings screen, and the rest) and by thread (`/proc/<pid>/task`), with the probe log on (app 1.5.73).
 - 0.13.33: the same as 0.13.31, back with app 1.5.72 (the 1.5.71 rollback undone).
