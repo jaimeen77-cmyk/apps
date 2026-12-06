@@ -37,7 +37,7 @@ assert.strictEqual(A.turned(10, 280), -90); assert.strictEqual(A.turned(350, 80)
     assert(src && src.field === 'statusYawVelocityVehicle' && src.optionalField && src.pollMs === 200);
     const aux = new X.AuxInfo(); aux.sample(src, { yawVelocityVehicle: Math.round((163.84 + 20) / 0.005) }, 0); assert(Math.abs(aux.read(100).yaw - 20) < 0.01); assert.strictEqual(aux.read(2000).yaw, null);
     const { settings } = require('../../apps/cluster_redline/policy'), { demand } = require('../../apps/cluster_redline/data-demand');
-    assert.strictEqual(settings({}).arTurnCheck, 'off'); assert.strictEqual(settings({ arTurnCheck: 'on' }).arTurnCheck, 'off', '(1.5.69, the user) taken out: off');
+    assert.strictEqual(settings({}).arTurnCheck, 'off'); assert.strictEqual(settings({ arTurnCheck: 'on' }).arTurnCheck, 'on', '(1.5.90, the user) ar.log can be on again');
     assert(!demand(settings({}), null).aux.has('yaw'), 'not read while off');
     const on = demand(Object.assign(settings({}), { arTurnCheck: 'on' }), null); assert(on.aux.has('yaw') && on.fields.has('de.bmw.infotainment.vehicle.CDS2.statusYawVelocityVehicle'));
     assert(on.fields.has('de.bmw.infotainment.navigation.guiding.Guidance.conclusiveDart'), 'the guidance asked too');
