@@ -37,7 +37,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 (async()=>{
  const bin=path.join(tmp,'fake-someip');fs.writeFileSync(bin,'#!/usr/bin/env node\nconst a=process.argv.slice(2).join(" ");console.log("ok");if(/:65535:/.test(a)){setTimeout(()=>console.log("av 0x3532 2 1"),300);}else if(/0x3532:2:/.test(a)){console.log("av 0x3532 2 1");console.log("ev 0x3532 0x8002 1122");console.log("ev 0x3532 0x8009 ab");}else{console.log("av 0x3532 1 0");}setTimeout(()=>{},60000);process.stdin.on("end",()=>process.exit(0));process.stdin.resume();\n');fs.chmodSync(bin,0o755);
  process.env.REDLINE_SOMEIP=bin;process.env.REDLINE_OAP_ROOT=tmp;process.env.REDLINE_LEAD_DIR=path.join(tmp,'run');
- const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.30');
+ const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.31');
  const msg=()=>JSON.parse(lead.message(true));assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
  lead.command(JSON.stringify({t:'cmd',probe:true}));await new Promise(r=>setTimeout(r,500));
  assert.strictEqual(msg().probe.avail['0x3532/1'],false,'instance 1 not offered');
@@ -50,11 +50,13 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  assert(/probe log off/.test(lead.probeText()),'off: nothing');lead.command(JSON.stringify({t:'cmd',probeLog:true}));
  const t=lead.probeText();assert(!/0x3532 0x8009/.test(t)&&!/ParkDistanceInformation/.test(t)&&/memory/.test(t),t);
  // its fields only for the features on (probeNeed): parking alone reads the parking fields only
- {const P=require(path.join(repo,'native/redline-lead/probe'));assert.deepStrictEqual(['de.bmw.environmentalmodel.environmentalconditions.Weather','de.bmw.body.Wiper','de.bmw.dass.ParkDistanceInformation','de.bmw.powertrain.AcceleratorPedal','de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer'].map(P.needOf),['weather','weather','pdc','eco','music']);}
+ {const P=require(path.join(repo,'native/redline-lead/probe'));assert.deepStrictEqual(['de.bmw.environmentalmodel.environmentalconditions.Weather','de.bmw.body.Wiper','de.bmw.dass.ParkDistanceInformation','de.bmw.powertrain.AcceleratorPedal','de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer'].map(P.needOf),['weather','weather','pdc','eco','music']);
+  /* (0.13.31) the gauges' group: only the four fields they read */
+  assert.deepStrictEqual([].concat.apply([],P.wanted(['eco']).map(t=>t[1])).sort(),P.ECO_FIELDS.slice().sort());assert(!P.wanted(['eco']).some(t=>/Powertrain$|ResetLogic|ConsumptionHistory2/.test(t[0])));assert(P.wanted(['weather']).some(t=>t[1].indexOf('wiper')>=0));}
  {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/memory/.test(String(out.b)));
   const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/probe\.txt 받기/.test(pg.b));}
  lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/memory/.test(lead.probeText()),'the probe log kept');
- const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.30');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
+ const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.31');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
  // the app's side: the state for the screen, the frame for the recording
  const pd=new PD.ParkDistance();assert.strictEqual(pd.frame(null),null,'nothing came: no pd in the frame');
  pd.sample('RearDistanceNotificationPDC2',{sector:[3,4]},1);pd.sample('statusFunctionActivePDC',1,2);pd.sample('distanceNotificationFlankProtectionLeft',{d:45},3);pd.sub={proxy:{},available:true};

@@ -75,6 +75,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written; app 1.5.61);
 - 0.13.26: the dong name in Positioning.currentLocation sent with the position (`placeOf`; app 1.5.62, the AR navigation without guidance);
 - 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows (`status().wheel`), ar.log only when the app's AR log is on (app 1.5.63; the app's own read had no value);
+- 0.13.31: the probe's economy group subscribes only the four fields the Pedal / Fuel economy gauges read (AngleAcceleratorPedal, statusPowerRelativRecuperation, statusInjectionVolume, statusBordcomputerAverage); InformationVehicleDrive (ten a second) and the rest of the old Fuel economy check's fields no longer (app 1.5.70).
 - 0.13.30: the probe subscribes only the fields of the app's features that are on (`probeNeed`: weather, pdc, music, eco); probe.txt holds only the app's CPU and memory, and only while the probe log is on (`probeLog`, app 1.5.69).
 - 0.13.29: the QR log's and ar.log's status (the big parts of the message) once a second; the messages between carry `keep: 1` and the app keeps the last ones (probe-6: reading the messages took 7.8 % of the app's CPU).
 - 0.13.28: the wheel to the app in its own small line (`{t: 'wheel'}`), when it moved 1 ° or a second passed, at most every 80 ms: the app no longer parses the whole message ten times a second (app 1.5.64, the user's probe-4);
