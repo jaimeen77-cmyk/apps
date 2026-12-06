@@ -50,14 +50,15 @@ function cgroupProcs(c, root) {
 // busy %) between two samples, from /proc/<pid>/stat and /proc/stat, read only
 /** 0.13.34: the process's threads' CPU since prev ({raw: {tid: {comm, t, at}}, list: [[comm, % of a core]]}). */
 function threadsOf(pid, prev, now, readFile) {
-    const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, by = {}; let dt = null;
+    // (0.13.44) the busiest other thread (its id and % of a core): one of V8's helpers or libuv's pool, or many at once
+    const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, by = {}; let dt = null, top = [null, 0];
     fs.readdirSync('/proc/' + pid + '/task').forEach((tid) => { try { const st = rd('/proc/' + pid + '/task/' + tid + '/stat'), comm = st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')), f = st.slice(st.lastIndexOf(')') + 2).split(' ');
         raw[tid] = { comm, t: Number(f[11]) + Number(f[12]), at: now };
         // (0.13.43) the JS thread (its id the process's) apart from the other 'node' threads (V8's collector, libuv's pool)
         const name = String(tid) === String(pid) ? 'main (JS)' : comm;
-        const p = prev && prev[tid]; if (p && now > p.at) { dt = (now - p.at) / 1000; by[name] = (by[name] || 0) + (raw[tid].t - p.t); } } catch (e) {} });
+        const p = prev && prev[tid]; if (p && now > p.at) { dt = (now - p.at) / 1000; by[name] = (by[name] || 0) + (raw[tid].t - p.t); if (name !== 'main (JS)' && raw[tid].t - p.t > top[1]) top = [tid, raw[tid].t - p.t]; } } catch (e) {} });
     const hz = 100, list = dt ? Object.keys(by).map((k) => [k, Math.round(by[k] / hz / dt * 1000) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 12) : [];
-    return { raw, list, count: Object.keys(raw).length };
+    return { raw, list, count: Object.keys(raw).length, top: dt && top[0] ? [Number(top[0]), Math.round(top[1] / hz / dt * 1000) / 10] : null };
 }
 // 0.13.37 (the user's System Monitor: 16, then 17 redline-someip) every redline-someip on the head unit, from /proc: its
 // parent (the helper, or 1 for one left behind), its threads, its CPU since the last look (% of one core), its memory
@@ -140,7 +141,7 @@ class MemoryLog {
             this.cpuPrev = Object.assign({ pid }, c); }
         // (0.13.34) the app's CPU by thread (/proc/<pid>/task/*/stat: its JS thread, V8's and libuv's, the kit's native ones)
         if (pid) { try { this.threads = threadsOf(pid, this.threadPrev, now); this.threadPrev = this.threads.raw; } catch (e) { this.threads = null; } }
-        if (this.threads && this.threads.list.length) { const m = this.threads.list.find((x) => x[0] === 'main (JS)'), o = this.threads.list.filter((x) => x[0] !== 'main (JS)').reduce((a, x) => a + x[1], 0); s.thr = [m ? Math.round(m[1]) : 0, Math.round(o)]; }
+        if (this.threads && this.threads.list.length) { const m = this.threads.list.find((x) => x[0] === 'main (JS)'), o = this.threads.list.filter((x) => x[0] !== 'main (JS)').reduce((a, x) => a + x[1], 0); s.thr = [m ? Math.round(m[1]) : 0, Math.round(o), this.threads.count, this.threads.top ? this.threads.top[0] : null, this.threads.top ? Math.round(this.threads.top[1]) : null]; }
         if (now - (this.someipAt || -Infinity) >= 30000) { this.someipAt = now; try { this.someip = someipProcs(this.someip && this.someip.raw, now, this.readFile); } catch (e) { this.someip = null; } }
         s.lag = this.lagMax || 0; this.lagMax = 0;
         // (0.13.36; probe-11: the minute of CPU by part was the QR page's own minute) each sample's parts, % of one core
@@ -148,7 +149,7 @@ class MemoryLog {
         if (prevAt !== null && this.work && this.work.length) { const span = (now - prevAt) / 1000, sum = {};
             const cnt = {}; this.work.filter((w) => w.at > prevAt).forEach((w) => Object.keys(w.parts).forEach((k) => { sum[k] = (sum[k] || 0) + w.parts[k]; if (w.times && typeof w.times[k] === 'number') cnt[k] = (cnt[k] || 0) + w.times[k]; }));
             // (0.13.37, app 1.5.75) the repaints a second next to the paint's CPU
-            if (span > 0) s.parts = Object.keys(sum).filter((k) => k.indexOf('sig:') !== 0).sort().map((k) => [k, Math.round(sum[k] / span / 10), (k === 'paint' || k === 'signals') && cnt[k] !== undefined ? Math.round(cnt[k] / span * 10) / 10 : null]); }
+            if (span > 0) s.parts = Object.keys(sum).filter((k) => k.indexOf('sig:') !== 0).sort().map((k) => [k, Math.round(sum[k] / span / 10), (k === 'paint' || k === 'signals' || k.indexOf('gc ') === 0) && cnt[k] !== undefined ? Math.round(cnt[k] / span * 10) / 10 : null]); }
         this.samples.push(s); if (this.samples.length > KEEP) this.samples.shift();
         const up = (k, v) => { if (typeof v === 'number' && !(this.max[k] && this.max[k].v >= v)) this.max[k] = { v, at: now }; };
         up('rss', a.rss); up('heap', a.heap); up('ext', a.ext); up('vm', s.vm); up('helper', s.helper); up('cpu', s.cpu); up('sys', s.sys); up('lag', s.lag);
@@ -188,7 +189,7 @@ class MemoryLog {
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
             ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB' + cpuText(s);
         // (0.13.11) CPU: the app's (% of one core), the head unit's (all cores), the longest stop of the app's event loop
-        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
+        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' + (s.thr[2] ? ' (' + s.thr[2] + ' threads' + (s.thr[3] ? ', busiest ' + s.thr[3] + ' ' + s.thr[4] + '%' : '') + ')' : '') : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
         const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));
@@ -211,8 +212,8 @@ class MemoryLog {
         // (0.13.34, app 1.5.73) the app's CPU split: its own parts against all of it, over its last minute of reports
         if (this.work && this.work.length) { const W = this.work, cpu = W.reduce((a, w) => a + w.cpu, 0), span = Math.max(1, (W[W.length - 1].at - W[0].at) / 1000 + 1), parts = {};
             W.forEach((w) => Object.keys(w.parts).forEach((k) => { parts[k] = (parts[k] || 0) + w.parts[k]; }));
-            const sub = (k) => k === 'paint' || k.indexOf('sig:') === 0, own = Object.keys(parts).reduce((a, k) => a + (sub(k) ? 0 : parts[k]), 0), pc = (v) => (v / span / 10).toFixed(1) + '%';
-            out.push('the app\'s CPU by part (' + Math.round(span) + ' s, % of one core): all ' + pc(cpu) + ' · ' + Object.keys(parts).filter((k) => k.indexOf('sig:') !== 0).sort((a, b) => parts[b] - parts[a]).map((k) => k + ' ' + pc(parts[k])).join(' · ') + ' · the rest (the kit, the signals\' native side, collections, threads; paint is part of frame) ' + pc(Math.max(0, cpu - own)));
+            const sub = (k) => k === 'paint' || k.indexOf('sig:') === 0 || k.indexOf('gc ') === 0, own = Object.keys(parts).reduce((a, k) => a + (sub(k) ? 0 : parts[k]), 0), pc = (v) => (v / span / 10).toFixed(1) + '%';
+            out.push('the app\'s CPU by part (' + Math.round(span) + ' s, % of one core): all ' + pc(cpu) + ' · ' + Object.keys(parts).filter((k) => k.indexOf('sig:') !== 0).sort((a, b) => parts[b] - parts[a]).map((k) => k + ' ' + pc(parts[k])).join(' · ') + ' · the rest (the kit, the signals\' native side, collections, threads; paint is part of frame, the gc parts are the JS thread stopped for V8 collections, inside the others) ' + pc(Math.max(0, cpu - own)));
             // (0.13.40, app 1.5.78) the car's signals by interface: their handlers' CPU and how many a second
             const cnt = {}; W.forEach((w) => Object.keys(w.times || {}).forEach((k) => { cnt[k] = (cnt[k] || 0) + w.times[k]; }));
             const sg = Object.keys(parts).filter((k) => k.indexOf('sig:') === 0).sort((a, b) => parts[b] - parts[a]).slice(0, 10);

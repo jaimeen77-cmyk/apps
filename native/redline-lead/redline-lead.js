@@ -43,6 +43,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), spawnRaw
 const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
+// 0.13.44 (probe-4: the jumps in the other threads, 30-59 %, the app 20-40 MB bigger for a moment): each sample's thread count and busiest other thread; the app's V8 collections (gc minor/major, how many) as parts
 // 0.13.43 (probe-3: the car's signals 0.2 %, the CPU in 'the rest'): the app's JS thread apart from its other threads, in each sample
 // 0.13.42 (the user: 8 with USB and Android Auto alike): only the known song instances (USB 2, CarPlay 10, Android Auto 41) from the start; others only when the HMI's song changes elsewhere
 // 0.13.41 (probe: 'playing no' with the music on): the media player listened to again when the HMI's song changes elsewhere, not every 5 minutes
@@ -64,7 +65,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.43', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.44', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
