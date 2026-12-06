@@ -29,6 +29,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Tests: `storage-process` (the snapshot read and summed, a stale or writable one not taken, the collector's commands;
   the denied-file check is skipped as root), `storage-names` (0.2.0).
 
+## HUD Redline 1.5.89
+
+- **Ramp (G80) layout: the readout labels no longer slip out of line** (the user's car photo: 토크 / 마력 / 외기 in one
+  column, 연비 one step to the left). Each readout row is its own cached layer, but the labels were right-aligned to the
+  widest of the four *live* values, so when the economy grew from `9.9` to `10.1` only its row was redrawn at the new x.
+  The labels now line up on a fixed width (four characters), whatever the values are.
+
 ## HUD Redline 1.5.88 · redline-lead 0.14.5
 
 - **What 1.5.64-1.5.75 slowed down for the CPU, taken back** (the user: the real causes were the outputs' tick (1.5.86),

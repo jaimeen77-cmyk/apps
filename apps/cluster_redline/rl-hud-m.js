@@ -280,7 +280,9 @@ function drawRamp(cv0, f, layer, h) {
     // (1.5.34, the user: the label and its number too far apart, about ten characters) text only: the labels right-aligned
     // about four characters (READ_GAP) before the widest value, so each sits close to its number; the values stay in their
     // column under 8. Gauge mode keeps the label centred under 6 over its row of blocks.
-    const valueW = cv.textWidth ? Math.max(0, ...[0, 1, 2, 3].map((i) => items[i] && !items[i].gauge ? cv.textWidth(String(items[i].value), 23, { font: 'bold' }) : 0)) : 60;
+    // (1.5.89, the user: 연비 slid one column left of the other labels) each row is its own layer, cached on its own value,
+    // so a label's x must not follow the live values: a widening 9.9 -> 10.1 redrew only that row. A fixed width, 4 characters.
+    const valueW = cv.textWidth ? cv.textWidth('88.8', 23, { font: 'bold' }) : 60;
     if (fg) [0, 1, 2, 3].forEach((i) => {
         const it = items[i]; if (!it || !want('read' + 'ABCD'[i])) return;
         const bar = it.gauge && it.frac !== null && it.frac !== undefined, y = it.gauge ? 113 + i * 40 : 113 + i * 22;
