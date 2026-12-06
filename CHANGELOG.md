@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.71
+
+- **Back to the app as it was before the AR navigation work** (the user: the route guidance no longer showed after
+  1.5.70). The app, the lead-car helper (0.13.32, the same as 0.13.23), their tests and the store runtime are those of
+  1.5.59; 1.5.60-1.5.70 (the AR turn check and AR navigation layout, ar.log, the app's events log, the probe log switch,
+  the CPU changes made for the AR layout and the gauges) are taken back. A HUD set to the AR layout shows the default
+  design again.
+
 ## HUD Redline 1.5.70
 
 - **The Pedal, Fuel economy and Music layouts no longer repaint the HUD at every rpm change** (the user: check the

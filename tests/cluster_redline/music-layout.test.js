@@ -61,7 +61,7 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  assert.notStrictEqual(MD.key({title:'a',artist:'b'}),MD.key({title:'a',artist:'c'}));}
 // the worker: the probe asked for while either shows, the cover it has said, the line not over the Music layout
 {const src=fs.readFileSync(path.join(repo,'apps/cluster_redline/worker.js'),'utf8');
- assert(/c\[d\+'Design'\]==='rl-music'/.test(src)&&/config\.hudMusic==='on'/.test(src)&&/musicOn \? \['music'\]/.test(src));
+ assert(/c\[d\+'Design'\]==='rl-music'/.test(src)&&/config\.hudMusic==='on'/.test(src)&&/\|\| musicOn\)/.test(src));
  assert(/cmd\.coverSeq = musicCoverSeq/.test(src)&&/config\.hudDesign !== 'rl-music' && musicNow/.test(src)&&/musicOverlay\.close\(\)/.test(src));
  const lead=fs.readFileSync(path.join(repo,'native/redline-lead/redline-lead.js'),'utf8');assert(/probe\.coverWant = c\.coverSeq/.test(lead));}
 // png.js goes to the car with the helper

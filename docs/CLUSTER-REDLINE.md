@@ -1,8 +1,8 @@
-# HUD Redline 1.5.70 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.5.71 user guide (formerly Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
-HUD Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
+Cluster Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
 For each drive mode you choose the Redline screen, the stock one or BC mode. On the HUD it adds navigation, vehicle alerts, the lead-car headway, lane lines (with the lanes beside ours), a traffic light, the weather, a parking radar, turn signals, the door-open warning and a 0-100 screen, and each warning can play one of the car's own chimes.
 
 This guide goes through **every item** of the settings screen in menu order. The pictures are drawn by the 1.4.46 package's own drawing code with example data; colours and positions on the car can differ a little.
@@ -39,8 +39,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.31**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.70** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.32**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.5.71** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -805,10 +805,10 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 
 ## 11. Update, stop, remove
 
-- **Update**: MGU Store, Check now on the source → **Installed → HUD Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
+- **Update**: MGU Store, Check now on the source → **Installed → Cluster Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
 - **Stop for a while**: Basic settings → App operation → **Stop app (no auto start)**.
 - **Stock in some modes**: HUD / CLUSTER display setting → Drive-mode display → **Stock display** for those modes.
-- **Remove**: MGU Store → Installed → HUD Redline → remove.
+- **Remove**: MGU Store → Installed → Cluster Redline → remove.
 
 ## 12. All designs
 
@@ -841,7 +841,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | ![Hexagon](../screenshots/cluster_redline/designs/hud-rl-hexagon-en.jpg)<br>13. **Hexagon** | ![Sport HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-en.jpg)<br>14. **Sport HUD** | ![Calm clock](../screenshots/cluster_redline/designs/hud-rl-calm-en.jpg)<br>15. **Calm clock** |
 | ![G-G trail](../screenshots/cluster_redline/designs/hud-rl-gg-en.jpg)<br>16. **G-G trail** | ![Compass](../screenshots/cluster_redline/designs/hud-rl-compass-en.jpg)<br>17. **Compass** | ![Readouts only](../screenshots/cluster_redline/designs/hud-rl-aux-en.jpg)<br>18. **Readouts only** |
 | ![Pedal gauge](../screenshots/cluster_redline/designs/hud-rl-eco-en.jpg)<br>19. **Pedal gauge** | ![Fuel economy gauge](../screenshots/cluster_redline/designs/hud-rl-fuel-en.jpg)<br>20. **Fuel economy gauge** | ![Music](../screenshots/cluster_redline/designs/hud-rl-music-en.jpg)<br>21. **Music** |
-| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** | ![AR navigation](../screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg)<br>20. **AR navigation** (1.5.60, HUD only): five arrowheads flow towards a guided turn inside 100 m, straight ahead otherwise, in the navigation colour, deeper as the turn comes closer, only the speed and gear above it (the stock navigation shows as usual), following the steering wheel with no guidance; shown together with the normal navigation |  |
+| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** |  |  |
 
 ## 13. Troubleshooting
 
@@ -871,23 +871,6 @@ Sport HUD is HUD only. On the HUD black is see-through.
 
 When asking for help, send the app version, a photo of the settings screen and of the check line.
 Earlier versions' changes are in the [Changelog](../CHANGELOG.md).
-
-## Hidden settings: how to open them
-
-Some settings are **hidden on purpose** because of **memory issues**: the CLUSTER display setting and the Animation
-layout use more of the head unit's memory, so they are off and out of the menus unless you turn them on yourself.
-
-1. Stop the car (the tab does not work while driving).
-2. Press the **BASIC SETTINGS** tab **three times within 2 seconds**.
-3. The **HIDDEN SETTINGS** tab appears at the right (until the app restarts).
-
-| Item | Default | What it does |
-|---|---|---|
-| No operation while driving | On | The settings screen takes no input at 5 km/h or more. |
-| Animation layout | Off | On: Animation is offered in the HUD and cluster design lists. |
-| Cluster settings menu | Off | On: the CLUSTER display setting tab and the CLUSTER button appear. |
-
-**All settings: default** (Favorites) sets these three back to their defaults too.
 
 ---
 

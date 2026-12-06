@@ -48,5 +48,5 @@ assert.deepStrictEqual(fromApp({statusWeatherCamera:255}),{kind:null,intensity:n
  assert(on.fields.has(ext.iface+'.'+ext.field)&&on.aux.has('outside'),'asked with the badge on');assert(!off.aux.has('outside'),'not with it off (no face shows it)');}
 // the worker: the helper's and the app's readings, the outside temperature asked for, the probe on, the overlay with the preview
 {const src=fs.readFileSync(root+'/worker.js','utf8');
- assert(/weatherHud\.sample\(WH\.fromApp\(v\)/.test(src)&&/PD\.weatherOf\(hv\.hex\)/.test(src)&&/live && config\.hudWeather !== 'off' \|\| config\.roadLog === 'on' \? \['weather'\]/.test(src)&&/weatherOverlay\.tick\(/.test(src)&&/p === 'Weather'/.test(src)&&/weatherOverlay\.close\(\)/.test(src));}
+ assert(/weatherHud\.sample\(WH\.fromApp\(v\)/.test(src)&&/PD\.weatherOf\(hv\.hex\)/.test(src)&&/live && config\.hudWeather !== 'off'( \|\| musicOn)?\)/.test(src)&&/weatherOverlay\.tick\(/.test(src)&&/p === 'Weather'/.test(src)&&/weatherOverlay\.close\(\)/.test(src));}
 console.log('PASS: the HUD weather badge: the helper\'s and the app\'s readings settled, always / when it changes / off (off by default), the outside temperature, drawn for each weather, its screen and Position / size part');

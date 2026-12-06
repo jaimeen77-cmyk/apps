@@ -37,8 +37,8 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 (async()=>{
  const bin=path.join(tmp,'fake-someip');fs.writeFileSync(bin,'#!/usr/bin/env node\nconst a=process.argv.slice(2).join(" ");console.log("ok");if(/:65535:/.test(a)){setTimeout(()=>console.log("av 0x3532 2 1"),300);}else if(/0x3532:2:/.test(a)){console.log("av 0x3532 2 1");console.log("ev 0x3532 0x8002 1122");console.log("ev 0x3532 0x8009 ab");}else{console.log("av 0x3532 1 0");}setTimeout(()=>{},60000);process.stdin.on("end",()=>process.exit(0));process.stdin.resume();\n');fs.chmodSync(bin,0o755);
  process.env.REDLINE_SOMEIP=bin;process.env.REDLINE_OAP_ROOT=tmp;process.env.REDLINE_LEAD_DIR=path.join(tmp,'run');
- const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.31');
- const msg=()=>JSON.parse(lead.message(true));assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
+ const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.13.32');
+ const msg=()=>JSON.parse(lead.message());assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
  lead.command(JSON.stringify({t:'cmd',probe:true}));await new Promise(r=>setTimeout(r,500));
  assert.strictEqual(msg().probe.avail['0x3532/1'],false,'instance 1 not offered');
  await new Promise(r=>setTimeout(r,1200));
@@ -46,17 +46,11 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  assert(m.specs.some(x=>x==='RearDistanceNotificationPDC2=0x3532:2:1:5:0x8002:f'),m.specs);assert.deepStrictEqual(m.found['0x3532'],{2:true});
  // probe.txt on the QR page: what came, also an event not asked for, and the car's descriptions
  const {Share}=require(path.join(repo,'native/redline-lead/share'));
- // (helper 0.13.30, the user) probe.txt: only the app's CPU and memory, only with the probe log on
- assert(/probe log off/.test(lead.probeText()),'off: nothing');lead.command(JSON.stringify({t:'cmd',probeLog:true}));
- const t=lead.probeText();assert(!/0x3532 0x8009/.test(t)&&!/ParkDistanceInformation/.test(t)&&/memory/.test(t),t);
- // its fields only for the features on (probeNeed): parking alone reads the parking fields only
- {const P=require(path.join(repo,'native/redline-lead/probe'));assert.deepStrictEqual(['de.bmw.environmentalmodel.environmentalconditions.Weather','de.bmw.body.Wiper','de.bmw.dass.ParkDistanceInformation','de.bmw.powertrain.AcceleratorPedal','de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer'].map(P.needOf),['weather','weather','pdc','eco','music']);
-  /* (0.13.31) the gauges' group: only the four fields they read */
-  assert.deepStrictEqual([].concat.apply([],P.wanted(['eco']).map(t=>t[1])).sort(),P.ECO_FIELDS.slice().sort());assert(!P.wanted(['eco']).some(t=>/Powertrain$|ResetLogic|ConsumptionHistory2/.test(t[0])));assert(P.wanted(['weather']).some(t=>t[1].indexOf('wiper')>=0));}
- {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/memory/.test(String(out.b)));
+ const t=lead.probeText();assert(/0x3532 0x8009: 1 ab/.test(t)&&/subscribed on another instance: \{"0x3532":2\}/.test(t)&&/de\.bmw\.dass\.ParkDistanceInformation \[oap_12206\]: \{"serviceId":13618/.test(t)&&/av 0x3532 1 0/.test(t),t);
+ {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/subscriptions/.test(String(out.b)));
   const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/probe\.txt 받기/.test(pg.b));}
- lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/memory/.test(lead.probeText()),'the probe log kept');
- const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.31');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
+ lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/subscriptions/.test(lead.probeText()),'the last probe.txt kept');
+ const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.13.32');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
  // the app's side: the state for the screen, the frame for the recording
  const pd=new PD.ParkDistance();assert.strictEqual(pd.frame(null),null,'nothing came: no pd in the frame');
  pd.sample('RearDistanceNotificationPDC2',{sector:[3,4]},1);pd.sample('statusFunctionActivePDC',1,2);pd.sample('distanceNotificationFlankProtectionLeft',{d:45},3);pd.sub={proxy:{},available:true};
@@ -89,7 +83,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
   assert.deepStrictEqual(PD.gaps('54fefefefe64',6),[84,null,null,null,null,100],'253 / 254 none');
   assert(fs.readFileSync(root+'/worker.js','utf8').includes("l = h('statusDistanceSideProtectionLeft'), r = h('statusDistanceSideProtectionRight'); return l || r ? [l, r] : null;"),'the worker records them');}
  // the worker: subscribes, asks the helper while QR log collection or the warning recording is on, hands both on
- const src=fs.readFileSync(root+'/worker.js','utf8');assert(/watchPd\(PD\.IFACE/.test(src)&&/cmd\.probe = true/.test(src)&&/config\.roadLog === 'on' \? \['weather', 'pdc'\]/.test(src)&&/pd: parkDistance\.frame\(probeLive\)/.test(src)&&/parkDistance: parkDistance\.status\(probeLive\)/.test(src));
+ const src=fs.readFileSync(root+'/worker.js','utf8');assert(/watchPd\(PD\.IFACE/.test(src)&&/cmd\.probe = true/.test(src)&&/config\.navShare === 'on' \|\| config\.roadLog === 'on'/.test(src)&&/pd: parkDistance\.frame\(probeLive\)/.test(src)&&/parkDistance: parkDistance\.status\(probeLive\)/.test(src));
  fs.rmSync(tmp,{recursive:true,force:true});
  console.log('PASS: the park distance: declared optional, the helper\'s numbers from the car\'s descriptions (probe 0.11.1: any instance looked for, probe.txt; started and stopped by the app), raw on the QR log screen and in the warning recording');
  process.exit(0);

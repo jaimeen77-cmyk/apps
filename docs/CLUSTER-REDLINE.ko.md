@@ -1,4 +1,4 @@
-# 허드레드라인 1.5.70 설명서 (영문판 HUD Redline, 전 계기판 레드라인)
+# 허드레드라인 1.5.71 설명서 (영문판 HUD Redline, 전 계기판 레드라인)
 
 [English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 이력](../CHANGELOG.md)
 
@@ -39,8 +39,8 @@
 2. **계기판 레드라인 (한국어)**(영어판은 Cluster Redline (English))를 **Install**합니다.
 3. 함께 설치되는 도구:
    - 계기판 렌더러 **`cluster-render` 0.4.2 이상**: MGU Store 기본 소스(`robertnisipeanu/idrive-apps`)가 제공하므로, 그 소스가 등록되어 있어야 합니다. 0.4.2부터 앱 하나가 레이어를 64개까지 쓸 수 있습니다(전에는 8개라 HUD 기능을 여러 개 켜면 일부 그림이 안 나올 수 있었음).
-   - **Cluster Redline 앞차 도우미(`redline-lead`) 0.13.31**: 이 소스에 들어 있고 앱을 설치·업데이트할 때 맞는 버전이 함께 설치됩니다. 차가 앱에 주지 않는 값(앞 카메라·레이더의 앞차와 차선, 위치, 크루즈 표시, 신호등, 날씨, 주차 거리)을 루트 권한으로 **읽기만** 합니다. 자세한 것은 [10장](#10-앞차-도우미와-차에서-받는-값).
-4. 앱을 열어 오른쪽 위에 **v1.5.70**이 보이면 끝입니다.
+   - **Cluster Redline 앞차 도우미(`redline-lead`) 0.13.32**: 이 소스에 들어 있고 앱을 설치·업데이트할 때 맞는 버전이 함께 설치됩니다. 차가 앱에 주지 않는 값(앞 카메라·레이더의 앞차와 차선, 위치, 크루즈 표시, 신호등, 날씨, 주차 거리)을 루트 권한으로 **읽기만** 합니다. 자세한 것은 [10장](#10-앞차-도우미와-차에서-받는-값).
+4. 앱을 열어 오른쪽 위에 **v1.5.71**이 보이면 끝입니다.
 
 iDrive 7과 iDrive 8에 설치됩니다. 자세한 내용은 [설치 안내](INSTALL.ko.md)를 보세요.
 
@@ -828,7 +828,7 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 
 ### HUD (18종)
 
-스포츠 HUD와 AR 길안내는 HUD 전용입니다. AR 길안내는 길안내 회전이 100 m 안에 들어오면 화살촉 5개가 회전 방향으로 흐르고, 그 밖에서는 직진으로 흐릅니다. 화살표는 길안내 색을 따르고 회전이 가까울수록 진해지며, 위에는 속도와 기어만 나옵니다(길안내 표시는 원래대로 따로 나옵니다). 길안내가 없으면 핸들 각도를 따라 휩니다. 순정 길안내 표시와 같이 나옵니다. HUD에서는 검은 부분이 투명하게 보입니다.
+스포츠 HUD는 HUD 전용입니다. HUD에서는 검은 부분이 투명하게 보입니다.
 
 |  |  |  |
 |---|---|---|
@@ -839,7 +839,6 @@ HUD와 같고, 계기판에는 **Waze map**(레드라인이 비켜서 Waze·순�
 | ![헥사곤](../screenshots/cluster_redline/designs/hud-rl-hexagon-ko.jpg)<br>13. **헥사곤** | ![스포츠 HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-ko.jpg)<br>14. **스포츠 HUD** | ![차분한 시계](../screenshots/cluster_redline/designs/hud-rl-calm-ko.jpg)<br>15. **차분한 시계** |
 | ![G-G 궤적](../screenshots/cluster_redline/designs/hud-rl-gg-ko.jpg)<br>16. **G-G 궤적** | ![나침반](../screenshots/cluster_redline/designs/hud-rl-compass-ko.jpg)<br>17. **나침반** | ![부가정보만](../screenshots/cluster_redline/designs/hud-rl-aux-ko.jpg)<br>18. **부가정보만** |
 | ![엑셀 게이지](../screenshots/cluster_redline/designs/hud-rl-eco-ko.jpg)<br>19. **엑셀 게이지** | ![연비 게이지](../screenshots/cluster_redline/designs/hud-rl-fuel-ko.jpg)<br>20. **연비 게이지** | ![음악](../screenshots/cluster_redline/designs/hud-rl-music-ko.jpg)<br>21. **음악** |
-| ![AR 길안내](../screenshots/cluster_redline/designs/hud-rl-arnav-ko.jpg)<br>22. **AR 길안내** (1.5.60, HUD 전용) |  |  |
 
 ## 13. 문제 해결
 
