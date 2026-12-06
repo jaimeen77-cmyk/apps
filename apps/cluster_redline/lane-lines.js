@@ -85,7 +85,7 @@ const COLORS = { white: [232, 238, 246, 255], yellow: [255, 206, 58, 255], near:
 // that side's line turns cyan. A point d metres ahead of the car and y metres to its left: x = cx - F y / (d + D),
 // y = HZ + F EYE / (d + D). The lines are 15 cm (a double line two of 12 cm), dashes 3 m on and 5 m off.
 // the lane in the picture: 2.2 m, our car (drawn at 0.66 of its 1.9 m) about half of it, as the user's reference
-const PIC_LANE = 2.2, LANE_STEP = 0.05, SLOPE_STEP = 0.005;
+const PIC_LANE = 2.2, LANE_STEP = 0.05, SLOPE_STEP = 0.005, STEADY = false;
 const F = 454, D = 20, EYE = 4.07, HZ = -26, NEAR_D = -3.2, FAR_D = 38, MARK = 0.1, CAR_D = -1.6;
 // (1.4.46) W_WIDE: the picture with the lanes beside ours (the user); CX its middle, set by draw()
 const W_WIDE = 200;
@@ -278,7 +278,8 @@ class LaneOverlay {
         // (1.5.75, the user: lane lines, the car ahead and music on, 30 % CPU) the camera's lines come 10-20 times a second
         // to the centimetre and their angle to a thousandth: each new one drew the whole picture again and sent all its
         // pixels. A side now moves on only when it has moved by more than a pixel at the car (5 cm; its angle 0.005)
-        if (!preview) v = this.steady(v);
+        // (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) no longer held: every camera value drawn as it comes
+        if (!preview && STEADY) v = this.steady(v);
         const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
         v = Object.assign({}, v, { surface, turn: tn, cars: cfg.hudLaneCars === 'white' ? 'white' : 'grey' });
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;

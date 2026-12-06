@@ -17,7 +17,9 @@ const SAMPLE = { pedal: 38, recup: false, kml: 18.3, avg: 10.8 };
 //  - statusBordcomputerAverage (KombiIF, 10 bytes): speedAverage1BC1, consumptionAverage1BC1, speedAverage2BC2,
 //    consumptionAverage2BC2 (UInt16 each), the speed unit, the consumption unit (4 km/L, 1 l/100 km): 35 = 3.5 km/L, as the
 //    user's cluster showed.
-const UL_TO_LPH = 0.0036, FLOW_STALE_MS = 3000, FLOW_SPAN_MS = 2500, STAND_KMH = 3, CUT_LPH = 0.3, KML_MAX = 99.9;
+// (1.5.88, the user: the gauge lagged) the rate over the last 1.2 s (was 2.5 s): the counter comes once a second, so
+// mostly its last two readings
+const UL_TO_LPH = 0.0036, FLOW_STALE_MS = 3000, FLOW_SPAN_MS = 1200, STAND_KMH = 3, CUT_LPH = 0.3, KML_MAX = 99.9;
 /** The injection counter from the helper's bytes, or null. */
 function counterOf(hex) {
     if (typeof hex !== 'string' || !/^[0-9a-f]{4}/i.test(hex)) return null;
