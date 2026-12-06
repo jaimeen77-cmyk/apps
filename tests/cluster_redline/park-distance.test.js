@@ -37,7 +37,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 (async()=>{
  const bin=path.join(tmp,'fake-someip');fs.writeFileSync(bin,'#!/usr/bin/env node\nconst a=process.argv.slice(2).join(" ");console.log("ok");if(/:65535:/.test(a)){setTimeout(()=>console.log("av 0x3532 2 1"),300);}else if(/0x3532:2:/.test(a)){console.log("av 0x3532 2 1");console.log("ev 0x3532 0x8002 1122");console.log("ev 0x3532 0x8009 ab");}else{console.log("av 0x3532 1 0");}setTimeout(()=>{},60000);process.stdin.on("end",()=>process.exit(0));process.stdin.resume();\n');fs.chmodSync(bin,0o755);
  process.env.REDLINE_SOMEIP=bin;process.env.REDLINE_BUS_MS='50';process.env.REDLINE_OAP_ROOT=tmp;process.env.REDLINE_LEAD_DIR=path.join(tmp,'run');
- const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.14.1');
+ const lead=require(path.join(repo,'native/redline-lead/redline-lead'));assert.strictEqual(lead.VERSION,'0.14.2');
  const msg=()=>JSON.parse(lead.message(true));assert.strictEqual(msg().probe,undefined,'not asked: not in the message');
  lead.command(JSON.stringify({t:'cmd',probe:true}));await new Promise(r=>setTimeout(r,500));
  assert.strictEqual(msg().probe.avail['0x3532/1'],false,'instance 1 not offered');
@@ -56,7 +56,7 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  {const sh=new Share(()=>{},{read:()=>null});sh.probeText=()=>t;const out={};sh.serve({method:'GET',url:'/probe.txt'},{writeHead:(c)=>{out.c=c;},end:(b)=>{out.b=b;}});assert.strictEqual(out.c,200);assert(/memory/.test(String(out.b)));
   const pg={};sh.serve({method:'GET',url:'/'},{writeHead:()=>{},end:(b)=>{pg.b=String(b);}});assert(/probe\.txt 받기/.test(pg.b));}
  lead.command(JSON.stringify({t:'cmd',probe:false}));assert.strictEqual(msg().probe,undefined,'stopped');assert(/memory/.test(lead.probeText()),'the probe log kept');
- const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.14.1');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
+ const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert.strictEqual(comp.version,'0.14.2');assert(comp.files.some(f=>f.path==='probe.js'),'probe.js installed');
  // the app's side: the state for the screen, the frame for the recording
  const pd=new PD.ParkDistance();assert.strictEqual(pd.frame(null),null,'nothing came: no pd in the frame');
  pd.sample('RearDistanceNotificationPDC2',{sector:[3,4]},1);pd.sample('statusFunctionActivePDC',1,2);pd.sample('distanceNotificationFlankProtectionLeft',{d:45},3);pd.sub={proxy:{},available:true};
@@ -118,5 +118,5 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
  {const m3=new MemoryLog();m3.cgroups=false;m3.kernel=false;for(let i=0;i<=10;i++)m3.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',40,20],['paint',30,15]]}},3e12+i*1000);
   const tx=m3.text(3e12+11000);assert(/· frame 4% paint 3% \(15\/s\)$/m.test(tx),'paints a second');assert(/frame 4\.0% · paint 3\.0% · the rest .* 11\.0%/.test(tx),'paint not counted twice');}
  // 1.5.82 / 0.14.0: V8's collections as parts with how many a second, not taken from the rest; the thread count and the busiest other thread
- {const m5=new MemoryLog();m5.cgroups=false;m5.kernel=false;for(let i=0;i<=10;i++)m5.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',40,20],['gc minor',10,5]]},v8m:[(i===5?30:2)*1048576,3*1048576]},5e12+i*1000);
-  const tx=m5.text(5e12+11000);assert(/frame 4% gc minor 1% \(5\/s\)$/m.test(tx),tx);assert(/the rest .* 11\.0%/.test(tx),'gc inside the others');assert(/threads: JS \d+% others \d+% \(\d+ threads/.test(tx),tx);assert(/V8 compiler 30\.0 MB code 3\.0 MB/.test(tx),'1.5.83: the highest compiler memory of the reports '+tx);}}
+ {const m5=new MemoryLog();m5.cgroups=false;m5.kernel=false;for(let i=0;i<=10;i++)m5.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',40,20],['gc minor',10,5]]},v8m:[(i===5?30:2)*1048576,3*1048576,'memory-reducer flush-code']},5e12+i*1000);
+  const tx=m5.text(5e12+11000);assert(/frame 4% gc minor 1% \(5\/s\)$/m.test(tx),tx);assert(/the rest .* 11\.0%/.test(tx),'gc inside the others');assert(/threads: JS \d+% others \d+% \(\d+ threads/.test(tx),tx);assert(/V8 compiler 30\.0 MB code 3\.0 MB/.test(tx),'1.5.83: the highest compiler memory of the reports '+tx);assert(/V8 keeps its compiled code \(app 1\.5\.84\): no memory-reducer, no flush-code/.test(tx),tx);}}
