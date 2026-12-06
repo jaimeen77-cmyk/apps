@@ -98,5 +98,8 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 {const {MemoryLog,threadsOf}=require(path.join(repo,'native/redline-lead/memory'));const m=new MemoryLog();m.cgroups=false;m.kernel=false;
  for(let i=0;i<5;i++)m.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',20],['helper',5]]}},1e12+i*1000);
  assert(/CPU by part \(5 s, % of one core\): all 15\.0% · frame 2\.0% · helper 0\.5% · the rest \(the kit, the car's signals, collections, threads\) 12\.5%/.test(m.text(1e12+6000)));
+ /* (0.13.36) each 10 s sample carries its own parts, % of one core */
+ {const m2=new MemoryLog();m2.cgroups=false;m2.kernel=false;for(let i=0;i<=10;i++)m2.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',30],['menu',10]]}},2e12+i*1000);
+  assert(/· frame 3% menu 1%$/m.test(m2.text(2e12+11000)),'sample parts');}
  const a=threadsOf(process.pid,null,0),b=threadsOf(process.pid,a.raw,1000);assert(b.count>=1&&Array.isArray(b.list));
  const W=require(path.join(repo,'apps/cluster_redline/work-meter'));W.take();W.add('frame',process.hrtime());const t=W.take();assert(typeof t.cpu==='number'&&t.parts[0][0]==='frame');}

@@ -8,6 +8,9 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   0.13.35): the helper (0.13.36) lists the redline-someip it runs (main, position, probe, discover, each media player
   instance, ...), so the next probe says whether the car offers all ten media player instances or something else
   keeps them.
+- **The CPU by part in every 10 s sample** (probe-11: the minute of CPU by part was the minute the probe page itself
+  was open): each sample line now ends with the app's frame, menu and helper time for those 10 s (% of one core), so
+  the time with the menu closed, standing or driving, can be read apart.
 
 ## HUD Redline 1.5.73
 
