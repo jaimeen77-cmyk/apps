@@ -315,6 +315,8 @@ function start(ctx) {
         turnEdgeTimer = setTimeout(() => { turnEdgeTimer = null; if (stopped || !turnEdgeArgs) return; const now = mono();
             try { turnOverlay.tick(now, turnEdgeArgs.config, turnSignal.read(now), turnEdgeArgs.preview); } catch (x) {} armTurnEdge(); }, Math.max(1, e + 1));
     }
+    // (1.5.85) the outputs' tick, the hottest closure, watched for V8 optimizing it again and again (opt-watch.js)
+    try { require('./opt-watch').add('worker.js tick', tick); } catch (e) {}
     function tick() {
         const at = mono(), wt = require('./work-meter').start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
         try {
@@ -608,6 +610,8 @@ function start(ctx) {
                  // compiled code: a compile on V8's helper threads shows as a jump in the first and a step in the second
                  try { if (cmd.mem) { const V = require('v8'), h = V.getHeapStatistics(), c = V.getHeapSpaceStatistics().filter((x) => x.space_name === 'code_space')[0]; cmd.mem.v8m = [h.malloced_memory, c ? c.space_used_size : null, (require('./alloc-watch').tuned() || []).join(' ')]; } } catch (e) {}
                  // (1.5.28, helper 0.13.13) what fills the JS heap and what takes the CPU, sent once each (profile-watch.js)
+                 // (1.5.85, probe-8) which functions V8 optimizes again and again (opt-watch.js)
+                 if (probeLogOn && cmd.mem) try { const ow = require('./opt-watch'); ow.poll(Date.now()); cmd.mem.opt = ow.take(); } catch (e) {}
                  if (probeLogOn) try { const pw = require('./profile-watch'); pw.tick(Date.now()); const pr = pw.take(); if (pr && cmd.mem) cmd.mem.prof = pr; } catch (e) {}
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
                  // itself every 30 s: how the previous run ended, errors, blocked moments, the last lines

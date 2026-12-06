@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.85
+
+- **Which functions V8 keeps compiling** (probe-8 with 1.5.84: its flags applied, and still a compile every 30-60
+  s, V8's compiler at 20-48 MB on one of its helper threads; the compiled code grows to 3 MB and shrinks at a
+  major collection, so code is optimized, dropped and optimized again): while the probe log is on, `opt-watch.js`
+  asks V8 every 2 s for the optimization state of the app's functions. These are its modules' exports, their
+  classes' methods, the outputs' tick and the helper messages' reader. probe.txt (helper 0.14.3) lists those
+  optimized most often, and each 10 s sample names the functions optimized in it. Nothing in what V8 does changes.
+
 ## HUD Redline 1.5.84
 
 - **V8 keeps the code it compiled** (probe-7: every CPU jump came with V8's compiler memory at 22-47 MB on one of

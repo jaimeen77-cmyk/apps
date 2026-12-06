@@ -21,14 +21,15 @@ class LeadHelper {
         let s; try { s = this.connect(SOCK); } catch (e) { this.state = 'absent'; this.retryAt = (now || 0) + RETRY_MS; return; }
         this.sock = s; this.state = 'connecting'; this.buf = '';
         s.on('connect', () => { if (this.sock === s) this.state = 'connected'; });
-        s.on('data', (d) => {
+        const onData = (d) => {
             if (this.sock !== s) return; const wt = require('./work-meter').start(); this.state = 'connected'; this.buf += d;
             let i; while ((i = this.buf.indexOf('\n')) >= 0) { const l = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1); let m = null; try { m = JSON.parse(l); } catch (e) {} if (m && m.t === 'wheel' && typeof m.hex === 'string') { this.wheel = { hex: m.hex.slice(0, 16), at: m.at }; continue; }   // (1.5.64, helper 0.13.28)
                 if (m && m.t === 'lead') { if (m.keep && this.last) { m.probe = this.last.probe; m.ar = this.last.ar; }   /* (helper 0.13.29) their status once a second */
                     this.last = m; this.lastAt = this.clock(); this.lines++; try { this.onMessage(m, this.lastAt); } catch (e) {} } }
             if (this.buf.length > 65536) this.buf = '';
             require('./work-meter').add('helper', wt);   /* (1.5.73) its time measured */
-        });
+        };
+        s.on('data', onData); try { require('./opt-watch').add('lead-helper.js data', onData); } catch (e) {}   /* (1.5.85) watched for V8 optimizing it again and again */
         const gone = () => { if (this.sock !== s) return; this.sock = null; this.state = this.lines ? 'lost' : 'absent'; this.retryAt = this.clock() + RETRY_MS; };
         s.on('error', gone); s.on('close', gone);
     }
