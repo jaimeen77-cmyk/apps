@@ -97,4 +97,10 @@ if(process.argv[2]){const X=require(path.join(path.resolve(process.argv[2]),'sou
  const a=shot({},300,200),b=shot({cars:'white'},300,200),c=shot({wide:true,levels:{left:'over',right:'near'}},300,200,hold);shot({},112,84,hold);
  assert.deepStrictEqual(shot({},300,200,hold),a,'grey again');assert.deepStrictEqual(shot({cars:'white'},300,200),b,'white again');
  assert.deepStrictEqual(shot({wide:true,levels:{left:'over',right:'near'}},300,200),c,'wide again');}
+// (1.5.75, the user: lane lines + car ahead + music, 30 % CPU) the camera's noise no longer redraws the lane picture
+{const o=new LaneOverlay({});const v=(dy,ds,g,c)=>({left:{y:1.6+dy,slope:0.01+ds,type:'dashed',color:'white',margin:0.65+dy},right:{y:-1.7-dy,slope:0.01,type:'solid',color:'white',margin:0.75+dy},levels:{left:'ok',right:'ok'},width:3.3+dy,lead:{gap:g,closing:c,level:'ok',type:3}});
+ const a=o.steady(v(0,0,12,-3)),b=o.steady(v(0.03,0.003,12.3,-4.5));assert.deepStrictEqual(b,a,'under a pixel: held');
+ const c=o.steady(v(0.06,0,12.6,-5.5));assert(Math.abs(c.left.y-1.66)<1e-9);assert.strictEqual(c.lead.gap,12.6);assert.strictEqual(c.lead.closing,-5.5);
+ assert.strictEqual(o.steady(v(0.06,0,30,0)).lead.gap,30);assert.strictEqual(o.steady(v(0.06,0,30.8,0)).lead.gap,30,'a metre from 20 m');
+ const t=o.steady(Object.assign(v(0.06,0,30,0),{right:{y:-1.67,slope:0.01,type:'dashed',color:'white',margin:0.75}}));assert.strictEqual(t.right.type,'dashed','a new line type at once');}
 console.log('lane-lines ok');

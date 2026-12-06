@@ -37,12 +37,17 @@
 // 0.11.1: probe.txt on the QR page (why a probed value comes or not) and the instances the car offers them on.
 // 0.11.3: the parking interfaces of the car's whole catalog subscribed too (explore.js), their values in probe.txt.
 // Serves /run/redline-lead/lead.sock (0666, JSON lines). Subscribes only while a client is connected.
-const net = require('net'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
+const net = require('net'), fs = require('fs'), path = require('path'), spawnRaw = require('child_process').spawn;
+// 0.13.37 (the user's System Monitor: 16, then 17 redline-someip) every redline-someip kept, so none is left behind: the
+// helper's exit ended them 1 s later, after it had gone (0.3 s); and one that does not end on SIGTERM is killed 3 s later
+const kids = new Set();
+function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
 // 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.37 (app 1.5.75): each probe sample shows the repaints a second next to the paint's CPU
 // 0.13.36: probe.txt lists the redline-someip readers running (main, position, probe, discover, each media player instance ...)
 // 0.13.35: the media player's other instances get their redline-someip only once the car offers them (was ten at once)
 // 0.13.34: probe.txt shows the app's CPU by part (its frame, the helper's messages, the settings screen, the rest) and by thread (app 1.5.73)
@@ -53,7 +58,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.36', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.37', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -231,7 +236,7 @@ function startPos() {
     c.on('exit', () => { if (posChild === c) { posChild = null; state.position.child = 'off'; } });
 }
 function stopPos() { const c = posChild; posChild = null; state.position.child = 'off'; state.position.map = null; state.position.raw = null; state.position.place = null; state.position.rx = 0; state.position.avail = null;
-    if (!c) return; try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
+    if (!c) return; endChild(c); }
 // 0.7.0: the ACC display, a third redline-someip of the same kind as the position's, only while the app asks
 let accChild = null, accBuf = '', accAskedAt = 0;
 function onAccLine(l) {
@@ -253,7 +258,7 @@ function syncAcc(on) {
         c.on('exit', () => { if (accChild === c) { accChild = null; state.acc.child = 'off'; } });
         return; }
     const c = accChild; accChild = null; Object.assign(state.acc, { child: 'off', rx: 0, avail: null, value: null });
-    if (c) { try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
+    if (c) { endChild(c); }
 }
 // 0.11.0: the probe, one more redline-someip of the same kind, only while the app asks (every second; 5 s without it ends it)
 // 0.11.1: and a second one asking for the services on any instance (its availability lines only), to find where the car
@@ -276,7 +281,7 @@ function startExplore() {
 // with every QR log collection: its load fell on the same SOME/IP the app uses
 let exploreWanted = false;
 let probeChild = null, probeBuf = '', probeAskedAt = 0, discChild = null, discBuf = '', probeLast = null;
-const endChild = (c) => { if (!c) return; try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); };
+const endChild = (c) => { if (!c) return; try { c.stdin.end(); } catch (e) {} setTimeout(() => { if (!kids.has(c)) return; try { c.kill('SIGTERM'); } catch (e) {} setTimeout(() => { if (kids.has(c)) try { c.kill('SIGKILL'); } catch (e) {} }, 3000); }, 1000); };
 function lines(c, take, onLine) { let b = ''; c.stdout.on('data', (d) => { if (!take()) return; b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const l = b.slice(0, i); b = b.slice(i + 1); onLine(l.trim()); } if (b.length > 1e6) b = ''; }); }
 function startProbeChild() {
     const list = probe.start(); if (!list.length) { probe.child = 'none'; schedule(); return; }
@@ -458,7 +463,7 @@ function startChild() {
         if (clients.size && !restartTimer) restartTimer = setTimeout(() => { restartTimer = null; if (clients.size) startChild(); }, 5000); });
     log('redline-someip started');
 }
-function stopChild() { if (!child) return; try { child.stdin.end(); } catch (e) {} const c = child; setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
+function stopChild() { if (!child) return; endChild(child); }
 // (0.13.29, probe-6: reading these messages took 7.8 % of the app's CPU) the QR log's and ar.log's status, the big
 // parts, once a second; the messages between say keep: 1 (the app keeps the last ones)
 const SLOW_MS = 1000; let slowAt = 0;
@@ -496,8 +501,8 @@ function serve() {
     // 0.13.24: a line of ar.log a second while the app asks, and the log stopped 5 s after it no longer does
     setInterval(() => { const now = Date.now(); if (!arLog.on) return; if (!arLog.wanted(now)) syncAr(null); else arLog.write(now); }, 1000);
     setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

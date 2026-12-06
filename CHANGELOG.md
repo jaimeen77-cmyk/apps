@@ -2,6 +2,28 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.75
+
+- **The CPU by part in CPU time, with the repaints counted** (probe-12: 'frame' read 65 % of a core while the whole
+  app used 20 %, the head unit busy at 97 %: clock time counted the time the app waited for a free core). The parts
+  are now measured with the process's CPU time, and each repaint of the HUD (draw, difference, copy) is a part of its
+  own, counted, so probe.txt (helper 0.13.37) shows the repaints a second while driving.
+- **The lane picture no longer redrawn for the camera's noise** (the user: lane lines, the car ahead and Android Auto
+  music on, 30 % CPU): the front camera's lines come 10-20 times a second, to the centimetre, and each new value drew
+  the whole lane picture again and sent all its pixels. A line now moves on only when it has moved by more than a
+  pixel at the car (5 cm, its angle 0.005); the car ahead by half a metre (a metre from 20 m, under a pixel there)
+  and its closing speed by 2 km/h. A new line type or colour still shows at once.
+- **Every redline-someip on the head unit in probe.txt, none left behind** (the user's System Monitor: 16, then 17):
+  the helper (0.13.37) lists each one at the top of probe.txt, its parent (the helper, or another for one left
+  behind), threads, memory and CPU; it keeps all it starts, ends them when it exits (before, they got their signal
+  1 s after it had gone) and kills one that does not end on SIGTERM 3 s later.
+- **Fewer clean-ups standing still** (the user: lane lines off, standing, only the car ahead and music shown, the CPU
+  up now and then). The head unit has 1230-1490 MB free as a rule, and below 1200 MB (or 150 MB less within 10 s) the
+  app let go of its scenes' pools and collected, every 15 s at most; the next frames then made their pictures again
+  (probe-11/12's 6-21 MB bursts). Now below 800 MB or 250 MB less, once a minute at most. Over 190 MB, a collection that
+  did not bring the app 10 MB lower waits 30 s before the next (not 3 s). probe.txt shows the collections and clean-ups
+  every 30 s.
+
 ## HUD Redline 1.5.74
 
 - **Which SOME/IP readers run, in probe.txt** (the user's System Monitor still showed 16 redline-someip with helper

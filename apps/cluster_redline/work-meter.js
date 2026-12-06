@@ -3,14 +3,20 @@
 // time its own parts take (the background frame, the helper's messages, the settings screen), summed since the last
 // report, and the process's CPU meanwhile (all its threads: V8's, libuv's, the kit's native ones). What the parts do not
 // cover is the kit, the car's signals and the threads. Sent with the memory report while the probe log is on.
-let ms = {}, prev = null;
-/** Adds the time since t0 (process.hrtime()) to the part name. */
-function add(name, t0) { if (!t0) return; try { const d = process.hrtime(t0); ms[name] = (ms[name] || 0) + d[0] * 1e3 + d[1] / 1e6; } catch (e) {} }
-/** {cpu: ms of CPU since the last call (null the first time), parts: [[name, ms]]}; then starts again. */
+// (1.5.75; probe-12: 'frame' 65 % of a core while the app's whole CPU was 20 %, the head unit busy at 97 %) the parts in
+// CPU time (process.cpuUsage), not clock time, which counted the time the app waited for a free core; and how many times.
+let ms = {}, n = {}, prev = null;
+/** A mark to measure from: {c: process.cpuUsage()}, or null without a process (the settings screen's test box). */
+function start() { try { return { c: process.cpuUsage() }; } catch (e) { return null; } }
+/** Adds the CPU (or, for a process.hrtime() mark, the clock time) since t0 to the part name, once more. */
+function add(name, t0) { if (!t0) return; try { let v;
+    if (t0.c) { const c = process.cpuUsage(); v = (c.user - t0.c.user + c.system - t0.c.system) / 1000; } else { const d = process.hrtime(t0); v = d[0] * 1e3 + d[1] / 1e6; }
+    ms[name] = (ms[name] || 0) + v; n[name] = (n[name] || 0) + 1; } catch (e) {} }
+/** {cpu: ms of CPU since the last call (null the first time), parts: [[name, ms, times]]}; then starts again. */
 function take() {
     let cpu = null;
     try { const c = process.cpuUsage(); if (prev) cpu = Math.round((c.user - prev.user + c.system - prev.system) / 100) / 10; prev = c; } catch (e) {}
-    const parts = Object.keys(ms).map((k) => [k, Math.round(ms[k] * 10) / 10]); ms = {};
+    const parts = Object.keys(ms).map((k) => [k, Math.round(ms[k] * 10) / 10, n[k] || 0]); ms = {}; n = {};
     return { cpu, parts };
 }
-module.exports = { add, take };
+module.exports = { start, add, take };
