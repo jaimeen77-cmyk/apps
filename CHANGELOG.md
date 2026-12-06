@@ -12,6 +12,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   10-30 rpm all the time: each 10 rpm step repainted the whole HUD, and over 20 rpm the frames went to 30 a second
   (in a 20 s idle test: 210 repaints of 400 frames, 60 frames at 30 fps; now 1 and 0). The rpm drawn moves on by 30 rpm
   or more (about a pixel of a gauge), and the 30 frames a second only 60 rpm or more away from it.
+- **No repaints for the rpm where no rpm is drawn** (the user: no RPM gauge on the screen). The Tyres and Compass
+  layouts, and any Redline layout switched off (its RPM gauge row hidden), no longer repaint the HUD or go to 30 frames
+  a second when the rpm changes; only the limiter's flash stays.
+- **5 frames a second while nothing is shown** (the user: up to 28 % CPU with the engine off, only the music on). With
+  the engine off, neither display showing the app and its settings screen closed, the background app does its frame's
+  work 5 times a second instead of 20; a display asked for again is drawn within 0.2 s.
+- **Where the CPU goes, measured on the car** (the user: find why it takes this CPU, engine on or off; on a PC one
+  frame with nothing shown takes 0.1 ms, too little to explain 13-16 %). With the probe log on, probe.txt shows the
+  app's CPU split by part: its background frame, the helper's messages, the settings screen, and the rest (the kit, the
+  car's signals, collections, threads); and by thread. Lead-car helper 0.13.34.
 
 ## HUD Redline 1.5.72
 

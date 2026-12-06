@@ -29,7 +29,7 @@ function navKey(s,part){
 // (1.5.33, probe-16: Object.keys / sort / charCodeAt of this 2-3 % of the app's CPU with Waze and Android Auto on) the
 // display's own settings in the key are worked out once per settings object (a new one comes only when a setting
 // changes), not at every frame: sorting and writing out ~600 keys for each display 20-30 times a second
-const CONFIG_KEYS=new WeakMap(),CONFIG_MARK='\u0000cfg',NO_RPM=['rl-eco','rl-fuel','rl-music'];
+const CONFIG_KEYS=new WeakMap(),CONFIG_MARK='\u0000cfg',NO_RPM=['rl-eco','rl-fuel','rl-music','rl-tyres','rl-compass'];
 function configKey(c,d){let m=CONFIG_KEYS.get(c);if(!m){m={};CONFIG_KEYS.set(c,m);}if(m[d]===undefined){const config={};Object.keys(c).sort().forEach(k=>{if(k.indexOf(d)===0&&!(d==='hud'&&/^hud(?:Nav|Text|Lanes|Navigation)/.test(k)))config[k]=c[k];});m[d]=JSON.stringify(config);}return m[d];}
 function key(s,d){
  const c=s.config,face=s.renderRpm!==false,values=[];
@@ -41,7 +41,8 @@ function key(s,d){
   /* (1.5.70, the user: the Pedal / Fuel economy gauges' CPU) these HUD layouts draw the gear, their gauge and the readouts but no rpm: the rpm in their key repainted the whole HUD at every frame while driving; only whether it is at the limiter (the shift flash) stays */
   const k=d==='hud'&&NO_RPM.indexOf(c.hudDesign)>=0&&typeof s.rpm==='number'?Object.assign({},s,{rpm:s.rpm>=c.maxRpm-50?c.maxRpm:0}):s;
   D.partsFor(d,c).forEach(p=>{if(!c[d+p.key+'Hidden'])values.push(partKey(k,d,p.key));});
-  if(c[d+'Design']&&c[d+'Design']!=='own')values.push(['redline',require('./redline-hud').key(k,d)]);
+  /* (1.5.73, the user: no RPM gauge on the screen, still the CPU) a Redline layout switched off (its RPM gauge row hidden) draws nothing: its rpm repainted the display for nothing */
+  if(c[d+'Design']&&c[d+'Design']!=='own'&&!c[d+'RpmGaugeHidden'])values.push(['redline',require('./redline-hud').key(k,d)]);
  }
  if(d==='hud')D.NAV_PARTS.forEach(p=>{const n=navKey(s,p.key);if(n)values.push([p.key,n,D.navRect(c,p.key)]);});
  if(d==='hud'&&s.turnInLayer){const sides=D.turnSides(c,s.indicator,s.turnLit,!!s.turnPreview);if(sides.length)values.push(['turn',sides,c.hudTurnStyle,c.hudTurnColor,D.turnCount(c,s.turnStep,!!s.turnPreview),sides.map(v=>D.turnRect(c,v))]);}

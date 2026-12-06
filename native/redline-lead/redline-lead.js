@@ -43,6 +43,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
 // 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
 // 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.34: probe.txt shows the app's CPU by part (its frame, the helper's messages, the settings screen, the rest) and by thread (app 1.5.73)
 // 0.13.33: the same as 0.13.31, back with app 1.5.72 (after the 1.5.71 rollback)
 // 0.13.31: the economy gauges' group subscribes only the four fields the gauges read (probe.js wanted; app 1.5.70)
 // 0.13.30: the probe subscribes only the fields of the app's features on (probeNeed); probe.txt only the app's CPU and memory, when the probe log is on (probeLog) (app 1.5.69)
@@ -50,7 +51,7 @@ const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip')
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.13.33', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.13.34', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

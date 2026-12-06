@@ -120,6 +120,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     const softFrames = () => { try { return !!(disp && typeof disp.active === 'function' && !disp.active()); } catch (e) { return false; } };
     const coveredByHmi = () => { try { const u = ctx.ui; return !!(u && ((typeof u.hasFocus === 'function' && !u.hasFocus('MAIN')) || (typeof u.isVisible === 'function' && u.isVisible('SETTINGS')))); } catch (e) { return false; } };
     async function render() {
+        const wt = typeof process !== 'undefined' && process.hrtime ? process.hrtime() : null;   // (1.5.73) the settings screen's time measured (work-meter.js), up to its picture handed over
         let state = background && background.status ? background.status() : null;
         if (state && (!isFinite(Date.parse(state.at)) || Date.now() - Date.parse(state.at) > 5000)) state = null;
         const reason = !ctx.settings.get('appEnabled') ? 'disabled' : state && state.reason;
@@ -132,7 +133,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         });
         const cv = page.draw(ctx.canvas(W, H), status, state);
         page.targets = cv.targets;
-        await ctx.ui.image('MAIN_GFX', cv);
+        const shown = ctx.ui.image('MAIN_GFX', cv); require('./work-meter').add('menu', wt);
+        await shown;
         // (1.5.16) a software frame (no GPU renderer showing the page): its picture and PNG collected soon (alloc-watch.js)
         if (softFrames()) allocWatch.relieve(Date.now());
     }
