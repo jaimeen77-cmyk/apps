@@ -8,6 +8,10 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   just gone over about 210 MB; never below). Over 190 MB the app now collects at once (every 3 s at most) and lets go
   of its scenes' pools, instead of once a minute; and the JS heap's new space is capped at 16 MB again (32 MB since
   1.5.33), so its peaks are up to 16 MB lower for a little more collecting.
+- **No repaints for the idle rpm's wandering** (the user: 26 % CPU now and then standing still). The idle rpm moves by
+  10-30 rpm all the time: each 10 rpm step repainted the whole HUD, and over 20 rpm the frames went to 30 a second
+  (in a 20 s idle test: 210 repaints of 400 frames, 60 frames at 30 fps; now 1 and 0). The rpm drawn moves on by 30 rpm
+  or more (about a pixel of a gauge), and the 30 frames a second only 60 rpm or more away from it.
 
 ## HUD Redline 1.5.72
 
