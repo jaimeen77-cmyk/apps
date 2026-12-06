@@ -1551,7 +1551,8 @@ class SettingsPage{
  rlDrifts(cfg,parts,changes){if(this.rectKind()||!RL.active(cfg,this.display())||parts.length!==1)return false;const after=Object.assign({},cfg,changes),p=parts[0];
   const a=this.rlRect(cfg,p),b=this.rlRect(after,p);if(!a||!b)return false;return Math.abs((b.x+b.w/2)-(a.x+a.w/2))>2||Math.abs((b.y+b.h/2)-(a.y+a.h/2))>2;}
  // A Redline layout already as large as the HUD allows (or held at its edge) does not store a size it cannot show.
- rlUnchanged(cfg,parts,changes){if(this.rectKind()||!RL.active(cfg,this.display()))return false;const after=Object.assign({},cfg,changes);return JSON.stringify(parts.map(p=>this.rlRect(cfg,p)))===JSON.stringify(parts.map(p=>this.rlRect(after,p)));}
+ rlUnchanged(cfg,parts,changes){if(this.rectKind()||!RL.active(cfg,this.display()))return false;if(this.display()==='hud'&&cfg.hudDesign==='rl-arnav')return false;   // (1.5.66, the user) the AR layout draws no face of its own: its size scales the arrow
+ const after=Object.assign({},cfg,changes);return JSON.stringify(parts.map(p=>this.rlRect(cfg,p)))===JSON.stringify(parts.map(p=>this.rlRect(after,p)));}
  partBase(cfg,p){
   const display=this.display();
   if(RL.active(cfg,display)){const e=RL.elements(cfg,display).find(v=>v.key===p.key);return e?RL.bounds({config:cfg,rpm:0,gear:'--',aux:{}},e.id,display):null;}

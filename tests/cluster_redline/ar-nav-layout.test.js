@@ -29,7 +29,8 @@ const nav = (m, d) => ({ visible: true, maneuver: m, distanceText: d });
 // (1.5.65, the user) standing: the streaks stand still (no redraw); moving or speed unknown: they move
 assert.strictEqual(A.phaseWhile(300, 0, 5), 5); assert.strictEqual(A.phaseWhile(300, 0.4, 5), 5); assert.strictEqual(A.phaseWhile(300, 12, 5), A.phaseAt(300));
 assert.strictEqual(A.phaseWhile(300, null, 5), A.phaseAt(300)); assert.strictEqual(A.phaseWhile(300, 0, undefined), 0);
-assert(/arPhase = AR\.phaseWhile\(at, controller\.aux\.speedNow, arPhase\)/.test(require('fs').readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8')), 'the worker holds the phase while standing');
+// (1.5.66, probe-5: it kept moving at a stop) the car's last speed up to 5 min old: it may send none while standing
+assert(/arPhase = AR\.phaseWhile\(at, carSpeed\.at !== null && at - carSpeed\.at <= 300000 \? carSpeed\.v : null, arPhase\)/.test(require('fs').readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8')), 'the worker holds the phase while standing');
 // no yaw rate: the GPS heading; neither: the arrow straightens in 3 s
 {
     const a = new A.ArNav(); let t = 0, v; const go = (n, h) => { v = a.tick(t, n, null, h); t += 100; return v; };
@@ -143,6 +144,18 @@ if (process.argv[2]) {
       assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
       const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
       s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
+    // (1.5.66, the user: "the dong name cannot be moved") while the layout is edited the name shows, guidance or not
+    { const g = st('rl-arnav', ar); g.aux.place = '금호동2가'; const AR = require(js + '/ar-nav'); assert.strictEqual(AR.placeView(g), null, 'guided: no name');
+      g.aux.placeAlways = true; assert(AR.placeView(g), 'being placed: the name shown');
+      assert(/controller\.aux\.placeAlways = !!\(pv3 && pv3\.display === 'hud' && config\.hudDesign === 'rl-arnav'\)/.test(require('fs').readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8'))); }
+    // (1.5.66, the user: "the AR layout's size does not change") Position / size -> layout: its size buttons work
+    { const { SettingsPage } = require(js + '/settings-ui'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
+      spec.settings.forEach((x) => { vals[x.key] = x.default; }); vals.hudDesign = 'rl-arnav';
+      const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't'), D = require(js + '/display-config');
+      page.selectTab(0); page.focus = page.keys().indexOf('hudPlace'); page.activate(); page.layoutKind = null; page.placeDisplay = 'hud'; page.open = 'layout';
+      const i = page.layoutParts().findIndex((p) => p.key === 'RpmGauge'); assert(i >= 0); page.selectLayoutPart(i, true);
+      const w0 = D.arNavRect(page.config()).w; for (let k = 0; k < 4; k++) page.adjust(2, -1); const w1 = D.arNavRect(page.config()).w;
+      assert(w1 < w0, 'smaller: ' + w0 + ' -> ' + w1); for (let k = 0; k < 8; k++) page.adjust(2, 1); assert(D.arNavRect(page.config()).w > w0, 'larger'); }
     // (1.5.64, the user: "the whole layout smaller, the M mark too: the arrow did not change") the layout's own place / size
     { const D = require(js + '/display-config'), c0 = settings({ hudDesign: 'rl-arnav' }), c1 = settings({ hudDesign: 'rl-arnav', hudRpmGaugeWidthScale: 60, hudRpmGaugeHeightScale: 60, hudRpmGaugeOffsetX: 30, hudRpmGaugeOffsetY: -40 });
       const a0 = D.arNavRect(c0), a1 = D.arNavRect(c1), p1 = D.arPlaceRect(c1);

@@ -200,7 +200,7 @@ function view(state) {
 function placeView(state) {
     const c = state.config; if (c.hudArPlaceHidden || !view(state)) return null;
     const nav = state.navigation, guided = !!(nav && nav.visible && nav.maneuver), p = (state.aux || {}).place;
-    if (guided || typeof p !== 'string' || !p) return null;
+    if (guided && !(state.aux || {}).placeAlways || typeof p !== 'string' || !p) return null;   // (1.5.66) shown while the layout is edited
     const r = require('./display-config').arPlaceRect(c);
     return { v: { place: p }, r, key: ['place', p, r.iw || r.w, r.ih || r.h, r.x, r.y, r.w, r.h] };
 }
