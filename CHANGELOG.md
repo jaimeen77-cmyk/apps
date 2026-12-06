@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.78
+
+- **The car's signals measured** (the user: the CPU still up now and then; the last probe: not the frame, which
+  repainted 0.2 times a second, but 'the rest'): each car signal's handler is timed (CPU) and counted by interface;
+  probe.txt (helper 0.13.40) shows them in each 10 s sample and by interface over the last minute, so what is left in
+  'the rest' is the kit and the signals' native side, collections and threads.
+
 ## HUD Redline 1.5.77
 
 - **The media player's readers stay let go** (the user: still 17 redline-someip with 1.5.76): with nothing seen
