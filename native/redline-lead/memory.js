@@ -48,6 +48,15 @@ function cgroupProcs(c, root) {
 }
 // 0.13.11 (the user: is it the CPU?): the app's CPU (its utime + stime, % of one core) and the head unit's (all cores,
 // busy %) between two samples, from /proc/<pid>/stat and /proc/stat, read only
+/** 0.13.34: the process's threads' CPU since prev ({raw: {tid: {comm, t, at}}, list: [[comm, % of a core]]}). */
+function threadsOf(pid, prev, now, readFile) {
+    const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, by = {}; let dt = null;
+    fs.readdirSync('/proc/' + pid + '/task').forEach((tid) => { try { const st = rd('/proc/' + pid + '/task/' + tid + '/stat'), comm = st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')), f = st.slice(st.lastIndexOf(')') + 2).split(' ');
+        raw[tid] = { comm, t: Number(f[11]) + Number(f[12]), at: now };
+        const p = prev && prev[tid]; if (p && now > p.at) { dt = (now - p.at) / 1000; by[comm] = (by[comm] || 0) + (raw[tid].t - p.t); } } catch (e) {} });
+    const hz = 100, list = dt ? Object.keys(by).map((k) => [k, Math.round(by[k] / hz / dt * 1000) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
+    return { raw, list, count: Object.keys(raw).length };
+}
 function cpuOf(pid, readFile) {
     const rd = readFile || ((f) => fs.readFileSync(f, 'utf8'));
     let app = null, total = null, idle = null, cores = 0;
@@ -93,6 +102,10 @@ class MemoryLog {
             if (P.heap && typeof P.heap === 'object') this.profHeap = { at: Number(P.heap.at) || now, since: Number(P.heap.since) || null, total: Number(P.heap.total) || 0, top: top(P.heap.top, Number) };
             if (P.cpu && typeof P.cpu === 'object') this.profCpu = { at: Number(P.cpu.at) || now, ms: Number(P.cpu.ms) || null, busy: Number(P.cpu.busy) || 0, top: top(P.cpu.top, Number) };
             if (P.error) this.profError = String(P.error).slice(0, 120); }
+        // (0.13.34, app 1.5.73) the app's CPU since its last report and the time its own parts took (work-meter.js)
+        if (mem.work && typeof mem.work === 'object' && typeof mem.work.cpu === 'number') {
+            const parts = {}; (Array.isArray(mem.work.parts) ? mem.work.parts : []).forEach((x) => { if (Array.isArray(x) && typeof x[1] === 'number') parts[String(x[0]).slice(0, 20)] = x[1]; });
+            (this.work = this.work || []).push({ at: now, cpu: mem.work.cpu, parts }); if (this.work.length > 60) this.work.shift(); }
         if (mem.alloc && mem.alloc.kept && typeof mem.alloc.kept === 'object') this.kept = mem.alloc.kept;
         if (Array.isArray(mem.spaces)) { this.spaces = mem.spaces.filter((x) => Array.isArray(x) && x.length >= 3).slice(0, 12); this.node = String(mem.node || '').slice(0, 20); }
         if (pid && this.pid && pid !== this.pid) {
@@ -113,6 +126,8 @@ class MemoryLog {
             if (p && p.pid === pid && c.app !== null && p.app !== null && c.total > p.total) { const dt = c.total - p.total;
                 s.cpu = Math.round((c.app - p.app) / (dt / c.cores) * 100); s.sys = Math.round((dt - (c.idle - p.idle)) / dt * 100); }
             this.cpuPrev = Object.assign({ pid }, c); }
+        // (0.13.34) the app's CPU by thread (/proc/<pid>/task/*/stat: its JS thread, V8's and libuv's, the kit's native ones)
+        if (pid) { try { this.threads = threadsOf(pid, this.threadPrev, now); this.threadPrev = this.threads.raw; } catch (e) { this.threads = null; } }
         s.lag = this.lagMax || 0; this.lagMax = 0;
         this.samples.push(s); if (this.samples.length > KEEP) this.samples.shift();
         const up = (k, v) => { if (typeof v === 'number' && !(this.max[k] && this.max[k].v >= v)) this.max[k] = { v, at: now }; };
@@ -173,6 +188,12 @@ class MemoryLog {
         if (this.kept) { const k = this.kept; out.push('kept on purpose: ' + (Number(k.scenes) || 0) + ' output scenes ' + mb(Number(k.sceneBytes) || 0) + ' MB (+ pool ' + mb(Number(k.poolBytes) || 0) + ') · ' + (Number(k.layers) || 0) + ' menu picture layers ' + mb(Number(k.layerBytes) || 0) + ' MB (in software)'); }
         if (this.profHeap) { const h = this.profHeap; out.push('the JS heap by the line that made it (objects still alive, sampled since ' + (h.since ? t(h.since) : '?') + '; at ' + t(h.at) + '; ' + mb(h.total) + ' MB in all):');
             h.top.forEach((x) => out.push('  ' + mb(x[1]).padStart(6) + '  ' + x[0])); }
+        // (0.13.34, app 1.5.73) the app's CPU split: its own parts against all of it, over its last minute of reports
+        if (this.work && this.work.length) { const W = this.work, cpu = W.reduce((a, w) => a + w.cpu, 0), span = Math.max(1, (W[W.length - 1].at - W[0].at) / 1000 + 1), parts = {};
+            W.forEach((w) => Object.keys(w.parts).forEach((k) => { parts[k] = (parts[k] || 0) + w.parts[k]; }));
+            const own = Object.keys(parts).reduce((a, k) => a + parts[k], 0), pc = (v) => (v / span / 10).toFixed(1) + '%';
+            out.push('the app\'s CPU by part (' + Math.round(span) + ' s, % of one core): all ' + pc(cpu) + ' · ' + Object.keys(parts).sort((a, b) => parts[b] - parts[a]).map((k) => k + ' ' + pc(parts[k])).join(' · ') + ' · the rest (the kit, the car\'s signals, collections, threads) ' + pc(Math.max(0, cpu - own))); }
+        if (this.threads && this.threads.list.length) out.push('the app\'s CPU by thread (' + this.threads.count + ' threads, % of one core over 10 s): ' + this.threads.list.map((x) => x[0] + ' ' + x[1] + '%').join(' · '));
         if (this.profCpu) { const c = this.profCpu; out.push('the app\'s CPU by function (' + (c.ms ? Math.round(c.ms / 1000) + ' s' : '?') + ' at ' + t(c.at) + '; busy ' + c.busy + '% of that time):');
             c.top.forEach((x) => out.push('  ' + String(x[1]).padStart(5) + '%  ' + x[0])); }
         if (this.profError) out.push('profiles: ' + this.profError);
@@ -231,4 +252,4 @@ function appLog(dir, sent, sentAt) {
     out.push('the last 25 lines:'); last.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
     return out.join('\n') + '\n\n';
 }
-module.exports = { smapsSummary, MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };
+module.exports = { threadsOf, smapsSummary, MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };

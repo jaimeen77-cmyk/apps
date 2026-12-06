@@ -16,5 +16,13 @@ const q=new Policy(),cfg=settings({displayMode:'all',engineProfile:'petrol'});q.
 const e=q.evaluate(10,true,cfg,true);assert(e.rpm<3500,'drawn rpm still easing: '+e.rpm);assert.strictEqual(e.engineStopped,false);
 // while a gauge is on its way: drawn 30 times a second, then the usual 20
 {const m=new Policy();m.rpmSample(2000,0);m.shownRpm(0);assert.strictEqual(m.rpmMoving(),false);m.rpmSample(3000,10);m.shownRpm(10);assert.strictEqual(m.rpmMoving(),true);m.shownRpm(2000);assert.strictEqual(m.rpmMoving(),false,'there');
- const w=require('fs').readFileSync(path.join(root,'worker.js'),'utf8');assert(/if \(boostRpm && controller\.policy\.rpmMoving\(\)\) fr = Math\.max\(fr, MOVING_FPS\);/.test(w)&&/\['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music'\]\.indexOf\(require\('\.\/policy'\)\.screenSettings\(config, 'hud', controller\.policy\.mode\)\.hudDesign\) >= 0\); \}\)\);/.test(w)&&/const MOVING_FPS = 30;/.test(w));}
+ const w=require('fs').readFileSync(path.join(root,'worker.js'),'utf8');assert(/if \(boostRpm && controller\.policy\.rpmMoving\(\)\) fr = Math\.max\(fr, MOVING_FPS\);/.test(w)&&/\['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'\]\.indexOf\(sc\.hudDesign\) >= 0 \|\| sc\.hudDesign !== 'own' && sc\.hudRpmGaugeHidden\)/.test(w)&&/const MOVING_FPS = 30, IDLE_FPS = 5;/.test(w));}
 console.log('PASS: the rpm drawn eases between the car\'s values; the checks use the values as sent');
+
+// (1.5.73, the user: 26 % CPU standing still) the idle rpm wandering by +-25: the rpm drawn holds (no repaint), no 30 fps
+{const P=require(path.join(root,'policy')).Policy,p=new P();let t=0,ch=0,last=null,mv=0;p.rpmSample(750,0);p.shownRpm(0);
+ const w=[0,12,-10,20,-25,5,-18,24,-6,15];for(let i=0;i<200;i++){t+=50;if(i%2===0)p.rpmSample(750+w[(i/2)%w.length],t);const v=p.shownRpm(t);if(v!==last)ch++;last=v;if(p.rpmMoving())mv++;}
+ assert(ch<=2,'idle: the rpm drawn holds ('+ch+' changes)');assert.strictEqual(mv,0,'idle: no 30 fps');
+ p.rpmSample(3000,t);t+=1000;assert.strictEqual(p.shownRpm(t),3000,'a real change still reaches the value');}
+// (1.5.73, the user: 28 % CPU with the engine off, only the music) the engine off, nothing shown, the settings closed: 5 frames a second
+{const w=require('fs').readFileSync(path.join(root,'worker.js'),'utf8');assert(/const MOVING_FPS = 30, IDLE_FPS = 5;/.test(w)&&/if \(idleNow\) fr = Math\.min\(fr, IDLE_FPS\);/.test(w)&&/idleNow = !\(controller\.policy\.rpm > 0 && [^;]*\.requested\)\) && !previewPresence\.fresh\(\);/.test(w),'idle rate');}

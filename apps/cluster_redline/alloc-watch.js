@@ -12,7 +12,9 @@
 // (1.5.31, the user: saving memory costs CPU; probe-14: the collector 8.8 %) 16 MB: half as many collections of the new space
 // (1.5.33, the user: memory stays under 200 MB now; spend a little more of it for less CPU) 32 MB, V8's own size: half as
 // many collections again
-const SAMPLE = 16, CAP = 32 * 1048576, SITES = 8;
+// (1.5.73, probe-7/8/9: the car closed the app each time its rss went over about 210 MB, the new space's 32 MB swing
+// among it) 16 MB again: the peaks up to 16 MB lower for a few more young collections
+const SAMPLE = 16, CAP = 16 * 1048576, SITES = 8;
 let installed = false, bytes = 0, made = 0, seen = 0, sites = new Map(), capped = null;
 
 function siteOf() {
@@ -115,7 +117,12 @@ let idleAt = -Infinity;
 // (1.5.33, the user: a little more memory for less CPU) only while the app's rss is over IDLE_RSS (rss given): below it a
 // full collection every minute costs CPU (and a stutter) for nothing that matters
 const IDLE_RSS = 180 * 1048576;
-function idle(now, open, v8, vm, rss) {
+// (1.5.73, probe-7/8/9: closed by the car at 211-232 MB, never below) over HIGH_RSS a collection at once (every GC_MS
+// at most), the scenes' pools let go too (trim), not once a minute: the app stays under the line the car closes it at
+const HIGH_RSS = 190 * 1048576;
+let highs = 0;
+function idle(now, open, v8, vm, rss, trim) {
+    if (typeof rss === 'number' && rss >= HIGH_RSS && now - gcAt >= GC_MS) { highs++; try { if (trim) trim(); } catch (e) {} idleAt = now; return relieve(now, v8, vm); }
     // (1.5.30, probe-11/12: the JS heap held 74 MB for 31 used with the settings screen open) the screen open or not
     if (now - idleAt < IDLE_MS) return false;
     if (typeof rss === 'number' && rss < IDLE_RSS) return false;
@@ -147,4 +154,4 @@ function kept() {
     return out;
 }
 
-module.exports = { IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+module.exports = { HIGH_RSS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

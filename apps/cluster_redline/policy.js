@@ -143,6 +143,10 @@ function full(raw) {
 }
 function modeOf(raw) { return (typeof raw === 'number' || typeof raw === 'string') && Object.prototype.hasOwnProperty.call(MODES, raw) ? MODES[raw] : null; }
 const RPM_EASE_MS = 70, RPM_SNAP = 3000;
+// (1.5.73, the user: 26 % CPU now and then standing still) the idle rpm wanders by 10-30 rpm: each 10 rpm step repainted
+// the whole HUD, and over 20 rpm the frames went to 30 a second. The rpm drawn moves on only by RPM_STEP or more (about a
+// pixel of a gauge), and the 30 frames only while the rpm is RPM_MOVING or more from it
+const RPM_STEP = 30, RPM_MOVING = 60;
 class Policy {
     constructor() { this.reset(); }
     reset() { this.drawn = null; this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
@@ -162,10 +166,12 @@ class Policy {
         if (!d || this.rpm < 100 || d.v < 100 || Math.abs(this.rpm - d.v) > RPM_SNAP || now < d.at) { this.drawn = { v: this.rpm, at: now }; return Math.round(this.rpm); }
         const dt = now - d.at; if (dt > 0) { d.v += (this.rpm - d.v) * (1 - Math.exp(-dt / RPM_EASE_MS)); d.at = now; }
         if (Math.abs(this.rpm - d.v) < 5) d.v = this.rpm;
-        return Math.round(d.v / 10) * 10;
+        const r = Math.round(d.v / 10) * 10;
+        if (typeof d.shown !== 'number' || Math.abs(r - d.shown) >= RPM_STEP) d.shown = r;
+        return d.shown;
     }
     /** (1.5.32) the drawn rpm still on its way to the car's (the background app then draws more often) */
-    rpmMoving() { return !!(this.drawn && this.rpm !== null && Math.abs(this.rpm - this.drawn.v) > 20); }
+    rpmMoving() { return !!(this.drawn && this.rpm !== null && Math.abs(this.rpm - this.drawn.v) > RPM_MOVING); }
     rpmSample(rpm, now) {
         if (this.drawn && this.rpm !== null) this.shownRpm(now);   // eased up to now towards the old value, then on from there
         this.rpm = typeof rpm === 'number' && isFinite(rpm) && rpm >= 0 && rpm <= 10000 ? rpm : null;

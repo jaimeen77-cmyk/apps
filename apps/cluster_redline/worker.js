@@ -306,7 +306,7 @@ function start(ctx) {
     // (1.5.32, the user: the HUD turn signal stutters; draw it right) the flash's on / off is applied at its own moment by a
     // timer of its own that only flips the overlay layers' opacity (a few bytes), not on the background app's 50 ms beat
     // after the whole frame's work
-    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30;let boostRpm = true;
+    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30, IDLE_FPS = 5;let boostRpm = true, idleNow = false;
     function armTurnEdge() {
         if (turnEdgeTimer) { clearTimeout(turnEdgeTimer); turnEdgeTimer = null; }
         if (!turnEdgeArgs || stopped) return;
@@ -316,7 +316,7 @@ function start(ctx) {
             try { turnOverlay.tick(now, turnEdgeArgs.config, turnSignal.read(now), turnEdgeArgs.preview); } catch (x) {} armTurnEdge(); }, Math.max(1, e + 1));
     }
     function tick() {
-        const at = mono();
+        const at = mono(), wt = process.hrtime();   // (1.5.73) its time measured (work-meter.js)
         try {
             if (live && at - lastRendererCheck >= 1000) {
                 lastRendererCheck = at;
@@ -527,7 +527,11 @@ function start(ctx) {
               controller.aux.placeAlways = !!(pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav'); if (controller.aux.placeAlways && !controller.aux.place) controller.aux.place = require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga'; }
             const state = controller.tick(at, config);
             // (1.5.69, the user) 30 frames a second only while a shown output draws the rpm: not for the AR layout's HUD alone (1.5.70: nor the Pedal / Fuel economy / Music layouts)
-            boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && ['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music'].indexOf(require('./policy').screenSettings(config, 'hud', controller.policy.mode).hudDesign) >= 0); }));
+            // (1.5.73, the user: 28 % CPU with the engine off, only the music on) the engine off, nothing shown on either display
+            // and the settings screen not open: the whole frame's work 5 times a second instead of 20 (a display asked for again
+            // within 0.2 s)
+            idleNow = !(controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500) && !(state && state.outputs && ['cluster', 'hud'].some((n) => state.outputs[n] && state.outputs[n].requested)) && !previewPresence.fresh();
+            boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && ((sc) => ['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'].indexOf(sc.hudDesign) >= 0 || sc.hudDesign !== 'own' && sc.hudRpmGaugeHidden)(require('./policy').screenSettings(config, 'hud', controller.policy.mode))); }));
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
             // (1.3.109) also the Position / size menu's preview of every screen set (on) or every screen (all): D.previewShows
@@ -597,6 +601,8 @@ function start(ctx) {
                  if (probeLogOn) try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
                  // (1.5.18, helper 0.13.11) the longest stop of the event loop since the last report (alloc-watch.js)
                  try { if (cmd.mem) cmd.mem.lag = require('./alloc-watch').takeLag(); } catch (e) {}
+                 // (1.5.73, helper 0.13.34) the CPU since the last report and the time its parts took (work-meter.js)
+                 try { if (cmd.mem) cmd.mem.work = require('./work-meter').take(); } catch (e) {}
                  // (1.5.28, helper 0.13.13) what fills the JS heap and what takes the CPU, sent once each (profile-watch.js)
                  if (probeLogOn) try { const pw = require('./profile-watch'); pw.tick(Date.now()); const pr = pw.take(); if (pr && cmd.mem) cmd.mem.prof = pr; } catch (e) {}
                  // (1.5.10, helper 0.13.5) its own log (the kit's <data>/<id>.log: the id can differ on the car), read by the app
@@ -760,7 +766,8 @@ function start(ctx) {
         } catch (e) { controller.hide(); reportError('worker', e.message || e); }
         // (1.5.32, the user: draw the RPM gauges right) 30 frames a second while a gauge is on its way to the car's rpm,
         // the usual rate (20) once it is there
-        if (!stopped) { let fr = config.frameRate; try { if (boostRpm && controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); } catch (e) {}
+        require('./work-meter').add('frame', wt);
+        if (!stopped) { let fr = config.frameRate; try { if (boostRpm && controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); if (idleNow) fr = Math.min(fr, IDLE_FPS); } catch (e) {}
             timer = setTimeout(tick, Math.max(15, 1000 / fr - (mono() - at))); armTurnEdge(); }
     }
     if (ctx.app && ctx.app.once) ctx.app.once('shutdown', stop);

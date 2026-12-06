@@ -41,4 +41,9 @@ console.log('PASS: Pedal gauge layout: pedal and recuperation from the helper, H
  assert.notStrictEqual(RS.key(st({rpm:cfg.maxRpm}),'hud'),k0,des+': the limiter');
  if(des!=='rl-music')assert.notStrictEqual(RS.key(st({aux:{eco:{pedal:45,recup:false,kml:18.3,avg:10.8}}}),'hud'),k0,des+': the pedal');}
  const s2=settings({hudDesign:'rl-standard'}),b=(o)=>RS.key(Object.assign({renderRpm:true,rpm:2400,gear:'D3',mode:'COMFORT',config:s2,navigation:null,aux:{}},o||{}),'hud');assert.notStrictEqual(b({rpm:3100}),b(),'other layouts: the rpm still');
- assert(/\['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music'\]\.indexOf/.test(fs.readFileSync(path.join(root,'worker.js'),'utf8')),'no 30 fps boost for them');}
+ assert(/\['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'\]\.indexOf/.test(fs.readFileSync(path.join(root,'worker.js'),'utf8')),'no 30 fps boost for them');}
+// (1.5.73, the user: no RPM gauge on the screen) the Tyres and Compass layouts draw no rpm; a Redline layout switched off
+// (RPM gauge row hidden) draws nothing: the rpm changes none of their keys
+{const RS=require(root+'/render-state'),k=(cfg,r)=>RS.key({renderRpm:true,rpm:r,gear:'D3',mode:'COMFORT',config:cfg,navigation:null,aux:{}},'hud');
+ for(const cfg of [settings({hudDesign:'rl-tyres'}),settings({hudDesign:'rl-compass'}),settings({hudDesign:'rl-standard',hudRpmGaugeHidden:true})])assert.strictEqual(k(cfg,1400),k(cfg,4400),cfg.hudDesign+': rpm alone');
+ assert.notStrictEqual(k(settings({hudDesign:'rl-standard'}),1400),k(settings({hudDesign:'rl-standard'}),4400),'shown: the rpm still');}

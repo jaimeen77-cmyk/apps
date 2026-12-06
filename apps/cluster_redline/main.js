@@ -120,6 +120,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     const softFrames = () => { try { return !!(disp && typeof disp.active === 'function' && !disp.active()); } catch (e) { return false; } };
     const coveredByHmi = () => { try { const u = ctx.ui; return !!(u && ((typeof u.hasFocus === 'function' && !u.hasFocus('MAIN')) || (typeof u.isVisible === 'function' && u.isVisible('SETTINGS')))); } catch (e) { return false; } };
     async function render() {
+        const wt = typeof process !== 'undefined' && process.hrtime ? process.hrtime() : null;   // (1.5.73) the settings screen's time measured (work-meter.js), up to its picture handed over
         let state = background && background.status ? background.status() : null;
         if (state && (!isFinite(Date.parse(state.at)) || Date.now() - Date.parse(state.at) > 5000)) state = null;
         const reason = !ctx.settings.get('appEnabled') ? 'disabled' : state && state.reason;
@@ -132,7 +133,8 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         });
         const cv = page.draw(ctx.canvas(W, H), status, state);
         page.targets = cv.targets;
-        await ctx.ui.image('MAIN_GFX', cv);
+        const shown = ctx.ui.image('MAIN_GFX', cv); require('./work-meter').add('menu', wt);
+        await shown;
         // (1.5.16) a software frame (no GPU renderer showing the page): its picture and PNG collected soon (alloc-watch.js)
         if (softFrames()) allocWatch.relieve(Date.now());
     }
@@ -171,7 +173,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // while the app's screen is not open, a collection every minute (alloc-watch.js pressure / idle)
     if (typeof setInterval === 'function') {
         const trim = () => require('./retained-scene').trimAll();
-        const mem = setInterval(() => { const now = Date.now(); if (!allocWatch.pressure(now, trim)) { let open = false; try { open = !!(ctx.ui && ctx.ui.isVisible && ctx.ui.isVisible('MAIN')); } catch (e) {} let rss; try { rss = process.memoryUsage().rss; } catch (e) {} allocWatch.idle(now, open, undefined, undefined, rss); } }, 2000);
+        const mem = setInterval(() => { const now = Date.now(); if (!allocWatch.pressure(now, trim)) { let open = false; try { open = !!(ctx.ui && ctx.ui.isVisible && ctx.ui.isVisible('MAIN')); } catch (e) {} let rss; try { rss = process.memoryUsage().rss; } catch (e) {} allocWatch.idle(now, open, undefined, undefined, rss, trim); } }, 2000);
         if (mem.unref) mem.unref();
     }
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
