@@ -2,6 +2,37 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## MGU 모니터 1.1.11 · mgu-monitor-names 0.2.0
+
+- **Each app's CPU and memory read as root** (the user). The app-name helper (`mgu-monitor-names` 0.2.0) gets a second
+  part: `mgu-monitor-usage.service` (root, `Nice=10`) runs `usage.sh` and every 5 s writes a snapshot of `/proc` to
+  `/dev/shm/mgu-monitor-names/procs.txt`: `/proc/stat`, `ls -ln /proc` (each process's owner uid) and every
+  `/proc/<pid>/stat`. It uses only `sh`, `cat` and `ls` (no awk), about 25 KB a time, and reads or changes nothing else.
+- MGU Monitor adds the processes up by app from that file, the same way as before (RSS from the stat's pages, the CPU
+  from the ticks between two snapshots), while the file is under 20 s old, root-owned and not writable by others; no
+  process is left unreadable. Otherwise it reads `/proc` itself as before. The CPU / Memory page's last line says
+  `All processes, read as root` while it does.
+- Tests: `storage-process` (the snapshot read and summed, a stale or writable one not taken, the collector's commands;
+  the denied-file check is skipped as root), `storage-names` (0.2.0).
+
+## HUD Redline 1.5.88 · redline-lead 0.14.5
+
+- **What 1.5.64-1.5.75 slowed down for the CPU, taken back** (the user: the real causes were the outputs' tick (1.5.86),
+  V8's compiler (1.5.84) and the software frames (1.5.87), all fixed):
+  - **The Pedal gauge no longer lags** (helper 0.14.5): since 0.13.29 the helper sent the values it reads as root (the
+    accelerator pedal, the recuperation, the injected fuel, the music, the weather) once a second. They now go out in the
+    next message, within 100 ms, as soon as one changes. The cover pictures and the QR log's status stay once a second.
+    The app takes a probe in a `keep: 1` message (before, it put the last one back over it).
+  - **Fuel economy gauge faster**: the live km/L is the rate over the last 1.2 s (was 2.5 s). The car sends the
+    injection counter once a second, so it now follows in about a second, a little less smooth.
+  - **The AR arrow's flow every 0.1 s again** (0.3 s since 1.5.67).
+  - **The rpm in 10 rpm steps again**, with 30 frames a second from 20 rpm away (1.5.73: 30 and 60).
+  - **The lane lines and the car ahead drawn as the camera sends them** (1.5.75 held them to 5 cm, 0.5 m and 2 km/h).
+  - **20 frames a second with nothing shown** (1.5.73: 5), so a display asked for again shows at once.
+  - Kept: the JS heap's 16 MB new space and the collection over 190 MB (the car closed the app at about 210 MB), and the
+    changes that skip repainting an unchanged picture.
+- Tests: `lag-revert` (new), `ar-log`, `rpm-ease`, `lane-lines`, `park-distance`.
+
 ## HUD Redline 1.5.87
 
 - The settings page drawn without the GPU renderer (software frames) is no longer handed to the kit again when it is the same as the last one. The kit played every such frame into a new full-screen picture (~3 MB) before it noticed the pixels had not changed; probe 1.5.86 showed 70 MB of them in 30 s while the menu was used, with the app at 47-69 % CPU. A changed page, every 5 s, the screen opened again and GPU frames still go through. Test: `menu-same-frame`.

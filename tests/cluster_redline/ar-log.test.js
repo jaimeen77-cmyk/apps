@@ -63,7 +63,10 @@ console.log('ar-log: ok');
     assert.deepStrictEqual([h.last.probe, h.last.ar], [{ on: true }, { on: true, lines: 3 }], 'kept between');
     sock.emit('data', '{"t":"lead"}\n'); assert.strictEqual(h.last.ar, undefined, 'a full message without them: off');
     const hsrc = require('fs').readFileSync(require('path').join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8');
-    assert(/probe: slow \? \(probe\.on \? probe\.status\(\) : undefined\) : undefined/.test(hsrc) && /keep: slow \? undefined : 1/.test(hsrc), 'the helper sends them once a second');
+    assert(/probe: slow \|\| probeDirty \? \(probe\.on \? probe\.status\(!slow\) : undefined\) : undefined/.test(hsrc) && /keep: slow \? undefined : 1/.test(hsrc) && /probeChanged = true; schedule\(\)/.test(hsrc), '(helper 0.14.5) the probe as soon as a value changes, the rest once a second');
+    // (1.5.88) a keep: 1 message with fresh probe values: those taken, ar.log's status kept
+    sock.emit('data', '{"t":"lead","probe":{"on":true},"ar":{"on":true,"lines":3}}\n{"t":"lead","keep":1,"probe":{"on":true,"values":{"pedal":1}}}\n');
+    assert.deepStrictEqual([h.last.probe, h.last.ar], [{ on: true, values: { pedal: 1 } }, { on: true, lines: 3 }], 'the new probe, the kept ar');
     // (1.5.67) the app's own small log: written, read back, kept small
     { const AL = require('../../apps/cluster_redline/app-log'), os = require('os'), fs = require('fs'), d = fs.mkdtempSync(require('path').join(os.tmpdir(), 'rl-ev-'));
       AL.note(d, 'event loop blocked 1800 ms (rss 210 MB)'); const r = AL.read(d, 'cluster_redline');

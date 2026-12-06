@@ -297,13 +297,14 @@ class Probe {
     /** The source names the car's description gives an instance of the media player. */
     instNames(i) { const r = []; Object.keys(MULTI).forEach((iface) => { const j = describe(iface, this.root), n = j && j.instances; if (n && typeof n === 'object') Object.keys(n).forEach((k) => { if (num(n[k]) === i) r.push(k); }); }); return r.join(', '); }
     /** 0.13.22: the song now, its cover's state, and the cover itself while the app does not have this one yet. */
-    music(now) {
+    music(now, light) {
         const s = songOf(this.values); if (!s) return null;
         this.coverArt.update(s.cover, now || Date.now()); const c = Object.assign({}, this.coverArt.info);
-        if (this.coverArt.data && this.coverWant !== c.seq) c.data = this.coverArt.data;
+        // (0.14.5) the cover's pixels only in the once-a-second messages, not in each value change's
+        if (this.coverArt.data && this.coverWant !== c.seq && !light) c.data = this.coverArt.data;
         return { inst: s.inst, source: s.source, playing: s.playing, title: s.title, artist: s.artist, album: s.album, at: s.at, time: s.time, cover: c };
     }
-    status() { return { music: this.music(), on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
+    status(light) { return { music: this.music(undefined, light), on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }
     /** probe.txt: why a value comes or not. */
     text(now) {
         const out = ['# Cluster Redline helper · probe (read only) · ' + new Date(now || Date.now()).toISOString() + (this.on ? ' · running since ' + new Date(this.since || 0).toISOString() : ' · not running (QR log collection or the warning recording on starts it)'), ''];

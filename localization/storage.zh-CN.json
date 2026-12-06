@@ -116,5 +116,6 @@
   "{count} apps - {size} in all": "{count} 个应用，共 {size}",
   "{minutes}m ago": "{minutes} 分钟前",
   "{size} free": "可用 {size}",
-  "{used} of {total}": "{used} / {total}"
+  "{used} of {total}": "{used} / {total}",
+  "All processes, read as root; RSS can share pages": "所有进程（以 root 读取）· RSS 可能含共享页"
 }

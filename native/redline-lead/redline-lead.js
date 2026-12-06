@@ -44,6 +44,7 @@ const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 // (0.14.0, then the user: 4, not 5) the media player not looked for on any instance; its known instances started at once, so the any-instance look shares a process with one of them
+// 0.14.5 (app 1.5.88): the probe's values sent as soon as one changes (100 ms), not once a second (0.13.29); the cover pictures still once a second
 // 0.14.4 (app 1.5.86): probe.txt names the functions the app keeps V8 from optimizing
 // 0.14.3 (app 1.5.85, probe-8: still a compile every 30-60 s): probe.txt lists the functions V8 optimized again and again, and each sample those optimized in it
 // 0.14.2 (app 1.5.84): probe.txt says which V8 flags the app set to keep its compiled code
@@ -74,7 +75,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.14.4', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.5', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -303,7 +304,7 @@ function startProbeChild() {
     const list = probe.start(); if (!list.length) { probe.child = 'none'; schedule(); return; }
     try { probeChild = someip(list, 'probe'); } catch (e) { probe.child = 'error'; return; }
     const c = probeChild; probe.child = 'starting';
-    lines(c, () => probeChild === c, (l) => { if (probe.line(l)) schedule(); });
+    lines(c, () => probeChild === c, (l) => { if (probe.line(l)) { probeChanged = true; schedule(); } });
     c.on('error', () => { probe.child = 'error'; });
     c.on('exit', () => { if (probeChild === c) { probeChild = null; probe.child = 'exited'; } });
     log('probe started: ' + list.join(' '));
@@ -354,7 +355,7 @@ function startMultiFor(sid, inst, scanning) {
     if (!multiKnown.has(inst) && !scanning) { if (probe.multiSpecs().some((m) => m.specs.length && m.specs[0].split(':')[0] === sid)) multiState.pruned.add(sid + '/' + inst); return; }   // (0.13.43, probe-3: 'not listened to 23', other services' instances counted)
     if (scanning && multiState.scanAt === null) multiState.scanAt = Date.now();
     probe.multiSpecs().filter((m) => m.inst === inst && m.specs.length && m.specs[0].split(':')[0] === sid).forEach((m) => { let c = null; try { c = someip(m.specs, 'media player ' + sid + '@' + inst, 'extra'); } catch (e) { return; }
-        c.inst = inst; c.sid = sid; multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
+        c.inst = inst; c.sid = sid; multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) { probeChanged = true; schedule(); } });
         c.on('error', () => {}); c.on('exit', () => { const i = multiChildren.indexOf(c); if (i >= 0) multiChildren.splice(i, 1); });
         log('probe: ' + sid + ' offered on instance ' + inst + ', its own redline-someip'); });
 }
@@ -524,8 +525,10 @@ function startChild() {
 function stopChild() { if (!child) return; endChild(child); }
 // (0.13.29, probe-6: reading these messages took 7.8 % of the app's CPU) the QR log's and ar.log's status, the big
 // parts, once a second; the messages between say keep: 1 (the app keeps the last ones)
-const SLOW_MS = 1000; let slowAt = 0;
-function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow ? (probe.on ? probe.status() : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, keep: slow ? undefined : 1 }) + '\n'; }
+// (0.14.5, the user: the Pedal gauge lagged; 0.13.29 sent the probe's values once a second too) the probe's values go
+// out in the next message (100 ms) whenever one changed; the QR log's and ar.log's status stay once a second
+const SLOW_MS = 1000; let slowAt = 0, probeChanged = false;
+function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; const probeDirty = probeChanged; probeChanged = false; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow || probeDirty ? (probe.on ? probe.status(!slow) : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, keep: slow ? undefined : 1 }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken

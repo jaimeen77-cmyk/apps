@@ -44,7 +44,7 @@ try {
     const src=require(path.join(process.env.MGU_STORE_UPDATER_JS,'sources'));
     const toolRoot=path.resolve(__dirname,'../native/mgu-monitor-names');
     const files=[];function walk(dir){fs.readdirSync(dir).forEach(name=>{const p=path.join(dir,name);if(fs.statSync(p).isDirectory())walk(p);else files.push({name:path.relative(toolRoot,p),data:fs.readFileSync(p),mode:0o644});});}walk(toolRoot);
-    const bytes=src.packComponent({id:'mgu-monitor-names',kind:'tool',version:'0.1.0',path:'native/mgu-monitor-names'},files);
+    const bytes=src.packComponent({id:'mgu-monitor-names',kind:'tool',version:'0.2.0',path:'native/mgu-monitor-names'},files);
     fs.writeFileSync(path.join(tmp,'mgu-monitor-names.tgz'),bytes);
     const tar=require(path.join(process.env.MGU_STORE_UPDATER_JS,'tar'));
     // Continue the async archive checks below without a separate process.

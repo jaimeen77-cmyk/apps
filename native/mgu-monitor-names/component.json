@@ -1,9 +1,9 @@
 {
   "id": "mgu-monitor-names",
   "kind": "tool",
-  "version": "0.1.0",
-  "title": "MGU Monitor app names",
-  "description": "Read-only installed app name export for MGU Monitor; no app permission changes",
+  "version": "0.2.0",
+  "title": "MGU Monitor app names and usage",
+  "description": "Read-only installed app name export and a per-app CPU / RAM snapshot of /proc (as root) for MGU Monitor; no app permission changes",
   "mguHmi": [
     "ID7",
     "ID8"
@@ -21,6 +21,10 @@
       "mode": "0644"
     },
     {
+      "path": "usage.sh",
+      "mode": "0644"
+    },
+    {
       "path": "LICENSE",
       "mode": "0644"
     }
@@ -33,16 +37,25 @@
     {
       "name": "mgu-monitor-names.timer",
       "from": "systemd/mgu-monitor-names.timer"
+    },
+    {
+      "name": "mgu-monitor-usage.service",
+      "from": "systemd/mgu-monitor-usage.service"
     }
   ],
   "enable": [
     {
       "unit": "mgu-monitor-names.timer",
       "target": "timers.target"
+    },
+    {
+      "unit": "mgu-monitor-usage.service",
+      "target": "multi-user.target"
     }
   ],
   "restart": [
-    "mgu-monitor-names.timer"
+    "mgu-monitor-names.timer",
+    "mgu-monitor-usage.service"
   ],
   "postInstall": [
     "update.sh"
