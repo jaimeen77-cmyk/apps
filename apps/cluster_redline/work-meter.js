@@ -12,8 +12,19 @@ function start() { try { return { c: process.cpuUsage() }; } catch (e) { return 
 function add(name, t0) { if (!t0) return; try { let v;
     if (t0.c) { const c = process.cpuUsage(); v = (c.user - t0.c.user + c.system - t0.c.system) / 1000; } else { const d = process.hrtime(t0); v = d[0] * 1e3 + d[1] / 1e6; }
     ms[name] = (ms[name] || 0) + v; n[name] = (n[name] || 0) + 1; } catch (e) {} }
+// (1.5.82, probe-4: the JS thread steady at 18-25 %, the jumps all in the other threads, 30-59 %, with the app 20-40 MB
+// bigger for a moment) V8's collections watched (perf_hooks, Node 8.5+): the minor and the major ones, how many and how
+// long the JS thread stood for them, from the first report on (the probe log on)
+let gcObs = null;
+function watchGc() {
+    if (gcObs !== null) return; gcObs = false;
+    try { const P = require('perf_hooks'), C = P.constants || {}, MAJOR = C.NODE_PERFORMANCE_GC_MAJOR, MINOR = C.NODE_PERFORMANCE_GC_MINOR;
+        gcObs = new P.PerformanceObserver((list) => { list.getEntries().forEach((e) => { const kd = e.detail && e.detail.kind !== undefined ? e.detail.kind : e.kind, k = kd === MAJOR ? 'gc major' : kd === MINOR ? 'gc minor' : 'gc other'; ms[k] = (ms[k] || 0) + (Number(e.duration) || 0); n[k] = (n[k] || 0) + 1; }); });
+        gcObs.observe({ entryTypes: ['gc'] }); } catch (e) { gcObs = false; }
+}
 /** {cpu: ms of CPU since the last call (null the first time), parts: [[name, ms, times]]}; then starts again. */
 function take() {
+    watchGc();
     let cpu = null;
     try { const c = process.cpuUsage(); if (prev) cpu = Math.round((c.user - prev.user + c.system - prev.system) / 100) / 10; prev = c; } catch (e) {}
     const parts = Object.keys(ms).map((k) => [k, Math.round(ms[k] * 10) / 10, n[k] || 0]); ms = {}; n = {};
