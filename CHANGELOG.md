@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.73
+
+- **The app kept under the size the car closes it at** (probe-7/8/9: every time the car closed the app, its memory had
+  just gone over about 210 MB; never below). Over 190 MB the app now collects at once (every 3 s at most) and lets go
+  of its scenes' pools, instead of once a minute; and the JS heap's new space is capped at 16 MB again (32 MB since
+  1.5.33), so its peaks are up to 16 MB lower for a little more collecting.
+
 ## HUD Redline 1.5.72
 
 - **1.5.70 back** (the user: the missing route guidance was the Atlan navigation's own problem, not the app). The app,

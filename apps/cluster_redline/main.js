@@ -171,7 +171,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // while the app's screen is not open, a collection every minute (alloc-watch.js pressure / idle)
     if (typeof setInterval === 'function') {
         const trim = () => require('./retained-scene').trimAll();
-        const mem = setInterval(() => { const now = Date.now(); if (!allocWatch.pressure(now, trim)) { let open = false; try { open = !!(ctx.ui && ctx.ui.isVisible && ctx.ui.isVisible('MAIN')); } catch (e) {} let rss; try { rss = process.memoryUsage().rss; } catch (e) {} allocWatch.idle(now, open, undefined, undefined, rss); } }, 2000);
+        const mem = setInterval(() => { const now = Date.now(); if (!allocWatch.pressure(now, trim)) { let open = false; try { open = !!(ctx.ui && ctx.ui.isVisible && ctx.ui.isVisible('MAIN')); } catch (e) {} let rss; try { rss = process.memoryUsage().rss; } catch (e) {} allocWatch.idle(now, open, undefined, undefined, rss, trim); } }, 2000);
         if (mem.unref) mem.unref();
     }
     // GPU hosts can tick at their own refresh rate despite the requested 2 fps.
