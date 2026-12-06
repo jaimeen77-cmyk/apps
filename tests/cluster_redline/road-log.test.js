@@ -20,7 +20,7 @@ const msg=t=>({cam:{at:t,objects:[{id:7,type:3,x:20,y:3.1}]},lane:{data:{lines:[
  assert.strictEqual(S.folderOf({dir:'/var/opt/public/oap/oap_12211/data'}),'/var/opt/public/oap/oap_12211/data');
  ['/etc','/var/opt/public/oap/oap_1/data/..','/var/opt/public/oap/oap_1/data/x'].forEach(d=>assert.strictEqual(S.folderOf({dir:d}),null,d));
  assert.strictEqual(S.folderOf({file:'/var/opt/public/oap/oap_3/data/nav-probe.log'}),'/var/opt/public/oap/oap_3/data','0.5.0 form');
- assert.deepStrictEqual(S.FILES,['nav-probe.log','road-alerts.log','economy.log'],'0.13.14: economy.log');assert(S.ALLOWED.test('/var/opt/public/oap/oap_3/data/economy.log')&&!S.ALLOWED.test('/var/opt/public/oap/oap_3/data/other.log'));
+ assert.deepStrictEqual(S.FILES,['nav-probe.log','road-alerts.log','economy.log','ar.log'],'0.13.14: economy.log, 0.13.24: ar.log');assert(S.ALLOWED.test('/var/opt/public/oap/oap_3/data/economy.log')&&!S.ALLOWED.test('/var/opt/public/oap/oap_3/data/other.log'));
  fs.writeFileSync(path.join(dir,'secret'),'s');fs.symlinkSync(path.join(dir,'secret'),path.join(dir,'road-alerts.log'));
  assert.strictEqual(S.readPlain(path.join(dir,'road-alerts.log')),null,'a symlink is not followed');
  const sh=new S.Share();sh.dir=dir;fs.writeFileSync(path.join(dir,'nav-probe.log.1'),'old\n');fs.writeFileSync(path.join(dir,'nav-probe.log'),'new\n');

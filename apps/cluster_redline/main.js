@@ -88,6 +88,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // the Position check (1.3.93) never carries over an app start: whatever a new interface does while it is on, the next
     // start is as without it (an app that stopped in the middle of the check starts with it off)
     if (ctx.settings.get('positionCheck') === 'on') ctx.settings.set('positionCheck', 'off');
+    if (ctx.settings.get('arTurnCheck') === 'on') ctx.settings.set('arTurnCheck', 'off');   // (1.5.60) the AR turn check too
     // the Fuel economy check (1.5.40) the same
     if (ctx.settings.get('economyCheck') === 'on') ctx.settings.set('economyCheck', 'off');
     // the Wiper check (1.5.41) the same
@@ -157,11 +158,14 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // (1.5.9) why the app closes (the user's probe.txt: restarts with no error in the log): a blocked event loop (the
     // head unit closes an app that stops answering) and the system's signals are written to the app's own log
     if (typeof setInterval === 'function' && typeof process !== 'undefined') {
-        const L = ctx.log || { warn() {} }, mbNow = () => Math.round(process.memoryUsage().rss / 1048576);
+        // (1.5.67, the user) to the app's own small file (app-log.js note), as the kit's log is a folder: start, blocked, signal, exit
+        const AL = require('./app-log'), mbNow = () => Math.round(process.memoryUsage().rss / 1048576);
+        AL.note(ctx.dataDir, 'start pid ' + process.pid + ' (rss ' + mbNow() + ' MB)');
+        try { process.on('exit', (code) => AL.note(ctx.dataDir, 'exit code ' + code + ' (rss ' + mbNow() + ' MB)')); } catch (e) {}
         let lagAt = Date.now();
-        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; allocWatch.noteLag(late); if (late >= 1500) L.warn('event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
+        const lag = setInterval(() => { const now = Date.now(), late = now - lagAt - 1000; lagAt = now; allocWatch.noteLag(late); if (late >= 1500) AL.note(ctx.dataDir, 'event loop blocked ' + late + ' ms (rss ' + mbNow() + ' MB)'); }, 1000);
         if (lag && lag.unref) lag.unref();
-        ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { L.warn('signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
+        ['SIGTERM', 'SIGHUP', 'SIGINT'].forEach((sig, i) => { try { process.once(sig, () => { AL.note(ctx.dataDir, 'signal ' + sig + ' (rss ' + mbNow() + ' MB): closing'); process.exit([143, 129, 130][i]); }); } catch (e) {} });
     }
     // (1.5.17) the head unit short of memory: the scenes' pools let go and a collection at once (every 2 s a look); and
     // while the app's screen is not open, a collection every minute (alloc-watch.js pressure / idle)

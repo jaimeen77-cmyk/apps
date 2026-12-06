@@ -170,8 +170,12 @@ function scaled(cv,s,ox){ox=ox||0;const X=x=>ox+x*s;return {art:(n,x,y,w,h,o)=>r
 // the left, the arrow and distance drawn as before in the rest (94 % of the size)
 const STEP_W=14,STEP_K=(W-STEP_W)/W;
 // (1.5.25) the Glow style (nav-glow.js) paints itself at the part's size
-function drawSized(state,w,h){if(state&&state.arrowStyle==='glow')return require('./nav-glow').drawSized(state,w,h,arrowColor(state),textColor(state));const s=(w||W)/W,cv=new Canvas(Math.max(1,Math.round(w||W)),Math.max(1,Math.round(h||H*s)));cv.clear([0,0,0,0]);
+function drawSized(state,w,h){if(state&&state.arrowStyle==='glow')return require('./nav-glow').drawSized(state,w,h,arrowColor(state),textColor(state));const s=(w||W)/W,cv=new Canvas(Math.max(1,Math.round(w||W)),Math.max(1,Math.round(h||H*s)));cv.clear([0,0,0,0]);return paintSized(cv,state,s);}
+function paintSized(cv,state,s){
  if(state&&state.visible&&state.steps){const G=require('./nav-glow');G.steps(scaled(cv,s),state.distanceText,G.rgb(arrowColor(state)),2);draw(state,scaled(cv,s*STEP_K,STEP_W*s));}
  else draw(state,scaled(cv,s));return cv;}
+// (1.5.64, the user's probe-4: nav-draw.js made 18.6 MB of canvases in 30 s, the app restarted as the car's Node apps
+// reached their shared 1000 MB) drawn on the render cache's own cleared picture of w x h; null for the Glow style
+function intoSized(cv,state,w,h){if(state&&state.arrowStyle==='glow')return null;return paintSized(cv,state,(w||W)/W);}
 const then={W:THEN_W,H:THEN_H,draw:drawThen,drawSized(state,w,h){const s=(w||THEN_W)/THEN_W,cv=new Canvas(Math.max(1,Math.round(w||THEN_W)),Math.max(1,Math.round(h||THEN_H*s)));cv.clear([0,0,0,0]);drawThen(state,scaled(cv,s));return cv;}};
-module.exports={draw,drawSized,then,W,H,highwayInfo,diagramKind,arrow};
+module.exports={draw,drawSized,intoSized,then,W,H,highwayInfo,diagramKind,arrow};
