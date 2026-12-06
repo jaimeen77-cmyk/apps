@@ -34,5 +34,9 @@ const step = (ms) => new Promise((r) => setTimeout(r, ms));
     assert.strictEqual(b.procs.length, 5);
     [m2, m10, disc, ex].forEach((v) => v.kill()); await step(100); assert.strictEqual(b.procs.length, 1, 'a process without readers ends');
     [main, acc, turn].forEach((v) => v.stdin.end()); await step(100); assert.strictEqual(b.procs.length, 0);
+    // (0.14.0, the user: 4, not 5) the any-instance look without the media player shares the first media instance's process
+    n = 0; const d2 = rd(['0x5531:65535:1:1:0x8001:f', '0xb034:65535:2:1:0x8999:f'], 'disc', 'extra'), u = ['0xb042:2:2:1:0x8001:f', '0xb042:10:2:1:0x8001:f', '0xb042:41:2:1:0x8001:f'].map((x, i) => rd([x], 'm' + i, 'extra')), mm = rd(['0xf139:1:2:1:0x8001'], 'main');
+    await step(300); assert.deepStrictEqual(b.list().map((p) => p.readers.join('+')), ['disc+m0', 'm1', 'm2', 'main']); assert.strictEqual(n, 4, '4 redline-someip');
+    [d2, mm].concat(u).forEach((v) => v.kill());
     await step(1500); console.log('someip-bus test: passed');
 })().catch((e) => { console.error(e); process.exit(1); });

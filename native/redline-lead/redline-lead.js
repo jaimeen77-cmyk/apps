@@ -43,6 +43,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), spawnRaw
 const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
+// (0.14.0, then the user: 4, not 5) the media player not looked for on any instance; its known instances started at once, so the any-instance look shares a process with one of them
 // 0.14.0 (the user: 18 down to 9 made the CPU and the memory better; only as many as asked?): the readers share redline-someip processes (bus.js): one for the main ones, more only for one service on two instances (the media player's)
 // (and, first made as 0.13.44, probe-4: the jumps in the other threads, 30-59 %, the app 20-40 MB bigger for a moment): each sample's thread count and busiest other thread; the app's V8 collections (gc minor/major, how many) as parts
 // 0.13.43 (probe-3: the car's signals 0.2 %, the CPU in 'the rest'): the app's JS thread apart from its other threads, in each sample
@@ -355,12 +356,17 @@ function startMultiFor(sid, inst, scanning) {
 }
 function syncProbe(on) {
     if (on) { probeAskedAt = Date.now(); if (probe.on) return; probe.reset(); probe.on = true; startProbeChild(); explore.reset(); if (exploreWanted) startExplore();
-        const any = probe.discoverSpecs();
+        // (0.14.0, the user: 4 redline-someip, not 5) the media player not looked for on any instance: its known instances
+        // (USB 2, CarPlay 10, Android Auto 41) started at once, the others kept for a rescan when the HMI's song changes
+        // elsewhere; so the any-instance look has no service of theirs and shares a process with one of them (bus.js)
+        const ms = probe.multiSpecs(), mSids = {}; ms.forEach((m) => { if (m.specs.length) mSids[m.specs[0].split(':')[0]] = true; });
+        const any = probe.discoverSpecs().filter((x) => !mSids[x.split(':')[0]]);
         if (any.length) { try { discChild = someip(any, 'discover', 'extra'); } catch (e) { discChild = null; }
             const c = discChild; if (c) { lines(c, () => discChild === c, (l) => { const sid = probe.discover(l), av = /^av (0x[0-9a-f]+) (\d+) 1$/.exec(l);
                 if (av && probe.on && Number(av[2]) !== 1) startMultiFor(av[1], Number(av[2]));
                 if (sid && probe.on) { log('probe: ' + sid + ' offered on instance ' + probe.inst[sid] + ', subscribed there'); const old = probeChild; probeChild = null; endChild(old); startProbeChild(); } });
                 c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
+        ms.forEach((m) => { if (m.specs.length) startMultiFor(m.specs[0].split(':')[0], m.inst); });
         return; }
     if (!probe.on) return;
     probeLast = memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text();
