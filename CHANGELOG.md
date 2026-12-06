@@ -2,6 +2,20 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.7.13 (less memory while unseen; no background photo)
+
+- **Nothing is drawn while the screen is not shown** (the user: it used a lot of memory). The app starts by itself and
+  watches Comfort every second for automatic Easy Access, but every Comfort status also drew the whole 1600 x 520
+  screen and sent it, unseen. Now the screen is drawn only while it is shown. The seat picture's layer is made the
+  first time the screen is drawn, not when the app starts. Measured with the Store runtime in demo mode: about 47 MB
+  while never opened (was 63-75 MB). Once the screen has been opened, it stays at about 68 MB until the app restarts
+  (the fonts and the picture stay loaded).
+- **The same screen is no longer drawn again every second**: the time of the last Comfort status was part of what
+  decides a redraw, so a status with nothing new drew the screen again. Only a change in what it shows draws it now.
+- **No background photo** (the user's choice): the BMW Coding photo (and its 120 KB of data) is gone; the screen is its
+  plain dark colour. The profile mark of the Korean edition stays.
+- Test: `seats-screen` (a hidden screen draws nothing and makes no seat layer; a new status time alone does not draw).
+
 ## MGU 모니터 1.1.11 · mgu-monitor-names 0.2.0
 
 - **Each app's CPU and memory read as root** (the user). The app-name helper (`mgu-monitor-names` 0.2.0) gets a second

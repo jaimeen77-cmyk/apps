@@ -34,12 +34,31 @@ net.createConnection = () => { connections++; throw new Error('Preview must neve
                 assert.equal(name, 'MAIN_GFX'); frames.push(cv);
             } },
     };
+    // 0.7.13: a screen that is not shown draws nothing (not even a Comfort status), makes no seat layer, and
+    // draws again only when what it shows changes (not the time of the status alone)
+    let visible = false;
+    ctx.ui.isVisible = () => visible;
+    const layersBefore = record.layerById.size;
+    const unseen = await start(ctx, { demo: true });
+    unseen.client.emit('state', unseen.client.state);
+    await unseen.render(true);
+    assert.equal(frames.length, 0, 'nothing is drawn while the screen is hidden');
+    assert.equal(record.layerById.size, layersBefore, 'no seat layer before the screen is shown');
+    visible = true;
+    await unseen.render();
+    assert.equal(frames.length, 1, 'drawn once shown');
+    unseen.client.at = Date.now() + 5000;
+    await unseen.render();
+    assert.equal(frames.length, 1, 'a new status time alone does not draw again');
+    await unseen.close();
+    frames.length = 0;
     const screen = await start(ctx, { demo: true });
     assert.equal(connections, 0);
     try {
         assert.ok(frames.length > 0, 'must draw without a Comfort service');
         assert.ok(frames[0].words().length > 100, 'frame must contain real graphics');
-        assert.ok(record.layerById.size >= 2, 'seat and backdrop layers must be present');
+        // 0.7.13: no background photo layer; the seat layer is made when the screen is first drawn
+        assert.ok(record.layerById.size >= 1, 'the seat layer must be present');
         for (const layer of record.layerById.values()) {
             const words = layer.words;
             for (let i = 0; i < words.length;) {

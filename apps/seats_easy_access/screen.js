@@ -8,7 +8,6 @@ const BG = require('./bg');
 const seat = require('./seat-image');
 const Runtime = require('./runtime');
 // the HMI's back arrow column (x 0..84 of the 1920 px screen): the photo starts right of it, where the menu does
-const HMI_LEFT = 84, TAB_BAR = 38;
 
 async function start(ctx, options) {
     const opts = options || {}, translate = translator(opts.language), pre = korean(opts.language), tr = (value) => translate(t(pre(value)));
@@ -18,9 +17,11 @@ async function start(ctx, options) {
     const easy = new EasyAccess(client, driver);
     // Native/Iterio renderers do not accept the upstream OP_IMAGE upload.
     // Cache the photo as gradient columns, as Storage does for its background.
-    const pixels = seat.pixels();
+    // 0.7.13: made the first time the screen is drawn, not at start (the app autostarts and mostly runs unseen).
     const seatWidth = 220, seatHeight = 330;
-    const seatLayer = makeLayer(seatWidth, seatHeight, (r) => {
+    let seatLayer = null;
+    const seatArt = () => seatLayer || (seatLayer = makeLayer(seatWidth, seatHeight, (r) => {
+        const pixels = seat.pixels();
         for (let x = 0; x < seatWidth; x += 1) {
             for (let top = 0; top < seatHeight; top += 60) {
                 const height = Math.min(60, seatHeight - top), stops = [];
@@ -35,7 +36,9 @@ async function start(ctx, options) {
                 if (stops.some((stop) => stop[1][3] > 0)) r.gradientRect(x, top, 1, height, stops);
             }
         }
-    });
+    }));
+    // 0.7.13: nothing is drawn while the screen is not shown (before, every Comfort status drew a frame unseen)
+    const shown = () => !ctx.ui.isVisible || !!ctx.ui.isVisible('MAIN');
     let axis = 'SLV', last = '', rendering = null, closed = false, page = 0;
     let jogTargets = [], touchJog = null, controllerJog = null;
     // the HMI bar buttons of the Logs tab (removed in 0.6.11) are still declared in app.json: kept hidden
@@ -108,7 +111,7 @@ async function start(ctx, options) {
     });
     if (ctx.hideButton) RETIRED.forEach((id) => ctx.hideButton(id));
     function render(force) {
-        if (closed) return Promise.resolve();
+        if (closed || !shown()) return Promise.resolve();
         if (rendering) return force ? rendering.then(() => render(true)) : rendering;
         const state = client.state, who = easy.selectedSeat;
         const m1On = auto.enabled(state), m1Toggle = auto.canToggle(state), m1Armed = auto.armed();
@@ -117,7 +120,9 @@ async function start(ctx, options) {
         const exitSaved = driver && !!driver.powerOffExit(state);
         const commonExit = who === 'passenger' || !driver || (!driver.exit && !m1Armed);
         const reserved = driver ? [driver.reserved(1), driver.reserved(2)] : [false, false];
-        const signature = JSON.stringify([state, client.at, who, easy.message, easy.pending, easy.foreground,
+        // 0.7.13: without client.at (the time of the last status): it changed every second, so the same
+        // screen was drawn again every second
+        const signature = JSON.stringify([state, who, easy.message, easy.pending, easy.foreground,
             easy.saveMemory, axis, page, m1On, m1Toggle, m1Armed, driverText, personalM1, exitSaved, commonExit, reserved]);
         if (!force && signature === last) return Promise.resolve();
         last = signature;
@@ -125,17 +130,12 @@ async function start(ctx, options) {
         const theme = Object.assign({}, ctx.theme(), { sel: '#e6404a' });
         const frame = () => G.frame(cv, theme, [tr('운전석'), tr('조수석')], page,
             demo ? [{ text: tr('PREVIEW'), color: '#f3bc56' }] : []);
-        // full-screen placement: the page's left edge lies under the HMI's back arrow column, so the photo
-        // starts where the menu does (the column's edge) and under the tab bar, not cut by the column
-        const place = cv.place, left = place && place.full ? Math.max(0, Math.ceil((HMI_LEFT - place.ox) / place.scale)) : 0;
-        BG.paint(cv, 1600, 520, left, TAB_BAR);
-        // Lighter veil than before so the BMW Coding photo shows, as on Cluster Redline's settings screen.
-        cv.fillRect(left, TAB_BAR, 1600 - left, 520 - TAB_BAR, [7, 11, 17, 105]);
+        // 0.7.13: no background photo (the user's choice), the plain dark colour only
         // profile mark (Korean edition) in the free space between the seat and the automatic Easy Access switch.
         const autoLabel = tr('자동 Easy Access') + (m1Armed ? ' · ' + tr('M1 우선') : '');
         const autoWidth = cv.textWidth ? cv.textWidth(autoLabel, 23, { literal: true }) : 230;
         BG.mark(cv, Math.min(1238, 1440 - autoWidth - 28), 100);
-        cv.blit(seatLayer, 650, 48);
+        cv.blit(seatArt(), 650, 48);
         const stationary = state ? (state.parked ? tr('정차') : tr('주행 중')) : tr('상태 없음');
         cv.fillRect(38, 62, 4, 25, '#e6404a');
         cv.text(tr(who === 'driver' ? '운전석' : '조수석') + ' · ' + stationary, 58, 83, 23, '#dbe2e9', { literal: true });
