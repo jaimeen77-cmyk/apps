@@ -108,6 +108,10 @@ class MemoryLog {
         const lag = n(mem.lag); if (lag !== null) this.lagMax = Math.max(this.lagMax || 0, lag);
         // (0.14.1, app 1.5.83) V8's memory outside its heap (the compiler's and the parser's zones; the highest of the
         // reports in each sample) and its compiled code
+        // (0.14.3, app 1.5.85) the functions V8 optimized again and again (opt-watch.js), and those optimized this sample
+        if (mem.opt && typeof mem.opt === 'object') { const O = mem.opt; this.opt = { fns: Number(O.fns) || 0, optimized: Number(O.optimized) || 0, polls: Number(O.polls) || 0, error: O.error ? String(O.error).slice(0, 80) : null,
+            top: Array.isArray(O.top) ? O.top.filter((x) => Array.isArray(x) && x.length >= 4).slice(0, 12).map((x) => [String(x[0]).slice(0, 60), Number(x[1]) || 0, Number(x[2]) || 0, x[3] ? 1 : 0]) : [] };
+            if (Array.isArray(O.fresh)) O.fresh.slice(0, 20).forEach((nm) => { const k = String(nm).slice(0, 60); (this.optFresh = this.optFresh || []); if (this.optFresh.length < 8 && this.optFresh.indexOf(k) < 0) this.optFresh.push(k); }); }
         if (Array.isArray(mem.v8m)) { const z = n(mem.v8m[0]), cd = n(mem.v8m[1]); if (z !== null) this.zoneMax = Math.max(this.zoneMax || 0, z); if (cd !== null) this.code = cd; if (typeof mem.v8m[2] === 'string') this.v8keep = mem.v8m[2].slice(0, 80); }
         // (0.13.10, app 1.5.15) the canvases the app made in the last 30 s, by whom, and its new-space cap
         if (mem.alloc && typeof mem.alloc === 'object' && typeof mem.alloc.bytes === 'number') {
@@ -150,6 +154,7 @@ class MemoryLog {
         if (this.threads && this.threads.list.length) { const m = this.threads.list.find((x) => x[0] === 'main (JS)'), o = this.threads.list.filter((x) => x[0] !== 'main (JS)').reduce((a, x) => a + x[1], 0); s.thr = [m ? Math.round(m[1]) : 0, Math.round(o), this.threads.count, this.threads.top ? this.threads.top[0] : null, this.threads.top ? Math.round(this.threads.top[1]) : null, this.threads.top ? this.threads.top[2] : null]; }
         if (now - (this.someipAt || -Infinity) >= 30000) { this.someipAt = now; try { this.someip = someipProcs(this.someip && this.someip.raw, now, this.readFile); } catch (e) { this.someip = null; } }
         s.lag = this.lagMax || 0; this.lagMax = 0;
+        if (this.optFresh && this.optFresh.length) { s.opt = this.optFresh; this.optFresh = []; }
         if (typeof this.zoneMax === 'number') { s.zone = this.zoneMax; this.zoneMax = null; } if (typeof this.code === 'number') s.code = this.code;
         // (0.13.36; probe-11: the minute of CPU by part was the QR page's own minute) each sample's parts, % of one core
         const prevAt = this.samples.length ? this.samples[this.samples.length - 1].at : null;
@@ -196,7 +201,7 @@ class MemoryLog {
         const line = (s) => t(s.at) + '  app rss ' + mb(s.app.rss) + ' MB (heap ' + mb(s.app.heap) + ', buffers ' + mb(s.app.ext) + ')' + (s.vm !== null ? ' · /proc ' + mb(s.vm) : '') +
             ' · helper ' + mb(s.helper) + ' · head unit free ' + mb(s.free) + ' MB' + cpuText(s);
         // (0.13.11) CPU: the app's (% of one core), the head unit's (all cores), the longest stop of the app's event loop
-        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' + (s.thr[2] ? ' (' + s.thr[2] + ' threads' + (s.thr[3] ? ', busiest ' + s.thr[3] + ' ' + s.thr[4] + '%' + (typeof s.thr[5] === 'number' ? ' started +' + s.thr[5] + ' s' : '') : '') + ')' : '') : '') + (typeof s.zone === 'number' ? ' · V8 compiler ' + (s.zone / 1048576).toFixed(1) + ' MB' + (typeof s.code === 'number' ? ' code ' + (s.code / 1048576).toFixed(1) + ' MB' : '') : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
+        function cpuText(s) { return (typeof s.cpu === 'number' ? ' · cpu app ' + s.cpu + '% head unit ' + s.sys + '%' : '') + (s.lag ? ' · stopped ' + (s.lag / 1000).toFixed(1) + ' s' : '') + (s.thr ? ' · threads: JS ' + s.thr[0] + '% others ' + s.thr[1] + '%' + (s.thr[2] ? ' (' + s.thr[2] + ' threads' + (s.thr[3] ? ', busiest ' + s.thr[3] + ' ' + s.thr[4] + '%' + (typeof s.thr[5] === 'number' ? ' started +' + s.thr[5] + ' s' : '') : '') + ')' : '') : '') + (s.opt ? ' · optimized: ' + s.opt.join(', ') : '') + (typeof s.zone === 'number' ? ' · V8 compiler ' + (s.zone / 1048576).toFixed(1) + ' MB' + (typeof s.code === 'number' ? ' code ' + (s.code / 1048576).toFixed(1) + ' MB' : '') : '') + (s.parts && s.parts.length ? ' · ' + s.parts.map((x) => x[0] + ' ' + x[1] + '%' + (typeof x[2] === 'number' ? ' (' + x[2] + '/s)' : '')).join(' ') : ''); }
         const out = ['## memory (the app reports every second, kept every 10 s for an hour; MB)'];
         if (!this.samples.length) { out.push('no report from the app yet (Cluster Redline 1.5.7 or later, QR log collection on)', ''); return out.join('\n') + '\n'; }
         out.push('now: ' + line(this.samples[this.samples.length - 1]) + (now - this.samples[this.samples.length - 1].at > 30000 ? '  (no report for ' + Math.round((now - this.samples[this.samples.length - 1].at) / 1000) + ' s: the app stopped?)' : ''));
@@ -220,6 +225,7 @@ class MemoryLog {
         if (this.work && this.work.length) { const W = this.work, cpu = W.reduce((a, w) => a + w.cpu, 0), span = Math.max(1, (W[W.length - 1].at - W[0].at) / 1000 + 1), parts = {};
             W.forEach((w) => Object.keys(w.parts).forEach((k) => { parts[k] = (parts[k] || 0) + w.parts[k]; }));
             const sub = (k) => k === 'paint' || k.indexOf('sig:') === 0 || k.indexOf('gc ') === 0, own = Object.keys(parts).reduce((a, k) => a + (sub(k) ? 0 : parts[k]), 0), pc = (v) => (v / span / 10).toFixed(1) + '%';
+            if (this.opt) out.push('functions V8 optimized again and again (app 1.5.85; ' + this.opt.fns + ' watched, ' + this.opt.optimized + ' optimized now, every 2 s since the probe log came on' + (this.opt.error ? '; ' + this.opt.error : '') + '): ' + (this.opt.top.length ? this.opt.top.map((x) => x[0] + ' ' + x[1] + 'x optimized, ' + x[2] + 'x lost' + (x[3] ? '' : ' (not now)')).join(' · ') : 'none yet'));
             if (typeof this.v8keep === 'string') out.push('V8 keeps its compiled code (app 1.5.84): ' + (this.v8keep ? 'no ' + this.v8keep.split(' ').join(', no ') : 'nothing set'));
             out.push('the app\'s CPU by part (' + Math.round(span) + ' s, % of one core): all ' + pc(cpu) + ' · ' + Object.keys(parts).filter((k) => k.indexOf('sig:') !== 0).sort((a, b) => parts[b] - parts[a]).map((k) => k + ' ' + pc(parts[k])).join(' · ') + ' · the rest (the kit, the signals\' native side, collections, threads; paint is part of frame, the gc parts are the JS thread stopped for V8 collections, inside the others) ' + pc(Math.max(0, cpu - own)));
             // (0.13.40, app 1.5.78) the car's signals by interface: their handlers' CPU and how many a second
