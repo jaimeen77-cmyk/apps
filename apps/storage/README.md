@@ -1,4 +1,4 @@
-# MGU Monitor 1.1.10 guide
+# MGU Monitor 1.1.11 guide
 
 [한국어](README.ko.md) · [Installation](../../docs/INSTALL.md) · [The apps](../../README.md)
 
@@ -105,6 +105,8 @@ The space each app under `/var/opt/public/oap` really takes, largest first. A `*
 
 An app cannot read other apps' folders or the app registry, so the helper exports **only UIDs, app IDs and names** to `/dev/shm/mgu-monitor-names/apps.json` (at install, then every minute). It changes no other app and no vehicle setting.
 An app whose name is not known yet shows as `App name pending` with its UID.
+
+From 1.1.11 (helper 0.2.0) the same helper also reads **each app's CPU and memory as root**: every 5 s it writes `/proc` as it is to `/dev/shm/mgu-monitor-names/procs.txt`, and the app works out each app's use from that file. Processes an app's own permissions cannot read now show too, and the CPU / Memory page says `All processes, read as root`. When the file is missing or more than 20 s old, the app reads `/proc` itself as before.
 
 ## Notes
 

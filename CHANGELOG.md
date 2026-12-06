@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## MGU 모니터 1.1.11 · mgu-monitor-names 0.2.0
+
+- **Each app's CPU and memory read as root** (the user). The app-name helper (`mgu-monitor-names` 0.2.0) gets a second
+  part: `mgu-monitor-usage.service` (root, `Nice=10`) runs `usage.sh` and every 5 s writes a snapshot of `/proc` to
+  `/dev/shm/mgu-monitor-names/procs.txt`: `/proc/stat`, `ls -ln /proc` (each process's owner uid) and every
+  `/proc/<pid>/stat`. It uses only `sh`, `cat` and `ls` (no awk), about 25 KB a time, and reads or changes nothing else.
+- MGU Monitor adds the processes up by app from that file, the same way as before (RSS from the stat's pages, the CPU
+  from the ticks between two snapshots), while the file is under 20 s old, root-owned and not writable by others; no
+  process is left unreadable. Otherwise it reads `/proc` itself as before. The CPU / Memory page's last line says
+  `All processes, read as root` while it does.
+- Tests: `storage-process` (the snapshot read and summed, a stale or writable one not taken, the collector's commands;
+  the denied-file check is skipped as root), `storage-names` (0.2.0).
+
 ## HUD Redline 1.5.88 · redline-lead 0.14.5
 
 - **What 1.5.64-1.5.75 slowed down for the CPU, taken back** (the user: the real causes were the outputs' tick (1.5.86),

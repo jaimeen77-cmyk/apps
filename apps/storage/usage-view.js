@@ -77,7 +77,7 @@ class UsageView {
         chart(top+chartHeight+16,selected?'App memory (RSS)':'Memory usage (RAM)',theme.cold||theme.accent2,memOf,memoryMax,trend.memoryDelta,selected?' MB':'%',trend.memoryRising);
         const coverage=last?last.coverage:{};
         const limited=coverage.error||coverage.denied||coverage.skipped;
-        cv.text(tr('Sampling period',{seconds:INTERVAL/1000})+' · '+(limited?tr('Partial access: {count} unreadable',{count:coverage.denied||coverage.skipped||'?' }):tr('Readable processes; RSS can share pages')),48,bottom-32,16,limited?theme.warn:theme.dim);
+        cv.text(tr('Sampling period',{seconds:INTERVAL/1000})+' · '+(limited?tr('Partial access: {count} unreadable',{count:coverage.denied||coverage.skipped||'?' }):coverage.root?tr('All processes, read as root; RSS can share pages'):tr('Readable processes; RSS can share pages')),48,bottom-32,16,limited?theme.warn:theme.dim);
         const status=usage.demo?tr('Demo data is not logged'):!usage.logging?tr('Usage logging off'):usage.logger.error?tr('Log error: {error}',{error:usage.logger.error}):tr('Usage log period',{seconds:INTERVAL/1000});
         cv.text(fit(cv,status,17,650,'label'),1552,bottom-32,17,usage.logger.error&&!usage.demo?theme.warn:theme.dim,{align:'right'});
         const note=trend.leakSuspected?tr('Memory keeps growing - possible leak; investigation needed'):tr('A usage increase alone does not prove a memory leak');
