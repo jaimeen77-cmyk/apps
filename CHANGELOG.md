@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.83
+
+- **Is it V8's compiler?** (probe-6: 4 redline-someip, 29 MB and 28 threads, was 10, 67 MB and 70; the CPU jumps
+  come about every 30 s, 30-45 % of a core on one thread beside the JS one, the app 20-40 MB bigger for a moment,
+  with no major collection at the same time): each 10 s sample of probe.txt (helper 0.14.1) adds V8's memory
+  outside its heap (the optimizing compiler's and the parser's working memory, the highest of the app's reports)
+  and its compiled code, and when the busiest thread started after the app (V8's helper threads start with it,
+  libuv's file and zlib pool at its first job). A compile in the background shows as a jump in the first.
+
 ## HUD Redline 1.5.82
 
 - **Which threads jump, and V8's collections** (probe-4: the JS thread steady at 18-25 %, the jumps all in the other

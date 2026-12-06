@@ -44,6 +44,7 @@ const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 // (0.14.0, then the user: 4, not 5) the media player not looked for on any instance; its known instances started at once, so the any-instance look shares a process with one of them
+// 0.14.1 (probe-6: jumps every ~30 s on one thread beside the JS one, no major collection with them): each sample's V8 compiler memory (the highest malloced) and code, and the busiest thread's start after the process's (V8's helpers at 0 s)
 // 0.14.0 (the user: 18 down to 9 made the CPU and the memory better; only as many as asked?): the readers share redline-someip processes (bus.js): one for the main ones, more only for one service on two instances (the media player's)
 // (and, first made as 0.13.44, probe-4: the jumps in the other threads, 30-59 %, the app 20-40 MB bigger for a moment): each sample's thread count and busiest other thread; the app's V8 collections (gc minor/major, how many) as parts
 // 0.13.43 (probe-3: the car's signals 0.2 %, the CPU in 'the rest'): the app's JS thread apart from its other threads, in each sample
@@ -70,7 +71,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.14.0', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.1', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
