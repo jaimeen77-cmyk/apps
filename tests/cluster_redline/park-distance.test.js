@@ -98,6 +98,11 @@ const probe=require(path.join(repo,'native/redline-lead/probe'));
 {const {MemoryLog,threadsOf}=require(path.join(repo,'native/redline-lead/memory'));const m=new MemoryLog();m.cgroups=false;m.kernel=false;
  for(let i=0;i<5;i++)m.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',20],['helper',5]]}},1e12+i*1000);
  assert(/CPU by part \(5 s, % of one core\): all 15\.0% · frame 2\.0% · helper 0\.5% · the rest \(the kit, the car's signals, collections, threads; paint is part of frame\) 12\.5%/.test(m.text(1e12+6000)));
+ /* (0.13.37) every redline-someip on the head unit, ours and any left behind */
+ {const {someipProcs}=require(path.join(repo,'native/redline-lead/memory'));assert(Array.isArray(someipProcs(null,0).list));
+  const m4=new MemoryLog();m4.cgroups=false;m4.kernel=false;m4.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7},4e12);m4.someip={raw:{},list:[{pid:5,ppid:process.pid,threads:6,rss:4194304,cpu:1,args:'0xb042:2'},{pid:9,ppid:1,threads:6,rss:4194304,cpu:0,args:'0xb042:3'}]};
+  const tx=m4.text(4e12+1000);assert(/redline-someip on the head unit \(every 30 s\): 2 · 1 of this helper, 1 of others or left behind · threads 12 · memory 8\.0 MB · cpu 1%/.test(tx),tx);assert(/pid 9 parent 1 · threads 6/.test(tx));
+  const L=require(path.join(repo,'native/redline-lead/redline-lead'));assert(L.kids instanceof Set,'children kept');}
  /* (0.13.36) each 10 s sample carries its own parts, % of one core */
  {const m2=new MemoryLog();m2.cgroups=false;m2.kernel=false;for(let i=0;i<=10;i++)m2.app({pid:process.pid,rss:1e8,heap:5e7,ext:1e7,work:{cpu:150,parts:[['frame',30],['menu',10]]}},2e12+i*1000);
   assert(/· frame 3% menu 1%$/m.test(m2.text(2e12+11000)),'sample parts');}

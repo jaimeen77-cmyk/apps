@@ -57,6 +57,16 @@ function threadsOf(pid, prev, now, readFile) {
     const hz = 100, list = dt ? Object.keys(by).map((k) => [k, Math.round(by[k] / hz / dt * 1000) / 10]).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
     return { raw, list, count: Object.keys(raw).length };
 }
+// 0.13.37 (the user's System Monitor: 16, then 17 redline-someip) every redline-someip on the head unit, from /proc: its
+// parent (the helper, or 1 for one left behind), its threads, its CPU since the last look (% of one core), its memory
+function someipProcs(prev, now, readFile) {
+    const rd = readFile || ((f) => fs.readFileSync(f, 'utf8')), raw = {}, list = [];
+    fs.readdirSync('/proc').forEach((pid) => { if (!/^\d+$/.test(pid)) return; try { const st = rd('/proc/' + pid + '/stat'); if (st.slice(st.indexOf('(') + 1, st.lastIndexOf(')')) !== 'redline-someip') return;
+        const f = st.slice(st.lastIndexOf(')') + 2).split(' '), t = Number(f[11]) + Number(f[12]), p = prev && prev[pid];
+        raw[pid] = { t, at: now }; let args = ''; try { args = rd('/proc/' + pid + '/cmdline').split('\0').slice(1, 3).join(' ').slice(0, 60); } catch (e) {}
+        list.push({ pid: Number(pid), ppid: Number(f[1]), threads: Number(f[17]), rss: Number(f[21]) * 4096, cpu: p && now > p.at ? Math.round((t - p.t) / ((now - p.at) / 1000)) : null, args }); } catch (e) {} });
+    return { raw, list: list.sort((a, b) => a.pid - b.pid) };
+}
 function cpuOf(pid, readFile) {
     const rd = readFile || ((f) => fs.readFileSync(f, 'utf8'));
     let app = null, total = null, idle = null, cores = 0;
@@ -128,6 +138,7 @@ class MemoryLog {
             this.cpuPrev = Object.assign({ pid }, c); }
         // (0.13.34) the app's CPU by thread (/proc/<pid>/task/*/stat: its JS thread, V8's and libuv's, the kit's native ones)
         if (pid) { try { this.threads = threadsOf(pid, this.threadPrev, now); this.threadPrev = this.threads.raw; } catch (e) { this.threads = null; } }
+        if (now - (this.someipAt || -Infinity) >= 30000) { this.someipAt = now; try { this.someip = someipProcs(this.someip && this.someip.raw, now, this.readFile); } catch (e) { this.someip = null; } }
         s.lag = this.lagMax || 0; this.lagMax = 0;
         // (0.13.36; probe-11: the minute of CPU by part was the QR page's own minute) each sample's parts, % of one core
         const prevAt = this.samples.length ? this.samples[this.samples.length - 1].at : null;
@@ -199,6 +210,8 @@ class MemoryLog {
             W.forEach((w) => Object.keys(w.parts).forEach((k) => { parts[k] = (parts[k] || 0) + w.parts[k]; }));
             const own = Object.keys(parts).reduce((a, k) => a + (k === 'paint' ? 0 : parts[k]), 0), pc = (v) => (v / span / 10).toFixed(1) + '%';
             out.push('the app\'s CPU by part (' + Math.round(span) + ' s, % of one core): all ' + pc(cpu) + ' · ' + Object.keys(parts).sort((a, b) => parts[b] - parts[a]).map((k) => k + ' ' + pc(parts[k])).join(' · ') + ' · the rest (the kit, the car\'s signals, collections, threads; paint is part of frame) ' + pc(Math.max(0, cpu - own))); }
+        if (this.someip) { const L = this.someip.list, me = process.pid; out.push('redline-someip on the head unit (every 30 s): ' + L.length + (L.length ? ' · ' + L.filter((x) => x.ppid === me).length + ' of this helper, ' + L.filter((x) => x.ppid !== me).length + ' of others or left behind · threads ' + L.reduce((a, x) => a + x.threads, 0) + ' · memory ' + mb(L.reduce((a, x) => a + x.rss, 0)) + ' MB · cpu ' + L.reduce((a, x) => a + (x.cpu || 0), 0) + '%' : ''));
+            L.forEach((x) => out.push('  pid ' + x.pid + ' parent ' + (x.ppid === me ? 'helper' : x.ppid) + ' · threads ' + x.threads + ' · ' + mb(x.rss) + ' MB' + (x.cpu !== null ? ' · cpu ' + x.cpu + '%' : '') + ' · ' + x.args)); }
         if (this.threads && this.threads.list.length) out.push('the app\'s CPU by thread (' + this.threads.count + ' threads, % of one core over 10 s): ' + this.threads.list.map((x) => x[0] + ' ' + x[1] + '%').join(' · '));
         if (this.profCpu) { const c = this.profCpu; out.push('the app\'s CPU by function (' + (c.ms ? Math.round(c.ms / 1000) + ' s' : '?') + ' at ' + t(c.at) + '; busy ' + c.busy + '% of that time):');
             c.top.forEach((x) => out.push('  ' + String(x[1]).padStart(5) + '%  ' + x[0])); }
@@ -258,4 +271,4 @@ function appLog(dir, sent, sentAt) {
     out.push('the last 25 lines:'); last.forEach((l) => out.push('  ' + String(l).slice(0, 300)));
     return out.join('\n') + '\n\n';
 }
-module.exports = { threadsOf, smapsSummary, MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };
+module.exports = { someipProcs, threadsOf, smapsSummary, MemoryLog, STEP_MS, KEEP, procKb, appLog, cgroupOf, cgroupProcs, appOf };

@@ -13,6 +13,10 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   the whole lane picture again and sent all its pixels. A line now moves on only when it has moved by more than a
   pixel at the car (5 cm, its angle 0.005); the car ahead by half a metre (a metre from 20 m, under a pixel there)
   and its closing speed by 2 km/h. A new line type or colour still shows at once.
+- **Every redline-someip on the head unit in probe.txt, none left behind** (the user's System Monitor: 16, then 17):
+  the helper (0.13.37) lists each one at the top of probe.txt, its parent (the helper, or another for one left
+  behind), threads, memory and CPU; it keeps all it starts, ends them when it exits (before, they got their signal
+  1 s after it had gone) and kills one that does not end on SIGTERM 3 s later.
 
 ## HUD Redline 1.5.74
 
