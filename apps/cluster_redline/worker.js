@@ -316,7 +316,7 @@ function start(ctx) {
             try { turnOverlay.tick(now, turnEdgeArgs.config, turnSignal.read(now), turnEdgeArgs.preview); } catch (x) {} armTurnEdge(); }, Math.max(1, e + 1));
     }
     function tick() {
-        const at = mono(), wt = process.hrtime();   // (1.5.73) its time measured (work-meter.js)
+        const at = mono(), wt = require('./work-meter').start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
         try {
             if (live && at - lastRendererCheck >= 1000) {
                 lastRendererCheck = at;

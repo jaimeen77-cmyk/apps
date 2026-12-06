@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.75
+
+- **The CPU by part in CPU time, with the repaints counted** (probe-12: 'frame' read 65 % of a core while the whole
+  app used 20 %, the head unit busy at 97 %: clock time counted the time the app waited for a free core). The parts
+  are now measured with the process's CPU time, and each repaint of the HUD (draw, difference, copy) is a part of its
+  own, counted, so probe.txt (helper 0.13.37) shows the repaints a second while driving.
+
 ## HUD Redline 1.5.74
 
 - **Which SOME/IP readers run, in probe.txt** (the user's System Monitor still showed 16 redline-someip with helper
