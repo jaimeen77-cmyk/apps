@@ -52,5 +52,17 @@ try{
  assert.strictEqual(PR.itemOf('00000000'),null);assert(/^not read/.test(PR.coverOf('/etc/passwd')));assert(/^not read/.test(PR.coverOf('/var/cache/projectedmodes/../../etc/passwd')));
  const p=new PR.Probe(d);p.start(1);p.line('ev 0xb042 0x8010 0000018f030000000c0000000200000008feffbd04b0a000000500000012000000020000000efeffbc29d0c4c18cb144b2e80000060000000e000000030000000a041a000000000000006c0700000030000000020000002cfeff0059004f00550020004e0045005600450052002000570041004c004b00200041004c004f004e00450000080000000e000000030000000a041d000000000000004b0c0000000e000000030000000a041e0000000000000001010000000400000001000000011200000004000000010000000411000000be00000002000000bafeff002f006d006e0074002f00730068006100720065002f0065006e0074002f0063006f0076006500720073002f00680075002f002f006d00730063005f005b007600690064003a0031003000380036005d005b006400690064003a00320038003800380036005d005b00730065007200690061006c003a00450033004300480047004600310039003000300030003000300030003300320031005d002f0037003700450042002d0032004500410032002f0032003000340000',1000,2);const t=p.text(2000);
  assert(!/item: |## cover pictures|song now|0xb042/.test(t),'0.13.23: no music in probe.txt');}
+// (helper 0.13.38) after a minute only the instances with a song keep their redline-someip; the rest come back when nothing plays
+{const L=require(path.join(repo,'native/redline-lead/redline-lead'));const str=(k,s)=>{const t=Buffer.concat([Buffer.from([0xfe,0xff]),Buffer.from(s,'utf16le').swap16(),Buffer.from([0,0])]),b=Buffer.alloc(4);b.writeUInt32BE(t.length);const v=Buffer.concat([b,t]),h=Buffer.alloc(9);h[0]=k;h.writeUInt32BE(v.length,1);h.writeUInt32BE(2,5);return Buffer.concat([h,v]);};
+ const item=(o)=>{const body=Buffer.concat([str(3,o.title),str(5,o.artist)]),l=Buffer.alloc(4);l.writeUInt32BE(body.length);return Buffer.concat([l,body]).toString('hex');};
+ const ended=[];const kid=(inst)=>({inst,sid:'0xb042',stdin:{end(){ended.push(inst);}},kill(){}});L.probe.on=true;
+ const M=L.multiChildren();[2,3,41].forEach(i=>M.push(kid(i)));L.multiState.scanAt=1e6;
+ L.probe.values['currentItemMetadata@41']={n:1,hex:item({title:'River Flows in You',artist:'이루마'}),at:1};L.probe.values['playerState@41']={n:1,hex:'01',at:1};
+ L.multiTick(1e6+59000);assert.strictEqual(M.length,3,'not before a minute');
+ L.multiTick(1e6+60000);assert.deepStrictEqual(M.map(c=>c.inst),[41],'only the one with a song');assert.deepStrictEqual(ended.sort(),[2,3]);assert(L.multiState.pruned.has('0xb042/2'));
+ L.startMultiFor('0xb042',2);assert.strictEqual(M.length,1,'a pruned one not started again by its av line');
+ L.multiTick(1e6+70000);assert.strictEqual(L.multiState.pruned.size,2,'still playing: stays so');
+ L.probe.values['playerState@41'].hex='02';L.multiTick(1e6+80000);assert.strictEqual(L.multiState.pruned.size,2,'paused under 20 s');
+ L.multiTick(1e6+91000);assert.strictEqual(L.multiState.pruned.size,0,'20 s without a song playing: listened to again');L.probe.on=false;}
 }finally{fs.rmSync(d,{recursive:true,force:true});}
 console.log('PASS: music value check: what is playing read as root (the media player on each source), each change with its text in probe.txt');

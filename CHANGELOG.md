@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.76
+
+- **Fewer redline-someip with the music on** (the user's probe: 17 redline-someip, all the helper's, none left
+  behind; 10 of them for the media player's instances 2-41, all offered by the car, 67 MB and 70 threads): the helper
+  (0.13.38) listens to the instances for a minute, then keeps only those with a song; the others end and are listened
+  to again when nothing plays for 20 s (another source, or paused), at most once every 5 minutes.
+
 ## HUD Redline 1.5.75
 
 - **The CPU by part in CPU time, with the repaints counted** (probe-12: 'frame' read 65 % of a core while the whole
