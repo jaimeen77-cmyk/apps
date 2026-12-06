@@ -81,7 +81,7 @@ Object.assign(defaults,{hudWeather:'off',hudWeatherOffsetX:0,hudWeatherOffsetY:0
 // (1.5.62, the user: "the AR navigation's place and size adjustable; too big by default") the AR navigation layout's
 // arrow (and the dong name over it): 300 x 200 at 100 %, at the bottom middle of the HUD (its bottom kept when scaled)
 // (1.5.64, the user: "the dong name's size and place too") the dong name its own part over the arrow: 260 x 40 at 100 %
-const AR_PARTS=[{key:'ArNav',label:'AR navigation',prefix:'hudArNav',scale:'hudArNavScale',w:300,h:200},{key:'ArPlace',label:'AR dong name',prefix:'hudArPlace',scale:'hudArPlaceScale',w:260,h:40}];
+const AR_PARTS=[{key:'ArNav',label:'AR navigation',prefix:'hudArNav',scale:'hudArNavScale',w:300,h:200},{key:'ArPlace',label:'AR text (dong name)',prefix:'hudArPlace',scale:'hudArPlaceScale',w:260,h:40}];
 // the dong name just over the arrow as drawn (not following the arrow's own up / down; the whole layout's followed)
 function arPlaceRect(cfg){const W0=arWhole(cfg),s=(cfg.hudArPlaceScale||100)/100*W0.g,w=Math.round(260*s),h=Math.round(40*s),top=arNavRect(cfg).y-(cfg.hudArNavOffsetY||0)-4;return grown(cfg,'hudArPlace',{x:Math.round((800-w)/2+(cfg.hudArPlaceOffsetX||0)+W0.ox),y:Math.round(top-h+(cfg.hudArPlaceOffsetY||0)),w,h});}
 Object.assign(defaults,{hudArPlaceOffsetX:0,hudArPlaceOffsetY:0,hudArPlaceScale:100,hudArPlaceHidden:false});

@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.67
+
+- **Less CPU reading the helper** (probe-6: 7.8 % of the app's CPU). Lead-car helper 0.13.29 sends the QR log's and
+  ar.log's status, the big parts of its message, once a second instead of ten times; the messages between carry
+  `keep: 1` and the app keeps the last ones.
+- **The app keeps its own small log again** (the user; probe-6: the restarts left no reason, the kit's log being a
+  folder). `<data>/redline-events.log` (at most 64 KB, then `.1`) gets the app's start, a blocked event loop (1.5 s or
+  more), a signal and its exit, each with its memory; probe.txt reads it. An app closed from outside leaves no exit line.
+- **The AR layout's own Position / size page lists the arrow and the text** (the user: "no button for the text").
+  Beside the whole layout and the M mark it has AR navigation and AR text (dong name), each moved and sized there.
+- **The AR arrow's streaks every 0.3 s** (the user; 0.2 s in 1.5.66).
+- **A HUD feature at the HUD's edge grows inwards** (the user: "the text's size still does not change"). On the AR
+  layout the guidance's text and arrow sit at the HUD's right edge, so their size buttons were refused ("it would go
+  outside the HUD"); the part is now moved in as far as it would stick out.
+
 ## HUD Redline 1.5.66
 
 - **The AR arrow's streaks move every 0.2 s** (the user; it was 0.1 s). Half the arrow redraws and HUD frames while

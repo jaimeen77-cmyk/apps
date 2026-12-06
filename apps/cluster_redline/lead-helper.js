@@ -24,7 +24,8 @@ class LeadHelper {
         s.on('data', (d) => {
             if (this.sock !== s) return; this.state = 'connected'; this.buf += d;
             let i; while ((i = this.buf.indexOf('\n')) >= 0) { const l = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1); let m = null; try { m = JSON.parse(l); } catch (e) {} if (m && m.t === 'wheel' && typeof m.hex === 'string') { this.wheel = { hex: m.hex.slice(0, 16), at: m.at }; continue; }   // (1.5.64, helper 0.13.28)
-                if (m && m.t === 'lead') { this.last = m; this.lastAt = this.clock(); this.lines++; try { this.onMessage(m, this.lastAt); } catch (e) {} } }
+                if (m && m.t === 'lead') { if (m.keep && this.last) { m.probe = this.last.probe; m.ar = this.last.ar; }   /* (helper 0.13.29) their status once a second */
+                    this.last = m; this.lastAt = this.clock(); this.lines++; try { this.onMessage(m, this.lastAt); } catch (e) {} } }
             if (this.buf.length > 65536) this.buf = '';
         });
         const gone = () => { if (this.sock !== s) return; this.sock = null; this.state = this.lines ? 'lost' : 'absent'; this.retryAt = this.clock() + RETRY_MS; };
