@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.77
+
+- **The media player's readers stay let go** (the user: still 17 redline-someip with 1.5.76): with nothing seen
+  playing, the helper (0.13.39) let the instances without a song go and started them again the next second. Now not
+  for 5 minutes after. probe.txt's redline-someip line shows the helper's version and its media player readers (on
+  which instances, which have a song, playing or not, how many let go).
+
 ## HUD Redline 1.5.76
 
 - **Fewer redline-someip with the music on** (the user's probe: 17 redline-someip, all the helper's, none left

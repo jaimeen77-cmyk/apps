@@ -63,6 +63,8 @@ try{
  L.startMultiFor('0xb042',2);assert.strictEqual(M.length,1,'a pruned one not started again by its av line');
  L.multiTick(1e6+70000);assert.strictEqual(L.multiState.pruned.size,2,'still playing: stays so');
  L.probe.values['playerState@41'].hex='02';L.multiTick(1e6+80000);assert.strictEqual(L.multiState.pruned.size,2,'paused under 20 s');
- L.multiTick(1e6+91000);assert.strictEqual(L.multiState.pruned.size,0,'20 s without a song playing: listened to again');L.probe.on=false;}
+ L.multiTick(1e6+91000);assert.strictEqual(L.multiState.pruned.size,2,'0.13.39: not within 5 min of the prune');
+ assert(/helper 0\.13\.\d+ · media player readers 1 on 41 · with a song 41 · playing no · let go 2/.test(L.memory.extra()),L.memory.extra());
+ L.multiTick(1e6+60000+300000);assert.strictEqual(L.multiState.pruned.size,0,'5 min after it, nothing playing: listened to again');L.probe.on=false;}
 }finally{fs.rmSync(d,{recursive:true,force:true});}
 console.log('PASS: music value check: what is playing read as root (the media player on each source), each change with its text in probe.txt');
