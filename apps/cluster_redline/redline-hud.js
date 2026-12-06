@@ -9,8 +9,8 @@ let drawing=null;const kit=()=>drawing||(drawing={DRAW:require('./rl-hud-draw'),
 const {shiftSpec}=require('./shift-alert'),{auxConfig}=require('./display-config'),{gauges}=require('./units'),{language}=require('./strings');
 // The Redline app's layouts (Minimal and Split wings not offered: Standard with parts hidden covers them),
 // then Cluster Redline's own six (rl-hud-x.js, a taller 400x176 image).
-const STYLES=['standard','digital','vfd','vector','arc','ramp','dial','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','aux','car','eco','fuel','music'],TALL=['eco','fuel','music','compass','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','car','mypic','aux'];
-const NAMES={music:'Music',fuel:'Fuel economy gauge',eco:'Pedal gauge',aux:'Readouts only',compass:'Compass',vu:'Retro VU meters',navfocus:'Navigation focus',gg:'G-G trail',calm:'Calm clock',car:'Animation',mypic:'Animation',standard:'Standard',minimal:'Minimal',wings:'Split wings',digital:'80s digital dash',vfd:'VFD glow',vector:'Vector arcade',arc:'Arc (F80 M3/M4)',ramp:'Ramp (G80 M3/M4)',dial:'Dial (E60 M5)',shift:'M shift lights',logger:'Data logger',needle:'Analog needle',rings:'G-force + RPM rings',ribbon:'Mode ribbon',hexagon:'Hexagon',sportdial:'Sport dial',classic:'Classic dial',luxury:'Luxury arc',sporthud:'Sport HUD',tyres:'Tyres & trip'};
+const STYLES=['standard','digital','vfd','vector','arc','ramp','dial','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','aux','car','eco','fuel','music','arnav'],TALL=['arnav','eco','fuel','music','compass','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','car','mypic','aux'];
+const NAMES={arnav:'AR navigation',music:'Music',fuel:'Fuel economy gauge',eco:'Pedal gauge',aux:'Readouts only',compass:'Compass',vu:'Retro VU meters',navfocus:'Navigation focus',gg:'G-G trail',calm:'Calm clock',car:'Animation',mypic:'Animation',standard:'Standard',minimal:'Minimal',wings:'Split wings',digital:'80s digital dash',vfd:'VFD glow',vector:'Vector arcade',arc:'Arc (F80 M3/M4)',ramp:'Ramp (G80 M3/M4)',dial:'Dial (E60 M5)',shift:'M shift lights',logger:'Data logger',needle:'Analog needle',rings:'G-force + RPM rings',ribbon:'Mode ribbon',hexagon:'Hexagon',sportdial:'Sport dial',classic:'Classic dial',luxury:'Luxury arc',sporthud:'Sport HUD',tyres:'Tyres & trip'};
 // Layouts made for the cluster only (too detailed for the HUD's glass): not offered on the HUD.
 // Layouts that draw the auxiliary items as bar gauges in gauge mode (the others show them as text).
 const GAUGE_LAYOUTS=['standard','digital','vfd','vector','ramp','shift','logger','ribbon','hexagon','classic','sporthud','sportdial','tyres','car','aux'];
@@ -18,7 +18,7 @@ const GAUGE_LAYOUTS=['standard','digital','vfd','vector','ramp','shift','logger'
 const VERTICAL_GAUGES=['hexagon','classic'];
 // (1.4.54, Korean edition) Animation (the M3, your GIFs) is not offered on the HUD: moving pictures in the driver's view while
 // driving fall foul of Korea's rule against showing video while driving (the user); it stays on the cluster. English: as before.
-const CLUSTER_ONLY=['sportdial','vu','navfocus'],HUD_ONLY=['sporthud','eco','fuel','music'],hudAnimation=cfg=>!!(cfg&&cfg.hudAnimation==='on');   // (1.5.59) both editions;   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
+const CLUSTER_ONLY=['sportdial','vu','navfocus'],HUD_ONLY=['sporthud','eco','fuel','music','arnav'],hudAnimation=cfg=>!!(cfg&&cfg.hudAnimation==='on');   // (1.5.59) both editions;   // (1.5.0) Korean: Hidden settings -> HUD Animation layout
 // (1.5.10, the user) Hidden settings -> Animation layout covers the cluster too: off, neither offers it (Korean edition)
 // (1.5.26, the user) layouts taken out: on the HUD VFD glow, Vector arcade, Luxury arc; on the cluster those and Retro VU
 // meters, Navigation focus, G-G trail. A saved one falls back to the app's own face (display-config).
@@ -136,7 +136,7 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
  shift:{y:17,scale:86,read:140},logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
   gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
- luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:96},car:{y:18,scale:86},eco:{y:18,scale:104},fuel:{y:18,scale:86},music:{y:18,scale:100}};   // gauge mode: one tall box each side
+ luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:96},car:{y:18,scale:86},eco:{y:18,scale:104},fuel:{y:18,scale:86},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
 const CLUSTER_BASE={tyres:{scale:150,size:{RlCar:110}}};
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}
@@ -172,7 +172,8 @@ const ELEMENTS={
  aux:['gauge','gear','readA','readB','readC','readD','mark'],   // (Readouts only, 1.3.107)
  eco:['gauge','gear','readA','readB','readC','readD','mark'],
  fuel:['gauge','gear','readA','readB','readC','readD','mark'],   // (1.5.46 Fuel economy gauge: the live km/L bar, the trip average Ø and the live number; the gear its own element)   // (Pedal gauge: the accelerator bar and the recuperation segment; the gear its own element)
- music:['gauge','gear','mark'],   // (1.5.53 Music: the cover, the title, the artist and the source; the gear its own element)
+ music:['gauge','gear','mark'],
+ arnav:['mark'],   // (1.5.62, the user: no speed, no gear; 1.5.60: no rpm bar, the stock navigation as it is) the arrow is ar-nav.js   // (1.5.53 Music: the cover, the title, the artist and the source; the gear its own element)
  mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};   // (My picture: the Car layout with your own GIFs)
 const PART={compass:'RlCompass',heading:'RlHeading',nav:'RlNav',clock:'RlClock',speed:'RlSpeed',carpic:'RlCarPic',gear:'RlGear',mode:'RlMode',alert:'RlAlert',rpm:'RlRpm',gauge:'RlGauge',read:'RlRead',readA:'RlReadA',readB:'RlReadB',readC:'RlReadC',readD:'RlReadD',gmeter:'RlGMeter',gnow:'RlGNow',temp:'RlTemp',car:'RlCar',mark:'RlMark'};
 const PART_NAMES=Object.keys(PART).map(k=>PART[k]);

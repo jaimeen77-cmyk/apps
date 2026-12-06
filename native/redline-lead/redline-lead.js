@@ -41,7 +41,16 @@ const net = require('net'), fs = require('fs'), path = require('path'), { spawn 
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 const BIN = process.env.REDLINE_SOMEIP || path.join(__dirname, 'redline-someip');
 // 0.5.0: the app's nav-probe.log for a phone (share.js), while the app asks for it (0.4.0's scene clips are gone)
-const VERSION = '0.13.32', { Share } = require('./share'), { Probe } = require('./probe');
+// 0.13.24 (app 1.5.60, the user): ar.log, the AR turn check's values written as root (ar-log.js), on the QR log page
+// 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written)
+// 0.13.33: the same as 0.13.31, back with app 1.5.72 (after the 1.5.71 rollback)
+// 0.13.31: the economy gauges' group subscribes only the four fields the gauges read (probe.js wanted; app 1.5.70)
+// 0.13.30: the probe subscribes only the fields of the app's features on (probeNeed); probe.txt only the app's CPU and memory, when the probe log is on (probeLog) (app 1.5.69)
+// 0.13.29: the QR log's and ar.log's status once a second, keep: 1 between (app 1.5.67)
+// 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
+// 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
+// 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
+const VERSION = '0.13.33', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -184,6 +193,20 @@ function onLine(l) {
     }
     schedule();
 }
+// 0.13.26 (app 1.5.62, the user: "the dong name with no guidance"; ar.log 2026-12-05): currentLocation holds the address
+// as strings, each [u32 length][EF BB BF + UTF-8]: 서울특별시 / 성동구 / 대한민국 / 금호동2가 / KOR / 서울특별시 (no road name).
+/** The address strings in order, and the dong (the first ending 동 / 가 / 읍 / 면 / 리, the country left out), or null. */
+function placeOf(b) {
+    const list = [];
+    for (let i = 4; i + 3 <= b.length; i++) {
+        if (b[i] !== 0xef || b[i + 1] !== 0xbb || b[i + 2] !== 0xbf) continue;
+        const n = b.readUInt32BE(i - 4); if (n < 4 || n > 200 || i + n > b.length) continue;
+        const t = b.slice(i + 3, i + n).toString('utf8').replace(/\u0000+$/, '').trim(); if (t) list.push(t); i += n - 1;
+    }
+    if (!list.length) return null;
+    const dong = list.find((t) => /[\uac00-\ud7a3][0-9]*[동가읍면리]$/.test(t) && !/국$/.test(t)) || null;
+    return { dong, list: list.slice(0, 8) };
+}
 function onPosLine(l) {
     const p = l.split(' '), P = state.position;
     if (p[0] === 'ok') { P.child = 'registered'; return; }
@@ -193,7 +216,7 @@ function onPosLine(l) {
     let b; try { b = Buffer.from(p[3], 'hex'); } catch (e) { return; }
     P.rx++; const w = decodeWgs(b), at = Date.now();
     const v = w ? { lat: w.lat, lon: w.lon, valid: w.valid, off: w.off, endian: w.endian, len: b.length, at } : { lat: null, lon: null, valid: false, len: b.length, at };
-    if (p[2] === '0x8001') P.map = v; else if (p[2] === '0x8004') { v.fix = b[0] <= 3 ? b[0] : null; P.raw = v; }
+    if (p[2] === '0x8001') { P.map = v; const pl = placeOf(b); if (pl) P.place = Object.assign({ at }, pl); } else if (p[2] === '0x8004') { v.fix = b[0] <= 3 ? b[0] : null; P.raw = v; }
     schedule();
 }
 function startPos() {
@@ -204,7 +227,7 @@ function startPos() {
     c.on('error', () => { state.position.child = 'error'; });
     c.on('exit', () => { if (posChild === c) { posChild = null; state.position.child = 'off'; } });
 }
-function stopPos() { const c = posChild; posChild = null; state.position.child = 'off'; state.position.map = null; state.position.raw = null; state.position.rx = 0; state.position.avail = null;
+function stopPos() { const c = posChild; posChild = null; state.position.child = 'off'; state.position.map = null; state.position.raw = null; state.position.place = null; state.position.rx = 0; state.position.avail = null;
     if (!c) return; try { c.stdin.end(); } catch (e) {} setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
 // 0.7.0: the ACC display, a third redline-someip of the same kind as the position's, only while the app asks
 let accChild = null, accBuf = '', accAskedAt = 0;
@@ -283,6 +306,38 @@ function syncProbe(on) {
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
     const m = multiChildren; multiChildren = []; m.forEach(endChild);
 }
+// 0.13.24: the AR log (ar-log.js), one more redline-someip while the app's AR turn check asks ({ar: {...}}, every
+// second; 5 s without it ends it), a line of ar.log a second in the app's (checked) data folder
+const arLog = new (require('./ar-log').ArLog)(process.env.REDLINE_OAP_ROOT);
+let arChild = null;
+function syncAr(ar, c) {
+    const now = Date.now();
+    if (ar) {
+        const dir = require('./share').folderOf(c);
+        if (!arLog.ask(ar, dir, now)) return;
+        let list = []; try { list = arLog.start(); } catch (e) { arLog.child = 'error'; return; }
+        if (!list.length) { arLog.child = 'none'; return; }
+        try { arChild = spawn(BIN, list, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { arLog.child = 'error'; return; }
+        const k = arChild; arLog.child = 'starting';
+        lines(k, () => arChild === k, (l) => { arLog.line(l, Date.now()); if (/^ev 0x7532 /.test(l)) sendWheel(); });
+        k.on('error', () => { arLog.child = 'error'; }); k.on('exit', () => { if (arChild === k) { arChild = null; arLog.child = 'exited'; } });
+        log('ar log started: ' + list.join(' '));
+        return;
+    }
+    if (!arLog.on) return;
+    const k = arChild; arChild = null; arLog.reset(); endChild(k);
+}
+// 0.13.28 (app 1.5.64, the user's probe-4: the app's lead-helper.js at 6.5 % CPU parsing the whole message up to 10
+// times a second): the wheel alone in a small line {t: 'wheel', hex, at}, when it moved 1 ° (23 steps) or more, at most
+// every 80 ms (and at least once a second)
+let wheelSent = { raw: null, at: 0 };
+function sendWheel() {
+    const w = arLog.wheel(), now = Date.now(); if (!w || !clients.size || now - wheelSent.at < 80) return;
+    const raw = parseInt(w.hex.slice(4, 6), 16) | (parseInt(w.hex.slice(6, 8), 16) << 8);
+    if (wheelSent.raw !== null && Math.abs(raw - wheelSent.raw) < 23 && now - wheelSent.at < 1000) return;
+    wheelSent = { raw, at: now }; const m = JSON.stringify({ t: 'wheel', hex: w.hex, at: w.at }) + '\n';
+    clients.forEach((s) => { try { s.write(m); } catch (e) {} });
+}
 // probe.txt for the QR page: the running probe's, else the last one's
 // 0.13.14: economy.log on the QR log page (share.js; app 1.5.41)
 // 0.13.15: the wipers (Wiper.wiper, its wipes counted) and the trip computer's bcDataAll read by the probe (probe.js; app 1.5.42)
@@ -323,10 +378,14 @@ function mainText(now) {
         'position (cameras, light list, compass)  ' + (P && P.on ? P.child + ' · received ' + (P.rx || 0) : 'not asked'),
         'ACC display  ' + (A.on ? A.child + ' · offered ' + (A.avail === null ? '?' : A.avail ? 'yes' : 'NO') + ' · received ' + A.rx + (A.value ? ' · on ' + A.value.on : '') : 'not asked'),
         'parking radar  ' + (D.on ? D.child + ' · received ' + D.rx + ' · ' + age(D.at) : 'not asked (Parking radar off)'),
-        'turn signal Indicators  ' + (T.on ? T.child + ' · received ' + T.rx + (T.hex ? ' · ' + T.hex : '') : 'not asked'), ''];
+        'turn signal Indicators  ' + (T.on ? T.child + ' · received ' + T.rx + (T.hex ? ' · ' + T.hex : '') : 'not asked'),
+        // 0.13.25: the AR log (ar-log.js) as it is now
+        'AR log (ar.log)  ' + (arLog.on ? arLog.child + ' · lines ' + arLog.lines + (arLog.error ? ' · ' + arLog.error : '') + ' · ' + (arLog.dir ? 'folder ok' : 'no folder') + ' · subscribed ' + arLog.list.map((s) => s.field + (arLog.values[s.field] ? ' ' + arLog.values[s.field].n : ' 0')).join(', ') + (arLog.missing.length ? ' · not: ' + arLog.missing.join('; ') : '') : 'not asked (AR turn check off)'), ''];
     return out.join('\n') + '\n';
 }
-share.probeText = () => (probe.on ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text() : probeLast);
+// 0.13.30 (the user: the probe log only the app's CPU and memory, switched on the QR page): nothing else in probe.txt
+let probeLogOn = false;
+share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) : '# probe log off (QR page: Probe log)\n');
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 let turnChild = null, turnAskedAt = 0;
@@ -387,7 +446,10 @@ function startChild() {
     log('redline-someip started');
 }
 function stopChild() { if (!child) return; try { child.stdin.end(); } catch (e) {} const c = child; setTimeout(() => { try { c.kill('SIGTERM'); } catch (e) {} }, 1000); }
-function message() { return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: probe.on ? probe.status() : undefined }) + '\n'; }
+// (0.13.29, probe-6: reading these messages took 7.8 % of the app's CPU) the QR log's and ar.log's status, the big
+// parts, once a second; the messages between say keep: 1 (the app keeps the last ones)
+const SLOW_MS = 1000; let slowAt = 0;
+function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow ? (probe.on ? probe.status() : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, keep: slow ? undefined : 1 }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
@@ -395,7 +457,11 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.acc === 'boolean') syncAcc(c.acc);
     if (typeof c.pdc === 'boolean') syncPdc(c.pdc);
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
+    // 0.13.30 (app 1.5.69): the fields of only the features the app has on; changed while on: subscribed again
+    if (Array.isArray(c.probeNeed)) { const need = c.probeNeed.filter((x) => typeof x === 'string').sort(); if (String(need) !== String(probe.need || '')) { probe.need = need; if (probe.on) { syncProbe(false); } } }
+    if (typeof c.probeLog === 'boolean') probeLogOn = c.probeLog;
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
+    if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);
     // 0.13.22: the cover picture the app has (probe.js music: sent again only for a new one)
     if (typeof c.coverSeq === 'number') probe.coverWant = c.coverSeq;
     if (typeof c.explore === 'boolean' && c.explore !== exploreWanted) { exploreWanted = c.explore;
@@ -409,14 +475,16 @@ function serve() {
     try { fs.mkdirSync(DIR); } catch (e) {}   // (systemd's RuntimeDirectory makes it; Node 8 has no recursive)
     try { fs.unlinkSync(SOCK); } catch (e) {}
     const server = net.createServer((s) => {
-        clients.add(s); if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; } startChild(); s.write(message());
+        clients.add(s); if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; } startChild(); s.write(message(true));
         let cb = ''; s.on('error', () => {}); s.on('data', (d) => { cb += d; let i; while ((i = cb.indexOf('\n')) >= 0) { const l = cb.slice(0, i); cb = cb.slice(i + 1); command(l); } if (cb.length > 65536) cb = ''; });
         s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); } }, IDLE_STOP_MS); });
     });
     server.listen(SOCK, () => { try { fs.chmodSync(SOCK, 0o666); } catch (e) {} log('listening ' + SOCK); });
+    // 0.13.24: a line of ar.log a second while the app asks, and the log stopped 5 s after it no longer does
+    setInterval(() => { const now = Date.now(); if (!arLog.on) return; if (!arLog.wanted(now)) syncAr(null); else arLog.write(now); }, 1000);
     setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

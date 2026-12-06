@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.72
+
+- **1.5.70 back** (the user: the missing route guidance was the Atlan navigation's own problem, not the app). The app,
+  the lead-car helper (0.13.33, the same as 0.13.31), their tests and the store runtime are those of 1.5.70 again: the
+  AR navigation layout, the gauges' and AR layout's CPU changes, the probe log switch and the app's events log.
+
 ## HUD Redline 1.5.71
 
 - **Back to the app as it was before the AR navigation work** (the user: the route guidance no longer showed after
