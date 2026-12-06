@@ -43,7 +43,7 @@ const net = require('net'), fs = require('fs'), path = require('path'), spawnRaw
 const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
-// 0.13.42 (the user: 8 with USB and Android Auto alike): only the known song instances (USB 2, Android Auto 41) from the start; others only when the HMI's song changes elsewhere
+// 0.13.42 (the user: 8 with USB and Android Auto alike): only the known song instances (USB 2, CarPlay 10, Android Auto 41) from the start; others only when the HMI's song changes elsewhere
 // 0.13.41 (probe: 'playing no' with the music on): the media player listened to again when the HMI's song changes elsewhere, not every 5 minutes
 // 0.13.40 (app 1.5.78): probe.txt shows the car's signals' handlers (CPU, a second), by interface
 // 0.13.39 (the user: still 17): not listened to again right after a prune; the helper and its media player readers at the top of probe.txt
@@ -314,9 +314,9 @@ const multiState = { scanAt: null, pruned: new Set(), offered: [], playAt: 0, re
 // once a playing state was ever seen
 const HMI_WAIT_MS = 5000, MULTI_HMI_MS = 60000;
 // (0.13.42, the user: 8 with USB and with Android Auto alike, so why all ten?) only the instances known to carry a song
-// are listened to from the start: USB on 2, Android Auto on 41 (the user's probe of 0.13.21); the others only when the
+// are listened to from the start: USB on 2, CarPlay on 10, Android Auto on 41 (the user's probe of 0.13.21; CarPlay asked by the user); the others only when the
 // HMI's song changes elsewhere (Bluetooth, ...), and one found with a song then is kept from then on
-const MULTI_KNOWN = [2, 41];
+const MULTI_KNOWN = [2, 10, 41];   // (the user: CarPlay too, on 10)
 const multiKnown = new Set(MULTI_KNOWN);
 function multiSong(inst) { const P = require('./probe'), v = probe.values['currentItemMetadata@' + inst], it = v && P.itemOf(v.hex); return !!(it && (it.title || it.artist) && !(it.title === 'Android Auto' && !it.artist)); }
 function multiPlaying() { return Object.keys(probe.values).some((k) => /^playerState(@\d+)?$/.test(k) && probe.values[k] && probe.values[k].hex === '01'); }

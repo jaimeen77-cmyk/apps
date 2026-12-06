@@ -52,11 +52,11 @@ try{
  assert.strictEqual(PR.itemOf('00000000'),null);assert(/^not read/.test(PR.coverOf('/etc/passwd')));assert(/^not read/.test(PR.coverOf('/var/cache/projectedmodes/../../etc/passwd')));
  const p=new PR.Probe(d);p.start(1);p.line('ev 0xb042 0x8010 0000018f030000000c0000000200000008feffbd04b0a000000500000012000000020000000efeffbc29d0c4c18cb144b2e80000060000000e000000030000000a041a000000000000006c0700000030000000020000002cfeff0059004f00550020004e0045005600450052002000570041004c004b00200041004c004f004e00450000080000000e000000030000000a041d000000000000004b0c0000000e000000030000000a041e0000000000000001010000000400000001000000011200000004000000010000000411000000be00000002000000bafeff002f006d006e0074002f00730068006100720065002f0065006e0074002f0063006f0076006500720073002f00680075002f002f006d00730063005f005b007600690064003a0031003000380036005d005b006400690064003a00320038003800380036005d005b00730065007200690061006c003a00450033004300480047004600310039003000300030003000300030003300320031005d002f0037003700450042002d0032004500410032002f0032003000340000',1000,2);const t=p.text(2000);
  assert(!/item: |## cover pictures|song now|0xb042/.test(t),'0.13.23: no music in probe.txt');}
-// (helper 0.13.42) only the instances known to carry a song (USB 2, Android Auto 41) from the start; the others only when
+// (helper 0.13.42) only the instances known to carry a song (USB 2, CarPlay 10, Android Auto 41) from the start; the others only when
 // the HMI's song changes elsewhere, and one found with a song then kept
 {const L=require(path.join(repo,'native/redline-lead/redline-lead'));const str=(k,s)=>{const t=Buffer.concat([Buffer.from([0xfe,0xff]),Buffer.from(s,'utf16le').swap16(),Buffer.from([0,0])]),b=Buffer.alloc(4);b.writeUInt32BE(t.length);const v=Buffer.concat([b,t]),h=Buffer.alloc(9);h[0]=k;h.writeUInt32BE(v.length,1);h.writeUInt32BE(2,5);return Buffer.concat([h,v]);};
  const item=(o)=>{const body=Buffer.concat([str(3,o.title),str(5,o.artist)]),l=Buffer.alloc(4);l.writeUInt32BE(body.length);return Buffer.concat([l,body]).toString('hex');};
- const S=L.multiState,M=L.multiChildren();L.probe.on=true;assert.deepStrictEqual(Array.from(L.multiKnown),[2,41]);
+ const S=L.multiState,M=L.multiChildren();L.probe.on=true;assert.deepStrictEqual(Array.from(L.multiKnown),[2,10,41]);
  L.startMultiFor('0xb042',3);assert(S.pruned.has('0xb042/3'),'an unknown instance: not started');assert.strictEqual(S.scanAt,null,'no scan at the start');
  L.startMultiFor('0xb042',4);assert.strictEqual(S.pruned.size,2);
  /* a scan (the HMI's song changed elsewhere): after a minute the one with a song is kept from then on, the rest let go */
@@ -65,7 +65,7 @@ try{
  L.multiTick(1e6+59000);assert.strictEqual(M.length,4,'not before a minute');
  L.multiTick(1e6+60000);assert.deepStrictEqual(M.map(c=>c.inst),[2,41,4],'the known ones stay, the one with a song learned');assert.deepStrictEqual(ended,[3]);assert(L.multiKnown.has(4));
  L.startMultiFor('0xb042',3);assert.strictEqual(M.length,3,'a let-go one not started again by its av line');
- assert(/helper 0\.13\.\d+ · media player readers 3 on 2,41,4 · with a song 4 · playing never seen · known 2,41,4 · not listened to 1/.test(L.memory.extra()),L.memory.extra());
+ assert(/helper 0\.13\.\d+ · media player readers 3 on 2,41,4 · with a song 4 · playing never seen · known 2,10,41,4 · not listened to 1/.test(L.memory.extra()),L.memory.extra());
  /* the HMI's song changed and a kept instance's with it: no scan; with none: listened to again */
  {const T=2e6;S.rescanAt=0;S.hmi=null;S.hmiAt=null;L.probe.values.playerMetadata={n:1,hex:'aa',at:T};L.multiTick(T);
   L.probe.values.playerMetadata={n:2,hex:'bb',at:T+1000};L.probe.values['currentItemMetadata@4'].at=T+1500;L.multiTick(T+1000);L.multiTick(T+6000);assert.strictEqual(S.pruned.size,1,'the kept instance changed with it');
