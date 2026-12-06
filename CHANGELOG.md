@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.65
+
+- **No Glow on the AR layout** (the user). With the navigation arrow style set to Glow, the AR layout draws the stock
+  guidance arrow and lanes in the icon style. Glow needs new canvases at each change; the icon style draws into the
+  render cache's own picture (1.5.64). Other layouts keep Glow.
+
 ## HUD Redline 1.5.64
 
 - **Less memory and CPU** (the user: "it died a few times"; probe-4). The car's Node apps share one 1000 MB memory

@@ -139,6 +139,11 @@ if (process.argv[2]) {
       assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
       const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
       s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
+    // (1.5.65, the user) no Glow on the AR layout: its stock arrow draws into the cache's picture (Glow needs canvases)
+    { const G = require(js + '/nav-glow'), d0 = G.drawSized; let k = 0; G.drawSized = function () { k++; return d0.apply(this, arguments); };
+      const gst = (design) => { const x = st(design, ar); x.config = settings({ hudDesign: design, hudNavigationEnabled: true, navArrowStyle: 'glow' }); return x; };
+      HUD.draw(gst('rl-arnav')); const kAr = k; HUD.draw(gst('rl-standard')); G.drawSized = d0;
+      assert(kAr === 0 && k > 0, 'Glow off on AR only: ' + kAr + ' / ' + k); }
     // (1.5.64, the user: "the whole layout smaller, the M mark too: the arrow did not change") the layout's own place / size
     { const D = require(js + '/display-config'), c0 = settings({ hudDesign: 'rl-arnav' }), c1 = settings({ hudDesign: 'rl-arnav', hudRpmGaugeWidthScale: 60, hudRpmGaugeHeightScale: 60, hudRpmGaugeOffsetX: 30, hudRpmGaugeOffsetY: -40 });
       const a0 = D.arNavRect(c0), a1 = D.arNavRect(c1), p1 = D.arPlaceRect(c1);
