@@ -15,12 +15,14 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 
 ## The apps
 
-### HUD Redline (허드레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.5.90 · iDrive 7·8 · English/Korean
+### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.5.90 · iDrive 7·8 · English/Korean
 
 ![Cluster Redline](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
 
 Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil temperature…) on the instrument cluster and the HUD. 19 designs on the cluster and 18 on the HUD (Calm clock, G-G trail and Compass among them), an Animation layout (the owner's M3 or your own GIFs), a screen per drive-mode group, following the BC button, HUD navigation with 3D or neon icons, vehicle alerts, the lead-car headway with a departure alert, lane lines, scene recording, settings per driver and favourites.
 **Tested in a real car.**
+Its tested on My car and others.(g20,g30,g11 etc)
+
 → **[User guide](docs/CLUSTER-REDLINE.md)**
 
 ### MGU Monitor 1.1.11 · iDrive 7·8 · English/Korean
@@ -30,12 +32,16 @@ Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil 
 The head unit's storage, CPU and memory by app, and 30 days of usage logs. Its home-screen widget draws CPU and memory over the last 30 minutes.
 → **[Guide](apps/storage/README.md)**
 
+Its tested on My car and others.(g20,g30,g11 etc)
+
 ### iDrive Circuit 1.0.5 · iDrive 7·8 · English/Korean
 
 <img src="apps/idrive_circuit/screenshots/start-en.png" width="640" alt="iDrive Circuit">
 
 A circuit puzzle for when the car is parked: rotate tiles to bring power to every device. 30 levels.
 → **[Guide](apps/idrive_circuit/README.md)**
+
+Its tested on My car and others.(g20,g30,g11 etc)
 
 ### 8게임즈 (Parked Games) 0.2.4 · iDrive 7 · Korean
 
@@ -50,6 +56,8 @@ Eight games played with the iDrive controller while parked (lane runner, paddle 
 
 Plays GIFs uploaded from your phone in the home-screen widget and on its Animation screen. Cluster Redline's Animation layout uses the same uploaded GIFs.
 → **[Guide](apps/gif_home/README.md)**
+
+Its tested on My car and others.(g20,g30,g11 etc)
 
 ### 스포티파이 (Spotify, Korean edition) 2.0.0 · iDrive 7 · Korean
 
