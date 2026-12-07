@@ -138,7 +138,7 @@ function along(parts, s) {
 }
 // (the user) not one ribbon but swept-back arrowheads one after another, flowing on towards the turn: five (COUNT),
 // moved a PHASES-th of a unit at each phase; the far one fades out as the next fades in.
-const PHASES = 8, PHASE_MS = 100, COUNT = 5;   // (1.5.66, the user) 0.2 s: half the redraws; (1.5.67) 0.3 s; (1.5.88, the user) 0.1 s again: the CPU's causes fixed in 1.5.84-1.5.87
+const PHASES = 8, PHASE_MS = 300, COUNT = 5;   // (1.5.66, the user) 0.2 s: half the redraws; (1.5.67) 0.3 s; (1.5.88, the user) 0.1 s again: the CPU's causes fixed in 1.5.84-1.5.87; (1.5.91, the user: the CPU too high) 0.3 s again
 // one arrowhead: along the path u, across it v; the tip at u 0.55, the wing tips at u -0.5, the notch at -0.05
 const DART = [[0.55, 0], [-0.5, -0.6], [-0.05, 0], [-0.5, 0.6]];
 const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));

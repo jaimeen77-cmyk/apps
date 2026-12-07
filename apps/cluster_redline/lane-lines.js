@@ -85,7 +85,7 @@ const COLORS = { white: [232, 238, 246, 255], yellow: [255, 206, 58, 255], near:
 // that side's line turns cyan. A point d metres ahead of the car and y metres to its left: x = cx - F y / (d + D),
 // y = HZ + F EYE / (d + D). The lines are 15 cm (a double line two of 12 cm), dashes 3 m on and 5 m off.
 // the lane in the picture: 2.2 m, our car (drawn at 0.66 of its 1.9 m) about half of it, as the user's reference
-const PIC_LANE = 2.2, LANE_STEP = 0.05, SLOPE_STEP = 0.005, STEADY = false;
+const PIC_LANE = 2.2, LANE_STEP = 0.05, SLOPE_STEP = 0.005, STEADY = true;   // (1.5.91, the user: the CPU too high) held again as 1.5.75 did (1.5.88: not held)
 const F = 454, D = 20, EYE = 4.07, HZ = -26, NEAR_D = -3.2, FAR_D = 38, MARK = 0.1, CAR_D = -1.6;
 // (1.4.46) W_WIDE: the picture with the lanes beside ours (the user); CX its middle, set by draw()
 const W_WIDE = 200;

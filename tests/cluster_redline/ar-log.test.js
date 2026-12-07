@@ -71,7 +71,7 @@ console.log('ar-log: ok');
     assert.deepStrictEqual([h.last.probe, h.last.ar], [{ on: true }, { on: true, lines: 3 }], 'kept between');
     sock.emit('data', '{"t":"lead"}\n'); assert.strictEqual(h.last.ar, undefined, 'a full message without them: off');
     const hsrc = require('fs').readFileSync(require('path').join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8');
-    assert(/probe: slow \|\| probeDirty \? \(probe\.on \? probe\.status\(!slow\) : undefined\) : undefined/.test(hsrc) && /keep: slow \? undefined : 1/.test(hsrc) && /probeChanged = true; schedule\(\)/.test(hsrc), '(helper 0.14.5) the probe as soon as a value changes, the rest once a second');
+    assert(/probe: slow \|\| probeDirty \? \(probe\.on \? probe\.status\(!slow\) : undefined\) : undefined/.test(hsrc) && /keep: slow \? undefined : 1/.test(hsrc) , '(helper 0.14.6) the probe and the rest once a second');
     // (1.5.88) a keep: 1 message with fresh probe values: those taken, ar.log's status kept
     sock.emit('data', '{"t":"lead","probe":{"on":true},"ar":{"on":true,"lines":3}}\n{"t":"lead","keep":1,"probe":{"on":true,"values":{"pedal":1}}}\n');
     assert.deepStrictEqual([h.last.probe, h.last.ar], [{ on: true, values: { pedal: 1 } }, { on: true, lines: 3 }], 'the new probe, the kept ar');
