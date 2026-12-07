@@ -18,7 +18,6 @@ python3 tools/install-overlay.py <appsKOR 사본>
 # 사본에서: python3 kit/tools/build.py --preview-only --language ko|en idrive_circuit cluster_redline seats_easy_access
 # dist/<id>/source 를 package/ 로 묶어 <id>@<버전>[-ko.1].tgz 로 만든 뒤
 python3 tools/prepare-store.py --dist <tgz 폴더> --language ko|en --apps idrive_circuit cluster_redline seats_easy_access
-python3 tools/prepare-storage.py --kit-root <appsKOR 사본> --kit-commit <appsKOR 커밋>
 ```
 
 ## 차량에서 등록
@@ -44,8 +43,6 @@ jaimeen77-cmyk/apps
 | iDrive Circuit (English) | 영어 | 앱 목록에서 수동 실행 | 위와 동일 |
 | 계기판 레드라인 (한국어) | 한국어 | 백그라운드 자동 시작 | 위 조건 + cluster-render 0.4.2+ |
 | Cluster Redline (English) | 영어 | 백그라운드 자동 시작 | 위와 동일 |
-| MGU 모니터 (한국어) 1.1.11 | 한국어 | 앱 목록에서 수동 실행 | iDrive 7·8, mgu-deploy 0.7.17+ |
-| MGU Monitor (English) 1.1.11 | 영어 | 앱 목록에서 수동 실행 | 위와 동일 |
 
 ## 언어 선택과 변경
 
@@ -56,6 +53,6 @@ Store 자체에 언어 선택 버튼을 추가하는 방식이 아니라 **두 �
 
 기존 한국어판 ID(`idrive_circuit`, `cluster_redline`)는 유지합니다.
 영문판은 `idrive_circuit_en`, `cluster_redline_en`이며, 설정과 기록은 자동으로 옮겨지지 않습니다.
-MGU 모니터는 한국어 `storage`, 영어 `storage_en`이며 두 항목 모두 1.1.11입니다.
+MGU 모니터는 더 이상 배포하지 않습니다. 이미 설치한 차가 Store로 지울 수 있게 도우미 `mgu-monitor-names` 항목만 남아 있습니다. 시트 Easy Access는 소스만 남기고 Store 목록에서 뺐습니다.
 언어를 바꾸려면 사용할 언어판을 설치하고, 불필요한 기존 언어판은 제거하세요.
 

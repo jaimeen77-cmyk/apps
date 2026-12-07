@@ -21,13 +21,6 @@
 계기판과 HUD에 회전수·변속 알림·기어·부가정보(부스트·토크·오일 온도 등)를 그립니다. 디자인은 계기판 19종·HUD 18종(차분한 시계·G-G 궤적·나침반 포함), 애니메이션(내 M3 그림 또는 내 GIF), 주행 모드 묶음별 화면, BC 버튼 따라가기, 3D·형광 아이콘 HUD 길안내, 차량 알림, 앞차 간격과 앞차 출발 알림, 차선 표시, 상황 기록, 운전자별 설정과 즐겨찾기를 지원합니다.
 → **[설명서](docs/CLUSTER-REDLINE.ko.md)**
 
-### MGU 모니터 1.1.11 · iDrive 7·8 · 한국어/English
-
-<img src="apps/storage/screenshots/widget-usage-ko.png" width="320" alt="MGU 모니터 위젯">
-
-헤드유닛의 저장공간, 앱별 CPU·메모리 사용량과 30일 기록을 봅니다. 홈 화면 위젯에 최근 30분 CPU·메모리 그래프가 나옵니다.
-→ **[설명서](apps/storage/README.ko.md)**
-
 ### 아이드라이브 회로 1.0.5 · iDrive 7·8 · 한국어/English
 
 <img src="apps/idrive_circuit/screenshots/start-ko.png" width="640" alt="아이드라이브 회로">
@@ -56,7 +49,7 @@
 Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이리스트와 좋아요 표시한 곡을 커버 아트와 함께 고릅니다. 한글 곡 제목도 표시합니다. 인터넷이 필요합니다. 원본: hexlay/idrive7-custom-apps.
 → **[설명서](apps/spotify/README.ko.md)**
 
-### 시트 Easy Access 0.7.13 · iDrive 7·8 · 한국어/English
+### 시트 Easy Access 0.7.13 · iDrive 7·8 · 한국어/English · 소스만 있음, Store에서 내려감
 
 <img src="apps/seats_easy_access/screenshots/driver-ko.jpg" width="640" alt="시트 Easy Access">
 
@@ -69,7 +62,6 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 |---|---|---|
 | 설치 | [설치 안내](docs/INSTALL.ko.md) | [Installation](docs/INSTALL.md) |
 | 계기판 레드라인 | [설명서](docs/CLUSTER-REDLINE.ko.md) | [User guide](docs/CLUSTER-REDLINE.md) |
-| MGU 모니터 | [설명서](apps/storage/README.ko.md) | [Guide](apps/storage/README.md) |
 | 아이드라이브 회로 | [설명서](apps/idrive_circuit/README.ko.md) | [Guide](apps/idrive_circuit/README.md) |
 | 8게임즈 | [설명서](apps/parked_games/README.ko.md) | — |
 | GIF 플레이어 | [설명서](apps/gif_home/README.ko.md) | [Guide](apps/gif_home/README.md) |
@@ -86,5 +78,4 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 - **GIF 플레이어**: 원본 GIF Home(NamelsMissing/mgu-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.gif-home.md)).
 - **스포티파이**: 원본 Spotify(hexlay/idrive7-custom-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.spotify.md)).
 - **8게임즈**: 원작 Parked Games의 MIT([NOTICE](apps/parked_games/NOTICE)).
-- **MGU 모니터**: 저장소 소유자가 받은 앱 소스(커뮤니티 mgu_storage 데모와 원작자의 코드)에 별도의 라이선스가 없었습니다. 그 부분에는 이 저장소의 MIT가 적용되지 않으며, 한국어화와 Store 패키징만 이 저장소의 작업입니다([NOTICE](apps/storage/NOTICE)).
 - 그 밖의 앱과 런타임 킷: MIT([LICENSE](LICENSE)).

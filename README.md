@@ -25,13 +25,6 @@ Its tested on My car and others.(g20,g30,g11 etc)
 
 → **[User guide](docs/CLUSTER-REDLINE.md)**
 
-### MGU Monitor 1.1.11 · iDrive 7·8 · English/Korean
-
-<img src="apps/storage/screenshots/widget-usage-en.png" width="320" alt="MGU Monitor widget">
-
-The head unit's storage, CPU and memory by app, and 30 days of usage logs. Its home-screen widget draws CPU and memory over the last 30 minutes.
-→ **[Guide](apps/storage/README.md)**
-
 Its tested on My car and others.(g20,g30,g11 etc)
 
 ### iDrive Circuit 1.0.5 · iDrive 7·8 · English/Korean
@@ -66,7 +59,7 @@ Its tested on My car and others.(g20,g30,g11 etc)
 The Spotify Connect player and cover-art library of hexlay/idrive7-custom-apps in Korean, with a Hangul font so Korean song titles show. Needs the internet.
 → **[Guide (Korean)](apps/spotify/README.ko.md)**
 
-### Seats Easy Access 0.7.13 · iDrive 7·8 · English/Korean
+### Seats Easy Access 0.7.13 · iDrive 7·8 · English/Korean · source only, not in the Store
 
 <img src="apps/seats_easy_access/screenshots/driver-en.jpg" width="640" alt="Seats Easy Access">
 
@@ -79,7 +72,6 @@ Driver and passenger seat adjustment, memories M1–M3, and Easy Access that mov
 |---|---|---|
 | Installation | [Installation](docs/INSTALL.md) | [설치 안내](docs/INSTALL.ko.md) |
 | Cluster Redline | [User guide](docs/CLUSTER-REDLINE.md) | [설명서](docs/CLUSTER-REDLINE.ko.md) |
-| MGU Monitor | [Guide](apps/storage/README.md) | [설명서](apps/storage/README.ko.md) |
 | iDrive Circuit | [Guide](apps/idrive_circuit/README.md) | [설명서](apps/idrive_circuit/README.ko.md) |
 | 8게임즈 | — | [설명서](apps/parked_games/README.ko.md) |
 | GIF player | [Guide](apps/gif_home/README.md) | [설명서](apps/gif_home/README.ko.md) |
@@ -98,5 +90,4 @@ Its tested on My car and others.(g20,g30,g11 etc)
 - **GIF player**: GPL-3.0, as the original GIF Home (NamelsMissing/mgu-apps) ([NOTICE](NOTICE.gif-home.md)).
 - **Spotify (Korean edition)**: GPL-3.0, as the original Spotify (hexlay/idrive7-custom-apps) ([NOTICE](NOTICE.spotify.md)).
 - **8게임즈**: MIT, as the original Parked Games Maksim (GitHub: MaxxxFoka)([NOTICE](apps/parked_games/NOTICE)).
-- **MGU Monitor**: the app sources the repository owner was given (the community mgu_storage demo and the app author's code) came with no license. This repository's MIT license does not cover them; only the Korean localization and Store packaging are this repository's work ([NOTICE](apps/storage/NOTICE)).
 - The other apps and the runtime kit: MIT ([LICENSE](LICENSE)).

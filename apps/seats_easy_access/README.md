@@ -1,5 +1,7 @@
 # Seats Easy Access 0.7.13 guide
 
+**Not in the Store any more**: this is the source only. A copy already installed stays until you remove it (MGU Store → Installed → Remove).
+
 [한국어](README.ko.md) · [Installation](../../docs/INSTALL.md) · [The apps](../../README.md)
 
 Adjust the driver's and the passenger's seat on the iDrive screen, save and recall memories (M1–M3), and use **Easy Access**, which moves the seat out of the way to get in and out.

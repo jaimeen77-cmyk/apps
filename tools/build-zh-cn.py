@@ -51,7 +51,7 @@ def build(ident,output,node='node',version=None):
     spec=load(ROOT/'apps'/ident/'app.json')
     base=spec['version']
     wanted=version or base
-    base_language='en' if ident=='storage' else 'ko'
+    base_language='ko'
     output=output.resolve()
     output.mkdir(parents=True,exist_ok=True)
     from tempfile import TemporaryDirectory
@@ -98,7 +98,7 @@ def build(ident,output,node='node',version=None):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('app',choices=['storage','parked_games'])
+    parser.add_argument('app',choices=['parked_games'])
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--node',default='node')
     parser.add_argument('--version')

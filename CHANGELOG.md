@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## MGU Monitor and Seats Easy Access taken off the Store
+
+- **MGU Monitor is no longer published** (the user): its source (`apps/storage`), Store listings (`storage`,
+  `storage_en`), runtime templates, tests and tools are removed. Only the `mgu-monitor-names` tool stays listed,
+  marked "do not install", so cars that have it can still remove it from the Store (MGU Monitor first, then the tool).
+- **Seats Easy Access is no longer in the Store** (the user): its listings (`seats_easy_access`,
+  `seats_easy_access_ko`) are removed; its source stays in `apps/seats_easy_access`.
+- Apps already installed stay on the car until removed: MGU Store → Installed → Remove.
+
 ## mgu-monitor-names 0.2.1
 
 - **Removable from the Store** (the user): marked `uninstallable`, in the installed copy too, so the Store offers its

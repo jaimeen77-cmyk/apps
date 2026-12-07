@@ -96,8 +96,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 
 **참고**
 
-- 저장소 최상위 `tests/*.test.js` 중 metadata, renderer-dependencies, seats-screen, storage-names, storage-process는 원래부터 실패합니다(다른 인자 필요). 회귀가 아닙니다.
-- 테스트 후 `storage.log` / `storage_en.log`가 바뀌면 `git checkout -- storage.log storage_en.log`로 되돌립니다. 스크립트가 해 줍니다.
+- 저장소 최상위 `tests/*.test.js` 중 metadata, renderer-dependencies, seats-screen은 원래부터 실패합니다(다른 인자 필요). 회귀가 아닙니다.
 - 새 모듈을 `worker.js`에서 `require`하면 `tests/cluster_redline/worker.test.js`와 `worker-navigation.test.js`의 의존성 허용 목록에 추가합니다(`'./gong','./sound-alerts',` 등).
 - 화면 문구를 추가하면 `apps/cluster_redline/strings.js`에 한국어를 넣습니다. `korean-ui` 테스트가 번역 안 된 영어를 잡습니다. 파일 이름 같은 영어는 테스트의 허용 목록에 추가합니다.
 - 전체를 돌릴 때 부하로 테스트 하나가 가끔 실패할 수 있습니다(1.4.52 때 `redline-1-2-39`). 그 테스트만 다시 돌리고 전체를 한 번 더 돌려 확인합니다.

@@ -1,5 +1,7 @@
 # 시트 Easy Access 0.7.13 설명서
 
+**Store에서 내려갔습니다**: 소스만 남아 있습니다. 이미 설치한 앱은 지울 때까지 남습니다(MGU Store → Installed → 삭제).
+
 [English](README.md) · [설치 안내](../../docs/INSTALL.ko.md) · [앱 소개](../../README.ko.md)
 
 iDrive 화면에서 운전석·조수석 시트를 조절하고, 메모리(M1~M3)를 저장·호출하고, 타고 내릴 때 시트를 비켜 주는 **Easy Access**를 쓰는 앱입니다.
