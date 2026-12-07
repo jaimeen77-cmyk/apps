@@ -82,6 +82,8 @@ Driver and passenger seat adjustment, memories M1–M3, and Easy Access that mov
 
 The pictures in the guides are drawn by the apps' own drawing code from the actual packages, with example data. Colours and positions on the car can differ a little.
 
+Its tested on My car and others.(g20,g30,g11 etc)
+
 ## Licenses
 
 - **Cluster Redline** 1.3.10 and later: **permission required** ([apps/cluster_redline/LICENSE](apps/cluster_redline/LICENSE)). Installing and using it in your own car is free; copying, redistributing, modifying or commercial use needs permission. Up to 1.3.9: MIT. Components by others keep their own licenses ([NOTICE](NOTICE.cluster-redline.md)).
