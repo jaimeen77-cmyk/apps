@@ -3,6 +3,7 @@
   "kind": "tool",
   "version": "0.2.0",
   "title": "MGU Monitor app names and usage",
+  "uninstallable": true,
   "description": "Read-only installed app name export and a per-app CPU / RAM snapshot of /proc (as root) for MGU Monitor; no app permission changes",
   "mguHmi": [
     "ID7",

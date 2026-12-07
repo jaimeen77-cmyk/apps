@@ -300,6 +300,7 @@
         "ID8"
       ],
       "path": "native/mgu-monitor-names",
+      "uninstallable": true,
       "title": "MGU Monitor app names and usage",
       "description": "앱 이름 조회와 앱별 CPU·메모리(root로 읽기) 보조 도구 · exports app names and a /proc snapshot without changing app permissions · ID8 unverified"
     },
