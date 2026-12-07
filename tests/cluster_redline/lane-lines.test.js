@@ -104,5 +104,5 @@ if(process.argv[2]){const X=require(path.join(path.resolve(process.argv[2]),'sou
  assert.strictEqual(o.steady(v(0.06,0,30,0)).lead.gap,30);assert.strictEqual(o.steady(v(0.06,0,30.8,0)).lead.gap,30,'a metre from 20 m');
  const t=o.steady(Object.assign(v(0.06,0,30,0),{right:{y:-1.67,slope:0.01,type:'dashed',color:'white',margin:0.75}}));assert.strictEqual(t.right.type,'dashed','a new line type at once');}
 // (1.5.88, the user) the hold switched off: every camera value drawn as it comes
-{const src=require('fs').readFileSync(require('path').join(__dirname,'../../apps/cluster_redline/lane-lines.js'),'utf8');assert(/STEADY = false/.test(src)&&/if \(!preview && STEADY\) v = this\.steady\(v\);/.test(src),'no hold');}
+{const src=require('fs').readFileSync(require('path').join(__dirname,'../../apps/cluster_redline/lane-lines.js'),'utf8');assert(/STEADY = true/.test(src)&&/if \(!preview && STEADY\) v = this\.steady\(v\);/.test(src),'(1.5.91) held again');}
 console.log('lane-lines ok');
