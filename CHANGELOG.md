@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## mgu-monitor-names 0.2.1
+
+- **Removable from the Store** (the user): marked `uninstallable`, in the installed copy too, so the Store offers its
+  Remove, and MGU Monitor's Remove takes it along, also when no source lists it any more. Nothing else changes.
+
 ## HUD Redline 1.5.91 · redline-lead 0.14.6
 
 - **Three of 1.5.88's speed-ups taken back** (the user: the CPU is too high):

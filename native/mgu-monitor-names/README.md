@@ -1,4 +1,4 @@
-# MGU Monitor app names and usage 0.2.0
+# MGU Monitor app names and usage 0.2.1
 
 Required by both MGU Monitor 1.1.1 language editions. MGU Store packages this
 component directly with its standard tool packer; no build step or SDK.
@@ -13,6 +13,11 @@ are ignored. No network request, credentials or updater secret is used.
 `postInstall` writes the initial map. A systemd timer refreshes once a minute,
 starting after boot. A newly installed tool may require the Store's normal
 restart step before its timer starts. Source/license: this repository's MIT.
+
+## 0.2.1: removable from the Store
+
+Marked `uninstallable`, so the Store offers its Remove (and takes it along with MGU Monitor's Remove) also once no
+source lists it.
 
 ## 0.2.0: per-app CPU / RAM as root
 
