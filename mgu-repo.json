@@ -121,7 +121,7 @@
       "kind": "app",
       "path": "store/apps/cluster_redline_en",
       "title": "HUD Redline (English)",
-      "description": "Retained partial rendering, independent outputs and batched custom settings with HUD navigation · ID8 unverified",
+      "description": "Retained partial rendering, independent outputs and batched custom settings with HUD navigation · Tested in a real car · ID8 unverified",
       "mguHmi": [
         "ID7",
         "ID8"
