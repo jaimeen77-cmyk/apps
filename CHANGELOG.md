@@ -11,8 +11,10 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - **The AR arrow's flow every 0.3 s again** (1.5.88: 0.1 s).
   - **The lane lines and the car ahead held again** as 1.5.75 did: a side moves on at 5 cm (its angle 0.005), the car
     ahead at 0.5 m and 2 km/h.
-  - Kept from 1.5.88: the fuel economy rate over 1.2 s, the rpm in 10 rpm steps, 20 frames a second with nothing shown.
-- Tests: `lag-revert`, `lane-lines`, `ar-log`, `park-distance`.
+  - **5 frames a second with nothing shown again** (1.5.88: 20): no rpm for 2.5 s, neither the cluster nor the HUD
+    asking for the app and no preview. A display asked for again can show up to 0.2 s later.
+  - Kept from 1.5.88: the fuel economy rate over 1.2 s, the rpm in 10 rpm steps.
+- Tests: `lag-revert`, `lane-lines`, `ar-log`, `park-distance`, `rpm-ease`.
 
 ## HUD Redline 1.5.90
 

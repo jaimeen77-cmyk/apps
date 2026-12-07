@@ -306,7 +306,7 @@ function start(ctx) {
     // (1.5.32, the user: the HUD turn signal stutters; draw it right) the flash's on / off is applied at its own moment by a
     // timer of its own that only flips the overlay layers' opacity (a few bytes), not on the background app's 50 ms beat
     // after the whole frame's work
-    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30, IDLE_FPS = 20;/* (1.5.88, the user) 20 again with nothing shown (1.5.73: 5) */let boostRpm = true, idleNow = false;
+    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30, IDLE_FPS = 5;/* (1.5.88, the user) 20 again with nothing shown (1.5.73: 5); (1.5.91, the user: the CPU too high) 5 again */let boostRpm = true, idleNow = false;
     function armTurnEdge() {
         if (turnEdgeTimer) { clearTimeout(turnEdgeTimer); turnEdgeTimer = null; }
         if (!turnEdgeArgs || stopped) return;
