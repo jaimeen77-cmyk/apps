@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.95
+
+- **The lane lines' own place and size** (the user: making the headway badge larger made the lane lines larger too):
+  HUD position / size → HUD features has **Lane lines** beside **Lead-car headway**. Each moves and sizes on its own
+  (width / height too); select both to move them together. The update keeps the lane lines where they were: their
+  place and size are set once from the headway badge's (`migrate.js`). A larger lane picture grows upwards, away from
+  the badge. Hide selected hides the lane picture alone.
+- **The headway badge's text bold** (the user): the time gap, the distance and the closing speed in the bold face,
+  drawn twice a little apart as the HUD layouts' letters; the distance and the closing speed a size up, the distance
+  brighter.
+- Tests: `lane-own-place` (new), `headway`, `position-menu`.
+
 ## HUD Redline 1.5.94
 
 - **15 frames a second instead of 20** (the user: the CPU; probe-7 with 1.5.93: whatever the HUD layout, the background

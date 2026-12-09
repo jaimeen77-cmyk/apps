@@ -1,4 +1,4 @@
-# HUD Redline 1.5.94 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.5.95 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -42,7 +42,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.6**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.94** at the top right means it is done.
+4. Open the app: **v1.5.95** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -205,7 +205,8 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 - **Colours** only while closing in: fast (5 km/h or more) under 1.0 s red, under 1.5 s amber; slowly under 1.0 s amber; the same speed cyan. Below 12 km/h only the distance, large.
 - **Moving-off alert**: standing (under 1 km/h) for 1 s or more with a car within 20 m, it comes when the car ahead has moved off that far from its nearest (or a car within 12 m is gone). Once per stop; not in P or when you move first. With lane lines on, the car ahead turns green with an arrow.
 - **Where the car ahead comes from**: the lead-car helper (the front camera's objects and the radar) first; else the radar (ACC) service the car gives apps, the camera's object list, the driving assistance display. The bottom lines show each one and the raw values before correction; `This car does not give the car ahead to apps` when nothing comes.
-- Its place: HUD features → **Lead-car headway**; the lane picture moves and sizes with it.
+- Its place: HUD features → **Lead-car headway**. From 1.5.95 the lane picture has its own place and size (**Lane lines**); select both to move them together.
+- From 1.5.95 its text is bold.
 
 #### Traffic light
 
@@ -345,7 +346,7 @@ Every place and size of the HUD and the cluster is set here.
 |---|---|
 | Preview | **Off** / **Preview screens set** (the features switched on, together on the HUD, even with no guidance or warning) / **Preview all screens**; ends when the settings screen closes. |
 | HUD layout | the current HUD design's parts (RPM gauge, gear, readouts, RPM number, M mark …) |
-| HUD features | 17 HUD features: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway (with the lane picture), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Features switched off are dimmed but can be moved. |
+| HUD features | 17 HUD features: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway, lane lines (apart from 1.5.95), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Features switched off are dimmed but can be moved. |
 | Cluster layout | the current cluster design's parts (RPM gauge, gear, RPM alert, readouts, RPM number, M above / below …) |
 
 ![HUD features](../screenshots/cluster_redline/manual/t0-features-en.jpg)
