@@ -24,7 +24,7 @@ function effective() {
         hu.settings.set('appEnabled', true); assert.strictEqual(process.listenerCount('exit'), listeners + 1);
         hu.settings.set('appEnabled', false); assert.strictEqual(process.listenerCount('exit'), listeners, 'OFF must stop its worker and remove the shutdown listener');
         assert.strictEqual(effective().shiftRpm, 6200);
-        assert.strictEqual(effective().frameRate, 20, 'saved 60fps must not override the fixed ceiling');
+        assert.strictEqual(effective().frameRate, 15, 'saved 60fps must not override the fixed ceiling');
         assert.strictEqual(effective().redlineRpm, 6000); assert.strictEqual(effective().maxRpm, 7000);
         assert.strictEqual(effective().gearPrefix, undefined); assert.strictEqual(effective().torqueScale, 500);
         assert.strictEqual(effective().sportClusterOutput,'redline');assert.strictEqual(effective().sportHudOutput,'stock');

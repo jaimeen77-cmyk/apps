@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.94
+
+- **15 frames a second instead of 20** (the user: the CPU; probe-7 with 1.5.93: whatever the HUD layout, the background
+  frame's checks of every feature took 18-24 % of a core, 20 % standing with nothing to repaint). The frame runs 15
+  times a second; 30 while a shown rpm gauge moves and 5 with nothing shown stay. About a quarter less of those checks;
+  a value shows up to 0.02 s later, and the lane lines' smoothing (a third of the way a frame) takes a little longer.
+- Tests: `display`, `profile-settings`, `profiles`, `protocol`, `worker`, `worker-navigation`.
+
 ## HUD Redline 1.5.93
 
 - **The music line only when a new song starts** (the user): HUD features → Music has **Off / Always / New song, 3 s**
