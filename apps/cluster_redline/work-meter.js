@@ -22,6 +22,8 @@ function watchGc() {
         gcObs = new P.PerformanceObserver((list) => { list.getEntries().forEach((e) => { const kd = e.detail && e.detail.kind !== undefined ? e.detail.kind : e.kind, k = kd === MAJOR ? 'gc major' : kd === MINOR ? 'gc minor' : 'gc other'; ms[k] = (ms[k] || 0) + (Number(e.duration) || 0); n[k] = (n[k] || 0) + 1; }); });
         gcObs.observe({ entryTypes: ['gc'] }); } catch (e) { gcObs = false; }
 }
+/** (1.5.96) counts name once more, with no time (repaint-why.js's 'why:' parts). */
+function count(name) { ms[name] = ms[name] || 0; n[name] = (n[name] || 0) + 1; }
 /** {cpu: ms of CPU since the last call (null the first time), parts: [[name, ms, times]]}; then starts again. */
 function take() {
     watchGc();
@@ -30,4 +32,4 @@ function take() {
     const parts = Object.keys(ms).map((k) => [k, Math.round(ms[k] * 10) / 10, n[k] || 0]); ms = {}; n = {};
     return { cpu, parts };
 }
-module.exports = { start, add, take };
+module.exports = { start, add, count, take };

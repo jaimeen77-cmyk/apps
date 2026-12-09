@@ -214,6 +214,7 @@ class Controller {
         pixels.copy(this.previous);
         try { if (pt) require('./work-meter').add('paint', pt); } catch (e) {}
         d.rendering=this.renderCache?this.renderCache.stats():null;
+        try { const RW = require('./repaint-why'); if (RW.isOn()) RW.note(hud ? 'hud' : 'cluster', this.paintKey, paintKey); } catch (e) {}   // (1.5.96) why it repainted, while the probe log is on
         this.paintKey = paintKey; this.turnPainted = !!d.turnInLayer;
         if (navContend && !this.navContend) {
             if (typeof this.client.contendWhenSent === 'function') this.client.contendWhenSent(this.ref);

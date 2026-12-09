@@ -75,6 +75,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.13.25: the AR log's state in probe.txt (subscriptions, values received, lines written; app 1.5.61);
 - 0.13.26: the dong name in Positioning.currentLocation sent with the position (`placeOf`; app 1.5.62, the AR navigation without guidance);
 - 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows (`status().wheel`), ar.log only when the app's AR log is on (app 1.5.63; the app's own read had no value);
+- 0.14.7: probe.txt shows what made the displays repaint (what in the frame changed), in each sample and over the minute (app 1.5.96; the user: the CPU while driving).
 - 0.14.6: the probe's values once a second again, as 0.13.29 (app 1.5.91; the user: the CPU too high).
 - 0.14.5: the probe's values (accelerator pedal, recuperation, injected fuel, music, weather) go to the app as soon as one
   changes, within 100 ms, instead of once a second (0.13.29); the cover pictures and the QR log status stay once a second (app 1.5.88).
