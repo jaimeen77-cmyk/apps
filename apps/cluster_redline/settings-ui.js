@@ -257,10 +257,10 @@ class SettingsPage{
   if(item.key==='alertSounds'){const n=ALERT_SOUNDS.filter(a=>cfg[a[0]]==='on').length;return n?n+' '+tr('sounds on'):tr('Off');}
   if(item.key==='hudPdc')return tr(cfg.hudPdc==='on'?'On':'Off');
   if(item.key==='hudWeather')return tr(cfg.hudWeather==='always'?'Always':cfg.hudWeather==='change'?'When it changes':'Off');
-  if(item.key==='hudMusic')return tr(cfg.hudMusic==='on'?'On':'Off');
+  if(item.key==='hudMusic')return tr(cfg.hudMusic==='on'?'Always':cfg.hudMusic==='change'?'New song, 3 s':'Off');
   if(item.key==='hudTrafficLight')return tr(cfg.hudTrafficLight==='off'?'Off':'On')+(cfg.hudTrafficLight!=='off'?' · '+tr('Green light alert')+' '+tr(cfg.hudLightGo==='off'?'Off':'On'):'');
   if(item.key==='hudLaunch')return tr(cfg.hudLaunch==='on'?'On':'Off')+(cfg.launchBest>0?' · '+tr('best')+' '+cfg.launchBest.toFixed(2)+' s':'');
-  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudTrafficLight!=='off','Traffic light'],[cfg.hudWeather!=='off','Weather'],[cfg.hudMusic==='on','Music'],[cfg.hudPdc==='on','Parking radar'],[cfg.hudTurnSignals==='on','Turn signals on HUD'],[cfg.hudDoorAlert!=='off','Door-open warning']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
+  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudTrafficLight!=='off','Traffic light'],[cfg.hudWeather!=='off','Weather'],[cfg.hudMusic==='on'||cfg.hudMusic==='change','Music'],[cfg.hudPdc==='on','Parking radar'],[cfg.hudTurnSignals==='on','Turn signals on HUD'],[cfg.hudDoorAlert!=='off','Door-open warning']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
   if(item.key==='vehiclePreset'){const e=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===cfg.engineProfile);return (e?t(e[1]):'')+' · '+cfg.powerUnit+' · '+(cfg.torqueUnit==='kgfm'?'kgf·m':'Nm')+' · '+cfg.shiftRpm+' rpm';}
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
@@ -916,7 +916,8 @@ class SettingsPage{
  drawMusicLine(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},m=this.liveState&&this.liveState.music;
   cv.text(tr('Music'),100,126,32,'#ef4050',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudMusic',o[0]),(cfg.hudMusic||'off')===o[0],'music-'+o[0]));
+  // (1.5.93, the user) always, or only for 3 s when a new song starts
+  [['off','Off'],['on','Always'],['change','New song, 3 s']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudMusic',o[0]),(cfg.hudMusic||'off')===o[0],'music-'+o[0]));
   [tr('A line on the HUD over any layout: the cover, the title and the artist of the song playing (USB, Bluetooth, Android Auto, CarPlay).'),tr('The Music layout (HUD layouts) shows the song on the whole HUD.'),tr('It needs the lead-car helper 0.13.23 (Store); the car does not give it to the app.'),tr('Position / size: Basic → HUD position / size → HUD features.')].forEach((l,i)=>cv.text(l,100,262+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   const now=!m?tr('nothing received yet'):(m.title||'')+(m.artist?' · '+m.artist:'')+(m.source?' · '+m.source:'')+(m.playing?'':' · '+tr('paused'));
   cv.text(tr('Now')+': '+now,100,400,20,'#ffad45',{literal:true});
@@ -1616,7 +1617,7 @@ class SettingsPage{
  // the preview marker kept fresh while a Position / size screen is open (it expires two minutes after it was set)
  keepPreview(){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(m&&Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview',this.previewValue());}
  // whether a HUD feature is switched on (its part shown dimmed in HUD features when it is not)
- featureOn(cfg,p){const k=p.kind;if(k==='turn')return /^Blind/.test(p.key)?cfg.hudTurnBlindSpot==='on':cfg.hudTurnSignals==='on';if(k==='pdc')return cfg.hudPdc==='on';if(k==='door')return cfg.hudDoorAlert!=='off';if(k==='headway')return cfg.hudHeadway!=='off'||cfg.hudLaneLines==='on';if(k==='launch')return cfg.hudLaunch==='on';if(k==='light')return cfg.hudTrafficLight!=='off';if(k==='weather')return cfg.hudWeather!=='off';if(k==='music')return cfg.hudMusic==='on';if(k==='arnav')return cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(k==='acc')return cfg.hudYieldAcc!=='off';if(k==='nav')return p.key==='CarAlert'?true:cfg.hudNavigationEnabled!==false&&cfg.navDisplayMode!=='stock';return true;}
+ featureOn(cfg,p){const k=p.kind;if(k==='turn')return /^Blind/.test(p.key)?cfg.hudTurnBlindSpot==='on':cfg.hudTurnSignals==='on';if(k==='pdc')return cfg.hudPdc==='on';if(k==='door')return cfg.hudDoorAlert!=='off';if(k==='headway')return cfg.hudHeadway!=='off'||cfg.hudLaneLines==='on';if(k==='launch')return cfg.hudLaunch==='on';if(k==='light')return cfg.hudTrafficLight!=='off';if(k==='weather')return cfg.hudWeather!=='off';if(k==='music')return cfg.hudMusic==='on'||cfg.hudMusic==='change';if(k==='arnav')return cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(k==='acc')return cfg.hudYieldAcc!=='off';if(k==='nav')return p.key==='CarAlert'?true:cfg.hudNavigationEnabled!==false&&cfg.navDisplayMode!=='stock';return true;}
  // (1.3.109, the user) a larger size that would take a selected part (or the selected parts together) past the HUD's
  // edge (the cluster's for the cluster) is not taken: the part stays as it is. Measured where the part would be, not
  // where it is pulled back to.

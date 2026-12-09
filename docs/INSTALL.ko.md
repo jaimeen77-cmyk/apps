@@ -30,7 +30,7 @@ MGU Store에서 **Settings → Add source(소스 추가)**를 열고 아래 소�
 
 | Store 목록 이름 | 버전 | iDrive 7 | iDrive 8 | 함께 설치되는 도구 |
 |---|---|:-:|:-:|---|
-| 허드레드라인 (한국어) / HUD Redline (English), 전 계기판 레드라인 | 1.5.92 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.14.6(이 소스, 앞차·차선 도우미), `mgu-deploy` 0.7.17+ |
+| 허드레드라인 (한국어) / HUD Redline (English), 전 계기판 레드라인 | 1.5.93 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.14.6(이 소스, 앞차·차선 도우미), `mgu-deploy` 0.7.17+ |
 | 아이드라이브 회로 (한국어) / iDrive Circuit (English) | 1.0.5 | ✅ | ✅ | `mgu-deploy` |
 | 8게임즈 | 0.2.4 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-deploy` |
 | GIF 플레이어 (한국어) | 0.4.8 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-gif-net` 0.1.0(이 소스), `mgu-deploy` |

@@ -369,7 +369,7 @@ function start(ctx) {
             // (1.5.53) the Music layout, and the music line over any layout (music-overlay.js): the song read by the helper's probe
             // (1.5.60) the HUD showing the AR navigation layout: its arrow follows the guidance, the yaw rate and the heading
             const arFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-arnav'&&!c[d+'RpmGaugeHidden']));
-            const musicFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden'])),musicOn=live&&config.appEnabled&&(musicFaces.length>0||config.hudMusic==='on');
+            const musicFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden'])),musicOn=live&&config.appEnabled&&(musicFaces.length>0||config.hudMusic==='on'||config.hudMusic==='change');
             const compassFaces=['cluster','hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden']));
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
             if(before.torque&&!collection.torque)controller.telemetry.clear();
@@ -726,7 +726,7 @@ function start(ctx) {
             { const wv = live && config.appEnabled ? weatherHud.view(at, config.hudWeather, auxNow && auxNow.outside) : null;
               weatherOverlay.tick(wv && !accOver(D.weatherRect(config)) ? wv : null, config, D.previewShows(pv, config.hudWeather !== 'off', (p) => p === 'Weather'));
               // (1.5.53) the music line: the song now (not over the Music layout itself, which shows it)
-              musicOverlay.tick(live && config.appEnabled && config.hudMusic === 'on' && config.hudDesign !== 'rl-music' && musicNow && !accOver(D.musicRect(config)) ? musicNow : null, config, D.previewShows(pv, config.hudMusic === 'on', (p) => p === 'Music') ? musicSample() : null); }
+              musicOverlay.tick(live && config.appEnabled && (config.hudMusic === 'on' || config.hudMusic === 'change') && config.hudDesign !== 'rl-music' && musicNow && !accOver(D.musicRect(config)) ? musicNow : null, config, D.previewShows(pv, config.hudMusic === 'on' || config.hudMusic === 'change', (p) => p === 'Music') ? musicSample() : null, at); }
             pdcOverlay.tick(pdcView, config, D.previewShows(pv, config.hudPdc === 'on', (p) => p === 'Pdc'));
             // (1.4.46, the user) the lanes beside ours: the front camera's road users there, and the blind spot (amber a car, red the warning)
             const sides = sidesOn ? (() => { const m = laneLines.helper && laneLines.helper.last, cam = m && m.cam, bs = blindSpot.read(at), dir = controller.turn && controller.turn.indicator;
