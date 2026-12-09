@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.97 (lead-car helper 0.14.8)
+
+- **The song's time no longer repaints the other layouts** (probe-8: 'hud music.time' about once a second on every
+  layout, the RPM gauges' too). The song is in the HUD's frame key only on the Music layout, the one that draws it.
+- **20 frames a second while the RPM moves, was 30** (the user; probe-8: the app up to 53 % of a core with the gauge
+  repainted 17 times a second). The usual rate stays 15, 5 with nothing shown.
+- **The frame by part, in probe.txt (B-0)**: while the probe log is on, the frame's CPU is split into its parts
+  (signals, settings, aux, navigation, layouts, screens, alerts, helper, headway, lanes, overlays, others, status;
+  work-meter.js laps, 'fp:' parts). The helper 0.14.8 shows the five most in each sample ("frame by part") and all of
+  them over the minute with the time per frame, kept out of the CPU parts. Nothing else changes: it is to choose
+  which parts to skip while their values stay the same (B).
+
 ## HUD Redline 1.5.96 (lead-car helper 0.14.7)
 
 - **Why the HUD and the cluster repaint, in probe.txt** (the user: the CPU while driving is what to fix; probe-7: the

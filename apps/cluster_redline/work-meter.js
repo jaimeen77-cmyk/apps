@@ -24,6 +24,10 @@ function watchGc() {
 }
 /** (1.5.96) counts name once more, with no time (repaint-why.js's 'why:' parts). */
 function count(name) { ms[name] = ms[name] || 0; n[name] = (n[name] || 0) + 1; }
+// (1.5.97, B-0) the frame's parts: laps(on) gives fp(name), which adds the CPU since the last fp (or laps) to 'fp:'+name;
+// nothing measured with on false
+const NO_LAP = () => {};
+function laps(on) { if (!on) return NO_LAP; let t = start(); return (name) => { add('fp:' + name, t); t = start(); }; }
 /** {cpu: ms of CPU since the last call (null the first time), parts: [[name, ms, times]]}; then starts again. */
 function take() {
     watchGc();
@@ -32,4 +36,4 @@ function take() {
     const parts = Object.keys(ms).map((k) => [k, Math.round(ms[k] * 10) / 10, n[k] || 0]); ms = {}; n = {};
     return { cpu, parts };
 }
-module.exports = { start, add, count, take };
+module.exports = { start, add, count, laps, take };
