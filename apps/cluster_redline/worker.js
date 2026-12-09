@@ -319,6 +319,14 @@ function start(ctx) {
     // (1.5.86, probe-9: 23 times optimized and 22 times thrown away in 8 minutes, each compile 10-48 MB of V8's compiler
     // memory and seconds of a core on its helper threads: the CPU jumps) never optimized; what it calls still is
     try { const ow = require('./opt-watch'); ow.neverOptimize('worker.js tick', tick); ow.add('worker.js tick', tick); } catch (e) {}
+    // (1.5.92, probe-6: optimized and thrown away again and again in an hour, LaneOverlay.tick 72 times, bcModeNow 42,
+    // the helper's data 39, the HUD's frame 37...) these too run in V8's interpreter: no compile after compile
+    try { const ow = require('./opt-watch'), LL = require('./lane-lines'), DC = require('./display-config');
+        [['lane-lines.js LaneOverlay.tick', LL.LaneOverlay.prototype.tick], ['lane-lines.js LaneLines.read', LL.LaneLines.prototype.read],
+         ['display-config.js bcModeNow', DC.bcModeNow], ['display-config.js blindRect', DC.blindRect], ['display-config.js rpmOutput', DC.rpmOutput],
+         ['redline-hud.js frame', require('./redline-hud').frame], ['policy.js screenSettings', require('./policy').screenSettings],
+         ['controller.js Controller.tick', require('./controller').Controller.prototype.tick], ['render-state.js navKey', require('./render-state').navKey]]
+            .forEach(([n, f]) => ow.neverOptimize(n, f)); } catch (e) {}
     function tick() {
         const at = mono(), wt = require('./work-meter').start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
         try {

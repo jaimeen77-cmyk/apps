@@ -29,7 +29,7 @@ class LeadHelper {
             if (this.buf.length > 65536) this.buf = '';
             require('./work-meter').add('helper', wt);   /* (1.5.73) its time measured */
         };
-        s.on('data', onData); try { require('./opt-watch').add('lead-helper.js data', onData); } catch (e) {}   /* (1.5.85) watched for V8 optimizing it again and again */
+        s.on('data', onData); try { const ow = require('./opt-watch'); ow.neverOptimize('lead-helper.js data', onData); ow.add('lead-helper.js data', onData); } catch (e) {}   /* (1.5.92, probe-6: optimized and lost 39 times) in the interpreter */   /* (1.5.85) watched for V8 optimizing it again and again */
         const gone = () => { if (this.sock !== s) return; this.sock = null; this.state = this.lines ? 'lost' : 'absent'; this.retryAt = this.clock() + RETRY_MS; };
         s.on('error', gone); s.on('close', gone);
     }

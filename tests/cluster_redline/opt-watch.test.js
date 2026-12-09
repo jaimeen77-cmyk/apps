@@ -20,4 +20,11 @@ for (let i = 0; i <= 10; i++) m.app({ pid: process.pid, rss: 1e8, heap: 5e7, ext
 const tx = m.text(6e12 + 11000);
 assert(/functions V8 optimized again and again \(app 1\.5\.85; 900 watched, 120 optimized now, every 2 s since the probe log came on; never optimized \(1\.5\.86\): worker\.js tick\): worker\.js tick 7x optimized, 6x lost/.test(tx), tx);
 assert(/optimized: worker\.js tick/.test(tx), 'the sample it was optimized in ' + tx);
+// (1.5.92, probe-6) the functions optimized and lost again and again: kept in the interpreter too
+{ const fs = require('fs'), w = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8'), l = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/lead-helper.js'), 'utf8');
+  ['LaneOverlay.prototype.tick', 'LaneLines.prototype.read', 'DC.bcModeNow', 'DC.blindRect', 'DC.rpmOutput', "require('./redline-hud').frame", "require('./policy').screenSettings", 'Controller.prototype.tick', "require('./render-state').navKey"].forEach((f) => assert(w.includes(f), f));
+  assert(/ow\.neverOptimize\('lead-helper\.js data', onData\)/.test(l));
+  const root = process.argv[2] ? path.join(path.resolve(process.argv[2]), 'source/javascript') : path.join(__dirname, '../../apps/cluster_redline');
+  const LL = require(root + '/lane-lines'), DC = require(root + '/display-config');
+  [LL.LaneOverlay.prototype.tick, LL.LaneLines.prototype.read, DC.bcModeNow, DC.blindRect, DC.rpmOutput, require(root + '/redline-hud').frame, require(root + '/policy').screenSettings, require(root + '/controller').Controller.prototype.tick, require(root + '/render-state').navKey].forEach((f, i) => assert.strictEqual(typeof f, 'function', 'function ' + i)); }
 console.log('opt-watch test: passed');

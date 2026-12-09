@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Generate the Korean SDK-free RHMI/runtime templates for apps taken from NamelsMissing/mgu-apps.
 
-GIF Home (gif_home) is built the way MGU Monitor is
-(tools/prepare-storage.py): the UI, the runtime kit and the Korean font come from an MIT App Kit
+GIF Home (gif_home) is built from the kit: the UI, the runtime kit and the Korean font come from an MIT App Kit
 checkout (jaimeen77-cmyk/appsKOR); no SDK build, no oap-sdk and no node_modules. The app's own
 JavaScript is not in the template: tools/store-build.js adds the current apps/<id>/ source at
 install time. Korean text comes from app.json "translations"."ko" (settings, buttons and every
@@ -56,7 +55,7 @@ def localized(original):
 
 
 def patch_widget_text(module, app_id):
-    """Home-widget text (GIF names can be Korean) through the UTF-8 StringBundle, as MGU Monitor does."""
+    """Home-widget text (GIF names can be Korean) through the UTF-8 StringBundle."""
     code = module.read_text(encoding='utf-8')
     old = "        if ((type || 'Text') === 'Text') value = widgetText(value);\n        return Promise.resolve(this.comp.setValue(Number(spawnId), cell, value, type || 'Text'))"
     new = ("        if ((type || 'Text') === 'Text') {\n"

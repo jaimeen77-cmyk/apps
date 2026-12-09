@@ -136,13 +136,15 @@ let idleAt = -Infinity;
 const IDLE_RSS = 180 * 1048576;
 // (1.5.73, probe-7/8/9: closed by the car at 211-232 MB, never below) over HIGH_RSS a collection at once (every GC_MS
 // at most), the scenes' pools let go too (trim), not once a minute: the app stays under the line the car closes it at
-const HIGH_RSS = 190 * 1048576;
+// (1.5.92, probe-6: the app sat at 184-200 MB for an hour, so the collection over 190 ran again and again, major
+// collections 13-16 % of a core) over 200 MB, and at most every HIGH_MIN_MS
+const HIGH_RSS = 200 * 1048576, HIGH_MIN_MS = 20000;
 // (1.5.75) when a collection over the line did not bring the app 10 MB lower (memory V8 does not hold), the next one waits
 // HIGH_BACK_MS, not GC_MS: a full collection and the pools made again every 3 s for nothing
-const HIGH_BACK_MS = 30000;
+const HIGH_BACK_MS = 60000;   // (1.5.92) 60 s (was 30)
 let highs = 0, highRss = null, highAt = -Infinity;
 function idle(now, open, v8, vm, rss, trim) {
-    if (typeof rss === 'number' && rss >= HIGH_RSS && now - gcAt >= GC_MS && !(highRss !== null && rss > highRss - 10 * 1048576 && now - highAt < HIGH_BACK_MS)) {
+    if (typeof rss === 'number' && rss >= HIGH_RSS && now - gcAt >= GC_MS && now - highAt >= HIGH_MIN_MS && !(highRss !== null && rss > highRss - 10 * 1048576 && now - highAt < HIGH_BACK_MS)) {
         highs++; highRss = rss; highAt = now; try { if (trim) trim(); } catch (e) {} idleAt = now; return relieve(now, v8, vm); }
     // (1.5.30, probe-11/12: the JS heap held 74 MB for 31 used with the settings screen open) the screen open or not
     if (now - idleAt < IDLE_MS) return false;
@@ -175,4 +177,4 @@ function kept() {
     return out;
 }
 
-module.exports = { keepCode, V8_KEEP, tuned: () => tuned, HIGH_BACK_MS, HIGH_RSS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };
+module.exports = { keepCode, V8_KEEP, tuned: () => tuned, HIGH_BACK_MS, HIGH_RSS, HIGH_MIN_MS, highs: () => highs, IDLE_RSS, kept, wrapLayers, noteLag, takeLag, install, count, capNewSpace, cap, relieve, pressure, idle, availableMb, SAMPLE, CAP, GC_MS, LOW_MB, DROP_MB, TRIM_MS, IDLE_MS };

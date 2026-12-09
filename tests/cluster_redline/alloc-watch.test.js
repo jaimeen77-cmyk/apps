@@ -85,11 +85,12 @@ assert(/cmd\.mem\.lag = require\('\.\/alloc-watch'\)\.takeLag\(\)/.test(fs.readF
 // 1.5.33 (a little more memory for less CPU): the minute's collection only over 180 MB; the new space up to 32 MB
 {let n=0;const V8={setFlagsFromString(){}},VM={runInNewContext:()=>()=>{n++;}};let t=5e9;
  assert.strictEqual(aw.idle(t,false,V8,VM,150*1048576),false,'150 MB: none');assert.strictEqual(aw.idle(t+1,false,V8,VM,190*1048576),true,'190 MB: collected');assert.strictEqual(aw.CAP,16*1048576,'1.5.73: 16 MB again');
- /* (1.5.73) over 190 MB: at once (not once a minute), the pools let go too, every 3 s at most */
- let tr=0;const tm=()=>{tr++;};t+=1e6;assert.strictEqual(aw.idle(t,true,V8,VM,195*1048576,tm),true,'195 MB: collected');assert.strictEqual(tr,1);
- assert.strictEqual(aw.idle(t+1000,true,V8,VM,195*1048576,tm),false,'not within 3 s');assert.strictEqual(aw.idle(t+aw.GC_MS,true,V8,VM,195*1048576,tm),false,'1.5.75: no lower after it: waits');assert.strictEqual(tr,1);
- assert.strictEqual(aw.idle(t+aw.HIGH_BACK_MS,true,V8,VM,195*1048576,tm),true,'again after 30 s');assert.strictEqual(tr,2);
+ /* (1.5.73) over the line (1.5.92: 200 MB): at once (not once a minute), the pools let go too; (1.5.92) every 20 s at most */
+ let tr=0;const tm=()=>{tr++;};t+=1e6;assert.strictEqual(aw.idle(t,true,V8,VM,205*1048576,tm),true,'205 MB: collected');assert.strictEqual(tr,1);
+ assert.strictEqual(aw.idle(t+1000,true,V8,VM,205*1048576,tm),false,'not within 3 s');assert.strictEqual(aw.idle(t+aw.HIGH_MIN_MS,true,V8,VM,205*1048576,tm),false,'1.5.75: no lower after it: waits');assert.strictEqual(tr,1);
+ assert.strictEqual(aw.idle(t+aw.HIGH_BACK_MS,true,V8,VM,205*1048576,tm),true,'again after 60 s');assert.strictEqual(tr,2);
  assert.strictEqual(aw.idle(t+aw.HIGH_BACK_MS+aw.GC_MS,true,V8,VM,184*1048576,tm),false,'184 MB with the screen open: the minute rule');
- t+=1e6;aw.idle(t,true,V8,VM,215*1048576,tm);assert.strictEqual(aw.idle(t+aw.GC_MS,true,V8,VM,200*1048576,tm),true,'15 MB lower: again after 3 s');}
+ t+=1e6;aw.idle(t,true,V8,VM,225*1048576,tm);assert.strictEqual(aw.idle(t+aw.GC_MS,true,V8,VM,210*1048576,tm),false,'(1.5.92) not within 20 s');assert.strictEqual(aw.idle(t+aw.HIGH_MIN_MS,true,V8,VM,210*1048576,tm),true,'15 MB lower: again after 20 s');
+ assert.strictEqual(aw.HIGH_RSS,200*1048576);assert.strictEqual(aw.HIGH_BACK_MS,60000);assert.strictEqual(aw.HIGH_MIN_MS,20000);}
 assert(/allocWatch\.idle\(now, open, undefined, undefined, rss, trim\)/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8')),'main.js gives the trim');
 console.log('alloc-watch ok');

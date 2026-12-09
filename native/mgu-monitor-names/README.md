@@ -1,5 +1,8 @@
 # MGU Monitor app names and usage 0.2.1
 
+**MGU Monitor is no longer published.** This tool stays in the Store listing only so cars that have it can remove it
+(remove MGU Monitor first, then this tool). Do not install it.
+
 Required by both MGU Monitor 1.1.1 language editions. MGU Store packages this
 component directly with its standard tool packer; no build step or SDK.
 

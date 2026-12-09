@@ -17,10 +17,9 @@ In MGU Store open **Settings → Add source** and add the sources below. The bra
 
 | Source | Needed | What it offers |
 |---|---|---|
-| **`jaimeen77-cmyk/apps`** | Yes | This repository's apps: Cluster Redline, MGU Monitor, iDrive Circuit, Seats Easy Access, 8게임즈 (Parked Games), GIF 플레이어 (GIF player), 스포티파이 (Spotify, Korean edition), and the tools `redline-lead` (Cluster Redline lead-car helper), `mgu-gif-net`, `mgu-monitor-names` |
+| **`jaimeen77-cmyk/apps`** | Yes | This repository's apps: Cluster Redline, iDrive Circuit, 8게임즈 (Parked Games), GIF 플레이어 (GIF player), 스포티파이 (Spotify, Korean edition), and the tools `redline-lead` (Cluster Redline lead-car helper), `mgu-gif-net`, `mgu-monitor-names` |
 | **`jaimeen77-cmyk/appsKOR`** | For 8게임즈, the GIF player and Spotify | The GPU renderer (`idrive7-renderd`), the iDrive controller gate (`mgu-inputgate`), 15 Korean apps |
 | The Store's default source (`robertnisipeanu/idrive-apps`) | For Cluster Redline | The cluster renderer (`cluster-render`), `mgu-deploy` |
-| `IterioDev/car-apps` | For Seats Easy Access | Comfort (`iteriodev-comfort`) |
 
 Then press **Check now**. If the Store says Offline, check the internet connection first.
 
@@ -31,10 +30,8 @@ If no registered source offers the tool, the Store blocks the install and says w
 
 | Store listing | Version | iDrive 7 | iDrive 8 | Tools installed with it |
 |---|---|:-:|:-:|---|
-| HUD Redline (English) / 허드레드라인 (Korean), formerly Cluster Redline | 1.5.91 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.14.6 (this source, the lead-car and lane helper), `mgu-deploy` 0.7.17+ |
-| MGU Monitor (English) / MGU 모니터 (한국어) | 1.1.11 | ✅ | ✅ | `mgu-monitor-names` 0.2.1 (this source), `mgu-deploy` |
+| HUD Redline (English) / 허드레드라인 (Korean), formerly Cluster Redline | 1.5.92 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.14.6 (this source, the lead-car and lane helper), `mgu-deploy` 0.7.17+ |
 | iDrive Circuit (English) / 아이드라이브 회로 (한국어) | 1.0.5 | ✅ | ✅ | `mgu-deploy` |
-| Seats Easy Access (English) / 시트 Easy Access (한국어) | 0.7.13 | ✅ | ✅ | `iteriodev-comfort` 0.6.1+, `mgu-deploy` 0.7.11+ |
 | 8게임즈 (Korean only) | 0.2.4 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-deploy` |
 | GIF 플레이어 (한국어) (Korean only) | 0.4.8 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-gif-net` 0.1.0 (this source), `mgu-deploy` |
 | Spotify (한국어) (Korean only) | 2.0.0 | ✅ | — | `idrive7-renderd` 2.1.7+, `mgu-inputgate` 1.0.0+, `mgu-deploy` 0.7.17+ |
@@ -51,18 +48,16 @@ Open an installed app from the car's app list. What to do first is in each app's
 | App | Guide |
 |---|---|
 | Cluster Redline | [User guide](CLUSTER-REDLINE.md) — Basic settings → App operation → **Start app** |
-| MGU Monitor | [Guide](../apps/storage/README.md) — place its widget on the home screen |
 | iDrive Circuit | [Guide](../apps/idrive_circuit/README.md) |
 | 8게임즈 | [Korean guide](../apps/parked_games/README.ko.md) |
 | GIF player | [Guide](../apps/gif_home/README.md) — upload GIFs from your phone |
 | Spotify | [Korean guide](../apps/spotify/README.ko.md) — connect your account by QR, needs the internet |
-| Seats Easy Access | [Guide](../apps/seats_easy_access/README.md) |
 
-### Placing a widget on the home screen (MGU Monitor, GIF player)
+### Placing a widget on the home screen (GIF player)
 
 1. On the iDrive **HOME** screen push the controller **up** to open the top menu.
 2. Choose **Customize main menu**.
-3. Choose a slot and add **MGU Monitor** or **GIF 플레이어** from the list.
+3. Choose a slot and add **GIF 플레이어** from the list.
 4. A **large tile** gives the large widget with the graphs or the GIF; a narrow tile gives the small widget with text only.
 5. Save.
 
@@ -89,5 +84,5 @@ MGU Store → **Installed** → the app → remove. The tools (renderers and so 
 | The GIF player or 8게임즈 is slow and touch does nothing | Whether the GPU renderer (`idrive7-renderd`) is installed and the appsKOR source registered |
 | Cluster Redline does not show on the cluster | [Troubleshooting in the Redline guide](CLUSTER-REDLINE.md#troubleshooting) |
 
-The apps only **read** vehicle signals (Seats Easy Access moves the seats; Cluster Redline only draws on the cluster and the HUD).
+The apps only **read** vehicle signals (Cluster Redline only draws on the cluster and the HUD).
 Do not operate the apps while driving.
