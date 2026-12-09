@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.98
+
+- **The settings read only when one changed (B-1)** (probe-9: the frame's 'settings' part 2.8 ms a frame, 3.4 % of a
+  core, in every layout and standing too). The frame read all 561 settings each frame to see whether one had changed;
+  it now reads them when the kit says one changed (settings onChange), and once every 2 s in case a change came another
+  way. The data asked for and the layouts' faces (data-demand, screenSettings) are worked out again only when the
+  settings or the drive mode change. Nothing on the displays changes; a setting still shows from the next frame.
+- **The Fuel economy gauge's live km/L at most twice a second** (the user; probe-9: 'hud eco.kml' up to 8 repaints a
+  second, each a whole HUD). To or from '--' and the fuel cut still show at once.
+
 ## HUD Redline 1.5.97 (lead-car helper 0.14.8)
 
 - **The song's time no longer repaints the other layouts** (probe-8: 'hud music.time' about once a second on every
