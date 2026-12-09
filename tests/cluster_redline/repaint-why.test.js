@@ -22,7 +22,9 @@ const st=(o)=>Object.assign({config:settings({hudDesign:'rl-arnav'}),rpm:2000,ge
   e2=JSON.stringify([['redline',JSON.stringify(['m',{},0,0,0,{},true,[],'S',null,null,40,'c',null,null,null,{pedal:4,kml:10},{title:'a',time:{pos:2000}}])]]);
  assert.deepStrictEqual(RW.why(e1,e2),['eco.pedal','music.time']);
  assert.deepStrictEqual(RW.why(JSON.stringify([['Direction',1]]),JSON.stringify([['Direction',2],['Text',1]])),['Direction','Text shown']);
- assert.deepStrictEqual(RW.why('a|b','a|c'),['other'],'another painter\'s key');}
+ assert.deepStrictEqual(RW.why('a|b','a|c'),['other'],'another painter\'s key');
+ // (1.5.100) the settings as a token
+ assert.deepStrictEqual(RW.why(JSON.stringify(['\u0000cfg1',['ar',1]]),JSON.stringify(['\u0000cfg2',['ar',1]])),['settings']);}
 // counted only while on, as work-meter 'why:' parts with no time
 {W.take();RW.setOn(false);RW.note('hud','["x"]','["y"]');assert(!W.take().parts.some(p=>/^why:/.test(p[0])),'off: nothing');
  RW.setOn(true);RW.note('hud',null,'[]');RW.note('hud',null,'[]');const p=W.take().parts.find(p=>p[0]==='why:hud first');assert(p&&p[1]===0&&p[2]===2,JSON.stringify(p));RW.setOn(false);}
