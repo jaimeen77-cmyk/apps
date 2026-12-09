@@ -82,4 +82,6 @@ function ecoOf(probe, now) {
     if (pedal === null && recup === null) return null;
     return { pedal, recup: !!recup };
 }
-module.exports = { ecoOf, pedalOf, recupOf, SAMPLE, PEDAL_STALE_MS, Fuel, fuelOf, counterOf, averageOf, UL_TO_LPH };
+// (1.5.98, the user; probe-9) the live km/L shown at most this often (worker.js holds it between)
+const KML_EVERY_MS = 500;
+module.exports = { KML_EVERY_MS, ecoOf, pedalOf, recupOf, SAMPLE, PEDAL_STALE_MS, Fuel, fuelOf, counterOf, averageOf, UL_TO_LPH };

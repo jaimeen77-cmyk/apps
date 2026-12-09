@@ -88,6 +88,11 @@ function start(ctx) {
     }
     let lastYieldAt = -Infinity;
     const SETTING_KEYS = Object.keys(DEFAULTS).filter((k) => k !== 'frameRate');let lastRaw = null;
+    // (1.5.98, B-1; probe-9: 'settings' 2.8 ms a frame in every layout, standing too) the settings read again only when one
+    // changed (the kit's onChange), and once every 2 s in case a change came another way; the data asked for and the
+    // layouts' faces worked out again only when the settings or the drive mode changed
+    let settingsDirty = true, settingsReadAt = -Infinity, settingsHeard = false, derived = null, kmlHold = null;
+    try { if (ctx.settings && typeof ctx.settings.onChange === 'function') { ctx.settings.onChange(() => { settingsDirty = true; }); settingsHeard = true; } } catch (e) {}
     let config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;
     let rendererInfo = renderer.inspect(undefined, fs), lastRendererCheck = -Infinity, connectionStarted = false, gearSub, fesSub, programSub;
@@ -359,21 +364,28 @@ function start(ctx) {
             // (1.4.0) the settings are read every frame but normalised only when one of them changed (the full
             // normalisation was a third of the loop's own time on the host, 2026-11-29)
             fp('signals');
-            const raw = {};let same = !!lastRaw;
-            for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
-            if (!same) { config = settings(raw); lastRaw = raw; }
-            const before=collection;collection=demand(config,controller.policy.mode);
-            // (1.4.10) the displays with the Animation layout: on the common screen, or on the drive mode's own screen (a mode set
-            // to its own Animation screen over another common design had no car frames, so its picture never showed)
-            const carFacesNow=['cluster','hud'].filter(d=>carMeterFaces(config).includes(d)||carMeterFaces(screenSettings(config,d,controller.policy.mode)).includes(d));
-            // (1.4.20) the displays with the Compass layout now (the common screen or the drive mode's own): the helper's position
-            // (1.5.44) the displays showing the Pedal gauge layout (HUD only): the helper's probe reads its pedal and recuperation
-            const ecoFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>(c[d+'Design']==='rl-eco'||c[d+'Design']==='rl-fuel')&&!c[d+'RpmGaugeHidden']));
-            // (1.5.53) the Music layout, and the music line over any layout (music-overlay.js): the song read by the helper's probe
-            // (1.5.60) the HUD showing the AR navigation layout: its arrow follows the guidance, the yaw rate and the heading
-            const arFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-arnav'&&!c[d+'RpmGaugeHidden']));
-            const musicFaces=['hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden'])),musicOn=live&&config.appEnabled&&(musicFaces.length>0||config.hudMusic==='on'||config.hudMusic==='change');
-            const compassFaces=['cluster','hud'].filter(d=>[config,screenSettings(config,d,controller.policy.mode)].some(c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden']));
+            if (!settingsHeard || settingsDirty || at - settingsReadAt >= 2000) { settingsDirty = false; settingsReadAt = at;
+                const raw = {};let same = !!lastRaw;
+                for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
+                if (!same) { config = settings(raw); lastRaw = raw; } }
+            const before=collection,modeNow=controller.policy.mode;
+            if(!derived||derived.config!==config||derived.mode!==modeNow){const sc={cluster:screenSettings(config,'cluster',modeNow),hud:screenSettings(config,'hud',modeNow)},has=(faces,test)=>faces.filter(d=>[config,sc[d]].some(test(d)));
+                derived={config,mode:modeNow,demand:demand(config,modeNow),
+                    // (1.4.10) the displays with the Animation layout: on the common screen, or on the drive mode's own screen (a mode set
+                    // to its own Animation screen over another common design had no car frames, so its picture never showed)
+                    car:['cluster','hud'].filter(d=>carMeterFaces(config).includes(d)||carMeterFaces(sc[d]).includes(d)),
+                    // (1.5.44) the displays showing the Pedal gauge layout (HUD only): the helper's probe reads its pedal and recuperation
+                    eco:has(['hud'],d=>c=>(c[d+'Design']==='rl-eco'||c[d+'Design']==='rl-fuel')&&!c[d+'RpmGaugeHidden']),
+                    // (1.5.60) the HUD showing the AR navigation layout: its arrow follows the guidance, the yaw rate and the heading
+                    ar:has(['hud'],d=>c=>c[d+'Design']==='rl-arnav'&&!c[d+'RpmGaugeHidden']),
+                    // (1.5.53) the Music layout, and the music line over any layout (music-overlay.js): the song read by the helper's probe
+                    music:has(['hud'],d=>c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden']),
+                    // (1.4.20) the displays with the Compass layout now (the common screen or the drive mode's own): the helper's position
+                    compass:has(['cluster','hud'],d=>c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden'])};}
+            // a copy each frame: the lanes and the greeting add their fields to it below
+            collection=Object.assign({},derived.demand,{fields:new Set(derived.demand.fields)});
+            const carFacesNow=derived.car,ecoFaces=derived.eco,arFaces=derived.ar,musicFaces=derived.music,compassFaces=derived.compass;
+            const musicOn=live&&config.appEnabled&&(musicFaces.length>0||config.hudMusic==='on'||config.hudMusic==='change');
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
             if(before.torque&&!collection.torque)controller.telemetry.clear();
             if(before.gear&&!collection.gear)gearbox.clear();
@@ -526,7 +538,13 @@ function start(ctx) {
             { const on = live && config.appEnabled && ecoFaces.length > 0, pv1 = previewPresence.fresh() ? D.layoutPreview(config) : null;
               // (1.5.46) the Fuel economy gauge: the live km/L from the injection counter and the speed, the cluster's trip average
               const kmh = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null, running = controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500;
-              controller.aux.eco = (on ? EG.fuelOf(probeLive, Date.now(), kmh, fuelFlow, running) : null) || (pv1 && pv1.display === 'hud' && (config.hudDesign === 'rl-eco' || config.hudDesign === 'rl-fuel') ? EG.SAMPLE : null); }
+              const eco = on ? EG.fuelOf(probeLive, Date.now(), kmh, fuelFlow, running) : null;
+              // (1.5.98, the user; probe-9: 'hud eco.kml' up to 8 repaints a second) the live km/L shown at most twice a second
+              // (its 0.1 steps; to or from '--' / cut at once)
+              if (eco) { const k = typeof eco.kml === 'number' ? Math.round(eco.kml * 10) / 10 : null;
+                  if (k !== null && kmlHold && kmlHold.k !== null && k !== kmlHold.k && at - kmlHold.at < EG.KML_EVERY_MS) eco.kml = kmlHold.v;
+                  else if (!kmlHold || k !== kmlHold.k) kmlHold = { k, v: eco.kml, at }; } else kmlHold = null;
+              controller.aux.eco = eco || (pv1 && pv1.display === 'hud' && (config.hudDesign === 'rl-eco' || config.hudDesign === 'rl-fuel') ? EG.SAMPLE : null); }
             // (1.5.53, helper 0.13.22) the song now and its cover (a small RGB square sent once for each new one: the app says
             // which it has, coverSeq); a sample in the layout editor's preview
             { const mv = musicOn && probeLive && probeLive.music, pv2 = previewPresence.fresh() ? D.layoutPreview(config) : null;
@@ -792,7 +810,7 @@ function start(ctx) {
                     collection:{fields:Array.from(collection.fields),metrics:Array.from(collection.aux),subscriptions:collectors.status()},
                     navigationInputs: {fields:navigationFields.filter(field=>collection.fields.has(guidance.INTERFACE+'.'+field)),available:navigationAvailable,pending:guidancePending,reads:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationReadState[field];return out;},{}),
                         agesMs:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationSeenAt[field]===undefined?null:Math.max(0,at-navigationSeenAt[field]);return out;},{})}, nativeStatus: nativeStatus,
-                    renderer: rendererInfo, rendererBackend: client.backend || null, rendererTargets: client.targets || '', requestedSettings: raw,
+                    renderer: rendererInfo, rendererBackend: client.backend || null, rendererTargets: client.targets || '', requestedSettings: lastRaw,
                     profile: config.engineProfile, config: config,
                     errors: errors.slice(-8), source: live ? 'live-someip' : 'offline-disabled',
                     gearSignals: gearbox.samples, transitions: controller.transitions,
