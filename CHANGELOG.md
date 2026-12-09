@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.92
+
+- **No more compiling the same functions again and again** (probe-6: in an hour V8 optimized and threw away
+  `LaneOverlay.tick` 72 times, `bcModeNow` 42, the helper's message reader 39, the HUD's `frame` 37, `screenSettings`
+  29, `Controller.tick` 28...). Those ten now run in V8's interpreter, as the outputs' tick does since 1.5.86: no
+  compile (CPU and 1-4 MB of the compiler's memory) after compile. They run a little slower each time.
+- **The collection over the memory line less often** (probe-6: the app sat at 184-200 MB for the hour, so the full
+  collection over 190 MB ran again and again, 13-16 % of a core at times): the line is 200 MB, a collection over it at
+  most every 20 s, and 60 s (was 30) when the last one did not bring the app 10 MB lower. The car closed the app at
+  211 MB and over.
+- Tests: `opt-watch`, `alloc-watch`.
+
 ## MGU Monitor and Seats Easy Access taken off the Store
 
 - **MGU Monitor is no longer published** (the user): its source (`apps/storage`), Store listings (`storage`,
