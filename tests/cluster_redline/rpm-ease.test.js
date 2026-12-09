@@ -7,7 +7,7 @@ const assert=require('assert'),path=require('path'),root=path.join(path.resolve(
 const {Policy,settings}=require(root+'/policy');
 const p=new Policy();p.rpmSample(2000,0);assert.strictEqual(p.shownRpm(0),2000,'the first value at once');
 p.rpmSample(3000,100);const a=p.shownRpm(100),b=p.shownRpm(150),c=p.shownRpm(200),d=p.shownRpm(400);
-assert.strictEqual(a,2000,'from where it was when the value came');assert(b>2000&&b<c&&c<d,'eases up: '+[a,b,c,d]);assert(d>=2980,'there in a few frames: '+d);
+assert.strictEqual(a,2000,'from where it was when the value came');assert(b>2000&&b<c&&c<d,'eases up: '+[a,b,c,d]);assert(d>=2940,'there in a few frames (60 rpm steps since 1.5.99): '+d);
 p.rpmSample(7500,500);assert.strictEqual(p.shownRpm(500),7500,'a jump over 3000: at once');
 p.rpmSample(800,550);p.shownRpm(560);p.rpmSample(0,570);assert.strictEqual(p.shownRpm(570),0,'the engine stopped: at once');
 p.rpmSample(null,600);assert.strictEqual(p.shownRpm(600),null);
@@ -22,7 +22,7 @@ console.log('PASS: the rpm drawn eases between the car\'s values; the checks use
 // (1.5.73, the user: 26 % CPU standing still) the idle rpm wandering by +-25: the rpm drawn holds (no repaint), no 30 fps
 {const P=require(path.join(root,'policy')).Policy,p=new P();let t=0,ch=0,last=null,mv=0;p.rpmSample(750,0);p.shownRpm(0);
  const w=[0,12,-10,20,-25,5,-18,24,-6,15];for(let i=0;i<200;i++){t+=50;if(i%2===0)p.rpmSample(750+w[(i/2)%w.length],t);const v=p.shownRpm(t);if(v!==last)ch++;last=v;if(p.rpmMoving())mv++;}
- /* (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) 10 rpm steps again */assert(ch>2,'idle: each 10 rpm step drawn again ('+ch+' changes)');
+ /* (1.5.99, the user) 60 rpm steps: the idle wandering drawn once at most */assert(ch<=1,'idle: the rpm drawn holds ('+ch+' changes)');assert.strictEqual(mv,0,'idle: no 20 fps');
  p.rpmSample(3000,t);t+=1000;assert.strictEqual(p.shownRpm(t),3000,'a real change still reaches the value');}
 // (1.5.73, the user: 28 % CPU with the engine off, only the music) the engine off, nothing shown, the settings closed: 5 frames a second
 {const w=require('fs').readFileSync(path.join(root,'worker.js'),'utf8');assert(/const MOVING_FPS = 20, IDLE_FPS = 5;/.test(w)&&/if \(idleNow\) fr = Math\.min\(fr, IDLE_FPS\);/.test(w)&&/idleNow = !\(controller\.policy\.rpm > 0 && [^;]*\.requested\)\) && !previewPresence\.fresh\(\);/.test(w),'idle rate');}

@@ -147,7 +147,9 @@ const RPM_EASE_MS = 70, RPM_SNAP = 3000;
 // the whole HUD, and over 20 rpm the frames went to 30 a second. The rpm drawn moves on only by RPM_STEP or more (about a
 // pixel of a gauge), and the 30 frames only while the rpm is RPM_MOVING or more from it
 // (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) back to 10 rpm steps and 30 frames from 20 rpm away
-const RPM_STEP = 10, RPM_MOVING = 20;
+// (1.5.99, the user: the CPU while driving; probe 1.5.98: the gauge's repaints a whole HUD each, about 20 ms, up to
+// 8.7 a second) 60 rpm steps (about 2 pixels of a gauge), and 20 frames a second only 60 rpm or more away
+const RPM_STEP = 60, RPM_MOVING = 60;
 class Policy {
     constructor() { this.reset(); }
     reset() { this.drawn = null; this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }

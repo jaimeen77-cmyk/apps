@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.99
+
+- **The RPM gauges move in 60 rpm steps** (the user; probe of 1.5.98: each step of the gauge repainted the whole HUD,
+  about 20 ms, up to 8.7 times a second while driving). The rpm drawn moves on by 60 rpm or more (about 2 pixels of a
+  gauge; 10 since 1.5.88), and the 20 frames a second only while the rpm is 60 or more away from it (was 20). The
+  idle rpm's wandering draws nothing. The shift light and the limiter still use the rpm as the car sends it.
+
 ## HUD Redline 1.5.98
 
 - **The settings read only when one changed (B-1)** (probe-9: the frame's 'settings' part 2.8 ms a frame, 3.4 % of a
