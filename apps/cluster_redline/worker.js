@@ -306,7 +306,7 @@ function start(ctx) {
     // (1.5.32, the user: the HUD turn signal stutters; draw it right) the flash's on / off is applied at its own moment by a
     // timer of its own that only flips the overlay layers' opacity (a few bytes), not on the background app's 50 ms beat
     // after the whole frame's work
-    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 30, IDLE_FPS = 5;/* (1.5.88, the user) 20 again with nothing shown (1.5.73: 5); (1.5.91, the user: the CPU too high) 5 again */let boostRpm = true, idleNow = false;
+    let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 20, IDLE_FPS = 5;/* (1.5.97, the user; probe-8: the app up to 53 % with the gauge repainted 17 times a second) 20 while the rpm moves, was 30 *//* (1.5.88, the user) 20 again with nothing shown (1.5.73: 5); (1.5.91, the user: the CPU too high) 5 again */let boostRpm = true, idleNow = false;
     function armTurnEdge() {
         if (turnEdgeTimer) { clearTimeout(turnEdgeTimer); turnEdgeTimer = null; }
         if (!turnEdgeArgs || stopped) return;
@@ -329,6 +329,8 @@ function start(ctx) {
             .forEach(([n, f]) => ow.neverOptimize(n, f)); } catch (e) {}
     function tick() {
         const at = mono(), wt = require('./work-meter').start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
+        // (1.5.97, B-0) the frame's time by part while the probe log is on (work-meter.js laps, 'fp:' parts): what the frame spends without a repaint
+        let fp = () => {}; try { fp = require('./work-meter').laps(require('./repaint-why').isOn()); } catch (e) {}
         try {
             if (live && at - lastRendererCheck >= 1000) {
                 lastRendererCheck = at;
@@ -356,6 +358,7 @@ function start(ctx) {
             if (fesSub && (fesSub.available === false || fesSub.error)) controller.telemetry.clear();
             // (1.4.0) the settings are read every frame but normalised only when one of them changed (the full
             // normalisation was a third of the loop's own time on the host, 2026-11-29)
+            fp('signals');
             const raw = {};let same = !!lastRaw;
             for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
             if (!same) { config = settings(raw); lastRaw = raw; }
@@ -383,6 +386,7 @@ function start(ctx) {
             collectors.reconcile(collection.fields,at);
             // Auxiliary values are not used by the maneuver decoder. Do not
             // compete with its reads for metrics that neither RPM face shows.
+            fp('settings');
             const neededAux=collection.aux;
             auxSubs.forEach(entry=>{
                 const {source,sub}=entry,available=!!(sub.available&&!sub.error);
@@ -418,6 +422,7 @@ function start(ctx) {
                 // (1.3.59; black there is see-through)
                 if(carFaces.length){if(!MP.folder()&&ctx.dataDir)MP.setDir(ctx.dataDir);MP.scan(at);}
                 controller.aux.car={};carFaces.forEach(d=>{controller.aux.car[d]=MP.frameOf(d,stage,speed,at,g);});}
+            fp('aux');
             const navigationAvailable = !!(guidanceSub && guidanceSub.available === true && !guidanceSub.error);
             if (!navigationAvailable) { navigationRevision++; navigation.clear(); maneuvers.clearGuidance(); }
             Object.keys(PROJECTED).forEach((provider)=>{
@@ -509,6 +514,7 @@ function start(ctx) {
             // while the driver greeting shows, the Redline HUD face steps aside (greeting-overlay.js)
             controller.greetingHold = !!greetingNow;
             // BC mode (bc-follow.js): whether the drive mode now follows the BC button; the settings side applies its page
+            fp('navigation');
             require('./bc-follow').setNow({ cluster: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Cluster'), hud: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Hud') });
             // (1.4.25, the user: '--' while driving; the QR log had the heading) the Compass's heading handed over before the frame
             // is drawn: 1.4.20-1.4.24 set it after the drawing, and the readouts rebuilt at the next frame's start dropped it
@@ -539,7 +545,9 @@ function start(ctx) {
               else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.place = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? (require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga') : null; controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; }
               // (1.5.66, the user: "the dong name does not move") while its place is set, the name shows (a sample without one), guidance or not
               controller.aux.placeAlways = !!(pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav'); if (controller.aux.placeAlways && !controller.aux.place) controller.aux.place = require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga'; }
+            fp('layouts');
             const state = controller.tick(at, config);
+            fp('screens');
             // (1.5.69, the user) 30 frames a second only while a shown output draws the rpm: not for the AR layout's HUD alone (1.5.70: nor the Pedal / Fuel economy / Music layouts)
             // (1.5.73, the user: 28 % CPU with the engine off, only the music on) the engine off, nothing shown on either display
             // and the settings screen not open: the whole frame's work 5 times a second instead of 20 (a display asked for again
@@ -589,6 +597,7 @@ function start(ctx) {
             // (1.3.95) the nav-probe.log for a phone: the helper's page open while the screen asks for it, engine on or not
             // (1.3.96) the same connection asks the helper (0.6.0) for the car's position while the Position check is on
             // (1.3.97) and whether the cruise control (ACC) shows on the cluster: the cluster then gives way (2 s after it goes)
+            fp('alerts');
             {const shareOn = config.appEnabled && config.navShare === 'on' && !!ctx.dataDir, posOn = !!position && live && config.appEnabled && config.positionCheck === 'on', accCluster = live && config.appEnabled && config.clusterYieldAcc !== 'off', accHud = live && config.appEnabled && config.hudYieldAcc !== 'off', accOn = accCluster || accHud;
              // (1.4.1) the traffic light list: the car's position too
              const listOn = live && config.appEnabled && config.hudTrafficLight !== 'off';
@@ -681,6 +690,7 @@ function start(ctx) {
              if (listOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; trafficLights.position(p && p.map, at); } else if (trafficLights.fix) trafficLights.reset();
              if (posOn) position.fromHelper(shareHelper.last && shareHelper.last.position, at, shareHelper.state);}
             // (1.5.60) the AR turn check (ar-turn-check.js): the guidance, the yaw rate and the heading (the worker writes no log: the screen shows the turns)
+            fp('helper');
             if(live&&config.appEnabled&&config.arTurnCheck==='on'){const h=compass.read(at);arTurn.tick(at,controller.navigation,auxNow.yaw,h&&!h.stale?h.deg:null,carSpeed.at!==null&&at-carSpeed.at<=2000?carSpeed.v:null);}
             else if(arTurn.lastAt!==null)arTurn.reset();
             // (1.3.91) shown from the bumper: the correction (Lead-car headway, -2 m by default) on the distance and the time gap
@@ -700,6 +710,7 @@ function start(ctx) {
             gridOverlay.tick(!!(pv && pv.display === 'hud' && pv.part === 'Grid'));
             // (1.4.8) the stock ACC's area outlined while it is placed (or in the menu's preview)
             accOverlay.tick(config, D.previewShows(pv, config.hudYieldAcc !== 'off', (p) => p === 'Acc'));
+            fp('headway');
             const lightOn = live && config.appEnabled && config.hudTrafficLight !== 'off';
             laneLines.sync(lanesOn || lightOn);
             const sidesOn = lanesOn && config.hudLaneSides === 'on';
@@ -716,6 +727,7 @@ function start(ctx) {
             {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log']); } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;
             // (1.4.1) the traffic light: the camera's colour and the green light alert, else a listed light ahead (grey, its distance)
+            fp('lanes');
             if (lightOn) { trafficLight.fromHelper(laneLines.helper.last, at); trafficLight.tick(at, speedKmh); } else if (trafficLight.shown || trafficLight.redSince !== null) trafficLight.reset();
             {let lv = lightOn ? trafficLight.view(at) : null; const near = lightOn && (!lv || !lv.colour) ? trafficLights.tick(at, speedKmh) : null;
              // (1.4.23) the left-turn arrow kept with a listed light's distance, and with the green light alert off
@@ -734,6 +746,7 @@ function start(ctx) {
                 const others = cam && Array.isArray(cam.objects) ? cam.objects.filter((o) => o && [2, 3, 4, 5, 6].indexOf(o.type) >= 0 && o.x > 2 && o.x < 40 && Math.abs(o.y) >= 1.6 && Math.abs(o.y) <= 5.5).slice(0, 8).map((o) => ({ x: o.x, y: o.y, type: o.type })) : [];
                 return { wide: true, others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
             laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn);
+            fp('overlays');
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
             // engine runs; signs beside the turn arrows (blind-spot-overlay.js).
@@ -762,6 +775,7 @@ function start(ctx) {
             // (1.3.99) one badge: the navigation's own camera event first, else the public list's (speed-cams.js); the speed now
             const navCam = carAlerts && carAlerts.camera, listCam = camAlert && camAlert.camera, shownAlerts = carAlerts || listCam ? Object.assign({}, carAlerts || {}, { camera: navCam || listCam || null, speed: speedKmh }) : null;
             alertOverlay.tick(config, D.previewShows(pv, config.hudCarAlerts !== 'off', (p) => p === 'CarAlert') ? Object.assign({ preview: true }, ALERT_SAMPLE) : underPdc([D.navRect(config, 'CarAlert')]) ? null : shownAlerts);
+            fp('others');
             if (at - lastStatus >= 500) {
                 lastStatus = at;
                 latest = ({
@@ -787,6 +801,7 @@ function start(ctx) {
                     uploadBytes: controller.upload.sent, skippedUploads: controller.upload.skipped,
                 });
             }
+            fp('status');
         } catch (e) { controller.hide(); reportError('worker', e.message || e); }
         // (1.5.32, the user: draw the RPM gauges right) 30 frames a second while a gauge is on its way to the car's rpm,
         // the usual rate (20) once it is there
