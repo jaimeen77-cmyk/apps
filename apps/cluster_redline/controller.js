@@ -14,6 +14,12 @@ function transientFailure(op, reason) {
         (op === 'layer' && (reason === 'too many layers' || reason === "the service's pixel memory is full")) ||
         (op === 'layer-state' && reason === 'image buffer or quad refused');
 }
+// (1.5.100) the regions' rows copied into the sent-frame snapshot (the rest of it is the same already)
+function copyRegions(previous,next,w,regions){
+    const h=previous.length/(w*4);
+    regions.forEach(r=>{const x0=Math.max(0,r.x),x1=Math.min(w,r.x+r.w),y1=Math.min(h,r.y+r.h);if(x1<=x0)return;
+        for(let y=Math.max(0,r.y);y<y1;y++){const a=(y*w+x0)*4;next.copy(previous,a,a,a+(x1-x0)*4);}});
+}
 class Controller {
     constructor(client, painter, hudPainter, options) {
         options = options || {};
@@ -193,6 +199,10 @@ class Controller {
         if(painter.createCache){if(!this.renderCache)this.renderCache=painter.createCache();Object.defineProperty(d,'renderCache',{value:this.renderCache,enumerable:false});}
         const pt = typeof process !== 'undefined' && process.cpuUsage ? { c: process.cpuUsage() } : null;   // (1.5.75) a repaint's CPU and count (work-meter.js)
         const canvas = painter.draw(d), source=canvas.d;
+        // (1.5.100) the regions the retained scene repainted, kept until a frame with them is sent: only they are compared
+        // and copied (a frame held back by the upload budget sends them with the next one)
+        const regions = this.renderCache && Array.isArray(this.renderCache.regions) && canvas === this.renderCache.surface ? this.renderCache.regions : null;
+        if (regions) this.pending = (this.pending || []).concat(regions); else this.pending = null;
         const pixels=ArrayBuffer.isView(source)?Buffer.from(source.buffer,source.byteOffset,source.byteLength):Buffer.from(source);
         if (!this.previous) {
             this.upload.allow(pixels.length, now, true, this);
@@ -204,14 +214,18 @@ class Controller {
             if (typeof this.client.showWhenSent === 'function') this.client.showWhenSent(this.ref);
             else this.client.set(this.ref, { visible: true });
         } else {
-            const delta = painter.difference(this.previous, pixels);
+            const within = this.pending && this.previous.length === pixels.length ? this.pending : null;
+            const delta = within && !within.length ? { rects: [], pixels: Buffer.alloc(0) } : painter.difference(this.previous, pixels, within || undefined);
             if (delta.rects.length && !this.upload.allow(delta.pixels.length, now, false, this)) return Object.assign(d, { requested: true, layerState: this.layerState });
             if (delta.rects.length) this.client.pixels(this.ref, delta.rects, delta.pixels);
         }
         // Retained canvases are mutable. Keep one stable sent-frame snapshot,
         // reusing its allocation instead of producing a full-frame GC stream.
-        if(!this.previous||this.previous.length!==pixels.length)this.previous=Buffer.alloc(pixels.length);
-        pixels.copy(this.previous);
+        const fresh=!this.previous||this.previous.length!==pixels.length;
+        if(fresh)this.previous=Buffer.alloc(pixels.length);
+        if(!fresh&&this.pending&&painter.W&&painter.H&&pixels.length===painter.W*painter.H*4)copyRegions(this.previous,pixels,painter.W,this.pending);
+        else pixels.copy(this.previous);
+        this.pending = regions ? [] : null;
         try { if (pt) require('./work-meter').add('paint', pt); } catch (e) {}
         d.rendering=this.renderCache?this.renderCache.stats():null;
         try { const RW = require('./repaint-why'); if (RW.isOn()) RW.note(hud ? 'hud' : 'cluster', this.paintKey, paintKey); } catch (e) {}   // (1.5.96) why it repainted, while the probe log is on

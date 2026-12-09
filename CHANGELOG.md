@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.100
+
+- **A repaint compares and copies only what was repainted** (the user: the repaint's cost). The HUD and the cluster
+  already repaint only the parts whose key changed (retained-scene.js); the controller then compared the whole frame
+  (1.5 MB on the HUD) with the last one sent and copied all of it. It now compares and copies only the regions the
+  scene repainted; a frame held back by the upload budget sends its regions with the next one. What is sent is the same.
+- **The displays' state key is short** (probe of 1.5.99: the displays' state 1.7 ms a frame without a repaint). Each
+  display's settings were written out in full into its frame key (HUD about 7.8 KB, cluster 5.3 KB), a new string
+  compared at every frame; they are now a short token, the same for the same settings (HUD 0.8 KB, cluster 0.5 KB).
+  On a PC without the JIT, a frame without a repaint takes about a fifth less.
+- The Redline layouts' style worked out once per design name, not many times a repaint.
+
 ## HUD Redline 1.5.99
 
 - **The RPM gauges move in 60 rpm steps** (the user; probe of 1.5.98: each step of the gauge repainted the whole HUD,
