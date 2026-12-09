@@ -55,15 +55,28 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  const long=texts(Object.assign({},a,{title:'꽃날(Flower Day) - 황진이(Hwang Jin Yi) OST (서웅석) | 피아노 커버'}));assert(long.some(x=>/^꽃날/.test(x))&&long.filter(x=>x!=='PianiCast'&&x!=='USB'&&x!=='방탄소년단'&&!/^[0-9D]+$/.test(x)).length>=2,'(1.5.54) a long title on more lines, smaller: '+long.join(' | '));
  {const w=MD.wrap({textWidth:(t)=>t.length*10},'River Flows in You',10,100,{},2);assert.strictEqual(w.length,2);assert(!/ $/.test(w[0]));}}
 // the music line: off by default, its place in HUD features, kept by a favourite, not by a screen or BC page
-{assert.strictEqual(settings({}).hudMusic,'off');assert.strictEqual(settings({hudMusic:'on'}).hudMusic,'on');assert.strictEqual(settings({hudMusic:'x'}).hudMusic,'off');
+{assert.strictEqual(settings({}).hudMusic,'off');assert.strictEqual(settings({hudMusic:'on'}).hudMusic,'on');assert.strictEqual(settings({hudMusic:'x'}).hudMusic,'off');assert.strictEqual(settings({hudMusic:'change'}).hudMusic,'change','(1.5.93) a new song for 3 s');
  const r=D.musicRect(settings({}));assert.deepStrictEqual([r.w,r.h,r.x],[340,88,230]);assert(!D.designKey('hudMusicOffsetX'));
  const L=MD.drawLine(MD.sample(),340,88);assert.strictEqual(L.w,340);assert(L.d.some((v,i)=>i%4===3&&v>0));
  assert.notStrictEqual(MD.key({title:'a',artist:'b'}),MD.key({title:'a',artist:'c'}));}
 // the worker: the probe asked for while either shows, the cover it has said, the line not over the Music layout
 {const src=fs.readFileSync(path.join(repo,'apps/cluster_redline/worker.js'),'utf8');
- assert(/c\[d\+'Design'\]==='rl-music'/.test(src)&&/config\.hudMusic==='on'/.test(src)&&/musicOn \? \['music'\]/.test(src));
+ assert(/c\[d\+'Design'\]==='rl-music'/.test(src)&&/config\.hudMusic==='on'\|\|config\.hudMusic==='change'/.test(src)&&/musicOn \? \['music'\]/.test(src));
  assert(/cmd\.coverSeq = musicCoverSeq/.test(src)&&/config\.hudDesign !== 'rl-music' && musicNow/.test(src)&&/musicOverlay\.close\(\)/.test(src));
  const lead=fs.readFileSync(path.join(repo,'native/redline-lead/redline-lead.js'),'utf8');assert(/probe\.coverWant = c\.coverSeq/.test(lead));}
+// (1.5.93, the user) 'New song, 3 s': shown for 3 s, faded out over 0.5 s (opacity only), shown again for the next song;
+// the same song played again after a pause is not shown again; 'on' always; a preview always
+{const MO=require(root+'/music-overlay'),sets=[],cl={image:()=>1,pixels(){},set:(r,o)=>sets.push(o),drop(){}},o=new MO.MusicOverlay(cl),c=Object.assign(settings({}),{hudMusic:'change'});
+ const a={title:'Hype Boy',artist:'NewJeans',playing:true},b={title:'Ditto',artist:'NewJeans',playing:true},op=()=>{for(let i=sets.length-1;i>=0;i--)if('opacity' in sets[i])return sets[i].opacity;return 1;},vis=()=>!!(o.layer&&o.layer.visible);
+ assert.strictEqual([MO.SHOW_MS,MO.FADE_MS].join(),'3000,500');
+ assert(o.tick(a,c,null,1000)&&vis()&&op()===1,'a new song: shown');assert(o.tick(a,c,null,3900)&&op()===1,'still at 2.9 s');
+ assert(o.tick(a,c,null,4250)&&vis()&&op()===0.5,'half faded at 3.25 s: '+op());const n=sets.length;o.tick(a,c,null,4260);assert.strictEqual(sets.length,n,'no message while the step is the same');
+ assert(!o.tick(a,c,null,4500)&&!vis(),'gone at 3.5 s');assert(!o.tick(Object.assign({},a,{playing:false}),c,null,9000)&&!vis(),'paused, the same song: not again');
+ assert(!o.tick(a,c,null,9500)&&!vis(),'the same song playing again: not again');
+ assert(o.tick(b,c,null,10000)&&vis()&&op()===1,'the next song: shown again at full');
+ assert(o.tick(b,Object.assign({},c,{hudMusic:'on'}),null,20000)&&vis()&&op()===1,'on: always');
+ assert(o.tick(null,c,MD.sample(),30000)&&vis(),'the Position / size preview always');
+ const w=fs.readFileSync(path.join(repo,'apps/cluster_redline/worker.js'),'utf8');assert(/musicSample\(\) : null, at\); \}/.test(w),'the worker gives the time');}
 // png.js goes to the car with the helper
 {const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert(comp.files.some(f=>f.path==='png.js'),'png.js installed');}
 // (1.5.54) still too long on two lines: smaller, on three (or four), whole

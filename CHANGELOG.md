@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.93
+
+- **The music line only when a new song starts** (the user): HUD features → Music has **Off / Always / New song, 3 s**
+  (Always is the old On). With New song, 3 s the cover, title and artist show for 3 s when the title or artist changes,
+  fade out over 0.5 s (the layer's opacity only, in tenths: no new picture) and hide; the next song shows them again.
+  The same song resumed after a pause is not shown again. A cover that comes after the title replaces the note within
+  the 3 s. The Music layout (HUD layouts) is unchanged.
+- Test: `music-layout`.
+
 ## HUD Redline 1.5.92
 
 - **No more compiling the same functions again and again** (probe-6: in an hour V8 optimized and threw away
