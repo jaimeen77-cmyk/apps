@@ -601,7 +601,7 @@ function start(ctx) {
              const probeNeed = config.appEnabled ? [].concat(config.roadLog === 'on' ? ['weather', 'pdc'] : [], live && ecoFaces.length > 0 ? ['eco'] : [], live && config.hudWeather !== 'off' || config.roadLog === 'on' ? ['weather'] : [], musicOn ? ['music'] : []).filter((x, i, a) => a.indexOf(x) === i) : [];
              // (1.5.69, the user: "no other log collection") the helper's probe only for the features on, each its own fields
              // (helper 0.13.30); the QR log page no longer starts it; the probe log (the app's CPU and memory) switched there
-             const probeOn = probeNeed.length > 0, probeLogOn = config.appEnabled && config.probeLog === 'on';
+             const probeOn = probeNeed.length > 0, probeLogOn = config.appEnabled && config.probeLog === 'on'; try { require('./repaint-why').setOn(probeLogOn); } catch (e) {}
              // (1.4.45, helper 0.11.8) the parking radar's distances, read all the time while it is on
              const pdcOn = live && config.appEnabled && config.hudPdc === 'on';
              // (1.4.50, helper 0.12.0) the light module's Indicators (hazards too) while the car's indicator fields have sent nothing

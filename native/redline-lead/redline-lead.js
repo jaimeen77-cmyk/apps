@@ -44,6 +44,7 @@ const kids = new Set();
 function spawn(bin, args, opts) { const c = spawnRaw(bin, args, opts); kids.add(c); c.on('exit', () => kids.delete(c)); return c; }
 const DIR = process.env.REDLINE_LEAD_DIR || '/run/redline-lead', SOCK = path.join(DIR, 'lead.sock');
 // (0.14.0, then the user: 4, not 5) the media player not looked for on any instance; its known instances started at once, so the any-instance look shares a process with one of them
+// 0.14.7 (app 1.5.96, the user: the CPU while driving): probe.txt shows what made the displays repaint (what in the frame changed), in each sample and over the minute
 // 0.14.6 (app 1.5.91, the user: the CPU too high): the probe's values once a second again, as 0.13.29 (0.14.5's on change taken back)
 // 0.14.5 (app 1.5.88): the probe's values sent as soon as one changes (100 ms), not once a second (0.13.29); the cover pictures still once a second
 // 0.14.4 (app 1.5.86): probe.txt names the functions the app keeps V8 from optimizing
@@ -76,7 +77,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.14.6', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.7', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

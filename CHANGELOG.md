@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.96 (lead-car helper 0.14.7)
+
+- **Why the HUD and the cluster repaint, in probe.txt** (the user: the CPU while driving is what to fix; probe-7: the
+  repaints, 7-17 a second while driving, took up to 19 % of a core). While the probe log is on, each repaint is
+  counted by what in its frame changed (`repaint-why.js`): the Redline layout's rpm, gear, speed, readouts, fuel economy
+  or music values, a layout part, the navigation's Direction / Text / Lanes, the turn arrows, the AR arrow or a setting.
+  probe.txt (helper 0.14.7) adds the four most to each 10 s sample (`repainted for: hud rpm 7.2/s, ...`) and a line over
+  the last minute. Nothing in what is drawn changes; the frame keys are compared only on a repaint, only with the log on.
+- Tests: `repaint-why` (new), `park-distance`, `lag-revert`.
+
 ## HUD Redline 1.5.95
 
 - **The lane lines' own place and size** (the user: making the headway badge larger made the lane lines larger too):
