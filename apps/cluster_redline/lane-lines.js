@@ -271,7 +271,7 @@ class LaneOverlay {
         let v = preview ? { left: { y: 1.7, type: 'dashed', color: 'white', margin: 0.75 }, right: { y: -1.05, type: 'solid', color: 'white', margin: 0.1 }, levels: { left: 'ok', right: 'near' }, lead: { gap: 22, level: 'ok', closing: -3, type: 3 } } : value;
         // (1.4.46) the preview with the lanes beside ours when they are on: a car ahead on the left, one beside us on the right
         if (preview && v && cfg.hudLaneLines === 'on' && cfg.hudLaneSides === 'on') v = Object.assign({}, v, { wide: true, others: [{ x: 14, y: 3.4, type: 3 }], blind: { left: 0, right: 1 } });
-        if (!v || (cfg.hudLaneLines !== 'on' && !preview)) { this.hide(); return false; }
+        if (!v || (cfg.hudLaneLines !== 'on' && !preview) || (cfg.hudLaneLinesHidden && !preview)) { this.hide(); return false; }   // (1.5.95) its own Hide selected
         const g = require('./display-config').laneRect(cfg), r = {x:g.x,y:g.y,w:g.iw||g.w,h:g.ih||g.h}; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
         if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 12, x: g.x, y: g.y, w: g.w, h: g.h, iw: r.w, ih: r.h, visible: false }); if (!ref) return false; l = this.layer = { ref, x: g.x, y: g.y, dw: g.w, dh: g.h, w: r.w, h: r.h, key: null, visible: false }; }

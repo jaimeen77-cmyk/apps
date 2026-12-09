@@ -47,6 +47,9 @@ function migrate(store,old){
  // saved (an update) are left as they are.
  // (1.5.14) the vehicle alerts' size on its new scale (display-config alertSize): what was set, three times
  if(store.get('hudCarAlertSize')===undefined){const v=require('./display-config').alertSize({hudCarAlertScale:store.get('hudCarAlertScale')});if(v!==undefined)store.set('hudCarAlertSize',v);}
+ // (1.5.95, the user) the lane lines' own place and size: once, where they were (the headway badge's, until 1.5.94)
+ if(store.get('_laneOwnV')!==1){if(!fresh){const D=require('./display-config'),cfg={};['hudHeadwayScale','hudHeadwayScaleX','hudHeadwayScaleY','hudHeadwayOffsetX','hudHeadwayOffsetY','hudLaneLines','hudLaneSides'].forEach(k=>{const v=store.get(k);if(v!==undefined)cfg[k]=v;});
+  const v=D.laneFromHeadway(require('./policy').settings(cfg));Object.keys(v).forEach(k=>store.set(k,v[k]));}store.set('_laneOwnV',1);}
  if(fresh){   // (1.5.59) both editions
   store.set('sportClusterOutput','stock');store.set('allClusterOutput','stock');store.set('clusterModeSetup','');}
 }
