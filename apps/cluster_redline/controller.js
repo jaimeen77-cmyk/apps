@@ -20,6 +20,7 @@ function copyRegions(previous,next,w,regions){
     regions.forEach(r=>{const x0=Math.max(0,r.x),x1=Math.min(w,r.x+r.w),y1=Math.min(h,r.y+r.h);if(x1<=x0)return;
         for(let y=Math.max(0,r.y);y<y1;y++){const a=(y*w+x0)*4;next.copy(previous,a,a,a+(x1-x0)*4);}});
 }
+try { require('./opt-watch').add('controller.js copyRegions', copyRegions); } catch (e) {}
 class Controller {
     constructor(client, painter, hudPainter, options) {
         options = options || {};
@@ -198,7 +199,9 @@ class Controller {
         if (!this.previous && !this.ownsUpload && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if(painter.createCache){if(!this.renderCache)this.renderCache=painter.createCache();Object.defineProperty(d,'renderCache',{value:this.renderCache,enumerable:false});}
         const pt = typeof process !== 'undefined' && process.cpuUsage ? { c: process.cpuUsage() } : null;   // (1.5.75) a repaint's CPU and count (work-meter.js)
-        const canvas = painter.draw(d), source=canvas.d;
+        // (1.5.100) the repaint by stage while the probe log is on ('rp:' parts): draw, compare, send, copy
+        let rp = () => {}; try { rp = require('./work-meter').laps(require('./repaint-why').isOn(), 'rp:'); } catch (e) {}
+        const canvas = painter.draw(d), source=canvas.d; rp('draw');
         // (1.5.100) the regions the retained scene repainted, kept until a frame with them is sent: only they are compared
         // and copied (a frame held back by the upload budget sends them with the next one)
         const regions = this.renderCache && Array.isArray(this.renderCache.regions) && canvas === this.renderCache.surface ? this.renderCache.regions : null;
@@ -213,11 +216,13 @@ class Controller {
             // keep the original frame -> visible calls.
             if (typeof this.client.showWhenSent === 'function') this.client.showWhenSent(this.ref);
             else this.client.set(this.ref, { visible: true });
+            rp('send');
         } else {
             const within = this.pending && this.previous.length === pixels.length ? this.pending : null;
-            const delta = within && !within.length ? { rects: [], pixels: Buffer.alloc(0) } : painter.difference(this.previous, pixels, within || undefined);
+            const delta = within && !within.length ? { rects: [], pixels: Buffer.alloc(0) } : painter.difference(this.previous, pixels, within || undefined); rp('compare');
             if (delta.rects.length && !this.upload.allow(delta.pixels.length, now, false, this)) return Object.assign(d, { requested: true, layerState: this.layerState });
             if (delta.rects.length) this.client.pixels(this.ref, delta.rects, delta.pixels);
+            rp('send');
         }
         // Retained canvases are mutable. Keep one stable sent-frame snapshot,
         // reusing its allocation instead of producing a full-frame GC stream.
@@ -225,6 +230,7 @@ class Controller {
         if(fresh)this.previous=Buffer.alloc(pixels.length);
         if(!fresh&&this.pending&&painter.W&&painter.H&&pixels.length===painter.W*painter.H*4)copyRegions(this.previous,pixels,painter.W,this.pending);
         else pixels.copy(this.previous);
+        rp('copy');
         this.pending = regions ? [] : null;
         try { if (pt) require('./work-meter').add('paint', pt); } catch (e) {}
         d.rendering=this.renderCache?this.renderCache.stats():null;

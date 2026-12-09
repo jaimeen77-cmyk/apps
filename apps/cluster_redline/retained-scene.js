@@ -120,4 +120,6 @@ const KEEP_BYTES=4*1048576;
 function trimAll(keep){const k=typeof keep==='number'?keep:KEEP_BYTES;let n=0;SCENES.forEach(s=>{while(s.pool.length&&s.poolBytes>k){const o=s.pool.shift(),b=roomOf(o);s.poolBytes-=b;n+=b;}});return n;}
 /** The scenes there are (alloc-watch kept()). */
 function scenes(){return Array.from(SCENES);}
+// (1.5.100) its compositing watched for V8 optimizing it (opt-watch.js HOT)
+try{require('./opt-watch').add('retained-scene.js blend',blend);}catch(e){}
 module.exports={RetainedScene,trimAll,scenes,POOL_BYTES,KEEP_BYTES};

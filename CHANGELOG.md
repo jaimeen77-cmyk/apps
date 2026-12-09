@@ -13,6 +13,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   compared at every frame; they are now a short token, the same for the same settings (HUD 0.8 KB, cluster 0.5 KB).
   On a PC without the JIT, a frame without a repaint takes about a fifth less.
 - The Redline layouts' style worked out once per design name, not many times a repaint.
+- **Measurement, helper 0.14.9** (the user: is the drawing optimized on the car?). On the car a repaint takes about
+  20 ms, as on a PC with V8's compiler off (1-2 ms with it). While the probe log is on, probe.txt now shows a repaint by
+  stage (draw, compare, send, copy; ms each time) and whether the drawing's hot functions (the kit's canvas, the convex
+  fill, the retained scene's compositing, the comparison) run optimized in V8, with how many of the drawing modules'
+  functions that ran are optimized. Nothing is measured with the probe log off.
 
 ## HUD Redline 1.5.99
 
