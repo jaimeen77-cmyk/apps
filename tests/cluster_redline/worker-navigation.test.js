@@ -65,7 +65,7 @@ function harness(options) {
     }, process: {
         hrtime: () => [Math.floor(time / 1000), Math.round((time % 1000) * 1000000)],
         once: proc.once.bind(proc), removeListener: proc.removeListener.bind(proc),
-    }, setTimeout(fn, ms) { assert.strictEqual(ms, 50); assert.strictEqual(timer, null, 'worker owns only one timer'); timer = fn; return 1; },
+    }, setTimeout(fn, ms) { assert.strictEqual(ms, 1000 / 15); assert.strictEqual(timer, null, 'worker owns only one timer'); timer = fn; return 1; },
     clearTimeout() { timer = null; }, console };
     vm.runInNewContext(source, box, { filename: 'worker.js' });
     const signals = {

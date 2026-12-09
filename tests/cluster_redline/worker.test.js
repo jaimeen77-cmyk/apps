@@ -72,7 +72,7 @@ async function scenario(live, version, backend, withProgram, stopEarly, target, 
     await Promise.resolve();
     const status = () => JSON.parse(JSON.stringify(worker.status()));
     assert.strictEqual(files[path.join('/data', 'cluster-redline-status.json')], undefined, 'no status file');
-    assert.strictEqual(delay, 50, 'background loop must request a fixed 20fps period');
+    assert.strictEqual(delay, 1000 / 15, 'background loop must request a fixed 15fps period');
     const tick = (at) => { time = at; assert(timer); const fn = timer; timer = null; fn(); };
     assert.strictEqual(status().requested, false);
     if (!live) {
@@ -99,7 +99,7 @@ async function scenario(live, version, backend, withProgram, stopEarly, target, 
             feeds['de.bmw.infotainment.drivingexcitement.FES'].statusActualValueTorque2({ actualValueTorqueCrankshaft: 2807 });
             if (withProgram) feeds['de.bmw.infotainment.misc.MDrive'].dataDisplayGearbox({ displayProgramGearbox: 1 });
             config.shiftRpm = 3000; config.frameRate = 60; tick(2000);
-            assert.strictEqual(status().config.frameRate, 20); assert.strictEqual(delay, 50);
+            assert.strictEqual(status().config.frameRate, 15); assert.strictEqual(delay, 1000 / 15);
             assert.strictEqual(status().shift, false); assert.strictEqual(status().gear, withProgram ? 'S4' : 'D4', 'received programme and change-only gear are preserved');
             assert.strictEqual(status().torqueNm, 380); assert(status().powerPS > 100);
             assert.deepStrictEqual(calls.filter((c) => Array.isArray(c)).map((c) => c[1].target), [target || 'map']);
