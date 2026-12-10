@@ -77,6 +77,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows (`status().wheel`), ar.log only when the app's AR log is on (app 1.5.63; the app's own read had no value);
 - 0.14.8: probe.txt shows the app's frame by part, in each sample and over the minute (app 1.5.97, B-0: where the frame goes without a repaint).
 - 0.14.10: 0.14.8 again (app 1.5.101; app 1.5.100 did not start on the car, it and 0.14.9 taken back).
+- 0.14.11: probe.txt ends with cluster-render's version, its status file (the loss guard's strikes and quarantines) and its local settings (app 1.5.102).
 - 0.14.7: probe.txt shows what made the displays repaint (what in the frame changed), in each sample and over the minute (app 1.5.96; the user: the CPU while driving).
 - 0.14.6: the probe's values once a second again, as 0.13.29 (app 1.5.91; the user: the CPU too high).
 - 0.14.5: the probe's values (accelerator pedal, recuperation, injected fuel, music, weather) go to the app as soon as one

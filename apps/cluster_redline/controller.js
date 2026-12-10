@@ -103,6 +103,8 @@ class Controller {
             if (typeof d.rpm !== 'number') d.rpm = 0;
             if (this.preview.part === 'Alert' || this.preview.display === 'hud' && this.preview.part === 'Gear') d.shift = true;
         }
+        // (1.5.102) kept off the display by cluster-render's loss guard (0.9.0): said so, with its reason
+        if (d.reason === 'renderer_unavailable' && this.client.quarantine) { d.reason = 'renderer_quarantined'; d.quarantine = String(this.client.quarantine).slice(0, 160); }
         if (this.refused && this.failure && d.reason === 'renderer_unavailable') d.reason = this.failure.retryable && !this.failure.exhausted ? 'renderer_recovering' : 'renderer_refused';
         d.recovery = this.failure ? Object.assign({ state: this.refused ? this.failure.retryable && !this.failure.exhausted ? 'waiting' : 'failed' : 'retrying' }, this.failure) : null;
         d.gear = gear.display(this.gear, this.gearMode, 'auto');
