@@ -1,4 +1,4 @@
-# HUD Redline 1.5.102 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.5.103 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -42,7 +42,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.11**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.102** at the top right means it is done.
+4. Open the app: **v1.5.103** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -80,7 +80,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | Tab | What it does |
 |---|---|
 | **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, traffic light, weather, parking radar, turn signals, door-open warning, alert sounds), vehicle preset, HUD / cluster position and size, QR log collection |
-| **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC |
+| **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
 | **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
 | **Favorites** | save the current setup in 5 slots and load it |
@@ -505,6 +505,18 @@ The cruise control (ACC) showing does not change it.
 - If pictures disappear with the ACC off, send a photo of that line.
 
 ---
+
+### 5-7. HUD now
+
+The orange line below the list says what the HUD does now and why (1.5.103). Look here first when the HUD shows nothing.
+
+| Shown | Meaning |
+|---|---|
+| Redline shown | the app draws on the HUD |
+| Waiting for HUD area | waiting for the HUD's place |
+| Waiting for cluster renderer (cluster-render) | not connected to the renderer (`cluster-render`); check it in the Store |
+| Renderer quarantined this app until the next ignition · reason | cluster-render 0.9.0's loss guard keeps the app off; it ends once the car has been off for more than 2 minutes. probe.txt ends with `## cluster-render` for the details |
+| not shown (reason code) | not drawn on purpose: the drive-mode setting, giving way to guidance, and so on |
 
 ## 6. Cluster display setting
 

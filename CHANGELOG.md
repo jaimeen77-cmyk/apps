@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.103
+
+- **"HUD now" line on the HUD tab** (the user: the cluster is not used, so the Cluster tab's "Cluster now" line says
+  nothing about the HUD). Below the list, in orange as on the Cluster tab: kept off by cluster-render's loss guard (with
+  its reason), waiting for the renderer, Redline shown, waiting for the HUD area, or not shown with the reason's code.
+  The outside temperature's state, when there is one, takes the note's line below it.
+
 ## HUD Redline 1.5.102
 
 - **Check version: is the app quarantined by the cluster renderer?** (the user: 1.5.101, 1.5.99's code, opens but the
