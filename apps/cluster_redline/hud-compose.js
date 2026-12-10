@@ -68,5 +68,5 @@ function draw(state) {
     }
     return cache?cache.finish():cv;
 }
-function difference(previous,next,within) { return require('./component-canvas').dirtyRects(previous,next,W,H,within?{within}:undefined); }
+function difference(previous,next) { return require('./component-canvas').dirtyRects(previous,next,W,H); }
 module.exports={arView,draw,difference,W,H,fullTarget:true,key:state=>require('./render-state').key(state,'hud'),createCache:()=>new (require('./retained-scene').RetainedScene)()};

@@ -25,10 +25,7 @@ const CLUSTER_ONLY=['sportdial','vu','navfocus'],HUD_ONLY=['sporthud','eco','fue
 const REMOVED={hud:['vfd','vector','luxury'],cluster:['vfd','vector','luxury','vu','navfocus','gg']};
 const stylesFor=(d,cfg)=>STYLES.filter(s=>!(d==='hud'?CLUSTER_ONLY:HUD_ONLY).includes(s)&&!REMOVED[d==='hud'?'hud':'cluster'].includes(s)&&!(s==='car'&&!hudAnimation(cfg)));
 const IW=400,IH=130,heightOf=st=>TALL.includes(st)?176:IH,isNum=x=>typeof x==='number'&&isFinite(x);
-function styleOf(cfg,d){const m=/^rl-([a-z]+)$/.exec(cfg&&cfg[(d||'hud')+'Design']||'');return m&&STYLES.includes(m[1])&&!REMOVED[(d||'hud')==='hud'?'hud':'cluster'].includes(m[1])?m[1]:null;}
-// (1.5.100) by the design's name and display (it depends on nothing else): it was worked out many times a repaint
-const STYLE_OF=new Map();
-function style(cfg,d){const p=(d||'hud')==='hud'?'hud':'cluster',v=cfg&&cfg[(d||'hud')+'Design'],k=p+'|'+(d||'hud')+'|'+v;let r=STYLE_OF.get(k);if(r===undefined){r=styleOf(cfg,d);if(STYLE_OF.size>256)STYLE_OF.clear();STYLE_OF.set(k,r);}return r;}
+function style(cfg,d){const m=/^rl-([a-z]+)$/.exec(cfg&&cfg[(d||'hud')+'Design']||'');return m&&STYLES.includes(m[1])&&!REMOVED[(d||'hud')==='hud'?'hud':'cluster'].includes(m[1])?m[1]:null;}
 function active(cfg,d){return !!style(cfg,d);}
 // Cluster Redline's gear text ('M3', 'S4', 'D', 'P', '--') as Redline's { gear, stage } and mode letter.
 function gearOf(text){
