@@ -45,6 +45,8 @@ const driverGreeting = require('./driver-greeting');
 const {TrafficSigns,FIELDS:TRAFFIC_FIELDS} = require('./traffic-signs');
 const {live:trafficLive} = require('./traffic-live');
 const previewPresence = require('./preview-presence');
+// (1.5.105, the user: the CPU; probe-2: Module._findPath in the profile) the modules the frame uses, looked up once (not each frame)
+let wm_ = null, rw_ = null, bcf_ = null; const WM_ = () => wm_ || (wm_ = require('./work-meter')), RW_ = () => rw_ || (rw_ = require('./repaint-why')), BCF_ = () => bcf_ || (bcf_ = require('./bc-follow'));
 function mono() { const p = process.hrtime(); return p[0] * 1000 + p[1] / 1000000; }
 function supportedRenderer() { return renderer.inspect(undefined, fs).compatible; }
 function start(ctx) {
@@ -91,7 +93,7 @@ function start(ctx) {
     // (1.5.98, B-1; probe-9: 'settings' 2.8 ms a frame in every layout, standing too) the settings read again only when one
     // changed (the kit's onChange), and once every 2 s in case a change came another way; the data asked for and the
     // layouts' faces worked out again only when the settings or the drive mode changed
-    let settingsDirty = true, settingsReadAt = -Infinity, settingsHeard = false, derived = null, kmlHold = null;
+    let settingsDirty = true, settingsReadAt = -Infinity, settingsHeard = false, derived = null, collectionKey = null, kmlHold = null;
     try { if (ctx.settings && typeof ctx.settings.onChange === 'function') { ctx.settings.onChange(() => { settingsDirty = true; }); settingsHeard = true; } } catch (e) {}
     let config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;
@@ -312,6 +314,10 @@ function start(ctx) {
     // timer of its own that only flips the overlay layers' opacity (a few bytes), not on the background app's 50 ms beat
     // after the whole frame's work
     let turnEdgeArgs = null, turnEdgeTimer = null;const MOVING_FPS = 20, IDLE_FPS = 5;/* (1.5.97, the user; probe-8: the app up to 53 % with the gauge repainted 17 times a second) 20 while the rpm moves, was 30 *//* (1.5.88, the user) 20 again with nothing shown (1.5.73: 5); (1.5.91, the user: the CPU too high) 5 again */let boostRpm = true, idleNow = false;
+    // (1.5.105, the user: the CPU; probe-2 of 2026-12-10: 14 frames a second, the gauge repainted 2-3 times) nothing sent to the
+    // displays for 0.6 s (no repaint, no overlay or layer change, the settings' preview closed): 7 frames a second; the
+    // first change back to the usual rate (an animation, the moving rpm keep it); the turn signals have their own timer
+    const STEADY_FPS = 7, STEADY_AFTER_MS = 600; let changesSeen = -1, changedAt = -Infinity, steadyNow = false;
     function armTurnEdge() {
         if (turnEdgeTimer) { clearTimeout(turnEdgeTimer); turnEdgeTimer = null; }
         if (!turnEdgeArgs || stopped) return;
@@ -333,9 +339,9 @@ function start(ctx) {
          ['controller.js Controller.tick', require('./controller').Controller.prototype.tick], ['render-state.js navKey', require('./render-state').navKey]]
             .forEach(([n, f]) => ow.neverOptimize(n, f)); } catch (e) {}
     function tick() {
-        const at = mono(), wt = require('./work-meter').start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
+        const at = mono(), wt = WM_().start();   // (1.5.73) its time measured (work-meter.js; CPU time since 1.5.75)
         // (1.5.97, B-0) the frame's time by part while the probe log is on (work-meter.js laps, 'fp:' parts): what the frame spends without a repaint
-        let fp = () => {}; try { fp = require('./work-meter').laps(require('./repaint-why').isOn()); } catch (e) {}
+        let fp = () => {}; try { fp = WM_().laps(RW_().isOn()); } catch (e) {}
         try {
             if (live && at - lastRendererCheck >= 1000) {
                 lastRendererCheck = at;
@@ -382,19 +388,23 @@ function start(ctx) {
                     music:has(['hud'],d=>c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden']),
                     // (1.4.20) the displays with the Compass layout now (the common screen or the drive mode's own): the helper's position
                     compass:has(['cluster','hud'],d=>c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden'])};}
-            // a copy each frame: the lanes and the greeting add their fields to it below
-            collection=Object.assign({},derived.demand,{fields:new Set(derived.demand.fields)});
+            // the lanes and the greeting add their fields to a copy; (1.5.105, the user: the CPU; probe-2: 'settings' 0.58 ms a
+            // frame) the copy made again only when the demand or what they add changed, else the same one (DemandSignals.reconcile
+            // then skips matching the fields again)
+            const laneContext=maneuvers.read(at,!!(guidanceSub&&guidanceSub.available&&!guidanceSub.error));
+            const addLane=!!(derived.demand.lanes&&laneContext.active&&laneContext.known&&laneContext.provider==='CAR_PLAY'),addEngine=!!driverGreeting.wantsEngine();
+            if(!collectionKey||collectionKey.demand!==derived.demand||collectionKey.lane!==addLane||collectionKey.engine!==addEngine){collectionKey={demand:derived.demand,lane:addLane,engine:addEngine};
+                collection=Object.assign({},derived.demand,{fields:new Set(derived.demand.fields)});
+                if(addLane)collection.fields.add(LANE_INTERFACE+'.'+LANE_FIELD);
+                // the greeting at engine start needs the engine speed whatever the faces show
+                // and the gear (P: the engine switched off for the goodbye)
+                if(addEngine){collection.fields.add(CDS+'.statusEngineSpeed2');collection.fields.add(VEHICLE_INFO+'.statusGearboxDrive');collection.fields.add(VEHICLE_INFO+'.DataPowerTrain2');}}
             const carFacesNow=derived.car,ecoFaces=derived.eco,arFaces=derived.ar,musicFaces=derived.music,compassFaces=derived.compass;
             const musicOn=live&&config.appEnabled&&(musicFaces.length>0||config.hudMusic==='on'||config.hudMusic==='change');
             if(before.rpm&&!collection.rpm){const running=controller.policy.runningSeen;controller.policy.rpmSample(null,at);controller.policy.runningSeen=running;}
             if(before.torque&&!collection.torque)controller.telemetry.clear();
             if(before.gear&&!collection.gear)gearbox.clear();
             if(before.mode&&!collection.mode)controller.policy.modeSample(null,at);
-            const laneContext=maneuvers.read(at,!!(guidanceSub&&guidanceSub.available&&!guidanceSub.error));
-            if(collection.lanes&&laneContext.active&&laneContext.known&&laneContext.provider==='CAR_PLAY')collection.fields.add(LANE_INTERFACE+'.'+LANE_FIELD);
-            // the greeting at engine start needs the engine speed whatever the faces show
-            // and the gear (P: the engine switched off for the goodbye)
-            if(driverGreeting.wantsEngine()){collection.fields.add(CDS+'.statusEngineSpeed2');collection.fields.add(VEHICLE_INFO+'.statusGearboxDrive');collection.fields.add(VEHICLE_INFO+'.DataPowerTrain2');}
             collectors.reconcile(collection.fields,at);
             // Auxiliary values are not used by the maneuver decoder. Do not
             // compete with its reads for metrics that neither RPM face shows.
@@ -425,7 +435,7 @@ function start(ctx) {
             // The Car layout's picture (car-meter.js: the car's state, held against noise, and frame) or My picture's
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on
-            const scrC=require('./policy').screenSettings(config,'cluster',controller.policy.mode),scrH=require('./policy').screenSettings(config,'hud',controller.policy.mode);
+            const scrC=screenSettings(config,'cluster',controller.policy.mode),scrH=screenSettings(config,'hud',controller.policy.mode);
             if(['rl-calm','rl-navfocus','rl-gg'].includes(scrC.clusterDesign)||['rl-calm','rl-gg','rl-arnav'].includes(scrH.hudDesign))controller.aux.speedNow=carSpeed.at!==null&&at-carSpeed.at<=2000&&typeof carSpeed.v==='number'?Math.round(carSpeed.v):null;
             const carFaces=carFacesNow;
             if(carFaces.length){const CM=require('./car-meter'),MP=require('./my-picture'),stage=require('./redline-hud').gearOf(gearbox.gear).stage,g={lat:controller.aux.gLat,long:controller.aux.gLong};
@@ -527,7 +537,7 @@ function start(ctx) {
             controller.greetingHold = !!greetingNow;
             // BC mode (bc-follow.js): whether the drive mode now follows the BC button; the settings side applies its page
             fp('navigation');
-            require('./bc-follow').setNow({ cluster: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Cluster'), hud: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Hud') });
+            BCF_().setNow({ cluster: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Cluster'), hud: config.appEnabled && D.bcModeNow(config, controller.policy.mode, 'Hud') });
             // (1.4.25, the user: '--' while driving; the QR log had the heading) the Compass's heading handed over before the frame
             // is drawn: 1.4.20-1.4.24 set it after the drawing, and the readouts rebuilt at the next frame's start dropped it
             // (its position is still read from the helper further down; the heading is that of the last frame)
@@ -571,7 +581,7 @@ function start(ctx) {
             // and the settings screen not open: the whole frame's work 5 times a second instead of 20 (a display asked for again
             // within 0.2 s)
             idleNow = !(controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500) && !(state && state.outputs && ['cluster', 'hud'].some((n) => state.outputs[n] && state.outputs[n].requested)) && !previewPresence.fresh();
-            boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && ((sc) => ['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'].indexOf(sc.hudDesign) >= 0 || sc.hudDesign !== 'own' && sc.hudRpmGaugeHidden)(require('./policy').screenSettings(config, 'hud', controller.policy.mode))); }));
+            boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && ((sc) => ['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'].indexOf(sc.hudDesign) >= 0 || sc.hudDesign !== 'own' && sc.hudRpmGaugeHidden)(screenSettings(config, 'hud', controller.policy.mode))); }));
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
             // (1.3.109) also the Position / size menu's preview of every screen set (on) or every screen (all): D.previewShows
@@ -628,7 +638,7 @@ function start(ctx) {
              const probeNeed = config.appEnabled ? [].concat(config.roadLog === 'on' ? ['weather', 'pdc'] : [], live && ecoFaces.length > 0 ? ['eco'] : [], live && config.hudWeather !== 'off' || config.roadLog === 'on' ? ['weather'] : [], musicOn ? ['music'] : []).filter((x, i, a) => a.indexOf(x) === i) : [];
              // (1.5.69, the user: "no other log collection") the helper's probe only for the features on, each its own fields
              // (helper 0.13.30); the QR log page no longer starts it; the probe log (the app's CPU and memory) switched there
-             const probeOn = probeNeed.length > 0, probeLogOn = config.appEnabled && config.probeLog === 'on'; try { require('./repaint-why').setOn(probeLogOn); } catch (e) {}
+             const probeOn = probeNeed.length > 0, probeLogOn = config.appEnabled && config.probeLog === 'on'; try { RW_().setOn(probeLogOn); } catch (e) {}
              // (1.4.45, helper 0.11.8) the parking radar's distances, read all the time while it is on
              const pdcOn = live && config.appEnabled && config.hudPdc === 'on';
              // (1.4.50, helper 0.12.0) the light module's Indicators (hazards too) while the car's indicator fields have sent nothing
@@ -643,7 +653,7 @@ function start(ctx) {
                  // (1.5.18, helper 0.13.11) the longest stop of the event loop since the last report (alloc-watch.js)
                  try { if (cmd.mem) cmd.mem.lag = require('./alloc-watch').takeLag(); } catch (e) {}
                  // (1.5.73, helper 0.13.34) the CPU since the last report and the time its parts took (work-meter.js)
-                 try { if (cmd.mem) cmd.mem.work = require('./work-meter').take(); } catch (e) {}
+                 try { if (cmd.mem) cmd.mem.work = WM_().take(); } catch (e) {}
                  // (1.5.83, probe-6: the jumps every ~30 s on one of the threads beside the JS one, 30-45 %, with no major
                  // collection) V8's own memory outside its heap (the optimizing compiler's and the parser's zones) and its
                  // compiled code: a compile on V8's helper threads shows as a jump in the first and a step in the second
@@ -820,11 +830,13 @@ function start(ctx) {
                 });
             }
             fp('status');
+            if (client.changes !== changesSeen) { changesSeen = client.changes; changedAt = at; }
+            steadyNow = typeof client.changes === 'number' && at - changedAt >= STEADY_AFTER_MS && !(previewPresence.fresh() && D.layoutPreview(config));   // (a client that does not count: the usual rate)
         } catch (e) { controller.hide(); reportError('worker', e.message || e); }
         // (1.5.32, the user: draw the RPM gauges right) 30 frames a second while a gauge is on its way to the car's rpm,
         // the usual rate (20) once it is there
-        require('./work-meter').add('frame', wt);
-        if (!stopped) { let fr = config.frameRate; try { if (boostRpm && controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); if (idleNow) fr = Math.min(fr, IDLE_FPS); } catch (e) {}
+        WM_().add('frame', wt);
+        if (!stopped) { let fr = config.frameRate; try { if (boostRpm && controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); if (steadyNow && !(boostRpm && controller.policy.rpmMoving())) fr = Math.min(fr, STEADY_FPS); if (idleNow) fr = Math.min(fr, IDLE_FPS); } catch (e) {}
             timer = setTimeout(tick, Math.max(15, 1000 / fr - (mono() - at))); armTurnEdge(); }
     }
     if (ctx.app && ctx.app.once) ctx.app.once('shutdown', stop);

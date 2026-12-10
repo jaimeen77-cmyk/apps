@@ -30,7 +30,7 @@ If no registered source offers the tool, the Store blocks the install and says w
 
 | Store listing | Version | iDrive 7 | iDrive 8 | Tools installed with it |
 |---|---|:-:|:-:|---|
-| HUD Redline (English) / 허드레드라인 (Korean), formerly Cluster Redline | 1.5.104 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.14.12 (this source, the lead-car and lane helper), `mgu-deploy` 0.7.17+ |
+| HUD Redline (English) / 허드레드라인 (Korean), formerly Cluster Redline | 1.5.105 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.14.12 (this source, the lead-car and lane helper), `mgu-deploy` 0.7.17+ |
 | iDrive Circuit (English) / 아이드라이브 회로 (한국어) | 1.0.5 | ✅ | ✅ | `mgu-deploy` |
 | 8게임즈 (Korean only) | 0.2.4 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-deploy` |
 | GIF 플레이어 (한국어) (Korean only) | 0.4.8 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-gif-net` 0.1.0 (this source), `mgu-deploy` |
