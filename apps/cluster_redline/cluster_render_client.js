@@ -123,6 +123,7 @@ class ClusterRender extends EventEmitter {
         this.inbuf = Buffer.alloc(0);
         this.backend = '';
         this.targets = '';
+        this.changes = 0;
     }
 
     connect() {
@@ -235,6 +236,7 @@ class ClusterRender extends EventEmitter {
 
     _write(m) {
         if (!this.sock || !this.connected) return;
+        this.changes++;   // (1.5.105) anything sent that changes the displays (worker.js: the frame rate while nothing does)
         if (!this.sock.write(m)) this.blocked = true;
     }
 
@@ -526,6 +528,7 @@ class ClusterRender extends EventEmitter {
         const l = this.layers.get(ref);
         if (!this.ready || !l || l.kind !== 'video' || atlas.length !== this.frameBytes(ref)) return false;
         this.pendingFrames.set(ref, frameMessage(ref, id || 0, [], atlas));
+        this.changes++;
         this._pump();
         return true;
     }
@@ -569,11 +572,12 @@ class ClusterRender extends EventEmitter {
             }
         }
         l.have = true;
+        this.changes++;
         this._pump();
         return true;
     }
 
-    status() { this._send({ op: 'status' }); }
+    status() { if (this.sock && this.connected && !this.sock.write(jsonMessage({ op: 'status' }))) this.blocked = true; }   // (not a change)
     // Keep only the frame already in the ordered transport plus the latest
     // live state in the controller. Do not rasterize intermediate blocked frames.
     canPaint(ref) {

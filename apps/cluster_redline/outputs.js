@@ -73,6 +73,15 @@ class Outputs {
     set refused(value) { this.cluster.refused = this.hud.refused = value; }
     get transitions() { return this.cluster.transitions.concat(this.hud.transitions).sort((a,b) => a.at-b.at).slice(-24); }
     hide() { this.cluster.hide(); this.hud.hide(); }
+    // (1.5.105) a display's BC state, its settings (the drive mode's own screen over the common one) and whether it shows the
+    // Redline face, for these settings and this drive mode: kept until either changes (no preview: those are worked out each frame)
+    fixedFor(name, cfg) {
+        const mode = this.policy.mode, memo = this.fixed || (this.fixed = {}), f = memo[name];
+        if (f && f.cfg === cfg && f.mode === mode) return f;
+        const which = name === 'hud' ? 'Hud' : 'Cluster', bcNow = D.bcModeNow(cfg, mode, which), bcShow = bcNow && (name === 'hud' || cfg.bcCluster !== 'yield');
+        const local = bcNow ? cfg : screenSettings(cfg, name, mode);
+        return (memo[name] = { cfg, mode, bcNow, local, rpm: (bcShow || rpmOutput(local, which, mode)) && D.faceVisible(local, name) });
+    }
     tick(now, raw) {
         const cfg = settings(raw), prefix = cfg.displayMode === 'all' ? 'all' : 'sport';
         if (this.profile !== null && this.profile !== cfg.engineProfile) {
@@ -91,13 +100,16 @@ class Outputs {
             // Turn signal and blind spot parts are previewed on their own overlay layers, not by the Redline face.
             const out=this[name],pv=preview&&preview.display===name&&(preview.mode||!/^(Turn|Blind|CarAlert|Door)/.test(preview.part||''))?preview:null;
             // BC mode (bc-follow.js, a cluster RPM row set to it): the page shows the Redline cluster...
-            const bcNow=!pv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster'),bcShow=bcNow&&(name==='hud'||cfg.bcCluster!=='yield');
+            // (1.5.105, the user: the CPU; probe-2: 'screens' 1.9 ms a frame) without a preview, what follows from the settings and
+            // the drive mode alone worked out once while they stay the same (the same settings object: policy.js settings())
+            const fx=pv?null:this.fixedFor(name,cfg);
+            const bcNow=fx?fx.bcNow:!pv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster'),bcShow=bcNow&&(name==='hud'||cfg.bcCluster!=='yield');
             // the drive mode's own screen (1.3.84) over the common one; the layout editor and BC mode keep theirs
             // (1.5.8) a favourite's try-out (part Screen): what the drive mode would show, its own screen too (the common
             // screen alone made two favourites that differ in their drive-mode screens look the same)
             const screenPv=!!(pv&&pv.part==='Screen'),bcPv=screenPv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster');
-            const local=pv&&!screenPv?previewConfig(cfg,name,pv):bcNow||bcPv?cfg:screenSettings(cfg,name,this.policy.mode);
-            const rpm=pv&&pv.tab!=='nav'?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
+            const local=fx?fx.local:pv&&!screenPv?previewConfig(cfg,name,pv):bcNow||bcPv?cfg:screenSettings(cfg,name,this.policy.mode);
+            const rpm=fx?fx.rpm:pv&&pv.tab!=='nav'?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
             // (1.3.109) the menu's preview: a sample route on the HUD with every screen, or with the screens set when the navigation is on
             const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||pv.mode==='on'&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);

@@ -14,7 +14,7 @@
 
 ## 앱 소개
 
-### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.5.104 · iDrive 7·8 · 한국어/English
+### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.5.105 · iDrive 7·8 · 한국어/English
 
 ![계기판 레드라인](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-ko.jpg)
 

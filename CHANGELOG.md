@@ -2,6 +2,23 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.105
+
+- **Less CPU while driving** (the user; probe-2 of 2026-12-10: the app 22-30 % of a core, the frame's own work 10 %, the
+  gauge repainted only 2-3 times of its 14 frames a second). What is shown stays the same:
+  - Nothing sent to the displays for 0.6 s (no repaint, no overlay or layer change, the layout editor's preview closed):
+    7 frames a second instead of 15. The first change brings the usual rate back, the moving rpm keeps 20 as before,
+    animations keep their rate (they change every frame), and the turn signals keep their own timer.
+  - The lead-car helper's lines (10 a second) were read three times: the car ahead, the lane lines and the shared helper
+    each had their own connection. They now share one, so each line is read once (and the helper writes it once).
+  - The signals the frame needs are worked out again only when the settings, the drive mode, the navigation's lanes or
+    the greeting change, not copied and matched every frame.
+  - The kit's polygon fill (lane lines, arrows, the Hexagon and other designs): the same pixels byte for byte, the
+    crossings of each sub-row put in order without Array.sort and only the pixels a span touched looked at (a thin
+    slanted line 6x faster on the host).
+  - Each display's settings for the drive mode and its BC state are worked out once while the settings and the drive
+    mode stay the same, and the frame's own modules are looked up once instead of with require() each frame.
+
 ## HUD Redline 1.5.104
 
 - **1.5.100's speed-ups and measurement back** (the user: other users run 1.5.100 well after a restart; the empty HUD

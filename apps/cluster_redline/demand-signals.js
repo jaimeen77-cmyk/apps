@@ -29,8 +29,10 @@ class DemandSignals{
  reconcile(fields,now){
   this.now=now;if(this.closed)return;
   this.groups.forEach(g=>{
-   if(g.closed)return;const names=Object.keys(g.handlers),wanted=names.length?names.filter(f=>fields.has(g.iface+'.'+f)):fields.has(g.iface)?['*']:[],signature=wanted.join('|');
-   if(signature!==g.signature){g.generation++;g.signature=signature;g.wanted=wanted;g.error=null;const old=g.binding;g.binding=null;this.dispose(old);}
+   if(g.closed)return;
+   // (1.5.105, the user: the CPU) the same fields as the last frame (worker.js keeps the set while nothing changed): not matched again
+   if(g.fieldsSeen!==fields){g.fieldsSeen=fields;const names=Object.keys(g.handlers),wanted=names.length?names.filter(f=>fields.has(g.iface+'.'+f)):fields.has(g.iface)?['*']:[],signature=wanted.join('|');
+   if(signature!==g.signature){g.generation++;g.signature=signature;g.wanted=wanted;g.error=null;const old=g.binding;g.binding=null;this.dispose(old);}}
    this.open(g);const s=g.binding;
    if(!s||!s.available||s.error||!s.proxy||typeof s.proxy.getValue!=='function'||!g.opts.pollMs)return;
    const cfg=g.config;if(!cfg)return;

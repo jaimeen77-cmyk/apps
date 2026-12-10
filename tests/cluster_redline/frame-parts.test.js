@@ -14,7 +14,7 @@ const RS=require(root+'/render-state'),{settings}=require(root+'/policy'),W=requ
 // 20 frames a second while the rpm moves
 {const w=fs.readFileSync(root+'/worker.js','utf8');assert(/const MOVING_FPS = 20, IDLE_FPS = 5;/.test(w));
  // the frame's laps, only while the probe log is on
- assert(/fp = require\('\.\/work-meter'\)\.laps\(require\('\.\/repaint-why'\)\.isOn\(\)\)/.test(w));
+ assert(/fp = WM_\(\)\.laps\(RW_\(\)\.isOn\(\)\)/.test(w)&&/WM_ = \(\) => wm_ \|\| \(wm_ = require\('\.\/work-meter'\)\), RW_ = \(\) => rw_ \|\| \(rw_ = require\('\.\/repaint-why'\)\)/.test(w));   // (1.5.105) looked up once
  const n=(w.match(/^            fp\('[a-z]+'\);$/mg)||[]).length;assert(n>=10,'laps '+n);}
 
 // work-meter laps
