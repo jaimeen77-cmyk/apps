@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.104
+
+- **1.5.100's speed-ups and measurement back** (the user: other users run 1.5.100 well after a restart; the empty HUD
+  came with cluster-render 0.9.x, as 1.5.101 with 1.5.99's code showed). A repaint compares and copies only the regions
+  repainted, the displays' state key is short, the Redline style is worked out once per design, and helper 0.14.12's
+  probe.txt shows a repaint by stage and whether the drawing's hot functions run optimized (all as in 1.5.100). The
+  "HUD now" line (1.5.103) and the renderer's state in probe.txt (1.5.102) stay.
+
 ## HUD Redline 1.5.103
 
 - **"HUD now" line on the HUD tab** (the user: the cluster is not used, so the Cluster tab's "Cluster now" line says
