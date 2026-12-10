@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.106
+
+- **Check version: which overlay costs the most?** (the user; probe-3 of 2026-12-10: the frame's 'overlays' part 4.43 ms,
+  the largest.) probe.txt's "the frame by part" now has the overlays one by one: traffic light, weather, music line,
+  pdc and lane picture (the lane picture with the side lanes). Nothing shown changes.
+
 ## HUD Redline 1.5.105
 
 - **Less CPU while driving** (the user; probe-2 of 2026-12-10: the app 22-30 % of a core, the frame's own work 10 %, the
