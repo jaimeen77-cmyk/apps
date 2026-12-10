@@ -469,7 +469,9 @@ class SettingsPage{
    if(!boxes)cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   });
   const fit=(o,size)=>{while(o.length>5&&cv.textWidth(o,size,{literal:true})>1440)o=o.slice(0,-2);return o;};
-  if(this.tab===1){cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});let o=this.outsideStatus(cfg);if(o){while(o.length>5&&cv.textWidth(o,21,{literal:true})>1000)o=o.slice(0,-2);cv.text(o,84,462,21,'#ffad45',{literal:true});}}
+  // (1.5.103, the user: the HUD empty, the cluster not used) the HUD tab: what the HUD does now first (as the Cluster tab),
+  // then the outside temperature's state or the tab's note
+  if(this.tab===1){cv.text(fit(this.hudStatus(),21),84,462,21,'#ffad45',{literal:true});let o=this.outsideStatus(cfg);if(o){while(o.length>5&&cv.textWidth(o,19,{literal:true})>1000)o=o.slice(0,-2);cv.text(o,84,492,19,'#ffad45',{literal:true});}else cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});}
   // (1.4.9) the Cluster tab: what the cluster does now first, then the navigation yield's state (or the outside
   // temperature's, or the tab's note)
   // (1.4.13, the user) the cluster cannot give way to ACC (the car turns its centre to the Assist view): the row is gone, this says so
@@ -532,6 +534,15 @@ class SettingsPage{
  }
  // (1.4.9, the user: "Do not yield" on the ACC row seemed not to work) what the cluster does now and why: this app giving
  // way, or the car's own display (or another app) holding the place. From the background app's state; nothing is changed.
+ // (1.5.103) what the HUD does now and why, from the background app's state (cluster-render's loss guard with its reason,
+ // the renderer not connected, shown, or the reason it is not); nothing is changed
+ hudStatus(){
+  const s=this.liveState,o=s&&s.outputs&&s.outputs.hud,h=tr('HUD now')+': ';if(!o)return h+tr('waiting for the background app');
+  if(o.reason==='renderer_quarantined')return h+tr('Renderer quarantined this app until the next ignition')+(o.quarantine?' · '+tr('reason')+': '+o.quarantine:'');
+  if(o.reason==='renderer_unavailable')return h+tr('Waiting for cluster renderer')+' (cluster-render)';
+  if(o.requested)return h+(o.targetState==='shown'?tr('Redline shown'):tr('Waiting for HUD area'));
+  return h+tr('not shown')+' ('+o.reason+')';
+ }
  clusterStatus(){
   const s=this.liveState,o=s&&s.outputs&&s.outputs.cluster;if(!o)return tr('Cluster now')+': '+tr('waiting for the background app');
   const a=s.acc,acc=accText(a);

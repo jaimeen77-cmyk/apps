@@ -25,4 +25,12 @@ const root=process.argv[2]?path.join(process.argv[2],'source/javascript'):path.j
  const t=rendererState(io);
  assert(/version: 0\.9\.4/.test(t)&&/quarantined until the next ignition cycle/.test(t)&&/hud_slot = auto/.test(t),t);
  const none=rendererState({readFileSync:()=>{throw new Error('ENOENT');}});assert(/not installed/.test(none)&&/status \(.*\): none/.test(none),none);}
+// (1.5.103) the HUD tab's "HUD now" line
+{const {SettingsPage}=require(root+'/settings-ui');const P=SettingsPage.prototype,st=(hud)=>({liveState:{outputs:{hud,cluster:{reason:'stock'}}}});
+ assert(/: .*quarantined|격리/.test(P.hudStatus.call(st({reason:'renderer_quarantined',quarantine:'two losses'}))));
+ assert(/two losses$/.test(P.hudStatus.call(st({reason:'renderer_quarantined',quarantine:'two losses'}))));
+ assert(/cluster-render\)$/.test(P.hudStatus.call(st({reason:'renderer_unavailable'}))));
+ assert(/\(not_sport\)$/.test(P.hudStatus.call(st({reason:'not_sport'}))));
+ assert(P.hudStatus.call({liveState:null}).length>5);
+ const src=fs.readFileSync(root+'/settings-ui.js','utf8');assert(/if\(this\.tab===1\)\{cv\.text\(fit\(this\.hudStatus\(\),21\),84,462/.test(src));}
 console.log('renderer-quarantine ok');
