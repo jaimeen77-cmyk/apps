@@ -7,6 +7,77 @@
 HUD Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
 For each drive mode you choose the Redline screen, the stock one or BC mode. On the HUD it adds navigation, vehicle alerts, the lead-car headway, lane lines (with the lanes beside ours), a traffic light, the weather, a parking radar, turn signals, the door-open warning and a 0-100 screen, and each warning can play one of the car's own chimes.
 
+## 0. Intro: at a glance
+
+### Every feature on one screen
+
+![The HUD with every feature on](../screenshots/cluster_redline/manual/intro-all-en.jpg)
+
+An example with every HUD feature on and the parts moved apart so none overlap (drawn by the app's own drawing code, example values). The car's HUD shows a smaller area than this, so on the car you turn on only the features you want, or make them smaller in [position / size](#4-4-hud-position--size-cluster-position--size). The parking radar, the 0-100 screen and the driver greeting take the screen for themselves and are not in this picture.
+
+| No. | Feature | No. | Feature |
+|---|---|---|---|
+| 1 | Redline screen (RPM, shift alert, gear) | 7 | Lead-car headway |
+| 2 | Auxiliary values (boost, oil, outside, torque) | 8 | Traffic light |
+| 3 | Navigation (direction, distance, road name) | 9 | Vehicle alerts (speed camera) |
+| 4 | Lane lines (car ahead, side lanes) | 10 | Weather |
+| 5 | Blind spot warning | 11 | Music |
+| 6 | Turn signals | 12 | Door-open warning |
+
+### All features
+
+| Group | Feature | What it does | More |
+|---|---|---|---|
+| HUD screen | Redline screen | RPM, shift alert (top alert bar / circle beside the gear), gear | [5](#5-hud-display-setting) |
+| | Drive-mode display | Redline / stock / BC mode for Sport, Comfort and Eco | [5-1](#5-1-drive-mode-display) |
+| | 22 designs and auxiliary values | Pick a layout, then 2 gauges or 4 text values (boost, torque, power, G-force, temperatures, battery, average consumption, clock …) | [5-2](#5-2-design-and-auxiliary-information) |
+| | Pedal gauge · fuel economy gauge | Pedal position, live and average consumption, recuperation | [5-2](#5-2-design-and-auxiliary-information) |
+| | Music | Cover, title and artist (a layout or a one-line display) | [5-2](#5-2-design-and-auxiliary-information) |
+| | 0-100 screen | Speed, acceleration (g), 0→100 km/h time | [5-4](#5-4-0-100-screen) |
+| | BC mode | Turning the stock BC pages with the BC button changes to the screen saved for each page | [5-3](#5-3-bc-mode-screens) |
+| Navigation | Navigation display | Direction arrow (3D / basic / glow), distance steps, road name, lane guidance | [7](#7-nav-display-setting) |
+| | AR navigation | Arrowheads flowing towards the turn | [12](#hud-19) |
+| | Vehicle alerts | Speeding, school zones, speed cameras | [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
+| HUD lamps | Lane lines · side lanes | The lanes and cars the front camera sees, cars in the lanes beside | [Lane lines](#lane-lines) · [Side lanes](#side-lanes) |
+| | Cut-ins · pedestrians | Warnings for a car cutting in and pedestrians | [Lane lines](#lane-lines) |
+| | Headway · lead car leaving | Time and distance to the car ahead; the car ahead leaving while you stand | [Headway](#lead-car-headway) |
+| | Traffic light | Colour, left-turn arrow, a reminder when it turns green | [Traffic light](#traffic-light) |
+| | Weather | Weather and outside temperature; rain judged by the wipers | [Weather](#weather) |
+| | Parking radar | 8 zones front and rear, 6 on each side | [Parking radar](#parking-radar) |
+| | Turn signals · blind spot | Indicators and hazards, the mirror warning | [Turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) |
+| | Door-open warning | Doors, bonnet, boot | [Door](#door-open-warning) |
+| | Alert sounds | A car chime for each warning, with its number chosen | [Alert sounds](#alert-sounds) |
+| | Hide Waze · give way to ACC | Whether to cover the HUD map (Waze …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-waze) · [5-6](#5-6-hud--give-way-to-acc) |
+| Cluster | Cluster Redline | 20 designs, drive-mode display, BC mode | [6](#6-cluster-display-setting) |
+| | Animation | The animated car, your own pictures and GIFs (upload from a phone) | [6-3](#6-3-animation-the-animated-car--adding-your-own-pictures) |
+| | Yield to navigation | Turns the cluster RPM screen off during guidance to show the stock or phone map | [6-5](#6-5-cluster--yield-to-navigation) |
+| Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off | [4-1](#4-1-settings-per-driver-and-greetings) |
+| | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-4](#4-4-hud-position--size-cluster-position--size) |
+| | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-3](#4-3-vehicle-preset) |
+| | Favorites | Save the settings in 5 slots and load them at once | [8](#8-favorites) |
+| | QR log collection | Logs and car values to a phone | [4-5](#4-5-qr-log-collection) |
+| | Lead-car helper | Reads (only reads) car values the app's own rights cannot, and passes them on | [10](#10-the-lead-car-helper-and-the-cars-values) |
+
+### HUD layouts
+
+![The 22 HUD layouts](../screenshots/cluster_redline/manual/intro-layouts-en.jpg)
+
+Pick one in HUD display setting → **Design**, then its auxiliary values. Larger pictures and notes are in [12. All designs](#hud-19).
+
+### Changing the screen with the BC button
+
+![Layouts changed by the BC button](../screenshots/cluster_redline/manual/intro-bc-en.jpg)
+
+Save a HUD layout for each stock BC page, and while driving the **BC button** on the left stalk alone changes the screen.
+
+1. HUD display setting → **Drive-mode display**: set the modes you drive in to **BC mode**.
+2. HUD display setting → **BC mode screens**: pick iDrive 7 / iDrive 8, then press **Set screen** (design → auxiliary information → position / size) for each page. Leave pages you do not want changed at **No change**.
+3. While driving, each BC press turns the stock BC page, and the HUD changes to the layout saved for that page. The pages and layouts in the picture are examples.
+
+The car does not say which BC page shows, so the app follows the number of presses. If they get out of step, put them back with **This page now**. More in [5-3](#5-3-bc-mode-screens).
+
+---
+
 This guide goes through **every item** of the settings screen in menu order. The pictures are drawn by the 1.4.46 package's own drawing code with example data; colours and positions on the car can differ a little.
 
 | Cluster (gauges) | Cluster (red shift alert) |
@@ -19,6 +90,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 
 ## Contents
 
+0. [Intro: at a glance](#0-intro-at-a-glance): all features, HUD layouts, changing the screen with the BC button
 1. [Install](#1-install)
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
