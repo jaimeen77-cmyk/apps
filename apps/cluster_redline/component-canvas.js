@@ -65,16 +65,28 @@ function measurePart(painter,state,display,name,textCanvas){
 // runs (gaps shorter than `gap` joined), so an arc's ends or two readouts do not drag the whole width along; then
 // the rectangles are merged, cheapest union first, down to `max` (the renderer client falls back to a whole frame
 // beyond 16 pending rectangles).
+// (1.5.100) opt.within: the regions the retained scene repainted since the last frame sent (retained-scene.js finish);
+// only their rows and columns are compared, instead of the whole frame (1.5 MB on the HUD) at each repaint
+function spansOf(within,w,h){
+ const rows=new Array(h);within.forEach(r=>{const x0=Math.max(0,r.x),x1=Math.min(w,r.x+r.w),y0=Math.max(0,r.y),y1=Math.min(h,r.y+r.h);if(x1<=x0)return;
+  for(let y=y0;y<y1;y++)(rows[y]||(rows[y]=[])).push(x0,x1);});
+ return rows;
+}
 function dirtyRects(previous,next,w,h,opt){
- const o=opt||{},band=o.band||20,gap=o.gap||24,max=o.max||12,stride=w*4;
+ const o=opt||{},band=o.band||20,gap=o.gap||24,max=o.max||12,stride=w*4,spans=o.within?spansOf(o.within,w,h):null;
  const aligned=previous.byteOffset%4===0&&next.byteOffset%4===0;
  const A=aligned?new Uint32Array(previous.buffer,previous.byteOffset,w*h):null,B=aligned?new Uint32Array(next.buffer,next.byteOffset,w*h):null;
  const cols=new Uint8Array(w);let rects=[];
  for(let top=0;top<h;top+=band){
   const bottom=Math.min(h,top+band);let first=-1,last=-1,lo=w,hi=-1;cols.fill(0);
   for(let y=top;y<bottom;y++){
-   const off=y*stride;if(previous.compare(next,off,off+stride,off,off+stride)===0)continue;
-   if(first<0)first=y;last=y;const row=y*w;
+   const off=y*stride,row=y*w;
+   if(spans){const sp=spans[y];if(!sp)continue;let hit=false;
+    for(let i=0;i<sp.length;i+=2){const a=off+sp[i]*4,e=off+sp[i+1]*4;if(previous.compare(next,a,e,a,e)===0)continue;hit=true;
+     for(let x=sp[i];x<sp[i+1];x++){const same=aligned?A[row+x]===B[row+x]:previous.readUInt32LE((row+x)*4)===next.readUInt32LE((row+x)*4);if(!same){cols[x]=1;if(x<lo)lo=x;if(x>hi)hi=x;}}}
+    if(hit){if(first<0)first=y;last=y;}continue;}
+   if(previous.compare(next,off,off+stride,off,off+stride)===0)continue;
+   if(first<0)first=y;last=y;
    for(let x=0;x<w;x++){const same=aligned?A[row+x]===B[row+x]:previous.readUInt32LE((row+x)*4)===next.readUInt32LE((row+x)*4);if(!same){cols[x]=1;if(x<lo)lo=x;if(x>hi)hi=x;}}
   }
   if(first<0)continue;
