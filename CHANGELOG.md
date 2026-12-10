@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.102
+
+- **Check version: is the app quarantined by the cluster renderer?** (the user: 1.5.101, 1.5.99's code, opens but the
+  HUD shows nothing.) cluster-render 0.9.0 (2026-12-06) brought a loss guard: an app whose layers were on the display
+  when the cluster (KOMBI) went away, twice within minutes, is kept off the cluster and the HUD until the next ignition
+  cycle, and its connection gets a `quarantine` event instead of `hello`. The app did not know that event and waited
+  for the renderer with no word why. It now says so in its status line (`HUD: Renderer quarantined this app until the
+  next ignition (reason)`), and nothing else changes.
+- Helper 0.14.11: probe.txt ends with cluster-render's version, its status file (`/run/cluster-render/status.txt`: the
+  loss guard's strikes and quarantines, the targets and slots) and its local settings, the probe log on or off. Read only.
+
 ## HUD Redline 1.5.101
 
 - **1.5.100 taken back** (the user: 1.5.100 does not start on the car, not even after a reboot of the head unit). This

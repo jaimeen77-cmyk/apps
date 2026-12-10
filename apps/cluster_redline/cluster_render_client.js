@@ -206,6 +206,7 @@ class ClusterRender extends EventEmitter {
 
     _event(ev) {
         if (ev.ev === 'hello') {
+            this.quarantine = '';
             this.backend = ev.backend;
             this.targets = ev.targets;
             this.ready = true;
@@ -220,6 +221,11 @@ class ClusterRender extends EventEmitter {
             this.emit('budget', ev.cap_kb_per_s, ev.max_kb_per_s, ev.reason);
         } else if (ev.ev === 'error') {
             this.emit('refused', ev.op, ev.ref, ev.reason);
+        } else if (ev.ev === 'quarantine') {
+            // (1.5.102) cluster-render 0.9.0's loss guard: this app kept off the cluster and the HUD until the next
+            // ignition cycle (an app whose layers were on the display when the KOMBI went away, twice); its hello does not come
+            this.quarantine = String(ev.reason || 'quarantined').slice(0, 200);
+            this.emit('quarantine', this.quarantine);
         } else if (ev.ev === 'status') {
             this.emit('status', ev.text);
         }

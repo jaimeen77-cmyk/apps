@@ -20,6 +20,7 @@ class OutputClient extends EventEmitter {
     forward(name) { const fn = (...args) => this.emit(name, ...args); this.client.on(name, fn); this.listeners.push([name, fn]); }
     get ready() { return this.client.ready; }
     get targets() { return this.client.targets; }
+    get quarantine() { return this.client.quarantine || ''; }   // (1.5.102) cluster-render's loss guard
     image(options) { const ref = this.client.image(options); if (ref) this.refs.add(ref); return ref; }
     // the GPU flipbook's (flipbook.js, 1.3.62): an atlas, a palette and an effect layer; only with a client that has them
     get effect() { return typeof this.client.effect === 'function' ? (options) => { const ref = this.client.effect(options); if (ref) this.refs.add(ref); return ref; } : undefined; }

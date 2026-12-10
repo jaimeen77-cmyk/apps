@@ -40,6 +40,7 @@ const REASONS = {
     projection_stale: 'Phone guidance state stale · stock HUD preserved',
     navigation_provider_mismatch: 'Waiting for phone guidance state · stock HUD preserved',
     renderer_recovering: 'Recovering renderer layer',
+    renderer_quarantined: 'Renderer quarantined this app until the next ignition',
     cluster_yield: 'Route guidance active · cluster released',
     door_yield: 'Door open · cluster released for the car warning',
     acc_yield: 'Cruise control on · cluster released for the car display',
@@ -137,7 +138,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
             const out=state.outputs[name];
             let message=REASONS[out.reason] || 'Waiting for status';
             if(out.requested) message=name==='cluster' ? mapStatus(out) : out.targetState==='shown' ? 'HUD area acquired' : 'Waiting for HUD area';
-            return t(name==='cluster'?'Cluster':'HUD')+': '+require('./strings').tr(message);
+            return t(name==='cluster'?'Cluster':'HUD')+': '+require('./strings').tr(message)+(out.reason==='renderer_quarantined'&&out.quarantine?' ('+out.quarantine+')':'');
         });
         const cv = page.draw(ctx.canvas(W, H), status, state);
         page.targets = cv.targets;
