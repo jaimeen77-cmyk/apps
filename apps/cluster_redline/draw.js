@@ -75,5 +75,5 @@ function draw(state,target) {
     return cv;
 }
 // Four independent horizontal regions keep updates below the link budget.
-function difference(previous,next,within) { return require('./component-canvas').dirtyRects(previous,next,W,H,within?{within}:undefined); }
+function difference(previous, next) { return require('./component-canvas').dirtyRects(previous, next, W, H); }
 module.exports = { draw, difference, W, H, layout: L, key:state=>require('./render-state').key(state,'cluster'),createCache:()=>new (require('./retained-scene').RetainedScene)() };

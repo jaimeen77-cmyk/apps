@@ -27,8 +27,7 @@ function count(name) { ms[name] = ms[name] || 0; n[name] = (n[name] || 0) + 1; }
 // (1.5.97, B-0) the frame's parts: laps(on) gives fp(name), which adds the CPU since the last fp (or laps) to 'fp:'+name;
 // nothing measured with on false
 const NO_LAP = () => {};
-// (1.5.100) another prefix for another split ('rp:', a repaint's stages)
-function laps(on, prefix) { if (!on) return NO_LAP; const p = prefix || 'fp:'; let t = start(); return (name) => { add(p + name, t); t = start(); }; }
+function laps(on) { if (!on) return NO_LAP; let t = start(); return (name) => { add('fp:' + name, t); t = start(); }; }
 /** {cpu: ms of CPU since the last call (null the first time), parts: [[name, ms, times]]}; then starts again. */
 function take() {
     watchGc();

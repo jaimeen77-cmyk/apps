@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.101
+
+- **1.5.100 taken back** (the user: 1.5.100 does not start on the car, not even after a reboot of the head unit). This
+  is 1.5.99's app and helper 0.14.8's code again, as app 1.5.101 and helper 0.14.10 so that the car updates to them.
+  1.5.100's changes (region-only compare and copy, the short state key, the repaint measurement) are kept in history
+  and come back one at a time once the cause is found.
+
 ## HUD Redline 1.5.100
 
 - **A repaint compares and copies only what was repainted** (the user: the repaint's cost). The HUD and the cluster

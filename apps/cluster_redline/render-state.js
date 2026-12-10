@@ -31,18 +31,13 @@ function navKey(s,part){
 // changes), not at every frame: sorting and writing out ~600 keys for each display 20-30 times a second
 const CONFIG_KEYS=new WeakMap(),CONFIG_MARK='\u0000cfg',NO_RPM=['rl-eco','rl-fuel','rl-music','rl-tyres','rl-compass'];
 function configKey(c,d){let m=CONFIG_KEYS.get(c);if(!m){m={};CONFIG_KEYS.set(c,m);}if(m[d]===undefined){const config={};Object.keys(c).sort().forEach(k=>{if(k.indexOf(d)===0&&!(d==='hud'&&/^hud(?:Nav|Text|Lanes|Navigation)/.test(k)))config[k]=c[k];});m[d]=JSON.stringify(config);}return m[d];}
-// (1.5.100; probe of 1.5.99: the displays' state 1.7 ms a frame without a repaint) the display's settings in the key as a
-// short token, the same for the same settings: their whole text (HUD about 7 KB, cluster 5 KB) was written into a new key
-// string and compared at every frame, for each display
-const CONFIG_IDS=new Map();let configSeq=0;
-function configToken(c,d){let m=CONFIG_KEYS.get(c);if(!m){m={};CONFIG_KEYS.set(c,m);}const t=d+'#';if(m[t]===undefined){const text=configKey(c,d);let id=CONFIG_IDS.get(text);if(id===undefined){if(CONFIG_IDS.size>=64)CONFIG_IDS.clear();id=++configSeq;CONFIG_IDS.set(text,id);}m[t]=CONFIG_MARK+id;}return m[t];}
 function key(s,d){
  const c=s.config,face=s.renderRpm!==false,values=[];
  // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its M mark: the
  // rpm in its key repainted (and compared, and copied: 1.5 MB each) the whole HUD at every frame while driving
- if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
+ if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(CONFIG_MARK,['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
  else if(face){
-  values.push(configToken(c,d));
+  values.push(CONFIG_MARK);
   /* (1.5.70, the user: the Pedal / Fuel economy gauges' CPU) these HUD layouts draw the gear, their gauge and the readouts but no rpm: the rpm in their key repainted the whole HUD at every frame while driving; only whether it is at the limiter (the shift flash) stays */
   const k=d==='hud'&&NO_RPM.indexOf(c.hudDesign)>=0&&typeof s.rpm==='number'?Object.assign({},s,{rpm:s.rpm>=c.maxRpm-50?c.maxRpm:0}):s;
   D.partsFor(d,c).forEach(p=>{if(!c[d+p.key+'Hidden'])values.push(partKey(k,d,p.key));});
@@ -55,6 +50,7 @@ function key(s,d){
  // (1.5.60) the AR navigation layout's arrow
  if(d==='hud'){const A=require('./ar-nav'),ar=A.view(s);if(ar){values.push(['ar',ar.key]);const pl=A.placeView(s);if(pl)values.push(['arplace',pl.key]);}}
  if(d==='hud'&&s.avoid)values.push(['avoid',s.avoid.x,s.avoid.y,s.avoid.w,s.avoid.h]);
- return JSON.stringify(values);
+ const out=JSON.stringify(values);
+ return face?out.replace(JSON.stringify(CONFIG_MARK),()=>configKey(c,d)):out;
 }
-module.exports={NO_RPM,CONFIG_MARK,configKey,key,partKey,navKey,auxiliary};
+module.exports={NO_RPM,key,partKey,navKey,auxiliary};

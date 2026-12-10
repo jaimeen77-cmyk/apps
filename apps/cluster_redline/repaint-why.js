@@ -11,9 +11,7 @@ const RL = ['style', 'rpm', 'shift', 'redline', 'max', 'cue', 'blink', 'readouts
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function parse(k) { if (typeof k !== 'string') return null; try { return JSON.parse(k); } catch (e) { return null; } }
 // what in one element of the key changed: its name, and for the Redline layout which of its values
-const isConfig = (v) => typeof v === 'string' && v.indexOf('\u0000cfg') === 0;   // (1.5.100) the settings as a token (render-state.js)
 function element(a, b) {
-    if (isConfig(b)) return ['settings'];
     if (typeof b === 'string') { const p = parse(b);
         if (Array.isArray(p) && p.length === 4 && typeof p[1] === 'string') return [p[1]];   // a layout part (partKey)
         if (p && typeof p === 'object' && !Array.isArray(p)) return ['settings'];             // the display's settings
@@ -36,7 +34,7 @@ function why(prev, next) {
     const a = parse(prev), b = parse(next);
     if (!Array.isArray(a) || !Array.isArray(b)) return ['other'];
     // the elements by their name (a layout part's, or the array's first), so one added or taken away is seen as itself
-    const name = (v) => { if (isConfig(v)) return 'settings'; if (typeof v === 'string') { const p = parse(v); return Array.isArray(p) && p.length === 4 && typeof p[1] === 'string' ? 'part:' + p[1] : 'settings'; } if (v && typeof v === 'object' && !Array.isArray(v)) return 'settings'; return Array.isArray(v) && typeof v[0] === 'string' ? v[0] : '?'; };
+    const name = (v) => { if (typeof v === 'string') { const p = parse(v); return Array.isArray(p) && p.length === 4 && typeof p[1] === 'string' ? 'part:' + p[1] : 'settings'; } if (v && typeof v === 'object' && !Array.isArray(v)) return 'settings'; return Array.isArray(v) && typeof v[0] === 'string' ? v[0] : '?'; };
     const A = {}; a.forEach((v) => { A[name(v)] = v; });
     const out = [], B = {};
     b.forEach((v) => { const n = name(v); B[n] = true; if (!(n in A)) out.push((n.replace(/^part:/, '')) + ' shown'); else if (!same(A[n], v)) element(A[n], v).forEach((x) => out.push(x)); });
