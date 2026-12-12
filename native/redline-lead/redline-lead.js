@@ -81,7 +81,8 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-const VERSION = '0.14.12', { Share } = require('./share'), { Probe } = require('./probe');
+// 0.14.13 (app 1.5.110, the user: a small Seats app without Comfort): the seat check (seat-check.js), seats.txt on the QR page
+const VERSION = '0.14.13', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -299,6 +300,22 @@ function startExplore() {
     c.on('error', () => { explore.child = 'error'; }); c.on('exit', () => { if (exploreChild === c) { exploreChild = null; explore.child = 'exited'; } });
     log('explore started: ' + list.length + ' subscriptions');
 }
+// 0.14.13: the seat check, one more redline-someip only while the app asks ({seats: true} every second; 5 s without it ends it)
+const seatCheck = new (require('./seat-check').SeatCheck)(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT);
+let seatChild = null, seatAskedAt = 0;
+function syncSeats(on) {
+    if (on) { seatAskedAt = Date.now(); if (seatCheck.on) return;
+        let list = []; try { list = seatCheck.start(); } catch (e) { seatCheck.on = true; seatCheck.child = 'error'; return; }
+        if (!list.length) { seatCheck.child = 'none'; return; }
+        try { seatChild = someip(list, 'seats', 'alone'); } catch (e) { seatCheck.child = 'error'; return; }
+        const c = seatChild; seatCheck.child = 'starting';
+        lines(c, () => seatChild === c, (l) => seatCheck.line(l));
+        c.on('error', () => { seatCheck.child = 'error'; }); c.on('exit', () => { if (seatChild === c) { seatChild = null; seatCheck.child = 'exited'; } });
+        log('seat check started: ' + list.length + ' subscriptions');
+        return; }
+    if (!seatCheck.on) return;
+    const c = seatChild; seatChild = null; seatCheck.stop(); endChild(c);
+}
 // 0.13.6 (the user: the app closes as the QR screen opens): the explore (the whole catalog read, ~160 subscriptions, some
 // 50-100 a second: the turn signal, parking and brake checks) only when the app asks for it ({explore: true}), no longer
 // with every QR log collection: its load fell on the same SOME/IP the app uses
@@ -445,7 +462,7 @@ function sendWheel() {
 // subscriptions at the top, what each feature reads and how much came (counts and ages only, no position)
 // 0.13.36 (the user's System Monitor: still 16 redline-someip with 0.13.35) which ones run, so the probe says why
 function readers() { const r = [];
-    [['main', child], ['position', posChild], ['acc', accChild], ['explore', exploreChild], ['probe', probeChild], ['discover', discChild], ['ar', arChild], ['turn', turnChild], ['pdc', pdcChild]].forEach((x) => { if (x[1]) r.push(x[0]); });
+    [['main', child], ['position', posChild], ['acc', accChild], ['explore', exploreChild], ['seats', seatChild], ['probe', probeChild], ['discover', discChild], ['ar', arChild], ['turn', turnChild], ['pdc', pdcChild]].forEach((x) => { if (x[1]) r.push(x[0]); });
     multiChildren.forEach((c) => r.push('media player ' + c.sid + '@' + c.inst)); return r; }
 function mainText(now) {
     now = now || Date.now(); const age = (at) => (typeof at === 'number' ? Math.round((now - at) / 1000) + ' s ago' : 'never');
@@ -482,6 +499,7 @@ function rendererState(io) {
     if (lc) out.push(lc.replace(/\s+$/, ''));
     return out.join('\n') + '\n';
 }
+share.seatsText = () => (seatCheck.on || seatCheck.last ? seatCheck.text() : null);
 share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) : '# probe log off (QR page: Probe log)\n') + rendererState();
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
@@ -549,7 +567,7 @@ function stopChild() { if (!child) return; endChild(child); }
 // out in the next message (100 ms) whenever one changed; the QR log's and ar.log's status stay once a second
 // (0.14.6, the user: the CPU too high) taken back: nothing sets probeChanged now, the probe's values go once a second (slow)
 const SLOW_MS = 1000; let slowAt = 0, probeChanged = false;
-function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; const probeDirty = probeChanged; probeChanged = false; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow || probeDirty ? (probe.on ? probe.status(!slow) : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, keep: slow ? undefined : 1 }) + '\n'; }
+function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; const probeDirty = probeChanged; probeChanged = false; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow || probeDirty ? (probe.on ? probe.status(!slow) : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, seats: slow ? (seatCheck.on ? seatCheck.status() : undefined) : undefined, keep: slow ? undefined : 1 }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
@@ -562,6 +580,7 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.probeLog === 'boolean') probeLogOn = c.probeLog;
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
     if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);
+    if (c.seats === true) syncSeats(true);
     // 0.13.22: the cover picture the app has (probe.js music: sent again only for a new one)
     if (typeof c.coverSeq === 'number') probe.coverWant = c.coverSeq;
     if (typeof c.explore === 'boolean' && c.explore !== exploreWanted) { exploreWanted = c.explore;
@@ -577,14 +596,14 @@ function serve() {
     const server = net.createServer((s) => {
         clients.add(s); if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; } startChild(); s.write(message(true));
         let cb = ''; s.on('error', () => {}); s.on('data', (d) => { cb += d; let i; while ((i = cb.indexOf('\n')) >= 0) { const l = cb.slice(0, i); cb = cb.slice(i + 1); command(l); } if (cb.length > 65536) cb = ''; });
-        s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); } }, IDLE_STOP_MS); });
+        s.on('close', () => { clients.delete(s); if (!clients.size && !stopTimer) stopTimer = setTimeout(() => { stopTimer = null; if (!clients.size) { stopChild(); share.sync(false); syncPos(false); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncSeats(false); } }, IDLE_STOP_MS); });
     });
     server.listen(SOCK, () => { try { fs.chmodSync(SOCK, 0o666); } catch (e) {} log('listening ' + SOCK); });
     // 0.13.24: a line of ar.log a second while the app asks, and the log stopped 5 s after it no longer does
     setInterval(() => { const now = Date.now(); if (!arLog.on) return; if (!arLog.wanted(now)) syncAr(null); else arLog.write(now); }, 1000);
-    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); try { multiTick(Date.now()); } catch (e) {} }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
+    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); if (seatCheck.on && Date.now() - seatAskedAt > 5000) syncSeats(false); try { multiTick(Date.now()); } catch (e) {} }, 1000);   // a heartbeat with the counts, also when nothing comes
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncSeats(false); syncAr(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), seatCheck, syncSeats, seatsText: () => share.seatsText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

@@ -90,6 +90,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // start is as without it (an app that stopped in the middle of the check starts with it off)
     if (ctx.settings.get('positionCheck') === 'on') ctx.settings.set('positionCheck', 'off');
     if (ctx.settings.get('arTurnCheck') === 'on') ctx.settings.set('arTurnCheck', 'off');   // (1.5.60) the AR turn check too
+    if (ctx.settings.get('seatCheck') === 'on') ctx.settings.set('seatCheck', 'off');   // (1.5.110) the seat check too
     // the Fuel economy check (1.5.40) the same
     if (ctx.settings.get('economyCheck') === 'on') ctx.settings.set('economyCheck', 'off');
     // the Wiper check (1.5.41) the same

@@ -162,10 +162,19 @@ class Share {
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="probe.txt"', 'Content-Length': b.length });
             return r.end(b);
         }
+        // 0.14.13: the seat check (seat-check.js), the running one's or the last one's
+        if (u === 'seats.txt') {
+            let t = null; try { t = this.seatsText ? this.seatsText() : null; } catch (e) { t = null; }
+            if (!t) { r.writeHead(404); return r.end(); }
+            const b = Buffer.from(t);
+            r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="seats.txt"', 'Content-Length': b.length });
+            return r.end(b);
+        }
         if (u === 'redline-logs.tar.gz') {
             const entries = FILES.map((n) => ({ name: n, data: this.read(n) })).filter((e) => e.data);
             try { const sv = this.services.read(); if (sv) entries.push({ name: 'services.txt', data: sv }); } catch (e) {}
             try { const pt = this.probeText && this.probeText(); if (pt) entries.push({ name: 'probe.txt', data: Buffer.from(pt) }); } catch (e) {}
+            try { const st = this.seatsText && this.seatsText(); if (st) entries.push({ name: 'seats.txt', data: Buffer.from(st) }); } catch (e) {}
             if (!entries.length) { r.writeHead(404); return r.end(); }
             const gz = zlib.gzipSync(tar(entries));
             r.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': 'attachment; filename="redline-logs.tar.gz"', 'Content-Length': gz.length });
@@ -180,6 +189,7 @@ class Share {
             '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') + row('ar.log', 'AR 길안내 값 기록 (NAV 탭 → 길안내 표시 → AR 회전 값 확인을 켜고 주행)') + row('economy.log', '연비 값 기록 (기본설정 → QR 로그 수집 → 연비 값 확인)') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
             '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
+            (this.seatsText && this.seatsText() ? '<p>시트·문·시동 값 확인 (도우미 0.14.13)<br><a href="/seats.txt">seats.txt 받기</a></p>' : '') +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
     }
     status() { const l = addresses(), g = this.gif && this.dir ? GIFS.list(this.dir) : null;

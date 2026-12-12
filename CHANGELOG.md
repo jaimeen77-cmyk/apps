@@ -2,6 +2,24 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.110 · redline-lead 0.14.13 (seat check)
+
+- **Seat check on the QR log page** (the user: a new, small Seats app that needs no Comfort service; how the car moves a
+  seat is to be found as root). Basic → QR log collection has a **Seat check** On / Off button (top, beside HUD grid; off at each app
+  start). While it is on, the lead-car helper (0.14.13, `seat-check.js`) looks through the car's whole SOME/IP catalog
+  (`/etc/oap/someip/someip-interfaces.json`, root) and the apps' descriptions for seat, door and ignition interfaces (an
+  interface or a member named seat / Sitz / memory / easy entry / door / Tür / terminal / Klemme / ignition ...; not the
+  seat belt, occupancy, seat climate or massage) and writes **seats.txt** on the QR page:
+  - each one found with **all its members and methods** (ids and argument names): the apps' own descriptions
+    (services.txt) had only seat status fields, no command;
+  - its fields and events subscribed, every change kept in order (seconds, member, bytes; a byte that changes all the
+    time shown as `..`), to match the door, the ignition, the seat switch and the M1 button to their values.
+- Read only: nothing is sent to the car and no method is called. One more redline-someip runs only while the switch is
+  on (5 s after the app stops asking, it ends); seats.txt keeps the last run's text.
+- To do on the car, 5 s apart: driver door open, close, ignition on, the seat switch forward / back a little, the M1
+  button, ignition off; then download seats.txt.
+- Test: `seat-check`.
+
 ## HUD Redline 1.5.109
 
 - **The lane picture redrawn at most twice a second for places** (the user; probe-5 of 2026-12-12: the lane picture
