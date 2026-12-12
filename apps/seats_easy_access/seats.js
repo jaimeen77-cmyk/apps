@@ -25,7 +25,8 @@ class Seats extends EventEmitter {
         this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });
         this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
-        this.comfort.on('state', (st) => { this.doorOff(st); this.emit('change'); });
+        // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll
+        this.comfort.on('state', (st) => { this.doorOff(st); if (this.offExit.pending && !this.polling && !this.closed) { clearTimeout(this.timer); this.poll(); } this.emit('change'); });
         this.comfort.on('change', () => this.emit('change'));
     }
     /** Comfort's own door-open Easy Access off, once (the exit position comes with ignition off instead) */

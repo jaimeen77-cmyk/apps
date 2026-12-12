@@ -1,5 +1,5 @@
 'use strict';
-// Seats 0.11.0 (the user: Comfort as it is; per driver "driver A: ignition on -> M1, driver B: -> M2"; ignition off: exit): built as the
+// Seats 0.11.1 (the user: Comfort as it is; per driver "driver A: ignition on -> M1, driver B: -> M2"; ignition off: exit): built as the
 // Store builds it (the prepared UI template, no SDK), run on the package's own kit against a fake Comfort socket (its
 // JSON-lines protocol; it records what the app sends) and a fake BMW profile (SessionManager / UserAccount).
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), net = require('net'), EventEmitter = require('events');
@@ -90,19 +90,17 @@ server.listen(SOCK, async () => {
         await tap('off-exit'); assert.strictEqual(bg.seats.status().offExit, false);
         await tap('off-exit'); assert.strictEqual(bg.seats.status().offExit, true);
         assert.strictEqual(sent.length, 3); assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).offExit, true);
-        // ignition on, then off while standing: the exit position after 2 s
+        // ignition on, then off while standing: the exit position at once (0.11.1: the car's carOn stays on at an auto stop)
         car.carOn = true; await wait(2500); let n = sent.length;
-        car.carOn = false; await until(() => bg.seats.offExit.status === 'waiting', 3000, 'power-off seen');
-        await wait(1000); assert.strictEqual(sent.length, n, 'not before 2 s');
+        car.carOn = false; const offAt = Date.now();
         await until(() => sent.length === n + 1, 4000, 'exit sent'); assert.deepStrictEqual(sent[n], { op: 'exit', seat: 'driver', save: false });
+        assert(Date.now() - offAt < 2500, 'sent with the first status that shows the car off');
         await until(() => bg.seats.offExit.status === 'arrived', 4000, 'at the exit position');
         await wait(2500); assert.strictEqual(sent.length, n + 1, 'once per power-off');
-        // off for less than 2 s (on again): nothing
-        car.carOn = true; await wait(2500); car.carOn = false; await until(() => bg.seats.offExit.status === 'waiting', 3000, 'off again');
-        car.carOn = true; await until(() => bg.seats.offExit.status === 'cancelled', 3000, 'on again: cancelled'); await wait(2500);
         // off while still rolling: nothing
+        car.carOn = true; await wait(2500);
         car.parked = false; car.carOn = false; await wait(4000); car.parked = true;
-        assert.strictEqual(sent.length, n + 1, 'nothing for a short off or while rolling');
+        assert.strictEqual(sent.length, n + 1, 'nothing while rolling');
         await tap('off-exit'); assert.strictEqual(bg.seats.status().offExit, false, 'off for the ignition-on cycles below');
         // choices: nobody chose anything -> nothing armed
         assert.strictEqual(bg.seats.move.armed(), false);
@@ -163,7 +161,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.11.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (2 s, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped; guest and none left alone)');
+        console.log('PASS: Seats 0.11.1: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped; guest and none left alone)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

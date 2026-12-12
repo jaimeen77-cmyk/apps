@@ -16,7 +16,7 @@ const EN = {
     '켜짐': 'On', '꺼짐': 'Off', '저장됨': 'saved', '없음': 'none', '연결됨': 'connected', '연결 중': 'connecting',
     '설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요': 'not installed · install Comfort (IterioDev) from the Store',
     '하차 위치': 'Exit position', '시동 끄면 하차 위치로': 'Ignition off: exit position', '마지막 시동 끔': 'Last ignition off',
-    '시동 꺼짐 · 2초 뒤 이동': 'ignition off · moving in 2 s', '하차 위치 도착': 'at the exit position', 'Comfort가 움직이지 않음': 'Comfort did not move', '운전자별 시동 이동': 'Ignition move per driver',
+    '시동 꺼짐 · 이동 준비': 'ignition off · about to move', '하차 위치 도착': 'at the exit position', 'Comfort가 움직이지 않음': 'Comfort did not move', '운전자별 시동 이동': 'Ignition move per driver',
     '프로필 없음 · 게스트': 'no profile, guest', '마지막 시동': 'Last ignition', '대기': 'idle', '시동 감지 · 8초 뒤 이동': 'ignition on · moving in 8 s',
     '이동 중': 'moving', '도착': 'arrived', '이미 그 자리': 'already there', '덜 감': 'short', '취소': 'cancelled', '이 운전자는 안 함': 'none for this driver',
     '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
@@ -25,7 +25,7 @@ const EN = {
     'M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.': 'M1 and M2 are kept by Comfort, not on the car\'s memory buttons. The seat is moved by Comfort, made by IterioDev.',
 };
 const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함' };
-const OFF_TEXT = { idle: '대기', waiting: '시동 꺼짐 · 2초 뒤 이동', sent: '이동 중', arrived: '하차 위치 도착', short: 'Comfort가 움직이지 않음', cancelled: '취소' };
+const OFF_TEXT = { idle: '대기', waiting: '시동 꺼짐 · 이동 준비', sent: '이동 중', arrived: '하차 위치 도착', short: 'Comfort가 움직이지 않음', cancelled: '취소' };
 const CHOICE_TEXT = { m1: 'M1', m2: 'M2', none: '안 함' };
 
 function start(ctx, options) {

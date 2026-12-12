@@ -1,4 +1,4 @@
-# Seats Easy Access 0.11.0
+# Seats Easy Access 0.11.1
 
 [한국어](README.ko.md)
 
@@ -25,11 +25,10 @@ Comfort (`iteriodev-comfort`) comes from IterioDev's source. The 0.8.0 `seats-he
 3. Each driver opens the app and picks **to M1 / to M2 / none** (a new driver starts with none; no profile or guest: nothing).
 4. **Ignition off: exit position** On / Off (On at first, one setting for all drivers).
 
-Saves only while stationary. Ignition off: when the app sees the car go from on to off, still off 2 s later and
-standing, the driver seat goes to the exit position (Comfort's exit), once per power-off; nothing when on again within
-2 s or still rolling; given up after 20 s. Auto start-stop: Comfort's carOn is the car's state (VehicleCondition test /
-ready to drive / driving), not the engine speed, so an engine stopped at the lights keeps it on (not run on a car with
-this version yet). 0.11.0 switches Comfort's door-open Easy Access off once; Comfort brings the seat back once the car is
+Saves only while stationary. Ignition off: when the app sees the car go from on to off while
+standing, the driver seat goes to the exit position at once (Comfort's exit), once per power-off; nothing while still
+rolling; given up after 20 s. Auto start-stop: Comfort's carOn is the car's state (VehicleCondition test /
+ready to drive / driving), not the engine speed, so an engine stopped at the lights keeps it on (seen on the user's car). 0.11.0 switches Comfort's door-open Easy Access off once; Comfort brings the seat back once the car is
 on with the door shut. Ignition on: once per power cycle seen off while parked; after 8 s, 3 s of Comfort idle
 and the same profile read for 2.5 s, the driver's choice is called (nothing when the driver is not known within a
 minute); nothing when already there; one retry after 2 s when more than 80 counts short; cancelled when the car moves.
