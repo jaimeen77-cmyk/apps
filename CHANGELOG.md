@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.108
+
+- **The auxiliary values' numbers 4 times a second** (the user, after 1.5.107: limit the updates to 4 a second). A
+  shown value (boost, torque, G, ...) that changed less than 250 ms ago is held and the newest value shows at the first
+  frame after, so these two parts are repainted at most 4 times a second while driving (were up to 12). The first
+  change after a quiet spell, and another choice of items or mode, show at once. The bars move in the same steps.
+- Tests: `aux-lane-repaint`.
+
 ## HUD Redline 1.5.107
 
 - **Less repainting while driving** (the user; probe-4 of 2026-12-12: the HUD's state and paint 13 % of a core on
