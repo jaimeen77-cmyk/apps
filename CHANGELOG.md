@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.11.1 (ignition off: at once)
+
+- The user's power.log (HUD Redline 1.5.110, 2026-12-12): Comfort's carOn stayed on through an auto start-stop stop
+  (3.4 s in first gear) and went off 5.5 s after the engine at the real switch-off. The user: "0 s": the exit position
+  is sent with the first status that shows the car off (no 2 s wait); a status Comfort pushes starts it at once, not at
+  the next poll. Still only while standing.
+
 ## HUD Redline 1.5.110, helper 0.14.13 (power-off value check)
 
 - The user: "can Comfort's carOn serve HUD Redline's engine-off?" Today the goodbye takes the engine as stopped by its

@@ -319,3 +319,9 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - 앱(`power-check.js`): 엔진 run/stop/none, 기어, HUD·계기판 있음, 인사 마지막.
   - 앱이 마지막으로 요청한 뒤 2분 더 기록합니다(앱과 HUD가 먼저 꺼질 수 있음).
 - 다음: 사용자가 MSA 정지와 진짜 시동 끄기를 한 power.log를 받으면 carOn이 MSA에서 켜짐으로 남는지, HUD가 꺼지기 전에 꺼짐이 오는지 보고 작별 인사 판단(`driver-greeting.js`)을 바꿀지 정합니다. 시트 0.11.0의 MSA 가정도 이걸로 확인합니다.
+- **결과 (사용자 차, 2026-12-12, power.log)**: VehicleCondition은 이 차에 설명이 없어 구독 못 함. Lifecycle과 Comfort carOn은 옴.
+  - 시동: Lifecycle 64→63(18:59:46.998), carOn true(+0.1초), 엔진 run(+0.5초).
+  - **MSA**(1단 정지, 19:02:10.990 엔진 stop → 14.351 run, 3.4초): carOn·Lifecycle 모두 바뀌지 않음. carOn은 MSA에 켜짐으로 남습니다(시트 0.11.0 전제 확인).
+  - 시동 끔: P(19:02:37.987) → 작별 인사 shown(38.879) → 앱 엔진 stop(39.221) → **carOn false(44.740, 엔진 stop 뒤 5.5초)** → Lifecycle 64(44.906) → 5c(55.151) → 22(57.258) → 5a(03:03.230) → 64(03:05.018).
+  - 앱의 hud/cluster는 끝까지 true로만 기록됨(HUD가 실제로 꺼진 시각은 이 값으로 알 수 없음).
+  - 판단: 지금 작별 인사(rpm + P)는 MSA에 안 나오고 시동 끔에 제때 나옴. carOn은 5.5초 늦어서 작별 인사 시점으로는 쓰지 않음(사용자 확인 전).

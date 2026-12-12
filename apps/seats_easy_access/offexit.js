@@ -1,14 +1,15 @@
 'use strict';
-// Seats 0.11.0 (the user: "ignition off: the exit position", as Seats 0.7 did, not when the door opens): when Comfort
+// Seats 0.11.0-0.11.1 (the user: "ignition off: the exit position", as Seats 0.7 did, not when the door opens): when Comfort
 // reports the car switched off (its carOn: the head unit's VehicleCondition test / ready to drive / driving, the
 // ignition's state, not the engine's speed, so an auto start-stop stop at the lights keeps it on) the driver seat is sent
 // to the exit position with Comfort's {op:'exit', seat:'driver', save:false}, once per power-off:
 //   - only on a change from on to off seen by this app (an app start with the car off moves nothing);
-//   - the car off for 2 s first and still standing (Comfort's parked: under 2 km/h); on again before that: nothing;
+//   - still standing (Comfort's parked: under 2 km/h); 0.11.1 (the user's power.log, 2026-12-12: carOn stayed on through
+//     an auto start-stop stop, went off 5.5 s after the engine at the real switch-off): sent at once, no wait;
 //   - Comfort idle; given up 20 s after the power-off (seat modules may stop answering once the car sleeps).
 // Comfort keeps where the seat was; once the car is on again with the door shut it brings it back (or, for a driver who
 // chose a memory, m1.js stops that way back and calls the memory).
-const CONFIRM_MS = 2000, DEADLINE_MS = 20000, SEEN_MS = 10000;
+const CONFIRM_MS = 0, DEADLINE_MS = 20000, SEEN_MS = 10000;
 
 class OffExit {
     /** prefs: { offExit() } */
