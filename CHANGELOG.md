@@ -15,7 +15,9 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   running / stopped / no rpm, the gear, the HUD and the cluster there, the greeting's last (`power-check.js`, sent with
   the helper's command once a second). Kept for 2 minutes after the app last asks (the app and its HUD may go first);
   a field changing more than 30 times a minute is written at most every 10 s; 2 MB at most; never through a link.
-- On the QR page and the QR log screen (lines written, Comfort connected / not installed, carOn).
+- On the QR page and the QR log screen (lines written, Comfort connected / not installed, carOn). The user: "the AR
+  navigation log out, the power-off log in its place": the QR log screen's AR navigation log row and its ar.log line
+  are gone (the AR turn check keeps its own screen on the NAV tab).
 - To learn: does carOn stay on at an auto start-stop stop, and does it go off before the HUD goes dark (early enough for
   the goodbye)? Nothing is decided from it yet. Test: `power-log`.
 
