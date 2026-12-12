@@ -1,12 +1,14 @@
 'use strict';
-const D=require('./display-config'),{gauges}=require('./units'),{alertState}=require('./shift-alert');
+const D=require('./display-config'),{alertState}=require('./shift-alert');
 function alertKey(s){const a=alertState(s);return [a.lit,a.stage,a.stage==='red'?!!s.flash:false];}
+// (1.5.107, probe-4) what each item shows (aux-draw.js look: its text, its bar to 1/400), not its raw value: the car's
+// boost, G and torque change at every sample and repainted the HUD's auxiliary values up to 12 times a second
+let look_=null;const look=(s,id,gauge)=>(look_||(look_=require('./aux-draw').look))(s,id,gauge);
 function auxiliary(s,d,side){
- const cfg=s.config,a=D.auxConfig(cfg[d+'AuxConfig']),g=gauges(s),values=s.aux||{};
+ const cfg=s.config,a=D.auxConfig(cfg[d+'AuxConfig']);
  if(a.mode==='off')return ['off'];
- return [a.mode,D.metricSlots(a.items).filter(v=>v.side===side).map(v=>{
-  const id=v.id;return [id,v.row,v.rows,id==='torque'||id==='power'?g[id]:id==='gforce'?[values.gforce,values.gLat]:values[id]];
- })];
+ const gauge=a.mode!=='values';
+ return [a.mode,D.metricSlots(a.items).filter(v=>v.side===side).map(v=>[v.id,v.row,v.rows,look(s,v.id,gauge)])];
 }
 function partKey(s,d,name,sub){
  const c=s.config,style=c[d+'AlertStyle'];let value=[];

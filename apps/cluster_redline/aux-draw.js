@@ -17,6 +17,21 @@ function metric(state,id){
  return {id,label:id==='outside'?'Outside temp':id==='oil'?'Oil temp':id==='coolant'?'Coolant temp':id==='gearbox'?'Gearbox temp':LABELS[id],value:spec&&spec[0],unit:spec&&spec[1],decimals:spec&&spec[2],minimum:spec&&spec[3],maximum:spec&&spec[4]};
 }
 function valid(v){return typeof v==='number'&&isFinite(v);}
+// (1.5.107, the user: probe-4, the HUD's auxiliary values repainted up to 12 times a second for 21 % of a core while the
+// shown numbers stayed the same) a gauge's position in steps of 1/400 (under half a pixel on the HUD's bar), the G dot by
+// 0.01 g: drawn and keyed alike (render-state.js auxiliary), so a value that moves less repaints nothing
+const STEPS=400,step=v=>Math.round(v*STEPS)/STEPS,clamp01=v=>Math.max(0,Math.min(1,v));
+function textOf(item){return item.text||(valid(item.value)?item.value.toFixed(item.decimals):'--');}
+function fractionOf(item){return valid(item.value)?step(clamp01((item.value-item.minimum)/(item.maximum-item.minimum))):0;}
+function peakOf(item){return step(clamp01(item.peak/item.maximum));}
+function latOf(state){const v=state.aux&&state.aux.gLat;return valid(v)?Math.round(v*100)/100:null;}
+const TEXT_ONLY=['batteryVoltage','economy','clock'];
+// what the item shows: its text, and in gauge mode its bar, peak, G dot and battery colour
+function look(state,id,gauge){
+ const item=metric(state,id),text=textOf(item);if(!gauge||TEXT_ONLY.indexOf(id)>=0)return text;
+ const on=valid(item.value);
+ return [text,fractionOf(item),valid(item.peak)?peakOf(item):null,id==='gforce'&&on?latOf(state):null,id==='batteryCharge'&&on?(item.value<40?0:item.value<65?1:2):null];
+}
 function valueY(h,cfg,s,shift){return (s.rows===2?(h?(cfg.hudAlertStyle==='circle'?(s.row?184:126):(s.row?204:159)):(s.row?385:315)):h?(cfg.hudAlertStyle==='circle'?146:180):370)+shift;}
 // Largest size up to `size` (not below `min`) whose text fits `width`.
 function fit(c,text,size,min,width,opts){while(size>min&&c.textWidth(text,size,opts)>width)size-=0.5;return size;}
@@ -38,7 +53,7 @@ function barGauge(c,item,gx,y,gw,bh,fraction){
   band(c,gx+slant*0.1,y+1.5,span*fraction-1.5,bh*0.2,slant*0.2,['#ffffff50']);   // gloss
  }
  if(valid(item.value))c.line(gx+slant+span*fraction,y-1,gx+span*fraction,y+bh+1,1.5,WHITE);
- if(valid(item.peak))c.line(gx+slant,y-2,gx+slant+span*Math.max(0,Math.min(1,item.peak/item.maximum)),y-2,2,'#ff2a2a');
+ if(valid(item.peak))c.line(gx+slant,y-2,gx+slant+span*peakOf(item),y-2,2,'#ff2a2a');
  return {from:gx,span:gw-7};
 }
 // A real thermometer lying on its side: glass bulb and tube, red liquid, scale marks.
@@ -71,7 +86,7 @@ function gforceGauge(c,item,gx,y,gw,bh,state){
  [['#252d39',0],['#1b212b',0.35],['#12161d',0.7]].forEach(s=>c.fillRect(gx,y+bh*s[1],gw,bh*0.35+0.5,s[0]));
  c.polyline([[gx,y],[gx+gw,y],[gx+gw,y+bh],[gx,y+bh],[gx,y]],1,DIM);c.line(gx+1,y+1,gx+gw-1,y+1,1,'#ffffff40');
  c.line(gx+gw/2,y+3,gx+gw/2,y+bh-3,1,'#506176');
- if(valid(item.value)&&state.aux&&valid(state.aux.gLat)){const r=bh*0.3,cx=gx+gw/2+Math.max(-1,Math.min(1,state.aux.gLat/2))*(gw/2-r-3),cy=y+bh/2;
+ const lat=latOf(state);if(valid(item.value)&&lat!==null){const r=bh*0.3,cx=gx+gw/2+Math.max(-1,Math.min(1,lat/2))*(gw/2-r-3),cy=y+bh/2;
   c.arc(cx,cy,0,r,0,360,tone(BLUE,-0.35));c.arc(cx,cy,0,r*0.82,0,360,BLUE);c.arc(cx-r*0.28,cy-r*0.3,0,r*0.35,0,360,'#ffffff88');}
  return {from:gx,span:gw-7};
 }
@@ -87,7 +102,7 @@ function drawAux(cv,state,display,geometry){
   part(cv,cfg,display,side?'AuxRight':'AuxLeft',{x:x-10,y:top,w:w+20,h:bottom-top},c0=>{const c=h?require('./bold-text').look(c0,{grow:require('./bold-text').HUD_GROW}):c0;
    if(selected.mode==='off')return;
    group.forEach(s=>{
-    const item=metric(state,s.id),text=item.text||(valid(item.value)?item.value.toFixed(item.decimals):'--');
+    const item=metric(state,s.id),text=textOf(item);
     const bold={font:'bold'},num={font:'num',literal:true},lit={literal:true};
     if(selected.mode==='values'){
      const y=valueY(h,cfg,s,shift),size0=s.rows===2&&h?16.5:labelSize;c.text(item.label,x,y-(s.rows===2?25:h?46:55),fit(c,item.label,size0,12,w,bold),DIM,bold);
@@ -106,11 +121,11 @@ function drawAux(cv,state,display,geometry){
     const vw=c.textWidth(text,numberSize,num);
     c.text(item.label,x,labelY,fit(c,item.label,labelSize,11,w-vw-uw-14,bold),DIM,bold);
     c.text(text,x+w-uw-5,labelY,numberSize,WHITE,{font:'num',literal:true,align:'right'});c.text(item.unit,x+w,labelY,unitSize,DIM,{align:'right',literal:true});
-    const fraction=valid(item.value)?Math.max(0,Math.min(1,(item.value-item.minimum)/(item.maximum-item.minimum))):0;
+    const fraction=fractionOf(item);
     const scale=s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):barGauge(c,item,gx,y,gw,bh,fraction);
     [0,0.5,1].forEach(f=>{const px=scale.from+scale.span*f;c.line(px,y+bh+3,px,y+bh+6,1,DIM);c.text((s.id==='gforce'?(f-0.5)*4:item.minimum+(item.maximum-item.minimum)*f).toFixed(s.id==='gforce'?1:item.decimals),px,columns.bottom,scaleSize,DIM,{align:'center',font:'num',literal:true});});
    });
   });
  });
 }
-module.exports={drawAux,metric,valueY};
+module.exports={drawAux,metric,valueY,look,STEPS};

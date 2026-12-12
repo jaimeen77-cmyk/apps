@@ -2,6 +2,20 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.107
+
+- **Less repainting while driving** (the user; probe-4 of 2026-12-12: the HUD's state and paint 13 % of a core on
+  average and up to 21 % while its auxiliary values repainted 12 times a second; the lane picture 4 %). What is shown
+  stays the same:
+  - The auxiliary values (boost, torque, G, temperatures, ...) are repainted when what they show changes: the number as
+    shown, and in gauge mode the bar and its peak in steps of 1/400 (under half a pixel), the G dot by 0.01 g, the
+    battery's colour. The car's values changing in their unseen decimals repainted them at every sample.
+  - The lane picture is drawn again only when its lines' kind or colour, the warnings, the car ahead, the lanes beside,
+    the turn signal or a road alert change. Each line is drawn at a fixed place, but its centimetres, angle and the
+    lane's width were in the picture's key: every 5 cm the camera moved a line drew and sent the same picture again.
+    A road alert's label is now in the key too (its text is drawn).
+- Tests: `aux-lane-repaint` (new).
+
 ## HUD Redline 1.5.106
 
 - **Check version: which overlay costs the most?** (the user; probe-3 of 2026-12-10: the frame's 'overlays' part 4.43 ms,
