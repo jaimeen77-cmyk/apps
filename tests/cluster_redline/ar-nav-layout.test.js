@@ -172,15 +172,15 @@ if (process.argv[2]) {
       page.selectLayoutPart(keys.indexOf('ArPlace'), true); { const { Canvas } = require(js + '/kit/canvas'); page.draw(new Canvas(1600, 520), '', {}); }   /* drawn with it chosen */
       const r0 = D.arPlaceRect(page.config()); for (let k = 0; k < 3; k++) page.adjust(2, 1); page.adjust(1, -1);
       const r1 = D.arPlaceRect(page.config()); assert(r1.h > r0.h && vals.hudArPlaceScale === 115 && vals.hudArPlaceOffsetY < 0, 'the text larger and moved: ' + JSON.stringify([r0, r1])); }
-    // (1.5.69, the user) the QR log page: the probe log and the warnings' recording, each On / Off; (1.5.90) the AR navigation log again
+    // (1.5.69, the user) the QR log page: the probe log and the warnings' recording, each On / Off; (1.5.90) the AR navigation log again; (1.5.110, the user) the power-off log in its place
     { const { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
       spec.settings.forEach((x) => { vals[x.key] = x.default; }); const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't');
       page.selectTab(0); page.open = 'qrLogs'; const cv = new Canvas(1600, 520); page.draw(cv, '', {}); const ids = (cv.targets || []).map((t) => t.id);
-      assert(ids.includes('probelog-on') && ids.includes('roadlog-on') && ids.includes('arlog-on') && ids.includes('arlog-off'), ids.join());
+      assert(ids.includes('probelog-on') && ids.includes('roadlog-on') && ids.includes('powerlog-on') && ids.includes('powerlog-off') && !ids.includes('arlog-on'), ids.join());
       (cv.targets.find((t) => t.id === 'probelog-on').act)(); assert.strictEqual(page.config().probeLog, 'on');
-      (cv.targets.find((t) => t.id === 'arlog-on').act)(); assert.strictEqual(page.config().arTurnCheck, 'on', '(1.5.90) ar.log switched on');
-      { const r = (t) => [t.x, t.y, t.x + t.w, t.y + t.h], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], tg = cv.targets, ar = tg.filter((t) => /^arlog-/.test(t.id));
-        tg.filter((t) => !/^arlog-/.test(t.id)).forEach((o) => ar.forEach((a) => assert(!hit(r(a), r(o)), 'arlog button over ' + o.id))); } }
+      (cv.targets.find((t) => t.id === 'powerlog-on').act)(); assert.strictEqual(page.config().powerCheck, 'on', '(1.5.110) power.log switched on');
+      { const r = (t) => [t.x, t.y, t.x + t.w, t.y + t.h], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], tg = cv.targets, ar = tg.filter((t) => /^powerlog-/.test(t.id));
+        tg.filter((t) => !/^powerlog-/.test(t.id)).forEach((o) => ar.forEach((a) => assert(!hit(r(a), r(o)), 'powerlog button over ' + o.id))); } }
     // (1.5.67, the user: "the text's size still does not change") the guidance text at the HUD's right edge grows inwards
     { const { SettingsPage } = require(js + '/settings-ui'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
       spec.settings.forEach((x) => { vals[x.key] = x.default; }); vals.hudDesign = 'rl-arnav'; const D = require(js + '/display-config');

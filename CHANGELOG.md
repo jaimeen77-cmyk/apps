@@ -2,6 +2,25 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.110, helper 0.14.13 (power-off value check)
+
+- The user: "can Comfort's carOn serve HUD Redline's engine-off?" Today the goodbye takes the engine as stopped by its
+  rpm (under 100) and needs P within 2 s; a restart within 10 minutes counts as auto start-stop. Before anything is
+  decided from another source, a value check: **Basic → QR log collection → Power-off log · On** (`powerCheck`, kept on
+  across power cycles, off by hand).
+- The helper (root, `power-log.js`) writes **power.log** in the app's folder, one JSON line per change with its time (ms):
+  Lifecycle `powerStateDetailed` / `powerStateDetailedExternal` (seen on the user's car with Seats 0.8: 63 on, 64 off),
+  every VehicleCondition field with a notifier (raw hex), IterioDev's Comfort `carOn` / `parked` when it is installed
+  (its socket, one `{op:'get'}` sent, nothing else; none of its code here), and what the app saw change: the engine
+  running / stopped / no rpm, the gear, the HUD and the cluster there, the greeting's last (`power-check.js`, sent with
+  the helper's command once a second). Kept for 2 minutes after the app last asks (the app and its HUD may go first);
+  a field changing more than 30 times a minute is written at most every 10 s; 2 MB at most; never through a link.
+- On the QR page and the QR log screen (lines written, Comfort connected / not installed, carOn). The user: "the AR
+  navigation log out, the power-off log in its place": the QR log screen's AR navigation log row and its ar.log line
+  are gone (the AR turn check keeps its own screen on the NAV tab).
+- To learn: does carOn stay on at an auto start-stop stop, and does it go off before the HUD goes dark (early enough for
+  the goodbye)? Nothing is decided from it yet. Test: `power-log`.
+
 ## Seats Easy Access 0.11.0 (ignition off → exit position)
 
 - The user: "ours went to the exit position on ignition off, not on door open" (as Seats 0.7). When the app sees Comfort's

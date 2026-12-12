@@ -169,7 +169,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -1044,8 +1044,8 @@ class SettingsPage{
   const lines=[['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
    ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off'),'#c1cddd'],
-   // (1.5.90, the user) ar.log again, with its line count while it is on
-   (()=>{const ar=this.liveState&&this.liveState.arTurn,l=ar&&ar.log;return cfg.arTurnCheck==='on'?['ar.log · '+(l&&typeof l==='object'?l.lines+' '+tr('lines')+(l.error?' · '+l.error:''):l==='old_helper'?tr('helper 0.13.24 needed'):tr('helper not connected')),'#c1cddd']:[null];})(),
+   // (1.5.110, helper 0.14.13, the user: Comfort's carOn for the engine-off?) power.log, the power-off check
+   (()=>{const p=this.liveState&&this.liveState.powerLog;return cfg.powerCheck==='on'?['power.log · '+(p&&typeof p==='object'?p.lines+' '+tr('lines')+' · Comfort '+tr(p.comfort==='connected'?'connected':p.comfort==='none'?'not installed':'not connected')+(p.carOn===true?' · carOn':p.carOn===false?' · carOff':'')+(p.error?' · '+p.error:''):p==='old_helper'?tr('helper 0.14.13 needed'):p==='no_helper'?tr('helper not connected'):tr('starting')),'#c1cddd']:[null];})(),
    [st,x&&x.listening?'#5ee08f':'#ffad45']].filter(l=>l[0]);
   // (1.5.53, the user) the weather recognition and park distance check lines (1.4.28-1.4.30) are no longer shown here
   lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));
@@ -1055,10 +1055,11 @@ class SettingsPage{
   [['probeLog','Probe log (CPU / memory)','probelog'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;
    cv.text(tr(label),100,y+35,22,'#f3f5f7',{literal:true});
    [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,52,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
-  // (1.5.90, the user: the distance lags) the AR navigation log (ar.log) switched again, to the right; off at each app start
-  {const y=330;cv.text(tr('AR navigation log'),840,y+35,22,'#f3f5f7',{literal:true});
-   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1080+i*196,y,184,52,()=>set('arTurnCheck',o[0]),(cfg.arTurnCheck==='on'?'on':'off')===o[0],'arlog-'+o[0]));
-   cv.text(tr('Turn it on, drive with guidance, then download ar.log on the QR page.'),840,y+92,16,'#91a1b6',{literal:true});}
+  // (1.5.110, the user: "the AR navigation log out, the power-off log in its place") the power-off check (power.log),
+  // kept on across power cycles, off by hand; the AR turn check stays in its own screen (NAV tab)
+  {const y=330;cv.text(tr('Power-off log'),840,y+35,22,'#f3f5f7',{literal:true});
+   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1080+i*196,y,184,52,()=>set('powerCheck',o[0]),(cfg.powerCheck==='on'?'on':'off')===o[0],'powerlog-'+o[0]));
+   cv.text(tr('Turn it on, stop at the lights and switch the car off, then download power.log on the QR page.'),840,y+92,16,'#91a1b6',{literal:true});}
   this.button(cv,local,tr('Save a miss'),84,448,300,64,()=>{set('roadLogMissAt',Date.now());},false,'roadlog-miss');
   // (1.4.2) the HUD coordinate grid (grid-overlay.js): shown while this screen is open, to photograph where the
   // windscreen cuts the HUD picture off
