@@ -6,7 +6,7 @@
 
 Its tested on My car and others.(g20,g30,g11 etc)
 
-![계기판](../../screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-ko.jpg)
+
 
 | HUD 모든 기능 | AR 길안내 |
 |---|---|
@@ -15,7 +15,7 @@ Its tested on My car and others.(g20,g30,g11 etc)
 | HUD 애니메이션 (자동차 그림) | HUD 애니메이션 (내 GIF) |
 |---|---|
 | ![HUD 애니메이션 (자동차 그림)](../../screenshots/cluster_redline/manual/car-animation-hud-ko.gif) | ![HUD 애니메이션 (내 GIF)](../../screenshots/cluster_redline/manual/face-hud-animation-gif-ko.jpg) |
-
+![계기판](../../screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-ko.jpg)
 - [설명서](../../docs/CLUSTER-REDLINE.ko.md) — 기본설정부터 즐겨찾기까지, 내 그림 넣기
 - [설치 안내](../../docs/INSTALL.ko.md)
 - [스크린샷 모음](../../screenshots/README.md)
