@@ -2,6 +2,28 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.8.0 · seats-helper 0.1.0 (made again: the seat check)
+
+- **Seats Easy Access is being made again from the start** (the user: light on memory and CPU; only "door open → the
+  exit position" and "ignition on → the saved M1"; no Comfort; not HUD Redline's helper but a Seats helper of its own).
+  Everything of 0.7.x is gone: the seat picture (~550 KB of data), seat adjustment, the passenger seat, M1-M3, driver
+  profiles, the Comfort client and its automations.
+- **This version is the value check only** (how the car reports and moves its seats is not known yet). The app's one
+  screen has a **Seat check** On / Off switch, the helper's state and, while the check is on, a QR code for the
+  helper's page. The check is off at each app start and goes on with the screen closed.
+- **seats-helper 0.1.0** (new, root, `native/seats-helper`): while the app asks (once a second; 5 s without it ends
+  it) it lists the seat, door and ignition interfaces of the car's whole SOME/IP catalog and the apps' descriptions
+  with **all their members and methods** (ids, argument names), subscribes their fields and events and keeps every
+  change in order (a byte that changes all the time as `..`) in **seats.txt**, served on port 18890 (private
+  addresses only, firewall rule removed when the check ends). Read only: nothing is sent to the car, no method is
+  called. `seats-someip` is the same source and binary as redline-lead's redline-someip, copied.
+- **Light**: drawn only while shown and only when what it shows changed; with the screen hidden and the check off the
+  app holds no socket and runs no timer, and the helper runs nothing but its socket.
+- **Back in the Store** (Korean edition), built SDK-free from the existing UI template (`app.json` unchanged but its
+  version); it brings `seats-helper` along and no longer `iteriodev-comfort`.
+- Tests: `tests/seats/seats-helper.test.js`, `tests/seats/seats-app.test.js` (the old `seats-screen` and `seats-build`
+  tests of the 0.7 code are removed).
+
 ## HUD Redline 1.5.109
 
 - **The lane picture redrawn at most twice a second for places** (the user; probe-5 of 2026-12-12: the lane picture

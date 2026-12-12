@@ -260,3 +260,25 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - `probe.txt`
   - 모두 받기(tar.gz)
 - **화면 사진**: 각 기능 화면에 차가 보낸 원래 값이 나오게 해 두었습니다. 날씨, 주차 센서, ACC, 신호등 카메라 값, 깜빡이, 소리 시험 화면이 있습니다.
+
+## 7. 시트 Easy Access 새로 만들기 (2026-12-12 시작)
+
+- **사용자 요청**: 메모리와 CPU를 적게 쓰는 시트 앱. 기능은 두 개뿐입니다. 문을 열면 하차 위치로, 시동을 걸면 저장된 M1으로 갑니다.
+  - Comfort(IterioDev)는 쓰지 않습니다.
+  - HUD Redline 앱과 그 도우미(redline-lead)도 쓰지 않습니다(사용자: "아예 seat 앱으로 만들어서 seat 도우미를 만들어줘").
+- **구조**
+  - 앱: `apps/seats_easy_access` 0.8.0. `main.js`, `seats.js`(도우미 연결), `screen.js`(글자와 QR만)
+  - 도우미: `native/seats-helper` 0.1.0(root, systemd). `seats-helper.js`, `seat-check.js`, `seats-someip`
+    - `seats-someip`은 redline-lead의 redline-someip와 같은 소스·바이너리를 복사한 것입니다.
+    - 소켓 `/run/seats-helper/seats.sock`, 휴대폰 페이지 포트 18890
+- **Store 빌드**: SDK 없이 기존 템플릿 `store/runtime/seats_easy_access*`를 씁니다.
+  - `app.json`은 **version 말고는 바꾸면 안 됩니다**(화면·버튼·settings·requires·translations가 템플릿 지문에 들어감).
+  - 옛 HMI 버튼은 `screen.js`가 숨깁니다. 실제 의존성은 `mgu-repo.json`의 `requires`(mgu-deploy, seats-helper)가 정합니다.
+  - 도우미 버전을 올리면 `mgu-repo.json`의 앱 `requires["seats-helper"]`도 같이 올립니다(`tests/seats/seats-app.test.js`가 확인).
+- **지금 단계**: 값 확인(seats.txt, 읽기만).
+  - 받을 것: 시트·문·시동 인터페이스의 메서드 목록과 값 변화 순서
+  - 앱 화면의 "시트 값 확인"을 켜고 문 → 시동 → 시트 스위치 → M1 → 시동 끄기 순서로 한 뒤 QR로 받습니다.
+- **다음 할 일**: seats.txt를 받아 시트를 움직이는 메서드가 있는지 봅니다.
+  - 있으면: 그 메서드를 부르는 쓰기 기능(도우미 0.2.0)을 사용자 확인 뒤, 사람이 타지 않은 상태에서 짧게 시험합니다.
+  - 없으면: SOME/IP로는 안 되므로 다른 길을 사용자와 정합니다.
+- 테스트: `node tests/seats/seats-helper.test.js`, `node tests/seats/seats-app.test.js`(dev-test.sh에는 들어 있지 않음)
