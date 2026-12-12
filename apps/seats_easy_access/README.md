@@ -1,36 +1,41 @@
-# Seats Easy Access 0.8.0
+# Seats Easy Access 0.9.2
 
-[한국어](README.ko.md) · [Installation](../../docs/INSTALL.md) · [Apps](../../README.md)
+[한국어](README.ko.md)
 
-The Seats app is being made again from the start: light on memory and CPU, and doing two things only.
+A small seat app with two features. The seats are moved by IterioDev's **Comfort**; this app only sends it commands.
 
-- Driver door opened: the seat goes to the exit position.
-- Ignition on: the seat goes to the saved M1.
+- **Save exit position**: move the seat with the car's switches and press the button; opening the driver door takes the seat there.
+- **Save M1**: in your driving position press it; that position becomes the app's M1. The app's M1 is kept by Comfort and
+  is **not** the car's M1 button.
+- **Ignition on: M1**: switching the car on takes the driver seat to the app's M1.
 
-Unlike 0.7.x it does not use IterioDev's Comfort. This repository's **Seats helper** (`seats-helper`, root) reads the
-car.
+![Seats Easy Access](screenshots/seats-en.jpg)
 
-**0.8.0 is the value check.** It finds how the car reports the seats, the doors and the ignition, and whether it has a
-command that moves a seat. It does not move a seat yet.
+## Install
 
-## Seat check
+Add the MGU Store source `jaimeen77-cmyk/apps` (branch `main`) and IterioDev's source, then install Seats Easy Access;
+Comfort (`iteriodev-comfort`) comes from IterioDev's source. The 0.8.0 `seats-helper` is no longer used and can be removed.
 
-![Seat check](screenshots/seat-check-en.jpg)
+## Use
 
-1. Put the phone on the car's Wi-Fi (hotspot).
-2. Press **Seat check · Off** to turn it **On**. A QR code shows on the right.
-3. Wait 5 s between steps: driver door open, close; ignition on; the seat switch forward / back a little; the M1
-   button; ignition off.
-4. Scan the QR code with the phone and download **seats.txt**.
+1. Move the seat to an easy exit position with the seat switches.
+2. Press **Save this position as exit position**: Comfort keeps it as its exit position, and its Easy Access is switched on
+   if it was off (door open: out).
+3. In your driving position press **Save this position as M1** (stationary only).
+4. Switch **Ignition on: M1** on (off at first).
 
-The check goes on with the screen closed. It stops with **Off** or when the app stops, and is off at each app start.
+Ignition M1: once per power cycle seen off while parked; 8 s after power-on and 3 s of Comfort idle (6 s was too early
+on the car); Comfort's own way back for the driver (door shut, car on: back to the place before the door opened) is
+stopped with Comfort's stop when it starts within 60 s of the power-on, and M1 is called instead (also when it starts
+after M1 was done; at most 3 stops per power cycle; the passenger's is left alone; with the option off it runs as
+usual); nothing is sent when the seat already is at M1; one retry after 2 s
+when the seat ended more than 80 counts short; cancelled when the car moves.
 
-seats.txt lists the seat, door and ignition interfaces of the car's whole SOME/IP catalog with their **methods
-(names, ids, argument names)**, and every change of their values in order. **Read only**: the helper only subscribes;
-it calls no method and sets nothing. The phone page (port 18890, private addresses only) is open only while the check
-is on.
+Light: text only, drawn only when shown and changed; a Comfort status every 2 s in the background (1 s while an M1
+recall is prepared or checked), a connect try every 5 s while Comfort is missing. Only these commands are ever sent:
+get, exit save (driver), Easy Access on, driver M1 save and recall, stop (only for Comfort's driver way back).
 
 ## License
 
-MIT ([LICENSE](LICENSE)); see [NOTICE](NOTICE) and [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES). The helper is in
-[native/seats-helper](../../native/seats-helper/README.md).
+MIT ([LICENSE](LICENSE)). Comfort is made by IterioDev and is not included here (installed unchanged from IterioDev's
+source). Other parts: [NOTICE](NOTICE), [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).

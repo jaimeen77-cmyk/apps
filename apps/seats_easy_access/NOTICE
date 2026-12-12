@@ -1,4 +1,4 @@
-Seats Easy Access 0.8.0
+Seats Easy Access 0.9.2
 
 The RHMI generator and platform proxy/permission definitions are adapted from
 cauliflowermossgrape/idrive7-apps, commit
@@ -8,8 +8,9 @@ Copyright and full license: THIRD_PARTY_LICENSES/idrive7-apps.txt.
 No BMW SDK code or firmware is included. MGU Store supplies the SDK from the
 owner's head unit when preparing the app.
 
-From 0.8.0 the app uses its own helper (native/seats-helper, MIT) and no longer
-talks to IterioDev's iteriodev-comfort service. No source or binaries from
-IterioDev/car-apps are included.
+From 0.9.0 the app sends a few commands (get, exit save, Easy Access on, driver
+M1 save and recall, and from 0.9.1 stop for Comfort's driver way back) to IterioDev's iteriodev-comfort service over its control socket.
+Comfort is made by IterioDev and is installed unchanged from IterioDev's own
+Store source; no source or binaries from IterioDev/car-apps are included here.
 This app is not affiliated with BMW or with the authors of those projects.
 
