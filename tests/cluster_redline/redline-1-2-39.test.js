@@ -6,6 +6,8 @@
 const assert=require('assert'),path=require('path'),{EventEmitter}=require('events'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
 const {dirtyRects}=require(root+'/component-canvas'),{settings,DEFAULTS}=require(root+'/policy'),{Outputs}=require(root+'/outputs');
 const ph=require(root+'/hud-compose'),pc=require(root+'/draw'),RL=require(root+'/redline-hud');
+// (1.5.108) the auxiliary values' 250 ms hold off: this run checks the screen against a fresh draw of the newest frame
+require(root+'/render-state').auxHold(0);
 
 // 1. dirtyRects: applying the rectangles to the old frame gives the new one; never more than 12 rectangles.
 {

@@ -4,11 +4,21 @@ function alertKey(s){const a=alertState(s);return [a.lit,a.stage,a.stage==='red'
 // (1.5.107, probe-4) what each item shows (aux-draw.js look: its text, its bar to 1/400), not its raw value: the car's
 // boost, G and torque change at every sample and repainted the HUD's auxiliary values up to 12 times a second
 let look_=null;const look=(s,id,gauge)=>(look_||(look_=require('./aux-draw').look))(s,id,gauge);
+// (1.5.107, the user: "the numbers 4 times a second") a shown value that changed less than 250 ms ago waits: what the
+// display shows then is held (the part is not repainted) and the newest value comes at the first frame after. Another
+// choice of items or mode shows at once.
+const AUX_HOLD_MS=250,auxHeld={};let auxHoldMs=AUX_HOLD_MS;
+// tests that compare the screen with a fresh draw of the newest state switch the hold off (auxHold(0))
+function auxHold(ms){auxHoldMs=ms;for(const k in auxHeld)delete auxHeld[k];}
 function auxiliary(s,d,side){
  const cfg=s.config,a=D.auxConfig(cfg[d+'AuxConfig']);
  if(a.mode==='off')return ['off'];
- const gauge=a.mode!=='values';
- return [a.mode,D.metricSlots(a.items).filter(v=>v.side===side).map(v=>[v.id,v.row,v.rows,look(s,v.id,gauge)])];
+ const gauge=a.mode!=='values',slots=D.metricSlots(a.items).filter(v=>v.side===side);
+ const shape=a.mode+'|'+slots.map(v=>v.id+':'+v.row+':'+v.rows).join(','),id=d+side,h=auxHeld[id],now=typeof s.now==='number'&&isFinite(s.now)?s.now:Date.now();
+ if(h&&h.shape===shape&&now>=h.at&&now-h.at<auxHoldMs)return h.value;
+ const value=[a.mode,slots.map(v=>[v.id,v.row,v.rows,look(s,v.id,gauge)])],text=JSON.stringify(value);
+ if(h&&h.shape===shape&&h.text===text)return h.value;   // unchanged: its time stays, so the next change shows at once
+ auxHeld[id]={shape,text,value,at:now};return value;
 }
 function partKey(s,d,name,sub){
  const c=s.config,style=c[d+'AlertStyle'];let value=[];
@@ -59,4 +69,4 @@ function key(s,d){
  if(d==='hud'&&s.avoid)values.push(['avoid',s.avoid.x,s.avoid.y,s.avoid.w,s.avoid.h]);
  return JSON.stringify(values);
 }
-module.exports={NO_RPM,CONFIG_MARK,configKey,key,partKey,navKey,auxiliary};
+module.exports={NO_RPM,CONFIG_MARK,AUX_HOLD_MS,auxHold,configKey,key,partKey,navKey,auxiliary};

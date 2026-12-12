@@ -9,7 +9,8 @@ const R=require(root+'/render-state'),A=require(root+'/aux-draw'),{settings}=req
 // --- the auxiliary values: the key follows the shown text and the bar to 1/400 ---
 const gaugesCfg=settings({hudDesign:'own',hudAuxConfig:JSON.stringify({mode:'gauges',items:['boost','torque']})});
 const valuesCfg=settings({hudDesign:'own',hudAuxConfig:JSON.stringify({mode:'values',items:['boost','gforce','oil','coolant']})});
-const st=(cfg,boost,torque,extra)=>Object.assign({config:cfg,rpm:3000,gear:'4',aux:Object.assign({boost,gforce:0.12,gLat:0.31,oil:95,coolant:90},extra||{}),torqueNm:torque,torquePeak:400,powerPS:200,powerPeak:250},{});
+let clock=0;   // each state a second after the one before: the 250 ms hold (below) out of the way
+const st=(cfg,boost,torque,extra)=>Object.assign({config:cfg,now:(clock+=1000),rpm:3000,gear:'4',aux:Object.assign({boost,gforce:0.12,gLat:0.31,oil:95,coolant:90},extra||{}),torqueNm:torque,torquePeak:400,powerPS:200,powerPeak:250},{});
 const key=(s,side)=>R.partKey(s,'hud',side||'AuxLeft');
 // text mode: a boost that moves under the shown 0.01 bar keeps the key; 0.01 more changes it
 {const a=key(st(valuesCfg,0.501,300)),b=key(st(valuesCfg,0.5049,300)),c=key(st(valuesCfg,0.512,300));
@@ -35,6 +36,20 @@ if(process.argv[2]){const {ScaledCanvas}=require(root+'/kit/canvas');
 // a drive's boost and torque noise: far fewer keys than samples
 {let last=null,changes=0;for(let i=0;i<200;i++){const s=st(gaugesCfg,0.8+Math.sin(i/40)*0.2+(Math.random()-0.5)*0.002,250+Math.sin(i/30)*40+(Math.random()-0.5)*0.4);const k=key(s)+key(s,'AuxRight');if(k!==last)changes++;last=k;}
  assert(changes<200,'repaints '+changes+' of 200 samples');}
+
+// 4 times a second (the user): a shown value that changed less than 250 ms ago is held, then the newest one shows
+{assert.strictEqual(R.AUX_HOLD_MS,250);const at=(t,b)=>Object.assign(st(valuesCfg,b,300),{now:1e7+t});
+ const k0=key(at(0,0.40)),k1=key(at(100,0.55)),k2=key(at(240,0.60)),k3=key(at(260,0.60));
+ assert.strictEqual(k1,k0,'100 ms later: held');assert.strictEqual(k2,k0,'240 ms: held');assert.notStrictEqual(k3,k0,'260 ms: the newest');
+ assert(/0\.60/.test(k3),'the newest value, not the one in between');
+ // after a quiet spell the first change shows at once
+ key(at(2000,0.60));assert(/0\.61/.test(key(at(2010,0.61))),'a change after a quiet second: at once');
+ // another choice of items shows at once
+ const other=Object.assign(st(settings({hudDesign:'own',hudAuxConfig:JSON.stringify({mode:'values',items:['oil','boost','coolant','gforce']})}),0.61,300),{now:1e7+2020});
+ assert(/oil/.test(key(other)),'new items: at once');
+ // a drive: 10 samples a second, the boost changing at each: at most 4 repaints a second
+ let last=null,n=0;for(let i=0;i<100;i++){const k=key(Object.assign(st(valuesCfg,0.3+i*0.02,300),{now:2e7+i*100}));if(k!==last)n++;last=k;}
+ assert(n<=34&&n>=30,'repaints in 10 s: '+n);}
 
 // --- the lane picture: the lines' centimetres, angle and the lane's width do not redraw it ---
 {let up=0,k=0;const client={image(){return ++k;},pixels(){up++;},set(){},drop(){}};
