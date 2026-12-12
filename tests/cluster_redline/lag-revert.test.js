@@ -13,6 +13,6 @@ f.read(probe(1, 0, 0), 0, 50, true); f.read(probe(2, 1000, 1000), 1000, 50, true
 const r = f.read(probe(3, 2000, 4000), 2300, 50, true); assert(Math.abs(r.lph - 3000 * EG.UL_TO_LPH) < 1e-9, 'the last second only: ' + r.lph);
 const hsrc = fs.readFileSync(path.join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8');
 // (1.5.91, helper 0.14.6, the user: the CPU too high) the probe's values once a second again (only in the slow messages)
-assert(/const VERSION = '0\.14\.([6-9]|1[0-3])'/.test(hsrc) && /if \(probe\.line\(l\)\) schedule\(\);/.test(hsrc) && !/probeChanged = true/.test(hsrc), 'the helper: probe values once a second');
+assert(/const VERSION = '0\.14\.([6-9]|1[0-2])'/.test(hsrc) && /if \(probe\.line\(l\)\) schedule\(\);/.test(hsrc) && !/probeChanged = true/.test(hsrc), 'the helper: probe values once a second');
 assert(/c\.data = this\.coverArt\.data/.test(fs.readFileSync(path.join(__dirname, '../../native/redline-lead/probe.js'), 'utf8')), 'the cover still sent');
 console.log('PASS: AR flow 0.3 s, fuel rate 1.2 s, the probe values once a second');

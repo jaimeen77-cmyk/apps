@@ -24,7 +24,7 @@ class Link {
             if (this.sock !== s) return; const wt = require('./work-meter').start(); this.state = 'connected'; this.buf += d;
             let i; while ((i = this.buf.indexOf('\n')) >= 0) { const l = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1); let m = null; try { m = JSON.parse(l); } catch (e) {}
                 if (m && m.t === 'wheel' && typeof m.hex === 'string') { const w = { hex: m.hex.slice(0, 16), at: m.at }; this.users.forEach((u) => { u.wheel = w; }); continue; }   // (1.5.64, helper 0.13.28)
-                if (m && m.t === 'lead') { if (m.keep && this.last) { if (m.probe === undefined) m.probe = this.last.probe; if (m.ar === undefined) m.ar = this.last.ar; if (m.seats === undefined) m.seats = this.last.seats; }   /* (1.5.88, helper 0.14.5) the probe's values as soon as one changes */   /* (helper 0.13.29) their status once a second */
+                if (m && m.t === 'lead') { if (m.keep && this.last) { if (m.probe === undefined) m.probe = this.last.probe; if (m.ar === undefined) m.ar = this.last.ar; }   /* (1.5.88, helper 0.14.5) the probe's values as soon as one changes */   /* (helper 0.13.29) their status once a second */
                     this.last = m; this.lines++; const now = this.clock(); this.users.forEach((u) => u.take(m, now)); } }
             if (this.buf.length > 65536) this.buf = '';
             require('./work-meter').add('helper', wt);   /* (1.5.73) its time measured */
