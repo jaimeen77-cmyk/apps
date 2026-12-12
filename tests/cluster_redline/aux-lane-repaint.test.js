@@ -64,4 +64,19 @@ if(process.argv[2]){const {ScaledCanvas}=require(root+'/kit/canvas');
  // the road alert's label is in the key (its text is drawn)
  const al=(label)=>Object.assign(v(0,0,3.3),{alert:{type:3,x:10,y:1,level:'warn',dir:'left',label}});
  O.tick(al('Cut-in'),cfg,false);const n=up;O.tick(al('Pedestrian'),cfg,false);assert.strictEqual(up,n+1,'another label: drawn');}
+// (1.5.109, the user: twice a second) places alone wait up to 0.5 s; what it warns of is drawn at once
+{const LL=require(root+'/lane-lines');assert.strictEqual(LL.LANE_HOLD_MS,500);
+ let up=0,k=0;const client={image(){return ++k;},pixels(){up++;},set(){},drop(){}};
+ const cfg=settings({hudLaneLines:'on'}),O=new LaneOverlay(client);
+ const v=(gap,extra)=>Object.assign({left:{y:1.6,type:'dashed',color:'white',margin:0.65},right:{y:-1.7,type:'solid',color:'white',margin:0.75},levels:{left:'ok',right:'ok'},lead:{gap,level:'ok',closing:-3,type:3}},extra||{});
+ O.tick(v(20),cfg,false,null,1000);assert.strictEqual(up,1);
+ O.tick(v(18),cfg,false,null,1100);O.tick(v(16),cfg,false,null,1400);assert.strictEqual(up,1,'the gap alone: held under 0.5 s');
+ O.tick(v(15),cfg,false,null,1500);assert.strictEqual(up,2,'0.5 s: the newest');
+ O.tick(v(15,{levels:{left:'near',right:'ok'}}),cfg,false,null,1510);assert.strictEqual(up,3,'a lane warning: at once');
+ O.tick(Object.assign(v(15,{levels:{left:'near',right:'ok'}}),{lead:{gap:15,level:'near',closing:-3,type:3}}),cfg,false,null,1520);assert.strictEqual(up,4,'the car ahead too near: at once');
+ O.tick(Object.assign(v(15,{levels:{left:'near',right:'ok'}}),{lead:null}),cfg,false,null,1530);assert.strictEqual(up,5,'the car ahead gone: at once');
+ // a drive: the gap changing at every frame (15 a second for 10 s): about twice a second
+ const n0=up;for(let i=0;i<150;i++)O.tick(v(30-i*0.1),cfg,false,null,10000+i*1000/15);assert((up-n0)>=15&&(up-n0)<=21,'redrawn '+(up-n0)+' times in 10 s');
+ // the preview is not held
+ const n1=up;O.tick(null,cfg,true,null,30000);O.tick(null,cfg,true,null,30010);assert(up-n1<=1);}
 console.log('aux-lane-repaint ok');
