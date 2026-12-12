@@ -1,0 +1,22 @@
+[Unit]
+Description=Seats app helper: seat, door and ignition values for the Seats app (read only)
+After=vsomeipd.service oapcontroller.service
+RequiresMountsFor=/var/opt
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# root: the head unit's vsomeip policy lets uid 0 see services an app's uid does not. Read only: it only subscribes.
+# The Seats app reads /run/seats-helper/seats.sock (0666).
+User=root
+RuntimeDirectory=seats-helper
+RuntimeDirectoryMode=0755
+ExecStart=/usr/bin/node /var/opt/seats-helper/current/seats-helper.js
+StandardOutput=journal
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

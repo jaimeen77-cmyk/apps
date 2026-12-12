@@ -1,0 +1,42 @@
+{
+  "id": "seats-helper",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "Seats app helper",
+  "description": "The Seats app's own helper (root, read only): the seat check lists the car's seat, door and ignition interfaces with their methods and their values' changes for seats.txt. Nothing is sent to the car.",
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ],
+  "optional": true,
+  "uninstallable": true,
+  "files": [
+    {
+      "path": "seats-helper.js",
+      "mode": "0644"
+    },
+    {
+      "path": "seat-check.js",
+      "mode": "0644"
+    },
+    {
+      "path": "seats-someip",
+      "mode": "0755"
+    }
+  ],
+  "units": [
+    {
+      "name": "seats-helper.service",
+      "from": "seats-helper.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "seats-helper.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "restart": [
+    "seats-helper.service"
+  ]
+}
