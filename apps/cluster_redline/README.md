@@ -7,6 +7,14 @@ Its tested on My car and others.(g20,g30,g11 etc)
 
 ![Cluster](../../screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
 
+| HUD, every feature on | AR navigation |
+|---|---|
+| ![HUD, every feature on](../../screenshots/cluster_redline/manual/intro-all-en.jpg) | ![AR navigation](../../screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg) |
+
+| HUD animation (the animated car) | HUD animation (your own GIF) |
+|---|---|
+| ![HUD animation (the animated car)](../../screenshots/cluster_redline/manual/car-animation-hud-en.gif) | ![HUD animation (your own GIF)](../../screenshots/cluster_redline/manual/face-hud-animation-gif-en.jpg) |
+
 - [User guide](../../docs/CLUSTER-REDLINE.md) — from Basic settings to Favorites, adding your own pictures
 - [Installation](../../docs/INSTALL.md)
 - [Screenshots](../../screenshots/README.md)
