@@ -1,4 +1,4 @@
-# Seats Easy Access 0.10.0
+# Seats Easy Access 0.11.0
 
 [한국어](README.ko.md)
 
@@ -8,7 +8,8 @@ A small seat app. The seats are moved by IterioDev's **Comfort**; this app only 
   the app's (Comfort's) memories, **not** the car's memory buttons.
 - **Ignition move per driver**: each driver (BMW profile) picks "ignition on: to M1 / to M2 / none", e.g. driver A M1,
   driver B M2.
-- **Door open: exit position · On/Off**: Comfort's Easy Access switch.
+- **Ignition off: exit position · On/Off**: switching the car off moves the driver seat to the exit position (as
+  Seats 0.7); opening the door moves nothing.
 
 ![Seats Easy Access](screenshots/seats-en.jpg)
 
@@ -20,11 +21,16 @@ Comfort (`iteriodev-comfort`) comes from IterioDev's source. The 0.8.0 `seats-he
 ## Use
 
 1. In your driving position press **Save M1** (and **Save M2** for a second one).
-2. At an easy exit position press **Save exit position** (Comfort's Easy Access is switched on if it was off).
+2. At an easy exit position press **Save exit position**.
 3. Each driver opens the app and picks **to M1 / to M2 / none** (a new driver starts with none; no profile or guest: nothing).
-4. **Door open: exit position** switches Comfort's Easy Access (one setting for both front seats).
+4. **Ignition off: exit position** On / Off (On at first, one setting for all drivers).
 
-Saves only while stationary. Ignition on: once per power cycle seen off while parked; after 8 s, 3 s of Comfort idle
+Saves only while stationary. Ignition off: when the app sees the car go from on to off, still off 2 s later and
+standing, the driver seat goes to the exit position (Comfort's exit), once per power-off; nothing when on again within
+2 s or still rolling; given up after 20 s. Auto start-stop: Comfort's carOn is the car's state (VehicleCondition test /
+ready to drive / driving), not the engine speed, so an engine stopped at the lights keeps it on (not run on a car with
+this version yet). 0.11.0 switches Comfort's door-open Easy Access off once; Comfort brings the seat back once the car is
+on with the door shut. Ignition on: once per power cycle seen off while parked; after 8 s, 3 s of Comfort idle
 and the same profile read for 2.5 s, the driver's choice is called (nothing when the driver is not known within a
 minute); nothing when already there; one retry after 2 s when more than 80 counts short; cancelled when the car moves.
 Comfort's own way back for the driver (door shut, car on) is stopped with Comfort's stop when it starts within 60 s of
@@ -32,9 +38,9 @@ the power-on and the driver chose a memory (at most 3 stops; the passenger's, "n
 
 Light: text only, drawn only when shown and changed; a Comfort status every 2 s (1 s during an ignition move's minute),
 a connect try every 5 s while Comfort is missing; the profile read only while shown or preparing a move. Commands sent:
-get, exit save, Easy Access on/off, driver M1/M2 save and recall, stop (only for Comfort's driver way back).
+get, exit save and recall, Easy Access off (once), driver M1/M2 save and recall, stop (only for Comfort's driver way back).
 
-Privacy: the choices are kept in `drivers.json` in the app's data folder, the profile reference only as a SHA-256, with
+Privacy: the choices (and the ignition-off switch) are kept in `drivers.json` in the app's data folder, the profile reference only as a SHA-256, with
 the name shown on the screen.
 
 ## License

@@ -1,7 +1,7 @@
 'use strict';
-// Seats 0.10.0: one plain screen. Saves (exit position, M1, M2: Comfort's own memories, not the car's buttons); the
-// driver (BMW profile) and their choice for ignition on (M1 / M2 / none); Comfort's Easy Access on / off; what Comfort
-// reports and how the last ignition move went. No pictures; drawn only while shown and only when what it shows changed.
+// Seats 0.11.0: one plain screen. Saves (exit position, M1, M2: Comfort's own memories, not the car's buttons); the
+// driver (BMW profile) and their choice for ignition on (M1 / M2 / none); ignition off: exit position on / off (0.11.0);
+// what Comfort reports and how the last ignition off and on went. No pictures; drawn only while shown and only when what it shows changed.
 const G = require('./kit/gauges');
 const Seats = require('./seats');
 const W = 1600, H = 520;
@@ -15,15 +15,17 @@ const EN = {
     '알 수 없음 (BMW 프로필 없음 · 게스트)': 'unknown (no BMW profile, guest)', '프로필 읽는 중': 'reading the profile', '이름 없는 프로필': 'profile without a name', '지금': 'now',
     '켜짐': 'On', '꺼짐': 'Off', '저장됨': 'saved', '없음': 'none', '연결됨': 'connected', '연결 중': 'connecting',
     '설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요': 'not installed · install Comfort (IterioDev) from the Store',
-    '하차 위치': 'Exit position', '문 열면 하차 위치로': 'Door open: exit position', '운전자별 시동 이동': 'Ignition move per driver',
+    '하차 위치': 'Exit position', '시동 끄면 하차 위치로': 'Ignition off: exit position', '마지막 시동 끔': 'Last ignition off',
+    '시동 꺼짐 · 2초 뒤 이동': 'ignition off · moving in 2 s', '하차 위치 도착': 'at the exit position', 'Comfort가 움직이지 않음': 'Comfort did not move', '운전자별 시동 이동': 'Ignition move per driver',
     '프로필 없음 · 게스트': 'no profile, guest', '마지막 시동': 'Last ignition', '대기': 'idle', '시동 감지 · 8초 뒤 이동': 'ignition on · moving in 8 s',
     '이동 중': 'moving', '도착': 'arrived', '이미 그 자리': 'already there', '덜 감': 'short', '취소': 'cancelled', '이 운전자는 안 함': 'none for this driver',
     '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
     '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.': '2. Each driver picks: ignition on to M1 / to M2 / none. Drivers are told apart by BMW profile.',
-    '3. 문을 열면 하차 위치로, 시동을 켜면 고른 자리로 갑니다(Comfort의 되돌리기는 멈춤).': '3. Door open: the exit position; ignition on: the chosen memory (Comfort\'s way back is stopped).',
+    '3. 시동을 끄면 하차 위치로, 켜면 고른 자리로 갑니다. 문을 열 때는 움직이지 않습니다.': '3. Ignition off: the exit position; ignition on: the chosen memory. Opening the door moves nothing.',
     'M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.': 'M1 and M2 are kept by Comfort, not on the car\'s memory buttons. The seat is moved by Comfort, made by IterioDev.',
 };
 const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함' };
+const OFF_TEXT = { idle: '대기', waiting: '시동 꺼짐 · 2초 뒤 이동', sent: '이동 중', arrived: '하차 위치 도착', short: 'Comfort가 움직이지 않음', cancelled: '취소' };
 const CHOICE_TEXT = { m1: 'M1', m2: 'M2', none: '안 함' };
 
 function start(ctx, options) {
@@ -72,7 +74,7 @@ function start(ctx, options) {
         if (s.message) cv.text(s.message, 58, 330, 20, /안 됨|못함|알 수 없/.test(s.message) ? '#ffad45' : '#5ee08f', { literal: true });
         ['1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.',
             '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.',
-            '3. 문을 열면 하차 위치로, 시동을 켜면 고른 자리로 갑니다(Comfort의 되돌리기는 멈춤).']
+            '3. 시동을 끄면 하차 위치로, 켜면 고른 자리로 갑니다. 문을 열 때는 움직이지 않습니다.']
             .forEach((l, i) => cv.text(tr(l), 58, 380 + i * 30, 18, '#dbe2e9', { literal: true }));
         cv.text(tr('M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.'), 58, 482, 16, '#91a1b6', { literal: true });
         // the right side: what Comfort reports, the drivers, the last ignition move
@@ -82,23 +84,25 @@ function start(ctx, options) {
         else { cv.text('Comfort', 990, 106, 20, dim, { literal: true }); cv.text(s.comfort === 'missing' ? tr('설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요') : tr('연결 중'), 1540, 106, 17, warn, { align: 'right', literal: true }); }
         const saved = (v) => (st ? tr(v ? '저장됨' : '없음') : '–');
         row(cv, 146, tr('하차 위치') + ' · M1 · M2', st ? [saved(st.exitSaved), saved(st.mem[0]), saved(st.mem[1])].join(' · ') : '–', st && st.exitSaved && st.mem[0] ? good : st ? warn : dim);
-        // Comfort's Easy Access switch
-        cv.text(tr('문 열면 하차 위치로'), 990, 190, 20, dim, { literal: true });
-        const on = !!(st && st.easyExit), bx = 1400, by = 164, bw = 140, bh = 40;
+        // ignition off: exit position (the app's own switch)
+        cv.text(tr('시동 끄면 하차 위치로'), 990, 190, 20, dim, { literal: true });
+        const on = !!s.offExit, bx = 1400, by = 164, bw = 140, bh = 40;
         cv.card(bx, by, bw, bh, 12, [[0, on ? '#5e3039' : '#3d4146'], [1, on ? '#8f1f2b' : '#20262c']]);
         cv.strokeRoundRect(bx, by, bw, bh, 12, 1, on ? '#cf4c57' : '#8a8d91');
-        cv.text(st ? tr(on ? '켜짐' : '꺼짐') : '–', bx + bw / 2, by + 27, 20, '#ffffff', { align: 'center', literal: true });
-        if (st) cv.target(bx, by, bw, bh, () => { seats.toggleEasyExit(); }, 'easy-exit', 12);
+        cv.text(tr(on ? '켜짐' : '꺼짐'), bx + bw / 2, by + 27, 20, '#ffffff', { align: 'center', literal: true });
+        cv.target(bx, by, bw, bh, () => { seats.toggleOffExit(); }, 'off-exit', 12);
         cv.fillRect(990, 220, 550, 1, '#39434f');
         cv.text(tr('운전자별 시동 이동'), 990, 252, 20, '#f3f5f7', { literal: true });
         const list = s.drivers || [];
-        list.forEach((e, i) => row(cv, 288 + i * 32, (e.name || tr('이름 없는 프로필')) + (e.current ? ' · ' + tr('지금') : ''), tr(CHOICE_TEXT[e.choice]), e.choice === 'none' ? dim : '#f3f5f7'));
-        row(cv, 288 + list.length * 32, tr('프로필 없음 · 게스트'), tr('안 함'), dim);
-        cv.fillRect(990, 400, 550, 1, '#39434f');
+        list.forEach((e, i) => row(cv, 284 + i * 28, (e.name || tr('이름 없는 프로필')) + (e.current ? ' · ' + tr('지금') : ''), tr(CHOICE_TEXT[e.choice]), e.choice === 'none' ? dim : '#f3f5f7'));
+        row(cv, 284 + list.length * 28, tr('프로필 없음 · 게스트'), tr('안 함'), dim);
+        cv.fillRect(990, 392, 550, 1, '#39434f');
+        const off = tr(OFF_TEXT[s.off] || s.off) + (s.off !== 'idle' && s.offNote ? ' · ' + s.offNote : '');
+        row(cv, 424, tr('마지막 시동 끔'), off, s.off === 'short' || s.off === 'cancelled' ? warn : s.off === 'idle' ? dim : good);
         const mv = tr(MOVE_TEXT[s.move] || s.move);
         const target = s.moveSlot === null || s.moveSlot === undefined ? '' : 'M' + (s.moveSlot + 1) + ' ';
         const text = s.move === 'idle' ? mv : (s.moveWho ? s.moveWho + ' → ' : '') + target + mv + (s.moveNote ? ' · ' + s.moveNote : '');
-        row(cv, 440, tr('마지막 시동'), text, s.move === 'short' || s.move === 'cancelled' ? warn : s.move === 'idle' || s.move === 'skipped' ? dim : good);
+        row(cv, 458, tr('마지막 시동'), text, s.move === 'short' || s.move === 'cancelled' ? warn : s.move === 'idle' || s.move === 'skipped' ? dim : good);
         G.frame(cv, theme, [tr('시트 Easy Access')], 0, []);
         rendering = Promise.resolve(ctx.ui.image('MAIN_GFX', cv)).then(() => { rendering = null; }, (e) => { rendering = null; throw e; });
         return rendering;

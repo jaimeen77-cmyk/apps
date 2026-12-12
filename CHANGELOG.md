@@ -2,6 +2,23 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.11.0 (ignition off → exit position)
+
+- The user: "ours went to the exit position on ignition off, not on door open" (as Seats 0.7). When the app sees Comfort's
+  carOn go from on to off, still off 2 s later and the car standing, the driver seat is sent to the exit position
+  (`{op:'exit', seat:'driver', save:false}`), once per power-off; on again within 2 s or still rolling: nothing; Comfort
+  busy: waited for, given up after 20 s (`offexit.js`). Opening the door moves nothing.
+- Auto start-stop (the user asked): Comfort's carOn is the car's state from VehicleCondition (test / ready to drive /
+  driving), not the engine speed, so an engine stopped at the lights keeps it on; 0.7 used the same value. Not run on a
+  car with this version yet.
+- The switch on the screen is now **Ignition off: exit position · On/Off**, the app's own (on by default, kept in
+  `drivers.json` beside the drivers: the app's settings keys cannot grow). Comfort's door-open Easy Access is switched
+  off once on the first connection (`doorOff`); Save exit position no longer switches it on.
+- Comfort keeps where the seat was and brings it back once the car is on with the door shut; for a driver who chose
+  M1 / M2 that way back is stopped and the memory called (as 0.10.0).
+- Screen: "Last ignition off" (e.g. "at the exit position · 4.2 s"). Test: off for 2 s, on again within 2 s, rolling,
+  the switch off, the door-open Easy Access switched off once.
+
 ## Seats Easy Access 0.10.0 (per driver: ignition on → M1 or M2)
 
 - The user: each driver picks where ignition on goes, "driver A: M1, driver B: M2". Drivers are told apart by the

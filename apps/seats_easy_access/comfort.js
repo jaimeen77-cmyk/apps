@@ -1,9 +1,11 @@
 'use strict';
-// Seats 0.9.0-0.10.0: the link to Comfort (IterioDev's iteriodev-comfort, installed from IterioDev's own Store source and
+// Seats 0.9.0-0.11.0: the link to Comfort (IterioDev's iteriodev-comfort, installed from IterioDev's own Store source and
 // used as it is: this file holds none of its code). Comfort moves the seats; this app only sends it a few commands
 // over its JSON-lines socket and reads its status:
 //   get                                  status
 //   exit {seat:'driver', save:true}      the driver seat's present position becomes the exit position
+//   exit {seat:'driver', save:false}     (0.11.0) to the exit position now (ignition off, offexit.js); Comfort keeps
+//                                        where the seat was and brings it back once the car is on with the door shut
 //   set  {settings:{easyExit:true|false}} Comfort's own Easy Access on / off (door open: out, then back; 0.10.0: off too)
 //   memory {seat:'driver', slot:0|1, save:false}  M1 / M2 recall (Comfort's own memories, kept by Comfort: not the
 //                                        car's memory buttons; 0.10.0: M2 too)
@@ -51,7 +53,7 @@ function allowed(m) {
     if (!m || typeof m !== 'object') return false;
     const keys = Object.keys(m).length;
     if (m.op === 'get' || m.op === 'stop') return keys === 1;
-    if (m.op === 'exit') return m.seat === 'driver' && m.save === true && keys === 3;
+    if (m.op === 'exit') return m.seat === 'driver' && typeof m.save === 'boolean' && keys === 3;
     if (m.op === 'memory') return m.seat === 'driver' && (m.slot === 0 || m.slot === 1) && typeof m.save === 'boolean' && keys === 4;
     if (m.op === 'set') return keys === 2 && m.settings && typeof m.settings.easyExit === 'boolean' && Object.keys(m.settings).length === 1;
     return false;

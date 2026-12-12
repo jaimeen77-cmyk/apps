@@ -306,3 +306,6 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - M2 저장(Comfort slot 1), Comfort Easy Access 켜기/끄기(`set easyExit false`도 허용). 되돌리기 정지는 M1/M2를 고른 운전자일 때만.
   - `m1.js`의 클래스는 `IgnitionMove`. 0.9.2의 `ignitionM1` 켜짐은 처음 알아본 운전자에게 m1으로 넘깁니다.
   - 패키지 manifest에 SessionManager / UserAccount 권한이 이미 있습니다(템플릿 그대로, 테스트가 확인).
+- **0.11.0**(사용자: "문열면 하차 위치가 아니라 시동끄면 하차위치", "MSA 일때도 뒤로 가지는 않나"): `offexit.js`. Comfort의 carOn이 켜짐→꺼짐이고 2초 뒤에도 꺼짐·정차이면 `exit {seat:'driver', save:false}`를 한 번 보냅니다.
+  - carOn은 Comfort의 VehicleCondition(테스트·주행 준비·주행) 값이라 MSA로 엔진만 멈추면 켜짐으로 남는다고 봅니다(0.7과 같은 값). 차에서 확인하지 않음.
+  - 켜짐/꺼짐은 앱의 스위치(`drivers.json`의 `offExit`, 기본 켜짐). Comfort의 문 열림 Easy Access는 처음 연결 때 한 번 끕니다(`doorOff`).

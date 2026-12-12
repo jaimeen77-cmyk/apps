@@ -57,11 +57,11 @@
 Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이리스트와 좋아요 표시한 곡을 커버 아트와 함께 고릅니다. 한글 곡 제목도 표시합니다. 인터넷이 필요합니다. 원본: hexlay/idrive7-custom-apps.
 → **[설명서](apps/spotify/README.ko.md)**
 
-### 시트 Easy Access 0.10.0 · iDrive 7·8 · 한국어 · Comfort 필요
+### 시트 Easy Access 0.11.0 · iDrive 7·8 · 한국어 · Comfort 필요
 
 <img src="apps/seats_easy_access/screenshots/seats-ko.jpg" width="640" alt="시트 Easy Access">
 
-가벼운 시트 앱입니다. 하차 위치·M1·M2를 저장하고, **운전자(BMW 프로필)마다 시동을 켜면 M1 또는 M2로** 가게 고릅니다. 문 열면 하차 위치로 가는 것도 켜고 끌 수 있습니다. 시트는 IterioDev의 Comfort가 움직입니다(IterioDev 소스에서 함께 설치).
+가벼운 시트 앱입니다. 하차 위치·M1·M2를 저장하고, **운전자(BMW 프로필)마다 시동을 켜면 M1 또는 M2로** 가게 고릅니다. 시동을 끄면 하차 위치로 갑니다(켜짐/꺼짐). 시트는 IterioDev의 Comfort가 움직입니다(IterioDev 소스에서 함께 설치).
 → **[설명서](apps/seats_easy_access/README.ko.md)**
 
 ## 설명서 모음

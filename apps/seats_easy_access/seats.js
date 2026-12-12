@@ -1,7 +1,8 @@
 'use strict';
-// Seats 0.10.0 (the user: use Comfort as it is; per driver: "driver A: ignition on -> M1, driver B: -> M2"):
+// Seats 0.11.0 (the user: use Comfort as it is; per driver: "driver A: ignition on -> M1, driver B: -> M2"):
 //   - save the exit position, M1 and M2 (Comfort's own memories: not the car's memory buttons);
-//   - Comfort's Easy Access on / off (door open: the exit position);
+//   - ignition off: the exit position (offexit.js), switched on / off in the app (0.11.0, the user: "ignition off, not
+//     door open", as Seats 0.7); Comfort's own door-open Easy Access is switched off once (doorOff in drivers.json);
 //   - ignition on: the memory the driver (BMW profile, drivers.js) chose: M1, M2 or none (m1.js).
 // Runs in the background from app start. Light: one Comfort status every 2 s (every 1 s while an ignition move is
 // being prepared or checked); with no Comfort socket only a connect try every 5 s. The driver's profile is read only
@@ -10,6 +11,7 @@ const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
 const { Drivers } = require('./drivers');
+const { OffExit } = require('./offexit');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -21,26 +23,36 @@ class Seats extends EventEmitter {
         this.drivers = o.drivers || new Drivers(ctx && ctx.signals, ctx && ctx.dataDir, { now: o.now, onChange: () => this.emit('change') });
         this.drivers.migrateFrom(this.settings.get('ignitionM1') === true);   // 0.9.2's one switch
         this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });
+        this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
-        this.comfort.on('state', () => this.emit('change'));
+        this.comfort.on('state', (st) => { this.doorOff(st); this.emit('change'); });
         this.comfort.on('change', () => this.emit('change'));
     }
+    /** Comfort's own door-open Easy Access off, once (the exit position comes with ignition off instead) */
+    doorOff(st) {
+        if (this.drivers.doorOff() || this.doorOffSending) return;
+        if (!st.easyExit) return this.drivers.markDoorOff();
+        this.doorOffSending = true;
+        this.comfort.send({ op: 'set', settings: { easyExit: false } }).then(() => this.drivers.markDoorOff(), () => {})
+            .then(() => { this.doorOffSending = false; });
+    }
+    active() { return this.move.active() || this.offExit.active(); }
     start() { this.poll(); return this; }
     setShown(on) { this.shown = !!on; if (this.shown) this.drivers.refresh(true); }
     schedule() {
         if (this.closed) return;
         clearTimeout(this.timer);
-        const ms = this.comfort.missing() ? MISSING_MS : this.move.active() ? ACTIVE_MS : IDLE_MS;
+        const ms = this.comfort.missing() ? MISSING_MS : this.active() ? ACTIVE_MS : IDLE_MS;
         this.timer = setTimeout(() => this.poll(), ms);
         if (this.timer.unref) this.timer.unref();
     }
     poll() {
         if (this.closed || this.polling) return;
         this.polling = true;
-        const before = this.move.status + this.move.note;
+        const sig = () => [this.move.status, this.move.note, this.offExit.status, this.offExit.note].join('|'), before = sig();
         const who = this.shown || this.move.active() ? this.drivers.refresh() : Promise.resolve();
-        Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.move.tick(), () => {})
-            .then(() => { this.polling = false; if (this.move.status + this.move.note !== before) this.emit('change'); this.schedule(); });
+        Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.offExit.tick()).then(() => this.move.tick()).catch(() => {})
+            .then(() => { this.polling = false; if (sig() !== before) this.emit('change'); this.schedule(); });
     }
     /** a save on Comfort, checked by its next status */
     save(label, message, check) {
@@ -55,22 +67,21 @@ class Seats extends EventEmitter {
             (e) => this.say('저장 안 됨: ' + (this.comfort.missing() ? 'Comfort가 없습니다' : e.message)))
             .then(() => { this.saving = false; this.emit('change'); });
     }
-    /** the driver seat's present position -> Comfort's exit position, and Comfort's Easy Access on */
+    /** the driver seat's present position -> Comfort's exit position */
     saveExit() {
-        return this.save('하차 위치', (s) => this.comfort.send({ op: 'exit', seat: 'driver', save: true })
-            .then(() => (s.easyExit ? null : this.comfort.send({ op: 'set', settings: { easyExit: true } }))), (s) => s.exitSaved);
+        return this.save('하차 위치', () => this.comfort.send({ op: 'exit', seat: 'driver', save: true }), (s) => s.exitSaved);
     }
     /** slot 0 / 1: the driver seat's present position -> Comfort's M1 / M2 (not the car's memory buttons) */
     saveMemory(slot) {
         return this.save('M' + (slot + 1), () => this.comfort.send({ op: 'memory', seat: 'driver', slot, save: true }), (s) => !!s.mem[slot]);
     }
     saveM1() { return this.saveMemory(0); }
-    /** Comfort's Easy Access (door open: the exit position) on / off */
-    toggleEasyExit() {
-        const s = this.comfort.state;
-        if (!s) return Promise.resolve(this.say('Comfort 상태를 아직 모릅니다'));
-        return this.comfort.send({ op: 'set', settings: { easyExit: !s.easyExit } }).then(() => this.comfort.refresh())
-            .then(() => this.say(''), (e) => this.say('바꾸지 못함: ' + e.message));
+    /** ignition off: the exit position, on / off (the app's own switch) */
+    toggleOffExit() {
+        const on = !this.drivers.offExit();
+        this.drivers.setOffExit(on);
+        if (!on) this.offExit.cancel('꺼짐으로 바뀜');
+        this.say('');
     }
     /** the current driver's choice for ignition on: 'm1' | 'm2' | 'none' */
     choose(choice) {
@@ -83,9 +94,10 @@ class Seats extends EventEmitter {
         return { comfort: c.connected() ? 'connected' : c.missing() ? 'missing' : 'off', state: c.state,
             driver: d.known() ? { name: d.name(), choice: d.choice() } : null, drivers: d.list(), profiles: d.available,
             move: this.move.status, moveNote: this.move.note, moveWho: this.move.who, moveSlot: this.move.slot,
+            offExit: d.offExit(), off: this.offExit.status, offNote: this.offExit.note,
             message: this.message, saving: this.saving };
     }
-    close() { this.closed = true; clearTimeout(this.timer); this.move.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
+    close() { this.closed = true; clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
 }
 /** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
 function josa(word, withFinal, without) {

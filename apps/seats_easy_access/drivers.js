@@ -6,6 +6,8 @@
 // A driver counts as known once the same profile was read for 2.5 s. No profile, guest: unknown (nothing moves).
 // Kept in drivers.json in the app's data folder: the profile reference only as a SHA-256, the name (UserAccount
 // name / firstName) for the screen, the choice.
+// 0.11.0: the same file keeps the app's switch "ignition off: exit position" (offExit, on by default) and whether
+// Comfort's own door-open Easy Access was switched off once (doorOff), as the app's settings keys cannot grow.
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
@@ -25,7 +27,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false };
+        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorOff: false };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -35,6 +37,7 @@ class Drivers {
                 });
                 this.data.order = (Array.isArray(d.order) ? d.order : []).filter((id) => this.data.drivers[id]);
                 this.data.migrated = d.migrated === true;
+                this.data.offExit = d.offExit !== false; this.data.doorOff = d.doorOff === true;
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -44,6 +47,10 @@ class Drivers {
     }
     /** Seats 0.9.2's one switch (ignition M1 on): the first driver recognised gets 'm1', once */
     migrateFrom(on) { if (!this.data.migrated) { if (on) this.migrateTo = 'm1'; else { this.data.migrated = true; this.save(); } } }
+    offExit() { return this.data.offExit; }
+    setOffExit(on) { this.data.offExit = !!on; this.save(); this.onChange(); }
+    doorOff() { return this.data.doorOff; }
+    markDoorOff() { this.data.doorOff = true; this.save(); }
     known() { return !!this.id && this.now() - this.seenAt <= FRESH_MS; }
     stable() { return this.known() && this.now() - this.since >= STABLE_MS; }
     name(id) { const e = this.data.drivers[id || this.id]; return (e && e.name) || ''; }
