@@ -42,7 +42,8 @@ const {BlindSpot} = require('./blind-spot');
 const {GearboxTemp} = require('./gearbox-temp');
 const {BlindSpotOverlay} = require('./blind-spot-overlay');
 const driverGreeting = require('./driver-greeting');
-const powerCheck = require('./power-check');   // (1.5.110) the power-off value check (power.log, helper 0.14.13)
+const powerCheck = require('./power-check');
+const comfortPower = new (require('./comfort-power').ComfortPower)();   // (1.5.111) the goodbye by Comfort's carOn   // (1.5.110) the power-off value check (power.log, helper 0.14.13)
 const {TrafficSigns,FIELDS:TRAFFIC_FIELDS} = require('./traffic-signs');
 const {live:trafficLive} = require('./traffic-live');
 const previewPresence = require('./preview-presence');
@@ -305,7 +306,7 @@ function start(ctx) {
     }catch(e){ /* No lane capability: existing arrows/RPM continue normally. */ }
     function stop() {
         if (stopped) return;
-        stopped = true; if (turnEdgeTimer) clearTimeout(turnEdgeTimer); collectors.stop(); lanes.stop(); batteryVoltage.stop(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); pdcOverlay.close(); weatherOverlay.close(); musicOverlay.close(); gong.stop(); gridOverlay.close(); accOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
+        stopped = true; if (turnEdgeTimer) clearTimeout(turnEdgeTimer); collectors.stop(); lanes.stop(); batteryVoltage.stop(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); pdcOverlay.close(); weatherOverlay.close(); musicOverlay.close(); gong.stop(); gridOverlay.close(); accOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); comfortPower.close(); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
         process.removeListener('exit', stop);
         if (ctx.app && ctx.app.removeListener) ctx.app.removeListener('shutdown', stop);
         subs.forEach((s) => { try { s.shutdown(); } catch (e) {} });
@@ -760,7 +761,7 @@ function start(ctx) {
             // the two buttons of QR log collection: their time stamps (a change since this run started is a press)
             // (1.4.37) the sound test: Play (only standing still) and List again, each once when pressed
             { const g = [config.gongTestAt, config.gongListAt]; if (gongStamps) { if (g[0] !== gongStamps[0]) gong.play(config.gongTestId, speedKmh); if (g[1] !== gongStamps[1]) gong.list(); } gongStamps = g; }
-            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log']); } } logStamps = st;}
+            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log','ar.log','power.log']);   /* (1.5.111, the user) the AR and power-off logs too */ } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;
             // (1.4.1) the traffic light: the camera's colour and the green light alert, else a listed light ahead (grey, its distance)
             fp('lanes');
@@ -798,6 +799,9 @@ function start(ctx) {
             driverGreeting.setHybrid(config.engineProfile === 'hybrid');
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off');
             driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);
+            // (1.5.111, the user) the goodbye by Comfort's carOn when it is installed (comfort-power.js), else the engine's
+            comfortPower.sync(config.appEnabled && driverGreeting.wantsPower());
+            driverGreeting.power(comfortPower.known() ? comfortPower.carOn : null);
             // The driver greeting (settings per driver), once the renderer can take it: on the HUD and on the cluster.
             const targets = String(client.targets || ''), hudReady = targets.indexOf('hud:') >= 0, mapReady = targets.indexOf('map:') >= 0;
             greetingNow = driverGreeting.read(live && config.appEnabled && !!client.ready && (hudReady || mapReady));

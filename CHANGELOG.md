@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.111 (the goodbye by Comfort's carOn)
+
+- The user, after the power.log (carOn on through an auto start-stop stop, off 5.5 s after the engine at the switch-off):
+  "the goodbye with carOn". With IterioDev's Comfort installed, the goodbye comes when its carOn goes from on to off
+  (`comfort-power.js`: its socket read only, one `{op:'get'}`, open only while the goodbye may come; retried every 10 s
+  when missing). While carOn is known the engine / P goodbye is not used; without Comfort it is, as before. Still shown
+  only once the HUD or the cluster can take it (8 s at most). Not run on a car yet: the HUD may already be dark 5.5 s
+  after the engine stops.
+- The user: the QR log screen's power-off log row taken off (`powerCheck` always off now); **Delete logs** deletes
+  ar.log and power.log (and their .1) too.
+- Test: `greeting-caron`.
+
 ## Seats Easy Access 0.11.1 (ignition off: at once)
 
 - The user's power.log (HUD Redline 1.5.110, 2026-12-12): Comfort's carOn stayed on through an auto start-stop stop
