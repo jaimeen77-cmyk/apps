@@ -2,6 +2,22 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.9.0 (Comfort as it is: save the exit position, ignition on → M1)
+
+- The seat check of 0.8.0 found the car's own seat-moving methods (`SeatTargetAdjustment`, `SeatCommandProxyCtrl`,
+  `SeatFunction`) not offered. The user: **use IterioDev's Comfort as it is** (installed unchanged from IterioDev's
+  Store source) and keep the app to two things. The app holds none of Comfort's code; it sends four commands over
+  Comfort's control socket: get, save the driver's exit position, Easy Access on, driver M1 recall.
+- **Save exit position**: the seat moved with the car's switches is kept as Comfort's exit position, and Comfort's
+  Easy Access is switched on if it was off (door open: out; door shut and car on: back). Stationary only.
+- **Ignition on → M1** (off at first, the `ignitionM1` setting): once per power cycle seen off while parked; 8 s after
+  power-on and 3 s of Comfort idle; waits for Comfort's own way back; nothing sent when the seat already is at M1; one
+  retry after 2 s when more than 80 counts short; cancelled when the car moves.
+- Light: text only, drawn only when shown and changed; a Comfort status every 2 s (1 s while an M1 recall is prepared
+  or checked), a connect try every 5 s while Comfort is missing.
+- Store: requires `iteriodev-comfort` 0.6.1 again and no longer `seats-helper` (kept listed so it can be removed).
+- Test: `tests/seats/seats-app.test.js` (the built package against a fake Comfort socket).
+
 ## Seats Easy Access 0.8.0 · seats-helper 0.1.0 (made again: the seat check)
 
 - **Seats Easy Access is being made again from the start** (the user: light on memory and CPU; only "door open → the

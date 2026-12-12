@@ -57,11 +57,11 @@
 Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이리스트와 좋아요 표시한 곡을 커버 아트와 함께 고릅니다. 한글 곡 제목도 표시합니다. 인터넷이 필요합니다. 원본: hexlay/idrive7-custom-apps.
 → **[설명서](apps/spotify/README.ko.md)**
 
-### 시트 Easy Access 0.8.0 · iDrive 7·8 · 한국어 · 새로 만드는 중 (지금은 시트 값 확인만)
+### 시트 Easy Access 0.9.0 · iDrive 7·8 · 한국어 · Comfort 필요
 
-<img src="apps/seats_easy_access/screenshots/seat-check-ko.jpg" width="640" alt="시트 Easy Access 시트 값 확인">
+<img src="apps/seats_easy_access/screenshots/seats-ko.jpg" width="640" alt="시트 Easy Access">
 
-문을 열면 하차 위치로, 시동을 걸면 M1으로 가는 기능만 담은 가벼운 시트 앱을 새로 만들고 있습니다. Comfort 대신 전용 **시트 도우미**(root, 읽기만)를 씁니다. 지금 버전은 차가 시트를 어떻게 알려 주고 움직이는지 찾는 **시트 값 확인**만 있습니다.
+두 가지만 하는 가벼운 시트 앱입니다. 순정 스위치로 옮긴 자리를 **하차 위치로 저장**하면 문을 열 때 그 자리로 가고, **시동을 켜면 M1**으로 갑니다. 시트는 IterioDev의 Comfort가 움직입니다(IterioDev 소스에서 함께 설치).
 → **[설명서](apps/seats_easy_access/README.ko.md)**
 
 ## 설명서 모음

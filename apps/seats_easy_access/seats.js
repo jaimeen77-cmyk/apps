@@ -1,83 +1,71 @@
 'use strict';
-// Seats 0.8.0 (the user: Seats Easy Access made again from the start, light on memory and CPU, its own root helper
-// instead of Comfort). This version is the value check only: the seat check (seats-helper 0.1.0) finds how the car
-// reports and moves its seats. The automatic moves (door open: exit position; ignition on: M1) come once the
-// car's values are known.
-//
-// The link to the helper (/run/seats-helper/seats.sock). It is open only while the screen is shown or the seat check
-// is on; otherwise the app holds no socket and runs no timer. The seat check is off at each app start.
+// Seats 0.9.0 (the user: use Comfort as it is; the app does two things only):
+//   1. "Save exit position": the driver moves the seat with the car's own switches, presses it, and Comfort keeps
+//      that position as the exit position (and its Easy Access is switched on: door open, out; then back).
+//   2. Ignition on: the driver's M1 (m1.js).
+// Runs in the background from app start. Light: one Comfort status every 2 s (every 1 s while an M1 recall is
+// being prepared or checked); with no Comfort socket only a connect try every 5 s.
 const EventEmitter = require('events');
-const net = require('net');
-const SOCK = '/run/seats-helper/seats.sock';
-const ASK_MS = 1000, RETRY_MS = 3000, MAX_LINE = 65536;
+const { Comfort } = require('./comfort');
+const { IgnitionM1 } = require('./m1');
+const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
-class Helper extends EventEmitter {
-    constructor(options) {
+class Seats extends EventEmitter {
+    constructor(ctx, options) {
         super();
         const o = options || {};
-        this.path = o.socketPath || SOCK; this.connect = o.connect || net.createConnection;
-        this.socket = null; this.state = 'off'; this.last = null; this.error = null;
-        this.checkOn = false; this.shown = false; this.timer = null; this.retry = null;
+        this.comfort = o.comfort || new Comfort(o);
+        this.settings = (ctx && ctx.settings) || memorySettings();
+        this.m1 = new IgnitionM1(this.comfort, this.settings, { now: o.now });
+        this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false;
+        this.comfort.on('state', () => this.emit('change'));
+        this.comfort.on('change', () => this.emit('change'));
     }
-    /** wanted: the screen shown or the check on */
-    wanted() { return this.shown || this.checkOn; }
-    setShown(on) { this.shown = !!on; this.sync(); }
-    setCheck(on) {
-        this.checkOn = !!on;
-        if (!this.checkOn) this.write({ t: 'cmd', check: false });
-        this.sync(); this.ask(); this.emit('change');
+    start() { this.poll(); return this; }
+    schedule() {
+        if (this.closed) return;
+        clearTimeout(this.timer);
+        const ms = this.comfort.missing() ? MISSING_MS : this.m1.active() ? ACTIVE_MS : IDLE_MS;
+        this.timer = setTimeout(() => this.poll(), ms);
+        if (this.timer.unref) this.timer.unref();
     }
-    sync() {
-        if (this.wanted()) {
-            if (!this.socket && !this.retry) this.open();
-            if (!this.timer && this.checkOn) this.timer = setInterval(() => this.ask(), ASK_MS);
-            if (this.timer && !this.checkOn) { clearInterval(this.timer); this.timer = null; }
-        } else this.close();
+    poll() {
+        if (this.closed || this.polling) return;
+        this.polling = true;
+        const before = this.m1.status + this.m1.note;
+        this.comfort.refresh().then(() => this.m1.tick(), () => {})
+            .then(() => { this.polling = false; if (this.m1.status + this.m1.note !== before) this.emit('change'); this.schedule(); });
     }
-    ask() { if (this.checkOn) this.write({ t: 'cmd', check: true }); }
-    write(m) { if (this.socket && this.state === 'connected') try { this.socket.write(JSON.stringify(m) + '\n'); } catch (e) {} }
-    open() {
-        let s;
-        this.state = 'connecting';
-        try { s = this.connect(this.path); } catch (e) { return this.lost(e); }
-        this.socket = s; let buf = '';
-        s.setEncoding && s.setEncoding('utf8');
-        s.on('connect', () => { if (this.socket !== s) return; this.state = 'connected'; this.error = null; this.ask(); this.emit('change'); });
-        s.on('data', (d) => {
-            buf += d; if (buf.length > MAX_LINE) buf = '';
-            let i;
-            while ((i = buf.indexOf('\n')) >= 0) {
-                const l = buf.slice(0, i); buf = buf.slice(i + 1);
-                let m = null; try { m = JSON.parse(l); } catch (e) { continue; }
-                if (m && m.t === 'seats') { this.last = m; this.emit('change'); }
-            }
-        });
-        s.on('error', (e) => { this.error = String(e.code || e.message); });
-        s.on('close', () => { if (this.socket === s) this.lost(); });
+    /** the driver seat's present position -> Comfort's exit position, and Comfort's Easy Access on */
+    saveExit() {
+        if (this.saving) return Promise.resolve();
+        this.saving = true; this.say('저장 중…');
+        return this.comfort.refresh().then((s) => {
+            if (!s.parked) throw new Error('정차 상태에서만 저장할 수 있습니다');
+            if (s.busy) throw new Error('시트가 움직이는 중입니다');
+            if (!Object.keys(s.pos).length) throw new Error('운전석 위치를 알 수 없습니다');
+            return this.comfort.send({ op: 'exit', seat: 'driver', save: true })
+                .then(() => (s.easyExit ? null : this.comfort.send({ op: 'set', settings: { easyExit: true } })))
+                .then(() => this.comfort.refresh());
+        }).then((s) => {
+            this.say(s && s.exitSaved ? '하차 위치를 저장했습니다' : '저장을 보냈습니다. 하차 위치가 아직 보이지 않습니다');
+        }, (e) => this.say('저장 안 됨: ' + (this.comfort.missing() ? 'Comfort가 없습니다' : e.message)))
+            .then(() => { this.saving = false; this.emit('change'); });
     }
-    lost(e) {
-        if (e) this.error = String(e.code || e.message);
-        this.socket = null; this.last = null; this.state = this.error === 'ENOENT' || this.error === 'ECONNREFUSED' ? 'missing' : 'off';
-        this.emit('change');
-        if (this.wanted() && !this.retry) this.retry = setTimeout(() => { this.retry = null; if (this.wanted() && !this.socket) this.open(); }, RETRY_MS);
-    }
-    close() {
-        if (this.timer) { clearInterval(this.timer); this.timer = null; }
-        if (this.retry) { clearTimeout(this.retry); this.retry = null; }
-        const s = this.socket; this.socket = null; this.state = 'off'; this.last = null;
-        if (s) try { s.destroy(); } catch (e) {}
-    }
-    /** what the screen shows */
+    toggleM1() { this.m1.toggle(); this.emit('change'); }
+    say(m) { this.message = m; this.emit('change'); }
     status() {
-        const m = this.last;
-        return { state: this.state, error: this.error, checkOn: this.checkOn, version: m ? m.v : null,
-            check: m ? m.check : null, page: m ? m.page : null, saved: !!(m && m.saved) };
+        const c = this.comfort;
+        return { comfort: c.connected() ? 'connected' : c.missing() ? 'missing' : 'off', state: c.state, m1On: this.m1.enabled(),
+            m1: this.m1.status, m1Note: this.m1.note, message: this.message, saving: this.saving };
     }
+    close() { this.closed = true; clearTimeout(this.timer); this.m1.cancel('앱 종료'); this.comfort.close(); }
 }
+function memorySettings() { const v = {}; return { get: (k) => v[k], set: (k, x) => { v[k] = x; } }; }
 
 function start(ctx, options) {
-    const helper = new Helper(options);
-    if (ctx && ctx.app && ctx.app.on) ctx.app.on('shutdown', () => { helper.checkOn = false; helper.close(); });
-    return { helper, close: () => helper.close() };
+    const seats = new Seats(ctx, options).start();
+    if (ctx && ctx.app && ctx.app.on) ctx.app.on('shutdown', () => seats.close());
+    return { seats, close: () => seats.close() };
 }
-module.exports = { start, Helper, SOCK };
+module.exports = { start, Seats };

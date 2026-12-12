@@ -282,3 +282,19 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - 있으면: 그 메서드를 부르는 쓰기 기능(도우미 0.2.0)을 사용자 확인 뒤, 사람이 타지 않은 상태에서 짧게 시험합니다.
   - 없으면: SOME/IP로는 안 되므로 다른 길을 사용자와 정합니다.
 - 테스트: `node tests/seats/seats-helper.test.js`, `node tests/seats/seats-app.test.js`(dev-test.sh에는 들어 있지 않음)
+
+### 7.1 0.9.0: Comfort를 그대로 쓰기로 바꿈 (2026-12-12)
+
+- **seats.txt 결과**(차, 2026-12-12): 운전석을 움직이는 SOME/IP 메서드는 목록에 있지만(`SeatTargetAdjustment` 0x5013 `setTargetPosition`,
+  `SeatCommandProxyCtrl` 0xf90a `startSeatOperation`, `SeatFunction` 0xb547 `controlSeatMemory`) 기록하는 동안 셋 다 **제공 안 됨**(`av … 0`)이었습니다.
+  - 값 후보: 운전석 문 = 0x5530 0x8001 3번째 바이트(00/01), 시동 = `Lifecycle.powerStateDetailed`(0xb015 0x8008) 64 꺼짐 / 63 켜짐,
+    시트 앞뒤 = 0xb512 0x800a 2번째 바이트, M1 동작 중 = 0xb512 0x8017 10번째 바이트.
+- **Comfort 코드를 보고 따라 만들면 안 됩니다.** IterioDev/car-apps는 PolyForm Strict 1.0.0("change them or make new works based on them" 금지)입니다.
+  - 사용자 결정: Comfort를 **고치지 않고 IterioDev 소스에서 그대로 설치해 쓰고**, 앱은 Comfort 소켓에 명령만 보냅니다(예전 0.7.x와 같은 방식).
+  - 앱 안에 Comfort 코드가 없어야 합니다. 참고한 것은 Comfort 소스 머리말에 공개된 소켓 명령 형식뿐입니다.
+- **0.9.0 구조**: `comfort.js`(소켓, 허용 명령 4개: get, exit 저장, easyExit 켜기, 운전석 M1 호출), `m1.js`(시동 M1), `seats.js`(백그라운드 2초 폴링), `screen.js`.
+  - Store `requires`: `iteriodev-comfort` 0.6.1, `mgu-deploy`. `seats-helper` 항목은 제거용으로 Store에 남겨 둡니다(앱은 쓰지 않음).
+  - 시동 M1: 정차 중 꺼짐을 본 뒤(`m1OffSeen` 설정) 다음 켜짐에서 8초 + Comfort 3초 대기 → 이미 M1이면 안 보냄, 80 카운트 넘게 모자라면 2초 뒤 한 번 더.
+  - Comfort의 Easy Access 복귀(문 닫고 시동)와 겹치면 그 작업이 끝나기를 기다립니다.
+- **다음 할 일**: 차에서 확인 — 저장 버튼, 문 열기 → 하차 위치, 시동 → (Comfort 복귀) → M1. 메모리·CPU는 아직 재 보지 않았습니다.
+- 테스트: `node tests/seats/seats-app.test.js`(가짜 Comfort 소켓)
