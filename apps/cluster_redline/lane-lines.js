@@ -283,9 +283,13 @@ class LaneOverlay {
         const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
         v = Object.assign({}, v, { surface, turn: tn, cars: cfg.hudLaneCars === 'white' ? 'white' : 'grey' });
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;
-        const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir] : null;
+        const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir, v.alert.label] : null;
         const sd = v.wide ? [(v.others || []).map((o) => [Math.round(o.x), o.y > 0 ? 1 : -1, o.type]), v.blind ? [v.blind.left, v.blind.right] : null] : null;   // (1.4.46) the side lanes, to the metre
-        const key = JSON.stringify([v.left, v.right, v.levels, v.width, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars]);
+        // (1.5.107, the user: probe-4, the lane picture 4 % of a core while driving) the key holds only what draw() uses: a
+        // line's kind and colour (it is drawn at a fixed place), not its centimetres, angle and the lane's width, which
+        // redrew and sent the same picture each time the camera moved a line by 5 cm
+        const side = (s) => (s ? [s.type, s.color] : null);
+        const key = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars]);
         if (l.key !== key) { const im = draw(v, r.w, r.h, l), px = l.px && l.px.length === r.w * r.h * 4 ? l.px.fill(0) : (l.px = Buffer.alloc(r.w * r.h * 4));   // (1.5.11) reused
             for (let y = 0; y < Math.min(r.h, im.h); y++) Buffer.from(im.d.buffer, im.d.byteOffset + y * im.w * 4, Math.min(r.w, im.w) * 4).copy(px, y * r.w * 4);
             this.client.pixels(l.ref, null, px); l.key = key; }
