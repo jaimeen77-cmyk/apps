@@ -309,3 +309,13 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - **0.11.0**(사용자: "문열면 하차 위치가 아니라 시동끄면 하차위치", "MSA 일때도 뒤로 가지는 않나"): `offexit.js`. Comfort의 carOn이 켜짐→꺼짐이고 2초 뒤에도 꺼짐·정차이면 `exit {seat:'driver', save:false}`를 한 번 보냅니다.
   - carOn은 Comfort의 VehicleCondition(테스트·주행 준비·주행) 값이라 MSA로 엔진만 멈추면 켜짐으로 남는다고 봅니다(0.7과 같은 값). 차에서 확인하지 않음.
   - 켜짐/꺼짐은 앱의 스위치(`drivers.json`의 `offExit`, 기본 켜짐). Comfort의 문 열림 Easy Access는 처음 연결 때 한 번 끕니다(`doorOff`).
+
+## 8. 시동 끔 값 확인 (HUD Redline 1.5.110, 도우미 0.14.13, 2026-12-12)
+
+- 사용자: "comfort caron 은 hud redline 의 시동끔에 써도 되지않나". 지금 작별 인사는 rpm < 100 + 2초 안에 P, 10분 안 재시동은 MSA로 봅니다.
+- 값 확인: 기본설정 → QR 로그 수집 → **시동 끔 값 기록 켜짐**(`powerCheck`, 시동을 꺼도 켜진 채 유지). 도우미가 `power.log`에 바뀐 순간마다 한 줄씩 씁니다(`power-log.js`).
+  - 차: Lifecycle `powerStateDetailed`(시트 0.8 seats.txt: 63 켜짐, 64 꺼짐)·`powerStateDetailedExternal`, VehicleCondition(0x1531)의 알림 필드 전부(원래 hex).
+  - Comfort: `carOn`·`parked`(소켓에 `{op:'get'}` 한 번만 보냄, Comfort 코드 없음).
+  - 앱(`power-check.js`): 엔진 run/stop/none, 기어, HUD·계기판 있음, 인사 마지막.
+  - 앱이 마지막으로 요청한 뒤 2분 더 기록합니다(앱과 HUD가 먼저 꺼질 수 있음).
+- 다음: 사용자가 MSA 정지와 진짜 시동 끄기를 한 power.log를 받으면 carOn이 MSA에서 켜짐으로 남는지, HUD가 꺼지기 전에 꺼짐이 오는지 보고 작별 인사 판단(`driver-greeting.js`)을 바꿀지 정합니다. 시트 0.11.0의 MSA 가정도 이걸로 확인합니다.
