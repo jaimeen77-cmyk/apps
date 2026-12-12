@@ -17,7 +17,7 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 
 ### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.5.109 · iDrive 7·8 · English/Korean
 
-![Cluster Redline](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
+
 
 | HUD, every feature on | AR navigation |
 |---|---|
@@ -27,6 +27,7 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 |---|---|
 | ![HUD animation (the animated car)](screenshots/cluster_redline/manual/car-animation-hud-en.gif) | ![HUD animation (your own GIF)](screenshots/cluster_redline/manual/face-hud-animation-gif-en.jpg) |
 
+![Cluster Redline](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
 Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil temperature…) on the instrument cluster and the HUD. 19 designs on the cluster and 18 on the HUD (Calm clock, G-G trail and Compass among them), an Animation layout (the owner's M3 or your own GIFs), a screen per drive-mode group, following the BC button, HUD navigation with 3D or neon icons, vehicle alerts, the lead-car headway with a departure alert, lane lines, scene recording, settings per driver and favourites.
 **Tested in a real car.**
 Its tested on My car and others.(g20,g30,g11 etc)
