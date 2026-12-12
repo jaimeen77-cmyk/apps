@@ -778,7 +778,7 @@ function start(ctx) {
                 const lvl = (sd) => !bs || !bs[sd] ? 0 : bs[sd] === 2 || dir === sd || dir === 'both' ? 2 : 1;
                 const others = cam && Array.isArray(cam.objects) ? cam.objects.filter((o) => o && [2, 3, 4, 5, 6].indexOf(o.type) >= 0 && o.x > 2 && o.x < 40 && Math.abs(o.y) >= 1.6 && Math.abs(o.y) <= 5.5).slice(0, 8).map((o) => ({ x: o.x, y: o.y, type: o.type })) : [];
                 return { wide: true, others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
-            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn);
+            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
             fp('lane picture');
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the

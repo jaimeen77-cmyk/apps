@@ -2,13 +2,23 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.109
+
+- **The lane picture redrawn at most twice a second for places** (the user; probe-5 of 2026-12-12: the lane picture
+  still 4-7.5 % of a core while driving, also with no HUD repaint: the car ahead's gap by 0.5 m and the cars beside by
+  the metre redrew it 4-5 times a second). The car ahead's gap and closing speed, the cars beside and a road alert's
+  place wait up to 0.5 s, then the newest is drawn. Drawn at once as before: a line's kind or colour, the lane
+  warnings, a car ahead or beside appearing or leaving, the car ahead's level (near / too near), the blind spot, a
+  road alert, the turn signal. The layout editor's preview is not held.
+- Tests: `aux-lane-repaint`, `lane-turn`.
+
 ## HUD Redline 1.5.108
 
 - **The auxiliary values' numbers 4 times a second** (the user, after 1.5.107: limit the updates to 4 a second). A
   shown value (boost, torque, G, ...) that changed less than 250 ms ago is held and the newest value shows at the first
   frame after, so these two parts are repainted at most 4 times a second while driving (were up to 12). The first
   change after a quiet spell, and another choice of items or mode, show at once. The bars move in the same steps.
-- Tests: `aux-lane-repaint`.
+- Tests: `aux-lane-repaint`, `redline-1-2-39`.
 
 ## HUD Redline 1.5.107
 
