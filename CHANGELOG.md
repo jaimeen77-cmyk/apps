@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.9.1 (Comfort's way back stopped: straight to M1)
+
+- The user: Comfort's own Easy Access way back (door shut with the car on: back to the place before the door opened)
+  is not wanted; ignition on goes straight to M1. With **Ignition on: M1** on, a way back for the driver that starts
+  within 60 s of the power-on is stopped with Comfort's `{op:'stop'}` and M1 is called instead (8 s after power-on,
+  3 s of Comfort idle), also when it starts after M1 was done (the door shut late). At most 3 stops per power cycle;
+  the passenger's way back is never stopped (Comfort's stop halts every seat move, so it is sent only then); with the
+  option off Comfort's way back runs as before. The app polls every 1 s during that minute.
+- Test: the fake Comfort runs a way back; stopped and M1 called, also late; the passenger's and the option-off case left alone.
+
 ## Seats Easy Access 0.9.0 (Comfort as it is: save the exit position, ignition on → M1)
 
 - The seat check of 0.8.0 found the car's own seat-moving methods (`SeatTargetAdjustment`, `SeatCommandProxyCtrl`,

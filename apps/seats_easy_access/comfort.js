@@ -6,7 +6,8 @@
 //   exit {seat:'driver', save:true}      the driver seat's present position becomes the exit position
 //   set  {settings:{easyExit:true}}      Comfort's own Easy Access on (door open: out, then back)
 //   memory {seat:'driver', slot:0, save:false}   M1 recall
-// Nothing else is accepted (no jog, no stop, no passenger moves).
+//   stop                                 (0.9.1) only to halt Comfort's own way back for the driver (m1.js)
+// Nothing else is accepted (no jog, no passenger moves).
 const EventEmitter = require('events');
 const net = require('net');
 const SOCKET = '/run/iteriodev-comfort/ctl.sock';
@@ -47,7 +48,7 @@ function stateOf(m) {
 function allowed(m) {
     if (!m || typeof m !== 'object') return false;
     const keys = Object.keys(m).length;
-    if (m.op === 'get') return keys === 1;
+    if (m.op === 'get' || m.op === 'stop') return keys === 1;
     if (m.op === 'exit') return m.seat === 'driver' && m.save === true && keys === 3;
     if (m.op === 'memory') return m.seat === 'driver' && m.slot === 0 && m.save === false && keys === 4;
     if (m.op === 'set') return keys === 2 && m.settings && m.settings.easyExit === true && Object.keys(m.settings).length === 1;

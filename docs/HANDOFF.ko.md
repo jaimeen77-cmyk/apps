@@ -298,3 +298,5 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - Comfort의 Easy Access 복귀(문 닫고 시동)와 겹치면 그 작업이 끝나기를 기다립니다.
 - **다음 할 일**: 차에서 확인 — 저장 버튼, 문 열기 → 하차 위치, 시동 → (Comfort 복귀) → M1. 메모리·CPU는 아직 재 보지 않았습니다.
 - 테스트: `node tests/seats/seats-app.test.js`(가짜 Comfort 소켓)
+- **0.9.1**(사용자: "되돌리기 멈추고 바로 M1"): 시동 M1이 켜져 있으면 시동 뒤 60초 안에 시작한 Comfort의 운전석 되돌리기(job `back`, jobSeat `driver`)에 `{op:'stop'}`을 보내고 M1을 부릅니다.
+  M1을 마친 뒤 시작해도 같습니다. 한 시동에 최대 3번. 조수석 되돌리기와 옵션 꺼짐일 때는 건드리지 않습니다. Comfort의 job 이름 `back`은 차에서 아직 확인하지 않았습니다(0.7.x 코드 주석 기준).
