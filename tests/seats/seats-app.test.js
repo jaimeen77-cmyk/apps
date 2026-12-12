@@ -1,7 +1,7 @@
 'use strict';
-// Seats 0.9.2 (the user: use Comfort as it is; the app only saves the exit position and calls M1 on ignition):
-// built as the Store builds it (the prepared UI template, no SDK), run on the package's own kit against a fake
-// Comfort socket that answers like Comfort's JSON-lines protocol and records what the app sends.
+// Seats 0.11.0 (the user: Comfort as it is; per driver "driver A: ignition on -> M1, driver B: -> M2"; ignition off: exit): built as the
+// Store builds it (the prepared UI template, no SDK), run on the package's own kit against a fake Comfort socket (its
+// JSON-lines protocol; it records what the app sends) and a fake BMW profile (SessionManager / UserAccount).
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), net = require('net'), EventEmitter = require('events');
 const repo = path.join(__dirname, '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seats-app-'));
@@ -18,15 +18,16 @@ cp.execFileSync('node', [path.join(repo, entry.build.node)].concat(args, ['--out
 const tgz = path.join(out, fs.readdirSync(out)[0]), x = path.join(tmp, 'x'); fs.mkdirSync(x); cp.execFileSync('tar', ['-xzf', tgz, '-C', x]);
 const js = path.join(x, 'package/javascript');
 assert(fs.readFileSync(path.join(js, 'app.js')).equals(fs.readFileSync(path.join(repo, 'apps/seats_easy_access/main.js'))));
-['comfort.js', 'm1.js', 'seats.js', 'screen.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
-assert(!/seats-helper|seats\.sock/.test(fs.readFileSync(path.join(js, 'seats.js'), 'utf8')), 'no seats-helper');
+['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
+const manifest = fs.readFileSync(path.join(x, 'package/manifest.json'), 'utf8');
+assert(/personalization\.SessionManager/.test(manifest) && /personalization\.UserAccount/.test(manifest), 'the package may read the BMW profile');
 
 // --- a fake Comfort
 const SOCK = path.join(tmp, 'ctl.sock'), sent = [];
-const car = { carOn: false, parked: true, easyExit: false, exit: false, pos: { SLV: 1000, SHV: 500 }, m1: { SLV: 3000, SHV: 520 }, job: null, moveTo: null };
+const car = { carOn: false, parked: true, easyExit: true, exit: false, pos: { SLV: 1000, SHV: 500 }, mem: [null, null], job: null, jobSeat: null };
 function stateLine() {
     return JSON.stringify({ state: { carOn: car.carOn, parked: car.parked, settings: { easyExit: car.easyExit },
-        seats: { axes: { driver: ['SLV', 'SHV'], passenger: [] }, pos: { driver: car.pos, passenger: {} }, memories: { driver: [car.m1, null, null], passenger: [] },
+        seats: { axes: { driver: ['SLV', 'SHV'], passenger: [] }, pos: { driver: car.pos, passenger: {} }, memories: { driver: [car.mem[0], car.mem[1], null], passenger: [] },
             exit: { driver: car.exit, passenger: false }, moving: null, job: car.job, jobSeat: car.job ? car.jobSeat || 'driver' : null } } }) + '\n';
 }
 let shortBy = 0;
@@ -38,88 +39,131 @@ const server = net.createServer((c) => {
             const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1);
             if (m.op !== 'get') sent.push(m);
             if (m.op === 'exit' && m.save) car.exit = true;
+            else if (m.op === 'exit') { car.job = 'exit'; car.jobSeat = 'driver'; setTimeout(() => { car.job = null; }, 300); }
             if (m.op === 'set') car.easyExit = m.settings.easyExit;
             if (m.op === 'stop') { car.job = null; car.jobSeat = null; }
-            if (m.op === 'memory' && m.save) { car.m1 = Object.assign({}, car.pos); c.write(stateLine()); continue; }
-            if (m.op === 'memory') { car.job = 'memory'; setTimeout(() => { car.job = null; car.pos = { SLV: car.m1.SLV - shortBy, SHV: car.m1.SHV }; shortBy = 0; }, 300); }
+            if (m.op === 'memory' && m.save) car.mem[m.slot] = Object.assign({}, car.pos);
+            else if (m.op === 'memory') { car.job = 'memory'; car.jobSeat = 'driver'; const t = car.mem[m.slot]; setTimeout(() => { car.job = null; car.pos = { SLV: t.SLV - shortBy, SHV: t.SHV }; shortBy = 0; }, 300); }
             c.write(stateLine());
         }
     });
 });
-// a clock the M1 logic runs on (the poll timer is real, the waits are moved forward)
+// --- a fake BMW profile: SessionManager.currentUserAccountReference, UserAccount.name
+let ref = 'acct-A'; const NAMES = { 'acct-A': '서울II잼', 'acct-B': '운전자 B' };
+const signals = { hasNative: () => true, proxy: (iface, inst) => Promise.resolve({ shutdown() {},
+    getValue: (f) => Promise.resolve(iface.endsWith('SessionManager') ? { value: ref } : f === 'name' ? NAMES[inst] || '' : '') }) };
+// a clock the ignition logic runs on (the poll timer is real, the waits are moved forward)
 let offset = 0; const now = () => Date.now() + offset;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ms, what) { const end = Date.now() + (ms || 5000); while (!fn()) { if (Date.now() > end) throw new Error('timeout: ' + what); await wait(50); } }
+const ops = (from) => sent.slice(from).map((m) => m.op + (m.slot !== undefined ? m.slot : '') + (m.save ? '+' : ''));
 
 server.listen(SOCK, async () => {
     try {
         const record = require(path.join(js, 'kit/record')), themes = require(path.join(js, 'kit/themes'));
         const Seats = require(path.join(js, 'seats')), store = {};
         const settings = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
-        const bg = Seats.start({ app: new EventEmitter(), settings }, { socketPath: SOCK, now });
-        let last = null; const hidden = [];
+        const dataDir = path.join(tmp, 'data'); fs.mkdirSync(dataDir);
+        const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now });
+        let last = null, visible = true; const hidden = [];
         const ctx = { app: new EventEmitter(), background: bg, settings, theme: () => themes.theme('dark'), log: { error(e) { throw e; } },
             canvas: (w, h) => new record.Recorder(w, h), hideButton: (id) => hidden.push(id), onLayout() {},
-            ui: { isVisible: () => true, image: (n, cv) => { last = cv; }, onVisible() {} } };
+            ui: { isVisible: () => visible, image: (n, cv) => { last = cv; }, onVisible() {} } };
         const scr = await require(path.join(js, 'screen')).start(ctx, { language: 'ko' });
         assert(hidden.includes('BTN_M1') && hidden.includes('BTN_STOP'), 'the old bar buttons hidden');
         await until(() => bg.seats.status().comfort === 'connected' && bg.seats.status().state, 3000, 'connected');
-        const tap = (key) => { const t = last.targets.find((q) => q.key === key); assert(t, key); t.run(); };
-        await scr.render(true);
-        // 1. the exit position: saved, Comfort's Easy Access switched on
-        tap('save-exit'); await until(() => !bg.seats.saving && /저장했습니다/.test(bg.seats.message), 3000, 'saved');
-        assert.deepStrictEqual(sent.slice(0, 2), [{ op: 'exit', seat: 'driver', save: true }, { op: 'set', settings: { easyExit: true } }]);
-        // not while driving
-        car.parked = false; tap('save-exit'); await until(() => !bg.seats.saving && /안 됨/.test(bg.seats.message), 3000, 'refused'); car.parked = true;
-        assert.strictEqual(sent.length, 2, 'nothing sent while moving');
-        // 2. ignition M1: off by default -> nothing
-        assert.strictEqual(bg.seats.m1.enabled(), false);
-        tap('ignition-m1'); assert.strictEqual(bg.seats.m1.enabled(), true);
-        await wait(2500); assert.strictEqual(store.m1OffSeen, true, 'off seen while parked');
-        car.carOn = true; await until(() => bg.seats.m1.status === 'waiting', 3000, 'power-on seen');
-        await wait(2500); assert.strictEqual(sent.length, 2, 'nothing before 8 s');
-        offset += 9000; await until(() => sent.length === 3, 5000, 'M1 sent');
-        assert.deepStrictEqual(sent[2], { op: 'memory', seat: 'driver', slot: 0, save: false });
-        await until(() => bg.seats.m1.status === 'arrived', 5000, 'arrived');
-        // again on: once per power cycle only
-        await wait(2500); assert.strictEqual(sent.length, 3, 'one recall per power cycle');
-        // next cycle: short the first time -> one retry, never a third
-        car.carOn = false; await wait(2500); car.pos = { SLV: 0, SHV: 520 }; car.carOn = true; shortBy = 300;
-        await until(() => bg.seats.m1.status === 'waiting', 3000, 'second power-on'); offset += 9000;
-        await until(() => sent.length === 5, 8000, 'retry sent'); await until(() => bg.seats.m1.status === 'arrived', 5000, 'arrived after retry');
-        // a cycle where the seat already is at M1 (Comfort's own way back took it there): nothing sent
-        car.carOn = false; await wait(2500); car.carOn = true;
-        await until(() => bg.seats.m1.status === 'waiting', 3000, 'third power-on'); offset += 9000;
-        await until(() => bg.seats.m1.status === 'already', 5000, 'already there'); assert.strictEqual(sent.length, 5);
-        // 0.9.1: Comfort's own way back (door shut, car on) is stopped and M1 called instead
-        car.carOn = false; await wait(2500); car.pos = { SLV: 1500, SHV: 500 }; car.carOn = true; car.job = 'back';
-        await until(() => sent.length === 6, 4000, 'way back stopped'); assert.deepStrictEqual(sent[5], { op: 'stop' });
-        assert.strictEqual(sent.filter((m) => m.op === 'memory').length, 3, 'no M1 before 8 s');
-        offset += 9000; await until(() => sent.length === 7, 8000, 'M1 after the stop'); assert.strictEqual(sent[6].op, 'memory');
-        await until(() => bg.seats.m1.status === 'arrived', 5000, 'arrived after the stop');
-        // a way back that starts after M1 was done (the door shut late): stopped, M1 again
-        car.job = 'back'; car.pos = { SLV: 1200, SHV: 500 };
-        await until(() => sent.length === 9, 8000, 'late way back: stop and M1'); assert.deepStrictEqual(sent.slice(7).map((m) => m.op), ['stop', 'memory']);
-        await until(() => bg.seats.m1.status === 'arrived', 5000, 'arrived again');
+        await until(() => bg.seats.status().driver && bg.seats.status().driver.name === '서울II잼', 4000, 'driver A and their name');
+        const tap = async (key) => { await scr.render(true); const t = last.targets.find((q) => q.key === key); assert(t, key); t.run(); };
+        const saved = async (what) => { await until(() => !bg.seats.saving && new RegExp(what + ' 저장했습니다').test(bg.seats.message), 3000, what); };
+        // Comfort's own door-open Easy Access switched off once (ignition off moves the seat instead)
+        await until(() => car.easyExit === false, 3000, 'door-open Easy Access off');
+        assert.deepStrictEqual(sent.splice(0), [{ op: 'set', settings: { easyExit: false } }]);
+        // the saves: exit, M1, M2 (Comfort's own memories)
+        await tap('save-exit'); await saved('하차 위치를');
+        car.pos = { SLV: 3000, SHV: 520 }; await tap('save-m1'); await saved('M1을');
+        car.pos = { SLV: 2000, SHV: 480 }; await tap('save-m2'); await saved('M2를');
+        assert.deepStrictEqual(ops(0), ['exit+', 'memory0+', 'memory1+'], 'no Easy Access set with the exit save');
+        car.parked = false; await tap('save-m2'); await until(() => !bg.seats.saving && /안 됨/.test(bg.seats.message), 3000, 'refused'); car.parked = true;
+        assert.strictEqual(sent.length, 3, 'nothing saved while moving');
+        // ignition off: exit position - the app's own switch (on by default), nothing sent to Comfort
+        assert.strictEqual(bg.seats.status().offExit, true, 'on by default');
+        await tap('off-exit'); assert.strictEqual(bg.seats.status().offExit, false);
+        await tap('off-exit'); assert.strictEqual(bg.seats.status().offExit, true);
+        assert.strictEqual(sent.length, 3); assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).offExit, true);
+        // ignition on, then off while standing: the exit position after 2 s
+        car.carOn = true; await wait(2500); let n = sent.length;
+        car.carOn = false; await until(() => bg.seats.offExit.status === 'waiting', 3000, 'power-off seen');
+        await wait(1000); assert.strictEqual(sent.length, n, 'not before 2 s');
+        await until(() => sent.length === n + 1, 4000, 'exit sent'); assert.deepStrictEqual(sent[n], { op: 'exit', seat: 'driver', save: false });
+        await until(() => bg.seats.offExit.status === 'arrived', 4000, 'at the exit position');
+        await wait(2500); assert.strictEqual(sent.length, n + 1, 'once per power-off');
+        // off for less than 2 s (on again): nothing
+        car.carOn = true; await wait(2500); car.carOn = false; await until(() => bg.seats.offExit.status === 'waiting', 3000, 'off again');
+        car.carOn = true; await until(() => bg.seats.offExit.status === 'cancelled', 3000, 'on again: cancelled'); await wait(2500);
+        // off while still rolling: nothing
+        car.parked = false; car.carOn = false; await wait(4000); car.parked = true;
+        assert.strictEqual(sent.length, n + 1, 'nothing for a short off or while rolling');
+        await tap('off-exit'); assert.strictEqual(bg.seats.status().offExit, false, 'off for the ignition-on cycles below');
+        // choices: nobody chose anything -> nothing armed
+        assert.strictEqual(bg.seats.move.armed(), false);
+        await tap('choice-m1'); assert.strictEqual(bg.seats.status().driver.choice, 'm1');
+        ref = 'acct-B'; await until(() => bg.seats.status().driver && bg.seats.status().driver.name === '운전자 B', 4000, 'driver B');
+        assert.strictEqual(bg.seats.status().driver.choice, 'none', 'a new driver starts with none');
+        await tap('choice-m2'); assert.strictEqual(bg.seats.status().driver.choice, 'm2');
+        const kept = JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8'));
+        assert.deepStrictEqual(Object.keys(kept.drivers).map((id) => kept.drivers[id].choice).sort(), ['m1', 'm2']);
+        assert(!/acct-/.test(JSON.stringify(kept)), 'the profile reference kept only as a hash');
+        // hidden screen: the profile is not read (until an ignition move is prepared)
+        visible = false; bg.seats.setShown(false);
+        const cycle = async (who, pos) => {
+            car.carOn = false; await wait(2500); assert.strictEqual(store.m1OffSeen, true, 'off seen while parked');
+            ref = who; car.pos = pos; car.carOn = true;
+            await until(() => bg.seats.move.status === 'waiting', 3000, 'power-on seen');
+        };
+        // driver A: ignition on -> M1
+        n = sent.length;
+        await cycle('acct-A', { SLV: 1000, SHV: 500 });
+        await wait(2500); assert.strictEqual(sent.length, n, 'nothing before 8 s');
+        offset += 9000; await until(() => sent.length === n + 1, 8000, 'A: recall sent'); assert.deepStrictEqual(sent[n], { op: 'memory', seat: 'driver', slot: 0, save: false });
+        await until(() => bg.seats.move.status === 'arrived', 5000, 'A arrived'); assert.strictEqual(bg.seats.move.who, '서울II잼');
+        await wait(2500); assert.strictEqual(sent.length, n + 1, 'one move per power cycle');
+        // driver B: ignition on -> M2, short the first time -> one retry
+        n = sent.length; await cycle('acct-B', { SLV: 1000, SHV: 500 }); shortBy = 300;
+        offset += 9000; await until(() => sent.length === n + 2, 10000, 'B: M2 and one retry');
+        assert.deepStrictEqual(ops(n), ['memory1', 'memory1']); await until(() => bg.seats.move.status === 'arrived', 5000, 'B arrived');
+        // a guest: nothing moves
+        n = sent.length; await cycle('', { SLV: 1000, SHV: 500 }); offset += 9000; await wait(2500);
+        assert.strictEqual(bg.seats.move.status, 'waiting', 'guest: still waiting for a profile'); offset += 60000;
+        await until(() => bg.seats.move.status === 'cancelled', 5000, 'guest: given up');
+        assert.strictEqual(sent.length, n, 'guest: nothing sent');
+        // driver A again, Comfort's own way back running: stopped, M1 instead
+        n = sent.length; await cycle('acct-A', { SLV: 1500, SHV: 500 }); await wait(3000); car.job = 'back'; car.jobSeat = 'driver';
+        await until(() => sent.length === n + 1, 4000, 'way back stopped'); assert.deepStrictEqual(sent[n], { op: 'stop' });
+        offset += 9000; await until(() => sent.length === n + 2, 8000, 'M1 after the stop'); assert.deepStrictEqual(ops(n + 1), ['memory0']);
+        await until(() => bg.seats.move.status === 'arrived', 5000, 'arrived after the stop');
         // the passenger's way back is never stopped
-        car.job = 'back'; car.jobSeat = 'passenger'; await wait(2500); assert.strictEqual(sent.length, 9, 'passenger left alone'); car.job = null; car.jobSeat = null;
-        // ignition M1 off: Comfort's way back left alone
-        tap('ignition-m1'); car.carOn = false; await wait(2500); car.carOn = true; car.job = 'back'; await wait(2500);
-        assert.strictEqual(sent.length, 9, 'option off: nothing stopped'); car.job = null;
-        // 0.9.2: M1 is Comfort's own, saved from the app
-        car.pos = { SLV: 2222, SHV: 480 }; const n0 = sent.length; tap('save-m1');
-        await until(() => !bg.seats.saving && /M1을 저장했습니다/.test(bg.seats.message), 3000, 'M1 saved');
-        assert.deepStrictEqual(sent[n0], { op: 'memory', seat: 'driver', slot: 0, save: true }); assert.deepStrictEqual(car.m1, { SLV: 2222, SHV: 480 });
-        car.parked = false; tap('save-m1'); await until(() => !bg.seats.saving && /안 됨/.test(bg.seats.message), 3000, 'M1 save refused'); car.parked = true;
-        assert.strictEqual(sent.length, n0 + 1, 'no M1 save while moving');
+        car.job = 'back'; car.jobSeat = 'passenger'; await wait(2500); assert.strictEqual(sent.length, n + 2, 'passenger left alone'); car.job = null; car.jobSeat = null;
+        // driver B chose none: Comfort's way back left alone, nothing sent
+        visible = true; bg.seats.setShown(true); ref = 'acct-B'; await until(() => bg.seats.status().driver && bg.seats.status().driver.name === '운전자 B', 4000, 'B shown');
+        await tap('choice-none'); visible = false; bg.seats.setShown(false);
+        n = sent.length; await cycle('acct-B', { SLV: 1500, SHV: 500 }); await wait(3000); car.job = 'back'; car.jobSeat = 'driver'; await wait(2500);
+        assert.strictEqual(sent.length, n, 'none: way back left alone'); car.job = null; car.jobSeat = null;
+        offset += 9000; await until(() => bg.seats.move.status === 'skipped', 5000, 'skipped'); assert.strictEqual(sent.length, n);
         // only the allowed commands ever left the app
         assert(sent.every((m) => ['exit', 'set', 'memory', 'stop'].indexOf(m.op) >= 0));
-        await scr.render(true);
+        assert(!sent.some((m) => m.op === 'exit' && !m.save && sent.indexOf(m) > n), 'switched off: no exit on ignition off');
+        visible = true; await scr.render(true);
+        scr.close(); bg.close();
+        // 0.9.2's one switch on: the first driver recognised gets M1
+        const d2 = path.join(tmp, 'data2'); fs.mkdirSync(d2); ref = 'acct-A';
+        const st2 = { ignitionM1: true }, mig = Seats.start({ app: new EventEmitter(), settings: { get: (k) => st2[k], set: (k, v) => { st2[k] = v; } }, signals, dataDir: d2 }, { socketPath: SOCK, now });
+        assert.strictEqual(mig.seats.move.armed(), true, 'armed before the driver is known'); mig.seats.setShown(true);
+        await until(() => mig.seats.status().driver && mig.seats.status().driver.choice === 'm1', 4000, 'migrated to the first driver'); mig.close();
         // no Comfort: said so
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
-        scr.close(); bg.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.9.2: the Store package saves the exit position and saves M1 (kept by Comfort) and calls it once per ignition through Comfort (8 s, one retry, none when already there; the driver way back stopped for M1)');
+        server.close(); fs.rmSync(tmp, { recursive: true, force: true });
+        console.log('PASS: Seats 0.11.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (2 s, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped; guest and none left alone)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

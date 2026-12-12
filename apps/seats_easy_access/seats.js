@@ -1,13 +1,17 @@
 'use strict';
-// Seats 0.9.0 (the user: use Comfort as it is; the app does two things only):
-//   1. "Save exit position": the driver moves the seat with the car's own switches, presses it, and Comfort keeps
-//      that position as the exit position (and its Easy Access is switched on: door open, out; then back).
-//   2. Ignition on: the driver's M1 (m1.js).
-// Runs in the background from app start. Light: one Comfort status every 2 s (every 1 s while an M1 recall is
-// being prepared or checked); with no Comfort socket only a connect try every 5 s.
+// Seats 0.11.0 (the user: use Comfort as it is; per driver: "driver A: ignition on -> M1, driver B: -> M2"):
+//   - save the exit position, M1 and M2 (Comfort's own memories: not the car's memory buttons);
+//   - ignition off: the exit position (offexit.js), switched on / off in the app (0.11.0, the user: "ignition off, not
+//     door open", as Seats 0.7); Comfort's own door-open Easy Access is switched off once (doorOff in drivers.json);
+//   - ignition on: the memory the driver (BMW profile, drivers.js) chose: M1, M2 or none (m1.js).
+// Runs in the background from app start. Light: one Comfort status every 2 s (every 1 s while an ignition move is
+// being prepared or checked); with no Comfort socket only a connect try every 5 s. The driver's profile is read only
+// while the screen is shown or an ignition move is prepared.
 const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
-const { IgnitionM1 } = require('./m1');
+const { IgnitionMove } = require('./m1');
+const { Drivers } = require('./drivers');
+const { OffExit } = require('./offexit');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -16,64 +20,91 @@ class Seats extends EventEmitter {
         const o = options || {};
         this.comfort = o.comfort || new Comfort(o);
         this.settings = (ctx && ctx.settings) || memorySettings();
-        this.m1 = new IgnitionM1(this.comfort, this.settings, { now: o.now });
-        this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false;
-        this.comfort.on('state', () => this.emit('change'));
+        this.drivers = o.drivers || new Drivers(ctx && ctx.signals, ctx && ctx.dataDir, { now: o.now, onChange: () => this.emit('change') });
+        this.drivers.migrateFrom(this.settings.get('ignitionM1') === true);   // 0.9.2's one switch
+        this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });
+        this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now });
+        this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
+        this.comfort.on('state', (st) => { this.doorOff(st); this.emit('change'); });
         this.comfort.on('change', () => this.emit('change'));
     }
+    /** Comfort's own door-open Easy Access off, once (the exit position comes with ignition off instead) */
+    doorOff(st) {
+        if (this.drivers.doorOff() || this.doorOffSending) return;
+        if (!st.easyExit) return this.drivers.markDoorOff();
+        this.doorOffSending = true;
+        this.comfort.send({ op: 'set', settings: { easyExit: false } }).then(() => this.drivers.markDoorOff(), () => {})
+            .then(() => { this.doorOffSending = false; });
+    }
+    active() { return this.move.active() || this.offExit.active(); }
     start() { this.poll(); return this; }
+    setShown(on) { this.shown = !!on; if (this.shown) this.drivers.refresh(true); }
     schedule() {
         if (this.closed) return;
         clearTimeout(this.timer);
-        const ms = this.comfort.missing() ? MISSING_MS : this.m1.active() ? ACTIVE_MS : IDLE_MS;
+        const ms = this.comfort.missing() ? MISSING_MS : this.active() ? ACTIVE_MS : IDLE_MS;
         this.timer = setTimeout(() => this.poll(), ms);
         if (this.timer.unref) this.timer.unref();
     }
     poll() {
         if (this.closed || this.polling) return;
         this.polling = true;
-        const before = this.m1.status + this.m1.note;
-        this.comfort.refresh().then(() => this.m1.tick(), () => {})
-            .then(() => { this.polling = false; if (this.m1.status + this.m1.note !== before) this.emit('change'); this.schedule(); });
+        const sig = () => [this.move.status, this.move.note, this.offExit.status, this.offExit.note].join('|'), before = sig();
+        const who = this.shown || this.move.active() ? this.drivers.refresh() : Promise.resolve();
+        Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.offExit.tick()).then(() => this.move.tick()).catch(() => {})
+            .then(() => { this.polling = false; if (sig() !== before) this.emit('change'); this.schedule(); });
     }
-    /** the driver seat's present position -> Comfort's exit position, and Comfort's Easy Access on */
+    /** a save on Comfort, checked by its next status */
+    save(label, message, check) {
+        if (this.saving) return Promise.resolve();
+        this.saving = true; this.say('저장 중…');
+        return this.comfort.refresh().then((s) => {
+            if (!s.parked) throw new Error('정차 상태에서만 저장할 수 있습니다');
+            if (s.busy) throw new Error('시트가 움직이는 중입니다');
+            if (!Object.keys(s.pos).length) throw new Error('운전석 위치를 알 수 없습니다');
+            return message(s).then(() => this.comfort.refresh());
+        }).then((s) => this.say(s && check(s) ? label + josa(label, '을', '를') + ' 저장했습니다' : '저장을 보냈습니다. ' + label + josa(label, '이', '가') + ' 아직 보이지 않습니다'),
+            (e) => this.say('저장 안 됨: ' + (this.comfort.missing() ? 'Comfort가 없습니다' : e.message)))
+            .then(() => { this.saving = false; this.emit('change'); });
+    }
+    /** the driver seat's present position -> Comfort's exit position */
     saveExit() {
-        if (this.saving) return Promise.resolve();
-        this.saving = true; this.say('저장 중…');
-        return this.comfort.refresh().then((s) => {
-            if (!s.parked) throw new Error('정차 상태에서만 저장할 수 있습니다');
-            if (s.busy) throw new Error('시트가 움직이는 중입니다');
-            if (!Object.keys(s.pos).length) throw new Error('운전석 위치를 알 수 없습니다');
-            return this.comfort.send({ op: 'exit', seat: 'driver', save: true })
-                .then(() => (s.easyExit ? null : this.comfort.send({ op: 'set', settings: { easyExit: true } })))
-                .then(() => this.comfort.refresh());
-        }).then((s) => {
-            this.say(s && s.exitSaved ? '하차 위치를 저장했습니다' : '저장을 보냈습니다. 하차 위치가 아직 보이지 않습니다');
-        }, (e) => this.say('저장 안 됨: ' + (this.comfort.missing() ? 'Comfort가 없습니다' : e.message)))
-            .then(() => { this.saving = false; this.emit('change'); });
+        return this.save('하차 위치', () => this.comfort.send({ op: 'exit', seat: 'driver', save: true }), (s) => s.exitSaved);
     }
-    /** (0.9.2) the driver seat's present position -> Comfort's M1 (Comfort's own memory, not the car's M1 button) */
-    saveM1() {
-        if (this.saving) return Promise.resolve();
-        this.saving = true; this.say('저장 중…');
-        return this.comfort.refresh().then((s) => {
-            if (!s.parked) throw new Error('정차 상태에서만 저장할 수 있습니다');
-            if (s.busy) throw new Error('시트가 움직이는 중입니다');
-            if (!Object.keys(s.pos).length) throw new Error('운전석 위치를 알 수 없습니다');
-            return this.comfort.send({ op: 'memory', seat: 'driver', slot: 0, save: true }).then(() => this.comfort.refresh());
-        }).then((s) => {
-            this.say(s && s.m1 ? 'M1을 저장했습니다' : '저장을 보냈습니다. M1이 아직 보이지 않습니다');
-        }, (e) => this.say('저장 안 됨: ' + (this.comfort.missing() ? 'Comfort가 없습니다' : e.message)))
-            .then(() => { this.saving = false; this.emit('change'); });
+    /** slot 0 / 1: the driver seat's present position -> Comfort's M1 / M2 (not the car's memory buttons) */
+    saveMemory(slot) {
+        return this.save('M' + (slot + 1), () => this.comfort.send({ op: 'memory', seat: 'driver', slot, save: true }), (s) => !!s.mem[slot]);
     }
-    toggleM1() { this.m1.toggle(); this.emit('change'); }
+    saveM1() { return this.saveMemory(0); }
+    /** ignition off: the exit position, on / off (the app's own switch) */
+    toggleOffExit() {
+        const on = !this.drivers.offExit();
+        this.drivers.setOffExit(on);
+        if (!on) this.offExit.cancel('꺼짐으로 바뀜');
+        this.say('');
+    }
+    /** the current driver's choice for ignition on: 'm1' | 'm2' | 'none' */
+    choose(choice) {
+        if (!this.drivers.setChoice(choice)) return this.say('운전자(BMW 프로필)를 알 수 없습니다');
+        this.say(''); this.emit('change');
+    }
     say(m) { this.message = m; this.emit('change'); }
     status() {
-        const c = this.comfort;
-        return { comfort: c.connected() ? 'connected' : c.missing() ? 'missing' : 'off', state: c.state, m1On: this.m1.enabled(),
-            m1: this.m1.status, m1Note: this.m1.note, message: this.message, saving: this.saving };
+        const c = this.comfort, d = this.drivers;
+        return { comfort: c.connected() ? 'connected' : c.missing() ? 'missing' : 'off', state: c.state,
+            driver: d.known() ? { name: d.name(), choice: d.choice() } : null, drivers: d.list(), profiles: d.available,
+            move: this.move.status, moveNote: this.move.note, moveWho: this.move.who, moveSlot: this.move.slot,
+            offExit: d.offExit(), off: this.offExit.status, offNote: this.offExit.note,
+            message: this.message, saving: this.saving };
     }
-    close() { this.closed = true; clearTimeout(this.timer); this.m1.cancel('앱 종료'); this.comfort.close(); }
+    close() { this.closed = true; clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
+}
+/** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
+function josa(word, withFinal, without) {
+    const last = String(word).slice(-1), digits = { 0: 1, 1: 1, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 1, 8: 1, 9: 0 };
+    if (last in digits) return digits[last] ? withFinal : without;
+    const c = last.charCodeAt(0) - 0xac00;
+    return c >= 0 && c < 11172 && c % 28 ? withFinal : without;
 }
 function memorySettings() { const v = {}; return { get: (k) => v[k], set: (k, x) => { v[k] = x; } }; }
 

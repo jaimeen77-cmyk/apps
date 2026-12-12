@@ -1,0 +1,115 @@
+'use strict';
+// Seats 0.10.0 (the user: per driver, "driver A: ignition on -> M1, driver B: -> M2"): who drives, from the head unit's
+// BMW profile (personalization.SessionManager.currentUserAccountReference, as Seats 0.7 and HUD Redline's driver
+// profiles read it), and each driver's choice for ignition on: 'm1', 'm2' or 'none' (the default).
+// Read only when asked (the screen shown, an ignition move being prepared): at most every 1.5 s, one getValue.
+// A driver counts as known once the same profile was read for 2.5 s. No profile, guest: unknown (nothing moves).
+// Kept in drivers.json in the app's data folder: the profile reference only as a SHA-256, the name (UserAccount
+// name / firstName) for the screen, the choice.
+// 0.11.0: the same file keeps the app's switch "ignition off: exit position" (offExit, on by default) and whether
+// Comfort's own door-open Easy Access was switched off once (doorOff), as the app's settings keys cannot grow.
+const crypto = require('crypto'), fs = require('fs'), path = require('path');
+const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
+const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
+const READ_MS = 1500, STABLE_MS = 2500, FRESH_MS = 6000, TIMEOUT_MS = 2500, CHOICES = ['m1', 'm2', 'none'];
+
+function timed(p, ms) { return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout')), ms); Promise.resolve(p).then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); }); }); }
+function valueOf(v, keys) {
+    if (typeof v === 'string' || typeof v === 'number') return String(v).trim();
+    if (v && typeof v === 'object') for (const k of keys) { const r = valueOf(v[k], keys); if (r) return r; }
+    return '';
+}
+const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const clean = (s) => Array.from(String(s).replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 20).join('');
+
+class Drivers {
+    constructor(signals, dataDir, options) {
+        const o = options || {};
+        this.signals = signals; this.now = o.now || Date.now;
+        this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
+        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorOff: false };
+        if (this.file) try {
+            const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
+            if (d && d.drivers && typeof d.drivers === 'object') {
+                Object.keys(d.drivers).forEach((id) => {
+                    const e = d.drivers[id];
+                    if (/^[a-f0-9]{64}$/.test(id) && e && typeof e === 'object') this.data.drivers[id] = { name: typeof e.name === 'string' ? clean(e.name) : '', choice: CHOICES.indexOf(e.choice) >= 0 ? e.choice : 'none' };
+                });
+                this.data.order = (Array.isArray(d.order) ? d.order : []).filter((id) => this.data.drivers[id]);
+                this.data.migrated = d.migrated === true;
+                this.data.offExit = d.offExit !== false; this.data.doorOff = d.doorOff === true;
+            }
+        } catch (e) { /* none kept yet */ }
+        this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
+        this.id = null; this.seenAt = -Infinity; this.since = -Infinity; this.lastRead = -Infinity;
+        this.proxy = null; this.reading = null; this.closed = false; this.migrateTo = null;
+        this.onChange = o.onChange || (() => {});
+    }
+    /** Seats 0.9.2's one switch (ignition M1 on): the first driver recognised gets 'm1', once */
+    migrateFrom(on) { if (!this.data.migrated) { if (on) this.migrateTo = 'm1'; else { this.data.migrated = true; this.save(); } } }
+    offExit() { return this.data.offExit; }
+    setOffExit(on) { this.data.offExit = !!on; this.save(); this.onChange(); }
+    doorOff() { return this.data.doorOff; }
+    markDoorOff() { this.data.doorOff = true; this.save(); }
+    known() { return !!this.id && this.now() - this.seenAt <= FRESH_MS; }
+    stable() { return this.known() && this.now() - this.since >= STABLE_MS; }
+    name(id) { const e = this.data.drivers[id || this.id]; return (e && e.name) || ''; }
+    choice(id) { const e = this.data.drivers[id || this.id]; return e ? e.choice : 'none'; }
+    /** any driver who moves on ignition (or one about to be migrated) */
+    armed() { return !!this.migrateTo || Object.keys(this.data.drivers).some((id) => this.data.drivers[id].choice !== 'none'); }
+    setChoice(choice) {
+        if (!this.known() || CHOICES.indexOf(choice) < 0) return false;
+        this.data.drivers[this.id].choice = choice; this.data.migrated = true; this.migrateTo = null;
+        this.save(); this.onChange(); return true;
+    }
+    /** for the ignition move: 'wait' (not known yet), null (unknown for good or 'none'), or { slot, name } */
+    pick() {
+        if (!this.stable()) return 'wait';
+        const c = this.choice();
+        return c === 'm1' ? { slot: 0, name: this.name() } : c === 'm2' ? { slot: 1, name: this.name() } : null;
+    }
+    list() { return this.data.order.slice(-3).reverse().map((id) => ({ id, name: this.name(id), choice: this.choice(id), current: id === this.id })); }
+    save() {
+        if (!this.file) return;
+        try { const t = this.file + '.tmp'; fs.writeFileSync(t, JSON.stringify(this.data), { mode: 0o600 }); fs.renameSync(t, this.file); } catch (e) { /* kept in memory */ }
+    }
+    refresh(force) {
+        if (!this.available || this.closed) return Promise.resolve();
+        if (this.reading) return this.reading;
+        if (!force && this.now() - this.lastRead < READ_MS) return Promise.resolve();
+        this.lastRead = this.now();
+        this.reading = this.read().then(() => { this.reading = null; }, () => { this.reading = null; });
+        return this.reading;
+    }
+    read() {
+        const got = this.proxy ? Promise.resolve(this.proxy) : timed(this.signals.proxy(SESSION, SESSION), TIMEOUT_MS).then((p) => { this.proxy = p; return p; });
+        return got.then((p) => timed(p.getValue(REFERENCE, 1600), TIMEOUT_MS)).then((raw) => valueOf(raw, [REFERENCE, 'value', 'id', 'reference']), () => undefined)
+            .then((ref) => {
+                if (this.closed || ref === undefined) return;   // a failed read changes nothing
+                const id = ref && !/^(guest|anonymous|unknown|none|null|undefined)$/i.test(ref) ? hash(ref) : null;
+                const now = this.now();
+                if (!id) { if (this.id) { this.id = null; this.onChange(); } return; }
+                if (id !== this.id || !this.known()) { this.since = now; }
+                const changed = id !== this.id;
+                this.id = id; this.seenAt = now;
+                if (!this.data.drivers[id]) this.data.drivers[id] = { name: '', choice: 'none' };
+                if (this.migrateTo) { this.data.drivers[id].choice = this.migrateTo; this.migrateTo = null; this.data.migrated = true; }
+                const at = this.data.order.indexOf(id);
+                if (at !== this.data.order.length - 1) { if (at >= 0) this.data.order.splice(at, 1); this.data.order.push(id); this.save(); }
+                if (changed) { this.onChange(); if (!this.data.drivers[id].name) this.readName(ref, id); }
+            });
+    }
+    readName(ref, id) {
+        let p = null;
+        timed(this.signals.proxy(ACCOUNT, ref), TIMEOUT_MS).then((px) => {
+            p = px;
+            const one = (fields) => fields.length ? timed(px.getValue(fields[0], 1600), TIMEOUT_MS).then((v) => clean(valueOf(v, [fields[0], 'value', 'name', 'firstName'])), () => '')
+                .then((n) => n || one(fields.slice(1))) : Promise.resolve('');
+            return one(['name', 'firstName']);
+        }).then((n) => {
+            if (n && this.data.drivers[id] && !this.closed) { this.data.drivers[id].name = n; this.save(); this.onChange(); }
+        }, () => {}).then(() => { if (p && p.shutdown) Promise.resolve().then(() => p.shutdown()).catch(() => {}); });
+    }
+    close() { this.closed = true; const p = this.proxy; this.proxy = null; if (p && p.shutdown) Promise.resolve().then(() => p.shutdown()).catch(() => {}); }
+}
+module.exports = { Drivers, CHOICES };
