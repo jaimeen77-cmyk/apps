@@ -15,7 +15,11 @@
 // (1.4.19, the user: greeted again moving off after a long red light, a goodbye now and then at the lights) a restart
 // after a stop under 10 minutes is auto start-stop (was 3), and the goodbye needs P within 2 s of the engine stopping (was 5)
 const SHOW_MS=5000,WAIT_MS=180000,BYE_WAIT_MS=8000,PARK_MS=2000,NOTE_STOP_MS=60000,NAME_WAIT_MS=15000,RESTART_MS=600000,RUNNING_RPM=400;
-const s={hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true};
+// (1.5.111, the user: "the goodbye with carOn") with IterioDev's Comfort installed, the goodbye comes when its carOn (the
+// car's power state, comfort-power.js) goes from on to off: the user's power.log showed it on through an auto start-stop
+// stop and off 5.5 s after the engine at the switch-off. While carOn is known the engine / P goodbye below is not used;
+// without Comfort (or with it not answering) the goodbye is the engine's, as before.
+const s={hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null};
 function note(what){s.last={what,wall:Date.now()};}
 const now0=t=>typeof t==='number'?t:Date.now();
 function queue(t,bye){s.pending={at:t,bye:!!bye};s.showing=null;}
@@ -39,11 +43,19 @@ function engine(rpm,fresh,now,gear){
  if(running&&!s.running&&s.enabled&&!s.hybrid){if(s.lastRunAt===null||t-s.lastRunAt>=RESTART_MS||s.doorOff){if(s.hello)queue(t);}else if(t-s.lastRunAt>=NOTE_STOP_MS)note('restart');}
  if(!running&&s.running){s.stopAt=t;s.byeDone=false;}
  if(!running&&!s.byeDone&&s.enabled&&!s.hybrid&&s.stopAt!==null){
-  if(t-s.stopAt>PARK_MS)s.byeDone=true;else if(gear==='P'){s.byeDone=true;if(s.bye)queue(t,true);}
+  if(t-s.stopAt>PARK_MS||s.power!==null)s.byeDone=true;else if(gear==='P'){s.byeDone=true;if(s.bye)queue(t,true);}
  }
  if(running){s.lastRunAt=t;s.doorOff=false;s.byeDone=true;}
  s.running=running;
 }
+/** Comfort's carOn each frame: true / false, or null while it is not known (no Comfort, not connected). */
+function power(on,now){
+ const t=now0(now),v=typeof on==='boolean'?on:null;
+ if(v===false&&s.power===true&&s.enabled&&s.bye)queue(t,true);
+ s.power=v;
+}
+/** The worker opens Comfort's socket for the goodbye only while it may come. */
+function wantsPower(){return s.enabled&&s.bye;}
 /** Any door open now (the door-open warning's door switches): while the engine is off, the next start is greeted. */
 function door(open){if(open&&!s.running)s.doorOff=true;}
 /** What to show now ({ name } or null); ready: the HUD overlay can be drawn. */
@@ -58,5 +70,5 @@ function read(ready,now){
 function wantsEngine(){return s.enabled&&!s.hybrid;}
 /** For the settings screen: { last: { what: 'shown' | 'restart' | 'not_ready' | 'bye' | 'bye_not_ready', wall: Date.now() then } | null, waiting }. */
 function status(){return {last:s.last,waiting:!!s.pending};}
-function reset(){Object.assign(s,{hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true});}
-module.exports={setEnabled,setHybrid,setOptions,driver,engine,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};
+function reset(){Object.assign(s,{hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null});}
+module.exports={setEnabled,setHybrid,setOptions,driver,engine,power,wantsPower,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};

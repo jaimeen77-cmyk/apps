@@ -325,3 +325,6 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - 시동 끔: P(19:02:37.987) → 작별 인사 shown(38.879) → 앱 엔진 stop(39.221) → **carOn false(44.740, 엔진 stop 뒤 5.5초)** → Lifecycle 64(44.906) → 5c(55.151) → 22(57.258) → 5a(03:03.230) → 64(03:05.018).
   - 앱의 hud/cluster는 끝까지 true로만 기록됨(HUD가 실제로 꺼진 시각은 이 값으로 알 수 없음).
   - 판단: 지금 작별 인사(rpm + P)는 MSA에 안 나오고 시동 끔에 제때 나옴. carOn은 5.5초 늦어서 작별 인사 시점으로는 쓰지 않음(사용자 확인 전).
+- **1.5.111**(사용자: "hud red line도 caron에 맞춰서 작별인사", "Caron로그 화면빼고", 로그 삭제에 ar·carOn 로그 포함): `comfort-power.js`가 Comfort 소켓을 읽기만 하고(get 한 번), `driver-greeting.js` `power()`가 carOn 켜짐→꺼짐에 작별 인사를 띄웁니다. carOn을 모르면(Comfort 없음) 예전처럼 엔진 + P.
+  - 차에서 확인할 것: carOn 꺼짐(엔진 멈춤 +5.5초) 때 HUD가 아직 켜져 있어 작별 인사가 보이는지. 안 보이면 설정 → 운전자별 설정의 마지막 인사 줄이 '작별 인사 놓침(화면 꺼짐)'으로 나옵니다.
+  - QR 로그 화면의 시동 끔 값 기록 줄은 뺐습니다(`powerCheck` 항상 꺼짐). 도우미의 power-log.js는 그대로 둡니다.
