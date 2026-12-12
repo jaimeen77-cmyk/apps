@@ -1,5 +1,5 @@
 'use strict';
-// Seats 0.9.1 (the user: use Comfort as it is; the app only saves the exit position and calls M1 on ignition):
+// Seats 0.9.2 (the user: use Comfort as it is; the app only saves the exit position and calls M1 on ignition):
 // built as the Store builds it (the prepared UI template, no SDK), run on the package's own kit against a fake
 // Comfort socket that answers like Comfort's JSON-lines protocol and records what the app sends.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), net = require('net'), EventEmitter = require('events');
@@ -40,6 +40,7 @@ const server = net.createServer((c) => {
             if (m.op === 'exit' && m.save) car.exit = true;
             if (m.op === 'set') car.easyExit = m.settings.easyExit;
             if (m.op === 'stop') { car.job = null; car.jobSeat = null; }
+            if (m.op === 'memory' && m.save) { car.m1 = Object.assign({}, car.pos); c.write(stateLine()); continue; }
             if (m.op === 'memory') { car.job = 'memory'; setTimeout(() => { car.job = null; car.pos = { SLV: car.m1.SLV - shortBy, SHV: car.m1.SHV }; shortBy = 0; }, 300); }
             c.write(stateLine());
         }
@@ -105,6 +106,12 @@ server.listen(SOCK, async () => {
         // ignition M1 off: Comfort's way back left alone
         tap('ignition-m1'); car.carOn = false; await wait(2500); car.carOn = true; car.job = 'back'; await wait(2500);
         assert.strictEqual(sent.length, 9, 'option off: nothing stopped'); car.job = null;
+        // 0.9.2: M1 is Comfort's own, saved from the app
+        car.pos = { SLV: 2222, SHV: 480 }; const n0 = sent.length; tap('save-m1');
+        await until(() => !bg.seats.saving && /M1을 저장했습니다/.test(bg.seats.message), 3000, 'M1 saved');
+        assert.deepStrictEqual(sent[n0], { op: 'memory', seat: 'driver', slot: 0, save: true }); assert.deepStrictEqual(car.m1, { SLV: 2222, SHV: 480 });
+        car.parked = false; tap('save-m1'); await until(() => !bg.seats.saving && /안 됨/.test(bg.seats.message), 3000, 'M1 save refused'); car.parked = true;
+        assert.strictEqual(sent.length, n0 + 1, 'no M1 save while moving');
         // only the allowed commands ever left the app
         assert(sent.every((m) => ['exit', 'set', 'memory', 'stop'].indexOf(m.op) >= 0));
         await scr.render(true);
@@ -112,7 +119,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         scr.close(); bg.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.9.1: the Store package saves the exit position and calls M1 once per ignition through Comfort (8 s, one retry, none when already there; the driver way back stopped for M1)');
+        console.log('PASS: Seats 0.9.2: the Store package saves the exit position and saves M1 (kept by Comfort) and calls it once per ignition through Comfort (8 s, one retry, none when already there; the driver way back stopped for M1)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

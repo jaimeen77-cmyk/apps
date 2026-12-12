@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.9.2 (Save M1)
+
+- The user: the M1 the app calls is Comfort's own M1 (kept in Comfort's data), not the car's M1 button, so the app
+  saves it too. **Save this position as M1** (stationary only) sends Comfort `{op:'memory', seat:'driver', slot:0,
+  save:true}`; the screen says the app's M1 is not the car's M1 button, and the row reads "M1 (앱)".
+- Test: M1 saved through the fake Comfort, refused while moving.
+
 ## Seats Easy Access 0.9.1 (Comfort's way back stopped: straight to M1)
 
 - The user: Comfort's own Easy Access way back (door shut with the car on: back to the place before the door opened)

@@ -300,3 +300,4 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 테스트: `node tests/seats/seats-app.test.js`(가짜 Comfort 소켓)
 - **0.9.1**(사용자: "되돌리기 멈추고 바로 M1"): 시동 M1이 켜져 있으면 시동 뒤 60초 안에 시작한 Comfort의 운전석 되돌리기(job `back`, jobSeat `driver`)에 `{op:'stop'}`을 보내고 M1을 부릅니다.
   M1을 마친 뒤 시작해도 같습니다. 한 시동에 최대 3번. 조수석 되돌리기와 옵션 꺼짐일 때는 건드리지 않습니다. Comfort의 job 이름 `back`은 차에서 아직 확인하지 않았습니다(0.7.x 코드 주석 기준).
+- **0.9.2**(사용자: "m1 위치는 차량의 m1이 아니라 앱의 m1", "m1 저장도 만들어줘"): 앱의 M1은 Comfort가 자기 `data.json`에 저장하는 M1입니다(차의 M1 버튼과 다름). 화면에 **지금 자리를 M1으로 저장** 버튼(`{op:'memory', seat:'driver', slot:0, save:true}`, 정차 중에만)을 넣었습니다.

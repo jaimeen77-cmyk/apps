@@ -1,5 +1,5 @@
 'use strict';
-// Seats 0.9.1: ignition on -> the driver's M1, through Comfort. Timing as found on the car with Seats 0.6/0.7:
+// Seats 0.9.2: ignition on -> the driver's M1 (Comfort's own M1, saved from the app; not the car's M1 button). Timing as found on the car with Seats 0.6/0.7:
 // 6 s after power-on was too early (the seat module ignored it), 8 s works; Comfort must be idle for 3 s first;
 // when the seat ends more than 80 counts short, one more recall after 2 s idle. Never a third.
 // One recall per power cycle that was seen off while parked (kept in the setting m1OffSeen, so an app restart while

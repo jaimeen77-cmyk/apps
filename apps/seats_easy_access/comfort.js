@@ -5,7 +5,8 @@
 //   get                                  status
 //   exit {seat:'driver', save:true}      the driver seat's present position becomes the exit position
 //   set  {settings:{easyExit:true}}      Comfort's own Easy Access on (door open: out, then back)
-//   memory {seat:'driver', slot:0, save:false}   M1 recall
+//   memory {seat:'driver', slot:0, save:false}   M1 recall (Comfort's own M1, kept by Comfort: not the car's M1 button)
+//   memory {seat:'driver', slot:0, save:true}    (0.9.2) the driver seat's present position becomes Comfort's M1
 //   stop                                 (0.9.1) only to halt Comfort's own way back for the driver (m1.js)
 // Nothing else is accepted (no jog, no passenger moves).
 const EventEmitter = require('events');
@@ -50,7 +51,7 @@ function allowed(m) {
     const keys = Object.keys(m).length;
     if (m.op === 'get' || m.op === 'stop') return keys === 1;
     if (m.op === 'exit') return m.seat === 'driver' && m.save === true && keys === 3;
-    if (m.op === 'memory') return m.seat === 'driver' && m.slot === 0 && m.save === false && keys === 4;
+    if (m.op === 'memory') return m.seat === 'driver' && m.slot === 0 && typeof m.save === 'boolean' && keys === 4;
     if (m.op === 'set') return keys === 2 && m.settings && m.settings.easyExit === true && Object.keys(m.settings).length === 1;
     return false;
 }

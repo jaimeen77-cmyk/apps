@@ -52,6 +52,20 @@ class Seats extends EventEmitter {
         }, (e) => this.say('저장 안 됨: ' + (this.comfort.missing() ? 'Comfort가 없습니다' : e.message)))
             .then(() => { this.saving = false; this.emit('change'); });
     }
+    /** (0.9.2) the driver seat's present position -> Comfort's M1 (Comfort's own memory, not the car's M1 button) */
+    saveM1() {
+        if (this.saving) return Promise.resolve();
+        this.saving = true; this.say('저장 중…');
+        return this.comfort.refresh().then((s) => {
+            if (!s.parked) throw new Error('정차 상태에서만 저장할 수 있습니다');
+            if (s.busy) throw new Error('시트가 움직이는 중입니다');
+            if (!Object.keys(s.pos).length) throw new Error('운전석 위치를 알 수 없습니다');
+            return this.comfort.send({ op: 'memory', seat: 'driver', slot: 0, save: true }).then(() => this.comfort.refresh());
+        }).then((s) => {
+            this.say(s && s.m1 ? 'M1을 저장했습니다' : '저장을 보냈습니다. M1이 아직 보이지 않습니다');
+        }, (e) => this.say('저장 안 됨: ' + (this.comfort.missing() ? 'Comfort가 없습니다' : e.message)))
+            .then(() => { this.saving = false; this.emit('change'); });
+    }
     toggleM1() { this.m1.toggle(); this.emit('change'); }
     say(m) { this.message = m; this.emit('change'); }
     status() {
