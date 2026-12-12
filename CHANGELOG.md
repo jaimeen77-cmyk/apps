@@ -2,6 +2,21 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.10.0 (per driver: ignition on → M1 or M2)
+
+- The user: each driver picks where ignition on goes, "driver A: M1, driver B: M2". Drivers are told apart by the
+  head unit's BMW profile (`personalization.SessionManager.currentUserAccountReference`, the name from `UserAccount`,
+  as Seats 0.7 and HUD Redline read them), read only while the screen is shown or an ignition move is prepared (at
+  most every 1.5 s); a driver counts once the same profile was read for 2.5 s. Each driver's choice (**to M1 / to M2 /
+  none**, none for a new driver) is kept in `drivers.json` (the profile reference as a SHA-256, the name for the
+  screen). No profile, guest, or no driver known within the minute: nothing moves.
+- **Save M2** beside Save exit position and Save M1 (Comfort's slot 1).
+- **Door open: exit position · On/Off**: Comfort's Easy Access switched from the app (one Comfort setting for both front seats).
+- Comfort's way back is stopped only for a driver who chose a memory; for "none" and unknown drivers it runs.
+- 0.9.2's "Ignition on: M1" on: the first driver recognised gets "to M1".
+- Screen: the driver and their choice, the last three drivers' choices, the last ignition move with the driver's name.
+- Test: two drivers (M1 / M2), a guest, none, a retry, the way back, Easy Access off/on, the 0.9.2 migration.
+
 ## Seats Easy Access 0.9.2 (Save M1)
 
 - The user: the M1 the app calls is Comfort's own M1 (kept in Comfort's data), not the car's M1 button, so the app

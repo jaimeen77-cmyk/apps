@@ -301,3 +301,8 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - **0.9.1**(사용자: "되돌리기 멈추고 바로 M1"): 시동 M1이 켜져 있으면 시동 뒤 60초 안에 시작한 Comfort의 운전석 되돌리기(job `back`, jobSeat `driver`)에 `{op:'stop'}`을 보내고 M1을 부릅니다.
   M1을 마친 뒤 시작해도 같습니다. 한 시동에 최대 3번. 조수석 되돌리기와 옵션 꺼짐일 때는 건드리지 않습니다. Comfort의 job 이름 `back`은 차에서 아직 확인하지 않았습니다(0.7.x 코드 주석 기준).
 - **0.9.2**(사용자: "m1 위치는 차량의 m1이 아니라 앱의 m1", "m1 저장도 만들어줘"): 앱의 M1은 Comfort가 자기 `data.json`에 저장하는 M1입니다(차의 M1 버튼과 다름). 화면에 **지금 자리를 M1으로 저장** 버튼(`{op:'memory', seat:'driver', slot:0, save:true}`, 정차 중에만)을 넣었습니다.
+- **0.10.0**(사용자: "운전자별로 … 운전자 A는 M1, 운전자 B는 M2", Easy exit 켜짐/꺼짐 버튼): `drivers.js`가 BMW 프로필(SessionManager.currentUserAccountReference, UserAccount 이름)을 화면이 보이거나 시동 이동 준비 중에만 읽습니다.
+  - 운전자별 선택(m1/m2/none)은 `drivers.json`(참조값은 SHA-256). 처음 보는 운전자는 none. 프로필 없음·게스트는 움직이지 않음.
+  - M2 저장(Comfort slot 1), Comfort Easy Access 켜기/끄기(`set easyExit false`도 허용). 되돌리기 정지는 M1/M2를 고른 운전자일 때만.
+  - `m1.js`의 클래스는 `IgnitionMove`. 0.9.2의 `ignitionM1` 켜짐은 처음 알아본 운전자에게 m1으로 넘깁니다.
+  - 패키지 manifest에 SessionManager / UserAccount 권한이 이미 있습니다(템플릿 그대로, 테스트가 확인).

@@ -1,13 +1,14 @@
-# Seats Easy Access 0.9.2
+# Seats Easy Access 0.10.0
 
 [한국어](README.ko.md)
 
-A small seat app with two features. The seats are moved by IterioDev's **Comfort**; this app only sends it commands.
+A small seat app. The seats are moved by IterioDev's **Comfort**; this app only sends it commands.
 
-- **Save exit position**: move the seat with the car's switches and press the button; opening the driver door takes the seat there.
-- **Save M1**: in your driving position press it; that position becomes the app's M1. The app's M1 is kept by Comfort and
-  is **not** the car's M1 button.
-- **Ignition on: M1**: switching the car on takes the driver seat to the app's M1.
+- **Save exit position, M1, M2**: set the seat with its switches and press the button; Comfort keeps it. M1 and M2 are
+  the app's (Comfort's) memories, **not** the car's memory buttons.
+- **Ignition move per driver**: each driver (BMW profile) picks "ignition on: to M1 / to M2 / none", e.g. driver A M1,
+  driver B M2.
+- **Door open: exit position · On/Off**: Comfort's Easy Access switch.
 
 ![Seats Easy Access](screenshots/seats-en.jpg)
 
@@ -18,22 +19,23 @@ Comfort (`iteriodev-comfort`) comes from IterioDev's source. The 0.8.0 `seats-he
 
 ## Use
 
-1. Move the seat to an easy exit position with the seat switches.
-2. Press **Save this position as exit position**: Comfort keeps it as its exit position, and its Easy Access is switched on
-   if it was off (door open: out).
-3. In your driving position press **Save this position as M1** (stationary only).
-4. Switch **Ignition on: M1** on (off at first).
+1. In your driving position press **Save M1** (and **Save M2** for a second one).
+2. At an easy exit position press **Save exit position** (Comfort's Easy Access is switched on if it was off).
+3. Each driver opens the app and picks **to M1 / to M2 / none** (a new driver starts with none; no profile or guest: nothing).
+4. **Door open: exit position** switches Comfort's Easy Access (one setting for both front seats).
 
-Ignition M1: once per power cycle seen off while parked; 8 s after power-on and 3 s of Comfort idle (6 s was too early
-on the car); Comfort's own way back for the driver (door shut, car on: back to the place before the door opened) is
-stopped with Comfort's stop when it starts within 60 s of the power-on, and M1 is called instead (also when it starts
-after M1 was done; at most 3 stops per power cycle; the passenger's is left alone; with the option off it runs as
-usual); nothing is sent when the seat already is at M1; one retry after 2 s
-when the seat ended more than 80 counts short; cancelled when the car moves.
+Saves only while stationary. Ignition on: once per power cycle seen off while parked; after 8 s, 3 s of Comfort idle
+and the same profile read for 2.5 s, the driver's choice is called (nothing when the driver is not known within a
+minute); nothing when already there; one retry after 2 s when more than 80 counts short; cancelled when the car moves.
+Comfort's own way back for the driver (door shut, car on) is stopped with Comfort's stop when it starts within 60 s of
+the power-on and the driver chose a memory (at most 3 stops; the passenger's, "none" and unknown drivers left alone).
 
-Light: text only, drawn only when shown and changed; a Comfort status every 2 s in the background (1 s while an M1
-recall is prepared or checked), a connect try every 5 s while Comfort is missing. Only these commands are ever sent:
-get, exit save (driver), Easy Access on, driver M1 save and recall, stop (only for Comfort's driver way back).
+Light: text only, drawn only when shown and changed; a Comfort status every 2 s (1 s during an ignition move's minute),
+a connect try every 5 s while Comfort is missing; the profile read only while shown or preparing a move. Commands sent:
+get, exit save, Easy Access on/off, driver M1/M2 save and recall, stop (only for Comfort's driver way back).
+
+Privacy: the choices are kept in `drivers.json` in the app's data folder, the profile reference only as a SHA-256, with
+the name shown on the screen.
 
 ## License
 
