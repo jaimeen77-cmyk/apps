@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.0 (a feature release)
+
+- The user: "1.6.0, a feature addition". The version number only, after 1.5.112 (text readouts on AR navigation)
+  and 1.5.113 (their Korean words thicker); nothing else changed.
+
 ## HUD Redline 1.5.113 (AR navigation's Korean words thicker)
 
 - The user: "the Korean a little darker". On the AR navigation layout the readouts' labels are brighter (#e2e8f0)
