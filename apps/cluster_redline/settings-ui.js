@@ -228,7 +228,7 @@ class SettingsPage{
   if(this.open==='myPic'&&!this.bcEdit){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('car'));this.changed();return;}
   if(this.open==='favView'){this.open=null;}
   else if(this.open==='auxMode'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf(designNow(this.config(),this.display())));}
-  else if(this.open==='auxSelect'){this.open='auxMode';this.draft=null;this.choice=0;}
+  else if(this.open==='auxSelect'){this.open='auxMode';this.draft=null;this.choice=this.arAux()?1:0;}
   else if(this.open==='layoutPresets'){this.open='layout';this.choice=0;this.presetMessage='';}
   else if(this.open==='layout'&&(this.layoutKind==='turn'||this.layoutKind==='door'||this.layoutKind==='headway'||this.layoutKind==='launch')){this.setPreview(false);this.open=this.layoutKind;this.layoutKind=null;this.choice=0;}
   else{if(this.open==='layout')this.setPreview(false);this.open=null;this.draft=null;this.layoutKind=null;}
@@ -239,13 +239,13 @@ class SettingsPage{
   else if(this.tab===FAV_TAB&&!this.open){const n=FAV_COUNT*3+1;this.focus=(this.focus+delta+n)%n;}
   else if(this.open==='favView'){this.choice=(this.choice+delta+2)%2;}
   else if(!this.open)this.focus=(this.focus+delta+this.keys().length)%this.keys().length;
-  else{const n=this.open==='navMode'?options(this.settings.schema.find(s=>s.key==='navDisplayMode'),this.config()).length+3:ACTION_SCREENS.includes(this.open)?this.layoutActions.length:this.open==='auxMode'?3:this.open==='design'?3:this.open==='rlDesign'?designList(this.display(),this.config()).length:this.open==='auxSelect'?D.METRICS.length+1+(this.draft&&this.draft.items.includes('clock')?1:0):options(this.item(),this.config()).length;this.choice=(this.choice+delta+Math.max(1,n))%Math.max(1,n);}
+  else{const n=this.open==='navMode'?options(this.settings.schema.find(s=>s.key==='navDisplayMode'),this.config()).length+3:ACTION_SCREENS.includes(this.open)?this.layoutActions.length:this.open==='auxMode'?3:this.open==='design'?3:this.open==='rlDesign'?designList(this.display(),this.config()).length:this.open==='auxSelect'?D.METRICS.length+1+(this.draft&&this.draft.items.includes('clock')?1:0):options(this.item(),this.config()).length;this.choice=(this.choice+delta+Math.max(1,n))%Math.max(1,n);if(this.open==='auxMode'&&this.arAux()&&this.choice===0)this.choice=delta>0?1:2;}
   this.changed();
  }
  value(item,cfg){
-  if(item.key==='aux'){const a=D.auxConfig(cfg[this.display()+'AuxConfig']);return t(a.mode==='values'?'Text':'Gauges')+' · '+a.items.map(k=>tr(D.LABELS[k])).join(' / ');}
+  if(item.key==='aux'){const a=D.auxConfig(cfg[this.display()+'AuxConfig']);if(a.mode==='off'||this.arAux(cfg)&&a.mode!=='values')return tr('No auxiliary information');return t(a.mode==='values'?'Text':'Gauges')+' · '+a.items.map(k=>tr(D.LABELS[k])).join(' / ');}
   if(item.key==='design'){const d=this.display(),n=designNow(cfg,d),a=D.auxConfig(cfg[d+'AuxConfig']);
-   return tr(JAM[n]||RL.NAMES[n])+' · '+(a.mode==='off'?tr('No auxiliary information'):a.items.map(k=>tr(D.LABELS[k])).join(' / '));}
+   return tr(JAM[n]||RL.NAMES[n])+' · '+(a.mode==='off'||d==='hud'&&n==='arnav'&&a.mode!=='values'?tr('No auxiliary information'):a.items.map(k=>tr(D.LABELS[k])).join(' / '));}
   if(item.key==='layout')return t('Adjust');
   if(item.key==='hudYieldAcc')return tr(cfg.hudYieldAcc==='off'?'Off':'On');
   if(item.key==='hudPlace')return tr('HUD layout')+' · '+tr('HUD features');
@@ -304,7 +304,7 @@ class SettingsPage{
   else if(MODES_ITEMS[item.key])this.open='modes';
   else if(item.key==='bcCheck'){this.open='bcCheck';if(this.bcDiag)this.bcDiag.start();}
   else if(item.key==='bcFollow'){this.open='bc';this.bcEdit=null;}
-  else if(item.key==='aux')this.open='auxMode';
+  else if(item.key==='aux'){this.open='auxMode';this.choice=this.auxChoice();}
   else if(item.key==='design'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf(designNow(this.config(),this.display())));}
   else if(item.key==='layout'){this.open='layout';this.layoutPart=0;this.layoutParam=0;this.layoutSelected=new Set([this.layoutParts()[0].key]);this.setPreview(true);}
   else if(item.type==='bool'){this.change(1);return;}
@@ -316,7 +316,7 @@ class SettingsPage{
   // Navigation display: its first buttons are the drive modes, in their list's order (as its picker had them)
   if(this.open==='navMode'){const modes=options(this.settings.schema.find(s=>s.key==='navDisplayMode'),this.config());if(index<modes.length){this.settings.set('navDisplayMode',modes[index][0]);this.changed();return;}}
   if(ACTION_SCREENS.includes(this.open)){const a=this.layoutActions[index];if(a)a.act();return;}
-  if(this.open==='auxMode'){
+  if(this.open==='auxMode'){if(this.arAux()&&index===0)index=1;   // (1.5.112) AR navigation: no gauges
    // no auxiliary values (1.3.48): the design alone
    if(index===2){this.settings.set(this.display()+'AuxConfig',JSON.stringify({mode:'off',items:[]}));this.draft=null;if(this.bcLayout())return;this.open=null;this.changed();return;}
    this.draft={mode:index===1?'values':'gauges',items:[]};this.open='auxSelect';this.choice=0;this.changed();return;}
@@ -329,13 +329,14 @@ class SettingsPage{
    // My design (1.3.50): first its GIFs from the GIF player, then its auxiliary values
    // the Animation layout (1.3.55, with My design merged in): on the cluster its GIFs first
    if(st==='car'){this.openMyPic();return;}   // (the HUD too since 1.3.59: the same GIFs)
-   // (1.5.64, the user) AR navigation shows no auxiliary values: chosen, done
-   if(st==='arnav'){if(this.bcLayout())return;this.open=null;this.changed();return;}
-   // then its auxiliary values
-   const a=D.auxConfig(this.config()[d+'AuxConfig']);this.open='auxMode';this.choice=a.mode==='off'?2:a.mode==='values'?1:0;this.changed();return;}
+   // then its auxiliary values ((1.5.112, the user) AR navigation too, text or none: no longer chosen and done)
+   this.open='auxMode';this.choice=this.auxChoice();this.changed();return;}
   const list=options(this.item(),this.config());if(!list[index])return;
   this.settings.set(this.item().key,list[index][0]);if(this.item().key==='navDisplayMode')this.settings.set('hudNavigationEnabled',true);this.open=null;this.changed();
  }
+ // (1.5.112) AR navigation on the HUD: its auxiliary values are text or none
+ arAux(cfg){cfg=cfg||this.config();return this.display()==='hud'&&cfg.hudDesign==='rl-arnav';}
+ auxChoice(){const a=D.auxConfig(this.config()[this.display()+'AuxConfig']);return a.mode==='off'?2:a.mode==='values'?1:this.arAux()?2:0;}
  toggleClockZone(){this.settings.set('clockZone',this.config().clockZone==='utc9'?'auto':'utc9');this.changed();}
  // the clock: horizontal gauges only (not in text mode, not on Hexagon / Classic dial, whose gauges stand upright)
  auxBlocked(id,cfg){if(!D.GAUGE_ONLY.includes(id))return false;if(!this.draft||this.draft.mode!=='gauges')return true;const st=RL.style(cfg||this.config(),this.display());return !!st&&RL.VERTICAL_GAUGES.includes(st);}
@@ -565,7 +566,7 @@ class SettingsPage{
  }
  drawAuxMode(cv,cfg,targets){
   cv.text('Auxiliary information',100,126,32,'#ef4050');
-  ['Gauges','Text','No auxiliary information'].forEach((name,i)=>this.button(cv,targets,tr(name),84+i*488,180,464,110,()=>this.choose(i),this.choice===i,'aux-mode'+i));
+  const ar=this.arAux();['Gauges','Text','No auxiliary information'].forEach((name,i)=>{if(ar&&!i)return;this.button(cv,targets,tr(name),84+i*488,180,464,110,()=>this.choose(i),this.choice===i,'aux-mode'+i);});   // (1.5.112) AR navigation: text or none (the gauges' place left empty)
   cv.text('Select items on the next screen. Changes apply only after OK.',100,360,26,'#a8b6c8');
   // the Calm clock's colours (1.3.71): cool or warm, for both displays
   if(RL.style(cfg,this.display())==='calm'){const warm=cfg.calmTone==='warm';this.button(cv,targets,tr('Colours')+': '+tr(warm?'Warm':'Cool'),84,448,440,64,()=>{this.settings.set('calmTone',warm?'cool':'warm');this.changed();},false,'calm-tone');
@@ -734,7 +735,7 @@ class SettingsPage{
   this.button(cv,local,tr('Refresh'),332,448,170,64,()=>this.myPicList(),false,'mypic-refresh',24);
   // (1.4.53) GIFs straight from a phone (helper 0.13.0): its page opens for 30 minutes
   this.button(cv,local,tr('Upload from phone (QR)'),514,448,318,64,()=>{this.settings.set('gifPageUntil',Date.now()+30*60000);this.open='myPicQr';this.choice=0;this.changed();},false,'mypic-phone',22);
-  this.button(cv,local,tr('Next')+': '+tr('Auxiliary information'),844,448,354,64,()=>{const a=D.auxConfig(this.config()[this.display()+'AuxConfig']);this.open='auxMode';this.choice=a.mode==='off'?2:a.mode==='values'?1:0;this.changed();},false,'mypic-next',24);
+  this.button(cv,local,tr('Next')+': '+tr('Auxiliary information'),844,448,354,64,()=>{this.open='auxMode';this.choice=this.auxChoice();this.changed();},false,'mypic-next',24);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.53) My GIFs from a phone: the helper's page (its My GIFs tab) by QR while this page is open (30 minutes,

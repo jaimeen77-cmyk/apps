@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.112 (text readouts on AR navigation)
+
+- The user: "text auxiliary information on the AR navigation HUD too", the mock-up's option 2. Choosing AR navigation
+  now goes on to Auxiliary information with **Text** or **None** (no gauges). In text mode up to four readouts:
+  1 and 2 at the top left, 3 and 4 at the top right, either side of the dong name; each is its own element in
+  Position / size (Readout 1-4). The arrow and the stock navigation are unchanged. With gauges left from another
+  layout (the default) nothing is shown and no value is asked for, as before; once, an AR HUD with a text choice
+  left from another layout is set to none (`_arAuxV`).
+- Tests: `ar-aux-text` (new), `ar-log`, `redline-layout-parts`.
+
 ## HUD Redline 1.5.111 (the goodbye by Comfort's carOn)
 
 - The user, after the power.log (carOn on through an auto start-stop stop, off 5.5 s after the engine at the switch-off):

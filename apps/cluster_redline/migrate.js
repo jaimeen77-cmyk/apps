@@ -50,6 +50,8 @@ function migrate(store,old){
  // (1.5.95, the user) the lane lines' own place and size: once, where they were (the headway badge's, until 1.5.94)
  if(store.get('_laneOwnV')!==1){if(!fresh){const D=require('./display-config'),cfg={};['hudHeadwayScale','hudHeadwayScaleX','hudHeadwayScaleY','hudHeadwayOffsetX','hudHeadwayOffsetY','hudLaneLines','hudLaneSides'].forEach(k=>{const v=store.get(k);if(v!==undefined)cfg[k]=v;});
   const v=D.laneFromHeadway(require('./policy').settings(cfg));Object.keys(v).forEach(k=>store.set(k,v[k]));}store.set('_laneOwnV',1);}
+ // (1.5.112) AR navigation now shows text readouts: once, an AR HUD keeps showing none (a text choice left from another layout is not shown unasked)
+ if(store.get('_arAuxV')!==1){if(!fresh&&store.get('hudDesign')==='rl-arnav'){let m=null;try{m=JSON.parse(store.get('hudAuxConfig')||'null');}catch(e){}if(m&&m.mode==='values')store.set('hudAuxConfig',JSON.stringify({mode:'off',items:[]}));}store.set('_arAuxV',1);}
  if(fresh){   // (1.5.59) both editions
   store.set('sportClusterOutput','stock');store.set('allClusterOutput','stock');store.set('clusterModeSetup','');}
 }
