@@ -206,7 +206,7 @@ function placeView(state) {
 }
 /** The dong name's painter: white bold, as large as the part allows (drawn on the cache's cleared picture). */
 function placePainter(w, h) {
-    const paintText = (cv, v) => { const o = { font: 'bold', literal: true }; let size = Math.round(h * 0.8); while (size > 8 && cv.textWidth(v.place, size, o) > w * 0.98) size--; cv.text(v.place, w / 2, Math.round(h * 0.8), size, '#f4f7fb', { align: 'center', font: 'bold', literal: true }); return cv; };
+    const paintText = (cv, v) => { const o = { font: 'bold', literal: true }; let size = Math.round(h * 0.8); while (size > 8 && cv.textWidth(v.place, size, o) > w * 0.98) size--; const dx = size * 0.03; [-dx, 0, dx].forEach((d) => cv.text(v.place, w / 2 + d, Math.round(h * 0.8), size, '#f4f7fb', { align: 'center', font: 'bold', literal: true })); return cv; };   // (1.5.113, the user: the Korean darker) drawn thicker
     return { W: w, H: h, into: paintText, draw: (v) => { const { Canvas } = require('./kit/canvas'), cv = new Canvas(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); cv.clear([0, 0, 0, 0]); return paintText(cv, v); } };
 }
 const SAMPLE = { side: -1, turn: 90, pre: 1.8, phase: 2 }, STRAIGHT_VIEW = { side: 0, turn: 0, pre: 0, phase: 0 };

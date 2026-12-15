@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.5.113 (AR navigation's Korean words thicker)
+
+- The user: "the Korean a little darker". On the AR navigation layout the readouts' labels are brighter (#e2e8f0)
+  and drawn three times, a little apart; the dong name above the arrow is drawn the same way. The figures are as they were.
+- Tests: `ar-aux-text`, `ar-nav-layout`.
+
 ## HUD Redline 1.5.112 (text readouts on AR navigation)
 
 - The user: "text auxiliary information on the AR navigation HUD too", the mock-up's option 2. Choosing AR navigation
