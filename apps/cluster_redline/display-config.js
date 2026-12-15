@@ -342,7 +342,7 @@ const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Text:[8,-25],CarAlert:[50,-2
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
-function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off')return [];
+function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own')return a.items.slice(0,4);return metricSlots(a.items).filter(s=>!cfg[display+(s.side?'AuxRight':'AuxLeft')+'Hidden']).map(s=>s.id);}
 // (1.5.63, the user: "the AR navigation shows only with the M mark shown") AR navigation's arrow is its own part: the
