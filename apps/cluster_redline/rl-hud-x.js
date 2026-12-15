@@ -732,7 +732,8 @@ function drawArNav(cv,f){
  (f.readouts||[]).forEach((it,i)=>{if(!it||!want(f,'read'+'ABCD'[i])||!AR_READ[i])return;const [x,al]=AR_READ[i],o={font:'bold'};
   const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,AR_VS,o),uw=unitless?0:cv.textWidth(it.unit,AR_US,o)+8,x0=al==='left'?x:x-Math.max(vw+uw,cv.textWidth(it.label,AR_LS,o));
   const col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
-  cv.text(it.label,x0,AR_LY,AR_LS,'#b4bfcc',o);cv.text(it.value,x0,AR_VY,AR_VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+8,AR_VY,AR_US,'#b4bfcc',o);});
+  // (1.5.113, the user: the Korean darker) the label (the Korean words) brighter and drawn thicker; the figures as they were
+  const lw=AR_LS*0.03;[-lw,0,lw].forEach(dx=>cv.text(it.label,x0+dx,AR_LY,AR_LS,'#e2e8f0',o));cv.text(it.value,x0,AR_VY,AR_VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+8,AR_VY,AR_US,'#b4bfcc',o);});
 }
 const DRAW={arnav:drawArNav,music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
