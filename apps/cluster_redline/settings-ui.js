@@ -399,11 +399,12 @@ class SettingsPage{
  }
  button(cv,targets,label,x,y,w,h,act,on,id,max){
   const layoutFocus=ACTION_SCREENS.includes(this.open)&&targets.length===this.choice,focused=layoutFocus&&!/^part/.test(id||'')||this.open==='auxSelect'&&(id==='metric-'+D.METRICS[this.choice]||id==='ok'&&this.choice===D.METRICS.length||id==='clock-zone'&&this.choice===D.METRICS.length+1)||this.open==='rlDesign'&&id==='rl-'+designList(this.display(),this.config())[this.choice]||this.open==='design'&&id==='design'+this.choice||this.tab===FAV_TAB&&!this.open&&id==='fav-'+this.focus||this.tab===LOCK_TAB&&id==='lock-'+(this.lockFocus|0)||this.open==='favView'&&id==='favview-'+this.choice;
-  // On the design pickers the fill marks the design in use and a white outline the cursor; elsewhere the cursor fills.
-  const picker=(this.open==='design'||this.open==='rlDesign')&&focused;
+  // The fill marks the chosen value and a white outline the cursor (1.6.5, the user: on every screen, as on the design
+  // pickers before; a cursor that filled red looked like a second chosen value)
+  const picker=focused;
   // (1.5.2, the user's picture) raised graphite buttons; the chosen / cursor one red with a soft glow
-  if(typeof cv.card!=='function'||typeof cv.strokeRoundRect!=='function')cv.roundRect(x,y,w,h,6,on||focused&&!picker?'#57202d':'#252a31');   // a canvas without gradients
-  else if(on||focused&&!picker){cv.roundRect(x-4,y-4,w+8,h+8,12,'#e8283c1c');cv.roundRect(x-2,y-2,w+4,h+4,10,'#ff3b4d40');cv.card(x,y,w,h,8,[[0,'#a01f30'],[0.5,'#6e1422'],[1,'#4c0d17']]);cv.strokeRoundRect(x+0.5,y+0.5,w-1,h-1,8,1.5,'#ff5d6b');}
+  if(typeof cv.card!=='function'||typeof cv.strokeRoundRect!=='function')cv.roundRect(x,y,w,h,6,on?'#57202d':'#252a31');   // a canvas without gradients
+  else if(on){cv.roundRect(x-4,y-4,w+8,h+8,12,'#e8283c1c');cv.roundRect(x-2,y-2,w+4,h+4,10,'#ff3b4d40');cv.card(x,y,w,h,8,[[0,'#a01f30'],[0.5,'#6e1422'],[1,'#4c0d17']]);cv.strokeRoundRect(x+0.5,y+0.5,w-1,h-1,8,1.5,'#ff5d6b');}
   else{cv.card(x,y,w,h,8,[[0,'#454a53'],[0.5,'#31353c'],[1,'#22252b']]);cv.strokeRoundRect(x+0.5,y+0.5,w-1,h-1,8,1,'#5a606a');cv.line(x+9,y+1.5,x+w-9,y+1.5,1,'#ffffff26');}if(picker)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],3,'#f3f5f7');if(layoutFocus&&/^part/.test(id||'')&&!on)cv.polyline([[x+2,y+2],[x+w-2,y+2],[x+w-2,y+h-2],[x+2,y+h-2],[x+2,y+2]],2,'#9bacc4');let size=max||30;while(size>18&&cv.textWidth(t(label),size)>w-24)size--;
   if(label==='−'||label==='+'){cv.line(x+w/2-17,y+h/2,x+w/2+17,y+h/2,3,'#f3f5f7');if(label==='+')cv.line(x+w/2,y+h/2-17,x+w/2,y+h/2+17,3,'#f3f5f7');}
   else cv.text(label,x+w/2,y+h/2+size*0.36,size,'#f3f5f7',{align:'center',font:'bold'});targets.push({x,y,w,h,act,label,id:id||label});
