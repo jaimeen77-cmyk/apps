@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.3 (the rpm gauge's steps in Hidden settings)
+
+- The user: "in Hidden settings, drawn each 10 / 30 / 45 / 60 rpm". A fifth row, **RPM gauge steps** (`rpmStep`, default 60
+  as since 1.5.99): the rpm drawn (the gauges and the rpm number) moves on only by this much (`Policy.shownRpm`). The
+  frames' boost to the chosen rate still needs the rpm 60 or more from the drawn one. The Hidden settings panels 72 high,
+  78 apart, to fit five rows.
+- Tests: `rpm-frame-rate`.
+
 ## HUD Redline 1.6.2 (the rpm gauge's frames in Hidden settings)
 
 - The user: "in Hidden settings, 15 / 20 / 25 / 30, 20 chosen now; screens that do not change as they are". A fourth row,
