@@ -157,7 +157,7 @@ function rect(cfg,face0,d){
 // Elements of each layout that move, size and hide on their own (Position / size), in drawing order.
 // Readouts are one group on the bar layouts and one element each on the M layouts.
 const ELEMENTS={
- standard:['mode','gear','alert','gauge','read','mark'],minimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],
+ standard:['mode','gear','alert','gauge','rpm','read','mark'],   // (1.6.1) its rpm numberminimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],
  digital:['mode','alert','gauge','gear','rpm','read','mark'],vfd:['mode','alert','gauge','gear','rpm','read','mark'],vector:['mode','gear','alert','gauge','read','mark'],
  arc:['alert','gauge','gear','mode','readD','readA','readB','readC','mark'],ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],dial:['gauge','readB','readC','readD','gear','mode','readA','mark'],
  shift:['alert','gear','mode','rpm','read','mark'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],needle:['gauge','gear','mode','readA','readB','readC','readD','mark'],
@@ -285,6 +285,7 @@ function keys(state,d){
  const base=[st,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone],memo={};
  return id=>{if(memo[id])return memo[id];let v;
   if(id==='gauge')v=f.clock?full+JSON.stringify(f.clock):full;   // the Classic dial's hands follow the time
+  else if(id==='rpm'&&st==='standard')v=JSON.stringify(base.concat([isNum(f.d.rpm)&&f.d.rpm<9995?Math.max(0,Math.round(f.d.rpm/10)*10):null]));   // (1.6.1) only when the number shown changes
   else if(id==='alert'||id==='rpm'||id==='gear'&&GEAR_FOLLOWS_REVS.includes(st))v=full;
   else if(id==='gear')v=JSON.stringify(base.concat([f.cue.shift,f.cue.limiter,f.blink]));
   else if(id==='read')v=JSON.stringify(base.concat([f.readouts]));

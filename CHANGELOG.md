@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.1 (the Standard layout's rpm number)
+
+- The user: "the Standard layout shows no rpm number", the mock-up's option 1 without its label, larger. The rpm
+  (to 10 rpm) under the bar, left of the readouts row; its own element in Position / size (RPM number), so it can be
+  moved, sized or hidden. Its tile is redrawn only when the number shown changes. Vector is unchanged.
+- Tests: `standard-rpm` (new), `redline-layout-parts`.
+
 ## HUD Redline 1.6.0 (a feature release)
 
 - The user: "1.6.0, a feature addition". The version number only, after 1.5.112 (text readouts on AR navigation)
