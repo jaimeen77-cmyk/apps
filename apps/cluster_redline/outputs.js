@@ -136,7 +136,7 @@ class Outputs {
             const memo = this.displayCfg || (this.displayCfg = {}), m = memo[name];
             const arg = m && m.local === local && m.displayMode === ov.displayMode && m.hudExclusive === ov.hudExclusive && m.appEnabled === ov.appEnabled ? m.arg : (memo[name] = Object.assign({ local, arg: Object.assign({}, local, ov) }, ov)).arg;
             // (1.4.45) the parking radar's place while it shows: the HUD's parts under it are not painted (hud-compose.js)
-            out.avoid = name === 'hud' ? this.pdcAvoid || null : null;
+            out.avoid = name === 'hud' ? this.pdcAvoid || null : null; out.alertAvoid = name === 'hud' ? this.alertAvoid || null : null;   // (1.6.4) a vehicle alert's place
             states[name] = out.tick(now, arg);
             if (selected === 'stock' && cfg.appEnabled) states[name].reason = 'stock';
             else if(greeting && cfg.appEnabled)states[name].reason='greeting';

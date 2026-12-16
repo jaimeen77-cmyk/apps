@@ -123,7 +123,7 @@ Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoo
 // glow, the weather as text only (its temperature larger), the white-frame traffic light, the blind spot white, the
 // headway's usual colour white, the lane picture's white cars
 Object.assign(defaults,{hudPdcGlow:'off',hudWeatherStyle:'box',hudWeatherTemp:'same',hudLightStyle:'black',hudTurnBlindColor:'blue',hudHeadwayColor:'blue',hudLaneCars:'grey'});
-Object.assign(defaults,{navArrowStyle:'icon',navSteps:'on',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:100,hudCarAlertHidden:false});
+Object.assign(defaults,{navArrowStyle:'icon',navSteps:'on',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarAlertClear:'on',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:100,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});
  PARTS.concat(LEGACY_PARTS).forEach(p=>{defaults[d+p+'OffsetX']=0;defaults[d+p+'OffsetY']=d==='cluster'&&/^Aux(Left|Right)$/.test(p)?50:0;defaults[d+p+'WidthScale']=100;defaults[d+p+'HeightScale']=100;defaults[d+p+'Hidden']=false;});
@@ -206,7 +206,7 @@ out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLin
  if(typeof raw.hudDoorScale==='number'&&isFinite(raw.hudDoorScale))out.hudDoorScale=Math.max(20,Math.min(200,Math.round(raw.hudDoorScale/5)*5));
  // vehicle alerts (1.3.48): all of them by default and no option any more (main.js sets 'all' at the start); hidden
  // only in the Navigation tab's Position / size
- out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=raw.hudCarCams==='nav'?'nav':'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;
+ out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=raw.hudCarCams==='nav'?'nav':'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;out.hudCarAlertClear=raw.hudCarAlertClear==='off'?'off':'on';   /* (1.6.4) while an alert shows, what is under it hidden */
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudCarAlert'+s];if(typeof v==='number'&&isFinite(v))out['hudCarAlert'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
  // (1.5.14) the size on the new base; a size set before (hudCarAlertScale, also in a favourite or a driver's saved settings) three times
  {const v=alertSize(raw);if(v!==undefined)out.hudCarAlertSize=v;}
