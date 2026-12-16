@@ -18,7 +18,7 @@ const PROFILES = {
 };
 // Zero RPM settings mean the selected profile's defaults, rather than engine-off.
 const FRAME_RATE = 15;   // (1.5.94, the user: the CPU; probe-7: the frame's checks 18-24 % of a core whatever the layout) 15 a second (was 20); 30 while the rpm moves, 5 with nothing shown
-const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
+const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 60, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
 Object.assign(DEFAULTS,{hudTrafficMode:'off'});
 Object.assign(DEFAULTS, { sportClusterOutput: 'redline', sportHudOutput: 'stock', allClusterOutput: 'stock', allHudOutput: 'stock',
     clusterOffsetX: 0, clusterOffsetY: 0, clusterWidthScale: 80, clusterHeightScale: 80,
@@ -170,7 +170,7 @@ class Policy {
         const dt = now - d.at; if (dt > 0) { d.v += (this.rpm - d.v) * (1 - Math.exp(-dt / RPM_EASE_MS)); d.at = now; }
         if (Math.abs(this.rpm - d.v) < 5) d.v = this.rpm;
         const r = Math.round(d.v / 10) * 10;
-        if (typeof d.shown !== 'number' || Math.abs(r - d.shown) >= RPM_STEP) d.shown = r;
+        if (typeof d.shown !== 'number' || Math.abs(r - d.shown) >= (this.rpmStep || RPM_STEP)) d.shown = r;   // (1.6.3) the step chosen in Hidden settings
         return d.shown;
     }
     /** (1.5.32) the drawn rpm still on its way to the car's (the background app then draws more often) */
@@ -183,7 +183,7 @@ class Policy {
         else if (this.rpm >= 100) this.runningSeen = true;
     }
     evaluate(now, ready, config, requireRpm) {
-        const cfg = settings(config);
+        const cfg = settings(config); this.rpmStep = cfg.rpmStep;
         const fresh = (at, ttl) => at !== null && now >= at && now - at <= ttl;
         let reason = cfg.displayMode === 'all' ? 'all_modes' : 'sport';
         if (!cfg.appEnabled) reason = 'disabled';
