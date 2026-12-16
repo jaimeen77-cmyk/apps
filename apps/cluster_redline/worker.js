@@ -853,7 +853,7 @@ function start(ctx) {
         // (1.5.32, the user: draw the RPM gauges right) 30 frames a second while a gauge is on its way to the car's rpm,
         // the usual rate (20) once it is there
         WM_().add('frame', wt);
-        if (!stopped) { let fr = config.frameRate; try { if (boostRpm && controller.policy.rpmMoving()) fr = Math.max(fr, MOVING_FPS); if (steadyNow && !(boostRpm && controller.policy.rpmMoving())) fr = Math.min(fr, STEADY_FPS); if (idleNow) fr = Math.min(fr, IDLE_FPS); } catch (e) {}
+        if (!stopped) { let fr = config.frameRate; try { if (boostRpm && controller.policy.rpmMoving()) fr = Math.max(fr, config.rpmFrameRate || MOVING_FPS);   /* (1.6.2, the user) 15 / 20 / 25 / 30 in Hidden settings (20 as before) */ if (steadyNow && !(boostRpm && controller.policy.rpmMoving())) fr = Math.min(fr, STEADY_FPS); if (idleNow) fr = Math.min(fr, IDLE_FPS); } catch (e) {}
             timer = setTimeout(tick, Math.max(15, 1000 / fr - (mono() - at))); armTurnEdge(); }
     }
     if (ctx.app && ctx.app.once) ctx.app.once('shutdown', stop);

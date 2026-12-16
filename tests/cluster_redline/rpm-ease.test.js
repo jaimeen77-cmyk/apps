@@ -16,7 +16,7 @@ const q=new Policy(),cfg=settings({displayMode:'all',engineProfile:'petrol'});q.
 const e=q.evaluate(10,true,cfg,true);assert(e.rpm<3500,'drawn rpm still easing: '+e.rpm);assert.strictEqual(e.engineStopped,false);
 // while a gauge is on its way: drawn 30 times a second, then the usual 20
 {const m=new Policy();m.rpmSample(2000,0);m.shownRpm(0);assert.strictEqual(m.rpmMoving(),false);m.rpmSample(3000,10);m.shownRpm(10);assert.strictEqual(m.rpmMoving(),true);m.shownRpm(2000);assert.strictEqual(m.rpmMoving(),false,'there');
- const w=require('fs').readFileSync(path.join(root,'worker.js'),'utf8');assert(/if \(boostRpm && controller\.policy\.rpmMoving\(\)\) fr = Math\.max\(fr, MOVING_FPS\);/.test(w)&&/\['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'\]\.indexOf\(sc\.hudDesign\) >= 0 \|\| sc\.hudDesign !== 'own' && sc\.hudRpmGaugeHidden\)/.test(w)&&/const MOVING_FPS = 20, IDLE_FPS = 5;/.test(w));}
+ const w=require('fs').readFileSync(path.join(root,'worker.js'),'utf8');assert(/if \(boostRpm && controller\.policy\.rpmMoving\(\)\) fr = Math\.max\(fr, config\.rpmFrameRate \|\| MOVING_FPS\);/.test(w)&&/\['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'\]\.indexOf\(sc\.hudDesign\) >= 0 \|\| sc\.hudDesign !== 'own' && sc\.hudRpmGaugeHidden\)/.test(w)&&/const MOVING_FPS = 20, IDLE_FPS = 5;/.test(w));}
 console.log('PASS: the rpm drawn eases between the car\'s values; the checks use the values as sent');
 
 // (1.5.73, the user: 26 % CPU standing still) the idle rpm wandering by +-25: the rpm drawn holds (no repaint), no 30 fps

@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.2 (the rpm gauge's frames in Hidden settings)
+
+- The user: "in Hidden settings, 15 / 20 / 25 / 30, 20 chosen now; screens that do not change as they are". A fourth row,
+  **RPM gauge frames** (`rpmFrameRate`, default 20): the frames a second while the rpm moves (was fixed at 20). Unchanged
+  screens (7 after 0.6 s) and nothing shown (5) stay as they were; the base 15 too. The Hidden settings panels a little lower
+  (84 high, 92 apart) to fit four rows.
+- Tests: `rpm-frame-rate` (new), `rpm-ease`.
+
 ## HUD Redline 1.6.1 (the Standard layout's rpm number)
 
 - The user: "the Standard layout shows no rpm number", the mock-up's option 1 without its label, larger. The rpm
