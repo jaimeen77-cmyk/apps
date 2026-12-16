@@ -15,7 +15,7 @@ const hiddenCluster=()=>true;   // (1.5.59, the user: the English edition as the
 //  - Cluster settings menu (clusterMenu, off): the CLUSTER tab and the car's CLUSTER bar button only when on.
 // The English edition has none of them (everything shown, nothing locked).
 const driveLockable=()=>true,   // (1.5.59) the Hidden settings (drive lock, HUD animation, cluster menu) in both editions
- HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'];
+ HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'],LOCK_STOPS=10;   // (1.6.2) three switches (two stops each) and the rpm frames' four
 const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
@@ -189,6 +189,9 @@ class SettingsPage{
  guard(fn){return (...a)=>{if(this.driveLocked()){this.lockSaid=Date.now();this.changed();return;}return fn(...a);};}
  setDriveLock(on){this.setHidden(0,on);}
  setHidden(row,on){const k=HIDDEN_KEYS[row];if(!k)return;this.settings.set(k,on?'on':'off');this.lockFocus=row*2+(on?0:1);this.changed();}
+ // (1.6.2, the user) the rpm gauge's frames a second while the rpm moves: 15 / 20 (as before) / 25 / 30, in Hidden settings
+ rpmFrame(){const v=Number(this.settings.get('rpmFrameRate'));return D.RPM_FRAME_RATES.includes(v)?v:20;}
+ setRpmFrame(v){if(!D.RPM_FRAME_RATES.includes(v))return;this.settings.set('rpmFrameRate',v);this.lockFocus=6+D.RPM_FRAME_RATES.indexOf(v);this.changed();}
  hiddenOn(row){return row===0?this.driveLockOn():this.settings.get(HIDDEN_KEYS[row])==='on';}
  // (1.4.54 / 1.5.0, Korean edition) the cluster display settings show only with Hidden settings -> Cluster settings menu on.
  // The tabs drawn are the visible ones; a tab bar index is mapped back.
@@ -235,7 +238,7 @@ class SettingsPage{
   this.changed();
  }
  move(delta){
-  if(this.tab===LOCK_TAB){this.lockFocus=((this.lockFocus|0)+delta+6)%6;}
+  if(this.tab===LOCK_TAB){this.lockFocus=((this.lockFocus|0)+delta+LOCK_STOPS)%LOCK_STOPS;}
   else if(this.tab===FAV_TAB&&!this.open){const n=FAV_COUNT*3+1;this.focus=(this.focus+delta+n)%n;}
   else if(this.open==='favView'){this.choice=(this.choice+delta+2)%2;}
   else if(!this.open)this.focus=(this.focus+delta+this.keys().length)%this.keys().length;
@@ -278,10 +281,10 @@ class SettingsPage{
   if(item.key==='comfortShiftRpm')return cfg.comfortShiftRpm?cfg.comfortShiftRpm+' rpm':tr('Automatic')+' · '+Math.round(cfg.shiftRpm*0.9/100)*100+' rpm';
   const selected=options(item,cfg).find(o=>o[0]===(item.key==='clusterYieldGuidance'||item.key==='clusterYieldAcc'||item.key==='hudHideWaze'||item.key==='hudCarCams'||item.key==='hudRoadAlerts'||item.key==='hudCarAlerts'?cfg[item.key]:this.settings.get(item.key)));return selected?t(selected[1]):t('Check required');
  }
- change(delta){if(this.tab===LOCK_TAB){this.setHidden(Math.floor((this.lockFocus|0)/2),delta<0);return;}if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
+ change(delta){if(this.tab===LOCK_TAB){const f=this.lockFocus|0;if(f>=6){const R=D.RPM_FRAME_RATES,i=R.indexOf(this.rpmFrame());this.setRpmFrame(R[Math.max(0,Math.min(R.length-1,i+(delta>0?1:-1)))]);return;}this.setHidden(Math.floor(f/2),delta<0);return;}if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
  activate(index){
   if(index!==undefined)this.focus=index;
-  if(this.tab===LOCK_TAB){const f=this.lockFocus|0;this.setHidden(Math.floor(f/2),f%2===0);return;}
+  if(this.tab===LOCK_TAB){const f=this.lockFocus|0;if(f>=6){this.setRpmFrame(D.RPM_FRAME_RATES[f-6]);return;}this.setHidden(Math.floor(f/2),f%2===0);return;}
   if(this.tab===FAV_TAB&&!this.open){if(this.focus>=FAV_COUNT*3)this.resetAll();else this.favAction(Math.floor(this.focus/3)+1,this.focus%3);return;}
   const item=this.item();if(!item)return;
   this.choice=0;
@@ -1422,14 +1425,17 @@ class SettingsPage{
  drawDriveLock(cv,targets){
   const rows=[['No operation while driving','While the car moves (5 km/h and up) the settings screen takes no input.'],
    ['Animation layout','Off: no Animation layout on the HUD or the cluster (moving pictures in the driver\'s view).'],
-   ['Cluster settings menu','On: the cluster display settings tab and the CLUSTER button work.']];
-  rows.forEach(([name,note],row)=>{const y=96+row*112,on=this.hiddenOn(row);
+   ['Cluster settings menu','On: the cluster display settings tab and the CLUSTER button work.'],
+   ['RPM gauge frames','A second while the rpm moves; higher is smoother but uses more CPU.']];
+  // (1.6.2) four rows: each panel lower than before (84 high, 92 apart; was 104 and 112)
+  const panel=(y)=>{if(typeof cv.card==='function'&&typeof cv.strokeRoundRect==='function'){cv.card(70,y+2,1476,84,14,[[0,'#262a31'],[1,'#191c21']]);cv.strokeRoundRect(70.5,y+2.5,1475,83,14,1,'#3d434c');}};
+  rows.forEach(([name,note],row)=>{const y=84+row*92;
    // (1.5.2, the user's picture) each switch on its own raised panel
-   if(typeof cv.card==='function'&&typeof cv.strokeRoundRect==='function'){cv.card(70,y+2,1476,104,14,[[0,'#262a31'],[1,'#191c21']]);cv.strokeRoundRect(70.5,y+2.5,1475,103,14,1,'#3d434c');}
-   cv.text(tr(name),100,y+40,28,'#f3f5f7',{literal:true});cv.text(tr(note),100,y+76,19,'#8d9aab',{literal:true});
-   [['On',true],['Off',false]].forEach(([label,v],k)=>this.button(cv,targets,tr(label),940+k*300,y+22,280,60,()=>{this.setHidden(row,v);},on===v,'lock-'+(row*2+k)));});
+   panel(y);cv.text(tr(name),100,y+36,27,'#f3f5f7',{literal:true});cv.text(tr(note),100,y+68,18,'#8d9aab',{literal:true});
+   if(row<3){const on=this.hiddenOn(row);[['On',true],['Off',false]].forEach(([label,v],k)=>this.button(cv,targets,tr(label),940+k*300,y+17,280,56,()=>{this.setHidden(row,v);},on===v,'lock-'+(row*2+k)));return;}
+   const now=this.rpmFrame();D.RPM_FRAME_RATES.forEach((v,k)=>this.button(cv,targets,String(v),940+k*150,y+17,130,56,()=>{this.setRpmFrame(v);},now===v,'lock-'+(6+k)));});
   const d=this.liveState&&this.liveState.driving,kmh=d&&typeof d.kmh==='number'?Math.round(d.kmh)+' km/h':tr('unknown');
-  cv.text(tr('Vehicle speed now')+': '+kmh+(this.moving()?'  ·  '+tr('moving'):'')+'   ·   '+tr('Shown after three presses on Basic settings within 2 s, until the app restarts.'),100,452,19,'#6f7c8c',{literal:true});
+  cv.text(tr('Vehicle speed now')+': '+kmh+(this.moving()?'  ·  '+tr('moving'):'')+'   ·   '+tr('Shown after three presses on Basic settings within 2 s, until the app restarts.'),100,482,19,'#6f7c8c',{literal:true});
  }
  drawLockBar(cv){
   const fresh=this.lockSaid&&Date.now()-this.lockSaid<3000;
