@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.5 (the cursor as a white outline)
+
+- The user: on the turn signal screen both **Off** and **On** were red (the cursor on Off, On chosen), read as Off. On
+  every settings screen the red fill now marks only the chosen value and the cursor is a white outline, as on the design
+  pickers before (`settings-ui.js` `button()`).
+- Tests: `cursor-outline` (new).
+
 ## HUD Redline 1.6.4 (vehicle alerts first)
 
 - The user: "vehicle alerts are important: while one shows, hide what is under it", the turn signals excepted, set in the
