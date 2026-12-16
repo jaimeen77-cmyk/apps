@@ -1,4 +1,4 @@
-# HUD Redline 1.6.3 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.4 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -114,7 +114,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.3** at the top right means it is done.
+4. Open the app: **v1.6.4** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -802,6 +802,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - **Speed cameras** from: **Navigation + public camera list** (default: besides the navigation's cameras, cameras ahead from the public speed camera list and the car's position) / **Navigation only**.
 - Speeding and school zone signs come from the car's speed and the front camera's sign recognition.
 - The check line under the tab shows the signals received.
+- **Alerts first** (1.6.4): in Position / size, select **Vehicle alerts**; the button next to **Hide selected** turns it **On** (default) / **Off**. While an alert shows, the HUD features under its badge (Redline layout parts, navigation, headway, lane picture, traffic light, weather, door warning and so on) are hidden, and shown again when it goes. The turn signals and the blind spot warning are never hidden.
 
 ---
 

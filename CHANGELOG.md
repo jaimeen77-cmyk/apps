@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.4 (vehicle alerts first)
+
+- The user: "vehicle alerts are important: while one shows, hide what is under it", the turn signals excepted, set in the
+  vehicle alerts' settings. Then (the user) "in the place where the vehicle alerts are turned on and off": in Position / size
+  (HUD features), with **Vehicle alerts** selected, a button **Alerts first · On / Off** next to **Hide selected**
+  (`hudCarAlertClear`, on by default; no row in the NAV tab): while an
+  alert badge shows (not its preview), its place (`controller.alertAvoid`, from the next frame) is avoided like the parking
+  radar's: the Redline layout's parts, the AR arrow, the default design, the navigation parts (`hud-compose.js`) and the
+  launch, headway, traffic light, weather, music, lane picture and door overlays under it are not drawn. The turn signals
+  (in the HUD or as an overlay) and the blind spot are drawn as before.
+- Tests: `alert-clear` (new).
+
 ## HUD Redline 1.6.3 (the rpm gauge's steps in Hidden settings)
 
 - The user: "in Hidden settings, drawn each 10 / 30 / 45 / 60 rpm". A fifth row, **RPM gauge steps** (`rpmStep`, default 60
