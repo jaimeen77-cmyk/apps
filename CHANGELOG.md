@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.8 (Alerts menu; ice warning and cold tyres)
+
+- The user: an **Alerts** menu in Basic, after HUD lamps, with Engine warm-up, Tyre pressure alert, Door-open warning
+  and the new Ice warning (moved out of HUD lamps; their settings are kept). Vehicle alerts stay in the navigation tab
+  (they come from the navigation's speed limits, school zones and cameras).
+- **Ice warning** (`ice-hud.js`), off by default: the car's outside temperature at or under 1 to 5 °C (3 °C when first
+  on) brings a blue badge with a snowflake and the temperature; it goes once 1 °C over. **Cold tyres**, off by default:
+  the mean TPMS tyre temperature under 10 / 15 / 20 / 25 °C (15 °C) brings an amber badge until warm, then not again that
+  drive. Both at once: one badge of two lines. Always / 10 s at each start; a change held 5 s. Its own HUD feature in
+  Position / size; where badges overlap the pressure alert shows first, then this, then the warm-up. The outside
+  temperature and the tyre values are asked for only while on; drawn again only when what it shows changes.
+
 ## HUD Redline 1.6.7 (tyre pressure alert)
 
 - The user: an alert under a pressure set. Basic → HUD lamps → **Tyre pressure alert** (off by default): the unit psi

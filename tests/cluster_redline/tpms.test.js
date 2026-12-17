@@ -44,8 +44,8 @@ if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((s) => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
-  p.selectTab(0); p.activate(p.keys().indexOf('hudLamps')); assert(p.keys().includes('hudTpms'));
-  { const cv = p.draw(new Canvas(1600, 520)), rows = cv.targets.filter((t) => p.keys().includes(t.id)); assert.strictEqual(rows.length, 10); assert(rows.every((t) => t.y + t.h <= 448), 'ten rows above Back'); }
+  p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); assert(p.keys().includes('hudTpms'), 'in Alerts (1.6.8)');
+  { const cv = p.draw(new Canvas(1600, 520)), rows = cv.targets.filter((t) => p.keys().includes(t.id)); assert.strictEqual(rows.length, 4); assert(rows.every((t) => t.y + t.h <= 448), 'the rows above Back'); }
   p.focus = p.keys().indexOf('hudTpms'); p.activate(); assert.strictEqual(p.open, 'tpms');
   const tap = (id) => p.draw(new Canvas(1600, 520)).targets.find((t) => t.id === id).run();
   tap('tpms-hudTpms-on'); assert.strictEqual(v.hudTpms, 'on');
