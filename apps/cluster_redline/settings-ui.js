@@ -1271,7 +1271,8 @@ class SettingsPage{
   cv.text(tr('Settings per driver'),100,126,32,'#ef4050',{literal:true});
   [['driverProfiles',on?'on':'off','Settings per driver'],['greetHello',cfg.greetHello,'Greeting at the engine start'],['greetBye',cfg.greetBye,'Goodbye when the engine is switched off']].forEach(([key,now,label],i)=>{
    const y=146+i*84;cv.text(tr(label),100,y+43,28,on||!i?'#f3f5f7':'#7f8b9a',{literal:true});
-   [['on','On'],['off','Off']].forEach((o,j)=>this.button(cv,local,tr(o[1]),820+j*366,y,352,64,()=>set(key,o[0]),now===o[0],key+'-'+o[0]));
+   // (1.6.9, the user) the goodbye: Trip summary / Goodbye / Off
+   (key==='greetBye'?[['summary','Trip summary',244,234],['on','Goodbye only',244,234],['off','Off',244,234]]:[['on','On',366,352],['off','Off',366,352]]).forEach((o,j)=>this.button(cv,local,tr(o[1]),820+j*o[2],y,o[3],64,()=>set(key,o[0]),now===o[0],key+'-'+o[0]));
   });
   cv.text(tr('The greeting and the goodbye need settings per driver on. On the HUD and the cluster, 5 s.'),100,420,20,'#91a1b6',{literal:true});
   cv.text(this.driverValue(),100,470,22,'#c1cddd',{literal:true});

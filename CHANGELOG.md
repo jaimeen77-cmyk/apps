@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.9 (goodbye with the trip summary)
+
+- The user: Settings per driver → the goodbye is now **Trip summary / Goodbye only / Off** (Goodbye only, as before, by
+  default). Trip summary shows under the words, on the HUD and the cluster, the drive's time, distance, average and top
+  speed (`trip-meter.js`: counted from the car's speed, already read, since the engine started; off for 10 min or more
+  starts a new drive). No fuel economy (the user). Its taller picture is drawn only for the goodbye and dropped after.
+
 ## HUD Redline 1.6.8 (Alerts menu: danger alerts in turn; ice warning, cold tyres, rest, low battery)
 
 - The user: an **Alerts** menu in Basic, after HUD lamps: **Danger alerts**, Engine warm-up and the Door-open warning
