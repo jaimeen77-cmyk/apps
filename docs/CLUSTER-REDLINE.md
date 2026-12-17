@@ -1,4 +1,4 @@
-# HUD Redline 1.6.5 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.6 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -43,6 +43,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Headway · lead car leaving | Time and distance to the car ahead; the car ahead leaving while you stand | [Headway](#lead-car-headway) |
 | | Traffic light | Colour, left-turn arrow, a reminder when it turns green | [Traffic light](#traffic-light) |
 | | Weather | Weather and outside temperature; rain judged by the wipers | [Weather](#weather) |
+| | Engine warm-up | A badge until the oil is warm, the red zone lower meanwhile | [Engine warm-up](#engine-warm-up) |
 | | Parking radar | 8 zones front and rear, 6 on each side | [Parking radar](#parking-radar) |
 | | Turn signals · blind spot | Indicators and hazards, the mirror warning | [Turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) |
 | | Door-open warning | Doors, bonnet, boot | [Door](#door-open-warning) |
@@ -114,7 +115,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.5** at the top right means it is done.
+4. Open the app: **v1.6.6** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -320,6 +321,22 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 - The car does not give the weather to apps: it needs the **lead-car helper 0.11.2+**. The temperature is the car's outside temperature.
 - The bottom **Camera:** line shows the weather now or why none comes (helper not connected, helper 0.11.2 needed, nothing received yet, weather unknown).
 - Its default place is right of the traffic light.
+
+#### Engine warm-up
+
+Since 1.6.6. Turn it on in Basic → HUD lamps → **Engine warm-up**.
+
+| Item | Choices | What it does |
+|---|---|---|
+| HUD warm-up badge | Off (default) / On | While the engine oil is under the warm temperature, a **Warming up** badge on the HUD (the oil temperature, a bar to the warm temperature, the rpm advised). |
+| Warm at (oil) | 70 / **80** (default) / 90 °C | The badge goes once the oil reaches it. The default is Warm-Up's. |
+| Red zone while cold | As always / 3000 / **3500** (default) / 4000 rpm | While warming up the rev bar's red zone and the shift lights start at this rpm (HUD and cluster). |
+| Engine warm-up · Position / size | Opens the screen | The badge's place and size in HUD features |
+
+- Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than a minute starts a new drive.
+- The oil temperature is the one the readouts use. The badge is drawn again only when it changes by a whole degree, so it costs next to nothing.
+- The line at the bottom shows the oil temperature now and whether it is warming up. Without an oil temperature there is no badge and no change to the red zone.
+- Its default place is under the layout, in the middle.
 
 #### Parking radar
 
@@ -842,6 +859,7 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Traffic light | HUD lamps → Traffic light | on | the camera sees a light, or a listed light within 300 m |
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
+| Engine warm-up | HUD lamps → Engine warm-up | off | until the oil reaches the warm temperature |
 | Parking radar | HUD lamps → Parking radar | off | from R until the parking ends |
 | Turn signals | HUD lamps → Turn signals on HUD | off | while the indicators or hazards flash |
 | Blind spot | Turn signals screen | off | a mirror lamp lit (engine running) |
