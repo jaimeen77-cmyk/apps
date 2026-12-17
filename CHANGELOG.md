@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.10 (alert sounds shown right; the guide's Alerts section)
+
+- Fix: Alert sounds showed the four new sounds of 1.6.8 (tyre pressure low, ice warning, rest alert, battery low) as Off
+  even when turned on (the screen did not read them back); they played as set. The HUD lamps row's count left them out
+  too.
+- The guide: a section of its own for Basic → Alerts (Danger alerts, the engine warm-up, the door-open warning) with
+  the menus, each screen, the HUD badges, the danger alerts taking turns (GIF) and the goodbye's trip summary.
+
 ## HUD Redline 1.6.9 (goodbye with the trip summary)
 
 - The user: Settings per driver → the goodbye is now **Trip summary / Goodbye only / Off** (Goodbye only, as before, by

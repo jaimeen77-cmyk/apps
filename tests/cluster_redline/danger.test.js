@@ -71,5 +71,7 @@ if (process.argv[2]) {
   p.back(); p.back(); p.back(); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('alertSounds')); assert.strictEqual(p.open, 'alertSounds');
   { const t = p.draw(new Canvas(1600, 520), '', {}).targets; ['soundTpms', 'soundIce', 'soundRest', 'soundBattery'].forEach((k) => assert(t.some((x) => x.id === k + '-on'), k));
     t.forEach((a) => assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, a.id)); }
+  // (1.6.9) the screen reads them: on shows on
+  t0: { const t = p.draw(new Canvas(1600, 520), '', {}).targets; t.find((x) => x.id === 'soundRest-on').run(); assert.strictEqual(v.soundRest, 'on'); assert.strictEqual(p.configNow().soundRest, 'on', 'read back by the screen'); assert.strictEqual(p.configNow().soundRestId, 16); }
 }
 console.log('danger: ok');
