@@ -40,6 +40,8 @@ function demand(base,mode){
  // (1.6.8) the ice warning: the outside temperature; cold tyres: the TPMS temperatures
  if(enabled&&cfg.hudIce==='on')aux.add('outside');
  if(enabled&&cfg.hudIceCold==='on')aux.add('tyres');
+ // (1.6.8) the low battery: the battery charge (the readouts' Battery charge)
+ if(enabled&&cfg.hudBattery==='on')aux.add('batteryCharge');
  // (1.5.60) the AR turn check: the yaw rate, and the guidance as for the HUD arrow (ar-turn-check.js)
  const arCheck=enabled&&cfg.arTurnCheck==='on';if(arCheck){aux.add('yaw');aux.add('steer');}
  SOURCES.forEach(s=>{if(Object.keys(s.members).some(k=>aux.has(auxOf(k))))add(s.iface,s.field);});

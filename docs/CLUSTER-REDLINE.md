@@ -341,7 +341,7 @@ Since 1.6.6. Turn it on in Basic → Alerts → **Engine warm-up** (in HUD lamps
 
 #### Tyre pressure alert
 
-Since 1.6.7. Turn it on in Basic → Alerts → **Tyre pressure alert** (in HUD lamps before 1.6.8).
+Since 1.6.7. Turn it on in Basic → Alerts → Danger alerts → **Tyre pressure alert** (in HUD lamps before 1.6.8).
 
 | Item | Choices | What it does |
 |---|---|---|
@@ -358,18 +358,35 @@ Since 1.6.7. Turn it on in Basic → Alerts → **Tyre pressure alert** (in HUD 
 
 #### Ice warning and cold tyres
 
-Since 1.6.8. Turn it on in Basic → Alerts → **Ice warning**.
+Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Ice warning**.
 
 | Item | Choices | What it does |
 |---|---|---|
 | Ice warning (outside) | Off (default) / 1 to 5 °C or under (3 °C when first on) | When the car's outside temperature is **at or under** this, a blue **Ice warning** badge (a snowflake, the outside temperature). It goes once 1 °C over. |
 | Cold tyres | Off (default) / under 10, 15, 20, 25 °C (15 °C when first on) | When the mean of the four tyre temperatures is **under** this, an amber **Cold tyres** badge. It goes once warm, and not again that drive. |
 | Show | **Always** (default) / 10 s at each start | |
-| Ice warning · Position / size | Opens the screen | Its place and size in HUD features |
+| Danger alerts · Position / size | Opens the screen | The place and size the four danger alerts share |
 
 - Both at once show in one badge of two lines.
 - The tyre temperature is the air in the tyres as the TPMS reads it, not the road's: the ice warning uses the outside temperature.
-- A change must hold 5 s. Badges in the same place: the pressure alert first, then ice / cold tyres, then the warm-up.
+- A change must hold 5 s.
+
+#### Danger alerts (rest, low battery, taking turns)
+
+Since 1.6.8. Basic → **Alerts** has Danger alerts, Engine warm-up and the Door-open warning; **Danger alerts** has the
+tyre pressure, the ice warning, the rest alert and the low battery.
+
+- The four share one place on the HUD (one Position / size). More than one at once **take turns every 2 s**, dots in the
+  badge's top right saying which. The warm-up badge gives way while a danger alert shows.
+
+| Item | Choices | What it does |
+|---|---|---|
+| Rest alert | Off (default) / 1.5, 2, 3 h driving (2 h when first on) | After this long since the engine started, a **Take a break** badge for 10 s. With the engine off for more than 15 min it counts again from the start. |
+| Again | **Every 30 min** (default) / Only once | Driving on without a stop: again every 30 min. |
+| Battery low | Off (default) / under 50, 60, 70, 80 % (60 % when first on) | The car's battery charge read once within 1 min of the engine starting; under the limit a **Battery low** badge for 10 s. |
+
+- The battery charge is the readouts' Battery charge; the screen shows it now.
+- Alert sounds (HUD lamps → Alert sounds) has the tyre pressure low, the ice warning, the rest alert and the battery low (off by default, once as each shows).
 
 #### Parking radar
 
@@ -893,8 +910,10 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
 | Engine warm-up | Alerts → Engine warm-up | off | until the oil reaches the warm temperature |
-| Tyre pressure | Alerts → Tyre pressure alert | off | while any tyre is under the limit (34 psi) |
-| Ice / cold tyres | Alerts → Ice warning | off | outside 3 °C or under / tyre mean under 15 °C |
+| Tyre pressure | Alerts → Danger alerts → Tyre pressure alert | off | while any tyre is under the limit (34 psi) |
+| Ice / cold tyres | Alerts → Danger alerts → Ice warning | off | outside 3 °C or under / tyre mean under 15 °C |
+| Rest | Alerts → Danger alerts → Rest alert | off | 2 h driving, then every 30 min, 10 s |
+| Low battery | Alerts → Danger alerts → Battery low | off | the charge under 60 % just after the start, 10 s |
 | Parking radar | HUD lamps → Parking radar | off | from R until the parking ends |
 | Turn signals | HUD lamps → Turn signals on HUD | off | while the indicators or hazards flash |
 | Blind spot | Turn signals screen | off | a mirror lamp lit (engine running) |

@@ -37,20 +37,19 @@ assert.strictEqual(T.shown(2.3, 'psi'), '33'); assert.strictEqual(T.shown(2.3, '
 // the worker: the alert, the badge, the warm-up badge giving way
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/tpmsNow = live && config\.appEnabled \? tpmsAlert\.tick\(config, auxNow && auxNow\.tyrePressure, engineOn, at\) : null;/.test(src));
-  assert(/const tpmsShown = tpmsOverlay\.tick\(tpmsNow && !accOver\(D\.tpmsRect\(config\)\) \? tpmsNow : null/.test(src));
-  assert(/!\(tpmsShown && D\.overlaps\(D\.warmRect\(config\), D\.tpmsRect\(config\)\)\)/.test(src)); assert(/tpmsOverlay\.close\(\)/.test(src)); }
+  assert(/DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src), '(1.6.8) in the danger alerts'); }
 // the settings screen (with a built stage)
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((s) => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
-  p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); assert(p.keys().includes('hudTpms'), 'in Alerts (1.6.8)');
+  p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); p.activate(p.keys().indexOf('hudDanger')); assert(p.keys().includes('hudTpms'), 'in Alerts → Danger alerts (1.6.8)');
   { const cv = p.draw(new Canvas(1600, 520)), rows = cv.targets.filter((t) => p.keys().includes(t.id)); assert.strictEqual(rows.length, 4); assert(rows.every((t) => t.y + t.h <= 448), 'the rows above Back'); }
   p.focus = p.keys().indexOf('hudTpms'); p.activate(); assert.strictEqual(p.open, 'tpms');
   const tap = (id) => p.draw(new Canvas(1600, 520)).targets.find((t) => t.id === id).run();
   tap('tpms-hudTpms-on'); assert.strictEqual(v.hudTpms, 'on');
   tap('tpms-hudTpmsUnit-bar'); assert.deepStrictEqual([v.hudTpmsUnit, v.hudTpmsLow], ['bar', 2.3], 'the limit kept in the new unit');
   tap('tpms-hudTpmsLow-2.1'); assert.strictEqual(v.hudTpmsLow, 2.1); tap('tpms-hudTpmsShow-10s'); assert.strictEqual(v.hudTpmsShow, '10s');
-  tap('tpms-place'); assert.strictEqual(p.open, 'layout'); assert(p.selectedLayoutParts().some((x) => x.key === 'Tpms')); p.back(); assert.strictEqual(p.open, 'tpms');
+  tap('tpms-place'); assert.strictEqual(p.open, 'layout'); assert(p.selectedLayoutParts().some((x) => x.key === 'Danger')); p.back(); assert.strictEqual(p.open, 'tpms');
 }
 console.log('tpms: ok');
