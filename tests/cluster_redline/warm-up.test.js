@@ -35,7 +35,7 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/warmNow = live && config\.appEnabled \? warmUp\.tick\(config, auxNow && auxNow\.oil, engineOn, at\) : null;/.test(src));
   assert(/controller\.tick\(at, WARM\.warmView\(config, warmNow\)\)/.test(src));
-  assert(/warmOverlay\.tick\(warmNow && !accOver\(D\.warmRect\(config\)\) && !\(tpmsShown/.test(src)); assert(/warmOverlay\.close\(\)/.test(src)); }
+  assert(/warmOverlay\.tick\(warmNow && !accOver\(D\.warmRect\(config\)\) && !\(dangerShown && D\.overlaps\(D\.warmRect\(config\), D\.dangerRect\(config\)\)\)/.test(src)); assert(/warmOverlay\.close\(\)/.test(src)); }
 // overlay (stub drawing: the kit canvas is not loaded on the host)
 { const Module = require('module'), orig = Module._load;
   Module._load = function (r) { if (r === './kit/canvas') { class C { constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8Array(w * h * 4); } clear() {} roundRect() {} strokeRoundRect() {} circle() {} text() {} } return { Canvas: C }; } return orig.apply(this, arguments); };
@@ -53,7 +53,7 @@ if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((s) => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
-  p.selectTab(0); p.activate(p.keys().indexOf('hudLamps')); assert(p.keys().includes('hudWarm'), 'in HUD lamps');
+  p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); assert(p.keys().includes('hudWarm'), 'in Alerts (1.6.8)');
   // nine rows: all above Back
   { const cv = p.draw(new Canvas(1600, 520)), rows = cv.targets.filter((t) => p.keys().includes(t.id)); assert.strictEqual(rows.length, p.keys().length); assert(rows.every((t) => t.y + t.h <= 448), 'above Back'); }
   p.focus = p.keys().indexOf('hudWarm'); p.activate(); assert.strictEqual(p.open, 'warm');

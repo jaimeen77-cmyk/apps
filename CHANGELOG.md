@@ -2,6 +2,24 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.8 (Alerts menu: danger alerts in turn; ice warning, cold tyres, rest, low battery)
+
+- The user: an **Alerts** menu in Basic, after HUD lamps: **Danger alerts**, Engine warm-up and the Door-open warning
+  (out of HUD lamps; their settings are kept). Danger alerts holds the tyre pressure, the ice warning, the rest alert and
+  the low battery: one place on the HUD (one Position / size part, `hudDanger`; the tyre pressure's own place of 1.6.7
+  is gone), more than one at once **taking turns every 2 s** with dots saying which (`danger-hud.js`); the warm-up badge
+  gives way to them. Vehicle alerts stay in the navigation tab (they come from the navigation).
+- **Ice warning** (`ice-hud.js`), off by default: the car's outside temperature at or under 1 to 5 °C (3 °C when first
+  on), a blue badge; it goes once 1 °C over. **Cold tyres**, off by default: the mean TPMS tyre temperature under 10 /
+  15 / 20 / 25 °C (15 °C), an amber badge until warm, then not again that drive; both at once in one badge of two lines.
+- **Rest alert**, off by default: 1.5 / 2 / 3 h (2 h) since the engine started (a stop over 15 min starts it again), a
+  **Take a break** badge for 10 s, again every 30 min or only once. **Battery low**, off by default: the car's battery
+  charge read once within 1 min of the start, under 50 / 60 / 70 / 80 % (60 %) a badge for 10 s.
+- **Alert sounds**: twelve now, two columns of six, with the tyre pressure low, the ice warning, the rest alert and the
+  battery low (off by default, once as each shows).
+- Only values already read (the outside temperature, the TPMS, the battery charge while on); a badge drawn again only
+  when what it shows changes or the turn moves on.
+
 ## HUD Redline 1.6.7 (tyre pressure alert)
 
 - The user: an alert under a pressure set. Basic → HUD lamps → **Tyre pressure alert** (off by default): the unit psi
