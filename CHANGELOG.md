@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.6 (engine warm-up)
+
+- The user: a feature that adds no load. Basic → HUD lamps → **Engine warm-up** (off by default): while the engine oil
+  is under the warm temperature (70 / 80 / 90 °C, 80 as Warm-Up) a **Warming up** badge on the HUD (the oil
+  temperature, a bar to the warm temperature, the rpm advised), its own HUD feature in Position / size (under the
+  layout); and with an rpm chosen (3000 / 3500 / 4000, As always) the rev bar's red zone and the shift lights start
+  there meanwhile (`warm-hud.js` `warmView`: shift, comfort shift and redline no higher than it, on both displays).
+  Warm once, warm for the drive; the engine off a minute starts a new one. The oil temperature is the readouts' slow
+  source (asked for only while it is on), the badge drawn again only on a whole degree.
+- HUD lamps now has nine rows: a submenu of nine rows or more is drawn tighter, all above Back.
+- Tests: `warm-up` (new).
+
 ## HUD Redline 1.6.5 (the cursor as a white outline)
 
 - The user: on the turn signal screen both **Off** and **On** were red (the cursor on Off, On chosen), read as Off. On
