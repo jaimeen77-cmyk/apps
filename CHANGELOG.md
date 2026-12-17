@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.7 (tyre pressure alert)
+
+- The user: an alert under a pressure set. Basic → HUD lamps → **Tyre pressure alert** (off by default): the unit psi
+  (default) / bar / kPa, the limit in its steps (34 psi by default; a unit change takes the nearest step), Always while
+  low (default) / 10 s at each start. A tyre under the limit for 5 s brings a **Pressure low** badge (the car from above,
+  the low tyres red, the lowest tyre and its pressure, the limit), its own HUD feature in Position / size; the warm-up
+  badge gives way where they overlap. The pressures are the TPMS values the Tyres & trip layout reads (`tpms-hud.js`),
+  asked for only while it is on; drawn again only when what it shows changes.
+- HUD lamps has ten rows: a submenu's rows shrink to fit above Back.
+- Tests: `tpms` (new).
+
 ## HUD Redline 1.6.6 (engine warm-up)
 
 - The user: a feature that adds no load. Basic → HUD lamps → **Engine warm-up** (off by default): while the engine oil

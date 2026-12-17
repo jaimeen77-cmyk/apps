@@ -35,6 +35,8 @@ function demand(base,mode){
  if(enabled&&cfg.hudWeather&&cfg.hudWeather!=='off')aux.add('outside');
  // (1.6.6) engine warm-up: the oil temperature (the readouts' slow source)
  if(enabled&&cfg.hudWarm==='on')aux.add('oil');
+ // (1.6.7) the tyre pressure alert: the TPMS pressures (the Tyres & trip layout's)
+ if(enabled&&cfg.hudTpms==='on')aux.add('tyres');
  // (1.5.60) the AR turn check: the yaw rate, and the guidance as for the HUD arrow (ar-turn-check.js)
  const arCheck=enabled&&cfg.arTurnCheck==='on';if(arCheck){aux.add('yaw');aux.add('steer');}
  SOURCES.forEach(s=>{if(Object.keys(s.members).some(k=>aux.has(auxOf(k))))add(s.iface,s.field);});

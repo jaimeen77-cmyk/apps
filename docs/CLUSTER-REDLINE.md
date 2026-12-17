@@ -1,4 +1,4 @@
-# HUD Redline 1.6.6 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.7 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -44,6 +44,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Traffic light | Colour, left-turn arrow, a reminder when it turns green | [Traffic light](#traffic-light) |
 | | Weather | Weather and outside temperature; rain judged by the wipers | [Weather](#weather) |
 | | Engine warm-up | A badge until the oil is warm, the red zone lower meanwhile | [Engine warm-up](#engine-warm-up) |
+| | Tyre pressure alert | An alert under the pressure set | [Tyre pressure alert](#tyre-pressure-alert) |
 | | Parking radar | 8 zones front and rear, 6 on each side | [Parking radar](#parking-radar) |
 | | Turn signals · blind spot | Indicators and hazards, the mirror warning | [Turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) |
 | | Door-open warning | Doors, bonnet, boot | [Door](#door-open-warning) |
@@ -115,7 +116,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.6** at the top right means it is done.
+4. Open the app: **v1.6.7** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -337,6 +338,23 @@ Since 1.6.6. Turn it on in Basic → HUD lamps → **Engine warm-up**.
 - The oil temperature is the one the readouts use. The badge is drawn again only when it changes by a whole degree, so it costs next to nothing.
 - The line at the bottom shows the oil temperature now and whether it is warming up. Without an oil temperature there is no badge and no change to the red zone.
 - Its default place is under the layout, in the middle.
+
+#### Tyre pressure alert
+
+Since 1.6.7. Turn it on in Basic → HUD lamps → **Tyre pressure alert**.
+
+| Item | Choices | What it does |
+|---|---|---|
+| HUD pressure alert | Off (default) / On | When any tyre is under the limit, a **Pressure low** badge on the HUD (the car from above with the low tyres red, the lowest tyre and its pressure, the limit). |
+| Unit | **psi** (default) / bar / kPa | The limit's and the badge's unit. Changing it takes the nearest step in the new unit. |
+| Alert under | psi: 28 to 38 (default **34**) · bar: 1.9 to 2.6 · kPa: 190 to 260 | The alert shows **under** this. |
+| Show | **Always while low** (default) / 10 s at each start | |
+| Tyre pressure alert · Position / size | Opens the screen | Its place and size in HUD features |
+
+- The pressures are the TPMS values the Tyres & trip layout uses. The car sends 0.1 bar steps (about 1.5 psi): with 34 psi the alert shows from 2.3 bar (33 psi).
+- A change must hold 5 s before the alert shows or goes (no flicker at the limit).
+- Apart from the car's own warning. Just after driving (warm tyres) the pressure reads 0.2 to 0.3 bar higher.
+- Its default place is the warm-up badge's; when both show, the pressure alert shows and the warm-up badge gives way.
 
 #### Parking radar
 
@@ -860,6 +878,7 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
 | Engine warm-up | HUD lamps → Engine warm-up | off | until the oil reaches the warm temperature |
+| Tyre pressure | HUD lamps → Tyre pressure alert | off | while any tyre is under the limit (34 psi) |
 | Parking radar | HUD lamps → Parking radar | off | from R until the parking ends |
 | Turn signals | HUD lamps → Turn signals on HUD | off | while the indicators or hazards flash |
 | Blind spot | Turn signals screen | off | a mirror lamp lit (engine running) |
