@@ -35,7 +35,7 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/warmNow = live && config\.appEnabled \? warmUp\.tick\(config, auxNow && auxNow\.oil, engineOn, at\) : null;/.test(src));
   assert(/controller\.tick\(at, WARM\.warmView\(config, warmNow\)\)/.test(src));
-  assert(/warmOverlay\.tick\(warmNow && !accOver\(D\.warmRect\(config\)\) \? warmNow : null/.test(src)); assert(/warmOverlay\.close\(\)/.test(src)); }
+  assert(/warmOverlay\.tick\(warmNow && !accOver\(D\.warmRect\(config\)\) && !\(tpmsShown/.test(src)); assert(/warmOverlay\.close\(\)/.test(src)); }
 // overlay (stub drawing: the kit canvas is not loaded on the host)
 { const Module = require('module'), orig = Module._load;
   Module._load = function (r) { if (r === './kit/canvas') { class C { constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8Array(w * h * 4); } clear() {} roundRect() {} strokeRoundRect() {} circle() {} text() {} } return { Canvas: C }; } return orig.apply(this, arguments); };
