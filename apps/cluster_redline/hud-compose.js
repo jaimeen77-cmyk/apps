@@ -23,7 +23,10 @@ const arView=state=>require('./ar-nav').view(state);
 function draw(state) {
     const cache=state.renderCache,cv=cache?(cache.begin(W,H),cache.surface):new Canvas(W,H);if(!cache)cv.clear([0,0,0,0]);
     // (1.4.45) the parking radar's place while it shows (state.avoid): the parts that would be under it are left out
-    const under=r=>!!(state.avoid&&r&&D.overlaps(r,state.avoid));
+    const underPdc=r=>!!(state.avoid&&r&&D.overlaps(r,state.avoid));
+    // (1.6.4, the user) while a vehicle alert shows (state.alertAvoid, its badge's place), the parts under it are left out
+    // too; the turn signals are not (as important)
+    const under=r=>underPdc(r)||!!(state.alertAvoid&&r&&D.overlaps(r,state.alertAvoid));
     if(state.renderRpm!==false){
         const at=placement(state.config,'hud',face);
         if(RL.active(state.config)){
@@ -62,7 +65,7 @@ function draw(state) {
         const c=state.config,preview=!!state.turnPreview,count=D.turnCount(c,state.turnStep,preview);
         D.turnSides(c,state.indicator,state.turnLit,preview).forEach(side=>{
             // (1.4.15) drawn at its whole-size shape (iw x ih), stretched to its place (width / height)
-            const r=D.turnRect(c,side);if(under(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=turn.painter(iw,ih,side,c.hudTurnStyle,c.hudTurnColor,count);
+            const r=D.turnRect(c,side);if(underPdc(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=turn.painter(iw,ih,side,c.hudTurnStyle,c.hudTurnColor,count);
             if(cache)cache.navigation('turn.'+side,[c.hudTurnStyle,c.hudTurnColor,iw,ih,count],painter,state,r);else blitScaled(cv,painter.draw(state),r);
         });
     }

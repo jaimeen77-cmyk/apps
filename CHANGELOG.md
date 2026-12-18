@@ -13,6 +13,125 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   to length - 1), so it stayed empty and the screen listed no recent drivers.
 - Test: seats-app (way back stopped within 1.5 s of a power-on after a minute parked; the driver list kept).
 
+## HUD Redline 1.6.10 (alert sounds shown right; the guide's Alerts section)
+
+- Fix: Alert sounds showed the four new sounds of 1.6.8 (tyre pressure low, ice warning, rest alert, battery low) as Off
+  even when turned on (the screen did not read them back); they played as set. The HUD lamps row's count left them out
+  too.
+- The guide: a section of its own for Basic → Alerts (Danger alerts, the engine warm-up, the door-open warning) with
+  the menus, each screen, the HUD badges, the danger alerts taking turns (GIF) and the goodbye's trip summary.
+
+## HUD Redline 1.6.9 (goodbye with the trip summary)
+
+- The user: Settings per driver → the goodbye is now **Trip summary / Goodbye only / Off** (Goodbye only, as before, by
+  default). Trip summary shows under the words, on the HUD and the cluster, the drive's time, distance, average and top
+  speed (`trip-meter.js`: counted from the car's speed, already read, since the engine started; off for 10 min or more
+  starts a new drive). No fuel economy (the user). Its taller picture is drawn only for the goodbye and dropped after.
+
+## HUD Redline 1.6.8 (Alerts menu: danger alerts in turn; ice warning, cold tyres, rest, low battery)
+
+- The user: an **Alerts** menu in Basic, after HUD lamps: **Danger alerts**, Engine warm-up and the Door-open warning
+  (out of HUD lamps; their settings are kept). Danger alerts holds the tyre pressure, the ice warning, the rest alert and
+  the low battery: one place on the HUD (one Position / size part, `hudDanger`; the tyre pressure's own place of 1.6.7
+  is gone), more than one at once **taking turns every 2 s** with dots saying which (`danger-hud.js`); the warm-up badge
+  gives way to them. Vehicle alerts stay in the navigation tab (they come from the navigation).
+- **Ice warning** (`ice-hud.js`), off by default: the car's outside temperature at or under 1 to 5 °C (3 °C when first
+  on), a blue badge; it goes once 1 °C over. **Cold tyres**, off by default: the mean TPMS tyre temperature under 10 /
+  15 / 20 / 25 °C (15 °C), an amber badge until warm, then not again that drive; both at once in one badge of two lines.
+- **Rest alert**, off by default: 1.5 / 2 / 3 h (2 h) since the engine started (a stop over 15 min starts it again), a
+  **Take a break** badge for 10 s, again every 30 min or only once. **Battery low**, off by default: the car's battery
+  charge read once within 1 min of the start, under 50 / 60 / 70 / 80 % (60 %) a badge for 10 s.
+- **Alert sounds**: twelve now, two columns of six, with the tyre pressure low, the ice warning, the rest alert and the
+  battery low (off by default, once as each shows).
+- Only values already read (the outside temperature, the TPMS, the battery charge while on); a badge drawn again only
+  when what it shows changes or the turn moves on.
+
+## HUD Redline 1.6.7 (tyre pressure alert)
+
+- The user: an alert under a pressure set. Basic → HUD lamps → **Tyre pressure alert** (off by default): the unit psi
+  (default) / bar / kPa, the limit in its steps (34 psi by default; a unit change takes the nearest step), Always while
+  low (default) / 10 s at each start. A tyre under the limit for 5 s brings a **Pressure low** badge (the car from above,
+  the low tyres red, the lowest tyre and its pressure, the limit), its own HUD feature in Position / size; the warm-up
+  badge gives way where they overlap. The pressures are the TPMS values the Tyres & trip layout reads (`tpms-hud.js`),
+  asked for only while it is on; drawn again only when what it shows changes.
+- HUD lamps has ten rows: a submenu's rows shrink to fit above Back.
+- Tests: `tpms` (new).
+
+## HUD Redline 1.6.6 (engine warm-up)
+
+- The user: a feature that adds no load. Basic → HUD lamps → **Engine warm-up** (off by default): while the engine oil
+  is under the warm temperature (70 / 80 / 90 °C, 80 as Warm-Up) a **Warming up** badge on the HUD (the oil
+  temperature, a bar to the warm temperature, the rpm advised), its own HUD feature in Position / size (under the
+  layout); and with an rpm chosen (3000 / 3500 / 4000, As always) the rev bar's red zone and the shift lights start
+  there meanwhile (`warm-hud.js` `warmView`: shift, comfort shift and redline no higher than it, on both displays).
+  Warm once, warm for the drive; the engine off a minute starts a new one. The oil temperature is the readouts' slow
+  source (asked for only while it is on), the badge drawn again only on a whole degree.
+- HUD lamps now has nine rows: a submenu of nine rows or more is drawn tighter, all above Back.
+- Tests: `warm-up` (new).
+
+## HUD Redline 1.6.5 (the cursor as a white outline)
+
+- The user: on the turn signal screen both **Off** and **On** were red (the cursor on Off, On chosen), read as Off. On
+  every settings screen the red fill now marks only the chosen value and the cursor is a white outline, as on the design
+  pickers before (`settings-ui.js` `button()`).
+- Tests: `cursor-outline` (new).
+
+## HUD Redline 1.6.4 (vehicle alerts first)
+
+- The user: "vehicle alerts are important: while one shows, hide what is under it", the turn signals excepted, set in the
+  vehicle alerts' settings. Then (the user) "in the place where the vehicle alerts are turned on and off": in Position / size
+  (HUD features), with **Vehicle alerts** selected, a button **Alerts first · On / Off** next to **Hide selected**
+  (`hudCarAlertClear`, on by default; no row in the NAV tab): while an
+  alert badge shows (not its preview), its place (`controller.alertAvoid`, from the next frame) is avoided like the parking
+  radar's: the Redline layout's parts, the AR arrow, the default design, the navigation parts (`hud-compose.js`) and the
+  launch, headway, traffic light, weather, music, lane picture and door overlays under it are not drawn. The turn signals
+  (in the HUD or as an overlay) and the blind spot are drawn as before.
+- Tests: `alert-clear` (new).
+
+## HUD Redline 1.6.3 (the rpm gauge's steps in Hidden settings)
+
+- The user: "in Hidden settings, drawn each 10 / 30 / 45 / 60 rpm". A fifth row, **RPM gauge steps** (`rpmStep`, default 60
+  as since 1.5.99): the rpm drawn (the gauges and the rpm number) moves on only by this much (`Policy.shownRpm`). The
+  frames' boost to the chosen rate still needs the rpm 60 or more from the drawn one. The Hidden settings panels 72 high,
+  78 apart, to fit five rows.
+- Tests: `rpm-frame-rate`.
+
+## HUD Redline 1.6.2 (the rpm gauge's frames in Hidden settings)
+
+- The user: "in Hidden settings, 15 / 20 / 25 / 30, 20 chosen now; screens that do not change as they are". A fourth row,
+  **RPM gauge frames** (`rpmFrameRate`, default 20): the frames a second while the rpm moves (was fixed at 20). Unchanged
+  screens (7 after 0.6 s) and nothing shown (5) stay as they were; the base 15 too. The Hidden settings panels a little lower
+  (84 high, 92 apart) to fit four rows.
+- Tests: `rpm-frame-rate` (new), `rpm-ease`.
+
+## HUD Redline 1.6.1 (the Standard layout's rpm number)
+
+- The user: "the Standard layout shows no rpm number", the mock-up's option 1 without its label, larger. The rpm
+  (to 10 rpm) under the bar, left of the readouts row; its own element in Position / size (RPM number), so it can be
+  moved, sized or hidden. Its tile is redrawn only when the number shown changes. Vector is unchanged.
+- Tests: `standard-rpm` (new), `redline-layout-parts`.
+
+## HUD Redline 1.6.0 (a feature release)
+
+- The user: "1.6.0, a feature addition". The version number only, after 1.5.112 (text readouts on AR navigation)
+  and 1.5.113 (their Korean words thicker); nothing else changed.
+
+## HUD Redline 1.5.113 (AR navigation's Korean words thicker)
+
+- The user: "the Korean a little darker". On the AR navigation layout the readouts' labels are brighter (#e2e8f0)
+  and drawn three times, a little apart; the dong name above the arrow is drawn the same way. The figures are as they were.
+- Tests: `ar-aux-text`, `ar-nav-layout`.
+
+## HUD Redline 1.5.112 (text readouts on AR navigation)
+
+- The user: "text auxiliary information on the AR navigation HUD too", the mock-up's option 2. Choosing AR navigation
+  now goes on to Auxiliary information with **Text** or **None** (no gauges). In text mode up to four readouts:
+  1 and 2 at the top left, 3 and 4 at the top right, either side of the dong name; each is its own element in
+  Position / size (Readout 1-4). The arrow and the stock navigation are unchanged. With gauges left from another
+  layout (the default) nothing is shown and no value is asked for, as before; once, an AR HUD with a text choice
+  left from another layout is set to none (`_arAuxV`).
+- Tests: `ar-aux-text` (new), `ar-log`, `redline-layout-parts`.
+
 ## HUD Redline 1.5.111 (the goodbye by Comfort's carOn)
 
 - The user, after the power.log (carOn on through an auto start-stop stop, off 5.5 s after the engine at the switch-off):

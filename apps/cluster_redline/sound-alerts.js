@@ -5,7 +5,9 @@
 // sound every GAP_MS, the first in EVENTS winning. A sound comes only with its own warning: off with the warning off.
 const GAP_MS = 1500;
 const EVENTS = [['hello', 'greetSoundHello'], ['bye', 'greetSoundBye'], ['door', 'soundDoor', 5000], ['vru', 'soundVru'], ['cutin', 'soundCutin'],
-    ['blind', 'soundBlind'], ['headway', 'soundHeadway'], ['lane', 'soundLane'], ['light', 'soundLightGo'], ['lead', 'soundLeadGo']];
+    ['blind', 'soundBlind'], ['headway', 'soundHeadway'], ['lane', 'soundLane'], ['light', 'soundLightGo'], ['lead', 'soundLeadGo'],
+    // (1.6.8) the danger alerts, once as each shows
+    ['tpms', 'soundTpms'], ['ice', 'soundIce'], ['rest', 'soundRest'], ['battery', 'soundBattery']];
 class SoundAlerts {
     constructor(gong) { this.gong = gong; this.was = {}; this.lastAt = -Infinity; this.last = null; this.evAt = {}; this.pend = {}; }
     /** on: {event: boolean now}; cfg: the settings; returns the event played or null. A sound held back by GAP_MS plays

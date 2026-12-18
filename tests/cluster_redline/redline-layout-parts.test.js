@@ -13,13 +13,13 @@ function compose(state,at){const cv=new Canvas(800,480);cv.clear([0,0,0,0]);RL.p
 function litBox(cv,r){let n=0;for(let y=Math.max(0,r.y);y<Math.min(cv.h,r.y+r.h);y++)for(let x=Math.max(0,r.x);x<Math.min(cv.w,r.x+r.w);x++)if(cv.d[(y*cv.w+x)*4+3])n++;return n;}
 
 // 1. At default positions every layout looks as the single Redline image did.
-const expected={standard:['mode','gear','alert','gauge','read','mark'],minimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],digital:['mode','alert','gauge','gear','rpm','read','mark'],
+const expected={standard:['mode','gear','alert','gauge','rpm','read','mark'],minimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],digital:['mode','alert','gauge','gear','rpm','read','mark'],
  vfd:['mode','alert','gauge','gear','rpm','read','mark'],vector:['mode','gear','alert','gauge','read','mark'],arc:['alert','gauge','gear','mode','readD','readA','readB','readC','mark'],
  ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],dial:['gauge','readB','readC','readD','gear','mode','readA','mark'],
  shift:['alert','gear','mode','rpm','read','mark'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],needle:['gauge','gear','mode','readA','readB','readC','readD','mark'],
  rings:['gmeter','gauge','gear','mode','rpm','read','mark'],ribbon:['gauge','gear','mode','readA','readB','readC','readD','mark'],
  calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD','mark'],
- aux:['gauge','gear','readA','readB','readC','readD','mark'],eco:['gauge','gear','readA','readB','readC','readD','mark'],fuel:['gauge','gear','readA','readB','readC','readD','mark'],music:['gauge','gear','mark'],arnav:['mark'],
+ aux:['gauge','gear','readA','readB','readC','readD','mark'],eco:['gauge','gear','readA','readB','readC','readD','mark'],fuel:['gauge','gear','readA','readB','readC','readD','mark'],music:['gauge','gear','mark'],arnav:['readA','readB','readC','readD','mark'],   /* (1.5.112) text readouts */
  gg:['gauge','gmeter','gnow','gear','speed','rpm','mark'],compass:['compass','heading','readA','readB','readC','readD','mark'],vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],
  hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD','mark'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],classic:['gauge','alert','readA','readB','readC','readD','mark'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD','mark'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};
 RL.stylesFor('hud').forEach(st=>{
@@ -45,7 +45,7 @@ assert.deepStrictEqual(at(after,'gauge').r,at(before,'gauge').r,'other elements 
 assert(!at(after,'alert'),'hidden element not drawn');
 assert(Math.abs(at(after,'read').r.w-Math.round(at(before,'read').r.w*1.5))<=1,'readouts sized 150 %');
 const cv=compose(stateOf(moved));assert(litBox(cv,at(after,'gear').r)>100,'moved gear is drawn where it went');
-const hideAll=settings(Object.assign({},base,{hudRpmGaugeHidden:true}));assert.strictEqual(RL.elements(hideAll).length,6);assert(!D.faceVisible(hideAll,'hud'),'Whole layout hidden hides every element');
+const hideAll=settings(Object.assign({},base,{hudRpmGaugeHidden:true}));assert.strictEqual(RL.elements(hideAll).length,7);   /* (1.6.1) Standard's rpm number */assert(!D.faceVisible(hideAll,'hud'),'Whole layout hidden hides every element');
 assert(D.faceVisible(base,'hud'));
 
 // 3. Position / size: parts listed, uniform size, save / load / reset with the other parts.

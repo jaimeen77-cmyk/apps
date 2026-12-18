@@ -724,7 +724,17 @@ function drawMusic(cv,f,h){
 // hud-compose); no rpm bar, and the guidance not here: the stock navigation display shows as it does with any layout
 // (1.5.62, the user: "take the speed and the gear out of the HUD layout") nothing of its own: the arrow and the dong name are
 // ar-nav.js (its own place and size, Settings), the stock navigation as it is
-function drawArNav(){}
+// (1.5.112, the user: the mock-up's option 2) AR navigation's text readouts: 1 and 2 at the top left, 3 and 4 at the top right,
+// either side of the dong name; the arrow and the stock navigation stay as they were. Text only (no gauge bars).
+const AR_X0=10,AR_X1=200,AR_X2=905,AR_X3=1075,AR_LY=32,AR_LS=34,AR_VY=102,AR_VS=62,AR_US=30;
+const AR_READ=[[AR_X0,'left'],[AR_X1,'left'],[AR_X2,'right'],[AR_X3,'right']];
+function drawArNav(cv,f){
+ (f.readouts||[]).forEach((it,i)=>{if(!it||!want(f,'read'+'ABCD'[i])||!AR_READ[i])return;const [x,al]=AR_READ[i],o={font:'bold'};
+  const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,AR_VS,o),uw=unitless?0:cv.textWidth(it.unit,AR_US,o)+8,x0=al==='left'?x:x-Math.max(vw+uw,cv.textWidth(it.label,AR_LS,o));
+  const col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
+  // (1.5.113, the user: the Korean darker) the label (the Korean words) brighter and drawn thicker; the figures as they were
+  const lw=AR_LS*0.03;[-lw,0,lw].forEach(dx=>cv.text(it.label,x0+dx,AR_LY,AR_LS,'#e2e8f0',o));cv.text(it.value,x0,AR_VY,AR_VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+8,AR_VY,AR_US,'#b4bfcc',o);});
+}
 const DRAW={arnav:drawArNav,music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
