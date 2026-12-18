@@ -80,6 +80,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.14.11: probe.txt ends with cluster-render's version, its status file (the loss guard's strikes and quarantines) and its local settings (app 1.5.102).
 - 0.14.13: power.log, the power-off value check: Lifecycle and VehicleCondition as root, Comfort's carOn (its socket, get only) and the app's engine, gear and displays, each change with its time, kept 2 minutes after the app last asks (app 1.5.110).
 - 0.14.14: the centre-box USB (app 1.6.12): with the app's music setting on, the media player's USB instances 3, 33 and 34 are read too; the first with a song stays, the others end, and it is remembered in /var/opt/redline-lead/usb-instance.json, so the next start opens only it (three sessions of 5 min or more with no song there forget it).
+- 0.14.15: the steering wheel warning check (app 1.6.13): while the app's probe log is on the explore subscribes only the driving assistant's interfaces (HMIControlAD, the assisted driving view, FASuS's assistant displays, the driver model, anything named hands-on / take-over / steering wheel LED) and keeps their changes in order in probe.txt, busy bytes masked.
 - 0.14.12: 0.14.9's probe lines again: a repaint by stage and the drawing's V8 status (app 1.5.104).
 - 0.14.7: probe.txt shows what made the displays repaint (what in the frame changed), in each sample and over the minute (app 1.5.96; the user: the CPU while driving).
 - 0.14.6: the probe's values once a second again, as 0.13.29 (app 1.5.91; the user: the CPU too high).
