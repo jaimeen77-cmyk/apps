@@ -75,7 +75,7 @@ const cat={instanceIDs:{[RL]:{'1':1},[EFF]:{'1':1},[PEDAL]:{Inst1:3},[CDS2]:{'1'
   const t=x.text();assert(/## wiper \/ rain changes in order/.test(t));assert.strictEqual(x.wipers.length,3,'each change once');assert(/Wiper\.statusWiperFront 02/.test(t));
   fs.rmSync(tmp,{recursive:true,force:true});}
  // 1.5.47 (the user: no longer needed): the Wiper check taken off, the explore no longer asked for
- {const src=fs0().readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');assert(/cmd\.explore = false;/.test(src));assert(!/economyCheck/.test(src),'the check no longer run');}
+ {const src=fs0().readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');assert(/cmd\.explore = probeLogOn \? 'steer' : false;/.test(src));assert(!/economyCheck/.test(src),'the check no longer run');}
  // a refused interface shows its error
  {const e=new EC.EconomyCheck({watch:()=>Promise.resolve({error:'not allowed',shutdown(){}})},null,()=>0,list);e.sync(true);await new Promise((r)=>setImmediate(r));
   assert.strictEqual(e.status(0).candidates[0].error,'not allowed');e.sync(false);}

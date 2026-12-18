@@ -1182,7 +1182,7 @@ class SettingsPage{
   // (1.5.22, the user) nav-probe.log (the received turns) is no longer recorded
   const lines=[['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
-   ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off'),'#c1cddd'],
+   ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off')+(cfg.probeLog==='on'?' · '+tr('steering wheel warning check'):''),'#c1cddd'],   /* (1.6.13) */
    [st,x&&x.listening?'#5ee08f':'#ffad45']].filter(l=>l[0]);
   // (1.5.53, the user) the weather recognition and park distance check lines (1.4.28-1.4.30) are no longer shown here
   lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));

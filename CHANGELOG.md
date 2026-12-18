@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.13, helper 0.14.15 (steering wheel warning value check)
+
+- The user: can the HUD show the steering wheel's yellow / red light (the assistant asking to take the wheel)? The car's
+  descriptions known so far hold only the wheel LED's settings, so this is a value check first. While the probe log is
+  on (QR log collection → Probe log), the helper's explore subscribes only the driving assistant's interfaces in the
+  car's catalog (HMIControlAD, the assisted driving view, FASuS's assistant displays, the driver model, the traffic sign
+  display control, anything named hands-on / take-over / steering wheel LED; a large interface only its matching members)
+  and keeps every change in order in probe.txt (*steering wheel / ACC warning changes*), busy bytes masked. Nothing
+  shows on the HUD; the other explore checks stay off.
+
 ## HUD Redline 1.6.12, helper 0.14.14 (music from the centre-box USB)
 
 - Another user: the music from the USB inside the centre box did not show (Android Auto did). Their probe.txt: the
