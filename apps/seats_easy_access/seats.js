@@ -23,7 +23,7 @@ class Seats extends EventEmitter {
         this.drivers = o.drivers || new Drivers(ctx && ctx.signals, ctx && ctx.dataDir, { now: o.now, onChange: () => this.emit('change') });
         this.drivers.migrateFrom(this.settings.get('ignitionM1') === true);   // 0.9.2's one switch
         this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });
-        this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now });
+        this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now, onLeft: (pos) => this.drivers.setLeftAt(pos) });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
         // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll
         // 0.11.2: a power-on likewise: the driver read at once (force), so Comfort's own way back (it moves 2 s after
@@ -31,7 +31,10 @@ class Seats extends EventEmitter {
         this.lastOn = null;
         this.comfort.on('state', (st) => {
             this.doorOff(st);
-            const on = st.carOn && this.lastOn === false; this.lastOn = st.carOn;
+            const on = st.carOn && this.lastOn === false;
+            // 0.12.0: where the seat stands at the power-off (the exit move's end replaces it)
+            if (!st.carOn && this.lastOn === true && Object.keys(st.pos).length) this.drivers.setLeftAt(st.pos);
+            this.lastOn = st.carOn;
             if ((this.offExit.pending || (on && this.move.active())) && !this.closed) {
                 if (on) this.drivers.refresh(true);
                 if (!this.polling) { clearTimeout(this.timer); this.poll(); }

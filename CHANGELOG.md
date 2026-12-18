@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.12.0 (ignition move only when the seat was not moved)
+
+- The user: with another key the car's own key memory moved the seat to that key's place, then the ignition move took
+  it somewhere odd. The app now keeps where the driver seat stood once the car was switched off (`leftAt` in
+  drivers.json: its counters at the power-off, replaced by where the exit move ended), and at the next power-on calls
+  M1 / M2 only while the seat still stands there (each axis within 80 counts). Moved since (another key's memory, the
+  seat switches): left where it is, shown as "seat moved meanwhile, left there". Comfort's own way back already did the
+  same.
+- Test: seats-app (a seat moved while off: nothing sent).
+
 ## Seats Easy Access 0.11.2 (no back and forth at power-on)
 
 - The user: the seat went back and forth. At power-on Comfort's own way back (to where the seat sat before the exit

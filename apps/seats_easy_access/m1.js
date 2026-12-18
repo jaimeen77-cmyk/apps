@@ -11,6 +11,10 @@
 // driver within 60 s of the power-on and the driver (known by then) chose a memory; the memory is called instead
 // (again, when the way back started after it was done). At most 3 stops per power cycle. Comfort's stop halts every
 // seat move, so it is sent only then.
+// 0.12.0 (the user: another key moved the seat to its own place - the car's key memory - and the ignition move then
+// took it somewhere odd): the memory is called only while the seat still stands where it was left at the power-off (the
+// exit move's end, drivers.leftAt(), within TOL on each axis); moved since (the car's key memory, its switches), it
+// stays: status 'moved'.
 const TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 2000, DEADLINE_MS = 60000, SEEN_MS = 10000, MAX_STOPS = 3;
 const NO_DRIVERS = { armed: () => false, pick: () => null };
 
@@ -91,6 +95,12 @@ class IgnitionMove {
         this.retry = { due: this.now() + RETRY_MS, idleAt: null, deadline: this.now() + 30000, slot: v.slot };
         this.set('sent', '한 번 더');
     }
+    /** the seat moved since the power-off (counters more than TOL from where it was left); nothing known: false */
+    movedSince(s) {
+        const left = this.drivers.leftAt ? this.drivers.leftAt() : null;
+        if (!left || !s || !s.pos) return false;
+        return Object.keys(left).some((a) => num(s.pos[a]) && Math.abs(s.pos[a] - left[a]) > TOL);
+    }
     /** called about once a second while active */
     tick() {
         if (this.busy || (!this.pending && !this.retry)) return Promise.resolve();
@@ -100,6 +110,7 @@ class IgnitionMove {
         let slot = p.slot;
         if (!this.retry) {
             const pick = this.drivers.pick();
+            if (pick && pick !== 'wait' && this.movedSince(this.comfort.state)) { this.pending = null; this.set('moved', ''); return Promise.resolve(); }
             if (pick === 'wait') return Promise.resolve();     // the profile not read yet: until the deadline
             if (!pick) { this.pending = null; this.set('skipped', ''); return Promise.resolve(); }
             slot = pick.slot; this.who = pick.name; this.slot = slot;
@@ -113,6 +124,7 @@ class IgnitionMove {
             if (!Object.keys(s.pos).length) return this.cancel('시트 위치를 알 수 없음');
             const attempt = this.retry ? 2 : 1;
             this.pending = this.retry = null;   // used up before sending: an error never repeats a move
+            if (attempt === 1 && this.movedSince(s)) return this.set('moved', '');
             if (!this.short(s, slot).length) return this.set(attempt === 1 ? 'already' : 'arrived', '');
             this.verify = { at: this.now(), seen: false, attempt, slot };
             this.set('sent', attempt === 2 ? '한 번 더' : '');

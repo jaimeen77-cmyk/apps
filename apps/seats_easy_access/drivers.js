@@ -8,6 +8,8 @@
 // name / firstName) for the screen, the choice.
 // 0.11.0: the same file keeps the app's switch "ignition off: exit position" (offExit, on by default) and whether
 // Comfort's own door-open Easy Access was switched off once (doorOff), as the app's settings keys cannot grow.
+// 0.12.0: and where the driver seat stood once the car was switched off (leftAt: its counters after the exit move, or at
+// the power-off when there was none), so the ignition move goes only when nothing moved the seat since (m1.js).
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
@@ -19,6 +21,12 @@ function valueOf(v, keys) {
     if (v && typeof v === 'object') for (const k of keys) { const r = valueOf(v[k], keys); if (r) return r; }
     return '';
 }
+/** a seat's counters ({SLV: n, ...}) or null */
+function counts(o) {
+    if (!o || typeof o !== 'object') return null;
+    const r = {}; Object.keys(o).forEach((k) => { if (/^[A-Z]{3}$/.test(k) && typeof o[k] === 'number' && isFinite(o[k])) r[k] = o[k]; });
+    return Object.keys(r).length ? r : null;
+}
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const clean = (s) => Array.from(String(s).replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 20).join('');
 
@@ -27,7 +35,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorOff: false };
+        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorOff: false, leftAt: null };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -37,7 +45,7 @@ class Drivers {
                 });
                 this.data.order = (Array.isArray(d.order) ? d.order : []).filter((id) => this.data.drivers[id]);
                 this.data.migrated = d.migrated === true;
-                this.data.offExit = d.offExit !== false; this.data.doorOff = d.doorOff === true;
+                this.data.offExit = d.offExit !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt);
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -51,6 +59,8 @@ class Drivers {
     setOffExit(on) { this.data.offExit = !!on; this.save(); this.onChange(); }
     doorOff() { return this.data.doorOff; }
     markDoorOff() { this.data.doorOff = true; this.save(); }
+    leftAt() { return this.data.leftAt; }
+    setLeftAt(pos) { this.data.leftAt = counts(pos); this.save(); }
     known() { return !!this.id && this.now() - this.seenAt <= FRESH_MS; }
     stable() { return this.known() && this.now() - this.since >= STABLE_MS; }
     name(id) { const e = this.data.drivers[id || this.id]; return (e && e.name) || ''; }

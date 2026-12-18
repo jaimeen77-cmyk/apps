@@ -1,5 +1,5 @@
 'use strict';
-// Seats 0.11.2 (the user: Comfort as it is; per driver "driver A: ignition on -> M1, driver B: -> M2"; ignition off: exit): built as the
+// Seats 0.12.0 (the user: Comfort as it is; per driver "driver A: ignition on -> M1, driver B: -> M2"; ignition off: exit): built as the
 // Store builds it (the prepared UI template, no SDK), run on the package's own kit against a fake Comfort socket (its
 // JSON-lines protocol; it records what the app sends) and a fake BMW profile (SessionManager / UserAccount).
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), net = require('net'), EventEmitter = require('events');
@@ -98,6 +98,7 @@ server.listen(SOCK, async () => {
         await until(() => sent.length === n + 1, 4000, 'exit sent'); assert.deepStrictEqual(sent[n], { op: 'exit', seat: 'driver', save: false });
         assert(Date.now() - offAt < 2500, 'sent with the first status that shows the car off');
         await until(() => bg.seats.offExit.status === 'arrived', 4000, 'at the exit position');
+        assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).leftAt, car.pos, 'where the exit move left it');
         await wait(2500); assert.strictEqual(sent.length, n + 1, 'once per power-off');
         // off while still rolling: nothing
         car.carOn = true; await wait(2500);
@@ -116,11 +117,14 @@ server.listen(SOCK, async () => {
         assert.strictEqual(kept.order.length, 2, 'both drivers in the recent list');
         // hidden screen: the profile is not read (until an ignition move is prepared)
         visible = false; bg.seats.setShown(false);
-        const cycle = async (who, pos) => {
-            car.carOn = false; await wait(2500); assert.strictEqual(store.m1OffSeen, true, 'off seen while parked');
-            ref = who; car.pos = pos; car.carOn = true;
+        // the seat at pos through the power-off (0.12.0: where it was left); keyPos: moved while off (the car's key memory)
+        const cycle = async (who, pos, keyPos) => {
+            car.pos = pos; await wait(2500); car.carOn = false; await wait(2500); assert.strictEqual(store.m1OffSeen, true, 'off seen while parked');
+            if (keyPos) car.pos = keyPos;
+            ref = who; car.carOn = true;
             await until(() => bg.seats.move.status === 'waiting', 3000, 'power-on seen');
         };
+        car.carOn = true; await wait(2500);   // on, so each cycle below starts with a power-off seen
         // driver A: ignition on -> M1
         n = sent.length;
         await cycle('acct-A', { SLV: 1000, SHV: 500 });
@@ -144,7 +148,7 @@ server.listen(SOCK, async () => {
         await until(() => bg.seats.move.status === 'arrived', 5000, 'arrived after the stop');
         // 0.11.2 (the user: the seat went back and forth): Comfort's way back starts with the power-on (it moves 2 s later);
         // the same driver as last time is known at once, so the stop goes before it moves
-        n = sent.length; car.carOn = false; await wait(2500); offset += 60000; car.pos = { SLV: 1500, SHV: 500 };   // parked a while: the driver read before is stale
+        n = sent.length; car.pos = { SLV: 1500, SHV: 500 }; await wait(2500); car.carOn = false; await wait(2500); offset += 60000;   // parked a while: the driver read before is stale
         car.job = 'back'; car.jobSeat = 'driver'; car.carOn = true; const onAt2 = Date.now(); push();
         await until(() => sent.length === n + 1, 3000, 'early stop'); assert.deepStrictEqual(sent[n], { op: 'stop' });
         assert(Date.now() - onAt2 < 1500, 'stopped within Comfort\'s 2 s settle: ' + (Date.now() - onAt2) + ' ms');
@@ -152,6 +156,12 @@ server.listen(SOCK, async () => {
         await until(() => bg.seats.move.status === 'arrived', 5000, 'arrived after the early stop');
         // the passenger's way back is never stopped
         car.job = 'back'; car.jobSeat = 'passenger'; await wait(2500); assert.strictEqual(sent.length, n + 2, 'passenger left alone'); car.job = null; car.jobSeat = null;
+        // 0.12.0 (the user: another key moved the seat, then the ignition move took it somewhere odd): moved since the
+        // power-off -> left where it is
+        n = sent.length; await cycle('acct-A', { SLV: 1500, SHV: 500 }, { SLV: 2400, SHV: 610 });
+        offset += 9000; await until(() => bg.seats.move.status === 'moved', 5000, 'moved: left there'); await wait(1500);
+        assert.strictEqual(sent.length, n, 'nothing sent when the key memory moved the seat');
+        assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).leftAt, { SLV: 1500, SHV: 500 }, 'where it was left, kept');
         // driver B chose none: Comfort's way back left alone, nothing sent
         visible = true; bg.seats.setShown(true); ref = 'acct-B'; await until(() => bg.seats.status().driver && bg.seats.status().driver.name === '운전자 B', 4000, 'B shown');
         await tap('choice-none'); visible = false; bg.seats.setShown(false);
@@ -172,7 +182,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.11.2: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; guest and none left alone)');
+        console.log('PASS: Seats 0.12.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });
