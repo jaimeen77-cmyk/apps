@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.12, helper 0.14.14 (music from the centre-box USB)
+
+- Another user: the music from the USB inside the centre box did not show (Android Auto did). Their probe.txt: the
+  helper read only the media player's instances 2 (USB), 10 (CarPlay) and 41 (Android Auto), and the HMI's song never
+  changed there, so the other USB instances (3, 33, 34) were never listened to.
+- Basic → HUD lamps → Music → **Centre-box USB**: **Off** (default, as before, no more memory) / **On**. On, the
+  helper opens 3, 33 and 34 (about 20 MB, a small redline-someip each); the first with a song stays and the other two
+  end (about 7 MB), and it is remembered (`/var/opt/redline-lead/usb-instance.json`), so the next start opens only that
+  one. Three drives of 5 minutes or more with no song there forget it, and all three are looked at again. Off lets them
+  go at once. The app sends it (`usbMore`) only while the music is on.
+
 ## HUD Redline 1.6.11 (alert badges without the box)
 
 - The user: Basic → Alerts → **Badge border and background**: **Shown** (default, as before) / **None**. With None the
