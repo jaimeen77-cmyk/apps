@@ -1,5 +1,5 @@
 'use strict';
-// Seats 0.11.1 (the user: Comfort as it is; per driver "driver A: ignition on -> M1, driver B: -> M2"; ignition off: exit): built as the
+// Seats 0.11.2 (the user: Comfort as it is; per driver "driver A: ignition on -> M1, driver B: -> M2"; ignition off: exit): built as the
 // Store builds it (the prepared UI template, no SDK), run on the package's own kit against a fake Comfort socket (its
 // JSON-lines protocol; it records what the app sends) and a fake BMW profile (SessionManager / UserAccount).
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), net = require('net'), EventEmitter = require('events');
@@ -31,7 +31,9 @@ function stateLine() {
             exit: { driver: car.exit, passenger: false }, moving: null, job: car.job, jobSeat: car.job ? car.jobSeat || 'driver' : null } } }) + '\n';
 }
 let shortBy = 0;
+const clients = new Set(), push = () => clients.forEach((c) => c.write(stateLine()));   // as Comfort pushes every change
 const server = net.createServer((c) => {
+    clients.add(c); c.on('close', () => clients.delete(c));
     let buf = '';
     c.on('data', (d) => {
         buf += d; let i;
@@ -111,6 +113,7 @@ server.listen(SOCK, async () => {
         const kept = JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8'));
         assert.deepStrictEqual(Object.keys(kept.drivers).map((id) => kept.drivers[id].choice).sort(), ['m1', 'm2']);
         assert(!/acct-/.test(JSON.stringify(kept)), 'the profile reference kept only as a hash');
+        assert.strictEqual(kept.order.length, 2, 'both drivers in the recent list');
         // hidden screen: the profile is not read (until an ignition move is prepared)
         visible = false; bg.seats.setShown(false);
         const cycle = async (who, pos) => {
@@ -139,6 +142,14 @@ server.listen(SOCK, async () => {
         await until(() => sent.length === n + 1, 4000, 'way back stopped'); assert.deepStrictEqual(sent[n], { op: 'stop' });
         offset += 9000; await until(() => sent.length === n + 2, 8000, 'M1 after the stop'); assert.deepStrictEqual(ops(n + 1), ['memory0']);
         await until(() => bg.seats.move.status === 'arrived', 5000, 'arrived after the stop');
+        // 0.11.2 (the user: the seat went back and forth): Comfort's way back starts with the power-on (it moves 2 s later);
+        // the same driver as last time is known at once, so the stop goes before it moves
+        n = sent.length; car.carOn = false; await wait(2500); offset += 60000; car.pos = { SLV: 1500, SHV: 500 };   // parked a while: the driver read before is stale
+        car.job = 'back'; car.jobSeat = 'driver'; car.carOn = true; const onAt2 = Date.now(); push();
+        await until(() => sent.length === n + 1, 3000, 'early stop'); assert.deepStrictEqual(sent[n], { op: 'stop' });
+        assert(Date.now() - onAt2 < 1500, 'stopped within Comfort\'s 2 s settle: ' + (Date.now() - onAt2) + ' ms');
+        offset += 9000; await until(() => sent.length === n + 2, 8000, 'M1 after the early stop'); assert.deepStrictEqual(ops(n + 1), ['memory0']);
+        await until(() => bg.seats.move.status === 'arrived', 5000, 'arrived after the early stop');
         // the passenger's way back is never stopped
         car.job = 'back'; car.jobSeat = 'passenger'; await wait(2500); assert.strictEqual(sent.length, n + 2, 'passenger left alone'); car.job = null; car.jobSeat = null;
         // driver B chose none: Comfort's way back left alone, nothing sent
@@ -161,7 +172,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.11.1: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped; guest and none left alone)');
+        console.log('PASS: Seats 0.11.2: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; guest and none left alone)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

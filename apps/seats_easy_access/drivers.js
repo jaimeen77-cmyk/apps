@@ -89,13 +89,17 @@ class Drivers {
                 const id = ref && !/^(guest|anonymous|unknown|none|null|undefined)$/i.test(ref) ? hash(ref) : null;
                 const now = this.now();
                 if (!id) { if (this.id) { this.id = null; this.onChange(); } return; }
-                if (id !== this.id || !this.known()) { this.since = now; }
+                // 0.11.2: the same profile as the last driver seen counts as stable at once (Comfort's own way back starts
+                // 2 s after power-on; waiting 2.5 s more to know the driver let it move the seat before m1.js stopped it)
+                const last = this.data.order[this.data.order.length - 1];
+                if (id !== this.id || !this.known()) { this.since = id === last ? now - STABLE_MS : now; }
                 const changed = id !== this.id;
                 this.id = id; this.seenAt = now;
                 if (!this.data.drivers[id]) this.data.drivers[id] = { name: '', choice: 'none' };
                 if (this.migrateTo) { this.data.drivers[id].choice = this.migrateTo; this.migrateTo = null; this.data.migrated = true; }
                 const at = this.data.order.indexOf(id);
-                if (at !== this.data.order.length - 1) { if (at >= 0) this.data.order.splice(at, 1); this.data.order.push(id); this.save(); }
+                // 0.11.2: an empty list took no first driver (-1 === length - 1)
+                if (at < 0 || at !== this.data.order.length - 1) { if (at >= 0) this.data.order.splice(at, 1); this.data.order.push(id); this.save(); }
                 if (changed) { this.onChange(); if (!this.data.drivers[id].name) this.readName(ref, id); }
             });
     }

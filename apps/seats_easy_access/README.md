@@ -1,4 +1,4 @@
-# Seats Easy Access 0.11.1
+# Seats Easy Access 0.11.2
 
 [한국어](README.ko.md)
 
@@ -33,7 +33,7 @@ on with the door shut. Ignition on: once per power cycle seen off while parked; 
 and the same profile read for 2.5 s, the driver's choice is called (nothing when the driver is not known within a
 minute); nothing when already there; one retry after 2 s when more than 80 counts short; cancelled when the car moves.
 Comfort's own way back for the driver (door shut, car on) is stopped with Comfort's stop when it starts within 60 s of
-the power-on and the driver chose a memory (at most 3 stops; the passenger's, "none" and unknown drivers left alone).
+the power-on and the driver chose a memory (at most 3 stops; the passenger's, "none" and unknown drivers left alone). From 0.11.2 the driver is read at once at power-on and the same driver as last time counts as known at once, so the stop goes before Comfort moves the seat (it moves 2 s after power-on); a different driver takes 2.5 s.
 
 Light: text only, drawn only when shown and changed; a Comfort status every 2 s (1 s during an ignition move's minute),
 a connect try every 5 s while Comfort is missing; the profile read only while shown or preparing a move. Commands sent:
