@@ -6,7 +6,7 @@
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
 const repo=path.join(__dirname,'../..'),PR=require(path.join(repo,'native/redline-lead/probe'));
 // subscribed from the car's descriptions (an app folder describing them)
-const d=fs.mkdtempSync(path.join(os.tmpdir(),'oap-'));
+const d=fs.mkdtempSync(path.join(os.tmpdir(),'oap-'));process.env.REDLINE_USB_FILE=path.join(d,'usb-instance.json');
 function put(app,iface,sid,fields){const dir=path.join(d,app,'someipInterfaces');fs.mkdirSync(dir,{recursive:true});
  fs.writeFileSync(path.join(dir,iface.replace(/\./g,'_')+'.json'),JSON.stringify({name:iface.split('.').pop(),serviceId:sid,version:{major:1,minor:0},fields}));}
 put('oap_1','de.bmw.infotainment.hmi.hmimediastate.HmiMediaState',0xb07d,{playerMetadata:{event:{id:0x8001,groups:[1]}},trackProgress:{event:{id:0x8002,groups:[1]}}});
@@ -73,5 +73,36 @@ try{
   L.probe.values.playerMetadata={n:3,hex:'cc',at:T+100000};L.multiTick(T+100000);L.multiTick(T+104000);assert.strictEqual(S.pruned.size,1,'not before 5 s');
   L.multiTick(T+105000);assert.strictEqual(S.pruned.size,0,'another source: listened to again');assert.strictEqual(S.scanAt!==null||true,true);}
  L.multiTick(9e6);assert.strictEqual(S.pruned.size,0,'0.13.42: no rescan for a quiet player');L.probe.on=false;}
+// (helper 0.14.14, app 1.6.12, another user: the USB inside the centre box not shown) the app's Centre-box USB opens 3, 33 and 34;
+// the first with a song stays, the other two end, it is remembered so the next start opens only it; three sessions of 5 min
+// with no song there forget it; off: let go
+{const L=require(path.join(repo,'native/redline-lead/redline-lead'));const S=L.multiState,M=L.multiChildren(),U=L.usb,F=process.env.REDLINE_USB_FILE;
+ const str=(k,s)=>{const t=Buffer.concat([Buffer.from([0xfe,0xff]),Buffer.from(s,'utf16le').swap16(),Buffer.from([0,0])]),b=Buffer.alloc(4);b.writeUInt32BE(t.length);const v=Buffer.concat([b,t]),h=Buffer.alloc(9);h[0]=k;h.writeUInt32BE(v.length,1);h.writeUInt32BE(2,5);return Buffer.concat([h,v]);};
+ const item=(o)=>{const body=Buffer.concat([str(3,o.title),str(5,o.artist)]),l=Buffer.alloc(4);l.writeUInt32BE(body.length);return Buffer.concat([l,body]).toString('hex');};
+ M.length=0;S.pruned.clear();L.multiKnown.clear();[2,10,41].forEach(i=>L.multiKnown.add(i));Object.keys(L.probe.values).filter(k=>/@/.test(k)).forEach(k=>delete L.probe.values[k]);
+ const started=[],ended=[];L.probe.multiSpecs=()=>[3,4,33,34].map(i=>({inst:i,specs:['0xb042:'+i+':2:1:0x800a:f']}));
+ L.probe.on=true;
+ /* startMultiFor spawns redline-someip: stand in for it by watching what is asked (the kids pushed by hand) */
+ const fake=(sid,inst)=>{if(M.some(c=>c.inst===inst))return;started.push(inst);M.push({inst,sid,stdin:{end(){ended.push(inst);}},kill(){}});};
+ L._setStart(fake);
+ L.command(JSON.stringify({t:'cmd',usbMore:false}));assert.deepStrictEqual(started,[],'off: nothing opened');
+ L.command(JSON.stringify({t:'cmd',usbMore:true}));assert.deepStrictEqual(started,[3,33,34],'on: the three USB places opened');assert(L.multiKnown.has(33));
+ L.multiTick(5e6);assert.strictEqual(M.length,3,'no song yet: all kept, also after the scan minute');L.multiTick(5e6+120000);assert.strictEqual(M.length,3);
+ L.probe.values['currentItemMetadata@33']={n:1,hex:item({title:'little pieces',artist:'kamal.'}),at:1};L.multiTick(5e6+130000);
+ assert.deepStrictEqual(M.map(c=>c.inst),[33],'the one with a song stays');assert.deepStrictEqual(ended.sort(),[3,34]);assert(!L.multiKnown.has(3)&&L.multiKnown.has(33));
+ assert.deepStrictEqual(JSON.parse(fs.readFileSync(F,'utf8')),{inst:33,misses:0},'remembered');
+ /* the next start: only 33 */
+ L._usbEnd(5e6+140000);M.length=0;started.length=0;ended.length=0;U.loaded=false;U.inst=null;L.probe.on=true;L._usbOpen(6e6);assert.deepStrictEqual(started,[33],'the next start opens only the remembered one');
+ /* three sessions of 5 min with no song there: forgotten, all three again */
+ delete L.probe.values['currentItemMetadata@33'];
+ for(let n=1;n<=3;n++){M.length=0;U.song=false;U.since=0;L.probe.on=true;L._usbEnd(300000);if(n<3)assert.strictEqual(U.inst,33,'not after '+n);}
+ assert.strictEqual(U.inst,null,'forgotten after three');assert.deepStrictEqual(JSON.parse(fs.readFileSync(F,'utf8')),{inst:null,misses:0});
+ started.length=0;M.length=0;U.since=0;L._usbOpen(7e6);assert.deepStrictEqual(started,[3,33,34]);
+ /* a short session does not count */
+ U.inst=34;U.misses=0;U.song=false;U.since=1000;L._usbEnd(60000);assert.strictEqual(U.misses,0,'a short drive not counted');
+ /* off: the USB places let go */
+ ended.length=0;L.command(JSON.stringify({t:'cmd',usbMore:false}));assert.deepStrictEqual(M.map(c=>c.inst),[],'off: let go');assert.deepStrictEqual(ended.sort(),[3,33,34]);assert(!L.multiKnown.has(3)&&!L.multiKnown.has(33)&&!L.multiKnown.has(34));
+ L._setStart((sid,i)=>L.startMultiFor(sid,i));delete L.probe.multiSpecs;L.probe.on=false;
+ assert(/cmd\.usbMore = !!\(musicOn && config\.musicUsbMore === 'on'\)/.test(fs.readFileSync(path.join(repo,'apps/cluster_redline/worker.js'),'utf8')),'the app sends it');}
 }finally{fs.rmSync(d,{recursive:true,force:true});}
 console.log('PASS: music value check: what is playing read as root (the media player on each source), each change with its text in probe.txt');

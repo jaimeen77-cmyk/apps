@@ -82,7 +82,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
-const VERSION = '0.14.13', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.14', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -353,10 +353,32 @@ function multiTick(now) {
         multiChildren.forEach((c) => { if (multiSong(c.inst)) multiKnown.add(c.inst); });
         multiChildren.filter((c) => !multiKnown.has(c.inst)).forEach((c) => { multiState.pruned.add(c.sid + '/' + c.inst); multiChildren.splice(multiChildren.indexOf(c), 1); endChild(c); log('probe: instance ' + c.inst + ' without a song, its redline-someip ended'); }); }
     // (0.13.42) no rescan for a quiet player: the known instances stay, and another source shows in the HMI's song
+    usbTick();
 }
+// 0.14.14 (another user: the music from the USB inside the centre box not shown; their probe: only 2, 10 and 41 read, the
+// HMI's song never changed, so 3, 33 and 34 never listened to): the app's music setting Centre-box USB ({usbMore: true})
+// opens the USB's other instances; the first with a song stays, the other two end, and that one is remembered (USB_FILE),
+// so the next start opens only it; USB_MISSES sessions of USB_MISS_MS or more with no song there forget it
+const USB_MORE = [3, 33, 34], USB_FILE = process.env.REDLINE_USB_FILE || '/var/opt/redline-lead/usb-instance.json', USB_MISS_MS = 300000, USB_MISSES = 3;
+let usbStart = (sid, i) => startMultiFor(sid, i);
+const usb = { want: false, inst: null, misses: 0, added: new Set(), song: false, since: 0, loaded: false };
+function usbLoad() { if (usb.loaded) return; usb.loaded = true; try { const j = JSON.parse(fs.readFileSync(USB_FILE, 'utf8')); if (USB_MORE.indexOf(j.inst) >= 0) usb.inst = j.inst; usb.misses = Math.max(0, Number(j.misses) || 0); } catch (e) {} }
+function usbSave() { try { fs.writeFileSync(USB_FILE, JSON.stringify({ inst: usb.inst, misses: usb.misses })); } catch (e) {} }
+function usbDrop(i) { usb.added.delete(i); multiKnown.delete(i); multiChildren.filter((c) => c.inst === i).forEach((c) => { multiChildren.splice(multiChildren.indexOf(c), 1); multiState.pruned.add(c.sid + '/' + i); endChild(c); }); }
+function usbOpen(now) { if (!usb.want || !probe.on) return; usbLoad(); usb.song = false; usb.since = now || Date.now();
+    const sids = {}; probe.multiSpecs().forEach((m) => { if (m.specs.length) sids[m.inst] = m.specs[0].split(':')[0]; });
+    (usb.inst ? [usb.inst] : USB_MORE).forEach((i) => { const sid = sids[i]; if (!sid) return; if (!multiKnown.has(i)) { multiKnown.add(i); usb.added.add(i); } multiState.pruned.delete(sid + '/' + i); usbStart(sid, i); });
+    log('probe: centre-box USB on, listening to ' + (usb.inst ? 'instance ' + usb.inst + ' (remembered)' : 'instances ' + USB_MORE.join(', '))); }
+function usbTick() { if (!usb.want || !probe.on || usb.song) return;
+    const hit = USB_MORE.filter((i) => multiChildren.some((c) => c.inst === i) && multiSong(i))[0]; if (hit === undefined) return;
+    usb.song = true; if (usb.inst !== hit || usb.misses) { usb.inst = hit; usb.misses = 0; usbSave(); }
+    USB_MORE.filter((i) => i !== hit && usb.added.has(i)).forEach(usbDrop); log('probe: centre-box USB on instance ' + hit + ', remembered; the others ended'); }
+function usbEnd(now) { if (!usb.want || !usb.inst || usb.song || now - usb.since < USB_MISS_MS) return;
+    usb.misses++; if (usb.misses >= USB_MISSES) { usb.inst = null; usb.misses = 0; log('probe: centre-box USB: no song on the remembered instance, all three looked at next time'); } usbSave(); }
+function usbSet(want) { if (want === usb.want) return; usb.want = want; if (want) usbOpen(); else Array.from(usb.added).forEach(usbDrop); }
 // (0.13.39, the user: still 17 with 0.13.38) the helper's version and the media player readers at the top of probe.txt
 memory.extra = () => 'helper ' + VERSION + ' · media player readers ' + multiChildren.length + (multiChildren.length ? ' on ' + multiChildren.map((c) => c.inst).join(',') : '') + ' · with a song ' + Object.keys(probe.values).filter((k) => /^currentItemMetadata@\d+$/.test(k) && multiSong(Number(k.split('@')[1]))).map((k) => k.split('@')[1]).join(',') +
-    ' · playing ' + (multiPlaying() ? 'yes' : multiState.seenPlaying ? 'no' : 'never seen') + ' · known ' + Array.from(multiKnown).join(',') + ' · not listened to ' + multiState.pruned.size + (multiState.scanAt !== null ? ' · listening to all since ' + Math.round((Date.now() - multiState.scanAt) / 1000) + ' s' : '');
+    ' · playing ' + (multiPlaying() ? 'yes' : multiState.seenPlaying ? 'no' : 'never seen') + ' · known ' + Array.from(multiKnown).join(',') + ' · not listened to ' + multiState.pruned.size + (usb.want ? ' · centre-box USB ' + (usb.inst ? usb.inst + (usb.song ? '' : ' (remembered, no song yet)') : 'looking at ' + USB_MORE.join(',')) : '') + (multiState.scanAt !== null ? ' · listening to all since ' + Math.round((Date.now() - multiState.scanAt) / 1000) + ' s' : '');
 function startMultiFor(sid, inst, scanning) {
     if (multiChildren.some((c) => c.inst === inst && c.sid === sid) || probe.inst[sid] === inst || multiState.pruned.has(sid + '/' + inst)) return;
     if (!multiKnown.has(inst) && !scanning) { if (probe.multiSpecs().some((m) => m.specs.length && m.specs[0].split(':')[0] === sid)) multiState.pruned.add(sid + '/' + inst); return; }   // (0.13.43, probe-3: 'not listened to 23', other services' instances counted)
@@ -379,8 +401,10 @@ function syncProbe(on) {
                 if (sid && probe.on) { log('probe: ' + sid + ' offered on instance ' + probe.inst[sid] + ', subscribed there'); const old = probeChild; probeChild = null; endChild(old); startProbeChild(); } });
                 c.on('error', () => {}); c.on('exit', () => { if (discChild === c) discChild = null; }); } }
         ms.forEach((m) => { if (m.specs.length) startMultiFor(m.specs[0].split(':')[0], m.inst); });
+        usbOpen();
         return; }
     if (!probe.on) return;
+    usbEnd(Date.now());
     probeLast = memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text();
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
     const m = multiChildren; multiChildren = []; m.forEach(endChild); multiState.scanAt = null; multiState.pruned.clear(); multiState.rescanAt = -Infinity; multiState.seenPlaying = false; multiState.hmi = null; multiState.hmiAt = null;
@@ -585,6 +609,7 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     // 0.13.30 (app 1.5.69): the fields of only the features the app has on; changed while on: subscribed again
     if (Array.isArray(c.probeNeed)) { const need = c.probeNeed.filter((x) => typeof x === 'string').sort(); if (String(need) !== String(probe.need || '')) { probe.need = need; if (probe.on) { syncProbe(false); } } }
     if (typeof c.probeLog === 'boolean') probeLogOn = c.probeLog;
+    if (typeof c.usbMore === 'boolean') usbSet(c.usbMore);   // 0.14.14 (app 1.6.12): the centre-box USB
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
     if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);
     if (c.power && typeof c.power === 'object') syncPower(c.power, c);
@@ -615,4 +640,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { usb, usbSet, usbTick, _usbEnd: usbEnd, _usbOpen: usbOpen, _setStart: (f) => { usbStart = f; }, USB_MORE, rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
