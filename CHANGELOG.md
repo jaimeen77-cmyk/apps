@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.11 (alert badges without the box)
+
+- The user: Basic → Alerts → **Badge border and background**: **Shown** (default, as before) / **None**. With None the
+  square border and dark background are left out of the weather, danger alerts (tyre pressure, ice warning / cold
+  tyres, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges, at once
+  (`badge-box.js`; each badge's key carries it, so a change draws them once again; no other cost). The headway badge
+  and the music line have no box and stay as they are. The screen previews the weather, ice and camera badges.
+
 ## Seats Easy Access 0.11.2 (no back and forth at power-on)
 
 - The user: the seat went back and forth. At power-on Comfort's own way back (to where the seat sat before the exit

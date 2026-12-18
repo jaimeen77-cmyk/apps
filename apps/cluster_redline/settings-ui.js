@@ -27,7 +27,7 @@ const GROUPS=[['appEnabled','driverProfiles','hudLamps','hudAlerts','vehiclePres
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
 // (1.6.8, the user) Alerts: Danger alerts (tyre pressure, ice warning, rest, low battery: one place, in turn), engine
 // warm-up and the door-open warning, out of HUD lamps
-const SUBMENUS={hudLamps:['hudLaneLines','hudTrafficLight','hudWeather','hudMusic','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudWarm','hudDoorAlert'],hudDanger:['hudTpms','hudIce','hudRest','hudBattery'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
+const SUBMENUS={hudLamps:['hudLaneLines','hudTrafficLight','hudWeather','hudMusic','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudWarm','hudDoorAlert','hudBadgeBox'],hudDanger:['hudTpms','hudIce','hudRest','hudBattery'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftRpm','comfortShiftRpm']};
 const restHours=h=>{const ko=require('./strings').language()==='ko';return ko?h+'시간':h+' h';};
 const SUB_PARENT={hudDanger:'hudAlerts'};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
@@ -43,6 +43,8 @@ const TURN_KEYS=Object.keys(D.defaults).filter(k=>/^hudTurn/.test(k));
 const TURN_ITEM={key:'turn',label:'Turn signals on HUD',type:'action'};
 // Settings per driver (driver-profiles.js): kept outside app.json; main.js sets page.driverStatus.
 const DOOR_ITEM={key:'hudDoorAlert',label:'Door-open warning',type:'action'};
+// (1.6.11, the user) the alert badges' square border and background: shown / none (badge-box.js)
+const BOX_ITEM={key:'hudBadgeBox',label:'Badge border and background',type:'action'};
 const DOOR_KEYS=Object.keys(D.defaults).filter(k=>/^hudDoor/.test(k));
 // a screen of its own (1.3.34): settings per driver, the greeting and the goodbye, each on / off
 const DRIVER_ITEM={key:'driverProfiles',label:'Settings per driver',type:'action'};
@@ -90,7 +92,7 @@ const MODES_ITEMS={hudModes:{key:'hudModes',label:'Drive-mode display',type:'act
 const MODE_LABELS={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},OUT_LABELS={redline:'Redline app',stock:'Stock display',bc:'BC mode',comfort:'As Comfort'};
 const HEADWAY_KEYS=Object.keys(D.defaults).filter(k=>/^hudHeadway/.test(k)||/^hudLaneLines(Offset|Scale|Hidden)/.test(k));   // (1.5.95) the lane lines' own place and size with them
 const LAUNCH_KEYS=Object.keys(D.defaults).filter(k=>/^hudLaunch/.test(k));
-const LIGHT_KEYS=Object.keys(D.defaults).filter(k=>/^hud(Light|TrafficLight|YieldAcc|Acc|Weather|Warm|Tpms|Ice|Danger|Rest|Battery|Music|ArNav|ArPlace|Pdc)/.test(k));
+const LIGHT_KEYS=Object.keys(D.defaults).filter(k=>/^hud(Light|TrafficLight|YieldAcc|Acc|Weather|Warm|Tpms|Ice|Danger|Rest|Battery|BadgeBox|Music|ArNav|ArPlace|Pdc)/.test(k));
 const NAV_COLOR_LABELS={orange:'Orange',green:'Green',blue:'Blue',white:'White',lime:'Neon'};
 const TURN_STYLE_LABELS={arrow:'Default arrow',chevron3:'<<<  >>>',chevron:'<  >'},TURN_COLOR_LABELS={green:'Green',blue:'Blue',orange:'Orange'};
 // (1.5.4 fix) the navigation parts' width / height (display-config STRETCH, since 1.4.15) kept too: a NAV slot, a favourite
@@ -190,7 +192,7 @@ class SettingsPage{
  // (1.5.14, the user) the cluster hidden (Korean edition, Hidden settings -> Cluster settings menu off): its Position / size row too
  groupKeys(tab){const g=GROUPS[tab]||[];return this.clusterShown()?g:g.filter(k=>k!=='clusterPlace');}
  item(){return this.itemOf(this.keys()[this.focus]);}
- itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudWarm')return WARM_ITEM;if(key==='hudTpms')return TPMS_ITEM;if(key==='hudIce')return ICE_ITEM;if(key==='hudRest')return REST_ITEM;if(key==='hudBattery')return BATTERY_ITEM;if(key==='hudMusic')return MUSIC_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlertClear')return ALERT_CLEAR_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
+ itemOf(key){if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='hudBadgeBox')return BOX_ITEM;if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudWarm')return WARM_ITEM;if(key==='hudTpms')return TPMS_ITEM;if(key==='hudIce')return ICE_ITEM;if(key==='hudRest')return REST_ITEM;if(key==='hudBattery')return BATTERY_ITEM;if(key==='hudMusic')return MUSIC_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(MODES_ITEMS[key])return MODES_ITEMS[key];if(key==='bcCheck')return BCCHECK_ITEM;if(key==='bcFollow')return BCFOLLOW_ITEM;if(key==='hudCarAlertClear')return ALERT_CLEAR_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='comfortShiftRpm')return COMFORT_ITEM;if(key==='clusterYieldGuidance')return YIELD_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='hudRoadAlerts')return ROAD_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
  // Keep Basic a normal tab, including repeated taps from older hosts.
  tapBasic(now){now=typeof now==='number'?now:Date.now();this.basicTaps=(this.basicTaps||[]).filter(t=>now-t<HIDDEN_MS);this.basicTaps.push(now);
   if(driveLockable()&&this.basicTaps.length>=3){this.basicTaps=[];this.lockOpen=true;this.selectTab(LOCK_TAB);return;}
@@ -299,6 +301,7 @@ class SettingsPage{
   if(item.key==='vehiclePreset'){const e=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===cfg.engineProfile);return (e?t(e[1]):'')+' · '+cfg.powerUnit+' · '+(cfg.torqueUnit==='kgfm'?'kgf·m':'Nm')+' · '+cfg.shiftRpm+' rpm';}
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
+  if(item.key==='hudBadgeBox')return tr(cfg.hudBadgeBox==='off'?'None':'Shown');
   if(MODES_ITEMS[item.key]){const all=D.modeSetup(cfg,this.display());return D.MODE_GROUPS.map(g=>tr(MODE_LABELS[g])+' '+tr(OUT_LABELS[all[g].out])+(all[g].out==='redline'&&all[g].screen?'*':'')).join(' · ');}
   if(item.key==='navColor')return tr(cfg.navArrowStyle==='drawn'?'Drawn arrows':'3D')+' · '+tr('Arrow')+' '+tr(NAV_COLOR_LABELS[cfg.navColor])+' · '+tr('Text')+' '+tr(NAV_COLOR_LABELS[cfg.navTextColor]);
   // the blind spot warning is set on the same screen: named here while it is on
@@ -323,6 +326,7 @@ class SettingsPage{
   if(SUBMENUS[item.key]){this.sub=item.key;this.focus=0;this.changed();return;}
   if(item.key==='turn')this.open='turn';
   else if(item.key==='hudDoorAlert')this.open='door';
+  else if(item.key==='hudBadgeBox')this.open='badgeBox';
   else if(item.key==='driverProfiles')this.open='driver';
   else if(item.key==='navDisplayMode')this.open='navMode';
   else if(item.key==='qrLogs'){this.open='qrLogs';this.shareIndex=0;this.clearArmed=null;}
@@ -454,6 +458,7 @@ class SettingsPage{
   else if(this.open==='place')this.drawPlace(cv,cfg,targets);
   else if(this.open==='turn')this.drawTurn(cv,cfg,targets);
   else if(this.open==='door')this.drawDoor(cv,cfg,targets);
+  else if(this.open==='badgeBox')this.drawBadgeBox(cv,cfg,targets);
   else if(this.open==='driver')this.drawDriver(cv,cfg,targets);
   else if(this.open==='navMode')this.drawNavMode(cv,cfg,targets);
   else if(this.open==='position')this.drawPosition(cv,cfg,targets);
@@ -1348,6 +1353,21 @@ class SettingsPage{
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The door-open warning: on / off, what it does, and Position / size of its HUD picture.
+ // (1.6.11, the user) Badge border and background: shown / none, for every alert badge at once, with a preview
+ drawBadgeBox(cv,cfg,targets){
+  const local=[],on=cfg.hudBadgeBox!=='off',BOX=require('./badge-box'),was=BOX.on();
+  cv.text(tr('Badge border and background'),100,126,32,'#ef4050',{literal:true});
+  [['on','Shown'],['off','None']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*740,146,712,64,()=>{this.settings.set('hudBadgeBox',o[0]);this.changed();},(on?'on':'off')===o[0],'box-'+o[0]));
+  [tr('The square border and dark background of the HUD alert badges, for all of them at once.'),tr('For: weather, danger alerts (pressure, ice, rest, battery), engine warm-up, vehicle alerts (cameras, zones, speeding).'),tr('The headway badge and the music line have no border and stay as they are.')].forEach((l,i)=>cv.text(l,100,248+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
+  cv.text(tr('Preview'),100,352,20,'#ffad45',{literal:true});
+  cv.roundRect(84,366,1106,128,12,[0,0,0,255]);   // black, as the HUD shows it
+  try{BOX.set(on?'on':'off');
+   cv.blit(require('./weather-draw').drawSized({kind:'rain',intensity:3,temp:6,alert:false},230,80),120,390);
+   cv.blit(require('./ice-hud').drawSized({ice:2,cold:null,coldLimit:15},270,96),420,382);
+   cv.blit(require('./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},270,96),800,382);
+  }catch(e){}finally{BOX.set(was?'on':'off');}
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
  drawDoor(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();};
   cv.text(tr('Door-open warning'),100,126,32,'#ef4050',{literal:true});
