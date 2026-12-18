@@ -46,7 +46,7 @@ class BatteryAlert {
 }
 // the Position / size preview
 const SAMPLE_REST = { kind: 'rest', mins: 120 }, SAMPLE_BATTERY = { kind: 'battery', pct: 58, limit: 60 };
-function badge(cv, x, y, s, col, fill) { cv.roundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, fill); cv.strokeRoundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, 2 * s, col); }
+function badge(cv, x, y, s, col, fill) { if (!require('./badge-box').on()) return; cv.roundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, fill); cv.strokeRoundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, 2 * s, col); }
 function frame(w, h) { const { Canvas } = require('./kit/canvas'), cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]); const s = Math.min(w / DW, h / DH); return { cv, s, x: (w - DW * s) / 2, y: (h - DH * s) / 2 }; }
 const hm = (mins) => Math.floor(mins / 60) + ':' + ('0' + (mins % 60)).slice(-2);
 /** The rest badge: a cup, "Take a break", the driving time. */
@@ -81,7 +81,7 @@ function drawItem(it, w, h) {
 function itemKey(it) {
     if (it.kind === 'tpms') return require('./tpms-hud').key(it.v);
     if (it.kind === 'ice') return require('./ice-hud').key(it.v);
-    return JSON.stringify([it.kind, it.v.mins, it.v.pct, it.v.limit, require('./strings').language()]);
+    return JSON.stringify([it.kind, it.v.mins, it.v.pct, it.v.limit, require('./strings').language()]) + require('./badge-box').key();
 }
 /** Which of n shows at now. */
 const turnOf = (n, now) => n > 1 ? Math.floor(now / TURN_MS) % n : 0;

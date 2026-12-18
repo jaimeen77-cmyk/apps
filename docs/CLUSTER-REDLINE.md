@@ -1,4 +1,4 @@
-# HUD Redline 1.6.10 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.11 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.10** at the top right means it is done.
+4. Open the app: **v1.6.11** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -179,7 +179,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
 | HUD lamps | opens a screen | lane lines, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
-| Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning. [4-3](#4-3-alerts) |
+| Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -414,6 +414,7 @@ again only when a value changes, so they cost next to nothing.
 | [Danger alerts](#danger-alerts-taking-turns) | all off | tyre pressure, ice warning (cold tyres), rest alert, battery low; one place, taking turns |
 | [Engine warm-up](#engine-warm-up) | Off | a badge until the oil is warm, the red zone lower meanwhile |
 | [Door-open warning](#door-open-warning) | On | the car with what is open |
+| [Badge border and background](#badge-border-and-background) | Shown | whether the alert badges have their square border and background (1.6.11) |
 
 The badges (example values):
 
@@ -534,6 +535,22 @@ Basic → Alerts → **Door-open warning** (in HUD lamps before 1.6.8).
 | Door-open warning | On (default) / Off | While a door, the bonnet or the boot is open, the car from above in the HUD's middle with what is open in red; also standing still; gone once all are shut. |
 
 ![Door open](../screenshots/cluster_redline/manual/hud-door-en.jpg)
+
+#### Badge border and background
+
+Since 1.6.11. Basic → Alerts → **Badge border and background**.
+
+![Badge border and background](../screenshots/cluster_redline/manual/t0-badgebox-en.jpg)
+
+| Row | Choices | What it does |
+|---|---|---|
+| Badge border and background | **Shown** (default) / None | With **None** the weather, danger alert (pressure, ice, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges are drawn without their square border and dark background: the icon and the words only. All change at once. |
+
+![With and without the box](../screenshots/cluster_redline/manual/hud-badgebox-en.jpg)
+
+- The screen's preview shows the weather, ice warning and camera badges as chosen.
+- The headway badge and the music line have no box and stay as they are.
+- Black is see-through on the HUD, so what changes is mostly the coloured border. A change draws the badges once again; no other cost.
 
 ### 4-4. Vehicle preset
 

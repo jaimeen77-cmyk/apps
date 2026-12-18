@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.11 (alert badges without the box)
+
+- The user: Basic → Alerts → **Badge border and background**: **Shown** (default, as before) / **None**. With None the
+  square border and dark background are left out of the weather, danger alerts (tyre pressure, ice warning / cold
+  tyres, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges, at once
+  (`badge-box.js`; each badge's key carries it, so a change draws them once again; no other cost). The headway badge
+  and the music line have no box and stay as they are. The screen previews the weather, ice and camera badges.
+
 ## HUD Redline 1.6.10 (alert sounds shown right; the guide's Alerts section)
 
 - Fix: Alert sounds showed the four new sounds of 1.6.8 (tyre pressure low, ice warning, rest alert, battery low) as Off

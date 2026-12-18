@@ -43,7 +43,7 @@ class IceAlert {
 }
 // the Position / size preview
 const SAMPLE = { ice: 2, cold: 8, iceLimit: 3, coldLimit: 15, preview: true };
-function key(v) { return v ? JSON.stringify([v.ice, v.cold, v.coldLimit, require('./strings').language()]) : ''; }
+function key(v) { return v ? JSON.stringify([v.ice, v.cold, v.coldLimit, require('./strings').language()]) + require('./badge-box').key() : ''; }
 function flake(c, cx, cy, r, col, w) {
     for (let a = 0; a < 180; a += 60) { const t = a * Math.PI / 180, dx = Math.cos(t) * r, dy = Math.sin(t) * r; c.line(cx - dx, cy - dy, cx + dx, cy + dy, w, col);
         [-1, 1].forEach((sd) => { const bx = cx + sd * dx * 0.6, by = cy + sd * dy * 0.6; [-0.7, 0.7].forEach((o) => { const u = t + (sd < 0 ? Math.PI : 0) + o; c.line(bx, by, bx + Math.cos(u) * r * 0.32, by + Math.sin(u) * r * 0.32, w * 0.8, col); }); }); }
@@ -58,8 +58,8 @@ function drawSized(v, w, h) {
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
     const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, bw = DW * s, bh = DH * s;
     const both = v.ice !== null && v.cold !== null, ice = v.ice !== null, col = ice ? BLUE : AMBER;
-    cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, both ? [10, 14, 20, 235] : ice ? [6, 16, 28, 235] : [24, 16, 6, 235]);
-    cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 2 * s, col);
+    if (require('./badge-box').on()) { cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, both ? [10, 14, 20, 235] : ice ? [6, 16, 28, 235] : [24, 16, 6, 235]);
+    cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 2 * s, col); }
     if (both) {
         flake(cv, x + 30 * s, y + 28 * s, 17 * s, BLUE, 3 * s); tyre(cv, x + 30 * s, y + 70 * s, 17 * s);
         cv.text(tr('Ice warning'), x + 58 * s, y + 37 * s, 23 * s, BLUE, { literal: true, font: 'bold' });
