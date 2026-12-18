@@ -26,7 +26,18 @@ class Seats extends EventEmitter {
         this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
         // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll
-        this.comfort.on('state', (st) => { this.doorOff(st); if (this.offExit.pending && !this.polling && !this.closed) { clearTimeout(this.timer); this.poll(); } this.emit('change'); });
+        // 0.11.2: a power-on likewise: the driver read at once (force), so Comfort's own way back (it moves 2 s after
+        // power-on) is stopped before the seat moves when the driver chose M1 / M2 (the user: the seat went back and forth)
+        this.lastOn = null;
+        this.comfort.on('state', (st) => {
+            this.doorOff(st);
+            const on = st.carOn && this.lastOn === false; this.lastOn = st.carOn;
+            if ((this.offExit.pending || (on && this.move.active())) && !this.closed) {
+                if (on) this.drivers.refresh(true);
+                if (!this.polling) { clearTimeout(this.timer); this.poll(); }
+            }
+            this.emit('change');
+        });
         this.comfort.on('change', () => this.emit('change'));
     }
     /** Comfort's own door-open Easy Access off, once (the exit position comes with ignition off instead) */

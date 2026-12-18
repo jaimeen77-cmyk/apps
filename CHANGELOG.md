@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.11.2 (no back and forth at power-on)
+
+- The user: the seat went back and forth. At power-on Comfort's own way back (to where the seat sat before the exit
+  move) starts at once and moves 2 s later; the app stopped it only once the driver was known (a profile read every
+  2 s, then 2.5 s stable), so the seat often moved part of the way first and then went to M1 / M2. Now a power-on reads
+  the driver at once, and the same profile as the last driver seen counts as known at once: the stop goes before the
+  seat moves. A different driver still takes 2.5 s; a driver with "none" keeps Comfort's way back, as before.
+- Fixed: the list of recent drivers (drivers.json `order`) never took the first driver (an empty list: index -1 equal
+  to length - 1), so it stayed empty and the screen listed no recent drivers.
+- Test: seats-app (way back stopped within 1.5 s of a power-on after a minute parked; the driver list kept).
+
 ## HUD Redline 1.6.10 (alert sounds shown right; the guide's Alerts section)
 
 - Fix: Alert sounds showed the four new sounds of 1.6.8 (tyre pressure low, ice warning, rest alert, battery low) as Off
