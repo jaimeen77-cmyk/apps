@@ -36,6 +36,12 @@ const BRAKE = /lampexterior|brak|brems|stoplamp|stoplight|stabilizationmanagemen
 // changes kept in order as the brake's (busy bytes masked), to match wiper off / auto / fast to their bytes. Case
 // matters: "Rain" or a word starting with "rain", never powertrain, training or drain.
 const WIPER = /wiper|Wiper|wisch|Wisch|(^|[^A-Za-z])rain|Rain|Niederschlag|niederschlag|Precip|precip/, WIPER_NAME = /\.wiper$|\.wiper\.|wiper|rainsensor/i, WIPER_MAX = 400;
+// 0.14.14 (the user: the MSA button, now that coding its last state no longer works): auto start-stop looked for too,
+// first of all (an interface named so, or a field / event / method named so); its changes kept in order as the brake's
+// (busy bytes masked), and for each its fields' getter / setter / notifier and its methods listed, to see which value
+// the button changes and whether the head unit offers a way to set it. Read only: nothing is set or called. Case
+// matters for "MSA" (Gesamt, Massage never match).
+const MSA = /MSA|Msa|[Ss]tart.?[Ss]top|[Ss]top.?[Ss]tart|[Aa]uto.?[Ss]tart|[Ii]dle.?[Ss]top|[Mm]otorstartautomatik/, MSA_NAME = /startstop|stopstart|autostart|idlestop|(^|\.)msa/i, MSA_MAX = 400;
 const MAX_IFACES = 32, MAX_SPECS = 160, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
@@ -64,6 +70,17 @@ function members(j) {
     each(j.fields, 'field'); each(j.events, 'event');
     return out;
 }
+/** (0.14.14) every field (getter / setter / notifier ids) and method (id) of an interface, as text: what could be asked or set */
+function controls(j) {
+    const out = [], id = (v) => (v && typeof v === 'object' ? P.idOf(v) : null), h = (n) => (n === null || n === undefined ? '?' : hex(n));
+    const each = (part, f) => { if (!part || typeof part !== 'object') return;
+        (Array.isArray(part) ? part.map((v) => [v && v.name, v]) : Object.keys(part).map((n) => [n, part[n]])).forEach(([n, v]) => { if (typeof n === 'string' && v && typeof v === 'object') out.push(f(n, v)); }); };
+    each(j.fields, (n, v) => 'f:' + n + ' get ' + (v.getter ? h(id(v.getter)) : '-') + ' set ' + (v.setter ? h(id(v.setter)) : '-') + ' notify ' + (v.notifier ? h(P.idOf(P.notifierOf(v) || {})) : '-'));
+    each(j.methods, (n, v) => 'm:' + n + ' ' + h(id(v) !== null ? id(v) : P.num(v.methodId)) + (Array.isArray(v.parameters) || Array.isArray(v.inParameters) ? ' (' + (v.parameters || v.inParameters).map((x) => (x && (x.name || '?')) + ':' + (x && (x.type || x.datatype) || '?')).join(', ') + ')' : ''));
+    each(j.events, (n, v) => 'e:' + n + ' ' + h(id(v)));
+    return out;
+}
+const msaIface = (f) => MSA_NAME.test(f.name) || f.members.some((m) => MSA.test(m.name)) || (f.controls || []).some((c) => MSA.test(c.split(' ')[0]));
 function instancesOf(j) { const i = j.instances; const k = i && typeof i === 'object' ? Object.keys(i).map(Number).filter((n) => n > 0 && n < 0xffff) : []; return k.length ? k.slice(0, 3) : [1]; }
 /** The parking interfaces: from the catalog and the apps' descriptions, by name and service id, those matching. */
 function find(catalog, root) {
@@ -76,26 +93,31 @@ function find(catalog, root) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
-        out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
+        const m = members(j), c = controls(j), msa = MSA_NAME.test(name) || m.some((x) => MSA.test(x.name)) || c.some((x) => MSA.test(x.split(' ')[0]));
+        if (!msa && !NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
+        out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m, controls: msa ? c.slice(0, 200) : null });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
 }
 class Explore {
     constructor(catalog, root) { this.catalog = catalog; this.root = root; this.reset(); }
-    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; this.wipers = []; }
+    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; this.wipers = []; this.msa = []; }
     /** The specs for redline-someip: each member with its numbers, on each instance described (at most MAX_SPECS). */
     start() {
         this.found = find(this.catalog, this.root); const out = [];
         const side = (f) => SIDE.test(f.name) || f.members.some((m) => SIDE.test(m.name));
         const turn = (f) => TURN_NAME.test(f.name) || f.members.some((m) => TURN.test(m.name));
         const weather = (f) => WEATHER.test(f.name), brake = (f) => BRAKE_NAME.test(f.name), wiper = (f) => WIPER_NAME.test(f.name) || f.members.some((m) => WIPER.test(m.name));
-        const order = this.found.list.filter(turn).concat(this.found.list.filter((f) => !turn(f) && wiper(f)), this.found.list.filter((f) => !turn(f) && brake(f)), this.found.list.filter((f) => !turn(f) && !brake(f) && weather(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && side(f)), this.found.list.filter((f) => !turn(f) && !weather(f) && !side(f)));
+        // 0.14.14: auto start-stop first of all
+        const msa = (f) => msaIface(f);
+        const order = this.found.list.filter(msa).concat(this.found.list.filter((f) => !msa(f) && turn(f)), this.found.list.filter((f) => !msa(f) && !turn(f) && wiper(f)), this.found.list.filter((f) => !msa(f) && !turn(f) && brake(f)), this.found.list.filter((f) => !msa(f) && !turn(f) && !brake(f) && weather(f)), this.found.list.filter((f) => !msa(f) && !turn(f) && !weather(f) && side(f)), this.found.list.filter((f) => !msa(f) && !turn(f) && !weather(f) && !side(f)));
         this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
         const add = (f, m, inst) => { if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
             if (out.some((o) => o.sid === hex(f.sid) && o.id === hex(m.id) && o.spec.split(':')[1] === String(inst))) return;   // (0.13.1) once each
             out.push({ iface: f.name, member: m.name, spec: [hex(f.sid), inst, f.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':'), sid: hex(f.sid), id: hex(m.id) }); };
         const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
+        // 0.14.14: the auto start-stop members first (all of a small interface named so)
+        picked.filter(msa).forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => MSA.test(m.name) || MSA_NAME.test(f.name) && f.members.length <= BIG).forEach((m) => add(f, m, inst))));
         // the side members of all first, then the others (a large interface: only its matching ones)
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => TURN.test(m.name)).forEach((m) => add(f, m, inst))));
         // 0.13.14: the wiper module's members, and any wiper / rain member elsewhere, right after the turn signals
@@ -123,6 +145,7 @@ class Explore {
             // 0.13.1: a brake candidate's change, in order, the busy bytes masked
             if (sp && (BRAKE.test(sp.member) || BRAKE_NAME.test(sp.iface))) this.brake(k, sp, h, now);
             if (sp && (WIPER.test(sp.member) || WIPER_NAME.test(sp.iface))) this.brake(k, sp, h, now, this.wipers, WIPER_MAX);
+            if (sp && (MSA.test(sp.member) || MSA_NAME.test(sp.iface))) this.brake(k, sp, h, now, this.msa, MSA_MAX);
         }
     }
     /** The brake candidate's bytes with the busy ones (BUSY different values or more seen) as '..'; a change of the rest is kept. */
@@ -153,8 +176,15 @@ class Explore {
         Object.keys(this.bytes).sort().forEach((k) => out.push('  bytes ' + k + ': ' + this.bytes[k].pos.map((set) => { const v = Object.keys(set || {}); return v.length >= BUSY ? '..' : v.sort().join('/'); }).join(' ')));
         out.push('', '## wiper / rain changes in order (0.13.14: seconds from the first, member, bytes, ".." = a byte that changes all the time; in the rain: wipers off, auto, slow, fast, off again, each for 10 s)');
         if (this.wipers.length) this.wipers.forEach((c) => out.push(c)); else out.push('none yet');
+        // 0.14.14: auto start-stop
+        out.push('', '## auto start-stop (MSA) interfaces: fields get / set / notify, methods, events (0.14.14; read only, nothing is set or called)');
+        const ms = f.list.filter(msaIface);
+        if (ms.length) ms.forEach((x) => { out.push(x.name + '  ' + hex(x.sid) + '  v' + x.major + '  instances ' + x.instances.join(','));
+            (x.controls || []).forEach((c) => out.push('  ' + c)); }); else out.push('none in the catalog');
+        out.push('', '## auto start-stop changes in order (0.14.14: seconds from the first, member, bytes, ".." = a byte that changes all the time; engine running, standing in D with the brake held: press the MSA button five times, 10 s apart; then let the engine stop and start by itself once)');
+        if (this.msa.length) this.msa.forEach((c) => out.push(c)); else out.push('none yet');
         out.push('', '## redline-someip (parking) lines'); this.lines.forEach((l) => out.push(l));
         return out.join('\n') + '\n';
     }
 }
-module.exports = { Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };
+module.exports = { Explore, find, walk, members, controls, MSA, MSA_NAME, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };

@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.11, helper 0.14.14 (auto start-stop value check)
+
+- The user: the MSA button, now that coding its last state no longer works. Before anything is sent to the car, a
+  value check: while the probe runs (QR log collection → probe log), the helper's catalog-wide explore looks first for
+  auto start-stop (an interface named start-stop / MSA, or a field, event or method named so; "MSA" by case, so no
+  massage) and subscribes its notifiers read only. probe.txt gets two sections: each such interface with its fields'
+  getter / setter / notifier ids and its methods (with their parameters), and the changes in order (busy bytes masked).
+  To do: engine running, standing in D with the brake held, press the MSA button five times 10 s apart, then let the
+  engine stop and start by itself once. Nothing is set or called.
+- The app: only the helper it needs (0.14.14).
+- Test: `msa-explore`.
+
 ## Seats Easy Access 0.11.2 (no back and forth at power-on)
 
 - The user: the seat went back and forth. At power-on Comfort's own way back (to where the seat sat before the exit
