@@ -14,7 +14,7 @@ const EN = {
     '시트 Easy Access': 'Seats Easy Access', '하차 위치 저장': 'Save exit position', 'M1 저장': 'Save M1', 'M2 저장': 'Save M2',
     '운전자': 'Driver', '이 운전자가 시동을 켜면': 'This driver, ignition on', 'M1으로': 'to M1', 'M2로': 'to M2', '안 함': 'none',
     '알 수 없음 (BMW 프로필 없음 · 게스트)': 'unknown (no BMW profile, guest)', '프로필 읽는 중': 'reading the profile', '이름 없는 프로필': 'profile without a name', '지금': 'now',
-    '켜짐': 'On', '꺼짐': 'Off', '저장됨': 'saved', '저장됨(다시 저장)': 'saved (save again)', '없음': 'none', '연결됨': 'connected', '연결 중': 'connecting',
+    '켜짐': 'On', '꺼짐': 'Off', '저장됨': 'saved', '저장됨(다시 저장)': 'saved (save again)', '기록 지우기': 'Delete logs', '한 번 더 누르면 지움': 'tap again to delete', '없음': 'none', '연결됨': 'connected', '연결 중': 'connecting',
     '설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요': 'not installed · install Comfort (IterioDev) from the Store',
     '하차 위치': 'Exit position', '시동 끄면 하차 위치로': 'Ignition off: exit position', '마지막 시동 끔': 'Last ignition off',
     '시동 꺼짐 · 이동 준비': 'ignition off · about to move', '하차 위치 도착': 'at the exit position', 'Comfort가 움직이지 않음': 'Comfort did not move', '운전자별 시동 이동': 'Ignition move per driver',
@@ -121,7 +121,7 @@ function start(ctx, options) {
         return rendering;
     }
     /** Get logs: the helper's page as a QR code, its address, the two files */
-    let urlIndex = 0;
+    let urlIndex = 0, clearArm = 0;   // 0.12.2: Delete logs asks for a second tap within 4 s
     function logsPanel(cv, lg) {
         const dim = '#91a1b6', warn = '#ffad45', urls = lg.page && lg.page.listening && Array.isArray(lg.page.urls) ? lg.page.urls : [];
         const qx = 1000, qy = 96, box = 250;
@@ -154,8 +154,19 @@ function start(ctx, options) {
             cv.text(size(f[r[1]]), 1540, r[2], 18, typeof f[r[1]] === 'number' ? '#5ee08f' : dim, { align: 'right', literal: true });
             cv.text(r[1], tx, r[2] + 24, 15, dim, { literal: true });
         });
-        cv.text(tr('휴대폰을 차 Wi-Fi에 연결하고 QR을 찍으세요'), 990, 392, 18, dim, { literal: true });
-        cv.text(tr('15분 뒤 저절로 꺼집니다'), 990, 424, 17, dim, { literal: true });
+        // 0.12.2 (the user): Delete logs - seats.log removed, Comfort's log given from now on; a second tap within 4 s
+        {
+            const armed = Date.now() - clearArm < 4000, bx = 1280, by = 334, bw = 260, bh = 38;
+            cv.card(bx, by, bw, bh, 12, [[0, armed ? '#5e3039' : '#3d4146'], [1, armed ? '#8f1f2b' : '#20262c']]);
+            cv.strokeRoundRect(bx, by, bw, bh, 12, 1, armed ? '#cf4c57' : '#8a8d91');
+            cv.text(tr(armed ? '한 번 더 누르면 지움' : '기록 지우기'), bx + bw / 2, by + 26, 18, '#ffffff', { align: 'center', literal: true });
+            cv.target(bx, by, bw, bh, () => {
+                if (Date.now() - clearArm < 4000) { clearArm = 0; seats.clearLogs(); } else { clearArm = Date.now(); setTimeout(() => render(true), 4100); }
+                render(true);
+            }, 'logs-clear', 12);
+        }
+        cv.text(tr('휴대폰을 차 Wi-Fi에 연결하고 QR을 찍으세요'), 990, 402, 18, dim, { literal: true });
+        cv.text(tr('15분 뒤 저절로 꺼집니다'), 990, 432, 17, dim, { literal: true });
         if (lg.version) cv.text(tr('시트 도우미') + ' ' + lg.version, 1540, 456, 15, dim, { align: 'right', literal: true });
     }
     const onChange = () => { render().catch((e) => ctx.log.error(e)); };

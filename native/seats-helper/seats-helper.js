@@ -11,9 +11,12 @@
 //       comfort.log  IterioDev Comfort's own log (/var/opt/iteriodev-comfort/comfort.log), read only
 //   - Once a second the helper tells the app: {"t":"seats","v":VERSION,"page":{...},"files":{name: bytes | null}}.
 //   - Nothing is sent to the car, nothing written but the firewall rule. Plain files only (no link followed), 8 MB each.
+// 0.2.1 (the user: "a button to delete the old logs"): the app's Delete logs removes its own seats.log; Comfort's log is
+// not this helper's (nor the app's) to change, so the app sends "since" (ms) with each ask and comfort.log is given from
+// then on: its lines start with an ISO time; a line without one goes with the line before it. The file is left as it is.
 // With no app connected nothing runs but the socket. (0.1.0's seat check, SOME/IP read only, is gone with Seats 0.9.0.)
 const net = require('net'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), cp = require('child_process');
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const DIR = process.env.SEATS_HELPER_DIR || '/run/seats-helper', SOCK = path.join(DIR, 'seats.sock');
 const PORT = Number(process.env.SEATS_PORT) > 0 ? Number(process.env.SEATS_PORT) : 18890, TAG = 'seats-helper-share';
 const COMFORT_LOG = process.env.SEATS_COMFORT_LOG || '/var/opt/iteriodev-comfort/comfort.log';
@@ -22,7 +25,7 @@ const ASK_MS = 5000, MAX_FILE = 8 * 1024 * 1024, LOCAL = ['10.0.0.0/8', '172.16.
 const NFT = process.env.SEATS_NFT || 'nft';
 const log = (s) => { try { process.stdout.write(new Date().toISOString() + ' ' + s + '\n'); } catch (e) {} };
 const clients = new Set();
-let askedAt = 0, appDir = null, tick = null;
+let askedAt = 0, appDir = null, tick = null, since = 0;
 
 // --- the files: a plain file (no link followed), at most MAX_FILE; a log with its older part first
 function readPlain(p) {
@@ -38,7 +41,20 @@ const FILES = { 'seats.log': () => (appDir ? path.join(appDir, 'seats.log') : nu
 function readLog(name) {
     const p = FILES[name] && FILES[name](); if (!p) return null;
     const parts = [p + '.1', p].map(readPlain).filter(Boolean);
-    return parts.length ? Buffer.concat(parts) : null;
+    if (!parts.length) return null;
+    const all = Buffer.concat(parts);
+    return name === 'comfort.log' && since > 0 ? fromTime(all, since) : all;
+}
+// the lines from time t on (a line's leading ISO time; one without goes with the line before it)
+function fromTime(buf, t) {
+    let keep = false; const out = [];
+    buf.toString('utf8').split('\n').forEach((l, i, a) => {
+        if (i === a.length - 1 && l === '') return;
+        const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z)\s/.exec(l);
+        if (m) keep = Date.parse(m[1]) >= t;
+        if (keep) out.push(l);
+    });
+    return Buffer.from(out.length ? out.join('\n') + '\n' : '', 'utf8');
 }
 function sizes() { const out = {}; Object.keys(FILES).forEach((n) => { const b = readLog(n); out[n] = b ? b.length : null; }); return out; }
 
@@ -105,6 +121,7 @@ function command(l) {
     let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (c.logs === true) {
         if (typeof c.dir === 'string' && DIR_OK.test(c.dir)) appDir = c.dir;
+        since = typeof c.since === 'number' && isFinite(c.since) && c.since > 0 ? c.since : 0;
         askedAt = Date.now(); pageOn();
     } else if (c.logs === false) pageOff();
 }

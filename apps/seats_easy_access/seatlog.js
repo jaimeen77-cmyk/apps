@@ -20,6 +20,12 @@ class SeatLog {
         this.now = o.now || Date.now;
         this.last = {}; this.posAt = 0; this.posKey = '';
     }
+    /** 0.12.2 (the user: "a button to delete the old logs"): seats.log and its older part removed; the next change starts it */
+    clear() {
+        if (!this.file) return;
+        [this.file, this.file + '.1'].forEach((f) => { try { fs.unlinkSync(f); } catch (e) { /* none */ } });
+        this.last = {}; this.posKey = ''; this.posAt = 0;
+    }
     write(kind, data) {
         if (!this.file) return;
         const t = this.now();

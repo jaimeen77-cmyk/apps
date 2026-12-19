@@ -194,6 +194,13 @@ server.listen(SOCK, async () => {
         assert.deepStrictEqual(asks[0], { t: 'cmd', logs: true, dir: dataDir });
         await until(() => bg.seats.status().logs.page && bg.seats.status().logs.page.listening, 3000, 'the page');
         await scr.render(true); assert(last.targets.some((t) => t.key === 'logs'), 'the switch drawn');
+        // 0.12.2 (the user): Delete logs - two taps within 4 s; seats.log removed, Comfort's log asked for from now on
+        const slog = path.join(dataDir, 'seats.log'); assert(fs.existsSync(slog));
+        await tap('logs-clear'); assert(fs.existsSync(slog), 'one tap: nothing deleted');
+        const before = Date.now(); await tap('logs-clear');
+        assert(!fs.existsSync(slog), 'seats.log removed'); assert(/기록을 지웠습니다/.test(bg.seats.message));
+        const ls = JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).logsSince; assert(ls >= before && ls <= Date.now());
+        await until(() => asks[asks.length - 1].since === ls, 3000, 'since asked'); assert.deepStrictEqual(asks[asks.length - 1], { t: 'cmd', logs: true, dir: dataDir, since: ls });
         await tap('logs'); await until(() => asks[asks.length - 1].logs === false, 2000, 'told off'); assert.deepStrictEqual(asks[asks.length - 1], { t: 'cmd', logs: false }); assert.strictEqual(bg.seats.status().logs.on, false);
         const n2 = asks.length; await wait(1500); assert.strictEqual(asks.length, n2, 'nothing asked once off');
         visible = false; bg.seats.setShown(false); hserver.close();

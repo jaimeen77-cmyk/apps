@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Seats Easy Access 0.12.2 (the exit check: the counters kept at the save)
+## Seats Easy Access 0.12.2 · seats-helper 0.2.1 (the exit check: the counters kept at the save; Delete logs)
 
 - The user's second seats.log and comfort.log (2026-12-19, 16:24-16:33, with 0.12.1): the one more recall now waits
   (sent 6 s after Comfort was done), but the exit check never ran: Comfort's status gives no counters for the exit
@@ -11,8 +11,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   checks the exit move against them (Comfort's own counters first, should its status ever give them). An exit position
   saved before 0.12.2 shows as "saved (save again)": saved once more, the check starts.
 - seats.log: what Comfort's status gives for the exit position (`exitRaw`, cut short), and `exitAt` at a save.
+- Delete logs (the user: "a button to delete the old logs", in the Get logs panel; a second tap within 4 s): seats.log
+  removed; Comfort's comfort.log is not the app's to change, so the app asks the Seats helper for it from that time on.
+- **seats-helper 0.2.1**: `since` (ms) with the app's ask: comfort.log given from then on (its lines' leading ISO
+  times; a line without one goes with the one before). Comfort's file is left as it is. The app requires 0.2.1.
+- 시트 0.12.2 · 시트 도우미 0.2.1: 기록 받기 화면에 '기록 지우기'(4초 안에 두 번 누름). seats.log는 지우고, Comfort 기록은 파일을 건드리지 않고 지운 뒤의 줄만 받습니다.
 - 시트 0.12.2: 하차 위치를 앱에서 저장할 때 그 자리 숫자를 앱이 기억하고, 하차 이동이 끝나면 그 숫자와 비교해 맞춥니다(Comfort 상태에는 하차 위치 숫자가 없었음). 0.12.2 전에 저장한 하차 위치는 '저장됨(다시 저장)'으로 보이며, 한 번 다시 저장하면 확인이 시작됩니다.
-- Tests: seats-recheck (the kept counters), seats-app (exitAt at the save).
+- Tests: seats-recheck (the kept counters), seats-app (exitAt at the save; Delete logs), seats-helper (since).
 
 ## Seats Easy Access 0.12.1 · HUD Redline 1.6.24 (seat moves: checked, and the gateway left to Comfort)
 

@@ -15,7 +15,7 @@ class Helper extends EventEmitter {
         super();
         const o = options || {};
         this.dir = dir || null; this.path = o.helperSocket || SOCK; this.connect = o.helperConnect || net.createConnection;
-        this.now = o.now || Date.now;
+        this.now = o.now || Date.now; this.since = o.since || (() => 0);   // 0.12.2: Delete logs (comfort.log from then on)
         this.socket = null; this.state = 'off'; this.last = null; this.error = null;
         this.on_ = false; this.onAt = 0; this.timer = null; this.retry = null;
     }
@@ -31,7 +31,8 @@ class Helper extends EventEmitter {
     ask() {
         if (!this.on_) return;
         if (this.now() - this.onAt > OFF_MS) return this.setLogs(false);
-        this.write({ t: 'cmd', logs: true, dir: this.dir });
+        const since = this.since();
+        this.write(since ? { t: 'cmd', logs: true, dir: this.dir, since } : { t: 'cmd', logs: true, dir: this.dir });
     }
     write(m) { if (this.socket && this.state === 'connected') try { this.socket.write(JSON.stringify(m) + '\n'); } catch (e) {} }
     open() {

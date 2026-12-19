@@ -348,6 +348,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 확인할 것: 다시 기록을 받아 하차·M1 끝 위치가 목표에서 몇 카운트인지, comfort.log의 `no answer`가 줄었는지.
 - 두 번째 기록(16:24~16:33, 0.12.1): 한 번 더는 6초 뒤로 늦춰짐(정상). 하차 확인은 작동 안 함 — Comfort 상태에 하차 위치 카운터가 없음(16:32 하차가 LNV 69 어긋났는데 아무것도 안 보냄). 시동 직후 M1 중에 여전히 `no answer`, `STOP unconfirmed` 두 번(SLV 지나침 → 한 번 더가 반대로 46 모자람).
 - 0.12.2: 앱에서 하차 위치를 저장할 때 카운터를 `drivers.json` `exitAt`에 기억하고 그것과 비교. 0.12.2 전에 저장한 사람은 '저장됨(다시 저장)'. seats.log에 Comfort가 주는 하차 위치 값(`exitRaw`)도 남김.
+- 0.12.2 기록 지우기(사용자 요청): seats.log 삭제, `drivers.json` `logsSince`를 시트 도우미 0.2.1에 `since`로 보내 comfort.log는 그 뒤 줄만(Comfort 파일은 그대로).
 
 ## 9. MSA 버튼 값 확인 계획 (만들지 않음, 2026-12-18)
 

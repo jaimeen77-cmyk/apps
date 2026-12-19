@@ -27,7 +27,7 @@ class Seats extends EventEmitter {
         // 0.12.0: seats.log (seatlog.js): what Comfort reports, what this app sends and why
         this.log = new SeatLog(ctx && ctx.dataDir);
         // 0.12.0: Get logs, through the Seats helper (seats-helper 0.2.0: the page for a phone, helper.js)
-        this.helper = new Helper(ctx && ctx.dataDir, o);
+        this.helper = new Helper(ctx && ctx.dataDir, Object.assign({}, o, { since: () => this.drivers.logsSince() }));
         this.helper.on('change', () => this.emit('change'));
         const send = this.comfort.send.bind(this.comfort);
         this.comfort.send = (m) => { if (m && m.op !== 'get') this.log.write('send', { m, move: this.move ? this.move.status : '', off: this.offExit ? this.offExit.status : '' }); return send(m); };
@@ -120,6 +120,12 @@ class Seats extends EventEmitter {
     }
     /** Get logs on / off (the Seats helper's page for a phone) */
     toggleLogs() { this.helper.setLogs(!this.helper.logsOn()); }
+    /** 0.12.2 (the user): Delete logs - seats.log removed; Comfort's log (not this app's file) given only from now on */
+    clearLogs() {
+        this.log.clear(); this.drivers.setLogsSince(Date.now());   // wall clock: compared with comfort.log's own times
+        this.helper.ask();
+        this.say('기록을 지웠습니다. 지금부터 다시 남깁니다');
+    }
     /** the current driver's choice for ignition on: 'm1' | 'm2' | 'none' */
     choose(choice) {
         if (!this.drivers.setChoice(choice)) return this.say('운전자(BMW 프로필)를 알 수 없습니다');
