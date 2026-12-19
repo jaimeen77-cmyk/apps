@@ -68,8 +68,8 @@ server.listen(SOCK, async () => {
         const settings = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
         const dataDir = path.join(tmp, 'data'); fs.mkdirSync(dataDir);
         // a fake Seats helper (seats-helper 0.2.0): records the app's asks, answers with a page
-        const HSOCK = path.join(tmp, 'helper.sock'), asks = [];
-        const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); asks.push(m);
+        const HSOCK = path.join(tmp, 'helper.sock'), asks = [], doorAsks = [];   // 0.13.0: the door asks apart
+        const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); (m.doors ? doorAsks : asks).push(m);
             c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null }) + '\n'); } }); });
         await new Promise((r) => hserver.listen(HSOCK, r));
         const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now, helperSocket: HSOCK });
@@ -189,7 +189,8 @@ server.listen(SOCK, async () => {
         assert(!/acct-|서울|운전자 B/.test(JSON.stringify(logged)), 'no profile reference or name');
         // 0.12.0: Get logs - the helper asked once a second with the data folder, its page's address shown; off: told so
         visible = true; bg.seats.setShown(true);
-        assert.strictEqual(bg.seats.status().logs.on, false, 'off at start'); assert.strictEqual(asks.length, 0, 'no helper socket while off');
+        assert.strictEqual(bg.seats.status().logs.on, false, 'off at start'); assert.strictEqual(asks.length, 0, 'no logs asked while off');
+        assert(doorAsks.length > 0 && doorAsks.every((m) => m.t === 'cmd' && m.doors === true && Object.keys(m).length === 2), '0.13.0: the door asked for while the car was off');
         await tap('logs'); await until(() => asks.length >= 2, 4000, 'asked once a second');
         assert.deepStrictEqual(asks[0], { t: 'cmd', logs: true, dir: dataDir });
         await until(() => bg.seats.status().logs.page && bg.seats.status().logs.page.listening, 3000, 'the page');
@@ -218,7 +219,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.12.3: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone)');
+        console.log('PASS: Seats 0.13.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

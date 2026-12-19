@@ -8,6 +8,25 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: on a new song the cluster's Music changed about a second after the HUD's music notice. The helper sent a new cover's pixels only in its once-a-second message, and until then the app drew the note square; now the pixels go out at once in the next message (helper 0.14.21), and the app keeps the last cover for at most 1.5 s while they come. The cluster's picture (the cover and its blurred sides) is now kept and drawn again only for a new cover (a new title only writes the title, about 14 times cheaper), and a new picture is drawn about twice as fast. With the probe log on, each song change on the cluster goes to the events log (when it was drawn, when the cover's pixels came, the drawing time).
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
+
+## Seats Easy Access 0.13.0 · seats-helper 0.3.0 (the memory before the ignition, from the driver door)
+
+- The user's fourth logs (2026-12-19, 17:38): Comfort's status has no doors (`keys` = ambient, carOn, parked, seats,
+  settings; `doors` null), but Comfort's own comfort.log says "driver door open" / "driver door closed" as it happens,
+  with "car off", "car on" and "car standby, nobody in the car".
+- seats-helper 0.3.0: while the app asks (`{"t":"cmd","doors":true}`, only with the car off, a memory armed and the
+  power-off seen), it follows comfort.log (read only, no link followed, nothing sent to the car) and tells the app the
+  last driver door line, the last car off / on, how often the driver door closed since the car off, the last opening and
+  the last "standby, nobody in the car".
+- Seats 0.13.0: the driver door closed the second time since the car off (the first is getting out), not opened with
+  "nobody in the car", within 30 s: the driver's M1 / M2 is called 1.5 s later with the car off (the same checks as at
+  the power-on: the driver known, the seat where it was left, already there: nothing). The door opened during it:
+  Comfort's stop, and the power-on move as before. Called before the power-on: nothing more then (Comfort's way back is
+  still stopped). No door known: the power-on move as before. On the past logs (11-21..12-19) 120 of 183 power-ons had
+  such a door; in about 14 it had closed more than 30 minutes earlier (an empty seat would move).
+- The screen: '문 닫힘 · 시동 전 이동' and '시동 전' on the last ignition row; guide line 3 says so.
+- 시트 0.13.0 · 시트 도우미 0.3.0: 시동을 끈 뒤 다시 타고 운전석 문을 닫으면(시동 끈 뒤 두 번째 닫힘) 시동 전에 M1·M2로 갑니다. 문이 다시 열리면 멈춥니다.
+
 ## Seats Easy Access 0.12.3 (value check: what Comfort says about doors)
 
 - The user's third logs (2026-12-19, 17:17): every recall with the car on had Comfort's "STOP unconfirmed: no answer"

@@ -1,4 +1,4 @@
-# Seats Easy Access 0.12.0
+# Seats Easy Access 0.13.0
 
 [한국어](README.ko.md)
 
@@ -16,7 +16,7 @@ A small seat app. The seats are moved by IterioDev's **Comfort**; this app only 
 ## Install
 
 Add the MGU Store source `jaimeen77-cmyk/apps` (branch `main`) and IterioDev's source, then install Seats Easy Access;
-Comfort (`iteriodev-comfort`) comes from IterioDev's source. The Seats helper (`seats-helper` 0.2.0) comes along; it only serves the logs to a phone (Get logs) and never moves the seat.
+Comfort (`iteriodev-comfort`) comes from IterioDev's source. The Seats helper (`seats-helper` 0.3.0) comes along; it serves the logs to a phone and, with the car off, tells the app the driver door from Comfort's log (read only; it sends nothing to the car) (Get logs) and never moves the seat.
 
 ## Use
 
@@ -34,6 +34,17 @@ and the same profile read for 2.5 s, the driver's choice is called (nothing when
 minute); nothing when already there; one retry after 2 s when more than 80 counts short; cancelled when the car moves.
 Comfort's own way back for the driver (door shut, car on) is stopped with Comfort's stop when it starts within 60 s of
 the power-on and the driver chose a memory (at most 3 stops; the passenger's, "none" and unknown drivers left alone). From 0.11.2 the driver is read at once at power-on and the same driver as last time counts as known at once, so the stop goes before Comfort moves the seat (it moves 2 s after power-on); a different driver takes 2.5 s. From 0.12.0 only while the seat still stands where it was left at the power-off (after the exit move, or at the power-off when there was none): moved since by another key's memory (the car's own) or its switches (any axis over 80 counts), it is left there and the screen says so. The app also writes seats.log in its data folder (what Comfort reported, the counters, each command sent and why); the Get logs button opens the Seats helper's phone page (QR, port 18890, car hotspot; off after 15 minutes) with it and Comfort's comfort.log. From 0.12.2 Delete logs there (two taps within 4 s) removes seats.log and gives comfort.log only from then on (its file left as it is; seats-helper 0.2.1). From 0.12.1 the exit move is checked against the exit position once Comfort is done and sent once more (after 5 s of Comfort idle) when an axis is more than 40 counts off; the ignition move counts as there within 40 counts and its one more recall waits 5 s of Comfort idle. From 0.12.2 the target is the seat's counters kept when the exit position is saved from the app (Comfort's status gives none); one saved before shows "saved (save again)".
+
+Back in with the door shut (0.13.0): with the car on, the seat module often did not answer Comfort's stop ("STOP
+unconfirmed", the user's car, 2026-12-19) and the seat overshot and came back; every move with the car off was clean.
+So the memory is now called before the ignition: the app cannot read the doors and Comfort's status has none, but
+Comfort's log says "driver door open/closed" as it happens; the Seats helper 0.3.0 reads it for the app. The driver door
+closed the second time since the car off (the first is getting out), and not opened with the car's "standby, nobody in
+the car" (getting out): the driver's choice is called 1.5 s later. The door opened during it: stopped (Comfort's stop),
+and the power-on move runs as before. Called before: nothing more at the power-on (Comfort's way back still stopped).
+No helper, the head unit started after the door shut, or only one door shut since the car off (a driver change): the
+power-on move as before. Limit: only the door is seen, so taking something out of the car and shutting the door can
+move the empty seat (about 14 of 183 power-ons in the past logs); the next entry then finds M1/M2, not the exit position.
 
 Light: text only, drawn only when shown and changed; a Comfort status every 2 s (1 s during an ignition move's minute),
 a connect try every 5 s while Comfort is missing; the profile read only while shown or preparing a move. Commands sent:
