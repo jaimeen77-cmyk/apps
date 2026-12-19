@@ -20,7 +20,8 @@ for(const d of ['hud','cluster'])for(const mode of [false,true])for(const st of 
  if(!RL.stylesFor(d).includes(st))continue;   // (1.4.54) Korean edition: no Animation on the HUD
  const tag=d+' rl-'+st+(mode?' (drive mode\'s own screen)':'');
  let o=open(d,'rl-'+st,mode);
- assert.deepStrictEqual([...o.page.layoutSelected],['RpmGauge'],tag+': Whole layout on opening');
+ assert.deepStrictEqual([...o.page.layoutSelected],[],tag+': (1.6.16, the user) nothing selected on opening');o.tap('part'+o.at('RpmGauge'));
+ assert.deepStrictEqual([...o.page.layoutSelected],['RpmGauge'],tag+': Whole layout once tapped');
  // the tapped element alone: Size grows it in place, Move moves it one step
  o.tap('part'+o.at('RlMode'));assert.deepStrictEqual([...o.page.layoutSelected],['RlMode'],tag+': Drive mode alone, not added to Whole layout');
  let v=Object.assign({},o.values);o.tap('size-plus0');
@@ -46,6 +47,6 @@ for(const d of ['hud','cluster'])for(const mode of [false,true])for(const st of 
   assert.strictEqual(o.values[d+'RlModeWidthScale'],100,tag+': the common screen unchanged');}
 }
 // the default design: its parts are separate parts (no Whole layout), selected together as before
-{const o=open('hud','own',false);assert(!o.page.layoutParts().some(p=>p.uniform));o.tap('part1');assert.strictEqual(o.page.layoutSelected.size,2,'own design: RPM gauge and gear together');
+{const o=open('hud','own',false);assert(!o.page.layoutParts().some(p=>p.uniform));assert.strictEqual(o.page.layoutSelected.size,0);o.tap('part0');o.tap('part1');assert.strictEqual(o.page.layoutSelected.size,2,'own design: RPM gauge and gear together');
  const v=Object.assign({},o.values);o.tap('right');assert.deepStrictEqual(changed(v,o.values),['hudGearOffsetX','hudRpmGaugeOffsetX']);}
 console.log('PASS: Redline layouts: an element tapped in Position / size is selected alone (not with Whole layout), so Size grows it in place and Move moves it one step; elements select together, Whole layout alone; the same in a drive mode\'s own screen; the default design\'s parts select together as before');

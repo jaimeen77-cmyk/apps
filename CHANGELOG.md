@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.16 (button order, nothing selected in Position / size)
+
+- The user: in Destination · rerouting, the distance to destination's On button first (left), as the rerouting notice's.
+- The user: Position / size opened with its first part selected (the turn signals in HUD features, the whole layout on
+  the HUD tab). It now opens with nothing selected and no part previewed; the arrows and sizes change nothing until a
+  part is tapped.
+- The user: a Position / size screen opened from the Position / size menu has Back smaller and Done beside it: Done
+  leaves the screen and the menu, back to the settings list.
+
 ## HUD Redline 1.6.15 (distance to destination, rerouting, tunnel value check)
 
 - The user: the distance to the destination on the HUD, set in the NAV tab (Destination · rerouting) and moved like the other navigation
