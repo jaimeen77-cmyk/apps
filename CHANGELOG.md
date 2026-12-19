@@ -8,6 +8,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: Position / size opened with its first part selected (the turn signals in HUD features, the whole layout on
   the HUD tab). It now opens with nothing selected and no part previewed; the arrows and sizes change nothing until a
   part is tapped.
+- The user: a Position / size screen opened from the Position / size menu has Back smaller and Done beside it: Done
+  leaves the screen and the menu, back to the settings list.
 
 ## HUD Redline 1.6.15 (distance to destination, rerouting, tunnel value check)
 
