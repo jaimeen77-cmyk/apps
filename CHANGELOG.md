@@ -14,6 +14,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   save (0.12.2) are the only target.
 - 시트 0.12.3(값 확인): 시동 켜기 전에 M1으로 옮기려면 운전석 문이 닫혔는지 알아야 해서, Comfort 상태에 문 정보가 있는지 seats.log에 남깁니다. 동작은 바뀌지 않습니다.
 
+## HUD Redline 1.6.26 · lead-car helper 0.14.20 (a new music source found sooner)
+
+- The user: switched to the USB music, the song on the display took too long. Since 0.14.19 only the source playing is read, and another one was looked for when the HMI's song changed elsewhere (which this car never sends: HmiMediaState cannot be subscribed) or after the kept source was quiet for 20 s. Now 3 s: a source switched stops the one before, so the new song shows about 5 s later. A pause looks once (about 10 s of extra readers); the gap between two songs is shorter than 3 s.
+- 음악 소스를 바꿨을 때 곡이 늦게 바뀌던 문제: 듣던 소스가 3초 넘게 멈추면 바로 다른 소스를 찾습니다(20초에서 줄임).
+
+## HUD Redline 1.6.25 · lead-car helper 0.14.19 (only the music source playing read)
+
+- The user: 5 redline-someip running. The helper read every known music source (USB, CarPlay, Android Auto: one redline-someip each, since one process cannot tell a service's instances apart) all the time. Now they are all started only to look (at the start, when the HMI's song changes elsewhere, or once when the kept source is quiet for 20 s), and 10 s later only the source of the song stays (the one playing; none playing: the one kept already), the others end with their values forgotten. With no song anywhere all stay until one comes. Another source is looked for 15 s apart at most (was 60 s).
+- 도우미가 음악 소스(USB·CarPlay·Android Auto)를 모두 계속 읽던 것을, 재생 중인 소스 하나만 남기고 나머지는 끕니다. 처음 시작할 때, 화면의 곡이 다른 소스로 바뀔 때, 듣던 소스가 20초 넘게 조용할 때만 잠깐 모두 열어 찾습니다.
+
 ## Seats Easy Access 0.12.2 · seats-helper 0.2.1 (the exit check: the counters kept at the save; Delete logs)
 
 - The user's second seats.log and comfort.log (2026-12-19, 16:24-16:33, with 0.12.1): the one more recall now waits
