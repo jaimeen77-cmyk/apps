@@ -56,7 +56,7 @@ try{
 // the HMI's song changes elsewhere, and one found with a song then kept
 {const L=require(path.join(repo,'native/redline-lead/redline-lead'));const str=(k,s)=>{const t=Buffer.concat([Buffer.from([0xfe,0xff]),Buffer.from(s,'utf16le').swap16(),Buffer.from([0,0])]),b=Buffer.alloc(4);b.writeUInt32BE(t.length);const v=Buffer.concat([b,t]),h=Buffer.alloc(9);h[0]=k;h.writeUInt32BE(v.length,1);h.writeUInt32BE(2,5);return Buffer.concat([h,v]);};
  const item=(o)=>{const body=Buffer.concat([str(3,o.title),str(5,o.artist)]),l=Buffer.alloc(4);l.writeUInt32BE(body.length);return Buffer.concat([l,body]).toString('hex');};
- const S=L.multiState,M=L.multiChildren();L.probe.on=true;assert.deepStrictEqual(Array.from(L.multiKnown),[2,10,41]);
+ const S=L.multiState,M=L.multiChildren();L.probe.on=true;S.looked=true;/* (0.14.21) the nothing-playing look tested in music-one-source */assert.deepStrictEqual(Array.from(L.multiKnown),[2,10,41]);
  L.probe.multiSpecs=()=>[{inst:3,specs:['0xb042:3:2:1:0x800a:f']}];L.startMultiFor('0x5531',3);assert.strictEqual(S.pruned.size,0,'0.13.43: another service not counted');
  L.startMultiFor('0xb042',3);assert(S.pruned.has('0xb042/3'),'an unknown instance: not started');assert.strictEqual(S.scanAt,null,'no scan at the start');
  L.startMultiFor('0xb042',4);assert.strictEqual(S.pruned.size,2);delete L.probe.multiSpecs;
@@ -72,7 +72,7 @@ try{
   L.probe.values.playerMetadata={n:2,hex:'bb',at:T+1000};L.probe.values['currentItemMetadata@4'].at=T+1500;L.multiTick(T+1000);L.multiTick(T+6000);assert.strictEqual(S.pruned.size,1,'the kept instance changed with it');
   L.probe.values.playerMetadata={n:3,hex:'cc',at:T+100000};L.multiTick(T+100000);L.multiTick(T+104000);assert.strictEqual(S.pruned.size,1,'not before 5 s');
   L.multiTick(T+105000);assert.strictEqual(S.pruned.size,0,'another source: listened to again');assert.strictEqual(S.scanAt!==null||true,true);}
- L.multiTick(9e6);assert.strictEqual(S.pruned.size,0,'0.13.42: no rescan for a quiet player');L.probe.on=false;}
+ L.multiTick(9e6);assert.strictEqual(S.round,null);assert.strictEqual(S.pruned.size,1,'0.14.21: looked at 3 at a time, the one without a song let go again; no rescan for a quiet player');L.probe.on=false;}
 // (helper 0.14.14, app 1.6.12, another user: the USB inside the centre box not shown) the app's Centre-box USB opens 3, 33 and 34;
 // the first with a song stays, the other two end, it is remembered so the next start opens only it; three sessions of 5 min
 // with no song there forget it; off: let go
@@ -81,7 +81,7 @@ try{
  const item=(o)=>{const body=Buffer.concat([str(3,o.title),str(5,o.artist)]),l=Buffer.alloc(4);l.writeUInt32BE(body.length);return Buffer.concat([l,body]).toString('hex');};
  M.length=0;S.pruned.clear();L.multiKnown.clear();[2,10,41].forEach(i=>L.multiKnown.add(i));Object.keys(L.probe.values).filter(k=>/@/.test(k)).forEach(k=>delete L.probe.values[k]);
  const started=[],ended=[];L.probe.multiSpecs=()=>[3,4,33,34].map(i=>({inst:i,specs:['0xb042:'+i+':2:1:0x800a:f']}));
- L.probe.on=true;
+ L.probe.on=true;S.looked=true;S.round=null;
  /* startMultiFor spawns redline-someip: stand in for it by watching what is asked (the kids pushed by hand) */
  const fake=(sid,inst)=>{if(M.some(c=>c.inst===inst))return;started.push(inst);M.push({inst,sid,stdin:{end(){ended.push(inst);}},kill(){}});};
  L._setStart(fake);

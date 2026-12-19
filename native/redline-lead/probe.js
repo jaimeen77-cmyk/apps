@@ -302,8 +302,9 @@ class Probe {
     music(now, light) {
         const s = songOf(this.values); if (!s) return null;
         this.coverArt.update(s.cover, now || Date.now()); const c = Object.assign({}, this.coverArt.info);
-        // (0.14.5) the cover's pixels only in the once-a-second messages, not in each value change's
-        if (this.coverArt.data && this.coverWant !== c.seq && !light) c.data = this.coverArt.data;
+        // (0.14.5) the cover's pixels only in the once-a-second messages, not in each value change's; (0.14.21, app 1.6.27, the
+        // user: the cluster's Music a second late on a new song) a new cover's pixels once at once in the next one too
+        if (this.coverArt.data && this.coverWant !== c.seq && (!light || this.coverArt.sent !== c.seq)) { c.data = this.coverArt.data; this.coverArt.sent = c.seq; }
         return { inst: s.inst, source: s.source, playing: s.playing, title: s.title, artist: s.artist, album: s.album, at: s.at, time: s.time, cover: c };
     }
     status(light) { return { music: this.music(undefined, light), on: this.on, child: this.child, avail: this.avail, values: this.values, missing: this.missing, specs: this.list.map((s) => s.field + '=' + s.spec), found: this.found }; }

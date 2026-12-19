@@ -29,21 +29,38 @@ function note(cv, x, y, s) {
     cv.fillRect(x, y, s, s, [38, 40, 46, 255]); const n = s * 0.36, cx = x + s / 2 - n * 0.15, cy = y + s / 2 + n * 0.45, col = [205, 205, 205, 255];
     cv.circle(cx, cy, n * 0.3, col); cv.fillRect(cx + n * 0.22, cy - n * 1.2, n * 0.14, n * 1.2, col); cv.fillRect(cx + n * 0.22, cy - n * 1.2, n * 0.6, n * 0.16, col);
 }
-/** The picture for the song m ({cover}) at w x h (the cluster: 1088 x 480; smaller for the layout list). */
-function draw(m, w, h) {
-    const { Canvas } = require('./kit/canvas'); w = w || W; h = h || H;
-    const cv = new Canvas(w, h), d = cv.d, img = m && m.cover, s = Math.min(w, h), x0 = Math.round((w - s) / 2), y0 = Math.round((h - s) / 2);
-    if (!ok(img)) { cv.clear([0, 0, 0, 255]); note(cv, x0, y0, s); if (m) title(cv, m, x0, h); if (m && m.paused) pause(cv, w, h); return cv; }
-    const b = blurred(img, w, h), kx = b.w / w, ky = b.h / h, sx = img.w / s, sy = img.h / s;
-    for (let y = 0; y < h; y++) { const inY = y >= y0 && y < y0 + s;
-        for (let x = 0; x < w; x++) { const o = (y * w + x) * 4;
-            if (inY && x >= x0 && x < x0 + s) { const u = (x - x0 + 0.5) * sx - 0.5, v = (y - y0 + 0.5) * sy - 0.5; d[o] = at(img, u, v, 0); d[o + 1] = at(img, u, v, 1); d[o + 2] = at(img, u, v, 2); }
-            else { const u = (x + 0.5) * kx - 0.5, v = (y + 0.5) * ky - 0.5; d[o] = at(b, u, v, 0) * DIM; d[o + 1] = at(b, u, v, 1) * DIM; d[o + 2] = at(b, u, v, 2) * DIM; }
+// (1.6.27, the user: the cluster's Music a second behind the HUD's music notice on a new song) the picture (the cover and
+// its blurred sides) kept for each size and drawn again only for a new cover: a new title copies it and writes the title;
+// the picture's loops work from tables of each column's and row's place in the cover (the same pixels as at())
+const bases = new Map();
+function axis(n, scale, max) { const i = new Int32Array(n), f = new Float32Array(n), m = max - 1.001; for (let k = 0; k < n; k++) { let u = (k + 0.5) * scale - 0.5; u = u < 0 ? 0 : u > m ? m : u; i[k] = u | 0; f[k] = u - i[k]; } return { i, f }; }
+function picture(img, w, h) {
+    const { Canvas } = require('./kit/canvas'), cv = new Canvas(w, h), d = cv.d, s = Math.min(w, h), x0 = Math.round((w - s) / 2), y0 = Math.round((h - s) / 2);
+    if (!ok(img)) { cv.clear([0, 0, 0, 255]); note(cv, x0, y0, s); return cv; }
+    const b = blurred(img, w, h), BX = axis(w, b.w / w, b.w), BY = axis(h, b.h / h, b.h), CX = axis(s, img.w / s, img.w), CY = axis(s, img.h / s, img.h), p = img.rgb, g = b.rgb, rw = img.w * 3, gw = b.w * 3;
+    for (let y = 0; y < h; y++) { const inY = y >= y0 && y < y0 + s, by = BY.i[y], fy = BY.f[y], g0 = by * gw, g1 = g0 + gw;
+        let cy = 0, ey = 0, r0 = 0, r1 = 0; if (inY) { cy = CY.i[y - y0]; ey = CY.f[y - y0]; r0 = cy * rw; r1 = r0 + rw; }
+        for (let x = 0, o = y * w * 4; x < w; x++, o += 4) {
+            if (inY && x >= x0 && x < x0 + s) { const k = x - x0, fx = CX.f[k], i = r0 + CX.i[k] * 3, j = r1 + CX.i[k] * 3;
+                for (let c = 0; c < 3; c++) d[o + c] = (p[i + c] * (1 - fx) + p[i + 3 + c] * fx) * (1 - ey) + (p[j + c] * (1 - fx) + p[j + 3 + c] * fx) * ey; }
+            else { const fx = BX.f[x], i = g0 + BX.i[x] * 3, j = g1 + BX.i[x] * 3;
+                for (let c = 0; c < 3; c++) d[o + c] = ((g[i + c] * (1 - fx) + g[i + 3 + c] * fx) * (1 - fy) + (g[j + c] * (1 - fx) + g[j + 3 + c] * fx) * fy) * DIM; }
             d[o + 3] = 255; } }
-    title(cv, m, x0, h);
-    if (m.paused) pause(cv, w, h);
     return cv;
 }
+/** The picture for the song m ({cover}) at w x h (the cluster: 1088 x 480; smaller for the layout list). */
+function draw(m, w, h) {
+    const { Canvas } = require('./kit/canvas'); w = w || W; h = h || H; const t0 = Date.now();
+    const img = m && m.cover, s = Math.min(w, h), x0 = Math.round((w - s) / 2), sz = w + 'x' + h; let base = bases.get(sz);
+    stats.picture = !base || base.img !== (ok(img) ? img : null);
+    if (stats.picture) { base = { img: ok(img) ? img : null, cv: picture(img, w, h) }; bases.delete(sz); bases.set(sz, base); if (bases.size > 3) bases.delete(bases.keys().next().value); }
+    const cv = new Canvas(w, h); cv.d.set(base.cv.d);
+    if (m) title(cv, m, x0, h);
+    if (m && m.paused) pause(cv, w, h);
+    stats.ms = Date.now() - t0;
+    return cv;
+}
+const stats = { ms: 0, picture: false };
 // (1.6.19, the user's choice A) paused: the whole display darker and a large pause sign in the middle
 function pause(cv, w, h) {
     const d = cv.d, k = h / H; for (let i = 0; i < d.length; i += 4) { d[i] *= PAUSE_DIM; d[i + 1] *= PAUSE_DIM; d[i + 2] *= PAUSE_DIM; }
@@ -100,4 +117,4 @@ function compose(base, list, out) {
 function readKey(list) { return list.map((r) => r.side + r.label + '\u0001' + r.value + r.unit + r.tone).join('|'); }
 /** The key: the picture, the title and the artist (1.6.18), paused or not (1.6.19); a song's time repaints nothing. */
 function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + '|t:' + (m.title || '') + '\u0001' + (m.artist || '') + (m.paused ? '|p' : ''); }
-module.exports = { W, H, draw, key, blurred, at, reads, readouts, compose, readKey };
+module.exports = { W, H, draw, key, blurred, at, reads, readouts, compose, readKey, picture, stats };
