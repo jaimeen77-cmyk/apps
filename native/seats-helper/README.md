@@ -9,6 +9,12 @@ or of Comfort's code.
 
 ## Versions
 
+- 0.3.0: the driver door (Seats 0.13.0: the memory before the ignition). While the app asks (`{"t":"cmd","doors":true}`
+  once a second, the car off; 5 s without it ends it) the helper follows `comfort.log` (new lines every 300 ms; the last
+  64 KB give the state to start from; a plain file, no link followed) and adds `door` to its status: the last driver door
+  line (`open`/`closed`) and its time, the last `car off` and `car on`, how many times the driver door closed with the car
+  off since that car off, the last door opening and the last `car standby, nobody in the car`. Read only; nothing is sent
+  to the car.
 - 0.2.1: Delete logs (Seats 0.12.2). The app removes its own seats.log and sends `since` (ms) with each ask; `comfort.log`
   is given from that time on (its lines' leading ISO times). Comfort's file is never changed.
 - 0.2.0: log download only (Seats 0.12.0; the user: "the Seats app's log from the Seats app"). While the app's
