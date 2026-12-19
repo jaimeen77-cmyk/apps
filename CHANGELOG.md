@@ -14,6 +14,19 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 
+## Seats Easy Access 0.17.0 (as at first: the door shut, forward; ignition off, back)
+
+- The user's eighth logs (20:27-20:36, Occupancy check): with the car off, `BeltContactSeatOccupancy` 0x3530 is offered
+  (`StatusBeltContactSeatOccupying` `.. .. f0 e0 f0 f0 a8`, `StatusActivationSeatbeltReminder` `01010100`) but did not
+  change getting out and in twice; SeatInformation 0x1030, the camera occupancy and the occupant count were not offered;
+  `CDS2.statusSeatOccupancy` offered without a value. The car's own "standby, nobody in the car" follows the door order
+  only. One exit move at ignition off (20:28:53, 15 s after the power-on) overshot twice in Comfort's own control (16.8 s).
+- The user: "as at first: the door shut, the seat forward; ignition off, back - and done". "Door shut: move before
+  ignition" is On by default again (drivers.json `doorMove`; 0.16.0's saved `early: false` is not read). A door opening no
+  longer brings the seat back to the exit position (0.14.0-0.16.0): it only stops a move still running. The Occupancy
+  check button stays for value checks. seats-helper stays 0.6.0.
+- 시트 0.17.0: 처음처럼 문 닫으면 앞으로, 시동 끄면 뒤로. 문을 열어도 뒤로 돌아가지 않습니다.
+
 ## Seats Easy Access 0.16.0 · seats-helper 0.6.0 (the door-shut move a switch, off by default; Occupancy check)
 
 - The user's seventh logs (19:34-19:37): getting in and shutting the door moved the seat forward, opening it moved it back,

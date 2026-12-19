@@ -92,9 +92,10 @@ server.listen(SOCK, async () => {
         await until(() => car.easyExit === false, 3000, 'door-open Easy Access off');
         assert.deepStrictEqual(sent.splice(0), [{ op: 'set', settings: { easyExit: false } }]);
         // 0.16.0 (the user): the move before the ignition on a door shut is a switch, off by default; on for what follows
-        assert.strictEqual(bg.seats.status().early, false, '0.16.0: door shut, before the ignition: off by default');
-        await tap('early'); assert.strictEqual(bg.seats.status().early, true);
-        assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).early, true, 'kept');
+        // 0.17.0: on by default again (doorMove; 0.16.0's saved early:false not read)
+        assert.strictEqual(bg.seats.status().early, true, '0.17.0: door shut, before the ignition: on by default');
+        await tap('early'); assert.strictEqual(bg.seats.status().early, false); await tap('early'); assert.strictEqual(bg.seats.status().early, true);
+        assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).doorMove, true, 'kept');
         // the saves: exit, M1, M2 (Comfort's own memories)
         assert.strictEqual(bg.seats.status().exitKnown, false, 'nothing kept yet');
         const atSave = Object.assign({}, car.pos);
@@ -249,14 +250,15 @@ server.listen(SOCK, async () => {
         scr.close(); bg.close();
         // 0.9.2's one switch on: the first driver recognised gets M1
         const d2 = path.join(tmp, 'data2'); fs.mkdirSync(d2); ref = 'acct-A';
+        fs.writeFileSync(path.join(d2, 'drivers.json'), JSON.stringify({ drivers: {}, order: [], early: false }));   // 0.16.0's saved default
         const st2 = { ignitionM1: true }, mig = Seats.start({ app: new EventEmitter(), settings: { get: (k) => st2[k], set: (k, v) => { st2[k] = v; } }, signals, dataDir: d2 }, { socketPath: SOCK, now });
-        assert.strictEqual(mig.seats.move.armed(), true, 'armed before the driver is known'); mig.seats.setShown(true);
+        assert.strictEqual(mig.seats.move.armed(), true, 'armed before the driver is known'); assert.strictEqual(mig.seats.status().early, true, '0.17.0: 0.16.0\'s early:false not kept'); mig.seats.setShown(true);
         await until(() => mig.seats.status().driver && mig.seats.status().driver.choice === 'm1', 4000, 'migrated to the first driver'); mig.close();
         // no Comfort: said so
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.16.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off; 0.16.0: the door-shut move a switch, off by default; the occupancy check)');
+        console.log('PASS: Seats 0.17.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off; 0.16.0: the door-shut move a switch and the occupancy check; 0.17.0: the switch on by default)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

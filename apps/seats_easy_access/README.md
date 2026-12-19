@@ -1,4 +1,4 @@
-# Seats Easy Access 0.16.0
+# Seats Easy Access 0.17.0
 
 [한국어](README.ko.md)
 
@@ -10,8 +10,8 @@ A small seat app. The seats are moved by IterioDev's **Comfort**; this app only 
   driver B M2.
 - **Ignition off: exit position · On/Off**: switching the car off moves the driver seat to the exit position (as
   Seats 0.7); opening the door moves nothing.
-- **Door shut: move before ignition · On/Off** (from 0.16.0 **Off** at first): off, opening and shutting the door moves
-  nothing; the seat waits at the exit position for the ignition.
+- **Door shut: move before ignition · On/Off** (**On** at first; Off only in 0.16.0): back in with the door shut, the
+  chosen memory before the ignition; off, at the ignition.
 - **Occupancy check** (0.16.0, needs the Seats helper 0.6.0): the car's seat occupancy and belt values on the screen and
   in seats.log (read only).
 
@@ -28,7 +28,7 @@ Comfort (`iteriodev-comfort`) comes from IterioDev's source. The Seats helper (`
 2. At an easy exit position press **Save exit position**.
 3. Each driver opens the app and picks **to M1 / to M2 / none** (a new driver starts with none; no profile or guest: nothing).
 4. **Ignition off: exit position** On / Off (On at first, one setting for all drivers).
-5. **Door shut: move before ignition** On / Off (Off at first; see below).
+5. **Door shut: move before ignition** On / Off (On at first; see below).
 
 Saves only while stationary. Ignition off: when the app sees the car go from on to off while
 standing, the driver seat goes to the exit position at once (Comfort's exit), once per power-off; nothing while still
@@ -47,16 +47,20 @@ one offered / not offered / no answer, its last bytes (a byte changing all the t
 change goes to seats.log (`occ`) beside the driver door lines and Comfort's power state. Try: sit down, get out, power
 on without starting, start, 10 s each, then send seats.log. Off by itself after 10 minutes, and when Get logs is turned on.
 
-Back in with the door shut (0.13.0; from 0.16.0 a switch, Off by default: the user's car, 2026-12-19 19:34-19:37, moved
-the empty seat forward after getting out and shutting the door - the door alone cannot tell getting in from getting
-out; to be made again from an occupancy value once one is found): with the car on, the seat module often did not answer Comfort's stop ("STOP
+0.17.0 (the user: "as at first: the door shut, forward; ignition off, back - and done"): the door-shut move is On by
+default again (kept as doorMove; 0.16.0's saved Off is not read), and a door opening no longer brings the seat back
+(0.14.0-0.16.0): it only stops a move still running; the next door shut moves it again. The Occupancy check found no
+value that changed with the car off (BeltContactSeatOccupancy 0x3530 stayed the same getting out and in; the car's own
+"nobody in the car" follows only the door order), so the door stays the trigger and the empty-seat limit stays; the
+button is kept for value checks.
+
+Back in with the door shut (0.13.0): with the car on, the seat module often did not answer Comfort's stop ("STOP
 unconfirmed", the user's car, 2026-12-19) and the seat overshot and came back; every move with the car off was clean.
 So the memory is now called before the ignition: the app cannot read the doors and Comfort's status has none, but
 Comfort's log says "driver door open/closed" as it happens; from 0.15.0 the app reads it itself (read only, with the car off, new lines every 0.3 s; 0.13.0-0.14.0 had the Seats helper read it). The driver door
 closed the second time since the car off (the first is getting out), and not opened with the car's "standby, nobody in
 the car" (getting out): the driver's choice is called 1.5 s later. The door opened during it: stopped (Comfort's stop).
-From 0.14.0 the door opened with the car still off after such a move (or during it) brings the seat back to the exit
-position (with ignition off: exit position On; Off: only stopped); the next door shut moves it again. Value checks of 0.14.0: the app
+0.14.0-0.16.0 brought the seat back to the exit position when the door opened with the car still off after such a move; removed in 0.17.0. Value checks of 0.14.0: the app
 can read Comfort's log itself (mode 644); the car's seat occupancy (SOME/IP `SeatInformation` 0x1030) was not offered
 with the car off, so the door stays the trigger. Comfort's status and log have no occupancy either. Called before: at the power-on the driver is read again after 8 s; the same driver: left there ('시동 전 도착'); another driver (another key; the car's profile can change only about a second before the power-on): that driver's choice. Comfort's way back still stopped; from 0.13.1 one stop, another only when Comfort still runs it 3 s later.
 Comfort's log not readable, the head unit started after the door shut, or only one door shut since the car off (a driver change): the
