@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.21 (3D lanes: the U-turn lane)
+
+- Lane guidance, 3D arrows: the icon sheet's U-turn picture is a U-turn and a left turn together, so a lane with a U-turn and a left turn showed the left turn twice over each other, and a U-turn-only lane showed a left turn too. A lane with a U-turn is now drawn as the drawn arrows draw it (one stem that splits, lit as before); the other lanes stay 3D. The drawn and Glow styles are unchanged.
+- 차선안내 3D: 유턴이 있는 차로는 한 줄기에서 갈라지는 그림 화살표로 그립니다(유턴 그림에 좌회전이 겹치거나, 유턴만 있는 차로에 좌회전이 보이던 문제). 나머지 차로는 3D 그대로입니다.
+
 ## HUD Redline 1.6.20 (readouts on the cluster's album cover)
 
 - Music on the cluster: the title and artist right-aligned against the cover, from the blurred side's left edge. The cluster's Auxiliary information (torque, power, boost, oil ...) shows as text on the blurred sides: one at the left, two left and right, three or four two at the left; the left ones right-aligned, the right ones left-aligned, both against the cover. The picture is kept and only the numbers are written again, 4 times a second at most. Auxiliary information off: none.

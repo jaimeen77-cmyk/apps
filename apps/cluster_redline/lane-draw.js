@@ -56,6 +56,9 @@ const LG={STRAIGHT_ON:['lg-straight',false],SLIGHT_LEFT:['lg-slight-left',false]
 const BLUE=['#29c5ff','#37c6ff'];
 function laneIcons(cv,s,cx,lane,selected){
  const A=require('./hud-art'),set=String(selected).toLowerCase()===require('./display-config').NAV_COLORS.lime?'neon':'nav',all=lane.other.map(d=>[d,'other']).concat(lane.directions.map(d=>[d,lane.highlighted?'on':'dim']));
+ // (1.6.21, the user: "the 3D left turn is joined with the U-turn") the sheet's U-turn picture is a U-turn and a left
+ // turn together: a lane with a U-turn is drawn as one stem that splits (the drawn arrows), the other lanes stay 3D
+ if(all.some(([d])=>/^UTURN_/.test(d)))return false;
  if(!all.length||!all.every(([d])=>LG[d]&&A.size(set+'/'+LG[d][0])))return false;
  const tint=set==='neon'||BLUE.indexOf(String(selected).toLowerCase())>=0?null:selected;
  all.sort((p,q)=>(p[1]==='on')-(q[1]==='on')).forEach(([d,kind])=>{
