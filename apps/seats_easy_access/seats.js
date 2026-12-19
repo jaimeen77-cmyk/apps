@@ -11,6 +11,9 @@
 // seat occupancy is known we work on it"): the move before the ignition on a door shut (0.13.0-0.15.0) is a switch, off
 // by default; and an Occupancy check (seats-helper 0.6.0) writes the car's seat occupancy and belt values to seats.log
 // beside the door lines and Comfort's power state, to find a value that tells someone sitting in the seat.
+// 0.17.0 (the user's eighth logs: no occupancy value moved with the car off; "as at first: the door shut, the seat
+// forward; ignition off, back - and done"): the door-shut move is on by default again (doorMove in drivers.json, a new
+// key so 0.16.0's saved "off" does not stay); a door opening no longer brings the seat back (it only stops a move).
 const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
@@ -42,7 +45,7 @@ class Seats extends EventEmitter {
         const send = this.comfort.send.bind(this.comfort);
         this.comfort.send = (m) => { if (m && m.op !== 'get') this.log.write('send', { m, move: this.move ? this.move.status : '', off: this.offExit ? this.offExit.status : '' }); return send(m); };
         this.comfort.on('state', (st) => this.log.state(st));
-        this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now, onBack: (why) => this.offExit.again(why) });
+        this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });   // 0.17.0: no way back on a door opening
         this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now, onLeft: (pos) => this.drivers.setLeftAt(pos) });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
         // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll

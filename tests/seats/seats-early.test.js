@@ -20,7 +20,7 @@ function setup(o) {
     const drivers = { armed: () => true, pick: () => (o && o.pickFn ? o.pickFn() : o && o.pick !== undefined ? o.pick : { slot: 0, name: 'A', id: 'a' }), leftAt: () => EXIT };
     const c = new FakeComfort({ carOn: true, parked: true, busy: false, job: null, jobSeat: null, mem: [M1, null], pos: Object.assign({}, M1) });
     const backs = [];
-    const m = new IgnitionMove(c, settings, drivers, { now, onBack: (why) => { backs.push(why); return !(o && o.noBack); } });
+    const m = new IgnitionMove(c, settings, drivers, o && o.bare ? { now } : { now, onBack: (why) => { backs.push(why); return !(o && o.noBack); } });
     m.backs = backs;
     t = 0; c.push({}); t = 1000; c.push({ carOn: false, pos: Object.assign({}, EXIT) });   // power-off, at the exit position
     assert.strictEqual(st.m1OffSeen, true);
@@ -127,5 +127,18 @@ const door = (driver, at, closes, x) => doorOf(Object.assign({ driver, at, off: 
     c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 306000; c.push({ busy: false, job: null, pos: Object.assign({}, M1, { SLV: M1.SLV - 70 }) });
     assert.strictEqual(m.status, 'sent'); assert(m.retry && m.retry.early);
     t = 311100; c.push({}); await m.tick(); assert.strictEqual(c.sent.length, 2); assert.strictEqual(m.note, '시동 전, 한 번 더');
-    console.log('PASS: Seats 0.13.0-0.14.0: the memory before the power-on, from the driver door in Comfort\'s log (second close since the car off, not getting out, fresh), stopped when the door opens and, with the car still off, back to the exit position (0.14.0); at the power-on one stop per 3 s of Comfort\'s way back, the same driver left there, another driver\'s own choice; else the power-on move as before');
+    // 0.17.0 (seats.js gives no onBack): arrived before the power-on, the door opened: nothing sent, left at M1; opened
+    // while it moves: only stopped; the next door shut moves it again
+    ({ c, m } = setup({ bare: true }));
+    t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick(); assert.strictEqual(c.sent.length, 1);
+    c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 306000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
+    assert.strictEqual(m.status, 'arrived');
+    t = 320000; m.door(door('open', 320000, 2)); assert.strictEqual(c.sent.length, 1, '0.17.0: no way back'); assert.strictEqual(m.status, 'arrived');
+    t = 330000; m.door(door('closed', 330000, 3)); t = 331600; await m.tick(); t = 336000; await m.tick(); assert.strictEqual(c.sent.length, 1, 'already there: nothing sent');
+    ({ c, m } = setup({ bare: true }));
+    t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick(); c.push({ busy: true, job: 'memory', jobSeat: 'driver' });
+    t = 303000; m.door(door('open', 303000, 2)); assert.deepStrictEqual(c.sent[1], { op: 'stop' }); assert.strictEqual(m.status, 'cancelled');
+    t = 305000; c.push({ busy: false, job: null, pos: Object.assign({}, EXIT, { SLV: EXIT.SLV + 30 }) });
+    t = 310000; m.door(door('closed', 310000, 3)); assert.strictEqual(m.status, 'door', 'the next shut: again');
+    console.log('PASS: Seats 0.13.0-0.14.0, 0.17.0: the memory before the power-on, from the driver door in Comfort\'s log (second close since the car off, not getting out, fresh), stopped when the door opens and, with the car still off, back to the exit position (0.14.0); at the power-on one stop per 3 s of Comfort\'s way back, the same driver left there, another driver\'s own choice; else the power-on move as before');
 })().catch((e) => { console.error(e); process.exit(1); });

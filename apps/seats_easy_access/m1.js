@@ -38,6 +38,8 @@
 const STOP_WAIT_MS = 3000;
 // 0.14.0 (the user: "if the car is not started and the door opens, back again"): the driver door opened with the car
 // off after this app moved the seat forward before the power-on (or while it moves: stopped first) -> options.onBack()
+// 0.17.0 (the user: "as at first: the door shut, the seat forward; ignition off, back"): seats.js gives no onBack, so a
+// door opening only stops a move still running (the next door shut moves it again; else the power-on move).
 // (seats.js: the exit move again, offexit.js again()); the seat then counts as where it was left, so the next door shut
 // moves it again and the power-on as before. Also covers an empty seat moved after someone took something out of the
 // car: the next opening of the door brings it back.
@@ -50,7 +52,7 @@ class IgnitionMove {
     constructor(comfort, settings, drivers, options) {
         const o = options || {};
         this.comfort = comfort; this.settings = settings; this.drivers = drivers || NO_DRIVERS; this.now = o.now || Date.now;
-        this.onBack = o.onBack || (() => false);
+        this.onBack = o.onBack || null;   // 0.17.0: none from seats.js (the door opening only stops a running move)
         this.lastPower = null; this.pending = null; this.verify = null; this.retry = null; this.busy = false;
         this.guard = null;      // the power cycle's window for stopping Comfort's way back: { until, stops }
         this.status = 'idle';   // idle | waiting | sent | arrived | already | short | cancelled | skipped
@@ -112,13 +114,13 @@ class IgnitionMove {
         const early = [this.pending, this.verify, this.retry].some((p) => p && p.early);
         if (d.driver === 'open') {
             const st = this.comfort.state;
-            if (!early && !(this.earlyTouched && st && !st.carOn && d.at !== this.backFor)) return;
+            if (!early && !(this.onBack && this.earlyTouched && st && !st.carOn && d.at !== this.backFor)) return;
             this.backFor = d.at;
             const moving = !!(this.verify && this.verify.early) || this.busy;
             this.pending = this.verify = this.retry = null;
             if (moving) this.comfort.send({ op: 'stop' }).catch(() => {});
             this.earlyRan = false;   // stopped short or brought back: the power-on move then
-            if (this.earlyTouched && this.onBack('문 열림')) {
+            if (this.earlyTouched && this.onBack && this.onBack('문 열림')) {
                 this.earlyTouched = false; this.earlyId = null;
                 return this.set('back', '문 열림');
             }

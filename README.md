@@ -68,11 +68,11 @@ Its tested on My car and others.(g20,g30,g11 etc)
 The Spotify Connect player and cover-art library of hexlay/idrive7-custom-apps in Korean, with a Hangul font so Korean song titles show. Needs the internet.
 → **[Guide (Korean)](apps/spotify/README.ko.md)**
 
-### Seats Easy Access 0.16.0 · iDrive 7·8 · Korean · needs Comfort
+### Seats Easy Access 0.17.0 · iDrive 7·8 · Korean · needs Comfort
 
 <img src="apps/seats_easy_access/screenshots/seats-en.jpg" width="640" alt="Seats Easy Access">
 
-A small Seats app: save the exit position, M1 and M2, and let **each driver (BMW profile) pick ignition on → M1 or M2** (the door-shut move before the ignition: a switch, Off by default; an Occupancy check with the Seats helper); ignition off → exit position (On/Off). The seat is moved by IterioDev's Comfort (installed from IterioDev's source).
+A small Seats app: save the exit position, M1 and M2, and let **each driver (BMW profile) pick ignition on → M1 or M2** (already when back in with the door shut, before the ignition); ignition off → exit position (On/Off). The seat is moved by IterioDev's Comfort (installed from IterioDev's source).
 → **[Guide](apps/seats_easy_access/README.md)**
 
 ## Guides
