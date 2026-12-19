@@ -33,6 +33,7 @@ const {VehicleAlerts,SAMPLE:ALERT_SAMPLE} = require('./vehicle-alerts');
 const {AlertOverlay} = require('./alert-overlay');
 const {GreetingOverlay} = require('./greeting-overlay');
 const DOOR = require('./door-alert');
+const BADGE_BOX = require('./badge-box');   // (1.6.11) the alert badges' box on / off
 const {LeadVehicle, corrected} = require('./lead-vehicle');
 const {Position} = require('./position');
 const {HeadwayOverlay} = require('./headway-overlay');
@@ -123,7 +124,7 @@ function start(ctx) {
     const tripMeter=new (require('./trip-meter').TripMeter)();
     const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(client);let restNow=null,batteryNow=null;
     const accOverlay=new (require('./acc-overlay').AccOverlay)(client),gridOverlay=new (require('./grid-overlay').GridOverlay)(client),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(client);let accHudAt=-Infinity;let accLive=null;
-    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null,appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
+    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     // (1.4.45) and the parking radar's place while it shows (controller.pdcAvoid, set below each frame)
@@ -386,7 +387,7 @@ function start(ctx) {
             if (!settingsHeard || settingsDirty || at - settingsReadAt >= 2000) { settingsDirty = false; settingsReadAt = at;
                 const raw = {};let same = !!lastRaw;
                 for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
-                if (!same) { config = settings(raw); lastRaw = raw; } }
+                if (!same) { config = settings(raw); lastRaw = raw; } BADGE_BOX.set(config.hudBadgeBox); }
             const before=collection,modeNow=controller.policy.mode;
             if(!derived||derived.config!==config||derived.mode!==modeNow){const sc={cluster:screenSettings(config,'cluster',modeNow),hud:screenSettings(config,'hud',modeNow)},has=(faces,test)=>faces.filter(d=>[config,sc[d]].some(test(d)));
                 derived={config,mode:modeNow,demand:demand(config,modeNow),
@@ -398,7 +399,7 @@ function start(ctx) {
                     // (1.5.60) the HUD showing the AR navigation layout: its arrow follows the guidance, the yaw rate and the heading
                     ar:has(['hud'],d=>c=>c[d+'Design']==='rl-arnav'&&!c[d+'RpmGaugeHidden']),
                     // (1.5.53) the Music layout, and the music line over any layout (music-overlay.js): the song read by the helper's probe
-                    music:has(['hud'],d=>c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden']),
+                    music:has(['hud','cluster'],d=>c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden']),   // (1.6.17) the cluster's too (cover-fill.js)
                     // (1.4.20) the displays with the Compass layout now (the common screen or the drive mode's own): the helper's position
                     compass:has(['cluster','hud'],d=>c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden'])};}
             // the lanes and the greeting add their fields to a copy; (1.5.105, the user: the CPU; probe-2: 'settings' 0.58 ms a
@@ -537,7 +538,16 @@ function start(ctx) {
             controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
             // (1.4.6) Next turn taken out (the phones never sent it): nothing under the HUD's arrow
             const thenTurn=null;
-            controller.navigation=Object.assign({},maneuverState,{visible:!!visible,maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn});
+            // (1.6.15, the user) the distance to the destination (Dest part) and "Rerouting" for 3 s when the route changes
+            const destGuide=hudKey&&commonManeuver.active?hudKey:null,destMiles=/\b(mi|yd|ft)$/.test(String(maneuverState.distanceText||''));
+            destTrack.update(at,destGuide,D_DEST.toGoOf(maneuverState.visible?maneuverState:null,laneData),maneuvers.state==='CALCULATING_ROUTE');
+            const destNow=destTrack.read(at,destGuide),reroute=!!(destNow.reroute&&config.navReroute!=='off'&&collection.parts.direction),destText=destGuide&&!config.hudDestHidden?D_DEST.text(destNow.m,destMiles):null;
+            controller.navigation=Object.assign({},maneuverState,{visible:!!(visible||reroute||destText&&maneuverState.visible),maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn,reroute,destText});
+            // (1.6.15, the user: does the phone send tunnels?) while the probe log is on, the route's events the HUD does not
+            // draw (a tunnel, a toll gate...) go to the app's events log (probe.txt, errors / warnings): kind, distance, to the destination
+            if(config.appEnabled&&config.probeLog==='on'&&ctx.dataDir){const odd=[].concat(maneuvers.odd?[maneuvers.odd]:[],routeKey&&routeEvents.odd||[]);
+                odd.forEach(o=>{const k=o.kind+'|'+(o.toGo===null||o.toGo===undefined?'':Math.round(o.toGo/100));if(oddSeen.has(k))return;oddSeen.add(k);if(oddSeen.size>200)oddSeen.clear();
+                    try{require('./app-log').note(ctx.dataDir,'nav event '+o.kind+' '+(o.dist||'-')+' (to destination '+(o.toGo===null||o.toGo===undefined?'-':Math.round(o.toGo)+' m')+') provider '+(commonManeuver.provider||'-'));}catch(e){}});}
             // (1.5.90, the user: the distance lags) when the distance shown last changed, for ar.log
             {const nv=controller.navigation,k=nv.visible&&nv.distanceText?(nv.provider||'')+'|'+nv.distanceText:null;if(k!==arDistKey){arDistKey=k;arDistAt=k?at:null;}}
             // No decoded arrow means non-contending RPM, not disabled HUD.
@@ -575,7 +585,7 @@ function start(ctx) {
                   if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; }
                   else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
               musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
-              controller.aux.music = musicNow || (pv2 && pv2.display === 'hud' && config.hudDesign === 'rl-music' ? musicSample() : null); }
+              controller.aux.music = musicNow || (pv2 && (pv2.display === 'hud' && config.hudDesign === 'rl-music' || pv2.display === 'cluster' && config.clusterDesign === 'rl-music') ? musicSample() : null); }
             // (1.5.60) the AR navigation arrow (ar-nav.js): a sample in the layout editor's preview
             { const on = live && config.appEnabled && arFaces.length > 0, pv3 = previewPresence.fresh() ? D.layoutPreview(config) : null;
               if (on) { const ps = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, pl = ps && ps.place; controller.aux.place = pl && typeof pl.dong === 'string' && typeof pl.at === 'number' && Date.now() - pl.at <= 600000 ? pl.dong.slice(0, 24) : null;   // (1.5.62) the dong name without guidance (the helper, root)
@@ -654,7 +664,7 @@ function start(ctx) {
              const compassOn = live && config.appEnabled && (compassFaces.length > 0 || arOn || arFaces.length > 0);
              // (1.4.29, helper 0.11.0) the weather recognition and the park distance as root, raw: while QR log collection or the warning recording is on
              // (1.4.32) and for the HUD weather badge
-             const probeNeed = config.appEnabled ? [].concat(config.roadLog === 'on' ? ['weather', 'pdc'] : [], live && ecoFaces.length > 0 ? ['eco'] : [], live && config.hudWeather !== 'off' || config.roadLog === 'on' ? ['weather'] : [], musicOn ? ['music'] : []).filter((x, i, a) => a.indexOf(x) === i) : [];
+             const probeNeed = config.appEnabled ? [].concat(config.roadLog === 'on' ? ['weather', 'pdc'] : [], live && ecoFaces.length > 0 ? ['eco'] : [], live && config.hudWeather !== 'off' || config.roadLog === 'on' ? ['weather'] : [], musicOn ? ['music'] : [], config.probeLog === 'on' ? ['steer'] : []).filter((x, i, a) => a.indexOf(x) === i) : [];   /* (1.6.13) 'steer': the probe runs for the steering wheel warning check (no fields of its own) */
              // (1.5.69, the user: "no other log collection") the helper's probe only for the features on, each its own fields
              // (helper 0.13.30); the QR log page no longer starts it; the probe log (the app's CPU and memory) switched there
              const probeOn = probeNeed.length > 0, probeLogOn = config.appEnabled && config.probeLog === 'on'; try { RW_().setOn(probeLogOn); } catch (e) {}
@@ -695,7 +705,7 @@ function start(ctx) {
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
                      try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
-                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; } cmd.explore = false; /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
+                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  // (1.5.63) also while the AR navigation layout shows: the helper reads the wheel as root (log: false, no ar.log)
                  const arWheel = live && config.appEnabled && arFaces.length > 0;

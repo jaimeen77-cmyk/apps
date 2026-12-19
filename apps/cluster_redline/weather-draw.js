@@ -30,8 +30,8 @@ function drawSized(v, w, h) {
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
     if (v.style === 'text') return textOnly(cv, v, w, h);
     const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, c = COL[v.kind] || GREY, bw = DW * s, bh = DH * s;
-    cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, v.alert ? c.concat([60]) : [30, 34, 40, 230]);
-    cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 1.6 * s, v.alert ? c.concat([255]) : [90, 98, 110, 255]);
+    if (require('./badge-box').on()) { cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, v.alert ? c.concat([60]) : [30, 34, 40, 230]);
+    cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 1.6 * s, v.alert ? c.concat([255]) : [90, 98, 110, 255]); }
     icon(cv, v.kind, x + 22 * s, y + (v.kind === 'clear' || v.kind === 'glare' ? 20 : 21) * s, 0.42 * s);
     const name = v.alert && STARTS[v.kind] ? tr(STARTS[v.kind]) : tr(NAME[v.kind] || 'Weather') + ((v.kind === 'rain' || v.kind === 'snow') && typeof v.intensity === 'number' ? ' ' + v.intensity : '');
     const temp = typeof v.temp === 'number' && isFinite(v.temp) ? Math.round(v.temp) + '°C' : '';
@@ -57,6 +57,6 @@ function textOnly(cv, v, w, h) {
     return cv;
 }
 // a new picture only when what it shows changes
-function key(v) { return v ? JSON.stringify([v.kind, v.intensity === undefined ? null : v.intensity, typeof v.temp === 'number' ? Math.round(v.temp) : null, !!v.alert, v.style || '', !!v.big]) : ''; }
+function key(v) { return v ? JSON.stringify([v.kind, v.intensity === undefined ? null : v.intensity, typeof v.temp === 'number' ? Math.round(v.temp) : null, !!v.alert, v.style || '', !!v.big]) + require('./badge-box').key() : ''; }
 const SAMPLE = { kind: 'rain', intensity: 3, temp: 6, alert: false };
 module.exports = { drawSized, key, icon, SAMPLE, DW, DH, COL };

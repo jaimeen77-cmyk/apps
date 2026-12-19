@@ -34,7 +34,11 @@ function drawRedline(state,target){
     if(!cfg.clusterRpmGaugeHidden){const key=RL.keys(state,'cluster');RL.scene(state,layout,'cluster',{x:0,y:0,w:W,h:H},key).forEach(({id,key:k,painter,r})=>{if(cache)cache.navigation('redline.'+id,k,painter,state,r);else{const {blitScaled}=require('./component-canvas');blitScaled(cv,painter.draw(state),r);}});}
     return cache?cache.finish():cv;
 }
+// (1.6.17, the user) the cluster's Music layout: the album cover filling the display (cover-fill.js), kept until the picture changes
+let fill={key:null,cv:null};
+function drawFill(state){const m=(state.aux||{}).music||null,F=require('./cover-fill'),k=F.key(m);if(fill.cv&&fill.key===k)return fill.cv;fill={key:k,cv:F.draw(m,W,H)};return fill.cv;}
 function draw(state,target) {
+    if(!target&&state.config.clusterDesign==='rl-music'&&!state.config.clusterRpmGaugeHidden)return drawFill(state);
     if(RL.active(state.config,'cluster'))return drawRedline(state,target);
     if(!target&&state.renderCache){state.renderCache.begin(W,H);state.renderCache.face(module.exports,state,{x:0,y:0,w:W,h:H},'cluster');return state.renderCache.finish();}
     const cv=target||new Canvas(W,H),cfg=state.config,rpm=state.rpm;

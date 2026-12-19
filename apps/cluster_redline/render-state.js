@@ -32,7 +32,12 @@ function partKey(s,d,name,sub){
 }
 function navKey(s,part){
  const c=s.config,n=s.navigation,on=D.navAllowed(c,s.mode)&&n&&n.visible,p=D.NAV_PARTS.find(p=>p.key===part);
- if(!on||c[p.prefix+'Hidden']||part!=='Lanes'&&n.maneuverVisible===false)return null;
+ if(!on||c[p.prefix+'Hidden'])return null;
+ // (1.6.15) "Rerouting" in the Direction part's place; the distance to the destination as long as it is known
+ if(part==='Direction'&&n.reroute)return ['reroute',c.navColor,c.navTextColor];
+ if(part==='Dest')return n.destText?[n.destText,c.navTextColor]:null;
+ if(part==='Text'&&n.reroute)return null;
+ if(part!=='Lanes'&&n.maneuverVisible===false)return null;
  if(part==='Direction')return [n.kind,n.branchType,n.maneuver,n.exitNumber,n.distanceText,c.navColor,c.navTextColor,c.navArrowStyle,c.navSteps];
  if(part==='Then')return n.then&&n.then.maneuver?[n.then.maneuver,n.then.exitNumber,n.then.gap,c.navColor,c.navTextColor,c.navArrowStyle]:null;
  if(part==='Text')return n.description?[n.description,c.navTextColor]:null;
@@ -52,7 +57,9 @@ function key(s,d){
  const c=s.config,face=s.renderRpm!==false,values=[];
  // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its M mark: the
  // rpm in its key repainted (and compared, and copied: 1.5 MB each) the whole HUD at every frame while driving
- if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
+ // (1.6.17) the cluster's Music layout (cover-fill.js): the cover alone, so a song's time or a new song with the same picture repaints nothing
+ if(face&&d==='cluster'&&c.clusterDesign==='rl-music'&&!c.clusterRpmGaugeHidden){values.push(configToken(c,d),['cover',require('./cover-fill').key((s.aux||{}).music||null)]);}
+ else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
  else if(face){
   values.push(configToken(c,d));
   /* (1.5.70, the user: the Pedal / Fuel economy gauges' CPU) these HUD layouts draw the gear, their gauge and the readouts but no rpm: the rpm in their key repainted the whole HUD at every frame while driving; only whether it is at the limiter (the shift flash) stays */

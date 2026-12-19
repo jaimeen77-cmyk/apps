@@ -26,7 +26,7 @@ class Link {
                 if (m && m.t === 'wheel' && typeof m.hex === 'string') { const w = { hex: m.hex.slice(0, 16), at: m.at }; this.users.forEach((u) => { u.wheel = w; }); continue; }   // (1.5.64, helper 0.13.28)
                 if (m && m.t === 'lead') { if (m.keep && this.last) { if (m.probe === undefined) m.probe = this.last.probe; if (m.ar === undefined) m.ar = this.last.ar; if (m.power === undefined) m.power = this.last.power; }   /* (1.5.88, helper 0.14.5) the probe's values as soon as one changes */   /* (helper 0.13.29) their status once a second */
                     this.last = m; this.lines++; const now = this.clock(); this.users.forEach((u) => u.take(m, now)); } }
-            if (this.buf.length > 65536) this.buf = '';
+            if (this.buf.length > 524288) this.buf = '';   /* (1.6.17) 512 KB: the 192 x 192 cover (helper 0.14.17) makes a line of ~150 KB */
             require('./work-meter').add('helper', wt);   /* (1.5.73) its time measured */
         };
         s.on('data', onData); try { const ow = require('./opt-watch'); ow.neverOptimize('lead-helper.js data', onData); ow.add('lead-helper.js data', onData); } catch (e) {}   /* (1.5.92, probe-6: optimized and lost 39 times) in the interpreter */   /* (1.5.85) watched for V8 optimizing it again and again */

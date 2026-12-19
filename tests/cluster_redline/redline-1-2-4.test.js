@@ -46,7 +46,9 @@ const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
 const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}};
 const page=new SettingsPage(store,null,'1.2.4');
 page.selectTab(1);page.openLayout();
-assert(/^hud:RpmGauge@\d+$/.test(values.layoutPreview),'opening Position / size marks the adjusted part');
+// (1.6.16, the user) nothing selected on opening; the part tapped is the one previewed
+assert.strictEqual(page.layoutSelected.size,0);page.selectLayoutPart(0,true);
+assert(/^hud:RpmGauge@\d+$/.test(values.layoutPreview),'selecting a part marks it');
 const before=values.hudRpmGaugeOffsetX;page.adjust(0,1);assert.strictEqual(values.hudRpmGaugeOffsetX,before+10);
 page.open='layoutPresets';page.saveSlot(1);assert(page.slot(1));page.adjust(0,1);page.adjust(0,1);assert.strictEqual(values.hudRpmGaugeOffsetX,before+30);
 page.loadSlot(1);assert.strictEqual(values.hudRpmGaugeOffsetX,before+10,'load restores the saved position');

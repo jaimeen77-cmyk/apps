@@ -54,7 +54,7 @@ function previewConfig(cfg,name,pv){
 function redlineHudShown(s){return !!(s&&s.requested&&s.layerState==='shown'&&s.targetState==='shown'&&s.targetHolder!=='stock'&&s.targetHolder!=='foreign');}
 function sampleNavigation(){
     const lane=(d,hl)=>({directions:[d],other:[],highlighted:hl,blocked:false});
-    return {visible:true,maneuverVisible:true,reason:'layout_preview',kind:'intersection',maneuver:'RIGHT',distanceText:'300 m',description:tr('Navigation preview'),provider:'PREVIEW',then:{maneuver:'LEFT',gap:120},
+    return {visible:true,maneuverVisible:true,reason:'layout_preview',kind:'intersection',maneuver:'RIGHT',distanceText:'300 m',description:tr('Navigation preview'),provider:'PREVIEW',then:{maneuver:'LEFT',gap:120},destText:'12.4 km',
         lanes:{visible:true,lanes:[lane('LEFT',false),lane('STRAIGHT_ON',false),lane('STRAIGHT_ON',false),lane('RIGHT',true)]}};
 }
 class Outputs {
@@ -129,7 +129,9 @@ class Outputs {
             const greeting=!pv&&!!this.greetingHold;
             // ...or steps it aside for Waze / the stock map
             const bcYield=name==='cluster'&&bcNow&&cfg.bcCluster==='yield';
-            const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield;
+            // (1.6.17, the user) the cluster's Music layout (the album cover) with no song: the cluster's own screen
+            const musicYield=name==='cluster'&&!pv&&local.clusterDesign==='rl-music'&&!local.clusterRpmGaugeHidden&&!(this.aux&&this.aux.music);
+            const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield || musicYield;
             const ov = { displayMode: pv||bcShow||D.allOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode)||nav?'all':'sport', displayTarget: name === 'hud' ? 'hud' : 'map', hudExclusive: name === 'hud' && (cfg.hudHideWaze === 'always' || cfg.hudHideWaze !== 'off' && D.sportMode(this.policy.mode)), appEnabled: cfg.appEnabled && selected === 'redline' && !blocked };
             // (1.4.44, CPU) the display's settings with these four: the same object while they and the settings are the
             // same (a copy of 500+ keys, and its check, was ~0.3 ms a frame on the host)

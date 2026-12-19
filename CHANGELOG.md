@@ -12,6 +12,82 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   same.
 - Test: seats-app (a seat moved while off: nothing sent).
 
+## HUD Redline 1.6.18 (the title on the cluster's album cover)
+
+- Music on the cluster: the song's title and artist at the top of the blurred side at the left, all the time, the cover not covered (a long title on two lines, smaller first; the artist cut with an ellipsis). The cluster repaints only for a new song or picture, not for its time or a pause. No setting.
+- 계기판 음악: 앨범 그림 왼쪽 흐린 칸 위쪽에 제목과 가수가 계속 나옵니다(앨범 그림은 가리지 않음). 곡이 바뀔 때만 다시 그립니다.
+
+## HUD Redline 1.6.17 (Music on the cluster: the album cover; headlight / night value check, helper 0.14.17)
+
+- Music on the cluster: the cluster's layout list offers Music; the album cover alone fills the cluster (no gear, no text), at full height in the middle with both sides the same picture blurred and darkened. Drawn again only when the picture changes; with no music the cluster's own screen shows.
+- The cover picture at 192 x 192 (was 96) from the lead-car helper 0.14.17, sharper on the cluster and the HUD; the helper sends it at that size only when the app asks, so an older app is not affected.
+- 계기판 음악: 계기판 레이아웃에서 음악을 고르면 기어·글자 없이 앨범 그림이 화면을 채웁니다(가운데 그림, 양옆은 같은 그림을 흐리고 어둡게). 그림이 바뀔 때만 다시 그리고, 음악이 없으면 계기판 원래 화면이 나옵니다. 앨범 그림은 도우미 0.14.17부터 192×192로 더 선명합니다.
+
+- Probe log: while it is on, the lead-car helper (0.14.17) also records each change of the low beam (Light.LowBeam), the exterior light switch, the light sensor's brightness (StatusBrightnessEnvironment / statusBrightnessPrefield) and the map's day / night (dayNightMode) in probe.txt under *headlight / night changes*. A value check for an automatic night colour: which one says it is dark is not known yet. Read only; nothing changes on the HUD.
+- 프로브 로그: 켜 둔 동안 도우미(0.14.17)가 전조등, 라이트 스위치, 조도 센서 밝기, 지도 주간/야간 값이 바뀔 때마다 probe.txt의 *headlight / night changes* 칸에 남깁니다. 밤 색 자동 전환을 위한 값 확인용이며 HUD에는 변화가 없습니다.
+
+## HUD Redline 1.6.16 (button order, nothing selected in Position / size)
+
+- The user: in Destination · rerouting, the distance to destination's On button first (left), as the rerouting notice's.
+- The user: Position / size opened with its first part selected (the turn signals in HUD features, the whole layout on
+  the HUD tab). It now opens with nothing selected and no part previewed; the arrows and sizes change nothing until a
+  part is tapped.
+- The user: a Position / size screen opened from the Position / size menu has Back smaller and Done beside it: Done
+  leaves the screen and the menu, back to the settings list.
+
+## HUD Redline 1.6.15 (distance to destination, rerouting, tunnel value check)
+
+- The user: the distance to the destination on the HUD, set in the NAV tab (Destination · rerouting) and moved like the other navigation
+  parts. A navigation part of its own (Dest, off by default, left of the lane guidance): a chequered flag and the
+  distance. CarPlay sends it with each lane group (the row's distanceToDestination, to the metre); otherwise the next
+  event's own distance to the destination plus the distance to it. The phone's travel time is always 0, so no arrival time.
+- Rerouting notice (on by default): when the distance to the destination grows by more than 300 m at once or BMW's own
+  guidance goes to calculating a route, "Rerouting" in the Direction part's place for 3 s (the road name hidden).
+- Tunnel value check: with the probe log on, the navigation events the HUD does not draw (a tunnel, a toll gate...) from
+  conclusiveDart and the route's event list go to the app's events log (probe.txt, errors / warnings) with their kind,
+  distance and distance to the destination, each once.
+- Test: `nav-dest.test.js`.
+
+## HUD Redline 1.6.14 (Glow: the road to take)
+
+- The user: the Glow arrows did not show which road to leave by. Forks, triple forks and side branches were all drawn as
+  the plain slight-turn arrow, and at a highway exit both the main road and the exit glowed. Now only the road to take
+  glows (the white arrow in the colour's glow); the roads not taken are dim grey lines with no head or glow: a fork as a
+  Y, a triple fork as three branches, a side branch with the main road straight on, a highway exit with the main road,
+  a highway entry with the main road below the merge.
+- With the Glow style the iPhone (CarPlay) lane guidance follows: the lit lanes' arrows white with the glow in the
+  colour, their other directions very faint, the other lanes grey as before. The other arrow styles are unchanged.
+- Test: `glow-branches.test.js`.
+
+## HUD Redline 1.6.13, helper 0.14.15 (steering wheel warning value check)
+
+- The user: can the HUD show the steering wheel's yellow / red light (the assistant asking to take the wheel)? The car's
+  descriptions known so far hold only the wheel LED's settings, so this is a value check first. While the probe log is
+  on (QR log collection → Probe log), the helper's explore subscribes only the driving assistant's interfaces in the
+  car's catalog (HMIControlAD, the assisted driving view, FASuS's assistant displays, the driver model, the traffic sign
+  display control, anything named hands-on / take-over / steering wheel LED; a large interface only its matching members)
+  and keeps every change in order in probe.txt (*steering wheel / ACC warning changes*), busy bytes masked. Nothing
+  shows on the HUD; the other explore checks stay off.
+
+## HUD Redline 1.6.12, helper 0.14.14 (music from the centre-box USB)
+
+- Another user: the music from the USB inside the centre box did not show (Android Auto did). Their probe.txt: the
+  helper read only the media player's instances 2 (USB), 10 (CarPlay) and 41 (Android Auto), and the HMI's song never
+  changed there, so the other USB instances (3, 33, 34) were never listened to.
+- Basic → HUD lamps → Music → **Centre-box USB**: **Off** (default, as before, no more memory) / **On**. On, the
+  helper opens 3, 33 and 34 (about 20 MB, a small redline-someip each); the first with a song stays and the other two
+  end (about 7 MB), and it is remembered (`/var/opt/redline-lead/usb-instance.json`), so the next start opens only that
+  one. Three drives of 5 minutes or more with no song there forget it, and all three are looked at again. Off lets them
+  go at once. The app sends it (`usbMore`) only while the music is on.
+
+## HUD Redline 1.6.11 (alert badges without the box)
+
+- The user: Basic → Alerts → **Badge border and background**: **Shown** (default, as before) / **None**. With None the
+  square border and dark background are left out of the weather, danger alerts (tyre pressure, ice warning / cold
+  tyres, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges, at once
+  (`badge-box.js`; each badge's key carries it, so a change draws them once again; no other cost). The headway badge
+  and the music line have no box and stay as they are. The screen previews the weather, ice and camera badges.
+
 ## Seats Easy Access 0.11.2 (no back and forth at power-on)
 
 - The user: the seat went back and forth. At power-on Comfort's own way back (to where the seat sat before the exit

@@ -36,6 +36,18 @@ const BRAKE = /lampexterior|brak|brems|stoplamp|stoplight|stabilizationmanagemen
 // changes kept in order as the brake's (busy bytes masked), to match wiper off / auto / fast to their bytes. Case
 // matters: "Rain" or a word starting with "rain", never powertrain, training or drain.
 const WIPER = /wiper|Wiper|wisch|Wisch|(^|[^A-Za-z])rain|Rain|Niederschlag|niederschlag|Precip|precip/, WIPER_NAME = /\.wiper$|\.wiper\.|wiper|rainsensor/i, WIPER_MAX = 400;
+// 0.14.15 (app 1.6.13, the user: the steering wheel's yellow / red light, can the HUD show it?): a value check of its own
+// ('steer', while the app's probe log is on): only the driving assistant's interfaces (HMIControlAD, the assisted driving
+// view, FASuS's assistant displays, the driver model, the traffic sign display control's XCC with driverTakeOverRequest,
+// anything named hands-on / take-over / steering wheel LED); every change kept in order, busy bytes masked, to match the
+// yellow and red light to their bytes. Nothing else of the explore is subscribed then.
+const STEER_NAME = /hmicontrolad|assisteddriving|\.fasus\.fasus$|drivermodel|trafficsigndisplaycontrol|lateralguid|lateralcontrol|handson|handsoff|takeover|steeringwheelled|drivingassist|driverassist|lenk/i;
+const STEER = /hands|takeover|uebernahme|ledsteering|steeringwheelled|lateralguid|longitudinalguid|attention|dispxcc|drivingassist|driverassist|assisteddriving|trajectory|^statusfas$|lenk|steer.?warn|warn.?steer/i, STEER_MAX = 600;
+// 0.14.16 (app 1.6.17, the user: the HUD colour by night?): a value check, with the steering wheel one: the low beam
+// (Light.LowBeam, on a G30 0100014200ff0f, its bytes not known), the exterior light switch, the light sensor's brightness
+// (StatusBrightnessEnvironment / statusBrightnessPrefield) and the map's day / night (dayNightMode); only those members,
+// subscribed first, each change kept in order (busy bytes masked), to find which one says it is dark.
+const NIGHT = /^lowbeam$|operationlightexterior|brightnessenvironment|brightnessprefield|daynightmode/i, NIGHT_MAX = 300;
 const MAX_IFACES = 32, MAX_SPECS = 160, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
@@ -66,7 +78,7 @@ function members(j) {
 }
 function instancesOf(j) { const i = j.instances; const k = i && typeof i === 'object' ? Object.keys(i).map(Number).filter((n) => n > 0 && n < 0xffff) : []; return k.length ? k.slice(0, 3) : [1]; }
 /** The parking interfaces: from the catalog and the apps' descriptions, by name and service id, those matching. */
-function find(catalog, root) {
+function find(catalog, root, mode) {
     const all = [], seen = {};
     const cat = readJson(catalog || CATALOG, MAX_CATALOG); if (cat) walk(cat, all, '');
     root = root || '/var/opt/public/oap';
@@ -76,17 +88,18 @@ function find(catalog, root) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
+        const m = members(j); if (mode === 'steer') { if (!STEER_NAME.test(name) && !m.some((x) => STEER.test(x.name) || NIGHT.test(x.name))) return; } else if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
         out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
 }
 class Explore {
-    constructor(catalog, root) { this.catalog = catalog; this.root = root; this.reset(); }
-    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; this.wipers = []; }
+    constructor(catalog, root) { this.catalog = catalog; this.root = root; this.mode = null; this.reset(); }
+    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; this.wipers = []; this.steers = []; this.nights = []; }
     /** The specs for redline-someip: each member with its numbers, on each instance described (at most MAX_SPECS). */
     start() {
-        this.found = find(this.catalog, this.root); const out = [];
+        this.found = find(this.catalog, this.root, this.mode); const out = [];
+        if (this.mode === 'steer') return this.startSteer(out);
         const side = (f) => SIDE.test(f.name) || f.members.some((m) => SIDE.test(m.name));
         const turn = (f) => TURN_NAME.test(f.name) || f.members.some((m) => TURN.test(m.name));
         const weather = (f) => WEATHER.test(f.name), brake = (f) => BRAKE_NAME.test(f.name), wiper = (f) => WIPER_NAME.test(f.name) || f.members.some((m) => WIPER.test(m.name));
@@ -107,6 +120,21 @@ class Explore {
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !TURN.test(m.name) && !SIDE.test(m.name) && (f.members.length <= BIG || MEMBER.test(m.name))).forEach((m) => add(f, m, inst))));
         this.specs = out; return out.map((s) => s.spec);
     }
+    /** 0.14.15: the driving assistant's members only: a small interface whole, a large one its matching members. */
+    startSteer(out) {
+        const sm = (f) => f.members.some((m) => STEER.test(m.name)), nm = (f) => f.members.some((m) => NIGHT.test(m.name));
+        const order = this.found.list.filter(nm).concat(this.found.list.filter((f) => !nm(f) && STEER_NAME.test(f.name)), this.found.list.filter((f) => !nm(f) && !STEER_NAME.test(f.name) && sm(f)));
+        this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
+        const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
+        // 0.14.16: the night members first (only those of their interface), then the driving assistant's
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => NIGHT.test(m.name)).forEach((m) => add(f, m, inst))));
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !NIGHT.test(m.name) && (STEER.test(m.name) || STEER_NAME.test(f.name) && f.members.length <= BIG)).forEach((m) => add(f, m, inst))));
+        this.specs = out; return out.map((s) => s.spec);
+        function add(f, m, inst) {
+            if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
+            if (out.some((o) => o.sid === hex(f.sid) && o.id === hex(m.id) && o.spec.split(':')[1] === String(inst))) return;
+            out.push({ iface: f.name, member: m.name, spec: [hex(f.sid), inst, f.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':'), sid: hex(f.sid), id: hex(m.id) }); }
+    }
     line(l, now) {
         const p = l.split(' ');
         if (p[0] !== 'ev') { if (this.lines.length < 60) this.lines.push(new Date(now || Date.now()).toISOString().slice(11, 19) + ' ' + l.slice(0, 120)); }
@@ -123,6 +151,7 @@ class Explore {
             // 0.13.1: a brake candidate's change, in order, the busy bytes masked
             if (sp && (BRAKE.test(sp.member) || BRAKE_NAME.test(sp.iface))) this.brake(k, sp, h, now);
             if (sp && (WIPER.test(sp.member) || WIPER_NAME.test(sp.iface))) this.brake(k, sp, h, now, this.wipers, WIPER_MAX);
+            if (sp && this.mode === 'steer') { if (NIGHT.test(sp.member)) this.brake(k, sp, h, now, this.nights, NIGHT_MAX); else this.brake(k, sp, h, now, this.steers, STEER_MAX); }
         }
     }
     /** The brake candidate's bytes with the busy ones (BUSY different values or more seen) as '..'; a change of the rest is kept. */
@@ -138,7 +167,7 @@ class Explore {
     }
     text() {
         const f = this.found; if (!f) return '## the catalog-wide explore (turn signal, parking, brake checks)\noff: run only when asked (helper 0.13.6; it loaded the car\'s SOME/IP while QR log collection was on)\n';
-        const out = ['## parking and turn signal interfaces in the car\'s catalog (0.11.3; 0.11.7 turn signals: ' + (f.catalog ? 'catalog read' : 'no catalog') + ', ' + f.total + ' interfaces, ' + f.list.length + ' matching)'];
+        const out = [(this.mode === 'steer' ? '## driving assistant and night interfaces in the car\'s catalog (0.14.15, the steering wheel warning check; 0.14.16 headlight / night: ' : '## parking and turn signal interfaces in the car\'s catalog (0.11.3; 0.11.7 turn signals: ') + (f.catalog ? 'catalog read' : 'no catalog') + ', ' + f.total + ' interfaces, ' + f.list.length + ' matching)'];
         f.list.forEach((x) => out.push(((this.subscribed || []).includes(x.name) ? '' : '(not subscribed) ') + x.name + '  ' + hex(x.sid) + '  v' + x.major + '  instances ' + x.instances.join(',') + '  offered ' + JSON.stringify(x.instances.reduce((o, n) => { const v = this.avail[hex(x.sid) + '/' + n]; if (v !== undefined) o[n] = v; return o; }, {})),
             '  ' + x.members.map((m) => m.kind[0] + ':' + m.name + (m.id !== null ? ' ' + hex(m.id) + '/' + m.group : ' ?')).join(', ')));
         out.push('', '## parking values that came (service event: count, last bytes; the different ones with how often)');
@@ -153,8 +182,12 @@ class Explore {
         Object.keys(this.bytes).sort().forEach((k) => out.push('  bytes ' + k + ': ' + this.bytes[k].pos.map((set) => { const v = Object.keys(set || {}); return v.length >= BUSY ? '..' : v.sort().join('/'); }).join(' ')));
         out.push('', '## wiper / rain changes in order (0.13.14: seconds from the first, member, bytes, ".." = a byte that changes all the time; in the rain: wipers off, auto, slow, fast, off again, each for 10 s)');
         if (this.wipers.length) this.wipers.forEach((c) => out.push(c)); else out.push('none yet');
+        if (this.mode === 'steer') { out.push('', '## steering wheel / ACC warning changes in order (0.14.15: seconds from the first, interface.member, bytes, ".." = a byte that changes all the time; with the steering assistant on, take the hands off until the wheel lights yellow, then red, take the wheel again; note the times)');
+            if (this.steers.length) this.steers.forEach((c) => out.push(c)); else out.push('none yet');
+            out.push('', '## headlight / night changes in order (0.14.16: seconds from the first, interface.member, bytes, ".." = a byte that changes all the time; headlights off, auto, on, into a tunnel and out, and from day into night; note the times)');
+            if (this.nights.length) this.nights.forEach((c) => out.push(c)); else out.push('none yet'); }
         out.push('', '## redline-someip (parking) lines'); this.lines.forEach((l) => out.push(l));
         return out.join('\n') + '\n';
     }
 }
-module.exports = { Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };
+module.exports = { NIGHT, STEER, STEER_NAME, Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };

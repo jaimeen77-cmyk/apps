@@ -1,4 +1,4 @@
-# HUD Redline 1.6.10 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.18 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.10** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.17**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.18** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -179,7 +179,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
 | HUD lamps | opens a screen | lane lines, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
-| Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning. [4-3](#4-3-alerts) |
+| Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -414,6 +414,7 @@ again only when a value changes, so they cost next to nothing.
 | [Danger alerts](#danger-alerts-taking-turns) | all off | tyre pressure, ice warning (cold tyres), rest alert, battery low; one place, taking turns |
 | [Engine warm-up](#engine-warm-up) | Off | a badge until the oil is warm, the red zone lower meanwhile |
 | [Door-open warning](#door-open-warning) | On | the car with what is open |
+| [Badge border and background](#badge-border-and-background) | Shown | whether the alert badges have their square border and background (1.6.11) |
 
 The badges (example values):
 
@@ -535,6 +536,22 @@ Basic → Alerts → **Door-open warning** (in HUD lamps before 1.6.8).
 
 ![Door open](../screenshots/cluster_redline/manual/hud-door-en.jpg)
 
+#### Badge border and background
+
+Since 1.6.11. Basic → Alerts → **Badge border and background**.
+
+![Badge border and background](../screenshots/cluster_redline/manual/t0-badgebox-en.jpg)
+
+| Row | Choices | What it does |
+|---|---|---|
+| Badge border and background | **Shown** (default) / None | With **None** the weather, danger alert (pressure, ice, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges are drawn without their square border and dark background: the icon and the words only. All change at once. |
+
+![With and without the box](../screenshots/cluster_redline/manual/hud-badgebox-en.jpg)
+
+- The screen's preview shows the weather, ice warning and camera badges as chosen.
+- The headway badge and the music line have no box and stay as they are.
+- Black is see-through on the HUD, so what changes is mostly the coloured border. A change draws the badges once again; no other cost.
+
 ### 4-4. Vehicle preset
 
 ![Vehicle preset](../screenshots/cluster_redline/manual/t0-vehicle-en.jpg)
@@ -594,6 +611,8 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | Warning recording | **road-alerts.log**, for tuning the cut-in and pedestrian warnings (off by default). While on, the last 25 s of the camera's objects and lines, the speed, the side distances, the traffic light and the ACC values are kept; a warning writes 5 s before it and 3 s after. No position. At most 3 MB (two parts of 1.5 MB). |
 | Save a miss | A warning that should have come and did not: writes **the last 20 s** at once. |
 | Delete logs | press again within 5 s to delete |
+| Probe log (steering wheel warning check) | Since 1.6.13 (helper 0.14.15): while it is on, each change of the driving assistant's values (HMIControlAD, FASuS's assistant displays, the driver model and others) goes into **probe.txt** under *steering wheel / ACC warning changes*, in order. A value check to find how the wheel's yellow and red warning come; nothing shows on the HUD. |
+| Probe log (headlight / night check) | Since 1.6.17 (helper 0.14.17): while it is on, each change of the low beam (Light.LowBeam), the light switch, the light sensor's brightness (StatusBrightnessEnvironment) and the map's day / night (dayNightMode) goes into **probe.txt** under *headlight / night changes*, in order. A value check to find which one says it is dark, for an automatic night colour; nothing shows on the HUD. Drive with the headlights off, auto and on, through a tunnel, and from day into night. |
 | Value checks | Taken off in 1.5.47: the Fuel economy gauge and the HUD rain badge read what they need on their own. |
 | Power-off log | Only in 1.5.110 (a check of the car's power-off). Taken off in 1.5.111; **Delete logs** deletes a power.log left over. |
 
@@ -651,7 +670,8 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 - The first two, **Jam top alert bar / Jam circle alert**, are this app's own designs; the rest are the Redline app layouts (17 on the HUD, 19 designs in all). Pictures: [12. All designs](#hud-19). Each tile says **Gauge support** or **Text only** at its top right.
 - **Pedal gauge** (1.5.44, HUD only): a BMW-style economy gauge showing how far the accelerator is pressed (0-100 %, orange over 75 %). When the car recuperates with the foot off, the right segment and the battery light cyan and `CHARGE` shows. The car sends no km/L, so the pedal stands in for it. Read by the lead-car helper (root). The gear on the left can be hidden in Position / size.
 - **Fuel economy gauge** (1.5.46, HUD only): like the car's own economy gauge. The bar shows the live km/L (0-60, ticks at 15 / 30 / 45), worked out from the injected fuel and the speed; the trip average is a white line across the bar with its Ø number next to it (the cluster's own average). The big number is the live km/L; 99.9 with the bar full while the fuel is cut (foot off) or the engine is off (auto start-stop too), -- standing with the engine running. The right segment lights while the car recuperates. The live km/L needs the lead-car helper (root); the average comes without it. The chosen readouts show under the scale (on the Pedal gauge too, from 1.5.46). From 1.5.98 the live km/L changes at most twice a second.
-- **Music** (1.5.53, HUD only): the song playing (USB, Bluetooth, Android Auto, CarPlay): its cover picture at the left, the title (a long one on two or three lines, smaller, 1.5.54), the artist and the source; the gear at the left. Where the source gives the song's length (USB and others), the time played, a line and the length are under it (1.5.55). A paused song's title is grey; with nothing playing it says *No music*. It needs the lead-car helper 0.13.23, which reads the car's media player as root and makes the cover small (Android Auto's PNG, USB's JPEG since 1.5.55). Without a cover, or one it cannot read, a note shows. A small version over any layout (cover, title, artist; a long title on two lines, 1.5.58): Basic → HUD features → **Music** (off / on, its place under HUD position / size → HUD features).
+- **Music** (1.5.53, HUD; the cluster too from 1.6.17): the song playing (USB, Bluetooth, Android Auto, CarPlay): its cover picture at the left, the title (a long one on two or three lines, smaller, 1.5.54), the artist and the source; the gear at the left. Where the source gives the song's length (USB and others), the time played, a line and the length are under it (1.5.55). A paused song's title is grey; with nothing playing it says *No music*. It needs the lead-car helper 0.13.23, which reads the car's media player as root and makes the cover small (Android Auto's PNG, USB's JPEG since 1.5.55). Without a cover, or one it cannot read, a note shows. A small version over any layout (cover, title, artist; a long title on two lines, 1.5.58): Basic → HUD features → **Music** (off / on, its place under HUD position / size → HUD features). If the music from the USB inside the centre box does not show, turn on **Centre-box USB** on the same screen (1.6.12, helper 0.14.14): the helper reads 3 more USB places (instances 3, 33 and 34), keeps only the one where a song comes and remembers it. About 20 MB while it looks, about 7 MB after; off gives it back at once.
+  - **Music on the cluster** (1.6.17): chosen for the cluster, the album cover fills the display, with no gear: the picture at the display's full height in the middle, both sides the same picture blurred and darkened. It is drawn again only when the picture changes; with no music the cluster's own screen shows. From helper 0.14.17 the picture comes at 192 x 192, sharper (the HUD's Music too). The title and artist stay at the top of the blurred side at the left (1.6.18), the cover not covered.
 - **Readouts only** (1.4.54): the chosen auxiliary items big, without the RPM picture: up to three in a row, four two by two; cold blue, hot red. The gear small; the RPM only as a thin bar from 1,500 rpm before the shift point (both can be hidden in Position / size). For example: oil, coolant and gearbox oil temperatures alone.
 - **One press selects** (1.5.19): a press on a layout selects it. The 1.5.2 try-out (a press showed it on the HUD / cluster, a second selected it) was taken out to make the app close less.
 - After a design you choose the **auxiliary information**: **Gauges** (up to 2) / **Text** (up to 4) / **No auxiliary information**. They are placed in the order you press them, and saved only with **OK**.
@@ -907,6 +927,9 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 - **All drive modes** (default) / **Except Sport** / **Stock display**: when the turn direction, distance, road name and lanes sent by T map, Kakao Navi, the stock navigation and others are drawn on the HUD. Stock display switches the app's guidance off.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
+- **Distance to destination** (1.6.15, Nav display setting tab → **Destination · rerouting**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
+- **Rerouting notice** (1.6.15, the same menu, on by default): when the distance to the destination grows by more than 300 m at once (a missed exit, a new route) or the car's own navigation recalculates, **Rerouting** shows in the arrow's place for 3 s, then the new arrow (the road name hidden meanwhile).
+- **Tunnel value check** (1.6.15): with the QR log collection's **Probe log** on, the navigation events the HUD does not draw (tunnels, toll gates, borders...) are written with their kind, distance and distance to the destination into probe.txt's *errors / warnings* (`nav event tunnel 300 m ...`), to see whether the phone's navigation sends tunnels before a tunnel sign is made.
 
 **Received turns** was taken out in 1.5.22.
 
@@ -1005,7 +1028,7 @@ Except the distance steps (on by default), each starts with today's look; change
 
 | Feature | Where | Looks |
 |---|---|---|
-| Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left) |
+| Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left; since 1.6.14 forks, triple forks, side branches and highway exits / entries glow only on the road to take, the road not taken a grey line, and the iPhone lane guidance's lit lanes white with the glow) |
 | Navigation distance steps | Navigation display → colours → Distance steps | **On** (the default: ten steps on the left of every arrow style, lit from the bottom within 600 m) / Off |
 | Parking radar | Parking radar screen → Nearest glow | Off / On (the nearest sector glows in its colour) |
 | Weather | Weather screen → Style · Temperature size | Box / **Text only** (white words; the temperature blue at 5 °C and under, red at 30 °C and over, white between; centred) · Same size / Larger |
