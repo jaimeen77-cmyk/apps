@@ -16,7 +16,9 @@ function decode(value){
   if(!directions.length&&!other.length&&info!=='BLOCKED')return null;
   return {directions,other,highlighted:l.isHighlighted===true&&info!=='BLOCKED',blocked:info==='BLOCKED'};
  });
- return lanes.every(Boolean)?{lanes}:null;
+ // (1.6.15) the row's distance to the destination: the car's, to the metre (nav-dest.js)
+ const toGo=typeof row.distanceToDestination==='number'&&isFinite(row.distanceToDestination)&&row.distanceToDestination>=0?row.distanceToDestination:null;
+ return lanes.every(Boolean)?(toGo===null?{lanes}:{lanes,toGo}):null;
 }
 class LaneGuidance{
  constructor(clock){this.clock=clock;this.sub=null;this.key=null;this.epoch=0;this.revision=0;this.pending=false;this.lastPoll=-Infinity;this.value=null;this.at=null;this.closed=false;this.confirmed=false;this.state='not_connected';this.available=false;}

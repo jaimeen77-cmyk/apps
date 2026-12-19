@@ -1,4 +1,4 @@
-# HUD Redline 1.6.14 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.15 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.15**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.14** at the top right means it is done.
+4. Open the app: **v1.6.15** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -925,6 +925,9 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 - **All drive modes** (default) / **Except Sport** / **Stock display**: when the turn direction, distance, road name and lanes sent by T map, Kakao Navi, the stock navigation and others are drawn on the HUD. Stock display switches the app's guidance off.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
+- **Distance to destination** (1.6.15, Nav display setting tab → **Destination · rerouting**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
+- **Rerouting notice** (1.6.15, the same menu, on by default): when the distance to the destination grows by more than 300 m at once (a missed exit, a new route) or the car's own navigation recalculates, **Rerouting** shows in the arrow's place for 3 s, then the new arrow (the road name hidden meanwhile).
+- **Tunnel value check** (1.6.15): with the QR log collection's **Probe log** on, the navigation events the HUD does not draw (tunnels, toll gates, borders...) are written with their kind, distance and distance to the destination into probe.txt's *errors / warnings* (`nav event tunnel 300 m ...`), to see whether the phone's navigation sends tunnels before a tunnel sign is made.
 
 **Received turns** was taken out in 1.5.22.
 

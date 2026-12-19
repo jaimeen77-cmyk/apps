@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.15 (distance to destination, rerouting, tunnel value check)
+
+- The user: the distance to the destination on the HUD, set in the NAV tab (Destination · rerouting) and moved like the other navigation
+  parts. A navigation part of its own (Dest, off by default, left of the lane guidance): a chequered flag and the
+  distance. CarPlay sends it with each lane group (the row's distanceToDestination, to the metre); otherwise the next
+  event's own distance to the destination plus the distance to it. The phone's travel time is always 0, so no arrival time.
+- Rerouting notice (on by default): when the distance to the destination grows by more than 300 m at once or BMW's own
+  guidance goes to calculating a route, "Rerouting" in the Direction part's place for 3 s (the road name hidden).
+- Tunnel value check: with the probe log on, the navigation events the HUD does not draw (a tunnel, a toll gate...) from
+  conclusiveDart and the route's event list go to the app's events log (probe.txt, errors / warnings) with their kind,
+  distance and distance to the destination, each once.
+- Test: `nav-dest.test.js`.
+
 ## HUD Redline 1.6.14 (Glow: the road to take)
 
 - The user: the Glow arrows did not show which road to leave by. Forks, triple forks and side branches were all drawn as

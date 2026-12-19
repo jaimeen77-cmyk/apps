@@ -124,7 +124,7 @@ function start(ctx) {
     const tripMeter=new (require('./trip-meter').TripMeter)();
     const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(client);let restNow=null,batteryNow=null;
     const accOverlay=new (require('./acc-overlay').AccOverlay)(client),gridOverlay=new (require('./grid-overlay').GridOverlay)(client),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(client);let accHudAt=-Infinity;let accLive=null;
-    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null,appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
+    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     // (1.4.45) and the parking radar's place while it shows (controller.pdcAvoid, set below each frame)
@@ -538,7 +538,16 @@ function start(ctx) {
             controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
             // (1.4.6) Next turn taken out (the phones never sent it): nothing under the HUD's arrow
             const thenTurn=null;
-            controller.navigation=Object.assign({},maneuverState,{visible:!!visible,maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn});
+            // (1.6.15, the user) the distance to the destination (Dest part) and "Rerouting" for 3 s when the route changes
+            const destGuide=hudKey&&commonManeuver.active?hudKey:null,destMiles=/\b(mi|yd|ft)$/.test(String(maneuverState.distanceText||''));
+            destTrack.update(at,destGuide,D_DEST.toGoOf(maneuverState.visible?maneuverState:null,laneData),maneuvers.state==='CALCULATING_ROUTE');
+            const destNow=destTrack.read(at,destGuide),reroute=!!(destNow.reroute&&config.navReroute!=='off'&&collection.parts.direction),destText=destGuide&&!config.hudDestHidden?D_DEST.text(destNow.m,destMiles):null;
+            controller.navigation=Object.assign({},maneuverState,{visible:!!(visible||reroute||destText&&maneuverState.visible),maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn,reroute,destText});
+            // (1.6.15, the user: does the phone send tunnels?) while the probe log is on, the route's events the HUD does not
+            // draw (a tunnel, a toll gate...) go to the app's events log (probe.txt, errors / warnings): kind, distance, to the destination
+            if(config.appEnabled&&config.probeLog==='on'&&ctx.dataDir){const odd=[].concat(maneuvers.odd?[maneuvers.odd]:[],routeKey&&routeEvents.odd||[]);
+                odd.forEach(o=>{const k=o.kind+'|'+(o.toGo===null||o.toGo===undefined?'':Math.round(o.toGo/100));if(oddSeen.has(k))return;oddSeen.add(k);if(oddSeen.size>200)oddSeen.clear();
+                    try{require('./app-log').note(ctx.dataDir,'nav event '+o.kind+' '+(o.dist||'-')+' (to destination '+(o.toGo===null||o.toGo===undefined?'-':Math.round(o.toGo)+' m')+') provider '+(commonManeuver.provider||'-'));}catch(e){}});}
             // (1.5.90, the user: the distance lags) when the distance shown last changed, for ar.log
             {const nv=controller.navigation,k=nv.visible&&nv.distanceText?(nv.provider||'')+'|'+nv.distanceText:null;if(k!==arDistKey){arDistKey=k;arDistAt=k?at:null;}}
             // No decoded arrow means non-contending RPM, not disabled HUD.
