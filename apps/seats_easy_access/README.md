@@ -1,4 +1,4 @@
-# Seats Easy Access 0.13.0
+# Seats Easy Access 0.13.1
 
 [한국어](README.ko.md)
 
@@ -41,7 +41,7 @@ So the memory is now called before the ignition: the app cannot read the doors a
 Comfort's log says "driver door open/closed" as it happens; the Seats helper 0.3.0 reads it for the app. The driver door
 closed the second time since the car off (the first is getting out), and not opened with the car's "standby, nobody in
 the car" (getting out): the driver's choice is called 1.5 s later. The door opened during it: stopped (Comfort's stop),
-and the power-on move runs as before. Called before: nothing more at the power-on (Comfort's way back still stopped).
+and the power-on move runs as before. Called before: at the power-on the driver is read again after 8 s; the same driver: left there ('시동 전 도착'); another driver (another key; the car's profile can change only about a second before the power-on): that driver's choice. Comfort's way back still stopped; from 0.13.1 one stop, another only when Comfort still runs it 3 s later.
 No helper, the head unit started after the door shut, or only one door shut since the car off (a driver change): the
 power-on move as before. Limit: only the door is seen, so taking something out of the car and shutting the door can
 move the empty seat (about 14 of 183 power-ons in the past logs); the next entry then finds M1/M2, not the exit position.

@@ -17,7 +17,7 @@ class FakeComfort extends EventEmitter {
 const M1 = { SLV: 33150, SHV: 32400, LNV: 32300 }, EXIT = { SLV: 33067, SHV: 32293, LNV: 32388 };
 function setup(o) {
     const st = { m1OffSeen: false }, settings = { get: (k) => st[k], set: (k, v) => { st[k] = v; } };
-    const drivers = { armed: () => true, pick: () => (o && o.pick !== undefined ? o.pick : { slot: 0, name: 'A' }), leftAt: () => EXIT };
+    const drivers = { armed: () => true, pick: () => (o && o.pickFn ? o.pickFn() : o && o.pick !== undefined ? o.pick : { slot: 0, name: 'A', id: 'a' }), leftAt: () => EXIT };
     const c = new FakeComfort({ carOn: true, parked: true, busy: false, job: null, jobSeat: null, mem: [M1, null], pos: Object.assign({}, M1) });
     const m = new IgnitionMove(c, settings, drivers, { now });
     t = 0; c.push({}); t = 1000; c.push({ carOn: false, pos: Object.assign({}, EXIT) });   // power-off, at the exit position
@@ -38,11 +38,35 @@ const door = (driver, at, closes, x) => doorOf(Object.assign({ driver, at, off: 
     assert.strictEqual(m.status, 'sent'); assert.strictEqual(m.note, '시동 전'); assert.strictEqual(m.earlyRan, true);
     c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 312000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
     assert.strictEqual(m.status, 'arrived'); assert(/^시동 전, /.test(m.note), m.note);
-    // the power-on: nothing more; Comfort's way back still stopped, then the memory found there
-    t = 330000; c.push({ carOn: true }); assert.strictEqual(m.pending, null, 'no recall at the power-on'); assert.strictEqual(st.m1OffSeen, false);
-    t = 332000; c.push({ busy: true, job: 'back', jobSeat: 'driver' }); assert.deepStrictEqual(c.sent[1], { op: 'stop' }, 'the way back stopped');
-    t = 333000; c.push({ busy: false, job: null }); t = 337000; c.push({}); await m.tick();
-    assert.strictEqual(c.sent.length, 2, 'already there: nothing sent'); assert.strictEqual(m.status, 'already', 'not "moved": the early move moved it');
+    // the power-on: Comfort's way back stopped once (0.13.1: not again while Comfort still says 'back', as on the car at
+    // 18:13: three stops in 1.1 s), then the same driver read again: nothing more ('시동 전 도착')
+    t = 330000; c.push({ carOn: true, busy: true, job: 'back', jobSeat: 'driver' }); assert.strictEqual(st.m1OffSeen, false);
+    assert.deepStrictEqual(c.sent[1], { op: 'stop' }, 'the way back stopped'); await new Promise((r) => setImmediate(r));
+    t = 330100; c.push({}); t = 331100; c.push({}); t = 332000; c.push({});
+    assert.strictEqual(c.sent.length, 2, 'one stop while Comfort finishes it');
+    t = 332100; c.push({ busy: false, job: null }); t = 337000; c.push({}); await m.tick(); assert.strictEqual(c.sent.length, 2, 'not before 8 s');
+    t = 338500; c.push({}); await m.tick();
+    assert.strictEqual(c.sent.length, 2, 'the same driver: nothing sent'); assert.strictEqual(m.status, 'already'); assert.strictEqual(m.note, '시동 전 도착');
+    // a way back that goes on 3 s after the stop: stopped again (at most 3)
+    ({ c, m } = setup());
+    t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick(); c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 305000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
+    t = 330000; c.push({ carOn: true, busy: true, job: 'back', jobSeat: 'driver' }); await new Promise((r) => setImmediate(r));
+    t = 333100; c.push({}); assert.deepStrictEqual(c.sent.slice(1), [{ op: 'stop' }, { op: 'stop' }], 'again after 3 s');
+    // another driver gets in (another key): the profile at the door still the last one (A), at the power-on B: B's choice
+    let who = { slot: 0, name: 'A', id: 'a' };
+    ({ c, m } = setup({ pickFn: () => who }));
+    t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick(); assert.strictEqual(m.earlyId, 'a');
+    c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 305000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
+    who = { slot: 1, name: 'B', id: 'b' }; c.state.mem = [M1, { SLV: 32700, SHV: 32350, LNV: 32350 }];
+    t = 330000; c.push({ carOn: true }); t = 338000; c.push({}); t = 338100; await m.tick();
+    assert.deepStrictEqual(c.sent[1], { op: 'memory', seat: 'driver', slot: 1, save: false }, 'B: M2'); assert.strictEqual(m.who, 'B');
+    // B chose none: left where A's memory put it
+    who = { slot: 0, name: 'A', id: 'a' };
+    ({ c, m } = setup({ pickFn: () => who }));
+    t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick();
+    c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 305000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
+    who = null; t = 330000; c.push({ carOn: true }); t = 338100; c.push({}); await m.tick();
+    assert.strictEqual(m.status, 'skipped'); assert.strictEqual(c.sent.length, 1);
     // the door opened during the early move: Comfort stopped, cancelled
     ({ c, m } = setup());
     t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick(); assert.strictEqual(c.sent.length, 1);
@@ -82,5 +106,5 @@ const door = (driver, at, closes, x) => doorOf(Object.assign({ driver, at, off: 
     t = 311100; c.push({}); await m.tick(); assert.strictEqual(c.sent.length, 2); assert.strictEqual(m.note, '시동 전, 한 번 더');
     // doorOf: only numbers
     assert.deepStrictEqual(doorOf({ driver: 'closed', at: 'x', off: -1, on: 5, closes: '2', opened: null }), { driver: 'closed', at: 0, off: 0, on: 5, closes: 2, opened: 0, standby: 0 });
-    console.log('PASS: Seats 0.13.0: the memory before the power-on, from the driver door in Comfort\'s log (second close since the car off, not getting out, fresh), stopped when the door opens, nothing more at the power-on; else the power-on move as before');
+    console.log('PASS: Seats 0.13.0-0.13.1: the memory before the power-on, from the driver door in Comfort\'s log (second close since the car off, not getting out, fresh), stopped when the door opens; at the power-on one stop per 3 s of Comfort\'s way back, the same driver left there, another driver\'s own choice; else the power-on move as before');
 })().catch((e) => { console.error(e); process.exit(1); });

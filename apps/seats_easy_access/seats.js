@@ -58,6 +58,8 @@ class Seats extends EventEmitter {
         // 0.13.0: the driver door (Comfort's log, through the Seats helper 0.3.0) for the move before the power-on
         this.helper.on('door', (d) => {
             this.log.write('door', d);
+            // 0.13.1: the profile read at each door line, so seats.log shows when another key's profile comes
+            if (!this.closed) this.drivers.refresh(true).then(() => this.logStatus(), () => {});
             this.move.door(d);
             this.logStatus();
             if (this.move.active() && !this.polling && !this.closed) { clearTimeout(this.timer); this.poll(); }

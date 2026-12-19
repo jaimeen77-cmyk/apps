@@ -82,7 +82,7 @@ class Drivers {
     pick() {
         if (!this.stable()) return 'wait';
         const c = this.choice();
-        return c === 'm1' ? { slot: 0, name: this.name() } : c === 'm2' ? { slot: 1, name: this.name() } : null;
+        return c === 'm1' ? { slot: 0, name: this.name(), id: this.id } : c === 'm2' ? { slot: 1, name: this.name(), id: this.id } : null;
     }
     list() { return this.data.order.slice(-3).reverse().map((id) => ({ id, name: this.name(id), choice: this.choice(id), current: id === this.id })); }
     save() {
