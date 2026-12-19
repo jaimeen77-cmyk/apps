@@ -14,6 +14,15 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 
+## Seats Easy Access 0.18.0 (one App switch)
+
+- The user: remove the Occupancy check and Get logs; the right side only switches the app on and off.
+- Top buttons Get logs and Occupancy check removed, and the app's Seats helper client (`helper.js`); the helper is no
+  longer used (it can be uninstalled). seats.log is still written.
+- The right panel's switches (ignition off: exit position, door shut: move before ignition) became one **App** On/Off
+  (`drivers.json` `appOn`, On at first). Off: the ignition-off exit move, the door-shut move and the ignition move
+  are all off, and a move running is cancelled; saving still works.
+
 ## Seats Easy Access 0.17.0 (as at first: the door shut, forward; ignition off, back)
 
 - The user's eighth logs (20:27-20:36, Occupancy check): with the car off, `BeltContactSeatOccupancy` 0x3530 is offered
