@@ -39,7 +39,7 @@ async function scenario(live, version, backend, withProgram, stopEarly, target, 
         if (name === './outputs') return { Outputs };
         if (name === './draw') return painter;
         if (name === './hud-compose') return Object.assign({}, painter, { W: 800, H: 353 });
-        if(['./lane-guidance','./native-navigation','./projection-config','./hud-guidance','./route-events','./aux-info','./display-config'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
+        if(['./nav-dest','./nav-glow','./lane-guidance','./native-navigation','./projection-config','./hud-guidance','./route-events','./aux-info','./display-config'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
         if (name === './policy') return require('../../apps/cluster_redline/policy');
         if (name === './renderer') return require('../../apps/cluster_redline/renderer');
         if (name === './guidance') return require('../../apps/cluster_redline/guidance');

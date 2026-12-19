@@ -67,7 +67,17 @@ function decodeDart(value) {
     // slight-turn arrow, losing the information needed for a highway diagram.
     if(branchType)decoded.branchType=branchType;
     const description=descriptionText(item.description);if(description)decoded.description=description;
+    // (1.6.15) the event's own distance to the destination (metres): with the distance to it, the car's (nav-dest.js)
+    if(typeof item.distanceToDestination==='number'&&isFinite(item.distanceToDestination)&&item.distanceToDestination>=0)decoded.toGo=item.distanceToDestination;
     return decoded;
+}
+// (1.6.15, the probe log: does the phone send tunnels?) an event kind the HUD does not draw (a tunnel, a toll gate, a
+// border, a speed camera...): its kind, distance and distance to the destination, for the app's events log
+function oddEvent(e) {
+    if(!object(e))return null;const keys=Object.keys(e).filter(k=>e[k]!==undefined&&e[k]!==null);if(keys.length!==1||SUPPORTED.indexOf(keys[0])>=0||keys[0]==='passiveManeuver')return null;
+    const b=e[keys[0]];if(!object(b))return {kind:keys[0].slice(0,40)};
+    const dtd=typeof b.distanceToDestination==='number'&&isFinite(b.distanceToDestination)?b.distanceToDestination:null;
+    return {kind:keys[0].slice(0,40),dist:distanceText(b.formattedDistance),toGo:dtd};
 }
 function dartFailure(value) {
     if(!object(value))return 'payload_missing';
@@ -174,6 +184,7 @@ class NativeNavigation {
             this.inputSummary=ctx.active?summarize(value):null;this.inputAt=this.inputSummary?now:null;
             this.dart=ctx.active?decoded:null;this.dartAt=this.dart?now:null;
             this.dartDetail=this.dart?'decoded':decoded?ctx.reason:dartFailure(value);
+            this.odd=union?oddEvent(union):null;
         }
     }
     read(now,available) {
@@ -188,4 +199,4 @@ class NativeNavigation {
         return {visible:false,reason:'navigation_maneuver_unknown',provider:this.provider,maneuver:null,distanceText:null,exitNumber:null,detail:this.dartDetail,kind:this.dartKind,active:true,known:true,needsStock:true,input};
     }
 }
-module.exports={descriptionText,NativeNavigation,decodeDart,distanceText,TTL_MS,DIRECTIONS,PROVIDERS};
+module.exports={descriptionText,NativeNavigation,decodeDart,oddEvent,distanceText,TTL_MS,DIRECTIONS,PROVIDERS};

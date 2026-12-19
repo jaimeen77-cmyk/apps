@@ -52,12 +52,16 @@ function draw(state) {
         // Painters with drawSized() paint at the final HUD size (1:1 copy, no resampling).
         const paintNav=(id,base,value)=>{const r=D.navRect(state.config,id);if(under(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=base.drawSized?{W:iw,H:ih,draw:v=>base.drawSized(v,iw,ih),into:base.intoSized?(c,v)=>{if(!base.intoSized(c,v,iw,ih))c.blit(base.drawSized(v,iw,ih),0,0);}:undefined}:base;   // (1.5.64) intoSized: no canvas made   // (1.4.15: drawn at iw x ih, stretched to r)
            if(cache){const key=require('./render-state').navKey(state,id);if(key)cache.navigation(id,key,painter,value,r);}else blitScaled(cv,painter.draw(value),r);};
-        if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle,steps:state.config.navSteps!=='off'}));
+        // (1.6.15) the route changed: "Rerouting" in the Direction part's place for 3 s
+        const dest=require('./nav-dest');
+        if(state.navigation.reroute&&!state.config.hudNavHidden)paintNav('Direction',dest.reroute,{color:D.NAV_COLORS[state.config.navColor]||'#37c6ff',textColor:D.NAV_COLORS[state.config.navTextColor]||'#f4f7fb',label:require('./strings').tr('Rerouting')});
+        else if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle,steps:state.config.navSteps!=='off'}));
         // (1.4.6) Next turn taken out: not painted
         if(!state.config.hudLanesHidden&&state.navigation.lanes&&state.navigation.lanes.visible){
             paintNav('Lanes',lanes,Object.assign({},state.navigation.lanes,{color:state.config.navColor,arrowStyle:state.config.navArrowStyle}));
         }
-        if(hasTurn&&!state.config.hudTextHidden)paintNav('Text',text,Object.assign({},state.navigation,{textColor:state.config.navTextColor}));
+        if(!state.config.hudDestHidden&&state.navigation.destText)paintNav('Dest',dest,{destText:state.navigation.destText,textColor:D.NAV_COLORS[state.config.navTextColor]||'#f4f7fb'});
+        if(hasTurn&&!state.navigation.reroute&&!state.config.hudTextHidden)paintNav('Text',text,Object.assign({},state.navigation,{textColor:state.config.navTextColor}));
     }
     // Turn signals, when the Redline HUD is on screen (turnInLayer; otherwise turn-overlay.js shows them): only the
     // lit side is in the scene, so a flash uploads just its own small rectangle.

@@ -1,5 +1,5 @@
 'use strict';
-const {decodeDart}=require('./native-navigation');
+const {decodeDart,oddEvent}=require('./native-navigation');
 const {INTERFACE,INSTANCE,METHODS,queryParams}=require('./route-events-config');
 function decodeReply(reply) {
     if(!reply||(reply.GuidanceEventListError!==0&&reply.GuidanceEventListError!=='NO_ERROR'))return {state:'query_rejected',value:null};
@@ -13,7 +13,9 @@ function decodeReply(reply) {
     // The viewport begins at the current car position. Never skip an unknown
     // first event to display a later turn as if it were the upcoming one.
     const value=decodeDart({maneuver:events[0]});
-    return {state:value?'maneuver_ready':'first_event_unreadable',value,then:value?nextTurn(events[0],events[1]):null};
+    // (1.6.15) the events in view the HUD does not draw (a tunnel...), for the probe log
+    const odd=views[0].eventsInView.map(oddEvent).filter(Boolean).slice(0,4);
+    return {state:value?'maneuver_ready':'first_event_unreadable',value,then:value?nextTurn(events[0],events[1]):null,odd};
 }
 // The turn after the next one (1.3.35, HUD only): the list's second event, shown under the first when it follows
 // within THEN_M, so both can be prepared for (the lane to pick, as a "then" on BMW's own HUD). Written for this app;
@@ -61,7 +63,7 @@ class RouteEvents {
             if(this.onReply)try{this.onReply(reply);}catch(e){}
             const decoded=decodeReply(reply);
             this.value=decoded.value?Object.assign({source:'route_event_list'},decoded.value):null;
-            this.first=decoded.value||null;this.then=decoded.then||null;
+            this.first=decoded.value||null;this.then=decoded.then||null;this.odd=decoded.odd||null;
             this.at=this.value?this.clock():null;this.state=decoded.state;this.lastError=null;
         },e=>{
             if(!current())return;

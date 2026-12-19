@@ -17,9 +17,13 @@ const LEGACY_PARTS=['Aux'];
 // outside app.json, so the Store's settings templates stay valid.
 const RL_PARTS=['RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];
 const NAV_PARTS=[{key:'Direction',label:'Direction',prefix:'hudNav',scale:'navUniformScale',w:240,h:112},{key:'Text',label:'Text',prefix:'hudText',scale:'hudTextScale',w:240,h:48},{key:'Lanes',label:'Lane guidance',prefix:'hudLanes',scale:'hudLanesScale',w:240,h:72},
+ // (1.6.15, the user) the distance to the destination (nav-dest.js): off until switched on in Navigation display
+ {key:'Dest',label:'Distance to destination',prefix:'hudDest',scale:'hudDestScale',w:160,h:40},
 ];   // (1.4.6) Next turn (1.3.43) taken out: the phones never sent the turn after the next one
 const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:180,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
 NAV_PARTS.forEach(p=>{defaults[p.prefix+'Hidden']=false;});
+// (1.6.15) the distance to the destination left of the lanes, off by default; the reroute notice on
+Object.assign(defaults,{hudDestHidden:true,hudDestOffsetX:62,hudDestOffsetY:126,hudDestScale:70,navReroute:'on'});
 // Navigation colours: the arrow (navColor, also the recommended lanes) and the text (navTextColor: distance, road and
 // exit names). navTextColor is kept outside app.json, like the turn signal colour.
 const NAV_COLORS={orange:'#ff9a1f',green:'#3ddc6a',blue:'#37c6ff',white:'#f4f7fb',lime:'#b4ff2a'};   // lime: neon (1.3.86)
@@ -194,8 +198,9 @@ function normalize(raw,out){
   const hv=raw[k+'HeightScale'];out[k+'HeightScale']=typeof hv==='number'&&isFinite(hv)?Math.max(20,Math.min(200,Math.round(hv/5)*5)):out[k+'WidthScale'];}));
  // (1.4.15) the HUD features' width / height stretch
  STRETCH.forEach(p=>['ScaleX','ScaleY'].forEach(x=>{const v=raw[p+x];out[p+x]=typeof v==='number'&&isFinite(v)?Math.max(STRETCH_LO,Math.min(STRETCH_HI,Math.round(v/5)*5)):100;}));
- ['hudText','hudLanes','hudThen'].forEach(prefix=>['OffsetX','OffsetY','Scale'].forEach(s=>{const k=prefix+s,v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=s==='Scale'?Math.max(20,Math.min(200,Math.round(v/5)*5)):Math.max(-1000,Math.min(1000,Math.round(v)));}));
- NAV_PARTS.forEach(p=>{out[p.prefix+'Hidden']=raw[p.prefix+'Hidden']===true;});
+ ['hudText','hudLanes','hudThen','hudDest'].forEach(prefix=>['OffsetX','OffsetY','Scale'].forEach(s=>{const k=prefix+s,v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=s==='Scale'?Math.max(20,Math.min(200,Math.round(v/5)*5)):Math.max(-1000,Math.min(1000,Math.round(v)));}));
+ NAV_PARTS.forEach(p=>{out[p.prefix+'Hidden']=p.key==='Dest'?raw[p.prefix+'Hidden']!==false:raw[p.prefix+'Hidden']===true;});
+ out.navReroute=raw.navReroute==='off'?'off':'on';
  if(typeof raw.hudAuxTextOffsetY==='number'&&isFinite(raw.hudAuxTextOffsetY))out.hudAuxTextOffsetY=Math.max(-1000,Math.min(1000,raw.hudAuxTextOffsetY));
  if(raw.navUniformScale!==undefined||raw.displaySettingsRevision>=2){const n=typeof raw.navUniformScale==='number'&&isFinite(raw.navUniformScale)?raw.navUniformScale:out.hudNavWidthScale;out.hudNavWidthScale=out.hudNavHeightScale=Math.max(20,Math.min(200,n));}
  out.navUniformScale=out.hudNavWidthScale;
@@ -301,7 +306,7 @@ function bcModeNow(cfg,mode,name){return modeEntry(cfg,dispOf(name||'Cluster'),m
 // navigation parts (arrow, text, then, lanes) keep their own place whatever the design, drive mode or BC page: a screen
 // or a BC page's layout never carries them (a BC page in BC mode moved the lane picture for good: the user, 1.3.102)
 // (1.5.14, the user's bug: the weather followed BC mode) the weather too: every HUD feature (test: bc-feature-places)
-const LAMP_KEY=/^(hud|cluster)(Headway|LaneLines|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch|Light|Acc|Pdc|Weather|Warm|Tpms|Ice|Danger|Music|ArNav|ArPlace)(?![a-z])/;
+const LAMP_KEY=/^(hud|cluster)(Headway|LaneLines|Lanes|Turn|Door|CarAlert|Nav|Text|Then|Launch|Light|Acc|Pdc|Weather|Warm|Tpms|Ice|Danger|Music|ArNav|ArPlace|Dest)(?![a-z])/;
 const designKey=(k)=>!LAMP_KEY.test(k);
 function screenValues(screen,d){if(!screen)return null;const v={};v[d+'Design']=screen.design;if(screen.aux!==undefined)v[d+'AuxConfig']=screen.aux;if(screen.alert!==undefined)v[d+'AlertStyle']=screen.alert;
  Object.keys(screen.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k))v[k]=screen.layout[k];});return v;}
@@ -355,7 +360,7 @@ function onHud(r){if(FREE)return r;const V=HUD_VIEW,w=Math.min(V.w,r.w),h=Math.m
 // (1.4.15, the user: Whole size / Width / Height for the HUD features too) a feature's width and height each stretched
 // round its middle (<prefix>ScaleX / ScaleY, %); it is still drawn at its whole-size shape (iw x ih) and its layer stretches
 // that picture to w x h on the HUD
-const STRETCH=['hudTurn','hudTurnBlind','hudDoor','hudHeadway','hudLaneLines','hudLight','hudWeather','hudWarm','hudTpms','hudIce','hudDanger','hudMusic','hudArNav','hudPdc','hudLaunch','hudAcc','hudNav','hudText','hudLanes','hudCarAlert'],STRETCH_LO=70,STRETCH_HI=145;
+const STRETCH=['hudTurn','hudTurnBlind','hudDoor','hudHeadway','hudLaneLines','hudLight','hudWeather','hudWarm','hudTpms','hudIce','hudDanger','hudMusic','hudArNav','hudPdc','hudLaunch','hudAcc','hudNav','hudText','hudLanes','hudCarAlert','hudDest'],STRETCH_LO=70,STRETCH_HI=145;
 STRETCH.forEach(p=>{defaults[p+'ScaleX']=100;defaults[p+'ScaleY']=100;});
 function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[prefix+'ScaleY']||100)/100,W=Math.max(1,Math.round(r.w*sx)),H=Math.max(1,Math.round(r.h*sy));
  const out=onHud({x:Math.round(r.x-(W-r.w)/2),y:Math.round(r.y-(H-r.h)/2),w:W,h:H});
@@ -364,7 +369,7 @@ function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[pr
 // (1.4.3) where the navigation parts are measured from, moved into the windscreen's view (HUD_VIEW) with their stored
 // offsets kept (the app's schema has their defaults): 25 px up, the direction and lanes 13 px left (off the right edge), the
 // road name 8 px right (off the right turn signal)
-const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Text:[8,-25],CarAlert:[50,-25]};
+const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Dest:[-13,-25],Text:[8,-25],CarAlert:[50,-25]};
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}

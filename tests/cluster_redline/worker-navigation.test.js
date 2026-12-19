@@ -56,6 +56,7 @@ function harness(options) {
         if(name === './projection-config')return {PROJECTED};
         if(name === './hud-guidance')return require('../../apps/cluster_redline/hud-guidance');
         if(name === './route-events')return require('../../apps/cluster_redline/route-events');
+        if(name === './nav-dest' || name === './nav-glow')return require('../../apps/cluster_redline/'+name.slice(2));
         if(name === './lane-guidance')return require('../../apps/cluster_redline/lane-guidance');
         if (name === './gear') return require('../../apps/cluster_redline/gear');
         if (name === './renderer') return { inspect: () => ({ compatible: true, version: '0.4.0', hudGuidanceSafe: true }) };
