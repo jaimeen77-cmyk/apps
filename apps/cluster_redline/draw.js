@@ -36,7 +36,9 @@ function drawRedline(state,target){
 }
 // (1.6.17, the user) the cluster's Music layout: the album cover filling the display (cover-fill.js), kept until the picture changes
 let fill={key:null,cv:null};
-function drawFill(state){const m=(state.aux||{}).music||null,F=require('./cover-fill'),k=F.key(m);if(fill.cv&&fill.key===k)return fill.cv;fill={key:k,cv:F.draw(m,W,H)};return fill.cv;}
+// (1.6.20) the readouts over the kept cover picture: a new number copies the picture and writes the numbers again
+function drawFill(state){const m=(state.aux||{}).music||null,F=require('./cover-fill'),k=F.key(m);if(!fill.cv||fill.key!==k)fill={key:k,cv:F.draw(m,W,H),rk:null,out:fill.out};
+ const r=F.reads(state);if(!r.length)return fill.cv;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.cv,r,fill.out);fill.rk=rk;}return fill.out;}
 function draw(state,target) {
     if(!target&&state.config.clusterDesign==='rl-music'&&!state.config.clusterRpmGaugeHidden)return drawFill(state);
     if(RL.active(state.config,'cluster'))return drawRedline(state,target);
