@@ -45,6 +45,9 @@ function stateOf(m) {
         exitSaved: !!(seats.exit && seats.exit.driver),
         // 0.12.1: the exit position's counters, when Comfort's status gives them (else null: the exit move is not checked)
         exit: one(seats.exit && seats.exit.driver),
+        // 0.12.2 (value check, seats.log): what Comfort's status gives for the driver's exit position (0.12.1's check never
+        // ran on the car: no counters there), cut short
+        exitRaw: seats.exit ? JSON.stringify(seats.exit.driver === undefined ? null : seats.exit.driver).slice(0, 160) : null,
         busy: !!(seats.moving || seats.job),
         // 0.12.0 (seats.log): which seat and axis Comfort is moving
         moving: seats.moving && typeof seats.moving === 'object' ? String(seats.moving.seat) + ' ' + String(seats.moving.axis) : null,

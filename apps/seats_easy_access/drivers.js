@@ -35,7 +35,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorOff: false, leftAt: null };
+        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorOff: false, leftAt: null, exitAt: null };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -45,7 +45,7 @@ class Drivers {
                 });
                 this.data.order = (Array.isArray(d.order) ? d.order : []).filter((id) => this.data.drivers[id]);
                 this.data.migrated = d.migrated === true;
-                this.data.offExit = d.offExit !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt);
+                this.data.offExit = d.offExit !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt);
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -61,6 +61,9 @@ class Drivers {
     markDoorOff() { this.data.doorOff = true; this.save(); }
     leftAt() { return this.data.leftAt; }
     setLeftAt(pos) { this.data.leftAt = counts(pos); this.save(); }
+    /** 0.12.2: the driver seat's counters when the exit position was saved from this app (Comfort's status does not give them) */
+    exitAt() { return this.data.exitAt; }
+    setExitAt(pos) { this.data.exitAt = counts(pos); this.save(); }
     known() { return !!this.id && this.now() - this.seenAt <= FRESH_MS; }
     stable() { return this.known() && this.now() - this.since >= STABLE_MS; }
     name(id) { const e = this.data.drivers[id || this.id]; return (e && e.name) || ''; }

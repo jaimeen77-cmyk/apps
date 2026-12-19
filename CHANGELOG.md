@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.12.2 (the exit check: the counters kept at the save)
+
+- The user's second seats.log and comfort.log (2026-12-19, 16:24-16:33, with 0.12.1): the one more recall now waits
+  (sent 6 s after Comfort was done), but the exit check never ran: Comfort's status gives no counters for the exit
+  position, and an exit move again ended 69 counts off on the backrest (LNV 32457 for 32388) with nothing sent after it.
+- Now the app keeps the driver seat's counters when the exit position is saved from it (drivers.json `exitAt`) and
+  checks the exit move against them (Comfort's own counters first, should its status ever give them). An exit position
+  saved before 0.12.2 shows as "saved (save again)": saved once more, the check starts.
+- seats.log: what Comfort's status gives for the exit position (`exitRaw`, cut short), and `exitAt` at a save.
+- 시트 0.12.2: 하차 위치를 앱에서 저장할 때 그 자리 숫자를 앱이 기억하고, 하차 이동이 끝나면 그 숫자와 비교해 맞춥니다(Comfort 상태에는 하차 위치 숫자가 없었음). 0.12.2 전에 저장한 하차 위치는 '저장됨(다시 저장)'으로 보이며, 한 번 다시 저장하면 확인이 시작됩니다.
+- Tests: seats-recheck (the kept counters), seats-app (exitAt at the save).
+
 ## Seats Easy Access 0.12.1 · HUD Redline 1.6.24 (seat moves: checked, and the gateway left to Comfort)
 
 - The user's seats.log and comfort.log (2026-12-19) showed the back-and-forth inside Comfort's own moves: while the

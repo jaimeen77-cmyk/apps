@@ -30,7 +30,7 @@ class SeatLog {
     /** a Comfort status (comfort.js stateOf): its changes */
     state(s) {
         if (!s) return;
-        const keep = { carOn: s.carOn, parked: s.parked, easyExit: s.easyExit, job: s.job, jobSeat: s.jobSeat, moving: s.moving || null, exitSaved: s.exitSaved };
+        const keep = { carOn: s.carOn, parked: s.parked, easyExit: s.easyExit, job: s.job, jobSeat: s.jobSeat, moving: s.moving || null, exitSaved: s.exitSaved, exitRaw: s.exitRaw || null };
         const changed = {};
         Object.keys(keep).forEach((k) => { if (this.last[k] !== keep[k]) changed[k] = keep[k]; });
         if (Object.keys(changed).length) { Object.assign(this.last, keep); this.write('state', changed); }

@@ -41,8 +41,8 @@ const server = net.createServer((c) => {
         while ((i = buf.indexOf('\n')) >= 0) {
             const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1);
             if (m.op !== 'get') sent.push(m);
-            if (m.op === 'exit' && m.save) car.exit = true;
-            else if (m.op === 'exit') { car.job = 'exit'; car.jobSeat = 'driver'; setTimeout(() => { car.job = null; }, 300); }
+            if (m.op === 'exit' && m.save) { car.exit = true; car.exitPos = Object.assign({}, car.pos); }
+            else if (m.op === 'exit') { car.job = 'exit'; car.jobSeat = 'driver'; setTimeout(() => { car.job = null; if (car.exitPos) car.pos = Object.assign({}, car.exitPos); }, 300); }
             if (m.op === 'set') car.easyExit = m.settings.easyExit;
             if (m.op === 'stop') { car.job = null; car.jobSeat = null; }
             if (m.op === 'memory' && m.save) car.mem[m.slot] = Object.assign({}, car.pos);
@@ -87,7 +87,12 @@ server.listen(SOCK, async () => {
         await until(() => car.easyExit === false, 3000, 'door-open Easy Access off');
         assert.deepStrictEqual(sent.splice(0), [{ op: 'set', settings: { easyExit: false } }]);
         // the saves: exit, M1, M2 (Comfort's own memories)
+        assert.strictEqual(bg.seats.status().exitKnown, false, 'nothing kept yet');
+        const atSave = Object.assign({}, car.pos);
         await tap('save-exit'); await saved('하차 위치를');
+        // 0.12.2: the counters at the save kept (Comfort's status gives none), so the exit move can be checked
+        assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).exitAt, atSave, 'exitAt kept');
+        assert.strictEqual(bg.seats.status().exitKnown, true);
         car.pos = { SLV: 3000, SHV: 520 }; await tap('save-m1'); await saved('M1을');
         car.pos = { SLV: 2000, SHV: 480 }; await tap('save-m2'); await saved('M2를');
         assert.deepStrictEqual(ops(0), ['exit+', 'memory0+', 'memory1+'], 'no Easy Access set with the exit save');
@@ -206,7 +211,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.12.1: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone)');
+        console.log('PASS: Seats 0.12.2: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

@@ -14,7 +14,7 @@ const EN = {
     '시트 Easy Access': 'Seats Easy Access', '하차 위치 저장': 'Save exit position', 'M1 저장': 'Save M1', 'M2 저장': 'Save M2',
     '운전자': 'Driver', '이 운전자가 시동을 켜면': 'This driver, ignition on', 'M1으로': 'to M1', 'M2로': 'to M2', '안 함': 'none',
     '알 수 없음 (BMW 프로필 없음 · 게스트)': 'unknown (no BMW profile, guest)', '프로필 읽는 중': 'reading the profile', '이름 없는 프로필': 'profile without a name', '지금': 'now',
-    '켜짐': 'On', '꺼짐': 'Off', '저장됨': 'saved', '없음': 'none', '연결됨': 'connected', '연결 중': 'connecting',
+    '켜짐': 'On', '꺼짐': 'Off', '저장됨': 'saved', '저장됨(다시 저장)': 'saved (save again)', '없음': 'none', '연결됨': 'connected', '연결 중': 'connecting',
     '설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요': 'not installed · install Comfort (IterioDev) from the Store',
     '하차 위치': 'Exit position', '시동 끄면 하차 위치로': 'Ignition off: exit position', '마지막 시동 끔': 'Last ignition off',
     '시동 꺼짐 · 이동 준비': 'ignition off · about to move', '하차 위치 도착': 'at the exit position', 'Comfort가 움직이지 않음': 'Comfort did not move', '운전자별 시동 이동': 'Ignition move per driver',
@@ -91,7 +91,9 @@ function start(ctx, options) {
         if (s.comfort === 'connected') row(cv, 106, 'Comfort', tr('연결됨'), good);
         else { cv.text('Comfort', 990, 106, 20, dim, { literal: true }); cv.text(s.comfort === 'missing' ? tr('설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요') : tr('연결 중'), 1540, 106, 17, warn, { align: 'right', literal: true }); }
         const saved = (v) => (st ? tr(v ? '저장됨' : '없음') : '–');
-        row(cv, 146, tr('하차 위치') + ' · M1 · M2', st ? [saved(st.exitSaved), saved(st.mem[0]), saved(st.mem[1])].join(' · ') : '–', st && st.exitSaved && st.mem[0] ? good : st ? warn : dim);
+        // 0.12.2: saved before this app kept its counters: "save again" (the exit move is not checked until then)
+        const exitText = st && st.exitSaved && !s.exitKnown ? tr('저장됨(다시 저장)') : saved(st && st.exitSaved);
+        row(cv, 146, tr('하차 위치') + ' · M1 · M2', st ? [exitText, saved(st.mem[0]), saved(st.mem[1])].join(' · ') : '–', st && st.exitSaved && st.mem[0] && s.exitKnown ? good : st ? warn : dim);
         // ignition off: exit position (the app's own switch)
         cv.text(tr('시동 끄면 하차 위치로'), 990, 190, 20, dim, { literal: true });
         const on = !!s.offExit, bx = 1400, by = 164, bw = 140, bh = 40;
