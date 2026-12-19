@@ -12,20 +12,18 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   same.
 - Also seats.log in the app's data folder (`seatlog.js`): every change Comfort reports (car on, parked, its job and
   the axis it moves), the driver seat's counters, each command the app sends with the moves' status at that moment, the
-  moves' status and the driver read (a short part of the profile hash, no name). HUD Redline's QR log collection gives
-  it with Comfort's own comfort.log (helper 0.14.18), to find why the seat went back and forth after a driver change
+  moves' status and the driver read (a short part of the profile hash, no name). The new "Get logs" button turns on the Seats
+  helper's phone page (QR) with seats.log and Comfort's own comfort.log, to find why the seat went back and forth after a driver change
   (the user, 2026-12-19: the car moved the seat to the new driver's place at ignition on, then it went forward, back
   and stopped away from M2; at the switch-off it stopped away from the exit position).
 - Note: Comfort's reported position changes only when Comfort itself reads or moves the seat, so a move by the car
   alone is seen once Comfort reads again (its way back reads first).
-- Test: seats-app (a seat moved while off: nothing sent; seats.log kinds, no names).
-
-## HUD Redline 1.6.19, helper 0.14.18 (Comfort and Seats logs in QR log collection)
-
-- For Seats 0.12.0: QR log collection also gives **comfort.log** (IterioDev Comfort's own log, with its older part) and
-  **seats.log** (the Seats app's, found in its data folder), read only, no link followed; on the page and in
-  redline-logs.tar.gz. The app: only the helper it needs.
-- Test: `seats-logs-share`.
+- **seats-helper 0.2.0** (root, `native/seats-helper`, log page only now): while the app asks (once a second; 5 s
+  without it, or 15 minutes after the button, ends it) it opens a phone page on port 18890 (car hotspot only, its own
+  nft rule) giving the app's seats.log and Comfort's comfort.log, read only. The 0.8.0 seat check and seats-someip
+  are removed. The Store app requires it again (0.2.0).
+- Test: seats-app (a seat moved while off: nothing sent; seats.log kinds, no names; Get logs asks the helper and
+  stops), seats-helper (page, files, rule, the data folder check).
 
 ## HUD Redline 1.6.18 (the title on the cluster's album cover)
 

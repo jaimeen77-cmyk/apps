@@ -83,7 +83,6 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.14.15: the steering wheel warning check (app 1.6.13): while the app's probe log is on the explore subscribes only the driving assistant's interfaces (HMIControlAD, the assisted driving view, FASuS's assistant displays, the driver model, anything named hands-on / take-over / steering wheel LED) and keeps their changes in order in probe.txt, busy bytes masked.
 - 0.14.16: the headlight / night check (app 1.6.17): with the steering wheel check, the low beam (Light.LowBeam), the exterior light switch, the light sensor's brightness (StatusBrightnessEnvironment / statusBrightnessPrefield) and the map's day / night (dayNightMode) are subscribed too, read only, and each change is kept in order in probe.txt, to find which one says it is dark.
 - 0.14.17: the music cover at 192 x 192 (was 96) when the app asks for it (`coverSize: 192`, app 1.6.17, the cluster's Music layout filled with the cover); an older app keeps 96.
-- 0.14.18: QR log collection also gives Comfort's comfort.log and the Seats app's seats.log, read only (app 1.6.19; Seats 0.12.0).
 - 0.14.12: 0.14.9's probe lines again: a repaint by stage and the drawing's V8 status (app 1.5.104).
 - 0.14.7: probe.txt shows what made the displays repaint (what in the frame changed), in each sample and over the minute (app 1.5.96; the user: the CPU while driving).
 - 0.14.6: the probe's values once a second again, as 0.13.29 (app 1.5.91; the user: the CPU too high).

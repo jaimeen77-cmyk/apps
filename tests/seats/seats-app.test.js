@@ -9,7 +9,8 @@ const doc = JSON.parse(fs.readFileSync(path.join(repo, 'mgu-repo.json'), 'utf8')
 const entry = doc.components.find((c) => c.id === 'seats_easy_access_ko');
 const spec = JSON.parse(fs.readFileSync(path.join(repo, 'apps/seats_easy_access/app.json'), 'utf8'));
 assert(entry, 'in the Store list');
-assert.deepStrictEqual(Object.keys(entry.requires).sort(), ['iteriodev-comfort', 'mgu-deploy'], 'Comfort from its own source, no seats-helper');
+assert.deepStrictEqual(Object.keys(entry.requires).sort(), ['iteriodev-comfort', 'mgu-deploy', 'seats-helper'], 'Comfort from its own source; the Seats helper for Get logs (0.12.0)');
+assert.strictEqual(entry.requires['seats-helper'], JSON.parse(fs.readFileSync(path.join(repo, 'native/seats-helper/component.json'), 'utf8')).version);
 assert.strictEqual(entry.version, spec.version); assert.strictEqual(JSON.parse(fs.readFileSync(path.join(repo, entry.path, 'app.json'), 'utf8')).version, spec.version);
 // the package, as the Store builds it
 const out = path.join(tmp, 'out'); fs.mkdirSync(out);
@@ -18,7 +19,7 @@ cp.execFileSync('node', [path.join(repo, entry.build.node)].concat(args, ['--out
 const tgz = path.join(out, fs.readdirSync(out)[0]), x = path.join(tmp, 'x'); fs.mkdirSync(x); cp.execFileSync('tar', ['-xzf', tgz, '-C', x]);
 const js = path.join(x, 'package/javascript');
 assert(fs.readFileSync(path.join(js, 'app.js')).equals(fs.readFileSync(path.join(repo, 'apps/seats_easy_access/main.js'))));
-['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js', 'seatlog.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
+['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js', 'seatlog.js', 'helper.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
 const manifest = fs.readFileSync(path.join(x, 'package/manifest.json'), 'utf8');
 assert(/personalization\.SessionManager/.test(manifest) && /personalization\.UserAccount/.test(manifest), 'the package may read the BMW profile');
 
@@ -66,7 +67,12 @@ server.listen(SOCK, async () => {
         const Seats = require(path.join(js, 'seats')), store = {};
         const settings = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
         const dataDir = path.join(tmp, 'data'); fs.mkdirSync(dataDir);
-        const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now });
+        // a fake Seats helper (seats-helper 0.2.0): records the app's asks, answers with a page
+        const HSOCK = path.join(tmp, 'helper.sock'), asks = [];
+        const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); asks.push(m);
+            c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null }) + '\n'); } }); });
+        await new Promise((r) => hserver.listen(HSOCK, r));
+        const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now, helperSocket: HSOCK });
         let last = null, visible = true; const hidden = [];
         const ctx = { app: new EventEmitter(), background: bg, settings, theme: () => themes.theme('dark'), log: { error(e) { throw e; } },
             canvas: (w, h) => new record.Recorder(w, h), hideButton: (id) => hidden.push(id), onLayout() {},
@@ -176,6 +182,16 @@ server.listen(SOCK, async () => {
         assert(logged.some((l) => l.k === 'state' && l.job === 'back'), 'Comfort\'s way back seen');
         assert(!logged.some((l) => l.k === 'send' && l.m.op === 'get'), 'not the status asks');
         assert(!/acct-|서울|운전자 B/.test(JSON.stringify(logged)), 'no profile reference or name');
+        // 0.12.0: Get logs - the helper asked once a second with the data folder, its page's address shown; off: told so
+        visible = true; bg.seats.setShown(true);
+        assert.strictEqual(bg.seats.status().logs.on, false, 'off at start'); assert.strictEqual(asks.length, 0, 'no helper socket while off');
+        await tap('logs'); await until(() => asks.length >= 2, 4000, 'asked once a second');
+        assert.deepStrictEqual(asks[0], { t: 'cmd', logs: true, dir: dataDir });
+        await until(() => bg.seats.status().logs.page && bg.seats.status().logs.page.listening, 3000, 'the page');
+        await scr.render(true); assert(last.targets.some((t) => t.key === 'logs'), 'the switch drawn');
+        await tap('logs'); await until(() => asks[asks.length - 1].logs === false, 2000, 'told off'); assert.deepStrictEqual(asks[asks.length - 1], { t: 'cmd', logs: false }); assert.strictEqual(bg.seats.status().logs.on, false);
+        const n2 = asks.length; await wait(1500); assert.strictEqual(asks.length, n2, 'nothing asked once off');
+        visible = false; bg.seats.setShown(false); hserver.close();
         // only the allowed commands ever left the app
         assert(sent.every((m) => ['exit', 'set', 'memory', 'stop'].indexOf(m.op) >= 0));
         assert(!sent.some((m) => m.op === 'exit' && !m.save && sent.indexOf(m) > n), 'switched off: no exit on ignition off');
