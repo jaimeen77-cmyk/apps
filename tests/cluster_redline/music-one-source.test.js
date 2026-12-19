@@ -2,7 +2,7 @@
 // helper 0.14.19 (app 1.6.24, the user: "5 redline-someip"; only the source playing read): MULTI_CHOOSE_MS after the
 // media player's instances were started only the source of the song stays (playing first; none playing: the one kept
 // already; else the newest song), the others end with their values forgotten; with no song anywhere all stay; the kept
-// source quiet for 20 s: the others looked at again, once until it plays again.
+// source quiet for 3 s (0.14.20; was 20 s): the others looked at again, once until it plays again.
 const assert=require('assert'),path=require('path'),os=require('os'),fs=require('fs'),repo=path.join(__dirname,'../..');
 process.env.REDLINE_USB_FILE=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'oap-')),'usb-instance.json');
 const L=require(path.join(repo,'native/redline-lead/redline-lead'));
@@ -19,8 +19,8 @@ L.probe.on=true;
  assert(S.pruned.has('0xb042/2')&&S.pruned.has('0xb042/10'));assert(!V['currentItemMetadata@2']&&!V['playerState@2'],'their values forgotten');assert.strictEqual(S.keep,41);
  // playing on: nothing more; quiet 20 s: looked at again, once
  L.multiTick(T+20000);assert.strictEqual(S.pruned.size,2);V['playerState@41']={hex:'00',at:T+21000};
- L.multiTick(T+30000);L.multiTick(T+39999);assert.strictEqual(S.pruned.size,2,'quiet under 20 s');
- L.multiTick(T+40000);assert.strictEqual(S.pruned.size,0,'quiet 20 s: the others looked at again');assert(S.idleLooked);
+ L.multiTick(T+21000);L.multiTick(T+22999);assert.strictEqual(S.pruned.size,2,'quiet under 3 s (0.14.20)');
+ L.multiTick(T+23000);assert.strictEqual(S.pruned.size,0,'quiet 3 s: the others looked at again');assert(S.idleLooked);
  S.pruned.add('0xb042/2');L.multiTick(T+200000);assert.strictEqual(S.pruned.size,1,'once until it plays again');
  V['playerState@41']={hex:'01',at:T+200001};L.multiTick(T+200001);assert(!S.idleLooked,'playing again');}
 // none playing: the kept one stays though another sends its last song as new

@@ -82,7 +82,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
-const VERSION = '0.14.19', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.20', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -341,8 +341,11 @@ const MULTI_KNOWN = [2, 10, 41];   // (the user: CarPlay too, on 10)
 // started (at the probe's start, and when the HMI's song changes elsewhere), but MULTI_CHOOSE_MS after the last one
 // started only the source of the song stays (the one playing, else the one whose song came last; instance 1 is the
 // probe's own; none playing: the one kept already), the others end (their values forgotten) and come back only for the next look: the HMI's song from
-// elsewhere, or the kept source quiet for MULTI_IDLE_MS (once until it plays again). With no song anywhere all stay.
-const MULTI_CHOOSE_MS = 10000, MULTI_IDLE_MS = 20000;
+// elsewhere, or the kept source quiet for MULTI_IDLE_MS (3 s from 0.14.20) (once until it plays again). With no song anywhere all stay.
+// 0.14.20 (app 1.6.26, the user: "the USB music took too long"): the HMI's song never comes on this car (HmiMediaState not
+// subscribable, 1.5.51), so a new source was looked for only after the kept one's 20 s quiet: now 3 s (a source switched
+// stops the one before; a pause looks once, the gap between two songs is shorter)
+const MULTI_CHOOSE_MS = 10000, MULTI_IDLE_MS = 3000;
 const instPlaying = (i) => { const v = probe.values[i === 1 ? 'playerState' : 'playerState@' + i]; return !!(v && v.hex === '01'); };
 function multiBest() {
     const P = require('./probe'), has = (i) => { const v = probe.values[i === 1 ? 'currentItemMetadata' : 'currentItemMetadata@' + i], it = v && P.itemOf(v.hex); return it && (it.title || it.artist) && !(it.title === 'Android Auto' && !it.artist) ? v.at || 0 : null; };
