@@ -23,7 +23,7 @@ const NAV_PARTS=[{key:'Direction',label:'Direction',prefix:'hudNav',scale:'navUn
 const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:180,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
 NAV_PARTS.forEach(p=>{defaults[p.prefix+'Hidden']=false;});
 // (1.6.15) the distance to the destination left of the lanes, off by default; the reroute notice on
-Object.assign(defaults,{hudDestHidden:true,hudDestOffsetX:62,hudDestOffsetY:126,hudDestScale:70,navReroute:'on',clusterMusicTitle:'on'});
+Object.assign(defaults,{hudDestHidden:true,hudDestOffsetX:62,hudDestOffsetY:126,hudDestScale:70,navReroute:'on'});
 // Navigation colours: the arrow (navColor, also the recommended lanes) and the text (navTextColor: distance, road and
 // exit names). navTextColor is kept outside app.json, like the turn signal colour.
 const NAV_COLORS={orange:'#ff9a1f',green:'#3ddc6a',blue:'#37c6ff',white:'#f4f7fb',lime:'#b4ff2a'};   // lime: neon (1.3.86)
@@ -200,7 +200,7 @@ function normalize(raw,out){
  STRETCH.forEach(p=>['ScaleX','ScaleY'].forEach(x=>{const v=raw[p+x];out[p+x]=typeof v==='number'&&isFinite(v)?Math.max(STRETCH_LO,Math.min(STRETCH_HI,Math.round(v/5)*5)):100;}));
  ['hudText','hudLanes','hudThen','hudDest'].forEach(prefix=>['OffsetX','OffsetY','Scale'].forEach(s=>{const k=prefix+s,v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=s==='Scale'?Math.max(20,Math.min(200,Math.round(v/5)*5)):Math.max(-1000,Math.min(1000,Math.round(v)));}));
  NAV_PARTS.forEach(p=>{out[p.prefix+'Hidden']=p.key==='Dest'?raw[p.prefix+'Hidden']!==false:raw[p.prefix+'Hidden']===true;});
- out.navReroute=raw.navReroute==='off'?'off':'on';out.clusterMusicTitle=raw.clusterMusicTitle==='off'?'off':'on';   // (1.6.18) the title for 3 s on the cluster's album cover
+ out.navReroute=raw.navReroute==='off'?'off':'on';
  if(typeof raw.hudAuxTextOffsetY==='number'&&isFinite(raw.hudAuxTextOffsetY))out.hudAuxTextOffsetY=Math.max(-1000,Math.min(1000,raw.hudAuxTextOffsetY));
  if(raw.navUniformScale!==undefined||raw.displaySettingsRevision>=2){const n=typeof raw.navUniformScale==='number'&&isFinite(raw.navUniformScale)?raw.navUniformScale:out.hudNavWidthScale;out.hudNavWidthScale=out.hudNavHeightScale=Math.max(20,Math.min(200,n));}
  out.navUniformScale=out.hudNavWidthScale;

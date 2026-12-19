@@ -133,7 +133,6 @@ function start(ctx) {
     const alertOver = (r) => !!r && !!controller.alertAvoid && D.overlaps(r, controller.alertAvoid);
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(client); let pdcView = null;
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
-    let musicSongKey=null,musicTitleUntil=0;const MUSIC_TITLE_MS=3000;   /* (1.6.18) the cluster's title on a new song */
     const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();const AR=require('./ar-nav'),arNav=new AR.ArNav();let arPhase=0;let arDistKey=null,arDistAt=null;let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(client);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
@@ -585,11 +584,7 @@ function start(ctx) {
               if (mv && mv.cover && mv.cover.seq !== musicCoverSeq) { const c = mv.cover;
                   if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; }
                   else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
-              // (1.6.18, the user) the cluster's album cover: the title and artist for TITLE_MS when the song changes (the
-              // same song paused and played again: not); the cluster repaints at the change and when it ends
-              const songKey = mv ? (mv.title || '') + '\u0001' + (mv.artist || '') : null;
-              if (songKey !== musicSongKey) { musicSongKey = songKey; musicTitleUntil = songKey ? at + MUSIC_TITLE_MS : 0; }
-              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, showTitle: config.clusterMusicTitle !== 'off' && at < musicTitleUntil, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
+              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
               controller.aux.music = musicNow || (pv2 && (pv2.display === 'hud' && config.hudDesign === 'rl-music' || pv2.display === 'cluster' && config.clusterDesign === 'rl-music') ? musicSample() : null); }
             // (1.5.60) the AR navigation arrow (ar-nav.js): a sample in the layout editor's preview
             { const on = live && config.appEnabled && arFaces.length > 0, pv3 = previewPresence.fresh() ? D.layoutPreview(config) : null;

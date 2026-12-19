@@ -19,16 +19,14 @@ const side = px(60, 240); assert(side[3] === 255 && side[0] < 140 && side[0] > 2
 assert(px(1030, 240)[2] < 120 && px(1030, 240)[2] > 15, 'the right side too: ' + px(1030, 240));
 // the key: the picture alone (the rpm, the time, a new title with the same picture: no repaint)
 const k = RS.key(st(music), 'cluster');
-assert.strictEqual(RS.key(st(Object.assign({}, music, { title: 'C', time: { pos: 9000, dur: 200000 } }), 6500), 'cluster'), k, 'no repaint for the rpm or the time');
+assert.strictEqual(RS.key(st(Object.assign({}, music, { playing: false, time: { pos: 9000, dur: 200000 } }), 6500), 'cluster'), k, 'no repaint for the rpm, the time or a pause');
+assert.notStrictEqual(RS.key(st(Object.assign({}, music, { title: 'C' })), 'cluster'), k, '(1.6.18) a new title repaints');
 assert.notStrictEqual(RS.key(st(Object.assign({}, music, { cover: Object.assign({}, music.cover, { seq: 6 }) })), 'cluster'), k, 'a new picture repaints');
-// (1.6.18) a new song: the title on the right side for 3 s, the cover not covered; in the key only while it shows
-{ const t = draw(st(Object.assign({}, music, { showTitle: true }))), q = (x, y) => Array.from(t.d.slice((y * t.w + x) * 4, (y * t.w + x) * 4 + 4));
-  let white = 0; for (let y = 150; y < 330; y++) for (let x = 800; x < 1070; x++) { const p = q(x, y); if (p[0] > 235 && p[1] > 235 && p[2] > 235) white++; }
-  assert(white > 300, 'the title drawn at the right: ' + white); assert.deepStrictEqual(q(400, 240), px(400, 240), 'the cover not covered');
-  assert.notStrictEqual(RS.key(st(Object.assign({}, music, { showTitle: true })), 'cluster'), k, 'the title repaints'); }
-{ const w = fs.readFileSync(path.join(repo, 'apps/cluster_redline/worker.js'), 'utf8');
-  assert(/if \(songKey !== musicSongKey\) \{ musicSongKey = songKey; musicTitleUntil = songKey \? at \+ MUSIC_TITLE_MS : 0; \}/.test(w) && /showTitle: config\.clusterMusicTitle !== 'off' && at < musicTitleUntil/.test(w) && /MUSIC_TITLE_MS=3000/.test(w));
-  assert.strictEqual(settings({}).clusterMusicTitle, 'on'); assert.strictEqual(settings({ clusterMusicTitle: 'off' }).clusterMusicTitle, 'off'); }
+// (1.6.18, the user: the title all the time) the title and artist on the right side, the cover not covered; no setting
+{ let white = 0; for (let y = 150; y < 330; y++) for (let x = 800; x < 1070; x++) { const p = px(x, y); if (p[0] > 235 && p[1] > 235 && p[2] > 235) white++; }
+  assert(white > 300, 'the title drawn at the right: ' + white);
+  const bare = F.draw({ cover: music.cover }), q = (x, y) => Array.from(bare.d.slice((y * 1088 + x) * 4, (y * 1088 + x) * 4 + 4)); assert.deepStrictEqual(q(400, 240), px(400, 240), 'the cover not covered');
+  const w = fs.readFileSync(path.join(repo, 'apps/cluster_redline/worker.js'), 'utf8'); assert(!/showTitle|clusterMusicTitle/.test(w) && !/clusterMusicTitle/.test(fs.readFileSync(path.join(repo, 'apps/cluster_redline/display-config.js'), 'utf8')), 'no setting'); }
 // a song with no picture: the note on a dark square, nothing transparent
 const nc = draw(st({ title: 'A', artist: 'B' })); assert.strictEqual(nc.d[3], 255);
 // no song: the cluster's own screen (outputs.js); the helper's cover asked at 192, its line taken (lead-helper.js)
