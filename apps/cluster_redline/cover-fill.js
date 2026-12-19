@@ -34,15 +34,29 @@ function note(cv, x, y, s) {
 function draw(m, w, h) {
     const { Canvas } = require('./kit/canvas'); w = w || W; h = h || H;
     const cv = new Canvas(w, h), d = cv.d, img = m && m.cover, s = Math.min(w, h), x0 = Math.round((w - s) / 2), y0 = Math.round((h - s) / 2);
-    if (!ok(img)) { cv.clear([0, 0, 0, 255]); note(cv, x0, y0, s); return cv; }
+    if (!ok(img)) { cv.clear([0, 0, 0, 255]); note(cv, x0, y0, s); if (m && m.showTitle) title(cv, m, x0 + s, w, h); return cv; }
     const b = blurred(img, w, h), kx = b.w / w, ky = b.h / h, sx = img.w / s, sy = img.h / s;
     for (let y = 0; y < h; y++) { const inY = y >= y0 && y < y0 + s;
         for (let x = 0; x < w; x++) { const o = (y * w + x) * 4;
             if (inY && x >= x0 && x < x0 + s) { const u = (x - x0 + 0.5) * sx - 0.5, v = (y - y0 + 0.5) * sy - 0.5; d[o] = at(img, u, v, 0); d[o + 1] = at(img, u, v, 1); d[o + 2] = at(img, u, v, 2); }
             else { const u = (x + 0.5) * kx - 0.5, v = (y + 0.5) * ky - 0.5; d[o] = at(b, u, v, 0) * DIM; d[o + 1] = at(b, u, v, 1) * DIM; d[o + 2] = at(b, u, v, 2) * DIM; }
             d[o + 3] = 255; } }
+    if (m.showTitle) title(cv, m, x0 + s, w, h);
     return cv;
 }
-/** The key: the picture only (a new song with the same picture keeps the display as it is). */
-function key(m) { const c = m && m.cover; return !m ? null : ok(c) ? 'c' + c.seq + ':' + c.w : 'none'; }
+// (1.6.18, the user's choice B) a new song: its title and artist for 3 s on the blurred side at the right, the cover not
+// covered: the title up to two lines (smaller first), the artist under it, a short line under them
+function title(cv, m, x1, w, h) {
+    const MD = require('./music-draw'), k = h / H, pad = Math.round(20 * k), x = x1 + pad, tw = w - x - Math.round(16 * k), o = { font: 'bold', literal: true };
+    if (tw < 40 * k || !(m.title || m.artist)) return;
+    let z = 44 * k, lines = MD.wrap(cv, m.title || '', z, tw, o, 99);
+    while (z > 26 * k && (lines.length > 1 && cv.textWidth(lines[0], z, o) > tw || lines.length > 2 || lines.length === 1 && cv.textWidth(lines[0], z, o) > tw)) { z -= 2 * k; lines = MD.wrap(cv, m.title || '', z, tw, o, 99); }
+    lines = MD.wrap(cv, m.title || '', z, tw, o, 2);
+    const az = Math.round(26 * k), step = Math.round(z * 1.12), hgt = z * 0.8 + (lines.length - 1) * step + az * 1.5 + 14 * k, top = Math.round((h - hgt) / 2 + z * 0.8);
+    lines.forEach((t, i) => cv.text(t, x, top + i * step, z, [255, 255, 255, 255], o));
+    const ay = top + (lines.length - 1) * step + Math.round(az * 1.5); if (m.artist) cv.text(MD.fit(cv, m.artist, az, tw, o), x, ay, az, [200, 205, 212, 255], o);
+    cv.fillRect(x, ay + Math.round(18 * k), Math.round(60 * k), Math.max(2, Math.round(4 * k)), [255, 255, 255, 200]);
+}
+/** The key: the picture, and the title while it shows (1.6.18); a song's time or a pause repaints nothing. */
+function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + (m.showTitle ? '|t:' + (m.title || '') + '\u0001' + (m.artist || '') : ''); }
 module.exports = { W, H, draw, key, blurred, at };
