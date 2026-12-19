@@ -1,4 +1,4 @@
-# Seats Easy Access 0.17.0
+# Seats Easy Access 0.18.0
 
 [한국어](README.ko.md)
 
@@ -8,27 +8,24 @@ A small seat app. The seats are moved by IterioDev's **Comfort**; this app only 
   the app's (Comfort's) memories, **not** the car's memory buttons.
 - **Ignition move per driver**: each driver (BMW profile) picks "ignition on: to M1 / to M2 / none", e.g. driver A M1,
   driver B M2.
-- **Ignition off: exit position · On/Off**: switching the car off moves the driver seat to the exit position (as
+- **Ignition off: exit position**: switching the car off moves the driver seat to the exit position (as
   Seats 0.7); opening the door moves nothing.
-- **Door shut: move before ignition · On/Off** (**On** at first; Off only in 0.16.0): back in with the door shut, the
-  chosen memory before the ignition; off, at the ignition.
-- **Occupancy check** (0.16.0, needs the Seats helper 0.6.0): the car's seat occupancy and belt values on the screen and
-  in seats.log (read only).
+- **Door shut: move before ignition**: back in with the door shut, the chosen memory before the ignition.
+- **App On/Off** (0.18.0, On at first): one switch on the right; Off moves nothing at all (saving still works).
 
 ![Seats Easy Access](screenshots/seats-en.jpg)
 
 ## Install
 
 Add the MGU Store source `jaimeen77-cmyk/apps` (branch `main`) and IterioDev's source, then install Seats Easy Access;
-Comfort (`iteriodev-comfort`) comes from IterioDev's source. The Seats helper (`seats-helper` 0.6.0) is optional: it serves the logs to a phone (Get logs) and reads the car's occupancy values for the Occupancy check (root only); it never moves the seat.
+Comfort (`iteriodev-comfort`) comes from IterioDev's source. The Seats helper (`seats-helper`) is not used from 0.18.0 (Get logs and Occupancy check removed) and can be uninstalled.
 
 ## Use
 
 1. In your driving position press **Save M1** (and **Save M2** for a second one).
 2. At an easy exit position press **Save exit position**.
 3. Each driver opens the app and picks **to M1 / to M2 / none** (a new driver starts with none; no profile or guest: nothing).
-4. **Ignition off: exit position** On / Off (On at first, one setting for all drivers).
-5. **Door shut: move before ignition** On / Off (On at first; see below).
+4. **App** On / Off (On at first, one setting for all drivers): Off, nothing moves at ignition off, ignition on or door shut.
 
 Saves only while stationary. Ignition off: when the app sees the car go from on to off while
 standing, the driver seat goes to the exit position at once (Comfort's exit), once per power-off; nothing while still
@@ -38,21 +35,15 @@ on with the door shut. Ignition on: once per power cycle seen off while parked; 
 and the same profile read for 2.5 s, the driver's choice is called (nothing when the driver is not known within a
 minute); nothing when already there; one retry after 2 s when more than 80 counts short; cancelled when the car moves.
 Comfort's own way back for the driver (door shut, car on) is stopped with Comfort's stop when it starts within 60 s of
-the power-on and the driver chose a memory (at most 3 stops; the passenger's, "none" and unknown drivers left alone). From 0.11.2 the driver is read at once at power-on and the same driver as last time counts as known at once, so the stop goes before Comfort moves the seat (it moves 2 s after power-on); a different driver takes 2.5 s. From 0.12.0 only while the seat still stands where it was left at the power-off (after the exit move, or at the power-off when there was none): moved since by another key's memory (the car's own) or its switches (any axis over 80 counts), it is left there and the screen says so. The app also writes seats.log in its data folder (what Comfort reported, the counters, each command sent and why); the Get logs button opens the Seats helper's phone page (QR, port 18890, car hotspot; off after 15 minutes) with it and Comfort's comfort.log. From 0.12.2 Delete logs there (two taps within 4 s) removes seats.log and gives comfort.log only from then on (its file left as it is; seats-helper 0.2.1). From 0.12.1 the exit move is checked against the exit position once Comfort is done and sent once more (after 5 s of Comfort idle) when an axis is more than 40 counts off; the ignition move counts as there within 40 counts and its one more recall waits 5 s of Comfort idle. From 0.12.2 the target is the seat's counters kept when the exit position is saved from the app (Comfort's status gives none); one saved before shows "saved (save again)".
+the power-on and the driver chose a memory (at most 3 stops; the passenger's, "none" and unknown drivers left alone). From 0.11.2 the driver is read at once at power-on and the same driver as last time counts as known at once, so the stop goes before Comfort moves the seat (it moves 2 s after power-on); a different driver takes 2.5 s. From 0.12.0 only while the seat still stands where it was left at the power-off (after the exit move, or at the power-off when there was none): moved since by another key's memory (the car's own) or its switches (any axis over 80 counts), it is left there and the screen says so. The app also writes seats.log in its data folder (what Comfort reported, the counters, each command sent and why); up to 0.17.0 Get logs served it to a phone (removed in 0.18.0). From 0.12.1 the exit move is checked against the exit position once Comfort is done and sent once more (after 5 s of Comfort idle) when an axis is more than 40 counts off; the ignition move counts as there within 40 counts and its one more recall waits 5 s of Comfort idle. From 0.12.2 the target is the seat's counters kept when the exit position is saved from the app (Comfort's status gives none); one saved before shows "saved (save again)".
 
-Occupancy check (0.16.0, seats-helper 0.6.0): while on, the helper searches the car's SOME/IP catalog
-(`/etc/oap/someip/someip-interfaces.json`) for occupancy, occupant and belt values (always `SeatInformation` 0x1030
-`seatOccupancyStatusForEachSeat`) and subscribes them, subscribe only (not Comfort's hmictl). The right panel shows each
-one offered / not offered / no answer, its last bytes (a byte changing all the time as `..`) and how many came; each
-change goes to seats.log (`occ`) beside the driver door lines and Comfort's power state. Try: sit down, get out, power
-on without starting, start, 10 s each, then send seats.log. Off by itself after 10 minutes, and when Get logs is turned on.
+Occupancy check and Get logs (0.16.0-0.17.0) were removed in 0.18.0: no occupancy value changed with the car off. seats.log is still written in the data folder.
 
 0.17.0 (the user: "as at first: the door shut, forward; ignition off, back - and done"): the door-shut move is On by
 default again (kept as doorMove; 0.16.0's saved Off is not read), and a door opening no longer brings the seat back
 (0.14.0-0.16.0): it only stops a move still running; the next door shut moves it again. The Occupancy check found no
 value that changed with the car off (BeltContactSeatOccupancy 0x3530 stayed the same getting out and in; the car's own
-"nobody in the car" follows only the door order), so the door stays the trigger and the empty-seat limit stays; the
-button is kept for value checks.
+"nobody in the car" follows only the door order), so the door stays the trigger and the empty-seat limit stays.
 
 Back in with the door shut (0.13.0): with the car on, the seat module often did not answer Comfort's stop ("STOP
 unconfirmed", the user's car, 2026-12-19) and the seat overshot and came back; every move with the car off was clean.
@@ -71,7 +62,7 @@ Light: text only, drawn only when shown and changed; a Comfort status every 2 s 
 a connect try every 5 s while Comfort is missing; the profile read only while shown or preparing a move. Commands sent:
 get, exit save and recall, Easy Access off (once), driver M1/M2 save and recall, stop (only for Comfort's driver way back).
 
-Privacy: the choices (and the ignition-off switch) are kept in `drivers.json` in the app's data folder, the profile reference only as a SHA-256, with
+Privacy: the choices (and the App switch) are kept in `drivers.json` in the app's data folder, the profile reference only as a SHA-256, with
 the name shown on the screen.
 
 ## License

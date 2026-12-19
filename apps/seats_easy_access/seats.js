@@ -14,13 +14,15 @@
 // 0.17.0 (the user's eighth logs: no occupancy value moved with the car off; "as at first: the door shut, the seat
 // forward; ignition off, back - and done"): the door-shut move is on by default again (doorMove in drivers.json, a new
 // key so 0.16.0's saved "off" does not stay); a door opening no longer brings the seat back (it only stops a move).
+// 0.18.0 (the user: "Occupancy check and Get logs off; the switch on the right only the app on / off"): one switch,
+// App on / off (appOn in drivers.json, on by default): off, nothing moves (no exit position, no door-shut or ignition
+// move). The Seats helper (Get logs, Occupancy check) is no longer used by the app.
 const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
 const { Drivers } = require('./drivers');
 const { OffExit } = require('./offexit');
 const { SeatLog } = require('./seatlog');
-const { Helper } = require('./helper');
 const { DoorLog } = require('./doorlog');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
@@ -34,12 +36,6 @@ class Seats extends EventEmitter {
         this.drivers.migrateFrom(this.settings.get('ignitionM1') === true);   // 0.9.2's one switch
         // 0.12.0: seats.log (seatlog.js): what Comfort reports, what this app sends and why
         this.log = new SeatLog(ctx && ctx.dataDir);
-        // 0.12.0: Get logs, through the Seats helper (seats-helper 0.2.0: the page for a phone, helper.js)
-        this.helper = new Helper(ctx && ctx.dataDir, Object.assign({}, o, { since: () => this.drivers.logsSince() }));
-        this.helper.on('change', () => { this.followDoor(); this.emit('change'); });
-        // 0.16.0: the occupancy check's values, written when one's offered state or bytes change (not its count)
-        this.occSeen = {};
-        this.helper.on('occ', (o) => this.logOcc(o));
         // 0.15.0: the driver door from Comfort's log, read by this app (doorlog.js; the helper no longer needed for it)
         this.doorLog = o.doorLog || new DoorLog(o);
         const send = this.comfort.send.bind(this.comfort);
@@ -83,23 +79,7 @@ class Seats extends EventEmitter {
     doorsWanted(st) {
         return !this.closed && !!st && !st.carOn && !!st.parked && this.drivers.early() && this.move.armed() && this.settings.get('m1OffSeen') === true;
     }
-    /** 0.16.0: the door also followed (logged only) while the occupancy check is on, the car on or off */
-    followDoor(st) {
-        st = st || this.comfort.state;
-        this.doorLog.setOn(this.doorsWanted(st) || (!this.closed && this.helper.occOn()));
-    }
-    logOcc(o) {
-        if (!this.occSeen.started) {
-            this.occSeen.started = true;
-            this.log.write('occCheck', { child: o.child, error: o.error, catalog: o.catalog, total: o.total, found: o.found, specs: o.specs });
-        }
-        o.items.forEach((i) => {
-            const k = i.sid + ' ' + i.id, v = (i.offered === null ? '-' : i.offered ? '1' : '0') + ' ' + (i.hex === null ? '' : i.hex);
-            if (this.occSeen[k] === v) return;
-            this.occSeen[k] = v;
-            this.log.write('occ', { name: i.name, sid: i.sid, id: i.id, offered: i.offered, hex: i.hex, n: i.n });
-        });
-    }
+    followDoor(st) { this.doorLog.setOn(this.doorsWanted(st || this.comfort.state)); }
     /** seats.log: the two moves' status and the driver read, when they change */
     logStatus() {
         this.log.status('move', this.move.status, this.move.note);
@@ -157,37 +137,13 @@ class Seats extends EventEmitter {
         return this.save('M' + (slot + 1), () => this.comfort.send({ op: 'memory', seat: 'driver', slot, save: true }), (s) => !!s.mem[slot]);
     }
     saveM1() { return this.saveMemory(0); }
-    /** ignition off: the exit position, on / off (the app's own switch) */
-    toggleOffExit() {
-        const on = !this.drivers.offExit();
-        this.drivers.setOffExit(on);
-        if (!on) this.offExit.cancel('꺼짐으로 바뀜');
-        this.say('');
-    }
-    /** Get logs on / off (the Seats helper's page for a phone) */
-    toggleLogs() { const on = !this.helper.logsOn(); if (on) this.setOcc(false); this.helper.setLogs(on); }
-    /** 0.16.0: the occupancy check on / off (the right panel shows it; Get logs then off) */
-    toggleOcc() { this.setOcc(!this.helper.occOn()); }
-    setOcc(on) {
-        if (on === this.helper.occOn()) return;
-        if (on) { this.helper.setLogs(false); this.occSeen = {}; this.log.write('occCheck', { on: true }); } else this.log.write('occCheck', { on: false });
-        this.helper.setOcc(on);
-        this.followDoor();
-    }
-    /** 0.16.0: the door shut with the car off: the memory before the ignition, on / off (off by default) */
-    toggleEarly() {
-        const on = !this.drivers.early();
-        this.drivers.setEarly(on);
-        const st = this.comfort.state;
-        if (!on && st && !st.carOn && this.move.active()) this.move.cancel('꺼짐으로 바뀜');
+    /** 0.18.0: the app on / off (one switch): off, nothing moves */
+    toggleApp() {
+        const on = !this.drivers.appOn();
+        this.drivers.setAppOn(on);
+        if (!on) { this.offExit.cancel('꺼짐으로 바뀜'); if (this.move.active()) this.move.cancel('꺼짐으로 바뀜'); }
         this.followDoor();
         this.say('');
-    }
-    /** 0.12.2 (the user): Delete logs - seats.log removed; Comfort's log (not this app's file) given only from now on */
-    clearLogs() {
-        this.log.clear(); this.drivers.setLogsSince(Date.now());   // wall clock: compared with comfort.log's own times
-        this.helper.ask();
-        this.say('기록을 지웠습니다. 지금부터 다시 남깁니다');
     }
     /** the current driver's choice for ignition on: 'm1' | 'm2' | 'none' */
     choose(choice) {
@@ -200,10 +156,10 @@ class Seats extends EventEmitter {
         return { comfort: c.connected() ? 'connected' : c.missing() ? 'missing' : 'off', state: c.state,
             driver: d.known() ? { name: d.name(), choice: d.choice() } : null, drivers: d.list(), profiles: d.available,
             move: this.move.status, moveNote: this.move.note, moveWho: this.move.who, moveSlot: this.move.slot,
-            offExit: d.offExit(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
-            message: this.message, saving: this.saving, logs: this.helper.status(), early: d.early(), occ: this.helper.occStatus() };
+            appOn: d.appOn(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
+            message: this.message, saving: this.saving };
     }
-    close() { this.closed = true; this.helper.setLogs(false); this.helper.setOcc(false); this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
+    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
 }
 /** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
 function josa(word, withFinal, without) {

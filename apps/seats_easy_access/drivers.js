@@ -13,6 +13,8 @@
 // 0.16.0: and the switch "door shut: the memory before the ignition" (early, off by default; the user: the door alone
 // cannot tell getting in from getting out - an empty seat went forward - so off until the seat occupancy is known).
 // 0.17.0: on by default again, kept as doorMove (0.16.0's early, saved off by default, is no longer read).
+// 0.18.0: one switch for all, App on / off (appOn, on by default): the exit position, the door-shut and the ignition
+// moves. offExit and doorMove are no longer read.
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
@@ -38,7 +40,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorMove: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0 };
+        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0 };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -48,7 +50,7 @@ class Drivers {
                 });
                 this.data.order = (Array.isArray(d.order) ? d.order : []).filter((id) => this.data.drivers[id]);
                 this.data.migrated = d.migrated === true;
-                this.data.offExit = d.offExit !== false; this.data.doorMove = d.doorMove !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
+                this.data.appOn = d.appOn !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -58,10 +60,11 @@ class Drivers {
     }
     /** Seats 0.9.2's one switch (ignition M1 on): the first driver recognised gets 'm1', once */
     migrateFrom(on) { if (!this.data.migrated) { if (on) this.migrateTo = 'm1'; else { this.data.migrated = true; this.save(); } } }
-    offExit() { return this.data.offExit; }
-    setOffExit(on) { this.data.offExit = !!on; this.save(); this.onChange(); }
-    early() { return this.data.doorMove; }
-    setEarly(on) { this.data.doorMove = !!on; this.save(); this.onChange(); }
+    appOn() { return this.data.appOn; }
+    setAppOn(on) { this.data.appOn = !!on; this.save(); this.onChange(); }
+    /** 0.18.0: both follow the app switch */
+    offExit() { return this.data.appOn; }
+    early() { return this.data.appOn; }
     doorOff() { return this.data.doorOff; }
     markDoorOff() { this.data.doorOff = true; this.save(); }
     leftAt() { return this.data.leftAt; }
@@ -77,7 +80,7 @@ class Drivers {
     name(id) { const e = this.data.drivers[id || this.id]; return (e && e.name) || ''; }
     choice(id) { const e = this.data.drivers[id || this.id]; return e ? e.choice : 'none'; }
     /** any driver who moves on ignition (or one about to be migrated) */
-    armed() { return !!this.migrateTo || Object.keys(this.data.drivers).some((id) => this.data.drivers[id].choice !== 'none'); }
+    armed() { return this.data.appOn && (!!this.migrateTo || Object.keys(this.data.drivers).some((id) => this.data.drivers[id].choice !== 'none')); }
     setChoice(choice) {
         if (!this.known() || CHOICES.indexOf(choice) < 0) return false;
         this.data.drivers[this.id].choice = choice; this.data.migrated = true; this.migrateTo = null;
