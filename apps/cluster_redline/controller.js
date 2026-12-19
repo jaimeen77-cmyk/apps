@@ -206,7 +206,9 @@ class Controller {
         const canvas = painter.draw(d), source=canvas.d; rp('draw');
         // (1.5.100) the regions the retained scene repainted, kept until a frame with them is sent: only they are compared
         // and copied (a frame held back by the upload budget sends them with the next one)
-        const regions = this.renderCache && Array.isArray(this.renderCache.regions) && canvas === this.renderCache.surface ? this.renderCache.regions : null;
+        // (1.6.23, the user: "a little of the music screen stays behind") only while the frame sent last came from that surface
+        // too: after another canvas (the cluster's Music, cover-fill.js) its unchanged parts still show that canvas's pixels
+        const regions = this.renderCache && Array.isArray(this.renderCache.regions) && canvas === this.renderCache.surface && this.sentFrom === canvas ? this.renderCache.regions : null;
         if (regions) this.pending = (this.pending || []).concat(regions); else this.pending = null;
         const pixels=ArrayBuffer.isView(source)?Buffer.from(source.buffer,source.byteOffset,source.byteLength):Buffer.from(source);
         if (!this.previous) {
@@ -233,6 +235,7 @@ class Controller {
         if(!fresh&&this.pending&&painter.W&&painter.H&&pixels.length===painter.W*painter.H*4)copyRegions(this.previous,pixels,painter.W,this.pending);
         else pixels.copy(this.previous);
         rp('copy');
+        this.sentFrom = canvas;
         this.pending = regions ? [] : null;
         try { if (pt) require('./work-meter').add('paint', pt); } catch (e) {}
         d.rendering=this.renderCache?this.renderCache.stats():null;
