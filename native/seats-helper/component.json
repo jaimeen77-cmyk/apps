@@ -1,7 +1,7 @@
 {
   "id": "seats-helper",
   "kind": "tool",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "title": "Seats app helper",
   "description": "The Seats app's own helper (root): while the app's Get logs is on, a page for a phone on the car's Wi-Fi gives the Seats app's seats.log and IterioDev Comfort's comfort.log, read only. Nothing is sent to the car.",
   "mguHmi": [

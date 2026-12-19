@@ -2,6 +2,24 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.13.0 · seats-helper 0.3.0 (the memory before the ignition, from the driver door)
+
+- The user's fourth logs (2026-12-19, 17:38): Comfort's status has no doors (`keys` = ambient, carOn, parked, seats,
+  settings; `doors` null), but Comfort's own comfort.log says "driver door open" / "driver door closed" as it happens,
+  with "car off", "car on" and "car standby, nobody in the car".
+- seats-helper 0.3.0: while the app asks (`{"t":"cmd","doors":true}`, only with the car off, a memory armed and the
+  power-off seen), it follows comfort.log (read only, no link followed, nothing sent to the car) and tells the app the
+  last driver door line, the last car off / on, how often the driver door closed since the car off, the last opening and
+  the last "standby, nobody in the car".
+- Seats 0.13.0: the driver door closed the second time since the car off (the first is getting out), not opened with
+  "nobody in the car", within 30 s: the driver's M1 / M2 is called 1.5 s later with the car off (the same checks as at
+  the power-on: the driver known, the seat where it was left, already there: nothing). The door opened during it:
+  Comfort's stop, and the power-on move as before. Called before the power-on: nothing more then (Comfort's way back is
+  still stopped). No door known: the power-on move as before. On the past logs (11-21..12-19) 120 of 183 power-ons had
+  such a door; in about 14 it had closed more than 30 minutes earlier (an empty seat would move).
+- The screen: '문 닫힘 · 시동 전 이동' and '시동 전' on the last ignition row; guide line 3 says so.
+- 시트 0.13.0 · 시트 도우미 0.3.0: 시동을 끈 뒤 다시 타고 운전석 문을 닫으면(시동 끈 뒤 두 번째 닫힘) 시동 전에 M1·M2로 갑니다. 문이 다시 열리면 멈춥니다.
+
 ## Seats Easy Access 0.12.3 (value check: what Comfort says about doors)
 
 - The user's third logs (2026-12-19, 17:17): every recall with the car on had Comfort's "STOP unconfirmed: no answer"

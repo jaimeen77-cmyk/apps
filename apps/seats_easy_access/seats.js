@@ -45,6 +45,7 @@ class Seats extends EventEmitter {
             // 0.12.0: where the seat stands at the power-off (the exit move's end replaces it)
             if (!st.carOn && this.lastOn === true && Object.keys(st.pos).length) this.drivers.setLeftAt(st.pos);
             this.lastOn = st.carOn;
+            this.helper.setDoors(this.doorsWanted(st));
             if ((this.offExit.pending || (on && this.move.active())) && !this.closed) {
                 if (on) this.drivers.refresh(true);
                 if (!this.polling) { clearTimeout(this.timer); this.poll(); }
@@ -53,6 +54,19 @@ class Seats extends EventEmitter {
             this.emit('change');
         });
         this.comfort.on('change', () => this.emit('change'));
+        this.comfort.on('lost', () => this.helper.setDoors(false));
+        // 0.13.0: the driver door (Comfort's log, through the Seats helper 0.3.0) for the move before the power-on
+        this.helper.on('door', (d) => {
+            this.log.write('door', d);
+            this.move.door(d);
+            this.logStatus();
+            if (this.move.active() && !this.polling && !this.closed) { clearTimeout(this.timer); this.poll(); }
+            this.emit('change');
+        });
+    }
+    /** 0.13.0: the door followed only while it can start a move: the car off and parked, a memory armed, the power-off seen */
+    doorsWanted(st) {
+        return !this.closed && !!st && !st.carOn && !!st.parked && this.move.armed() && this.settings.get('m1OffSeen') === true;
     }
     /** seats.log: the two moves' status and the driver read, when they change */
     logStatus() {
@@ -140,7 +154,7 @@ class Seats extends EventEmitter {
             offExit: d.offExit(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
             message: this.message, saving: this.saving, logs: this.helper.status() };
     }
-    close() { this.closed = true; this.helper.setLogs(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
+    close() { this.closed = true; this.helper.setLogs(false); this.helper.setDoors(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
 }
 /** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
 function josa(word, withFinal, without) {

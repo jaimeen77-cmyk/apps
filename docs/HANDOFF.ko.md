@@ -351,6 +351,9 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 0.12.2 기록 지우기(사용자 요청): seats.log 삭제, `drivers.json` `logsSince`를 시트 도우미 0.2.1에 `since`로 보내 comfort.log는 그 뒤 줄만(Comfort 파일은 그대로).
 - 세 번째 기록(17:17, HUD 1.6.24 설치됨): 시동 켠 뒤 M1은 세 번 모두 `STOP unconfirmed: no answer`(50~70 지나침), 시동 끈 뒤 이동은 오류 없음. 사용자 결정: **시동 켜기 전에(운전자가 탄 뒤) M1/M2로 이동**.
 - 0.12.3 값 확인: 앱은 차의 문 신호를 못 읽음(템플릿 권한). Comfort 상태의 최상위 키(`keys`)와 문 이름 필드(`doors`, ambient 제외)를 seats.log에 남김. 다음: 기록에서 운전석 문 필드를 확인하고, 시동 꺼짐·정차·운전자 알아봄·문 닫힘이면 M1/M2를 보내는 0.13.0. Comfort 상태에 문이 없으면 다른 길을 사용자와 정함.
+- 네 번째 기록(17:38, 0.12.3): Comfort 상태에 문 없음(`keys` ambient,carOn,parked,seats,settings, `doors` null). comfort.log에는 `driver door open/closed`, `car off/on (...)`, `car standby, nobody in the car`, `car residing`이 바로 남음. `residing`은 문 열 때(깨어남)와 시동 버튼 직전에도 나와 탑승 판단에 못 씀.
+- 0.13.0 · 시트 도우미 0.3.0: 도우미가 시동 꺼진 동안(앱이 `doors:true`로 요청) comfort.log를 따라 읽고 `door`(마지막 문 줄, off/on 시각, 시동 끈 뒤 운전석 문 닫힘 횟수 `closes`, 마지막 열림, 마지막 standby)를 알림. 앱(m1.js `door()`): `closes >= 2`, 열 때 standby가 1초 안에 없음, 30초 안의 줄 → 1.5초 뒤 시동 꺼진 채 M1/M2. 문 열리면 stop, 시동 때는 원래대로. 시동 전에 보냈으면(`earlyRan`) 시동 때 새로 부르지 않음(되돌리기 정지는 그대로). 지난 기록으로 맞춰 보면 시동 183번 중 120번에 적용, 14번쯤은 30분 넘게 앞서 빈 시트가 움직였을 것(짐만 꺼낸 경우).
+- 확인할 것: seats.log의 `door` 줄과 '시동 전' 이동, comfort.log에서 시동 전 이동에 `STOP unconfirmed`가 없는지, 시동 직후 Comfort 되돌리기가 그래도 시작하는지.
 
 ## 9. MSA 버튼 값 확인 계획 (만들지 않음, 2026-12-18)
 
