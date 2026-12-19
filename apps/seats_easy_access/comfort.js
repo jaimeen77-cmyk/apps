@@ -43,6 +43,8 @@ function stateOf(m) {
         pos: counts(seats.pos && seats.pos.driver),
         mem: [one(mem[0]), one(mem[1])],     // M1, M2
         exitSaved: !!(seats.exit && seats.exit.driver),
+        // 0.12.1: the exit position's counters, when Comfort's status gives them (else null: the exit move is not checked)
+        exit: one(seats.exit && seats.exit.driver),
         busy: !!(seats.moving || seats.job),
         // 0.12.0 (seats.log): which seat and axis Comfort is moving
         moving: seats.moving && typeof seats.moving === 'object' ? String(seats.moving.seat) + ' ' + String(seats.moving.axis) : null,

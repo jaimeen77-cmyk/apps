@@ -9,7 +9,18 @@
 //   - Comfort idle; given up 20 s after the power-off (seat modules may stop answering once the car sleeps).
 // Comfort keeps where the seat was; once the car is on again with the door shut it brings it back (or, for a driver who
 // chose a memory, m1.js stops that way back and calls the memory).
-const CONFIRM_MS = 0, DEADLINE_MS = 20000, SEEN_MS = 10000;
+// 0.12.1 (the user's seats.log and comfort.log, 2026-12-19: an exit move hunted on the backrest, +39 -44 +31 and stopped
+// 71 counts short, while the diagnostic gateway was busy): once Comfort says done, the seat is checked against the exit
+// position (Comfort's status, when it gives the counters): an axis more than NEAR (40) away -> once more after RETRY_MS
+// (5 s) of Comfort idle, still off and parked; never a third.
+const CONFIRM_MS = 0, DEADLINE_MS = 20000, SEEN_MS = 10000, NEAR = 40, RETRY_MS = 5000, RETRY_DEADLINE_MS = 30000;
+const num = (v) => typeof v === 'number' && isFinite(v);
+/** axes more than NEAR from the exit position: ["LNV +71"]; target unknown: [] */
+function offBy(s) {
+    const t = s && s.exit; if (!t || !s.pos) return [];
+    return Object.keys(t).filter((a) => num(s.pos[a]) && Math.abs(t[a] - s.pos[a]) > NEAR)
+        .map((a) => a + ' ' + (t[a] - s.pos[a] > 0 ? '+' : '') + (t[a] - s.pos[a]));
+}
 
 class OffExit {
     /** prefs: { offExit() } */
@@ -33,21 +44,34 @@ class OffExit {
     observe(s) {
         if (!s.carOn && this.lastPower === true && this.prefs.offExit()) {
             const now = this.now();
-            this.pending = { due: now + CONFIRM_MS, deadline: now + DEADLINE_MS, at: now };
+            this.pending = { due: now + CONFIRM_MS, deadline: now + DEADLINE_MS, at: now, attempt: 1, idleAt: null };
             this.verify = null; this.set('waiting', '');
         } else if (s.carOn && this.pending) this.cancel('시동 다시 켜짐');
         this.lastPower = s.carOn;
         if (this.pending && !s.parked) this.cancel('차가 움직임');
+        const p = this.pending;
+        if (p) { if (s.busy) p.idleAt = null; else if (p.idleAt === null) p.idleAt = this.now(); }
         const v = this.verify;
         if (v) {
             if (s.job === 'exit' && s.jobSeat === 'driver') v.seen = true;
-            else if (v.seen) { this.verify = null; this.set('arrived', ((this.now() - v.at) / 1000).toFixed(1) + '초'); this.onLeft(s.pos); }
-            else if (this.now() - v.at > SEEN_MS) { this.verify = null; this.set('short', 'Comfort가 움직이지 않음'); }
+            else if (v.seen) {
+                this.verify = null;
+                const off = offBy(s);
+                if (off.length && v.attempt < 2) {
+                    const now = this.now();
+                    this.pending = { due: now + RETRY_MS, deadline: now + RETRY_DEADLINE_MS, at: v.start, attempt: 2, idleAt: s.busy ? null : now };
+                    return this.set('sent', '한 번 더 (' + off.join(', ') + ')');
+                }
+                if (off.length) this.set('short', off.join(', '));
+                else this.set('arrived', ((this.now() - v.start) / 1000).toFixed(1) + '초');
+                this.onLeft(s.pos);
+            } else if (this.now() - v.at > SEEN_MS) { this.verify = null; this.set('short', 'Comfort가 움직이지 않음'); }
         }
     }
     tick() {
         const p = this.pending, now = this.now();
         if (this.busy || !p || now < p.due) return Promise.resolve();
+        if (p.attempt === 2 && (p.idleAt === null || now - p.idleAt < RETRY_MS) && now <= p.deadline) return Promise.resolve();
         if (now > p.deadline) { this.cancel('Comfort가 계속 바쁨'); return Promise.resolve(); }
         this.busy = true;
         return this.comfort.refresh().then((s) => {
@@ -58,11 +82,12 @@ class OffExit {
             if (!s.exitSaved) return this.cancel('하차 위치가 저장되어 있지 않음');
             if (s.busy) return;
             this.pending = null;   // used up before sending: an error never repeats a move
-            this.verify = { at: this.now(), seen: false };
-            this.set('sent', '');
+            if (p.attempt === 2 && !offBy(s).length) { this.set('arrived', ((this.now() - p.at) / 1000).toFixed(1) + '초'); this.onLeft(s.pos); return; }
+            this.verify = { at: this.now(), start: p.attempt === 2 ? p.at : this.now(), seen: false, attempt: p.attempt };
+            this.set('sent', p.attempt === 2 ? '한 번 더' : '');
             return this.comfort.send({ op: 'exit', seat: 'driver', save: false });
         }).catch((e) => { this.pending = this.verify = null; this.set('cancelled', e.message); })
             .then(() => { this.busy = false; });
     }
 }
-module.exports = { OffExit, CONFIRM_MS, DEADLINE_MS };
+module.exports = { OffExit, CONFIRM_MS, DEADLINE_MS, NEAR, RETRY_MS };

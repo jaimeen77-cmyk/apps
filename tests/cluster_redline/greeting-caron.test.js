@@ -33,6 +33,15 @@ server.listen(SOCK, async () => {
         peer.write(line(true)); peer.write(line(false)); await wait(100);
         assert.strictEqual(cp.carOn, false); assert.deepStrictEqual(changes, [true, false], 'a change each, not every line');
         cp.sync(true); assert.strictEqual(got.length, 1, 'nothing more sent');
+        // (1.6.21) Comfort moving a seat: seatsBusy() while its job runs and 3 s after (the gateway reads wait)
+        let t = 1000; const cb = new ComfortPower({ socketPath: SOCK, now: () => t });
+        const seat = (job) => JSON.stringify({ state: { carOn: true, parked: true, seats: { job, moving: null }, ambient: {} } }) + '\n';
+        cb.sync(true); await wait(200); assert.strictEqual(cb.seatsBusy(), false, 'idle');
+        peer.write(seat('exit')); await wait(100); assert.strictEqual(cb.seatsBusy(), true, 'a job');
+        t = 5000; peer.write(seat(null)); await wait(100); assert.strictEqual(cb.seatsBusy(), true, 'just done');
+        t = 7999; assert.strictEqual(cb.seatsBusy(), true); t = 8001; assert.strictEqual(cb.seatsBusy(), false, '3 s after');
+        cb.close(); assert.strictEqual(cb.seatsBusy(), false, 'closed: never busy');
+        got.length = 1;
         cp.sync(false); assert.strictEqual(cp.known(), false);
         // no Comfort: not known, tried again only after 10 s
         let tries = 0; const none = new ComfortPower({ socketPath: path.join(dir, 'none.sock'), connect: (p) => { tries++; return net.createConnection(p); } });
@@ -41,8 +50,9 @@ server.listen(SOCK, async () => {
         none.close();
         // the worker: Comfort's carOn into the goodbye, the socket closed on stop; Delete logs takes ar.log and power.log too
         const w = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8');
-        assert(/comfortPower\.sync\(config\.appEnabled && driverGreeting\.wantsPower\(\)\);\s*driverGreeting\.power\(comfortPower\.known\(\) \? comfortPower\.carOn : null\);/.test(w));
+        assert(/comfortPower\.sync\(config\.appEnabled && \(driverGreeting\.wantsPower\(\) \|\| neededAux\.has\('batteryVoltage'\) \|\| neededAux\.has\('gearbox'\) \|\| blindOn \|\| sidesOn\)\);\s*driverGreeting\.power\(comfortPower\.known\(\) \? comfortPower\.carOn : null\);/.test(w));
         assert(/comfortPower\.close\(\)/.test(w));
+        assert(/if\(!seatsBusy\)batteryVoltage\.tick\(/.test(w) && /if\(!seatsBusy\)gearboxTemp\.tick\(/.test(w) && /if \(!comfortPower\.seatsBusy\(\)\) blindSpot\.tick\(/.test(w), '(1.6.21) no gateway reads while Comfort moves a seat');
         assert(/roadLog\.clear\(\['nav-probe\.log','economy\.log','ar\.log','power\.log'\]\)/.test(w), 'Delete logs: ar.log and power.log');
         const RL = require('../../apps/cluster_redline/road-log'), d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'caron-logs-'));
         ['ar.log', 'ar.log.1', 'power.log', 'power.log.1', 'road-alerts.log'].forEach((f) => fs.writeFileSync(path.join(d2, f), 'x'));
