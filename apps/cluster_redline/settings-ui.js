@@ -59,6 +59,7 @@ function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(dis
 // the design's name for a Position / size menu row
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
+const SUB_BACK=['auxMode','auxSelect','design','rlDesign','myPic','myPicQr','gong','greetSounds','layout','layoutPresets','position','arTurn','favView'];
 const ACTION_SCREENS=['rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
@@ -231,7 +232,7 @@ class SettingsPage{
   if(!this.open&&this.sub){const k=this.sub,up=SUB_PARENT[k]||null;this.sub=up;this.focus=Math.max(0,(up?SUBMENUS[up]:this.groupKeys(this.tab)).indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
   // a BC page's last step, Position / size: leaving it keeps the page's setup, positions and sizes too (1.3.41)
-  if(this.bcEdit&&this.open==='layout'&&!this.layoutKind){this.setPreview(false);this.placeDisplay=null;this.bcSave();return;}
+  if(this.bcEdit&&this.open==='layout'&&!this.layoutKind){this.bcCancel();return;}   // (1.6.22, the user: Back cancels; Done keeps it)
   // (1.3.109) from a Position / size screen back to its menu; from the menu back to Basic (the preview ends)
   // (1.4.37) the sound test back to Settings per driver
   if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
@@ -253,7 +254,8 @@ class SettingsPage{
   if(this.placeDisplay&&this.open==='layout'){this.open='place';this.layoutKind=null;this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.changed();return;}
   if(this.bcEdit&&this.bcEdit.kind==='mode'&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.modeEditEnd(false);return;}
-  if(this.open==='bcCheck'&&this.bcFromFollow||this.bcEdit&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.open='bc';this.bcEdit=null;this.bcFromFollow=false;this.draft=null;this.choice=0;this.changed();return;}
+  if(this.bcEdit&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.bcFromFollow=false;this.bcCancel();return;}   // (1.6.22) cancelled: the settings as before
+  if(this.open==='bcCheck'&&this.bcFromFollow){this.open='bc';this.bcEdit=null;this.bcFromFollow=false;this.draft=null;this.choice=0;this.changed();return;}
   if(this.open==='position'||this.open==='arTurn'){this.open='navMode';this.choice=0;this.changed();return;}
   if(this.open==='myPic'&&!this.bcEdit){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('car'));this.changed();return;}
   if(this.open==='favView'){this.open=null;}
@@ -397,6 +399,12 @@ class SettingsPage{
  // A BC page's setup done: what the cluster shows now is kept for that page, its positions and sizes too (1.3.41):
  // every cluster position / size / shown setting, applied again when BC comes to that page
  bcLayoutKeys(d){d=d==='hud'?'hud':'cluster';const keys=this.settings.schema.map(s=>s.key).concat(Object.keys(DEFAULTS));return keys.filter((k,i)=>keys.indexOf(k)===i&&k.indexOf(d)===0&&D.designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}   // (1.5.14) never the HUD features' places: theirs whatever the page or mode
+ // (1.6.22) Done: the page's (or the drive mode's) setup kept; Back: cancelled, the settings as they were before it
+ bcSnap(d){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=this.settings.get(k);});return snap;}
+ bcDone(){this.setPreview(false);this.placeDisplay=null;return this.bcSave();}
+ bcCancel(){const e=this.bcEdit;if(!e)return false;this.setPreview(false);this.placeDisplay=null;this.placeMode='off';if(e.kind==='mode')return this.modeEditEnd(false);
+  if(e.snap)Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
+  this.bcEdit=null;this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{});all[e.hmi]=all[e.hmi]||{};
   const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});
   all[e.hmi][e.page]={kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout};this.settings.set(pk,JSON.stringify(all));this.bcEdit=null;this.open='bc';this.choice=0;this.changed();return true;}
@@ -617,7 +625,10 @@ class SettingsPage{
   const p=y.projected||{},cp=p.CAR_PLAY||{},aa=p.ANDROID_AUTO||{},f=x=>x===true?'O':x===false?'X':'-';
   return tr('Yield')+': '+tr(y.active?'cluster released':'not now')+' · HUD '+f(y.hud)+' · CarPlay '+f(cp.available)+'/'+f(cp.active)+'/'+f(cp.metadataAvailable)+' · AA '+f(aa.available)+'/'+f(aa.active)+'/'+f(aa.metadataAvailable)+(y.provider?' · '+y.provider:'');
  }
- backButton(cv,targets){this.button(cv,targets,'Back',1210,448,326,64,()=>this.back(),false,'back');}
+ // (1.6.22, the user) a settings screen whose choices are saved at once ends with Done (the same as Back: to its menu); a
+ // step of a longer setup, a screen opened from another one and a submenu keep Back
+ backLabel(){const o=this.open;return !o||SUB_BACK.includes(o)||o==='headway'&&this.headwayReturn||o==='bcCheck'&&this.bcFromFollow?'Back':tr('Done');}
+ backButton(cv,targets){this.button(cv,targets,this.backLabel(),1210,448,326,64,()=>this.back(),false,'back');}
  drawChoices(cv,cfg,targets){
   const item=this.item(),list=options(item,cfg),start=Math.max(0,Math.min(list.length-4,this.choice-1));cv.text(tr(ROW_LABELS[item.key]||item.label),100,126,32,'#ef4050');
   list.slice(start,start+4).forEach((o,row)=>{const i=start+row,y=148+row*72;this.button(cv,targets,tr(o[1]),84,y,1452,68,()=>this.choose(i),this.choice===i,'choice'+i);});
@@ -744,7 +755,7 @@ class SettingsPage{
    let sum=this.bcSummary(s);while(sum.length>4&&cv.textWidth(sum,17,{literal:true})>440)sum=sum.slice(0,-2);
    cv.text(sum,330,y+rowH*0.68,17,'#91a1b6',{literal:true});
    // Set screen: its design, then its auxiliary values, then its Position / size (1.3.48); Waze: the cluster only
-   [['Set screen',()=>{this.bcEdit={hmi,page:key,display:d};this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();},s.kind==='redline',170,'edit']]
+   [['Set screen',()=>{this.bcEdit={hmi,page:key,display:d,snap:this.bcSnap(d)};this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();},s.kind==='redline',170,'edit']]
     .concat(d==='cluster'?[['Waze map',()=>setKind(key,'yield'),s.kind==='yield',120,'yield']]:[])
     .concat([['No change',()=>setKind(key,'keep'),s.kind==='keep',150,'keep'],['This page now',()=>{if(f)f.here(key);},here,190,'here']])
     .reduce((x,[l,act,on,w,id])=>{this.button(cv,local,tr(l),x,y+2,w,bh,act,on,'bc-'+key+'-'+id,17);return x+w+8;},d==='cluster'?866:994);
@@ -1874,8 +1885,9 @@ class SettingsPage{
   this.button(cv,local,hidden?'Show selected':'Hide selected',650,448,marks||alertOnly?260:540,56,()=>this.toggleHidden(false),hidden,'toggle-Hidden');
   if(alertOnly)this.button(cv,local,tr('Alerts first')+' · '+tr(clearOn?'On':'Off'),930,448,260,56,()=>{const values=this.previewRefresh();values.hudCarAlertClear=clearOn?'off':'on';this.setValues(values);this.layoutNote={at:Date.now(),text:clearOn?'Everything under the alert is shown.':'What is under the alert is hidden while it shows.'};this.changed();},clearOn,'alert-clear');  if(marks){const list=group.filter(p=>/^Mark/.test(p.key)),lines=list.every(p=>cfg[this.layoutPrefix(p)+'LineHidden']);this.button(cv,local,lines?'Show line':'Hide line',930,448,260,56,()=>this.toggleHidden(true),lines,'toggle-LineHidden');}
   // (1.6.16, the user) opened from the Position / size menu: Back smaller, and Done beside it straight back to the menu list
-  if(this.placeDisplay&&!this.bcEdit){this.layoutActions=local;targets.push.apply(targets,local);
-   this.button(cv,targets,'Back',1210,448,158,64,()=>this.back(),false,'back');this.button(cv,targets,tr('Done'),1378,448,158,64,()=>this.placeDone(),false,'done');return;}
+  // (1.6.22, the user) a BC page's or a drive mode's last step too: Done keeps its setup, Back cancels it
+  if(this.placeDisplay){this.layoutActions=local;targets.push.apply(targets,local);const bc=!!this.bcEdit;
+   this.button(cv,targets,'Back',1210,448,158,64,()=>this.back(),false,'back');this.button(cv,targets,tr('Done'),1378,448,158,64,()=>bc?this.bcDone():this.placeDone(),false,'done');return;}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
 

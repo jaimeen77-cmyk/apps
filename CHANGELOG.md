@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## Seats Easy Access 0.12.1 · HUD Redline 1.6.21 (seat moves: checked, and the gateway left to Comfort)
+## Seats Easy Access 0.12.1 · HUD Redline 1.6.24 (seat moves: checked, and the gateway left to Comfort)
 
 - The user's seats.log and comfort.log (2026-12-19) showed the back-and-forth inside Comfort's own moves: while the
   diagnostic gateway was busy ("no answer", "refused by the gateway (25)", "STOP unconfirmed") each stop came late, the
@@ -13,12 +13,28 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   takes the seat as there within 40 counts (was 80: a seat 70+ counts from M1 was taken as already there) and its one
   more recall waits 5 s of Comfort idle (was 2 s: sent right after an overshoot it made one more back-and-forth). Moved
   since the power-off stays at 80.
-- HUD Redline 1.6.21: while Comfort moves a seat, and 3 s after (its status' seats.job / seats.moving, the same read-only
+- HUD Redline 1.6.24: while Comfort moves a seat, and 3 s after (its status' seats.job / seats.moving, the same read-only
   socket as the goodbye), none of this app's gateway reads: battery voltage, gearbox temperature, the blind spot lamps
   (the BDC every 300 ms). The values on screen stay.
 - 시트 0.12.1: 하차 이동이 끝나면 하차 위치와 비교해 40 카운트 넘게 어긋나면 Comfort가 5초 쉰 뒤 한 번 더(세 번은 없음). 시동 이동의 '그 자리'는 40 카운트 안(전 80), 한 번 더는 5초 쉰 뒤(전 2초).
-- 허드레드라인 1.6.21: Comfort가 시트를 움직이는 동안과 그 뒤 3초는 배터리 전압·변속기 온도·사각지대(BDC 0.3초마다) 읽기를 쉽니다. 화면의 값은 그대로입니다.
+- 허드레드라인 1.6.24: Comfort가 시트를 움직이는 동안과 그 뒤 3초는 배터리 전압·변속기 온도·사각지대(BDC 0.3초마다) 읽기를 쉽니다. 화면의 값은 그대로입니다.
 - Tests: seats-recheck (new), greeting-caron (seatsBusy).
+
+## HUD Redline 1.6.23 (nothing of the cluster's music screen left behind)
+
+- Fix: after the cluster's Music layout, another layout showed parts of the music screen behind it. The music screen is a picture of its own, and the next layout sent only the parts it had redrawn, so the parts it had not changed since it was last shown kept the music's pixels. After a frame from another picture the whole frame is compared once.
+- 수정: 계기판 음악 화면에서 다른 레이아웃으로 바꾸면 음악 화면이 뒤에 조금 남아 보이던 문제. 바꾼 뒤 첫 화면은 전체를 비교해 보냅니다.
+
+## HUD Redline 1.6.22 (Done buttons)
+
+- BC mode screens and the drive modes' own screens: the last step (Position / size) has Back, smaller, and Done beside it. Done keeps the page's (the mode's) setup, as Back did before; Back now cancels it, the settings as they were before (Back from the earlier steps too).
+- The settings screens whose choices are saved at once (weather, rest, parking radar, navigation, vehicle alerts, BC mode, drive-mode display ...) end with Done instead of Back; it does what Back did. A step of a longer setup (design, auxiliary information), a screen opened from another one and the submenus keep Back.
+- BC 모드·주행 모드별 화면 설정: 마지막 위치·크기 화면에 작은 '뒤로가기'와 '완료'. 완료는 저장, 뒤로가기는 저장하지 않고 취소(앞 단계의 뒤로가기도 취소)합니다. 누르는 순간 저장되는 기능 설정 화면들은 '뒤로가기' 대신 '완료'로 바뀝니다(동작은 같음).
+
+## HUD Redline 1.6.21 (3D lanes: the U-turn lane)
+
+- Lane guidance, 3D arrows: the icon sheet's U-turn picture is a U-turn and a left turn together, so a lane with a U-turn and a left turn showed the left turn twice over each other, and a U-turn-only lane showed a left turn too. A lane with a U-turn is now drawn as the drawn arrows draw it (one stem that splits, lit as before); the other lanes stay 3D. The drawn and Glow styles are unchanged.
+- 차선안내 3D: 유턴이 있는 차로는 한 줄기에서 갈라지는 그림 화살표로 그립니다(유턴 그림에 좌회전이 겹치거나, 유턴만 있는 차로에 좌회전이 보이던 문제). 나머지 차로는 3D 그대로입니다.
 
 ## HUD Redline 1.6.20 (readouts on the cluster's album cover)
 

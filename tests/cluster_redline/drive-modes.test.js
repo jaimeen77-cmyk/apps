@@ -52,7 +52,8 @@ if(process.argv[2]){
  cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-own').run();assert.strictEqual(page.open,'rlDesign');
  const list=page.draw(new Canvas(1600,520)).targets.map(t=>t.id).filter(x=>/^rl-/.test(x||''));const i=list.indexOf('rl-gg');assert(i>=0,'G-G in the list '+list);
  page.choose(i);for(let n=0;n<4&&page.open!=='layout';n++){if(page.open==='auxMode')page.choose(2);else break;}
- assert.strictEqual(page.open,'layout','then Position / size');values.hudRpmGaugeOffsetX=33;page.back();
+ assert.strictEqual(page.open,'layout','then Position / size');values.hudRpmGaugeOffsetX=33;page.draw(new Canvas(1600,520)).targets.find(t=>t.id==='done').run();   // (1.6.22) Done keeps it
+
  assert.strictEqual(page.open,'modes');const saved=JSON.parse(values.hudModeSetup).sport.screen;assert.strictEqual(saved.design,'rl-gg');assert.strictEqual(saved.layout.hudRpmGaugeOffsetX,33);
  assert.strictEqual(values.hudDesign,'rl-classic','the common design back');assert.strictEqual(values.hudRpmGaugeOffsetX,0,'the common positions back');
  cv=page.draw(new Canvas(1600,520));cv.targets.find(t=>t.id==='mode-sport-common').run();assert.strictEqual(JSON.parse(values.hudModeSetup).sport.screen,undefined,'back to the common screen');

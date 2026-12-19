@@ -443,7 +443,7 @@ function start(ctx) {
             });
             const voltageWanted=live&&neededAux.has('batteryVoltage');
             const engineOn=controller.policy.rpm>0&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,auxNow=auxInfo.read(at);
-            // (1.6.21) Comfort moving a seat: no gateway reads of ours (its moves overshoot when the gateway is busy)
+            // (1.6.24) Comfort moving a seat: no gateway reads of ours (its moves overshoot when the gateway is busy)
             const seatsBusy=comfortPower.seatsBusy();
             if(!seatsBusy)batteryVoltage.tick(at,voltageWanted,engineOn);
             // (1.3.106) the gearbox oil temperature: the gearbox unit (read only) while its readout shows and the engine runs, else the car's signal
@@ -832,7 +832,7 @@ function start(ctx) {
             // engine runs; signs beside the turn arrows (blind-spot-overlay.js).
             const engineRuns = controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500;
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';
-            if (!comfortPower.seatsBusy()) blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);   // (1.6.21) not while Comfort moves a seat   // (1.4.46) also for the lane picture's side lanes
+            if (!comfortPower.seatsBusy()) blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);   // (1.6.24) not while Comfort moves a seat   // (1.4.46) also for the lane picture's side lanes
             blindSpotOverlay.tick(config, blindOn && !underPdc([D.blindRect(config, 'left'), D.blindRect(config, 'right')]) ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, D.previewShows(pv, config.hudTurnBlindSpot === 'on', (p) => /^Blind/.test(p) || blindOn && /^Turn/.test(p)));
             driverGreeting.setHybrid(config.engineProfile === 'hybrid');
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off');

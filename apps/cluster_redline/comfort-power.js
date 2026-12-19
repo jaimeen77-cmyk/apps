@@ -4,7 +4,7 @@
 // client), read only: nothing else is ever sent, and none of Comfort's code is here. carOn is the car's state, not the
 // engine's: the user's power.log (2026-12-12) showed it on through an auto start-stop stop and off 5.5 s after the engine
 // at the real switch-off. Open only while the goodbye wants it; a missing socket is tried again every RETRY_MS.
-// (1.6.21, the user's comfort.log and seats.log, 2026-12-19: Comfort's seat moves overshot and hunted while the
+// (1.6.24, the user's comfort.log and seats.log, 2026-12-19: Comfort's seat moves overshot and hunted while the
 // diagnostic gateway was busy - "no answer", "refused by the gateway (25)", "STOP unconfirmed") also whether Comfort is
 // moving a seat (its seats.job / seats.moving), so this app's own gateway reads (battery voltage, gearbox temperature,
 // the blind spot lamps from the BDC every 300 ms)

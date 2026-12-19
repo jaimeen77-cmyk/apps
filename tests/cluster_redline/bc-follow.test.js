@@ -66,7 +66,7 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
   scr().find(x=>x.id==='bc-torque-edit').run();assert.strictEqual(page.open,'rlDesign');page.choose(1);assert.strictEqual(page.open,'auxMode','then its auxiliary values');
   page.choose(0);assert.strictEqual(page.open,'auxSelect');
   page.choose(require(root+'/display-config').METRICS.indexOf('oil'));page.choose(require(root+'/display-config').METRICS.length);assert.strictEqual(page.open,'layout','then its Position / size (1.3.41)');
-  page.adjust(0,1);const moved=v.clusterOffsetX;page.back();assert.strictEqual(page.open,'bc','back to the list');
+  page.adjust(0,1);const moved=v.clusterOffsetX;scr().find(x=>x.id==='done').run();assert.strictEqual(page.open,'bc','Done: back to the list (1.6.22)');
   const saved=JSON.parse(v.bcPages).ID7.torque;assert.strictEqual(saved.kind,'redline');assert.deepStrictEqual(JSON.parse(saved.aux).items,['oil']);assert.strictEqual(saved.design,'own');assert.strictEqual(saved.alert,'circle');
   assert(saved.layout&&Object.keys(saved.layout).length>4,'positions and sizes kept');assert(Object.keys(saved.layout).every(k=>/^cluster/.test(k)),'the cluster\'s only');
   // applied again when BC comes to that page
