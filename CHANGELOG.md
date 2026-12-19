@@ -2,9 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.27 · lead-car helper 0.14.21 (music sources read as before, the others looked at 3 at a time)
+## HUD Redline 1.6.27 · lead-car helper 0.14.21 (music sources read as before, the others looked at 3 at a time; the cluster's Music faster on a new song)
 
 - The user (probe-1.txt): a source switch still took over 10 s. 0.14.19/0.14.20 kept only the source playing and, on a look, started every other one at once (12 redline-someip on a head unit already at 70 % CPU), all left running when no song was found. Now, as before 0.14.19, the known sources (USB 2, CarPlay 10, Android Auto 41, and any found with a song) always stay, so a switch is instant; the others are looked at 3 at a time for 8 s each once nothing has played for 3 s (once until something plays again): one playing ends the look, one with a song is kept from then on, the rest end.
+- The user: on a new song the cluster's Music changed about a second after the HUD's music notice. The helper sent a new cover's pixels only in its once-a-second message, and until then the app drew the note square; now the pixels go out at once in the next message (helper 0.14.21), and the app keeps the last cover for at most 1.5 s while they come. The cluster's picture (the cover and its blurred sides) is now kept and drawn again only for a new cover (a new title only writes the title, about 14 times cheaper), and a new picture is drawn about twice as fast. With the probe log on, each song change on the cluster goes to the events log (when it was drawn, when the cover's pixels came, the drawing time).
+- 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 ## Seats Easy Access 0.12.3 (value check: what Comfort says about doors)
 

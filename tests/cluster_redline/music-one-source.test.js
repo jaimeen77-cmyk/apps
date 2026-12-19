@@ -35,6 +35,10 @@ L.probe.on=true;
 // one playing ends the look at once
 {const T=3e6;reset(T);L.multiTick(T+10000);V['currentItemMetadata@5']={hex:item({title:'BT',artist:'b'}),at:T+11000};V['playerState@5']={hex:'01',at:T+11000};
  L.multiTick(T+11000);assert.strictEqual(S.round,null);assert.deepStrictEqual(insts(),[2,5,10,41]);assert(L.multiKnown.has(5));assert.deepStrictEqual(started,[3,4,5]);}
+// the centre-box USB opened during a look: its instances are not ended by the look, nor looked at again
+{const T=4e6;reset(T);L.multiTick(T+10000);assert.deepStrictEqual(started,[3,4,5]);
+ L.multiKnown.add(3);L.multiKnown.add(33);S.pruned.delete('0xb042/33');M.push(kid(33));   /* what usbOpen does */
+ L.multiTick(T+18000);assert(M.some(c=>c.inst===3)&&M.some(c=>c.inst===33),'the USB readers stay');assert(!ended.includes(3));assert.deepStrictEqual(started,[3,4,5,7,34,40],'33 not looked at');}
 L.probe.on=false;
 console.log('PASS: helper 0.14.21: the known media player sources always read, the others looked at 3 at a time when nothing plays');
 process.exit(0);

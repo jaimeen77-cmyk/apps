@@ -354,10 +354,12 @@ function multiLook(now, why) {
 function multiBatch(now) {
     const r = multiState.round; if (!r) return;
     r.cur.forEach((k) => { const inst = keyInst(k), sid = k.slice(0, k.indexOf('/'));
-        if (multiSong(inst)) { if (!multiKnown.has(inst)) { multiKnown.add(inst); log('probe: a song on instance ' + inst + ', kept'); } return; }
+        if (multiKnown.has(inst)) return;   // (known meanwhile: the centre-box USB opened it, usbOpen)
+        if (multiSong(inst)) { multiKnown.add(inst); log('probe: a song on instance ' + inst + ', kept'); return; }
         multiChildren.filter((c) => c.sid === sid && c.inst === inst).forEach((c) => { multiChildren.splice(multiChildren.indexOf(c), 1); endChild(c); });
         Object.keys(probe.values).forEach((v) => { if (v.slice(-('@' + inst).length) === '@' + inst) delete probe.values[v]; });
         multiState.pruned.add(k); });
+    r.left = r.left.filter((k) => multiState.pruned.has(k));   // (one opened meanwhile, by the centre-box USB: not looked at)
     r.cur = r.left.splice(0, MULTI_BATCH); r.at = now;
     if (!r.cur.length) { multiState.round = null; return; }
     r.cur.forEach((k) => { multiState.pruned.delete(k); multiStart(k.slice(0, k.indexOf('/')), keyInst(k)); });

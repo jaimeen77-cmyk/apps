@@ -134,6 +134,10 @@ function start(ctx) {
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(client); let pdcView = null;
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
     let musicPausedAt=null;const MUSIC_PAUSE_MS=2000;   /* (1.6.19) the cluster's pause sign */
+    /* (1.6.27, the user: the cluster's Music a second late on a new song) while a new cover's pixels are on their way the
+       last one stays (not the note square) for at most COVER_WAIT_MS; with the probe log on, each new song's times go to the
+       events log: the cover's pixels after the title, the cluster's drawing */
+    let coverWait={seq:null,at:0},songMark=null;const COVER_WAIT_MS=1500;
     const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();const AR=require('./ar-nav'),arNav=new AR.ArNav();let arPhase=0;let arDistKey=null,arDistAt=null;let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(client);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
@@ -584,13 +588,17 @@ function start(ctx) {
             // (1.5.53, helper 0.13.22) the song now and its cover (a small RGB square sent once for each new one: the app says
             // which it has, coverSeq); a sample in the layout editor's preview
             { const mv = musicOn && probeLive && probeLive.music, pv2 = previewPresence.fresh() ? D.layoutPreview(config) : null;
-              if (mv && mv.cover && mv.cover.seq !== musicCoverSeq) { const c = mv.cover;
-                  if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; }
+              { const sk = mv ? (mv.title || '') + '\u0001' + (mv.artist || '') : null; if (sk && (!songMark || songMark.k !== sk)) { songMark = { k: sk, at: Date.now(), coverIn: null, logged: false }; } }
+              if (mv && mv.cover && mv.cover.seq !== musicCoverSeq) { const c = mv.cover; if (coverWait.seq !== c.seq) coverWait = { seq: c.seq, at };
+                  if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; if (songMark && songMark.coverIn === null) songMark.coverIn = Date.now() - songMark.at; }
                   else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
               // (1.6.19, the user) paused for more than MUSIC_PAUSE_MS (not the short stop between songs): the cluster's album
               // cover dimmed with a pause sign (cover-fill.js)
               if (mv && mv.playing === false) { if (musicPausedAt === null) musicPausedAt = at; } else musicPausedAt = null;
-              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, paused: musicPausedAt !== null && at - musicPausedAt >= MUSIC_PAUSE_MS, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
+              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, paused: musicPausedAt !== null && at - musicPausedAt >= MUSIC_PAUSE_MS, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && (musicCover.seq === mv.cover.seq || coverWait.seq === mv.cover.seq && mv.cover.seq !== musicCoverSeq && at - coverWait.at < COVER_WAIT_MS) ? musicCover : null } : null;
+              if (config.probeLog === 'on' && ctx.dataDir) painter.onFill = (ms, pic, m) => { const sm = songMark; if (!sm || sm.logged || !m || (m.title || '') + '\u0001' + (m.artist || '') !== sm.k || !pic && sm.coverIn === null && Date.now() - sm.at < COVER_WAIT_MS) return; sm.logged = true;
+                  try { require('./app-log').note(ctx.dataDir, 'music change on the cluster: drawn ' + (Date.now() - sm.at) + ' ms after the song came (cover pixels ' + (sm.coverIn === null ? 'not yet' : 'after ' + sm.coverIn + ' ms') + ', drawing ' + ms + ' ms' + (pic ? ', new picture' : '') + ')'); } catch (e) {} };
+              else painter.onFill = null;
               controller.aux.music = musicNow || (pv2 && (pv2.display === 'hud' && config.hudDesign === 'rl-music' || pv2.display === 'cluster' && config.clusterDesign === 'rl-music') ? musicSample() : null); }
             // (1.5.60) the AR navigation arrow (ar-nav.js): a sample in the layout editor's preview
             { const on = live && config.appEnabled && arFaces.length > 0, pv3 = previewPresence.fresh() ? D.layoutPreview(config) : null;
