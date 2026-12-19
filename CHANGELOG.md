@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.20 (readouts on the cluster's album cover)
+
+- Music on the cluster: the title and artist right-aligned against the cover, from the blurred side's left edge. The cluster's Auxiliary information (torque, power, boost, oil ...) shows as text on the blurred sides: one at the left, two left and right, three or four two at the left; the left ones right-aligned, the right ones left-aligned, both against the cover. The picture is kept and only the numbers are written again, 4 times a second at most. Auxiliary information off: none.
+- 계기판 음악: 제목·가수를 앨범 그림 쪽에 붙여 오른쪽 정렬합니다. 계기판 부가정보(토크·마력·부스트·오일 등)가 흐린 칸에 글자로 나옵니다(왼쪽 칸은 오른쪽 정렬, 오른쪽 칸은 왼쪽 정렬). 그림은 그대로 두고 숫자만 다시 씁니다(1초에 4번까지). 부가정보를 끄면 나오지 않습니다.
+
 ## HUD Redline 1.6.19 (the pause sign on the cluster's album cover)
 
 - Music on the cluster: paused for more than 2 s (not the short stop between songs), the whole display dims and a large pause sign shows in the middle; playing again brings it back. Repainted only when it pauses and when it plays again.

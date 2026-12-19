@@ -50,20 +50,54 @@ function pause(cv, w, h) {
     const cx = w / 2, cy = h / 2, r = 70 * k, bw = 22 * k, bh = 80 * k, gap = 20 * k;
     cv.circle(cx, cy, r, [0, 0, 0, 150]); cv.roundRect(cx - gap / 2 - bw, cy - bh / 2, bw, bh, 5 * k, [255, 255, 255, 240]); cv.roundRect(cx + gap / 2, cy - bh / 2, bw, bh, 5 * k, [255, 255, 255, 240]);
 }
-// (1.6.18, the user: the title all the time, at the top left) the song's title and artist on the blurred side at the
-// left, from the top, the cover not covered: the title up to two lines (smaller first), the artist under it, a short line
-// under them
+// (1.6.18, the user: the title all the time, at the top left; 1.6.20: right-aligned, from the blurred side's left edge
+// to the cover) the song's title and artist on the blurred side at the left, from the top, the cover not covered: the
+// title up to two lines (smaller first), the artist under it, a short line under them
 function title(cv, m, x0, h) {
-    const MD = require('./music-draw'), k = h / H, pad = Math.round(24 * k), x = pad, tw = x0 - pad - Math.round(16 * k), o = { font: 'bold', literal: true };
+    const MD = require('./music-draw'), k = h / H, pad = Math.round(24 * k), xr = x0 - Math.round(16 * k), tw = xr - pad, o = { font: 'bold', literal: true, align: 'right' };
     if (tw < 40 * k || !(m.title || m.artist)) return;
     let z = 44 * k, lines = MD.wrap(cv, m.title || '', z, tw, o, 99);
     while (z > 26 * k && (lines.length > 2 || cv.textWidth(lines[0] || '', z, o) > tw)) { z -= 2 * k; lines = MD.wrap(cv, m.title || '', z, tw, o, 99); }
     lines = MD.wrap(cv, m.title || '', z, tw, o, 2);
     const az = Math.round(26 * k), step = Math.round(z * 1.12), top = Math.round(36 * k + z * 0.8);
-    lines.forEach((t, i) => cv.text(t, x, top + i * step, z, [255, 255, 255, 255], o));
-    const ay = top + (lines.length - 1) * step + Math.round(az * 1.5); if (m.artist) cv.text(MD.fit(cv, m.artist, az, tw, o), x, ay, az, [200, 205, 212, 255], o);
-    cv.fillRect(x, ay + Math.round(18 * k), Math.round(60 * k), Math.max(2, Math.round(4 * k)), [255, 255, 255, 200]);
+    lines.forEach((t, i) => cv.text(t, xr, top + i * step, z, [255, 255, 255, 255], o));
+    const ay = top + (lines.length - 1) * step + Math.round(az * 1.5); if (m.artist) cv.text(MD.fit(cv, m.artist, az, tw, o), xr, ay, az, [200, 205, 212, 255], o);
+    const lw = Math.round(60 * k); cv.fillRect(xr - lw, ay + Math.round(18 * k), lw, Math.max(2, Math.round(4 * k)), [255, 255, 255, 200]);
 }
+// (1.6.20, the user: "readouts such as power and torque too; those at the left right-aligned, those at the right
+// left-aligned") the cluster's readouts (Auxiliary information, as for the other layouts) as text on the blurred sides,
+// both against the cover, stacked from the bottom: one at the left; two: left and right; three or four: two at the left.
+/** The readouts the cluster shows now: [{side, label, value, unit, tone}] (none with Auxiliary information off). */
+// A number that changed less than 250 ms ago waits (as the other layouts' readouts, render-state.js), so the cover is
+// copied 4 times a second at most; another choice of items shows at once.
+const HOLD_MS = 250; let held = { key: null, ids: '', list: [], at: -Infinity };
+function reads(state) {
+    let r = []; try { r = require('./redline-hud').readouts(state, 'cluster'); } catch (e) { return []; }
+    const slots = require('./display-config').metricSlots(r.map((x) => x.id)), ids = r.map((x) => x.id).join(','), now = isNum(state.now) ? state.now : Date.now();
+    const list = r.map((x, i) => ({ side: slots[i] ? slots[i].side : 0, label: String(x.label || ''), value: String(x.value), unit: /°$/.test(String(x.value)) ? '' : String(x.unit || ''), tone: x.tone || 'text' })), k = readKey(list);
+    if (k === held.key) return held.list;
+    if (ids === held.ids && now - held.at < HOLD_MS && now >= held.at) return held.list;
+    held = { key: k, ids, list, at: now }; return list;
+}
+const TONE = { cold: [120, 190, 255, 255], hot: [255, 90, 80, 255], text: [255, 255, 255, 255] }, GREY = [190, 198, 210, 255];
+function readouts(cv, list, w, h) {
+    const k = h / H, s = Math.min(w, h), x0 = Math.round((w - s) / 2), xr = x0 - Math.round(16 * k), xl = x0 + s + Math.round(16 * k), tw = xr - Math.round(24 * k);
+    const vz = Math.round(56 * k), lz = Math.round(22 * k), uz = Math.round(20 * k), row = Math.round(100 * k), bottom = h - Math.round(40 * k), gap = Math.round(6 * k);
+    const b = { font: 'bold', literal: true }, n = { font: 'num', literal: true }, l = { literal: true };
+    [0, 1].forEach((side) => { const g = list.filter((r) => r.side === side), right = side === 0;
+        g.forEach((r, i) => { const y = bottom - (g.length - 1 - i) * row, uw = r.unit ? cv.textWidth(r.unit, uz, l) + gap : 0, col = TONE[r.tone] || TONE.text;
+            let z = vz; while (z > 20 * k && cv.textWidth(r.value, z, n) + uw > tw) z--;
+            if (right) { cv.text(r.label, xr, y - Math.round(58 * k), lz, GREY, Object.assign({ align: 'right' }, b)); if (r.unit) cv.text(r.unit, xr, y, uz, GREY, Object.assign({ align: 'right' }, l)); cv.text(r.value, xr - uw, y, z, col, Object.assign({ align: 'right' }, n)); }
+            else { cv.text(r.label, xl, y - Math.round(58 * k), lz, GREY, b); cv.text(r.value, xl, y, z, col, n); if (r.unit) cv.text(r.unit, xl + cv.textWidth(r.value, z, n) + gap, y, uz, GREY, l); }
+        }); });
+}
+/** The cover picture (draw's canvas, kept) with the readouts over it, into out (reused; a new canvas the first time). */
+function compose(base, list, out) {
+    const { Canvas } = require('./kit/canvas'); if (!out || out.w !== base.w || out.h !== base.h) out = new Canvas(base.w, base.h);
+    out.d.set(base.d); readouts(out, list, base.w, base.h); return out;
+}
+/** What the readouts show, for render-state.js: a new number repaints them (the cover itself is kept). */
+function readKey(list) { return list.map((r) => r.side + r.label + '\u0001' + r.value + r.unit + r.tone).join('|'); }
 /** The key: the picture, the title and the artist (1.6.18), paused or not (1.6.19); a song's time repaints nothing. */
 function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + '|t:' + (m.title || '') + '\u0001' + (m.artist || '') + (m.paused ? '|p' : ''); }
-module.exports = { W, H, draw, key, blurred, at };
+module.exports = { W, H, draw, key, blurred, at, reads, readouts, compose, readKey };
