@@ -31,6 +31,23 @@ function counts(o) {
 }
 
 /** Comfort's status line -> the few things this app uses, or null */
+// 0.12.3 (value check, seats.log; the user: "move to M1 before the ignition"): the door is needed (the seat must not move
+// while the driver gets in) and the app cannot read it from the car itself, so what Comfort's status says about doors is
+// logged: its top-level keys and every field whose name has "door" (not the ambient light's zones), cut short.
+function doorsOf(st) {
+    const out = [];
+    const walk = (o, p, d) => {
+        if (!o || typeof o !== 'object' || d > 4 || out.length > 12) return;
+        Object.keys(o).forEach((k) => {
+            const q = p ? p + '.' + k : k;
+            if (q === 'ambient' || q === 'seats') return;
+            if (/door|tuer/i.test(k)) out.push(q + '=' + JSON.stringify(o[k]).slice(0, 80));
+            else walk(o[k], q, d + 1);
+        });
+    };
+    walk(st, '', 0);
+    return out.join(' ').slice(0, 400) || null;
+}
 function stateOf(m) {
     const st = m && m.state, seats = st && st.seats;
     if (!st || typeof st.carOn !== 'boolean' || !seats || typeof seats !== 'object') return null;
@@ -47,6 +64,8 @@ function stateOf(m) {
         exit: one(seats.exit && seats.exit.driver),
         // 0.12.2 (value check, seats.log): what Comfort's status gives for the driver's exit position (0.12.1's check never
         // ran on the car: no counters there), cut short
+        keys: Object.keys(st).sort().join(',').slice(0, 200),
+        doors: doorsOf(st),
         exitRaw: seats.exit ? JSON.stringify(seats.exit.driver === undefined ? null : seats.exit.driver).slice(0, 160) : null,
         busy: !!(seats.moving || seats.job),
         // 0.12.0 (seats.log): which seat and axis Comfort is moving

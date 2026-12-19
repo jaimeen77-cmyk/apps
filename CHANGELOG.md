@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.12.3 (value check: what Comfort says about doors)
+
+- The user's third logs (2026-12-19, 17:17): every recall with the car on had Comfort's "STOP unconfirmed: no answer"
+  (13:51, 16:24, 17:17; HUD Redline 1.6.24 installed), the seat overshot by 50-70 counts and the one more recall hunted;
+  no move with the car off ever had it. The user chose: move to M1 / M2 before the ignition, once the driver is in.
+- The seat must not move while the driver gets in, and the app cannot read the doors from the car (its permissions are
+  the template's), so first a value check: seats.log gets Comfort's status' top-level keys (`keys`) and every field
+  named like a door outside the ambient light (`doors`), cut short. Nothing else changes.
+- Also seen: Comfort's status gives the exit position as `true` only (`exitRaw`), so the counters kept at the app's own
+  save (0.12.2) are the only target.
+- 시트 0.12.3(값 확인): 시동 켜기 전에 M1으로 옮기려면 운전석 문이 닫혔는지 알아야 해서, Comfort 상태에 문 정보가 있는지 seats.log에 남깁니다. 동작은 바뀌지 않습니다.
+
 ## HUD Redline 1.6.26 · lead-car helper 0.14.20 (a new music source found sooner)
 
 - The user: switched to the USB music, the song on the display took too long. Since 0.14.19 only the source playing is read, and another one was looked for when the HMI's song changed elsewhere (which this car never sends: HmiMediaState cannot be subscribed) or after the kept source was quiet for 20 s. Now 3 s: a source switched stops the one before, so the new song shows about 5 s later. A pause looks once (about 10 s of extra readers); the gap between two songs is shorter than 3 s.
