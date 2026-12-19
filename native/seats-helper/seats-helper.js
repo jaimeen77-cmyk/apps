@@ -23,12 +23,22 @@
 // driver door closed with the car off since that car off (leaving the car is the first, getting in the next), the last
 // door opening and the last "car standby, nobody in the car" (the car's own: the driver got out). Read
 // only: Comfort's file is never changed, nothing is sent to the car.
+// 0.4.0 value check (the user: "the car knows by the weight that someone sits; read it"): while the door is followed
+// (the car off) one seats-someip (this helper's own read-only SOME/IP reader, 0.1.0's, the same as redline-lead's
+// redline-someip; it only subscribes, never calls a method or sets a field) subscribes the car's
+// de.bmw.infrastructure.occupantmodel.SeatInformation (0x1030 v1, instance 1) field seatOccupancyStatusForEachSeat
+// (0x8001, group 1): found in 0.1.0's seat check (seats.txt, 2026-12-12; "not offered" at that moment). The status tells
+// the app {"occ":{"offered":bool|null,"hex":"..","at":ms,"n":count}} - its raw bytes, to be matched with the door lines
+// and someone sitting down in seats.log. Not IterioDev's hmictl: Comfort's files are never used.
 // With no app connected nothing runs but the socket. (0.1.0's seat check, SOME/IP read only, is gone with Seats 0.9.0.)
 const net = require('net'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), cp = require('child_process');
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const DIR = process.env.SEATS_HELPER_DIR || '/run/seats-helper', SOCK = path.join(DIR, 'seats.sock');
 const PORT = Number(process.env.SEATS_PORT) > 0 ? Number(process.env.SEATS_PORT) : 18890, TAG = 'seats-helper-share';
 const COMFORT_LOG = process.env.SEATS_COMFORT_LOG || '/var/opt/iteriodev-comfort/comfort.log';
+const BIN = process.env.SEATS_SOMEIP || path.join(__dirname, 'seats-someip');
+const OCC_SPEC = '0x1030:1:1:1:0x8001:f', OCC_SID = '0x1030', OCC_ID = '0x8001', HEX_MAX = 128;
+const occ = { child: null, offered: null, hex: null, at: 0, n: 0, error: null };
 const DIR_OK = process.env.SEATS_DIR_OK ? new RegExp(process.env.SEATS_DIR_OK) : /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
 const ASK_MS = 5000, MAX_FILE = 8 * 1024 * 1024, LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
 const NFT = process.env.SEATS_NFT || 'nft';
@@ -163,14 +173,42 @@ function doorRead() {
     } catch (e) { /* no log yet */ } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
     if (changed) { log('driver door ' + door.driver + ' (' + door.closes + ' closed since the car off)'); send(); }
 }
+// --- 0.4.0: seat occupancy (value check), only while the door is followed
+function occStart() {
+    if (occ.child) return;
+    let c; try { c = cp.spawn(BIN, [OCC_SPEC], { stdio: ['pipe', 'pipe', 'ignore'] }); } catch (e) { occ.error = String(e.code || e.message); return; }
+    occ.child = c; occ.error = null; let buf = '';
+    c.on('error', (e) => { occ.error = String(e.code || e.message); });
+    c.on('exit', () => { if (occ.child === c) occ.child = null; });
+    c.stdout.setEncoding('utf8');
+    c.stdout.on('data', (d) => {
+        buf += d; if (buf.length > 65536) buf = '';
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); occLine(l); }
+    });
+}
+function occLine(l) {
+    const p = l.trim().split(' ');
+    if (p[0] === 'av' && p[1] === OCC_SID) { const v = p[3] === '1'; if (v !== occ.offered) { occ.offered = v; send(); } }
+    else if (p[0] === 'ev' && p[1] === OCC_SID && p[2] === OCC_ID) {
+        const h = (p[3] || '').slice(0, HEX_MAX).toLowerCase(); occ.n++;
+        if (h !== occ.hex) { occ.hex = h; occ.at = Date.now(); log('seat occupancy ' + h); send(); }
+    } else if (p[0] === 'error') occ.error = l.slice(0, 80);
+}
+function occStop() {
+    const c = occ.child; occ.child = null;
+    if (c) try { c.stdin.end(); c.kill(); } catch (e) {}
+    Object.assign(occ, { offered: null, hex: null, at: 0, n: 0 });
+}
 function doorFollow() {
     door.askedAt = Date.now();
     if (door.timer) return;
     door.timer = setInterval(() => { if (Date.now() - door.askedAt > ASK_MS) return doorStop(); doorRead(); }, FOLLOW_MS);
-    doorRead(); send();
+    occStart(); doorRead(); send();
 }
 function doorStop() {
     if (door.timer) clearInterval(door.timer);
+    occStop();
     Object.assign(door, { timer: null, offset: -1, rest: '', ino: null, driver: null, at: 0, off: 0, on: 0, closes: 0, opened: 0, standby: 0 });
 }
 function message() {
@@ -178,7 +216,8 @@ function message() {
         urls: page.server ? addresses().map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [] },
         files: page.server ? sizes() : null,
         door: door.timer && door.driver ? { driver: door.driver, at: door.at, off: door.off, on: door.on, closes: door.closes,
-            opened: door.opened, standby: door.standby } : null }) + '\n';
+            opened: door.opened, standby: door.standby } : null,
+        occ: door.timer ? { offered: occ.offered, hex: occ.hex, at: occ.at, n: occ.n, error: occ.error } : null }) + '\n';
 }
 function command(l) {
     let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
@@ -210,4 +249,4 @@ function serveSocket() {
     return server;
 }
 if (require.main === module) serveSocket();
-module.exports = { VERSION, PORT, door, doorStop, command, message, serve, serveSocket, readLog, sizes, clients, sync, page, pageOff };
+module.exports = { VERSION, PORT, door, doorStop, occ, occLine, command, message, serve, serveSocket, readLog, sizes, clients, sync, page, pageOff };

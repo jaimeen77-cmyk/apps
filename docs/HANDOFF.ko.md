@@ -356,6 +356,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 다섯 번째 기록(18:10~18:13, 0.13.0): 시동 전 M1 7.0초, 6 카운트 차이, 오류 없음. 시동 때 되돌리기는 시트가 움직이기 전에 멈춤, 다시 부르지 않음. 단 정지가 1.1초에 3번 나감.
 - 0.13.1: 정지 뒤 3초는 다시 안 보냄(`STOP_WAIT_MS`). 시동 전 이동 뒤 시동 때 `check` 대기: 8초 뒤 운전자 다시 읽어 `earlyId`와 같으면 '시동 전 도착', 다르면 그 운전자 선택대로(다른 키: 13:41 기록에서 프로필이 시동 1초 전에 바뀜). 문 줄마다 프로필 강제 읽기(seats.log `driver`로 언제 바뀌는지 확인).
 - 0.14.0(사용자: "시동 안 키고 문이 열리면 다시 뒤로", "무게로 사람이 탄 걸 알 텐데"): 시동 전에 앞으로 옮긴 뒤(`earlyTouched`) 시동 꺼진 채 문이 열리면 `onBack` → `offExit.again('문 열림')`. 무게(착석) 값은 Comfort 상태·기록 어디에도 없음. 'nobody in the car'는 문과 시동 버튼으로만 바뀜. 값 확인: `logprobe.js`가 앱 계정으로 comfort.log를 열 수 있는지 seats.log `comfortLog`에 남김(열리면 도우미 없이 문 읽기 가능).
+- 사용자: "무게를 hmictl로 읽어봐". hmictl은 Comfort(IterioDev, PolyForm Strict) 것이라 쓰지 않음. 0.1.0의 seats-someip(우리 것, redline-someip와 같음)을 되살려 시트 도우미 0.4.0이 시동 꺼진 동안 `SeatInformation` 0x1030 `seatOccupancyStatusForEachSeat` 0x8001(그룹 1, 필드)을 구독, seats.log `occ`에 원시 바이트. seats.txt(12-12)에서는 '제공 안 됨'이었고 comfort.log에는 Comfort가 같은 것을 구독(`sub 0x1030 1 1 1 0x8001: ok`). 다음: 기록에서 앉음/내림과 바이트를 맞춰 보고, 맞으면 문 닫힘 + 운전석 착석일 때만 이동.
 - 확인할 것: seats.log의 `door` 줄과 '시동 전' 이동, comfort.log에서 시동 전 이동에 `STOP unconfirmed`가 없는지, 시동 직후 Comfort 되돌리기가 그래도 시작하는지.
 
 ## 9. MSA 버튼 값 확인 계획 (만들지 않음, 2026-12-18)

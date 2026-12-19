@@ -45,7 +45,10 @@ From 0.14.0 the door opened with the car still off after such a move (or during 
 position (with ignition off: exit position On; Off: only stopped); the next door shut moves it again. Value check
 (0.14.0): whether the app can read Comfort's log itself (no helper) goes to seats.log (`comfortLog`: opened or the
 error, the file's owner and mode; none of its text) at the app start and each power-off. No seat occupancy (weight)
-is in Comfort's status or log; its "nobody in the car" follows the doors and the start button, not someone sitting. Called before: at the power-on the driver is read again after 8 s; the same driver: left there ('시동 전 도착'); another driver (another key; the car's profile can change only about a second before the power-on): that driver's choice. Comfort's way back still stopped; from 0.13.1 one stop, another only when Comfort still runs it 3 s later.
+is in Comfort's status or log; its "nobody in the car" follows the doors and the start button, not someone sitting.
+Value check (Seats helper 0.4.0): with the car off the helper subscribes the car's `SeatInformation` (0x1030)
+`seatOccupancyStatusForEachSeat` with its own reader (seats-someip; not Comfort's hmictl) and seats.log gets its raw
+bytes (`occ`) beside the door lines; nothing moves by it yet. Called before: at the power-on the driver is read again after 8 s; the same driver: left there ('시동 전 도착'); another driver (another key; the car's profile can change only about a second before the power-on): that driver's choice. Comfort's way back still stopped; from 0.13.1 one stop, another only when Comfort still runs it 3 s later.
 No helper, the head unit started after the door shut, or only one door shut since the car off (a driver change): the
 power-on move as before. Limit: only the door is seen, so taking something out of the car and shutting the door can
 move the empty seat (about 14 of 183 power-ons in the past logs); the next entry then finds M1/M2, not the exit position.

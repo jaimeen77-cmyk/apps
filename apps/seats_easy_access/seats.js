@@ -58,6 +58,8 @@ class Seats extends EventEmitter {
         });
         this.comfort.on('change', () => this.emit('change'));
         this.comfort.on('lost', () => this.helper.setDoors(false));
+        // 0.14.0 value check: the car's seat occupancy (seats-helper 0.4.0, SOME/IP 0x1030 0x8001), raw, beside the door lines
+        this.helper.on('occ', (o) => this.log.write('occ', o));
         // 0.13.0: the driver door (Comfort's log, through the Seats helper 0.3.0) for the move before the power-on
         this.helper.on('door', (d) => {
             this.log.write('door', d);

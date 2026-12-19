@@ -4,11 +4,17 @@ The Seats app's own helper. It runs as root (systemd `seats-helper.service`) bec
 unit's firewall opened for its port, which an app cannot do. It uses nothing of HUD Redline's helper (`redline-lead`)
 or of Comfort's code.
 
+- `seats-someip` (0.4.0, again): subscribes the SOME/IP fields it is given and prints them; read only.
 - `seats-helper.js`: the socket `/run/seats-helper/seats.sock` (0666) the Seats app talks to; with no app connected
   nothing runs but the socket.
 
 ## Versions
 
+- 0.4.0: value check - seat occupancy. While the door is followed (car off) `seats-someip` (this helper's own
+  read-only SOME/IP reader, 0.1.0's; `src/seats-someip.cpp`, the same as redline-lead's redline-someip) subscribes
+  `de.bmw.infrastructure.occupantmodel.SeatInformation` 0x1030 v1 instance 1, field `seatOccupancyStatusForEachSeat`
+  0x8001 group 1, and the status gives `occ` (offered, raw bytes, when, how many). Subscribe only. IterioDev's hmictl
+  (Comfort's) is not used.
 - 0.3.0: the driver door (Seats 0.13.0: the memory before the ignition). While the app asks (`{"t":"cmd","doors":true}`
   once a second, the car off; 5 s without it ends it) the helper follows `comfort.log` (new lines every 300 ms; the last
   64 KB give the state to start from; a plain file, no link followed) and adds `door` to its status: the last driver door
