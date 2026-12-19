@@ -82,7 +82,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
-const VERSION = '0.14.17', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.19', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -327,16 +327,39 @@ let multiChildren = [];
 // listened to for MULTI_SCAN_MS; then only those with a song stay, the rest end and are not started again until no
 // instance plays for MULTI_QUIET_MS (another source, or paused), at most once every MULTI_RESCAN_MS
 const MULTI_SCAN_MS = 60000, MULTI_QUIET_MS = 20000, MULTI_RESCAN_MS = 300000;
-const multiState = { scanAt: null, pruned: new Set(), offered: [], playAt: 0, rescanAt: -Infinity, seenPlaying: false, hmi: null, hmiAt: null };
+const multiState = { lookAt: null, keep: null, keepPlayAt: null, idleLooked: false, scanAt: null, pruned: new Set(), offered: [], playAt: 0, rescanAt: -Infinity, seenPlaying: false, hmi: null, hmiAt: null };
 // (0.13.41, the user's probe: 'playing no' with the music on, so the instances were listened to again every 5 minutes)
 // the HMI's own song (HmiMediaState playerMetadata) changing while no kept instance's song changed within HMI_WAIT_MS:
 // the song comes from another source, listened to again then (at most every MULTI_HMI_MS); the 20 s quiet rule only
 // once a playing state was ever seen
-const HMI_WAIT_MS = 5000, MULTI_HMI_MS = 60000;
+const HMI_WAIT_MS = 5000, MULTI_HMI_MS = 15000;   // (0.14.19: 15 s, was 60: only the source playing is read, so another one is looked for sooner)
 // (0.13.42, the user: 8 with USB and with Android Auto alike, so why all ten?) only the instances known to carry a song
 // are listened to from the start: USB on 2, CarPlay on 10, Android Auto on 41 (the user's probe of 0.13.21; CarPlay asked by the user); the others only when the
 // HMI's song changes elsewhere (Bluetooth, ...), and one found with a song then is kept from then on
 const MULTI_KNOWN = [2, 10, 41];   // (the user: CarPlay too, on 10)
+// 0.14.19 (app 1.6.24, the user: "5 redline-someip"; only the source playing read) the known instances are still all
+// started (at the probe's start, and when the HMI's song changes elsewhere), but MULTI_CHOOSE_MS after the last one
+// started only the source of the song stays (the one playing, else the one whose song came last; instance 1 is the
+// probe's own; none playing: the one kept already), the others end (their values forgotten) and come back only for the next look: the HMI's song from
+// elsewhere, or the kept source quiet for MULTI_IDLE_MS (once until it plays again). With no song anywhere all stay.
+const MULTI_CHOOSE_MS = 10000, MULTI_IDLE_MS = 20000;
+const instPlaying = (i) => { const v = probe.values[i === 1 ? 'playerState' : 'playerState@' + i]; return !!(v && v.hex === '01'); };
+function multiBest() {
+    const P = require('./probe'), has = (i) => { const v = probe.values[i === 1 ? 'currentItemMetadata' : 'currentItemMetadata@' + i], it = v && P.itemOf(v.hex); return it && (it.title || it.artist) && !(it.title === 'Android Auto' && !it.artist) ? v.at || 0 : null; };
+    let best = null; [1].concat(multiChildren.map((c) => c.inst)).forEach((i) => { const at = has(i); if (at === null) return; const pl = instPlaying(i);
+        const mine = i === multiState.keep;   // (none playing: the kept one stays; a source started again sends its last song as new)
+        if (!best || pl > best.pl || pl === best.pl && (mine && !best.mine || mine === best.mine && at > best.at)) best = { i, pl, at, mine }; });
+    return best ? best.i : null;
+}
+function multiKeep(best, now) {
+    multiChildren.filter((c) => c.inst !== best).forEach((c) => { multiChildren.splice(multiChildren.indexOf(c), 1); multiState.pruned.add(c.sid + '/' + c.inst); endChild(c);
+        Object.keys(probe.values).forEach((k) => { if (k.slice(-('@' + c.inst).length) === '@' + c.inst) delete probe.values[k]; }); });
+    multiState.keep = best; multiState.keepPlayAt = now; multiState.idleLooked = false; log('probe: the song on instance ' + best + ', only its redline-someip kept');
+}
+function multiLook(now, why) {
+    if (!multiState.pruned.size) return false; multiState.rescanAt = now; const back = Array.from(multiState.pruned); multiState.pruned.clear(); log('probe: ' + why + ', the media player listened to again');
+    back.forEach((k) => { const i = k.indexOf('/'); startMultiFor(k.slice(0, i), Number(k.slice(i + 1)), true); }); return true;
+}
 const multiKnown = new Set(MULTI_KNOWN);
 function multiSong(inst) { const P = require('./probe'), v = probe.values['currentItemMetadata@' + inst], it = v && P.itemOf(v.hex); return !!(it && (it.title || it.artist) && !(it.title === 'Android Auto' && !it.artist)); }
 function multiPlaying() { return Object.keys(probe.values).some((k) => /^playerState(@\d+)?$/.test(k) && probe.values[k] && probe.values[k].hex === '01'); }
@@ -347,14 +370,17 @@ function multiTick(now) {
     if (multiState.hmi === null) multiState.hmi = hh; else if (hh !== multiState.hmi) { multiState.hmi = hh; multiState.hmiAt = now; }
     if (multiState.hmiAt !== null && now - multiState.hmiAt >= HMI_WAIT_MS) { const at = multiState.hmiAt; multiState.hmiAt = null;
         const kept = multiChildren.some((c) => { const v = probe.values['currentItemMetadata@' + c.inst]; return v && v.at && Math.abs(v.at - at) <= HMI_WAIT_MS + 1000; }) || (probe.values.currentItemMetadata && Math.abs((probe.values.currentItemMetadata.at || 0) - at) <= HMI_WAIT_MS + 1000);
-        if (!kept && multiState.pruned.size && now - multiState.rescanAt >= MULTI_HMI_MS) { multiState.rescanAt = now; const back = Array.from(multiState.pruned); multiState.pruned.clear(); log('probe: the HMI\'s song changed elsewhere, the media player listened to again');
-            back.forEach((k) => { const i = k.indexOf('/'); startMultiFor(k.slice(0, i), Number(k.slice(i + 1)), true); }); } }
+        if (!kept && multiState.pruned.size && now - multiState.rescanAt >= MULTI_HMI_MS) multiLook(now, 'the HMI\'s song changed elsewhere'); }
     if (multiState.scanAt !== null && now - multiState.scanAt >= MULTI_SCAN_MS) { multiState.scanAt = null;
         multiState.rescanAt = now;   // (0.13.39) not listened to again at once: with nothing seen playing, the prune was undone the next second
         multiChildren.forEach((c) => { if (multiSong(c.inst)) multiKnown.add(c.inst); });
         multiChildren.filter((c) => !multiKnown.has(c.inst)).forEach((c) => { multiState.pruned.add(c.sid + '/' + c.inst); multiChildren.splice(multiChildren.indexOf(c), 1); endChild(c); log('probe: instance ' + c.inst + ' without a song, its redline-someip ended'); }); }
     // (0.13.42) no rescan for a quiet player: the known instances stay, and another source shows in the HMI's song
     usbTick();
+    // (0.14.19) only the source playing kept; the kept one quiet: looked again once
+    if (multiState.lookAt !== null && now - multiState.lookAt >= MULTI_CHOOSE_MS) { const best = multiBest(); if (best !== null) { multiState.lookAt = null; if (multiChildren.some((c) => c.inst !== best)) multiKeep(best, now); else multiState.keep = best; } }
+    const k = multiState.keep; if (k !== null && multiState.lookAt === null) { if (instPlaying(k)) { multiState.keepPlayAt = now; multiState.idleLooked = false; }
+        else if (!multiState.idleLooked && multiState.keepPlayAt !== null && now - multiState.keepPlayAt >= MULTI_IDLE_MS) { multiState.idleLooked = true; multiLook(now, 'instance ' + k + ' quiet'); } }
 }
 // 0.14.14 (another user: the music from the USB inside the centre box not shown; their probe: only 2, 10 and 41 read, the
 // HMI's song never changed, so 3, 33 and 34 never listened to): the app's music setting Centre-box USB ({usbMore: true})
@@ -385,7 +411,7 @@ function startMultiFor(sid, inst, scanning) {
     if (!multiKnown.has(inst) && !scanning) { if (probe.multiSpecs().some((m) => m.specs.length && m.specs[0].split(':')[0] === sid)) multiState.pruned.add(sid + '/' + inst); return; }   // (0.13.43, probe-3: 'not listened to 23', other services' instances counted)
     if (scanning && multiState.scanAt === null) multiState.scanAt = Date.now();
     probe.multiSpecs().filter((m) => m.inst === inst && m.specs.length && m.specs[0].split(':')[0] === sid).forEach((m) => { let c = null; try { c = someip(m.specs, 'media player ' + sid + '@' + inst, 'extra'); } catch (e) { return; }
-        c.inst = inst; c.sid = sid; multiChildren.push(c); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
+        c.inst = inst; c.sid = sid; multiChildren.push(c); multiState.lookAt = Date.now(); lines(c, () => multiChildren.indexOf(c) >= 0, (l) => { if (probe.line(l, null, m.inst)) schedule(); });
         c.on('error', () => {}); c.on('exit', () => { const i = multiChildren.indexOf(c); if (i >= 0) multiChildren.splice(i, 1); });
         log('probe: ' + sid + ' offered on instance ' + inst + ', its own redline-someip'); });
 }
@@ -409,6 +435,7 @@ function syncProbe(on) {
     probeLast = memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + mainText() + probe.text() + '\n' + explore.text();
     const c = probeChild, d = discChild, e = exploreChild; probeChild = null; discChild = null; exploreChild = null; probe.reset(); explore.reset(); endChild(c); endChild(d); endChild(e);
     const m = multiChildren; multiChildren = []; m.forEach(endChild); multiState.scanAt = null; multiState.pruned.clear(); multiState.rescanAt = -Infinity; multiState.seenPlaying = false; multiState.hmi = null; multiState.hmiAt = null;
+    multiState.lookAt = null; multiState.keep = null; multiState.keepPlayAt = null; multiState.idleLooked = false;
 }
 // 0.13.24: the AR log (ar-log.js), one more redline-someip while the app's AR turn check asks ({ar: {...}}, every
 // second; 5 s without it ends it), a line of ar.log a second in the app's (checked) data folder
