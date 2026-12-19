@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.17 (headlight / night value check, helper 0.14.16)
+
+- Probe log: while it is on, the lead-car helper (0.14.16) also records each change of the low beam (Light.LowBeam), the exterior light switch, the light sensor's brightness (StatusBrightnessEnvironment / statusBrightnessPrefield) and the map's day / night (dayNightMode) in probe.txt under *headlight / night changes*. A value check for an automatic night colour: which one says it is dark is not known yet. Read only; nothing changes on the HUD.
+- 프로브 로그: 켜 둔 동안 도우미(0.14.16)가 전조등, 라이트 스위치, 조도 센서 밝기, 지도 주간/야간 값이 바뀔 때마다 probe.txt의 *headlight / night changes* 칸에 남깁니다. 밤 색 자동 전환을 위한 값 확인용이며 HUD에는 변화가 없습니다.
+
 ## HUD Redline 1.6.16 (button order, nothing selected in Position / size)
 
 - The user: in Destination · rerouting, the distance to destination's On button first (left), as the rerouting notice's.
