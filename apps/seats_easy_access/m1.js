@@ -15,7 +15,11 @@
 // took it somewhere odd): the memory is called only while the seat still stands where it was left at the power-off (the
 // exit move's end, drivers.leftAt(), within TOL on each axis); moved since (the car's key memory, its switches), it
 // stays: status 'moved'.
-const TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 2000, DEADLINE_MS = 60000, SEEN_MS = 10000, MAX_STOPS = 3;
+// 0.12.1 (the user's seats.log and comfort.log, 2026-12-19): Comfort's moves overshoot by 20-40 counts and hunt while
+// the diagnostic gateway is busy ("no answer", "STOP unconfirmed"); a recall sent again 2 s after such a move made one
+// more back-and-forth, and 'already' took a seat 70+ counts away as there. Now: there = every axis within NEAR (40);
+// the one more recall waits RETRY_MS (5 s) of Comfort idle, so the gateway has settled; still never a third.
+const NEAR = 40, TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 5000, DEADLINE_MS = 60000, SEEN_MS = 10000, MAX_STOPS = 3;
 const NO_DRIVERS = { armed: () => false, pick: () => null };
 
 class IgnitionMove {
@@ -38,10 +42,10 @@ class IgnitionMove {
         this.pending = this.verify = this.retry = null;
         this.set('cancelled', why);
     }
-    /** axes of the memory more than TOL away: ["SLV +250"] */
+    /** axes of the memory more than NEAR away: ["SLV +250"] */
     short(s, slot) {
         const t = s.mem[slot] || {};
-        return Object.keys(t).filter((a) => num(s.pos[a]) && Math.abs(t[a] - s.pos[a]) > TOL)
+        return Object.keys(t).filter((a) => num(s.pos[a]) && Math.abs(t[a] - s.pos[a]) > NEAR)
             .map((a) => a + ' ' + (t[a] - s.pos[a] > 0 ? '+' : '') + (t[a] - s.pos[a]));
     }
     observe(s) {
@@ -134,4 +138,4 @@ class IgnitionMove {
     }
 }
 const num = (v) => typeof v === 'number' && isFinite(v);
-module.exports = { IgnitionMove, TOL, WAIT_MS };
+module.exports = { IgnitionMove, TOL, NEAR, WAIT_MS, RETRY_MS };

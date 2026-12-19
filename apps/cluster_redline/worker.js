@@ -443,9 +443,11 @@ function start(ctx) {
             });
             const voltageWanted=live&&neededAux.has('batteryVoltage');
             const engineOn=controller.policy.rpm>0&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,auxNow=auxInfo.read(at);
-            batteryVoltage.tick(at,voltageWanted,engineOn);
+            // (1.6.24) Comfort moving a seat: no gateway reads of ours (its moves overshoot when the gateway is busy)
+            const seatsBusy=comfortPower.seatsBusy();
+            if(!seatsBusy)batteryVoltage.tick(at,voltageWanted,engineOn);
             // (1.3.106) the gearbox oil temperature: the gearbox unit (read only) while its readout shows and the engine runs, else the car's signal
-            gearboxTemp.tick(at,live&&neededAux.has('gearbox')&&engineOn,auxNow.gearboxSignal);
+            if(!seatsBusy)gearboxTemp.tick(at,live&&neededAux.has('gearbox')&&engineOn,auxNow.gearboxSignal);
             controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),gearbox:gearboxTemp.read(at)},neededAux.has('clock')?{clock:clockText(config)}:{});
             // The Car layout's picture (car-meter.js: the car's state, held against noise, and frame) or My picture's
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
@@ -830,13 +832,13 @@ function start(ctx) {
             // engine runs; signs beside the turn arrows (blind-spot-overlay.js).
             const engineRuns = controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500;
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';
-            blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);   // (1.4.46) also for the lane picture's side lanes
+            if (!comfortPower.seatsBusy()) blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);   // (1.6.24) not while Comfort moves a seat   // (1.4.46) also for the lane picture's side lanes
             blindSpotOverlay.tick(config, blindOn && !underPdc([D.blindRect(config, 'left'), D.blindRect(config, 'right')]) ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, D.previewShows(pv, config.hudTurnBlindSpot === 'on', (p) => /^Blind/.test(p) || blindOn && /^Turn/.test(p)));
             driverGreeting.setHybrid(config.engineProfile === 'hybrid');
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off');
             driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);
             // (1.5.111, the user) the goodbye by Comfort's carOn when it is installed (comfort-power.js), else the engine's
-            comfortPower.sync(config.appEnabled && driverGreeting.wantsPower());
+            comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || neededAux.has('gearbox') || blindOn || sidesOn));
             driverGreeting.power(comfortPower.known() ? comfortPower.carOn : null);
             // The driver greeting (settings per driver), once the renderer can take it: on the HUD and on the cluster.
             const targets = String(client.targets || ''), hudReady = targets.indexOf('hud:') >= 0, mapReady = targets.indexOf('map:') >= 0;

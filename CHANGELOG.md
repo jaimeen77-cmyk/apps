@@ -2,6 +2,24 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.12.1 · HUD Redline 1.6.24 (seat moves: checked, and the gateway left to Comfort)
+
+- The user's seats.log and comfort.log (2026-12-19) showed the back-and-forth inside Comfort's own moves: while the
+  diagnostic gateway was busy ("no answer", "refused by the gateway (25)", "STOP unconfirmed") each stop came late, the
+  seat overshot by 20-40 counts and Comfort hunted (the backrest +39 -44 +31, then stopped 71 counts short of the exit
+  position). The car's key memory case was already right (Comfort and the app both left the seat).
+- Seats 0.12.1: the exit move is checked against the exit position once Comfort is done (when its status gives the
+  counters): an axis more than 40 counts off -> once more after 5 s of Comfort idle, never a third. The ignition move
+  takes the seat as there within 40 counts (was 80: a seat 70+ counts from M1 was taken as already there) and its one
+  more recall waits 5 s of Comfort idle (was 2 s: sent right after an overshoot it made one more back-and-forth). Moved
+  since the power-off stays at 80.
+- HUD Redline 1.6.24: while Comfort moves a seat, and 3 s after (its status' seats.job / seats.moving, the same read-only
+  socket as the goodbye), none of this app's gateway reads: battery voltage, gearbox temperature, the blind spot lamps
+  (the BDC every 300 ms). The values on screen stay.
+- 시트 0.12.1: 하차 이동이 끝나면 하차 위치와 비교해 40 카운트 넘게 어긋나면 Comfort가 5초 쉰 뒤 한 번 더(세 번은 없음). 시동 이동의 '그 자리'는 40 카운트 안(전 80), 한 번 더는 5초 쉰 뒤(전 2초).
+- 허드레드라인 1.6.24: Comfort가 시트를 움직이는 동안과 그 뒤 3초는 배터리 전압·변속기 온도·사각지대(BDC 0.3초마다) 읽기를 쉽니다. 화면의 값은 그대로입니다.
+- Tests: seats-recheck (new), greeting-caron (seatsBusy).
+
 ## HUD Redline 1.6.23 (nothing of the cluster's music screen left behind)
 
 - Fix: after the cluster's Music layout, another layout showed parts of the music screen behind it. The music screen is a picture of its own, and the next layout sent only the parts it had redrawn, so the parts it had not changed since it was last shown kept the music's pixels. After a frame from another picture the whole frame is compared once.
