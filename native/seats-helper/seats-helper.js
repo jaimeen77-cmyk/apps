@@ -16,9 +16,15 @@
 // then on: its lines start with an ISO time; a line without one goes with the line before it. The file is left as it is.
 // 0.3.0-0.4.0 followed the driver door in Comfort's log and checked the seat occupancy (SOME/IP) for the app; 0.5.0
 // (Seats 0.15.0 reads the door itself; the occupancy was not offered with the car off): logs only again, optional.
+// 0.6.0 (the user: "a button to check the seat occupancy"; Seats 0.16.0): while the app's Occupancy check asks
+// ({"t":"cmd","occ":true} once a second; 5 s without it, {"occ":false} or no app ends it) occ-check.js searches the car's
+// SOME/IP catalog for the seat occupancy, the occupant and the seat belt and seats-someip (this helper's own reader,
+// back from 0.4.0: subscribe only) subscribes them; the status gives "occ" (each one's offered state and last bytes).
 // With no app connected nothing runs but the socket. (0.1.0's seat check, SOME/IP read only, is gone with Seats 0.9.0.)
 const net = require('net'), fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), cp = require('child_process');
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
+const { OccCheck } = require('./occ-check');
+const BIN = process.env.SEATS_SOMEIP || path.join(__dirname, 'seats-someip');
 const DIR = process.env.SEATS_HELPER_DIR || '/run/seats-helper', SOCK = path.join(DIR, 'seats.sock');
 const PORT = Number(process.env.SEATS_PORT) > 0 ? Number(process.env.SEATS_PORT) : 18890, TAG = 'seats-helper-share';
 const COMFORT_LOG = process.env.SEATS_COMFORT_LOG || '/var/opt/iteriodev-comfort/comfort.log';
@@ -28,6 +34,7 @@ const NFT = process.env.SEATS_NFT || 'nft';
 const log = (s) => { try { process.stdout.write(new Date().toISOString() + ' ' + s + '\n'); } catch (e) {} };
 const clients = new Set();
 let askedAt = 0, appDir = null, tick = null, since = 0;
+const occ = { check: new OccCheck(process.env.SEATS_CATALOG, process.env.SEATS_OAP_ROOT), child: null, askedAt: 0 };
 
 // --- the files: a plain file (no link followed), at most MAX_FILE; a log with its older part first
 function readPlain(p) {
@@ -114,10 +121,32 @@ function pageOff() {
     ruleOff().catch((e) => log('page firewall off: ' + e.message));
     log('logs page closed');
 }
+// --- 0.6.0: the seat occupancy check (read only), only while the app asks
+function occOn() {
+    occ.askedAt = Date.now();
+    if (occ.check.on) return;
+    const specs = occ.check.start();
+    log('occupancy check: ' + occ.check.found.list.length + ' interfaces of ' + occ.check.found.total + ', ' + specs.length + ' subscribed');
+    let c; try { c = occ.spawn(BIN, specs, { stdio: ['pipe', 'pipe', 'ignore'] }); } catch (e) { occ.check.child = 'error'; occ.check.error = String(e.code || e.message); return; }
+    occ.child = c; occ.check.child = 'started'; let buf = '';
+    c.on('error', (e) => { occ.check.child = 'error'; occ.check.error = String(e.code || e.message); });
+    c.on('exit', () => { if (occ.child === c) { occ.child = null; if (occ.check.on && occ.check.child !== 'error') occ.check.child = 'ended'; } });
+    if (c.stdout) {
+        c.stdout.setEncoding('utf8');
+        c.stdout.on('data', (d) => { buf += d; if (buf.length > 65536) buf = ''; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); occ.check.line(l); } });
+    }
+}
+function occOff() {
+    const c = occ.child; occ.child = null;
+    if (c) try { if (c.stdin) c.stdin.end(); c.kill(); } catch (e) {}
+    if (occ.check.on) log('occupancy check off');
+    occ.check.stop();
+}
+occ.spawn = (bin, args, o) => cp.spawn(bin, args, o);
 function message() {
     return JSON.stringify({ t: 'seats', v: VERSION, page: { listening: !!page.server, error: page.error, rule: page.rule,
         urls: page.server ? addresses().map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [] },
-        files: page.server ? sizes() : null }) + '\n';
+        files: page.server ? sizes() : null, occ: occ.check.status() }) + '\n';
 }
 function command(l) {
     let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
@@ -126,12 +155,13 @@ function command(l) {
         since = typeof c.since === 'number' && isFinite(c.since) && c.since > 0 ? c.since : 0;
         askedAt = Date.now(); pageOn();
     } else if (c.logs === false) pageOff();
+    if (c.occ === true) occOn(); else if (c.occ === false) occOff();
 }
 function send() { const m = message(); clients.forEach((s) => { try { s.write(m); } catch (e) {} }); }
 // once a second, only while an app is connected: the status, and the page closed when no longer asked
 function sync() {
-    if (clients.size && !tick) tick = setInterval(() => { if (page.server && Date.now() - askedAt > ASK_MS) pageOff(); send(); }, 1000);
-    if (!clients.size && tick) { clearInterval(tick); tick = null; pageOff(); }
+    if (clients.size && !tick) tick = setInterval(() => { if (page.server && Date.now() - askedAt > ASK_MS) pageOff(); if (occ.check.on && Date.now() - occ.askedAt > ASK_MS) occOff(); send(); }, 1000);
+    if (!clients.size && tick) { clearInterval(tick); tick = null; pageOff(); occOff(); }
 }
 function serveSocket() {
     try { fs.mkdirSync(DIR); } catch (e) {}   // (systemd's RuntimeDirectory makes it; Node 8 has no recursive)
@@ -143,9 +173,9 @@ function serveSocket() {
         s.on('close', () => { clients.delete(s); sync(); });
     });
     server.listen(SOCK, () => { try { fs.chmodSync(SOCK, 0o666); } catch (e) {} log('seats-helper ' + VERSION + ' listening ' + SOCK); });
-    const bye = () => { pageOff(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
+    const bye = () => { pageOff(); occOff(); try { fs.unlinkSync(SOCK); } catch (e) {} setTimeout(() => process.exit(0), 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
     return server;
 }
 if (require.main === module) serveSocket();
-module.exports = { VERSION, PORT, command, message, serve, serveSocket, readLog, sizes, clients, sync, page, pageOff };
+module.exports = { VERSION, PORT, occ, occOff, command, message, serve, serveSocket, readLog, sizes, clients, sync, page, pageOff };

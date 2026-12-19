@@ -1,9 +1,9 @@
 {
   "id": "seats-helper",
   "kind": "tool",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "title": "Seats app helper",
-  "description": "The Seats app's own helper (root, optional): while the app's Get logs is on, a page for a phone on the car's Wi-Fi gives the Seats app's seats.log and IterioDev Comfort's comfort.log, read only. Nothing is sent to the car.",
+  "description": "The Seats app's own helper (root, optional, read only): while the app's Get logs is on, a page for a phone on the car's Wi-Fi gives the Seats app's seats.log and IterioDev Comfort's comfort.log; while its Occupancy check is on, the car's seat occupancy and seat belt values (SOME/IP, subscribe only) for the app. Nothing is sent to the car.",
   "mguHmi": [
     "ID7",
     "ID8"
@@ -14,6 +14,14 @@
     {
       "path": "seats-helper.js",
       "mode": "0644"
+    },
+    {
+      "path": "occ-check.js",
+      "mode": "0644"
+    },
+    {
+      "path": "seats-someip",
+      "mode": "0755"
     }
   ],
   "units": [

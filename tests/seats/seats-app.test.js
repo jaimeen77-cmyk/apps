@@ -67,11 +67,15 @@ server.listen(SOCK, async () => {
         const settings = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
         const dataDir = path.join(tmp, 'data'); fs.mkdirSync(dataDir);
         // a fake Seats helper (seats-helper 0.2.0): records the app's asks, answers with a page
-        const HSOCK = path.join(tmp, 'helper.sock'), asks = [], doorAsks = [];   // 0.15.0: no door asks any more
+        const HSOCK = path.join(tmp, 'helper.sock'), asks = [], doorAsks = [], occAsks = [];   // 0.15.0: no door asks any more
         // 0.15.0: Comfort's log, read by the app itself (doorlog.js)
         const CLOG = path.join(tmp, 'comfort.log'); fs.writeFileSync(CLOG, '2026-12-19T18:00:00.000Z car on (0800011202080e)\n'); const followed = [];
-        const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); (m.doors ? doorAsks : asks).push(m);
-            c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null }) + '\n'); } }); });
+        const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); (m.doors ? doorAsks : m.occ !== undefined ? occAsks : asks).push(m);
+            // 0.16.0 (seats-helper 0.6.0): the occupancy check's status while asked; its bytes change from the third ask
+            const occ = m.occ ? { on: true, child: 'registered', error: null, catalog: true, total: 2281, found: 2, specs: 3, items: [
+                { name: 'SeatInformation.seatOccupancyStatusForEachSeat', sid: '0x1030', id: '0x8001', offered: true, hex: occAsks.length < 3 ? '0000' : '0100', n: occAsks.length, at: 1 },
+                { name: 'SeatBelt.statusBuckle\u0007', sid: '0x1040', id: '0x8002', offered: false, hex: 'zz', n: 0, at: 0 }] } : null;
+            c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null, occ }) + '\n'); } }); });
         await new Promise((r) => hserver.listen(HSOCK, r));
         const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now, helperSocket: HSOCK, comfortLog: CLOG });
         let last = null, visible = true; const hidden = [];
@@ -87,6 +91,10 @@ server.listen(SOCK, async () => {
         // Comfort's own door-open Easy Access switched off once (ignition off moves the seat instead)
         await until(() => car.easyExit === false, 3000, 'door-open Easy Access off');
         assert.deepStrictEqual(sent.splice(0), [{ op: 'set', settings: { easyExit: false } }]);
+        // 0.16.0 (the user): the move before the ignition on a door shut is a switch, off by default; on for what follows
+        assert.strictEqual(bg.seats.status().early, false, '0.16.0: door shut, before the ignition: off by default');
+        await tap('early'); assert.strictEqual(bg.seats.status().early, true);
+        assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).early, true, 'kept');
         // the saves: exit, M1, M2 (Comfort's own memories)
         assert.strictEqual(bg.seats.status().exitKnown, false, 'nothing kept yet');
         const atSave = Object.assign({}, car.pos);
@@ -209,6 +217,30 @@ server.listen(SOCK, async () => {
         await until(() => asks[asks.length - 1].since === ls, 3000, 'since asked'); assert.deepStrictEqual(asks[asks.length - 1], { t: 'cmd', logs: true, dir: dataDir, since: ls });
         await tap('logs'); await until(() => asks[asks.length - 1].logs === false, 2000, 'told off'); assert.deepStrictEqual(asks[asks.length - 1], { t: 'cmd', logs: false }); assert.strictEqual(bg.seats.status().logs.on, false);
         const n2 = asks.length; await wait(1500); assert.strictEqual(asks.length, n2, 'nothing asked once off');
+        // 0.16.0: the door switch off: the door no longer followed with the car off, a door line moves nothing
+        const offState = Object.assign({}, bg.seats.comfort.state, { carOn: false, parked: true });
+        const armed = bg.seats.move.armed, seen = store.m1OffSeen; bg.seats.move.armed = () => true; store.m1OffSeen = true;
+        assert.strictEqual(bg.seats.doorsWanted(offState), true);
+        await tap('early'); assert.strictEqual(bg.seats.status().early, false); assert.strictEqual(bg.seats.doorsWanted(offState), false, 'switch off: not followed');
+        bg.seats.move.armed = armed; store.m1OffSeen = seen;
+        const mv = bg.seats.move.door; let doorMoves = 0; bg.seats.move.door = function () { doorMoves++; return mv.apply(this, arguments); };
+        bg.seats.doorLog.emit('door', { driver: 'closed', at: 1, off: 1, on: 0, closes: 2, opened: 0, standby: 0 });
+        assert.strictEqual(doorMoves, 0, 'switch off: a door line moves nothing'); bg.seats.move.door = mv;
+        // 0.16.0 (seats-helper 0.6.0): Occupancy check - asked once a second, the door followed meanwhile, the values shown and
+        // their changes (not their counts) in seats.log; Get logs turned off by it; off: told so
+        await tap('logs'); assert.strictEqual(bg.seats.status().logs.on, true);
+        await tap('occ'); assert.strictEqual(bg.seats.status().occ.on, true); assert.strictEqual(bg.seats.status().logs.on, false, 'Get logs off');
+        await until(() => occAsks.filter((a) => a.occ).length >= 4, 6000, 'occ asked once a second'); assert.deepStrictEqual(occAsks.find((a) => a.occ), { t: 'cmd', occ: true });
+        assert.strictEqual(bg.seats.doorLog.following(), true, 'the door followed during the check');
+        await until(() => { const c = bg.seats.status().occ.check; return c && c.items[0].hex === '0100'; }, 3000, 'the values');
+        const oc = bg.seats.status().occ.check; assert.strictEqual(oc.items[1].hex, null, 'bad bytes dropped'); assert(!/\u0007/.test(oc.items[1].name), 'control characters cleaned');
+        await scr.render(true); assert(last.targets.some((t) => t.key === 'occ'), 'the check button');
+        const olog = fs.readFileSync(path.join(dataDir, 'seats.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+        const occLines = olog.filter((l) => l.k === 'occ' && l.sid === '0x1030');
+        assert.deepStrictEqual(occLines.map((l) => l.hex), ['0000', '0100'], 'only the changes logged: ' + JSON.stringify(occLines));
+        assert(olog.some((l) => l.k === 'occCheck' && l.on === true) && olog.some((l) => l.k === 'occCheck' && l.total === 2281), 'the check start logged');
+        await tap('occ'); await until(() => occAsks[occAsks.length - 1].occ === false, 2000, 'occ told off'); assert.strictEqual(bg.seats.status().occ.on, false);
+        assert.strictEqual(bg.seats.status().occ.check, null);
         visible = false; bg.seats.setShown(false); hserver.close();
         // only the allowed commands ever left the app
         assert(sent.every((m) => ['exit', 'set', 'memory', 'stop'].indexOf(m.op) >= 0));
@@ -224,7 +256,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.15.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off)');
+        console.log('PASS: Seats 0.16.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off; 0.16.0: the door-shut move a switch, off by default; the occupancy check)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

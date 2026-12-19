@@ -14,6 +14,23 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 
+## Seats Easy Access 0.16.0 · seats-helper 0.6.0 (the door-shut move a switch, off by default; Occupancy check)
+
+- The user's seventh logs (19:34-19:37): getting in and shutting the door moved the seat forward, opening it moved it back,
+  and getting out and shutting the door moved the **empty** seat forward again. The door alone cannot tell getting in from
+  getting out. One move hesitated (19:35:24-19:35:52): the door shut while the exit move still ran; Comfort corrected that
+  axis four times (13.3 s), then the seat module refused the first recall (`NRC 22`) and the retry 5 s later took 1.4 s.
+- Seats 0.16.0: "Door shut: move before ignition" is a switch in the right panel, **Off** by default (drivers.json
+  `early`). Off: ignition off -> exit position; the door opened or shut -> nothing; ignition on -> the driver's choice.
+  On: as 0.15.0. The door log is followed only with the switch on (or during the Occupancy check, logged only).
+- Occupancy check (button at the top; needs seats-helper 0.6.0): while on, the helper subscribes the car's seat occupancy,
+  occupant and belt values (catalog search, always SeatInformation 0x1030), read only; the right panel shows each one
+  offered / not offered / no answer with its last bytes; each change goes to seats.log (`occ`, `occCheck`) beside the door
+  lines and Comfort's power state. Off by itself after 10 minutes and when Get logs is turned on.
+- seats-helper 0.6.0: `occ-check.js` and its own `seats-someip` reader (back from 0.4.0; subscribe only, not Comfort's
+  hmictl); `{"t":"cmd","occ":true}` once a second, 5 s without it or `{"occ":false}` stops it. Still optional.
+- 시트 0.16.0 · 시트 도우미 0.6.0: '문 닫히면 시동 전 이동'은 스위치가 되고 기본은 꺼짐입니다(빈 시트가 앞으로 가던 문제). '착좌 확인' 버튼으로 차의 착좌·안전벨트 값을 seats.log에 남깁니다.
+
 ## Seats Easy Access 0.15.0 · seats-helper 0.5.0 (the door read by the app; the helper optional)
 
 - The user's sixth logs (19:25-19:28): the app opened Comfort's log itself (`comfortLog`: uid 12214, the file root 644,
