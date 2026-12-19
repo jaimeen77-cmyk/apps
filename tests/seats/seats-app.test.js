@@ -70,7 +70,8 @@ server.listen(SOCK, async () => {
         // a fake Seats helper (seats-helper 0.2.0): records the app's asks, answers with a page
         const HSOCK = path.join(tmp, 'helper.sock'), asks = [], doorAsks = [];   // 0.13.0: the door asks apart
         const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); (m.doors ? doorAsks : asks).push(m);
-            c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null }) + '\n'); } }); });
+            c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null,
+                occ: m.doors ? { offered: true, hex: '0100000000', at: 1, n: 1, error: null } : null }) + '\n'); } }); });
         await new Promise((r) => hserver.listen(HSOCK, r));
         const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now, helperSocket: HSOCK });
         let last = null, visible = true; const hidden = [];
@@ -181,7 +182,8 @@ server.listen(SOCK, async () => {
         offset += 9000; await until(() => bg.seats.move.status === 'skipped', 5000, 'skipped'); assert.strictEqual(sent.length, n);
         // 0.12.0: seats.log - what Comfort reported, what was sent and why, the moves' status, the driver read
         const logged = fs.readFileSync(path.join(dataDir, 'seats.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-        ['state', 'pos', 'send', 'move', 'off', 'driver'].forEach((k) => assert(logged.some((l) => l.k === k), 'seats.log has ' + k));
+        assert(logged.some((l) => l.k === 'occ' && l.offered === true && l.hex === '0100000000'), '0.14.0: the seat occupancy, raw');
+        ['state', 'pos', 'send', 'move', 'off', 'driver', 'comfortLog'].forEach((k) => assert(logged.some((l) => l.k === k), 'seats.log has ' + k));
         assert(logged.some((l) => l.k === 'send' && l.m.op === 'exit' && l.m.save === false && l.off === 'sent'), 'the exit move, with why');
         assert(logged.some((l) => l.k === 'send' && l.m.op === 'stop'), 'the stop of the way back');
         assert(logged.some((l) => l.k === 'state' && l.job === 'back'), 'Comfort\'s way back seen');
@@ -219,7 +221,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.13.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off)');
+        console.log('PASS: Seats 0.14.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

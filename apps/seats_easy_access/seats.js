@@ -14,6 +14,7 @@ const { Drivers } = require('./drivers');
 const { OffExit } = require('./offexit');
 const { SeatLog } = require('./seatlog');
 const { Helper } = require('./helper');
+const logprobe = require('./logprobe');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -32,8 +33,9 @@ class Seats extends EventEmitter {
         const send = this.comfort.send.bind(this.comfort);
         this.comfort.send = (m) => { if (m && m.op !== 'get') this.log.write('send', { m, move: this.move ? this.move.status : '', off: this.offExit ? this.offExit.status : '' }); return send(m); };
         this.comfort.on('state', (st) => this.log.state(st));
-        this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });
+        this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now, onBack: (why) => this.offExit.again(why) });
         this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now, onLeft: (pos) => this.drivers.setLeftAt(pos) });
+        this.probe = o.logProbe || null;   // 0.14.0 value check (tests: a stand-in)
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
         // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll
         // 0.11.2: a power-on likewise: the driver read at once (force), so Comfort's own way back (it moves 2 s after
@@ -44,6 +46,7 @@ class Seats extends EventEmitter {
             const on = st.carOn && this.lastOn === false;
             // 0.12.0: where the seat stands at the power-off (the exit move's end replaces it)
             if (!st.carOn && this.lastOn === true && Object.keys(st.pos).length) this.drivers.setLeftAt(st.pos);
+            if (!st.carOn && this.lastOn === true) this.probeLog();   // 0.14.0 value check
             this.lastOn = st.carOn;
             this.helper.setDoors(this.doorsWanted(st));
             if ((this.offExit.pending || (on && this.move.active())) && !this.closed) {
@@ -55,6 +58,8 @@ class Seats extends EventEmitter {
         });
         this.comfort.on('change', () => this.emit('change'));
         this.comfort.on('lost', () => this.helper.setDoors(false));
+        // 0.14.0 value check: the car's seat occupancy (seats-helper 0.4.0, SOME/IP 0x1030 0x8001), raw, beside the door lines
+        this.helper.on('occ', (o) => this.log.write('occ', o));
         // 0.13.0: the driver door (Comfort's log, through the Seats helper 0.3.0) for the move before the power-on
         this.helper.on('door', (d) => {
             this.log.write('door', d);
@@ -70,6 +75,8 @@ class Seats extends EventEmitter {
     doorsWanted(st) {
         return !this.closed && !!st && !st.carOn && !!st.parked && this.move.armed() && this.settings.get('m1OffSeen') === true;
     }
+    /** 0.14.0 value check: can this app read Comfort's log itself (no helper)? seats.log 'comfortLog' */
+    probeLog() { try { this.log.write('comfortLog', (this.probe || logprobe.probe)()); } catch (e) { /* never in the way */ } }
     /** seats.log: the two moves' status and the driver read, when they change */
     logStatus() {
         this.log.status('move', this.move.status, this.move.note);
@@ -86,7 +93,7 @@ class Seats extends EventEmitter {
             .then(() => { this.doorOffSending = false; });
     }
     active() { return this.move.active() || this.offExit.active(); }
-    start() { this.poll(); return this; }
+    start() { this.probeLog(); this.poll(); return this; }
     setShown(on) { this.shown = !!on; if (this.shown) this.drivers.refresh(true); }
     schedule() {
         if (this.closed) return;

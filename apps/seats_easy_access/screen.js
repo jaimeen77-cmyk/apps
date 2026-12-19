@@ -23,14 +23,14 @@ const EN = {
     '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
     '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.': '2. Each driver picks: ignition on to M1 / to M2 / none. Drivers are told apart by BMW profile.',
     '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.': '3. Ignition off: the exit position; back in with the door shut, or ignition on: the chosen memory.',
-    '문 닫힘 · 시동 전 이동': 'door shut · early move',
+    '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
     '기록 받기': 'Get logs', '시트 도우미': 'Seats helper', '설치 안 됨 · Store에서 시트 도우미(seats-helper)를 설치하세요': 'not installed · install the Seats helper (seats-helper) from the Store',
     '도우미 연결 중': 'connecting to the helper', '페이지 여는 중': 'opening the page', 'Wi-Fi 주소 없음': 'no Wi-Fi address', '차 핫스팟': 'car hotspot',
     '휴대폰을 차 Wi-Fi에 연결하고 QR을 찍으세요': 'Join the car\'s Wi-Fi with a phone and scan the QR code',
     '시트 앱 기록': 'Seats log', 'Comfort 기록': 'Comfort log', '15분 뒤 저절로 꺼집니다': 'Turns itself off after 15 min',
     'M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.': 'M1 and M2 are kept by Comfort, not on the car\'s memory buttons. The seat is moved by Comfort, made by IterioDev.',
 };
-const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함', moved: '시트가 옮겨져 있어 그대로 둠', door: '문 닫힘 · 시동 전 이동' };
+const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함', moved: '시트가 옮겨져 있어 그대로 둠', door: '문 닫힘 · 시동 전 이동', back: '하차 위치로 되돌림' };
 const OFF_TEXT = { idle: '대기', waiting: '시동 꺼짐 · 이동 준비', sent: '이동 중', arrived: '하차 위치 도착', short: 'Comfort가 움직이지 않음', cancelled: '취소' };
 const CHOICE_TEXT = { m1: 'M1', m2: 'M2', none: '안 함' };
 
@@ -111,7 +111,7 @@ function start(ctx, options) {
         const off = tr(OFF_TEXT[s.off] || s.off) + (s.off !== 'idle' && s.offNote ? ' · ' + s.offNote : '');
         row(cv, 424, tr('마지막 시동 끔'), off, s.off === 'short' || s.off === 'cancelled' ? warn : s.off === 'idle' ? dim : good);
         const mv = tr(MOVE_TEXT[s.move] || s.move);
-        const target = s.moveSlot === null || s.moveSlot === undefined ? '' : 'M' + (s.moveSlot + 1) + ' ';
+        const target = s.move === 'back' || s.moveSlot === null || s.moveSlot === undefined ? '' : 'M' + (s.moveSlot + 1) + ' ';
         const text = s.move === 'idle' ? mv : (s.moveWho ? s.moveWho + ' → ' : '') + target + mv + (s.moveNote ? ' · ' + s.moveNote : '');
         row(cv, 458, tr('마지막 시동'), text, s.move === 'short' || s.move === 'cancelled' ? warn : s.move === 'idle' || s.move === 'skipped' || s.move === 'moved' ? dim : good);
         return draw(cv, theme);

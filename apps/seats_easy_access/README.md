@@ -1,4 +1,4 @@
-# Seats Easy Access 0.13.1
+# Seats Easy Access 0.14.0
 
 [한국어](README.ko.md)
 
@@ -40,8 +40,15 @@ unconfirmed", the user's car, 2026-12-19) and the seat overshot and came back; e
 So the memory is now called before the ignition: the app cannot read the doors and Comfort's status has none, but
 Comfort's log says "driver door open/closed" as it happens; the Seats helper 0.3.0 reads it for the app. The driver door
 closed the second time since the car off (the first is getting out), and not opened with the car's "standby, nobody in
-the car" (getting out): the driver's choice is called 1.5 s later. The door opened during it: stopped (Comfort's stop),
-and the power-on move runs as before. Called before: at the power-on the driver is read again after 8 s; the same driver: left there ('시동 전 도착'); another driver (another key; the car's profile can change only about a second before the power-on): that driver's choice. Comfort's way back still stopped; from 0.13.1 one stop, another only when Comfort still runs it 3 s later.
+the car" (getting out): the driver's choice is called 1.5 s later. The door opened during it: stopped (Comfort's stop).
+From 0.14.0 the door opened with the car still off after such a move (or during it) brings the seat back to the exit
+position (with ignition off: exit position On; Off: only stopped); the next door shut moves it again. Value check
+(0.14.0): whether the app can read Comfort's log itself (no helper) goes to seats.log (`comfortLog`: opened or the
+error, the file's owner and mode; none of its text) at the app start and each power-off. No seat occupancy (weight)
+is in Comfort's status or log; its "nobody in the car" follows the doors and the start button, not someone sitting.
+Value check (Seats helper 0.4.0): with the car off the helper subscribes the car's `SeatInformation` (0x1030)
+`seatOccupancyStatusForEachSeat` with its own reader (seats-someip; not Comfort's hmictl) and seats.log gets its raw
+bytes (`occ`) beside the door lines; nothing moves by it yet. Called before: at the power-on the driver is read again after 8 s; the same driver: left there ('시동 전 도착'); another driver (another key; the car's profile can change only about a second before the power-on): that driver's choice. Comfort's way back still stopped; from 0.13.1 one stop, another only when Comfort still runs it 3 s later.
 No helper, the head unit started after the door shut, or only one door shut since the car off (a driver change): the
 power-on move as before. Limit: only the door is seen, so taking something out of the car and shutting the door can
 move the empty seat (about 14 of 183 power-ons in the past logs); the next entry then finds M1/M2, not the exit position.

@@ -14,6 +14,27 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 
+## Seats Easy Access 0.14.0 · seats-helper 0.4.0 (back to the exit position when the door opens; value checks: seat occupancy, comfort.log read by the app)
+
+- The user: "if the car is not started and the door opens, back again". After this app moved the seat forward before
+  the power-on, the driver door opening with the car still off (or during the move: stopped first) sends the exit move
+  again (offexit.js `again()`, only with ignition off: exit position On); the next door shut moves it forward again.
+  An empty seat moved after someone took something out of the car comes back at the next opening.
+- The user: "the car knows someone sits by the weight". Nothing the app can read has it: Comfort's status has no
+  occupancy, and comfort.log's "nobody in the car" (the car's state) changes with the doors and the start button, not
+  when someone sits (11-21..12-19 logs). The door stays the trigger for now.
+- The user: "read the weight with hmictl". hmictl is IterioDev's (Comfort, PolyForm Strict) and is not used; the
+  helper's own read-only SOME/IP reader (seats-someip, 0.1.0's, the same as redline-lead's redline-someip) is back.
+  seats-helper 0.4.0 subscribes the car's `occupantmodel.SeatInformation` (0x1030) field
+  `seatOccupancyStatusForEachSeat` (0x8001) while the door is followed (car off) - found in 0.1.0's seat check, "not
+  offered" then - and the app writes its raw bytes and whether it is offered to seats.log (`occ`) beside the door
+  lines. Nothing moves by it yet.
+- Value check (the user: "without the logs the helper is not needed"): seats.log `comfortLog` at the app start and each
+  power-off: whether this app (its own user) can open /var/opt/iteriodev-comfort/comfort.log (no link followed), the
+  error, the file's and folder's owner and mode, the app's user and groups, how many door lines the last 16 KB hold.
+  None of the log's text is kept. If it opens, a later version can drop the helper.
+- 시트 0.14.0: 시동 전에 앞으로 간 뒤 시동 없이 문이 열리면 하차 위치로 되돌림. 앱이 Comfort 기록을 직접 읽을 수 있는지 값 확인.
+
 ## Seats Easy Access 0.13.1 (one stop for Comfort's way back; another driver at the power-on)
 
 - The user's fifth logs (18:10-18:13): the early move ran as meant (exit 3.5 s; door shut the second time, M1 7.0 s with

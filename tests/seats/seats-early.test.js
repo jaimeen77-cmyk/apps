@@ -19,7 +19,9 @@ function setup(o) {
     const st = { m1OffSeen: false }, settings = { get: (k) => st[k], set: (k, v) => { st[k] = v; } };
     const drivers = { armed: () => true, pick: () => (o && o.pickFn ? o.pickFn() : o && o.pick !== undefined ? o.pick : { slot: 0, name: 'A', id: 'a' }), leftAt: () => EXIT };
     const c = new FakeComfort({ carOn: true, parked: true, busy: false, job: null, jobSeat: null, mem: [M1, null], pos: Object.assign({}, M1) });
-    const m = new IgnitionMove(c, settings, drivers, { now });
+    const backs = [];
+    const m = new IgnitionMove(c, settings, drivers, { now, onBack: (why) => { backs.push(why); return !(o && o.noBack); } });
+    m.backs = backs;
     t = 0; c.push({}); t = 1000; c.push({ carOn: false, pos: Object.assign({}, EXIT) });   // power-off, at the exit position
     assert.strictEqual(st.m1OffSeen, true);
     return { c, m, st };
@@ -67,16 +69,37 @@ const door = (driver, at, closes, x) => doorOf(Object.assign({ driver, at, off: 
     c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 305000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
     who = null; t = 330000; c.push({ carOn: true }); t = 338100; c.push({}); await m.tick();
     assert.strictEqual(m.status, 'skipped'); assert.strictEqual(c.sent.length, 1);
-    // the door opened during the early move: Comfort stopped, cancelled
-    ({ c, m } = setup());
+    // the door opened during the early move: Comfort stopped; 0.14.0: then back to the exit position (seats.js: offexit.js
+    // again()); the exit move switched off: only stopped
+    ({ c, m } = setup({ noBack: true }));
     t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick(); assert.strictEqual(c.sent.length, 1);
     c.push({ busy: true, job: 'memory', jobSeat: 'driver' });
     t = 303000; m.door(door('open', 303000, 2)); assert.deepStrictEqual(c.sent[1], { op: 'stop' }); assert.strictEqual(m.status, 'cancelled'); assert.strictEqual(m.note, '문 열림');
+    assert.deepStrictEqual(m.backs, ['문 열림'], 'asked, switched off');
     // ... and the power-on after it: the memory then, from where it stopped (not "moved": this app moved it)
     t = 320000; c.push({ busy: false, job: null, pos: Object.assign({}, EXIT, { SLV: EXIT.SLV + 300 }) });
     t = 400000; c.push({ carOn: true }); assert(m.pending && !m.pending.early, 'the power-on move');
     t = 400000 + WAIT_MS + 1; c.push({}); t += 3001; c.push({}); await m.tick();
     assert.deepStrictEqual(c.sent[2], { op: 'memory', seat: 'driver', slot: 0, save: false }); assert.strictEqual(m.status, 'sent');
+    // 0.14.0: at M1 before the power-on, the door opens with the car still off (getting out again, or the empty seat moved
+    // after someone took something): back to the exit position; the next door shut moves it again
+    ({ c, m } = setup());
+    t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick();
+    c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 305000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
+    t = 600000; m.door(door('open', 600000, 2)); assert.strictEqual(c.sent.length, 1, 'no stop: not moving');
+    assert.deepStrictEqual(m.backs, ['문 열림']); assert.strictEqual(m.status, 'back'); assert.strictEqual(m.earlyRan, false);
+    m.door(door('open', 600000, 2)); assert.strictEqual(m.backs.length, 1, 'once per line');
+    c.push({ pos: Object.assign({}, EXIT) });   // offexit.js brought it back
+    t = 604000; m.door(door('closed', 604000, 3)); assert.strictEqual(m.status, 'door', 'the next shut: again');
+    t = 605600; await m.tick(); assert.deepStrictEqual(c.sent[1], { op: 'memory', seat: 'driver', slot: 0, save: false });
+    // not moved by this app (the key memory moved it: left there): the door opening moves nothing; nor with the car on
+    ({ c, m } = setup());
+    c.state.pos = Object.assign({}, M1); t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick();
+    assert.strictEqual(m.status, 'moved'); t = 310000; m.door(door('open', 310000, 2)); assert.deepStrictEqual(m.backs, []);
+    ({ c, m } = setup());
+    t = 300000; m.door(door('closed', 300000, 2)); t = 301600; await m.tick();
+    c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 305000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
+    t = 330000; c.push({ carOn: true }); t = 400000; m.door(door('open', 400000, 2)); assert.deepStrictEqual(m.backs, [], 'car on: nothing');
     // opened before it was sent: nothing sent, the power-on move as before
     ({ c, m, st } = setup());
     t = 300000; m.door(door('closed', 300000, 2)); t = 300500; m.door(door('open', 300500, 2));
@@ -106,5 +129,5 @@ const door = (driver, at, closes, x) => doorOf(Object.assign({ driver, at, off: 
     t = 311100; c.push({}); await m.tick(); assert.strictEqual(c.sent.length, 2); assert.strictEqual(m.note, '시동 전, 한 번 더');
     // doorOf: only numbers
     assert.deepStrictEqual(doorOf({ driver: 'closed', at: 'x', off: -1, on: 5, closes: '2', opened: null }), { driver: 'closed', at: 0, off: 0, on: 5, closes: 2, opened: 0, standby: 0 });
-    console.log('PASS: Seats 0.13.0-0.13.1: the memory before the power-on, from the driver door in Comfort\'s log (second close since the car off, not getting out, fresh), stopped when the door opens; at the power-on one stop per 3 s of Comfort\'s way back, the same driver left there, another driver\'s own choice; else the power-on move as before');
+    console.log('PASS: Seats 0.13.0-0.14.0: the memory before the power-on, from the driver door in Comfort\'s log (second close since the car off, not getting out, fresh), stopped when the door opens and, with the car still off, back to the exit position (0.14.0); at the power-on one stop per 3 s of Comfort\'s way back, the same driver left there, another driver\'s own choice; else the power-on move as before');
 })().catch((e) => { console.error(e); process.exit(1); });
