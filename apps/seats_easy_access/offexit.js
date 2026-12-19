@@ -13,6 +13,8 @@
 // 71 counts short, while the diagnostic gateway was busy): once Comfort says done, the seat is checked against the exit
 // position (Comfort's status, when it gives the counters): an axis more than NEAR (40) away -> once more after RETRY_MS
 // (5 s) of Comfort idle, still off and parked; never a third.
+// 0.14.0 (the user: "if the car is not started and the door opens, back again"): again(why) - the same exit move with the
+// car off, asked by m1.js when the driver door opens after this app moved the seat forward before the power-on.
 const CONFIRM_MS = 0, DEADLINE_MS = 20000, SEEN_MS = 10000, NEAR = 40, RETRY_MS = 5000, RETRY_DEADLINE_MS = 30000;
 const num = (v) => typeof v === 'number' && isFinite(v);
 // 0.12.2: Comfort's status gave no counters on the car, so the target is the seat's counters when the exit position was
@@ -43,6 +45,14 @@ class OffExit {
         if (!this.pending && !this.verify) return;
         this.pending = this.verify = null;
         this.set('cancelled', why);
+    }
+    /** 0.14.0: the exit move again with the car off (the door opened after the move before the power-on) */
+    again(why) {
+        if (!this.prefs.offExit()) return false;
+        const now = this.now();
+        this.pending = { due: now, deadline: now + DEADLINE_MS, at: now, attempt: 1, idleAt: null };
+        this.verify = null; this.set('waiting', why || '');
+        return true;
     }
     observe(s) {
         if (!s.carOn && this.lastPower === true && this.prefs.offExit()) {
