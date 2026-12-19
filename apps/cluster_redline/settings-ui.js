@@ -675,6 +675,11 @@ class SettingsPage{
     const pc=Object.assign({},previewBase());pc[d+'Design']='own';pc[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';const painter=d==='cluster'?CLUSTER:HUD,pw=Math.min(330,(bh-24)*painter.W/painter.H);
     cached(cv,'jam|'+d+'|'+st+'|'+require('./strings').language()+'|sample',x+8,y+4,pw,painter.H*pw/painter.W+2,(c,px,py)=>this.preview(c,pc,px,py,pw,d));
     cv.text(tr(JAM[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
+   // (1.6.17) the cluster's Music layout: the album cover filling the display (cover-fill.js), a sample cover
+   if(d==='cluster'&&st==='music'){this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);const ph=bh-24,pw=Math.round(ph*1088/480);
+    cached(cv,'fill|'+d+'|sample',x+8,y+4,pw,ph,(c,px,py)=>{const f=require('./cover-fill').draw(require('./music-draw').sample(),pw,ph),rgb=Buffer.alloc(pw*ph*3);for(let j=0,o=0;j<f.d.length;j+=4,o+=3){rgb[o]=f.d[j];rgb[o+1]=f.d[j+1];rgb[o+2]=f.d[j+2];}
+     require('./music-draw').cover(c,{seq:'fill',w:pw,h:ph,rgb},px,py,pw,ph);});
+    cv.text(tr(RL.NAMES[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    const k=Math.min(200/RL.IW,(bh-24)/RL.heightOf(st));
    this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
    // whether the layout draws the auxiliary items as bar gauges in gauge mode, or as text only

@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.17 (Music on the cluster: the album cover; headlight / night value check, helper 0.14.17)
+
+- Music on the cluster: the cluster's layout list offers Music; the album cover alone fills the cluster (no gear, no text), at full height in the middle with both sides the same picture blurred and darkened. Drawn again only when the picture changes; with no music the cluster's own screen shows.
+- The cover picture at 192 x 192 (was 96) from the lead-car helper 0.14.17, sharper on the cluster and the HUD; the helper sends it at that size only when the app asks, so an older app is not affected.
+- 계기판 음악: 계기판 레이아웃에서 음악을 고르면 기어·글자 없이 앨범 그림이 화면을 채웁니다(가운데 그림, 양옆은 같은 그림을 흐리고 어둡게). 그림이 바뀔 때만 다시 그리고, 음악이 없으면 계기판 원래 화면이 나옵니다. 앨범 그림은 도우미 0.14.17부터 192×192로 더 선명합니다.
+
+- Probe log: while it is on, the lead-car helper (0.14.17) also records each change of the low beam (Light.LowBeam), the exterior light switch, the light sensor's brightness (StatusBrightnessEnvironment / statusBrightnessPrefield) and the map's day / night (dayNightMode) in probe.txt under *headlight / night changes*. A value check for an automatic night colour: which one says it is dark is not known yet. Read only; nothing changes on the HUD.
+- 프로브 로그: 켜 둔 동안 도우미(0.14.17)가 전조등, 라이트 스위치, 조도 센서 밝기, 지도 주간/야간 값이 바뀔 때마다 probe.txt의 *headlight / night changes* 칸에 남깁니다. 밤 색 자동 전환을 위한 값 확인용이며 HUD에는 변화가 없습니다.
+
 ## HUD Redline 1.6.16 (button order, nothing selected in Position / size)
 
 - The user: in Destination · rerouting, the distance to destination's On button first (left), as the rerouting notice's.

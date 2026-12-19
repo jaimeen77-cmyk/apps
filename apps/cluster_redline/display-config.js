@@ -212,7 +212,7 @@ function normalize(raw,out){
  // (1.5.0) unless Hidden settings -> HUD Animation layout is on
  out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster
- out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&raw.clusterDesign!=='rl-eco'&&raw.clusterDesign!=='rl-fuel'&&raw.clusterDesign!=='rl-music'&&raw.clusterDesign!=='rl-arnav'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
+ out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&raw.clusterDesign!=='rl-eco'&&raw.clusterDesign!=='rl-fuel'&&raw.clusterDesign!=='rl-arnav'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
  // (1.5.10) the cluster's Animation too only with Hidden settings -> Animation layout on (Korean edition; a BC page or a
  // drive mode's screen set to it shows the own design meanwhile)
  if(out.clusterDesign==='rl-car'&&out.hudAnimation!=='on')out.clusterDesign='own';

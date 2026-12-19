@@ -57,7 +57,9 @@ function key(s,d){
  const c=s.config,face=s.renderRpm!==false,values=[];
  // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its M mark: the
  // rpm in its key repainted (and compared, and copied: 1.5 MB each) the whole HUD at every frame while driving
- if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
+ // (1.6.17) the cluster's Music layout (cover-fill.js): the cover alone, so a song's time or a new song with the same picture repaints nothing
+ if(face&&d==='cluster'&&c.clusterDesign==='rl-music'&&!c.clusterRpmGaugeHidden){values.push(configToken(c,d),['cover',require('./cover-fill').key((s.aux||{}).music||null)]);}
+ else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
  else if(face){
   values.push(configToken(c,d));
   /* (1.5.70, the user: the Pedal / Fuel economy gauges' CPU) these HUD layouts draw the gear, their gauge and the readouts but no rpm: the rpm in their key repainted the whole HUD at every frame while driving; only whether it is at the limiter (the shift flash) stays */

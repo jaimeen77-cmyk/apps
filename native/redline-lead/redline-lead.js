@@ -82,7 +82,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
-const VERSION = '0.14.15', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.17', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -616,7 +616,10 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (c.power && typeof c.power === 'object') syncPower(c.power, c);
     // 0.13.22: the cover picture the app has (probe.js music: sent again only for a new one)
     if (typeof c.coverSeq === 'number') probe.coverWant = c.coverSeq;
-    // 0.14.15 (app 1.6.13): 'steer', the steering wheel warning check (explore.js), while the app's probe log is on
+    // 0.14.17 (app 1.6.17): the cover at 192 x 192 when the app asks (its buffer takes it); a change reads the file again
+    { const n = c.coverSize === 192 ? 192 : 96; if (probe.coverArt && probe.coverArt.size !== n) { probe.coverArt.size = n; probe.coverArt.key = null; probe.coverArt.checkedAt = -Infinity; } }
+    // 0.14.15 (app 1.6.13): 'steer', the steering wheel warning check (explore.js), while the app's probe log is on;
+    // 0.14.16 (app 1.6.17): with it the headlight / night values (explore.js NIGHT)
     if ((typeof c.explore === 'boolean' || c.explore === 'steer') && c.explore !== exploreWanted) { if (exploreChild) { const e = exploreChild; exploreChild = null; explore.reset(); endChild(e); } exploreWanted = c.explore;
         if (exploreWanted && probe.on && !exploreChild) { explore.reset(); startExplore(); }
         else if (!exploreWanted && exploreChild) { const e = exploreChild; exploreChild = null; explore.reset(); endChild(e); } }

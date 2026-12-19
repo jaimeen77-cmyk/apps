@@ -21,7 +21,7 @@ try {
   let t = 1000; const send = (w, n) => { for (let i = 0; i < n; i++) { e.line('ev 0x3169 0x8005 ' + (t % 256).toString(16).padStart(2, '0') + '00' + w, t); t += 100; } };
   send('00', 8); send('01', 4); send('02', 4); send('00', 4);
   const txt = e.text(), sec = txt.slice(txt.indexOf('## steering wheel'), txt.indexOf('## redline-someip'));
-  assert(/driving assistant interfaces in the car's catalog/.test(txt));
+  assert(/driving assistant and night interfaces in the car's catalog/.test(txt));
   const rows = sec.split('\n').filter((l) => /HMIControlAD\.warningAD /.test(l));
   assert(rows.some((l) => / \.\.0001$/.test(l)) && rows.some((l) => / \.\.0002$/.test(l)), 'yellow and red stand out:\n' + sec); assert(rows.length <= 12, 'not each counter step');
   // the normal explore leaves them out (its own matches only)
