@@ -36,6 +36,8 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  p.values={'currentItemMetadata@41':val(item({title:'Winter Moments',artist:'Morunas',cover:file||'/var/cache/projectedmodes/none.png'}),10),'playerState@41':val('01',10)};
  try{const m=p.music(1000);assert.strictEqual(m.title,'Winter Moments');
   if(file){assert.strictEqual(m.cover.kind,'png');assert(m.cover.data,'sent while the app does not have it');p.coverWant=m.cover.seq;const m2=p.music(1100);assert.strictEqual(m2.cover.seq,m.cover.seq);assert(!m2.cover.data,'not sent again');
+   /* (1.6.27, helper 0.14.21) a new cover's pixels once in a light message too (the value change's), not only in the once-a-second one */
+   p.coverWant=-1;p.coverArt.sent=null;/* (a new cover not sent yet) */const L1=p.music(1200,true);assert(L1.cover.data,'once in a light message');assert(!p.music(1300,true).cover.data,'then only once a second');assert(p.music(1400).cover.data,'the once-a-second one until the app has it');
    assert.strictEqual(Buffer.from(m.cover.data,'base64').length,m.cover.w*m.cover.h*3);}
   else assert(m.cover.error,'no cover file: said so');
   assert(!/song now|0xb042/.test(p.text(2000)),'0.13.23: not in probe.txt');}
