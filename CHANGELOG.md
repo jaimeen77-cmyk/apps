@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.14 (Glow: the road to take)
+
+- The user: the Glow arrows did not show which road to leave by. Forks, triple forks and side branches were all drawn as
+  the plain slight-turn arrow, and at a highway exit both the main road and the exit glowed. Now only the road to take
+  glows (the white arrow in the colour's glow); the roads not taken are dim grey lines with no head or glow: a fork as a
+  Y, a triple fork as three branches, a side branch with the main road straight on, a highway exit with the main road,
+  a highway entry with the main road below the merge.
+- With the Glow style the iPhone (CarPlay) lane guidance follows: the lit lanes' arrows white with the glow in the
+  colour, their other directions very faint, the other lanes grey as before. The other arrow styles are unchanged.
+- Test: `glow-branches.test.js`.
+
 ## HUD Redline 1.6.13, helper 0.14.15 (steering wheel warning value check)
 
 - The user: can the HUD show the steering wheel's yellow / red light (the assistant asking to take the wheel)? The car's
