@@ -4,8 +4,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 ## HUD Redline 1.6.18 (the title on the cluster's album cover)
 
-- Music on the cluster: the song's title and artist on the blurred side at the right, all the time, the cover not covered (a long title on two lines, smaller first; the artist cut with an ellipsis). The cluster repaints only for a new song or picture, not for its time or a pause. No setting.
-- 계기판 음악: 앨범 그림 오른쪽 흐린 칸에 제목과 가수가 계속 나옵니다(앨범 그림은 가리지 않음). 곡이 바뀔 때만 다시 그립니다.
+- Music on the cluster: the song's title and artist at the top of the blurred side at the left, all the time, the cover not covered (a long title on two lines, smaller first; the artist cut with an ellipsis). The cluster repaints only for a new song or picture, not for its time or a pause. No setting.
+- 계기판 음악: 앨범 그림 왼쪽 흐린 칸 위쪽에 제목과 가수가 계속 나옵니다(앨범 그림은 가리지 않음). 곡이 바뀔 때만 다시 그립니다.
 
 ## HUD Redline 1.6.17 (Music on the cluster: the album cover; headlight / night value check, helper 0.14.17)
 
