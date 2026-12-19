@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.23 (nothing of the cluster's music screen left behind)
+
+- Fix: after the cluster's Music layout, another layout showed parts of the music screen behind it. The music screen is a picture of its own, and the next layout sent only the parts it had redrawn, so the parts it had not changed since it was last shown kept the music's pixels. After a frame from another picture the whole frame is compared once.
+- 수정: 계기판 음악 화면에서 다른 레이아웃으로 바꾸면 음악 화면이 뒤에 조금 남아 보이던 문제. 바꾼 뒤 첫 화면은 전체를 비교해 보냅니다.
+
 ## HUD Redline 1.6.22 (Done buttons)
 
 - BC mode screens and the drive modes' own screens: the last step (Position / size) has Back, smaller, and Done beside it. Done keeps the page's (the mode's) setup, as Back did before; Back now cancels it, the settings as they were before (Back from the earlier steps too).
