@@ -16,6 +16,7 @@ class OffExit {
     constructor(comfort, prefs, options) {
         const o = options || {};
         this.comfort = comfort; this.prefs = prefs; this.now = o.now || Date.now;
+        this.onLeft = o.onLeft || (() => {});   // 0.12.0: where the seat stands once the exit move ended
         this.lastPower = null; this.pending = null; this.verify = null; this.busy = false;
         this.status = 'idle';   // idle | waiting | sent | arrived | cancelled | short
         this.note = '';
@@ -40,7 +41,7 @@ class OffExit {
         const v = this.verify;
         if (v) {
             if (s.job === 'exit' && s.jobSeat === 'driver') v.seen = true;
-            else if (v.seen) { this.verify = null; this.set('arrived', ((this.now() - v.at) / 1000).toFixed(1) + '초'); }
+            else if (v.seen) { this.verify = null; this.set('arrived', ((this.now() - v.at) / 1000).toFixed(1) + '초'); this.onLeft(s.pos); }
             else if (this.now() - v.at > SEEN_MS) { this.verify = null; this.set('short', 'Comfort가 움직이지 않음'); }
         }
     }

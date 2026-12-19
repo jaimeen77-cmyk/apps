@@ -7,6 +7,29 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Music on the cluster: the title and artist right-aligned against the cover, from the blurred side's left edge. The cluster's Auxiliary information (torque, power, boost, oil ...) shows as text on the blurred sides: one at the left, two left and right, three or four two at the left; the left ones right-aligned, the right ones left-aligned, both against the cover. The picture is kept and only the numbers are written again, 4 times a second at most. Auxiliary information off: none.
 - 계기판 음악: 제목·가수를 앨범 그림 쪽에 붙여 오른쪽 정렬합니다. 계기판 부가정보(토크·마력·부스트·오일 등)가 흐린 칸에 글자로 나옵니다(왼쪽 칸은 오른쪽 정렬, 오른쪽 칸은 왼쪽 정렬). 그림은 그대로 두고 숫자만 다시 씁니다(1초에 4번까지). 부가정보를 끄면 나오지 않습니다.
 
+## Seats Easy Access 0.12.0 (ignition move only when the seat was not moved)
+
+- The user: with another key the car's own key memory moved the seat to that key's place, then the ignition move took
+  it somewhere odd. The app now keeps where the driver seat stood once the car was switched off (`leftAt` in
+  drivers.json: its counters at the power-off, replaced by where the exit move ended), and at the next power-on calls
+  M1 / M2 only while the seat still stands there (each axis within 80 counts). Moved since (another key's memory, the
+  seat switches): left where it is, shown as "seat moved meanwhile, left there". Comfort's own way back already did the
+  same.
+- Also seats.log in the app's data folder (`seatlog.js`): every change Comfort reports (car on, parked, its job and
+  the axis it moves), the driver seat's counters, each command the app sends with the moves' status at that moment, the
+  moves' status and the driver read (a short part of the profile hash, no name). The new "Get logs" button turns on the Seats
+  helper's phone page (QR) with seats.log and Comfort's own comfort.log, to find why the seat went back and forth after a driver change
+  (the user, 2026-12-19: the car moved the seat to the new driver's place at ignition on, then it went forward, back
+  and stopped away from M2; at the switch-off it stopped away from the exit position).
+- Note: Comfort's reported position changes only when Comfort itself reads or moves the seat, so a move by the car
+  alone is seen once Comfort reads again (its way back reads first).
+- **seats-helper 0.2.0** (root, `native/seats-helper`, log page only now): while the app asks (once a second; 5 s
+  without it, or 15 minutes after the button, ends it) it opens a phone page on port 18890 (car hotspot only, its own
+  nft rule) giving the app's seats.log and Comfort's comfort.log, read only. The 0.8.0 seat check and seats-someip
+  are removed. The Store app requires it again (0.2.0).
+- Test: seats-app (a seat moved while off: nothing sent; seats.log kinds, no names; Get logs asks the helper and
+  stops), seats-helper (page, files, rule, the data folder check).
+
 ## HUD Redline 1.6.19 (the pause sign on the cluster's album cover)
 
 - Music on the cluster: paused for more than 2 s (not the short stop between songs), the whole display dims and a large pause sign shows in the middle; playing again brings it back. Repainted only when it pauses and when it plays again.

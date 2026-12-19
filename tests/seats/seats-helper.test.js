@@ -1,82 +1,62 @@
 'use strict';
-// seats-helper 0.1.0 (the user: the Seats app's own root helper, not HUD Redline's, not Comfort): the seat check lists
-// the seat, door and ignition interfaces with all their methods, subscribes their fields and events read only, keeps
-// the changes in order in seats.txt, and serves it on its page only while the app asks.
+// seats-helper 0.2.0 (Seats 0.12.0; the user: "the Seats app's log from the Seats app"): log download only. While the
+// app asks once a second with its data folder, a page on its port (one firewall rule of its own) gives seats.log from
+// that folder and Comfort's comfort.log, each with its older part first, read only, no link followed; 5 s without an
+// ask closes the page and takes the rule off. A folder that is not an app's data folder is not taken.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), net = require('net'), http = require('http');
 const repo = path.join(__dirname, '../..'), H = path.join(repo, 'native/seats-helper');
-const S = require(path.join(H, 'seat-check'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'seats-helper-'));
-const cat = { interfaces: [
-    { name: 'de.bmw.body.SeatAdjustment', serviceId: 0x5560, version: { major: 1 }, instances: { '1': 1 },
-        fields: { statusSeatPositionDR: { notifier: { eventId: 0x8001, groups: [1] } }, statusMemoryButtonDR: { event: { id: 0x8002, groups: [1] } } },
-        methods: { requestMemoryRecallDR: { id: 0x0003, in: [{ name: 'memorySlot' }, { name: 'seat' }] }, requestSeatMoveDR: { methodId: 0x0004, inputs: { axis: {}, direction: {} } } } },
-    { name: 'de.bmw.body.DoorsWindowsRoofMirrors', serviceId: 0x5530, version: { major: 1 }, fields: { CentralLockingAndDoorLock: { event: { id: 0x8010, groups: [2] } } } },
-    { name: 'de.bmw.powertrain.VehicleCondition', serviceId: 0x7001, version: { major: 2 }, fields: { statusTerminal: { event: { id: 0x8020, groups: [3] } }, speed: { event: { id: 0x8021, groups: [3] } } } },
-    { name: 'de.bmw.infotainment.climate.Climate', serviceId: 0xb511, version: { major: 1 }, fields: { statusSeatHeatingDR: { event: { id: 0x8001, groups: [1] } } }, methods: { requestSeatClimateSeatHeating: { id: 0x29 } } },
-    { name: 'de.bmw.dass.BeltContactSeatOccupancy', serviceId: 0x3530, version: { major: 1 }, fields: { StatusBeltContactSeatOccupying: { event: { id: 0x8001, groups: [1] } } } },
-    { name: 'de.bmw.body.SeatMemoryControl', serviceId: 0x5561, version: { major: 1 }, methods: { storeMemory: { id: 0x0001 }, recallMemory: { id: 0x0002, arguments: ['slot'] } } }] };
-const catFile = path.join(tmp, 'someip-interfaces.json'); fs.writeFileSync(catFile, JSON.stringify(cat));
-// an app's description (the head unit keeps them per app): found too
-const appDir = path.join(tmp, 'oap', 'oap_12212', 'someipInterfaces'); fs.mkdirSync(path.join(tmp, 'oap')); fs.mkdirSync(path.join(tmp, 'oap', 'oap_12212')); fs.mkdirSync(appDir);
-fs.writeFileSync(path.join(appDir, 'de_bmw_infotainment_misc_SeatFunction.json'), JSON.stringify({ name: 'de.bmw.infotainment.misc.SeatFunction', serviceId: 0xb547, version: { major: 1 }, fields: { statusSeatAdjustmentDR: { event: { id: 0x8003, groups: [1] } } } }));
-// the kinds
-assert.strictEqual(S.kindOf('SeatAdjustment'), 'seat'); assert.strictEqual(S.kindOf('Sitzverstellung'), 'seat');
-assert.strictEqual(S.kindOf('statusSeatHeatingDR'), null, 'not the seat heating'); assert.strictEqual(S.kindOf('BeltContactSeatOccupancy'), null, 'not the belt');
-assert.strictEqual(S.kindOf('CentralLockingAndDoorLock'), 'door'); assert.strictEqual(S.kindOf('statusTerminal'), 'power');
-const oap = path.join(tmp, 'oap'), r = S.find(catFile, oap);
-assert.deepStrictEqual(r.list.map((x) => x.name + ':' + x.kind), ['de.bmw.body.SeatAdjustment:seat', 'de.bmw.body.SeatMemoryControl:seat', 'de.bmw.infotainment.misc.SeatFunction:seat',
-    'de.bmw.body.DoorsWindowsRoofMirrors:door', 'de.bmw.powertrain.VehicleCondition:power'], 'seats first, then doors and power; not the climate or the belt: ' + r.list.map((x) => x.name));
-assert.deepStrictEqual(S.methodsOf(cat.interfaces[0]), [{ name: 'requestMemoryRecallDR', id: 3, args: ['memorySlot', 'seat'] }, { name: 'requestSeatMoveDR', id: 4, args: ['axis', 'direction'] }]);
-const c = new S.SeatCheck(catFile, oap), specs = c.start();
-assert.deepStrictEqual(specs, ['0x5560:1:1:1:0x8001:f', '0x5560:1:1:1:0x8002:f', '0xb547:1:1:1:0x8003:f', '0x5530:1:1:2:0x8010:f', '0x7001:1:2:3:0x8020:f'],
-    'members subscribed; an interface found by a member: that member only (not speed): ' + specs);
-c.line('ok', 1000); c.line('av 0x5560 1 1', 1000);
-for (let i = 0; i < 8; i++) c.line('ev 0x5560 0x8002 ' + ('0' + i).slice(-2) + '00', 2000 + i * 100);   // a counter byte
-c.line('ev 0x5560 0x8002 0901', 3000); c.line('ev 0x5530 0x8010 01', 3500);
-const t = c.text(4000);
-assert(/methods: requestMemoryRecallDR 0x0003\(memorySlot, seat\), requestSeatMoveDR 0x0004\(axis, direction\)/.test(t), 'the methods, ids, arguments: ' + t);
-assert(/\(not subscribed\) \[seat\] de\.bmw\.body\.SeatMemoryControl  0x5561  v1/.test(t) && /methods: storeMemory 0x0001, recallMemory 0x0002\(slot\)/.test(t), 'a methods-only interface listed');
-assert(/\[seat\] de\.bmw\.body\.SeatAdjustment  0x5560  v1  instances 1  offered \{"1":true\}/.test(t));
-assert(/SeatAdjustment\.statusMemoryButtonDR \.\.01/.test(t), 'the busy byte masked'); assert(/DoorsWindowsRoofMirrors\.CentralLockingAndDoorLock 01/.test(t));
-assert(!/Climate|BeltContact/.test(t), 'no climate, no belt');
-assert.deepStrictEqual(c.status(), { on: true, child: 'registered', found: 5, methods: 4, specs: 5, values: 2, changes: c.changes.length });
-c.stop(); assert.strictEqual(c.on, false); assert.strictEqual(c.text(), c.last, 'the last text kept'); assert(/statusMemoryButtonDR/.test(c.text()));
-{ const n = new S.SeatCheck(path.join(tmp, 'nope.json'), path.join(tmp, 'none')); assert.deepStrictEqual(n.start(), []); assert(/NO catalog, 0 interfaces, 0 matching/.test(n.text())); }
-// the helper: the socket, the check while asked, the page, nothing sent to the car
+const appData = path.join(tmp, 'oap', 'oap_12212', 'data'), comfortDir = path.join(tmp, 'comfort');
+fs.mkdirSync(path.join(tmp, 'oap')); fs.mkdirSync(path.join(tmp, 'oap', 'oap_12212')); fs.mkdirSync(appData); fs.mkdirSync(comfortDir);
+fs.writeFileSync(path.join(appData, 'seats.log.1'), '{"k":"old"}\n'); fs.writeFileSync(path.join(appData, 'seats.log'), '{"k":"send"}\n');
+fs.writeFileSync(path.join(comfortDir, 'comfort.log'), 'back driver: "done"\n');
+// nft stand-in: records its calls, lists one rule of ours
+const nftLog = path.join(tmp, 'nft.log'), nft = path.join(tmp, 'nft');
+fs.writeFileSync(nft, '#!/bin/sh\necho "$@" >> ' + nftLog + '\nif [ "$1" = "-a" ]; then echo \'ip saddr { 10.0.0.0/8 } tcp dport 18891 accept comment "seats-helper-share" # handle 7\'; fi\n', { mode: 0o755 });
+Object.assign(process.env, { SEATS_HELPER_DIR: path.join(tmp, 'run'), SEATS_PORT: '18891', SEATS_COMFORT_LOG: path.join(comfortDir, 'comfort.log'),
+    SEATS_DIR_OK: '^' + path.join(tmp, 'oap').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/oap_\\d+/data$', SEATS_NFT: nft });
+const helper = require(path.join(H, 'seats-helper'));
+const get = (u) => new Promise((res, rej) => http.get('http://127.0.0.1:18891' + u, (r) => { let b = ''; r.on('data', (d) => { b += d; }); r.on('end', () => res({ code: r.statusCode, body: b, type: r.headers['content-disposition'] })); }).on('error', rej));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
-    const bin = path.join(tmp, 'fake-someip'), sent = path.join(tmp, 'stdin.txt'), argsFile = path.join(tmp, 'args.txt');
-    fs.writeFileSync(bin, '#!/usr/bin/env node\nconst fs=require("fs");fs.writeFileSync(' + JSON.stringify(argsFile) + ',process.argv.slice(2).join(" "));console.log("ok");setTimeout(()=>console.log("ev 0x5530 0x8010 01"),100);process.stdin.on("data",d=>fs.appendFileSync(' + JSON.stringify(sent) + ',d));process.stdin.on("end",()=>process.exit(0));setInterval(()=>{},1000);\n', { mode: 0o755 });
-    Object.assign(process.env, { SEATS_SOMEIP: bin, SEATS_CATALOG: catFile, SEATS_OAP_ROOT: oap, SEATS_HELPER_DIR: path.join(tmp, 'run'), SEATS_PORT: '28890', PATH: tmp + ':' + process.env.PATH });
-    fs.writeFileSync(path.join(tmp, 'nft'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });   // no firewall here
-    const helper = require(path.join(H, 'seats-helper'));
-    assert.strictEqual(helper.VERSION, JSON.parse(fs.readFileSync(path.join(H, 'component.json'), 'utf8')).version);
-    const server = helper.serveSocket(); await new Promise((r) => setTimeout(r, 100));
-    const s = net.createConnection(path.join(tmp, 'run', 'seats.sock')); let got = [], buf = '';
-    s.setEncoding('utf8'); s.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { got.push(JSON.parse(buf.slice(0, i))); buf = buf.slice(i + 1); } });
-    await new Promise((r) => s.on('connect', r)); await new Promise((r) => setTimeout(r, 100));
-    assert.strictEqual(got[0].t, 'seats'); assert.strictEqual(got[0].check.on, false, 'nothing runs until asked'); assert.strictEqual(got[0].page.listening, false);
-    s.write(JSON.stringify({ t: 'cmd', check: true }) + '\n'); await new Promise((r) => setTimeout(r, 1400));
-    const m = got[got.length - 1]; assert(m.check.on && m.check.found === 5 && m.check.specs === 5 && m.page.listening, JSON.stringify(m));
-    assert.strictEqual(fs.readFileSync(argsFile, 'utf8'), specs.join(' '), 'the reader got the specs');
-    const page = await new Promise((resolve, reject) => http.get('http://127.0.0.1:28890/seats.txt', (res) => { let b = ''; res.on('data', (d) => { b += d; }); res.on('end', () => resolve({ code: res.statusCode, b })); }).on('error', reject));
-    assert.strictEqual(page.code, 200); assert(/CentralLockingAndDoorLock 01/.test(page.b) && /requestMemoryRecallDR/.test(page.b), page.b);
-    const post = await new Promise((resolve) => { const q = http.request({ host: '127.0.0.1', port: 28890, path: '/seats.txt', method: 'POST' }, (res) => resolve(res.statusCode)); q.end(); });
-    assert.strictEqual(post, 405, 'GET only');
-    // not asked for 5 s: the check ends, the page closes, seats.txt kept
-    await new Promise((r) => setTimeout(r, 6500));
-    const e = got[got.length - 1]; assert(!e.check.on && !e.page.listening && e.saved, JSON.stringify(e)); assert(/CentralLockingAndDoorLock 01/.test(helper.seatsText()));
-    // asked to stop at once
-    s.write(JSON.stringify({ t: 'cmd', check: true }) + '\n'); await new Promise((r) => setTimeout(r, 300)); assert(helper.check.on);
-    s.write(JSON.stringify({ t: 'cmd', check: false }) + '\n'); await new Promise((r) => setTimeout(r, 300)); assert(!helper.check.on && !helper.page.server);
-    // the app gone: nothing left running
-    s.destroy(); await new Promise((r) => setTimeout(r, 300)); assert.strictEqual(helper.clients.size, 0);
-    // nothing was written to the car: the reader's input is empty (it only subscribes)
-    await new Promise((r) => setTimeout(r, 1500)); assert.strictEqual(fs.existsSync(sent) ? fs.readFileSync(sent, 'utf8') : '', '', 'nothing sent to the reader');
-    // the component installs what it runs
-    const comp = JSON.parse(fs.readFileSync(path.join(H, 'component.json'), 'utf8'));
-    ['seats-helper.js', 'seat-check.js', 'seats-someip'].forEach((f) => assert(comp.files.some((x) => x.path === f) && fs.existsSync(path.join(H, f)), f));
-    assert(!/redline-lead|\.\.\/redline/.test(fs.readFileSync(path.join(H, 'seats-helper.js'), 'utf8').split('\n').filter((l) => /require\(/.test(l)).join('\n')), 'no HUD Redline module used');
-    server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-    console.log('PASS: seats-helper 0.1.0: seat check (methods listed, read only, changes in order), its page only while asked, nothing sent to the car');
-    process.exit(0);
-})().catch((e) => { console.error(e); process.exit(1); });
+    try {
+        assert.strictEqual(helper.VERSION, '0.2.0');
+        const server = helper.serveSocket(); await wait(200);
+        const c = net.createConnection(path.join(tmp, 'run', 'seats.sock')); let got = '';
+        c.setEncoding('utf8'); c.on('data', (d) => { got += d; });
+        await wait(200);
+        const first = JSON.parse(got.split('\n')[0]); assert.strictEqual(first.t, 'seats'); assert.strictEqual(first.page.listening, false, 'no page until asked');
+        // a folder that is not an app's: not taken (seats.log not found), the page still opens
+        c.write(JSON.stringify({ t: 'cmd', logs: true, dir: '/etc' }) + '\n'); await wait(300);
+        assert.strictEqual((await get('/seats.log')).code, 404, 'not from /etc');
+        c.write(JSON.stringify({ t: 'cmd', logs: true, dir: appData }) + '\n'); await wait(300);
+        let r = await get('/'); assert(/seats\.log 받기/.test(r.body) && /comfort\.log 받기/.test(r.body), r.body);
+        r = await get('/seats.log'); assert.strictEqual(r.body, '{"k":"old"}\n{"k":"send"}\n', 'the older part first'); assert(/attachment/.test(r.type));
+        r = await get('/comfort.log'); assert.strictEqual(r.body, 'back driver: "done"\n');
+        assert.strictEqual((await get('/../../etc/passwd')).code, 404);
+        // a link is not followed
+        fs.unlinkSync(path.join(comfortDir, 'comfort.log')); fs.symlinkSync('/etc/hostname', path.join(comfortDir, 'comfort.log'));
+        assert.strictEqual((await get('/comfort.log')).code, 404, 'a link is not read');
+        assert(/insert rule ip filter input ip saddr .* tcp dport 18891 accept comment "seats-helper-share"/.test(fs.readFileSync(nftLog, 'utf8')), 'the firewall rule');
+        // the status the app shows: the addresses and the sizes
+        await wait(1100); const m = JSON.parse(got.trim().split('\n').pop());
+        assert.strictEqual(m.page.listening, true); assert.strictEqual(m.files['seats.log'], 25); assert.strictEqual(m.files['comfort.log'], null);
+        // not asked for 5 s: closed, the rule taken off
+        await wait(6200);
+        assert.strictEqual(helper.page.server, null, 'closed when no longer asked');
+        assert(/delete rule ip filter input handle 7/.test(fs.readFileSync(nftLog, 'utf8')), 'the rule taken off');
+        // asked again, then {logs:false}: closed at once
+        c.write(JSON.stringify({ t: 'cmd', logs: true, dir: appData }) + '\n'); await wait(300); assert(helper.page.server);
+        c.write(JSON.stringify({ t: 'cmd', logs: false }) + '\n'); await wait(300); assert.strictEqual(helper.page.server, null);
+        // the component: one file, no SOME/IP reader any more; nothing of redline-lead or Comfort's code
+        const comp = JSON.parse(fs.readFileSync(path.join(H, 'component.json'), 'utf8'));
+        assert.strictEqual(comp.version, '0.2.0'); assert.deepStrictEqual(comp.files.map((f) => f.path), ['seats-helper.js']);
+        assert(!/require\(['"][^'"]*(redline|comfort|someip)/.test(fs.readFileSync(path.join(H, 'seats-helper.js'), 'utf8')));
+        const entry = JSON.parse(fs.readFileSync(path.join(repo, 'mgu-repo.json'), 'utf8')).components.find((x) => x.id === 'seats-helper');
+        assert.strictEqual(entry.version, comp.version, 'the Store list');
+        c.destroy(); server.close(); helper.pageOff();
+        fs.rmSync(tmp, { recursive: true, force: true });
+        console.log('PASS: seats-helper 0.2.0: seats.log (the app\'s folder only) and comfort.log on a page while asked, older part first, no link followed, its firewall rule on and off');
+        process.exit(0);
+    } catch (e) { console.error(e); process.exit(1); }
+})();

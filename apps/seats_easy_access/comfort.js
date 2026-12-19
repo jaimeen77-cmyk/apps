@@ -44,6 +44,8 @@ function stateOf(m) {
         mem: [one(mem[0]), one(mem[1])],     // M1, M2
         exitSaved: !!(seats.exit && seats.exit.driver),
         busy: !!(seats.moving || seats.job),
+        // 0.12.0 (seats.log): which seat and axis Comfort is moving
+        moving: seats.moving && typeof seats.moving === 'object' ? String(seats.moving.seat) + ' ' + String(seats.moving.axis) : null,
         job: typeof seats.job === 'string' ? seats.job : seats.job ? 'busy' : null,
         jobSeat: seats.jobSeat === 'driver' || seats.jobSeat === 'passenger' ? seats.jobSeat : null,
     };

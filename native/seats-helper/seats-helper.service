@@ -1,12 +1,12 @@
 [Unit]
-Description=Seats app helper: seat, door and ignition values for the Seats app (read only)
-After=vsomeipd.service oapcontroller.service
+Description=Seats app helper: the Seats app's and Comfort's logs for a phone (read only)
+After=oapcontroller.service
 RequiresMountsFor=/var/opt
 StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-# root: the head unit's vsomeip policy lets uid 0 see services an app's uid does not. Read only: it only subscribes.
+# root: the page for a phone needs the firewall opened for its port (nft). Read only: it serves two log files.
 # The Seats app reads /run/seats-helper/seats.sock (0666).
 User=root
 RuntimeDirectory=seats-helper
