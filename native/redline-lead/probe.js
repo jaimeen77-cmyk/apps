@@ -126,7 +126,9 @@ function coverOf(p) {
 // the instance playing (playerState 01), else the one changed last; its title, artist, album, source; the cover picture
 // (PNG) made small here (png.js) and handed over once for each new one (the app says which it has: coverWant)
 const SOURCES = { 1: 'Online', 2: 'USB', 3: 'USB', 33: 'USB', 34: 'USB', 4: 'Bluetooth', 5: 'Bluetooth', 7: 'Music', 10: 'CarPlay', 40: 'OAP', 41: 'Android Auto' };
-const COVER_SIZE = 96, COVER_MAX = 4 * 1024 * 1024, COVER_CHECK_MS = 1000;
+// 0.14.17 (app 1.6.17, the user: the cluster filled with the cover): 192 x 192 when the app asks for it (coverSize; an
+// older app keeps 96, its reading buffer being 64 KB)
+const COVER_SIZE = 96, COVER_BIG = 192, COVER_MAX = 4 * 1024 * 1024, COVER_CHECK_MS = 1000;
 /** 0.13.23 (probe-2, USB: 0000a9d4 0002f60f = 43.5 s of 3:14 "bad guy"): currentItemTime as [u32 position ms][u32 length ms],
  *  with when it came; null while the length is 0 (nothing playing, or a source that does not tell it). */
 function timeOf(v) {
@@ -147,14 +149,14 @@ function songOf(values) {
     return best;
 }
 class Cover {
-    constructor() { this.seq = 0; this.key = null; this.checkedAt = -Infinity; this.info = { seq: 0 }; this.data = null; }
+    constructor() { this.seq = 0; this.key = null; this.checkedAt = -Infinity; this.info = { seq: 0 }; this.data = null; this.size = COVER_SIZE; }
     /** The cover file looked at (at most once a second): a new one read, made small, its seq counted up. */
     update(p, now) {
         if (!p) { if (this.key !== '') { this.key = ''; this.seq++; this.info = { seq: this.seq }; this.data = null; } return; }
         if (now - this.checkedAt < COVER_CHECK_MS && this.key && this.key.indexOf(p + '|') === 0) return;
         this.checkedAt = now; let st = null;
         if (COVER_DIRS.some((d) => p.indexOf(d) === 0) && p.indexOf('..') < 0) { try { st = fs.statSync(p); } catch (e) {} }
-        const key = p + '|' + (st ? st.size + '|' + st.mtime.getTime() : 'none'); if (key === this.key) return;
+        const key = p + '|' + (st ? this.size + '|' + st.size + '|' + st.mtime.getTime() : 'none'); if (key === this.key) return;
         this.key = key; this.seq++; this.data = null; this.info = { seq: this.seq };
         if (!st) { this.info.error = 'no file'; return; }
         if (st.size > COVER_MAX) { this.info.error = 'too large'; return; }
@@ -163,7 +165,7 @@ class Cover {
             // 0.13.23: USB covers are JPEG (probe-2: 300 x 300), read by jpeg.js
             const jpg = b[0] === 0xff && b[1] === 0xd8, PNG = require('./png'); this.info.kind = jpg ? 'jpeg' : 'png';
             const img = jpg ? require('./jpeg').decode(b) : PNG.decode(b);
-            this.data = PNG.thumb(img, COVER_SIZE).toString('base64'); Object.assign(this.info, { w: COVER_SIZE, h: COVER_SIZE, from: img.w + 'x' + img.h });
+            const n = this.size === COVER_BIG ? COVER_BIG : COVER_SIZE; this.data = PNG.thumb(img, n).toString('base64'); Object.assign(this.info, { w: n, h: n, from: img.w + 'x' + img.h });
         } catch (e) { this.info.error = String(e && e.message || e).slice(0, 60); }
     }
 }
@@ -334,4 +336,4 @@ class Probe {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { needOf, wanted, ECO_FIELDS, MUSIC_LOG, timeOf, songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };
+module.exports = { COVER_SIZE, COVER_BIG, needOf, wanted, ECO_FIELDS, MUSIC_LOG, timeOf, songOf, Cover, SOURCES, itemOf, coverOf, MULTI, MEDIA, textOf, WIPER_REST, LONG, KNOWN, Probe, specs, describe, TARGETS, groupOf, notifierOf, idOf, major, num, MAX_BYTES, ANY };

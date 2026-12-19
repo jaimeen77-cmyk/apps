@@ -41,8 +41,8 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
   assert(!/song now|0xb042/.test(p.text(2000)),'0.13.23: not in probe.txt');}
  finally{if(file)try{fs.unlinkSync(file);}catch(e){}}}
 // the Music layout: HUD only, its elements, the picture follows the song and the cover; nothing playing says so
-{const cfg=settings({hudDesign:'rl-music'});assert.strictEqual(RL.style(cfg,'hud'),'music');assert(RL.HUD_ONLY.includes('music'));
- assert.strictEqual(settings({clusterDesign:'rl-music'}).clusterDesign,'own');
+{const cfg=settings({hudDesign:'rl-music'});assert.strictEqual(RL.style(cfg,'hud'),'music');assert(!RL.HUD_ONLY.includes('music'),'(1.6.17) the cluster too');
+ assert.strictEqual(settings({clusterDesign:'rl-music'}).clusterDesign,'rl-music','(1.6.17) the album cover on the cluster');
  assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlMark']);
  const st=m=>({config:cfg,rpm:900,gear:'D3',aux:{music:m},renderRpm:true}),pic=m=>Buffer.from(RL.drawSized(st(m),400,176).d),s=MD.sample();
  const a={title:'봄날',artist:'방탄소년단',source:'USB',playing:true,cover:null};

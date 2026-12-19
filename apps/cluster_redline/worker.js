@@ -399,7 +399,7 @@ function start(ctx) {
                     // (1.5.60) the HUD showing the AR navigation layout: its arrow follows the guidance, the yaw rate and the heading
                     ar:has(['hud'],d=>c=>c[d+'Design']==='rl-arnav'&&!c[d+'RpmGaugeHidden']),
                     // (1.5.53) the Music layout, and the music line over any layout (music-overlay.js): the song read by the helper's probe
-                    music:has(['hud'],d=>c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden']),
+                    music:has(['hud','cluster'],d=>c=>c[d+'Design']==='rl-music'&&!c[d+'RpmGaugeHidden']),   // (1.6.17) the cluster's too (cover-fill.js)
                     // (1.4.20) the displays with the Compass layout now (the common screen or the drive mode's own): the helper's position
                     compass:has(['cluster','hud'],d=>c=>c[d+'Design']==='rl-compass'&&!c[d+'RpmGaugeHidden'])};}
             // the lanes and the greeting add their fields to a copy; (1.5.105, the user: the CPU; probe-2: 'settings' 0.58 ms a
@@ -585,7 +585,7 @@ function start(ctx) {
                   if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; }
                   else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
               musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && musicCover.seq === mv.cover.seq ? musicCover : null } : null;
-              controller.aux.music = musicNow || (pv2 && pv2.display === 'hud' && config.hudDesign === 'rl-music' ? musicSample() : null); }
+              controller.aux.music = musicNow || (pv2 && (pv2.display === 'hud' && config.hudDesign === 'rl-music' || pv2.display === 'cluster' && config.clusterDesign === 'rl-music') ? musicSample() : null); }
             // (1.5.60) the AR navigation arrow (ar-nav.js): a sample in the layout editor's preview
             { const on = live && config.appEnabled && arFaces.length > 0, pv3 = previewPresence.fresh() ? D.layoutPreview(config) : null;
               if (on) { const ps = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, pl = ps && ps.place; controller.aux.place = pl && typeof pl.dong === 'string' && typeof pl.at === 'number' && Date.now() - pl.at <= 600000 ? pl.dong.slice(0, 24) : null;   // (1.5.62) the dong name without guidance (the helper, root)
@@ -705,7 +705,7 @@ function start(ctx) {
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
                      try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
-                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; } cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
+                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  // (1.5.63) also while the AR navigation layout shows: the helper reads the wheel as root (log: false, no ar.log)
                  const arWheel = live && config.appEnabled && arFaces.length > 0;
