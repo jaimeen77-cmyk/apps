@@ -28,6 +28,14 @@
 // the memory is called then only when the seat is not there). No door known (helper missing, the head unit started
 // later): the power-on move as before. On the car's logs (2026-11-21..12-19) 120 of 183 power-ons had such a door; in
 // 14 the door had closed more than 30 minutes before (someone took something from the car: an empty seat moves).
+// 0.13.1 (the user's fifth logs, 18:13: the early move ran, and at the power-on Comfort's way back was stopped before the
+// seat moved, but three stops went out within 1.1 s while Comfort still said 'back'; the user: "will it work when another
+// driver gets in, with another key?"): one stop per STOP_WAIT_MS (3 s) while Comfort finishes it; and at the power-on
+// after an early move the driver is read again (as before, after WAIT_MS): the same driver whose memory was called
+// before - nothing (status 'already', note '시동 전 도착'); another driver (the profile read at the door was still the
+// last one: on the car the profile changed about a second before the power-on, 2026-12-19 13:41) - that driver's
+// choice is called as at any power-on, from where the seat is (not "moved": this app moved it).
+const STOP_WAIT_MS = 3000;
 const EARLY_DUE_MS = 1500, EARLY_DEADLINE_MS = 40000, FRESH_MS = 30000, LEAVE_MS = 1000;
 const NEAR = 40, TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 5000, DEADLINE_MS = 60000, SEEN_MS = 10000, MAX_STOPS = 3;
 const NO_DRIVERS = { armed: () => false, pick: () => null };
@@ -44,6 +52,7 @@ class IgnitionMove {
         this.earlyFor = 0;      // the door line (its time) an early move was started for
         this.earlyRan = false;  // this power-off: the memory called (or found there) before the power-on
         this.earlyTouched = false;  // this power-off: an early recall was sent (the seat is no longer where it was left)
+        this.earlyId = null;    // 0.13.1: the driver (profile id) the early memory was for
         comfort.on('state', (s) => this.observe(s));
         comfort.on('lost', () => { this.cancel('Comfort 연결 끊김'); this.lastPower = null; this.guard = null; });
     }
@@ -63,7 +72,7 @@ class IgnitionMove {
     }
     observe(s) {
         if (!s.carOn) {
-            if (this.lastPower !== false) { this.cancel('시동 꺼짐'); this.guard = null; this.earlyRan = this.earlyTouched = false; }
+            if (this.lastPower !== false) { this.cancel('시동 꺼짐'); this.guard = null; this.earlyRan = this.earlyTouched = false; this.earlyId = null; }
             if (s.parked && this.armed() && this.settings.get('m1OffSeen') !== true) this.settings.set('m1OffSeen', true);
         } else if (this.lastPower !== true) {
             const seen = this.settings.get('m1OffSeen') === true;
@@ -72,8 +81,9 @@ class IgnitionMove {
                 const now = this.now();
                 this.guard = { until: now + DEADLINE_MS, stops: 0 };
                 if (this.earlyRan) {
-                    // the early move ran (or still runs): nothing more is called now
+                    // the early move ran (or still runs): only the driver checked again after WAIT_MS (0.13.1)
                     if (this.pending && this.pending.early) this.pending = null;
+                    if (!this.verify && !this.retry) this.pending = { due: now + WAIT_MS, deadline: now + DEADLINE_MS, idleAt: null, check: true };
                 } else {
                     this.pending = { due: now + WAIT_MS, deadline: now + DEADLINE_MS, idleAt: null };
                     this.verify = this.retry = null; this.who = ''; this.slot = null;
@@ -119,9 +129,10 @@ class IgnitionMove {
         const g = this.guard;
         if (!g || !s.carOn || s.job !== 'back' || s.jobSeat !== 'driver') return;
         if (this.now() > g.until || g.stops >= MAX_STOPS || g.sending) return;
+        if (g.stopAt && this.now() - g.stopAt < STOP_WAIT_MS) return;   // 0.13.1: Comfort still finishing the last stop
         const pick = this.drivers.pick();
         if (!pick || pick === 'wait') return;     // driver not known yet, or "none": Comfort's way back runs
-        g.stops++; g.sending = true;
+        g.stops++; g.sending = true; g.stopAt = this.now();
         this.comfort.send({ op: 'stop' }).catch(() => {}).then(() => { g.sending = false; });
         if (!this.pending && !this.retry && !this.verify) {
             const now = this.now();
@@ -153,13 +164,17 @@ class IgnitionMove {
         const p = this.retry || this.pending, now = this.now();
         if (now > p.deadline) { this.cancel(this.retry ? 'Comfort가 계속 바쁨' : '운전자를 알 수 없음'); return Promise.resolve(); }
         if (now < p.due || p.idleAt === null || now - p.idleAt < (this.retry ? RETRY_MS : IDLE_MS)) return Promise.resolve();
-        let slot = p.slot;
+        let slot = p.slot, pid = null;
         if (!this.retry) {
             const pick = this.drivers.pick();
             if (pick && pick !== 'wait' && !this.earlyTouched && this.movedSince(this.comfort.state)) { this.pending = null; this.set('moved', ''); return Promise.resolve(); }
             if (pick === 'wait') return Promise.resolve();     // the profile not read yet: until the deadline
             if (!pick) { this.pending = null; this.set('skipped', ''); return Promise.resolve(); }
-            slot = pick.slot; this.who = pick.name; this.slot = slot;
+            slot = pick.slot; this.who = pick.name; this.slot = slot; pid = pick.id;
+            if (p.check && pick.id === this.earlyId) {
+                // 0.13.1: the same driver as before the power-on: left as it is
+                this.pending = null; this.set('already', '시동 전 도착'); return Promise.resolve();
+            }
         }
         this.busy = true;
         return this.comfort.refresh().then((s) => {
@@ -171,7 +186,7 @@ class IgnitionMove {
             const attempt = this.retry ? 2 : 1;
             this.pending = this.retry = null;   // used up before sending: an error never repeats a move
             if (attempt === 1 && !this.earlyTouched && this.movedSince(s)) return this.set('moved', '');
-            if (p.early) this.earlyRan = true;
+            if (p.early) { this.earlyRan = true; this.earlyId = pid; }
             if (p.early && this.short(s, slot).length) this.earlyTouched = true;
             if (!this.short(s, slot).length) return this.set(attempt === 1 ? 'already' : 'arrived', p.early ? '시동 전' : '');
             this.verify = { at: this.now(), seen: false, attempt, slot, early: !!p.early };

@@ -14,6 +14,19 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 
+## Seats Easy Access 0.13.1 (one stop for Comfort's way back; another driver at the power-on)
+
+- The user's fifth logs (18:10-18:13): the early move ran as meant (exit 3.5 s; door shut the second time, M1 7.0 s with
+  the car off, 6 counts from M1, no "STOP unconfirmed"); at the power-on Comfort's way back was stopped before the seat
+  moved and nothing was called again. But three stops went out within 1.1 s while Comfort still said 'back'.
+- Now one stop, another only when Comfort still runs the way back 3 s later (at most 3 per power cycle, as before).
+- The user: "another driver with another key?" At the power-on after an early move the driver is read again after
+  8 s: the same driver - left there ('시동 전 도착' on the screen, not overwritten); another driver (the profile read at
+  the door can still be the last one: on the car the profile changed about a second before the power-on, 13:41) - that
+  driver's own choice, from where the seat is; "none" - left there. The profile is also read at each door line, so
+  seats.log shows when another key's profile comes.
+- 시트 0.13.1: 시동 때 정지는 한 번만, 다른 운전자가 다른 키로 타면 시동 뒤 그 운전자 자리로.
+
 ## Seats Easy Access 0.13.0 · seats-helper 0.3.0 (the memory before the ignition, from the driver door)
 
 - The user's fourth logs (2026-12-19, 17:38): Comfort's status has no doors (`keys` = ambient, carOn, parked, seats,
