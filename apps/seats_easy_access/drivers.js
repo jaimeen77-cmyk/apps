@@ -10,6 +10,8 @@
 // Comfort's own door-open Easy Access was switched off once (doorOff), as the app's settings keys cannot grow.
 // 0.12.0: and where the driver seat stood once the car was switched off (leftAt: its counters after the exit move, or at
 // the power-off when there was none), so the ignition move goes only when nothing moved the seat since (m1.js).
+// 0.16.0: and the switch "door shut: the memory before the ignition" (early, off by default; the user: the door alone
+// cannot tell getting in from getting out - an empty seat went forward - so off until the seat occupancy is known).
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
@@ -35,7 +37,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, offExit: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0 };
+        this.data = { drivers: {}, order: [], migrated: false, offExit: true, early: false, doorOff: false, leftAt: null, exitAt: null, logsSince: 0 };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -45,7 +47,7 @@ class Drivers {
                 });
                 this.data.order = (Array.isArray(d.order) ? d.order : []).filter((id) => this.data.drivers[id]);
                 this.data.migrated = d.migrated === true;
-                this.data.offExit = d.offExit !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
+                this.data.offExit = d.offExit !== false; this.data.early = d.early === true; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -57,6 +59,8 @@ class Drivers {
     migrateFrom(on) { if (!this.data.migrated) { if (on) this.migrateTo = 'm1'; else { this.data.migrated = true; this.save(); } } }
     offExit() { return this.data.offExit; }
     setOffExit(on) { this.data.offExit = !!on; this.save(); this.onChange(); }
+    early() { return this.data.early; }
+    setEarly(on) { this.data.early = !!on; this.save(); this.onChange(); }
     doorOff() { return this.data.doorOff; }
     markDoorOff() { this.data.doorOff = true; this.save(); }
     leftAt() { return this.data.leftAt; }

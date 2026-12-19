@@ -1,15 +1,27 @@
 # seats-helper
 
-The Seats app's own helper. It runs as root (systemd `seats-helper.service`) because a page for a phone needs the head
+The Seats app's own helper, optional from Seats 0.15.0 (Get logs and, from 0.6.0, the seat occupancy check). It runs as root (systemd `seats-helper.service`) because a page for a phone needs the head
 unit's firewall opened for its port, which an app cannot do. It uses nothing of HUD Redline's helper (`redline-lead`)
 or of Comfort's code.
 
-- `seats-someip` (0.4.0, again): subscribes the SOME/IP fields it is given and prints them; read only.
+- `seats-someip` (`src/seats-someip.cpp`, back in 0.6.0): subscribes the SOME/IP fields and events it is given and
+  prints them; read only (no method called, no field set).
+- `occ-check.js` (0.6.0): finds the seat occupancy, occupant and seat belt interfaces in the car's SOME/IP catalog.
 - `seats-helper.js`: the socket `/run/seats-helper/seats.sock` (0666) the Seats app talks to; with no app connected
   nothing runs but the socket.
 
 ## Versions
 
+- 0.6.0: the seat occupancy check (Seats 0.16.0; the user: "a button to check the seat occupancy"). While the app asks
+  (`{"t":"cmd","occ":true}` once a second; 5 s without it, `{"occ":false}` or no app ends it) `occ-check.js` searches
+  `/etc/oap/someip/someip-interfaces.json` and the apps' `someipInterfaces` for the seat occupancy, the occupant and the
+  seat belt (an interface named so: all its fields and events up to 20; else the members named so), always with
+  `SeatInformation` 0x1030 `seatOccupancyStatusForEachSeat`; `seats-someip` subscribes them and the status gives `occ`:
+  each one's offered state, last bytes (a byte that changes all the time as `..`) and count. Subscribe only; IterioDev's
+  hmictl (Comfort's) is not used.
+
+- 0.5.0: Get logs only again, optional (Seats 0.15.0 reads the driver door from Comfort's log itself; the seat occupancy
+  of 0.4.0 was not offered with the car off). The door follower, the occupancy check and `seats-someip` are gone.
 - 0.4.0: value check - seat occupancy. While the door is followed (car off) `seats-someip` (this helper's own
   read-only SOME/IP reader, 0.1.0's; `src/seats-someip.cpp`, the same as redline-lead's redline-someip) subscribes
   `de.bmw.infrastructure.occupantmodel.SeatInformation` 0x1030 v1 instance 1, field `seatOccupancyStatusForEachSeat`

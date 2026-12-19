@@ -6,7 +6,7 @@
 // it nothing more is called. No door known: the power-on move as before.
 const assert = require('assert'), EventEmitter = require('events');
 const { IgnitionMove, EARLY_DUE_MS, FRESH_MS, WAIT_MS } = require('../../apps/seats_easy_access/m1');
-const { doorOf } = require('../../apps/seats_easy_access/helper');
+const doorOf = (d) => Object.assign({}, d);   // 0.15.0: doorlog.js gives plain numbers
 let t = 0; const now = () => t;
 class FakeComfort extends EventEmitter {
     constructor(st) { super(); this.state = st; this.sent = []; }
@@ -127,7 +127,5 @@ const door = (driver, at, closes, x) => doorOf(Object.assign({ driver, at, off: 
     c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 306000; c.push({ busy: false, job: null, pos: Object.assign({}, M1, { SLV: M1.SLV - 70 }) });
     assert.strictEqual(m.status, 'sent'); assert(m.retry && m.retry.early);
     t = 311100; c.push({}); await m.tick(); assert.strictEqual(c.sent.length, 2); assert.strictEqual(m.note, '시동 전, 한 번 더');
-    // doorOf: only numbers
-    assert.deepStrictEqual(doorOf({ driver: 'closed', at: 'x', off: -1, on: 5, closes: '2', opened: null }), { driver: 'closed', at: 0, off: 0, on: 5, closes: 2, opened: 0, standby: 0 });
     console.log('PASS: Seats 0.13.0-0.14.0: the memory before the power-on, from the driver door in Comfort\'s log (second close since the car off, not getting out, fresh), stopped when the door opens and, with the car still off, back to the exit position (0.14.0); at the power-on one stop per 3 s of Comfort\'s way back, the same driver left there, another driver\'s own choice; else the power-on move as before');
 })().catch((e) => { console.error(e); process.exit(1); });

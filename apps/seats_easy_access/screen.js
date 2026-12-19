@@ -2,7 +2,8 @@
 // Seats 0.11.0: one plain screen. Saves (exit position, M1, M2: Comfort's own memories, not the car's buttons); the
 // driver (BMW profile) and their choice for ignition on (M1 / M2 / none); ignition off: exit position on / off (0.11.0);
 // what Comfort reports and how the last ignition off and on went. 0.12.0: Get logs (the Seats helper's page, a QR code in
-// the right panel while it is on). No pictures; drawn only while shown and only when what it shows changed.
+// the right panel while it is on). 0.16.0: the switch "door shut: before the ignition" (off by default) and the
+// Occupancy check (seats-helper 0.6.0: the car's seat occupancy and belt values in the right panel). No pictures; drawn only while shown and only when what it shows changed.
 const G = require('./kit/gauges');
 const Seats = require('./seats');
 const W = 1600, H = 520;
@@ -23,6 +24,13 @@ const EN = {
     '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
     '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.': '2. Each driver picks: ignition on to M1 / to M2 / none. Drivers are told apart by BMW profile.',
     '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.': '3. Ignition off: the exit position; back in with the door shut, or ignition on: the chosen memory.',
+    '3. 시동을 끄면 하차 위치로, 시동을 켜면 고른 자리로 갑니다. 문을 여닫아도 그대로 둡니다.': '3. Ignition off: the exit position; ignition on: the chosen memory. Opening the door moves nothing.',
+    '문 닫히면 시동 전 이동': 'Door shut: move before ignition', '착좌 확인': 'Occupancy check',
+    '좌석 착좌·안전벨트 값 (읽기만)': 'Seat occupancy and belt values (read only)', '값 찾는 중': 'looking for the values',
+    '제공': 'offered', '제공 안 됨': 'not offered', '응답 없음': 'no answer', '값 없음': 'no value', '읽기 프로그램 오류': 'reader error',
+    '앉기 · 내리기 · 버튼만 눌러 켜기 · 시동 켜기를 10초씩 해 보세요': 'Sit down, get out, power on without starting, start: 10 s each',
+    '바뀐 값은 seats.log에 남습니다 · 10분 뒤 저절로 꺼집니다': 'Changes go to seats.log · turns itself off after 10 min',
+    '찾은 인터페이스': 'interfaces found', '구독': 'subscribed', '카탈로그 없음': 'no catalog',
     '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
     '기록 받기': 'Get logs', '시트 도우미': 'Seats helper', '설치 안 됨 · Store에서 시트 도우미(seats-helper)를 설치하세요': 'not installed · install the Seats helper (seats-helper) from the Store',
     '도우미 연결 중': 'connecting to the helper', '페이지 여는 중': 'opening the page', 'Wi-Fi 주소 없음': 'no Wi-Fi address', '차 핫스팟': 'car hotspot',
@@ -67,6 +75,8 @@ function start(ctx, options) {
         cv.text(tr('시트 Easy Access'), 58, 88, 26, '#f3f5f7', { literal: true });
         const lg = s.logs || { on: false };
         button(cv, tr('기록 받기') + ' · ' + tr(lg.on ? '켜짐' : '꺼짐'), 650, 46, 280, 48, lg.on, () => { seats.toggleLogs(); }, 'logs');
+        const oc = s.occ || { on: false };
+        button(cv, tr('착좌 확인') + ' · ' + tr(oc.on ? '켜짐' : '꺼짐'), 354, 46, 280, 48, oc.on, () => { seats.toggleOcc(); }, 'occ');
         // the saves
         button(cv, tr('하차 위치 저장'), 58, 106, 280, 64, false, () => { seats.saveExit(); }, 'save-exit');
         button(cv, tr('M1 저장'), 354, 106, 280, 64, false, () => { seats.saveMemory(0); }, 'save-m1');
@@ -82,11 +92,12 @@ function start(ctx, options) {
         if (s.message) cv.text(s.message, 58, 330, 20, /안 됨|못함|알 수 없/.test(s.message) ? '#ffad45' : '#5ee08f', { literal: true });
         ['1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.',
             '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.',
-            '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.']
+            s.early ? '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.' : '3. 시동을 끄면 하차 위치로, 시동을 켜면 고른 자리로 갑니다. 문을 여닫아도 그대로 둡니다.']
             .forEach((l, i) => cv.text(tr(l), 58, 380 + i * 30, 18, '#dbe2e9', { literal: true }));
         cv.text(tr('M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.'), 58, 482, 16, '#91a1b6', { literal: true });
         // the right side: what Comfort reports, the drivers, the last ignition move (Get logs on: its QR code)
         cv.strokeRoundRect(970, 70, 590, 410, 14, 1, '#39434f');
+        if (oc.on) { occPanel(cv, oc); return draw(cv, theme); }
         if (lg.on) { logsPanel(cv, lg); return draw(cv, theme); }
         const good = '#5ee08f', warn = '#ffad45', dim = '#91a1b6';
         if (s.comfort === 'connected') row(cv, 106, 'Comfort', tr('연결됨'), good);
@@ -95,18 +106,22 @@ function start(ctx, options) {
         // 0.12.2: saved before this app kept its counters: "save again" (the exit move is not checked until then)
         const exitText = st && st.exitSaved && !s.exitKnown ? tr('저장됨(다시 저장)') : saved(st && st.exitSaved);
         row(cv, 146, tr('하차 위치') + ' · M1 · M2', st ? [exitText, saved(st.mem[0]), saved(st.mem[1])].join(' · ') : '–', st && st.exitSaved && st.mem[0] && s.exitKnown ? good : st ? warn : dim);
-        // ignition off: exit position (the app's own switch)
-        cv.text(tr('시동 끄면 하차 위치로'), 990, 190, 20, dim, { literal: true });
-        const on = !!s.offExit, bx = 1400, by = 164, bw = 140, bh = 40;
-        cv.card(bx, by, bw, bh, 12, [[0, on ? '#5e3039' : '#3d4146'], [1, on ? '#8f1f2b' : '#20262c']]);
-        cv.strokeRoundRect(bx, by, bw, bh, 12, 1, on ? '#cf4c57' : '#8a8d91');
-        cv.text(tr(on ? '켜짐' : '꺼짐'), bx + bw / 2, by + 27, 20, '#ffffff', { align: 'center', literal: true });
-        cv.target(bx, by, bw, bh, () => { seats.toggleOffExit(); }, 'off-exit', 12);
-        cv.fillRect(990, 220, 550, 1, '#39434f');
-        cv.text(tr('운전자별 시동 이동'), 990, 252, 20, '#f3f5f7', { literal: true });
-        const list = s.drivers || [];
-        list.forEach((e, i) => row(cv, 284 + i * 28, (e.name || tr('이름 없는 프로필')) + (e.current ? ' · ' + tr('지금') : ''), tr(CHOICE_TEXT[e.choice]), e.choice === 'none' ? dim : '#f3f5f7'));
-        row(cv, 284 + list.length * 28, tr('프로필 없음 · 게스트'), tr('안 함'), dim);
+        // ignition off: exit position; 0.16.0 door shut: the memory before the ignition (the app's own switches)
+        const toggle = (label, y, on, fn, id) => {
+            cv.text(tr(label), 990, y + 25, 20, dim, { literal: true });
+            const bx = 1400, bw = 140, bh = 36;
+            cv.card(bx, y, bw, bh, 12, [[0, on ? '#5e3039' : '#3d4146'], [1, on ? '#8f1f2b' : '#20262c']]);
+            cv.strokeRoundRect(bx, y, bw, bh, 12, 1, on ? '#cf4c57' : '#8a8d91');
+            cv.text(tr(on ? '켜짐' : '꺼짐'), bx + bw / 2, y + 25, 20, '#ffffff', { align: 'center', literal: true });
+            cv.target(bx, y, bw, bh, fn, id, 12);
+        };
+        toggle('시동 끄면 하차 위치로', 160, !!s.offExit, () => { seats.toggleOffExit(); }, 'off-exit');
+        toggle('문 닫히면 시동 전 이동', 202, !!s.early, () => { seats.toggleEarly(); }, 'early');
+        cv.fillRect(990, 248, 550, 1, '#39434f');
+        cv.text(tr('운전자별 시동 이동'), 990, 276, 20, '#f3f5f7', { literal: true });
+        const list = (s.drivers || []).slice(0, 3);
+        list.forEach((e, i) => row(cv, 304 + i * 23, (e.name || tr('이름 없는 프로필')) + (e.current ? ' · ' + tr('지금') : ''), tr(CHOICE_TEXT[e.choice]), e.choice === 'none' ? dim : '#f3f5f7'));
+        row(cv, 304 + list.length * 23, tr('프로필 없음 · 게스트'), tr('안 함'), dim);
         cv.fillRect(990, 392, 550, 1, '#39434f');
         const off = tr(OFF_TEXT[s.off] || s.off) + (s.off !== 'idle' && s.offNote ? ' · ' + s.offNote : '');
         row(cv, 424, tr('마지막 시동 끔'), off, s.off === 'short' || s.off === 'cancelled' ? warn : s.off === 'idle' ? dim : good);
@@ -120,6 +135,31 @@ function start(ctx, options) {
         G.frame(cv, theme, [tr('시트 Easy Access')], 0, []);
         rendering = Promise.resolve(ctx.ui.image('MAIN_GFX', cv)).then(() => { rendering = null; }, (e) => { rendering = null; throw e; });
         return rendering;
+    }
+    /** 0.16.0: the occupancy check - each value the helper subscribed: offered or not, its last bytes, how many came */
+    function occPanel(cv, oc) {
+        const dim = '#91a1b6', warn = '#ffad45', good = '#5ee08f';
+        cv.text(tr('착좌 확인'), 990, 106, 22, '#f3f5f7', { literal: true });
+        cv.text(tr('좌석 착좌·안전벨트 값 (읽기만)'), 1540, 106, 16, dim, { align: 'right', literal: true });
+        if (oc.state === 'missing') {
+            cv.text(tr('설치 안 됨 · Store에서 시트 도우미(seats-helper)를 설치하세요'), 990, 150, 18, warn, { literal: true });
+            return;
+        }
+        const c = oc.check;
+        if (!c) { cv.text(tr(oc.state === 'connected' ? '값 찾는 중' : '도우미 연결 중'), 990, 150, 18, dim, { literal: true }); return; }
+        const head = (c.catalog ? tr('찾은 인터페이스') + ' ' + c.found + ' · ' : tr('카탈로그 없음') + ' · ') + tr('구독') + ' ' + c.specs +
+            (c.child === 'error' ? ' · ' + tr('읽기 프로그램 오류') + (c.error ? ' ' + c.error : '') : '');
+        cv.text(head, 990, 138, 16, c.child === 'error' ? warn : dim, { literal: true });
+        const items = c.items.slice(0, 9);
+        items.forEach((i, n) => {
+            const y = 170 + n * 26, state = i.offered === true ? '제공' : i.offered === false ? '제공 안 됨' : '응답 없음';
+            cv.text(i.name.length > 34 ? i.name.slice(0, 33) + '…' : i.name, 990, y, 16, '#dbe2e9', { literal: true });
+            const val = i.hex !== null ? (i.hex.length > 18 ? i.hex.slice(0, 17) + '…' : i.hex || '-') + ' ×' + i.n : tr(state);
+            cv.text(val, 1540, y, 16, i.hex !== null ? good : i.offered === true ? '#f3f5f7' : dim, { align: 'right', literal: true });
+        });
+        cv.text(tr('앉기 · 내리기 · 버튼만 눌러 켜기 · 시동 켜기를 10초씩 해 보세요'), 990, 420, 16, dim, { literal: true });
+        cv.text(tr('바뀐 값은 seats.log에 남습니다 · 10분 뒤 저절로 꺼집니다'), 990, 446, 16, dim, { literal: true });
+        if (oc.version) cv.text(tr('시트 도우미') + ' ' + oc.version, 1540, 470, 15, dim, { align: 'right', literal: true });
     }
     /** Get logs: the helper's page as a QR code, its address, the two files */
     let urlIndex = 0, clearArm = 0;   // 0.12.2: Delete logs asks for a second tap within 4 s

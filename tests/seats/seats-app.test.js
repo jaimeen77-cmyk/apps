@@ -9,8 +9,7 @@ const doc = JSON.parse(fs.readFileSync(path.join(repo, 'mgu-repo.json'), 'utf8')
 const entry = doc.components.find((c) => c.id === 'seats_easy_access_ko');
 const spec = JSON.parse(fs.readFileSync(path.join(repo, 'apps/seats_easy_access/app.json'), 'utf8'));
 assert(entry, 'in the Store list');
-assert.deepStrictEqual(Object.keys(entry.requires).sort(), ['iteriodev-comfort', 'mgu-deploy', 'seats-helper'], 'Comfort from its own source; the Seats helper for Get logs (0.12.0)');
-assert.strictEqual(entry.requires['seats-helper'], JSON.parse(fs.readFileSync(path.join(repo, 'native/seats-helper/component.json'), 'utf8')).version);
+assert.deepStrictEqual(Object.keys(entry.requires).sort(), ['iteriodev-comfort', 'mgu-deploy'], 'Comfort from its own source; 0.15.0: the Seats helper (Get logs only) optional, not required');
 assert.strictEqual(entry.version, spec.version); assert.strictEqual(JSON.parse(fs.readFileSync(path.join(repo, entry.path, 'app.json'), 'utf8')).version, spec.version);
 // the package, as the Store builds it
 const out = path.join(tmp, 'out'); fs.mkdirSync(out);
@@ -68,12 +67,17 @@ server.listen(SOCK, async () => {
         const settings = { get: (k) => store[k], set: (k, v) => { store[k] = v; } };
         const dataDir = path.join(tmp, 'data'); fs.mkdirSync(dataDir);
         // a fake Seats helper (seats-helper 0.2.0): records the app's asks, answers with a page
-        const HSOCK = path.join(tmp, 'helper.sock'), asks = [], doorAsks = [];   // 0.13.0: the door asks apart
-        const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); (m.doors ? doorAsks : asks).push(m);
-            c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null,
-                occ: m.doors ? { offered: true, hex: '0100000000', at: 1, n: 1, error: null } : null }) + '\n'); } }); });
+        const HSOCK = path.join(tmp, 'helper.sock'), asks = [], doorAsks = [], occAsks = [];   // 0.15.0: no door asks any more
+        // 0.15.0: Comfort's log, read by the app itself (doorlog.js)
+        const CLOG = path.join(tmp, 'comfort.log'); fs.writeFileSync(CLOG, '2026-12-19T18:00:00.000Z car on (0800011202080e)\n'); const followed = [];
+        const hserver = net.createServer((c) => { let b = ''; c.on('error', () => {}); c.on('data', (d) => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); (m.doors ? doorAsks : m.occ !== undefined ? occAsks : asks).push(m);
+            // 0.16.0 (seats-helper 0.6.0): the occupancy check's status while asked; its bytes change from the third ask
+            const occ = m.occ ? { on: true, child: 'registered', error: null, catalog: true, total: 2281, found: 2, specs: 3, items: [
+                { name: 'SeatInformation.seatOccupancyStatusForEachSeat', sid: '0x1030', id: '0x8001', offered: true, hex: occAsks.length < 3 ? '0000' : '0100', n: occAsks.length, at: 1 },
+                { name: 'SeatBelt.statusBuckle\u0007', sid: '0x1040', id: '0x8002', offered: false, hex: 'zz', n: 0, at: 0 }] } : null;
+            c.write(JSON.stringify({ t: 'seats', v: '0.2.0', page: { listening: m.logs === true, urls: m.logs ? [{ iface: 'wlan_bridge', url: 'http://192.168.5.1:18890/' }] : [] }, files: m.logs ? { 'seats.log': 100, 'comfort.log': null } : null, occ }) + '\n'); } }); });
         await new Promise((r) => hserver.listen(HSOCK, r));
-        const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now, helperSocket: HSOCK });
+        const bg = Seats.start({ app: new EventEmitter(), settings, signals, dataDir }, { socketPath: SOCK, now, helperSocket: HSOCK, comfortLog: CLOG });
         let last = null, visible = true; const hidden = [];
         const ctx = { app: new EventEmitter(), background: bg, settings, theme: () => themes.theme('dark'), log: { error(e) { throw e; } },
             canvas: (w, h) => new record.Recorder(w, h), hideButton: (id) => hidden.push(id), onLayout() {},
@@ -87,6 +91,10 @@ server.listen(SOCK, async () => {
         // Comfort's own door-open Easy Access switched off once (ignition off moves the seat instead)
         await until(() => car.easyExit === false, 3000, 'door-open Easy Access off');
         assert.deepStrictEqual(sent.splice(0), [{ op: 'set', settings: { easyExit: false } }]);
+        // 0.16.0 (the user): the move before the ignition on a door shut is a switch, off by default; on for what follows
+        assert.strictEqual(bg.seats.status().early, false, '0.16.0: door shut, before the ignition: off by default');
+        await tap('early'); assert.strictEqual(bg.seats.status().early, true);
+        assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).early, true, 'kept');
         // the saves: exit, M1, M2 (Comfort's own memories)
         assert.strictEqual(bg.seats.status().exitKnown, false, 'nothing kept yet');
         const atSave = Object.assign({}, car.pos);
@@ -131,7 +139,9 @@ server.listen(SOCK, async () => {
         visible = false; bg.seats.setShown(false);
         // the seat at pos through the power-off (0.12.0: where it was left); keyPos: moved while off (the car's key memory)
         const cycle = async (who, pos, keyPos) => {
-            car.pos = pos; await wait(2500); car.carOn = false; await wait(2500); assert.strictEqual(store.m1OffSeen, true, 'off seen while parked');
+            car.pos = pos; await wait(2500); followed.push(['on', bg.seats.doorLog.following()]); car.carOn = false; await wait(2500); assert.strictEqual(store.m1OffSeen, true, 'off seen while parked');
+            followed.push(['off', bg.seats.doorLog.following()]);
+            if (followed.length === 2) { fs.appendFileSync(CLOG, new Date().toISOString() + ' driver door open\n'); await wait(700); }
             if (keyPos) car.pos = keyPos;
             ref = who; car.carOn = true;
             await until(() => bg.seats.move.status === 'waiting', 3000, 'power-on seen');
@@ -182,8 +192,9 @@ server.listen(SOCK, async () => {
         offset += 9000; await until(() => bg.seats.move.status === 'skipped', 5000, 'skipped'); assert.strictEqual(sent.length, n);
         // 0.12.0: seats.log - what Comfort reported, what was sent and why, the moves' status, the driver read
         const logged = fs.readFileSync(path.join(dataDir, 'seats.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-        assert(logged.some((l) => l.k === 'occ' && l.offered === true && l.hex === '0100000000'), '0.14.0: the seat occupancy, raw');
-        ['state', 'pos', 'send', 'move', 'off', 'driver', 'comfortLog'].forEach((k) => assert(logged.some((l) => l.k === k), 'seats.log has ' + k));
+        assert(logged.some((l) => l.k === 'door' && l.driver === 'open'), '0.15.0: the door from Comfort\'s log, read by the app');
+        assert(followed.every((f) => f[1] === (f[0] === 'off')), '0.15.0: the log followed only with the car off: ' + JSON.stringify(followed));
+        ['state', 'pos', 'send', 'move', 'off', 'driver'].forEach((k) => assert(logged.some((l) => l.k === k), 'seats.log has ' + k));
         assert(logged.some((l) => l.k === 'send' && l.m.op === 'exit' && l.m.save === false && l.off === 'sent'), 'the exit move, with why');
         assert(logged.some((l) => l.k === 'send' && l.m.op === 'stop'), 'the stop of the way back');
         assert(logged.some((l) => l.k === 'state' && l.job === 'back'), 'Comfort\'s way back seen');
@@ -192,7 +203,7 @@ server.listen(SOCK, async () => {
         // 0.12.0: Get logs - the helper asked once a second with the data folder, its page's address shown; off: told so
         visible = true; bg.seats.setShown(true);
         assert.strictEqual(bg.seats.status().logs.on, false, 'off at start'); assert.strictEqual(asks.length, 0, 'no logs asked while off');
-        assert(doorAsks.length > 0 && doorAsks.every((m) => m.t === 'cmd' && m.doors === true && Object.keys(m).length === 2), '0.13.0: the door asked for while the car was off');
+        assert.strictEqual(doorAsks.length, 0, '0.15.0: the helper is not asked for the door');
         await tap('logs'); await until(() => asks.length >= 2, 4000, 'asked once a second');
         assert.deepStrictEqual(asks[0], { t: 'cmd', logs: true, dir: dataDir });
         await until(() => bg.seats.status().logs.page && bg.seats.status().logs.page.listening, 3000, 'the page');
@@ -206,6 +217,30 @@ server.listen(SOCK, async () => {
         await until(() => asks[asks.length - 1].since === ls, 3000, 'since asked'); assert.deepStrictEqual(asks[asks.length - 1], { t: 'cmd', logs: true, dir: dataDir, since: ls });
         await tap('logs'); await until(() => asks[asks.length - 1].logs === false, 2000, 'told off'); assert.deepStrictEqual(asks[asks.length - 1], { t: 'cmd', logs: false }); assert.strictEqual(bg.seats.status().logs.on, false);
         const n2 = asks.length; await wait(1500); assert.strictEqual(asks.length, n2, 'nothing asked once off');
+        // 0.16.0: the door switch off: the door no longer followed with the car off, a door line moves nothing
+        const offState = Object.assign({}, bg.seats.comfort.state, { carOn: false, parked: true });
+        const armed = bg.seats.move.armed, seen = store.m1OffSeen; bg.seats.move.armed = () => true; store.m1OffSeen = true;
+        assert.strictEqual(bg.seats.doorsWanted(offState), true);
+        await tap('early'); assert.strictEqual(bg.seats.status().early, false); assert.strictEqual(bg.seats.doorsWanted(offState), false, 'switch off: not followed');
+        bg.seats.move.armed = armed; store.m1OffSeen = seen;
+        const mv = bg.seats.move.door; let doorMoves = 0; bg.seats.move.door = function () { doorMoves++; return mv.apply(this, arguments); };
+        bg.seats.doorLog.emit('door', { driver: 'closed', at: 1, off: 1, on: 0, closes: 2, opened: 0, standby: 0 });
+        assert.strictEqual(doorMoves, 0, 'switch off: a door line moves nothing'); bg.seats.move.door = mv;
+        // 0.16.0 (seats-helper 0.6.0): Occupancy check - asked once a second, the door followed meanwhile, the values shown and
+        // their changes (not their counts) in seats.log; Get logs turned off by it; off: told so
+        await tap('logs'); assert.strictEqual(bg.seats.status().logs.on, true);
+        await tap('occ'); assert.strictEqual(bg.seats.status().occ.on, true); assert.strictEqual(bg.seats.status().logs.on, false, 'Get logs off');
+        await until(() => occAsks.filter((a) => a.occ).length >= 4, 6000, 'occ asked once a second'); assert.deepStrictEqual(occAsks.find((a) => a.occ), { t: 'cmd', occ: true });
+        assert.strictEqual(bg.seats.doorLog.following(), true, 'the door followed during the check');
+        await until(() => { const c = bg.seats.status().occ.check; return c && c.items[0].hex === '0100'; }, 3000, 'the values');
+        const oc = bg.seats.status().occ.check; assert.strictEqual(oc.items[1].hex, null, 'bad bytes dropped'); assert(!/\u0007/.test(oc.items[1].name), 'control characters cleaned');
+        await scr.render(true); assert(last.targets.some((t) => t.key === 'occ'), 'the check button');
+        const olog = fs.readFileSync(path.join(dataDir, 'seats.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+        const occLines = olog.filter((l) => l.k === 'occ' && l.sid === '0x1030');
+        assert.deepStrictEqual(occLines.map((l) => l.hex), ['0000', '0100'], 'only the changes logged: ' + JSON.stringify(occLines));
+        assert(olog.some((l) => l.k === 'occCheck' && l.on === true) && olog.some((l) => l.k === 'occCheck' && l.total === 2281), 'the check start logged');
+        await tap('occ'); await until(() => occAsks[occAsks.length - 1].occ === false, 2000, 'occ told off'); assert.strictEqual(bg.seats.status().occ.on, false);
+        assert.strictEqual(bg.seats.status().occ.check, null);
         visible = false; bg.seats.setShown(false); hserver.close();
         // only the allowed commands ever left the app
         assert(sent.every((m) => ['exit', 'set', 'memory', 'stop'].indexOf(m.op) >= 0));
@@ -221,7 +256,7 @@ server.listen(SOCK, async () => {
         const lone = Seats.start({ app: new EventEmitter() }, { socketPath: path.join(tmp, 'nowhere.sock') });
         await until(() => lone.seats.status().comfort === 'missing', 3000, 'missing'); lone.close();
         server.close(); fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: Seats 0.14.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off)');
+        console.log('PASS: Seats 0.16.0: the Store package saves the exit position, M1 and M2, moves to the exit position on ignition off (at once, standing; switchable), and moves each driver (BMW profile) to their choice on ignition (8 s, one retry; Comfort way back stopped before it moves; a seat moved since the power-off left there; guest and none left alone; the door asked for only with the car off; 0.16.0: the door-shut move a switch, off by default; the occupancy check)');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 });

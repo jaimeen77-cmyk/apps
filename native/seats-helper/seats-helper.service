@@ -1,5 +1,5 @@
 [Unit]
-Description=Seats app helper: logs for a phone, the driver door and seat occupancy for the Seats app (read only)
+Description=Seats app helper: logs for a phone and the seat occupancy check for the Seats app (read only)
 After=vsomeipd.service oapcontroller.service
 RequiresMountsFor=/var/opt
 StartLimitIntervalSec=0

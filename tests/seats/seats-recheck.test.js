@@ -63,14 +63,27 @@ class FakeComfort extends EventEmitter {
     t = 0; c5.push({}); assert.strictEqual(o5.again('문 열림'), true); assert.strictEqual(o5.status, 'waiting'); assert.strictEqual(o5.note, '문 열림');
     await o5.tick(); assert.deepStrictEqual(c5.sent, [{ op: 'exit', seat: 'driver', save: false }]);
     assert.strictEqual(new OffExit(c5, { offExit: () => false }, { now }).again('문 열림'), false, 'switched off: not taken');
-    // 0.14.0 value check: Comfort's log read by the app itself - opened or the error, no link followed, no text kept
-    const fs = require('fs'), os = require('os'), path = require('path'), { probe } = require('../../apps/seats_easy_access/logprobe');
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seats-probe-')), f = path.join(dir, 'comfort.log');
-    fs.writeFileSync(f, '2026-12-19T18:10:07.539Z driver door open\n2026-12-19T18:10:07.574Z car standby, nobody in the car (03)\n2026-12-19T18:10:14.619Z driver door closed\n');
-    let r = probe(f); assert.strictEqual(r.read.ok, true); assert.strictEqual(r.read.doorLines, 2); assert.strictEqual(r.file.file, true);
-    assert(!/standby/.test(JSON.stringify(r)), 'no text of the log kept');
-    assert.strictEqual(probe(path.join(dir, 'none.log')).read.error, 'ENOENT');
-    fs.symlinkSync(f, path.join(dir, 'link.log')); assert.strictEqual(probe(path.join(dir, 'link.log')).read.ok, false, 'a link is not followed');
+    // 0.15.0: the driver door from Comfort's log, read by the app (doorlog.js): the lines there give the state (no event),
+    // new lines an event at once; the car off resets the count; ", car on" lines not counted; no link followed
+    let n0; const fs = require('fs'), os = require('os'), path = require('path'), { DoorLog } = require('../../apps/seats_easy_access/doorlog');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seats-door-')), cl = path.join(dir, 'comfort.log');
+    fs.writeFileSync(cl, ['2026-12-19T17:00:00.000Z car on (0800011202080e)', '2026-12-19T17:10:00.000Z car off (0c000112020c0e)',
+        '2026-12-19T17:10:05.000Z driver door open', '2026-12-19T17:10:05.030Z car standby, nobody in the car (0300010201030e)',
+        '2026-12-19T17:10:09.000Z driver door closed', ''].join('\n'));
+    const T = (x) => Date.parse('2026-12-19T' + x + 'Z'), seen = [], dl = new DoorLog({ comfortLog: cl, followMs: 50 });
+    dl.on('door', (d) => seen.push(d)); dl.setOn(true);
+    assert.deepStrictEqual(dl.d, { driver: 'closed', at: T('17:10:09.000'), off: T('17:10:00.000'), on: T('17:00:00.000'), closes: 1, opened: T('17:10:05.000'), standby: T('17:10:05.030') });
+    assert.strictEqual(seen.length, 0, 'the lines already there: no event');
+    fs.appendFileSync(cl, '2026-12-19T17:40:00.000Z driver door open\n2026-12-19T17:40:00.040Z car residing (0500090200050e)\n');
+    await new Promise((r) => setTimeout(r, 200)); assert.strictEqual(seen.pop().driver, 'open');
+    fs.appendFileSync(cl, '2026-12-19T17:40:04.000Z driver door closed\n'); await new Promise((r) => setTimeout(r, 200));
+    assert.deepStrictEqual(seen.pop(), { driver: 'closed', at: T('17:40:04.000'), off: T('17:10:00.000'), on: T('17:00:00.000'), closes: 2, opened: T('17:40:00.000'), standby: T('17:10:05.030') });
+    fs.appendFileSync(cl, '2026-12-19T17:40:10.000Z car on (0800011202080e)\n2026-12-19T17:40:10.000Z driver door closed, car on\n'); await new Promise((r) => setTimeout(r, 200));
+    assert.strictEqual(dl.d.closes, 2, 'not counted with the car on');
+    dl.setOn(false); assert.strictEqual(dl.following(), false); n0 = seen.length;
+    fs.appendFileSync(cl, '2026-12-19T17:50:00.000Z driver door open\n'); await new Promise((r) => setTimeout(r, 200)); assert.strictEqual(seen.length, n0, 'off: not read');
+    fs.symlinkSync(cl, path.join(dir, 'link.log')); const dl2 = new DoorLog({ comfortLog: path.join(dir, 'link.log') }); dl2.setOn(true);
+    assert.strictEqual(dl2.d.driver, null, 'a link is not followed'); dl2.setOn(false);
     fs.rmSync(dir, { recursive: true, force: true });
-    console.log('PASS: Seats 0.12.1-0.14.0 (the exit move again on a door opening; the comfort.log read check): the exit move checked (Comfort counters, or those kept at the app save) and sent once more after 5 s idle (never a third), the ignition move there within 40 counts, its one more recall after 5 s');
+    console.log('PASS: Seats 0.12.1-0.15.0 (the exit move again on a door opening; 0.15.0 the door from Comfort log read by the app): the exit move checked (Comfort counters, or those kept at the app save) and sent once more after 5 s idle (never a third), the ignition move there within 40 counts, its one more recall after 5 s');
 })().catch((e) => { console.error(e); process.exit(1); });
