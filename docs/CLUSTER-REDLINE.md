@@ -1,4 +1,4 @@
-# HUD Redline 1.6.13 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.14 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.15**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.13** at the top right means it is done.
+4. Open the app: **v1.6.14** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -1023,7 +1023,7 @@ Except the distance steps (on by default), each starts with today's look; change
 
 | Feature | Where | Looks |
 |---|---|---|
-| Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left) |
+| Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left; since 1.6.14 forks, triple forks, side branches and highway exits / entries glow only on the road to take, the road not taken a grey line, and the iPhone lane guidance's lit lanes white with the glow) |
 | Navigation distance steps | Navigation display → colours → Distance steps | **On** (the default: ten steps on the left of every arrow style, lit from the bottom within 600 m) / Off |
 | Parking radar | Parking radar screen → Nearest glow | Off / On (the nearest sector glows in its colour) |
 | Weather | Weather screen → Style · Temperature size | Box / **Text only** (white words; the temperature blue at 5 °C and under, red at 30 °C and over, white between; centred) · Same size / Larger |
