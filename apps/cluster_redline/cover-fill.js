@@ -3,7 +3,7 @@
 // the album cover (the helper's RGB square, 192 x 192 from helper 0.14.17) at the centre display's full height in the
 // middle, and both sides the same picture blurred and darkened, so the whole display takes the cover's colours. No gear. Drawn once for each new cover (render-state.js keys it by the cover alone); with no music at all the cluster
 // gives way to its own screen (outputs.js).
-const W = 1088, H = 480, DIM = 0.45, GRID_W = 24, PASSES = 2;
+const W = 1088, H = 480, PAUSE_DIM = 0.45, DIM = 0.45, GRID_W = 24, PASSES = 2;
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 function ok(img) { return !!(img && img.rgb && isNum(img.w) && isNum(img.h) && img.w > 1 && img.h > 1 && img.rgb.length >= img.w * img.h * 3); }
 /** One channel of the picture at (u, v) in its pixels, bilinear. */
@@ -33,7 +33,7 @@ function note(cv, x, y, s) {
 function draw(m, w, h) {
     const { Canvas } = require('./kit/canvas'); w = w || W; h = h || H;
     const cv = new Canvas(w, h), d = cv.d, img = m && m.cover, s = Math.min(w, h), x0 = Math.round((w - s) / 2), y0 = Math.round((h - s) / 2);
-    if (!ok(img)) { cv.clear([0, 0, 0, 255]); note(cv, x0, y0, s); if (m) title(cv, m, x0, h); return cv; }
+    if (!ok(img)) { cv.clear([0, 0, 0, 255]); note(cv, x0, y0, s); if (m) title(cv, m, x0, h); if (m && m.paused) pause(cv, w, h); return cv; }
     const b = blurred(img, w, h), kx = b.w / w, ky = b.h / h, sx = img.w / s, sy = img.h / s;
     for (let y = 0; y < h; y++) { const inY = y >= y0 && y < y0 + s;
         for (let x = 0; x < w; x++) { const o = (y * w + x) * 4;
@@ -41,7 +41,14 @@ function draw(m, w, h) {
             else { const u = (x + 0.5) * kx - 0.5, v = (y + 0.5) * ky - 0.5; d[o] = at(b, u, v, 0) * DIM; d[o + 1] = at(b, u, v, 1) * DIM; d[o + 2] = at(b, u, v, 2) * DIM; }
             d[o + 3] = 255; } }
     title(cv, m, x0, h);
+    if (m.paused) pause(cv, w, h);
     return cv;
+}
+// (1.6.19, the user's choice A) paused: the whole display darker and a large pause sign in the middle
+function pause(cv, w, h) {
+    const d = cv.d, k = h / H; for (let i = 0; i < d.length; i += 4) { d[i] *= PAUSE_DIM; d[i + 1] *= PAUSE_DIM; d[i + 2] *= PAUSE_DIM; }
+    const cx = w / 2, cy = h / 2, r = 70 * k, bw = 22 * k, bh = 80 * k, gap = 20 * k;
+    cv.circle(cx, cy, r, [0, 0, 0, 150]); cv.roundRect(cx - gap / 2 - bw, cy - bh / 2, bw, bh, 5 * k, [255, 255, 255, 240]); cv.roundRect(cx + gap / 2, cy - bh / 2, bw, bh, 5 * k, [255, 255, 255, 240]);
 }
 // (1.6.18, the user: the title all the time, at the top left) the song's title and artist on the blurred side at the
 // left, from the top, the cover not covered: the title up to two lines (smaller first), the artist under it, a short line
@@ -57,6 +64,6 @@ function title(cv, m, x0, h) {
     const ay = top + (lines.length - 1) * step + Math.round(az * 1.5); if (m.artist) cv.text(MD.fit(cv, m.artist, az, tw, o), x, ay, az, [200, 205, 212, 255], o);
     cv.fillRect(x, ay + Math.round(18 * k), Math.round(60 * k), Math.max(2, Math.round(4 * k)), [255, 255, 255, 200]);
 }
-/** The key: the picture, the title and the artist (1.6.18); a song's time or a pause repaints nothing. */
-function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + '|t:' + (m.title || '') + '\u0001' + (m.artist || ''); }
+/** The key: the picture, the title and the artist (1.6.18), paused or not (1.6.19); a song's time repaints nothing. */
+function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + '|t:' + (m.title || '') + '\u0001' + (m.artist || '') + (m.paused ? '|p' : ''); }
 module.exports = { W, H, draw, key, blurred, at };
