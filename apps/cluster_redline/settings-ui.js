@@ -1239,7 +1239,7 @@ class SettingsPage{
   // (1.6.15, the user) the distance to the destination under the navigation (a part of its own: moved and sized in Position /
   // size with the navigation), and "Rerouting" in the arrow's place for 3 s when the route changes
   cv.text(tr('Distance to destination'),100,126,28,'#ef4050',{literal:true});
-  [[true,'Off'],[false,'On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudDestHidden',o[0]),cfg.hudDestHidden===o[0],'navdest-'+(o[0]?'off':'on')));
+  [[false,'On'],[true,'Off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudDestHidden',o[0]),cfg.hudDestHidden===o[0],'navdest-'+(o[0]?'off':'on')));
   cv.text(tr('A chequered flag and the distance left to the destination (as the phone sends it). Moved and sized in Position / size with the navigation.'),640,172,17,'#91a1b6',{literal:true});
   cv.text(tr('Rerouting notice'),100,262,28,'#ef4050',{literal:true});
   [['on','On'],['off','Off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,282,254,64,()=>set('navReroute',o[0]),cfg.navReroute===o[0],'navreroute-'+o[0]));

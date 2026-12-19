@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.16 (button order)
+
+- The user: in Destination · rerouting, the distance to destination's On button first (left), as the rerouting notice's.
+
 ## HUD Redline 1.6.15 (distance to destination, rerouting, tunnel value check)
 
 - The user: the distance to the destination on the HUD, set in the NAV tab (Destination · rerouting) and moved like the other navigation
