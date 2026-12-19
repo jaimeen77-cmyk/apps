@@ -27,6 +27,13 @@ assert.notStrictEqual(RS.key(st(Object.assign({}, music, { cover: Object.assign(
   assert(white > 300, 'the title drawn at the top left: ' + white);
   const bare = F.draw({ cover: music.cover }), q = (x, y) => Array.from(bare.d.slice((y * 1088 + x) * 4, (y * 1088 + x) * 4 + 4)); assert.deepStrictEqual(q(400, 240), px(400, 240), 'the cover not covered');
   const w = fs.readFileSync(path.join(repo, 'apps/cluster_redline/worker.js'), 'utf8'); assert(!/showTitle|clusterMusicTitle/.test(w) && !/clusterMusicTitle/.test(fs.readFileSync(path.join(repo, 'apps/cluster_redline/display-config.js'), 'utf8')), 'no setting'); }
+// (1.6.19, the user's choice A) paused for more than 2 s: the whole display darker, a pause sign in the middle; in the key
+{ const p = draw(st(Object.assign({}, music, { playing: false, paused: true }))), q = (x, y) => Array.from(p.d.slice((y * 1088 + x) * 4, (y * 1088 + x) * 4 + 4));
+  assert(q(400, 100)[0] < px(400, 100)[0] * 0.6, 'the cover darker: ' + q(400, 100) + ' / ' + px(400, 100)); assert(q(60, 400)[0] <= px(60, 400)[0] * 0.6 + 1, 'the sides too');
+  const bar = q(544 - 10 - 11, 240); assert(bar[0] > 200 && bar[1] > 200 && bar[2] > 200, 'the pause bars: ' + bar);
+  assert.notStrictEqual(RS.key(st(Object.assign({}, music, { paused: true })), 'cluster'), k, 'a pause repaints');
+  const w = fs.readFileSync(path.join(repo, 'apps/cluster_redline/worker.js'), 'utf8');
+  assert(/if \(mv && mv\.playing === false\) \{ if \(musicPausedAt === null\) musicPausedAt = at; \} else musicPausedAt = null;/.test(w) && /paused: musicPausedAt !== null && at - musicPausedAt >= MUSIC_PAUSE_MS/.test(w) && /MUSIC_PAUSE_MS=2000/.test(w)); }
 // a song with no picture: the note on a dark square, nothing transparent
 const nc = draw(st({ title: 'A', artist: 'B' })); assert.strictEqual(nc.d[3], 255);
 // no song: the cluster's own screen (outputs.js); the helper's cover asked at 192, its line taken (lead-helper.js)

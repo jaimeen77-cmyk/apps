@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.19 (the pause sign on the cluster's album cover)
+
+- Music on the cluster: paused for more than 2 s (not the short stop between songs), the whole display dims and a large pause sign shows in the middle; playing again brings it back. Repainted only when it pauses and when it plays again.
+- 계기판 음악: 2초 넘게 일시정지하면 화면 전체가 어두워지고 가운데에 큰 일시정지 표시가 나옵니다. 멈출 때와 다시 틀 때만 다시 그립니다.
+
 ## HUD Redline 1.6.18 (the title on the cluster's album cover)
 
 - Music on the cluster: the song's title and artist at the top of the blurred side at the left, all the time, the cover not covered (a long title on two lines, smaller first; the artist cut with an ellipsis). The cluster repaints only for a new song or picture, not for its time or a pause. No setting.
