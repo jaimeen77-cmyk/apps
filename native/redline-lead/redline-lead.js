@@ -82,7 +82,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
-const VERSION = '0.14.17', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.18', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

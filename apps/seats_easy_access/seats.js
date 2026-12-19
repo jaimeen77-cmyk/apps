@@ -12,6 +12,7 @@ const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
 const { Drivers } = require('./drivers');
 const { OffExit } = require('./offexit');
+const { SeatLog } = require('./seatlog');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -22,6 +23,11 @@ class Seats extends EventEmitter {
         this.settings = (ctx && ctx.settings) || memorySettings();
         this.drivers = o.drivers || new Drivers(ctx && ctx.signals, ctx && ctx.dataDir, { now: o.now, onChange: () => this.emit('change') });
         this.drivers.migrateFrom(this.settings.get('ignitionM1') === true);   // 0.9.2's one switch
+        // 0.12.0: seats.log (seatlog.js): what Comfort reports, what this app sends and why
+        this.log = new SeatLog(ctx && ctx.dataDir);
+        const send = this.comfort.send.bind(this.comfort);
+        this.comfort.send = (m) => { if (m && m.op !== 'get') this.log.write('send', { m, move: this.move ? this.move.status : '', off: this.offExit ? this.offExit.status : '' }); return send(m); };
+        this.comfort.on('state', (st) => this.log.state(st));
         this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });
         this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now, onLeft: (pos) => this.drivers.setLeftAt(pos) });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
@@ -39,9 +45,17 @@ class Seats extends EventEmitter {
                 if (on) this.drivers.refresh(true);
                 if (!this.polling) { clearTimeout(this.timer); this.poll(); }
             }
+            this.logStatus();
             this.emit('change');
         });
         this.comfort.on('change', () => this.emit('change'));
+    }
+    /** seats.log: the two moves' status and the driver read, when they change */
+    logStatus() {
+        this.log.status('move', this.move.status, this.move.note);
+        this.log.status('off', this.offExit.status, this.offExit.note);
+        const d = this.drivers, id = d.id ? String(d.id).slice(0, 8) : 'none';
+        this.log.status('driver', id, d.stable && d.stable() ? 'stable' : '');
     }
     /** Comfort's own door-open Easy Access off, once (the exit position comes with ignition off instead) */
     doorOff(st) {
@@ -67,7 +81,7 @@ class Seats extends EventEmitter {
         const sig = () => [this.move.status, this.move.note, this.offExit.status, this.offExit.note].join('|'), before = sig();
         const who = this.shown || this.move.active() ? this.drivers.refresh() : Promise.resolve();
         Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.offExit.tick()).then(() => this.move.tick()).catch(() => {})
-            .then(() => { this.polling = false; if (sig() !== before) this.emit('change'); this.schedule(); });
+            .then(() => { this.polling = false; this.logStatus(); if (sig() !== before) this.emit('change'); this.schedule(); });
     }
     /** a save on Comfort, checked by its next status */
     save(label, message, check) {

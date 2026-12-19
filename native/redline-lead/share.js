@@ -21,6 +21,17 @@ const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
 // (0.13.24, app 1.5.60) ar.log: the AR turn check's values, written by the helper (ar-log.js)
 // (0.14.13, app 1.5.110) power.log: the power-off check, written by the helper (power-log.js)
 const FILES = ['nav-probe.log', 'road-alerts.log', 'economy.log', 'ar.log', 'power.log'];
+// (0.14.18, Seats 0.12.0; the user: the seat went back and forth after a driver change) two logs of other places, read
+// only, to see which mover did what: Comfort's own comfort.log (IterioDev's service: its job results, the car on / off,
+// the doors) and the Seats app's seats.log (its data folder, found as oap_<n>/data/seats.log). Each with its older part.
+const COMFORT_LOG = process.env.REDLINE_COMFORT_LOG || '/var/opt/iteriodev-comfort/comfort.log';
+const OAP_ROOT = process.env.REDLINE_OAP_ROOT || '/var/opt/public/oap';
+function seatsLog() {
+    let apps = []; try { apps = fs.readdirSync(OAP_ROOT).filter((n) => /^oap_\d+$/.test(n)).sort(); } catch (e) {}
+    const found = apps.map((a) => path.join(OAP_ROOT, a, 'data', 'seats.log')).filter((p) => sizePlain(p) !== null || sizePlain(p + '.1') !== null);
+    return found[0] || null;
+}
+const OTHER = { 'comfort.log': () => COMFORT_LOG, 'seats.log': seatsLog };
 // (0.5.0's form, kept for the check: a file must be one of FILES in such a folder)
 const ALLOWED = /^\/var\/opt\/public\/oap\/oap_\d+\/data\/(nav-probe|road-alerts|economy|ar)\.log$/;
 function nft(args) { return new Promise((resolve, reject) => child.execFile('nft', args, { timeout: 3000 }, (e, out, err) => (e ? reject(new Error(String(err || e.message).trim())) : resolve(String(out))))); }
@@ -104,6 +115,7 @@ class Share {
     }
     // a log with its older part first; null when neither is there
     read(name) {
+        if (OTHER[name]) { const p = OTHER[name](); const parts = p ? [p + '.1', p].map(readPlain).filter(Boolean) : []; return parts.length ? Buffer.concat(parts) : null; }
         if (!this.dir || FILES.indexOf(name) < 0) return null;
         const parts = [name + '.1', name].map((n) => readPlain(path.join(this.dir, n))).filter(Boolean);
         return parts.length ? Buffer.concat(parts) : null;
@@ -143,7 +155,7 @@ class Share {
         // (0.13.0) the logs only while QR log collection is on (the server may be open for the GIFs alone)
         if (!this.logs && u !== '') { r.writeHead(404); return r.end(); }
         if (!this.logs) { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title><style>' + GIFS.STYLE + '</style>' + GIFS.tabs('logs') + '<h2>Cluster Redline · QR 로그 수집</h2><p class="no">QR 로그 수집이 꺼져 있습니다. 차에서 <b>기본설정 → QR 로그 수집 → QR 켜짐</b>으로 켜면 여기서 받을 수 있습니다.</p>'); }
-        if (FILES.indexOf(u) >= 0) {
+        if (FILES.indexOf(u) >= 0 || OTHER[u]) {
             const b = this.read(u); if (!b) { r.writeHead(404); return r.end(); }
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + u + '"', 'Content-Length': b.length });
             return r.end(b);
@@ -164,7 +176,7 @@ class Share {
             return r.end(b);
         }
         if (u === 'redline-logs.tar.gz') {
-            const entries = FILES.map((n) => ({ name: n, data: this.read(n) })).filter((e) => e.data);
+            const entries = FILES.concat(Object.keys(OTHER)).map((n) => ({ name: n, data: this.read(n) })).filter((e) => e.data);
             try { const sv = this.services.read(); if (sv) entries.push({ name: 'services.txt', data: sv }); } catch (e) {}
             try { const pt = this.probeText && this.probeText(); if (pt) entries.push({ name: 'probe.txt', data: Buffer.from(pt) }); } catch (e) {}
             if (!entries.length) { r.writeHead(404); return r.end(); }
@@ -174,11 +186,13 @@ class Share {
         }
         if (u !== '') { r.writeHead(404); return r.end(); }
         const s = this.sizes(), kb = (n) => Math.max(1, Math.round(n / 1024)) + ' KB';
+        const other = (n, label) => { const b = this.read(n); return '<p>' + label + '<br>' + (!b ? '<span class="no">아직 없음</span>' : '<a href="/' + n + '">' + n + ' 받기</a> · ' + kb(b.length)) + '</p>'; };
         const row = (n, label) => '<p>' + label + '<br>' + (s[n] === null ? '<span class="no">아직 없음</span>' : '<a href="/' + n + '">' + n + ' 받기</a> · ' + kb(s[n])) + '</p>';
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
             '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
             '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') + row('ar.log', 'AR 길안내 값 기록 (NAV 탭 → 길안내 표시 → AR 회전 값 확인을 켜고 주행)') + row('power.log', '시동 끔 값 기록 (기본설정 → QR 로그 수집 → 시동 끔 값 확인)') + row('economy.log', '연비 값 기록 (기본설정 → QR 로그 수집 → 연비 값 확인)') +
+            other('comfort.log', '시트: Comfort 기록 (IterioDev Comfort)') + other('seats.log', '시트: 시트 Easy Access 앱 기록') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
             '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');
@@ -188,4 +202,4 @@ class Share {
             logs: this.logs, gif: g ? { on: true, count: g.length, bytes: g.reduce((a, f) => a + f.bytes, 0), names: g.slice(0, 8).map((f) => f.name) } : { on: false } }; }
     stop() { this.sync(false); }
 }
-module.exports = { Share, PORT, ALLOWED, DIR_OK, FILES, addresses, tar, folderOf, readPlain };
+module.exports = { Share, PORT, ALLOWED, DIR_OK, FILES, OTHER, addresses, tar, folderOf, readPlain };

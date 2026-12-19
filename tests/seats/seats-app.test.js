@@ -18,7 +18,7 @@ cp.execFileSync('node', [path.join(repo, entry.build.node)].concat(args, ['--out
 const tgz = path.join(out, fs.readdirSync(out)[0]), x = path.join(tmp, 'x'); fs.mkdirSync(x); cp.execFileSync('tar', ['-xzf', tgz, '-C', x]);
 const js = path.join(x, 'package/javascript');
 assert(fs.readFileSync(path.join(js, 'app.js')).equals(fs.readFileSync(path.join(repo, 'apps/seats_easy_access/main.js'))));
-['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
+['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js', 'seatlog.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
 const manifest = fs.readFileSync(path.join(x, 'package/manifest.json'), 'utf8');
 assert(/personalization\.SessionManager/.test(manifest) && /personalization\.UserAccount/.test(manifest), 'the package may read the BMW profile');
 
@@ -168,6 +168,14 @@ server.listen(SOCK, async () => {
         n = sent.length; await cycle('acct-B', { SLV: 1500, SHV: 500 }); await wait(3000); car.job = 'back'; car.jobSeat = 'driver'; await wait(2500);
         assert.strictEqual(sent.length, n, 'none: way back left alone'); car.job = null; car.jobSeat = null;
         offset += 9000; await until(() => bg.seats.move.status === 'skipped', 5000, 'skipped'); assert.strictEqual(sent.length, n);
+        // 0.12.0: seats.log - what Comfort reported, what was sent and why, the moves' status, the driver read
+        const logged = fs.readFileSync(path.join(dataDir, 'seats.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+        ['state', 'pos', 'send', 'move', 'off', 'driver'].forEach((k) => assert(logged.some((l) => l.k === k), 'seats.log has ' + k));
+        assert(logged.some((l) => l.k === 'send' && l.m.op === 'exit' && l.m.save === false && l.off === 'sent'), 'the exit move, with why');
+        assert(logged.some((l) => l.k === 'send' && l.m.op === 'stop'), 'the stop of the way back');
+        assert(logged.some((l) => l.k === 'state' && l.job === 'back'), 'Comfort\'s way back seen');
+        assert(!logged.some((l) => l.k === 'send' && l.m.op === 'get'), 'not the status asks');
+        assert(!/acct-|서울|운전자 B/.test(JSON.stringify(logged)), 'no profile reference or name');
         // only the allowed commands ever left the app
         assert(sent.every((m) => ['exit', 'set', 'memory', 'stop'].indexOf(m.op) >= 0));
         assert(!sent.some((m) => m.op === 'exit' && !m.save && sent.indexOf(m) > n), 'switched off: no exit on ignition off');

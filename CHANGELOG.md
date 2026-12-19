@@ -10,7 +10,22 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   M1 / M2 only while the seat still stands there (each axis within 80 counts). Moved since (another key's memory, the
   seat switches): left where it is, shown as "seat moved meanwhile, left there". Comfort's own way back already did the
   same.
-- Test: seats-app (a seat moved while off: nothing sent).
+- Also seats.log in the app's data folder (`seatlog.js`): every change Comfort reports (car on, parked, its job and
+  the axis it moves), the driver seat's counters, each command the app sends with the moves' status at that moment, the
+  moves' status and the driver read (a short part of the profile hash, no name). HUD Redline's QR log collection gives
+  it with Comfort's own comfort.log (helper 0.14.18), to find why the seat went back and forth after a driver change
+  (the user, 2026-12-19: the car moved the seat to the new driver's place at ignition on, then it went forward, back
+  and stopped away from M2; at the switch-off it stopped away from the exit position).
+- Note: Comfort's reported position changes only when Comfort itself reads or moves the seat, so a move by the car
+  alone is seen once Comfort reads again (its way back reads first).
+- Test: seats-app (a seat moved while off: nothing sent; seats.log kinds, no names).
+
+## HUD Redline 1.6.19, helper 0.14.18 (Comfort and Seats logs in QR log collection)
+
+- For Seats 0.12.0: QR log collection also gives **comfort.log** (IterioDev Comfort's own log, with its older part) and
+  **seats.log** (the Seats app's, found in its data folder), read only, no link followed; on the page and in
+  redline-logs.tar.gz. The app: only the helper it needs.
+- Test: `seats-logs-share`.
 
 ## HUD Redline 1.6.18 (the title on the cluster's album cover)
 
