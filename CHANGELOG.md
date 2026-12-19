@@ -14,6 +14,18 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 
+## Seats Easy Access 0.15.0 · seats-helper 0.5.0 (the door read by the app; the helper optional)
+
+- The user's sixth logs (19:25-19:28): the app opened Comfort's log itself (`comfortLog`: uid 12214, the file root 644,
+  41 door lines in its last 16 KB); the car's seat occupancy (SeatInformation 0x1030) was "not offered" with the car
+  off. Also seen: another driver (18:30) - the profile changed 4 s after the door opened, before it shut, and the
+  early move took that driver's M2; the door opened after the early move (19:27:52) brought the seat back (8.3 s).
+- Seats 0.15.0: the driver door from Comfort's log is read by the app (`doorlog.js`: read only, no link followed, only
+  with the car off and a move armed, new lines every 300 ms). The value checks (`comfortLog`, `occ`) are gone.
+- seats-helper 0.5.0: Get logs only again; the door follower, the occupancy check and `seats-someip` are gone. No
+  longer required by the app (installed on its own from the Store; without it only Get logs is missing).
+- 시트 0.15.0 · 시트 도우미 0.5.0: 앱이 Comfort 기록에서 문을 직접 읽습니다. 시트 도우미는 기록 받기에만 쓰는 선택 설치입니다.
+
 ## Seats Easy Access 0.14.0 · seats-helper 0.4.0 (back to the exit position when the door opens; value checks: seat occupancy, comfort.log read by the app)
 
 - The user: "if the car is not started and the door opens, back again". After this app moved the seat forward before
