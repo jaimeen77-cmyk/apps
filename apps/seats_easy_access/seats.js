@@ -27,7 +27,7 @@ class Seats extends EventEmitter {
         // 0.12.0: seats.log (seatlog.js): what Comfort reports, what this app sends and why
         this.log = new SeatLog(ctx && ctx.dataDir);
         // 0.12.0: Get logs, through the Seats helper (seats-helper 0.2.0: the page for a phone, helper.js)
-        this.helper = new Helper(ctx && ctx.dataDir, o);
+        this.helper = new Helper(ctx && ctx.dataDir, Object.assign({}, o, { since: () => this.drivers.logsSince() }));
         this.helper.on('change', () => this.emit('change'));
         const send = this.comfort.send.bind(this.comfort);
         this.comfort.send = (m) => { if (m && m.op !== 'get') this.log.write('send', { m, move: this.move ? this.move.status : '', off: this.offExit ? this.offExit.status : '' }); return send(m); };
@@ -102,7 +102,9 @@ class Seats extends EventEmitter {
     }
     /** the driver seat's present position -> Comfort's exit position */
     saveExit() {
-        return this.save('하차 위치', () => this.comfort.send({ op: 'exit', seat: 'driver', save: true }), (s) => s.exitSaved);
+        // 0.12.2: the counters at the save kept (the exit move is checked against them; Comfort's status has none)
+        return this.save('하차 위치', () => this.comfort.send({ op: 'exit', seat: 'driver', save: true }),
+            (s) => { if (s.exitSaved && Object.keys(s.pos).length) { this.drivers.setExitAt(s.pos); this.log.write('exitAt', { pos: s.pos }); } return s.exitSaved; });
     }
     /** slot 0 / 1: the driver seat's present position -> Comfort's M1 / M2 (not the car's memory buttons) */
     saveMemory(slot) {
@@ -118,6 +120,12 @@ class Seats extends EventEmitter {
     }
     /** Get logs on / off (the Seats helper's page for a phone) */
     toggleLogs() { this.helper.setLogs(!this.helper.logsOn()); }
+    /** 0.12.2 (the user): Delete logs - seats.log removed; Comfort's log (not this app's file) given only from now on */
+    clearLogs() {
+        this.log.clear(); this.drivers.setLogsSince(Date.now());   // wall clock: compared with comfort.log's own times
+        this.helper.ask();
+        this.say('기록을 지웠습니다. 지금부터 다시 남깁니다');
+    }
     /** the current driver's choice for ignition on: 'm1' | 'm2' | 'none' */
     choose(choice) {
         if (!this.drivers.setChoice(choice)) return this.say('운전자(BMW 프로필)를 알 수 없습니다');
@@ -129,7 +137,7 @@ class Seats extends EventEmitter {
         return { comfort: c.connected() ? 'connected' : c.missing() ? 'missing' : 'off', state: c.state,
             driver: d.known() ? { name: d.name(), choice: d.choice() } : null, drivers: d.list(), profiles: d.available,
             move: this.move.status, moveNote: this.move.note, moveWho: this.move.who, moveSlot: this.move.slot,
-            offExit: d.offExit(), off: this.offExit.status, offNote: this.offExit.note,
+            offExit: d.offExit(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
             message: this.message, saving: this.saving, logs: this.helper.status() };
     }
     close() { this.closed = true; this.helper.setLogs(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }

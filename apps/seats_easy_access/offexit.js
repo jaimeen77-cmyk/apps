@@ -15,9 +15,11 @@
 // (5 s) of Comfort idle, still off and parked; never a third.
 const CONFIRM_MS = 0, DEADLINE_MS = 20000, SEEN_MS = 10000, NEAR = 40, RETRY_MS = 5000, RETRY_DEADLINE_MS = 30000;
 const num = (v) => typeof v === 'number' && isFinite(v);
+// 0.12.2: Comfort's status gave no counters on the car, so the target is the seat's counters when the exit position was
+// saved from this app (drivers.exitAt()); Comfort's, if it ever gives them, first.
 /** axes more than NEAR from the exit position: ["LNV +71"]; target unknown: [] */
-function offBy(s) {
-    const t = s && s.exit; if (!t || !s.pos) return [];
+function offBy(s, saved) {
+    const t = (s && s.exit) || saved; if (!t || !s || !s.pos) return [];
     return Object.keys(t).filter((a) => num(s.pos[a]) && Math.abs(t[a] - s.pos[a]) > NEAR)
         .map((a) => a + ' ' + (t[a] - s.pos[a] > 0 ? '+' : '') + (t[a] - s.pos[a]));
 }
@@ -35,6 +37,7 @@ class OffExit {
         comfort.on('lost', () => { this.cancel('Comfort 연결 끊김'); this.lastPower = null; });
     }
     set(status, note) { this.status = status; this.note = note || ''; }
+    target() { return this.prefs.exitAt ? this.prefs.exitAt() : null; }
     active() { return !!(this.pending || this.verify); }
     cancel(why) {
         if (!this.pending && !this.verify) return;
@@ -56,7 +59,7 @@ class OffExit {
             if (s.job === 'exit' && s.jobSeat === 'driver') v.seen = true;
             else if (v.seen) {
                 this.verify = null;
-                const off = offBy(s);
+                const off = offBy(s, this.target());
                 if (off.length && v.attempt < 2) {
                     const now = this.now();
                     this.pending = { due: now + RETRY_MS, deadline: now + RETRY_DEADLINE_MS, at: v.start, attempt: 2, idleAt: s.busy ? null : now };
@@ -82,7 +85,7 @@ class OffExit {
             if (!s.exitSaved) return this.cancel('하차 위치가 저장되어 있지 않음');
             if (s.busy) return;
             this.pending = null;   // used up before sending: an error never repeats a move
-            if (p.attempt === 2 && !offBy(s).length) { this.set('arrived', ((this.now() - p.at) / 1000).toFixed(1) + '초'); this.onLeft(s.pos); return; }
+            if (p.attempt === 2 && !offBy(s, this.target()).length) { this.set('arrived', ((this.now() - p.at) / 1000).toFixed(1) + '초'); this.onLeft(s.pos); return; }
             this.verify = { at: this.now(), start: p.attempt === 2 ? p.at : this.now(), seen: false, attempt: p.attempt };
             this.set('sent', p.attempt === 2 ? '한 번 더' : '');
             return this.comfort.send({ op: 'exit', seat: 'driver', save: false });

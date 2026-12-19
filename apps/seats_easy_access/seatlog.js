@@ -20,6 +20,12 @@ class SeatLog {
         this.now = o.now || Date.now;
         this.last = {}; this.posAt = 0; this.posKey = '';
     }
+    /** 0.12.2 (the user: "a button to delete the old logs"): seats.log and its older part removed; the next change starts it */
+    clear() {
+        if (!this.file) return;
+        [this.file, this.file + '.1'].forEach((f) => { try { fs.unlinkSync(f); } catch (e) { /* none */ } });
+        this.last = {}; this.posKey = ''; this.posAt = 0;
+    }
     write(kind, data) {
         if (!this.file) return;
         const t = this.now();
@@ -30,7 +36,7 @@ class SeatLog {
     /** a Comfort status (comfort.js stateOf): its changes */
     state(s) {
         if (!s) return;
-        const keep = { carOn: s.carOn, parked: s.parked, easyExit: s.easyExit, job: s.job, jobSeat: s.jobSeat, moving: s.moving || null, exitSaved: s.exitSaved };
+        const keep = { carOn: s.carOn, parked: s.parked, easyExit: s.easyExit, job: s.job, jobSeat: s.jobSeat, moving: s.moving || null, exitSaved: s.exitSaved, exitRaw: s.exitRaw || null };
         const changed = {};
         Object.keys(keep).forEach((k) => { if (this.last[k] !== keep[k]) changed[k] = keep[k]; });
         if (Object.keys(changed).length) { Object.assign(this.last, keep); this.write('state', changed); }

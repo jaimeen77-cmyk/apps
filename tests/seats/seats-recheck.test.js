@@ -36,8 +36,14 @@ class FakeComfort extends EventEmitter {
     c2.push({ busy: true, job: 'exit', jobSeat: 'driver' }); t = 9000; c2.push({ busy: false, job: null, pos: { SLV: 33067, SHV: 32293, LNV: 32300 } });
     t = 15000; await o2.tick(); c2.push({ busy: true, job: 'exit', jobSeat: 'driver' }); t = 20000; c2.push({ busy: false, job: null });
     assert.strictEqual(o2.status, 'short'); t = 40000; await o2.tick(); assert.strictEqual(c2.sent.length, 2, 'never a third');
-    // exit counters not given by Comfort: not checked (as before)
-    const c3 = new FakeComfort(Object.assign({}, base, { exit: null })), o3 = new OffExit(c3, { offExit: () => true }, { now });
+    // 0.12.2: Comfort gives no counters (as on the car): the counters kept when the exit position was saved from the app
+    const c4 = new FakeComfort(Object.assign({}, base, { exit: null })), o4 = new OffExit(c4, { offExit: () => true, exitAt: () => EXIT }, { now });
+    t = 0; c4.push({}); t = 1000; c4.push({ carOn: false }); await o4.tick();
+    c4.push({ busy: true, job: 'exit', jobSeat: 'driver' }); t = 9000; c4.push({ busy: false, job: null, pos: { SLV: 33068, SHV: 32285, LNV: 32457 } });
+    assert.strictEqual(o4.status, 'sent'); assert(/LNV -69/.test(o4.note), o4.note);
+    // neither (saved before 0.12.2): not checked
+
+    const c3 = new FakeComfort(Object.assign({}, base, { exit: null })), o3 = new OffExit(c3, { offExit: () => true, exitAt: () => null }, { now });
     t = 0; c3.push({}); t = 1000; c3.push({ carOn: false }); await o3.tick();
     c3.push({ busy: true, job: 'exit', jobSeat: 'driver' }); t = 5000; c3.push({ busy: false, job: null });
     assert.strictEqual(o3.status, 'arrived');
@@ -47,5 +53,5 @@ class FakeComfort extends EventEmitter {
     assert.deepStrictEqual(m.short(s, 0), []); s.pos.SLV = 33076; assert.deepStrictEqual(m.short(s, 0), ['SLV +82']);
     s.pos.SLV = 33100; assert.deepStrictEqual(m.short(s, 0), ['SLV +58'], 'was "already" with 80');
     assert.strictEqual(M1.RETRY_MS, 5000); assert.strictEqual(M1.NEAR, 40); assert.strictEqual(M1.TOL, 80, 'moved since: still 80');
-    console.log('PASS: Seats 0.12.1: the exit move checked and sent once more after 5 s idle (never a third), the ignition move there within 40 counts, its one more recall after 5 s');
+    console.log('PASS: Seats 0.12.1-0.12.2: the exit move checked (Comfort counters, or those kept at the app save) and sent once more after 5 s idle (never a third), the ignition move there within 40 counts, its one more recall after 5 s');
 })().catch((e) => { console.error(e); process.exit(1); });

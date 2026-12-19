@@ -20,7 +20,7 @@ const get = (u) => new Promise((res, rej) => http.get('http://127.0.0.1:18891' +
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
     try {
-        assert.strictEqual(helper.VERSION, '0.2.0');
+        assert.strictEqual(helper.VERSION, '0.2.1');
         const server = helper.serveSocket(); await wait(200);
         const c = net.createConnection(path.join(tmp, 'run', 'seats.sock')); let got = '';
         c.setEncoding('utf8'); c.on('data', (d) => { got += d; });
@@ -33,6 +33,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         let r = await get('/'); assert(/seats\.log 받기/.test(r.body) && /comfort\.log 받기/.test(r.body), r.body);
         r = await get('/seats.log'); assert.strictEqual(r.body, '{"k":"old"}\n{"k":"send"}\n', 'the older part first'); assert(/attachment/.test(r.type));
         r = await get('/comfort.log'); assert.strictEqual(r.body, 'back driver: "done"\n');
+        // 0.2.1: Delete logs - with since, comfort.log from then on (a line without a time goes with the one before); the file kept
+        const cl = path.join(comfortDir, 'comfort.log'), was = fs.readFileSync(cl, 'utf8');
+        fs.writeFileSync(cl, '2026-12-19T16:00:00.000Z old\n  more old\n2026-12-19T16:30:00.000Z new\n  more new\n');
+        c.write(JSON.stringify({ t: 'cmd', logs: true, dir: appData, since: Date.parse('2026-12-19T16:10:00Z') }) + '\n'); await wait(300);
+        r = await get('/comfort.log'); assert.strictEqual(r.body, '2026-12-19T16:30:00.000Z new\n  more new\n');
+        assert(/16:00:00.000Z old/.test(fs.readFileSync(cl, 'utf8')), 'Comfort\'s file left as it is');
+        c.write(JSON.stringify({ t: 'cmd', logs: true, dir: appData }) + '\n'); await wait(300);
+        r = await get('/comfort.log'); assert(/old/.test(r.body), 'no since: all of it');
+        fs.writeFileSync(cl, was);
         assert.strictEqual((await get('/../../etc/passwd')).code, 404);
         // a link is not followed
         fs.unlinkSync(path.join(comfortDir, 'comfort.log')); fs.symlinkSync('/etc/hostname', path.join(comfortDir, 'comfort.log'));
@@ -50,13 +59,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         c.write(JSON.stringify({ t: 'cmd', logs: false }) + '\n'); await wait(300); assert.strictEqual(helper.page.server, null);
         // the component: one file, no SOME/IP reader any more; nothing of redline-lead or Comfort's code
         const comp = JSON.parse(fs.readFileSync(path.join(H, 'component.json'), 'utf8'));
-        assert.strictEqual(comp.version, '0.2.0'); assert.deepStrictEqual(comp.files.map((f) => f.path), ['seats-helper.js']);
+        assert.strictEqual(comp.version, '0.2.1'); assert.deepStrictEqual(comp.files.map((f) => f.path), ['seats-helper.js']);
         assert(!/require\(['"][^'"]*(redline|comfort|someip)/.test(fs.readFileSync(path.join(H, 'seats-helper.js'), 'utf8')));
         const entry = JSON.parse(fs.readFileSync(path.join(repo, 'mgu-repo.json'), 'utf8')).components.find((x) => x.id === 'seats-helper');
         assert.strictEqual(entry.version, comp.version, 'the Store list');
         c.destroy(); server.close(); helper.pageOff();
         fs.rmSync(tmp, { recursive: true, force: true });
-        console.log('PASS: seats-helper 0.2.0: seats.log (the app\'s folder only) and comfort.log on a page while asked, older part first, no link followed, its firewall rule on and off');
+        console.log('PASS: seats-helper 0.2.1 (Delete logs: comfort.log from since on): seats.log (the app\'s folder only) and comfort.log on a page while asked, older part first, no link followed, its firewall rule on and off');
         process.exit(0);
     } catch (e) { console.error(e); process.exit(1); }
 })();
