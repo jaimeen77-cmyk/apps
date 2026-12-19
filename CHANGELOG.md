@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.28 · lead-car helper 0.14.22 (only USB, CarPlay and Android Auto read)
+
+- The user (probe-2.txt: 3, 4 and 5 opened while the USB played): only Android Auto, CarPlay and USB were to be read. 1.6.27's look at the other sources 3 at a time (when nothing played) is gone, as is the look when the HMI's song changes: the helper reads the media player's instances 2, 10 and 41 only, and the centre-box USB's 3, 33 and 34 only when that setting is on.
+- 음악은 USB·CarPlay·Android Auto만 읽습니다. 재생이 멈춰도 다른 소스를 찾지 않고, 콘솔박스 USB를 켰을 때만 그 USB를 더 엽니다.
+
 ## HUD Redline 1.6.27 · lead-car helper 0.14.21 (music sources read as before, the others looked at 3 at a time; the cluster's Music faster on a new song)
 
 - The user (probe-1.txt): a source switch still took over 10 s. 0.14.19/0.14.20 kept only the source playing and, on a look, started every other one at once (12 redline-someip on a head unit already at 70 % CPU), all left running when no song was found. Now, as before 0.14.19, the known sources (USB 2, CarPlay 10, Android Auto 41, and any found with a song) always stay, so a switch is instant; the others are looked at 3 at a time for 8 s each once nothing has played for 3 s (once until something plays again): one playing ends the look, one with a song is kept from then on, the rest end.
