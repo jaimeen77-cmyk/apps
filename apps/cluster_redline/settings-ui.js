@@ -689,7 +689,8 @@ class SettingsPage{
    cv.text(tr(RL.NAMES[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});
   });
   // (1.3.109) the M mark is added or removed here, for the HUD and the cluster (a Redline layout's)
-  if(RL.active(cfg,d)){const markOn=!cfg[d+'RlMarkHidden'];this.button(cv,targets,tr('M mark')+' · '+tr(markOn?'On':'Off'),84,448,420,64,()=>{this.settings.set(d+'RlMarkHidden',markOn);this.changed();},markOn,'rl-mmark');}
+  // (1.6.18) the cluster's album cover has no M mark: no button for it
+  if(RL.active(cfg,d)&&!(d==='cluster'&&now==='music')){const markOn=!cfg[d+'RlMarkHidden'];this.button(cv,targets,tr('M mark')+' · '+tr(markOn?'On':'Off'),84,448,420,64,()=>{this.settings.set(d+'RlMarkHidden',markOn);this.changed();},markOn,'rl-mmark');}
   if(rows<=4)cv.text(tr('Redline app layouts (appsKOR, MIT) and Cluster Redline layouts. Navigation, lanes and auxiliary items stay as set.'),520,476,20,'#a8b6c8',{literal:true});
   this.backButton(cv,targets);
  }
