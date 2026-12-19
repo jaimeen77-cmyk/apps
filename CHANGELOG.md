@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.22 (Done buttons)
+
+- BC mode screens and the drive modes' own screens: the last step (Position / size) has Back, smaller, and Done beside it. Done keeps the page's (the mode's) setup, as Back did before; Back now cancels it, the settings as they were before (Back from the earlier steps too).
+- The settings screens whose choices are saved at once (weather, rest, parking radar, navigation, vehicle alerts, BC mode, drive-mode display ...) end with Done instead of Back; it does what Back did. A step of a longer setup (design, auxiliary information), a screen opened from another one and the submenus keep Back.
+- BC 모드·주행 모드별 화면 설정: 마지막 위치·크기 화면에 작은 '뒤로가기'와 '완료'. 완료는 저장, 뒤로가기는 저장하지 않고 취소(앞 단계의 뒤로가기도 취소)합니다. 누르는 순간 저장되는 기능 설정 화면들은 '뒤로가기' 대신 '완료'로 바뀝니다(동작은 같음).
+
 ## HUD Redline 1.6.21 (3D lanes: the U-turn lane)
 
 - Lane guidance, 3D arrows: the icon sheet's U-turn picture is a U-turn and a left turn together, so a lane with a U-turn and a left turn showed the left turn twice over each other, and a U-turn-only lane showed a left turn too. A lane with a U-turn is now drawn as the drawn arrows draw it (one stem that splits, lit as before); the other lanes stay 3D. The drawn and Glow styles are unchanged.

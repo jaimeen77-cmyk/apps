@@ -1,4 +1,4 @@
-# HUD Redline 1.6.21 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.22 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -75,7 +75,7 @@ Pick one in HUD display setting → **Design**, then its auxiliary values. Large
 Save a HUD layout for each stock BC page, and while driving the **BC button** on the left stalk alone changes the screen.
 
 1. HUD display setting → **Drive-mode display**: set the modes you drive in to **BC mode**.
-2. HUD display setting → **BC mode screens**: pick iDrive 7 / iDrive 8, then press **Set screen** (design → auxiliary information → position / size) for each page. Leave pages you do not want changed at **No change**.
+2. HUD display setting → **BC mode screens**: pick iDrive 7 / iDrive 8, then press **Set screen** (design → auxiliary information → position / size) for each page and **Done** on its last step to keep it (1.6.22: **Back** cancels it). The drive modes' own screens work the same. Leave pages you do not want changed at **No change**.
 3. While driving, each BC press turns the stock BC page, and the HUD changes to the layout saved for that page. The pages and layouts in the picture are examples.
 
 The car does not say which BC page shows, so the app follows the number of presses. If they get out of step, put them back with **This page now**. More in [5-3](#5-3-bc-mode-screens).
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.17**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.21** at the top right means it is done.
+4. Open the app: **v1.6.22** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
