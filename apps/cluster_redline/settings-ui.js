@@ -353,7 +353,7 @@ class SettingsPage{
   else if(item.key==='bcFollow'){this.open='bc';this.bcEdit=null;}
   else if(item.key==='aux'){this.open='auxMode';this.choice=this.auxChoice();}
   else if(item.key==='design'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf(designNow(this.config(),this.display())));}
-  else if(item.key==='layout'){this.open='layout';this.layoutPart=0;this.layoutParam=0;this.layoutSelected=new Set([this.layoutParts()[0].key]);this.setPreview(true);}
+  else if(item.key==='layout'){this.open='layout';this.layoutPart=0;this.layoutParam=0;this.layoutSelected=new Set();this.setPreview(true);}
   else if(item.type==='bool'){this.change(1);return;}
   else{this.open=item.key;this.choice=Math.max(0,options(item,this.config()).findIndex(o=>o[0]===this.settings.get(item.key)));}
   this.changed();
@@ -393,7 +393,7 @@ class SettingsPage{
   if(this.bcLayout())return;this.open=null;this.changed();}
  // A BC page's design chosen: then its Position / size (the Cluster tab's layout screen)
  bcLayout(){if(!this.bcEdit)return false;this.layoutKind=null;this.placeDisplay=this.display();this.placeMode='off';this.open='layout';   // (1.3.109) the same Position / size screen as Basic's
- this.layoutPart=0;this.layoutParam=0;this.layoutSelected=new Set([this.layoutParts()[0].key]);this.setPreview(true);this.changed();return true;}
+ this.layoutPart=0;this.layoutParam=0;this.layoutSelected=new Set();this.setPreview(true);this.changed();return true;}
  // A BC page's setup done: what the cluster shows now is kept for that page, its positions and sizes too (1.3.41):
  // every cluster position / size / shown setting, applied again when BC comes to that page
  bcLayoutKeys(d){d=d==='hud'?'hud':'cluster';const keys=this.settings.schema.map(s=>s.key).concat(Object.keys(DEFAULTS));return keys.filter((k,i)=>keys.indexOf(k)===i&&k.indexOf(d)===0&&D.designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}   // (1.5.14) never the HUD features' places: theirs whatever the page or mode
@@ -1456,7 +1456,7 @@ class SettingsPage{
  // (1.5.67, the user: "the AR layout's size screen has no button for the dong name") the AR layout's own page lists the arrow and the name too
  arLayout(){return !this.layoutKind&&this.layoutTab()!==3&&this.display()==='hud'&&this.config().hudDesign==='rl-arnav';}
  // Tell the renderer which part is being adjusted so hidden or unused parts are drawn while moving them.
- previewValue(){const p=this.layoutParts()[this.layoutPart],mode=this.placeDisplay&&this.placeMode&&this.placeMode!=='off'?'~'+this.placeMode:'';
+ previewValue(){const p0=this.layoutParts()[this.layoutPart],p=p0&&this.layoutSelected&&this.layoutSelected.has(p0.key)?p0:null,mode=this.placeDisplay&&this.placeMode&&this.placeMode!=='off'?'~'+this.placeMode:'';
   // (1.3.109) the Position / size menu itself: no part, only the preview of every screen set (on) or every screen (all)
   if(this.open==='place')return mode?this.display()+':@'+Date.now()+mode:'';
   return p?(p.kind==='nav'||!p.kind&&this.layoutTab()===3?'nav':this.display())+':'+p.key+'@'+Date.now()+mode:'';}
@@ -1796,7 +1796,7 @@ class SettingsPage{
   *  'features' (HUD features), optionally with one part selected. (Tests and the BC page's last step.) */
  openLayout(where,part){where=where||(this.tab===2?'cluster':this.tab===3?'features':'hud');this.open='place';this.placeDisplay=where==='cluster'?'cluster':'hud';this.placeMode=this.placeMode||'off';this.openPlace(where==='features'?'features':null);
   if(part){const i=this.layoutParts().findIndex(p=>p.key===part);if(i>=0)this.selectLayoutPart(i,true);}}
- openPlace(kind){this.sizeAxis='both';this.layoutKind=kind;this.open='layout';this.layoutPart=0;this.layoutParam=0;this.choice=0;this.layoutSelected=new Set([this.layoutParts()[0].key]);this.setPreview(true);this.changed();}
+ openPlace(kind){this.sizeAxis='both';this.layoutKind=kind;this.open='layout';this.layoutPart=0;this.layoutParam=0;this.choice=0;this.layoutSelected=new Set();this.setPreview(true);this.changed();}
  // the preview marker kept fresh while a Position / size screen is open (it expires two minutes after it was set)
  keepPreview(){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(m&&Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview',this.previewValue());}
  // whether a HUD feature is switched on (its part shown dimmed in HUD features when it is not)
