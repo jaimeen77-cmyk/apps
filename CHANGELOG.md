@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.27 · lead-car helper 0.14.21 (music sources read as before, the others looked at 3 at a time)
+
+- The user (probe-1.txt): a source switch still took over 10 s. 0.14.19/0.14.20 kept only the source playing and, on a look, started every other one at once (12 redline-someip on a head unit already at 70 % CPU), all left running when no song was found. Now, as before 0.14.19, the known sources (USB 2, CarPlay 10, Android Auto 41, and any found with a song) always stay, so a switch is instant; the others are looked at 3 at a time for 8 s each once nothing has played for 3 s (once until something plays again): one playing ends the look, one with a song is kept from then on, the rest end.
+- 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
+
 ## HUD Redline 1.6.26 · lead-car helper 0.14.20 (a new music source found sooner)
 
 - The user: switched to the USB music, the song on the display took too long. Since 0.14.19 only the source playing is read, and another one was looked for when the HMI's song changed elsewhere (which this car never sends: HmiMediaState cannot be subscribed) or after the kept source was quiet for 20 s. Now 3 s: a source switched stops the one before, so the new song shows about 5 s later. A pause looks once (about 10 s of extra readers); the gap between two songs is shorter than 3 s.
