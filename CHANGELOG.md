@@ -6,6 +6,17 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user (probe-1.txt): a source switch still took over 10 s. 0.14.19/0.14.20 kept only the source playing and, on a look, started every other one at once (12 redline-someip on a head unit already at 70 % CPU), all left running when no song was found. Now, as before 0.14.19, the known sources (USB 2, CarPlay 10, Android Auto 41, and any found with a song) always stay, so a switch is instant; the others are looked at 3 at a time for 8 s each once nothing has played for 3 s (once until something plays again): one playing ends the look, one with a song is kept from then on, the rest end.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
+## Seats Easy Access 0.12.3 (value check: what Comfort says about doors)
+
+- The user's third logs (2026-12-19, 17:17): every recall with the car on had Comfort's "STOP unconfirmed: no answer"
+  (13:51, 16:24, 17:17; HUD Redline 1.6.24 installed), the seat overshot by 50-70 counts and the one more recall hunted;
+  no move with the car off ever had it. The user chose: move to M1 / M2 before the ignition, once the driver is in.
+- The seat must not move while the driver gets in, and the app cannot read the doors from the car (its permissions are
+  the template's), so first a value check: seats.log gets Comfort's status' top-level keys (`keys`) and every field
+  named like a door outside the ambient light (`doors`), cut short. Nothing else changes.
+- Also seen: Comfort's status gives the exit position as `true` only (`exitRaw`), so the counters kept at the app's own
+  save (0.12.2) are the only target.
+- 시트 0.12.3(값 확인): 시동 켜기 전에 M1으로 옮기려면 운전석 문이 닫혔는지 알아야 해서, Comfort 상태에 문 정보가 있는지 seats.log에 남깁니다. 동작은 바뀌지 않습니다.
 
 ## HUD Redline 1.6.26 · lead-car helper 0.14.20 (a new music source found sooner)
 

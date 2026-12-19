@@ -53,5 +53,10 @@ class FakeComfort extends EventEmitter {
     assert.deepStrictEqual(m.short(s, 0), []); s.pos.SLV = 33076; assert.deepStrictEqual(m.short(s, 0), ['SLV +82']);
     s.pos.SLV = 33100; assert.deepStrictEqual(m.short(s, 0), ['SLV +58'], 'was "already" with 80');
     assert.strictEqual(M1.RETRY_MS, 5000); assert.strictEqual(M1.NEAR, 40); assert.strictEqual(M1.TOL, 80, 'moved since: still 80');
-    console.log('PASS: Seats 0.12.1-0.12.2: the exit move checked (Comfort counters, or those kept at the app save) and sent once more after 5 s idle (never a third), the ignition move there within 40 counts, its one more recall after 5 s');
+    // 0.12.3 (value check): Comfort's top-level keys and door fields for seats.log, the ambient light's zones left out
+    const { stateOf } = require('../../apps/seats_easy_access/comfort');
+    const v = stateOf({ state: { carOn: false, parked: true, doors: { driver: { open: true } }, ambient: { zones: { doors: {} } }, seats: { pos: { driver: { SLV: 1 } } } } });
+    assert.strictEqual(v.keys, 'ambient,carOn,doors,parked,seats'); assert.strictEqual(v.doors, 'doors={"driver":{"open":true}}');
+    assert.strictEqual(stateOf({ state: { carOn: true, seats: {} } }).doors, null, 'none: null');
+    console.log('PASS: Seats 0.12.1-0.12.3: the exit move checked (Comfort counters, or those kept at the app save) and sent once more after 5 s idle (never a third), the ignition move there within 40 counts, its one more recall after 5 s');
 })().catch((e) => { console.error(e); process.exit(1); });
