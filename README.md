@@ -68,6 +68,13 @@ Its tested on My car and others.(g20,g30,g11 etc)
 The Spotify Connect player and cover-art library of hexlay/idrive7-custom-apps in Korean, with a Hangul font so Korean song titles show. Needs the internet.
 → **[Guide (Korean)](apps/spotify/README.ko.md)**
 
+### 사각지대 카메라 (Blind Spot, Korean edition) 0.4.1 · iDrive 7 · Korean
+
+<img src="apps/szs_blindspot/screenshots/left-ko.png" width="640" alt="Blind Spot Korean edition">
+
+SzymonStach19/szs-blindspot in Korean: driving in D with the turn signal on, that side's camera shows on the cluster in the map's place. Needs the 360° cameras and the middle of the cluster set to the map. Only an aid. Tested by its author in a G05.
+→ **[Guide (Korean)](apps/szs_blindspot/README.ko.md)**
+
 ### Seats Easy Access 0.18.0 · iDrive 7·8 · Korean · needs Comfort
 
 <img src="apps/seats_easy_access/screenshots/seats-en.jpg" width="640" alt="Seats Easy Access">
@@ -85,6 +92,7 @@ A small Seats app: save the exit position, M1 and M2, and let **each driver (BMW
 | 8게임즈 | — | [설명서](apps/parked_games/README.ko.md) |
 | GIF player | [Guide](apps/gif_home/README.md) | [설명서](apps/gif_home/README.ko.md) |
 | Spotify (Korean edition) | — | [설명서](apps/spotify/README.ko.md) |
+| Blind Spot (Korean edition) | — | [설명서](apps/szs_blindspot/README.ko.md) |
 | Seats Easy Access | [Guide](apps/seats_easy_access/README.md) | [설명서](apps/seats_easy_access/README.ko.md) |
 
 [Changelog](CHANGELOG.md)
@@ -98,5 +106,6 @@ Its tested on My car and others.(g20,g30,g11 etc)
 - **Cluster Redline** 1.3.10 and later: **permission required** ([apps/cluster_redline/LICENSE](apps/cluster_redline/LICENSE)). Installing and using it in your own car is free; copying, redistributing, modifying or commercial use needs permission. Up to 1.3.9: MIT. Components by others keep their own licenses ([NOTICE](NOTICE.cluster-redline.md)).
 - **GIF player**: GPL-3.0, as the original GIF Home (NamelsMissing/mgu-apps) ([NOTICE](NOTICE.gif-home.md)).
 - **Spotify (Korean edition)**: GPL-3.0, as the original Spotify (hexlay/idrive7-custom-apps) ([NOTICE](NOTICE.spotify.md)).
+- **Blind Spot (Korean edition)**: the app MIT, as the original (SzymonStach19/szs-blindspot); its video program `szs-sidecam` GPL-3.0-or-later, source in [native/szs-sidecam](native/szs-sidecam) ([NOTICE](apps/szs_blindspot/NOTICE)).
 - **8게임즈**: MIT, as the original Parked Games Maksim (GitHub: MaxxxFoka)([NOTICE](apps/parked_games/NOTICE)).
 - The other apps and the runtime kit: MIT ([LICENSE](LICENSE)).

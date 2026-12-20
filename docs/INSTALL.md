@@ -17,9 +17,9 @@ In MGU Store open **Settings → Add source** and add the sources below. The bra
 
 | Source | Needed | What it offers |
 |---|---|---|
-| **`jaimeen77-cmyk/apps`** | Yes | This repository's apps: Cluster Redline, iDrive Circuit, 8게임즈 (Parked Games), GIF 플레이어 (GIF player), 스포티파이 (Spotify, Korean edition), and the tools `redline-lead` (Cluster Redline lead-car helper), `mgu-gif-net`, `mgu-monitor-names` |
-| **`jaimeen77-cmyk/appsKOR`** | For 8게임즈, the GIF player and Spotify | The GPU renderer (`idrive7-renderd`), the iDrive controller gate (`mgu-inputgate`), 15 Korean apps |
-| The Store's default source (`robertnisipeanu/idrive-apps`) | For Cluster Redline | The cluster renderer (`cluster-render`), `mgu-deploy` |
+| **`jaimeen77-cmyk/apps`** | Yes | This repository's apps: Cluster Redline, iDrive Circuit, 8게임즈 (Parked Games), GIF 플레이어 (GIF player), 스포티파이 (Spotify, Korean edition), 사각지대 카메라 (Blind Spot, Korean edition), and the tools `redline-lead` (Cluster Redline lead-car helper), `szs-sidecam` (Blind Spot's side camera video), `mgu-gif-net`, `mgu-monitor-names` |
+| **`jaimeen77-cmyk/appsKOR`** | For 8게임즈, the GIF player, Spotify and Blind Spot | The GPU renderer (`idrive7-renderd`), the iDrive controller gate (`mgu-inputgate`), 15 Korean apps |
+| The Store's default source (`robertnisipeanu/idrive-apps`) | For Cluster Redline and Blind Spot | The cluster renderer (`cluster-render`), `mgu-deploy` |
 
 Then press **Check now**. If the Store says Offline, check the internet connection first.
 
@@ -35,8 +35,9 @@ If no registered source offers the tool, the Store blocks the install and says w
 | 8게임즈 (Korean only) | 0.2.4 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-deploy` |
 | GIF 플레이어 (한국어) (Korean only) | 0.4.8 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-gif-net` 0.1.0 (this source), `mgu-deploy` |
 | Spotify (한국어) (Korean only) | 2.0.0 | ✅ | — | `idrive7-renderd` 2.1.7+, `mgu-inputgate` 1.0.0+, `mgu-deploy` 0.7.17+ |
+| 사각지대 카메라 (한국어) (Blind Spot, Korean only) | 0.4.1 | ✅ | — | `szs-sidecam` 0.2.2 (this source), `cluster-render` 0.9.2+ (Store's default source), `idrive7-renderd` 2.1.7+, `mgu-inputgate` 1.0.0+, `mgu-deploy` 0.7.17+ |
 
-- 8게임즈, the GIF player and Spotify are **iDrive 7 only**, like the original apps. On iDrive 8 the Store refuses them.
+- 8게임즈, the GIF player, Spotify and Blind Spot are **iDrive 7 only**, like the original apps. On iDrive 8 the Store refuses them.
 - iDrive 8 installs are supported, but not every app has been checked on an iDrive 8 car yet.
 - The English and Korean editions are separate apps. Do not use both editions of the same app; if both are installed, turn off or remove the one you do not use.
 - If the Store asks for a restart after the install, do it (some tools take effect from the next HMI start).
@@ -52,6 +53,7 @@ Open an installed app from the car's app list. What to do first is in each app's
 | 8게임즈 | [Korean guide](../apps/parked_games/README.ko.md) |
 | GIF player | [Guide](../apps/gif_home/README.md) — upload GIFs from your phone |
 | Spotify | [Korean guide](../apps/spotify/README.ko.md) — connect your account by QR, needs the internet |
+| Blind Spot | [Korean guide](../apps/szs_blindspot/README.ko.md) — restart once after installing; try the camera buttons while parked |
 
 ### Placing a widget on the home screen (GIF player)
 

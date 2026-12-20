@@ -57,6 +57,13 @@
 Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이리스트와 좋아요 표시한 곡을 커버 아트와 함께 고릅니다. 한글 곡 제목도 표시합니다. 인터넷이 필요합니다. 원본: hexlay/idrive7-custom-apps.
 → **[설명서](apps/spotify/README.ko.md)**
 
+### 사각지대 카메라 (Blind Spot 한국어판) 0.4.1 · iDrive 7 · 한국어
+
+<img src="apps/szs_blindspot/screenshots/left-ko.png" width="640" alt="사각지대 카메라">
+
+D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 계기판 지도 자리에** 보여 줍니다. 360° 카메라(위에서 보기)와 계기판 가운데 지도가 필요합니다. 보조 기능일 뿐이니 거울과 어깨 너머를 꼭 보세요. 원본: SzymonStach19/szs-blindspot(G05에서 확인).
+→ **[설명서](apps/szs_blindspot/README.ko.md)**
+
 ### 시트 Easy Access 0.18.0 · iDrive 7·8 · 한국어 · Comfort 필요
 
 <img src="apps/seats_easy_access/screenshots/seats-ko.jpg" width="640" alt="시트 Easy Access">
@@ -74,6 +81,7 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 | 8게임즈 | [설명서](apps/parked_games/README.ko.md) | — |
 | GIF 플레이어 | [설명서](apps/gif_home/README.ko.md) | [Guide](apps/gif_home/README.md) |
 | 스포티파이 | [설명서](apps/spotify/README.ko.md) | — |
+| 사각지대 카메라 | [설명서](apps/szs_blindspot/README.ko.md) | — |
 | 시트 Easy Access | [설명서](apps/seats_easy_access/README.ko.md) | [Guide](apps/seats_easy_access/README.md) |
 
 [업데이트 이력](CHANGELOG.md) · [계기판 레드라인 이전 설명서](docs/CLUSTER-REDLINE-HISTORY.ko.md)
@@ -85,5 +93,6 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 - **계기판 레드라인** 1.3.10부터: **허락 필요** 라이선스([apps/cluster_redline/LICENSE](apps/cluster_redline/LICENSE)). 본인 차량에 설치해 쓰는 것은 자유이고, 복사·재배포·수정·상업적 이용은 허락을 받아야 합니다. 1.3.9까지는 MIT. 다른 사람이 만든 구성 요소는 원래 라이선스를 따릅니다([NOTICE](NOTICE.cluster-redline.md)).
 - **GIF 플레이어**: 원본 GIF Home(NamelsMissing/mgu-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.gif-home.md)).
 - **스포티파이**: 원본 Spotify(hexlay/idrive7-custom-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.spotify.md)).
+- **사각지대 카메라**: 앱은 원본(SzymonStach19/szs-blindspot)의 MIT, 영상 프로그램 `szs-sidecam`은 GPL-3.0-or-later이며 소스가 [native/szs-sidecam](native/szs-sidecam)에 있습니다([NOTICE](apps/szs_blindspot/NOTICE)).
 - **8게임즈**: 원작 Parked Games의 MIT([NOTICE](apps/parked_games/NOTICE)).
 - 그 밖의 앱과 런타임 킷: MIT([LICENSE](LICENSE)).
