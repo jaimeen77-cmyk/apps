@@ -1,4 +1,4 @@
-# HUD Redline 1.6.29 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.30 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.22**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.29** at the top right means it is done.
+4. Open the app: **v1.6.30** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -208,6 +208,25 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 - An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.
+
+
+**Holiday and seasonal greetings** (1.6.30)
+
+![Holiday and seasonal greetings](../screenshots/cluster_redline/manual/hud-holidays-en.jpg)
+
+- With the greeting on, nothing to set: it follows the date. On Korea's public holidays the hello has its own words and small pictures at both ends (the goodbye only the pictures).
+- New Year's Day (sunrise, lucky pouch), Seollal's three days (lucky pouch), Independence Movement Day, Liberation Day and National Foundation Day (the national flag), Children's Day (balloons), Buddha's Birthday (lanterns), Memorial Day (the flag at half-mast and a white chrysanthemum, "Today is Memorial Day"), Chuseok's three days (full moon), Hangul Day (ㄱ · ㅎ), Christmas Eve and Day (snowflakes, a tree).
+- Other December days: snowflakes; 25 March to 15 April: cherry petals.
+- Seollal, Buddha's Birthday and Chuseok come from a table of the lunar dates for 2026-2045. Korea's date in Korean, the unit's own in English.
+
+**Start-up sweep** (1.6.30)
+
+![Start-up sweep](../screenshots/cluster_redline/manual/start-sweep-en.jpg)
+
+- At an engine start our RPM screens (the HUD and the cluster, whichever shows) run the rpm up to the top in 0.5 s and back down to the engine's rpm by 1.5 s, once a start.
+- With the greeting on, it runs when the RPM screen is first seen after the greeting. Not seen within 30 s of the start: none.
+- Only the drawn number moves, not the rpm the app uses (shift alerts and so on). A restart within 10 minutes of stopping (auto start-stop): none.
+- A design without an rpm gauge, or the stock screen: nothing happens.
 
 **Greeting sounds**
 
@@ -649,7 +668,7 @@ Since 1.6.29. Basic → **Evening mode**.
 - Changed: the HUD's and the cluster's layout (design), the navigation arrows, the HUD music line, the greetings. The cluster Music layout's album cover and the alert badges stay as they are.
 - The sun's times come from the date and the car's position, only when the helper already sends it (nothing is read for this); else Seoul's, a few minutes apart across Korea.
 - Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
-- The preview at the bottom shows **the HUD and cluster designs in use** at day, sunset and night; with Off, as RB.
+- The preview at the bottom shows **a small sample** of the HUD and the cluster (speed, gear, rpm bar, arrow, needle) at day, sunset and night (not the real screens, to keep the settings screen light); with Off, as RB.
 
 ---
 

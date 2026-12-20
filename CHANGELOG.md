@@ -2,11 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.30 (holiday greetings, start-up sweep)
+
+- The user: the driver greeting follows the date, with nothing to set (only while the greeting is on). On Korea's public holidays the hello has its own words and small pictures at both ends, the goodbye the pictures: New Year's Day, Seollal (three days), Independence Movement Day, Children's Day, Buddha's Birthday, Memorial Day (quiet words, the flag at half-mast), Liberation Day, Chuseok (three days), National Foundation Day, Hangul Day, Christmas Eve and Day. Other December days snowflakes, 25 March to 15 April cherry petals (`season.js`; the lunar dates from a table for 2026-2045, worked out from the new moons and the solar terms, 2033-34 as published).
+- The user: the **start-up sweep**: at an engine start our RPM faces (HUD and cluster, whichever shows an rpm gauge) run the drawn rpm to the gauge's top in 0.5 s and back to the engine's by 1.5 s, once, when the face is first seen (after the greeting); not after auto start-stop (under 10 minutes off), not on a worker restart mid-drive (`sweep.js`).
+- 차량 인사: 인사가 켜져 있으면 공휴일(신정, 설날 사흘, 삼일절, 어린이날, 부처님 오신 날, 현충일, 광복절, 추석 사흘, 개천절, 한글날, 크리스마스 이브·당일)에 맞는 문구와 작은 그림(태극기, 복주머니, 풍선, 연등, 보름달, 트리 등)이 나옵니다. 현충일은 조기와 흰 국화로 조용하게. 12월은 눈송이, 봄에는 벚꽃잎. 시동 연출: 시동을 걸면 RPM 화면이 끝까지 올라갔다 1.5초에 내려옵니다(시동마다 한 번, 인사 뒤).
+- Test: `holidays-sweep.test.js` (the holidays' dates and kinds, the words, the pictures on the HUD and the cluster, the sweep's arming and its frames through the controller).
+
 ## HUD Redline 1.6.29 (Evening mode)
 
 - The user: Basic settings → **Evening mode**: **Off** (default) / **B · Blue hour** / **RB · Purple dusk** / **GB · Cyan neon**. After sunset, blue (B), red and blue (RB) or green and blue (GB) is added to the bright parts of the HUD and the cluster, in proportion to each pixel's own brightness (`evening.js`): black (see-through on the HUD) stays, the colours keep their differences, nothing is made darker, and red (the red zone, red warnings) is left as it is. Day until 40 min before sunset (nothing), sunset from then to 30 min after (half), night from then to sunrise (in full: B blue +60 %; RB red +50 %, blue +60 %; GB green +50 %, blue +60 %); each change over 10 minutes.
 - The sun's times from the date and the car's position when the helper already sends it (nothing read for it), else Seoul's. Worked out once a minute. The colour is added only as pixels are sent (controller.js: the changed parts; the HUD music line and the greetings: their picture); a new level sends each picture once whole. The cluster Music layout's album cover is left as it is.
-- The screen shows the HUD and cluster designs in use at day, sunset and night (drawn once per mode and design).
+- The screen shows a small drawn sample of the HUD and the cluster at day, sunset and night (kept as small layers; no whole-screen painter in the settings screen).
 - 저녁 모드: 기본설정 → 저녁 모드에서 꺼짐(기본) / B · 블루 아워 / RB · 보라 노을 / GB · 청록 네온. 해 지기 40분 전부터 HUD와 계기판의 밝은 부분에 색을 더합니다(해 질 때 절반, 밤에 전부). 검은 바탕과 빨간색(레드존·경고)은 그대로이고, 해 지는 시각은 위치·날짜로 계산합니다.
 - Test: `evening-mode.test.js` (the sun over Seoul, the levels, the pixels, the controller's frames, the music line, the screen).
 
