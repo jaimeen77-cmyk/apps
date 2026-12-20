@@ -30,6 +30,10 @@ if(process.argv[2]){
  ['FORK_LEFT','BRANCH_RIGHT','TRIPLE_FORK_STRAIGHT'].forEach(t=>{const i3=N.drawSized(st({kind:'branch',branchType:t}),240,112),dr=N.drawSized(st({kind:'branch',branchType:t,arrowStyle:'drawn'}),240,112);
   assert(!Buffer.from(i3.d).equals(Buffer.from(dr.d)),'3D '+t);assert(lit(i3,[0,0,104,112])>1500,'3D road '+t);
   const row=y=>{let a=-1,b=-1;for(let x=0;x<104;x++)if(i3.d[(y*i3.w+x)*4+3]>150){if(a<0)a=x;b=x;}return b-a;};if(t!=='TRIPLE_FORK_STRAIGHT')assert(row(108)>row(30)-2,'narrower far away '+t);});
+ // (1.6.34) the drawn style: a sharp turn is not the plain turn; an arrival on the left and on the right differ
+ const dw=(m)=>N.drawSized(st({maneuver:m,arrowStyle:'drawn'}),240,112);
+ assert(!Buffer.from(dw('SHARP_LEFT').d).equals(Buffer.from(dw('LEFT').d)),'sharp left drawn apart');
+ assert(!Buffer.from(dw('ARRIVAL_LEFT').d).equals(Buffer.from(dw('ARRIVAL_RIGHT').d)),'arrival sides');
  // the highway icons: their arrow drawn again over the picture, in the chosen colour
  const hw=N.drawSized(st({kind:'branch',branchType:'HIGHWAY_OUT_RIGHT',color:'green'}),240,112);let green=0;for(let i=0;i<hw.d.length;i+=4)if(hw.d[i+3]>200&&hw.d[i+1]>180&&hw.d[i]<170&&hw.d[i+2]<190)green++;assert(green>150,'3D arrow on the highway icon '+green);
  const L=LD.drawSized({visible:true,color:'orange',lanes:[{directions:['LEFT'],other:[],highlighted:false},{directions:['RIGHT'],other:[],highlighted:true}]},240,72);

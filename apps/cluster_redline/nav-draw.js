@@ -97,11 +97,13 @@ function roadDiagram(cv,state,color){
  }
  if(m==='ROUNDABOUT'){
   // Entry at the bottom, exits evenly spaced counterclockwise (right-hand traffic).
-  const n=state.exitNumber,count=Math.max(3,n),R=20,cx=52,cy=50,ang=i=>180-i*360/(count+1);
-  b.ring(cx,cy,R-RW/2,R+RW/2,ROAD);road(b,[bottom,[cx,cy+R]]);
-  for(let i=1;i<=count;i++){const d=ray([cx,cy],ang(i),1);road(b,[[cx+(d[0]-cx)*R,cy+(d[1]-cy)*R],[cx+(d[0]-cx)*48,cy+(d[1]-cy)*48]],i===n?ROAD:FAINT);}
-  const pts=[bottom];for(let a=180;a>=ang(n)-0.1;a-=6)pts.push(ray([cx,cy],a,R));pts.push(ray([cx,cy],ang(n),46));
-  arrowAlong(b,pts,color);b.text(String(n),cx,cy+9,22,WHITE,{align:'center',font:'num',literal:true});return;
+  // (1.6.34, the user: crowded) a wider ring on a narrower road, the exit number in its middle clear of the arrow, the
+  // exits not taken shorter
+  const n=state.exitNumber,count=Math.max(3,n),R=27,RR=17,cx=52,cy=52,ang=i=>180-i*360/(count+1);
+  b.ring(cx,cy,R-RR/2,R+RR/2,ROAD);road(b,[bottom,[cx,cy+R]]);
+  for(let i=1;i<=count;i++){const d=ray([cx,cy],ang(i),1),far=i===n?50:44;b.path([[cx+(d[0]-cx)*R,cy+(d[1]-cy)*R],[cx+(d[0]-cx)*far,cy+(d[1]-cy)*far]],RR,i===n?ROAD:FAINT);}
+  const pts=[bottom];for(let a=180;a>=ang(n)-0.1;a-=6)pts.push(ray([cx,cy],a,R));pts.push(ray([cx,cy],ang(n),49));
+  arrowAlong(b,pts,color);b.text(String(n),cx,cy+9,24,WHITE,{align:'center',font:'num',literal:true});return;
  }
  if(/^TRIPLE_FORK/.test(t)){const exits=[-28,0,28],pick=/LEFT/.test(t)?0:/RIGHT/.test(t)?2:1;
   R(exits.map((a,i)=>[[bottom,[52,72],ray([52,72],a,52)],i===pick]));A([bottom,[52,72],ray([52,72],exits[pick],50)]);return;}
@@ -184,11 +186,14 @@ function arrow(cv,state,color,small){
     const line=(points)=>cv.polyline(points,10,color);
     const mirror=(points)=>points.map((p)=>[104-p[0],p[1]]);
     if(/^ARRIVAL_/.test(dir)) {
-        // Arrival flag, never a turn arrow. Preserve the supplied roadside position.
-        const x=dir==='ARRIVAL_LEFT'?25:dir==='ARRIVAL_RIGHT'?68:47;
-        // A pole with a red swallowtail flag (white outline, notched fly end).
-        line([[x,92],[x,20]]);
-        const L=x+3,R=x+29,T=20,B=45,N=R-10,M=(T+B)/2;
+        // (1.6.34, the user: the side did not show) the road with the arrow up it and the flag on the destination's side
+        const side=dir==='ARRIVAL_LEFT'?-1:dir==='ARRIVAL_RIGHT'?1:0,x=side<0?34:side>0?72:47;
+        if(side){cv.polyline([[52,96],[52,30]],22,ROAD);cv.polyline([[52,92],[52,46]],10,color);cv.polyline([[38,60],[52,46],[66,60]],10,color);}
+        else line([[x,92],[x,20]]);
+        // a pole with a red swallowtail flag (white outline, notched fly end)
+        if(side)cv.polyline([[x,70],[x,20]],6,WHITE);
+        // (on the left it flies to the left, away from the road)
+        const g=side<0?-1:1,L=x+3*g,R=x+(side?24:29)*g,T=20,B=side?41:45,N=R-(side?8:10)*g,M=(T+B)/2;
         cv.quad([[L,T],[N,T],[N,B],[L,B]],FLAG);
         cv.quad([[N,T],[R,T],[N,M],[N,M]],FLAG);cv.quad([[N,M],[R,B],[N,B],[N,B]],FLAG);
         cv.polyline([[L,T],[R,T],[N,M],[R,B],[L,B]],3,WHITE);
@@ -197,14 +202,20 @@ function arrow(cv,state,color,small){
         let pts=[[76,90],[76,70],[28,45],[28,20]],head=[[10,38],[28,20],[46,38]];
         if(dir==='LANE_RIGHT'){pts=mirror(pts);head=mirror(head);}line(pts);line(head);
     } else if(dir==='ROUNDABOUT') {
-        const pts=[];for(let i=0;i<=24;i++){const a=(i/24*1.7+0.15)*Math.PI;pts.push([52+27*Math.cos(a),48+27*Math.sin(a)]);}line(pts);
-        if(!small)cv.text(String(state.exitNumber),52,60,28,WHITE,{align:'center',font:'num'});
+        // (1.6.34) a rounder, lower ring with the exit number inside it, clear of the arrow
+        const pts=[];for(let i=0;i<=24;i++){const a=(i/24*1.7+0.15)*Math.PI;pts.push([52+30*Math.cos(a),52+30*Math.sin(a)]);}line(pts);
+        if(!small)cv.text(String(state.exitNumber),52,63,26,WHITE,{align:'center',font:'num'});
     } else if(dir==='STRAIGHT_ON') {line([[52,90],[52,20]]);line([[30,42],[52,20],[74,42]]);}
     else if(/UTURN/.test(dir)) {
-        let pts=[[79,90],[79,42]],head=[[9,55],[25,73],[41,55]];
-        for(let i=1;i<=24;i++){const a=-Math.PI*i/24;pts.push([52+27*Math.cos(a),42+27*Math.sin(a)]);}
-        pts.push([25,73]);
+        // (1.6.34) a narrower U, so the right U-turn's head stays clear of the distance
+        let pts=[[74,90],[74,42]],head=[[14,55],[30,71],[46,55]];
+        for(let i=1;i<=24;i++){const a=-Math.PI*i/24;pts.push([52+22*Math.cos(a),42+22*Math.sin(a)]);}
+        pts.push([30,71]);
         if(dir==='UTURN_RIGHT'){pts=mirror(pts);head=mirror(head);}line(pts);line(head);
+    } else if(/^(SHARP|HARD)_(LEFT|RIGHT)$/.test(dir)) {
+        // (1.6.34, the user: the sharp turn looked as the plain turn) up, then back down to the side
+        let pts=[[74,90],[74,24],[30,64]],head=[[52,65],[30,64],[31,42]];
+        if(/RIGHT/.test(dir)){pts=mirror(pts);head=mirror(head);}line(pts);line(head);
     } else if(/LEFT|RIGHT/.test(dir)) {
         const slight=/SLIGHT|KEEP/.test(dir);let pts=slight?[[76,90],[76,65],[28,20]]:[[78,90],[78,43],[23,43]];
         let head=slight?[[28,48],[28,20],[56,20]]:[[44,22],[23,43],[44,64]];
