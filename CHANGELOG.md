@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.29 (Evening mode)
+
+- The user: Basic settings → **Evening mode**: **Off** (default) / **B · Blue hour** / **RB · Purple dusk** / **GB · Cyan neon**. After sunset, blue (B), red and blue (RB) or green and blue (GB) is added to the bright parts of the HUD and the cluster, in proportion to each pixel's own brightness (`evening.js`): black (see-through on the HUD) stays, the colours keep their differences, nothing is made darker, and red (the red zone, red warnings) is left as it is. Day until 40 min before sunset (nothing), sunset from then to 30 min after (half), night from then to sunrise (in full: B blue +60 %; RB red +50 %, blue +60 %; GB green +50 %, blue +60 %); each change over 10 minutes.
+- The sun's times from the date and the car's position when the helper already sends it (nothing read for it), else Seoul's. Worked out once a minute. The colour is added only as pixels are sent (controller.js: the changed parts; the HUD music line and the greetings: their picture); a new level sends each picture once whole. The cluster Music layout's album cover is left as it is.
+- The screen shows the HUD and cluster designs in use at day, sunset and night (drawn once per mode and design).
+- 저녁 모드: 기본설정 → 저녁 모드에서 꺼짐(기본) / B · 블루 아워 / RB · 보라 노을 / GB · 청록 네온. 해 지기 40분 전부터 HUD와 계기판의 밝은 부분에 색을 더합니다(해 질 때 절반, 밤에 전부). 검은 바탕과 빨간색(레드존·경고)은 그대로이고, 해 지는 시각은 위치·날짜로 계산합니다.
+- Test: `evening-mode.test.js` (the sun over Seoul, the levels, the pixels, the controller's frames, the music line, the screen).
+
 ## HUD Redline 1.6.28 · lead-car helper 0.14.22 (only USB, CarPlay and Android Auto read)
 
 - The user (probe-2.txt: 3, 4 and 5 opened while the USB played): only Android Auto, CarPlay and USB were to be read. 1.6.27's look at the other sources 3 at a time (when nothing played) is gone, as is the look when the HMI's song changes: the helper reads the media player's instances 2, 10 and 41 only, and the centre-box USB's 3, 33 and 34 only when that setting is on.

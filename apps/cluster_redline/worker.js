@@ -34,6 +34,7 @@ const {AlertOverlay} = require('./alert-overlay');
 const {GreetingOverlay} = require('./greeting-overlay');
 const DOOR = require('./door-alert');
 const BADGE_BOX = require('./badge-box');   // (1.6.11) the alert badges' box on / off
+const EVENING = require('./evening');   // (1.6.29) Evening mode: the colour added after sunset
 const {LeadVehicle, corrected} = require('./lead-vehicle');
 const {Position} = require('./position');
 const {HeadwayOverlay} = require('./headway-overlay');
@@ -393,6 +394,8 @@ function start(ctx) {
                 const raw = {};let same = !!lastRaw;
                 for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
                 if (!same) { config = settings(raw); lastRaw = raw; } BADGE_BOX.set(config.hudBadgeBox); }
+            // (1.6.29) Evening mode: the car's position when the helper already gives it (nothing asked for it), worked out once a minute
+            { const hp = shareHelper.last && shareHelper.last.position, pm = hp && hp.map; if (pm && pm.valid !== false) EVENING.position(pm.lat, pm.lon); EVENING.update(Date.now(), config.appEnabled ? config.eveningMode : 'off'); }
             const before=collection,modeNow=controller.policy.mode;
             if(!derived||derived.config!==config||derived.mode!==modeNow){const sc={cluster:screenSettings(config,'cluster',modeNow),hud:screenSettings(config,'hud',modeNow)},has=(faces,test)=>faces.filter(d=>[config,sc[d]].some(test(d)));
                 derived={config,mode:modeNow,demand:demand(config,modeNow),

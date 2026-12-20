@@ -38,7 +38,8 @@ function drawRedline(state,target){
 let fill={key:null,cv:null};
 // (1.6.20) the readouts over the kept cover picture: a new number copies the picture and writes the numbers again
 function drawFill(state){const m=(state.aux||{}).music||null,F=require('./cover-fill'),k=F.key(m);if(!fill.cv||fill.key!==k){fill={key:k,cv:F.draw(m,W,H),rk:null,out:fill.out};if(module.exports.onFill)try{module.exports.onFill(F.stats.ms,F.stats.picture,m);}catch(e){}}   /* (1.6.27) the drawing time for the probe log (worker.js) */
- const r=F.reads(state);if(!r.length)return fill.cv;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.cv,r,fill.out);fill.rk=rk;}return fill.out;}
+ fill.cv.noTint=true;   /* (1.6.29) the album cover: no Evening mode colour */
+ const r=F.reads(state);if(!r.length)return fill.cv;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.cv,r,fill.out);fill.rk=rk;}fill.out.noTint=true;return fill.out;}
 function draw(state,target) {
     if(!target&&state.config.clusterDesign==='rl-music'&&!state.config.clusterRpmGaugeHidden)return drawFill(state);
     if(RL.active(state.config,'cluster'))return drawRedline(state,target);
