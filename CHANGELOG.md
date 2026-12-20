@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.31 (Evening mode: Sunset to warm white)
+
+- The user: Evening mode has a fifth choice, **Sunset to warm white** (`eveningMode` `glow`), from the HUD mock-up: it changes the colours instead of adding some. Day as now; from 40 min before sunset the coloured parts of the HUD and the cluster turn orange (no red, so warnings stay apart; white a little cream); at night (30 min after sunset) a pale warm white, over 10 minutes. The brightness stays; black, the red zone and red warnings stay. Orange is in full from the sunset step on (half way from blue to orange is grey).
+- 저녁 모드에 **노을 → 따뜻한 흰색** 추가: 낮은 그대로, 해 지기 40분 전부터 주황(노을), 밤에는 따뜻한 흰색. 밝기·검은 바탕·레드존·빨간 경고는 그대로. HUD와 계기판, 음악 줄, 차량 인사에 같이 적용.
+- `evening.js` `recolor()` (each colour worked out once and kept while the level stays); the settings screen's five buttons in one row with the preview at day, sunset and night.
+- Test: `evening-mode.test.js` (the new choice's colours at each step, red and black kept, the settings row).
+
 ## Blind Spot 0.4.1 (Korean edition, new: 사각지대 카메라)
 
 - The user: **New in the Store: 사각지대 카메라 (한국어), id `szs_blindspot_ko`.** SzymonStach19/szs-blindspot's Blind Spot 0.4.1 (MIT, commit `fd35123bf526`) in Korean. Driving in D with the turn signal on, that side's camera shows on the cluster in the map's place. Translated: the app's page (camera buttons, frame, the four status lines and every fault line), the car's menu name, the settings and their choices. iDrive 7 only, as the original. Its author tested it in a G05 only.

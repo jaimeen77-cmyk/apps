@@ -46,7 +46,7 @@ const DOOR_ITEM={key:'hudDoorAlert',label:'Door-open warning',type:'action'};
 // (1.6.11, the user) the alert badges' square border and background: shown / none (badge-box.js)
 const BOX_ITEM={key:'hudBadgeBox',label:'Badge border and background',type:'action'};
 const EVENING_ITEM={key:'evening',label:'Evening mode',type:'action'};   // (1.6.29) evening.js
-const EVENING_OPTS=[['off','Off'],['b','B · Blue hour'],['rb','RB · Purple dusk'],['gb','GB · Cyan neon']];
+const EVENING_OPTS=[['off','Off'],['b','B · Blue hour'],['rb','RB · Purple dusk'],['gb','GB · Cyan neon'],['glow','Sunset to warm white']];   // (1.6.31) + glow
 // the previews: a small sample of the HUD (speed, gear, rpm bar with its red end, an arrow) and the cluster (a gauge with its
 // red zone, the speed), drawn with lines and shapes at 0 / half / full colour, each kept as a small layer: no whole-screen
 // painter in the settings screen (favorite-tryout.test.js)
@@ -1420,12 +1420,12 @@ class SettingsPage{
  drawEvening(cv,cfg,targets){
   const local=[],mode=cfg.eveningMode||'off',E=require('./evening');
   cv.text(tr('Evening mode'),100,126,32,'#ef4050',{literal:true});
-  EVENING_OPTS.forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*280,146,264,64,()=>{this.settings.set('eveningMode',o[0]);this.changed();},mode===o[0],'evening-'+o[0]));
-  cv.text(tr('Adds colour to the bright parts of the HUD and the cluster; black, the red zone and red warnings stay (sunset from the position and the date).'),100,246,18,'#c1cddd',{literal:true});
+  EVENING_OPTS.forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*224,146,212,64,()=>{this.settings.set('eveningMode',o[0]);this.changed();},mode===o[0],'evening-'+o[0]));
+  cv.text(tr(E.RECOLOR[mode]?'Orange from 40 min before sunset, warm white at night (the colours change, the brightness stays); black, the red zone and red warnings stay (sunset from the position and the date).':'Adds colour to the bright parts of the HUD and the cluster; black, the red zone and red warnings stay (sunset from the position and the date).'),100,246,18,'#c1cddd',{literal:true});
   const bx=84,by=262;cv.roundRect(bx,by,1106,252,12,[0,0,0,255]);
   cv.text(tr('HUD'),96,by+90,16,'#ffad45',{literal:true});cv.text(tr('Cluster'),96,by+196,16,'#ffad45',{literal:true});
   const shown=mode==='off'?'rb':mode;
-  [['Day','until 40 min before sunset'],['Sunset','40 min before to 30 min after sunset'],['Night','30 min after sunset to sunrise']].forEach(([s,sub],i)=>{const x=160+i*344,l=[0,0.5,1][i],add=l?E.MODES[shown].map(v=>v*l):null;
+  [['Day','until 40 min before sunset'],['Sunset','40 min before to 30 min after sunset'],['Night','30 min after sunset to sunrise']].forEach(([s,sub],i)=>{const x=160+i*344,l=[0,0.5,1][i],add=l?E.addOf(shown,l):null;
    cv.text(tr(s),x+124,by+22,18,'#e6edf5',{align:'center',font:'bold',literal:true});cv.text(tr(sub),x+124,by+40,13,'#7f8b9a',{align:'center',literal:true});
    cached(cv,'evening|hud|'+shown+'|'+l,x,by+48,249,100,(r,a,b)=>eveningSample(r,a,b,'hud',add));
    cached(cv,'evening|cluster|'+shown+'|'+l,x+11,by+152,227,100,(r,a,b)=>eveningSample(r,a,b,'cluster',add));});

@@ -1,4 +1,4 @@
-# HUD Redline 1.6.30 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.31 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.22**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.30** at the top right means it is done.
+4. Open the app: **v1.6.31** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -180,7 +180,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
 | HUD lamps | opens a screen | lane lines, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
 | Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
-| Evening mode | Off / B / RB / GB | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours. [4-7](#4-7-evening-mode) |
+| Evening mode | Off / B / RB / GB / Sunset to warm white | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours, or (1.6.31) orange at sunset and warm white at night. [4-7](#4-7-evening-mode) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -655,7 +655,7 @@ Since 1.6.29. Basic → **Evening mode**.
 
 | Row | Choices | What it does |
 |---|---|---|
-| Evening mode | **Off** (default) / B · Blue hour / RB · Purple dusk / GB · Cyan neon | After sunset, colour is added to the bright parts of the HUD and the cluster: blue (B), red and blue (RB) or green and blue (GB). |
+| Evening mode | **Off** (default) / B · Blue hour / RB · Purple dusk / GB · Cyan neon / Sunset to warm white | After sunset, colour is added to the bright parts of the HUD and the cluster: blue (B), red and blue (RB) or green and blue (GB). Sunset to warm white (1.6.31) changes the colours instead: see below. |
 
 | When | From | Added |
 |---|---|---|
@@ -665,6 +665,7 @@ Since 1.6.29. Basic → **Evening mode**.
 
 - Each pixel gets colour **in proportion to its own brightness**, so black (see-through on the HUD) stays black and the colours keep their differences (the RPM steps...). Nothing is made darker: the car's light sensor dims the whole HUD at night.
 - **Red is left as it is**: the red zone, red warnings and the shift light's red.
+- **Sunset to warm white** (1.6.31): the colours change, the brightness stays. From 40 min before sunset the coloured parts turn **orange** (no red, so warnings stay apart) and white a little cream; at night (30 min after sunset) they turn a **pale warm white** over 10 minutes. In the first 10 minutes, from the day's colours to orange, the colours look a little faded for a moment.
 - Changed: the HUD's and the cluster's layout (design), the navigation arrows, the HUD music line, the greetings. The cluster Music layout's album cover and the alert badges stay as they are.
 - The sun's times come from the date and the car's position, only when the helper already sends it (nothing is read for this); else Seoul's, a few minutes apart across Korea.
 - Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
