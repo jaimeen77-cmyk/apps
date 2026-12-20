@@ -17,9 +17,9 @@ MGU Store에서 **Settings → Add source(소스 추가)**를 열고 아래 소�
 
 | 소스 | 꼭 필요한가 | 제공하는 것 |
 |---|---|---|
-| **`jaimeen77-cmyk/apps`** | 예 | 이 저장소의 앱: 계기판 레드라인, 아이드라이브 회로, 8게임즈, GIF 플레이어, 스포티파이, 그리고 도구 `redline-lead`(계기판 레드라인 앞차 도우미)·`mgu-gif-net`·`mgu-monitor-names` |
-| **`jaimeen77-cmyk/appsKOR`** | 8게임즈·GIF 플레이어·스포티파이를 쓸 때 | GPU 렌더러(`idrive7-renderd`), iDrive 컨트롤러 연결(`mgu-inputgate`), 한국어 앱 15개 |
-| Store 기본 소스(`robertnisipeanu/idrive-apps`) | 계기판 레드라인을 쓸 때 | 계기판 렌더러(`cluster-render`), `mgu-deploy` |
+| **`jaimeen77-cmyk/apps`** | 예 | 이 저장소의 앱: 계기판 레드라인, 아이드라이브 회로, 8게임즈, GIF 플레이어, 스포티파이, 사각지대 카메라, 그리고 도구 `redline-lead`(계기판 레드라인 앞차 도우미)·`szs-sidecam`(측면 카메라 영상 도우미)·`mgu-gif-net`·`mgu-monitor-names` |
+| **`jaimeen77-cmyk/appsKOR`** | 8게임즈·GIF 플레이어·스포티파이·사각지대 카메라를 쓸 때 | GPU 렌더러(`idrive7-renderd`), iDrive 컨트롤러 연결(`mgu-inputgate`), 한국어 앱 15개 |
+| Store 기본 소스(`robertnisipeanu/idrive-apps`) | 계기판 레드라인·사각지대 카메라를 쓸 때 | 계기판 렌더러(`cluster-render`), `mgu-deploy` |
 
 등록한 뒤 **Check now(새로고침)**를 누릅니다. Offline으로 나오면 인터넷 연결부터 확인하세요.
 
@@ -35,8 +35,9 @@ MGU Store에서 **Settings → Add source(소스 추가)**를 열고 아래 소�
 | 8게임즈 | 0.2.4 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-deploy` |
 | GIF 플레이어 (한국어) | 0.4.8 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-gif-net` 0.1.0(이 소스), `mgu-deploy` |
 | Spotify (한국어) | 2.0.0 | ✅ | — | `idrive7-renderd` 2.1.7+, `mgu-inputgate` 1.0.0+, `mgu-deploy` 0.7.17+ |
+| 사각지대 카메라 (한국어) | 0.4.1 | ✅ | — | `szs-sidecam` 0.2.2(이 소스, 측면 카메라 영상 도우미), `cluster-render` 0.9.2+(Store 기본 소스), `idrive7-renderd` 2.1.7+, `mgu-inputgate` 1.0.0+, `mgu-deploy` 0.7.17+ |
 
-- 8게임즈, GIF 플레이어, 스포티파이는 원본 앱과 같이 **iDrive 7 전용**입니다. iDrive 8에서는 Store가 설치를 거부합니다.
+- 8게임즈, GIF 플레이어, 스포티파이, 사각지대 카메라는 원본 앱과 같이 **iDrive 7 전용**입니다. iDrive 8에서는 Store가 설치를 거부합니다.
 - iDrive 8 설치는 지원하지만, iDrive 8 차량에서의 동작은 아직 모든 앱에서 확인하지 않았습니다.
 - 한국어판과 English판은 서로 다른 앱입니다. 같은 앱의 두 판을 함께 쓰지 마세요. 둘 다 설치했다면 쓰지 않는 쪽은 끄거나 삭제합니다.
 - 설치가 끝나고 재시작 안내가 나오면 그대로 따릅니다(보조 도구가 다음 HMI 시작부터 적용되는 경우).
@@ -52,6 +53,7 @@ MGU Store에서 **Settings → Add source(소스 추가)**를 열고 아래 소�
 | 8게임즈 | [설명서](../apps/parked_games/README.ko.md) |
 | GIF 플레이어 | [설명서](../apps/gif_home/README.ko.md) — 휴대폰 연결로 GIF 올리기 |
 | 스포티파이 | [설명서](../apps/spotify/README.ko.md) — QR로 계정 연결, 인터넷 필요 |
+| 사각지대 카메라 | [설명서](../apps/szs_blindspot/README.ko.md) — 설치 뒤 한 번 재시작, 주차 중 카메라 버튼으로 확인 |
 
 ### 홈 화면에 위젯 놓기 (GIF 플레이어)
 

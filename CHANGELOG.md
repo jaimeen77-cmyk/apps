@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Blind Spot 0.4.1 (Korean edition, new: 사각지대 카메라)
+
+- The user: **New in the Store: 사각지대 카메라 (한국어), id `szs_blindspot_ko`.** SzymonStach19/szs-blindspot's Blind Spot 0.4.1 (MIT, commit `fd35123bf526`) in Korean. Driving in D with the turn signal on, that side's camera shows on the cluster in the map's place. Translated: the app's page (camera buttons, frame, the four status lines and every fault line), the car's menu name, the settings and their choices. iDrive 7 only, as the original. Its author tested it in a G05 only.
+- The user: its video program **측면 카메라 영상 도우미** (`szs-sidecam` 0.2.2, GPL-3.0-or-later) is in this source unchanged (`native/szs-sidecam`, with its source) and comes with the app. The app also asks for `cluster-render` 0.9.2 (the Store's default source), `idrive7-renderd` and `mgu-inputgate` (appsKOR), as upstream does.
+- 사각지대 카메라(한국어)를 Store에 추가했습니다. 깜빡이를 켜고 D단으로 달리면 그쪽 측면 카메라 영상을 계기판 지도 자리에 보여 줍니다. 앱 화면·설정·차 메뉴가 한국어입니다. 원본과 id가 달라 따로 설치되니 둘 중 하나만 두세요.
+- Built like Spotify (Korean edition): an SDK-free Korean template (`store/runtime/szs_blindspot.*`, 64 KiB parts) from the upstream kit with appsKOR's Hangul atlas sent to the GPU renderer in pieces, `tools/spotify-i18n.js` as its translator (whole lines and two rules: "on (after 0.6 s)", "still the picture of …"), and the current `apps/szs_blindspot/` JavaScript added on the car. One change to the app: `pages.js` translates a status line before it measures and cuts it.
+- `tools/prepare-blindspot.py` (import / template) takes a new upstream version again; `tests/blindspot-ko.test.js` (the Store entries, the package as the car builds it, every page state drawn with no English left); `tests/store.test.js` knows the new app and tool.
+
 ## HUD Redline 1.6.30 (holiday greetings, start-up sweep)
 
 - The user: the driver greeting follows the date, with nothing to set (only while the greeting is on). On Korea's public holidays the hello has its own words and small pictures at both ends, the goodbye the pictures: New Year's Day, Seollal (three days), Independence Movement Day, Children's Day, Buddha's Birthday, Memorial Day (quiet words, the flag at half-mast), Liberation Day, Chuseok (three days), National Foundation Day, Hangul Day, Christmas Eve and Day. Other December days snowflakes, 25 March to 15 April cherry petals (`season.js`; the lunar dates from a table for 2026-2045, worked out from the new moons and the solar terms, 2033-34 as published).
