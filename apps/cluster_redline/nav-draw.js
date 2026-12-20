@@ -17,18 +17,63 @@ function highwayInfo(state) {
 // clear of the texts. Plain turns, U-turns and arrivals keep the large arrow.
 const ROAD='#3a4552',FAINT='#232b34',RW=24,AW=7,K=0.82,D2R=Math.PI/180;
 const ray=(c,deg,len)=>[c[0]+Math.sin(deg*D2R)*len,c[1]-Math.cos(deg*D2R)*len];
-function box(cv){const X=x=>52+(x-52)*K,Y=y=>110-(110-y)*K;return{
- path:(pts,w,col)=>{for(let i=1;i<pts.length;i++)cv.line(X(pts[i-1][0]),Y(pts[i-1][1]),X(pts[i][0]),Y(pts[i][1]),w*K,col);},
- line:(a,b,c,d,w,col)=>cv.line(X(a),Y(b),X(c),Y(d),w*K,col),
- ring:(x,y,r0,r1,col)=>cv.arc(X(x),Y(y),r0*K,r1*K,0,360,col),
+function box(cv,k){k=k||K;const X=x=>52+(x-52)*k,Y=y=>110-(110-y)*k;return{
+ path:(pts,w,col)=>{for(let i=1;i<pts.length;i++)cv.line(X(pts[i-1][0]),Y(pts[i-1][1]),X(pts[i][0]),Y(pts[i][1]),w*k,col);},
+ line:(a,b,c,d,w,col)=>cv.line(X(a),Y(b),X(c),Y(d),w*k,col),
+ ring:(x,y,r0,r1,col)=>cv.arc(X(x),Y(y),r0*k,r1*k,0,360,col),
  tri:(p,col)=>cv.quad([p[0],p[1],p[2],p[2]].map(q=>[X(q[0]),Y(q[1])]),col),
- text:(t,x,y,size,col,o)=>cv.text(t,X(x),Y(y),size*K,col,o)};}
+ quad:(p,col)=>cv.quad(p.map(q=>[X(q[0]),Y(q[1])]),col),
+ text:(t,x,y,size,col,o)=>cv.text(t,X(x),Y(y),size*k,col,o),
+ // one stroke along a path (no darker dots where segments of a see-through colour overlap); segments without stroke()
+ stroke:(pts,w,col)=>{if(typeof cv.stroke==='function')cv.stroke(pts.map(q=>[X(q[0]),Y(q[1])]),w*k,col);else for(let i=1;i<pts.length;i++)cv.line(X(pts[i-1][0]),Y(pts[i-1][1]),X(pts[i][0]),Y(pts[i][1]),w*k,col);}};}
 function smooth(pts,r){const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p=pts[i],a=pts[i-1],b=pts[i+1];
  const la=Math.hypot(p[0]-a[0],p[1]-a[1]),lb=Math.hypot(b[0]-p[0],b[1]-p[1]),k=Math.min(r,la/2,lb/2),A=[p[0]+(a[0]-p[0])*k/la,p[1]+(a[1]-p[1])*k/la],B=[p[0]+(b[0]-p[0])*k/lb,p[1]+(b[1]-p[1])*k/lb];
  for(let n=0;n<=8;n++){const t=n/8,u=1-t;out.push([u*u*A[0]+2*u*t*p[0]+t*t*B[0],u*u*A[1]+2*u*t*p[1]+t*t*B[1]]);}}
  out.push(pts[pts.length-1]);return out;}
 function arrowAlong(b,p,color){const end=p[p.length-1],prev=p[p.length-2],l=Math.hypot(end[0]-prev[0],end[1]-prev[1])||1,dx=(end[0]-prev[0])/l,dy=(end[1]-prev[1])/l,base=[end[0]-dx*13,end[1]-dy*13];
  b.path(p.slice(0,-1).concat([base]),AW,color);b.tri([[base[0]-dy*9.5,base[1]+dx*9.5],[base[0]+dy*9.5,base[1]-dx*9.5],end],color);}
+// (1.6.32, the user: the forks looked flat beside the highway icons) the 3D style's forks, branches, three-way forks and
+// keep-on-main-road roads shaded as the highway icons' (roads3d) and its arrows in 3D (route3d)
+const hex=c=>{const m=/^#([0-9a-f]{6})$/i.exec(c||'');const n=m?parseInt(m[1],16):0x37c6ff;return [n>>16&255,n>>8&255,n&255];};
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+// a ribbon along p: across its width from u0 to u1 (-0.5 left .. 0.5 right), as wide as wf(y) (narrower far away, at the
+// top) and in col(y) (darker into the distance); quads share their corners so the curves have no gaps
+function ribbon(b,p,wf,u0,u1,col){
+ const L=p.map((q,i)=>{const a=p[Math.max(0,i-1)],c=p[Math.min(p.length-1,i+1)],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1;return [(c[1]-a[1])/l,-(c[0]-a[0])/l];});
+ const at=(i,u)=>{const w=wf(p[i][1]);return [p[i][0]-L[i][0]*w*u,p[i][1]-L[i][1]*w*u];};
+ // each quad a little longer than its piece, so no hairline shows where two meet
+ for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1])||1,ex=(p[i][0]-p[i-1][0])/l*0.6,ey=(p[i][1]-p[i-1][1])/l*0.6,s0=i>1?1:0,s1=i<p.length-1?1:0;
+  const A=(q,s)=>[q[0]-ex*s,q[1]-ey*s],B=(q,s)=>[q[0]+ex*s,q[1]+ey*s];
+  b.quad([A(at(i-1,u0),s0),A(at(i-1,u1),s0),B(at(i,u1),s1),B(at(i,u0),s1)],col((p[i-1][1]+p[i][1])/2));}
+}
+// pieces no longer than 4 so the shade can change along a long straight piece
+const dense=p=>p.reduce((o,q,i)=>{if(i){const a=p[i-1],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/4));for(let j=1;j<=n;j++)o.push([a[0]+(q[0]-a[0])*j/n,a[1]+(q[1]-a[1])*j/n]);}else o.push(q);return o;},[]);
+// (1.6.32, the user: "a 3D arrow and a 3D road") the roads as the highway icons draw theirs: narrower far away, a dark
+// edge with a light line inside it (lighter on the left), a dashed middle line and darker into the distance; the roads
+// not taken first and darker, so the taken road lies over them where they part
+function roads3d(b,color,list){
+ const c=hex(color),grey=mix(c,[150,158,164],0.72);
+ list.filter(r=>!r[1]).concat(list.filter(r=>r[1])).forEach(([pts,taken,wide])=>{
+  const p=dense(smooth(pts,14)),wf=y=>(wide?1.7:1)*(19+(RW+16-19)*Math.max(0,Math.min(1,(y-4)/106)));
+  const tone=(c0,y)=>mix(mix(c0,[0,0,0],taken?0:0.45),[0,0,0],0.35*Math.max(0,Math.min(1,(110-y)/106))).concat([255]);
+  const band=(u0,u1,c0)=>ribbon(b,p,wf,u0,u1,y=>tone(c0,y));
+  const edge=mix(grey,[0,0,0],0.45),end=p[p.length-1],w=wf(end[1]);
+  b.ring(end[0],end[1],0,w/2,tone(edge,end[1]));b.ring(end[0],end[1],0,w/2*0.86,tone(grey,end[1]));
+  band(-0.5,0.5,edge);band(-0.43,0.43,mix(grey,[255,255,255],0.1));
+  band(-0.41,-0.36,mix(grey,[255,255,255],0.55));band(0.36,0.41,mix(grey,[255,255,255],0.3));
+  for(let i=2;i+1<p.length-3;i++)if((i>>1)%2===0)ribbon(b,[p[i],p[i+1]],wf,-0.025,0.025,y=>tone(mix(grey,[255,255,255],0.4),y));
+ });
+}
+function route3d(b,pts,color){
+ const p=smooth(pts,14),end=p[p.length-1],prev=p[p.length-2],l=Math.hypot(end[0]-prev[0],end[1]-prev[1])||1,dx=(end[0]-prev[0])/l,dy=(end[1]-prev[1])/l,base=[end[0]-dx*13,end[1]-dy*13];
+ const shaft=p.slice(0,-1).concat([base]),c=hex(color),hi=mix(c,[255,255,255],0.45),lo=mix(c,[0,0,0],0.3);
+ const head=(w)=>[[base[0]+dy*w,base[1]-dx*w],[base[0]-dy*w,base[1]+dx*w],[end[0]+dx*(w-9.5)*0.8,end[1]+dy*(w-9.5)*0.8]];
+ const glow=[[shaft[0][0],shaft[0][1]-8]].concat(shaft.slice(1));
+ [[AW+13,14,34],[AW+6,11.5,95]].forEach(([w,hw,al])=>{b.stroke(glow,w,c.concat([al]));b.tri(head(hw),c.concat([al]));});
+ // the arrow lit as the road: a light left half, a darker right half
+ const aw=()=>AW+3;ribbon(b,shaft,aw,-0.5,0.5,()=>lo.concat([255]));ribbon(b,shaft,aw,-0.5,0.22,()=>c.concat([255]));ribbon(b,shaft,aw,-0.5,-0.18,()=>hi.concat([255]));
+ const h=head(9.5);b.tri([h[0],base,h[2]],hi.concat([255]));b.tri([base,h[1],h[2]],lo.concat([255]));
+}
 const road=(b,pts,col)=>b.path(smooth(pts,14),RW,col||ROAD);
 const route=(b,pts,color)=>arrowAlong(b,smooth(pts,14),color);
 function diagramKind(state){
@@ -42,6 +87,8 @@ function diagramKind(state){
 function roadDiagram(cv,state,color){
  const b=box(cv),m=state.maneuver,t=state.branchType||'',mir=/LEFT/.test(t)||/LEFT/.test(m)?-1:1,bottom=[52,110],C=[52,74];
  const info=highwayInfo(state);
+ // (1.6.32) the 3D style draws the roads shaded as its icons, the highway exits and entries too; the drawn style flat
+ const d3=state.arrowStyle!=='drawn',R=list=>d3?roads3d(b,color,list):list.forEach(([p,taken])=>road(b,p,taken?ROAD:FAINT)),A=p=>d3?route3d(b,p,color):route(b,p,color);
  if(info){
   if(info.side==='STRAIGHT'){road(b,[bottom,[52,4]]);route(b,[bottom,[52,8]],color);}
   else if(info.action==='exit'){road(b,[[52-mir*14,110],[52-mir*14,4]]);road(b,[[52-mir*14,90],[52-mir*14,70],[52+mir*34,14]]);route(b,[[52-mir*14,106],[52-mir*14,70],[52+mir*32,16]],color);}
@@ -57,11 +104,11 @@ function roadDiagram(cv,state,color){
   arrowAlong(b,pts,color);b.text(String(n),cx,cy+9,22,WHITE,{align:'center',font:'num',literal:true});return;
  }
  if(/^TRIPLE_FORK/.test(t)){const exits=[-28,0,28],pick=/LEFT/.test(t)?0:/RIGHT/.test(t)?2:1;
-  exits.forEach((a,i)=>road(b,[bottom,[52,72],ray([52,72],a,52)],i===pick?ROAD:FAINT));route(b,[bottom,[52,72],ray([52,72],exits[pick],50)],color);return;}
- if(/^FORK_/.test(t)){road(b,[bottom,C,ray(C,-mir*24,52)],FAINT);road(b,[bottom,C,ray(C,mir*24,52)]);route(b,[bottom,C,ray(C,mir*24,50)],color);return;}
+  R(exits.map((a,i)=>[[bottom,[52,72],ray([52,72],a,52)],i===pick]));A([bottom,[52,72],ray([52,72],exits[pick],50)]);return;}
+ if(/^FORK_/.test(t)){R([[[bottom,C,ray(C,-mir*24,52)],false],[[bottom,C,ray(C,mir*24,52)],true]]);A([bottom,C,ray(C,mir*24,50)]);return;}
  if(/^BRANCH_/.test(t)||/^KEEP_/.test(m)){
   // BRANCH: leave the main road for a side road. KEEP: stay on the main road where it bends.
-  road(b,[bottom,[52,4]],/^KEEP_/.test(m)?FAINT:ROAD);road(b,[bottom,[52,76],ray([52,76],mir*42,52)]);route(b,[bottom,[52,76],ray([52,76],mir*42,50)],color);return;}
+  R([[[bottom,[52,4]],!/^KEEP_/.test(m)],[[bottom,[52,76],ray([52,76],mir*42,52)],true]]);A([bottom,[52,76],ray([52,76],mir*42,50)]);return;}
  if(/^LANE_/.test(m)){const s=m==='LANE_RIGHT'?1:-1;b.path([[52,110],[52,2]],RW*2.1,ROAD);for(let y=8;y<108;y+=18)b.line(52,y,52,y+9,2,'#80909d');
   route(b,[[52-s*13,108],[52-s*13,80],[52+s*13,46],[52+s*13,14]],color);}
 }
@@ -106,6 +153,8 @@ function at(cv,s,ox,oy){const P=v=>[ox+v[0]*s,oy+v[1]*s];return {art:typeof cv.a
 // turned to the chosen navigation colour. A view that cannot paint pixels (cv.art missing or false) gets the drawn arrows.
 const ICON={LEFT:'left',RIGHT:'right',HARD_LEFT:'left',HARD_RIGHT:'right',SHARP_LEFT:'left',SHARP_RIGHT:'right',SLIGHT_LEFT:'slight-left',SLIGHT_RIGHT:'slight-right',
  STRAIGHT_ON:'straight',UTURN_LEFT:'uturn-left',UTURN_RIGHT:'uturn-right',ROUNDABOUT:'roundabout',LANE_LEFT:'lane-left',LANE_RIGHT:'lane-right',ARRIVAL_LEFT:'arrival-left',ARRIVAL_RIGHT:'arrival-right'};
+// the arrow's middle line in each highway icon (tools/hud-art/nav, picture pixels), bottom to tip
+const HW_ARROW={"out-left":[[46.9,83.5],[48.0,77.5],[48.5,69.2],[49.1,61.3],[47.4,52.8],[42.3,47.1],[38.5,43.0],[34.8,38.8],[31.0,34.5],[26.7,30.8],[23.0,26.5],[18.2,23.2],[11,18]],"out-right":[[10.0,84.1],[9.4,78.1],[9.0,69.8],[9.0,61.8],[11.0,54.8],[15.2,48.8],[19.5,45.0],[23.1,40.7],[27.1,36.6],[31.0,32.5],[34.9,28.4],[38.3,23.6],[45,17]],"out-straight":[[12.0,85.1],[10.8,78.7],[10.4,70.8],[10.6,62.6],[10.2,55.1],[10.2,47.1],[11.1,38.4],[11.3,30.2],[11.6,22.0],[13,13]],"in-left":[[56.2,85.3],[56.9,79.2],[56.8,71.4],[54.6,63.2],[49.7,58.7],[45.5,55.0],[41.1,51.4],[37.2,47.4],[32.9,43.6],[28.5,40.0],[24.4,36.2],[21.2,31.2],[19.6,25.0],[21,13]],"in-right":[[25.2,81.9],[24.9,76.0],[25.2,67.8],[29.5,62.0],[33.6,58.1],[37.8,54.2],[42.0,50.5],[46.2,46.8],[50.2,42.8],[54.5,39.0],[58.4,34.8],[61.1,29.6],[61.5,22.3],[65,12]],"in-straight":[[34.8,87.1],[34.8,81.4],[34.5,74.0],[34.4,65.9],[34.1,57.4],[35.4,49.0],[35.5,41.6],[35.1,35.0],[34.6,26.0],[35.5,16.1],[40,8]]};
 const DEFAULT_BLUE=['#37c6ff','#29c5ff','#45b8ff'];
 function iconOf(state){
  const m=state&&state.maneuver,info=highwayInfo(state);
@@ -122,6 +171,8 @@ function icon(cv,state,color,x,y,w,h,small){
  const k=Math.min(w/sz.w,h/sz.h),iw=sz.w*k,ih=sz.h*k,ix=x+(w-iw)/2,iy=y+h-ih;
  const tint=set==='neon'||DEFAULT_BLUE.indexOf(String(color).toLowerCase())>=0?null:color;
  if(art(set+'/'+name,ix,iy,iw,ih,{tint})===false)return false;
+ // (1.6.32) the highway icons keep their roads; their arrow is drawn again over the picture's as the 3D arrow
+ if(set==='nav'&&!small&&HW_ARROW[name])route3d(box(cv,1),HW_ARROW[name].map(q=>[ix+q[0]*k,iy+q[1]*k]),color);
  if(name==='roundabout'&&!small&&state.exitNumber){const R=ROUND[set],cx=ix+iw*R[0],cy=iy+ih*R[1],r=iw*R[2];
   cv.arc(cx,cy,0,r,0,360,'#141a22');cv.text(String(state.exitNumber),cx,cy+r*0.62,r*1.7,WHITE,{align:'center',font:'num',literal:true});}
  return true;

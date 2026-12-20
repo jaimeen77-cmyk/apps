@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.32 (3D guidance: 3D roads at forks, 3D arrow on the highway icons)
+
+- The user: in the 3D (icon) guidance the forks, branches, three-way forks and keep-on-main-road pictures were flat beside the highway icons. Their roads are now drawn as the highway icons draw theirs: narrower far away, a dark edge with a light line inside it (lighter on the left), a dashed middle line and darker into the distance; the road not taken darker. Their arrow glows, with a lighter left half and a darker right half.
+- The highway exit and entry icons keep their roads; their arrow is drawn again over the picture's as the same 3D arrow (its path taken from each icon). The small next-step icons, the neon colour's icons, the drawn style and lane guidance are unchanged.
+- 3D 길안내: 두 갈래·세 갈래·옆길·큰길 따라 그림의 도로를 고속도로 그림처럼 입체로(위로 갈수록 좁게, 가장자리 밝은 선, 가운데 점선, 먼 쪽 어둡게), 화살표는 빛나는 입체 화살표로. 고속도로 진출·진입은 원래 도로 그림 위에 같은 입체 화살표.
+- `nav-draw.js` `roads3d()`, `route3d()`, `ribbon()`, `HW_ARROW`.
+
 ## HUD Redline 1.6.31 (Evening mode: Sunset to warm white)
 
 - The user: Evening mode has a fifth choice, **Sunset to warm white** (`eveningMode` `glow`), from the HUD mock-up: it changes the colours instead of adding some. Day as now; from 40 min before sunset the coloured parts of the HUD and the cluster turn orange (no red, so warnings stay apart; white a little cream); at night (30 min after sunset) a pale warm white, over 10 minutes. The brightness stays; black, the red zone and red warnings stay. Orange is in full from the sunset step on (half way from blue to orange is grey).
