@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.33 (Glow guidance: roads drawn as roads, highway entries the right way round)
+
+- Fix: in the Glow style a highway entry pointed the wrong way (entry left joined on the right and the other way round).
+- The user: the roads not taken (forks, three-way forks, side branches) are drawn as roads, from the bottom: a dark surface, light edge lines and a dashed middle, the glowing arrow over them. The highway exits and entries show the highway as a wide road with its two lanes; the exit leaves from the near lane, the entry joins it.
+- Keep-on-main-road shows its main road (as the side branch); the sharp turn is a rounder hook.
+- 글로우 길안내: 고속도로 진입 방향 바로잡음, 안 가는 길을 차도(가장자리 선·가운데 점선)로, 고속도로는 2차로 큰 길로, 큰길 따라에 큰길 표시, 급회전은 둥근 갈고리 모양.
+- `nav-glow.js` `road()`, `SHAPES`, `shapeOf()`; test `glow-branches.test.js`.
+
 ## HUD Redline 1.6.32 (3D guidance: 3D roads at forks, 3D arrow on the highway icons)
 
 - The user: in the 3D (icon) guidance the forks, branches, three-way forks and keep-on-main-road pictures were flat beside the highway icons. Their roads are now drawn as the highway icons draw theirs: narrower far away, a dark edge with a light line inside it (lighter on the left), a dashed middle line and darker into the distance; the road not taken darker. Their arrow glows, with a lighter left half and a darker right half.
