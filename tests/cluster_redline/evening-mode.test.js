@@ -18,7 +18,7 @@ const kst = (s) => Date.parse(s + '+09:00'), hm = (ms) => new Date(ms + 9 * 3600
   assert(L('16:42') > 0 && L('16:42') < 0.5, 'into sunset over 10 min'); assert(L('17:52') > 0.5 && L('17:52') < 1, 'into the night over 10 min');
   assert.strictEqual(L('18:00'), 1); assert.strictEqual(L('23:30'), 1); assert.strictEqual(L('03:00'), 1); assert.strictEqual(L('08:00'), 0); }
 // the setting: off unless one of the three
-assert.strictEqual(settings({}).eveningMode, 'off'); ['b', 'rb', 'gb'].forEach((m) => assert.strictEqual(settings({ eveningMode: m }).eveningMode, m)); assert.strictEqual(settings({ eveningMode: 'x' }).eveningMode, 'off');
+assert.strictEqual(settings({}).eveningMode, 'off'); ['b', 'rb', 'gb', 'glow'].forEach((m) => assert.strictEqual(settings({ eveningMode: m }).eveningMode, m)); assert.strictEqual(settings({ eveningMode: 'x' }).eveningMode, 'off');
 // once a minute; off / day: nothing
 E.reset();
 assert.strictEqual(E.update(kst('2026-12-20T22:00:00'), 'off').add, null);
@@ -39,6 +39,23 @@ assert.strictEqual(E.update(kst('2026-12-20T22:00:00'), 'off').add, null);
   assert.deepStrictEqual([...t.slice(12, 16)], [230, 30, 20, 255], 'red kept');
   assert.deepStrictEqual([...t.slice(16, 20)], [180, 120, 192, 128], 'grey: alpha kept');
   assert.strictEqual(E.tint(px, null), px); assert.strictEqual(E.tint(px, [0, 0, 0]), px); }
+// (1.6.31) Sunset -> warm white ('glow'): the colour changes; orange from the sunset step, warm white at night
+{ E.reset();
+  const day = E.update(kst('2026-12-20T12:00:00'), 'glow'); assert.strictEqual(day.add, null, 'day: nothing');
+  const dusk = E.update(kst('2026-12-20T17:00:00'), 'glow').add; assert.deepStrictEqual(dusk, { mode: 'glow', k: 1, w: 0 }, 'sunset: orange in full');
+  const night = E.update(kst('2026-12-20T22:00:00'), 'glow').add; assert.deepStrictEqual(night, { mode: 'glow', k: 1, w: 1 }, 'night: warm white');
+  const between = E.update(kst('2026-12-20T17:52:00'), 'glow').add; assert(between.k === 1 && between.w > 0 && between.w < 1, 'orange to warm white over 10 min');
+  const px = Buffer.from([0, 80, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 230, 30, 20, 255, 60, 200, 255, 255]);
+  const o = E.tint(px, dusk), w = E.tint(px, night), hue = (b, i) => { const r = b[i], g = b[i + 1], bl = b[i + 2]; return r >= g && g >= bl; };
+  assert.deepStrictEqual([...px.slice(0, 4)], [0, 80, 255, 255], 'the source untouched');
+  assert(hue(o, 0) && o[0] === 255 && o[2] < 40, 'blue turns orange, as bright: ' + [...o.slice(0, 3)]);
+  assert.deepStrictEqual([...o.slice(4, 8)], [255, 230, 204, 255], 'white a little cream');
+  assert.deepStrictEqual([...o.slice(8, 12)], [0, 0, 0, 0], 'black / see-through kept');
+  assert.deepStrictEqual([...o.slice(12, 16)], [230, 30, 20, 255], 'red kept');
+  assert(hue(w, 0) && w[0] === 255 && w[2] > 150 && w[1] > 200, 'blue turns a pale warm white: ' + [...w.slice(0, 3)]);
+  assert(hue(o, 16) && hue(w, 16), 'cyan too');
+  assert.strictEqual(Buffer.compare(E.tint(px, dusk), o), 0, 'the same again (kept colours)');
+  E.reset(); }
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), EV = require(js + '/evening');
   const P = require(js + '/policy'), HUD = require(js + '/hud-compose'), CLUSTER = require(js + '/draw'), { Controller } = require(js + '/controller'), MD = require(js + '/music-draw');
@@ -69,14 +86,14 @@ if (process.argv[2]) {
   { const MO = require(js + '/music-overlay'), got = []; const cl = { image: () => 1, pixels: (r, x, px) => got.push(px), set() {}, drop() {} }, o = new MO.MusicOverlay(cl), conf = Object.assign(P.settings({ hudMusic: 'on' })), v = MD.sample();
     o.tick(v, conf, null, 0); EV.update(kst('2026-12-20T22:00:00'), 'gb'); o.tick(v, conf, null, 1); o.tick(v, conf, null, 2);
     assert.strictEqual(got.length, 2, 'sent again once at the new level'); assert.notStrictEqual(Buffer.compare(got[0], got[1]), 0, 'with the colour'); EV.reset(); }
-  // the screen: Basic settings -> Evening mode, the four choices, read back
+  // the screen: Basic settings -> Evening mode, the five choices, read back
   const { Canvas } = require(js + '/kit/canvas'), { SettingsPage } = require(js + '/settings-ui'), D = require(js + '/display-config');
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
   const tap = (id) => { const tg = p.draw(new Canvas(1600, 520), '', {}).targets.find((x) => x.id === id); assert(tg, id); tg.run(); };
   p.selectTab(0); const at = p.keys().indexOf('evening'); assert(at === p.keys().indexOf('hudAlerts') + 1, 'under Alerts');
   p.activate(at); assert.strictEqual(p.open, 'evening');
-  ['b', 'rb', 'gb', 'off'].forEach((m) => { tap('evening-' + m); assert.strictEqual(v.eveningMode, m); assert.strictEqual(p.configNow().eveningMode, m); });
+  ['b', 'rb', 'gb', 'glow', 'off'].forEach((m) => { tap('evening-' + m); assert.strictEqual(v.eveningMode, m); assert.strictEqual(p.configNow().eveningMode, m); });
   { const tg = p.draw(new Canvas(1600, 520), '', {}).targets; tg.forEach((a) => assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, a.id)); }
   { const cv = new Canvas(1600, 520); p.draw(cv, '', {}); const px = (x, y) => { const i = (y * 1600 + x) * 4; return [cv.d[i], cv.d[i + 1], cv.d[i + 2]]; };
     const lit = (x0, y0, w, h) => { let n = 0, r = 0; for (let y = y0; y < y0 + h; y += 2) for (let x = x0; x < x0 + w; x += 2) { const q = px(x, y); if (q[0] + q[1] + q[2] > 120) { n++; r += q[0]; } } return { n, r: n ? r / n : 0 }; };
