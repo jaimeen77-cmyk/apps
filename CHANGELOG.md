@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.34 (drawn guidance: sharp turns, roundabouts, U-turns, arrivals)
+
+- The user's review of the drawn arrow style:
+  - Sharp turns go up and then back down to the side, no longer the same as a plain turn.
+  - Roundabouts: a wider ring on a narrower road, the exit number in its middle clear of the arrow, the exits not taken shorter.
+  - U-turns are narrower, so the right U-turn's head stays clear of the distance.
+  - Arrivals show the road with the arrow up it and the flag on the destination's side (on the left it flies to the left).
+- '그린 화살표' 방식: 급회전은 뒤로 꺾어 들어가는 모양, 회전교차로는 큰 원과 가운데 번호, 유턴은 폭을 줄여 거리 글자와 떨어지게, 도착은 도로와 목적지 쪽 깃발.
+- `nav-draw.js` `arrow()`, `roadDiagram()`; test `nav-icons-art.test.js`.
+
 ## HUD Redline 1.6.33 (Glow guidance: roads drawn as roads, highway entries the right way round)
 
 - Fix: in the Glow style a highway entry pointed the wrong way (entry left joined on the right and the other way round).
