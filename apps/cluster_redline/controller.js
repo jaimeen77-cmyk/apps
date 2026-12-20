@@ -9,6 +9,8 @@ const FB = require('./flipbook'), { Flipbook } = FB, { PictureLayer } = require(
 // resource/attachment failure. Malformed frames, unsupported targets, native
 // slot refusals and guard decisions must not become retry loops.
 const RETRY_MS = [2000, 5000, 10000];
+// (1.6.29) Evening mode: the colour added to the frame's bright parts as they are sent (evening.js)
+let EVENING = null; try { EVENING = require('./evening'); } catch (e) {}
 function transientFailure(op, reason) {
     return ((op === 'frame' || op === 'set') && reason === 'no such layer') ||
         (op === 'layer' && (reason === 'too many layers' || reason === "the service's pixel memory is full")) ||
@@ -25,7 +27,7 @@ class Controller {
     constructor(client, painter, hudPainter, options) {
         options = options || {};
         this.client = client; this.painter = painter; this.hudPainter = hudPainter; this.policy = new Policy();
-        this.ref = 0; this.previous = null; this.layerState = 'hidden'; this.refused = false;
+        this.ref = 0; this.previous = null; this.evKey = ''; this.sentTint = ''; this.layerState = 'hidden'; this.refused = false;
         this.profile = null; this.layerRate = null;
         this.gear = '--'; this.gearMode = null; this.telemetry = new Telemetry(); this.layerScale = null;
         this.upload = options.upload || new UploadPacer(); this.ownsUpload = !options.upload; this.liveLayout = !!options.liveLayout;
@@ -195,7 +197,8 @@ class Controller {
         // Do not repaint a whole canvas 60 times/s when no source value changed.
         // Keep freshness/mode checks above this cache so stale signals still hide.
         const paintKey = painter.key ? painter.key(d) : [d.rpm,d.shift,d.flash,d.gear,d.torqueNm,d.powerPS,d.torquePeak,d.powerPeak,JSON.stringify([cfg,d.renderRpm,d.aux,hud?d.navigation:null])].join('|');
-        if (this.previous && this.paintKey === paintKey && (!navContend || this.navContend)) return Object.assign(d, { requested: true, layerState: this.layerState });
+        const ev = EVENING ? EVENING.current() : null, evKey = ev ? ev.key : '';
+        if (this.previous && this.paintKey === paintKey && this.evKey === evKey && (!navContend || this.navContend)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if (this.previous && this.client.canPaint && !this.client.canPaint(this.ref)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if (this.previous && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if (!this.previous && !this.ownsUpload && !this.upload.ready(now)) return Object.assign(d, { requested: true, layerState: this.layerState });
@@ -211,10 +214,13 @@ class Controller {
         const regions = this.renderCache && Array.isArray(this.renderCache.regions) && canvas === this.renderCache.surface && this.sentFrom === canvas ? this.renderCache.regions : null;
         if (regions) this.pending = (this.pending || []).concat(regions); else this.pending = null;
         const pixels=ArrayBuffer.isView(source)?Buffer.from(source.buffer,source.byteOffset,source.byteLength):Buffer.from(source);
+        // (1.6.29) Evening mode: what is sent gets the colour (the compare stays on the frame as drawn); a new level, or a
+        // picture left as it is (the cluster's Music cover), sends the whole frame once again
+        const add = ev && ev.add && !canvas.noTint ? ev.add : null, tintKey = add ? evKey : '', retint = !!this.previous && this.sentTint !== tintKey && painter.W && painter.H && pixels.length === painter.W * painter.H * 4;
         if (!this.previous) {
             this.upload.allow(pixels.length, now, true, this);
             if (!this.ownsUpload) this.upload.waitUntil = now + Math.max(250, Math.ceil(pixels.length / this.upload.rate * 1000));
-            this.client.pixels(this.ref, null, pixels);
+            this.client.pixels(this.ref, null, add ? EVENING.tint(pixels, add) : pixels);
             // The production client waits if pixels are still queued behind
             // socket backpressure. Simple synchronous test/legacy clients can
             // keep the original frame -> visible calls.
@@ -223,9 +229,9 @@ class Controller {
             rp('send');
         } else {
             const within = this.pending && this.previous.length === pixels.length ? this.pending : null;
-            const delta = within && !within.length ? { rects: [], pixels: Buffer.alloc(0) } : painter.difference(this.previous, pixels, within || undefined); rp('compare');
+            const delta = retint ? { rects: [{ x: 0, y: 0, w: painter.W, h: painter.H }], pixels } : within && !within.length ? { rects: [], pixels: Buffer.alloc(0) } : painter.difference(this.previous, pixels, within || undefined); rp('compare');
             if (delta.rects.length && !this.upload.allow(delta.pixels.length, now, false, this)) return Object.assign(d, { requested: true, layerState: this.layerState });
-            if (delta.rects.length) this.client.pixels(this.ref, delta.rects, delta.pixels);
+            if (delta.rects.length) this.client.pixels(this.ref, delta.rects, add ? EVENING.tint(delta.pixels, add) : delta.pixels);
             rp('send');
         }
         // Retained canvases are mutable. Keep one stable sent-frame snapshot,
@@ -236,6 +242,7 @@ class Controller {
         else pixels.copy(this.previous);
         rp('copy');
         this.sentFrom = canvas;
+        this.sentTint = tintKey; this.evKey = evKey;
         this.pending = regions ? [] : null;
         try { if (pt) require('./work-meter').add('paint', pt); } catch (e) {}
         d.rendering=this.renderCache?this.renderCache.stats():null;

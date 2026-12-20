@@ -1,4 +1,4 @@
-# HUD Redline 1.6.28 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.29 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -98,7 +98,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 1. [Install](#1-install)
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
-4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), vehicle preset, position / size, QR log collection
+4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): drive-mode display, design, BC mode, 0-100, hide Waze, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): drive-mode display, design and animation, BC mode, yield to navigation
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.22**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.28** at the top right means it is done.
+4. Open the app: **v1.6.29** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -180,6 +180,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
 | HUD lamps | opens a screen | lane lines, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
 | Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
+| Evening mode | Off / B / RB / GB | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours. [4-7](#4-7-evening-mode) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -626,6 +627,29 @@ On the page:
 - **All at once**: everything in one tar.gz.
 
 The bottom **Weather recognition** and **Park distance** lines show what the helper receives now.
+
+### 4-7. Evening mode
+
+Since 1.6.29. Basic → **Evening mode**.
+
+![Evening mode](../screenshots/cluster_redline/manual/t0-evening-en.jpg)
+
+| Row | Choices | What it does |
+|---|---|---|
+| Evening mode | **Off** (default) / B · Blue hour / RB · Purple dusk / GB · Cyan neon | After sunset, colour is added to the bright parts of the HUD and the cluster: blue (B), red and blue (RB) or green and blue (GB). |
+
+| When | From | Added |
+|---|---|---|
+| Day | until 40 min before sunset | nothing (as now) |
+| Sunset | 40 min before to 30 min after sunset | half the night's |
+| Night | 30 min after sunset to sunrise | B: blue +60 %; RB: red +50 %, blue +60 %; GB: green +50 %, blue +60 % |
+
+- Each pixel gets colour **in proportion to its own brightness**, so black (see-through on the HUD) stays black and the colours keep their differences (the RPM steps...). Nothing is made darker: the car's light sensor dims the whole HUD at night.
+- **Red is left as it is**: the red zone, red warnings and the shift light's red.
+- Changed: the HUD's and the cluster's layout (design), the navigation arrows, the HUD music line, the greetings. The cluster Music layout's album cover and the alert badges stay as they are.
+- The sun's times come from the date and the car's position, only when the helper already sends it (nothing is read for this); else Seoul's, a few minutes apart across Korea.
+- Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
+- The preview at the bottom shows **the HUD and cluster designs in use** at day, sunset and night; with Off, as RB.
 
 ---
 

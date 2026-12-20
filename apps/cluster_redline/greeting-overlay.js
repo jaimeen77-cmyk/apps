@@ -54,8 +54,8 @@ class GreetingOverlay{
   // the summary's taller picture: a layer of its own size (the short one dropped meanwhile, made again when needed)
   if(this.ref&&this.tall!==tall)this.close();
   if(!this.ref){const h=tall?p.th:p.h,y=tall?p.ty:p.y;this.ref=this.client.image(Object.assign({target:p.target,klass:p.klass,z:p.z,x:p.x,y,w:p.w,h,iw:p.w,ih:h,visible:false},p.contend?{exclusive:true,contend:false}:{}));if(!this.ref)return false;this.tall=tall;}
-  const key=(value.bye?'bye:':'')+(value.name||'')+(tall?':'+JSON.stringify(value.trip):'');
-  if(this.key!==key){const cv=p.draw(value.name,!!value.bye,value.trip||null);this.client.pixels(this.ref,null,Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength));this.key=key;}
+  const EV=require('./evening'),ev=EV.current(),key=(value.bye?'bye:':'')+(value.name||'')+(tall?':'+JSON.stringify(value.trip):'')+'|'+ev.key;   // (1.6.29) Evening mode's colour
+  if(this.key!==key){const cv=p.draw(value.name,!!value.bye,value.trip||null),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
   if(!this.visible){this.client.set(this.ref,p.contend?{visible:true,contend:true}:{visible:true});this.visible=true;}
   return true;
  }
