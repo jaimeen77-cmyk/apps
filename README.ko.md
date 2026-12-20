@@ -61,7 +61,7 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 
 <img src="apps/szs_blindspot/screenshots/left-ko.png" width="640" alt="사각지대 카메라">
 
-D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 계기판 지도 자리에** 보여 줍니다. 360° 카메라(위에서 보기)와 계기판 가운데 지도가 필요합니다. 보조 기능일 뿐이니 거울과 어깨 너머를 꼭 보세요. 원본: SzymonStach19/szs-blindspot(G05에서 확인).
+D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 계기판 지도 자리에** 보여 줍니다. 360° 카메라(위에서 보기)와 계기판 가운데 지도가 필요합니다. 보조 기능일 뿐이니 거울과 어깨 너머를 꼭 보세요. 원본: SzymonStach19/szs-blindspot(G05·G20에서 확인).
 → **[설명서](apps/szs_blindspot/README.ko.md)**
 
 ### 시트 Easy Access 0.18.0 · iDrive 7·8 · 한국어 · Comfort 필요
