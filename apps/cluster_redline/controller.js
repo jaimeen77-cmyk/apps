@@ -11,6 +11,7 @@ const FB = require('./flipbook'), { Flipbook } = FB, { PictureLayer } = require(
 const RETRY_MS = [2000, 5000, 10000];
 // (1.6.29) Evening mode: the colour added to the frame's bright parts as they are sent (evening.js)
 let EVENING = null; try { EVENING = require('./evening'); } catch (e) {}
+let SWEEP = null; try { SWEEP = require('./sweep'); } catch (e) {}   // (1.6.30) the start-up sweep
 function transientFailure(op, reason) {
     return ((op === 'frame' || op === 'set') && reason === 'no such layer') ||
         (op === 'layer' && (reason === 'too many layers' || reason === "the service's pixel memory is full")) ||
@@ -154,6 +155,12 @@ class Controller {
         const navContend = hud && cfg.hudNavigationEnabled && !!(d.navigation && d.navigation.visible);
         if (hud && !navContend) this.yieldGuidance();
         d.placement = rect;
+        // (1.6.30, the user) the start-up sweep (sweep.js): the drawn rpm runs to the gauge's top and back, once a start, once
+        // this face is on the display; the shift light stays off meanwhile
+        if (SWEEP && !this.preview && d.renderRpm && typeof d.rpm === 'number') {
+            const sw = SWEEP.value(this, now, this.layerState === 'shown', (d.config && d.config.maxRpm) || 7000, d.rpm);
+            if (sw !== null) { d.rpm = sw; d.shift = false; }
+        }
         d.flash = d.shift && Math.floor(now / 250) % 2 === 0;
         if (this.ref && this.placementKey !== placementKey) {
             if (this.liveLayout) this.client.set(this.ref, { x: rect.x, y: rect.y, w: rect.w, h: rect.h });

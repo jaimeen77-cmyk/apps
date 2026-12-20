@@ -7,6 +7,7 @@ const D=require('./display-config'),{navAllowed,rpmOutput}=D;
 const { tr } = require('./strings');
 const { UploadPacer } = require('./upload');
 const presence = require('./preview-presence');
+const SWEEP = require('./sweep');
 // One socket and one upload allowance, with independently released outputs.
 class OutputClient extends EventEmitter {
     constructor(client) {
@@ -88,6 +89,7 @@ class Outputs {
             this.hide(); this.policy.reset(); this.telemetry.clear();
         }
         this.profile = cfg.engineProfile;
+        SWEEP.engine(this.policy.rpm, now);   // (1.6.30) an engine start arms the start-up sweep (sweep.js)
         const states = {}, order = this.order++ % 2 ? ['hud','cluster'] : ['cluster','hud'];
         // Settings layout editor: draw the part being moved even when it is hidden, unused
         // in the current drive mode or has no live data (sample guidance / lit alert).

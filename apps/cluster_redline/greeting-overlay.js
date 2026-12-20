@@ -5,7 +5,8 @@
 // words do not sit on the gauges. Drawn once per greeting; hidden, kept for the next one.
 const W=440,H=64,X=(800-W)/2,Y=140;
 // bye: the goodbye when the engine is switched off (1.3.29)
-function text(name,bye){const {tr,language}=require('./strings'),ko=language()==='ko',w=tr(bye?'Goodbye':'Hello');
+// (1.6.30) se: the day's holiday or season (season.js): on a holiday the hello's own words
+function text(name,bye,se){const {tr,language}=require('./strings'),ko=language()==='ko',w=tr(bye?'Goodbye':se&&se.hello||'Hello');
  return name?(ko?name+'님 '+w:w+', '+name):w;}
 // (1.6.9, the user) the goodbye with the drive's summary (trip-meter.js): the driving time, the distance, the average and
 // the top speed under the words, on a taller picture drawn only then and dropped once the goodbye is gone
@@ -16,14 +17,16 @@ function summary(cv,trip,x0,w,y0,k){const {tr}=require('./strings'),q=w/4;
   const cx=x0+q*i+q/2;cv.text(lab,cx,y0,16*k,'#8fa3bb',{literal:true,align:'center'});
   const vw=cv.textWidth(val,30*k,{literal:true,font:'bold'}),uw=unit?cv.textWidth(unit,15*k,{literal:true})+4*k:0,x=cx-(vw+uw)/2;
   cv.text(val,x,y0+32*k,30*k,'#ffffff',{literal:true,font:'bold'});if(unit)cv.text(unit,x+vw+4*k,y0+32*k,15*k,'#c1cddd',{literal:true});});}
-function draw(name,bye,trip){
+// (1.6.30) the day's pictures at both ends of the words (season.js), the words between them
+function deco(cv,se,w,cy,s){if(!se)return 24;const S=require('./season');S.decorate(cv,se.kind,s*0.6,cy,s,false);S.decorate(cv,se.kind,w-s*0.6,cy,s,true);return 24+s*2.4;}
+function draw(name,bye,trip,se){
  const {Canvas}=require('./kit/canvas');require('./crisp-text');
- if(trip){const cv=new Canvas(W,TH);cv.clear([0,0,0,0]);const t=text(name,bye);let size=36;
-  while(size>18&&cv.textWidth(t,size,{font:'bold',literal:true})>W-24)size--;
+ if(trip){const cv=new Canvas(W,TH);cv.clear([0,0,0,0]);const t=text(name,bye,se),room=W-deco(cv,se,W,H/2-2,40);let size=36;
+  while(size>18&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
   cv.text(t,W/2,H/2+size*0.36,size,'#f4f7fb',{font:'bold',align:'center',literal:true});cv.fillRect(W/2-60,H-6,120,3,'#37c6ff');
   summary(cv,trip,0,W,H+26,1);return cv;}
- const cv=new Canvas(W,H);cv.clear([0,0,0,0]);const t=text(name,bye);let size=36;
- while(size>18&&cv.textWidth(t,size,{font:'bold',literal:true})>W-24)size--;
+ const cv=new Canvas(W,H);cv.clear([0,0,0,0]);const t=text(name,bye,se),room=W-deco(cv,se,W,H/2-2,40);let size=36;
+ while(size>18&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
  cv.text(t,W/2,H/2+size*0.36,size,'#f4f7fb',{font:'bold',align:'center',literal:true});
  cv.fillRect(W/2-60,H-6,120,3,'#37c6ff');
  return cv;
@@ -33,14 +36,14 @@ function draw(name,bye,trip){
 // The centre is the stock map's slot: a layer there is seen only while it asks for the slot (contend), as the face
 // does (1.3.33: without it the greeting stayed under the stock map). Asked only while shown, handed back on hiding.
 const CW=600,CH=120,CX=(1088-CW)/2,CY=(480-CH)/2;
-function drawCluster(name,bye,trip){
+function drawCluster(name,bye,trip,se){
  const {Canvas}=require('./kit/canvas');require('./crisp-text');
- if(trip){const cv=new Canvas(CW,TCH);cv.clear([0,0,0,0]);cv.roundRect(0,0,CW,TCH,18,[8,12,18,235]);const t=text(name,bye);let size=46;
-  while(size>22&&cv.textWidth(t,size,{font:'bold',literal:true})>CW-48)size--;
+ if(trip){const cv=new Canvas(CW,TCH);cv.clear([0,0,0,0]);cv.roundRect(0,0,CW,TCH,18,[8,12,18,235]);const t=text(name,bye,se),room=CW-24-deco(cv,se,CW,50,60);let size=46;
+  while(size>22&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
   cv.text(t,CW/2,62,size,'#f4f7fb',{font:'bold',align:'center',literal:true});cv.fillRect(CW/2-80,80,160,4,'#37c6ff');
   summary(cv,trip,0,CW,118,1.25);return cv;}
- const cv=new Canvas(CW,CH);cv.clear([0,0,0,0]);cv.roundRect(0,0,CW,CH,18,[8,12,18,235]);const t=text(name,bye);let size=48;
- while(size>22&&cv.textWidth(t,size,{font:'bold',literal:true})>CW-48)size--;
+ const cv=new Canvas(CW,CH);cv.clear([0,0,0,0]);cv.roundRect(0,0,CW,CH,18,[8,12,18,235]);const t=text(name,bye,se),room=CW-24-deco(cv,se,CW,CH/2-4,64);let size=48;
+ while(size>22&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
  cv.text(t,CW/2,CH/2+size*0.36-4,size,'#f4f7fb',{font:'bold',align:'center',literal:true});
  cv.fillRect(CW/2-80,CH-16,160,4,'#37c6ff');
  return cv;
@@ -54,8 +57,8 @@ class GreetingOverlay{
   // the summary's taller picture: a layer of its own size (the short one dropped meanwhile, made again when needed)
   if(this.ref&&this.tall!==tall)this.close();
   if(!this.ref){const h=tall?p.th:p.h,y=tall?p.ty:p.y;this.ref=this.client.image(Object.assign({target:p.target,klass:p.klass,z:p.z,x:p.x,y,w:p.w,h,iw:p.w,ih:h,visible:false},p.contend?{exclusive:true,contend:false}:{}));if(!this.ref)return false;this.tall=tall;}
-  const EV=require('./evening'),ev=EV.current(),key=(value.bye?'bye:':'')+(value.name||'')+(tall?':'+JSON.stringify(value.trip):'')+'|'+ev.key;   // (1.6.29) Evening mode's colour
-  if(this.key!==key){const cv=p.draw(value.name,!!value.bye,value.trip||null),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
+  const EV=require('./evening'),ev=EV.current(),se=require('./season').at(Date.now()),key=(value.bye?'bye:':'')+(value.name||'')+(tall?':'+JSON.stringify(value.trip):'')+'|'+ev.key+'|'+(se?se.kind:'');   // (1.6.30) the day's pictures   // (1.6.29) Evening mode's colour
+  if(this.key!==key){const cv=p.draw(value.name,!!value.bye,value.trip||null,se),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
   if(!this.visible){this.client.set(this.ref,p.contend?{visible:true,contend:true}:{visible:true});this.visible=true;}
   return true;
  }
