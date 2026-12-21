@@ -8,15 +8,20 @@
 //     and what is shown (traffic signs, speed limits, the instrument cluster, the head-up display); none of the map's
 //     drawing, the media, the speech or the phone book;
 //   - what: every field (its notifier) and event of those, subscribed only (nothing is sent to the car); a service on one
-//     instance (redline-someip's lines carry none): the one its description names first;
+//     instance (redline-someip's lines carry none): the one its description names first, or (0.14.24) the one the car offers;
 //   - not: a member named for the car's position, the destination, an address or a contact (privacy), never subscribed;
 //   - written: each value when it changes (raw hex, the text found in it), one JSON line; a member changing more than
 //     BUSY times a minute at most every BUSY_MS; the first line lists what was subscribed and what was not.
 // The phone's own streams to the head unit are encrypted: only what the head unit passes on over SOME/IP can be seen.
+// 0.14.24 (app 1.6.36, the user's nav-capture.log 2026-12-21: with Android Auto guiding, only 6 of the 48 offered on
+// instance 1, CarPlay / Android Auto / Guidance / Routing not; the car's Positioning comes on 128): a second redline-someip
+// asks each service on any instance (its availability lines only, as probe.js's discover); a service not offered where it
+// is subscribed and offered on another instance is subscribed there (all such moves together, MOVE_MS after the last one
+// found), each move a line ('instance', '0xfb1a 1 -> 128') and each instance found one ('found 0xfb1a/128').
 // At most 4 MB: nav-capture.log up to 2 MB, then it becomes nav-capture.log.1.
 const fs = require('fs'), path = require('path'), P = require('./probe'), X = require('./explore');
 const NAME = 'nav-capture.log', PART = 2 * 1024 * 1024, ASK_MS = 5000, LONG = 2048, BUSY = 30, BUSY_MS = 10000, QUEUE = 2000;
-const MAX_IFACES = 48, MAX_SPECS = 240;
+const MAX_IFACES = 48, MAX_SPECS = 240, ANY = 65535, MOVE_MS = 3000;
 // the interfaces, in the order they are taken (the phone projection first, the limits come at the end of the list)
 const GROUPS = [
     ['phone', /carplay|androidauto|\.aap\.|\.a4a\.|projectedmode|projection|smartphone|carlife|mirrorlink/i],
@@ -54,11 +59,17 @@ function pick(catalog, root) {
 
 class NavCapture {
     constructor(catalog, root) { this.catalog = catalog || process.env.REDLINE_CATALOG || '/etc/oap/someip/someip-interfaces.json'; this.root = root; this.reset(); }
-    reset() { this.on = false; this.dir = null; this.askedAt = 0; this.list = []; this.missing = []; this.values = {}; this.busy = {}; this.queue = []; this.lines = 0; this.error = null; this.child = 'off'; this.ifaces = []; this.mark = null; this.ver = null; this.src = undefined; }
+    reset() { this.picked = []; this.offers = {}; this.moved = 0; this.moves = 0; this.on = false; this.dir = null; this.askedAt = 0; this.list = []; this.missing = []; this.values = {}; this.busy = {}; this.queue = []; this.lines = 0; this.error = null; this.child = 'off'; this.ifaces = []; this.mark = null; this.ver = null; this.src = undefined; }
     /** The redline-someip specs (after the app first asks). */
     start() {
-        const f = pick(this.catalog, this.root), out = [], missing = [], used = [];
-        f.list.forEach((x) => {
+        const f = pick(this.catalog, this.root);
+        this.picked = f.list; this.found = { catalog: f.catalog, total: f.total };
+        return this.build();
+    }
+    /** The specs for the instances chosen now. */
+    build() {
+        const out = [], missing = [], used = [];
+        this.picked.forEach((x) => {
             if (used.length >= MAX_IFACES) { missing.push(x.name + ': over ' + MAX_IFACES + ' interfaces'); return; }
             if (x.major === null) { missing.push(x.name + ': no version'); return; }
             let n = 0;
@@ -73,8 +84,34 @@ class NavCapture {
             });
             if (n) used.push(x.group + ' ' + x.name + ' ' + hex4(x.sid) + '/' + x.inst + ' v' + x.major + ' (' + n + ')');
         });
-        this.list = out; this.missing = missing; this.ifaces = used; this.found = { catalog: f.catalog, total: f.total };
+        this.list = out; this.missing = missing; this.ifaces = used;
         return out.map((s) => s.spec);
+    }
+    /** 0.14.24: the second redline-someip's specs: each subscribed service on any instance (its first member). */
+    anySpecs() { const by = {}; this.list.forEach((s) => { if (!by[s.sid]) by[s.sid] = s.spec.replace(/^(0x[0-9a-f]+):\d+:/, '$1:' + ANY + ':'); }); return Object.keys(by).map((k) => by[k]); }
+    /** A line of the any-instance one ('av <sid> <inst> <0|1>'): the instances offered; a move is due when a service is not offered where subscribed but is elsewhere. */
+    discover(l, now) {
+        const p = String(l).split(' '); if (p[0] !== 'av' || p.length < 4) return;
+        const inst = Number(p[2]); if (!(inst > 0 && inst < ANY)) return;
+        const key = p[1] + '/' + inst, on = p[3] === '1'; if (this.offers[key] === on) return;
+        this.offers[key] = on; this.add({ t: now, src: 'car', k: 'found ' + key, v: on });
+        const x = this.picked.find((y) => hex4(y.sid) === p[1]);
+        if (on && x && x.inst !== inst && this.offers[p[1] + '/' + x.inst] !== true) this.moved = now;
+    }
+    due(now) { return !!this.moved && now - this.moved >= MOVE_MS; }
+    /** The moves due: each service not offered where it is subscribed goes to its lowest instance offered. Returns the new specs, or null when none moved. */
+    move(now) {
+        this.moved = 0; let n = 0;
+        this.picked.forEach((x) => {
+            const h = hex4(x.sid); if (this.offers[h + '/' + x.inst] === true) return;
+            const there = Object.keys(this.offers).filter((k) => this.offers[k] === true && k.split('/')[0] === h).map((k) => Number(k.split('/')[1])).sort((a, b) => a - b);
+            if (!there.length || there[0] === x.inst) return;
+            this.add({ t: now, src: 'log', k: 'instance', v: h + ' ' + x.inst + ' -> ' + there[0] }); x.inst = there[0]; n++;
+        });
+        if (!n) return null;
+        this.moves += n; const specs = this.build();
+        this.add({ t: now, src: 'log', k: 'subscribed again', v: this.ifaces });
+        return specs;
     }
     /** The app's command: {navCapture: {ver, mark, src}} (mark: the app's "Save a miss"; src: the app's guidance source; a line when either changes) with dir its (checked) data folder. Returns true when the capture starts. */
     ask(c, dir, now) {
@@ -93,7 +130,7 @@ class NavCapture {
         const p = String(l).split(' ');
         if (p[0] === 'ok') { this.child = 'registered'; return; }
         if (p[0] === 'error') { this.child = 'error'; this.add({ t: now, src: 'log', k: 'error', v: String(l).slice(6, 120) }); return; }
-        if (p[0] === 'av' && p.length >= 4) { this.add({ t: now, src: 'car', k: 'offered ' + p[1] + '/' + p[2], v: p[3] === '1' }); return; }
+        if (p[0] === 'av' && p.length >= 4) { this.offers[p[1] + '/' + p[2]] = p[3] === '1'; this.add({ t: now, src: 'car', k: 'offered ' + p[1] + '/' + p[2], v: p[3] === '1' }); return; }
         if (p[0] !== 'ev' || p.length < 4) return;
         const s = this.list.find((x) => hex4(x.sid) === p[1] && hex4(x.event) === p[2]); if (!s) return;
         const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, LONG * 2).toLowerCase() : '';
@@ -126,7 +163,7 @@ class NavCapture {
     }
     status() {
         return { on: this.on, child: this.child, lines: this.lines, error: this.error, ifaces: this.ifaces.length, specs: this.list.length,
-            changed: Object.keys(this.values).length, busy: Object.keys(this.busy).length };
+            changed: Object.keys(this.values).length, busy: Object.keys(this.busy).length, moved: this.moves };
     }
 }
-module.exports = { NavCapture, pick, groupOf, NAME, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS };
+module.exports = { NavCapture, pick, groupOf, NAME, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS, ANY, MOVE_MS };

@@ -47,6 +47,25 @@ assert(c.wanted(2400 + 5000) && !c.wanted(2400 + 5001));
 // never through a link
 fs.unlinkSync(path.join(data, 'nav-capture.log')); fs.symlinkSync('/tmp/nowhere-navcap', path.join(data, 'nav-capture.log'));
 c.add({ t: 9000, src: 'app', k: 'x', v: 1 }); assert.strictEqual(c.write(), false); assert(!fs.existsSync('/tmp/nowhere-navcap'));
+// 0.14.24 (the user's log: Android Auto and Guidance not offered on instance 1): each service asked on any instance; one
+// offered only elsewhere subscribed there, the others kept; a service offered where it is (instance 1 too) never moved
+const d = new NavCapture(cat, path.join(root, 'none')); d.start(); d.ask({ ver: '1.6.36' }, data, 1000);
+assert.deepStrictEqual(d.anySpecs().sort(), ['0xfb73:65535:1:1:0x8001:f', '0xfb35:65535:1:1:0x8001:f', '0xfb1a:65535:7:1:0x8001:f', '0x33f5:65535:1:1:0x8001:f'].sort());
+d.line('av 0xfb1a 1 0', 1100); d.line('av 0xfb73 1 0', 1100); d.line('av 0x33f5 1 1', 1100);
+d.discover('av 0xfb1a 65535 1', 1200); assert(!d.due(9999), 'the any instance itself is not one');
+d.discover('av 0x33f5 1 1', 1200); d.discover('av 0x33f5 128 1', 1200); assert(!d.due(9999), 'offered where it is: kept');
+d.discover('av 0xfb1a 128 1', 1300); d.discover('av 0xfb73 128 1', 1400); d.discover('av 0xfb73 130 1', 1400);
+assert(!d.due(1400 + 2999) && d.due(1400 + 3000));
+const moved = d.move(4400);
+assert(moved.indexOf('0xfb1a:128:7:1:0x8001:f') >= 0 && moved.indexOf('0xfb73:128:1:1:0x8001:f') >= 0 && moved.indexOf('0x33f5:1:1:1:0x8001:f') >= 0, moved.join(' '));
+assert(moved.indexOf('0xfb35:1:1:1:0x8001:f') >= 0, 'never found elsewhere: kept on 1');
+assert(!d.due(99999) && d.move(99999) === null, 'nothing more to move');
+assert.strictEqual(d.status().moved, 2);
+d.line('ev 0xfb1a 0x8001 0102', 5000);
+const dk = d.queue.map((r) => r.k + ' ' + JSON.stringify(r.v));
+['found 0xfb1a/128 true', 'instance "0xfb1a 1 -> 128"', 'instance "0xfb73 1 -> 128"', 'Guidance.currentRoad "0102"'].forEach((x) => assert(dk.indexOf(x) >= 0, x + ' in ' + dk.join(' | ')));
+assert(d.queue.some((r) => r.k === 'subscribed again' && r.v.some((x) => /Guidance 0xfb1a\/128/.test(x))));
+assert(/capAnyChild = someip\(any, 'capture-any', 'alone'\)/.test(fs.readFileSync(path.join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8')));
 // the QR page lists it; the helper and the app wire it
 const S = require('../../native/redline-lead/share');
 assert(S.FILES.indexOf('nav-capture.log') >= 0);

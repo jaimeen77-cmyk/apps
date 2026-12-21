@@ -81,9 +81,10 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
+// 0.14.24 (app 1.6.36, the user's nav-capture.log: Android Auto's services not offered on instance 1): nav-capture asks each service on any instance and subscribes it where the car offers it
 // 0.14.23 (app 1.6.35, the user: does Android Auto / CarPlay send the speed limit?): nav-capture.log (nav-capture.js)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
-const VERSION = '0.14.23', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.14.24', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -443,7 +444,26 @@ function syncAr(ar, c) {
 // 0.14.23 (app 1.6.35, the user: does Android Auto / CarPlay send the speed limit?): nav-capture.log (nav-capture.js),
 // every field and event of the navigation, phone projection and display services, its own redline-someip while the app asks
 const navCapture = new (require('./nav-capture').NavCapture)(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT);
-let capChild = null;
+let capChild = null, capAnyChild = null;
+function capStart(list) {
+    try { capChild = someip(list, 'capture', 'alone'); } catch (e) { navCapture.child = 'error'; return false; }
+    const k = capChild; navCapture.child = 'starting';
+    lines(k, () => capChild === k, (l) => navCapture.line(l, Date.now()));
+    k.on('error', () => { navCapture.child = 'error'; }); k.on('exit', () => { if (capChild === k) { capChild = null; navCapture.child = 'exited'; } });
+    return true;
+}
+// 0.14.24: the services on any instance (availability only); those offered elsewhere subscribed there (capMove)
+function capAnyStart() {
+    const any = navCapture.anySpecs(); if (!any.length) return;
+    try { capAnyChild = someip(any, 'capture-any', 'alone'); } catch (e) { capAnyChild = null; return; }
+    const k = capAnyChild; lines(k, () => capAnyChild === k, (l) => navCapture.discover(l, Date.now()));
+    k.on('error', () => {}); k.on('exit', () => { if (capAnyChild === k) capAnyChild = null; });
+}
+function capMove(now) {
+    const list = navCapture.move(now); if (!list) return;
+    const k = capChild; capChild = null; endChild(k);
+    if (capStart(list)) log('nav capture subscribed again: ' + list.length + ' subscriptions');
+}
 function syncCapture(cap, c) {
     const now = Date.now();
     if (cap) {
@@ -451,16 +471,14 @@ function syncCapture(cap, c) {
         if (!navCapture.ask(cap, dir, now)) return;
         let list = []; try { list = navCapture.start(); } catch (e) { navCapture.child = 'error'; return; }
         if (!list.length) { navCapture.child = 'none'; navCapture.write(); return; }
-        try { capChild = someip(list, 'capture', 'alone'); } catch (e) { navCapture.child = 'error'; return; }
-        const k = capChild; navCapture.child = 'starting';
-        lines(k, () => capChild === k, (l) => navCapture.line(l, Date.now()));
-        k.on('error', () => { navCapture.child = 'error'; }); k.on('exit', () => { if (capChild === k) { capChild = null; navCapture.child = 'exited'; } });
+        if (!capStart(list)) return;
+        capAnyStart();
         log('nav capture started: ' + list.length + ' subscriptions');
         return;
     }
     if (!navCapture.on) return;
     navCapture.add({ t: now, src: 'log', k: 'stop', v: null }); navCapture.write();
-    const k = capChild; capChild = null; navCapture.reset(); endChild(k);
+    const k = capChild, a = capAnyChild; capChild = null; capAnyChild = null; navCapture.reset(); endChild(k); endChild(a);
 }
 // 0.14.13: the power-off check (power-log.js), one more redline-someip while the app asks ({power: {...}}, every
 // second) and for 2 minutes after: the app and its HUD may go before the car's power state does
@@ -524,7 +542,7 @@ function sendWheel() {
 // subscriptions at the top, what each feature reads and how much came (counts and ages only, no position)
 // 0.13.36 (the user's System Monitor: still 16 redline-someip with 0.13.35) which ones run, so the probe says why
 function readers() { const r = [];
-    [['main', child], ['position', posChild], ['acc', accChild], ['explore', exploreChild], ['probe', probeChild], ['discover', discChild], ['ar', arChild], ['capture', capChild], ['turn', turnChild], ['pdc', pdcChild]].forEach((x) => { if (x[1]) r.push(x[0]); });
+    [['main', child], ['position', posChild], ['acc', accChild], ['explore', exploreChild], ['probe', probeChild], ['discover', discChild], ['ar', arChild], ['capture', capChild], ['capture-any', capAnyChild], ['turn', turnChild], ['pdc', pdcChild]].forEach((x) => { if (x[1]) r.push(x[0]); });
     multiChildren.forEach((c) => r.push('media player ' + c.sid + '@' + c.inst)); return r; }
 function mainText(now) {
     now = now || Date.now(); const age = (at) => (typeof at === 'number' ? Math.round((now - at) / 1000) + ' s ago' : 'never');
@@ -672,7 +690,7 @@ function serve() {
     setInterval(() => { const now = Date.now(); if (!arLog.on) return; if (!arLog.wanted(now)) syncAr(null); else arLog.write(now); }, 1000);
     // 0.14.13: power.log's lines once a second, the check stopped 2 minutes after the app last asked
     // 0.14.23: nav-capture.log's lines once a second, the capture stopped 5 s after the app no longer asks
-    setInterval(() => { const now = Date.now(); if (!navCapture.on) return; if (!navCapture.wanted(now)) syncCapture(null); else navCapture.write(); }, 1000);
+    setInterval(() => { const now = Date.now(); if (!navCapture.on) return; if (!navCapture.wanted(now)) syncCapture(null); else { if (navCapture.due(now)) capMove(now); navCapture.write(); } }, 1000);
     setInterval(() => { if (!powerLog.on) return; if (!powerLog.wanted(Date.now())) syncPower(null); else powerLog.write(); }, 1000);
     setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); try { multiTick(Date.now()); } catch (e) {} }, 1000);   // a heartbeat with the counts, also when nothing comes
     const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); syncPower(null); syncCapture(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
