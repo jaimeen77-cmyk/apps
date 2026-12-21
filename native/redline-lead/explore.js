@@ -48,6 +48,11 @@ const STEER = /hands|takeover|uebernahme|ledsteering|steeringwheelled|lateralgui
 // (StatusBrightnessEnvironment / statusBrightnessPrefield) and the map's day / night (dayNightMode); only those members,
 // subscribed first, each change kept in order (busy bytes masked), to find which one says it is dark.
 const NIGHT = /^lowbeam$|operationlightexterior|brightnessenvironment|brightnessprefield|daynightmode/i, NIGHT_MAX = 300;
+// 0.14.26 (app 1.6.40, the user: a seat belt alert on the HUD): a value check with the two above: every seat belt and seat
+// occupancy member (CDS2.statusBeltContacts2, BeltContactSeatOccupancy's StatusBeltContactSeatOccupying and
+// StatusActivationSeatbeltReminder, ...), subscribed first, each change kept in order (busy bytes masked), to find which
+// bytes say the driver's and the passenger's belt is fastened and whether someone sits there.
+const BELT = /belt|seatoccup/i, BELT_MAX = 300;
 const MAX_IFACES = 32, MAX_SPECS = 160, HEX_MAX = 128, KEEP = 8, VISIT_MAX = 300000;
 const hex = (n) => '0x' + n.toString(16).padStart(4, '0');
 function readJson(p, max) { try { const st = fs.lstatSync(p); if (!st.isFile() || st.size > max) return null; return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return null; } }
@@ -88,14 +93,14 @@ function find(catalog, root, mode) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (mode === 'steer') { if (!STEER_NAME.test(name) && !m.some((x) => STEER.test(x.name) || NIGHT.test(x.name))) return; } else if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
+        const m = members(j); if (mode === 'steer') { if (!STEER_NAME.test(name) && !m.some((x) => STEER.test(x.name) || NIGHT.test(x.name) || BELT.test(x.name))) return; } else if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
         out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
 }
 class Explore {
     constructor(catalog, root) { this.catalog = catalog; this.root = root; this.mode = null; this.reset(); }
-    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; this.wipers = []; this.steers = []; this.nights = []; }
+    reset() { this.subscribed = []; this.found = null; this.specs = []; this.avail = {}; this.seen = {}; this.child = 'off'; this.lines = []; this.changes = []; this.t0 = null; this.brakes = []; this.bytes = {}; this.wipers = []; this.steers = []; this.nights = []; this.belts = []; }
     /** The specs for redline-someip: each member with its numbers, on each instance described (at most MAX_SPECS). */
     start() {
         this.found = find(this.catalog, this.root, this.mode); const out = [];
@@ -122,13 +127,16 @@ class Explore {
     }
     /** 0.14.15: the driving assistant's members only: a small interface whole, a large one its matching members. */
     startSteer(out) {
-        const sm = (f) => f.members.some((m) => STEER.test(m.name)), nm = (f) => f.members.some((m) => NIGHT.test(m.name));
-        const order = this.found.list.filter(nm).concat(this.found.list.filter((f) => !nm(f) && STEER_NAME.test(f.name)), this.found.list.filter((f) => !nm(f) && !STEER_NAME.test(f.name) && sm(f)));
+        const sm = (f) => f.members.some((m) => STEER.test(m.name)), bm = (f) => f.members.some((m) => BELT.test(m.name)), nm = (f) => !bm(f) && f.members.some((m) => NIGHT.test(m.name));
+        // 0.14.26: the seat belt interfaces first, then the night ones, then the driving assistant's
+        const rest = (f) => !bm(f) && !nm(f);
+        const order = this.found.list.filter(bm).concat(this.found.list.filter(nm), this.found.list.filter((f) => rest(f) && STEER_NAME.test(f.name)), this.found.list.filter((f) => rest(f) && !STEER_NAME.test(f.name) && sm(f)));
         this.subscribed = order.slice(0, MAX_IFACES).map((f) => f.name);
         const picked = order.slice(0, MAX_IFACES).filter((f) => f.major !== null);
         // 0.14.16: the night members first (only those of their interface), then the driving assistant's
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => BELT.test(m.name)).forEach((m) => add(f, m, inst))));
         picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => NIGHT.test(m.name)).forEach((m) => add(f, m, inst))));
-        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !NIGHT.test(m.name) && (STEER.test(m.name) || STEER_NAME.test(f.name) && f.members.length <= BIG)).forEach((m) => add(f, m, inst))));
+        picked.forEach((f) => f.instances.forEach((inst) => f.members.filter((m) => !NIGHT.test(m.name) && !BELT.test(m.name) && (STEER.test(m.name) || STEER_NAME.test(f.name) && f.members.length <= BIG)).forEach((m) => add(f, m, inst))));
         this.specs = out; return out.map((s) => s.spec);
         function add(f, m, inst) {
             if (m.id === null || m.group === null || out.length >= MAX_SPECS) return;
@@ -151,7 +159,7 @@ class Explore {
             // 0.13.1: a brake candidate's change, in order, the busy bytes masked
             if (sp && (BRAKE.test(sp.member) || BRAKE_NAME.test(sp.iface))) this.brake(k, sp, h, now);
             if (sp && (WIPER.test(sp.member) || WIPER_NAME.test(sp.iface))) this.brake(k, sp, h, now, this.wipers, WIPER_MAX);
-            if (sp && this.mode === 'steer') { if (NIGHT.test(sp.member)) this.brake(k, sp, h, now, this.nights, NIGHT_MAX); else this.brake(k, sp, h, now, this.steers, STEER_MAX); }
+            if (sp && this.mode === 'steer') { if (BELT.test(sp.member)) this.brake(k, sp, h, now, this.belts, BELT_MAX); else if (NIGHT.test(sp.member)) this.brake(k, sp, h, now, this.nights, NIGHT_MAX); else this.brake(k, sp, h, now, this.steers, STEER_MAX); }
         }
     }
     /** The brake candidate's bytes with the busy ones (BUSY different values or more seen) as '..'; a change of the rest is kept. */
@@ -185,9 +193,11 @@ class Explore {
         if (this.mode === 'steer') { out.push('', '## steering wheel / ACC warning changes in order (0.14.15: seconds from the first, interface.member, bytes, ".." = a byte that changes all the time; with the steering assistant on, take the hands off until the wheel lights yellow, then red, take the wheel again; note the times)');
             if (this.steers.length) this.steers.forEach((c) => out.push(c)); else out.push('none yet');
             out.push('', '## headlight / night changes in order (0.14.16: seconds from the first, interface.member, bytes, ".." = a byte that changes all the time; headlights off, auto, on, into a tunnel and out, and from day into night; note the times)');
-            if (this.nights.length) this.nights.forEach((c) => out.push(c)); else out.push('none yet'); }
+            if (this.nights.length) this.nights.forEach((c) => out.push(c)); else out.push('none yet');
+            out.push('', '## seat belt / seat occupancy changes in order (0.14.26: seconds from the first, interface.member, bytes, ".." = a byte that changes all the time; engine on, standing: the driver belt off and on, then someone in the passenger seat, belted, unbelted, out again; note the times)');
+            if (this.belts.length) this.belts.forEach((c) => out.push(c)); else out.push('none yet'); }
         out.push('', '## redline-someip (parking) lines'); this.lines.forEach((l) => out.push(l));
         return out.join('\n') + '\n';
     }
 }
-module.exports = { NIGHT, STEER, STEER_NAME, Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };
+module.exports = { BELT, NIGHT, STEER, STEER_NAME, Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };

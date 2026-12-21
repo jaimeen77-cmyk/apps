@@ -116,7 +116,7 @@ function start(ctx) {
     // the HUD headway badge (lead-vehicle.js): made once the manifest's instances can be read, below
     let lead=null,position=null;const headwayOverlay=new HeadwayOverlay(client),launchOverlay=new (require('./launch-overlay').LaunchOverlay)(client),launchTimer=new (require('./launch-timer').LaunchTimer)(config.launchBest);let launchSpeedAt=null,launchBestCfg=config.launchBest;
     // the HUD lane lines (lane-lines.js, 1.3.77): from the root helper, only while on
-    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(client),departure=new LeadDeparture();let departureOn=false,depLogged=null;
+    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(client),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,depLogged=null;
     // (1.3.95) the nav-probe.log for a phone, through the root helper's page (its own connection, not the car ahead's)
     // (1.6.6) engine warm-up: its state (warm-hud.js WarmUp: the oil under the warm temperature), its badge
     const WARM=require('./warm-hud'),warmUp=new WARM.WarmUp(),warmOverlay=new WARM.WarmOverlay(client);let warmNow=null;
@@ -688,7 +688,14 @@ function start(ctx) {
                 stage = ds.fired !== was.fired ? 'fired' : ds.armed && !was.armed ? 'armed' : !ds.armed && was.armed && ds.fired === was.base ? 'unfired' : null;
                 ds.base = ds.armed && !was.armed ? ds.fired : was.base;
                 if (stage) { const r = lead ? lead.raw : {}; roadLog.note({ why: 'depart', stage, level: config.hudHeadwayDepart, nearest: ds.nearest === null ? null : Math.round(ds.nearest * 100) / 100, gap: leadNow ? Math.round(leadNow.gap * 100) / 100 : null, raw: { status: r.status, gap: r.gap, gapX: r.gapX, unit: r.unit }, source: lead ? lead.source : null, v: speedKmh, gear: controller.gear || null }); }
-                depLogged = ds; } else depLogged = null;
+                depLogged = ds;
+                // (1.6.41) why it does not arm (lead-departure.js DepartProbe): the speed, the gap as read, the radar and camera as sent
+                { const gapNow = leadNow ? leadNow.gap : null, why = depProbe.step(at, departure, ds, { v: speedKmh, gap: gapNow !== null ? gapNow : lead ? lead.frontGap(at) : null });
+                  if (why) { const r = lead ? lead.raw : {}, hm = lead && lead.helper && lead.helper.last || null;
+                    roadLog.note({ why: 'depart', stage: why, level: config.hudHeadwayDepart, v: speedKmh, lastV: typeof departure.lastSpeed === 'number' ? Math.round(departure.lastSpeed * 10) / 10 : null, speedAge: carSpeed.at === null ? null : at - carSpeed.at,
+                      gap: gapNow === null ? null : Math.round(gapNow * 100) / 100, camGap: lead ? lead.frontGap(at) : null, source: lead ? lead.source : null, received: lead ? lead.received : null,
+                      raw: { status: r.status, gap: r.gap, gapX: r.gapX, unit: r.unit, qualifier: r.qualifier }, helperRadar: hm && hm.radar || null, standing: ds.standing, nearest: ds.nearest, gear: controller.gear || null }); } }
+            } else { depLogged = null; depProbe.stopNoted = false; depProbe.started = false; }
             // (1.3.95) the nav-probe.log for a phone: the helper's page open while the screen asks for it, engine on or not
             // (1.3.96) the same connection asks the helper (0.6.0) for the car's position while the Position check is on
             // (1.3.97) and whether the cruise control (ACC) shows on the cluster: the cluster then gives way (2 s after it goes)

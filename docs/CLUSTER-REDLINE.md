@@ -1,4 +1,4 @@
-# HUD Redline 1.6.39 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.41 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.25**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.39** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.26**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.41** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -304,7 +304,7 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 | Lead-car headway | Off (default) / Simple (time gap + distance) / Detailed (+ closing or opening speed) | The time gap to the car ahead in a small badge. |
 | Distance correction | − / +, 0 to -3 m in 0.5 m steps, **-2.0 m** by default | Taken off the distance shown: the car measures from a sensor behind the windscreen, so uncorrected it shows about 2 m right behind a car. The time gap and colours use the corrected distance; never below 0 m. |
 | Radar distance unit (gap) | Auto / 1 m / 1/2 m / 1/4 m / 1/8 m, **Auto** by default | How the radar's coarse distance (gap) is read (1.6.38). Auto: 1/8 m on a car that has ever sent gapX (the fine distance), else 1/4 m (ID 6.5 cars and others). That the car sent gapX is kept, so it holds from the next start too. Check the distance in brackets after gap on the "From the car" line against the real one; set what is left with the distance correction. 1 m is the reading up to 1.6.37. |
-| Moving-off alert | each press: Off / Quicker (1 m, 0.2 s) / **Quick** (1.5 m, 0.3 s, default) / Relaxed (3 m, 0.5 s) | Standing behind a car that moves off: a green **Go** for 3 s. |
+| Moving-off alert | each press: Off / Quicker (1 m, 0.2 s) / **Quick** (1.5 m, 0.3 s, default) / Relaxed (3 m, 0.5 s) | Standing behind a car that moves off: a green **Go** for 3 s. From 1.6.41, with Warning recording on, each stop where it did not arm writes why (the speed, the gap read, the radar as sent) into road-alerts.log. |
 
 ![Headway badge](../screenshots/cluster_redline/manual/hud-headway-en.jpg)
 

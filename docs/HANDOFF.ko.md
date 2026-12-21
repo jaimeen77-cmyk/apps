@@ -157,6 +157,9 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 
 ## 4. 차에서 확인된 사실 (사용자 차 기준, 2026-11~12)
 
+- **순정 내비 길안내** (2026-12-21, 1.6.39로 확인): 순정 내비로 안내할 때 `Guidance.conclusiveDart`에는 회전 대신 빈 `pointOfInterest`(남은 거리 0 m)가 오고, `guidingProvider`는 `NONE`입니다.
+  - 회전은 길안내 이벤트 목록(`GuidanceEventList.queryContent`의 첫 항목)에 옵니다. 1.6.39부터 순정 내비일 때도 이 목록을 읽어 HUD Redline이 그립니다. 사용자 차에서 동작을 확인했습니다.
+
 - **ACC 표시** (FASuS 0xb50e, 0x8002 그룹 2, 바이트 3·4·5)
   - 사용자 차: 꺼짐 `00 00 00`, 켜짐 `13 00 20`
   - 다른 분 차: 꺼짐 `00 40 00`, 켜짐 `13 40 80`
