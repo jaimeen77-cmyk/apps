@@ -44,6 +44,11 @@ class RoadLog {
     warned(hit, at) { if (hit && !this.pending.some((p) => p.id === hit.id && Math.abs(p.at - at) < 1000)) this.pending.push({ at, why: hit.kind, kind: hit.kind, id: hit.id }); }
     /** "Save a miss": the last 20 s now. */
     miss() { const last = this.frames.length ? this.frames[this.frames.length - 1].at : null; if (last === null) { this.error = 'no frames'; return false; } this.write({ at: last, why: 'miss' }, this.frames.filter((f) => f.at >= last - MISS_MS)); return true; }
+    /** (1.6.38) One line of its own ({why, at, app, ...the values}): the moving-off alert's steps. */
+    note(o) {
+        const file = this.file(); if (!file || !o) return;
+        try { this.fs.appendFileSync(file, JSON.stringify(Object.assign({ why: o.why || 'note', at: new Date(this.clock()).toISOString(), app: this.version }, o)) + '\n'); this.error = null; } catch (e) { this.error = String(e && e.message || e).slice(0, 80); }
+    }
     write(p, frames) {
         const file = this.file(); if (!file || !frames.length) return;
         const head = { clip: (this.saved + 1), why: p.why, at: new Date(this.clock()).toISOString(), kind: p.kind || null, id: p.id === undefined ? null : p.id, app: this.version, frames: frames.length, keys: 'o: [id, type, x, y]; ln: [y, angle]; tl: [id, arrow, direction, colour, status] (the traffic light); acc: the ACC bytes; tn: [turn signal read, received, its value]; cmp: [helper, position service, offered, received, map valid, map bytes, raw valid, raw fix, taken, invalid, none, last step m, heading] (no position); wx: [weather recognition, received, its value]; pd: [park distance subscription, rear, front, left, right, PDC on, helper probe, helper rear hex, front hex, left hex, right hex, PDC on hex, weather hex]; sp: [side protection left hex, right hex] (6 sectors each, cm; 253 none, 254 not measured)' };
