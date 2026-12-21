@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.39 (the car's own navigation drawn from the route's event list)
+
+- The user: many drivers use the car's own navigation; can HUD Redline draw its guidance too? The user's probe-3 (2026-12-21, the car's own navigation guiding, its HUD showing a left turn): the app drew no arrow. Its only note was `nav event pointOfInterest - (to destination 0 m) provider NONE`: under the car's own guidance conclusiveDart held an empty point of interest, not the turn.
+- Since 1.4.6 the route's event list (GuidanceEventList.queryContent) was read only under CarPlay and Android Auto. The App Kit's Redline (cauliflowermossgrape/idrive7-apps, MIT; read for how it is done, no code taken) reads it first for every guide, BMW's own too.
+- Now it is read under the car's own navigation (provider NONE) as well: a readable conclusiveDart still comes first, then the event list's first turn, then the HUD view. With none, the car's own arrow shows as before.
+- Navigation display (NAV tab) shows **Guidance now**: the guide, who draws the HUD (the app, from which value, or the car's own arrow), BMW's own turn value and the event list's state and turn.
+- With the probe log on, each change of these under the car's own navigation is a `nav guide car navigation: ...` line in probe.txt's errors / warnings.
+- 순정 내비로 안내할 때도 차의 길안내 이벤트 목록에서 다음 회전을 읽어 HUD Redline이 그립니다(1.4.6부터 폰 길안내 때만 읽었음). 순정 회전 값이 읽히면 그것이 먼저입니다. 길안내 표시 화면 아래 '지금 길안내' 줄에 출처와 받은 값이 나옵니다.
+- Test: `worker-navigation` (the car's own guidance with an empty conclusiveDart: the event list's turn drawn, a readable conclusiveDart first, the route's end clears it).
+
 ## HUD Redline 1.6.38 (radar gap unit: the moving-off alert on cars without gapX)
 
 - Reports from two ID 6.5 drivers: the car ahead shown 15-16 m away while it stood about 3 m ahead, and no moving-off alert at any setting.
