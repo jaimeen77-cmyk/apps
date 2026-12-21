@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.35 (navigation and phone values capture), lead helper 0.14.23
+
+- The user's question: do Android Auto and CarPlay send the speed limit or speed cameras to the car?
+  - A new switch on the QR log page: "Navigation · phone capture".
+  - While it is on, the lead helper (root) subscribes to every field and event of the navigation services (guidance, its events, routing, the projected guidance), the phone projection services (CarPlay, Android Auto) and the display services (traffic signs, the cluster, the head-up display).
+  - It only reads; nothing is sent to the car.
+  - Each change goes into nav-capture.log (raw bytes and the text found in them), with the app's guidance source and "Save a miss" presses as marks. Download it on the QR page.
+  - Nothing named for the position, destination, addresses or contacts is subscribed. The map drawing, media and speech services are left out.
+  - At most 4 MB (2 MB, then .1). It stops 5 s after the switch is turned off.
+- QR 로그 수집에 '길안내·폰 연결 값 모으기' 추가: 켜면 도우미가 길안내·카플레이·안드로이드 오토·표시 서비스의 모든 값을 읽기만 해서 nav-capture.log에 남깁니다(위치·목적지·주소·연락처는 받지 않음). 폰 길안내가 제한속도나 카메라를 차에 보내는지 찾기 위한 값 확인입니다. 폰에 카메라 알림이 뜰 때 '놓침 저장'을 누르면 그 시각이 표시됩니다.
+
 ## HUD Redline 1.6.34 (drawn guidance: sharp turns, roundabouts, U-turns, arrivals)
 
 - The user's review of the drawn arrow style:
