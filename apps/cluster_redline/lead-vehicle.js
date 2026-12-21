@@ -3,7 +3,8 @@
 // or fall back. From de.bmw.dass.GapVehicleAhead (the ACC / front radar's measurement), added at install by
 // traffic-config.js where the car's catalog has it, and subscribed only while the badge is on.
 //   GapVehicleDrivingAhead    statusMeasurementVehicleDrivingAhead (0 / KEIN_ELEMENT...: none; 1..4 / ..._GEMESSEN,
-//                             ..._PRAEDIZIERT: measured; 5 and up: invalid), gapVehicleDrivingAhead (metres)
+//                             ..._PRAEDIZIERT: measured; 5 and up: invalid), gapVehicleDrivingAhead (not metres: 1/8 m on
+//                             the user's car with gapX, about 1/4 m on cars without it (ID 6.5 reports, 1.6.38): gapUnit)
 //   DataFrontVehicle          frontVehicleGapX (x 0.0625 m, 0 or 4090 and up: none), frontVehicleObjectID (250 and up:
 //                             none), qualifierEventDataFunctionFrontVehicle (2, 15, NOT_AVAILABLE...: invalid)
 //   DataFrontVehicleExtended  the kind of object (shown in the status only)
@@ -12,6 +13,9 @@
 const {AssistView}=require('./assist-view'),{CameraObjects}=require('./camera-objects'),{LeadHelper}=require('./lead-helper');
 const IFACE='de.bmw.dass.GapVehicleAhead',FIELDS=['GapVehicleDrivingAhead','DataFrontVehicle','DataFrontVehicleExtended'];
 const STALE_MS=2500,FINE_MS=900,MIN_M=0.4,MAX_M=260,SLOW_KMH=12,RED_S=0.6,AMBER_S=1.5,CLOSE_RED_S=1.0,CLOSING_KMH=5,CLOSING_SLOW_KMH=2;
+/** (1.6.38) gap's unit as a divisor: 'auto' is 8 on a car that ever sent gapX (fineSeen, kept in the settings), else 4;
+ *  '1', '2', '4', '8' as chosen (1: metres, as before 1.6.38). */
+function gapDivisor(unit,fineSeen){const n=parseInt(unit,10);return [1,2,4,8].indexOf(n)>=0?n:fineSeen?8:4;}
 const num=(v)=>typeof v==='number'&&isFinite(v)?v:null;
 const names=(v,re)=>typeof v==='string'&&re.test(v);
 /** The time gap's colour step (1.3.103, the user: at the same speed it stays cyan). Only a car we are closing in on
@@ -27,7 +31,9 @@ class LeadVehicle {
     constructor(signals,log,instanceOf,clock) {
         this.clock=clock||Date.now;this.signals=signals;this.log=log||{warn(){},info(){}};this.instanceOf=instanceOf||(()=>'1');
         this.sub=null;this.state='off';this.error=null;this.token=0;this.instance=null;this.altInstance=null;this.subscribedAt=0;this.speed=null;this.speedAt=null;
-        this.raw={status:null,gap:null,gapX:null,object:null,qualifier:null,kind:null};this.received=0;this.reset();
+        this.raw={status:null,gap:null,gapX:null,object:null,qualifier:null,kind:null,gapM:null,unit:null};this.received=0;this.reset();
+        // (1.6.38) gap's unit (the setting) and whether this car ever sent gapX (the worker keeps it; onFineSeen: the first time)
+        this.gapUnit='auto';this.fineSeen=false;this.onFineSeen=null;
         // the car's Drive assist view (assist-view.js, 1.3.68): the car followed when the radar's service is not offered
         this.radarAt=null;this.source=null;
         this.assist=new AssistView(signals,log,instanceOf,this.clock,(m,id,now)=>this.fromAssist(m,id,now),(now)=>{if(this.source==='assist'&&!this.radarFresh(now))this.reset();});
@@ -91,7 +97,8 @@ class LeadVehicle {
     sampleSpeed(v,now){const r=v&&num(v.speedVehicleCentreOfGravity);this.speed=r!==null&&r>=0&&r<=400*64?r/64:null;this.speedAt=this.speed===null?null:now;}
     sampleGap(v,now) {
         if(!v||typeof v!=='object')return;this.received++;
-        const s=v.statusMeasurementVehicleDrivingAhead,g=num(v.gapVehicleDrivingAhead);this.raw.status=s===undefined?null:s;this.raw.gap=g;
+        const s=v.statusMeasurementVehicleDrivingAhead,raw=num(v.gapVehicleDrivingAhead),div=gapDivisor(this.gapUnit,this.fineSeen),g=raw===null?null:raw/div;
+        this.raw.status=s===undefined?null:s;this.raw.gap=raw;this.raw.gapM=g;this.raw.unit=div;
         const none=s===0||(typeof s==='number'&&s>=5)||names(s,/KEIN|UNGUELTIG|FEHLER|INVALID|NOT_/);
         const measured=(typeof s==='number'&&s>=1&&s<=4)||names(s,/GEMESSEN|PRAEDIZIERT/)&&!names(s,/KEIN/);
         const fine=this.fineAt!==null&&now-this.fineAt<FINE_MS;
@@ -105,6 +112,7 @@ class LeadVehicle {
         this.raw.qualifier=q===undefined?null:q;this.raw.object=id;this.raw.gapX=x;
         const bad=q===2||q===15||names(q,/NOT_AVAILABLE|UNBEFUELLT|INVALID/);
         if(bad||(id!==null&&id>=250)||(x!==null&&(x<=0||x>=4090))){this.lost();return;}
+        if(x!==null&&!this.fineSeen){this.fineSeen=true;if(this.onFineSeen)try{this.onFineSeen();}catch(e){}}
         if(x!==null){this.fineAt=now;this.distance(x*0.0625,id,now);this.radarAt=now;this.source='radar';}
     }
     lost(){this.reset();}
@@ -140,7 +148,7 @@ class LeadVehicle {
         const c=this.camera?this.camera.status():null,cameraOff=!c||c.state!=='subscribed'||(!c.offered&&!c.received.rec&&!c.received.pos);
         return radarOff&&assistOff&&cameraOff;
     }
-    status(now){return {unsupported:this.unsupported(now),helper:this.helper?this.helper.status():null,source:this.source,camera:this.camera?this.camera.status():null,assist:this.assist?this.assist.status():null,state:this.state,error:this.error,received:this.received,instance:this.instance||null,available:this.sub?!!this.sub.available:null,raw:Object.assign({},this.raw),ageMs:this.at===null?null:Math.round(now-this.at)};}
+    status(now){return {unsupported:this.unsupported(now),helper:this.helper?this.helper.status():null,source:this.source,camera:this.camera?this.camera.status():null,assist:this.assist?this.assist.status():null,state:this.state,error:this.error,received:this.received,instance:this.instance||null,available:this.sub?!!this.sub.available:null,raw:Object.assign({},this.raw),gapUnit:this.gapUnit,fineSeen:this.fineSeen,ageMs:this.at===null?null:Math.round(now-this.at)};}
 }
 /** The car ahead as shown (1.3.91): the distance with the correction added (metres, 0 to -3: the sensor sits behind the
  *  windscreen, about 2 m behind the bumper), never under 0, and the time gap with it. read() keeps the sensor's own. */
@@ -150,4 +158,4 @@ function corrected(v,offset){
     if(typeof v.headway==='number'&&v.gap>0){out.headway=Math.max(0.1,Math.min(9.9,v.headway*out.gap/v.gap));out.level=level(out.headway,v.closing);}
     return out;
 }
-module.exports={LeadVehicle,level,corrected,IFACE,FIELDS,STALE_MS,SLOW_KMH,RED_S,AMBER_S};
+module.exports={LeadVehicle,level,corrected,gapDivisor,IFACE,FIELDS,STALE_MS,SLOW_KMH,RED_S,AMBER_S};

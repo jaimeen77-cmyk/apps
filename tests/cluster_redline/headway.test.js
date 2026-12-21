@@ -23,12 +23,24 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  t=1900;watched.h.DataFrontVehicle({frontVehicleObjectID:9,frontVehicleGapX:50/0.0625});assert.strictEqual(L.read(1900).closing,null);
  // nothing ahead: gone; the coarse metres only while the fine distance is not coming
  t=2000;watched.h.DataFrontVehicle({frontVehicleObjectID:255,frontVehicleGapX:4095});assert.strictEqual(L.read(2000),null);
- t=4000;watched.h.GapVehicleDrivingAhead({statusMeasurementVehicleDrivingAhead:'ELEMENT_GEMESSEN',gapVehicleDrivingAhead:42});assert.strictEqual(L.read(4000).gap,42,'coarse metres');
+ t=4000;watched.h.GapVehicleDrivingAhead({statusMeasurementVehicleDrivingAhead:'ELEMENT_GEMESSEN',gapVehicleDrivingAhead:42});assert.strictEqual(L.read(4000).gap,5.25,'1.6.38: gap in 1/8 m on a car that sent gapX (auto)');
+ assert.strictEqual(L.status(4000).raw.gap,42,'as sent');assert.strictEqual(L.status(4000).raw.unit,8);assert.strictEqual(L.status(4000).fineSeen,true);
  t=4100;watched.h.GapVehicleDrivingAhead({statusMeasurementVehicleDrivingAhead:'KEIN_ELEMENT_GEMESSEN',gapVehicleDrivingAhead:0});assert.strictEqual(L.read(4100),null,'none measured');
  // slow: no time gap, the distance only; stale after 2.5 s
  t=5000;L.sampleSpeed({speedVehicleCentreOfGravity:8*64},5000);watched.h.DataFrontVehicle({frontVehicleObjectID:3,frontVehicleGapX:6/0.0625});
  assert.strictEqual(L.read(5000).headway,null);assert.strictEqual(L.read(5000).gap,6);assert.strictEqual(L.read(7600),null,'stale');
  L.sync(false);assert.strictEqual(shut,1,'off: let go');assert.strictEqual(L.read(5000),null);
+ // (1.6.38) gap's unit: auto 1/4 m on a car that never sent gapX, 1/8 m once it did (kept by the worker: fineSeen,
+ // onFineSeen the first time only); chosen 1, 2, 4, 8 as set (1: metres, as before)
+ {const {gapDivisor}=require('../../apps/cluster_redline/lead-vehicle');
+  assert.deepStrictEqual([gapDivisor('auto',false),gapDivisor('auto',true),gapDivisor('1',true),gapDivisor('2',false),gapDivisor('4',true),gapDivisor('8',false),gapDivisor('x',false)],[4,8,1,2,4,8,4]);
+  let tt=0,seen=0;const B=new LeadVehicle(signals,null,()=>'1',()=>tt);B.onFineSeen=()=>seen++;B.sync(true);await flush();
+  B.fromHelper({radar:{gap:{status:2,gap:18}}},0);assert.strictEqual(B.read(0).gap,4.5,'ID 6.5 (no gapX): gap 18 = 4.5 m');assert.strictEqual(B.status(0).raw.gapM,4.5);assert.strictEqual(B.status(0).fineSeen,false);
+  B.gapUnit='1';tt=100;B.fromHelper({radar:{gap:{status:2,gap:18}}},100);assert.strictEqual(B.read(100).gap,18,'chosen 1 m: as before 1.6.38');
+  B.gapUnit='auto';tt=200;B.fromHelper({radar:{front:{qualifier:0,id:5,gapX:157}}},200);assert.strictEqual(seen,1,'gapX: kept');assert.strictEqual(B.read(200).gap,9.8125);
+  tt=300;B.fromHelper({radar:{front:{qualifier:0,id:5,gapX:158}}},300);assert.strictEqual(seen,1,'once');
+  tt=2000;B.fromHelper({radar:{gap:{status:2,gap:78}}},2000);assert.strictEqual(B.read(2000).gap,9.75,'gapX gone a moment: gap in 1/8 m');
+  const C=new LeadVehicle(signals,null,()=>'1',()=>0);C.fineSeen=true;C.sync(true);await flush();C.fromHelper({radar:{gap:{status:1,gap:98}}},0);assert.strictEqual(C.read(0).gap,12.25,'kept from an earlier drive: 1/8 m at once');}
  // a car without the interface: quietly nothing
  const none=new LeadVehicle({loadConfig:()=>({fields:{}}),watch:()=>{throw new Error('no');}},null,null,()=>0);none.sync(true);assert.strictEqual(none.status(0).state,'not_installed');assert.strictEqual(none.read(0),null);
  // install time: added where the catalog has it
@@ -127,11 +139,21 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
   assert.deepStrictEqual(R.decodeFront(Buffer.from('fd0ffd0ffd0ffd0ffd0201','hex')),{id:253,speedX:4093,speedY:4093,gapX:4093,gapY:4093,qualifier:2,ext:1},'the radar parked, as on the car');}
  // 1.3.91 (issue appsKOR#5): the distance shown from the bumper, -2 m by default (0 to -3 m, 0.5 m steps), the time gap with it
  {const {corrected}=require('../../apps/cluster_redline/lead-vehicle'),{settings:S}=require('../../apps/cluster_redline/policy');
+  assert.strictEqual(S({}).hudHeadwayGapUnit,'auto');assert.strictEqual(S({hudHeadwayGapUnit:'4'}).hudHeadwayGapUnit,'4');assert.strictEqual(S({hudHeadwayGapUnit:'3'}).hudHeadwayGapUnit,'auto');
   assert.strictEqual(S({}).hudHeadwayCorrection,-2,'-2 m by default');assert.strictEqual(S({hudHeadwayCorrection:-0.7}).hudHeadwayCorrection,-0.5);
   assert.strictEqual(S({hudHeadwayCorrection:-9}).hudHeadwayCorrection,-3);assert.strictEqual(S({hudHeadwayCorrection:2}).hudHeadwayCorrection,0);assert.strictEqual(S({hudHeadwayCorrection:'x'}).hudHeadwayCorrection,-2);
   const c=corrected({gap:20,headway:1.0,closing:-3,level:'amber'},-2);assert.strictEqual(c.gap,18);assert(Math.abs(c.headway-0.9)<1e-9);assert.strictEqual(c.level,'amber','the time gap from the corrected distance (0.9 s closing in at 3 km/h: amber)');assert.strictEqual(c.closing,-3);
   assert.strictEqual(corrected({gap:2,headway:null,closing:null,level:'ok'},-2).gap,0,'right behind it: 0 m');assert.strictEqual(corrected({gap:1.2,headway:null,level:'ok'},-2).gap,0,'never under 0');
   const raw={gap:20,headway:1,level:'amber'};assert.strictEqual(corrected(raw,0),raw,'0: as the car sends');assert.strictEqual(corrected(null,-2),null);
   assert.deepStrictEqual(corrected({gap:5,go:true},-2),{gap:3,go:true},'the moving-off badge too');}
+ // (1.6.38) the gap unit button on the headway screen: Auto first, each press the next; the auto decision shown
+ if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(dir+'/settings-ui'),{Canvas}=require(dir+'/kit/canvas'),spec=require(dir+'/kit/app-spec.json'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});v.hudHeadway='simple';
+  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');page.open='headway';
+  const shot=(live)=>{const texts=[],cv=new Canvas(1600,520),tx=cv.text;cv.text=function(t){texts.push(String(t));return tx.apply(this,arguments);};page.draw(cv,'',live);return {texts,targets:cv.targets};};
+  const live=(fine)=>({headway:{state:'subscribed',received:5,now:{gap:3,headway:null},fineSeen:fine,raw:{status:2,gap:18,gapX:null,gapM:4.5,unit:4}}});
+  let o=shot(live(false));assert(o.texts.some(t=>/1\/4 m/.test(t)&&/gapX/.test(t)),'auto, no gapX: 1/4 m');assert(o.texts.some(t=>/gap 18 \(4\.5 m\)/.test(t)),'the gap read in brackets');
+  assert(shot(live(true)).texts.some(t=>/1\/8 m/.test(t)&&/gapX/.test(t)),'auto, gapX seen: 1/8 m');
+  o.targets.find(t=>t.id==='headway-unit').run();assert.strictEqual(v.hudHeadwayGapUnit,'1');
+  for(let i=0;i<4;i++)shot(live(false)).targets.find(t=>t.id==='headway-unit').run();assert.strictEqual(v.hudHeadwayGapUnit,'auto','round again');}
  console.log('PASS: HUD headway badge: GapVehicleAhead read only while on, fine distance first, time gap from our speed (none below 12 km/h), closing speed, colour steps, install-time input, settings, overlay'+(process.argv[2]?', drawn':''));
 })().catch(e=>{console.error(e);process.exitCode=1;});

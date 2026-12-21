@@ -81,9 +81,9 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.28: the wheel to the app in its own small line, when it moved 1 ° (app 1.5.64)
 // 0.13.27: the wheel angle (root SteeringAngle) to the app while its AR navigation layout shows; ar.log only when asked (app 1.5.63)
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
-// 0.14.23 (app 1.6.35, the user: does Android Auto / CarPlay send the speed limit?): nav-capture.log (nav-capture.js)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
-const VERSION = '0.14.23', { Share } = require('./share'), { Probe } = require('./probe');
+// 0.14.25 (app 1.6.37, the user: Android Auto sends no speed limit or camera, put it back): 0.14.23-0.14.24's nav-capture.log taken out
+const VERSION = '0.14.25', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -440,28 +440,6 @@ function syncAr(ar, c) {
     if (!arLog.on) return;
     const k = arChild; arChild = null; arLog.reset(); endChild(k);
 }
-// 0.14.23 (app 1.6.35, the user: does Android Auto / CarPlay send the speed limit?): nav-capture.log (nav-capture.js),
-// every field and event of the navigation, phone projection and display services, its own redline-someip while the app asks
-const navCapture = new (require('./nav-capture').NavCapture)(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT);
-let capChild = null;
-function syncCapture(cap, c) {
-    const now = Date.now();
-    if (cap) {
-        const dir = require('./share').folderOf(c);
-        if (!navCapture.ask(cap, dir, now)) return;
-        let list = []; try { list = navCapture.start(); } catch (e) { navCapture.child = 'error'; return; }
-        if (!list.length) { navCapture.child = 'none'; navCapture.write(); return; }
-        try { capChild = someip(list, 'capture', 'alone'); } catch (e) { navCapture.child = 'error'; return; }
-        const k = capChild; navCapture.child = 'starting';
-        lines(k, () => capChild === k, (l) => navCapture.line(l, Date.now()));
-        k.on('error', () => { navCapture.child = 'error'; }); k.on('exit', () => { if (capChild === k) { capChild = null; navCapture.child = 'exited'; } });
-        log('nav capture started: ' + list.length + ' subscriptions');
-        return;
-    }
-    if (!navCapture.on) return;
-    navCapture.add({ t: now, src: 'log', k: 'stop', v: null }); navCapture.write();
-    const k = capChild; capChild = null; navCapture.reset(); endChild(k);
-}
 // 0.14.13: the power-off check (power-log.js), one more redline-someip while the app asks ({power: {...}}, every
 // second) and for 2 minutes after: the app and its HUD may go before the car's power state does
 const powerLog = new (require('./power-log').PowerLog)(process.env.REDLINE_OAP_ROOT, { socketPath: process.env.REDLINE_COMFORT_SOCK || undefined });
@@ -524,7 +502,7 @@ function sendWheel() {
 // subscriptions at the top, what each feature reads and how much came (counts and ages only, no position)
 // 0.13.36 (the user's System Monitor: still 16 redline-someip with 0.13.35) which ones run, so the probe says why
 function readers() { const r = [];
-    [['main', child], ['position', posChild], ['acc', accChild], ['explore', exploreChild], ['probe', probeChild], ['discover', discChild], ['ar', arChild], ['capture', capChild], ['turn', turnChild], ['pdc', pdcChild]].forEach((x) => { if (x[1]) r.push(x[0]); });
+    [['main', child], ['position', posChild], ['acc', accChild], ['explore', exploreChild], ['probe', probeChild], ['discover', discChild], ['ar', arChild], ['turn', turnChild], ['pdc', pdcChild]].forEach((x) => { if (x[1]) r.push(x[0]); });
     multiChildren.forEach((c) => r.push('media player ' + c.sid + '@' + c.inst)); return r; }
 function mainText(now) {
     now = now || Date.now(); const age = (at) => (typeof at === 'number' ? Math.round((now - at) / 1000) + ' s ago' : 'never');
@@ -630,7 +608,7 @@ function stopChild() { if (!child) return; endChild(child); }
 // out in the next message (100 ms) whenever one changed; the QR log's and ar.log's status stay once a second
 // (0.14.6, the user: the CPU too high) taken back: nothing sets probeChanged now, the probe's values go once a second (slow)
 const SLOW_MS = 1000; let slowAt = 0, probeChanged = false;
-function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; const probeDirty = probeChanged; probeChanged = false; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow || probeDirty ? (probe.on ? probe.status(!slow) : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, power: slow ? (powerLog.on ? powerLog.status() : undefined) : undefined, capture: slow ? (navCapture.on ? navCapture.status() : undefined) : undefined, keep: slow ? undefined : 1 }) + '\n'; }
+function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; const probeDirty = probeChanged; probeChanged = false; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow || probeDirty ? (probe.on ? probe.status(!slow) : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, power: slow ? (powerLog.on ? powerLog.status() : undefined) : undefined, keep: slow ? undefined : 1 }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
 function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
@@ -645,7 +623,6 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
     if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);
     if (c.power && typeof c.power === 'object') syncPower(c.power, c);
-    if (c.navCapture && typeof c.navCapture === 'object') syncCapture(c.navCapture, c);   // 0.14.23
     // 0.13.22: the cover picture the app has (probe.js music: sent again only for a new one)
     if (typeof c.coverSeq === 'number') probe.coverWant = c.coverSeq;
     // 0.14.17 (app 1.6.17): the cover at 192 x 192 when the app asks (its buffer takes it); a change reads the file again
@@ -671,11 +648,9 @@ function serve() {
     // 0.13.24: a line of ar.log a second while the app asks, and the log stopped 5 s after it no longer does
     setInterval(() => { const now = Date.now(); if (!arLog.on) return; if (!arLog.wanted(now)) syncAr(null); else arLog.write(now); }, 1000);
     // 0.14.13: power.log's lines once a second, the check stopped 2 minutes after the app last asked
-    // 0.14.23: nav-capture.log's lines once a second, the capture stopped 5 s after the app no longer asks
-    setInterval(() => { const now = Date.now(); if (!navCapture.on) return; if (!navCapture.wanted(now)) syncCapture(null); else navCapture.write(); }, 1000);
     setInterval(() => { if (!powerLog.on) return; if (!powerLog.wanted(Date.now())) syncPower(null); else powerLog.write(); }, 1000);
     setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); try { multiTick(Date.now()); } catch (e) {} }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); syncPower(null); syncCapture(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncProbe(false); syncAr(null); syncPower(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();

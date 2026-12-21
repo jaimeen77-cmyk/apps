@@ -2,6 +2,32 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.38 (radar gap unit: the moving-off alert on cars without gapX)
+
+- Reports from two ID 6.5 drivers: the car ahead shown 15-16 m away while it stood about 3 m ahead, and no moving-off alert at any setting.
+  - Their cars send only the radar's coarse distance (gap), never gapX. The app read gap as metres. It is not: gap 6 stuck to the car ahead, gap 18 at about 3-4.5 m, gap 29 at about 7 m, so about 1/4 m. On the user's car (with gapX) gap 78 came with gapX 9.8 m, so 1/8 m there.
+  - Read as metres, the car ahead looked 15-20 m away while we stood: the alert (armed within 20 m, then 1-3 m further) never had a chance.
+- New on HUD → Lead-car headway: **Radar distance unit (gap)**, Auto by default; each press the next (Auto, 1 m, 1/2 m, 1/4 m, 1/8 m).
+  - Auto: 1/8 m on a car that has ever sent gapX (kept in the settings, so from the next start at once), else 1/4 m. The line under the button says which.
+  - On a car with gapX nothing changes: gapX is read first, as before; gap only fills in a moment it is missing.
+  - The "From the car" line shows the distance read in brackets after gap (e.g. "gap 18 (4.5 m)").
+  - Cars without gapX: check the distance again and set the distance correction anew (likely 0 to -1.5 m; the radar sits in the bumper there). 1 m gives back the reading of 1.6.37.
+- With QR log collection → Warning recording on, road-alerts.log also gets a line at each step of the moving-off alert: armed (the nearest car while standing), fired, or let go without firing, with gap as sent and as read, the unit and the speed.
+- 앞차 간격에 '레이더 거리 단위 (gap)' 추가(기본 자동): gapX를 받은 적 있는 차는 1/8 m, 없는 차(iD 6.5 등)는 1/4 m로 읽습니다. gapX가 없는 차에서 앞차 거리가 크게 나오고 출발 알림이 안 되던 문제를 고칩니다. 그런 차는 거리 보정을 다시 맞춰 주세요(대략 0 ~ -1.5 m). 경고 기록이 켜져 있으면 출발 알림의 단계도 road-alerts.log에 남깁니다.
+
+## HUD Redline 1.6.37 (navigation capture taken out), lead helper 0.14.25
+
+- The user's nav-capture.log with 1.6.36 (Android Auto guiding, the services found on instance 128): Android Auto sent only the turn being approached (its distance and the road or direction text), which the HUD already shows from the same guidance list, never the one after it, and no speed limit or speed camera at all.
+  - So 1.6.35-1.6.36's capture is taken out again: the "Navigation · phone capture" switch on the QR log page, the helper's nav-capture.js and its row on the QR page.
+  - **Delete logs** also removes nav-capture.log (and nav-capture.log.1) left by those versions.
+
+## HUD Redline 1.6.36 (navigation capture on the right instance), lead helper 0.14.24
+
+- The user's nav-capture.log (2026-12-21, 20 minutes with Android Auto guiding): only 6 of the 48 services were offered on instance 1, the one the capture subscribed. Android Auto, CarPlay, ProjectedModeGuiding, Guidance and Routing were not, so none of their values came.
+  - The car offers some services on another instance (its Positioning comes on 128).
+  - The helper now also asks each service on any instance (availability only). A service not offered where it is subscribed, and offered elsewhere, is subscribed there 3 s later.
+  - Each instance found ("found 0xfb1a/128") and each move ("instance 0xfb1a 1 -> 128", then "subscribed again") is a line in nav-capture.log.
+
 ## HUD Redline 1.6.35 (navigation and phone values capture), lead helper 0.14.23
 
 - The user's question: do Android Auto and CarPlay send the speed limit or speed cameras to the car?

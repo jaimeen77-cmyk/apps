@@ -207,7 +207,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','musicUsbMore','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','phoneCapture','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','comfortShiftRpm','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','musicUsbMore','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -899,6 +899,12 @@ class SettingsPage{
    this.button(cv,local,'−',1110,146,70,64,()=>step(-0.5),false,'headway-correction-less');
    cv.roundRect(1192,146,260,64,6,'#1b2027');const t=(c<0?'-':'')+Math.abs(c).toFixed(1)+' m';cv.text(t,1322-cv.textWidth(t,28,{literal:true})/2,188,28,'#f3f5f7',{literal:true});
    this.button(cv,local,'+',1464,146,70,64,()=>step(0.5),false,'headway-correction-more');}
+  // (1.6.38) the radar gap's unit: Auto (1/8 m on a car that ever sent gapX, else 1/4 m) or chosen; each press the next
+  {const U=[['auto','Auto'],['1','1 m'],['2','1/2 m'],['4','1/4 m'],['8','1/8 m']],cur=Math.max(0,U.findIndex(o=>o[0]===(cfg.hudHeadwayGapUnit||'auto'))),hh=this.liveState&&this.liveState.headway;
+   cv.text(tr('Radar distance unit (gap)'),1110,262,17,'#91a1b6',{literal:true});
+   this.button(cv,local,tr(U[cur][1]),1110,270,424,64,()=>set('hudHeadwayGapUnit',U[(cur+1)%U.length][0]),false,'headway-unit');
+   cv.text(U[cur][0]==='auto'?tr(hh&&hh.fineSeen?'Auto: gapX received → 1/8 m':'Auto: no gapX → 1/4 m'):tr('Chosen: gap ×')+' '+U[cur][1].replace(' m',''),1110,360,16,'#5ee08f',{literal:true});
+   cv.text(tr('See if the distance in brackets is right; the rest with the distance correction'),1110,384,15,'#91a1b6',{literal:true});}
   cv.text(tr('The car ahead as the radar measures it: time gap at your speed and distance (Detailed: closing speed too).'),100,252,21,'#c1cddd',{literal:true});
   cv.text(tr('Standing behind a car that moves off: Moving off in green for 3 s.'),330,122,18,'#3ddc6a',{literal:true});
   // (1.5.25) the safe step's colour: blue (as before) or white; amber and red stay. Bottom left, clear of the car's values
@@ -925,7 +931,7 @@ class SettingsPage{
   // Cluster Redline's root helper (1.3.74): installed and answering, what it receives
   if(h&&cfg.hudHeadway!=='off'&&h.helper){const x=h.helper,cm=x.cam||{},rd=x.radar||{},on=x.state==='connected'||x.lines>0;
    cv.text(tr('Lead-car helper')+': '+(!on?tr('not installed (Store: Cluster Redline lead-car helper)'):tr('connected')+' · '+tr('camera')+' '+tr('received')+' '+(cm.rx||0)+(cm.lead?' · '+tr('car followed')+' #'+cm.lead.id+' '+cm.lead.m+' m':' · '+tr('no car ahead'))+(typeof cm.objects==='number'?' · '+tr('road users')+' '+cm.objects:' · '+tr('helper 0.2 (update)'))+' · '+tr('radar')+' '+(rd.rx||0)+(rd.gapX!==null&&rd.gapX!==undefined?' (gapX '+rd.gapX+')':'')),100,426,16,on?(cm.lead?'#5ee08f':'#c1cddd'):'#ffad45',{literal:true});}
-  if(h&&cfg.hudHeadway!=='off')cv.text(tr('From the car')+': '+tr('received')+' '+(h.received||0)+' · status '+f(r.status)+' · gap '+f(r.gap)+' · gapX '+f(r.gapX)+' · object '+f(r.object)+' · qualifier '+f(r.qualifier)+(r.kind?' · '+r.kind:''),100,344,16,'#7f8b9a',{literal:true});
+  if(h&&cfg.hudHeadway!=='off')cv.text(tr('From the car')+': '+tr('received')+' '+(h.received||0)+' · status '+f(r.status)+' · gap '+f(r.gap)+(typeof r.gapM==='number'?' ('+r.gapM.toFixed(1)+' m)':'')+' · gapX '+f(r.gapX)+' · object '+f(r.object)+' · qualifier '+f(r.qualifier)+(r.kind?' · '+r.kind:''),100,344,16,'#7f8b9a',{literal:true});
    // (1.3.106) how soon the moving-off alert comes: one button, each press the next (off → faster → quick → relaxed)
    {const DEP=[['off','Off'],['faster','Faster (1 m)'],['quick','Quick (1.5 m)'],['relaxed','Relaxed (3 m)']],cur=DEP.findIndex(o=>o[0]===(cfg.hudHeadwayDepart||'quick'));
     this.button(cv,local,tr('Moving-off alert')+' · '+tr(DEP[cur<0?2:cur][1]),796,448,402,64,()=>set('hudHeadwayDepart',DEP[((cur<0?2:cur)+1)%DEP.length][0]),false,'headway-depart');}
@@ -1234,15 +1240,9 @@ class SettingsPage{
   // (1.3.100) the warnings' recording (road-alerts.log) switched here
   // (1.5.63, the user) the AR navigation log (ar.log, the AR turn check) switched here too
   // (1.5.69, the user) the probe log (the app's CPU and memory only) and the warnings' recording: nothing else collected
-  // (1.6.35, helper 0.14.23, the user: does Android Auto / CarPlay send the speed limit?) nav-capture.log: every value of the
-  // navigation, phone projection and display services, written by the helper (root) while this is on
-  [['phoneCapture','Navigation · phone capture','navcap'],['probeLog','Probe log (CPU / memory)','probelog'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=272+r*58;
+  [['probeLog','Probe log (CPU / memory)','probelog'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=330+r*58;
    cv.text(tr(label),100,y+35,22,'#f3f5f7',{literal:true});
    [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,52,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
-  {const c=this.liveState&&this.liveState.navCapture,sz=x&&x.sizes&&x.sizes['nav-capture.log'],on=cfg.phoneCapture==='on';
-   const t=!on?tr('Turn it on with the phone\'s guidance, then download nav-capture.log'):!c||!c.on?tr('waiting for the helper'):c.child==='none'?tr('none of these services in this car'):c.child==='error'?tr('subscription error')+(c.error?' · '+c.error:''):
-    tr('{n} services').replace('{n}',c.ifaces)+' · '+tr('{n} values').replace('{n}',c.specs)+' · '+tr('{n} changed').replace('{n}',c.changed)+' · '+kb(sz)+(c.error?' · '+c.error:'');
-   cv.text(t,780,272+38,16,on&&c&&c.on&&!c.error?'#5ee08f':'#91a1b6',{literal:true});}
   // (1.5.111, the user: "the carOn log screen out") the power-off log's row is gone again (its check found what it was for)
   this.button(cv,local,tr('Save a miss'),84,448,300,64,()=>{set('roadLogMissAt',Date.now());},false,'roadlog-miss');
   // (1.4.2) the HUD coordinate grid (grid-overlay.js): shown while this screen is open, to photograph where the
