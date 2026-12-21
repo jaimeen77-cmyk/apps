@@ -27,6 +27,10 @@ function demand(base,mode){
  // (1.4.45) the parking radar: the gear (R / P) and the speed, whatever the layouts show
  const pdc=enabled&&cfg.hudPdc==='on'&&!cfg.hudPdcHidden;
  if(arNav)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
+ // (1.6.42, an ID 6.5 driver's road-alerts.log: speed null on every line, the vehicle alerts off) the lead-car headway
+ // (its time gap and the moving-off alert's standing) reads our speed too: asked for whenever it is on, not only with
+ // the vehicle alerts, the AR layout or the 0-100 screen
+ if(enabled&&cfg.hudHeadway&&cfg.hudHeadway!=='off')add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  if(gear||pdc){add(V,'statusGearboxDrive');add(V,'DataPowerTrain2');add('de.bmw.infotainment.misc.MDrive','dataDisplayGearbox');}
  // The Tyres & trip layout's car reads the tyre temperatures and pressures.
  faces.forEach(d=>{if(cfg[d+'Design']==='rl-tyres'&&!cfg[d+'RlCarHidden'])aux.add('tyres');});
