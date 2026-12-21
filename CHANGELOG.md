@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.41 (why the moving-off alert does not arm, in the warning log)
+
+- An ID 6.5 driver after 1.6.38: the gap to the car ahead now matches, but still no moving-off alert; and with QR log collection → Warning recording on for an hour's drive, no road-alerts.log at all. 1.6.38 writes a line when the alert arms, so the alert never armed there: either the app never took us as standing (our speed), or no car was read within 20 m while we stood.
+- Value check: with Warning recording on and the headway badge on, road-alerts.log now gets `depart` lines of their own:
+  - `recording`: once when the recording starts (an empty log then means the badge was off or the file cannot be written);
+  - `stood, not armed`: once a stop, 3 s into it, when no car within 20 m armed it;
+  - `no speed`: at most every 30 s, a car read within 20 m while our speed is not known.
+  - Each with the speed (`v`, the last one `lastV`, its age `speedAge` ms), the gap as read and from the camera (`camGap`), where it came from, the radar as read (`raw`) and as the helper sent it (`helperRadar`), and the gear.
+- 앞차 출발 알림이 켜지지 않는 이유를 경고 기록(road-alerts.log)에 남깁니다. 경고 기록을 켜고 신호 대기를 몇 번 한 뒤 QR로 road-alerts.log를 보내 주세요.
+- Test: `depart-probe`.
+
 ## HUD Redline 1.6.40 · lead helper 0.14.26 (seat belt value check)
 
 - The user: a seat belt alert on the HUD. The car's catalog (the user's services.txt) has two places: CDS2's `statusBeltContacts2` and `de.bmw.dass.BeltContactSeatOccupancy` 0x3530 (`StatusBeltContactSeatOccupying`, `StatusActivationSeatbeltReminder`). Seats Easy Access's check (2026-12-19) saw 0x3530 offered with the car off and not changing; nothing is known of them with the engine on.

@@ -35,4 +35,21 @@ class LeadDeparture {
     }
     status(now) { return { armed: this.armed, standing: this.standSince !== null && now - this.standSince >= STAND_MS, nearest: this.nearest, showing: now < this.showUntil, fired: this.fired }; }
 }
-module.exports = { LeadDeparture, NEAR_M, AWAY_M, SHOW_MS, LEVELS };
+// (1.6.41, an ID 6.5 driver: Warning recording on for an hour, no road-alerts.log at all, so the alert never armed)
+// Why it does not arm, into road-alerts.log: once a stop has lasted 3 s without arming ('stood, not armed'), and, at most
+// every 30 s, while a car is read within 20 m but our speed is not known ('no speed'); and one line when the recording
+// starts with the alert on ('recording', so an empty log means the alert never stood). Each line has what the alert reads.
+const PROBE_STAND_MS = 3000, PROBE_NOSPEED_MS = 30000;
+class DepartProbe {
+    constructor() { this.stopNoted = false; this.noSpeedAt = -Infinity; this.started = false; }
+    /** now (ms), ds (LeadDeparture status()), info { v (km/h or null), gap (m or null) }: the stage to note, or null. */
+    step(now, dep, ds, info) {
+        if (!this.started) { this.started = true; return 'recording'; }
+        const v = info && typeof info.v === 'number' ? info.v : null, gap = info && typeof info.gap === 'number' ? info.gap : null;
+        if (!ds.standing) this.stopNoted = false;
+        else if (!this.stopNoted && !ds.armed && dep.standSince !== null && now - dep.standSince >= PROBE_STAND_MS) { this.stopNoted = true; return 'stood, not armed'; }
+        if (v === null && gap !== null && gap <= NEAR_M && now - this.noSpeedAt >= PROBE_NOSPEED_MS) { this.noSpeedAt = now; return 'no speed'; }
+        return null;
+    }
+}
+module.exports = { LeadDeparture, DepartProbe, PROBE_STAND_MS, PROBE_NOSPEED_MS, NEAR_M, AWAY_M, SHOW_MS, LEVELS };
