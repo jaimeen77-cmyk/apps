@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.36 (navigation capture on the right instance), lead helper 0.14.24
+
+- The user's nav-capture.log (2026-12-21, 20 minutes with Android Auto guiding): only 6 of the 48 services were offered on instance 1, the one the capture subscribed. Android Auto, CarPlay, ProjectedModeGuiding, Guidance and Routing were not, so none of their values came.
+  - The car offers some services on another instance (its Positioning comes on 128).
+  - The helper now also asks each service on any instance (availability only). A service not offered where it is subscribed, and offered elsewhere, is subscribed there 3 s later.
+  - Each instance found ("found 0xfb1a/128") and each move ("instance 0xfb1a 1 -> 128", then "subscribed again") is a line in nav-capture.log.
+
 ## HUD Redline 1.6.35 (navigation and phone values capture), lead helper 0.14.23
 
 - The user's question: do Android Auto and CarPlay send the speed limit or speed cameras to the car?
