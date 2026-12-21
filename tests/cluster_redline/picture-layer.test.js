@@ -21,7 +21,7 @@ fs.writeFileSync(path.join(tmp,'my-pictures','stop.mpic'),MP.encode(fit('big-640
 MP.setDir(tmp);MP.scan(0,true);MP.reset();
 let speed=50;const run=(cfg,client,from,to,speed)=>{const out=client.out||(client.out=new Outputs(client,require(root+'/draw'),require(root+'/hud-compose')));
  for(let t=from;t<=to;t+=50){out.policy.modeSample(1,t-1000);out.policy.rpmSample(3000,t);out.aux={car:{cluster:MP.frameOf('cluster','D',speed,t,{lat:0,long:0}),hud:MP.frameOf('hud','D',speed,t,{lat:0,long:0})}};client.last=out.tick(t,cfg);}return client.out;};
-const cfg={clusterDesign:'rl-car',hudDesign:'rl-car',sportClusterOutput:'redline',sportHudOutput:'redline'};
+const cfg={clusterDesign:'rl-car',hudDesign:'rl-car',sportClusterOutput:'redline',sportHudOutput:'redline',hudAnimation:'on'};   // (1.5.59: Animation a hidden setting in both editions)
 const c=new Client(),out=run(cfg,c,1000,5000,50);
 const pics=[...c.layers.entries()].filter(([r])=>r!==out.cluster.ref&&r!==out.hud.ref);
 assert.strictEqual(pics.length,2,'a picture layer on the cluster and on the HUD');

@@ -48,5 +48,4 @@ for t in $list; do case $t in *profile-settings*|*target-migration*) arg=$W/up;;
   if timeout 300 node "$t" $arg > "$W/last-$(basename "$t").txt" 2>&1; then pass=$((pass+1)); else fail=$((fail+1)); failed="$failed $t"; fi; done
 echo "cluster_redline tests: $pass passed, $fail failed$([ -n "$failed" ] && echo ":$failed")  (output: $W/last-<test>.txt)"
 if [ $# -eq 0 ]; then node tests/store.test.js . >/dev/null 2>&1 && echo "store test: passed" || { echo "store test: FAILED"; fail=$((fail+1)); }; fi
-git checkout -q -- storage.log storage_en.log 2>/dev/null
 [ $fail -eq 0 ]

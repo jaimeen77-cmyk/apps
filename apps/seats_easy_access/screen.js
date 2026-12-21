@@ -1,274 +1,137 @@
 'use strict';
-const { EasyAccess, ownMoves } = require('./core');
-const { translator, korean } = require('./i18n');
-const { t } = require('./kit/i18n');
-const { makeLayer } = require('./kit/record');
+// Seats 0.11.0: one plain screen. Saves (exit position, M1, M2: Comfort's own memories, not the car's buttons); the
+// driver (BMW profile) and their choice for ignition on (M1 / M2 / none); ignition off: exit position on / off (0.11.0);
+// what Comfort reports and how the last ignition off and on went. 0.12.0: Get logs (the Seats helper's page, a QR code in
+// the right panel while it is on). 0.16.0: the switch "door shut: before the ignition" (off by default) and the
+// Occupancy check (seats-helper 0.6.0: the car's seat occupancy and belt values in the right panel). 0.18.0 (the user):
+// Get logs and the Occupancy check gone; one switch on the right, App on / off. No pictures; drawn only while shown and only when what it shows changed.
 const G = require('./kit/gauges');
-const BG = require('./bg');
-const seat = require('./seat-image');
-const Runtime = require('./runtime');
-// the HMI's back arrow column (x 0..84 of the 1920 px screen): the photo starts right of it, where the menu does
-const HMI_LEFT = 84, TAB_BAR = 38;
+const Seats = require('./seats');
+const W = 1600, H = 520;
+// the HMI bar buttons app.json still declares (the 0.7 screen's; kept so the Store's prepared UI stays valid): hidden
+const OLD_BUTTONS = ['BTN_IGNITION_M1', 'BTN_LOG_SOURCE', 'BTN_DRIVER', 'BTN_PASSENGER', 'BTN_AXIS', 'BTN_MINUS', 'BTN_PLUS',
+    'BTN_SAVE', 'BTN_M1', 'BTN_M2', 'BTN_M3', 'BTN_EXIT_SAVE', 'BTN_EXIT', 'BTN_ROOM', 'BTN_REFRESH', 'BTN_AUTO', 'BTN_STOP',
+    'BTN_LOGS', 'BTN_LOG_HOLD', 'BTN_LOG_OLDER', 'BTN_LOG_NEWER', 'BTN_LOG_REFRESH'];
+const EN = {
+    '시트 Easy Access': 'Seats Easy Access', '하차 위치 저장': 'Save exit position', 'M1 저장': 'Save M1', 'M2 저장': 'Save M2',
+    '운전자': 'Driver', '이 운전자가 시동을 켜면': 'This driver, ignition on', 'M1으로': 'to M1', 'M2로': 'to M2', '안 함': 'none',
+    '알 수 없음 (BMW 프로필 없음 · 게스트)': 'unknown (no BMW profile, guest)', '프로필 읽는 중': 'reading the profile', '이름 없는 프로필': 'profile without a name', '지금': 'now',
+    '켜짐': 'On', '꺼짐': 'Off', '저장됨': 'saved', '저장됨(다시 저장)': 'saved (save again)', '없음': 'none', '연결됨': 'connected', '연결 중': 'connecting',
+    '설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요': 'not installed · install Comfort (IterioDev) from the Store',
+    '하차 위치': 'Exit position', '마지막 시동 끔': 'Last ignition off',
+    '시동 꺼짐 · 이동 준비': 'ignition off · about to move', '하차 위치 도착': 'at the exit position', 'Comfort가 움직이지 않음': 'Comfort did not move', '운전자별 시동 이동': 'Ignition move per driver',
+    '프로필 없음 · 게스트': 'no profile, guest', '마지막 시동': 'Last ignition', '대기': 'idle', '시동 감지 · 8초 뒤 이동': 'ignition on · moving in 8 s',
+    '이동 중': 'moving', '도착': 'arrived', '이미 그 자리': 'already there', '덜 감': 'short', '취소': 'cancelled', '시트가 옮겨져 있어 그대로 둠': 'seat moved meanwhile, left there', '이 운전자는 안 함': 'none for this driver',
+    '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
+    '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.': '2. Each driver picks: ignition on to M1 / to M2 / none. Drivers are told apart by BMW profile.',
+    '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.': '3. Ignition off: the exit position; back in with the door shut, or ignition on: the chosen memory.',
+    '앱 작동': 'App', '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
+    'M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.': 'M1 and M2 are kept by Comfort, not on the car\'s memory buttons. The seat is moved by Comfort, made by IterioDev.',
+};
+const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함', moved: '시트가 옮겨져 있어 그대로 둠', door: '문 닫힘 · 시동 전 이동', back: '하차 위치로 되돌림' };
+const OFF_TEXT = { idle: '대기', waiting: '시동 꺼짐 · 이동 준비', sent: '이동 중', arrived: '하차 위치 도착', short: 'Comfort가 움직이지 않음', cancelled: '취소' };
+const CHOICE_TEXT = { m1: 'M1', m2: 'M2', none: '안 함' };
 
-async function start(ctx, options) {
-    const opts = options || {}, translate = translator(opts.language), pre = korean(opts.language), tr = (value) => translate(t(pre(value)));
-    const runtime = ctx.background || Runtime.start(ctx, opts);
-    const { client, auto, driver, demo } = runtime;
-    const moves = ownMoves(client);
-    const easy = new EasyAccess(client, driver);
-    // Native/Iterio renderers do not accept the upstream OP_IMAGE upload.
-    // Cache the photo as gradient columns, as Storage does for its background.
-    const pixels = seat.pixels();
-    const seatWidth = 220, seatHeight = 330;
-    const seatLayer = makeLayer(seatWidth, seatHeight, (r) => {
-        for (let x = 0; x < seatWidth; x += 1) {
-            for (let top = 0; top < seatHeight; top += 60) {
-                const height = Math.min(60, seatHeight - top), stops = [];
-                // Pixel-resolution bands, each within the GPU's 64-stop limit.
-                for (let k = 0; k <= height; k++) {
-                    const y = k;
-                    const sx = Math.min(seat.w - 1, Math.floor(x * seat.w / seatWidth));
-                    const sy = Math.min(seat.h - 1, Math.floor((top + y) * seat.h / seatHeight));
-                    const offset = (sy * seat.w + sx) * 4;
-                    stops.push([y / height, [pixels[offset], pixels[offset + 1], pixels[offset + 2], pixels[offset + 3]]]);
-                }
-                if (stops.some((stop) => stop[1][3] > 0)) r.gradientRect(x, top, 1, height, stops);
-            }
-        }
-    });
-    let axis = 'SLV', last = '', rendering = null, closed = false, page = 0;
-    let jogTargets = [], touchJog = null, controllerJog = null;
-    // the HMI bar buttons of the Logs tab (removed in 0.6.11) are still declared in app.json: kept hidden
-    const RETIRED = ['BTN_LOGS', 'BTN_LOG_SOURCE', 'BTN_LOG_HOLD', 'BTN_LOG_OLDER', 'BTN_LOG_NEWER', 'BTN_LOG_REFRESH'];
-    const axes = ['SLV', 'SHV', 'LNV', 'SNV', 'KHV'];
-    const labels = { SLV: ['◀', '▶', 'Fore / aft'], SHV: ['▼', '▲', 'Height'],
-        LNV: ['◀', '▶', 'Backrest'], SNV: ['▼', '▲', 'Cushion'], KHV: ['▼', '▲', 'Headrest'] };
-    function foreground() {
-        const on = demo || (!!ctx.ui.isVisible('MAIN') && (!ctx.ui.hasFocus || ctx.ui.hasFocus('MAIN')));
-        if (easy.foreground !== on) {
-            easy.setForeground(on);
-            if (!on) (endJog() || moves.stop()).catch(() => {});   // never Comfort's own door moves
-        }
+function start(ctx, options) {
+    const opts = options || {};
+    let english = false; try { english = (opts.language || require('./kit/i18n').getLanguage()) === 'en'; } catch (e) {}
+    const tr = (s) => (english && EN[s]) || s;
+    const runtime = ctx.background || Seats.start(ctx, opts);
+    const seats = runtime.seats;
+    const shown = () => !ctx.ui.isVisible || !!ctx.ui.isVisible('MAIN');
+    let last = '', rendering = null, closed = false;
+    if (ctx.hideButton) OLD_BUTTONS.forEach((id) => ctx.hideButton(id));
+
+    function button(cv, label, x, y, w, h, on, fn, id, dim) {
+        cv.card(x, y, w, h, 14, [[0, on ? '#5e3039' : '#3d4146'], [0.5, on ? '#8f1f2b' : '#20262c'], [1, '#10151a']]);
+        cv.strokeRoundRect(x, y, w, h, 14, 1, on ? '#cf4c57' : dim ? '#4a4e53' : '#8a8d91');
+        cv.text(label, x + w / 2, y + h / 2 + 9, 24, dim ? '#6f767e' : '#ffffff', { align: 'center', literal: true });
+        if (!dim) cv.target(x, y, w, h, fn, id, 14);
     }
-    async function act(fn) {
-        foreground();
-        try { await fn(); } catch (e) { easy.message = e.message; }
-        last = ''; await render();
+    function row(cv, y, label, value, color) {
+        cv.text(label, 990, y, 20, '#91a1b6', { literal: true });
+        cv.text(value, 1540, y, 20, color || '#f3f5f7', { align: 'right', literal: true });
     }
-    function cycleAxis() {
-        const supported = client.state ? client.state.seats.axes[easy.selectedSeat] : [];
-        const list = axes.filter((a) => supported.indexOf(a) >= 0);
-        axis = list[(list.indexOf(axis) + 1) % list.length] || 'SLV';
-    }
-    function startJog(target) {
-        try {
-            auto.cancel('M1 cancelled: manual control');
-            easy.beginJog(target.axis, target.dir, true);
-            return true;
-        } catch (_) { return false; }
-    }
-    function endJog() {
-        touchJog = null;
-        controllerJog = null;
-        return easy.endJog();
-    }
-    const actions = {
-        BTN_IGNITION_M1: async () => {
-            if (!easy.foreground || easy.pending || easy.selectedSeat !== 'driver') return;
-            if (driver) {
-                const shown = driver.id;
-                await driver.refresh(true);
-                if (shown !== driver.id) return;
-            }
-            if (easy.foreground && !easy.pending && easy.selectedSeat === 'driver' && auto.toggle(client.state)) await runtime.poll();
-        },
-        BTN_DRIVER: () => { easy.selectSeat('driver'); page = 0; },
-        BTN_PASSENGER: () => { easy.selectSeat('passenger'); page = 1; },
-        BTN_REFRESH: () => easy.refresh(),
-        BTN_AUTO: () => {
-            if (auto.armed() && client.state && !client.state.settings.easyExit) {
-                throw new Error('자동 Easy Access를 켜려면 시동 시 M1 복귀를 끄세요.');
-            }
-            return easy.toggle();
-        },
-        BTN_AXIS: cycleAxis,
-        BTN_MINUS: () => easy.jog(axis, -1), BTN_PLUS: () => easy.jog(axis, 1),
-        BTN_SAVE: () => easy.armMemorySave(), BTN_M1: () => easy.memory(0),
-        BTN_M2: () => easy.memory(1), BTN_M3: () => easy.memory(2),
-        BTN_EXIT_SAVE: () => easy.save(easy.selectedSeat), BTN_EXIT: () => easy.move(easy.selectedSeat),
-        BTN_ROOM: () => easy.makeRoom(), BTN_STOP: () => easy.stop(),
-    };
-    Object.keys(actions).forEach((id) => {
-        const fn = actions[id];
-        if (/^BTN_(MINUS|PLUS|SAVE|M[123]|EXIT|EXIT_SAVE|ROOM|STOP)$/.test(id)) actions[id] = () => {
-            auto.cancel('M1 cancelled: manual control'); return fn();
-        };
-        ctx.ui.onClick(id, () => act(actions[id]));
-        if (ctx.hideButton) ctx.hideButton(id);
-    });
-    if (ctx.hideButton) RETIRED.forEach((id) => ctx.hideButton(id));
     function render(force) {
-        if (closed) return Promise.resolve();
+        if (closed || !shown()) return Promise.resolve();
         if (rendering) return force ? rendering.then(() => render(true)) : rendering;
-        const state = client.state, who = easy.selectedSeat;
-        const m1On = auto.enabled(state), m1Toggle = auto.canToggle(state), m1Armed = auto.armed();
-        const driverText = driver && (driver.known() ? driver.name || tr('BMW 운전자 인식됨') : tr('BMW 운전자 미인식'));
-        const personalM1 = driver && !!driver.personalM1(state);
-        const exitSaved = driver && !!driver.powerOffExit(state);
-        const commonExit = who === 'passenger' || !driver || (!driver.exit && !m1Armed);
-        const reserved = driver ? [driver.reserved(1), driver.reserved(2)] : [false, false];
-        const signature = JSON.stringify([state, client.at, who, easy.message, easy.pending, easy.foreground,
-            easy.saveMemory, axis, page, m1On, m1Toggle, m1Armed, driverText, personalM1, exitSaved, commonExit, reserved]);
+        const s = seats.status(), st = s.state;
+        const signature = JSON.stringify(s);
         if (!force && signature === last) return Promise.resolve();
         last = signature;
-        const cv = ctx.canvas(1600, 520).clear('#11161c');
+        const cv = ctx.canvas(W, H).clear('#11161c');
         const theme = Object.assign({}, ctx.theme(), { sel: '#e6404a' });
-        const frame = () => G.frame(cv, theme, [tr('운전석'), tr('조수석')], page,
-            demo ? [{ text: tr('PREVIEW'), color: '#f3bc56' }] : []);
-        // full-screen placement: the page's left edge lies under the HMI's back arrow column, so the photo
-        // starts where the menu does (the column's edge) and under the tab bar, not cut by the column
-        const place = cv.place, left = place && place.full ? Math.max(0, Math.ceil((HMI_LEFT - place.ox) / place.scale)) : 0;
-        BG.paint(cv, 1600, 520, left, TAB_BAR);
-        // Lighter veil than before so the BMW Coding photo shows, as on Cluster Redline's settings screen.
-        cv.fillRect(left, TAB_BAR, 1600 - left, 520 - TAB_BAR, [7, 11, 17, 105]);
-        // profile mark (Korean edition) in the free space between the seat and the automatic Easy Access switch.
-        const autoLabel = tr('자동 Easy Access') + (m1Armed ? ' · ' + tr('M1 우선') : '');
-        const autoWidth = cv.textWidth ? cv.textWidth(autoLabel, 23, { literal: true }) : 230;
-        BG.mark(cv, Math.min(1238, 1440 - autoWidth - 28), 100);
-        cv.blit(seatLayer, 650, 48);
-        const stationary = state ? (state.parked ? tr('정차') : tr('주행 중')) : tr('상태 없음');
-        cv.fillRect(38, 62, 4, 25, '#e6404a');
-        cv.text(tr(who === 'driver' ? '운전석' : '조수석') + ' · ' + stationary, 58, 83, 23, '#dbe2e9', { literal: true });
-        const ready = easy.foreground && !!state && !easy.pending;
-        function button(id, label, x, y, w, h, enabled, selected, fn) {
-            const color = id === 'BTN_STOP' ? '#b51d2c' : selected ? '#5e3039' : '#20262c';
-            const circle = w === h, radius = circle ? h / 2 : 14;
-            const featured = id === 'BTN_EXIT_SAVE' || id === 'BTN_ROOM';
-            cv.card(x, y, w, h, radius, [[0, enabled ? (featured ? '#44383f' : '#3d4146') : '#22262b'], [0.5, enabled ? color : '#1a1f26'], [1, enabled ? '#10151a' : '#181d23']]);
-            cv.strokeRoundRect(x, y, w, h, radius, 1, id === 'BTN_STOP' || featured ? '#cf4c57' : enabled ? '#8a8d91' : '#39434f');
-            const ink = enabled ? '#ffffff' : '#7a8592';
-            if (/^[◀▶▲▼]$/.test(label)) {
-                const cx = x + w / 2, cy = y + h / 2;
-                const points = label === '◀' ? [[6, -10], [-6, 0], [6, 10]] : label === '▶' ? [[-6, -10], [6, 0], [-6, 10]] :
-                    label === '▲' ? [[-10, 6], [0, -6], [10, 6]] : [[-10, -6], [0, 6], [10, -6]];
-                cv.line(cx + points[0][0], cy + points[0][1], cx + points[1][0], cy + points[1][1], 3, ink);
-                cv.line(cx + points[1][0], cy + points[1][1], cx + points[2][0], cy + points[2][1], 3, ink);
-            } else cv.text(tr(label), x + w / 2, y + h / 2 + 8, featured ? 24 : 21, ink, { align: 'center', literal: true });
-            if (enabled) cv.target(x, y, w, h, () => act(fn || actions[id]), id, radius);
-        }
-        cv.text(autoLabel, 1440, 76, 23, '#dbe2e9', { align: 'right', literal: true });
-        const automatic = state && state.settings.easyExit;
-        cv.card(1460, 49, 91, 40, 20, [[0, automatic ? '#f24954' : '#676b70'], [1, automatic ? '#920f20' : '#25292f']]);
-        cv.roundRect(automatic ? 1516 : 1466, 53, 32, 32, 16, '#f7f7f7');
-        if (ready) cv.target(1160, 45, 400, 48, () => act(actions.BTN_AUTO), 'BTN_AUTO', 20);
-        if (who === 'driver') {
-            button('BTN_IGNITION_M1', tr('Ignition M1') + ': ' + tr(m1On ? 'On' : 'Off'), 1200, 115, 350, 46,
-                ready && m1Toggle, m1On);
-            if (driverText) cv.text(driverText, 1540, 188, 20, '#c2ccd7', { align: 'right', literal: true });
-            if (driver && driver.known()) {
-                cv.text(tr(personalM1 ? '개인 M1 저장됨' : '개인 M1을 저장하세요'), 1540, 218, 20, '#c2ccd7', { align: 'right', literal: true });
-                cv.text(tr(exitSaved ? '시동 종료 하차 위치 저장됨' : '시동 종료 하차 위치를 저장하세요'), 1540, 247, 20,
-                    '#c2ccd7', { align: 'right', literal: true });
-            }
-        }
-        const controls = [ ['KHV', 470, 135], ['LNV', 994, 160], ['SNV', 255, 300], ['SHV', 440, 285], ['SLV', 995, 310] ];
-        jogTargets = [];
-        controls.forEach((row) => {
-            const a = row[0], x = row[1], y = row[2];
-            const supported = state && state.seats.axes[who].indexOf(a) >= 0;
-            const enabled = ready && supported && !easy.actionReady(who, false, false);
-            cv.text(tr(labels[a][2]), x + 61, y - 13, 21, '#d4dce5', { align: 'center', literal: true });
-            // the photo faces left, so ◀ is forward. Comfort's +1 is forward (car: fore/aft -1 went back) and up,
-            // so on the two ◀ ▶ axes (fore/aft, backrest) the left arrow sends +1; ▼ ▲ keep -1 / +1.
-            (a === 'SLV' || a === 'LNV' ? [1, -1] : [-1, 1]).forEach((dir, i) => {
-                const bx = x + 68 * i;
-                const id = a + (i ? '_PLUS' : '_MINUS');
-                if (enabled) jogTargets.push({ id, axis: a, dir, x: bx, y, size: 54 });
-                button(id, labels[a][i], bx, y, 54, 54, enabled, false, () => {
-                    auto.cancel('M1 cancelled: manual control');
-                    return easy.jog(a, dir);
-                });
-            });
-        });
-        const memory = ready && !easy.actionReady(who, true);
-        cv.fillRect(28, 445, 1544, 1, [230, 235, 242, 65]);
-        ['M1', 'M2', 'M3'].forEach((label, i) => button('BTN_' + label, label, 55 + i * 155, 462, 140, 46,
-            memory && (i === 0 || who === 'passenger' || !reserved[i - 1]), false));
-        button('BTN_SAVE', 'Save memory', 540, 462, 200, 46, memory, easy.saveMemory);
-        button('BTN_EXIT_SAVE', 'Save exit', 200, 387, 555, 50, memory, false);
-        button('BTN_EXIT', 'Easy Access', 765, 462, 270, 46,
-            memory && (commonExit ? state.seats.exit[who] : exitSaved), false);
-        button('BTN_ROOM', state && state.seats.roomOut ? 'Return passenger' : 'Make room', 785, 387, 555, 50,
-            memory && who === 'passenger', false);
-        button('BTN_REFRESH', 'Refresh', 1060, 462, 210, 46, !easy.pending, false);
-        button('BTN_STOP', 'STOP', 1295, 462, 240, 46, easy.foreground, false);
-        const message = tr(easy.message);
-        const clipped = message.length > 58 ? message.slice(0, 55) + '…' : message;
-        cv.text(clipped, 58, 112, 17, '#c2ccd7', { literal: true });
-        frame();
+        cv.fillRect(38, 66, 4, 25, '#e6404a');
+        cv.text(tr('시트 Easy Access'), 58, 88, 26, '#f3f5f7', { literal: true });
+        // the saves
+        button(cv, tr('하차 위치 저장'), 58, 106, 280, 64, false, () => { seats.saveExit(); }, 'save-exit');
+        button(cv, tr('M1 저장'), 354, 106, 280, 64, false, () => { seats.saveMemory(0); }, 'save-m1');
+        button(cv, tr('M2 저장'), 650, 106, 280, 64, false, () => { seats.saveMemory(1); }, 'save-m2');
+        // the driver and their choice
+        const d = s.driver;
+        cv.text(tr('운전자'), 58, 214, 20, '#91a1b6', { literal: true });
+        const who = d ? (d.name || tr('이름 없는 프로필')) : tr('알 수 없음 (BMW 프로필 없음 · 게스트)');
+        cv.text(who, 140, 214, 22, d ? '#f3f5f7' : '#ffad45', { literal: true });
+        cv.text(tr('이 운전자가 시동을 켜면'), 58, 262, 20, '#91a1b6', { literal: true });
+        [['m1', 'M1으로', 300, 200], ['m2', 'M2로', 516, 200], ['none', '안 함', 732, 198]].forEach((b) =>
+            button(cv, tr(b[1]), b[2], 232, b[3], 60, !!d && d.choice === b[0], () => { seats.choose(b[0]); }, 'choice-' + b[0], !d));
+        if (s.message) cv.text(s.message, 58, 330, 20, /안 됨|못함|알 수 없/.test(s.message) ? '#ffad45' : '#5ee08f', { literal: true });
+        ['1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.',
+            '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.',
+            '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.']
+            .forEach((l, i) => cv.text(tr(l), 58, 380 + i * 30, 18, '#dbe2e9', { literal: true }));
+        cv.text(tr('M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.'), 58, 482, 16, '#91a1b6', { literal: true });
+        // the right side: what Comfort reports, the drivers, the last ignition move (Get logs on: its QR code)
+        cv.strokeRoundRect(970, 70, 590, 410, 14, 1, '#39434f');
+        const good = '#5ee08f', warn = '#ffad45', dim = '#91a1b6';
+        if (s.comfort === 'connected') row(cv, 106, 'Comfort', tr('연결됨'), good);
+        else { cv.text('Comfort', 990, 106, 20, dim, { literal: true }); cv.text(s.comfort === 'missing' ? tr('설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요') : tr('연결 중'), 1540, 106, 17, warn, { align: 'right', literal: true }); }
+        const saved = (v) => (st ? tr(v ? '저장됨' : '없음') : '–');
+        // 0.12.2: saved before this app kept its counters: "save again" (the exit move is not checked until then)
+        const exitText = st && st.exitSaved && !s.exitKnown ? tr('저장됨(다시 저장)') : saved(st && st.exitSaved);
+        row(cv, 146, tr('하차 위치') + ' · M1 · M2', st ? [exitText, saved(st.mem[0]), saved(st.mem[1])].join(' · ') : '–', st && st.exitSaved && st.mem[0] && s.exitKnown ? good : st ? warn : dim);
+        // the app's own switch
+        const toggle = (label, y, on, fn, id) => {
+            cv.text(tr(label), 990, y + 25, 20, dim, { literal: true });
+            const bx = 1400, bw = 140, bh = 36;
+            cv.card(bx, y, bw, bh, 12, [[0, on ? '#5e3039' : '#3d4146'], [1, on ? '#8f1f2b' : '#20262c']]);
+            cv.strokeRoundRect(bx, y, bw, bh, 12, 1, on ? '#cf4c57' : '#8a8d91');
+            cv.text(tr(on ? '켜짐' : '꺼짐'), bx + bw / 2, y + 25, 20, '#ffffff', { align: 'center', literal: true });
+            cv.target(bx, y, bw, bh, fn, id, 12);
+        };
+        // 0.18.0: one switch - the app on / off (off: nothing moves)
+        toggle('앱 작동', 172, !!s.appOn, () => { seats.toggleApp(); }, 'app');
+        cv.fillRect(990, 248, 550, 1, '#39434f');
+        cv.text(tr('운전자별 시동 이동'), 990, 276, 20, '#f3f5f7', { literal: true });
+        const list = (s.drivers || []).slice(0, 3);
+        list.forEach((e, i) => row(cv, 304 + i * 23, (e.name || tr('이름 없는 프로필')) + (e.current ? ' · ' + tr('지금') : ''), tr(CHOICE_TEXT[e.choice]), e.choice === 'none' ? dim : '#f3f5f7'));
+        row(cv, 304 + list.length * 23, tr('프로필 없음 · 게스트'), tr('안 함'), dim);
+        cv.fillRect(990, 392, 550, 1, '#39434f');
+        const off = tr(OFF_TEXT[s.off] || s.off) + (s.off !== 'idle' && s.offNote ? ' · ' + s.offNote : '');
+        row(cv, 424, tr('마지막 시동 끔'), off, s.off === 'short' || s.off === 'cancelled' ? warn : s.off === 'idle' ? dim : good);
+        const mv = tr(MOVE_TEXT[s.move] || s.move);
+        const target = s.move === 'back' || s.moveSlot === null || s.moveSlot === undefined ? '' : 'M' + (s.moveSlot + 1) + ' ';
+        const text = s.move === 'idle' ? mv : (s.moveWho ? s.moveWho + ' → ' : '') + target + mv + (s.moveNote ? ' · ' + s.moveNote : '');
+        row(cv, 458, tr('마지막 시동'), text, s.move === 'short' || s.move === 'cancelled' ? warn : s.move === 'idle' || s.move === 'skipped' || s.move === 'moved' ? dim : good);
+        return draw(cv, theme);
+    }
+    function draw(cv, theme) {
+        G.frame(cv, theme, [tr('시트 Easy Access')], 0, []);
         rendering = Promise.resolve(ctx.ui.image('MAIN_GFX', cv)).then(() => { rendering = null; }, (e) => { rendering = null; throw e; });
         return rendering;
     }
-    easy.on('change', () => { render().catch((e) => ctx.log.error(e)); });
-    ctx.onTab(async (index) => {
-        await endJog();
-        await act(actions[index === 1 ? 'BTN_PASSENGER' : 'BTN_DRIVER']);
+    const onChange = () => { render().catch((e) => ctx.log.error(e)); };
+    seats.on('change', onChange);
+    if (ctx.onLayout) ctx.onLayout(() => render(true));
+    if (ctx.ui.onVisible) ctx.ui.onVisible((name, v) => {
+        if (name !== 'MAIN') return;
+        seats.setShown(v !== false && shown());
+        if (shown()) { last = ''; render(); }
     });
-    ctx.onLayout(() => { endJog(); return render(true); });
-    if (ctx.onTouch) ctx.onTouch((phase, x, y) => {
-        const hit = (r) => x >= r.x && x < r.x + r.size && y >= r.y && y < r.y + r.size;
-        if (phase !== 1) {
-            if (touchJog && (phase === 3 || !hit(touchJog))) endJog();
-            return false;
-        }
-        if (closed) return false;
-        foreground();
-        const target = jogTargets.find(hit);
-        if (!target || !startJog(target)) return false;
-        touchJog = target;
-        return true;
-    });
-    const display = ctx.display;
-    const handleController = display && display._ccu;
-    if (typeof handleController === 'function' && typeof display.own === 'function') {
-        // This kit sends raw press/release to Display. Keep its focus and navigation,
-        // and handle only presses on a focused jog button ourselves.
-        display._ccu = function (event) {
-            const previous = this.ccuLast;
-            const current = { k: Number(event.frontRotaryEncoderOperation),
-                pb: Number(event.frontRotaryEncoderPushButton), df: Number(event.frontRotaryEncoderDeflection) };
-            const down = (button) => button === 1 || button === 2;
-            const steady = previous && previous.k === current.k && previous.df === current.df;
-            const own = this.own() && !this.sheet;
-            if (controllerJog && (!down(current.pb) || !steady || !own || this.focusKey !== controllerJog)) endJog();
-            if (own && steady && down(current.pb) && !down(previous.pb) && !closed) {
-                foreground();
-                const target = jogTargets.find((item) => this.focusKey === 'tgt:' + item.id);
-                if (target && startJog(target)) {
-                    controllerJog = this.focusKey;
-                    this.ccuLast = current;
-                    return;
-                }
-            }
-            return handleController.call(this, event);
-        };
-    }
-    if (ctx.ui.onVisible) ctx.ui.onVisible((name) => {
-        if (name === 'MAIN') { foreground(); last = ''; render(); }
-    });
-    if (ctx.ui.onFocus) ctx.ui.onFocus((name) => { if (name === 'MAIN') foreground(); });
-    const loop = ctx.loop('MAIN', 4, () => {
-        foreground();
-        return render();
-    });
-    runtime.beforeClose(async () => {
-        closed = true; if (loop && loop.stop) loop.stop();
-        if (handleController) display._ccu = handleController;
-        await (endJog() || moves.stop()).catch(() => {});
-    });
-    foreground();
-    await render(true);
-    await easy.refresh().catch(() => {});
-    return { easy, client, render, close: runtime.close, demo, auto };
+    seats.setShown(shown());
+    const loop = ctx.loop ? ctx.loop('MAIN', 2, () => render()) : null;
+    function close() { closed = true; if (loop && loop.stop) loop.stop(); seats.removeListener('change', onChange); seats.setShown(false); }
+    if (ctx.app && ctx.app.on) ctx.app.on('shutdown', close);
+    return render(true).then(() => ({ seats, render, close }));
 }
-module.exports = { start };
+module.exports = { start, OLD_BUTTONS };

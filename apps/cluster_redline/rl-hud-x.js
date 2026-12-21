@@ -228,15 +228,16 @@ function clTube(cv,it,side){
  cv.text(it.value,lx+2,248,58,[0,0,0,200],{align:al,font:'bold'});cv.text(it.value,lx,246,58,it.tone==='hot'?'#ff6a4a':it.tone==='cold'?'#7fc4ff':'#f3ead2',{align:al,font:'bold'});
  if(it.unit&&!/[°%:]/.test(it.value))cv.text(it.unit,lx,282,22,'#cdbf98',{align:al,font:'bold'});
 }
-function clPanel(cv,it,x,y,w,hh){
- // no box: label and value straight on the black
- 
+// (1.5.39, the user: in text mode the names and numbers next to the clock) the label over its value, both aligned to the
+// side facing the dial (side -1: a left panel, right-aligned; 1: a right panel, left-aligned), the unit after the value
+function clPanel(cv,it,x,y,w,hh,side){
  if(!it)return;
- cv.text(it.label,x+24,y+42,24,[0,0,0,200],{font:'bold'});cv.text(it.label,x+22,y+40,24,'#d8c99e',{font:'bold'});
- const unitless=/[°%:]/.test(it.value)||!it.unit;
- cv.text(it.value,x+w-(unitless?22:66)+2,y+hh-28,54,[0,0,0,200],{align:'right',font:'bold'});
- cv.text(it.value,x+w-(unitless?22:66),y+hh-30,54,it.tone==='hot'?'#ff6a4a':it.tone==='cold'?'#7fc4ff':'#f3ead2',{align:'right',font:'bold'});
- if(!unitless)cv.text(it.unit,x+w-22,y+hh-30,21,'#cdbf98',{align:'right',font:'bold'});
+ const toDial=side<0,ax=toDial?x+w-13:x+13,al=toDial?'right':'left',vs=54,us=21,tw=(t,z)=>cv.textWidth?cv.textWidth(String(t),z,{font:'bold'}):String(t).length*z*0.55;
+ cv.text(it.label,ax+2,y+54,24,[0,0,0,200],{align:al,font:'bold'});cv.text(it.label,ax,y+52,24,'#d8c99e',{align:al,font:'bold'});
+ const unitless=/[°%:]/.test(it.value)||!it.unit,col=it.tone==='hot'?'#ff6a4a':it.tone==='cold'?'#7fc4ff':'#f3ead2',uw=unitless?0:tw(it.unit,us)+6;
+ const vx=toDial?ax-uw:ax,ux=toDial?ax:ax+tw(it.value,vs)+6;
+ cv.text(it.value,vx+2,y+114,vs,[0,0,0,200],{align:al,font:'bold'});cv.text(it.value,vx,y+112,vs,col,{align:al,font:'bold'});
+ if(!unitless)cv.text(it.unit,ux,y+112,us,'#cdbf98',{align:toDial?'right':'left',font:'bold'});
 }
 // light from the top left: 1 facing it, 0 facing away (angle in degrees clockwise from 12)
 const lit=a=>0.5+0.5*Math.cos((a+45)*Math.PI/180);
@@ -274,15 +275,16 @@ function drawClassic(cv,f,h){
   const t=f.clock||{h:10,m:10,s:0},hand=(a,L1,L0,w,c,edge)=>{const u=[Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)],n=[-u[1],u[0]];
    const blade=(ox,oy,cc)=>cv.quad([[cx+ox-u[0]*L0+n[0]*w*1.6,cy+oy-u[1]*L0+n[1]*w*1.6],[cx+ox+u[0]*L1+n[0]*w*0.3,cy+oy+u[1]*L1+n[1]*w*0.3],[cx+ox+u[0]*L1-n[0]*w*0.3,cy+oy+u[1]*L1-n[1]*w*0.3],[cx+ox-u[0]*L0-n[0]*w*1.6,cy+oy-u[1]*L0-n[1]*w*1.6]],cc);
    blade(5,7,[0,0,0,70]);blade(0,0,c);if(edge)cv.line(cx-u[0]*L0+n[0]*2,cy-u[1]*L0+n[1]*2,cx+u[0]*L1,cy+u[1]*L1,1.4,edge);};
-  hand((t.h+t.m/60)*30,R*0.52,26,6,[150,92,40,255],[255,214,160,200]);
-  hand((t.m+t.s/60)*6,R-30,30,4,[176,112,54,255],[255,214,160,220]);
+  // 1.5.53 (the user: the hands hard to see on the HUD): thick and dark on the cream face, the seconds hand wider
+  hand((t.h+t.m/60)*30,R*0.54,26,12,[34,24,16,255],[150,110,70,200]);
+  hand((t.m+t.s/60)*6,R-26,30,9,[44,30,18,255],[150,110,70,220]);
   const sa=t.s*6,su=[Math.sin(sa*Math.PI/180),-Math.cos(sa*Math.PI/180)];
-  cv.line(cx-su[0]*40+3,cy-su[1]*40+5,cx+su[0]*(R-20)+3,cy+su[1]*(R-20)+5,2,[0,0,0,60]);cv.line(cx-su[0]*40,cy-su[1]*40,cx+su[0]*(R-20),cy+su[1]*(R-20),2,CL.red);cv.circle(cx-su[0]*32,cy-su[1]*32,6,CL.red);
+  cv.line(cx-su[0]*40+3,cy-su[1]*40+5,cx+su[0]*(R-20)+3,cy+su[1]*(R-20)+5,5,[0,0,0,70]);cv.line(cx-su[0]*40,cy-su[1]*40,cx+su[0]*(R-20),cy+su[1]*(R-20),5,[210,20,20,255]);cv.circle(cx-su[0]*32,cy-su[1]*32,9,[210,20,20,255]);
   cv.circle(cx+3,cy+4,24,[0,0,0,70]);for(let k=0;k<8;k++)cv.circle(cx-k*0.9,cy-k*0.9,22-k*2.4,mixc([92,98,106],[250,252,255],k/7));
  }
 
  if(f.readouts.length&&f.readouts[0].gauge)[0,1].forEach(i=>{if(want(f,'read'+'ABCD'[i])&&f.readouts[i])clTube(cv,f.readouts[i],i?1:-1);});
- else [[24,52],[764,52],[24,252],[764,252]].forEach((p,i)=>{if(want(f,'read'+'ABCD'[i])&&f.readouts[i])clPanel(cv,f.readouts[i],p[0],p[1],300,170);});
+ else [[24,52,-1],[764,52,1],[24,252,-1],[764,252,1]].forEach((p,i)=>{if(want(f,'read'+'ABCD'[i])&&f.readouts[i])clPanel(cv,f.readouts[i],p[0],p[1],300,170,p[2]);});
 }
 // Luxury arc (for the HUD): a wide shallow gold arc across the top (rpm, 0 at the left), finely ticked, lit
 // brighter up to the rpm with a glowing marker; the rpm in big gold digits under it; the gear in a gold pill
@@ -397,24 +399,34 @@ function drawTyres(cv,f,h){
   [['FL',-1,-1],['FR',1,-1],['RL',-1,1],['RR',1,1]].forEach(([k,sx,sy])=>{
    const t=ty.temp&&ty.temp[k],b=ty.bar&&ty.bar[k],x=cx+sx*(hw+10),y=cy+sy*94,col=tyreCol(t),al=sx<0?'right':'left',tx=sx<0?x-26:x+26;
    rr(cv,x-11,y-28,22,56,7,col);rr(cv,x-6,y-23,12,46,4,[0,0,0,90]);
-   cv.text(isNum(t)?Math.round(t)+'°C':'--°C',tx,y+2,38,col,{align:al,font:'bold'});
-   cv.text(isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',tx,y+30,21,C.dim,{align:al,font:'bold'});
+   // (1.5.48, the user: too small on the HUD) larger, on the HUD only (the cluster's as they were)
+   const big=f.display!=='cluster';
+   // (the user: the pressure as large as the temperature) both 50 on the HUD
+   // (1.5.49, the user: left-aligned) on the HUD the left wheels' two lines start at one x too, the wider one ending by the wheel
+   const tt=isNum(t)?Math.round(t)+'°C':'--°C',bt=isNum(b)?Math.round(b*TY.psi)+' psi':'-- psi',ts=big?50:38,bs=big?50:21;
+   let lx=tx,la=al;if(big&&sx<0&&cv.textWidth){lx=tx-Math.max(cv.textWidth(tt,ts,{font:'bold'}),cv.textWidth(bt,bs,{font:'bold'}));la='left';}
+   cv.text(tt,lx,y+(big?-4:2),ts,col,{align:la,font:'bold'});
+   cv.text(bt,lx,y+(big?48:30),bs,big?'#c9d2dc':C.dim,{align:la,font:'bold'});
   });
  }
- if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+18,54,C.text,{align:'center',font:h.gearFont(f.opts)});
- if(want(f,'mode')&&dm.name)cv.text(dm.name,cx,cy+48,18,dm.col,{align:'center',font:'bold'});
+ // (1.5.49, the user: the gear and the mode as large as the tyre temperatures) on the HUD larger, with the gear and mode
+ // parts at 150 / 130 % (HUD_BASE.tyres); the cluster's as they were
+ const hb=f.display!=='cluster';
+ if(want(f,'gear'))cv.text(h.gearText(d),cx,cy+(hb?-6:18),hb?58:54,C.text,{align:'center',font:h.gearFont(f.opts)});
+ if(want(f,'mode')&&dm.name)cv.text(dm.name,cx,cy+(hb?60:48),hb?42:18,dm.col,{align:'center',font:'bold'});
  // readouts: four text columns, or two wider columns with bars in gauge mode
- const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=140,w=808/n;
+ // (1.5.48, the user: the car 130 % as its default on the HUD) the readouts lower there, clear of the bigger car
+ const list=f.readouts||[],gauges=list.length&&list[0].gauge,n=gauges?2:4,x0=140,w=808/n,dy=f.display!=='cluster'?56:0;
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id))continue;
   // (1.4.14, the user: room above them) the readouts a little higher and larger
-  const x=x0+i*w;if(i&&(it||list[i-1]))cv.line(x,350,x,450,1,'#2a3038');if(!it)continue;const mid=x+w/2;
-  cv.text(it.label,mid,374,28,C.dim,{align:'center',font:'bold'});
+  const x=x0+i*w;if(i&&(it||list[i-1]))cv.line(x,350+dy,x,450+dy,1,'#2a3038');if(!it)continue;const mid=x+w/2;
+  cv.text(it.label,mid,374+dy,28,C.dim,{align:'center',font:'bold'});
   const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,56,{font:'bold'}),uw=unitless?0:cv.textWidth(it.unit,22,{font:'bold'})+6;
-  const vx=mid-(vw+uw)/2,vy=gauges?420:436,col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
+  const vx=mid-(vw+uw)/2,vy=(gauges?420:436)+dy,col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
   cv.text(it.value,vx,vy,56,col,{font:'bold'});if(!unitless)cv.text(it.unit,vx+vw+6,vy,22,C.dim,{font:'bold'});
   if(gauges&&it.frac!==null){const b0=x+24,bx=b0,bw=w-48,n=16,seg=bw/n,lit=Math.round(it.frac*n);
-   if(isTemp(it))thermo(cv,b0,440,bw,13,it.frac,'#ff9a1a',{glass:C.soft});
-   else for(let k=0;k<n;k++)cv.fillRect(bx+k*seg+1,436,seg-3,10,k<lit?'#ff9a1a':fade('#ff9a1a',0.22));}
+   if(isTemp(it))thermo(cv,b0,440+dy,bw,13,it.frac,'#ff9a1a',{glass:C.soft});
+   else for(let k=0;k<n;k++)cv.fillRect(bx+k*seg+1,436+dy,seg-3,10,k<lit?'#ff9a1a':fade('#ff9a1a',0.22));}
  }
  void ko;
 }
@@ -615,7 +627,115 @@ function drawCompass(cv,f){
   cv.text(it.label,x,362,40,DM,{align:'center',font:'bold',literal:true});
   cv.text(it.value,x,438,72,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T,{align:'center',font:'bold',literal:true});}
 }
-const DRAW={aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
+// (1.5.43+, the user: a BMW-style fuel economy gauge on the HUD) Pedal gauge: this car sends no km/L (economy.log, 2026-12-05:
+// the trip computer and the consumption history all zeros), so the bar is the accelerator pedal (0-100 %, over 75 orange),
+// and the segment on the right with the battery lights cyan while the car recuperates (foot off: Efficiencytainment
+// statusPowerRelativRecuperation not 0), as the BMW gauge's charging segment. f.eco: {pedal (0-100 or null), recup}.
+// The gear on the left is its own element (hidden in Position / size when not wanted).
+const ECO={bar:'#b2b2b2',hot:'#ffaa3c',off:'#383838',frame:'#ffffff',zone:'#163a46',zoneOn:'#18dcff',dim:'#cdcdcd'};
+function battery(cv,x,y,s,c){const k=s/26;cv.fillRect(x,y+3*k,26*k,2*k,c);cv.fillRect(x,y+16*k,26*k,2*k,c);cv.fillRect(x,y+3*k,2*k,15*k,c);cv.fillRect(x+24*k,y+3*k,2*k,15*k,c);
+ cv.fillRect(x+4*k,y,4*k,3*k,c);cv.fillRect(x+18*k,y,4*k,3*k,c);cv.fillRect(x+5*k,y+9.5*k,5*k,2*k,c);cv.fillRect(x+16*k,y+9.5*k,5*k,2*k,c);cv.fillRect(x+17.5*k,y+8*k,2*k,5*k,c);}
+// (1.5.46, the user: the readouts chosen did not show on the Pedal gauge) the Pedal / Fuel economy gauges' readouts: up
+// to four in a row under the scale, left of the big number
+function ecoReadouts(cv,f,h){
+ const list=f.readouts||[],n=Math.min(4,list.length);if(!n)return;const x0=236,w=(690-x0)/n,big=n<=2;
+ for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const mid=x0+w*(i+0.5);
+  cv.text(it.label,mid,364,big?34:28,C.dim,{align:'center',font:'bold'});
+  cv.text(it.value,mid,big?432:424,big?60:48,it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text,{align:'center',font:'bold'});}
+}
+function drawEco(cv,f,h){
+ const e=f.eco||{},rec=!!e.recup,v=isNum(e.pedal)?clamp(e.pedal,0,100):null,d=f.d;
+ if(want(f,'gauge')){const x=250,y=150,w=800,hh=70,b=8,zw=w*0.2,bw=w-zw,fx=x+b,inner=bw-b*1.5,o={font:'bold'};   // (the user's photo: no dark gap at the bar's start) from just inside the frame to the divider
+  if(cv.reserve)cv.reserve(x,y,w,hh);
+  cv.fillRect(x,y,w,hh,ECO.frame);cv.fillRect(x+b,y+b,w-b*2,hh-b*2,ECO.off);
+  if(v!==null){cv.fillRect(fx,y+b,inner*Math.min(v,75)/100,hh-b*2,ECO.bar);if(v>75)cv.fillRect(fx+inner*0.75,y+b,inner*(v-75)/100,hh-b*2,ECO.hot);}
+  cv.fillRect(x+bw+b,y+b,zw-b*2,hh-b*2,rec?ECO.zoneOn:ECO.zone);cv.fillRect(x+bw-b/2,y,b,hh,ECO.frame);
+  [25,50,75].forEach(t=>cv.fillRect(fx+inner*t/100-b/2,y+b,b,hh*0.55,ECO.frame));
+    // (the user: bold, a little larger) every letter in the bold font, about 15 % over the draft
+  const ly=y+hh+70;cv.text('0',fx,ly,60,ECO.frame,o);[25,50,75].forEach(t=>cv.text(String(t),fx+inner*t/100,ly,60,ECO.frame,{align:'center',font:'bold'}));
+  battery(cv,x+w-66,ly-52,60,rec?ECO.zoneOn:ECO.dim);
+  const ny=ly+132;if(rec)cv.text(language()==='ko'?'충전':'CHARGE',x+w,ny,84,ECO.zoneOn,{align:'right',font:'bold'});
+  else{const uw=cv.textWidth?cv.textWidth('%',60,o):46;cv.text('%',x+w,ny,60,C.text,{align:'right',font:'bold'});cv.text(v===null?'--':String(Math.round(v)),x+w-uw-12,ny,110,C.text,{align:'right',font:'bold'});}}
+ if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
+ ecoReadouts(cv,f,h);
+}
+// (1.5.46, the user's picture of the BMW gauge) Fuel economy gauge: the bar is the live km/L on 0-60 (ticks at 15 / 30 / 45),
+// full while the fuel is cut; the trip average a white line across it with its Ø number above; the live number at the
+// right (99.9 while the fuel is cut, -- standing); the charging segment as in the Pedal gauge.
+const FUEL_MAX=60;
+function drawFuel(cv,f,h){
+ const e=f.eco||{},rec=!!e.recup,d=f.d,kml=e.cut?FUEL_MAX:isNum(e.kml)?clamp(e.kml,0,FUEL_MAX):null;
+ if(want(f,'gauge')){const x=250,y=150,w=800,hh=70,b=8,zw=w*0.2,bw=w-zw,fx=x+b,inner=bw-b*1.5,o={font:'bold'};
+  if(cv.reserve)cv.reserve(x,y-96,w,hh+96);   // (the user's photo: the Ø number above the bar was cut off on the HUD) its room kept in the layout's extent
+  
+  cv.fillRect(x,y,w,hh,ECO.frame);cv.fillRect(x+b,y+b,w-b*2,hh-b*2,ECO.off);
+  if(kml!==null&&!e.stand)cv.fillRect(fx,y+b,inner*kml/FUEL_MAX,hh-b*2,ECO.bar);
+  cv.fillRect(x+bw+b,y+b,zw-b*2,hh-b*2,rec?ECO.zoneOn:ECO.zone);cv.fillRect(x+bw-b/2,y,b,hh,ECO.frame);
+  [15,30,45].forEach(t=>cv.fillRect(fx+inner*t/FUEL_MAX-b/2,y+b,b,hh*0.55,ECO.frame));
+  // (the user's photo of the car's own gauge) the trip average a white line across the bar, its Ø number next to it on the
+  // other side from the scale (above the bar); the scale's numbers below
+  const ly=y+hh+70;[0,15,30,45].forEach(t=>cv.text(String(t),fx+inner*t/FUEL_MAX,ly,60,ECO.frame,{align:t?'center':'left',font:'bold'}));
+  const avg=isNum(e.avg)&&e.avg>0?e.avg:null;
+  if(avg!==null){const ax=fx+inner*clamp(avg,0,FUEL_MAX)/FUEL_MAX,lw=12;cv.fillRect(ax-lw/2,y-34,lw,hh+34,ECO.frame);
+   const r=24,cx=ax+lw/2+14+r,cy=y-62;   // Ø drawn: the number font has none
+   for(let a=0;a<48;a++){const t=a/48*Math.PI*2;cv.fillRect(cx+Math.cos(t)*r-4,cy+Math.sin(t)*r*1.15-4,8,8,C.text);}
+   for(let k=0;k<=20;k++){const u=k/20;cv.fillRect(cx-r-6+u*(2*r+12)-4,cy+r*1.4-u*(r*2.8)-4,8,8,C.text);}
+   cv.text(avg.toFixed(1),cx+r+10,y-30,72,C.text,{font:'bold'});}
+  battery(cv,x+w-66,ly-52,60,rec?ECO.zoneOn:ECO.dim);
+  const ny=ly+132,uw=cv.textWidth?cv.textWidth('km/L',56,o):130,num=e.stand?'--':e.cut?'99.9':isNum(e.kml)?(e.kml>=99.9?'99.9':e.kml.toFixed(1)):'--';
+  cv.text('km/L',x+w,ny,56,C.text,{align:'right',font:'bold'});cv.text(num,x+w-uw-18,ny,110,C.text,{align:'right',font:'bold'});}
+ if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
+ ecoReadouts(cv,f,h);
+}
+// (1.5.53, the user's choice of the two drafts) Music: the cover picture at the left (a note on a dark square until it
+// comes), the title big, the artist under it, the source in red; the gear at the left as in the gauges
+function drawMusic(cv,f,h){
+ const m=f.music,d=f.d,MD=require('./music-draw');
+ if(want(f,'gauge')){const x=250,y=70,s=250,tx=x+s+36,tw=1080-tx;
+  if(cv.reserve)cv.reserve(x,y,1080-x,s+76);   // (1.5.57) the song time row always in the box: the HUD measures the layout once, without a song, and draws nothing outside it
+  if(!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s))){cv.fillRect(x,y,s,s,[38,40,46,255]);
+   const n=s*0.36,cx=x+s/2-n*0.15,cy=y+s/2+n*0.45;cv.circle(cx,cy,n*0.3,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.14,n*1.2,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.6,n*0.16,ECO.dim);}
+  if(m&&(m.title||m.artist)){const o={font:'bold',literal:true};
+   // (paused: the title grey)
+   // (1.5.54, the user) a long title goes on to the next line, and smaller again onto a third while it still does not fit
+   // (an ellipsis only past that); the artist and source move down under it
+   const L=[[70,1,80,70,160,56,232,44],[62,2,62,66,190,48,244,40],[50,3,50,52,206,42,248,34],[42,4,42,44,218,38,250,30]],ok=(z,n)=>MD.wrap(cv,m.title,z,tw,o,99).length<=n;
+   const pick=L.find(l=>ok(l[0],l[1]))||L[3],tl=MD.wrap(cv,m.title,pick[0],tw,o,pick[1]);
+   // placed by the lines there are (a title on one line at the smaller size leaves no gap), the whole block in the middle
+   // (1.5.55, the user: a line from the song's start to its end, on this layout only) the song time under the cover and
+   // the text (1.5.56, the user: moved down out of the text): elapsed, the line, the length across the whole width
+   const tm=m.time&&m.time.dur>0?m.time:null,avail=s;
+   let z=pick[0],step=Math.round(z*1.06),az=tl.length>1?pick[5]:56,sz=tl.length>1?pick[7]:44,hgt=z*0.8+(tl.length-1)*step+az*1.3+(m.source?sz*1.35:0);
+   if(hgt>avail){const k=avail/hgt;z*=k;step*=k;az*=k;sz*=k;hgt=avail;}
+   const top=y+Math.max(0,(avail-hgt)/2)+z*0.8;
+   tl.forEach((t,i)=>cv.text(t,tx,top+i*step,z,m.playing?C.text:ECO.dim,o));
+   const ay=top+(tl.length-1)*step+az*1.3;cv.text(MD.fit(cv,m.artist,az,tw,o),tx,ay,az,ECO.dim,o);
+   if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,[230,40,40,255],o);
+   if(tm){const ts=56,by=y+s+44,l0=MD.clock(tm.pos),l1=MD.clock(tm.dur),w0=(cv.textWidth?cv.textWidth('00:00',ts,{font:'bold'}):ts*2.6)+18,bx=x+w0,bw=1080-w0-bx,k=Math.max(0,Math.min(1,tm.pos/tm.dur));
+    const tc=m.playing?[225,225,225,255]:ECO.dim;cv.text(l0,x,by+ts*0.36,ts,tc,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,tc,{font:'bold',align:'right'});
+    if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,m.playing?[230,40,40,255]:ECO.dim);cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
+  else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}
+ if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
+}
+// (1.5.60, the user: AR navigation, docs/NAV-AR-TURN-PLAN.ko.md) the top line of the AR navigation layout: the speed, the
+// distance to the next maneuver and its road over a thin rpm bar, the gear. The AR arrow itself is ar-nav.js, painted
+// under the layout by hud-compose.js (the car's own guidance parts can show with it).
+// (1.5.60, the user) the AR navigation layout: only the speed and the gear above the arrow (ar-nav.js, drawn by
+// hud-compose); no rpm bar, and the guidance not here: the stock navigation display shows as it does with any layout
+// (1.5.62, the user: "take the speed and the gear out of the HUD layout") nothing of its own: the arrow and the dong name are
+// ar-nav.js (its own place and size, Settings), the stock navigation as it is
+// (1.5.112, the user: the mock-up's option 2) AR navigation's text readouts: 1 and 2 at the top left, 3 and 4 at the top right,
+// either side of the dong name; the arrow and the stock navigation stay as they were. Text only (no gauge bars).
+const AR_X0=10,AR_X1=200,AR_X2=905,AR_X3=1075,AR_LY=32,AR_LS=34,AR_VY=102,AR_VS=62,AR_US=30;
+const AR_READ=[[AR_X0,'left'],[AR_X1,'left'],[AR_X2,'right'],[AR_X3,'right']];
+function drawArNav(cv,f){
+ (f.readouts||[]).forEach((it,i)=>{if(!it||!want(f,'read'+'ABCD'[i])||!AR_READ[i])return;const [x,al]=AR_READ[i],o={font:'bold'};
+  const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,AR_VS,o),uw=unitless?0:cv.textWidth(it.unit,AR_US,o)+8,x0=al==='left'?x:x-Math.max(vw+uw,cv.textWidth(it.label,AR_LS,o));
+  const col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
+  // (1.5.113, the user: the Korean darker) the label (the Korean words) brighter and drawn thicker; the figures as they were
+  const lw=AR_LS*0.03;[-lw,0,lw].forEach(dx=>cv.text(it.label,x0+dx,AR_LY,AR_LS,'#e2e8f0',o));cv.text(it.value,x0,AR_VY,AR_VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+8,AR_VY,AR_US,'#b4bfcc',o);});
+}
+const DRAW={arnav:drawArNav,music:drawMusic,fuel:drawFuel,eco:drawEco,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,gg:drawGg,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,logger:drawLogger,needle:drawNeedle,rings:drawRings,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury,sporthud:drawSportHud,tyres:drawTyres};
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.
 function drawX(cv,f,layer,h){if(layer==='bg')return;DRAW[f.opts.style](h.scaled(cv,S,0,0),f,h);}
 module.exports={STYLES:Object.keys(DRAW),IH,drawX,CAR,S,dirName};

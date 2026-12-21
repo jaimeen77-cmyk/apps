@@ -2,8 +2,6 @@
 
 [English](README.md)
 
-BMW iDrive 7·8 헤드유닛의 **MGU Store**에서 설치하는 앱 모음입니다. 모든 앱은 한국어판이 있고, 대부분 영어판도 있습니다.
-
 **제작: 잼님**
 
 | | |
@@ -16,19 +14,20 @@ BMW iDrive 7·8 헤드유닛의 **MGU Store**에서 설치하는 앱 모음입�
 
 ## 앱 소개
 
-### 허드레드라인 (HUD RED LINE PRO, 전 계기판 레드라인) 1.5.38 · iDrive 7·8 · 한국어/English
+### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.6.35 · iDrive 7·8 · 한국어/English
 
+
+
+| HUD 모든 기능 | AR 길안내 |
+|---|---|
+| ![HUD 모든 기능](screenshots/cluster_redline/manual/intro-all-ko.jpg) | ![AR 길안내](screenshots/cluster_redline/designs/hud-rl-arnav-ko.jpg) |
+
+| HUD 애니메이션 (자동차 그림) | HUD 애니메이션 (내 GIF) |
+|---|---|
+| ![HUD 애니메이션 (자동차 그림)](screenshots/cluster_redline/manual/car-animation-hud-ko.gif) | ![HUD 애니메이션 (내 GIF)](screenshots/cluster_redline/manual/face-hud-animation-gif-ko.jpg) |
 ![계기판 레드라인](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-ko.jpg)
-
 계기판과 HUD에 회전수·변속 알림·기어·부가정보(부스트·토크·오일 온도 등)를 그립니다. 디자인은 계기판 19종·HUD 18종(차분한 시계·G-G 궤적·나침반 포함), 애니메이션(내 M3 그림 또는 내 GIF), 주행 모드 묶음별 화면, BC 버튼 따라가기, 3D·형광 아이콘 HUD 길안내, 차량 알림, 앞차 간격과 앞차 출발 알림, 차선 표시, 상황 기록, 운전자별 설정과 즐겨찾기를 지원합니다.
 → **[설명서](docs/CLUSTER-REDLINE.ko.md)**
-
-### MGU 모니터 1.1.10 · iDrive 7·8 · 한국어/English
-
-<img src="apps/storage/screenshots/widget-usage-ko.png" width="320" alt="MGU 모니터 위젯">
-
-헤드유닛의 저장공간, 앱별 CPU·메모리 사용량과 30일 기록을 봅니다. 홈 화면 위젯에 최근 30분 CPU·메모리 그래프가 나옵니다.
-→ **[설명서](apps/storage/README.ko.md)**
 
 ### 아이드라이브 회로 1.0.5 · iDrive 7·8 · 한국어/English
 
@@ -58,11 +57,18 @@ BMW iDrive 7·8 헤드유닛의 **MGU Store**에서 설치하는 앱 모음입�
 Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이리스트와 좋아요 표시한 곡을 커버 아트와 함께 고릅니다. 한글 곡 제목도 표시합니다. 인터넷이 필요합니다. 원본: hexlay/idrive7-custom-apps.
 → **[설명서](apps/spotify/README.ko.md)**
 
-### 시트 Easy Access 0.7.12 · iDrive 7·8 · 한국어/English
+### 사각지대 카메라 (Blind Spot 한국어판) 0.4.1 · iDrive 7 · 한국어
 
-<img src="apps/seats_easy_access/screenshots/driver-ko.jpg" width="640" alt="시트 Easy Access">
+<img src="apps/szs_blindspot/screenshots/left-ko.png" width="640" alt="사각지대 카메라">
 
-운전석·조수석 시트 조절, 메모리 M1~M3, 타고 내릴 때 시트를 비켜 주는 Easy Access.
+D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 계기판 지도 자리에** 보여 줍니다. 360° 카메라(위에서 보기)와 계기판 가운데 지도가 필요합니다. 보조 기능일 뿐이니 거울과 어깨 너머를 꼭 보세요. 원본: SzymonStach19/szs-blindspot(G05·G20에서 확인).
+→ **[설명서](apps/szs_blindspot/README.ko.md)**
+
+### 시트 Easy Access 0.18.0 · iDrive 7·8 · 한국어 · Comfort 필요
+
+<img src="apps/seats_easy_access/screenshots/seats-ko.jpg" width="640" alt="시트 Easy Access">
+
+가벼운 시트 앱입니다. 하차 위치·M1·M2를 저장하고, **운전자(BMW 프로필)마다 시동을 켜면 M1 또는 M2로** 가게 고릅니다. 다시 타고 문을 닫으면 시동 전에 갑니다. 시동을 끄면 하차 위치로 갑니다. 오른쪽 **앱 작동** 스위치 하나로 켜고 끕니다. 시트는 IterioDev의 Comfort가 움직입니다(IterioDev 소스에서 함께 설치).
 → **[설명서](apps/seats_easy_access/README.ko.md)**
 
 ## 설명서 모음
@@ -71,11 +77,11 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 |---|---|---|
 | 설치 | [설치 안내](docs/INSTALL.ko.md) | [Installation](docs/INSTALL.md) |
 | 계기판 레드라인 | [설명서](docs/CLUSTER-REDLINE.ko.md) | [User guide](docs/CLUSTER-REDLINE.md) |
-| MGU 모니터 | [설명서](apps/storage/README.ko.md) | [Guide](apps/storage/README.md) |
 | 아이드라이브 회로 | [설명서](apps/idrive_circuit/README.ko.md) | [Guide](apps/idrive_circuit/README.md) |
 | 8게임즈 | [설명서](apps/parked_games/README.ko.md) | — |
 | GIF 플레이어 | [설명서](apps/gif_home/README.ko.md) | [Guide](apps/gif_home/README.md) |
 | 스포티파이 | [설명서](apps/spotify/README.ko.md) | — |
+| 사각지대 카메라 | [설명서](apps/szs_blindspot/README.ko.md) | — |
 | 시트 Easy Access | [설명서](apps/seats_easy_access/README.ko.md) | [Guide](apps/seats_easy_access/README.md) |
 
 [업데이트 이력](CHANGELOG.md) · [계기판 레드라인 이전 설명서](docs/CLUSTER-REDLINE-HISTORY.ko.md)
@@ -87,6 +93,6 @@ Spotify Connect로 재생 중인 곡을 차에서 보고 조작하며, 플레이
 - **계기판 레드라인** 1.3.10부터: **허락 필요** 라이선스([apps/cluster_redline/LICENSE](apps/cluster_redline/LICENSE)). 본인 차량에 설치해 쓰는 것은 자유이고, 복사·재배포·수정·상업적 이용은 허락을 받아야 합니다. 1.3.9까지는 MIT. 다른 사람이 만든 구성 요소는 원래 라이선스를 따릅니다([NOTICE](NOTICE.cluster-redline.md)).
 - **GIF 플레이어**: 원본 GIF Home(NamelsMissing/mgu-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.gif-home.md)).
 - **스포티파이**: 원본 Spotify(hexlay/idrive7-custom-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.spotify.md)).
+- **사각지대 카메라**: 앱은 원본(SzymonStach19/szs-blindspot)의 MIT, 영상 프로그램 `szs-sidecam`은 GPL-3.0-or-later이며 소스가 [native/szs-sidecam](native/szs-sidecam)에 있습니다([NOTICE](apps/szs_blindspot/NOTICE)).
 - **8게임즈**: 원작 Parked Games의 MIT([NOTICE](apps/parked_games/NOTICE)).
-- **MGU 모니터**: 저장소 소유자가 받은 앱 소스(커뮤니티 mgu_storage 데모와 원작자의 코드)에 별도의 라이선스가 없었습니다. 그 부분에는 이 저장소의 MIT가 적용되지 않으며, 한국어화와 Store 패키징만 이 저장소의 작업입니다([NOTICE](apps/storage/NOTICE)).
 - 그 밖의 앱과 런타임 킷: MIT([LICENSE](LICENSE)).

@@ -26,7 +26,9 @@ run('ko',()=>{
  assert.strictEqual(settings({}).hudAnimation,'off','off by default');assert.strictEqual(settings({}).driveLock,'on');assert.strictEqual(settings({}).clusterMenu,'off');
 });
 run('en',()=>{
- const f=store();migrate(f,{});assert(D.rpmOutput(settings(f.v),'Cluster','SPORT'),'English fresh install: as before (Redline in Sport)');
- assert(RL.stylesFor('hud').includes('car'),'English: Animation on the HUD as before');assert.strictEqual(settings({hudDesign:'rl-car'}).hudDesign,'rl-car');
+ // (1.5.59, the user: the English edition as the Korean one) stock cluster on a fresh install, Animation a hidden setting
+ const f=store();migrate(f,{});assert(!D.rpmOutput(settings(f.v),'Cluster','SPORT'),'English fresh install: the cluster stock');
+ assert(!RL.stylesFor('hud').includes('car'),'English: no Animation unless Hidden settings turn it on');assert.strictEqual(settings({hudDesign:'rl-car'}).hudDesign,'own');
+ assert(RL.stylesFor('hud',{hudAnimation:'on'}).includes('car'));
 });
-console.log('PASS: Korean edition: a fresh install leaves the cluster stock in every mode, an update keeps its setting, no Animation on the HUD (a saved one falls back); English as before');
+console.log('PASS: Korean edition: a fresh install leaves the cluster stock in every mode, an update keeps its setting, no Animation on the HUD (a saved one falls back); English the same (1.5.59)');

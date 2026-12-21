@@ -19,5 +19,5 @@ assert.deepStrictEqual(dark,off,'between flashes: as with the signal off');
  o.tick(base,cfg,false,{indicator:'left',lit:false});o.tick(base,cfg,false,{indicator:'left',lit:true});assert.strictEqual(sent.length,3,'each flash and dark phase drawn');
  o.tick(base,cfg,false,{indicator:'off',lit:false});o.tick(base,cfg,false,null);assert.strictEqual(sent.length,4,'off: drawn once, then left');}
 // the worker hands the turn signal to the lane picture
-assert(/laneOverlay\.tick\([^\n]*controller\.turn\)/.test(require('fs').readFileSync(root+'/worker.js','utf8')),'the worker passes the turn signal');
+assert(/laneOverlay\.tick\([^\n]*controller\.turn, at\)/.test(require('fs').readFileSync(root+'/worker.js','utf8')),'the worker passes the turn signal');
 console.log('PASS: the lane picture\'s car flashes its rear lamp in amber on the turn signal\'s side (both with the hazards), in the flash, drawn again only per flash');

@@ -1,0 +1,29 @@
+Blind Spot 0.4.1 - Korean edition (사각지대 카메라 한국어판, szs_blindspot_ko)
+
+Source: SzymonStach19/szs-blindspot, apps/szs_blindspot (commit fd35123bf5261092a7dfdf23d2a52ffcb2388c74), MIT License (LICENSE).
+Changed by jaimeen77-cmyk/apps: Korean text (localization/szs_blindspot.ko.json, tools/spotify-i18n.js),
+pages.js status lines translated before they are measured and cut, and Store packaging.
+Corresponding source: https://github.com/jaimeen77-cmyk/apps
+
+The video program (szs-sidecam, native/szs-sidecam) is a program of its own, GPL-3.0-or-later: its source is in
+native/szs-sidecam/src of the repository; see native/szs-sidecam/NOTICE. The app only talks to it over a socket.
+Runtime kit: cauliflowermossgrape/idrive7-apps kit, MIT. Korean font: Noto Sans CJK KR, SIL Open Font License 1.1
+(OFL-NotoSansKR.txt), the atlas of jaimeen77-cmyk/appsKOR.
+
+Where the app's facts about the car come from (the original NOTICE):
+
+The app is this author's own work, under the MIT licence of the repository (LICENSE). Where its facts about the car
+come from:
+
+turn.js      the turn signal's service, names and numbers: apps/redline and apps/live_data of
+             https://github.com/cauliflowermossgrape/idrive7-apps (commit 148880384ce546a1960bb3d334d39c4b53699b75, MIT
+             License, the same licence as kit/, kit/LICENSE).
+drive.js     the scaling of the speed, and the gear decoding of that repository's kit (kit/runtime/car.js, used as it is).
+camera.js,   the names of the camera unit's two services (ICAM2Proxy, XView3D), their methods and numbers, and how the
+camsvc.js    unit behaves on cars (it starts for some seconds and drops asks meanwhile; on some cars only one of the two
+             ways works) were learned by reading the published Drive Recorder and Turn View apps of
+             https://github.com/IterioDev/car-apps (PolyForm Strict License 1.0.0). Only such facts about BMW's interface
+             were taken. No code of those apps is here: the files are written anew.
+
+The video program that draws the picture is a program of its own, under another licence (GPL-3.0-or-later): see
+native/szs-sidecam/NOTICE. The app only talks to it over a socket.

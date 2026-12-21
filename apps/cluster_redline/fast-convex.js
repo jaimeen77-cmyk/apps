@@ -49,9 +49,62 @@ function convex(pts, c) {
     }
     return this;
 }
+// (1.5.105, the user: the CPU; probe-2 of 2026-12-10: the kit's fillPolys 3.9 % of the JS thread and the sort it calls
+// 1.5 % more) the kit's even-odd fill with the same arithmetic in the same order, so the same pixels byte for byte
+// (test: fast-fill): the edges kept flat (no [x, y] pairs looked up four times a sub-row), each sub-row's few crossings put
+// in order by insertion (no comparator call through Array.sort), and only the pixels a span touched looked at and cleared
+// (the kit went over the whole width twice a row).
+function fillPolys(polys, c) {
+    polys = (polys || []).filter((q) => q && q.length >= 3);
+    if (!polys.length) return this;
+    c = rgba(c);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const E = [];
+    for (let q = 0; q < polys.length; q++) {
+        const pts = polys[q], n = pts.length;
+        for (let i = 0; i < n; i++) {
+            const a = pts[i], b = pts[(i + 1) % n];
+            x0 = Math.min(x0, a[0]); x1 = Math.max(x1, a[0]); y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]);
+            E.push(a[0], a[1], b[0], b[1]);
+        }
+    }
+    const X0 = Math.max(0, Math.floor(x0)), X1 = Math.min(this.w, Math.ceil(x1)), Y0 = Math.max(0, Math.floor(y0)), Y1 = Math.min(this.h, Math.ceil(y1));
+    if (X1 <= X0 || Y1 <= Y0) return this;
+    const S = 4, NE = E.length, acc = new Float32Array(X1 - X0), xs = [];
+    let lo = X1, hi = X0 - 1;
+    for (let py = Y0; py < Y1; py++) {
+        for (let k = 0; k < S; k++) {
+            const sy = py + (k + 0.5) / S;
+            let m = 0;
+            for (let j = 0; j < NE; j += 4) {
+                const ay = E[j + 1], by = E[j + 3];
+                if ((ay <= sy) !== (by <= sy)) {
+                    const x = E[j] + (sy - ay) * (E[j + 2] - E[j]) / (by - ay);
+                    let i = m++;
+                    while (i > 0 && xs[i - 1] > x) { xs[i] = xs[i - 1]; i--; }
+                    xs[i] = x;
+                }
+            }
+            for (let j = 0; j + 1 < m; j += 2) {
+                const l = Math.max(xs[j], X0), r = Math.min(xs[j + 1], X1);
+                for (let px = Math.floor(l); px < r; px++) { acc[px - X0] += Math.min(r, px + 1) - Math.max(l, px); if (px < lo) lo = px; if (px > hi) hi = px; }
+            }
+        }
+        if (hi >= lo) {
+            for (let px = lo; px <= hi; px++) { const cov = acc[px - X0] / S; if (cov > 0.002) this._blend(px, py, c, Math.min(1, cov)); }
+            acc.fill(0, lo - X0, hi - X0 + 1); lo = X1; hi = X0 - 1;
+        }
+    }
+    return this;
+}
 if (Canvas && Canvas.prototype && typeof rgba === 'function' && Canvas.prototype.convex && !Canvas.prototype._redlineFastConvex) {
     Canvas.prototype._kitConvex = Canvas.prototype.convex;
     Canvas.prototype.convex = convex;
     Canvas.prototype._redlineFastConvex = true;
 }
-module.exports = { convex };
+if (Canvas && Canvas.prototype && typeof rgba === 'function' && Canvas.prototype.fillPolys && !Canvas.prototype._redlineFastFill) {
+    Canvas.prototype._kitFillPolys = Canvas.prototype.fillPolys;
+    Canvas.prototype.fillPolys = fillPolys;
+    Canvas.prototype._redlineFastFill = true;
+}
+module.exports = { convex, fillPolys };

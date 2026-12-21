@@ -27,15 +27,16 @@ function paint(cv,v,mode) {
     // (1.3.80) the icon cut from the user's reference picture, its glow included (hud-art.js)
     const art=require('./hud-art'),name=v.level==='red'?'red':v.level==='amber'?'amber':'ok',sz=art.size(name),iw=34,ih=iw*sz.h/sz.w;art.paint(cv,name,0,35-ih,iw,ih,v.go?{tint:'#3ddc6a'}:name==='ok'&&v.white?{tint:'#ffffff'}:undefined);
     if(v.level==='red')[36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,col));
-    // (1.3.92) the thin figures' atlas holds digits and units only: a word ("Moving off") goes in the bold face, which
-    // has every letter (the English edition drew "Mig"); Korean picks its Hangul atlas either way
-    const face=/^[0-9.,\s+\-ms]*$/.test(c.big)?'light':'bold';
-    let size=30;while(size>14&&cv.textWidth(c.big,size,{font:face,literal:true})>W-40)size--;
-    cv.text(c.big,38,31,size,col,{font:face,literal:true});
+    // (1.3.92) the thin figures' atlas held digits and units only, so a word went in the bold face; (1.5.95, the user:
+    // "make the headway's text bolder") every line now in the bold face, drawn twice a little apart (bold-text.js, as
+    // the HUD layouts' letters), the distance and the closing speed a size up and the distance brighter
+    const B=require('./bold-text'),bold={font:'bold',literal:true};
+    let size=30;while(size>14&&cv.textWidth(c.big,size,bold)>W-40)size--;
+    B.text(cv,c.big,38,31,size,col,bold);
     cv.fillRect(4,43,104,0.8,[90,100,112,255]);cv.fillRect(4,42.6,22,1.6,col);
     let x=6;
-    if(c.dist){cv.text(c.dist,x,57,13,'#d4dbe4',{literal:true});x+=cv.textWidth(c.dist,13,{literal:true})+9;}
-    if(c.closing)cv.text(c.closing,x,57,13,col,{literal:true});
+    if(c.dist){B.text(cv,c.dist,x,57,14,'#eef2f6',bold);x+=cv.textWidth(c.dist,14,bold)+9;}
+    if(c.closing)B.text(cv,c.closing,x,57,14,col,bold);
     return cv;
 }
 // hold (1.5.11): the caller's object, its canvas reused while the size is the same

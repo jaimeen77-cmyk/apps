@@ -13,25 +13,25 @@ function compose(state,at){const cv=new Canvas(800,480);cv.clear([0,0,0,0]);RL.p
 function litBox(cv,r){let n=0;for(let y=Math.max(0,r.y);y<Math.min(cv.h,r.y+r.h);y++)for(let x=Math.max(0,r.x);x<Math.min(cv.w,r.x+r.w);x++)if(cv.d[(y*cv.w+x)*4+3])n++;return n;}
 
 // 1. At default positions every layout looks as the single Redline image did.
-const expected={standard:['mode','gear','alert','gauge','read','mark'],minimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],digital:['mode','alert','gauge','gear','rpm','read','mark'],
+const expected={standard:['mode','gear','alert','gauge','rpm','read','mark'],minimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],digital:['mode','alert','gauge','gear','rpm','read','mark'],
  vfd:['mode','alert','gauge','gear','rpm','read','mark'],vector:['mode','gear','alert','gauge','read','mark'],arc:['alert','gauge','gear','mode','readD','readA','readB','readC','mark'],
  ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],dial:['gauge','readB','readC','readD','gear','mode','readA','mark'],
  shift:['alert','gear','mode','rpm','read','mark'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],needle:['gauge','gear','mode','readA','readB','readC','readD','mark'],
  rings:['gmeter','gauge','gear','mode','rpm','read','mark'],ribbon:['gauge','gear','mode','readA','readB','readC','readD','mark'],
  calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD','mark'],
- aux:['gauge','gear','readA','readB','readC','readD','mark'],
+ aux:['gauge','gear','readA','readB','readC','readD','mark'],eco:['gauge','gear','readA','readB','readC','readD','mark'],fuel:['gauge','gear','readA','readB','readC','readD','mark'],music:['gauge','gear','mark'],arnav:['readA','readB','readC','readD','mark'],   /* (1.5.112) text readouts */
  gg:['gauge','gmeter','gnow','gear','speed','rpm','mark'],compass:['compass','heading','readA','readB','readC','readD','mark'],vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],
  hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD','mark'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],classic:['gauge','alert','readA','readB','readC','readD','mark'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD','mark'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};
 RL.stylesFor('hud').forEach(st=>{
  const cfg=settings({hudDesign:'rl-'+st,hudAuxConfig:AUX}),state=stateOf(cfg);
  assert.deepStrictEqual(RL.elements(cfg).map(e=>e.id),expected[st],st+' elements');
- const ih=RL.heightOf(st),at={x:200,y:100,w:400,h:ih};assert.strictEqual(ih,['shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','car','mypic','aux'].includes(st)?176:130);
+ const ih=RL.heightOf(st),at={x:200,y:100,w:400,h:ih};assert.strictEqual(ih,['shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','car','mypic','aux','eco','fuel','music','arnav'].includes(st)?176:130);
  const a=new Canvas(800,480);a.clear([0,0,0,0]);blitScaled(a,RL.drawSized(state,400,ih),at);const b=compose(state,at);
  let worst=0;for(let i=0;i<a.d.length;i++)worst=Math.max(worst,Math.abs(a.d[i]-b.d[i]));
  // the Car layout's parts overlap a little (the mode band over the rpm and the readouts): drawn part by part, a few
  // pixels where they meet differ in which part is on top; at most 40 such pixels
  let carOff=0;for(let i=0;i<a.d.length;i+=4){let d=0;for(let k=0;k<4;k++)d=Math.max(d,Math.abs(a.d[i+k]-b.d[i+k]));if(d>48)carOff++;}
- const tuned=RL.HUD_BASE[st]&&(RL.HUD_BASE[st].read||RL.HUD_BASE[st].rpm);if(!tuned)assert(st==='car'?carOff<=40:worst<=48,st+': default positions match the original image (worst channel difference '+worst+', '+carOff+' pixels)');
+ const tuned=RL.HUD_BASE[st]&&(RL.HUD_BASE[st].read||RL.HUD_BASE[st].rpm);/* (1.5.39) Classic dial on the HUD: its readouts beside the clock, over the bezel's soft shadow, so drawn part by part a few pixels there differ in which is on top: at most 160 */if(!tuned)assert(st==='car'?carOff<=40:st==='classic'?carOff<=160:worst<=48,st+': default positions match the original image (worst channel difference '+worst+', '+carOff+' pixels)');
  const off=settings({hudDesign:'rl-'+st,hudAuxConfig:JSON.stringify({mode:'off',items:['boost']})});
  assert(!RL.elements(off).some(e=>/^read/.test(e.id)),st+': no readout elements without readouts');
 });
@@ -45,7 +45,7 @@ assert.deepStrictEqual(at(after,'gauge').r,at(before,'gauge').r,'other elements 
 assert(!at(after,'alert'),'hidden element not drawn');
 assert(Math.abs(at(after,'read').r.w-Math.round(at(before,'read').r.w*1.5))<=1,'readouts sized 150 %');
 const cv=compose(stateOf(moved));assert(litBox(cv,at(after,'gear').r)>100,'moved gear is drawn where it went');
-const hideAll=settings(Object.assign({},base,{hudRpmGaugeHidden:true}));assert.strictEqual(RL.elements(hideAll).length,6);assert(!D.faceVisible(hideAll,'hud'),'Whole layout hidden hides every element');
+const hideAll=settings(Object.assign({},base,{hudRpmGaugeHidden:true}));assert.strictEqual(RL.elements(hideAll).length,7);   /* (1.6.1) Standard's rpm number */assert(!D.faceVisible(hideAll,'hud'),'Whole layout hidden hides every element');
 assert(D.faceVisible(base,'hud'));
 
 // 3. Position / size: parts listed, uniform size, save / load / reset with the other parts.
@@ -89,7 +89,8 @@ const ribbon=mode=>{const st=Object.assign(stateOf(settings({hudDesign:'rl-ribbo
  const n={};for(let i=0;i<cv.d.length;i+=4)if(cv.d[i+3]>200){const k=cv.d[i]>200&&cv.d[i+2]<80?'orange':cv.d[i+2]>200&&cv.d[i]<120?'blue':cv.d[i+1]>180&&cv.d[i]<120?'green':'';if(k)n[k]=(n[k]||0)+1;}return Object.keys(n).sort((x,y)=>n[y]-n[x])[0];};
 assert.strictEqual(ribbon('SPORT'),'orange');assert.strictEqual(ribbon('COMFORT'),'blue');assert.strictEqual(ribbon('ECO_PRO'),'green');
 // 6. M mark: on every layout, HUD and cluster; off until added (Add / Remove M mark), then a normal element.
-RL.stylesFor('hud').forEach(st=>assert(RL.elements(settings({hudDesign:'rl-'+st}),'hud').some(e=>e.id==='mark'),st+' offers the M mark'));
+// (1.5.39) Tyres & trip on the HUD too: drawn as on the cluster, which has no M mark (its car and tyres take the room)
+RL.stylesFor('hud').filter(st=>st!=='tyres').forEach(st=>assert(RL.elements(settings({hudDesign:'rl-'+st}),'hud').some(e=>e.id==='mark'),st+' offers the M mark'));
 const plain=settings({clusterDesign:'rl-hexagon'});assert.strictEqual(plain.clusterRlMarkHidden,true,'off by default');assert.strictEqual(plain.hudRlMarkHidden,true);
 assert(!RL.placed(stateOf(plain),{x:0,y:0,w:800,h:352},'cluster').some(e=>e.id==='mark'));
 const withMark=settings({clusterDesign:'rl-hexagon',clusterRlMarkHidden:false}),m=RL.placed(stateOf(withMark),{x:0,y:0,w:800,h:352},'cluster').find(e=>e.id==='mark');

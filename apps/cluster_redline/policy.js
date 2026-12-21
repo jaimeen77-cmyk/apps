@@ -17,8 +17,8 @@ const PROFILES = {
         ranges: { shiftRpm: [2000, 7500], redlineRpm: [3000, 8500], maxRpm: [4000, 10000] } },
 };
 // Zero RPM settings mean the selected profile's defaults, rather than engine-off.
-const FRAME_RATE = 20;
-const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
+const FRAME_RATE = 15;   // (1.5.94, the user: the CPU; probe-7: the frame's checks 18-24 % of a core whatever the layout) 15 a second (was 20); 30 while the rpm moves, 5 with nothing shown
+const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 60, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, soundTpms: 'off', soundTpmsId: 16, soundIce: 'off', soundIceId: 16, soundRest: 'off', soundRestId: 16, soundBattery: 'off', soundBatteryId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
 Object.assign(DEFAULTS,{hudTrafficMode:'off'});
 Object.assign(DEFAULTS, { sportClusterOutput: 'redline', sportHudOutput: 'stock', allClusterOutput: 'stock', allHudOutput: 'stock',
     clusterOffsetX: 0, clusterOffsetY: 0, clusterWidthScale: 80, clusterHeightScale: 80,
@@ -103,7 +103,7 @@ function full(raw) {
     // (1.4.41) the alerts' sounds the same way (Basic → HUD lamps → Alert sounds)
     // (1.4.40, 1.4.41) the greetings' and the alerts' sounds: on / off (off by default) and the car's gong type value; the
     // alerts' sounds are the user's choice (2026-12-02) and have no - / +: a value saved before does not hold them
-    const SOUND_IDS = { greetSoundHello: 16, greetSoundBye: 16, soundDoor: 42, soundBlind: 29, soundLightGo: 12, soundLeadGo: 12, soundCutin: 6, soundVru: 0, soundLane: 55, soundHeadway: 2 };
+    const SOUND_IDS = { greetSoundHello: 16, greetSoundBye: 16, soundDoor: 42, soundBlind: 29, soundLightGo: 12, soundLeadGo: 12, soundCutin: 6, soundVru: 0, soundLane: 55, soundHeadway: 2, soundTpms: 16, soundIce: 16, soundRest: 16, soundBattery: 16 };
     Object.keys(SOUND_IDS).forEach((k) => { out[k] = raw[k] === 'on' ? 'on' : 'off'; const v = raw[k + 'Id']; out[k + 'Id'] = typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(255, Math.round(v)) : SOUND_IDS[k]; });
     out.gongTestId = typeof raw.gongTestId === 'number' && isFinite(raw.gongTestId) ? Math.max(0, Math.min(255, Math.round(raw.gongTestId))) : 0;
     out.hudRoadAlerts = raw.hudRoadAlerts === 'off' ? 'off' : 'on';
@@ -143,6 +143,13 @@ function full(raw) {
 }
 function modeOf(raw) { return (typeof raw === 'number' || typeof raw === 'string') && Object.prototype.hasOwnProperty.call(MODES, raw) ? MODES[raw] : null; }
 const RPM_EASE_MS = 70, RPM_SNAP = 3000;
+// (1.5.73, the user: 26 % CPU now and then standing still) the idle rpm wanders by 10-30 rpm: each 10 rpm step repainted
+// the whole HUD, and over 20 rpm the frames went to 30 a second. The rpm drawn moves on only by RPM_STEP or more (about a
+// pixel of a gauge), and the 30 frames only while the rpm is RPM_MOVING or more from it
+// (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) back to 10 rpm steps and 30 frames from 20 rpm away
+// (1.5.99, the user: the CPU while driving; probe 1.5.98: the gauge's repaints a whole HUD each, about 20 ms, up to
+// 8.7 a second) 60 rpm steps (about 2 pixels of a gauge), and 20 frames a second only 60 rpm or more away
+const RPM_STEP = 60, RPM_MOVING = 60;
 class Policy {
     constructor() { this.reset(); }
     reset() { this.drawn = null; this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
@@ -162,10 +169,12 @@ class Policy {
         if (!d || this.rpm < 100 || d.v < 100 || Math.abs(this.rpm - d.v) > RPM_SNAP || now < d.at) { this.drawn = { v: this.rpm, at: now }; return Math.round(this.rpm); }
         const dt = now - d.at; if (dt > 0) { d.v += (this.rpm - d.v) * (1 - Math.exp(-dt / RPM_EASE_MS)); d.at = now; }
         if (Math.abs(this.rpm - d.v) < 5) d.v = this.rpm;
-        return Math.round(d.v / 10) * 10;
+        const r = Math.round(d.v / 10) * 10;
+        if (typeof d.shown !== 'number' || Math.abs(r - d.shown) >= (this.rpmStep || RPM_STEP)) d.shown = r;   // (1.6.3) the step chosen in Hidden settings
+        return d.shown;
     }
     /** (1.5.32) the drawn rpm still on its way to the car's (the background app then draws more often) */
-    rpmMoving() { return !!(this.drawn && this.rpm !== null && Math.abs(this.rpm - this.drawn.v) > 20); }
+    rpmMoving() { return !!(this.drawn && this.rpm !== null && Math.abs(this.rpm - this.drawn.v) > RPM_MOVING); }
     rpmSample(rpm, now) {
         if (this.drawn && this.rpm !== null) this.shownRpm(now);   // eased up to now towards the old value, then on from there
         this.rpm = typeof rpm === 'number' && isFinite(rpm) && rpm >= 0 && rpm <= 10000 ? rpm : null;
@@ -174,7 +183,7 @@ class Policy {
         else if (this.rpm >= 100) this.runningSeen = true;
     }
     evaluate(now, ready, config, requireRpm) {
-        const cfg = settings(config);
+        const cfg = settings(config); this.rpmStep = cfg.rpmStep;
         const fresh = (at, ttl) => at !== null && now >= at && now - at <= ttl;
         let reason = cfg.displayMode === 'all' ? 'all_modes' : 'sport';
         if (!cfg.appEnabled) reason = 'disabled';

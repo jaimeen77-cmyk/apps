@@ -1,9 +1,86 @@
-# HUD RED LINE PRO 1.5.38 user guide (formerly Cluster Redline)
+# HUD Redline 1.6.35 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
-Cluster Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
+**Tested in a real car.**
+
+HUD Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
 For each drive mode you choose the Redline screen, the stock one or BC mode. On the HUD it adds navigation, vehicle alerts, the lead-car headway, lane lines (with the lanes beside ours), a traffic light, the weather, a parking radar, turn signals, the door-open warning and a 0-100 screen, and each warning can play one of the car's own chimes.
+
+## 0. Intro: at a glance
+
+### Every feature on one screen
+
+![The HUD with every feature on](../screenshots/cluster_redline/manual/intro-all-en.jpg)
+
+An example with every HUD feature on and the parts moved apart so none overlap (drawn by the app's own drawing code, example values). The car's HUD shows a smaller area than this, so on the car you turn on only the features you want, or make them smaller in [position / size](#4-5-hud-position--size-cluster-position--size). The parking radar, the 0-100 screen and the driver greeting take the screen for themselves and are not in this picture.
+
+| No. | Feature | No. | Feature |
+|---|---|---|---|
+| 1 | Redline screen (RPM, shift alert, gear) | 7 | Lead-car headway |
+| 2 | Auxiliary values (boost, oil, outside, torque) | 8 | Traffic light |
+| 3 | Navigation (direction, distance, road name) | 9 | Vehicle alerts (speed camera) |
+| 4 | Lane lines (car ahead, side lanes) | 10 | Weather |
+| 5 | Blind spot warning | 11 | Music |
+| 6 | Turn signals | 12 | Door-open warning |
+
+### All features
+
+| Group | Feature | What it does | More |
+|---|---|---|---|
+| HUD screen | Redline screen | RPM, shift alert (top alert bar / circle beside the gear), gear | [5](#5-hud-display-setting) |
+| | Drive-mode display | Redline / stock / BC mode for Sport, Comfort and Eco | [5-1](#5-1-drive-mode-display) |
+| | 22 designs and auxiliary values | Pick a layout, then 2 gauges or 4 text values (boost, torque, power, G-force, temperatures, battery, average consumption, clock …) | [5-2](#5-2-design-and-auxiliary-information) |
+| | Pedal gauge · fuel economy gauge | Pedal position, live and average consumption, recuperation | [5-2](#5-2-design-and-auxiliary-information) |
+| | Music | Cover, title and artist (a layout or a one-line display) | [5-2](#5-2-design-and-auxiliary-information) |
+| | 0-100 screen | Speed, acceleration (g), 0→100 km/h time | [5-4](#5-4-0-100-screen) |
+| | BC mode | Turning the stock BC pages with the BC button changes to the screen saved for each page | [5-3](#5-3-bc-mode-screens) |
+| Navigation | Navigation display | Direction arrow (3D / basic / glow), distance steps, road name, lane guidance | [7](#7-nav-display-setting) |
+| | AR navigation | Arrowheads flowing towards the turn | [12](#hud-19) |
+| | Vehicle alerts | Speeding, school zones, speed cameras | [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
+| HUD lamps | Lane lines · side lanes | The lanes and cars the front camera sees, cars in the lanes beside | [Lane lines](#lane-lines) · [Side lanes](#side-lanes) |
+| | Cut-ins · pedestrians | Warnings for a car cutting in and pedestrians | [Lane lines](#lane-lines) |
+| | Headway · lead car leaving | Time and distance to the car ahead; the car ahead leaving while you stand | [Headway](#lead-car-headway) |
+| | Traffic light | Colour, left-turn arrow, a reminder when it turns green | [Traffic light](#traffic-light) |
+| | Weather | Weather and outside temperature; rain judged by the wipers | [Weather](#weather) |
+| | Engine warm-up | A badge until the oil is warm, the red zone lower meanwhile | [Engine warm-up](#engine-warm-up) |
+| | Tyre pressure alert | An alert under the pressure set | [Tyre pressure alert](#tyre-pressure-alert) |
+| | Ice warning · cold tyres | An alert when it is cold outside or the tyres are cold | [Ice warning](#ice-warning-and-cold-tyres) |
+| | Rest alert · battery low | A break after long driving; the battery charge at the start | [Rest alert](#rest-alert) · [Battery low](#battery-low) |
+| | Parking radar | 8 zones front and rear, 6 on each side | [Parking radar](#parking-radar) |
+| | Turn signals · blind spot | Indicators and hazards, the mirror warning | [Turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) |
+| | Door-open warning | Doors, bonnet, boot | [Door](#door-open-warning) |
+| | Alert sounds | A car chime for each warning, with its number chosen | [Alert sounds](#alert-sounds) |
+| | Hide Waze · give way to ACC | Whether to cover the HUD map (Waze …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-waze) · [5-6](#5-6-hud--give-way-to-acc) |
+| Cluster | Cluster Redline | 20 designs, drive-mode display, BC mode | [6](#6-cluster-display-setting) |
+| | Animation | The animated car, your own pictures and GIFs (upload from a phone) | [6-3](#6-3-animation-the-animated-car--adding-your-own-pictures) |
+| | Yield to navigation | Turns the cluster RPM screen off during guidance to show the stock or phone map | [6-5](#6-5-cluster--yield-to-navigation) |
+| Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
+| | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
+| | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-preset) |
+| | Favorites | Save the settings in 5 slots and load them at once | [8](#8-favorites) |
+| | QR log collection | Logs and car values to a phone | [4-6](#4-6-qr-log-collection) |
+| | Lead-car helper | Reads (only reads) car values the app's own rights cannot, and passes them on | [10](#10-the-lead-car-helper-and-the-cars-values) |
+
+### HUD layouts
+
+![The 22 HUD layouts](../screenshots/cluster_redline/manual/intro-layouts-en.jpg)
+
+Pick one in HUD display setting → **Design**, then its auxiliary values. Larger pictures and notes are in [12. All designs](#hud-19).
+
+### Changing the screen with the BC button
+
+![Layouts changed by the BC button](../screenshots/cluster_redline/manual/intro-bc-en.jpg)
+
+Save a HUD layout for each stock BC page, and while driving the **BC button** on the left stalk alone changes the screen.
+
+1. HUD display setting → **Drive-mode display**: set the modes you drive in to **BC mode**.
+2. HUD display setting → **BC mode screens**: pick iDrive 7 / iDrive 8, then press **Set screen** (design → auxiliary information → position / size) for each page and **Done** on its last step to keep it (1.6.22: **Back** cancels it). The drive modes' own screens work the same. Leave pages you do not want changed at **No change**.
+3. While driving, each BC press turns the stock BC page, and the HUD changes to the layout saved for that page. The pages and layouts in the picture are examples.
+
+The car does not say which BC page shows, so the app follows the number of presses. If they get out of step, put them back with **This page now**. More in [5-3](#5-3-bc-mode-screens).
+
+---
 
 This guide goes through **every item** of the settings screen in menu order. The pictures are drawn by the 1.4.46 package's own drawing code with example data; colours and positions on the car can differ a little.
 
@@ -17,10 +94,11 @@ This guide goes through **every item** of the settings screen in menu order. The
 
 ## Contents
 
+0. [Intro: at a glance](#0-intro-at-a-glance): all features, HUD layouts, changing the screen with the BC button
 1. [Install](#1-install)
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
-4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [door](#door-open-warning) · [alert sounds](#alert-sounds)), vehicle preset, position / size, QR log collection
+4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): drive-mode display, design, BC mode, 0-100, hide Waze, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): drive-mode display, design and animation, BC mode, yield to navigation
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
@@ -36,11 +114,11 @@ This guide goes through **every item** of the settings screen in menu order. The
 ## 1. Install
 
 1. MGU Store → **Settings → Add source**: add the repository **`jaimeen77-cmyk/apps`**, branch **`main`**, and press **Check now**.
-2. **Install** **Cluster Redline (English)** (the Korean edition is 계기판 레드라인 (한국어)).
+2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.13.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.5.38** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.23**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.35** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -57,18 +135,30 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 ## 2. First setup (5 minutes)
 
 1. **Basic settings → Vehicle preset**: choose the vehicle type (Petrol / Diesel / eDrive / M). The default shift RPM follows it.
-2. **CLUSTER display setting → Drive-mode display**: check that Sport is **Redline app** (the default). For Comfort and Eco too, set those rows to Redline app.
+2. **The CLUSTER display setting is a hidden menu** (1.5.59, as in the Korean edition). While stopped, press the **Basic settings tab three times within 2 s** to open the **Hidden settings** tab, and set **Cluster settings menu** to **On**: the CLUSTER display setting tab and the cluster button appear. A fresh install leaves the cluster **stock** in every drive mode; to show the app there, choose Redline app in **CLUSTER display setting → Drive-mode display**.
 3. For the HUD, do the same in **HUD display setting → Drive-mode display** (the HUD is stock in every mode at first).
 4. In the car's **cluster settings → central display area**, choose **Map view** or **Off**. Another display there (driving assistance and others) can cover the Redline screen.
 5. **Basic settings → App operation → Start app (auto start)**. It starts with every engine start from then on.
 6. Switch on the HUD features you want (lane lines, traffic light, weather, parking radar, turn signals, alert sounds …) one by one in **Basic settings → HUD lamps**. Most new features start switched off.
+7. **The settings screen does not take input while driving** (on by default, 1.5.59 in English): at 5 km/h or more, touches, the controller and buttons are ignored and a note shows at the bottom. Stopped, it works at once. When the car's speed is unknown, nothing is blocked.
+8. **Hidden settings tab** (1.5.59 in English): while stopped, press the **Basic settings tab three times within 2 s** (it stays until the app restarts).
+
+   | Item | Default | What it does |
+   |---|---|---|
+   | Drive lock | On | No settings input at 5 km/h or more. |
+   | Animation layout | Off | On: Animation is offered in the HUD and cluster design lists. |
+   | Cluster settings menu | Off | On: the CLUSTER display setting tab and the cluster button appear. |
+   | RPM gauge frames | 20 | Frames a second while the rpm moves (15 / 20 / 25 / 30, 1.6.2); higher is smoother but uses more CPU. Unchanged screens (7) and nothing shown (5) stay as they are. |
+   | RPM gauge steps | 60 | The gauges and the rpm number drawn again each time the rpm moves this much (10 / 30 / 45 / 60 rpm, 1.6.3); smaller is smoother but uses more CPU. |
+
+   **All settings: default** sets these three back to their defaults too.
 
 ## 3. Using the settings screen
 
 | Tab | What it does |
 |---|---|
-| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, traffic light, weather, parking radar, turn signals, door-open warning, alert sounds), vehicle preset, HUD / cluster position and size, QR log collection |
-| **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC |
+| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, traffic light, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, engine warm-up, door open), vehicle preset, HUD / cluster position and size, QR log collection |
+| **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
 | **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
 | **Favorites** | save the current setup in 5 slots and load it |
@@ -88,11 +178,13 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 |---|---|---|
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
-| HUD lamps | opens a screen | lane lines, traffic light, weather, parking radar, HUD turn signals, door-open warning, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
-| Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-3](#4-3-vehicle-preset) |
-| HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-4](#4-4-hud-position--size-cluster-position--size) |
-| Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-4](#4-4-hud-position--size-cluster-position--size) |
-| QR log collection | opens a screen | logs to a phone, warning recording, HUD grid. [4-5](#4-5-qr-log-collection) |
+| HUD lamps | opens a screen | lane lines, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
+| Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
+| Evening mode | Off / B / RB / GB / Sunset to warm white | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours, or (1.6.31) orange at sunset and warm white at night. [4-7](#4-7-evening-mode) |
+| Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
+| HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
+| Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
+| QR log collection | opens a screen | logs to a phone, warning recording, HUD grid. [4-6](#4-6-qr-log-collection) |
 
 ### 4-1. Settings per driver and greetings
 
@@ -102,13 +194,39 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 |---|---|---|
 | Settings per driver | On / Off (default) | Checks the car's current user (driver profile) every 5 s and keeps the settings per driver. A new driver starts from the current settings. |
 | Greeting at the engine start | On (default) / Off | `Hello, <name>` for 5 s at the top of the HUD and in the cluster's middle at the engine start. |
-| Goodbye when the engine is switched off | On (default) / Off | `Goodbye` for 5 s when the engine is switched off in P, or put in P within 2 s of switching off. |
+| Goodbye when the engine is switched off | Trip summary / Goodbye only (default) / Off | **Trip summary** (1.6.9): under the words, the drive's time, distance, average and top speed (counted by the app since the engine started; off for over 10 min starts a new drive). `Goodbye` for 5 s when the car is switched off: with IterioDev's **Comfort** installed, when the car's power state (carOn) goes off (about 5 s after the engine; not at an auto start-stop stop); without it, when the engine is switched off in P, or put in P within 2 s of switching off (1.5.111). |
 | Greeting sounds | opens a screen | see below |
+
+**Trip summary** (1.6.9): with the goodbye set to **Trip summary**, four cells come under the words (left the HUD, right the cluster, example values).
+
+![Trip summary](../screenshots/cluster_redline/manual/hud-trip-summary-en.jpg)
+
+- Driving time is the time with the engine on; the average speed is distance ÷ driving time (stops included). The distance adds up the speed, so it can differ a little from the trip meter.
+- The taller picture is made only for the goodbye and dropped as soon as it ends; on the way only four numbers are counted.
 
 - The greetings need **settings per driver on**.
 - An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.
+
+
+**Holiday and seasonal greetings** (1.6.30)
+
+![Holiday and seasonal greetings](../screenshots/cluster_redline/manual/hud-holidays-en.jpg)
+
+- With the greeting on, nothing to set: it follows the date. On Korea's public holidays the hello has its own words and small pictures at both ends (the goodbye only the pictures).
+- New Year's Day (sunrise, lucky pouch), Seollal's three days (lucky pouch), Independence Movement Day, Liberation Day and National Foundation Day (the national flag), Children's Day (balloons), Buddha's Birthday (lanterns), Memorial Day (the flag at half-mast and a white chrysanthemum, "Today is Memorial Day"), Chuseok's three days (full moon), Hangul Day (ㄱ · ㅎ), Christmas Eve and Day (snowflakes, a tree).
+- Other December days: snowflakes; 25 March to 15 April: cherry petals.
+- Seollal, Buddha's Birthday and Chuseok come from a table of the lunar dates for 2026-2045. Korea's date in Korean, the unit's own in English.
+
+**Start-up sweep** (1.6.30)
+
+![Start-up sweep](../screenshots/cluster_redline/manual/start-sweep-en.jpg)
+
+- At an engine start our RPM screens (the HUD and the cluster, whichever shows) run the rpm up to the top in 0.5 s and back down to the engine's rpm by 1.5 s, once a start.
+- With the greeting on, it runs when the RPM screen is first seen after the greeting. Not seen within 30 s of the start: none.
+- Only the drawn number moves, not the rpm the app uses (shift alerts and so on). A restart within 10 minutes of stopping (auto start-stop): none.
+- A design without an rpm gauge, or the stock screen: nothing happens.
 
 **Greeting sounds**
 
@@ -130,10 +248,9 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
-| [Door-open warning](#door-open-warning) | On | the car with what is open |
-| [Alert sounds](#alert-sounds) | all off | the car's chimes, one per warning |
+| [Alert sounds](#alert-sounds) | all off | the car's chimes, one per warning ([Alerts](#4-3-alerts) included) |
 
-Each feature's place and size is set in **HUD features** ([4-4](#4-4-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
+Each feature's place and size is set in **HUD features** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
 
 #### Lane lines
 
@@ -193,7 +310,8 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 - **Colours** only while closing in: fast (5 km/h or more) under 1.0 s red, under 1.5 s amber; slowly under 1.0 s amber; the same speed cyan. Below 12 km/h only the distance, large.
 - **Moving-off alert**: standing (under 1 km/h) for 1 s or more with a car within 20 m, it comes when the car ahead has moved off that far from its nearest (or a car within 12 m is gone). Once per stop; not in P or when you move first. With lane lines on, the car ahead turns green with an arrow.
 - **Where the car ahead comes from**: the lead-car helper (the front camera's objects and the radar) first; else the radar (ACC) service the car gives apps, the camera's object list, the driving assistance display. The bottom lines show each one and the raw values before correction; `This car does not give the car ahead to apps` when nothing comes.
-- Its place: HUD features → **Lead-car headway**; the lane picture moves and sizes with it.
+- Its place: HUD features → **Lead-car headway**. From 1.5.96 the lane picture has its own place and size (**Lane lines**); select both to move them together.
+- From 1.5.96 its text is bold.
 
 #### Traffic light
 
@@ -229,6 +347,7 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 
 - **When it changes**: a few seconds only when it turns to rain, snow, fog or glare (e.g. `Rain starts`); nothing on a clear day.
 - A new weather is taken once it has held 3 s (a moment's glare at a tunnel's end is not); no value for 15 s clears it.
+- **Rain from the wipers** (1.5.42, lead-car helper 0.13.15): some cars' cameras say clear in the rain (the user's), so **3 wipes within a minute** (at least 5 s apart) show rain. The washer's wipes in a row do not count. 2 minutes without a wipe ends it. Snow, fog or glare from the camera still come first. The Weather screen's **Wipers** line shows the wipes in the last minute.
 - The car does not give the weather to apps: it needs the **lead-car helper 0.11.2+**. The temperature is the car's outside temperature.
 - The bottom **Camera:** line shows the weather now or why none comes (helper not connected, helper 0.11.2 needed, nothing received yet, weather unknown).
 - Its default place is right of the traffic light.
@@ -273,16 +392,6 @@ Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the
 - **Cars whose indicator fields send nothing** (1.4.48, e.g. an ID6.5 5 Series with an ID7 head unit): the direction comes from the **stalk**. A tap flashes three times as the car does; a latched stalk until it comes back. The line then says `from the stalk` with its value. From 1.4.50 the lead-car helper (0.12.0) reads the light module's flashing value (`Indicators`) and hands it over, so **the hazards** show too, and the line says `from the helper` (the stalk without the helper or before it connects).
 - Places: HUD features → both / left / right turn signals, both / left / right blind spot signs.
 
-#### Door-open warning
-
-![Door-open warning](../screenshots/cluster_redline/manual/t0-door-en.jpg)
-
-| Row | Choices | What it does |
-|---|---|---|
-| Door-open warning | On (default) / Off | While a door, the bonnet or the boot is open, the car from above in the HUD's middle with what is open in red; also standing still; gone once all are shut. |
-
-![Door open](../screenshots/cluster_redline/manual/hud-door-en.jpg)
-
 #### Alert sounds
 
 ![Alert sounds](../screenshots/cluster_redline/manual/t0-sounds-en.jpg)
@@ -302,13 +411,168 @@ Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of 
 | Pedestrian / cyclist | with the pedestrian / cyclist warning |
 | Over the lane line (red) | when the lane line turns red |
 | Headway red | closing in under 0.5 s (1 km/h or more; stricter than the red) |
+| Tyre pressure low | as the [pressure alert](#tyre-pressure-alert) shows |
+| Ice warning | as the [ice warning or cold tyres](#ice-warning-and-cold-tyres) alert shows |
+| Rest alert | as [Take a break](#rest-alert) shows (and each time again, every 30 min) |
+| Battery low | as [Battery low](#battery-low) shows (once at the start) |
 
 - Each sounds once as its warning starts; at most one every 1.5 s; one held back plays while its warning lasts.
 - A sound comes only with its warning on. **Listen** works standing still.
 - **Side lanes**: no row of their own; they use **Blind spot warning (red)**, which with side lanes on plays even with the HUD blind spot signs off.
 - **Parking radar**: no app sound (the car's own park distance beeps).
 
-### 4-3. Vehicle preset
+### 4-3. Alerts
+
+Since 1.6.8 Basic settings has an **Alerts** menu: what you need to know at the start and on the way, as badges on the HUD.
+All of them use values the car already sends (outside temperature, tyres, oil temperature, battery, engine), and the badges are drawn
+again only when a value changes, so they cost next to nothing.
+
+![Alerts](../screenshots/cluster_redline/manual/t0-alerts-en.jpg)
+
+| Row | Default | In a line |
+|---|---|---|
+| [Danger alerts](#danger-alerts-taking-turns) | all off | tyre pressure, ice warning (cold tyres), rest alert, battery low; one place, taking turns |
+| [Engine warm-up](#engine-warm-up) | Off | a badge until the oil is warm, the red zone lower meanwhile |
+| [Door-open warning](#door-open-warning) | On | the car with what is open |
+| [Badge border and background](#badge-border-and-background) | Shown | whether the alert badges have their square border and background (1.6.11) |
+
+The badges (example values):
+
+![Alert badges](../screenshots/cluster_redline/manual/hud-alerts-en.jpg)
+
+Top row from the left: engine warm-up, tyre pressure low, ice warning, cold tyres · bottom row: ice warning and cold tyres together
+(two lines in one badge), the rest alert, battery low.
+
+#### Danger alerts (taking turns)
+
+![Danger alerts](../screenshots/cluster_redline/manual/t0-danger-en.jpg)
+
+Basic → Alerts → **Danger alerts** has four. Tap a row to open its screen; the row's right side shows its setting now.
+**Danger alerts · Position / size** sets the place the four share (default: the HUD's lower middle, 270 × 96).
+
+![Danger alerts taking turns](../screenshots/cluster_redline/manual/hud-danger-turns-en.gif)
+
+- The four use **one place** on the HUD. More than one at once **take turns every 2 s**, dots in the badge's top right saying which
+  (above: pressure low → ice warning → rest → battery).
+- With only one there are no dots.
+- The **engine warm-up** badge is not one of the turns: while a danger alert shows where it would overlap, the warm-up badge gives way, and
+  comes back when the alert goes.
+- Hidden while it would overlap the car's own ACC display (HUD display setting → give way to ACC).
+- Sounds: [Alert sounds](#alert-sounds) has **Tyre pressure low, Ice warning, Rest alert, Battery low** (off by default, once as each
+  shows). Since 1.6.10 the sounds turned on show as on in Alert sounds and are counted on the HUD lamps row.
+
+#### Tyre pressure alert
+
+![Tyre pressure alert](../screenshots/cluster_redline/manual/t0-tpms-en.jpg)
+
+Since 1.6.7. Turn it on in Basic → Alerts → Danger alerts → **Tyre pressure alert** (in HUD lamps before 1.6.8).
+
+| Item | Choices | What it does |
+|---|---|---|
+| HUD pressure alert | Off (default) / On | When any tyre is under the limit, a **Pressure low** badge on the HUD (the car from above with the low tyres red, the lowest tyre and its pressure, the limit). |
+| Unit | **psi** (default) / bar / kPa | The limit's and the badge's unit. Changing it takes the nearest step in the new unit. |
+| Alert under | psi: 28 to 38 (default **34**) · bar: 1.9 to 2.6 · kPa: 190 to 260 | The alert shows **under** this. |
+| Show | **Always while low** (default) / 10 s at each start | |
+| Tyre pressure alert · Position / size | Opens the screen | The place and size the four danger alerts share |
+
+- The pressures are the TPMS values the Tyres & trip layout uses. The car sends 0.1 bar steps (about 1.5 psi): with 34 psi the alert shows from 2.3 bar (33 psi).
+- A change must hold 5 s before the alert shows or goes (no flicker at the limit).
+- Apart from the car's own warning. Just after driving (warm tyres) the pressure reads 0.2 to 0.3 bar higher.
+- Since 1.6.8 it uses the danger alerts' place (set with **Danger alerts · Position / size**).
+
+#### Ice warning and cold tyres
+
+![Ice warning](../screenshots/cluster_redline/manual/t0-ice-en.jpg)
+
+Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Ice warning**.
+
+| Item | Choices | What it does |
+|---|---|---|
+| Ice warning (outside) | Off (default) / 1 to 5 °C or under (3 °C when first on) | When the car's outside temperature is **at or under** this, a blue **Ice warning** badge (a snowflake, the outside temperature). It goes once 1 °C over. |
+| Cold tyres | Off (default) / under 10, 15, 20, 25 °C (15 °C when first on) | When the mean of the four tyre temperatures is **under** this, an amber **Cold tyres** badge. It goes once warm, and not again that drive. |
+| Show | **Always** (default) / 10 s at each start | |
+| Danger alerts · Position / size | Opens the screen | The place and size the four danger alerts share |
+
+- Both at once show in one badge of two lines.
+- The tyre temperature is the air in the tyres as the TPMS reads it, not the road's: the ice warning uses the outside temperature.
+- A change must hold 5 s.
+
+#### Rest alert
+
+Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Rest alert**.
+
+![Rest alert](../screenshots/cluster_redline/manual/t0-rest-en.jpg)
+
+| Item | Choices | What it does |
+|---|---|---|
+| Rest alert | Off (default) / 1.5, 2, 3 h driving (2 h when first on) | After driving this long since the engine started, a teal **Take a break** badge (a cup, the time driven) for 10 s. |
+| Again | **Every 30 min** (default) / Only once | Driving on without a stop: again every 30 min. |
+| Rest alert · Position / size | Opens the screen | The place and size the four danger alerts share |
+
+- With the engine off for **more than 15 min** it counts as a break and starts again from zero; an auto start-stop or a short stop carries on.
+- The screen's bottom shows the time driven now.
+
+#### Battery low
+
+Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Battery low**.
+
+![Battery low](../screenshots/cluster_redline/manual/t0-battery-en.jpg)
+
+| Item | Choices | What it does |
+|---|---|---|
+| Battery low | Off (default) / under 50, 60, 70, 80 % (60 % when first on) | The car's battery charge read once within 1 min of the engine starting; under the limit a red **Battery low** badge (the charge, the limit) for 10 s. |
+| Battery low · Position / size | Opens the screen | The place and size the four danger alerts share |
+
+- Checked once at the start (not again as it charges on the way). The engine off for more than a minute checks again at the next start.
+- The charge is the readouts' Battery charge; the screen's bottom shows it now.
+
+#### Engine warm-up
+
+![Engine warm-up](../screenshots/cluster_redline/manual/t0-warm-en.jpg)
+
+Since 1.6.6. Turn it on in Basic → Alerts → **Engine warm-up** (in HUD lamps before 1.6.8).
+
+| Item | Choices | What it does |
+|---|---|---|
+| HUD warm-up badge | Off (default) / On | While the engine oil is under the warm temperature, a **Warming up** badge on the HUD (the oil temperature, a bar to the warm temperature, the rpm advised). |
+| Warm at (oil) | 70 / **80** (default) / 90 °C | The badge goes once the oil reaches it. The default is Warm-Up's. |
+| Red zone while cold | As always / 3000 / **3500** (default) / 4000 rpm | While warming up the rev bar's red zone and the shift lights start at this rpm (HUD and cluster). |
+| Engine warm-up · Position / size | Opens the screen | The badge's place and size in HUD features |
+
+- Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than a minute starts a new drive.
+- The oil temperature is the one the readouts use. The badge is drawn again only when it changes by a whole degree, so it costs next to nothing.
+- The line at the bottom shows the oil temperature now and whether it is warming up. Without an oil temperature there is no badge and no change to the red zone.
+- Its default place is under the layout, in the middle. It gives way to a danger alert in the same place.
+
+#### Door-open warning
+
+Basic → Alerts → **Door-open warning** (in HUD lamps before 1.6.8).
+
+![Door-open warning](../screenshots/cluster_redline/manual/t0-door-en.jpg)
+
+| Row | Choices | What it does |
+|---|---|---|
+| Door-open warning | On (default) / Off | While a door, the bonnet or the boot is open, the car from above in the HUD's middle with what is open in red; also standing still; gone once all are shut. |
+
+![Door open](../screenshots/cluster_redline/manual/hud-door-en.jpg)
+
+#### Badge border and background
+
+Since 1.6.11. Basic → Alerts → **Badge border and background**.
+
+![Badge border and background](../screenshots/cluster_redline/manual/t0-badgebox-en.jpg)
+
+| Row | Choices | What it does |
+|---|---|---|
+| Badge border and background | **Shown** (default) / None | With **None** the weather, danger alert (pressure, ice, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges are drawn without their square border and dark background: the icon and the words only. All change at once. |
+
+![With and without the box](../screenshots/cluster_redline/manual/hud-badgebox-en.jpg)
+
+- The screen's preview shows the weather, ice warning and camera badges as chosen.
+- The headway badge and the music line have no box and stay as they are.
+- Black is see-through on the HUD, so what changes is mostly the coloured border. A change draws the badges once again; no other cost.
+
+### 4-4. Vehicle preset
 
 ![Vehicle preset](../screenshots/cluster_redline/manual/t0-vehicle-en.jpg)
 
@@ -322,7 +586,7 @@ Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of 
 
 The shift alert is green from 50 % of the shift RPM, yellow from 80 % and flashes red at it.
 
-### 4-4. HUD position / size, Cluster position / size
+### 4-5. HUD position / size, Cluster position / size
 
 ![HUD position / size](../screenshots/cluster_redline/manual/t0-hudplace-en.jpg)
 
@@ -332,7 +596,7 @@ Every place and size of the HUD and the cluster is set here.
 |---|---|
 | Preview | **Off** / **Preview screens set** (the features switched on, together on the HUD, even with no guidance or warning) / **Preview all screens**; ends when the settings screen closes. |
 | HUD layout | the current HUD design's parts (RPM gauge, gear, readouts, RPM number, M mark …) |
-| HUD features | 17 HUD features: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway (with the lane picture), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Features switched off are dimmed but can be moved. |
+| HUD features | 17 HUD features: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway, lane lines (apart from 1.5.96), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Features switched off are dimmed but can be moved. |
 | Cluster layout | the current cluster design's parts (RPM gauge, gear, RPM alert, readouts, RPM number, M above / below …) |
 
 ![HUD features](../screenshots/cluster_redline/manual/t0-features-en.jpg)
@@ -346,7 +610,7 @@ Every place and size of the HUD and the cluster is set here.
 - **Hide selected** hides the chosen parts; signals needed only by hidden parts are not read.
 - **Save / Load** (layouts): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
 - Redline layouts have their own parts, and **Add / remove M mark** puts the BMW M mark in.
-- HUD parts stay inside what the windscreen shows; check that area with **HUD grid** in [QR log collection](#4-5-qr-log-collection).
+- HUD parts stay inside what the windscreen shows; check that area with **HUD grid** in [QR log collection](#4-6-qr-log-collection).
 
 ![HUD layout position / size](../screenshots/cluster_redline/manual/t1-hud-layout-en.jpg)
 
@@ -354,7 +618,7 @@ Every place and size of the HUD and the cluster is set here.
 
 ![Cluster layout position / size](../screenshots/cluster_redline/manual/t2-cluster-layout-en.jpg)
 
-### 4-5. QR log collection
+### 4-6. QR log collection
 
 ![QR log collection](../screenshots/cluster_redline/manual/t0-qrlogs-en.jpg)
 
@@ -367,15 +631,45 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | Warning recording | **road-alerts.log**, for tuning the cut-in and pedestrian warnings (off by default). While on, the last 25 s of the camera's objects and lines, the speed, the side distances, the traffic light and the ACC values are kept; a warning writes 5 s before it and 3 s after. No position. At most 3 MB (two parts of 1.5 MB). |
 | Save a miss | A warning that should have come and did not: writes **the last 20 s** at once. |
 | Delete logs | press again within 5 s to delete |
+| Probe log (steering wheel warning check) | Since 1.6.13 (helper 0.14.15): while it is on, each change of the driving assistant's values (HMIControlAD, FASuS's assistant displays, the driver model and others) goes into **probe.txt** under *steering wheel / ACC warning changes*, in order. A value check to find how the wheel's yellow and red warning come; nothing shows on the HUD. |
+| Probe log (headlight / night check) | Since 1.6.17 (helper 0.14.17): while it is on, each change of the low beam (Light.LowBeam), the light switch, the light sensor's brightness (StatusBrightnessEnvironment) and the map's day / night (dayNightMode) goes into **probe.txt** under *headlight / night changes*, in order. A value check to find which one says it is dark, for an automatic night colour; nothing shows on the HUD. Drive with the headlights off, auto and on, through a tunnel, and from day into night. |
+| Value checks | Taken off in 1.5.47: the Fuel economy gauge and the HUD rain badge read what they need on their own. |
+| Power-off log | Only in 1.5.110 (a check of the car's power-off). Taken off in 1.5.111; **Delete logs** deletes a power.log left over. |
 
 On the page:
 
 - **road-alerts.log**: the record above. (nav-probe.log was taken out in 1.5.22.)
+- **economy.log**: one line a second while the Fuel economy check is on (time, speed, the values received). At most 2 MB; Delete logs deletes it too.
+- **power.log**, **ar.log**: 1.5.110's power-off log and the AR navigation log; downloadable while left over, deleted with **Delete logs**.
 - **services.txt**: the car's list of vehicle services (helper 0.9.0+, read only), to find why a feature does not work on another car.
 - **probe.txt**: values that come only as root, such as the weather and the park distance, and whether the car offers them (helper 0.11.1+). From helper 0.12.1 its top says **what the helper reads**: whether the car offers the front camera's objects, the lanes, the radar and the traffic light camera, how many came and how long ago, and the position, ACC, parking radar and turn signal requests, so one file tells whether lane lines, side lanes and the headway work on another car.
 - **All at once**: everything in one tar.gz.
 
 The bottom **Weather recognition** and **Park distance** lines show what the helper receives now.
+
+### 4-7. Evening mode
+
+Since 1.6.29. Basic → **Evening mode**.
+
+![Evening mode](../screenshots/cluster_redline/manual/t0-evening-en.jpg)
+
+| Row | Choices | What it does |
+|---|---|---|
+| Evening mode | **Off** (default) / B · Blue hour / RB · Purple dusk / GB · Cyan neon / Sunset to warm white | After sunset, colour is added to the bright parts of the HUD and the cluster: blue (B), red and blue (RB) or green and blue (GB). Sunset to warm white (1.6.31) changes the colours instead: see below. |
+
+| When | From | Added |
+|---|---|---|
+| Day | until 40 min before sunset | nothing (as now) |
+| Sunset | 40 min before to 30 min after sunset | half the night's |
+| Night | 30 min after sunset to sunrise | B: blue +60 %; RB: red +50 %, blue +60 %; GB: green +50 %, blue +60 % |
+
+- Each pixel gets colour **in proportion to its own brightness**, so black (see-through on the HUD) stays black and the colours keep their differences (the RPM steps...). Nothing is made darker: the car's light sensor dims the whole HUD at night.
+- **Red is left as it is**: the red zone, red warnings and the shift light's red.
+- **Sunset to warm white** (1.6.31): the colours change, the brightness stays. From 40 min before sunset the coloured parts turn **orange** (no red, so warnings stay apart) and white a little cream; at night (30 min after sunset) they turn a **pale warm white** over 10 minutes. In the first 10 minutes, from the day's colours to orange, the colours look a little faded for a moment.
+- Changed: the HUD's and the cluster's layout (design), the navigation arrows, the HUD music line, the greetings. The cluster Music layout's album cover and the alert badges stay as they are.
+- The sun's times come from the date and the car's position, only when the helper already sends it (nothing is read for this); else Seoul's, a few minutes apart across Korea.
+- Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
+- The preview at the bottom shows **a small sample** of the HUD and the cluster (speed, gear, rpm bar, arrow, needle) at day, sunset and night (not the real screens, to keep the settings screen light); with Off, as RB.
 
 ---
 
@@ -418,6 +712,10 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 ![HUD design](../screenshots/cluster_redline/manual/t1-hud-design-en.jpg)
 
 - The first two, **Jam top alert bar / Jam circle alert**, are this app's own designs; the rest are the Redline app layouts (17 on the HUD, 19 designs in all). Pictures: [12. All designs](#hud-19). Each tile says **Gauge support** or **Text only** at its top right.
+- **Pedal gauge** (1.5.44, HUD only): a BMW-style economy gauge showing how far the accelerator is pressed (0-100 %, orange over 75 %). When the car recuperates with the foot off, the right segment and the battery light cyan and `CHARGE` shows. The car sends no km/L, so the pedal stands in for it. Read by the lead-car helper (root). The gear on the left can be hidden in Position / size.
+- **Fuel economy gauge** (1.5.46, HUD only): like the car's own economy gauge. The bar shows the live km/L (0-60, ticks at 15 / 30 / 45), worked out from the injected fuel and the speed; the trip average is a white line across the bar with its Ø number next to it (the cluster's own average). The big number is the live km/L; 99.9 with the bar full while the fuel is cut (foot off) or the engine is off (auto start-stop too), -- standing with the engine running. The right segment lights while the car recuperates. The live km/L needs the lead-car helper (root); the average comes without it. The chosen readouts show under the scale (on the Pedal gauge too, from 1.5.46). From 1.5.98 the live km/L changes at most twice a second.
+- **Music** (1.5.53, HUD; the cluster too from 1.6.17): the song playing (USB, Bluetooth, Android Auto, CarPlay): its cover picture at the left, the title (a long one on two or three lines, smaller, 1.5.54), the artist and the source; the gear at the left. Where the source gives the song's length (USB and others), the time played, a line and the length are under it (1.5.55). A paused song's title is grey; with nothing playing it says *No music*. It needs the lead-car helper 0.13.23, which reads the car's media player as root and makes the cover small (Android Auto's PNG, USB's JPEG since 1.5.55). Without a cover, or one it cannot read, a note shows. A small version over any layout (cover, title, artist; a long title on two lines, 1.5.58): Basic → HUD features → **Music** (off / on, its place under HUD position / size → HUD features). If the music from the USB inside the centre box does not show, turn on **Centre-box USB** on the same screen (1.6.12, helper 0.14.14): the helper reads 3 more USB places (instances 3, 33 and 34), keeps only the one where a song comes and remembers it. About 20 MB while it looks, about 7 MB after; off gives it back at once.
+  - **Music on the cluster** (1.6.17): chosen for the cluster, the album cover fills the display, with no gear: the picture at the display's full height in the middle, both sides the same picture blurred and darkened. It is drawn again only when the picture changes; with no music the cluster's own screen shows. From helper 0.14.17 the picture comes at 192 x 192, sharper (the HUD's Music too). The title and artist stay at the top of the blurred side at the left (1.6.18), the cover not covered. Paused for more than 2 s, the whole display dims with a large pause sign in the middle (1.6.19). From 1.6.20 the title is right-aligned against the cover, and the cluster's Auxiliary information (torque, power, boost, oil ...; Text or Gauges, both shown as text) shows on the blurred sides: one at the left, two left and right, three or four two at the left; those at the left right-aligned, those at the right left-aligned, both against the cover, from the bottom. A number repaints only the numbers over the kept picture, 4 times a second at most; Auxiliary information off shows none.
 - **Readouts only** (1.4.54): the chosen auxiliary items big, without the RPM picture: up to three in a row, four two by two; cold blue, hot red. The gear small; the RPM only as a thin bar from 1,500 rpm before the shift point (both can be hidden in Position / size). For example: oil, coolant and gearbox oil temperatures alone.
 - **One press selects** (1.5.19): a press on a layout selects it. The 1.5.2 try-out (a press showed it on the HUD / cluster, a second selected it) was taken out to make the app close less.
 - After a design you choose the **auxiliary information**: **Gauges** (up to 2) / **Text** (up to 4) / **No auxiliary information**. They are placed in the order you press them, and saved only with **OK**.
@@ -486,6 +784,18 @@ The cruise control (ACC) showing does not change it.
 - If pictures disappear with the ACC off, send a photo of that line.
 
 ---
+
+### 5-7. HUD now
+
+The orange line below the list says what the HUD does now and why (1.5.104). Look here first when the HUD shows nothing.
+
+| Shown | Meaning |
+|---|---|
+| Redline shown | the app draws on the HUD |
+| Waiting for HUD area | waiting for the HUD's place |
+| Waiting for cluster renderer (cluster-render) | not connected to the renderer (`cluster-render`); check it in the Store |
+| Renderer quarantined this app until the next ignition · reason | cluster-render 0.9.0's loss guard keeps the app off; it ends once the car has been off for more than 2 minutes. probe.txt ends with `## cluster-render` for the details |
+| not shown (reason code) | not drawn on purpose: the drive-mode setting, giving way to guidance, and so on |
 
 ## 6. Cluster display setting
 
@@ -600,7 +910,7 @@ From 1.4.53, straight from the phone, without the GIF player. It needs the **lea
 - The phone page only **uploads, shows the GIFs in the car (playing previews, tap for large) and deletes**. The scenes are chosen in the car; the phone only shows e.g. `주행에 사용 중` (used for driving).
 - At most **6 MB** and **640 × 360** each, GIFs only, 30 files (60 MB) in all. Shrink a bigger GIF on the phone first; a file that does not fit says why on the phone.
 - The page stays open **30 minutes**; **Close the page** closes it at once.
-- The **로그 / 내 GIF** (Logs / My GIFs) tabs at the top go to the [QR log collection](#4-5-qr-log-collection) page and back. The logs can be fetched only while QR log collection is on.
+- The **로그 / 내 GIF** (Logs / My GIFs) tabs at the top go to the [QR log collection](#4-6-qr-log-collection) page and back. The logs can be fetched only while QR log collection is on.
 - The uploaded GIFs are kept in the app's data folder (`phone-gifs/`); delete them on the phone page.
 
 ### 6-4. BC mode screens
@@ -653,7 +963,7 @@ An amber line under the tab says what the cluster does now and why; look here fi
 | Speed cameras | where the vehicle alerts' speed cameras come from. [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
 | Vehicle alerts check line | the amber line under the tab: signals received |
 
-The places and sizes of the navigation (direction, text, lane guidance) and the vehicle alerts are set in HUD features ([4-4](#4-4-hud-position--size-cluster-position--size)); navigation scales width and height together.
+The places and sizes of the navigation (direction, text, lane guidance) and the vehicle alerts are set in HUD features ([4-5](#4-5-hud-position--size-cluster-position--size)); navigation scales width and height together.
 
 ### 7-1. Navigation display
 
@@ -661,6 +971,9 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 - **All drive modes** (default) / **Except Sport** / **Stock display**: when the turn direction, distance, road name and lanes sent by T map, Kakao Navi, the stock navigation and others are drawn on the HUD. Stock display switches the app's guidance off.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
+- **Distance to destination** (1.6.15, Nav display setting tab → **Destination · rerouting**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
+- **Rerouting notice** (1.6.15, the same menu, on by default): when the distance to the destination grows by more than 300 m at once (a missed exit, a new route) or the car's own navigation recalculates, **Rerouting** shows in the arrow's place for 3 s, then the new arrow (the road name hidden meanwhile).
+- **Tunnel value check** (1.6.15): with the QR log collection's **Probe log** on, the navigation events the HUD does not draw (tunnels, toll gates, borders...) are written with their kind, distance and distance to the destination into probe.txt's *errors / warnings* (`nav event tunnel 300 m ...`), to see whether the phone's navigation sends tunnels before a tunnel sign is made.
 
 **Received turns** was taken out in 1.5.22.
 
@@ -676,7 +989,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 ![Navigation colour](../screenshots/cluster_redline/manual/t3-nav-color-en.jpg)
 
 - **Arrow colour** (turn arrows, recommended lanes) and **Text colour** (distance, road name), each from orange, green, blue, white and **Neon**; blue arrows and white text by default.
-- **Arrow style**: **3D** (default, glowing icons) / **Drawn arrows** (line arrows), for the turn box, lane guidance and the Navigation Focus layout. Junction drawings are lines either way.
+- **Arrow style**: **3D** (default, glowing icons) / **Drawn arrows** (line arrows), for the turn box, lane guidance and the Navigation Focus layout. Junction drawings are lines either way. In 3D lane guidance a lane with a U-turn is drawn as line arrows from one stem (1.6.21: the 3D U-turn picture has a left turn joined to it, which showed twice).
 - In 3D, **Neon** uses neon-lime icons of its own (grey roads, an orange finish flag, motorway exits) and lights the lanes to take.
 
 ![Arrow style: 3D blue · 3D neon · drawn](../screenshots/cluster_redline/manual/face-hud-nav-styles-en.jpg)
@@ -695,6 +1008,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - **Speed cameras** from: **Navigation + public camera list** (default: besides the navigation's cameras, cameras ahead from the public speed camera list and the car's position) / **Navigation only**.
 - Speeding and school zone signs come from the car's speed and the front camera's sign recognition.
 - The check line under the tab shows the signals received.
+- **Alerts first** (1.6.4): in Position / size, select **Vehicle alerts**; the button next to **Hide selected** turns it **On** (default) / **Off**. While an alert shows, the HUD features under its badge (Redline layout parts, navigation, headway, lane picture, traffic light, weather, door warning and so on) are hidden, and shown again when it goes. The turn signals and the blind spot warning are never hidden.
 
 ---
 
@@ -734,10 +1048,15 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Traffic light | HUD lamps → Traffic light | on | the camera sees a light, or a listed light within 300 m |
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
+| Engine warm-up | Alerts → Engine warm-up | off | until the oil reaches the warm temperature |
+| Tyre pressure | Alerts → Danger alerts → Tyre pressure alert | off | while any tyre is under the limit (34 psi) |
+| Ice / cold tyres | Alerts → Danger alerts → Ice warning | off | outside 3 °C or under / tyre mean under 15 °C |
+| Rest | Alerts → Danger alerts → Rest alert | off | 2 h driving, then every 30 min, 10 s |
+| Low battery | Alerts → Danger alerts → Battery low | off | the charge under 60 % just after the start, 10 s |
 | Parking radar | HUD lamps → Parking radar | off | from R until the parking ends |
 | Turn signals | HUD lamps → Turn signals on HUD | off | while the indicators or hazards flash |
 | Blind spot | Turn signals screen | off | a mirror lamp lit (engine running) |
-| Door open | HUD lamps → Door-open warning | on | a door, the bonnet or the boot open |
+| Door open | Alerts → Door-open warning | on | a door, the bonnet or the boot open |
 | 0-100 screen | HUD display setting → 0-100 screen | off | always while on |
 | Driver greeting | Settings per driver | on | 5 s at engine start and switch-off |
 
@@ -753,7 +1072,7 @@ Except the distance steps (on by default), each starts with today's look; change
 
 | Feature | Where | Looks |
 |---|---|---|
-| Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left) |
+| Navigation arrow | Navigation display → colours → Arrow style | 3D / Drawn arrows / **Glow** (a white arrow glowing in the arrow colour, ten distance steps on the left; since 1.6.14 forks, triple forks, side branches and highway exits / entries glow only on the road to take, the road not taken a grey line, and the iPhone lane guidance's lit lanes white with the glow) |
 | Navigation distance steps | Navigation display → colours → Distance steps | **On** (the default: ten steps on the left of every arrow style, lit from the bottom within 600 m) / Off |
 | Parking radar | Parking radar screen → Nearest glow | Off / On (the nearest sector glows in its colour) |
 | Weather | Weather screen → Style · Temperature size | Box / **Text only** (white words; the temperature blue at 5 °C and under, red at 30 °C and over, white between; centred) · Same size / Larger |
@@ -789,10 +1108,10 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 
 ## 11. Update, stop, remove
 
-- **Update**: MGU Store, Check now on the source → **Installed → Cluster Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
+- **Update**: MGU Store, Check now on the source → **Installed → HUD Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
 - **Stop for a while**: Basic settings → App operation → **Stop app (no auto start)**.
 - **Stock in some modes**: HUD / CLUSTER display setting → Drive-mode display → **Stock display** for those modes.
-- **Remove**: MGU Store → Installed → Cluster Redline → remove.
+- **Remove**: MGU Store → Installed → HUD Redline → remove.
 
 ## 12. All designs
 
@@ -800,7 +1119,7 @@ Every design you can choose in 1.3.92, drawn by the actual package with example 
 
 ### Cluster (20)
 
-Sport dial, Classic dial and Tyres & trip are cluster only (too detailed for the HUD). Animation is the M3 picture shown without your own GIFs.
+Sport dial is cluster only (too detailed for the HUD). Classic dial and Tyres & trip can be chosen on the HUD too since 1.5.39 (neither shows the RPM). Animation is the M3 picture shown without your own GIFs.
 
 |  |  |  |
 |---|---|---|
@@ -824,7 +1143,8 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | ![Analog needle](../screenshots/cluster_redline/designs/hud-rl-needle-en.jpg)<br>10. **Analog needle** | ![G-force + RPM rings](../screenshots/cluster_redline/designs/hud-rl-rings-en.jpg)<br>11. **G-force + RPM rings** | ![Mode ribbon](../screenshots/cluster_redline/designs/hud-rl-ribbon-en.jpg)<br>12. **Mode ribbon** |
 | ![Hexagon](../screenshots/cluster_redline/designs/hud-rl-hexagon-en.jpg)<br>13. **Hexagon** | ![Sport HUD](../screenshots/cluster_redline/designs/hud-rl-sporthud-en.jpg)<br>14. **Sport HUD** | ![Calm clock](../screenshots/cluster_redline/designs/hud-rl-calm-en.jpg)<br>15. **Calm clock** |
 | ![G-G trail](../screenshots/cluster_redline/designs/hud-rl-gg-en.jpg)<br>16. **G-G trail** | ![Compass](../screenshots/cluster_redline/designs/hud-rl-compass-en.jpg)<br>17. **Compass** | ![Readouts only](../screenshots/cluster_redline/designs/hud-rl-aux-en.jpg)<br>18. **Readouts only** |
-| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** |  |  |
+| ![Pedal gauge](../screenshots/cluster_redline/designs/hud-rl-eco-en.jpg)<br>19. **Pedal gauge** | ![Fuel economy gauge](../screenshots/cluster_redline/designs/hud-rl-fuel-en.jpg)<br>20. **Fuel economy gauge** | ![Music](../screenshots/cluster_redline/designs/hud-rl-music-en.jpg)<br>21. **Music** |
+| ![Animation](../screenshots/cluster_redline/designs/hud-rl-car-en.jpg)<br>19. **Animation** | ![AR navigation](../screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg)<br>20. **AR navigation** (1.5.60, HUD only): auxiliary information as text or none (1.5.112: 1 and 2 at the top left, 3 and 4 at the top right); five arrowheads flow towards a guided turn inside 100 m, straight ahead otherwise, in the navigation colour, deeper as the turn comes closer, only the speed and gear above it (the stock navigation shows as usual), following the steering wheel with no guidance; shown together with the normal navigation |  |
 
 ## 13. Troubleshooting
 
@@ -854,6 +1174,25 @@ Sport HUD is HUD only. On the HUD black is see-through.
 
 When asking for help, send the app version, a photo of the settings screen and of the check line.
 Earlier versions' changes are in the [Changelog](../CHANGELOG.md).
+
+## Hidden settings: how to open them
+
+Some settings are **hidden on purpose** because of **memory issues**: the CLUSTER display setting and the Animation
+layout use more of the head unit's memory, so they are off and out of the menus unless you turn them on yourself.
+
+1. Stop the car (the tab does not work while driving).
+2. Press the **BASIC SETTINGS** tab **three times within 2 seconds**.
+3. The **HIDDEN SETTINGS** tab appears at the right (until the app restarts).
+
+| Item | Default | What it does |
+|---|---|---|
+| No operation while driving | On | The settings screen takes no input at 5 km/h or more. |
+| Animation layout | Off | On: Animation is offered in the HUD and cluster design lists. |
+| Cluster settings menu | Off | On: the CLUSTER display setting tab and the CLUSTER button appear. |
+| RPM gauge frames | 20 | Frames a second while the rpm moves: 15 / 20 / 25 / 30 (1.6.2). |
+| RPM gauge steps | 60 | Drawn again each 10 / 30 / 45 / 60 rpm (1.6.3). |
+
+**All settings: default** (Favorites) sets these three back to their defaults too.
 
 ---
 

@@ -96,8 +96,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 
 **참고**
 
-- 저장소 최상위 `tests/*.test.js` 중 metadata, renderer-dependencies, seats-screen, storage-names, storage-process는 원래부터 실패합니다(다른 인자 필요). 회귀가 아닙니다.
-- 테스트 후 `storage.log` / `storage_en.log`가 바뀌면 `git checkout -- storage.log storage_en.log`로 되돌립니다. 스크립트가 해 줍니다.
+- 저장소 최상위 `tests/*.test.js` 중 metadata, renderer-dependencies, seats-screen은 원래부터 실패합니다(다른 인자 필요). 회귀가 아닙니다.
 - 새 모듈을 `worker.js`에서 `require`하면 `tests/cluster_redline/worker.test.js`와 `worker-navigation.test.js`의 의존성 허용 목록에 추가합니다(`'./gong','./sound-alerts',` 등).
 - 화면 문구를 추가하면 `apps/cluster_redline/strings.js`에 한국어를 넣습니다. `korean-ui` 테스트가 번역 안 된 영어를 잡습니다. 파일 이름 같은 영어는 테스트의 허용 목록에 추가합니다.
 - 전체를 돌릴 때 부하로 테스트 하나가 가끔 실패할 수 있습니다(1.4.52 때 `redline-1-2-39`). 그 테스트만 다시 돌리고 전체를 한 번 더 돌려 확인합니다.
@@ -174,6 +173,36 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - `getAllSampleSets` 결과: `{"listSampleNames":[{"sample":"SET1","sampleName":"SampleSET1"}]}`
   - `requestGong` schema: `{location UInt8, identifier UInt8, handle UInt8, duration Enum {SINGLE 0, INTERMITTENT 1}, type Enum {…약 55개: ASILAGONG 0, CWA 1, ETC_SUCCESS 3, ETC_FAILURE 4, ETC_STOP 5, DIW 10, POC 12, REV 13, SAMPLE_GONG 16, FBS 22, SIO 24, SIC 25, GEN 27, GEP 28, OBS 31, SAMPLE_PDC 33, DEA 34, ACT 35, HAD_* 36–42, PAF_* 43–46, ATR 47, REC 48, IWS 49, SCL 50, LCO 52, PB1 53, PB2 54, FBS_M 55 …}, distance…}`
   - **Enum은 이름(문자열)으로 보내야 합니다**. 숫자로 보내면 "duration: Not a string" 오류가 납니다.
+- **날씨 인식은 비를 알려 주지 않음 (사용자 차, 2026-12-05)**: 비를 맞고 주행해도 루트 값이 계속 `ff 04 00`(맑음)이었습니다. 그래서 HUD 비 표시는 와이퍼로 판단하기로 했습니다. 1.5.41에 **와이퍼 값 확인**(도우미 0.13.14 explore `WIPER`, probe.txt의 'wiper / rain changes in order')을 넣었습니다. 사용자가 비 오는 날 받아 줄 probe.txt로 어떤 값이 와이퍼 작동인지 정한 뒤 `weather-hud.js`에 비 판단을 추가합니다.
+- **와이퍼 (사용자 차, 2026-12-05, probe.txt)**: `de.bmw.body.Wiper` 0x5531 v1 인스턴스 1, 루트로만 받습니다. `wiper` 0x8001(그룹 1)은 쉴 때 `0e`이고 한 번 닦을 때마다 약 1.2초 `0d`가 됩니다(자동 모드, 약한 비에서 8~12초 간격). `rainSensorWiperSpeed` 0x8003(그룹 3)은 닦는 동안 셋째 바이트가 `04`이고 첫 바이트는 빗물 센서 값으로 보입니다. `wiperSteeringColumn` 0x8002는 끝 바이트가 계속 바뀌는 카운터이고 앞 두 바이트는 `01 01`에서 바뀌지 않았습니다(레버를 돌렸는지는 확인하지 못함). 1.5.42(도우미 0.13.15)부터 이 값으로 HUD 비를 판단합니다(`weather-hud.js`: 1분 안에 5초 이상 간격으로 3번 닦으면 비, 2분 동안 안 닦으면 끝).
+- **연비 값 (사용자 차, 2026-12-05, economy.log)**: 앱 권한으로는 아무것도 안 옵니다. 루트로는:
+  - ResetLogic `currentConsumption`·`averageConsumption`·`statusCoastingIgr`: 시동 때 0으로 한 번만 오고 그 뒤로 오지 않습니다. 쓸 수 없습니다.
+  - Efficiencytainment `statusPowerRelativRecuperation`: 엑셀을 떼면 `0a`, 밟으면 `00`. 게이지 오른쪽 충전 칸에 씁니다.
+  - Efficiencytainment2 `statusPowerRelativHybrid`: `0f0f`(비어 있음, PHEV가 아닌 차).
+  - AcceleratorPedal: 8바이트 `CRC, alive, [값 12비트 + qualifier 4비트] LE, …`. 셋째·넷째 바이트를 LE로 읽어 아래 12비트가 페달 값입니다(쉴 때 0, 가장 크게 밟은 값 0x75f). 단위는 0.025%로 보입니다(약 47%).
+  - ResetLogic `bcDataAll`(트립 컴퓨터 목록): 1.5.42에서 확인, 한 번만 오고 리셋 6칸(174바이트) 전부 0. **ResetLogic은 이 차에서 쓸 수 없습니다.**
+  - 1.5.43(도우미 0.13.16): ConsumptionHistory2, Range(0x9500), VehicleInformation `Range`·`DataPowerTrain2`, KombiIF `statusRangeTankStatus`, Powertrain `InformationVehicleDrive`를 루트로 읽어 economy.log에 남깁니다. 여기서도 km/L이 없으면 게이지를 엑셀 개도 막대 + 회생 칸으로 바꾸는 시안을 보여 주기로 했습니다.
+  - 1.5.43 결과 (economy.log): ConsumptionHistory2도 모두 0, Range(0x9500)는 제공 안 됨, VehicleInformation `Range`는 누적 주행거리(40,793 km), KombiIF `statusRangeTankStatus`는 연료 52 L·주행 가능 542 km(1 L 단위), `DataPowerTrain2`는 **변속 기어**(P·R·N·1~9단). **km/L은 이 차에서 받을 수 없습니다.**
+  - 그래서 1.5.44에서 **엑셀 게이지** 레이아웃(`rl-eco`, HUD 전용)을 만들었습니다. 엑셀 개도 막대 + 회생 충전 칸, 기어는 별도 요소(숨김 가능). 글자는 볼드(사용자 요청).
+  - 사용자가 BMW 연비 게이지처럼 **실시간 연비 막대 + Ø 평균연비 + 오른쪽 실시간 km/L 숫자(엑셀 off 99)** 그림을 보냈습니다(2026-12-05). 1.5.45(도우미 0.13.17) 값 확인: KombiIF `statusBordcomputerAverage`(트립 평균)와 CDS2 `statusInjectionVolume`(분사량 카운터, Live Data처럼 l/h로 환산)을 앱과 루트로 읽어 economy.log에 남깁니다. 도우미는 필드마다 그 필드를 설명한 첫 oap 폴더의 번호를 씁니다. 값이 오면 그림대로 연비 게이지를 만듭니다. 평균이 안 오면 연료량(1 L)과 누적 주행거리로 계산하는 방법이 있습니다.
+  - 1.5.45 결과 (economy.log, 2026-12-05): CDS2 `statusInjectionVolume`은 루트로만 1초에 한 번 옵니다. 3바이트 `[카운터 UInt16 BE][오일 온도+48]`, 카운터는 65536에서 0으로 돌아갑니다(공회전 약 320/초, 엑셀 35% 약 2,400/초). Live Data처럼 1카운트 = 1µL(l/h = 초당 카운트 × 0.0036)로 봅니다. KombiIF `statusBordcomputerAverage`는 앱과 루트 둘 다 옵니다: 10바이트 `속도1, 연비1, 속도2, 연비2(UInt16 BE), 속도 단위, 연비 단위(4 = km/L)`, 연비1 35 = **3.5 km/L**(사용자 계기판과 같음).
+  - 1.5.46: **연비 게이지**(`rl-fuel`, HUD 전용). 막대 = 실시간 km/L(0~60), 평균은 흰 선 + Ø 숫자(사용자 사진대로 막대 위), 큰 숫자 = 실시간 km/L(연료 차단 99.9, 정차 --). 엑셀·연비 게이지 모두 부가정보(최대 4개)를 눈금 아래 왼쪽에 보여 줍니다(사용자: 부가정보를 골라도 안 나옴). 카운터 단위(µL)는 실제 주행으로 아직 검증하지 않았습니다. 평균과 비교해 다르면 보정합니다.
+  - 1.5.47: QR 로그 수집의 값 확인(연비·와이퍼) 버튼과 화면을 뺐습니다(사용자: 이제 필요 없음). `economy-check.js`는 설치 때 인터페이스 추가(`economy-config.js`)에만 쓰입니다.
+  - 1.5.47: 차에서 평균 흰 선은 나왔지만 막대 위 Ø 숫자가 HUD 위로 잘렸습니다(레이아웃 범위가 막대만 잡음). Ø 자리를 `reserve`에 넣고 기본 크기 104 → 86으로 줄였습니다.
+  - 1.5.48: 시동 꺼짐·오토 스톱(rpm 없음)일 때 연비 게이지는 막대 가득 + 99.9(사용자 요청, 차의 게이지와 같음). 타이어 트립 HUD: 타이어 글씨 크게, 부가정보 125%, 차 모양 기본 크기를 예전 130%로(`HUD_BASE.tyres.size.RlCar=130`).
+  - 1.5.49: 타이어 트립 HUD 가운데 기어·모드를 타이어 온도만큼 크게(`HUD_BASE.tyres.size` RlGear 150, RlMode 130).
+- **차의 Node는 8입니다 (앱과 도우미 모두)**: 1.5.50(도우미 0.13.18)의 정규식 `\p{L}`을 Node 8이 읽지 못해 도우미가 시작하지 못했고 QR 페이지가 'null'로 나왔습니다. 1.5.51(0.13.19)에서 고쳤고 `tests/cluster_redline/node8-syntax.test.js`가 `\p{}`, 뒤쪽 검사(lookbehind), 이름 있는 그룹, `?.`, `??`, 바인딩 없는 catch, `flat`, `Object.fromEntries` 등을 막습니다.
+- **음악 정보 (사용자 요청, 2026-12-05)**: HUD에 곡 정보를 띄우고 싶다고 함. 1.5.50(도우미 0.13.18) 값 확인: QR 로그 수집이 켜진 동안 도우미가 루트로 HmiMediaState `playerMetadata`·`trackProgress`, MediaPlayer `currentItemMetadata`, TunerFmAmDab `currentStationFmDab`를 읽고 probe.txt의 '## music changes in order'에 바뀐 순서대로 바이트와 글자(UTF-8/UTF-16)를 남깁니다. 블루투스·라디오·USB로 몇 곡 바꿔 본 probe.txt를 받아 어떤 필드에 제목·아티스트가 오는지 정한 뒤 시안을 보여 줍니다.
+  - 1.5.51 probe.txt(Android·USB 음악 재생): HmiMediaState는 차에 설명이 없어 구독 못 함, MediaPlayer 인스턴스 1(온라인)은 `00000000`, 라디오는 빈 BOM 문자열(99.7 MHz). MediaPlayer는 음원마다 인스턴스가 따로 있음(2·3 USB, 4·5 블루투스, 7 음악 모음, 10 CarPlay, 33·34 USB, 40 OAP, 41 Android Auto). redline-someip의 `ev` 줄에는 인스턴스가 없어서 1.5.52(0.13.20)는 인스턴스마다 redline-someip를 하나씩 더 띄우고 `currentItemMetadata@4`처럼 기록합니다(`playerState`도 함께).
+  - 1.5.52 probe.txt: Android Auto는 41번, USB는 2번으로 곡마다 옴. 항목 형식은 `[u32 길이]` 다음 `[u8 키][u32 길이][u32 형식][값]`이고, 형식 2는 문자열(`[u32 길이]` + BOM 붙은 UTF-16 BE). 키 3은 제목, 5는 가수, 7은 앨범, 0x11은 표지 파일(Android Auto `/var/cache/projectedmodes/aapd-cover-art-<n>.png`, USB `/mnt/share/ent/covers/...`). `playerState` 01은 재생 중. 1.5.53(0.13.21)은 probe.txt에 곡 정보를 풀어 쓰고 표지 파일의 형식과 크기를 남깁니다(probe.js `itemOf`, `coverOf`). 다음 단계: 사용자가 시안을 고르면 표시 구현(표지는 도우미가 읽어 앱에 작은 그림으로 넘기는 방식을 검토).
+- 1.5.53(도우미 0.13.22): 음악 레이아웃 `rl-music`(HUD 전용, 표지·제목·가수·음원·기어)과 음악 한 줄(`hudMusic`, music-overlay.js, HUD 기능)을 추가했습니다. 도우미 probe.js `songOf`는 재생 상태 01인 음원을 먼저 고르고, `Cover`는 PNG 표지를 96×96으로 줄여(png.js) 앱이 `cmd.coverSeq`로 가진 번호를 말할 때까지 보냅니다. USB 표지(확장자 없음)는 아직 형식을 모릅니다. 다음 probe.txt의 '## cover pictures'에서 형식을 확인하고, JPEG면 디코더를 추가합니다.
+  - 사용자 요청: 곡의 처음부터 끝까지 진행 선(재생 위치). **음악 레이아웃에만** 넣습니다(한 줄 표시에는 넣지 않음). 0.13.22가 값 확인용으로 MediaPlayer `currentItemTime`을 구독합니다. probe.txt에서 형식(현재 위치·곡 길이)을 확인한 뒤 만듭니다.
+- 1.5.59(사용자 요청): 영문판도 한글판과 같게 함. 계기판 표시 설정 숨김(숨김 설정 → 계기판 설정 메뉴), 새로 설치하면 계기판 순정, 애니메이션 레이아웃은 숨김 설정에서 켤 때만, 숨김 설정 탭과 운전 중 조작 막기(기본 켜짐), 모든 설정 기본값도 같음. 언어별로 남은 것은 시계 시간대 기본값(한국어 UTC+9), 워터마크, 글자뿐입니다. 영문판 이름은 **HUD Redline**(전 HUD RED LINE PRO).
+- 1.5.55(도우미 0.13.23, probe-2): USB 표지는 JPEG 300×300(베이스라인)이라 `jpeg.js`(베이스라인만, 프로그레시브는 오류)를 추가했습니다. `currentItemTime`은 `[u32 위치 ms][u32 곡 길이 ms]`(USB "bad guy" 43.5초/3:14)입니다. probe.js `timeOf`가 읽고, 앱은 재생 중이면 받은 뒤 지난 시간만큼 위치를 앞으로 옮깁니다(music-draw.js `timeNow`). 진행 선은 **음악 레이아웃에만** 나오고, 길이가 0인 음원에는 나오지 않습니다. Android Auto가 길이를 보내는지는 아직 모릅니다(probe-2에서는 멈춘 뒤라 0). 길이가 0이면 선이 나오지 않습니다.
+  - 1.5.56에서 진행선을 표지 아래로 내리자 차에서 사라졌습니다(1.5.57에서 고침). HUD는 레이아웃마다 그릴 칸을 곡 없이 한 번 재고(redline-hud.js `bounds`), 그 칸 밖은 그리지 않습니다. 곡이 있을 때만 그리는 것은 `cv.reserve`로 늘 칸에 넣어야 합니다. `drawSized`로 만든 그림은 칸으로 자르지 않으므로, 확인은 `hud-compose`의 `draw`로 합니다(music-layout.test.js).
+  - 사용자 요청: probe 로그에 음악 관련 줄을 더 이상 쌓지 않음. probe.js `MUSIC_LOG = false`가 구독·이벤트·변경 순서·표지·곡·redline-someip 줄·설명에서 음악(0xb042, 0xb034, HmiMediaState)을 뺍니다. 값은 계속 읽어 HUD에 씁니다. 다시 값을 봐야 하면 `MUSIC_LOG`를 true로 바꿉니다.
+- 1.5.53: 클래식 시계 바늘을 굵고 진하게 바꿈(사용자 요청). QR 로그 화면의 날씨 인식·주차 센서 줄 삭제(사용자 요청).
+- **와이퍼 비 표시는 차에서 잘 됨** (사용자, 2026-12-05, 1.5.42).
 - **신호등 화살표**: 카메라의 arrow가 1이면 좌회전 화살표입니다(1.4.23).
 - **나침반**: 도우미의 위치(Positioning 0xfb0c 인스턴스 128)로 방향을 계산합니다. 차에서 잘 됩니다.
 - **깜빡이**: `de.bmw.body.Light` StatusFunctionsIndicators. 이 값이 오지 않는 차(ID6.5)는 도우미의 `Indicators`(1.4.50, 비상등 포함), 그다음 레버 값(1.4.48~49)으로 판단합니다. 설정의 깜빡이 신호 줄에 `도우미로 판단` / `레버로 판단`이 나옵니다.
@@ -205,6 +234,18 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 
 ## 5. 다음 할 일 (우선순위)
 
+- **길안내 AR 길안내 HUD 레이아웃** (2026-12-05, 사용자 요청·시안 확정): 계획·시안·결정은 **`docs/NAV-AR-TURN-PLAN.ko.md`**. 1.5.60에 값 확인 버전(NAV 탭 → AR 회전 값 확인)과 레이아웃 `rl-arnav`(`ar-nav.js`, 화살촉 5개, 테스트 `tests/cluster_redline/ar-nav-layout.test.js`)을 넣었습니다. 다음: 사용자가 보낼 **ar.log**(도우미 0.13.24, 루트로 기록)로 핸들 부호, 요 부호, 회전 직선화, 현재 도로명(`currentLocation`/`currentRoad` 안 글자)을 확인.
+
+0. **HUD 연비 게이지 레이아웃** (2026-12-05, 사용자 요청·시안 결정):
+   - 사용자가 보낸 BMW 연비 게이지 그림대로 **HUD 레이아웃**으로 넣습니다. 계기판은 이번에 하지 않습니다.
+   - 시안 **B(게이지만, 기어 없음)**로 정했습니다.
+     - 막대: 0~60 km/L, 15·30·45 눈금
+     - 평균: 막대 아래 `Ø` + 숫자. 숫자 글꼴에 Ø가 없어서 동그라미와 사선을 직접 그립니다.
+     - 오른쪽 칸: 엑셀을 떼면 하늘색으로 켜지고, 배터리 아이콘과 `99 km/L`가 같이 나옵니다.
+   - 차량 종류(가솔린·디젤·M·eDrive)를 따릅니다. eDrive가 전기로만 달릴 때는 EV 표시로 바꿉니다.
+   - 먼저 **1.5.40 연비 값 확인**(QR 로그 수집 → 연비 값 확인, `economy-check.js`)으로 차의 사진을 받습니다(주행 중·엑셀 뗌·정차). 그 값으로 막대와 충전 칸을 정합니다.
+   - 2026-12-05 결과: km/L 값은 아직 없음(위 3절 '연비 값'). 1.5.42의 `bcDataAll` economy.log를 받아 숫자가 있으면 게이지를 만듭니다. 충전 칸은 `statusPowerRelativRecuperation`(`0a`)로 켭니다.
+
 끝난 것: 휴대폰으로 GIF 올리기(1.4.53, 도우미 0.13.0, 차에서 아직 확인 전), 경고 소리와 번호 고르기(1.4.41, 1.4.52), 주차 레이더(1.4.45), 옆 차선(1.4.46), 렌더러 0.4.2 요구(1.4.47), ID6.5 깜빡이·비상등(1.4.48~1.4.50), probe 요약(1.4.51), 교차로 알림·100기능 목록 삭제. ID6.5 차선·옆 차선 확인됨. 날씨 강도(약함/보통/강함)는 하지 않기로 함. 날씨를 HUD 표시 설정 탭에 넣을지는 넣지 않기로 함(기본설정 → HUD 표시등과 HUD 기능 표시에 이미 있음, 2026-12-02).
 
 1. **끼어들기 정확도 (옆 거리 사용)**: 경고 기록 프레임의 `sp: [왼쪽, 오른쪽]`(FASuS 측면 보호, 6구간, cm)과 속도 `v`로 몇 km/h까지 값이 오는지, 끼어드는 차가 옆 거리에 먼저 잡히는지 보고 `road-alerts.js`에 반영합니다. 사용자에게 막히는 길에서 '놓침 저장'을 부탁해 둔 상태입니다.
@@ -219,3 +260,119 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
   - `probe.txt`
   - 모두 받기(tar.gz)
 - **화면 사진**: 각 기능 화면에 차가 보낸 원래 값이 나오게 해 두었습니다. 날씨, 주차 센서, ACC, 신호등 카메라 값, 깜빡이, 소리 시험 화면이 있습니다.
+
+## 7. 시트 Easy Access 새로 만들기 (2026-12-12 시작)
+
+- **사용자 요청**: 메모리와 CPU를 적게 쓰는 시트 앱. 기능은 두 개뿐입니다. 문을 열면 하차 위치로, 시동을 걸면 저장된 M1으로 갑니다.
+  - Comfort(IterioDev)는 쓰지 않습니다.
+  - HUD Redline 앱과 그 도우미(redline-lead)도 쓰지 않습니다(사용자: "아예 seat 앱으로 만들어서 seat 도우미를 만들어줘").
+- **구조**
+  - 앱: `apps/seats_easy_access` 0.8.0. `main.js`, `seats.js`(도우미 연결), `screen.js`(글자와 QR만)
+  - 도우미: `native/seats-helper` 0.1.0(root, systemd). `seats-helper.js`, `seat-check.js`, `seats-someip`
+    - `seats-someip`은 redline-lead의 redline-someip와 같은 소스·바이너리를 복사한 것입니다.
+    - 소켓 `/run/seats-helper/seats.sock`, 휴대폰 페이지 포트 18890
+- **Store 빌드**: SDK 없이 기존 템플릿 `store/runtime/seats_easy_access*`를 씁니다.
+  - `app.json`은 **version 말고는 바꾸면 안 됩니다**(화면·버튼·settings·requires·translations가 템플릿 지문에 들어감).
+  - 옛 HMI 버튼은 `screen.js`가 숨깁니다. 실제 의존성은 `mgu-repo.json`의 `requires`(mgu-deploy, seats-helper)가 정합니다.
+  - 도우미 버전을 올리면 `mgu-repo.json`의 앱 `requires["seats-helper"]`도 같이 올립니다(`tests/seats/seats-app.test.js`가 확인).
+- **지금 단계**: 값 확인(seats.txt, 읽기만).
+  - 받을 것: 시트·문·시동 인터페이스의 메서드 목록과 값 변화 순서
+  - 앱 화면의 "시트 값 확인"을 켜고 문 → 시동 → 시트 스위치 → M1 → 시동 끄기 순서로 한 뒤 QR로 받습니다.
+- **다음 할 일**: seats.txt를 받아 시트를 움직이는 메서드가 있는지 봅니다.
+  - 있으면: 그 메서드를 부르는 쓰기 기능(도우미 0.2.0)을 사용자 확인 뒤, 사람이 타지 않은 상태에서 짧게 시험합니다.
+  - 없으면: SOME/IP로는 안 되므로 다른 길을 사용자와 정합니다.
+- 테스트: `node tests/seats/seats-helper.test.js`, `node tests/seats/seats-app.test.js`(dev-test.sh에는 들어 있지 않음)
+
+### 7.1 0.9.0: Comfort를 그대로 쓰기로 바꿈 (2026-12-12)
+
+- **seats.txt 결과**(차, 2026-12-12): 운전석을 움직이는 SOME/IP 메서드는 목록에 있지만(`SeatTargetAdjustment` 0x5013 `setTargetPosition`,
+  `SeatCommandProxyCtrl` 0xf90a `startSeatOperation`, `SeatFunction` 0xb547 `controlSeatMemory`) 기록하는 동안 셋 다 **제공 안 됨**(`av … 0`)이었습니다.
+  - 값 후보: 운전석 문 = 0x5530 0x8001 3번째 바이트(00/01), 시동 = `Lifecycle.powerStateDetailed`(0xb015 0x8008) 64 꺼짐 / 63 켜짐,
+    시트 앞뒤 = 0xb512 0x800a 2번째 바이트, M1 동작 중 = 0xb512 0x8017 10번째 바이트.
+- **Comfort 코드를 보고 따라 만들면 안 됩니다.** IterioDev/car-apps는 PolyForm Strict 1.0.0("change them or make new works based on them" 금지)입니다.
+  - 사용자 결정: Comfort를 **고치지 않고 IterioDev 소스에서 그대로 설치해 쓰고**, 앱은 Comfort 소켓에 명령만 보냅니다(예전 0.7.x와 같은 방식).
+  - 앱 안에 Comfort 코드가 없어야 합니다. 참고한 것은 Comfort 소스 머리말에 공개된 소켓 명령 형식뿐입니다.
+- **0.9.0 구조**: `comfort.js`(소켓, 허용 명령 4개: get, exit 저장, easyExit 켜기, 운전석 M1 호출), `m1.js`(시동 M1), `seats.js`(백그라운드 2초 폴링), `screen.js`.
+  - Store `requires`: `iteriodev-comfort` 0.6.1, `mgu-deploy`. `seats-helper` 항목은 제거용으로 Store에 남겨 둡니다(앱은 쓰지 않음).
+  - 시동 M1: 정차 중 꺼짐을 본 뒤(`m1OffSeen` 설정) 다음 켜짐에서 8초 + Comfort 3초 대기 → 이미 M1이면 안 보냄, 80 카운트 넘게 모자라면 2초 뒤 한 번 더.
+  - Comfort의 Easy Access 복귀(문 닫고 시동)와 겹치면 그 작업이 끝나기를 기다립니다.
+- **다음 할 일**: 차에서 확인 — 저장 버튼, 문 열기 → 하차 위치, 시동 → (Comfort 복귀) → M1. 메모리·CPU는 아직 재 보지 않았습니다.
+- 테스트: `node tests/seats/seats-app.test.js`(가짜 Comfort 소켓)
+- **0.9.1**(사용자: "되돌리기 멈추고 바로 M1"): 시동 M1이 켜져 있으면 시동 뒤 60초 안에 시작한 Comfort의 운전석 되돌리기(job `back`, jobSeat `driver`)에 `{op:'stop'}`을 보내고 M1을 부릅니다.
+  M1을 마친 뒤 시작해도 같습니다. 한 시동에 최대 3번. 조수석 되돌리기와 옵션 꺼짐일 때는 건드리지 않습니다. Comfort의 job 이름 `back`은 차에서 아직 확인하지 않았습니다(0.7.x 코드 주석 기준).
+- **0.9.2**(사용자: "m1 위치는 차량의 m1이 아니라 앱의 m1", "m1 저장도 만들어줘"): 앱의 M1은 Comfort가 자기 `data.json`에 저장하는 M1입니다(차의 M1 버튼과 다름). 화면에 **지금 자리를 M1으로 저장** 버튼(`{op:'memory', seat:'driver', slot:0, save:true}`, 정차 중에만)을 넣었습니다.
+- **0.10.0**(사용자: "운전자별로 … 운전자 A는 M1, 운전자 B는 M2", Easy exit 켜짐/꺼짐 버튼): `drivers.js`가 BMW 프로필(SessionManager.currentUserAccountReference, UserAccount 이름)을 화면이 보이거나 시동 이동 준비 중에만 읽습니다.
+  - 운전자별 선택(m1/m2/none)은 `drivers.json`(참조값은 SHA-256). 처음 보는 운전자는 none. 프로필 없음·게스트는 움직이지 않음.
+  - M2 저장(Comfort slot 1), Comfort Easy Access 켜기/끄기(`set easyExit false`도 허용). 되돌리기 정지는 M1/M2를 고른 운전자일 때만.
+  - `m1.js`의 클래스는 `IgnitionMove`. 0.9.2의 `ignitionM1` 켜짐은 처음 알아본 운전자에게 m1으로 넘깁니다.
+  - 패키지 manifest에 SessionManager / UserAccount 권한이 이미 있습니다(템플릿 그대로, 테스트가 확인).
+- **0.11.0**(사용자: "문열면 하차 위치가 아니라 시동끄면 하차위치", "MSA 일때도 뒤로 가지는 않나"): `offexit.js`. Comfort의 carOn이 켜짐→꺼짐이고 2초 뒤에도 꺼짐·정차이면 `exit {seat:'driver', save:false}`를 한 번 보냅니다.
+  - carOn은 Comfort의 VehicleCondition(테스트·주행 준비·주행) 값이라 MSA로 엔진만 멈추면 켜짐으로 남는다고 봅니다(0.7과 같은 값). 차에서 확인하지 않음.
+  - 켜짐/꺼짐은 앱의 스위치(`drivers.json`의 `offExit`, 기본 켜짐). Comfort의 문 열림 Easy Access는 처음 연결 때 한 번 끕니다(`doorOff`).
+
+## 8. 시동 끔 값 확인 (HUD Redline 1.5.110, 도우미 0.14.13, 2026-12-12)
+
+- 사용자: "comfort caron 은 hud redline 의 시동끔에 써도 되지않나". 지금 작별 인사는 rpm < 100 + 2초 안에 P, 10분 안 재시동은 MSA로 봅니다.
+- 값 확인: 기본설정 → QR 로그 수집 → **시동 끔 값 기록 켜짐**(`powerCheck`, 시동을 꺼도 켜진 채 유지). 도우미가 `power.log`에 바뀐 순간마다 한 줄씩 씁니다(`power-log.js`).
+  - 차: Lifecycle `powerStateDetailed`(시트 0.8 seats.txt: 63 켜짐, 64 꺼짐)·`powerStateDetailedExternal`, VehicleCondition(0x1531)의 알림 필드 전부(원래 hex).
+  - Comfort: `carOn`·`parked`(소켓에 `{op:'get'}` 한 번만 보냄, Comfort 코드 없음).
+  - 앱(`power-check.js`): 엔진 run/stop/none, 기어, HUD·계기판 있음, 인사 마지막.
+  - 앱이 마지막으로 요청한 뒤 2분 더 기록합니다(앱과 HUD가 먼저 꺼질 수 있음).
+- 다음: 사용자가 MSA 정지와 진짜 시동 끄기를 한 power.log를 받으면 carOn이 MSA에서 켜짐으로 남는지, HUD가 꺼지기 전에 꺼짐이 오는지 보고 작별 인사 판단(`driver-greeting.js`)을 바꿀지 정합니다. 시트 0.11.0의 MSA 가정도 이걸로 확인합니다.
+- **결과 (사용자 차, 2026-12-12, power.log)**: VehicleCondition은 이 차에 설명이 없어 구독 못 함. Lifecycle과 Comfort carOn은 옴.
+  - 시동: Lifecycle 64→63(18:59:46.998), carOn true(+0.1초), 엔진 run(+0.5초).
+  - **MSA**(1단 정지, 19:02:10.990 엔진 stop → 14.351 run, 3.4초): carOn·Lifecycle 모두 바뀌지 않음. carOn은 MSA에 켜짐으로 남습니다(시트 0.11.0 전제 확인).
+  - 시동 끔: P(19:02:37.987) → 작별 인사 shown(38.879) → 앱 엔진 stop(39.221) → **carOn false(44.740, 엔진 stop 뒤 5.5초)** → Lifecycle 64(44.906) → 5c(55.151) → 22(57.258) → 5a(03:03.230) → 64(03:05.018).
+  - 앱의 hud/cluster는 끝까지 true로만 기록됨(HUD가 실제로 꺼진 시각은 이 값으로 알 수 없음).
+  - 판단: 지금 작별 인사(rpm + P)는 MSA에 안 나오고 시동 끔에 제때 나옴. carOn은 5.5초 늦어서 작별 인사 시점으로는 쓰지 않음(사용자 확인 전).
+- **1.5.111**(사용자: "hud red line도 caron에 맞춰서 작별인사", "Caron로그 화면빼고", 로그 삭제에 ar·carOn 로그 포함): `comfort-power.js`가 Comfort 소켓을 읽기만 하고(get 한 번), `driver-greeting.js` `power()`가 carOn 켜짐→꺼짐에 작별 인사를 띄웁니다. carOn을 모르면(Comfort 없음) 예전처럼 엔진 + P.
+  - 차에서 확인할 것: carOn 꺼짐(엔진 멈춤 +5.5초) 때 HUD가 아직 켜져 있어 작별 인사가 보이는지. 안 보이면 설정 → 운전자별 설정의 마지막 인사 줄이 '작별 인사 놓침(화면 꺼짐)'으로 나옵니다.
+  - QR 로그 화면의 시동 끔 값 기록 줄은 뺐습니다(`powerCheck` 항상 꺼짐). 도우미의 power-log.js는 그대로 둡니다.
+
+## 8-1. 시트 0.12.0 (2026-12-18)
+
+- 사용자: 다른 차 키로 타면 차 자체 키 메모리가 시트를 그 키의 자리로 옮기고, 시동을 켜면 앱이 이상한 자리로 옮김.
+- 시동을 끌 때 둔 자리(`drivers.json`의 `leftAt`: 시동 끈 때의 카운터, 하차 이동이 끝나면 그 자리)에 시트가 그대로 있을 때만(각 축 80 카운트 안) 시동 이동을 합니다. 옮겨졌으면 'moved'(시트가 옮겨져 있어 그대로 둠). 차에서 확인하지 않음.
+- 0.11.2: 시동 직후 운전자를 바로 읽고, 지난번과 같은 운전자면 바로 알아본 것으로 쳐서 Comfort의 되돌리기를 움직이기 전에 멈춤. 최근 운전자 목록이 비어 있던 버그 수정.
+- 2026-12-19 차에서(0.11.2): 운전자를 바꾸고 시동을 켜자 차가 그 운전자 자리로 옮기는 중에 시트가 앞으로 갔다 뒤로 갔다 하고 M2와 상관없는 자리에서 멈춤. 시동을 끌 때도 하차 위치가 아닌 곳에서 멈춤.
+- 코드로 본 후보: (1) 프로필이 바뀌는 동안 Comfort의 되돌리기(이전 운전자의 자리)가 차의 메모리 이동과 동시에 시트를 움직임. (2) Comfort의 job()은 다른 작업이 도는 중에 온 명령을 '정지'로 받고 버림(앱의 M2 호출이 정지가 될 수 있음). (3) 시동을 끈 직후 Comfort의 정차 판단(속도 신호 끊김, VehicleCondition)이 '정차 아님'이 되면 하차 이동이 중간에 멈춤(parkedOnly). (4) Comfort가 알려 주는 위치는 Comfort가 읽을 때만 바뀌어서 0.12.0의 '옮겨졌는지' 비교는 차가 혼자 옮긴 것을 바로 못 봄.
+- 확인: 시트 0.12.0의 seats.log와 Comfort의 comfort.log(시트 앱의 '기록 받기' → 시트 도우미 0.2.0 휴대폰 페이지, 포트 18890)를 받아서 어느 후보인지 보고 고칩니다.
+- 시트 도우미 0.2.0: 로그 페이지만(root, nft 규칙 `seats-helper-share`). 앱이 1초마다 데이터 폴더와 함께 요청, 5초 끊기면 닫음, 15분 뒤 앱이 끔. 0.8.0의 시트 값 확인과 seats-someip은 지웠습니다. HUD Redline 쪽 공유는 만들었다가 되돌렸습니다(사용자: "시트앱로그는 시트앱에서 받게 해야지").
+
+### 8-2. 기록으로 찾은 원인과 시트 0.12.1 · HUD 1.6.24 (2026-12-19)
+
+- 사용자 seats.log·comfort.log: 왔다 갔다는 Comfort의 이동 안에서 생김. 게이트웨이가 바쁠 때(`no answer`, `refused by the gateway (25)`, `STOP unconfirmed`) 멈춤이 늦어 20~40 카운트 지나치고, Comfort가 + − + −로 맞추다 71 카운트 어긋난 채 끝남(하차, 등받이 LNV). 키 메모리로 옮겨진 경우는 Comfort·앱 모두 그대로 둠(0.12.0 정상).
+- 시트 앱이 키운 것: 지나친 직후 2초 만에 다시 M1(앞→뒤), '이미 M1' 판단 폭 80이 너무 넓음.
+- 0.12.1: 그 자리 = 40 카운트 안, 한 번 더는 Comfort가 5초 쉰 뒤, 하차 이동도 끝난 뒤 확인하고 한 번 더(Comfort 상태에 하차 위치 카운터가 있을 때만). 옮겨졌는지(leftAt)는 80 그대로.
+- HUD 1.6.24: Comfort가 시트를 움직이는 동안 +3초는 배터리 전압·변속기 온도·사각지대(BDC 300ms) 진단 읽기를 쉼(`comfort-power.js` `seatsBusy()`).
+- 확인할 것: 다시 기록을 받아 하차·M1 끝 위치가 목표에서 몇 카운트인지, comfort.log의 `no answer`가 줄었는지.
+- 두 번째 기록(16:24~16:33, 0.12.1): 한 번 더는 6초 뒤로 늦춰짐(정상). 하차 확인은 작동 안 함 — Comfort 상태에 하차 위치 카운터가 없음(16:32 하차가 LNV 69 어긋났는데 아무것도 안 보냄). 시동 직후 M1 중에 여전히 `no answer`, `STOP unconfirmed` 두 번(SLV 지나침 → 한 번 더가 반대로 46 모자람).
+- 0.12.2: 앱에서 하차 위치를 저장할 때 카운터를 `drivers.json` `exitAt`에 기억하고 그것과 비교. 0.12.2 전에 저장한 사람은 '저장됨(다시 저장)'. seats.log에 Comfort가 주는 하차 위치 값(`exitRaw`)도 남김.
+- 0.12.2 기록 지우기(사용자 요청): seats.log 삭제, `drivers.json` `logsSince`를 시트 도우미 0.2.1에 `since`로 보내 comfort.log는 그 뒤 줄만(Comfort 파일은 그대로).
+- 세 번째 기록(17:17, HUD 1.6.24 설치됨): 시동 켠 뒤 M1은 세 번 모두 `STOP unconfirmed: no answer`(50~70 지나침), 시동 끈 뒤 이동은 오류 없음. 사용자 결정: **시동 켜기 전에(운전자가 탄 뒤) M1/M2로 이동**.
+- 0.12.3 값 확인: 앱은 차의 문 신호를 못 읽음(템플릿 권한). Comfort 상태의 최상위 키(`keys`)와 문 이름 필드(`doors`, ambient 제외)를 seats.log에 남김. 다음: 기록에서 운전석 문 필드를 확인하고, 시동 꺼짐·정차·운전자 알아봄·문 닫힘이면 M1/M2를 보내는 0.13.0. Comfort 상태에 문이 없으면 다른 길을 사용자와 정함.
+- 네 번째 기록(17:38, 0.12.3): Comfort 상태에 문 없음(`keys` ambient,carOn,parked,seats,settings, `doors` null). comfort.log에는 `driver door open/closed`, `car off/on (...)`, `car standby, nobody in the car`, `car residing`이 바로 남음. `residing`은 문 열 때(깨어남)와 시동 버튼 직전에도 나와 탑승 판단에 못 씀.
+- 0.13.0 · 시트 도우미 0.3.0: 도우미가 시동 꺼진 동안(앱이 `doors:true`로 요청) comfort.log를 따라 읽고 `door`(마지막 문 줄, off/on 시각, 시동 끈 뒤 운전석 문 닫힘 횟수 `closes`, 마지막 열림, 마지막 standby)를 알림. 앱(m1.js `door()`): `closes >= 2`, 열 때 standby가 1초 안에 없음, 30초 안의 줄 → 1.5초 뒤 시동 꺼진 채 M1/M2. 문 열리면 stop, 시동 때는 원래대로. 시동 전에 보냈으면(`earlyRan`) 시동 때 새로 부르지 않음(되돌리기 정지는 그대로). 지난 기록으로 맞춰 보면 시동 183번 중 120번에 적용, 14번쯤은 30분 넘게 앞서 빈 시트가 움직였을 것(짐만 꺼낸 경우).
+- 다섯 번째 기록(18:10~18:13, 0.13.0): 시동 전 M1 7.0초, 6 카운트 차이, 오류 없음. 시동 때 되돌리기는 시트가 움직이기 전에 멈춤, 다시 부르지 않음. 단 정지가 1.1초에 3번 나감.
+- 0.13.1: 정지 뒤 3초는 다시 안 보냄(`STOP_WAIT_MS`). 시동 전 이동 뒤 시동 때 `check` 대기: 8초 뒤 운전자 다시 읽어 `earlyId`와 같으면 '시동 전 도착', 다르면 그 운전자 선택대로(다른 키: 13:41 기록에서 프로필이 시동 1초 전에 바뀜). 문 줄마다 프로필 강제 읽기(seats.log `driver`로 언제 바뀌는지 확인).
+- 0.14.0(사용자: "시동 안 키고 문이 열리면 다시 뒤로", "무게로 사람이 탄 걸 알 텐데"): 시동 전에 앞으로 옮긴 뒤(`earlyTouched`) 시동 꺼진 채 문이 열리면 `onBack` → `offExit.again('문 열림')`. 무게(착석) 값은 Comfort 상태·기록 어디에도 없음. 'nobody in the car'는 문과 시동 버튼으로만 바뀜. 값 확인: `logprobe.js`가 앱 계정으로 comfort.log를 열 수 있는지 seats.log `comfortLog`에 남김(열리면 도우미 없이 문 읽기 가능).
+- 사용자: "무게를 hmictl로 읽어봐". hmictl은 Comfort(IterioDev, PolyForm Strict) 것이라 쓰지 않음. 0.1.0의 seats-someip(우리 것, redline-someip와 같음)을 되살려 시트 도우미 0.4.0이 시동 꺼진 동안 `SeatInformation` 0x1030 `seatOccupancyStatusForEachSeat` 0x8001(그룹 1, 필드)을 구독, seats.log `occ`에 원시 바이트. seats.txt(12-12)에서는 '제공 안 됨'이었고 comfort.log에는 Comfort가 같은 것을 구독(`sub 0x1030 1 1 1 0x8001: ok`). 다음: 기록에서 앉음/내림과 바이트를 맞춰 보고, 맞으면 문 닫힘 + 운전석 착석일 때만 이동.
+- 여섯 번째 기록(19:25~19:28, 0.14.0): 앱이 comfort.log를 직접 읽음(앱 uid 12214, 파일 root 644). 착석 0x1030은 시동 꺼진 동안 '제공 안 됨' → 못 씀. 다른 운전자(18:30): 프로필이 문 연 지 4초 뒤(닫기 전) 바뀌어 시동 전에 그 운전자 M2로 감. 시동 없이 문 열림 → 하차 위치로 되돌림 정상. 문 닫고 1.5초 만에 시동 켜면 시동 켠 채 이동(STOP unconfirmed) — 피할 수 없음.
+- 0.15.0 · 시트 도우미 0.5.0: 앱 `doorlog.js`가 comfort.log를 직접 따라 읽음(시동 꺼짐·정차·이동 준비일 때만). 도우미는 기록 받기 전용·선택 설치(`requires`에서 뺌), 문·착석·seats-someip 제거. 값 확인(`comfortLog`, `occ`, `logprobe.js`) 제거.
+- 기록 7(19:34~19:37): 사용자는 타고 닫음 → 앞, 문 열기 → 뒤, **내리고 닫음 → 앞(빈 시트)**, 문 열기 → 뒤를 반복. 문만으로는 타는지 내리는지 모름. 19:35에는 하차 이동 중 문이 닫혀 Comfort가 한 축을 4번 보정(13.3초), 이어 M1이 `NRC 22`로 한 번 거절, 5초 뒤 다시 보내 1.4초에 도착.
+- 0.16.0 · 시트 도우미 0.6.0(사용자: "착좌값 확인 버튼 만들어주고 시동끄면 뒤로가고 문닫히면 유지 다시 문열고 닫히면 뒤로 (기본설정) 해주고 착좌 상태 확인 되면 작업하자"):
+  - '문 닫히면 시동 전 이동' 스위치(drivers.json `early`, 기본 꺼짐). 꺼짐이면 문으로 움직이지 않음, 시동 켬에 고른 자리.
+  - '착좌 확인' 버튼: 도우미 `occ-check.js`가 카탈로그에서 착좌·탑승자·벨트 값을 찾아 `seats-someip`(우리 것, 구독만)로 구독. 앱이 화면과 seats.log(`occ`, `occCheck`)에 남김. 10분 뒤 꺼짐, 기록 받기를 켜면 꺼짐. 그동안 문 줄도 기록.
+  - 다음: 사용자가 앉기·내리기·버튼만 켜기·시동 켜기를 해 본 seats.log에서 사람이 앉은 것을 알려 주는 값을 찾으면, 문 닫힘 + 착좌일 때만 시동 전 이동.
+- 기록 8(20:27~20:36): 착좌 확인 결과 시동 꺼짐에서 0x3530 `BeltContactSeatOccupancy`는 제공되지만 내리고 타도 값이 그대로(`.. .. f0 e0 f0 f0 a8`). 0x1030·카메라·탑승자 수는 제공 안 됨. 차의 standby/residing은 문 열림 순서로만 바뀜.
+- 0.17.0(사용자: "그냥 맨처음처럼 문 닫으면 의자 앞으로가고, 시동끄면 뒤로 가는거로 하고 끝내자"): 문 닫힘 시동 전 이동 기본 켜짐(`doorMove`), 문 열림 되돌리기(0.14.0) 뺌(seats.js가 onBack을 주지 않음). 착좌 확인 버튼과 도우미 0.6.0은 값 확인용으로 둠. 빈 시트가 앞으로 가는 한계는 받아들임.
+- 0.18.0(사용자: "착좌 확인, 기록받기 끄기. 그리고 오른쪽 작동버튼은 앱 작동 켜고 끄기로만"): 위쪽 기록 받기·착좌 확인 버튼과 `helper.js` 뺌(앱이 시트 도우미를 쓰지 않음). 오른쪽 스위치는 `앱 작동` 하나(`drivers.json` `appOn`, `offExit()`·`early()`도 이 값). 꺼짐이면 아무것도 안 움직임.
+- 확인할 것: seats.log의 `door` 줄과 '시동 전' 이동, comfort.log에서 시동 전 이동에 `STOP unconfirmed`가 없는지, 시동 직후 Comfort 되돌리기가 그래도 시작하는지.
+
+## 9. MSA 버튼 값 확인 계획 (만들지 않음, 2026-12-18)
+
+- 사용자: MSA 버튼 조작. 코딩의 "마지막 상태 기억"은 이제 작동하지 않는다고 함.
+- Comfort(comfort.js)에는 MSA가 없습니다.
+- 방법 후보: 헤드유닛 SOME/IP에 MSA 설정의 setter나 메서드가 있으면 그것을 씁니다. BDC / DME에 UDS로 버튼을 흉내 내는 방식은 권하지 않았습니다.
+- 값 확인 안: 도우미 explore.js가 프로브 동안 차 전체 목록에서 오토 스타트-스톱(인터페이스나 멤버 이름에 start-stop, 대소문자를 가려 MSA)을 가장 먼저 찾아 읽기만 구독하고, probe.txt에 필드의 getter / setter / notifier 번호, 메서드(파라미터), 값이 바뀐 순서를 적는 것(브레이크·와이퍼 기록과 같은 방식). 차에서는 시동 켠 채 D에서 브레이크를 밟고 MSA 버튼을 10초 간격으로 다섯 번, 저절로 멈춤 한 번.
+- 2026-12-18에 HUD Redline 1.6.11 / 도우미 0.14.14로 만들었다가 사용자 요청으로 되돌렸습니다(커밋 596c58b에 남아 있음). 다시 하려면 사용자에게 먼저 묻습니다.

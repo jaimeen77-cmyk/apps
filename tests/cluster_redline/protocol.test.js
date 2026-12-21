@@ -45,7 +45,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const layer = commands[1]; assert.strictEqual(layer.target, 'map'); assert.strictEqual(layer.visible, 0);
         assert.strictEqual(layer.guide_hold, 1); assert.strictEqual(layer.prewarm, 0);
         assert.strictEqual(layer.contend, 1); assert.strictEqual(layer.exclusive, 1); assert.strictEqual(layer.z, 100);
-        assert.strictEqual(layer.fps, 20);
+        assert.strictEqual(layer.fps, 15);
         assert.strictEqual(layer.x, 543); assert.strictEqual(layer.y, 239); // 3x3 display of the 4x4 fixture centred on the 1088x480 map, whole pixels
         assert.strictEqual(commands[2].type, 0x46); assert.strictEqual(commands[2].bytes, 14 + 64);
         assert.strictEqual(commands[3].visible, 1);

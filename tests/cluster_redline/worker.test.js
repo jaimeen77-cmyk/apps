@@ -39,13 +39,13 @@ async function scenario(live, version, backend, withProgram, stopEarly, target, 
         if (name === './outputs') return { Outputs };
         if (name === './draw') return painter;
         if (name === './hud-compose') return Object.assign({}, painter, { W: 800, H: 353 });
-        if(['./lane-guidance','./native-navigation','./projection-config','./hud-guidance','./route-events','./aux-info','./display-config'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
+        if(['./nav-dest','./nav-glow','./lane-guidance','./native-navigation','./projection-config','./hud-guidance','./route-events','./aux-info','./display-config'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
         if (name === './policy') return require('../../apps/cluster_redline/policy');
         if (name === './renderer') return require('../../apps/cluster_redline/renderer');
         if (name === './guidance') return require('../../apps/cluster_redline/guidance');
         if (name === './gear') return require('../../apps/cluster_redline/gear');
         if(name==='./battery-voltage')return require('../../apps/cluster_redline/battery-voltage');
-        if(['./app-log','./alloc-watch','./profile-watch','./weather-recognition','./park-distance','./pdc-radar','./pdc-overlay','./weather-hud','./weather-overlay','./gong','./sound-alerts','./compass-heading','./acc-overlay','./grid-overlay','./traffic-light','./traffic-lights','./light-overlay','./gearbox-temp','./demand-signals','./data-demand','./turn-signal','./turn-overlay','./preview-presence','./vehicle-alerts','./alert-overlay','./traffic-signs','./traffic-live','./greeting-overlay','./driver-greeting','./door-alert','./blind-spot','./blind-spot-overlay','./lead-vehicle','./position','./headway-overlay','./lane-lines','./lead-departure','./lead-helper','./speed-cams','./road-alerts','./road-log','./launch-overlay','./launch-timer','./bc-follow','./nav-probe'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
+        if(['./work-meter','./power-check','./comfort-power','./app-log','./alloc-watch','./profile-watch','./weather-recognition','./park-distance','./pdc-radar','./pdc-overlay','./weather-hud','./weather-overlay','./warm-hud','./tpms-hud','./ice-hud','./danger-hud','./badge-box','./evening','./trip-meter','./music-overlay','./music-draw','./gong','./sound-alerts','./compass-heading','./ar-turn-check','./ar-nav','./acc-overlay','./grid-overlay','./traffic-light','./traffic-lights','./light-overlay','./gearbox-temp','./demand-signals','./data-demand','./turn-signal','./turn-overlay','./preview-presence','./vehicle-alerts','./alert-overlay','./traffic-signs','./traffic-live','./greeting-overlay','./driver-greeting','./door-alert','./blind-spot','./blind-spot-overlay','./lead-vehicle','./position','./economy-check','./economy-gauge','./headway-overlay','./lane-lines','./lead-departure','./lead-helper','./speed-cams','./road-alerts','./road-log','./launch-overlay','./launch-timer','./bc-follow','./nav-probe'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
         throw new Error('Unexpected dependency ' + name);
     }, process: { hrtime: () => [Math.floor(time / 1000), Math.floor((time % 1000) * 1000000)], once() {}, removeListener() {} },
     setTimeout: (fn, ms) => { timer = fn; delay = ms; return 1; }, clearTimeout: () => { timer = null; }, console };
@@ -72,7 +72,7 @@ async function scenario(live, version, backend, withProgram, stopEarly, target, 
     await Promise.resolve();
     const status = () => JSON.parse(JSON.stringify(worker.status()));
     assert.strictEqual(files[path.join('/data', 'cluster-redline-status.json')], undefined, 'no status file');
-    assert.strictEqual(delay, 50, 'background loop must request a fixed 20fps period');
+    assert.strictEqual(delay, 1000 / 15, 'background loop must request a fixed 15fps period');
     const tick = (at) => { time = at; assert(timer); const fn = timer; timer = null; fn(); };
     assert.strictEqual(status().requested, false);
     if (!live) {
@@ -99,7 +99,7 @@ async function scenario(live, version, backend, withProgram, stopEarly, target, 
             feeds['de.bmw.infotainment.drivingexcitement.FES'].statusActualValueTorque2({ actualValueTorqueCrankshaft: 2807 });
             if (withProgram) feeds['de.bmw.infotainment.misc.MDrive'].dataDisplayGearbox({ displayProgramGearbox: 1 });
             config.shiftRpm = 3000; config.frameRate = 60; tick(2000);
-            assert.strictEqual(status().config.frameRate, 20); assert.strictEqual(delay, 50);
+            assert.strictEqual(status().config.frameRate, 15); assert.strictEqual(delay, 1000 / 15);
             assert.strictEqual(status().shift, false); assert.strictEqual(status().gear, withProgram ? 'S4' : 'D4', 'received programme and change-only gear are preserved');
             assert.strictEqual(status().torqueNm, 380); assert(status().powerPS > 100);
             assert.deepStrictEqual(calls.filter((c) => Array.isArray(c)).map((c) => c[1].target), [target || 'map']);

@@ -27,7 +27,7 @@ function checkPackage(file, id, version, start, language, named) {
     assert.strictEqual(p.mguAppStartType || 'manually', start);
     assert.strictEqual(json(file, 'javascript/kit/locale.json').language, language);
     const title = json(file, 'rhmiData/variantGroups/Common/texts/en_GB.json')['SID_' + id.toUpperCase() + '_TITLE'];
-    // (1.5.1) a name given with --title (HUD RED LINE PRO, both editions) is shown as given; else the chosen language's
+    // (1.5.1) a name given with --title (HUD Redline, both editions) is shown as given; else the chosen language's
     if (named) assert.strictEqual(title, named, 'RHMI title as given'); else assert.strictEqual(/[가-힣]/.test(title), language === 'ko', 'RHMI title must use the chosen language');
     const spec = json(file, 'javascript/kit/app-spec.json');
     assert.strictEqual(spec.id, id);
@@ -88,7 +88,7 @@ async function checkSettingsEntry(file, id, version) {
         assert.strictEqual(spec.version, version);
         for (const text of ['Basic settings', 'HUD display setting', 'NAV display setting', 'App operation', 'Vehicle preset']) assert(labels.some((label) => label.toLowerCase() === t(text).toLowerCase()), text);
         // (1.4.54) the cluster settings are a hidden menu in the Korean edition (three presses on HUD); the English one shows them
-        assert.strictEqual(labels.some((label) => label.toLowerCase() === t('CLUSTER display setting').toLowerCase()), getLanguage() !== 'ko', 'CLUSTER tab: hidden in Korean, shown in English');
+        assert.strictEqual(labels.some((label) => label.toLowerCase() === t('CLUSTER display setting').toLowerCase()), false, 'CLUSTER tab: hidden in both editions (1.5.59: English as Korean)');
         assert(labels.includes('v' + version), 'visible version must match the installed package');
         assert(!handlers.BTN_SETTINGS, 'entry must not show the old status page and Settings button');
         labels.length = 0; const before=frames;handlers.BTN_HUD();
@@ -105,7 +105,7 @@ async function checkSettingsEntry(file, id, version) {
         sourceParser = require(path.join(process.env.MGU_STORE_UPDATER_JS, 'sources'));
         const catalog = await sourceParser.repoCatalog((name) => Promise.resolve(fs.readFileSync(path.join(ROOT, name))), null, 'local');
         assert.deepStrictEqual(catalog.skipped, []);
-        assert.deepStrictEqual(catalog.components.map((c) => c.id).sort(), ['cluster_redline', 'cluster_redline_en', 'gif_home_ko', 'idrive_circuit', 'idrive_circuit_en', 'mgu-gif-net', 'mgu-monitor-names', 'parked_games', 'redline-lead', 'seats_easy_access', 'seats_easy_access_ko', 'spotify_ko', 'storage', 'storage_en']);
+        assert.deepStrictEqual(catalog.components.map((c) => c.id).sort(), ['cluster_redline', 'cluster_redline_en', 'gif_home_ko', 'idrive_circuit', 'idrive_circuit_en', 'mgu-gif-net', 'mgu-monitor-names', 'parked_games', 'redline-lead', 'seats-helper', 'seats_easy_access_ko', 'spotify_ko', 'szs-sidecam', 'szs_blindspot_ko']);
         assert(catalog.components.filter((c) => c.kind === 'app').every((c) => c.script.node === 'tools/store-build.js' && !c.script.network));
         for (const id of ['cluster_redline', 'cluster_redline_en']) {
             assert.strictEqual(catalog.components.find((c) => c.id === id).requires['cluster-render'], '0.4.2');   // (1.4.47) 64 layers a client (8 before 0.4.2)
@@ -125,7 +125,7 @@ async function checkSettingsEntry(file, id, version) {
         const hasFullTemplate = fs.existsSync(runtimeFile);
         if (hasFullTemplate) fs.renameSync(runtimeFile, heldFile);
         try { file = build(options); } finally { if (hasFullTemplate) fs.renameSync(heldFile, runtimeFile); }
-        const start = ['cluster_redline', 'seats_easy_access'].includes(options.template) ? 'autostart' : 'manually';
+        const start = ['cluster_redline', 'seats_easy_access', 'szs_blindspot'].includes(options.template) ? 'autostart' : 'manually';
         const originalUuid = checkPackage(file, id, spec.version, start, options.language, options.title);
         if (id === 'seats_easy_access') {
             const defaultFile = build(Object.assign({}, options, { language: undefined, out: path.join(temp, id + '-default') }));
@@ -133,9 +133,9 @@ async function checkSettingsEntry(file, id, version) {
             assert(entries(file).includes('package/javascript/i18n.js'));
         }
         if (options.template === 'cluster_redline') await checkSettingsEntry(file, id, spec.version);
-        // (1.5.1) the name the car shows comes from --title (HUD RED LINE PRO), the icon from the source
+        // (1.5.1) the name the car shows comes from --title (HUD Redline), the icon from the source
         if (options.title) { const k = 'SID_' + id.toUpperCase() + '_TITLE'; ['ko_KR', 'en_US'].forEach((l) => assert.strictEqual(JSON.parse(read(file, 'package/rhmiData/variantGroups/Common/texts/' + l + '.json'))[k], options.title, id + ' ' + l)); }
-        if (options.template === 'cluster_redline') { assert.strictEqual(component.title.indexOf(options.language === 'en' ? 'HUD RED LINE PRO' : '허드레드라인'), 0); assert(read(file, 'package/rhmiData/variantGroups/Common/images/' + id + '_icon.png').equals(fs.readFileSync(path.join(ROOT, source, 'icon.png'))), id + ' icon'); }
+        if (options.template === 'cluster_redline') { assert.strictEqual(component.title.indexOf(options.language === 'en' ? 'HUD Redline' : '허드레드라인'), 0); assert(read(file, 'package/rhmiData/variantGroups/Common/images/' + id + '_icon.png').equals(fs.readFileSync(path.join(ROOT, source, 'icon.png'))), id + ' icon'); }
         assert(!identities.has(originalUuid), 'language variants need separate RHMI identities'); identities.add(originalUuid);
         assert(read(file, 'package/javascript/app.js').equals(fs.readFileSync(path.join(ROOT, source, 'main.js'))));
         const runtime = options.template + (options.language === 'en' ? '.en' : '');
@@ -205,7 +205,7 @@ async function checkSettingsEntry(file, id, version) {
             checkPackage(renamedFile, id + '3', spec.version, start, options.language, actualOptions.title);
         }
     }
-    console.log('PASS: eight Store listings including English/Korean Seats, SDK-free builds, packaged settings, distinct identities, collision-id builds, autostart and stale-UI rejection');
+    console.log('PASS: the Store listings, SDK-free builds, packaged settings, distinct identities, collision-id builds, autostart and stale-UI rejection');
 })().catch((e) => { console.error(e); process.exitCode = 1; }).then(() => {
     fs.rmSync(temp, { recursive: true, force: true }); fs.rmSync(sourceCopy, { recursive: true, force: true });
 });

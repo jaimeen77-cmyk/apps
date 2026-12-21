@@ -98,6 +98,8 @@ class RetainedScene{
   this.nodes.forEach((n,id)=>{if(!this.seen.has(id)){this.changed.push(n.r);this.nodes.delete(id);this.give(n.image);this.give(n.tile);}});
   const regions=[];this.changed.forEach(r=>{if(!r.w||!r.h)return;let current=Object.assign({},r),again=true;while(again){again=false;for(let i=regions.length-1;i>=0;i--)if(intersection(current,regions[i])){const b=regions.splice(i,1)[0],x=Math.min(current.x,b.x),y=Math.min(current.y,b.y);current={x,y,w:Math.max(current.x+current.w,b.x+b.w)-x,h:Math.max(current.y+current.h,b.y+b.h)-y};again=true;}}regions.push(current);});
   regions.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++)this.surface.d.fill(0,(y*this.surface.w+r.x)*4,(y*this.surface.w+r.x+r.w)*4);this.order.forEach(n=>blend(this.surface,n.tile,n.r,r));this.metrics.clearedPixels+=r.w*r.h;});
+  // (1.5.100) what changed on the surface in this frame, for the controller's comparison and copy (component-canvas.js)
+  this.regions=regions;
   if(regions.length)this.metrics.composites++;return this.surface;
  }
  stats(){let bytes=this.surface?this.surface.d.length:0;this.nodes.forEach(n=>{bytes+=n.image.d.length+n.tile.d.length+n.columns.byteLength+n.rows.byteLength;});return Object.assign({nodes:this.nodes.size,bytes},this.metrics);}
@@ -118,4 +120,6 @@ const KEEP_BYTES=4*1048576;
 function trimAll(keep){const k=typeof keep==='number'?keep:KEEP_BYTES;let n=0;SCENES.forEach(s=>{while(s.pool.length&&s.poolBytes>k){const o=s.pool.shift(),b=roomOf(o);s.poolBytes-=b;n+=b;}});return n;}
 /** The scenes there are (alloc-watch kept()). */
 function scenes(){return Array.from(SCENES);}
+// (1.5.100) its compositing watched for V8 optimizing it (opt-watch.js HOT)
+try{require('./opt-watch').add('retained-scene.js blend',blend);}catch(e){}
 module.exports={RetainedScene,trimAll,scenes,POOL_BYTES,KEEP_BYTES};

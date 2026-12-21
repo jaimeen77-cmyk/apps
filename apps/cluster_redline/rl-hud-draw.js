@@ -39,6 +39,9 @@ const fonts = require('./kit/fonts');
 const M = require('./rl-hud-m'), X = require('./rl-hud-x');
 
 const IW = 400, IH = 130;
+const STD_RPM = { x: 108, y: 106, size: 40 };   // (1.6.1) Standard's rpm number: under the bar, left of the readouts
+// the rpm as shown: to 10 rpm, '----' when unknown or past 9 990
+const rpmShown = (r) => isNum(r) && r < 9995 ? String(Math.max(0, Math.round(r / 10) * 10)) : '----';
 const TEMP_X = 150;          // the readouts start here: BMW draws its assistance graphic under the left of the bar
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -376,6 +379,8 @@ function drawLayer(cv0, f, layer) {
         drawLights(cv, r.pts, r.pts.map((p, i) => (o.gt3 ? Math.min(i, 11 - i) : i)), o.gt3 ? 6 : 12, r.rad, s);
     }
     if (o.bar !== false && want('gauge')) drawBar(cv, tx, o.lights ? 20 : 2, tw, o.lights ? 38 : 56, s);
+    // (1.6.1, the user: the mock-up's option 1, no label, larger) Standard: the rpm number left of the readouts row
+    if (o.style === 'standard' && o.rpm !== false && fg && want('rpm')) cv.text(rpmShown(d.rpm), STD_RPM.x, STD_RPM.y, STD_RPM.size, P.text, { align: 'center', font: 'bold' });
     if (!want('read')) return;
     if (f.chip) { if (fg) drawChip(cv, TEMP_X, IW, 66, f.chip, P); } else drawReadouts(cv, TEMP_X, IW, 66, f.readouts || [], P, layer, o.clearLabels, o.style);
 }
@@ -429,6 +434,8 @@ function scaled(r, k, ox, oy, ky) {
         // the G-force meter's Car picture (car-meter.js): frame f in the box x, y, w x h
         // room an element keeps without drawing in it (measured by redline-hud.js bounds only)
         reserve: (x, y, w, h) => { if (typeof r.reserve === 'function') r.reserve(X(x), Y(y), w * k, h * ky); },
+        // (1.5.53) the Music layout's cover picture (music-draw.js)
+        cover: (img, x, y, w, h) => (typeof r.cover === 'function' ? r.cover(img, X(x), Y(y), w * k, h * ky) : require('./music-draw').cover(r, img, X(x), Y(y), w * k, h * ky)),
         picture: (f, x, y, w, h) => (typeof r.picture === 'function' ? r.picture(f, X(x), Y(y), w * k, h * ky) : require('./car-meter').draw(r, f, X(x), Y(y), w * k, h * ky)),
     };
 }

@@ -6,7 +6,7 @@
 
 Drawn by the actual 1.3.67 package's drawing code with example data; not photographs from a car. Signal support differs between cars and phones. The HUD's black background is the drawing surface, not its brightness.
 
-다른 앱의 화면은 각 앱 설명서에 있습니다: [MGU 모니터](../apps/storage/README.ko.md), [아이드라이브 회로](../apps/idrive_circuit/README.ko.md), [8게임즈](../apps/parked_games/README.ko.md), [GIF 플레이어](../apps/gif_home/README.ko.md), [시트 Easy Access](../apps/seats_easy_access/README.ko.md).
+다른 앱의 화면은 각 앱 설명서에 있습니다: [아이드라이브 회로](../apps/idrive_circuit/README.ko.md), [8게임즈](../apps/parked_games/README.ko.md), [GIF 플레이어](../apps/gif_home/README.ko.md), [시트 Easy Access](../apps/seats_easy_access/README.ko.md).
 
 ## HUD · HUD
 

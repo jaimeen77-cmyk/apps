@@ -1,0 +1,19 @@
+[Unit]
+Description=MGU Monitor: per-app CPU / RAM snapshot of /proc as root (read only)
+After=local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# root: /proc of every app's processes; writes only /dev/shm/mgu-monitor-names/procs.txt (0644)
+User=root
+ExecStart=/bin/sh /var/opt/mgu-monitor-names/current/usage.sh
+Nice=10
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

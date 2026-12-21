@@ -26,8 +26,9 @@ assert.deepStrictEqual(D.auxConfig({mode:'gauges',items:['avgSpeed','tripTime']}
 const st={config:settings({}),aux:{avgSpeed:46.3,tripTime:72}};
 assert.strictEqual(metric(st,'tripTime').text,'1:12');assert.strictEqual(Math.round(metric(st,'avgSpeed').value),46);
 // layout registration: cluster only, gauge support listed
-assert(RL.STYLES.includes('tyres')&&RL.CLUSTER_ONLY.includes('tyres')&&!RL.stylesFor('hud').includes('tyres')&&RL.stylesFor('cluster').includes('tyres'));
-assert.strictEqual(settings({hudDesign:'rl-tyres'}).hudDesign,'own');assert.strictEqual(settings({clusterDesign:'rl-tyres'}).clusterDesign,'rl-tyres');
+// (1.5.39, the user) Tyres & trip may be chosen on the HUD too
+assert(RL.STYLES.includes('tyres')&&!RL.CLUSTER_ONLY.includes('tyres')&&RL.stylesFor('hud').includes('tyres')&&RL.stylesFor('cluster').includes('tyres'));
+assert.strictEqual(settings({hudDesign:'rl-tyres'}).hudDesign,'rl-tyres');/* 1.5.39: the HUD too */assert.strictEqual(settings({clusterDesign:'rl-tyres'}).clusterDesign,'rl-tyres');
 assert(RL.GAUGE_LAYOUTS.includes('tyres')&&RL.GAUGE_LAYOUTS.includes('sportdial'));
 // what is read: the tyre data only while the car is shown; trip data only when chosen
 const cfg=settings({clusterDesign:'rl-tyres',sportClusterOutput:'redline',allClusterOutput:'redline',clusterAuxConfig:JSON.stringify({mode:'values',items:['avgSpeed','tripTime']})});

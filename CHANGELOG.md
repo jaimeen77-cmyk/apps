@@ -2,6 +2,1453 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.35 (navigation and phone values capture), lead helper 0.14.23
+
+- The user's question: do Android Auto and CarPlay send the speed limit or speed cameras to the car?
+  - A new switch on the QR log page: "Navigation · phone capture".
+  - While it is on, the lead helper (root) subscribes to every field and event of the navigation services (guidance, its events, routing, the projected guidance), the phone projection services (CarPlay, Android Auto) and the display services (traffic signs, the cluster, the head-up display).
+  - It only reads; nothing is sent to the car.
+  - Each change goes into nav-capture.log (raw bytes and the text found in them), with the app's guidance source and "Save a miss" presses as marks. Download it on the QR page.
+  - Nothing named for the position, destination, addresses or contacts is subscribed. The map drawing, media and speech services are left out.
+  - At most 4 MB (2 MB, then .1). It stops 5 s after the switch is turned off.
+- QR 로그 수집에 '길안내·폰 연결 값 모으기' 추가: 켜면 도우미가 길안내·카플레이·안드로이드 오토·표시 서비스의 모든 값을 읽기만 해서 nav-capture.log에 남깁니다(위치·목적지·주소·연락처는 받지 않음). 폰 길안내가 제한속도나 카메라를 차에 보내는지 찾기 위한 값 확인입니다. 폰에 카메라 알림이 뜰 때 '놓침 저장'을 누르면 그 시각이 표시됩니다.
+
+## HUD Redline 1.6.34 (drawn guidance: sharp turns, roundabouts, U-turns, arrivals)
+
+- The user's review of the drawn arrow style:
+  - Sharp turns go up and then back down to the side, no longer the same as a plain turn.
+  - Roundabouts: a wider ring on a narrower road, the exit number in its middle clear of the arrow, the exits not taken shorter.
+  - U-turns are narrower, so the right U-turn's head stays clear of the distance.
+  - Arrivals show the road with the arrow up it and the flag on the destination's side (on the left it flies to the left).
+- '그린 화살표' 방식: 급회전은 뒤로 꺾어 들어가는 모양, 회전교차로는 큰 원과 가운데 번호, 유턴은 폭을 줄여 거리 글자와 떨어지게, 도착은 도로와 목적지 쪽 깃발.
+- `nav-draw.js` `arrow()`, `roadDiagram()`; test `nav-icons-art.test.js`.
+
+## HUD Redline 1.6.33 (Glow guidance: roads drawn as roads, highway entries the right way round)
+
+- Fix: in the Glow style a highway entry pointed the wrong way (entry left joined on the right and the other way round).
+- The user: the roads not taken (forks, three-way forks, side branches) are drawn as roads, from the bottom: a dark surface, light edge lines and a dashed middle, the glowing arrow over them. The highway exits and entries show the highway as a wide road with its two lanes; the exit leaves from the near lane, the entry joins it.
+- Keep-on-main-road shows its main road (as the side branch); the sharp turn is a rounder hook.
+- 글로우 길안내: 고속도로 진입 방향 바로잡음, 안 가는 길을 차도(가장자리 선·가운데 점선)로, 고속도로는 2차로 큰 길로, 큰길 따라에 큰길 표시, 급회전은 둥근 갈고리 모양.
+- `nav-glow.js` `road()`, `SHAPES`, `shapeOf()`; test `glow-branches.test.js`.
+
+## HUD Redline 1.6.32 (3D guidance: 3D roads at forks, 3D arrow on the highway icons)
+
+- The user: in the 3D (icon) guidance the forks, branches, three-way forks and keep-on-main-road pictures were flat beside the highway icons. Their roads are now drawn as the highway icons draw theirs: narrower far away, a dark edge with a light line inside it (lighter on the left), a dashed middle line and darker into the distance; the road not taken darker. Their arrow glows, with a lighter left half and a darker right half.
+- The highway exit and entry icons keep their roads; their arrow is drawn again over the picture's as the same 3D arrow (its path taken from each icon). The small next-step icons, the neon colour's icons, the drawn style and lane guidance are unchanged.
+- 3D 길안내: 두 갈래·세 갈래·옆길·큰길 따라 그림의 도로를 고속도로 그림처럼 입체로(위로 갈수록 좁게, 가장자리 밝은 선, 가운데 점선, 먼 쪽 어둡게), 화살표는 빛나는 입체 화살표로. 고속도로 진출·진입은 원래 도로 그림 위에 같은 입체 화살표.
+- `nav-draw.js` `roads3d()`, `route3d()`, `ribbon()`, `HW_ARROW`.
+
+## HUD Redline 1.6.31 (Evening mode: Sunset to warm white)
+
+- The user: Evening mode has a fifth choice, **Sunset to warm white** (`eveningMode` `glow`), from the HUD mock-up: it changes the colours instead of adding some. Day as now; from 40 min before sunset the coloured parts of the HUD and the cluster turn orange (no red, so warnings stay apart; white a little cream); at night (30 min after sunset) a pale warm white, over 10 minutes. The brightness stays; black, the red zone and red warnings stay. Orange is in full from the sunset step on (half way from blue to orange is grey).
+- 저녁 모드에 **노을 → 따뜻한 흰색** 추가: 낮은 그대로, 해 지기 40분 전부터 주황(노을), 밤에는 따뜻한 흰색. 밝기·검은 바탕·레드존·빨간 경고는 그대로. HUD와 계기판, 음악 줄, 차량 인사에 같이 적용.
+- `evening.js` `recolor()` (each colour worked out once and kept while the level stays); the settings screen's five buttons in one row with the preview at day, sunset and night.
+- Test: `evening-mode.test.js` (the new choice's colours at each step, red and black kept, the settings row).
+
+## Blind Spot 0.4.1 (Korean edition, new: 사각지대 카메라)
+
+- The user: **New in the Store: 사각지대 카메라 (한국어), id `szs_blindspot_ko`.** SzymonStach19/szs-blindspot's Blind Spot 0.4.1 (MIT, commit `fd35123bf526`) in Korean. Driving in D with the turn signal on, that side's camera shows on the cluster in the map's place. Translated: the app's page (camera buttons, frame, the four status lines and every fault line), the car's menu name, the settings and their choices. iDrive 7 only, as the original. Its author tested it in a G05 only.
+- The user: its video program **측면 카메라 영상 도우미** (`szs-sidecam` 0.2.2, GPL-3.0-or-later) is in this source unchanged (`native/szs-sidecam`, with its source) and comes with the app. The app also asks for `cluster-render` 0.9.2 (the Store's default source), `idrive7-renderd` and `mgu-inputgate` (appsKOR), as upstream does.
+- 사각지대 카메라(한국어)를 Store에 추가했습니다. 깜빡이를 켜고 D단으로 달리면 그쪽 측면 카메라 영상을 계기판 지도 자리에 보여 줍니다. 앱 화면·설정·차 메뉴가 한국어입니다. 원본과 id가 달라 따로 설치되니 둘 중 하나만 두세요.
+- Built like Spotify (Korean edition): an SDK-free Korean template (`store/runtime/szs_blindspot.*`, 64 KiB parts) from the upstream kit with appsKOR's Hangul atlas sent to the GPU renderer in pieces, `tools/spotify-i18n.js` as its translator (whole lines and two rules: "on (after 0.6 s)", "still the picture of …"), and the current `apps/szs_blindspot/` JavaScript added on the car. One change to the app: `pages.js` translates a status line before it measures and cuts it.
+- `tools/prepare-blindspot.py` (import / template) takes a new upstream version again; `tests/blindspot-ko.test.js` (the Store entries, the package as the car builds it, every page state drawn with no English left); `tests/store.test.js` knows the new app and tool.
+
+## HUD Redline 1.6.30 (holiday greetings, start-up sweep)
+
+- The user: the driver greeting follows the date, with nothing to set (only while the greeting is on). On Korea's public holidays the hello has its own words and small pictures at both ends, the goodbye the pictures: New Year's Day, Seollal (three days), Independence Movement Day, Children's Day, Buddha's Birthday, Memorial Day (quiet words, the flag at half-mast), Liberation Day, Chuseok (three days), National Foundation Day, Hangul Day, Christmas Eve and Day. Other December days snowflakes, 25 March to 15 April cherry petals (`season.js`; the lunar dates from a table for 2026-2045, worked out from the new moons and the solar terms, 2033-34 as published).
+- The user: the **start-up sweep**: at an engine start our RPM faces (HUD and cluster, whichever shows an rpm gauge) run the drawn rpm to the gauge's top in 0.5 s and back to the engine's by 1.5 s, once, when the face is first seen (after the greeting); not after auto start-stop (under 10 minutes off), not on a worker restart mid-drive (`sweep.js`).
+- 차량 인사: 인사가 켜져 있으면 공휴일(신정, 설날 사흘, 삼일절, 어린이날, 부처님 오신 날, 현충일, 광복절, 추석 사흘, 개천절, 한글날, 크리스마스 이브·당일)에 맞는 문구와 작은 그림(태극기, 복주머니, 풍선, 연등, 보름달, 트리 등)이 나옵니다. 현충일은 조기와 흰 국화로 조용하게. 12월은 눈송이, 봄에는 벚꽃잎. 시동 연출: 시동을 걸면 RPM 화면이 끝까지 올라갔다 1.5초에 내려옵니다(시동마다 한 번, 인사 뒤).
+- Test: `holidays-sweep.test.js` (the holidays' dates and kinds, the words, the pictures on the HUD and the cluster, the sweep's arming and its frames through the controller).
+
+## HUD Redline 1.6.29 (Evening mode)
+
+- The user: Basic settings → **Evening mode**: **Off** (default) / **B · Blue hour** / **RB · Purple dusk** / **GB · Cyan neon**. After sunset, blue (B), red and blue (RB) or green and blue (GB) is added to the bright parts of the HUD and the cluster, in proportion to each pixel's own brightness (`evening.js`): black (see-through on the HUD) stays, the colours keep their differences, nothing is made darker, and red (the red zone, red warnings) is left as it is. Day until 40 min before sunset (nothing), sunset from then to 30 min after (half), night from then to sunrise (in full: B blue +60 %; RB red +50 %, blue +60 %; GB green +50 %, blue +60 %); each change over 10 minutes.
+- The sun's times from the date and the car's position when the helper already sends it (nothing read for it), else Seoul's. Worked out once a minute. The colour is added only as pixels are sent (controller.js: the changed parts; the HUD music line and the greetings: their picture); a new level sends each picture once whole. The cluster Music layout's album cover is left as it is.
+- The screen shows a small drawn sample of the HUD and the cluster at day, sunset and night (kept as small layers; no whole-screen painter in the settings screen).
+- 저녁 모드: 기본설정 → 저녁 모드에서 꺼짐(기본) / B · 블루 아워 / RB · 보라 노을 / GB · 청록 네온. 해 지기 40분 전부터 HUD와 계기판의 밝은 부분에 색을 더합니다(해 질 때 절반, 밤에 전부). 검은 바탕과 빨간색(레드존·경고)은 그대로이고, 해 지는 시각은 위치·날짜로 계산합니다.
+- Test: `evening-mode.test.js` (the sun over Seoul, the levels, the pixels, the controller's frames, the music line, the screen).
+
+## HUD Redline 1.6.28 · lead-car helper 0.14.22 (only USB, CarPlay and Android Auto read)
+
+- The user (probe-2.txt: 3, 4 and 5 opened while the USB played): only Android Auto, CarPlay and USB were to be read. 1.6.27's look at the other sources 3 at a time (when nothing played) is gone, as is the look when the HMI's song changes: the helper reads the media player's instances 2, 10 and 41 only, and the centre-box USB's 3, 33 and 34 only when that setting is on.
+- 음악은 USB·CarPlay·Android Auto만 읽습니다. 재생이 멈춰도 다른 소스를 찾지 않고, 콘솔박스 USB를 켰을 때만 그 USB를 더 엽니다.
+
+## HUD Redline 1.6.27 · lead-car helper 0.14.21 (music sources read as before, the others looked at 3 at a time; the cluster's Music faster on a new song)
+
+- The user (probe-1.txt): a source switch still took over 10 s. 0.14.19/0.14.20 kept only the source playing and, on a look, started every other one at once (12 redline-someip on a head unit already at 70 % CPU), all left running when no song was found. Now, as before 0.14.19, the known sources (USB 2, CarPlay 10, Android Auto 41, and any found with a song) always stay, so a switch is instant; the others are looked at 3 at a time for 8 s each once nothing has played for 3 s (once until something plays again): one playing ends the look, one with a song is kept from then on, the rest end.
+- The user: on a new song the cluster's Music changed about a second after the HUD's music notice. The helper sent a new cover's pixels only in its once-a-second message, and until then the app drew the note square; now the pixels go out at once in the next message (helper 0.14.21), and the app keeps the last cover for at most 1.5 s while they come. The cluster's picture (the cover and its blurred sides) is now kept and drawn again only for a new cover (a new title only writes the title, about 14 times cheaper), and a new picture is drawn about twice as fast. With the probe log on, each song change on the cluster goes to the events log (when it was drawn, when the cover's pixels came, the drawing time).
+- 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
+- 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
+
+## Seats Easy Access 0.18.0 (one App switch)
+
+- The user: remove the Occupancy check and Get logs; the right side only switches the app on and off.
+- Top buttons Get logs and Occupancy check removed, and the app's Seats helper client (`helper.js`); the helper is no
+  longer used (it can be uninstalled). seats.log is still written.
+- The right panel's switches (ignition off: exit position, door shut: move before ignition) became one **App** On/Off
+  (`drivers.json` `appOn`, On at first). Off: the ignition-off exit move, the door-shut move and the ignition move
+  are all off, and a move running is cancelled; saving still works.
+
+## Seats Easy Access 0.17.0 (as at first: the door shut, forward; ignition off, back)
+
+- The user's eighth logs (20:27-20:36, Occupancy check): with the car off, `BeltContactSeatOccupancy` 0x3530 is offered
+  (`StatusBeltContactSeatOccupying` `.. .. f0 e0 f0 f0 a8`, `StatusActivationSeatbeltReminder` `01010100`) but did not
+  change getting out and in twice; SeatInformation 0x1030, the camera occupancy and the occupant count were not offered;
+  `CDS2.statusSeatOccupancy` offered without a value. The car's own "standby, nobody in the car" follows the door order
+  only. One exit move at ignition off (20:28:53, 15 s after the power-on) overshot twice in Comfort's own control (16.8 s).
+- The user: "as at first: the door shut, the seat forward; ignition off, back - and done". "Door shut: move before
+  ignition" is On by default again (drivers.json `doorMove`; 0.16.0's saved `early: false` is not read). A door opening no
+  longer brings the seat back to the exit position (0.14.0-0.16.0): it only stops a move still running. The Occupancy
+  check button stays for value checks. seats-helper stays 0.6.0.
+- 시트 0.17.0: 처음처럼 문 닫으면 앞으로, 시동 끄면 뒤로. 문을 열어도 뒤로 돌아가지 않습니다.
+
+## Seats Easy Access 0.16.0 · seats-helper 0.6.0 (the door-shut move a switch, off by default; Occupancy check)
+
+- The user's seventh logs (19:34-19:37): getting in and shutting the door moved the seat forward, opening it moved it back,
+  and getting out and shutting the door moved the **empty** seat forward again. The door alone cannot tell getting in from
+  getting out. One move hesitated (19:35:24-19:35:52): the door shut while the exit move still ran; Comfort corrected that
+  axis four times (13.3 s), then the seat module refused the first recall (`NRC 22`) and the retry 5 s later took 1.4 s.
+- Seats 0.16.0: "Door shut: move before ignition" is a switch in the right panel, **Off** by default (drivers.json
+  `early`). Off: ignition off -> exit position; the door opened or shut -> nothing; ignition on -> the driver's choice.
+  On: as 0.15.0. The door log is followed only with the switch on (or during the Occupancy check, logged only).
+- Occupancy check (button at the top; needs seats-helper 0.6.0): while on, the helper subscribes the car's seat occupancy,
+  occupant and belt values (catalog search, always SeatInformation 0x1030), read only; the right panel shows each one
+  offered / not offered / no answer with its last bytes; each change goes to seats.log (`occ`, `occCheck`) beside the door
+  lines and Comfort's power state. Off by itself after 10 minutes and when Get logs is turned on.
+- seats-helper 0.6.0: `occ-check.js` and its own `seats-someip` reader (back from 0.4.0; subscribe only, not Comfort's
+  hmictl); `{"t":"cmd","occ":true}` once a second, 5 s without it or `{"occ":false}` stops it. Still optional.
+- 시트 0.16.0 · 시트 도우미 0.6.0: '문 닫히면 시동 전 이동'은 스위치가 되고 기본은 꺼짐입니다(빈 시트가 앞으로 가던 문제). '착좌 확인' 버튼으로 차의 착좌·안전벨트 값을 seats.log에 남깁니다.
+
+## Seats Easy Access 0.15.0 · seats-helper 0.5.0 (the door read by the app; the helper optional)
+
+- The user's sixth logs (19:25-19:28): the app opened Comfort's log itself (`comfortLog`: uid 12214, the file root 644,
+  41 door lines in its last 16 KB); the car's seat occupancy (SeatInformation 0x1030) was "not offered" with the car
+  off. Also seen: another driver (18:30) - the profile changed 4 s after the door opened, before it shut, and the
+  early move took that driver's M2; the door opened after the early move (19:27:52) brought the seat back (8.3 s).
+- Seats 0.15.0: the driver door from Comfort's log is read by the app (`doorlog.js`: read only, no link followed, only
+  with the car off and a move armed, new lines every 300 ms). The value checks (`comfortLog`, `occ`) are gone.
+- seats-helper 0.5.0: Get logs only again; the door follower, the occupancy check and `seats-someip` are gone. No
+  longer required by the app (installed on its own from the Store; without it only Get logs is missing).
+- 시트 0.15.0 · 시트 도우미 0.5.0: 앱이 Comfort 기록에서 문을 직접 읽습니다. 시트 도우미는 기록 받기에만 쓰는 선택 설치입니다.
+
+## Seats Easy Access 0.14.0 · seats-helper 0.4.0 (back to the exit position when the door opens; value checks: seat occupancy, comfort.log read by the app)
+
+- The user: "if the car is not started and the door opens, back again". After this app moved the seat forward before
+  the power-on, the driver door opening with the car still off (or during the move: stopped first) sends the exit move
+  again (offexit.js `again()`, only with ignition off: exit position On); the next door shut moves it forward again.
+  An empty seat moved after someone took something out of the car comes back at the next opening.
+- The user: "the car knows someone sits by the weight". Nothing the app can read has it: Comfort's status has no
+  occupancy, and comfort.log's "nobody in the car" (the car's state) changes with the doors and the start button, not
+  when someone sits (11-21..12-19 logs). The door stays the trigger for now.
+- The user: "read the weight with hmictl". hmictl is IterioDev's (Comfort, PolyForm Strict) and is not used; the
+  helper's own read-only SOME/IP reader (seats-someip, 0.1.0's, the same as redline-lead's redline-someip) is back.
+  seats-helper 0.4.0 subscribes the car's `occupantmodel.SeatInformation` (0x1030) field
+  `seatOccupancyStatusForEachSeat` (0x8001) while the door is followed (car off) - found in 0.1.0's seat check, "not
+  offered" then - and the app writes its raw bytes and whether it is offered to seats.log (`occ`) beside the door
+  lines. Nothing moves by it yet.
+- Value check (the user: "without the logs the helper is not needed"): seats.log `comfortLog` at the app start and each
+  power-off: whether this app (its own user) can open /var/opt/iteriodev-comfort/comfort.log (no link followed), the
+  error, the file's and folder's owner and mode, the app's user and groups, how many door lines the last 16 KB hold.
+  None of the log's text is kept. If it opens, a later version can drop the helper.
+- 시트 0.14.0: 시동 전에 앞으로 간 뒤 시동 없이 문이 열리면 하차 위치로 되돌림. 앱이 Comfort 기록을 직접 읽을 수 있는지 값 확인.
+
+## Seats Easy Access 0.13.1 (one stop for Comfort's way back; another driver at the power-on)
+
+- The user's fifth logs (18:10-18:13): the early move ran as meant (exit 3.5 s; door shut the second time, M1 7.0 s with
+  the car off, 6 counts from M1, no "STOP unconfirmed"); at the power-on Comfort's way back was stopped before the seat
+  moved and nothing was called again. But three stops went out within 1.1 s while Comfort still said 'back'.
+- Now one stop, another only when Comfort still runs the way back 3 s later (at most 3 per power cycle, as before).
+- The user: "another driver with another key?" At the power-on after an early move the driver is read again after
+  8 s: the same driver - left there ('시동 전 도착' on the screen, not overwritten); another driver (the profile read at
+  the door can still be the last one: on the car the profile changed about a second before the power-on, 13:41) - that
+  driver's own choice, from where the seat is; "none" - left there. The profile is also read at each door line, so
+  seats.log shows when another key's profile comes.
+- 시트 0.13.1: 시동 때 정지는 한 번만, 다른 운전자가 다른 키로 타면 시동 뒤 그 운전자 자리로.
+
+## Seats Easy Access 0.13.0 · seats-helper 0.3.0 (the memory before the ignition, from the driver door)
+
+- The user's fourth logs (2026-12-19, 17:38): Comfort's status has no doors (`keys` = ambient, carOn, parked, seats,
+  settings; `doors` null), but Comfort's own comfort.log says "driver door open" / "driver door closed" as it happens,
+  with "car off", "car on" and "car standby, nobody in the car".
+- seats-helper 0.3.0: while the app asks (`{"t":"cmd","doors":true}`, only with the car off, a memory armed and the
+  power-off seen), it follows comfort.log (read only, no link followed, nothing sent to the car) and tells the app the
+  last driver door line, the last car off / on, how often the driver door closed since the car off, the last opening and
+  the last "standby, nobody in the car".
+- Seats 0.13.0: the driver door closed the second time since the car off (the first is getting out), not opened with
+  "nobody in the car", within 30 s: the driver's M1 / M2 is called 1.5 s later with the car off (the same checks as at
+  the power-on: the driver known, the seat where it was left, already there: nothing). The door opened during it:
+  Comfort's stop, and the power-on move as before. Called before the power-on: nothing more then (Comfort's way back is
+  still stopped). No door known: the power-on move as before. On the past logs (11-21..12-19) 120 of 183 power-ons had
+  such a door; in about 14 it had closed more than 30 minutes earlier (an empty seat would move).
+- The screen: '문 닫힘 · 시동 전 이동' and '시동 전' on the last ignition row; guide line 3 says so.
+- 시트 0.13.0 · 시트 도우미 0.3.0: 시동을 끈 뒤 다시 타고 운전석 문을 닫으면(시동 끈 뒤 두 번째 닫힘) 시동 전에 M1·M2로 갑니다. 문이 다시 열리면 멈춥니다.
+
+## Seats Easy Access 0.12.3 (value check: what Comfort says about doors)
+
+- The user's third logs (2026-12-19, 17:17): every recall with the car on had Comfort's "STOP unconfirmed: no answer"
+  (13:51, 16:24, 17:17; HUD Redline 1.6.24 installed), the seat overshot by 50-70 counts and the one more recall hunted;
+  no move with the car off ever had it. The user chose: move to M1 / M2 before the ignition, once the driver is in.
+- The seat must not move while the driver gets in, and the app cannot read the doors from the car (its permissions are
+  the template's), so first a value check: seats.log gets Comfort's status' top-level keys (`keys`) and every field
+  named like a door outside the ambient light (`doors`), cut short. Nothing else changes.
+- Also seen: Comfort's status gives the exit position as `true` only (`exitRaw`), so the counters kept at the app's own
+  save (0.12.2) are the only target.
+- 시트 0.12.3(값 확인): 시동 켜기 전에 M1으로 옮기려면 운전석 문이 닫혔는지 알아야 해서, Comfort 상태에 문 정보가 있는지 seats.log에 남깁니다. 동작은 바뀌지 않습니다.
+
+## HUD Redline 1.6.26 · lead-car helper 0.14.20 (a new music source found sooner)
+
+- The user: switched to the USB music, the song on the display took too long. Since 0.14.19 only the source playing is read, and another one was looked for when the HMI's song changed elsewhere (which this car never sends: HmiMediaState cannot be subscribed) or after the kept source was quiet for 20 s. Now 3 s: a source switched stops the one before, so the new song shows about 5 s later. A pause looks once (about 10 s of extra readers); the gap between two songs is shorter than 3 s.
+- 음악 소스를 바꿨을 때 곡이 늦게 바뀌던 문제: 듣던 소스가 3초 넘게 멈추면 바로 다른 소스를 찾습니다(20초에서 줄임).
+
+## HUD Redline 1.6.25 · lead-car helper 0.14.19 (only the music source playing read)
+
+- The user: 5 redline-someip running. The helper read every known music source (USB, CarPlay, Android Auto: one redline-someip each, since one process cannot tell a service's instances apart) all the time. Now they are all started only to look (at the start, when the HMI's song changes elsewhere, or once when the kept source is quiet for 20 s), and 10 s later only the source of the song stays (the one playing; none playing: the one kept already), the others end with their values forgotten. With no song anywhere all stay until one comes. Another source is looked for 15 s apart at most (was 60 s).
+- 도우미가 음악 소스(USB·CarPlay·Android Auto)를 모두 계속 읽던 것을, 재생 중인 소스 하나만 남기고 나머지는 끕니다. 처음 시작할 때, 화면의 곡이 다른 소스로 바뀔 때, 듣던 소스가 20초 넘게 조용할 때만 잠깐 모두 열어 찾습니다.
+
+## Seats Easy Access 0.12.2 · seats-helper 0.2.1 (the exit check: the counters kept at the save; Delete logs)
+
+- The user's second seats.log and comfort.log (2026-12-19, 16:24-16:33, with 0.12.1): the one more recall now waits
+  (sent 6 s after Comfort was done), but the exit check never ran: Comfort's status gives no counters for the exit
+  position, and an exit move again ended 69 counts off on the backrest (LNV 32457 for 32388) with nothing sent after it.
+- Now the app keeps the driver seat's counters when the exit position is saved from it (drivers.json `exitAt`) and
+  checks the exit move against them (Comfort's own counters first, should its status ever give them). An exit position
+  saved before 0.12.2 shows as "saved (save again)": saved once more, the check starts.
+- seats.log: what Comfort's status gives for the exit position (`exitRaw`, cut short), and `exitAt` at a save.
+- Delete logs (the user: "a button to delete the old logs", in the Get logs panel; a second tap within 4 s): seats.log
+  removed; Comfort's comfort.log is not the app's to change, so the app asks the Seats helper for it from that time on.
+- **seats-helper 0.2.1**: `since` (ms) with the app's ask: comfort.log given from then on (its lines' leading ISO
+  times; a line without one goes with the one before). Comfort's file is left as it is. The app requires 0.2.1.
+- 시트 0.12.2 · 시트 도우미 0.2.1: 기록 받기 화면에 '기록 지우기'(4초 안에 두 번 누름). seats.log는 지우고, Comfort 기록은 파일을 건드리지 않고 지운 뒤의 줄만 받습니다.
+- 시트 0.12.2: 하차 위치를 앱에서 저장할 때 그 자리 숫자를 앱이 기억하고, 하차 이동이 끝나면 그 숫자와 비교해 맞춥니다(Comfort 상태에는 하차 위치 숫자가 없었음). 0.12.2 전에 저장한 하차 위치는 '저장됨(다시 저장)'으로 보이며, 한 번 다시 저장하면 확인이 시작됩니다.
+- Tests: seats-recheck (the kept counters), seats-app (exitAt at the save; Delete logs), seats-helper (since).
+
+## Seats Easy Access 0.12.1 · HUD Redline 1.6.24 (seat moves: checked, and the gateway left to Comfort)
+
+- The user's seats.log and comfort.log (2026-12-19) showed the back-and-forth inside Comfort's own moves: while the
+  diagnostic gateway was busy ("no answer", "refused by the gateway (25)", "STOP unconfirmed") each stop came late, the
+  seat overshot by 20-40 counts and Comfort hunted (the backrest +39 -44 +31, then stopped 71 counts short of the exit
+  position). The car's key memory case was already right (Comfort and the app both left the seat).
+- Seats 0.12.1: the exit move is checked against the exit position once Comfort is done (when its status gives the
+  counters): an axis more than 40 counts off -> once more after 5 s of Comfort idle, never a third. The ignition move
+  takes the seat as there within 40 counts (was 80: a seat 70+ counts from M1 was taken as already there) and its one
+  more recall waits 5 s of Comfort idle (was 2 s: sent right after an overshoot it made one more back-and-forth). Moved
+  since the power-off stays at 80.
+- HUD Redline 1.6.24: while Comfort moves a seat, and 3 s after (its status' seats.job / seats.moving, the same read-only
+  socket as the goodbye), none of this app's gateway reads: battery voltage, gearbox temperature, the blind spot lamps
+  (the BDC every 300 ms). The values on screen stay.
+- 시트 0.12.1: 하차 이동이 끝나면 하차 위치와 비교해 40 카운트 넘게 어긋나면 Comfort가 5초 쉰 뒤 한 번 더(세 번은 없음). 시동 이동의 '그 자리'는 40 카운트 안(전 80), 한 번 더는 5초 쉰 뒤(전 2초).
+- 허드레드라인 1.6.24: Comfort가 시트를 움직이는 동안과 그 뒤 3초는 배터리 전압·변속기 온도·사각지대(BDC 0.3초마다) 읽기를 쉽니다. 화면의 값은 그대로입니다.
+- Tests: seats-recheck (new), greeting-caron (seatsBusy).
+
+## HUD Redline 1.6.23 (nothing of the cluster's music screen left behind)
+
+- Fix: after the cluster's Music layout, another layout showed parts of the music screen behind it. The music screen is a picture of its own, and the next layout sent only the parts it had redrawn, so the parts it had not changed since it was last shown kept the music's pixels. After a frame from another picture the whole frame is compared once.
+- 수정: 계기판 음악 화면에서 다른 레이아웃으로 바꾸면 음악 화면이 뒤에 조금 남아 보이던 문제. 바꾼 뒤 첫 화면은 전체를 비교해 보냅니다.
+
+## HUD Redline 1.6.22 (Done buttons)
+
+- BC mode screens and the drive modes' own screens: the last step (Position / size) has Back, smaller, and Done beside it. Done keeps the page's (the mode's) setup, as Back did before; Back now cancels it, the settings as they were before (Back from the earlier steps too).
+- The settings screens whose choices are saved at once (weather, rest, parking radar, navigation, vehicle alerts, BC mode, drive-mode display ...) end with Done instead of Back; it does what Back did. A step of a longer setup (design, auxiliary information), a screen opened from another one and the submenus keep Back.
+- BC 모드·주행 모드별 화면 설정: 마지막 위치·크기 화면에 작은 '뒤로가기'와 '완료'. 완료는 저장, 뒤로가기는 저장하지 않고 취소(앞 단계의 뒤로가기도 취소)합니다. 누르는 순간 저장되는 기능 설정 화면들은 '뒤로가기' 대신 '완료'로 바뀝니다(동작은 같음).
+
+## HUD Redline 1.6.21 (3D lanes: the U-turn lane)
+
+- Lane guidance, 3D arrows: the icon sheet's U-turn picture is a U-turn and a left turn together, so a lane with a U-turn and a left turn showed the left turn twice over each other, and a U-turn-only lane showed a left turn too. A lane with a U-turn is now drawn as the drawn arrows draw it (one stem that splits, lit as before); the other lanes stay 3D. The drawn and Glow styles are unchanged.
+- 차선안내 3D: 유턴이 있는 차로는 한 줄기에서 갈라지는 그림 화살표로 그립니다(유턴 그림에 좌회전이 겹치거나, 유턴만 있는 차로에 좌회전이 보이던 문제). 나머지 차로는 3D 그대로입니다.
+
+## HUD Redline 1.6.20 (readouts on the cluster's album cover)
+
+- Music on the cluster: the title and artist right-aligned against the cover, from the blurred side's left edge. The cluster's Auxiliary information (torque, power, boost, oil ...) shows as text on the blurred sides: one at the left, two left and right, three or four two at the left; the left ones right-aligned, the right ones left-aligned, both against the cover. The picture is kept and only the numbers are written again, 4 times a second at most. Auxiliary information off: none.
+- 계기판 음악: 제목·가수를 앨범 그림 쪽에 붙여 오른쪽 정렬합니다. 계기판 부가정보(토크·마력·부스트·오일 등)가 흐린 칸에 글자로 나옵니다(왼쪽 칸은 오른쪽 정렬, 오른쪽 칸은 왼쪽 정렬). 그림은 그대로 두고 숫자만 다시 씁니다(1초에 4번까지). 부가정보를 끄면 나오지 않습니다.
+
+## Seats Easy Access 0.12.0 (ignition move only when the seat was not moved)
+
+- The user: with another key the car's own key memory moved the seat to that key's place, then the ignition move took
+  it somewhere odd. The app now keeps where the driver seat stood once the car was switched off (`leftAt` in
+  drivers.json: its counters at the power-off, replaced by where the exit move ended), and at the next power-on calls
+  M1 / M2 only while the seat still stands there (each axis within 80 counts). Moved since (another key's memory, the
+  seat switches): left where it is, shown as "seat moved meanwhile, left there". Comfort's own way back already did the
+  same.
+- Also seats.log in the app's data folder (`seatlog.js`): every change Comfort reports (car on, parked, its job and
+  the axis it moves), the driver seat's counters, each command the app sends with the moves' status at that moment, the
+  moves' status and the driver read (a short part of the profile hash, no name). The new "Get logs" button turns on the Seats
+  helper's phone page (QR) with seats.log and Comfort's own comfort.log, to find why the seat went back and forth after a driver change
+  (the user, 2026-12-19: the car moved the seat to the new driver's place at ignition on, then it went forward, back
+  and stopped away from M2; at the switch-off it stopped away from the exit position).
+- Note: Comfort's reported position changes only when Comfort itself reads or moves the seat, so a move by the car
+  alone is seen once Comfort reads again (its way back reads first).
+- **seats-helper 0.2.0** (root, `native/seats-helper`, log page only now): while the app asks (once a second; 5 s
+  without it, or 15 minutes after the button, ends it) it opens a phone page on port 18890 (car hotspot only, its own
+  nft rule) giving the app's seats.log and Comfort's comfort.log, read only. The 0.8.0 seat check and seats-someip
+  are removed. The Store app requires it again (0.2.0).
+- Test: seats-app (a seat moved while off: nothing sent; seats.log kinds, no names; Get logs asks the helper and
+  stops), seats-helper (page, files, rule, the data folder check).
+
+## HUD Redline 1.6.19 (the pause sign on the cluster's album cover)
+
+- Music on the cluster: paused for more than 2 s (not the short stop between songs), the whole display dims and a large pause sign shows in the middle; playing again brings it back. Repainted only when it pauses and when it plays again.
+- 계기판 음악: 2초 넘게 일시정지하면 화면 전체가 어두워지고 가운데에 큰 일시정지 표시가 나옵니다. 멈출 때와 다시 틀 때만 다시 그립니다.
+
+## HUD Redline 1.6.18 (the title on the cluster's album cover)
+
+- Music on the cluster: the song's title and artist at the top of the blurred side at the left, all the time, the cover not covered (a long title on two lines, smaller first; the artist cut with an ellipsis). The cluster repaints only for a new song or picture, not for its time or a pause. No setting.
+- 계기판 음악: 앨범 그림 왼쪽 흐린 칸 위쪽에 제목과 가수가 계속 나옵니다(앨범 그림은 가리지 않음). 곡이 바뀔 때만 다시 그립니다.
+
+## HUD Redline 1.6.17 (Music on the cluster: the album cover; headlight / night value check, helper 0.14.17)
+
+- Music on the cluster: the cluster's layout list offers Music; the album cover alone fills the cluster (no gear, no text), at full height in the middle with both sides the same picture blurred and darkened. Drawn again only when the picture changes; with no music the cluster's own screen shows.
+- The cover picture at 192 x 192 (was 96) from the lead-car helper 0.14.17, sharper on the cluster and the HUD; the helper sends it at that size only when the app asks, so an older app is not affected.
+- 계기판 음악: 계기판 레이아웃에서 음악을 고르면 기어·글자 없이 앨범 그림이 화면을 채웁니다(가운데 그림, 양옆은 같은 그림을 흐리고 어둡게). 그림이 바뀔 때만 다시 그리고, 음악이 없으면 계기판 원래 화면이 나옵니다. 앨범 그림은 도우미 0.14.17부터 192×192로 더 선명합니다.
+
+- Probe log: while it is on, the lead-car helper (0.14.17) also records each change of the low beam (Light.LowBeam), the exterior light switch, the light sensor's brightness (StatusBrightnessEnvironment / statusBrightnessPrefield) and the map's day / night (dayNightMode) in probe.txt under *headlight / night changes*. A value check for an automatic night colour: which one says it is dark is not known yet. Read only; nothing changes on the HUD.
+- 프로브 로그: 켜 둔 동안 도우미(0.14.17)가 전조등, 라이트 스위치, 조도 센서 밝기, 지도 주간/야간 값이 바뀔 때마다 probe.txt의 *headlight / night changes* 칸에 남깁니다. 밤 색 자동 전환을 위한 값 확인용이며 HUD에는 변화가 없습니다.
+
+## HUD Redline 1.6.16 (button order, nothing selected in Position / size)
+
+- The user: in Destination · rerouting, the distance to destination's On button first (left), as the rerouting notice's.
+- The user: Position / size opened with its first part selected (the turn signals in HUD features, the whole layout on
+  the HUD tab). It now opens with nothing selected and no part previewed; the arrows and sizes change nothing until a
+  part is tapped.
+- The user: a Position / size screen opened from the Position / size menu has Back smaller and Done beside it: Done
+  leaves the screen and the menu, back to the settings list.
+
+## HUD Redline 1.6.15 (distance to destination, rerouting, tunnel value check)
+
+- The user: the distance to the destination on the HUD, set in the NAV tab (Destination · rerouting) and moved like the other navigation
+  parts. A navigation part of its own (Dest, off by default, left of the lane guidance): a chequered flag and the
+  distance. CarPlay sends it with each lane group (the row's distanceToDestination, to the metre); otherwise the next
+  event's own distance to the destination plus the distance to it. The phone's travel time is always 0, so no arrival time.
+- Rerouting notice (on by default): when the distance to the destination grows by more than 300 m at once or BMW's own
+  guidance goes to calculating a route, "Rerouting" in the Direction part's place for 3 s (the road name hidden).
+- Tunnel value check: with the probe log on, the navigation events the HUD does not draw (a tunnel, a toll gate...) from
+  conclusiveDart and the route's event list go to the app's events log (probe.txt, errors / warnings) with their kind,
+  distance and distance to the destination, each once.
+- Test: `nav-dest.test.js`.
+
+## HUD Redline 1.6.14 (Glow: the road to take)
+
+- The user: the Glow arrows did not show which road to leave by. Forks, triple forks and side branches were all drawn as
+  the plain slight-turn arrow, and at a highway exit both the main road and the exit glowed. Now only the road to take
+  glows (the white arrow in the colour's glow); the roads not taken are dim grey lines with no head or glow: a fork as a
+  Y, a triple fork as three branches, a side branch with the main road straight on, a highway exit with the main road,
+  a highway entry with the main road below the merge.
+- With the Glow style the iPhone (CarPlay) lane guidance follows: the lit lanes' arrows white with the glow in the
+  colour, their other directions very faint, the other lanes grey as before. The other arrow styles are unchanged.
+- Test: `glow-branches.test.js`.
+
+## HUD Redline 1.6.13, helper 0.14.15 (steering wheel warning value check)
+
+- The user: can the HUD show the steering wheel's yellow / red light (the assistant asking to take the wheel)? The car's
+  descriptions known so far hold only the wheel LED's settings, so this is a value check first. While the probe log is
+  on (QR log collection → Probe log), the helper's explore subscribes only the driving assistant's interfaces in the
+  car's catalog (HMIControlAD, the assisted driving view, FASuS's assistant displays, the driver model, the traffic sign
+  display control, anything named hands-on / take-over / steering wheel LED; a large interface only its matching members)
+  and keeps every change in order in probe.txt (*steering wheel / ACC warning changes*), busy bytes masked. Nothing
+  shows on the HUD; the other explore checks stay off.
+
+## HUD Redline 1.6.12, helper 0.14.14 (music from the centre-box USB)
+
+- Another user: the music from the USB inside the centre box did not show (Android Auto did). Their probe.txt: the
+  helper read only the media player's instances 2 (USB), 10 (CarPlay) and 41 (Android Auto), and the HMI's song never
+  changed there, so the other USB instances (3, 33, 34) were never listened to.
+- Basic → HUD lamps → Music → **Centre-box USB**: **Off** (default, as before, no more memory) / **On**. On, the
+  helper opens 3, 33 and 34 (about 20 MB, a small redline-someip each); the first with a song stays and the other two
+  end (about 7 MB), and it is remembered (`/var/opt/redline-lead/usb-instance.json`), so the next start opens only that
+  one. Three drives of 5 minutes or more with no song there forget it, and all three are looked at again. Off lets them
+  go at once. The app sends it (`usbMore`) only while the music is on.
+
+## HUD Redline 1.6.11 (alert badges without the box)
+
+- The user: Basic → Alerts → **Badge border and background**: **Shown** (default, as before) / **None**. With None the
+  square border and dark background are left out of the weather, danger alerts (tyre pressure, ice warning / cold
+  tyres, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges, at once
+  (`badge-box.js`; each badge's key carries it, so a change draws them once again; no other cost). The headway badge
+  and the music line have no box and stay as they are. The screen previews the weather, ice and camera badges.
+
+## Seats Easy Access 0.11.2 (no back and forth at power-on)
+
+- The user: the seat went back and forth. At power-on Comfort's own way back (to where the seat sat before the exit
+  move) starts at once and moves 2 s later; the app stopped it only once the driver was known (a profile read every
+  2 s, then 2.5 s stable), so the seat often moved part of the way first and then went to M1 / M2. Now a power-on reads
+  the driver at once, and the same profile as the last driver seen counts as known at once: the stop goes before the
+  seat moves. A different driver still takes 2.5 s; a driver with "none" keeps Comfort's way back, as before.
+- Fixed: the list of recent drivers (drivers.json `order`) never took the first driver (an empty list: index -1 equal
+  to length - 1), so it stayed empty and the screen listed no recent drivers.
+- Test: seats-app (way back stopped within 1.5 s of a power-on after a minute parked; the driver list kept).
+
+## HUD Redline 1.6.10 (alert sounds shown right; the guide's Alerts section)
+
+- Fix: Alert sounds showed the four new sounds of 1.6.8 (tyre pressure low, ice warning, rest alert, battery low) as Off
+  even when turned on (the screen did not read them back); they played as set. The HUD lamps row's count left them out
+  too.
+- The guide: a section of its own for Basic → Alerts (Danger alerts, the engine warm-up, the door-open warning) with
+  the menus, each screen, the HUD badges, the danger alerts taking turns (GIF) and the goodbye's trip summary.
+
+## HUD Redline 1.6.9 (goodbye with the trip summary)
+
+- The user: Settings per driver → the goodbye is now **Trip summary / Goodbye only / Off** (Goodbye only, as before, by
+  default). Trip summary shows under the words, on the HUD and the cluster, the drive's time, distance, average and top
+  speed (`trip-meter.js`: counted from the car's speed, already read, since the engine started; off for 10 min or more
+  starts a new drive). No fuel economy (the user). Its taller picture is drawn only for the goodbye and dropped after.
+
+## HUD Redline 1.6.8 (Alerts menu: danger alerts in turn; ice warning, cold tyres, rest, low battery)
+
+- The user: an **Alerts** menu in Basic, after HUD lamps: **Danger alerts**, Engine warm-up and the Door-open warning
+  (out of HUD lamps; their settings are kept). Danger alerts holds the tyre pressure, the ice warning, the rest alert and
+  the low battery: one place on the HUD (one Position / size part, `hudDanger`; the tyre pressure's own place of 1.6.7
+  is gone), more than one at once **taking turns every 2 s** with dots saying which (`danger-hud.js`); the warm-up badge
+  gives way to them. Vehicle alerts stay in the navigation tab (they come from the navigation).
+- **Ice warning** (`ice-hud.js`), off by default: the car's outside temperature at or under 1 to 5 °C (3 °C when first
+  on), a blue badge; it goes once 1 °C over. **Cold tyres**, off by default: the mean TPMS tyre temperature under 10 /
+  15 / 20 / 25 °C (15 °C), an amber badge until warm, then not again that drive; both at once in one badge of two lines.
+- **Rest alert**, off by default: 1.5 / 2 / 3 h (2 h) since the engine started (a stop over 15 min starts it again), a
+  **Take a break** badge for 10 s, again every 30 min or only once. **Battery low**, off by default: the car's battery
+  charge read once within 1 min of the start, under 50 / 60 / 70 / 80 % (60 %) a badge for 10 s.
+- **Alert sounds**: twelve now, two columns of six, with the tyre pressure low, the ice warning, the rest alert and the
+  battery low (off by default, once as each shows).
+- Only values already read (the outside temperature, the TPMS, the battery charge while on); a badge drawn again only
+  when what it shows changes or the turn moves on.
+
+## HUD Redline 1.6.7 (tyre pressure alert)
+
+- The user: an alert under a pressure set. Basic → HUD lamps → **Tyre pressure alert** (off by default): the unit psi
+  (default) / bar / kPa, the limit in its steps (34 psi by default; a unit change takes the nearest step), Always while
+  low (default) / 10 s at each start. A tyre under the limit for 5 s brings a **Pressure low** badge (the car from above,
+  the low tyres red, the lowest tyre and its pressure, the limit), its own HUD feature in Position / size; the warm-up
+  badge gives way where they overlap. The pressures are the TPMS values the Tyres & trip layout reads (`tpms-hud.js`),
+  asked for only while it is on; drawn again only when what it shows changes.
+- HUD lamps has ten rows: a submenu's rows shrink to fit above Back.
+- Tests: `tpms` (new).
+
+## HUD Redline 1.6.6 (engine warm-up)
+
+- The user: a feature that adds no load. Basic → HUD lamps → **Engine warm-up** (off by default): while the engine oil
+  is under the warm temperature (70 / 80 / 90 °C, 80 as Warm-Up) a **Warming up** badge on the HUD (the oil
+  temperature, a bar to the warm temperature, the rpm advised), its own HUD feature in Position / size (under the
+  layout); and with an rpm chosen (3000 / 3500 / 4000, As always) the rev bar's red zone and the shift lights start
+  there meanwhile (`warm-hud.js` `warmView`: shift, comfort shift and redline no higher than it, on both displays).
+  Warm once, warm for the drive; the engine off a minute starts a new one. The oil temperature is the readouts' slow
+  source (asked for only while it is on), the badge drawn again only on a whole degree.
+- HUD lamps now has nine rows: a submenu of nine rows or more is drawn tighter, all above Back.
+- Tests: `warm-up` (new).
+
+## HUD Redline 1.6.5 (the cursor as a white outline)
+
+- The user: on the turn signal screen both **Off** and **On** were red (the cursor on Off, On chosen), read as Off. On
+  every settings screen the red fill now marks only the chosen value and the cursor is a white outline, as on the design
+  pickers before (`settings-ui.js` `button()`).
+- Tests: `cursor-outline` (new).
+
+## HUD Redline 1.6.4 (vehicle alerts first)
+
+- The user: "vehicle alerts are important: while one shows, hide what is under it", the turn signals excepted, set in the
+  vehicle alerts' settings. Then (the user) "in the place where the vehicle alerts are turned on and off": in Position / size
+  (HUD features), with **Vehicle alerts** selected, a button **Alerts first · On / Off** next to **Hide selected**
+  (`hudCarAlertClear`, on by default; no row in the NAV tab): while an
+  alert badge shows (not its preview), its place (`controller.alertAvoid`, from the next frame) is avoided like the parking
+  radar's: the Redline layout's parts, the AR arrow, the default design, the navigation parts (`hud-compose.js`) and the
+  launch, headway, traffic light, weather, music, lane picture and door overlays under it are not drawn. The turn signals
+  (in the HUD or as an overlay) and the blind spot are drawn as before.
+- Tests: `alert-clear` (new).
+
+## HUD Redline 1.6.3 (the rpm gauge's steps in Hidden settings)
+
+- The user: "in Hidden settings, drawn each 10 / 30 / 45 / 60 rpm". A fifth row, **RPM gauge steps** (`rpmStep`, default 60
+  as since 1.5.99): the rpm drawn (the gauges and the rpm number) moves on only by this much (`Policy.shownRpm`). The
+  frames' boost to the chosen rate still needs the rpm 60 or more from the drawn one. The Hidden settings panels 72 high,
+  78 apart, to fit five rows.
+- Tests: `rpm-frame-rate`.
+
+## HUD Redline 1.6.2 (the rpm gauge's frames in Hidden settings)
+
+- The user: "in Hidden settings, 15 / 20 / 25 / 30, 20 chosen now; screens that do not change as they are". A fourth row,
+  **RPM gauge frames** (`rpmFrameRate`, default 20): the frames a second while the rpm moves (was fixed at 20). Unchanged
+  screens (7 after 0.6 s) and nothing shown (5) stay as they were; the base 15 too. The Hidden settings panels a little lower
+  (84 high, 92 apart) to fit four rows.
+- Tests: `rpm-frame-rate` (new), `rpm-ease`.
+
+## HUD Redline 1.6.1 (the Standard layout's rpm number)
+
+- The user: "the Standard layout shows no rpm number", the mock-up's option 1 without its label, larger. The rpm
+  (to 10 rpm) under the bar, left of the readouts row; its own element in Position / size (RPM number), so it can be
+  moved, sized or hidden. Its tile is redrawn only when the number shown changes. Vector is unchanged.
+- Tests: `standard-rpm` (new), `redline-layout-parts`.
+
+## HUD Redline 1.6.0 (a feature release)
+
+- The user: "1.6.0, a feature addition". The version number only, after 1.5.112 (text readouts on AR navigation)
+  and 1.5.113 (their Korean words thicker); nothing else changed.
+
+## HUD Redline 1.5.113 (AR navigation's Korean words thicker)
+
+- The user: "the Korean a little darker". On the AR navigation layout the readouts' labels are brighter (#e2e8f0)
+  and drawn three times, a little apart; the dong name above the arrow is drawn the same way. The figures are as they were.
+- Tests: `ar-aux-text`, `ar-nav-layout`.
+
+## HUD Redline 1.5.112 (text readouts on AR navigation)
+
+- The user: "text auxiliary information on the AR navigation HUD too", the mock-up's option 2. Choosing AR navigation
+  now goes on to Auxiliary information with **Text** or **None** (no gauges). In text mode up to four readouts:
+  1 and 2 at the top left, 3 and 4 at the top right, either side of the dong name; each is its own element in
+  Position / size (Readout 1-4). The arrow and the stock navigation are unchanged. With gauges left from another
+  layout (the default) nothing is shown and no value is asked for, as before; once, an AR HUD with a text choice
+  left from another layout is set to none (`_arAuxV`).
+- Tests: `ar-aux-text` (new), `ar-log`, `redline-layout-parts`.
+
+## HUD Redline 1.5.111 (the goodbye by Comfort's carOn)
+
+- The user, after the power.log (carOn on through an auto start-stop stop, off 5.5 s after the engine at the switch-off):
+  "the goodbye with carOn". With IterioDev's Comfort installed, the goodbye comes when its carOn goes from on to off
+  (`comfort-power.js`: its socket read only, one `{op:'get'}`, open only while the goodbye may come; retried every 10 s
+  when missing). While carOn is known the engine / P goodbye is not used; without Comfort it is, as before. Still shown
+  only once the HUD or the cluster can take it (8 s at most). Not run on a car yet: the HUD may already be dark 5.5 s
+  after the engine stops.
+- The user: the QR log screen's power-off log row taken off (`powerCheck` always off now); **Delete logs** deletes
+  ar.log and power.log (and their .1) too.
+- Test: `greeting-caron`.
+
+## Seats Easy Access 0.11.1 (ignition off: at once)
+
+- The user's power.log (HUD Redline 1.5.110, 2026-12-12): Comfort's carOn stayed on through an auto start-stop stop
+  (3.4 s in first gear) and went off 5.5 s after the engine at the real switch-off. The user: "0 s": the exit position
+  is sent with the first status that shows the car off (no 2 s wait); a status Comfort pushes starts it at once, not at
+  the next poll. Still only while standing.
+
+## HUD Redline 1.5.110, helper 0.14.13 (power-off value check)
+
+- The user: "can Comfort's carOn serve HUD Redline's engine-off?" Today the goodbye takes the engine as stopped by its
+  rpm (under 100) and needs P within 2 s; a restart within 10 minutes counts as auto start-stop. Before anything is
+  decided from another source, a value check: **Basic → QR log collection → Power-off log · On** (`powerCheck`, kept on
+  across power cycles, off by hand).
+- The helper (root, `power-log.js`) writes **power.log** in the app's folder, one JSON line per change with its time (ms):
+  Lifecycle `powerStateDetailed` / `powerStateDetailedExternal` (seen on the user's car with Seats 0.8: 63 on, 64 off),
+  every VehicleCondition field with a notifier (raw hex), IterioDev's Comfort `carOn` / `parked` when it is installed
+  (its socket, one `{op:'get'}` sent, nothing else; none of its code here), and what the app saw change: the engine
+  running / stopped / no rpm, the gear, the HUD and the cluster there, the greeting's last (`power-check.js`, sent with
+  the helper's command once a second). Kept for 2 minutes after the app last asks (the app and its HUD may go first);
+  a field changing more than 30 times a minute is written at most every 10 s; 2 MB at most; never through a link.
+- On the QR page and the QR log screen (lines written, Comfort connected / not installed, carOn). The user: "the AR
+  navigation log out, the power-off log in its place": the QR log screen's AR navigation log row and its ar.log line
+  are gone (the AR turn check keeps its own screen on the NAV tab).
+- To learn: does carOn stay on at an auto start-stop stop, and does it go off before the HUD goes dark (early enough for
+  the goodbye)? Nothing is decided from it yet. Test: `power-log`.
+
+## Seats Easy Access 0.11.0 (ignition off → exit position)
+
+- The user: "ours went to the exit position on ignition off, not on door open" (as Seats 0.7). When the app sees Comfort's
+  carOn go from on to off, still off 2 s later and the car standing, the driver seat is sent to the exit position
+  (`{op:'exit', seat:'driver', save:false}`), once per power-off; on again within 2 s or still rolling: nothing; Comfort
+  busy: waited for, given up after 20 s (`offexit.js`). Opening the door moves nothing.
+- Auto start-stop (the user asked): Comfort's carOn is the car's state from VehicleCondition (test / ready to drive /
+  driving), not the engine speed, so an engine stopped at the lights keeps it on; 0.7 used the same value. Not run on a
+  car with this version yet.
+- The switch on the screen is now **Ignition off: exit position · On/Off**, the app's own (on by default, kept in
+  `drivers.json` beside the drivers: the app's settings keys cannot grow). Comfort's door-open Easy Access is switched
+  off once on the first connection (`doorOff`); Save exit position no longer switches it on.
+- Comfort keeps where the seat was and brings it back once the car is on with the door shut; for a driver who chose
+  M1 / M2 that way back is stopped and the memory called (as 0.10.0).
+- Screen: "Last ignition off" (e.g. "at the exit position · 4.2 s"). Test: off for 2 s, on again within 2 s, rolling,
+  the switch off, the door-open Easy Access switched off once.
+
+## Seats Easy Access 0.10.0 (per driver: ignition on → M1 or M2)
+
+- The user: each driver picks where ignition on goes, "driver A: M1, driver B: M2". Drivers are told apart by the
+  head unit's BMW profile (`personalization.SessionManager.currentUserAccountReference`, the name from `UserAccount`,
+  as Seats 0.7 and HUD Redline read them), read only while the screen is shown or an ignition move is prepared (at
+  most every 1.5 s); a driver counts once the same profile was read for 2.5 s. Each driver's choice (**to M1 / to M2 /
+  none**, none for a new driver) is kept in `drivers.json` (the profile reference as a SHA-256, the name for the
+  screen). No profile, guest, or no driver known within the minute: nothing moves.
+- **Save M2** beside Save exit position and Save M1 (Comfort's slot 1).
+- **Door open: exit position · On/Off**: Comfort's Easy Access switched from the app (one Comfort setting for both front seats).
+- Comfort's way back is stopped only for a driver who chose a memory; for "none" and unknown drivers it runs.
+- 0.9.2's "Ignition on: M1" on: the first driver recognised gets "to M1".
+- Screen: the driver and their choice, the last three drivers' choices, the last ignition move with the driver's name.
+- Test: two drivers (M1 / M2), a guest, none, a retry, the way back, Easy Access off/on, the 0.9.2 migration.
+
+## Seats Easy Access 0.9.2 (Save M1)
+
+- The user: the M1 the app calls is Comfort's own M1 (kept in Comfort's data), not the car's M1 button, so the app
+  saves it too. **Save this position as M1** (stationary only) sends Comfort `{op:'memory', seat:'driver', slot:0,
+  save:true}`; the screen says the app's M1 is not the car's M1 button, and the row reads "M1 (앱)".
+- Test: M1 saved through the fake Comfort, refused while moving.
+
+## Seats Easy Access 0.9.1 (Comfort's way back stopped: straight to M1)
+
+- The user: Comfort's own Easy Access way back (door shut with the car on: back to the place before the door opened)
+  is not wanted; ignition on goes straight to M1. With **Ignition on: M1** on, a way back for the driver that starts
+  within 60 s of the power-on is stopped with Comfort's `{op:'stop'}` and M1 is called instead (8 s after power-on,
+  3 s of Comfort idle), also when it starts after M1 was done (the door shut late). At most 3 stops per power cycle;
+  the passenger's way back is never stopped (Comfort's stop halts every seat move, so it is sent only then); with the
+  option off Comfort's way back runs as before. The app polls every 1 s during that minute.
+- Test: the fake Comfort runs a way back; stopped and M1 called, also late; the passenger's and the option-off case left alone.
+
+## Seats Easy Access 0.9.0 (Comfort as it is: save the exit position, ignition on → M1)
+
+- The seat check of 0.8.0 found the car's own seat-moving methods (`SeatTargetAdjustment`, `SeatCommandProxyCtrl`,
+  `SeatFunction`) not offered. The user: **use IterioDev's Comfort as it is** (installed unchanged from IterioDev's
+  Store source) and keep the app to two things. The app holds none of Comfort's code; it sends four commands over
+  Comfort's control socket: get, save the driver's exit position, Easy Access on, driver M1 recall.
+- **Save exit position**: the seat moved with the car's switches is kept as Comfort's exit position, and Comfort's
+  Easy Access is switched on if it was off (door open: out; door shut and car on: back). Stationary only.
+- **Ignition on → M1** (off at first, the `ignitionM1` setting): once per power cycle seen off while parked; 8 s after
+  power-on and 3 s of Comfort idle; waits for Comfort's own way back; nothing sent when the seat already is at M1; one
+  retry after 2 s when more than 80 counts short; cancelled when the car moves.
+- Light: text only, drawn only when shown and changed; a Comfort status every 2 s (1 s while an M1 recall is prepared
+  or checked), a connect try every 5 s while Comfort is missing.
+- Store: requires `iteriodev-comfort` 0.6.1 again and no longer `seats-helper` (kept listed so it can be removed).
+- Test: `tests/seats/seats-app.test.js` (the built package against a fake Comfort socket).
+
+## Seats Easy Access 0.8.0 · seats-helper 0.1.0 (made again: the seat check)
+
+- **Seats Easy Access is being made again from the start** (the user: light on memory and CPU; only "door open → the
+  exit position" and "ignition on → the saved M1"; no Comfort; not HUD Redline's helper but a Seats helper of its own).
+  Everything of 0.7.x is gone: the seat picture (~550 KB of data), seat adjustment, the passenger seat, M1-M3, driver
+  profiles, the Comfort client and its automations.
+- **This version is the value check only** (how the car reports and moves its seats is not known yet). The app's one
+  screen has a **Seat check** On / Off switch, the helper's state and, while the check is on, a QR code for the
+  helper's page. The check is off at each app start and goes on with the screen closed.
+- **seats-helper 0.1.0** (new, root, `native/seats-helper`): while the app asks (once a second; 5 s without it ends
+  it) it lists the seat, door and ignition interfaces of the car's whole SOME/IP catalog and the apps' descriptions
+  with **all their members and methods** (ids, argument names), subscribes their fields and events and keeps every
+  change in order (a byte that changes all the time as `..`) in **seats.txt**, served on port 18890 (private
+  addresses only, firewall rule removed when the check ends). Read only: nothing is sent to the car, no method is
+  called. `seats-someip` is the same source and binary as redline-lead's redline-someip, copied.
+- **Light**: drawn only while shown and only when what it shows changed; with the screen hidden and the check off the
+  app holds no socket and runs no timer, and the helper runs nothing but its socket.
+- **Back in the Store** (Korean edition), built SDK-free from the existing UI template (`app.json` unchanged but its
+  version); it brings `seats-helper` along and no longer `iteriodev-comfort`.
+- Tests: `tests/seats/seats-helper.test.js`, `tests/seats/seats-app.test.js` (the old `seats-screen` and `seats-build`
+  tests of the 0.7 code are removed).
+
+## HUD Redline 1.5.109
+
+- **The lane picture redrawn at most twice a second for places** (the user; probe-5 of 2026-12-12: the lane picture
+  still 4-7.5 % of a core while driving, also with no HUD repaint: the car ahead's gap by 0.5 m and the cars beside by
+  the metre redrew it 4-5 times a second). The car ahead's gap and closing speed, the cars beside and a road alert's
+  place wait up to 0.5 s, then the newest is drawn. Drawn at once as before: a line's kind or colour, the lane
+  warnings, a car ahead or beside appearing or leaving, the car ahead's level (near / too near), the blind spot, a
+  road alert, the turn signal. The layout editor's preview is not held.
+- Tests: `aux-lane-repaint`, `lane-turn`.
+
+## HUD Redline 1.5.108
+
+- **The auxiliary values' numbers 4 times a second** (the user, after 1.5.107: limit the updates to 4 a second). A
+  shown value (boost, torque, G, ...) that changed less than 250 ms ago is held and the newest value shows at the first
+  frame after, so these two parts are repainted at most 4 times a second while driving (were up to 12). The first
+  change after a quiet spell, and another choice of items or mode, show at once. The bars move in the same steps.
+- Tests: `aux-lane-repaint`, `redline-1-2-39`.
+
+## HUD Redline 1.5.107
+
+- **Less repainting while driving** (the user; probe-4 of 2026-12-12: the HUD's state and paint 13 % of a core on
+  average and up to 21 % while its auxiliary values repainted 12 times a second; the lane picture 4 %). What is shown
+  stays the same:
+  - The auxiliary values (boost, torque, G, temperatures, ...) are repainted when what they show changes: the number as
+    shown, and in gauge mode the bar and its peak in steps of 1/400 (under half a pixel), the G dot by 0.01 g, the
+    battery's colour. The car's values changing in their unseen decimals repainted them at every sample.
+  - The lane picture is drawn again only when its lines' kind or colour, the warnings, the car ahead, the lanes beside,
+    the turn signal or a road alert change. Each line is drawn at a fixed place, but its centimetres, angle and the
+    lane's width were in the picture's key: every 5 cm the camera moved a line drew and sent the same picture again.
+    A road alert's label is now in the key too (its text is drawn).
+- Tests: `aux-lane-repaint` (new).
+
+## HUD Redline 1.5.106
+
+- **Check version: which overlay costs the most?** (the user; probe-3 of 2026-12-10: the frame's 'overlays' part 4.43 ms,
+  the largest.) probe.txt's "the frame by part" now has the overlays one by one: traffic light, weather, music line,
+  pdc and lane picture (the lane picture with the side lanes). Nothing shown changes.
+
+## HUD Redline 1.5.105
+
+- **Less CPU while driving** (the user; probe-2 of 2026-12-10: the app 22-30 % of a core, the frame's own work 10 %, the
+  gauge repainted only 2-3 times of its 14 frames a second). What is shown stays the same:
+  - Nothing sent to the displays for 0.6 s (no repaint, no overlay or layer change, the layout editor's preview closed):
+    7 frames a second instead of 15. The first change brings the usual rate back, the moving rpm keeps 20 as before,
+    animations keep their rate (they change every frame), and the turn signals keep their own timer.
+  - The lead-car helper's lines (10 a second) were read three times: the car ahead, the lane lines and the shared helper
+    each had their own connection. They now share one, so each line is read once (and the helper writes it once).
+  - The signals the frame needs are worked out again only when the settings, the drive mode, the navigation's lanes or
+    the greeting change, not copied and matched every frame.
+  - The kit's polygon fill (lane lines, arrows, the Hexagon and other designs): the same pixels byte for byte, the
+    crossings of each sub-row put in order without Array.sort and only the pixels a span touched looked at (a thin
+    slanted line 6x faster on the host).
+  - Each display's settings for the drive mode and its BC state are worked out once while the settings and the drive
+    mode stay the same, and the frame's own modules are looked up once instead of with require() each frame.
+
+## HUD Redline 1.5.104
+
+- **1.5.100's speed-ups and measurement back** (the user: other users run 1.5.100 well after a restart; the empty HUD
+  came with cluster-render 0.9.x, as 1.5.101 with 1.5.99's code showed). A repaint compares and copies only the regions
+  repainted, the displays' state key is short, the Redline style is worked out once per design, and helper 0.14.12's
+  probe.txt shows a repaint by stage and whether the drawing's hot functions run optimized (all as in 1.5.100). The
+  "HUD now" line (1.5.103) and the renderer's state in probe.txt (1.5.102) stay.
+
+## HUD Redline 1.5.103
+
+- **"HUD now" line on the HUD tab** (the user: the cluster is not used, so the Cluster tab's "Cluster now" line says
+  nothing about the HUD). Below the list, in orange as on the Cluster tab: kept off by cluster-render's loss guard (with
+  its reason), waiting for the renderer, Redline shown, waiting for the HUD area, or not shown with the reason's code.
+  The outside temperature's state, when there is one, takes the note's line below it.
+
+## HUD Redline 1.5.102
+
+- **Check version: is the app quarantined by the cluster renderer?** (the user: 1.5.101, 1.5.99's code, opens but the
+  HUD shows nothing.) cluster-render 0.9.0 (2026-12-06) brought a loss guard: an app whose layers were on the display
+  when the cluster (KOMBI) went away, twice within minutes, is kept off the cluster and the HUD until the next ignition
+  cycle, and its connection gets a `quarantine` event instead of `hello`. The app did not know that event and waited
+  for the renderer with no word why. It now says so in its status line (`HUD: Renderer quarantined this app until the
+  next ignition (reason)`), and nothing else changes.
+- Helper 0.14.11: probe.txt ends with cluster-render's version, its status file (`/run/cluster-render/status.txt`: the
+  loss guard's strikes and quarantines, the targets and slots) and its local settings, the probe log on or off. Read only.
+
+## HUD Redline 1.5.101
+
+- **1.5.100 taken back** (the user: 1.5.100 does not start on the car, not even after a reboot of the head unit). This
+  is 1.5.99's app and helper 0.14.8's code again, as app 1.5.101 and helper 0.14.10 so that the car updates to them.
+  1.5.100's changes (region-only compare and copy, the short state key, the repaint measurement) are kept in history
+  and come back one at a time once the cause is found.
+
+## HUD Redline 1.5.100
+
+- **A repaint compares and copies only what was repainted** (the user: the repaint's cost). The HUD and the cluster
+  already repaint only the parts whose key changed (retained-scene.js); the controller then compared the whole frame
+  (1.5 MB on the HUD) with the last one sent and copied all of it. It now compares and copies only the regions the
+  scene repainted; a frame held back by the upload budget sends its regions with the next one. What is sent is the same.
+- **The displays' state key is short** (probe of 1.5.99: the displays' state 1.7 ms a frame without a repaint). Each
+  display's settings were written out in full into its frame key (HUD about 7.8 KB, cluster 5.3 KB), a new string
+  compared at every frame; they are now a short token, the same for the same settings (HUD 0.8 KB, cluster 0.5 KB).
+  On a PC without the JIT, a frame without a repaint takes about a fifth less.
+- The Redline layouts' style worked out once per design name, not many times a repaint.
+- **Measurement, helper 0.14.9** (the user: is the drawing optimized on the car?). On the car a repaint takes about
+  20 ms, as on a PC with V8's compiler off (1-2 ms with it). While the probe log is on, probe.txt now shows a repaint by
+  stage (draw, compare, send, copy; ms each time) and whether the drawing's hot functions (the kit's canvas, the convex
+  fill, the retained scene's compositing, the comparison) run optimized in V8, with how many of the drawing modules'
+  functions that ran are optimized. Nothing is measured with the probe log off.
+
+## HUD Redline 1.5.99
+
+- **The RPM gauges move in 60 rpm steps** (the user; probe of 1.5.98: each step of the gauge repainted the whole HUD,
+  about 20 ms, up to 8.7 times a second while driving). The rpm drawn moves on by 60 rpm or more (about 2 pixels of a
+  gauge; 10 since 1.5.88), and the 20 frames a second only while the rpm is 60 or more away from it (was 20). The
+  idle rpm's wandering draws nothing. The shift light and the limiter still use the rpm as the car sends it.
+
+## HUD Redline 1.5.98
+
+- **The settings read only when one changed (B-1)** (probe-9: the frame's 'settings' part 2.8 ms a frame, 3.4 % of a
+  core, in every layout and standing too). The frame read all 561 settings each frame to see whether one had changed;
+  it now reads them when the kit says one changed (settings onChange), and once every 2 s in case a change came another
+  way. The data asked for and the layouts' faces (data-demand, screenSettings) are worked out again only when the
+  settings or the drive mode change. Nothing on the displays changes; a setting still shows from the next frame.
+- **The Fuel economy gauge's live km/L at most twice a second** (the user; probe-9: 'hud eco.kml' up to 8 repaints a
+  second, each a whole HUD). To or from '--' and the fuel cut still show at once.
+
+## HUD Redline 1.5.97 (lead-car helper 0.14.8)
+
+- **The song's time no longer repaints the other layouts** (probe-8: 'hud music.time' about once a second on every
+  layout, the RPM gauges' too). The song is in the HUD's frame key only on the Music layout, the one that draws it.
+- **20 frames a second while the RPM moves, was 30** (the user; probe-8: the app up to 53 % of a core with the gauge
+  repainted 17 times a second). The usual rate stays 15, 5 with nothing shown.
+- **The frame by part, in probe.txt (B-0)**: while the probe log is on, the frame's CPU is split into its parts
+  (signals, settings, aux, navigation, layouts, screens, alerts, helper, headway, lanes, overlays, others, status;
+  work-meter.js laps, 'fp:' parts). The helper 0.14.8 shows the five most in each sample ("frame by part") and all of
+  them over the minute with the time per frame, kept out of the CPU parts. Nothing else changes: it is to choose
+  which parts to skip while their values stay the same (B).
+
+## HUD Redline 1.5.96 (lead-car helper 0.14.7)
+
+- **Why the HUD and the cluster repaint, in probe.txt** (the user: the CPU while driving is what to fix; probe-7: the
+  repaints, 7-17 a second while driving, took up to 19 % of a core). While the probe log is on, each repaint is
+  counted by what in its frame changed (`repaint-why.js`): the Redline layout's rpm, gear, speed, readouts, fuel economy
+  or music values, a layout part, the navigation's Direction / Text / Lanes, the turn arrows, the AR arrow or a setting.
+  probe.txt (helper 0.14.7) adds the four most to each 10 s sample (`repainted for: hud rpm 7.2/s, ...`) and a line over
+  the last minute. Nothing in what is drawn changes; the frame keys are compared only on a repaint, only with the log on.
+- Tests: `repaint-why` (new), `park-distance`, `lag-revert`.
+
+## HUD Redline 1.5.95
+
+- **The lane lines' own place and size** (the user: making the headway badge larger made the lane lines larger too):
+  HUD position / size → HUD features has **Lane lines** beside **Lead-car headway**. Each moves and sizes on its own
+  (width / height too); select both to move them together. The update keeps the lane lines where they were: their
+  place and size are set once from the headway badge's (`migrate.js`). A larger lane picture grows upwards, away from
+  the badge. Hide selected hides the lane picture alone.
+- **The headway badge's text bold** (the user): the time gap, the distance and the closing speed in the bold face,
+  drawn twice a little apart as the HUD layouts' letters; the distance and the closing speed a size up, the distance
+  brighter.
+- Tests: `lane-own-place` (new), `headway`, `position-menu`.
+
+## HUD Redline 1.5.94
+
+- **15 frames a second instead of 20** (the user: the CPU; probe-7 with 1.5.93: whatever the HUD layout, the background
+  frame's checks of every feature took 18-24 % of a core, 20 % standing with nothing to repaint). The frame runs 15
+  times a second; 30 while a shown rpm gauge moves and 5 with nothing shown stay. About a quarter less of those checks;
+  a value shows up to 0.02 s later, and the lane lines' smoothing (a third of the way a frame) takes a little longer.
+- Tests: `display`, `profile-settings`, `profiles`, `protocol`, `worker`, `worker-navigation`.
+
+## HUD Redline 1.5.93
+
+- **The music line only when a new song starts** (the user): HUD features → Music has **Off / Always / New song, 3 s**
+  (Always is the old On). With New song, 3 s the cover, title and artist show for 3 s when the title or artist changes,
+  fade out over 0.5 s (the layer's opacity only, in tenths: no new picture) and hide; the next song shows them again.
+  The same song resumed after a pause is not shown again. A cover that comes after the title replaces the note within
+  the 3 s. The Music layout (HUD layouts) is unchanged.
+- Test: `music-layout`.
+
+## HUD Redline 1.5.92
+
+- **No more compiling the same functions again and again** (probe-6: in an hour V8 optimized and threw away
+  `LaneOverlay.tick` 72 times, `bcModeNow` 42, the helper's message reader 39, the HUD's `frame` 37, `screenSettings`
+  29, `Controller.tick` 28...). Those ten now run in V8's interpreter, as the outputs' tick does since 1.5.86: no
+  compile (CPU and 1-4 MB of the compiler's memory) after compile. They run a little slower each time.
+- **The collection over the memory line less often** (probe-6: the app sat at 184-200 MB for the hour, so the full
+  collection over 190 MB ran again and again, 13-16 % of a core at times): the line is 200 MB, a collection over it at
+  most every 20 s, and 60 s (was 30) when the last one did not bring the app 10 MB lower. The car closed the app at
+  211 MB and over.
+- Tests: `opt-watch`, `alloc-watch`.
+
+## MGU Monitor and Seats Easy Access taken off the Store
+
+- **MGU Monitor is no longer published** (the user): its source (`apps/storage`), Store listings (`storage`,
+  `storage_en`), runtime templates, tests and tools are removed. Only the `mgu-monitor-names` tool stays listed,
+  marked "do not install", so cars that have it can still remove it from the Store (MGU Monitor first, then the tool).
+- **Seats Easy Access is no longer in the Store** (the user): its listings (`seats_easy_access`,
+  `seats_easy_access_ko`) are removed; its source stays in `apps/seats_easy_access`.
+- Apps already installed stay on the car until removed: MGU Store → Installed → Remove.
+
+## mgu-monitor-names 0.2.1
+
+- **Removable from the Store** (the user): marked `uninstallable`, in the installed copy too, so the Store offers its
+  Remove, and MGU Monitor's Remove takes it along, also when no source lists it any more. Nothing else changes.
+
+## HUD Redline 1.5.91 · redline-lead 0.14.6
+
+- **Three of 1.5.88's speed-ups taken back** (the user: the CPU is too high):
+  - **The helper sends the probe's values once a second again** (0.14.6, as 0.13.29): the accelerator pedal, the
+    recuperation, the injected fuel, the music and the weather. The Pedal gauge, the fuel economy gauge and the music
+    follow up to a second late again.
+  - **The AR arrow's flow every 0.3 s again** (1.5.88: 0.1 s).
+  - **The lane lines and the car ahead held again** as 1.5.75 did: a side moves on at 5 cm (its angle 0.005), the car
+    ahead at 0.5 m and 2 km/h.
+  - **5 frames a second with nothing shown again** (1.5.88: 20): no rpm for 2.5 s, neither the cluster nor the HUD
+    asking for the app and no preview. A display asked for again can show up to 0.2 s later.
+  - Kept from 1.5.88: the fuel economy rate over 1.2 s, the rpm in 10 rpm steps.
+- Tests: `lag-revert`, `lane-lines`, `ar-log`, `park-distance`, `rpm-ease`.
+
+## HUD Redline 1.5.90
+
+- **The AR navigation log (ar.log) can be switched on again** (the user: to see why the route distance lags). The QR
+  log collection page has **AR navigation log** On / Off again, on the right (taken out in 1.5.69); the line above shows
+  `ar.log · N lines` while it is on. It goes back to Off at each app start, as before. The lead-car helper (0.14.5) still
+  writes ar.log as root, a line a second, and the QR page serves it: no new helper.
+- **ar.log tells where the distance came from and how old it is**: each line's app part also has `src` (the guidance's
+  provider), `distMs` (ms since the distance shown changed), `dartMs` and `dartBy` (the age of BMW's own guidance and
+  whether it came as an event or the 1 s read), `routeMs` and `hudMs` (the age of the phone's turn list and HUD view,
+  read once a second). A slow car or phone shows as an old source value; a slow app as a fresh one not yet shown.
+- Tests: `ar-log`, `ar-nav-layout`, `ar-turn-check`, `korean-ui`.
+
+## Seats Easy Access 0.7.13 (less memory while unseen; no background photo)
+
+- **Nothing is drawn while the screen is not shown** (the user: it used a lot of memory). The app starts by itself and
+  watches Comfort every second for automatic Easy Access, but every Comfort status also drew the whole 1600 x 520
+  screen and sent it, unseen. Now the screen is drawn only while it is shown. The seat picture's layer is made the
+  first time the screen is drawn, not when the app starts. Measured with the Store runtime in demo mode: about 47 MB
+  while never opened (was 63-75 MB). Once the screen has been opened, it stays at about 68 MB until the app restarts
+  (the fonts and the picture stay loaded).
+- **The same screen is no longer drawn again every second**: the time of the last Comfort status was part of what
+  decides a redraw, so a status with nothing new drew the screen again. Only a change in what it shows draws it now.
+- **No background photo** (the user's choice): the BMW Coding photo (and its 120 KB of data) is gone; the screen is its
+  plain dark colour. The profile mark of the Korean edition stays.
+- Test: `seats-screen` (a hidden screen draws nothing and makes no seat layer; a new status time alone does not draw).
+
+## MGU 모니터 1.1.11 · mgu-monitor-names 0.2.0
+
+- **Each app's CPU and memory read as root** (the user). The app-name helper (`mgu-monitor-names` 0.2.0) gets a second
+  part: `mgu-monitor-usage.service` (root, `Nice=10`) runs `usage.sh` and every 5 s writes a snapshot of `/proc` to
+  `/dev/shm/mgu-monitor-names/procs.txt`: `/proc/stat`, `ls -ln /proc` (each process's owner uid) and every
+  `/proc/<pid>/stat`. It uses only `sh`, `cat` and `ls` (no awk), about 25 KB a time, and reads or changes nothing else.
+- MGU Monitor adds the processes up by app from that file, the same way as before (RSS from the stat's pages, the CPU
+  from the ticks between two snapshots), while the file is under 20 s old, root-owned and not writable by others; no
+  process is left unreadable. Otherwise it reads `/proc` itself as before. The CPU / Memory page's last line says
+  `All processes, read as root` while it does.
+- Tests: `storage-process` (the snapshot read and summed, a stale or writable one not taken, the collector's commands;
+  the denied-file check is skipped as root), `storage-names` (0.2.0).
+
+## HUD Redline 1.5.89
+
+- **Ramp (G80) layout: the readout labels no longer slip out of line** (the user's car photo: 토크 / 마력 / 외기 in one
+  column, 연비 one step to the left). Each readout row is its own cached layer, but the labels were right-aligned to the
+  widest of the four *live* values, so when the economy grew from `9.9` to `10.1` only its row was redrawn at the new x.
+  The labels now line up on a fixed width (four characters), whatever the values are.
+
+## HUD Redline 1.5.88 · redline-lead 0.14.5
+
+- **What 1.5.64-1.5.75 slowed down for the CPU, taken back** (the user: the real causes were the outputs' tick (1.5.86),
+  V8's compiler (1.5.84) and the software frames (1.5.87), all fixed):
+  - **The Pedal gauge no longer lags** (helper 0.14.5): since 0.13.29 the helper sent the values it reads as root (the
+    accelerator pedal, the recuperation, the injected fuel, the music, the weather) once a second. They now go out in the
+    next message, within 100 ms, as soon as one changes. The cover pictures and the QR log's status stay once a second.
+    The app takes a probe in a `keep: 1` message (before, it put the last one back over it).
+  - **Fuel economy gauge faster**: the live km/L is the rate over the last 1.2 s (was 2.5 s). The car sends the
+    injection counter once a second, so it now follows in about a second, a little less smooth.
+  - **The AR arrow's flow every 0.1 s again** (0.3 s since 1.5.67).
+  - **The rpm in 10 rpm steps again**, with 30 frames a second from 20 rpm away (1.5.73: 30 and 60).
+  - **The lane lines and the car ahead drawn as the camera sends them** (1.5.75 held them to 5 cm, 0.5 m and 2 km/h).
+  - **20 frames a second with nothing shown** (1.5.73: 5), so a display asked for again shows at once.
+  - Kept: the JS heap's 16 MB new space and the collection over 190 MB (the car closed the app at about 210 MB), and the
+    changes that skip repainting an unchanged picture.
+- Tests: `lag-revert` (new), `ar-log`, `rpm-ease`, `lane-lines`, `park-distance`.
+
+## HUD Redline 1.5.87
+
+- The settings page drawn without the GPU renderer (software frames) is no longer handed to the kit again when it is the same as the last one. The kit played every such frame into a new full-screen picture (~3 MB) before it noticed the pixels had not changed; probe 1.5.86 showed 70 MB of them in 30 s while the menu was used, with the app at 47-69 % CPU. A changed page, every 5 s, the screen opened again and GPU frames still go through. Test: `menu-same-frame`.
+
+## HUD Redline 1.5.86
+
+- **The outputs' tick is no longer optimized** (probe-9: `worker.js tick` was optimized 23 times and thrown away 22
+  times in 8 minutes, and every CPU jump named it; each compile took 10-48 MB of V8's compiler memory and seconds
+  of a core on its helper threads). The tick now runs in V8's interpreter. The functions it calls are still
+  optimized on their own; the rest of the app is unchanged.
+- **Fix: the probe log froze the app for 3-7 s every 10 s** (1.5.85). V8 6.2's optimization status call waited for a
+  function being compiled. Asked for the tick in the middle of its compile, it held the JS thread for the whole
+  compile. It is now asked not to wait ("no sync"); a V8 without that form is not asked.
+
+## HUD Redline 1.5.85
+
+- **Which functions V8 keeps compiling** (probe-8 with 1.5.84: its flags applied, and still a compile every 30-60
+  s, V8's compiler at 20-48 MB on one of its helper threads; the compiled code grows to 3 MB and shrinks at a
+  major collection, so code is optimized, dropped and optimized again): while the probe log is on, `opt-watch.js`
+  asks V8 every 2 s for the optimization state of the app's functions. These are its modules' exports, their
+  classes' methods, the outputs' tick and the helper messages' reader. probe.txt (helper 0.14.3) lists those
+  optimized most often, and each 10 s sample names the functions optimized in it. Nothing in what V8 does changes.
+
+## HUD Redline 1.5.84
+
+- **V8 keeps the code it compiled** (probe-7: every CPU jump came with V8's compiler memory at 22-47 MB on one of
+  its helper threads, 3-4 s of a core, and the compiled code shrank at a major collection just before): V8's
+  memory reducer collected while the app was quiet, aged and threw away its optimized code, and the code was
+  compiled again a few seconds later, every 30-60 s. The app now turns off the memory reducer and code flushing
+  and ageing (Node 8's V8 6.2 flags). The app's own collections stay (over the high line, screen closed, low
+  memory). The cost is the 2-3 MB of code the app runs anyway. probe.txt (helper 0.14.2) shows the flags set.
+
+## HUD Redline 1.5.83
+
+- **Is it V8's compiler?** (probe-6: 4 redline-someip, 29 MB and 28 threads, was 10, 67 MB and 70; the CPU jumps
+  come about every 30 s, 30-45 % of a core on one thread beside the JS one, the app 20-40 MB bigger for a moment,
+  with no major collection at the same time): each 10 s sample of probe.txt (helper 0.14.1) adds V8's memory
+  outside its heap (the optimizing compiler's and the parser's working memory, the highest of the app's reports)
+  and its compiled code, and when the busiest thread started after the app (V8's helper threads start with it,
+  libuv's file and zlib pool at its first job). A compile in the background shows as a jump in the first.
+
+## HUD Redline 1.5.82
+
+- **Which threads jump, and V8's collections** (probe-4: the JS thread steady at 18-25 %, the jumps all in the other
+  threads, 30-59 %, the app 20-40 MB bigger for a moment and back in the next sample): each 10 s sample of probe.txt
+  (helper 0.14.0) adds the app's thread count and its busiest other thread (id, % of a core), and V8's collections
+  as parts (`gc minor`, `gc major`: the JS thread's stops and how many a second, from perf_hooks), so the next probe
+  says whether the collector, libuv's pool or the kit's native threads make the jumps.
+- **Fewer redline-someip** (probe-5: 10 of them, 67 MB and 70 threads; the user: going from 18 to 9 made the CPU and
+  the memory better and the app closed less often): helper 0.14.0's readers share processes (`bus.js`). The car
+  ahead, position, ACC, parking radar, turn signal, the probe's fields and the AR log share one; only the media
+  player's instances (USB, CarPlay, Android Auto) need one each, since redline-someip's lines do not say which
+  instance sent them; those three start at once (the media player is no longer looked for on any instance), so the
+  any-instance look shares a process with one of them. 4 instead of 10. A feature switched on restarts the shared one
+  once (a second or two without values); one switched off does not.
+
+## HUD Redline 1.5.81
+
+- **The app's JS thread apart from its other threads** (probe-3: the car's signals' handlers 0.2 % of a core, 24 a
+  second, not the cause; the CPU in 'the rest'): each 10 s sample of probe.txt (helper 0.13.43) shows the JS thread
+  (our code, the kit's JavaScript) and the others (V8's collector, libuv's pool, the kit's native threads) apart, so
+  the next probe says which side the jumps are on. The CPU profile's '(program)' counted the idle event loop too.
+
+## HUD Redline 1.5.80
+
+- **Only the music sources the car uses, from the start** (the user: 8 redline-someip with USB and with Android Auto
+  alike, so why listen to all ten?): the helper (0.13.42) listens to the media player's instances known to carry a
+  song, USB on 2, CarPlay on 10 and Android Auto on 41, and not to the other seven (no minute with all ten at the start). Those are
+  listened to only when the HMI's song changes and no kept instance's song with it (Bluetooth, ...), and one found
+  with a song is kept from then on. 10 redline-someip with the music on, steady.
+
+## HUD Redline 1.5.79
+
+- **The media player's readers stay let go while the same source plays** (the user's probe: 'playing no' with the music
+  on, so all ten instances were listened to again every 5 minutes, 16 redline-someip for a minute): the helper
+  (0.13.41) listens to them again when the HMI's own song changes and no kept instance's song changed with it (another
+  source), at most once a minute; the 20 s quiet rule only once a playing state was ever seen.
+
+## HUD Redline 1.5.78
+
+- **The car's signals measured** (the user: the CPU still up now and then; the last probe: not the frame, which
+  repainted 0.2 times a second, but 'the rest'): each car signal's handler is timed (CPU) and counted by interface;
+  probe.txt (helper 0.13.40) shows them in each 10 s sample and by interface over the last minute, so what is left in
+  'the rest' is the kit and the signals' native side, collections and threads.
+
+## HUD Redline 1.5.77
+
+- **The media player's readers stay let go** (the user: still 17 redline-someip with 1.5.76): with nothing seen
+  playing, the helper (0.13.39) let the instances without a song go and started them again the next second. Now not
+  for 5 minutes after. probe.txt's redline-someip line shows the helper's version and its media player readers (on
+  which instances, which have a song, playing or not, how many let go).
+
+## HUD Redline 1.5.76
+
+- **Fewer redline-someip with the music on** (the user's probe: 17 redline-someip, all the helper's, none left
+  behind; 10 of them for the media player's instances 2-41, all offered by the car, 67 MB and 70 threads): the helper
+  (0.13.38) listens to the instances for a minute, then keeps only those with a song; the others end and are listened
+  to again when nothing plays for 20 s (another source, or paused), at most once every 5 minutes.
+
+## HUD Redline 1.5.75
+
+- **The CPU by part in CPU time, with the repaints counted** (probe-12: 'frame' read 65 % of a core while the whole
+  app used 20 %, the head unit busy at 97 %: clock time counted the time the app waited for a free core). The parts
+  are now measured with the process's CPU time, and each repaint of the HUD (draw, difference, copy) is a part of its
+  own, counted, so probe.txt (helper 0.13.37) shows the repaints a second while driving.
+- **The lane picture no longer redrawn for the camera's noise** (the user: lane lines, the car ahead and Android Auto
+  music on, 30 % CPU): the front camera's lines come 10-20 times a second, to the centimetre, and each new value drew
+  the whole lane picture again and sent all its pixels. A line now moves on only when it has moved by more than a
+  pixel at the car (5 cm, its angle 0.005); the car ahead by half a metre (a metre from 20 m, under a pixel there)
+  and its closing speed by 2 km/h. A new line type or colour still shows at once.
+- **Every redline-someip on the head unit in probe.txt, none left behind** (the user's System Monitor: 16, then 17):
+  the helper (0.13.37) lists each one at the top of probe.txt, its parent (the helper, or another for one left
+  behind), threads, memory and CPU; it keeps all it starts, ends them when it exits (before, they got their signal
+  1 s after it had gone) and kills one that does not end on SIGTERM 3 s later.
+- **Fewer clean-ups standing still** (the user: lane lines off, standing, only the car ahead and music shown, the CPU
+  up now and then). The head unit has 1230-1490 MB free as a rule, and below 1200 MB (or 150 MB less within 10 s) the
+  app let go of its scenes' pools and collected, every 15 s at most; the next frames then made their pictures again
+  (probe-11/12's 6-21 MB bursts). Now below 800 MB or 250 MB less, once a minute at most. Over 190 MB, a collection that
+  did not bring the app 10 MB lower waits 30 s before the next (not 3 s). probe.txt shows the collections and clean-ups
+  every 30 s.
+
+## HUD Redline 1.5.74
+
+- **Which SOME/IP readers run, in probe.txt** (the user's System Monitor still showed 16 redline-someip with helper
+  0.13.35): the helper (0.13.36) lists the redline-someip it runs (main, position, probe, discover, each media player
+  instance, ...), so the next probe says whether the car offers all ten media player instances or something else
+  keeps them.
+- **The CPU by part in every 10 s sample** (probe-11: the minute of CPU by part was the minute the probe page itself
+  was open): each sample line now ends with the app's frame, menu and helper time for those 10 s (% of one core), so
+  the time with the menu closed, standing or driving, can be read apart.
+
+## HUD Redline 1.5.73
+
+- **The app kept under the size the car closes it at** (probe-7/8/9: every time the car closed the app, its memory had
+  just gone over about 210 MB; never below). Over 190 MB the app now collects at once (every 3 s at most) and lets go
+  of its scenes' pools, instead of once a minute; and the JS heap's new space is capped at 16 MB again (32 MB since
+  1.5.33), so its peaks are up to 16 MB lower for a little more collecting.
+- **No repaints for the idle rpm's wandering** (the user: 26 % CPU now and then standing still). The idle rpm moves by
+  10-30 rpm all the time: each 10 rpm step repainted the whole HUD, and over 20 rpm the frames went to 30 a second
+  (in a 20 s idle test: 210 repaints of 400 frames, 60 frames at 30 fps; now 1 and 0). The rpm drawn moves on by 30 rpm
+  or more (about a pixel of a gauge), and the 30 frames a second only 60 rpm or more away from it.
+- **No repaints for the rpm where no rpm is drawn** (the user: no RPM gauge on the screen). The Tyres and Compass
+  layouts, and any Redline layout switched off (its RPM gauge row hidden), no longer repaint the HUD or go to 30 frames
+  a second when the rpm changes; only the limiter's flash stays.
+- **5 frames a second while nothing is shown** (the user: up to 28 % CPU with the engine off, only the music on). With
+  the engine off, neither display showing the app and its settings screen closed, the background app does its frame's
+  work 5 times a second instead of 20; a display asked for again is drawn within 0.2 s.
+- **Where the CPU goes, measured on the car** (the user: find why it takes this CPU, engine on or off; on a PC one
+  frame with nothing shown takes 0.1 ms, too little to explain 13-16 %). With the probe log on, probe.txt shows the
+  app's CPU split by part: its background frame, the helper's messages, the settings screen, and the rest (the kit, the
+  car's signals, collections, threads); and by thread.
+- **Far fewer SOME/IP readers for the music** (the user's System Monitor: 16 `redline-someip`). For the music on the
+  HUD the lead-car helper started a reader of its own for each of the media player's ten other instances at once,
+  offered by the car or not: each one a SOME/IP client of the car's `vsomeipd`. Helper 0.13.35 starts one only for an
+  instance the car says it offers.
+
+## HUD Redline 1.5.72
+
+- **1.5.70 back** (the user: the missing route guidance was the Atlan navigation's own problem, not the app). The app,
+  the lead-car helper (0.13.33, the same as 0.13.31), their tests and the store runtime are those of 1.5.70 again: the
+  AR navigation layout, the gauges' and AR layout's CPU changes, the probe log switch and the app's events log.
+
+## HUD Redline 1.5.71
+
+- **Back to the app as it was before the AR navigation work** (the user: the route guidance no longer showed after
+  1.5.70). The app, the lead-car helper (0.13.32, the same as 0.13.23), their tests and the store runtime are those of
+  1.5.59; 1.5.60-1.5.70 (the AR turn check and AR navigation layout, ar.log, the app's events log, the probe log switch,
+  the CPU changes made for the AR layout and the gauges) are taken back. A HUD set to the AR layout shows the default
+  design again.
+
+## HUD Redline 1.5.70
+
+- **The Pedal, Fuel economy and Music layouts no longer repaint the HUD at every rpm change** (the user: check the
+  gauges' CPU). They draw the gear, their gauge and the readouts but no rpm; their frame key held it, so while driving
+  the whole HUD was drawn, compared and copied (1.5 MB each) up to 30 times a second. Their key now keeps only whether
+  the rpm is at the limiter (the shift flash), and they no longer raise the frame rate to 30 while the rpm moves.
+- **The gauges read only the four car values they show** (lead-car helper 0.13.31): the accelerator pedal, the
+  recuperation, the injected fuel and the trip average. The other economy values, left from the old Fuel economy check
+  (the drive information ten times a second, the range, the consumption history...), are no longer subscribed.
+
+## HUD Redline 1.5.69
+
+- **No log collection but two, switched on the QR log page** (the user). The QR log page has **Probe log (CPU / memory)**
+  and **Warning recording**, each On / Off. Lead-car helper 0.13.30:
+  - the probe log's probe.txt holds only the app's memory, CPU, restarts and its own log; the app sends its memory
+    reports and runs its CPU profile only while it is on;
+  - the car values the helper reads as root for the app's features (weather, parking, music, the eco / fuel gauges) are
+    read only for the features that are on, not all twenty-odd whenever one is on; the QR page no longer starts them;
+  - Position check, AR turn check and the AR navigation log are taken out of the app (and off).
+- **No 30 frames a second for the AR layout alone** (the user). The faster rate while the rpm moves is kept only while
+  a shown output draws the rpm.
+
+## HUD Redline 1.5.68
+
+- **The AR layout no longer repaints the HUD at every rpm change** (the user: "find everything that takes the CPU").
+  The layout draws no rpm, gear or readouts, but its frame key held them: while driving the whole HUD (800 × 480) was
+  drawn, compared with the last frame and copied (1.5 MB each) up to 30 times a second for an unchanged picture. Its
+  key now holds only what it shows (the M mark, the arrow, the text, the guidance); the arrow's streaks still move.
+
+## HUD Redline 1.5.67
+
+- **Less CPU reading the helper** (probe-6: 7.8 % of the app's CPU). Lead-car helper 0.13.29 sends the QR log's and
+  ar.log's status, the big parts of its message, once a second instead of ten times; the messages between carry
+  `keep: 1` and the app keeps the last ones.
+- **The app keeps its own small log again** (the user; probe-6: the restarts left no reason, the kit's log being a
+  folder). `<data>/redline-events.log` (at most 64 KB, then `.1`) gets the app's start, a blocked event loop (1.5 s or
+  more), a signal and its exit, each with its memory; probe.txt reads it. An app closed from outside leaves no exit line.
+- **The AR layout's own Position / size page lists the arrow and the text** (the user: "no button for the text").
+  Beside the whole layout and the M mark it has AR navigation and AR text (dong name), each moved and sized there.
+- **The AR arrow's streaks every 0.3 s** (the user; 0.2 s in 1.5.66).
+- **A HUD feature at the HUD's edge grows inwards** (the user: "the text's size still does not change"). On the AR
+  layout the guidance's text and arrow sit at the HUD's right edge, so their size buttons were refused ("it would go
+  outside the HUD"); the part is now moved in as far as it would stick out.
+
+## HUD Redline 1.5.66
+
+- **The AR arrow's streaks move every 0.2 s** (the user; it was 0.1 s). Half the arrow redraws and HUD frames while
+  driving, for less CPU (probe-5: the app at 40-110 % of a core, most of it outside the app's own code). At a stop they
+  stand still (below).
+- **The AR arrow stands still at a stop, now in the car too** (the user: "did not work"; probe-5). The car may send no
+  speed while it stands, so the arrow went by a speed reading 2 s old at most and found none. It now uses the car's
+  last speed, up to 5 minutes old.
+- **The AR layout's size in Position / size → layout** (the user: "its size does not change"). The size buttons were
+  refused ("already as large as the screen allows") because the layout draws no face of its own; they now scale the
+  arrow and the dong name.
+- **The dong name shows while it is being placed** (the user: "the dong name cannot be resized or moved"). It was
+  hidden whenever guidance was on, so its moves could not be seen; while Position / size is open it shows (a sample
+  without a place).
+
+## HUD Redline 1.5.65
+
+- **The AR arrow stands still while the car stands** (the user). Under 1 km/h its streaks keep their place, so the
+  arrow is not redrawn and the HUD frame does not change ten times a second at a red light. They move again as the
+  car moves; with no speed reading they move as before. The arrow's shape (turns, wheel) still follows at once.
+
+## HUD Redline 1.5.64
+
+- **Less memory and CPU** (the user: "it died a few times"; probe-4). The car's Node apps share one 1000 MB memory
+  limit, which was full (124,406 failed allocations). The app (170-220 MB, the largest) restarted three times, each
+  right after a spike to 210-220 MB.
+  - The stock guidance arrow (`nav-draw.js`) is drawn on the render cache's own picture. It no longer makes a new
+    canvas at each distance change: 18.6 MB in 30 s in probe-4, 5 MB per 100 changes in a test, now none.
+  - Lead-car helper 0.13.28 sends the wheel angle in its own small line when it moved 1 °, at most every 80 ms. The
+    app no longer parses the whole helper message up to ten times a second (`lead-helper.js` was 6.5 % of the CPU).
+- **The AR arrow follows the layout's own place and size** (the user: "made the whole layout smaller, with the M mark
+  too, and the arrow did not change"). Moving or resizing the AR layout in Position / size → layout now moves and
+  scales the arrow and the dong name too, on top of their own settings. Before, only HUD features → AR navigation did.
+- **The dong name has its own place and size** (the user): Position / size → HUD features → AR dong name (260 x 40,
+  over the arrow). The arrow (AR navigation) keeps its own and now uses its whole box.
+- **Choosing AR navigation asks no auxiliary values** (the user): it shows none.
+
+## HUD Redline 1.5.63
+
+- **AR navigation follows the wheel again** (the user's ar.log: the app's own SteeringAngle read never had a value,
+  so the arrow never bent without guidance). The lead-car helper 0.13.27 reads the wheel angle as root and sends it to
+  the app while the AR layout shows. The wheel is also followed with guidance on when no guided turn is near. A
+  U-turn shows only at near full lock (420 °) once the car has turned 100 °, so a tight 90 ° corner stays a turn.
+- **Turns end when they are done** (the user: "a diagonal for a long while after a left turn", "a turn 30 m after a
+  turn showed straight"). A turn is measured from 40 m. It is done at 70 % turned, or at 40 % with the wheel back,
+  or after 8 s (was 20 s), also while the guidance is stuck at 10 m. The next guided turn shows at once, including
+  the same maneuver again (RIGHT 10 m, then RIGHT 60 m).
+- **AR navigation without its M mark** (the user): hiding the M mark no longer hides the whole layout and its arrow,
+  so its place and size can be set.
+- **AR navigation log on the QR log collection page** (the user): the AR log (ar.log) on / off with its line count.
+  ar.log is written only while it is on.
+
+## HUD Redline 1.5.62
+
+- **AR navigation: a new arrow** (the user's two sketches): five chevrons go straight up, then turn at the top. For a
+  left or right turn one chevron is past the corner at 100 m, two at 80 m, three at 50 m and four at 30 m. A merge
+  (keep left / right) is a 45 ° slant. A U-turn goes up, across the top and back down: six darts, the whole U at every
+  distance (the colour shows how close it is).
+- **Stronger colours** (the user: "they all look white"): no white mixed in. The chevrons are the navigation colour
+  itself far away and while following the wheel, and more saturated as the turn comes closer.
+- **The dong name without guidance** (the user: "at least the dong name"): currentLocation has no road name, so the
+  dong (for example 금호동2가) is shown over the arrow. It comes from the lead-car helper 0.13.26 (root), which now
+  sends the dong with the position.
+- **No guidance: the arrow follows the wheel from 45 °, one dart at a time** (the user): from the wheel's 45 ° one to
+  four darts bend 45 °, then from 150 ° one to four darts bend 90 °, the corner up top as in a guided turn. From 400 ° (near
+  full lock) the arrow is a U-turn.
+- **Place and size of the AR navigation** in Position / size → HUD features (AR navigation). The default is smaller
+  (300 x 200, at the bottom middle of the HUD; 1.5.60 was 480 x 200). Every guided arrow has its top on one line:
+  the corner stays up there, and only the darts below and past it change.
+- **The layout shows no speed or gear** (the user): only the arrow and the dong name. The stock navigation is shown
+  as before.
+- Lead-car helper 0.13.26: the dong name in `Positioning.currentLocation` sent with the position (`placeOf`).
+
+## HUD Redline 1.5.61
+
+- **The steering wheel angle read right** (the user's ar.log, read as root): SteeringAngle's angle is 0x8000 for
+  straight ahead, 0.04395 ° a step, low byte first (92 80 at rest = 6 °; +306 ° with the yaw rate +30 °/s), not the
+  signed value Live Data reads: 1.5.60 read about -1433 ° and dropped it, so the AR arrow never followed the wheel.
+  The app's value is taken with its bytes either way round (the one nearer the last angle), and its raw number goes
+  to ar.log. The play before the arrow bends is now 10 °.
+- **AR navigation: no new canvas at each step of the flow** (the user's probe-3: `ar-nav.js` made 60-110 MB of
+  canvases every 30 s, CPU 50-100 %): the arrow is drawn on the render cache's own picture (`into`), nothing allocated.
+- Lead-car helper 0.13.25: probe.txt shows the AR log (ar.log): its subscriptions, the values received, the lines
+  written, and why not.
+
+## HUD Redline 1.5.60
+
+- **ar.log, written as root** (lead-car helper 0.13.24; the user: "leave the log with root rights"): while the AR turn
+  check is on, the helper writes ar.log in the app's data folder, a line a second: the app's guidance, arrow, yaw rate,
+  wheel angle, heading and speed (no position), and as root the car's SteeringAngle and yaw rate raw, the map-matched
+  location (Positioning.currentLocation) and the projected guidance's current road when they change, with the text
+  found in them (is the road name there?). On the QR log collection page; the check screen shows the wheel angle and
+  how many lines are written.
+- **AR navigation HUD layout** (HUD design -> Redline app layouts; the user, docs/NAV-AR-TURN-PLAN.ko.md): the speed
+  and the gear on top (no rpm bar), and under them five arrowheads in the navigation's own colour (pale, with a rim)
+  flowing along the path in a light perspective. The guidance itself is not in the layout: the stock navigation
+  display shows as with any layout. With no guidance or the next turn farther than 100 m they flow
+  straight; a left / right turn inside 100 m bends them towards it, the bend coming closer as the distance falls. At the
+  junction the arrow straightens by what the car has turned (the yaw rate summed, else the GPS heading change, else in
+  3 s), then shows straight for 1 s, and a next turn inside 100 m shows at once. The closer the turn, the deeper the
+  colour. With no guidance at all the arrow follows the steering wheel (`de.bmw.chassis.SteeringAngle`, as Live Data reads
+  it; added at install where the car has it). The normal navigation shows too. The yaw rate and the wheel angle are
+  read 5 times a second only while this layout shows.
+- **AR turn check** (NAV tab -> Navigation display; the user, docs/NAV-AR-TURN-PLAN.ko.md): the value check before the
+  AR navigation layout. While it is on, at each left / right turn guided inside 200 m it shows (the last 6 turns) the
+  maneuver, the distances it came with (from where, down to where, how many changes and how often), the yaw rate summed over the turn (CDS2 `statusYawVelocityVehicle`, °/s as Live Data reads it, read 5 times
+  a second only during the check; added at install where the car's catalog has it), how much of it was done when the
+  guidance moved on, and the GPS heading change over the same time. Nothing shows on the HUD. Off at each app start.
+
+## HUD Redline 1.5.59 (the English edition renamed from HUD RED LINE PRO)
+
+- **The English edition as the Korean one** (the user): the CLUSTER display setting tab and the cluster's position / size
+  are hidden until Hidden settings -> Cluster settings menu is on; a fresh install leaves the cluster stock in every
+  drive mode; the Animation layout is offered only with Hidden settings -> HUD Animation layout on (a saved one falls
+  back to the own design); the Hidden settings tab (three presses on Basic settings) with the drive lock, on by
+  default; All settings: default resets these as in Korean. The clock zone, the watermark and the texts stay per
+  language.
+- **The English edition's name is HUD Redline** (the Store, the car's app list, the docs).
+
+## HUD RED LINE PRO 1.5.58
+
+- **Music line (over any layout): narrower, the title on two lines when long** (the user): 340 x 88 at 100 % (was
+  420 x 72). A title that fits stays on one line; a longer one goes onto two, a little smaller, broken between
+  words (an ellipsis only past two lines); the artist under it.
+- The Music setting's text names the helper it needs as 0.13.23 (USB covers and the song time), not 0.13.22.
+
+## HUD RED LINE PRO 1.5.57
+
+- **Fix: the Music layout's progress line did not show on the car in 1.5.56** (the user). The HUD measures each
+  layout's box once, without a song, and draws nothing outside it; the line's new row under the cover was outside.
+  The box now always holds that row, and the layout is a little smaller (scale 106 -> 100) to keep the height every
+  layout has. A test draws it the way the car does (hud-compose).
+
+## HUD RED LINE PRO 1.5.56
+
+- **Music layout: the progress line moved down** (the user): out of the text column to its own row under the cover
+  and the text, across the whole width (time played, the line, the length). The title block has the cover's full
+  height again. The times at both ends are larger (the user).
+
+## HUD RED LINE PRO 1.5.55 (lead-car helper 0.13.23: USB covers and the song's time)
+
+- **Music layout: a line from the song's start to its end** (the user, on this layout only): the time played at the
+  left, a red line with a dot where the song is now, the length at the right, under the title and artist. The car's
+  `currentItemTime` is `[u32 position ms][u32 length ms]` (probe-2: USB "bad guy" 43.5 s of 3:14); the app moves the
+  position on between the helper's values while the song plays. A source that gives no length shows no line. The
+  title block fits above it, smaller if it must.
+- **USB song covers** (probe-2: JPEG, 300 x 300): helper 0.13.23 reads baseline JPEG (`jpeg.js`: Huffman, any chroma
+  sampling, restart markers, greyscale) and makes it small as it does Android Auto's PNG. Progressive JPEG is still
+  refused (shown as a note).
+- **No more music in probe.txt** (the user: the music works): the helper still reads the media player for the HUD, but
+  the QR page's probe.txt no longer lists it (subscriptions, events, the changes in order, covers, the song, the
+  redline-someip lines and the car's descriptions of the music services).
+
+## HUD RED LINE PRO 1.5.54
+
+- **Music layout: a long title goes on to the next line** (the user): a title too wide for one line is broken between
+  words onto two lines, a little smaller; still too long, smaller again onto three (an ellipsis only past that). The
+  artist and source move down under it. The music line stays one line each for the title and the artist.
+
+## HUD RED LINE PRO 1.5.53 (lead-car helper 0.13.22: the song on the HUD, with its cover)
+
+- **Music on the HUD** (the user chose both drafts): a new HUD-only layout, **Music**, shows the song playing with its
+  cover picture, the title, the artist and the source (USB, Bluetooth, Android Auto, CarPlay), the gear at the left; a
+  paused song's title is grey, nothing playing says "No music". **Basic → HUD features → Music** puts the same as one
+  line (cover, title, artist) over any layout, placed under HUD position / size → HUD features; off by default.
+- Helper 0.13.22 picks the song now (the source whose player state is playing, else the one changed last; Android
+  Auto's own name while nothing plays left out) and reads its cover: a PNG (Android Auto's) is made a 96 x 96 square
+  (png.js, Node 8 zlib) and handed to the app once for each new cover. Other formats (USB's own covers) show a note for
+  now; probe.txt gives their kind and size. While the Music layout or line is on, the helper's probe runs, as for the
+  weather badge.
+- The play position (`currentItemTime`) is read as a value check for a progress line on the Music layout (the user: a
+  line from the song's start to its end), shown in probe.txt.
+
+- **Classic dial: thick, dark hands** (the user: the hands were hard to see on the HUD). The hour and minute hands are
+  about twice as wide and dark brown on the cream face; the red seconds hand is wider too.
+- **QR log page:** the weather recognition and park distance check lines (1.4.28-1.4.30) are gone (the user: no
+  longer needed).
+- **Music value check, third round** (the user's probe.txt from 1.5.52: Android Auto came on instance 41, USB on 2,
+  with every song): the media player's item is now read in probe.txt as title, artist, album and the cover picture's
+  file (Android Auto `/var/cache/projectedmodes/aapd-cover-art-<n>.png`, USB `/mnt/share/ent/covers/...`). A new
+  "cover pictures" part gives each cover file's size, kind (PNG / JPEG) and pixel size, so the HUD can show the cover
+  next to the song. Only files in those two folders are read.
+
+## HUD RED LINE PRO 1.5.52 (lead-car helper 0.13.20: the music check on each source)
+
+- **Music value check, second round** (the user's probe.txt from 1.5.51: Android and USB music played, nothing came):
+  BMW's media player has an instance per source, and 1.5.51 read only instance 1 (the online entertainment). The helper
+  now also reads the player's item (`currentItemMetadata`) and state (`playerState`) on the USB, Bluetooth, music
+  collection, CarPlay, OAP media and Android Auto instances (2, 3, 4, 5, 7, 10, 33, 34, 40, 41), one more read-only
+  subscriber each, only while QR log collection is on. probe.txt lists each as `field@instance` with the source's name
+  and every change with the text in its bytes. No HUD display yet: it follows once the car's data is known.
+
+## HUD RED LINE PRO 1.5.51 (lead-car helper 0.13.19: back on the car's Node 8)
+
+- **QR log collection works again** (the user: the QR page gave "null" on 1.5.50): helper 0.13.18's music check used a
+  regex Unicode property escape (`\p{L}`), which the car's Node 8 cannot parse, so the helper stopped at its start and
+  its QR page with it. 0.13.19 names the letter ranges instead. A new test (`node8-syntax.test.js`) keeps the app's and
+  the helper's JavaScript to what Node 8 runs.
+
+## HUD RED LINE PRO 1.5.50 (Music value check)
+
+- **Music value check** (the user: the music on the HUD): lead-car helper 0.13.18 reads, as root while QR log collection
+  is on, what the car's own screens show as playing: HmiMediaState `playerMetadata` / `trackProgress`, MediaPlayer
+  `currentItemMetadata` and the radio's `currentStationFmDab`. probe.txt lists each change in order with its bytes and the
+  text found in them (UTF-8 or UTF-16), so the HUD's music display can be built on what comes. Nothing is shown yet.
+
+## HUD RED LINE PRO 1.5.49 (Tyres & trip: the gear and mode larger on the HUD)
+
+- **Tyres & trip on the HUD** (the user: the gear and the mode in the middle as large as the tyre temperatures): the gear
+  and the drive mode larger (their parts at 150 % / 130 % by default on the HUD), the gear higher clear of the mode, and the
+  tyre figures left-aligned on both sides. The cluster's unchanged.
+
+## HUD RED LINE PRO 1.5.48 (Fuel economy gauge with the engine off; Tyres & trip larger on the HUD)
+
+- **Fuel economy gauge**: with the engine off, by the key or by auto start-stop (no rpm), the bar is full and the number
+  99.9, as the car's own gauge shows it (the user); standing with the engine running stays --.
+- **Tyres & trip on the HUD** (the user: the letters too small, the car 130 % as its 100 %): the tyre temperatures and
+  pressures larger (both the same size), the readouts 125 %, and the car drawn at 130 % for its 100 % (a car set to 130 % before shows larger
+  now: set it back to 100 %). The cluster's unchanged.
+
+## HUD RED LINE PRO 1.5.47 (Fuel economy gauge: the average number shown; value checks taken off)
+
+- **Fuel economy gauge**: the trip average's Ø number above the bar was cut off on the HUD (the user's photo: the white
+  line showed, the number not), as the layout's extent took in the bar only. Its room is now part of the extent, and the
+  layout's default size is a little smaller so the whole of it fits.
+- **Value checks taken off** (the user: no longer needed): the fuel economy and wiper checks (1.5.40-1.5.45) are gone
+  from QR log collection; a saved one is off. The gauges and the rain badge read what they need on their own.
+
+## HUD RED LINE PRO 1.5.46 (Fuel economy gauge HUD layout)
+
+- **Fuel economy gauge** (HUD layout `rl-fuel`, the user's picture and photo of the car's own gauge): the bar is the live
+  km/L on 0-60 (ticks at 15 / 30 / 45), from the injected fuel (CDS2 statusInjectionVolume, a 16-bit counter read as root:
+  l/h = counts a second x 0.0036, as the Live Data app takes it) and the speed; the trip average (KombiIF
+  statusBordcomputerAverage, 35 = 3.5 km/L as the user's cluster showed) a white line across the bar with its Ø number;
+  the big number the live km/L, 99.9 while the fuel is cut, -- standing; the charging segment as in the Pedal gauge.
+  `economy-gauge.js` decodes the bytes and works out the rate (the counter wraps at 65536).
+- **Readouts on the Pedal and Fuel economy gauges** (the user: the readouts chosen did not show): up to four under the
+  scale, left of the big number, each its own element in Position / size.
+
+## HUD RED LINE PRO 1.5.45 (Fuel economy check: trip average and injected fuel)
+
+- **Fuel economy check** (value check before a BMW-like economy gauge with the live km/L and the trip average Ø, the user's
+  picture): the cluster's trip average (KombiIF `statusBordcomputerAverage`) added to the check, read as the app and as
+  root; the injected fuel (CDS2 `statusInjectionVolume`, a counter the Live Data app turns into l/h) now read as root too.
+  Both go into economy.log with the speed. Nothing is shown on the displays yet.
+- **Lead-car helper 0.13.17**: the probe reads those two fields, and takes each field's numbers from the first app folder
+  whose description has that field (the first KombiIF one on the user's car described only the tank status). probe.txt
+  shows each folder used.
+
+## HUD RED LINE PRO 1.5.44 (Pedal gauge HUD layout)
+
+- **Pedal gauge** (HUD layout `rl-eco`, the user's BMW fuel economy gauge picture, design B): the user's car sends no km/L
+  (1.5.43's economy.log: ResetLogic, bcDataAll and ConsumptionHistory2 all zeros; Range not offered), so the bar shows the
+  accelerator pedal (AngleAcceleratorPedal, 12 bits at 0.025 %, 0-100 %, orange over 75 %), and the right segment with the
+  battery lights cyan with `CHARGE` while the car recuperates (Efficiencytainment statusPowerRelativRecuperation not 0).
+  Both read by the lead-car helper's probe (root, helper 0.13.14 or later), asked for while the layout is up. The gear on
+  the left is its own element (hidden in Position / size). Letters in the bold font (the user). A sample in the layout
+  editor before any value comes. `economy-gauge.js` decodes the bytes.
+
+## HUD RED LINE PRO 1.5.43 (Fuel economy check: more places for the km/L; helper 0.13.16)
+
+- **The trip computer is empty on the user's car** (economy.log, 2026-12-05): ResetLogic `bcDataAll` came once, its six
+  reset entries (174 bytes) all zeros, as `currentConsumption` / `averageConsumption` / `statusCoastingIgr`. The rain
+  badge from the wipers (1.5.42) worked in the rain (the user).
+- **More candidates** from the car's descriptions (services.txt), in the Fuel economy check and the helper's probe (root),
+  into economy.log: ConsumptionHistory2 `consumptionHistoryFull` / `counterDistance` / `counterDistanceCoasting`, Range
+  `dataRangeCalculation` / `dataRangeDisplay`, VehicleInformation `Range` / `DataPowerTrain2`, KombiIF
+  `statusRangeTankStatus`, Powertrain `InformationVehicleDrive` (long ones kept up to 256 / 512 bytes). probe.txt
+  carries their descriptions (schemas).
+- The check's screen puts more than 8 fields in two columns.
+
+## HUD RED LINE PRO 1.5.42 (rain from the wipers on the HUD weather badge; helper 0.13.15)
+
+- **Rain from the wipers** (the user's probe.txt in the rain, 2026-12-05: the camera's weather recognition stayed
+  `ff 04 00`, clear, while `Wiper.wiper` went from `0e` at rest to `0d` for each wipe, every 8 to 12 s on auto): the
+  helper's probe reads `de.bmw.body.Wiper` `wiper` and `rainSensorWiperSpeed` as root (0x5531, `KNOWN` numbers from the
+  car's catalog) and counts each wipe. The HUD weather badge (`weather-hud.js`) shows **rain** after 3 wipes within a
+  minute, at least 5 s apart (the washer's wipes in a row count once), for 2 minutes after the last wipe. It replaces
+  clear or nothing from the camera; snow, fog and glare from the camera stay. Turning to rain this way is the same
+  `Rain starts` alert in When it changes. The Weather screen shows a Wipers line (at rest / wiping, wipes in the last
+  minute, rain).
+- **Trip computer in the Fuel economy check** (economy.log, 2026-12-05: ResetLogic `currentConsumption` /
+  `averageConsumption` / `statusCoastingIgr` came once as zeros and never again; `statusPowerRelativRecuperation` went
+  `0a` with the foot off and `00` on the accelerator; the accelerator pedal angle came every second): ResetLogic
+  `bcDataAll` (per reset option: average and current consumption) is read too, as the app (`trip`) and as root (helper,
+  kept up to 512 bytes), into economy.log, to find the km/L for the coming fuel economy gauge.
+- **The app's log as a folder** (probe.txt: `log write failed: EISDIR`, the log last written on 11-29): when the kit
+  keeps `<id>.log` as a folder, the newest two files in it are read for probe.txt instead, and no write is tried.
+
+## HUD RED LINE PRO 1.5.41 (Fuel economy check as a log: economy.log; helper 0.13.14)
+
+- **economy.log** (the user: "just give it as a log"): while the Fuel economy check is on, one JSON line a second in the
+  app's data folder: `{at, v (km/h), <field id>: {member: value}}` for each field fresh then (`current`, `average`,
+  `coasting`, `recup`, `hybrid`, `pedal`, `injection`); one empty line at most while nothing comes. At most 2 MB
+  (1 MB, then `economy.log.1`). Delete logs deletes it too. The check's screen shows how many lines were written.
+- **Helper 0.13.14**: the QR log page lists economy.log and puts it in the tar.gz (`share.js` `FILES`).
+- **The fields as root too** (the user's car on 1.5.40: the check got none of them as the app): the helper's probe
+  (`probe.js` `TARGETS`) also subscribes ResetLogic `currentConsumption` / `averageConsumption` / `statusCoastingIgr`,
+  Efficiencytainment `statusPowerRelativRecuperation`, Efficiencytainment2 `statusPowerRelativHybrid` and
+  AcceleratorPedal `AngleAcceleratorPedal` while the check is on (the app asks for the probe then). The check's screen
+  shows each field's root count and last bytes next to the app's own value, and economy.log carries them as
+  `root: {<id>: hex}` while new. The helper's state is on the screen's last line.
+- **Wiper check** (the user: rain on the windscreen, yet the front camera's weather recognition said clear the whole
+  time, `ff 04 00`): the screen's **Wiper check (probe.txt)** asks the helper for its catalog-wide explore, which now
+  also looks for the wiper module and any member named wiper / rain (helper 0.13.14 `explore.js` `WIPER`), subscribes
+  them right after the turn signals and writes their changes in order into probe.txt (busy bytes masked, as the brake
+  check). In the rain: wipers off, auto, slow, fast, off, each for 10 s, then probe.txt. The rain badge is to come from it.
+  The QR screen's button is now **Value checks** (fuel economy and wipers).
+- **The button no longer hidden** (the user's photo): with QR on and two addresses, Next address covered the Fuel
+  economy check button; it is now on the Warning recording row, right of its On (test: no button covers another).
+
+## HUD RED LINE PRO 1.5.40 (Fuel economy check: what the car sends for the coming fuel economy gauge)
+
+- **Fuel economy check** (the user's fuel economy gauge picture: a km/L bar with the average and a battery segment lit
+  when the foot is off): before the gauge is drawn, what the car sends for it. **Basic settings → QR log collection →
+  Fuel economy check** (off by default, read only while on, off again at each app start as the Position check).
+  For each field it shows how many came, how often they changed, how old the last is and its raw members:
+  ResetLogic `currentConsumption`, `averageConsumption`, `statusCoastingIgr`; Efficiencytainment
+  `statusPowerRelativRecuperation`; Efficiencytainment2 `statusPowerRelativHybrid` (PHEV); AcceleratorPedal
+  `AngleAcceleratorPedal`; CDS2 `statusInjectionVolume` (`economy-check.js`). Nothing is drawn on the displays yet.
+- **Install**: the fields this unit's catalog has with a valid getter or notifier are added to the manifest read only
+  (`economy-config.js`, called by `tools/store-build.js` as the Position check's candidates; `economy-candidates.json`
+  goes with the package). An interface the app already has keeps its entries; nothing is ever set. The fields are in
+  the G30's service list (`tests/cluster_redline/fixtures/cars/id65-g30-2026-12-02/services.txt`); which ones the
+  app's uid is given is what the check shows.
+- Guides (KO/EN): the QR log collection table. Test: `economy-check.test.js`.
+
+## HUD RED LINE PRO 1.5.39 (Classic dial and Tyres & trip on the HUD; Classic dial's text readouts next to the clock)
+
+- **Classic dial and Tyres & trip can be chosen on the HUD** (the user; they were cluster only): drawn as on the cluster,
+  scaled to the HUD at 86 % so they are the height of the other HUD layouts and on the same line (`HUD_BASE`;
+  `redline-hud.js` `CLUSTER_ONLY`, `display-config.js` `HUD_ONLY_DESIGNS`). Neither shows the RPM.
+  Sport dial stays cluster only.
+- **Classic dial, text readouts** (the user, mock-up chosen): the name over its value (e.g. Power / 200 PS), both next to the
+  clock's bezel: the left ones right-aligned, the right ones left-aligned, the unit just after the value (`clPanel`). The
+  gauge mode (the tubes either side) is as before.
+- Tests: `redline-layouts`, `redline-layout-parts` (Classic dial: up to 160 px where its readouts meet the bezel's shadow), `redline-1-2-46`.
+
 ## HUD RED LINE PRO 1.5.38 (1.5.36's memory change again, the log's write check, the Calm clock's time setting)
 
 - Probe-19: with 1.5.36 the app's background ran normally for 10 minutes (its memory reported each second, no crash)

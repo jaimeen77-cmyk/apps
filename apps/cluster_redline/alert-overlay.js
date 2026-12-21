@@ -23,7 +23,7 @@ class AlertOverlay{
    this.client.pixels(l.ref,null,px);l.key=key;}
   if(l.x!==g.x||l.y!==g.y||l.dw!==g.w||l.dh!==g.h){this.client.set(l.ref,{x:g.x,y:g.y,w:g.w,h:g.h});l.x=g.x;l.y=g.y;l.dw=g.w;l.dh=g.h;}
   if(!l.visible){this.client.set(l.ref,{visible:true});l.visible=true;}
-  this.state={shown:true,speeding:!!value.speeding,school:!!value.school,camera:!!value.camera};return this.state;
+  this.state={shown:true,preview:!!value.preview,speeding:!!value.speeding,school:!!value.school,camera:!!value.camera};return this.state;
  }
  hide(){const l=this.layer;if(l&&l.visible){this.client.set(l.ref,{visible:false});l.visible=false;}}
  close(){if(this.layer)this.client.drop(this.layer.ref);this.layer=null;}

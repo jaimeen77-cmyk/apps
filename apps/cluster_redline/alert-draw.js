@@ -36,8 +36,9 @@ function pick(v){
 }
 function badge(cv,p){
  const col=p.over?RED:p.zone?AMBER:CYAN;
- cv.roundRect(1,1,BW-2,BH-2,9,p.over?[90,8,12,235]:[10,14,20,225]);
- cv.strokeRoundRect(1,1,BW-2,BH-2,9,1.6,col.concat([255]));
+ if(require('./badge-box').on()){cv.roundRect(1,1,BW-2,BH-2,9,p.over?[90,8,12,235]:[10,14,20,225]);
+ cv.strokeRoundRect(1,1,BW-2,BH-2,9,1.6,col.concat([255]));}
+ else cv.roundRect(1,1,BW-2,BH-2,9,[0,0,0,255]);   // (1.6.11) no box: black, see-through on the HUD (the words drawn over it, not over nothing)
  const cx=37,cy=38,r=29;cv.circle(cx,cy,r,[255,255,255,255]);cv.circle(cx,cy,r-6,[230,30,40,255]);cv.circle(cx,cy,r-11,[255,255,255,255]);
  cv.text(p.limit?String(p.limit):'!',cx,cy+8,p.limit>=100?19:23,'#111111',{font:'bold',align:'center',literal:true});
  const fit=(t,size,max)=>{let s=size;while(s>5&&cv.textWidth(t,s,{literal:true,font:'bold'})>max)s-=0.5;return s;},X=74,room=BW-X-8;
@@ -55,5 +56,5 @@ const K=Math.min(W/BW,H/BH);
 function draw(v){const cv=new Canvas(W,H).clear([0,0,0,0]);return paint(cv,v,K,(W-BW*K)/2,(H-BH*K)/2);}
 // At w x h (the Position / size scale), anti-aliased at that size rather than resampled.
 function drawSized(v,w,h){const k=Math.min(w/BW,h/BH),cv=new Canvas(w,h).clear([0,0,0,0]);return paint(cv,v,k,(w-BW*k)/2,(h-BH*k)/2);}
-function key(v){const p=pick(v);return p?JSON.stringify(p):'';}
+function key(v){const p=pick(v);return p?JSON.stringify(p)+require('./badge-box').key():'';}
 module.exports={W,H,SLOT,BW,BH,draw,drawSized,key,pick,dist};

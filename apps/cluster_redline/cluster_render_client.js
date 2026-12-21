@@ -123,6 +123,7 @@ class ClusterRender extends EventEmitter {
         this.inbuf = Buffer.alloc(0);
         this.backend = '';
         this.targets = '';
+        this.changes = 0;
     }
 
     connect() {
@@ -206,6 +207,7 @@ class ClusterRender extends EventEmitter {
 
     _event(ev) {
         if (ev.ev === 'hello') {
+            this.quarantine = '';
             this.backend = ev.backend;
             this.targets = ev.targets;
             this.ready = true;
@@ -220,6 +222,11 @@ class ClusterRender extends EventEmitter {
             this.emit('budget', ev.cap_kb_per_s, ev.max_kb_per_s, ev.reason);
         } else if (ev.ev === 'error') {
             this.emit('refused', ev.op, ev.ref, ev.reason);
+        } else if (ev.ev === 'quarantine') {
+            // (1.5.102) cluster-render 0.9.0's loss guard: this app kept off the cluster and the HUD until the next
+            // ignition cycle (an app whose layers were on the display when the KOMBI went away, twice); its hello does not come
+            this.quarantine = String(ev.reason || 'quarantined').slice(0, 200);
+            this.emit('quarantine', this.quarantine);
         } else if (ev.ev === 'status') {
             this.emit('status', ev.text);
         }
@@ -229,6 +236,7 @@ class ClusterRender extends EventEmitter {
 
     _write(m) {
         if (!this.sock || !this.connected) return;
+        this.changes++;   // (1.5.105) anything sent that changes the displays (worker.js: the frame rate while nothing does)
         if (!this.sock.write(m)) this.blocked = true;
     }
 
@@ -520,6 +528,7 @@ class ClusterRender extends EventEmitter {
         const l = this.layers.get(ref);
         if (!this.ready || !l || l.kind !== 'video' || atlas.length !== this.frameBytes(ref)) return false;
         this.pendingFrames.set(ref, frameMessage(ref, id || 0, [], atlas));
+        this.changes++;
         this._pump();
         return true;
     }
@@ -563,11 +572,12 @@ class ClusterRender extends EventEmitter {
             }
         }
         l.have = true;
+        this.changes++;
         this._pump();
         return true;
     }
 
-    status() { this._send({ op: 'status' }); }
+    status() { if (this.sock && this.connected && !this.sock.write(jsonMessage({ op: 'status' }))) this.blocked = true; }   // (not a change)
     // Keep only the frame already in the ordered transport plus the latest
     // live state in the controller. Do not rasterize intermediate blocked frames.
     canPaint(ref) {

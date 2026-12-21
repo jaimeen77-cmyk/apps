@@ -1,0 +1,61 @@
+'use strict';
+// helper 0.14.23 (app 1.6.35, the user: "does Android Auto / CarPlay send the speed limit? collect all they send, only the
+// navigation, phone connection and display services"): nav-capture.log (nav-capture.js): those interfaces from the car's
+// catalog, every field and event (nothing private), each change written, busy ones thinned, never through a link
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const { NavCapture, groupOf } = require('../../native/redline-lead/nav-capture');
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'navcap-')), data = fs.mkdtempSync(path.join(os.tmpdir(), 'navcap-data-')), cat = path.join(root, 'someip-interfaces.json');
+const f = (id, g) => ({ notifier: { id, groups: [g] }, getter: { id: 1 } }), e = (id, g) => ({ id, groups: [g] });
+fs.writeFileSync(cat, JSON.stringify({ interfaces: {
+    'de.bmw.infotainment.navigation.guidance.Guidance': { serviceId: 0xfb1a, version: { major: 7 }, instances: { 1: {} }, fields: { currentRoad: f(0x8001, 1), speedLimitWarningsEnabled: f(0x8002, 1), destinationAddress: f(0x8003, 1) } },
+    'de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding': { serviceId: 0xfb35, version: { major: 1 }, fields: { currentRoad: f(0x8001, 1), waypoints: f(0x8002, 1) }, events: { streamCommandChanged: e(0x8010, 2) } },
+    'de.bmw.infotainment.sdi.aap.AndroidAutoProjectedManager': { serviceId: 0xfb73, version: { major: 1 }, fields: { projectedGuidanceActive: f(0x8001, 1), noNotifier: { getter: { id: 3 } } } },
+    'de.bmw.infotainment.navigation.positioning.Positioning': { serviceId: 0xfb10, version: { major: 2 }, fields: { currentLocation: f(0x8001, 1) } },
+    'de.bmw.infotainment.navigation.map.MapView': { serviceId: 0xfb20, version: { major: 1 }, fields: { zoom: f(0x8001, 1) } },
+    'de.bmw.adas.TrafficSignDisplayControl': { serviceId: 0x33f5, version: { major: 1 }, fields: { displaySpeedLimitAndNoPassingRestriction: f(0x8001, 1) } },
+    'de.bmw.infotainment.media.MediaPlayer': { serviceId: 0xfa00, version: { major: 1 }, fields: { title: f(0x8001, 1) } },
+} }));
+// the groups: the phone first, the map's drawing, the position and the media never
+assert.strictEqual(groupOf('de.bmw.infotainment.a4a.carplay.CarPlayManager'), 'phone');
+assert.strictEqual(groupOf('de.bmw.infotainment.navigation.guidance.GuidanceEventList'), 'guidance');
+assert.strictEqual(groupOf('de.bmw.adas.TrafficSignDisplayControl'), 'display');
+const c = new NavCapture(cat, path.join(root, 'none')), specs = c.start();
+assert.deepStrictEqual(specs.slice().sort(), ['0xfb73:1:1:1:0x8001:f', '0xfb35:1:1:2:0x8010', '0xfb35:1:1:1:0x8001:f', '0xfb1a:1:7:1:0x8001:f', '0xfb1a:1:7:1:0x8002:f', '0x33f5:1:1:1:0x8001:f'].sort(), specs.join(' '));
+assert.strictEqual(specs.length, 6, specs.join(' '));
+assert(specs[0].startsWith('0xfb73') || specs[0].startsWith('0xfb35'), 'the phone projection first: ' + specs[0]);
+assert(!specs.some((s) => /^0xfb10|^0xfb20|^0xfa00/.test(s)), 'no position, map or media: ' + specs.join(' '));
+['destinationAddress: private', 'waypoints: private', 'noNotifier: no numbers'].forEach((m) => assert(c.missing.some((x) => x.indexOf(m) >= 0), m + ' in ' + c.missing.join(' | ')));
+// the app asks; the car's lines: a change written with its text, the same again not
+assert.strictEqual(c.ask({ ver: '1.6.35', mark: 100, src: 'AndroidAuto' }, data, 1000), true);
+assert.strictEqual(c.ask({ mark: 100, src: 'AndroidAuto' }, data, 1500), false);
+c.line('ok', 2000); c.line('ev 0xfb35 0x8001 000a5465686572616e2d726f', 2100); c.line('ev 0xfb35 0x8001 000a5465686572616e2d726f', 2200); c.line('ev 0x33f5 0x8001 0050', 2300);
+c.ask({ mark: 200, src: 'AndroidAuto' }, data, 2400);   // "Save a miss" pressed
+assert(c.write());
+const rows = fs.readFileSync(path.join(data, 'nav-capture.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+assert.strictEqual(rows[0].k, 'subscribed'); assert(rows[0].v.some((x) => /AndroidAutoProjectedManager/.test(x)), JSON.stringify(rows[0].v)); assert(rows[0].not.length >= 3);
+const said = rows.slice(1).map((r) => r.src + ' ' + r.k + ' ' + JSON.stringify(r.v));
+['log start "1.6.35"', 'app guidance "AndroidAuto"', 'car ProjectedModeGuiding.currentRoad "000a5465686572616e2d726f"', 'car TrafficSignDisplayControl.displaySpeedLimitAndNoPassingRestriction "0050"', 'app mark 200'].forEach((x) => assert(said.indexOf(x) >= 0, x + ' in ' + said.join(' | ')));
+assert.strictEqual(said.filter((x) => /currentRoad/.test(x)).length, 1, 'a value again is not written');
+assert(rows.find((r) => /currentRoad/.test(r.k)).text, 'the text found in it');
+assert(rows.every((r) => typeof r.at === 'string' && typeof r.t === 'number'));
+// a member changing all the time: at most every 10 s once busy
+for (let i = 0; i < 40; i++) c.line('ev 0xfb73 0x8001 0' + (i % 2), 3000 + i * 100);
+const before = c.queue.length; c.line('ev 0xfb73 0x8001 02', 7100); assert.strictEqual(c.queue.length, before, 'busy: not written within 10 s');
+assert.strictEqual(c.status().busy, 1);
+// stopped 5 s after the app last asked
+assert(c.wanted(2400 + 5000) && !c.wanted(2400 + 5001));
+// never through a link
+fs.unlinkSync(path.join(data, 'nav-capture.log')); fs.symlinkSync('/tmp/nowhere-navcap', path.join(data, 'nav-capture.log'));
+c.add({ t: 9000, src: 'app', k: 'x', v: 1 }); assert.strictEqual(c.write(), false); assert(!fs.existsSync('/tmp/nowhere-navcap'));
+// the QR page lists it; the helper and the app wire it
+const S = require('../../native/redline-lead/share');
+assert(S.FILES.indexOf('nav-capture.log') >= 0);
+const lead = fs.readFileSync(path.join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8'), w = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8');
+assert(/if \(c\.navCapture && typeof c\.navCapture === 'object'\) syncCapture\(c\.navCapture, c\);/.test(lead));
+assert(/cmd\.navCapture = \{ ver: /.test(w) && /config\.phoneCapture === 'on'/.test(w));
+const comp = JSON.parse(fs.readFileSync(path.join(__dirname, '../../native/redline-lead/component.json'), 'utf8'));
+assert(comp.files.some((x) => x.path === 'nav-capture.js'));
+// the setting: off by default, kept as on
+if (process.argv[2]) { const { settings } = require(path.join(path.resolve(process.argv[2]), 'source/javascript/policy'));
+    assert.strictEqual(settings({}).phoneCapture, 'off'); assert.strictEqual(settings({ phoneCapture: 'on' }).phoneCapture, 'on'); }
+console.log('nav-capture: passed');

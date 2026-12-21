@@ -42,7 +42,7 @@ const comp=JSON.parse(fs.readFileSync(path.join(__dirname,'../../native/redline-
   const m=new MemoryLog(()=>null);m.kernel=false;m.app({pid:process.pid,rss:200*1048576,heap:1,ext:1},1e12);m.cgroup=c;const t=m.text(1e12+1000);
   assert(/memory limit \(cgroup v[12] .*\): limit 230\.0 · now 200\.0 · highest 229\.0 · out-of-memory kills 4/.test(t),t);assert(/what it holds \(memory\.stat\): processes \((rss|anon)\) 235\.0 · (file cache|files) 600\.0 · of it RAM-disk \/ shared 520\.0/.test(t),t);}}
 // (0.13.6) QR log collection no longer starts the catalog-wide explore: only on the app's request
-{const lead=fs.readFileSync(path.join(__dirname,'../../native/redline-lead/redline-lead.js'),'utf8');assert(/probe\.on = true; startProbeChild\(\); explore\.reset\(\); if \(exploreWanted\) startExplore\(\);/.test(lead),'explore only when asked');
+{const lead=fs.readFileSync(path.join(__dirname,'../../native/redline-lead/redline-lead.js'),'utf8');assert(/probe\.on = true; startProbeChild\(\);(?: startMultiChildren\(\);)? explore\.reset\(\); if \(exploreWanted\) startExplore\(\);/.test(lead),'explore only when asked');
  assert(!/explore:\s*true/.test(fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8')),'the app does not ask for it now');}
 // (0.13.7) who uses the shared cgroup: its processes with their sizes and apps
 {const {cgroupOf,cgroupProcs,MemoryLog}=require('../../native/redline-lead/memory');const c=cgroupOf(process.pid);

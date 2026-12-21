@@ -7,6 +7,7 @@ const D=require('./display-config'),{navAllowed,rpmOutput}=D;
 const { tr } = require('./strings');
 const { UploadPacer } = require('./upload');
 const presence = require('./preview-presence');
+const SWEEP = require('./sweep');
 // One socket and one upload allowance, with independently released outputs.
 class OutputClient extends EventEmitter {
     constructor(client) {
@@ -20,6 +21,7 @@ class OutputClient extends EventEmitter {
     forward(name) { const fn = (...args) => this.emit(name, ...args); this.client.on(name, fn); this.listeners.push([name, fn]); }
     get ready() { return this.client.ready; }
     get targets() { return this.client.targets; }
+    get quarantine() { return this.client.quarantine || ''; }   // (1.5.102) cluster-render's loss guard
     image(options) { const ref = this.client.image(options); if (ref) this.refs.add(ref); return ref; }
     // the GPU flipbook's (flipbook.js, 1.3.62): an atlas, a palette and an effect layer; only with a client that has them
     get effect() { return typeof this.client.effect === 'function' ? (options) => { const ref = this.client.effect(options); if (ref) this.refs.add(ref); return ref; } : undefined; }
@@ -53,7 +55,7 @@ function previewConfig(cfg,name,pv){
 function redlineHudShown(s){return !!(s&&s.requested&&s.layerState==='shown'&&s.targetState==='shown'&&s.targetHolder!=='stock'&&s.targetHolder!=='foreign');}
 function sampleNavigation(){
     const lane=(d,hl)=>({directions:[d],other:[],highlighted:hl,blocked:false});
-    return {visible:true,maneuverVisible:true,reason:'layout_preview',kind:'intersection',maneuver:'RIGHT',distanceText:'300 m',description:tr('Navigation preview'),provider:'PREVIEW',then:{maneuver:'LEFT',gap:120},
+    return {visible:true,maneuverVisible:true,reason:'layout_preview',kind:'intersection',maneuver:'RIGHT',distanceText:'300 m',description:tr('Navigation preview'),provider:'PREVIEW',then:{maneuver:'LEFT',gap:120},destText:'12.4 km',
         lanes:{visible:true,lanes:[lane('LEFT',false),lane('STRAIGHT_ON',false),lane('STRAIGHT_ON',false),lane('RIGHT',true)]}};
 }
 class Outputs {
@@ -72,12 +74,22 @@ class Outputs {
     set refused(value) { this.cluster.refused = this.hud.refused = value; }
     get transitions() { return this.cluster.transitions.concat(this.hud.transitions).sort((a,b) => a.at-b.at).slice(-24); }
     hide() { this.cluster.hide(); this.hud.hide(); }
+    // (1.5.105) a display's BC state, its settings (the drive mode's own screen over the common one) and whether it shows the
+    // Redline face, for these settings and this drive mode: kept until either changes (no preview: those are worked out each frame)
+    fixedFor(name, cfg) {
+        const mode = this.policy.mode, memo = this.fixed || (this.fixed = {}), f = memo[name];
+        if (f && f.cfg === cfg && f.mode === mode) return f;
+        const which = name === 'hud' ? 'Hud' : 'Cluster', bcNow = D.bcModeNow(cfg, mode, which), bcShow = bcNow && (name === 'hud' || cfg.bcCluster !== 'yield');
+        const local = bcNow ? cfg : screenSettings(cfg, name, mode);
+        return (memo[name] = { cfg, mode, bcNow, local, rpm: (bcShow || rpmOutput(local, which, mode)) && D.faceVisible(local, name) });
+    }
     tick(now, raw) {
         const cfg = settings(raw), prefix = cfg.displayMode === 'all' ? 'all' : 'sport';
         if (this.profile !== null && this.profile !== cfg.engineProfile) {
             this.hide(); this.policy.reset(); this.telemetry.clear();
         }
         this.profile = cfg.engineProfile;
+        SWEEP.engine(this.policy.rpm, now);   // (1.6.30) an engine start arms the start-up sweep (sweep.js)
         const states = {}, order = this.order++ % 2 ? ['hud','cluster'] : ['cluster','hud'];
         // Settings layout editor: draw the part being moved even when it is hidden, unused
         // in the current drive mode or has no live data (sample guidance / lit alert).
@@ -90,13 +102,16 @@ class Outputs {
             // Turn signal and blind spot parts are previewed on their own overlay layers, not by the Redline face.
             const out=this[name],pv=preview&&preview.display===name&&(preview.mode||!/^(Turn|Blind|CarAlert|Door)/.test(preview.part||''))?preview:null;
             // BC mode (bc-follow.js, a cluster RPM row set to it): the page shows the Redline cluster...
-            const bcNow=!pv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster'),bcShow=bcNow&&(name==='hud'||cfg.bcCluster!=='yield');
+            // (1.5.105, the user: the CPU; probe-2: 'screens' 1.9 ms a frame) without a preview, what follows from the settings and
+            // the drive mode alone worked out once while they stay the same (the same settings object: policy.js settings())
+            const fx=pv?null:this.fixedFor(name,cfg);
+            const bcNow=fx?fx.bcNow:!pv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster'),bcShow=bcNow&&(name==='hud'||cfg.bcCluster!=='yield');
             // the drive mode's own screen (1.3.84) over the common one; the layout editor and BC mode keep theirs
             // (1.5.8) a favourite's try-out (part Screen): what the drive mode would show, its own screen too (the common
             // screen alone made two favourites that differ in their drive-mode screens look the same)
             const screenPv=!!(pv&&pv.part==='Screen'),bcPv=screenPv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster');
-            const local=pv&&!screenPv?previewConfig(cfg,name,pv):bcNow||bcPv?cfg:screenSettings(cfg,name,this.policy.mode);
-            const rpm=pv&&pv.tab!=='nav'?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
+            const local=fx?fx.local:pv&&!screenPv?previewConfig(cfg,name,pv):bcNow||bcPv?cfg:screenSettings(cfg,name,this.policy.mode);
+            const rpm=fx?fx.rpm:pv&&pv.tab!=='nav'?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
             // (1.3.109) the menu's preview: a sample route on the HUD with every screen, or with the screens set when the navigation is on
             const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||pv.mode==='on'&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
@@ -116,14 +131,16 @@ class Outputs {
             const greeting=!pv&&!!this.greetingHold;
             // ...or steps it aside for Waze / the stock map
             const bcYield=name==='cluster'&&bcNow&&cfg.bcCluster==='yield';
-            const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield;
+            // (1.6.17, the user) the cluster's Music layout (the album cover) with no song: the cluster's own screen
+            const musicYield=name==='cluster'&&!pv&&local.clusterDesign==='rl-music'&&!local.clusterRpmGaugeHidden&&!(this.aux&&this.aux.music);
+            const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield || musicYield;
             const ov = { displayMode: pv||bcShow||D.allOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode)||nav?'all':'sport', displayTarget: name === 'hud' ? 'hud' : 'map', hudExclusive: name === 'hud' && (cfg.hudHideWaze === 'always' || cfg.hudHideWaze !== 'off' && D.sportMode(this.policy.mode)), appEnabled: cfg.appEnabled && selected === 'redline' && !blocked };
             // (1.4.44, CPU) the display's settings with these four: the same object while they and the settings are the
             // same (a copy of 500+ keys, and its check, was ~0.3 ms a frame on the host)
             const memo = this.displayCfg || (this.displayCfg = {}), m = memo[name];
             const arg = m && m.local === local && m.displayMode === ov.displayMode && m.hudExclusive === ov.hudExclusive && m.appEnabled === ov.appEnabled ? m.arg : (memo[name] = Object.assign({ local, arg: Object.assign({}, local, ov) }, ov)).arg;
             // (1.4.45) the parking radar's place while it shows: the HUD's parts under it are not painted (hud-compose.js)
-            out.avoid = name === 'hud' ? this.pdcAvoid || null : null;
+            out.avoid = name === 'hud' ? this.pdcAvoid || null : null; out.alertAvoid = name === 'hud' ? this.alertAvoid || null : null;   // (1.6.4) a vehicle alert's place
             states[name] = out.tick(now, arg);
             if (selected === 'stock' && cfg.appEnabled) states[name].reason = 'stock';
             else if(greeting && cfg.appEnabled)states[name].reason='greeting';

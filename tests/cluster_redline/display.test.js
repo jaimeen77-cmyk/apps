@@ -31,13 +31,13 @@ client.emit('target', 'map', 'parked', 'stock', 'old map state');
 client.emit('target', 'panel', 'shown', 'us', '');
 assert.strictEqual(tick(1030).targetState, 'shown', 'status follows the selected target');
 for (const rate of [4, 12, 20, 30, 60]) {
-    assert.strictEqual(settings({ frameRate: rate }).frameRate, 20);
+    assert.strictEqual(settings({ frameRate: rate }).frameRate, 15);
     const count = client.made.length;
     tick(1040, { frameRate: rate });
-    assert.strictEqual(client.made[client.made.length - 1].fps, 20);
+    assert.strictEqual(client.made[client.made.length - 1].fps, 15);
     assert.strictEqual(client.made.length, count, 'retired frame-rate settings cannot churn the acquisition layer');
 }
-for (const bad of [0, 61, Infinity, NaN, '60', 30.5]) assert.strictEqual(settings({ frameRate: bad }).frameRate, 20);
+for (const bad of [0, 61, Infinity, NaN, '60', 30.5]) assert.strictEqual(settings({ frameRate: bad }).frameRate, 15);
 tick(1100, { displayTarget: 'map', frameRate: 30 });
 const map = client.made[client.made.length - 1];
 assert.deepStrictEqual([map.target, map.x, map.y, map.klass, map.exclusive, map.contend], ['map', 109, 48, 'content', true, true]);

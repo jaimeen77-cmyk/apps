@@ -56,6 +56,9 @@ const LG={STRAIGHT_ON:['lg-straight',false],SLIGHT_LEFT:['lg-slight-left',false]
 const BLUE=['#29c5ff','#37c6ff'];
 function laneIcons(cv,s,cx,lane,selected){
  const A=require('./hud-art'),set=String(selected).toLowerCase()===require('./display-config').NAV_COLORS.lime?'neon':'nav',all=lane.other.map(d=>[d,'other']).concat(lane.directions.map(d=>[d,lane.highlighted?'on':'dim']));
+ // (1.6.21, the user: "the 3D left turn is joined with the U-turn") the sheet's U-turn picture is a U-turn and a left
+ // turn together: a lane with a U-turn is drawn as one stem that splits (the drawn arrows), the other lanes stay 3D
+ if(all.some(([d])=>/^UTURN_/.test(d)))return false;
  if(!all.length||!all.every(([d])=>LG[d]&&A.size(set+'/'+LG[d][0])))return false;
  const tint=set==='neon'||BLUE.indexOf(String(selected).toLowerCase())>=0?null:selected;
  all.sort((p,q)=>(p[1]==='on')-(q[1]==='on')).forEach(([d,kind])=>{
@@ -65,6 +68,12 @@ function laneIcons(cv,s,cx,lane,selected){
   A.paint(cv,name,x*s,y*s,w*s,h*s,{flip,tint:kind==='on'?tint:null,alpha:kind==='other'?0.4:kind==='dim'?0.85:1});
  });
  return true;
+}
+// (mock) the Glow style: the lit lane's arrows white with a glow in the colour, its other directions very faint
+function paintGlow(cv,parts,map,k,rgb){
+ [[7,rgb.concat([40])],[4.5,rgb.concat([95])],[2.4,rgb.concat([255])],[0,[255,255,255,255]]].forEach(([ex,c])=>parts.forEach(p=>{
+  if(p.t==='tri'){cv.triangle(p.p.map(map),c);if(ex){const q=p.p.map(map);for(let i=0;i<3;i++){const a=q[i],b=q[(i+1)%3];cv.line(a[0],a[1],b[0],b[1],ex*k,c);}}}
+  else paint(cv,[p],map,k,SW+ex,c);}));
 }
 function drawSized(state,w,h){
  const s=(w||W)/W,cv=new Canvas(Math.max(1,Math.round(w||W)),Math.max(1,Math.round(h||H*s)));cv.clear([0,0,0,0]);
@@ -77,10 +86,11 @@ function drawSized(state,w,h){
  for(let i=1;i<n;i++)for(let y=TOP+1;y<BOTTOM;y+=10)vline(left+CELL*i,y,Math.min(BOTTOM,y+5),1.6);
  lanes.forEach((lane,i)=>{
   const cx=left+CELL*(i+0.5),on=lane.highlighted;
-  const list=lane.other.map(d=>({d,color:OTHER})).concat(lane.directions.map(d=>({d,color:on?selected:DIM})));
+  const glowOn=state.arrowStyle==='glow',m=/^#([0-9a-f]{6})$/i.exec(selected),RGB=m?[parseInt(m[1],16)>>16&255,parseInt(m[1],16)>>8&255,parseInt(m[1],16)&255]:[180,255,42];
+  const list=lane.other.map(d=>({d,color:glowOn&&on?[44,50,58,255]:OTHER})).concat(lane.directions.map(d=>({d,color:on?selected:DIM,lit:glowOn&&on})));
   const all=lane.directions.concat(lane.other),side=d=>(d.match(/LEFT|RIGHT/)||[''])[0],paired=d=>(d==='LEFT'||d==='RIGHT'||/^UTURN_/.test(d))&&all.includes(side(d))&&all.includes('UTURN_'+side(d));
   // (1.3.81) the arrows from the user's icon sheet: grey, the selected lane's lit (in its colour); drawn ones otherwise
-  if(state.arrowStyle!=='drawn'&&laneIcons(cv,s,cx,lane,selected))list.length=0;
+  if(state.arrowStyle!=='drawn'&&state.arrowStyle!=='glow'&&laneIcons(cv,s,cx,lane,selected))list.length=0;
   const shapes=list.map(e=>Object.assign(e,{parts:glyph(e.d,paired(e.d))})).filter(e=>e.parts);
   if(shapes.length){
    // One transform per lane: centre the combined glyph; shrink only a lane whose
@@ -88,7 +98,7 @@ function drawSized(state,w,h){
    let lo=0,hi=0;shapes.forEach(e=>{const b=bounds(e.parts);lo=Math.min(lo,b[0]);hi=Math.max(hi,b[1]);});
    const k=Math.min(1,(CELL-2*PAD)/(hi-lo)),x0=cx-(lo+hi)/2*k;
    const map=p=>[(x0+p[0]*k)*s,(BOTTOM+(p[1]-BOTTOM)*k)*s];
-   shapes.forEach(e=>paint(cv,e.parts,map,k*s,SW,e.color));
+   shapes.forEach(e=>e.lit?paintGlow(cv,e.parts,map,k*s,RGB):paint(cv,e.parts,map,k*s,SW,e.color));
   }
   if(lane.blocked){const r=6,y=(TOP+BOTTOM)/2;cv.line((cx-r)*s,(y-r)*s,(cx+r)*s,(y+r)*s,3.4*s,DIM);cv.line((cx+r)*s,(y-r)*s,(cx-r)*s,(y+r)*s,3.4*s,DIM);}
  });

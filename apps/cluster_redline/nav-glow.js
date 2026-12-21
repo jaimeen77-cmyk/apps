@@ -26,27 +26,57 @@ const SHAPES = {
     straight: () => [arrowShape([[50, 100], [50, 14]], 0, 17, 22)],
     left: () => [arrowShape([[64, 100], [64, 46], [16, 46]], 22, 17, 22)],
     slightLeft: () => [arrowShape([[62, 100], [62, 62], [24, 22]], 26, 17, 22)],
-    sharpLeft: () => [arrowShape([[70, 100], [70, 24], [22, 70]], 16, 17, 22)],
+    // (1.6.33) a rounder hook: up, then back down to the left
+    sharpLeft: () => [arrowShape([[70, 100], [70, 22], [16, 76]], 34, 17, 22)],
     uturn: () => [arrowShape([[68, 100], [68, 40], [68, 18], [32, 18], [32, 40], [32, 76]], 18, 17, 22)],
     lane: () => [arrowShape([[70, 100], [70, 74], [32, 44], [32, 14]], 18, 17, 22)],
-    merge: () => [arrowShape([[42, 100], [42, 14]], 0, 17, 22), arrowShape([[64, 92], [64, 74], [82, 52]], 10, 10, 13, 6)],
-    // the highway exit (the user's sheet): the road on, a thin white arrow; the exit, the lane to take, in the arrow colour
-    exit: () => [arrowShape([[34, 100], [34, 12]], 0, 14, 18, 9), Object.assign(arrowShape([[38, 100], [38, 74], [52, 52], [92, 44]], 22, 17, 22), { lit: true })],
+    // (1.6.33) a highway: a wide dim road with its edge lines and a dashed line between its two lanes; the entry joins the
+    // near lane (this one: on the left), the exit leaves from it
+    merge: () => [{ faint: true, shaft: [[28, 100], [28, 6]], w: 38 }, arrowShape([[82, 100], [82, 84], [38, 50], [38, 12]], 20, 17, 22)],
+    // the road not taken: a dim road (1.6.33: drawn as a road, from the bottom), no glow; the road to take: the glowing arrow
+    exit: () => [{ faint: true, shaft: [[25, 100], [25, 6]], w: 38 }, arrowShape([[34, 100], [34, 72], [52, 52], [90, 42]], 20, 17, 22)],
+    fork: () => [{ faint: true, shaft: smooth([[50, 100], [50, 64], [22, 18]], 16), w: 32 }, arrowShape([[50, 100], [50, 64], [78, 18]], 18, 17, 22)],
+    branch: () => [{ faint: true, shaft: smooth([[36, 100], [36, 8]], 0), w: 32 }, arrowShape([[36, 100], [36, 66], [86, 36]], 20, 17, 22)],
+    triple0: () => [{ faint: true, shaft: smooth([[50, 100], [50, 66], [50, 10]], 0), w: 32 }, { faint: true, shaft: smooth([[50, 100], [50, 66], [84, 22]], 16), w: 32 }, arrowShape([[50, 100], [50, 66], [16, 22]], 16, 17, 22)],
+    triple1: () => [{ faint: true, shaft: smooth([[50, 100], [50, 66], [16, 22]], 16), w: 32 }, { faint: true, shaft: smooth([[50, 100], [50, 66], [84, 22]], 16), w: 32 }, arrowShape([[50, 100], [50, 8]], 0, 17, 22)],
 };
 // the maneuver (and a highway / fork branch) as a shape name, mirrored for the right
 function shapeOf(state) {
     const m = String(state.maneuver || ''), b = String(state.branchType || ''), hw = /^HIGHWAY_(IN|OUT)_(LEFT|RIGHT|STRAIGHT)$/.exec(b);
-    if (hw) return hw[2] === 'STRAIGHT' ? ['straight', false] : [hw[1] === 'OUT' ? 'exit' : 'merge', hw[2] === 'LEFT'];
-    if (/^(FORK|TRIPLE_FORK|BRANCH)_(LEFT|RIGHT)$/.test(b)) return ['slightLeft', /RIGHT/.test(b)];
+    // (1.6.33) the entry's shape joins on the left: mirrored for the right (it was the other way round)
+    if (hw) return hw[2] === 'STRAIGHT' ? ['straight', false] : hw[1] === 'OUT' ? ['exit', hw[2] === 'LEFT'] : ['merge', hw[2] === 'RIGHT'];
+    if (/^TRIPLE_FORK_STRAIGHT$/.test(b)) return ['triple1', false];
+    if (/^TRIPLE_FORK_(LEFT|RIGHT)$/.test(b)) return ['triple0', /RIGHT/.test(b)];
+    if (/^FORK_(LEFT|RIGHT)$/.test(b)) return ['fork', /LEFT/.test(b)];
+    if (/^BRANCH_(LEFT|RIGHT)$/.test(b)) return ['branch', /LEFT/.test(b)];
     if (/^ARRIVAL/.test(m)) return ['dest', false];
     if (m === 'ROUNDABOUT') return ['roundabout', false];
     if (m === 'STRAIGHT_ON' || /^TRIPLE_FORK_STRAIGHT$/.test(b)) return ['straight', false];
     if (/^UTURN/.test(m)) return ['uturn', m === 'UTURN_RIGHT'];
     if (/^LANE_/.test(m)) return ['lane', m === 'LANE_RIGHT'];
-    if (/^(SLIGHT|KEEP)_/.test(m)) return ['slightLeft', /RIGHT/.test(m)];
+    // (1.6.33) keep-on-main-road with its main road, as the branch
+    if (/^KEEP_/.test(m)) return ['branch', /LEFT/.test(m)];
+    if (/^SLIGHT_/.test(m)) return ['slightLeft', /RIGHT/.test(m)];
     if (/^(HARD|SHARP)_/.test(m)) return ['sharpLeft', /RIGHT/.test(m)];
     if (m === 'LEFT' || m === 'RIGHT') return ['left', m === 'RIGHT'];
     return [null, false];
+}
+// (1.6.33, the user: "draw the grey lines as roads") a road along p, w wide: a dark surface with flat ends, solid edge
+// lines and a dashed middle line
+function road(box, p, w) {
+    const n = p.map((q, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
+    const off = (d) => p.map((q, i) => [q[0] + n[i][0] * d, q[1] + n[i][1] * d]), L = off(-w / 2), R = off(w / 2), LINE = [150, 158, 170, 255];
+    for (let i = 1; i < p.length; i++) box.fill([L[i - 1], R[i - 1], R[i], L[i]], [52, 58, 68, 255]);
+    [off(-w / 2 + 3), off(w / 2 - 3)].forEach((e) => box.stroke(e, 2.4, LINE));
+    // the middle: 8 on, 8 off along the path
+    let run = 0, on = [];
+    for (let i = 1; i < p.length; i++) {
+        const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        for (let t = 0; t < l; t += 1) { const q = [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], lit = (run + t) % 16 >= 4 && (run + t) % 16 < 12;
+            if (lit) on.push(q); else if (on.length > 1) { box.stroke(on, 2.4, LINE); on = []; } else on = []; }
+        run += l;
+    }
+    if (on.length > 1) box.stroke(on, 2.4, LINE);
 }
 // four passes: two soft glows and the arrow colour round the white arrow
 function glow(cv, shapes, col) {
@@ -111,8 +141,8 @@ function paint(cv, state, colour, ink) {
     else if (name === 'roundabout') roundabout(box, state.exitNumber, col, ink);
     else {
         const shapes = SHAPES[name]().map((s) => flip ? mirror(s) : s);
-        glow(box, shapes.filter((s) => !s.faint && s.plain), col); glow(box, shapes.filter((s) => !s.faint && !s.plain), col);
-        shapes.filter((s) => s.faint).forEach((s) => { box.stroke(s.shaft, s.w + 6, [255, 255, 255, 40]); box.stroke(s.shaft, s.w, [230, 234, 240, 200]); });
+        shapes.filter((s) => s.faint).forEach((s) => road(box, s.shaft, s.w));
+        glow(box, shapes.filter((s) => !s.faint), col);
     }
     // the highway label ("Highway exit") as the other styles; the distance below it, or at 67 alone
     const info = require('./nav-draw').highwayInfo(state);

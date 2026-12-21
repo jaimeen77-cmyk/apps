@@ -1,6 +1,7 @@
 'use strict';
 // Field masks change only on settings/drive-mode transitions. No independent
 // intervals: the existing worker timer owns polling, and shutdown cancels it.
+function meter(){try{return typeof process!=='undefined'&&process.cpuUsage?require('./work-meter'):null;}catch(e){return null;}}
 class DemandSignals{
  constructor(source){this.source=source;this.groups=[];this.now=0;this.closed=false;this.signals=Object.create(source||{});this.signals.watch=(...args)=>this.watch(...args);}
  watch(iface,instance,handlers,log,opts){
@@ -16,7 +17,9 @@ class DemandSignals{
   if(this.closed||g.closed||g.pending||!g.wanted.length||g.binding||g.error)return;
   g.pending=true;const generation=g.generation,handlers={};g.reads={};
   g.wanted.filter(f=>f!=='*').forEach(f=>{g.reads[f]={pending:false,last:this.now};handlers[f]=v=>{
-   if(this.closed||g.closed||generation!==g.generation)return;if(g.reads[f])g.reads[f].last=this.now;g.revision[f]=(g.revision[f]||0)+1;g.handlers[f](v);
+   if(this.closed||g.closed||generation!==g.generation)return;if(g.reads[f])g.reads[f].last=this.now;g.revision[f]=(g.revision[f]||0)+1;
+   /* (1.5.78, the user: the CPU still up now and then; probe: not the frame) each car signal's handler measured, by interface (work-meter.js) */
+   const W=meter(),t=W&&W.start();g.handlers[f](v);if(t){W.add('signals',t);W.add('sig:'+String(g.iface).split('.').pop(),t);}
   };});
   let opened;try{opened=this.source.watch(g.iface,g.instance,handlers,g.log,{});}catch(e){opened=Promise.reject(e);}
   Promise.resolve(opened).then(s=>{
@@ -26,8 +29,10 @@ class DemandSignals{
  reconcile(fields,now){
   this.now=now;if(this.closed)return;
   this.groups.forEach(g=>{
-   if(g.closed)return;const names=Object.keys(g.handlers),wanted=names.length?names.filter(f=>fields.has(g.iface+'.'+f)):fields.has(g.iface)?['*']:[],signature=wanted.join('|');
-   if(signature!==g.signature){g.generation++;g.signature=signature;g.wanted=wanted;g.error=null;const old=g.binding;g.binding=null;this.dispose(old);}
+   if(g.closed)return;
+   // (1.5.105, the user: the CPU) the same fields as the last frame (worker.js keeps the set while nothing changed): not matched again
+   if(g.fieldsSeen!==fields){g.fieldsSeen=fields;const names=Object.keys(g.handlers),wanted=names.length?names.filter(f=>fields.has(g.iface+'.'+f)):fields.has(g.iface)?['*']:[],signature=wanted.join('|');
+   if(signature!==g.signature){g.generation++;g.signature=signature;g.wanted=wanted;g.error=null;const old=g.binding;g.binding=null;this.dispose(old);}}
    this.open(g);const s=g.binding;
    if(!s||!s.available||s.error||!s.proxy||typeof s.proxy.getValue!=='function'||!g.opts.pollMs)return;
    const cfg=g.config;if(!cfg)return;
