@@ -1276,9 +1276,25 @@ class SettingsPage{
   modes.forEach((o,i)=>this.button(cv,local,t(o[1]),84+i*(w+14),146,w,64,()=>set('navDisplayMode',o[0]),cfg.navDisplayMode===o[0],'navmode-'+o[0]));
   // (1.4.6) Next turn on HUD taken out (the phones never sent the turn after the next one)
   // (1.5.22, the user) Received turns (nav-probe) taken out
+  // (1.6.39, the user: does the app take over the car's own navigation?) what guidance comes now and from where, two lines
+  {const L=this.navNowLines();cv.text(L[0],100,262,19,'#c1cddd',{literal:true});cv.text(L[1],100,290,18,'#91a1b6',{literal:true});}
   // (1.5.69, the user: no other log collection, not shown) Position check and AR turn check taken out
   // (1.5.60) the AR turn check (ar-turn-check.js): what the car gives for the AR navigation layout
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // (1.6.39) the guidance now: its guide (the car's own navigation, CarPlay, Android Auto), BMW's own turn (conclusiveDart),
+ // the route's event list, and what the HUD does with them
+ navNowLines(){
+  const s=this.liveState,c=s&&s.commonManeuver,m=s&&s.maneuver,r=s&&s.routeEvents;
+  if(!c)return [tr('Guidance now')+': '+tr('waiting for the background app'),''];
+  const P={NONE:'Car navigation',CAR_PLAY:'CarPlay',ANDROID_AUTO:'Android Auto'};
+  if(!c.active)return [tr('Guidance now')+': '+tr('no route guidance')+(c.provider&&P[c.provider]?' · '+tr(P[c.provider]):''),''];
+  const turn=v=>v&&v.visible?String(v.maneuver||'-')+(v.distanceText?' '+v.distanceText:''):null;
+  const dart=turn(c)||(c.kind?c.kind+' ('+tr('not a turn')+')':tr('none'));
+  const R={maneuver_ready:'turn',no_route_events:'empty list',first_event_unreadable:'unknown turn',query_rejected:'refused',read_failed:'read failed',reading:'reading',waiting:'waiting',not_connected:'not connected',interface_unavailable:'not offered'};
+  const list=!r?'-':r.state==='maneuver_ready'&&m&&m.source==='route_event_list'?turn(m)||tr('turn'):tr(R[r.state]||String(r.state||'-'));
+  const hud=m&&m.visible?tr('drawn by the app')+' ('+(m.source==='route_event_list'?tr('event list'):m.source==='hud_rendered_event'?tr('HUD view'):tr('BMW turn'))+')':tr('left to the car\'s own arrow');
+  return [tr('Guidance now')+': '+tr(P[c.provider]||String(c.provider||'-'))+' · '+tr('HUD')+': '+hud,tr('BMW turn (conclusiveDart)')+': '+dart+' · '+tr('event list')+': '+list];
  }
  // (1.6.15, the user) its own row in the NAV tab: the distance to the destination and the rerouting notice
  drawNavDest(cv,cfg,targets){

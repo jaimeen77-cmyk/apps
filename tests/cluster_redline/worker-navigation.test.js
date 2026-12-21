@@ -362,6 +362,24 @@ async function queriedRouteEventFallback(){
   }finally{h.worker.stop();await flush();h.stopped();}
  }
 }
+// (1.6.39, probe-3) under the car's own navigation (provider NONE) conclusiveDart held an empty pointOfInterest while the
+// car's HUD showed a left turn: the route's event list is read for it too, the app draws its turn, and its end releases it
+async function nativeGuidanceRouteList(){
+ const h=harness({withManeuvers:true,phoneStatus:true,routeEvents:true});
+ const empty={maneuver:{pointOfInterest:{category:'SERVICE_AREA',formattedDistance:{distance:'',unit:'NONE'}}}};
+ try {
+  await flush();h.navigate('ACTIVE');h.feeds[guidance.INTERFACE].guidingProvider('NONE');h.feeds[guidance.INTERFACE].conclusiveDart(empty);
+  h.tick(1000);await flush();h.tick(1050);h.both();
+  assert.strictEqual(h.worker.controller.navigation.source,'route_event_list','the car navigation\'s turn from the event list');
+  assert.strictEqual(h.worker.controller.navigation.maneuver,'SLIGHT_LEFT');
+  assert.strictEqual(h.worker.controller.navigation.distanceText,'799 m');
+  const st=h.worker.status();assert.strictEqual(st.commonManeuver.provider,'NONE');assert(st.routeEvents,'the list\'s state in the status');
+  // BMW's own readable turn still comes first
+  h.feeds[guidance.INTERFACE].conclusiveDart({maneuver:{intersection:{direction:'RIGHT',unreliable:false,formattedDistance:{distance:'120',unit:'METER'}}}});h.tick(1100);h.both();
+  assert.strictEqual(h.worker.controller.navigation.maneuver,'RIGHT','a readable conclusiveDart before the list');
+  h.navigate('INACTIVE',1150);h.tick(1200);assert(!h.worker.controller.navigation.visible,'the route\'s end clears the arrow');
+ }finally{h.worker.stop();await flush();h.stopped();}
+}
 async function notifierOnlyOutsideTemperature(){
  // Some cars give the exterior temperature as a notifier only (the eDrive app subscribes to it the same way).
  const h=harness({aux:true,outsideNotifyOnly:true});
@@ -540,6 +558,6 @@ async function emptyTurnListGapHoldsArrow(){
 }
 (async () => {
     await slowAuxiliaryCadence();await notifierOnlyOutsideTemperature();await outsideTemperatureLikeEDrive();
-    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
+    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await nativeGuidanceRouteList();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
     console.log('PASS: actual worker native-guidance getter gating/instance, immediate HUD-only yield, fresh recovery, optional/stale/provider safety, bounded polling, event/read/provider-reconnect races and complete late-work shutdown');
 })().catch(error => { console.error(error); process.exitCode = 1; });

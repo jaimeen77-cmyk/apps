@@ -60,6 +60,7 @@ function start(ctx) {
     const gearbox = new gear.GearState(), navigation = new guidance.GuidanceState(), maneuvers = new NativeNavigation();
     const auxSetup={},auxInfo=new AuxInfo(),auxSubs=[],batteryVoltage=new BatteryVoltage(signals,log,mono),gearboxTemp=new GearboxTemp(signals,log);
     const projectionSubs={},projectionFields={},projectionPending={},projectionLastPoll={},projectionEpoch={},projectionEvents={};
+    let navGuideLine = '';   // (1.6.39) the last 'nav guide' line noted
     const navigationFields = [], lastNavigationValues = {}, navigationEventRevisions = {}, navigationSeenAt = {}, navigationReadState = {};
     function refreshProjection(provider){
         const sub=projectionSubs[provider],available=!!(sub&&sub.available&&!sub.error),before=maneuvers.projectedStatus(mono())[provider].available;
@@ -75,10 +76,12 @@ function start(ctx) {
         maneuvers.sample(field,value,mono());
         protectGuidance();
     }
+    // (1.6.39) the guides whose turn is read from the route's event list: the phones, and the car's own navigation (NONE)
+    function listProvider(p){return Object.prototype.hasOwnProperty.call(PROJECTED,p)||p==='NONE';}
     function protectGuidance() {
         const now=mono(),m=maneuvers.read(now,true);
         const key=m.active&&m.known?navigationRevision+':'+m.provider:null;
-        const routeKey=collection.turns&&Object.prototype.hasOwnProperty.call(PROJECTED,m.provider)?key:null;
+        const routeKey=collection.turns&&listProvider(m.provider)?key:null;
         const laneKey=collection.lanes&&m.active&&m.known&&m.provider==='CAR_PLAY'?key:null;
         lanes.context(laneKey);
         if((navigation.read(now,true).blocked||m.needsStock)&&!m.visible&&!routeEvents.read(now,routeKey)&&!hudGuidance.read(now,collection.turns?key:null)&&!lanes.read(now,laneKey))controller.hud.yieldGuidance();
@@ -519,8 +522,11 @@ function start(ctx) {
             const hudKey=config.appEnabled&&navAllowed(config,controller.policy.mode)&&commonManeuver.active&&commonManeuver.known?navigationRevision+':'+commonManeuver.provider:null;
             const laneKey=collection.lanes&&commonManeuver.provider==='CAR_PLAY'?hudKey:null;
             lanes.tick(at,laneKey);
-            const turnKey=collection.turns?hudKey:null,routeKey=Object.prototype.hasOwnProperty.call(PROJECTED,commonManeuver.provider)?turnKey:null;
+            const turnKey=collection.turns?hudKey:null,routeKey=listProvider(commonManeuver.provider)?turnKey:null;
             // the route's event list: the phone's turn (routeKey) (1.4.6: no longer read for the next turn under BMW's own guidance)
+            // (1.6.39, probe-3: under the car's own navigation conclusiveDart held an empty pointOfInterest, not the left turn
+            // the car's HUD showed) read again under BMW's own guidance too, as the App Kit's Redline reads it for every guide;
+            // BMW's own turn (conclusiveDart) still comes first when it is readable
             routeEvents.tick(at,routeKey);
             hudGuidance.tick(at,turnKey);
             const hudEvent=routeKey?routeEvents.read(at,routeKey)||hudGuidance.read(at,turnKey):hudGuidance.read(at,turnKey);
@@ -561,6 +567,11 @@ function start(ctx) {
             if(config.appEnabled&&config.probeLog==='on'&&ctx.dataDir){const odd=[].concat(maneuvers.odd?[maneuvers.odd]:[],routeKey&&routeEvents.odd||[]);
                 odd.forEach(o=>{const k=o.kind+'|'+(o.toGo===null||o.toGo===undefined?'':Math.round(o.toGo/100));if(oddSeen.has(k))return;oddSeen.add(k);if(oddSeen.size>200)oddSeen.clear();
                     try{require('./app-log').note(ctx.dataDir,'nav event '+o.kind+' '+(o.dist||'-')+' (to destination '+(o.toGo===null||o.toGo===undefined?'-':Math.round(o.toGo)+' m')+') provider '+(commonManeuver.provider||'-'));}catch(e){}});}
+            // (1.6.39) under the car's own navigation, with the probe log on: where the HUD's turn came from, at each change
+            // (the guide, BMW's own turn or its odd event, the route list's state and turn), for probe.txt's errors / warnings
+            if(config.appEnabled&&config.probeLog==='on'&&ctx.dataDir&&commonManeuver.provider==='NONE'&&commonManeuver.active){
+                const ms=maneuverState,line='nav guide car navigation: turn '+(commonManeuver.visible?commonManeuver.maneuver:(commonManeuver.kind||'-'))+' · list '+(routeEvents.state||'-')+(ms&&ms.visible&&ms.source==='route_event_list'?' '+ms.maneuver:'')+' · hud '+(ms&&ms.visible?(ms.source||'turn'):'car arrow');
+                if(line!==navGuideLine){navGuideLine=line;try{require('./app-log').note(ctx.dataDir,line+(ms&&ms.visible&&ms.distanceText?' '+ms.distanceText:''));}catch(e){}}}
             // (1.5.90, the user: the distance lags) when the distance shown last changed, for ar.log
             {const nv=controller.navigation,k=nv.visible&&nv.distanceText?(nv.provider||'')+'|'+nv.distanceText:null;if(k!==arDistKey){arDistKey=k;arDistAt=k?at:null;}}
             // No decoded arrow means non-contending RPM, not disabled HUD.

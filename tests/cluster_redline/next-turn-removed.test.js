@@ -6,7 +6,7 @@ const assert=require('assert'),fs=require('fs'),path=require('path'),D=require('
 assert(!D.NAV_PARTS.some(p=>p.key==='Then')&&!D.NAV_LAYOUT_PARTS.some(p=>p.key==='Then'),'no Next turn part');
 assert.strictEqual(settings({hudNavThen:'on'}).hudNavThen,'off','always off');
 const src=n=>fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline',n),'utf8');
-assert(/routeEvents\.tick\(at,routeKey\);/.test(src('worker.js')),'the event list only for the phone\'s turn');assert(/const thenTurn=null;/.test(src('worker.js')));
+assert(/routeEvents\.tick\(at,routeKey\);/.test(src('worker.js')),'the event list for the phones\' and (1.6.39) the car navigation\'s turn');assert(/const thenTurn=null;/.test(src('worker.js')));
 assert(!/paintNav\('Then'/.test(src('hud-compose.js')),'not painted');
 if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json'));
  const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');p.selectTab(3);
