@@ -83,7 +83,8 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.13.26: the address in currentLocation (the dong) sent with the position (placeOf; app 1.5.62)
 // 0.14.13 (app 1.5.110, the user: Comfort's carOn for the engine-off?): power.log, the power-off value check (power-log.js)
 // 0.14.25 (app 1.6.37, the user: Android Auto sends no speed limit or camera, put it back): 0.14.23-0.14.24's nav-capture.log taken out
-const VERSION = '0.14.25', { Share } = require('./share'), { Probe } = require('./probe');
+// 0.14.26 (app 1.6.40, the user: a seat belt alert): the seat belt / seat occupancy value check (explore.js BELT), with the probe log
+const VERSION = '0.14.26', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.40 · lead helper 0.14.26 (seat belt value check)
+
+- The user: a seat belt alert on the HUD. The car's catalog (the user's services.txt) has two places: CDS2's `statusBeltContacts2` and `de.bmw.dass.BeltContactSeatOccupancy` 0x3530 (`StatusBeltContactSeatOccupying`, `StatusActivationSeatbeltReminder`). Seats Easy Access's check (2026-12-19) saw 0x3530 offered with the car off and not changing; nothing is known of them with the engine on.
+- So first a value check: with QR log collection → Probe log on, helper 0.14.26 subscribes every seat belt and seat occupancy member it finds in the catalog (first, before the night and steering wheel ones; only those members of a big interface such as CDS2) and keeps each change in order in probe.txt's new *seat belt / seat occupancy changes*, busy bytes masked. Nothing is shown on the HUD yet.
+- 안전벨트 알림을 만들기 전 값 확인: 프로브 로그를 켜면 도우미(0.14.26)가 벨트·착좌 값의 변화를 probe.txt의 *seat belt / seat occupancy changes*에 순서대로 남깁니다. 시동을 켜고 선 채로 운전석 벨트를 풀었다 매고, 동승석에 사람이 앉아 매고 풀고 내리는 것을 해 본 뒤 probe.txt를 보내 주세요.
+- Test: `belt-check` (the belt members first, only those of CDS2, their changes in their own list).
+
 ## HUD Redline 1.6.39 (the car's own navigation drawn from the route's event list)
 
 - The user: many drivers use the car's own navigation; can HUD Redline draw its guidance too? The user's probe-3 (2026-12-21, the car's own navigation guiding, its HUD showing a left turn): the app drew no arrow. Its only note was `nav event pointOfInterest - (to destination 0 m) provider NONE`: under the car's own guidance conclusiveDart held an empty point of interest, not the turn.
