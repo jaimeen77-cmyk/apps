@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.37 (navigation capture taken out), lead helper 0.14.25
+
+- The user's nav-capture.log with 1.6.36 (Android Auto guiding, the services found on instance 128): Android Auto sent only the turn being approached (its distance and the road or direction text), which the HUD already shows from the same guidance list, never the one after it, and no speed limit or speed camera at all.
+  - So 1.6.35-1.6.36's capture is taken out again: the "Navigation · phone capture" switch on the QR log page, the helper's nav-capture.js and its row on the QR page.
+  - **Delete logs** also removes nav-capture.log (and nav-capture.log.1) left by those versions.
+
 ## HUD Redline 1.6.36 (navigation capture on the right instance), lead helper 0.14.24
 
 - The user's nav-capture.log (2026-12-21, 20 minutes with Android Auto guiding): only 6 of the 48 services were offered on instance 1, the one the capture subscribed. Android Auto, CarPlay, ProjectedModeGuiding, Guidance and Routing were not, so none of their values came.
