@@ -899,6 +899,12 @@ class SettingsPage{
    this.button(cv,local,'−',1110,146,70,64,()=>step(-0.5),false,'headway-correction-less');
    cv.roundRect(1192,146,260,64,6,'#1b2027');const t=(c<0?'-':'')+Math.abs(c).toFixed(1)+' m';cv.text(t,1322-cv.textWidth(t,28,{literal:true})/2,188,28,'#f3f5f7',{literal:true});
    this.button(cv,local,'+',1464,146,70,64,()=>step(0.5),false,'headway-correction-more');}
+  // (1.6.38) the radar gap's unit: Auto (1/8 m on a car that ever sent gapX, else 1/4 m) or chosen; each press the next
+  {const U=[['auto','Auto'],['1','1 m'],['2','1/2 m'],['4','1/4 m'],['8','1/8 m']],cur=Math.max(0,U.findIndex(o=>o[0]===(cfg.hudHeadwayGapUnit||'auto'))),hh=this.liveState&&this.liveState.headway;
+   cv.text(tr('Radar distance unit (gap)'),1110,262,17,'#91a1b6',{literal:true});
+   this.button(cv,local,tr(U[cur][1]),1110,270,424,64,()=>set('hudHeadwayGapUnit',U[(cur+1)%U.length][0]),false,'headway-unit');
+   cv.text(U[cur][0]==='auto'?tr(hh&&hh.fineSeen?'Auto: gapX received → 1/8 m':'Auto: no gapX → 1/4 m'):tr('Chosen: gap ×')+' '+U[cur][1].replace(' m',''),1110,360,16,'#5ee08f',{literal:true});
+   cv.text(tr('See if the distance in brackets is right; the rest with the distance correction'),1110,384,15,'#91a1b6',{literal:true});}
   cv.text(tr('The car ahead as the radar measures it: time gap at your speed and distance (Detailed: closing speed too).'),100,252,21,'#c1cddd',{literal:true});
   cv.text(tr('Standing behind a car that moves off: Moving off in green for 3 s.'),330,122,18,'#3ddc6a',{literal:true});
   // (1.5.25) the safe step's colour: blue (as before) or white; amber and red stay. Bottom left, clear of the car's values
@@ -925,7 +931,7 @@ class SettingsPage{
   // Cluster Redline's root helper (1.3.74): installed and answering, what it receives
   if(h&&cfg.hudHeadway!=='off'&&h.helper){const x=h.helper,cm=x.cam||{},rd=x.radar||{},on=x.state==='connected'||x.lines>0;
    cv.text(tr('Lead-car helper')+': '+(!on?tr('not installed (Store: Cluster Redline lead-car helper)'):tr('connected')+' · '+tr('camera')+' '+tr('received')+' '+(cm.rx||0)+(cm.lead?' · '+tr('car followed')+' #'+cm.lead.id+' '+cm.lead.m+' m':' · '+tr('no car ahead'))+(typeof cm.objects==='number'?' · '+tr('road users')+' '+cm.objects:' · '+tr('helper 0.2 (update)'))+' · '+tr('radar')+' '+(rd.rx||0)+(rd.gapX!==null&&rd.gapX!==undefined?' (gapX '+rd.gapX+')':'')),100,426,16,on?(cm.lead?'#5ee08f':'#c1cddd'):'#ffad45',{literal:true});}
-  if(h&&cfg.hudHeadway!=='off')cv.text(tr('From the car')+': '+tr('received')+' '+(h.received||0)+' · status '+f(r.status)+' · gap '+f(r.gap)+' · gapX '+f(r.gapX)+' · object '+f(r.object)+' · qualifier '+f(r.qualifier)+(r.kind?' · '+r.kind:''),100,344,16,'#7f8b9a',{literal:true});
+  if(h&&cfg.hudHeadway!=='off')cv.text(tr('From the car')+': '+tr('received')+' '+(h.received||0)+' · status '+f(r.status)+' · gap '+f(r.gap)+(typeof r.gapM==='number'?' ('+r.gapM.toFixed(1)+' m)':'')+' · gapX '+f(r.gapX)+' · object '+f(r.object)+' · qualifier '+f(r.qualifier)+(r.kind?' · '+r.kind:''),100,344,16,'#7f8b9a',{literal:true});
    // (1.3.106) how soon the moving-off alert comes: one button, each press the next (off → faster → quick → relaxed)
    {const DEP=[['off','Off'],['faster','Faster (1 m)'],['quick','Quick (1.5 m)'],['relaxed','Relaxed (3 m)']],cur=DEP.findIndex(o=>o[0]===(cfg.hudHeadwayDepart||'quick'));
     this.button(cv,local,tr('Moving-off alert')+' · '+tr(DEP[cur<0?2:cur][1]),796,448,402,64,()=>set('hudHeadwayDepart',DEP[((cur<0?2:cur)+1)%DEP.length][0]),false,'headway-depart');}

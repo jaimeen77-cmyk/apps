@@ -139,7 +139,7 @@ Object.assign(defaults,{hudPdc:'off',hudPdcOffsetX:0,hudPdcOffsetY:0,hudPdcScale
 const LAUNCH_PARTS=[{key:'Launch',label:'0-100 screen',prefix:'hudLaunch',scale:'hudLaunchScale',w:240,h:160}];
 function launchRect(cfg){const s=(cfg.hudLaunchScale||100)/100,w=Math.round(240*s),h=Math.round(160*s);return grown(cfg,'hudLaunch',{x:Math.round((800-w)/2+(cfg.hudLaunchOffsetX||0)),y:Math.round(100+(cfg.hudLaunchOffsetY||0)),w,h});}
 Object.assign(defaults,{hudLaunch:'off',hudLaunchOffsetX:0,hudLaunchOffsetY:0,hudLaunchScale:100,hudLaunchHidden:false,launchBest:0,launchRuns:'[]'});
-Object.assign(defaults,{hudHeadway:'off',hudHeadwayCorrection:-2,hudHeadwayOffsetX:0,hudHeadwayOffsetY:0,hudHeadwayScale:100,hudHeadwayHidden:false,hudHeadwayDepart:'quick'});
+Object.assign(defaults,{hudHeadway:'off',hudHeadwayCorrection:-2,hudHeadwayOffsetX:0,hudHeadwayOffsetY:0,hudHeadwayScale:100,hudHeadwayHidden:false,hudHeadwayDepart:'quick',hudHeadwayGapUnit:'auto'});
 Object.assign(defaults,{hudLaneLinesOffsetX:0,hudLaneLinesOffsetY:0,hudLaneLinesScale:100,hudLaneLinesHidden:false});
 // Following the BC button (bc-follow.js, 1.3.40): on / off, the head unit's list (ID7 / ID8), each page's setup (JSON),
 // where the next drive starts (the page reached last / the first page); bcIndex: the page in step now; bcCluster: what
@@ -226,6 +226,7 @@ function normalize(raw,out){
 out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLines==='on'?'on':'off';out.hudLaneModes=laneModesOf(raw.hudLaneModes);out.hudLaneSurface=raw.hudLaneSurface==='green'?'green':'dark';out.hudLaneSides=raw.hudLaneSides==='on'?'on':'off';out.hudLaneSensitivity=(v=>['off','1','5','10'].includes(v)?v:v==='normal'?'10':'5')(String(raw.hudLaneSensitivity));out.navShare=raw.navShare==='on'?'on':'off';out.navProbeReset95=raw.navProbeReset95===true;out.myPicIds=typeof raw.myPicIds==='string'&&raw.myPicIds.length<2000?raw.myPicIds:'';out.hudHeadway=['simple','detail'].indexOf(raw.hudHeadway)>=0?raw.hudHeadway:'off';out.hudHeadwayHidden=raw.hudHeadwayHidden===true;
  // the distance correction (1.3.91, issue appsKOR#5): the car measures from its sensor behind the windscreen, not from
  // the bumper; 0 to -3 m in 0.5 m steps, -2 m by default
+ out.hudHeadwayGapUnit=['auto','1','2','4','8'].includes(raw.hudHeadwayGapUnit)?raw.hudHeadwayGapUnit:'auto';   // (1.6.38) the radar gap's unit (lead-vehicle.js gapDivisor)
  out.hudHeadwayDepart=['off','faster','quick','relaxed'].includes(raw.hudHeadwayDepart)?raw.hudHeadwayDepart:'quick';   // the moving-off alert's speed (1.3.106)
  {const v=raw.hudHeadwayCorrection;out.hudHeadwayCorrection=typeof v==='number'&&isFinite(v)?Math.max(-3,Math.min(0,Math.round(v*2)/2)):-2;}
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudHeadway'+s];if(typeof v==='number'&&isFinite(v))out['hudHeadway'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
