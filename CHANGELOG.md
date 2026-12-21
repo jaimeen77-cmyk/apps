@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.42 (the moving-off alert gets our speed without the vehicle alerts)
+
+- The ID 6.5 driver's road-alerts.log from 1.6.41 (27 lines, 20 minutes of traffic): every line `no speed`, with `v`, `lastV` and `speedAge` null. The car ahead was read well (radar gap 6-8, 1.5-2 m, while standing in gear 1), but the app had never had our speed, so it never took the car as standing. probe-4 agrees: no Vehicle2 among the car's signals.
+  - The cause: our speed (Vehicle2 `statusCarSpeed2`) was asked for only by the vehicle alerts (speeding / children signs), the AR navigation layout and the 0-100 screen. With the vehicle alerts off (or on speed cameras only), the headway badge and its moving-off alert had no speed: no standing, no time gap in seconds.
+  - Now the lead-car headway asks for it itself whenever it is on.
+- 차량 경고를 꺼 둔 차에서는 앱이 차 속도를 받지 않아, 앞차 출발 알림이 정차를 알아채지 못했습니다. 앞차 간격이 켜져 있으면 속도를 직접 받습니다.
+- Test: `headway-speed`.
+
 ## HUD Redline 1.6.41 (why the moving-off alert does not arm, in the warning log)
 
 - An ID 6.5 driver after 1.6.38: the gap to the car ahead now matches, but still no moving-off alert; and with QR log collection → Warning recording on for an hour's drive, no road-alerts.log at all. 1.6.38 writes a line when the alert arms, so the alert never armed there: either the app never took us as standing (our speed), or no car was read within 20 m while we stood.
