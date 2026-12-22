@@ -23,7 +23,7 @@ function checkPackage(file, id, version, start, language, named) {
     // Parked Games, the GIF player: iDrive 7 only) or both; a copy built under another id (a test's alias) as its source
     const listing = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'mgu-repo.json'), 'utf8')).components;
     const own = listing.find((c) => c.id === id) || listing.filter((c) => id.indexOf(c.id) === 0).sort((a, b) => b.id.length - a.id.length)[0];
-    assert.deepStrictEqual(p.mguHmi, own && Array.isArray(own.mguHmi) ? own.mguHmi : ['ID7', 'ID8'], id + ': head units as listed'); assert.strictEqual(p.mguLocalOnly, true);
+    assert.deepStrictEqual(p.mguHmi, own && Array.isArray(own.mguHmi) ? own.mguHmi : ['ID7', 'ID8'], id + ': head units as listed'); assert.strictEqual(p.mguLocalOnly, true); if (/^cluster_redline/.test(id)) assert.strictEqual(p.mguInternet, true, id + ': the lyrics need the Store\'s internet (1.6.45)');
     assert.strictEqual(p.mguAppStartType || 'manually', start);
     assert.strictEqual(json(file, 'javascript/kit/locale.json').language, language);
     const title = json(file, 'rhmiData/variantGroups/Common/texts/en_GB.json')['SID_' + id.toUpperCase() + '_TITLE'];

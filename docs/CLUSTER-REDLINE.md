@@ -1,4 +1,4 @@
-# HUD Redline 1.6.44 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.45 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.27**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.44** at the top right means it is done.
+4. Open the app: **v1.6.45** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -685,6 +685,17 @@ Since 1.6.29. Basic → **Evening mode**.
 - The sun's times come from the date and the car's position, only when the helper already sends it (nothing is read for this); else Seoul's, a few minutes apart across Korea.
 - Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
 - The preview at the bottom shows **a small sample** of the HUD and the cluster (speed, gear, rpm bar, arrow, needle) at day, sunset and night (not the real screens, to keep the settings screen light); with Off, as RB.
+
+### 4-8. The HUD's Music looks and lyrics
+
+(1.6.45) The HUD's **Music** layout has six looks, chosen from pictures: pick **Music** in **HUD display setting → design** and they open; later the **Choose the music look** button under the list opens them. The lyrics have no switch of their own: they come with a look that shows them.
+
+- **No lyrics**: the whole cover (its blurred self at both sides, a little darker for the night) / the cover and the title (as before, the default).
+- **Lyrics**: a small cover and two lines / one line and the title / three lines (before, now, next) / the lyrics only, very big. Three dots light up in the last three seconds before the words.
+- **Timing and fetching**: 0.5 s earlier or later, for **this song only** (up to 10 s, kept with the song) and for **all songs** (up to 5 s, for the phone's and the car's delay).
+- **It needs the internet**: connect the car to the phone's hotspot in the Store's Wi-Fi settings. Lyrics fetched once stay in the car (up to 500 songs) and need no internet again; songs heard offline are fetched when it is back.
+- "The car is online, this app is not": install the app again in the Store.
+- They come from the public site lrclib.net. Only the title and the artist are sent. Some songs are not there, and words of a version more than 3 s longer or shorter are not used; the Music layout is then as before.
 
 ---
 

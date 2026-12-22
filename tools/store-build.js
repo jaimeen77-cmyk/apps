@@ -248,6 +248,9 @@ function build(options) {
         // both head units, unless the app names its own in storeMguHmi (Parked Games: iDrive 7 only, as the original);
         // its plain mguHmi (seats_easy_access has one) is not read here, so those packages stay as they were
         ready.name = id; ready.version = version; ready.mguHmi = Array.isArray(sourceSpec.storeMguHmi) ? sourceSpec.storeMguHmi : ['ID7', 'ID8']; ready.mguLocalOnly = true;
+        // Cluster Redline (1.6.45): the lyrics (lyrics-net.js) through the Store's uplink; not in app.json, whose every key but
+        // the version is in the template's fingerprint
+        if (template === 'cluster_redline') ready.mguInternet = true;
         fs.writeFileSync(packageFile, JSON.stringify(ready, null, 2) + '\n');
         // Missing optional inputs must not prevent installing the app. Native
         // navigation uses a getter only; a notifier-only field cannot establish
