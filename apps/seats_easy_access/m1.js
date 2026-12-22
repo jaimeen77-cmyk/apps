@@ -43,7 +43,9 @@ const STOP_WAIT_MS = 3000;
 // (seats.js: the exit move again, offexit.js again()); the seat then counts as where it was left, so the next door shut
 // moves it again and the power-on as before. Also covers an empty seat moved after someone took something out of the
 // car: the next opening of the door brings it back.
-const EARLY_DUE_MS = 1500, EARLY_DEADLINE_MS = 40000, FRESH_MS = 30000, LEAVE_MS = 1000;
+// 0.19.0 (the user: "the door shut, it goes forward 1-2 s later; faster?"): 0.3 s after the door line (was 1.5 s), and
+// seats.js wakes for it at once (it waited for its next round, up to 1 s more)
+const EARLY_DUE_MS = 300, EARLY_DEADLINE_MS = 40000, FRESH_MS = 30000, LEAVE_MS = 1000;
 const NEAR = 40, TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 5000, DEADLINE_MS = 60000, SEEN_MS = 10000, MAX_STOPS = 3;
 const NO_DRIVERS = { armed: () => false, pick: () => null };
 
@@ -172,6 +174,8 @@ class IgnitionMove {
         if (!left || !s || !s.pos) return false;
         return Object.keys(left).some((a) => num(s.pos[a]) && Math.abs(s.pos[a] - left[a]) > TOL);
     }
+    /** 0.19.0: when the next move is due (ms), or null: seats.js polls then instead of at its next round */
+    nextDue() { const p = this.retry || this.pending; return p && !this.busy ? p.due : null; }
     /** called about once a second while active */
     tick() {
         if (this.busy || (!this.pending && !this.retry)) return Promise.resolve();

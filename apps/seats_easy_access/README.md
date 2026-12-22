@@ -1,4 +1,4 @@
-# Seats Easy Access 0.18.0
+# Seats Easy Access 0.19.0
 
 [한국어](README.ko.md)
 
@@ -50,7 +50,7 @@ unconfirmed", the user's car, 2026-12-19) and the seat overshot and came back; e
 So the memory is now called before the ignition: the app cannot read the doors and Comfort's status has none, but
 Comfort's log says "driver door open/closed" as it happens; from 0.15.0 the app reads it itself (read only, with the car off, new lines every 0.3 s; 0.13.0-0.14.0 had the Seats helper read it). The driver door
 closed the second time since the car off (the first is getting out), and not opened with the car's "standby, nobody in
-the car" (getting out): the driver's choice is called 1.5 s later. The door opened during it: stopped (Comfort's stop).
+the car" (getting out): the driver's choice is called 0.3 s later (1.5 s before 0.19.0). The door opened during it: stopped (Comfort's stop).
 0.14.0-0.16.0 brought the seat back to the exit position when the door opened with the car still off after such a move; removed in 0.17.0. Value checks of 0.14.0: the app
 can read Comfort's log itself (mode 644); the car's seat occupancy (SOME/IP `SeatInformation` 0x1030) was not offered
 with the car off, so the door stays the trigger. Comfort's status and log have no occupancy either. Called before: at the power-on the driver is read again after 8 s; the same driver: left there ('시동 전 도착'); another driver (another key; the car's profile can change only about a second before the power-on): that driver's choice. Comfort's way back still stopped; from 0.13.1 one stop, another only when Comfort still runs it 3 s later.

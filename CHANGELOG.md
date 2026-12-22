@@ -142,6 +142,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 곡을 넘기면 계기판 음악 화면이 1초쯤 늦게 바뀌던 문제: 도우미가 새 앨범 그림을 바로 보내고, 계기판은 그림이 바뀔 때만 다시 그립니다(제목만 바뀌면 제목만 다시 씀). 프로브 로그에 곡이 바뀔 때 걸린 시간을 남깁니다.
 - 음악 소스를 바꿀 때 10초 넘게 걸리던 문제: 자주 쓰는 소스(USB·CarPlay·Android Auto, 곡이 확인된 소스)는 늘 읽어서 바로 바뀝니다. 그 밖의 소스는 재생이 멈췄을 때 3개씩 8초 동안 찾습니다.
 
+## Seats Easy Access 0.19.0 (the door-shut move sooner)
+
+- The user: with the door shut the seat started forward 1-2 s later. It waited 1.5 s after Comfort's door line and then
+  for the app's next round (up to 1 s more). Now 0.3 s after the door line, and the app wakes for it at once; Comfort's
+  log is read every 0.15 s (was 0.3 s) while the car is off and a memory is armed. A door opened in between still stops it.
+- 운전석 문을 닫으면 시트가 1~2초 뒤에 움직이던 것: 0.3초 뒤에 바로 움직입니다.
+
 ## Seats Easy Access 0.18.0 (one App switch)
 
 - The user: remove the Occupancy check and Get logs; the right side only switches the app on and off.
