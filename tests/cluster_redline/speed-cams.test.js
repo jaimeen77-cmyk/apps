@@ -44,13 +44,24 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  const at=(la,lo)=>{let k=0;for(let i=0;i<t.n;i++)if(Math.abs(t.lat[i]-la)<0.0001&&Math.abs(t.lon[i]-lo)<0.0001)k++;return k;};assert(at(37.2401041,127.0257842)>0,'a known one');
  assert([...t.flags].filter((f,i)=>f&SC.F.START&&!t.len[i]).length<=100,'the lengths written in metres are back');
  const sc=new SC.SpeedCams(mk([[lat0+dl(250),lon0,60,SC.F.SIGNAL]]));let v=null;for(let s=0;s<4;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);v=sc.tick(s*1000,54);}assert.strictEqual(v.camera.signal,true);}
+{// (1.6.55, the user) the way a camera faces: the other way's left out; likely ones and, when quiet, unknown ones only while speeding
+ const n=t.n,c=[0,0,0];t.way.forEach(w=>{assert(w<=240);c[!w?0:w<=120?1:2]++;});assert(c[1]>10000&&c[2]>10000&&c[0]<9500,'the ways: '+c);
+ const row=(w,limit,f)=>{const b=Buffer.alloc(13);b.writeInt32LE(Math.round((lat0+dl(400))*1e6),0);b.writeInt32LE(Math.round(lon0*1e6),4);b[8]=limit||60;b[9]=f||0;b.writeUInt16LE(f?500:0,10);b[12]=w;return {b64:b.toString('base64'),record:13,date:'test'};};
+ const go=(w,speed,o)=>{o=o||{};const sc=new SC.SpeedCams(row(w,o.limit,o.f));sc.quiet=!!o.quiet;const out=[];for(let s=0;s<34;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);const v=sc.tick(s*1000,typeof speed==='function'?speed(s):speed);out.push(!!v);}return out;},some=(...a)=>go(...a).some(Boolean);
+ const N=1,SO=1+60,E=1+30,L=120;   // the car goes north: cameras for cars going north, south, east
+ assert(some(N,50)&&some(N+L,50)&&some(0,50),'mine and the unknown ones show');assert(!some(SO,50)&&!some(SO,90),'certainly the other way: never');assert(!some(SO+L,50)&&some(SO+L,70),'likely the other way: only over the limit');
+ assert(some(E,50),'across is not the other way');assert(some(1+38,50)&&!some(1+42,50),'from 120 degrees on');
+ assert(!some(0,50,{quiet:true})&&some(0,70,{quiet:true})&&some(N,50,{quiet:true})&&some(N+L,50,{quiet:true}),'quiet: the unknown ones only over the limit');
+ assert(some(0,50,{quiet:true,f:SC.F.START})&&some(SO+L,50,{f:SC.F.START})&&!some(SO,50,{f:SC.F.START}),'a section start: left out only when certain');
+ const fl=go(SO+L,s=>s%2?58:63);let turns=0;fl.forEach((v,i)=>{if(i&&v!==fl[i-1])turns++;});assert(fl.some(Boolean)&&turns<=2,'around the limit it does not flicker: '+turns);
+ assert.strictEqual(new SC.SpeedCams(mk([[lat0,lon0,60,0]])).table().way[0],0,'an older list without ways');}
 {// a stale position: nothing
  const sc=new SC.SpeedCams(mk([[lat0+dl(100),lon0,60,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);
  assert(sc.tick(1000,30));assert.strictEqual(sc.tick(6000,30),null,'4 s without a position: let go');}
 // the worker: the list's camera in the badge, the navigation's own first, "Navigation only" leaves it out
 (async()=>{
  const {settings}=require('../../apps/cluster_redline/policy'),source=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
- const i0=0,cLat=t.lat[i0],cLon=t.lon[i0];
+ const i0=t.way.indexOf(0),cLat=t.lat[i0],cLon=t.lon[i0];
  async function run(cams,navCam,more){
   let time=0,timer=null;const shown=[],sent=[],pos={at:0,lat:cLat-dl(330),lon:cLon};
   class FakeHelper{constructor(){this.state='off';this.last=null;}sync(on){this.state=on?'connected':'off';this.last=on?{position:{map:Object.assign({valid:true},pos)}}:null;}send(c){sent.push(c);return true;}status(){return {state:this.state};}read(){return null;}frontGap(){return null;}}

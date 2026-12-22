@@ -2,6 +2,16 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.55: cameras facing the other way are left out
+
+Cameras that check the opposite lanes no longer show. The way each camera faces was worked out with a map, for 71 % of the list.
+
+- **Certainly** the other way: left out.
+- **Likely** the other way: left out while you keep the limit, shown when you are over it.
+- Not known: shown as before. If that is too often, choose **quiet** in NAV display setting > Speed cameras: they then show only over the limit.
+
+![Speed cameras setting](../screenshots/cluster_redline/manual/t3-cams-en.jpg)
+
 ## 1.6.54: the camera list corrected, a camera picture
 
 The list of Korean cameras is rebuilt from the data of November 2026: 30,974 cameras, 22,488 before.

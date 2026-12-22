@@ -146,7 +146,7 @@ const ROW_LABELS={engineProfile:'Vehicle type',shiftGoal:'Shift alert (S · M ge
 // 1.3.97: the cluster gives way while the car's cruise control (ACC) display shows (the helper 0.7.0 reads it)
 // (1.4.11, the user's car: with ACC on the cluster's centre turned to the car's Assist view, Redline not seen with "Do
 // not yield") what a choice screen says under its options
-const CHOICE_NOTES={hudCarAlertClear:['While a vehicle alert (speeding, school zone, speed camera) shows, the HUD features under it are hidden.','The turn signals and the blind spot warning still show.'],clusterYieldAcc:['Do not yield: Redline keeps its place, but a car that turns the cluster\'s centre to its Assist view with ACC on shows that instead.','Redline is then not seen whatever this says: in the car\'s settings, keep the cluster\'s centre on the map (no Assist view on its own).']};
+const CHOICE_NOTES={hudCarCams:['Cameras facing the other way are left out where that is known (71 % of the list).','Quiet: one not known shows only while you are over the limit.'],hudCarAlertClear:['While a vehicle alert (speeding, school zone, speed camera) shows, the HUD features under it are hidden.','The turn signals and the blind spot warning still show.'],clusterYieldAcc:['Do not yield: Redline keeps its place, but a car that turns the cluster\'s centre to its Assist view with ACC on shows that instead.','Redline is then not seen whatever this says: in the car\'s settings, keep the cluster\'s centre on the map (no Assist view on its own).']};
 const ACC_ITEM={key:'clusterYieldAcc',label:'Cluster · yield to cruise control',type:'choice',options:[['on',tr('Yield while the ACC display shows')],['off',tr('Do not yield')]]};
 // 1.3.98: the Redline HUD hides Waze on Map's HUD map under it (in Sport by default)
 const WAZE_ITEM={key:'hudHideWaze',label:'HUD · hide Waze',type:'choice',options:[['sport',tr('In Sport only')],['always',tr('Whenever the Redline HUD shows')],['off',tr('Do not hide')]]};
@@ -154,7 +154,7 @@ const WAZE_ITEM={key:'hudHideWaze',label:'HUD · hide Waze',type:'choice',option
 // (1.6.4, the user) while a vehicle alert shows: the HUD features under its badge hidden (not the turn signals or the blind spot)
 const ALERT_CLEAR_ITEM={key:'hudCarAlertClear',label:'Vehicle alerts first',type:'choice',options:[['on',tr('Hide what is under the alert')],['off',tr('Show everything')]]};
 const NAV_DEST_ITEM={key:'navDest',label:'Destination · rerouting',type:'action'};
-const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[['db',tr('Navigation + public camera list')],['nav',tr('Navigation only')]]};
+const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[['db',tr('Navigation + public camera list')],['quiet',tr('Navigation + camera list, quiet')],['nav',tr('Navigation only')]]};
 // 1.3.100: cut-in and pedestrian / cyclist warnings on the lane picture (road-alerts.js), on by default
 const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type:'choice',options:[['on',tr('On')],['off',tr('Off')]]};
 // 1.3.100: QR log collection: both logs to a phone (the helper's page), the warning recording, Save a miss, Delete logs

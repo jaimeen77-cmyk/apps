@@ -118,6 +118,8 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
    assert(!A.pick({speeding:{limit:60},speed:70}).icon&&!A.pick({school:{sign:true}}).icon,'no camera: no picture');assert(/신호·과속/.test(pick({signal:true}).title));
    const {ScaledCanvas}=require(path.join(dir,'kit/canvas')),t0=ScaledCanvas.prototype.text;let right=0;ScaledCanvas.prototype.text=function(s,x,y,size,c,o){if(y>30&&x>60&&(!o||o.align!=='center'))right=Math.max(right,x+this.textWidth(s,size,o));return t0.apply(this,arguments);};
    try{for(const [o,edge] of [[{signal:true,m:1000,limit:120},A.BW-62],[{m:1000,limit:120},A.BW-43],[{section:true,inside:true,avg:128,remain:12000},A.BW-43]]){right=0;A.drawSized({camera:Object.assign({limit:60},o),speed:188},460,150);assert(right>100&&right<=edge,JSON.stringify(o)+' '+right+' / '+edge);}}finally{ScaledCanvas.prototype.text=t0;}}
+  // (1.6.55) the quiet choice is kept, and a wrong value falls back
+  {const {settings}=require('../../apps/cluster_redline/policy');assert.deepStrictEqual(['quiet','nav','db','x'].map(v=>settings({hudCarCams:v}).hudCarCams),['quiet','nav','db','db']);}
   assert.strictEqual(A.key(SAMPLE),A.key({camera:SAMPLE.camera}),'1.3.99: one badge, the camera first');assert.strictEqual(A.pick({school:SAMPLE.school,speeding:SAMPLE.speeding}).kind,'school','then the school zone');assert.strictEqual(count(A.draw(null)),0);
   const s=A.drawSized(SAMPLE,231,105);assert(s.w<=231&&s.h<=105);
   const {SettingsPage}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json'));

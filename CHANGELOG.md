@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.55 (cameras facing the other way are left out)
+
+- **The way each camera faces** is worked out for 71 % of the public list, from its place words (`A→B`) and the map's names and roads (Overture Maps, © OpenStreetMap contributors; `tools/speed-cams/directions.py`). Only the way itself is in the app.
+- A camera for the other direction is left out: always when that is certain; when it is likely, only while the car keeps the limit. Section starts only when certain. A camera whose way is not known shows as before.
+- NAV display setting > Speed cameras > **Navigation + camera list, quiet**: a camera whose way is not known shows only over the limit.
+
 ## HUD Redline 1.6.54 (the speed camera list corrected: 30,974 cameras; a camera picture on the badge)
 
 - **The public camera list rebuilt** from the list of 2026-11 (the user's download): 30,974 cameras (22,488 before).
