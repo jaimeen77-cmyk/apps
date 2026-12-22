@@ -239,7 +239,7 @@ out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLin
  if(typeof raw.hudDoorScale==='number'&&isFinite(raw.hudDoorScale))out.hudDoorScale=Math.max(20,Math.min(200,Math.round(raw.hudDoorScale/5)*5));
  // vehicle alerts (1.3.48): all of them by default and no option any more (main.js sets 'all' at the start); hidden
  // only in the Navigation tab's Position / size
- out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=raw.hudCarCams==='nav'?'nav':'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;out.hudCarAlertClear=raw.hudCarAlertClear==='off'?'off':'on';   /* (1.6.4) while an alert shows, what is under it hidden */
+ out.hudCarAlerts=ALERT_MODES.includes(raw.hudCarAlerts)?raw.hudCarAlerts:'all';out.hudCarCams=['nav','quiet'].includes(raw.hudCarCams)?raw.hudCarCams:'db';out.hudCarAlertHidden=raw.hudCarAlertHidden===true;out.hudCarAlertClear=raw.hudCarAlertClear==='off'?'off':'on';   /* (1.6.4) while an alert shows, what is under it hidden */
  ['OffsetX','OffsetY'].forEach(s=>{const v=raw['hudCarAlert'+s];if(typeof v==='number'&&isFinite(v))out['hudCarAlert'+s]=Math.max(-1000,Math.min(1000,Math.round(v)));});
  // (1.5.14) the size on the new base; a size set before (hudCarAlertScale, also in a favourite or a driver's saved settings) three times
  {const v=alertSize(raw);if(v!==undefined)out.hudCarAlertSize=v;}
