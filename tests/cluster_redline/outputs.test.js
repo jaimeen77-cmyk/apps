@@ -29,9 +29,9 @@ sample(1600);out.tick(1600,{sportClusterOutput:'stock',sportHudOutput:'redline'}
 out.tick(1700,{sportClusterOutput:'stock',sportHudOutput:'stock'});assert.strictEqual(client.active.size,0);
 sample(2000,5000,7);s=out.tick(2000,{displayMode:'all',allClusterOutput:'stock',allHudOutput:'redline',sportHudOutput:'stock'});assert(s.outputs.hud.requested&&!s.outputs.cluster.requested,'all-mode and sport choices are independent');
 out.tick(2050,{appEnabled:false});assert.strictEqual(client.active.size,0);
-sample(3000,5600);s=out.tick(3000,{sportHudOutput:'redline'});assert(s.outputs.hud.shift);assert.strictEqual(s.outputs.hud.flash,true);
+out.gear=3;out.gearMode='S';sample(3000,6100);s=out.tick(3000,{sportHudOutput:'redline'});assert(s.outputs.hud.shift);assert.strictEqual(s.outputs.hud.flash,true);
 s=out.tick(3250,{sportHudOutput:'redline'});assert.strictEqual(s.outputs.hud.flash,false);
-sample(3300,5600,4);out.tick(3300,{sportHudOutput:'redline'});assert.strictEqual(client.active.size,0,'Sport exit drops both outputs');
+sample(3300,6100,4);out.tick(3300,{sportHudOutput:'redline'});assert.strictEqual(client.active.size,0,'Sport exit drops both outputs');
 sample(5000);out.tick(5000,{sportHudOutput:'redline'});out.tick(7000,{sportHudOutput:'redline'});assert.strictEqual(client.active.size,0,'stale signals release both outputs');
 out.hudBlocked=true;sample(8000);out.tick(8000,{sportHudOutput:'redline'});
 sample(10000);s=out.tick(10000,{sportHudOutput:'redline'});

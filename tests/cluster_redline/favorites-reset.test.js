@@ -14,7 +14,7 @@ const kept=v=>Object.keys(changed).filter(k=>/^favorite|LayoutSlot|^driverProfil
 run('en',()=>{
  const {p,v,writes}=page(Object.assign({},changed));
  // the controller reaches it: the item after Favorite 5's three buttons
- p.focus=14;p.move(1);assert.strictEqual(p.focus,15);p.move(1);assert.strictEqual(p.focus,0,'wraps');p.focus=15;
+ p.focus=14;p.move(1);assert.strictEqual(p.focus,15);p.move(1);p.move(1);assert.strictEqual(p.focus,17,'(1.6.43) after Export and Import settings');p.move(1);assert.strictEqual(p.focus,0,'wraps');p.focus=17;
  p.activate();assert.strictEqual(v.hudDesign,'rl-standard','first press: only asks');assert.strictEqual(writes(),0);
  p.activate();assert.strictEqual(writes(),1,'second press: one write');
  assert.notStrictEqual(v.hudDesign,'rl-standard');assert.strictEqual(v.sportHudOutput,spec.settings.find(s=>s.key==='sportHudOutput').default,'back to default');

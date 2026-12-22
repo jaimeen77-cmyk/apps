@@ -8,19 +8,10 @@ const {AuxInfo,SOURCES}=require(root+'/aux-info'),HUD=require(root+'/hud-compose
 const {SettingsPage}=require(root+'/settings-ui'),{previewConfig,sampleNavigation}=require(root+'/outputs');
 const alpha=(im,x0,y0,x1,y1)=>{let n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(im.d[(y*im.w+x)*4+3])n++;return n;};
 
-// Shift alert: sport keeps 65/85/100 % of the shift RPM; comfort uses 90 % of it with 50/80/100 %.
-const cfg=settings({});
-assert.deepStrictEqual(shiftSpec(cfg,'SPORT'),{style:'sport',shift:5500,start:5500*0.65,yellow:5500*0.85});
-assert.deepStrictEqual(shiftSpec(cfg,'COMFORT'),{style:'comfort',shift:5000,start:2500,yellow:4000});
-assert.strictEqual(shiftSpec(cfg,null).style,'sport','unknown mode keeps the original alert');
-assert.strictEqual(shiftSpec(settings({engineProfile:'diesel'}),'ECO_PRO').shift,3800);
-const at=(mode,rpm)=>alertState({config:cfg,mode,rpm,shift:false});
-assert.strictEqual(at('COMFORT',2400).lit,0);assert(at('COMFORT',2600).lit>0);assert.strictEqual(at('COMFORT',3900).stage,'green');
-assert.strictEqual(at('COMFORT',4100).stage,'yellow');assert.strictEqual(at('COMFORT',5000).stage,'red');
-assert.strictEqual(at('SPORT',4100).stage,'green');assert.strictEqual(at('SPORT',5000).stage,'yellow');
-const policy=new Policy();policy.modeSample(4,0);policy.rpmSample(5100,0);
-assert.strictEqual(policy.evaluate(10,true,settings({displayMode:'all'})).shift,true,'comfort shift flag at the comfort shift RPM');
-policy.modeSample(1,20);policy.rpmSample(5100,20);assert.strictEqual(policy.evaluate(30,true,settings({displayMode:'all'})).shift,false,'sport keeps 5500');
+// (1.6.43) the shift alert: one choice, only in the S and M gears; its numbers in comfort-shift-rpm.test.js.
+const policy=new Policy();policy.modeSample(4,0);policy.rpmSample(2500,0);
+assert.strictEqual(policy.evaluate(10,true,settings({displayMode:'all',shiftGoal:'eco'})).shift,true,'the same in every drive mode');
+assert.strictEqual(policy.evaluate(10,true,settings({displayMode:'all'})).shift,false,'acceleration: later');
 
 // Clock: gauge-only item; HH:MM in local or fixed UTC+9 time; drawn on HUD and cluster.
 assert.deepStrictEqual(D.auxConfig({mode:'values',items:['clock','oil']}).items,['oil']);

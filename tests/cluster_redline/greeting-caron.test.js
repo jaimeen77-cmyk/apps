@@ -50,10 +50,10 @@ server.listen(SOCK, async () => {
         none.close();
         // the worker: Comfort's carOn into the goodbye, the socket closed on stop; Delete logs takes ar.log and power.log too
         const w = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8');
-        assert(/comfortPower\.sync\(config\.appEnabled && \(driverGreeting\.wantsPower\(\) \|\| neededAux\.has\('batteryVoltage'\) \|\| neededAux\.has\('gearbox'\) \|\| blindOn \|\| sidesOn\)\);\s*driverGreeting\.power\(comfortPower\.known\(\) \? comfortPower\.carOn : null\);/.test(w));
+        assert(/comfortPower\.sync\(config\.appEnabled && \(driverGreeting\.wantsPower\(\) \|\| neededAux\.has\('batteryVoltage'\) \|\| collectionKey\.brief \|\| neededAux\.has\('gearbox'\) \|\| blindOn \|\| sidesOn\)\);\s*driverGreeting\.power\(comfortPower\.known\(\) \? comfortPower\.carOn : null\);/.test(w));
         assert(/comfortPower\.close\(\)/.test(w));
         assert(/if\(!seatsBusy\)batteryVoltage\.tick\(/.test(w) && /if\(!seatsBusy\)gearboxTemp\.tick\(/.test(w) && /if \(!comfortPower\.seatsBusy\(\)\) blindSpot\.tick\(/.test(w), '(1.6.24) no gateway reads while Comfort moves a seat');
-        assert(/roadLog\.clear\(\['nav-probe\.log','economy\.log','ar\.log','power\.log','nav-capture\.log'\]\)/.test(w), 'Delete logs: ar.log and power.log');
+        assert(/roadLog\.clear\(\['nav-probe\.log','economy\.log','ar\.log','power\.log','nav-capture\.log','report\.txt'\]\)/.test(w), 'Delete logs: ar.log and power.log');
         const RL = require('../../apps/cluster_redline/road-log'), d2 = fs.mkdtempSync(path.join(os.tmpdir(), 'caron-logs-'));
         ['ar.log', 'ar.log.1', 'power.log', 'power.log.1', 'road-alerts.log'].forEach((f) => fs.writeFileSync(path.join(d2, f), 'x'));
         const rl = new RL.RoadLog({ dir: d2 }); rl.clear(['nav-probe.log', 'economy.log', 'ar.log', 'power.log']);

@@ -24,10 +24,10 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
   const hot = new W.WarmUp(); assert.strictEqual(hot.tick(on, 85, true, 0), null, 'already warm at the start: no badge'); }
 // the red zone and the shift point at the rpm advised, the same object while nothing changes
 { const c = settings({ hudWarm: 'on' }), v = W.warmView(c, { oil: 40, target: 80, rpm: 3500 });
-  assert.deepStrictEqual([v.shiftRpm, v.redlineRpm, v.comfortShiftRpm, v.maxRpm], [3500, 3500, 3500, c.maxRpm]);
+  assert.deepStrictEqual([v.shiftRpm, v.redlineRpm, v.shiftCap, v.maxRpm], [3500, 3500, 3500, c.maxRpm]);
   assert.strictEqual(W.warmView(c, { oil: 41, target: 80, rpm: 3500 }), v, 'cached');
   assert.strictEqual(W.warmView(c, null), c, 'warm: as set'); assert.strictEqual(W.warmView(c, { oil: 40, target: 80, rpm: 0 }), c, 'As always');
-  const { shiftSpec } = require(app + '/shift-alert'); assert.strictEqual(shiftSpec(v, 'SPORT').shift, 3500); assert(shiftSpec(v, 'COMFORT').shift <= 3500); }
+  const { shiftSpec } = require(app + '/shift-alert'); assert.strictEqual(shiftSpec(v, 'S3').shift, 3500); assert(shiftSpec(v, 'S3').red < 3500); }
 // its place: inside what the HUD shows, a HUD feature of its own (kept out of BC pages' layouts)
 { const r = DC.warmRect(settings({})); assert(r.x >= DC.HUD_VIEW.x && r.x + r.w <= DC.HUD_VIEW.x + DC.HUD_VIEW.w && r.y >= DC.HUD_VIEW.y && r.y + r.h <= DC.HUD_VIEW.y + DC.HUD_VIEW.h, JSON.stringify(r));
   assert.deepStrictEqual(DC.WARM_PARTS.map((p) => p.key), ['Warm']); assert(DC.STRETCH.includes('hudWarm')); }

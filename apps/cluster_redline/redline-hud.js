@@ -63,8 +63,8 @@ function readouts(state,d){
   return {id,label:label(id),value,tone,gauge:a.mode==='gauges',frac,lo,hi,unit};
  });
 }
-// Redline's frame from Cluster Redline's render state. Lights count over the 1500 rpm before the shift
-// point (Redline's plain span) and flash at it, with the comfort/sport shift point of the drive mode.
+// Redline's frame from Cluster Redline's render state. Lights count from the shift alert's start to its
+// change point and flash at it (shift-alert.js); outside the S and M gears the cue is out of reach (OFF).
 // Korean time (UTC+9) for the Classic dial, which is a clock: hours (0-11), minutes, seconds.
 // Navigation focus (1.3.72): the turn the HUD's guidance has (a copy of what it draws), or null without guidance.
 function navOf(n,style){if(!n||!n.visible||!n.maneuverVisible&&n.maneuverVisible!==undefined||!n.maneuver)return null;
@@ -101,10 +101,10 @@ function ecoOf(state){const e=(state.aux||{}).eco;return e?{pedal:isNum(e.pedal)
 // passed on its own (the picture's seq stands for it in the keys)
 function musicOf(state){const m=(state.aux||{}).music;if(!m)return null;return {title:String(m.title||''),artist:String(m.artist||''),source:String(m.source||''),playing:!!m.playing,seq:m.cover&&isNum(m.cover.seq)?m.cover.seq:0,time:m.time&&isNum(m.time.dur)&&m.time.dur>0&&isNum(m.time.pos)?{pos:Math.floor(m.time.pos/1000)*1000,dur:m.time.dur}:null};}   // (1.5.55: the song time to the second, so the line moves once a second)
 function frame(state,now,d){
- const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.mode),g=gearOf(state.gear);
+ const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.gear),on=spec.active||!!state.shift,OFF=1e9,g=gearOf(state.gear);
  const limiter=rpm!==null&&rpm>=cfg.maxRpm-50,flash=!!state.shift||limiter,blink=flash?state.flash!==false:true;
- return {d:{rpm,gear:g.gear,stage:g.stage},shift:spec.shift,redline:cfg.redlineRpm,max:cfg.maxRpm,blink,
-  cue:{from:spec.shift-1500,at:spec.shift,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg'].includes(style(cfg,d))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',
+ return {d:{rpm,gear:g.gear,stage:g.stage},shift:on?spec.shift:cfg.redlineRpm,redline:cfg.redlineRpm,max:cfg.maxRpm,blink,
+  cue:{from:on?spec.start:OFF,yellow:on?spec.yellow:OFF,red:on?spec.red:OFF,at:on?spec.shift:OFF*2,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg'].includes(style(cfg,d))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',
   eco:ecoOf(state),music:musicOf(state),cover:((state.aux||{}).music||{}).cover||null,opts:{style:style(cfg,d)||'standard',palette:'colour',gear:true,rpm:true,bar:true,lights:true,gt3:true,dim:true,lightStyle:'gt3',clearLabels:false}};
 }
 function paint(target,state,k,ox,oy,now,d){const {DRAW}=kit();DRAW.drawLayer(DRAW.scaled(target,k,ox||0,oy||0),frame(state,now,d));}

@@ -42,7 +42,7 @@ assert(Buffer.from(bright.d).slice(155*hud.W*4).equals(Buffer.from(dim.d).slice(
 
 assert(Math.abs((hud.layout.barBottom-hud.layout.barTop)-36*0.9)<1e-9);
 assert(Math.abs(hud.typography.rpm-54*1.1)<1e-9);
-const ringCfg=settings({hudAlertStyle:'circle'}),ringBase=Object.assign({},base,{config:ringCfg});
+const ringCfg=settings({hudAlertStyle:'circle'}),ringBase=Object.assign({},base,{config:ringCfg,gear:'M3'});
 const Canvas=require(path.join(dir,'kit/canvas')).Canvas,geom=hud.gearLayout(new Canvas(800,240),'M1',ringCfg);
 assert(geom.cx+geom.diameter/2<geom.left);
 const font=require(path.join(dir,'kit/fonts')).get('bold',geom.size,'M1');
@@ -54,10 +54,11 @@ for(const gear of ['P','D','M1','S1','D10']) {
  assert(g.cx-g.diameter/2>=620);assert(g.right<=800);
  assert(Math.abs(g.cy-(hud.layoutFor(ringCfg).barTop+hud.layoutFor(ringCfg).barBottom)/2)<1e-9,'gear and warning are centered beside the top RPM gauge');
 }
-for(const [rpm,expected] of [[0,'green'],[ringCfg.shiftRpm*0.7,'green'],[ringCfg.shiftRpm*0.85,'yellow'],[ringCfg.shiftRpm,'red']]) {
+for(const [rpm,expected] of [[0,'green'],[ringCfg.shiftRpm*0.7,'green'],[ringCfg.shiftRpm*0.87,'yellow'],[ringCfg.shiftRpm,'red']]) {
  const a=hud.alertState(Object.assign({},ringBase,{rpm,shift:rpm>=ringCfg.shiftRpm}));assert.strictEqual(a.stage,expected);
 }
-const first=ringCfg.shiftRpm*(0.65+0.35/12);
+const first=3900;   // (1.6.43) from the acceleration goal's green start
+assert(!hud.alertState(Object.assign({},ringBase,{rpm:4500,shift:false,gear:'D4'})).visible,'only in S and M');
 assert(!hud.alertState(Object.assign({},ringBase,{rpm:first-0.01,shift:false})).visible);
 assert(hud.alertState(Object.assign({},ringBase,{rpm:first+0.01,shift:false})).visible);
 const g=hud.gearLayout(new(require(path.join(dir,'kit/canvas')).Canvas)(800,240),'M1',ringCfg);

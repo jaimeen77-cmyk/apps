@@ -110,7 +110,6 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
         else if (ctx.settings.get('appEnabled') !== true && background) { background.stop(); background = null; }
     }
     ctx.settings.onChange((key) => {
-        if (key === 'engineProfile') ctx.settings.set('shiftRpm', 0);
         if (key === 'appEnabled') syncWorker();
         queue.request();
     });

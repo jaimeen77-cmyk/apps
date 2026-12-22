@@ -1,7 +1,7 @@
 'use strict';
 // This module never talks to the vehicle or renderer; its inputs must be live.
 const displayConfig=require('./display-config');
-const {shiftSpec}=require('./shift-alert');
+const {shiftSpec,GOALS}=require('./shift-alert');
 const PROFILES = {
     petrol: { label: 'Petrol', shiftRpm: 5500, redlineRpm: 6000, maxRpm: 7000,
         torqueScale: 500, powerScale: 300,
@@ -18,7 +18,7 @@ const PROFILES = {
 };
 // Zero RPM settings mean the selected profile's defaults, rather than engine-off.
 const FRAME_RATE = 15;   // (1.5.94, the user: the CPU; probe-7: the frame's checks 18-24 % of a core whatever the layout) 15 a second (was 20); 30 while the rpm moves, 5 with nothing shown
-const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 60, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, comfortShiftRpm: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, soundTpms: 'off', soundTpmsId: 16, soundIce: 'off', soundIceId: 16, soundRest: 'off', soundRestId: 16, soundBattery: 'off', soundBatteryId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
+const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 60, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, shiftGoal: 'accel', shiftCap: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, soundTpms: 'off', soundTpmsId: 16, soundIce: 'off', soundIceId: 16, soundRest: 'off', soundRestId: 16, soundBattery: 'off', soundBatteryId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
 Object.assign(DEFAULTS,{hudTrafficMode:'off'});
 Object.assign(DEFAULTS, { sportClusterOutput: 'redline', sportHudOutput: 'stock', allClusterOutput: 'stock', allHudOutput: 'stock',
     clusterOffsetX: 0, clusterOffsetY: 0, clusterWidthScale: 80, clusterHeightScale: 80,
@@ -87,16 +87,15 @@ function full(raw) {
             ? raw.engineProfile : 'unknown';
     }
     const profile = PROFILES[out.engineProfile] || PROFILES.petrol;
-    ['shiftRpm'].forEach((key) => {
-        const value = raw[key], range = profile.ranges[key];
-        out[key] = typeof value === 'number' && isFinite(value) && value >= range[0] && value <= range[1] ? value : profile[key];
-    });
-    // Comfort / Eco shift alert RPM (kept outside app.json): 0 = automatic, 90 % of the shift alert RPM.
-    out.comfortShiftRpm = [2000, 2250, 2500, 2750, 3000, 3250, 3500, 4000, 4500, 5000].indexOf(raw.comfortShiftRpm) >= 0 ? raw.comfortShiftRpm : 0;
+    // (1.6.43) the shift alert's choice (shift-alert.js); shiftRpm is what follows from it, no longer chosen (kept in app.json
+    // so the Store settings templates stay valid); shiftCap: the cold engine's limit (warm-hud.js)
+    out.shiftGoal = GOALS.indexOf(raw.shiftGoal) >= 0 ? raw.shiftGoal : 'accel';
+    out.shiftCap = typeof raw.shiftCap === 'number' && raw.shiftCap > 0 ? raw.shiftCap : 0;
+    out.shiftRpm = shiftSpec(out).shift;
     // Cluster yields while route guidance (Waze included) shows on the HUD (kept outside app.json): off / on ('phone';
     // the earlier third choice 'any' reads as on).
     out.roadLog = raw.roadLog === 'on' ? 'on' : 'off';
-    ['roadLogMissAt', 'logClearAt', 'gifPageUntil'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
+    ['roadLogMissAt', 'logClearAt', 'gifPageUntil', 'setupPageUntil', 'reportPageUntil'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.37) the gong test: when Play / List was pressed, and the gong's number (0-255)
     ['gongTestAt', 'gongListAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.40) the greetings' sounds: on / off (off by default) and the car's gong type value (16 SAMPLE_GONG by default)
@@ -204,7 +203,7 @@ class Policy {
         else if (cfg.displayMode === 'sport' && (this.activeSince === null || now - this.activeSince < 1000)) reason = 'stabilizing';
         const show = reason === 'sport' || reason === 'all_modes';
         return { show: show, reason: reason, mode: this.mode, rpm: this.shownRpm(now), engineStopped: this.rpm !== null && this.rpm < 100,
-            shift: show && this.rpm >= shiftSpec(cfg, this.mode).shift, config: cfg };
+            shift: show && this.rpm >= shiftSpec(cfg).shift && cfg.shiftGoal !== 'off', config: cfg };
     }
 }
 // The settings a display draws with in a drive mode (1.3.84): its group's own screen over the common one, when the

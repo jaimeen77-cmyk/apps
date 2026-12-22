@@ -9,6 +9,8 @@ const C={track:'#1b212b',dim:'#8d97a4',soft:'#c8d2df',text:'#f4f7fb',accent:'#ff
 const want=(f,p)=>!f.only||f.only===p;
 const rpmText=d=>isNum(d.rpm)?String(Math.round(d.rpm/10)*10):'----';
 // Fraction of the way from the first light to the shift point, and whether the alert flashes now.
+// (1.6.43) a filled gauge's colour at v rpm: its own, yellow then red towards the change point, red in the red zone
+const tier=(f,v,low,mid,high)=>v>=f.redline||v>=f.cue.red?high:v>=f.cue.yellow?mid:low;
 function cue(f){const c=f.cue,r=isNum(f.d.rpm)?f.d.rpm:0;return {p:clamp((r-c.from)/Math.max(1,c.at-c.from),0,1),flash:c.shift||c.limiter,on:f.blink!==false};}
 function pill(cv,x,y,w,h,col){cv.fillRect(x+h/2,y,w-h,h,col);cv.circle(x+h/2,y+h/2,h/2,col);cv.circle(x+w-h/2,y+h/2,h/2,col);}
 function ring(cv,cx,cy,r,w,col){cv.arc(cx,cy,r-w/2,r+w/2,0,360,col);}
@@ -39,7 +41,7 @@ function drawShift(cv,f,h){
 }
 function drawLogger(cv,f,h){
  const d=f.d,max=f.max;
- if(want(f,'gauge')){const r=isNum(d.rpm)?d.rpm:0;for(let i=0;i<40;i++){const v=i/40*max,col=v>=f.redline?h.P.high:v>=f.cue.from?h.P.mid:h.P.low;cv.fillRect(60+i*24.2,60,20,70,v<r?(f.cue.shift&&!f.blink?C.off:col):v>=f.redline?C.redDim:C.off);}
+ if(want(f,'gauge')){const r=isNum(d.rpm)?d.rpm:0;for(let i=0;i<40;i++){const v=i/40*max,col=tier(f,v,h.P.low,h.P.mid,h.P.high);cv.fillRect(60+i*24.2,60,20,70,v<r?(f.cue.shift&&!f.blink?C.off:col):v>=f.redline?C.redDim:C.off);}
   for(let k=0;k*1000<=max;k++)cv.text(String(k),60+968*k*1000/max,166,26,C.dim,{align:k===0?'left':k*1000===max?'right':'center',font:'bold'});}
  if(want(f,'gear')){cv.polyline([[60,190],[310,190],[310,440],[60,440],[60,190]],4,C.accent);cv.text('GEAR',80,225,26,C.accent,{font:'bold'});cv.text(h.gearText(d),185,390,210,C.text,{align:'center',font:h.gearFont(f.opts)});}
  if(want(f,'mode')&&f.mode)cv.text(f.mode,292,225,30,C.accent,{align:'right',font:'bold'});
@@ -73,7 +75,7 @@ function drawRings(cv,f,h){
   cv.text(isNum(g.total)?g.total.toFixed(2)+' G':'-- G',cx,455,34,'#ffd522',{align:'center',font:'bold'});}
  if(want(f,'gauge')){const cx=800,cy=240,A=v=>-135+270*clamp(v,0,max)/max,r=isNum(d.rpm)?d.rpm:0;
   cv.arc(cx,cy,144,176,-135,135,C.track);cv.arc(cx,cy,144,176,A(f.redline),135,C.redDim);
-  if(r>0)cv.arc(cx,cy,144,176,-135,A(r),f.cue.shift?(f.blink?h.P.flash:C.track):r>=f.cue.from?h.P.mid:C.accent);}
+  if(r>0)cv.arc(cx,cy,144,176,-135,A(r),f.cue.shift?(f.blink?h.P.flash:C.track):tier(f,r,C.accent,h.P.mid,h.P.high));}
  if(want(f,'gear'))cv.text(h.gearText(d),800,290,150,C.text,{align:'center',font:h.gearFont(f.opts)});
  if(want(f,'mode')&&f.mode)cv.text(f.mode,868,175,40,C.accent,{font:'bold'});
  if(want(f,'rpm'))cv.text(rpmText(d),800,440,40,'#9aa6b6',{align:'center',font:'bold',spacing:4});
@@ -83,7 +85,7 @@ function drawRings(cv,f,h){
 function drawRibbon(cv,f,h){
  const d=f.d,dm=drive(f.drive),B=t=>{const u=1-t;return [u*u*u*60+3*u*u*t*330+3*u*t*t*520+t*t*t*1028,u*u*u*410+3*u*u*t*410+3*u*t*t*140+t*t*t*90];};
  if(want(f,'gauge')){const pts=[];for(let i=0;i<=64;i++)pts.push(B(i/64));cv.polyline(pts,40,C.track);
-  const p=isNum(d.rpm)?clamp(d.rpm/f.max,0,1):0,n=Math.round(p*64);if(n>0)cv.polyline(pts.slice(0,n+1),40,f.cue.shift?(f.blink?h.P.flash:C.track):dm.col);}
+  const p=isNum(d.rpm)?clamp(d.rpm/f.max,0,1):0,n=Math.round(p*64);if(n>0)cv.polyline(pts.slice(0,n+1),40,f.cue.shift?(f.blink?h.P.flash:C.track):tier(f,d.rpm,dm.col,h.P.mid,h.P.high));}
  // (1.4.14, the user: least room round them, larger letters)
  if(want(f,'gear'))cv.text(h.gearText(d),70,240,236,C.text,{font:h.gearFont(f.opts)});
  if(want(f,'mode')&&(dm.name||f.mode))cv.text(dm.name||f.mode,76,304,48,dm.col,{font:'bold',spacing:4});
@@ -340,7 +342,7 @@ function drawSportHud(cv,f,h){
  // (1.4.14, the user: the letters far too small, the look may change) every figure and word much larger, spaced to fit
  const d=f.d,max=f.max,cx=544,rpm=isNum(d.rpm)?clamp(d.rpm,0,max):0,q=cue(f),ko=language()==='ko';
  const W=[236,236,236],Y=[255,214,0],R=[255,40,30],X=v=>SH.x0+(SH.x1-SH.x0)*clamp(v,0,max)/max;
- const zone=v=>v>=f.redline?R:v>=f.cue.from?Y:W;
+ const zone=v=>tier(f,v,W,Y,R);
  if(want(f,'gauge')){
   const n=SH.seg,step=max/n,gap=4,top=SH.y-SH.hgt;
   for(let i=0;i<n;i++){const v0=i*step,v1=(i+1)*step,x0=X(v0)+gap/2,x1=X(v1)-gap/2,on=rpm>v0+step*0.5||(rpm>v0&&i===0&&rpm>50),c=zone(v0+step/2);
@@ -449,7 +451,7 @@ function drawCar(cv,f,h){
  if(want(f,'gauge')){
   // slim segmented rpm bar: the drive mode's colour in Sport (white otherwise), then the count-in colours, flashing at the shift point
   const n=40,pitch=CAR.w/n,r=isNum(d.rpm)?clamp(d.rpm,0,max):0,lo=dm.sport?main:'#e8edf3';
-  for(let i=0;i<n;i++){const v=(i+0.5)/n*max,on=v<=r,col=v>=f.redline?h.P.high:v>=f.cue.from?h.P.mid:lo,fl=on&&q.flash;
+  for(let i=0;i<n;i++){const v=(i+0.5)/n*max,on=v<=r,col=tier(f,v,lo,h.P.mid,h.P.high),fl=on&&q.flash;
    cv.fillRect(CAR.x+i*pitch+1,346,pitch-3,14,fl?(q.on?h.P.flash:C.off):on?col:v>=f.redline?C.redDim:C.off);}
  }
  if(want(f,'gear')){cv.text(language()==='ko'?'기어':'GEAR',128,92,32,dm.sport?main:C.dim,{align:'center',font:'bold',literal:true});cv.text(h.gearText(d),128,246,150,C.text,{align:'center',font:h.gearFont(f.opts)});}

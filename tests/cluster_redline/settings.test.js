@@ -15,7 +15,7 @@ for (const profile of Object.keys(PROFILES)) {
 const p = new Policy();
 p.modeSample(4, 1000); p.rpmSample(2500, 1000);
 assert.strictEqual(p.evaluate(1000, true).show, false);
-const all = { displayMode: 'all', shiftRpm: 2000 };
+const all = { displayMode: 'all', shiftGoal: 'eco' };
 assert.strictEqual(p.evaluate(1000, true, all).show, true);
 assert.strictEqual(p.evaluate(1000, true, all).shift, true);
 assert.strictEqual(p.evaluate(1000, true, { displayMode: 'all', appEnabled: false }).show, false);
