@@ -102,8 +102,10 @@ function ecoOf(state){const e=(state.aux||{}).eco;return e?{pedal:isNum(e.pedal)
 function musicOf(state,d){const m=(state.aux||{}).music;if(!m)return null;const full=d!=='cluster'&&((state.config||{}).musicLook==='full'||!!m.lyrics&&m.lyrics.style==='full');return {tint:full||d==='cluster'?null:require('./music-draw').tint(m.cover,(state.config||{}).musicTint||'off'),look:full?'full':null,title:String(m.title||''),artist:String(m.artist||''),source:String(m.source||''),playing:!!m.playing,seq:m.cover&&isNum(m.cover.seq)?m.cover.seq:0,time:!full&&m.time&&isNum(m.time.dur)&&m.time.dur>0&&isNum(m.time.pos)?(m.lyrics?{pos:Math.floor(m.time.pos/m.time.dur*200)*m.time.dur/200,dur:m.time.dur}:{pos:Math.floor(m.time.pos/1000)*1000,dur:m.time.dur}):null,lyrics:!full&&m.lyrics||null};}   // (1.6.45: with lyrics the bar only, in 200 steps: drawn again with a new line, not each second)   // (1.5.55: the song time to the second, so the line moves once a second)
 // (1.6.44) Route & standstill: the page the worker chose (guide-face.js), else a sample (the settings' pictures)
 // Its arrow looks as the HUD's Direction part is set to (style and colours).
+// (1.6.51) how far the arrow's colour has gone to red (nav-draw.js)
+function heatFor(text){const d=require('./nav-glow').metres(text);return d?require('./nav-draw').heatAt(d.m):0;}
 function guideOf(state){const g=(state.aux||{}).guide||require('./guide-face').sample('guide'),c=state.config||{};
- return g.nav?Object.assign({},g,{nav:Object.assign({},g.nav,{arrowStyle:c.navArrowStyle||'icon',color:c.navColor||'blue',textColor:c.navTextColor||'white'})}):g;}
+ return g.nav?Object.assign({},g,{nav:Object.assign({},g.nav,{arrowStyle:c.navArrowStyle||'icon',color:c.navColor||'blue',textColor:c.navTextColor||'white',heat:c.navNear==='off'?0:heatFor(g.nav.num+' '+g.nav.unit)})}):g;}
 function frame(state,now,d){
  const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.gear),on=spec.active||!!state.shift,OFF=1e9,g=gearOf(state.gear);
  const limiter=rpm!==null&&rpm>=cfg.maxRpm-50,flash=!!state.shift||limiter,blink=flash?state.flash!==false:true;

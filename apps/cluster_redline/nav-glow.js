@@ -114,10 +114,11 @@ function metres(text) {
 }
 const FAR = 600;   // the steps start to light inside 600 m
 /** The ten distance steps at x (a 9-unit column, y 22..100), lit from the bottom as the turn comes within FAR. */
-function steps(cv, d, col, x) {
+/** cols (1.6.51): a colour for each step. */
+function steps(cv, d, col, x, cols) {
     if (typeof d === 'string' || d == null) d = metres(d);
     const lit = d ? Math.max(1, Math.min(10, Math.round(10 * (1 - Math.min(1, d.m / FAR))))) : 0;
-    for (let i = 0; i < 10; i++) cv.roundRect(x, 93 - i * 9, 9, 7, 1.5, i < lit ? col.concat([255]) : [70, 76, 86, 200]);
+    for (let i = 0; i < 10; i++) cv.roundRect(x, 93 - i * 9, 9, 7, 1.5, i < lit ? (cols ? cols[i] : col).concat([255]) : [70, 76, 86, 200]);
 }
 // cv seen through an offset and a scale (strokes, fills, arcs, circles, text, rectangles)
 function view(cv, ox, oy, k) {
@@ -133,7 +134,7 @@ function view(cv, ox, oy, k) {
 function paint(cv, state, colour, ink) {
     const [name, flip] = shapeOf(state); if (!name) return false;
     const col = rgb(colour), d = metres(state.distanceText), on = state.steps !== false;
-    if (on) steps(cv, d, col, 2);
+    if (on) steps(cv, d, col, 2, require('./nav-draw').stepColors(state));
     const v = on ? view(cv, 14, 0, (W - 14) / W) : view(cv, 0, 0, 1);
     shapeIn(v, state, name, flip, col, ink);
     // the highway label ("Highway exit") as the other styles; the distance below it, or at 67 alone
