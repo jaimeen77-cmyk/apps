@@ -61,5 +61,6 @@ page.openLayout();assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmG
 page.activate(page.keys().indexOf('design'));page.choose(1);page.back();assert.strictEqual(values.hudDesign,'own');assert.strictEqual(values.hudAlertStyle,'circle');
 page.selectTab(2);page.activate(page.keys().indexOf('design'));assert.strictEqual(page.open,'rlDesign','the cluster offers the Redline layouts too');draw();page.choose(2+RL.stylesFor('cluster').indexOf('ramp'));page.back();assert.strictEqual(values.clusterDesign,'rl-ramp');assert.strictEqual(values.hudDesign,'own','HUD and cluster designs are separate');
 page.activate(page.keys().indexOf('design'));page.choose(0);page.back();assert.strictEqual(values.clusterDesign,'own');assert.strictEqual(values.clusterAlertStyle,'bar');
-if(getLanguage()==='ko')assert.deepStrictEqual(english,[],'untranslated labels');
+const song=require(root+'/music-draw').sample().title;   // the sample song's own title (on two lines) is no label
+if(getLanguage()==='ko')assert.deepStrictEqual(english.filter(v=>!song.includes(v)),[],'untranslated labels');
 console.log('PASS: nine Redline app layouts (HUD, and cluster picker) drawn 1:1 at HUD size with live rpm/gear/shift, aux readouts, navigation alongside, Position / size, settings picker');

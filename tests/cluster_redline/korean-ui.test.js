@@ -17,6 +17,7 @@ for(let tab=0;tab<4;tab++){
   page.back();
  }
 }
-assert.deepStrictEqual(Array.from(missing),[],'untranslated UI labels');
+const song=require(root+'/music-draw').sample().title;   // the sample song's own title (on two lines) is no label
+assert.deepStrictEqual(Array.from(missing).filter(v=>!song.includes(v)),[],'untranslated UI labels');
 assert.strictEqual(t('CLUSTER display setting'),'계기판 표시 설정');assert.strictEqual(t('NAV display setting'),'길안내 표시 설정');assert.strictEqual(t('Stock'),'순정');
 console.log('PASS: '+screens+' Korean settings renders, all reachable layout parts/metric pickers/designs/options, translated display tabs and buttons; physical units and required app IDs preserved');

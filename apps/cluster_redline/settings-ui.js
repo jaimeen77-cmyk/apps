@@ -82,7 +82,7 @@ function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
 const SUB_BACK=['auxMode','auxSelect','design','rlDesign','myPic','myPicQr','gong','greetSounds','layout','layoutPresets','position','arTurn','favView'];
 const MUSIC_LOOKS=[['full','Whole cover'],['title','Cover|+ title'],['cover','Small cover|+ two lines'],['big','One line|+ title'],['lines','Three lines'],['only','Lyrics only,|very big']],
- CLUSTER_MUSIC_LOOKS=[['fill','Whole cover'],['side','Whole cover|+ lyrics beside'],['cover','Small cover|+ three lines'],['words','Lyrics only,|very big']],
+ CLUSTER_MUSIC_LOOKS=[['fill','Whole cover'],['cover','Small cover|+ three lines'],['words','Lyrics only,|very big']],
  NO_LYRICS=[['title','Cover|+ title'],['full','Whole cover'],['name','Title only']],CLUSTER_NO_LYRICS=[['fill','Whole cover'],['cover','Small cover|+ title'],['name','Title only']];
 const ACTION_SCREENS=['lyrics','lyricsMore','lyricsNone','rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch','setupOut','setupIn','report'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
@@ -730,8 +730,7 @@ class SettingsPage{
     cv.text(tr(JAM[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    // (1.6.17) the cluster's Music layout: the album cover filling the display (cover-fill.js), a sample cover
    if(d==='cluster'&&st==='music'){this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);const ph=bh-24,pw=Math.round(ph*1088/480);
-    cached(cv,'fill|'+d+'|sample',x+8,y+4,pw,ph,(c,px,py)=>{const f=require('./cover-fill').draw(require('./music-draw').sample(),pw,ph),rgb=Buffer.alloc(pw*ph*3);for(let j=0,o=0;j<f.d.length;j+=4,o+=3){rgb[o]=f.d[j];rgb[o+1]=f.d[j+1];rgb[o+2]=f.d[j+2];}
-     require('./music-draw').cover(c,{seq:'fill',w:pw,h:ph,rgb},px,py,pw,ph);});
+    cached(cv,'fill|'+d+'|sample',x+8,y+4,pw,ph,(c,px,py)=>require('./cover-fill').sketch(c,'fill',null,px,py,pw,ph));
     cv.text(tr(RL.NAMES[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    const k=Math.min(200/RL.IW,(bh-24)/RL.heightOf(st));
    this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
@@ -1154,13 +1153,13 @@ class SettingsPage{
   cv.text(tr(none?'When a song has no lyrics':cl?'Music on the cluster: choose the look':'Music HUD: choose the look'),100,126,28,'#ef4050',{literal:true});
   LIST.forEach((o,i)=>{const x=84+(i%3)*488,y=144+Math.floor(i/3)*148,on=cfg[field]===o[0],words=i>=first,k=0.74;
    this.button(cv,local,'',x,y,476,140,()=>{this.settings.set(field,o[0]);if(!none&&!this.bcEdit&&this.bcFollow&&this.bcFollow.setLook)this.bcFollow.setLook(this.display(),o[0]);this.changed();},on,'look-'+o[0]);
-   if(cl)cached(cv,'musiclookc|'+(none?'none|':'')+o[0]+'|'+lang,x+10,y+8,281,124,(c,px,py)=>{const F=require('./cover-fill'),ly=words0(o[0],words),m=Object.assign({},MD.sample(),{clusterLyrics:ly}),lk=ly&&(ly.look||o[0]),f=ly?F.base(m,lk,false,281,124):F.draw(m,281,124);if(ly)F.words(f,m,lk,[],281,124);const rgb=Buffer.alloc(281*124*3);for(let n=0,k0=0;n<f.d.length;n+=4,k0+=3){rgb[k0]=f.d[n];rgb[k0+1]=f.d[n+1];rgb[k0+2]=f.d[n+2];}MD.cover(c,{seq:'look'+(none?'none':'')+o[0],w:281,h:124,rgb},px,py,281,124);});
+   if(cl)cached(cv,'musiclookc|'+(none?'none|':'')+o[0]+'|'+lang,x+10,y+8,281,124,(c,px,py)=>{const ly=words0(o[0],words);require('./cover-fill').sketch(c,ly?ly.look||o[0]:'fill',ly,px,py,281,124);});
    else cached(cv,'musiclook|'+(none?'none|':'')+o[0]+'|'+lang,x+10,y+12,284,116,(c,px,py)=>{c.fillRect(px,py,284,116,'#000000');RL.paint(c,{config:Object.assign({},base,{musicLook:none?'cover':o[0]}),rpm:900,gear:'D3',mode:'COMFORT',aux:{music:Object.assign({},MD.sample(),words0(o[0],words)?{lyrics:words0(o[0],words)}:{})}},k,px-12,py-5,0,'hud');});
    tr(o[1]).split('|').forEach((t0,j)=>cv.text(t0,x+306,y+44+j*28,20,'#ffffff',{literal:true}));if(!none)cv.text(tr(words?'Lyrics':'No lyrics'),x+306,y+118,17,words?'#5ee08f':on?'#e6c4c8':'#91a1b6',{literal:true});});
-  if(none){[tr('Shown for songs without lyrics, and until the lyrics are here.')].forEach(x=>cv.text(x,100,340,22,'#a8b6c8',{literal:true}));this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);return;}
+  if(none){[tr('Shown for songs without lyrics, until the lyrics are here, and for the first 5 seconds of every song.')].forEach(x=>cv.text(x,100,340,22,'#a8b6c8',{literal:true}));this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);return;}
   const wide=LIST.findIndex(o=>o[0]===cfg[field])<first;
   this.button(cv,local,tr('Timing and fetching'),84,448,wide?420:350,64,()=>{this.open='lyricsMore';this.choice=0;this.changed();},false,'look-more');
-  if(cl)this.button(cv,local,tr('Auxiliary information'),572,292,476,140,()=>{this.open='auxMode';this.choice=this.auxChoice();this.changed();},false,'look-aux');
+  if(cl)this.button(cv,local,tr('Auxiliary information'),84,292,476,140,()=>{this.open='auxMode';this.choice=this.auxChoice();this.changed();},false,'look-aux');
   const words=LIST.findIndex(o=>o[0]===cfg[field])>=first;
   if(words){const L=cl?CLUSTER_NO_LYRICS:NO_LYRICS,nk=cl?'clusterMusicNone':'musicNone',n=L.find(o=>o[0]===cfg[nk])||L[0];
    this.button(cv,local,tr('Song without lyrics')+': '+tr(n[1]).split('|').join(' '),446,448,440,64,()=>{this.open='lyricsNone';this.choice=Math.max(0,L.indexOf(n));this.changed();},false,'look-none');

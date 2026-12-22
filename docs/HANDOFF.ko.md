@@ -395,3 +395,4 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 차에서 확인할 것: 설정 화면의 인터넷 상태(연결됨 / 앱은 아직 / 안 됨), Node 8의 인증서 확인, 싱크가 얼마나 어긋나는지, `mguInternet`이 붙은 뒤에도 앱의 다른 기능이 그대로인지.
 - 1.6.46: 계기판 음악 레이아웃에도 가사(`clusterMusicLook`, cover-fill.js의 base·words·readoutRow, draw.js `drawWords`). 그림·가사·부가정보를 겹으로 두고 바뀐 겹만 다시 그립니다. 차에서 확인할 것: 앱 꺼짐과 메모리.
 - 사용자 확인(1.6.46): 가사가 차에서 잘 됨. BC 모드에서만 안 됨 → 1.6.47에서 음악 화면(`look`)을 BC 페이지와 주행 모드 화면에 함께 저장.
+- 1.6.48: 설정 화면의 미리보기(`cached` 레이어)에는 픽셀 그림(`Recorder.image`, `MD.cover`)을 넣으면 차에서 비어 보입니다. 도형과 글자로만 그립니다(`cover-fill.js` `sketch`). 확인은 Canvas가 아니라 `Recorder` + `play()`로 합니다.

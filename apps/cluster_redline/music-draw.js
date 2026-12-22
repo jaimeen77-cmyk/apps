@@ -19,6 +19,7 @@ function rgbaOf(img, w, h) {
 function cover(r, img, x, y, w, h) {
     if (!img || !img.rgb || !img.w || !img.h) return false;
     x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h); if (w < 2 || h < 2) return false;
+    if (img.seq === -1 && !r.d && typeof r.circle === 'function') { sampleArt(r, x, y, w, h); return true; }
     const px = rgbaOf(img, w, h);
     if (r.d && isNum(r.w) && isNum(r.h)) {
         const dd = r.d, dw = r.w, x0 = Math.max(0, x), x1 = Math.min(r.w, x + w), y0 = Math.max(0, y), y1 = Math.min(r.h, y + h);
@@ -62,6 +63,10 @@ function timeNow(t, playing, now) {
     return { pos: Math.min(t.dur, t.pos + run), dur: t.dur };
 }
 /** A sample for the Position / size preview: a song and a gradient square for its cover. */
+// (1.6.48, the user's photo: the pictures to choose from empty in the car) the sample cover as shapes: the settings screen's
+// pictures are kept layers, and the car's renderer draws no pixel image inside a layer
+function sampleBack(cv, x, y, w, h, dim) { const n = 16; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, y0 = Math.round(y + h * i / n), y1 = Math.round(y + h * (i + 1) / n); cv.fillRect(x, y0, w, y1 - y0, [Math.round((40 - 30 * t) * dim), Math.round((90 - 70 * t) * dim), Math.round((160 - 110 * t) * dim), 255]); } }
+function sampleArt(cv, x, y, w, h, dim) { const d = dim || 1; sampleBack(cv, x, y, w, h, d); cv.circle(x + w / 2, y + h / 2, Math.min(w, h) * 0.275, [Math.round(85 * d), Math.round(115 * d), Math.round(165 * d), 255]); }
 function sample() {
     const n = 48, rgb = Buffer.alloc(n * n * 3);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 3, t = y / n, d = Math.hypot(x - n / 2, y - n / 2) / (n / 2);
@@ -85,4 +90,4 @@ function drawLine(v, w, h) {
 }
 /** What the line shows, for its picture's key. */
 function key(v) { return JSON.stringify([v.title, v.artist, v.playing, v.cover ? v.cover.seq : null]); }
-module.exports = { clock, timeNow, wrap, cover, fit, sample, rgbaOf, drawLine, key };
+module.exports = { sampleBack, sampleArt, clock, timeNow, wrap, cover, fit, sample, rgbaOf, drawLine, key };
