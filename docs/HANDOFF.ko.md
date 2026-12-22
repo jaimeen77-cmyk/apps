@@ -379,3 +379,11 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 방법 후보: 헤드유닛 SOME/IP에 MSA 설정의 setter나 메서드가 있으면 그것을 씁니다. BDC / DME에 UDS로 버튼을 흉내 내는 방식은 권하지 않았습니다.
 - 값 확인 안: 도우미 explore.js가 프로브 동안 차 전체 목록에서 오토 스타트-스톱(인터페이스나 멤버 이름에 start-stop, 대소문자를 가려 MSA)을 가장 먼저 찾아 읽기만 구독하고, probe.txt에 필드의 getter / setter / notifier 번호, 메서드(파라미터), 값이 바뀐 순서를 적는 것(브레이크·와이퍼 기록과 같은 방식). 차에서는 시동 켠 채 D에서 브레이크를 밟고 MSA 버튼을 10초 간격으로 다섯 번, 저절로 멈춤 한 번.
 - 2026-12-18에 HUD Redline 1.6.11 / 도우미 0.14.14로 만들었다가 사용자 요청으로 되돌렸습니다(커밋 596c58b에 남아 있음). 다시 하려면 사용자에게 먼저 묻습니다.
+
+## 10. 1.6.44 계기판 '길안내·출발 안내' (rl-guide)
+
+- 사용자: "계기판에 이거 주행중 길안내 정차시 출발안내", "화살표 모양은 hud 길안내랑 싱크 맞춰줘".
+- `guide-face.js`: 어느 화면(guide / log / stop / go)인지 정하고 네 자리(그림, 큰 글자, 앞차, 아래 줄)를 그립니다. 화살표는 `nav-draw.js` `turnPicture`(HUD Direction과 같은 코드, navArrowStyle·navColor).
+- worker.js는 `controller.aux.guide`로 넘깁니다. 설정의 보기 버튼은 `layoutPreview` 끝의 `!stop` 같은 표시입니다.
+- 차에서 확인할 것: 정차 때 속도 값이 끊겨도 정차 화면이 유지되는지, 계기판 레이아웃을 켰을 때 예전처럼 메모리로 앱이 죽지 않는지.
+- 다음(만들지 않음): HUD 음악 가사(LRCLIB). 사용자가 음악 진행 줄이 움직이는지, 무엇으로 듣는지 알려 주면 시작합니다.

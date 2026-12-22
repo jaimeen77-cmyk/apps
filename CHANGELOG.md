@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.44 (cluster layout: Route & standstill)
+
+- New cluster layout **Route & standstill** (off until chosen). Driving with guidance: the arrow, the distance and its bar, the road, the car ahead. Without: the last three upshifts with the highest rpm before each. Standing: the traffic light, the time, the gap. The light turns green or the car ahead leaves: GO with a green edge.
+  - The arrow is the HUD guidance's own picture, in its style (icon, drawn, glow) and colours.
+  - Position / size: picture, big text, car ahead, bottom line and M mark on their own, the same place on every page; four buttons show each page with sample values while parked.
+  - Not hidden by yield to navigation; no auxiliary values. The car's speed, the traffic light and the car ahead are read for it whatever the HUD shows.
+  - Not yet seen on a car. On a PC it costs a third of the Standard layout's drawing time, with about 2 MB more pictures.
+
 ## HUD Redline 1.6.43 · lead helper 0.14.27 (shift alert by goal, settings to a phone and back, problem report, start briefing)
 
 - Shift alert: Vehicle preset has one choice, **Fuel economy / Acceleration / Off**, in place of the two rpm numbers (numbers set before no longer count; Acceleration is the default). Only in the S and M gears: no alert in D, or when the car does not say S or M.

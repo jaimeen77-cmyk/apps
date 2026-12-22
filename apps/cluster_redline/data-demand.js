@@ -19,14 +19,16 @@ function demand(base,mode){
  const rpm=faces.some(d=>D.faceRpmNeeded(cfg,d))||aux.has('batteryVoltage')||aux.has('gearbox')||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden']);
  // (1.5.60) the AR navigation layout: the yaw rate (how far the car has turned), the speed, the guidance
  const arNav=faces.includes('hud')&&cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(arNav){aux.add('yaw');aux.add('steer');}
- const navAny=enabled&&(nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav),turns=enabled&&(nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav);
+ // (1.6.44) the cluster's Route & standstill (guide-face.js): the guidance whatever the HUD's navigation is set to, and our speed
+ const guide=faces.includes('cluster')&&cfg.clusterDesign==='rl-guide'&&!cfg.clusterRpmGaugeHidden;
+ const navAny=enabled&&(nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav||guide),turns=enabled&&(nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav||guide);
  const navPotential=enabled&&cfg.hudNavigationEnabled&&cfg.navDisplayMode!=='stock'&&D.NAV_PARTS.some(p=>p.key!=='Then'&&!cfg[p.prefix+'Hidden']);
  const modeNeeded=navPotential||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
  const add=(i,f)=>fields.add(i+(f?'.'+f:''));
  if(modeNeeded)add(F,'statusFESVehicleDynamicSwitchHMI');if(rpm)add(C,'statusEngineSpeed2');if(torque)add(F,'statusActualValueTorque2');
  // (1.4.45) the parking radar: the gear (R / P) and the speed, whatever the layouts show
  const pdc=enabled&&cfg.hudPdc==='on'&&!cfg.hudPdcHidden;
- if(arNav)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
+ if(arNav||guide)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.42, an ID 6.5 driver's road-alerts.log: speed null on every line, the vehicle alerts off) the lead-car headway
  // (its time gap and the moving-off alert's standing) reads our speed too: asked for whenever it is on, not only with
  // the vehicle alerts, the AR layout or the 0-100 screen
@@ -69,6 +71,6 @@ function demand(base,mode){
  // the door-open HUD warning: the door switches, whenever it is on (also standing still)
  const doorAlert=enabled&&cfg.hudDoorAlert!=='off';if(doorAlert)add('de.bmw.body.DoorsWindowsRoofMirrors','CentralLockingSystemAndPanelStatus');
  if(turns){add(G,'conclusiveDart');add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');add('de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent');}
- return {fields,aux,rpm,torque,gear,mode:modeNeeded,nav:navAny,turns,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
+ return {fields,aux,rpm,torque,gear,mode:modeNeeded,nav:navAny,turns,guide,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
 }
 module.exports={demand};

@@ -122,7 +122,8 @@ class Outputs {
             // the HUD's guidance, and the cluster's with Navigation focus (1.3.72), in the drive modes navigation shows in
             out.navigation = (name === 'hud' || local.clusterDesign === 'rl-navfocus') && navAllowed(local,this.policy.mode) ? navigation : null;
             // Navigation setting: the cluster gives way to route guidance (Waze over CarPlay / Android Auto, or any).
-            const yielded=name==='cluster'&&!pv&&cfg.clusterYieldGuidance!=='off'&&!!this.guidanceYield;
+            // (1.6.44) not with Route & standstill, which shows the guidance itself
+            const yielded=name==='cluster'&&!pv&&cfg.clusterYieldGuidance!=='off'&&local.clusterDesign!=='rl-guide'&&!!this.guidanceYield;
             // An open door: the cluster gives way so the car's own door-open warning is not covered (door-alert.js).
             const doorYield=name==='cluster'&&!pv&&!!this.doorYield;
             // the cruise control (ACC) shown on the cluster (1.3.97, the helper's FASuS): the car's own ACC display is not covered

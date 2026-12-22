@@ -4,18 +4,18 @@ const METRICS=['boost','torque','power','gforce','outside','oil','coolant','gear
 const GAUGE_ONLY=['clock'];
 // HUD designs: Cluster Redline's own face, or a Redline app layout (redline-hud.js).
 const RPM_FRAME_RATES=[15,20,25,30],RPM_STEPS=[10,30,45,60];
-const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-car','rl-mypic','rl-eco','rl-fuel','rl-music','rl-arnav'];
+const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-guide','rl-car','rl-mypic','rl-eco','rl-fuel','rl-music','rl-arnav'];
 // The HUD offers every layout but the cluster-only ones.
 // (1.5.26, the user) taken out (redline-hud REMOVED): a saved one falls back to 'own'
 const HUD_GONE=['rl-vfd','rl-vector','rl-luxury'],CLUSTER_GONE=HUD_GONE.concat(['rl-vu','rl-navfocus','rl-gg']);
-const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>!HUD_GONE.includes(d)&&d!=='rl-sportdial'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic');
+const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>!HUD_GONE.includes(d)&&d!=='rl-sportdial'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic'&&d!=='rl-guide');
 const LABELS={boost:'Boost',torque:'Torque',power:'Power*',gforce:'G-force',outside:'Outside temperature',oil:'Oil temperature',coolant:'Coolant temperature',gearbox:'Gearbox oil temperature',batteryCharge:'12 V battery charge',batteryVoltage:'Battery voltage',economy:'Average fuel economy',avgSpeed:'Average speed',tripTime:'Driving time',clock:'Clock'};
 const PARTS=['RpmGauge','Gear','Alert','AuxLeft','AuxRight','RpmValue','Mark','MarkTop','MarkBottom'];
 const PART_LABELS=['RPM gauge','Gear','RPM alert','Auxiliary left','Auxiliary right','RPM number','M mark','Upper M mark','Lower M mark'];
 const LEGACY_PARTS=['Aux'];
 // The Redline app layouts' elements (redline-hud.js), on the HUD and the cluster. Kept in the saved settings like hudDesign,
 // outside app.json, so the Store's settings templates stay valid.
-const RL_PARTS=['RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];
+const RL_PARTS=['RlPic','RlBig','RlAhead','RlBottom','RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];
 const NAV_PARTS=[{key:'Direction',label:'Direction',prefix:'hudNav',scale:'navUniformScale',w:240,h:112},{key:'Text',label:'Text',prefix:'hudText',scale:'hudTextScale',w:240,h:48},{key:'Lanes',label:'Lane guidance',prefix:'hudLanes',scale:'hudLanesScale',w:240,h:72},
  // (1.6.15, the user) the distance to the destination (nav-dest.js): off until switched on in Navigation display
  {key:'Dest',label:'Distance to destination',prefix:'hudDest',scale:'hudDestScale',w:160,h:40},
@@ -164,7 +164,7 @@ Object.assign(defaults,{navArrowStyle:'icon',navSteps:'on',hudDoorAlert:'on',nav
 function carMeterFaces(cfg){return ['cluster','hud'].filter(d=>cfg[d+'Design']==='rl-car'&&!cfg[d+'RlCarPicHidden']&&!cfg[d+'RpmGaugeHidden']);}
 function partsFor(display,cfg){
  // A Redline app layout: the RPM gauge part moves and sizes it whole, then each of its elements on its own.
- if(cfg[display+'Design']&&cfg[display+'Design']!=='own'){const RL=require('./redline-hud');const order=['RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];return [{key:'RpmGauge',label:'Whole layout',uniform:true}].concat(RL.elements(cfg,display).sort((x,y)=>order.indexOf(x.key)-order.indexOf(y.key)).map(e=>({key:e.key,label:RL.LABELS[e.key]})));}
+ if(cfg[display+'Design']&&cfg[display+'Design']!=='own'){const RL=require('./redline-hud');const order=['RlPic','RlBig','RlAhead','RlBottom','RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];return [{key:'RpmGauge',label:'Whole layout',uniform:true}].concat(RL.elements(cfg,display).sort((x,y)=>order.indexOf(x.key)-order.indexOf(y.key)).map(e=>({key:e.key,label:RL.LABELS[e.key]})));}
  const keys=display==='hud'?['RpmGauge','Gear'].concat(cfg.hudAlertStyle==='circle'?[]:['Alert'],['AuxLeft','AuxRight','RpmValue','Mark']):['RpmGauge','Gear','Alert','AuxLeft','AuxRight','RpmValue','MarkTop','MarkBottom'];
  return keys.map(key=>({key,label:display==='hud'&&key==='Gear'&&cfg.hudAlertStyle==='circle'?'Gear + circle alert':PART_LABELS[PARTS.indexOf(key)]}));
 }
@@ -244,7 +244,7 @@ out.calmTone=raw.calmTone==='warm'?'warm':'cool';out.hudLaneLines=raw.hudLaneLin
  {const v=alertSize(raw);if(v!==undefined)out.hudCarAlertSize=v;}
  // (1.4.1 fix) also the Position / size menu's preview (no part, '~on' / '~all'): 1.3.109-1.4.0 dropped it here, so
  // neither preview showed anything (a user's report, 2026-11-29)
- out.layoutPreview=typeof raw.layoutPreview==='string'&&/^(hud|cluster|nav):[A-Za-z]{0,20}@[0-9]{1,15}(~(on|all))?$/.test(raw.layoutPreview)&&!/:@[0-9]+$/.test(raw.layoutPreview)?raw.layoutPreview:'';
+ out.layoutPreview=typeof raw.layoutPreview==='string'&&/^(hud|cluster|nav):[A-Za-z]{0,20}@[0-9]{1,15}(~(on|all))?(!(guide|log|stop|go))?$/.test(raw.layoutPreview)&&!/:@[0-9]+$/.test(raw.layoutPreview)?raw.layoutPreview:'';
  return out;
 }
 function metricSlots(items){if(items.length<3)return items.map((id,i)=>({id,side:i,row:0,rows:1,index:i+1}));return items.map((id,i)=>({id,side:i<2?0:1,row:i%2,rows:i<2||items.length===4?2:1,index:i+1}));}
@@ -345,7 +345,7 @@ function navVisible(cfg,mode){const on=navAllowed(cfg,mode);return {direction:on
 // Settings layout editor: the part being adjusted, honoured for two minutes after the last edit.
 // (1.3.109) '~on' / '~all' after the time: the Position / size menu's preview of every screen set (on) or every screen
 // (all); the part may then be empty (the menu itself)
-function layoutPreview(cfg,now){const m=/^(hud|cluster|nav):([A-Za-z]*)@([0-9]+)(?:~(on|all))?$/.exec(cfg.layoutPreview||'');if(!m||!m[2]&&!m[4])return null;const at=Number(m[3]),t=typeof now==='number'?now:Date.now();return t>=at-5000&&t-at<=120000?{display:m[1]==='nav'?'hud':m[1],tab:m[1],part:m[2],mode:m[4]||null}:null;}
+function layoutPreview(cfg,now){const m=/^(hud|cluster|nav):([A-Za-z]*)@([0-9]+)(?:~(on|all))?(?:!(guide|log|stop|go))?$/.exec(cfg.layoutPreview||'');if(!m||!m[2]&&!m[4])return null;const at=Number(m[3]),t=typeof now==='number'?now:Date.now();return t>=at-5000&&t-at<=120000?Object.assign({display:m[1]==='nav'?'hud':m[1],tab:m[1],part:m[2],mode:m[4]||null},m[5]?{page:m[5]}:null):null;}   // (1.6.44) '!stop' last: the page of Route & standstill shown while it is placed
 /** (1.3.109) Whether a HUD feature is drawn as a preview: the part being moved, or the menu's preview of every screen
  *  set (on: when that feature is switched on) or every screen (all). */
 function previewShows(pv,on,match){return !!(pv&&(match(pv.part||'')||pv.display==='hud'&&(pv.mode==='all'||pv.mode==='on'&&on)));}
@@ -375,7 +375,7 @@ const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Dest:[-13,-25],Text:[8,-25],
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
-function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
+function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='cluster'&&cfg.clusterDesign==='rl-guide'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own')return a.items.slice(0,4);return metricSlots(a.items).filter(s=>!cfg[display+(s.side?'AuxRight':'AuxLeft')+'Hidden']).map(s=>s.id);}
 // (1.5.63, the user: "the AR navigation shows only with the M mark shown") AR navigation's arrow is its own part: the

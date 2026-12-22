@@ -117,7 +117,7 @@ function start(ctx) {
     // the HUD headway badge (lead-vehicle.js): made once the manifest's instances can be read, below
     let lead=null,position=null;const headwayOverlay=new HeadwayOverlay(hudClient),launchOverlay=new (require('./launch-overlay').LaunchOverlay)(hudClient),launchTimer=new (require('./launch-timer').LaunchTimer)(config.launchBest);let launchSpeedAt=null,launchBestCfg=config.launchBest;
     // the HUD lane lines (lane-lines.js, 1.3.77): from the root helper, only while on
-    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(hudClient),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,depLogged=null;
+    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(hudClient),guideFace=new (require('./guide-face').GuideFace)(),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,guideSeen={light:null,lead:null,going:false},depLogged=null;
     // (1.3.95) the nav-probe.log for a phone, through the root helper's page (its own connection, not the car ahead's)
     // (1.6.6) engine warm-up: its state (warm-hud.js WarmUp: the oil under the warm temperature), its badge
     const WARM=require('./warm-hud'),warmUp=new WARM.WarmUp(),warmOverlay=new WARM.WarmOverlay(hudClient);let warmNow=null;
@@ -522,7 +522,7 @@ function start(ctx) {
             }
             const navigationState=navigation.read(at,navigationAvailable);
             const commonManeuver=maneuvers.read(at,navigationAvailable);
-            const hudKey=config.appEnabled&&navAllowed(config,controller.policy.mode)&&commonManeuver.active&&commonManeuver.known?navigationRevision+':'+commonManeuver.provider:null;
+            const hudKey=config.appEnabled&&(navAllowed(config,controller.policy.mode)||collection.guide)&&commonManeuver.active&&commonManeuver.known?navigationRevision+':'+commonManeuver.provider:null;
             const laneKey=collection.lanes&&commonManeuver.provider==='CAR_PLAY'?hudKey:null;
             lanes.tick(at,laneKey);
             const turnKey=collection.turns?hudKey:null,routeKey=listProvider(commonManeuver.provider)?turnKey:null;
@@ -637,6 +637,13 @@ function start(ctx) {
             iceNow = live && config.appEnabled ? iceAlert.tick(config, auxNow && auxNow.outside, auxNow && auxNow.tyreTemp, engineOn, at) : null;
             restNow = live && config.appEnabled ? restAlert.tick(config, engineOn, at) : null;
             batteryNow = live && config.appEnabled ? batteryAlert.tick(config, auxNow && auxNow.batteryCharge, engineOn, at) : null;
+            // (1.6.44, the user) the cluster's Route & standstill (guide-face.js): the guidance, the shifts, and while standing the
+            // light and the car ahead (these two as the last frame read them); the settings' chosen page while it is placed
+            const guideOn = live && config.appEnabled && !!collection.guide;
+            { const pg = previewPresence.fresh() ? D.layoutPreview(config) : null, v = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null;
+              if (guideOn) { const face = guideFace.tick(at, { speed: v, gear: controller.gear, rpm: controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 1800 ? controller.policy.rpm : null, nav: controller.navigation, light: guideSeen.light, lead: guideSeen.lead, going: guideSeen.going, depart: config.hudHeadwayDepart !== 'off' });
+                  controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : face; }
+              else { if (guideFace.gear !== null || guideFace.speed !== null) guideFace.reset(); controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : null; } }
             const state = controller.tick(at, WARM.warmView(config, warmNow));
             fp('screens');
             // (1.5.69, the user) 30 frames a second only while a shown output draws the rpm: not for the AR layout's HUD alone (1.5.70: nor the Pedal / Fuel economy / Music layouts)
@@ -678,10 +685,10 @@ function start(ctx) {
             const headwayOn = live && config.appEnabled && config.hudHeadway !== 'off' && D.inChosenModes(config, controller.policy.mode);   // (1.5.29) the lane lines' drive modes
             // (1.5.22) only in the drive modes chosen for them (display-config lanesInMode)
             const lanesOn = live && config.appEnabled && D.lanesInMode(config, controller.policy.mode);
-            departureOn = headwayOn;   // the departure alert comes with the headway badge (no setting of its own)
-            if (lead) { lead.gapUnit = config.hudHeadwayGapUnit; lead.sync(headwayOn || lanesOn); }
+            departureOn = headwayOn || guideOn;   // the departure alert comes with the headway badge (no setting of its own)
+            if (lead) { lead.gapUnit = config.hudHeadwayGapUnit; lead.sync(headwayOn || lanesOn || guideOn); }
             if (position) position.sync(live && config.positionCheck === 'on');
-            const leadNow = lead && (headwayOn || lanesOn) ? lead.read(at) : null;
+            const leadNow = lead && (headwayOn || lanesOn || guideOn) ? lead.read(at) : null;
             const speedKmh = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null;
             // (1.5.41) the Fuel economy check's values into economy.log, once a second while it is on
             const going = departureOn ? departure.tick(at, speedKmh, controller.gear, leadNow ? leadNow.gap : lead ? lead.frontGap(at) : null, config.hudHeadwayDepart) : false;
@@ -825,7 +832,8 @@ function start(ctx) {
             // (1.4.8) the stock ACC's area outlined while it is placed (or in the menu's preview)
             accOverlay.tick(config, D.previewShows(pv, config.hudYieldAcc !== 'off', (p) => p === 'Acc'));
             fp('headway');
-            const lightOn = live && config.appEnabled && config.hudTrafficLight !== 'off';
+            guideSeen.lead = guideOn && leadNow ? leadShown : null; guideSeen.going = guideOn && going;
+            const lightHud = live && config.appEnabled && config.hudTrafficLight !== 'off', lightOn = lightHud || guideOn;   // (1.6.44) the cluster's Route & standstill reads it too
             laneLines.sync(lanesOn || lightOn);
             const sidesOn = lanesOn && config.hudLaneSides === 'on';
             const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
@@ -843,7 +851,8 @@ function start(ctx) {
             // (1.4.1) the traffic light: the camera's colour and the green light alert, else a listed light ahead (grey, its distance)
             fp('lanes');
             if (lightOn) { trafficLight.fromHelper(laneLines.helper.last, at); trafficLight.tick(at, speedKmh); } else if (trafficLight.shown || trafficLight.redSince !== null) trafficLight.reset();
-            {let lv = lightOn ? trafficLight.view(at) : null; const near = lightOn && (!lv || !lv.colour) ? trafficLights.tick(at, speedKmh) : null;
+            guideSeen.light = guideOn ? trafficLight.view(at) : null;
+            {let lv = lightHud ? trafficLight.view(at) : null; const near = lightHud && (!lv || !lv.colour) ? trafficLights.tick(at, speedKmh) : null;
              // (1.4.23) the left-turn arrow kept with a listed light's distance, and with the green light alert off
              if (near) lv = { colour: null, go: !!(lv && lv.go), left: !!(lv && lv.left), m: near.m }; if (lv && config.hudLightGo === 'off') lv = lv.colour || lv.left || typeof lv.m === 'number' ? Object.assign({}, lv, { go: false }) : null;
              lightGoNow = !!(lv && lv.go);

@@ -114,6 +114,16 @@ function roadDiagram(cv,state,color){
  if(/^LANE_/.test(m)){const s=m==='LANE_RIGHT'?1:-1;b.path([[52,110],[52,2]],RW*2.1,ROAD);for(let y=8;y<108;y+=18)b.line(52,y,52,y+9,2,'#80909d');
   route(b,[[52-s*13,108],[52-s*13,80],[52+s*13,46],[52+s*13,14]],color);}
 }
+// (1.6.44, the user: the cluster's arrow in step with the HUD's) only the picture of the HUD's Direction part, without its
+// words: the junction diagram, the highway icon or the arrow, in the chosen style and colour; its 104 x 112 box at (x, y),
+// s times the size. False for a turn the HUD has no picture for.
+function turnPicture(cv,state,x,y,s){
+    const color=arrowColor(state);if(state.arrowStyle==='glow')return require('./nav-glow').figure(cv,state,color,textColor(state),x,y,s);
+    const v=at(cv,s,x,y),kind=diagramKind(state);
+    if(!kind)return arrow(v,state,color);
+    if(!(kind!=='branch'&&!/^KEEP_/.test(state.maneuver||'')&&icon(v,state,color,4,8,96,98)))roadDiagram(v,state,color);
+    return true;
+}
 function draw(state,target) {
     const cv=target||new Canvas(W,H);if(!target)cv.clear([0,0,0,0]);
     if(!state||!state.visible)return cv;
@@ -240,4 +250,4 @@ function paintSized(cv,state,s){
 // reached their shared 1000 MB) drawn on the render cache's own cleared picture of w x h; null for the Glow style
 function intoSized(cv,state,w,h){if(state&&state.arrowStyle==='glow')return null;return paintSized(cv,state,(w||W)/W);}
 const then={W:THEN_W,H:THEN_H,draw:drawThen,drawSized(state,w,h){const s=(w||THEN_W)/THEN_W,cv=new Canvas(Math.max(1,Math.round(w||THEN_W)),Math.max(1,Math.round(h||THEN_H*s)));cv.clear([0,0,0,0]);drawThen(state,scaled(cv,s));return cv;}};
-module.exports={draw,drawSized,intoSized,then,W,H,highwayInfo,diagramKind,arrow};
+module.exports={draw,drawSized,intoSized,then,W,H,highwayInfo,diagramKind,arrow,turnPicture};

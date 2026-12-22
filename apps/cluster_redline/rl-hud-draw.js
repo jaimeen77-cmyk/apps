@@ -429,11 +429,16 @@ function scaled(r, k, ox, oy, ky) {
         quad: (pts, c) => r.quad(P(pts), c),
         polyline: (pts, w, c) => r.polyline(P(pts), w * m, c),
         line: (xa, ya, xb, yb, w, c) => r.line(X(xa), Y(ya), X(xb), Y(yb), w * m, c),
+        // (1.6.44) the Glow arrows (nav-glow.js) on the cluster
+        stroke: (pts, w, c) => (typeof r.stroke === 'function' ? r.stroke(P(pts), w * m, c) : r.polyline(P(pts), w * m, c)),
+        fill: (pts, c) => { if (typeof r.fill === 'function') r.fill(P(pts), c); else for (let i = 2; i < pts.length; i++) r.quad(P([pts[0], pts[i - 1], pts[i], pts[i]]), c); },
         text: (s, x, y, size, c, o) => r.text(s, X(x), Y(y), size * m, c, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o),
         textWidth: (s, size, o) => r.textWidth(s, size * m, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o) / k,
         // the G-force meter's Car picture (car-meter.js): frame f in the box x, y, w x h
         // room an element keeps without drawing in it (measured by redline-hud.js bounds only)
         reserve: (x, y, w, h) => { if (typeof r.reserve === 'function') r.reserve(X(x), Y(y), w * k, h * ky); },
+        // (1.6.44) a picture of hud-art.js (the arrows, the car ahead); false where there are no pixels to paint on
+        art: (n, x, y, w, h, o) => (typeof r.art === 'function' ? r.art(n, X(x), Y(y), w * k, h * ky, o) : r.d ? require('./hud-art').paint(r, n, X(x), Y(y), w * k, h * ky, o) : false),
         // (1.5.53) the Music layout's cover picture (music-draw.js)
         cover: (img, x, y, w, h) => (typeof r.cover === 'function' ? r.cover(img, X(x), Y(y), w * k, h * ky) : require('./music-draw').cover(r, img, X(x), Y(y), w * k, h * ky)),
         picture: (f, x, y, w, h) => (typeof r.picture === 'function' ? r.picture(f, X(x), Y(y), w * k, h * ky) : require('./car-meter').draw(r, f, X(x), Y(y), w * k, h * ky)),

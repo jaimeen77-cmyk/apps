@@ -1,4 +1,4 @@
-# HUD Redline 1.6.43 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.44 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.27**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.43** at the top right means it is done.
+4. Open the app: **v1.6.44** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -831,7 +831,16 @@ As on the HUD ([5-1](#5-1-drive-mode-display)). A mode with the Redline app choo
 
 ![Cluster design](../screenshots/cluster_redline/manual/t2-cluster-design-en.jpg)
 
-The cluster has **20 designs** (pictures: [12. All designs](#cluster-20)): Jam top alert bar, Jam circle alert and 18 Redline app layouts (Standard, 80s digital dash, Arc (F80 M3/M4), Ramp (G80 M3/M4), Dial (E60 M5), M shift lights, Data logger, Analog needle, G-force + RPM rings, Mode ribbon, Hexagon, Sport dial, Classic dial, Tyres & trip, Calm clock, Compass, Readouts only, **Animation**). 1.5.26 took out VFD glow, Vector arcade and Luxury arc (HUD and cluster), and Retro VU meters, Navigation focus and G-G trail (cluster); one in use goes back to the app's own design (Jam). Animation is always last.
+The cluster has **21 designs** (pictures: [12. All designs](#cluster-20)): Jam top alert bar, Jam circle alert and 19 Redline app layouts (Standard, 80s digital dash, Arc (F80 M3/M4), Ramp (G80 M3/M4), Dial (E60 M5), M shift lights, Data logger, Analog needle, G-force + RPM rings, Mode ribbon, Hexagon, Sport dial, Classic dial, Tyres & trip, Calm clock, Compass, Readouts only, **Route & standstill**, **Animation**). 1.5.26 took out VFD glow, Vector arcade and Luxury arc (HUD and cluster), and Retro VU meters, Navigation focus and G-G trail (cluster); one in use goes back to the app's own design (Jam). Animation is always last.
+
+**Route & standstill** (1.6.44, cluster only) changes by itself with what you do:
+
+- **Driving with guidance**: the turn's arrow, the distance with a bar that runs out, the road, and the car ahead. The arrow is the HUD guidance's own picture, in the style and colours chosen for it (junctions, highway exits and roundabouts too). Under 100 m the distance turns green; nothing grows or moves.
+- **Driving without guidance**: the last three upshifts with the highest engine speed before each, and the highest of this drive.
+- **Standing**: the traffic light the camera sees (the gear without one), how long you stand, the gap to the car ahead.
+- **Moving off**: the light turns green or the car ahead pulls away while you stand: **GO** with a green edge round the display. Not for a car ahead creeping on at a red light, nor in P. The car ahead part follows the headway's moving-off alert setting and needs the lead car helper.
+- **Position / size**: picture, big text, car ahead, bottom line and M mark move, size and hide on their own, in the same place on every page. **Show: route / shifts / standing / moving off** puts that page with sample values on the cluster, parked too.
+- It stays on during guidance whatever **yield to navigation** is set to, and has no auxiliary values.
 
 **Calm clock** (1.3.71, cluster and HUD): the time big and thin with its date, up to four readouts in quiet figures under it (the auxiliary items chosen), the gear, speed and drive mode small at the top. The rpm stays out of sight until 1,500 rpm before the shift point, then a thin bar fills above the clock. **Cool / warm** colours on the Auxiliary information screen. The clock and the speed are Position / size parts of their own.
 
