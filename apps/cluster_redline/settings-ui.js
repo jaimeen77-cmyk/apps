@@ -81,7 +81,7 @@ function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(dis
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
 const SUB_BACK=['auxMode','auxSelect','design','rlDesign','myPic','myPicQr','gong','greetSounds','layout','layoutPresets','position','arTurn','favView'];
-const ACTION_SCREENS=['rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch','setupOut','setupIn','report'];
+const ACTION_SCREENS=['lyrics','rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch','setupOut','setupIn','report'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -123,7 +123,7 @@ const NAV_STRETCH=['hudNav','hudText','hudLanes','hudDest'].reduce((a,p)=>a.conc
 const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','hudRlLayouts','clusterRlLayouts','navTextColor','bcHmi','bcPages','bcHudPages','bcStart',
  // (1.3.106) the options added since that a favourite left out: drive-mode display, BC follow, lane lines, the 3D icons, the
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
- 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navReroute','calmTone','greetHello','greetBye','greetBrief','myPicIds'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
+ 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navReroute','calmTone','greetHello','greetBye','greetBrief','myPicIds','lyrics','lyricsStyle','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
@@ -209,7 +209,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','musicUsbMore','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','musicUsbMore','lyrics','lyricsStyle','lyricsShift','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -261,6 +261,7 @@ class SettingsPage{
   if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
   if(this.open==='setupOut'||this.open==='setupIn'){this.settings.set('setupPageUntil',0);this.open=null;this.focus=FAV_COUNT*3+(this.setupFrom|0);this.changed();return;}
   if(this.open==='report'){this.settings.set('reportPageUntil',0);this.open='qrLogs';this.choice=0;this.changed();return;}
+  if(this.open==='lyrics'){this.open='music';this.choice=0;this.changed();return;}
   if(this.open==='gong'){this.open='greetSounds';this.choice=0;this.changed();return;}
   if(this.open==='greetSounds'){this.open='driver';this.choice=0;this.changed();return;}
   // (1.4.41) the headway screen back to the lane lines when opened from there
@@ -512,6 +513,7 @@ class SettingsPage{
   else if(this.open==='rest')this.drawRest(cv,cfg,targets);
   else if(this.open==='battery')this.drawBattery(cv,cfg,targets);
   else if(this.open==='music')this.drawMusicLine(cv,cfg,targets);
+  else if(this.open==='lyrics')this.drawLyrics(cv,cfg,targets);
   else if(this.open==='pdc')this.drawPdc(cv,cfg,targets);
   else if(this.open==='alertSounds')this.drawAlertSounds(cv,cfg,targets);
   else if(this.open==='gong')this.drawGong(cv,cfg,targets);
@@ -1130,6 +1132,29 @@ class SettingsPage{
   const now=!m?tr('nothing received yet'):(m.title||'')+(m.artist?' · '+m.artist:'')+(m.source?' · '+m.source:'')+(m.playing?'':' · '+tr('paused'));
   cv.text(tr('Now')+': '+now,100,400,20,'#ffad45',{literal:true});
   this.button(cv,local,tr('Music')+' · '+tr('Position / size'),84,448,700,64,()=>{this.musicReturn=true;this.openLayout('features','Music');},false,'music-place');
+  this.button(cv,local,tr('Lyrics')+' · '+tr(cfg.lyrics==='on'?'On':'Off'),800,448,390,64,()=>{this.open='lyrics';this.choice=0;this.clearArmed=null;this.changed();},cfg.lyrics==='on','music-lyrics');
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // (1.6.45, the user) The lyrics on the HUD's Music layout (lyrics.js): off / on, the two looks, earlier / later, what is
+ // saved and whether the internet is there, fetch now, delete all
+ drawLyrics(cv,cfg,targets){
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},s=this.liveState&&this.liveState.lyrics,on=cfg.lyrics==='on',shift=cfg.lyricsShift||0,label=(t0,x,y)=>cv.text(tr(t0),x,y,24,'#f3f5f7',{literal:true}),step=d=>set('lyricsShift',Math.max(-5000,Math.min(5000,shift+d)));
+  cv.text(tr('Lyrics')+' · '+tr('HUD Music layout'),100,126,28,'#ef4050',{literal:true});
+  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*190,146,178,64,()=>set('lyrics',o[0]),cfg.lyrics===o[0],'lyrics-'+o[0]));
+  label('Look',520,188);[['cover','Cover and two lines'],['big','One big line']].forEach((o,i)=>this.button(cv,local,tr(o[1]),640+i*300,146,288,64,()=>set('lyricsStyle',o[0]),cfg.lyricsStyle===o[0],'lyrics-'+o[0]));
+  label('Timing',100,268);this.button(cv,local,tr('0.5 s earlier'),274,226,240,64,()=>step(-500),false,'lyrics-early');
+  cv.text(shift?(Math.abs(shift)/1000).toFixed(1)+' '+tr(shift<0?'s earlier':'s later'):tr('As it came'),620,268,24,'#ffad45',{literal:true,align:'center'});
+  this.button(cv,local,tr('0.5 s later'),726,226,240,64,()=>step(500),false,'lyrics-late');
+  const NET={ok:'Internet: connected',unrouted:'Internet: the car is online, this app is not. Install the app again in the Store.',offline:'Internet: not connected. Connect the car to the phone hotspot (Store, Settings, Wi-Fi).'};
+  const SONG={have:'shown',want:'waiting for the internet',none:'not on the site',letters:'letters this app cannot draw',wait:'looking',length:'no length from the car'};
+  const m=this.liveState&&this.liveState.music,lines=!on?[tr('Off: nothing is looked for or sent.')]:!s?[tr('Choose the HUD layout Music, or turn the music line on: then the songs are read.')]:
+   [tr('Saved lyrics')+' '+s.have+' · '+tr('To fetch')+' '+s.want+' · '+tr('Not on the site')+' '+s.none,tr(NET[s.net]||NET.offline)+(s.error&&s.net==='ok'?' ('+tr('last try failed')+': '+s.error+')':''),
+    tr('Now')+': '+(m&&m.title?m.title+(m.artist?' · '+m.artist:'')+' · '+tr(s.song==='want'&&s.net==='ok'?'looking':SONG[s.song]||'looking'):tr('nothing received yet'))];
+  lines.forEach((l,i)=>cv.text(l,100,330+i*30,20,i===2?'#ffad45':'#c1cddd',{literal:true}));
+  cv.text(tr('On: the title and the artist of the songs played go to the lyrics site lrclib.net. Songs heard offline are fetched when the internet is back.'),100,426,18,'#91a1b6',{literal:true});
+  const armed=this.clearArmed&&Date.now()-this.clearArmed<5000;
+  this.button(cv,local,tr('Fetch now'),84,448,330,64,()=>set('lyricsFetchAt',Date.now()),false,'lyrics-fetch');
+  this.button(cv,local,tr(armed?'Press again to delete':'Delete all lyrics'),430,448,430,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('lyricsClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'lyrics-clear');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.45) The parking radar: on / off, when it shows, the helper's distances now, its Position / size

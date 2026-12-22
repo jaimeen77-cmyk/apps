@@ -691,10 +691,31 @@ function drawFuel(cv,f,h){
 }
 // (1.5.53, the user's choice of the two drafts) Music: the cover picture at the left (a note on a dark square until it
 // comes), the title big, the artist under it, the source in red; the gear at the left as in the gauges
+// (1.6.45, the user) the Music layout with the song's lyrics (lyrics.js), in the same room: the cover with the line now and
+// the next one, or the line now big in the middle; between the words three dots that light up in the last three seconds.
+// The song's name small, the song time as a bar without figures.
+function drawLyrics(cv,f,m,x,y,MD){
+ const l=m.lyrics,big=l.style==='big',o={font:'bold',literal:true},c=big?Object.assign({align:'center'},o):o,name=[m.title,m.artist].filter(Boolean).join(' · '),on=m.playing?C.text:ECO.dim,W=1080-x;
+ const s=big?0:236,tx=big?x+W/2:x+s+32,tw=big?W:1080-tx;
+ if(!big&&!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s)))cv.fillRect(x,y,s,s,[38,40,46,255]);
+ const dots=cy=>{if(l.dots===null)return;const x0=big?tx-52:tx+14;for(let i=0;i<3;i++)cv.circle(x0+i*52,cy,13,i<l.dots?on:[70,72,80,255]);};
+ const L=big?[[92,1],[74,2],[58,3]]:[[62,1],[50,2],[42,3]],p=l.now?L.find(q=>MD.wrap(cv,l.now,q[0],tw,o,99).length<=q[1])||L[2]:null,rows=p?MD.wrap(cv,l.now,p[0],tw,o,p[1]):[],step=p?Math.round(p[0]*1.1):0;
+ if(big){
+  if(rows.length){const top=y+(200-(rows.length-1)*step)/2+p[0]*0.36;rows.forEach((t,i)=>cv.text(t,tx,top+i*step,p[0],on,c));}else dots(y+100);
+  cv.text(MD.fit(cv,name,40,tw,o),tx,y+248,40,ECO.dim,c);
+ }else{
+  cv.text(MD.fit(cv,name,38,tw,o),tx,y+34,38,ECO.dim,o);const next=rows.length<3&&l.next,mid=y+(next?118:142);
+  if(rows.length){const top=mid-(rows.length-1)*step/2+p[0]*0.36;rows.forEach((t,i)=>cv.text(t,tx,top+i*step,p[0],on,o));}else dots(mid);
+  if(next)cv.text(MD.fit(cv,l.next,44,tw,o),tx,y+226,44,ECO.dim,o);
+ }
+ if(m.time){const by=y+300,k=Math.max(0,Math.min(1,m.time.pos/m.time.dur));cv.fillRect(x,by-5,W,10,[70,72,80,255]);if(k>0)cv.fillRect(x,by-5,Math.round(W*k),10,m.playing?[230,40,40,255]:ECO.dim);}
+}
 function drawMusic(cv,f,h){
  const m=f.music,d=f.d,MD=require('./music-draw');
  if(want(f,'gauge')){const x=250,y=70,s=250,tx=x+s+36,tw=1080-tx;
   if(cv.reserve)cv.reserve(x,y,1080-x,s+76);   // (1.5.57) the song time row always in the box: the HUD measures the layout once, without a song, and draws nothing outside it
+  if(m&&m.lyrics)drawLyrics(cv,f,m,x,y,MD);
+  else{
   if(!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s))){cv.fillRect(x,y,s,s,[38,40,46,255]);
    const n=s*0.36,cx=x+s/2-n*0.15,cy=y+s/2+n*0.45;cv.circle(cx,cy,n*0.3,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.14,n*1.2,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.6,n*0.16,ECO.dim);}
   if(m&&(m.title||m.artist)){const o={font:'bold',literal:true};
@@ -716,7 +737,7 @@ function drawMusic(cv,f,h){
    if(tm){const ts=56,by=y+s+44,l0=MD.clock(tm.pos),l1=MD.clock(tm.dur),w0=(cv.textWidth?cv.textWidth('00:00',ts,{font:'bold'}):ts*2.6)+18,bx=x+w0,bw=1080-w0-bx,k=Math.max(0,Math.min(1,tm.pos/tm.dur));
     const tc=m.playing?[225,225,225,255]:ECO.dim;cv.text(l0,x,by+ts*0.36,ts,tc,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,tc,{font:'bold',align:'right'});
     if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,m.playing?[230,40,40,255]:ECO.dim);cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
-  else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}
+  else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}}
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
 }
 // (1.5.60, the user: AR navigation, docs/NAV-AR-TURN-PLAN.ko.md) the top line of the AR navigation layout: the speed, the

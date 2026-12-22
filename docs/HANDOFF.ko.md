@@ -386,4 +386,10 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - `guide-face.js`: 어느 화면(guide / log / stop / go)인지 정하고 네 자리(그림, 큰 글자, 앞차, 아래 줄)를 그립니다. 화살표는 `nav-draw.js` `turnPicture`(HUD Direction과 같은 코드, navArrowStyle·navColor).
 - worker.js는 `controller.aux.guide`로 넘깁니다. 설정의 보기 버튼은 `layoutPreview` 끝의 `!stop` 같은 표시입니다.
 - 차에서 확인할 것: 정차 때 속도 값이 끊겨도 정차 화면이 유지되는지, 계기판 레이아웃을 켰을 때 예전처럼 메모리로 앱이 죽지 않는지.
-- 다음(만들지 않음): HUD 음악 가사(LRCLIB). 사용자가 음악 진행 줄이 움직이는지, 무엇으로 듣는지 알려 주면 시작합니다.
+
+## 11. 1.6.45 HUD 음악 가사 (lyrics.js, lyrics-net.js)
+
+- 사용자: 안드로이드 오토와 애플(CarPlay)의 유튜브 뮤직으로 듣고, 진행 줄이 움직인다고 함(재생 위치가 옴). 시안 A(표지 + 두 줄)와 B(한 줄 크게) 둘 다 선택.
+- 인터넷은 스토어 업링크(`mguInternet`, 앱 데이터 폴더의 `uplink.json`). app.json에 넣으면 템플릿 지문이 달라지므로 `tools/store-build.js`가 패키지에 씁니다.
+- 가사 글은 저작물이라 저장소와 테스트에 넣지 않습니다(테스트의 가사는 지어낸 것).
+- 차에서 확인할 것: 설정 화면의 인터넷 상태(연결됨 / 앱은 아직 / 안 됨), Node 8의 인증서 확인, 싱크가 얼마나 어긋나는지, `mguInternet`이 붙은 뒤에도 앱의 다른 기능이 그대로인지.

@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.45 (lyrics on the HUD's Music layout)
+
+- **Lyrics** (Basic settings → HUD lamps → Music → Lyrics, off by default): the time-synced words of the song on the HUD's Music layout, as the cover with two lines or one big line; three dots before the words begin. Timing in steps of 0.5 s.
+  - They come from lrclib.net through the MGU Store's internet (the car on the phone's hotspot). Only the title and the artist are sent. Up to 500 songs are kept in the car; songs heard offline are fetched when the internet is back.
+  - Shown only when the length fits the song playing within 3 s, so another version's words are not used. Without lyrics the layout is as before.
+  - The Store package now asks for the internet (`mguInternet`); an app that is still not let out has to be installed again in the Store.
+  - Not yet seen on a car.
+
 ## HUD Redline 1.6.44 (cluster layout: Route & standstill)
 
 - New cluster layout **Route & standstill** (off until chosen). Driving with guidance: the arrow, the distance and its bar, the road, the car ahead. Without: the last three upshifts with the highest rpm before each. Standing: the traffic light, the time, the gap. The light turns green or the car ahead leaves: GO with a green edge.
