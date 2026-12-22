@@ -84,4 +84,22 @@ function ecoOf(probe, now) {
 }
 // (1.5.98, the user; probe-9) the live km/L shown at most this often (worker.js holds it between)
 const KML_EVERY_MS = 500;
-module.exports = { KML_EVERY_MS, ecoOf, pedalOf, recupOf, SAMPLE, PEDAL_STALE_MS, Fuel, fuelOf, counterOf, averageOf, UL_TO_LPH };
+// (1.6.53, the user: not smooth) The car sends the injected fuel once a second, so the bar jumped once or twice a second. It
+// now glides to each new value: at most 10 steps a second, each a share of the way left (300 ms), and rests (no repaint)
+// once it is there. The number keeps its pace. Standing: empty; no value: none, and the next one shows at once.
+const BAR_STEP_MS = 90, BAR_TAU_MS = 300, BAR_GRAIN = 0.5, BAR_MAX = 60;
+class BarGlide {
+    constructor() { this.pos = null; this.at = 0; }
+    /** Where the bar is now (0-60, in steps of 0.5), from an eco value ({kml, cut, stand}) or null. */
+    step(e, now) {
+        const to = !e ? null : e.stand ? 0 : e.cut ? BAR_MAX : typeof e.kml === 'number' ? Math.max(0, Math.min(BAR_MAX, e.kml)) : null;
+        if (to === null || this.pos === null || e.stand) { this.pos = to; this.at = now; }
+        else if (this.pos === to) this.at = now;
+        else if (now - this.at >= BAR_STEP_MS || now < this.at) {
+            const dt = Math.max(0, Math.min(1000, now - this.at)); this.at = now;
+            this.pos += (to - this.pos) * (1 - Math.exp(-dt / BAR_TAU_MS)); if (Math.abs(to - this.pos) < BAR_GRAIN) this.pos = to;
+        }
+        return this.pos === null ? null : Math.round(this.pos / BAR_GRAIN) * BAR_GRAIN;
+    }
+}
+module.exports = { KML_EVERY_MS, BarGlide, ecoOf, pedalOf, recupOf, SAMPLE, PEDAL_STALE_MS, Fuel, fuelOf, counterOf, averageOf, UL_TO_LPH };

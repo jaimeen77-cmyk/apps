@@ -2,6 +2,14 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.53: a smooth fuel economy bar, section cameras fixed
+
+The bar of the HUD's Fuel economy gauge glides to each new value instead of jumping. The number changes as before.
+
+![Fuel economy gauge](../screenshots/whats-new/1.6.53/fuel-bar.gif)
+
+Fixed: 37 section cameras had a wrong section length, so the section alert could stay on after them. For these the camera itself is still announced, without the average speed.
+
 ## 1.6.52: speeding alert from 60 km/h roads up, speed cameras from 1 km
 
 The speeding alert from recognised signs worked only for limits of 10, 30, 40 and 50 km/h. It now works from 10 to 130 km/h.

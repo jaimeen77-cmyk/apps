@@ -666,7 +666,7 @@ function drawEco(cv,f,h){
 // right (99.9 while the fuel is cut, -- standing); the charging segment as in the Pedal gauge.
 const FUEL_MAX=60;
 function drawFuel(cv,f,h){
- const e=f.eco||{},rec=!!e.recup,d=f.d,kml=e.cut?FUEL_MAX:isNum(e.kml)?clamp(e.kml,0,FUEL_MAX):null;
+ const e=f.eco||{},rec=!!e.recup,d=f.d,kml=isNum(e.bar)?clamp(e.bar,0,FUEL_MAX):e.cut?FUEL_MAX:isNum(e.kml)?clamp(e.kml,0,FUEL_MAX):null;
  if(want(f,'gauge')){const x=250,y=150,w=800,hh=70,b=8,zw=w*0.2,bw=w-zw,fx=x+b,inner=bw-b*1.5,o={font:'bold'};
   if(cv.reserve)cv.reserve(x,y-96,w,hh+96);   // (the user's photo: the Ø number above the bar was cut off on the HUD) its room kept in the layout's extent
   

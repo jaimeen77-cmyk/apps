@@ -15,6 +15,9 @@
 // Section cameras: passing a section's start camera starts the section (its length from the list); the average speed is
 // the distance driven over the time since, until the length (plus 300 m) is driven or its end camera is passed.
 const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 5000, HEAD_MIN_M = 10, FIX_STALE_MS = 4000;
+// (1.6.53) 37 of the list's 490 section starts had their length written in metres, not km: 655 km, so the section stayed on
+// the HUD until some section's end camera. None is longer than 30 km (한국도로공사, 2026-08: at most 28): taken as unknown.
+const SECTION_MAX_M = 30000;
 const NEAR_M = 300, NEAR_FAST_M = 500, FAST_KMH = 80, CELL = 0.01;
 const FAR_M = 1000, FAR_LIMIT = 70, side = (m) => SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.1, letGoSide = (m) => LET_GO_SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.2;
 const F = { CHILD: 1, ELDER: 2, START: 4, END: 8, SIGNAL: 16 };
@@ -25,7 +28,7 @@ function load(data) {
     const d = data || require('./speed-cams-data'), b = Buffer.from(d.b64, 'base64'), n = Math.floor(b.length / 12);
     const t = { n, date: d.date || null, lat: new Float64Array(n), lon: new Float64Array(n), limit: new Uint8Array(n), flags: new Uint8Array(n), len: new Uint32Array(n), cells: new Map() };
     for (let i = 0; i < n; i++) {
-        const o = i * 12; t.lat[i] = b.readInt32LE(o) / 1e6; t.lon[i] = b.readInt32LE(o + 4) / 1e6; t.limit[i] = b[o + 8]; t.flags[i] = b[o + 9]; t.len[i] = b.readUInt16LE(o + 10) * 10;
+        const o = i * 12; t.lat[i] = b.readInt32LE(o) / 1e6; t.lon[i] = b.readInt32LE(o + 4) / 1e6; t.limit[i] = b[o + 8]; t.flags[i] = b[o + 9]; t.len[i] = b.readUInt16LE(o + 10) * 10; if (t.len[i] > SECTION_MAX_M) t.len[i] = 0;
         const k = Math.floor(t.lat[i] / CELL) + '|' + Math.floor(t.lon[i] / CELL); let c = t.cells.get(k); if (!c) t.cells.set(k, c = []); c.push(i);
     }
     if (!data) table = t;

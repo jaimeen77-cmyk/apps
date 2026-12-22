@@ -55,4 +55,13 @@ assert.strictEqual(run(['500064'],[60]),null);
 // the worker: the probe asked for while it is up, the speed handed over
 {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
  assert(/c\[d\+'Design'\]==='rl-fuel'/.test(src));assert(/EG\.fuelOf\(probeLive, Date\.now\(\), kmh, fuelFlow, running\)/.test(src));}
+// (1.6.53) the bar glides to a new value, at most ten steps a second, then rests; the number at once
+{const g=new EG.BarGlide(),out=[];assert.strictEqual(g.step({kml:10},0),10,'the first value at once');for(let at=50;at<=3000;at+=50)out.push(g.step({kml:30},at));
+ for(let i=1;i<out.length;i++)assert(out[i]>=out[i-1]&&out[i]-out[i-1]<=8,'little by little, one way');assert(out[5]>12&&out[5]<25);assert.strictEqual(out[out.length-1],30,'gets there');assert(new Set(out).size>=8,'in many steps');
+ const ch=out.filter((v,i)=>i&&v!==out[i-1]).length;assert(ch<=20);assert(out.slice(-20).every(v=>v===30),'rests: no more repaints');
+ assert.strictEqual(g.step({kml:null,stand:true},3100),0);const up=g.step({kml:20},3200);assert(up>0&&up<20,'from standing it rises');let v;for(let at=3300;at<6000;at+=100)v=g.step({cut:true,kml:99.9},at);assert.strictEqual(v,60,'full while the fuel is cut');
+ assert.strictEqual(g.step(null,6100),null);assert.strictEqual(g.step({kml:5},6200),5,'after a gap at once');
+ const c=settings({hudDesign:'rl-fuel'}),s=(kml,bar)=>({config:c,rpm:1500,gear:'D3',aux:{eco:{kml,bar,avg:10}}});assert.notStrictEqual(RL.key(s(20,10),'hud'),RL.key(s(20,12),'hud'),'each step repaints');
+ const a=RL.drawSized(s(20,10),400,176).d,b=RL.drawSized(s(20,20),400,176).d,p=RL.drawSized(s(20,undefined),400,176).d;assert(!Buffer.from(a).equals(Buffer.from(b)));assert(Buffer.from(b).equals(Buffer.from(p)),'no glide value (a preview): the number\'s own');
+ const e=settings({hudDesign:'rl-eco'});assert.strictEqual(RL.key(Object.assign(s(20,10),{config:e}),'hud'),RL.key(Object.assign(s(20,12),{config:e}),'hud'),'the Pedal gauge is not repainted by it');}
 console.log('PASS: Fuel economy gauge: the live km/L from the injection counter, the trip average line, 99.9 cut, -- standing');

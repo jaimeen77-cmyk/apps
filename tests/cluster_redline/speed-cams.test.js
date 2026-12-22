@@ -36,6 +36,9 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  // east-west: the list's cells are narrower
  const sc=new SC.SpeedCams(mk([[lat0,lon0+dx(1080),100,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0,lon:lon0+dx(100),at:1},1000);const e=sc.tick(1000,100);assert(e&&e.camera.m>960,'eastwards too');
  if(process.argv[2]){const A=require(path.join(path.resolve(process.argv[2]),'source/javascript/alert-draw'));assert.strictEqual(A.pick({camera:{m:750,limit:100,from:1000},speed:95}).bar,0.25);assert.strictEqual(A.pick({camera:{m:250,limit:60},speed:50}).bar,0.5);}}
+{// (1.6.53) a length no section has (metres read as km): taken as unknown, no section that stays on; a real one still works
+ for(let i=0;i<t.n;i++)assert(t.len[i]<=30000);assert([...t.flags].filter((f,i)=>f&SC.F.START&&t.len[i]>0).length>350,'the real lengths kept');
+ for(const [km,inside] of [[655.35,false],[28,true]]){const sc=new SC.SpeedCams(mk([[lat0+dl(300),lon0,100,SC.F.START,km*100]]));let v=null,before=false;for(let s=0;s<40;s++){const at=s*1000;sc.position({lat:lat0+dl(s*25),lon:lon0,at},at);v=sc.tick(at,90);before=before||!!(v&&!v.camera.inside);}assert(before,'the camera itself shows');assert.strictEqual(!!(v&&v.camera.inside),inside,km+' km');}}
 {// a stale position: nothing
  const sc=new SC.SpeedCams(mk([[lat0+dl(100),lon0,60,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);
  assert(sc.tick(1000,30));assert.strictEqual(sc.tick(6000,30),null,'4 s without a position: let go');}
