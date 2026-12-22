@@ -11,6 +11,8 @@ function text(name,bye,se){const {tr,language}=require('./strings'),ko=language(
 // (1.6.9, the user) the goodbye with the drive's summary (trip-meter.js): the driving time, the distance, the average and
 // the top speed under the words, on a taller picture drawn only then and dropped once the goodbye is gone
 const TH=140,TCH=186;
+// (1.6.43, the user) the hello with the briefing (briefing.js) under the words
+const BH=176,BCH=236;
 function hm(m){return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2);}
 function summary(cv,trip,x0,w,y0,k){const {tr}=require('./strings'),q=w/4;
  [[tr('Driving time'),hm(trip.mins),''],[tr('Distance'),trip.km.toFixed(1),'km'],[tr('Average speed'),String(trip.avg),'km/h'],[tr('Top speed'),String(trip.top),'km/h']].forEach(([lab,val,unit],i)=>{
@@ -19,12 +21,12 @@ function summary(cv,trip,x0,w,y0,k){const {tr}=require('./strings'),q=w/4;
   cv.text(val,x,y0+32*k,30*k,'#ffffff',{literal:true,font:'bold'});if(unit)cv.text(unit,x+vw+4*k,y0+32*k,15*k,'#c1cddd',{literal:true});});}
 // (1.6.30) the day's pictures at both ends of the words (season.js), the words between them
 function deco(cv,se,w,cy,s){if(!se)return 24;const S=require('./season');S.decorate(cv,se.kind,s*0.6,cy,s,false);S.decorate(cv,se.kind,w-s*0.6,cy,s,true);return 24+s*2.4;}
-function draw(name,bye,trip,se){
+function draw(name,bye,trip,se,brief){
  const {Canvas}=require('./kit/canvas');require('./crisp-text');
- if(trip){const cv=new Canvas(W,TH);cv.clear([0,0,0,0]);const t=text(name,bye,se),room=W-deco(cv,se,W,H/2-2,40);let size=36;
+ if(trip||brief){const cv=new Canvas(W,brief?BH:TH);cv.clear([0,0,0,0]);const t=text(name,bye,se),room=W-deco(cv,se,W,H/2-2,40);let size=36;
   while(size>18&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
   cv.text(t,W/2,H/2+size*0.36,size,'#f4f7fb',{font:'bold',align:'center',literal:true});cv.fillRect(W/2-60,H-6,120,3,'#37c6ff');
-  summary(cv,trip,0,W,H+26,1);return cv;}
+  if(brief)require('./briefing').under(cv,brief,0,W,H+30,1);else summary(cv,trip,0,W,H+26,1);return cv;}
  const cv=new Canvas(W,H);cv.clear([0,0,0,0]);const t=text(name,bye,se),room=W-deco(cv,se,W,H/2-2,40);let size=36;
  while(size>18&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
  cv.text(t,W/2,H/2+size*0.36,size,'#f4f7fb',{font:'bold',align:'center',literal:true});
@@ -36,42 +38,35 @@ function draw(name,bye,trip,se){
 // The centre is the stock map's slot: a layer there is seen only while it asks for the slot (contend), as the face
 // does (1.3.33: without it the greeting stayed under the stock map). Asked only while shown, handed back on hiding.
 const CW=600,CH=120,CX=(1088-CW)/2,CY=(480-CH)/2;
-function drawCluster(name,bye,trip,se){
+function drawCluster(name,bye,trip,se,brief){
  const {Canvas}=require('./kit/canvas');require('./crisp-text');
- if(trip){const cv=new Canvas(CW,TCH);cv.clear([0,0,0,0]);cv.roundRect(0,0,CW,TCH,18,[8,12,18,235]);const t=text(name,bye,se),room=CW-24-deco(cv,se,CW,50,60);let size=46;
+ if(trip||brief){const TH2=brief?BCH:TCH,cv=new Canvas(CW,TH2);cv.clear([0,0,0,0]);cv.roundRect(0,0,CW,TH2,18,[8,12,18,235]);const t=text(name,bye,se),room=CW-24-deco(cv,se,CW,50,60);let size=46;
   while(size>22&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
   cv.text(t,CW/2,62,size,'#f4f7fb',{font:'bold',align:'center',literal:true});cv.fillRect(CW/2-80,80,160,4,'#37c6ff');
-  summary(cv,trip,0,CW,118,1.25);return cv;}
+  if(brief)require('./briefing').under(cv,brief,0,CW,122,1.3);else summary(cv,trip,0,CW,118,1.25);return cv;}
  const cv=new Canvas(CW,CH);cv.clear([0,0,0,0]);cv.roundRect(0,0,CW,CH,18,[8,12,18,235]);const t=text(name,bye,se),room=CW-24-deco(cv,se,CW,CH/2-4,64);let size=48;
  while(size>22&&cv.textWidth(t,size,{font:'bold',literal:true})>room)size--;
  cv.text(t,CW/2,CH/2+size*0.36-4,size,'#f4f7fb',{font:'bold',align:'center',literal:true});
  cv.fillRect(CW/2-80,CH-16,160,4,'#37c6ff');
  return cv;
 }
-const PLACES={hud:{target:'hud',klass:'overlay',z:13,x:X,y:Y,w:W,h:H,th:TH,ty:Y,draw},map:{target:'map',klass:'content',z:120,x:CX,y:CY,w:CW,h:CH,th:TCH,ty:(480-TCH)/2,draw:drawCluster,contend:true}};
+const PLACES={hud:{target:'hud',klass:'overlay',z:13,x:X,y:Y,w:W,h:H,th:TH,ty:Y,bh:BH,by:Y,draw},map:{target:'map',klass:'content',z:120,x:CX,y:CY,w:CW,h:CH,th:TCH,ty:(480-TCH)/2,bh:BCH,by:(480-BCH)/2,draw:drawCluster,contend:true}};
 class GreetingOverlay{
  // place: 'hud' (the default) or 'map' (the cluster)
- constructor(client,place){this.client=client;this.place=PLACES[place]||PLACES.hud;this.ref=0;this.key=null;this.visible=false;}
+ constructor(client,place){this.client=client;this.place=PLACES[place]||PLACES.hud;this.ref=0;this.key=null;this.visible=false;this.tall='';}
  tick(value){
-  if(!value){this.hide();return false;}if(value.brief)return this.brief(value.brief);const p=this.place,tall=!!value.trip;
+  if(!value){this.hide();return false;}const p=this.place,tall=value.trip?'t':value.brief?'b':'';
   // the summary's taller picture: a layer of its own size (the short one dropped meanwhile, made again when needed)
-  if(this.ref&&(this.tall!==tall||this.briefed))this.close();
-  if(!this.ref){const h=tall?p.th:p.h,y=tall?p.ty:p.y;this.ref=this.client.image(Object.assign({target:p.target,klass:p.klass,z:p.z,x:p.x,y,w:p.w,h,iw:p.w,ih:h,visible:false},p.contend?{exclusive:true,contend:false}:{}));if(!this.ref)return false;this.tall=tall;}
-  const EV=require('./evening'),ev=EV.current(),se=require('./season').at(Date.now()),key=(value.bye?'bye:':'')+(value.name||'')+(tall?':'+JSON.stringify(value.trip):'')+'|'+ev.key+'|'+(se?se.kind:'');   // (1.6.30) the day's pictures   // (1.6.29) Evening mode's colour
-  if(this.key!==key){const cv=p.draw(value.name,!!value.bye,value.trip||null,se),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
+  if(this.ref&&this.tall!==tall)this.close();
+  if(!this.ref){const h=tall==='t'?p.th:tall?p.bh:p.h,y=tall==='t'?p.ty:tall?p.by:p.y;this.ref=this.client.image(Object.assign({target:p.target,klass:p.klass,z:p.z,x:p.x,y,w:p.w,h,iw:p.w,ih:h,visible:false},p.contend?{exclusive:true,contend:false}:{}));if(!this.ref)return false;this.tall=tall;}
+  const EV=require('./evening'),ev=EV.current(),se=require('./season').at(Date.now()),key=(value.bye?'bye:':'')+(value.name||'')+(tall?':'+JSON.stringify(value.trip||value.brief):'')+'|'+ev.key+'|'+(se?se.kind:'');   // (1.6.30) the day's pictures   // (1.6.29) Evening mode's colour
+  if(this.key!==key){const cv=p.draw(value.name,!!value.bye,value.trip||null,se,value.brief||null),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
   if(!this.visible){this.client.set(this.ref,p.contend?{visible:true,contend:true}:{visible:true});this.visible=true;}
   return true;
  }
- // (1.6.43) the start's briefing (briefing.js), a layer of its own size
- brief(b){const B=require('./briefing'),p=this.place,map=p.target==='map';if(this.ref&&!this.briefed)this.close();
-  if(!this.ref){this.ref=this.client.image(Object.assign({target:p.target,klass:p.klass,z:p.z,x:((map?1088:800)-B.W)/2,y:map?(480-B.H)/2:B.Y,w:B.W,h:B.H,iw:B.W,ih:B.H,visible:false},p.contend?{exclusive:true,contend:false}:{}));if(!this.ref)return false;this.briefed=true;}
-  const EV=require('./evening'),ev=EV.current(),key='brief'+B.key(b)+ev.key;
-  if(this.key!==key){const cv=B.draw(b,map),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
-  if(!this.visible){this.client.set(this.ref,p.contend?{visible:true,contend:true}:{visible:true});this.visible=true;}
-  return true;}
  hide(){if(this.ref&&this.visible){this.client.set(this.ref,this.place.contend?{visible:false,contend:false}:{visible:false});this.visible=false;}
   // (1.6.9) the summary's picture not kept
-  if(this.ref&&(this.tall||this.briefed))this.close();}
- close(){if(this.ref)this.client.drop(this.ref);this.ref=0;this.key=null;this.visible=false;this.tall=false;this.briefed=false;}
+  if(this.ref&&this.tall)this.close();}
+ close(){if(this.ref)this.client.drop(this.ref);this.ref=0;this.key=null;this.visible=false;this.tall='';}
 }
-module.exports={GreetingOverlay,text,draw,drawCluster,W,H,X,Y,CW,CH,CX,CY,TH,TCH};
+module.exports={GreetingOverlay,text,draw,drawCluster,W,H,X,Y,CW,CH,CX,CY,TH,TCH,BH,BCH};

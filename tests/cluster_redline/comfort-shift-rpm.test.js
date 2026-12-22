@@ -12,15 +12,15 @@ assert.strictEqual(settings({shiftRpm:6200,comfortShiftRpm:2500}).shiftRpm,6000,
 // the gears
 ['S1','M3','S8','M10'].forEach(g=>assert(shiftGear(g),g));['D4','P','R','N','4','--','S',null,undefined].forEach(g=>assert(!shiftGear(g),String(g)));
 const eco=settings({shiftGoal:'eco'}),acc=settings({}),off=settings({shiftGoal:'off'}),at=(config,rpm,gear,shift)=>alertState({config,rpm,gear:gear||'S3',shift:!!shift,flash:true});
-assert.strictEqual(at(eco,1600).visible,false);assert.strictEqual(at(eco,1800).stage,'green');assert.strictEqual(at(eco,2200).stage,'yellow');assert.strictEqual(at(eco,2400).stage,'red');
-assert.strictEqual(at(eco,2400).dark,false,'red before the change point is lit');assert(at(eco,2400).lit<12);assert.strictEqual(at(eco,2500,'S3',true).lit,12);
+assert.strictEqual(at(eco,1990).visible,false);assert.strictEqual(at(eco,2100).stage,'green');assert.strictEqual(at(eco,2300).stage,'yellow');assert.strictEqual(at(eco,2450).stage,'red');
+assert.strictEqual(at(eco,2450).dark,false,'red before the change point is lit');assert(at(eco,2450).lit<12);assert.strictEqual(at(eco,2500,'S3',true).lit,12);
 assert.strictEqual(at(acc,3800).visible,false);assert.strictEqual(at(acc,4500).stage,'green');assert.strictEqual(at(acc,5200).stage,'yellow');assert.strictEqual(at(acc,5800).stage,'red');
-for(let r=1700,last=0;r<=2500;r+=20){const l=at(eco,r).lit;assert(l>=last,'fills, never back');last=l;}
+for(let r=2000,last=0;r<=2500;r+=20){const l=at(eco,r).lit;assert(l>=last,'fills, never back');last=l;}
 assert.strictEqual(at(acc,5800,'D3').visible,false,'nothing in D');assert.strictEqual(at(off,5800).visible,false,'nothing with Off');
 assert.strictEqual(shiftSpec(settings({shiftGoal:'eco',engineProfile:'diesel'}),'S2').shift,2000);
 // the Redline layouts' cue: the same points in S, out of reach in D
 {const RL=require(root+'/redline-hud'),f=(gear,rpm)=>RL.frame({config:eco,rpm,gear,shift:false,flash:true,aux:{}},0,'hud');
- assert.deepStrictEqual([f('S3',2000).cue.from,f('S3',2000).cue.yellow,f('S3',2000).cue.red,f('S3',2000).cue.at],[1700,2100,2350,2500]);assert(f('D3',2000).cue.from>1e8,'out of reach in D');}
+ assert.deepStrictEqual([f('S3',2000).cue.from,f('S3',2000).cue.yellow,f('S3',2000).cue.red,f('S3',2000).cue.at],[2000,2250,2400,2500]);assert(f('D3',2000).cue.from>1e8,'out of reach in D');}
 
 const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
 const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}},null,'1.6.43');

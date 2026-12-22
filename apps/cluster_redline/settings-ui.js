@@ -1442,7 +1442,7 @@ class SettingsPage{
  drawDriver(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=this.settings.get('driverProfiles')==='on';
   cv.text(tr('Settings per driver'),100,126,32,'#ef4050',{literal:true});
-  [['driverProfiles',on?'on':'off','Settings per driver'],['greetHello',cfg.greetHello,'Greeting at the engine start'],['greetBrief',cfg.greetBrief,'Briefing after the greeting'],['greetBye',cfg.greetBye,'Goodbye when the engine is switched off']].forEach(([key,now,label],i)=>{
+  [['driverProfiles',on?'on':'off','Settings per driver'],['greetHello',cfg.greetHello,'Greeting at the engine start'],['greetBrief',cfg.greetBrief,'Briefing under the greeting'],['greetBye',cfg.greetBye,'Goodbye when the engine is switched off']].forEach(([key,now,label],i)=>{
    const y=144+i*66;cv.text(tr(label),100,y+39,26,on||!i?'#f3f5f7':'#7f8b9a',{literal:true});
    // (1.6.9, the user) the goodbye: Trip summary / Goodbye / Off
    (key==='greetBye'?[['summary','Trip summary',244,234],['on','Goodbye only',244,234],['off','Off',244,234]]:[['on','On',366,352],['off','Off',366,352]]).forEach((o,j)=>this.button(cv,local,tr(o[1]),820+j*o[2],y,o[3],58,()=>set(key,o[0]),now===o[0],key+'-'+o[0]));

@@ -891,8 +891,8 @@ function start(ctx) {
             // (1.6.9, the user) the goodbye with the drive's summary (trip-meter.js)
             tripMeter.tick(engineOn, speedKmh, at);
             if (greetingNow && greetingNow.bye && config.greetBye === 'summary') { const trip = tripMeter.summary(); if (trip) greetingNow = Object.assign({}, greetingNow, { trip }); }
-            // (1.6.43, the user) then the briefing, and every other display of the app hidden meanwhile (not while driving off, nor under the layout editor's preview)
-            if (greetingNow && greetingNow.brief) { const b = require('./briefing').of(controller.aux, config); greetingNow = b ? { brief: b } : null; }
+            // (1.6.43, the user) the briefing under the hello, and every other display of the app hidden meanwhile (not while driving off, nor under the layout editor's preview)
+            if (greetingNow && greetingNow.brief) { const b = require('./briefing').of(controller.aux, config); greetingNow = b ? { name: greetingNow.name, brief: b } : { name: greetingNow.name }; if (b) driverGreeting.briefed(); }
             overlayHold.hold(!!greetingNow && !drivingOff && !pv);
             greetingOverlay.tick(hudReady ? greetingNow : null);
             clusterGreeting.tick(mapReady ? greetingNow : null);
@@ -902,7 +902,7 @@ function start(ctx) {
             // moving off, and the headway under 0.5 s while closing in (1 km/h+; stricter than its red: 1.0 s at 5 km/h+)
             { const bs = blindOn || sidesOn ? blindSpot.read(at) : null, dir = controller.turn && controller.turn.indicator, red = (side) => !!bs && (bs[side] === 2 || bs[side] === 1 && (dir === side || dir === 'both'));
               const lv = lanesNow && lanesNow.levels, hw = leadNow && headwayOn && typeof leadNow.headway === 'number' && leadNow.headway < 0.5 && typeof leadNow.closing === 'number' && leadNow.closing <= -1;
-              soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye && !greetingNow.brief), bye: !!(greetingNow && greetingNow.bye),
+              soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye),
                   door: live && config.appEnabled && doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3,
                   blind: red('left') || red('right'), cutin: !!(roadHit && roadHit.kind === 'cutin'), vru: !!(roadHit && roadHit.kind === 'vru'),
                   lane: !!(lv && (lv.left === 'over' || lv.right === 'over')), light: live && lightGoNow, lead: !!(live && departureOn && going), headway: !!(live && hw),

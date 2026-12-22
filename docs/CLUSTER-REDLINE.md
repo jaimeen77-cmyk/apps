@@ -194,7 +194,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 |---|---|---|
 | Settings per driver | On / Off (default) | Checks the car's current user (driver profile) every 5 s and keeps the settings per driver. A new driver starts from the current settings. |
 | Greeting at the engine start | On (default) / Off | `Hello, <name>` for 5 s at the top of the HUD and in the cluster's middle at the engine start. |
-| Briefing after the greeting | On (default) / Off | 1.6.43. For 5 s after the greeting: the outside temperature, the lowest tyre pressure and the battery, with a line for a low value or possible ice. Values the car does not send are left out. |
+| Briefing under the greeting | On (default) / Off | 1.6.43. Under the greeting's words: the outside temperature, the lowest tyre pressure and the battery, with a line for a low value or possible ice. Values the car does not send are left out. |
 | Goodbye when the engine is switched off | Trip summary / Goodbye only (default) / Off | **Trip summary** (1.6.9): under the words, the drive's time, distance, average and top speed (counted by the app since the engine started; off for over 10 min starts a new drive). `Goodbye` for 5 s when the car is switched off: with IterioDev's **Comfort** installed, when the car's power state (carOn) goes off (about 5 s after the engine; not at an auto start-stop stop); without it, when the engine is switched off in P, or put in P within 2 s of switching off (1.5.111). |
 | Greeting sounds | opens a screen | see below |
 
@@ -590,13 +590,13 @@ It fills green, yellow, red as the change point comes near, and all of it flashe
 
 | Shift alert | Vehicle | Green from | Yellow | Red | All flashing |
 |---|---|---|---|---|---|
-| Fuel economy | petrol, eDrive, M | 1700 | 2100 | 2350 | **2500** |
-| Fuel economy | diesel | 1400 | 1700 | 1880 | **2000** |
+| Fuel economy | petrol, eDrive, M | 2000 | 2250 | 2400 | **2500** |
+| Fuel economy | diesel | 1500 | 1750 | 1900 | **2000** |
 | Acceleration | petrol, eDrive | 3900 | 5100 | 5700 | **6000** |
 | Acceleration | diesel | 2900 | 3750 | 4200 | **4400** |
 | Acceleration | M | 4200 | 5500 | 6200 | **6500** |
 
-- Fuel economy follows the usual eco-driving advice (petrol 2000-2500 rpm, diesel about 2000), Acceleration the range of the engines' peak power. They are not measured for each car.
+- Fuel economy is green from where the usual eco-driving range begins (petrol 2000-2500 rpm, diesel 1500-2000) and flashes at its end, Acceleration the range of the engines' peak power. They are not measured for each car.
 - None in D, or when the car does not say S or M. While the engine is cold, never later than the advised rpm.
 
 ### 4-5. HUD position / size, Cluster position / size

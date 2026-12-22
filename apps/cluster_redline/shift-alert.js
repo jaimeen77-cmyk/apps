@@ -3,14 +3,15 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 // (1.6.43, the user) The shift alert follows one choice, shiftGoal: 'eco' (change up early, for the fuel), 'accel' (rev it
 // out, for the acceleration) or 'off'; the rpm numbers are no longer chosen. Only in the S and M gears.
 // [green starts, yellow, red, change up (full, flashing red)] by vehicle type:
-//  eco    the eco-driving advice: petrol 2,000-2,500 rpm (AA, DGT), diesel about 2,000 rpm
+//  eco    green from where the eco-driving advice begins (the user: green from the best economy), full at its end: petrol
+//         2,000-2,500 rpm (AA, Tesco, DGT), diesel 1,500-2,000 rpm (Webfleet, Which?, AA)
 //  accel  past the engine's peak power, with room to react before its limit: petrol (B48 / B58) about 5,000-6,500 of 7,000,
 //         diesel (B47 / B57) 4,000-4,400, M (S58) 6,250 of 7,200
 const POINTS={
- petrol:{eco:[1700,2100,2350,2500],accel:[3900,5100,5700,6000]},
- hybrid:{eco:[1700,2100,2350,2500],accel:[3900,5100,5700,6000]},
- diesel:{eco:[1400,1700,1880,2000],accel:[2900,3750,4200,4400]},
- m:{eco:[1700,2100,2350,2500],accel:[4200,5500,6200,6500]},
+ petrol:{eco:[2000,2250,2400,2500],accel:[3900,5100,5700,6000]},
+ hybrid:{eco:[2000,2250,2400,2500],accel:[3900,5100,5700,6000]},
+ diesel:{eco:[1500,1750,1900,2000],accel:[2900,3750,4200,4400]},
+ m:{eco:[2000,2250,2400,2500],accel:[4200,5500,6200,6500]},
 };
 const GOALS=['eco','accel','off'];
 /** The gear as shown ('S3', 'M4'): only these have the shift alert. */
