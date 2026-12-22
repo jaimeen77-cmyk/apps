@@ -1,4 +1,4 @@
-# HUD Redline 1.6.49 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.50 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.27**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.49** at the top right means it is done.
+4. Open the app: **v1.6.50** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -693,7 +693,8 @@ Since 1.6.29. Basic → **Evening mode**.
 - **No lyrics**: the whole cover (its blurred self at both sides, a little darker for the night) / the cover and the title (as before, the default).
 - **Lyrics**: a small cover and two lines / one line and the title / three lines (before, now, next) / the lyrics only, very big. Three dots light up in the last three seconds before the words.
 - **The cluster** (1.6.46): its Music layout has its own three looks: the whole cover (as before, the default), a small cover and three lines, the lyrics only. The readouts stay; a song without lyrics shows the whole cover.
-- **A song without lyrics** (1.6.47): with a lyrics look chosen, the **Song without lyrics** button chooses what shows instead. HUD: the cover and the title (default), the whole cover, the title only. Cluster: the whole cover (default), a small cover and the title, the title only. It also shows for the seconds the lyrics take to come, and for the first five seconds of every song even when its lyrics are here (1.6.48).
+- **Cover colour** (1.6.50, HUD): the button in the bottom row; each press takes the next: **Off** (red line, white lyrics, as before) / **Song line** / **Line + lyrics** (default). The song's line and the lyrics line now take the main colour of the album cover, made light enough to read. A black-and-white cover, or none, stays red and white; the whole cover alone has nothing to colour. The cluster's lyrics stay white.
+- **A song without lyrics** (1.6.47): with a lyrics look chosen, the **Without lyrics** button (cluster: **Song without lyrics**) chooses what shows instead. HUD: the cover and the title (default), the whole cover, the title only. Cluster: the whole cover (default), a small cover and the title, the title only. It also shows for the seconds the lyrics take to come, and for the first five seconds of every song even when its lyrics are here (1.6.48).
 - **BC mode and drive modes** (1.6.47): each BC page, and each drive mode with a screen of its own, keeps its own look. Setting one up: Music, the look, **Next**, Position / size, **Done**.
 - **Timing and fetching**: 0.5 s earlier or later, for **this song only** (up to 10 s, kept with the song) and for **all songs** (up to 5 s, for the phone's and the car's delay).
 - **It needs the internet**: connect the car to the phone's hotspot in the Store's Wi-Fi settings. Lyrics fetched once stay in the car (up to 500 songs) and need no internet again; songs heard offline are fetched when it is back.

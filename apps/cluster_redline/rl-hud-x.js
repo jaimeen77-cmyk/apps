@@ -706,9 +706,11 @@ function drawFull(cv,f,m,x,y,MD){
  const o={font:'bold',literal:true,align:'right'},tw=(W-FULL_H)/2-34,xr=x+(W-FULL_H)/2-18,p=[[50,2],[42,3],[36,4]].find(q=>MD.wrap(cv,m.title,q[0],tw,o,99).length<=q[1])||[36,4],rows=MD.wrap(cv,m.title,p[0],tw,o,p[1]),st=Math.round(p[0]*1.1);
  rows.forEach((t,i)=>cv.text(t,xr,y+54+i*st,p[0],m.playing?C.text:ECO.dim,o));cv.text(MD.fit(cv,m.artist,36,tw,o),xr,y+54+(rows.length-1)*st+48,36,ECO.dim,o);
 }
+// (1.6.50) the cover's colour (music-draw.js tint) for the song's line and the lyrics line now (a title in its place stays white)
+const lineCol=m=>!m.playing?ECO.dim:m.tint?m.tint.line:[230,40,40,255],wordCol=m=>!m.playing?ECO.dim:m.tint&&m.tint.word&&!m.lyrics.name?m.tint.word:C.text;
 // the looks without the cover: three lines (before, now, next), or the line now alone, as big as it fits
 function drawWords(cv,m,x,y,MD){
- const l=m.lyrics,W=1080-x,cx=x+W/2,o={font:'bold',literal:true,align:'center'},on=m.playing?C.text:ECO.dim,three=l.style==='lines',mid=y+(three?170:163);
+ const l=m.lyrics,W=1080-x,cx=x+W/2,o={font:'bold',literal:true,align:'center'},on=wordCol(m),three=l.style==='lines',mid=y+(three?170:163);
  const S=three?[[76,1],[64,1],[54,2]]:[[112,1],[100,1],[88,1],[88,2],[70,3]];
  if(l.now){const p=S.find(q=>MD.wrap(cv,l.now,q[0],W,o,99).length<=q[1])||S[S.length-1],r=MD.wrap(cv,l.now,p[0],W,o,p[1]),st=Math.round(p[0]*1.1);r.forEach((t,i)=>cv.text(t,cx,mid-(r.length-1)*st/2+p[0]*0.36+i*st,p[0],on,o));}
  else if(l.dots!==null)for(let i=0;i<3;i++)cv.circle(cx-52+i*52,mid,13,i<l.dots?on:[70,72,80,255]);
@@ -716,7 +718,7 @@ function drawWords(cv,m,x,y,MD){
 }
 function drawLyrics(cv,f,m,x,y,MD){
  if(m.lyrics.style==='lines'||m.lyrics.style==='only'){drawWords(cv,m,x,y,MD);return;}
- const l=m.lyrics,big=l.style==='big',o={font:'bold',literal:true},c=big?Object.assign({align:'center'},o):o,name=[m.title,m.artist].filter(Boolean).join(' · '),on=m.playing?C.text:ECO.dim,W=1080-x;
+ const l=m.lyrics,big=l.style==='big',o={font:'bold',literal:true},c=big?Object.assign({align:'center'},o):o,name=[m.title,m.artist].filter(Boolean).join(' · '),on=wordCol(m),W=1080-x;
  const s=big?0:236,tx=big?x+W/2:x+s+32,tw=big?W:1080-tx;
  if(!big&&!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s)))cv.fillRect(x,y,s,s,[38,40,46,255]);
  const dots=cy=>{if(l.dots===null)return;const x0=big?tx-52:tx+14;for(let i=0;i<3;i++)cv.circle(x0+i*52,cy,13,i<l.dots?on:[70,72,80,255]);};
@@ -729,7 +731,7 @@ function drawLyrics(cv,f,m,x,y,MD){
   if(rows.length){const top=mid-(rows.length-1)*step/2+p[0]*0.36;rows.forEach((t,i)=>cv.text(t,tx,top+i*step,p[0],on,o));}else dots(mid);
   if(next)cv.text(MD.fit(cv,l.next,44,tw,o),tx,y+226,44,ECO.dim,o);
  }
- if(m.time){const by=y+300,k=Math.max(0,Math.min(1,m.time.pos/m.time.dur));cv.fillRect(x,by-5,W,10,[70,72,80,255]);if(k>0)cv.fillRect(x,by-5,Math.round(W*k),10,m.playing?[230,40,40,255]:ECO.dim);}
+ if(m.time){const by=y+300,k=Math.max(0,Math.min(1,m.time.pos/m.time.dur));cv.fillRect(x,by-5,W,10,[70,72,80,255]);if(k>0)cv.fillRect(x,by-5,Math.round(W*k),10,lineCol(m));}
 }
 function drawMusic(cv,f,h){
  const m=f.music,d=f.d,MD=require('./music-draw');
@@ -755,10 +757,10 @@ function drawMusic(cv,f,h){
    const top=y+Math.max(0,(avail-hgt)/2)+z*0.8;
    tl.forEach((t,i)=>cv.text(t,tx,top+i*step,z,m.playing?C.text:ECO.dim,o));
    const ay=top+(tl.length-1)*step+az*1.3;cv.text(MD.fit(cv,m.artist,az,tw,o),tx,ay,az,ECO.dim,o);
-   if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,[230,40,40,255],o);
+   if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,m.tint?m.tint.line:[230,40,40,255],o);
    if(tm){const ts=56,by=y+s+44,l0=MD.clock(tm.pos),l1=MD.clock(tm.dur),w0=(cv.textWidth?cv.textWidth('00:00',ts,{font:'bold'}):ts*2.6)+18,bx=x+w0,bw=1080-w0-bx,k=Math.max(0,Math.min(1,tm.pos/tm.dur));
     const tc=m.playing?[225,225,225,255]:ECO.dim;cv.text(l0,x,by+ts*0.36,ts,tc,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,tc,{font:'bold',align:'right'});
-    if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,m.playing?[230,40,40,255]:ECO.dim);cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
+    if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,lineCol(m));cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
   else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}}
  if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
 }

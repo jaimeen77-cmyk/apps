@@ -2,6 +2,16 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.50: the Music HUD in the album cover's colour
+
+With each song the song's line and the lyrics line now take the main colour of the album cover.
+
+![The album cover's colour](../screenshots/whats-new/1.6.50/cover-colour-en.jpg)
+
+HUD display setting → Design → Music, the **Cover colour** button at the bottom: Off / Song line / Line + lyrics (default).
+
+※ A black-and-white cover stays red and white as before. The cluster's lyrics stay white.
+
 ## 1.6.49: no empty boxes in the English texts
 
 - Some English screens (Lead-car headway, Weather, Traffic light, Parking radar and others) showed an empty box in place of an arrow. Fixed.
