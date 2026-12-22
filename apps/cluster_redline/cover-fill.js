@@ -34,17 +34,18 @@ function note(cv, x, y, s) {
 // the picture's loops work from tables of each column's and row's place in the cover (the same pixels as at())
 const bases = new Map();
 function axis(n, scale, max) { const i = new Int32Array(n), f = new Float32Array(n), m = max - 1.001; for (let k = 0; k < n; k++) { let u = (k + 0.5) * scale - 0.5; u = u < 0 ? 0 : u > m ? m : u; i[k] = u | 0; f[k] = u - i[k]; } return { i, f }; }
-function picture(img, w, h) {
-    const { Canvas } = require('./kit/canvas'), cv = new Canvas(w, h), d = cv.d, s = Math.min(w, h), x0 = Math.round((w - s) / 2), y0 = Math.round((h - s) / 2);
-    if (!ok(img)) { cv.clear([0, 0, 0, 255]); note(cv, x0, y0, s); return cv; }
-    const b = blurred(img, w, h), BX = axis(w, b.w / w, b.w), BY = axis(h, b.h / h, b.h), CX = axis(s, img.w / s, img.w), CY = axis(s, img.h / s, img.h), p = img.rgb, g = b.rgb, rw = img.w * 3, gw = b.w * 3;
+// place: {s, x, y, dim} the cover's square and the sides' darkness (1.6.46, the looks with lyrics; s 0: the blurred picture alone)
+function picture(img, w, h, place) {
+    const { Canvas } = require('./kit/canvas'), cv = new Canvas(w, h), d = cv.d, s = place ? place.s : Math.min(w, h), x0 = place ? place.x : Math.round((w - s) / 2), y0 = place ? place.y : Math.round((h - s) / 2), dim = place ? place.dim : DIM;
+    if (!ok(img)) { cv.clear([0, 0, 0, 255]); if (s) note(cv, x0, y0, s); return cv; }
+    const b = blurred(img, w, h), BX = axis(w, b.w / w, b.w), BY = axis(h, b.h / h, b.h), CX = axis(s, img.w / (s || 1), img.w), CY = axis(s, img.h / (s || 1), img.h), p = img.rgb, g = b.rgb, rw = img.w * 3, gw = b.w * 3;
     for (let y = 0; y < h; y++) { const inY = y >= y0 && y < y0 + s, by = BY.i[y], fy = BY.f[y], g0 = by * gw, g1 = g0 + gw;
         let cy = 0, ey = 0, r0 = 0, r1 = 0; if (inY) { cy = CY.i[y - y0]; ey = CY.f[y - y0]; r0 = cy * rw; r1 = r0 + rw; }
         for (let x = 0, o = y * w * 4; x < w; x++, o += 4) {
             if (inY && x >= x0 && x < x0 + s) { const k = x - x0, fx = CX.f[k], i = r0 + CX.i[k] * 3, j = r1 + CX.i[k] * 3;
                 for (let c = 0; c < 3; c++) d[o + c] = (p[i + c] * (1 - fx) + p[i + 3 + c] * fx) * (1 - ey) + (p[j + c] * (1 - fx) + p[j + 3 + c] * fx) * ey; }
             else { const fx = BX.f[x], i = g0 + BX.i[x] * 3, j = g1 + BX.i[x] * 3;
-                for (let c = 0; c < 3; c++) d[o + c] = ((g[i + c] * (1 - fx) + g[i + 3 + c] * fx) * (1 - fy) + (g[j + c] * (1 - fx) + g[j + 3 + c] * fx) * fy) * DIM; }
+                for (let c = 0; c < 3; c++) d[o + c] = ((g[i + c] * (1 - fx) + g[i + 3 + c] * fx) * (1 - fy) + (g[j + c] * (1 - fx) + g[j + 3 + c] * fx) * fy) * dim; }
             d[o + 3] = 255; } }
     return cv;
 }
@@ -109,12 +110,48 @@ function readouts(cv, list, w, h) {
         }); });
 }
 /** The cover picture (draw's canvas, kept) with the readouts over it, into out (reused; a new canvas the first time). */
-function compose(base, list, out) {
+function compose(base, list, out, row) {
     const { Canvas } = require('./kit/canvas'); if (!out || out.w !== base.w || out.h !== base.h) out = new Canvas(base.w, base.h);
-    out.d.set(base.d); readouts(out, list, base.w, base.h); return out;
+    out.d.set(base.d); (row ? readoutRow : readouts)(out, list, base.w, base.h); return out;
 }
 /** What the readouts show, for render-state.js: a new number repaints them (the cover itself is kept). */
 function readKey(list) { return list.map((r) => r.side + r.label + '\u0001' + r.value + r.unit + r.tone).join('|'); }
 /** The key: the picture, the title and the artist (1.6.18), paused or not (1.6.19); a song's time repaints nothing. */
 function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + '|t:' + (m.title || '') + '\u0001' + (m.artist || '') + (m.paused ? '|p' : ''); }
-module.exports = { picture, W, H, draw, key, blurred, at, reads, readouts, compose, readKey, picture, stats };
+// (1.6.46, the user: "the cluster too") the cluster's Music looks with the song's lyrics (lyrics.js): 'side' the cover as
+// before with three lines on the blurred side at the right; 'cover' the cover smaller at the left, the lines big beside it;
+// 'words' the lines alone over the blurred cover. No song time: a new line repaints, nothing else does. A song without
+// lyrics: the cover filling the display, as before.
+const LOOKS = ['fill', 'side', 'cover', 'words'];
+/** The look drawn now: the one chosen, or 'fill' without lyrics. */
+function lookOf(state) { const l = (state.config || {}).clusterMusicLook, m = (state.aux || {}).music; return m && m.clusterLyrics && LOOKS.indexOf(l) > 0 ? l : 'fill'; }
+/** What the lyrics show, for render-state.js. */
+function wordsKey(state) { const k = lookOf(state); if (k === 'fill') return null; const m = state.aux.music, l = m.clusterLyrics; return [k, l.prev, l.now, l.next, l.dots, !!m.paused]; }
+/** The picture under the lyrics. low: the readouts have a row at the bottom. */
+function base(m, look, low, w, h) {
+    if (look === 'side') return draw(Object.assign({}, m, { paused: false }), w, h);
+    const k = (h || H) / H, s = look === 'cover' ? Math.round(290 * k) : 0; w = w || W; h = h || H;
+    const cv = picture(m && m.cover, w, h, { s, x: Math.round(48 * k), y: Math.round((low ? 48 : 95) * k), dim: 0.34 }); return cv;
+}
+function words(cv, m, look, list, w, h) {
+    const MD = require('./music-draw'), k = h / H, l = m.clusterLyrics, low = list.length > 0, side = look === 'side', mid = look === 'words', o = { font: 'bold', literal: true, align: mid ? 'center' : 'left' };
+    const cover = Math.min(w, h), x0 = side ? Math.round((w + cover) / 2 + 20 * k) : look === 'cover' ? 378 * k : 54 * k, tw = w - x0 - (side ? 22 : 54) * k, x = mid ? w / 2 : x0;
+    const under = side ? list.filter((r) => r.side === 1).length * 100 : low ? 110 : 0, top = (side ? 30 : low ? 40 : 60) * k, bottom = h - (under + (side ? 30 : low ? 16 : 60)) * k;
+    const white = m.paused ? [150, 154, 162, 255] : [255, 255, 255, 255], grey = [178, 186, 198, 255], S = side ? [[44, 2], [38, 3], [32, 4], [28, 5]] : mid ? [[84, 1], [70, 1], [60, 2], [48, 3]] : [[68, 1], [58, 1], [50, 2], [42, 3]], sub = Math.round((side ? 24 : 36) * k), subRows = side ? 2 : 1;
+    const wrap = (t, z, n) => MD.wrap(cv, t, z, tw, o, n), put = (rows, y, z, col) => rows.forEach((t, i) => cv.text(MD.fit(cv, t, z, tw, o), x, y + i * Math.round(z * 1.18), z, col, o));
+    let y0 = top; if (!side) { const z = Math.round(26 * k); cv.text(MD.fit(cv, [m.title, m.artist].filter(Boolean).join(' · '), z, tw, o), x, y0 + z, z, grey, o); y0 += 48 * k; }
+    const cy = (y0 + bottom) / 2; let half = 24 * k;
+    if (l.now) { const p = S.find((q) => MD.wrap(cv, l.now, q[0] * k, tw, o, 99).length <= q[1]) || S[S.length - 1], z = p[0] * k, rows = wrap(l.now, z, p[1]), st = Math.round(z * 1.18); half = rows.length * st / 2; put(rows, cy - half + z * 0.95, z, white); }
+    else if (l.dots !== null) { const r = 9 * k, c0 = mid ? x - 36 * k : x + r; for (let i = 0; i < 3; i++) cv.circle(c0 + i * 36 * k, cy, r, i < l.dots ? white : [110, 116, 126, 255]); }
+    const st = Math.round(sub * 1.18), gap = (side ? 16 : 20) * k, room = (n) => Math.max(0, Math.min(subRows, Math.floor(n / st)));
+    const a = room(cy - half - gap - y0), b = room(bottom - cy - half - gap);
+    if (l.prev && a) { const r = wrap(l.prev, sub, a); put(r, cy - half - gap - r.length * st + sub * 0.95, sub, [140, 147, 158, 255]); }
+    if (l.next && b) put(wrap(l.next, sub, b), cy + half + gap + sub * 0.95, sub, grey);
+}
+/** The readouts in one row at the bottom ('cover' and 'words': the blurred sides are the lyrics'). */
+function readoutRow(cv, list, w, h) {
+    const k = h / H, n = { font: 'num', literal: true, align: 'center' }, l = { literal: true, font: 'bold', align: 'center' }, cw = (w - 96 * k) / list.length;
+    list.forEach((r, i) => { const x = 48 * k + cw * (i + 0.5), z = Math.round(48 * k), uz = Math.round(20 * k), vw = cv.textWidth(r.value, z, n), uw = r.unit ? cv.textWidth(r.unit, uz, l) + 6 * k : 0;
+        cv.text(r.label, x, h - 78 * k, Math.round(20 * k), GREY, l); cv.text(r.value, x - uw / 2, h - 28 * k, z, TONE[r.tone] || TONE.text, n); if (r.unit) cv.text(r.unit, x - uw / 2 + vw / 2 + 6 * k, h - 28 * k, uz, GREY, { literal: true, font: 'bold' }); });
+}
+module.exports = { LOOKS, lookOf, wordsKey, base, words, readoutRow, picture, W, H, draw, key, blurred, at, reads, readouts, compose, readKey, stats };

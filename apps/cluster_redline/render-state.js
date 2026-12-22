@@ -58,7 +58,7 @@ function key(s,d){
  // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its M mark: the
  // rpm in its key repainted (and compared, and copied: 1.5 MB each) the whole HUD at every frame while driving
  // (1.6.17) the cluster's Music layout (cover-fill.js): the cover alone, so a song's time or a new song with the same picture repaints nothing
- if(face&&d==='cluster'&&c.clusterDesign==='rl-music'&&!c.clusterRpmGaugeHidden){values.push(configToken(c,d),['cover',require('./cover-fill').key((s.aux||{}).music||null)],['reads',require('./cover-fill').readKey(require('./cover-fill').reads(s))]);}
+ if(face&&d==='cluster'&&c.clusterDesign==='rl-music'&&!c.clusterRpmGaugeHidden){values.push(configToken(c,d),['cover',require('./cover-fill').key((s.aux||{}).music||null)],['reads',require('./cover-fill').readKey(require('./cover-fill').reads(s))]);const w=require('./cover-fill').wordsKey(s);if(w)values.push(['words',w]);}
  // (1.6.44) Route & standstill: only what its page shows (standing, the revs repaint nothing)
  else if(face&&d==='cluster'&&c.clusterDesign==='rl-guide'){values.push(configToken(c,d));if(!c.clusterRpmGaugeHidden)values.push(['redline',require('./redline-hud').key(s,d)]);}
  else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
