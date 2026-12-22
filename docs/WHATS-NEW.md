@@ -2,6 +2,11 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.56: more section cameras
+
+- Section cameras that showed as plain speed cameras, and 12 expressway sections missing in the list, are in. There are 543 starts now, 437 of them with the average speed.
+- Leaving the expressway inside a section ends its average speed soon after. It used to stay until the section's whole length was driven.
+
 ## 1.6.55: cameras facing the other way are left out
 
 Cameras that check the opposite lanes no longer show. The way each camera faces was worked out with a map, for 71 % of the list.

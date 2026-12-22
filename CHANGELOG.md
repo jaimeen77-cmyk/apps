@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.56 (more section cameras; the average ends when you leave the road)
+
+- **Section cameras**: 543 starts (489 before), 437 with a length and so with the average speed (396 before).
+  - Those whose place says start or end while the list's section column is empty were taken for plain speed cameras.
+  - Lengths filled in from 한국도로공사's list of expressway sections; 12 starts missing in the public list are placed by their km post along the map's expressways (`tools/speed-cams/sections.py`).
+- Fixed: leaving the expressway inside a section kept its average speed up until the section's whole length was driven. It now ends soon after, where the list has the section's end camera.
+
 ## HUD Redline 1.6.55 (cameras facing the other way are left out)
 
 - **The way each camera faces** is worked out for 71 % of the public list, from its place words (`A→B`) and the map's names and roads (Overture Maps, © OpenStreetMap contributors; `tools/speed-cams/directions.py`). Only the way itself is in the app.

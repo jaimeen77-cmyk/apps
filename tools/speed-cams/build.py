@@ -27,6 +27,7 @@ def num(s):
 def main():
     rows = read(sys.argv[1])
     ways = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}   # directions.py's, by row
+    more = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {'flags': {}, 'lengths': {}, 'add': []}   # sections.py's
     out, kinds, dates = [], collections.Counter(), collections.Counter()
     seen = {}
     for row, r in enumerate(rows):
@@ -40,8 +41,9 @@ def main():
         elif se not in SPEED:
             continue
         sec = (r.get('REGLT_SCTN_LC_SE') or '').strip()
+        sec = str(more['flags'].get(str(row), sec))
         flags |= 4 if sec in ('1', '01') else 8 if sec in ('2', '02') else 0
-        length = num(r.get('OVRSPD_REGLT_SCTN_LT')) or 0
+        length = num(r.get('OVRSPD_REGLT_SCTN_LT')) or more['lengths'].get(str(row), 0)
         # some rows give the section's length in metres instead of km; a section is 30 km at most
         if length > 100:
             length /= 1000
@@ -63,6 +65,10 @@ def main():
         out.append(seen[key])
         kinds['section' if flags & 12 else 'child' if flags & 1 else 'elder' if flags & 2 else 'speed'] += 1
         dates[(r.get('REFERENCE_DATE') or '')[:10]] += 1
+    for lat, lon, limit, length, way in more['add']:   # a section start placed by its km post
+        out.append([round(lat * 1e6), round(lon * 1e6), limit, 4, round(length * 100), [way, 1]])
+        kinds['section'] += 1
+    print('section starts', sum(1 for c in out if c[3] & 4), 'without a length', sum(1 for c in out if c[3] & 4 and not c[4]))
     out.sort(key=lambda c: c[:5])
     # the way: 0 not known, 1-120 certain (3 degrees each), 121-240 likely
     code = lambda w: 0 if not w else 1 + round(w[0] / 3) % 120 + (0 if w[1] >= 0.95 else 120)

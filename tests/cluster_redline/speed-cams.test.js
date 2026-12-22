@@ -42,7 +42,7 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
 {// (1.6.54) the list: the junction cameras that check the signal and the speed in, parking cameras out; every length a real one
  assert(t.n>30000,'the signal and speed cameras: '+t.n);const sig=[...t.flags].filter(f=>f&SC.F.SIGNAL).length;assert(sig>17000&&[...t.flags].filter(f=>f&SC.F.SIGNAL&&!(f&3)).length>9000,'outside the zones too: '+sig);
  const at=(la,lo)=>{let k=0;for(let i=0;i<t.n;i++)if(Math.abs(t.lat[i]-la)<0.0001&&Math.abs(t.lon[i]-lo)<0.0001)k++;return k;};assert(at(37.2401041,127.0257842)>0,'a known one');
- assert([...t.flags].filter((f,i)=>f&SC.F.START&&!t.len[i]).length<=100,'the lengths written in metres are back');
+ assert([...t.flags].filter((f,i)=>f&SC.F.START&&!t.len[i]).length<=110,'the lengths written in metres are back');
  const sc=new SC.SpeedCams(mk([[lat0+dl(250),lon0,60,SC.F.SIGNAL]]));let v=null;for(let s=0;s<4;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);v=sc.tick(s*1000,54);}assert.strictEqual(v.camera.signal,true);}
 {// (1.6.55, the user) the way a camera faces: the other way's left out; likely ones and, when quiet, unknown ones only while speeding
  const n=t.n,c=[0,0,0];t.way.forEach(w=>{assert(w<=240);c[!w?0:w<=120?1:2]++;});assert(c[1]>10000&&c[2]>10000&&c[0]<9500,'the ways: '+c);
@@ -55,6 +55,14 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  assert(some(0,50,{quiet:true,f:SC.F.START})&&some(SO+L,50,{f:SC.F.START})&&!some(SO,50,{f:SC.F.START}),'a section start: left out only when certain');
  const fl=go(SO+L,s=>s%2?58:63);let turns=0;fl.forEach((v,i)=>{if(i&&v!==fl[i-1])turns++;});assert(fl.some(Boolean)&&turns<=2,'around the limit it does not flicker: '+turns);
  assert.strictEqual(new SC.SpeedCams(mk([[lat0,lon0,60,0]])).table().way[0],0,'an older list without ways');}
+{// (1.6.56) sections marked only by their words, and placed ones, are in; leaving the road ends the average
+ const st=[...t.flags].map((f,i)=>f&SC.F.START?i:-1).filter(i=>i>=0),near=(la,lo)=>st.find(i=>Math.abs(t.lat[i]-la)<0.002&&Math.abs(t.lon[i]-lo)<0.002);
+ assert(st.length>540,'section starts: '+st.length);const p=near(36.355167,128.234205);assert(p!==undefined&&t.len[p]===20400&&t.way[p]>0&&t.way[p]<=120,'a placed one, with its length and way');
+ const L=5000,rows=[[lat0+dl(300),lon0,100,SC.F.START,500],[lat0+dl(5300),lon0,100,SC.F.END,0]];
+ const drive=(rows,at)=>{const sc=new SC.SpeedCams(mk(rows));let inside=[];for(let s=0;s<=230;s++){const m=s*25,[y,x]=at(m);sc.position({lat:lat0+dl(y),lon:lon0+x/(111320*Math.cos(lat0*Math.PI/180)),at:s},s*1000);const v=sc.tick(s*1000,90);inside.push(!!(v&&v.camera.inside));}return inside;};
+ const on=drive(rows,m=>[m,0]),off=drive(rows,m=>m<2000?[m,0]:[2000,m-2000]),bare=drive(rows.slice(0,1),m=>m<2000?[m,0]:[2000,m-2000]);const last=a=>a.lastIndexOf(true)*25;
+ assert(last(on)>5150&&last(on)<5450,'on the road: until the end camera '+last(on));assert(last(off)>2100&&last(off)<4000,'off the road: ends soon '+last(off));assert(last(bare)>5000,'no end in the list: by the length as before '+last(bare));
+ const bend=drive([rows[0],[lat0+dl(4400),lon0+1500/(111320*Math.cos(lat0*Math.PI/180)),100,SC.F.END,0]],m=>m<3000?[m,0]:[3000+(m-3000)*0.7,(m-3000)*0.714]);assert(last(bend)>4500,'a bending road is not leaving it '+last(bend));}
 {// a stale position: nothing
  const sc=new SC.SpeedCams(mk([[lat0+dl(100),lon0,60,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);
  assert(sc.tick(1000,30));assert.strictEqual(sc.tick(6000,30),null,'4 s without a position: let go');}

@@ -18,13 +18,15 @@
 // Between fixes the distance is carried on with the car's speed. Nothing is written anywhere; positions are not kept.
 // Section cameras: passing a section's start camera starts the section (its length from the list); the average speed is
 // the distance driven over the time since, until the length (plus 300 m) is driven or its end camera is passed.
+// (1.6.56) It also ends when the car has left the road: on the section the end camera is never further away, in a straight
+// line, than what is left to drive (OFF_M to spare, and 5 % of what was driven). Without an end in the list there is no such check.
 const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 5000, HEAD_MIN_M = 10, FIX_STALE_MS = 4000;
 // (1.6.53) 37 of the list's 490 section starts had their length written in metres, not km: 655 km, so the section stayed on
 // the HUD until some section's end camera. None is longer than 30 km (한국도로공사, 2026-08: at most 28): taken as unknown.
 const SECTION_MAX_M = 30000;
 const NEAR_M = 300, NEAR_FAST_M = 500, FAST_KMH = 80, CELL = 0.01;
 const FAR_M = 1000, FAR_LIMIT = 70, side = (m) => SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.1, letGoSide = (m) => LET_GO_SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.2;
-const AWAY = 120;
+const AWAY = 120, OFF_M = 700;
 const F = { CHILD: 1, ELDER: 2, START: 4, END: 8, SIGNAL: 16 };
 let table = null;
 /** The cameras, decoded once: {n, lat[], lon[], limit[], flags[], len[] (m), cells: Map 'i|j' -> [indexes], date}. */
@@ -69,7 +71,7 @@ class SpeedCams {
         if (this.section) {
             if (v !== null) this.section.driven += v * dt;
             this.section.time += dt;
-            if (this.section.driven > this.section.len + 300) this.section = null;
+            if (this.section.driven > this.section.len + 300 || this.left(now)) this.section = null;
         }
         if (!this.fix || now - this.fix.t > FIX_STALE_MS || this.heading === null) { this.cam = null; return this.view(speed); }
         // the car's place now: the last fix carried on along the heading with the speed
@@ -95,9 +97,27 @@ class SpeedCams {
         }
         return this.view(speed);
     }
+    /** The end cameras a section starting at camera i can have: about its length away, not facing the other way. */
+    ends(i) {
+        const t = this.table(), out = [], L = t.len[i], n = Math.ceil(L / 850) + 1, ci = Math.floor(t.lat[i] / CELL), cj = Math.floor(t.lon[i] / CELL);
+        for (let di = -n; di <= n; di++) for (let dj = -n; dj <= n; dj++) for (const j of t.cells.get((ci + di) + '|' + (cj + dj)) || []) {
+            if (!(t.flags[j] & F.END)) continue;
+            const [x, y] = local(t.lat[i], t.lon[i], t.lat[j], t.lon[j]), d = Math.hypot(x, y); if (d < L * 0.75 || d > L + 300) continue;
+            const w = t.way[i], v = t.way[j]; if (w && v && Math.abs((((w - 1) % 120 - (v - 1) % 120) * 3 + 540) % 360 - 180) > AWAY) continue;
+            out.push(j);
+        }
+        return out;
+    }
+    /** Whether the car has left the section's road: every end that was possible is now further away than what is left. */
+    left(now) {
+        const s = this.section, t = this.table(); if (!s.ends.length || !this.fix || now - this.fix.t > FIX_STALE_MS) return false;
+        const rest = Math.max(0, s.len - s.driven) + OFF_M + s.driven * 0.05;
+        s.ends = s.ends.filter((j) => { const [x, y] = local(this.fix.lat, this.fix.lon, t.lat[j], t.lon[j]); return Math.hypot(x, y) <= rest; });
+        return !s.ends.length;
+    }
     passed(i) {
         const t = this.table(), f = t.flags[i];
-        if (f & F.START && t.len[i] > 0) this.section = { limit: t.limit[i], len: t.len[i], driven: 0, time: 0 };
+        if (f & F.START && t.len[i] > 0) this.section = { limit: t.limit[i], len: t.len[i], driven: 0, time: 0, ends: this.ends(i) };
         else if (f & F.END) this.section = null;
     }
     view(speed) {
