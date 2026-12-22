@@ -32,7 +32,7 @@ Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil 
 **Tested in a real car.**
 Its tested on My car and others.(g20,g30,g11 etc)
 
-→ **[User guide](docs/CLUSTER-REDLINE.md)**
+→ **[What's new in 1.6.48 (screenshots)](docs/WHATS-NEW.md)** · **[User guide](docs/CLUSTER-REDLINE.md)**
 
 Its tested on My car and others.(g20,g30,g11 etc)
 

@@ -27,7 +27,7 @@
 | ![HUD 애니메이션 (자동차 그림)](screenshots/cluster_redline/manual/car-animation-hud-ko.gif) | ![HUD 애니메이션 (내 GIF)](screenshots/cluster_redline/manual/face-hud-animation-gif-ko.jpg) |
 ![계기판 레드라인](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-ko.jpg)
 계기판과 HUD에 회전수·변속 알림·기어·부가정보(부스트·토크·오일 온도 등)를 그립니다. 디자인은 계기판 19종·HUD 18종(차분한 시계·G-G 궤적·나침반 포함), 애니메이션(내 M3 그림 또는 내 GIF), 주행 모드 묶음별 화면, BC 버튼 따라가기, 3D·형광 아이콘 HUD 길안내, 차량 알림, 앞차 간격과 앞차 출발 알림, 차선 표시, 상황 기록, 운전자별 설정과 즐겨찾기를 지원합니다.
-→ **[설명서](docs/CLUSTER-REDLINE.ko.md)**
+→ **[1.6.48 업데이트 소개 (스크린샷)](docs/WHATS-NEW.ko.md)** · **[설명서](docs/CLUSTER-REDLINE.ko.md)**
 
 ### 아이드라이브 회로 1.0.5 · iDrive 7·8 · 한국어/English
 

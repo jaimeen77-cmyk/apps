@@ -1,6 +1,6 @@
 # 허드레드라인 1.6.48 설명서 (영문판 HUD Redline, 전 계기판 레드라인)
 
-[English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 이력](../CHANGELOG.md)
+[English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 소개](WHATS-NEW.ko.md) · [업데이트 이력](../CHANGELOG.md)
 
 계기판 레드라인은 BMW 계기판(클러스터)과 HUD에 회전수(RPM)·변속 알림·기어·부가정보를 그리는 앱입니다.
 주행 모드마다 레드라인 화면·순정 화면·BC 모드를 고르고, HUD에는 길안내·차량 알림·앞차 간격·차선(옆 차선 포함)·신호등·날씨·주차 레이더·깜빡이·문 열림 경고·제로백 화면을 겹쳐 보여 줍니다. 경고마다 차의 알림음을 울릴 수 있습니다.

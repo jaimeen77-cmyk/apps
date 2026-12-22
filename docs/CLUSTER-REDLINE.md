@@ -1,6 +1,6 @@
 # HUD Redline 1.6.48 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
-[한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
+[한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
 **Tested in a real car.**
 
