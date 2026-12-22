@@ -42,14 +42,23 @@ function cleanTitle(s) { const t = String(s || '').replace(NOISE, '').replace(/\
 function cleanArtist(s) { return String(s || '').split(/\s*[•·|]\s*/)[0].replace(/\s+-\s+Topic$/i, '').split(/\s*(?:,|;|&|\bfeat\.?\s|\bft\.?\s)\s*/i)[0].trim(); }
 // "모든 날, 모든 순간 (Every day, Every Moment)": the name without its translation, for the second way of asking
 function shortTitle(s) { const t = cleanTitle(s), m = /^(.{2,}?)\s*[(\[].*$/.exec(t); return m ? m[1].trim() : t; }
+// (1.6.46) a video's title as YouTube gives it: "가수 '제목' MV", "가수 - 제목", "[MV] 가수 _ 제목(Title)": the names the song may have,
+// and what to ask for (the channel is not the artist there); null for a plain title
+function videoTitle(s) {
+    const t = cleanTitle(s).replace(/\s*\b(?:official\s*)?(?:M\/?V|music video|video)\b\s*$/i, '').trim(), first = (x) => x.replace(/[(\[].*$/, '').trim().split(/\s+/)[0] || '';
+    let m = /^(.*?)\s*['"‘“]([^'"’”]{2,})['"’”]\s*(?:\S.*)?$/.exec(t); if (m && /^(?:|.*\s|.*\))$/.test(t.slice(0, t.indexOf(m[2]) - 1))) return { names: [m[2]], q: (m[2] + ' ' + first(m[1])).trim() };
+    m = /^(.{2,}?)\s+[-–_]\s+(.{2,})$/.exec(t); if (!m) return null;
+    const names = [m[2], shortTitle(m[2]), m[1], shortTitle(m[1])], b = /\(([^)]{2,})\)\s*$/.exec(m[2]); if (b) names.push(b[1]);
+    return { names, q: (b && HAN.test(b[1]) ? b[1] : shortTitle(m[2])) + ' ' + shortTitle(m[1]) };
+}
 const bare = (s) => String(s || '').toLowerCase().replace(/[\s.,'’"“”!?~\-_()[\]]/g, '');
 function keyOf(title, artist) { return crypto.createHash('sha1').update(bare(cleanTitle(title)) + '\u0001' + bare(cleanArtist(artist))).digest('hex').slice(0, 20); }
 /** The best of LRCLIB's answers: time-synced, the same title, as long as the song played (another version runs apart). */
 function pick(list, title, dur) {
     if (!Array.isArray(list)) return null;
-    const want = bare(cleanTitle(title)), fit = list.filter((x) => {
+    const want = bare(cleanTitle(title)), v = videoTitle(title), more = v ? v.names.map(bare).filter((x) => x.length > 1) : [], fit = list.filter((x) => {
         if (!x || typeof x.syncedLyrics !== 'string' || !x.syncedLyrics || !isNum(x.duration) || Math.abs(x.duration - dur / 1000) > NEAR_S) return false;
-        const n = bare(cleanTitle(x.trackName || x.name)); return !!n && !!want && (n.indexOf(want) >= 0 || want.indexOf(n) >= 0);
+        const n = bare(cleanTitle(x.trackName || x.name)); return !!n && !!want && (n.indexOf(want) >= 0 || want.indexOf(n) >= 0 || more.indexOf(n) >= 0 || more.indexOf(bare(shortTitle(x.trackName || x.name))) >= 0 || more.indexOf(bare((/\(([^)]{2,})\)\s*$/.exec(x.trackName || x.name || '') || [])[1])) >= 0);
     });
     // (Korean songs are also there in Latin letters: the Hangul one first)
     const score = (x) => Math.abs(x.duration - dur / 1000) + (HAN.test(x.syncedLyrics) ? 0 : 10);
@@ -61,6 +70,11 @@ function drawable(lines) {
     const fonts = require('./kit/fonts');
     lines.forEach((l) => { const f = l[1] && fonts.get('bold', 40, l[1]); if (!f) return; for (const c of l[1]) { if (c === ' ') continue; all++; if (!f.glyphs[c.codePointAt(0)]) miss++; } });
     return !all || miss / all <= 0.05;
+}
+/** Asked by the name alone (the site may have the artist in other letters: 아이유, IU): only if every fitting song is one artist's. */
+function onlyOne(list, title, dur) {
+    const hit = pick(list, title, dur); if (!hit) return null; const who = (x) => bare(cleanArtist(x.artistName).replace(/\(.*$/, ''));
+    return list.every((x) => !x || !pick([Object.assign({}, x, { syncedLyrics: 'x' })], title, dur) || who(x) === who(hit)) ? hit : null;
 }
 class Lyrics {
     /** net: { ready() -> 'ok' | 'offline' | 'unrouted', get(path) -> Promise<{status, body}> } */
@@ -107,7 +121,7 @@ class Lyrics {
         const e = this.songs[k], gen = this.gen, title = cleanTitle(e.title), artist = cleanArtist(e.artist), q = (o) => '/api/search?' + Object.keys(o).map((n) => n + '=' + encodeURIComponent(o[n])).join('&');
         const ask = (p) => this.net.get(p).then((r) => { if (r.status === 404) return []; if (r.status !== 200) throw Object.assign(new Error('HTTP ' + r.status), { code: 'HTTP ' + r.status }); return JSON.parse(r.body); });
         this.busy = true;
-        return ask(q(artist ? { track_name: title, artist_name: artist } : { track_name: title })).then((l) => { const hit = pick(l, title, e.dur); return hit || !artist ? hit : ask(q({ q: shortTitle(e.title) + ' ' + artist })).then((l2) => pick(l2, title, e.dur)); }).then((hit) => {
+        return ask(q(artist ? { track_name: title, artist_name: artist } : { track_name: title })).then((l) => { const hit = pick(l, title, e.dur); return hit || !artist ? hit : ask(q({ q: shortTitle(e.title) + ' ' + artist })).then((l2) => pick(l2, title, e.dur)); }).then((hit) => { if (hit) return hit; const v = videoTitle(e.title), name = shortTitle(e.title); if (v) return ask(q({ q: v.q })).then((l) => pick(l, title, e.dur)); return artist && bare(name).length >= 3 ? ask(q({ q: name })).then((l) => onlyOne(l, name, e.dur)) : null; }).then((hit) => {
             this.busy = false; if (gen !== this.gen || this.songs[k] !== e) return;
             const lines = hit ? parse(hit.syncedLyrics) : [], ok = lines.length >= 3 && this.canDraw(lines);
             if (ok) this.write(k + '.lrc', hit.syncedLyrics);
@@ -131,4 +145,4 @@ class Lyrics {
 }
 /** Words of the app's own for the settings' preview (no song's). */
 function sampleView(style) { const ko = require('./strings').language() === 'ko'; return { now: ko ? '골목 끝 불빛이 켜지면' : 'When the street lights come on', next: ko ? '천천히 걸어가 볼게' : 'I will take the slow way home', dots: null, style: STYLES.includes(style) ? style : 'cover', prev: ko ? '발걸음을 조금 늦추고' : 'I slow my steps a little' }; }
-module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };
+module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, videoTitle, onlyOne, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };

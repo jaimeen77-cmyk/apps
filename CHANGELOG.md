@@ -6,7 +6,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - **Four looks for the cluster's Music layout**, chosen from pictures as on the HUD: the whole cover (as before, the default), the cover with the lyrics on the blurred side at the right, a small cover and three lines, the lyrics only. The readouts stay (in one row at the bottom with the last two), chosen from the same screen.
   - The lyrics are the ones fetched for the HUD; the same timing. The picture is kept and only a new line is drawn; the song's time repaints nothing.
-  - Not yet seen on a car.
+- **Lyrics for music videos**: a YouTube title such as "Artist - Song" or "Artist 'Song' MV" is taken apart and looked for once more by the song's name.
+- Not yet seen on a car.
 
 ## HUD Redline 1.6.45 (six looks for the HUD's Music layout, with lyrics)
 
