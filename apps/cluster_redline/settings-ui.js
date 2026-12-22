@@ -404,6 +404,7 @@ class SettingsPage{
    // My design (1.3.50): first its GIFs from the GIF player, then its auxiliary values
    // the Animation layout (1.3.55, with My design merged in): on the cluster its GIFs first
    if(st==='car'){this.openMyPic();return;}   // (the HUD too since 1.3.59: the same GIFs)
+   if(st==='guide'){if(this.bcLayout())return;this.open=null;this.changed();return;}   // (1.6.44) no auxiliary values on it: chosen and done
    // then its auxiliary values ((1.5.112, the user) AR navigation too, text or none: no longer chosen and done)
    this.open='auxMode';this.choice=this.auxChoice();this.changed();return;}
   const list=options(this.item(),this.config());if(!list[index])return;
@@ -1624,7 +1625,12 @@ class SettingsPage{
  previewValue(){const p0=this.layoutParts()[this.layoutPart],p=p0&&this.layoutSelected&&this.layoutSelected.has(p0.key)?p0:null,mode=this.placeDisplay&&this.placeMode&&this.placeMode!=='off'?'~'+this.placeMode:'';
   // (1.3.109) the Position / size menu itself: no part, only the preview of every screen set (on) or every screen (all)
   if(this.open==='place')return mode?this.display()+':@'+Date.now()+mode:'';
+  // (1.6.44) Route & standstill: the page chosen with the buttons shows, with a part selected or none
+  const page=this.guideLayout()?'!'+(this.guidePage||'guide'):'';if(page)return 'cluster:'+(p?p.key:'Guide')+'@'+Date.now()+mode+page;
   return p?(p.kind==='nav'||!p.kind&&this.layoutTab()===3?'nav':this.display())+':'+p.key+'@'+Date.now()+mode:'';}
+ // (1.6.44) the cluster's Route & standstill being placed: its page (route, shifts, standing, moving off) chosen here
+ guideLayout(){return this.open==='layout'&&!this.layoutKind&&this.layoutTab()!==3&&this.display()==='cluster'&&this.config().clusterDesign==='rl-guide';}
+ setGuidePage(page){this.guidePage=page;this.setPreview(true);this.changed();}
  // Refresh the marker only when the part changed or it is a minute old (it expires after two).
  previewRefresh(){const v=this.previewValue(),cur=String(this.settings.get('layoutPreview')||''),m=/^(.*)@(\d+)$/.exec(cur);return m&&v.indexOf(m[1]+'@')===0&&Date.now()-Number(m[2])<60000?{}:{layoutPreview:v};}
  setPreview(on){const v=on||this.open==='place'?this.previewValue():'';if(on||v||this.settings.get('layoutPreview'))this.settings.set('layoutPreview',v);}
@@ -1990,11 +1996,12 @@ class SettingsPage{
   // Five columns, or six when a layout has many elements (two rows with Save / load in the last cell).
   // (1.3.109) HUD features: its parts in two rows (eight a row since 1.4.1's traffic light), a part switched off dimmed (it can still be moved)
   if(this.layoutKind==='features'){const per=Math.max(8,Math.ceil(parts.length/2)),cellF=Math.floor(1456/per);parts.forEach((p,i)=>{const x=84+(i%per)*cellF,y=92+Math.floor(i/per)*50;this.button(cv,local,tr(p.label),x,y,cellF-10,44,()=>this.selectLayoutPart(i),this.layoutSelected.has(p.key),'part'+i);if(!this.featureOn(cfg,p))cv.roundRect(x,y,cellF-10,44,6,[0,0,0,120]);});}
-  const columns=parts.length>=10?6:5,cell=columns===6?243:292;
+  const guide=this.guideLayout(),columns=parts.length>=10||guide?6:5,cell=columns===6?243:292;
   if(this.layoutKind!=='features')parts.forEach((p,i)=>this.button(cv,local,tr(p.label),84+(i%columns)*cell,96+Math.floor(i/columns)*62,cell-14,56,()=>this.selectLayoutPart(i),this.layoutSelected.has(p.key),'part'+i));
   const allButton=!nav&&!RL.active(cfg,display),allCell=parts.length;
   if(allButton){const sel=parts.every(p=>this.layoutSelected.has(p.key));this.button(cv,local,tr('All'),84+(allCell%columns)*cell,96+Math.floor(allCell/columns)*62,cell-14,56,()=>this.selectAllParts(),sel,'part-all');}
-  const presetCell=parts.length+(allButton?1:0)<=columns-1?columns-1:2*columns-1;
+  if(guide)[['guide','Show: route'],['log','Show: shifts'],['stop','Show: standing'],['go','Show: moving off']].forEach(([page,label],i)=>this.button(cv,local,tr(label),84+i*cell,158,cell-14,56,()=>this.setGuidePage(page),(this.guidePage||'guide')===page,'guide-'+page));
+  const presetCell=!guide&&parts.length+(allButton?1:0)<=columns-1?columns-1:2*columns-1;
   if(!turn)this.button(cv,local,tr('Save / load'),84+(presetCell%columns)*cell,96+Math.floor(presetCell/columns)*62,cell-14,56,()=>{this.open='layoutPresets';this.choice=0;this.resetArmed=false;this.presetMessage='';this.changed();},false,'presets');
   const selected=parts[this.layoutPart],prefix=this.layoutPrefix(selected),group=this.selectedLayoutParts();
   cv.text('Position',100,241,28,'#b8c5d4');

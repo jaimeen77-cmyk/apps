@@ -134,16 +134,8 @@ function paint(cv, state, colour, ink) {
     const [name, flip] = shapeOf(state); if (!name) return false;
     const col = rgb(colour), d = metres(state.distanceText), on = state.steps !== false;
     if (on) steps(cv, d, col, 2);
-    const v = on ? view(cv, 14, 0, (W - 14) / W) : view(cv, 0, 0, 1), box = { stroke: (p, w, c) => v.stroke(p.map(([x, y]) => [4 + x * 0.96, 8 + y * 0.98]), w * 0.96, c),
-        fill: (p, c) => v.fill(p.map(([x, y]) => [4 + x * 0.96, 8 + y * 0.98]), c), arc: (x, y, r0, r1, a0, a1, c) => v.arc(4 + x * 0.96, 8 + y * 0.98, r0 * 0.96, r1 * 0.96, a0, a1, c),
-        circle: (x, y, r, c) => v.circle(4 + x * 0.96, 8 + y * 0.98, r * 0.96, c), text: (t, x, y, s, c, o) => v.text(t, 4 + x * 0.96, 8 + y * 0.98, s * 0.96, c, o) };
-    if (name === 'dest') flag(box, col);
-    else if (name === 'roundabout') roundabout(box, state.exitNumber, col, ink);
-    else {
-        const shapes = SHAPES[name]().map((s) => flip ? mirror(s) : s);
-        shapes.filter((s) => s.faint).forEach((s) => road(box, s.shaft, s.w));
-        glow(box, shapes.filter((s) => !s.faint), col);
-    }
+    const v = on ? view(cv, 14, 0, (W - 14) / W) : view(cv, 0, 0, 1);
+    shapeIn(v, state, name, flip, col, ink);
     // the highway label ("Highway exit") as the other styles; the distance below it, or at 67 alone
     const info = require('./nav-draw').highwayInfo(state);
     if (info) { let ls = 22; while (ls > 14 && v.textWidth(info.label, ls, { font: 'bold' }) > 130) ls--; v.text(info.label, 108, 32, ls, ink, { font: 'bold' }); }
@@ -154,9 +146,27 @@ function paint(cv, state, colour, ink) {
     } else if (state.distanceText) v.text(String(state.distanceText), 108, info ? 84 : 67, 40, ink, { font: 'num', literal: true });
     return true;
 }
+/** The turn's picture in the 96 x 98 box at (4, 8) of v (240 x 112 units). */
+function shapeIn(v, state, name, flip, col, ink) {
+    const box = { stroke: (p, w, c) => v.stroke(p.map(([x, y]) => [4 + x * 0.96, 8 + y * 0.98]), w * 0.96, c),
+        fill: (p, c) => v.fill(p.map(([x, y]) => [4 + x * 0.96, 8 + y * 0.98]), c), arc: (x, y, r0, r1, a0, a1, c) => v.arc(4 + x * 0.96, 8 + y * 0.98, r0 * 0.96, r1 * 0.96, a0, a1, c),
+        circle: (x, y, r, c) => v.circle(4 + x * 0.96, 8 + y * 0.98, r * 0.96, c), text: (t, x, y, s, c, o) => v.text(t, 4 + x * 0.96, 8 + y * 0.98, s * 0.96, c, o) };
+    if (name === 'dest') flag(box, col);
+    else if (name === 'roundabout') roundabout(box, state.exitNumber, col, ink);
+    else {
+        const shapes = SHAPES[name]().map((s) => flip ? mirror(s) : s);
+        shapes.filter((s) => s.faint).forEach((s) => road(box, s.shaft, s.w));
+        glow(box, shapes.filter((s) => !s.faint), col);
+    }
+}
+/** (1.6.44) The picture alone at (x, y), s times the size, on a canvas with stroke() and fill(); false without a shape. */
+function figure(cv, state, colour, ink, x, y, s) {
+    const [name, flip] = shapeOf(state); if (!name) return false;
+    shapeIn(view(cv, x, y, s), state, name, flip, rgb(colour), ink); return true;
+}
 function drawSized(state, w, h, colour, ink) {
     const { ScaledCanvas } = require('./kit/canvas'), k = Math.min((w || W) / W, (h || H) / H), cv = new ScaledCanvas(W, H, k); cv.clear([0, 0, 0, 0]);
     if (state && state.visible) paint(cv, state, colour, ink);
     return cv.canvas;
 }
-module.exports = { paint, drawSized, shapeOf, metres, steps, rgb, W, H, FAR };
+module.exports = { paint, figure, drawSized, shapeOf, metres, steps, rgb, W, H, FAR };
