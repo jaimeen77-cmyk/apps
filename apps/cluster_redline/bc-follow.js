@@ -57,7 +57,7 @@ const COMMON=/^(hud|cluster)(Design|AuxConfig|AlertStyle|RlLayouts|(RpmGauge|Gea
 function layoutKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
  return Array.from(keys).filter(k=>k.indexOf(d)===0&&D.designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}   // (1.5.14) not the HUD features'
 function commonKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
- return Array.from(keys).filter(k=>k.indexOf(d)===0&&COMMON.test(k)&&COMMON.exec(k)[1]===d);}
+ return Array.from(keys).filter(k=>k.indexOf(d)===0&&(k==='clusterMusicLook'||COMMON.test(k)&&COMMON.exec(k)[1]===d)).concat(d==='hud'?['musicLook']:[]);}
 // a display in BC mode in some drive mode (1.3.84: the drive-mode setup, else the older rows)
 const bcOf=(get,d)=>{const D=require('./display-config'),c={};['sport','all'].forEach(m=>{c[m+NAME[d]+'Output']=get(m+NAME[d]+'Output');});c[d+'ModeSetup']=get(d+'ModeSetup');
  const all=D.modeSetup(c,d);return D.MODE_GROUPS.some(g=>all[g].out==='bc');};
@@ -124,11 +124,16 @@ class BcFollow {
   DISPLAYS.forEach(d=>{
    if(!this.bcOn(d)||!shared.now[d])return;const setup=pagesOf(this.get(PAGES_KEY[d]),hmi,d)[page];if(setup.kind!=='redline')return;
    const v={};if(setup.design)v[d+'Design']=setup.design;if(setup.aux)v[d+'AuxConfig']=setup.aux;if(setup.alert)v[d+'AlertStyle']=setup.alert;
+   // (1.6.47) the Music layout's look: the page's own, else the common screen's
+   if(setup.design==='rl-music'){const D=require('./display-config'),look=D.lookOf(setup).look||(this.saved()[d]||{})[D.LOOK_KEY[d]];if(look)v[D.LOOK_KEY[d]]=look;}
    // a page set up with its own positions and sizes (1.3.41): those too, after the design's own layout
    if(setup.layout&&typeof setup.layout==='object')Object.keys(setup.layout).forEach(k=>{if(k.indexOf(d)===0&&require('./display-config').designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k))v[k]=setup.layout[k];});   // (1.3.103) never the HUD lamps' or the navigation's places
    if(Object.keys(v).length)try{this.apply(v,d);}catch(e){this.log.warn('bc follow: '+e);}
   });
  }
+ /** (1.6.47) a look chosen on the settings screen while the display shows a BC page with the Music layout: kept for that page. */
+ setLook(d,look){const page=this.current();if(!page||!this.bcOn(d)||!shared.now[d])return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
+  if(!setup||setup.kind!=='redline'||setup.design!=='rl-music')return;const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},setup,{look});this.settings.set(pk,JSON.stringify(all));}
  saved(){return parse(this.get('bcCommon'),{});}
  /** The display's common screen, kept as it goes into BC mode (once: a restart in BC mode keeps the first). */
  keep(d){const all=this.saved();if(all[d])return;const v={};commonKeys(d,this.settings).forEach(k=>{const x=this.get(k);if(x!==undefined)v[k]=x;});
@@ -140,7 +145,7 @@ class BcFollow {
  keepPage(d){const page=this.current();if(!page)return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
   if(!setup||setup.kind!=='redline')return;
   const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if(/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
-  const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};
+  const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').LOOK_KEY[d])}));
   const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
   if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;
   all[hmi][page]=next;this.settings.set(pk,JSON.stringify(all));}

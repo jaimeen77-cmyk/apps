@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.47 (the Music looks in BC mode)
+
+- Fixed (the user: the lyrics work, but not in BC mode): setting up a **BC page** or a **drive mode's own screen** with the Music layout had no choice of the look, and the look was not kept with it. Now it is chosen there (Music, the look, Next, Position / size, Done), kept for each page and mode, HUD and cluster. A page saved before shows the common screen's look.
+- A look chosen on the ordinary screen while a BC page with Music shows is kept for that page.
+- A drive mode's own Music screen now looks for the lyrics too.
+
 ## HUD Redline 1.6.46 (lyrics on the cluster's Music layout)
 
 - **Four looks for the cluster's Music layout**, chosen from pictures as on the HUD: the whole cover (as before, the default), the cover with the lyrics on the blurred side at the right, a small cover and three lines, the lyrics only. The readouts stay (in one row at the bottom with the last two), chosen from the same screen.

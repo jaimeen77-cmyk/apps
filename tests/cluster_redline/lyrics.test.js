@@ -100,6 +100,8 @@ const song=(t,pos,o)=>Object.assign({title:t,artist:'가수',playing:true,time:{
   await run(5000);assert.strictEqual(made.length,0,'off');config.musicLook='cover';await run(16000);assert.strictEqual(made.length,1);assert(seen.length&&seen[seen.length-1].now==='첫 번째 줄',JSON.stringify(made[0]&&made[0].status()));
   seen.length=0;config.clusterDesign='rl-music';config.clusterMusicLook='cover';config.musicLook='title';await run(16300);assert(seen.length&&seen.every(v=>v.style==='lines'),'the cluster alone');
   config.lyricsSongAt=made[0].status().key+'|2500';await run(16700);assert.strictEqual(made[0].status().shift,2500,'this song only');
-  config.lyricsClearAt=5;await run(17000);assert.deepStrictEqual(made[0].status().have,0,'deleted');worker.stop();}
+  config.lyricsClearAt=5;await run(17000);assert.deepStrictEqual(made[0].status().have,0,'deleted');seen.length=0;
+  // (1.6.47) only the drive mode's own screen has the look with lyrics
+  Object.assign(config,{hudDesign:'own',clusterDesign:'own',musicLook:'title',clusterMusicLook:'fill',hudModeSetup:JSON.stringify({sport:{out:'redline'},comfort:{out:'redline',screen:{design:'rl-music',look:'big',layout:{}}}})});await run(30000);assert(seen.length&&seen[seen.length-1].style==='big','the mode\'s own screen');worker.stop();}
  console.log('PASS: lyrics: LRC, choice, list, internet, drawing, settings and the worker');
 })().catch(e=>{console.error(e);process.exitCode=1;});
