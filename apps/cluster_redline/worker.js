@@ -57,7 +57,9 @@ function start(ctx) {
     let latest = null;
     const collectors=new DemandSignals(ctx.signals),log = ctx.log, signals = collectors.signals;
     // (1.6.43) the HUD overlays draw through hudClient: all of them hidden while the greeting / briefing shows (overlay-hold.js)
-    const client = new ClusterRender('cluster-redline'), overlayHold = require('./overlay-hold').holdable(client), hudClient = overlayHold.client, controller = new Outputs(client, painter, hudPainter);
+    const client = new ClusterRender('cluster-redline'), overlayHold = require('./overlay-hold').holdable(client), hudClient = overlayHold.client,
+        // (1.6.57) the warnings' own: they come back once the car drives off, the other pictures only when the greeting is over
+        warnHold = require('./overlay-hold').holdable(client), warnClient = warnHold.client, controller = new Outputs(client, painter, hudPainter);
     const gearbox = new gear.GearState(), navigation = new guidance.GuidanceState(), maneuvers = new NativeNavigation();
     const auxSetup={},auxInfo=new AuxInfo(),auxSubs=[],batteryVoltage=new BatteryVoltage(signals,log,mono),gearboxTemp=new GearboxTemp(signals,log);
     const projectionSubs={},projectionFields={},projectionPending={},projectionLastPoll={},projectionEpoch={},projectionEvents={};
@@ -127,7 +129,7 @@ function start(ctx) {
     const ICE=require('./ice-hud'),iceAlert=new ICE.IceAlert();let iceNow=null;
     // (1.6.8) the rest and the low battery (danger-hud.js); the four danger alerts in one place, in turn every 2 s
     const tripMeter=new (require('./trip-meter').TripMeter)();
-    const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(hudClient);let restNow=null,batteryNow=null;
+    const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(warnClient);let restNow=null,batteryNow=null;
     const accOverlay=new (require('./acc-overlay').AccOverlay)(hudClient),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(hudClient);let accHudAt=-Infinity;let accLive=null;
     const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
@@ -136,8 +138,8 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || alertOver(r));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     const alertOver = (r) => !!r && !!controller.alertAvoid && D.overlaps(r, controller.alertAvoid);
-    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(hudClient); let pdcView = null;
-    const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(hudClient),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(hudClient),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(hudClient);let doorSub=null,doorState='not_installed',greetingNow=null;
+    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(warnClient); let pdcView = null;
+    const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(warnClient),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(warnClient),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(warnClient);let doorSub=null,doorState='not_installed',greetingNow=null;
     let musicPausedAt=null;const MUSIC_PAUSE_MS=2000;   /* (1.6.19) the cluster's pause sign */
     /* (1.6.27, the user: the cluster's Music a second late on a new song) while a new cover's pixels are on their way the
        last one stays (not the note square) for at most COVER_WAIT_MS; with the probe log on, each new song's times go to the
@@ -910,7 +912,8 @@ function start(ctx) {
             if (greetingNow && greetingNow.bye && config.greetBye === 'summary') { const trip = tripMeter.summary(); if (trip) greetingNow = Object.assign({}, greetingNow, { trip }); }
             // (1.6.43, the user) the briefing under the hello, and every other display of the app hidden meanwhile (not while driving off, nor under the layout editor's preview)
             if (greetingNow && greetingNow.brief) { const b = require('./briefing').of(controller.aux, config); greetingNow = b ? { name: greetingNow.name, brief: b } : { name: greetingNow.name }; if (b) driverGreeting.briefed(); }
-            overlayHold.hold(!!greetingNow && !drivingOff && !pv);
+            const held = require('./overlay-hold').rules(!!greetingNow, drivingOff, !!pv, !!roadNow);
+            overlayHold.hold(held.pictures); warnHold.hold(held.warnings);
             greetingOverlay.tick(hudReady ? greetingNow : null);
             clusterGreeting.tick(mapReady ? greetingNow : null);
             // (1.4.40, 1.4.41) the greetings' and the alerts' sounds, each once as it starts (the door every 5 s): the door open

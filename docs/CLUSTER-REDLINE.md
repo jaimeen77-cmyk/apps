@@ -1,4 +1,4 @@
-# HUD Redline 1.6.56 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.57 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.27**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.56** at the top right means it is done.
+4. Open the app: **v1.6.57** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -206,7 +206,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 - The taller picture is made only for the goodbye and dropped as soon as it ends; on the way only four numbers are counted.
 
 - The greetings need **settings per driver on**.
-- While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and they come back.
+- While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and the warnings come back at once; the lanes, weather, music and the other pictures come back when the greeting is over (1.6.57).
 - An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.

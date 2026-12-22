@@ -12,4 +12,10 @@ function holdable(client){
  const hold=now=>{now=!!now;if(now===on)return;on=now;wanted.forEach((v,ref)=>{if(v)client.set(ref,{visible:!on});});};
  return {hold,held:()=>on,client:new Proxy(client,{get(t,k){if(own[k])return own[k];const v=t[k];if(typeof v!=='function')return v;let b=bound.get(k);if(!b||b.of!==v){b=v.bind(t);b.of=v;bound.set(k,b);}return b;}})};
 }
-module.exports={holdable};
+// (1.6.57, the user: the lane lines over the greeting) what is hidden now. From 10 km/h the warnings show again at once; the
+// pictures (lanes, weather, music, ...) wait for the greeting's end, a few seconds at most, or they would sit on its words:
+// the camera finds the lanes just as the car moves off. A cut-in or a pedestrian is drawn on the lane picture: that shows.
+function rules(greeting,driving,preview,roadAlert){
+ const on=!!greeting&&!preview;return {pictures:on&&!(driving&&roadAlert),warnings:on&&!driving};
+}
+module.exports={holdable,rules};

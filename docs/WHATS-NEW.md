@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.57: nothing over the greeting
+
+Driving off while the greeting was up put the lane picture over its words. The lanes, weather, music and the other pictures now come back when the greeting is over. Warnings and speed cameras still show as soon as you drive off.
+
 ## 1.6.56: more section cameras
 
 - Section cameras that showed as plain speed cameras, and 12 expressway sections missing in the list, are in. There are 543 starts now, 437 of them with the average speed.

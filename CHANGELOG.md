@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.57 (nothing over the greeting while driving off)
+
+- Fixed (the user): the lane picture came over the greeting. From 10 km/h every hidden display came back while the greeting's words were still up, just as the camera finds the lanes. The lanes, weather, music and the other pictures now wait until the greeting is over.
+- The warnings (vehicle alerts with speed cameras, danger alerts, doors, parking radar, blind spot) still come back at 10 km/h, and the lane picture does for a cut-in, a pedestrian or a cyclist.
+
 ## HUD Redline 1.6.56 (more section cameras; the average ends when you leave the road)
 
 - **Section cameras**: 543 starts (489 before), 437 with a length and so with the average speed (396 before).
