@@ -99,6 +99,8 @@ const song=(t,pos,o)=>Object.assign({title:t,artist:'가수',playing:true,time:{
   Recorder.prototype.image=image;}
  // the package asks the Store for the internet
  assert(/template === 'cluster_redline'\) ready\.mguInternet = true/.test(fs.readFileSync(path.join(__dirname,'../../tools/store-build.js'),'utf8')));
+ // (1.6.48) the first five seconds of a song: since it came, or played from its start
+ {const s=pos=>({title:'a',time:{pos,dur:200000}});assert.deepStrictEqual([L.intro(s(60000),0),L.intro(s(60000),4999),L.intro(s(60000),5000),L.intro(s(3000),90000),L.intro(s(5000),90000),L.intro({title:'a',time:null},90000)],[true,true,false,true,false,false]);}
  // the worker: off, nothing made; on, the words on the Music layout from the helper's song
  {const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8'),dir=tmp(),config=settings({hudDesign:'rl-music',displayMode:'all',allHudOutput:'redline'}),made=[],seen=[];let time=0,timer=null;
   class FakeClient extends EventEmitter{constructor(){super();this.ready=false;this.backend='id7';this.targets='map:1088x480,hud:800x480';this.next=0;}connect(){this.ready=true;this.emit('ready');}image(){return ++this.next;}pixels(){}set(){}drop(){}close(){}}
@@ -111,14 +113,16 @@ const song=(t,pos,o)=>Object.assign({title:t,artist:'가수',playing:true,time:{
    if(n==='./lead-vehicle')return Object.assign({},require('../../apps/cluster_redline/lead-vehicle'),{LeadVehicle:class{sampleSpeed(){}sync(){}read(){return null;}frontGap(){return null;}status(){return {};}close(){}}});
    return require('../../apps/cluster_redline/'+n.slice(2));},process:{hrtime:()=>[Math.floor(time/1000),Math.floor((time%1000)*1e6)],once(){},removeListener(){},memoryUsage:process.memoryUsage},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;},console};
   // (the helper's answer stands in for its file: the worker's own reading is music-probe.test.js)
-  const at=src.indexOf('{ const mv = musicOn && probeLive && probeLive.music');assert(at>0);vm.runInNewContext(src.slice(0,at)+"probeLive = { music: { title: '밤 산책', artist: '가수', playing: true, source: 'Android Auto', time: { pos: 11000, dur: 200000, at: Date.now() } } }; "+src.slice(at),box,{filename:'worker.js'});
+  const at=src.indexOf('{ const mv = musicOn && probeLive && probeLive.music');assert(at>0);vm.runInNewContext(src.slice(0,at)+"probeLive = { music: { title: globalThis.otherSong || '밤 산책', artist: '가수', playing: true, source: 'Android Auto', time: { pos: 11000, dur: 200000, at: Date.now() } } }; "+src.slice(at),box,{filename:'worker.js'});
   const worker=box.module.exports.start({dataDir:dir,app:new EventEmitter(),settings:{get:k=>config[k]},log:{warn(m){console.log(m);},info(){}},signals:{hasNative:()=>true,loadConfig:()=>{throw new Error('absent');},watch:()=>Promise.resolve({available:false,shutdown(){}})}});
   const run=async to=>{for(;time<=to;time+=100){const fn=timer;timer=null;fn();await flush();}};
   await run(5000);assert.strictEqual(made.length,0,'off');config.musicLook='cover';await run(16000);assert.strictEqual(made.length,1);assert(seen.length&&seen[seen.length-1].now==='첫 번째 줄',JSON.stringify(made[0]&&made[0].status()));
   seen.length=0;config.clusterDesign='rl-music';config.clusterMusicLook='cover';config.musicLook='title';await run(16300);assert(seen.length&&seen.every(v=>v.style==='lines'),'the cluster alone');
   config.lyricsSongAt=made[0].status().key+'|2500';await run(16700);assert.strictEqual(made[0].status().shift,2500,'this song only');
-  config.lyricsClearAt=5;await run(17000);assert.deepStrictEqual(made[0].status().have,0,'deleted');seen.length=0;
+  // (1.6.48) another song, then this one again: its lyrics are here, and still wait the five seconds
+  box.otherSong='다른 곡';await run(17000);box.otherSong=null;seen.length=0;await run(21900);assert.strictEqual(seen.length,0,'the first five seconds: no lyrics');assert(made[0].status().song==='have','they are here');await run(22400);assert(seen.length,'then the lyrics');
+  config.lyricsClearAt=5;await run(22800);assert.deepStrictEqual(made[0].status().have,0,'deleted');seen.length=0;
   // (1.6.47) only the drive mode's own screen has the look with lyrics
-  Object.assign(config,{hudDesign:'own',clusterDesign:'own',musicLook:'title',clusterMusicLook:'fill',hudModeSetup:JSON.stringify({sport:{out:'redline'},comfort:{out:'redline',screen:{design:'rl-music',look:'big',layout:{}}}})});await run(30000);assert(seen.length&&seen[seen.length-1].style==='big','the mode\'s own screen');worker.stop();}
+  Object.assign(config,{hudDesign:'own',clusterDesign:'own',musicLook:'title',clusterMusicLook:'fill',hudModeSetup:JSON.stringify({sport:{out:'redline'},comfort:{out:'redline',screen:{design:'rl-music',look:'big',layout:{}}}})});await run(36000);assert(seen.length&&seen[seen.length-1].style==='big','the mode\'s own screen');worker.stop();}
  console.log('PASS: lyrics: LRC, choice, list, internet, drawing, settings and the worker');
 })().catch(e=>{console.error(e);process.exitCode=1;});

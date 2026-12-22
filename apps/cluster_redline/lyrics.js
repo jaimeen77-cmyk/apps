@@ -149,6 +149,10 @@ function without(song, kind, cluster) {
     if (!song || !song.title || kind === 'title' || kind === 'fill') return null; if (kind === 'full') return { style: 'full' };
     return Object.assign({ prev: '', now: song.title, next: song.artist || '', dots: null, style: 'lines', name: true }, cluster ? { look: kind === 'cover' ? 'cover' : 'words' } : null);
 }
+const INTRO_MS = 5000;
+/** (1.6.48, the user) a song's first five seconds show the screen for songs without lyrics, lyrics here or not: since it came
+ *  (since: ms), and while it plays from its start (played again, or wound back). */
+function intro(song, since) { return since < INTRO_MS || !!(song && song.time) && song.time.pos < INTRO_MS; }
 /** Words of the app's own for the settings' preview (no song's). */
 function sampleView(style) { const ko = require('./strings').language() === 'ko'; return { now: ko ? '골목 끝 불빛이 켜지면' : 'When the street lights come on', next: ko ? '천천히 걸어가 볼게' : 'I will take the slow way home', dots: null, style: STYLES.includes(style) ? style : 'cover', prev: ko ? '발걸음을 조금 늦추고' : 'I slow my steps a little' }; }
-module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, videoTitle, onlyOne, without, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };
+module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, videoTitle, onlyOne, without, intro, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };

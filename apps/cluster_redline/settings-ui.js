@@ -1156,7 +1156,7 @@ class SettingsPage{
    if(cl)cached(cv,'musiclookc|'+(none?'none|':'')+o[0]+'|'+lang,x+10,y+8,281,124,(c,px,py)=>{const ly=words0(o[0],words);require('./cover-fill').sketch(c,ly?ly.look||o[0]:'fill',ly,px,py,281,124);});
    else cached(cv,'musiclook|'+(none?'none|':'')+o[0]+'|'+lang,x+10,y+12,284,116,(c,px,py)=>{c.fillRect(px,py,284,116,'#000000');RL.paint(c,{config:Object.assign({},base,{musicLook:none?'cover':o[0]}),rpm:900,gear:'D3',mode:'COMFORT',aux:{music:Object.assign({},MD.sample(),words0(o[0],words)?{lyrics:words0(o[0],words)}:{})}},k,px-12,py-5,0,'hud');});
    tr(o[1]).split('|').forEach((t0,j)=>cv.text(t0,x+306,y+44+j*28,20,'#ffffff',{literal:true}));if(!none)cv.text(tr(words?'Lyrics':'No lyrics'),x+306,y+118,17,words?'#5ee08f':on?'#e6c4c8':'#91a1b6',{literal:true});});
-  if(none){[tr('Shown for songs without lyrics, and until the lyrics are here.')].forEach(x=>cv.text(x,100,340,22,'#a8b6c8',{literal:true}));this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);return;}
+  if(none){[tr('Shown for songs without lyrics, until the lyrics are here, and for the first 5 seconds of every song.')].forEach(x=>cv.text(x,100,340,22,'#a8b6c8',{literal:true}));this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);return;}
   const wide=LIST.findIndex(o=>o[0]===cfg[field])<first;
   this.button(cv,local,tr('Timing and fetching'),84,448,wide?420:350,64,()=>{this.open='lyricsMore';this.choice=0;this.changed();},false,'look-more');
   if(cl)this.button(cv,local,tr('Auxiliary information'),84,292,476,140,()=>{this.open='auxMode';this.choice=this.auxChoice();this.changed();},false,'look-aux');

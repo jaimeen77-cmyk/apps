@@ -6,6 +6,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - Fixed (the user's photo): the pictures to choose the Music look from were empty in the car. They are kept layers, and the car's renderer draws no pixel image inside one; their sample cover is now drawn as shapes. The cluster's Music picture in the layout list too.
 - Taken out (the user): the cluster's look with the lyrics beside the whole cover. Where it was chosen, the small cover with three lines shows.
+- New (the user): the first five seconds of every song show the screen chosen for songs without lyrics, also when the lyrics are already here; then the lyrics.
 
 ## HUD Redline 1.6.47 (the Music looks in BC mode)
 
