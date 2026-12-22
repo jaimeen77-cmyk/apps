@@ -10,7 +10,8 @@
 const EventEmitter = require('events');
 const fs = require('fs');
 const LOG = '/var/opt/iteriodev-comfort/comfort.log';
-const FOLLOW_MS = 300, TAIL = 65536, CHUNK = 65536, ISO = '(\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?Z)';
+// 0.19.0: every 0.15 s (was 0.3 s), still only while the car is off and a memory armed
+const FOLLOW_MS = 150, TAIL = 65536, CHUNK = 65536, ISO = '(\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d+)?Z)';
 const DOOR_LINE = new RegExp('^' + ISO + ' driver door (open|closed)(, car on)?$');
 const CAR_LINE = new RegExp('^' + ISO + ' car (on|off|standby, nobody in the car) \\(');
 

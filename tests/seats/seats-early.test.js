@@ -29,14 +29,15 @@ function setup(o) {
 const OFF = 1000;
 const door = (driver, at, closes, x) => doorOf(Object.assign({ driver, at, off: OFF, on: 0, closes, opened: at - 5000, standby: 0 }, x || {}));
 (async () => {
-    assert.strictEqual(EARLY_DUE_MS, 1500); assert.strictEqual(FRESH_MS, 30000);
+    assert.strictEqual(EARLY_DUE_MS, 300); assert.strictEqual(FRESH_MS, 30000);
     // getting out (first close): nothing; getting in (second close): the memory with the car off
     let { c, m, st } = setup();
     t = 20000; m.door(door('open', 20000, 0)); m.door(door('closed', 24000, 1)); assert.strictEqual(m.status, 'idle', 'the first close: getting out');
     t = 300000; m.door(door('open', 300000, 1)); assert.strictEqual(m.status, 'idle');
     t = 304000; m.door(door('closed', 304000, 2)); assert.strictEqual(m.status, 'door');
-    await m.tick(); assert.strictEqual(c.sent.length, 0, 'not before 1.5 s');
-    t = 305600; await m.tick(); assert.deepStrictEqual(c.sent, [{ op: 'memory', seat: 'driver', slot: 0, save: false }]);
+    await m.tick(); assert.strictEqual(c.sent.length, 0, 'not before 0.3 s');
+    assert.strictEqual(m.nextDue(), 304300, '0.19.0: seats.js polls at the due time');
+    t = 304300; await m.tick(); assert.deepStrictEqual(c.sent, [{ op: 'memory', seat: 'driver', slot: 0, save: false }]);
     assert.strictEqual(m.status, 'sent'); assert.strictEqual(m.note, '시동 전'); assert.strictEqual(m.earlyRan, true);
     c.push({ busy: true, job: 'memory', jobSeat: 'driver' }); t = 312000; c.push({ busy: false, job: null, pos: Object.assign({}, M1) });
     assert.strictEqual(m.status, 'arrived'); assert(/^시동 전, /.test(m.note), m.note);

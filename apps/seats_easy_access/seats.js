@@ -101,7 +101,11 @@ class Seats extends EventEmitter {
     schedule() {
         if (this.closed) return;
         clearTimeout(this.timer);
-        const ms = this.comfort.missing() ? MISSING_MS : this.active() ? ACTIVE_MS : IDLE_MS;
+        let ms = this.comfort.missing() ? MISSING_MS : this.active() ? ACTIVE_MS : IDLE_MS;
+        // 0.19.0: a move due sooner (the door-shut move, 0.3 s after the door): polled then
+        const due = this.move.nextDue ? this.move.nextDue() : null;
+        const left = typeof due === 'number' ? due - this.move.now() : -1;
+        if (left >= 0 && left < ms) ms = left + 10;   // (already due: waiting for Comfort or the driver, the usual round)
         this.timer = setTimeout(() => this.poll(), ms);
         if (this.timer.unref) this.timer.unref();
     }
