@@ -3,7 +3,7 @@ const {Canvas}=require('./kit/canvas');
 const W=240,H=112,WHITE='#f4f7fb',ARROW='#37c6ff';
 const {NAV_COLORS}=require('./display-config');
 // state.color: the arrow (orange / green / blue / white); state.textColor: the distance and exit name.
-const arrowColor=state=>NAV_COLORS[state.color]||(state.color==='gray'?WHITE:ARROW),textColor=state=>NAV_COLORS[state.textColor]||WHITE;
+const baseColor=state=>NAV_COLORS[state.color]||(state.color==='gray'?WHITE:ARROW),arrowColor=state=>heated(baseColor(state),heatOf(state)),textColor=state=>NAV_COLORS[state.textColor]||WHITE;
 function highwayInfo(state) {
     if(!state||state.kind!=='branch'||typeof state.branchType!=='string')return null;
     const match=/^HIGHWAY_(IN|OUT)_(LEFT|RIGHT|STRAIGHT)$/.exec(state.branchType);
@@ -17,6 +17,15 @@ function highwayInfo(state) {
 // clear of the texts. Plain turns, U-turns and arrivals keep the large arrow.
 const ROAD='#3a4552',FAINT='#232b34',RW=24,AW=7,K=0.82,D2R=Math.PI/180;
 const ray=(c,deg,len)=>[c[0]+Math.sin(deg*D2R)*len,c[1]-Math.cos(deg*D2R)*len];
+// (1.6.51, the user: from 100 m before the turn the arrow turns little by little, red at 30 m; the distance steps in several
+// colours) state.warm: on. The colour goes from the one chosen over yellow and orange to red, in 14 steps of 5 m.
+const HOT=[[0.38,[255,222,70]],[0.7,[255,140,30]],[1,[255,38,38]]],rgb3=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+const heatAt=m=>m===null||!isFinite(m)?0:Math.round(Math.max(0,Math.min(1,(100-m)/70))*14)/14;
+function heatOf(state){if(typeof state.heat==='number')return state.heat;if(!state.warm)return 0;const d=require('./nav-glow').metres(state.distanceText);return d?heatAt(d.m):0;}
+function between(base,t){const st=[[0,rgb3(base)]].concat(base===NAV_COLORS.orange?HOT.slice(-1):HOT);let i=0;while(i<st.length-2&&t>st[i+1][0])i++;const a=st[i],b=st[i+1],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*u));}
+function heated(base,t){return t>0?'#'+between(base,t).map(v=>(v<16?'0':'')+v.toString(16)).join(''):base;}
+/** The ten distance steps' own colours, from the bottom (far) to the top (at the turn). */
+function stepColors(state){const c=baseColor(state);if(!state.warm)return null;const o=[];for(let i=0;i<10;i++)o.push(between(c,i/9));return o;}
 function box(cv,k){k=k||K;const X=x=>52+(x-52)*k,Y=y=>110-(110-y)*k;return{
  path:(pts,w,col)=>{for(let i=1;i<pts.length;i++)cv.line(X(pts[i-1][0]),Y(pts[i-1][1]),X(pts[i][0]),Y(pts[i][1]),w*k,col);},
  line:(a,b,c,d,w,col)=>cv.line(X(a),Y(b),X(c),Y(d),w*k,col),
@@ -154,7 +163,7 @@ function thenLine(cv,then,color,ink){
 function drawThen(state,target){
     const cv=target||new Canvas(THEN_W,THEN_H);if(!target)cv.clear([0,0,0,0]);
     const then=state&&state.visible&&state.then;if(!then||!then.maneuver)return cv;
-    thenLine(cv,Object.assign({},then,{arrowStyle:state.arrowStyle}),arrowColor(state),textColor(state));return cv;
+    thenLine(cv,Object.assign({},then,{arrowStyle:state.arrowStyle}),baseColor(state),textColor(state));return cv;
 }
 const withAlpha=(c,a)=>{const m=/^#([0-9a-f]{6})$/i.exec(c);if(!m)return c;const n=parseInt(m[1],16);return [n>>16&255,n>>8&255,n&255,Math.round(a*255)];};
 // a view of cv drawn at scale s from (ox, oy)
@@ -179,10 +188,10 @@ const NEON=()=>require('./display-config').NAV_COLORS.lime,ROUND={nav:[0.505,0.4
 // paint the icon fitted in the box (x, y, w, h), bottom-centred; the roundabout's exit number over its middle
 function icon(cv,state,color,x,y,w,h,small){
  const name=state&&state.arrowStyle!=='drawn'?iconOf(state):null,art=typeof cv.art==='function'?cv.art:cv&&cv.d?(n,a,b,c,d,o)=>require('./hud-art').paint(cv,n,a,b,c,d,o):null;if(!name||!art)return false;
- const set=String(color).toLowerCase()===NEON()?'neon':'nav',A=require('./hud-art'),sz=A.size(set+'/'+name);if(!sz)return false;
+ const hot=heatOf(state)>0,set=String(hot&&state.color?baseColor(state):color).toLowerCase()===NEON()?'neon':'nav',A=require('./hud-art'),sz=A.size(set+'/'+name);if(!sz)return false;
  const k=Math.min(w/sz.w,h/sz.h),iw=sz.w*k,ih=sz.h*k,ix=x+(w-iw)/2,iy=y+h-ih;
- const tint=set==='neon'||DEFAULT_BLUE.indexOf(String(color).toLowerCase())>=0?null:color;
- if(art(set+'/'+name,ix,iy,iw,ih,{tint})===false)return false;
+ const tint=hot?color:set==='neon'||DEFAULT_BLUE.indexOf(String(color).toLowerCase())>=0?null:color;
+ if(art(set+'/'+name,ix,iy,iw,ih,hot?{tint,once:true}:{tint})===false)return false;
  // (1.6.32) the highway icons keep their roads; their arrow is drawn again over the picture's as the 3D arrow
  if(set==='nav'&&!small&&HW_ARROW[name])route3d(box(cv,1),HW_ARROW[name].map(q=>[ix+q[0]*k,iy+q[1]*k]),color);
  if(name==='roundabout'&&!small&&state.exitNumber){const R=ROUND[set],cx=ix+iw*R[0],cy=iy+ih*R[1],r=iw*R[2];
@@ -244,10 +253,10 @@ const STEP_W=14,STEP_K=(W-STEP_W)/W;
 // (1.5.25) the Glow style (nav-glow.js) paints itself at the part's size
 function drawSized(state,w,h){if(state&&state.arrowStyle==='glow')return require('./nav-glow').drawSized(state,w,h,arrowColor(state),textColor(state));const s=(w||W)/W,cv=new Canvas(Math.max(1,Math.round(w||W)),Math.max(1,Math.round(h||H*s)));cv.clear([0,0,0,0]);return paintSized(cv,state,s);}
 function paintSized(cv,state,s){
- if(state&&state.visible&&state.steps){const G=require('./nav-glow');G.steps(scaled(cv,s),state.distanceText,G.rgb(arrowColor(state)),2);draw(state,scaled(cv,s*STEP_K,STEP_W*s));}
+ if(state&&state.visible&&state.steps){const G=require('./nav-glow');G.steps(scaled(cv,s),state.distanceText,G.rgb(baseColor(state)),2,stepColors(state));draw(state,scaled(cv,s*STEP_K,STEP_W*s));}
  else draw(state,scaled(cv,s));return cv;}
 // (1.5.64, the user's probe-4: nav-draw.js made 18.6 MB of canvases in 30 s, the app restarted as the car's Node apps
 // reached their shared 1000 MB) drawn on the render cache's own cleared picture of w x h; null for the Glow style
 function intoSized(cv,state,w,h){if(state&&state.arrowStyle==='glow')return null;return paintSized(cv,state,(w||W)/W);}
 const then={W:THEN_W,H:THEN_H,draw:drawThen,drawSized(state,w,h){const s=(w||THEN_W)/THEN_W,cv=new Canvas(Math.max(1,Math.round(w||THEN_W)),Math.max(1,Math.round(h||THEN_H*s)));cv.clear([0,0,0,0]);drawThen(state,scaled(cv,s));return cv;}};
-module.exports={draw,drawSized,intoSized,then,W,H,highwayInfo,diagramKind,arrow,turnPicture};
+module.exports={draw,drawSized,intoSized,then,W,H,highwayInfo,diagramKind,arrow,turnPicture,heatAt,heated,stepColors};

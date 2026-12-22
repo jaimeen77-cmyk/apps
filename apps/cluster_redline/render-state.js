@@ -38,7 +38,7 @@ function navKey(s,part){
  if(part==='Dest')return n.destText?[n.destText,c.navTextColor]:null;
  if(part==='Text'&&n.reroute)return null;
  if(part!=='Lanes'&&n.maneuverVisible===false)return null;
- if(part==='Direction')return [n.kind,n.branchType,n.maneuver,n.exitNumber,n.distanceText,c.navColor,c.navTextColor,c.navArrowStyle,c.navSteps];
+ if(part==='Direction')return [n.kind,n.branchType,n.maneuver,n.exitNumber,n.distanceText,c.navColor,c.navTextColor,c.navArrowStyle,c.navSteps,c.navNear];
  if(part==='Then')return n.then&&n.then.maneuver?[n.then.maneuver,n.then.exitNumber,n.then.gap,c.navColor,c.navTextColor,c.navArrowStyle]:null;
  if(part==='Text')return n.description?[n.description,c.navTextColor]:null;
  const lanes=n.lanes;return lanes&&lanes.visible?[c.navColor,c.navArrowStyle,lanes.lanes]:null;

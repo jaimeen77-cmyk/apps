@@ -2,6 +2,18 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.51: the guidance arrow turns red near the turn
+
+From 100 m before a turn the arrow's colour changes little by little, red at 30 m. The distance steps on its left light in turn: yellow, orange, red.
+
+![The guidance arrow](../screenshots/whats-new/1.6.51/near-en.jpg)
+
+![Navigation colour](../screenshots/whats-new/1.6.51/setting-en.jpg)
+
+NAV display setting → Navigation colour → **Red near the turn**, under Arrow style: On (default) / Off.
+
+※ The colour changes each time the navigation sends a distance.
+
 ## 1.6.50: the Music HUD in the album cover's colour
 
 With each song the song's line and the lyrics line now take the main colour of the album cover.

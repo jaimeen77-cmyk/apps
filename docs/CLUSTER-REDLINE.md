@@ -1,4 +1,4 @@
-# HUD Redline 1.6.50 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.51 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.27**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.50** at the top right means it is done.
+4. Open the app: **v1.6.51** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -1028,6 +1028,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 ![Navigation colour](../screenshots/cluster_redline/manual/t3-nav-color-en.jpg)
 
+- **Red near the turn** (1.6.51, the button under Arrow style, on by default): from 100 m before the turn the whole arrow goes little by little from its own colour over yellow and orange to red at 30 m. The distance steps on the left light in turn in the chosen colour, yellow, orange and red (from 600 m). On the HUD and the cluster; the colour changes each time the navigation sends a distance.
 - **Arrow colour** (turn arrows, recommended lanes) and **Text colour** (distance, road name), each from orange, green, blue, white and **Neon**; blue arrows and white text by default.
 - **Arrow style**: **3D** (default, glowing icons) / **Drawn arrows** (line arrows), for the turn box, lane guidance and the Navigation Focus layout. Junction drawings are lines either way. In 3D lane guidance a lane with a U-turn is drawn as line arrows from one stem (1.6.21: the 3D U-turn picture has a left turn joined to it, which showed twice).
 - In 3D, **Neon** uses neon-lime icons of its own (grey roads, an orange finish flag, motorway exits) and lights the lanes to take.

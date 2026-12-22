@@ -55,7 +55,7 @@ function draw(state) {
         // (1.6.15) the route changed: "Rerouting" in the Direction part's place for 3 s
         const dest=require('./nav-dest');
         if(state.navigation.reroute&&!state.config.hudNavHidden)paintNav('Direction',dest.reroute,{color:D.NAV_COLORS[state.config.navColor]||'#37c6ff',textColor:D.NAV_COLORS[state.config.navTextColor]||'#f4f7fb',label:require('./strings').tr('Rerouting')});
-        else if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle,steps:state.config.navSteps!=='off'}));
+        else if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle,steps:state.config.navSteps!=='off',warm:state.config.navNear!=='off'}));
         // (1.4.6) Next turn taken out: not painted
         if(!state.config.hudLanesHidden&&state.navigation.lanes&&state.navigation.lanes.visible){
             paintNav('Lanes',lanes,Object.assign({},state.navigation.lanes,{color:state.config.navColor,arrowStyle:state.config.navArrowStyle}));

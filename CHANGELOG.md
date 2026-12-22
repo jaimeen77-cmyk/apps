@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.51 (the guidance arrow turns red near the turn)
+
+- New: from 100 m before a turn the guidance arrow goes little by little from its own colour over yellow and orange to red at 30 m (HUD and the cluster's Route & standstill; every arrow style and colour). The distance steps beside it light in several colours, red at the top. Navigation colour -> under Arrow style: **Red near the turn** On (default) / Off.
+- The changing pictures are not kept in memory (only the last one).
+
 ## HUD Redline 1.6.50 (the Music layout in the cover's colour)
 
 - New: on the HUD's Music layout the song's line and the lyrics line now take the main colour of the album cover (a blue cover: blue), light enough to read. Choose the music look -> **Cover colour**: Off / Song line / Line + lyrics (default). A black-and-white cover keeps red and white; the cluster's lyrics stay white. Worked out once for each song.

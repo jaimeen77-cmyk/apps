@@ -73,7 +73,7 @@ function sample(page) {
 }
 // Which part of the view each place shows (its repaint key); the bottom line adds the revs itself.
 function partOf(v, id) {
-    if (id === 'pic') return v.page === 'guide' ? [v.page, v.nav.maneuver, v.nav.kind, v.nav.branchType, v.nav.exitNumber, v.nav.arrowStyle, v.nav.color, v.nav.textColor] : v.page === 'log' ? [v.page, v.rows.map((r) => r.from + '>' + r.to)] : ['light', v.light];
+    if (id === 'pic') return v.page === 'guide' ? [v.page, v.nav.maneuver, v.nav.kind, v.nav.branchType, v.nav.exitNumber, v.nav.arrowStyle, v.nav.color, v.nav.textColor, v.nav.heat || 0] : v.page === 'log' ? [v.page, v.rows.map((r) => r.from + '>' + r.to)] : ['light', v.light];
     if (id === 'big') return v.page === 'guide' ? [v.page, v.nav.num, v.nav.unit, v.nav.road, v.nav.frac, v.nav.near] : v.page === 'log' ? [v.page, v.rows.map((r) => r.rpm), v.best] : v.page === 'go' ? [v.page, v.why] : [v.page, v.time];
     if (id === 'ahead') return [v.lead];
     return v.page === 'stop' ? [v.page, v.wait, !!v.light] : v.page === 'go' ? [v.page, v.time] : ['drive'];
