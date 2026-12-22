@@ -164,7 +164,7 @@ function drawArc(cv, f, layer, h) {
 // and all red from the shift point. Square digits: 0-8 scale, gear (and mode), a line with "rpm" over the
 // rpm; the readouts under 6 and 8.
 const RK = 400 / 582;
-const RC = { band: '#e4dfd1', edge: '#8a877e', yellow: '#f3c936', red: '#e8352a', off: '#a2301f', text: '#e4dfd1', sep: '#6f6c64' };
+const RC = { band: '#e4dfd1', green: '#3ddc6a', edge: '#8a877e', yellow: '#f3c936', red: '#e8352a', off: '#a2301f', text: '#e4dfd1', sep: '#6f6c64' };
 const RP = (() => {
     const P0 = [40, 124], K = [104, 55], E = [538, 55], r = 36, t = 18;
     const L0 = Math.hypot(K[0] - P0[0], K[1] - P0[1]), u = [(K[0] - P0[0]) / L0, (K[1] - P0[1]) / L0];
@@ -228,13 +228,14 @@ const READ_GAP = 48;   // (1.5.34) between a readout's label and the widest valu
 function drawRamp(cv0, f, layer, h) {
     const cv = require('./rl-hud-draw').scaled(cv0, RK, 0, 0);
     const o = f.opts, d = f.d, cue = f.cue, BG = layer !== 'fg', fg = layer !== 'bg', max = f.max, want = wants(f);
-    const rpm = isNum(d.rpm) ? clamp(d.rpm, 0, max) : 0, shift = isNum(cue.at) ? cue.at : f.redline;
-    const atShift = rpm > 50 && rpm >= shift, flash = cue.limiter && f.blink, H = RP.t / 2;
+    const rpm = isNum(d.rpm) ? clamp(d.rpm, 0, max) : 0, H = RP.t / 2;
+    const full = cue.shift || cue.limiter;
     if (want('alert')) {
-        const start = (i) => (i < 6 ? RP.knee + (f.redline - RP.knee) * i / 6 : f.redline + (max - f.redline) * (i === 6 ? 0 : 1 / 3));
+        // (1.6.43, the user) the eight blocks fill from the shift alert's start to its change point, green, yellow, red; there all red, flashing
+        const start = (i) => cue.from + (cue.at - cue.from) * i / 8, lit = (i) => (full ? f.blink : rpm > 50 && rpm >= start(i));
         for (let i = 0; i < 8; i++) {
-            if (BG && !(fg && rpm > 50 && rpm >= start(i))) rBlock(cv, i, max, f.redline, RC.off, true);
-            if (fg && rpm > 50 && rpm >= start(i) && !(cue.limiter && !f.blink)) rBlock(cv, i, max, f.redline, atShift || flash ? RC.red : RC.yellow);
+            if (BG && !(fg && lit(i))) rBlock(cv, i, max, f.redline, RC.off, true);
+            if (fg && lit(i)) rBlock(cv, i, max, f.redline, full || start(i) >= cue.red ? RC.red : start(i) >= cue.yellow ? RC.yellow : RC.green);
         }
     }
     if (want('gauge')) {
@@ -261,14 +262,14 @@ function drawRamp(cv0, f, layer, h) {
         if (fg && rpm > 50) {
             // the lit band: grey edge, cream inside, segment lines every 1000 rpm, a red mark at its end
             rFill(cv, 0, rpm, max, RC.edge);
-            rFill(cv, 0, rpm, max, flash ? RC.red : RC.band, 1.4);
+            rFill(cv, 0, rpm, max, full && f.blink ? RC.red : RC.band, 1.4);
             for (let r = 1000; r < rpm; r += 1000) { const q = rPt(rS(r, max)), a = off(q, H), b = off(q, -H); cv.line(a[0], a[1], b[0], b[1], 1.2, RC.sep); }
             const q = rPt(rS(rpm, max)), a = off(q, -H + 6), b = off(q, -H);
             cv.line(a[0] - 1.5, a[1], b[0] - 1.5, b[1], 3.4, RC.red);
         }
     }
     const items = f.readouts || [];
-    if (o.gear && want('gear') && fg) bDigit(cv, h.gearText(d).slice(0, 1), 120, 92, 47, 38, 10, atShift || flash ? RC.red : RC.text);
+    if (o.gear && want('gear') && fg) bDigit(cv, h.gearText(d).slice(0, 1), 120, 92, 47, 38, 10, full && f.blink ? RC.red : RC.text);
     if (fg && f.mode && o.gear && want('mode')) cv.text(f.mode, 177, 109, 16, RC.text, { font: 'bold' });
     if (fg && want('gear')) h.drawDown(cv0, 66, 76, f.down || 0, 0.8, h.P.arrow);
     if (o.rpm !== false && want('rpm')) {
@@ -328,7 +329,7 @@ function drawDial(cv, f, layer, h) {
             // burst: the lit dial flashes the grade's colour for 300 ms
             const pop = burstOn(f.chip, 300) ? chipCol(f.chip, h.P) : null;
             for (let r = 0; r < top; r += step) {
-                const c = fl ? (f.blink ? flashCol : null) : pop || zone(r);
+                const c = fl ? (f.blink ? flashCol : null) : pop || (r >= cue.red ? Z[2] : r >= cue.yellow && r < f.redline ? Z[1] : zone(r));
                 const g = (r + step) % 1000 === 0 ? 0.9 : 0;
                 if (c) cv.arc(D.cx, D.cy, D.r0, D.r1, ang(r), ang(Math.min(top, r + step)) - (r + step <= top ? g : 0), c);
             }

@@ -1,6 +1,6 @@
 'use strict';
 const D=require('./display-config'),{alertState}=require('./shift-alert');
-function alertKey(s){const a=alertState(s);return [a.lit,a.stage,a.stage==='red'?!!s.flash:false];}
+function alertKey(s){const a=alertState(s);return [a.lit,a.stage,a.dark];}
 // (1.5.107, probe-4) what each item shows (aux-draw.js look: its text, its bar to 1/400), not its raw value: the car's
 // boost, G and torque change at every sample and repainted the HUD's auxiliary values up to 12 times a second
 let look_=null;const look=(s,id,gauge)=>(look_||(look_=require('./aux-draw').look))(s,id,gauge);

@@ -162,7 +162,7 @@ function drawBar(cv, x, y, w, h, s) {
         const top = Math.min(rpm, s.max);
         for (let r = 0; r < top; r += 500) {
             const mid = r + 250;
-            const c = cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : mid >= s.redline ? P.high : mid >= s.shift ? P.mid : P.low;
+            const c = cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : mid >= s.redline || mid >= cue.red ? P.high : mid >= cue.yellow ? P.mid : P.low;
             seg(r, Math.min(top, r + 500), c);
         }
     }
@@ -191,7 +191,7 @@ function drawGraph(cv, x, y, w, h, s, vfd) {
         const r = rpmOf(i), zone = r >= s.redline;
         if (bg && (vfd || s.dim || zone)) cv.fillRect(sx(i), top, sw, sh, withAlpha(zone ? P.limit : P.text, zone ? 0.3 : vfd ? 0.1 : 0.12));
         if (fg && isNum(rpm) && r <= rpm) {
-            const c = cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : zone ? P.high : r >= s.shift ? P.mid : P.low;
+            const c = cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : zone || r >= cue.red ? P.high : r >= cue.yellow ? P.mid : P.low;
             cv.fillRect(sx(i), top, sw, sh, c);
         }
     }

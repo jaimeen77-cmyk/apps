@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.43 · lead helper 0.14.27 (shift alert by goal, settings to a phone and back, problem report, start briefing)
+
+- Shift alert: Vehicle preset has one choice, **Fuel economy / Acceleration / Off**, in place of the two rpm numbers (numbers set before no longer count; Acceleration is the default). Only in the S and M gears: no alert in D, or when the car does not say S or M.
+  - It fills green, yellow, red towards the change point, and all of it flashes red there (the layouts with lights, blocks or a segmented gauge; the needle layouts turn red at the change point).
+  - Change points: Fuel economy petrol / eDrive / M 2,500, diesel 2,000 rpm (the usual eco-driving advice); Acceleration petrol / eDrive 6,000, diesel 4,400, M 6,500 rpm (the engines' peak power range). Chosen from published figures, not measured in a car.
+- Favorites, bottom row: **Export settings** (all settings and the favourites as a file, by QR) and **Import settings** (Overwrite, or Delete all then import; Undo; this car's own values kept). Driver names, the position, records and GIFs are not in the file.
+- QR log collection: **Report a problem**: a symptom, then one zip by QR (versions, which values the car sends, changed settings, the app's events, the warning recording). No position, destination, driver name, contact or music; nothing is sent by itself.
+- Start briefing: 5 s after the greeting, the outside temperature, the lowest tyre pressure and the battery (Settings per driver → Briefing after the greeting, on by default). While a greeting or the briefing shows, the app's other displays are hidden, until 10 km/h.
+- 변속 알림을 연비 / 가속 / 끔으로 고르고 S·M 기어에서만 나옵니다. 즐겨찾기에 설정 내보내기·가져오기, QR 로그 수집에 문제 신고, 인사 뒤에 5초 브리핑이 생겼습니다.
+- Not tried in a car yet.
+- Tests: `comfort-shift-rpm` (rewritten), `setup-transfer`, `briefing`.
+
 ## HUD Redline 1.6.42 (the moving-off alert gets our speed without the vehicle alerts)
 
 - The ID 6.5 driver's road-alerts.log from 1.6.41 (27 lines, 20 minutes of traffic): every line `no speed`, with `v`, `lastV` and `speedAge` null. The car ahead was read well (radar gap 6-8, 1.5-2 m, while standing in gear 1), but the app had never had our speed, so it never took the car as standing. probe-4 agrees: no Vehicle2 among the car's signals.

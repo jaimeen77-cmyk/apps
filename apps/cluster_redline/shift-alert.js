@@ -1,20 +1,30 @@
 'use strict';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-// Sport modes (and an unknown mode) keep the original alert: lights from 65 %
-// of the shift RPM, yellow from 85 %, red at the shift RPM. Comfort, Eco and the
-// other non-sport modes shift earlier: the comfort shift RPM is 90 % of the
-// selected shift RPM (Petrol 5500 -> 5000) with lights from 50 % (2500), yellow
-// from 80 % (4000) and red at 100 % (5000). A Comfort / Eco shift alert RPM set in the Basic settings
-// (comfortShiftRpm) replaces that 90 % in every non-sport mode, with the same 50 % / 80 % steps.
-function sportLike(mode){return mode===null||mode===undefined||/^(SPORT|PHEV_SPORT|BOOST)/.test(String(mode));}
-function shiftSpec(cfg,mode){
- const sport=sportLike(mode),shift=sport?cfg.shiftRpm:cfg.comfortShiftRpm||Math.round(cfg.shiftRpm*0.9/100)*100;
- return {style:sport?'sport':'comfort',shift,start:shift*(sport?0.65:0.5),yellow:shift*(sport?0.85:0.8)};
+// (1.6.43, the user) The shift alert follows one choice, shiftGoal: 'eco' (change up early, for the fuel), 'accel' (rev it
+// out, for the acceleration) or 'off'; the rpm numbers are no longer chosen. Only in the S and M gears.
+// [green starts, yellow, red, change up (full, flashing red)] by vehicle type:
+//  eco    the eco-driving advice: petrol 2,000-2,500 rpm (AA, DGT), diesel about 2,000 rpm
+//  accel  past the engine's peak power, with room to react before its limit: petrol (B48 / B58) about 5,000-6,500 of 7,000,
+//         diesel (B47 / B57) 4,000-4,400, M (S58) 6,250 of 7,200
+const POINTS={
+ petrol:{eco:[1700,2100,2350,2500],accel:[3900,5100,5700,6000]},
+ hybrid:{eco:[1700,2100,2350,2500],accel:[3900,5100,5700,6000]},
+ diesel:{eco:[1400,1700,1880,2000],accel:[2900,3750,4200,4400]},
+ m:{eco:[1700,2100,2350,2500],accel:[4200,5500,6200,6500]},
+};
+const GOALS=['eco','accel','off'];
+/** The gear as shown ('S3', 'M4'): only these have the shift alert. */
+const shiftGear=g=>/^[SM]([1-9]|10)$/.test(String(g));
+// cfg.shiftCap (warm-hud.js): while the oil is cold the points come no later than this rpm, all four in proportion
+function shiftSpec(cfg,gear){
+ const goal=GOALS.includes(cfg.shiftGoal)?cfg.shiftGoal:'accel',p=(POINTS[cfg.engineProfile]||POINTS.petrol)[goal==='eco'?'eco':'accel'],k=cfg.shiftCap>0&&cfg.shiftCap<p[3]?cfg.shiftCap/p[3]:1,at=i=>Math.round(p[i]*k);
+ return {goal,start:at(0),yellow:at(1),red:at(2),shift:at(3),active:goal!=='off'&&shiftGear(gear)};
 }
-function alertStage(state){const s=shiftSpec(state.config,state.mode);return state.rpm>=s.shift?'red':state.rpm>=s.yellow?'yellow':'green';}
 function alertState(state){
- // Comfort lights its first segment as soon as the start RPM is passed; sport is unchanged.
- const s=shiftSpec(state.config,state.mode),f=clamp((state.rpm-s.start)/(s.shift-s.start),0,1),lit=state.shift?12:s.style==='comfort'?(state.rpm>s.start?Math.max(1,Math.floor(f*12)):0):Math.floor(f*12),stage=state.shift?'red':alertStage(state);
- return {lit,stage,visible:lit>0,color:stage==='red'?'#ff2a2a':stage==='yellow'?'#ffd522':'#19ee67'};
+ // state.shift: at the change point (or the layout editor's preview): full and flashing; until then it fills, unblinking
+ const s=shiftSpec(state.config,state.gear),r=state.rpm,on=!!state.shift||s.active;
+ const f=clamp((r-s.start)/(s.shift-s.start),0,1),lit=state.shift?12:on&&r>s.start?Math.max(1,Math.floor(f*12)):0,stage=state.shift||on&&r>=s.red?'red':on&&r>=s.yellow?'yellow':'green';
+ return {lit,stage,visible:lit>0,dark:!!state.shift&&!state.flash,color:stage==='red'?'#ff2a2a':stage==='yellow'?'#ffd522':'#19ee67'};
 }
-module.exports={alertStage,alertState,shiftSpec,sportLike};
+const alertStage=state=>alertState(state).stage;
+module.exports={alertStage,alertState,shiftSpec,shiftGear,POINTS,GOALS};

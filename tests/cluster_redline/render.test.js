@@ -26,7 +26,7 @@ let visible = 0;
 for (let i = 3; i < face.d.length; i += 4) if (face.d[i]) visible++;
 assert(visible < W * H * 0.25, 'must not reintroduce an opaque rectangular background');
 assert.deepStrictEqual(px(face, 250, (L.alertTop + L.alertBottom) / 2), [0, 0, 0, 255], 'unlit LED cells are solid black, without a faint glow');
-const partial = draw(Object.assign({}, normal, { rpm: 5000 }));
+const partial = draw(Object.assign({}, normal, { rpm: 5000, gear: 'S4' }));
 assert(px(partial, 250, (L.alertTop + L.alertBottom) / 2)[1] > 100);
 assert.deepStrictEqual(px(partial, 840, (L.alertTop + L.alertBottom) / 2), [0, 0, 0, 255]);
 function redDigits(cv) {
@@ -37,8 +37,8 @@ function redDigits(cv) {
     }
     return n;
 }
-const before = draw(Object.assign({}, normal, { rpm: 1990, config: settings({ shiftRpm: 2000 }) }));
-const alert = draw(Object.assign({}, normal, { rpm: 2000, shift: true, config: settings({ shiftRpm: 2000 }) }));
+const before = draw(Object.assign({}, normal, { rpm: 1990, gear: 'S4', config: settings({ engineProfile: 'diesel', shiftGoal: 'eco' }) }));
+const alert = draw(Object.assign({}, normal, { rpm: 2000, shift: true, gear: 'S4', config: settings({ engineProfile: 'diesel', shiftGoal: 'eco' }) }));
 assert.strictEqual(redDigits(before), 0); assert(redDigits(alert) > 200, 'configured shift threshold colors the actual RPM digits red');
 const redzone = draw(Object.assign({}, normal, { rpm: 6200 }));
 const rx = Math.round(L.left + (L.right - L.left - L.slant) * 6100 / 7000 + 7);

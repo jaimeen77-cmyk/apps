@@ -53,18 +53,25 @@ class GreetingOverlay{
  // place: 'hud' (the default) or 'map' (the cluster)
  constructor(client,place){this.client=client;this.place=PLACES[place]||PLACES.hud;this.ref=0;this.key=null;this.visible=false;}
  tick(value){
-  if(!value){this.hide();return false;}const p=this.place,tall=!!value.trip;
+  if(!value){this.hide();return false;}if(value.brief)return this.brief(value.brief);const p=this.place,tall=!!value.trip;
   // the summary's taller picture: a layer of its own size (the short one dropped meanwhile, made again when needed)
-  if(this.ref&&this.tall!==tall)this.close();
+  if(this.ref&&(this.tall!==tall||this.briefed))this.close();
   if(!this.ref){const h=tall?p.th:p.h,y=tall?p.ty:p.y;this.ref=this.client.image(Object.assign({target:p.target,klass:p.klass,z:p.z,x:p.x,y,w:p.w,h,iw:p.w,ih:h,visible:false},p.contend?{exclusive:true,contend:false}:{}));if(!this.ref)return false;this.tall=tall;}
   const EV=require('./evening'),ev=EV.current(),se=require('./season').at(Date.now()),key=(value.bye?'bye:':'')+(value.name||'')+(tall?':'+JSON.stringify(value.trip):'')+'|'+ev.key+'|'+(se?se.kind:'');   // (1.6.30) the day's pictures   // (1.6.29) Evening mode's colour
   if(this.key!==key){const cv=p.draw(value.name,!!value.bye,value.trip||null,se),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
   if(!this.visible){this.client.set(this.ref,p.contend?{visible:true,contend:true}:{visible:true});this.visible=true;}
   return true;
  }
+ // (1.6.43) the start's briefing (briefing.js), a layer of its own size
+ brief(b){const B=require('./briefing'),p=this.place,map=p.target==='map';if(this.ref&&!this.briefed)this.close();
+  if(!this.ref){this.ref=this.client.image(Object.assign({target:p.target,klass:p.klass,z:p.z,x:((map?1088:800)-B.W)/2,y:map?(480-B.H)/2:B.Y,w:B.W,h:B.H,iw:B.W,ih:B.H,visible:false},p.contend?{exclusive:true,contend:false}:{}));if(!this.ref)return false;this.briefed=true;}
+  const EV=require('./evening'),ev=EV.current(),key='brief'+B.key(b)+ev.key;
+  if(this.key!==key){const cv=B.draw(b,map),px=Buffer.from(cv.d.buffer,cv.d.byteOffset,cv.d.byteLength);this.client.pixels(this.ref,null,ev.add?EV.tint(px,ev.add):px);this.key=key;}
+  if(!this.visible){this.client.set(this.ref,p.contend?{visible:true,contend:true}:{visible:true});this.visible=true;}
+  return true;}
  hide(){if(this.ref&&this.visible){this.client.set(this.ref,this.place.contend?{visible:false,contend:false}:{visible:false});this.visible=false;}
   // (1.6.9) the summary's picture not kept
-  if(this.ref&&this.tall)this.close();}
- close(){if(this.ref)this.client.drop(this.ref);this.ref=0;this.key=null;this.visible=false;this.tall=false;}
+  if(this.ref&&(this.tall||this.briefed))this.close();}
+ close(){if(this.ref)this.client.drop(this.ref);this.ref=0;this.key=null;this.visible=false;this.tall=false;this.briefed=false;}
 }
 module.exports={GreetingOverlay,text,draw,drawCluster,W,H,X,Y,CW,CH,CX,CY,TH,TCH};

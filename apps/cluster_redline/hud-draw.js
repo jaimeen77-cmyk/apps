@@ -76,10 +76,10 @@ function draw(state,target) {
     const paintAlert=c=>{
         if(cfg.hudAlertHidden)return;
         if(cfg.hudAlertStyle!=='circle')for(let i=0;i<12;i++){
-            const a=l.left+span*i/12,b=l.left+span*(i+1)/12-1,color=alert.stage==='red'&&!state.flash?'#711318':alert.color;
+            const a=l.left+span*i/12,b=l.left+span*(i+1)/12-1,color=alert.dark?'#711318':alert.color;
             c.quad([[a+l.slant,l.alertTop],[b+l.slant,l.alertTop],[b,l.alertTop+12],[a,l.alertTop+12]],i<alert.lit?color:'#000000');
         }
-        else if(alert.visible&&(alert.stage!=='red'||state.flash))c.arc(gl.cx,gl.cy,0,gl.diameter/2,0,360,alert.color);
+        else if(alert.visible&&!alert.dark)c.arc(gl.cx,gl.cy,0,gl.diameter/2,0,360,alert.color);
     };
     if(cfg.hudAlertStyle!=='circle')part(cv,cfg,'hud','Alert',alertBounds,paintAlert);
     part(cv,cfg,'hud','RpmValue',{x:l.rpmLeft-3,y:l.baseline-70,w:l.rpmRight-l.rpmLeft+6,h:76},c=>{

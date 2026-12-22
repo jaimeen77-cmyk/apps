@@ -1,4 +1,4 @@
-# HUD Redline 1.6.42 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.43 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.26**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.42** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.27**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.43** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -194,6 +194,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 |---|---|---|
 | Settings per driver | On / Off (default) | Checks the car's current user (driver profile) every 5 s and keeps the settings per driver. A new driver starts from the current settings. |
 | Greeting at the engine start | On (default) / Off | `Hello, <name>` for 5 s at the top of the HUD and in the cluster's middle at the engine start. |
+| Briefing after the greeting | On (default) / Off | 1.6.43. For 5 s after the greeting: the outside temperature, the lowest tyre pressure and the battery, with a line for a low value or possible ice. Values the car does not send are left out. |
 | Goodbye when the engine is switched off | Trip summary / Goodbye only (default) / Off | **Trip summary** (1.6.9): under the words, the drive's time, distance, average and top speed (counted by the app since the engine started; off for over 10 min starts a new drive). `Goodbye` for 5 s when the car is switched off: with IterioDev's **Comfort** installed, when the car's power state (carOn) goes off (about 5 s after the engine; not at an auto start-stop stop); without it, when the engine is switched off in P, or put in P within 2 s of switching off (1.5.111). |
 | Greeting sounds | opens a screen | see below |
 
@@ -205,6 +206,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 - The taller picture is made only for the goodbye and dropped as soon as it ends; on the way only four numbers are counted.
 
 - The greetings need **settings per driver on**.
+- While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and they come back.
 - An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.
@@ -582,10 +584,20 @@ Since 1.6.11. Basic → Alerts → **Badge border and background**.
 | Vehicle type | Petrol / Diesel / eDrive (PHEV) / M | Sets the RPM scale and the default shift RPM; the car is not detected. With **eDrive** the HUD shows while driving on electricity before the engine has run (the RPM bar empty until it runs, 1.5.5). |
 | Power unit | PS / kW | |
 | Torque unit | Nm / kgf·m | |
-| Shift alert RPM · Sport | Preset default, 2000-7500 rpm | for the Sport modes; 5500 for petrol, eDrive and M, 4200 for diesel |
-| Shift alert RPM · Comfort / Eco | Automatic (90 % of Sport), 2000-5000 rpm | for every other mode |
+| Shift alert | Fuel economy / Acceleration (default) / Off | 1.6.43. **Only in the S and M gears.** The rpm follows the vehicle type (below). |
 
-The shift alert is green from 50 % of the shift RPM, yellow from 80 % and flashes red at it.
+It fills green, yellow, red as the change point comes near, and all of it flashes red there (rpm).
+
+| Shift alert | Vehicle | Green from | Yellow | Red | All flashing |
+|---|---|---|---|---|---|
+| Fuel economy | petrol, eDrive, M | 1700 | 2100 | 2350 | **2500** |
+| Fuel economy | diesel | 1400 | 1700 | 1880 | **2000** |
+| Acceleration | petrol, eDrive | 3900 | 5100 | 5700 | **6000** |
+| Acceleration | diesel | 2900 | 3750 | 4200 | **4400** |
+| Acceleration | M | 4200 | 5500 | 6200 | **6500** |
+
+- Fuel economy follows the usual eco-driving advice (petrol 2000-2500 rpm, diesel about 2000), Acceleration the range of the engines' peak power. They are not measured for each car.
+- None in D, or when the car does not say S or M. While the engine is cold, never later than the advised rpm.
 
 ### 4-5. HUD position / size, Cluster position / size
 
@@ -622,6 +634,8 @@ Every place and size of the HUD and the cluster is set here.
 ### 4-6. QR log collection
 
 ![QR log collection](../screenshots/cluster_redline/manual/t0-qrlogs-en.jpg)
+
+**Report a problem** (1.6.43): choose what is wrong, press **Make the file** and scan the QR to get one zip: app and helper versions, which values the car sends, the changed settings, the app's events and the warning recording. No position, destination, driver name, contact or music, and nothing is sent by itself. Needs the lead-car helper 0.14.27.
 
 Downloads the app's records to a phone, when asking for help or tuning a feature.
 
@@ -1028,6 +1042,8 @@ Save the current settings (design, auxiliary information, position / size, navig
 | **Load** | Applies the slot. If it is already in use, `Already in use` shows; pressed in quick succession, it asks you to wait a moment. |
 | **Check settings** | Shows what the slot holds; it can be loaded from there too. |
 | **All settings: default** (at the bottom, 1.4.55) | Pressed twice within 4 s, it sets the current settings back to their defaults. **The saved favourites are never erased** (all five; per driver with Settings per driver) and still load afterwards; the position / size slots and the 0-100 records are kept too. |
+| **Export settings** (bottom, 1.6.43) | Scan the QR to get all settings and the favourites as a file. Driver names, the position, records and GIF files are not in it. |
+| **Import settings** (bottom, 1.6.43) | Scan the QR, send that file, then choose **Overwrite** (only what is in the file) or **Delete all, then import** (the favourites too, press twice). **Undo** goes back to the settings before. **Keep this car's own values** (on by default) leaves the vehicle type, distance correction and radar unit alone. Needs the lead-car helper 0.14.27. |
 
 - Since 1.3.106 a favourite also keeps the drive-mode display, BC follow, the lane lines (colour, warning sensitivity), the 3D navigation icons, the next-turn box's place, the moving-off alert, the greetings and My picture's GIFs. Checks and logs (Position check, log recording) are not kept.
 - With Settings per driver on, each driver has their own five favourites.

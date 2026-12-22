@@ -1,6 +1,7 @@
 'use strict';
 const { Policy, settings } = require('./policy');
 const gear = require('./gear');
+const { shiftGear } = require('./shift-alert');
 const { Telemetry } = require('./telemetry');
 const { UploadPacer } = require('./upload');
 const { placement } = require('./layout');
@@ -108,6 +109,8 @@ class Controller {
         if (this.failure && !this.refused && this.healthySince !== null && now - this.healthySince >= 30000)
             this.failure = null;
         const d = this.policy.evaluate(now, this.client.ready && !this.refused, cfg,this.requiresRpm);
+        d.gear = gear.display(this.gear, this.gearMode, 'auto');
+        if (d.shift && !shiftGear(d.gear)) d.shift = false;   // (1.6.43, the user) the shift alert only in S and M
         // Layout preview: show the face without waiting for an engine and light the alert being moved.
         if (this.preview && d.show) {
             if (typeof d.rpm !== 'number') d.rpm = 0;
@@ -117,7 +120,6 @@ class Controller {
         if (d.reason === 'renderer_unavailable' && this.client.quarantine) { d.reason = 'renderer_quarantined'; d.quarantine = String(this.client.quarantine).slice(0, 160); }
         if (this.refused && this.failure && d.reason === 'renderer_unavailable') d.reason = this.failure.retryable && !this.failure.exhausted ? 'renderer_recovering' : 'renderer_refused';
         d.recovery = this.failure ? Object.assign({ state: this.refused ? this.failure.retryable && !this.failure.exhausted ? 'waiting' : 'failed' : 'retrying' }, this.failure) : null;
-        d.gear = gear.display(this.gear, this.gearMode, 'auto');
         Object.assign(d, this.telemetry.read(d.rpm, now));
         d.targetName = cfg.displayTarget;
         const target = this.targetStates[cfg.displayTarget] || {};

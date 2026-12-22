@@ -56,7 +56,8 @@ function supportedRenderer() { return renderer.inspect(undefined, fs).compatible
 function start(ctx) {
     let latest = null;
     const collectors=new DemandSignals(ctx.signals),log = ctx.log, signals = collectors.signals;
-    const client = new ClusterRender('cluster-redline'), controller = new Outputs(client, painter, hudPainter);
+    // (1.6.43) the HUD overlays draw through hudClient: all of them hidden while the greeting / briefing shows (overlay-hold.js)
+    const client = new ClusterRender('cluster-redline'), overlayHold = require('./overlay-hold').holdable(client), hudClient = overlayHold.client, controller = new Outputs(client, painter, hudPainter);
     const gearbox = new gear.GearState(), navigation = new guidance.GuidanceState(), maneuvers = new NativeNavigation();
     const auxSetup={},auxInfo=new AuxInfo(),auxSubs=[],batteryVoltage=new BatteryVoltage(signals,log,mono),gearboxTemp=new GearboxTemp(signals,log);
     const projectionSubs={},projectionFields={},projectionPending={},projectionLastPoll={},projectionEpoch={},projectionEvents={};
@@ -114,20 +115,20 @@ function start(ctx) {
     // My picture's GIFs go in <data>/my-pictures/ (made here, so tools/my-pictures.js finds it; my-picture.js loads with the layout)
     if(ctx.dataDir){try{fs.mkdirSync(path.join(ctx.dataDir,'my-pictures'));}catch(e){}}
     // the HUD headway badge (lead-vehicle.js): made once the manifest's instances can be read, below
-    let lead=null,position=null;const headwayOverlay=new HeadwayOverlay(client),launchOverlay=new (require('./launch-overlay').LaunchOverlay)(client),launchTimer=new (require('./launch-timer').LaunchTimer)(config.launchBest);let launchSpeedAt=null,launchBestCfg=config.launchBest;
+    let lead=null,position=null;const headwayOverlay=new HeadwayOverlay(hudClient),launchOverlay=new (require('./launch-overlay').LaunchOverlay)(hudClient),launchTimer=new (require('./launch-timer').LaunchTimer)(config.launchBest);let launchSpeedAt=null,launchBestCfg=config.launchBest;
     // the HUD lane lines (lane-lines.js, 1.3.77): from the root helper, only while on
-    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(client),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,depLogged=null;
+    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(hudClient),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,depLogged=null;
     // (1.3.95) the nav-probe.log for a phone, through the root helper's page (its own connection, not the car ahead's)
     // (1.6.6) engine warm-up: its state (warm-hud.js WarmUp: the oil under the warm temperature), its badge
-    const WARM=require('./warm-hud'),warmUp=new WARM.WarmUp(),warmOverlay=new WARM.WarmOverlay(client);let warmNow=null;
+    const WARM=require('./warm-hud'),warmUp=new WARM.WarmUp(),warmOverlay=new WARM.WarmOverlay(hudClient);let warmNow=null;
     // (1.6.7) the tyre pressure alert (tpms-hud.js): a tyre under the limit set, its badge
     const TPMS=require('./tpms-hud'),tpmsAlert=new TPMS.TpmsAlert();let tpmsNow=null;
     // (1.6.8) the ice warning and cold tyres (ice-hud.js): the outside temperature and the TPMS temperatures, one badge
     const ICE=require('./ice-hud'),iceAlert=new ICE.IceAlert();let iceNow=null;
     // (1.6.8) the rest and the low battery (danger-hud.js); the four danger alerts in one place, in turn every 2 s
     const tripMeter=new (require('./trip-meter').TripMeter)();
-    const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(client);let restNow=null,batteryNow=null;
-    const accOverlay=new (require('./acc-overlay').AccOverlay)(client),gridOverlay=new (require('./grid-overlay').GridOverlay)(client),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(client);let accHudAt=-Infinity;let accLive=null;
+    const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(hudClient);let restNow=null,batteryNow=null;
+    const accOverlay=new (require('./acc-overlay').AccOverlay)(hudClient),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(hudClient);let accHudAt=-Infinity;let accLive=null;
     const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
@@ -135,14 +136,14 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || alertOver(r));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     const alertOver = (r) => !!r && !!controller.alertAvoid && D.overlaps(r, controller.alertAvoid);
-    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(client); let pdcView = null;
-    const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(client),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(client),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(client);let doorSub=null,doorState='not_installed',greetingNow=null;
+    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(hudClient); let pdcView = null;
+    const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(hudClient),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(hudClient),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(hudClient);let doorSub=null,doorState='not_installed',greetingNow=null;
     let musicPausedAt=null;const MUSIC_PAUSE_MS=2000;   /* (1.6.19) the cluster's pause sign */
     /* (1.6.27, the user: the cluster's Music a second late on a new song) while a new cover's pixels are on their way the
        last one stays (not the note square) for at most COVER_WAIT_MS; with the probe log on, each new song's times go to the
        events log: the cover's pixels after the title, the cluster's drawing */
     let coverWait={seq:null,at:0},songMark=null;const COVER_WAIT_MS=1500;
-    const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();const AR=require('./ar-nav'),arNav=new AR.ArNav();let arPhase=0;let arDistKey=null,arDistAt=null;let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(client);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(client);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(client);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
+    const EG=require('./economy-gauge'),fuelFlow=new EG.Fuel(),WX=require('./weather-recognition'),weather=new WX.WeatherRecognition();const PD=require('./park-distance'),parkDistance=new PD.ParkDistance();const arTurn=new (require('./ar-turn-check').ArTurnCheck)();const AR=require('./ar-nav'),arNav=new AR.ArNav();let arPhase=0;let arDistKey=null,arDistAt=null;let probeLive=null;let musicCover=null,musicCoverSeq=-1,musicNow=null,musicSampleV=null;const musicSample=()=>musicSampleV||(musicSampleV=require('./music-draw').sample());const musicOverlay=new (require('./music-overlay').MusicOverlay)(hudClient);const gong=new (require('./gong').Gong)(signals,log,mono);let gongStamps=null;const soundAlerts=new (require('./sound-alerts').SoundAlerts)(gong);let lightGoNow=false;const WH=require('./weather-hud'),weatherHud=new WH.WeatherHud(),weatherOverlay=new (require('./weather-overlay').WeatherOverlay)(hudClient);let wxHelperAt=null;let weatherSub=null,weatherState='not_installed',weatherError=null;let compassLive=null;const compass=new (require('./compass-heading').CompassHeading)(),turnSignal=new TurnSignal(),turnOverlay=new TurnOverlay(hudClient);let lightSub=null,lightSeenAvailable=false,lightState='not_installed';
     const subs = [], errors = [];
     function keep(s) { if (stopped) s.shutdown(); else subs.push(s); }
     const reportError = (name, e) => { const s = (name + ': ' + e).slice(0, 320); if (errors.indexOf(s) < 0) { errors.push(s); if (errors.length > 8) errors.shift(); } };   // kept for the settings screen, not logged
@@ -420,9 +421,11 @@ function start(ctx) {
             // frame) the copy made again only when the demand or what they add changed, else the same one (DemandSignals.reconcile
             // then skips matching the fields again)
             const laneContext=maneuvers.read(at,!!(guidanceSub&&guidanceSub.available&&!guidanceSub.error));
-            const addLane=!!(derived.demand.lanes&&laneContext.active&&laneContext.known&&laneContext.provider==='CAR_PLAY'),addEngine=!!driverGreeting.wantsEngine();
-            if(!collectionKey||collectionKey.demand!==derived.demand||collectionKey.lane!==addLane||collectionKey.engine!==addEngine){collectionKey={demand:derived.demand,lane:addLane,engine:addEngine};
+            const addLane=!!(derived.demand.lanes&&laneContext.active&&laneContext.known&&laneContext.provider==='CAR_PLAY'),addEngine=!!driverGreeting.wantsEngine(),addBrief=!!(live&&config.appEnabled&&driverGreeting.wantsBrief&&driverGreeting.wantsBrief());
+            if(!collectionKey||collectionKey.demand!==derived.demand||collectionKey.lane!==addLane||collectionKey.engine!==addEngine||collectionKey.brief!==addBrief){collectionKey={demand:derived.demand,lane:addLane,engine:addEngine,brief:addBrief};
                 collection=Object.assign({},derived.demand,{fields:new Set(derived.demand.fields)});
+                // (1.6.43) the briefing's values, only from the hello waiting until the briefing is over
+                if(addBrief){collection.aux=new Set(collection.aux);['outside','tyres','batteryCharge'].forEach(k=>collection.aux.add(k));SOURCES.forEach(q=>{if(Object.keys(q.members).some(k=>collection.aux.has(auxOf(k))))collection.fields.add(q.iface+(q.field?'.'+q.field:''));});}
                 if(addLane)collection.fields.add(LANE_INTERFACE+'.'+LANE_FIELD);
                 // the greeting at engine start needs the engine speed whatever the faces show
                 // and the gear (P: the engine switched off for the goodbye)
@@ -454,7 +457,7 @@ function start(ctx) {
                     if(!stopped&&entry.epoch===epoch&&entry.revision===revision)auxInfo.sample(source,value,mono());
                 },()=>{if(!stopped&&entry.epoch===epoch&&entry.revision===revision)auxInfo.clearSource(source,'read_failed');}).then(()=>{entry.pending=false;});
             });
-            const voltageWanted=live&&neededAux.has('batteryVoltage');
+            const voltageWanted=live&&(neededAux.has('batteryVoltage')||collectionKey.brief);
             const engineOn=controller.policy.rpm>0&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,auxNow=auxInfo.read(at);
             // (1.6.24) Comfort moving a seat: no gateway reads of ours (its moves overshoot when the gateway is busy)
             const seatsBusy=comfortPower.seatsBusy();
@@ -719,14 +722,16 @@ function start(ctx) {
              const turnOn = live && config.appEnabled && config.hudTurnSignals === 'on' && turnSignal.received === 0;
              // (1.4.53, helper 0.13.0) the phone's My GIFs page: open for 30 minutes from the My GIFs QR screen
              const gifOn = config.appEnabled && !!ctx.dataDir && config.gifPageUntil > Date.now();
+             // (1.6.43, helper 0.14.27) the phone's settings page and the report's, while their screens are open
+             const setupOn = config.appEnabled && !!ctx.dataDir && config.setupPageUntil > Date.now(), reportOn = config.appEnabled && !!ctx.dataDir && config.reportPageUntil > Date.now(), pageOn = gifOn || setupOn || reportOn;
              // (1.5.110, helper 0.14.13, the user: Comfort's carOn for the engine-off?) the power-off check: what the app sees
              // change (the engine by its rpm, the gear, the displays, the greeting), sent to the helper for power.log
              const powerOn = config.appEnabled && config.powerCheck === 'on' && !!ctx.dataDir;
              if (powerOn) { const tg = String(client.targets || ''), g = driverGreeting.status().last;
                  powerCheck.tick(Date.now(), { engine: powerCheck.engineOf(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500), gear: gearbox.gear || null,
                      hud: tg.indexOf('hud:') >= 0, cluster: tg.indexOf('map:') >= 0, greet: g ? g.what : null }); }
-             shareHelper.sync(shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn, mono());
-             if ((shareOn || gifOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd', probeLog: probeLogOn };
+             shareHelper.sync(shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn, mono());
+             if ((shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd', probeLog: probeLogOn };
                  // (1.5.7, helper 0.13.2) the app's memory (the settings screen and the outputs are one process), kept by the helper for probe.txt
                  // (1.5.69) only with the probe log on
                  if (probeLogOn) try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
@@ -750,7 +755,7 @@ function start(ctx) {
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
                      try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
-                 cmd.share = shareOn || gifOn; if (shareOn || gifOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
+                 cmd.share = shareOn || pageOn; if (shareOn || pageOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; cmd.setup = setupOn; cmd.report = reportOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  // (1.5.63) also while the AR navigation layout shows: the helper reads the wheel as root (log: false, no ar.log)
                  const arWheel = live && config.appEnabled && arFaces.length > 0;
@@ -833,7 +838,7 @@ function start(ctx) {
             // the two buttons of QR log collection: their time stamps (a change since this run started is a press)
             // (1.4.37) the sound test: Play (only standing still) and List again, each once when pressed
             { const g = [config.gongTestAt, config.gongListAt]; if (gongStamps) { if (g[0] !== gongStamps[0]) gong.play(config.gongTestId, speedKmh); if (g[1] !== gongStamps[1]) gong.list(); } gongStamps = g; }
-            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log','ar.log','power.log','nav-capture.log']);   /* (1.5.111, the user) the AR and power-off logs too; (1.6.37, the user) nav-capture.log (and .1) left by 1.6.35-1.6.36's capture, now taken out */ } } logStamps = st;}
+            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log','ar.log','power.log','nav-capture.log','report.txt']);   /* (1.5.111, the user) the AR and power-off logs too; (1.6.37, the user) nav-capture.log (and .1) left by 1.6.35-1.6.36's capture, now taken out */ } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;
             // (1.4.1) the traffic light: the camera's colour and the green light alert, else a listed light ahead (grey, its distance)
             fp('lanes');
@@ -874,10 +879,11 @@ function start(ctx) {
             if (!comfortPower.seatsBusy()) blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);   // (1.6.24) not while Comfort moves a seat   // (1.4.46) also for the lane picture's side lanes
             blindSpotOverlay.tick(config, blindOn && !underPdc([D.blindRect(config, 'left'), D.blindRect(config, 'right')]) ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, D.previewShows(pv, config.hudTurnBlindSpot === 'on', (p) => /^Blind/.test(p) || blindOn && /^Turn/.test(p)));
             driverGreeting.setHybrid(config.engineProfile === 'hybrid');
-            driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off');
+            driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off'); driverGreeting.setBrief(config.greetBrief !== 'off');
+            const drivingOff = typeof speedKmh === 'number' && speedKmh >= 10; if (drivingOff) driverGreeting.moving();
             driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);
             // (1.5.111, the user) the goodbye by Comfort's carOn when it is installed (comfort-power.js), else the engine's
-            comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || neededAux.has('gearbox') || blindOn || sidesOn));
+            comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || collectionKey.brief || neededAux.has('gearbox') || blindOn || sidesOn));
             driverGreeting.power(comfortPower.known() ? comfortPower.carOn : null);
             // The driver greeting (settings per driver), once the renderer can take it: on the HUD and on the cluster.
             const targets = String(client.targets || ''), hudReady = targets.indexOf('hud:') >= 0, mapReady = targets.indexOf('map:') >= 0;
@@ -885,6 +891,9 @@ function start(ctx) {
             // (1.6.9, the user) the goodbye with the drive's summary (trip-meter.js)
             tripMeter.tick(engineOn, speedKmh, at);
             if (greetingNow && greetingNow.bye && config.greetBye === 'summary') { const trip = tripMeter.summary(); if (trip) greetingNow = Object.assign({}, greetingNow, { trip }); }
+            // (1.6.43, the user) then the briefing, and every other display of the app hidden meanwhile (not while driving off, nor under the layout editor's preview)
+            if (greetingNow && greetingNow.brief) { const b = require('./briefing').of(controller.aux, config); greetingNow = b ? { brief: b } : null; }
+            overlayHold.hold(!!greetingNow && !drivingOff && !pv);
             greetingOverlay.tick(hudReady ? greetingNow : null);
             clusterGreeting.tick(mapReady ? greetingNow : null);
             // (1.4.40, 1.4.41) the greetings' and the alerts' sounds, each once as it starts (the door every 5 s): the door open
@@ -893,7 +902,7 @@ function start(ctx) {
             // moving off, and the headway under 0.5 s while closing in (1 km/h+; stricter than its red: 1.0 s at 5 km/h+)
             { const bs = blindOn || sidesOn ? blindSpot.read(at) : null, dir = controller.turn && controller.turn.indicator, red = (side) => !!bs && (bs[side] === 2 || bs[side] === 1 && (dir === side || dir === 'both'));
               const lv = lanesNow && lanesNow.levels, hw = leadNow && headwayOn && typeof leadNow.headway === 'number' && leadNow.headway < 0.5 && typeof leadNow.closing === 'number' && leadNow.closing <= -1;
-              soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye),
+              soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye && !greetingNow.brief), bye: !!(greetingNow && greetingNow.bye),
                   door: live && config.appEnabled && doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3,
                   blind: red('left') || red('right'), cutin: !!(roadHit && roadHit.kind === 'cutin'), vru: !!(roadHit && roadHit.kind === 'vru'),
                   lane: !!(lv && (lv.left === 'over' || lv.right === 'over')), light: live && lightGoNow, lead: !!(live && departureOn && going), headway: !!(live && hw),

@@ -28,8 +28,7 @@ function warmView(cfg, w) {
     const rpm = w && w.rpm > 0 ? w.rpm : 0;
     if (!rpm || rpm >= cfg.redlineRpm && rpm >= cfg.shiftRpm) return cfg;
     if (memo && memo.cfg === cfg && memo.rpm === rpm) return memo.out;
-    const comfort = cfg.comfortShiftRpm || Math.round(cfg.shiftRpm * 0.9 / 100) * 100;
-    const out = Object.assign({}, cfg, { shiftRpm: Math.min(cfg.shiftRpm, rpm), comfortShiftRpm: Math.min(comfort, rpm), redlineRpm: Math.min(cfg.redlineRpm, rpm) });
+    const out = Object.assign({}, cfg, { shiftCap: rpm, shiftRpm: Math.min(cfg.shiftRpm, rpm), redlineRpm: Math.min(cfg.redlineRpm, rpm) });
     memo = { cfg, rpm, out };
     return out;
 }

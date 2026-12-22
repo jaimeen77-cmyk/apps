@@ -80,7 +80,7 @@ const req=(port,method,p,body)=>new Promise((res,rej)=>{const q=http.request({ho
   page.layoutActions.find(a=>a.id==='mypicqr-close').act();assert.strictEqual(vals.gifPageUntil,0);assert.strictEqual(page.open,'myPic');
   page.open='myPicQr';page.back();assert.strictEqual(page.open,'myPic','Back: to My GIFs');
   // the worker asks for the page while it is open, the logs only with QR log collection, the scenes it uses
-  const wsrc=fs.readFileSync(root+'/worker.js','utf8');['config.gifPageUntil > Date.now()','cmd.share = shareOn || gifOn','cmd.logs = shareOn','cmd.gif = gifOn','cmd.gifUsed = ids'].forEach(x=>assert(wsrc.includes(x),x));
+  const wsrc=fs.readFileSync(root+'/worker.js','utf8');['config.gifPageUntil > Date.now()','cmd.share = shareOn || pageOn','cmd.logs = shareOn','cmd.gif = gifOn','cmd.gifUsed = ids'].forEach(x=>assert(wsrc.includes(x),x));
   console.log('PASS: phone GIFs: only while asked, GIFs only, safe names and limits, list / serve / delete, logs kept closed, listed first and copied in My GIFs, QR screen and thumbnails');
  }finally{server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

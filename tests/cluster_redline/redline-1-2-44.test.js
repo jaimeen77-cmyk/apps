@@ -19,7 +19,7 @@ assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
 
 // 1. Register: compact, overwrite needs a second press within 4 s.
 {
- const S=fresh(),p=S.page;setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost','torque','outside']),clusterAuxConfig:aux('gauges',['boost','oil']),hudRlGaugeOffsetX:20,shiftRpm:6200,comfortShiftRpm:4500,clusterYieldGuidance:'nosport',navColor:Object.keys({})[0]||S.values.navColor});
+ const S=fresh(),p=S.page;setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost','torque','outside']),clusterAuxConfig:aux('gauges',['boost','oil']),hudRlGaugeOffsetX:20,shiftRpm:6200,shiftGoal:'eco',clusterYieldGuidance:'nosport',navColor:Object.keys({})[0]||S.values.navColor});
  assert(p.registerFavorite(1));const raw=S.values.favorite1;assert(raw.length<3000,'favourite size '+raw.length);
  S.values.shiftRpm=6000;assert.strictEqual(p.registerFavorite(1),false,'first press over a saved favourite only arms');assert.strictEqual(JSON.parse(S.values.favorite1).values.shiftRpm,6200);
  clock+=1000;assert(p.registerFavorite(1),'second press within 4 s overwrites');assert.strictEqual(JSON.parse(S.values.favorite1).values.shiftRpm,6000);
@@ -29,7 +29,7 @@ assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
 // 2. Load brings back the whole setup (designs, layouts, auxiliary, basic, navigation), leaves the app's run state.
 {
  const S=fresh(),p=S.page;
- setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost']),hudRlGaugeOffsetX:20,clusterRlGaugeOffsetY:-10,shiftRpm:6200,comfortShiftRpm:4500,clusterYieldGuidance:'nosport'});p.registerFavorite(1);const A=snapshot(S);
+ setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost']),hudRlGaugeOffsetX:20,clusterRlGaugeOffsetY:-10,shiftRpm:6200,shiftGoal:'eco',clusterYieldGuidance:'nosport'});p.registerFavorite(1);const A=snapshot(S);
  setup(S,'own','rl-classic',{hudAlertStyle:'circle',hudGearOffsetX:-40,clusterAuxConfig:aux('values',['outside']),shiftRpm:5500,clusterYieldGuidance:'off'});p.registerFavorite(2);const B=snapshot(S);
  setup(S,'rl-hexagon','own',{});S.values.appEnabled=false;S.values.layoutPreview='hud:RlGear@1';
  clock+=2000;assert(p.loadFavorite(1));assert.strictEqual(snapshot(S),A,'favourite 1 restored exactly');assert.strictEqual(S.values.appEnabled,false,'run state untouched');assert.strictEqual(S.values.layoutPreview,'');
@@ -47,7 +47,7 @@ assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
  clock+=5000;const w1=S.writes();for(let k=0;k<200;k++){clock+=10;p.loadFavorite(1+k%2);}
  const n=S.writes()-w1;assert(n>=1&&n<=2,'writes during 200 presses in 2 s: '+n);
  // controller path: focus walks the 15 buttons; activate runs the focused one
- p.focus=0;p.move(-1);assert.strictEqual(p.focus,15,"1.4.55: All settings: default last");p.move(1);p.move(1);assert.strictEqual(p.focus,1);
+ p.focus=0;p.move(-1);assert.strictEqual(p.focus,17,"1.4.55: All settings: default last");p.move(1);p.move(1);assert.strictEqual(p.focus,1);
  clock+=2000;p.focus=5;p.activate();assert.strictEqual(p.open,'favView');assert.strictEqual(p.favIndex,2);p.move(1);p.back();assert.strictEqual(p.open,null);
 }
 

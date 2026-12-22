@@ -19,15 +19,21 @@ const SHOW_MS=5000,WAIT_MS=180000,BYE_WAIT_MS=8000,PARK_MS=2000,NOTE_STOP_MS=600
 // car's power state, comfort-power.js) goes from on to off: the user's power.log showed it on through an auto start-stop
 // stop and off 5.5 s after the engine at the switch-off. While carOn is known the engine / P goodbye below is not used;
 // without Comfort (or with it not answering) the goodbye is the engine's, as before.
-const s={hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null};
+const s={hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null,brief:false,briefUntil:null};
 function note(what){s.last={what,wall:Date.now()};}
 const now0=t=>typeof t==='number'?t:Date.now();
-function queue(t,bye){s.pending={at:t,bye:!!bye};s.showing=null;}
+function queue(t,bye){s.pending={at:t,bye:!!bye};s.showing=null;s.briefUntil=null;}
 /** Settings per driver on / off (no greeting while off). */
-function setEnabled(on){s.enabled=!!on;if(!on){s.pending=null;s.showing=null;s.known=false;s.name=null;}}
+function setEnabled(on){s.enabled=!!on;if(!on){s.pending=null;s.showing=null;s.briefUntil=null;s.known=false;s.name=null;}}
 function setHybrid(on){s.hybrid=!!on;}
 /** The greeting and the goodbye each on / off (Basic → Settings per driver; 1.3.34). */
 function setOptions(hello,bye){s.hello=hello!==false;s.bye=bye!==false;if(!s.hello&&s.pending&&!s.pending.bye)s.pending=null;if(!s.bye&&s.pending&&s.pending.bye)s.pending=null;}
+// (1.6.43, the user) the briefing (briefing.js): SHOW_MS right after the hello, not after the goodbye
+function setBrief(on){s.brief=!!on;if(!s.brief)s.briefUntil=null;}
+/** The briefing's values are asked for only from the hello waiting until the briefing is over. */
+function wantsBrief(){return s.enabled&&s.brief&&!!(s.pending&&!s.pending.bye||s.showing&&!s.showing.bye||s.briefUntil!==null);}
+/** Driving off ends the briefing (or its turn after the hello). */
+function moving(){s.briefUntil=null;if(s.showing)s.showing.noBrief=true;}
 /** A driver recognised: name (or null); change: another driver was in use before (not the first since the app started). */
 function driver(name,change,now){
  const t=now0(now);s.known=true;s.name=typeof name==='string'&&name?name:null;
@@ -63,12 +69,13 @@ function read(ready,now){
  const t=now0(now);
  if(s.pending&&t-s.pending.at>(s.pending.bye?BYE_WAIT_MS:WAIT_MS)){note(s.pending.bye?'bye_not_ready':'not_ready');s.pending=null;}
  if(s.pending&&ready&&(s.pending.bye||s.known||t-s.pending.at>=NAME_WAIT_MS)){s.showing={name:s.name,bye:s.pending.bye,until:t+SHOW_MS};note(s.pending.bye?'bye':'shown');s.pending=null;}
- if(s.showing&&t>=s.showing.until)s.showing=null;
+ if(s.showing&&t>=s.showing.until){if(s.brief&&!s.showing.bye&&!s.showing.noBrief&&t-s.showing.until<SHOW_MS)s.briefUntil=t+SHOW_MS;s.showing=null;}
+ if(!s.showing&&s.briefUntil!==null){if(ready&&t<s.briefUntil)return {brief:true};s.briefUntil=null;}
  return s.showing?(s.showing.bye?{name:s.showing.name,bye:true}:{name:s.showing.name}):null;
 }
 /** The worker reads the engine speed for the greeting while it is on. */
 function wantsEngine(){return s.enabled&&!s.hybrid;}
 /** For the settings screen: { last: { what: 'shown' | 'restart' | 'not_ready' | 'bye' | 'bye_not_ready', wall: Date.now() then } | null, waiting }. */
 function status(){return {last:s.last,waiting:!!s.pending};}
-function reset(){Object.assign(s,{hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null});}
-module.exports={setEnabled,setHybrid,setOptions,driver,engine,power,wantsPower,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};
+function reset(){Object.assign(s,{hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null,brief:false,briefUntil:null});}
+module.exports={setBrief,wantsBrief,moving,setEnabled,setHybrid,setOptions,driver,engine,power,wantsPower,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};

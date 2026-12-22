@@ -67,9 +67,9 @@ function draw(state,target) {
     const circleX=W/2-gearWidth/2-12-diameter/2,circleY=400+(top+bottom)/2,alert=alertState(state);
     part(cv,cfg,'cluster','Alert',cfg.clusterAlertStyle==='circle'?{x:circleX-diameter/2-3,y:circleY-diameter/2-3,w:diameter+6,h:diameter+6}:{x:L.left-2,y:L.alertTop-2,w:span+L.slant+4,h:24},c=>{
         if(cfg.clusterAlertStyle==='circle'){
-            if(alert.visible&&(alert.stage!=='red'||state.flash))c.arc(circleX,circleY,0,diameter/2,0,360,alert.color);
+            if(alert.visible&&!alert.dark)c.arc(circleX,circleY,0,diameter/2,0,360,alert.color);
         }else for(let i=0;i<12;i++){
-            const a=L.left+span*i/12,b=L.left+span*(i+1)/12-0.5,color=alert.stage==='red'&&!state.flash?'#711318':alert.color;
+            const a=L.left+span*i/12,b=L.left+span*(i+1)/12-0.5,color=alert.dark?'#711318':alert.color;
             c.quad([[a+L.slant,L.alertTop],[b+L.slant,L.alertTop],[b,L.alertBottom],[a,L.alertBottom]],i<alert.lit?color:'#000000');
         }
     });
