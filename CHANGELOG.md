@@ -7,6 +7,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Fixed (the user: the lyrics work, but not in BC mode): setting up a **BC page** or a **drive mode's own screen** with the Music layout had no choice of the look, and the look was not kept with it. Now it is chosen there (Music, the look, Next, Position / size, Done), kept for each page and mode, HUD and cluster. A page saved before shows the common screen's look.
 - A look chosen on the ordinary screen while a BC page with Music shows is kept for that page.
 - A drive mode's own Music screen now looks for the lyrics too.
+- **What shows for a song without lyrics** is chosen from pictures too: on the HUD the cover and the title (as before), the whole cover or the title only; on the cluster the whole cover (as before), a small cover and the title, or the title only.
 
 ## HUD Redline 1.6.46 (lyrics on the cluster's Music layout)
 

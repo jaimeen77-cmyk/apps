@@ -82,8 +82,9 @@ function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
 const SUB_BACK=['auxMode','auxSelect','design','rlDesign','myPic','myPicQr','gong','greetSounds','layout','layoutPresets','position','arTurn','favView'];
 const MUSIC_LOOKS=[['full','Whole cover'],['title','Cover|+ title'],['cover','Small cover|+ two lines'],['big','One line|+ title'],['lines','Three lines'],['only','Lyrics only,|very big']],
- CLUSTER_MUSIC_LOOKS=[['fill','Whole cover'],['side','Whole cover|+ lyrics beside'],['cover','Small cover|+ three lines'],['words','Lyrics only,|very big']];
-const ACTION_SCREENS=['lyrics','lyricsMore','rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch','setupOut','setupIn','report'];
+ CLUSTER_MUSIC_LOOKS=[['fill','Whole cover'],['side','Whole cover|+ lyrics beside'],['cover','Small cover|+ three lines'],['words','Lyrics only,|very big']],
+ NO_LYRICS=[['title','Cover|+ title'],['full','Whole cover'],['name','Title only']],CLUSTER_NO_LYRICS=[['fill','Whole cover'],['cover','Small cover|+ title'],['name','Title only']];
+const ACTION_SCREENS=['lyrics','lyricsMore','lyricsNone','rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch','setupOut','setupIn','report'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -125,7 +126,7 @@ const NAV_STRETCH=['hudNav','hudText','hudLanes','hudDest'].reduce((a,p)=>a.conc
 const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','hudRlLayouts','clusterRlLayouts','navTextColor','bcHmi','bcPages','bcHudPages','bcStart',
  // (1.3.106) the options added since that a favourite left out: drive-mode display, BC follow, lane lines, the 3D icons, the
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
- 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navReroute','calmTone','greetHello','greetBye','greetBrief','myPicIds','musicLook','clusterMusicLook','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
+ 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navReroute','calmTone','greetHello','greetBye','greetBrief','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
@@ -211,7 +212,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','musicUsbMore','musicLook','clusterMusicLook','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -263,7 +264,7 @@ class SettingsPage{
   if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
   if(this.open==='setupOut'||this.open==='setupIn'){this.settings.set('setupPageUntil',0);this.open=null;this.focus=FAV_COUNT*3+(this.setupFrom|0);this.changed();return;}
   if(this.open==='report'){this.settings.set('reportPageUntil',0);this.open='qrLogs';this.choice=0;this.changed();return;}
-  if(this.open==='lyricsMore'){this.openLyrics();return;}
+  if(this.open==='lyricsMore'||this.open==='lyricsNone'){this.openLyrics();return;}
   if(this.open==='lyrics'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('music'));this.changed();return;}
   if(this.open==='gong'){this.open='greetSounds';this.choice=0;this.changed();return;}
   if(this.open==='greetSounds'){this.open='driver';this.choice=0;this.changed();return;}
@@ -520,6 +521,7 @@ class SettingsPage{
   else if(this.open==='battery')this.drawBattery(cv,cfg,targets);
   else if(this.open==='music')this.drawMusicLine(cv,cfg,targets);
   else if(this.open==='lyrics')this.drawMusicLooks(cv,cfg,targets);
+  else if(this.open==='lyricsNone')this.drawMusicLooks(cv,cfg,targets,true);
   else if(this.open==='lyricsMore')this.drawLyrics(cv,cfg,targets);
   else if(this.open==='pdc')this.drawPdc(cv,cfg,targets);
   else if(this.open==='alertSounds')this.drawAlertSounds(cv,cfg,targets);
@@ -1145,19 +1147,24 @@ class SettingsPage{
  // (1.6.45, the user) The lyrics on the HUD's Music layout (lyrics.js): off / on, the two looks, earlier / later, what is
  // saved and whether the internet is there, fetch now, delete all
  // (1.6.45, the user: the look chosen from pictures, no switch of its own for the lyrics) the HUD's Music layout: six looks
- drawMusicLooks(cv,cfg,targets){
+ drawMusicLooks(cv,cfg,targets,none){   // none (1.6.47): what shows for a song without lyrics
   const local=[],MD=require('./music-draw'),lang=require('./strings').language(),s=this.liveState&&this.liveState.lyrics,base=Object.assign({},previewBase(),{hudDesign:'rl-music'});
-  const cl=this.display()==='cluster',LIST=cl?CLUSTER_MUSIC_LOOKS:MUSIC_LOOKS,field=cl?'clusterMusicLook':'musicLook',first=cl?1:2;
-  cv.text(tr(cl?'Music on the cluster: choose the look':'Music HUD: choose the look'),100,126,28,'#ef4050',{literal:true});
+  const cl=this.display()==='cluster',LIST=none?(cl?CLUSTER_NO_LYRICS:NO_LYRICS):cl?CLUSTER_MUSIC_LOOKS:MUSIC_LOOKS,field=none?(cl?'clusterMusicNone':'musicNone'):cl?'clusterMusicLook':'musicLook',first=none?9:cl?1:2,
+   words0=(k0,w)=>none?require('./lyrics').without(MD.sample(),k0,cl):w?require('./lyrics').sampleView(cl?'lines':k0):null;
+  cv.text(tr(none?'When a song has no lyrics':cl?'Music on the cluster: choose the look':'Music HUD: choose the look'),100,126,28,'#ef4050',{literal:true});
   LIST.forEach((o,i)=>{const x=84+(i%3)*488,y=144+Math.floor(i/3)*148,on=cfg[field]===o[0],words=i>=first,k=0.74;
-   this.button(cv,local,'',x,y,476,140,()=>{this.settings.set(field,o[0]);if(!this.bcEdit&&this.bcFollow&&this.bcFollow.setLook)this.bcFollow.setLook(this.display(),o[0]);this.changed();},on,'look-'+o[0]);
-   if(cl)cached(cv,'musiclookc|'+o[0]+'|'+lang,x+10,y+8,281,124,(c,px,py)=>{const F=require('./cover-fill'),m=Object.assign({},MD.sample(),{clusterLyrics:require('./lyrics').sampleView('lines')}),f=words?F.base(m,o[0],false,281,124):F.draw(m,281,124);if(words)F.words(f,m,o[0],[],281,124);const rgb=Buffer.alloc(281*124*3);for(let n=0,k0=0;n<f.d.length;n+=4,k0+=3){rgb[k0]=f.d[n];rgb[k0+1]=f.d[n+1];rgb[k0+2]=f.d[n+2];}MD.cover(c,{seq:'look'+o[0],w:281,h:124,rgb},px,py,281,124);});
-   else cached(cv,'musiclook|'+o[0]+'|'+lang,x+10,y+12,284,116,(c,px,py)=>{c.fillRect(px,py,284,116,'#000000');RL.paint(c,{config:Object.assign({},base,{musicLook:o[0]}),rpm:900,gear:'D3',mode:'COMFORT',aux:{music:Object.assign({},MD.sample(),words?{lyrics:require('./lyrics').sampleView(o[0])}:{})}},k,px-12,py-5,0,'hud');});
-   tr(o[1]).split('|').forEach((t0,j)=>cv.text(t0,x+306,y+44+j*28,20,'#ffffff',{literal:true}));cv.text(tr(words?'Lyrics':'No lyrics'),x+306,y+118,17,words?'#5ee08f':on?'#e6c4c8':'#91a1b6',{literal:true});});
-  this.button(cv,local,tr('Timing and fetching'),84,448,420,64,()=>{this.open='lyricsMore';this.choice=0;this.changed();},false,'look-more');
+   this.button(cv,local,'',x,y,476,140,()=>{this.settings.set(field,o[0]);if(!none&&!this.bcEdit&&this.bcFollow&&this.bcFollow.setLook)this.bcFollow.setLook(this.display(),o[0]);this.changed();},on,'look-'+o[0]);
+   if(cl)cached(cv,'musiclookc|'+(none?'none|':'')+o[0]+'|'+lang,x+10,y+8,281,124,(c,px,py)=>{const F=require('./cover-fill'),ly=words0(o[0],words),m=Object.assign({},MD.sample(),{clusterLyrics:ly}),lk=ly&&(ly.look||o[0]),f=ly?F.base(m,lk,false,281,124):F.draw(m,281,124);if(ly)F.words(f,m,lk,[],281,124);const rgb=Buffer.alloc(281*124*3);for(let n=0,k0=0;n<f.d.length;n+=4,k0+=3){rgb[k0]=f.d[n];rgb[k0+1]=f.d[n+1];rgb[k0+2]=f.d[n+2];}MD.cover(c,{seq:'look'+(none?'none':'')+o[0],w:281,h:124,rgb},px,py,281,124);});
+   else cached(cv,'musiclook|'+(none?'none|':'')+o[0]+'|'+lang,x+10,y+12,284,116,(c,px,py)=>{c.fillRect(px,py,284,116,'#000000');RL.paint(c,{config:Object.assign({},base,{musicLook:none?'cover':o[0]}),rpm:900,gear:'D3',mode:'COMFORT',aux:{music:Object.assign({},MD.sample(),words0(o[0],words)?{lyrics:words0(o[0],words)}:{})}},k,px-12,py-5,0,'hud');});
+   tr(o[1]).split('|').forEach((t0,j)=>cv.text(t0,x+306,y+44+j*28,20,'#ffffff',{literal:true}));if(!none)cv.text(tr(words?'Lyrics':'No lyrics'),x+306,y+118,17,words?'#5ee08f':on?'#e6c4c8':'#91a1b6',{literal:true});});
+  if(none){[tr('Shown for songs without lyrics, and until the lyrics are here.')].forEach(x=>cv.text(x,100,340,22,'#a8b6c8',{literal:true}));this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);return;}
+  const wide=LIST.findIndex(o=>o[0]===cfg[field])<first;
+  this.button(cv,local,tr('Timing and fetching'),84,448,wide?420:350,64,()=>{this.open='lyricsMore';this.choice=0;this.changed();},false,'look-more');
   if(cl)this.button(cv,local,tr('Auxiliary information'),572,292,476,140,()=>{this.open='auxMode';this.choice=this.auxChoice();this.changed();},false,'look-aux');
   const words=LIST.findIndex(o=>o[0]===cfg[field])>=first;
-  if(words&&s){cv.text(tr(s.net==='ok'?'Internet: connected':s.net==='unrouted'?'Internet: this app is not let out yet':'Internet: not connected'),520,474,18,s.net==='ok'?'#5ee08f':'#ffad45',{literal:true});cv.text(tr(cl?'Without lyrics for a song: Whole cover':'Without lyrics for a song: Cover and title'),520,500,18,'#91a1b6',{literal:true});}
+  if(words){const L=cl?CLUSTER_NO_LYRICS:NO_LYRICS,nk=cl?'clusterMusicNone':'musicNone',n=L.find(o=>o[0]===cfg[nk])||L[0];
+   this.button(cv,local,tr('Song without lyrics')+': '+tr(n[1]).split('|').join(' '),446,448,440,64,()=>{this.open='lyricsNone';this.choice=Math.max(0,L.indexOf(n));this.changed();},false,'look-none');
+   if(s)tr(s.net==='ok'?'Internet: connected':s.net==='unrouted'?'Internet: this app|is not let out yet':'Internet: not connected').split('|').forEach((x,i)=>cv.text(x,900,474+i*26,17,s.net==='ok'?'#5ee08f':'#ffad45',{literal:true}));}
   else {cv.text(tr('With a lyrics look, the title and the artist go to'),520,474,18,'#91a1b6',{literal:true});cv.text(tr('the lyrics site lrclib.net (internet needed).'),520,500,18,'#91a1b6',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);
   if(this.bcEdit){this.button(cv,targets,'Back',1210,448,158,64,()=>this.back(),false,'back');this.button(cv,targets,tr('Next'),1378,448,158,64,()=>this.bcLayout(),false,'next');return;}
