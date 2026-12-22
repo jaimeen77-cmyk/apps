@@ -37,9 +37,15 @@ function drawRedline(state,target){
 // (1.6.17, the user) the cluster's Music layout: the album cover filling the display (cover-fill.js), kept until the picture changes
 let fill={key:null,cv:null};
 // (1.6.20) the readouts over the kept cover picture: a new number copies the picture and writes the numbers again
-function drawFill(state){const m=(state.aux||{}).music||null,F=require('./cover-fill'),k=F.key(m);if(!fill.cv||fill.key!==k){fill={key:k,cv:F.draw(m,W,H),rk:null,out:fill.out};if(module.exports.onFill)try{module.exports.onFill(F.stats.ms,F.stats.picture,m);}catch(e){}}   /* (1.6.27) the drawing time for the probe log (worker.js) */
+function drawFill(state){const F0=require('./cover-fill');if(F0.lookOf(state)!=='fill')return drawWords(state,F0);if(fill.ly)fill={key:null,cv:null};const m=(state.aux||{}).music||null,F=require('./cover-fill'),k=F.key(m);if(!fill.cv||fill.key!==k){fill={key:k,cv:F.draw(m,W,H),rk:null,out:fill.out};if(module.exports.onFill)try{module.exports.onFill(F.stats.ms,F.stats.picture,m);}catch(e){}}   /* (1.6.27) the drawing time for the probe log (worker.js) */
  fill.cv.noTint=true;   /* (1.6.29) the album cover: no Evening mode colour */
  const r=F.reads(state);if(!r.length)return fill.cv;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.cv,r,fill.out);fill.rk=rk;}fill.out.noTint=true;return fill.out;}
+// (1.6.46) with the song's lyrics: the picture, the lines over it (kept until the next line) and the readouts over those, each
+// layer drawn again only for its own change
+function drawWords(state,F){const m=state.aux.music,look=F.lookOf(state),r=F.reads(state),low=r.length>0,k=look+low+F.key(Object.assign({},m,{paused:false})),wk=JSON.stringify([F.wordsKey(state),r.map(x=>x.side)]);
+ if(!fill.ly||fill.key!==k)fill={key:k,cv:F.base(m,look,low,W,H),ly:fill.ly||new Canvas(W,H),wk:null,rk:null,out:fill.out};
+ if(fill.wk!==wk){fill.ly.d.set(fill.cv.d);F.words(fill.ly,m,look,r,W,H);fill.wk=wk;fill.rk=null;}
+ fill.ly.noTint=true;if(!low)return fill.ly;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.ly,r,fill.out,look!=='side');fill.rk=rk;}fill.out.noTint=true;return fill.out;}
 function draw(state,target) {
     if(!target&&state.config.clusterDesign==='rl-music'&&!state.config.clusterRpmGaugeHidden)return drawFill(state);
     if(RL.active(state.config,'cluster'))return drawRedline(state,target);
