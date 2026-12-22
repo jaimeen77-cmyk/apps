@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.50 (the Music layout in the cover's colour)
+
+- New: on the HUD's Music layout the song's line and the lyrics line now take the main colour of the album cover (a blue cover: blue), light enough to read. Choose the music look -> **Cover colour**: Off / Song line / Line + lyrics (default). A black-and-white cover keeps red and white; the cluster's lyrics stay white. Worked out once for each song.
+- The internet state on that screen moved to the top right.
+
 ## HUD Redline 1.6.49 (no empty boxes in the English texts)
 
 - Fixed: the English edition drew an empty box where a text had an arrow (Lead-car headway "Auto: no gapX", the paths "Basic > HUD position / size", the Animation layout's fitted size, the AR turn check). The Latin fonts have no arrow; those texts do without it.

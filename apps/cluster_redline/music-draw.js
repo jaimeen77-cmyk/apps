@@ -62,6 +62,26 @@ function timeNow(t, playing, now) {
     const run = playing && t.at > 0 && now > t.at ? Math.min(now - t.at, 10000) : 0;
     return { pos: Math.min(t.dur, t.pos + run), dur: t.dur };
 }
+// (1.6.50, the user: the Music layout in the cover's colour) the hue the cover has most of: 24 steps of the colour circle, each
+// pixel by how strong its colour is; null for a black-and-white cover. Worked out once for a cover, from about 4000 pixels.
+let hue = { key: null, rgb: null, v: null };
+function hueOf(img) {
+    if (!img || !img.rgb || !img.w || !img.h) return null;
+    if (hue.key === img.seq && (img.seq === -1 || hue.rgb === img.rgb)) return hue.v;
+    const p = img.rgb, H = new Float64Array(24), st = Math.max(1, Math.round(Math.sqrt(img.w * img.h / 4096))); let all = 0, n = 0, v = null;
+    for (let y = 0; y < img.h; y += st) for (let x = 0; x < img.w; x += st) { const i = (y * img.w + x) * 3, r = p[i], g = p[i + 1], b = p[i + 2], M = Math.max(r, g, b), d = M - Math.min(r, g, b); n++;
+        if (!d) continue; const h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4, w = d / 255; all += w; H[Math.floor(h * 4) % 24] += w; }
+    if (n && all / n >= 0.06) { let b = 0, bv = -1, s = 0, c = 0; for (let i = 0; i < 24; i++) { const q = H[i] + (H[(i + 1) % 24] + H[(i + 23) % 24]) / 2; if (q > bv) { bv = q; b = i; } }
+        for (let k = -1; k <= 1; k++) { const i = (b + k + 24) % 24, a = (i * 15 + 7.5) * Math.PI / 180; s += Math.sin(a) * H[i]; c += Math.cos(a) * H[i]; } v = (Math.atan2(s, c) * 180 / Math.PI + 360) % 360; }
+    hue = { key: img.seq, rgb: img.rgb, v }; return v;
+}
+/** That hue at full brightness, paler until it is light enough to read on the HUD (min: 0..1). */
+function tone(h, sat, min) {
+    for (let s = sat; ; s -= 0.02) { const f = (k) => { const q = (k + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, s) * Math.max(0, Math.min(q, 4 - q, 1)))); }, c = [f(5), f(3), f(1), 255];
+        if (s <= 0 || (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 >= min) return c; }
+}
+/** The colours of the song's line and of the lyrics line now ('line' / 'words'), or null: as before. */
+function tint(img, mode) { const h = mode === 'off' ? null : hueOf(img); return h === null ? null : { line: tone(h, 0.8, 0.42), word: mode === 'line' ? null : tone(h, 0.55, 0.6) }; }
 /** A sample for the Position / size preview: a song and a gradient square for its cover. */
 // (1.6.48, the user's photo: the pictures to choose from empty in the car) the sample cover as shapes: the settings screen's
 // pictures are kept layers, and the car's renderer draws no pixel image inside a layer
@@ -90,4 +110,4 @@ function drawLine(v, w, h) {
 }
 /** What the line shows, for its picture's key. */
 function key(v) { return JSON.stringify([v.title, v.artist, v.playing, v.cover ? v.cover.seq : null]); }
-module.exports = { sampleBack, sampleArt, clock, timeNow, wrap, cover, fit, sample, rgbaOf, drawLine, key };
+module.exports = { hueOf, tint, sampleBack, sampleArt, clock, timeNow, wrap, cover, fit, sample, rgbaOf, drawLine, key };
