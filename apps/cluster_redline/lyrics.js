@@ -10,6 +10,8 @@ const MAX_SONGS = 500, MAX_LINES = 400, MAX_LINE = 160, SETTLE_MS = 2500, GAP_MS
 const HAN = /[\uac00-\ud7a3]/;
 
 /** "[01:02.30]words" lines as [[ms, text]], in order; word times (<01:02.30>) and the tags left out. */
+/** (1.6.49) curly quotes as straight ones: the fonts have no curly ones ("don't" came out as "don?t"). */
+function plain(s) { return typeof s === 'string' ? s.replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"') : s; }
 function parse(text) {
     const out = []; let shift = 0;
     String(text || '').split(/\r?\n/).forEach((line) => {
@@ -17,7 +19,7 @@ function parse(text) {
         const times = []; let rest = line.trim(), m;
         while ((m = /^\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]\s*/.exec(rest))) { times.push(Number(m[1]) * 60000 + Number(m[2]) * 1000 + (m[3] ? Math.round(Number('0.' + m[3]) * 1000) : 0)); rest = rest.slice(m[0].length); }
         if (!times.length) return;
-        const words = rest.replace(/<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/^[♪♫\s]+$/, '').replace(/\s+/g, ' ').trim().slice(0, MAX_LINE);
+        const words = plain(rest).replace(/<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/^[♪♫\s]+$/, '').replace(/\s+/g, ' ').trim().slice(0, MAX_LINE);
         times.forEach((t) => out.push([t, words]));
     });
     // (a positive offset: the words come earlier)
@@ -155,4 +157,4 @@ const INTRO_MS = 5000;
 function intro(song, since) { return since < INTRO_MS || !!(song && song.time) && song.time.pos < INTRO_MS; }
 /** Words of the app's own for the settings' preview (no song's). */
 function sampleView(style) { const ko = require('./strings').language() === 'ko'; return { now: ko ? '골목 끝 불빛이 켜지면' : 'When the street lights come on', next: ko ? '천천히 걸어가 볼게' : 'I will take the slow way home', dots: null, style: STYLES.includes(style) ? style : 'cover', prev: ko ? '발걸음을 조금 늦추고' : 'I slow my steps a little' }; }
-module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, videoTitle, onlyOne, without, intro, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };
+module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, videoTitle, onlyOne, plain, without, intro, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };

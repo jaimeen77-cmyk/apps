@@ -1,0 +1,215 @@
+# What's new in HUD Redline
+
+[한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
+
+## 1.6.49: no empty boxes in the English texts
+
+- Some English screens (Lead-car headway, Weather, Traffic light, Parking radar and others) showed an empty box in place of an arrow. Fixed.
+- Curly quotes in a song's title or lyrics (don’t) came out as a question mark. Fixed.
+
+## 1.6.48: lyrics, the car's own navigation, a new cluster layout
+
+What came with 1.6.48 (21-22 December).
+
+The song's lyrics, the car's own navigation on the HUD, and a new cluster layout.
+
+### How to update
+
+Refresh the Store and update HUD Redline.
+
+Lead-car helper 0.14.27 is needed: update it in the Store too.
+
+### 1. Lyrics (HUD and cluster)
+
+The Music layout shows the lyrics in time with the song.
+
+![1. Lyrics (HUD and cluster)](../screenshots/whats-new/1.6.48/01-1-en.jpg)
+
+HUD display setting → Design → Music, then **Choose the music look**.
+
+![1. Lyrics (HUD and cluster)](../screenshots/whats-new/1.6.48/01-2-en.jpg)
+
+Six looks on the HUD.
+
+![1. Lyrics (HUD and cluster)](../screenshots/whats-new/1.6.48/01-3-en.jpg)
+
+As they show on the HUD.
+
+![1. Lyrics (HUD and cluster)](../screenshots/whats-new/1.6.48/01-4-en.jpg)
+
+Three looks on the cluster (Cluster display setting → Design → Music).
+
+![1. Lyrics (HUD and cluster)](../screenshots/whats-new/1.6.48/01-5-en.jpg)
+
+As they show on the cluster.
+
+![1. Lyrics (HUD and cluster)](../screenshots/whats-new/1.6.48/01-6-en.jpg)
+
+**Song without lyrics** chooses what shows when a song has none.<br>
+The first 5 seconds of every song show it too, then the lyrics come.
+
+![1. Lyrics (HUD and cluster)](../screenshots/whats-new/1.6.48/01-7-en.jpg)
+
+**Timing and fetching** moves the lyrics earlier or later in steps of 0.5 s, for this song only or for all songs.
+
+Each BC page and each drive mode can have its own Music look.
+
+※ Fetching lyrics needs the car online (the phone's hotspot).<br>
+※ Lyrics once fetched stay in the car and show without the internet (up to 500 songs).<br>
+※ Songs not on the lyrics site (lrclib.net) show none. Only the title and the artist are sent to it.<br>
+※ If it says "this app is not let out yet", install the app again from the Store.
+
+### 2. The car's own navigation
+
+Under BMW's own guidance HUD Redline now draws the arrow and the distance too.<br>
+Before, some cars showed no arrow under it.
+
+![2. The car's own navigation](../screenshots/whats-new/1.6.48/02-1-en.jpg)
+
+Nothing to switch on.
+
+![2. The car's own navigation](../screenshots/whats-new/1.6.48/02-2-en.jpg)
+
+NAV display setting → Navigation display: **Guidance now** tells whether the car's own navigation is being read.
+
+### 3. New cluster layout: Route & standstill
+
+![3. New cluster layout: Route & standstill](../screenshots/whats-new/1.6.48/03-1-en.jpg)
+
+Driving: the guidance, or the last upshifts. Standing: the traffic light and the time stood.<br>
+When the light changes or the car ahead leaves: **GO** with a green edge.
+
+![3. New cluster layout: Route & standstill](../screenshots/whats-new/1.6.48/03-2-en.jpg)
+
+Cluster display setting → Design → **Route & standstill**.
+
+### 4. A simpler shift alert
+
+**Before**
+
+![4. A simpler shift alert](../screenshots/whats-new/1.6.48/04-1-en.jpg)
+
+An rpm number each for Sport and for Comfort / Eco, and the alert came in D too.
+
+**Now**
+
+![4. A simpler shift alert](../screenshots/whats-new/1.6.48/04-2-en.jpg)
+
+One row: Basic settings → Vehicle preset → Shift alert.
+
+![4. A simpler shift alert](../screenshots/whats-new/1.6.48/04-3-en.jpg)
+
+Choose Fuel economy, Acceleration or Off. The rpm follows the vehicle type.
+
+- Fuel economy: petrol, eDrive and M 2,500 rpm, diesel 2,000 rpm
+- Acceleration: petrol and eDrive 6,000 rpm, diesel 4,400 rpm, M 6,500 rpm
+
+![4. A simpler shift alert](../screenshots/whats-new/1.6.48/04-0-en.jpg)
+
+Only in the S and M gears now, not in D.
+
+![4. A simpler shift alert](../screenshots/whats-new/1.6.48/04-4-en.jpg)
+
+Green → yellow → red, then flashing when it is time to change up.
+
+※ Rpm numbers chosen before are no longer used. The default is Acceleration.
+
+### 5. Export and import settings
+
+![5. Export and import settings](../screenshots/whats-new/1.6.48/05-1-en.jpg)
+
+New buttons at the bottom of Favorites.
+
+![5. Export and import settings](../screenshots/whats-new/1.6.48/05-2-en.jpg)
+
+Scan the QR to save the settings and the favorites on the phone.
+
+![5. Export and import settings](../screenshots/whats-new/1.6.48/05-3-en.jpg)
+
+Send the file back after installing the app again, or to another car.
+
+### 6. Start briefing
+
+![6. Start briefing](../screenshots/whats-new/1.6.48/06-1-en.jpg)
+
+At the engine start: the outside temperature, the lowest tyre pressure and the battery, under the greeting.
+
+![6. Start briefing](../screenshots/whats-new/1.6.48/06-2-en.jpg)
+
+Basic settings → Settings per driver → **Briefing under the greeting**.
+
+### 7. Clearer guidance pictures
+
+**3D**
+
+![7. Clearer guidance pictures](../screenshots/whats-new/1.6.48/07-1-en.jpg)
+
+The roads and the arrow at forks have depth.
+
+**Glow**
+
+![7. Clearer guidance pictures](../screenshots/whats-new/1.6.48/07-2-en.jpg)
+
+The roads not taken are drawn as roads. Highway entries no longer point the wrong way.
+
+**Drawn arrows**
+
+![7. Clearer guidance pictures](../screenshots/whats-new/1.6.48/07-3-en.jpg)
+
+Sharp turns, roundabouts, U-turns and arrivals are easier to tell apart.
+
+![7. Clearer guidance pictures](../screenshots/whats-new/1.6.48/07-4-en.jpg)
+
+NAV display setting → Navigation colour → Arrow style.
+
+### 8. Evening mode: Sunset to warm white
+
+![8. Evening mode: Sunset to warm white](../screenshots/whats-new/1.6.48/08-1-en.jpg)
+
+Orange around sunset, a warm white at night. The red zone and red warnings stay red.<br>
+Basic settings → Evening mode.
+
+### 9. Lead-car headway and the moving-off alert, fixed
+
+![9. Lead-car headway and the moving-off alert, fixed](../screenshots/whats-new/1.6.48/09-1-en.jpg)
+
+On some cars (iD 6.5 among them) the car ahead showed farther away than it was.<br>
+With the vehicle alerts off, the moving-off alert did not come.
+
+![9. Lead-car headway and the moving-off alert, fixed](../screenshots/whats-new/1.6.48/09-2-en.jpg)
+
+**Radar distance unit** is new on the headway screen: leave it on **Auto**.
+
+※ On cars that showed the distance too long, set the distance correction again (about 0 to -1.5 m).
+
+### 10. Report a problem
+
+![10. Report a problem](../screenshots/whats-new/1.6.48/10-1-en.jpg)
+
+A new button in Basic settings → QR log collection.
+
+![10. Report a problem](../screenshots/whats-new/1.6.48/10-2-en.jpg)
+
+Choose what is wrong, press **Make the file**, scan the QR and pass the one file on.
+
+※ No position, destination, driver name or contact is in it, and nothing is sent by itself.
+
+### 11. Seats Easy Access 0.19.0
+
+![11. Seats Easy Access 0.19.0](../apps/seats_easy_access/screenshots/seats-en.jpg)
+
+Door shut: the seat goes to the saved driving position. Ignition off: to the exit position.
+
+![11. Seats Easy Access 0.19.0](../screenshots/whats-new/1.6.48/11-2-en.jpg)
+
+The seat used to start 1-2 s after the door shut; now about 0.3 s.
+
+※ A separate app: update it in the Store on its own. It needs Comfort (IterioDev).
+
+### Please note
+
+Lyrics and the car's own navigation were seen working in a real car. The rest has not been tried enough in a car yet.
+
+The screenshots are the app's screens drawn on a PC; the song and the lyrics are made up.
+
+Some features may not work, depending on the car and its iDrive version.

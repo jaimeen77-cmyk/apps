@@ -608,6 +608,7 @@ function start(ctx) {
             // (1.5.53, helper 0.13.22) the song now and its cover (a small RGB square sent once for each new one: the app says
             // which it has, coverSeq); a sample in the layout editor's preview
             { const mv = musicOn && probeLive && probeLive.music, pv2 = previewPresence.fresh() ? D.layoutPreview(config) : null;
+              if (mv) { const plain = require('./lyrics').plain; mv.title = plain(mv.title); mv.artist = plain(mv.artist); }   // (1.6.49) curly quotes: not in the fonts
               { const sk = mv ? (mv.title || '') + '\u0001' + (mv.artist || '') : null; if (sk && (!songMark || songMark.k !== sk)) { songMark = { k: sk, at: Date.now(), coverIn: null, logged: false }; } }
               if (mv && mv.cover && mv.cover.seq !== musicCoverSeq) { const c = mv.cover; if (coverWait.seq !== c.seq) coverWait = { seq: c.seq, at };
                   if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; if (songMark && songMark.coverIn === null) songMark.coverIn = Date.now() - songMark.at; }

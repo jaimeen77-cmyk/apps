@@ -837,7 +837,7 @@ class SettingsPage{
    const fit=f?MPS.fits(f):'ok';
    // no GIF at all: the Animation layout's car (1.3.55); the driving GIF is required once any other is chosen
    const any=Object.keys(choice).some(k=>choice[k]),need=must&&!id&&any;
-   let line=!id?(must?tr(any?'Required: choose a GIF':'None: the car picture'):any?stand(slot):tr('None: the car picture')):(f?(f.preset?tr('Built-in')+' · ':f.phone?tr('Phone')+' · ':'')+f.name:/^phone:/.test(id)?tr('Phone')+' · '+id.slice(6)+' · '+tr('deleted'):id)+(f&&f.width?' · '+f.width+' × '+f.height+(MPS.resized(f)&&fit==='ok'?' → '+tr('fitted to')+' '+B.w+' × '+B.h:''):'')+(f&&f.bytes?' · '+kb(f.bytes):'')+(fit!=='ok'?' · '+tr(why[fit]):'');
+   let line=!id?(must?tr(any?'Required: choose a GIF':'None: the car picture'):any?stand(slot):tr('None: the car picture')):(f?(f.preset?tr('Built-in')+' · ':f.phone?tr('Phone')+' · ':'')+f.name:/^phone:/.test(id)?tr('Phone')+' · '+id.slice(6)+' · '+tr('deleted'):id)+(f&&f.width?' · '+f.width+' × '+f.height+(MPS.resized(f)&&fit==='ok'?(require('./strings').language()==='ko'?' → ':' > ')+tr('fitted to')+' '+B.w+' × '+B.h:''):'')+(f&&f.bytes?' · '+kb(f.bytes):'')+(fit!=='ok'?' · '+tr(why[fit]):'');
    while(line.length>4&&cv.textWidth(line,20,{literal:true})>560)line=line.slice(0,-2);
    cv.roundRect(372,y,580,40,6,'#1b2027');cv.text(line,386,y+28,19,fit!=='ok'||need?'#ff8a8a':!id?'#91a1b6':'#f3f5f7',{literal:true});
    this.button(cv,local,'+',964,y,70,40,()=>this.myPicStep(slot,1),false,'mypic-'+slot+'-next');
@@ -921,7 +921,7 @@ class SettingsPage{
   {const U=[['auto','Auto'],['1','1 m'],['2','1/2 m'],['4','1/4 m'],['8','1/8 m']],cur=Math.max(0,U.findIndex(o=>o[0]===(cfg.hudHeadwayGapUnit||'auto'))),hh=this.liveState&&this.liveState.headway;
    cv.text(tr('Radar distance unit (gap)'),1110,262,17,'#91a1b6',{literal:true});
    this.button(cv,local,tr(U[cur][1]),1110,270,424,64,()=>set('hudHeadwayGapUnit',U[(cur+1)%U.length][0]),false,'headway-unit');
-   cv.text(U[cur][0]==='auto'?tr(hh&&hh.fineSeen?'Auto: gapX received → 1/8 m':'Auto: no gapX → 1/4 m'):tr('Chosen: gap ×')+' '+U[cur][1].replace(' m',''),1110,360,16,'#5ee08f',{literal:true});
+   cv.text(U[cur][0]==='auto'?tr(hh&&hh.fineSeen?'Auto: gapX received, so 1/8 m':'Auto: no gapX, so 1/4 m'):tr('Chosen: gap ×')+' '+U[cur][1].replace(' m',''),1110,360,16,'#5ee08f',{literal:true});
    cv.text(tr('See if the distance in brackets is right; the rest with the distance correction'),1110,384,15,'#91a1b6',{literal:true});}
   cv.text(tr('The car ahead as the radar measures it: time gap at your speed and distance (Detailed: closing speed too).'),100,252,21,'#c1cddd',{literal:true});
   cv.text(tr('Standing behind a car that moves off: Moving off in green for 3 s.'),330,122,18,'#3ddc6a',{literal:true});
@@ -1491,7 +1491,7 @@ class SettingsPage{
    const lg=a.log,logText=lg==='no_helper'?tr('helper not connected'):lg==='old_helper'?tr('helper 0.13.24 needed'):lg&&typeof lg==='object'?(lg.error?lg.error:f(lg.lines)+' '+tr('lines'))+' · '+f(lg.child):'-';
    cv.text(tr('steering')+' '+(a.steer===null||a.steer===undefined?'-':a.steer+'°')+'  ·  '+tr('ar.log (helper, root)')+' '+logText,1500,232,18,lg&&typeof lg==='object'&&!lg.error?'#5ee08f':'#91a1b6',{align:'right',literal:true});
    if(!a.records.length)cv.text(tr('No turn yet: a turn is written 12 s after the guidance moves on.'),100,300,18,'#91a1b6',{literal:true});
-   a.records.slice(0,6).forEach((r,i)=>{let line=r.maneuver+' · '+f(r.fromM)+'→'+f(r.lastM)+' m · '+tr('changes')+' '+r.changes+(r.every!==null?' ('+r.every+' s)':'')+' · '+tr('yaw')+' '+f(r.yaw)+'° ('+tr('at the switch')+' '+f(r.yawAtEnd)+'°, '+tr('peak')+' '+f(r.peak)+'°/s) · GPS '+f(r.gps)+'°';
+   a.records.slice(0,6).forEach((r,i)=>{let line=r.maneuver+' · '+f(r.fromM)+'-'+f(r.lastM)+' m · '+tr('changes')+' '+r.changes+(r.every!==null?' ('+r.every+' s)':'')+' · '+tr('yaw')+' '+f(r.yaw)+'° ('+tr('at the switch')+' '+f(r.yawAtEnd)+'°, '+tr('peak')+' '+f(r.peak)+'°/s) · GPS '+f(r.gps)+'°';
     let size=18;while(size>13&&cv.textWidth(line,size,{literal:true})>1440)size--;
     cv.text(line,100,300+i*26,size,'#c1cddd',{literal:true});});
   }

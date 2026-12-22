@@ -54,6 +54,7 @@ require(root+'/render-state').auxHold(0);
  const hud=[].concat(...RL.stylesFor('hud').map(s=>['own','rl-'+s])),cl=[].concat(...RL.stylesFor('cluster').map(s=>['own','rl-'+s]));
  const steps=Math.max(hud.length,cl.length)*60;let checked=0,hudChecked=0,ownChecked=0;
  for(let i=0;i<steps;i++){const now=1000+i*50,k=Math.floor(i/60);
+  Date.now=()=>1.75e12+i*50;   // the clocks' second hands follow the run, not the PC: a frame and its check are of the same moment
   raw.hudDesign=hud[k%hud.length];raw.clusterDesign=cl[(k+3)%cl.length];raw.hudAlertStyle=k%3?'circle':'bar';raw.clusterAlertStyle=k%2?'bar':'circle';
   o.policy.modeSample(i%60<50?'SPORT':'COMFORT',now);o.policy.rpmSample(Math.round(4300+2600*Math.sin(i/9)),now);o.gear=i%60<30?'D3':'D4';
   o.aux={boost:0.3+(i%50)/100,oil:90,outside:15,gforce:0.2,gLat:0.1,gLong:0.1};
