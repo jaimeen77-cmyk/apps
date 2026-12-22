@@ -105,5 +105,5 @@ class VehicleAlerts{
  status(now){return {state:this.state,queries:this.queries,replies:this.replies,types:this.types,error:this.error,kinds:this.kinds,ageMs:this.at===null?null:Math.max(0,now-this.at)};}
 }
 // A sample for the Position / size preview: every alert at once.
-const SAMPLE={speeding:{limit:30},school:{m:150,text:'150 m',inside:false,limit:30},camera:{m:420,text:'420 m',section:false,inside:false,limit:60}};
+const SAMPLE={speeding:{limit:30},school:{m:150,text:'150 m',inside:false,limit:30},camera:{m:420,text:'420 m',signal:true,section:false,inside:false,limit:60}};
 module.exports={shownDistance,VehicleAlerts,decode,params,TYPES,KINDS,SAMPLE,FRESH_MS};

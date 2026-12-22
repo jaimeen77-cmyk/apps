@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.54 (the speed camera list corrected: 30,974 cameras; a camera picture on the badge)
+
+- **The public camera list rebuilt** from the list of 2026-11 (the user's download): 30,974 cameras (22,488 before).
+  - The junction cameras that check the signal and the speed are now in outside the children's and elderly zones too (about 10,000 were left out as signal only).
+  - Parking cameras with their road's limit filled in, about 1,360, are out: they had been taken for speed cameras.
+  - The section lengths written in metres are read right: those sections show the average speed and what is left again.
+- **The badge**: a camera picture for an enforcement camera, and a traffic light beside it, with the title "Signal/speed camera", where the signal is checked too.
+
 ## HUD Redline 1.6.53 (the fuel economy bar glides; section cameras' wrong lengths)
 
 - Fuel economy gauge: the bar glides to each new value instead of jumping. The car sends the injected fuel once a second; the bar now moves at most 10 steps a second in between and rests once it is there. The number changes as before.

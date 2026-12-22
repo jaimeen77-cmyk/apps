@@ -2,6 +2,18 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.54: the camera list corrected, a camera picture
+
+The list of Korean cameras is rebuilt from the data of November 2026: 30,974 cameras, 22,488 before.
+
+- About 10,000 junction cameras that check the **signal and the speed** are in now.
+- About 1,360 parking cameras, taken for speed cameras by mistake, are out.
+- Section lengths that were read wrong are right: the average speed and what is left show again.
+
+The alert shows a camera picture, with a traffic light beside it where the signal is checked too.
+
+![Camera alert](../screenshots/whats-new/1.6.54/camera-badge-en.jpg)
+
 ## 1.6.53: a smooth fuel economy bar, section cameras fixed
 
 The bar of the HUD's Fuel economy gauge glides to each new value instead of jumping. The number changes as before.

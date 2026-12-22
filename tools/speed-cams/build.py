@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 """The public speed camera list -> apps/cluster_redline/speed-cams-data.js (Cluster Redline's speed camera alerts).
 
-Kept: cameras with a speed limit that check speed: 단속구분 1 / 01 (speed), 1+2 / 01+02 (speed and signal), 3 / 03, 99
-and 4 / 04 (multi-purpose) with a limit; signal-only ones (2 / 02) only inside a children's or elderly zone (shown as that
-zone). Without a limit (0, mostly parking enforcement) they are left out.
+Kept, with a speed limit: 단속구분 1 (speed), 2 (signal: nearly all have a limit and are the police's, the junction cameras
+that check the signal and the speed; 1.6.54), 1+2 and 99 (other: mostly sections). Left out: 4 (parking: some have their
+road's limit filled in, taken for speed cameras until 1.6.53), 3 (bus lanes and the like), and those without a limit.
+The list as fetch.py's JSON or the portal's CSV file (cp949).
 Each camera: 12 bytes, little endian: lat int32 and lon int32 (millionths of a degree), limit u8, flags u8 (1 children's
-zone, 2 elderly zone, 4 section start, 8 section end, 16 signal only), section length u16 (metres / 10).
+zone, 2 elderly zone, 4 section start, 8 section end, 16 checks the signal too), section length u16 (metres / 10).
 """
-import base64, collections, json, os, struct, sys
-SPEED = {'1', '01', '1+2', '01+02', '3', '03', '99', '4', '04'}
-SIGNAL = {'2', '02'}
+import base64, collections, csv, json, os, struct, sys
+SPEED = {'1', '01', '99'}
+SIGNAL = {'2', '02', '1+2', '01+02'}
+CSV = {'LATITUDE': '위도', 'LONGITUDE': '경도', 'LMTT_VE': '제한속도', 'REGLT_SE': '단속구분', 'PRTCAREA_TYPE': '보호구역구분',
+       'REGLT_SCTN_LC_SE': '단속구간위치구분', 'OVRSPD_REGLT_SCTN_LT': '과속단속구간길이', 'REFERENCE_DATE': '데이터기준일자'}
+def read(name):
+    if not name.lower().endswith('.csv'):
+        return json.load(open(name))
+    with open(name, encoding='cp949', newline='') as f:
+        return [{k: r.get(v) for k, v in CSV.items()} for r in csv.DictReader(f)]
 CHILD, ELDER = {'2', '02'}, {'1', '01'}
 def num(s):
     try:
@@ -17,9 +25,9 @@ def num(s):
     except (TypeError, ValueError):
         return None
 def main():
-    rows = json.load(open(sys.argv[1]))
+    rows = read(sys.argv[1])
     out, kinds, dates = [], collections.Counter(), collections.Counter()
-    seen = set()
+    seen = {}
     for r in rows:
         lat, lon, limit = num(r.get('LATITUDE')), num(r.get('LONGITUDE')), num(r.get('LMTT_VE'))
         if lat is None or lon is None or not (33 <= lat <= 39 and 124 <= lon <= 132) or not limit or limit <= 0 or limit > 130:
@@ -27,8 +35,6 @@ def main():
         se, zone = (r.get('REGLT_SE') or '').strip(), (r.get('PRTCAREA_TYPE') or '').strip()
         flags = (1 if zone in CHILD else 0) | (2 if zone in ELDER else 0)
         if se in SIGNAL:
-            if not flags:
-                continue
             flags |= 16
         elif se not in SPEED:
             continue
@@ -41,10 +47,13 @@ def main():
         if length > 30:
             length = 0
         key = (round(lat * 1e5), round(lon * 1e5), int(limit), flags & 12)
-        if key in seen:
+        if key in seen:   # the same place twice (a row each lane, or one for the speed and one for the signal)
+            c = seen[key]
+            c[3] |= flags
+            c[4] = c[4] or (round(length * 100) if flags & 12 else 0)
             continue
-        seen.add(key)
-        out.append((round(lat * 1e6), round(lon * 1e6), int(limit), flags, min(65535, round(length * 100)) if flags & 12 else 0))
+        seen[key] = [round(lat * 1e6), round(lon * 1e6), int(limit), flags, round(length * 100) if flags & 12 else 0]
+        out.append(seen[key])
         kinds['section' if flags & 12 else 'child' if flags & 1 else 'elder' if flags & 2 else 'speed'] += 1
         dates[(r.get('REFERENCE_DATE') or '')[:10]] += 1
     out.sort()
