@@ -686,12 +686,13 @@ Since 1.6.29. Basic → **Evening mode**.
 - Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
 - The preview at the bottom shows **a small sample** of the HUD and the cluster (speed, gear, rpm bar, arrow, needle) at day, sunset and night (not the real screens, to keep the settings screen light); with Off, as RB.
 
-### 4-8. Lyrics on the HUD
+### 4-8. The HUD's Music looks and lyrics
 
-(1.6.45, off by default) The words of the song playing, in time, on the HUD's **Music** layout. An option of that layout: pick **Music** in **HUD display setting → design** and its lyrics settings open; later the **Lyrics** button under the list opens them.
+(1.6.45) The HUD's **Music** layout has six looks, chosen from pictures: pick **Music** in **HUD display setting → design** and they open; later the **Choose the music look** button under the list opens them. The lyrics have no switch of their own: they come with a look that shows them.
 
-- **Look**: the cover with two lines (now and next), or one big line. Three dots light up in the last three seconds before the words.
-- **Timing**: 0.5 s earlier or later, up to 5 s.
+- **No lyrics**: the whole cover (its blurred self at both sides, a little darker for the night) / the cover and the title (as before, the default).
+- **Lyrics**: a small cover and two lines / one line and the title / three lines (before, now, next) / the lyrics only, very big. Three dots light up in the last three seconds before the words.
+- **Timing and fetching**: 0.5 s earlier or later, for **this song only** (up to 10 s, kept with the song) and for **all songs** (up to 5 s, for the phone's and the car's delay).
 - **It needs the internet**: connect the car to the phone's hotspot in the Store's Wi-Fi settings. Lyrics fetched once stay in the car (up to 500 songs) and need no internet again; songs heard offline are fetched when it is back.
 - "The car is online, this app is not": install the app again in the Store.
 - They come from the public site lrclib.net. Only the title and the artist are sent. Some songs are not there, and words of a version more than 3 s longer or shorter are not used; the Music layout is then as before.

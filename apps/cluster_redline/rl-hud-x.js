@@ -694,7 +694,27 @@ function drawFuel(cv,f,h){
 // (1.6.45, the user) the Music layout with the song's lyrics (lyrics.js), in the same room: the cover with the line now and
 // the next one, or the line now big in the middle; between the words three dots that light up in the last three seconds.
 // The song's name small, the song time as a bar without figures.
+// (1.6.45, the user: to choose from) the look 'full': the cover as tall as the layout, its blurred self at both sides
+// (cover-fill.js, as on the cluster), a little darker for the night; no lyrics, no time, so drawn once for each song
+const FULL_H=326,FULL_DIM=0.8;let fullPic={src:null,w:0,img:null};
+function drawFull(cv,f,m,x,y,MD){
+ const W=1080-x;
+ if(!fullPic.img||fullPic.src!==f.cover||fullPic.w!==W){const w=W>>1,h=FULL_H>>1,p=require('./cover-fill').picture(f.cover,w,h).d,rgb=Buffer.alloc(w*h*3);for(let j=0,o=0;o<rgb.length;j+=4,o+=3){rgb[o]=p[j]*FULL_DIM;rgb[o+1]=p[j+1]*FULL_DIM;rgb[o+2]=p[j+2]*FULL_DIM;}
+  fullPic={src:f.cover,w:W,img:{seq:'full'+(f.cover?f.cover.seq:'-'),w,h,rgb}};}
+ if(typeof cv.cover==='function')cv.cover(fullPic.img,x,y,W,FULL_H);
+ const o={font:'bold',literal:true,align:'right'},tw=(W-FULL_H)/2-34,xr=x+(W-FULL_H)/2-18,p=[[50,2],[42,3],[36,4]].find(q=>MD.wrap(cv,m.title,q[0],tw,o,99).length<=q[1])||[36,4],rows=MD.wrap(cv,m.title,p[0],tw,o,p[1]),st=Math.round(p[0]*1.1);
+ rows.forEach((t,i)=>cv.text(t,xr,y+54+i*st,p[0],m.playing?C.text:ECO.dim,o));cv.text(MD.fit(cv,m.artist,36,tw,o),xr,y+54+(rows.length-1)*st+48,36,ECO.dim,o);
+}
+// the looks without the cover: three lines (before, now, next), or the line now alone, as big as it fits
+function drawWords(cv,m,x,y,MD){
+ const l=m.lyrics,W=1080-x,cx=x+W/2,o={font:'bold',literal:true,align:'center'},on=m.playing?C.text:ECO.dim,three=l.style==='lines',mid=y+(three?170:163);
+ const S=three?[[76,1],[64,1],[54,2]]:[[112,1],[100,1],[88,1],[88,2],[70,3]];
+ if(l.now){const p=S.find(q=>MD.wrap(cv,l.now,q[0],W,o,99).length<=q[1])||S[S.length-1],r=MD.wrap(cv,l.now,p[0],W,o,p[1]),st=Math.round(p[0]*1.1);r.forEach((t,i)=>cv.text(t,cx,mid-(r.length-1)*st/2+p[0]*0.36+i*st,p[0],on,o));}
+ else if(l.dots!==null)for(let i=0;i<3;i++)cv.circle(cx-52+i*52,mid,13,i<l.dots?on:[70,72,80,255]);
+ if(three){if(l.prev)cv.text(MD.fit(cv,l.prev,48,W,o),cx,y+52,48,[125,128,136,255],o);if(l.next)cv.text(MD.fit(cv,l.next,48,W,o),cx,y+300,48,ECO.dim,o);}
+}
 function drawLyrics(cv,f,m,x,y,MD){
+ if(m.lyrics.style==='lines'||m.lyrics.style==='only'){drawWords(cv,m,x,y,MD);return;}
  const l=m.lyrics,big=l.style==='big',o={font:'bold',literal:true},c=big?Object.assign({align:'center'},o):o,name=[m.title,m.artist].filter(Boolean).join(' · '),on=m.playing?C.text:ECO.dim,W=1080-x;
  const s=big?0:236,tx=big?x+W/2:x+s+32,tw=big?W:1080-tx;
  if(!big&&!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s)))cv.fillRect(x,y,s,s,[38,40,46,255]);
@@ -714,7 +734,8 @@ function drawMusic(cv,f,h){
  const m=f.music,d=f.d,MD=require('./music-draw');
  if(want(f,'gauge')){const x=250,y=70,s=250,tx=x+s+36,tw=1080-tx;
   if(cv.reserve)cv.reserve(x,y,1080-x,s+76);   // (1.5.57) the song time row always in the box: the HUD measures the layout once, without a song, and draws nothing outside it
-  if(m&&m.lyrics)drawLyrics(cv,f,m,x,y,MD);
+  if(m&&m.look==='full'&&(m.title||m.artist))drawFull(cv,f,m,x,y,MD);
+  else if(m&&m.lyrics)drawLyrics(cv,f,m,x,y,MD);
   else{
   if(!(f.cover&&typeof cv.cover==='function'&&cv.cover(f.cover,x,y,s,s))){cv.fillRect(x,y,s,s,[38,40,46,255]);
    const n=s*0.36,cx=x+s/2-n*0.15,cy=y+s/2+n*0.45;cv.circle(cx,cy,n*0.3,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.14,n*1.2,ECO.dim);cv.fillRect(cx+n*0.22,cy-n*1.2,n*0.6,n*0.16,ECO.dim);}

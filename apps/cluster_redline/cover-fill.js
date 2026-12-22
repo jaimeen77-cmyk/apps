@@ -117,4 +117,4 @@ function compose(base, list, out) {
 function readKey(list) { return list.map((r) => r.side + r.label + '\u0001' + r.value + r.unit + r.tone).join('|'); }
 /** The key: the picture, the title and the artist (1.6.18), paused or not (1.6.19); a song's time repaints nothing. */
 function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + '|t:' + (m.title || '') + '\u0001' + (m.artist || '') + (m.paused ? '|p' : ''); }
-module.exports = { W, H, draw, key, blurred, at, reads, readouts, compose, readKey, picture, stats };
+module.exports = { picture, W, H, draw, key, blurred, at, reads, readouts, compose, readKey, picture, stats };

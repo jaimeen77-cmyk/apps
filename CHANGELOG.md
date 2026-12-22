@@ -2,9 +2,9 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.45 (lyrics on the HUD's Music layout)
+## HUD Redline 1.6.45 (six looks for the HUD's Music layout, with lyrics)
 
-- **Lyrics** (an option of the HUD's Music layout: HUD display setting → design → Music, off by default): the time-synced words of the song on the HUD's Music layout, as the cover with two lines or one big line; three dots before the words begin. Timing in steps of 0.5 s.
+- **Six looks for the HUD's Music layout**, chosen from pictures (HUD display setting → design → Music): the whole cover, the cover and the title (as before, the default), and four with the song's time-synced **lyrics**: a small cover and two lines, one line and the title, three lines, the lyrics only. No switch for the lyrics: they come with the look. Three dots before the words begin; timing in steps of 0.5 s, for one song (kept with it) and for all songs.
   - They come from lrclib.net through the MGU Store's internet (the car on the phone's hotspot). Only the title and the artist are sent. Up to 500 songs are kept in the car; songs heard offline are fetched when the internet is back.
   - Shown only when the length fits the song playing within 3 s, so another version's words are not used. Without lyrics the layout is as before.
   - The Store package now asks for the internet (`mguInternet`); an app that is still not let out has to be installed again in the Store.

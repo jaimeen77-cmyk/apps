@@ -33,6 +33,9 @@ function at(lines, pos) {
     const left = next[0] - pos;
     return { now: '', next: next[1], dots: left > 3000 ? 0 : left > 2000 ? 1 : left > 1000 ? 2 : 3 };
 }
+// the line sung before the one at pos (the three-line look)
+function before(lines, pos) { let i = -1; while (i + 1 < lines.length && lines[i + 1][0] <= pos) i++; if (i >= 0 && lines[i][1]) i--; while (i >= 0 && !lines[i][1]) i--; return i >= 0 ? lines[i][1] : ''; }
+const STYLES = ['cover', 'big', 'lines', 'only'];
 // the title and the artist as they are looked for: without "(Official Video)", "[MV]", "feat. ..", " - Topic", "가수 • 앨범"
 const NOISE = /\s*[(\[][^)\]]*\b(?:official|video|audio|lyrics?|m\/?v|visuali[sz]er|remaster(?:ed)?|feat\.?|ft\.?|prod\.?|hd|4k)\b[^)\]]*[)\]]/ig;
 function cleanTitle(s) { const t = String(s || '').replace(NOISE, '').replace(/\s+(?:feat|ft)\.\s.*$/i, '').replace(/\s+/g, ' ').trim(); return t || String(s || '').trim(); }
@@ -116,14 +119,16 @@ class Lyrics {
     /** Now: the songs waiting, and those the site did not have, are asked for again. */
     retry(wall) { this.load(); Object.keys(this.songs).forEach((k) => { if (this.songs[k].state === 'none') this.songs[k].state = 'want'; }); this.fails = 0; this.nextAt = wall; this.lookedAt = -Infinity; this.save(); }
     clear() { this.load(); this.gen++; this.songs = {}; this.song = null; this.fails = 0; this.error = null; try { fs.readdirSync(this.dir).forEach((n) => { if (/^([0-9a-f]{20}\.lrc|index\.json)(\.part)?$/.test(n)) fs.unlinkSync(path.join(this.dir, n)); }); } catch (e) { /* none */ } }
+    /** One song's own timing, 'key|ms' from the settings, kept with the song. */
+    adjust(text) { const m = /^([0-9a-f]{20})\|(-?\d+)$/.exec(String(text || '')); this.load(); const e = m && this.songs[m[1]]; if (!e || e.state !== 'have') return; e.shift = Math.max(-10000, Math.min(10000, +m[2])); this.save(); }
     /** The lyrics now for the Music layout, or null (none, not here yet). shift: ms, + later. */
-    view(song, shift, style) { const s = this.song; if (!s || !s.lines || !song || !song.time) return null; return Object.assign(at(s.lines, song.time.pos - (shift || 0)), { style: style === 'big' ? 'big' : 'cover' }); }
+    view(song, shift, style) { const s = this.song; if (!s || !s.lines || !song || !song.time) return null; const pos = song.time.pos - (shift || 0) - ((this.songs[s.key] || {}).shift || 0); return Object.assign(at(s.lines, pos), { style: STYLES.includes(style) ? style : 'cover' }, style === 'lines' ? { prev: before(s.lines, pos) } : null); }
     status() {
         const n = { have: 0, want: 0, none: 0 }; Object.keys(this.songs || {}).forEach((k) => { n[this.songs[k].state]++; });
         const s = this.song, e = s && this.songs && this.songs[s.key];
-        return { net: this.state, busy: this.busy, error: this.error, have: n.have, want: n.want, none: n.none, song: !s ? null : !s.listed ? (s.dur ? 'wait' : 'length') : e ? e.why || e.state : null };
+        return { net: this.state, busy: this.busy, error: this.error, have: n.have, want: n.want, none: n.none, song: !s ? null : !s.listed ? (s.dur ? 'wait' : 'length') : e ? e.why || e.state : null, key: s ? s.key : null, shift: e && e.shift || 0 };
     }
 }
 /** Words of the app's own for the settings' preview (no song's). */
-function sampleView(style) { const ko = require('./strings').language() === 'ko'; return { now: ko ? '골목 끝 불빛이 켜지면' : 'When the street lights come on', next: ko ? '천천히 걸어가 볼게' : 'I will take the slow way home', dots: null, style: style === 'big' ? 'big' : 'cover' }; }
-module.exports = { Lyrics, parse, at, pick, cleanTitle, cleanArtist, shortTitle, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };
+function sampleView(style) { const ko = require('./strings').language() === 'ko'; return { now: ko ? '골목 끝 불빛이 켜지면' : 'When the street lights come on', next: ko ? '천천히 걸어가 볼게' : 'I will take the slow way home', dots: null, style: STYLES.includes(style) ? style : 'cover', prev: ko ? '발걸음을 조금 늦추고' : 'I slow my steps a little' }; }
+module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };
