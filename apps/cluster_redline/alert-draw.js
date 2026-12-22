@@ -25,7 +25,7 @@ function pick(v){
   }
   const over=limit!==null&&speed!==null&&speed>limit,m=typeof c.m==='number'?c.m:null;
   const title=c.zone==='child'?tr('School zone'):c.zone==='elder'?tr('Elderly zone'):tr(c.section?'Section camera':'Speed camera');
-  return {kind:'camera',limit,title:over?title+' · '+tr('Slow down'):title,main:m!==null?dist(m):c.text||'',sub:now,over,zone:c.zone||null,bar:m!==null?Math.max(0,Math.min(1,1-m/500)):null};
+  return {kind:'camera',limit,title:over?title+' · '+tr('Slow down'):title,main:m!==null?dist(m):c.text||'',sub:now,over,zone:c.zone||null,bar:m!==null?Math.max(0,Math.min(1,1-m/(c.from||500))):null};
  }
  if(s){
   const limit=s.limit||30,over=speed!==null&&speed>limit;

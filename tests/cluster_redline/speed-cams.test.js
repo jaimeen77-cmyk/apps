@@ -23,6 +23,19 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
 {// fast: 500 m ahead from 80 km/h; slow: only 300 m
  const sc=new SC.SpeedCams(mk([[lat0+dl(500),lon0,100,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);
  assert.strictEqual(sc.tick(1000,50),null,'50 km/h: 480 m is too far');assert(sc.tick(1100,90),'90 km/h: shown from 500 m');}
+{// (1.6.52) from 1 km at 80 km/h and more, only cameras of 70 and more; a nearer one takes over; a gentle bend; let go slower
+ const go=(rows,v,n,bend)=>{const sc=new SC.SpeedCams(mk(rows)),o=[];for(let s=0;s<n;s++){const at=s*1000,y=s*v/3.6;sc.position({lat:lat0+dl(y),lon:lon0+dx(bend?bend(y):0),at},at);const r=sc.tick(at,typeof v==='number'?v:0);o.push(r&&r.camera);}return o;};
+ const first=(o,l)=>o.find(c=>c&&c.limit===l);
+ let o=go([[lat0+dl(1500),lon0,100,0]],100,60);assert(first(o,100).m>960&&first(o,100).m<=1000&&first(o,100).from===1000,'from 1 km');
+ const i=o.findIndex(Boolean),j=o.length-1-o.slice().reverse().findIndex(Boolean);assert(o.slice(i,j+1).every(Boolean),'no flicker');for(let k=i+1;k<=j;k++)assert(o[k].m<=o[k-1].m);
+ assert(first(go([[lat0+dl(1500),lon0,60,0]],100,60),60).m<=500,'a 60 camera from 500 m');assert(first(go([[lat0+dl(1500),lon0,80,0]],70,80),80).m<=300,'slower: 300 m');
+ assert(!first(go([[lat0+dl(1500),lon0+dx(90),80,0]],100,50),80),'90 m to the side: another road');
+ // the road bending 60 m to the side over the last kilometre
+ const b=y=>y<500?0:60*(y-500)*(y-500)/1e6;o=go([[lat0+dl(1500),lon0+dx(60),100,0]],100,60,b);assert(first(o,100)&&first(o,100).m>900,'a gentle bend');{const a=o.findIndex(Boolean),z=o.length-1-o.slice().reverse().findIndex(Boolean);assert(o.slice(a,z+1).every(Boolean),'kept through the bend');}
+ o=go([[lat0+dl(1300),lon0,100,0],[lat0+dl(1000),lon0,50,0]],100,60);const n=o.findIndex(c=>c&&c.limit===50);assert(n>0&&o[n-1]&&o[n-1].limit===100&&o[n].m>400,'the nearer one takes over');assert(o.slice(n+18).some(c=>c&&c.limit===100),'then the far one again');
+ // east-west: the list's cells are narrower
+ const sc=new SC.SpeedCams(mk([[lat0,lon0+dx(1080),100,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0,lon:lon0+dx(100),at:1},1000);const e=sc.tick(1000,100);assert(e&&e.camera.m>960,'eastwards too');
+ if(process.argv[2]){const A=require(path.join(path.resolve(process.argv[2]),'source/javascript/alert-draw'));assert.strictEqual(A.pick({camera:{m:750,limit:100,from:1000},speed:95}).bar,0.25);assert.strictEqual(A.pick({camera:{m:250,limit:60},speed:50}).bar,0.5);}}
 {// a stale position: nothing
  const sc=new SC.SpeedCams(mk([[lat0+dl(100),lon0,60,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);
  assert(sc.tick(1000,30));assert.strictEqual(sc.tick(6000,30),null,'4 s without a position: let go');}
@@ -30,12 +43,12 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
 (async()=>{
  const {settings}=require('../../apps/cluster_redline/policy'),source=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
  const i0=0,cLat=t.lat[i0],cLon=t.lon[i0];
- async function run(cams,navCam){
+ async function run(cams,navCam,more){
   let time=0,timer=null;const shown=[],sent=[],pos={at:0,lat:cLat-dl(330),lon:cLon};
   class FakeHelper{constructor(){this.state='off';this.last=null;}sync(on){this.state=on?'connected':'off';this.last=on?{position:{map:Object.assign({valid:true},pos)}}:null;}send(c){sent.push(c);return true;}status(){return {state:this.state};}read(){return null;}frontGap(){return null;}}
   class FakeClient extends EventEmitter{constructor(){super();this.ready=false;this.backend='id7';this.targets='map:1088x480,panel:1920x720,hud:800x480';this.next=0;}connect(){this.ready=true;this.emit('ready');}image(){return ++this.next;}pixels(){}set(){}drop(){}close(){}}
   const painter={W:1088,H:480,draw:()=>({d:Buffer.alloc(4)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};
-  const config=settings({allHudOutput:'stock',allClusterOutput:'stock',hudCarCams:cams,hudTrafficLight:'off'});   // (1.4.1) the traffic light list asks for the position too
+  const config=settings({allHudOutput:'stock',allClusterOutput:'stock',hudCarCams:cams,hudTrafficLight:'off',...more});   // (1.4.1) the traffic light list asks for the position too
   const box={module:{exports:{}},require:name=>{
     if(name==='fs')return {readFileSync:f=>{if(/manifest\.json$/.test(f))throw new Error('none');return JSON.stringify({id:'cluster-render',version:'0.4.0'});},writeFileSync(){},renameSync(){},mkdirSync(){}};
     if(name==='path')return path;if(name==='./cluster_render_client')return {ClusterRender:FakeClient};if(name==='./draw')return painter;
@@ -56,6 +69,8 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  }
  {const r=await run('db',null);assert(r.sent.some(c=>c.position===true),'the helper is asked for the position');
   const last=r.shown[r.shown.length-1];assert(last&&last.camera&&last.camera.limit===t.limit[i0]&&'speed' in last,'the list\'s camera in the badge, with the speed: '+JSON.stringify(last));}
+ // (1.6.52, the user) none of the helper's own features need to be on: the car ahead, the lanes, the warnings, the compass
+ {const r=await run('db',null,{hudHeadway:'off',hudLaneLines:'off',hudRoadAlerts:'off',hudWeather:'off',hudPdc:'off',hudMusic:'off'});assert(r.sent.some(c=>c.position===true)&&r.shown.some(v=>v.camera&&v.camera.limit===t.limit[i0]),'the camera with every helper feature off');}
  {const nav={m:420,text:'420 m',section:false,inside:false,limit:77};const r=await run('db',nav);assert(r.shown.length&&r.shown.every(v=>v.camera===nav||v.camera&&v.camera.limit===77),'the navigation\'s own camera first');}
  {const r=await run('nav',null);assert(!r.sent.some(c=>c.position),'Navigation only: no position asked');assert(!r.shown.some(v=>v.camera),'and no list camera');}
  console.log('PASS: speed cameras: the public list loads ('+t.n+', '+data.date+'), ahead / passed / behind / to the side, zone, section average, range by speed, stale position; the worker\'s one badge, the navigation first, Navigation only');

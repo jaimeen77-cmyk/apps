@@ -1,18 +1,21 @@
 'use strict';
 // Read-only sign alerts for the vehicle alerts (speeding, children signs), restored from 1.2.57. Written from the
-// 2026-11-14 drive log (speed-probe2): only the class/number pairs observed there are accepted
-// (TSR class 2/6/8/10 with the camera's SPEED_LIMIT 10/30/40/50); a camera candidate alone is never treated as the
+// 2026-11-14 drive log (speed-probe2): TSR class 2/6/8/10 came with the camera's SPEED_LIMIT 10/30/40/50, so a class is
+// the limit / 5. (1.6.52, the user: roads of 60 km/h and more too) The same rule up to 130 km/h; it cannot show a wrong
+// limit, as the camera must have read the very same number. A camera candidate alone is never treated as the
 // current road's speed limit. The children sign is the camera's DS_CHILDREN (seen 13 times in that log).
 const SPEED_IF='de.bmw.infotainment.vehicle.Vehicle2',SPEED='statusCarSpeed2';
 const TSR_IF='de.bmw.dass.TrafficSignRecognition',TSR='TrafficSignRecognition';
 const CAMERA_IF='de.bmw.environmentalmodel.SignRecognitionFrontCamera',CAMERA='TrafficSignRecognitionFrontCamera';
 const FIELDS=[[SPEED_IF,SPEED],[TSR_IF,TSR],[CAMERA_IF,CAMERA]];
-const CLASSES={2:10,6:30,8:40,10:50},TTL=30000,CHILD_HOLD=6000,CHILD_COOLDOWN=30000;
+const CLASSES={};for(let v=10;v<=130;v+=10)CLASSES[v/5]=v;
+const LIMITS=Object.keys(CLASSES).map(k=>CLASSES[k]);
+const TTL=30000,CHILD_HOLD=6000,CHILD_COOLDOWN=30000;
 const finite=v=>typeof v==='number'&&isFinite(v);
 const fresh=(at,now,ttl)=>at!==null&&now>=at&&now-at<=ttl;
 class TrafficSigns{
  constructor(){this.clear();}
- clear(){this.speed=null;this.speedAt=null;this.limit=null;this.limitAt=null;this.camera=null;this.cameraAt=null;this.childAt=null;this.lastChild=-Infinity;this.over=false;this.overAt=null;this.rawClass=null;}
+ clear(){this.speed=null;this.speedAt=null;this.limit=null;this.limitAt=null;this.camera=null;this.cameraAt=null;this.childAt=null;this.lastChild=-Infinity;this.over=false;this.overAt=null;this.rawClass=null;this.lastCamera=null;}
  sample(kind,v,now){
   if(kind===SPEED){const r=v&&v.speedVehicleCentreOfGravity;this.speed=finite(r)&&r>=0&&r<=400*64?r/64:null;this.speedAt=this.speed===null?null:now;return;}
   if(kind===TSR){
@@ -34,9 +37,9 @@ class TrafficSigns{
   };
   if(signs.some((s,i)=>valid(s,i)&&/^WITHDRAWAL_SPEED_LIMIT/.test(s.type))){this.camera=null;this.cameraAt=null;}
   else{
-   const candidates=signs.filter((s,i)=>valid(s,i)&&s.type==='SPEED_LIMIT'&&[10,30,40,50].includes(s.value)&&s.firstSupplementalType==='SIGNAL_UNFILLED'&&s.secondSupplementalType==='SIGNAL_UNFILLED');
+   const candidates=signs.filter((s,i)=>valid(s,i)&&s.type==='SPEED_LIMIT'&&LIMITS.includes(s.value)&&s.firstSupplementalType==='SIGNAL_UNFILLED'&&s.secondSupplementalType==='SIGNAL_UNFILLED');
    const limits=Array.from(new Set(candidates.map(s=>s.value)));
-   if(limits.length===1){this.camera=limits[0];this.cameraAt=now;}
+   if(limits.length===1){this.camera=this.lastCamera=limits[0];this.cameraAt=now;}
    else if(limits.length>1){this.camera=null;this.cameraAt=null;}
   }
   if(signs.some((s,i)=>valid(s,i)&&s.type==='DS_CHILDREN')&&now-this.lastChild>=CHILD_COOLDOWN){this.childAt=now;this.lastChild=now;}
@@ -60,6 +63,6 @@ class TrafficSigns{
   const v={speeding:r.over?{limit:r.limit}:null,school:r.children?{sign:true}:null};
   return v.speeding||v.school?v:null;
  }
- diagnostics(now){return {rawClass:this.rawClass,limit:this.limit,camera:this.camera,limitAgeMs:this.limitAt===null?null:now-this.limitAt,cameraAgeMs:this.cameraAt===null?null:now-this.cameraAt,childrenAgeMs:this.childAt===null?null:now-this.childAt};}
+ diagnostics(now){return {rawClass:this.rawClass,lastCamera:this.lastCamera,limit:this.limit,camera:this.camera,limitAgeMs:this.limitAt===null?null:now-this.limitAt,cameraAgeMs:this.cameraAt===null?null:now-this.cameraAt,childrenAgeMs:this.childAt===null?null:now-this.childAt};}
 }
 module.exports={TrafficSigns,FIELDS,SPEED_IF,SPEED,TSR_IF,TSR,CAMERA_IF,CAMERA,CLASSES};

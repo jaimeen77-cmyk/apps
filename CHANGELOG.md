@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.52 (speeding on roads of 60 km/h and more; speed cameras from 1 km)
+
+- Speeding from the recognised signs now works for every limit from 10 to 130 km/h (10, 30, 40 and 50 before). As before it shows only when the car's own recognised limit and the number the camera read are the same.
+- Speed cameras from the public list: at 80 km/h and more, those of 70 km/h and more show from 1 km (500 m before). A nearer camera takes the place of the one followed.
+- The check line says when the camera list has no helper to give it the car's position. None of the helper's own features need to be on.
+- The vehicle alerts' check line shows the last values in brackets: the car's class (the limit / 5) and the camera's number.
+
 ## HUD Redline 1.6.51 (the guidance arrow turns red near the turn)
 
 - New: from 100 m before a turn the guidance arrow goes little by little from its own colour over yellow and orange to red at 30 m (HUD and the cluster's Route & standstill; every arrow style and colour). The distance steps beside it light in several colours, red at the top. Navigation colour -> under Arrow style: **Red near the turn** On (default) / Off.

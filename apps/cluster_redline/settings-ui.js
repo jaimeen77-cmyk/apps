@@ -614,10 +614,14 @@ class SettingsPage{
   const parts=[],o=a.overlay||{};
   // speeding / children signs: the camera's sign recognition and the vehicle speed (received counts)
   if(cfg.hudCarAlerts!=='camera'){const s=a.signs||[],n=f=>{const e=s.find(x=>x.field===f);return !e||!e.configured?'X':String(e.received);};
-   parts.push(tr('Sign recognition')+' '+n('TrafficSignRecognition')+' · '+tr('Camera')+' '+n('TrafficSignRecognitionFrontCamera')+' · '+tr('Speed')+' '+n('statusCarSpeed2'));}
+   // (1.6.52) in brackets the last values: the car's class (the limit / 5) and the number the camera read
+   const g=a.diagnostics||{},last=v=>v===null||v===undefined?'':' ('+v+')';
+   parts.push(tr('Sign recognition')+' '+n('TrafficSignRecognition')+last(g.rawClass)+' · '+tr('Camera')+' '+n('TrafficSignRecognitionFrontCamera')+last(g.lastCamera)+' · '+tr('Speed')+' '+n('statusCarSpeed2'));}
   // speed cameras: the navigation's route events
   if(cfg.hudCarAlerts==='camera'||cfg.hudCarAlerts==='all'){const k=x=>(a.kinds&&a.kinds[x])||0;
    parts.push(a.state==='waiting'?tr('route events not available yet'):a.state==='types_rejected'?tr('the car refused the alert query'):!a.replies?tr('Speed camera')+' '+tr('no reply yet'):tr('Speed camera')+' '+(k('speedCamera')+k('speedSectionCamera'))+'/'+a.replies);}
+  // (1.6.52) the public list needs the car's position, which the car gives only to the helper (root)
+  if(cfg.hudCarCams!=='nav'&&a.list&&a.list.helper===false)parts.push(tr('camera list: helper not installed'));
   if(o.shown)parts.push(tr('shown'));
   return head+': '+parts.join(' · ');
  }
