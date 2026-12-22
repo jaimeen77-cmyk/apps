@@ -35,6 +35,11 @@ def main():
         sec = (r.get('REGLT_SCTN_LC_SE') or '').strip()
         flags |= 4 if sec in ('1', '01') else 8 if sec in ('2', '02') else 0
         length = num(r.get('OVRSPD_REGLT_SCTN_LT')) or 0
+        # some rows give the section's length in metres instead of km; a section is 30 km at most
+        if length > 100:
+            length /= 1000
+        if length > 30:
+            length = 0
         key = (round(lat * 1e5), round(lon * 1e5), int(limit), flags & 12)
         if key in seen:
             continue

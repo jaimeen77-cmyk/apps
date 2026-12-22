@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.53 (the fuel economy bar glides; section cameras' wrong lengths)
+
+- Fuel economy gauge: the bar glides to each new value instead of jumping. The car sends the injected fuel once a second; the bar now moves at most 10 steps a second in between and rests once it is there. The number changes as before.
+- Fixed: 37 of the public list's 490 section camera starts had a length of 655 km (written in metres), so the section alert could stay on after them until some section's end camera. Such a length now counts as unknown: the camera itself still shows, without the section's average.
+
 ## HUD Redline 1.6.52 (speeding on roads of 60 km/h and more; speed cameras from 1 km)
 
 - Speeding from the recognised signs now works for every limit from 10 to 130 km/h (10, 30, 40 and 50 before). As before it shows only when the car's own recognised limit and the number the camera read are the same.
