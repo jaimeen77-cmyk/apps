@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.49 (no empty boxes in the English texts)
+
+- Fixed: the English edition drew an empty box where a text had an arrow (Lead-car headway "Auto: no gapX", the paths "Basic > HUD position / size", the Animation layout's fitted size, the AR turn check). The Latin fonts have no arrow; those texts do without it.
+- Fixed: curly quotes in a song's lyrics, title or artist ("don’t") came out as "?"; they are drawn as straight ones.
+- Test: `english-boxes` (every settings screen in English and Korean).
+
 ## HUD Redline 1.6.48 (the pictures of the Music looks)
 
 - Fixed (the user's photo): the pictures to choose the Music look from were empty in the car. They are kept layers, and the car's renderer draws no pixel image inside one; their sample cover is now drawn as shapes. The cluster's Music picture in the layout list too.

@@ -2,6 +2,11 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.49: no empty boxes in the English texts
+
+- Some English screens (Lead-car headway, Weather, Traffic light, Parking radar and others) showed an empty box in place of an arrow. Fixed.
+- Curly quotes in a song's title or lyrics (don’t) came out as a question mark. Fixed.
+
 ## 1.6.48: lyrics, the car's own navigation, a new cluster layout
 
 What came with 1.6.48 (21-22 December).
@@ -170,6 +175,8 @@ Basic settings → Evening mode.
 
 On some cars (iD 6.5 among them) the car ahead showed farther away than it was.<br>
 With the vehicle alerts off, the moving-off alert did not come.
+
+![9. Lead-car headway and the moving-off alert, fixed](../screenshots/whats-new/1.6.48/09-2-en.jpg)
 
 **Radar distance unit** is new on the headway screen: leave it on **Auto**.
 
