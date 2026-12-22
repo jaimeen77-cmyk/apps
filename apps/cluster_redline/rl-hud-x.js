@@ -699,9 +699,10 @@ function drawFuel(cv,f,h){
 const FULL_H=326,FULL_DIM=0.8;let fullPic={src:null,w:0,img:null};
 function drawFull(cv,f,m,x,y,MD){
  const W=1080-x;
- if(!fullPic.img||fullPic.src!==f.cover||fullPic.w!==W){const w=W>>1,h=FULL_H>>1,p=require('./cover-fill').picture(f.cover,w,h).d,rgb=Buffer.alloc(w*h*3);for(let j=0,o=0;o<rgb.length;j+=4,o+=3){rgb[o]=p[j]*FULL_DIM;rgb[o+1]=p[j+1]*FULL_DIM;rgb[o+2]=p[j+2]*FULL_DIM;}
+ if(f.cover&&f.cover.seq===-1){MD.sampleBack(cv,x,y,W,FULL_H,0.4);MD.sampleArt(cv,x+(W-FULL_H)/2,y,FULL_H,FULL_H,FULL_DIM);}   // (1.6.48) the sample: shapes
+ else{if(!fullPic.img||fullPic.src!==f.cover||fullPic.w!==W){const w=W>>1,h=FULL_H>>1,p=require('./cover-fill').picture(f.cover,w,h).d,rgb=Buffer.alloc(w*h*3);for(let j=0,o=0;o<rgb.length;j+=4,o+=3){rgb[o]=p[j]*FULL_DIM;rgb[o+1]=p[j+1]*FULL_DIM;rgb[o+2]=p[j+2]*FULL_DIM;}
   fullPic={src:f.cover,w:W,img:{seq:'full'+(f.cover?f.cover.seq:'-'),w,h,rgb}};}
- if(typeof cv.cover==='function')cv.cover(fullPic.img,x,y,W,FULL_H);
+ if(typeof cv.cover==='function')cv.cover(fullPic.img,x,y,W,FULL_H);}
  const o={font:'bold',literal:true,align:'right'},tw=(W-FULL_H)/2-34,xr=x+(W-FULL_H)/2-18,p=[[50,2],[42,3],[36,4]].find(q=>MD.wrap(cv,m.title,q[0],tw,o,99).length<=q[1])||[36,4],rows=MD.wrap(cv,m.title,p[0],tw,o,p[1]),st=Math.round(p[0]*1.1);
  rows.forEach((t,i)=>cv.text(t,xr,y+54+i*st,p[0],m.playing?C.text:ECO.dim,o));cv.text(MD.fit(cv,m.artist,36,tw,o),xr,y+54+(rows.length-1)*st+48,36,ECO.dim,o);
 }

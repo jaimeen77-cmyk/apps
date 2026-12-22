@@ -42,10 +42,10 @@ function drawFill(state){const F0=require('./cover-fill');if(F0.lookOf(state)!==
  const r=F.reads(state);if(!r.length)return fill.cv;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.cv,r,fill.out);fill.rk=rk;}fill.out.noTint=true;return fill.out;}
 // (1.6.46) with the song's lyrics: the picture, the lines over it (kept until the next line) and the readouts over those, each
 // layer drawn again only for its own change
-function drawWords(state,F){const m=state.aux.music,look=F.lookOf(state),r=F.reads(state),low=r.length>0,k=look+low+F.key(Object.assign({},m,{paused:false})),wk=JSON.stringify([F.wordsKey(state),r.map(x=>x.side)]);
+function drawWords(state,F){const m=state.aux.music,look=F.lookOf(state),r=F.reads(state),low=r.length>0,k=look+low+F.key(Object.assign({},m,{paused:false})),wk=JSON.stringify(F.wordsKey(state));
  if(!fill.ly||fill.key!==k)fill={key:k,cv:F.base(m,look,low,W,H),ly:fill.ly||new Canvas(W,H),wk:null,rk:null,out:fill.out};
  if(fill.wk!==wk){fill.ly.d.set(fill.cv.d);F.words(fill.ly,m,look,r,W,H);fill.wk=wk;fill.rk=null;}
- fill.ly.noTint=true;if(!low)return fill.ly;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.ly,r,fill.out,look!=='side');fill.rk=rk;}fill.out.noTint=true;return fill.out;}
+ fill.ly.noTint=true;if(!low)return fill.ly;const rk=F.readKey(r);if(fill.rk!==rk){fill.out=F.compose(fill.ly,r,fill.out,true);fill.rk=rk;}fill.out.noTint=true;return fill.out;}
 function draw(state,target) {
     if(!target&&state.config.clusterDesign==='rl-music'&&!state.config.clusterRpmGaugeHidden)return drawFill(state);
     if(RL.active(state.config,'cluster'))return drawRedline(state,target);

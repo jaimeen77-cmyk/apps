@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.48 (the pictures of the Music looks)
+
+- Fixed (the user's photo): the pictures to choose the Music look from were empty in the car. They are kept layers, and the car's renderer draws no pixel image inside one; their sample cover is now drawn as shapes. The cluster's Music picture in the layout list too.
+- Taken out (the user): the cluster's look with the lyrics beside the whole cover. Where it was chosen, the small cover with three lines shows.
+
 ## HUD Redline 1.6.47 (the Music looks in BC mode)
 
 - Fixed (the user: the lyrics work, but not in BC mode): setting up a **BC page** or a **drive mode's own screen** with the Music layout had no choice of the look, and the look was not kept with it. Now it is chosen there (Music, the look, Next, Position / size, Done), kept for each page and mode, HUD and cluster. A page saved before shows the common screen's look.

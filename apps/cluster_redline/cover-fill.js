@@ -118,35 +118,40 @@ function compose(base, list, out, row) {
 function readKey(list) { return list.map((r) => r.side + r.label + '\u0001' + r.value + r.unit + r.tone).join('|'); }
 /** The key: the picture, the title and the artist (1.6.18), paused or not (1.6.19); a song's time repaints nothing. */
 function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.seq + ':' + c.w : 'none') + '|t:' + (m.title || '') + '\u0001' + (m.artist || '') + (m.paused ? '|p' : ''); }
-// (1.6.46, the user: "the cluster too") the cluster's Music looks with the song's lyrics (lyrics.js): 'side' the cover as
-// before with three lines on the blurred side at the right; 'cover' the cover smaller at the left, the lines big beside it;
-// 'words' the lines alone over the blurred cover. No song time: a new line repaints, nothing else does. A song without
-// lyrics: the cover filling the display, as before.
-const LOOKS = ['fill', 'side', 'cover', 'words'];
+// (1.6.46, the user: "the cluster too") the cluster's Music looks with the song's lyrics (lyrics.js): 'cover' the cover smaller at
+// the left, three lines big beside it; 'words' the lines alone over the blurred cover. No song time: a new line repaints,
+// nothing else does. (1.6.48, the user: the lyrics beside the whole cover taken out)
+const LOOKS = ['fill', 'cover', 'words'];
 /** The look drawn now: the one chosen, or 'fill' without lyrics. */
 function lookOf(state) { const l = (state.config || {}).clusterMusicLook, m = (state.aux || {}).music; return m && m.clusterLyrics && LOOKS.indexOf(l) > 0 ? m.clusterLyrics.look || l : 'fill'; }
 /** What the lyrics show, for render-state.js. */
 function wordsKey(state) { const k = lookOf(state); if (k === 'fill') return null; const m = state.aux.music, l = m.clusterLyrics; return [k, l.prev, l.now, l.next, l.dots, !!m.paused]; }
 /** The picture under the lyrics. low: the readouts have a row at the bottom. */
 function base(m, look, low, w, h) {
-    if (look === 'side') return draw(Object.assign({}, m, { paused: false }), w, h);
     const k = (h || H) / H, s = look === 'cover' ? Math.round(290 * k) : 0; w = w || W; h = h || H;
     const cv = picture(m && m.cover, w, h, { s, x: Math.round(48 * k), y: Math.round((low ? 48 : 95) * k), dim: 0.34 }); return cv;
 }
 function words(cv, m, look, list, w, h) {
-    const MD = require('./music-draw'), k = h / H, l = m.clusterLyrics, low = list.length > 0, side = look === 'side', mid = look === 'words', o = { font: 'bold', literal: true, align: mid ? 'center' : 'left' };
-    const cover = Math.min(w, h), x0 = side ? Math.round((w + cover) / 2 + 20 * k) : look === 'cover' ? 378 * k : 54 * k, tw = w - x0 - (side ? 22 : 54) * k, x = mid ? w / 2 : x0;
-    const under = side ? list.filter((r) => r.side === 1).length * 100 : low ? 110 : 0, top = (side ? 30 : low ? 40 : 60) * k, bottom = h - (under + (side ? 30 : low ? 16 : 60)) * k;
-    const white = m.paused ? [150, 154, 162, 255] : [255, 255, 255, 255], grey = [178, 186, 198, 255], S = side ? [[44, 2], [38, 3], [32, 4], [28, 5]] : mid ? [[84, 1], [70, 1], [60, 2], [48, 3]] : [[68, 1], [58, 1], [50, 2], [42, 3]], sub = Math.round((side ? 24 : 36) * k), subRows = side ? 2 : 1;
+    const MD = require('./music-draw'), k = h / H, l = m.clusterLyrics, low = list.length > 0, mid = look === 'words', o = { font: 'bold', literal: true, align: mid ? 'center' : 'left' };
+    const x0 = look === 'cover' ? 378 * k : 54 * k, tw = w - x0 - 54 * k, x = mid ? w / 2 : x0;
+    const top = (low ? 40 : 60) * k, bottom = h - (low ? 126 : 60) * k;
+    const white = m.paused ? [150, 154, 162, 255] : [255, 255, 255, 255], grey = [178, 186, 198, 255], S = mid ? [[84, 1], [70, 1], [60, 2], [48, 3]] : [[68, 1], [58, 1], [50, 2], [42, 3]], sub = Math.round(36 * k), subRows = 1;
     const wrap = (t, z, n) => MD.wrap(cv, t, z, tw, o, n), put = (rows, y, z, col) => rows.forEach((t, i) => cv.text(MD.fit(cv, t, z, tw, o), x, y + i * Math.round(z * 1.18), z, col, o));
-    let y0 = top; if (!side && !l.name) { const z = Math.round(26 * k); cv.text(MD.fit(cv, [m.title, m.artist].filter(Boolean).join(' · '), z, tw, o), x, y0 + z, z, grey, o); y0 += 48 * k; }
+    let y0 = top; if (!l.name) { const z = Math.round(26 * k); cv.text(MD.fit(cv, [m.title, m.artist].filter(Boolean).join(' · '), z, tw, o), x, y0 + z, z, grey, o); y0 += 48 * k; }
     const cy = (y0 + bottom) / 2; let half = 24 * k;
     if (l.now) { const p = S.find((q) => MD.wrap(cv, l.now, q[0] * k, tw, o, 99).length <= q[1]) || S[S.length - 1], z = p[0] * k, rows = wrap(l.now, z, p[1]), st = Math.round(z * 1.18); half = rows.length * st / 2; put(rows, cy - half + z * 0.95, z, white); }
     else if (l.dots !== null) { const r = 9 * k, c0 = mid ? x - 36 * k : x + r; for (let i = 0; i < 3; i++) cv.circle(c0 + i * 36 * k, cy, r, i < l.dots ? white : [110, 116, 126, 255]); }
-    const st = Math.round(sub * 1.18), gap = (side ? 16 : 20) * k, room = (n) => Math.max(0, Math.min(subRows, Math.floor(n / st)));
+    const st = Math.round(sub * 1.18), gap = 20 * k, room = (n) => Math.max(0, Math.min(subRows, Math.floor(n / st)));
     const a = room(cy - half - gap - y0), b = room(bottom - cy - half - gap);
     if (l.prev && a) { const r = wrap(l.prev, sub, a); put(r, cy - half - gap - r.length * st + sub * 0.95, sub, [140, 147, 158, 255]); }
     if (l.next && b) put(wrap(l.next, sub, b), cy + half + gap + sub * 0.95, sub, grey);
+}
+/** (1.6.48) The sample song as shapes at x, y, for the settings screen's pictures; look 'fill': the whole cover. */
+function sketch(cv, look, ly, x, y, w, h) {
+    const MD = require('./music-draw'), k = h / H, m = Object.assign(MD.sample(), { clusterLyrics: ly });
+    const o = { text: (t, a, b, z, c, p) => cv.text(t, x + a, y + b, z, c, p), textWidth: (t, z, p) => cv.textWidth(t, z, p), fillRect: (a, b, c, d, e) => cv.fillRect(x + a, y + b, c, d, e), circle: (a, b, c, d) => cv.circle(x + a, y + b, c, d) };
+    if (look === 'fill') { const x0 = Math.round((w - h) / 2); MD.sampleBack(o, 0, 0, w, h, DIM); MD.sampleArt(o, x0, 0, h, h); title(o, m, x0, h); return; }
+    MD.sampleBack(o, 0, 0, w, h, 0.34); if (look === 'cover') { const s = Math.round(290 * k); MD.sampleArt(o, Math.round(48 * k), Math.round(95 * k), s, s); } words(o, m, look, [], w, h);
 }
 /** The readouts in one row at the bottom ('cover' and 'words': the blurred sides are the lyrics'). */
 function readoutRow(cv, list, w, h) {
@@ -154,4 +159,4 @@ function readoutRow(cv, list, w, h) {
     list.forEach((r, i) => { const x = 48 * k + cw * (i + 0.5), z = Math.round(48 * k), uz = Math.round(20 * k), vw = cv.textWidth(r.value, z, n), uw = r.unit ? cv.textWidth(r.unit, uz, l) + 6 * k : 0;
         cv.text(r.label, x, h - 78 * k, Math.round(20 * k), GREY, l); cv.text(r.value, x - uw / 2, h - 28 * k, z, TONE[r.tone] || TONE.text, n); if (r.unit) cv.text(r.unit, x - uw / 2 + vw / 2 + 6 * k, h - 28 * k, uz, GREY, { literal: true, font: 'bold' }); });
 }
-module.exports = { LOOKS, lookOf, wordsKey, base, words, readoutRow, picture, W, H, draw, key, blurred, at, reads, readouts, compose, readKey, stats };
+module.exports = { sketch, LOOKS, lookOf, wordsKey, base, words, readoutRow, picture, W, H, draw, key, blurred, at, reads, readouts, compose, readKey, stats };

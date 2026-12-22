@@ -23,8 +23,8 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  const on=()=>{const c=settings(v);return [c[d+'Design'],c[LOOK],c['lyrics'+C]].join();};
  assert.strictEqual(on(),'rl-music,cover,true','the BC page: with its lyrics');f.here('trip');assert.strictEqual(on(),'rl-music,'+plain+',false');f.here('media');assert.strictEqual(on(),'rl-music,cover,true');
  // chosen on the ordinary screen while the page shows: kept for the page
- p.open='lyrics';tap(d==='hud'?'look-big':'look-side');f.here('trip');f.here('media');assert.strictEqual(on(),'rl-music,'+(d==='hud'?'big':'side')+',true');
- BC.setNow({cluster:false,hud:false});assert.strictEqual(on(),'own,'+plain+',false','the common screen as it was');BC.setNow({hud:d==='hud',cluster:d==='cluster'});assert.strictEqual(on(),'rl-music,'+(d==='hud'?'big':'side')+',true','kept for the next time');BC.setNow({cluster:false,hud:false});f.stop();
+ p.open='lyrics';tap(d==='hud'?'look-big':'look-words');f.here('trip');f.here('media');assert.strictEqual(on(),'rl-music,'+(d==='hud'?'big':'words')+',true');
+ BC.setNow({cluster:false,hud:false});assert.strictEqual(on(),'own,'+plain+',false','the common screen as it was');BC.setNow({hud:d==='hud',cluster:d==='cluster'});assert.strictEqual(on(),'rl-music,'+(d==='hud'?'big':'words')+',true','kept for the next time');BC.setNow({cluster:false,hud:false});f.stop();
  // a page kept before 1.6.47 (no look of its own): the common screen's
  {const all=JSON.parse(v[pk]);delete all.ID7.media.look;v[pk]=JSON.stringify(all);v.bcCommon='';v[LOOK]='cover';const g=new BC.BcFollow({settings:st,signals:{loadConfig:()=>null},apply:x=>Object.keys(x).forEach(k=>st.set(k,x[k]))});BC.setNow({hud:d==='hud',cluster:d==='cluster'});g.here('trip');g.here('media');assert.strictEqual(on(),'rl-music,cover,true');BC.setNow({cluster:false,hud:false});g.stop();}
  // a drive mode's own screen
