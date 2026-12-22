@@ -39,6 +39,11 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
 {// (1.6.53) a length no section has (metres read as km): taken as unknown, no section that stays on; a real one still works
  for(let i=0;i<t.n;i++)assert(t.len[i]<=30000);assert([...t.flags].filter((f,i)=>f&SC.F.START&&t.len[i]>0).length>350,'the real lengths kept');
  for(const [km,inside] of [[655.35,false],[28,true]]){const sc=new SC.SpeedCams(mk([[lat0+dl(300),lon0,100,SC.F.START,km*100]]));let v=null,before=false;for(let s=0;s<40;s++){const at=s*1000;sc.position({lat:lat0+dl(s*25),lon:lon0,at},at);v=sc.tick(at,90);before=before||!!(v&&!v.camera.inside);}assert(before,'the camera itself shows');assert.strictEqual(!!(v&&v.camera.inside),inside,km+' km');}}
+{// (1.6.54) the list: the junction cameras that check the signal and the speed in, parking cameras out; every length a real one
+ assert(t.n>30000,'the signal and speed cameras: '+t.n);const sig=[...t.flags].filter(f=>f&SC.F.SIGNAL).length;assert(sig>17000&&[...t.flags].filter(f=>f&SC.F.SIGNAL&&!(f&3)).length>9000,'outside the zones too: '+sig);
+ const at=(la,lo)=>{let k=0;for(let i=0;i<t.n;i++)if(Math.abs(t.lat[i]-la)<0.0001&&Math.abs(t.lon[i]-lo)<0.0001)k++;return k;};assert(at(37.2401041,127.0257842)>0,'a known one');
+ assert([...t.flags].filter((f,i)=>f&SC.F.START&&!t.len[i]).length<=100,'the lengths written in metres are back');
+ const sc=new SC.SpeedCams(mk([[lat0+dl(250),lon0,60,SC.F.SIGNAL]]));let v=null;for(let s=0;s<4;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);v=sc.tick(s*1000,54);}assert.strictEqual(v.camera.signal,true);}
 {// a stale position: nothing
  const sc=new SC.SpeedCams(mk([[lat0+dl(100),lon0,60,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);
  assert(sc.tick(1000,30));assert.strictEqual(sc.tick(6000,30),null,'4 s without a position: let go');}

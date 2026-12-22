@@ -21,11 +21,11 @@ function pick(v){
   const limit=c.limit||null;
   if(c.section&&c.inside){
    const avg=typeof c.avg==='number'?c.avg:null,over=limit!==null&&avg!==null&&avg>limit;
-   return {kind:'section',limit,title:tr('Section camera')+(typeof c.remain==='number'?' · '+tr('left')+' '+dist(c.remain):''),main:avg!==null?tr('Average')+' '+avg:tr('In the section'),sub:now,over,zone:null,bar:null};
+   return {kind:'section',limit,title:tr('Section camera')+(typeof c.remain==='number'?' · '+tr('left')+' '+dist(c.remain):''),main:avg!==null?tr('Average')+' '+avg:tr('In the section'),sub:now,over,zone:null,bar:null,icon:'camera'};
   }
   const over=limit!==null&&speed!==null&&speed>limit,m=typeof c.m==='number'?c.m:null;
-  const title=c.zone==='child'?tr('School zone'):c.zone==='elder'?tr('Elderly zone'):tr(c.section?'Section camera':'Speed camera');
-  return {kind:'camera',limit,title:over?title+' · '+tr('Slow down'):title,main:m!==null?dist(m):c.text||'',sub:now,over,zone:c.zone||null,bar:m!==null?Math.max(0,Math.min(1,1-m/(c.from||500))):null};
+  const title=c.zone==='child'?tr('School zone'):c.zone==='elder'?tr('Elderly zone'):tr(c.section?'Section camera':c.signal?'Signal/speed camera':'Speed camera');
+  return {kind:'camera',limit,title:over?title+' · '+tr('Slow down'):title,main:m!==null?dist(m):c.text||'',sub:now,over,zone:c.zone||null,bar:m!==null?Math.max(0,Math.min(1,1-m/(c.from||500))):null,icon:c.signal?'both':'camera'};
  }
  if(s){
   const limit=s.limit||30,over=speed!==null&&speed>limit;
@@ -33,6 +33,18 @@ function pick(v){
  }
  if(v.speeding){const limit=v.speeding.limit||null;return {kind:'speeding',limit,title:tr('Speeding'),main:speed!==null?speed+' km/h':tr('Over limit'),sub:tr('Over limit'),over:true,zone:null,bar:null};}
  return null;
+}
+// (1.6.54, the user) at the right, beside the two lower lines: an enforcement camera, and a traffic light with it where the
+// camera checks the signal too. The title keeps its whole width.
+function cameraIcon(cv,x,y){   // 34 x 32, from its top left
+ const body=[232,238,245,255],dark=[70,80,94,255];
+ cv.roundRect(x+3,y+21,5,11,1.5,dark);cv.roundRect(x,y+28,14,4,1.5,dark);cv.roundRect(x+4,y+19,12,5,2,dark);   // its mount
+ cv.roundRect(x,y+4,27,17,3.5,body);cv.roundRect(x-1,y,31,5.5,2.2,[150,163,180,255]);   // the housing and its hood
+ cv.roundRect(x+25,y+7,6,11,2,dark);cv.circle(x+17,y+12.8,5.8,[18,24,32,255]);cv.circle(x+17,y+12.8,3.4,[52,120,190,255]);cv.circle(x+15.8,y+11.4,1.3,[235,245,255,255]);cv.circle(x+5,y+12.8,2,[255,52,58,255]);
+}
+function lightIcon(cv,x,y){   // 15 x 34
+ cv.roundRect(x,y,15,34,4.5,[190,200,212,255]);cv.roundRect(x+1.1,y+1.1,12.8,31.8,3.6,[24,28,34,255]);
+ [[255,60,60],[255,190,40],[60,220,110]].forEach((c,i)=>cv.circle(x+7.5,y+7+i*10,4,c.concat([255])));
 }
 function badge(cv,p){
  const col=p.over?RED:p.zone?AMBER:CYAN;
@@ -43,8 +55,10 @@ function badge(cv,p){
  cv.text(p.limit?String(p.limit):'!',cx,cy+8,p.limit>=100?19:23,'#111111',{font:'bold',align:'center',literal:true});
  const fit=(t,size,max)=>{let s=size;while(s>5&&cv.textWidth(t,s,{literal:true,font:'bold'})>max)s-=0.5;return s;},X=74,room=BW-X-8;
  cv.text(p.title,X,22,fit(p.title,15,room),p.zone&&!p.over?'#ffb547':'#d4dde8',{font:'bold',literal:true});
- cv.text(p.main,X,46,fit(p.main,19,room),p.over?'#ff5a5f':'#ffffff',{font:'bold',literal:true});
- if(p.sub)cv.text(p.sub,X,67,fit(p.sub,15,room),p.over?'#ff8a8e':hex(col),{font:'bold',literal:true});
+ const lower=p.icon==='both'?room-55:p.icon?room-38:room;
+ if(p.icon==='both'){cameraIcon(cv,BW-62,31);lightIcon(cv,BW-24,30);}else if(p.icon)cameraIcon(cv,BW-42,31);
+ cv.text(p.main,X,46,fit(p.main,19,lower),p.over?'#ff5a5f':'#ffffff',{font:'bold',literal:true});
+ if(p.sub)cv.text(p.sub,X,67,fit(p.sub,15,lower),p.over?'#ff8a8e':hex(col),{font:'bold',literal:true});
  if(p.bar!==null&&p.bar!==undefined){cv.roundRect(X,71,room,3,1.5,[255,255,255,40]);if(p.bar>0)cv.roundRect(X,71,Math.max(3,room*p.bar),3,1.5,col.concat([255]));}
 }
 function paint(cv,v,k,ox,oy){

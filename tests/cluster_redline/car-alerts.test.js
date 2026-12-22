@@ -113,6 +113,11 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
   const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),A=require(path.join(dir,'alert-draw'));
   const count=cv=>{let k=0;for(let i=3;i<cv.d.length;i+=4)if(cv.d[i])k++;return k;};
   const one=k=>count(A.draw({[k]:SAMPLE[k]}));assert(one('speeding')>500&&one('school')>500&&one('camera')>500,'each icon draws');
+  // (1.6.54, the user) a camera picture at the right, a traffic light with it where the signal is checked too; the words clear of them
+  {const cam=o=>({camera:Object.assign({m:280,limit:60},o),speed:54}),pick=o=>A.pick(cam(o));assert.deepStrictEqual([pick({}).icon,pick({signal:true}).icon,pick({zone:'child',signal:true}).icon,pick({section:true,inside:true,avg:98,remain:4000}).icon],['camera','both','both','camera']);
+   assert(!A.pick({speeding:{limit:60},speed:70}).icon&&!A.pick({school:{sign:true}}).icon,'no camera: no picture');assert(/신호·과속/.test(pick({signal:true}).title));
+   const {ScaledCanvas}=require(path.join(dir,'kit/canvas')),t0=ScaledCanvas.prototype.text;let right=0;ScaledCanvas.prototype.text=function(s,x,y,size,c,o){if(y>30&&x>60&&(!o||o.align!=='center'))right=Math.max(right,x+this.textWidth(s,size,o));return t0.apply(this,arguments);};
+   try{for(const [o,edge] of [[{signal:true,m:1000,limit:120},A.BW-62],[{m:1000,limit:120},A.BW-43],[{section:true,inside:true,avg:128,remain:12000},A.BW-43]]){right=0;A.drawSized({camera:Object.assign({limit:60},o),speed:188},460,150);assert(right>100&&right<=edge,JSON.stringify(o)+' '+right+' / '+edge);}}finally{ScaledCanvas.prototype.text=t0;}}
   assert.strictEqual(A.key(SAMPLE),A.key({camera:SAMPLE.camera}),'1.3.99: one badge, the camera first');assert.strictEqual(A.pick({school:SAMPLE.school,speeding:SAMPLE.speeding}).kind,'school','then the school zone');assert.strictEqual(count(A.draw(null)),0);
   const s=A.drawSized(SAMPLE,231,105);assert(s.w<=231&&s.h<=105);
   const {SettingsPage}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json'));
