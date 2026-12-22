@@ -90,6 +90,11 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
   assert.deepStrictEqual(t.alerts(2100,'school',true),{speeding:null,school:{sign:true}},'children sign');assert.strictEqual(t.alerts(8500,'school',true),null,'6 s');
   t.sample('TrafficSignRecognitionFrontCamera',cam([sign('DS_CHILDREN',0)]),9000);assert.strictEqual(t.alerts(9100,'school',true),null,'30 s between children alerts');
   assert.strictEqual(t.alerts(9100,'all',false),null,'camera input not live: nothing');
+  // (1.6.52) every limit from 10 to 130 km/h, only when the car's class and the camera's number agree
+  const at=(cls,read,kmh)=>{const x=new TrafficSigns();x.sample('TrafficSignRecognition',tsr(cls),0);x.sample('TrafficSignRecognitionFrontCamera',cam([sign('SPEED_LIMIT',read)]),0);for(const n of [0,1500]){x.sample('statusCarSpeed2',{speedVehicleCentreOfGravity:kmh*64},n);x.alerts(n,'speed',true);}return x.alerts(1600,'speed',true);};
+  for(let v=10;v<=130;v+=10){assert.deepStrictEqual(at(v/5,v,v+4),{speeding:{limit:v},school:null},v+' km/h');assert.strictEqual(at(v/5,v,v+3),null,v+': 3 over');}
+  assert.strictEqual(at(12,80,100),null,'the two differ');assert.strictEqual(at(13,60,100),null,'an unknown class');assert.strictEqual(at(254,60,100),null,'withdrawn');assert.strictEqual(at(28,140,160),null,'no such limit');
+  {const x=new TrafficSigns();x.sample('TrafficSignRecognition',tsr(13),0);x.sample('TrafficSignRecognitionFrontCamera',cam([sign('SPEED_LIMIT',60)]),0);const g=x.diagnostics(1);assert.deepStrictEqual([g.rawClass,g.lastCamera],[13,60],'the check line has both');}
   // install time: added read-only from the catalog, only with valid ids and a known instance
   const catalog={interfaces:{'de.bmw.infotainment.vehicle.Vehicle2':{fields:{statusCarSpeed2:{getter:{id:7},notifier:{id:32775}}}},'de.bmw.dass.TrafficSignRecognition':{events:{TrafficSignRecognition:{eventId:32900}}},'de.bmw.environmentalmodel.SignRecognitionFrontCamera':{events:{TrafficSignRecognitionFrontCamera:{eventId:5}}}},
    instanceIDs:{'de.bmw.infotainment.vehicle.Vehicle2':{'1':1},'de.bmw.dass.TrafficSignRecognition':{'1':1},'de.bmw.environmentalmodel.SignRecognitionFrontCamera':{'1':1}}};
