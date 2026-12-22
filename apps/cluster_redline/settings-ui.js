@@ -620,6 +620,8 @@ class SettingsPage{
   // speed cameras: the navigation's route events
   if(cfg.hudCarAlerts==='camera'||cfg.hudCarAlerts==='all'){const k=x=>(a.kinds&&a.kinds[x])||0;
    parts.push(a.state==='waiting'?tr('route events not available yet'):a.state==='types_rejected'?tr('the car refused the alert query'):!a.replies?tr('Speed camera')+' '+tr('no reply yet'):tr('Speed camera')+' '+(k('speedCamera')+k('speedSectionCamera'))+'/'+a.replies);}
+  // (1.6.52) the public list needs the car's position, which the car gives only to the helper (root)
+  if(cfg.hudCarCams!=='nav'&&a.list&&a.list.helper===false)parts.push(tr('camera list: helper not installed'));
   if(o.shown)parts.push(tr('shown'));
   return head+': '+parts.join(' · ');
  }

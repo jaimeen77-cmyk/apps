@@ -8,11 +8,15 @@
 // its last fixes at least 10 m apart), within 25 m to the side, and getting nearer; it is let go once passed (20 m behind
 // it), more than 40 m to the side, or not seen again for 5 s. On a road with both directions close together, a camera
 // for the other direction can still show: the list cannot tell them apart.
+// (1.6.52, the user: from 1 km) At 80 km/h and more, cameras of 70 km/h and more show from 1 km: those are on such roads
+// themselves, not on a side street. Further than 500 m the side allowed grows with the distance (the road bends a little),
+// and a nearer camera always takes the place of the one followed.
 // Between fixes the distance is carried on with the car's speed. Nothing is written anywhere; positions are not kept.
 // Section cameras: passing a section's start camera starts the section (its length from the list); the average speed is
 // the distance driven over the time since, until the length (plus 300 m) is driven or its end camera is passed.
 const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 5000, HEAD_MIN_M = 10, FIX_STALE_MS = 4000;
 const NEAR_M = 300, NEAR_FAST_M = 500, FAST_KMH = 80, CELL = 0.01;
+const FAR_M = 1000, FAR_LIMIT = 70, side = (m) => SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.1, letGoSide = (m) => LET_GO_SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.2;
 const F = { CHILD: 1, ELDER: 2, START: 4, END: 8, SIGNAL: 16 };
 let table = null;
 /** The cameras, decoded once: {n, lat[], lon[], limit[], flags[], len[] (m), cells: Map 'i|j' -> [indexes], date}. */
@@ -55,23 +59,23 @@ class SpeedCams {
         if (!this.fix || now - this.fix.t > FIX_STALE_MS || this.heading === null) { this.cam = null; return this.view(speed); }
         // the car's place now: the last fix carried on along the heading with the speed
         const ahead = v !== null ? v * Math.max(0, now - this.fix.t) / 1000 : 0, h = this.heading * rad, ux = Math.sin(h), uy = Math.cos(h);
-        const t = this.table(), lat0 = this.fix.lat, lon0 = this.fix.lon, range = (speed || 0) >= FAST_KMH ? NEAR_FAST_M : NEAR_M;
+        const t = this.table(), lat0 = this.fix.lat, lon0 = this.fix.lon, fast = (speed || 0) >= FAST_KMH, range = fast ? NEAR_FAST_M : NEAR_M, reach = (i) => fast && t.limit[i] >= FAR_LIMIT ? FAR_M : range;
         const along = (i) => { const [x, y] = local(lat0, lon0, t.lat[i], t.lon[i]); return [x * ux + y * uy - ahead, Math.abs(x * uy - y * ux)]; };
         // the camera followed: kept until passed, off to the side, or gone
         if (this.cam) {
             const [a, s] = along(this.cam.i);
-            if (a < -PASSED_M || s > LET_GO_SIDE_M || a > range + 100) {
+            if (a < -PASSED_M || s > letGoSide(a) || a > Math.max(this.cam.from, range) + 100) {
                 if (a < -PASSED_M && s <= LET_GO_SIDE_M) this.passed(this.cam.i);
                 this.cam = null;
             } else { this.cam.m = Math.max(0, a); this.cam.seen = now; }
         }
-        if (!this.cam) {
+        if (!this.cam || this.cam.m > NEAR_M) {
             const ci = Math.floor(lat0 / CELL), cj = Math.floor(lon0 / CELL); let best = null;
-            for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+            for (let di = -1; di <= 1; di++) for (let dj = -2; dj <= 2; dj++) {
                 const c = t.cells.get((ci + di) + '|' + (cj + dj)); if (!c) continue;
-                for (const i of c) { const [a, s] = along(i); if (a > 0 && a <= range && s <= SIDE_M && (!best || a < best.m)) best = { i, m: a, seen: now }; }
+                for (const i of c) { const [a, s] = along(i); if (a > 0 && a <= reach(i) && s <= side(a) && (!best || a < best.m)) best = { i, m: a, seen: now, from: reach(i) > NEAR_FAST_M ? FAR_M : NEAR_FAST_M }; }
             }
-            this.cam = best;
+            if (!this.cam || best && best.i !== this.cam.i && best.m < this.cam.m - 1) this.cam = best;
         }
         return this.view(speed);
     }
@@ -88,8 +92,8 @@ class SpeedCams {
         }
         if (!c) return null;
         const f = t.flags[c.i], limit = t.limit[c.i];
-        return { camera: { m: Math.round(c.m), limit, zone: f & F.CHILD ? 'child' : f & F.ELDER ? 'elder' : null, section: !!(f & F.START), inside: false, signal: !!(f & F.SIGNAL), over: kmh !== null && kmh > limit } };
+        return { camera: { m: Math.round(c.m), from: c.from, limit, zone: f & F.CHILD ? 'child' : f & F.ELDER ? 'elder' : null, section: !!(f & F.START), inside: false, signal: !!(f & F.SIGNAL), over: kmh !== null && kmh > limit } };
     }
     status() { const t = this.t; return { cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), following: !!this.cam, section: !!this.section }; }
 }
-module.exports = { SpeedCams, load, local, F, NEAR_M, NEAR_FAST_M, SIDE_M };
+module.exports = { SpeedCams, load, local, F, NEAR_M, NEAR_FAST_M, FAR_M, SIDE_M };

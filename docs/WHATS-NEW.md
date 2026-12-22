@@ -2,13 +2,17 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
-## 1.6.52: speeding alert on roads of 60 km/h and more
+## 1.6.52: speeding alert from 60 km/h roads up, speed cameras from 1 km
 
 The speeding alert from recognised signs worked only for limits of 10, 30, 40 and 50 km/h. It now works from 10 to 130 km/h.
 
 ![Speeding](../screenshots/whats-new/1.6.52/speed-en.jpg)
 
 It shows when the car's recognised limit and the number the camera read are the same and you drive more than 3 km/h over it for a second, up to 30 seconds after the sign was read.
+
+At 80 km/h and more, speed cameras of 70 km/h and more now show from **1 km** (500 m before).
+
+![Speed camera](../screenshots/whats-new/1.6.52/camera-en.jpg)
 
 ## 1.6.51: the guidance arrow turns red near the turn
 
