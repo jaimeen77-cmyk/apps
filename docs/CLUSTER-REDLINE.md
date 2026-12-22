@@ -688,7 +688,7 @@ Since 1.6.29. Basic → **Evening mode**.
 
 ### 4-8. Lyrics on the HUD
 
-(1.6.45, off by default) The words of the song playing, in time, on the HUD's **Music** layout. **Basic settings → HUD lamps → Music → Lyrics**.
+(1.6.45, off by default) The words of the song playing, in time, on the HUD's **Music** layout. An option of that layout: pick **Music** in **HUD display setting → design** and its lyrics settings open; later the **Lyrics** button under the list opens them.
 
 - **Look**: the cover with two lines (now and next), or one big line. Three dots light up in the last three seconds before the words.
 - **Timing**: 0.5 s earlier or later, up to 5 s.

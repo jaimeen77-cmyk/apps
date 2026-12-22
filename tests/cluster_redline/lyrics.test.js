@@ -56,10 +56,10 @@ const song=(t,pos,o)=>Object.assign({title:t,artist:'가수',playing:true,time:{
   assert.strictEqual(pic(a,83000),pic(a,83400),'not each second');assert.notStrictEqual(pic(null,83000),pic(null,84000),'without lyrics as before');assert.notStrictEqual(RL.key(st(a),'hud'),RL.key(st(Object.assign({},a,{now:'x'})),'hud'));}
  // the settings
  {const values={};spec.settings.forEach(s=>values[s.key]=s.default);const p=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;}},null,'1.6.45'),{Canvas}=require(root+'/kit/canvas');let live=null;
-  const draw=()=>{const cv=new Canvas(1600,520);p.draw(cv,null,live);return p.layoutActions;},tap=id=>{const b=draw().find(x=>x.id===id);assert(b,id);(b.act||b.action||b.run).call(p);};
-  p.selectTab(0);p.activate(p.keys().indexOf('hudLamps'));p.activate(p.keys().indexOf('hudMusic'));tap('music-lyrics');assert.strictEqual(p.open,'lyrics');assert.strictEqual(settings(values).lyrics,'off','off until switched on');
+  const draw=()=>{const cv=new Canvas(1600,520);p.draw(cv,null,live);return cv.targets||p.layoutActions;},tap=id=>{const b=draw().find(x=>x.id===id);assert(b,id);(b.act||b.action||b.run).call(p);};
+  p.selectTab(1);p.open='rlDesign';assert(!draw().some(x=>x.id==='music-lyrics'),'another layout: no button');tap('rl-music');assert.strictEqual(p.open,'lyrics','picked: its options');assert.strictEqual(values.hudDesign,'rl-music');p.back();assert.strictEqual(p.open,'rlDesign');tap('music-lyrics');assert.strictEqual(p.open,'lyrics');assert.strictEqual(settings(values).lyrics,'off','off until switched on');
   tap('lyrics-on');tap('lyrics-big');tap('lyrics-late');tap('lyrics-late');tap('lyrics-early');assert.deepStrictEqual([values.lyrics,values.lyricsStyle,values.lyricsShift],['on','big',500]);live={lyrics:{net:'ok',have:3,want:1,none:2,error:'DNS',song:'have'},music:{title:'a',artist:'b'}};tap('lyrics-fetch');assert(values.lyricsFetchAt>0);
-  tap('lyrics-clear');assert(!values.lyricsClearAt,'asked twice');tap('lyrics-clear');assert(values.lyricsClearAt>0);p.back();assert.strictEqual(p.open,'music');
+  tap('lyrics-clear');assert(!values.lyricsClearAt,'asked twice');tap('lyrics-clear');assert(values.lyricsClearAt>0);p.back();assert.strictEqual(p.open,'rlDesign');assert(draw().find(x=>x.id==='music-lyrics'));
   assert.strictEqual(settings({lyricsShift:9999}).lyricsShift,5000);assert.strictEqual(settings({lyrics:1}).lyrics,'off');}
  // the package asks the Store for the internet
  assert(/template === 'cluster_redline'\) ready\.mguInternet = true/.test(fs.readFileSync(path.join(__dirname,'../../tools/store-build.js'),'utf8')));

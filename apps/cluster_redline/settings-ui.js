@@ -261,7 +261,7 @@ class SettingsPage{
   if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
   if(this.open==='setupOut'||this.open==='setupIn'){this.settings.set('setupPageUntil',0);this.open=null;this.focus=FAV_COUNT*3+(this.setupFrom|0);this.changed();return;}
   if(this.open==='report'){this.settings.set('reportPageUntil',0);this.open='qrLogs';this.choice=0;this.changed();return;}
-  if(this.open==='lyrics'){this.open='music';this.choice=0;this.changed();return;}
+  if(this.open==='lyrics'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('music'));this.changed();return;}
   if(this.open==='gong'){this.open='greetSounds';this.choice=0;this.changed();return;}
   if(this.open==='greetSounds'){this.open='driver';this.choice=0;this.changed();return;}
   // (1.4.41) the headway screen back to the lane lines when opened from there
@@ -406,11 +406,14 @@ class SettingsPage{
    // the Animation layout (1.3.55, with My design merged in): on the cluster its GIFs first
    if(st==='car'){this.openMyPic();return;}   // (the HUD too since 1.3.59: the same GIFs)
    if(st==='guide'){if(this.bcLayout())return;this.open=null;this.changed();return;}   // (1.6.44) no auxiliary values on it: chosen and done
+   // (1.6.45, the user: the lyrics as an option of the music HUD) the HUD's Music layout draws no auxiliary values: its lyrics
+   if(st==='music'&&d==='hud'&&!this.bcEdit){this.openLyrics();return;}
    // then its auxiliary values ((1.5.112, the user) AR navigation too, text or none: no longer chosen and done)
    this.open='auxMode';this.choice=this.auxChoice();this.changed();return;}
   const list=options(this.item(),this.config());if(!list[index])return;
   this.settings.set(this.item().key,list[index][0]);if(this.item().key==='navDisplayMode')this.settings.set('hudNavigationEnabled',true);this.open=null;this.changed();
  }
+ openLyrics(){this.open='lyrics';this.choice=0;this.clearArmed=null;this.changed();}
  // (1.5.112) AR navigation on the HUD: its auxiliary values are text or none
  arAux(cfg){cfg=cfg||this.config();return this.display()==='hud'&&cfg.hudDesign==='rl-arnav';}
  auxChoice(){const a=D.auxConfig(this.config()[this.display()+'AuxConfig']);return a.mode==='off'?2:a.mode==='values'?1:this.arAux()?2:0;}
@@ -735,7 +738,8 @@ class SettingsPage{
   // (1.3.109) the M mark is added or removed here, for the HUD and the cluster (a Redline layout's)
   // (1.6.18) the cluster's album cover has no M mark: no button for it
   if(RL.active(cfg,d)&&!(d==='cluster'&&now==='music')){const markOn=!cfg[d+'RlMarkHidden'];this.button(cv,targets,tr('M mark')+' · '+tr(markOn?'On':'Off'),84,448,420,64,()=>{this.settings.set(d+'RlMarkHidden',markOn);this.changed();},markOn,'rl-mmark');}
-  if(rows<=4)cv.text(tr('Redline app layouts (appsKOR, MIT) and Cluster Redline layouts. Navigation, lanes and auxiliary items stay as set.'),520,476,20,'#a8b6c8',{literal:true});
+  const lyrics=d==='hud'&&now==='music'&&!this.bcEdit;if(lyrics)this.button(cv,targets,tr('Lyrics')+' · '+tr(cfg.lyrics==='on'?'On':'Off'),520,448,420,64,()=>this.openLyrics(),cfg.lyrics==='on','music-lyrics');
+  if(rows<=4&&!lyrics)cv.text(tr('Redline app layouts (appsKOR, MIT) and Cluster Redline layouts. Navigation, lanes and auxiliary items stay as set.'),520,476,20,'#a8b6c8',{literal:true});
   this.backButton(cv,targets);
  }
  // The car's turn signal input, for checking in the car: subscription, notifications received, last direction.
@@ -1132,7 +1136,6 @@ class SettingsPage{
   const now=!m?tr('nothing received yet'):(m.title||'')+(m.artist?' · '+m.artist:'')+(m.source?' · '+m.source:'')+(m.playing?'':' · '+tr('paused'));
   cv.text(tr('Now')+': '+now,100,400,20,'#ffad45',{literal:true});
   this.button(cv,local,tr('Music')+' · '+tr('Position / size'),84,448,700,64,()=>{this.musicReturn=true;this.openLayout('features','Music');},false,'music-place');
-  this.button(cv,local,tr('Lyrics')+' · '+tr(cfg.lyrics==='on'?'On':'Off'),800,448,390,64,()=>{this.open='lyrics';this.choice=0;this.clearArmed=null;this.changed();},cfg.lyrics==='on','music-lyrics');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.6.45, the user) The lyrics on the HUD's Music layout (lyrics.js): off / on, the two looks, earlier / later, what is
