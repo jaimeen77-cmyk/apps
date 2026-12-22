@@ -143,6 +143,12 @@ class Lyrics {
         return { net: this.state, busy: this.busy, error: this.error, have: n.have, want: n.want, none: n.none, song: !s ? null : !s.listed ? (s.dur ? 'wait' : 'length') : e ? e.why || e.state : null, key: s ? s.key : null, shift: e && e.shift || 0 };
     }
 }
+/** (1.6.47, the user: to choose) what a look with lyrics shows for a song without them: null the layout as before; 'full' the HUD's
+ *  whole cover; 'cover' the cluster's small cover with the name; 'name' the title and the artist alone, in the lyrics' place. */
+function without(song, kind, cluster) {
+    if (!song || !song.title || kind === 'title' || kind === 'fill') return null; if (kind === 'full') return { style: 'full' };
+    return Object.assign({ prev: '', now: song.title, next: song.artist || '', dots: null, style: 'lines', name: true }, cluster ? { look: kind === 'cover' ? 'cover' : 'words' } : null);
+}
 /** Words of the app's own for the settings' preview (no song's). */
 function sampleView(style) { const ko = require('./strings').language() === 'ko'; return { now: ko ? '골목 끝 불빛이 켜지면' : 'When the street lights come on', next: ko ? '천천히 걸어가 볼게' : 'I will take the slow way home', dots: null, style: STYLES.includes(style) ? style : 'cover', prev: ko ? '발걸음을 조금 늦추고' : 'I slow my steps a little' }; }
-module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, videoTitle, onlyOne, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };
+module.exports = { Lyrics, parse, at, before, pick, cleanTitle, cleanArtist, shortTitle, videoTitle, onlyOne, without, keyOf, drawable, sampleView, MAX_SONGS, NEAR_S };

@@ -124,7 +124,7 @@ function key(m) { const c = m && m.cover; return !m ? null : (ok(c) ? 'c' + c.se
 // lyrics: the cover filling the display, as before.
 const LOOKS = ['fill', 'side', 'cover', 'words'];
 /** The look drawn now: the one chosen, or 'fill' without lyrics. */
-function lookOf(state) { const l = (state.config || {}).clusterMusicLook, m = (state.aux || {}).music; return m && m.clusterLyrics && LOOKS.indexOf(l) > 0 ? l : 'fill'; }
+function lookOf(state) { const l = (state.config || {}).clusterMusicLook, m = (state.aux || {}).music; return m && m.clusterLyrics && LOOKS.indexOf(l) > 0 ? m.clusterLyrics.look || l : 'fill'; }
 /** What the lyrics show, for render-state.js. */
 function wordsKey(state) { const k = lookOf(state); if (k === 'fill') return null; const m = state.aux.music, l = m.clusterLyrics; return [k, l.prev, l.now, l.next, l.dots, !!m.paused]; }
 /** The picture under the lyrics. low: the readouts have a row at the bottom. */
@@ -139,7 +139,7 @@ function words(cv, m, look, list, w, h) {
     const under = side ? list.filter((r) => r.side === 1).length * 100 : low ? 110 : 0, top = (side ? 30 : low ? 40 : 60) * k, bottom = h - (under + (side ? 30 : low ? 16 : 60)) * k;
     const white = m.paused ? [150, 154, 162, 255] : [255, 255, 255, 255], grey = [178, 186, 198, 255], S = side ? [[44, 2], [38, 3], [32, 4], [28, 5]] : mid ? [[84, 1], [70, 1], [60, 2], [48, 3]] : [[68, 1], [58, 1], [50, 2], [42, 3]], sub = Math.round((side ? 24 : 36) * k), subRows = side ? 2 : 1;
     const wrap = (t, z, n) => MD.wrap(cv, t, z, tw, o, n), put = (rows, y, z, col) => rows.forEach((t, i) => cv.text(MD.fit(cv, t, z, tw, o), x, y + i * Math.round(z * 1.18), z, col, o));
-    let y0 = top; if (!side) { const z = Math.round(26 * k); cv.text(MD.fit(cv, [m.title, m.artist].filter(Boolean).join(' · '), z, tw, o), x, y0 + z, z, grey, o); y0 += 48 * k; }
+    let y0 = top; if (!side && !l.name) { const z = Math.round(26 * k); cv.text(MD.fit(cv, [m.title, m.artist].filter(Boolean).join(' · '), z, tw, o), x, y0 + z, z, grey, o); y0 += 48 * k; }
     const cy = (y0 + bottom) / 2; let half = 24 * k;
     if (l.now) { const p = S.find((q) => MD.wrap(cv, l.now, q[0] * k, tw, o, 99).length <= q[1]) || S[S.length - 1], z = p[0] * k, rows = wrap(l.now, z, p[1]), st = Math.round(z * 1.18); half = rows.length * st / 2; put(rows, cy - half + z * 0.95, z, white); }
     else if (l.dots !== null) { const r = 9 * k, c0 = mid ? x - 36 * k : x + r; for (let i = 0; i < 3; i++) cv.circle(c0 + i * 36 * k, cy, r, i < l.dots ? white : [110, 116, 126, 255]); }

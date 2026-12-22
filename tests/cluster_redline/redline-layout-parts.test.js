@@ -7,7 +7,7 @@ const RL=require(root+'/redline-hud'),D=require(root+'/display-config'),{setting
 const {Canvas}=require(root+'/kit/canvas'),{blitScaled}=require(root+'/component-canvas'),{SettingsPage}=require(root+'/settings-ui');
 const spec=require(root+'/kit/app-spec.json');
 const AUX=JSON.stringify({mode:'values',items:['boost','torque','outside','oil']});
-const stateOf=cfg=>({config:cfg,rpm:5200,gear:'M4',aux:{boost:1.2,outside:18,oil:95},mode:'SPORT'});
+const stateOf=cfg=>({config:cfg,now:1.75e12,rpm:5200,gear:'M4',aux:{boost:1.2,outside:18,oil:95},mode:'SPORT'});
 const layout={x:200,y:100,w:400,h:130};
 function compose(state,at){const cv=new Canvas(800,480);cv.clear([0,0,0,0]);RL.placed(state,at||layout).forEach(e=>blitScaled(cv,RL.partPainter(state,e.id,e.b,e.r).draw(state),e.r));return cv;}
 function litBox(cv,r){let n=0;for(let y=Math.max(0,r.y);y<Math.min(cv.h,r.y+r.h);y++)for(let x=Math.max(0,r.x);x<Math.min(cv.w,r.x+r.w);x++)if(cv.d[(y*cv.w+x)*4+3])n++;return n;}
