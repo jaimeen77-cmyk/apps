@@ -8,7 +8,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'navcap-')), data = fs.mkdtem
 const f = (id, g) => ({ notifier: { id, groups: [g] }, getter: { id: 1 } }), e = (id, g) => ({ id, groups: [g] });
 fs.writeFileSync(cat, JSON.stringify({ interfaces: {
     'de.bmw.infotainment.navigation.guidance.Guidance': { serviceId: 0xfb1a, version: { major: 7 }, instances: { 1: {} }, fields: { currentRoad: f(0x8001, 1), speedLimitWarningsEnabled: f(0x8002, 1), destinationAddress: f(0x8003, 1) } },
-    'de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding': { serviceId: 0xfb35, version: { major: 1 }, fields: { currentRoad: f(0x8001, 1), waypoints: f(0x8002, 1) }, events: { streamCommandChanged: e(0x8010, 2) } },
+    'de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding': { serviceId: 0xfb35, version: { major: 1 }, fields: { laneLevel: f(0x8001, 1), waypoints: f(0x8002, 1) }, events: { streamCommandChanged: e(0x8010, 2) } },
     'de.bmw.infotainment.sdi.aap.AndroidAutoProjectedManager': { serviceId: 0xfb73, version: { major: 1 }, fields: { projectedGuidanceActive: f(0x8001, 1), noNotifier: { getter: { id: 3 } } } },
     'de.bmw.infotainment.navigation.positioning.Positioning': { serviceId: 0xfb10, version: { major: 2 }, fields: { currentLocation: f(0x8001, 1) } },
     'de.bmw.infotainment.navigation.map.MapView': { serviceId: 0xfb20, version: { major: 1 }, fields: { zoom: f(0x8001, 1) } },
@@ -35,9 +35,9 @@ assert(c.write());
 const rows = fs.readFileSync(path.join(data, 'nav-capture.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 assert.strictEqual(rows[0].k, 'subscribed'); assert(rows[0].v.some((x) => /AndroidAutoProjectedManager/.test(x)), JSON.stringify(rows[0].v)); assert(rows[0].not.length >= 3);
 const said = rows.slice(1).map((r) => r.src + ' ' + r.k + ' ' + JSON.stringify(r.v));
-['log start "1.6.35"', 'app guidance "AndroidAuto"', 'car ProjectedModeGuiding.currentRoad "000a5465686572616e2d726f"', 'car TrafficSignDisplayControl.displaySpeedLimitAndNoPassingRestriction "0050"', 'app mark 200'].forEach((x) => assert(said.indexOf(x) >= 0, x + ' in ' + said.join(' | ')));
-assert.strictEqual(said.filter((x) => /currentRoad/.test(x)).length, 1, 'a value again is not written');
-assert(rows.find((r) => /currentRoad/.test(r.k)).text, 'the text found in it');
+['log start "1.6.35"', 'app guidance "AndroidAuto"', 'car ProjectedModeGuiding.laneLevel "000a5465686572616e2d726f"', 'car TrafficSignDisplayControl.displaySpeedLimitAndNoPassingRestriction "0050"', 'app mark 200'].forEach((x) => assert(said.indexOf(x) >= 0, x + ' in ' + said.join(' | ')));
+assert.strictEqual(said.filter((x) => /laneLevel/.test(x)).length, 1, 'a value again is not written');
+assert(rows.find((r) => /laneLevel/.test(r.k)).text, 'the text found in it');
 assert(rows.every((r) => typeof r.at === 'string' && typeof r.t === 'number'));
 // a member changing all the time: at most every 10 s once busy
 for (let i = 0; i < 40; i++) c.line('ev 0xfb73 0x8001 0' + (i % 2), 3000 + i * 100);
@@ -64,12 +64,23 @@ assert(!d.due(99999) && d.move(99999) === null, 'nothing more to move');
 assert.strictEqual(d.status().moved, 2);
 d.line('ev 0xfb1a 0x8001 0102', 5000);
 const dk = d.queue.map((r) => r.k + ' ' + JSON.stringify(r.v));
-['found 0xfb1a/128 true', 'instance "0xfb1a 1 -> 128"', 'instance "0xfb73 1 -> 128"', 'Guidance.currentRoad "0102"'].forEach((x) => assert(dk.indexOf(x) >= 0, x + ' in ' + dk.join(' | ')));
+['found 0xfb1a/128 true', 'instance "0xfb1a 1 -> 128"', 'instance "0xfb73 1 -> 128"', 'Guidance.currentRoad null'].forEach((x) => assert(dk.indexOf(x) >= 0, x + ' in ' + dk.join(' | ')));
 assert(d.queue.some((r) => r.k === 'subscribed again' && r.v.some((x) => /Guidance 0xfb1a\/128/.test(x))));
 assert(/capAnyChild = someip\(any, 'capture-any', 'alone'\)/.test(fs.readFileSync(path.join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8')));
 // 0.14.28 (app 1.6.61): the app's own lines, with their time; a broken one left out
 const g = new NavCapture(cat, path.join(root, 'none')); g.ask({ ver: '1.6.61', ev: [{ t: 990, k: 'guide', v: { by: 'none' } }, null, { v: 1 }, { t: -1e9, k: 'x'.repeat(99), v: 'y'.repeat(5000) }] }, data, 1000);
 assert.deepStrictEqual(g.queue.filter((r) => r.src === 'app').map((r) => [r.t, r.k.length, r.v]), [[990, 5, { by: 'none' }], [1000, 60, 'too long']]);
+// 0.14.29 (app 1.6.62): no road names or coordinates from the raw values: a member that carries the turn or the road only as
+// changed with its size, any other when Korean words or a pair of coordinates are in it
+const { placeIn } = require('../../native/redline-lead/nav-capture');
+{ const h = d.queue.find((r) => r.k === 'Guidance.currentRoad'); assert(h.v === null && h.bytes === 2 && h.hidden && h.text === undefined, JSON.stringify(h)); }
+const two = (w, x, y, n) => { const b = Buffer.alloc(5 + n * 2); b[w](x, 3); b[w](y, 3 + n); return b.toString('hex'); };
+assert(placeIn(two('writeDoubleBE', 126.978, 37.5665, 8)) && placeIn(two('writeDoubleLE', 37.5665, 126.978, 8)) && placeIn(two('writeInt32BE', 126978000, 37566500, 4)) && placeIn(two('writeFloatLE', 37.56, 126.97, 4)));
+assert(placeIn(two('writeInt32LE', Math.round(37.5665 * Math.pow(2, 31) / 180), Math.round(126.978 * Math.pow(2, 31) / 180), 4)));
+assert(placeIn(Buffer.from('\u0000\u0001테헤란로', 'utf8').toString('hex')) && placeIn(Buffer.from('테헤란로', 'utf16le').toString('hex')) && placeIn(Buffer.from('00' + Buffer.from('테헤란로', 'utf16le').swap16().toString('hex'), 'hex').toString('hex')));
+['', '00', '0050', '0102030405060708090a0b0c0d0e0f', two('writeDoubleBE', 60, 320, 8), 'ffffffffffffffffffffffffffffffff'].forEach((x) => assert(!placeIn(x), x));
+{ const c2 = new NavCapture(cat, path.join(root, 'none')); c2.start(); c2.line('ev 0x33f5 0x8001 0050', 1); c2.line('ev 0x33f5 0x8001 ' + two('writeDoubleBE', 37.5665, 126.978, 8), 2);
+    assert.deepStrictEqual(c2.queue.map((r) => [r.v, r.hidden || null]), [['0050', null], [null, 'a place in it']]); }
 // the QR page lists it; the helper and the app wire it
 const S = require('../../native/redline-lead/share');
 assert(S.FILES.indexOf('nav-capture.log') >= 0);
@@ -81,4 +92,11 @@ assert(comp.files.some((x) => x.path === 'nav-capture.js'));
 // the setting: off by default, kept as on
 if (process.argv[2]) { const { settings } = require(path.join(path.resolve(process.argv[2]), 'source/javascript/policy'));
     assert.strictEqual(settings({}).phoneCapture, 'off'); assert.strictEqual(settings({ phoneCapture: 'on' }).phoneCapture, 'on'); }
+// 0.14.29: a full part moves on to .1, the older ones to .2 ... .4; then the oldest goes; a link among them stops the writing
+{ const { PART, KEEP } = require('../../native/redline-lead/nav-capture'), r = fs.mkdtempSync(path.join(os.tmpdir(), 'nav-parts-')), at = (i) => path.join(r, 'nav-capture.log' + (i ? '.' + i : '')), w2 = new NavCapture(cat, r);
+    w2.start(); w2.dir = r; const roll = (tag) => { fs.writeFileSync(at(0), tag + 'x'.repeat(PART)); w2.queue = [{ t: 1, src: 'app', k: 'k', v: tag }]; assert.strictEqual(w2.write(), true, String(w2.error)); };
+    ['A', 'B', 'C', 'D', 'E', 'F'].forEach(roll); const first = (i) => fs.readFileSync(at(i), 'utf8')[0];
+    assert.strictEqual(KEEP, 4); assert.deepStrictEqual([1, 2, 3, 4].map(first), ['F', 'E', 'D', 'C']); assert(!fs.existsSync(at(5)) && fs.statSync(at(0)).size < 1000);
+    fs.unlinkSync(at(2)); roll('G'); assert.deepStrictEqual([1, 2, 3, 4].map(first), ['G', 'F', 'D', 'C'], 'a gap is filled, nothing lost');
+    fs.unlinkSync(at(1)); fs.symlinkSync('/etc/hosts', at(1)); fs.writeFileSync(at(0), 'x'.repeat(PART + 1)); w2.queue = [{ t: 1, src: 'app', k: 'k', v: 1 }]; assert.strictEqual(w2.write(), false); assert.strictEqual(w2.error, 'not a file'); }
 console.log('nav-capture: passed');

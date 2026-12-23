@@ -20,9 +20,11 @@
 // found), each move a line ('instance', '0xfb1a 1 -> 128') and each instance found one ('found 0xfb1a/128').
 // 0.14.28 (app 1.6.61, the user: drive with the car's own navigation, then without it, and collect a log): back, for the
 // car's speed cameras: anything named for cameras or the map's ADAS data first, the phone's last; the app's own lines too.
-// At most 4 MB: nav-capture.log up to 2 MB, then it becomes nav-capture.log.1.
+// 0.14.29 (app 1.6.62): no road names or coordinates from the raw values (PLACE, placeIn).
+// At most 10 MB (0.14.29; 4 MB before, a long drive lost its start): nav-capture.log up to 2 MB, then it becomes
+// nav-capture.log.1, the one before .2 ... up to .4.
 const fs = require('fs'), path = require('path'), P = require('./probe'), X = require('./explore');
-const NAME = 'nav-capture.log', PART = 2 * 1024 * 1024, ASK_MS = 5000, LONG = 2048, BUSY = 30, BUSY_MS = 10000, QUEUE = 2000;
+const NAME = 'nav-capture.log', PART = 2 * 1024 * 1024, KEEP = 4, ASK_MS = 5000, LONG = 2048, BUSY = 30, BUSY_MS = 10000, QUEUE = 2000;
 const MAX_IFACES = 48, MAX_SPECS = 240, ANY = 65535, MOVE_MS = 3000;
 // the interfaces, in the order they are taken (the phone projection first, the limits come at the end of the list)
 const GROUPS = [
@@ -35,6 +37,19 @@ const GROUPS = [
 const NOT_NAME = /position|location|\.map\.|mapview|maprender|\.tile|picture|image|video|audio|media|speech|voice|tts|contact|phonebook|message|sms|telephon|\.call/i;
 // (privacy) the car's position, the destination, addresses and contacts: not subscribed
 const PRIVATE = /location|position|wgs|coordinat|latitude|longitude|\bgps|destination|waypoint|address|contact|home|favorit|lastdest|phonenumber|vin$|shape|geometr|polyline/i;
+// 0.14.29 (app 1.6.62): a member that carries the turn, the road or the route may hold a road's name or the junction's
+// coordinates inside its bytes: only that it changed and its size are written (the app writes the turn's shape itself,
+// nav-cam-log.js). Any other value is left out the same way when a pair of coordinates in Korea or Korean words are found in it.
+const PLACE = /dart|intersection|maneuver|road(?!sign)|street|route|routing|view.?content|eventlist|summary|description|traffic(event|info|situation)|city|country|region/i;
+const LAT = [33, 39], LON = [124, 132], within = (v, r) => v >= r[0] && v <= r[1];
+function placeIn(h) {
+    const b = Buffer.from(h, 'hex'), n = b.length;
+    const pair = (read, size, k) => { for (let i = 0; i + size * 2 <= n; i++) { const x = read(i) / k, y = read(i + size) / k; if (within(x, LAT) && within(y, LON) || within(x, LON) && within(y, LAT)) return true; } return false; };
+    if (pair((i) => b.readDoubleBE(i), 8, 1) || pair((i) => b.readDoubleLE(i), 8, 1) || pair((i) => b.readFloatBE(i), 4, 1) || pair((i) => b.readFloatLE(i), 4, 1)) return true;
+    if ([1e6, 1e7, 3.6e6, Math.pow(2, 31) / 180].some((k) => pair((i) => b.readInt32BE(i), 4, k) || pair((i) => b.readInt32LE(i), 4, k))) return true;
+    if (/[\uac00-\ud7a3]{2}/.test(b.toString('utf8'))) return true;
+    return [0, 1].some((o) => { const c = Buffer.from(b.slice(o, o + ((n - o) & ~1))); if (/[\uac00-\ud7a3]{3}/.test(c.toString('utf16le'))) return true; c.swap16(); return /[\uac00-\ud7a3]{3}/.test(c.toString('utf16le')); });
+}
 const hex4 = (n) => '0x' + n.toString(16).padStart(4, '0');
 
 function groupOf(name) { for (const [g, re] of GROUPS) if (re.test(name)) return g; return null; }
@@ -149,6 +164,8 @@ class NavCapture {
         const busy = v.changes.length > BUSY;
         if (busy && now - v.loggedAt < BUSY_MS) { this.busy[k] = true; return; }
         v.logged = h; v.loggedAt = now;
+        const hidden = PLACE.test(s.field) || PLACE.test(s.iface.split('.').pop()) ? 'may name a place' : placeIn(h) ? 'a place in it' : null;
+        if (hidden) { this.add({ t: now, src: 'car', k, v: null, bytes: p[3].length / 2, hidden, busy: busy || undefined }); return; }
         const text = P.textOf(h);
         this.add({ t: now, src: 'car', k, v: h, bytes: h.length / 2, text: text || undefined, cut: p[3].length > LONG * 2 || undefined, busy: busy || undefined });
     }
@@ -161,7 +178,14 @@ class NavCapture {
         try {
             let st = null; try { st = fs.lstatSync(p); } catch (x) {}
             if (st && !st.isFile()) { this.error = 'not a file'; return false; }
-            if (st && st.size > PART) { const old = p + '.1'; let o = null; try { o = fs.lstatSync(old); } catch (x) {} if (o && !o.isFile()) { this.error = 'not a file'; return false; } fs.renameSync(p, old); }
+            if (st && st.size > PART) {
+                const names = [p]; for (let i = 1; i <= KEEP; i++) names.push(p + '.' + i);
+                const there = names.map((n) => { try { return fs.lstatSync(n); } catch (x) { return null; } });
+                if (there.some((o) => o && !o.isFile())) { this.error = 'not a file'; return false; }
+                // up to the first free number; with none the oldest goes
+                let free = there.indexOf(null); if (free < 0) free = KEEP;
+                for (let i = free; i > 0; i--) fs.renameSync(names[i - 1], names[i]);
+            }
             // a plain file, never through a link (root writes in the app's folder)
             const C = fs.constants, fd = fs.openSync(p, C.O_WRONLY | C.O_APPEND | C.O_CREAT | (C.O_NOFOLLOW || 0), 0o644);
             try { fs.writeSync(fd, q.map((e) => JSON.stringify(Object.assign({ at: new Date(e.t).toISOString() }, e)) + '\n').join('')); } finally { fs.closeSync(fd); }
@@ -173,4 +197,4 @@ class NavCapture {
             changed: Object.keys(this.values).length, busy: Object.keys(this.busy).length, moved: this.moves };
     }
 }
-module.exports = { NavCapture, pick, groupOf, NAME, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS, ANY, MOVE_MS };
+module.exports = { NavCapture, placeIn, PLACE, pick, groupOf, NAME, PART, KEEP, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS, ANY, MOVE_MS };

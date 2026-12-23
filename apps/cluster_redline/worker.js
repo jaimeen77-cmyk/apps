@@ -16,7 +16,7 @@ const {AuxInfo,SOURCES,auxOf}=require('./aux-info');
 const D=require('./display-config'),{navAllowed,auxConfig,rpmOutput,clockText,sportMode,carMeterFaces}=D;
 const {BatteryVoltage}=require('./battery-voltage');
 const {PROJECTED} = require('./projection-config');
-const {HudGuidance,INTERFACE:HUD_GUIDANCE,INSTANCE:HUD_INSTANCE,METHODS:HUD_METHODS}=require('./hud-guidance');
+const {HudGuidance,INTERFACE:HUD_GUIDANCE,INSTANCE:HUD_INSTANCE,METHODS:HUD_METHODS,CHANGED:HUD_CHANGED}=require('./hud-guidance');
 const {RouteEvents,INTERFACE:ROUTE_EVENTS,INSTANCE:ROUTE_INSTANCE,METHODS:ROUTE_METHODS}=require('./route-events');
 const {LaneGuidance,INTERFACE:LANE_INTERFACE,INSTANCE:LANE_INSTANCE,FIELD:LANE_FIELD}=require('./lane-guidance');
 const {DemandSignals}=require('./demand-signals');
@@ -74,6 +74,7 @@ function start(ctx) {
         navigationSeenAt[field]=mono();navigationReadState[field]=readState||'received';
         if(field!=='conclusiveDart' && lastNavigationValues[field]!==value){navigationRevision++;lastNavigationValues[field]=value;}
         if(field===guidance.FIELD)navigation.sample(value,mono());
+        if(field==='conclusiveDart')navCamLog.dart(value);   // (1.6.62) only while the navigation capture is on
         maneuvers.sample(field,value,mono());
         protectGuidance();
     }
@@ -138,6 +139,11 @@ function start(ctx) {
     const alertOver = (r) => !!r && !!controller.alertAvoid && D.overlaps(r, controller.alertAvoid);
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(hudClient); let pdcView = null;
     const navCamLog=new (require('./nav-cam-log').NavCamLog)(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),navCamReply=(types,reply,d,error)=>navCamLog.reply(types,reply,d,error);   // (1.6.61)
+    // (1.6.62) what the car draws on the HUD itself, as it says so: once for each proxy (demand-signals.js
+    // opens a new one behind the same sub), only when the navigation capture is on
+    let drawnProxy=null;const drawnWatch=()=>{const s=hudGuidance.sub;if(!s||s.available!==true||s.error||!s.proxy||drawnProxy===s.proxy||typeof signals.on!=='function')return;drawnProxy=s.proxy;
+        try{const cfg=signals.loadConfig(HUD_GUIDANCE);if(!(cfg.events&&cfg.events[HUD_CHANGED]||cfg.broadcasts&&cfg.broadcasts[HUD_CHANGED])){navCamLog.note('hud drawn','not offered');return;}
+            Promise.resolve(signals.on(s.proxy,HUD_CHANGED,v=>{if(!stopped)navCamLog.drawn(v);},log)).catch(e=>navCamLog.note('hud drawn','error: '+String(e&&e.message||e).slice(0,100)));}catch(e){navCamLog.note('hud drawn','error: '+String(e&&e.message||e).slice(0,100));}};
     const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(hudClient),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(hudClient),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(hudClient);let doorSub=null,doorState='not_installed',greetingNow=null;
     let musicPausedAt=null;const MUSIC_PAUSE_MS=2000;   /* (1.6.19) the cluster's pause sign */
     /* (1.6.27, the user: the cluster's Music a second late on a new song) while a new cover's pixels are on their way the
@@ -685,7 +691,7 @@ function start(ctx) {
             // who guides, the route events and the car's own HUD views, for nav-capture.log (nav-cam-log.js); read whatever is shown
             const capOn = live && config.appEnabled && config.phoneCapture === 'on' && !!ctx.dataDir;
             navCamLog.set(capOn); vehicleAlerts.onReply = capOn ? navCamReply : null;
-            if (capOn) { navCamLog.guide(commonManeuver, maneuvers.state); navCamLog.tick(at, hudGuidance.sub); }
+            if (capOn) { navCamLog.guide(commonManeuver, maneuvers.state); navCamLog.tick(at, hudGuidance.sub); navCamLog.turns(at, routeEvents.sub); drawnWatch(); }
             vehicleAlerts.tick(at, capOn || alertsOn && (config.hudCarAlerts === 'camera' || config.hudCarAlerts === 'all'));
             const signAlerts = alertsOn ? traffic.alerts(at, config.hudCarAlerts, trafficOk(TRAFFIC_FIELDS[2][1])) : null, routeAlerts = alertsOn ? vehicleAlerts.read(at, config.hudCarAlerts) : null;
             const carAlerts = signAlerts || routeAlerts ? { speeding: (signAlerts && signAlerts.speeding) || (routeAlerts && routeAlerts.speeding) || null,

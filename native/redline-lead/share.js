@@ -4,7 +4,8 @@
 // dir: its data folder}). A small page on PORT gives two files of that folder and nothing else:
 //   nav-probe.log    what the navigation sent (Received turns → Record to a file)
 //   road-alerts.log  the cut-in / pedestrian warnings recorded (QR log collection → Warning recording, Save a miss)
-// each with its older part (<name>.1) put first, and both together as redline-logs.tar.gz. One firewall rule of its own
+// each with its older parts (<name>.1, .2 ...; 0.14.29, the user: each its own download, listed on the page), and all
+// together as redline-logs.tar.gz. One firewall rule of its own
 // (tagged TAG) lets private addresses reach that port; both go when the app stops asking or leaves. Nothing can be sent
 // to the car. (0.4.0 served scene clips; 0.5.0-0.7.0 nav-probe.log only.)
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), child = require('child_process');
@@ -22,6 +23,8 @@ const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
 // (0.14.13, app 1.5.110) power.log: the power-off check, written by the helper (power-log.js)
 // (0.14.23, app 1.6.35) nav-capture.log: the navigation / phone projection / display services' values (nav-capture.js)
 const FILES = ['nav-probe.log', 'road-alerts.log', 'economy.log', 'ar.log', 'power.log', 'nav-capture.log'];
+/** A log's name with its part: 'ar.log.2' -> {name: 'ar.log', part: 2} (0: the newest); null for any other name. */
+function partOf(n) { const m = /^([a-z-]+\.log)(?:\.([1-9]\d?))?$/.exec(String(n)); return m && FILES.indexOf(m[1]) >= 0 ? { name: m[1], part: Number(m[2] || 0) } : null; }
 // (0.5.0's form, kept for the check: a file must be one of FILES in such a folder)
 const ALLOWED = /^\/var\/opt\/public\/oap\/oap_\d+\/data\/(nav-probe|road-alerts|economy|ar)\.log$/;
 function nft(args) { return new Promise((resolve, reject) => child.execFile('nft', args, { timeout: 3000 }, (e, out, err) => (e ? reject(new Error(String(err || e.message).trim())) : resolve(String(out))))); }
@@ -104,13 +107,21 @@ class Share {
             ruleOff().then(() => { this.rule = null; }, () => { this.rule = null; });
         }
     }
-    // a log with its older part first; null when neither is there
+    // (0.14.29) every part of the logs there now: {'ar.log': [{file, part, size}]}, the newest first
+    parts() {
+        const out = {}; FILES.forEach((n) => { out[n] = []; });
+        let all = []; try { if (this.dir) all = fs.readdirSync(this.dir); } catch (e) {}
+        all.forEach((f) => { const p = partOf(f), size = p ? sizePlain(path.join(this.dir, f)) : null; if (size !== null) out[p.name].push({ file: f, part: p.part, size }); });
+        FILES.forEach((n) => out[n].sort((a, b) => a.part - b.part));
+        return out;
+    }
+    // a log with its older parts first (the problem report's); null when none is there
     read(name) {
         if (!this.dir || FILES.indexOf(name) < 0) return null;
-        const parts = [name + '.1', name].map((n) => readPlain(path.join(this.dir, n))).filter(Boolean);
+        const parts = this.parts()[name].reverse().map((p) => readPlain(path.join(this.dir, p.file))).filter(Boolean);
         return parts.length ? Buffer.concat(parts) : null;
     }
-    sizes() { const out = {}; FILES.forEach((n) => { let k = null; [n + '.1', n].forEach((p) => { const z = this.dir ? sizePlain(path.join(this.dir, p)) : null; if (z !== null) k = (k || 0) + z; }); out[n] = k; }); return out; }
+    sizes() { const out = {}, all = this.parts(); FILES.forEach((n) => { out[n] = all[n].length ? all[n].reduce((k, p) => k + p.size, 0) : null; }); return out; }
     // (0.13.0) the phone's My GIFs: the page, the list, a GIF, upload and delete (uploads only while the app asks)
     serveGif(q, r, u) {
         const n = (/[?&]n=([^&]*)/.exec(String(q.url || '')) || [])[1] || '';
@@ -146,8 +157,8 @@ class Share {
         // (0.13.0) the logs only while QR log collection is on (the server may be open for the GIFs alone)
         if (!this.logs && u !== '') { r.writeHead(404); return r.end(); }
         if (!this.logs) { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title><style>' + GIFS.STYLE + '</style>' + GIFS.tabs('logs') + '<h2>Cluster Redline · QR 로그 수집</h2><p class="no">QR 로그 수집이 꺼져 있습니다. 차에서 <b>기본설정 → QR 로그 수집 → QR 켜짐</b>으로 켜면 여기서 받을 수 있습니다.</p>'); }
-        if (FILES.indexOf(u) >= 0) {
-            const b = this.read(u); if (!b) { r.writeHead(404); return r.end(); }
+        if (partOf(u)) {
+            const b = this.dir ? readPlain(path.join(this.dir, u)) : null; if (!b) { r.writeHead(404); return r.end(); }
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + u + '"', 'Content-Length': b.length });
             return r.end(b);
         }
@@ -167,17 +178,18 @@ class Share {
             return r.end(b);
         }
         if (u === 'redline-logs.tar.gz') {
-            const entries = FILES.map((n) => ({ name: n, data: this.read(n) })).filter((e) => e.data);
+            const all = this.parts(), entries = [];
+            FILES.forEach((n) => all[n].forEach((p) => { const data = readPlain(path.join(this.dir, p.file)); if (data) entries.push({ name: p.file, data }); }));
             try { const sv = this.services.read(); if (sv) entries.push({ name: 'services.txt', data: sv }); } catch (e) {}
             try { const pt = this.probeText && this.probeText(); if (pt) entries.push({ name: 'probe.txt', data: Buffer.from(pt) }); } catch (e) {}
             if (!entries.length) { r.writeHead(404); return r.end(); }
-            const gz = zlib.gzipSync(tar(entries));
+            const gz = zlib.gzipSync(tar(entries), { level: 1 });   // (0.14.29) up to 10 MB of nav-capture.log: the quick way
             r.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': 'attachment; filename="redline-logs.tar.gz"', 'Content-Length': gz.length });
             return r.end(gz);
         }
         if (u !== '') { r.writeHead(404); return r.end(); }
-        const s = this.sizes(), kb = (n) => Math.max(1, Math.round(n / 1024)) + ' KB';
-        const row = (n, label) => '<p>' + label + '<br>' + (s[n] === null ? '<span class="no">아직 없음</span>' : '<a href="/' + n + '">' + n + ' 받기</a> · ' + kb(s[n])) + '</p>';
+        const s = this.parts(), kb = (n) => Math.max(1, Math.round(n / 1024)) + ' KB';
+        const row = (n, label) => '<p>' + label + '<br>' + (!s[n].length ? '<span class="no">아직 없음</span>' : s[n].map((p) => '<a href="/' + p.file + '">' + p.file + ' 받기</a> · ' + kb(p.size)).join('<br>') + (s[n].length > 1 ? '<br><span class="no">번호가 클수록 오래된 기록입니다. 모두 받아 주세요.</span>' : '')) + '</p>';
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
             '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
@@ -191,4 +203,4 @@ class Share {
             logs: this.logs, setup: this.setup, report: this.report, gif: g ? { on: true, count: g.length, bytes: g.reduce((a, f) => a + f.bytes, 0), names: g.slice(0, 8).map((f) => f.name) } : { on: false } }; }
     stop() { this.sync(false); }
 }
-module.exports = { Share, PORT, ALLOWED, DIR_OK, FILES, addresses, tar, folderOf, readPlain };
+module.exports = { Share, PORT, ALLOWED, DIR_OK, FILES, partOf, addresses, tar, folderOf, readPlain };

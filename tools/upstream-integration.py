@@ -313,6 +313,9 @@ def optional_hud_source(text):
             } else {
                 m.proxies[hudName].attributes = {registeredViews: "r"};
                 m.proxies[hudName].methods = methods;
+                const changed = definition.events && definition.events.viewContentChanged, eid = changed && changed.eventId;
+                if (Number.isInteger(eid) && eid >= 0x8000 && eid <= 0xffff) m.proxies[hudName].broadcasts = ["viewContentChanged"];
+                else delete m.proxies[hudName].broadcasts;
             }
         }
 """
