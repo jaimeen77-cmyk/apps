@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.64: new 8-bit people, cyclists and motorbikes
+
+In the 8-bit lane picture pedestrians, cyclists and motorbikes looked much alike. Each now has its own figure, with a smaller one further away.
+
 ## 1.6.63: three looks for the lane lines, the opposite carriageway hidden
 
 - The lane lines have two new looks, **Basic+** and **8-bit**: the road bends in a curve, a frame goes round the car ahead, the road up to it is coloured when it is close, and arrows show with the turn signal. After the update the look stays **Basic**, as before.

@@ -12,7 +12,6 @@ const DARK_GLASS = [20, 40, 66], GLASS_HI = [120, 170, 210], TYRE = [70, 74, 84]
 // the 5 x 7 dot letters the numbers need (a row a byte), and "km/h" in small dots
 const FONT = { 0: '0e11131519110e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1f02040201110e', 4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', '-': '0000001f000000', '+': '0004041f040400', ' ': '00000000000000', m: '00001a15151515' };
 const KMH = ['x.x.xx.x...x.x..', 'x.x.x.x.x..x.x..', 'xx..x.x.x.x..xx.', 'x.x.x.x.x.x..x.x', 'x.x.x.x.x.x..x.x'];
-const TWO_WHEELS = [1, 2];
 class Dots {
     constructor(w) { this.w = w; this.d = new Uint8Array(w * GH * 4); }
     dot(x, y, c) { if (x < 0 || y < 0 || x >= this.w || y >= GH) return; const i = (y * this.w + x) * 4; this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = 255; }
@@ -42,14 +41,22 @@ function vehicle(g, x, yb, w, truck, body, brake, blink) {
     if (w > 12) box(x0 + q(0.38), ly, x1 - q(0.38), ly + lh, [210, 216, 226]);
     wheels(); return top;
 }
-/** A person, or someone on two wheels (a motorbike has a rear lamp). Returns its top. */
+// (1.6.64, the user) people and two-wheelers from behind, a letter a dot (B: the body's colour), near and far
+const FIGURE = {
+    0: [['..HHH..', '..SSS..', '..SSS..', '.BBBBB.', 'BBBBBBB', 'B.BBB.B', 'B.BBB.B', 'S.BBB.S', '..PPP..', '..P.P..', '..P.P..', '..P.P..', '.KK.KK.'],
+        ['..H..', '..S..', '.BBB.', 'BBBBB', 'S.B.S', '.PPP.', '.P.P.', '.P.P.', '.K.K.']],
+    1: [['..HHH..', '..SSS..', '.BBBBB.', 'BBBBBBB', 'S.BBB.S', 'MMMMMMM', '..BBB..', '.PPKPP.', '.P.K.P.', '.K.K.K.', '...K...', '...K...'],
+        ['..H..', '..S..', '.BBB.', 'MBBBM', '.PPP.', '.PKP.', '..K..', '..K..']],
+    2: [['...WWW...', '...WWW...', '...WWW...', '.BBBBBBB.', 'BBBBBBBBB', 'MM.BBB.MM', 'M..BBB..M', '..DDDDD..', '.PDRRRDP.', '.PDDDDDP.', '...KKK...', '...KKK...', '...KKK...'],
+        ['..W..', '.WWW.', 'BBBBB', 'MBBBM', '.DDD.', '.RRR.', '..K..', '..K..']],
+};
+const FIGURE_COLOR = { H: [70, 50, 40], S: [236, 200, 170], P: [70, 96, 170], K: [150, 156, 170], M: [205, 212, 224], W: WHITE, D: [110, 116, 132], R: RED };   // hair, skin, trousers, tyres / shoes, metal, helmet, the bike's rear, its lamp
+const NEAR_H = 9.5;
+/** A person (0), a cyclist (1) or a motorbike (2), its bottom at yb, about h high. Returns its top and width. */
 function person(g, x, yb, h, type, body) {
-    h = Math.max(6, Math.round(h)); const top = yb - h, r = h >= 10 ? 1 : 0, cx = Math.round(x), head = Math.max(1, Math.round(h * 0.2)), two = TWO_WHEELS.indexOf(type) >= 0;
-    g.box(cx - r, top, cx + r, top + head, [236, 200, 170]);
-    g.box(cx - r - 1, top + head + 1, cx + r + 1, yb - Math.round(h * 0.4), body);
-    if (two) { g.box(cx - r, yb - Math.round(h * 0.4) + 1, cx + r, yb, TYRE); if (type === 2) g.box(cx - r, yb - Math.round(h * 0.4) + 1, cx + r, yb - Math.round(h * 0.4) + 1, RED); }
-    else { g.box(cx - r - 1, yb - Math.round(h * 0.4) + 1, cx - 1, yb, body); g.box(cx + 1, yb - Math.round(h * 0.4) + 1, cx + r + 1, yb, body); }
-    return top;
+    const m = (FIGURE[type] || FIGURE[0])[h >= NEAR_H ? 0 : 1], w = m[0].length, x0 = Math.round(x - w / 2), top = yb - m.length + 1;
+    m.forEach((l, j) => { for (let i = 0; i < w; i++) if (l[i] !== '.') g.dot(x0 + i, top + j, l[i] === 'B' ? body : FIGURE_COLOR[l[i]]); });
+    return { top, w };
 }
 /** The picture in dots. */
 function paint(v) {
@@ -69,8 +76,9 @@ function paint(v) {
             if (l.type === 'double' && t > 0.3) { g.box(x - 1, y, x - 2 + w, y, c); g.box(x + w, y, x + 2 * w - 1, y, c); } else g.box(x, y, x + w - 1, y, c); });
     }
     // a road user at its distance and side (lanes from ours, + right)
-    const put = (gap, side, type, body, brake) => { const t = K / (Math.max(gap, MIN_GAP) + K), y = Math.round(HZ + (YB - HZ) * t), x = CX + side * 2 * LN * t + B(t), slim = type <= 2, w = (type === 4 ? 28 : slim ? 10 : 23) * t;
-        return { x, y, w: slim ? Math.max(5, w) : w, top: slim ? person(g, x, y, (type === 0 ? 22 : 20) * t, type, body) : vehicle(g, x, y, w, type === 4, body, brake) }; };
+    const put = (gap, side, type, body, brake) => { const t = K / (Math.max(gap, MIN_GAP) + K), y = Math.round(HZ + (YB - HZ) * t), x = CX + side * 2 * LN * t + B(t), slim = type <= 2, w = (type === 4 ? 28 : 23) * t;
+        if (slim) { const p = person(g, x, y, (type === 0 ? 22 : 20) * t, type, body); return { x, y, w: p.w, top: p.top }; }
+        return { x, y, w, top: vehicle(g, x, y, w, type === 4, body, brake) }; };
     if (wide) (v.others || []).filter((o) => o && typeof o.x === 'number' && typeof o.y === 'number').sort((a, b) => b.x - a.x).forEach((o) => put(o.x, o.y > 0 ? -1 : 1, o.type, GREY));
     const corners = (p, c, two) => { const a = Math.round(p.x - p.w / 2) - 2, e = Math.round(p.x + p.w / 2) + 1, b = Math.max(0, p.top - 2), f = p.y + 1, n = 3;
         for (let th = 0; th < (two ? 2 : 1); th++) [[a - th, 1], [e + th, -1]].forEach(([x, dx]) => [[Math.max(0, b - th), 1], [f + th, -1]].forEach(([y, dy]) => { g.box(x, y, x + dx * n, y, c); g.box(x, y, x, y + dy * (n - 1), c); })); };
