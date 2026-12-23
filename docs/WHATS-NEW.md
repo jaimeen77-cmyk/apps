@@ -4,7 +4,7 @@
 
 ## 1.6.57: fewer cameras facing the other way, nothing over the greeting
 
-More speed cameras that check the opposite lanes are left out: the way a camera faces is now known for 78 % of the list, 71 % before.
+More speed cameras that check the opposite lanes are left out: the way a camera faces is now known for 80 % of the list, 71 % before.
 
 Driving off while the greeting was up put the lane picture over its words. The lanes, weather, music and the other pictures now come back when the greeting is over. Warnings and speed cameras still show as soon as you drive off.
 

@@ -45,7 +45,7 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  assert([...t.flags].filter((f,i)=>f&SC.F.START&&!t.len[i]).length<=110,'the lengths written in metres are back');
  const sc=new SC.SpeedCams(mk([[lat0+dl(250),lon0,60,SC.F.SIGNAL]]));let v=null;for(let s=0;s<4;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);v=sc.tick(s*1000,54);}assert.strictEqual(v.camera.signal,true);}
 {// (1.6.55, the user) the way a camera faces: the other way's left out; likely ones and, when quiet, unknown ones only while speeding
- const n=t.n,c=[0,0,0];t.way.forEach(w=>{assert(w<=240);c[!w?0:w<=120?1:2]++;});assert(c[1]>11000&&c[2]>12000&&c[0]<7200,'the ways: '+c);
+ const n=t.n,c=[0,0,0];t.way.forEach(w=>{assert(w<=240);c[!w?0:w<=120?1:2]++;});assert(c[1]>13000&&c[2]>11000&&c[0]<6500,'the ways: '+c);
  const row=(w,limit,f)=>{const b=Buffer.alloc(13);b.writeInt32LE(Math.round((lat0+dl(400))*1e6),0);b.writeInt32LE(Math.round(lon0*1e6),4);b[8]=limit||60;b[9]=f||0;b.writeUInt16LE(f?500:0,10);b[12]=w;return {b64:b.toString('base64'),record:13,date:'test'};};
  const go=(w,speed,o)=>{o=o||{};const sc=new SC.SpeedCams(row(w,o.limit,o.f));sc.quiet=!!o.quiet;const out=[];for(let s=0;s<34;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);const v=sc.tick(s*1000,typeof speed==='function'?speed(s):speed);out.push(!!v);}return out;},some=(...a)=>go(...a).some(Boolean);
  const N=1,SO=1+60,E=1+30,L=120;   // the car goes north: cameras for cars going north, south, east

@@ -2,6 +2,8 @@
 """(1.6.55) Which way each camera of the public list faces. The list has no angle, but:
  - its place text often says it: "부광초교정문 앞(신중동행정복지센터→계남공원)" checks the cars going from the one to the other.
    The two names are looked up on the map: both found and in line = 'both', one of them = 'A' or 'B';
+   (1.6.57) a name the map writes a little differently is taken from the nearest one like it within 5 km, and a town from
+   further away than 60 km ('A~' / 'B~' alone; 'X': only one of two found exactly, and the other does not line up with it);
  - the road's shape: Korea drives on the right, so a camera at the right of a road's middle, or beside a one way carriageway,
    faces that side's cars. How often each case is right is learned from the 'both' cameras (each case 88-95 % at best);
  - (1.6.57) a signal camera stands past its junction: 8-25 m from one, about 85 % (from the traffic lights about 88 %);
@@ -89,20 +91,51 @@ for i,p,w,r in cams:
     for v in alts(n):
         c=[((lo-p[1])*88300,(la-p[0])*110540) for la,lo,k in G.get(v,()) if not k.startswith(('cam','div'))];c=[q for q in c if math.hypot(*q)<300]
         if c:across[str(i)]=min(c,key=lambda q:math.hypot(*q));break
+near=C.defaultdict(list)   # the names by 1 km cells
+for n,l in G.items():
+    if len(n)>=3:
+        for la,lo,k in l:
+            if not k.startswith('div'):near[(int(la*110.54),int(lo*88.3))].append((n,la,lo,k))
+def pairs(s):return {s[j:j+2] for j in range(len(s)-1)}
+def like(name,p,me):
+    n=norm(name)
+    if len(n)<3:return None
+    best=None;y,x=int(p[0]*110.54),int(p[1]*88.3);q=pairs(n)
+    for u in range(y-5,y+6):
+        for v in range(x-5,x+6):
+            for m,la,lo,k in near.get((u,v),()):
+                if k=='cam%d'%me:continue
+                if n in m or m in n and len(m)>=max(3,.6*len(n)):t=min(len(n),len(m))/max(len(n),len(m))*.5+.5
+                else:
+                    if abs(len(m)-len(n))>3 or m[0]!=n[0]:continue
+                    o=pairs(m);t=2*len(q&o)/(len(q)+len(o))
+                if t<.66:continue
+                e,o=(lo-p[1])*88300,(la-p[0])*110540;d=math.hypot(e,o)
+                if d>=90 and (best is None or t-d/9000>best[0]):best=(t-d/9000,math.degrees(math.atan2(e,o))%360)
+    return best and best[1]
+def town(name,p):
+    c=[(math.hypot((lo-p[1])*88300,(la-p[0])*110540),math.degrees(math.atan2((lo-p[1])*88300,(la-p[0])*110540))%360) for la,lo,k in G.get(norm(name),()) if k.startswith('div')]
+    c=[q for q in c if q[0]>800];return min(c)[1] if c else None
+def look(name,p,me):   # the way to it and '' (exactly that name) or '~'
+    t=find(name,p,me)
+    if t:return t[0],''
+    t=like(name,p,me)
+    if t is None:t=town(name,p)
+    return None if t is None else (t,'~')
 res={}
 def cd(a,b):return abs((a-b+180)%360-180)
 for i,p,w,r in cams:
     m=re.search(r'([^()→>]+?)'+AR+r'([^()→>]+)',w);a=b=None
-    if m:a=find(m.group(1),p,i);b=find(m.group(2),p,i)
+    if m:a=look(m.group(1),p,i);b=look(m.group(2),p,i)
     else:
         m=re.search(r'([가-힣A-Za-z0-9]+)\s*(?:방면|방향)',w)
-        if m:b=find(m.group(1),p,i)
-    fa=(a[0]+180)%360 if a else None;fb=b[0] if b else None
+        if m:b=look(m.group(1),p,i)
+    fa=((a[0]+180)%360,a[1]) if a else None
     if a and b:
-        d=cd(fa,fb)
-        if d<=80:q=[math.radians(fa),math.radians(fb)];res[i]=(math.degrees(math.atan2(sum(map(math.sin,q)),sum(map(math.cos,q))))%360,'both')
-    elif b:res[i]=(fb,'B')
-    elif a:res[i]=(fa,'A')
+        if cd(fa[0],b[0])<=80:q=[math.radians(fa[0]),math.radians(b[0])];res[i]=(math.degrees(math.atan2(sum(map(math.sin,q)),sum(map(math.cos,q))))%360,'both')
+        elif fa[1]!=b[1]:res[i]=((fa if not fa[1] else b)[0],'X')
+    elif b:res[i]=(b[0],'B'+b[1])
+    elif a:res[i]=(fa[0],'A'+fa[1])
 D={str(k):v for k,v in res.items()}   # from the words
 
 # --- the roads within 40 m of each camera: bearing, distance, side, one way, class, name
@@ -184,7 +217,9 @@ def learn(sel):
     return {i:1/(1+math.exp(-max(-3.5,min(3.5,X[i]@w)))) for i in G}   # how likely h is the way, .97 at most
 T=learn(lambda i:True)
 lo=lambda p:math.log(p/(1-p))
-TX={'both':.97,'A':.88,'B':.88}
+TX={'both':.97,'A':.88,'B':.88,'A~':.82,'B~':.82,'X':.7}
+for k in TX:   # how often the words agree with the road's side
+    v=[cd(D[i][0],G[i][1])<90 for i in D if D[i][1]==k and i in G and min(cd(D[i][0],G[i][0]),180-cd(D[i][0],G[i][0]))<45];print('words',k,len(v),'agree with the side %.1f %%'%(100*sum(v)/max(1,len(v))))
 def final(i,T,text=True):
     g=G.get(i);t=D.get(i) if text else None
     if not g:return (t[0],.9 if t[1]=='both' else .7) if t else None
