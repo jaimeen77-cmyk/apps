@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.60: the same name in every greeting
+
+The greeting used the family name alone at some starts and the whole name at others. It now always uses the fuller name in the car's driver profile. If the profile holds only a family name, that is what shows.
+
 ## 1.6.59: the trip summary's distance and speeds
 
 With the vehicle alerts hidden and the lead-car headway off, the goodbye's trip summary showed 0 for the distance, the average and the top speed. Fixed. If the car does not send its speed, they show `-`.

@@ -57,9 +57,9 @@ const settle=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
  // the driver profiles say hello: cached name at once, a new name once read, plainly when none
  const said=[];const values={driverProfiles:'on',hudDesign:'own'},L=[];
  const settings={get:k=>values[k],set:(k,v)=>{values[k]=v;L.forEach(f=>f(k,v));},onChange:f=>L.push(f)};
- const files={'/p':JSON.stringify({profiles:{A:{hudDesign:'own'}},order:['A'],names:{A:'홍길동'}})},fs={readFileSync:f=>{if(!(f in files))throw new Error('x');return files[f];},writeFileSync:(f,d)=>{files[f]=d;}};
+ const files={'/p':JSON.stringify({profiles:{A:{hudDesign:'own'}},order:['A'],names:{A:'홍길동'},whole:{A:true}})},fs={readFileSync:f=>{if(!(f in files))throw new Error('x');return files[f];},writeFileSync:(f,d)=>{files[f]=d;}};
  let feed=null;const nameFor={B:'김철수'};
- const signals={hasNative:()=>true,watch:(i,inst,h)=>{if(i===IFACE)feed=h.currentUserAccountReference;if(i===ACCOUNT&&nameFor[inst])setTimeout(()=>h.name(nameFor[inst]),0);return Promise.resolve({available:true,shutdown(){}});}};
+ const signals={hasNative:()=>true,watch:(i,inst,h)=>{if(i===IFACE)feed=h.currentUserAccountReference;if(i===ACCOUNT&&nameFor[inst])setTimeout(()=>{h.name(nameFor[inst]);h.firstName(nameFor[inst]);},0);return Promise.resolve({available:true,shutdown(){}});}};
  const p=new DriverProfiles({settings,signals,fs,file:'/p',keys:()=>['hudDesign'],greet:(n,change)=>said.push(change?'change:'+n:n)});await settle();
  feed('A');assert.deepStrictEqual(said,['홍길동'],'known driver: greeted at once by name');
  feed('A');assert.strictEqual(said.length,1,'the same driver: once');
