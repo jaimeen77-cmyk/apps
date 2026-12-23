@@ -2,6 +2,20 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.61 (navigation log for the car's speed cameras), lead helper 0.14.28
+
+- The user: collect a log driving with the car's own navigation, then with it off. Another driver's HUD (iDrive 6) shows a speed camera beside CarPlay's turns; does this car give its cameras to apps without a route?
+- QR log collection has **Navigation log (cameras)** again (1.6.35-1.6.36's capture, taken out in 1.6.37). It is off by default, only reads, and writes nav-capture.log (4 MB at most). New in it:
+  - who guides: the car's own navigation, the phone, or nobody;
+  - the route event list's answer and each camera, school zone and speed limit event as sent, asked even with the vehicle alerts off;
+  - the event of each view the car draws itself on the HUD and the cluster;
+  - the public list's camera ahead (its distance and limit), so a drive past a camera the car said nothing about shows too. With the source set to the navigation only it is noted, not shown.
+  - The helper subscribes the services named for cameras and the map's ADAS data first, the phone's last.
+- No position, road name, destination or contact is written.
+- 기본설정 → QR 로그 수집 → **길안내 로그 (단속 카메라)**를 켜고, 순정 내비로 안내받으며 한 번, 안내를 끄고 한 번 단속 카메라 앞을 지나간 뒤 nav-capture.log를 받습니다.
+- Not tried in a car yet.
+- Tests: `nav-cam-log`, `nav-capture`.
+
 ## HUD Redline 1.6.60 (the greeting's name is always the whole one)
 
 - The user: greeted now by the family name alone, now by the whole name.

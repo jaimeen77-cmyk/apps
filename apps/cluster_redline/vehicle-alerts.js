@@ -64,7 +64,7 @@ function decode(reply){
 }
 class VehicleAlerts{
  constructor(clock,call){this.clock=clock;this.call=call;this.sub=null;this.closed=false;this.pending=false;this.lastPoll=-Infinity;this.epoch=0;
-  this.types=null;this.trying=null;this.state='off';this.last=null;this.at=null;this.queries=0;this.replies=0;this.error=null;this.kinds={};}
+  this.onReply=null;   /* (1.6.61) the navigation capture (nav-cam-log.js) */ this.types=null;this.trying=null;this.state='off';this.last=null;this.at=null;this.queries=0;this.replies=0;this.error=null;this.kinds={};}
  attach(sub){if(this.sub!==sub){this.epoch++;this.last=null;this.at=null;}this.sub=sub;}
  stop(){this.closed=true;this.epoch++;this.sub=null;this.last=null;this.at=null;this.state='stopped';}
  // The type list to ask next: the accepted one, else the full set, else each kind alone in turn.
@@ -90,10 +90,10 @@ class VehicleAlerts{
   const epoch=this.epoch,types=this.next();
   Promise.resolve().then(()=>this.call(sub.proxy,'queryContent',params(types),1000)).then(reply=>{
    if(this.closed||epoch!==this.epoch)return;
-   const d=decode(reply);this.result(types,d.ok);
+   const d=decode(reply);this.result(types,d.ok);if(this.onReply)try{this.onReply(types,reply,d,null);}catch(e){}
    if(d.ok){this.replies++;this.last=d;this.at=this.clock();this.kinds=d.kinds;this.error=null;this.state='ready';}
    else{this.error=d.error;if(this.types)this.state='read_failed';}
-  },e=>{if(this.closed||epoch!==this.epoch)return;this.result(types,false);this.error=String(e&&e.message||e).slice(0,120);if(this.types)this.state='read_failed';})
+  },e=>{if(this.closed||epoch!==this.epoch)return;this.result(types,false);this.error=String(e&&e.message||e).slice(0,120);if(this.onReply)try{this.onReply(types,null,null,this.error);}catch(x){}if(this.types)this.state='read_failed';})
   .then(()=>{this.pending=false;});
  }
  /** What the HUD shows now for a mode ('speed' | 'school' | 'camera' | 'all'): { speeding, school, camera } or null. */
