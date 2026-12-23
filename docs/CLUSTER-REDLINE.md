@@ -206,7 +206,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 - The taller picture is made only for the goodbye and dropped as soon as it ends; on the way only four numbers are counted.
 
 - The greetings need **settings per driver on**.
-- While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and the warnings come back at once; the lanes, weather, music and the other pictures come back when the greeting is over (1.6.57).
+- While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and they come back.
 - An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.

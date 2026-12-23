@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.57 (more cameras facing the other way left out; nothing over the greeting while driving off)
+## HUD Redline 1.6.57 (more cameras facing the other way left out)
 
 - **The way a camera faces is known for 80 % of the list** (71 % before; `tools/speed-cams/directions.py`), and what is held certain is right more often: on places left out of the learning, with their direction words not read, 96 % (92 % before). New clues:
   - names in the place words that the map writes a little differently are found (both ends of `A→B` for about 3,500 more cameras);
@@ -10,9 +10,6 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - "across from" a building puts it on the far side;
   - the list's up / down column, where the province and the kind of road make it plain.
 - "Likely" now begins at 80 % (85 % before). As before, a likely one still shows when you are over the limit.
-
-- Fixed (the user): the lane picture came over the greeting. From 10 km/h every hidden display came back while the greeting's words were still up, just as the camera finds the lanes. The lanes, weather, music and the other pictures now wait until the greeting is over.
-- The warnings (vehicle alerts with speed cameras, danger alerts, doors, parking radar, blind spot) still come back at 10 km/h, and the lane picture does for a cut-in, a pedestrian or a cyclist.
 
 ## HUD Redline 1.6.56 (more section cameras; the average ends when you leave the road)
 
