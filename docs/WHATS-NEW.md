@@ -2,6 +2,13 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.63: three looks for the lane lines, the opposite carriageway hidden
+
+- The lane lines have two new looks, **Basic+** and **8-bit**: the road bends in a curve, a frame goes round the car ahead, the road up to it is coloured when it is close, and arrows show with the turn signal. After the update the look stays **Basic**, as before.
+- A side lane recognised as the opposite carriageway (a yellow line, oncoming cars) is not drawn, so an oncoming car no longer looks like one driving beside you. In all three looks.
+- The Lane lines screen is simpler: four picture cards. What is changed rarely is in **More settings**.
+- **Lead-car headway** has its own row in HUD lamps, right under Lane lines.
+
 ## 1.6.62: the shape of the turn ahead in the navigation log
 
 - The navigation log also has the next turn's kind, the junction's shape, the turn's angle, a roundabout's exit angle and which kind of picture the car's own HUD draws. Nothing on the HUD changes.

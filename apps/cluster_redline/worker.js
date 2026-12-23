@@ -118,7 +118,7 @@ function start(ctx) {
     // the HUD headway badge (lead-vehicle.js): made once the manifest's instances can be read, below
     let lead=null,position=null;const headwayOverlay=new HeadwayOverlay(hudClient),launchOverlay=new (require('./launch-overlay').LaunchOverlay)(hudClient),launchTimer=new (require('./launch-timer').LaunchTimer)(config.launchBest);let launchSpeedAt=null,launchBestCfg=config.launchBest;
     // the HUD lane lines (lane-lines.js, 1.3.77): from the root helper, only while on
-    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(hudClient),guideFace=new (require('./guide-face').GuideFace)(),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,guideSeen={light:null,lead:null,going:false},depLogged=null;
+    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(hudClient),laneBend=new (require('./lane-bend').LaneBend)(),laneOpposite=new (require('./lane-opposite').LaneOpposite)(),guideFace=new (require('./guide-face').GuideFace)(),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,guideSeen={light:null,lead:null,going:false},depLogged=null;
     // (1.3.95) the nav-probe.log for a phone, through the root helper's page (its own connection, not the car ahead's)
     // (1.6.6) engine warm-up: its state (warm-hud.js WarmUp: the oil under the warm temperature), its badge
     const WARM=require('./warm-hud'),warmUp=new WARM.WarmUp(),warmOverlay=new WARM.WarmOverlay(hudClient);let warmNow=null;
@@ -466,6 +466,8 @@ function start(ctx) {
             });
             const voltageWanted=live&&(neededAux.has('batteryVoltage')||collectionKey.brief);
             const engineOn=controller.policy.rpm>0&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,auxNow=auxInfo.read(at);
+            // the steering wheel (degrees, + left; null not known): the app's own read, or the helper's root one (AR layout, lane picture's bend)
+            const wheelNow=()=>{const ok=shareHelper.state==='connected',ha=ok&&shareHelper.last&&shareHelper.last.ar,hw=ok&&shareHelper.wheel||ha&&ha.wheel;return typeof auxNow.steer==='number'?auxNow.steer:hw&&typeof hw.hex==='string'&&typeof hw.at==='number'&&Date.now()-hw.at<=1000?AR.wheelOf(hw.hex):null;};
             // (1.6.24) Comfort moving a seat: no gateway reads of ours (its moves overshoot when the gateway is busy)
             const seatsBusy=comfortPower.seatsBusy();
             if(!seatsBusy)batteryVoltage.tick(at,voltageWanted,engineOn);
@@ -640,7 +642,7 @@ function start(ctx) {
               if (on) { const ps = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, pl = ps && ps.place; controller.aux.place = pl && typeof pl.dong === 'string' && typeof pl.at === 'number' && Date.now() - pl.at <= 600000 ? pl.dong.slice(0, 24) : null;   // (1.5.62) the dong name without guidance (the helper, root)
                 // (1.5.63, the user's ar.log: the app's own SteeringAngle read never had a value, the helper's root one did) the
                 // wheel from the helper (0.13.27) when the app has none
-                const ha = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.ar, hw = shareHelper.state === 'connected' && shareHelper.wheel || ha && ha.wheel, wheel = typeof auxNow.steer === 'number' ? auxNow.steer : hw && typeof hw.hex === 'string' && typeof hw.at === 'number' && Date.now() - hw.at <= 1000 ? AR.wheelOf(hw.hex) : null;
+                const wheel = wheelNow();
                 const hd = compass.read(at); arPhase = AR.phaseWhile(at, carSpeed.at !== null && at - carSpeed.at <= 300000 ? carSpeed.v : null, arPhase);   /* (1.5.66, probe-5) the car may send no speed while it stands: its last one */ controller.aux.arNav = Object.assign({ phase: arPhase }, arNav.tick(at, controller.navigation, auxNow.yaw, hd && !hd.stale ? hd.deg : null, wheel)); controller.aux.wheel = wheel; }
               else { if (arNav.lastAt !== null) arNav.reset(); controller.aux.place = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? (require('./strings').language() === 'ko' ? '금호동2가' : 'Geumho-dong 2-ga') : null; controller.aux.arNav = pv3 && pv3.display === 'hud' && config.hudDesign === 'rl-arnav' ? AR.SAMPLE : null; }
               // (1.5.66, the user: "the dong name does not move") while its place is set, the name shows (a sample without one), guidance or not
@@ -735,6 +737,7 @@ function start(ctx) {
              const listOn = live && config.appEnabled && config.hudTrafficLight !== 'off';
              // (1.3.99) speed cameras from the public list: the car's position from the helper while the vehicle alerts are on
              const camOn = alertsOn && config.hudCarCams !== 'nav' || capOn;   // (1.6.61) the capture notes the public list's cameras beside the car's
+             const bendOn = lanesOn && config.hudLaneLook !== 'basic';   // (1.6.63) the lane picture's road bends with the wheel (lane-bend.js), read as the AR layout's
              const arOn = live && config.appEnabled && config.arTurnCheck === 'on';   // (1.5.60) the AR turn check: the GPS heading too
              const compassOn = live && config.appEnabled && (compassFaces.length > 0 || arOn || arFaces.length > 0);
              // (1.4.29, helper 0.11.0) the weather recognition and the park distance as root, raw: while QR log collection or the warning recording is on
@@ -757,8 +760,8 @@ function start(ctx) {
              if (powerOn) { const tg = String(client.targets || ''), g = driverGreeting.status().last;
                  powerCheck.tick(Date.now(), { engine: powerCheck.engineOf(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500), gear: gearbox.gear || null,
                      hud: tg.indexOf('hud:') >= 0, cluster: tg.indexOf('map:') >= 0, greet: g ? g.what : null }); }
-             shareHelper.sync(shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn || capOn, mono());
-             if ((shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn || capOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd', probeLog: probeLogOn };
+             shareHelper.sync(shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn || capOn || bendOn, mono());
+             if ((shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn || capOn || bendOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd', probeLog: probeLogOn };
                  // (1.5.7, helper 0.13.2) the app's memory (the settings screen and the outputs are one process), kept by the helper for probe.txt
                  // (1.5.69) only with the probe log on
                  if (probeLogOn) try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
@@ -785,7 +788,7 @@ function start(ctx) {
                  cmd.share = shareOn || pageOn; if (shareOn || pageOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; cmd.setup = setupOn; cmd.report = reportOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  // (1.5.63) also while the AR navigation layout shows: the helper reads the wheel as root (log: false, no ar.log)
-                 const arWheel = live && config.appEnabled && arFaces.length > 0;
+                 const arWheel = live && config.appEnabled && (arFaces.length > 0 || bendOn);
                  if ((arOn || arWheel) && ctx.dataDir) { if (!cmd.dir) cmd.dir = ctx.dataDir; const nv = controller.navigation || {}, ax = auxInfo.read(at), hd = compass.read(at), ar = controller.aux && controller.aux.arNav, r1 = (v) => typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : null;
                      cmd.ar = { man: nv.visible && nv.maneuver ? String(nv.maneuver) : null, dist: nv.visible && nv.distanceText ? String(nv.distanceText) : null, kind: nv.visible && nv.kind || null,
                          yaw: r1(ax.yaw), steer: r1(ax.steer), steerRaw: require('./aux-info').steer.raw(), heading: hd && !hd.stale ? Math.round(hd.deg) : null, speed: carSpeed.at !== null && at - carSpeed.at <= 2000 ? Math.round(carSpeed.v) : null,
@@ -860,6 +863,12 @@ function start(ctx) {
             const sidesOn = lanesOn && config.hudLaneSides === 'on';
             const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
             // (1.3.100) a cut-in or a pedestrian / cyclist on the lane picture (road-alerts.js), from the same helper messages
+            // (1.6.63, the user) the road bends with the steering wheel (not in the Basic look), and the lane beside ours that is the
+            // opposite carriageway is not drawn (a car that stands may send no speed: its last one, if it was slow)
+            const bendNow = lanesNow && config.hudLaneLook !== 'basic' ? laneBend.tick(at, wheelNow(), speedKmh, controller.turn && controller.turn.indicator) : 0;
+            if (sidesOn) { const m = laneLines.helper && laneLines.helper.last, cam = m && m.cam, kmh = speedKmh !== null ? speedKmh : carSpeed.v !== null && carSpeed.v < 8 && at - carSpeed.at <= 300000 ? 0 : null;
+                if (cam) laneOpposite.frame(cam.at, cam.objects, kmh, at, m.lane && m.lane.data && m.lane.data.lines); laneOpposite.lines(lanesNow, kmh, at); }
+            else if (laneOpposite.camAt !== null || laneOpposite.at !== null) laneOpposite.reset();
             const roadOn = lanesOn && config.hudRoadAlerts !== 'off';
             const roadHit = roadOn ? roadAlerts.fromHelper(laneLines.helper.last, speedKmh) : (roadAlerts.frameAt !== null && roadAlerts.reset(), null);
             // (1.3.100) the warning recording (road-log.js, QR log collection): frames kept while on, a warning's 8 s or a miss's 20 s written
@@ -898,9 +907,9 @@ function start(ctx) {
             // (1.4.46, the user) the lanes beside ours: the front camera's road users there, and the blind spot (amber a car, red the warning)
             const sides = sidesOn ? (() => { const m = laneLines.helper && laneLines.helper.last, cam = m && m.cam, bs = blindSpot.read(at), dir = controller.turn && controller.turn.indicator;
                 const lvl = (sd) => !bs || !bs[sd] ? 0 : bs[sd] === 2 || dir === sd || dir === 'both' ? 2 : 1;
-                const others = cam && Array.isArray(cam.objects) ? cam.objects.filter((o) => o && [2, 3, 4, 5, 6].indexOf(o.type) >= 0 && o.x > 2 && o.x < 40 && Math.abs(o.y) >= 1.6 && Math.abs(o.y) <= 5.5).slice(0, 8).map((o) => ({ x: o.x, y: o.y, type: o.type })) : [];
-                return { wide: true, others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
-            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
+                const others = cam && Array.isArray(cam.objects) ? cam.objects.filter((o) => o && [2, 3, 4, 5, 6].indexOf(o.type) >= 0 && o.x > 2 && o.x < 40 && Math.abs(o.y) >= 1.6 && Math.abs(o.y) <= 5.5 && laneOpposite.shows(o)).slice(0, 8).map((o) => ({ x: o.x, y: o.y, type: o.type })) : [];
+                return { wide: true, cut: laneOpposite.cut(), others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
+            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow, bend: bendNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
             fp('lane picture');
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the

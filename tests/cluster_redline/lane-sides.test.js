@@ -14,7 +14,7 @@ const D=require(root+'/display-config'),{demand}=require(root+'/data-demand'),{s
 // the worker: the side lanes fed (camera objects beside us, the blind spot level), the blind spot read and its sound with them
 {const w=fs.readFileSync(root+'/worker.js','utf8');
  assert(w.includes("const sidesOn = lanesOn && config.hudLaneSides === 'on';")&&w.includes('blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);')&&w.includes('const bs = blindOn || sidesOn ? blindSpot.read(at) : null'));
- assert(w.includes("return { wide: true, others, blind: { left: lvl('left'), right: lvl('right') } };"));}
+ assert(w.includes("return { wide: true, cut: laneOpposite.cut(), others, blind: { left: lvl('left'), right: lvl('right') } };"));}
 if(stage){const js=path.join(stage,'source/javascript'),L=require(path.join(js,'lane-lines'));
  const base={left:{y:1.7,type:'dashed',color:'white',margin:0.75},right:{y:-1.05,type:'dashed',color:'white',margin:0.6},levels:{left:'ok',right:'ok'},surface:'dark',lead:{gap:28,level:'ok',type:3}};
  const red=(im,x0,x1)=>{let n=0;for(let y=0;y<im.h;y++)for(let x=x0;x<x1;x++){const i=(y*im.w+x)*4;if(im.d[i]>200&&im.d[i+1]<90&&im.d[i+2]<90&&im.d[i+3]>60)n++;}return n;};
@@ -28,5 +28,5 @@ if(stage){const js=path.join(stage,'source/javascript'),L=require(path.join(js,'
  const {Canvas}=require(path.join(js,'kit/canvas'));page.selectTab(0);page.activate(page.keys().indexOf('hudLamps'));page.activate(page.keys().indexOf('hudLaneLines'));
  const tap=(id)=>{const r=page.draw(new Canvas(1600,520),'',{});const t=(page.layoutActions||[]).find(x=>x.id===id);assert(t,'button '+id);t.act();void r;};
  v.hudLaneLines='off';tap('lanes-sides');assert.strictEqual(v.hudLaneSides,'off','dimmed while the lane lines are off');
- tap('lanes-on');tap('lanes-sides');assert.strictEqual(v.hudLaneSides,'on');tap('lanes-sides');assert.strictEqual(v.hudLaneSides,'off','pressed again: off');}
+ tap('lanes-basic');tap('lanes-sides');assert.strictEqual(v.hudLaneSides,'on');tap('lanes-sides');assert.strictEqual(v.hudLaneSides,'off','pressed again: off');}
 console.log('lane sides ok');

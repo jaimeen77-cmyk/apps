@@ -5,7 +5,7 @@
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),zlib=require('zlib');
 const {RoadLog,PART_BYTES}=require('../../apps/cluster_redline/road-log');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'roadlog-'));
-const msg=t=>({cam:{at:t,objects:[{id:7,type:3,x:20,y:3.1}]},lane:{data:{lines:[{y:1.6,angle:0.2},{y:-1.7,angle:0.1}]}}});
+const msg=t=>({cam:{at:t,objects:[{id:7,type:3,x:20,y:3.1,mv:2}]},lane:{data:{lines:[{y:1.6,angle:0.2},{y:-1.7,angle:0.1}]}}});
 // (1.6.38) a line of its own: the moving-off alert's steps
 {const d2=fs.mkdtempSync(path.join(os.tmpdir(),'roadlog-note-')),r=new RoadLog({dir:d2,version:'t'});r.note({why:'depart',stage:'armed',nearest:4.5,raw:{gap:18,unit:4}});
  const l=JSON.parse(fs.readFileSync(path.join(d2,'road-alerts.log'),'utf8').trim());assert.strictEqual(l.why,'depart');assert.strictEqual(l.stage,'armed');assert.strictEqual(l.app,'t');assert.strictEqual(l.raw.unit,4);assert(typeof l.at==='string');
@@ -13,7 +13,7 @@ const msg=t=>({cam:{at:t,objects:[{id:7,type:3,x:20,y:3.1}]},lane:{data:{lines:[
 {const r=new RoadLog({dir,version:'t'});for(let t=0;t<=30000;t+=100){r.frame(msg(t),40);if(t===20000)r.warned({kind:'cutin',id:7},t);}
  const L=fs.readFileSync(path.join(dir,'road-alerts.log'),'utf8').trim().split('\n'),h=JSON.parse(L[0]);
  assert.strictEqual(h.why,'cutin');assert.strictEqual(h.frames,81,'5 s before + 3 s after at 10 a second: '+h.frames);assert.strictEqual(JSON.parse(L[1]).t,-5000);
- assert.deepStrictEqual(JSON.parse(L[1]).o,[[7,3,20,3.1]]);assert(!/lat|lon/.test(L.join('')),'no position');
+ assert.deepStrictEqual(JSON.parse(L[1]).o,[[7,3,20,3.1,2]]);assert(!/lat|lon/.test(L.join('')),'no position');
  assert(r.miss());const M=fs.readFileSync(path.join(dir,'road-alerts.log'),'utf8').trim().split('\n');const mh=JSON.parse(M[82]);assert.strictEqual(mh.why,'miss');assert.strictEqual(mh.frames,201,'the last 20 s');
  r.stop();assert.strictEqual(r.frames.length,0,'off: nothing kept');
  // parts: past 1.5 MB the file becomes .1

@@ -19,6 +19,6 @@ if(process.argv[2]){
  o.tick(true);assert.deepStrictEqual(calls.slice(4),['image','pixels','set true'],'shown again: a new layer');
  // HUD lamps → Lane lines: On / Off
  p.selectTab(0);p.focus=p.keys().indexOf('hudLamps');p.activate();const it=p.itemOf('hudLaneLines');
- v.hudLaneLines='off';assert.strictEqual(p.value(it,p.config()),require(path.join(dir,'strings')).tr('Off'));v.hudLaneLines='on';assert.strictEqual(p.value(it,p.config()),require(path.join(dir,'strings')).tr('On'));
+ v.hudLaneLines='off';assert.strictEqual(p.value(it,p.config()),require(path.join(dir,'strings')).tr('Off'));v.hudLaneLines='on';assert.strictEqual(p.value(it,p.config()),require(path.join(dir,'strings')).tr('Basic'));
 }
 console.log('PASS: HUD grid from QR log collection (shown while asked, ended by Back / leaving), Lane lines row On / Off');

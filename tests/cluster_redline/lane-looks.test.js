@@ -1,0 +1,43 @@
+'use strict';
+// 1.6.63 (the user's mock-ups): the lane picture's looks: Basic (as before), Basic+ (the bend, a frame round the car
+// ahead, the road up to a near one, turn arrows) and 8-bit (the same in large dots), the hidden opposite lane, the cards.
+// Usage: node lane-looks.test.js <built cluster_redline stage>
+const assert=require('assert'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
+const R=(f)=>require(root+'/'+f),LL=R('lane-lines'),{settings}=R('policy'),same=(a,b)=>Buffer.from(a.d).equals(Buffer.from(b.d));
+assert.deepStrictEqual([undefined,'plus','8bit','x'].map(v=>settings({hudLaneLook:v}).hudLaneLook),['basic','plus','8bit','basic']);
+const line={type:'dashed',color:'white'},base={wide:true,left:line,right:line,levels:{left:'ok',right:'ok'},surface:'dark',cars:'grey'},pic=(o,w,h)=>{const v=Object.assign({},base,o);return LL.draw(v,w||(v.wide?200:112),h||84);};
+const count=(im,f,x0,x1,y0,y1)=>{let n=0;for(let y=y0||0;y<(y1||im.h);y++)for(let x=x0||0;x<(x1||im.w);x++){const i=(y*im.w+x)*4;if(im.d[i+3]>150&&f(im.d[i],im.d[i+1],im.d[i+2]))n++;}return n;},red=(r,g,b)=>r>150&&g<90&&b<90,amber=(r,g,b)=>r>220&&g>130&&g<200&&b<90,lit=()=>true;
+const lead=(level,o)=>({lead:Object.assign({gap:15,level,type:3,closing:-12},o)});
+// Basic: nothing new, whatever the bend and the level
+assert(same(pic(Object.assign({bend:-32},lead('red'))),pic(lead('red'))));
+['plus','8bit'].forEach(look=>{const p=(o)=>pic(Object.assign({look},o));
+ // the road goes the bend's way at the top
+ const l=p({bend:-32}),r=p({bend:32});assert(count(l,lit,0,85,8,20)>count(r,lit,0,85,8,20)+40,look+': left');assert(count(r,lit,115,200,8,20)>count(l,lit,115,200,8,20)+40,look+': right');
+ // a red lead: the road up to it red; a safe one not
+ assert(count(p(lead('red',{closing:0})),red,70,130,36,60)>count(p(lead('ok',{closing:0})),red,70,130,36,60)+100,look+': the floor');
+ // the numbers leave the right corner on a right bend
+ const nr=p(Object.assign({bend:32},lead('red'))),nl=p(lead('red'));assert(count(nr,red,0,50,0,30)>30&&count(nr,red,150,200,0,30)<5&&count(nl,red,140,200,0,30)>30,look+': the numbers');
+ // three arrows on the signal's side, both with the hazards
+ const a=(ind)=>{const im=p({turn:{indicator:ind,lit:true}});return [count(im,amber,0,78),count(im,amber,122,200)];},L=a('left'),B=a('both');assert(L[0]>40&&L[1]===0&&B[0]>40&&B[1]>40,look+': '+L+' / '+B);
+ // moving off: green, no floor
+ const g=p(lead('red',{gap:6,go:true}));assert(count(g,(x,y,z)=>y>200&&x<120&&z<160)>40&&count(g,red,70,130,36,50)<40,look+': moving off');});
+// the opposite carriageway not drawn, in every look; our lane stays where it was
+['basic','plus','8bit'].forEach(look=>{const f=pic({look}),c=pic({look,cut:{left:true,right:false}});assert(count(f,lit,0,55)>300&&count(c,lit,0,55)<20,look+': the left lane gone '+count(c,lit,0,55));
+ assert.strictEqual(count(c,lit,110,200),count(f,lit,110,200),look+': the rest as it was');assert(count(pic({look,cut:{left:true},blind:{left:2,right:0}}),red,0,70)>40,look+': a car the mirror warns of is still drawn');});
+// 8-bit: whole dots at 2 px, any size drawn; a yellow line, a warned half, an alert's car
+{const im=pic(Object.assign({look:'8bit'},lead('red')));for(let y=0;y<84;y+=2)for(let x=0;x<200;x+=2){const at=(a,b)=>Array.from(im.d.slice((b*200+a)*4,(b*200+a)*4+4)).join();assert(at(x,y)===at(x+1,y)&&at(x,y)===at(x+1,y+1),'a dot at '+x+','+y);}
+ [[150,70],[333,140],[112,84]].forEach(([w,h])=>{const q=LL.draw(Object.assign({},base,{look:'8bit',wide:w!==112}),w,h);assert.deepStrictEqual([q.w,q.h],[w,h]);});
+ const y=(c)=>count(pic({look:'8bit',left:{type:'solid',color:c}}),(r,g,b)=>r>240&&g>190&&g<220&&b<80);assert(y('yellow')>60&&!y('white'));
+ assert(count(pic({look:'8bit',levels:{left:'ok',right:'over'}}),red,102,150,30,84)>count(pic({look:'8bit'}),red,102,150,30,84)+80);
+ [0,1,2,3,4].forEach(type=>assert(count(pic({look:'8bit',alert:{type,x:12,y:3,level:'red',dir:-1,label:'Pedestrian'}}),red,20,100)>60,'type '+type));}
+// drawn again only when what shows changes; the bend waits as the places do, a lane that goes does not
+{let up=0;const O=new LL.LaneOverlay({image:()=>1,pixels(){up++;},set(){},drop(){}}),cfg=(k)=>settings({hudLaneLines:'on',hudLaneSides:'on',hudLaneLook:k}),v=(o)=>Object.assign({},base,{others:[],blind:{left:0,right:0},bend:0},o);
+ O.tick(v(),cfg('basic'),false,null,0);O.tick(v({bend:-20}),cfg('basic'),false,null,2000);assert.strictEqual(up,1,'Basic: no bend');O.tick(v(),cfg('8bit'),false,null,2010);assert.strictEqual(up,2);
+ O.tick(v({bend:-20}),cfg('8bit'),false,null,2100);assert.strictEqual(up,2,'waits');O.tick(v({bend:-20}),cfg('8bit'),false,null,2600);assert.strictEqual(up,3);O.tick(v({bend:-20,cut:{left:true,right:false}}),cfg('8bit'),false,null,2700);assert.strictEqual(up,4,'at once');}
+// the cards: one press; Off keeps the look for the next time; kept in a favourite
+{const {SettingsPage,favKeys}=R('settings-ui'),{Canvas}=R('kit/canvas'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
+ const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');page.selectTab(0);page.sub='hudLamps';const i=page.keys().indexOf('hudLaneLines');page.activate(i);
+ const tap=(id)=>{const c=page.draw(new Canvas(1600,520),'',{}),t=c.targets.find(x=>x.id===id);assert(t,id);t.act();};
+ tap('lanes-8bit');assert.deepStrictEqual([v.hudLaneLines,v.hudLaneLook],['on','8bit']);tap('lanes-off');assert.deepStrictEqual([v.hudLaneLines,v.hudLaneLook],['off','8bit']);tap('lanes-plus');assert.strictEqual(v.hudLaneLook,'plus');tap('lanes-basic');assert.strictEqual(v.hudLaneLook,'basic');
+ page.back();assert.strictEqual(page.value(page.itemOf('hudLaneLines'),page.config()),R('strings').tr('Basic'));assert(favKeys([]).includes('hudLaneLook'));}
+console.log('PASS: the lane picture\'s looks (Basic as before, Basic+, 8-bit), the opposite lane not drawn, the picture cards');
