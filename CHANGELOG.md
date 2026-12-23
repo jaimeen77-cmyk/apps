@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Store listings: English names first, descriptions say what each app does
+
+- Korean listings now carry the app's English name (`HUD Redline (한국어)`, `Seats Easy Access (한국어)`, `GIF Player (한국어)`, …) and their descriptions start with it. Catalogues that translate Korean by machine turned 허드레드라인 into "Herdline" and 시트 into "Sheet".
+- Descriptions say what the app does instead of what the last update changed (HUD Redline's read "picture reuse, partial update, duplicate settings request fixed"). Both HUD Redline listings and both iDrive Circuit listings are rewritten the same way.
+- Only the Store text changed; the apps, their versions and the names on the car's screen are the same.
+
 ## Seats Easy Access 0.19.0 (English) back on the Store
 
 - The English edition is listed again as `seats_easy_access`, built from the same source as the Korean edition (`seats_easy_access_ko`). It was taken off on 2026-12-07.
