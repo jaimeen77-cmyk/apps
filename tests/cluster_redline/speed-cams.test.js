@@ -102,5 +102,9 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  {const r=await run('db',null,{hudHeadway:'off',hudLaneLines:'off',hudRoadAlerts:'off',hudWeather:'off',hudPdc:'off',hudMusic:'off'});assert(r.sent.some(c=>c.position===true)&&r.shown.some(v=>v.camera&&v.camera.limit===t.limit[i0]),'the camera with every helper feature off');}
  {const nav={m:420,text:'420 m',section:false,inside:false,limit:77};const r=await run('db',nav);assert(r.shown.length&&r.shown.every(v=>v.camera===nav||v.camera&&v.camera.limit===77),'the navigation\'s own camera first');}
  {const r=await run('nav',null);assert(!r.sent.some(c=>c.position),'Navigation only: no position asked');assert(!r.shown.some(v=>v.camera),'and no list camera');}
+ // (1.6.61) the navigation capture under "Navigation only": the list's camera goes into the log, not onto the HUD
+ for(const more of [{phoneCapture:'on'},{phoneCapture:'on',hudCarAlerts:'off',appEnabled:true}]){const r=await run('nav',null,more),ev=[].concat(...r.sent.map(c=>c.navCapture&&c.navCapture.ev||[]));
+  assert(r.sent.some(c=>c.position===true)&&r.sent.every(c=>c.navCapture&&c.dir==='/data'),'the capture asked for, with the position');
+  assert(ev.some(e=>e.k==='list cam'&&e.v&&e.v.limit===t.limit[i0])&&ev.some(e=>e.k==='guide'&&e.v.by==='none'),JSON.stringify(ev));assert(!r.shown.some(v=>v.camera),'not shown');}
  console.log('PASS: speed cameras: the public list loads ('+t.n+', '+data.date+'), ahead / passed / behind / to the side, zone, section average, range by speed, stale position; the worker\'s one badge, the navigation first, Navigation only');
 })().catch(e=>{console.error(e);process.exitCode=1;});
