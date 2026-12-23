@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.59: the trip summary's distance and speeds
+
+With the vehicle alerts hidden and the lead-car headway off, the goodbye's trip summary showed 0 for the distance, the average and the top speed. Fixed. If the car does not send its speed, they show `-`.
+
 ## 1.6.58: cameras that check both ways
 
 Some speed cameras that check both directions could be missing when coming from one side. They are no longer left out.

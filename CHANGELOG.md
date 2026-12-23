@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.59 (the trip summary gets our speed itself)
+
+- Another driver: after a drive the goodbye's trip summary had the driving time right, and 0 for the distance, the average and the top speed.
+  - The summary counted them from our speed (Vehicle2 `statusCarSpeed2`) but did not ask for it: it came only with the vehicle alerts shown, the lead-car headway, the AR layout, Route & standstill or the 0-100 screen. With none of them on, no speed came. The same cause as 1.6.42's moving-off alert.
+  - Now the summary asks for it itself while the goodbye is set to Trip summary.
+- A drive in which the car's speed never came shows `-` for the three, not 0.
+- 다른 기능이 꺼져 있어도 주행 요약의 거리·평균 속도·최고 속도가 나옵니다. 차가 속도를 보내지 않으면 0 대신 `-`로 나옵니다.
+- That driver's car and settings are not known; not tried in a car yet.
+- Test: `trip-summary`.
+
 ## Store listings: English names first, descriptions say what each app does
 
 - Korean listings now carry the app's English name (`HUD Redline (한국어)`, `Seats Easy Access (한국어)`, `GIF Player (한국어)`, …) and their descriptions start with it. Catalogues that translate Korean by machine turned 허드레드라인 into "Herdline" and 시트 into "Sheet".
