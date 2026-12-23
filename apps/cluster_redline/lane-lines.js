@@ -90,8 +90,9 @@ const PIC_LANE = 2.2, LANE_STEP = 0.05, SLOPE_STEP = 0.005, STEADY = true;   // 
 const F = 454, D = 20, EYE = 4.07, HZ = -26, NEAR_D = -3.2, FAR_D = 38, MARK = 0.1, CAR_D = -1.6;
 // (1.4.46) W_WIDE: the picture with the lanes beside ours (the user); CX its middle, set by draw()
 const W_WIDE = 200;
-let CX = W / 2;
-function project(d, y) { const q = d + D; return [CX - F * y / q, HZ + F * EYE / q]; }
+// (1.6.63) BEND: the far end's shift (px, + right) of a road that bends (lane-bend.js); 0 in the Basic look
+let CX = W / 2, BEND = 0;
+function project(d, y) { const q = d + D; const u = BEND ? Math.max(0, (d - CAR_D) / (FAR_D - CAR_D)) : 0; return [CX - F * y / q + (u ? BEND * Math.pow(u, 1.3) : 0), HZ + F * EYE / q]; }
 const px2m = (px, d) => px * (d + D) / F;
 // (1.3.107) a road user ahead drawn to the scale of our own car, a little smaller (85 %, the user: right behind us it still
 // looked a little big): right behind us (gap 0) a car is just narrower than ours, and
@@ -121,8 +122,11 @@ const WHITE_ART = { size: (n) => WHITE_CARS[n] ? { w: 150, h: 100 } : require('.
 // camera's rate: a new canvas each time grew the app's memory)
 const FLOOR = { key: '', d: null };   // (1.5.35) the static floor's pixels
 function draw(v, w, h, hold) {
+    if (v.look === '8bit') return require('./lane-8bit').draw(v, w, h, hold);   // (1.6.63)
     const { ScaledCanvas } = require('./kit/canvas');
-    const PW = v.wide ? W_WIDE : W; CX = PW / 2;
+    // (1.6.63, the user) the Basic+ look: the bend, a frame round the car ahead, the road up to a near one, turn arrows
+    const plus = v.look === 'plus', cut = v.wide && v.cut || {};   // cut: a side that is the opposite carriageway, not drawn
+    const PW = v.wide ? W_WIDE : W; CX = PW / 2; BEND = plus && v.bend || 0;
     const k = Math.min((w || PW) / PW, (h || H) / H), old = hold && hold.cv;
     const cv = old && old.w === PW && old.h === H && old.k === k ? old : new ScaledCanvas(PW, H, k); if (hold) hold.cv = cv; cv.clear([0, 0, 0, 0]);
     // (1.4.46, the user) the grid as far ahead as the road goes: its cross lines spaced out with the distance
@@ -150,10 +154,10 @@ function draw(v, w, h, hold) {
     const OUT = PIC_LANE * 1.5;
     // (1.5.35) the floor, its grid and sublines never change for a size and a look: drawn once, then copied (they were
     // ~80 % of this picture's CPU every frame); the same pixels
-    const SKEY = PW + '|' + k + '|' + white + '|' + !!v.wide, px0 = cv.canvas.d;
+    const SKEY = PW + '|' + k + '|' + white + '|' + !!v.wide + '|' + BEND + '|' + !!cut.left + !!cut.right, px0 = cv.canvas.d;
     if (FLOOR.key === SKEY && FLOOR.d.length === px0.length) px0.set(FLOOR.d);
     else {
-    if (v.wide) [1, -1].forEach((sd) => { const a = () => sd * (OUT + 0.45), b = () => sd * PIC_LANE / 2, o0 = sd > 0 ? a : b, o1 = sd > 0 ? b : a;
+    if (v.wide) [1, -1].filter((sd) => !cut[sd > 0 ? 'left' : 'right']).forEach((sd) => { const a = () => sd * (OUT + 0.45), b = () => sd * PIC_LANE / 2, o0 = sd > 0 ? a : b, o1 = sd > 0 ? b : a;
         strip(o0, o1, NEAR_D, FAR_D, ROAD); strip(o0, o1, NEAR_D, 8, [36, 41, 49, 120]);
         GRID_D.forEach((d) => strip(o0, o1, d, d + px2m(0.5, d) * 0.6, [120, 140, 160, 34]));
         const e0 = () => sd * OUT, e1 = () => sd * PIC_LANE / 2;
@@ -174,7 +178,7 @@ function draw(v, w, h, hold) {
         // painted row by row on the pixels (no bands, no seams): each screen row is one distance ahead
         const c = cv.canvas, k = cv.k, px = c && c.d, mid = (d) => (fl(d) + fr(d)) / 2;
         const sides = [[fl, mid, SURF[lv.left && lv.left !== 'ok' ? lv.left : 'ok']], [mid, fr, SURF[lv.right && lv.right !== 'ok' ? lv.right : 'ok']]];
-        if (v.wide) sides.push([() => OUT + 0.45, fl, SURF.ok], [fr, () => -OUT - 0.45, SURF.ok]);   // (1.4.46) the lanes beside ours lit too
+        if (v.wide && !cut.left) sides.push([() => OUT + 0.45, fl, SURF.ok]); if (v.wide && !cut.right) sides.push([fr, () => -OUT - 0.45, SURF.ok]);   // (1.4.46) the lanes beside ours lit too
         const yNear = project(NEAR_D, 0)[1], yFar = project(FAR_D, 0)[1];
         if (px) for (let py = Math.max(0, Math.floor(yFar * k)); py < Math.min(c.h, Math.ceil(yNear * k)); py++) {
             const y = (py + 0.5) / k, d = F * EYE / (y - HZ) - D; if (d < NEAR_D || d > FAR_D) continue;
@@ -191,6 +195,8 @@ function draw(v, w, h, hold) {
             });
         }
     } else { tint(1, lv.left); tint(-1, lv.right); }
+    if (plus && v.lead && typeof v.lead.gap === 'number' && !v.lead.go && (v.lead.level === 'red' || v.lead.level === 'amber')) { const red = v.lead.level === 'red', c = red ? [255, 52, 58, 190] : [255, 154, 31, 140], e = Math.min(FAR_D - 2, CAR_D + 4.7 + v.lead.gap);
+        for (let d = e - 0.4; d > CAR_D + 2.5; d -= 2.6) strip(() => PIC_LANE / 2 - 0.16, () => -PIC_LANE / 2 + 0.16, Math.max(CAR_D + 2.5, d - 1.7), d, c); }
     // (1.3.97) no red glow under the car any more: only the warned half of the lane is coloured
     // the lines: a soft glow under each painted line
     const mark = (s, lvl) => {
@@ -204,7 +210,7 @@ function draw(v, w, h, hold) {
         })));
     };
     mark(L, lv.left); mark(R, lv.right);
-    if (v.wide) { const dim = (y) => ({ type: 'dashed', color: 'white', y }); fade = 0.55; mark(dim(OUT)); mark(dim(-OUT)); fade = 1; }
+    if (v.wide) { const dim = (y) => ({ type: 'dashed', color: 'white', y }); fade = 0.55; if (!cut.left) mark(dim(OUT)); if (!cut.right) mark(dim(-OUT)); fade = 1; }
     // the car in the middle, over the lines (a line it is on goes under it)
     fade = 1;   // the cars at full strength
     // (1.3.100) a cut-in or a pedestrian / cyclist (road-alerts.js): that road user at its place (its side scaled to the
@@ -229,10 +235,13 @@ function draw(v, w, h, hold) {
         const gc = L0.go ? [61, 220, 106] : L0.level === 'red' ? [255, 52, 58] : L0.level === 'amber' ? [255, 154, 31] : [62, 200, 245];
         [[1.5, 30], [1.25, 45], [1.05, 70]].forEach(([k0, a0]) => cv.roundRect(lx - lw * k0 / 2, ly - lh * 0.25 - (k0 - 1) * lw * 0.3, lw * k0, lh * 0.35 + (k0 - 1) * lw * 0.6, lw * 0.25 * k0, gc.concat([a0])));
         art0.paint(cv, name, lx - lw / 2, ly - lh, lw, lh);
+        if (plus) { const p = 2.5, n = Math.max(3, lw * 0.3), th = L0.level === 'red' && !L0.go ? 1.8 : 1.2, c = gc.concat([255]), x0 = lx - lw / 2 - p, x1 = lx + lw / 2 + p, y0 = Math.max(0, ly - lh - p), y1 = ly + p;
+            [[x0, 1], [x1, -1]].forEach(([x, a]) => [[y0, 1], [y1, -1]].forEach(([y, b]) => { cv.fillRect(a > 0 ? x : x - n, b > 0 ? y : y - th, n, th, c); cv.fillRect(a > 0 ? x : x - th, b > 0 ? y : y - n, th, n, c); })); }
         // the numbers in the picture's empty top right corner (the road is narrow there), small
         const col = L0.go ? '#3ddc6a' : L0.level === 'red' ? '#ff343a' : L0.level === 'amber' ? '#ff9a1f' : '#3ec8f5';
-        if (!v.alert) cv.text(Math.round(L0.gap) + ' m', PW - 0.5, 14, 17, '#e6edf5', { font: 'bold', align: 'right', literal: true });
-        if (L0.closing && !v.alert) cv.text((L0.closing > 0 ? '+' : '') + Math.round(L0.closing) + ' km/h', PW - 0.5, 28, 13, col, { font: 'bold', align: 'right', literal: true });
+        const lf = BEND > 4 && !L0.go, nx = lf ? 0.5 : PW - 0.5, na = lf ? 'left' : 'right';   // (1.6.63) on a right bend at the top left, clear of the road
+        if (!v.alert) cv.text(Math.round(L0.gap) + ' m', nx, 14, 17, '#e6edf5', { font: 'bold', align: na, literal: true });
+        if (L0.closing && !v.alert) cv.text((L0.closing > 0 ? '+' : '') + Math.round(L0.closing) + ' km/h', nx, 28, 13, col, { font: 'bold', align: na, literal: true });
         if (L0.go) { cv.triangle([[lx - 4, ly - lh - 1], [lx + 4, ly - lh - 1], [lx, ly - lh - 6]], '#3ddc6a'); cv.text(require('./strings').tr('Moving off'), 0.5, 14, 17, '#3ddc6a', { font: 'bold', literal: true }); }
     }
     // (1.4.46, the user) the road users in the lanes beside ours, as the front camera sees them (no distance: only the car
@@ -262,6 +271,8 @@ function draw(v, w, h, hold) {
         cv.roundRect(lx - lw / 2, ly - lh / 2, lw, lh, lh / 2, [255, 176, 40, 255]);
         cv.roundRect(lx - lw * 0.3, ly - lh * 0.25, lw * 0.6, lh * 0.5, lh / 4, [255, 236, 170, 255]);
     });
+    if (plus && t && t.lit && t.indicator !== 'off') { const y = by - ch * 0.42;
+        [['left', -1], ['right', 1]].filter(([sd]) => t.indicator === sd || t.indicator === 'both').forEach(([, s]) => { for (let i = 0; i < 3; i++) { const x = CX + s * (cw / 2 + 4 + i * 6.5); cv.polyline([[x, y - 6], [x + s * 4, y], [x, y + 6]], 2.4, [255, 170, 40, 255]); } }); }
     return cv.canvas;
 }
 class LaneOverlay {
@@ -269,7 +280,9 @@ class LaneOverlay {
     // turn: the turn signal now ({ indicator, lit }, turn-signal.js read), shown on our car (the preview's too)
     // now: the frame's time (ms); without it Date.now()
     tick(value, cfg, preview, turn, now) {
-        const surface = cfg.hudLaneSurface === 'green' ? 'green' : 'dark';
+        // (1.6.63, the user) the look: Basic, Basic+ or 8-bit (its colours are its own)
+        const look = cfg.hudLaneLook === 'plus' || cfg.hudLaneLook === '8bit' ? cfg.hudLaneLook : 'basic', own = look === '8bit';
+        const surface = !own && cfg.hudLaneSurface === 'green' ? 'green' : 'dark';
         let v = preview ? { left: { y: 1.7, type: 'dashed', color: 'white', margin: 0.75 }, right: { y: -1.05, type: 'solid', color: 'white', margin: 0.1 }, levels: { left: 'ok', right: 'near' }, lead: { gap: 22, level: 'ok', closing: -3, type: 3 } } : value;
         // (1.4.46) the preview with the lanes beside ours when they are on: a car ahead on the left, one beside us on the right
         if (preview && v && cfg.hudLaneLines === 'on' && cfg.hudLaneSides === 'on') v = Object.assign({}, v, { wide: true, others: [{ x: 14, y: 3.4, type: 3 }], blind: { left: 0, right: 1 } });
@@ -283,7 +296,8 @@ class LaneOverlay {
         // (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) no longer held: every camera value drawn as it comes
         if (!preview && STEADY) v = this.steady(v);
         const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
-        v = Object.assign({}, v, { surface, turn: tn, cars: cfg.hudLaneCars === 'white' ? 'white' : 'grey' });
+        v = Object.assign({}, v, { surface, turn: tn, cars: !own && cfg.hudLaneCars === 'white' ? 'white' : 'grey', look, bend: look === 'basic' ? 0 : v.bend || 0 });
+        const ct = v.wide && v.cut ? [!!v.cut.left, !!v.cut.right] : null;
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;
         const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir, v.alert.label] : null;
         const sd = v.wide ? [(v.others || []).map((o) => [Math.round(o.x), o.y > 0 ? 1 : -1, o.type]), v.blind ? [v.blind.left, v.blind.right] : null] : null;   // (1.4.46) the side lanes, to the metre
@@ -291,14 +305,14 @@ class LaneOverlay {
         // line's kind and colour (it is drawn at a fixed place), not its centimetres, angle and the lane's width, which
         // redrew and sent the same picture each time the camera moved a line by 5 cm
         const side = (s) => (s ? [s.type, s.color] : null);
-        const key = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars]);
+        const key = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars, look, v.bend, ct]);
         // (1.5.109, the user: probe-5, the lane picture still 4-7.5 % of a core: the car ahead's gap and the cars beside
         // redrew it 4-5 times a second) at most twice a second for places alone: the car ahead's gap and closing speed,
         // the cars beside and a road alert's place wait up to 0.5 s and the newest is drawn then. What it warns of (a
         // line's kind, the lane warnings, a car ahead or beside appearing or leaving, its level, the blind spot, a road
         // alert, the turn signal) is drawn at once
         const t = typeof now === 'number' && isFinite(now) ? now : Date.now();
-        const urgent = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld && [ld[1], ld[3], ld[4]], !!v.faded, al && [al[0], al[3], al[4], al[5]], tn && tn.lit ? tn.indicator : '', sd && [sd[0].length, sd[1]], v.cars]);
+        const urgent = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld && [ld[1], ld[3], ld[4]], !!v.faded, al && [al[0], al[3], al[4], al[5]], tn && tn.lit ? tn.indicator : '', sd && [sd[0].length, sd[1]], v.cars, look, ct]);
         const due = preview || l.urgent !== urgent || !(t >= l.drawnAt && t - l.drawnAt < LANE_HOLD_MS);
         if (l.key !== key && due) { l.urgent = urgent; l.drawnAt = t; const im = draw(v, r.w, r.h, l), px = l.px && l.px.length === r.w * r.h * 4 ? l.px.fill(0) : (l.px = Buffer.alloc(r.w * r.h * 4));   // (1.5.11) reused
             for (let y = 0; y < Math.min(r.h, im.h); y++) Buffer.from(im.d.buffer, im.d.byteOffset + y * im.w * 4, Math.min(r.w, im.w) * 4).copy(px, y * r.w * 4);
@@ -323,4 +337,4 @@ class LaneOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { LANE_HOLD_MS, TONE, W_WIDE, vehW, OWN_K, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };
+module.exports = { LANE_HOLD_MS, TONE, W, H, W_WIDE, vehW, OWN_K, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };

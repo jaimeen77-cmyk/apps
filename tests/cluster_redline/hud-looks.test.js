@@ -47,7 +47,7 @@ assert(!same(LL.draw(lv,112,84),LL.draw(Object.assign({cars:'white'},lv),112,84)
 const UI=R('settings-ui'),fav=UI.favKeys([]);['navArrowStyle','hudPdcGlow','hudWeatherStyle','hudWeatherTemp','hudLightStyle','hudTurnBlindColor','hudHeadwayColor','hudLaneCars'].forEach((k)=>assert(fav.includes(k),'favourite keeps '+k));
 {const {Canvas}=R('kit/canvas'),spec=require(root+'/kit/app-spec.json'),values={};spec.settings.forEach((s)=>values[s.key]=s.default);
  const page=new UI.SettingsPage({schema:spec.settings,get:(k)=>values[k],set:(k,v)=>{values[k]=v;}},null,'t');
- [['navColor','navArrowStyle-glow'],['pdc','pdcglow-on'],['weather','weatherstyle-text'],['weather','weathertemp-big'],['light','lightstyle-white'],['turn','blindcolor-white'],['headway','headwaycolor-white'],['laneLines','lanecars-white']].forEach(([open,id])=>{
+ [['navColor','navArrowStyle-glow'],['pdc','pdcglow-on'],['weather','weatherstyle-text'],['weather','weathertemp-big'],['light','lightstyle-white'],['turn','blindcolor-white'],['headway','headwaycolor-white'],['laneMore','lanecars-white']].forEach(([open,id])=>{
   page.open=open;page.choice=0;const targets=[];const old=page.button;page.button=function(cv,t,l,x,y,w,h,act,o,bid){if(bid===id)targets.push(act);return old.apply(this,arguments);};
   page.draw(new Canvas(1600,520),'',{});page.button=old;assert.strictEqual(targets.length,1,open+': '+id);targets[0]();});
  assert.deepStrictEqual([values.navArrowStyle,values.hudPdcGlow,values.hudWeatherStyle,values.hudWeatherTemp,values.hudLightStyle,values.hudTurnBlindColor,values.hudHeadwayColor,values.hudLaneCars],['glow','on','text','big','white','white','white','white']);}

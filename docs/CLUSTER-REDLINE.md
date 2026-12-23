@@ -1,4 +1,4 @@
-# HUD Redline 1.6.62 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.63 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.29**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.62** at the top right means it is done.
+4. Open the app: **v1.6.63** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -178,7 +178,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 |---|---|---|
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
-| HUD lamps | opens a screen | lane lines, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
+| HUD lamps | opens a screen | lane lines, lead-car headway, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
 | Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
 | Evening mode | Off / B / RB / GB / Sunset to warm white | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours, or (1.6.31) orange at sunset and warm white at night. [4-7](#4-7-evening-mode) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
@@ -247,7 +247,8 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
 | Row | Default | In a line |
 |---|---|---|
-| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective; [side lanes](#side-lanes), the [headway](#lead-car-headway), cut-in and pedestrian warnings and the lane line warning are set here too |
+| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective, in three looks: Basic, Basic+, 8-bit; [side lanes](#side-lanes) here too, the cut-in, pedestrian and lane line warnings in **More settings** |
+| [Lead-car headway](#lead-car-headway) | Off | a badge with the time gap, distance and closing speed to the car ahead, and the moving-off alert |
 | [Traffic light](#traffic-light) | On | the colour the front camera sees, the left-turn arrow, the green light alert, the public list |
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
@@ -262,12 +263,29 @@ Each feature's place and size is set in **HUD features** ([4-5](#4-5-hud-positio
 
 | Row | Choices | What it does |
 |---|---|---|
-| Lane lines | Off (default) / On / **Side lanes** | The lines either side of our lane and the car ahead in perspective, above the headway badge. **Side lanes** can be pressed only with On (dimmed while off); pressed again it goes off. |
+| Lane lines | **Off** (at first) / **Basic** / **Basic+** / **8-bit** (from 1.6.63 four picture cards) | The lines either side of our lane and the car ahead in perspective, above the headway badge. Basic is the picture as before. |
+| Side lanes | on / off with each press | Only with the lane lines on (dimmed while off). |
+
+**More settings** has the rest.
+
+![Lane lines, More settings](../screenshots/cluster_redline/manual/t0-lanemore-en.jpg)
+
+| Row | Choices | What it does |
+|---|---|---|
 | Drive modes shown in (1.5.22) | Sport / Comfort / Eco / Adaptive (any of them; all at first) | The lane lines show only in the modes chosen; from 1.5.29 the headway badge (with its moving-off alert) too, even with the lane lines off; a press adds or takes one away. Sport Plus, Sport Individual, the PHEV sports and Boost count as **Sport**, Comfort Plus / Individual as **Comfort**, Eco Pro Plus / Individual as **Eco**. Any other mode (off-road, electric, ...) and a mode not known yet count as **Comfort**. |
-| Lane colour | Default (dark road) / Lime green | Lime green is lighter nearer the car. With side lanes, all three lanes alike. |
+| Lane colour | Default (dark road) / Lime green | Lime green is lighter nearer the car. With side lanes, all three lanes alike. Not in 8-bit. |
+| Car colour | Grey / White | The cars in the picture. Not in 8-bit. |
 | Cut-in and pedestrian warnings | On (default) / Off | A car cutting in and a pedestrian or cyclist in our path drawn in the warning colour on the lane picture (lane lines on). |
-| Lead-car headway | Off (default) / Simple / Detailed + **Headway settings** | see [Lead-car headway](#lead-car-headway) |
 | Lane line warning | Off / 1 cm / 5 cm (default) / 10 cm | That close to a line, its half turns amber. Over the line it is red whatever this says. |
+
+**Basic+ and 8-bit** (1.6.63) add four things:
+
+- **Bends**: the road bends as far as the steering wheel is turned: the bend being driven now, not the one ahead. From 30 km/h; straight with the turn signal on or the wheel turned far (a junction), and for the first 20 s or so of driving, while the wheel's straight-ahead angle is learned. On a right bend the numbers move to the top left.
+- **A frame round the car ahead**: cyan, amber when close, red when dangerous.
+- **The road up to it** takes that amber or red while closing in on it.
+- **Turn arrows**: three amber arrows on the side of the turn signal, flashing with the lamp.
+
+**8-bit** draws the same in large dots: the car ahead violet (a truck green), others blue-grey. The car ahead is not drawn nearer than 13 m; its number goes on counting.
 
 What the picture shows:
 
@@ -280,12 +298,12 @@ What the picture shows:
 - **The car ahead**: the kind the camera reports (car, truck, motorbike, bicycle, pedestrian) at its distance, the headway colour on the road under it; its distance and closing speed at the top right.
 - **Our car** is an M3 from behind. With the turn signal on, its rear lamp on that side flashes amber in the car's own rhythm (both with the hazards).
 - **Cut-in**: a car coming into our lane drawn in the warning colour with an arrow, and `Cut-in` with its distance in a top corner. **Pedestrian / cyclist** the same way. Tuned on recorded scenes to cut wrong warnings.
-- No lines seen for 1.2 s hides the picture. The bottom lines show the helper's connection, what was received, the lines seen, each line's distance, type and margin, and the lane width.
+- No lines seen for 1.2 s hides the picture. The bottom lines of More settings show the helper's connection, what was received, the lines seen, each line's distance, type and margin, and the lane width.
 - **It needs the lead-car helper.**
 
 #### Side lanes
 
-**Basic settings → HUD lamps → Lane lines → On → Side lanes** (1.4.46, off by default)
+**Basic settings → HUD lamps → Lane lines → Basic / Basic+ / 8-bit → Side lanes** (1.4.46, off by default)
 
 | Side lanes on | Lime green · blind spot warning on the left |
 |---|---|
@@ -293,6 +311,7 @@ What the picture shows:
 
 - The lanes either side of ours on the lane picture; it gets wider (112 → 200 at 100 %) round the same middle.
 - The **cars, trucks and motorbikes** the front camera sees in those lanes, at their distance, in their own colours. Only **the car ahead in our lane** has its distance.
+- **The opposite carriageway** (1.6.63): a side recognised as the opposite carriageway is not drawn: when its line has been yellow for 1 s, or an oncoming car is seen in that lane. Oncoming cars are told apart by our speed and how their distance changes; no car is drawn before its direction is known (about 0.25 s). The lane comes back at once when a car drives our way in it or we change lanes, or after a minute of driving without another sign.
 - **The car beside us**: a car the mirror lamps (blind spot) report, drawn beside ours at 90 % of its size: **amber shadow** with a car there, **red shadow** with the warning (the turn signal towards it, or the mirror flashing). With no position from the car it is always right beside us.
 - With side lanes on, the blind spot is read even with the HUD blind spot signs off.
 - **Sound**: when the car beside us turns **red**, the **Blind spot warning (red)** [alert sound](#alert-sounds) plays (with that row on); not with amber. Its number is changed with `<` `>` in Alert sounds.
@@ -301,7 +320,7 @@ What the picture shows:
 
 ![Headway settings](../screenshots/cluster_redline/manual/t0-headway-en.jpg)
 
-Off / Simple / Detailed on the Lane lines screen's **Lead-car headway** row; the rest in **Headway settings**.
+**Basic settings → HUD lamps → Lead-car headway** (from 1.6.63 its own row, apart from Lane lines). It shows in the drive modes chosen in Lane lines, **More settings**.
 
 | Row | Choices | What it does |
 |---|---|---|
@@ -1091,11 +1110,11 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Redline HUD screen | HUD display setting → Drive-mode display | stock | in modes set to Redline app |
 | Navigation (direction, text, lanes) | NAV display setting | all modes | while the navigation sends turns |
 | Vehicle alerts | NAV display setting | always | at speeding, zones, speed cameras |
-| Lead-car headway | Lane lines screen | off | with a car ahead |
-| Moving-off alert | Headway settings | quick | 3 s when the car ahead moves off |
+| Lead-car headway | HUD lamps → Lead-car headway | off | with a car ahead |
+| Moving-off alert | Lead-car headway | quick | 3 s when the car ahead moves off |
 | Lane picture | HUD lamps → Lane lines | off | while lines are seen |
 | Side lanes | Lane lines → Side lanes | off | with the lane picture |
-| Cut-in / pedestrian | Lane lines screen | on | with a warning (on the lane picture) |
+| Cut-in / pedestrian | Lane lines → More settings | on | with a warning (on the lane picture) |
 | Traffic light | HUD lamps → Traffic light | on | the camera sees a light, or a listed light within 300 m |
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
@@ -1130,7 +1149,7 @@ Except the distance steps (on by default), each starts with today's look; change
 | Traffic light | Traffic light screen → Style | Black frame / **White frame** |
 | Blind spot | HUD turn signals screen → Blind spot colour | Blue / **White** (our car and the lane). The other car small while amber, as large as ours once red |
 | Lead-car headway | Headway screen → Usual colour | Blue / **White** (amber and red as before) |
-| Lane picture | Lane lines screen → Car colour | Grey / **White** (flat white cars, no grid, a ring round the car beside us) |
+| Lane picture | Lane lines → More settings → Car colour | Grey / **White** (flat white cars, no grid, a ring round the car beside us) |
 
 ---
 
@@ -1210,9 +1229,9 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | Outside temperature or a readout shows `--` | the reason on the amber check line (signal not installed, no value …); reinstall from the Store if not installed |
 | My GIF does not show or stutters | the GIF player's state on the Animation screen, a Driving GIF chosen, **Fetch** pressed; a smaller GIF (160 × 90) |
 | No yielding during Waze guidance | the yield setting and the Cluster now line; no guidance on the HUD means nothing to yield to |
-| No headway | the Headway settings bottom lines: helper connection, camera / radar counts; `not installed` means reinstall from the Store |
+| No headway | the Lead-car headway screen's bottom lines: helper connection, camera / radar counts; `not installed` means reinstall from the Store |
 | Not 0 m right behind a car | the distance correction (-2.0 m by default), − / + |
-| No lane lines | the Lane lines bottom lines: helper, received, lines seen; hidden on roads with faint or no lines |
+| No lane lines | the bottom lines of Lane lines → More settings: helper, received, lines seen; hidden on roads with faint or no lines |
 | Side-lane cars on the wrong side | switch on QR log collection → Warning recording, **Save a miss**, and send road-alerts.log |
 | No traffic light | the Camera line on the Traffic light screen; the public list only where it has lights |
 | No weather | "When it changes" (nothing on a clear day)? the Camera line on the Weather screen; with "nothing received yet" send services.txt and probe.txt (some cameras do not send the weather) |

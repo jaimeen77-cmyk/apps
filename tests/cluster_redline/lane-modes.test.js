@@ -21,7 +21,7 @@ assert(/const lanesOn = live && config\.appEnabled && D\.lanesInMode\(config, co
 // the lane lines' screen: four buttons, a press adds or takes one away; kept in a favourite
 const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json');
 const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});v.hudLaneLines='on';const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},setMany:o=>Object.assign(v,o)};
-const p=new SettingsPage(st,()=>{},spec.version);p.selectTab(0);p.open='laneLines';
+const p=new SettingsPage(st,()=>{},spec.version);p.selectTab(0);p.open='laneMore';
 const tap=id=>{const t=p.draw(new Canvas(1600,520)).targets.find(r=>r.id===id);assert(t,id);t.act();};
 ['sport','comfort','eco','adaptive'].forEach(m=>assert(p.draw(new Canvas(1600,520)).targets.some(r=>r.id==='lanemode-'+m),m));
 tap('lanemode-comfort');assert.strictEqual(v.hudLaneModes,'sport,eco,adaptive');tap('lanemode-adaptive');assert.strictEqual(v.hudLaneModes,'sport,eco');

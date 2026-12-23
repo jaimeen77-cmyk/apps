@@ -27,7 +27,7 @@ const GROUPS=[['appEnabled','driverProfiles','hudLamps','hudAlerts','evening','v
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
 // (1.6.8, the user) Alerts: Danger alerts (tyre pressure, ice warning, rest, low battery: one place, in turn), engine
 // warm-up and the door-open warning, out of HUD lamps
-const SUBMENUS={hudLamps:['hudLaneLines','hudTrafficLight','hudWeather','hudMusic','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudWarm','hudDoorAlert','hudBadgeBox'],hudDanger:['hudTpms','hudIce','hudRest','hudBattery'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
+const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudTrafficLight','hudWeather','hudMusic','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudWarm','hudDoorAlert','hudBadgeBox'],hudDanger:['hudTpms','hudIce','hudRest','hudBattery'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
 const restHours=h=>{const ko=require('./strings').language()==='ko';return ko?h+'시간':h+' h';};
 const SUB_PARENT={hudDanger:'hudAlerts'};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
@@ -80,11 +80,11 @@ function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(dis
 // the design's name for a Position / size menu row
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
-const SUB_BACK=['auxMode','auxSelect','design','rlDesign','myPic','myPicQr','gong','greetSounds','layout','layoutPresets','position','arTurn','favView'];
+const SUB_BACK=['auxMode','auxSelect','design','rlDesign','myPic','myPicQr','gong','greetSounds','layout','layoutPresets','position','arTurn','favView','laneMore'];
 const MUSIC_LOOKS=[['full','Whole cover'],['title','Cover|+ title'],['cover','Small cover|+ two lines'],['big','One line|+ title'],['lines','Three lines'],['only','Lyrics only,|very big']],
  CLUSTER_MUSIC_LOOKS=[['fill','Whole cover'],['cover','Small cover|+ three lines'],['words','Lyrics only,|very big']],
  NO_LYRICS=[['title','Cover|+ title'],['full','Whole cover'],['name','Title only']],TINTS=[['off','Off'],['line','Song line'],['words','Line + lyrics']],CLUSTER_NO_LYRICS=[['fill','Whole cover'],['cover','Small cover|+ title'],['name','Title only']];
-const ACTION_SCREENS=['lyrics','lyricsMore','lyricsNone','rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','modes','navShare','qrLogs','launch','setupOut','setupIn','report'];
+const ACTION_SCREENS=['lyrics','lyricsMore','lyricsNone','rest','battery','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','bc','myPic','myPicQr','laneLines','laneMore','modes','navShare','qrLogs','launch','setupOut','setupIn','report'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): its own screen; main.js sets page.bcFollow
@@ -92,6 +92,17 @@ const BCFOLLOW_ITEM={key:'bcFollow',label:'BC mode screens',type:'action'};
 const BC=require('./bc-follow');
 // The HUD headway badge (1.3.37): a screen of its own; its settings kept outside app.json
 const HEADWAY_ITEM={key:'hudHeadway',label:'Lead-car headway',type:'action'};
+// (1.6.63, the user: three looks, each a picture card) the lane lines off, or on in a look (hudLaneLook)
+const LANE_LOOKS=[['off','Off'],['basic','Basic'],['plus','Basic+'],['8bit','8-bit']];
+// the cards' pictures, drawn once for each colour chosen (a bend to the left, a car close ahead); null: a canvas without pictures
+const LANE_PICS={};
+function lanePic(look,cfg){
+ const own=look==='8bit',key=[look,own?'':cfg.hudLaneSurface,own?'':cfg.hudLaneCars].join('|');
+ if(LANE_PICS[key]===undefined){let im=null;try{const l={type:'dashed',color:'white'};
+  im=require('./lane-lines').draw({wide:true,left:l,right:l,levels:{left:'ok',right:'ok'},lead:{gap:15,level:'red',type:3,closing:-12},look,bend:look==='basic'?0:-34,surface:own||cfg.hudLaneSurface!=='green'?'dark':'green',cars:!own&&cfg.hudLaneCars==='white'?'white':'grey'},300,126);im={d:Uint8ClampedArray.from(im.d),w:im.w,h:im.h};}catch(e){}
+  Object.keys(LANE_PICS).filter(k=>k.split('|')[0]===look).forEach(k=>delete LANE_PICS[k]);LANE_PICS[key]=im;}
+ return LANE_PICS[key];
+}
 const LANE_ITEM={key:'hudLaneLines',label:'Lane lines',type:'action'};
 // 1.3.105: the 0-100 screen (launch-timer.js, launch-draw.js)
 const LAUNCH_ITEM={key:'hudLaunch',label:'0-100 screen',type:'action'};
@@ -126,7 +137,7 @@ const NAV_STRETCH=['hudNav','hudText','hudLanes','hudDest'].reduce((a,p)=>a.conc
 const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','hudRlLayouts','clusterRlLayouts','navTextColor','bcHmi','bcPages','bcHudPages','bcStart',
  // (1.3.106) the options added since that a favourite left out: drive-mode display, BC follow, lane lines, the 3D icons, the
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
- 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','calmTone','greetHello','greetBye','greetBrief','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
+ 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','calmTone','greetHello','greetBye','greetBrief','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
@@ -212,7 +223,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -268,8 +279,7 @@ class SettingsPage{
   if(this.open==='lyrics'){this.open='rlDesign';this.choice=Math.max(0,designList(this.display(),this.config()).indexOf('music'));this.changed();return;}
   if(this.open==='gong'){this.open='greetSounds';this.choice=0;this.changed();return;}
   if(this.open==='greetSounds'){this.open='driver';this.choice=0;this.changed();return;}
-  // (1.4.41) the headway screen back to the lane lines when opened from there
-  if(this.open==='headway'&&this.headwayReturn){this.headwayReturn=false;this.open='laneLines';this.choice=0;this.changed();return;}
+  if(this.open==='laneMore'){this.open='laneLines';this.choice=0;this.changed();return;}   // (1.6.63)
   // (1.4.32) and to the Weather screen
   if(this.placeDisplay&&this.open==='layout'&&this.pdcReturn){this.pdcReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='pdc';this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'&&this.musicReturn){this.musicReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='music';this.choice=0;this.setPreview(false);this.changed();return;}
@@ -315,7 +325,7 @@ class SettingsPage{
   // (1.4.7, the user) the turn recording only named while it is on (off by default since 1.3.95)
   if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off');
   // (1.4.2 fix) it showed "Check required" whatever it was set to
-  if(item.key==='hudLaneLines')return tr(cfg.hudLaneLines==='on'?'On':'Off');
+  if(item.key==='hudLaneLines')return cfg.hudLaneLines==='on'?tr((LANE_LOOKS.find(o=>o[0]===cfg.hudLaneLook)||LANE_LOOKS[1])[1])+(cfg.hudLaneSides==='on'?' · '+tr('Side lanes'):''):tr('Off');
   if(item.key==='alertSounds'){const n=ALERT_SOUNDS.filter(a=>cfg[a[0]]==='on').length;return n?n+' '+tr('sounds on'):tr('Off');}
   if(item.key==='hudPdc')return tr(cfg.hudPdc==='on'?'On':'Off');
   if(item.key==='hudWeather')return tr(cfg.hudWeather==='always'?'Always':cfg.hudWeather==='change'?'When it changes':'Off');
@@ -350,7 +360,7 @@ class SettingsPage{
   if(item.key==='shiftGoal')return shiftText(cfg);
   const selected=options(item,cfg).find(o=>o[0]===(item.key==='clusterYieldGuidance'||item.key==='clusterYieldAcc'||item.key==='hudHideWaze'||item.key==='hudCarCams'||item.key==='hudRoadAlerts'||item.key==='hudCarAlerts'||item.key==='hudCarAlertClear'?cfg[item.key]:this.settings.get(item.key)));return selected?t(selected[1]):t('Check required');
  }
- change(delta){if(this.tab===LOCK_TAB){const f=this.lockFocus|0;if(f>=6){this.choiceStep(Math.floor((f-6)/4),delta);return;}this.setHidden(Math.floor(f/2),delta<0);return;}if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='navDest'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
+ change(delta){if(this.tab===LOCK_TAB){const f=this.lockFocus|0;if(f>=6){this.choiceStep(Math.floor((f-6)/4),delta);return;}this.setHidden(Math.floor(f/2),delta<0);return;}if(this.tab===FAV_TAB&&!this.open||this.open==='favView')return;if(this.open==='layoutPresets'||this.open==='turn'||this.open==='navColor'||this.open==='navDest'||this.open==='door'||this.open==='driver'||this.open==='navMode'||this.open==='position'||this.open==='headway'||this.open==='bcCheck'||this.open==='bc'||this.open==='myPic'||this.open==='laneLines'||this.open==='laneMore'||this.open==='modes'||this.open==='navShare')return;if(this.open==='layout'){this.adjust(this.layoutParam,delta);return;}const item=this.item(),list=options(item,this.config());if(!list.length){this.activate();return;}const at=list.findIndex(o=>o[0]===this.settings.get(item.key));this.settings.set(item.key,list[(at+delta+list.length)%list.length][0]);this.changed();}
  activate(index){
   if(index!==undefined)this.focus=index;
   if(this.tab===LOCK_TAB){const f=this.lockFocus|0;if(f>=6){const i=Math.floor((f-6)/4);this.setChoice(i,D[HIDDEN_CHOICES[i][1]][(f-6)%4]);return;}this.setHidden(Math.floor(f/2),f%2===0);return;}
@@ -529,6 +539,7 @@ class SettingsPage{
   else if(this.open==='greetSounds')this.drawGreetSounds(cv,cfg,targets);
   else if(this.open==='accHud')this.drawAccHud(cv,cfg,targets);
   else if(this.open==='laneLines')this.drawLaneLines(cv,cfg,targets);
+  else if(this.open==='laneMore')this.drawLaneMore(cv,cfg,targets);
   else if(this.open==='modes')this.drawModes(cv,cfg,targets);
   else if(this.open==='qrLogs')this.drawQrLogs(cv,cfg,targets);
   else if(this.open==='setupOut')this.drawSetupOut(cv,cfg,targets);
@@ -558,8 +569,8 @@ class SettingsPage{
   this.keys().forEach((key,i)=>{
    const item=this.itemOf(key);
    // the HUD tab's seven rows (1.3.37: + Lead-car headway) as tight as the Basic tab's, above its notes
-   // (1.6.6) a submenu of nine rows or more (HUD lamps with Engine warm-up) tighter, all above Back
-   const tight=!!this.sub&&this.keys().length>8,h=tight?Math.min(38,Math.floor(344/this.keys().length)):this.tab===0||this.tab===1&&this.keys().length>6?46:this.tab===1||this.tab===3||this.tab===2&&this.keys().length>5?56:68,ty=tight?Math.round(h*0.76):h<=50?35:39;
+   // (1.6.6) a submenu of eight rows or more (HUD lamps, with Lead-car headway since 1.6.63) tighter, all above Back
+   const tight=!!this.sub&&this.keys().length>7,h=tight?Math.min(38,Math.floor(344/this.keys().length)):this.tab===0||this.tab===1&&this.keys().length>6?46:this.tab===1||this.tab===3||this.tab===2&&this.keys().length>5?56:68,ty=tight?Math.round(h*0.76):h<=50?35:39;
    // (1.5.2, the user) each row in its own raised box, as Hidden settings; the cursor's box red-edged
    if(boxes){const on=i===this.focus;cv.card(70,y+2,1476,h-4,10,on?[[0,'#3a1820'],[1,'#1c1013']]:[[0,'#262a31'],[1,'#191c21']]);cv.strokeRoundRect(70.5,y+2.5,1475,h-5,10,on?1.5:1,on?'#d23445':'#3d434c');if(on)cv.fillRect(74,y+8,4,h-16,'#f32b40');}
    else if(i===this.focus){cv.gradientRect(78,y,1460,h-1,[[0,'#30131a'],[1,'#090b0e']]);cv.fillRect(78,y+(h===50?6:8),4,h===50?37:42,'#f32b40');}
@@ -586,7 +597,7 @@ class SettingsPage{
    if(y)cv.text(fit(y,19),84,492,19,'#ffad45',{literal:true});else cv.text(tr('Design and Position / size: the common screen. Drive-mode display: each mode\'s output and own screen.'),84,492,23,'#91a1b6',{literal:true});}
   if(this.tab===3){const a=this.alertStatus(cfg);if(a)cv.text(a,84,428,21,'#ffad45',{literal:true});}
   // Cafe watermark in the free bottom-right corner of the HUD, cluster and navigation tabs (not on Basic: its rows fill the screen).
-  if(this.sub){if(this.keys().length<=8)cv.text(tr(SUBMENU_ITEMS[this.sub].label),100,84+this.keys().length*46+60,24,'#91a1b6',{literal:true});
+  if(this.sub){if(this.keys().length<=7)cv.text(tr(SUBMENU_ITEMS[this.sub].label),100,84+this.keys().length*46+60,24,'#91a1b6',{literal:true});
    // (1.6.8) Danger alerts: in turn every 2 s in one place, its Position / size
    if(this.sub==='hudDanger'){cv.text(tr('More than one at once: they take turns every 2 s in the same place. The four share one Position / size.'),100,380,20,'#a8b6c8',{literal:true});
     this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');}
@@ -673,7 +684,7 @@ class SettingsPage{
  }
  // (1.6.22, the user) a settings screen whose choices are saved at once ends with Done (the same as Back: to its menu); a
  // step of a longer setup, a screen opened from another one and a submenu keep Back
- backLabel(){const o=this.open;return !o||SUB_BACK.includes(o)||o==='headway'&&this.headwayReturn||o==='bcCheck'&&this.bcFromFollow?'Back':tr('Done');}
+ backLabel(){const o=this.open;return !o||SUB_BACK.includes(o)||o==='bcCheck'&&this.bcFromFollow?'Back':tr('Done');}
  backButton(cv,targets){this.button(cv,targets,this.backLabel(),1210,448,326,64,()=>this.back(),false,'back');}
  drawChoices(cv,cfg,targets){
   const item=this.item(),list=options(item,cfg),start=Math.max(0,Math.min(list.length-4,this.choice-1));cv.text(tr(ROW_LABELS[item.key]||item.label),100,126,32,'#ef4050');
@@ -930,6 +941,8 @@ class SettingsPage{
   cv.text(tr('The car ahead as the radar measures it: time gap at your speed and distance (Detailed: closing speed too).'),100,252,21,'#c1cddd',{literal:true});
   cv.text(tr('Standing behind a car that moves off: Moving off in green for 3 s.'),330,122,18,'#3ddc6a',{literal:true});
   // (1.5.25) the safe step's colour: blue (as before) or white; amber and red stay. Bottom left, clear of the car's values
+  // (1.6.63) HUD lamps' own row; the drive modes are still the lane lines' (display-config inChosenModes)
+  cv.text(tr('Drive modes: as chosen in Lane lines, More settings'),100,444,16,'#ffad45',{literal:true});
   cv.text(tr('Usual colour'),100,490,22,'#f3f5f7',{literal:true});
   [['blue','Blue'],['white','White']].forEach((o,i)=>this.button(cv,local,tr(o[1]),260+i*212,452,200,56,()=>set('hudHeadwayColor',o[0]),cfg.hudHeadwayColor===o[0],'headwaycolor-'+o[0]));
   {const hh=this.liveState&&this.liveState.headway;
@@ -961,43 +974,45 @@ class SettingsPage{
   // (1.3.109) Position / size: Basic → HUD position / size → HUD features
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // Lane lines (1.3.77, lane-lines.js): on / off and what the helper receives from the front camera's lane list
+ // Lane lines (1.3.77, lane-lines.js). (1.6.63, the user: the screen had too much on it) the look as four picture cards,
+ // the lanes beside ours, and More settings for the rest; the lead-car headway is its own row of HUD lamps
  drawLaneLines(cv,cfg,targets){
-  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.laneLines,f=v=>v===null||v===undefined?'-':String(v);
+  const local=[],on=cfg.hudLaneLines==='on',now=on?cfg.hudLaneLook||'basic':'off',pics=typeof cv.drawImage==='function'&&typeof cv.fillRect==='function';
   cv.text(tr('Lane lines'),100,126,32,'#ef4050',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*242,146,230,64,()=>set('hudLaneLines',o[0]),cfg.hudLaneLines===o[0],'lanes-'+o[0]));
+  LANE_LOOKS.forEach(([k,l],i)=>{const x=84+i*367;
+   this.button(cv,local,'',x,146,351,226,()=>{if(k!=='off')this.settings.set('hudLaneLook',k);this.settings.set('hudLaneLines',k==='off'?'off':'on');this.changed();},now===k,'lanes-'+k);
+   if(pics)cv.fillRect(x+14,160,323,144,'#020305');
+   const im=k==='off'||!pics?null:lanePic(k,cfg);if(im)cv.drawImage(im.d,im.w,im.h,x+25,169,300,126);else if(k==='off')cv.text(tr('Not shown'),x+175,240,22,'#7f8b9a',{align:'center',literal:true});
+   cv.text(tr(l),x+175,350,30,'#f3f5f7',{align:'center',font:'bold',literal:true});});
+  cv.text(tr('Basic+ and 8-bit: the road bends in a curve · a frame round the car ahead · the road coloured when it is close · turn arrows'),100,402,19,'#c1cddd',{literal:true});
+  cv.text(tr('Side lanes: the opposite carriageway is not drawn once it is recognised (a yellow line or oncoming cars).'),100,428,17,'#91a1b6',{literal:true});
   // (1.4.46, the user) the lanes beside ours: chosen once the lane lines are on (dimmed while off); pressed again it goes off
-  {const on=cfg.hudLaneLines==='on',sides=cfg.hudLaneSides==='on';this.button(cv,local,tr('Side lanes'),568,146,230,64,()=>{if(on)set('hudLaneSides',sides?'off':'on');},on&&sides,'lanes-sides');if(!on)cv.roundRect(568,146,230,64,6,[0,0,0,140]);}
-  // the lane's surface (1.3.85): the dark road, or lit green like the reference
-  cv.text(tr('Lane colour'),830,190,22,'#8d97a4',{literal:true});
-  [['dark','Default'],['green','Lime green']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1000+i*266,146,254,64,()=>set('hudLaneSurface',o[0]),cfg.hudLaneSurface===o[0],'lanesurface-'+o[0]));
-  // (1.5.22) the live status, when there is one, takes the description's two lines (the drive-mode row is below them)
-  const liveLanes=cfg.hudLaneLines==='on'&&x;
-  if(!liveLanes)cv.text(tr('The lines either side of the car as the front camera sees them, above the headway badge. Near a line for 0.7 s amber (from 30 km/h), on the line red (blue with the turn signal: a lane change).'),100,236,17,'#c1cddd',{literal:true});
-  if(!liveLanes)cv.text(tr('Needs the lead-car helper (installed with Cluster Redline from the Store).'),100,258,16,'#91a1b6',{literal:true});
-  if(liveLanes){const on=x.helper==='connected',n=x.now,side=(s,lb)=>tr(lb)+' '+(s?Math.abs(s.y).toFixed(2)+' m · '+tr(s.type)+' · '+tr(s.color)+' · '+tr('margin')+' '+s.margin.toFixed(2)+' m':'-');
-   cv.text(tr('Lead-car helper')+': '+(on?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)'))+' · '+tr('received')+' '+f(x.rx)+' · '+tr('lines')+' '+f(x.lines)+' · '+tr('visibility')+' '+f(x.visibility),100,236,15,on&&x.rx?'#5ee08f':on?'#c1cddd':'#ffad45',{literal:true});
-   cv.text(n?side(n.left,'Left')+'   '+side(n.right,'Right')+(n.width!==null?'   '+tr('lane width')+' '+n.width.toFixed(2)+' m':''):tr('no lane lines seen'),100,258,15,n?'#c1cddd':'#7f8b9a',{literal:true});}
+  this.button(cv,local,tr('Side lanes'),84,448,351,64,()=>{if(on)this.settings.set('hudLaneSides',cfg.hudLaneSides==='on'?'off':'on');this.changed();},on&&cfg.hudLaneSides==='on','lanes-sides');if(!on)cv.roundRect(84,448,351,64,6,[0,0,0,140]);
+  this.button(cv,local,tr('More settings'),451,448,351,64,()=>{this.open='laneMore';this.choice=0;this.changed();},false,'lanes-more');
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // (1.6.63) the lane picture's other settings, and what the helper receives
+ drawLaneMore(cv,cfg,targets){
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.laneLines,f=v=>v===null||v===undefined?'-':String(v);
+  cv.text(tr('Lane lines')+' · '+tr('More settings'),100,122,30,'#ef4050',{literal:true});
+  const row=(label,y,list,at)=>{const x0=at||344;let z=20;while(z>14&&cv.textWidth(tr(label),z)>232)z--;cv.text(tr(label),x0-244,y+33,z,'#f3f5f7',{literal:true});list.forEach(([l,on,id,act],i)=>this.button(cv,local,tr(l),x0+i*212,y,200,50,act,on,id));};
   // (1.5.22, the user) the drive modes the lane lines show in: any of Sport / Comfort / Eco / Adaptive (each press
   // adds or takes one away); the sporty modes count as Sport, and so on (display-config laneGroup)
-  {const chosen=D.laneModesOf(cfg.hudLaneModes).split(',').filter(Boolean);cv.text(tr('Drive modes shown in'),100,295,20,'#dce2ea',{literal:true});
-   [['sport','Sport'],['comfort','Comfort'],['eco','Eco'],['adaptive','Adaptive']].forEach(([m,l],i)=>{const on=chosen.indexOf(m)>=0;
-    this.button(cv,local,tr(l),344+i*212,266,200,46,()=>{const next=on?chosen.filter(c=>c!==m):chosen.concat(m);set('hudLaneModes',D.laneModesOf(next.join(',')));},on,'lanemode-'+m);});
-   cv.text(tr(chosen.length?'Lane lines and headway: only in the modes chosen':'No mode chosen: the lane lines and headway show in none'),1196,295,16,chosen.length?'#ffad45':'#ff6b6b',{literal:true});}
-  // (1.4.41, the user: it belongs to the lane picture) the cut-in and pedestrian / cyclist warnings set here, not in HUD lamps
-  cv.text(tr('Cut-in and pedestrian warnings'),100,349,20,'#f3f5f7',{literal:true});
-  [['on','On'],['off','Off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),556+i*212,318,200,48,()=>set('hudRoadAlerts',o[0]),(cfg.hudRoadAlerts==='off'?'off':'on')===o[0],'lanes-road-'+o[0]));
-  // (1.5.25) the cars' colour: grey (the car art) or white (the user's picture)
-  cv.text(tr('Car colour'),992,349,20,'#f3f5f7',{literal:true});
-  [['grey','Grey'],['white','White']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1110+i*212,318,200,48,()=>set('hudLaneCars',o[0]),cfg.hudLaneCars===o[0],'lanecars-'+o[0]));
-  // (1.4.41, the user: too many items in HUD lamps) the lead-car headway set here too: its mode, and its own screen
-  // (distance correction, the departure alert, what the radar sends) from Headway settings
-  cv.text(tr('Lead-car headway'),100,409,22,'#f3f5f7',{literal:true});
-  [['off','Off'],['simple','Simple'],['detail','Detailed']].forEach((o,i)=>this.button(cv,local,tr(o[1]),344+i*212,376,200,50,()=>set('hudHeadway',o[0]),cfg.hudHeadway===o[0],'lanes-headway-'+o[0]));
-  this.button(cv,local,tr('Headway settings'),992,376,544,50,()=>{this.headwayReturn=true;this.open='headway';this.choice=0;this.changed();},false,'lanes-headway-more');
+  {const chosen=D.laneModesOf(cfg.hudLaneModes).split(',').filter(Boolean);
+   row('Drive modes shown in',146,[['sport','Sport'],['comfort','Comfort'],['eco','Eco'],['adaptive','Adaptive']].map(([m,l])=>{const on=chosen.indexOf(m)>=0;return [l,on,'lanemode-'+m,()=>set('hudLaneModes',D.laneModesOf((on?chosen.filter(c=>c!==m):chosen.concat(m)).join(',')))];}));
+   cv.text(tr(chosen.length?'Lane lines and headway: only in the modes chosen':'No mode chosen: the lane lines and headway show in none'),1196,179,16,chosen.length?'#ffad45':'#ff6b6b',{literal:true});}
   // the amber warning's sensitivity (1.3.95; 1.4.41, the user: off, 1, 5 (the default) or 10 cm from the line)
-  cv.text(tr('Lane line warning'),100,489,20,'#f3f5f7',{literal:true});
-  [['off','Off'],['1','1 cm'],['5','5 cm'],['10','10 cm']].forEach((o,i)=>this.button(cv,local,tr(o[1]),344+i*212,448,200,64,()=>set('hudLaneSensitivity',o[0]),(cfg.hudLaneSensitivity||'5')===o[0],'lanesens-'+o[0]));
+  row('Lane line warning',216,[['off','Off'],['1','1 cm'],['5','5 cm'],['10','10 cm']].map(o=>[o[1],(cfg.hudLaneSensitivity||'5')===o[0],'lanesens-'+o[0],()=>set('hudLaneSensitivity',o[0])]));
+  row('Cut-in and pedestrian warnings',286,[['on','On'],['off','Off']].map(o=>[o[1],(cfg.hudRoadAlerts==='off'?'off':'on')===o[0],'lanes-road-'+o[0],()=>set('hudRoadAlerts',o[0])]));
+  // the lane's surface (1.3.85: the dark road, or lit green) and the cars' colour (1.5.25: grey or white); the 8-bit look has its own
+  row('Lane colour (Basic, Basic+)',356,[['dark','Default'],['green','Lime green']].map(o=>[o[1],cfg.hudLaneSurface===o[0],'lanesurface-'+o[0],()=>set('hudLaneSurface',o[0])]));
+  row('Car colour (Basic, Basic+)',356,[['grey','Grey'],['white','White']].map(o=>[o[1],cfg.hudLaneCars===o[0],'lanecars-'+o[0],()=>set('hudLaneCars',o[0])]),1124);
+  // the live status, when there is one, else what the lines mean
+  if(cfg.hudLaneLines==='on'&&x){const on=x.helper==='connected',n=x.now,side=(s,lb)=>tr(lb)+' '+(s?Math.abs(s.y).toFixed(2)+' m · '+tr(s.type)+' · '+tr(s.color)+' · '+tr('margin')+' '+s.margin.toFixed(2)+' m':'-');
+   cv.text(tr('Lead-car helper')+': '+(on?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)'))+' · '+tr('received')+' '+f(x.rx)+' · '+tr('lines')+' '+f(x.lines)+' · '+tr('visibility')+' '+f(x.visibility),100,474,15,on&&x.rx?'#5ee08f':on?'#c1cddd':'#ffad45',{literal:true});
+   cv.text(n?side(n.left,'Left')+'   '+side(n.right,'Right')+(n.width!==null?'   '+tr('lane width')+' '+n.width.toFixed(2)+' m':''):tr('no lane lines seen'),100,496,15,n?'#c1cddd':'#7f8b9a',{literal:true});}
+  else{cv.text(tr('The lines either side of the car as the front camera sees them, above the headway badge. Near a line for 0.7 s amber (from 30 km/h), on the line red (blue with the turn signal: a lane change).'),100,438,16,'#c1cddd',{literal:true});
+   cv.text(tr('Needs the lead-car helper (installed with Cluster Redline from the Store).'),100,474,16,'#91a1b6',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.8) HUD · give way to ACC: on / off, what it does, and the stock ACC's area (Position / size)

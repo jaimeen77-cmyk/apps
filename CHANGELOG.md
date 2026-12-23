@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.63 (three looks for the lane lines, the opposite carriageway hidden)
+
+- The user, from mock-ups: an 8-bit arcade look for the lane picture; bends, a frame round the car ahead, the road coloured up to a near car and turn arrows in the usual look too. Lane lines are now Off / **Basic** / **Basic+** / **8-bit** (`hudLaneLook`, Basic by default: the picture as before). Basic+ (`lane-lines.js`) and 8-bit (`lane-8bit.js`, dots of 2 HUD px) both have the four.
+- The bend follows the steering wheel (`lane-bend.js`), read by the helper as for the AR navigation layout. The wheel's straight-ahead angle is learned in the first 20 s or so of driving; until then the road is straight. Also straight below 30 km/h, with the turn signal on and with the wheel turned past 90 degrees. It is the bend being driven, not the one ahead. The steering ratio and wheelbase are estimates.
+- The user: with side lanes on, a car coming the other way looked like one driving along with us; once the left lane is recognised as the opposite one, do not show it. `lane-opposite.js` tells which way each car goes (our speed plus the change of its distance) and hides a side whose line is yellow or where an oncoming car was seen, in every look. It comes back at once with a car driving our way in it or our own lane change, or after 60 s of driving without another sign. On the recordings of 2026-12-01, oncoming cars were drawn in 4 frames instead of 73, cars driving our way in 268 instead of 282. A car the mirror lamp warns of is still drawn.
+- The user: too much on the settings screen, and the headway is another feature. Lane lines: four picture cards, Side lanes, More settings (drive modes, warnings, colours, what the helper receives). Lead-car headway: its own row in HUD lamps. No setting was removed; the headway still shares the lane lines' drive modes.
+- The lane lines ask for our speed themselves (before, only with the headway, the vehicle alerts and others).
+- road-alerts.log: each road user has a fifth value, the camera's movement state as sent, to find out what its numbers mean.
+- Not tried in a car yet. The yellow line's colour value has not been seen in the user's recordings.
+- Tests: `lane-looks`, `lane-bend`, `lane-opposite`, `lanes-headway`, `lane-modes`, `lane-sides`, `road-log`.
+
 ## HUD Redline 1.6.62 (navigation log: the shape of the turn ahead), lead helper 0.14.29
 
 - The user: the car's own navigation draws its turns differently, an L-shaped bend or a large three-way junction. If those values are collected, can HUD Redline draw them? The navigation log now writes, beside the cameras:
