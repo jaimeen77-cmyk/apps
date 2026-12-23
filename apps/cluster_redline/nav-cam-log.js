@@ -6,8 +6,16 @@
 //   event ..  the route event list's answer (GuidanceEventList.queryContent, vehicle-alerts.js): its state, and each
 //             camera, school zone and speed limit event as sent; hud view .. the event of each view the car draws itself
 //   list cam  a camera of the public list ahead (its distance and limit), so a drive past one the car said nothing about shows
-// Read only: no view is registered. No position, road name, destination or description is kept.
+// (1.6.62, the user: the car's own guidance draws an L-shaped bend or a large three-way junction; can the HUD?) and the
+// shape of the turn ahead, as far as the car gives it (turnOf): its kind, the junction's shape (detailedGeometry), a
+// roundabout's exit angle, and the angle between the road in and the road out, worked out here from their end points:
+//   event turn    the route event list's next turns, asked for here (whatever the HUD shows)
+//   bmw turn      Guidance.conclusiveDart
+//   hud drawn ..  what the car draws itself as it changes (viewContentChanged; on a G30 getViewContent said NONE all the time)
+// Read only: no view is registered. No position, road name, destination or description is kept, and no coordinate: the
+// angle and the two roads' rough lengths only.
 const {shownDistance}=require('./vehicle-alerts');
+const {queryParams}=require('./route-events-config');
 const POLL_MS=2000,CONFIG_MS=30000,QUEUE=80,RAW=1500,MAX_VIEWS=8;
 const CAM=/camera|speed|school|zone|hazard|danger|warn/i;
 const PRIVATE=/description|destination|name|road|street|text|address|position|coordinat|lat|lon|poi/i;
@@ -20,19 +28,44 @@ function plain(v,depth){
  const out={};if(depth>5)return out;
  Object.keys(v).slice(0,24).forEach(k=>{if(!PRIVATE.test(k))out[k]=plain(v[k],depth+1);});return out;
 }
-/** One event of the union: {kind, m (metres or null), raw (camera kinds only)}. */
+const SHAPE=['direction','branchType','detailedGeometry','exitNumber','exitAngle','driveDirection','changeSide','passiveManeuverType','mainRoadDirection','dangerousCurveDirection','guidingStep','combinedManeuverType'];
+const RAD=Math.PI/180,wrap=d=>((d+540)%360+360)%360-180;
+const point=c=>object(c)&&c.coordinatesValid!==false&&[c.latitude,c.longitude].every(v=>typeof v==='number'&&isFinite(v))&&Math.abs(c.latitude)<=90&&Math.abs(c.longitude)<=180&&(c.latitude!==0||c.longitude!==0)?c:null;
+// metres east and north from a to b
+const leg=(a,b)=>[(b.longitude-a.longitude)*Math.cos(a.latitude*RAD)*111320,(b.latitude-a.latitude)*110540],far=(a,b)=>Math.hypot.apply(null,leg(a,b));
+/** The turn's angle from the junction's roads (roadlinks): {angle: degrees, right positive; in, out: the roads' lengths and
+ *  gap: how far they end from the turning point, metres}, or why there is none. A road's points may come in either order: its
+ *  end further from the turning point is taken as the far one. */
+function linkTurn(links){
+ const v=object(links)?links.value:null;if(!object(v))return 'none';
+ const ends=l=>object(l)?[point(l.startPointCoordinate),point(l.endPointCoordinate)]:[null,null],a=ends(v.entryLink),b=ends(v.exitLink);
+ if(!a[0]||!a[1]||!b[0]||!b[1])return 'not valid';
+ let at=point(v.turningPoint);const given=!!at;
+ if(!at){let best=Infinity;a.forEach(p=>b.forEach(q=>{const d=far(p,q);if(d<best){best=d;at=p;}}));}
+ const order=l=>far(at,l[0])>far(at,l[1])?[l[0],l[1]]:[l[1],l[0]],i=order(a),o=order(b),x=leg(i[0],at),y=leg(at,o[0]);
+ if(Math.hypot(x[0],x[1])<1||Math.hypot(y[0],y[1])<1)return 'too short';
+ const deg=p=>Math.atan2(p[0],p[1])/RAD,five=m=>Math.min(9995,Math.round(m/5)*5);
+ return {angle:Math.round(wrap(deg(y)-deg(x))),in:five(far(at,i[0])),out:five(far(at,o[0])),gap:five(Math.max(far(at,i[1]),far(at,o[1]))),point:given};
+}
+/** What the car says of a turn's shape, without anything that names a place; null when it says nothing. */
+function turnOf(b){
+ const out={};SHAPE.forEach(k=>{const v=b[k];if(typeof v==='string')out[k]=v.slice(0,60);else if(typeof v==='number'&&isFinite(v))out[k]=v;});
+ if(b.roadlinks!==undefined)out.roads=linkTurn(b.roadlinks);
+ return Object.keys(out).length?out:null;
+}
+/** One event of the union: {kind, m (metres or null), raw (camera kinds only), turn (the other kinds: turnOf)}. */
 function eventOf(e){
  if(!object(e))return null;const keys=Object.keys(e).filter(k=>e[k]!==undefined&&e[k]!==null);if(keys.length!==1)return null;
  const b=object(e[keys[0]])?e[keys[0]]:{},d=object(b.formattedDistance)?b.formattedDistance:null,n=d?Number(d.rawDistance):NaN,k=d&&UNITS[d.unit];
  const out={kind:keys[0].slice(0,40),m:isFinite(n)&&k?Math.round(n*k):null};
- if(CAM.test(out.kind))out.raw=plain(b,0);
+ if(CAM.test(out.kind))out.raw=plain(b,0);else{const t=turnOf(b);if(t)out.turn=t;}
  return out;
 }
-// the same event nearer is a new line only every 50 m
-const keyOf=x=>x.kind+'|'+(x.m===null?'-':shownDistance(x.m))+'|'+(x.raw?JSON.stringify(Object.assign({},x.raw,{formattedDistance:0,distanceToDestination:0,uid:0})):'');
+// the same event nearer is a new line only every 50 m (1.6.62: a turn further than 500 m, every 500 m)
+const keyOf=x=>x.kind+'|'+(x.m===null?'-':!x.raw&&x.m>500?'~'+Math.round(x.m/500):shownDistance(x.m))+'|'+(x.turn?JSON.stringify(x.turn):'')+'|'+(x.raw?JSON.stringify(Object.assign({},x.raw,{formattedDistance:0,distanceToDestination:0,uid:0})):'');
 class NavCamLog{
  constructor(clock,call,wall){this.clock=clock;this.call=call;this.wall=wall||Date.now;this.on=false;this.epoch=0;this.reset();}
- reset(){this.last={};this.queue=[];this.configs={};this.pending=false;this.lastPoll=-Infinity;this.cam=null;this.epoch++;}
+ reset(){this.last={};this.queue=[];this.configs={};this.pending=false;this.lastPoll=-Infinity;this.asking=false;this.lastAsk=-Infinity;this.cam=null;this.epoch++;}
  set(on){if(on===this.on)return;this.on=on;this.reset();}
  /** A line when the value differs from the last one under this name. */
  note(k,v,key){
@@ -49,6 +82,27 @@ class NavCamLog{
   this.events('event camera',ev.map(eventOf).filter(x=>x&&x.raw));
  }
  events(name,list){this.note(name,list.length?list.slice(0,6):null,list.length?list.map(keyOf).join('/'):'none');}
+ /** (1.6.62) The car's own next turn (Guidance.conclusiveDart). */
+ dart(v){if(!this.on)return;const e=eventOf(object(v)?v.maneuver:null);this.events('bmw turn',e?[e]:[]);}
+ /** (1.6.62) What the car draws in a view of its own, as it changes (viewContentChanged). */
+ drawn(v){
+  if(!this.on)return;const id=object(v)&&typeof v.viewId==='string'?v.viewId.slice(0,40):'-',x=object(v)&&object(v.viewContent)?v.viewContent:v;
+  if(!object(x)){this.note('hud drawn '+id,'unreadable');return;}
+  const e=eventOf(x.associatedEvent),type=object(x.type)?x.type.contentType:x.contentType,scene=x.ramsesSceneId;
+  this.note('hud drawn '+id,{type:type===undefined?null:type,scene:typeof scene==='number'?scene:null,event:e},[type,scene,e?keyOf(e):''].join('|'));
+ }
+ /** (1.6.62) The route's next turns, every 2 s, asked as the HUD's own direction asks (route-events-config.js). */
+ turns(now,sub){
+  if(!this.on||this.asking||now-this.lastAsk<POLL_MS)return;
+  if(!sub||sub.available!==true||sub.error||!sub.proxy){this.note('event turn','not available');return;}
+  this.lastAsk=now;this.asking=true;const epoch=this.epoch,mine=()=>epoch===this.epoch;
+  Promise.resolve().then(()=>this.call(sub.proxy,'queryContent',queryParams(),1000)).then(r=>{
+   if(!mine())return;const err=r&&r.GuidanceEventListError;
+   if(!r||err!==0&&err!=='NO_ERROR'){this.note('event turn','refused: '+String(err).slice(0,40));return;}
+   const v=Array.isArray(r.viewContent)&&r.viewContent[0],ev=v&&Array.isArray(v.eventsInView)?v.eventsInView:[];
+   this.events('event turn',ev.map(eventOf).filter(Boolean).slice(0,3));
+  }).catch(e=>{if(mine())this.note('event turn','error: '+String(e&&e.message||e).slice(0,100));}).then(()=>{if(mine())this.asking=false;});
+ }
  /** The public list's camera ahead now ({m, limit, ...} or null). */
  listCam(c){
   if(!this.on)return;
@@ -76,4 +130,4 @@ class NavCamLog{
  }
  take(){const q=this.queue.slice(0,30);this.queue=this.queue.slice(30);return q;}
 }
-module.exports={NavCamLog,eventOf,plain};
+module.exports={NavCamLog,eventOf,plain,linkTurn,turnOf};

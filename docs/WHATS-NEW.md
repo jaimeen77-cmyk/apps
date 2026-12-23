@@ -2,9 +2,16 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.62: the shape of the turn ahead in the navigation log
+
+- The navigation log also has the next turn's kind, the junction's shape, the turn's angle, a roundabout's exit angle and which kind of picture the car's own HUD draws. Nothing on the HUD changes.
+- A log from 1.6.61 could hold road names or a junction's coordinates. Such values are now filtered out. Do not post a 1.6.61 log in public.
+
+Lead-car helper 0.14.29 is needed: update it in the Store too.
+
 ## 1.6.61: navigation log (a check of the car's speed cameras)
 
-A log to find out whether the car gives its speed cameras to apps. Switch on Basic settings → QR log collection → **Navigation log (cameras)**, drive, then download nav-capture.log to a phone. Off by default; no position or destination is written.
+A log to find out whether the car gives its speed cameras to apps. Switch on Basic settings → QR log collection → **Navigation log (cameras)**, drive, then download nav-capture.log to a phone. Off by default.
 
 Lead-car helper 0.14.28 is needed: update it in the Store too.
 

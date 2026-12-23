@@ -1,6 +1,6 @@
 'use strict';
 const INTERFACE='de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent';
-const INSTANCE='Main_Instance',METHODS=['getViewConfig','getViewContent'];
+const INSTANCE='Main_Instance',METHODS=['getViewConfig','getViewContent'],CHANGED='viewContentChanged';
 const validId=v=>typeof v==='number'&&isFinite(v)&&Math.floor(v)===v&&v>0&&v<0x8000;
 function filterRendered(manifest,catalog,optional,missing) {
     const proxy=manifest.proxies&&manifest.proxies[INTERFACE];
@@ -12,6 +12,9 @@ function filterRendered(manifest,catalog,optional,missing) {
         delete manifest.proxies[INTERFACE];if(missing)missing[INTERFACE]=optional[INTERFACE];return manifest;
     }
     proxy.attributes={registeredViews:'r'};proxy.methods=METHODS.slice();
+    // (1.6.62) the car's own note that what it draws has changed, where its catalog has it (nav-cam-log.js, read only)
+    const changed=definition.events&&definition.events[CHANGED],id=changed&&changed.eventId;
+    if(Number.isInteger(id)&&id>=0x8000&&id<=0xffff)proxy.broadcasts=[CHANGED];else delete proxy.broadcasts;
     return manifest;
 }
-module.exports={INTERFACE,INSTANCE,METHODS,filterRendered};
+module.exports={INTERFACE,INSTANCE,METHODS,CHANGED,filterRendered};

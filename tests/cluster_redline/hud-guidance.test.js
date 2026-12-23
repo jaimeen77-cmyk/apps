@@ -34,5 +34,8 @@ function fixture(options){
   const d=JSON.parse(JSON.stringify(catalog));mutation(d);const m={proxies:{[INTERFACE]:{attributes:{registeredViews:'rw'},methods:['setViewConfig','getViewContent']}}};
   filterRendered(m,d,optional);if(m.proxies[INTERFACE]){assert.deepStrictEqual(m.proxies[INTERFACE].methods,['getViewConfig','getViewContent']);assert.deepStrictEqual(m.proxies[INTERFACE].attributes,{registeredViews:'r'});}else assert.notDeepStrictEqual(d,catalog);
  }
+ // 1.6.62: the car's note that its drawing changed is asked for only where the catalog has it, with an event's id
+ [[{viewContentChanged:{eventId:0x8001}},['viewContentChanged']],[{viewContentChanged:{eventId:3}},undefined],[{},undefined],[undefined,undefined]].forEach(([events,want])=>{const d=JSON.parse(JSON.stringify(catalog));if(events)d.interfaces[INTERFACE].events=events;
+  const m={proxies:{[INTERFACE]:{methods:[]}}};filterRendered(m,d,optional);assert.deepStrictEqual(m.proxies[INTERFACE].broadcasts,want);});
  console.log('PASS: existing HUD/HIGH_GUIDING views only, valid turn decoding, ambiguity/error/stale/route/stop gates, no overlapping reads or view writes, strict optional capabilities');
 })().catch(e=>{console.error(e);process.exitCode=1;});

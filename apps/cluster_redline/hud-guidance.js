@@ -1,6 +1,6 @@
 'use strict';
 const {decodeDart}=require('./native-navigation');
-const {INTERFACE,INSTANCE,METHODS}=require('./hud-guidance-config');
+const {INTERFACE,INSTANCE,METHODS,CHANGED}=require('./hud-guidance-config');
 const ok=r=>r&&(r.GenericListError===0||r.GenericListError==='NO_ERROR');
 // Read existing HUD views only. Never create/register a view, request a stream,
 // change its settings or use CID/cluster content as a HUD maneuver.
@@ -58,4 +58,4 @@ class HudGuidance {
     }
     status(now) {return {state:this.state,available:!!(this.sub&&this.sub.available===true&&!this.sub.error),pending:this.pending,ageMs:this.at===null?null:Math.max(0,now-this.at),views:this.views.slice(),error:this.lastError};}
 }
-module.exports={HudGuidance,INTERFACE,INSTANCE,METHODS};
+module.exports={HudGuidance,INTERFACE,INSTANCE,METHODS,CHANGED};
