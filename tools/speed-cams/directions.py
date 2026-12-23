@@ -4,14 +4,19 @@
    The two names are looked up on the map: both found and in line = 'both', one of them = 'A' or 'B';
  - the road's shape: Korea drives on the right, so a camera at the right of a road's middle, or beside a one way carriageway,
    faces that side's cars. How often each case is right is learned from the 'both' cameras (each case 88-95 % at best);
+ - (1.6.57) a signal camera stands past its junction: 8-25 m from one, about 85 % (from the traffic lights about 88 %);
+   'across from' a building it is on the far side; and the list's up / down column (도로노선방향), right 69 % alone, more
+   where the province and the kind of road make it plain. Each clue's weight is learned from the 'both' cameras too;
  - its neighbours: 1-3 m apart mostly the same way, more than 15 m apart along the road mostly the other way.
 These are added up as odds. Checked on places left out of the learning, 2026-12.
 
     python3 tools/speed-cams/directions.py cams.csv <folder with overture.py's four files> directions.json
-Then: python3 tools/speed-cams/build.py cams.csv directions.json     Needs pyarrow, numpy, shapely.
+Then: python3 tools/speed-cams/build.py cams.csv directions.json     Needs pyarrow, numpy, scipy, shapely.
 directions.json: {row of the CSV: [way the checked cars go in degrees, how sure 0.5-1]}. The map itself is not in the app."""
 import collections as C,csv,json,math,re,sys
 import numpy as np,pyarrow.parquet as pq,shapely
+from scipy.optimize import minimize
+from scipy.spatial import cKDTree
 S=sys.argv[2]
 num=lambda s:float(s) if re.fullmatch(r'\d+(\.\d+)?',s or '') else 0
 g=lambda r,k:(r.get(k) or '').strip()
@@ -74,6 +79,16 @@ def find(name,p,me):
         if any(q[0]<lim and abs((math.atan2(q[1],q[2])-b+math.pi)%(2*math.pi)-math.pi)>0.8 for q in c[1:]):return None
         return math.degrees(b)%360,c[0][0],c[0][3].split(':')[0][:3]
     return None
+# the building the place is named after, when the camera is across from it: (east, north) in metres
+across={}
+for i,p,w,r in cams:
+    n=re.sub(r'\(.*','',w)
+    if re.search(AR,n) or not re.search(r'건너|맞은|반대',n):continue
+    n=norm(re.sub(r'(건너편?|맞은편|반대편).*','',n))
+    if len(n)<3:continue
+    for v in alts(n):
+        c=[((lo-p[1])*88300,(la-p[0])*110540) for la,lo,k in G.get(v,()) if not k.startswith(('cam','div'))];c=[q for q in c if math.hypot(*q)<300]
+        if c:across[str(i)]=min(c,key=lambda q:math.hypot(*q));break
 res={}
 def cd(a,b):return abs((a-b+180)%360-180)
 for i,p,w,r in cams:
@@ -136,18 +151,44 @@ def guess(i):
         h=z[0] if z[2]=='R' else (z[0]+180)%360;d=z[1];key=('side',how=='any','<3' if d<3 else '3-6' if d<6 else '6-12' if d<12 else '12-20' if d<20 else '>20')
     return z[0],h,key
 G={i:guess(i) for i in Q};G={i:v for i,v in G.items() if v}
+# --- the clues, each + for the way h of guess() and - against it
+rd=np.array([c not in('service','living_street') for c in cl]);co,ix=shapely.get_coordinates(geo[rd],return_index=True)
+first=np.r_[True,ix[1:]!=ix[:-1]];last=np.r_[ix[1:]!=ix[:-1],True]
+u,inv=np.unique(np.round(co*2).astype(np.int64),axis=0,return_inverse=True)
+JN=u[np.bincount(inv.ravel(),weights=np.where(first|last,1,2))>=3]/2.   # three road ends or more meet
+z=pq.read_table(S+'/infra.parquet');SG=np.array([((b['xmin']+b['xmax'])/2*88300,(b['ymin']+b['ymax'])/2*110540) for b,k in zip(z['bbox'].to_pylist(),z['class'].to_pylist()) if k=='traffic_signals'])
+trees=[(JN,cKDTree(JN),12),(SG,cKDTree(SG),25)]
+KEYS={k:n for n,k in enumerate(sorted({v[2] for v in G.values()},key=str))}
+SIDO={k:n for n,k in enumerate(sorted({g(r,'시도명') for r in R}))};KIND={k:n for n,k in enumerate(sorted({g(r,'도로종류') for r in R}))}
+nK,nJ,nA=len(KEYS),2*2*7,4;NF=nK+nJ+nA+3*(1+len(SIDO)+len(KIND))
+def clues(i):
+    ax,h,k=G[i];r=R[int(i)];x=np.zeros(NF);x[KEYS[k]]=1;a=math.radians(h);p=(num(r['경도'])*88300,num(r['위도'])*110540)
+    for n,(pts,tr,wide) in enumerate(trees):
+        z=[]
+        for j in tr.query_ball_point(p,90):
+            e,o=pts[j][0]-p[0],pts[j][1]-p[1]
+            if abs(e*math.cos(a)-o*math.sin(a))<wide:z.append(e*math.sin(a)+o*math.cos(a))
+        if z:q=min(z,key=abs);x[nK+n*14+(7 if g(r,'단속구분').lstrip('0')=='2' else 0)+sum(abs(q)>=e for e in(4,8,15,25,40,60))]=1 if q>0 else -1
+    if i in across:
+        e,o=across[i];q=e*math.cos(a)-o*math.sin(a);x[nK+nJ+sum(abs(q)>=e for e in(15,40,90))]=1 if q>0 else -1
+    v=g(r,'도로노선방향').lstrip('0')
+    if v in('1','2'):
+        b=a-math.atan2((126.98-num(r['경도']))*.79,37.55-num(r['위도']));q=np.array([math.cos(a),math.sin(a),math.cos(b)])*(1 if v=='1' else -1);n=nK+nJ+nA
+        for m in(0,1+SIDO[g(r,'시도명')],1+len(SIDO)+KIND[g(r,'도로종류')]):x[n+3*m:n+3*m+3]=q
+    return x
+X={i:clues(i) for i in G}
 def learn(sel):
-    a=C.defaultdict(lambda:[2,3])  # right, all (a weak prior)
-    for i,(ax,h,k) in G.items():
-        if sel(i) and i in D and D[i][1]=='both' and min(cd(D[i][0],ax),180-cd(D[i][0],ax))<45:a[k][1]+=1;a[k][0]+=cd(h,D[i][0])<90
-    return {k:min(.96,v[0]/v[1]) for k,v in a.items()}
+    l=[i for i in G if sel(i) and i in D and D[i][1]=='both' and min(cd(D[i][0],G[i][0]),180-cd(D[i][0],G[i][0]))<45]
+    A=np.array([X[i]*(1 if cd(G[i][1],D[i][0])<90 else -1) for i in l])
+    w=minimize(lambda w:(np.logaddexp(0,-A@w).sum()+w@w,-(A.T@(1/(1+np.exp(np.clip(A@w,-50,50)))))+2*w),np.zeros(NF),jac=True,method='L-BFGS-B').x
+    return {i:1/(1+math.exp(-max(-3.5,min(3.5,X[i]@w)))) for i in G}   # how likely h is the way, .97 at most
 T=learn(lambda i:True)
 lo=lambda p:math.log(p/(1-p))
 TX={'both':.97,'A':.88,'B':.88}
 def final(i,T,text=True):
     g=G.get(i);t=D.get(i) if text else None
     if not g:return (t[0],.9 if t[1]=='both' else .7) if t else None
-    ax,h,k=g;L=lo(T.get(k,.5));ang=min(cd(t[0],ax),180-cd(t[0],ax)) if t else None
+    ax,h,k=g;L=lo(T[i]);ang=min(cd(t[0],ax),180-cd(t[0],ax)) if t else None
     if t and ang<60:L+=lo(TX[t[1]])*(1 if ang<45 else .5)*(1 if cd(h,t[0])<90 else -1)
     if L<0:h=(h+180)%360;L=-L
     return h,1/(1+math.exp(-L))
@@ -188,7 +229,16 @@ def spread(F0,PR,rounds=4,damp=.75):
         for (i,j),m in new.items():L[i]+=max(-2.2,min(2.2,m)) if False else m
         msg=new
     return {i:(ax[i] if L[i]>=0 else (ax[i]+180)%360,1/(1+math.exp(-min(30,abs(L[i]))))) for i in ids if ax[i] is not None}
+if '--check' in sys.argv:   # the places left out of the learning, their words not read
+    fold=lambda i:hash((int(P[i][0]//20000),int(P[i][1]//20000)))%5;res=[]
+    for q in range(5):
+        T2=learn(lambda i:fold(i)!=q);PR,_=rel(lambda i:fold(i)!=q)
+        F2={i:final(i,T2,fold(i)!=q) for i in ids};F2=spread({i:v for i,v in F2.items() if v},PR)
+        res+=[(F2[i][1],cd(F2[i][0],D[i][0])<90) for i in D if D[i][1]=='both' and i in F2 and fold(i)==q]
+    print('check',len(res),'cameras, right %.1f %%'%(100*sum(b for a,b in res)/len(res)))
+    for lo_,hi in((.6,.7),(.7,.8),(.8,.85),(.85,.9),(.9,.95),(.95,1.01)):
+        v=[b for a,b in res if lo_<=a<hi];print('  said %.2f-%.2f: %5d (%4.1f %%), right %.1f %%'%(lo_,hi,len(v),100*len(v)/len(res),100*sum(v)/max(1,len(v))))
 PR,_=rel(lambda i:True);F=spread(F,PR,4,.75)
 F={i:(v[0],v[1] if i in D else min(v[1],.94)) for i,v in F.items()}   # without words never 'certain': 93 % were right there
 json.dump({i:[round(v[0]%360,1),round(v[1],3)] for i,v in F.items() if v[1]>=.6},open(sys.argv[3],'w'))
-c=C.Counter('certain' if v[1]>=.95 else 'likely' if v[1]>=.85 else 'unknown' for v in F.values());print(len(ids),'cameras',dict(c))
+c=C.Counter('certain' if v[1]>=.95 else 'likely' if v[1]>=.8 else 'unknown' for v in F.values());print(len(ids),'cameras',dict(c))
