@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.57 (more cameras facing the other way left out)
+
+- **The way a camera faces is known for 80 % of the list** (71 % before; `tools/speed-cams/directions.py`), and what is held certain is right more often: on places left out of the learning, with their direction words not read, 96 % (92 % before). New clues:
+  - names in the place words that the map writes a little differently are found (both ends of `A→B` for about 3,500 more cameras);
+  - a signal camera stands past its junction (the map's junctions and traffic lights);
+  - "across from" a building puts it on the far side;
+  - the list's up / down column, where the province and the kind of road make it plain.
+- "Likely" now begins at 80 % (85 % before). As before, a likely one still shows when you are over the limit.
+
 ## HUD Redline 1.6.56 (more section cameras; the average ends when you leave the road)
 
 - **Section cameras**: 543 starts (489 before), 437 with a length and so with the average speed (396 before).

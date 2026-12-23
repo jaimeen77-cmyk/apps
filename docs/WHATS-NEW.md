@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.57: fewer cameras facing the other way
+
+More speed cameras that check the opposite lanes are left out: the way a camera faces is now known for 80 % of the list, 71 % before.
+
 ## 1.6.56: more section cameras
 
 - Section cameras that showed as plain speed cameras, and 12 expressway sections missing in the list, are in. There are 543 starts now, 437 of them with the average speed.

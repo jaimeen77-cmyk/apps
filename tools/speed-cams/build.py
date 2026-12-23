@@ -49,8 +49,8 @@ def main():
             length /= 1000
         if length > 30:
             length = 0
-        way = ways.get(str(row))   # [degrees, how sure]; under 85 % it counts as not known
-        way = way if way and way[1] >= 0.85 else None
+        way = ways.get(str(row))   # [degrees, how sure]; under 80 % it counts as not known (85 % until 1.6.57: a likely one still shows over the limit)
+        way = way if way and way[1] >= 0.8 else None
         key = (round(lat * 1e5), round(lon * 1e5), int(limit), flags & 12)
         if key in seen:   # the same place twice (a row each lane, or one for the speed and one for the signal)
             c = seen[key]
