@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.64 (8-bit people, cyclists and motorbikes)
+
+- The user, from a mock-up: the 8-bit look's pedestrian was one flat colour, and the cyclist and the motorbike looked almost the same. Each has its own figure now (`lane-8bit.js`), a larger one near and a smaller one far. Their colours still say what they are: amber or red a warning, violet the one ahead, blue-grey beside us.
+- Nothing else changes. Not tried in a car yet.
+- Tests: `lane-looks`.
+
 ## HUD Redline 1.6.63 (three looks for the lane lines, the opposite carriageway hidden)
 
 - The user, from mock-ups: an 8-bit arcade look for the lane picture; bends, a frame round the car ahead, the road coloured up to a near car and turn arrows in the usual look too. Lane lines are now Off / **Basic** / **Basic+** / **8-bit** (`hudLaneLook`, Basic by default: the picture as before). Basic+ (`lane-lines.js`) and 8-bit (`lane-8bit.js`, dots of 2 HUD px) both have the four.

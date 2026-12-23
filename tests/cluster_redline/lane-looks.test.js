@@ -30,6 +30,9 @@ assert(same(pic(Object.assign({bend:-32},lead('red'))),pic(lead('red'))));
  const y=(c)=>count(pic({look:'8bit',left:{type:'solid',color:c}}),(r,g,b)=>r>240&&g>190&&g<220&&b<80);assert(y('yellow')>60&&!y('white'));
  assert(count(pic({look:'8bit',levels:{left:'ok',right:'over'}}),red,102,150,30,84)>count(pic({look:'8bit'}),red,102,150,30,84)+80);
  [0,1,2,3,4].forEach(type=>assert(count(pic({look:'8bit',alert:{type,x:12,y:3,level:'red',dir:-1,label:'Pedestrian'}}),red,20,100)>60,'type '+type));}
+// (1.6.64) a person, a cyclist and a motorbike are three figures, near and far; the lead's frame goes round them
+[14,34].forEach(gap=>{const f=[0,1,2].map(type=>pic({look:'8bit',lead:{gap,level:'ok',type}}));assert(!same(f[0],f[1])&&!same(f[1],f[2])&&!same(f[0],f[2]),'at '+gap+' m');
+ const lamp=(im)=>count(im,red,90,110,10,48);assert(lamp(f[2])>0&&lamp(f[0])===0&&lamp(f[1])===0,'only the motorbike has a rear lamp');});
 // drawn again only when what shows changes; the bend waits as the places do, a lane that goes does not
 {let up=0;const O=new LL.LaneOverlay({image:()=>1,pixels(){up++;},set(){},drop(){}}),cfg=(k)=>settings({hudLaneLines:'on',hudLaneSides:'on',hudLaneLook:k}),v=(o)=>Object.assign({},base,{others:[],blind:{left:0,right:0},bend:0},o);
  O.tick(v(),cfg('basic'),false,null,0);O.tick(v({bend:-20}),cfg('basic'),false,null,2000);assert.strictEqual(up,1,'Basic: no bend');O.tick(v(),cfg('8bit'),false,null,2010);assert.strictEqual(up,2);
