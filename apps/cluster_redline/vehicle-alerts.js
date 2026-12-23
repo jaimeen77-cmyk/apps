@@ -43,7 +43,7 @@ function speedInfo(item){
 }
 /** One queryContent reply: { ok, error, kinds: {kind: count}, camera, school, speeding }. */
 function decode(reply){
- const out={ok:false,error:null,kinds:{},camera:null,school:null,speeding:null};
+ const out={ok:false,error:null,kinds:{},events:[],camera:null,school:null,speeding:null};
  if(!object(reply)){out.error='no_reply';return out;}
  if(reply.GuidanceEventListError!==undefined&&reply.GuidanceEventListError!==0&&reply.GuidanceEventListError!=='NO_ERROR'){out.error='rejected:'+reply.GuidanceEventListError;return out;}
  const views=reply.viewContent;if(!Array.isArray(views)||!views.length||!object(views[0])||!Array.isArray(views[0].eventsInView)){out.error='shape';return out;}
@@ -53,6 +53,7 @@ function decode(reply){
   const kind=keys[0],item=e[kind];out.kinds[kind]=(out.kinds[kind]||0)+1;
   if(KINDS.indexOf(kind)<0||!object(item)||item.unreliable===true)return;
   const m=metres(item.formattedDistance),text=distanceText(item.formattedDistance),inside=item.isInsideEvent===true,s=speedInfo(item);
+  out.events.push({kind,m,inside,limit:s&&s.limit||null,item});   // (1.6.59) for the check of the car's own cameras (cam-check.js)
   if(s&&s.tooFast&&!out.speeding)out.speeding={limit:s.limit};
   if((kind==='speedCamera'||kind==='speedSectionCamera')&&(inside||m!==null&&m<=CAMERA_NEAR_M)&&(!out.camera||m!==null&&out.camera.m!==null&&m<out.camera.m)){
    const avg=Number(item.averageSpeed);

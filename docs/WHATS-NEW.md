@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.59: a check of the car's own camera warnings
+
+Nothing on the screens changes. With Warning recording on (QR log collection), the speed cameras the car's navigation tells of are compared with the app's list and written down. No position is kept.
+
 ## 1.6.58: cameras that check both ways
 
 Some speed cameras that check both directions could be missing when coming from one side. They are no longer left out.

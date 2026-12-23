@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.59 (value check: does the car's navigation tell of a camera only on its side)
+
+- For a sure way to know which way a speed camera checks (the user). Nothing on the screens changes.
+- With QR log collection → Warning recording on, road-alerts.log gets `cam` lines (`cam-check.js`): each camera of the list passed (how sure its way is, degrees off ours, how often the car's own camera event had its distance), each camera event of the car's from start to end, the first two events of each kind as sent, and the reading's state. No position is written.
+- Drive with the car's own navigation, with and without a route, then send road-alerts.log by QR.
+
 ## HUD Redline 1.6.58 (cameras that check both ways are not left out)
 
 - Fixed: cameras whose place says they check both ways (`A↔B`, 양방향) were taken for one way since 1.6.55, about 100 of them, and could be left out coming from the other side. They always count as both ways now.
