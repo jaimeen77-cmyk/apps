@@ -1,4 +1,4 @@
-# HUD Redline 1.6.57 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.58 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.27**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.57** at the top right means it is done.
+4. Open the app: **v1.6.58** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -1047,7 +1047,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 - The badge has the limit sign, a title (e.g. `Speed camera · Slow down`), the distance left and **your speed now**; red over the limit. In a section camera: the section's average speed and the distance left.
 - **Speed cameras** from: **Navigation + public camera list** (default: besides the navigation's cameras, cameras ahead from the public speed camera list and the car's position) / **Navigation + camera list, quiet** / **Navigation only**.
-- **Cameras facing the other way are left out** (1.6.55). The way a camera faces is worked out for 80 % of the list (1.6.57) from its place words and the map (Overture Maps, © OpenStreetMap contributors). Certain: left out. Likely: left out while you keep the limit, shown when you are over it. Not known: shown, or with **quiet** only when you are over the limit. A camera for your way can now and then be left out by mistake.
+- **Cameras facing the other way are left out** (1.6.55). The way a camera faces is worked out for 78 % of the list (1.6.58; a camera that checks both ways is never left out) from its place words and the map (Overture Maps, © OpenStreetMap contributors). Certain: left out. Likely: left out while you keep the limit, shown when you are over it. Not known: shown, or with **quiet** only when you are over the limit. A camera for your way can now and then be left out by mistake.
 - **Section cameras**: past the start camera the badge shows your average speed and the distance left, red when the average is over the limit. It ends at the end camera, after the section's length, or when you leave the road (1.6.56). 437 of 543 section starts have a length; the others show the camera only. 12 expressway starts were placed by their km post, so their distance can be some 100 m off.
 - The list has 30,988 cameras (2026-11; 1.6.56): speed cameras, **signal and speed cameras** and sections, no parking cameras. The badge shows a **camera picture**, with a **traffic light** where the signal is checked too.
 - Cameras from the list show from **300 m**, from **500 m** at 80 km/h and more, and those of 70 km/h and more then from **1 km** (1.6.52). The car gives its position only to the helper, so the **lead-car helper must be installed**; its features (headway, lanes, warnings) can all be off.

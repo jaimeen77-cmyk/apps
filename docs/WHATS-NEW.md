@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.58: cameras that check both ways
+
+Some speed cameras that check both directions could be missing when coming from one side. They are no longer left out.
+
 ## 1.6.57: fewer cameras facing the other way
 
 More speed cameras that check the opposite lanes are left out: the way a camera faces is now known for 80 % of the list, 71 % before.

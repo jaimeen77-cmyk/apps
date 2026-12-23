@@ -44,8 +44,10 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  const at=(la,lo)=>{let k=0;for(let i=0;i<t.n;i++)if(Math.abs(t.lat[i]-la)<0.0001&&Math.abs(t.lon[i]-lo)<0.0001)k++;return k;};assert(at(37.2401041,127.0257842)>0,'a known one');
  assert([...t.flags].filter((f,i)=>f&SC.F.START&&!t.len[i]).length<=110,'the lengths written in metres are back');
  const sc=new SC.SpeedCams(mk([[lat0+dl(250),lon0,60,SC.F.SIGNAL]]));let v=null;for(let s=0;s<4;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);v=sc.tick(s*1000,54);}assert.strictEqual(v.camera.signal,true);}
+{// (1.6.58) checks both ways by its place words (진안↔무주, 화명초교 양방향): no way, so never left out
+ [[35.7965322,127.4352618],[35.241414,129.017438],[36.1773813,127.7770705]].forEach(([a,o])=>{let n=0;for(let i=0;i<t.n;i++)if(Math.abs(t.lat[i]-a)<2e-5&&Math.abs(t.lon[i]-o)<2e-5){n++;assert.strictEqual(t.way[i],0,'both ways '+a);}assert(n>0,'there '+a);});}
 {// (1.6.55, the user) the way a camera faces: the other way's left out; likely ones and, when quiet, unknown ones only while speeding
- const n=t.n,c=[0,0,0];t.way.forEach(w=>{assert(w<=240);c[!w?0:w<=120?1:2]++;});assert(c[1]>13000&&c[2]>11000&&c[0]<6500,'the ways: '+c);
+ const n=t.n,c=[0,0,0];t.way.forEach(w=>{assert(w<=240);c[!w?0:w<=120?1:2]++;});assert(c[1]>13000&&c[2]>10800&&c[0]<7000,'the ways: '+c);
  const row=(w,limit,f)=>{const b=Buffer.alloc(13);b.writeInt32LE(Math.round((lat0+dl(400))*1e6),0);b.writeInt32LE(Math.round(lon0*1e6),4);b[8]=limit||60;b[9]=f||0;b.writeUInt16LE(f?500:0,10);b[12]=w;return {b64:b.toString('base64'),record:13,date:'test'};};
  const go=(w,speed,o)=>{o=o||{};const sc=new SC.SpeedCams(row(w,o.limit,o.f));sc.quiet=!!o.quiet;const out=[];for(let s=0;s<34;s++){sc.position({lat:lat0+dl(s*15),lon:lon0,at:s},s*1000);const v=sc.tick(s*1000,typeof speed==='function'?speed(s):speed);out.push(!!v);}return out;},some=(...a)=>go(...a).some(Boolean);
  const N=1,SO=1+60,E=1+30,L=120;   // the car goes north: cameras for cars going north, south, east
