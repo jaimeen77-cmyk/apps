@@ -10,7 +10,7 @@ const settle=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
  const files={};const fs={readFileSync:f=>{if(!(f in files))throw new Error('ENOENT');return files[f];},writeFileSync:(f,d)=>{files[f]=d;}};
  let feed=null,watched=0,shut=0;const names={'acc-A':'홍길동'},asked=[];
  const signals={hasNative:()=>true,watch:(iface,inst,handlers,log,opts)=>{
-  if(iface===ACCOUNT){asked.push(inst);setTimeout(()=>{if(names[inst])handlers.name(names[inst]);},0);return Promise.resolve({available:true,shutdown(){}});}
+  if(iface===ACCOUNT){asked.push(inst);setTimeout(()=>{if(names[inst]){handlers.firstName('길동');handlers.name(names[inst]);}},0);return Promise.resolve({available:true,shutdown(){}});}
   watched++;assert.strictEqual(iface,IFACE);assert.strictEqual(inst,IFACE);assert.strictEqual(opts.pollMs,5000);feed=handlers[FIELD];return Promise.resolve({available:true,shutdown(){shut++;}});}};
  const wait=()=>new Promise(r=>setTimeout(r,5));
  let reapplied=0;const d=new DriverProfiles({settings,signals,fs,file:'/data/driver-profiles.json',keys:()=>['hudDesign','navColor','engineProfile','autoStart','driverProfiles'],applied:()=>{reapplied++;}});

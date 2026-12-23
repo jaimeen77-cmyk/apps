@@ -10,14 +10,22 @@
 // set), only while on.
 const IFACE='de.bmw.infotainment.personalization.SessionManager',FIELD='currentUserAccountReference';
 // The driver's name: personalization.UserAccount (name / firstName getters, in the package from the kit template, all
-// instances), asked on the instance the account reference names. Not yet seen on a car: without a name the
-// driver's number shows, as before.
-const ACCOUNT='de.bmw.infotainment.personalization.UserAccount',NAME_WAIT_MS=15000;
+// instances), asked on the instance the account reference names. Without a name the driver's number shows, as before.
+// (1.6.60, the user: greeted now by the family name alone, now by the whole name) the two were asked together and the
+// first answer was taken, the later one kept for the next start. Now both are waited for (PAIR_MS after the first: a
+// getter gives up after 3 s) and the fuller one is used.
+const ACCOUNT='de.bmw.infotainment.personalization.UserAccount',NAME_WAIT_MS=15000,PAIR_MS=3500;
 function nameOf(v){
  if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of ['value','name','firstName']){const r=nameOf(v[k]);if(r)return r;}return null;}
  if(typeof v!=='string')return null;
  const t=Array.from(v.replace(/[\x00-\x1f\x7f]/g,' ').replace(/\s+/g,' ').trim()).slice(0,20).join('');
  return t||null;
+}
+const bare=s=>s.replace(/ /g,'').toLowerCase();
+/** The one name of a driver from the answers for name and firstName: the one that holds the other, else name. */
+function fuller(name,first){
+ if(!name||!first)return name||first||null;
+ return bare(first).length>bare(name).length&&bare(first).indexOf(bare(name))>=0?first:name;
 }
 // bcIndex / bcCluster: the BC page in step now and what it asks of the cluster (the car's state, not a driver's)
 const SAVE_MS=1000,CAR_KEYS=['engineProfile','autoStart','driverProfiles','bcIndex','bcCluster','bcCommon'];
@@ -30,8 +38,8 @@ class DriverProfiles{
  // o: { settings, signals, log, fs, file, keys: () => [setting keys], changed: () => void }
  constructor(o){
   this.settings=o.settings;this.signals=o.signals;this.log=o.log||{warn(){},info(){}};this.fs=o.fs;this.file=o.file;this.keysOf=o.keys;this.changed=o.changed||(()=>{});this.greet=o.greet||null;this.applied=o.applied||null;this.active=o.active||null;this.greetFor=null;this.greetChange=false;
-  this.profiles={};this.order=[];this.names={};this.nameSub=null;this.nameState=null;this.current=null;this.sub=null;this.state='off';this.error=null;this.applying=false;this.reads=0;
-  try{const d=JSON.parse(this.fs.readFileSync(this.file,'utf8'));if(d&&typeof d==='object'){this.profiles=d.profiles||{};this.order=Array.isArray(d.order)?d.order:Object.keys(this.profiles);this.names=d.names&&typeof d.names==='object'?d.names:{};}}catch(e){}
+  this.profiles={};this.order=[];this.names={};this.whole={};this.pairTimer=null;this.nameSub=null;this.nameState=null;this.current=null;this.sub=null;this.state='off';this.error=null;this.applying=false;this.reads=0;
+  try{const d=JSON.parse(this.fs.readFileSync(this.file,'utf8'));if(d&&typeof d==='object'){this.profiles=d.profiles||{};this.order=Array.isArray(d.order)?d.order:Object.keys(this.profiles);this.names=d.names&&typeof d.names==='object'?d.names:{};this.whole=d.whole&&typeof d.whole==='object'?d.whole:{};}}catch(e){}
   this.migrate();
   this.settings.onChange((k,v)=>{
    if(k==='driverProfiles'){this.sync();return;}
@@ -57,7 +65,7 @@ class DriverProfiles{
  // (1.5.9) the key list once per schema (it was built for every key changed: ~500 keys, a quadratic dedupe)
  keySet(){if(!this._keySet)this._keySet=new Set(this.keys());return this._keySet;}
  saveSoon(){if(this.saveTimer)return;this.saveTimer=setTimeout(()=>{this.saveTimer=null;this.save();},SAVE_MS);if(this.saveTimer.unref)this.saveTimer.unref();}
- save(){if(this.saveTimer){clearTimeout(this.saveTimer);this.saveTimer=null;}try{this.fs.writeFileSync(this.file,JSON.stringify({profiles:this.profiles,order:this.order,names:this.names}));}catch(e){this.log.warn('driver profiles: '+e);}}
+ save(){if(this.saveTimer){clearTimeout(this.saveTimer);this.saveTimer=null;}try{this.fs.writeFileSync(this.file,JSON.stringify({profiles:this.profiles,order:this.order,names:this.names,whole:this.whole}));}catch(e){this.log.warn('driver profiles: '+e);}}
  // Start or stop reading the current driver as the setting says.
  sync(){
   if(this.active)try{this.active(this.on());}catch(e){}
@@ -75,7 +83,7 @@ class DriverProfiles{
   this.state='ready';if(id===this.current)return;
   this.greetChange=this.current!==null;this.current=id;if(this.order.indexOf(id)<0)this.order.push(id);
   // a driver recognised (at the start or a change): hello on the HUD, with their name once it is known
-  this.greetFor=id;this.askName(id);if(this.names[id])this.hello(id);
+  this.greetFor=id;this.askName(id);if(this.names[id]&&this.whole[id])this.hello(id);
   const saved=this.profiles[id];
   // (1.5.14) a driver saved before keeps their vehicle alerts size, on its new scale
   if(saved&&saved.hudCarAlertSize===undefined){const v=require('./display-config').alertSize(saved);if(v!==undefined)saved.hudCarAlertSize=v;}
@@ -90,19 +98,33 @@ class DriverProfiles{
  // Hello once per recognised driver, with the name if known by now; change: another driver was in use before.
  hello(id){if(this.greetFor!==id)return;this.greetFor=null;if(this.greet)try{this.greet(this.names[id]||null,this.greetChange);}catch(e){}}
  // Ask the driver's name on their account instance; kept in driver-profiles.json, refreshed each time they come back.
+ // whole[id]: the kept name was chosen from both answers (1.6.60); one kept before that is not greeted with until read again.
  askName(id){
-  this.dropName();this.nameState='reading';const token={};this.nameToken=token;
-  const got=v=>{const n=nameOf(v);if(!n||this.nameToken!==token)return;this.nameState='ready';if(this.names[id]!==n){this.names[id]=n;this.save();}this.hello(id);this.changed();this.dropName(true);};
-  Promise.resolve().then(()=>this.signals.watch(ACCOUNT,id,{name:got,firstName:got},this.log,{})).then(s=>{
+  this.dropName();this.nameState='reading';const token={},got={};this.nameToken=token;
+  const done=()=>{
+   if(this.nameToken!==token)return;
+   const both='name' in got&&'firstName' in got,kept=this.names[id];let n=fuller(got.name,got.firstName);
+   // only one has a name: a kept name that holds it, or that was chosen from both while only firstName came, stays
+   if(!(got.name&&got.firstName)&&n&&kept&&(fuller(n,kept)===kept||this.whole[id]&&!got.name))n=kept;
+   this.nameToken=null;this.dropName(true);
+   if(!n){this.nameState='unreadable';this.hello(id);this.changed();return;}
+   this.nameState='ready';
+   if(kept!==n||both&&!this.whole[id]){this.names[id]=n;if(both)this.whole[id]=true;this.save();}
+   this.hello(id);this.changed();};
+  // both have a name: done; else PAIR_MS more from the first that has one (an empty one may still be filled)
+  const take=k=>v=>{if(this.nameToken!==token)return;const n=nameOf(v);if(n||!got[k])got[k]=n;
+   if(got.name&&got.firstName)done();
+   else if(n&&!this.pairTimer){this.pairTimer=setTimeout(done,PAIR_MS);if(this.pairTimer.unref)this.pairTimer.unref();}};
+  Promise.resolve().then(()=>this.signals.watch(ACCOUNT,id,{name:take('name'),firstName:take('firstName')},this.log,{})).then(s=>{
    if(this.nameToken!==token){try{s.shutdown();}catch(e){}return;}
    this.nameSub=s;if(s&&s.error){this.nameState='unreadable';this.dropName(true);this.hello(id);this.changed();}
   },()=>{if(this.nameToken===token){this.nameState='unreadable';this.hello(id);this.changed();}});
   this.nameTimer=setTimeout(()=>{if(this.nameToken===token&&this.nameState==='reading'){this.nameState='unreadable';this.dropName(true);this.hello(id);this.changed();}},NAME_WAIT_MS);
   if(this.nameTimer&&this.nameTimer.unref)this.nameTimer.unref();
  }
- dropName(keepState){if(this.nameSub){try{this.nameSub.shutdown();}catch(e){}this.nameSub=null;}if(this.nameTimer){clearTimeout(this.nameTimer);this.nameTimer=null;}if(!keepState){this.nameToken=null;this.nameState=null;}}
+ dropName(keepState){if(this.nameSub){try{this.nameSub.shutdown();}catch(e){}this.nameSub=null;}if(this.nameTimer){clearTimeout(this.nameTimer);this.nameTimer=null;}if(this.pairTimer){clearTimeout(this.pairTimer);this.pairTimer=null;}if(!keepState){this.nameToken=null;this.nameState=null;}}
  /** For the settings screen: { state, driver: 1-based number in the order first seen, or null, drivers, name }. */
  status(){return {state:this.state,driver:this.current?this.order.indexOf(this.current)+1:null,drivers:this.order.length,error:this.error,name:this.current&&this.names[this.current]||null,nameState:this.nameState};}
  stop(){if(this.saveTimer)this.save();if(this.sub){try{this.sub.shutdown();}catch(e){}this.sub=null;}this.dropName();}
 }
-module.exports={DriverProfiles,IFACE,FIELD,ACCOUNT,idOf,nameOf,CAR_KEYS};
+module.exports={DriverProfiles,IFACE,FIELD,ACCOUNT,idOf,nameOf,fuller,PAIR_MS,CAR_KEYS};

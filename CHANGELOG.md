@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.60 (the greeting's name is always the whole one)
+
+- The user: greeted now by the family name alone, now by the whole name.
+  - The BMW profile (`UserAccount`) has two name fields, `name` and `firstName`. They were asked together: the first answer was greeted with, and a later one could replace the name kept for the next start.
+  - Now both are waited for (3.5 s after the first) and the one that holds the other is used and kept; when neither holds the other, `name`.
+  - If only one comes, a fuller name kept before stays. A name kept by an older version is not greeted with until it has been read again.
+- 인사에 성만 나왔다가 성과 이름이 다 나왔다가 하지 않습니다. 프로필에 성만 있으면 성만 나옵니다.
+- Which field holds which on the car is not known; not tried in a car yet.
+- Test: `driver-name`.
+
 ## HUD Redline 1.6.59 (the trip summary gets our speed itself)
 
 - Another driver: after a drive the goodbye's trip summary had the driving time right, and 0 for the distance, the average and the top speed.
