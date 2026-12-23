@@ -10,8 +10,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - `hud drawn`: which kind of picture the car draws in its own views and the scene's number, as it changes (`viewContentChanged`, subscribed where the car's catalog has it).
 - The angle is worked out in the car from the roads' end points; only the angle and the roads' rough lengths (5 m steps) are written, no coordinate.
 - Correction to 1.6.61: its raw `car` lines could hold a road's name or a junction's coordinates. Helper 0.14.29 writes only "changed" and the size for the members that carry the turn, the road or the route, and for any other value in which it finds Korean words or a pair of coordinates in Korea. This is a filter by name and pattern, so look a log over before making it public. Do not post a log from 1.6.61.
+- The user: download nav-capture.log.1 and any after it too, and delete them all.
+  - The phone's page lists every part of a log as its own download (`nav-capture.log`, `.1`, `.2` ...). Before, the page showed only one name and put `.1` into that download. **All at once** holds every part as its own file.
+  - nav-capture.log keeps up to five parts of 2 MB, 10 MB in all (4 MB before), so a long drive keeps its start.
+  - **Delete logs** deletes every numbered part of every log.
 - Nothing on the HUD changes. Not tried in a car yet.
-- Tests: `nav-cam-log`, `nav-capture`, `optional-hud-guidance`.
+- Tests: `nav-cam-log`, `nav-capture`, `road-log`, `optional-hud-guidance`.
 
 ## HUD Redline 1.6.61 (navigation log for the car's speed cameras), lead helper 0.14.28
 

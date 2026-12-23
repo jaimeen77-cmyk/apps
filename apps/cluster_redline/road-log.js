@@ -61,10 +61,12 @@ class RoadLog {
     }
     /** The recording off: what is kept in memory goes (the files stay until Delete logs). */
     stop() { this.frames = []; this.pending = []; this.frameAt = null; }
-    /** Delete logs: road-alerts.log and its .1, and (others) the files named. */
+    /** Delete logs: road-alerts.log and (others) the files named, each with every older part (1.6.62, the user: .1 and any after it). */
     clear(others) {
         const names = [NAME].concat(others || []), dir = this.dir; let n = 0;
-        if (dir) names.forEach((b) => [b, b + '.1'].forEach((x) => { try { this.fs.unlinkSync(path.join(dir, x)); n++; } catch (e) {} }));
+        let all = []; try { if (dir) all = this.fs.readdirSync(dir); } catch (e) {}
+        const part = (f) => { const m = /^(.+)\.\d+$/.exec(f); return !!m && names.indexOf(m[1]) >= 0; };
+        if (dir) names.concat(all.filter(part)).forEach((x) => { try { this.fs.unlinkSync(path.join(dir, x)); n++; } catch (e) {} });
         this.saved = 0; return n;
     }
     size() { const file = this.file(); let k = null; if (file) [file + '.1', file].forEach((p) => { try { k = (k || 0) + this.fs.statSync(p).size; } catch (e) {} }); return k; }

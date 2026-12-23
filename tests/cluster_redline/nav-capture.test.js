@@ -92,4 +92,11 @@ assert(comp.files.some((x) => x.path === 'nav-capture.js'));
 // the setting: off by default, kept as on
 if (process.argv[2]) { const { settings } = require(path.join(path.resolve(process.argv[2]), 'source/javascript/policy'));
     assert.strictEqual(settings({}).phoneCapture, 'off'); assert.strictEqual(settings({ phoneCapture: 'on' }).phoneCapture, 'on'); }
+// 0.14.29: a full part moves on to .1, the older ones to .2 ... .4; then the oldest goes; a link among them stops the writing
+{ const { PART, KEEP } = require('../../native/redline-lead/nav-capture'), r = fs.mkdtempSync(path.join(os.tmpdir(), 'nav-parts-')), at = (i) => path.join(r, 'nav-capture.log' + (i ? '.' + i : '')), w2 = new NavCapture(cat, r);
+    w2.start(); w2.dir = r; const roll = (tag) => { fs.writeFileSync(at(0), tag + 'x'.repeat(PART)); w2.queue = [{ t: 1, src: 'app', k: 'k', v: tag }]; assert.strictEqual(w2.write(), true, String(w2.error)); };
+    ['A', 'B', 'C', 'D', 'E', 'F'].forEach(roll); const first = (i) => fs.readFileSync(at(i), 'utf8')[0];
+    assert.strictEqual(KEEP, 4); assert.deepStrictEqual([1, 2, 3, 4].map(first), ['F', 'E', 'D', 'C']); assert(!fs.existsSync(at(5)) && fs.statSync(at(0)).size < 1000);
+    fs.unlinkSync(at(2)); roll('G'); assert.deepStrictEqual([1, 2, 3, 4].map(first), ['G', 'F', 'D', 'C'], 'a gap is filled, nothing lost');
+    fs.unlinkSync(at(1)); fs.symlinkSync('/etc/hosts', at(1)); fs.writeFileSync(at(0), 'x'.repeat(PART + 1)); w2.queue = [{ t: 1, src: 'app', k: 'k', v: 1 }]; assert.strictEqual(w2.write(), false); assert.strictEqual(w2.error, 'not a file'); }
 console.log('nav-capture: passed');

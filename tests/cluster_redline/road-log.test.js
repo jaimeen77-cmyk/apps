@@ -29,6 +29,16 @@ const msg=t=>({cam:{at:t,objects:[{id:7,type:3,x:20,y:3.1}]},lane:{data:{lines:[
  assert.strictEqual(S.readPlain(path.join(dir,'road-alerts.log')),null,'a symlink is not followed');
  const sh=new S.Share();sh.dir=dir;fs.writeFileSync(path.join(dir,'nav-probe.log.1'),'old\n');fs.writeFileSync(path.join(dir,'nav-probe.log'),'new\n');
  assert.strictEqual(String(sh.read('nav-probe.log')),'old\nnew\n','the older part first');assert.strictEqual(sh.read('road-alerts.log'),null);assert.strictEqual(sh.read('secret'),null);
+ // 0.14.29 (the user): every older part is its own download, on the page and in the archive; Delete logs takes them all
+ const put=(n,x)=>fs.writeFileSync(path.join(dir,n),x),get=(u,m)=>{const o={};sh.serve({url:'/'+u,method:m||'GET'},{writeHead(c,h){o.code=c;o.head=h||{};},end(b){o.body=b;}});return o;};
+ put('nav-capture.log','n0\n');['1','2','10'].forEach(i=>put('nav-capture.log.'+i,'n'+i+'\n'));put('nav-capture.log.bak','x');put('secret.log.1','x');fs.symlinkSync(path.join(dir,'secret.log.1'),path.join(dir,'nav-capture.log.3'));
+ assert.deepStrictEqual(sh.parts()['nav-capture.log'].map(p=>p.file),['nav-capture.log','nav-capture.log.1','nav-capture.log.2','nav-capture.log.10']);assert.strictEqual(sh.sizes()['nav-capture.log'],13);assert.strictEqual(String(sh.read('nav-capture.log')),'n10\nn2\nn1\nn0\n');
+ [['nav-capture.log','n0\n'],['nav-capture.log.1','n1\n'],['nav-capture.log.10','n10\n']].forEach(([u,x])=>{const o=get(u);assert.strictEqual(String(o.body),x);assert(o.head['Content-Disposition'].includes('"'+u+'"'));});
+ ['nav-capture.log.3','nav-capture.log.4','nav-capture.log.bak','secret.log.1','nav-capture.log.0','../x.log.1'].forEach(u=>assert.strictEqual(get(u).code,404,u));
+ {const h=String(get('').body);['nav-capture.log','nav-capture.log.1','nav-capture.log.2','nav-capture.log.10','nav-probe.log'].forEach(u=>assert.strictEqual(h.includes('href="/'+u+'"'),u!=='nav-probe.log',u));assert(!h.includes('log.3"')&&!h.includes('secret'));
+  const a=zlib.gunzipSync(get('redline-logs.tar.gz').body).toString('latin1');['nav-capture.log.1','nav-capture.log.2','nav-capture.log.10','nav-probe.log.1'].forEach(u=>assert(a.includes(u+'\0'),u));}
+ {const d3=fs.mkdtempSync(path.join(os.tmpdir(),'roadlog-clear-'));['road-alerts.log','road-alerts.log.1','nav-capture.log','nav-capture.log.1','nav-capture.log.4','nav-capture.log.12','nav-capture.log.bak','keep.log.1'].forEach(n=>fs.writeFileSync(path.join(d3,n),'x'));
+  new RoadLog({dir:d3}).clear(['nav-capture.log']);assert.deepStrictEqual(fs.readdirSync(d3).sort(),['keep.log.1','nav-capture.log.bak']);}
  const t=S.tar([{name:'nav-probe.log',data:sh.read('nav-probe.log')}]);assert.strictEqual(t.length%512,0);assert.strictEqual(t.toString('ascii',257,262),'ustar');assert(zlib.gunzipSync(zlib.gzipSync(t)).equals(t));}
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('PASS: warning recording (5 s + 3 s, a miss 20 s, no position, 1.5 MB parts, Delete logs); helper 0.8.0 share: two logs of an app folder only, no symlink, older part first, tar.gz');

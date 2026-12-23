@@ -21,9 +21,10 @@
 // 0.14.28 (app 1.6.61, the user: drive with the car's own navigation, then without it, and collect a log): back, for the
 // car's speed cameras: anything named for cameras or the map's ADAS data first, the phone's last; the app's own lines too.
 // 0.14.29 (app 1.6.62): no road names or coordinates from the raw values (PLACE, placeIn).
-// At most 4 MB: nav-capture.log up to 2 MB, then it becomes nav-capture.log.1.
+// At most 10 MB (0.14.29; 4 MB before, a long drive lost its start): nav-capture.log up to 2 MB, then it becomes
+// nav-capture.log.1, the one before .2 ... up to .4.
 const fs = require('fs'), path = require('path'), P = require('./probe'), X = require('./explore');
-const NAME = 'nav-capture.log', PART = 2 * 1024 * 1024, ASK_MS = 5000, LONG = 2048, BUSY = 30, BUSY_MS = 10000, QUEUE = 2000;
+const NAME = 'nav-capture.log', PART = 2 * 1024 * 1024, KEEP = 4, ASK_MS = 5000, LONG = 2048, BUSY = 30, BUSY_MS = 10000, QUEUE = 2000;
 const MAX_IFACES = 48, MAX_SPECS = 240, ANY = 65535, MOVE_MS = 3000;
 // the interfaces, in the order they are taken (the phone projection first, the limits come at the end of the list)
 const GROUPS = [
@@ -177,7 +178,14 @@ class NavCapture {
         try {
             let st = null; try { st = fs.lstatSync(p); } catch (x) {}
             if (st && !st.isFile()) { this.error = 'not a file'; return false; }
-            if (st && st.size > PART) { const old = p + '.1'; let o = null; try { o = fs.lstatSync(old); } catch (x) {} if (o && !o.isFile()) { this.error = 'not a file'; return false; } fs.renameSync(p, old); }
+            if (st && st.size > PART) {
+                const names = [p]; for (let i = 1; i <= KEEP; i++) names.push(p + '.' + i);
+                const there = names.map((n) => { try { return fs.lstatSync(n); } catch (x) { return null; } });
+                if (there.some((o) => o && !o.isFile())) { this.error = 'not a file'; return false; }
+                // up to the first free number; with none the oldest goes
+                let free = there.indexOf(null); if (free < 0) free = KEEP;
+                for (let i = free; i > 0; i--) fs.renameSync(names[i - 1], names[i]);
+            }
             // a plain file, never through a link (root writes in the app's folder)
             const C = fs.constants, fd = fs.openSync(p, C.O_WRONLY | C.O_APPEND | C.O_CREAT | (C.O_NOFOLLOW || 0), 0o644);
             try { fs.writeSync(fd, q.map((e) => JSON.stringify(Object.assign({ at: new Date(e.t).toISOString() }, e)) + '\n').join('')); } finally { fs.closeSync(fd); }
@@ -189,4 +197,4 @@ class NavCapture {
             changed: Object.keys(this.values).length, busy: Object.keys(this.busy).length, moved: this.moves };
     }
 }
-module.exports = { NavCapture, placeIn, PLACE, pick, groupOf, NAME, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS, ANY, MOVE_MS };
+module.exports = { NavCapture, placeIn, PLACE, pick, groupOf, NAME, PART, KEEP, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS, ANY, MOVE_MS };

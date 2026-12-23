@@ -6,6 +6,8 @@
 
 - The navigation log also has the next turn's kind, the junction's shape, the turn's angle, a roundabout's exit angle and which kind of picture the car's own HUD draws. Nothing on the HUD changes.
 - A log from 1.6.61 could hold road names or a junction's coordinates. Such values are now filtered out. Do not post a 1.6.61 log in public.
+- A log in several parts shows each of them on the phone's page (nav-capture.log, nav-capture.log.1, .2 ...), each its own download. The navigation log keeps up to 10 MB.
+- **Delete logs** deletes the numbered parts too.
 
 Lead-car helper 0.14.29 is needed: update it in the Store too.
 
