@@ -14,8 +14,11 @@ const TH=140,TCH=186;
 // (1.6.43, the user) the hello with the briefing (briefing.js) under the words
 const BH=176,BCH=236;
 function hm(m){return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2);}
-function summary(cv,trip,x0,w,y0,k){const {tr}=require('./strings'),q=w/4;
- [[tr('Driving time'),hm(trip.mins),''],[tr('Distance'),trip.km.toFixed(1),'km'],[tr('Average speed'),String(trip.avg),'km/h'],[tr('Top speed'),String(trip.top),'km/h']].forEach(([lab,val,unit],i)=>{
+// (1.6.59) - for what is not known: the car's speed never came in this drive
+function summaryRows(trip){const {tr}=require('./strings'),of=(v,d,unit)=>typeof v==='number'?[v.toFixed(d),unit]:['-',''];
+ return [[tr('Driving time'),hm(trip.mins),''],[tr('Distance')].concat(of(trip.km,1,'km')),[tr('Average speed')].concat(of(trip.avg,0,'km/h')),[tr('Top speed')].concat(of(trip.top,0,'km/h'))];}
+function summary(cv,trip,x0,w,y0,k){const q=w/4;
+ summaryRows(trip).forEach(([lab,val,unit],i)=>{
   const cx=x0+q*i+q/2;cv.text(lab,cx,y0,16*k,'#8fa3bb',{literal:true,align:'center'});
   const vw=cv.textWidth(val,30*k,{literal:true,font:'bold'}),uw=unit?cv.textWidth(unit,15*k,{literal:true})+4*k:0,x=cx-(vw+uw)/2;
   cv.text(val,x,y0+32*k,30*k,'#ffffff',{literal:true,font:'bold'});if(unit)cv.text(unit,x+vw+4*k,y0+32*k,15*k,'#c1cddd',{literal:true});});}
@@ -69,4 +72,4 @@ class GreetingOverlay{
   if(this.ref&&this.tall)this.close();}
  close(){if(this.ref)this.client.drop(this.ref);this.ref=0;this.key=null;this.visible=false;this.tall='';}
 }
-module.exports={GreetingOverlay,text,draw,drawCluster,W,H,X,Y,CW,CH,CX,CY,TH,TCH,BH,BCH};
+module.exports={GreetingOverlay,text,summaryRows,draw,drawCluster,W,H,X,Y,CW,CH,CX,CY,TH,TCH,BH,BCH};
