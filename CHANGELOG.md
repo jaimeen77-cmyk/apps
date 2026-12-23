@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.19.0 (English) back on the Store
+
+- The English edition is listed again as `seats_easy_access`, built from the same source as the Korean edition (`seats_easy_access_ko`). It was taken off on 2026-12-07.
+- Install one edition, not both: each moves the seats on its own.
+- Why: with the plain id gone from this source, catalogues that group apps by id took a fork's old copy (0.7.10) for the original and this source's Korean edition for its translation.
+
 ## HUD Redline 1.6.58 (cameras that check both ways are not left out)
 
 - Fixed: cameras whose place says they check both ways (`A↔B`, 양방향) were taken for one way since 1.6.55, about 100 of them, and could be left out coming from the other side. They always count as both ways now.

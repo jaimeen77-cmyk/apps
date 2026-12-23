@@ -15,7 +15,7 @@
 ## 1. 설치
 
 1. MGU Store에 소스 **`jaimeen77-cmyk/apps`**(브랜치 `main`)를 등록합니다. Comfort를 받을 IterioDev 소스도 등록되어 있어야 합니다.
-2. **시트 Easy Access (한국어)**를 설치합니다. **Comfort**(`iteriodev-comfort`)가 IterioDev 소스에서 함께 설치됩니다.
+2. **시트 Easy Access (한국어)**를 설치합니다(영어판 Seats Easy Access (English)와 둘 중 하나만). **Comfort**(`iteriodev-comfort`)가 IterioDev 소스에서 함께 설치됩니다.
 3. **시트 도우미**(`seats-helper`)는 0.18.0부터 쓰지 않습니다('기록 받기'·'착좌 확인'을 뺌). 설치되어 있으면 지워도 됩니다.
 
 ## 2. 쓰는 법

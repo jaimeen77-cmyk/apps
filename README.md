@@ -75,7 +75,7 @@ The Spotify Connect player and cover-art library of hexlay/idrive7-custom-apps i
 SzymonStach19/szs-blindspot in Korean: driving in D with the turn signal on, that side's camera shows on the cluster in the map's place. Needs the 360° cameras and the middle of the cluster set to the map. Only an aid. Tested in a G05 (its author) and a G20.
 → **[Guide (Korean)](apps/szs_blindspot/README.ko.md)**
 
-### Seats Easy Access 0.19.0 · iDrive 7·8 · Korean · needs Comfort
+### Seats Easy Access 0.19.0 · iDrive 7·8 · English, Korean · needs Comfort
 
 <img src="apps/seats_easy_access/screenshots/seats-en.jpg" width="640" alt="Seats Easy Access">
 
