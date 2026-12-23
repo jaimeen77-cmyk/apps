@@ -17,7 +17,7 @@ A small seat app. The seats are moved by IterioDev's **Comfort**; this app only 
 
 ## Install
 
-Add the MGU Store source `jaimeen77-cmyk/apps` (branch `main`) and IterioDev's source, then install Seats Easy Access;
+Add the MGU Store source `jaimeen77-cmyk/apps` (branch `main`) and IterioDev's source, then install Seats Easy Access (English) or Seats Easy Access (Korean), one of the two;
 Comfort (`iteriodev-comfort`) comes from IterioDev's source. The Seats helper (`seats-helper`) is not used from 0.18.0 (Get logs and Occupancy check removed) and can be uninstalled.
 
 ## Use

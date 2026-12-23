@@ -105,7 +105,7 @@ async function checkSettingsEntry(file, id, version) {
         sourceParser = require(path.join(process.env.MGU_STORE_UPDATER_JS, 'sources'));
         const catalog = await sourceParser.repoCatalog((name) => Promise.resolve(fs.readFileSync(path.join(ROOT, name))), null, 'local');
         assert.deepStrictEqual(catalog.skipped, []);
-        assert.deepStrictEqual(catalog.components.map((c) => c.id).sort(), ['cluster_redline', 'cluster_redline_en', 'gif_home_ko', 'idrive_circuit', 'idrive_circuit_en', 'mgu-gif-net', 'mgu-monitor-names', 'parked_games', 'redline-lead', 'seats-helper', 'seats_easy_access_ko', 'spotify_ko', 'szs-sidecam', 'szs_blindspot_ko']);
+        assert.deepStrictEqual(catalog.components.map((c) => c.id).sort(), ['cluster_redline', 'cluster_redline_en', 'gif_home_ko', 'idrive_circuit', 'idrive_circuit_en', 'mgu-gif-net', 'mgu-monitor-names', 'parked_games', 'redline-lead', 'seats-helper', 'seats_easy_access', 'seats_easy_access_ko', 'spotify_ko', 'szs-sidecam', 'szs_blindspot_ko']);
         assert(catalog.components.filter((c) => c.kind === 'app').every((c) => c.script.node === 'tools/store-build.js' && !c.script.network));
         for (const id of ['cluster_redline', 'cluster_redline_en']) {
             assert.strictEqual(catalog.components.find((c) => c.id === id).requires['cluster-render'], '0.4.2');   // (1.4.47) 64 layers a client (8 before 0.4.2)
@@ -130,7 +130,7 @@ async function checkSettingsEntry(file, id, version) {
         if (id === 'seats_easy_access') {
             const defaultFile = build(Object.assign({}, options, { language: undefined, out: path.join(temp, id + '-default') }));
             checkPackage(defaultFile, id, spec.version, start, 'en');
-            assert(entries(file).includes('package/javascript/i18n.js'));
+            assert(entries(file).includes('package/javascript/kit/i18n.js')); assert.strictEqual(JSON.parse(read(file, 'package/javascript/kit/locale.json')).language, 'en', 'the English edition draws in English');
         }
         if (options.template === 'cluster_redline') await checkSettingsEntry(file, id, spec.version);
         // (1.5.1) the name the car shows comes from --title (HUD Redline), the icon from the source
