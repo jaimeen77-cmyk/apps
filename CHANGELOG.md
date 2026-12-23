@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.58 (cameras that check both ways are not left out)
+
+- Fixed: cameras whose place says they check both ways (`A↔B`, 양방향) were taken for one way since 1.6.55, about 100 of them, and could be left out coming from the other side. They always count as both ways now.
+- So do those the list marks as both ways (도로노선방향 3) with no one way in their words. In all 582 cameras are no longer left out; the way is known for 78 % of the list.
+
 ## HUD Redline 1.6.57 (more cameras facing the other way left out)
 
 - **The way a camera faces is known for 80 % of the list** (71 % before; `tools/speed-cams/directions.py`), and what is held certain is right more often: on places left out of the learning, with their direction words not read, 96 % (92 % before). New clues:

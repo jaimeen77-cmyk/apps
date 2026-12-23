@@ -8,11 +8,11 @@ The list as fetch.py's JSON or the portal's CSV file (cp949).
 Each camera: 12 bytes, little endian: lat int32 and lon int32 (millionths of a degree), limit u8, flags u8 (1 children's
 zone, 2 elderly zone, 4 section start, 8 section end, 16 checks the signal too), section length u16 (metres / 10).
 """
-import base64, collections, csv, json, os, struct, sys
+import base64, collections, csv, json, os, re, struct, sys
 SPEED = {'1', '01', '99'}
 SIGNAL = {'2', '02', '1+2', '01+02'}
 CSV = {'LATITUDE': '위도', 'LONGITUDE': '경도', 'LMTT_VE': '제한속도', 'REGLT_SE': '단속구분', 'PRTCAREA_TYPE': '보호구역구분',
-       'REGLT_SCTN_LC_SE': '단속구간위치구분', 'OVRSPD_REGLT_SCTN_LT': '과속단속구간길이', 'REFERENCE_DATE': '데이터기준일자'}
+       'REGLT_SCTN_LC_SE': '단속구간위치구분', 'OVRSPD_REGLT_SCTN_LT': '과속단속구간길이', 'REFERENCE_DATE': '데이터기준일자', 'PLACE': '설치장소', 'ROUTE_WAY': '도로노선방향'}
 def read(name):
     if not name.lower().endswith('.csv'):
         return json.load(open(name))
@@ -24,6 +24,13 @@ def num(s):
         return float(s)
     except (TypeError, ValueError):
         return None
+# (1.6.58) checks both ways: its place says so (A↔B, 양방향; not 안양방향, 밀양방향), or the up / down column does (3) with no
+# one way in the words (87 % of the 3s name one way: there the words count). Never left out, whatever was worked out.
+def both_ways(r):
+    w = r.get('PLACE') or ''
+    if re.search(r'↔|<-+>|⇔|(?<![가-힣])(양|쌍)\s?방향', w):
+        return True
+    return (r.get('ROUTE_WAY') or '').strip().lstrip('0') == '3' and not re.search(r'→|-+>|=+>|⇒|➔|➝|▶|방면|방향', w)
 def main():
     rows = read(sys.argv[1])
     ways = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}   # directions.py's, by row
@@ -51,12 +58,14 @@ def main():
             length = 0
         way = ways.get(str(row))   # [degrees, how sure]; under 80 % it counts as not known (85 % until 1.6.57: a likely one still shows over the limit)
         way = way if way and way[1] >= 0.8 else None
+        if both_ways(r):
+            way = 0
         key = (round(lat * 1e5), round(lon * 1e5), int(limit), flags & 12)
         if key in seen:   # the same place twice (a row each lane, or one for the speed and one for the signal)
             c = seen[key]
             c[3] |= flags
             c[4] = c[4] or (round(length * 100) if flags & 12 else 0)
-            if way and c[5] and abs((way[0] - c[5][0] + 180) % 360 - 180) > 60:
+            if way == 0 or way and c[5] and abs((way[0] - c[5][0] + 180) % 360 - 180) > 60:
                 c[5] = 0   # one for each way at the same place: for both
             elif way and c[5] is None or way and c[5] and way[1] > c[5][1]:
                 c[5] = way
