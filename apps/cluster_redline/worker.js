@@ -129,7 +129,7 @@ function start(ctx) {
     const tripMeter=new (require('./trip-meter').TripMeter)();
     const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(hudClient);let restNow=null,batteryNow=null;
     const accOverlay=new (require('./acc-overlay').AccOverlay)(hudClient),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(hudClient);let accHudAt=-Infinity;let accLive=null;
-    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null,camCheckError=false;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''}),camCheck=new (require('./cam-check').CamCheck)(o=>roadLog.note(o));let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
+    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     // (1.4.45) and the parking radar's place while it shows (controller.pdcAvoid, set below each frame)
@@ -680,11 +680,8 @@ function start(ctx) {
                 if (!trafficOk(TRAFFIC_FIELDS[1][1])) { traffic.limit = null; traffic.limitAt = null; }
                 if (!trafficOk(TRAFFIC_FIELDS[2][1])) { traffic.camera = null; traffic.cameraAt = null; traffic.childAt = null; }
             }
-            const routeAlertsOn = alertsOn && (config.hudCarAlerts === 'camera' || config.hudCarAlerts === 'all');
-            // (1.6.59, value check) read with Warning recording on too, for cam-check.js alone: nothing more is shown
-            const camCheckOn = config.appEnabled && config.roadLog === 'on';
-            vehicleAlerts.tick(at, routeAlertsOn || camCheckOn);
-            const signAlerts = alertsOn ? traffic.alerts(at, config.hudCarAlerts, trafficOk(TRAFFIC_FIELDS[2][1])) : null, routeAlerts = routeAlertsOn ? vehicleAlerts.read(at, config.hudCarAlerts) : null;
+            vehicleAlerts.tick(at, alertsOn && (config.hudCarAlerts === 'camera' || config.hudCarAlerts === 'all'));
+            const signAlerts = alertsOn ? traffic.alerts(at, config.hudCarAlerts, trafficOk(TRAFFIC_FIELDS[2][1])) : null, routeAlerts = alertsOn ? vehicleAlerts.read(at, config.hudCarAlerts) : null;
             const carAlerts = signAlerts || routeAlerts ? { speeding: (signAlerts && signAlerts.speeding) || (routeAlerts && routeAlerts.speeding) || null,
                 school: (signAlerts && signAlerts.school) || (routeAlerts && routeAlerts.school) || null, camera: routeAlerts && routeAlerts.camera || null } : null;
             // a door opened with the engine off: the next start is greeted even after a short stop (driver-greeting.js)
@@ -748,8 +745,8 @@ function start(ctx) {
              if (powerOn) { const tg = String(client.targets || ''), g = driverGreeting.status().last;
                  powerCheck.tick(Date.now(), { engine: powerCheck.engineOf(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500), gear: gearbox.gear || null,
                      hud: tg.indexOf('hud:') >= 0, cluster: tg.indexOf('map:') >= 0, greet: g ? g.what : null }); }
-             shareHelper.sync(shareOn || pageOn || posOn || accOn || camOn || camCheckOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn, mono());
-             if ((shareOn || pageOn || posOn || accOn || camOn || camCheckOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd', probeLog: probeLogOn };
+             shareHelper.sync(shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn, mono());
+             if ((shareOn || pageOn || posOn || accOn || camOn || listOn || compassOn || probeOn || probeLogOn || pdcOn || turnOn || powerOn) && at - shareCmdAt >= 1000) { shareCmdAt = at; const cmd = { t: 'cmd', probeLog: probeLogOn };
                  // (1.5.7, helper 0.13.2) the app's memory (the settings screen and the outputs are one process), kept by the helper for probe.txt
                  // (1.5.69) only with the probe log on
                  if (probeLogOn) try { const m = process.memoryUsage(); cmd.mem = { pid: process.pid, rss: m.rss, heap: m.heapUsed, ext: m.external }; } catch (e) {}
@@ -773,7 +770,7 @@ function start(ctx) {
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
                      try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
-                 cmd.share = shareOn || pageOn; if (shareOn || pageOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; cmd.setup = setupOn; cmd.report = reportOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || camCheckOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
+                 cmd.share = shareOn || pageOn; if (shareOn || pageOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; cmd.setup = setupOn; cmd.report = reportOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  // (1.5.63) also while the AR navigation layout shows: the helper reads the wheel as root (log: false, no ar.log)
                  const arWheel = live && config.appEnabled && arFaces.length > 0;
@@ -799,8 +796,6 @@ function start(ctx) {
              { const hv = probeLive && probeLive.values && probeLive.values.RecognitionWeather; if (hv && hv.at !== wxHelperAt) { wxHelperAt = hv.at; const w = PD.weatherOf(hv.hex); if (w) weatherHud.sample({ kind: w.weather, intensity: w.intensity }, at); } }
              // (1.5.42, helper 0.13.15) the wipers (root): rain on the HUD badge where the camera says clear (weather-hud.js)
              { const wp = probeLive && probeLive.values && probeLive.values.wiper; if (wp) weatherHud.wiper(wp.hex, wp.wipes, at); }
-             if (camCheckOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; try { camCheck.tick(at, p && p.map, vehicleAlerts, speedKmh, commonManeuver.active ? commonManeuver.provider || 'yes' : null); } catch (e) { if (!camCheckError) { camCheckError = true; roadLog.note({ why: 'cam', stage: 'error', error: String(e && e.message || e).slice(0, 80) }); } } }
-             else if (camCheck.stateKey !== null) camCheck.reset();
              if (camOn) { speedCams.quiet = config.hudCarCams === 'quiet'; const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; speedCams.position(p && p.map, at); camAlert = speedCams.tick(at, speedKmh); }
              else { if (camAlert || speedCams.fix) speedCams.reset(); camAlert = null; }
              // (1.4.34, another user's car: 00 40 00 with the ACC off) on from displayXCC's first byte or the active function, the second
