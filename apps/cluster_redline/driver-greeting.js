@@ -36,6 +36,8 @@ function setBrief(on){s.brief=!!on;}
 function wantsBrief(){return s.enabled&&s.brief&&!!(s.pending&&!s.pending.bye||s.showing&&!s.showing.bye&&!s.showing.noBrief);}
 /** The worker: the briefing is under the words now. */
 function briefed(now){const g=s.showing;if(!g||g.bye||g.briefed)return;g.briefed=true;g.until=Math.max(g.until,Math.min(now0(now)+SHOW_MS,g.until-SHOW_MS+BRIEF_MAX_MS));}
+/** (1.6.73) the phone's schedule is under the words now (phone-plan.js): the greeting its longest, 8 s, to read it. */
+function planned(){const g=s.showing;if(!g||g.bye||g.planned||g.noBrief)return;g.planned=g.briefed=true;g.until=Math.max(g.until,g.end-SHOW_MS+BRIEF_MAX_MS);}
 /** Driving off: no briefing, the greeting its usual time. */
 function moving(){const g=s.showing;if(!g||g.bye||g.noBrief)return;g.noBrief=true;if(g.briefed)g.until=Math.min(g.until,g.end);}
 /** A driver recognised: name (or null); change: another driver was in use before (not the first since the app started). */
@@ -81,4 +83,4 @@ function wantsEngine(){return s.enabled&&!s.hybrid;}
 /** For the settings screen: { last: { what: 'shown' | 'restart' | 'not_ready' | 'bye' | 'bye_not_ready', wall: Date.now() then } | null, waiting }. */
 function status(){return {last:s.last,waiting:!!s.pending};}
 function reset(){Object.assign(s,{hello:true,bye:true,enabled:false,hybrid:false,known:false,name:null,running:false,lastRunAt:null,pending:null,showing:null,doorOff:false,last:null,stopAt:null,byeDone:true,power:null,brief:false});}
-module.exports={setBrief,wantsBrief,briefed,moving,setEnabled,setHybrid,setOptions,driver,engine,power,wantsPower,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};
+module.exports={setBrief,wantsBrief,briefed,planned,moving,setEnabled,setHybrid,setOptions,driver,engine,power,wantsPower,door,read,status,wantsEngine,reset,SHOW_MS,BYE_WAIT_MS,PARK_MS,WAIT_MS,NAME_WAIT_MS,RESTART_MS};

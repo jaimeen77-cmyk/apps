@@ -76,7 +76,9 @@ class CallState {
     view(at) { if (this.now && at - this.last >= CALL_KEEP_MS) this.now = null; return this.now && at - this.since < CALL_MOST_MS ? this.now : null; }
 }
 const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao', who: tr('Test'), room: '', text: tr('This is a test message. Turn the roller on the right of the steering wheel and the text moves up and down. Press it once more to close. Is every line easy to read on the HUD?') }; };
-const baseOf = (v) => (v.kind === 'open' ? OPEN : v.kind === 'call' ? CALL : LINE), rectOf = (v, cfg) => D.msgRect(cfg || {}, baseOf(v).key);
+// (1.6.73) kind 'plan': the phone's schedule changed (phone-plan.js), two rows where the caller band ends
+const P = require('./phone-plan'), baseOf = (v) => (v.kind === 'open' ? OPEN : v.kind === 'call' ? CALL : v.kind === 'plan' ? P.NEWS : LINE);
+const rectOf = (v, cfg) => { if (v.kind !== 'plan') return D.msgRect(cfg || {}, baseOf(v).key); const r = D.msgRect(cfg || {}, CALL.key), h = Math.round(r.h * P.NEWS.h / CALL.h); return { x: r.x, y: Math.max(VIEW.y, r.y + r.h - h), w: r.w, h }; };
 /** (the user: all under the message covered, to read it well) What is black behind it: opened, the whole HUD the driver sees,
  *  also with the text made smaller; the line, its height over the HUD's whole width, down to the edge when it is close to it. */
 function coverOf(v, cfg) {
@@ -99,6 +101,7 @@ function handset(cv, cx, cy, r, c) {
 }
 function draw(v) {
     require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { fit } = require('./music-draw'), { tr } = require('./strings'), g = baseOf(v), cv = new Canvas(g.w, g.h), rule = E.ruler(cv), say = (s, x, y, size, col, o) => E.text(cv, s, x, y, size, col, o, v.emoji), c = COL[v.app], app = tr(v.app === 'kakao' ? 'KakaoTalk' : 'Text'); cv.clear([0, 0, 0, 0]);
+    if (v.kind === 'plan') { P.draw(cv, v); return cv; }
     if (v.kind === 'call') {
         const what = tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), a = cv.textWidth(what, 24, BOLD), t = fit(rule, v.who || tr('Unknown caller'), 40, g.w - 72 - a, BOLD), x = (g.w - 72 - a - rule.textWidth(t, 40, BOLD)) / 2;
         handset(cv, x + 21, 28, 20, c); cv.text(what, x + 56, 37, 24, c, BOLD); say(t, x + 72 + a, 42, 40, WHITE, BOLD); return cv;

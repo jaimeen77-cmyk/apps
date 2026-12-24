@@ -16,6 +16,7 @@ import java.net.Proxy;
 import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.time.ZoneId;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -52,6 +53,21 @@ final class Car {
     /** A call that rings (on), or is answered or over. */
     static void call(Context context, String app, String who, boolean video, boolean on, Done done) {
         put(context, () -> new JSONObject().put("call", on ? "ring" : "end").put("app", app).put("who", cut(who, 60)).put("video", video).put("emoji", Emoji.of(who)), done);
+    }
+
+    /** The calendar's next days (Plan.java), only when the car's address is in a network this phone is in now.
+     *  Switched off in the app: an empty list, and the car deletes its own. */
+    static void plan(Context context, Done done) {
+        Context c = context.getApplicationContext();
+        QUEUE.execute(() -> {
+            boolean near = false;
+            try { String url = prefs(c).getString("url", null); near = url != null && inNetwork(new URL(url).getHost()); } catch (Exception e) { /* not near */ }
+            if (!near) { if (done != null) done.result(NO_WIFI); return; }
+            put(c, () -> new JSONObject().put("app", "plan").put("plan", Plan.on(c) ? Plan.read(c, System.currentTimeMillis(), ZoneId.systemDefault()) : new JSONArray()), code -> {
+                if (code == OK) prefs(c).edit().putLong("planAt", System.currentTimeMillis()).apply();
+                if (done != null) done.result(code);
+            });
+        });
     }
 
     private static JSONObject photo(Context c, Object from) {
@@ -105,12 +121,13 @@ final class Car {
             wifi++;
         }
         // the car on this phone's own hotspot: no network of the phone's, only one of its interfaces
-        boolean direct = onHotspot(new URL(url).getHost());
+        boolean direct = inNetwork(new URL(url).getHost());
         way.append(direct ? "by hotspot or Wi-Fi Direct" : "none in the car's network").append(" (Wi-Fi ").append(wifi).append(", other ").append(other).append(')');
         return direct ? twice(null, url, body) : code;
     }
 
-    private static boolean onHotspot(String host) throws Exception {
+    /** Whether one of the phone's own connections (Wi-Fi, its hotspot, Wi-Fi Direct) is in the car's network. */
+    private static boolean inNetwork(String host) throws Exception {
         int car = ByteBuffer.wrap(InetAddress.getByName(host).getAddress()).getInt();
         for (NetworkInterface i : Collections.list(NetworkInterface.getNetworkInterfaces())) {
             if (!i.isUp() || i.isLoopback()) continue;

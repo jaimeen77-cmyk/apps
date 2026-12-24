@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.73 (today's schedule under the greeting), lead helper 0.15.6, phone app 1.4
+
+- The user: today's schedule under the greeting. From a mock-up ("A"): under the briefing, the next two events of the phone's calendar that are not over, and how many more. On the HUD and the cluster; the greeting then stays 8 s (5 s before), and above 10 km/h the schedule goes with the briefing. Nothing left today: the greeting as before.
+- The phone app reads the calendar (Android's own permission, asked for in the app) and sends today and the seven days after it, titles and times only, when it gets into the car's network and when the calendar changes there (`Plan.java`). The greeting comes before that, so the app keeps the last list in its data folder (`phone-plan.json`, readable by the app only, never logged, not on the QR page).
+- When the phone then tells another list than the greeting showed, within 10 minutes, the change shows once for 6 s in the caller band's place. Warnings, calls and messages come first.
+- Setting: Basic, Settings per driver, Today's schedule under the greeting (on). It needs Phone messages on. Switching either off, or the calendar off in the phone app while in the car's Wi-Fi, deletes the kept list.
+- The helper connection reads letters cut between two reads whole.
+- Not tried in a car or on a phone yet: whether the phone app is told of the car's Wi-Fi during wireless Android Auto.
+- Tests: `phone-plan`, with a list made by the phone app's own code; `native/hud-message/test` (`PlanTest`).
+
 ## HUD Redline 1.6.72 (KakaoTalk's own emoji), lead helper 0.15.5, phone app 1.3
 
 - The user, after 1.6.71 in the car: ordinary emoji, photos and stickers show; KakaoTalk's own emoji come as their names, "(슬픔)", "(헤헤)". The phone app puts the closest ordinary emoji in the place of a known name (`Kakao.java`). There is no official list: the names are from the user, a forum post and guesses. An unknown one stays as words.

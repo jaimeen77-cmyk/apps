@@ -149,7 +149,7 @@ const NAV_STRETCH=['hudNav','hudText','hudLanes','hudDest'].reduce((a,p)=>a.conc
 const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','hudRlLayouts','clusterRlLayouts','navTextColor','bcHmi','bcPages','bcHudPages','bcStart',
  // (1.3.106) the options added since that a favourite left out: drive-mode display, BC follow, lane lines, the 3D icons, the
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
- 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','calmTone','greetHello','greetBye','greetBrief','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
+ 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','calmTone','greetHello','greetBye','greetBrief','greetPlan','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
@@ -235,7 +235,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','phoneCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','phoneCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -1168,7 +1168,7 @@ class SettingsPage{
  drawMsg(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg.hudMsg==='on',x=this.liveState&&this.liveState.navShare,m=x&&x.msg,r=m&&m.roller;
   cv.text(tr('Phone messages'),100,126,32,'#ef4050',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudMsg',o[0]),(cfg.hudMsg||'off')===o[0],'msg-'+o[0]));
+  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>{if(o[0]==='off'&&on)this.settings.set('planClearAt',Date.now());set('hudMsg',o[0]);},(cfg.hudMsg||'off')===o[0],'msg-'+o[0]));
   this.button(cv,local,tr('Test message'),616,146,300,64,()=>{if(on)set('msgTestAt',Date.now());},false,'msg-test');
   [tr('Android phones only: KakaoTalk, text messages, who calls.'),tr('1. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('2. Scan the QR, install the app, then press Connect on the page'),tr('Roller on the right of the wheel: press to open, turn to scroll, press again to close.')].forEach((l,i)=>cv.text(l,100,250+i*32,19,i?'#c1cddd':'#f3f5f7',{literal:true}));
   let why='';if(on)why=this.pageQr(cv,local,'msg#k='+(m&&m.key||''),'msg',!!(m&&m.key));
@@ -1568,17 +1568,20 @@ class SettingsPage{
  drawDriver(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=this.settings.get('driverProfiles')==='on';
   cv.text(tr('Settings per driver'),100,126,32,'#ef4050',{literal:true});
-  [['driverProfiles',on?'on':'off','Settings per driver'],['greetHello',cfg.greetHello,'Greeting at the engine start'],['greetBrief',cfg.greetBrief,'Briefing under the greeting'],['greetBye',cfg.greetBye,'Goodbye when the engine is switched off']].forEach(([key,now,label],i)=>{
-   const y=144+i*66;cv.text(tr(label),100,y+39,26,on||!i?'#f3f5f7':'#7f8b9a',{literal:true});
+  [['driverProfiles',on?'on':'off','Settings per driver'],['greetHello',cfg.greetHello,'Greeting at the engine start'],['greetBrief',cfg.greetBrief,'Briefing under the greeting'],['greetPlan',cfg.greetPlan,'Today\'s schedule under the greeting'],['greetBye',cfg.greetBye,'Goodbye when the engine is switched off']].forEach(([key,now,label],i)=>{
+   const y=140+i*57,plan=key==='greetPlan',col=on||!i?'#f3f5f7':'#7f8b9a';cv.text(tr(label),100,y+(plan?25:34),plan?24:26,col,{literal:true});
+   // (1.6.73) the phone's schedule: whether the car has one, or what it needs
+   if(plan){const p=this.liveState&&this.liveState.plan;cv.text(cfg.hudMsg!=='on'?tr('Needs Phone messages on (HUD lamps) and the phone app 1.4'):p&&p.at?tr('Left today')+' '+p.left+' · '+tr('from the phone')+' '+this.agoText(p.at):tr('Nothing from the phone yet (app 1.4, calendar allowed)'),100,y+46,16,'#91a1b6',{literal:true});}
    // (1.6.9, the user) the goodbye: Trip summary / Goodbye / Off
-   (key==='greetBye'?[['summary','Trip summary',244,234],['on','Goodbye only',244,234],['off','Off',244,234]]:[['on','On',366,352],['off','Off',366,352]]).forEach((o,j)=>this.button(cv,local,tr(o[1]),820+j*o[2],y,o[3],58,()=>set(key,o[0]),now===o[0],key+'-'+o[0]));
+   (key==='greetBye'?[['summary','Trip summary',244,234],['on','Goodbye only',244,234],['off','Off',244,234]]:[['on','On',366,352],['off','Off',366,352]]).forEach((o,j)=>this.button(cv,local,tr(o[1]),820+j*o[2],y,o[3],50,()=>{if(plan&&o[0]==='off'&&now!=='off')this.settings.set('planClearAt',Date.now());set(key,o[0]);},now===o[0],key+'-'+o[0]));
   });
-  cv.text(tr('The greeting and the goodbye need settings per driver on. On the HUD and the cluster, 5 s.'),100,430,18,'#91a1b6',{literal:true});
-  cv.text(this.driverValue(),100,470,22,'#c1cddd',{literal:true});
+  cv.text(tr('The greeting and the goodbye need settings per driver on. On the HUD and the cluster, 5 s.'),100,448,18,'#91a1b6',{literal:true});
+  cv.text(this.driverValue(),100,482,22,'#c1cddd',{literal:true});
   // (1.4.37) the car's gong player: a test before a sound comes with the greeting
   this.button(cv,local,tr('Greeting sounds'),820,448,352,64,()=>{this.open='greetSounds';this.choice=0;this.changed();},false,'driver-sounds');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
+ agoText(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?tr('just now'):m<60?m+tr(' min ago'):m<2880?Math.round(m/60)+tr(' h ago'):Math.round(m/1440)+tr(' days ago');}
  // (1.4.41) The alerts' sounds: two columns, each its name, On / Off and Listen (its sound named below it)
  // (1.6.8) twelve: two columns of six, rows of 50
  drawAlertSounds(cv,cfg,targets){

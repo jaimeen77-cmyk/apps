@@ -471,6 +471,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 1.6.70(사용자: 로그 안 쌓이게): `message.log`는 차의 문자·카톡·전화 확인(`phoneCheck`)이 켜졌을 때만, 폰 앱 기록은 앱의 **문제 찾기 기록**이 켜졌을 때만 남고, 끄면 지웁니다. 로그를 부탁할 때는 둘 다 켜 달라고 합니다.
 - 1.6.71(폰 앱 1.2, 도우미 0.15.4): 이모지는 폰이 그려서 보내고(`Emoji.java`, 차 `phone-emoji.js`), 알림에 그림이 있으면 같이 보냅니다(`Photo.java`). 카톡이 사진과 이모티콘을 알림에 그림으로 넣는지는 확인 전: 폰 앱 최근 기록의 "a picture" / "picture: 190 x …" 줄을 봅니다. 시험 자료 `tests/cluster_redline/phone-picture.json`은 `OUT=파일`로 `PictureTest`를 돌려 만듭니다.
 - 1.6.72(폰 앱 1.3, 도우미 0.15.5): 카카오 이모지는 알림에 "(슬픔)" 같은 이름으로만 와서 비슷한 이모지로 바꿉니다(`Kakao.java`, 공식 목록이 없어 모르는 이름은 글로 둡니다). 사진과 이모티콘 그림은 1.6.71에서 HUD에 나옵니다(사용자 확인). 안 나오는 그림이 있으면 최근 기록의 "pictures in it:" 줄에서 알림 어디에 그림이 있는지 봅니다.
+- 1.6.73(폰 앱 1.4, 도우미 0.15.6): 인사 아래 오늘 일정(사용자가 시안 A 선택). 폰 `Plan.java`가 8일치를 보내고 앱 `phone-plan.js`가 데이터 폴더의 `phone-plan.json`에 저장합니다. 차에서 확인할 것: 무선 안드로이드 오토로 연결될 때 폰 앱이 Wi-Fi 연결을 알아채는지(폰 앱 화면의 "일정: …에 차로 보냄" 시각), 안 되면 다른 알림이 올 때 보냅니다(5분 간격). `tests/cluster_redline/phone-plan.json`은 `OUT=파일`로 `PlanTest`를 돌려 만듭니다.
 - 폰 앱 시험: `native/hud-message/test`(Robolectric 4.14.1, android-all 15). `Car.java`만 시험용으로 바꿔 함께 컴파일합니다.
 
 ### 휴대폰 앱 없이 (1.6.66, 도우미 0.15.1)

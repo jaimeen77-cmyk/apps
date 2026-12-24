@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.hudredline.message" android:versionCode="4" android:versionName="1.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.hudredline.message" android:versionCode="5" android:versionName="1.4">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- (1.4) the days' events for the greeting (Plan.java); asked for in the app, all else works without it -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- plain http: the head unit has no certificate; every message is encrypted by the app itself (Seal.java) -->
     <application android:label="@string/app" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="true" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">

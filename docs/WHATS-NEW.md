@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.73: today's schedule under the greeting
+
+Under the greeting at the engine start: the next two events of the phone's calendar today, and how many more. Scan the QR code of the message alerts again, install **HUD message app 1.4** over the old one and allow the calendar in it. Needs lead helper 0.15.6.
+
 ## 1.6.72: KakaoTalk's own emoji
 
 KakaoTalk tells its own emoji by name, such as "(슬픔)". The closest ordinary emoji now shows instead; an unknown name stays as words. Scan the QR code of the message alerts again and install **HUD message app 1.3** over the old one. Needs lead helper 0.15.5.

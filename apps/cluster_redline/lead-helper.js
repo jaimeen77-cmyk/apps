@@ -24,12 +24,13 @@ class Link {
             if (this.sock !== s) return; const wt = require('./work-meter').start(); this.state = 'connected'; this.buf += d;
             let i; while ((i = this.buf.indexOf('\n')) >= 0) { const l = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1); let m = null; try { m = JSON.parse(l); } catch (e) {}
                 if (m && m.t === 'wheel' && typeof m.hex === 'string') { const w = { hex: m.hex.slice(0, 16), at: m.at }; this.users.forEach((u) => { u.wheel = w; }); continue; }   // (1.5.64, helper 0.13.28)
-                if (m && (m.t === 'msg' || m.t === 'call' || m.t === 'roller')) { this.users.forEach((u) => { if (u.onEvent) try { u.onEvent(m); } catch (e) {} }); continue; }   // (1.6.65, helper 0.15.0) a phone's message, the wheel's roller
+                if (m && (m.t === 'msg' || m.t === 'call' || m.t === 'roller' || m.t === 'plan')) { this.users.forEach((u) => { if (u.onEvent) try { u.onEvent(m); } catch (e) {} }); continue; }   // (1.6.65, helper 0.15.0) a phone's message, the wheel's roller
                 if (m && m.t === 'lead') { if (m.keep && this.last) { if (m.probe === undefined) m.probe = this.last.probe; if (m.ar === undefined) m.ar = this.last.ar; if (m.power === undefined) m.power = this.last.power; if (m.capture === undefined) m.capture = this.last.capture; if (m.phoneCheck === undefined) m.phoneCheck = this.last.phoneCheck; }   /* (1.5.88, helper 0.14.5) the probe's values as soon as one changes */   /* (helper 0.13.29) their status once a second */
                     this.last = m; this.lines++; const now = this.clock(); this.users.forEach((u) => u.take(m, now)); } }
             if (this.buf.length > 524288) this.buf = '';   /* (1.6.17) 512 KB: the 192 x 192 cover (helper 0.14.17) makes a line of ~150 KB */
             require('./work-meter').add('helper', wt);   /* (1.5.73) its time measured */
         };
+        if (s.setEncoding) s.setEncoding('utf8');   // (1.6.73) a letter cut in two between two reads stays whole
         s.on('data', onData); try { const ow = require('./opt-watch'); ow.neverOptimize('lead-helper.js data', onData); ow.add('lead-helper.js data', onData); } catch (e) {}   /* (1.5.92, probe-6: optimized and lost 39 times) in the interpreter */   /* (1.5.85) watched for V8 optimizing it again and again */
         const gone = () => { if (this.sock !== s) return; this.sock = null; this.state = this.lines ? 'lost' : 'absent'; this.retryAt = this.clock() + RETRY_MS; };
         s.on('error', gone); s.on('close', gone);
