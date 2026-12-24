@@ -6,7 +6,7 @@
 //     so in any other interface: subscribed only (on the instance the car offers), each change one line;
 //   - never what is in them: only the size, how many Korean / Latin letters and whether a long number is in it, and
 //     whether the test word (WORD, sent to the phone in a text on purpose) is. A value of 4 bytes or less (a state) as it is;
-//   - the contacts' and call lists' interfaces only by name, not subscribed;
+//   - the contacts' interfaces only by name, not subscribed;
 //   - the system side by name only: the D-Bus names, processes and local sockets named for Bluetooth, messages or the
 //     phone, looked at every LOOK_MS (a list is read; nothing is started, nothing is asked of those programs).
 const fs = require('fs'), path = require('path'), child = require('child_process');
@@ -19,13 +19,29 @@ const GROUPS = [
     ['bluetooth', /bluetooth|\.connectivity\.|devicemanager/i],
     ['projection', /carplay|androidauto|\.aap\.|\.a4a\.|projectedmode|smartphone|carlife/i],
 ];
-const LISTS = /contact|phonebook|addressbook|callhistory|calllist|calllog/i;
+const CALLS = /calllist\.CallList$/, LISTS = /contact|phonebook|addressbook|callhistory|calllist|calllog/i;
 const NOT_NAME = /position|location|\.map\.|navigation|park|pdc|checkcontrol|diag(?!connectivity)|picture|image|video|media|speech|voice|tts|tyre|tire/i;
 // the members taken in an interface named otherwise
 const MEMBER = /\bsms|textmessage|(new|unread|received|incoming)(text)?messag|messag\w*(received|unread|arrived)|unread(count|mail)|incomingcall|caller(id|name)|aggregatedcall|callstate|(phone|app)notification/i;
 const SYSTEM = /bluez|bluetooth|\bbt|obex|\bmap[-_.]?(client|mce|srv)|phone|telephon|messag(?!e?bus)|\bsms|notification|a2dp|\bhfp|androidauto|\baap|carplay|carlife|ofono/i;
 
-function groupOf(name) { if (LISTS.test(name)) return 'list'; for (const [g, re] of GROUPS) if (re.test(name) && !NOT_NAME.test(name)) return g; return null; }
+// 0.15.2 (the first phone-check.log: a call seen by its state, a text by the message service's change event, which
+// carries only a message's id): the service gives its text only when asked (queryMessages). How it is asked is not known, so
+// the descriptions of the message, call and call list services, with the data types they use, are copied from the car's
+// catalog: what BMW's catalog says, nothing of the phone's. The call list is listened to as well (sizes only, as all here).
+const DESCRIBE = /connectivity\.(messaging\.Message|calllist\.CallList|telephony\.\w+|contactbook\.ContactBook)$/, TYPES_MAX = 600, DESCRIBE_MAX = 600 * 1024;
+/** The catalog's descriptions of those services: [{name, what: {interface, instances} or a data type}], DESCRIBE_MAX bytes at most. */
+function describe(catalog) {
+    let c = null; try { const st = fs.lstatSync(catalog); if (st.isFile() && st.size <= 64 * 1024 * 1024) c = JSON.parse(fs.readFileSync(catalog, 'utf8')); } catch (e) {}
+    const ifs = c && c.interfaces, types = c && c.datatypes || {}, ids = c && c.instanceIDs || {}; if (!ifs || typeof ifs !== 'object') return [];
+    const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), out = [], seen = {}, queue = []; let size = 0;
+    const put = (name, what) => { const n = JSON.stringify(what).length; if (size + n > DESCRIBE_MAX) return; size += n; out.push({ name, what }); };
+    const refs = (o) => { if (typeof o === 'string') { if (has(types, o) && !seen[o]) { seen[o] = true; queue.push(o); } } else if (o && typeof o === 'object') Object.keys(o).forEach((k) => refs(o[k])); };
+    Object.keys(ifs).filter((n) => DESCRIBE.test(n)).sort().forEach((n) => { put(n, { interface: ifs[n], instances: has(ids, n) ? ids[n] : null }); refs(ifs[n]); });
+    for (let i = 0; i < queue.length && i < TYPES_MAX; i++) { put(queue[i], types[queue[i]]); refs(types[queue[i]]); }
+    return out;
+}
+function groupOf(name) { if (CALLS.test(name)) return 'call'; if (LISTS.test(name)) return 'list'; for (const [g, re] of GROUPS) if (re.test(name) && !NOT_NAME.test(name)) return g; return null; }
 /** The interfaces to read, the messages' first, and the names of the lists left alone. */
 function pick(catalog, root) {
     const all = [], seen = {}, out = [], lists = [], a = N.interfaces(catalog, root, all);
@@ -78,6 +94,7 @@ class PhoneCheck extends N.NavCapture {
         const now = Date.now();
         this.add({ t: now, src: 'log', k: 'methods', v: f.list.filter((x) => x.methods.length).map((x) => x.name + ': ' + x.methods.join(', ')) });
         this.add({ t: now, src: 'log', k: 'lists, not read', v: f.lists.slice(0, 40) });
+        describe(this.catalog).forEach((x) => this.add({ t: now, src: 'log', k: 'description ' + x.name, v: x.what }));
         return this.build();
     }
     /** A value's line: what it holds, never its content. */
@@ -96,4 +113,4 @@ class PhoneCheck extends N.NavCapture {
 }
 PhoneCheck.prototype.file = 'phone-check.log';
 PhoneCheck.prototype.notMember = LISTS;
-module.exports = { PhoneCheck, pick, groupOf, seal, processes, sockets, clean, WORD, LOOK_MS };
+module.exports = { PhoneCheck, pick, groupOf, describe, seal, processes, sockets, clean, WORD, LOOK_MS };

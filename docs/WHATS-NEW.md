@@ -5,6 +5,7 @@
 ## 1.6.67: the lane cards show their pictures
 
 - Fixed: the Basic, Basic+ and 8-bit cards of the lane lines settings were empty in the car. So was the preview of the badge border setting.
+- The phone message check's log also holds the car's own description of its message and call services, to tell whether texts can be read without a phone app. Lead-car helper 0.15.2 is needed.
 
 ## 1.6.66: a check for messages without a phone app
 

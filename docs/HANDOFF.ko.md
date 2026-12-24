@@ -472,3 +472,5 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 
 - 사용자는 휴대폰에 앱을 설치하지 않기를 원합니다. 도우미 `phone-check.js`가 차 자체의 문자·알림·전화 값을 찾는 확인 버전입니다(내용은 안 적음).
 - 받은 `phone-check.log`에서 볼 것: `word`(시험 문구 `허드시험`)가 있는 줄, 문자·전화가 온 시각에 바뀐 `group` message/notify/call, `system`의 dbus·processes 이름.
+- 첫 기록(1.6.66): 전화는 `aggregatedCallState` 1→0으로 울림을 앎(이름 없음). 문자로 보이는 `Message.messageChangeEvent` 28바이트가 옴(번호표만, 내용 없음). 내용은 `queryMessages`로 물어봐야 함. 카톡은 흔적 없음.
+- 도우미 0.15.2는 카탈로그(`interfaces`, `datatypes`, `instanceIDs`)에서 문자·통화·통화목록 서비스의 설명을 `description …` 줄로 남깁니다. 이것으로 `queryMessages`를 부르는 버전을 만듭니다(앱의 `signals`에 `_methods`를 선언하고 kit `signals.callMethod`, 또는 도우미).
