@@ -16,6 +16,10 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.82: the smaller HUD (Z4 and others) to both sides
+
+On the smaller HUD the parts could be placed on only 66 % of the width that shows. They now go to both ends. The suggested arrangement uses the wider space and leaves the car's own limit sign free, and the HUD grid reaches both ends. The usual HUD is unchanged. The change is not tried in a car yet.
+
 ## 1.6.81: the phone app says whether the car is there
 
 The phone app said "connected" away from the car too. **HUD message app 1.8** asks the car every 5 s and says connected or not. With updates allowed in 1.7, the phone app gets it by itself. Lead-car helper 0.15.10 comes with the update.

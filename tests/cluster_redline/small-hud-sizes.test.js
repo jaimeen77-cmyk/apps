@@ -14,14 +14,17 @@ for(const small of [true,false])for(const rpm of [false,true])for(const nav of [
  const on=['headway','light','weather'].filter(k=>S.PARTS[k].on(c)),rs=on.map(k=>S.PARTS[k].rect(c)),a=S.PARTS.alert.rect(c);rs.concat([a]).forEach(r=>assert(inV(r),JSON.stringify([raw,r])));
  rs.forEach((r,i)=>rs.slice(i+1).forEach(q=>assert(!D.overlaps(r,q),JSON.stringify([raw,r,q]))));if(rpm)assert.strictEqual(v.hudCarAlertSize,most);else rs.concat([a]).forEach(r=>{assert(r.y+r.h<=305,'above the car\'s own speed');assert(!D.overlaps(r,D.ACC_AREA),'off the car\'s own cruise control');});on.forEach(k=>assert(c[S.PARTS[k].scale]<=most));
  if(nav)['Direction','Text','Lanes'].forEach(k=>rs.concat([a]).forEach(r=>assert(!D.overlaps(r,D.navRect(c,k)),k+JSON.stringify([raw,r,D.navRect(c,k)]))));
- if(rpm)rs.forEach(r=>assert(r.y>=267));on.forEach(k=>assert(c[S.PARTS[k].scale]>=100));n++;}
+ if(rpm)rs.forEach(r=>assert(small?r.x>=681:r.y>=267,'below the RPM screen; on the small HUD right of it'));if(small)rs.concat([a]).forEach(r=>assert(r.x>=105,'right of the small HUD\'s own limit sign'));on.forEach(k=>assert(c[S.PARTS[k].scale]>=(small&&rpm&&k==='weather'?90:100)));n++;}
 assert.strictEqual(n,128);
 if(process.argv[2]){
+ // the HUD grid: all the small HUD shows (x 36-444 of 480), the usual HUD's 800 x 480 as before; made again when the HUD's size changes
+ {const {GridOverlay}=require(path.join(base,'grid-overlay')),made=[],px=[],drops=[],g=new GridOverlay({image:o=>{made.push(o);return made.length;},pixels:(r,n,b)=>px.push(b.length),set(){},drop:r=>drops.push(r)});
+  D.setSmallHud(true);g.tick(true);const m=S.place(made[0]);assert(m.x<=36&&m.x+m.w>=444,JSON.stringify(m));assert.strictEqual(px[0],made[0].iw*480*4);D.setSmallHud(false);g.tick(true);assert.deepStrictEqual(drops,[1]);assert.deepStrictEqual([made[1].x,made[1].w,made[1].iw,px[1]],[0,800,800,800*480*4]);g.close();}
  const {SettingsPage}=require(path.join(base,'settings-ui')),{Canvas}=require(path.join(base,'kit/canvas')),spec=require(path.join(base,'kit/app-spec.json')),vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');let small=false;
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{smallHud:small});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};
  page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,130,'the usual HUD: 130 %');tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,D.defaults.hudHeadwayScale);tap('place-off');
- small=true;vals.hudHeadway='simple';vals.hudHeadwayOffsetX=30;const before=JSON.stringify(vals);tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,195);assert(/~on$/.test(vals.layoutPreview),'shown on the HUD at once');
+ small=true;vals.hudHeadway='simple';vals.hudHeadwayOffsetX=30;const before=JSON.stringify(vals);tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,200);assert(/~on$/.test(vals.layoutPreview),'shown on the HUD at once');
  assert.deepStrictEqual(page.arrangeOverlaps(page.config()),[]);for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520);
  vals.hudTurnSignals='on';vals.hudWeather='always';assert.deepStrictEqual(page.arrangeOverlaps(page.config()),['Turn signals'],'what still overlaps is named');vals.hudTurnSignals=JSON.parse(before).hudTurnSignals;vals.hudWeather=JSON.parse(before).hudWeather;
  tap('place-arrange');const back=JSON.parse(before);['hudHeadwayScale','hudHeadwayOffsetX','hudHeadwayOffsetY','hudLightScale','hudLightOffsetX','hudCarAlertSize'].forEach(k=>assert.strictEqual(vals[k],back[k]===undefined?D.defaults[k]:back[k],k));
@@ -29,5 +32,5 @@ if(process.argv[2]){
  page.openLayout('features','Headway');const grow=()=>{for(let i=0;i<90;i++)page.adjust(2,1);return vals.hudHeadwayScale;};vals.hudHeadwayScale=100;vals.hudHeadwayOffsetX=0;scr();assert.strictEqual(grow(),400);
  small=false;scr();vals.hudHeadwayScale=100;assert.strictEqual(grow(),200);
 }
-D.setSmallHud(false);
+D.setSmallHud(false);assert.deepStrictEqual(D.HUD_VIEW,{x:119,y:100,w:562,h:280},'the usual view back');
 console.log('PASS: the smaller HUD: parts up to 400 %, the suggested arrangement without overlaps, undone; the usual HUD as before');

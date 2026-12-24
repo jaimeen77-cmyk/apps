@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.82 (the smaller HUD: its whole width)
+
+- A G29 Z4's owner, with a photo: "the HUD area set is smaller than the real one". The height was used whole, the width was not: parts stopped at the edges of the usual HUD's view (x 119-681), 66 % of what the smaller HUD shows. There they now go from x -29 to 829 (`display-config.js` `VIEW_SMALL`, set by `setSmallHud`); the navigation, drawn into the 800 px picture, from 0 to 800.
+- Suggested arrangement on the smaller HUD: uses that width, from x 105, right of the car's own limit sign and the line under it. With the RPM screen: headway, light and weather one above the other right of it, clear of the car's own speed (they lay over it before).
+- The HUD grid is drawn from x -50 to 850 there.
+- The size and place of what was set stay the same. The usual HUD is unchanged.
+- Not tried in a car yet.
+- Tests: `small-hud`, `small-hud-sizes`.
+
 ## HUD Redline 1.6.81 (the phone app says whether the car is there), lead helper 0.15.10, phone app 1.8
 
 - The user, with a screenshot: the phone app said "connected to the car" away from it. It meant only that the car had been registered with the QR. While the app is open it now asks the car every 5 s whether it answers (`Car.reach`): connected, not connected, or switched off in the car. The connection tab tells registered and connected now apart.

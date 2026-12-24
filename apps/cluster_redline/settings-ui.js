@@ -2116,7 +2116,7 @@ class SettingsPage{
   // (1.6.79, the user) headway, traffic light, weather and vehicle alerts larger and apart, with one press; every car
   if(hud){const y=262+rows.length*76,undo=!!this.arrangeUndo;this.button(cv,targets,'',84,y,1100,64,()=>this.arrangeParts(),undo,'place-arrange');
    cv.text(tr(undo?'Undo the arrangement':'Suggested arrangement'),108,y+43,28,'#f3f5f7',{literal:true});cv.text(tr(undo?'Back to the places and sizes before':'Larger, without overlaps'),1160,y+42,21,'#b8c5d4',{align:'right',literal:true});
-   if(undo){const over=this.arrangeOverlaps(cfg),rpm=require('./small-hud').rpmOnHud(cfg);cv.text(over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(rpm?'Below the RPM screen: may cover the car\'s own speed.':'Arranged. Nothing overlaps.'),100,508,19,over.length||rpm?'#ffad45':'#7be08a',{literal:true});}}
+   if(undo){const over=this.arrangeOverlaps(cfg),rpm=require('./small-hud').rpmOnHud(cfg);cv.text(over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(rpm?D.isSmallHud()?'Right of the RPM screen. Only a vehicle alert may cover the car\'s own speed for a moment.':'Below the RPM screen: may cover the car\'s own speed.':'Arranged. Nothing overlaps.'),100,508,19,over.length||rpm?'#ffad45':'#7be08a',{literal:true});}}
   this.backButton(cv,targets);
  }
  arrangeParts(){const cfg=this.config();if(this.arrangeUndo){const v=this.arrangeUndo;this.arrangeUndo=null;this.setValues(v);this.changed();return;}

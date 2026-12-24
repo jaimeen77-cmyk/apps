@@ -191,7 +191,7 @@ function auxConfigOf(value){
 // (1.6.79, a G29 Z4's owner) the largest size of a part, %: on the smaller HUD (small-hud.js) everything is drawn at 0.475, so its
 // parts may be set up to 400 there, 200 on every other HUD and on the cluster. What is stored is kept; a car with the usual
 // HUD that gets such a setup shows it at 200.
-let SMALL_HUD=false;function setSmallHud(v){SMALL_HUD=!!v;}function isSmallHud(){return SMALL_HUD;}
+let SMALL_HUD=false;function setSmallHud(v){SMALL_HUD=!!v;Object.assign(HUD_VIEW,SMALL_HUD?VIEW_SMALL:VIEW_USUAL);}function isSmallHud(){return SMALL_HUD;}
 function sizeMax(d){return d==='hud'&&SMALL_HUD?400:200;}
 function normalize(raw,out){
  Object.keys(defaults).forEach(k=>{out[k]=defaults[k];});out.displaySettingsRevision=4;
@@ -376,15 +376,19 @@ function clockText(cfg,date){const d=date||new Date(),t=cfg.clockZone==='utc9'?n
 let FREE=false;function unclamped(fn){FREE=true;try{return fn();}finally{FREE=false;}}
 // (1.4.3, the user's photo of the HUD grid on the car, ID7) the part of the HUD picture (800 x 480) the windscreen shows:
 // x 119-681, y 100-380, its middle (1.4.2 had it 76 / 64 px off, from a turn signal's offsets). HUD parts stay inside it.
-const HUD_VIEW={x:119,y:100,w:562,h:280};
-function onHud(r){if(FREE)return r;const V=HUD_VIEW,w=Math.min(V.w,r.w),h=Math.min(V.h,r.h);return {x:Math.max(V.x,Math.min(V.x+V.w-w,r.x)),y:Math.max(V.y,Math.min(V.y+V.h-h,r.y)),w,h};}
+const VIEW_USUAL={x:119,y:100,w:562,h:280},HUD_VIEW=Object.assign({},VIEW_USUAL);
+// (1.6.82, a G29 Z4's owner: "the area is smaller than the HUD") the smaller HUD is wider for its height: all it shows
+// (small-hud.js SEEN, x 36-444) is x -29 to 829 of the picture; its height is the same. What is drawn into the 800 px
+// picture itself (the navigation, CANVAS) stays within 0-800.
+const VIEW_SMALL={x:-29,y:100,w:858,h:280},CANVAS=['hudNav','hudText','hudLanes','hudDest','hudArNav'];
+function onHud(r,canvas){if(FREE)return r;const V=canvas&&HUD_VIEW.x<0?{x:0,y:HUD_VIEW.y,w:800,h:HUD_VIEW.h}:HUD_VIEW,w=Math.min(V.w,r.w),h=Math.min(V.h,r.h);return {x:Math.max(V.x,Math.min(V.x+V.w-w,r.x)),y:Math.max(V.y,Math.min(V.y+V.h-h,r.y)),w,h};}
 // (1.4.15, the user: Whole size / Width / Height for the HUD features too) a feature's width and height each stretched
 // round its middle (<prefix>ScaleX / ScaleY, %); it is still drawn at its whole-size shape (iw x ih) and its layer stretches
 // that picture to w x h on the HUD
 const STRETCH=['hudTurn','hudTurnBlind','hudDoor','hudHeadway','hudLaneLines','hudLight','hudWeather','hudWarm','hudTpms','hudIce','hudDanger','hudMusic','hudArNav','hudPdc','hudLaunch','hudAcc','hudNav','hudText','hudLanes','hudCarAlert','hudDest'],STRETCH_LO=70,STRETCH_HI=145;
 STRETCH.forEach(p=>{defaults[p+'ScaleX']=100;defaults[p+'ScaleY']=100;});
 function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[prefix+'ScaleY']||100)/100,W=Math.max(1,Math.round(r.w*sx)),H=Math.max(1,Math.round(r.h*sy));
- const out=onHud({x:Math.round(r.x-(W-r.w)/2),y:Math.round(r.y-(H-r.h)/2),w:W,h:H});
+ const out=onHud({x:Math.round(r.x-(W-r.w)/2),y:Math.round(r.y-(H-r.h)/2),w:W,h:H},CANVAS.includes(prefix));
  // (not listed: a rect still compares / prints as {x, y, w, h})
  Object.defineProperty(out,'iw',{value:r.w});Object.defineProperty(out,'ih',{value:r.h});return out;}
 // (1.4.3) where the navigation parts are measured from, moved into the windscreen's view (HUD_VIEW) with their stored
@@ -392,7 +396,7 @@ function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[pr
 // road name 8 px right (off the right turn signal)
 const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Dest:[-13,-25],Text:[8,-25],CarAlert:[50,-25]};
 function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
- if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h});}
+ if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h},true);}
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
 function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='cluster'&&cfg.clusterDesign==='rl-guide'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
@@ -403,4 +407,4 @@ function faceVisible(cfg,d){if(d==='hud'&&cfg.hudDesign==='rl-arnav')return !cfg
 function faceRpmNeeded(cfg,d){return !cfg[d+'RpmGaugeHidden']||!cfg[d+'RpmValueHidden']||!cfg[d+'AlertHidden']&&(d!=='hud'||cfg.hudAlertStyle!=='circle'||!cfg.hudGearHidden)||visibleMetrics(cfg,d).includes('power');}
 // the last 10 runs (1.3.105): [{t: seconds, at: ms since 1970}], newest first
 function launchRuns(cfg){let a=[];try{a=JSON.parse(cfg.launchRuns||'[]');}catch(e){}return Array.isArray(a)?a.filter(r=>r&&typeof r.t==='number'&&r.t>0&&r.t<60&&typeof r.at==='number').slice(0,10):[];}
-module.exports={setSmallHud,isSmallHud,sizeMax,LOOK_KEY,lookOf,RPM_FRAME_RATES,RPM_STEPS,LANE_PARTS,laneFromHeadway,modeSetupCopy,LANE_MODES,laneModesOf,laneGroup,lanesInMode,inChosenModes,alertSize,PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,WARM_PARTS,warmRect,MSG_PARTS,msgRect,WARM_OILS,WARM_RPMS,TPMS_PARTS,tpmsRect,ICE_PARTS,iceRect,DANGER_PARTS,dangerRect,REST_HOURS,BATTERY_LOWS,ICE_TEMPS,ICE_COLD_TEMPS,TPMS_UNITS,TPMS_LOWS,TPMS_LOW_DEFAULT,tpmsLowIn,MUSIC_PARTS,musicRect,AR_PARTS,arNavRect,arPlaceRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
+module.exports={VIEW_USUAL,setSmallHud,isSmallHud,sizeMax,LOOK_KEY,lookOf,RPM_FRAME_RATES,RPM_STEPS,LANE_PARTS,laneFromHeadway,modeSetupCopy,LANE_MODES,laneModesOf,laneGroup,lanesInMode,inChosenModes,alertSize,PDC_PARTS,pdcRect,STRETCH,STRETCH_LO,STRETCH_HI,grown,ACC_PARTS,accRect,HUD_VIEW,ACC_AREA,overlaps,LIGHT_PARTS,lightRect,WEATHER_PARTS,weatherRect,WARM_PARTS,warmRect,MSG_PARTS,msgRect,WARM_OILS,WARM_RPMS,TPMS_PARTS,tpmsRect,ICE_PARTS,iceRect,DANGER_PARTS,dangerRect,REST_HOURS,BATTERY_LOWS,ICE_TEMPS,ICE_COLD_TEMPS,TPMS_UNITS,TPMS_LOWS,TPMS_LOW_DEFAULT,tpmsLowIn,MUSIC_PARTS,musicRect,AR_PARTS,arNavRect,arPlaceRect,unclamped,previewShows,onHud,launchRuns,LAUNCH_PARTS,launchRect,designKey,LAMP_KEY,MODE_GROUPS,MODE_OUTS,groupOf,modeSetup,modeEntry,screenValues,legacyOut,laneRect,carMeterFaces,bcModeNow,HEADWAY_PARTS,headwayRect,BLIND_PARTS,blindRect,DOOR_PARTS,doorRect,NAV_COLORS,NAV_COLOR_NAMES,ALERT_MODES,ALERT_PART,NAV_LAYOUT_PARTS,allOutput,rpmOutputPossible,TURN_STYLES,TURN_COLORS,TURN_PARTS,turnRect,turnSides,turnCount,METRICS,GAUGE_ONLY,HUD_DESIGNS,layoutPreview,clockText,LABELS,PARTS,PART_LABELS,NAV_PARTS,RL_PARTS,defaults,normalize,auxConfig,metricSlots,sportMode,navAllowed,navVisible,navRect,rpmOutput,partsFor,visibleMetrics,faceVisible,faceRpmNeeded};
