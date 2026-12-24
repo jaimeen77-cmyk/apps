@@ -87,11 +87,12 @@ final class Plan {
     private int tries;
     private long triedAt = -NUDGE_MS;
 
-    Plan(Context c) { this.c = c; }
+    private final Link link;   // (1.9) told of the Wi-Fi too
+    Plan(Context c, Link link) { this.c = c; this.link = link; }
 
     void listen() {
         if (wifi == null) {
-            wifi = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network n) { main.post(() -> soon(3000)); } };
+            wifi = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network n) { main.post(() -> { soon(3000); link.soon(5000); }); } };
             // the car's Wi-Fi may have no internet
             NetworkRequest r = new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).removeCapability(NetworkCapabilities.NET_CAPABILITY_TRUSTED).build();
             try { c.getSystemService(ConnectivityManager.class).registerNetworkCallback(r, wifi); } catch (RuntimeException e) { wifi = null; }

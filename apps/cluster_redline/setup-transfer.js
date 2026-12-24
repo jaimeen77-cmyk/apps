@@ -4,10 +4,11 @@
 //   setup-out.json  the settings now, written as the export screen opens
 //   setup-in.json   the file the phone sent, checked here again before any of it is used
 //   setup-undo.json what they were just before an import
-// Never in the file: the drivers and their names, the car's position, logs, records, the GIFs, the checks' switches.
+// Never in the file: the drivers and their names, the car's position, logs, records, the GIFs, the checks' switches,
+// the phone's weather (it sends the car's rounded place out: chosen in each car).
 const fs=require('fs'),path=require('path');
 const OUT='setup-out.json',IN='setup-in.json',UNDO='setup-undo.json',KIND='hud-redline-setup',MAX=512*1024,MAX_TEXT=20000;
-const SKIP=/^_|(At|Until|Share|Check|Log)$|^(appEnabled|autoStart|layoutPreview|displaySettingsRevision|renderer|frameRate|shiftRpm|shiftCap|gongTestId|launchBest|launchRuns|bcIndex|bcCluster|bcCommon|myPicIds|navProbeReset95)$/;
+const SKIP=/^_|(At|Until|Share|Check|Log)$|^(appEnabled|autoStart|layoutPreview|displaySettingsRevision|renderer|frameRate|shiftRpm|shiftCap|gongTestId|launchBest|launchRuns|bcIndex|bcCluster|bcCommon|myPicIds|navProbeReset95|linkWeather)$/;
 // what was set for the car the app is in (kept on an import unless asked)
 const CAR=['engineProfile','hudHeadwayCorrection','hudHeadwayGapUnit'];
 const OWN=/^favorite\d$|LayoutSlot\d$/;

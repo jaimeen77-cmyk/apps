@@ -41,7 +41,7 @@ import org.json.JSONObject;
  *  the connection (the car, the notification access, updates, the notes for finding a fault). */
 public final class MainActivity extends Activity {
     private static final int MESSAGE = 0, PLAN = 1, LINK = 2;
-    private static final String[] TABS = { "메시지", "일정", "연결" };
+    private static final String[] TABS = { "알림", "일정", "연결" };
     private static final int[] ICONS = { R.drawable.tab_message, R.drawable.tab_plan, R.drawable.tab_car };
     private static final int BACK = 0xFF111417, BAR = 0xFF1A1E22, FIELD = 0xFF1E2328, BUTTON = 0xFF2B3138, RED = 0xFFC32A39, ACCENT = 0xFFFF6674, WHITE = 0xFFECEEF1, GREY = 0xFFA3ABB5, AMBER = 0xFFFFB04A, GREEN = 0xFF5FCF86;
 
@@ -82,7 +82,7 @@ public final class MainActivity extends Activity {
         String s = !paired ? "차 등록 안 됨" : link == Car.OK ? "차와 연결됨" : link == Car.OFF ? "차에서 꺼져 있음" : link < 0 ? "확인하는 중" : "차와 연결 안 됨";
         int color = paired && link == Car.OK ? GREEN : !paired || link == Car.OFF ? AMBER : GREY;
         chip.setText("●  " + s); chip.setTextColor(color);
-        if (now != null) { now.setText(!paired ? "안 됨" : link == Car.OK ? "연결됨" : link == Car.OFF ? "차에서 메시지·전화가 꺼짐" : link < 0 ? "확인하는 중" : "안 됨"); now.setTextColor(color); }
+        if (now != null) { now.setText(!paired ? "안 됨" : link == Car.OK ? "연결됨" : link == Car.OFF ? "차에서 전화기 연동이 꺼짐" : link < 0 ? "확인하는 중" : "안 됨"); now.setTextColor(color); }
     }
 
     private void link(Intent i) {
@@ -146,8 +146,13 @@ public final class MainActivity extends Activity {
         JSONObject fresh = Update.newer(this);
         if (fresh != null) { note("새 버전 " + fresh.optString("name") + "이 있습니다.", AMBER); button("업데이트 보기", BUTTON, () -> go(LINK)); }
         if (!paired || !allowed()) { note(!paired ? "아직 차를 등록하지 않았습니다." : "알림 접근이 꺼져 있어 메시지를 보내지 못합니다.", AMBER); button("연결하러 가기", RED, () -> go(LINK)); }
-        head("HUD에 띄울 것");
+        head("메시지와 전화");
         check("카톡", null, "kakao"); check("문자", null, "sms"); check("전화 온 사람", null, "tel"); check("보이스톡·페이스톡 온 사람", null, "talk");
+        head("날씨");
+        check("지금 날씨", "차의 날씨 자리에 나옵니다", "weather"); check("비 소식·눈 소식", "몇 시부터 오는지 미리 알립니다", "rain");
+        if (Link.wanted(this)) weather();
+        head("폰 배터리");
+        check("배터리가 적을 때 알림", "15%가 되면 한 번 알립니다", "battery");
         head("답장");
         check("차에서 고른 답장 보내기", "롤러를 길게 누르면 아래 순서로 나옵니다", "reply");
         if (Car.prefs(this).getBoolean("reply", true)) phrases();
@@ -156,6 +161,15 @@ public final class MainActivity extends Activity {
             Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다. 롤러를 길게 눌러 답장도 골라 보세요. 😀🚗❤️", Reply.TEST + Long.toHexString(System.currentTimeMillis()), null, true, code -> runOnUiThread(() -> say(MESSAGE, result(code))));
         });
         said(MESSAGE);
+    }
+
+    /** (1.9) When it last came, or what it waits for. */
+    private void weather() {
+        long at = Car.prefs(this).getLong("weatherAt", 0);
+        fact("마지막으로 받은 때", at == 0 ? "아직 없음" : new SimpleDateFormat("M월 d일 HH:mm", Locale.KOREA).format(new Date(at)), true);
+        String why = Link.said == Link.OFF ? "차의 전화기 연동에서 날씨가 꺼져 있습니다. 차 화면에서 켜 주세요." : Link.said == Link.NO_PLACE ? "차가 아직 위치를 모릅니다. 잠시 뒤 다시 물어봅니다." : Link.said == Link.FAILED ? "날씨를 받지 못했습니다. 폰의 인터넷 연결을 확인하세요." : null;
+        if (why != null) note(why, AMBER);
+        note("차의 대략 위치(약 5km 단위)만 날씨 서비스 Open-Meteo.com으로 보냅니다. 폰의 위치 권한은 쓰지 않습니다.", GREY);
     }
 
     private void plan(boolean paired) {
@@ -181,7 +195,7 @@ public final class MainActivity extends Activity {
         fact("차 등록", paired ? "등록됨" : "아직 안 됨", paired);
         now = fact("지금 연결", "", true);
         if (paired) note("차에서 폰이 차 Wi-Fi에 연결되면 저절로 연결됩니다.", GREY);
-        note((paired ? "다시 등록하려면 " : "") + "폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지·전화)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
+        note((paired ? "다시 등록하려면 " : "") + "폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 전화기 연동)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
         fact("알림 접근", ok ? "허용됨" : "꺼짐", ok);
         if (!ok) {
             button("알림 접근 허용하기", RED, () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
@@ -195,7 +209,7 @@ public final class MainActivity extends Activity {
             note("최근 기록 (이름과 내용은 남기지 않습니다)", WHITE);
             for (String l : Note.last(this, 12)) { TextView t = words(l, 13, GREY); t.setPadding(0, dp(3), 0, dp(3)); page.addView(t); }
         }
-        note("카톡, 문자, 전화, 일정은 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
+        note("카톡, 문자, 전화, 일정, 배터리는 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
     }
 
     private void update() {
@@ -232,9 +246,9 @@ public final class MainActivity extends Activity {
             case Car.OK: return "차에 보냈습니다.";
             case Car.NOT_PAIRED: return "먼저 차와 연결하세요.";
             case Car.NO_WIFI: return "차와 같은 Wi-Fi에 연결되어 있지 않습니다. 차 Wi-Fi에 연결하세요.";
-            case Car.OFF: return "차에서 메시지·전화가 꺼져 있습니다.";
+            case Car.OFF: return "차에서 전화기 연동이 꺼져 있습니다.";
             case Car.WRONG_KEY: return "연결 정보가 바뀌었습니다. 차 화면의 QR을 다시 찍어 주세요.";
-            default: return "차를 찾지 못했습니다. 차 Wi-Fi에 연결되어 있는지, 차에서 메시지·전화가 켜져 있는지 확인하세요.";
+            default: return "차를 찾지 못했습니다. 차 Wi-Fi에 연결되어 있는지, 차에서 전화기 연동이 켜져 있는지 확인하세요.";
         }
     }
 
@@ -273,7 +287,7 @@ public final class MainActivity extends Activity {
         TextView b = words(s, color == BACK ? 15 : 16.5f, color == BACK ? GREY : WHITE); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(48)); b.setPadding(dp(12), dp(8), dp(12), dp(8)); b.setBackground(press(color, 9)); b.setOnClickListener(v -> r.run()); add(b, 10);
     }
     private void check(String s, String more, String key) {
-        toggle(s, more, Car.prefs(this).getBoolean(key, true), on -> { Car.prefs(this).edit().putBoolean(key, on).apply(); if (key.equals("reply")) show(); if (key.equals("plan")) { show(); if (!on && Car.paired(this)) Car.plan(this, null); } });
+        toggle(s, more, Car.prefs(this).getBoolean(key, true), on -> { Car.prefs(this).edit().putBoolean(key, on).apply(); if (key.equals("reply") || key.equals("weather") || key.equals("rain")) { Link.again(); show(); } if (key.equals("plan")) { show(); if (!on && Car.paired(this)) Car.plan(this, null); } });
     }
     /** The whole row switches it. */
     private void toggle(String s, String more, boolean now, Set set) {

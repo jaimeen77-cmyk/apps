@@ -4,8 +4,8 @@
 // temperature. An icon, the weather (its intensity with rain or snow) and the temperature; drawn at DW x DH, scaled.
 // alert: the "turned to rain" look (Changes only), a coloured frame and "Rain starts".
 const DW = 150, DH = 40;
-const COL = { clear: [255, 206, 64], rain: [86, 170, 255], snow: [236, 242, 248], fog: [150, 162, 176], glare: [255, 150, 60] };
-const NAME = { clear: 'Clear', rain: 'Rain', snow: 'Snow', fog: 'Fog', glare: 'Glare' }, STARTS = { rain: 'Rain starts', snow: 'Snow starts', fog: 'Fog starts', glare: 'Glare starts' };
+const COL = { clear: [255, 206, 64], rain: [86, 170, 255], snow: [236, 242, 248], fog: [150, 162, 176], glare: [255, 150, 60], cloudy: [190, 200, 212] };
+const NAME = { clear: 'Clear', rain: 'Rain', snow: 'Snow', fog: 'Fog', glare: 'Glare', cloudy: 'Cloudy' }, STARTS = { rain: 'Rain starts', snow: 'Snow starts', fog: 'Fog starts', glare: 'Glare starts' };
 const GREY = [150, 162, 176], WHITE = [236, 242, 248];
 const hex = (c) => '#' + c.map((n) => ('0' + n.toString(16)).slice(-2)).join('');
 function cloud(cv, x, y, s, c) {
@@ -20,6 +20,7 @@ function sun(cv, x, y, s, c, big) {
 function icon(cv, kind, x, y, s) {
     if (kind === 'clear') sun(cv, x, y, s, COL.clear);
     else if (kind === 'glare') { sun(cv, x, y, s, COL.glare, true); cv.circle(x, y, 6 * s, WHITE.concat([255])); }
+    else if (kind === 'cloudy') cloud(cv, x, y - 2 * s, 1.15 * s, COL.cloudy);
     else if (kind === 'rain') { cloud(cv, x, y - 10 * s, s, GREY); for (let i = -1; i <= 1; i++) { const bx = x + i * 13 * s, by = y + 20 * s; cv.line(bx + 3 * s, by, bx - 3 * s, by + 13 * s, 3.4 * s, COL.rain.concat([255])); } }
     else if (kind === 'snow') { cloud(cv, x, y - 10 * s, s, GREY); for (let i = -1; i <= 1; i++) { const bx = x + i * 17 * s, by = y + 24 * s + (i === 0 ? 6 * s : 0); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + Math.PI / 2; cv.line(bx - Math.cos(a) * 5 * s, by - Math.sin(a) * 5 * s, bx + Math.cos(a) * 5 * s, by + Math.sin(a) * 5 * s, 2.2 * s, WHITE.concat([255])); } } }
     else if (kind === 'fog') [[-8, -22, 30], [-2, -8, 36], [-12, 6, 30], [0, 20, 26]].forEach(([dx, dy, w]) => cv.roundRect(x - w * s + dx * s, y + dy * s, w * 2 * s, 7 * s, 3.5 * s, GREY.concat([255])));

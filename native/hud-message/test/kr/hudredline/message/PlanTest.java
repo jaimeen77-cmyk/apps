@@ -24,7 +24,7 @@ public class PlanTest {
   String out=System.getenv("OUT");if(out!=null)Files.write(Paths.get(out),a.toString().getBytes("UTF-8"));}
  void go(long ms){Shadows.shadowOf(Looper.getMainLooper()).idleFor(ms,TimeUnit.MILLISECONDS);}
  @Test public void when(){
-  Plan p=new Plan(c);p.listen();p.nudge();go(5000);assertTrue("no permission: nothing",Car.sent.isEmpty());
+  Plan p=new Plan(c,new Link(c));p.listen();p.nudge();go(5000);assertTrue("no permission: nothing",Car.sent.isEmpty());
   Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.READ_CALENDAR);go(400000);p.nudge();go(2000);assertEquals("[plan]",Car.sent.toString());p.nudge();go(2000);assertEquals("not again at once",1,Car.sent.size());
   c.getContentResolver().notifyChange(CalendarContract.CONTENT_URI,null);go(1000);c.getContentResolver().notifyChange(CalendarContract.CONTENT_URI,null);go(6000);assertEquals("a change, once",2,Car.sent.size());
   Car.plan=3;ConnectivityManager m=c.getSystemService(ConnectivityManager.class);for(ConnectivityManager.NetworkCallback k:Shadows.shadowOf(m).getNetworkCallbacks())k.onAvailable(ShadowNetwork.newInstance(5));go(4000);assertEquals(3,Car.sent.size());go(1000000);assertEquals("five more tries, then none",8,Car.sent.size());

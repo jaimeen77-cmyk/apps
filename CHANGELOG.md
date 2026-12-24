@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.83 (Phone link: weather, rain and snow news, the phone's battery), lead helper 0.15.11, phone app 1.9
+
+- The user, from a mock-up: "for those with the phone app the weather comes from the phone, and tell rain and snow ahead; change Messages · calls to Phone link and put what is linked there: messages, KakaoTalk, battery, calls". The menu has a button for each (`linkKakao`, `linkSms`, `linkTel`, `linkWeather`, `linkBattery`).
+- The weather box shows the phone's weather (Cloudy is new) in the camera's place while it is under an hour old; the wipers' rain still counts over a dry report; the temperature stays the car's.
+- Rain or snow within 12 hours (0.2 mm in an hour, chance 50 % or more) shows for 6 s in the caller band's place: once each a drive, once more within 40 minutes. The phone's battery: once at 15 % while not charging.
+- The user chose the car's position for it: the helper answers the phone with the place rounded to 0.05 degrees (about 5 km), sealed; the phone app asks Open-Meteo.com with it over its own internet and needs no location permission. As a place goes out, the weather is off until chosen, and that choice is not in an exported settings file.
+- The phone app's first tab is now 알림 (alerts), with the weather and the battery.
+- Not tried in a car or on a phone yet.
+- Tests: `phone-link` (new), `native/hud-message/test` (`LinkTest`, `ScreenTest`).
+
 ## HUD Redline 1.6.82 (the smaller HUD: its whole width)
 
 - A G29 Z4's owner, with a photo: "the HUD area set is smaller than the real one". The height was used whole, the width was not: parts stopped at the edges of the usual HUD's view (x 119-681), 66 % of what the smaller HUD shows. There they now go from x -29 to 829 (`display-config.js` `VIEW_SMALL`, set by `setSmallHud`); the navigation, drawn into the 800 px picture, from 0 to 800.
