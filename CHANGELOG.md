@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.72 (KakaoTalk's own emoji), lead helper 0.15.5, phone app 1.3
+
+- The user, after 1.6.71 in the car: ordinary emoji show; KakaoTalk's own emoji come as their names, "(슬픔)", "(헤헤)", and its stickers do not show. The phone app puts the closest ordinary emoji in the place of a known name (`Kakao.java`). There is no official list: the names are from the user, a forum post and guesses. An unknown one stays as words.
+- Stickers: the phone's notification seems to show them, so the picture must sit where 1.2 did not look. The app now also takes one with another or no type, and the one meant for a watch; with the record on it writes every place with a picture (Android's names and sizes, no content).
+- Tests: `native/hud-message/test` (`kakao`, `places`).
+
 ## HUD Redline 1.6.71 (emoji and pictures in messages), lead helper 0.15.4, phone app 1.2
 
 - The user: pictures and emoji too? From a mock-up. The car's fonts have no emoji, so the phone app draws each one with the phone's own font (44 x 44, at most 12 different ones a message) and sends it with the message (`Emoji.java`, `phone-emoji.js`). They show in the text, the sender's name, the sender line and the caller band.
