@@ -53,9 +53,8 @@ function placeIn(h) {
 const hex4 = (n) => '0x' + n.toString(16).padStart(4, '0');
 
 function groupOf(name) { for (const [g, re] of GROUPS) if (re.test(name)) return g; return null; }
-/** The interfaces to capture: [{name, sid, major, inst, group, members}] in GROUPS' order, and those left out. */
-function pick(catalog, root) {
-    const all = [], seen = {}, out = [];
+/** Every interface description of the car's catalog and the apps' into all; true when the catalog is there. */
+function interfaces(catalog, root, all) {
     let cat = null; try { const st = fs.lstatSync(catalog); if (st.isFile() && st.size <= 64 * 1024 * 1024) cat = JSON.parse(fs.readFileSync(catalog, 'utf8')); } catch (e) {}
     if (cat) X.walk(cat, all, '');
     root = root || '/var/opt/public/oap';
@@ -63,17 +62,23 @@ function pick(catalog, root) {
     apps.forEach((a) => { const d = path.join(root, a, 'someipInterfaces'); let fl = []; try { fl = fs.readdirSync(d).filter((n) => /\.json$/.test(n)); } catch (e) {}
         fl.forEach((f) => { let j = null; try { const p = path.join(d, f), st = fs.lstatSync(p); if (st.isFile() && st.size <= 4 * 1024 * 1024) j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) {}
             if (j) X.walk(j, all, f.replace(/\.json$/, '').replace(/_/g, '.')); }); });
+    return !!cat;
+}
+/** The first instance a description names (1 without any). */
+function instanceOf(j) { const i = j.instances && typeof j.instances === 'object' ? Object.keys(j.instances).map(Number).filter((n) => n > 0 && n < 0xffff) : []; return i.length ? i[0] : 1; }
+/** The interfaces to capture: [{name, sid, major, inst, group, members}] in GROUPS' order, and those left out. */
+function pick(catalog, root) {
+    const all = [], seen = {}, out = [], cat = interfaces(catalog, root, all);
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId); if (sid === null || seen[sid]) return;
         const g = groupOf(name); if (!g || NOT_NAME.test(name.replace(/projectedmode/i, ''))) return;
         seen[sid] = true;
-        const i = j.instances && typeof j.instances === 'object' ? Object.keys(j.instances).map(Number).filter((n) => n > 0 && n < 0xffff) : [];
-        out.push({ name, sid, major: P.major(j.version), inst: i.length ? i[0] : 1, group: g, members: X.members(j) });
+        out.push({ name, sid, major: P.major(j.version), inst: instanceOf(j), group: g, members: X.members(j) });
     });
     // 0.14.28: the phone's services last (they were first in 0.14.23, and the list is cut at MAX_IFACES)
     const ORDER = ['camera', 'guidance', 'display', 'navigation', 'phone'], rank = (g) => ORDER.indexOf(g);
     out.sort((a, b) => rank(a.group) - rank(b.group) || (a.name < b.name ? -1 : 1));
-    return { list: out, catalog: !!cat, total: all.length };
+    return { list: out, catalog: cat, total: all.length };
 }
 
 class NavCapture {
@@ -93,7 +98,7 @@ class NavCapture {
             if (x.major === null) { missing.push(x.name + ': no version'); return; }
             let n = 0;
             x.members.forEach((m) => {
-                if (PRIVATE.test(m.name)) { missing.push(x.name.split('.').pop() + '.' + m.name + ': private'); return; }
+                if (this.notMember.test(m.name)) { missing.push(x.name.split('.').pop() + '.' + m.name + ': private'); return; }
                 if (m.id === null || m.group === null) { missing.push(x.name.split('.').pop() + '.' + m.name + ': no numbers'); return; }
                 if (out.length >= MAX_SPECS) { missing.push(x.name.split('.').pop() + '.' + m.name + ': over ' + MAX_SPECS); return; }
                 if (out.some((o) => o.sid === x.sid && o.event === m.id)) return;
@@ -164,6 +169,7 @@ class NavCapture {
         const busy = v.changes.length > BUSY;
         if (busy && now - v.loggedAt < BUSY_MS) { this.busy[k] = true; return; }
         v.logged = h; v.loggedAt = now;
+        if (this.entry) { this.add(Object.assign({ t: now }, this.entry(s, k, p[3], h, busy))); return; }   // 0.15.1: phone-check.js
         const hidden = PLACE.test(s.field) || PLACE.test(s.iface.split('.').pop()) ? 'may name a place' : placeIn(h) ? 'a place in it' : null;
         if (hidden) { this.add({ t: now, src: 'car', k, v: null, bytes: p[3].length / 2, hidden, busy: busy || undefined }); return; }
         const text = P.textOf(h);
@@ -174,7 +180,7 @@ class NavCapture {
         if (!this.dir || !this.queue.length) return false;
         const q = this.queue.sort((a, b) => a.t - b.t); this.queue = [];
         if (!this.lines) q.unshift({ t: q[0].t, src: 'log', k: 'subscribed', v: this.ifaces, specs: this.list.map((s) => s.iface.split('.').pop() + '.' + s.field + '=' + s.spec), not: this.missing, catalog: this.found || null });
-        const p = path.join(this.dir, NAME);
+        const p = path.join(this.dir, this.file);
         try {
             let st = null; try { st = fs.lstatSync(p); } catch (x) {}
             if (st && !st.isFile()) { this.error = 'not a file'; return false; }
@@ -197,4 +203,6 @@ class NavCapture {
             changed: Object.keys(this.values).length, busy: Object.keys(this.busy).length, moved: this.moves };
     }
 }
-module.exports = { NavCapture, placeIn, PLACE, pick, groupOf, NAME, PART, KEEP, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS, ANY, MOVE_MS };
+// 0.15.1: phone-check.js has its own file, its own members left out and its own lines (entry)
+NavCapture.prototype.file = NAME; NavCapture.prototype.notMember = PRIVATE;
+module.exports = { NavCapture, interfaces, instanceOf, placeIn, PLACE, pick, groupOf, NAME, PART, KEEP, GROUPS, PRIVATE, NOT_NAME, MAX_SPECS, ANY, MOVE_MS };

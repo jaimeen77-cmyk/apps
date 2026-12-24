@@ -467,3 +467,8 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 앱 `phone-message.js`, 도우미 `messages.js`, 안드로이드 앱 `native/hud-message`(빌드 `build.sh`, 결과 `native/redline-lead/hud-message.apk`).
 - 안드로이드 앱의 서명 키는 저장소에 없습니다(공개 저장소). 프로젝트 파일 `messages/signing/`에 있고, 같은 키로 서명해야 설치된 앱이 업데이트됩니다.
 - 차에서 확인할 것: 롤러(`0xb505`) 값이 오는지와 방향, 무선 안드로이드 오토 중에 폰이 차 주소에 닿는지, 순정 목록이 같이 열리는지. 먼저 설정 화면의 **시험 메시지**로 롤러부터 봅니다.
+
+### 휴대폰 앱 없이 (1.6.66, 도우미 0.15.1)
+
+- 사용자는 휴대폰에 앱을 설치하지 않기를 원합니다. 도우미 `phone-check.js`가 차 자체의 문자·알림·전화 값을 찾는 확인 버전입니다(내용은 안 적음).
+- 받은 `phone-check.log`에서 볼 것: `word`(시험 문구 `허드시험`)가 있는 줄, 문자·전화가 온 시각에 바뀐 `group` message/notify/call, `system`의 dbus·processes 이름.

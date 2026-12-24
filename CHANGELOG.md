@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.66 (phone message check), lead helper 0.15.1
+
+- The user does not want to install an app on the phone for messages on the HUD. A value check first: does the head unit itself give anything of the phone's texts, app notifications or calls? QR log collection -> **Phone message check** (`phoneCheck`, off by default) records **phone-check.log** (`phone-check.js`). Nothing new shows on the HUD.
+- The helper subscribes, read only, to the interfaces named for messages, notifications, calls, Bluetooth and the phone projection, and lists the names of the D-Bus services, processes and sockets for them. Contents are never written: only sizes, letter counts, values of 4 bytes or less, and whether the test word came in. Contact and call lists are not read.
+- The capture of nav-capture.log and this one share their code in the helper.
+- Not tried in a car yet. Tests: `phone-check`.
+
 ## HUD Redline 1.6.65 (phone messages), lead helper 0.15.0
 
 - The user, from a mock-up ("2-B"): KakaoTalk and text messages of an Android phone on the HUD, opened with a button. A new message shows only its sender on a line at the bottom; the steering wheel's right roller pressed opens it large over the whole HUD, pressed again goes on to the next or closes it. The user: turning the roller moves the text up and down. Off by default: Basic -> HUD lamps -> **Phone messages** (`phone-message.js`).
