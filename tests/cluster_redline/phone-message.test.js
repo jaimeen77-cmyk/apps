@@ -51,6 +51,24 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
     const r0 = D.msgRect({}, 'MsgCall'); assert.deepStrictEqual([r0.x, r0.y, r0.w, r0.h], [170, 316, 460, 56]); const k = PM.coverOf({ kind: 'call' }, {}); assert.deepStrictEqual([k.x, k.y, k.w, k.h], [119, 312, 562, 68]);
     [['tel', '아주 긴 이름의 거래처 담당자 이름입니다'], ['kakao', '홍길동'], ['tel', '']].forEach(([app, who]) => { const im = PM.draw({ kind: 'call', app, who, video: true }); assert(im.d.some((x) => x)); for (let y = 0; y < im.h; y++) assert.strictEqual(im.d[(y * im.w + im.w - 1) * 4 + 3], 0, 'not cut off'); });
 }
+// (1.6.71) the phone's emoji between the letters and the message's picture at the right (phone-picture.json: made by the phone app's own code, PictureTest.java)
+{
+    const E = require(root + '/phone-emoji'), { Canvas } = require(root + '/kit/canvas'), F = JSON.parse(fs.readFileSync(path.join(__dirname, 'phone-picture.json'), 'utf8')), B = { literal: true, font: 'bold' }, b = new PM.MessageBox();
+    const colours = (im, x0, x1, y0, y1) => { let n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const q = (y * im.w + x) * 4, d = im.d; if (d[q + 3] && Math.max(d[q], d[q + 1], d[q + 2]) - Math.min(d[q], d[q + 1], d[q + 2]) > 60) n++; } return n; };
+    b.add({ app: 'kakao', who: '홍길동 😀', text: '오늘 저녁 뭐 먹을까? 🍕\n도착해 🚗❤️🤖', emoji: F.emoji }, 0); let v = b.view(0), im = PM.draw(v); assert(/^홍길동 [\ue000-\ue00b]$/.test(v.who)); assert(colours(im, 200, im.w, 0, im.h) > 100, 'on the sender line');
+    b.press(100); v = b.view(100); assert.strictEqual(v.rows.length, 2); assert(/까\? [\ue000-\ue00b]$/.test(v.rows[0]) && /해 [\ue000-\ue00b]{2}$/.test(v.rows[1]), 'one the phone did not send is left out'); im = PM.draw(v); if (process.env.SHOT_MSG) fs.writeFileSync(process.env.SHOT_MSG + '-emoji.png', im.png());
+    assert(colours(im, 24, im.w, 80, 124) > 300 && colours(im, 24, im.w, 132, 176) > 500, 'in both rows'); assert(JSON.stringify(v).length < 400, 'the pictures not in the key that says whether to repaint');
+    const cv = new Canvas(4, 4), e = E.of(F.emoji), w = E.width(cv, e.encode('가🍕'), 42, B) - cv.textWidth('가', 42, B); assert(w > 44 && w < 50);
+    const many = PM.rowsOf('🍕'.repeat(40), e); assert(many.length > 2 && many.every((r) => E.width(cv, r, 42, B) <= PM.OPEN.w - 62), 'broken into rows'); assert.strictEqual(e.encode('\ue000가'), '가', 'a private character of the text itself is not taken for one');
+    [null, 5, { '🍕': 'xx' }, { '🍕': require('zlib').deflateSync(Buffer.alloc(9)).toString('base64') }].forEach((x) => assert.strictEqual(E.of(x), null)); [null, {}, { w: 5, h: 5, z: 'AA' }, Object.assign({}, F.photo, { h: 9 })].forEach((x) => assert.strictEqual(E.photoOf(x), null));
+    // the picture: comes with a second telling, waiting, being read, or too late
+    const msg = (same, o) => Object.assign({ app: 'kakao', who: '홍길동', text: '사진을 보냈습니다.', same }, o), p = { photo: F.photo }, c = new PM.MessageBox();
+    c.add(msg('a'), 0); c.add(msg('a', p), 500); assert.strictEqual(c.view(500).more, 0, 'not a second message'); c.press(600); v = c.view(600); assert(v.photo && v.rows.length === 2, 'narrower beside it'); im = PM.draw(v); if (process.env.SHOT_MSG) fs.writeFileSync(process.env.SHOT_MSG + '-photo.png', im.png());
+    const x1 = PM.OPEN.w - 24 - 14; assert(colours(im, x1 - F.photo.w, x1, 70, 70 + F.photo.h - 4) > F.photo.w * F.photo.h * 0.4); assert(v.rows.every((r) => 24 + cv.textWidth(r, 42, B) < x1 - F.photo.w), 'the words clear of it');
+    c.press(700); c.add(msg('a', p), 800); assert.strictEqual(c.view(800), null, 'read and closed: not again'); c.add(msg('b'), 900); c.press(1000); assert(!c.view(1000).photo); c.add(msg('b', p), 1100); v = c.view(1100); assert(v.photo && v.left === 1, 'while it is read'); c.press(1200); assert.strictEqual(c.view(1200), null);
+    c.add(msg('c', { photo: { w: 1 } }), 2000); assert(c.view(2000), 'a picture that cannot be read: the words alone');
+    const k = new PM.CallState(); k.set({ call: 'ring', app: 'tel', who: '엄마❤️', emoji: F.emoji }, 0); im = PM.draw(k.view(0)); assert(/^엄마[\ue000-\ue00b]$/.test(k.view(0).who) && colours(im, 200, im.w, 0, im.h) > 100, 'the caller too'); const s0 = k.since; k.set({ call: 'ring', app: 'tel', who: '엄마❤️', emoji: F.emoji }, 4000); assert.strictEqual(k.since, s0, 'the same call');
+}
 // the roller's bytes: 127 at rest, 255 / 3 not valid, one press for each time it goes down
 {
     const sent = [], m = new M.Messages((x) => sent.push(x)); m.list = [{ field: 'statusRotarySteps', sid: 0xb505, event: 0x8007 }, { field: 'statusRotaryPress', sid: 0xb505, event: 0x8008 }];
@@ -123,6 +141,11 @@ function loop() {
     const one = seal(key, { id: '1', app: 'kakao', who: '홍길동', room: '', text: '안녕\u0007' }); assert.strictEqual((await ask('POST', '/msg/send', one)).code, 200); await ask('POST', '/msg/send', one);
     assert.deepStrictEqual(got, [{ t: 'msg', id: '1', app: 'kakao', who: '홍길동', room: '', text: '안녕' }], 'once');
     { const n = m.status().count; for (const call of ['ring', 'end']) assert.strictEqual((await ask('POST', '/msg/send', seal(key, { id: call, call, app: 'tel', who: '010-1234-5678', video: false }))).code, 200); assert.deepStrictEqual(got.splice(1), [{ t: 'call', id: 'ring', call: 'ring', app: 'tel', who: '010-1234-5678', video: false }, { t: 'call', id: 'end', call: 'end', app: 'tel', who: '010-1234-5678', video: false }]); assert.strictEqual(m.status().count, n, 'not counted as a message'); }
+    {   // 1.6.71 (helper 0.15.4): the pictures go through as they are; what is not one is left out, the message stays
+        const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'phone-picture.json'), 'utf8')), put = async (o) => { assert.strictEqual((await ask('POST', '/msg/send', seal(key, Object.assign({ app: 'kakao', who: 'a', text: 'b' }, o)))).code, 200); return got.pop(); };
+        let g = await put({ id: 'p1', same: 'ab12', emoji: F.emoji, photo: F.photo }); assert.deepStrictEqual([g.emoji, g.photo, g.same], [F.emoji, F.photo, 'ab12']);
+        g = await put({ id: 'p2', emoji: { x: 'no base64!', y: 5 }, photo: { w: 191, h: 5, z: 'AA' } }); assert(!g.emoji && !g.photo && !('same' in g)); assert(/received kakao, text 1, name 1, emoji 4, picture 190 x 127/.test(fs.readFileSync(path.join(tmp, M.LOG), 'utf8')));
+    }
     {   // message.log: every step, never a name, a number, a text or the key
         const f = path.join(tmp, M.LOG), secret = seal(key, { id: 'log', app: 'kakao', who: '비밀이름', text: 'secret words', log: ['12-24 20:09:01 kakao notification: name 4 letters 비밀', 5] }); await ask('POST', '/msg/send', secret); got.pop(); m.line('ok'); await ask('POST', '/msg/send', 'nonsense');
         const t = fs.readFileSync(f, 'utf8'); ['phone messages on', 'pairing screen open', 'pairing page opened', 'phone app downloaded', 'received kakao, text 2, name 3', 'received tel call ring', 'received tel call end', 'phone 12-24 20:09:01 kakao notification', 'roller: asked for', 'refused: not from the paired phone'].forEach((x) => assert(t.indexOf(x) >= 0, x + '\n' + t));
@@ -131,7 +154,7 @@ function loop() {
     }
     if (process.env.SEAL) { const s = require('child_process').execFileSync('java', ['-cp', process.env.SEAL, 'kr.hudredline.message.Try', m.status().key, '{"id":"j","app":"sms","who":"자바","text":"봉투"}'], { stdio: ['ignore', 'pipe', 'ignore'], env: Object.assign({}, process.env, { LC_ALL: 'C.UTF-8' }) }).toString(); assert.strictEqual((await ask('POST', '/msg/send', s)).code, 200); assert.strictEqual(got.pop().text, '봉투'); console.log('the phone app\'s own seal opened'); }
     const bad = await ask('POST', '/msg/send', seal(crypto.randomBytes(32), { id: '2', who: 'x', text: 'y' })); assert.deepStrictEqual([bad.code, JSON.parse(bad.body).error, got.length], [403, 'key', 1]);
-    assert.strictEqual((await ask('POST', '/msg/send', 'x'.repeat(20000))).code, 413);
+    assert.strictEqual((await ask('POST', '/msg/send', 'x'.repeat(530000))).code, 413);
     m.sync(false); assert.strictEqual((await ask('POST', '/msg/send', one)).code, 403); srv.close();
     console.log('PASS: phone messages (1.6.65, helper 0.15.0): sealed, once, the line, the large text, the roller, the hold, the settings');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.71: emoji and pictures in messages
+
+Emoji of a KakaoTalk or text message show between the letters on the HUD. When the phone's notification holds a photo or a sticker as a picture, it shows at the right of the text (whether KakaoTalk gives one is not known yet). Scan the QR of Phone messages in the car again and install the **HUD message app 1.2** over the old one. Lead-car helper 0.15.4 is needed.
+
 ## 1.6.70: phone calls on the HUD
 
 Fixed: on a Samsung phone a phone call did not show who calls. Scan the QR of Phone messages in the car again and install the **HUD message app 1.1** over the old one. Lead-car helper 0.15.3 is needed.

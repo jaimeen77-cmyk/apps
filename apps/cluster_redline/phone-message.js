@@ -3,36 +3,45 @@
 // only who sent it, on a line at the bottom; the steering wheel's right roller pressed opens it large, turned scrolls it
 // (the user), pressed again goes on to the next one or closes it. Not pressed, it goes by itself. The messages come from the
 // phone through the helper (native/redline-lead/messages.js) and are kept in memory only while they wait to be read.
-const D = require('./display-config');
+const D = require('./display-config'), E = require('./phone-emoji');
 const LINE_MS = 8000, TURN_MS = 6000, MAX = 9, SIZE = 42, STEP = 52, ROWS = 3, PAD = 24, BAR_STEPS = 40;
 const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1], CALL = D.MSG_PARTS[2], CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
 const COL = { tel: [60, 214, 110, 255], kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
 /** What the fonts can draw: emoji and other symbols outside them taken out; what was only those said in words. */
-function plain(s) {
-    const { tr } = require('./strings'), raw = String(s || '');
+function plain(s, emoji) {
+    const { tr } = require('./strings'), raw = emoji ? emoji.encode(s) : String(s || '').replace(/[\ue000-\uf8ff]/g, '');
     const v = raw.replace(/[\ud800-\udfff\u200b-\u200f\u2028-\u202f\u2060-\u206f\u2300-\u23ff\u2600-\u27bf\u2b00-\u2bff\ufe00-\ufe0f\ufeff]/g, '').replace(/[ \t]+/g, ' ').replace(/ *\n\s*/g, '\n').trim();
     return v || (raw.trim() ? tr('(emoji)') : '');
 }
 let ruler = null;
 /** The message's rows at the large size. */
-function rowsOf(text) {
+function rowsOf(text, emoji, photo) {
     require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { wrap } = require('./music-draw'); ruler = ruler || new Canvas(4, 4);
-    const out = []; plain(text).split('\n').forEach((p) => { out.push.apply(out, wrap(ruler, p, SIZE, OPEN.w - 2 * PAD - 14, BOLD, 99)); }); return out;
+    const out = []; plain(text, emoji).split('\n').forEach((p) => { out.push.apply(out, wrap(E.ruler(ruler), p, SIZE, OPEN.w - 2 * PAD - 14 - (photo ? photo.w + 16 : 0), BOLD, 99)); }); return out;
 }
 /** Long enough to read it: 5 s and 0.08 s a letter, at most 15 s. */
-const readMs = (text) => Math.min(15000, 5000 + String(text || '').length * 80);
+const readMs = (text, photo) => Math.min(15000, (photo ? 8000 : 5000) + String(text || '').length * 80);
+
+const withEmoji = (v, emoji, photo) => Object.assign(v, emoji ? { emoji } : {}, photo ? { photo } : {});
 
 class MessageBox {
-    constructor() { this.unread = []; this.now = null; this.mode = null; this.until = 0; this.span = 1; this.rows = []; this.top = 0; this.at = null; this.blocked = false; }
+    constructor() { this.told = []; this.unread = []; this.now = null; this.mode = null; this.until = 0; this.span = 1; this.rows = []; this.top = 0; this.at = null; this.blocked = false; }
     add(m, now) {
         if (!m || !(m.who || m.text)) return;
-        this.unread.unshift({ app: m.app === 'kakao' ? 'kakao' : 'sms', who: plain(m.who).replace(/\n/g, ' '), room: plain(m.room).replace(/\n/g, ' '), text: String(m.text || '') });
+        // the same message again, now with its picture (the phone gets it a little later): put to it, or too late
+        const emoji = E.of(m.emoji), photo = E.photoOf(m.photo);
+        if (m.same && this.told.indexOf(m.same) >= 0) {
+            const old = this.unread.concat(this.now || []).find((x) => x.same === m.same); if (!old || !photo || old.photo) return;
+            old.photo = photo; if (old === this.now) { this.rows = rowsOf(old.text, old.emoji, photo); this.top = 0; this.span = readMs(old.text, photo); this.until = now + this.span; } return;
+        }
+        if (m.same) { this.told.push(m.same); if (this.told.length > 20) this.told.shift(); }
+        this.unread.unshift({ app: m.app === 'kakao' ? 'kakao' : 'sms', who: plain(m.who, emoji).replace(/\n/g, ' '), room: plain(m.room, emoji).replace(/\n/g, ' '), text: String(m.text || ''), emoji, photo, same: m.same });
         if (this.unread.length > MAX) this.unread.length = MAX;
         if (this.mode !== 'open') { this.mode = 'line'; this.until = now + LINE_MS; }
     }
     next(now) {
         const m = this.unread.shift(); if (!m) { this.clear(); return; }
-        this.now = m; this.mode = 'open'; this.rows = rowsOf(m.text); this.top = 0; this.span = readMs(m.text); this.until = now + this.span;
+        this.now = m; this.mode = 'open'; this.rows = rowsOf(m.text, m.emoji, m.photo); this.top = 0; this.span = readMs(m.text, m.photo); this.until = now + this.span;
     }
     press(now) { if (this.mode && !this.blocked) this.next(now); }
     /** steps > 0: the text goes on (down), < 0: back. */
@@ -48,9 +57,9 @@ class MessageBox {
         this.at = now; this.blocked = !!blocked;
         if (this.mode && now >= this.until) this.clear();
         if (!this.mode || blocked) return null;
-        if (this.mode === 'line') { const m = this.unread[0]; return { kind: 'line', app: m.app, who: m.who || m.room, more: this.unread.length - 1 }; }
-        const m = this.now; return { kind: 'open', app: m.app, who: m.who || m.room, room: m.who && m.room !== m.who ? m.room : '', rows: this.rows.slice(this.top, this.top + ROWS), top: this.top, total: this.rows.length, more: this.unread.length,
-            left: Math.ceil(Math.max(0, Math.min(1, (this.until - now) / this.span)) * BAR_STEPS) / BAR_STEPS };
+        if (this.mode === 'line') { const m = this.unread[0]; return withEmoji({ kind: 'line', app: m.app, who: m.who || m.room, more: this.unread.length - 1 }, m.emoji); }
+        const m = this.now; return withEmoji({ kind: 'open', app: m.app, who: m.who || m.room, room: m.who && m.room !== m.who ? m.room : '', rows: this.rows.slice(this.top, this.top + ROWS), top: this.top, total: this.rows.length, more: this.unread.length,
+            left: Math.ceil(Math.max(0, Math.min(1, (this.until - now) / this.span)) * BAR_STEPS) / BAR_STEPS }, m.emoji, m.photo);
     }
 }
 /** (the user, from a mock-up: "B", a band at the bottom) who calls, while it rings: the phone says it again every 4 s and once when
@@ -59,7 +68,7 @@ class CallState {
     constructor() { this.now = null; this.last = 0; this.since = 0; }
     set(m, at) {
         if (m.call !== 'ring') { this.now = null; return; }
-        const c = { kind: 'call', app: m.app === 'kakao' ? 'kakao' : 'tel', who: plain(m.who).replace(/\n/g, ' '), video: m.video === true };
+        const emoji = E.of(m.emoji), c = withEmoji({ kind: 'call', app: m.app === 'kakao' ? 'kakao' : 'tel', who: plain(m.who, emoji).replace(/\n/g, ' '), video: m.video === true }, emoji);
         if (!this.now || at - this.last >= CALL_KEEP_MS || JSON.stringify(c) !== JSON.stringify(this.now)) this.since = at;
         this.now = c; this.last = at;
     }
@@ -89,22 +98,23 @@ function handset(cv, cx, cy, r, c) {
     [[p[0], 0.55, -0.75], [p[14], 0.75, -0.55]].forEach(([q, x, y]) => cv.line(q[0] - x * 2 * s, q[1] - y * 2 * s, q[0] + x * 6 * s, q[1] + y * 6 * s, 11 * s, K));
 }
 function draw(v) {
-    require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { fit } = require('./music-draw'), { tr } = require('./strings'), g = baseOf(v), cv = new Canvas(g.w, g.h), c = COL[v.app], app = tr(v.app === 'kakao' ? 'KakaoTalk' : 'Text'); cv.clear([0, 0, 0, 0]);
+    require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { fit } = require('./music-draw'), { tr } = require('./strings'), g = baseOf(v), cv = new Canvas(g.w, g.h), rule = E.ruler(cv), say = (s, x, y, size, col, o) => E.text(cv, s, x, y, size, col, o, v.emoji), c = COL[v.app], app = tr(v.app === 'kakao' ? 'KakaoTalk' : 'Text'); cv.clear([0, 0, 0, 0]);
     if (v.kind === 'call') {
-        const what = tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), a = cv.textWidth(what, 24, BOLD), t = fit(cv, v.who || tr('Unknown caller'), 40, g.w - 72 - a, BOLD), x = (g.w - 72 - a - cv.textWidth(t, 40, BOLD)) / 2;
-        handset(cv, x + 21, 28, 20, c); cv.text(what, x + 56, 37, 24, c, BOLD); cv.text(t, x + 72 + a, 42, 40, WHITE, BOLD); return cv;
+        const what = tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), a = cv.textWidth(what, 24, BOLD), t = fit(rule, v.who || tr('Unknown caller'), 40, g.w - 72 - a, BOLD), x = (g.w - 72 - a - rule.textWidth(t, 40, BOLD)) / 2;
+        handset(cv, x + 21, 28, 20, c); cv.text(what, x + 56, 37, 24, c, BOLD); say(t, x + 72 + a, 42, 40, WHITE, BOLD); return cv;
     }
     if (v.kind === 'line') {
-        const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 22, BOLD) + 12 : 0, t = fit(cv, app + ' · ' + v.who, 28, g.w - 98 - mw, BOLD), tw = cv.textWidth(t, 28, BOLD), all = 44 + tw + mw + 16 + 18, x = (g.w - all) / 2;
-        bubble(cv, x, 8, 28, c); cv.text(t, x + 44, 32, 28, WHITE, BOLD); if (more) cv.text(more, x + 44 + tw + 12, 31, 22, c, BOLD);
+        const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 22, BOLD) + 12 : 0, t = fit(rule, app + ' · ' + v.who, 28, g.w - 98 - mw, BOLD), tw = rule.textWidth(t, 28, BOLD), all = 44 + tw + mw + 16 + 18, x = (g.w - all) / 2;
+        bubble(cv, x, 8, 28, c); say(t, x + 44, 32, 28, WHITE, BOLD); if (more) cv.text(more, x + 44 + tw + 12, 31, 22, c, BOLD);
         const rx = x + 44 + tw + mw + 16; cv.strokeRoundRect(rx, 8, 17, 28, 8, 2.5, GREY); [0.3, 0.5, 0.7].forEach((d) => cv.line(rx + 4.5, 8 + 28 * d, rx + 12.5, 8 + 28 * d, 2.5, GREY));
         return cv;
     }
-    const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 24, BOLD) : 0, who = fit(cv, v.who, 26, 300, BOLD), ww = cv.textWidth(who, 26, BOLD), x = PAD, y0 = 38;
-    bubble(cv, x, y0, 26, c); cv.text(who, x + 42, y0 + 22, 26, c, BOLD);
-    cv.text(fit(cv, app + (v.room ? ' · ' + v.room : ''), 21, g.w - 2 * PAD - 54 - ww - mw - 12, { literal: true }), x + 54 + ww, y0 + 22, 21, GREY, { literal: true });
+    const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 24, BOLD) : 0, who = fit(rule, v.who, 26, 300, BOLD), ww = rule.textWidth(who, 26, BOLD), x = PAD, y0 = 38;
+    bubble(cv, x, y0, 26, c); say(who, x + 42, y0 + 22, 26, c, BOLD);
+    say(fit(rule, app + (v.room ? ' · ' + v.room : ''), 21, g.w - 2 * PAD - 54 - ww - mw - 12, { literal: true }), x + 54 + ww, y0 + 22, 21, GREY, { literal: true });
     if (more) cv.text(more, g.w - PAD - mw, y0 + 22, 24, c, BOLD);
-    v.rows.forEach((s, i) => cv.text(s, x, y0 + 74 + i * STEP, SIZE, WHITE, BOLD));
+    v.rows.forEach((s, i) => say(s, x, y0 + 74 + i * STEP, SIZE, WHITE, BOLD));
+    if (v.photo) v.photo.draw(cv, g.w - PAD - 14, y0 + 30);
     // more than fits: where in the text this is
     if (v.total > ROWS) { const h = ROWS * STEP - 12, t = Math.max(24, h * ROWS / v.total), sx = g.w - PAD - 5, sy = y0 + 42; cv.roundRect(sx, sy, 5, h, 2.5, [60, 64, 72, 255]); cv.roundRect(sx, sy + (h - t) * v.top / (v.total - ROWS), 5, t, 2.5, WHITE); }
     cv.roundRect(x, 262, g.w - 2 * PAD, 4, 2, [60, 64, 72, 255]); if (v.left > 0) cv.roundRect(x, 262, Math.max(4, (g.w - 2 * PAD) * v.left), 4, 2, c);

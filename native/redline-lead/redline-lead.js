@@ -91,7 +91,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.1 (app 1.6.66): phone-check.log, what the head unit itself gives of a phone's messages and calls (phone-check.js)
 // 0.15.0 (app 1.6.65): a phone's messages and the steering wheel's roller for them (messages.js)
 // 0.14.29 (app 1.6.62): nav-capture.log without road names or coordinates in the raw values, before the junction values join it (nav-capture.js)
-const VERSION = '0.15.3', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.15.4', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
