@@ -129,6 +129,7 @@ const KO={
  // (1.4.13) the G-G trail's G now, an element of its own
  'G now':'G 지금',
  // (1.4.13) Position / size: why Size or Move did nothing; the cluster and ACC
+ 'No favorite yet: register one in the Favorites tab':'저장된 즐겨찾기가 없습니다. 즐겨찾기 탭에서 먼저 등록해 주세요','Favorite: each press is the next one saved. In that mode it shows; your settings stay as they are.':'즐겨찾기: 누를 때마다 저장된 다음 번호로 바뀝니다. 그 모드에서만 나오고 지금 설정은 그대로입니다.','in use in this drive mode':'사용 중',
  'Not larger: 400 % is the largest (width and height at most 30 % apart)':'더 커지지 않음: 최대 400%입니다 (가로·세로 차이는 최대 30%)','Suggested arrangement':'추천 배치','Larger, without overlaps':'크게, 겹치지 않게','Undo the arrangement':'추천 배치 되돌리기','Back to the places and sizes before':'누르기 전 위치와 크기로','Still overlapping':'아직 겹치는 표시','Below the RPM screen: may cover the car\'s own speed.':'회전수 화면 아래에 놓았습니다. 순정 속도를 가릴 수 있으니 HUD에서 확인해 주세요.','Arranged. Nothing overlaps.':'배치했습니다. 겹치는 표시가 없습니다.',
  'Not larger: 200 % is the largest (width and height at most 30 % apart)':'더 커지지 않음: 최대 200%입니다 (가로·세로 차이는 최대 30%)',
  'Not smaller: 50 % is the smallest (width and height at most 30 % apart)':'더 작아지지 않음: 최소 50%입니다 (가로·세로 차이는 최대 30%)',

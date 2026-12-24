@@ -16,6 +16,10 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.80: a favorite for each drive mode
+
+**Drive-mode display** of the HUD and of the cluster has a new button, **Favorite**: each press is the next one saved (1-5). With Sport on favorite 1 and Comfort on favorite 2, the display changes with the drive mode. Your settings are not overwritten. Not tried in a car yet.
+
 ## 1.6.79: suggested arrangement, larger on the small HUD
 
 Basic -> HUD position / size has a new button, **Suggested arrangement**: one press makes the lead-car headway, the traffic light, the weather and the vehicle alerts larger without overlaps (up to 130 %, up to 200 % on the smaller HUD, G29 Z4). On the smaller HUD the parts can also be set up to **400 %** by hand (200 % on every other car, as before). Nothing changes unless it is pressed. Not tried in a car yet.
