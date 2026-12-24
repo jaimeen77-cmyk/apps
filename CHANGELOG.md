@@ -23,7 +23,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The owner's photo of the HUD grid: of the 480x240 the windscreen shows x 36-444, y 53-186. The part of the 800x480 picture other cars show (562x280) now lies inside it: every HUD part, the greeting, messages and the HUD grid, 0.475 of the size, right of the car's own limit sign (`small-hud.js`, between the app and the renderer). Settings and favourites stay as they are. The renderer's change from one size to the other while the app runs is followed.
 - With the usual HUD what is sent is the same as before.
 - The report says `small HUD 480x240`.
-- Not tried in such a car yet.
+- Tested in a G29 Z4 (the user, 2026-12-25).
 - Tests: `small-hud`.
 
 ## HUD Redline 1.6.74 (a ready reply with the roller held), lead helper 0.15.7, phone app 1.5

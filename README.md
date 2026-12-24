@@ -30,11 +30,11 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 ![Cluster Redline](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
 Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil temperature…) on the instrument cluster and the HUD. 19 designs on the cluster and 18 on the HUD (Calm clock, G-G trail and Compass among them), an Animation layout (the owner's M3 or your own GIFs), a screen per drive-mode group, following the BC button, HUD navigation with 3D or neon icons, vehicle alerts, the lead-car headway with a departure alert, lane lines, scene recording, settings per driver and favourites.
 **Tested in a real car.**
-Its tested on My car and others.(g20,g30,g11 etc)
+Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
 
 → **[What's new (screenshots)](docs/WHATS-NEW.md)** · **[User guide](docs/CLUSTER-REDLINE.md)**
 
-Its tested on My car and others.(g20,g30,g11 etc)
+Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
 
 ### iDrive Circuit 1.0.5 · iDrive 7·8 · English/Korean
 

@@ -2,6 +2,20 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## At a glance: the updates of 23-25 December (1.6.51 to 1.6.78)
+
+| Area | What changed |
+|---|---|
+| Smaller HUD | Shows on cars with the smaller HUD, such as the G29 Z4. **Tested in a real G29 Z4** |
+| Messages and calls (Android phone) | KakaoTalk and text messages opened and read with the roller, emoji and pictures, who calls, a reply with the roller held (with your own texts), today's schedule under the greeting, tabs and self-update in the phone app |
+| Speed cameras | The list corrected (30,974 cameras), cameras facing the other way left out, more section cameras, from 500 m in town and 1 km for limits of 70 km/h and more (from the list: when driving 80 km/h or more), speeding alert for limits up to 130 km/h |
+| Lane lines | Three looks (Basic / Basic+ / 8-bit), a road that bends in turns, the opposite carriageway hidden |
+| Navigation, fuel economy | The arrow turns red near the turn, the fuel economy bar glides |
+| Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
+| Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
+
+Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
+
 ## 1.6.78: tabs and updates in the phone app
 
 The HUD message app on the phone has three tabs: messages, calendar, connection. From 1.7 on it updates itself: scan the QR of Messages · calls in the car again, install **HUD message app 1.7** over the old one, and allow updates once in its connection tab (연결). The car's menu is now called **Messages · calls**, and Basic -> HUD position / size -> **HUD features** moves the message and the caller too. Lead-car helper 0.15.9 is needed.
@@ -12,7 +26,7 @@ The ready replies are now "I'll call you", "I'm driving" and "There in 10 minute
 
 ## 1.6.76: the smaller HUD (G29 Z4 ...)
 
-On cars with the smaller HUD nothing showed (`target_unavailable`). Everything is now drawn at 0.48 of the size to fit it. Other cars' displays are unchanged. Needs `cluster-render` 0.8.21 or later.
+On cars with the smaller HUD nothing showed (`target_unavailable`). Everything is now drawn at 0.48 of the size to fit it. Other cars' displays are unchanged. Needs `cluster-render` 0.8.21 or later. **Tested in a real G29 Z4.**
 
 ## 1.6.74: a reply with the roller held
 
