@@ -151,6 +151,7 @@ class Share {
     }
     serve(q, r) {
         const u = String(q.url || '/').split('?')[0].replace(/^\//, '');
+        if (/^msg(\/|$)/.test(u) && this.messages) return this.messages.serve(q, r, u);   // (0.15.0) messages.js
         if (/^gif(\/|$)/.test(u)) return this.serveGif(q, r, u);
         if (/^(setup|report)(\/|$)/.test(u)) return SETUP.serve(this, q, r, u);
         if (q.method !== 'GET') { r.writeHead(405); return r.end(); }
@@ -200,7 +201,7 @@ class Share {
     }
     status() { const l = addresses(), g = this.gif && this.dir ? GIFS.list(this.dir) : null;
         return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir && this.logs ? this.sizes() : null, size: this.dir && this.logs ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error,
-            logs: this.logs, setup: this.setup, report: this.report, gif: g ? { on: true, count: g.length, bytes: g.reduce((a, f) => a + f.bytes, 0), names: g.slice(0, 8).map((f) => f.name) } : { on: false } }; }
+            logs: this.logs, msg: this.messages ? this.messages.status() : undefined, setup: this.setup, report: this.report, gif: g ? { on: true, count: g.length, bytes: g.reduce((a, f) => a + f.bytes, 0), names: g.slice(0, 8).map((f) => f.name) } : { on: false } }; }
     stop() { this.sync(false); }
 }
 module.exports = { Share, PORT, ALLOWED, DIR_OK, FILES, partOf, addresses, tar, folderOf, readPlain };

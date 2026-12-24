@@ -1,0 +1,102 @@
+'use strict';
+// 1.6.65 / helper 0.15.0 (the user: KakaoTalk and text messages on the HUD, "2-B", the roller turned scrolls the text): the
+// sealed message from the phone, the roller's bytes, the hold of the car's list, the box, its pictures, the settings screen.
+// Usage: node phone-message.test.js <built cluster_redline stage>
+const assert = require('assert'), crypto = require('crypto'), fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
+const root = path.join(path.resolve(process.argv[2]), 'source/javascript'), lead = path.join(__dirname, '../../native/redline-lead');
+const M = require(lead + '/messages'), { Share } = require(lead + '/share'), PM = require(root + '/phone-message'), D = require(root + '/display-config');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'msg-'));
+const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return Buffer.concat([iv, c.update(JSON.stringify(o)), c.final(), c.getAuthTag()]).toString('base64'); };
+
+// the box: only the sender first; pressed: large; turned: the text moves, not past its ends; pressed again: the next, then closed
+{
+    const b = new PM.MessageBox(), long = '가나다라 마바사아 '.repeat(30);
+    b.add({ app: 'kakao', who: '홍길동', text: long }, 0); b.add({ app: 'sms', who: '김영희', text: '도착했어요 😀' }, 1000);
+    let v = b.view(1100); assert.deepStrictEqual([v.kind, v.app, v.who, v.more], ['line', 'sms', '김영희', 1]); assert(!('text' in v) && !('rows' in v), 'the line does not hold the text');
+    b.press(1200); v = b.view(1200); assert.deepStrictEqual([v.kind, v.rows, v.more, v.left], ['open', ['도착했어요'], 1, 1], 'an emoji the fonts cannot draw is left out');
+    b.press(1300); v = b.view(1300); assert.strictEqual(v.who, '홍길동'); assert(v.total > PM.ROWS); assert.strictEqual(v.top, 0);
+    b.turn(-1, 1400); assert.strictEqual(b.view(1400).top, 0); b.turn(2, 1500); assert.strictEqual(b.view(1500).top, 2);
+    b.turn(99, 1600); v = b.view(1600); assert.strictEqual(v.top, v.total - PM.ROWS); assert.strictEqual(v.rows.length, PM.ROWS); b.turn(-1, 1700); assert.strictEqual(b.view(1700).top, v.top - 1);
+    b.add({ app: 'sms', who: '새 사람', text: 'x' }, 1800); v = b.view(1800); assert.deepStrictEqual([v.who, v.more], ['홍길동', 1], 'a new one does not replace the one being read');
+    b.press(1900); b.press(2000); assert.strictEqual(b.view(2000), null);
+}
+// not pressed: gone after 8 s, not kept; turning gives time to read; an alert hides it, takes no press, and its time waits
+{
+    const b = new PM.MessageBox(); b.add({ app: 'sms', who: 'a', text: 'b' }, 0); b.view(0); assert(b.view(PM.LINE_MS - 1)); assert.strictEqual(b.view(PM.LINE_MS), null); b.press(9000); assert.strictEqual(b.view(9000), null);
+    b.add({ app: 'sms', who: 'a', text: 'b' }, 10000); b.press(10000); b.view(10000); b.turn(1, 14900); assert(b.view(14900 + PM.TURN_MS - 1)); assert.strictEqual(b.view(14900 + PM.TURN_MS), null);
+    b.add({ app: 'sms', who: 'a', text: 'b' }, 30000); b.view(30000); for (let t = 30100; t <= 50000; t += 100) assert.strictEqual(b.view(t, true), null); b.press(50000); assert.strictEqual(b.view(50050).kind, 'line');
+    assert.strictEqual(PM.plain('😀😀'), '(이모티콘)'); assert.deepStrictEqual(PM.rowsOf('가\n나'), ['가', '나']);
+}
+// the pages opened for a while reach the background app (1.6.43-1.6.64: normalize put these back to 0)
+{
+    const P = require(root + '/policy'); ['setupPageUntil', 'reportPageUntil', 'msgPageUntil', 'msgTestAt'].forEach((k) => { assert.strictEqual(P.settings({ [k]: 5 })[k], 5, k); assert.strictEqual(P.settings({ [k]: 'x' })[k], 0, k); });
+}
+// the pictures: inside the HUD the driver sees; the layer made once a kind, repainted only when something changes, dropped after
+{
+    const V = D.HUD_VIEW; [PM.OPEN, PM.LINE].forEach((r) => assert(r.x >= V.x && r.y >= V.y && r.x + r.w <= V.x + V.w && r.y + r.h <= V.y + V.h));
+    let n = 0, px = 0, dropped = 0; const o = new PM.MessageOverlay({ image() { n++; return n; }, pixels(ref, r, b) { px++; assert(b.some((x) => x)); }, set() {}, drop() { dropped++; } }), b = new PM.MessageBox();
+    b.add({ app: 'kakao', who: '아주 긴 이름의 단체 대화방에 있는 사람 이름입니다 정말로', text: '안녕' }, 0); assert(o.tick(b.view(0))); o.tick(b.view(66)); assert.deepStrictEqual([n, px], [1, 1]); b.press(100); o.tick(b.view(100)); assert.deepStrictEqual([n, px, dropped], [2, 2, 1]); assert.strictEqual(o.tick(null), false); assert.strictEqual(dropped, 2);
+}
+// the roller's bytes: 127 at rest, 255 / 3 not valid, one press for each time it goes down
+{
+    const sent = [], m = new M.Messages((x) => sent.push(x)); m.list = [{ field: 'statusRotarySteps', sid: 0xb505, event: 0x8007 }, { field: 'statusRotaryPress', sid: 0xb505, event: 0x8008 }];
+    ['0x8007 7f', '0x8007 80', '0x8007 7d', '0x8007 ff', '0x8008 00', '0x8008 01', '0x8008 01', '0x8008 03', '0x8008 00', '0x8008 01', '0x8005 01'].forEach((l) => m.line('ev 0xb505 ' + l));
+    assert.deepStrictEqual(sent, [{ t: 'roller', steps: 1 }, { t: 'roller', steps: -2 }, { t: 'roller', press: true }, { t: 'roller', press: true }]);
+    const d = path.join(tmp, 'oap_12207/someipInterfaces'); fs.mkdirSync(path.join(tmp, 'oap_12207')); fs.mkdirSync(d);
+    fs.writeFileSync(path.join(d, M.IFACE.replace(/\./g, '_') + '.json'), JSON.stringify({ serviceId: 0xb505, version: { major: 1 }, fields: { statusRotarySteps: { notifier: { id: 0x8007, eventGroups: [7] } }, statusRotaryPress: { notifier: { id: 0x8008, eventGroups: [8] } } } }));
+    assert.deepStrictEqual(m.specs(tmp), ['0xb505:1:1:7:0x8007:f', '0xb505:1:1:8:0x8008:f'], 'the numbers from the car'); assert.deepStrictEqual(m.specs(path.join(tmp, 'none')), []);
+}
+// the settings: off by default, kept values, the screen
+{
+    const { settings } = require(root + '/policy'), { SettingsPage } = require(root + '/settings-ui'), { Canvas } = require(root + '/kit/canvas'), spec = require(root + '/kit/app-spec.json'), v = {};
+    assert.strictEqual(settings({}).hudMsg, 'off'); assert.strictEqual(settings({ hudMsg: 'on' }).hudMsg, 'on'); assert.strictEqual(settings({ hudMsg: 'x' }).hudMsg, 'off');
+    const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; } }, null, 't'); p.selectTab(0); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('hudMsg')); assert.strictEqual(p.open, 'msg'); assert(v.msgPageUntil > Date.now());
+    const go = (id) => { const c = new Canvas(1600, 520); p.draw(c, '', { navShare: { state: 'connected', listening: true, urls: [{ url: 'http://192.168.1.1:18889/' }], msg: { on: true, key: 'k'.repeat(43), count: 1, bad: 0, roller: { rx: 2, child: 'registered' }, gate: false } } }); if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, c.png()); return c; };
+    const texts = []; const t0 = Canvas.prototype.text; Canvas.prototype.text = function (x) { texts.push(String(x)); return t0.apply(this, arguments); }; v.hudMsg = 'on'; go(); Canvas.prototype.text = t0;
+    assert(texts.includes('192.168.1.1:18889/msg'), 'the key is only in the QR, not written on the screen'); assert(!texts.some((x) => /kkkk/.test(x)));
+    p.back(); assert.strictEqual(v.msgPageUntil, 0, 'the pairing closed with the screen');
+}
+/** The real background loop (worker.js) with a pretend renderer, helper and car. */
+function loop() {
+    const vm = require('vm'), { EventEmitter } = require('events'), config = require(root + '/policy').settings({ hudMsg: 'on' }), sent = [], layers = {}, feeds = {}, hud = []; let time = 0, timer = null, helper = null, next = 0;
+    config.sportHudOutput = config.allHudOutput = 'redline';
+    class Client extends EventEmitter { constructor() { super(); this.ready = false; this.backend = 'id7'; this.targets = 'map:1088x480,hud:800x480'; } connect() { this.ready = true; this.emit('ready'); } image(o) { layers[++next] = Object.assign({}, o); return next; } pixels() {} set(r, o) { Object.assign(layers[r], o); } drop(r) { delete layers[r]; } close() {} }
+    class LeadHelper { constructor() { helper = this; this.state = 'off'; } sync(on) { this.state = on ? 'connected' : 'off'; } send(o) { sent.push(o); return true; } status() { return { state: this.state }; } }
+    const compose = require(root + '/hud-compose'), box = { module: { exports: {} }, Buffer, console, setTimeout: (fn) => { timer = fn; return 1; }, clearTimeout: () => { timer = null; }, process: { hrtime: () => [Math.floor(time / 1000), Math.floor((time % 1000) * 1e6)], once() {}, removeListener() {}, memoryUsage: process.memoryUsage, pid: 1 },
+        require: (n) => n === 'fs' ? Object.assign({}, fs, { readFileSync: (p, o) => (/cluster-render/.test(String(p)) ? JSON.stringify({ id: 'cluster-render', version: '0.4.2' }) : fs.readFileSync(p, o)) }) : n === './cluster_render_client' ? { ClusterRender: Client } : n === './lead-helper' ? { LeadHelper } : n === './hud-compose' ? Object.assign({}, compose, { draw: (st) => { hud.push(st.alertAvoid); return compose.draw(st); } }) : require(n[0] === '.' ? path.join(root, n) : n) };
+    vm.runInNewContext(fs.readFileSync(root + '/worker.js', 'utf8'), box, { filename: 'worker.js' });
+    const w = box.module.exports.start({ dataDir: tmp, app: new EventEmitter(), settings: { get: (k) => config[k] }, log: { info() {}, warn() {}, error() {} }, signals: { hasNative: () => true, loadConfig: () => ({ fields: {} }), watch: (i, n, h) => { feeds[i] = h; return Promise.resolve({ available: true, shutdown() {} }); }, call: () => Promise.reject(new Error('none')), on: () => Promise.resolve() } });
+    return { w, config, sent, feeds, hud, event: (m) => helper.onEvent(m), run: async (ms) => { for (const end = time + ms; time < end;) { time += 66; const c = feeds['de.bmw.infotainment.vehicle.CDS'], d = feeds['de.bmw.infotainment.drivingexcitement.FES']; if (c) c.statusEngineSpeed2({ actualValueRPMEngineCrankshaft: 8000 }); if (d) d.statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: 'SPORT_DYNAMIC' }); const f = timer; timer = null; f(); await Promise.resolve(); } }, shown: () => Object.keys(layers).map((k) => layers[k]).filter((l) => l.z === 13 && l.visible && (l.w === PM.OPEN.w || l.w === PM.LINE.w)) };
+}
+(async () => {
+    {
+        const L = loop(); await L.run(200); await L.run(12000);
+        const cmd = L.sent.filter((c) => c.t === 'cmd').pop(); assert.deepStrictEqual([cmd.share, cmd.msg, cmd.msgPair, cmd.logs, cmd.dir], [true, true, false, false, tmp]); assert.strictEqual(L.shown().length, 0);
+        const held = () => L.sent.filter((c) => c.t === 'hold').map((c) => c.ms); assert.deepStrictEqual(held(), []);
+        L.event({ t: 'msg', app: 'kakao', who: '홍길동', text: '가 '.repeat(200) }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.LINE.h]); assert.strictEqual(held()[0], 1500, 'the roller held from the car');
+        L.hud.length = 0; L.event({ t: 'roller', press: true }); await L.run(300); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.OPEN.h]); assert(L.hud.some((r) => r === PM.OPEN), 'the layout under it left out');
+        L.event({ t: 'roller', steps: 2 }); await L.run(100); L.event({ t: 'roller', press: true }); await L.run(200); assert.strictEqual(L.shown().length, 0); assert.strictEqual(held().pop(), 0, 'and given back'); const n = held().length; await L.run(1000); assert.strictEqual(held().length, n);
+        L.config.msgTestAt = 5; await L.run(2200); assert.strictEqual(L.shown().length, 1, 'the test message'); L.config.hudMsg = 'off'; await L.run(2200); assert.strictEqual(L.shown().length, 0);
+        L.event({ t: 'msg', app: 'sms', who: 'a', text: 'b' }); await L.run(200); assert.strictEqual(L.shown().length, 0); L.w.stop();
+    }
+    // the hold: only with a gate that knows the wheel; fresh while asked, old at once when given back
+    const proc = path.join(tmp, 'proc'), lib = path.join(tmp, 'mgu-inputgate.so'), gate = path.join(tmp, 'wheelgate'); fs.mkdirSync(proc); fs.mkdirSync(path.join(proc, '42')); fs.writeFileSync(path.join(proc, '42/comm'), 'HmiMain3D\n'); fs.writeFileSync(path.join(proc, '42/maps'), '7f-80 r-xp 0 0:0 1   ' + lib + '\n');
+    const mk = (mark) => { fs.writeFileSync(lib, 'x' + mark); const m = new M.Messages(null, { gateFile: gate, proc }); m.on = true; return m; };
+    { const m = mk('old gate'); m.hold(1000); assert.strictEqual(m.gate, false); assert(!fs.existsSync(gate)); }
+    { const m = mk('mgu-inputgate-wheel: menu roller'); m.hold(300); assert.strictEqual(fs.readFileSync(gate, 'utf8'), 'roller'); assert(Date.now() - fs.statSync(gate).mtimeMs < 700); await new Promise((r) => setTimeout(r, 800)); assert.strictEqual(m.timer, null, 'not repeated: let go'); assert.strictEqual(fs.statSync(gate).mtimeMs, 1000); m.hold(1500); m.hold(0); assert.strictEqual(fs.statSync(gate).mtimeMs, 1000); }
+    // the phone's side over http: the page, the app, a sealed message once, another key refused, nothing while off
+    const got = [], share = new Share(), m = share.messages = new M.Messages((x) => got.push(x)), srv = http.createServer((q, r) => share.serve(q, r)); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const ask = (method, p, body) => new Promise((ok, no) => { const q = http.request({ port: srv.address().port, host: '127.0.0.1', method, path: p }, (r) => { const b = []; r.on('data', (d) => b.push(d)); r.on('end', () => ok({ code: r.statusCode, body: Buffer.concat(b) })); }); q.on('error', no); q.end(body); });
+    assert.strictEqual((await ask('GET', '/msg')).code, 403); m.sync(true, tmp, false); assert.strictEqual(m.status().key, undefined, 'the key only while the pairing screen is open'); m.sync(true, tmp, true);
+    const key = Buffer.from(m.status().key.replace(/-/g, '+').replace(/_/g, '/'), 'base64'); assert.strictEqual(key.length, 32); assert.strictEqual(fs.statSync(path.join(tmp, M.KEY)).mode & 0o777, 0o600); assert(M.keyOf(tmp).equals(key), 'the same after a restart');
+    fs.chmodSync(path.join(tmp, M.KEY), 0o644); assert.strictEqual(M.keyOf(tmp), null, 'a key others can read is not used'); fs.chmodSync(path.join(tmp, M.KEY), 0o600);
+    const page = String((await ask('GET', '/msg')).body); assert(/app\.apk/.test(page) && page.indexOf(m.status().key) < 0, 'the page itself does not hold the key');
+    assert.strictEqual((await ask('GET', '/msg/app.apk')).body.slice(0, 2).toString(), 'PK');
+    const one = seal(key, { id: '1', app: 'kakao', who: '홍길동', room: '', text: '안녕\u0007' }); assert.strictEqual((await ask('POST', '/msg/send', one)).code, 200); await ask('POST', '/msg/send', one);
+    assert.deepStrictEqual(got, [{ t: 'msg', id: '1', app: 'kakao', who: '홍길동', room: '', text: '안녕' }], 'once');
+    if (process.env.SEAL) { const s = require('child_process').execFileSync('java', ['-cp', process.env.SEAL, 'kr.hudredline.message.Try', m.status().key, '{"id":"j","app":"sms","who":"자바","text":"봉투"}'], { stdio: ['ignore', 'pipe', 'ignore'], env: Object.assign({}, process.env, { LC_ALL: 'C.UTF-8' }) }).toString(); assert.strictEqual((await ask('POST', '/msg/send', s)).code, 200); assert.strictEqual(got.pop().text, '봉투'); console.log('the phone app\'s own seal opened'); }
+    const bad = await ask('POST', '/msg/send', seal(crypto.randomBytes(32), { id: '2', who: 'x', text: 'y' })); assert.deepStrictEqual([bad.code, JSON.parse(bad.body).error, got.length], [403, 'key', 1]);
+    assert.strictEqual((await ask('POST', '/msg/send', 'x'.repeat(20000))).code, 413);
+    m.sync(false); assert.strictEqual((await ask('POST', '/msg/send', one)).code, 403); srv.close();
+    console.log('PASS: phone messages (1.6.65, helper 0.15.0): sealed, once, the line, the large text, the roller, the hold, the settings');
+})().catch((e) => { console.error(e); process.exit(1); });

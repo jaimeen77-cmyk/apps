@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Builds the phone app into native/redline-lead/hud-message.apk (the helper gives it to the phone).
+#   native/hud-message/build.sh <build-tools dir> <android.jar> <keystore> <file with its password>
+# The keystore is not in this public repository: an update must be signed with the same one, or the phone refuses it.
+set -euo pipefail
+BT=$1 JAR=$2 KEYS=$3 PASS=$4; HERE=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+"$BT/aapt2" compile --dir "$HERE/res" -o "$W/res.zip"
+"$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" -o "$W/base.apk" "$W/res.zip"
+mkdir "$W/classes" "$W/dex"
+javac -nowarn -source 11 -target 11 -classpath "$JAR" -d "$W/classes" "$HERE"/src/kr/hudredline/message/*.java
+"$BT/d8" --release --min-api 26 --lib "$JAR" --output "$W/dex" $(find "$W/classes" -name '*.class')
+(cd "$W/dex" && zip -q -X "$W/base.apk" classes.dex)
+"$BT/zipalign" -f 4 "$W/base.apk" "$W/aligned.apk"
+"$BT/apksigner" sign --ks "$KEYS" --ks-pass "file:$PASS" --v4-signing-enabled false --out "$HERE/../redline-lead/hud-message.apk" "$W/aligned.apk"
+"$BT/apksigner" verify --print-certs "$HERE/../redline-lead/hud-message.apk" | head -2

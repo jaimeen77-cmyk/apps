@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.65 (phone messages), lead helper 0.15.0
+
+- The user, from a mock-up ("2-B"): KakaoTalk and text messages of an Android phone on the HUD, opened with a button. A new message shows only its sender on a line at the bottom; the steering wheel's right roller pressed opens it large over the whole HUD, pressed again goes on to the next or closes it. The user: turning the roller moves the text up and down. Off by default: Basic -> HUD lamps -> **Phone messages** (`phone-message.js`).
+- Not opened, the line goes after 8 s and the message is dropped. An open one closes by itself (5 to 15 s by its length; 6 s more after a turn). Vehicle alerts, cut-in and pedestrian warnings, the parking radar, a door open while moving and the greeting come first: the message waits hidden.
+- The phone needs a small app of our own (`native/hud-message`, Android 8+), downloaded from the car by QR. It reads only the notifications of KakaoTalk and the text message app, and sends them over the car's Wi-Fi to the paired car, encrypted (AES-256-GCM) with a key that is only in the QR code. Messages are not logged or kept.
+- The helper takes them (`messages.js`) and reads the roller (`SteeringWheelPushButton`) as root. While a message shows it holds the roller from the car's own list where appsKOR's controller gate 1.3.0 is installed; without it the car's list may open too.
+- Fixed on the way (since 1.6.43): the phone pages for **settings to a phone and back** and **Report a problem** were never opened by the helper, because reading the settings put their time back to 0 (`display-config.js` normalize).
+- Not tried in a car or on a phone yet: whether this car sends the roller, its direction (a setting turns it round), and the phone reaching the car with wireless Android Auto on. **Test message** on the settings screen checks the roller without a phone.
+- Tests: `phone-message`.
+
 ## HUD Redline 1.6.64 (8-bit people, cyclists and motorbikes)
 
 - The user, from a mock-up: the 8-bit look's pedestrian was one flat colour, and the cyclist and the motorbike looked almost the same. Each has its own figure now (`lane-8bit.js`), a larger one near and a smaller one far. Their colours still say what they are: amber or red a warning, violet the one ahead, blue-grey beside us.

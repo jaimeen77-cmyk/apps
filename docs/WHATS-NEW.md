@@ -2,6 +2,14 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.65: an Android phone's messages on the HUD
+
+- A KakaoTalk or text message shows its sender at the bottom of the HUD. Press the right roller on the steering wheel to open it large, turn it to scroll, press again to close.
+- Off by default. Turn it on in Basic -> HUD lamps -> **Phone messages** and scan the QR to install the phone app.
+- Fixed: the QR pages for moving the settings to a phone and for reporting a problem did not open.
+
+Lead-car helper 0.15.0 is needed: update it in the Store too.
+
 ## 1.6.64: new 8-bit people, cyclists and motorbikes
 
 In the 8-bit lane picture pedestrians, cyclists and motorbikes looked much alike. Each now has its own figure, with a smaller one further away.

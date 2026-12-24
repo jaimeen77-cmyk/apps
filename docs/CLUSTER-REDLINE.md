@@ -1,4 +1,4 @@
-# HUD Redline 1.6.64 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.65 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.14.29**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.64** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.0**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.65** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -708,6 +708,27 @@ Since 1.6.29. Basic → **Evening mode**.
 - The sun's times come from the date and the car's position, only when the helper already sends it (nothing is read for this); else Seoul's, a few minutes apart across Korea.
 - Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
 - The preview at the bottom shows **a small sample** of the HUD and the cluster (speed, gear, rpm bar, arrow, needle) at day, sunset and night (not the real screens, to keep the settings screen light); with Off, as RB.
+
+### 4-7-1. Phone messages (Android)
+
+(1.6.65, helper 0.15.0) **KakaoTalk and text messages** of an Android phone on the HUD. Off by default. Not tried in a car or on a phone yet.
+
+**Once**
+
+1. Connect the phone to the car's Wi-Fi (hotspot).
+2. **Basic -> HUD lamps -> Phone messages -> On**, and scan the QR.
+3. On the page that opens, download and install the app, then press the link that connects it. On a Samsung phone that refuses the install, turn **Auto Blocker** off meanwhile.
+4. In the app allow notification access. If the phone says "Restricted setting": app info -> the menu at the top right -> **Allow restricted settings**, then turn it on again.
+5. Send the app's test message and look at the HUD.
+
+**In use** (the right roller on the steering wheel): a message shows only its sender for 8 s at the bottom. Press: the text opens large, and closes by itself after 5 to 15 s. Turn: the text moves up and down (**Roller direction** turns it round). Press again: the next message, or closed. Not opened, a message is dropped.
+
+- Vehicle alerts, cut-in and pedestrian warnings, the parking radar and a door open while moving come first; the message comes back after them.
+- **Test message** on the car's screen checks the roller without a phone: the **Roller** count goes up when the car sends it.
+- If the car's own list opens too, appsKOR's **controller gate (mgu-inputgate) 1.3.0 or later** is needed.
+- What the phone hides in its notifications is not on the HUD either. From Android 15 the phone hides one-time codes. Emoji pictures are left out.
+- Messages go encrypted to the paired car only and are not kept anywhere. The key is in the QR code: do not send a photo of it to anyone.
+- With the car on the phone's own hotspot it works too, but scan the QR again when the hotspot's address changes.
 
 ### 4-8. The HUD's Music looks and lyrics
 
