@@ -1,4 +1,4 @@
-# HUD Redline 1.6.83 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.84 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.11**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.83** at the top right means it is done.
+4. Open the app: **v1.6.84** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -257,7 +257,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
 | [Alert sounds](#alert-sounds) | all off | the car's chimes, one per warning ([Alerts](#4-3-alerts) included) |
 
-Each feature's place and size is set in **HUD features** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
+Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
 
 #### Lane lines
 
@@ -336,7 +336,7 @@ What the picture shows:
 - **Colours** only while closing in: fast (5 km/h or more) under 1.0 s red, under 1.5 s amber; slowly under 1.0 s amber; the same speed cyan. Below 12 km/h only the distance, large.
 - **Moving-off alert**: standing (under 1 km/h) for 1 s or more with a car within 20 m, it comes when the car ahead has moved off that far from its nearest (or a car within 12 m is gone). Once per stop; not in P or when you move first. With lane lines on, the car ahead turns green with an arrow.
 - **Where the car ahead comes from**: the lead-car helper (the front camera's objects and the radar) first; else the radar (ACC) service the car gives apps, the camera's object list, the driving assistance display. The bottom lines show each one and the raw values before correction; `This car does not give the car ahead to apps` when nothing comes.
-- Its place: HUD features → **Lead-car headway**. From 1.5.96 the lane picture has its own place and size (**Lane lines**); select both to move them together.
+- Its place: HUD arrangement → **Lead-car headway**. From 1.5.96 the lane picture has its own place and size (**Lane lines**); select both to move them together.
 - From 1.5.96 its text is bold.
 
 #### Traffic light
@@ -365,7 +365,7 @@ What the picture shows:
 | Row | Choices | What it does |
 |---|---|---|
 | Weather | Off (default) / Always / When it changes | The weather the front camera recognises (clear, rain, snow, fog, glare; the strength of rain and snow) and the outside temperature in a small box on the HUD. With Weather on in Phone link it comes from the phone while that is connected (1.6.83, 4-7-1). |
-| Weather · Position / size | opens a screen | its place and size in HUD features |
+| Weather · Position / size | opens a screen | its place and size in HUD arrangement |
 
 | Clear | Rain (strength 3) |
 |---|---|
@@ -385,7 +385,7 @@ What the picture shows:
 | Row | Choices | What it does |
 |---|---|---|
 | Parking radar | Off (default) / On | The car from above with its parking sensors round it, in the HUD's middle. Needs the **lead-car helper 0.11.8**. |
-| Parking radar · Position / size | opens a screen | its place and size in HUD features (240 × 264 in the HUD's middle by default) |
+| Parking radar · Position / size | opens a screen | its place and size in HUD arrangement (240 × 264 in the HUD's middle by default) |
 
 ![Parking radar picture](../screenshots/cluster_redline/manual/hud-pdc-en.jpg)
 
@@ -416,7 +416,7 @@ What the picture shows:
 
 - **Turn signal input** line (bottom right): what the car's light module (`de.bmw.body.Light`) sent, the direction and where it is drawn (Redline HUD / overlay). Cars without it show `not installed (reinstall from the Store)`, `subscription error`, `no value from the car yet` or the raw value. Send a photo of it when the arrows do not show on another body.
 - **Cars whose indicator fields send nothing** (1.4.48, e.g. an ID6.5 5 Series with an ID7 head unit): the direction comes from the **stalk**. A tap flashes three times as the car does; a latched stalk until it comes back. The line then says `from the stalk` with its value. From 1.4.50 the lead-car helper (0.12.0) reads the light module's flashing value (`Indicators`) and hands it over, so **the hazards** show too, and the line says `from the helper` (the stalk without the helper or before it connects).
-- Places: HUD features → both / left / right turn signals, both / left / right blind spot signs.
+- Places: HUD arrangement → both / left / right turn signals, both / left / right blind spot signs.
 
 #### Alert sounds
 
@@ -563,7 +563,7 @@ Since 1.6.6. Turn it on in Basic → Alerts → **Engine warm-up** (in HUD lamps
 | HUD warm-up badge | Off (default) / On | While the engine oil is under the warm temperature, a **Warming up** badge on the HUD (the oil temperature, a bar to the warm temperature, the rpm advised). |
 | Warm at (oil) | 70 / **80** (default) / 90 °C | The badge goes once the oil reaches it. The default is Warm-Up's. |
 | Red zone while cold | As always / 3000 / **3500** (default) / 4000 rpm | While warming up the rev bar's red zone and the shift lights start at this rpm (HUD and cluster). |
-| Engine warm-up · Position / size | Opens the screen | The badge's place and size in HUD features |
+| Engine warm-up · Position / size | Opens the screen | The badge's place and size in HUD arrangement |
 
 - Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than a minute starts a new drive.
 - The oil temperature is the one the readouts use. The badge is drawn again only when it changes by a whole degree, so it costs next to nothing.
@@ -630,12 +630,12 @@ Every place and size of the HUD and the cluster is set here.
 
 | Row | What it does |
 |---|---|
-| Preview | **Off** / **Preview screens set** (the features switched on, together on the HUD, even with no guidance or warning) / **Preview all screens**; ends when the settings screen closes. |
-| HUD layout | the current HUD design's parts (RPM gauge, gear, readouts, RPM number, M mark …) |
-| HUD features | 17 HUD features: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway, lane lines (apart from 1.5.96), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Features switched off are dimmed but can be moved. |
+| HUD arrangement | The HUD layout's parts and the HUD features moved and sized in one screen (from 1.6.84; HUD layout and HUD features before). |
+| · Layout | the current HUD design's parts (RPM gauge, gear, readouts, RPM number, M mark …) |
+| · Features | The HUD features switched on: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway, lane lines (apart from 1.5.96), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Those switched off come with **Show features off**, dimmed but can be moved. |
 | Cluster layout | the current cluster design's parts (RPM gauge, gear, RPM alert, readouts, RPM number, M above / below …) |
 
-![HUD features](../screenshots/cluster_redline/manual/t0-features-en.jpg)
+![HUD arrangement](../screenshots/cluster_redline/manual/t0-features-en.jpg)
 
 **Controls** (layouts and features alike)
 
@@ -645,7 +645,9 @@ Every place and size of the HUD and the cluster is set here.
 - **Suggested arrangement** (Basic -> HUD position / size, 1.6.79): makes the lead-car headway, the traffic light, the weather and the vehicle alerts larger without overlaps (up to 130 %, 200 % on the smaller HUD). The car's own speed and cruise control stay clear. With the RPM screen they go below it, where they can cover the car's own speed: check on the HUD. If another part that is on still overlaps, it is named under the button. Until this menu is closed the same button undoes it.
 - When a size or a move is not taken, a **red line** at the bottom says why (it would leave the HUD, or push a neighbour aside).
 - **Hide selected** hides the chosen parts; signals needed only by hidden parts are not read.
-- **Save / Load** (layouts): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
+- **Show features on / Show features off** (HUD arrangement, 1.6.84): at first only what is selected shows on the HUD. **Show features on** shows all features switched on together, and only the selected one moves; **Show features off** shows those switched off too. Pressed again: one at a time.
+- **First place** (HUD arrangement, 1.6.84): what is selected back to its first place and size (pressed twice); **Whole layout** takes all its elements along. There is no Save / load here: keep an arrangement in a favourite.
+- **Save / Load** (cluster layout): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
 - Redline layouts have their own parts, and **Add / remove M mark** puts the BMW M mark in.
 - HUD parts stay inside what the windscreen shows; check that area with **HUD grid** in [QR log collection](#4-6-qr-log-collection).
 
@@ -735,7 +737,7 @@ Since 1.6.29. Basic → **Evening mode**.
 - **Phone battery** (1.6.83): told once at 15 % while not charging; again after it was charged or above 20 %.
 - **The phone app's tabs** (1.6.78, HUD message app 1.7): 알림 (메시지 before 1.9: what shows on the HUD, the replies, a test), 일정 (the calendar), 연결 (the car, notification access, updates, the notes for finding a fault).
 - **The phone app updates itself** from app 1.7 on: allow it once in the 연결 tab, and a new version installs by itself while the phone is not with the car (Android 12 or later). Where the phone wants to ask, open the app and press install. Samsung's **Auto Blocker** stops it while on. New versions come from this repository on GitHub; nothing of the phone is sent.
-- Message, sender line and caller are also in Basic -> HUD position / size -> **HUD features** (1.6.78).
+- Message, sender line and caller are also in Basic -> HUD position / size -> **HUD arrangement** (1.6.78).
 - An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
 - **Emoji** show between the letters (1.6.71, HUD message app 1.2), as the phone draws them. KakaoTalk's own emoji, told by names such as "(슬픔)", become the closest ordinary ones (app 1.3). A **picture** in the phone's notification shows at the right of the text; when KakaoTalk only writes that a photo or a sticker was sent, there is none to show.
 - **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once at the bottom of the HUD. The setting is in Basic, Settings per driver.
@@ -807,7 +809,7 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 - The first two, **Jam top alert bar / Jam circle alert**, are this app's own designs; the rest are the Redline app layouts (17 on the HUD, 19 designs in all). Pictures: [12. All designs](#hud-19). Each tile says **Gauge support** or **Text only** at its top right.
 - **Pedal gauge** (1.5.44, HUD only): a BMW-style economy gauge showing how far the accelerator is pressed (0-100 %, orange over 75 %). When the car recuperates with the foot off, the right segment and the battery light cyan and `CHARGE` shows. The car sends no km/L, so the pedal stands in for it. Read by the lead-car helper (root). The gear on the left can be hidden in Position / size.
 - **Fuel economy gauge** (1.5.46, HUD only): like the car's own economy gauge. The bar shows the live km/L (0-60, ticks at 15 / 30 / 45), worked out from the injected fuel and the speed; the trip average is a white line across the bar with its Ø number next to it (the cluster's own average). The big number is the live km/L; 99.9 with the bar full while the fuel is cut (foot off) or the engine is off (auto start-stop too), -- standing with the engine running. The right segment lights while the car recuperates. The live km/L needs the lead-car helper (root); the average comes without it. The chosen readouts show under the scale (on the Pedal gauge too, from 1.5.46). From 1.5.98 the live km/L changes at most twice a second.
-- **Music** (1.5.53, HUD; the cluster too from 1.6.17): the song playing (USB, Bluetooth, Android Auto, CarPlay): its cover picture at the left, the title (a long one on two or three lines, smaller, 1.5.54), the artist and the source; the gear at the left. Where the source gives the song's length (USB and others), the time played, a line and the length are under it (1.5.55). A paused song's title is grey; with nothing playing it says *No music*. It needs the lead-car helper 0.13.23, which reads the car's media player as root and makes the cover small (Android Auto's PNG, USB's JPEG since 1.5.55). Without a cover, or one it cannot read, a note shows. A small version over any layout (cover, title, artist; a long title on two lines, 1.5.58): Basic → HUD features → **Music** (off / on, its place under HUD position / size → HUD features). If the music from the USB inside the centre box does not show, turn on **Centre-box USB** on the same screen (1.6.12, helper 0.14.14): the helper reads 3 more USB places (instances 3, 33 and 34), keeps only the one where a song comes and remembers it. About 20 MB while it looks, about 7 MB after; off gives it back at once.
+- **Music** (1.5.53, HUD; the cluster too from 1.6.17): the song playing (USB, Bluetooth, Android Auto, CarPlay): its cover picture at the left, the title (a long one on two or three lines, smaller, 1.5.54), the artist and the source; the gear at the left. Where the source gives the song's length (USB and others), the time played, a line and the length are under it (1.5.55). A paused song's title is grey; with nothing playing it says *No music*. It needs the lead-car helper 0.13.23, which reads the car's media player as root and makes the cover small (Android Auto's PNG, USB's JPEG since 1.5.55). Without a cover, or one it cannot read, a note shows. A small version over any layout (cover, title, artist; a long title on two lines, 1.5.58): Basic → HUD arrangement → **Music** (off / on, its place under HUD position / size → HUD features). If the music from the USB inside the centre box does not show, turn on **Centre-box USB** on the same screen (1.6.12, helper 0.14.14): the helper reads 3 more USB places (instances 3, 33 and 34), keeps only the one where a song comes and remembers it. About 20 MB while it looks, about 7 MB after; off gives it back at once.
   - **Music on the cluster** (1.6.17): chosen for the cluster, the album cover fills the display, with no gear: the picture at the display's full height in the middle, both sides the same picture blurred and darkened. It is drawn again only when the picture changes; with no music the cluster's own screen shows. From helper 0.14.17 the picture comes at 192 x 192, sharper (the HUD's Music too). The title and artist stay at the top of the blurred side at the left (1.6.18), the cover not covered. Paused for more than 2 s, the whole display dims with a large pause sign in the middle (1.6.19). From 1.6.20 the title is right-aligned against the cover, and the cluster's Auxiliary information (torque, power, boost, oil ...; Text or Gauges, both shown as text) shows on the blurred sides: one at the left, two left and right, three or four two at the left; those at the left right-aligned, those at the right left-aligned, both against the cover, from the bottom. A number repaints only the numbers over the kept picture, 4 times a second at most; Auxiliary information off shows none.
 - **Readouts only** (1.4.54): the chosen auxiliary items big, without the RPM picture: up to three in a row, four two by two; cold blue, hot red. The gear small; the RPM only as a thin bar from 1,500 rpm before the shift point (both can be hidden in Position / size). For example: oil, coolant and gearbox oil temperatures alone.
 - **One press selects** (1.5.19): a press on a layout selects it. The 1.5.2 try-out (a press showed it on the HUD / cluster, a second selected it) was taken out to make the app close less.
@@ -849,7 +851,7 @@ With **BC mode** chosen in Drive-mode display, the Redline screen follows the st
 - Timed from moving off after standing (under 1 km/h for 0.5 s or more) to 100 km/h. The time runs while driving and stays at the end; **NEW BEST** for a best run.
 - Slowing 10 km/h or more below the top speed, or over 30 s, drops the run.
 - The screen lists the best run and the last 10 (date, time, run, against the best). **Clear the runs** needs a second press.
-- Its place: HUD features → 0-100 screen.
+- Its place: HUD arrangement → 0-100 screen.
 
 ### 5-5. HUD · hide Waze
 
@@ -1065,7 +1067,7 @@ An amber line under the tab says what the cluster does now and why; look here fi
 | Speed cameras | where the vehicle alerts' speed cameras come from. [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
 | Vehicle alerts check line | the amber line under the tab: signals received |
 
-The places and sizes of the navigation (direction, text, lane guidance) and the vehicle alerts are set in HUD features ([4-5](#4-5-hud-position--size-cluster-position--size)); navigation scales width and height together.
+The places and sizes of the navigation (direction, text, lane guidance) and the vehicle alerts are set in HUD arrangement ([4-5](#4-5-hud-position--size-cluster-position--size)); navigation scales width and height together.
 
 ### 7-1. Navigation display
 

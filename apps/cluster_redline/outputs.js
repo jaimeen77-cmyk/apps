@@ -111,7 +111,7 @@ class Outputs {
             // screen alone made two favourites that differ in their drive-mode screens look the same)
             const screenPv=!!(pv&&pv.part==='Screen'),bcPv=screenPv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster');
             const local=fx?fx.local:pv&&!screenPv?previewConfig(cfg,name,pv):bcNow||bcPv?cfg:screenSettings(cfg,name,this.policy.mode);
-            const rpm=fx?fx.rpm:pv&&pv.tab!=='nav'?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
+            const rpm=fx?fx.rpm:pv&&(pv.tab!=='nav'||pv.mode==='on'||pv.mode==='all')?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
             // (1.3.109) the menu's preview: a sample route on the HUD with every screen, or with the screens set when the navigation is on
             const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||pv.mode==='on'&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);

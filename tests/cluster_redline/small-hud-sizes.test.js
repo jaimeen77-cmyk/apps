@@ -23,7 +23,7 @@ if(process.argv[2]){
  const {SettingsPage}=require(path.join(base,'settings-ui')),{Canvas}=require(path.join(base,'kit/canvas')),spec=require(path.join(base,'kit/app-spec.json')),vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');let small=false;
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{smallHud:small});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};
- page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,130,'the usual HUD: 130 %');tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,D.defaults.hudHeadwayScale);tap('place-off');
+ page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,130,'the usual HUD: 130 %');tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,D.defaults.hudHeadwayScale);page.placeMode='off';page.setPreview(false);
  small=true;vals.hudHeadway='simple';vals.hudHeadwayOffsetX=30;const before=JSON.stringify(vals);tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,200);assert(/~on$/.test(vals.layoutPreview),'shown on the HUD at once');
  assert.deepStrictEqual(page.arrangeOverlaps(page.config()),[]);for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520);
  vals.hudTurnSignals='on';vals.hudWeather='always';assert.deepStrictEqual(page.arrangeOverlaps(page.config()),['Turn signals'],'what still overlaps is named');vals.hudTurnSignals=JSON.parse(before).hudTurnSignals;vals.hudWeather=JSON.parse(before).hudWeather;

@@ -48,11 +48,11 @@ const KO={
  'The colour the front camera sees (lead-car helper 0.10.0), and the left-turn arrow on cars that send it.':'앞 카메라가 본 신호 색과, 카메라가 알려 주는 차에서는 좌회전 화살표를 표시합니다(앞차 도우미 0.10.0).',
  'Stopped at red, it turns green and the car has not moved: Go.':'빨간불에 서 있다가 초록불로 바뀌었는데 출발하지 않으면 "출발"을 띄웁니다.',
  'A light ahead from the public list shows grey with its distance.':'카메라가 못 보면 공공데이터 신호등 목록의 앞 신호등을 회색과 거리로 표시합니다.',
- 'Position / size: Basic → HUD position / size → HUD features.':'위치·크기: 기본설정 → HUD 위치·크기 → HUD 기능 표시',
+ 'Position / size: Basic → HUD position / size → HUD arrangement.':'위치·크기: 기본설정 → HUD 위치·크기 → HUD 배치',
  'Whole size':'전체 크기',
  'HUD position / size':'HUD 위치·크기','Cluster position / size':'계기판 위치·크기','HUD layout':'HUD 레이아웃','HUD features':'HUD 기능 표시','Cluster layout':'계기판 레이아웃',
  'Preview':'미리보기','Preview screens set':'켜진 화면 미리보기','Preview all screens':'모든 화면 미리보기','Turn signals':'깜빡이',
- 'Shows the parts switched on together on the HUD, even with no guidance or warning; ends when the settings screen closes.':'켜 둔 기능을 길안내·경고가 없어도 HUD에 한꺼번에 띄웁니다. 설정 화면을 닫으면 저절로 꺼집니다.',
+ 
  'Shows the cluster layout; ends when the settings screen closes.':'계기판 레이아웃을 미리 띄웁니다. 설정 화면을 닫으면 저절로 꺼집니다.',
  'Car service list (helper 0.9.0+, read only)':'차량 서비스 목록 (도우미 0.9.0 이상, 읽기 전용)',
  'HUD not active · check display and renderer':'HUD 표시 대기 · 표시 설정과 렌더러를 확인하세요',
@@ -132,7 +132,7 @@ const KO={
  'G now':'G 지금',
  // (1.4.13) Position / size: why Size or Move did nothing; the cluster and ACC
  'No favorite yet: register one in the Favorites tab':'저장된 즐겨찾기가 없습니다. 즐겨찾기 탭에서 먼저 등록해 주세요','Favorite: each press is the next one saved. In that mode it shows; your settings stay as they are.':'즐겨찾기: 누를 때마다 저장된 다음 번호로 바뀝니다. 그 모드에서만 나오고 지금 설정은 그대로입니다.','in use in this drive mode':'사용 중',
- 'Not larger: 400 % is the largest (width and height at most 30 % apart)':'더 커지지 않음: 최대 400%입니다 (가로·세로 차이는 최대 30%)','Suggested arrangement':'추천 배치','Larger, without overlaps':'크게, 겹치지 않게','Undo the arrangement':'추천 배치 되돌리기','Back to the places and sizes before':'누르기 전 위치와 크기로','Still overlapping':'아직 겹치는 표시','Right of the RPM screen. Only a vehicle alert may cover the car\'s own speed for a moment.':'회전수 화면 오른쪽에 놓았습니다. 차량 알림이 뜰 때만 순정 속도를 잠깐 가릴 수 있습니다.','Below the RPM screen: may cover the car\'s own speed.':'회전수 화면 아래에 놓았습니다. 순정 속도를 가릴 수 있으니 HUD에서 확인해 주세요.','Arranged. Nothing overlaps.':'배치했습니다. 겹치는 표시가 없습니다.',
+ 'Not larger: 400 % is the largest (width and height at most 30 % apart)':'더 커지지 않음: 최대 400%입니다 (가로·세로 차이는 최대 30%)','Suggested arrangement':'추천 배치','HUD arrangement':'HUD 배치','The layout and the features in one screen':'레이아웃과 기능을 한 화면에서','Show features on':'켜진 기능 보이기','Show features off':'꺼진 기능 보이기','First place':'처음 위치로','To destination':'목적지 남은 거리','Press once more':'한 번 더 누르기','Back at the first place and size':'처음 위치와 크기로 되돌렸습니다','Features':'기능','Larger, without overlaps':'크게, 겹치지 않게','Undo the arrangement':'추천 배치 되돌리기','Back to the places and sizes before':'누르기 전 위치와 크기로','Still overlapping':'아직 겹치는 표시','Right of the RPM screen. Only a vehicle alert may cover the car\'s own speed for a moment.':'회전수 화면 오른쪽에 놓았습니다. 차량 알림이 뜰 때만 순정 속도를 잠깐 가릴 수 있습니다.','Below the RPM screen: may cover the car\'s own speed.':'회전수 화면 아래에 놓았습니다. 순정 속도를 가릴 수 있으니 HUD에서 확인해 주세요.','Arranged. Nothing overlaps.':'배치했습니다. 겹치는 표시가 없습니다.',
  'Not larger: 200 % is the largest (width and height at most 30 % apart)':'더 커지지 않음: 최대 200%입니다 (가로·세로 차이는 최대 30%)',
  'Not smaller: 50 % is the smallest (width and height at most 30 % apart)':'더 작아지지 않음: 최소 50%입니다 (가로·세로 차이는 최대 30%)',
  'Not larger: it would go outside the HUD':'더 커지지 않음: 커지면 HUD 화면 밖으로 나갑니다',

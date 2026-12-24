@@ -22,18 +22,17 @@ if(process.argv[2]){
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};
  assert.deepStrictEqual(GROUPS[0].slice(-3),['hudPlace','clusterPlace','qrLogs'],'(1.4.7) QR log collection last');[1,2,3].forEach(i=>assert(!GROUPS[i].includes('layout'),'no Position / size row on tab '+i));
- page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');
- tap('place-on');assert(/^hud:@\d+~on$/.test(vals.layoutPreview),vals.layoutPreview);tap('place-all');assert(/~all$/.test(vals.layoutPreview));
+ page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');assert(!scr().some(t=>/^place-(on|off|all|features)$/.test(t.id)),'(1.6.84) one row, its previews on its own screen');
  // HUD features: all the parts, the preview kept while moving one
- tap('place-features');assert.strictEqual(page.open,'layout');assert.strictEqual(page.layoutParts().length,27,'with the message, its sender line and the caller (1.6.78), the distance to destination (1.6.15), the lane lines apart (1.5.95), the traffic light (1.4.1), the stock ACC area (1.4.8), the weather (1.4.32), the engine warm-up (1.6.6), the tyre pressure alert (1.6.7), the music line (1.5.53), the AR navigation and its dong name (1.5.62, 1.5.64) and the parking radar (1.4.45), without Next turn (1.4.6)');assert.strictEqual(page.layoutSelected.size,0,'(1.6.16, the user) nothing selected on opening');page.selectLayoutPart(0,true);assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
+ tap('place-layout');assert.strictEqual(page.open,'layout');tap('show-off');assert(/^hud:@\d+~all$/.test(vals.layoutPreview),'(1.6.84) shown with nothing selected: '+vals.layoutPreview);tap('part0');tap('part0');assert.strictEqual(page.layoutParts().length,27,'with the message, its sender line and the caller (1.6.78), the distance to destination (1.6.15), the lane lines apart (1.5.95), the traffic light (1.4.1), the stock ACC area (1.4.8), the weather (1.4.32), the engine warm-up (1.6.6), the tyre pressure alert (1.6.7), the music line (1.5.53), the AR navigation and its dong name (1.5.62, 1.5.64) and the parking radar (1.4.45), without Next turn (1.4.6)');assert.strictEqual(page.layoutSelected.size,0,'(1.6.16, the user) nothing selected on opening');page.selectLayoutPart(0,true);assert(/^hud:Turn@\d+~all$/.test(vals.layoutPreview),vals.layoutPreview);
  const i=page.layoutParts().findIndex(p=>p.key==='Headway');page.selectLayoutPart(i,true);page.adjust(0,1);assert.strictEqual(vals.hudHeadwayOffsetX,10);
  const j=page.layoutParts().findIndex(p=>p.key==='Text');page.selectLayoutPart(j,true);assert(/^nav:Text@/.test(vals.layoutPreview),'a navigation part is previewed as navigation');page.adjust(1,1);assert.strictEqual(vals.hudTextOffsetY,D.defaults.hudTextOffsetY+10);
  for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520,'inside the screen');
- page.back();assert.strictEqual(page.open,'place');assert(/~all$/.test(vals.layoutPreview),'the menu keeps its preview');
+ page.back();assert.strictEqual(page.open,'place');assert.strictEqual(vals.layoutPreview,'','(1.6.84) back in the menu the preview ends');
  tap('place-layout');assert(page.layoutParts().some(p=>p.key==='RlGear'),'the HUD layout: the chosen design\'s parts');assert(!scr().some(t=>t.id==='toggle-MMark'),'the M mark is no longer here');
  page.back();page.back();assert.strictEqual(page.open,null);assert.strictEqual(vals.layoutPreview,'','Back to Basic ends the preview');
  // leaving the settings screen ends it too
- page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-on');page.leave();assert.strictEqual(vals.layoutPreview,'');assert.strictEqual(page.open,null);
+ page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-layout');tap('show-on');page.leave();assert.strictEqual(vals.layoutPreview,'');assert.strictEqual(page.open,null);
  // the cluster menu: the layout only
  page.focus=page.keys().indexOf('clusterPlace');page.activate();assert(!scr().some(t=>t.id==='place-features'));tap('place-layout');assert.strictEqual(page.display(),'cluster');page.back();page.back();
  // the M mark on the layout picker

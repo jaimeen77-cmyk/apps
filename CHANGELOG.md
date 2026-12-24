@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.84 (the HUD's layout and features arranged in one screen)
+
+- A cafe comment the user passed on: "only one feature shows while it is moved, so it is hard to place it among the others; and why not put the layout and the features together". Showing them together was there (Preview screens set, on the menu before), but off and not found.
+- Basic, HUD position / size: one row, **HUD arrangement**, instead of HUD layout and HUD features. The layout's parts are in one row and the features switched on under it; choosing one of the other group changes over to it.
+- The user: one at a time as it opens, with a button for the rest. **Show features on**: all of those, only the selected one moves. **Show features off**: those switched off too, listed and movable. Pressed again: one at a time.
+- **First place** (twice) in place of Save / load there: what is selected goes back to its first place and size; Whole layout takes its elements along. Favourites save the whole arrangement. The HUD's three save slots are left as stored but no longer shown on this screen; the cluster keeps its own.
+- With the features shown, a navigation part being placed has the layout beside it too, whatever the drive mode shows.
+- Fixed: the weather's size read 0 x 0 px, and it counted on past the HUD's edge.
+- Not tried in a car yet.
+- Tests: `hud-arrange` (new), `position-menu`, `controls-size`, `small-hud-sizes`, `whole-layout-select`.
+
 ## HUD Redline 1.6.83 (Phone link: weather, rain and snow news, the phone's battery), lead helper 0.15.11, phone app 1.9
 
 - The user, from a mock-up: "for those with the phone app the weather comes from the phone, and tell rain and snow ahead; change Messages · calls to Phone link and put what is linked there: messages, KakaoTalk, battery, calls". The menu has a button for each (`linkKakao`, `linkSms`, `linkTel`, `linkWeather`, `linkBattery`).
