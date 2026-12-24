@@ -9,7 +9,7 @@ const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1], CALL = D.
 // (1.6.74, the user: "hold it and choose") the roller held on an open message opens the ready replies, turned chooses, pressed sends
 // after WAIT_MS, pressed again takes it back. Only for a message the phone says can be answered.
 const HOLD_MS = 600, PICK_MS = 10000, WAIT_MS = 3000, SENDING_MS = 12000, DONE_MS = 2500;
-// (1.6.75, the user) these three, in this order, unless the phone app sends its own (written there, with each message)
+// (1.6.77, the user) these three, in this order, unless the phone app sends its own (written there, with each message)
 const REPLIES = ['I\'ll call you', 'I\'m driving', 'There in 10 minutes'], MOST_REPLIES = 8;
 const wordsOf = (own) => { const l = Array.isArray(own) ? own.filter((s) => typeof s === 'string' && s.trim()).slice(0, MOST_REPLIES) : []; return l.length ? l : REPLIES.map((s) => require('./strings').tr(s)); };
 const COL = { tel: [60, 214, 110, 255], kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
