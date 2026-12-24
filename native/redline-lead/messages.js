@@ -5,6 +5,7 @@
 //   GET  /msg/app.apk  the phone app (native/hud-message)
 //   POST /msg/send     one notification from it: base64(iv 12 | AES-256-GCM | tag 16) of {id, app, who, room, text}
 //                      or a ringing call's {id, call, app, who, video}
+//                      or the calendar's next days {id, plan} (0.15.6)
 // The key is made here once and kept in the app's data folder, readable by root only. The phone gets it from the QR code's
 // part after '#', which a browser never sends over the network. A message is handed on to the app and not kept or logged.
 // Roller: SteeringWheelPushButton's right roller (steps and press), subscribed as root, read only.
@@ -54,11 +55,16 @@ function open(key, body) {
         const v = JSON.parse(Buffer.concat([d.update(b.slice(12, b.length - 16)), d.final()]).toString('utf8'));
         // a call: {id, call: 'ring' (again every 4 s) | 'end', app: 'tel' | 'kakao', who, video}
         const log = Array.isArray(v.log) ? v.log.slice(0, 60).map((l) => ascii(l, 200)).filter(Boolean) : [];
+        if (Array.isArray(v.plan)) { const id = str(v.id, 64); return id ? { m: { id, plan: planOf(v.plan) }, log } : null; }
         if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; return c.id ? { m: Object.assign(c, emojiOf(v.emoji)), log } : null; }
         const m = { id: str(v.id, 64), app: v.app === 'kakao' ? 'kakao' : 'sms', who: str(v.who, 60), room: str(v.room, 60), text: str(v.text, 1000) };
         return m.id && (m.who || m.text) ? { m: Object.assign(m, v.same ? { same: str(v.same, 16) } : {}, emojiOf(v.emoji), photoOf(v.photo)), log } : null;
     } catch (e) { return null; }
 }
+/** (0.15.6, phone app 1.4) the calendar's next days: [{f, t: the day's start and end, l: [{h: "10:30", e: its end, s: title}]}];
+ *  the app keeps the last list for the next greeting (phone-plan.js), nothing of it is kept or logged here. */
+function planOf(v) { const n = (x) => typeof x === 'number' && isFinite(x);
+    return v.slice(0, 8).filter((d) => d && n(d.f) && n(d.t) && Array.isArray(d.l)).map((d) => ({ f: d.f, t: d.t, l: d.l.slice(0, 20).filter((i) => i && n(i.e)).map((i) => ({ h: str(i.h, 6), e: i.e, s: str(i.s, 60) })) })); }
 /** (0.15.4, phone app 1.2) the message's emoji as the phone drew them: {emoji: deflated 44 x 44 picture, base64}, at most 12. */
 function emojiOf(v) {
     const out = {}; let n = 0; if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
@@ -69,7 +75,7 @@ function emojiOf(v) {
 function photoOf(v) { return v && [v.w, v.h].every((n) => Number.isInteger(n) && n > 0 && n <= 190) && typeof v.z === 'string' && v.z.length <= 200000 && /^[A-Za-z0-9+/]+=*$/.test(v.z) ? { photo: { w: v.w, h: v.h, z: v.z } } : {}; }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.3)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
+    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람, 오늘 일정을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.4)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -96,6 +102,7 @@ class Messages {
     take(body) {
         const o = this.key && open(this.key, body); if (!o) { this.bad++; this.note('car', 'refused: not from the paired phone (' + (this.key ? 'another key' : 'no key here') + ')'); return { error: 'key' }; }
         const m = o.m; if (this.rec) write(this.dir, o.log.map((l) => 'phone ' + l));
+        if (m.plan) { this.note('car', 'received the schedule, days ' + m.plan.length + ', events ' + m.plan.reduce((k, d) => k + d.l.length, 0)); this.send({ t: 'plan', days: m.plan }); return { ok: true }; }
         if (this.ids.indexOf(m.id) < 0) {
             const ring = m.call === 'ring' && this.ringing === m.app; if (m.call) this.ringing = m.call === 'ring' ? m.app : null;
             if (!ring) this.note('car', 'received ' + m.app + (m.call ? ' call ' + m.call : ', text ' + m.text.length) + ', name ' + m.who.length + (m.emoji ? ', emoji ' + Object.keys(m.emoji).length : '') + (m.photo ? ', picture ' + m.photo.w + ' x ' + m.photo.h : ''));

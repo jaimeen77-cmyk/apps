@@ -27,13 +27,15 @@ public final class Listener extends NotificationListenerService {
 
     private static final String PICTURE = "\nwith its picture";
     private Calls calls;
+    private Plan plan;
 
-    @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); }
-    @Override public void onListenerConnected() { Note.add(this, "notification access on"); calls.listen(); }
-    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.close(); }
-    @Override public void onDestroy() { calls.close(); super.onDestroy(); }
+    @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); plan = new Plan(this); }
+    @Override public void onListenerConnected() { Note.add(this, "notification access on"); calls.listen(); plan.listen(); }
+    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.close(); plan.close(); }
+    @Override public void onDestroy() { calls.close(); plan.close(); super.onDestroy(); }
     @Override public void onNotificationRemoved(StatusBarNotification s) { calls.removed(s.getKey()); }
     @Override public void onNotificationPosted(StatusBarNotification s) {
+        plan.nudge();
         String pkg = s.getPackageName(), app = KAKAO.equals(pkg) ? "kakao" : SMS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(this)) ? "sms" : null;
         Notification n = s.getNotification();
         if (n == null || calls.posted(s.getKey(), pkg, KAKAO.equals(pkg), n)) return;

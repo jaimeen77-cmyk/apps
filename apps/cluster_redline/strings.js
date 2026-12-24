@@ -7,6 +7,9 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
+ // (1.6.73) phone-plan.js
+ 'Today\'s schedule under the greeting':'인사 아래 오늘 일정','Today\'s schedule':'오늘 일정','Schedule changed':'일정이 바뀌었어요','Nothing left today':'오늘 남은 일정 없음','All day':'종일','(no title)':'(제목 없음)','Left today':'오늘 남은 일정','from the phone':'폰에서 받음:',' h ago':'시간 전',' days ago':'일 전',
+ 'Needs Phone messages on (HUD lamps) and the phone app 1.4':'HUD 표시등의 메시지 알림을 켜고 폰 앱 1.4가 필요합니다','Nothing from the phone yet (app 1.4, calendar allowed)':'아직 폰에서 받은 일정이 없습니다 (앱 1.4, 캘린더 허용)',
  // (1.6.65) phone-message.js
  'Received':'받은 메시지',
  'Phone messages':'메시지 알림',

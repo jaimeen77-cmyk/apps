@@ -1,5 +1,6 @@
 package kr.hudredline.message;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.ComponentName;
@@ -12,6 +13,9 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /** The one screen: the car, the notification access, what is sent, a test. */
 public final class MainActivity extends Activity {
@@ -32,7 +36,7 @@ public final class MainActivity extends Activity {
     private void show() {
         int d = Math.round(getResources().getDisplayMetrics().density * 20);
         page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(d, d, d, d);
-        text("HUD 메시지 1.3", 28); text("카톡, 문자, 전화 온 사람을 차의 HUD Redline으로 보냅니다. 다른 곳으로는 보내지 않고 저장하지도 않습니다.", 16);
+        text("HUD 메시지 1.4", 28); text("카톡, 문자, 전화 온 사람과 캘린더 일정을 차의 HUD Redline으로 보냅니다. 다른 곳으로는 보내지 않습니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", 16);
         boolean paired = Car.paired(this), ok = allowed();
         text("1. 차와 연결: " + (paired ? "연결됨" : "아직 안 됨"), 20);
         if (!paired) text("폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지 알림)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", 16);
@@ -42,7 +46,15 @@ public final class MainActivity extends Activity {
             text("'제한된 설정'이라고 나오면 아래 버튼으로 앱 정보를 열고, 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 켜세요.", 16);
             button("앱 정보 열기", () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
         }
-        text("3. 보낼 것", 20); check("카톡", "kakao"); check("문자", "sms"); check("전화 온 사람", "tel"); check("보이스톡·페이스톡 온 사람", "talk");
+        text("3. 보낼 것", 20); check("카톡", "kakao"); check("문자", "sms"); check("전화 온 사람", "tel"); check("보이스톡·페이스톡 온 사람", "talk"); check("캘린더 일정", "plan");
+        if (Car.prefs(this).getBoolean("plan", true)) {
+            if (!Plan.allowed(this)) { text("시동을 걸 때 인사 아래에 오늘 일정이 나옵니다. 오늘부터 8일치의 제목과 시간만 보냅니다.", 16); button("캘린더 허용하기", this::askCalendar); }
+            else if (paired) {
+                long at = Car.prefs(this).getLong("planAt", 0);
+                text(at == 0 ? "일정: 아직 보내지 않음. 차 Wi-Fi에 연결되면 저절로 보냅니다." : "일정: " + new SimpleDateFormat("M월 d일 HH:mm", Locale.KOREA).format(new Date(at)) + "에 차로 보냄", 16);
+                button("일정 지금 보내기", this::sendPlan);
+            }
+        } else text("차에 있던 일정은 지금 차 Wi-Fi에 연결되어 있으면 지워집니다. 아니면 차 설정에서 '인사 아래 오늘 일정'을 끄세요.", 16);
         if (paired) button("시험 메시지 보내기", () -> {
             say("보내는 중");
             Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다. 😀🚗❤️", "", null, code -> runOnUiThread(() -> say(result(code))));
@@ -56,6 +68,18 @@ public final class MainActivity extends Activity {
         }
         ScrollView s = new ScrollView(this); s.setFitsSystemWindows(true); s.addView(page); setContentView(s);
     }
+
+    /** Android stops asking after two refusals: then the app's own page of the settings. */
+    private void askCalendar() {
+        if (Car.prefs(this).getBoolean("planAsked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        else requestPermissions(new String[] { Manifest.permission.READ_CALENDAR }, 1);
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] what, int[] got) {
+        super.onRequestPermissionsResult(code, what, got);
+        if (got.length > 0) Car.prefs(this).edit().putBoolean("planAsked", true).apply();
+        if (Plan.on(this) && Car.paired(this)) sendPlan(); else show();
+    }
+    private void sendPlan() { say("보내는 중"); Car.plan(this, code -> runOnUiThread(() -> say(code == Car.OK ? "일정을 차에 보냈습니다." : code == Car.WRONG_KEY ? "차의 HUD Redline을 1.6.73 이상으로 업데이트하거나, 차 화면의 QR을 다시 찍어 주세요." : result(code)))); }
 
     private static String result(int code) {
         switch (code) {
@@ -71,5 +95,5 @@ public final class MainActivity extends Activity {
     private void say(String s) { said = s; if (!isDestroyed()) show(); }
     private void text(String s, int size) { TextView t = new TextView(this); t.setText(s); t.setTextSize(size); t.setPadding(0, 12, 0, 12); page.addView(t); }
     private void button(String s, Runnable r) { Button b = new Button(this); b.setText(s); b.setAllCaps(false); b.setTextSize(18); b.setOnClickListener(v -> r.run()); page.addView(b); }
-    private void check(String s, String key) { CheckBox c = new CheckBox(this); c.setText(s); c.setTextSize(18); c.setChecked(Car.prefs(this).getBoolean(key, true)); c.setOnCheckedChangeListener((v, on) -> Car.prefs(this).edit().putBoolean(key, on).apply()); page.addView(c); }
+    private void check(String s, String key) { CheckBox c = new CheckBox(this); c.setText(s); c.setTextSize(18); c.setChecked(Car.prefs(this).getBoolean(key, true)); c.setOnCheckedChangeListener((v, on) -> { Car.prefs(this).edit().putBoolean(key, on).apply(); if (key.equals("plan")) { show(); if (!on && Car.paired(this)) Car.plan(this, null); } }); page.addView(c); }
 }

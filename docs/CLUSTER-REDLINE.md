@@ -1,4 +1,4 @@
-# HUD Redline 1.6.72 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.73 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.5**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.72** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.6**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.73** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -195,6 +195,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | Settings per driver | On / Off (default) | Checks the car's current user (driver profile) every 5 s and keeps the settings per driver. A new driver starts from the current settings. |
 | Greeting at the engine start | On (default) / Off | `Hello, <name>` for 5 s at the top of the HUD and in the cluster's middle at the engine start. |
 | Briefing under the greeting | On (default) / Off | 1.6.43. Under the greeting's words: the outside temperature, the lowest tyre pressure and the battery, with a line for a low value or possible ice. Values the car does not send are left out. |
+| Today's schedule under the greeting | On (default) / Off | 1.6.73. The next two events left today in the phone's calendar, under the briefing, and how many more. Needs Phone messages on and the calendar allowed in the HUD message app 1.4. Off deletes the schedule kept in the car. |
 | Goodbye when the engine is switched off | Trip summary / Goodbye only (default) / Off | **Trip summary** (1.6.9): under the words, the drive's time, distance, average and top speed (counted by the app since the engine started; off for over 10 min starts a new drive). `Goodbye` for 5 s when the car is switched off: with IterioDev's **Comfort** installed, when the car's power state (carOn) goes off (about 5 s after the engine; not at an auto start-stop stop); without it, when the engine is switched off in P, or put in P within 2 s of switching off (1.5.111). |
 | Greeting sounds | opens a screen | see below |
 
@@ -727,13 +728,14 @@ Since 1.6.29. Basic → **Evening mode**.
 
 - An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
 - **Emoji** show between the letters (1.6.71, HUD message app 1.2), as the phone draws them. KakaoTalk's own emoji, told by names such as "(슬픔)", become the closest ordinary ones (app 1.3). A **picture** in the phone's notification shows at the right of the text; when KakaoTalk only writes that a photo or a sticker was sent, there is none to show.
+- **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once at the bottom of the HUD. The setting is in Basic, Settings per driver.
 - **While the phone rings** a band at the bottom says who calls (the number when not saved; KakaoTalk's VoiceTalk and FaceTalk too), and goes when it is answered or over. It comes before a message, which waits. Calls and VoiceTalk can be switched off apart in the phone app. The car's own call card on the HUD comes first.
 - **Position / size** moves and resizes the **message text**, the **sender's line** and the **caller** apart. At 100 % the text fills the HUD: it can be made smaller, and then moved.
 - Vehicle alerts, cut-in and pedestrian warnings, a red blind spot, closing in fast on the car ahead, the parking radar and a door open while moving come first; the message comes back after them.
 - **Test message** on the car's screen checks the roller without a phone: the **Roller** count goes up when the car sends it.
 - If the car's own list opens too, appsKOR's **controller gate (mgu-inputgate) 1.3.0 or later** is needed.
 - What the phone hides in its notifications is not on the HUD either. From Android 15 the phone hides one-time codes. Emoji pictures are left out.
-- Messages go encrypted to the paired car only and are not kept anywhere. The key is in the QR code: do not send a photo of it to anyone.
+- Messages and the schedule go encrypted to the paired car only; messages are not kept anywhere (the schedule is, as above). The key is in the QR code: do not send a photo of it to anyone.
 - With the car on the phone's own hotspot it works too, but scan the QR again when the hotspot's address changes.
 
 ### 4-8. The HUD's Music looks and lyrics
