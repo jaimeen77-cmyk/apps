@@ -17,6 +17,9 @@ for(const small of [true,false])for(const rpm of [false,true])for(const nav of [
  if(rpm)rs.forEach(r=>assert(small?r.x>=681:r.y>=267,'below the RPM screen; on the small HUD right of it'));if(small)rs.concat([a]).forEach(r=>assert(r.x>=105,'right of the small HUD\'s own limit sign'));on.forEach(k=>assert(c[S.PARTS[k].scale]>=(small&&rpm&&k==='weather'?90:100)));n++;}
 assert.strictEqual(n,128);
 if(process.argv[2]){
+ // the HUD grid: all the small HUD shows (x 36-444 of 480), the usual HUD's 800 x 480 as before; made again when the HUD's size changes
+ {const {GridOverlay}=require(path.join(base,'grid-overlay')),made=[],px=[],drops=[],g=new GridOverlay({image:o=>{made.push(o);return made.length;},pixels:(r,n,b)=>px.push(b.length),set(){},drop:r=>drops.push(r)});
+  D.setSmallHud(true);g.tick(true);const m=S.place(made[0]);assert(m.x<=36&&m.x+m.w>=444,JSON.stringify(m));assert.strictEqual(px[0],made[0].iw*480*4);D.setSmallHud(false);g.tick(true);assert.deepStrictEqual(drops,[1]);assert.deepStrictEqual([made[1].x,made[1].w,made[1].iw,px[1]],[0,800,800,800*480*4]);g.close();}
  const {SettingsPage}=require(path.join(base,'settings-ui')),{Canvas}=require(path.join(base,'kit/canvas')),spec=require(path.join(base,'kit/app-spec.json')),vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');let small=false;
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{smallHud:small});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};

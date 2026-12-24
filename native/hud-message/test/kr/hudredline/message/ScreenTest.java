@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 public class ScreenTest {
  private Context c; private MainActivity a;
  private void open(){ActivityController<MainActivity> k=Robolectric.buildActivity(MainActivity.class).setup();a=k.get();ShadowLooper.idleMainLooper();}
- @Before public void clean(){c=RuntimeEnvironment.getApplication();Shadows.shadowOf(c.getPackageManager()).setCanRequestPackageInstalls(false);Car.paired=true;Car.sent.clear();Update.said="";Car.prefs(c).edit().clear().putLong("updateAt",System.currentTimeMillis()).commit();}
+ @Before public void clean(){c=RuntimeEnvironment.getApplication();Shadows.shadowOf(c.getPackageManager()).setCanRequestPackageInstalls(false);Car.link=Car.OK;Car.paired=true;Car.sent.clear();Update.said="";Car.prefs(c).edit().clear().putLong("updateAt",System.currentTimeMillis()).commit();}
  @After public void shut(){Car.paired=true;Update.front=null;}
  private static void walk(View v,List<TextView> l){if(v instanceof TextView)l.add((TextView)v);if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++)walk(((ViewGroup)v).getChildAt(i),l);}
  private List<TextView> all(){List<TextView> l=new ArrayList<>();walk(a.findViewById(android.R.id.content),l);return l;}
@@ -20,14 +20,18 @@ public class ScreenTest {
   tap("문자");assertFalse(Car.prefs(c).getBoolean("sms",true));assertTrue(Car.prefs(c).getBoolean("kakao",true));
   tap("시험 메시지 보내기");assertEquals("[msg kakao 시험]",Car.sent.toString());assertTrue(has("차에 보냈습니다."));
   tap("일정");assertTrue(has("캘린더 권한")&&!has("카톡")&&!has("차에 보냈습니다."));shot("plan");
-  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.7"));shot("link");
+  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.8"));shot("link");
   tap("문제 찾기 기록");assertTrue(Note.on(c)&&has("최근 기록"));a.recreate();}
- @Test public void unpaired()throws Exception{Car.paired=false;open();assertTrue(has("아직 차와 연결하지 않았습니다.")&&!has("시험 메시지 보내기"));shot("first");tap("연결하러 가기");assertTrue(has("QR을 찍어"));}
+ @Test public void unpaired()throws Exception{Car.paired=false;open();assertTrue(has("아직 차를 등록하지 않았습니다.")&&!has("시험 메시지 보내기"));shot("first");tap("연결하러 가기");assertTrue(has("QR을 찍어"));}
+ /** (1.8, the user) registered is not connected: what the car answers now, and a change while the app is open. */
+ @Test public void away()throws Exception{Car.link=Car.NO_WIFI;open();assertTrue(has("차와 연결 안 됨")&&!has("차와 연결됨"));shot("away1");tap("연결");assertTrue(has("등록됨")&&has("지금 연결")&&!has("연결됨"));shot("away2");
+  View kept=a.findViewById(android.R.id.content);View inside=((ViewGroup)kept).getChildAt(0);Car.link=Car.OK;ShadowLooper.idleMainLooper(6,java.util.concurrent.TimeUnit.SECONDS);assertTrue(has("차와 연결됨"));assertSame("not drawn anew",inside,((ViewGroup)kept).getChildAt(0));
+  Car.link=Car.OFF;ShadowLooper.idleMainLooper(6,java.util.concurrent.TimeUnit.SECONDS);assertTrue(has("차에서 꺼져 있음")&&!has("차와 연결됨"));}
  @Test public void replyOff(){open();tap("차에서 고른 답장 보내기");assertFalse(has("문구 더하기"));for(TextView t:all())assertFalse(t instanceof EditText);}
  @Test public void rows()throws Exception{Shadows.shadowOf(c.getSystemService(android.app.NotificationManager.class)).setNotificationListenerAccessGranted(new ComponentName(c,Listener.class),true);Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.READ_CALENDAR);Shadows.shadowOf(c.getPackageManager()).setCanRequestPackageInstalls(true);open();assertFalse(has("연결하러 가기"));shot("ready1");tap("일정");assertTrue(has("일정 지금 보내기"));shot("ready2");tap("연결");assertFalse(has("알림 접근 허용하기"));shot("ready3");tap("메시지");tap("문구 더하기");assertEquals(4,Phrases.rows(c).size());tap("처음 문구로 되돌리기");assertEquals(3,Phrases.rows(c).size());}
  @Test public void newer()throws Exception{String sha=String.join("",Collections.nCopies(64,"a"));
   assertNull(Update.news("<html>"));assertNull(Update.news("{\"code\":9,\"name\":\"x y\",\"sha256\":\""+sha+"\"}"));assertNull(Update.news("{\"code\":9,\"name\":\"1.8\",\"sha256\":\"12\"}"));
-  int mine=Update.mine(c).versionCode;Car.prefs(c).edit().putString("updateNews","{\"code\":"+mine+",\"name\":\"1.7\",\"sha256\":\""+sha+"\"}").commit();assertNull("the same one",Update.newer(c));open();assertFalse(has("새 버전 1"));
-  Car.prefs(c).edit().putString("updateNews","{\"code\":"+(mine+1)+",\"name\":\"1.8\",\"sha256\":\""+sha+"\"}").commit();open();assertTrue(has("새 버전 1.8이 있습니다."));tap("업데이트 보기");assertTrue("allowed first",has("업데이트 설치 허용하기")&&!has("새 버전 1.8 설치"));
-  Shadows.shadowOf(c.getPackageManager()).setCanRequestPackageInstalls(true);tap("메시지");tap("연결");assertTrue(has("새 버전 1.8 설치")&&!has("업데이트 설치 허용하기"));shot("update");}
+  int mine=Update.mine(c).versionCode;Car.prefs(c).edit().putString("updateNews","{\"code\":"+mine+",\"name\":\"1.8\",\"sha256\":\""+sha+"\"}").commit();assertNull("the same one",Update.newer(c));open();assertFalse(has("새 버전 1"));
+  Car.prefs(c).edit().putString("updateNews","{\"code\":"+(mine+1)+",\"name\":\"1.9\",\"sha256\":\""+sha+"\"}").commit();open();assertTrue(has("새 버전 1.9이 있습니다."));tap("업데이트 보기");assertTrue("allowed first",has("업데이트 설치 허용하기")&&!has("새 버전 1.9 설치"));
+  Shadows.shadowOf(c.getPackageManager()).setCanRequestPackageInstalls(true);tap("메시지");tap("연결");assertTrue(has("새 버전 1.9 설치")&&!has("업데이트 설치 허용하기"));shot("update");}
 }

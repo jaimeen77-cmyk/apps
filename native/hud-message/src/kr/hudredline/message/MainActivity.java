@@ -51,6 +51,12 @@ public final class MainActivity extends Activity {
     private boolean typing;
     private String said = "";
     private float density;
+    // (1.8) whether the car answers now, asked again every few seconds while the app is seen; -1: not known yet
+    private static final int AGAIN_MS = 5000;
+    private int link = -1;
+    private boolean seen;
+    private TextView chip, now;
+    private final Runnable looking = this::look;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); Note.tidy(this); density = getResources().getDisplayMetrics().density;
@@ -60,8 +66,24 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
-    @Override protected void onResume() { super.onResume(); Update.front = this; show(); Update.check(this, false); }
-    @Override protected void onPause() { if (Update.front == this) Update.front = null; super.onPause(); }
+    @Override protected void onResume() { super.onResume(); Update.front = this; seen = true; link = -1; show(); look(); Update.check(this, false); }
+    @Override protected void onPause() { seen = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
+
+    private void look() {
+        Car.look(this, code -> runOnUiThread(() -> {
+            if (!seen) return;
+            link = code; state();
+            View v = getWindow().getDecorView(); v.removeCallbacks(looking); v.postDelayed(looking, AGAIN_MS);
+        }));
+    }
+    /** Only the words change: a text being written stays as it is. */
+    private void state() {
+        boolean paired = Car.paired(this);
+        String s = !paired ? "차 등록 안 됨" : link == Car.OK ? "차와 연결됨" : link == Car.OFF ? "차에서 꺼져 있음" : link < 0 ? "확인하는 중" : "차와 연결 안 됨";
+        int color = paired && link == Car.OK ? GREEN : !paired || link == Car.OFF ? AMBER : GREY;
+        chip.setText("●  " + s); chip.setTextColor(color);
+        if (now != null) { now.setText(!paired ? "안 됨" : link == Car.OK ? "연결됨" : link == Car.OFF ? "차에서 메시지·전화가 꺼짐" : link < 0 ? "확인하는 중" : "안 됨"); now.setTextColor(color); }
+    }
 
     private void link(Intent i) {
         Uri u = i == null ? null : i.getData();
@@ -69,7 +91,7 @@ public final class MainActivity extends Activity {
         boolean ok = Car.pair(this, u);
         // paired and allowed: on to the test; else what is still to do
         tab = saidIn = ok && allowed() ? MESSAGE : LINK;
-        said = !ok ? "연결 정보가 맞지 않습니다. 차 화면의 QR을 다시 찍어 주세요." : tab == MESSAGE ? "차와 연결했습니다. 시험 메시지를 보내 보세요." : "차와 연결했습니다. 이제 알림 접근을 허용해 주세요.";
+        said = !ok ? "연결 정보가 맞지 않습니다. 차 화면의 QR을 다시 찍어 주세요." : tab == MESSAGE ? "차를 등록했습니다. 시험 메시지를 보내 보세요." : "차를 등록했습니다. 이제 알림 접근을 허용해 주세요.";
     }
 
     private boolean allowed() { return getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(new ComponentName(this, Listener.class)); }
@@ -82,11 +104,12 @@ public final class MainActivity extends Activity {
 
         LinearLayout top = row(); top.setPadding(dp(22), dp(20), dp(22), dp(10));
         TextView title = words(TABS[tab], 23, WHITE); title.setTypeface(Typeface.DEFAULT_BOLD); top.addView(title, wide());
-        TextView car = words("●  " + (paired ? "차와 연결됨" : "차와 연결 안 됨"), 14, paired ? GREEN : AMBER); car.setPadding(dp(8), dp(10), 0, dp(10)); car.setOnClickListener(v -> go(LINK)); top.addView(car);
+        now = null; chip = words("", 14, GREY); chip.setPadding(dp(8), dp(10), 0, dp(10)); chip.setOnClickListener(v -> go(LINK)); top.addView(chip);
         all.addView(top);
 
         page = column(); page.setPadding(dp(22), 0, dp(22), dp(24));
         if (tab == MESSAGE) messages(paired); else if (tab == PLAN) plan(paired); else connection(paired);
+        state();
         ScrollView s = scroll = new ScrollView(this); s.setTag(tab); s.addView(page);
         all.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
 
@@ -122,7 +145,7 @@ public final class MainActivity extends Activity {
     private void messages(boolean paired) {
         JSONObject fresh = Update.newer(this);
         if (fresh != null) { note("새 버전 " + fresh.optString("name") + "이 있습니다.", AMBER); button("업데이트 보기", BUTTON, () -> go(LINK)); }
-        if (!paired || !allowed()) { note(!paired ? "아직 차와 연결하지 않았습니다." : "알림 접근이 꺼져 있어 메시지를 보내지 못합니다.", AMBER); button("연결하러 가기", RED, () -> go(LINK)); }
+        if (!paired || !allowed()) { note(!paired ? "아직 차를 등록하지 않았습니다." : "알림 접근이 꺼져 있어 메시지를 보내지 못합니다.", AMBER); button("연결하러 가기", RED, () -> go(LINK)); }
         head("HUD에 띄울 것");
         check("카톡", null, "kakao"); check("문자", null, "sms"); check("전화 온 사람", null, "tel"); check("보이스톡·페이스톡 온 사람", null, "talk");
         head("답장");
@@ -155,8 +178,10 @@ public final class MainActivity extends Activity {
         boolean ok = allowed();
         said(LINK);
         head("연결과 권한");
-        fact("차와 연결", paired ? "연결됨" : "아직 안 됨", paired);
-        note((paired ? "다시 연결하려면 " : "") + "폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지·전화)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
+        fact("차 등록", paired ? "등록됨" : "아직 안 됨", paired);
+        now = fact("지금 연결", "", true);
+        if (paired) note("차에서 폰이 차 Wi-Fi에 연결되면 저절로 연결됩니다.", GREY);
+        note((paired ? "다시 등록하려면 " : "") + "폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지·전화)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
         fact("알림 접근", ok ? "허용됨" : "꺼짐", ok);
         if (!ok) {
             button("알림 접근 허용하기", RED, () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
@@ -243,7 +268,7 @@ public final class MainActivity extends Activity {
     private void said(int where) { if (!said.isEmpty() && saidIn == where) note(said, WHITE); }
     private void head(String s) { TextView t = words(s, 14, ACCENT); t.setTypeface(Typeface.DEFAULT_BOLD); add(t, 18); }
     private void note(String s, int color) { TextView t = words(s, 14.5f, color); t.setLineSpacing(0, 1.15f); add(t, 10); }
-    private void fact(String s, String is, boolean good) { LinearLayout r = row(); r.setMinimumHeight(dp(48)); r.addView(words(s, 17, WHITE), wide()); r.addView(words(is, 14, good ? GREY : AMBER)); page.addView(r); }
+    private TextView fact(String s, String is, boolean good) { TextView t = words(is, 14, good ? GREY : AMBER); LinearLayout r = row(); r.setMinimumHeight(dp(48)); r.addView(words(s, 17, WHITE), wide()); r.addView(t); page.addView(r); return t; }
     private void button(String s, int color, Runnable r) {
         TextView b = words(s, color == BACK ? 15 : 16.5f, color == BACK ? GREY : WHITE); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(48)); b.setPadding(dp(12), dp(8), dp(12), dp(8)); b.setBackground(press(color, 9)); b.setOnClickListener(v -> r.run()); add(b, 10);
     }

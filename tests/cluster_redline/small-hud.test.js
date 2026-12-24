@@ -36,8 +36,7 @@ try {
         // a feature (its own layer) to either end; the navigation (drawn into the 800 px picture) not past the picture
         const far = (o) => require('../../apps/cluster_redline/policy').settings(Object.assign({ hudHeadway: 'simple' }, o)), hl = SH.place(D.headwayRect(far({ hudHeadwayOffsetX: -900 }))), hr = SH.place(D.headwayRect(far({ hudHeadwayOffsetX: 900 })));
         assert.strictEqual(hl.x, 36); assert(hr.x + hr.w >= 443 && hr.x + hr.w <= 444);
-        for (const x of [-900, 900]) for (const k of ['Direction', 'Text', 'Lanes', 'Then']) { const n = D.navRect(far({ hudNavOffsetX: x, hudTextOffsetX: x, hudLanesOffsetX: x, hudDestOffsetX: x, hudThenOffsetX: x }), k); assert(n.x >= 0 && n.x + n.w <= 800, k); }
-        const { GridOverlay } = require('../../apps/cluster_redline/grid-overlay'), go = new GridOverlay(r.client); go.tick(true); const gm = made(r).pop(); assert(gm.x <= 36 && gm.x + gm.w >= 444 && gm.iw === 900, JSON.stringify(gm)); go.close(); r.sent.splice(r.sent.findIndex((q) => q.ref === gm.ref && q.op === 'layer'), 1);
+        for (const x of [-900, 900]) for (const k of ['Direction', 'Text', 'Lanes', 'Dest']) { const n = D.navRect(far({ hudNavOffsetX: x, hudTextOffsetX: x, hudLanesOffsetX: x, hudDestOffsetX: x }), k); assert(n.x >= 0 && n.x + n.w <= 800, k); }
         // the Stock ACC area (cut off at the bottom right before): all of it on the small HUD, in the middle
         const acc = D.accRect({}); assert(acc.x < 480 && acc.x + acc.w <= 480 && acc.y + acc.h > 240, 'cut off before');
         new AccOverlay(r.client).tick({}, true); const a = made(r)[1]; assert(inSeen(a), JSON.stringify(a)); assert.strictEqual(a.sampling, 'bilinear');

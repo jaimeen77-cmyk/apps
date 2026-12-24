@@ -19,7 +19,7 @@ class GridOverlay {
         if (!on) { this.hide(); return false; }
         let l = this.layer;
         const small = D.isSmallHud(), X = small ? 50 : 0, W = 800 + 2 * X; if (l && l.small !== small) { this.close(); l = null; }
-        if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 30, x: -X, y: 0, w: W, h: H, iw: W, ih: H, visible: false }); if (!ref) return false; l = this.layer = { ref, small, drawn: false, visible: false }; }
+        if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 30, x: 0 - X, y: 0, w: W, h: H, iw: W, ih: H, visible: false }); if (!ref) return false; l = this.layer = { ref, small, drawn: false, visible: false }; }
         if (!l.drawn) { const im = drawGrid(); this.client.pixels(l.ref, null, Buffer.from(im.d.buffer, im.d.byteOffset, im.d.byteLength)); l.drawn = true; }
         if (!l.visible) { this.client.set(l.ref, { visible: true }); l.visible = true; }
         return true;
