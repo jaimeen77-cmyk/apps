@@ -23,7 +23,7 @@ function demand(base,mode){
  const guide=faces.includes('cluster')&&cfg.clusterDesign==='rl-guide'&&!cfg.clusterRpmGaugeHidden;
  const navAny=enabled&&(nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav||guide),turns=enabled&&(nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav||guide);
  const navPotential=enabled&&cfg.hudNavigationEnabled&&cfg.navDisplayMode!=='stock'&&D.NAV_PARTS.some(p=>p.key!=='Then'&&!cfg[p.prefix+'Hidden']);
- const modeNeeded=navPotential||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
+ const modeNeeded=navPotential||enabled&&/"fav/.test((base.hudModeSetup||'')+(base.clusterModeSetup||''))||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
  const add=(i,f)=>fields.add(i+(f?'.'+f:''));
  if(modeNeeded)add(F,'statusFESVehicleDynamicSwitchHMI');if(rpm)add(C,'statusEngineSpeed2');if(torque)add(F,'statusActualValueTorque2');
  // (1.4.45) the parking radar: the gear (R / P) and the speed, whatever the layouts show

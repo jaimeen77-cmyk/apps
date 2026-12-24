@@ -1,4 +1,4 @@
-# HUD Redline 1.6.80 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.81 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.10**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.80** at the top right means it is done.
+4. Open the app: **v1.6.81** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -789,7 +789,8 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 | Eco | Eco Pro, Eco Pro+, Eco Pro Individual, PHEV Hybrid Eco |
 | Other modes | Adaptive, PHEV Electric, Battery control, off-road and the rest. **As Comfort** by default |
 
-- Each group gets **Redline app / Stock display / BC mode**.
+- Each group gets **Redline app / Stock display / Favorite / BC mode**.
+- **Favorite** (1.6.80, the HUD and the cluster each): every press is the next slot with something in it. In that mode the display shows as the favorite has it: the HUD with its layout, readouts, places and sizes, features and navigation look, the cluster with its screen. Your settings are not overwritten; another mode goes back to what it is set to. What fits the car and the phone stays as set (headway correction and unit, tyre limit, ACC area, messages). To change it, change the settings and register that slot again. Loading a favorite leaves the modes' favorite numbers as they are.
 - With Redline app, the **Redline design** column on the right is **All modes** (the screen of the Design and Position / size rows) or **This mode only**: set up like a BC page (design → auxiliary information → position / size) and used in that mode alone. The common screen is not changed. Once made, the button reads **This mode · edit**.
 - **Careful**: pressing **All modes** on a mode with its own screen deletes that screen at once (1.4.6).
 - BC mode keeps one set of BC page screens for every drive mode.

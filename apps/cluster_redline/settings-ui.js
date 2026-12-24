@@ -137,6 +137,9 @@ const ALERT_SOUNDS=[['soundDoor','Door open while driving (repeats)'],['soundBli
  ['soundTpms','Tyre pressure low'],['soundIce','Ice warning'],['soundRest','Rest alert'],['soundBattery','Battery low']];
 // Drive-mode display (1.3.84): each display's output and screen per group of drive modes
 const MODES_ITEMS={hudModes:{key:'hudModes',label:'Drive-mode display',type:'action'},clusterModes:{key:'clusterModes',label:'Drive-mode display',type:'action'}};
+const MF=require('./mode-fav');
+// (1.6.80) the favourite the drive mode now uses on a display, for the "now" lines
+const favNow=(s,d)=>{const n=s&&s.modeFav&&s.modeFav[d];return n?tr('Favorite')+' '+n+' '+tr('in use in this drive mode')+' · ':'';};
 const MODE_LABELS={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},OUT_LABELS={redline:'Redline app',stock:'Stock display',bc:'BC mode',comfort:'As Comfort'};
 const HEADWAY_KEYS=Object.keys(D.defaults).filter(k=>/^hudHeadway/.test(k)||/^hudLaneLines(Offset|Scale|Hidden)/.test(k));   // (1.5.95) the lane lines' own place and size with them
 const LAUNCH_KEYS=Object.keys(D.defaults).filter(k=>/^hudLaunch/.test(k));
@@ -361,7 +364,7 @@ class SettingsPage{
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
   if(item.key==='hudBadgeBox')return tr(cfg.hudBadgeBox==='off'?'None':'Shown');
-  if(MODES_ITEMS[item.key]){const all=D.modeSetup(cfg,this.display());return D.MODE_GROUPS.map(g=>tr(MODE_LABELS[g])+' '+tr(OUT_LABELS[all[g].out])+(all[g].out==='redline'&&all[g].screen?'*':'')).join(' · ');}
+  if(MODES_ITEMS[item.key]){const all=D.modeSetup(cfg,this.display());return D.MODE_GROUPS.map(g=>tr(MODE_LABELS[g])+' '+this.outName(all[g].out)+(all[g].out==='redline'&&all[g].screen?'*':'')).join(' · ');}
   if(item.key==='navDest')return tr('Distance')+' '+tr(cfg.hudDestHidden?'Off':'On')+' · '+tr('Rerouting')+' '+tr(cfg.navReroute==='off'?'Off':'On');
   if(item.key==='navColor')return tr(cfg.navArrowStyle==='drawn'?'Drawn arrows':'3D')+' · '+tr('Arrow')+' '+tr(NAV_COLOR_LABELS[cfg.navColor])+' · '+tr('Text')+' '+tr(NAV_COLOR_LABELS[cfg.navTextColor]);
   // the blind spot warning is set on the same screen: named here while it is on
@@ -485,22 +488,34 @@ class SettingsPage{
   // default too: it was left as edited, so the mode's own sizes and places showed on the common screen (the other modes)
   Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
   this.bcEdit=null;this.draft=null;this.open='modes';this.choice=0;this.setPreview(false);this.changed();return true;}
+ outName(o){const n=MF.numberOf(o);return n?tr('Favorite')+' '+n:tr(OUT_LABELS[o]);}
+ // (1.6.80, the user) a favourite for a drive mode: a press goes round the slots with something in them
+ modeFavNext(d,g){const now=MF.numberOf(D.modeSetup(this.config(),d)[g].out),list=[1,2,3,4,5].filter(n=>this.favorite(n));
+  if(!list.length){this.modeNote={text:'No favorite yet: register one in the Favorites tab',at:Date.now()};this.changed();return;}
+  const n=now?list.find(x=>x>now)||list[0]:list[0];this.modeSave(d,a=>{a[g].out='fav'+n;});}
+ // what a favourite shows in that mode: its layout, or the stock display
+ modeFavText(n,d,g){const fav=this.favorite(n);if(!fav)return tr('Empty')+' · '+tr('Stock display');const k='face|'+d+'|'+g+'|'+tr('Favorite');if(fav[k])return fav[k];
+  const v=this.favValues(fav),e=MF.entryOf(v,d,g),c=this.favPage(fav).config(),design=e.screen?e.screen.design:c[d+'Design'],alert=e.screen&&e.screen.alert||c[d+'AlertStyle'];
+  const name=e.out==='stock'?tr('Stock display'):design&&design!=='own'&&RL.NAMES[String(design).replace(/^rl-/,'')]?tr(RL.NAMES[String(design).replace(/^rl-/,'')]):t(alert==='circle'?'Circle beside gear':'Top alert bar');
+  return (fav[k]=name+' · '+this.favWhen(fav));}
  drawModes(cv,cfg,targets){
   const local=[],d=this.display(),all=D.modeSetup(cfg,d);
   cv.text(tr('Drive-mode display')+' · '+tr(d==='hud'?'HUD':'Cluster'),100,124,30,'#ef4050',{literal:true});
   cv.text(tr('Redline design'),1100,124,20,'#8d97a4',{literal:true});
   D.MODE_GROUPS.forEach((g,i)=>{const y=144+i*74,e=all[g];
    cv.text(tr(MODE_LABELS[g]),100,y+42,24,'#f3f5f7',{font:'bold',literal:true});
-   const outs=(g==='other'?['comfort']:[]).concat(['redline','stock','bc']);
-   outs.forEach((o,j)=>this.button(cv,local,tr(OUT_LABELS[o]),g==='other'?280+j*196:476+j*196,y,184,60,()=>this.modeSave(d,a=>{a[g].out=o;}),e.out===o,'mode-'+g+'-'+o));
+   const outs=(g==='other'?['comfort']:[]).concat(['redline','stock','fav','bc']),favs=[1,2,3,4,5].filter(n=>this.favorite(n));
+   outs.forEach((o,j)=>{const f=o==='fav',n=MF.numberOf(e.out);this.button(cv,local,f?tr('Favorite')+(n||favs[0]?' '+(n||favs[0]):''):tr(OUT_LABELS[o]),(g==='other'?250:418)+j*168,y,160,60,()=>f?this.modeFavNext(d,g):this.modeSave(d,a=>{a[g].out=o;}),f?n>0:e.out===o,'mode-'+g+'-'+o);});
    if(e.out==='redline'){
     // (1.4.6, the user) named for what they do: every mode's common screen, or a screen for this mode only
     this.button(cv,local,tr('All modes'),1090,y,206,60,()=>this.modeSave(d,a=>{a[g].screen=null;}),!e.screen,'mode-'+g+'-common');
     this.button(cv,local,tr(e.screen?'This mode · edit':'This mode only'),1308,y,208,60,()=>this.modeEdit(d,g),!!e.screen,'mode-'+g+'-own');
-   } else cv.text(tr(e.out==='bc'?'BC pages decide':e.out==='comfort'?'As Comfort':'-'),1100,y+40,18,'#7f8b9a',{literal:true});
+   } else if(MF.numberOf(e.out)){const s=this.modeFavText(MF.numberOf(e.out),d,g);let z=20;while(z>14&&cv.textWidth(s,z,{literal:true})>410)z--;cv.text(s,1100,y+38,z,'#b8c5d4',{literal:true});}
+   else cv.text(tr(e.out==='bc'?'BC pages decide':e.out==='comfort'?'As Comfort':'-'),1100,y+40,18,'#7f8b9a',{literal:true});
   });
   cv.text(tr('All modes: the screen of the Design and Position / size rows.'),100,462,16,'#91a1b6',{literal:true});
   cv.text(tr('This mode only: a screen for this mode alone, set up like a BC page. All modes deletes it.'),100,486,16,'#91a1b6',{literal:true});
+  const note=this.modeNote&&Date.now()-this.modeNote.at<5000;cv.text(tr(note?this.modeNote.text:'Favorite: each press is the next one saved. In that mode it shows; your settings stay as they are.'),100,510,16,note?'#ff4a3a':'#ffad45',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  button(cv,targets,label,x,y,w,h,act,on,id,max){
@@ -680,7 +695,7 @@ class SettingsPage{
  // (1.5.103) what the HUD does now and why, from the background app's state (cluster-render's loss guard with its reason,
  // the renderer not connected, shown, or the reason it is not); nothing is changed
  hudStatus(){
-  const s=this.liveState,o=s&&s.outputs&&s.outputs.hud,h=tr('HUD now')+': ';if(!o)return h+tr('waiting for the background app');
+  const s=this.liveState,o=s&&s.outputs&&s.outputs.hud,h=tr('HUD now')+': '+favNow(s,'hud');if(!o)return h+tr('waiting for the background app');
   if(o.reason==='renderer_quarantined')return h+tr('Renderer quarantined this app until the next ignition')+(o.quarantine?' · '+tr('reason')+': '+o.quarantine:'');
   if(o.reason==='renderer_unavailable')return h+tr('Waiting for cluster renderer')+' (cluster-render)';
   if(o.requested)return h+(o.targetState==='shown'?tr('Redline shown'):tr('Waiting for HUD area'));
@@ -692,7 +707,7 @@ class SettingsPage{
   const R={acc_yield:'giving way to ACC (this app)',cluster_yield:'giving way to navigation (this app)',stock:'stock display in this drive mode (setting)',bc_yield:'stock display for this BC page (setting)',door_yield:'giving way to the door warning',greeting:'greeting'};
   let now;
   if(o.requested)now=o.targetState==='shown'?(a&&a.asked&&a.helper==='connected'&&a.on?'Redline shown (not seen if the car turned to its Assist view)':'Redline shown'):o.targetHolder==='foreign'?'another app holds the display (e.g. Waze on cluster)':o.targetHolder==='stock'||o.targetState==='parked'?"the car's stock display took the place (car)":'waiting for the display';
-  return tr('Cluster now')+': '+acc+' · '+(now?tr(now):R[o.reason]?tr(R[o.reason]):tr('not shown')+' ('+o.reason+')');
+  return tr('Cluster now')+': '+favNow(s,'cluster')+acc+' · '+(now?tr(now):R[o.reason]?tr(R[o.reason]):tr('not shown')+' ('+o.reason+')');
  }
  yieldStatus(cfg){
   if(cfg.clusterYieldGuidance==='off')return '';const y=this.liveState&&this.liveState.clusterYield;if(!y)return tr('Yield')+': '+tr('waiting for the background app');
@@ -1812,7 +1827,8 @@ class SettingsPage{
   ['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')Object.assign(out,v);});return out;}
  // the settings a favourite changes; a display in BC mode: its screen also goes where BC mode keeps the display's own one
  // (it comes back as BC mode ends; the page shows meanwhile, as before)
- favChanges(fav){return this.changesTo(this.favValues(fav));}
+ // (1.6.80) the drive modes set to a favourite now stay so
+ favChanges(fav){const v=this.favValues(fav),cfg=this.config();['hud','cluster'].forEach(d=>{const o={};['sport','all'].forEach(m=>{const k=m+(d==='hud'?'Hud':'Cluster')+'Output';o[k]=v[k];});if(MF.used({hudModeSetup:cfg[d+'ModeSetup']}))v[d+'ModeSetup']=MF.keepFavs(v[d+'ModeSetup'],d,Object.assign({},cfg,o));});return this.changesTo(v);}
  changesTo(target){const changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
   let all={};try{all=JSON.parse(this.settings.get('bcCommon')||'{}')||{};}catch(e){all={};}let moved=false;
   ['hud','cluster'].forEach(d=>{const v=all[d];if(!v||typeof v!=='object')return;Object.keys(v).forEach(k=>{if(target[k]!==undefined&&v[k]!==target[k]){v[k]=target[k];moved=true;}});});
@@ -1834,6 +1850,8 @@ class SettingsPage{
   this.favArmed=null;const schema=this.settings.schema,values={},kept=this.bcKept();
   // (1.5.9) a display in BC mode shows its page's screen: the favourite keeps its own (common) screen, kept by BC mode
   favKeys(schema).forEach(k=>{const v=k in kept?kept[k]:this.settings.get(k);if(v!==undefined&&v!==defaultOf(schema,k))values[k]=v;});
+  // (1.6.80) which favourite a drive mode uses is not part of a favourite
+  const cfg=this.config();['hud','cluster'].forEach(d=>{const k=d+'ModeSetup';if(values[k])values[k]=MF.withoutFavs(values[k],d,cfg,q=>this.settings.get(q),schema);});
   this.settings.set('favorite'+n,JSON.stringify({version:1,savedAt:now,values}));this.favSay(n,tr('Registered'));return true;
  }
  // Load sets every key of the favourite (defaults for those it does not list) in one write, only the keys

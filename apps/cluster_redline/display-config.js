@@ -275,7 +275,7 @@ function navAllowed(cfg,mode){return cfg.hudNavigationEnabled&&cfg.navDisplayMod
 //   comfort: Comfort, Comfort+, Comfort Individual, PHEV Hybrid (Comfort / Standard); also the mode not known yet
 //   eco: Eco Pro, Eco Pro+, Eco Pro Individual, PHEV Hybrid Eco
 //   other: Adaptive, PHEV Electric, Battery control, off-road, traction, ease ...; 'comfort' (the default): as Comfort
-const MODE_GROUPS=['sport','comfort','eco','other'],MODE_OUTS=['redline','stock','bc'];
+const MODE_GROUPS=['sport','comfort','eco','other'],MODE_OUTS=['redline','stock','bc','fav1','fav2','fav3','fav4','fav5'];   // (1.6.80) fav1-5: a favourite (mode-fav.js)
 function groupOf(mode){const m=String(mode||'');if(!m)return 'comfort';if(sportMode(m)||m==='BOOST')return 'sport';
  if(/^ECO_PRO/.test(m)||m==='PHEV_HYBRID_ECO')return 'eco';if(/^COMFORT/.test(m)||m==='PHEV_HYBRID_COMFORT'||m==='PHEV_HYBRID_STANDARD')return 'comfort';return 'other';}
 // (1.5.22, the user) the lane lines only in the drive modes chosen: Sport (Sport, Sport Plus, Sport Individual, the PHEV
@@ -319,7 +319,7 @@ function rpmOutput(cfg,name,mode){return modeEntry(cfg,dispOf(name),mode).out===
 // rows had it while the setup is not saved (Sport by its own row: 'sport'); a saved setup decides every mode itself
 function allOutput(cfg,name,mode){if(!rpmOutput(cfg,name,mode))return false;if(!sportMode(mode))return true;const d=dispOf(name);
  let saved=null;try{saved=JSON.parse(cfg[d+'ModeSetup']||'null');}catch(e){}if(saved&&saved.sport&&saved.sport.out)return true;return cfg['all'+capOf(d)+'Output']==='redline';}
-function rpmOutputPossible(cfg,name){const all=modeSetup(cfg,dispOf(name));return MODE_GROUPS.some(g=>all[g].out==='redline'||all[g].out==='bc');}
+function rpmOutputPossible(cfg,name){const all=modeSetup(cfg,dispOf(name));return MODE_GROUPS.some(g=>all[g].out!=='stock'&&all[g].out!=='comfort');}
 // BC mode (1.3.42 the cluster, 1.3.48 the HUD; 'Cluster' when not given)
 function bcModeNow(cfg,mode,name){return modeEntry(cfg,dispOf(name||'Cluster'),mode).out==='bc';}
 /** A group's screen as settings values for that display (design, aux, alert style, positions / sizes), or null. */
