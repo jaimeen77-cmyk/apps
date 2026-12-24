@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.80 (a favourite for each drive mode)
+
+- The user, from a mock-up: Drive-mode display has **Favorite** between the stock display and BC mode, on the HUD and the cluster; a press goes round the saved slots (empty ones skipped). In that mode the background app draws the display as the favourite has it (`mode-fav.js`): layout, readouts, places, sizes, HUD features and navigation look, and the favourite's own choice for that mode (the Redline app with its screen, or stock; BC mode there counts as its common screen). Nothing is written to the settings.
+- The settings of the car and the phone stay as set: headway correction and unit, tyre limit and unit, stock ACC area, messages. While a part is being placed, what is set shows, not the favourite. A slot that is empty shows the stock display.
+- A favourite no longer holds which favourite a mode uses, and loading one leaves the modes set to a favourite so.
+- "HUD now" / "Cluster now" name the favourite in use.
+- Not tried in a car yet.
+- Tests: `mode-fav` (new).
+
 ## HUD Redline 1.6.79 (suggested arrangement; larger parts on the small HUD)
 
 - The user: "the Z4 shrinks to 48 %, so some things get too small; can the size go to 400, only for the Z4?" On the smaller HUD (`hud:480x240`) the HUD's parts go up to 400 % (`display-config.js` `sizeMax`); 200 % on every other HUD and on the cluster, as before. A setup from a Z4 loaded in another car keeps its values and shows at 200 %.

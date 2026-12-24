@@ -104,7 +104,9 @@ function start(ctx) {
     // layouts' faces worked out again only when the settings or the drive mode changed
     let settingsDirty = true, settingsReadAt = -Infinity, settingsHeard = false, derived = null, collectionKey = null, kmlHold = null;
     try { if (ctx.settings && typeof ctx.settings.onChange === 'function') { ctx.settings.onChange(() => { settingsDirty = true; }); settingsHeard = true; } } catch (e) {}
-    let smallSeen = false, config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
+    // (1.6.80) a drive mode set to a favourite: the settings for the mode now (mode-fav.js)
+    const modeFav = new (require('./mode-fav').ModeFav)({ get: (k) => ctx.settings.get(k), schema: () => ctx.settings.schema || require('./kit/app-spec.json').settings, settings });
+    let smallSeen = false, baseConfig = null, config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;
     let rendererInfo = renderer.inspect(undefined, fs), lastRendererCheck = -Infinity, connectionStarted = false, gearSub, fesSub, programSub;
     const hudGuidance=new HudGuidance(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout));
@@ -410,7 +412,8 @@ function start(ctx) {
             if (!settingsHeard || settingsDirty || at - settingsReadAt >= 2000) { settingsDirty = false; settingsReadAt = at;
                 const raw = {};let same = !!lastRaw;
                 for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; } if (smallSeen !== !!client.smallHud) { smallSeen = !!client.smallHud; same = false; }   // (1.6.79) its own largest size
-                if (!same) { config = settings(raw); lastRaw = raw; } BADGE_BOX.set(config.hudBadgeBox); }
+                if (!same) { baseConfig = settings(raw); lastRaw = raw; } }
+            if (baseConfig) { const c = modeFav.use(lastRaw, baseConfig, controller.policy.mode); if (c !== config) { config = c; BADGE_BOX.set(config.hudBadgeBox); } }
             // (1.6.29) Evening mode: the car's position when the helper already gives it (nothing asked for it), worked out once a minute
             { const hp = shareHelper.last && shareHelper.last.position, pm = hp && hp.map; if (pm && pm.valid !== false) EVENING.position(pm.lat, pm.lon); EVENING.update(Date.now(), config.appEnabled ? config.eveningMode : 'off'); }
             const before=collection,modeNow=controller.policy.mode;
@@ -995,7 +998,7 @@ function start(ctx) {
                     collection:{fields:Array.from(collection.fields),metrics:Array.from(collection.aux),subscriptions:collectors.status()},
                     navigationInputs: {fields:navigationFields.filter(field=>collection.fields.has(guidance.INTERFACE+'.'+field)),available:navigationAvailable,pending:guidancePending,reads:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationReadState[field];return out;},{}),
                         agesMs:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationSeenAt[field]===undefined?null:Math.max(0,at-navigationSeenAt[field]);return out;},{})}, nativeStatus: nativeStatus,
-                    renderer: rendererInfo, rendererBackend: client.backend || null, rendererTargets: client.targets || '', smallHud: !!client.smallHud, requestedSettings: lastRaw,
+                    renderer: rendererInfo, rendererBackend: client.backend || null, rendererTargets: client.targets || '', smallHud: !!client.smallHud, modeFav: modeFav.now, requestedSettings: lastRaw,
                     profile: config.engineProfile, config: config,
                     errors: errors.slice(-8), source: live ? 'live-someip' : 'offline-disabled',
                     gearSignals: gearbox.samples, transitions: controller.transitions,
