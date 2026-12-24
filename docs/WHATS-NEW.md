@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.69: speed cameras in town from 500 m
+
+A speed camera of less than 70 km/h shows from 500 m, not 300 m, with the car's navigation guiding and from the public list alike. Over the limit it is red from 500 m on. Those of 70 km/h and more are as before.
+
 ## 1.6.68: the lane cards show their pictures
 
 - Fixed: the Basic, Basic+ and 8-bit cards of the lane lines settings were empty in the car. So was the preview of the badge border setting.

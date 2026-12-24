@@ -15,6 +15,7 @@
 // (1.6.52, the user: from 1 km) At 80 km/h and more, cameras of 70 km/h and more show from 1 km: those are on such roads
 // themselves, not on a side street. Further than 500 m the side allowed grows with the distance (the road bends a little),
 // and a nearer camera always takes the place of the one followed.
+// (1.6.69, the user: 500 m in town) All others show from 500 m at any speed; until 1.6.68 from 300 m below 80 km/h.
 // Between fixes the distance is carried on with the car's speed. Nothing is written anywhere; positions are not kept.
 // Section cameras: passing a section's start camera starts the section (its length from the list); the average speed is
 // the distance driven over the time since, until the length (plus 300 m) is driven or its end camera is passed.
@@ -24,8 +25,8 @@ const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 
 // (1.6.53) 37 of the list's 490 section starts had their length written in metres, not km: 655 km, so the section stayed on
 // the HUD until some section's end camera. None is longer than 30 km (한국도로공사, 2026-08: at most 28): taken as unknown.
 const SECTION_MAX_M = 30000;
-const NEAR_M = 300, NEAR_FAST_M = 500, FAST_KMH = 80, CELL = 0.01;
-const FAR_M = 1000, FAR_LIMIT = 70, side = (m) => SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.1, letGoSide = (m) => LET_GO_SIDE_M + Math.max(0, m - NEAR_FAST_M) * 0.2;
+const NEAR_M = 500, KEEP_M = 300, FAST_KMH = 80, CELL = 0.01;
+const FAR_M = 1000, FAR_LIMIT = 70, side = (m) => SIDE_M + Math.max(0, m - NEAR_M) * 0.1, letGoSide = (m) => LET_GO_SIDE_M + Math.max(0, m - NEAR_M) * 0.2;
 const AWAY = 120, OFF_M = 700;
 const F = { CHILD: 1, ELDER: 2, START: 4, END: 8, SIGNAL: 16 };
 let table = null;
@@ -76,22 +77,22 @@ class SpeedCams {
         if (!this.fix || now - this.fix.t > FIX_STALE_MS || this.heading === null) { this.cam = null; return this.view(speed); }
         // the car's place now: the last fix carried on along the heading with the speed
         const ahead = v !== null ? v * Math.max(0, now - this.fix.t) / 1000 : 0, h = this.heading * rad, ux = Math.sin(h), uy = Math.cos(h);
-        const t = this.table(), lat0 = this.fix.lat, lon0 = this.fix.lon, fast = (speed || 0) >= FAST_KMH, range = fast ? NEAR_FAST_M : NEAR_M, reach = (i) => fast && t.limit[i] >= FAR_LIMIT ? FAR_M : range;
+        const t = this.table(), lat0 = this.fix.lat, lon0 = this.fix.lon, fast = (speed || 0) >= FAST_KMH, reach = (i) => fast && t.limit[i] >= FAR_LIMIT ? FAR_M : NEAR_M;
         const along = (i) => { const [x, y] = local(lat0, lon0, t.lat[i], t.lon[i]); return [x * ux + y * uy - ahead, Math.abs(x * uy - y * ux)]; };
         const h0 = this.heading;
         // the camera followed: kept until passed, off to the side, or gone
         if (this.cam) {
             const [a, s] = along(this.cam.i);
-            if (hidden(t, this.cam.i, h0, Infinity, false) || a < -PASSED_M || s > letGoSide(a) || a > Math.max(this.cam.from, range) + 100) {
+            if (hidden(t, this.cam.i, h0, Infinity, false) || a < -PASSED_M || s > letGoSide(a) || a > this.cam.from + 100) {
                 if (a < -PASSED_M && s <= LET_GO_SIDE_M) this.passed(this.cam.i);
                 this.cam = null;
             } else { this.cam.m = Math.max(0, a); this.cam.seen = now; }
         }
-        if (!this.cam || this.cam.m > NEAR_M) {
+        if (!this.cam || this.cam.m > KEEP_M) {
             const ci = Math.floor(lat0 / CELL), cj = Math.floor(lon0 / CELL); let best = null;
             for (let di = -1; di <= 1; di++) for (let dj = -2; dj <= 2; dj++) {
                 const c = t.cells.get((ci + di) + '|' + (cj + dj)); if (!c) continue;
-                for (const i of c) { const [a, s] = along(i); if (a > 0 && a <= reach(i) && s <= side(a) && (!best || a < best.m) && !hidden(t, i, h0, speed, this.quiet)) best = { i, m: a, seen: now, from: reach(i) > NEAR_FAST_M ? FAR_M : NEAR_FAST_M }; }
+                for (const i of c) { const [a, s] = along(i); if (a > 0 && a <= reach(i) && s <= side(a) && (!best || a < best.m) && !hidden(t, i, h0, speed, this.quiet)) best = { i, m: a, seen: now, from: reach(i) }; }
             }
             if (!this.cam || best && best.i !== this.cam.i && best.m < this.cam.m - 1) this.cam = best;
         }
@@ -132,4 +133,4 @@ class SpeedCams {
     }
     status() { const t = this.t; return { cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), quiet: this.quiet, following: !!this.cam, section: !!this.section }; }
 }
-module.exports = { hidden, SpeedCams, load, local, F, NEAR_M, NEAR_FAST_M, FAR_M, SIDE_M };
+module.exports = { hidden, SpeedCams, load, local, F, NEAR_M, FAR_M, SIDE_M };

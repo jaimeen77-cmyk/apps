@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.69 (speed cameras in town from 500 m)
+
+- The user: in town from 500 m. A camera of less than 70 km/h shows from 500 m while the car's navigation guides (`vehicle-alerts.js`; from the car's own warning step in 1.6.68, about 300 m) and from the public list at any speed (`speed-cams.js`; 300 m below 80 km/h before). Those of 70 km/h and more are unchanged: 1 km, from the list at 80 km/h and more.
+- The red does not depend on the car's speeding verdict, which comes from about 300 m only: it compares the speed now with the limit, and in the user's log the car gives each camera's limit from the start.
+- Not tried in a car yet.
+- Tests: `car-alerts`, `speed-cams`.
+
 ## HUD Redline 1.6.68 (the lane pictures in the car), lead helper 0.15.2
 
 - The user's photo: the four picture cards of the lane lines (1.6.63) were empty in the car. The car's canvas has no `drawImage`, only the PC preview's has, so the pictures never showed there. They are drawn as rectangles kept in a layer now (`settings-ui.js` picture). The HUD itself was not affected.

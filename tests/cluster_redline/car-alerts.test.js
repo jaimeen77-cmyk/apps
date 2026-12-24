@@ -28,11 +28,11 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
  {const {cameraOf}=require('../../apps/cluster_redline/vehicle-alerts'),sec={section:true,inside:true,limit:80,avg:78,remain:2100},cam={m:200,limit:80},ins={section:true,inside:true,m:0,limit:80};
   assert.strictEqual(cameraOf(ins,sec),sec);assert.strictEqual(cameraOf(cam,sec),sec);const low={m:200,limit:50};assert.strictEqual(cameraOf(low,sec),low);
   assert.strictEqual(cameraOf(cam,{m:210,limit:80}),cam);assert.strictEqual(cameraOf(null,sec),sec);assert.strictEqual(cameraOf(ins,null),ins);assert.strictEqual(cameraOf(null,null),null);}
- // (1.6.68, the user's log) a camera shows from the car's own warning step (GS31), not while it only lists it; 70 km/h and more, or no step, from 1 km
- {const cam=(m,step,limit)=>decode(ok([{speedCamera:{formattedDistance:dist(m),guidingStep:step,speedLimitAssistInfo:{value:{reason:{speedLimitInfo:{speedLimit:limit||40,speedUnit:'KM_P_H',speedingInfo:'UNKNOWN'}}}}}}])).camera;
-  ['GS0','GS1','GS2'].forEach(s=>assert.strictEqual(cam(467,s),null,s));assert.strictEqual(cam(289,'GS31').m,289);assert.strictEqual(cam(25,'GS32').m,25);assert.strictEqual(cam(600,'GS31').m,600,'the car decides');
-  assert.strictEqual(cam(900,'GS1',80).m,900);assert.strictEqual(cam(900,'GS1',70).m,900);assert.strictEqual(cam(900,undefined).m,900);
-  // the nearer one that warns, not one further that is only listed
+ // (1.6.69, the user) from 500 m below 70 km/h, whatever the car's own step says; 70 km/h and more from 1 km; without a limit from the car's warning step, or 1 km
+ {const cam=(m,step,limit)=>decode(ok([{speedCamera:{formattedDistance:dist(m),guidingStep:step,speedLimitAssistInfo:{value:{reason:{speedLimitInfo:{speedLimit:limit===undefined?40:limit,speedUnit:'KM_P_H',speedingInfo:'UNKNOWN'}}}}}}])).camera;
+  ['GS0','GS1','GS2','GS31',undefined].forEach(s=>{assert.strictEqual(cam(501,s),null,s);assert.strictEqual(cam(500,s).m,500,s);assert.strictEqual(cam(467,s).limit,40,s+': the limit before the car warns, for the red');});assert.strictEqual(cam(501,'GS31',60),null);assert.strictEqual(cam(467,'GS2',0),null,'no limit: the car decides');assert.strictEqual(cam(900,'GS31',0).m,900);assert.strictEqual(cam(900,undefined,0).m,900);assert.strictEqual(cam(289,'GS31').m,289);assert.strictEqual(cam(25,'GS32').m,25);
+  assert.strictEqual(cam(900,'GS1',80).m,900);assert.strictEqual(cam(900,'GS1',70).m,900);assert.strictEqual(cam(1001,'GS1',80),null);
+  // the nearer one
   const two=decode(ok([{speedCamera:{formattedDistance:dist(200),guidingStep:'GS31'}},{speedCamera:{formattedDistance:dist(370),guidingStep:'GS0'}}]));assert.strictEqual(two.camera.m,200);assert.strictEqual(two.kinds.speedCamera,2);
   // '7.4' KM comes with 7429 (metres)
   const far=(d,raw)=>decode(ok([{speedCamera:{formattedDistance:{distance:d,unit:'KM',rawDistance:raw}}}])).camera;assert.strictEqual(far('7.4',7429),null);assert.strictEqual(far('1.0',980).m,980);}
