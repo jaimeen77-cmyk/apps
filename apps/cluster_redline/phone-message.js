@@ -8,8 +8,10 @@ const LINE_MS = 8000, TURN_MS = 6000, MAX = 9, SIZE = 42, STEP = 52, ROWS = 3, P
 const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1], CALL = D.MSG_PARTS[2], CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
 // (1.6.74, the user: "hold it and choose") the roller held on an open message opens the ready replies, turned chooses, pressed sends
 // after WAIT_MS, pressed again takes it back. Only for a message the phone says can be answered.
-const HOLD_MS = 600, PICK_MS = 10000, WAIT_MS = 3000, SENDING_MS = 12000, DONE_MS = 2500, FIRST = 1;
-const REPLIES = ['Yes, okay', 'I\'m driving', 'There in 10 minutes', 'I\'ll call you'], NO_REPLY = 'No reply', choices = () => REPLIES.concat(NO_REPLY).map((s) => require('./strings').tr(s));
+const HOLD_MS = 600, PICK_MS = 10000, WAIT_MS = 3000, SENDING_MS = 12000, DONE_MS = 2500;
+// (1.6.77, the user) these three, in this order, unless the phone app sends its own (written there, with each message)
+const REPLIES = ['I\'ll call you', 'I\'m driving', 'There in 10 minutes'], MOST_REPLIES = 8;
+const wordsOf = (own) => { const l = Array.isArray(own) ? own.filter((s) => typeof s === 'string' && s.trim()).slice(0, MOST_REPLIES) : []; return l.length ? l : REPLIES.map((s) => require('./strings').tr(s)); };
 const COL = { tel: [60, 214, 110, 255], kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
 /** What the fonts can draw: emoji and other symbols outside them taken out; what was only those said in words. */
 function plain(s, emoji) {
@@ -30,7 +32,7 @@ const withEmoji = (v, emoji, photo) => Object.assign(v, emoji ? { emoji } : {}, 
 
 class MessageBox {
     // send(command): to the helper, false when it cannot be reached
-    constructor(send) { this.send = send || (() => false); this.down = null; this.pick = FIRST; this.sent = null; this.count = 0; this.result = null; this.told = []; this.unread = []; this.now = null; this.mode = null; this.until = 0; this.span = 1; this.rows = []; this.top = 0; this.at = null; this.blocked = false; }
+    constructor(send) { this.send = send || (() => false); this.down = null; this.pick = 0; this.own = null; this.words = []; this.sent = null; this.count = 0; this.result = null; this.told = []; this.unread = []; this.now = null; this.mode = null; this.until = 0; this.span = 1; this.rows = []; this.top = 0; this.at = null; this.blocked = false; }
     add(m, now) {
         if (!m || !(m.who || m.text)) return;
         // the same message again, now with its picture (the phone gets it a little later): put to it, or too late
@@ -40,7 +42,8 @@ class MessageBox {
             old.photo = photo; if (old === this.now) this.rows = rowsOf(old.text, old.emoji, photo); if (old === this.now && this.mode === 'open') { this.top = 0; this.span = readMs(old.text, photo); this.until = now + this.span; } return;
         }
         if (m.same) { this.told.push(m.same); if (this.told.length > 20) this.told.shift(); }
-        this.unread.unshift({ app: m.app === 'kakao' ? 'kakao' : 'sms', who: plain(m.who, emoji).replace(/\n/g, ' '), room: plain(m.room, emoji).replace(/\n/g, ' '), text: String(m.text || ''), emoji, photo, same: m.same, reply: m.reply === true && !!(m.same || m.test), test: m.test === true });
+        if (m.reply === true && !m.test) this.own = m.replies || null;   // the test message shows them too
+        this.unread.unshift({ app: m.app === 'kakao' ? 'kakao' : 'sms', who: plain(m.who, emoji).replace(/\n/g, ' '), room: plain(m.room, emoji).replace(/\n/g, ' '), text: String(m.text || ''), emoji, photo, same: m.same, reply: m.reply === true && !!(m.same || m.test), replies: m.replies, test: m.test === true });
         if (this.unread.length > MAX) this.unread.length = MAX;
         if (!this.mode || this.mode === 'line') { this.mode = 'line'; this.until = now + LINE_MS; }
     }
@@ -52,7 +55,7 @@ class MessageBox {
     press(now) {
         if (!this.mode || this.blocked) return;
         if (this.mode === 'open' && this.now.reply) { this.down = now; this.until = Math.max(this.until, now + HOLD_MS + 1000); return; }
-        if (this.mode === 'pick') { if (this.pick >= REPLIES.length) this.next(now); else this.go('wait', WAIT_MS, now); return; }
+        if (this.mode === 'pick') { if (this.pick >= this.words.length) this.next(now); else this.go('wait', WAIT_MS, now); return; }
         if (this.mode === 'wait') { this.go('pick', PICK_MS, now); return; }
         if (this.mode === 'sending') return;
         if (this.mode === 'done') { this.after(now); return; }
@@ -63,13 +66,15 @@ class MessageBox {
         if (this.down === null) return; this.down = null; if (this.mode !== 'open' || this.blocked) return;
         if (ms >= HOLD_MS) this.replies(now); else this.next(now);
     }
-    replies(now) { this.down = null; this.pick = FIRST; this.go('pick', PICK_MS, now); }
+    /** One of the choices as the HUD can draw it (what goes to the phone keeps its own signs); after the last, no reply. */
+    say(i, m) { return i < 0 || i > this.words.length ? '' : i === this.words.length ? require('./strings').tr('No reply') : plain(this.words[i], m.emoji).replace(/\n/g, ' '); }
+    replies(now) { this.down = null; this.pick = 0; this.words = wordsOf(this.now.test ? this.own : this.now.replies); this.go('pick', PICK_MS, now); }
     go(mode, ms, now) { this.mode = mode; this.span = ms; this.until = now + ms; }
     /** The wait is over: to the phone. The test message goes nowhere. */
     submit(now) {
         if (this.now.test) { this.done('test', now); return; }
         const rid = Date.now().toString(36) + '-' + (++this.count); this.sent = rid; this.go('sending', SENDING_MS, now);
-        if (!this.send({ t: 'reply', rid, same: this.now.same, text: choices()[this.pick] })) this.done('failed', now);
+        if (!this.send({ t: 'reply', rid, same: this.now.same, text: this.words[this.pick] })) this.done('failed', now);
     }
     /** What the phone (or the helper, when no phone asked for it) says of the reply. */
     replied(m, now) { if (this.mode === 'sending' && m.rid === this.sent) this.done(m.ok ? 'sent' : 'failed', now); }
@@ -78,7 +83,7 @@ class MessageBox {
     /** steps > 0: the text goes on (down), < 0: back. */
     turn(steps, now) {
         if (this.blocked) return;
-        if (this.mode === 'pick') { this.pick = Math.max(0, Math.min(REPLIES.length, this.pick + Math.round(steps))); this.go('pick', PICK_MS, now); return; }
+        if (this.mode === 'pick') { this.pick = Math.max(0, Math.min(this.words.length, this.pick + Math.round(steps))); this.go('pick', PICK_MS, now); return; }
         if (this.mode !== 'open') return;
         this.top = Math.max(0, Math.min(Math.max(0, this.rows.length - ROWS), this.top + Math.round(steps)));
         if (this.until - now < TURN_MS) { this.until = now + TURN_MS; this.span = Math.max(this.span, TURN_MS); }
@@ -95,8 +100,8 @@ class MessageBox {
         if (this.mode === 'line') { const m = this.unread[0]; return withEmoji({ kind: 'line', app: m.app, who: m.who || m.room, more: this.unread.length - 1 }, m.emoji); }
         const m = this.now, left = Math.ceil(Math.max(0, Math.min(1, (this.until - now) / this.span)) * BAR_STEPS) / BAR_STEPS;
         // a group's reply goes to all in it: its name too
-        if (this.mode !== 'open') { const v = { kind: this.mode, app: m.app, who: m.who && m.room && m.room !== m.who ? m.who + ' · ' + m.room : m.who || m.room, text: choices()[this.pick], left };
-            if (this.mode === 'pick') v.pick = this.pick; else if (this.mode === 'wait') v.sec = Math.max(1, Math.ceil((this.until - now) / 1000)); else if (this.mode === 'done') { v.result = this.result; v.left = 0; } else v.left = 0; return withEmoji(v, m.emoji); }
+        if (this.mode !== 'open') { const v = { kind: this.mode, app: m.app, who: m.who && m.room && m.room !== m.who ? m.who + ' · ' + m.room : m.who || m.room, text: this.say(this.pick, m), left };
+            if (this.mode === 'pick') Object.assign(v, { before: this.say(this.pick - 1, m), after: this.say(this.pick + 1, m) }); else if (this.mode === 'wait') v.sec = Math.max(1, Math.ceil((this.until - now) / 1000)); else if (this.mode === 'done') { v.result = this.result; v.left = 0; } else v.left = 0; return withEmoji(v, m.emoji); }
         return withEmoji({ kind: 'open', reply: m.reply || undefined, app: m.app, who: m.who || m.room, room: m.who && m.room !== m.who ? m.room : '', rows: this.rows.slice(this.top, this.top + ROWS), top: this.top, total: this.rows.length, more: this.unread.length,
             left }, m.emoji, m.photo);
     }
@@ -141,7 +146,7 @@ function handset(cv, cx, cy, r, c) {
 const RED = [255, 90, 80, 255];
 /** (1.6.74, the user's mock-up "2-B") choosing a reply, the wait before it goes, and what became of it. */
 function drawReply(cv, v, g, c, say, rule) {
-    const { fit } = require('./music-draw'), { tr } = require('./strings'), K = [0, 0, 0, 255], mid = (s, y, size, col, w) => { const t = fit(rule, s, size, w || g.w - 2 * PAD - 24, BOLD); say(t, (g.w - rule.textWidth(t, size, BOLD)) / 2, y, size, col, BOLD); };
+    const { fit } = require('./music-draw'), { tr } = require('./strings'), K = [0, 0, 0, 255], mid = (s, y, big, col, small) => { const w = g.w - 2 * PAD - 24; let size = big; while (small && size > small && rule.textWidth(s, size, BOLD) > w) size -= 2; y -= Math.round((big - size) * 0.36); const t = fit(rule, s, size, w, BOLD); say(t, (g.w - rule.textWidth(t, size, BOLD)) / 2, y, size, col, BOLD); };
     if (v.kind === 'done') {
         const ok = v.result === 'sent';
         if (!ok) { mid(tr({ test: 'Test: nothing was sent', failed: 'The reply was not sent', unknown: 'Not known if it was sent' }[v.result]), 150, 40, v.result === 'test' ? WHITE : RED); mid(v.result === 'test' ? v.text : tr('Check on the phone'), 206, 26, GREY); return; }
@@ -150,9 +155,9 @@ function drawReply(cv, v, g, c, say, rule) {
     const sub = tr(v.kind === 'pick' ? 'Choose a reply' : 'Reply'), who = fit(rule, v.who, 26, g.w - 2 * PAD - 60 - cv.textWidth(sub, 21, { literal: true }), BOLD);
     bubble(cv, PAD, 38, 26, c); say(who, PAD + 42, 60, 26, c, BOLD); cv.text(sub, PAD + 54 + rule.textWidth(who, 26, BOLD), 60, 21, GREY, { literal: true });
     if (v.kind === 'pick') {
-        const all = choices(); if (v.pick > 0) mid(all[v.pick - 1], 116, 30, GREY);
-        cv.roundRect(PAD, 134, g.w - 2 * PAD, 68, 14, c); mid(all[v.pick], 183, 46, K); if (v.pick + 1 < all.length) mid(all[v.pick + 1], 240, 30, GREY);
-    } else { mid(v.text, 140, 46, WHITE); mid(v.kind === 'wait' ? tr('Goes in {n} s · press to cancel').replace('{n}', v.sec) : tr('Sending'), 200, 28, GREY); }
+        if (v.before) mid(v.before, 116, 30, GREY, 22);
+        cv.roundRect(PAD, 134, g.w - 2 * PAD, 68, 14, c); mid(v.text, 183, 46, K, 24); if (v.after) mid(v.after, 240, 30, GREY, 22);
+    } else { mid(v.text, 140, 46, WHITE, 24); mid(v.kind === 'wait' ? tr('Goes in {n} s · press to cancel').replace('{n}', v.sec) : tr('Sending'), 200, 28, GREY); }
     if (v.kind !== 'sending') { cv.roundRect(PAD, 262, g.w - 2 * PAD, 4, 2, [60, 64, 72, 255]); if (v.left > 0) cv.roundRect(PAD, 262, Math.max(4, (g.w - 2 * PAD) * v.left), 4, 2, c); }
 }
 function draw(v) {
@@ -198,4 +203,4 @@ class MessageOverlay {
     }
     close() { [this.layer, this.back].forEach((o) => { if (o) this.client.drop(o.ref); }); this.layer = this.back = null; }   // its picture not kept between messages
 }
-module.exports = { MessageBox, CallState, CALL, CALL_KEEP_MS, MessageOverlay, isLarge, choices, HOLD_MS, PICK_MS, WAIT_MS, SENDING_MS, DONE_MS, SAMPLE, rectOf, coverOf, preview, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };
+module.exports = { MessageBox, CallState, CALL, CALL_KEEP_MS, MessageOverlay, isLarge, wordsOf, HOLD_MS, PICK_MS, WAIT_MS, SENDING_MS, DONE_MS, SAMPLE, rectOf, coverOf, preview, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };

@@ -473,6 +473,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 1.6.72(폰 앱 1.3, 도우미 0.15.5): 카카오 이모지는 알림에 "(슬픔)" 같은 이름으로만 와서 비슷한 이모지로 바꿉니다(`Kakao.java`, 공식 목록이 없어 모르는 이름은 글로 둡니다). 사진과 이모티콘 그림은 1.6.71에서 HUD에 나옵니다(사용자 확인). 안 나오는 그림이 있으면 최근 기록의 "pictures in it:" 줄에서 알림 어디에 그림이 있는지 봅니다.
 - 1.6.73(폰 앱 1.4, 도우미 0.15.6): 인사 아래 오늘 일정(사용자가 시안 A 선택). 폰 `Plan.java`가 8일치를 보내고 앱 `phone-plan.js`가 데이터 폴더의 `phone-plan.json`에 저장합니다. 차에서 확인할 것: 무선 안드로이드 오토로 연결될 때 폰 앱이 Wi-Fi 연결을 알아채는지(폰 앱 화면의 "일정: …에 차로 보냄" 시각), 안 되면 다른 알림이 올 때 보냅니다(5분 간격). `tests/cluster_redline/phone-plan.json`은 `OUT=파일`로 `PlanTest`를 돌려 만듭니다.
 - 1.6.74(폰 앱 1.5, 도우미 0.15.7): 롤러를 길게 눌러 답장(사용자: "길게 누르고 고르기", 문자도). 폰 `Reply.java`가 알림의 답장 액션으로 보내고, 폰이 메시지 뒤 3분 동안 `/msg/wait`로 차에 답장이 있는지 묻습니다. 차에서 확인할 것: 카톡·문자 알림에 답장 액션이 있는지(폰 앱 최근 기록의 "can be answered" / "no reply action"), 길게 누른 시간이 맞는지(`message.log`의 "let go after … ms"), 길게 누를 때 순정 기능이 반응하는지. 차 화면의 시험 메시지로 보내지 않고 연습할 수 있습니다.
+- 1.6.77(폰 앱 1.6, 도우미 0.15.8): 답장 문구를 폰 앱에서 고칩니다(`Phrases.java`). 기본은 사용자가 정한 전화할게요 / 운전 중이에요 / 10분 뒤 도착해요. 바꾼 문구만 메시지와 함께 `replies`로 옵니다.
 - Robolectric의 android-all 파일은 `maven-central.storage-download.googleapis.com`에서 받을 수 있습니다(repo1은 429가 날 수 있음).
 - 폰 앱 시험: `native/hud-message/test`(Robolectric 4.14.1, android-all 15). `Car.java`만 시험용으로 바꿔 함께 컴파일합니다.
 

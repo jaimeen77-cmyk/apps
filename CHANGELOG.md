@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.77 (your own ready replies), lead helper 0.15.8, phone app 1.6
+
+- The user: the ready replies are "I'll call you", "I'm driving" and "There in 10 minutes", in this order, and can be edited in the app. "Yes, okay" is gone, "No reply" stays the last. The first is chosen when the list opens (before: the second).
+- The phone app has them under 4. (`Phrases.java`): written, added (at most 8, 40 letters each), deleted, moved up, or put back. They go to the car with each message that can be answered; unchanged, the car shows its own three. The car's Test message shows the last ones received.
+- A long one is drawn smaller on the HUD; its emoji show, and it is sent as written.
+- Tests: `phone-reply`, `native/hud-message/test` (`PhrasesTest`).
+
 ## HUD Redline 1.6.76 (the smaller HUD, G29 Z4)
 
 - A G29 Z4's owner: nothing on the HUD, `target_unavailable`; in the preview only "ACC", small and cut off, in the bottom right corner; the original Redline app works there. cluster-render (0.8.21+) finds the smaller HUD by itself and then says `hud:480x240`, not `hud:800x480`. The app took only 800x480, so the RPM screen was refused, and the other parts, placed on 800x480, were cut off at 480x240 (the Stock ACC area lies just across that corner).

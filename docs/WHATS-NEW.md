@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.77: your own ready replies
+
+The ready replies are now "I'll call you", "I'm driving" and "There in 10 minutes", and you can write your own in the phone app. Scan the QR code of the message alerts again and install **HUD message app 1.6** over the old one. Needs lead helper 0.15.8.
+
 ## 1.6.76: the smaller HUD (G29 Z4 ...)
 
 On cars with the smaller HUD nothing showed (`target_unavailable`). Everything is now drawn at 0.48 of the size to fit it. Other cars' displays are unchanged. Needs `cluster-render` 0.8.21 or later.
