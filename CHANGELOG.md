@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.67 (the lane picture bends in turns)
+
+- The user: in Basic+ the road does not seem to bend where the car turns (slowly, in a car park). Simulated with 1.6.66's code: it stayed straight by its own rules in a car park and at every junction (under 30 km/h, the wheel past 90 degrees), with the turn signal on, and until the wheel's "straight" was learned, which needed 20 s above 40 km/h after each start. A 500 m bend moved the road by 8 px only, hardly visible. 8-bit had the same.
+- Now (`lane-bend.js`) it bends at any speed, standing too, at any wheel angle and at once after starting (with 10 degrees of play until "straight" is known, learned from 25 km/h on). With the turn signal on it bends from 20 degrees of wheel, so a turn shows and a lane change hardly does. Gentle bends show about twice as much, and it follows sooner.
+- Not tried in a car yet.
+- Tests: `lane-bend`.
+
 ## HUD Redline 1.6.66 (phone message check), lead helper 0.15.1
 
 - The user does not want to install an app on the phone for messages on the HUD. A value check first: does the head unit itself give anything of the phone's texts, app notifications or calls? QR log collection -> **Phone message check** (`phoneCheck`, off by default) records **phone-check.log** (`phone-check.js`). Nothing new shows on the HUD.
