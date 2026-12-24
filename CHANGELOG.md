@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.78 (tabs and updates in the phone app), lead helper 0.15.9, phone app 1.7
+
+- The user, from a mock-up: the phone app has three tabs, messages (what shows on the HUD, the replies, a test), the calendar, and the connection (the car, notification access, updates, the notes for finding a fault). Opened, it shows the messages; what is not set up yet is said there.
+- The user: "can the phone app not update by itself?" From 1.7 on it looks for a newer version on this repository's main branch (`native/hud-message/latest.json`, written by `build.sh`), every 6 hours, and installs it (`Update.java`). Allowed once to install apps, on Android 12 or later, it does so without asking while the phone is not in the car's network; else a button. Not tried on a phone yet. Samsung's Auto Blocker refuses such updates while on (its support page).
+- The car's menu Phone messages is now called Messages · calls, in its old place.
+- The user: "let them be moved in the HUD features". Basic, HUD position / size, HUD features also has the message, its sender line and the caller. The parts there are in three rows of nine, larger than in two, and the navigation's Text is called Navigation text there.
+- Tests: `phone-message`, `position-menu`, `phone-update`, `native/hud-message/test` (`ScreenTest`).
+
 ## HUD Redline 1.6.77 (your own ready replies), lead helper 0.15.8, phone app 1.6
 
 - The user: the ready replies are "I'll call you", "I'm driving" and "There in 10 minutes", in this order, and can be edited in the app. "Yes, okay" is gone, "No reply" stays the last. The first is chosen when the list opens (before: the second).

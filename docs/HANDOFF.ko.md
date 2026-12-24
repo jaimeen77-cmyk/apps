@@ -462,7 +462,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 3이라도 87 %는 `A→B`가 적혀 있어 글을 우선합니다. "안양방향"·"밀양방향"은 양방향이 아닙니다.
 - '조용히'에서는 방향 모름과 같아 과속일 때만 뜹니다.
 
-## 메시지 알림 (1.6.65, 도우미 0.15.0)
+## 메시지·전화 (옛 이름 메시지 알림, 1.6.65, 도우미 0.15.0)
 
 - 앱 `phone-message.js`, 도우미 `messages.js`, 안드로이드 앱 `native/hud-message`(빌드 `build.sh`, 결과 `native/redline-lead/hud-message.apk`).
 - 안드로이드 앱의 서명 키는 저장소에 없습니다(공개 저장소). 프로젝트 파일 `messages/signing/`에 있고, 같은 키로 서명해야 설치된 앱이 업데이트됩니다.
@@ -474,6 +474,8 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 1.6.73(폰 앱 1.4, 도우미 0.15.6): 인사 아래 오늘 일정(사용자가 시안 A 선택). 폰 `Plan.java`가 8일치를 보내고 앱 `phone-plan.js`가 데이터 폴더의 `phone-plan.json`에 저장합니다. 차에서 확인할 것: 무선 안드로이드 오토로 연결될 때 폰 앱이 Wi-Fi 연결을 알아채는지(폰 앱 화면의 "일정: …에 차로 보냄" 시각), 안 되면 다른 알림이 올 때 보냅니다(5분 간격). `tests/cluster_redline/phone-plan.json`은 `OUT=파일`로 `PlanTest`를 돌려 만듭니다.
 - 1.6.74(폰 앱 1.5, 도우미 0.15.7): 롤러를 길게 눌러 답장(사용자: "길게 누르고 고르기", 문자도). 폰 `Reply.java`가 알림의 답장 액션으로 보내고, 폰이 메시지 뒤 3분 동안 `/msg/wait`로 차에 답장이 있는지 묻습니다. 차에서 확인할 것: 카톡·문자 알림에 답장 액션이 있는지(폰 앱 최근 기록의 "can be answered" / "no reply action"), 길게 누른 시간이 맞는지(`message.log`의 "let go after … ms"), 길게 누를 때 순정 기능이 반응하는지. 차 화면의 시험 메시지로 보내지 않고 연습할 수 있습니다.
 - 1.6.77(폰 앱 1.6, 도우미 0.15.8): 답장 문구를 폰 앱에서 고칩니다(`Phrases.java`). 기본은 사용자가 정한 전화할게요 / 운전 중이에요 / 10분 뒤 도착해요. 바꾼 문구만 메시지와 함께 `replies`로 옵니다.
+- 1.6.78(폰 앱 1.7, 도우미 0.15.9): 폰 앱을 메시지 / 일정 / 연결 탭으로 나눴고(사용자가 시안 확인), 앱이 스스로 업데이트합니다(`Update.java`). 설치된 앱은 main의 `native/hud-message/latest.json`(`build.sh`가 씀)과 `native/redline-lead/hud-message.apk`를 봅니다. **main에 병합하는 순간 폰 앱이 배포되므로**, 폰 앱을 바꾸면 `versionCode`를 올리고 `build.sh`로 빌드한 두 파일을 같이 커밋합니다. 폰이 차의 도우미보다 먼저 새 버전이 될 수 있으니 옛 도우미와도 통해야 합니다. 폰에서 확인할 것: 묻지 않고 설치되는지, 삼성 보안 위험 자동 차단이 막는지, 업데이트 뒤 알림 접근이 이어지는지.
+- 화면 시험(`ScreenTest`)은 리소스가 필요합니다: `com/android/tools/test_config.properties`에 `android_resource_apk`(aapt2 link 결과), `android_merged_manifest`, `android_custom_package`를 적고 클래스패스에 넣습니다. androidx `monitor`, `tracing`, `core`의 AAR은 `dl.google.com/android/maven2`에서 받아 classes.jar를 씁니다.
 - Robolectric의 android-all 파일은 `maven-central.storage-download.googleapis.com`에서 받을 수 있습니다(repo1은 429가 날 수 있음).
 - 폰 앱 시험: `native/hud-message/test`(Robolectric 4.14.1, android-all 15). `Car.java`만 시험용으로 바꿔 함께 컴파일합니다.
 

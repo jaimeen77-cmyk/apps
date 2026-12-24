@@ -35,7 +35,7 @@ public final class Listener extends NotificationListenerService {
     @Override public void onDestroy() { calls.close(); plan.close(); super.onDestroy(); }
     @Override public void onNotificationRemoved(StatusBarNotification s) { calls.removed(s.getKey()); }
     @Override public void onNotificationPosted(StatusBarNotification s) {
-        plan.nudge();
+        plan.nudge(); Update.nudge(this);
         String pkg = s.getPackageName(), app = KAKAO.equals(pkg) ? "kakao" : SMS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(this)) ? "sms" : null;
         Notification n = s.getNotification();
         if (n == null || calls.posted(s.getKey(), pkg, KAKAO.equals(pkg), n)) return;

@@ -114,9 +114,7 @@ final class Car {
     static void plan(Context context, Done done) {
         Context c = context.getApplicationContext();
         QUEUE.execute(() -> {
-            boolean near = false;
-            try { String url = prefs(c).getString("url", null); near = url != null && inNetwork(new URL(url).getHost()); } catch (Exception e) { /* not near */ }
-            if (!near) { if (done != null) done.result(NO_WIFI); return; }
+            if (!near(c)) { if (done != null) done.result(NO_WIFI); return; }
             put(c, () -> new JSONObject().put("app", "plan").put("plan", Plan.on(c) ? Plan.read(c, System.currentTimeMillis(), ZoneId.systemDefault()) : new JSONArray()), code -> {
                 if (code == OK) prefs(c).edit().putLong("planAt", System.currentTimeMillis()).apply();
                 if (done != null) done.result(code);
@@ -179,6 +177,9 @@ final class Car {
         way.append(direct ? "by hotspot or Wi-Fi Direct" : "none in the car's network").append(" (Wi-Fi ").append(wifi).append(", other ").append(other).append(')');
         return direct ? twice(null, url + path, body, readMs, answer) : code;
     }
+
+    /** Whether the phone is in the car's network now. */
+    static boolean near(Context c) { try { String url = prefs(c).getString("url", null); return url != null && inNetwork(new URL(url).getHost()); } catch (Exception e) { return false; } }
 
     /** Whether one of the phone's own connections (Wi-Fi, its hotspot, Wi-Fi Direct) is in the car's network. */
     private static boolean inNetwork(String host) throws Exception {
