@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.78: tabs and updates in the phone app
+
+The HUD message app on the phone has three tabs: messages, calendar, connection. From 1.7 on it updates itself: scan the QR of Messages · calls in the car again, install **HUD message app 1.7** over the old one, and allow updates once in its connection tab (연결). The car's menu is now called **Messages · calls**, and Basic -> HUD position / size -> **HUD features** moves the message and the caller too. Lead-car helper 0.15.9 is needed.
+
 ## 1.6.77: your own ready replies
 
 The ready replies are now "I'll call you", "I'm driving" and "There in 10 minutes", and you can write your own in the phone app. Scan the QR code of the message alerts again and install **HUD message app 1.6** over the old one. Needs lead helper 0.15.8.

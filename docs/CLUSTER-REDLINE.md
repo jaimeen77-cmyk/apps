@@ -1,4 +1,4 @@
-# HUD Redline 1.6.77 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.78 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.8**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.77** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.9**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.78** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -195,7 +195,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | Settings per driver | On / Off (default) | Checks the car's current user (driver profile) every 5 s and keeps the settings per driver. A new driver starts from the current settings. |
 | Greeting at the engine start | On (default) / Off | `Hello, <name>` for 5 s at the top of the HUD and in the cluster's middle at the engine start. |
 | Briefing under the greeting | On (default) / Off | 1.6.43. Under the greeting's words: the outside temperature, the lowest tyre pressure and the battery, with a line for a low value or possible ice. Values the car does not send are left out. |
-| Today's schedule under the greeting | On (default) / Off | 1.6.73. The next two events left today in the phone's calendar, under the briefing, and how many more. Needs Phone messages on and the calendar allowed in the HUD message app 1.4. Off deletes the schedule kept in the car. |
+| Today's schedule under the greeting | On (default) / Off | 1.6.73. The next two events left today in the phone's calendar, under the briefing, and how many more. Needs Messages · calls on and the calendar allowed in the HUD message app 1.4. Off deletes the schedule kept in the car. |
 | Goodbye when the engine is switched off | Trip summary / Goodbye only (default) / Off | **Trip summary** (1.6.9): under the words, the drive's time, distance, average and top speed (counted by the app since the engine started; off for over 10 min starts a new drive). `Goodbye` for 5 s when the car is switched off: with IterioDev's **Comfort** installed, when the car's power state (carOn) goes off (about 5 s after the engine; not at an auto start-stop stop); without it, when the engine is switched off in P, or put in P within 2 s of switching off (1.5.111). |
 | Greeting sounds | opens a screen | see below |
 
@@ -712,21 +712,24 @@ Since 1.6.29. Basic → **Evening mode**.
 - Worked out once a minute; each change goes over 10 minutes. A new level sends each picture once whole; otherwise only the changed parts get the colour as they are sent, so it costs next to nothing.
 - The preview at the bottom shows **a small sample** of the HUD and the cluster (speed, gear, rpm bar, arrow, needle) at day, sunset and night (not the real screens, to keep the settings screen light); with Off, as RB.
 
-### 4-7-1. Phone messages (Android)
+### 4-7-1. Messages · calls (Android)
 
 (1.6.65, helper 0.15.0) **KakaoTalk and text messages** of an Android phone on the HUD. Off by default. Not tried in a car or on a phone yet.
 
 **Once**
 
 1. Connect the phone to the car's Wi-Fi (hotspot).
-2. **Basic -> HUD lamps -> Phone messages -> On**, and scan the QR.
+2. **Basic -> HUD lamps -> Messages · calls -> On**, and scan the QR.
 3. On the page that opens, download and install the app, then press the link that connects it. On a Samsung phone that refuses the install, turn **Auto Blocker** off meanwhile.
 4. In the app allow notification access. If the phone says "Restricted setting": app info -> the menu at the top right -> **Allow restricted settings**, then turn it on again.
 5. Send the app's test message and look at the HUD.
 
 **In use** (the right roller on the steering wheel): a message shows only its sender for 8 s at the bottom. Press: the text opens large, and closes by itself after 5 to 15 s. Turn: the text moves up and down (**Roller direction** turns it round). Press again: the next message, or closed. Not opened, a message is dropped.
 
-- **Hold** the roller (about 0.6 s) on an open message to **reply** (1.6.74, HUD message app 1.5): turn to choose one of `I'll call you`, `I'm driving`, `There in 10 minutes`, `No reply` (1.6.77, HUD message app 1.6: write your own, up to 8, in the phone app under **4. 답장 문구**; they show from the next message on); press, and it goes after 3 s; press again within them to take it back. Left alone for 10 s, nothing is sent. KakaoTalk or the text message app sends it, through the notification's own reply action. It works only while **Hold to reply** shows at the top right: not when the notification has no such action, nor for automatic texts, one-time codes and service numbers. In a group it goes to all, so the group's name shows too. **Reply sent** means that the phone handed it to the messenger. A warning on the HUD stops the 3 s. The phone app can switch replies off.
+- **Hold** the roller (about 0.6 s) on an open message to **reply** (1.6.74, HUD message app 1.5): turn to choose one of `I'll call you`, `I'm driving`, `There in 10 minutes`, `No reply` (1.6.77, HUD message app 1.6: write your own, up to 8, in the phone app in its **메시지** (messages) tab; they show from the next message on); press, and it goes after 3 s; press again within them to take it back. Left alone for 10 s, nothing is sent. KakaoTalk or the text message app sends it, through the notification's own reply action. It works only while **Hold to reply** shows at the top right: not when the notification has no such action, nor for automatic texts, one-time codes and service numbers. In a group it goes to all, so the group's name shows too. **Reply sent** means that the phone handed it to the messenger. A warning on the HUD stops the 3 s. The phone app can switch replies off.
+- **The phone app's tabs** (1.6.78, HUD message app 1.7): 메시지 (what shows on the HUD, the replies, a test), 일정 (the calendar), 연결 (the car, notification access, updates, the notes for finding a fault).
+- **The phone app updates itself** from app 1.7 on: allow it once in the 연결 tab, and a new version installs by itself while the phone is not with the car (Android 12 or later). Where the phone wants to ask, open the app and press install. Samsung's **Auto Blocker** stops it while on. New versions come from this repository on GitHub; nothing of the phone is sent.
+- Message, sender line and caller are also in Basic -> HUD position / size -> **HUD features** (1.6.78).
 - An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
 - **Emoji** show between the letters (1.6.71, HUD message app 1.2), as the phone draws them. KakaoTalk's own emoji, told by names such as "(슬픔)", become the closest ordinary ones (app 1.3). A **picture** in the phone's notification shows at the right of the text; when KakaoTalk only writes that a photo or a sticker was sent, there is none to show.
 - **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once at the bottom of the HUD. The setting is in Basic, Settings per driver.

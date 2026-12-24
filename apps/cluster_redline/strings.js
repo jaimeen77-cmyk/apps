@@ -9,10 +9,10 @@ try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources
 const KO={
  // (1.6.73) phone-plan.js
  'Today\'s schedule under the greeting':'인사 아래 오늘 일정','Today\'s schedule':'오늘 일정','Schedule changed':'일정이 바뀌었어요','Nothing left today':'오늘 남은 일정 없음','All day':'종일','(no title)':'(제목 없음)','Left today':'오늘 남은 일정','from the phone':'폰에서 받음:',' h ago':'시간 전',' days ago':'일 전',
- 'Needs Phone messages on (HUD lamps) and the phone app 1.4':'HUD 표시등의 메시지 알림을 켜고 폰 앱 1.4가 필요합니다','Nothing from the phone yet (app 1.4, calendar allowed)':'아직 폰에서 받은 일정이 없습니다 (앱 1.4, 캘린더 허용)',
+ 'Needs Messages · calls on (HUD lamps) and the phone app 1.4':'HUD 표시등의 메시지·전화를 켜고 폰 앱 1.4가 필요합니다','Nothing from the phone yet (app 1.4, calendar allowed)':'아직 폰에서 받은 일정이 없습니다 (앱 1.4, 캘린더 허용)',
  // (1.6.65) phone-message.js
  'Received':'받은 메시지',
- 'Phone messages':'메시지 알림',
+ 'Messages · calls':'메시지·전화',
  'Test message':'시험 메시지',
  'Android phones only: KakaoTalk, text messages, who calls.':'안드로이드폰 전용입니다. 카톡, 문자, 전화 온 사람이 HUD에 뜹니다.',
  '2. Scan the QR, install the app, then press Connect on the page':'2. QR을 찍어 앱을 설치하고, 그 페이지에서 연결하기를 누르세요',
@@ -24,7 +24,7 @@ const KO={
  'not available in this car':'이 차에서 안 됨',
  "The car's own list may open with the roller too (Controller gate 1.3.0 not found).":'롤러를 쓸 때 차의 순정 목록도 같이 열릴 수 있습니다(컨트롤러 게이트 1.3.0 없음).',
  'Normal':'보통',
- 'Message text':'메시지 내용','Message sender':'메시지 알림줄','Caller':'전화 온 사람','Call':'전화','VoiceTalk':'보이스톡','FaceTalk':'페이스톡','Unknown caller':'알 수 없음',
+ 'Navigation text':'길안내 문구','Message text':'메시지 내용','Message sender':'메시지 알림줄','Caller':'전화 온 사람','Call':'전화','VoiceTalk':'보이스톡','FaceTalk':'페이스톡','Unknown caller':'알 수 없음',
  'Roller direction':'롤러 방향',
  'Reversed':'반대로',
  'KakaoTalk':'카톡',

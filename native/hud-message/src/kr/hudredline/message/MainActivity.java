@@ -5,84 +5,194 @@ import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.view.Gravity;
-import android.widget.Button;
-import android.widget.CheckBox;
+import android.view.View;
+import android.view.WindowInsets;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import org.json.JSONObject;
 
-/** The one screen: the car, the notification access, what is sent, a test. */
+/** (1.7, the user, from a mock-up) Three tabs at the bottom: the messages (what is sent, the replies, a test), the calendar, and
+ *  the connection (the car, the notification access, updates, the notes for finding a fault). */
 public final class MainActivity extends Activity {
+    private static final int MESSAGE = 0, PLAN = 1, LINK = 2;
+    private static final String[] TABS = { "메시지", "일정", "연결" };
+    private static final int[] ICONS = { R.drawable.tab_message, R.drawable.tab_plan, R.drawable.tab_car };
+    private static final int BACK = 0xFF111417, BAR = 0xFF1A1E22, FIELD = 0xFF1E2328, BUTTON = 0xFF2B3138, RED = 0xFFC32A39, ACCENT = 0xFFFF6674, WHITE = 0xFFECEEF1, GREY = 0xFFA3ABB5, AMBER = 0xFFFFB04A, GREEN = 0xFF5FCF86;
+
     private LinearLayout page;
     private ScrollView scroll;
+    private int tab = MESSAGE, saidIn = LINK, insetTop, insetBottom, insetSide;
+    private boolean typing;
     private String said = "";
+    private float density;
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); Note.tidy(this); if (b == null) link(getIntent()); }
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b); Note.tidy(this); density = getResources().getDisplayMetrics().density;
+        getWindow().setStatusBarColor(BACK); getWindow().setNavigationBarColor(BAR);
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        if (b == null) link(getIntent()); else tab = b.getInt("tab");
+    }
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
-    @Override protected void onResume() { super.onResume(); show(); }
+    @Override protected void onResume() { super.onResume(); Update.front = this; show(); Update.check(this, false); }
+    @Override protected void onPause() { if (Update.front == this) Update.front = null; super.onPause(); }
 
     private void link(Intent i) {
         Uri u = i == null ? null : i.getData();
-        if (u != null) said = Car.pair(this, u) ? "차와 연결했습니다. 시험 메시지를 보내 보세요." : "연결 정보가 맞지 않습니다. 차 화면의 QR을 다시 찍어 주세요.";
+        if (u == null) return;
+        boolean ok = Car.pair(this, u);
+        // paired and allowed: on to the test; else what is still to do
+        tab = saidIn = ok && allowed() ? MESSAGE : LINK;
+        said = !ok ? "연결 정보가 맞지 않습니다. 차 화면의 QR을 다시 찍어 주세요." : tab == MESSAGE ? "차와 연결했습니다. 시험 메시지를 보내 보세요." : "차와 연결했습니다. 이제 알림 접근을 허용해 주세요.";
     }
 
     private boolean allowed() { return getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(new ComponentName(this, Listener.class)); }
 
-    private void show() {
-        int d = Math.round(getResources().getDisplayMetrics().density * 20);
-        page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(d, d, d, d);
-        text("HUD 메시지 1.6", 28); text("카톡, 문자, 전화 온 사람과 캘린더 일정을 차의 HUD Redline으로 보냅니다. 다른 곳으로는 보내지 않습니다. 차에서 롤러로 고른 답장은 카톡이나 문자 앱의 알림 답장으로 보냅니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", 16);
-        boolean paired = Car.paired(this), ok = allowed();
-        text("1. 차와 연결: " + (paired ? "연결됨" : "아직 안 됨"), 20);
-        if (!paired) text("폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지 알림)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", 16);
-        text("2. 알림 접근: " + (ok ? "허용됨" : "꺼짐"), 20);
-        if (!ok) {
-            button("알림 접근 허용하기", () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
-            text("'제한된 설정'이라고 나오면 아래 버튼으로 앱 정보를 열고, 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 켜세요.", 16);
-            button("앱 정보 열기", () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
+    /** Drawn anew after each change; the same tab stays where it was scrolled to. */
+    void show() {
+        int y = scroll == null || !Integer.valueOf(tab).equals(scroll.getTag()) ? 0 : scroll.getScrollY();
+        LinearLayout all = column(); all.setBackgroundColor(BACK); all.setFocusableInTouchMode(true);   // the first text is not chosen by itself
+        boolean paired = Car.paired(this);
+
+        LinearLayout top = row(); top.setPadding(dp(22), dp(20), dp(22), dp(10));
+        TextView title = words(TABS[tab], 23, WHITE); title.setTypeface(Typeface.DEFAULT_BOLD); top.addView(title, wide());
+        TextView car = words("●  " + (paired ? "차와 연결됨" : "차와 연결 안 됨"), 14, paired ? GREEN : AMBER); car.setPadding(dp(8), dp(10), 0, dp(10)); car.setOnClickListener(v -> go(LINK)); top.addView(car);
+        all.addView(top);
+
+        page = column(); page.setPadding(dp(22), 0, dp(22), dp(24));
+        if (tab == MESSAGE) messages(paired); else if (tab == PLAN) plan(paired); else connection(paired);
+        ScrollView s = scroll = new ScrollView(this); s.setTag(tab); s.addView(page);
+        all.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        LinearLayout bar = row(); bar.setBackgroundColor(BAR);
+        for (int i = 0; i < TABS.length; i++) {
+            int at = i, color = i == tab ? ACCENT : GREY;
+            LinearLayout t = column(); t.setGravity(Gravity.CENTER); t.setPadding(0, dp(12), 0, dp(12)); t.setBackground(press(BAR, 0)); t.setSelected(i == tab);
+            ImageView icon = new ImageView(this); icon.setImageResource(ICONS[i]); icon.setImageTintList(ColorStateList.valueOf(color)); t.addView(icon, new LinearLayout.LayoutParams(dp(25), dp(25)));
+            TextView name = words(TABS[i], 14, color); if (i == tab) name.setTypeface(Typeface.DEFAULT_BOLD); name.setPadding(0, dp(3), 0, 0); name.setGravity(Gravity.CENTER); t.addView(name);
+            t.setOnClickListener(v -> go(at)); bar.addView(t, wide());
         }
-        text("3. 보낼 것", 20); check("카톡", "kakao"); check("문자", "sms"); check("전화 온 사람", "tel"); check("보이스톡·페이스톡 온 사람", "talk"); check("캘린더 일정", "plan"); check("차에서 고른 답장 보내기", "reply");
-        if (Car.prefs(this).getBoolean("plan", true)) {
-            if (!Plan.allowed(this)) { text("시동을 걸 때 인사 아래에 오늘 일정이 나옵니다. 오늘부터 8일치의 제목과 시간만 보냅니다.", 16); button("캘린더 허용하기", this::askCalendar); }
-            else if (paired) {
-                long at = Car.prefs(this).getLong("planAt", 0);
-                text(at == 0 ? "일정: 아직 보내지 않음. 차 Wi-Fi에 연결되면 저절로 보냅니다." : "일정: " + new SimpleDateFormat("M월 d일 HH:mm", Locale.KOREA).format(new Date(at)) + "에 차로 보냄", 16);
-                button("일정 지금 보내기", this::sendPlan);
+        all.addView(bar);
+        fit(all, top, bar);
+        all.setOnApplyWindowInsetsListener((v, in) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets a = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()), k = in.getInsets(WindowInsets.Type.ime());
+                typing = k.bottom > a.bottom; insetTop = a.top; insetBottom = Math.max(a.bottom, k.bottom); insetSide = Math.max(a.left, a.right);
+                fit(all, top, bar);
             }
-        } else text("차에 있던 일정은 지금 차 Wi-Fi에 연결되어 있으면 지워집니다. 아니면 차 설정에서 '인사 아래 오늘 일정'을 끄세요.", 16);
-        if (Car.prefs(this).getBoolean("reply", true)) phrases();
-        if (paired) button("시험 메시지 보내기", () -> {
-            say("보내는 중");
-            Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다. 롤러를 길게 눌러 답장도 골라 보세요. 😀🚗❤️", Reply.TEST + Long.toHexString(System.currentTimeMillis()), null, true, code -> runOnUiThread(() -> say(result(code))));
+            return in;
         });
-        if (!said.isEmpty()) text(said, 18);
-        CheckBox note = new CheckBox(this); note.setText("문제 찾기 기록 (끄면 기록이 지워집니다)"); note.setTextSize(18); note.setChecked(Note.on(this));
-        note.setOnCheckedChangeListener((v, on) -> { Note.set(this, on); show(); }); page.addView(note);
-        if (Note.on(this)) {
-            text("최근 기록 (이름과 내용은 남기지 않습니다)", 20);
-            for (String l : Note.last(this, 12)) text(l, 13);
-        }
-        // drawn anew after each button: where it was scrolled to
-        int y = scroll == null ? 0 : scroll.getScrollY();
-        ScrollView s = scroll = new ScrollView(this); s.setFitsSystemWindows(true); s.addView(page); setContentView(s); s.post(() -> s.scrollTo(0, y));
+        setContentView(all);
+        s.post(() -> s.scrollTo(0, y));
     }
+    /** Clear of the phone's own bars; while the keyboard is up the tabs give their place to the text. */
+    private void fit(View all, View top, View bar) {
+        all.setPadding(insetSide, insetTop, insetSide, typing ? insetBottom : 0);
+        bar.setPadding(0, 0, 0, typing ? 0 : insetBottom); bar.setVisibility(typing ? View.GONE : View.VISIBLE);
+    }
+    private void go(int to) { if (to != tab) said = ""; tab = to; show(); }
+
+    // ---- the tabs
+    private void messages(boolean paired) {
+        JSONObject fresh = Update.newer(this);
+        if (fresh != null) { note("새 버전 " + fresh.optString("name") + "이 있습니다.", AMBER); button("업데이트 보기", BUTTON, () -> go(LINK)); }
+        if (!paired || !allowed()) { note(!paired ? "아직 차와 연결하지 않았습니다." : "알림 접근이 꺼져 있어 메시지를 보내지 못합니다.", AMBER); button("연결하러 가기", RED, () -> go(LINK)); }
+        head("HUD에 띄울 것");
+        check("카톡", null, "kakao"); check("문자", null, "sms"); check("전화 온 사람", null, "tel"); check("보이스톡·페이스톡 온 사람", null, "talk");
+        head("답장");
+        check("차에서 고른 답장 보내기", "롤러를 길게 누르면 아래 순서로 나옵니다", "reply");
+        if (Car.prefs(this).getBoolean("reply", true)) phrases();
+        if (paired) button("시험 메시지 보내기", RED, () -> {
+            say(MESSAGE, "보내는 중");
+            Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다. 롤러를 길게 눌러 답장도 골라 보세요. 😀🚗❤️", Reply.TEST + Long.toHexString(System.currentTimeMillis()), null, true, code -> runOnUiThread(() -> say(MESSAGE, result(code))));
+        });
+        said(MESSAGE);
+    }
+
+    private void plan(boolean paired) {
+        head("캘린더");
+        check("시동 걸 때 오늘 일정 보내기", "인사 아래에 오늘 일정이 나옵니다", "plan");
+        if (!Car.prefs(this).getBoolean("plan", true)) { note("차에 있던 일정은 지금 차 Wi-Fi에 연결되어 있으면 지워집니다. 아니면 차 설정에서 '인사 아래 오늘 일정'을 끄세요.", GREY); return; }
+        boolean ok = Plan.allowed(this);
+        fact("캘린더 권한", ok ? "허용됨" : "꺼짐", ok);
+        if (!ok) button("캘린더 허용하기", RED, this::askCalendar);
+        else if (paired) {
+            long at = Car.prefs(this).getLong("planAt", 0);
+            fact("마지막으로 보낸 때", at == 0 ? "아직 없음" : new SimpleDateFormat("M월 d일 HH:mm", Locale.KOREA).format(new Date(at)), true);
+            button("일정 지금 보내기", BUTTON, this::sendPlan);
+        }
+        said(PLAN);
+        note("오늘부터 8일치의 제목과 시간만 차로 보냅니다. 차 Wi-Fi에 연결되면 저절로 보냅니다.", GREY);
+    }
+
+    private void connection(boolean paired) {
+        boolean ok = allowed();
+        said(LINK);
+        head("연결과 권한");
+        fact("차와 연결", paired ? "연결됨" : "아직 안 됨", paired);
+        note((paired ? "다시 연결하려면 " : "") + "폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지·전화)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
+        fact("알림 접근", ok ? "허용됨" : "꺼짐", ok);
+        if (!ok) {
+            button("알림 접근 허용하기", RED, () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+            note("'제한된 설정'이라고 나오면 아래 버튼으로 앱 정보를 열고, 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 켜세요.", GREY);
+            button("앱 정보 열기", BUTTON, () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, mine())));
+        }
+        update();
+        head("문제 찾기");
+        toggle("문제 찾기 기록", "끄면 기록이 지워집니다", Note.on(this), on -> { Note.set(this, on); show(); });
+        if (Note.on(this)) {
+            note("최근 기록 (이름과 내용은 남기지 않습니다)", WHITE);
+            for (String l : Note.last(this, 12)) { TextView t = words(l, 13, GREY); t.setPadding(0, dp(3), 0, dp(3)); page.addView(t); }
+        }
+        note("카톡, 문자, 전화, 일정은 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
+    }
+
+    private void update() {
+        JSONObject fresh = Update.newer(this);
+        head("앱 업데이트");
+        fact("버전", Update.mine(this).versionName, true);
+        toggle("자동 업데이트", Update.silent() ? "새 버전이 나오면 차에 없을 때 저절로 설치합니다" : "이 폰은 안드로이드 12 미만이라 새 버전을 알려 주기만 합니다", Update.auto(this), on -> { Car.prefs(this).edit().putBoolean("update", on).apply(); show(); });
+        boolean may = Update.allowed(this);
+        if (!may && (fresh != null || Update.auto(this))) {
+            note("처음 한 번, 이 앱이 업데이트를 설치하도록 허용해 주세요.", AMBER);
+            button("업데이트 설치 허용하기", fresh == null ? BUTTON : RED, () -> startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, mine())));
+        }
+        if (fresh != null && may) button("새 버전 " + fresh.optString("name") + " 설치", RED, () -> Update.now(this));
+        else if (fresh == null) button("새 버전 확인", BUTTON, () -> { if (!Update.busy) Update.check(this, true); });
+        if (!Update.said.isEmpty()) note(Update.said, WHITE);
+        note("새 버전은 GitHub에서 받고, 폰의 내용은 보내지 않습니다. 삼성폰의 '보안 위험 자동 차단'이 켜져 있으면 설치가 막힐 수 있습니다.", GREY);
+    }
+    private Uri mine() { return Uri.parse("package:" + getPackageName()); }
 
     /** Android stops asking after two refusals: then the app's own page of the settings. */
     private void askCalendar() {
-        if (Car.prefs(this).getBoolean("planAsked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        if (Car.prefs(this).getBoolean("planAsked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CALENDAR)) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, mine()));
         else requestPermissions(new String[] { Manifest.permission.READ_CALENDAR }, 1);
     }
     @Override public void onRequestPermissionsResult(int code, String[] what, int[] got) {
@@ -90,45 +200,73 @@ public final class MainActivity extends Activity {
         if (got.length > 0) Car.prefs(this).edit().putBoolean("planAsked", true).apply();
         if (Plan.on(this) && Car.paired(this)) sendPlan(); else show();
     }
-    private void sendPlan() { say("보내는 중"); Car.plan(this, code -> runOnUiThread(() -> say(code == Car.OK ? "일정을 차에 보냈습니다." : code == Car.WRONG_KEY ? "차의 HUD Redline을 1.6.73 이상으로 업데이트하거나, 차 화면의 QR을 다시 찍어 주세요." : result(code)))); }
+    private void sendPlan() { say(PLAN, "보내는 중"); Car.plan(this, code -> runOnUiThread(() -> say(PLAN, code == Car.OK ? "일정을 차에 보냈습니다." : code == Car.WRONG_KEY ? "차의 HUD Redline을 1.6.73 이상으로 업데이트하거나, 차 화면의 QR을 다시 찍어 주세요." : result(code)))); }
 
     private static String result(int code) {
         switch (code) {
             case Car.OK: return "차에 보냈습니다.";
             case Car.NOT_PAIRED: return "먼저 차와 연결하세요.";
             case Car.NO_WIFI: return "차와 같은 Wi-Fi에 연결되어 있지 않습니다. 차 Wi-Fi에 연결하세요.";
-            case Car.OFF: return "차에서 메시지 알림이 꺼져 있습니다.";
+            case Car.OFF: return "차에서 메시지·전화가 꺼져 있습니다.";
             case Car.WRONG_KEY: return "연결 정보가 바뀌었습니다. 차 화면의 QR을 다시 찍어 주세요.";
-            default: return "차를 찾지 못했습니다. 차 Wi-Fi에 연결되어 있는지, 차에서 메시지 알림이 켜져 있는지 확인하세요.";
+            default: return "차를 찾지 못했습니다. 차 Wi-Fi에 연결되어 있는지, 차에서 메시지·전화가 켜져 있는지 확인하세요.";
         }
     }
 
     /** (1.6) The ready replies: each kept as it is written. */
     private void phrases() {
-        text("4. 답장 문구", 20); text("차에서 롤러를 길게 누르면 이 순서로 나옵니다. 고치면 바로 저장되고, 다음 메시지부터 차에 나옵니다.", 16);
         List<String> l = Phrases.rows(this);
         for (int i = 0; i < l.size(); i++) {
             int at = i;
-            LinearLayout row = new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL);
-            EditText e = new EditText(this); e.setText(l.get(i)); e.setTextSize(18); e.setSingleLine(true); e.setHint("답장 문구"); e.setSaveEnabled(false);
+            LinearLayout row = row(); row.setBackground(shape(FIELD, 9)); row.setPadding(dp(4), 0, dp(4), 0);
+            EditText e = new EditText(this); e.setText(l.get(i)); e.setTextSize(16.5f); e.setTextColor(WHITE); e.setHintTextColor(0xFF7F8893); e.setBackground(null); e.setPadding(dp(10), 0, dp(4), 0); e.setMinHeight(dp(48)); e.setSingleLine(true); e.setHint("답장 문구"); e.setSaveEnabled(false);
             e.setFilters(new InputFilter[] { new InputFilter.LengthFilter(Phrases.LETTERS) });
             e.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
                 @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
                 @Override public void afterTextChanged(Editable s) { l.set(at, s.toString()); Phrases.keep(MainActivity.this, l); }
             });
-            row.addView(e, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            row.addView(e, wide());
             if (i > 0) small(row, "위로", () -> { Collections.swap(l, at, at - 1); Phrases.keep(this, l); show(); });
             small(row, "지우기", () -> { l.remove(at); if (l.isEmpty()) Phrases.reset(this); else Phrases.keep(this, l); show(); });
-            page.addView(row);
+            add(row, 8);
         }
-        if (l.size() < Phrases.MOST) button("문구 더하기", () -> { l.add(""); Phrases.keep(this, l); show(); });
-        if (Car.prefs(this).contains("phrases")) button("처음 문구로 되돌리기", () -> { Phrases.reset(this); show(); });
+        if (l.size() < Phrases.MOST) button("문구 더하기", BACK, () -> { l.add(""); Phrases.keep(this, l); show(); });
+        if (Car.prefs(this).contains("phrases")) button("처음 문구로 되돌리기", BACK, () -> { Phrases.reset(this); show(); });
     }
-    private void small(LinearLayout row, String s, Runnable r) { Button b = new Button(this); b.setText(s); b.setAllCaps(false); b.setTextSize(15); b.setMinWidth(0); b.setMinimumWidth(0); b.setOnClickListener(v -> r.run()); row.addView(b); }
+    private void small(LinearLayout row, String s, Runnable r) { TextView b = words(s, 14, GREY); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(48)); b.setPadding(dp(10), 0, dp(10), 0); b.setBackground(press(FIELD, 9)); b.setOnClickListener(v -> r.run()); row.addView(b); }
 
-    private void say(String s) { said = s; if (!isDestroyed()) show(); }
-    private void text(String s, int size) { TextView t = new TextView(this); t.setText(s); t.setTextSize(size); t.setPadding(0, 12, 0, 12); page.addView(t); }
-    private void button(String s, Runnable r) { Button b = new Button(this); b.setText(s); b.setAllCaps(false); b.setTextSize(18); b.setOnClickListener(v -> r.run()); page.addView(b); }
-    private void check(String s, String key) { CheckBox c = new CheckBox(this); c.setText(s); c.setTextSize(18); c.setChecked(Car.prefs(this).getBoolean(key, true)); c.setOnCheckedChangeListener((v, on) -> { Car.prefs(this).edit().putBoolean(key, on).apply(); if (key.equals("reply")) show(); if (key.equals("plan")) { show(); if (!on && Car.paired(this)) Car.plan(this, null); } }); page.addView(c); }
+    // ---- the parts
+    private interface Set { void on(boolean on); }
+
+    private void say(int where, String s) { said = s; saidIn = where; if (!isDestroyed()) show(); }
+    private void said(int where) { if (!said.isEmpty() && saidIn == where) note(said, WHITE); }
+    private void head(String s) { TextView t = words(s, 14, ACCENT); t.setTypeface(Typeface.DEFAULT_BOLD); add(t, 18); }
+    private void note(String s, int color) { TextView t = words(s, 14.5f, color); t.setLineSpacing(0, 1.15f); add(t, 10); }
+    private void fact(String s, String is, boolean good) { LinearLayout r = row(); r.setMinimumHeight(dp(48)); r.addView(words(s, 17, WHITE), wide()); r.addView(words(is, 14, good ? GREY : AMBER)); page.addView(r); }
+    private void button(String s, int color, Runnable r) {
+        TextView b = words(s, color == BACK ? 15 : 16.5f, color == BACK ? GREY : WHITE); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(48)); b.setPadding(dp(12), dp(8), dp(12), dp(8)); b.setBackground(press(color, 9)); b.setOnClickListener(v -> r.run()); add(b, 10);
+    }
+    private void check(String s, String more, String key) {
+        toggle(s, more, Car.prefs(this).getBoolean(key, true), on -> { Car.prefs(this).edit().putBoolean(key, on).apply(); if (key.equals("reply")) show(); if (key.equals("plan")) { show(); if (!on && Car.paired(this)) Car.plan(this, null); } });
+    }
+    /** The whole row switches it. */
+    private void toggle(String s, String more, boolean now, Set set) {
+        LinearLayout r = row(); r.setMinimumHeight(dp(50)); r.setPadding(0, dp(4), 0, dp(4));
+        LinearLayout l = column(); l.addView(words(s, 17, WHITE)); if (more != null) l.addView(words(more, 13.5f, GREY)); r.addView(l, wide());
+        Switch w = new Switch(this); w.setContentDescription(s); w.setChecked(now); w.setPadding(dp(12), 0, 0, 0);
+        w.setTrackDrawable(either(size(shape(RED, 13), 46, 26), size(shape(0xFF454B53, 13), 46, 26))); w.setThumbDrawable(either(knob(Color.WHITE), knob(0xFFC3C8CE))); w.setTrackTintList(null); w.setThumbTintList(null); w.setBackground(null);
+        w.setOnCheckedChangeListener((v, on) -> set.on(on)); r.addView(w); r.setOnClickListener(v -> w.toggle()); page.addView(r);
+    }
+    private int dp(float n) { return Math.round(density * n); }
+    private TextView words(String s, float size, int color) { TextView t = new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color); return t; }
+    private LinearLayout column() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
+    private LinearLayout row() { LinearLayout l = new LinearLayout(this); l.setGravity(Gravity.CENTER_VERTICAL); return l; }
+    private static LinearLayout.LayoutParams wide() { return new LinearLayout.LayoutParams(0, -2, 1); }
+    private void add(View v, int above) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = dp(above); page.addView(v, p); }
+    private Drawable shape(int color, int round) { GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(round)); return g; }
+    private Drawable size(Drawable d, int w, int h) { ((GradientDrawable) d).setSize(dp(w), dp(h)); return d; }
+    private Drawable knob(int color) { return new InsetDrawable(size(shape(color, 10), 20, 20), dp(3)); }
+    private static Drawable either(Drawable on, Drawable off) { StateListDrawable d = new StateListDrawable(); d.addState(new int[] { android.R.attr.state_checked }, on); d.addState(new int[0], off); return d; }
+    private Drawable press(int color, int round) { return new RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), shape(color, round), null); }
 }
