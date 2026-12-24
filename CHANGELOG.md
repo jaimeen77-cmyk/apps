@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.79 (suggested arrangement; larger parts on the small HUD)
+
+- The user: "the Z4 shrinks to 48 %, so some things get too small; can the size go to 400, only for the Z4?" On the smaller HUD (`hud:480x240`) the HUD's parts go up to 400 % (`display-config.js` `sizeMax`); 200 % on every other HUD and on the cluster, as before. A setup from a Z4 loaded in another car keeps its values and shows at 200 %.
+- **Suggested arrangement** (추천 배치) in Basic, HUD position / size (`small-hud.js` `arrange`); the user: "let it work on the other cars too". Lead-car headway, traffic light, weather and vehicle alerts apart, up to 200 % on the smaller HUD and 130 % on the usual one, clear of the car's own cruise control (the middle), speed and limit sign (from y 310). With the RPM screen the first three are a row below it, as large as fits (on the smaller HUD 185 to 100 %, least with all three and the navigation), and the alerts show over that row. That row can cover the car's own speed: the menu says so. Without the RPM screen the alerts show at the weather's place, which is hidden meanwhile. The HUD preview comes on; the same button undoes it until the menu is closed; a part switched on that still overlaps is named.
+- Drawn on a PC with the app's own code; not tried in a car yet.
+- Tests: `small-hud-sizes` (new).
+
 ## HUD Redline 1.6.78 (tabs and updates in the phone app), lead helper 0.15.9, phone app 1.7
 
 - The user, from a mock-up: the phone app has three tabs, messages (what shows on the HUD, the replies, a test), the calendar, and the connection (the car, notification access, updates, the notes for finding a fault). Opened, it shows the messages; what is not set up yet is said there.

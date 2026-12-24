@@ -1,4 +1,4 @@
-# HUD Redline 1.6.78 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.79 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.9**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.78** at the top right means it is done.
+4. Open the app: **v1.6.79** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -641,7 +641,8 @@ Every place and size of the HUD and the cluster is set here.
 
 - Choose parts with the buttons at the top; press again to unselect; several selected move together. **Whole** scales every part alike.
 - **Up / Down / Left / Right** move a step.
-- **Size − / +**: 5 % steps, **50-200 %**. Choose **Whole size / Width / Height** to stretch one way (70-145 %, at most 30 % apart).
+- **Size − / +**: 5 % steps, **50-200 %**. Choose **Whole size / Width / Height** to stretch one way (70-145 %, at most 30 % apart). On the smaller HUD (G29 Z4) the HUD's parts go up to **400 %** (1.6.79).
+- **Suggested arrangement** (Basic -> HUD position / size, 1.6.79): makes the lead-car headway, the traffic light, the weather and the vehicle alerts larger without overlaps (up to 130 %, 200 % on the smaller HUD). The car's own speed and cruise control stay clear. With the RPM screen they go below it, where they can cover the car's own speed: check on the HUD. If another part that is on still overlaps, it is named under the button. Until this menu is closed the same button undoes it.
 - When a size or a move is not taken, a **red line** at the bottom says why (it would leave the HUD, or push a neighbour aside).
 - **Hide selected** hides the chosen parts; signals needed only by hidden parts are not read.
 - **Save / Load** (layouts): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
