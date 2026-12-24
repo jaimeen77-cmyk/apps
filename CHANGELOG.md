@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.80 (the phone app says whether the car is there), lead helper 0.15.10, phone app 1.8
+
+- The user, with a screenshot: the phone app said "connected to the car" away from it. It meant only that the car had been registered with the QR. While the app is open it now asks the car every 5 s whether it answers (`Car.reach`): connected, not connected, or switched off in the car. The connection tab tells registered and connected now apart.
+- An update waited wherever the phone was in a network with the car's kind of address, as many homes have (192.168.1.x). Now only while the car itself answers.
+- Tests: `native/hud-message/test` (`ScreenTest`).
+
 ## HUD Redline 1.6.79 (suggested arrangement; larger parts on the small HUD)
 
 - The user: "the Z4 shrinks to 48 %, so some things get too small; can the size go to 400, only for the Z4?" On the smaller HUD (`hud:480x240`) the HUD's parts go up to 400 % (`display-config.js` `sizeMax`); 200 % on every other HUD and on the cluster, as before. A setup from a Z4 loaded in another car keeps its values and shows at 200 %.

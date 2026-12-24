@@ -16,6 +16,10 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.80: the phone app says whether the car is there
+
+The phone app said "connected" away from the car too. **HUD message app 1.8** asks the car every 5 s and says connected or not. With updates allowed in 1.7, the phone app gets it by itself. Lead-car helper 0.15.10 comes with the update.
+
 ## 1.6.79: suggested arrangement, larger on the small HUD
 
 Basic -> HUD position / size has a new button, **Suggested arrangement**: one press makes the lead-car headway, the traffic light, the weather and the vehicle alerts larger without overlaps (up to 130 %, up to 200 % on the smaller HUD, G29 Z4). On the smaller HUD the parts can also be set up to **400 %** by hand (200 % on every other car, as before). Nothing changes unless it is pressed. Not tried in a car yet.
