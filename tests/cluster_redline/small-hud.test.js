@@ -22,19 +22,20 @@ function start(hud, wrap) {
     r.tick = (now) => { r.controller.policy.modeSample(1, now - 1000); r.controller.policy.rpmSample(4200, now); return r.controller.tick(now, { displayTarget: 'hud' }); };
     return r;
 }
+const FULL = [50, 6, 380, 228], S = SH.SEEN, inSeen = (r) => r.x >= S.x && r.y >= S.y && r.x + r.w <= S.x + S.w && r.y + r.h <= S.y + S.h;
 const box = (m) => [m.x, m.y, m.w, m.h], made = (r) => r.sent.filter((m) => m.op === 'layer');
 try {
     // what the owner saw: refused
     { const r = start('hud:480x240', false); assert.strictEqual(r.tick(1000).reason, 'target_unavailable'); r.client.close(); }
-    // now: shown, what the windscreen shows of 800 x 480 filling the small HUD
+    // now: shown, what the windscreen shows of 800 x 480 inside what a Z4's windscreen shows of the small one
     {
         const r = start('hud:480x240', true), d = r.tick(1000); assert.strictEqual(d.requested, true, d.reason);
         assert.strictEqual(r.client.smallHud, true); const m = made(r)[0];
-        assert.deepStrictEqual([m.target, m.iw, m.ih], ['hud', 800, 480]); assert.deepStrictEqual(box(m), [-102, -85, 683, 410]);
-        const v = SH.place(D.HUD_VIEW); assert.deepStrictEqual(box(v), [0, 0, 480, 239]);
+        assert.deepStrictEqual([m.target, m.iw, m.ih], ['hud', 800, 480]); assert.deepStrictEqual(box(m), FULL);
+        const v = SH.place(D.HUD_VIEW); assert(inSeen(v), JSON.stringify(v)); assert(v.x > 83, 'right of the car\'s limit sign');
         // the Stock ACC area (cut off at the bottom right before): all of it on the small HUD, in the middle
         const acc = D.accRect({}); assert(acc.x < 480 && acc.x + acc.w <= 480 && acc.y + acc.h > 240, 'cut off before');
-        new AccOverlay(r.client).tick({}, true); const a = made(r)[1]; assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 480 && a.y + a.h <= 240, JSON.stringify(a));
+        new AccOverlay(r.client).tick({}, true); const a = made(r)[1]; assert(inSeen(a), JSON.stringify(a)); assert.strictEqual(a.sampling, 'bilinear');
         assert(Math.abs(a.x + a.w / 2 - 240) <= 1);
         // moved later; the cluster's layers are never touched
         const ref = r.client.image({ target: 'map', x: 109, y: 48, w: 870, h: 384 }); r.client.set(ref, { x: 10, y: 20, w: 30, h: 40 });
@@ -53,7 +54,7 @@ try {
         const ref = o.layer.ref, acc = D.accRect({}); assert.deepStrictEqual(box(made(r)[1]), [acc.x, acc.y, acc.w, acc.h]);
         r.sock.emit('close'); clearTimeout(r.client.timer); r.client.timer = null; r.client._open(); r.sent.length = 0; r.sock.emit('connect'); hello(r, 'hud:480x240');
         const moved = r.sent.filter((m) => m.op === 'set' && m.ref === ref).pop(); assert.deepStrictEqual(box(moved), box(SH.place(acc)));
-        r.sent.length = 0; assert(r.tick(3000).requested || r.tick(5000).requested); assert.deepStrictEqual(box(made(r)[0]), [-102, -85, 683, 410]);
+        r.sent.length = 0; assert(r.tick(3000).requested || r.tick(5000).requested); assert.deepStrictEqual(box(made(r)[0]), FULL);
         r.client.close();
     }
 } finally { net.connect = real; }

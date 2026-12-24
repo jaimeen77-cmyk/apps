@@ -5,10 +5,10 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## HUD Redline 1.6.76 (the smaller HUD, G29 Z4)
 
 - A G29 Z4's owner: nothing on the HUD, `target_unavailable`; in the preview only "ACC", small and cut off, in the bottom right corner; the original Redline app works there. cluster-render (0.8.21+) finds the smaller HUD by itself and then says `hud:480x240`, not `hud:800x480`. The app took only 800x480, so the RPM screen was refused, and the other parts, placed on 800x480, were cut off at 480x240 (the Stock ACC area lies just across that corner).
-- On such a HUD the part of the 800x480 picture the windscreen shows (562x280) now fills the 480x240: every HUD part, the greeting, messages and the HUD grid, 0.85 of the size (`small-hud.js`, between the app and the renderer). Settings and favourites stay as they are. The renderer's change from one size to the other while the app runs is followed.
+- The owner's photo of the HUD grid: of the 480x240 the windscreen shows x 36-444, y 53-186. The part of the 800x480 picture other cars show (562x280) now lies inside it: every HUD part, the greeting, messages and the HUD grid, 0.475 of the size, right of the car's own limit sign (`small-hud.js`, between the app and the renderer). Settings and favourites stay as they are. The renderer's change from one size to the other while the app runs is followed.
 - With the usual HUD what is sent is the same as before.
 - The report says `small HUD 480x240`.
-- Not tried in such a car yet: how much of the 480x240 its windscreen shows (HUD grid).
+- Not tried in such a car yet.
 - Tests: `small-hud`.
 
 ## HUD Redline 1.6.74 (a ready reply with the roller held), lead helper 0.15.7, phone app 1.5

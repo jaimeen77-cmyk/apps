@@ -1253,7 +1253,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 |---|---|
 | The app is not in the Store | the source `jaimeen77-cmyk/apps`, branch `main`, Check now, the internet |
 | No RPM screen on the cluster | App on; the current mode is Redline app in Drive-mode display; central display area Map view / Off; `cluster-render` 0.4.2+; the **Cluster now** line |
-| Nothing on a smaller HUD (G29 Z4 …, `target_unavailable`) | app 1.6.76+, `cluster-render` 0.8.21+. The renderer finds the smaller HUD (480 × 240) by itself and the app draws everything at 0.85 of the size to fit. Edges cut off: check the visible area with the HUD grid and move the parts in Position / size |
+| Nothing on a smaller HUD (G29 Z4 …, `target_unavailable`) | app 1.6.76+, `cluster-render` 0.8.21+. The renderer finds the smaller HUD (480 × 240) by itself and the app draws everything at 0.48 of the size, inside what the windscreen shows |
 | The cluster's Redline goes with ACC on | the car turns the middle to its Assist view (6-5); change it in the car's settings |
 | Updated but nothing changed | the version at the top right; the other language edition not running |
 | Something is not where expected | Position / size → Save / Load → reset to defaults, then set it again; check the visible area with the HUD grid |

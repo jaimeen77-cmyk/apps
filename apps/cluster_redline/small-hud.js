@@ -4,12 +4,15 @@
 // of which the windscreen shows HUD_VIEW (562 x 280): on such a car the RPM screen was refused (target_unavailable) and the
 // other parts were cut off, only what lies in the picture's top left 480 x 240 showing.
 //
-// fit(client): the app goes on placing on 800 x 480; what leaves for the renderer is moved and scaled so that HUD_VIEW fills
-// the small HUD (0.85 x, the same shape). With any other size nothing is changed. The settings' places stay the same.
+// A Z4's photo of the HUD grid (2026-12-24): of the 480 x 240 its windscreen shows x 36-444, y 53-186, its middle, with the
+// car's own limit sign (x 37-83, y 82-131) and speed (from x 148, y 153 down) in it.
+// fit(client): the app goes on placing on 800 x 480; what leaves for the renderer is moved and scaled so that all of HUD_VIEW
+// lies in the part that is seen (0.475 x, the same shape, in the middle: right of the limit sign). With any other size
+// nothing is changed. The settings' places stay the same.
 const { HUD_VIEW } = require('./display-config');
-const SMALL = { w: 480, h: 240 }, SMALL_NAME = 'hud:480x240', FULL_NAME = 'hud:800x480';
-const K = Math.min(SMALL.w / HUD_VIEW.w, SMALL.h / HUD_VIEW.h);
-const OX = SMALL.w / 2 - (HUD_VIEW.x + HUD_VIEW.w / 2) * K, OY = SMALL.h / 2 - (HUD_VIEW.y + HUD_VIEW.h / 2) * K;
+const SEEN = { x: 36, y: 53, w: 408, h: 133 }, SMALL_NAME = 'hud:480x240', FULL_NAME = 'hud:800x480';
+const K = Math.min(SEEN.w / HUD_VIEW.w, SEEN.h / HUD_VIEW.h);
+const OX = SEEN.x + SEEN.w / 2 - (HUD_VIEW.x + HUD_VIEW.w / 2) * K, OY = SEEN.y + SEEN.h / 2 - (HUD_VIEW.y + HUD_VIEW.h / 2) * K;
 /** A message's x, y, w, h (those it has) from the 800 x 480 picture to the small HUD: a copy, the rest as it is. */
 function place(m) {
     const o = Object.assign({}, m);
@@ -17,6 +20,7 @@ function place(m) {
     if (typeof m.y === 'number') o.y = Math.round(m.y * K + OY);
     if (typeof m.w === 'number') o.w = Math.max(1, Math.round(m.w * K));
     if (typeof m.h === 'number') o.h = Math.max(1, Math.round(m.h * K));
+    if (m.op === 'layer' && m.kind === 'image' && !m.sampling) o.sampling = 'bilinear';   // drawn at half its size: smooth
     return o;
 }
 function fit(client) {
@@ -40,4 +44,4 @@ function fit(client) {
     };
     return client;
 }
-module.exports = { fit, place, K, SMALL };
+module.exports = { fit, place, K, SEEN };

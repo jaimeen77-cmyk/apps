@@ -4,7 +4,7 @@
 
 ## 1.6.76: the smaller HUD (G29 Z4 ...)
 
-On cars with the smaller HUD nothing showed (`target_unavailable`). Everything is now drawn at 0.85 of the size to fit it. Other cars' displays are unchanged. Needs `cluster-render` 0.8.21 or later.
+On cars with the smaller HUD nothing showed (`target_unavailable`). Everything is now drawn at 0.48 of the size to fit it. Other cars' displays are unchanged. Needs `cluster-render` 0.8.21 or later.
 
 ## 1.6.74: a reply with the roller held
 
