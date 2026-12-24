@@ -56,7 +56,7 @@ function turnOf(b){
 /** One event of the union: {kind, m (metres or null), raw (camera kinds only), turn (the other kinds: turnOf)}. */
 function eventOf(e){
  if(!object(e))return null;const keys=Object.keys(e).filter(k=>e[k]!==undefined&&e[k]!==null);if(keys.length!==1)return null;
- const b=object(e[keys[0]])?e[keys[0]]:{},d=object(b.formattedDistance)?b.formattedDistance:null,n=d?Number(d.rawDistance):NaN,k=d&&UNITS[d.unit];
+ const b=object(e[keys[0]])?e[keys[0]]:{},d=object(b.formattedDistance)?b.formattedDistance:null,n=d?Number(d.rawDistance):NaN,t=d?parseFloat(String(d.distance||'')):NaN,k=d&&UNITS[d.unit]&&(isFinite(t)&&UNITS[d.unit]>1&&n>t*UNITS[d.unit]/2?1:UNITS[d.unit]);   /* (1.6.67) '7.4' KM comes with 7429, metres */
  const out={kind:keys[0].slice(0,40),m:isFinite(n)&&k?Math.round(n*k):null};
  if(CAM.test(out.kind))out.raw=plain(b,0);else{const t=turnOf(b);if(t)out.turn=t;}
  return out;

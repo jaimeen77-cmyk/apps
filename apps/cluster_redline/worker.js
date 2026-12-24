@@ -29,7 +29,7 @@ const MDRIVE = 'de.bmw.infotainment.misc.MDrive';
 const LIGHT = 'de.bmw.body.Light';
 const {TurnSignal} = require('./turn-signal');
 const {TurnOverlay} = require('./turn-overlay');
-const {VehicleAlerts,SAMPLE:ALERT_SAMPLE} = require('./vehicle-alerts');
+const {VehicleAlerts,cameraOf,SAMPLE:ALERT_SAMPLE} = require('./vehicle-alerts');
 const {AlertOverlay} = require('./alert-overlay');
 const {GreetingOverlay} = require('./greeting-overlay');
 const DOOR = require('./door-alert');
@@ -955,7 +955,7 @@ function start(ctx) {
                   lane: !!(lv && (lv.left === 'over' || lv.right === 'over')), light: live && lightGoNow, lead: !!(live && departureOn && going), headway: !!(live && hw),
                   tpms: !!tpmsNow, ice: !!iceNow, rest: !!restNow, battery: !!batteryNow }, config, at); }
             // (1.3.99) one badge: the navigation's own camera event first, else the public list's (speed-cams.js); the speed now
-            const navCam = carAlerts && carAlerts.camera, listCam = camAlert && camAlert.camera, shownAlerts = carAlerts || listCam ? Object.assign({}, carAlerts || {}, { camera: navCam || listCam || null, speed: speedKmh }) : null;
+            const navCam = carAlerts && carAlerts.camera, listCam = camAlert && camAlert.camera, shownAlerts = carAlerts || listCam ? Object.assign({}, carAlerts || {}, { camera: cameraOf(navCam, listCam), speed: speedKmh }) : null;
             const alertNow = alertOverlay.tick(config, D.previewShows(pv, config.hudCarAlerts !== 'off', (p) => p === 'CarAlert') ? Object.assign({ preview: true }, ALERT_SAMPLE) : underPdc([D.navRect(config, 'CarAlert')]) ? null : shownAlerts);
             // (1.6.65) a phone's message, unless something about the drive shows: a vehicle alert, a cut-in / pedestrian, the parking
             // radar, a door open while moving, the greeting. The large one takes the whole HUD: the layout under it is left out

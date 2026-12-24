@@ -6,8 +6,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user's photo: the four picture cards of the lane lines (1.6.63) were empty in the car. The car's canvas has no `drawImage`, only the PC preview's has, so the pictures never showed there. They are drawn as rectangles kept in a layer now (`settings-ui.js` picture). The HUD itself was not affected.
 - The same for the preview badges of **Badge border and background**, which failed silently in the car.
+- The user: from how far does the car's own speed camera alert come? The HUD's should match it. In the first navigation log the car lists its cameras up to 7 km ahead and starts to warn (guiding step GS31, with its speeding verdict) at about 300 m before a camera of 40 km/h. While the car's navigation guides, a camera shows from that step now, not from 1 km (`vehicle-alerts.js`). Cameras of 70 km/h and more still show from 1 km, as the user chose in 1.6.52. The public list's alert already starts at 300 m in town. One camera was driven up to in the log; the step's distance on faster roads is not known yet.
+- The user: do section cameras show too? They do, but with the car's navigation guiding its own event took the place of the section's average speed and the distance left. In a section those stay now (`cameraOf`). No section camera was in the log, so how this car sends one is still unseen.
+- A distance the car gives in km comes with its raw value in metres; it was read 1000 times too far (only in the log and for events over 1 km away, not shown).
 - The first phone-check.log: with no app on the phone the car says that a call rings (`aggregatedCallState` 1, then 0) and that a message changed (`Message.messageChangeEvent`, 28 bytes: an id, no text). The text has to be asked for (`queryMessages`), in a form not known yet. Helper 0.15.2 copies the catalog's descriptions of the message, call and call list services into the log and listens to the call list, sizes only.
-- Tests: `phone-check`; `lane-looks` draws both screens on the car's kind of canvas too.
+- Tests: `car-alerts`; `phone-check`; `lane-looks` draws both screens on the car's kind of canvas too.
 
 ## HUD Redline 1.6.66 (phone message check), lead helper 0.15.1
 
