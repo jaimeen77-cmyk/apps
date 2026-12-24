@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.67: the lane cards show their pictures
+
+- Fixed: the Basic, Basic+ and 8-bit cards of the lane lines settings were empty in the car. So was the preview of the badge border setting.
+
 ## 1.6.66: a check for messages without a phone app
 
 - Basic -> QR log collection -> **Phone message check** records whether the car itself passes on texts, app notifications and calls, with no app on the phone. No contents are written.

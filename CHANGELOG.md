@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.67 (the lane pictures in the car)
+
+- The user's photo: the four picture cards of the lane lines (1.6.63) were empty in the car. The car's canvas has no `drawImage`, only the PC preview's has, so the pictures never showed there. They are drawn as rectangles kept in a layer now (`settings-ui.js` picture). The HUD itself was not affected.
+- The same for the preview badges of **Badge border and background**, which failed silently in the car.
+- Tests: `lane-looks` draws both screens on the car's kind of canvas too.
+
 ## HUD Redline 1.6.66 (phone message check), lead helper 0.15.1
 
 - The user does not want to install an app on the phone for messages on the HUD. A value check first: does the head unit itself give anything of the phone's texts, app notifications or calls? QR log collection -> **Phone message check** (`phoneCheck`, off by default) records **phone-check.log** (`phone-check.js`). Nothing new shows on the HUD.
