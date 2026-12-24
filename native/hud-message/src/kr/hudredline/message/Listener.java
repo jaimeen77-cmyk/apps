@@ -1,0 +1,69 @@
+package kr.hudredline.message;
+
+import android.app.Notification;
+import android.app.Person;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Parcelable;
+import android.provider.Telephony;
+import android.service.notification.NotificationListenerService;
+import android.service.notification.StatusBarNotification;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** KakaoTalk's and the text message app's notifications, read as the phone shows them, to the car; calls: Calls. All others
+ *  are left alone. */
+public final class Listener extends NotificationListenerService {
+    private static final String KAKAO = "com.kakao.talk";
+    private static final List<String> SMS = Arrays.asList("com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms");
+    // the last message of each notification: apps post the same one again when something else about it changes
+    private final Map<String, String> seen = new LinkedHashMap<String, String>() {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > 100; }
+    };
+
+    private Calls calls;
+
+    @Override public void onCreate() { super.onCreate(); calls = new Calls(this); }
+    @Override public void onListenerConnected() { Note.add(this, "notification access on"); }
+    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.end(); }
+    @Override public void onNotificationRemoved(StatusBarNotification s) { calls.removed(s.getKey()); }
+    @Override public void onNotificationPosted(StatusBarNotification s) {
+        String pkg = s.getPackageName(), app = KAKAO.equals(pkg) ? "kakao" : SMS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(this)) ? "sms" : null;
+        Notification n = s.getNotification();
+        if (n == null || calls.posted(s.getKey(), pkg, KAKAO.equals(pkg), n)) return;
+        if (app == null || !Car.paired(this)) return;
+        SharedPreferences p = Car.prefs(this);
+        if (!p.getBoolean(app, true)) return;
+        String what = app + " notification";
+        if ( (n.flags & (Notification.FLAG_GROUP_SUMMARY | Notification.FLAG_ONGOING_EVENT)) != 0) { Note.add(this, what + ": left out, a summary or a running one"); return; }
+        Bundle x = n.extras;
+        String who = str(x, Notification.EXTRA_TITLE), text = str(x, Notification.EXTRA_BIG_TEXT), room = str(x, Notification.EXTRA_CONVERSATION_TITLE);
+        if (text.isEmpty()) text = str(x, Notification.EXTRA_TEXT);
+        if (room.isEmpty()) room = str(x, Notification.EXTRA_SUB_TEXT);
+        long when = n.when;
+        Parcelable[] all = x.getParcelableArray(Notification.EXTRA_MESSAGES);
+        if (all != null && all.length > 0) {
+            List<Notification.MessagingStyle.Message> list = Notification.MessagingStyle.Message.getMessagesFromBundleArray(all);
+            if (!list.isEmpty()) {
+                Notification.MessagingStyle.Message m = list.get(list.size() - 1);
+                CharSequence from = m.getSender();
+                if (Build.VERSION.SDK_INT >= 28) { Person person = m.getSenderPerson(); if (person != null) from = person.getName(); }
+                if (from == null) { Note.add(this, what + ": left out, written by the phone's own user"); return; }
+                who = from.toString(); when = m.getTimestamp();
+                if (m.getText() != null) text = m.getText().toString();
+                if (m.getDataUri() != null) what += ", a picture with the message";
+            }
+        }
+        if (x.containsKey(Notification.EXTRA_PICTURE) || x.containsKey("android.pictureIcon")) what += ", a picture";
+        if (who.isEmpty() && text.isEmpty()) { Note.add(this, what + ": left out, no name and no text"); return; }
+        String same = who + "\n" + text + "\n" + when;
+        synchronized (seen) { if (same.equals(seen.put(s.getKey(), same))) return; }
+        Note.add(this, what + ": name " + who.length() + " letters, text " + text.length() + (all != null && all.length > 0 ? ", as a chat" : ""));
+        Car.send(this, app, who, room, text, null);
+    }
+
+    private static String str(Bundle b, String k) { CharSequence v = b.getCharSequence(k); return v == null ? "" : v.toString().trim(); }
+}

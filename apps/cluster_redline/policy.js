@@ -95,7 +95,7 @@ function full(raw) {
     // Cluster yields while route guidance (Waze included) shows on the HUD (kept outside app.json): off / on ('phone';
     // the earlier third choice 'any' reads as on).
     out.roadLog = raw.roadLog === 'on' ? 'on' : 'off';
-    ['roadLogMissAt', 'logClearAt', 'gifPageUntil', 'setupPageUntil', 'reportPageUntil'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
+    ['roadLogMissAt', 'logClearAt', 'gifPageUntil', 'setupPageUntil', 'reportPageUntil', 'msgPageUntil', 'msgTestAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.37) the gong test: when Play / List was pressed, and the gong's number (0-255)
     ['gongTestAt', 'gongListAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.40) the greetings' sounds: on / off (off by default) and the car's gong type value (16 SAMPLE_GONG by default)

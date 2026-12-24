@@ -176,6 +176,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   96 subscriptions, a third redline-someip); probe.txt lists them and every value that came, the different ones counted.
 - 0.11.2: the event group read from the descriptions' `"groups"` (`{"event": {"id": 32772, "groups": [2]}}` on the user's
   car); 0.11.1 took the id's low part and asked for the park distance in the wrong group.
+- 0.15.0: a phone's messages for the HUD (app 1.6.65, `messages.js`): `/msg` on the phone page (pairing, `hud-message.apk` built from `native/hud-message`, encrypted messages), the steering wheel's right roller, and its hold from the car's own list (`/run/mgu-renderd/wheelgate`), only while the app asks.
 - 0.10.0: the front camera's traffic light (0xd536 TrafficLightRecognitionFrontCameraLegacy, event 0x8001: nine UInt8s,
   ID 63 none; Color 0 red, 2 green, 3 yellow on a Korean G20) sent as `light: {rx, at, data: {id, x, y, z, status, arrow,
   dir, color, q}}` for Cluster Redline's HUD traffic light and green light alert. Read only.
