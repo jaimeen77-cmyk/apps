@@ -9,8 +9,8 @@ const open = (o, send) => { out.length = 0; const b = new PM.MessageBox(send || 
 const hold = (b, t) => { b.press(t); assert.strictEqual(b.view(t + 500).kind, 'open'); assert.strictEqual(b.view(t + 600).kind, 'pick', 'opens while still held'); b.release(900, t + 900); };
 const shot = (n, v) => { const im = PM.draw(v); if (process.env.SHOT) fs.writeFileSync(process.env.SHOT + '-' + n + '.png', im.png()); return im; };
 {   // held, turned, pressed, 3 s, sent
-    const b = open(); shot('open', b.view(300)); hold(b, 1000); let v = b.view(2000); assert.deepStrictEqual([v.kind, v.text, v.who], ['pick', '운전 중이에요', '홍길동']); shot('pick', v);
-    b.turn(1, 2100); assert.strictEqual(b.view(2100).text, '10분 뒤 도착해요'); b.turn(-9, 2200); assert.strictEqual(b.view(2200).text, '네'); b.turn(1, 2300);
+    const b = open(); shot('open', b.view(300)); hold(b, 1000); let v = b.view(2000); assert.deepStrictEqual([v.kind, v.text, v.who], ['pick', '전화할게요', '홍길동'], 'the first of the user\'s three'); assert.deepStrictEqual([v.before, v.after], ['', '운전 중이에요']);
+    b.turn(2, 2100); assert.strictEqual(b.view(2100).text, '10분 뒤 도착해요'); b.turn(-9, 2200); assert.strictEqual(b.view(2200).text, '전화할게요'); b.turn(1, 2300); shot('pick', b.view(2300));
     b.press(2400); b.release(60, 2460); v = b.view(2460); assert.deepStrictEqual([v.kind, v.sec], ['wait', 3]); shot('wait', v); b.view(5300); assert.strictEqual(out.length, 0, 'not before 3 s');
     v = b.view(5400); assert.strictEqual(v.kind, 'sending'); shot('sending', v); assert.strictEqual(out.length, 1); assert.deepStrictEqual([out[0].t, out[0].same, out[0].text], ['reply', 'a1', '운전 중이에요']);
     b.press(5500); b.view(5600); b.replied({ rid: 'other', ok: true }, 5600); assert.strictEqual(b.view(5600).kind, 'sending'); b.replied({ rid: out[0].rid, ok: true }, 5700); v = b.view(5700); assert.strictEqual(v.result, 'sent'); shot('sent', v); assert.strictEqual(b.view(5700 + PM.DONE_MS), null); assert.strictEqual(out.length, 1);
@@ -37,6 +37,11 @@ const shot = (n, v) => { const im = PM.draw(v); if (process.env.SHOT) fs.writeFi
     b = open({ room: '가족' }); hold(b, 1000); v = b.view(1700); assert.strictEqual(v.who, '홍길동 · 가족', 'a group is named'); shot('group', v);
     b = new PM.MessageBox((x) => out.push(x)); out.length = 0; b.add(PM.SAMPLE(), 0); b.press(10); b.release(50, 60); hold(b, 1000); b.press(2000); b.view(5000); v = b.view(5001); assert.strictEqual(v.result, 'test'); shot('test', v); assert.strictEqual(out.length, 0, 'the test sends nothing');
 }
+{   // (1.6.75, the user: "let me edit them in the app") the phone's own ones, sent as written, drawn as the HUD can; emptied: the three
+    const E = JSON.parse(fs.readFileSync(path.join(__dirname, 'phone-picture.json'), 'utf8')).emoji, em = Object.keys(E)[0], own = ['지금 가고 있어요 ' + em, '회의 끝나고 바로 다시 연락드릴게요. 조금만 기다려 주세요', '네'];
+    let b = open({ replies: own, emoji: E }); hold(b, 1000); let v = b.view(1700); assert(/^지금 가고 있어요 [\ue000-\ue00b]$/.test(v.text), v.text); shot('own', v); b.turn(1, 1800); shot('long', b.view(1800)); assert.strictEqual(b.view(1800).after, '네'); b.turn(2, 1900); assert.strictEqual(b.view(1900).text, '답장 안 함'); b.turn(-9, 2000); b.press(2100); b.view(2100); b.view(5100); assert.strictEqual(out[0].text, own[0]);
+    b.replied({ rid: out[0].rid, ok: true }, 5200); b.view(9000); b.add(PM.SAMPLE(), 9100); b.press(9100); hold(b, 9200); assert.strictEqual(b.view(9900).after.slice(0, 2), '회의', 'the test message shows them too'); assert.strictEqual(PM.wordsOf([]).length, 3); assert.deepStrictEqual(PM.wordsOf([' ', 5, 'a']), ['a']); assert.strictEqual(PM.wordsOf(Array(20).fill('x')).length, 8);
+}
 {   // the drawings: inside the picture, the chosen one on yellow
     const b = open(); hold(b, 1000); const im = PM.draw(b.view(1700)), at = (x, y) => Array.from(im.d.slice((y * im.w + x) * 4, (y * im.w + x) * 4 + 4)); assert.deepStrictEqual(at(40, 168), [254, 229, 0, 255]); assert.strictEqual(at(40, 110)[3], 0);
     assert(PM.isLarge(b.view(1700)) && !PM.isLarge({ kind: 'line' })); assert.strictEqual(PM.coverOf(b.view(1700), {}).h, PM.coverOf({ kind: 'open' }, {}).h);
@@ -50,6 +55,7 @@ const shot = (n, v) => { const im = PM.draw(v); if (process.env.SHOT) fs.writeFi
     const read = (s) => { const b = Buffer.from(s, 'base64'), d = crypto.createDecipheriv('aes-256-gcm', key, b.slice(0, 12)); d.setAuthTag(b.slice(-16)); return JSON.parse(Buffer.concat([d.update(b.slice(12, -16)), d.final()]).toString()); }, sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     assert.strictEqual((await post('msg/send', { id: '1', app: 'kakao', who: 'a', text: 'b', same: 'a1', reply: true })).code, 200); assert.strictEqual(sent.pop().reply, true); await post('msg/send', { id: '2', app: 'kakao', who: 'a', text: 'b', reply: true }); assert(!('reply' in sent.pop()), 'without its mark it cannot be answered');
     assert.strictEqual((await post('msg/wait', { id: 'x', wait: true }, crypto.randomBytes(32))).code, 403); assert.strictEqual((await post('msg/wait', { id: 'x', who: 'a' })).code, 403); assert.strictEqual((await post('msg/send', { id: 'x', wait: true })).code, 403);
+    await post('msg/send', { id: '2b', app: 'sms', who: 'a', text: 'b', same: 'a1', reply: true, replies: [' 네\u0007 ', '', 5, 'x'.repeat(99)].concat(Array(9).fill('y')) }); { const r = sent.pop().replies; assert.deepStrictEqual(r.slice(0, 2), ['네', 'x'.repeat(60)]); assert(r.length <= 8); } await post('msg/send', { id: '2c', app: 'sms', who: 'a', text: 'b', same: 'a1', replies: ['네'] }); assert(!('replies' in sent.pop()));
     // it waits, then the driver chooses
     let p = post('msg/wait', { id: 'w1', wait: true }); await sleep(60); m.replyTo({ rid: 'r1', same: 'a1', text: '운전 중이에요' }); let a = await p; assert.deepStrictEqual(read(a.v.r), { for: 'w1', rid: 'r1', same: 'a1', text: '운전 중이에요' }); assert(!/r1/.test(JSON.stringify(a.v).replace(a.v.r, '')));
     await post('msg/send', { id: '3', replied: 'r1', ok: true }); assert.deepStrictEqual(sent.pop(), { t: 'replied', rid: 'r1', ok: true });

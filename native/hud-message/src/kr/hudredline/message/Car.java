@@ -51,7 +51,9 @@ final class Car {
 
     /** same: the same for a message told again, with the picture that came later. picture: where it is (Photo.in), or null. */
     static void send(Context context, String app, String who, String room, String text, String same, Object picture, boolean reply, Done done) {
-        put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)).put("emoji", Emoji.of(who, room, text)).put("same", same).put("photo", photo(context, picture)).put("reply", reply), code -> {
+        JSONArray own = reply ? Phrases.own(context) : null;
+        String replies = own == null ? null : own.toString();
+        put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)).put("emoji", Emoji.of(who, room, text, replies)).put("same", same).put("photo", photo(context, picture)).put("reply", reply).put("replies", own), code -> {
             if (code == OK && reply) listen(context);
             if (done != null) done.result(code);
         });

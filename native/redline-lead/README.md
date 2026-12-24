@@ -179,6 +179,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.4: a message's emoji and picture, as the phone app 1.2 sends them, checked and passed on (app 1.6.71); a message may be 512 KB.
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
+- 0.15.8: carries the phone app 1.6 and hands on the ready replies written there (app 1.6.75). Not kept or logged.
 - 0.15.7: carries the phone app 1.5; how long the roller was held, and a reply chosen in the app handed to the phone that asks for it (`POST /msg/wait`, app 1.6.74). Nothing of it kept or logged.
 - 0.15.3: `hud-message.apk` 1.1 (a phone call that did not show, app 1.6.70).
 - 0.15.2: `phone-check.log` also holds the catalog's descriptions of the message, call and call list services with their data types, and listens to the call list (sizes only).

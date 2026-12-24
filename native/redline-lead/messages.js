@@ -66,7 +66,7 @@ function open(key, body) {
         if (Array.isArray(v.plan)) { const id = str(v.id, 64); return id ? { m: { id, plan: planOf(v.plan) }, log } : null; }
         if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; return c.id ? { m: Object.assign(c, emojiOf(v.emoji)), log } : null; }
         const m = { id: str(v.id, 64), app: v.app === 'kakao' ? 'kakao' : 'sms', who: str(v.who, 60), room: str(v.room, 60), text: str(v.text, 1000) };
-        return m.id && (m.who || m.text) ? { m: Object.assign(m, v.same ? { same: str(v.same, 16) } : {}, v.same && v.reply === true ? { reply: true } : {}, emojiOf(v.emoji), photoOf(v.photo)), log } : null;
+        return m.id && (m.who || m.text) ? { m: Object.assign(m, v.same ? { same: str(v.same, 16) } : {}, v.same && v.reply === true ? Object.assign({ reply: true }, repliesOf(v.replies)) : {}, emojiOf(v.emoji), photoOf(v.photo)), log } : null;
     } catch (e) { return null; }
 }
 /** (0.15.6, phone app 1.4) the calendar's next days: [{f, t: the day's start and end, l: [{h: "10:30", e: its end, s: title}]}];
@@ -79,11 +79,13 @@ function emojiOf(v) {
     Object.keys(v).slice(0, 12).forEach((k) => { if (k.length <= 32 && typeof v[k] === 'string' && v[k].length <= 14000 && /^[A-Za-z0-9+/]+=*$/.test(v[k])) { out[k] = v[k]; n++; } });
     return n ? { emoji: out } : {};
 }
+/** (0.15.8, phone app 1.6) the ready replies as written in the phone app, at most 8 of 60 letters; none: the app's own. */
+function repliesOf(v) { const l = Array.isArray(v) ? v.slice(0, 8).map((s) => str(s, 60)).filter(Boolean) : []; return l.length ? { replies: l } : {}; }
 /** (0.15.4) the message's picture: {w, h: at most 190, z: RGB rows deflated, base64}; same: a message told again with it. */
 function photoOf(v) { return v && [v.w, v.h].every((n) => Number.isInteger(n) && n > 0 && n <= 190) && typeof v.z === 'string' && v.z.length <= 200000 && /^[A-Za-z0-9+/]+=*$/.test(v.z) ? { photo: { w: v.w, h: v.h, z: v.z } } : {}; }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람, 오늘 일정을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.5)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
+    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람, 오늘 일정을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.6)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';

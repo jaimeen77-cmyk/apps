@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.75 (your own ready replies), lead helper 0.15.8, phone app 1.6
+
+- The user: the ready replies are "I'll call you", "I'm driving" and "There in 10 minutes", in this order, and can be edited in the app. "Yes, okay" is gone, "No reply" stays the last. The first is chosen when the list opens (before: the second).
+- The phone app has them under 4. (`Phrases.java`): written, added (at most 8, 40 letters each), deleted, moved up, or put back. They go to the car with each message that can be answered; unchanged, the car shows its own three. The car's Test message shows the last ones received.
+- A long one is drawn smaller on the HUD; its emoji show, and it is sent as written.
+- Tests: `phone-reply`, `native/hud-message/test` (`PhrasesTest`).
+
 ## HUD Redline 1.6.74 (a ready reply with the roller held), lead helper 0.15.7, phone app 1.5
 
 - The user: answer KakaoTalk with the roller, "hold it and choose"; text messages too. On an open message the right roller held 0.6 s opens the ready replies (their mock-up's "2-B", the chosen one large): Yes, okay / I'm driving / There in 10 minutes / I'll call you / No reply. Turned: chooses. Pressed: it goes after 3 s, and pressed again within them it is taken back. Left alone for 10 s: nothing is sent. A short press closes the message as before, now when it is let go; turning only moves the text.

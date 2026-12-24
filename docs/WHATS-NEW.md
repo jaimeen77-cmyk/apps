@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.75: your own ready replies
+
+The ready replies are now "I'll call you", "I'm driving" and "There in 10 minutes", and you can write your own in the phone app. Scan the QR code of the message alerts again and install **HUD message app 1.6** over the old one. Needs lead helper 0.15.8.
+
 ## 1.6.74: a reply with the roller held
 
 With a KakaoTalk or text message open on the HUD, **hold** the steering wheel's right roller to choose a ready reply. Turn to choose, press to send it after 3 s, press again to take it back. Scan the QR code of the message alerts again and install **HUD message app 1.5** over the old one. Needs lead helper 0.15.7.
