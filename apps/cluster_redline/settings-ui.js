@@ -126,7 +126,9 @@ const WARM_ITEM={key:'hudWarm',label:'Engine warm-up',type:'action'};
 const TPMS_ITEM={key:'hudTpms',label:'Tyre pressure alert',type:'action'};
 const ICE_ITEM={key:'hudIce',label:'Ice warning',type:'action'},REST_ITEM={key:'hudRest',label:'Rest alert',type:'action'},BATTERY_ITEM={key:'hudBattery',label:'Battery low',type:'action'};
 // (1.5.53, the user) the music line on the HUD: off / on, its Position / size
-const MSG_ITEM={key:'hudMsg',label:'Messages · calls',type:'action'};
+const MSG_ITEM={key:'hudMsg',label:'Phone link',type:'action'};
+// (1.6.83, the user: "put what is linked with the phone there") what the phone may show on the HUD, each switched on its own
+const LINKS=[['linkKakao','KakaoTalk'],['linkSms','Text'],['linkTel','Call'],['linkWeather','Weather'],['linkBattery','Phone battery']];
 const MUSIC_ITEM={key:'hudMusic',label:'Music',type:'action'};
 // (1.4.45, the user) the parking radar: on / off, what it does, the helper's values now, its Position / size
 const PDC_ITEM={key:'hudPdc',label:'Parking radar',type:'action'};
@@ -238,7 +240,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','phoneCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','phoneCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -355,11 +357,11 @@ class SettingsPage{
   if(item.key==='hudBattery')return cfg.hudBattery==='on'?tr('On')+' · '+tr('under')+' '+cfg.hudBatteryLow+'%':tr('Off');
   if(item.key==='hudTpms')return cfg.hudTpms==='on'?tr('On')+' · '+tr('under')+' '+cfg.hudTpmsLow+' '+require('./tpms-hud').unitName(cfg.hudTpmsUnit)+' · '+tr(cfg.hudTpmsShow==='10s'?'10 s at each start':'Always'):tr('Off');
   if(item.key==='hudWarm')return cfg.hudWarm==='on'?tr('On')+' · '+tr('warm at')+' '+cfg.hudWarmOil+'°'+(cfg.hudWarmRpm>0?' · ~'+cfg.hudWarmRpm+' rpm':''):tr('Off');
-  if(item.key==='hudMsg')return tr(cfg.hudMsg==='on'?'On':'Off');
+  if(item.key==='hudMsg'){const l=LINKS.filter(o=>cfg[o[0]]==='on').map(o=>tr(o[1]));return cfg.hudMsg!=='on'?tr('Off'):l.length?l.join(' · '):tr('On');}
   if(item.key==='hudMusic')return tr(cfg.hudMusic==='on'?'Always':cfg.hudMusic==='change'?'New song, 3 s':'Off');
   if(item.key==='hudTrafficLight')return tr(cfg.hudTrafficLight==='off'?'Off':'On')+(cfg.hudTrafficLight!=='off'?' · '+tr('Green light alert')+' '+tr(cfg.hudLightGo==='off'?'Off':'On'):'');
   if(item.key==='hudLaunch')return tr(cfg.hudLaunch==='on'?'On':'Off')+(cfg.launchBest>0?' · '+tr('best')+' '+cfg.launchBest.toFixed(2)+' s':'');
-  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudTrafficLight!=='off','Traffic light'],[cfg.hudWeather!=='off','Weather'],[cfg.hudMusic==='on'||cfg.hudMusic==='change','Music'],[cfg.hudMsg==='on','Messages · calls'],[cfg.hudPdc==='on','Parking radar'],[cfg.hudTurnSignals==='on','Turn signals on HUD']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
+  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudTrafficLight!=='off','Traffic light'],[cfg.hudWeather!=='off','Weather'],[cfg.hudMusic==='on'||cfg.hudMusic==='change','Music'],[cfg.hudMsg==='on','Phone link'],[cfg.hudPdc==='on','Parking radar'],[cfg.hudTurnSignals==='on','Turn signals on HUD']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
   if(item.key==='vehiclePreset'){const e=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===cfg.engineProfile);return (e?t(e[1]):'')+' · '+cfg.powerUnit+' · '+(cfg.torqueUnit==='kgfm'?'kgf·m':'Nm')+' · '+tr('Shift')+' '+shiftText(cfg);}
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
@@ -1090,11 +1092,11 @@ class SettingsPage{
   [['same','Same size'],['big','Larger']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1100+i*172,226,160,52,()=>set('hudWeatherTemp',o[0]),cfg.hudWeatherTemp===o[0],'weathertemp-'+o[0]));
   [tr('A small box on the HUD: the weather the front camera sees (clear, rain, snow, fog, glare) and the outside temperature.'),tr('When it changes: only for a few seconds when it turns to rain, snow, fog or glare.'),tr('It needs the lead-car helper 0.11.2 (Store); the car does not give it to the app.'),tr('Position / size: Basic → HUD position / size → HUD features.')].forEach((l,i)=>cv.text(l,100,262+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   const NAMES={clear:'Clear',rain:'Rain',snow:'Snow',fog:'Fog',glare:'Glare'},h=pd&&pd.helper;
-  const now=!w?tr('waiting for the background app'):w.kind?tr(NAMES[w.kind])+(typeof w.intensity==='number'?' · '+tr('intensity')+' '+w.intensity:''):h&&h.child==='old_helper'?tr('helper 0.11.2 needed'):!h?tr('Lead-car helper')+': '+tr('not connected'):typeof w.age==='number'?tr('weather unknown'):tr('nothing received yet');
+  const ph=cfg.hudMsg==='on'&&cfg.linkWeather==='on',now=!w?tr('waiting for the background app'):w.kind?tr(NAMES[w.kind])+(typeof w.intensity==='number'?' · '+tr('intensity')+' '+w.intensity:''):h&&h.child==='old_helper'?tr('helper 0.11.2 needed'):!h?tr('Lead-car helper')+': '+tr('not connected'):typeof w.age==='number'?tr('weather unknown'):tr('nothing received yet');
   // (1.5.42, helper 0.13.15) rain from the wipers: 3 wipes within a minute is rain, 2 minutes without one ends it
   {const wp=w&&w.wiper,txt=!wp||wp.hex===null?tr('Wipers')+': '+tr('nothing received yet')+' ('+tr('helper 0.13.15 needed')+')':tr('Wipers')+': '+tr(wp.hex==='0e'?'at rest':'wiping')+' · '+tr('wipes in the last minute')+' '+wp.recent+(wp.rain?' · '+tr('rain (wipers)'):'');
    cv.text(txt+' · '+tr('3 wipes within a minute show rain'),100,376,18,wp&&wp.rain?'#5ee08f':'#c1cddd',{literal:true});}
-  cv.text(tr('Camera')+': '+now,100,400,20,'#ffad45',{literal:true});
+  cv.text((ph?tr('From the phone while it is connected')+' · ':'')+tr('Camera')+': '+now,100,400,20,'#ffad45',{literal:true});
   // (1.5.27, the user) what the car sends now, small: the bytes as received (sight, weather, intensity) and how they read
   cv.text(this.weatherRaw(),100,428,17,'#8d97a4',{literal:true});
   this.button(cv,local,tr('Weather')+' · '+tr('Position / size'),84,448,700,64,()=>{this.weatherReturn=true;this.openLayout('features','Weather');},false,'weather-place');
@@ -1179,17 +1181,22 @@ class SettingsPage{
   this.button(cv,local,tr('Engine warm-up')+' · '+tr('Position / size'),84,448,700,64,()=>{this.warmReturn=true;this.openLayout('features','Warm');},false,'warm-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // (1.6.65, the user) A phone's messages: off / on, a test message, the roller's direction, the QR that pairs the phone
+ // (1.6.65, the user) A phone's messages: off / on, a test message, the roller's direction, the QR that pairs the phone;
+ // (1.6.83, the user, from a mock-up) Phone link: what it shows, one by one, with the weather and the phone's battery
  drawMsg(cv,cfg,targets){
-  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg.hudMsg==='on',x=this.liveState&&this.liveState.navShare,m=x&&x.msg,r=m&&m.roller;
-  cv.text(tr('Messages · calls'),100,126,32,'#ef4050',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>{if(o[0]==='off'&&on)this.settings.set('planClearAt',Date.now());set('hudMsg',o[0]);},(cfg.hudMsg||'off')===o[0],'msg-'+o[0]));
-  this.button(cv,local,tr('Test message'),616,146,300,64,()=>{if(on)set('msgTestAt',Date.now());},false,'msg-test');
-  [tr('Android phones only: KakaoTalk, text messages, who calls.'),tr('1. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('2. Scan the QR, install the app, then press Connect on the page'),tr('Right roller: press to open, turn to scroll, press to close, hold to reply.')].forEach((l,i)=>cv.text(l,100,250+i*32,19,i?'#c1cddd':'#f3f5f7',{literal:true}));
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg.hudMsg==='on',x=this.liveState&&this.liveState.navShare,m=x&&x.msg,r=m&&m.roller,p=this.liveState&&this.liveState.phoneLink;
+  cv.text(tr('Phone link'),100,126,32,'#ef4050',{literal:true});
+  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*186,146,176,56,()=>{if(o[0]==='off'&&on)this.settings.set('planClearAt',Date.now());set('hudMsg',o[0]);},(cfg.hudMsg||'off')===o[0],'msg-'+o[0]));
+  this.button(cv,local,tr('Test message'),476,146,250,56,()=>{if(on)set('msgTestAt',Date.now());},false,'msg-test');
+  cv.text(tr('Shown on the HUD'),100,232,20,'#f3f5f7',{literal:true});
+  // the weather switched on: its badge too, if that is off (it can be switched off again under Weather)
+  LINKS.forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*196,244,186,56,()=>{const to=cfg[o[0]]==='on'?'off':'on';if(o[0]==='linkWeather'&&to==='on'&&(cfg.hudWeather||'off')==='off')this.settings.set('hudWeather','always');set(o[0],to);},on&&cfg[o[0]]==='on','link-'+o[0].slice(4).toLowerCase()));
+  [tr('Weather: now, rain and snow ahead. The car\'s rough place goes to Open-Meteo. Battery: once at 15 %'),tr('Android: connect the phone to the car\'s Wi-Fi, scan the QR, install the app, press Connect'),tr('Right roller: press to open, turn to scroll, press to close, hold to reply.')].forEach((l,i)=>cv.text(l,100,328+i*26,18,'#c1cddd',{literal:true}));
   let why='';if(on)why=this.pageQr(cv,local,'msg#k='+(m&&m.key||''),'msg',!!(m&&m.key));
-  const old=on&&!why&&!m,say=!on?tr('Turn it on to see the QR.'):old?tr('Lead-car helper 0.15.0 needed (update the app in the Store)'):why||(!m.on?tr('opening the page'):tr('Received')+' '+(m.count||0)+(m.bad?' · '+tr('not paired')+' '+m.bad:'')+' · '+tr('Roller')+' '+(r&&r.rx?r.rx:r&&r.child==='registered'&&r.avail!==false?tr('waiting'):tr('not available in this car')));
-  cv.text(say,100,398,20,'#ffad45',{literal:true});
-  if(on&&m&&m.gate===false)cv.text(tr('The car\'s own list may open with the roller too (Controller gate 1.3.0 not found).'),100,428,17,'#91a1b6',{literal:true});
+  const old=on&&!why&&!m,ago=v=>v<60000?tr('just now'):this.agoText(Date.now()-v),heard=p&&typeof p.age==='number'&&p.age<600000?[tr('Phone connected')].concat(cfg.linkWeather!=='on'?[]:typeof p.weather==='number'?[tr('Weather')+' '+ago(p.weather)]:[tr('no weather yet')],typeof p.battery==='number'?[tr('Phone battery')+' '+p.battery+'%']:[]).join(' · ')+' · ':'',
+   say=!on?tr('Turn it on to see the QR.'):old?tr('Lead-car helper 0.15.0 needed (update the app in the Store)'):why||(!m.on?tr('opening the page'):heard+tr('Received')+' '+(m.count||0)+(m.bad?' · '+tr('not paired')+' '+m.bad:'')+' · '+tr('Roller')+' '+(r&&r.rx?r.rx:r&&r.child==='registered'&&r.avail!==false?tr('waiting'):tr('not available in this car')));
+  cv.text(say,100,410,19,'#ffad45',{literal:true});
+  if(on&&m&&m.gate===false)cv.text(tr('The car\'s own list may open with the roller too (Controller gate 1.3.0 not found).'),100,434,16,'#91a1b6',{literal:true});
   cv.text(tr('Roller direction'),100,490,22,'#f3f5f7',{literal:true});
   [['off','Normal'],['on','Reversed']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*232,448,220,64,()=>set('hudMsgFlip',o[0]),(cfg.hudMsgFlip||'off')===o[0],'msg-flip-'+o[0]));
   this.button(cv,local,tr('Position / size'),884,448,300,64,()=>{this.settings.set('msgPageUntil',0);this.msgReturn=true;this.placeDisplay='hud';this.placeMode='off';this.openPlace('msg');this.selectLayoutPart(0,true);},false,'msg-place');
@@ -1586,7 +1593,7 @@ class SettingsPage{
   [['driverProfiles',on?'on':'off','Settings per driver'],['greetHello',cfg.greetHello,'Greeting at the engine start'],['greetBrief',cfg.greetBrief,'Briefing under the greeting'],['greetPlan',cfg.greetPlan,'Today\'s schedule under the greeting'],['greetBye',cfg.greetBye,'Goodbye when the engine is switched off']].forEach(([key,now,label],i)=>{
    const y=140+i*57,plan=key==='greetPlan',col=on||!i?'#f3f5f7':'#7f8b9a';cv.text(tr(label),100,y+(plan?25:34),plan?24:26,col,{literal:true});
    // (1.6.73) the phone's schedule: whether the car has one, or what it needs
-   if(plan){const p=this.liveState&&this.liveState.plan;cv.text(cfg.hudMsg!=='on'?tr('Needs Messages · calls on (HUD lamps) and the phone app 1.4'):p&&p.at?tr('Left today')+' '+p.left+' · '+tr('from the phone')+' '+this.agoText(p.at):tr('Nothing from the phone yet (app 1.4, calendar allowed)'),100,y+46,16,'#91a1b6',{literal:true});}
+   if(plan){const p=this.liveState&&this.liveState.plan;cv.text(cfg.hudMsg!=='on'?tr('Needs Phone link on (HUD lamps) and the phone app 1.4'):p&&p.at?tr('Left today')+' '+p.left+' · '+tr('from the phone')+' '+this.agoText(p.at):tr('Nothing from the phone yet (app 1.4, calendar allowed)'),100,y+46,16,'#91a1b6',{literal:true});}
    // (1.6.9, the user) the goodbye: Trip summary / Goodbye / Off
    (key==='greetBye'?[['summary','Trip summary',244,234],['on','Goodbye only',244,234],['off','Off',244,234]]:[['on','On',366,352],['off','Off',366,352]]).forEach((o,j)=>this.button(cv,local,tr(o[1]),820+j*o[2],y,o[3],50,()=>{if(plan&&o[0]==='off'&&now!=='off')this.settings.set('planClearAt',Date.now());set(key,o[0]);},now===o[0],key+'-'+o[0]));
   });
@@ -2111,7 +2118,7 @@ class SettingsPage{
   cv.text(tr('Preview'),100,182,24,'#b8c5d4',{literal:true});
   [['off','Off'],['on','Preview screens set'],['all','Preview all screens']].forEach(([m,label],i)=>this.button(cv,targets,tr(label),300+[0,266,662][i],148,[250,380,380][i],56,()=>{this.placeMode=m;this.setPreview(false);this.changed();},(this.placeMode||'off')===m,'place-'+m));
   cv.text(tr(hud?'Shows the parts switched on together on the HUD, even with no guidance or warning; ends when the settings screen closes.':'Shows the cluster layout; ends when the settings screen closes.'),100,236,19,'#8d97a4',{literal:true});
-  const rows=hud?[['HUD layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)],['HUD features',tr('Turn signals')+' · '+tr('Door-open warning')+' · '+tr('Lead-car headway')+' · '+tr('0-100 screen')+' · '+tr('Navigation')+' · '+tr('Messages · calls'),'place-features',()=>this.openPlace('features')]]:[['Cluster layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)]];
+  const rows=hud?[['HUD layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)],['HUD features',tr('Turn signals')+' · '+tr('Door-open warning')+' · '+tr('Lead-car headway')+' · '+tr('0-100 screen')+' · '+tr('Navigation')+' · '+tr('Phone link'),'place-features',()=>this.openPlace('features')]]:[['Cluster layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)]];
   rows.forEach(([label,value,id,act],i)=>{const y=262+i*76;this.button(cv,targets,'',84,y,1100,64,act,false,id);cv.text(tr(label),108,y+43,28,'#f3f5f7',{literal:true});cv.text(value,1160,y+42,21,'#b8c5d4',{align:'right',literal:true});});
   // (1.6.79, the user) headway, traffic light, weather and vehicle alerts larger and apart, with one press; every car
   if(hud){const y=262+rows.length*76,undo=!!this.arrangeUndo;this.button(cv,targets,'',84,y,1100,64,()=>this.arrangeParts(),undo,'place-arrange');

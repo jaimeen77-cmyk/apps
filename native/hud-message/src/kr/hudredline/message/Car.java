@@ -122,6 +122,33 @@ final class Car {
         });
     }
 
+    /** (1.9) The phone's battery and the weather (Link.java), only in the car's network. A car's helper before 0.15.11 has no such
+     *  page (404): said as unreachable. */
+    static void link(Context context, Done done) {
+        Context c = context.getApplicationContext();
+        STATE.execute(() -> {
+            int code = UNREACHABLE;
+            try { code = !maybeNear(c) ? NO_WIFI : Link.round(c, new Link.Ask() {
+                @Override public int car(JSONObject o, JSONObject[] answer) throws Exception { return exchange(c, o, answer); }
+                @Override public String web(String url) throws java.io.IOException { return Link.web(c, url); }
+            }); } catch (Exception e) { Note.add(c, "phone state: " + e.getClass().getSimpleName()); }
+            done.result(code);
+        });
+    }
+    // its own thread: a message never waits for the weather
+    private static final ExecutorService STATE = Executors.newSingleThreadExecutor();
+    private static int exchange(Context c, JSONObject o, JSONObject[] answer) throws Exception {
+        String id = UUID.randomUUID().toString(), key = prefs(c).getString("key", null);
+        String[] got = new String[1];
+        answer[0] = null;
+        int code = now(c, "/msg/link", o.put("id", id).toString(), 3000, got, new StringBuilder());
+        if (code != OK || got[0] == null || key == null) return code;
+        JSONObject r = new JSONObject(Seal.open(key, new JSONObject(got[0]).optString("r")));
+        if (!id.equals(r.optString("for"))) return UNREACHABLE;   // an old answer sent again by someone else
+        answer[0] = r;
+        return OK;
+    }
+
     private static JSONObject photo(Context c, Object from) {
         JSONObject o = from == null ? null : Photo.of(c, from);
         if (from != null) Note.add(c, o == null ? "picture: not readable" : "picture: " + o.optInt("w") + " x " + o.optInt("h"));

@@ -21,7 +21,7 @@ function fromApp(v) {
 }
 class WeatherHud {
     constructor() { this.reset(); }
-    reset() { this.kind = null; this.intensity = null; this.at = null; this.pending = null; this.pendingAt = null; this.alertUntil = null; this.seen = 0; this.wipeTimes = []; this.wipeAt = null; this.wipeCount = undefined; this.wiperHex = null; this.wiperRain = false; this.wipesSeen = 0; }
+    reset() { this.kind = null; this.intensity = null; this.at = null; this.pending = null; this.pendingAt = null; this.alertUntil = null; this.seen = 0; this.wipeTimes = []; this.wipeAt = null; this.wipeCount = undefined; this.wiperHex = null; this.wiperRain = false; this.wipesSeen = 0; this.phoneKind = null; }
     /** (1.5.42) The helper's wiper value now: its bytes (hex) and its count of wipes so far (helper 0.13.15). */
     wiper(hex, count, now) {
         if (typeof hex !== 'string' || !hex) return;
@@ -46,12 +46,17 @@ class WeatherHud {
             if (k && k !== 'clear' && before !== k) this.alertUntil = now + ALERT_MS;
         }
     }
+    /** The phone's weather turned to rain, snow or fog: the alert look, as with the camera's. */
+    fromPhone(kind, now) { if (kind !== this.phoneKind) { if (kind === 'rain' && !this.wiperRain || kind === 'snow' || kind === 'fog') this.alertUntil = now + ALERT_MS; this.phoneKind = kind; } }
     /** What the badge shows now ({kind, intensity, temp, alert}) or null. */
-    view(now, mode, temp) {
-        if (mode === 'off') return null;
+    // phone (1.6.83, the user: "where the phone app is installed the weather comes from the phone"): its {kind, temp}, in the
+    // camera's place while it is fresh; rain the wipers see still counts where it says dry
+    view(now, mode, temp, phone) {
+        if (mode === 'off') return null; if (phone && phone.kind) this.fromPhone(phone.kind, now); else this.phoneKind = null;
         let kind = this.at === null || now - this.at > STALE_MS ? null : this.kind, intensity = kind ? this.intensity : null;
         // (1.5.42) the wipers say rain where the camera says clear or nothing; snow, fog and glare from the camera stay
-        if (this.rainCheck(now) && (!kind || kind === 'clear')) { kind = 'rain'; intensity = null; }
+        if (phone && phone.kind) { kind = phone.kind; intensity = null; if (typeof temp !== 'number') temp = phone.temp; }
+        if (this.rainCheck(now) && (!kind || kind === 'clear' || kind === 'cloudy')) { kind = 'rain'; intensity = null; }
         if (!kind) return null;
         const alert = this.alertUntil !== null && now < this.alertUntil;
         if (mode === 'change' && !alert) return null;

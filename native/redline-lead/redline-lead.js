@@ -88,6 +88,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.26 (app 1.6.40, the user: a seat belt alert): the seat belt / seat occupancy value check (explore.js BELT), with the probe log
 // 0.14.27 (app 1.6.43, the user): the phone's settings page and the problem report's (setup.js)
 // 0.14.28 (app 1.6.61, the user: a log with the car's own navigation, then without it): nav-capture.log back, for the car's speed cameras
+// 0.15.11 (app 1.6.83): the phone's battery and weather; the car's place, rounded, for it (messages.js)
 // 0.15.8 (app 1.6.77): the ready replies as written in the phone app 1.6 (messages.js)
 // 0.15.7 (app 1.6.74): a ready reply, chosen with the roller held, handed to the phone app 1.5 (messages.js)
 // 0.15.1 (app 1.6.66): phone-check.log, what the head unit itself gives of a phone's messages and calls (phone-check.js)
@@ -95,7 +96,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.29 (app 1.6.62): nav-capture.log without road names or coordinates in the raw values, before the junction values join it (nav-capture.js)
 // 0.15.9 (app 1.6.78): the phone app 1.7 (tabs, updates itself)
 // 0.15.10 (app 1.6.81): the phone app 1.8 (says whether the car answers now)
-const VERSION = '0.15.10', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.15.11', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -605,9 +606,10 @@ share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 // 0.15.0 (app 1.6.65): a phone's messages (messages.js, over share.js's page) and the steering wheel's right roller, one more
 // redline-someip of the same kind, only while the app asks ({msg: true}); 5 s without asking ends it
-const messages = share.messages = new (require('./messages').Messages)((m) => { const l = JSON.stringify(m) + '\n'; clients.forEach((s) => { try { s.write(l); } catch (e) {} }); });
+const messages = share.messages = new (require('./messages').Messages)((m) => { const l = JSON.stringify(m) + '\n'; clients.forEach((s) => { try { s.write(l); } catch (e) {} }); }, { place: () => state.position });
 let msgChild = null, msgAskedAt = 0;
 function syncMsg(on, c) {
+    messages.weather = on && !!(c && c.linkWeather === true);   // 0.15.11
     messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true), !!(c && c.msgRec === true));
     if (messages.on) { msgAskedAt = Date.now(); if (msgChild || messages.roller.child === 'none') return;
         let list = []; try { list = messages.specs(process.env.REDLINE_OAP_ROOT); } catch (e) {}

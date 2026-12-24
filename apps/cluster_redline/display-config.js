@@ -50,7 +50,7 @@ const BLIND_PARTS=[{key:'Blind',label:'Both blind spot signs',prefix:'hudTurnBli
 const BLIND_BASE={w:51,h:54,gap:6};
 Object.assign(defaults,{hudTurnBlindOffsetX:0,hudTurnBlindOffsetY:0,hudTurnBlindLeftOffsetX:0,hudTurnBlindLeftOffsetY:0,hudTurnBlindRightOffsetX:0,hudTurnBlindRightOffsetY:0,hudTurnBlindScale:100,hudTurnBlindHidden:false,hudTurnBlindLeftHidden:false,hudTurnBlindRightHidden:false});
 // The greeting at the engine start and the goodbye when it is switched off (settings per driver), each on / off (1.3.34).
-Object.assign(defaults,{greetHello:'on',greetBye:'on',greetBrief:'on',greetPlan:'on',planClearAt:0,setupPageUntil:0,reportPageUntil:0,hudMsg:'off',hudMsgFlip:'off',msgPageUntil:0,msgTestAt:0});   // (1.6.65) a phone's messages (phone-message.js)
+Object.assign(defaults,{greetHello:'on',greetBye:'on',greetBrief:'on',greetPlan:'on',planClearAt:0,setupPageUntil:0,reportPageUntil:0,hudMsg:'off',hudMsgFlip:'off',msgPageUntil:0,msgTestAt:0,linkKakao:'on',linkSms:'on',linkTel:'on',linkWeather:'off',linkBattery:'on'});   // (1.6.65) a phone's messages (phone-message.js)
    // (1.6.43) the briefing; the phone pages for the settings and a report, open until then
 // The HUD headway badge (lead-vehicle.js, headway-overlay.js, 1.3.37): off / simple (time gap + distance) / detail
 // (+ closing speed); placed by its own rectangle, between the turn arrows under the RPM face by default.
@@ -218,6 +218,8 @@ function normalize(raw,out){
  // (1.6.65) the pages opened for a while and the test message: the line at the top had put these back to 0 (policy.js reads
  // them before this), so the settings-to-a-phone and problem-report pages never opened either
  MSG_PARTS.forEach(p=>{['OffsetX','OffsetY'].forEach(x=>{const v=raw[p.prefix+x];if(typeof v==='number'&&isFinite(v))out[p.prefix+x]=Math.max(-1000,Math.min(1000,Math.round(v)));});const s=raw[p.scale];if(typeof s==='number'&&isFinite(s))out[p.scale]=Math.max(50,Math.min(sizeMax('hud'),Math.round(s/5)*5));});
+ // (1.6.83) what the phone may show (phone-link.js); the weather only once chosen: the car's place, rounded, then goes to a weather service
+ ['linkKakao','linkSms','linkTel','linkBattery'].forEach(k=>{out[k]=raw[k]==='off'?'off':'on';});out.linkWeather=raw.linkWeather==='on'?'on':'off';
  ['setupPageUntil','reportPageUntil','msgPageUntil','msgTestAt','planClearAt'].forEach(k=>{if(typeof raw[k]==='number'&&isFinite(raw[k]))out[k]=raw[k];});
  if(typeof raw.hudAuxTextOffsetY==='number'&&isFinite(raw.hudAuxTextOffsetY))out.hudAuxTextOffsetY=Math.max(-1000,Math.min(1000,raw.hudAuxTextOffsetY));
  if(raw.navUniformScale!==undefined||raw.displaySettingsRevision>=2){const n=typeof raw.navUniformScale==='number'&&isFinite(raw.navUniformScale)?raw.navUniformScale:out.hudNavWidthScale;out.hudNavWidthScale=out.hudNavHeightScale=Math.max(20,Math.min(sizeMax('hud'),n));}

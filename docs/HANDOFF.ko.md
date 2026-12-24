@@ -462,7 +462,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 3이라도 87 %는 `A→B`가 적혀 있어 글을 우선합니다. "안양방향"·"밀양방향"은 양방향이 아닙니다.
 - '조용히'에서는 방향 모름과 같아 과속일 때만 뜹니다.
 
-## 메시지·전화 (옛 이름 메시지 알림, 1.6.65, 도우미 0.15.0)
+## 전화기 연동 (옛 이름 메시지·전화, 메시지 알림, 1.6.65, 도우미 0.15.0)
 
 - 앱 `phone-message.js`, 도우미 `messages.js`, 안드로이드 앱 `native/hud-message`(빌드 `build.sh`, 결과 `native/redline-lead/hud-message.apk`).
 - 안드로이드 앱의 서명 키는 저장소에 없습니다(공개 저장소). 프로젝트 파일 `messages/signing/`에 있고, 같은 키로 서명해야 설치된 앱이 업데이트됩니다.
@@ -477,6 +477,7 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 1.6.80: 주행 모드별 즐겨찾기(HUD·계기판). `mode-fav.js`가 지금 주행 모드의 설정을 만들어 워커의 `config`로 씁니다(저장된 설정은 그대로). `hudModeSetup`/`clusterModeSetup`의 `out`이 `fav1`~`fav5`입니다. 실차 확인 전.
 - 1.6.78(폰 앱 1.7, 도우미 0.15.9): 폰 앱을 메시지 / 일정 / 연결 탭으로 나눴고(사용자가 시안 확인), 앱이 스스로 업데이트합니다(`Update.java`). 설치된 앱은 main의 `native/hud-message/latest.json`(`build.sh`가 씀)과 `native/redline-lead/hud-message.apk`를 봅니다. **main에 병합하는 순간 폰 앱이 배포되므로**, 폰 앱을 바꾸면 `versionCode`를 올리고 `build.sh`로 빌드한 두 파일을 같이 커밋합니다. 폰이 차의 도우미보다 먼저 새 버전이 될 수 있으니 옛 도우미와도 통해야 합니다. 폰에서 확인할 것: 묻지 않고 설치되는지, 삼성 보안 위험 자동 차단이 막는지, 업데이트 뒤 알림 접근이 이어지는지.
 - 1.6.81(폰 앱 1.8, 도우미 0.15.10): 폰 앱의 "차와 연결됨"은 등록 여부가 아니라 차가 지금 답하는지입니다(`Car.reach`, 없는 페이지 `/msg/here`를 물어 404면 연결, 403 `off`면 차에서 꺼짐. 도우미는 바꾸지 않아도 됩니다).
+- 1.6.83(폰 앱 1.9, 도우미 0.15.11): 메뉴 이름을 전화기 연동으로 바꾸고(사용자가 시안과 "차 위치 사용"을 고름) `linkKakao/Sms/Tel/Weather/Battery`로 하나씩 켭니다. 폰 `Link.java`가 3분마다 `/msg/link`로 배터리를 보내고, 답으로 받은 0.05도 단위 차 위치로 Open-Meteo에 물어 날씨를 보냅니다(20분마다). 앱 `phone-link.js`가 비·눈 소식과 배터리를 정합니다. 날씨는 위치가 밖으로 나가므로 기본 꺼짐이고 설정 내보내기에서도 뺐습니다. Open-Meteo의 기상청 모델은 2026-12 현재 중단이라 다른 모델이 쓰입니다. 비로 보는 기준은 1시간 0.2 mm·확률 50 % 이상(`WET_MM`, `WET_CHANCE`)이며 실제와 비교해 다듬어야 합니다. 차에서 확인할 것: 폰 앱 알림 탭의 "마지막으로 받은 때", 화면이 꺼진 폰에서도 3분마다 오는지.
 - 화면 시험(`ScreenTest`)은 리소스가 필요합니다: `com/android/tools/test_config.properties`에 `android_resource_apk`(aapt2 link 결과), `android_merged_manifest`, `android_custom_package`를 적고 클래스패스에 넣습니다. androidx `monitor`, `tracing`, `core`의 AAR은 `dl.google.com/android/maven2`에서 받아 classes.jar를 씁니다.
 - Robolectric의 android-all 파일은 `maven-central.storage-download.googleapis.com`에서 받을 수 있습니다(repo1은 429가 날 수 있음).
 - 폰 앱 시험: `native/hud-message/test`(Robolectric 4.14.1, android-all 15). `Car.java`만 시험용으로 바꿔 함께 컴파일합니다.

@@ -28,14 +28,15 @@ public final class Listener extends NotificationListenerService {
     private static final String PICTURE = "\nwith its picture";
     private Calls calls;
     private Plan plan;
+    private Link link;
 
-    @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); plan = new Plan(this); }
-    @Override public void onListenerConnected() { Note.add(this, "notification access on"); calls.listen(); plan.listen(); }
-    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.close(); plan.close(); }
-    @Override public void onDestroy() { calls.close(); plan.close(); super.onDestroy(); }
+    @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); link = new Link(this); plan = new Plan(this, link); }
+    @Override public void onListenerConnected() { Note.add(this, "notification access on"); calls.listen(); plan.listen(); link.listen(); }
+    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.close(); plan.close(); link.close(); }
+    @Override public void onDestroy() { calls.close(); plan.close(); link.close(); super.onDestroy(); }
     @Override public void onNotificationRemoved(StatusBarNotification s) { calls.removed(s.getKey()); }
     @Override public void onNotificationPosted(StatusBarNotification s) {
-        plan.nudge(); Update.nudge(this);
+        plan.nudge(); link.nudge(); Update.nudge(this);
         String pkg = s.getPackageName(), app = KAKAO.equals(pkg) ? "kakao" : SMS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(this)) ? "sms" : null;
         Notification n = s.getNotification();
         if (n == null || calls.posted(s.getKey(), pkg, KAKAO.equals(pkg), n)) return;

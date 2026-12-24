@@ -16,6 +16,10 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.83: Phone link, weather, rain and snow news and the battery from the phone
+
+**Messages · calls** is now **Phone link**, with KakaoTalk, text, calls, weather and the phone's battery switched on one by one. With **Weather** on, the weather now comes from the phone while it is connected, and rain or snow within 12 hours is told ahead. The phone's battery is told once at 15 %. The weather is asked of Open-Meteo.com with the car's place rounded to about 5 km, so it is off until chosen. Needs **HUD message app 1.9** and lead-car helper 0.15.11. Not tried in a car yet.
+
 ## 1.6.82: the smaller HUD (Z4 and others) to both sides
 
 On the smaller HUD the parts could be placed on only 66 % of the width that shows. They now go to both ends. The suggested arrangement uses the wider space and leaves the car's own limit sign free, and the HUD grid reaches both ends. The usual HUD is unchanged. The change is not tried in a car yet.
