@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.70 (phone calls), lead helper 0.15.3, phone app 1.1
+
+- The user, in the car: KakaoTalk shows on the HUD, a phone call does not. No log yet, so the cause on this phone is not known. Found in the phone app: a call's notification that came before the phone said that it rings (no call type in it, the sound mode still normal) was taken as not ringing and never looked at again; one without the call category, or of a dialer not known, was left out.
+- Now (`Calls.java`) it is looked at again for 4 s; when the phone's sound turns to ringing (Android 12+, no permission) the notifications shown are looked through; with none for the call it shows without a name. Each step goes to `message.log`, with the dialer's package.
+- The phone app has to be installed again, over the old one (same key; the pairing and the access stay).
+- Tests: `native/hud-message/test` (Robolectric, run by hand): early, late, without category, another dialer, no notification, outgoing, missed, switched off, VoiceTalk.
+
 ## HUD Redline 1.6.69 (speed cameras in town from 500 m)
 
 - The user: in town from 500 m. A camera of less than 70 km/h shows from 500 m while the car's navigation guides (`vehicle-alerts.js`; from the car's own warning step in 1.6.68, about 300 m) and from the public list at any speed (`speed-cams.js`; 300 m below 80 km/h before). Those of 70 km/h and more are unchanged: 1 km, from the list at 80 km/h and more.

@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
     private void show() {
         int d = Math.round(getResources().getDisplayMetrics().density * 20);
         page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(d, d, d, d);
-        text("HUD 메시지", 28); text("카톡, 문자, 전화 온 사람을 차의 HUD Redline으로 보냅니다. 다른 곳으로는 보내지 않고 저장하지도 않습니다.", 16);
+        text("HUD 메시지 1.1", 28); text("카톡, 문자, 전화 온 사람을 차의 HUD Redline으로 보냅니다. 다른 곳으로는 보내지 않고 저장하지도 않습니다.", 16);
         boolean paired = Car.paired(this), ok = allowed();
         text("1. 차와 연결: " + (paired ? "연결됨" : "아직 안 됨"), 20);
         if (!paired) text("폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지 알림)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", 16);

@@ -17,7 +17,7 @@ import java.util.Map;
 /** KakaoTalk's and the text message app's notifications, read as the phone shows them, to the car; calls: Calls. All others
  *  are left alone. */
 public final class Listener extends NotificationListenerService {
-    private static final String KAKAO = "com.kakao.talk";
+    static final String KAKAO = "com.kakao.talk";
     private static final List<String> SMS = Arrays.asList("com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms");
     // the last message of each notification: apps post the same one again when something else about it changes
     private final Map<String, String> seen = new LinkedHashMap<String, String>() {
@@ -27,8 +27,9 @@ public final class Listener extends NotificationListenerService {
     private Calls calls;
 
     @Override public void onCreate() { super.onCreate(); calls = new Calls(this); }
-    @Override public void onListenerConnected() { Note.add(this, "notification access on"); }
-    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.end(); }
+    @Override public void onListenerConnected() { Note.add(this, "notification access on"); calls.listen(); }
+    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.close(); }
+    @Override public void onDestroy() { calls.close(); super.onDestroy(); }
     @Override public void onNotificationRemoved(StatusBarNotification s) { calls.removed(s.getKey()); }
     @Override public void onNotificationPosted(StatusBarNotification s) {
         String pkg = s.getPackageName(), app = KAKAO.equals(pkg) ? "kakao" : SMS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(this)) ? "sms" : null;
