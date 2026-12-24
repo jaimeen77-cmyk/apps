@@ -16,19 +16,19 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  assert.strictEqual(seen[0],null,'no heading yet: nothing');
  assert(seen[5]&&seen[5].limit===60&&Math.abs(seen[5].m-150)<=25&&seen[5].over,'the camera ahead, nearer, over 60');
  assert(seen.slice(0,14).every(c=>!c||c.limit!==50),'the one behind never');assert(seen.every(c=>!c||c.limit!==40),'the one 60 m to the side never');
- assert(seen[15]===null,'passed: let go');
+ assert(!seen[15]||seen[15].limit===30,'passed: let go; the next, 400 m on, may show');
  assert(seen[30]&&seen[30].limit===30&&seen[30].zone==='child','a children\'s zone camera');
  assert(seen[46]&&seen[46].section&&!seen[46].inside,'the section start ahead');
  assert(seen[60]&&seen[60].inside&&seen[60].avg===72&&seen[60].remain<2000&&!seen[60].over,'in the section: the average, what is left');}
-{// fast: 500 m ahead from 80 km/h; slow: only 300 m
- const sc=new SC.SpeedCams(mk([[lat0+dl(500),lon0,100,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);
- assert.strictEqual(sc.tick(1000,50),null,'50 km/h: 480 m is too far');assert(sc.tick(1100,90),'90 km/h: shown from 500 m');}
+{// (1.6.69, the user) 500 m ahead at any speed
+ for(const kmh of [30,50,90]){const at=y=>{const sc=new SC.SpeedCams(mk([[lat0+dl(y),lon0,60,0]]));sc.position({lat:lat0,lon:lon0,at:0},0);sc.position({lat:lat0+dl(20),lon:lon0,at:1},1000);return sc.tick(1000,kmh);};
+ const c=at(515).camera;assert(c.m>480&&c.m<=500&&c.from===500);assert.strictEqual(c.over,kmh>60,'red by the speed now');assert.strictEqual(at(530),null,kmh+' km/h: 510 m is too far');}}
 {// (1.6.52) from 1 km at 80 km/h and more, only cameras of 70 and more; a nearer one takes over; a gentle bend; let go slower
  const go=(rows,v,n,bend)=>{const sc=new SC.SpeedCams(mk(rows)),o=[];for(let s=0;s<n;s++){const at=s*1000,y=s*v/3.6;sc.position({lat:lat0+dl(y),lon:lon0+dx(bend?bend(y):0),at},at);const r=sc.tick(at,typeof v==='number'?v:0);o.push(r&&r.camera);}return o;};
  const first=(o,l)=>o.find(c=>c&&c.limit===l);
  let o=go([[lat0+dl(1500),lon0,100,0]],100,60);assert(first(o,100).m>960&&first(o,100).m<=1000&&first(o,100).from===1000,'from 1 km');
  const i=o.findIndex(Boolean),j=o.length-1-o.slice().reverse().findIndex(Boolean);assert(o.slice(i,j+1).every(Boolean),'no flicker');for(let k=i+1;k<=j;k++)assert(o[k].m<=o[k-1].m);
- assert(first(go([[lat0+dl(1500),lon0,60,0]],100,60),60).m<=500,'a 60 camera from 500 m');assert(first(go([[lat0+dl(1500),lon0,80,0]],70,80),80).m<=300,'slower: 300 m');
+ assert(first(go([[lat0+dl(1500),lon0,60,0]],100,60),60).m<=500,'a 60 camera from 500 m');assert(first(go([[lat0+dl(1500),lon0,80,0]],70,80),80).m<=500,'slower: 500 m');
  assert(!first(go([[lat0+dl(1500),lon0+dx(90),80,0]],100,50),80),'90 m to the side: another road');
  // the road bending 60 m to the side over the last kilometre
  const b=y=>y<500?0:60*(y-500)*(y-500)/1e6;o=go([[lat0+dl(1500),lon0+dx(60),100,0]],100,60,b);assert(first(o,100)&&first(o,100).m>900,'a gentle bend');{const a=o.findIndex(Boolean),z=o.length-1-o.slice().reverse().findIndex(Boolean);assert(o.slice(a,z+1).every(Boolean),'kept through the bend');}

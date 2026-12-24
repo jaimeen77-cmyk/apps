@@ -17,12 +17,12 @@
 const {distanceText}=require('./native-navigation');
 const KINDS=['speedCamera','speedSectionCamera','schoolZone','speedLimitAssist'];
 const TYPES=['INCLUDE_SPEED_CAMERA','INCLUDE_SCHOOL_ZONES','INCLUDE_SPEED_LIMIT_ASSIST'];
-const POLL_MS=1000,FRESH_MS=3000,CAMERA_NEAR_M=1000,SCHOOL_NEAR_M=300;
-// (1.6.68, the user: from how far does the car's own camera alert come? the HUD's to match it) in the user's log the route's
-// cameras are listed kilometres ahead, each with the car's guiding step: GS0 to GS2 while it only knows of it, GS31 as it
-// starts to warn (about 300 m at a camera of 40 km/h, the speeding verdict with it), GS32 at the camera. So a camera shows
-// from the car's own warning step, whatever the distance; those of 70 km/h and more from 1 km as before (the user, 1.6.52,
-// speed-cams.js), and one without a known step from 1 km too.
+const POLL_MS=1000,FRESH_MS=3000,CAMERA_NEAR_M=1000,CAMERA_TOWN_M=500,SCHOOL_NEAR_M=300;
+// (1.6.69, the user: 500 m in town) a camera of less than 70 km/h shows from 500 m, those of 70 km/h and more from 1 km (the
+// user, 1.6.52, speed-cams.js). The car itself warns from about 300 m (the user's log, a camera of 40 km/h: guiding step GS31,
+// with its speeding verdict; GS0 to GS2 while it only knows of the camera), but gives the limit from the start, and the
+// badge's red is the speed now against that limit, so it does not wait for the car's verdict. Without a limit: from the
+// car's own warning step, and from 1 km when that is not known either.
 const FAR_LIMIT=70,quietStep=item=>/^GS[012]$/.test(String(item.guidingStep));
 const UNIT_M={KM:1000,METER:1,MILE_UK:1609.344,MILE_US:1609.344,YARD:0.9144,FEET:0.3048};
 const UNIT_NAMES=['NONE','KM','MILE_UK','MILE_US','METER','YARD','FEET'];
@@ -60,7 +60,7 @@ function decode(reply){
   if(!object(e))return;const keys=Object.keys(e).filter(k=>e[k]!==undefined&&e[k]!==null);if(keys.length!==1)return;
   const kind=keys[0],item=e[kind];out.kinds[kind]=(out.kinds[kind]||0)+1;
   if(KINDS.indexOf(kind)<0||!object(item)||item.unreliable===true)return;
-  const m=metres(item.formattedDistance),text=distanceText(item.formattedDistance),inside=item.isInsideEvent===true,s=speedInfo(item),waits=quietStep(item)&&!(s&&s.limit>=FAR_LIMIT);
+  const m=metres(item.formattedDistance),text=distanceText(item.formattedDistance),inside=item.isInsideEvent===true,s=speedInfo(item),limit=s&&s.limit,waits=limit?limit<FAR_LIMIT&&m>CAMERA_TOWN_M:quietStep(item);
   if(s&&s.tooFast&&!out.speeding)out.speeding={limit:s.limit};
   if((kind==='speedCamera'||kind==='speedSectionCamera')&&(inside||!waits&&m!==null&&m<=CAMERA_NEAR_M)&&(!out.camera||m!==null&&out.camera.m!==null&&m<out.camera.m)){
    const avg=Number(item.averageSpeed);
