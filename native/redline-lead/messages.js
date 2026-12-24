@@ -31,7 +31,8 @@ function keyOf(dir, make) {
 }
 const web64 = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 /** message.log (the user: "should it not be logged whether the messages come?"): each step of a message or a call, in the
- *  phone, here and on the HUD. Never a name, a number, a text or the key; at most two parts of 512 KB. */
+ *  phone, here and on the HUD. Never a name, a number, a text or the key; at most two parts of 512 KB. (0.15.3, the user: not
+ *  piled up) Only while the app asks ({msgRec: true}, its phone message check on); else nothing is written and the file deleted. */
 const LOG = 'message.log', LOG_PART = 512 * 1024;
 function clock(t) { const d = new Date(t), two = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()); }
 const ascii = (v, n) => String(v).replace(/[^ -~]/g, '').slice(0, n);
@@ -44,6 +45,7 @@ function write(dir, lines) {
         if (fs.fstatSync(fd).isFile()) fs.writeSync(fd, lines.join('\n') + '\n');
     } catch (e) {} finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
 }
+function drop(dir) { [LOG, LOG + '.1'].forEach((f) => { try { fs.unlinkSync(path.join(dir, f)); } catch (e) {} }); }
 /** The message in a body, or null (another key, changed on the way, not a message). */
 function open(key, body) {
     try {
@@ -59,7 +61,7 @@ function open(key, body) {
 }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기</a>' +
+    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.1)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -68,15 +70,16 @@ class Messages {
     // send(obj): a line to the app
     constructor(send, opts) {
         const o = opts || {}; this.send = send || (() => {}); this.gateFile = o.gateFile || '/run/mgu-renderd/wheelgate'; this.proc = o.proc || '/proc';
-        this.on = false; this.pair = false; this.dir = null; this.key = null; this.ids = []; this.count = 0; this.bad = 0; this.at = null;
+        this.on = false; this.pair = false; this.rec = null; this.dir = null; this.key = null; this.ids = []; this.count = 0; this.bad = 0; this.at = null;
         this.roller = { child: 'off', rx: 0, avail: null, missing: null }; this.list = []; this.pressed = false;
         this.timer = null; this.until = 0; this.gate = null; this.gateAt = -Infinity;
     }
-    note(from, what) { if (this.on && this.dir) write(this.dir, [clock(Date.now()) + ' ' + from + ' ' + ascii(what, 200)]); }
-    /** The app's command, each second: on, its (checked) data folder, pair: its pairing screen is open. */
-    sync(on, dir, pair) {
+    note(from, what) { if (this.on && this.dir && this.rec) write(this.dir, [clock(Date.now()) + ' ' + from + ' ' + ascii(what, 200)]); }
+    /** The app's command, each second: on, its (checked) data folder, pair: its pairing screen is open, rec: message.log wanted. */
+    sync(on, dir, pair, rec) {
         if (!on || !dir) { this.note('car', 'phone messages off, or the app gone'); this.on = false; this.pair = false; this.key = null; this.dir = null; this.hold(0); return; }
-        if (!this.key || this.dir !== dir) { this.dir = dir; this.key = keyOf(dir, true); }
+        if (!this.key || this.dir !== dir) { this.dir = dir; this.key = keyOf(dir, true); this.rec = null; }
+        if (this.rec !== !!rec) { this.rec = !!rec; if (!rec) drop(dir); else if (this.on) this.note('car', 'recording on'); }
         const first = !this.on; this.on = true; if (first) this.note('car', 'phone messages on' + (this.key ? '' : ', no key could be kept'));
         if (!!pair !== this.pair) this.note('car', pair ? 'pairing screen open' : 'pairing screen closed'); this.pair = !!pair;
     }
@@ -84,7 +87,7 @@ class Messages {
     /** A decrypted message handed on once. */
     take(body) {
         const o = this.key && open(this.key, body); if (!o) { this.bad++; this.note('car', 'refused: not from the paired phone (' + (this.key ? 'another key' : 'no key here') + ')'); return { error: 'key' }; }
-        const m = o.m; write(this.dir, o.log.map((l) => 'phone ' + l));
+        const m = o.m; if (this.rec) write(this.dir, o.log.map((l) => 'phone ' + l));
         if (this.ids.indexOf(m.id) < 0) {
             const ring = m.call === 'ring' && this.ringing === m.app; if (m.call) this.ringing = m.call === 'ring' ? m.app : null;
             if (!ring) this.note('car', 'received ' + m.app + (m.call ? ' call ' + m.call : ', text ' + m.text.length) + ', name ' + m.who.length);

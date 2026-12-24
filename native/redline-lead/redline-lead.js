@@ -91,7 +91,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.1 (app 1.6.66): phone-check.log, what the head unit itself gives of a phone's messages and calls (phone-check.js)
 // 0.15.0 (app 1.6.65): a phone's messages and the steering wheel's roller for them (messages.js)
 // 0.14.29 (app 1.6.62): nav-capture.log without road names or coordinates in the raw values, before the junction values join it (nav-capture.js)
-const VERSION = '0.15.2', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.15.3', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -604,7 +604,7 @@ share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog
 const messages = share.messages = new (require('./messages').Messages)((m) => { const l = JSON.stringify(m) + '\n'; clients.forEach((s) => { try { s.write(l); } catch (e) {} }); });
 let msgChild = null, msgAskedAt = 0;
 function syncMsg(on, c) {
-    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true));
+    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true), !!(c && c.msgRec === true));
     if (messages.on) { msgAskedAt = Date.now(); if (msgChild || messages.roller.child === 'none') return;
         let list = []; try { list = messages.specs(process.env.REDLINE_OAP_ROOT); } catch (e) {}
         if (!list.length) { messages.roller.child = 'none'; messages.note('car', 'roller: not in this car\'s descriptions'); return; }

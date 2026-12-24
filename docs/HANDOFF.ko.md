@@ -467,10 +467,13 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 앱 `phone-message.js`, 도우미 `messages.js`, 안드로이드 앱 `native/hud-message`(빌드 `build.sh`, 결과 `native/redline-lead/hud-message.apk`).
 - 안드로이드 앱의 서명 키는 저장소에 없습니다(공개 저장소). 프로젝트 파일 `messages/signing/`에 있고, 같은 키로 서명해야 설치된 앱이 업데이트됩니다.
 - 차에서 확인할 것: 롤러(`0xb505`) 값이 오는지와 방향, 무선 안드로이드 오토 중에 폰이 차 주소에 닿는지, 순정 목록이 같이 열리는지. 먼저 설정 화면의 **시험 메시지**로 롤러부터 봅니다.
+- 차에서 확인(1.6.69): 카톡은 HUD에 뜸, 일반 전화는 안 뜸. 원인: 사용자의 삼성폰은 울리는 일반 전화도 `android.callType` 2(통화 중)로 줍니다. 소리 상태(sound mode 1 = 울림)를 먼저 보도록 폰 앱 1.1(도우미 0.15.3)에서 고침. 보이스톡은 1로 옵니다.
+- 1.6.70(사용자: 로그 안 쌓이게): `message.log`는 차의 문자·카톡·전화 확인(`phoneCheck`)이 켜졌을 때만, 폰 앱 기록은 앱의 **문제 찾기 기록**이 켜졌을 때만 남고, 끄면 지웁니다. 로그를 부탁할 때는 둘 다 켜 달라고 합니다.
+- 폰 앱 시험: `native/hud-message/test`(Robolectric 4.14.1, android-all 15). `Car.java`만 시험용으로 바꿔 함께 컴파일합니다.
 
 ### 휴대폰 앱 없이 (1.6.66, 도우미 0.15.1)
 
-- 사용자는 휴대폰에 앱을 설치하지 않기를 원합니다. 도우미 `phone-check.js`가 차 자체의 문자·알림·전화 값을 찾는 확인 버전입니다(내용은 안 적음).
+- 사용자는 처음에 앱 설치를 원하지 않았지만 2026-12-24 저녁에 앱 방식으로 바꿨습니다. 도우미 `phone-check.js`가 차 자체의 문자·알림·전화 값을 찾는 확인 버전입니다(내용은 안 적음).
 - 받은 `phone-check.log`에서 볼 것: `word`(시험 문구 `허드시험`)가 있는 줄, 문자·전화가 온 시각에 바뀐 `group` message/notify/call, `system`의 dbus·processes 이름.
 - 첫 기록(1.6.66): 전화는 `aggregatedCallState` 1→0으로 울림을 앎(이름 없음). 문자로 보이는 `Message.messageChangeEvent` 28바이트가 옴(번호표만, 내용 없음). 내용은 `queryMessages`로 물어봐야 함. 카톡은 흔적 없음.
 - 도우미 0.15.2는 카탈로그(`interfaces`, `datatypes`, `instanceIDs`)에서 문자·통화·통화목록 서비스의 설명을 `description …` 줄로 남깁니다. 이것으로 `queryMessages`를 부르는 버전을 만듭니다(앱의 `signals`에 `_methods`를 선언하고 kit `signals.callMethod`, 또는 도우미).

@@ -2,6 +2,12 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.70: phone calls on the HUD
+
+Fixed: on a Samsung phone a phone call did not show who calls. Scan the QR of Phone messages in the car again and install the **HUD message app 1.1** over the old one. Lead-car helper 0.15.3 is needed.
+
+The record of messages and calls is no longer kept, in the phone app and in the car, and the old one is deleted. To look for a problem, turn on **Phone message check** in the car and **문제 찾기 기록** in the app.
+
 ## 1.6.69: speed cameras in town from 500 m
 
 A speed camera of less than 70 km/h shows from 500 m, not 300 m, with the car's navigation guiding and from the public list alike. Over the limit it is red from 500 m on. Those of 70 km/h and more are as before.

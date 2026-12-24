@@ -75,7 +75,7 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
 }
 /** The real background loop (worker.js) with a pretend renderer, helper and car. */
 function loop() {
-    const vm = require('vm'), { EventEmitter } = require('events'), config = require(root + '/policy').settings({ hudMsg: 'on' }), sent = [], layers = {}, feeds = {}, hud = []; let time = 0, timer = null, helper = null, next = 0;
+    const vm = require('vm'), { EventEmitter } = require('events'), config = require(root + '/policy').settings({ hudMsg: 'on', phoneCheck: 'on' }), sent = [], layers = {}, feeds = {}, hud = []; let time = 0, timer = null, helper = null, next = 0;
     config.sportHudOutput = config.allHudOutput = 'redline';
     class Client extends EventEmitter { constructor() { super(); this.ready = false; this.backend = 'id7'; this.targets = 'map:1088x480,hud:800x480'; } connect() { this.ready = true; this.emit('ready'); } image(o) { layers[++next] = Object.assign({}, o); return next; } pixels() {} set(r, o) { Object.assign(layers[r], o); } drop(r) { delete layers[r]; } close() {} }
     class LeadHelper { constructor() { helper = this; this.state = 'off'; } sync(on) { this.state = on ? 'connected' : 'off'; } send(o) { sent.push(o); return true; } status() { return { state: this.state }; } }
@@ -88,7 +88,7 @@ function loop() {
 (async () => {
     {
         const L = loop(); await L.run(200); await L.run(12000);
-        const cmd = L.sent.filter((c) => c.t === 'cmd').pop(); assert.deepStrictEqual([cmd.share, cmd.msg, cmd.msgPair, cmd.logs, cmd.dir], [true, true, false, false, tmp]); assert.strictEqual(L.shown().length, 0);
+        const cmd = L.sent.filter((c) => c.t === 'cmd').pop(); assert.deepStrictEqual([cmd.share, cmd.msg, cmd.msgPair, cmd.logs, cmd.dir], [true, true, false, false, tmp]); assert.strictEqual(cmd.msgRec, true); assert.strictEqual(L.shown().length, 0);
         const held = () => L.sent.filter((c) => c.t === 'hold').map((c) => c.ms); assert.deepStrictEqual(held(), []);
         L.event({ t: 'msg', app: 'kakao', who: '홍길동', text: '가 '.repeat(200) }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.LINE.h]); assert.strictEqual(held()[0], 1500, 'the roller held from the car');
         L.hud.length = 0; L.event({ t: 'roller', press: true }); await L.run(300); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.OPEN.h]); assert(L.hud.some((r) => r && r.w === D.HUD_VIEW.w && r.h === D.HUD_VIEW.h), 'the layout under it left out');
@@ -98,7 +98,7 @@ function loop() {
         L.event({ t: 'msg', app: 'sms', who: 'a', text: '가 '.repeat(200) }); L.event({ t: 'roller', press: true }); await L.run(200); L.event({ t: 'call', call: 'ring', app: 'kakao', who: '김영희' }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.CALL.h]); L.event({ t: 'roller', press: true }); assert.strictEqual(held().pop(), 0, 'the roller is the car\'s while it rings');
         L.event({ t: 'call', call: 'end', app: 'kakao' }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.OPEN.h]); L.event({ t: 'roller', press: true }); await L.run(200); assert.strictEqual(L.shown().length, 0);
         { const said = L.sent.filter((c) => c.t === 'msgLog').map((c) => c.s); ['kakao sender shown', 'kakao opened, row 1 of', 'kakao call shown'].forEach((x) => assert(said.some((s) => s.indexOf(x) === 0), x + said)); assert.strictEqual(said.pop(), 'nothing'); assert(!said.some((s) => /[^ -~]/.test(s))); }
-        L.config.msgTestAt = 5; await L.run(2200); assert.strictEqual(L.shown().length, 1, 'the test message'); L.config.hudMsg = 'off'; await L.run(2200); assert.strictEqual(L.shown().length, 0);
+        { L.config.phoneCheck = 'off'; L.sent.length = 0; L.config.msgTestAt = 5; await L.run(2200); assert.strictEqual(L.shown().length, 1, 'the test message'); assert(!L.sent.some((c) => c.t === 'msgLog') && L.sent.filter((c) => c.t === 'cmd').pop().msgRec === false, '1.6.70: nothing recorded unless switched on'); } L.config.hudMsg = 'off'; await L.run(2200); assert.strictEqual(L.shown().length, 0);
         L.event({ t: 'msg', app: 'sms', who: 'a', text: 'b' }); await L.run(200); assert.strictEqual(L.shown().length, 0); L.w.stop();
     }
     // the hold: only with a gate that knows the wheel; fresh while asked, old at once when given back
@@ -109,7 +109,13 @@ function loop() {
     // the phone's side over http: the page, the app, a sealed message once, another key refused, nothing while off
     const got = [], share = new Share(), m = share.messages = new M.Messages((x) => got.push(x)), srv = http.createServer((q, r) => share.serve(q, r)); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
     const ask = (method, p, body) => new Promise((ok, no) => { const q = http.request({ port: srv.address().port, host: '127.0.0.1', method, path: p }, (r) => { const b = []; r.on('data', (d) => b.push(d)); r.on('end', () => ok({ code: r.statusCode, body: Buffer.concat(b) })); }); q.on('error', no); q.end(body); });
-    assert.strictEqual((await ask('GET', '/msg')).code, 403); m.sync(true, tmp, false); assert.strictEqual(m.status().key, undefined, 'the key only while the pairing screen is open'); m.sync(true, tmp, true);
+    assert.strictEqual((await ask('GET', '/msg')).code, 403); m.sync(true, tmp, false); assert.strictEqual(m.status().key, undefined, 'the key only while the pairing screen is open');
+    {   // 1.6.70 (the user: not piled up): not asked for, what was kept goes and nothing is written
+        const logs = () => fs.readdirSync(tmp).filter((f) => f.startsWith(M.LOG)), old = () => ['', '.1'].forEach((x) => fs.writeFileSync(path.join(tmp, M.LOG + x), 'old'));
+        old(); m.sync(false); m.sync(true, tmp, false); assert.deepStrictEqual(logs(), []); m.note('car', 'x'); assert.deepStrictEqual(logs(), []); m.sync(true, tmp, false, true); m.note('car', 'x'); assert.deepStrictEqual(logs(), [M.LOG]);
+        m.sync(false); m.sync(true, tmp, false, true); assert(/recording on/.test(fs.readFileSync(path.join(tmp, M.LOG), 'utf8')), 'kept while it stays on'); old(); m.sync(true, tmp, false, false); assert.deepStrictEqual(logs(), [], 'gone when switched off');
+        m.sync(false); m.sync(true, tmp, false, true); }
+    m.sync(true, tmp, true, true);
     const key = Buffer.from(m.status().key.replace(/-/g, '+').replace(/_/g, '/'), 'base64'); assert.strictEqual(key.length, 32); assert.strictEqual(fs.statSync(path.join(tmp, M.KEY)).mode & 0o777, 0o600); assert(M.keyOf(tmp).equals(key), 'the same after a restart');
     fs.chmodSync(path.join(tmp, M.KEY), 0o644); assert.strictEqual(M.keyOf(tmp), null, 'a key others can read is not used'); fs.chmodSync(path.join(tmp, M.KEY), 0o600);
     const page = String((await ask('GET', '/msg')).body); assert(/app\.apk/.test(page) && page.indexOf(m.status().key) < 0, 'the page itself does not hold the key');

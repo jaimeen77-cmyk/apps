@@ -1,0 +1,7 @@
+package kr.hudredline.message;
+import android.content.*; import java.util.*;
+/** The car, for CallsTest: only what would be sent. */
+final class Car { static final int OK=0; interface Done{void result(int c);} static List<String> sent=new ArrayList<>();
+ static SharedPreferences prefs(Context c){return c.getSharedPreferences("car",0);} static boolean paired(Context c){return true;}
+ static void call(Context c,String app,String who,boolean v,boolean on,Done d){sent.add((on?"ring ":"end ")+app+" "+who);if(d!=null)d.result(0);}
+ static void send(Context c,String app,String who,String room,String text,Done d){sent.add("msg "+app+" "+who);} }
