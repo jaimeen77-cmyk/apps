@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.67: the lane picture bends in turns too
+
+In the Basic+ and 8-bit lane looks the road now follows the steering wheel at low speed (a car park), at junctions, in turns with the turn signal on and right after setting off. Gentle bends show more clearly. A lane change with the signal on hardly bends it.
+
 ## 1.6.66: a check for messages without a phone app
 
 - Basic -> QR log collection -> **Phone message check** records whether the car itself passes on texts, app notifications and calls, with no app on the phone. No contents are written.

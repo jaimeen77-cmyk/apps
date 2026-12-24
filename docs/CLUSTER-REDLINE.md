@@ -1,4 +1,4 @@
-# HUD Redline 1.6.66 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.67 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.1**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.66** at the top right means it is done.
+4. Open the app: **v1.6.67** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -280,7 +280,7 @@ Each feature's place and size is set in **HUD features** ([4-5](#4-5-hud-positio
 
 **Basic+ and 8-bit** (1.6.63) add four things:
 
-- **Bends**: the road bends as far as the steering wheel is turned: the bend being driven now, not the one ahead. From 30 km/h; straight with the turn signal on or the wheel turned far (a junction), and for the first 20 s or so of driving, while the wheel's straight-ahead angle is learned. On a right bend the numbers move to the top left.
+- **Bends**: the road bends as far as the steering wheel is turned: the bend being driven now, not the one ahead. At any speed, in a car park and at junctions too (1.6.67). With the turn signal on only from 20 degrees of wheel, so a lane change hardly bends it. In the first 20 s or so of driving, while the wheel's straight-ahead angle is learned, a gentle bend may not show. On a right bend the numbers move to the top left.
 - **A frame round the car ahead**: cyan, amber when close, red when dangerous.
 - **The road up to it** takes that amber or red while closing in on it.
 - **Turn arrows**: three amber arrows on the side of the turn signal, flashing with the lamp.
