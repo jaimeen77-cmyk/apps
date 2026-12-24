@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.74 (a ready reply with the roller held), lead helper 0.15.7, phone app 1.5
+
+- The user: answer KakaoTalk with the roller, "hold it and choose"; text messages too. On an open message the right roller held 0.6 s opens the ready replies (their mock-up's "2-B", the chosen one large): Yes, okay / I'm driving / There in 10 minutes / I'll call you / No reply. Turned: chooses. Pressed: it goes after 3 s, and pressed again within them it is taken back. Left alone for 10 s: nothing is sent. A short press closes the message as before, now when it is let go; turning only moves the text.
+- The phone app answers through the notification's own reply action (`Reply.java`), so KakaoTalk or the text message app sends it. "Hold to reply" shows only when the notification has one, and not for automatic texts: [Web발신], (광고), one-time codes, 15xx-18xx, 080 and short numbers. If the notification meanwhile shows another chat, nothing is sent.
+- The phone asks the car for a reply for 3 minutes after such a message (`POST /msg/wait`), sealed with the same key; an answer counts only for the request it was made for. The HUD says sent when the phone has handed it to the messenger, not sent, or not known.
+- A warning on the HUD stops the 3 s: a reply never goes while it cannot be seen. A group's name shows with the sender's.
+- Test message can be held too, and sends nothing. The phone app can switch replies off.
+- Not tried in a car or on a phone yet: whether their KakaoTalk's and text app's notifications have a reply action, and whether the car does something of its own when the roller is held.
+- Tests: `phone-reply`; `native/hud-message/test` (`ReplyTest`); the phone app's own connection code against the helper, once by hand.
+
 ## HUD Redline 1.6.73 (today's schedule under the greeting), lead helper 0.15.6, phone app 1.4
 
 - The user: today's schedule under the greeting. From a mock-up ("A"): under the briefing, the next two events of the phone's calendar that are not over, and how many more. On the HUD and the cluster; the greeting then stays 8 s (5 s before), and above 10 km/h the schedule goes with the briefing. Nothing left today: the greeting as before.

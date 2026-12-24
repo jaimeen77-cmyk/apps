@@ -9,6 +9,13 @@ import javax.crypto.spec.SecretKeySpec;
 
 /** A message sealed with the key from the car's QR code: base64(iv 12 | AES-256-GCM | tag 16), as messages.js opens it. */
 final class Seal {
+    /** (1.5) What the car sealed with the same key; an exception when it was another key or changed on the way. */
+    static String open(String key, String sealed) throws Exception {
+        byte[] b = Base64.getDecoder().decode(sealed);
+        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(Base64.getUrlDecoder().decode(key), "AES"), new GCMParameterSpec(128, b, 0, 12));
+        return new String(c.doFinal(b, 12, b.length - 12), StandardCharsets.UTF_8);
+    }
     static String seal(String key, String json) throws Exception {
         byte[] iv = new byte[12];
         new SecureRandom().nextBytes(iv);

@@ -6,6 +6,10 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.os.PowerManager;
+import android.os.SystemClock;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.Inet4Address;
@@ -46,8 +50,56 @@ final class Car {
     }
 
     /** same: the same for a message told again, with the picture that came later. picture: where it is (Photo.in), or null. */
-    static void send(Context context, String app, String who, String room, String text, String same, Object picture, Done done) {
-        put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)).put("emoji", Emoji.of(who, room, text)).put("same", same).put("photo", photo(context, picture)), done);
+    static void send(Context context, String app, String who, String room, String text, String same, Object picture, boolean reply, Done done) {
+        put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)).put("emoji", Emoji.of(who, room, text)).put("same", same).put("photo", photo(context, picture)).put("reply", reply), code -> {
+            if (code == OK && reply) listen(context);
+            if (done != null) done.result(code);
+        });
+    }
+
+    // ---- (1.5) a reply chosen in the car
+    private static final int LISTEN_MS = 180000, ANSWER_MS = 32000;
+    private static final ExecutorService WAITER = Executors.newSingleThreadExecutor();
+    private static long until;
+    private static boolean listening;
+
+    /** After a message that can be answered: asks the car for 3 minutes whether the driver chose a reply. The car answers each
+     *  request when there is one, or after 25 s. */
+    private static synchronized void listen(Context context) {
+        until = SystemClock.elapsedRealtime() + LISTEN_MS;
+        if (listening) return;
+        listening = true;
+        Context c = context.getApplicationContext();
+        WAITER.execute(() -> {
+            PowerManager.WakeLock awake = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hudmessage:reply");
+            awake.setReferenceCounted(false);
+            int failed = 0;
+            try {
+                while (more(failed)) {
+                    awake.acquire(ANSWER_MS + 10000);
+                    int code = UNREACHABLE;
+                    try { code = ask(c); } catch (Exception e) { /* counted as failed */ }
+                    failed = code == OK ? 0 : failed + 1;
+                    if (code != OK) SystemClock.sleep(1000);
+                }
+            } finally { if (awake.isHeld()) awake.release(); synchronized (Car.class) { listening = false; } }
+        });
+    }
+    private static synchronized boolean more(int failed) { boolean on = failed < 5 && SystemClock.elapsedRealtime() < until; if (!on) listening = false; return on; }
+
+    private static int ask(Context c) throws Exception {
+        String id = UUID.randomUUID().toString(), key = prefs(c).getString("key", null);
+        String[] answer = new String[1];
+        int code = now(c, "/msg/wait", new JSONObject().put("id", id).put("wait", true).toString(), ANSWER_MS, answer, new StringBuilder());
+        if (code != OK || answer[0] == null || key == null) return code;
+        String sealed = new JSONObject(answer[0]).optString("r");
+        if (sealed.isEmpty()) return OK;
+        JSONObject o = new JSONObject(Seal.open(key, sealed));
+        // an answer to this very request: an old one sent again by someone else in the network is not a reply
+        if (!id.equals(o.optString("for"))) return UNREACHABLE;
+        boolean ok = Reply.send(c, o.optString("same"), o.optString("text"));
+        put(c, () -> new JSONObject().put("app", "reply").put("replied", o.optString("rid")).put("ok", ok), null);
+        return OK;
     }
 
     /** A call that rings (on), or is answered or over. */
@@ -87,9 +139,9 @@ final class Car {
                 JSONObject o = what.make().put("id", UUID.randomUUID().toString()).put("log", new JSONArray(notes));
                 long t = System.currentTimeMillis();
                 StringBuilder way = new StringBuilder();
-                code = now(c, o.toString(), way);
+                code = now(c, "/msg/send", o.toString(), 3000, null, way);
                 // a car's helper before 0.15.4 takes 16 KB: again without the pictures
-                if (code == TOO_LONG) { o.remove("emoji"); o.remove("photo"); code = now(c, o.toString(), way.append(", too long with its pictures, ")); }
+                if (code == TOO_LONG) { o.remove("emoji"); o.remove("photo"); code = now(c, "/msg/send", o.toString(), 3000, null, way.append(", too long with its pictures, ")); }
                 if (code == OK) Note.sent(c, notes);
                 // a call says the same every 4 s: written the first time, when it fails and at its end
                 String call = o.optString("call"), kind = o.optString("app") + (call.isEmpty() ? "" : " call " + call);
@@ -106,7 +158,7 @@ final class Car {
     private static String lastKind;
 
     /** way: the connections the phone had and the one that worked, no address. */
-    private static int now(Context c, String json, StringBuilder way) throws Exception {
+    private static int now(Context c, String path, String json, int readMs, String[] answer, StringBuilder way) throws Exception {
         String url = prefs(c).getString("url", null), key = prefs(c).getString("key", null);
         if (url == null || key == null) return NOT_PAIRED;
         byte[] body = Seal.seal(key, json).getBytes(StandardCharsets.US_ASCII);
@@ -116,14 +168,14 @@ final class Car {
         for (Network n : cm.getAllNetworks()) {
             NetworkCapabilities caps = cm.getNetworkCapabilities(n);
             if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) { other++; continue; }
-            code = twice(n, url, body);
+            code = twice(n, url + path, body, readMs, answer);
             if (code != UNREACHABLE) { way.append("by Wi-Fi"); return code; }
             wifi++;
         }
         // the car on this phone's own hotspot: no network of the phone's, only one of its interfaces
         boolean direct = inNetwork(new URL(url).getHost());
         way.append(direct ? "by hotspot or Wi-Fi Direct" : "none in the car's network").append(" (Wi-Fi ").append(wifi).append(", other ").append(other).append(')');
-        return direct ? twice(null, url, body) : code;
+        return direct ? twice(null, url + path, body, readMs, answer) : code;
     }
 
     /** Whether one of the phone's own connections (Wi-Fi, its hotspot, Wi-Fi Direct) is in the car's network. */
@@ -139,21 +191,29 @@ final class Car {
         return false;
     }
 
-    private static int twice(Network n, String url, byte[] body) {
-        int code = post(n, url, body);
-        return code == UNREACHABLE ? post(n, url, body) : code;
+    private static String read(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[2048];
+        for (int n; o.size() < 16384 && (n = in.read(b)) > 0; ) o.write(b, 0, n);
+        return new String(o.toByteArray(), StandardCharsets.UTF_8);
     }
 
-    private static int post(Network n, String url, byte[] body) {
+    private static int twice(Network n, String url, byte[] body, int readMs, String[] answer) {
+        int code = post(n, url, body, readMs, answer);
+        return code == UNREACHABLE && answer == null ? post(n, url, body, readMs, null) : code;
+    }
+
+    /** answer: gets what the car says with OK; null when it does not matter. */
+    private static int post(Network n, String url, byte[] body, int readMs, String[] answer) {
         HttpURLConnection h = null;
         try {
-            URL to = new URL(url + "/msg/send");
+            URL to = new URL(url);
             h = (HttpURLConnection) (n == null ? to.openConnection(Proxy.NO_PROXY) : n.openConnection(to, Proxy.NO_PROXY));
-            h.setConnectTimeout(3000); h.setReadTimeout(3000); h.setRequestMethod("POST"); h.setDoOutput(true);
+            h.setConnectTimeout(3000); h.setReadTimeout(readMs); h.setRequestMethod("POST"); h.setDoOutput(true);
             h.setInstanceFollowRedirects(false); h.setFixedLengthStreamingMode(body.length); h.setRequestProperty("Content-Type", "text/plain");
             try (OutputStream o = h.getOutputStream()) { o.write(body); }
             int r = h.getResponseCode();
-            if (r == 200) return OK;
+            if (r == 200) { if (answer != null) answer[0] = read(h.getInputStream()); return OK; }
             if (r == 413) return TOO_LONG;
             if (r != 403) return UNREACHABLE;
             byte[] b = new byte[200];

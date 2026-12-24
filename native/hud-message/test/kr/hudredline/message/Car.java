@@ -1,8 +1,8 @@
 package kr.hudredline.message;
 import android.content.*; import java.util.*;
 /** The car, for CallsTest: only what would be sent. */
-final class Car { static final int OK=0,NO_WIFI=2,UNREACHABLE=3,OFF=4; interface Done{void result(int c);} static List<String> sent=new ArrayList<>(),sames=new ArrayList<>(); static List<Object> pictures=new ArrayList<>();
+final class Car { static final int OK=0,NO_WIFI=2,UNREACHABLE=3,OFF=4; interface Done{void result(int c);} static List<String> sent=new ArrayList<>(),sames=new ArrayList<>(); static List<Boolean> replies=new ArrayList<>(); static List<Object> pictures=new ArrayList<>();
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("car",0);} static boolean paired(Context c){return true;}
  static void call(Context c,String app,String who,boolean v,boolean on,Done d){sent.add((on?"ring ":"end ")+app+" "+who);if(d!=null)d.result(0);}
  static void plan(Context c,Done d){sent.add("plan");if(d!=null)d.result(plan);} static int plan=OK;
- static void send(Context c,String app,String who,String room,String text,String same,Object picture,Done d){sent.add("msg "+app+" "+who);sames.add(same);pictures.add(picture);} }
+ static void send(Context c,String app,String who,String room,String text,String same,Object picture,boolean reply,Done d){replies.add(reply);sent.add("msg "+app+" "+who);sames.add(same);pictures.add(picture);} }

@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
     private void show() {
         int d = Math.round(getResources().getDisplayMetrics().density * 20);
         page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(d, d, d, d);
-        text("HUD 메시지 1.4", 28); text("카톡, 문자, 전화 온 사람과 캘린더 일정을 차의 HUD Redline으로 보냅니다. 다른 곳으로는 보내지 않습니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", 16);
+        text("HUD 메시지 1.5", 28); text("카톡, 문자, 전화 온 사람과 캘린더 일정을 차의 HUD Redline으로 보냅니다. 다른 곳으로는 보내지 않습니다. 차에서 롤러로 고른 답장은 카톡이나 문자 앱의 알림 답장으로 보냅니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", 16);
         boolean paired = Car.paired(this), ok = allowed();
         text("1. 차와 연결: " + (paired ? "연결됨" : "아직 안 됨"), 20);
         if (!paired) text("폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 메시지 알림)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", 16);
@@ -46,7 +46,7 @@ public final class MainActivity extends Activity {
             text("'제한된 설정'이라고 나오면 아래 버튼으로 앱 정보를 열고, 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 켜세요.", 16);
             button("앱 정보 열기", () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
         }
-        text("3. 보낼 것", 20); check("카톡", "kakao"); check("문자", "sms"); check("전화 온 사람", "tel"); check("보이스톡·페이스톡 온 사람", "talk"); check("캘린더 일정", "plan");
+        text("3. 보낼 것", 20); check("카톡", "kakao"); check("문자", "sms"); check("전화 온 사람", "tel"); check("보이스톡·페이스톡 온 사람", "talk"); check("캘린더 일정", "plan"); check("차에서 고른 답장 보내기", "reply");
         if (Car.prefs(this).getBoolean("plan", true)) {
             if (!Plan.allowed(this)) { text("시동을 걸 때 인사 아래에 오늘 일정이 나옵니다. 오늘부터 8일치의 제목과 시간만 보냅니다.", 16); button("캘린더 허용하기", this::askCalendar); }
             else if (paired) {
@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
         } else text("차에 있던 일정은 지금 차 Wi-Fi에 연결되어 있으면 지워집니다. 아니면 차 설정에서 '인사 아래 오늘 일정'을 끄세요.", 16);
         if (paired) button("시험 메시지 보내기", () -> {
             say("보내는 중");
-            Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다. 😀🚗❤️", "", null, code -> runOnUiThread(() -> say(result(code))));
+            Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다. 롤러를 길게 눌러 답장도 골라 보세요. 😀🚗❤️", Reply.TEST + Long.toHexString(System.currentTimeMillis()), null, true, code -> runOnUiThread(() -> say(result(code))));
         });
         if (!said.isEmpty()) text(said, 18);
         CheckBox note = new CheckBox(this); note.setText("문제 찾기 기록 (끄면 기록이 지워집니다)"); note.setTextSize(18); note.setChecked(Note.on(this));
