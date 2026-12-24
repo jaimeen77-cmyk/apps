@@ -2,6 +2,13 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.68: the lane cards show their pictures
+
+- Fixed: the Basic, Basic+ and 8-bit cards of the lane lines settings were empty in the car. So was the preview of the badge border setting.
+- The phone message check's log also holds the car's own description of its message and call services, to tell whether texts can be read without a phone app. Lead-car helper 0.15.2 is needed.
+- With the car's navigation guiding, a speed camera alert starts when the car's own does (about 300 m in town), not at 1 km. Cameras of 70 km/h and more still from 1 km.
+- In a section camera's section the average speed and the distance left stay on, also while the car's navigation guides.
+
 ## 1.6.67: the lane picture bends in turns too
 
 In the Basic+ and 8-bit lane looks the road now follows the steering wheel at low speed (a car park), at junctions, in turns with the turn signal on and right after setting off. Gentle bends show more clearly. A lane change with the signal on hardly bends it.

@@ -11,12 +11,17 @@ fs.writeFileSync(cat, JSON.stringify({ interfaces: {
     'de.bmw.infotainment.telephony.Telephony': { serviceId: 0xb003, version: { major: 1 }, fields: { callState: f(0x8001) } },
     'de.bmw.infotainment.telephony.CallHistory': { serviceId: 0xb004, version: { major: 1 }, fields: { calls: f(0x8001) } },
     'de.bmw.infotainment.sdi.Other': { serviceId: 0xb005, version: { major: 1 }, fields: { aggregatedCallState: f(0x8001), wheel: f(0x8002) } },
+    'de.bmw.infotainment.connectivity.messaging.Message': { serviceId: 0xb058, version: { major: 4 }, fields: {}, events: { messageChangeEvent: { id: 0x8004, groups: [2], type: 'T.Change' } } },
+    'de.bmw.infotainment.connectivity.calllist.CallList': { serviceId: 0xb013, version: { major: 1 }, fields: { calls: f(0x8001) } },
     'de.bmw.body.PdcNotification': { serviceId: 0xb006, version: { major: 1 }, fields: { a: f(0x8001) } },
     'de.bmw.body.Light': { serviceId: 0xb007, version: { major: 1 }, fields: { LowBeam: f(0x8001) } },
-} }));
+}, datatypes: { 'T.Change': { members: [{ name: 'id', type: 'T.Id' }] }, 'T.Id': { items: { A: 0 } }, 'T.Other': {} }, instanceIDs: { 'de.bmw.infotainment.connectivity.messaging.Message': { 1: 1 } } }));
 const c = new C.PhoneCheck(cat, path.join(root, 'none'));
 assert.strictEqual(c.ask({ ver: '1.6.66', mark: 0 }, data, 1000), true);
-assert.deepStrictEqual(c.start(), ['0xb001:1:1:1:0x8001:f', '0xb002:1:1:1:0x8001:f', '0xb003:1:1:1:0x8001:f', '0xb005:1:1:1:0x8001:f']);
+assert.deepStrictEqual(c.start(), ['0xb058:1:4:2:0x8004', '0xb001:1:1:1:0x8001:f', '0xb002:1:1:1:0x8001:f', '0xb013:1:1:1:0x8001:f', '0xb003:1:1:1:0x8001:f', '0xb005:1:1:1:0x8001:f']);
+// 0.15.2: the catalog's description of the message and call list services, with the types they use and those types' own
+assert.deepStrictEqual(C.describe(cat).map((x) => x.name), ['de.bmw.infotainment.connectivity.calllist.CallList', 'de.bmw.infotainment.connectivity.messaging.Message', 'T.Change', 'T.Id']);
+assert.deepStrictEqual(C.describe(path.join(root, 'none')), []); assert(c.queue.some((e) => e.k === 'description T.Id'));
 const hex = (s, enc) => Buffer.from(s, enc || 'utf8').toString('hex');
 c.line('ok', 1100);
 c.line('ev 0xb001 0x8001 ' + hex('홍길동 010-1234-5678 허드시험 비밀번호는 secret'), 1200);

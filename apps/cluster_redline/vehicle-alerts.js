@@ -18,6 +18,12 @@ const {distanceText}=require('./native-navigation');
 const KINDS=['speedCamera','speedSectionCamera','schoolZone','speedLimitAssist'];
 const TYPES=['INCLUDE_SPEED_CAMERA','INCLUDE_SCHOOL_ZONES','INCLUDE_SPEED_LIMIT_ASSIST'];
 const POLL_MS=1000,FRESH_MS=3000,CAMERA_NEAR_M=1000,SCHOOL_NEAR_M=300;
+// (1.6.68, the user: from how far does the car's own camera alert come? the HUD's to match it) in the user's log the route's
+// cameras are listed kilometres ahead, each with the car's guiding step: GS0 to GS2 while it only knows of it, GS31 as it
+// starts to warn (about 300 m at a camera of 40 km/h, the speeding verdict with it), GS32 at the camera. So a camera shows
+// from the car's own warning step, whatever the distance; those of 70 km/h and more from 1 km as before (the user, 1.6.52,
+// speed-cams.js), and one without a known step from 1 km too.
+const FAR_LIMIT=70,quietStep=item=>/^GS[012]$/.test(String(item.guidingStep));
 const UNIT_M={KM:1000,METER:1,MILE_UK:1609.344,MILE_US:1609.344,YARD:0.9144,FEET:0.3048};
 const UNIT_NAMES=['NONE','KM','MILE_UK','MILE_US','METER','YARD','FEET'];
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -29,8 +35,10 @@ function params(types){
 // Metres to the event, from the car's formatted distance (rawDistance is in that unit); null when unknown.
 function metres(d){
  if(!object(d))return null;const unit=enumName(d.unit,UNIT_NAMES),k=UNIT_M[unit];if(!k)return null;
- const raw=Number(d.rawDistance);if(isFinite(raw)&&raw>=0)return raw*k;
- const t=parseFloat(String(d.distance||'').replace(',','.'));return isFinite(t)&&t>=0?t*k:null;
+ const raw=Number(d.rawDistance),t=parseFloat(String(d.distance||'').replace(',','.'));
+ // (1.6.68) the car's log: '7.4' KM comes with rawDistance 7429, in metres
+ if(isFinite(raw)&&raw>=0)return k>1&&isFinite(t)&&raw>t*k/2?raw:raw*k;
+ return isFinite(t)&&t>=0?t*k:null;
 }
 // The distance shown: metres to 50 m steps (km with one decimal from 1 km), so the HUD alert is redrawn and
 // re-uploaded (the whole alert image, ~100 KB) at most every 50 m, not at every step of the car's formatted text.
@@ -52,9 +60,9 @@ function decode(reply){
   if(!object(e))return;const keys=Object.keys(e).filter(k=>e[k]!==undefined&&e[k]!==null);if(keys.length!==1)return;
   const kind=keys[0],item=e[kind];out.kinds[kind]=(out.kinds[kind]||0)+1;
   if(KINDS.indexOf(kind)<0||!object(item)||item.unreliable===true)return;
-  const m=metres(item.formattedDistance),text=distanceText(item.formattedDistance),inside=item.isInsideEvent===true,s=speedInfo(item);
+  const m=metres(item.formattedDistance),text=distanceText(item.formattedDistance),inside=item.isInsideEvent===true,s=speedInfo(item),waits=quietStep(item)&&!(s&&s.limit>=FAR_LIMIT);
   if(s&&s.tooFast&&!out.speeding)out.speeding={limit:s.limit};
-  if((kind==='speedCamera'||kind==='speedSectionCamera')&&(inside||m!==null&&m<=CAMERA_NEAR_M)&&(!out.camera||m!==null&&out.camera.m!==null&&m<out.camera.m)){
+  if((kind==='speedCamera'||kind==='speedSectionCamera')&&(inside||!waits&&m!==null&&m<=CAMERA_NEAR_M)&&(!out.camera||m!==null&&out.camera.m!==null&&m<out.camera.m)){
    const avg=Number(item.averageSpeed);
    out.camera={m,text:inside?null:shownDistance(m,text),section:kind==='speedSectionCamera',inside,limit:s&&s.limit||(kind==='speedSectionCamera'&&Number.isInteger(avg)&&avg>0&&avg<400?avg:null)};
   }
@@ -104,6 +112,13 @@ class VehicleAlerts{
  }
  status(now){return {state:this.state,queries:this.queries,replies:this.replies,types:this.types,error:this.error,kinds:this.kinds,ageMs:this.at===null?null:Math.max(0,now-this.at)};}
 }
+/** The camera shown: the navigation's, else the public list's. (1.6.68, the user: section cameras) In a section the list's
+ *  stays, with its average speed and what is left, which the navigation's event does not give: also at the section's end
+ *  camera, unless the navigation warns of one with a lower limit. */
+function cameraOf(nav,list){
+ if(list&&list.section&&list.inside&&nav&&!(nav.limit&&list.limit&&nav.limit<list.limit))return list;
+ return nav||list||null;
+}
 // A sample for the Position / size preview: every alert at once.
 const SAMPLE={speeding:{limit:30},school:{m:150,text:'150 m',inside:false,limit:30},camera:{m:420,text:'420 m',signal:true,section:false,inside:false,limit:60}};
-module.exports={shownDistance,VehicleAlerts,decode,params,TYPES,KINDS,SAMPLE,FRESH_MS};
+module.exports={shownDistance,cameraOf,VehicleAlerts,decode,params,TYPES,KINDS,SAMPLE,FRESH_MS};

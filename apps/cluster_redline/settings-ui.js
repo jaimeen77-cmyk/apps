@@ -103,6 +103,17 @@ function lanePic(look,cfg){
   Object.keys(LANE_PICS).filter(k=>k.split('|')[0]===look).forEach(k=>delete LANE_PICS[k]);LANE_PICS[key]=im;}
  return LANE_PICS[key];
 }
+// (1.6.68, the user's photo: the cards empty in the car) a drawn picture on black. The car's canvas is the renderer's recorder
+// (kit/record.js): no drawImage, its blit takes only layers, and the Store's renderer drops pixel images, so there the
+// picture is rectangles of one colour (3 bits less a channel, merged down as well as across) in a layer kept by key
+function picture(cv,key,im,x,y){
+ if(typeof cv.drawImage==='function'){cv.drawImage(im.d,im.w,im.h,x,y,im.w,im.h);return;}
+ cached(cv,'pic|'+key,x,y,im.w,im.h,(c,px,py)=>{const W=im.w,H=im.h,d=im.d,g=new Int32Array(W*H);
+  for(let i=0,k=0;i<g.length;i++,k+=4){const a=d[k+3]/255;g[i]=a?((d[k]*a)&248)<<16|((d[k+1]*a)&248)<<8|((d[k+2]*a)&248):0;}
+  for(let r=0;r<H;r++)for(let q=0;q<W;q++){const v=g[r*W+q];if(!v)continue;let e=q+1,z=r+1;while(e<W&&g[r*W+e]===v)e++;
+   down:for(;z<H;z++)for(let t=q;t<e;t++)if(g[z*W+t]!==v)break down;
+   for(let n=r;n<z;n++)g.fill(0,n*W+q,n*W+e);c.fillRect(px+q,py+r,e-q,z-r,[v>>16,v>>8&255,v&255,255]);}});
+}
 const LANE_ITEM={key:'hudLaneLines',label:'Lane lines',type:'action'};
 // 1.3.105: the 0-100 screen (launch-timer.js, launch-draw.js)
 const LAUNCH_ITEM={key:'hudLaunch',label:'0-100 screen',type:'action'};
@@ -983,12 +994,12 @@ class SettingsPage{
  // Lane lines (1.3.77, lane-lines.js). (1.6.63, the user: the screen had too much on it) the look as four picture cards,
  // the lanes beside ours, and More settings for the rest; the lead-car headway is its own row of HUD lamps
  drawLaneLines(cv,cfg,targets){
-  const local=[],on=cfg.hudLaneLines==='on',now=on?cfg.hudLaneLook||'basic':'off',pics=typeof cv.drawImage==='function'&&typeof cv.fillRect==='function';
+  const local=[],on=cfg.hudLaneLines==='on',now=on?cfg.hudLaneLook||'basic':'off';
   cv.text(tr('Lane lines'),100,126,32,'#ef4050',{literal:true});
   LANE_LOOKS.forEach(([k,l],i)=>{const x=84+i*367;
    this.button(cv,local,'',x,146,351,226,()=>{if(k!=='off')this.settings.set('hudLaneLook',k);this.settings.set('hudLaneLines',k==='off'?'off':'on');this.changed();},now===k,'lanes-'+k);
-   if(pics)cv.fillRect(x+14,160,323,144,'#020305');
-   const im=k==='off'||!pics?null:lanePic(k,cfg);if(im)cv.drawImage(im.d,im.w,im.h,x+25,169,300,126);else if(k==='off')cv.text(tr('Not shown'),x+175,240,22,'#7f8b9a',{align:'center',literal:true});
+   cv.fillRect(x+14,160,323,144,'#020305');
+   const im=k==='off'?null:lanePic(k,cfg);if(im)picture(cv,'lane|'+[k,cfg.hudLaneSurface,cfg.hudLaneCars].join('|'),im,x+25,169);else if(k==='off')cv.text(tr('Not shown'),x+175,240,22,'#7f8b9a',{align:'center',literal:true});
    cv.text(tr(l),x+175,350,30,'#f3f5f7',{align:'center',font:'bold',literal:true});});
   cv.text(tr('Basic+ and 8-bit: the road bends in a curve · a frame round the car ahead · the road coloured when it is close · turn arrows'),100,402,19,'#c1cddd',{literal:true});
   cv.text(tr('Side lanes: the opposite carriageway is not drawn once it is recognised (a yellow line or oncoming cars).'),100,428,17,'#91a1b6',{literal:true});
@@ -1662,9 +1673,9 @@ class SettingsPage{
   cv.text(tr('Preview'),100,352,20,'#ffad45',{literal:true});
   cv.roundRect(84,366,1106,128,12,[0,0,0,255]);   // black, as the HUD shows it
   try{BOX.set(on?'on':'off');
-   cv.blit(require('./weather-draw').drawSized({kind:'rain',intensity:3,temp:6,alert:false},230,80),120,390);
-   cv.blit(require('./ice-hud').drawSized({ice:2,cold:null,coldLimit:15},270,96),420,382);
-   cv.blit(require('./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},270,96),800,382);
+   picture(cv,'badge|weather|'+on,require('./weather-draw').drawSized({kind:'rain',intensity:3,temp:6,alert:false},230,80),120,390);
+   picture(cv,'badge|ice|'+on,require('./ice-hud').drawSized({ice:2,cold:null,coldLimit:15},270,96),420,382);
+   picture(cv,'badge|camera|'+on,require('./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},270,96),800,382);
   }catch(e){}finally{BOX.set(was?'on':'off');}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
