@@ -30,6 +30,20 @@ function keyOf(dir, make) {
     try { try { fs.unlinkSync(p); } catch (e) {} fs.writeFileSync(p, b, { mode: 0o600, flag: 'wx' }); return b; } catch (e) { return null; }
 }
 const web64 = (b) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+/** message.log (the user: "should it not be logged whether the messages come?"): each step of a message or a call, in the
+ *  phone, here and on the HUD. Never a name, a number, a text or the key; at most two parts of 512 KB. */
+const LOG = 'message.log', LOG_PART = 512 * 1024;
+function clock(t) { const d = new Date(t), two = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()); }
+const ascii = (v, n) => String(v).replace(/[^ -~]/g, '').slice(0, n);
+function write(dir, lines) {
+    if (!dir || !lines.length) return; let fd = null;
+    const p = path.join(dir, LOG);
+    try {
+        try { if (fs.lstatSync(p).size > LOG_PART) fs.renameSync(p, p + '.1'); } catch (e) {}
+        fd = fs.openSync(p, fs.constants.O_WRONLY | fs.constants.O_APPEND | fs.constants.O_CREAT | (fs.constants.O_NOFOLLOW || 0), 0o644);
+        if (fs.fstatSync(fd).isFile()) fs.writeSync(fd, lines.join('\n') + '\n');
+    } catch (e) {} finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
+}
 /** The message in a body, or null (another key, changed on the way, not a message). */
 function open(key, body) {
     try {
@@ -37,9 +51,10 @@ function open(key, body) {
         const d = crypto.createDecipheriv('aes-256-gcm', key, b.slice(0, 12)); d.setAuthTag(b.slice(b.length - 16));
         const v = JSON.parse(Buffer.concat([d.update(b.slice(12, b.length - 16)), d.final()]).toString('utf8'));
         // a call: {id, call: 'ring' (again every 4 s) | 'end', app: 'tel' | 'kakao', who, video}
-        if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; return c.id ? c : null; }
+        const log = Array.isArray(v.log) ? v.log.slice(0, 60).map((l) => ascii(l, 200)).filter(Boolean) : [];
+        if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; return c.id ? { m: c, log } : null; }
         const m = { id: str(v.id, 64), app: v.app === 'kakao' ? 'kakao' : 'sms', who: str(v.who, 60), room: str(v.room, 60), text: str(v.text, 1000) };
-        return m.id && (m.who || m.text) ? m : null;
+        return m.id && (m.who || m.text) ? { m, log } : null;
     } catch (e) { return null; }
 }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
@@ -57,25 +72,32 @@ class Messages {
         this.roller = { child: 'off', rx: 0, avail: null, missing: null }; this.list = []; this.pressed = false;
         this.timer = null; this.until = 0; this.gate = null; this.gateAt = -Infinity;
     }
+    note(from, what) { if (this.on && this.dir) write(this.dir, [clock(Date.now()) + ' ' + from + ' ' + ascii(what, 200)]); }
     /** The app's command, each second: on, its (checked) data folder, pair: its pairing screen is open. */
     sync(on, dir, pair) {
-        if (!on || !dir) { this.on = false; this.pair = false; this.key = null; this.dir = null; this.hold(0); return; }
+        if (!on || !dir) { this.note('car', 'phone messages off, or the app gone'); this.on = false; this.pair = false; this.key = null; this.dir = null; this.hold(0); return; }
         if (!this.key || this.dir !== dir) { this.dir = dir; this.key = keyOf(dir, true); }
-        this.on = true; this.pair = !!pair;
+        const first = !this.on; this.on = true; if (first) this.note('car', 'phone messages on' + (this.key ? '' : ', no key could be kept'));
+        if (!!pair !== this.pair) this.note('car', pair ? 'pairing screen open' : 'pairing screen closed'); this.pair = !!pair;
     }
     status() { return this.on ? { on: true, count: this.count, bad: this.bad, at: this.at, key: this.pair && this.key ? web64(this.key) : undefined, error: this.key ? undefined : 'key', roller: this.roller, gate: this.gate } : { on: false }; }
     /** A decrypted message handed on once. */
     take(body) {
-        const m = this.key && open(this.key, body); if (!m) { this.bad++; return { error: 'key' }; }
-        if (this.ids.indexOf(m.id) < 0) { this.ids.push(m.id); if (this.ids.length > KEEP_IDS) this.ids.shift(); if (!m.call) this.count++; this.at = Date.now(); this.send(Object.assign({ t: m.call ? 'call' : 'msg' }, m)); }
+        const o = this.key && open(this.key, body); if (!o) { this.bad++; this.note('car', 'refused: not from the paired phone (' + (this.key ? 'another key' : 'no key here') + ')'); return { error: 'key' }; }
+        const m = o.m; write(this.dir, o.log.map((l) => 'phone ' + l));
+        if (this.ids.indexOf(m.id) < 0) {
+            const ring = m.call === 'ring' && this.ringing === m.app; if (m.call) this.ringing = m.call === 'ring' ? m.app : null;
+            if (!ring) this.note('car', 'received ' + m.app + (m.call ? ' call ' + m.call : ', text ' + m.text.length) + ', name ' + m.who.length);
+            this.ids.push(m.id); if (this.ids.length > KEEP_IDS) this.ids.shift(); if (!m.call) this.count++; this.at = Date.now(); this.send(Object.assign({ t: m.call ? 'call' : 'msg' }, m)); }
         return { ok: true };
     }
     serve(q, r, u) {
         const json = (code, v) => { const b = Buffer.from(JSON.stringify(v)); r.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store' }); r.end(b); };
         if (!this.on) { q.resume(); return json(403, { error: 'off' }); }
-        if (u === 'msg' && q.method === 'GET') { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return r.end(PAGE); }
+        if (u === 'msg' && q.method === 'GET') { this.note('car', 'pairing page opened by a phone'); r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return r.end(PAGE); }
         if (u === 'msg/app.apk' && q.method === 'GET') {
             let b = null; try { b = fs.readFileSync(APK); } catch (e) {} if (!b) { r.writeHead(404); return r.end(); }
+            this.note('car', 'phone app downloaded');
             r.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="hud-message.apk"', 'Content-Length': b.length }); return r.end(b);
         }
         if (u === 'msg/send' && q.method === 'POST') {
@@ -91,15 +113,15 @@ class Messages {
     specs(root) { const r = require('./probe').specs(root, {}, TARGETS); this.list = r.list; this.roller = { child: 'off', rx: 0, avail: null, missing: r.missing.length ? r.missing : null }; this.pressed = false; return r.list.map((s) => s.spec); }
     line(l) {
         const p = String(l).split(' ');
-        if (p[0] === 'ok') { this.roller.child = 'registered'; return; }
-        if (p[0] === 'error') { this.roller.child = 'error'; return; }
-        if (p[0] === 'av') { if (this.list.some((s) => s.sid === parseInt(p[1], 16))) this.roller.avail = p[3] === '1'; return; }
+        if (p[0] === 'ok') { this.roller.child = 'registered'; this.note('car', 'roller: asked for'); return; }
+        if (p[0] === 'error') { this.roller.child = 'error'; this.note('car', 'roller: error'); return; }
+        if (p[0] === 'av') { if (this.list.some((s) => s.sid === parseInt(p[1], 16))) { if (this.roller.avail !== (p[3] === '1')) this.note('car', 'roller: ' + (p[3] === '1' ? 'offered by the car' : 'not offered by the car')); this.roller.avail = p[3] === '1'; } return; }
         if (p[0] !== 'ev' || !/^[0-9a-f]{2}/i.test(p[3] || '')) return;
         const s = this.list.find((x) => x.sid === parseInt(p[1], 16) && x.event === parseInt(p[2], 16)); if (!s) return;
         const v = parseInt(p[3].slice(0, 2), 16); this.roller.rx++;
-        if (s.field === 'statusRotarySteps') { if (v !== REST && v !== STEPS_INVALID) this.send({ t: 'roller', steps: v - REST }); return; }
+        if (s.field === 'statusRotarySteps') { if (v !== REST && v !== STEPS_INVALID) { this.note('car', 'roller: turned ' + (v - REST)); this.send({ t: 'roller', steps: v - REST }); } return; }
         if (v === PRESS_INVALID) return;
-        const down = v === 1; if (down && !this.pressed) this.send({ t: 'roller', press: true }); this.pressed = down;
+        const down = v === 1; if (down && !this.pressed) { this.note('car', 'roller: pressed'); this.send({ t: 'roller', press: true }); } this.pressed = down;
     }
     // ---- the hold
     /** Whether the HMI runs with a gate that holds the wheel (looked up at most every 30 s). */
@@ -110,6 +132,7 @@ class Messages {
             const lib = pid && (/(\/\S*mgu-inputgate\S*\.so)/.exec(fs.readFileSync(path.join(this.proc, pid, 'maps'), 'utf8')) || [])[1];
             this.gate = !!lib && fs.readFileSync(lib).indexOf(GATE_MARK) >= 0;
         } catch (e) {}
+        if (this.gateSaid !== this.gate) { this.gateSaid = this.gate; this.note('car', this.gate ? 'controller gate found: the car\'s own list kept shut' : 'no controller gate 1.3.0: the car\'s own list may open too'); }
         return this.gate;
     }
     /** The roller kept from the car for ms (at most 2 s; the app repeats it), 0: given back at once. */
@@ -122,4 +145,4 @@ class Messages {
         this.timer = setInterval(touch, TOUCH_MS); touch();
     }
 }
-module.exports = { Messages, keyOf, open, web64, KEY, IFACE };
+module.exports = { Messages, LOG, LOG_PART, keyOf, open, web64, KEY, IFACE };

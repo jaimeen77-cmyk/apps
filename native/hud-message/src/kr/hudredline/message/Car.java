@@ -17,9 +17,11 @@ import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 /** The paired car: its address and key, and sending one message to it. Nothing is kept or sent anywhere else. */
@@ -58,7 +60,16 @@ final class Car {
         QUEUE.execute(() -> {
             int code = UNREACHABLE;
             try {
-                code = now(c, what.make().put("id", UUID.randomUUID().toString()).toString());
+                List<String> notes = Note.unsent(c);
+                JSONObject o = what.make().put("id", UUID.randomUUID().toString()).put("log", new JSONArray(notes));
+                long t = System.currentTimeMillis();
+                StringBuilder way = new StringBuilder();
+                code = now(c, o.toString(), way);
+                if (code == OK) Note.sent(c, notes);
+                // a call says the same every 4 s: written the first time, when it fails and at its end
+                String call = o.optString("call"), kind = o.optString("app") + (call.isEmpty() ? "" : " call " + call);
+                if (!call.equals("ring") || code != OK || !kind.equals(lastKind)) Note.add(c, "send " + kind + ": " + NAMES[code] + ", " + way + ", " + (System.currentTimeMillis() - t) + " ms");
+                lastKind = code == OK ? kind : null;
             } catch (Exception e) { /* said as unreachable */ }
             if (done != null) done.result(code);
         });
@@ -66,21 +77,28 @@ final class Car {
 
     private static String cut(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
 
-    private static int now(Context c, String json) throws Exception {
+    private static final String[] NAMES = { "reached the car", "not paired", "no Wi-Fi", "car not reached", "off in the car", "another key" };
+    private static String lastKind;
+
+    /** way: the connections the phone had and the one that worked, no address. */
+    private static int now(Context c, String json, StringBuilder way) throws Exception {
         String url = prefs(c).getString("url", null), key = prefs(c).getString("key", null);
         if (url == null || key == null) return NOT_PAIRED;
         byte[] body = Seal.seal(key, json).getBytes(StandardCharsets.US_ASCII);
         ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
-        int code = NO_WIFI;
+        int code = NO_WIFI, wifi = 0, other = 0;
         // the car's Wi-Fi may have no internet: the phone's own traffic then goes over mobile data, so the Wi-Fi is named
         for (Network n : cm.getAllNetworks()) {
             NetworkCapabilities caps = cm.getNetworkCapabilities(n);
-            if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) continue;
+            if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) { other++; continue; }
             code = twice(n, url, body);
-            if (code != UNREACHABLE) return code;
+            if (code != UNREACHABLE) { way.append("by Wi-Fi"); return code; }
+            wifi++;
         }
         // the car on this phone's own hotspot: no network of the phone's, only one of its interfaces
-        return onHotspot(new URL(url).getHost()) ? twice(null, url, body) : code;
+        boolean direct = onHotspot(new URL(url).getHost());
+        way.append(direct ? "by hotspot or Wi-Fi Direct" : "none in the car's network").append(" (Wi-Fi ").append(wifi).append(", other ").append(other).append(')');
+        return direct ? twice(null, url, body) : code;
     }
 
     private static boolean onHotspot(String host) throws Exception {

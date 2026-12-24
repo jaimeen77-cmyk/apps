@@ -48,6 +48,10 @@ public final class MainActivity extends Activity {
             Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다.", code -> runOnUiThread(() -> say(result(code))));
         });
         if (!said.isEmpty()) text(said, 18);
+        if (paired) {
+            text("최근 기록 (이름과 내용은 남기지 않습니다)", 20);
+            for (String l : Note.last(this, 12)) text(l, 13);
+        }
         ScrollView s = new ScrollView(this); s.setFitsSystemWindows(true); s.addView(page); setContentView(s);
     }
 

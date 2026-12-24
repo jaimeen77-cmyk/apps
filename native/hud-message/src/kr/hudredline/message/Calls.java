@@ -24,7 +24,7 @@ final class Calls {
     private final Context c;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable again = this::tick;
-    private String key, app, who;
+    private String key, app, who, noted;
     private boolean video, busy;
     private Notification note;
     private long since;
@@ -37,13 +37,15 @@ final class Calls {
         boolean call = Notification.CATEGORY_CALL.equals(n.category) || kakao && n.fullScreenIntent != null && TALK.matcher(title + " " + text).find();
         if (!call) return false;
         if (!kakao && !DIALERS.contains(pkg) && !pkg.equals(c.getSystemService(TelecomManager.class).getDefaultDialerPackage())) return true;
+        String is = (kakao ? "kakao" : "tel") + " call notification: " + (ringing(n) ? "rings" : "does not ring") + ", type " + n.extras.getInt("android.callType", 0) + ", sound mode " + c.getSystemService(AudioManager.class).getMode() + (n.fullScreenIntent != null ? ", full screen" : "") + ", name " + name(n, title, text).length() + " letters";
+        if (!is.equals(noted)) { noted = is; Note.add(c, is); }
         if (!Car.paired(c) || !Car.prefs(c).getBoolean(kakao ? "talk" : "tel", true) || !ringing(n)) { removed(k); return true; }
         if (!k.equals(key)) { end(); since = System.currentTimeMillis(); }
         key = k; app = kakao ? "kakao" : "tel"; note = n; who = name(n, title, text); video = VIDEO.matcher(title + " " + text).find();
         send(true); main.removeCallbacks(again); main.postDelayed(again, EVERY_MS);
         return true;
     }
-    void removed(String k) { if (k.equals(key)) end(); }
+    void removed(String k) { noted = null; if (k.equals(key)) end(); }
 
     private void tick() {
         if (key == null) return;

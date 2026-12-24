@@ -22,7 +22,8 @@ const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
 // (0.13.24, app 1.5.60) ar.log: the AR turn check's values, written by the helper (ar-log.js)
 // (0.14.13, app 1.5.110) power.log: the power-off check, written by the helper (power-log.js)
 // (0.14.23, app 1.6.35) nav-capture.log: the navigation / phone projection / display services' values (nav-capture.js)
-const FILES = ['nav-probe.log', 'road-alerts.log', 'economy.log', 'ar.log', 'power.log', 'nav-capture.log'];
+const FILES = ['nav-probe.log', 'road-alerts.log', 'economy.log', 'ar.log', 'power.log', 'nav-capture.log', 'message.log'];
+// (0.15.0, app 1.6.65) message.log: a phone's messages and calls step by step, no names or texts (messages.js)
 /** A log's name with its part: 'ar.log.2' -> {name: 'ar.log', part: 2} (0: the newest); null for any other name. */
 function partOf(n) { const m = /^([a-z-]+\.log)(?:\.([1-9]\d?))?$/.exec(String(n)); return m && FILES.indexOf(m[1]) >= 0 ? { name: m[1], part: Number(m[2] || 0) } : null; }
 // (0.5.0's form, kept for the check: a file must be one of FILES in such a folder)
@@ -194,7 +195,7 @@ class Share {
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
             '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
-            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') + row('nav-capture.log', '길안내·단속 카메라 값 기록 (기본설정 → QR 로그 수집 → 길안내 로그를 켜고 주행)') + row('ar.log', 'AR 길안내 값 기록 (NAV 탭 → 길안내 표시 → AR 회전 값 확인을 켜고 주행)') + row('power.log', '시동 끔 값 기록 (기본설정 → QR 로그 수집 → 시동 끔 값 확인)') + row('economy.log', '연비 값 기록 (기본설정 → QR 로그 수집 → 연비 값 확인)') +
+            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') + row('nav-capture.log', '길안내·단속 카메라 값 기록 (기본설정 → QR 로그 수집 → 길안내 로그를 켜고 주행)') + row('message.log', '메시지·전화가 온 과정 기록 (이름과 내용은 없음, 메시지 알림을 켜 둔 동안)') + row('ar.log', 'AR 길안내 값 기록 (NAV 탭 → 길안내 표시 → AR 회전 값 확인을 켜고 주행)') + row('power.log', '시동 끔 값 기록 (기본설정 → QR 로그 수집 → 시동 끔 값 확인)') + row('economy.log', '연비 값 기록 (기본설정 → QR 로그 수집 → 연비 값 확인)') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
             '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');

@@ -27,7 +27,8 @@ public final class Listener extends NotificationListenerService {
     private Calls calls;
 
     @Override public void onCreate() { super.onCreate(); calls = new Calls(this); }
-    @Override public void onListenerDisconnected() { calls.end(); }
+    @Override public void onListenerConnected() { Note.add(this, "notification access on"); }
+    @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.end(); }
     @Override public void onNotificationRemoved(StatusBarNotification s) { calls.removed(s.getKey()); }
     @Override public void onNotificationPosted(StatusBarNotification s) {
         String pkg = s.getPackageName(), app = KAKAO.equals(pkg) ? "kakao" : SMS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(this)) ? "sms" : null;
@@ -36,7 +37,8 @@ public final class Listener extends NotificationListenerService {
         if (app == null || !Car.paired(this)) return;
         SharedPreferences p = Car.prefs(this);
         if (!p.getBoolean(app, true)) return;
-        if ( (n.flags & (Notification.FLAG_GROUP_SUMMARY | Notification.FLAG_ONGOING_EVENT)) != 0) return;
+        String what = app + " notification";
+        if ( (n.flags & (Notification.FLAG_GROUP_SUMMARY | Notification.FLAG_ONGOING_EVENT)) != 0) { Note.add(this, what + ": left out, a summary or a running one"); return; }
         Bundle x = n.extras;
         String who = str(x, Notification.EXTRA_TITLE), text = str(x, Notification.EXTRA_BIG_TEXT), room = str(x, Notification.EXTRA_CONVERSATION_TITLE);
         if (text.isEmpty()) text = str(x, Notification.EXTRA_TEXT);
@@ -49,14 +51,17 @@ public final class Listener extends NotificationListenerService {
                 Notification.MessagingStyle.Message m = list.get(list.size() - 1);
                 CharSequence from = m.getSender();
                 if (Build.VERSION.SDK_INT >= 28) { Person person = m.getSenderPerson(); if (person != null) from = person.getName(); }
-                if (from == null) return;   // written by the phone's own user
+                if (from == null) { Note.add(this, what + ": left out, written by the phone's own user"); return; }
                 who = from.toString(); when = m.getTimestamp();
                 if (m.getText() != null) text = m.getText().toString();
+                if (m.getDataUri() != null) what += ", a picture with the message";
             }
         }
-        if (who.isEmpty() && text.isEmpty()) return;
+        if (x.containsKey(Notification.EXTRA_PICTURE) || x.containsKey("android.pictureIcon")) what += ", a picture";
+        if (who.isEmpty() && text.isEmpty()) { Note.add(this, what + ": left out, no name and no text"); return; }
         String same = who + "\n" + text + "\n" + when;
         synchronized (seen) { if (same.equals(seen.put(s.getKey(), same))) return; }
+        Note.add(this, what + ": name " + who.length() + " letters, text " + text.length() + (all != null && all.length > 0 ? ", as a chat" : ""));
         Car.send(this, app, who, room, text, null);
     }
 

@@ -137,7 +137,7 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || alertOver(r));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     // (1.6.65) a phone's messages (phone-message.js): the box, its layer, the place it takes now (the features under it hidden)
-    const PM = require('./phone-message'), msgBox = new PM.MessageBox(), msgCall = new PM.CallState(), msgOverlay = new PM.MessageOverlay(hudClient); let msgAvoid = null, msgOpen = false, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false;
+    const PM = require('./phone-message'), msgBox = new PM.MessageBox(), msgCall = new PM.CallState(), msgOverlay = new PM.MessageOverlay(hudClient); let msgSaid = 'nothing', msgAvoid = null, msgOpen = false, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false;
     shareHelper.onEvent = (m) => { if (!config || config.hudMsg !== 'on') return; if (m.t === 'msg') msgBox.add(m, mono()); else if (m.t === 'call') msgCall.set(m, mono()); else if (m.press) msgBox.press(mono()); else if (typeof m.steps === 'number') msgBox.turn(config.hudMsgFlip === 'on' ? -m.steps : m.steps, mono()); };
     const alertOver = (r) => !!r && (!!controller.alertAvoid && D.overlaps(r, controller.alertAvoid) || !!msgAvoid && D.overlaps(r, msgAvoid));
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(hudClient); let pdcView = null;
@@ -880,7 +880,7 @@ function start(ctx) {
             // the two buttons of QR log collection: their time stamps (a change since this run started is a press)
             // (1.4.37) the sound test: Play (only standing still) and List again, each once when pressed
             { const g = [config.gongTestAt, config.gongListAt]; if (gongStamps) { if (g[0] !== gongStamps[0]) gong.play(config.gongTestId, speedKmh); if (g[1] !== gongStamps[1]) gong.list(); } gongStamps = g; }
-            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log','ar.log','power.log','nav-capture.log','report.txt']);   /* (1.5.111, the user) the AR and power-off logs too; (1.6.37, the user) nav-capture.log (and .1) left by 1.6.35-1.6.36's capture, now taken out */ } } logStamps = st;}
+            {const st = [config.roadLogMissAt, config.logClearAt]; if (logStamps) { if (st[0] !== logStamps[0]) roadLog.miss(); if (st[1] !== logStamps[1]) { roadLog.clear(['nav-probe.log','economy.log','ar.log','power.log','nav-capture.log','message.log','report.txt']);   /* (1.5.111, the user) the AR and power-off logs too; (1.6.37, the user) nav-capture.log (and .1) left by 1.6.35-1.6.36's capture, now taken out */ } } logStamps = st;}
             const roadNow = roadOn ? roadAlerts.view(at) : null;
             // (1.4.1) the traffic light: the camera's colour and the green light alert, else a listed light ahead (grey, its distance)
             fp('lanes');
@@ -964,6 +964,11 @@ function start(ctx) {
               const first = !!(risk || alertNow && alertNow.shown || greetingNow || pv), ring = msgCall.view(at), call = first ? null : ring;   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), mv = hudReady && place || call || own, shown = msgOverlay.tick(mv, config);
               msgAvoid = shown ? PM.coverOf(mv, config) : null; msgOpen = shown && mv.kind === 'open';
+              // message.log: what the HUD shows of them, or why not yet (the helper writes it; no names, no text)
+              { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit ? 'a cut-in or pedestrian warning' : pdcView ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : pv ? 'the settings preview' : '';
+                const say = !waits ? 'nothing' : !hudReady ? 'waits: the HUD layer is not ready' : first ? 'waits for ' + why : (call ? call.app + ' call' : own ? own.app + (own.kind === 'open' ? ' opened, row ' + (own.top + 1) + ' of ' + own.total : ' sender') : 'nothing') + (shown ? ' shown' : ' not shown: no layer');
+                const full = say === 'nothing' ? say : say + ', layout ' + (state.layerState || 'hidden') + (state.targetState ? ' ' + state.targetState : '');
+                if (full !== msgSaid) { msgSaid = full; shareHelper.send({ t: 'msgLog', s: full }); } }
               if (shown && own && at - msgHoldAt >= 500) { msgHoldAt = at; msgHeld = true; shareHelper.send({ t: 'hold', ms: 1500 }); } else if (!(shown && own) && msgHeld) { msgHeld = false; msgHoldAt = -Infinity; shareHelper.send({ t: 'hold', ms: 0 }); } }
             controller.alertAvoid = config.hudCarAlertClear !== 'off' && alertNow && alertNow.shown && !alertNow.preview ? D.navRect(config, 'CarAlert') : null;   // (1.6.4) from the next frame on
             if (msgOpen) controller.alertAvoid = msgAvoid;   // (1.6.65)

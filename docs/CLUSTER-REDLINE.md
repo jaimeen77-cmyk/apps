@@ -675,6 +675,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 
 On the page:
 
+- **message.log**: kept by itself while phone messages are on (1.6.65): whether a KakaoTalk, text or call notification came to the phone, how it reached the car, the roller, and whether the HUD showed it or what it waited for. **No names, numbers or texts**, only their lengths. At most 1 MB. What did not reach the car is in the phone app's list, and comes with the next message that does.
 - **nav-capture.log**: the navigation log, when it was on. Split every 2 MB; .1 to .4 are listed too, a higher number is older.
 - **road-alerts.log**: the record above. (nav-probe.log was taken out in 1.5.22.)
 - **economy.log**: one line a second while the Fuel economy check is on (time, speed, the values received). At most 2 MB; Delete logs deletes it too.
