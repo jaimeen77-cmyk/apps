@@ -474,3 +474,9 @@ tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 - 받은 `phone-check.log`에서 볼 것: `word`(시험 문구 `허드시험`)가 있는 줄, 문자·전화가 온 시각에 바뀐 `group` message/notify/call, `system`의 dbus·processes 이름.
 - 첫 기록(1.6.66): 전화는 `aggregatedCallState` 1→0으로 울림을 앎(이름 없음). 문자로 보이는 `Message.messageChangeEvent` 28바이트가 옴(번호표만, 내용 없음). 내용은 `queryMessages`로 물어봐야 함. 카톡은 흔적 없음.
 - 도우미 0.15.2는 카탈로그(`interfaces`, `datatypes`, `instanceIDs`)에서 문자·통화·통화목록 서비스의 설명을 `description …` 줄로 남깁니다. 이것으로 `queryMessages`를 부르는 버전을 만듭니다(앱의 `signals`에 `_methods`를 선언하고 kit `signals.callMethod`, 또는 도우미).
+
+## 길안내 로그 첫 결과 (1.6.66, 도우미 0.15.1)
+
+- 순정 내비로 안내 중: `speedCamera`가 약 0.7 km 앞부터 0 m까지 거리와 제한속도(`speedLimitAssistInfo`)와 함께 옵니다. 공개 목록의 카메라와 같은 자리에서 맞았습니다.
+- 안내가 꺼지면(`INACTIVE`) 바로 비고 다시 오지 않습니다. 그 뒤 공개 목록의 카메라를 여럿 지나는 동안에도 0건입니다. 안내 없는 주행은 공개 목록으로만 알립니다.
+- 회전 모양: 일반 교차로(좌·우회전, 유턴)는 `detailedGeometry`가 모두 `UNDEFINED`, 도로 끝점(`roadlinks`)은 없음. 갈림길만 `TWO_WAY_FORK_TAKE_RIGHT` 같은 모양이 옵니다. ㄱ자 길이나 큰 삼거리 모양은 만들 값이 없습니다. 회전교차로는 이번 기록에 없습니다.
