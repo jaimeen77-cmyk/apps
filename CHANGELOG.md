@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.67 (the lane pictures in the car), lead helper 0.15.2
+## HUD Redline 1.6.68 (the lane pictures in the car), lead helper 0.15.2
 
 - The user's photo: the four picture cards of the lane lines (1.6.63) were empty in the car. The car's canvas has no `drawImage`, only the PC preview's has, so the pictures never showed there. They are drawn as rectangles kept in a layer now (`settings-ui.js` picture). The HUD itself was not affected.
 - The same for the preview badges of **Badge border and background**, which failed silently in the car.
@@ -11,6 +11,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - A distance the car gives in km comes with its raw value in metres; it was read 1000 times too far (only in the log and for events over 1 km away, not shown).
 - The first phone-check.log: with no app on the phone the car says that a call rings (`aggregatedCallState` 1, then 0) and that a message changed (`Message.messageChangeEvent`, 28 bytes: an id, no text). The text has to be asked for (`queryMessages`), in a form not known yet. Helper 0.15.2 copies the catalog's descriptions of the message, call and call list services into the log and listens to the call list, sizes only.
 - Tests: `car-alerts`; `phone-check`; `lane-looks` draws both screens on the car's kind of canvas too.
+
+## HUD Redline 1.6.67 (the lane picture bends in turns)
+
+- The user: in Basic+ the road does not seem to bend where the car turns (slowly, in a car park). Simulated with 1.6.66's code: it stayed straight by its own rules in a car park and at every junction (under 30 km/h, the wheel past 90 degrees), with the turn signal on, and until the wheel's "straight" was learned, which needed 20 s above 40 km/h after each start. A 500 m bend moved the road by 8 px only, hardly visible. 8-bit had the same.
+- Now (`lane-bend.js`) it bends at any speed, standing too, at any wheel angle and at once after starting (with 10 degrees of play until "straight" is known, learned from 25 km/h on). With the turn signal on it bends from 20 degrees of wheel, so a turn shows and a lane change hardly does. Gentle bends show about twice as much, and it follows sooner.
+- Not tried in a car yet.
+- Tests: `lane-bend`.
 
 ## HUD Redline 1.6.66 (phone message check), lead helper 0.15.1
 

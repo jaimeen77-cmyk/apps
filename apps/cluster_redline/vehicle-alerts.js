@@ -18,7 +18,7 @@ const {distanceText}=require('./native-navigation');
 const KINDS=['speedCamera','speedSectionCamera','schoolZone','speedLimitAssist'];
 const TYPES=['INCLUDE_SPEED_CAMERA','INCLUDE_SCHOOL_ZONES','INCLUDE_SPEED_LIMIT_ASSIST'];
 const POLL_MS=1000,FRESH_MS=3000,CAMERA_NEAR_M=1000,SCHOOL_NEAR_M=300;
-// (1.6.67, the user: from how far does the car's own camera alert come? the HUD's to match it) in the user's log the route's
+// (1.6.68, the user: from how far does the car's own camera alert come? the HUD's to match it) in the user's log the route's
 // cameras are listed kilometres ahead, each with the car's guiding step: GS0 to GS2 while it only knows of it, GS31 as it
 // starts to warn (about 300 m at a camera of 40 km/h, the speeding verdict with it), GS32 at the camera. So a camera shows
 // from the car's own warning step, whatever the distance; those of 70 km/h and more from 1 km as before (the user, 1.6.52,
@@ -36,7 +36,7 @@ function params(types){
 function metres(d){
  if(!object(d))return null;const unit=enumName(d.unit,UNIT_NAMES),k=UNIT_M[unit];if(!k)return null;
  const raw=Number(d.rawDistance),t=parseFloat(String(d.distance||'').replace(',','.'));
- // (1.6.67) the car's log: '7.4' KM comes with rawDistance 7429, in metres
+ // (1.6.68) the car's log: '7.4' KM comes with rawDistance 7429, in metres
  if(isFinite(raw)&&raw>=0)return k>1&&isFinite(t)&&raw>t*k/2?raw:raw*k;
  return isFinite(t)&&t>=0?t*k:null;
 }
@@ -112,7 +112,7 @@ class VehicleAlerts{
  }
  status(now){return {state:this.state,queries:this.queries,replies:this.replies,types:this.types,error:this.error,kinds:this.kinds,ageMs:this.at===null?null:Math.max(0,now-this.at)};}
 }
-/** The camera shown: the navigation's, else the public list's. (1.6.67, the user: section cameras) In a section the list's
+/** The camera shown: the navigation's, else the public list's. (1.6.68, the user: section cameras) In a section the list's
  *  stays, with its average speed and what is left, which the navigation's event does not give: also at the section's end
  *  camera, unless the navigation warns of one with a lower limit. */
 function cameraOf(nav,list){

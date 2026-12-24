@@ -1,4 +1,4 @@
-# HUD Redline 1.6.67 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.68 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.2**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.67** at the top right means it is done.
+4. Open the app: **v1.6.68** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -280,7 +280,7 @@ Each feature's place and size is set in **HUD features** ([4-5](#4-5-hud-positio
 
 **Basic+ and 8-bit** (1.6.63) add four things:
 
-- **Bends**: the road bends as far as the steering wheel is turned: the bend being driven now, not the one ahead. From 30 km/h; straight with the turn signal on or the wheel turned far (a junction), and for the first 20 s or so of driving, while the wheel's straight-ahead angle is learned. On a right bend the numbers move to the top left.
+- **Bends**: the road bends as far as the steering wheel is turned: the bend being driven now, not the one ahead. At any speed, in a car park and at junctions too (1.6.67). With the turn signal on only from 20 degrees of wheel, so a lane change hardly bends it. In the first 20 s or so of driving, while the wheel's straight-ahead angle is learned, a gentle bend may not show. On a right bend the numbers move to the top left.
 - **A frame round the car ahead**: cyan, amber when close, red when dangerous.
 - **The road up to it** takes that amber or red while closing in on it.
 - **Turn arrows**: three amber arrows on the side of the turn signal, flashing with the lamp.
@@ -1099,7 +1099,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - **Cameras facing the other way are left out** (1.6.55). The way a camera faces is worked out for 78 % of the list (1.6.58; a camera that checks both ways is never left out) from its place words and the map (Overture Maps, © OpenStreetMap contributors). Certain: left out. Likely: left out while you keep the limit, shown when you are over it. Not known: shown, or with **quiet** only when you are over the limit. A camera for your way can now and then be left out by mistake.
 - **Section cameras**: past the start camera the badge shows your average speed and the distance left, red when the average is over the limit. It ends at the end camera, after the section's length, or when you leave the road (1.6.56). 437 of 543 section starts have a length; the others show the camera only. 12 expressway starts were placed by their km post, so their distance can be some 100 m off.
 - The list has 30,988 cameras (2026-11; 1.6.56): speed cameras, **signal and speed cameras** and sections, no parking cameras. The badge shows a **camera picture**, with a **traffic light** where the signal is checked too.
-- While the car's navigation guides, a camera shows **when the car itself starts to warn** (about 300 m in town); those of 70 km/h and more from 1 km (1.6.67).
+- While the car's navigation guides, a camera shows **when the car itself starts to warn** (about 300 m in town); those of 70 km/h and more from 1 km (1.6.68).
 - Cameras from the list show from **300 m**, from **500 m** at 80 km/h and more, and those of 70 km/h and more then from **1 km** (1.6.52). The car gives its position only to the helper, so the **lead-car helper must be installed**; its features (headway, lanes, warnings) can all be off.
 - Speeding and school zone signs come from the car's speed and the front camera's sign recognition. Speeding works for limits from 10 to 130 km/h (1.6.52; 10, 30, 40 and 50 before): it shows when the car's recognised limit and the number the camera read are the same, both within the last 30 seconds, and you drive more than 3 km/h over it for a second.
 - The check line under the tab shows the signals received.

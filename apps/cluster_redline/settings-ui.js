@@ -103,7 +103,7 @@ function lanePic(look,cfg){
   Object.keys(LANE_PICS).filter(k=>k.split('|')[0]===look).forEach(k=>delete LANE_PICS[k]);LANE_PICS[key]=im;}
  return LANE_PICS[key];
 }
-// (1.6.67, the user's photo: the cards empty in the car) a drawn picture on black. The car's canvas is the renderer's recorder
+// (1.6.68, the user's photo: the cards empty in the car) a drawn picture on black. The car's canvas is the renderer's recorder
 // (kit/record.js): no drawImage, its blit takes only layers, and the Store's renderer drops pixel images, so there the
 // picture is rectangles of one colour (3 bits less a channel, merged down as well as across) in a layer kept by key
 function picture(cv,key,im,x,y){

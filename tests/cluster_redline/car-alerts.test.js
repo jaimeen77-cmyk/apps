@@ -24,11 +24,11 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
  {const d=decode(ok([{speedCamera:{formattedDistance:dist(1800)}},{schoolZone:{formattedDistance:dist(900)}},{speedCamera:{formattedDistance:dist(300),unreliable:true}}]));
   assert.strictEqual(d.camera,null,'far camera: not yet');assert.strictEqual(d.school,null,'far school zone: not yet');}
  assert.deepStrictEqual([shownDistance(424,'424 m'),shownDistance(426,'426 m'),shownDistance(24,'24 m'),shownDistance(1260,'1.3 km'),shownDistance(null,'?')],['400 m','450 m','0 m','1.3 km','?'],'50 m steps keep re-uploads down');
- // (1.6.67) in a section the list's average and distance left stay, unless a camera with a lower limit is warned of
+ // (1.6.68) in a section the list's average and distance left stay, unless a camera with a lower limit is warned of
  {const {cameraOf}=require('../../apps/cluster_redline/vehicle-alerts'),sec={section:true,inside:true,limit:80,avg:78,remain:2100},cam={m:200,limit:80},ins={section:true,inside:true,m:0,limit:80};
   assert.strictEqual(cameraOf(ins,sec),sec);assert.strictEqual(cameraOf(cam,sec),sec);const low={m:200,limit:50};assert.strictEqual(cameraOf(low,sec),low);
   assert.strictEqual(cameraOf(cam,{m:210,limit:80}),cam);assert.strictEqual(cameraOf(null,sec),sec);assert.strictEqual(cameraOf(ins,null),ins);assert.strictEqual(cameraOf(null,null),null);}
- // (1.6.67, the user's log) a camera shows from the car's own warning step (GS31), not while it only lists it; 70 km/h and more, or no step, from 1 km
+ // (1.6.68, the user's log) a camera shows from the car's own warning step (GS31), not while it only lists it; 70 km/h and more, or no step, from 1 km
  {const cam=(m,step,limit)=>decode(ok([{speedCamera:{formattedDistance:dist(m),guidingStep:step,speedLimitAssistInfo:{value:{reason:{speedLimitInfo:{speedLimit:limit||40,speedUnit:'KM_P_H',speedingInfo:'UNKNOWN'}}}}}}])).camera;
   ['GS0','GS1','GS2'].forEach(s=>assert.strictEqual(cam(467,s),null,s));assert.strictEqual(cam(289,'GS31').m,289);assert.strictEqual(cam(25,'GS32').m,25);assert.strictEqual(cam(600,'GS31').m,600,'the car decides');
   assert.strictEqual(cam(900,'GS1',80).m,900);assert.strictEqual(cam(900,'GS1',70).m,900);assert.strictEqual(cam(900,undefined).m,900);

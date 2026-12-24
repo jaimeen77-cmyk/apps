@@ -43,7 +43,7 @@ assert(same(pic(Object.assign({bend:-32},lead('red'))),pic(lead('red'))));
  const tap=(id)=>{const c=page.draw(new Canvas(1600,520),'',{}),t=c.targets.find(x=>x.id===id);assert(t,id);t.act();};
  tap('lanes-8bit');assert.deepStrictEqual([v.hudLaneLines,v.hudLaneLook],['on','8bit']);tap('lanes-off');assert.deepStrictEqual([v.hudLaneLines,v.hudLaneLook],['off','8bit']);tap('lanes-plus');assert.strictEqual(v.hudLaneLook,'plus');tap('lanes-basic');assert.strictEqual(v.hudLaneLook,'basic');
  page.back();assert.strictEqual(page.value(page.itemOf('hudLaneLines'),page.config()),R('strings').tr('Basic'));assert(favKeys([]).includes('hudLaneLook'));}
-// (1.6.67, the user's photo) the car's canvas is a recorder, without drawImage: the cards' and the badges' pictures there too
+// (1.6.68, the user's photo) the car's canvas is a recorder, without drawImage: the cards' and the badges' pictures there too
 {const {SettingsPage}=R('settings-ui'),{Canvas}=R('kit/canvas'),{Recorder,play}=R('kit/record'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
  const show=(open)=>{const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');p.open=open;const r=new Recorder(1600,520);assert.strictEqual(typeof r.drawImage,'undefined');p.draw(r,'',{});assert(!r.images||!r.images.size,'no pixel images: the Store renderer drops them');const c=new Canvas(1600,520);play(r.words(),c);return c;};
  let c=show('laneLines');if(process.env.SHOT)require('fs').writeFileSync(process.env.SHOT,c.png());
