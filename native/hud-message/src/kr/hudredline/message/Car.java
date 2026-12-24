@@ -114,7 +114,7 @@ final class Car {
     static void plan(Context context, Done done) {
         Context c = context.getApplicationContext();
         QUEUE.execute(() -> {
-            if (!near(c)) { if (done != null) done.result(NO_WIFI); return; }
+            if (!maybeNear(c)) { if (done != null) done.result(NO_WIFI); return; }
             put(c, () -> new JSONObject().put("app", "plan").put("plan", Plan.on(c) ? Plan.read(c, System.currentTimeMillis(), ZoneId.systemDefault()) : new JSONArray()), code -> {
                 if (code == OK) prefs(c).edit().putLong("planAt", System.currentTimeMillis()).apply();
                 if (done != null) done.result(code);
@@ -161,25 +161,39 @@ final class Car {
     private static int now(Context c, String path, String json, int readMs, String[] answer, StringBuilder way) throws Exception {
         String url = prefs(c).getString("url", null), key = prefs(c).getString("key", null);
         if (url == null || key == null) return NOT_PAIRED;
-        byte[] body = Seal.seal(key, json).getBytes(StandardCharsets.US_ASCII);
+        return over(c, url + path, Seal.seal(key, json).getBytes(StandardCharsets.US_ASCII), readMs, answer, way);
+    }
+    /** To the car over each connection that may lead to it. body null: only asks whether it is there. */
+    private static int over(Context c, String to, byte[] body, int readMs, String[] answer, StringBuilder way) throws Exception {
         ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
         int code = NO_WIFI, wifi = 0, other = 0;
         // the car's Wi-Fi may have no internet: the phone's own traffic then goes over mobile data, so the Wi-Fi is named
         for (Network n : cm.getAllNetworks()) {
             NetworkCapabilities caps = cm.getNetworkCapabilities(n);
             if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) { other++; continue; }
-            code = twice(n, url + path, body, readMs, answer);
+            code = twice(n, to, body, readMs, answer);
             if (code != UNREACHABLE) { way.append("by Wi-Fi"); return code; }
             wifi++;
         }
         // the car on this phone's own hotspot: no network of the phone's, only one of its interfaces
-        boolean direct = inNetwork(new URL(url).getHost());
+        boolean direct = inNetwork(new URL(to).getHost());
         way.append(direct ? "by hotspot or Wi-Fi Direct" : "none in the car's network").append(" (Wi-Fi ").append(wifi).append(", other ").append(other).append(')');
-        return direct ? twice(null, url + path, body, readMs, answer) : code;
+        return direct ? twice(null, to, body, readMs, answer) : code;
     }
 
-    /** Whether the phone is in the car's network now. */
-    static boolean near(Context c) { try { String url = prefs(c).getString("url", null); return url != null && inNetwork(new URL(url).getHost()); } catch (Exception e) { return false; } }
+    /** Whether the car's address is in a network the phone is in: quick, but another network can have the same numbers. */
+    private static boolean maybeNear(Context c) { try { String url = prefs(c).getString("url", null); return url != null && inNetwork(new URL(url).getHost()); } catch (Exception e) { return false; } }
+
+    /** (1.8, the user: "it says connected though it is not") Whether the car answers now: OK, OFF (messages switched off there), or
+     *  why not. Asks for a page that the car does not have, so nothing changes there. Waits up to 3 s: not on the screen's thread. */
+    static int reach(Context c) {
+        String url = prefs(c).getString("url", null);
+        if (!paired(c) || url == null) return NOT_PAIRED;
+        try { return over(c, url + "/msg/here", null, 3000, null, new StringBuilder()); } catch (Exception e) { return UNREACHABLE; }
+    }
+    static boolean near(Context c) { int r = reach(c); return r == OK || r == OFF; }
+    private static final ExecutorService LOOK = Executors.newSingleThreadExecutor();
+    static void look(Context context, Done done) { Context c = context.getApplicationContext(); LOOK.execute(() -> done.result(reach(c))); }
 
     /** Whether one of the phone's own connections (Wi-Fi, its hotspot, Wi-Fi Direct) is in the car's network. */
     private static boolean inNetwork(String host) throws Exception {
@@ -203,7 +217,7 @@ final class Car {
 
     private static int twice(Network n, String url, byte[] body, int readMs, String[] answer) {
         int code = post(n, url, body, readMs, answer);
-        return code == UNREACHABLE && answer == null ? post(n, url, body, readMs, null) : code;
+        return code == UNREACHABLE && answer == null && body != null ? post(n, url, body, readMs, null) : code;
     }
 
     /** answer: gets what the car says with OK; null when it does not matter. */
@@ -212,11 +226,11 @@ final class Car {
         try {
             URL to = new URL(url);
             h = (HttpURLConnection) (n == null ? to.openConnection(Proxy.NO_PROXY) : n.openConnection(to, Proxy.NO_PROXY));
-            h.setConnectTimeout(3000); h.setReadTimeout(readMs); h.setRequestMethod("POST"); h.setDoOutput(true);
-            h.setInstanceFollowRedirects(false); h.setFixedLengthStreamingMode(body.length); h.setRequestProperty("Content-Type", "text/plain");
-            try (OutputStream o = h.getOutputStream()) { o.write(body); }
+            h.setConnectTimeout(3000); h.setReadTimeout(readMs); h.setInstanceFollowRedirects(false);
+            if (body != null) { h.setRequestMethod("POST"); h.setDoOutput(true); h.setFixedLengthStreamingMode(body.length); h.setRequestProperty("Content-Type", "text/plain"); try (OutputStream o = h.getOutputStream()) { o.write(body); } }
             int r = h.getResponseCode();
             if (r == 200) { if (answer != null) answer[0] = read(h.getInputStream()); return OK; }
+            if (body == null && r == 404) return OK;
             if (r == 413) return TOO_LONG;
             if (r != 403) return UNREACHABLE;
             byte[] b = new byte[200];

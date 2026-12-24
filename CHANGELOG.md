@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.81 (the phone app says whether the car is there), lead helper 0.15.10, phone app 1.8
+
+- The user, with a screenshot: the phone app said "connected to the car" away from it. It meant only that the car had been registered with the QR. While the app is open it now asks the car every 5 s whether it answers (`Car.reach`): connected, not connected, or switched off in the car. The connection tab tells registered and connected now apart.
+- An update waited wherever the phone was in a network with the car's kind of address, as many homes have (192.168.1.x). Now only while the car itself answers.
+- Tests: `native/hud-message/test` (`ScreenTest`).
+
 ## HUD Redline 1.6.80 (a favourite for each drive mode)
 
 - The user, from a mock-up: Drive-mode display has **Favorite** between the stock display and BC mode, on the HUD and the cluster; a press goes round the saved slots (empty ones skipped). In that mode the background app draws the display as the favourite has it (`mode-fav.js`): layout, readouts, places, sizes, HUD features and navigation look, and the favourite's own choice for that mode (the Redline app with its screen, or stock; BC mode there counts as its common screen). Nothing is written to the settings.

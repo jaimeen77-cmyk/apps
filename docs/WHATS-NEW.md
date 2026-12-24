@@ -16,6 +16,10 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.81: the phone app says whether the car is there
+
+The phone app said "connected" away from the car too. **HUD message app 1.8** asks the car every 5 s and says connected or not. With updates allowed in 1.7, the phone app gets it by itself. Lead-car helper 0.15.10 comes with the update.
+
 ## 1.6.80: a favorite for each drive mode
 
 **Drive-mode display** of the HUD and of the cluster has a new button, **Favorite**: each press is the next one saved (1-5). With Sport on favorite 1 and Comfort on favorite 2, the display changes with the drive mode. Your settings are not overwritten. Not tried in a car yet.
