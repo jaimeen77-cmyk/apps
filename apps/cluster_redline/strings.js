@@ -21,6 +21,7 @@ const KO={
  'not available in this car':'이 차에서 안 됨',
  "The car's own list may open with the roller too (Controller gate 1.3.0 not found).":'롤러를 쓸 때 차의 순정 목록도 같이 열릴 수 있습니다(컨트롤러 게이트 1.3.0 없음).',
  'Normal':'보통',
+ 'Message text':'메시지 내용','Message sender':'메시지 알림줄',
  'Roller direction':'롤러 방향',
  'Reversed':'반대로',
  'KakaoTalk':'카톡',

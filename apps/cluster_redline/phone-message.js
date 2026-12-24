@@ -5,7 +5,7 @@
 // phone through the helper (native/redline-lead/messages.js) and are kept in memory only while they wait to be read.
 const D = require('./display-config');
 const LINE_MS = 8000, TURN_MS = 6000, MAX = 9, SIZE = 42, STEP = 52, ROWS = 3, PAD = 24, BAR_STEPS = 40;
-const OPEN = D.HUD_VIEW, LINE = { x: 160, y: 322, w: 480, h: 44 };
+const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1];   // drawn at these sizes; shown where and as large as set (D.msgRect)
 const COL = { kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
 /** What the fonts can draw: emoji and other symbols outside them taken out; what was only those said in words. */
 function plain(s) {
@@ -54,17 +54,25 @@ class MessageBox {
     }
 }
 const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao', who: tr('Test'), room: '', text: tr('This is a test message. Turn the roller on the right of the steering wheel and the text moves up and down. Press it once more to close. Is every line easy to read on the HUD?') }; };
-const rectOf = (v) => (v.kind === 'open' ? OPEN : LINE);
+const baseOf = (v) => (v.kind === 'open' ? OPEN : LINE), rectOf = (v, cfg) => D.msgRect(cfg || {}, baseOf(v).key);
+/** (the user: all under the message covered, to read it well) What is black behind it: opened, the whole HUD the driver sees,
+ *  also with the text made smaller; the line, its height over the HUD's whole width, down to the edge when it is close to it. */
+function coverOf(v, cfg) {
+    if (v.kind === 'open') return { x: VIEW.x, y: VIEW.y, w: VIEW.w, h: VIEW.h };
+    const r = rectOf(v, cfg), end = VIEW.y + VIEW.h, y = Math.max(VIEW.y, r.y - 4), b = r.y + r.h + 4;
+    return { x: VIEW.x, y, w: VIEW.w, h: (end - b < 20 ? end : b) - y };
+}
+/** Shown while its place is set. */
+const preview = (kind) => { const b = new MessageBox(); b.add(SAMPLE(), 0); if (kind === 'open') b.next(0); return b.view(0); };
 
 function bubble(cv, x, y, s, c) {
     cv.roundRect(x, y, s * 1.15, s * 0.8, s * 0.36, c); cv.convex([[x + s * 0.28, y + s * 0.7], [x + s * 0.62, y + s * 0.7], [x + s * 0.28, y + s * 1.02]], c);
     [0.3, 0.575, 0.85].forEach((d) => cv.circle(x + s * d, y + s * 0.4, s * 0.075, [0, 0, 0, 255]));
 }
 function draw(v) {
-    require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { fit } = require('./music-draw'), { tr } = require('./strings'), g = rectOf(v), cv = new Canvas(g.w, g.h), c = COL[v.app], app = tr(v.app === 'kakao' ? 'KakaoTalk' : 'Text'); cv.clear([0, 0, 0, 0]);
+    require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { fit } = require('./music-draw'), { tr } = require('./strings'), g = baseOf(v), cv = new Canvas(g.w, g.h), c = COL[v.app], app = tr(v.app === 'kakao' ? 'KakaoTalk' : 'Text'); cv.clear([0, 0, 0, 0]);
     if (v.kind === 'line') {
         const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 22, BOLD) + 12 : 0, t = fit(cv, app + ' · ' + v.who, 28, g.w - 98 - mw, BOLD), tw = cv.textWidth(t, 28, BOLD), all = 44 + tw + mw + 16 + 18, x = (g.w - all) / 2;
-        cv.roundRect(Math.max(0, x - 10), 0, Math.min(g.w, all + 20), g.h, 12, [0, 0, 0, 255]);   // black is clear on the HUD; it covers what is under the line
         bubble(cv, x, 8, 28, c); cv.text(t, x + 44, 32, 28, WHITE, BOLD); if (more) cv.text(more, x + 44 + tw + 12, 31, 22, c, BOLD);
         const rx = x + 44 + tw + mw + 16; cv.strokeRoundRect(rx, 8, 17, 28, 8, 2.5, GREY); [0.3, 0.5, 0.7].forEach((d) => cv.line(rx + 4.5, 8 + 28 * d, rx + 12.5, 8 + 28 * d, 2.5, GREY));
         return cv;
@@ -80,17 +88,20 @@ function draw(v) {
     return cv;
 }
 class MessageOverlay {
-    constructor(client) { this.client = client; this.layer = null; }
-    tick(v) {
+    constructor(client) { this.client = client; this.layer = null; this.back = null; }
+    tick(v, cfg) {
         if (!v) { this.close(); return false; }
-        const g = rectOf(v); let l = this.layer;
-        if (l && l.kind !== v.kind) { this.close(); l = null; }
-        if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 13, x: g.x, y: g.y, w: g.w, h: g.h, iw: g.w, ih: g.h, visible: false }); if (!ref) return false; l = this.layer = { ref, kind: v.kind, key: null, visible: false }; }
+        const g = baseOf(v), at = rectOf(v, cfg), c = coverOf(v, cfg); let l = this.layer;
+        if (l && l.kind !== v.kind) { this.client.drop(l.ref); l = this.layer = null; }
+        // black is clear on the windscreen: an own layer of it under the message covers what is there
+        if (!this.back) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 13, x: c.x, y: c.y, w: c.w, h: c.h, iw: 8, ih: 8, visible: false }); if (!ref) return false; const px = Buffer.alloc(256); for (let i = 3; i < 256; i += 4) px[i] = 255; this.client.pixels(ref, null, px); this.back = { ref, place: null }; }
+        if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 14, x: at.x, y: at.y, w: at.w, h: at.h, iw: g.w, ih: g.h, visible: false }); if (!ref) return false; l = this.layer = { ref, kind: v.kind, key: null, place: null }; }
         const ev = require('./evening').current(), key = JSON.stringify(v) + '|' + ev.key;
         if (l.key !== key) { const im = draw(v), px = Buffer.from(im.d.buffer, im.d.byteOffset, im.d.byteLength); this.client.pixels(l.ref, null, ev.add ? require('./evening').tint(px, ev.add) : px); l.key = key; }
-        if (!l.visible) { this.client.set(l.ref, { visible: true }); l.visible = true; }
+        const put = (o, r) => { const p = [r.x, r.y, r.w, r.h].join(); if (o.place !== p) { this.client.set(o.ref, { x: r.x, y: r.y, w: r.w, h: r.h, visible: true }); o.place = p; } };
+        put(this.back, c); put(l, at);
         return true;
     }
-    close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }   // its picture not kept between messages
+    close() { [this.layer, this.back].forEach((o) => { if (o) this.client.drop(o.ref); }); this.layer = this.back = null; }   // its picture not kept between messages
 }
-module.exports = { MessageBox, MessageOverlay, SAMPLE, rectOf, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };
+module.exports = { MessageBox, MessageOverlay, SAMPLE, rectOf, coverOf, preview, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };

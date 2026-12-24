@@ -33,9 +33,15 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
 }
 // the pictures: inside the HUD the driver sees; the layer made once a kind, repainted only when something changes, dropped after
 {
-    const V = D.HUD_VIEW; [PM.OPEN, PM.LINE].forEach((r) => assert(r.x >= V.x && r.y >= V.y && r.x + r.w <= V.x + V.w && r.y + r.h <= V.y + V.h));
-    let n = 0, px = 0, dropped = 0; const o = new PM.MessageOverlay({ image() { n++; return n; }, pixels(ref, r, b) { px++; assert(b.some((x) => x)); }, set() {}, drop() { dropped++; } }), b = new PM.MessageBox();
-    b.add({ app: 'kakao', who: '아주 긴 이름의 단체 대화방에 있는 사람 이름입니다 정말로', text: '안녕' }, 0); assert(o.tick(b.view(0))); o.tick(b.view(66)); assert.deepStrictEqual([n, px], [1, 1]); b.press(100); o.tick(b.view(100)); assert.deepStrictEqual([n, px, dropped], [2, 2, 1]); assert.strictEqual(o.tick(null), false); assert.strictEqual(dropped, 2);
+    const V = D.HUD_VIEW, P = require(root + '/policy'), inside = (r) => r.x >= V.x && r.y >= V.y && r.x + r.w <= V.x + V.w && r.y + r.h <= V.y + V.h, box = (r) => [r.x, r.y, r.w, r.h], c0 = P.settings({});
+    assert.deepStrictEqual(box(D.msgRect(c0, 'Msg')), box(V), 'the text: the whole HUD'); assert.deepStrictEqual(box(D.msgRect(c0, 'MsgLine')), [200, 322, 400, 44]);
+    const small = P.settings({ hudMsgScale: 60, hudMsgOffsetX: -500, hudMsgOffsetY: 30, hudMsgLineScale: 140, hudMsgLineOffsetY: -120 }); assert.deepStrictEqual(box(D.msgRect(small, 'Msg')), [119, 186, 337, 168]); assert(inside(D.msgRect(small, 'MsgLine'))); assert.strictEqual(P.settings({ hudMsgScale: 10 }).hudMsgScale, 50);
+    // covered: the text, always the whole HUD; the line, its height across the HUD, to the edge where it is close to it
+    assert.deepStrictEqual(box(PM.coverOf({ kind: 'open' }, small)), box(V)); assert.deepStrictEqual(box(PM.coverOf({ kind: 'line' }, c0)), [119, 318, 562, 62]); assert.deepStrictEqual(box(PM.coverOf({ kind: 'line' }, small)), [119, 189, 562, 70]);
+    let n = 0, dropped = 0; const px = {}, place = {}, o = new PM.MessageOverlay({ image(q) { place[++n] = q; return n; }, pixels(ref, r, b) { px[ref] = (px[ref] || 0) + 1; if (place[ref].z === 13) { assert.strictEqual(b.length, place[ref].iw * place[ref].ih * 4); for (let i = 0; i < b.length; i += 4) assert.deepStrictEqual([b[i], b[i + 1], b[i + 2], b[i + 3]], [0, 0, 0, 255], 'black, nothing through it'); } else assert(b.some((x) => x)); }, set(ref, q) { Object.assign(place[ref], q); }, drop() { dropped++; } }), b = new PM.MessageBox();
+    b.add({ app: 'kakao', who: '아주 긴 이름의 단체 대화방에 있는 사람 이름입니다 정말로', text: '안녕' }, 0); assert(o.tick(b.view(0), c0)); o.tick(b.view(66), c0); assert.deepStrictEqual([n, px], [2, { 1: 1, 2: 1 }]); assert(place[1].z < place[2].z && place[1].visible);
+    b.press(100); o.tick(b.view(100), c0); assert.deepStrictEqual([n, px, dropped], [3, { 1: 1, 2: 1, 3: 1 }, 1]); assert.deepStrictEqual(box(place[1]), box(V)); o.tick(b.view(100), small); assert.deepStrictEqual([box(place[3]), px[3], box(place[1])], [[119, 186, 337, 168], 1, box(V)], 'moved without a new picture');
+    assert.strictEqual(o.tick(null), false); assert.strictEqual(dropped, 3);
 }
 // the roller's bytes: 127 at rest, 255 / 3 not valid, one press for each time it goes down
 {
@@ -55,6 +61,9 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
     const texts = []; const t0 = Canvas.prototype.text; Canvas.prototype.text = function (x) { texts.push(String(x)); return t0.apply(this, arguments); }; v.hudMsg = 'on'; go(); Canvas.prototype.text = t0;
     assert(texts.includes('192.168.1.1:18889/msg'), 'the key is only in the QR, not written on the screen'); assert(!texts.some((x) => /kkkk/.test(x)));
     p.back(); assert.strictEqual(v.msgPageUntil, 0, 'the pairing closed with the screen');
+    // Position / size: both parts, no Hide there, and back to this screen
+    p.activate(p.keys().indexOf('hudMsg')); go(); p.layoutActions.find((t) => t.id === 'msg-place').act(); assert.strictEqual(p.open, 'layout'); assert(/^hud:Msg@/.test(v.layoutPreview)); if (process.env.SHOT) process.env.SHOT = process.env.SHOT.replace('.png', '-place.png'); go();
+    assert(!p.layoutActions.some((t) => t.id === 'toggle-Hidden')); p.adjust(2, -1); assert.strictEqual(v.hudMsgScale, 95); p.adjust(0, 1); assert(v.hudMsgOffsetX > 0); p.adjust(2, 1); p.back(); assert.strictEqual(p.open, 'msg');
 }
 /** The real background loop (worker.js) with a pretend renderer, helper and car. */
 function loop() {
@@ -66,7 +75,7 @@ function loop() {
         require: (n) => n === 'fs' ? Object.assign({}, fs, { readFileSync: (p, o) => (/cluster-render/.test(String(p)) ? JSON.stringify({ id: 'cluster-render', version: '0.4.2' }) : fs.readFileSync(p, o)) }) : n === './cluster_render_client' ? { ClusterRender: Client } : n === './lead-helper' ? { LeadHelper } : n === './hud-compose' ? Object.assign({}, compose, { draw: (st) => { hud.push(st.alertAvoid); return compose.draw(st); } }) : require(n[0] === '.' ? path.join(root, n) : n) };
     vm.runInNewContext(fs.readFileSync(root + '/worker.js', 'utf8'), box, { filename: 'worker.js' });
     const w = box.module.exports.start({ dataDir: tmp, app: new EventEmitter(), settings: { get: (k) => config[k] }, log: { info() {}, warn() {}, error() {} }, signals: { hasNative: () => true, loadConfig: () => ({ fields: {} }), watch: (i, n, h) => { feeds[i] = h; return Promise.resolve({ available: true, shutdown() {} }); }, call: () => Promise.reject(new Error('none')), on: () => Promise.resolve() } });
-    return { w, config, sent, feeds, hud, event: (m) => helper.onEvent(m), run: async (ms) => { for (const end = time + ms; time < end;) { time += 66; const c = feeds['de.bmw.infotainment.vehicle.CDS'], d = feeds['de.bmw.infotainment.drivingexcitement.FES']; if (c) c.statusEngineSpeed2({ actualValueRPMEngineCrankshaft: 8000 }); if (d) d.statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: 'SPORT_DYNAMIC' }); const f = timer; timer = null; f(); await Promise.resolve(); } }, shown: () => Object.keys(layers).map((k) => layers[k]).filter((l) => l.z === 13 && l.visible && (l.w === PM.OPEN.w || l.w === PM.LINE.w)) };
+    return { w, config, sent, feeds, hud, event: (m) => helper.onEvent(m), run: async (ms) => { for (const end = time + ms; time < end;) { time += 66; const c = feeds['de.bmw.infotainment.vehicle.CDS'], d = feeds['de.bmw.infotainment.drivingexcitement.FES']; if (c) c.statusEngineSpeed2({ actualValueRPMEngineCrankshaft: 8000 }); if (d) d.statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: 'SPORT_DYNAMIC' }); const f = timer; timer = null; f(); await Promise.resolve(); } }, cover: () => Object.keys(layers).some((k) => layers[k].z === 13 && layers[k].visible), shown: () => Object.keys(layers).map((k) => layers[k]).filter((l) => l.z === 14 && l.visible && (l.w === PM.OPEN.w || l.w === PM.LINE.w)) };
 }
 (async () => {
     {
@@ -74,8 +83,9 @@ function loop() {
         const cmd = L.sent.filter((c) => c.t === 'cmd').pop(); assert.deepStrictEqual([cmd.share, cmd.msg, cmd.msgPair, cmd.logs, cmd.dir], [true, true, false, false, tmp]); assert.strictEqual(L.shown().length, 0);
         const held = () => L.sent.filter((c) => c.t === 'hold').map((c) => c.ms); assert.deepStrictEqual(held(), []);
         L.event({ t: 'msg', app: 'kakao', who: '홍길동', text: '가 '.repeat(200) }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.LINE.h]); assert.strictEqual(held()[0], 1500, 'the roller held from the car');
-        L.hud.length = 0; L.event({ t: 'roller', press: true }); await L.run(300); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.OPEN.h]); assert(L.hud.some((r) => r === PM.OPEN), 'the layout under it left out');
+        L.hud.length = 0; L.event({ t: 'roller', press: true }); await L.run(300); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.OPEN.h]); assert(L.hud.some((r) => r && r.w === D.HUD_VIEW.w && r.h === D.HUD_VIEW.h), 'the layout under it left out');
         L.event({ t: 'roller', steps: 2 }); await L.run(100); L.event({ t: 'roller', press: true }); await L.run(200); assert.strictEqual(L.shown().length, 0); assert.strictEqual(held().pop(), 0, 'and given back'); const n = held().length; await L.run(1000); assert.strictEqual(held().length, n);
+        L.event({ t: 'msg', app: 'sms', who: 'a', text: 'b' }); await L.run(200); assert(L.cover()); L.event({ t: 'roller', press: true }); L.event({ t: 'roller', press: true }); await L.run(200); assert(!L.cover(), 'the black gone with the message');
         L.config.msgTestAt = 5; await L.run(2200); assert.strictEqual(L.shown().length, 1, 'the test message'); L.config.hudMsg = 'off'; await L.run(2200); assert.strictEqual(L.shown().length, 0);
         L.event({ t: 'msg', app: 'sms', who: 'a', text: 'b' }); await L.run(200); assert.strictEqual(L.shown().length, 0); L.w.stop();
     }

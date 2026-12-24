@@ -723,7 +723,9 @@ Since 1.6.29. Basic → **Evening mode**.
 
 **In use** (the right roller on the steering wheel): a message shows only its sender for 8 s at the bottom. Press: the text opens large, and closes by itself after 5 to 15 s. Turn: the text moves up and down (**Roller direction** turns it round). Press again: the next message, or closed. Not opened, a message is dropped.
 
-- Vehicle alerts, cut-in and pedestrian warnings, the parking radar and a door open while moving come first; the message comes back after them.
+- An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
+- **Position / size** moves and resizes the **message text** and the **sender's line** apart. At 100 % the text fills the HUD: it can be made smaller, and then moved.
+- Vehicle alerts, cut-in and pedestrian warnings, a red blind spot, closing in fast on the car ahead, the parking radar and a door open while moving come first; the message comes back after them.
 - **Test message** on the car's screen checks the roller without a phone: the **Roller** count goes up when the car sends it.
 - If the car's own list opens too, appsKOR's **controller gate (mgu-inputgate) 1.3.0 or later** is needed.
 - What the phone hides in its notifications is not on the HUD either. From Android 15 the phone hides one-time codes. Emoji pictures are left out.

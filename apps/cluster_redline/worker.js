@@ -137,7 +137,7 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || alertOver(r));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     // (1.6.65) a phone's messages (phone-message.js): the box, its layer, the place it takes now (the features under it hidden)
-    const PM = require('./phone-message'), msgBox = new PM.MessageBox(), msgOverlay = new PM.MessageOverlay(hudClient); let msgAvoid = null, msgTest = null, msgHoldAt = -Infinity, msgHeld = false;
+    const PM = require('./phone-message'), msgBox = new PM.MessageBox(), msgOverlay = new PM.MessageOverlay(hudClient); let msgAvoid = null, msgOpen = false, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false;
     shareHelper.onEvent = (m) => { if (!config || config.hudMsg !== 'on') return; if (m.t === 'msg') msgBox.add(m, mono()); else if (m.press) msgBox.press(mono()); else if (typeof m.steps === 'number') msgBox.turn(config.hudMsgFlip === 'on' ? -m.steps : m.steps, mono()); };
     const alertOver = (r) => !!r && (!!controller.alertAvoid && D.overlaps(r, controller.alertAvoid) || !!msgAvoid && D.overlaps(r, msgAvoid));
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(hudClient); let pdcView = null;
@@ -945,6 +945,7 @@ function start(ctx) {
             // moving off, and the headway under 0.5 s while closing in (1 km/h+; stricter than its red: 1.0 s at 5 km/h+)
             { const bs = blindOn || sidesOn ? blindSpot.read(at) : null, dir = controller.turn && controller.turn.indicator, red = (side) => !!bs && (bs[side] === 2 || bs[side] === 1 && (dir === side || dir === 'both'));
               const lv = lanesNow && lanesNow.levels, hw = leadNow && headwayOn && typeof leadNow.headway === 'number' && leadNow.headway < 0.5 && typeof leadNow.closing === 'number' && leadNow.closing <= -1;
+              urgent = red('left') || red('right') || !!(live && hw);
               soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye),
                   door: live && config.appEnabled && doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3,
                   blind: red('left') || red('right'), cutin: !!(roadHit && roadHit.kind === 'cutin'), vru: !!(roadHit && roadHit.kind === 'vru'),
@@ -958,11 +959,13 @@ function start(ctx) {
             { const on = live && config.appEnabled && config.hudMsg === 'on' && hudReady, door = doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3;
               if (msgTest === null) msgTest = config.msgTestAt; else if (config.msgTestAt !== msgTest) { msgTest = config.msgTestAt; if (on && msgTest) msgBox.add(PM.SAMPLE(), at); }
               if (!on) msgBox.clear();
-              const mv = msgBox.view(at, !!(alertNow && alertNow.shown || roadHit || pdcView || door || greetingNow || pv)), shown = msgOverlay.tick(mv);
-              msgAvoid = shown ? PM.rectOf(mv) : null;
-              if (shown && at - msgHoldAt >= 500) { msgHoldAt = at; msgHeld = true; shareHelper.send({ t: 'hold', ms: 1500 }); } else if (!shown && msgHeld) { msgHeld = false; msgHoldAt = -Infinity; shareHelper.send({ t: 'hold', ms: 0 }); } }
+              // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
+              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && /^Msg(Line)?$/.test(pv.part || '') ? PM.preview(pv.part === 'Msg' ? 'open' : 'line') : null;
+              const own = msgBox.view(at, !!(risk || alertNow && alertNow.shown || greetingNow || pv)), mv = hudReady && place || own, shown = msgOverlay.tick(mv, config);
+              msgAvoid = shown ? PM.coverOf(mv, config) : null; msgOpen = shown && mv.kind === 'open';
+              if (shown && own && at - msgHoldAt >= 500) { msgHoldAt = at; msgHeld = true; shareHelper.send({ t: 'hold', ms: 1500 }); } else if (!(shown && own) && msgHeld) { msgHeld = false; msgHoldAt = -Infinity; shareHelper.send({ t: 'hold', ms: 0 }); } }
             controller.alertAvoid = config.hudCarAlertClear !== 'off' && alertNow && alertNow.shown && !alertNow.preview ? D.navRect(config, 'CarAlert') : null;   // (1.6.4) from the next frame on
-            if (msgAvoid === PM.OPEN) controller.alertAvoid = PM.OPEN;   // (1.6.65)
+            if (msgOpen) controller.alertAvoid = msgAvoid;   // (1.6.65)
             fp('others');
             if (at - lastStatus >= 500) {
                 lastStatus = at;
