@@ -604,7 +604,7 @@ share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog
 const messages = share.messages = new (require('./messages').Messages)((m) => { const l = JSON.stringify(m) + '\n'; clients.forEach((s) => { try { s.write(l); } catch (e) {} }); });
 let msgChild = null, msgAskedAt = 0;
 function syncMsg(on, c) {
-    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true));
+    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true), !!(c && c.msgRec === true));
     if (messages.on) { msgAskedAt = Date.now(); if (msgChild || messages.roller.child === 'none') return;
         let list = []; try { list = messages.specs(process.env.REDLINE_OAP_ROOT); } catch (e) {}
         if (!list.length) { messages.roller.child = 'none'; messages.note('car', 'roller: not in this car\'s descriptions'); return; }

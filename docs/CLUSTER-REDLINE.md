@@ -675,7 +675,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 
 On the page:
 
-- **message.log**: kept by itself while phone messages are on (1.6.65): whether a KakaoTalk, text or call notification came to the phone, how it reached the car, the roller, and whether the HUD showed it or what it waited for. **No names, numbers or texts**, only their lengths. At most 1 MB. What did not reach the car is in the phone app's list, and comes with the next message that does.
+- **message.log**: not kept unless you look for a problem (1.6.70; by itself before): turn on **Phone message check** in the car and **문제 찾기 기록** in the phone app. **Turning them off deletes what was kept**, so download it first. It holds whether a KakaoTalk, text or call notification came to the phone, how it reached the car, the roller, and whether the HUD showed it or what it waited for. **No names, numbers or texts**, only their lengths. At most 1 MB. What did not reach the car is in the phone app's list, and comes with the next message that does.
 - **phone-check.log** (1.6.66): with **Phone message check** on, whether the head unit itself gives anything of the phone's texts, app notifications or calls, with no app on the phone. **No contents**: only sizes, letter counts, and whether the test word `허드시험` came in.
 - **nav-capture.log**: the navigation log, when it was on. Split every 2 MB; .1 to .4 are listed too, a higher number is older.
 - **road-alerts.log**: the record above. (nav-probe.log was taken out in 1.5.22.)

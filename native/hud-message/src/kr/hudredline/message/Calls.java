@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 /** A phone call or a KakaoTalk call that rings: who, to the car, again every 4 s while it rings, and once when it is over.
  *  Read from the ringing notification only: no access to the calls, the contacts or the call log.
- *  (1.1, the user: KakaoTalk shows, a phone call does not) A call's notification can come before the phone says that it rings,
+ *  (1.1, the user: KakaoTalk shows, a phone call does not) See ringing(). A call's notification can also come before the phone says that it rings,
  *  and without the call category: looked at again for some seconds, and once more when the phone's sound turns to ringing
  *  (Android 12+). With no notification to read then, the call still shows, without a name. */
 final class Calls {
@@ -102,7 +102,7 @@ final class Calls {
         if (!is.equals(noted)) { noted = is; Note.add(c, is); }
         if (!Car.paired(c) || !Car.prefs(c).getBoolean(kakao ? "talk" : "tel", true) || !ringing(n)) {
             String before = noted; removed(k); noted = before;
-            if (n.extras.getInt("android.callType", 0) == 0 && mode() == AudioManager.MODE_NORMAL) wait(k, pkg, kakao, n, tries);
+            if (mode() == AudioManager.MODE_NORMAL) wait(k, pkg, kakao, n, tries);
             return;
         }
         if (!k.equals(key)) { end(); since = System.currentTimeMillis(); }
@@ -120,12 +120,14 @@ final class Calls {
     void end() { if (key == null) return; main.removeCallbacks(again); send(false); key = null; note = null; }
     private void send(boolean on) { busy = true; Car.call(c, app, who, video, on, code -> main.post(() -> busy = false)); }
 
-    /** Coming in and not answered: as the notification says (Android 12+), else as the phone's sound is. */
+    /** Coming in and not answered: when the phone's sound is ringing, whatever the notification's type says. The user's phone (a
+     *  Samsung, message.log 2026-12) gives a phone call that rings as type 2, ongoing; KakaoTalk gives 1, incoming. */
     private boolean ringing(Notification n) {
         int type = n.extras.getInt("android.callType", 0);
-        if (type != 0) return type == 1;
         int mode = mode();
-        return mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_NORMAL && n.fullScreenIntent != null;
+        if (mode == AudioManager.MODE_RINGTONE) return true;
+        if (type != 0) return type == 1;
+        return mode == AudioManager.MODE_NORMAL && n.fullScreenIntent != null;
     }
     private static String name(Notification n, String title, String text) {
         if (Build.VERSION.SDK_INT >= 28) {

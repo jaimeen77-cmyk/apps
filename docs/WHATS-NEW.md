@@ -4,7 +4,9 @@
 
 ## 1.6.70: phone calls on the HUD
 
-Fixed: a phone call could fail to show who calls. Scan the QR of Phone messages in the car again and install the **HUD message app 1.1** over the old one. Lead-car helper 0.15.3 is needed.
+Fixed: on a Samsung phone a phone call did not show who calls. Scan the QR of Phone messages in the car again and install the **HUD message app 1.1** over the old one. Lead-car helper 0.15.3 is needed.
+
+The record of messages and calls is no longer kept, in the phone app and in the car, and the old one is deleted. To look for a problem, turn on **Phone message check** in the car and **문제 찾기 기록** in the app.
 
 ## 1.6.69: speed cameras in town from 500 m
 

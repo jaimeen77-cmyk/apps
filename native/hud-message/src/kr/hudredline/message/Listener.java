@@ -26,7 +26,7 @@ public final class Listener extends NotificationListenerService {
 
     private Calls calls;
 
-    @Override public void onCreate() { super.onCreate(); calls = new Calls(this); }
+    @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); }
     @Override public void onListenerConnected() { Note.add(this, "notification access on"); calls.listen(); }
     @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.close(); }
     @Override public void onDestroy() { calls.close(); super.onDestroy(); }

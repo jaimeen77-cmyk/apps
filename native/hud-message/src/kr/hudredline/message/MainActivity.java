@@ -18,7 +18,7 @@ public final class MainActivity extends Activity {
     private LinearLayout page;
     private String said = "";
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); if (b == null) link(getIntent()); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); Note.tidy(this); if (b == null) link(getIntent()); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
     @Override protected void onResume() { super.onResume(); show(); }
 
@@ -48,7 +48,9 @@ public final class MainActivity extends Activity {
             Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다.", code -> runOnUiThread(() -> say(result(code))));
         });
         if (!said.isEmpty()) text(said, 18);
-        if (paired) {
+        CheckBox note = new CheckBox(this); note.setText("문제 찾기 기록 (끄면 기록이 지워집니다)"); note.setTextSize(18); note.setChecked(Note.on(this));
+        note.setOnCheckedChangeListener((v, on) -> { Note.set(this, on); show(); }); page.addView(note);
+        if (Note.on(this)) {
             text("최근 기록 (이름과 내용은 남기지 않습니다)", 20);
             for (String l : Note.last(this, 12)) text(l, 13);
         }
