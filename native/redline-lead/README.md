@@ -176,6 +176,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
   96 subscriptions, a third redline-someip); probe.txt lists them and every value that came, the different ones counted.
 - 0.11.2: the event group read from the descriptions' `"groups"` (`{"event": {"id": 32772, "groups": [2]}}` on the user's
   car); 0.11.1 took the id's low part and asked for the park distance in the wrong group.
+- 0.15.4: a message's emoji and picture, as the phone app 1.2 sends them, checked and passed on (app 1.6.71); a message may be 512 KB.
 - 0.15.3: `hud-message.apk` 1.1 (a phone call that did not show, app 1.6.70).
 - 0.15.2: `phone-check.log` also holds the catalog's descriptions of the message, call and call list services with their data types, and listens to the call list (sizes only).
 - 0.15.1: `phone-check.log` (app 1.6.66, `phone-check.js`): what the head unit itself gives of a phone's messages, notifications and calls, without contents, only while the app asks.

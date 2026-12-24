@@ -1,4 +1,4 @@
-# HUD Redline 1.6.70 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.71 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.3**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.70** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.4**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.71** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -726,6 +726,7 @@ Since 1.6.29. Basic → **Evening mode**.
 **In use** (the right roller on the steering wheel): a message shows only its sender for 8 s at the bottom. Press: the text opens large, and closes by itself after 5 to 15 s. Turn: the text moves up and down (**Roller direction** turns it round). Press again: the next message, or closed. Not opened, a message is dropped.
 
 - An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
+- **Emoji** show between the letters (1.6.71, HUD message app 1.2), as the phone draws them. A **picture** in the phone's notification shows at the right of the text; when KakaoTalk only writes that a photo or a sticker was sent, there is none to show.
 - **While the phone rings** a band at the bottom says who calls (the number when not saved; KakaoTalk's VoiceTalk and FaceTalk too), and goes when it is answered or over. It comes before a message, which waits. Calls and VoiceTalk can be switched off apart in the phone app. The car's own call card on the HUD comes first.
 - **Position / size** moves and resizes the **message text**, the **sender's line** and the **caller** apart. At 100 % the text fills the HUD: it can be made smaller, and then moved.
 - Vehicle alerts, cut-in and pedestrian warnings, a red blind spot, closing in fast on the car ahead, the parking radar and a door open while moving come first; the message comes back after them.

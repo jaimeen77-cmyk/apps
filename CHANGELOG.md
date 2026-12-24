@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.71 (emoji and pictures in messages), lead helper 0.15.4, phone app 1.2
+
+- The user: pictures and emoji too? From a mock-up. The car's fonts have no emoji, so the phone app draws each one with the phone's own font (44 x 44, at most 12 different ones a message) and sends it with the message (`Emoji.java`, `phone-emoji.js`). They show in the text, the sender's name, the sender line and the caller band.
+- A picture in the notification (with the last message, or the large picture) is made small on the phone (at most 190 x 190) and shows at the right of the opened message (`Photo.java`). One that comes a moment after the words is put to the same message. Whether KakaoTalk gives its photos and stickers this way is not known yet; the record says "a picture".
+- The helper takes messages of up to 512 KB (16 KB before) and checks each picture's size. With an older helper the phone sends the words alone.
+- Nothing is kept: the pictures go with the message.
+- Tests: `phone-message`, with pictures made by the phone app's own code; `native/hud-message/test` (Robolectric, with Android's own drawing).
+
 ## HUD Redline 1.6.70 (phone calls), lead helper 0.15.3, phone app 1.1
 
 - The user, in the car: KakaoTalk shows on the HUD, a phone call does not. `message.log` shows why: this Samsung phone gives a phone call that rings as an ongoing one (`android.callType` 2) with its sound mode on ringing (1); the app went by the type and took it as answered. KakaoTalk's VoiceTalk gives type 1 and showed.

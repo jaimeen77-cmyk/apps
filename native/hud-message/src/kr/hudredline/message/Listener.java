@@ -3,6 +3,7 @@ package kr.hudredline.message;
 import android.app.Notification;
 import android.app.Person;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Parcelable;
@@ -24,6 +25,7 @@ public final class Listener extends NotificationListenerService {
         @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > 100; }
     };
 
+    private static final String PICTURE = "\nwith its picture";
     private Calls calls;
 
     @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); }
@@ -45,6 +47,7 @@ public final class Listener extends NotificationListenerService {
         if (text.isEmpty()) text = str(x, Notification.EXTRA_TEXT);
         if (room.isEmpty()) room = str(x, Notification.EXTRA_SUB_TEXT);
         long when = n.when;
+        Uri image = null;
         Parcelable[] all = x.getParcelableArray(Notification.EXTRA_MESSAGES);
         if (all != null && all.length > 0) {
             List<Notification.MessagingStyle.Message> list = Notification.MessagingStyle.Message.getMessagesFromBundleArray(all);
@@ -55,15 +58,21 @@ public final class Listener extends NotificationListenerService {
                 if (from == null) { Note.add(this, what + ": left out, written by the phone's own user"); return; }
                 who = from.toString(); when = m.getTimestamp();
                 if (m.getText() != null) text = m.getText().toString();
-                if (m.getDataUri() != null) what += ", a picture with the message";
+                if (m.getDataUri() != null && String.valueOf(m.getDataMimeType()).startsWith("image/")) image = m.getDataUri();
             }
         }
-        if (x.containsKey(Notification.EXTRA_PICTURE) || x.containsKey("android.pictureIcon")) what += ", a picture";
+        Object picture = Photo.in(n, image);
+        if (picture != null) what += image != null ? ", a picture with the message" : ", a picture";
         if (who.isEmpty() && text.isEmpty()) { Note.add(this, what + ": left out, no name and no text"); return; }
         String same = who + "\n" + text + "\n" + when;
-        synchronized (seen) { if (same.equals(seen.put(s.getKey(), same))) return; }
+        // the same again: only when it has its picture now and had none before
+        synchronized (seen) {
+            String had = seen.get(s.getKey());
+            if ((same + PICTURE).equals(had) || same.equals(had) && picture == null) return;
+            seen.put(s.getKey(), picture == null ? same : same + PICTURE);
+        }
         Note.add(this, what + ": name " + who.length() + " letters, text " + text.length() + (all != null && all.length > 0 ? ", as a chat" : ""));
-        Car.send(this, app, who, room, text, null);
+        Car.send(this, app, who, room, text, Integer.toHexString((s.getKey() + same).hashCode()), picture, null);
     }
 
     private static String str(Bundle b, String k) { CharSequence v = b.getCharSequence(k); return v == null ? "" : v.toString().trim(); }

@@ -26,7 +26,7 @@ import org.json.JSONObject;
 
 /** The paired car: its address and key, and sending one message to it. Nothing is kept or sent anywhere else. */
 final class Car {
-    static final int OK = 0, NOT_PAIRED = 1, NO_WIFI = 2, UNREACHABLE = 3, OFF = 4, WRONG_KEY = 5;
+    static final int OK = 0, NOT_PAIRED = 1, NO_WIFI = 2, UNREACHABLE = 3, OFF = 4, WRONG_KEY = 5, TOO_LONG = 6;
     private static final ExecutorService QUEUE = Executors.newSingleThreadExecutor();
 
     interface Done { void result(int code); }
@@ -44,13 +44,20 @@ final class Car {
         return true;
     }
 
-    static void send(Context context, String app, String who, String room, String text, Done done) {
-        put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)), done);
+    /** same: the same for a message told again, with the picture that came later. picture: where it is (Photo.in), or null. */
+    static void send(Context context, String app, String who, String room, String text, String same, Object picture, Done done) {
+        put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)).put("emoji", Emoji.of(who, room, text)).put("same", same).put("photo", photo(context, picture)), done);
     }
 
     /** A call that rings (on), or is answered or over. */
     static void call(Context context, String app, String who, boolean video, boolean on, Done done) {
-        put(context, () -> new JSONObject().put("call", on ? "ring" : "end").put("app", app).put("who", cut(who, 60)).put("video", video), done);
+        put(context, () -> new JSONObject().put("call", on ? "ring" : "end").put("app", app).put("who", cut(who, 60)).put("video", video).put("emoji", Emoji.of(who)), done);
+    }
+
+    private static JSONObject photo(Context c, Object from) {
+        JSONObject o = from == null ? null : Photo.of(c, from);
+        if (from != null) Note.add(c, o == null ? "picture: not readable" : "picture: " + o.optInt("w") + " x " + o.optInt("h"));
+        return o;   // null: left out of the JSON
     }
 
     private interface Json { JSONObject make() throws Exception; }
@@ -65,6 +72,8 @@ final class Car {
                 long t = System.currentTimeMillis();
                 StringBuilder way = new StringBuilder();
                 code = now(c, o.toString(), way);
+                // a car's helper before 0.15.4 takes 16 KB: again without the pictures
+                if (code == TOO_LONG) { o.remove("emoji"); o.remove("photo"); code = now(c, o.toString(), way.append(", too long with its pictures, ")); }
                 if (code == OK) Note.sent(c, notes);
                 // a call says the same every 4 s: written the first time, when it fails and at its end
                 String call = o.optString("call"), kind = o.optString("app") + (call.isEmpty() ? "" : " call " + call);
@@ -77,7 +86,7 @@ final class Car {
 
     private static String cut(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
 
-    private static final String[] NAMES = { "reached the car", "not paired", "no Wi-Fi", "car not reached", "off in the car", "another key" };
+    private static final String[] NAMES = { "reached the car", "not paired", "no Wi-Fi", "car not reached", "off in the car", "another key", "too long for the car" };
     private static String lastKind;
 
     /** way: the connections the phone had and the one that worked, no address. */
@@ -128,6 +137,7 @@ final class Car {
             try (OutputStream o = h.getOutputStream()) { o.write(body); }
             int r = h.getResponseCode();
             if (r == 200) return OK;
+            if (r == 413) return TOO_LONG;
             if (r != 403) return UNREACHABLE;
             byte[] b = new byte[200];
             int got = h.getErrorStream() == null ? 0 : h.getErrorStream().read(b);
