@@ -66,7 +66,7 @@ d.line('ev 0xfb1a 0x8001 0102', 5000);
 const dk = d.queue.map((r) => r.k + ' ' + JSON.stringify(r.v));
 ['found 0xfb1a/128 true', 'instance "0xfb1a 1 -> 128"', 'instance "0xfb73 1 -> 128"', 'Guidance.currentRoad null'].forEach((x) => assert(dk.indexOf(x) >= 0, x + ' in ' + dk.join(' | ')));
 assert(d.queue.some((r) => r.k === 'subscribed again' && r.v.some((x) => /Guidance 0xfb1a\/128/.test(x))));
-assert(/capAnyChild = someip\(any, 'capture-any', 'alone'\)/.test(fs.readFileSync(path.join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8')));
+assert(/anyKid = someip\(any, name \+ '-any', 'alone'\)/.test(fs.readFileSync(path.join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8')));
 // 0.14.28 (app 1.6.61): the app's own lines, with their time; a broken one left out
 const g = new NavCapture(cat, path.join(root, 'none')); g.ask({ ver: '1.6.61', ev: [{ t: 990, k: 'guide', v: { by: 'none' } }, null, { v: 1 }, { t: -1e9, k: 'x'.repeat(99), v: 'y'.repeat(5000) }] }, data, 1000);
 assert.deepStrictEqual(g.queue.filter((r) => r.src === 'app').map((r) => [r.t, r.k.length, r.v]), [[990, 5, { by: 'none' }], [1000, 60, 'too long']]);

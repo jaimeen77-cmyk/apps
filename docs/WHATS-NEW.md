@@ -2,6 +2,11 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.66: a check for messages without a phone app
+
+- Basic -> QR log collection -> **Phone message check** records whether the car itself passes on texts, app notifications and calls, with no app on the phone. No contents are written.
+- Nothing new shows on the HUD. Lead-car helper 0.15.1 is needed.
+
 ## 1.6.65: an Android phone's messages on the HUD
 
 - A KakaoTalk or text message shows its sender at the bottom of the HUD. Press the right roller on the steering wheel to open it large, turn it to scroll, press again to close.
