@@ -182,7 +182,7 @@ const CAMS_ITEM={key:'hudCarCams',label:'Speed cameras',type:'choice',options:[[
 const ROAD_ITEM={key:'hudRoadAlerts',label:'Cut-in and pedestrian warnings',type:'choice',options:[['on',tr('On')],['off',tr('Off')]]};
 // 1.3.100: QR log collection: both logs to a phone (the helper's page), the warning recording, Save a miss, Delete logs
 // (1.3.109) Position / size: every size 50-150 % (1.4.13: 50-200 %)
-const SIZE_LO=50,SIZE_HI=200,RATIO=1.3;
+const SIZE_LO=50,RATIO=1.3;   // (1.6.79) the largest: D.sizeMax, 200 %, 400 % on the smaller HUD
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 // (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Waze)
 // (1.4.18) the ACC as the background app reads it, with the bytes read (00 00 00 off on the car it was tried on)
@@ -276,7 +276,7 @@ class SettingsPage{
  selectTab(i){if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
  // The settings screen left without Back (Home, another app, screen off): end Position / size so its
  // preview never stays on the HUD or cluster.
- leave(){if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
+ leave(){this.arrangeUndo=null;if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
  back(){if(this.favTry&&!this.open)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
   if(!this.open&&this.sub){const k=this.sub,up=SUB_PARENT[k]||null;this.sub=up;this.focus=Math.max(0,(up?SUBMENUS[up]:this.groupKeys(this.tab)).indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
@@ -306,7 +306,7 @@ class SettingsPage{
   if(this.placeDisplay&&this.open==='layout'&&this.weatherReturn){this.weatherReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='weather';this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'&&this.accReturn){this.accReturn=false;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.open='accHud';this.choice=0;this.setPreview(false);this.changed();return;}
   if(this.placeDisplay&&this.open==='layout'){this.open='place';this.layoutKind=null;this.choice=0;this.setPreview(false);this.changed();return;}
-  if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.changed();return;}
+  if(this.open==='place'){this.arrangeUndo=null;this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.changed();return;}
   if(this.bcEdit&&this.bcEdit.kind==='mode'&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.modeEditEnd(false);return;}
   if(this.bcEdit&&(this.open==='auxMode'||this.open==='auxSelect'||this.open==='design'||this.open==='rlDesign'||this.open==='myPic')){this.bcFromFollow=false;this.bcCancel();return;}   // (1.6.22) cancelled: the settings as before
   if(this.open==='bcCheck'&&this.bcFromFollow){this.open='bc';this.bcEdit=null;this.bcFromFollow=false;this.draft=null;this.choice=0;this.changed();return;}
@@ -515,7 +515,7 @@ class SettingsPage{
   if(label==='−'||label==='+'){cv.line(x+w/2-17,y+h/2,x+w/2+17,y+h/2,3,'#f3f5f7');if(label==='+')cv.line(x+w/2,y+h/2-17,x+w/2,y+h/2+17,3,'#f3f5f7');}
   else cv.text(label,x+w/2,y+h/2+size*0.36,size,'#f3f5f7',{align:'center',font:'bold'});targets.push({x,y,w,h,act,label,id:id||label});
  }
- draw(cv,status,liveState){this._frameCfg=null;this._frameCfg=this.configNow();try{return this.drawFrame(cv,status,liveState);}finally{this._frameCfg=null;}}
+ draw(cv,status,liveState){this._frameCfg=null;if(liveState&&typeof liveState.smallHud==='boolean')D.setSmallHud(liveState.smallHud);this._frameCfg=this.configNow();try{return this.drawFrame(cv,status,liveState);}finally{this._frameCfg=null;}}
  drawFrame(cv,status,liveState){
   this.liveState=liveState||null;
   // My picture's previews read the GIFs from the app's data folder (my-picture.js), once the layout is chosen
@@ -1983,7 +1983,7 @@ class SettingsPage{
   this.adjustRaw(param,delta);
   if(snap()!==before){this.layoutNote=null;return;}
   const size=param>=2,why=this.adjustWhy||(size?(delta>0?'max':'min'):'edge');
-  const text={max:'Not larger: 200 % is the largest (width and height at most 30 % apart)',min:'Not smaller: 50 % is the smallest (width and height at most 30 % apart)',
+  const text={max:this.sizeHi()===400?'Not larger: 400 % is the largest (width and height at most 30 % apart)':'Not larger: 200 % is the largest (width and height at most 30 % apart)',min:'Not smaller: 50 % is the smallest (width and height at most 30 % apart)',
    leave:'Not larger: it would go outside the HUD',edge:size?'Not larger: it is at the edge of the screen. Move it inwards first':'Not moved: it is at the edge of the screen',
    full:'Not larger: this layout is already as large as the screen allows',stretch:'Width / height: 70-145 %, at most 30 % apart'}[why];
   this.layoutNote={text,at:Date.now()};this.changed();
@@ -1991,6 +1991,7 @@ class SettingsPage{
  // (1.4.15) a HUD feature's width / height stretch: the turn arrows (both and each side) share hudTurn, the blind spot
  // signs hudTurnBlind; the others their own prefix (D.STRETCH)
  stretchOf(p){const x=p&&p.prefix||'';if(/^hudTurnBlind/.test(x))return 'hudTurnBlind';if(/^hudTurn/.test(x))return 'hudTurn';return D.STRETCH.includes(x)?x:null;}
+ sizeHi(){return D.sizeMax(this.display());}
  adjustRaw(param,delta){
   this.layoutParam=param;const cfg=this.config(),nav=this.rectKind(),parts=this.selectedLayoutParts();if(!parts.length)return;
   // Several parts (or All) resize as one picture: every part by the same factor, about the group's
@@ -2010,7 +2011,7 @@ class SettingsPage{
   if(param>=2&&axis!=='both')param=axis==='w'?2:3;
   else if(!nav&&!parts.some(p=>p.uniform)&&param>=2){this.groupScale(cfg,parts,delta);return;}
   if(!nav&&(parts.length>1||parts.some(p=>p.uniform))&&param>=2&&axis==='both'){
-   const values=parts.map(p=>{const prefix=this.layoutPrefix(p),w=cfg[prefix+'WidthScale'],h=cfg[prefix+'HeightScale'];return {prefix,w,h,lo:Math.max(Math.min(0,SIZE_LO-w),Math.min(0,SIZE_LO-h),Math.min(0,Math.ceil((Math.max(w-RATIO*h,h-RATIO*w)/(RATIO-1)-1e-7)/5)*5)),hi:Math.min(Math.max(0,SIZE_HI-w),Math.max(0,SIZE_HI-h))};});
+   const values=parts.map(p=>{const prefix=this.layoutPrefix(p),w=cfg[prefix+'WidthScale'],h=cfg[prefix+'HeightScale'];return {prefix,w,h,lo:Math.max(Math.min(0,SIZE_LO-w),Math.min(0,SIZE_LO-h),Math.min(0,Math.ceil((Math.max(w-RATIO*h,h-RATIO*w)/(RATIO-1)-1e-7)/5)*5)),hi:Math.min(Math.max(0,this.sizeHi()-w),Math.max(0,this.sizeHi()-h))};});
    const step=Math.max(...values.map(v=>v.lo),Math.min(delta*5,...values.map(v=>v.hi)));if(!step)return;
    const changes=this.previewRefresh();values.forEach(v=>{changes[v.prefix+'WidthScale']=v.w+step;changes[v.prefix+'HeightScale']=v.h+step;});
    if(step>0&&this.wouldLeave(cfg,parts,changes)){this.adjustWhy='leave';return;}if(step>0&&this.rlDrifts(cfg,parts,changes)){this.adjustWhy='edge';return;}
@@ -2018,7 +2019,7 @@ class SettingsPage{
   }
   const edits=parts.map(p=>{
    const prefix=this.layoutPrefix(p),key=param<2?prefix+(param?'OffsetY':'OffsetX'):nav?p.scale:prefix+(param===2?'WidthScale':'HeightScale');
-   let lo=param<2?-1000:SIZE_LO,hi=param<2?1000:SIZE_HI;
+   let lo=param<2?-1000:SIZE_LO,hi=param<2?1000:this.sizeHi();
    // (1.3.109) 50-150 % (1.4.13: 50-200 %): a size already outside it (set before) moves only back towards it
    if(param>=2){lo=Math.min(lo,cfg[key]);hi=Math.max(hi,cfg[key]);}
    // width and height differ by 30 % at most
@@ -2066,9 +2067,9 @@ class SettingsPage{
    return b&&{prefix,w,h,ox,oy,cx:b.x+b.w/2+ox,cy:b.y+b.h/2+oy};}).filter(Boolean);
   if(!items.length)return;
   const lead=items[0],x0=Math.min(...items.map(i=>i.cx)),x1=Math.max(...items.map(i=>i.cx)),y0=Math.min(...items.map(i=>i.cy)),y1=Math.max(...items.map(i=>i.cy)),C={x:(x0+x1)/2,y:(y0+y1)/2};
-  const lo=Math.max(...items.map(i=>Math.min(1,SIZE_LO/Math.min(i.w,i.h)))),hi=Math.min(...items.map(i=>Math.max(1,SIZE_HI/Math.max(i.w,i.h))));
+  const lo=Math.max(...items.map(i=>Math.min(1,SIZE_LO/Math.min(i.w,i.h)))),hi=Math.min(...items.map(i=>Math.max(1,this.sizeHi()/Math.max(i.w,i.h))));
   const f=Math.max(lo,Math.min(hi,(lead.w+5*delta)/lead.w));if(Math.abs(f-1)<1e-6)return;
-  const changes=this.previewRefresh(),fit=(v,n)=>Math.max(Math.min(SIZE_LO,v),Math.min(Math.max(SIZE_HI,v),n));
+  const changes=this.previewRefresh(),fit=(v,n)=>Math.max(Math.min(SIZE_LO,v),Math.min(Math.max(this.sizeHi(),v),n));
   items.forEach(i=>{changes[i.prefix+'WidthScale']=fit(i.w,Math.round(i.w*f));changes[i.prefix+'HeightScale']=fit(i.h,Math.round(i.h*f));
    // (an offset only when it moves: one part alone grows in place)
    const nx=Math.max(-1000,Math.min(1000,Math.round(i.ox+(i.cx-C.x)*(f-1)))),ny=Math.max(-1000,Math.min(1000,Math.round(i.oy+(i.cy-C.y)*(f-1))));if(nx!==i.ox)changes[i.prefix+'OffsetX']=nx;if(ny!==i.oy)changes[i.prefix+'OffsetY']=ny;});
@@ -2094,14 +2095,25 @@ class SettingsPage{
   cv.text(tr(hud?'Shows the parts switched on together on the HUD, even with no guidance or warning; ends when the settings screen closes.':'Shows the cluster layout; ends when the settings screen closes.'),100,236,19,'#8d97a4',{literal:true});
   const rows=hud?[['HUD layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)],['HUD features',tr('Turn signals')+' · '+tr('Door-open warning')+' · '+tr('Lead-car headway')+' · '+tr('0-100 screen')+' · '+tr('Navigation')+' · '+tr('Messages · calls'),'place-features',()=>this.openPlace('features')]]:[['Cluster layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)]];
   rows.forEach(([label,value,id,act],i)=>{const y=262+i*76;this.button(cv,targets,'',84,y,1100,64,act,false,id);cv.text(tr(label),108,y+43,28,'#f3f5f7',{literal:true});cv.text(value,1160,y+42,21,'#b8c5d4',{align:'right',literal:true});});
+  // (1.6.79, the user) headway, traffic light, weather and vehicle alerts larger and apart, with one press; every car
+  if(hud){const y=262+rows.length*76,undo=!!this.arrangeUndo;this.button(cv,targets,'',84,y,1100,64,()=>this.arrangeParts(),undo,'place-arrange');
+   cv.text(tr(undo?'Undo the arrangement':'Suggested arrangement'),108,y+43,28,'#f3f5f7',{literal:true});cv.text(tr(undo?'Back to the places and sizes before':'Larger, without overlaps'),1160,y+42,21,'#b8c5d4',{align:'right',literal:true});
+   if(undo){const over=this.arrangeOverlaps(cfg),rpm=require('./small-hud').rpmOnHud(cfg);cv.text(over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(rpm?'Below the RPM screen: may cover the car\'s own speed.':'Arranged. Nothing overlaps.'),100,508,19,over.length||rpm?'#ffad45':'#7be08a',{literal:true});}}
   this.backButton(cv,targets);
  }
+ arrangeParts(){const cfg=this.config();if(this.arrangeUndo){const v=this.arrangeUndo;this.arrangeUndo=null;this.setValues(v);this.changed();return;}
+  const v=require('./small-hud').arrange(cfg),old={};Object.keys(v).forEach(k=>{const x=this.settings.get(k);old[k]=x===undefined?D.defaults[k]:x;});this.arrangeUndo=old;this.setValues(v);
+  if((this.placeMode||'off')==='off'){this.placeMode='on';this.setPreview(false);}this.changed();}
+ // the parts switched on that lie on one of the four (the alerts hide what is under them, so they are left out)
+ arrangeOverlaps(cfg){const S=require('./small-hud'),mine=['headway','light','weather'].filter(k=>S.PARTS[k].on(cfg)).map(k=>S.PARTS[k].rect(cfg)),names=[];
+  FEATURE_PARTS.filter(p=>['turn','lanes','nav','music','pdc'].includes(p.kind)&&p.key!=='CarAlert'&&this.featureOn(cfg,p)&&!cfg[p.prefix+'Hidden']).forEach(p=>{const kind=this.layoutKind;let r=this.lampRect(cfg,p);this.layoutKind=kind;r=Array.isArray(r)?r:r?[r]:[];
+   const label=p.kind==='nav'?'Navigation':p.kind==='turn'?'Turn signals':p.label;if(r.some(a=>mine.some(b=>D.overlaps(a,b)))&&!names.includes(label))names.push(label);});return names;}
  /** Open a Position / size screen the way Basic → HUD / Cluster position / size does: 'hud' / 'cluster' (the layout) or
   *  'features' (HUD features), optionally with one part selected. (Tests and the BC page's last step.) */
  openLayout(where,part){where=where||(this.tab===2?'cluster':this.tab===3?'features':'hud');this.open='place';this.placeDisplay=where==='cluster'?'cluster':'hud';this.placeMode=this.placeMode||'off';this.openPlace(where==='features'?'features':null);
   if(part){const i=this.layoutParts().findIndex(p=>p.key===part);if(i>=0)this.selectLayoutPart(i,true);}}
  // (1.6.16, the user) Done in a Position / size screen: out of it and of the Position / size menu, back to the menu list
- placeDone(){['msgReturn','pdcReturn','musicReturn','dangerReturn','restReturn','batteryReturn','iceReturn','tpmsReturn','warmReturn','weatherReturn','accReturn'].forEach(k=>{this[k]=false;});
+ placeDone(){this.arrangeUndo=null;['msgReturn','pdcReturn','musicReturn','dangerReturn','restReturn','batteryReturn','iceReturn','tpmsReturn','warmReturn','weatherReturn','accReturn'].forEach(k=>{this[k]=false;});
   if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
   this.open=null;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.choice=0;this.setPreview(false);this.changed();}
  openPlace(kind){this.sizeAxis='both';this.layoutKind=kind;this.open='layout';this.layoutPart=0;this.layoutParam=0;this.choice=0;this.layoutSelected=new Set();this.setPreview(true);this.changed();}

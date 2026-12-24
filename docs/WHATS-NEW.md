@@ -16,6 +16,10 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.79: suggested arrangement, larger on the small HUD
+
+Basic -> HUD position / size has a new button, **Suggested arrangement**: one press makes the lead-car headway, the traffic light, the weather and the vehicle alerts larger without overlaps (up to 130 %, up to 200 % on the smaller HUD, G29 Z4). On the smaller HUD the parts can also be set up to **400 %** by hand (200 % on every other car, as before). Nothing changes unless it is pressed. Not tried in a car yet.
+
 ## 1.6.78: tabs and updates in the phone app
 
 The HUD message app on the phone has three tabs: messages, calendar, connection. From 1.7 on it updates itself: scan the QR of Messages · calls in the car again, install **HUD message app 1.7** over the old one, and allow updates once in its connection tab (연결). The car's menu is now called **Messages · calls**, and Basic -> HUD position / size -> **HUD features** moves the message and the caller too. Lead-car helper 0.15.9 is needed.

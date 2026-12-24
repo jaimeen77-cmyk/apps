@@ -9,7 +9,7 @@
 // fit(client): the app goes on placing on 800 x 480; what leaves for the renderer is moved and scaled so that all of HUD_VIEW
 // lies in the part that is seen (0.475 x, the same shape, in the middle: right of the limit sign). With any other size
 // nothing is changed. The settings' places stay the same.
-const { HUD_VIEW } = require('./display-config');
+const D = require('./display-config'), { HUD_VIEW } = D;
 const SEEN = { x: 36, y: 53, w: 408, h: 133 }, SMALL_NAME = 'hud:480x240', FULL_NAME = 'hud:800x480';
 const K = Math.min(SEEN.w / HUD_VIEW.w, SEEN.h / HUD_VIEW.h);
 const OX = SEEN.x + SEEN.w / 2 - (HUD_VIEW.x + HUD_VIEW.w / 2) * K, OY = SEEN.y + SEEN.h / 2 - (HUD_VIEW.y + HUD_VIEW.h / 2) * K;
@@ -33,7 +33,7 @@ function fit(client) {
     };
     client._event = function (ev) {
         if (ev.ev !== 'hello') return event.call(client, ev);
-        const list = String(ev.targets || '').split(','), small = list.indexOf(SMALL_NAME) >= 0;
+        const list = String(ev.targets || '').split(','), small = list.indexOf(SMALL_NAME) >= 0; D.setSmallHud(small);
         if (small !== client.smallHud) {
             // the renderer starts on 800 x 480 and changes over some 10 s later, with a new connection: the layers were made
             // again before this hello, so with the other size
@@ -44,4 +44,51 @@ function fit(client) {
     };
     return client;
 }
-module.exports = { fit, place, K, SEEN };
+// (1.6.79, the user) the suggested arrangement, for every car: the lead-car headway, the traffic light, the weather and the
+// vehicle alerts larger and apart from each other, from the RPM screen and from the navigation, with one press. Changes only
+// these four's place and size; returns the settings to store. The largest size it gives: 200 % on the small HUD (drawn at
+// 0.475), 130 % on the usual one, where 100 % is already readable (MOST).
+//   no RPM screen: two columns, either side of the car's own cruise control (D.ACC_AREA) and above its speed and limit sign
+//     (from y 310, the Z4's photo; below the cruise control on an ID7 photo): headway over weather on the left, light on the
+//     right above the navigation; the alerts at the weather's place (hidden while one shows, "Alerts first")
+//   RPM screen: a row below it, as large as fits (MOST at most) of those switched on; the alerts over that row
+const ROW_Y = 267, STOCK_Y = 305, GAP = 5, MOST = { small: 200, usual: 130 };
+const PARTS = {
+    headway: { prefix: 'hudHeadway', scale: 'hudHeadwayScale', rect: (c) => D.headwayRect(c), on: (c) => c.hudHeadway !== 'off' },
+    light: { prefix: 'hudLight', scale: 'hudLightScale', rect: (c) => D.lightRect(c), on: (c) => c.hudTrafficLight !== 'off' },
+    weather: { prefix: 'hudWeather', scale: 'hudWeatherScale', rect: (c) => D.weatherRect(c), on: (c) => c.hudWeather !== 'off' },
+    alert: { prefix: 'hudCarAlert', scale: 'hudCarAlertSize', rect: (c) => D.navRect(c, 'CarAlert'), on: () => true }
+};
+function sized(cfg, p, size) {
+    const c = Object.assign({}, cfg); c[p.scale] = size; c[p.prefix + 'ScaleX'] = c[p.prefix + 'ScaleY'] = 100; c[p.prefix + 'OffsetX'] = c[p.prefix + 'OffsetY'] = 0;
+    return D.unclamped(() => p.rect(c));
+}
+function rpmOnHud(cfg) { return D.faceVisible(cfg, 'hud') && Object.values(D.modeSetup(cfg, 'hud')).some((g) => g.out === 'redline'); }
+function navOnHud(cfg) { return cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock'; }
+function arrange(cfg) {
+    const out = {}, V = HUD_VIEW, right = V.x + V.w, bottom = V.y + V.h, nav = navOnHud(cfg), most = D.isSmallHud() ? MOST.small : MOST.usual;
+    const put = (name, size, x, y) => {
+        const p = PARTS[name], r = sized(cfg, p, size); out[p.scale] = size; out[p.prefix + 'ScaleX'] = out[p.prefix + 'ScaleY'] = 100;
+        out[p.prefix + 'OffsetX'] = Math.round(x(r) - r.x); out[p.prefix + 'OffsetY'] = Math.round(y(r) - r.y);
+    };
+    const left = () => V.x, atRight = (r) => right - r.w, low = (r) => bottom - r.h;
+    if (!rpmOnHud(cfg)) {
+        const A = D.ACC_AREA, cw = Math.min(A.x - V.x, right - A.x - A.w) - GAP, navY = 225 - GAP;
+        const most2 = (name, h) => { let z = most; while (z > 100) { const r = sized(cfg, PARTS[name], z); if (r.w <= cw && r.h <= h) break; z -= 5; } return z; };
+        const hz = most2('headway', navY - V.y), y2 = V.y + sized(cfg, PARTS.headway, hz).h + 2 * GAP, low2 = STOCK_Y - y2;
+        put('headway', hz, left, () => V.y); put('light', most2('light', navY - V.y), atRight, () => V.y);
+        put('weather', most2('weather', low2), left, () => y2); put('alert', most2('alert', low2), left, () => y2);
+        return out;
+    }
+    const names = ['headway', 'light', 'weather'], on = names.filter((n) => PARTS[n].on(cfg)), row = on.length ? on : names;
+    // the navigation's own parts, where they are now, end the row
+    let end = right;
+    if (nav) ['Direction', 'Text', 'Lanes'].forEach((k) => { const r = D.navRect(cfg, k), pre = { Direction: 'hudNav', Text: 'hudText', Lanes: 'hudLanes' }[k]; if (!cfg[pre + 'Hidden'] && r.y + r.h > ROW_Y && r.x > V.x + V.w / 2) end = Math.min(end, r.x - GAP); });
+    const fits = (s) => { const rs = row.map((n) => sized(cfg, PARTS[n], s)); return rs.every((r) => r.h <= bottom - ROW_Y) && rs.reduce((n, r) => n + r.w, GAP * (row.length - 1)) <= end - V.x; };
+    let size = most; while (size > 100 && !fits(size)) size -= 5;
+    const each = names.map((n) => row.indexOf(n) >= 0), free = Math.max(GAP, (end - V.x - row.reduce((n, k) => n + sized(cfg, PARTS[k], size).w, 0)) / Math.max(1, row.length - 1));
+    let x = V.x; names.forEach((n, i) => { if (!each[i]) return; const at = Math.round(x); put(n, size, () => at, () => ROW_Y); x += sized(cfg, PARTS[n], size).w + Math.min(free, 40); });
+    put('alert', most, left, low);
+    return out;
+}
+module.exports = { fit, place, K, SEEN, arrange, rpmOnHud, PARTS };

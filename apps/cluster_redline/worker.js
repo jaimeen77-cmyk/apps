@@ -104,7 +104,7 @@ function start(ctx) {
     // layouts' faces worked out again only when the settings or the drive mode changed
     let settingsDirty = true, settingsReadAt = -Infinity, settingsHeard = false, derived = null, collectionKey = null, kmlHold = null;
     try { if (ctx.settings && typeof ctx.settings.onChange === 'function') { ctx.settings.onChange(() => { settingsDirty = true; }); settingsHeard = true; } } catch (e) {}
-    let config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
+    let smallSeen = false, config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;
     let rendererInfo = renderer.inspect(undefined, fs), lastRendererCheck = -Infinity, connectionStarted = false, gearSub, fesSub, programSub;
     const hudGuidance=new HudGuidance(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout));
@@ -409,7 +409,7 @@ function start(ctx) {
             fp('signals');
             if (!settingsHeard || settingsDirty || at - settingsReadAt >= 2000) { settingsDirty = false; settingsReadAt = at;
                 const raw = {};let same = !!lastRaw;
-                for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; }
+                for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; } if (smallSeen !== !!client.smallHud) { smallSeen = !!client.smallHud; same = false; }   // (1.6.79) its own largest size
                 if (!same) { config = settings(raw); lastRaw = raw; } BADGE_BOX.set(config.hudBadgeBox); }
             // (1.6.29) Evening mode: the car's position when the helper already gives it (nothing asked for it), worked out once a minute
             { const hp = shareHelper.last && shareHelper.last.position, pm = hp && hp.map; if (pm && pm.valid !== false) EVENING.position(pm.lat, pm.lon); EVENING.update(Date.now(), config.appEnabled ? config.eveningMode : 'off'); }
