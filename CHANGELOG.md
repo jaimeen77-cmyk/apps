@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.82 (the smaller HUD: its whole width)
+
+- A G29 Z4's owner, with a photo: "the HUD area set is smaller than the real one". The height was used whole, the width was not: parts stopped at the edges of the usual HUD's view (x 119-681), 66 % of what the smaller HUD shows. There they now go from x -29 to 829 (`display-config.js` `VIEW_SMALL`, set by `setSmallHud`); the navigation, drawn into the 800 px picture, from 0 to 800.
+- Suggested arrangement on the smaller HUD: uses that width, from x 105, right of the car's own limit sign and the line under it. With the RPM screen: headway, light and weather one above the other right of it, clear of the car's own speed (they lay over it before).
+- The HUD grid is drawn from x -50 to 850 there.
+- The size and place of what was set stay the same. The usual HUD is unchanged.
+- Not tried in a car yet.
+- Tests: `small-hud`, `small-hud-sizes`.
+
 ## HUD Redline 1.6.80 (a favourite for each drive mode)
 
 - The user, from a mock-up: Drive-mode display has **Favorite** between the stock display and BC mode, on the HUD and the cluster; a press goes round the saved slots (empty ones skipped). In that mode the background app draws the display as the favourite has it (`mode-fav.js`): layout, readouts, places, sizes, HUD features and navigation look, and the favourite's own choice for that mode (the Redline app with its screen, or stock; BC mode there counts as its common screen). Nothing is written to the settings.

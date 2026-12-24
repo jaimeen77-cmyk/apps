@@ -11,8 +11,9 @@
 // nothing is changed. The settings' places stay the same.
 const D = require('./display-config'), { HUD_VIEW } = D;
 const SEEN = { x: 36, y: 53, w: 408, h: 133 }, SMALL_NAME = 'hud:480x240', FULL_NAME = 'hud:800x480';
-const K = Math.min(SEEN.w / HUD_VIEW.w, SEEN.h / HUD_VIEW.h);
-const OX = SEEN.x + SEEN.w / 2 - (HUD_VIEW.x + HUD_VIEW.w / 2) * K, OY = SEEN.y + SEEN.h / 2 - (HUD_VIEW.y + HUD_VIEW.h / 2) * K;
+// (1.6.82) the scale and the place from the usual HUD's view, as before; the smaller HUD's own view (D.HUD_VIEW there) is wider
+const U = D.VIEW_USUAL, K = Math.min(SEEN.w / U.w, SEEN.h / U.h);
+const OX = SEEN.x + SEEN.w / 2 - (U.x + U.w / 2) * K, OY = SEEN.y + SEEN.h / 2 - (U.y + U.h / 2) * K;
 /** A message's x, y, w, h (those it has) from the 800 x 480 picture to the small HUD: a copy, the rest as it is. */
 function place(m) {
     const o = Object.assign({}, m);
@@ -51,8 +52,9 @@ function fit(client) {
 //   no RPM screen: two columns, either side of the car's own cruise control (D.ACC_AREA) and above its speed and limit sign
 //     (from y 310, the Z4's photo; below the cruise control on an ID7 photo): headway over weather on the left, light on the
 //     right above the navigation; the alerts at the weather's place (hidden while one shows, "Alerts first")
-//   RPM screen: a row below it, as large as fits (MOST at most) of those switched on; the alerts over that row
-const ROW_Y = 267, STOCK_Y = 305, GAP = 5, MOST = { small: 200, usual: 130 };
+//   RPM screen (the usual HUD): a row below it, as large as fits (MOST at most) of those switched on; the alerts over that row
+// (1.6.82) the small HUD's left: its own limit sign and the line under it (x to 103, the Z4's second photo) kept free
+const SMALL_LEFT = 105, ROW_Y = 267, STOCK_Y = 305, GAP = 5, MOST = { small: 200, usual: 130 };
 const PARTS = {
     headway: { prefix: 'hudHeadway', scale: 'hudHeadwayScale', rect: (c) => D.headwayRect(c), on: (c) => c.hudHeadway !== 'off' },
     light: { prefix: 'hudLight', scale: 'hudLightScale', rect: (c) => D.lightRect(c), on: (c) => c.hudTrafficLight !== 'off' },
@@ -66,28 +68,39 @@ function sized(cfg, p, size) {
 function rpmOnHud(cfg) { return D.faceVisible(cfg, 'hud') && Object.values(D.modeSetup(cfg, 'hud')).some((g) => g.out === 'redline'); }
 function navOnHud(cfg) { return cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock'; }
 function arrange(cfg) {
-    const out = {}, V = HUD_VIEW, right = V.x + V.w, bottom = V.y + V.h, nav = navOnHud(cfg), most = D.isSmallHud() ? MOST.small : MOST.usual;
+    const out = {}, V = HUD_VIEW, right = V.x + V.w, bottom = V.y + V.h, L = D.isSmallHud() ? SMALL_LEFT : V.x, nav = navOnHud(cfg), most = D.isSmallHud() ? MOST.small : MOST.usual;
     const put = (name, size, x, y) => {
         const p = PARTS[name], r = sized(cfg, p, size); out[p.scale] = size; out[p.prefix + 'ScaleX'] = out[p.prefix + 'ScaleY'] = 100;
         out[p.prefix + 'OffsetX'] = Math.round(x(r) - r.x); out[p.prefix + 'OffsetY'] = Math.round(y(r) - r.y);
     };
-    const left = () => V.x, atRight = (r) => right - r.w, low = (r) => bottom - r.h;
+    const left = () => L, atRight = (r) => right - r.w, low = (r) => bottom - r.h;
     if (!rpmOnHud(cfg)) {
-        const A = D.ACC_AREA, cw = Math.min(A.x - V.x, right - A.x - A.w) - GAP, navY = 225 - GAP;
-        const most2 = (name, h) => { let z = most; while (z > 100) { const r = sized(cfg, PARTS[name], z); if (r.w <= cw && r.h <= h) break; z -= 5; } return z; };
-        const hz = most2('headway', navY - V.y), y2 = V.y + sized(cfg, PARTS.headway, hz).h + 2 * GAP, low2 = STOCK_Y - y2;
-        put('headway', hz, left, () => V.y); put('light', most2('light', navY - V.y), atRight, () => V.y);
-        put('weather', most2('weather', low2), left, () => y2); put('alert', most2('alert', low2), left, () => y2);
+        const A = D.ACC_AREA, lw = A.x - L - GAP, rw = right - A.x - A.w - GAP, navY = 225 - GAP;
+        const most2 = (name, h, w) => { let z = most; while (z > 100) { const r = sized(cfg, PARTS[name], z); if (r.w <= w && r.h <= h) break; z -= 5; } return z; };
+        const hz = most2('headway', navY - V.y, lw), y2 = V.y + sized(cfg, PARTS.headway, hz).h + 2 * GAP, low2 = STOCK_Y - y2;
+        put('headway', hz, left, () => V.y); put('light', most2('light', navY - V.y, rw), atRight, () => V.y);
+        put('weather', most2('weather', low2, lw), left, () => y2); put('alert', most2('alert', low2, lw), left, () => y2);
         return out;
     }
     const names = ['headway', 'light', 'weather'], on = names.filter((n) => PARTS[n].on(cfg)), row = on.length ? on : names;
+    // (1.6.82) the small HUD: one above the other right of the RPM screen and the navigation (which end where the usual
+    // view does), as wide as that is: nothing on the car's own speed or limit sign. The alerts, larger, along the bottom.
+    if (D.isSmallHud()) {
+        const w = right - (U.x + U.w) - GAP, all = row.concat(names.filter((n) => row.indexOf(n) < 0));
+        const sizes = all.map((n) => { let z = most; while (z > 50 && sized(cfg, PARTS[n], z).w > w) z -= 5; return z; }), hs = all.map((n, i) => sized(cfg, PARTS[n], sizes[i]).h);
+        const gap = Math.min(20, Math.floor((V.h - hs.reduce((n, h) => n + h, 0)) / 2)); let y = V.y;
+        all.forEach((n, i) => { const at = y; put(n, sizes[i], atRight, () => at); y += hs[i] + gap; });
+        put('alert', most, left, low);
+        return out;
+    }
     // the navigation's own parts, where they are now, end the row
     let end = right;
     if (nav) ['Direction', 'Text', 'Lanes'].forEach((k) => { const r = D.navRect(cfg, k), pre = { Direction: 'hudNav', Text: 'hudText', Lanes: 'hudLanes' }[k]; if (!cfg[pre + 'Hidden'] && r.y + r.h > ROW_Y && r.x > V.x + V.w / 2) end = Math.min(end, r.x - GAP); });
-    const fits = (s) => { const rs = row.map((n) => sized(cfg, PARTS[n], s)); return rs.every((r) => r.h <= bottom - ROW_Y) && rs.reduce((n, r) => n + r.w, GAP * (row.length - 1)) <= end - V.x; };
-    let size = most; while (size > 100 && !fits(size)) size -= 5;
-    const each = names.map((n) => row.indexOf(n) >= 0), free = Math.max(GAP, (end - V.x - row.reduce((n, k) => n + sized(cfg, PARTS[k], size).w, 0)) / Math.max(1, row.length - 1));
-    let x = V.x; names.forEach((n, i) => { if (!each[i]) return; const at = Math.round(x); put(n, size, () => at, () => ROW_Y); x += sized(cfg, PARTS[n], size).w + Math.min(free, 40); });
+    const fits = (s) => { const rs = row.map((n) => sized(cfg, PARTS[n], s)); return rs.every((r) => r.h <= bottom - ROW_Y) && rs.reduce((n, r) => n + r.w, GAP * (row.length - 1)) <= end - L; };
+    const largest = () => { let z = most; while (z > 100 && !fits(z)) z -= 5; return z; };
+    let size = largest();
+    const each = names.map((n) => row.indexOf(n) >= 0), free = Math.max(GAP, (end - L - row.reduce((n, k) => n + sized(cfg, PARTS[k], size).w, 0)) / Math.max(1, row.length - 1));
+    let x = L; names.forEach((n, i) => { if (!each[i]) return; const at = Math.round(x); put(n, size, () => at, () => ROW_Y); x += sized(cfg, PARTS[n], size).w + Math.min(free, 40); });
     put('alert', most, left, low);
     return out;
 }
