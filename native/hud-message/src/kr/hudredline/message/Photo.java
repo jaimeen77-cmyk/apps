@@ -29,7 +29,28 @@ final class Photo {
         Bundle x = n.extras;
         Object p = x.getParcelable(Notification.EXTRA_PICTURE);
         if (p == null) p = x.getParcelable("android.pictureIcon");
+        Bundle watch = x.getBundle("android.wearable.EXTENSIONS");   // a watch's own picture
+        if (p == null && watch != null) p = watch.getParcelable("background");
         return p instanceof Bitmap || p instanceof Icon ? p : null;
+    }
+
+    /** (1.3) For the record: every place of the notification with a picture, by Android's names for them, and its size. */
+    static String places(Notification n) {
+        StringBuilder s = new StringBuilder();
+        places(s, "", n.extras, 0);
+        if (n.contentView != null) s.append(" own view");
+        if (n.bigContentView != null) s.append(" own large view");
+        return s.length() == 0 ? "none" : s.substring(1);
+    }
+    private static void places(StringBuilder s, String in, Bundle x, int deep) {
+        for (String k : new java.util.TreeSet<>(x.keySet())) {
+            Object v = x.get(k);
+            String name = in + k.replace("android.", "");
+            if (v instanceof Bitmap) s.append(' ').append(name).append(' ').append(((Bitmap) v).getWidth()).append('x').append(((Bitmap) v).getHeight());
+            else if (v instanceof Icon) s.append(' ').append(name).append(" icon");
+            else if (v instanceof Uri) s.append(' ').append(name).append(" link");
+            else if (v instanceof Bundle && deep < 2) places(s, name + "/", (Bundle) v, deep + 1);
+        }
     }
 
     /** {w, h, z: RGB rows, deflated, base64}, at most 190 on its longer side; null when it cannot be read. On black: clear on the HUD. */

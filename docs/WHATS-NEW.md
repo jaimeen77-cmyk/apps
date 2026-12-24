@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.72: KakaoTalk's own emoji
+
+KakaoTalk tells its own emoji by name, such as "(슬픔)". The closest ordinary emoji now shows instead; an unknown name stays as words. Scan the QR code of the message alerts again and install **HUD message app 1.3** over the old one. Needs lead helper 0.15.5.
+
 ## 1.6.71: emoji and pictures in messages
 
 Emoji of a KakaoTalk or text message show between the letters on the HUD. When the phone's notification holds a photo or a sticker as a picture, it shows at the right of the text (whether KakaoTalk gives one is not known yet). Scan the QR of Phone messages in the car again and install the **HUD message app 1.2** over the old one. Lead-car helper 0.15.4 is needed.

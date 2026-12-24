@@ -27,4 +27,9 @@ public class PictureTest {
  @Test public void later(){Uri u=Uri.parse("content://com.kakao.talk/1");post(chat("사진을 보냈습니다.",null));post(chat("사진을 보냈습니다.",u));post(chat("사진을 보냈습니다.",u));post(chat("사진을 보냈습니다.",null));
   assertEquals("[msg kakao 홍길동, msg kakao 홍길동]",Car.sent.toString());assertEquals(Car.sames.get(0),Car.sames.get(1));assertEquals(Arrays.asList(null,u),Car.pictures);}
  @Test public void large(){Bitmap b=photo(400,300);post(new Notification.Builder(l,"c").setContentTitle("홍길동").setContentText("사진").setStyle(new Notification.BigPictureStyle().bigPicture(b)).build());assertEquals(1,Car.sent.size());assertNotNull(Car.pictures.get(0));}
+ /** (1.3) KakaoTalk's own emoji, by name; an unknown name and other brackets stay. */
+ @Test public void kakao(){assertEquals("오늘 😢😄 갈게 (2시) (강남역) ❤️(굿즈)👍",Kakao.emoji("오늘 (슬픔)(헤헤) 갈게 (2시) (강남역) (하트)(굿즈)(굿)"));assertEquals("$1 (",Kakao.emoji("$1 ("));assertEquals(1,Emoji.of(Kakao.emoji("(슬픔)")).length());}
+ Notification.Extender watch(){android.os.Bundle w=new android.os.Bundle(),x=new android.os.Bundle();w.putParcelable("background",photo(50,50));x.putBundle("android.wearable.EXTENSIONS",w);return b->b.addExtras(x);}
+ @Test public void places(){Notification x=new Notification.Builder(l,"c").setLargeIcon(photo(40,40)).setStyle(new Notification.BigPictureStyle().bigPicture(photo(40,30))).extend(watch()).build();String s=Photo.places(x);System.out.println(s);assertTrue(s,s.contains("picture")&&s.contains("argeIcon")&&s.contains("background 50x50"));assertEquals("none",Photo.places(new Notification()));
+  assertNotNull(Photo.in(new Notification.Builder(l,"c").extend(watch()).build(),null));}
 }
