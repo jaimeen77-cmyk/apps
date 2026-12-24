@@ -7,7 +7,7 @@ const SYMPTOMS=[['blank','Nothing shows'],['wrong','A value is wrong'],['alert',
 const EV=/^nav (event|guide) /;
 /** The report's text. o: {symptom, version, schema values diff {key: value}, live: the background app's status, dir}. */
 function text(o,now){
- const s=o.live||{},x=s.navShare||{},out=['HUD Redline report · '+new Date(now).toISOString(),'symptom: '+o.symptom,'app '+(o.version||'?')+' · helper '+(x.version||x.state||'?')+' · node '+process.version,'renderer: '+[s.rendererBackend,s.rendererTargets].filter(Boolean).join(' · '),''];
+ const s=o.live||{},x=s.navShare||{},out=['HUD Redline report · '+new Date(now).toISOString(),'symptom: '+o.symptom,'app '+(o.version||'?')+' · helper '+(x.version||x.state||'?')+' · node '+process.version,'renderer: '+[s.rendererBackend,s.rendererTargets,s.smallHud&&'small HUD 480x240'].filter(Boolean).join(' · '),''];
  const add=(t,v)=>{if(v!==undefined&&v!==null)out.push(t+': '+JSON.stringify(v));};
  out.push('## now');['reason','mode','rpm','gear','shift','engineStopped','layerState','targetState','targetHolder','targetReason','errors','driving','transitions','modeAgeMs','rpmAgeMs'].forEach(k=>add(k,s[k]));
  ['hud','cluster'].forEach(d=>{const v=s.outputs&&s.outputs[d];if(v)add(d,{requested:v.requested,reason:v.reason,layerState:v.layerState,targetState:v.targetState,targetHolder:v.targetHolder,failure:v.failure});});

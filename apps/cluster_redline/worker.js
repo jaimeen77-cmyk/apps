@@ -57,7 +57,7 @@ function start(ctx) {
     let latest = null;
     const collectors=new DemandSignals(ctx.signals),log = ctx.log, signals = collectors.signals;
     // (1.6.43) the HUD overlays draw through hudClient: all of them hidden while the greeting / briefing shows (overlay-hold.js)
-    const client = new ClusterRender('cluster-redline'), overlayHold = require('./overlay-hold').holdable(client), hudClient = overlayHold.client, controller = new Outputs(client, painter, hudPainter);
+    const client = require('./small-hud').fit(new ClusterRender('cluster-redline')), overlayHold = require('./overlay-hold').holdable(client), hudClient = overlayHold.client, controller = new Outputs(client, painter, hudPainter);
     const gearbox = new gear.GearState(), navigation = new guidance.GuidanceState(), maneuvers = new NativeNavigation();
     const auxSetup={},auxInfo=new AuxInfo(),auxSubs=[],batteryVoltage=new BatteryVoltage(signals,log,mono),gearboxTemp=new GearboxTemp(signals,log);
     const projectionSubs={},projectionFields={},projectionPending={},projectionLastPoll={},projectionEpoch={},projectionEvents={};
@@ -995,7 +995,7 @@ function start(ctx) {
                     collection:{fields:Array.from(collection.fields),metrics:Array.from(collection.aux),subscriptions:collectors.status()},
                     navigationInputs: {fields:navigationFields.filter(field=>collection.fields.has(guidance.INTERFACE+'.'+field)),available:navigationAvailable,pending:guidancePending,reads:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationReadState[field];return out;},{}),
                         agesMs:navigationFields.reduce((out,field)=>{if(collection.fields.has(guidance.INTERFACE+'.'+field))out[field]=navigationSeenAt[field]===undefined?null:Math.max(0,at-navigationSeenAt[field]);return out;},{})}, nativeStatus: nativeStatus,
-                    renderer: rendererInfo, rendererBackend: client.backend || null, rendererTargets: client.targets || '', requestedSettings: lastRaw,
+                    renderer: rendererInfo, rendererBackend: client.backend || null, rendererTargets: client.targets || '', smallHud: !!client.smallHud, requestedSettings: lastRaw,
                     profile: config.engineProfile, config: config,
                     errors: errors.slice(-8), source: live ? 'live-someip' : 'offline-disabled',
                     gearSignals: gearbox.samples, transitions: controller.transitions,

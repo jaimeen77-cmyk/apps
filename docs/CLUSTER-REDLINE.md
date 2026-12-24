@@ -1,4 +1,4 @@
-# HUD Redline 1.6.74 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.76 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.7**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.74** at the top right means it is done.
+4. Open the app: **v1.6.76** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -1253,6 +1253,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 |---|---|
 | The app is not in the Store | the source `jaimeen77-cmyk/apps`, branch `main`, Check now, the internet |
 | No RPM screen on the cluster | App on; the current mode is Redline app in Drive-mode display; central display area Map view / Off; `cluster-render` 0.4.2+; the **Cluster now** line |
+| Nothing on a smaller HUD (G29 Z4 …, `target_unavailable`) | app 1.6.76+, `cluster-render` 0.8.21+. The renderer finds the smaller HUD (480 × 240) by itself and the app draws everything at 0.85 of the size to fit. Edges cut off: check the visible area with the HUD grid and move the parts in Position / size |
 | The cluster's Redline goes with ACC on | the car turns the middle to its Assist view (6-5); change it in the car's settings |
 | Updated but nothing changed | the version at the top right; the other language edition not running |
 | Something is not where expected | Position / size → Save / Load → reset to defaults, then set it again; check the visible area with the HUD grid |

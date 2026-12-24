@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.76 (the smaller HUD, G29 Z4)
+
+- A G29 Z4's owner: nothing on the HUD, `target_unavailable`; in the preview only "ACC", small and cut off, in the bottom right corner; the original Redline app works there. cluster-render (0.8.21+) finds the smaller HUD by itself and then says `hud:480x240`, not `hud:800x480`. The app took only 800x480, so the RPM screen was refused, and the other parts, placed on 800x480, were cut off at 480x240 (the Stock ACC area lies just across that corner).
+- On such a HUD the part of the 800x480 picture the windscreen shows (562x280) now fills the 480x240: every HUD part, the greeting, messages and the HUD grid, 0.85 of the size (`small-hud.js`, between the app and the renderer). Settings and favourites stay as they are. The renderer's change from one size to the other while the app runs is followed.
+- With the usual HUD what is sent is the same as before.
+- The report says `small HUD 480x240`.
+- Not tried in such a car yet: how much of the 480x240 its windscreen shows (HUD grid).
+- Tests: `small-hud`.
+
 ## HUD Redline 1.6.74 (a ready reply with the roller held), lead helper 0.15.7, phone app 1.5
 
 - The user: answer KakaoTalk with the roller, "hold it and choose"; text messages too. On an open message the right roller held 0.6 s opens the ready replies (their mock-up's "2-B", the chosen one large): Yes, okay / I'm driving / There in 10 minutes / I'll call you / No reply. Turned: chooses. Pressed: it goes after 3 s, and pressed again within them it is taken back. Left alone for 10 s: nothing is sent. A short press closes the message as before, now when it is let go; turning only moves the text.
