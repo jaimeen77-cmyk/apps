@@ -2,7 +2,7 @@
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
-**Tested in a real car.**
+**Tested in real cars: G20, G30, G11, G29 Z4 and others.**
 
 HUD Redline draws the engine speed (RPM), shift alerts, the gear and extra readouts on the BMW instrument cluster and the HUD.
 For each drive mode you choose the Redline screen, the stock one or BC mode. On the HUD it adds navigation, vehicle alerts, the lead-car headway, lane lines (with the lanes beside ours), a traffic light, the weather, a parking radar, turn signals, the door-open warning and a 0-100 screen, and each warning can play one of the car's own chimes.
@@ -127,6 +127,7 @@ It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 | Car | Support |
 |---|---|
 | iDrive 7 (G20, G30, ...) | everything |
+| **G29 Z4** (the smaller HUD, 480 × 240) | tested in a real car; app 1.6.76 or later, `cluster-render` 0.8.21 or later |
 | iDrive 8 | everything |
 | **ID6.5** (e.g. an ID6.5 5 Series with an ID7 head unit) | supported, with the lane lines, the side lanes and the parking radar. The turn signals and the hazards come through the lead-car helper 0.12.0 or later ([turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)). **Weather** does not show: this car does not give the front camera's weather. |
 
