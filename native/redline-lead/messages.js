@@ -6,6 +6,9 @@
 //   POST /msg/send     one notification from it: base64(iv 12 | AES-256-GCM | tag 16) of {id, app, who, room, text}
 //                      or a ringing call's {id, call, app, who, video}
 //                      or the calendar's next days {id, plan} (0.15.6)
+//                      or what became of a reply {id, replied, ok} (0.15.7)
+//   POST /msg/wait     (0.15.7, phone app 1.5) {id, wait: true}, sealed the same: answered when the driver chose a reply, sealed too
+//                      ({for: id, rid, same, text}), or with nothing after 25 s; the phone asks again for 3 minutes after a message
 // The key is made here once and kept in the app's data folder, readable by root only. The phone gets it from the QR code's
 // part after '#', which a browser never sends over the network. A message is handed on to the app and not kept or logged.
 // Roller: SteeringWheelPushButton's right roller (steps and press), subscribed as root, read only.
@@ -47,6 +50,9 @@ function write(dir, lines) {
     } catch (e) {} finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
 }
 function drop(dir) { [LOG, LOG + '.1'].forEach((f) => { try { fs.unlinkSync(path.join(dir, f)); } catch (e) {} }); }
+/** (0.15.7) a reply for the phone, sealed as its own messages are. */
+function seal(key, o) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return Buffer.concat([iv, c.update(JSON.stringify(o), 'utf8'), c.final(), c.getAuthTag()]).toString('base64'); }
+const WAIT_MS = 25000, REPLY_MS = 8000;
 /** The message in a body, or null (another key, changed on the way, not a message). */
 function open(key, body) {
     try {
@@ -55,10 +61,12 @@ function open(key, body) {
         const v = JSON.parse(Buffer.concat([d.update(b.slice(12, b.length - 16)), d.final()]).toString('utf8'));
         // a call: {id, call: 'ring' (again every 4 s) | 'end', app: 'tel' | 'kakao', who, video}
         const log = Array.isArray(v.log) ? v.log.slice(0, 60).map((l) => ascii(l, 200)).filter(Boolean) : [];
+        if (v.wait === true) { const id = str(v.id, 64); return id ? { m: { id, wait: true }, log } : null; }
+        if (v.replied) { const id = str(v.id, 64); return id ? { m: { id, replied: str(v.replied, 40), ok: v.ok === true }, log } : null; }
         if (Array.isArray(v.plan)) { const id = str(v.id, 64); return id ? { m: { id, plan: planOf(v.plan) }, log } : null; }
         if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; return c.id ? { m: Object.assign(c, emojiOf(v.emoji)), log } : null; }
         const m = { id: str(v.id, 64), app: v.app === 'kakao' ? 'kakao' : 'sms', who: str(v.who, 60), room: str(v.room, 60), text: str(v.text, 1000) };
-        return m.id && (m.who || m.text) ? { m: Object.assign(m, v.same ? { same: str(v.same, 16) } : {}, emojiOf(v.emoji), photoOf(v.photo)), log } : null;
+        return m.id && (m.who || m.text) ? { m: Object.assign(m, v.same ? { same: str(v.same, 16) } : {}, v.same && v.reply === true ? { reply: true } : {}, emojiOf(v.emoji), photoOf(v.photo)), log } : null;
     } catch (e) { return null; }
 }
 /** (0.15.6, phone app 1.4) the calendar's next days: [{f, t: the day's start and end, l: [{h: "10:30", e: its end, s: title}]}];
@@ -75,7 +83,7 @@ function emojiOf(v) {
 function photoOf(v) { return v && [v.w, v.h].every((n) => Number.isInteger(n) && n > 0 && n <= 190) && typeof v.z === 'string' && v.z.length <= 200000 && /^[A-Za-z0-9+/]+=*$/.test(v.z) ? { photo: { w: v.w, h: v.h, z: v.z } } : {}; }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람, 오늘 일정을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.4)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
+    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람, 오늘 일정을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.5)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -85,13 +93,13 @@ class Messages {
     constructor(send, opts) {
         const o = opts || {}; this.send = send || (() => {}); this.gateFile = o.gateFile || '/run/mgu-renderd/wheelgate'; this.proc = o.proc || '/proc';
         this.on = false; this.pair = false; this.rec = null; this.dir = null; this.key = null; this.ids = []; this.count = 0; this.bad = 0; this.at = null;
-        this.roller = { child: 'off', rx: 0, avail: null, missing: null }; this.list = []; this.pressed = false;
+        this.roller = { child: 'off', rx: 0, avail: null, missing: null }; this.list = []; this.pressed = false; this.downAt = 0; this.waiting = null; this.reply = null;
         this.timer = null; this.until = 0; this.gate = null; this.gateAt = -Infinity;
     }
     note(from, what) { if (this.on && this.dir && this.rec) write(this.dir, [clock(Date.now()) + ' ' + from + ' ' + ascii(what, 200)]); }
     /** The app's command, each second: on, its (checked) data folder, pair: its pairing screen is open, rec: message.log wanted. */
     sync(on, dir, pair, rec) {
-        if (!on || !dir) { this.note('car', 'phone messages off, or the app gone'); this.on = false; this.pair = false; this.key = null; this.dir = null; this.hold(0); return; }
+        if (!on || !dir) { this.note('car', 'phone messages off, or the app gone'); this.on = false; this.pair = false; this.key = null; this.dir = null; this.hold(0); this.answer(null); this.drop(); return; }
         if (!this.key || this.dir !== dir) { this.dir = dir; this.key = keyOf(dir, true); this.rec = null; }
         if (this.rec !== !!rec) { this.rec = !!rec; if (!rec) drop(dir); else if (this.on) this.note('car', 'recording on'); }
         const first = !this.on; this.on = true; if (first) this.note('car', 'phone messages on' + (this.key ? '' : ', no key could be kept'));
@@ -102,12 +110,34 @@ class Messages {
     take(body) {
         const o = this.key && open(this.key, body); if (!o) { this.bad++; this.note('car', 'refused: not from the paired phone (' + (this.key ? 'another key' : 'no key here') + ')'); return { error: 'key' }; }
         const m = o.m; if (this.rec) write(this.dir, o.log.map((l) => 'phone ' + l));
+        if (m.wait) return { error: 'key' };   // only at /msg/wait
+        if (m.replied) { this.note('car', 'reply: the phone says ' + (m.ok ? 'sent' : 'not sent')); this.send({ t: 'replied', rid: m.replied, ok: m.ok }); return { ok: true }; }
         if (m.plan) { this.note('car', 'received the schedule, days ' + m.plan.length + ', events ' + m.plan.reduce((k, d) => k + d.l.length, 0)); this.send({ t: 'plan', days: m.plan }); return { ok: true }; }
         if (this.ids.indexOf(m.id) < 0) {
             const ring = m.call === 'ring' && this.ringing === m.app; if (m.call) this.ringing = m.call === 'ring' ? m.app : null;
             if (!ring) this.note('car', 'received ' + m.app + (m.call ? ' call ' + m.call : ', text ' + m.text.length) + ', name ' + m.who.length + (m.emoji ? ', emoji ' + Object.keys(m.emoji).length : '') + (m.photo ? ', picture ' + m.photo.w + ' x ' + m.photo.h : ''));
             this.ids.push(m.id); if (this.ids.length > KEEP_IDS) this.ids.shift(); if (!m.call) this.count++; this.at = Date.now(); this.send(Object.assign({ t: m.call ? 'call' : 'msg' }, m)); }
         return { ok: true };
+    }
+    // ---- a reply to the phone (0.15.7)
+    /** The driver chose one: to the phone that waits, or that asks within 8 s; else the app is told that it did not go. */
+    replyTo(c) {
+        const o = { rid: str(c.rid, 40), same: str(c.same, 16), text: str(c.text, 200) }; if (!this.on || !o.rid || !o.same || !o.text) return;
+        this.drop(); this.note('car', 'reply chosen, text ' + o.text.length + (this.waiting ? '' : ', no phone waits yet'));
+        this.reply = o; o.timer = setTimeout(() => { if (this.reply !== o) return; this.reply = null; this.note('car', 'reply: no phone came for it'); this.send({ t: 'replied', rid: o.rid, ok: false }); }, REPLY_MS);
+        this.answer(o);
+    }
+    drop() { if (this.reply) { clearTimeout(this.reply.timer); this.reply = null; } }
+    /** The waiting phone's request answered, with a reply or with nothing. */
+    answer(o) {
+        const w = this.waiting; if (!w) return; this.waiting = null; clearTimeout(w.timer);
+        if (o && this.key) { this.drop(); this.note('car', 'reply handed to the phone'); w.json(200, { ok: true, r: seal(this.key, { for: w.id, rid: o.rid, same: o.same, text: o.text }) }); } else w.json(200, { ok: true });
+    }
+    wait(body, r, json) {
+        const o = this.on && this.key && open(this.key, body); if (!this.on) return json(403, { error: 'off' }); if (!o || !o.m.wait) { this.bad++; return json(403, { error: 'key' }); }
+        this.answer(null); const w = this.waiting = { id: o.m.id, json }; w.timer = setTimeout(() => { if (this.waiting === w) this.answer(null); }, WAIT_MS);
+        r.on('close', () => { if (this.waiting === w) { this.waiting = null; clearTimeout(w.timer); } });   // the phone went away
+        if (this.reply) this.answer(this.reply);
     }
     serve(q, r, u) {
         const json = (code, v) => { const b = Buffer.from(JSON.stringify(v)); r.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store' }); r.end(b); };
@@ -118,10 +148,10 @@ class Messages {
             this.note('car', 'phone app downloaded');
             r.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="hud-message.apk"', 'Content-Length': b.length }); return r.end(b);
         }
-        if (u === 'msg/send' && q.method === 'POST') {
+        if ((u === 'msg/send' || u === 'msg/wait') && q.method === 'POST') {
             const parts = []; let size = 0, over = false;
             q.on('data', (d) => { if (over) return; size += d.length; if (size > MAX) { over = true; parts.length = 0; } else parts.push(d); });
-            q.on('end', () => { if (over) return json(413, { error: 'too_large' }); const v = this.on ? this.take(Buffer.concat(parts).toString('latin1')) : { error: 'off' }; json(v.ok ? 200 : 403, v); });
+            q.on('end', () => { if (over) return json(413, { error: 'too_large' }); if (u === 'msg/wait') return this.wait(Buffer.concat(parts).toString('latin1'), r, json); const v = this.on ? this.take(Buffer.concat(parts).toString('latin1')) : { error: 'off' }; json(v.ok ? 200 : 403, v); });
             q.on('error', () => {}); return;
         }
         q.resume(); r.writeHead(404); r.end();
@@ -139,7 +169,9 @@ class Messages {
         const v = parseInt(p[3].slice(0, 2), 16); this.roller.rx++;
         if (s.field === 'statusRotarySteps') { if (v !== REST && v !== STEPS_INVALID) { this.note('car', 'roller: turned ' + (v - REST)); this.send({ t: 'roller', steps: v - REST }); } return; }
         if (v === PRESS_INVALID) return;
-        const down = v === 1; if (down && !this.pressed) { this.note('car', 'roller: pressed'); this.send({ t: 'roller', press: true }); } this.pressed = down;
+        const down = v === 1; if (down && !this.pressed) { this.downAt = Date.now(); this.note('car', 'roller: pressed'); this.send({ t: 'roller', press: true }); }
+        else if (!down && this.pressed) { const ms = Math.max(0, Date.now() - this.downAt); this.note('car', 'roller: let go after ' + ms + ' ms'); this.send({ t: 'roller', up: true, ms }); }   // (0.15.7) held: the replies
+        this.pressed = down;
     }
     // ---- the hold
     /** Whether the HMI runs with a gate that holds the wheel (looked up at most every 30 s). */
@@ -163,4 +195,4 @@ class Messages {
         this.timer = setInterval(touch, TOUCH_MS); touch();
     }
 }
-module.exports = { Messages, LOG, LOG_PART, keyOf, open, web64, KEY, IFACE };
+module.exports = { WAIT_MS, REPLY_MS, seal, Messages, LOG, LOG_PART, keyOf, open, web64, KEY, IFACE };

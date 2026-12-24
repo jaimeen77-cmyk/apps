@@ -68,15 +68,18 @@ public final class Listener extends NotificationListenerService {
         if (picture != null) what += image != null ? ", a picture with the message" : ", a picture";
         if (who.isEmpty() && text.isEmpty()) { Note.add(this, what + ": left out, no name and no text"); return; }
         String same = who + "\n" + text + "\n" + when;
+        String token = Integer.toHexString((s.getKey() + same).hashCode());
+        // before the look at whether it is new: posted again, its reply action may be a new one
+        boolean reply = Reply.keep(this, token, s.getKey(), app, room.isEmpty() ? who : room, who, text, n);
         // the same again: only when it has its picture now and had none before
         synchronized (seen) {
             String had = seen.get(s.getKey());
             if ((same + PICTURE).equals(had) || same.equals(had) && picture == null) return;
             seen.put(s.getKey(), picture == null ? same : same + PICTURE);
         }
-        Note.add(this, what + ": name " + who.length() + " letters, text " + text.length() + (all != null && all.length > 0 ? ", as a chat" : ""));
+        Note.add(this, what + ": name " + who.length() + " letters, text " + text.length() + (all != null && all.length > 0 ? ", as a chat" : "") + ", " + Reply.why(token));
         if (Note.on(this)) Note.add(this, "pictures in it: " + Photo.places(n) + (kinds.isEmpty() ? "" : "; last messages:" + kinds));
-        Car.send(this, app, who, room, app.equals("kakao") ? Kakao.emoji(text) : text, Integer.toHexString((s.getKey() + same).hashCode()), picture, null);
+        Car.send(this, app, who, room, app.equals("kakao") ? Kakao.emoji(text) : text, token, picture, reply, null);
     }
 
     private static String str(Bundle b, String k) { CharSequence v = b.getCharSequence(k); return v == null ? "" : v.toString().trim(); }

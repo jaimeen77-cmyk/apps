@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.hudredline.message" android:versionCode="5" android:versionName="1.4">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.hudredline.message" android:versionCode="6" android:versionName="1.5">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- (1.5) awake while the car may send a reply back (Car.java), 3 minutes after a message at most -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- (1.4) the days' events for the greeting (Plan.java); asked for in the app, all else works without it -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- plain http: the head unit has no certificate; every message is encrypted by the app itself (Seal.java) -->

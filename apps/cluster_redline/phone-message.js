@@ -6,6 +6,10 @@
 const D = require('./display-config'), E = require('./phone-emoji');
 const LINE_MS = 8000, TURN_MS = 6000, MAX = 9, SIZE = 42, STEP = 52, ROWS = 3, PAD = 24, BAR_STEPS = 40;
 const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1], CALL = D.MSG_PARTS[2], CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
+// (1.6.74, the user: "hold it and choose") the roller held on an open message opens the ready replies, turned chooses, pressed sends
+// after WAIT_MS, pressed again takes it back. Only for a message the phone says can be answered.
+const HOLD_MS = 600, PICK_MS = 10000, WAIT_MS = 3000, SENDING_MS = 12000, DONE_MS = 2500, FIRST = 1;
+const REPLIES = ['Yes, okay', 'I\'m driving', 'There in 10 minutes', 'I\'ll call you'], NO_REPLY = 'No reply', choices = () => REPLIES.concat(NO_REPLY).map((s) => require('./strings').tr(s));
 const COL = { tel: [60, 214, 110, 255], kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
 /** What the fonts can draw: emoji and other symbols outside them taken out; what was only those said in words. */
 function plain(s, emoji) {
@@ -25,41 +29,76 @@ const readMs = (text, photo) => Math.min(15000, (photo ? 8000 : 5000) + String(t
 const withEmoji = (v, emoji, photo) => Object.assign(v, emoji ? { emoji } : {}, photo ? { photo } : {});
 
 class MessageBox {
-    constructor() { this.told = []; this.unread = []; this.now = null; this.mode = null; this.until = 0; this.span = 1; this.rows = []; this.top = 0; this.at = null; this.blocked = false; }
+    // send(command): to the helper, false when it cannot be reached
+    constructor(send) { this.send = send || (() => false); this.down = null; this.pick = FIRST; this.sent = null; this.count = 0; this.result = null; this.told = []; this.unread = []; this.now = null; this.mode = null; this.until = 0; this.span = 1; this.rows = []; this.top = 0; this.at = null; this.blocked = false; }
     add(m, now) {
         if (!m || !(m.who || m.text)) return;
         // the same message again, now with its picture (the phone gets it a little later): put to it, or too late
         const emoji = E.of(m.emoji), photo = E.photoOf(m.photo);
         if (m.same && this.told.indexOf(m.same) >= 0) {
             const old = this.unread.concat(this.now || []).find((x) => x.same === m.same); if (!old || !photo || old.photo) return;
-            old.photo = photo; if (old === this.now) { this.rows = rowsOf(old.text, old.emoji, photo); this.top = 0; this.span = readMs(old.text, photo); this.until = now + this.span; } return;
+            old.photo = photo; if (old === this.now) this.rows = rowsOf(old.text, old.emoji, photo); if (old === this.now && this.mode === 'open') { this.top = 0; this.span = readMs(old.text, photo); this.until = now + this.span; } return;
         }
         if (m.same) { this.told.push(m.same); if (this.told.length > 20) this.told.shift(); }
-        this.unread.unshift({ app: m.app === 'kakao' ? 'kakao' : 'sms', who: plain(m.who, emoji).replace(/\n/g, ' '), room: plain(m.room, emoji).replace(/\n/g, ' '), text: String(m.text || ''), emoji, photo, same: m.same });
+        this.unread.unshift({ app: m.app === 'kakao' ? 'kakao' : 'sms', who: plain(m.who, emoji).replace(/\n/g, ' '), room: plain(m.room, emoji).replace(/\n/g, ' '), text: String(m.text || ''), emoji, photo, same: m.same, reply: m.reply === true && !!(m.same || m.test), test: m.test === true });
         if (this.unread.length > MAX) this.unread.length = MAX;
-        if (this.mode !== 'open') { this.mode = 'line'; this.until = now + LINE_MS; }
+        if (!this.mode || this.mode === 'line') { this.mode = 'line'; this.until = now + LINE_MS; }
     }
     next(now) {
-        const m = this.unread.shift(); if (!m) { this.clear(); return; }
+        const m = this.unread.shift(); this.down = null; if (!m) { this.clear(); return; }
         this.now = m; this.mode = 'open'; this.rows = rowsOf(m.text, m.emoji, m.photo); this.top = 0; this.span = readMs(m.text, m.photo); this.until = now + this.span;
     }
-    press(now) { if (this.mode && !this.blocked) this.next(now); }
+    /** The roller goes down. An open message that can be answered waits for release(): short closes it, long opens the replies. */
+    press(now) {
+        if (!this.mode || this.blocked) return;
+        if (this.mode === 'open' && this.now.reply) { this.down = now; this.until = Math.max(this.until, now + HOLD_MS + 1000); return; }
+        if (this.mode === 'pick') { if (this.pick >= REPLIES.length) this.next(now); else this.go('wait', WAIT_MS, now); return; }
+        if (this.mode === 'wait') { this.go('pick', PICK_MS, now); return; }
+        if (this.mode === 'sending') return;
+        if (this.mode === 'done') { this.after(now); return; }
+        this.next(now);
+    }
+    /** ms: how long it was down, as the helper measured it. */
+    release(ms, now) {
+        if (this.down === null) return; this.down = null; if (this.mode !== 'open' || this.blocked) return;
+        if (ms >= HOLD_MS) this.replies(now); else this.next(now);
+    }
+    replies(now) { this.down = null; this.pick = FIRST; this.go('pick', PICK_MS, now); }
+    go(mode, ms, now) { this.mode = mode; this.span = ms; this.until = now + ms; }
+    /** The wait is over: to the phone. The test message goes nowhere. */
+    submit(now) {
+        if (this.now.test) { this.done('test', now); return; }
+        const rid = Date.now().toString(36) + '-' + (++this.count); this.sent = rid; this.go('sending', SENDING_MS, now);
+        if (!this.send({ t: 'reply', rid, same: this.now.same, text: choices()[this.pick] })) this.done('failed', now);
+    }
+    /** What the phone (or the helper, when no phone asked for it) says of the reply. */
+    replied(m, now) { if (this.mode === 'sending' && m.rid === this.sent) this.done(m.ok ? 'sent' : 'failed', now); }
+    done(result, now) { this.sent = null; this.result = result; this.go('done', DONE_MS, now); }
+    after(now) { this.now = null; this.rows = []; this.result = null; if (this.unread.length) this.go('line', LINE_MS, now); else this.clear(); }
     /** steps > 0: the text goes on (down), < 0: back. */
     turn(steps, now) {
-        if (this.mode !== 'open' || this.blocked) return;
+        if (this.blocked) return;
+        if (this.mode === 'pick') { this.pick = Math.max(0, Math.min(REPLIES.length, this.pick + Math.round(steps))); this.go('pick', PICK_MS, now); return; }
+        if (this.mode !== 'open') return;
         this.top = Math.max(0, Math.min(Math.max(0, this.rows.length - ROWS), this.top + Math.round(steps)));
         if (this.until - now < TURN_MS) { this.until = now + TURN_MS; this.span = Math.max(this.span, TURN_MS); }
     }
-    clear() { this.unread = []; this.now = null; this.mode = null; this.rows = []; this.top = 0; }
+    clear() { this.down = null; this.sent = null; this.result = null; this.unread = []; this.now = null; this.mode = null; this.rows = []; this.top = 0; }
     /** What to show now, or null. blocked: something more important shows; the time left waits for it. */
     view(now, blocked) {
         if (blocked && this.mode && this.at !== null) this.until += Math.max(0, now - this.at);
-        this.at = now; this.blocked = !!blocked;
-        if (this.mode && now >= this.until) this.clear();
+        this.at = now; this.blocked = !!blocked; if (blocked) this.down = null;
+        if (!blocked && this.mode === 'open' && this.down !== null && now - this.down >= HOLD_MS) this.replies(now);
+        // while something more important shows, a reply does not go: it could not be taken back unseen
+        if (!blocked && this.mode && now >= this.until) { if (this.mode === 'wait') this.submit(now); else if (this.mode === 'sending') this.done('unknown', now); else if (this.mode === 'pick' || this.mode === 'done') this.after(now); else this.clear(); }
         if (!this.mode || blocked) return null;
         if (this.mode === 'line') { const m = this.unread[0]; return withEmoji({ kind: 'line', app: m.app, who: m.who || m.room, more: this.unread.length - 1 }, m.emoji); }
-        const m = this.now; return withEmoji({ kind: 'open', app: m.app, who: m.who || m.room, room: m.who && m.room !== m.who ? m.room : '', rows: this.rows.slice(this.top, this.top + ROWS), top: this.top, total: this.rows.length, more: this.unread.length,
-            left: Math.ceil(Math.max(0, Math.min(1, (this.until - now) / this.span)) * BAR_STEPS) / BAR_STEPS }, m.emoji, m.photo);
+        const m = this.now, left = Math.ceil(Math.max(0, Math.min(1, (this.until - now) / this.span)) * BAR_STEPS) / BAR_STEPS;
+        // a group's reply goes to all in it: its name too
+        if (this.mode !== 'open') { const v = { kind: this.mode, app: m.app, who: m.who && m.room && m.room !== m.who ? m.who + ' · ' + m.room : m.who || m.room, text: choices()[this.pick], left };
+            if (this.mode === 'pick') v.pick = this.pick; else if (this.mode === 'wait') v.sec = Math.max(1, Math.ceil((this.until - now) / 1000)); else if (this.mode === 'done') { v.result = this.result; v.left = 0; } else v.left = 0; return withEmoji(v, m.emoji); }
+        return withEmoji({ kind: 'open', reply: m.reply || undefined, app: m.app, who: m.who || m.room, room: m.who && m.room !== m.who ? m.room : '', rows: this.rows.slice(this.top, this.top + ROWS), top: this.top, total: this.rows.length, more: this.unread.length,
+            left }, m.emoji, m.photo);
     }
 }
 /** (the user, from a mock-up: "B", a band at the bottom) who calls, while it rings: the phone says it again every 4 s and once when
@@ -75,14 +114,14 @@ class CallState {
     clear() { this.now = null; }
     view(at) { if (this.now && at - this.last >= CALL_KEEP_MS) this.now = null; return this.now && at - this.since < CALL_MOST_MS ? this.now : null; }
 }
-const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao', who: tr('Test'), room: '', text: tr('This is a test message. Turn the roller on the right of the steering wheel and the text moves up and down. Press it once more to close. Is every line easy to read on the HUD?') }; };
+const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao', reply: true, test: true, who: tr('Test'), room: '', text: tr('This is a test message. Turn the roller on the right of the steering wheel and the text moves up and down. Press it to close, hold it to choose a reply; nothing is sent. Is every line easy to read on the HUD?') }; };
 // (1.6.73) kind 'plan': the phone's schedule changed (phone-plan.js), two rows where the caller band ends
-const P = require('./phone-plan'), baseOf = (v) => (v.kind === 'open' ? OPEN : v.kind === 'call' ? CALL : v.kind === 'plan' ? P.NEWS : LINE);
+const P = require('./phone-plan'), isLarge = (v) => ['open', 'pick', 'wait', 'sending', 'done'].indexOf(v.kind) >= 0, baseOf = (v) => (isLarge(v) ? OPEN : v.kind === 'call' ? CALL : v.kind === 'plan' ? P.NEWS : LINE);
 const rectOf = (v, cfg) => { if (v.kind !== 'plan') return D.msgRect(cfg || {}, baseOf(v).key); const r = D.msgRect(cfg || {}, CALL.key), h = Math.round(r.h * P.NEWS.h / CALL.h); return { x: r.x, y: Math.max(VIEW.y, r.y + r.h - h), w: r.w, h }; };
 /** (the user: all under the message covered, to read it well) What is black behind it: opened, the whole HUD the driver sees,
  *  also with the text made smaller; the line, its height over the HUD's whole width, down to the edge when it is close to it. */
 function coverOf(v, cfg) {
-    if (v.kind === 'open') return { x: VIEW.x, y: VIEW.y, w: VIEW.w, h: VIEW.h };
+    if (isLarge(v)) return { x: VIEW.x, y: VIEW.y, w: VIEW.w, h: VIEW.h };
     const r = rectOf(v, cfg), end = VIEW.y + VIEW.h, y = Math.max(VIEW.y, r.y - 4), b = r.y + r.h + 4;
     return { x: VIEW.x, y, w: VIEW.w, h: (end - b < 20 ? end : b) - y };
 }
@@ -99,9 +138,27 @@ function handset(cv, cx, cy, r, c) {
     for (let i = 1; i < p.length; i++) cv.line(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], 7 * s, K);
     [[p[0], 0.55, -0.75], [p[14], 0.75, -0.55]].forEach(([q, x, y]) => cv.line(q[0] - x * 2 * s, q[1] - y * 2 * s, q[0] + x * 6 * s, q[1] + y * 6 * s, 11 * s, K));
 }
+const RED = [255, 90, 80, 255];
+/** (1.6.74, the user's mock-up "2-B") choosing a reply, the wait before it goes, and what became of it. */
+function drawReply(cv, v, g, c, say, rule) {
+    const { fit } = require('./music-draw'), { tr } = require('./strings'), K = [0, 0, 0, 255], mid = (s, y, size, col, w) => { const t = fit(rule, s, size, w || g.w - 2 * PAD - 24, BOLD); say(t, (g.w - rule.textWidth(t, size, BOLD)) / 2, y, size, col, BOLD); };
+    if (v.kind === 'done') {
+        const ok = v.result === 'sent';
+        if (!ok) { mid(tr({ test: 'Test: nothing was sent', failed: 'The reply was not sent', unknown: 'Not known if it was sent' }[v.result]), 150, 40, v.result === 'test' ? WHITE : RED); mid(v.result === 'test' ? v.text : tr('Check on the phone'), 206, 26, GREY); return; }
+        const t = tr('Reply sent'), x = (g.w - 76 - cv.textWidth(t, 42, BOLD)) / 2, G = COL.tel; cv.line(x, 142, x + 18, 160, 8, G); cv.line(x + 18, 160, x + 52, 120, 8, G); cv.text(t, x + 76, 156, 42, WHITE, BOLD); mid(v.who + ' · ' + v.text, 212, 26, GREY); return;
+    }
+    const sub = tr(v.kind === 'pick' ? 'Choose a reply' : 'Reply'), who = fit(rule, v.who, 26, g.w - 2 * PAD - 60 - cv.textWidth(sub, 21, { literal: true }), BOLD);
+    bubble(cv, PAD, 38, 26, c); say(who, PAD + 42, 60, 26, c, BOLD); cv.text(sub, PAD + 54 + rule.textWidth(who, 26, BOLD), 60, 21, GREY, { literal: true });
+    if (v.kind === 'pick') {
+        const all = choices(); if (v.pick > 0) mid(all[v.pick - 1], 116, 30, GREY);
+        cv.roundRect(PAD, 134, g.w - 2 * PAD, 68, 14, c); mid(all[v.pick], 183, 46, K); if (v.pick + 1 < all.length) mid(all[v.pick + 1], 240, 30, GREY);
+    } else { mid(v.text, 140, 46, WHITE); mid(v.kind === 'wait' ? tr('Goes in {n} s · press to cancel').replace('{n}', v.sec) : tr('Sending'), 200, 28, GREY); }
+    if (v.kind !== 'sending') { cv.roundRect(PAD, 262, g.w - 2 * PAD, 4, 2, [60, 64, 72, 255]); if (v.left > 0) cv.roundRect(PAD, 262, Math.max(4, (g.w - 2 * PAD) * v.left), 4, 2, c); }
+}
 function draw(v) {
     require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { fit } = require('./music-draw'), { tr } = require('./strings'), g = baseOf(v), cv = new Canvas(g.w, g.h), rule = E.ruler(cv), say = (s, x, y, size, col, o) => E.text(cv, s, x, y, size, col, o, v.emoji), c = COL[v.app], app = tr(v.app === 'kakao' ? 'KakaoTalk' : 'Text'); cv.clear([0, 0, 0, 0]);
     if (v.kind === 'plan') { P.draw(cv, v); return cv; }
+    if (isLarge(v) && v.kind !== 'open') { drawReply(cv, v, g, c, say, rule); return cv; }
     if (v.kind === 'call') {
         const what = tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), a = cv.textWidth(what, 24, BOLD), t = fit(rule, v.who || tr('Unknown caller'), 40, g.w - 72 - a, BOLD), x = (g.w - 72 - a - rule.textWidth(t, 40, BOLD)) / 2;
         handset(cv, x + 21, 28, 20, c); cv.text(what, x + 56, 37, 24, c, BOLD); say(t, x + 72 + a, 42, 40, WHITE, BOLD); return cv;
@@ -112,10 +169,11 @@ function draw(v) {
         const rx = x + 44 + tw + mw + 16; cv.strokeRoundRect(rx, 8, 17, 28, 8, 2.5, GREY); [0.3, 0.5, 0.7].forEach((d) => cv.line(rx + 4.5, 8 + 28 * d, rx + 12.5, 8 + 28 * d, 2.5, GREY));
         return cv;
     }
-    const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 24, BOLD) : 0, who = fit(rule, v.who, 26, 300, BOLD), ww = rule.textWidth(who, 26, BOLD), x = PAD, y0 = 38;
+    const more = v.more ? '+' + v.more : '', hint = v.reply ? tr('Hold to reply') : '', hw = hint ? cv.textWidth(hint, 21, BOLD) + (more ? 12 : 0) : 0, mw = (more ? cv.textWidth(more, 24, BOLD) : 0) + hw, who = fit(rule, v.who, 26, hint ? 220 : 300, BOLD), ww = rule.textWidth(who, 26, BOLD), x = PAD, y0 = 38;
     bubble(cv, x, y0, 26, c); say(who, x + 42, y0 + 22, 26, c, BOLD);
     say(fit(rule, app + (v.room ? ' · ' + v.room : ''), 21, g.w - 2 * PAD - 54 - ww - mw - 12, { literal: true }), x + 54 + ww, y0 + 22, 21, GREY, { literal: true });
-    if (more) cv.text(more, g.w - PAD - mw, y0 + 22, 24, c, BOLD);
+    if (hint) cv.text(hint, g.w - PAD - mw, y0 + 22, 21, GREY, BOLD);
+    if (more) cv.text(more, g.w - PAD - mw + hw, y0 + 22, 24, c, BOLD);
     v.rows.forEach((s, i) => say(s, x, y0 + 74 + i * STEP, SIZE, WHITE, BOLD));
     if (v.photo) v.photo.draw(cv, g.w - PAD - 14, y0 + 30);
     // more than fits: where in the text this is
@@ -127,11 +185,11 @@ class MessageOverlay {
     constructor(client) { this.client = client; this.layer = null; this.back = null; }
     tick(v, cfg) {
         if (!v) { this.close(); return false; }
-        const g = baseOf(v), at = rectOf(v, cfg), c = coverOf(v, cfg); let l = this.layer;
-        if (l && l.kind !== v.kind) { this.client.drop(l.ref); l = this.layer = null; }
+        const g = baseOf(v), at = rectOf(v, cfg), c = coverOf(v, cfg), kind = isLarge(v) ? 'open' : v.kind; let l = this.layer;
+        if (l && l.kind !== kind) { this.client.drop(l.ref); l = this.layer = null; }
         // black is clear on the windscreen: an own layer of it under the message covers what is there
         if (!this.back) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 13, x: c.x, y: c.y, w: c.w, h: c.h, iw: 8, ih: 8, visible: false }); if (!ref) return false; const px = Buffer.alloc(256); for (let i = 3; i < 256; i += 4) px[i] = 255; this.client.pixels(ref, null, px); this.back = { ref, place: null }; }
-        if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 14, x: at.x, y: at.y, w: at.w, h: at.h, iw: g.w, ih: g.h, visible: false }); if (!ref) return false; l = this.layer = { ref, kind: v.kind, key: null, place: null }; }
+        if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 14, x: at.x, y: at.y, w: at.w, h: at.h, iw: g.w, ih: g.h, visible: false }); if (!ref) return false; l = this.layer = { ref, kind, key: null, place: null }; }
         const ev = require('./evening').current(), key = JSON.stringify(v) + '|' + ev.key;
         if (l.key !== key) { const im = draw(v), px = Buffer.from(im.d.buffer, im.d.byteOffset, im.d.byteLength); this.client.pixels(l.ref, null, ev.add ? require('./evening').tint(px, ev.add) : px); l.key = key; }
         const put = (o, r) => { const p = [r.x, r.y, r.w, r.h].join(); if (o.place !== p) { this.client.set(o.ref, { x: r.x, y: r.y, w: r.w, h: r.h, visible: true }); o.place = p; } };
@@ -140,4 +198,4 @@ class MessageOverlay {
     }
     close() { [this.layer, this.back].forEach((o) => { if (o) this.client.drop(o.ref); }); this.layer = this.back = null; }   // its picture not kept between messages
 }
-module.exports = { MessageBox, CallState, CALL, CALL_KEEP_MS, MessageOverlay, SAMPLE, rectOf, coverOf, preview, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };
+module.exports = { MessageBox, CallState, CALL, CALL_KEEP_MS, MessageOverlay, isLarge, choices, HOLD_MS, PICK_MS, WAIT_MS, SENDING_MS, DONE_MS, SAMPLE, rectOf, coverOf, preview, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };

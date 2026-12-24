@@ -2,6 +2,10 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
+## 1.6.74: a reply with the roller held
+
+With a KakaoTalk or text message open on the HUD, **hold** the steering wheel's right roller to choose a ready reply. Turn to choose, press to send it after 3 s, press again to take it back. Scan the QR code of the message alerts again and install **HUD message app 1.5** over the old one. Needs lead helper 0.15.7.
+
 ## 1.6.73: today's schedule under the greeting
 
 Under the greeting at the engine start: the next two events of the phone's calendar today, and how many more. Scan the QR code of the message alerts again, install **HUD message app 1.4** over the old one and allow the calendar in it. Needs lead helper 0.15.6.

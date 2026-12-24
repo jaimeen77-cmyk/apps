@@ -1170,7 +1170,7 @@ class SettingsPage{
   cv.text(tr('Phone messages'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>{if(o[0]==='off'&&on)this.settings.set('planClearAt',Date.now());set('hudMsg',o[0]);},(cfg.hudMsg||'off')===o[0],'msg-'+o[0]));
   this.button(cv,local,tr('Test message'),616,146,300,64,()=>{if(on)set('msgTestAt',Date.now());},false,'msg-test');
-  [tr('Android phones only: KakaoTalk, text messages, who calls.'),tr('1. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('2. Scan the QR, install the app, then press Connect on the page'),tr('Roller on the right of the wheel: press to open, turn to scroll, press again to close.')].forEach((l,i)=>cv.text(l,100,250+i*32,19,i?'#c1cddd':'#f3f5f7',{literal:true}));
+  [tr('Android phones only: KakaoTalk, text messages, who calls.'),tr('1. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('2. Scan the QR, install the app, then press Connect on the page'),tr('Right roller: press to open, turn to scroll, press to close, hold to reply.')].forEach((l,i)=>cv.text(l,100,250+i*32,19,i?'#c1cddd':'#f3f5f7',{literal:true}));
   let why='';if(on)why=this.pageQr(cv,local,'msg#k='+(m&&m.key||''),'msg',!!(m&&m.key));
   const old=on&&!why&&!m,say=!on?tr('Turn it on to see the QR.'):old?tr('Lead-car helper 0.15.0 needed (update the app in the Store)'):why||(!m.on?tr('opening the page'):tr('Received')+' '+(m.count||0)+(m.bad?' · '+tr('not paired')+' '+m.bad:'')+' · '+tr('Roller')+' '+(r&&r.rx?r.rx:r&&r.child==='registered'&&r.avail!==false?tr('waiting'):tr('not available in this car')));
   cv.text(say,100,398,20,'#ffad45',{literal:true});
