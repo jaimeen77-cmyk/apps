@@ -5,6 +5,7 @@
 ## 1.6.65: an Android phone's messages on the HUD
 
 - A KakaoTalk or text message shows its sender at the bottom of the HUD. Press the right roller on the steering wheel to open it large, turn it to scroll, press again to close.
+- While the phone or a VoiceTalk rings, the bottom of the HUD says who calls.
 - Off by default. Turn it on in Basic -> HUD lamps -> **Phone messages** and scan the QR to install the phone app.
 - Fixed: the QR pages for moving the settings to a phone and for reporting a problem did not open.
 

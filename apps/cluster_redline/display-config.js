@@ -112,9 +112,9 @@ Object.assign(defaults,{hudMusic:'off',hudMusicOffsetX:0,hudMusicOffsetY:0,hudMu
 const WARM_PARTS=[{key:'Warm',label:'Engine warm-up',prefix:'hudWarm',scale:'hudWarmScale',w:230,h:74}],WARM_OILS=[70,80,90],WARM_RPMS=[0,3000,3500,4000];
 function warmRect(cfg){const s=(cfg.hudWarmScale||100)/100,w=Math.round(230*s),h=Math.round(74*s);return grown(cfg,'hudWarm',{x:Math.round((800-w)/2+(cfg.hudWarmOffsetX||0)),y:Math.round(250+(cfg.hudWarmOffsetY||0)),w,h});}
 // (1.6.65, the user: "size and position too?") a phone's messages (phone-message.js): the opened text, at 100 % the whole HUD
-// the driver sees, and the line that says who wrote
-const MSG_PARTS=[{key:'Msg',label:'Message text',prefix:'hudMsg',scale:'hudMsgScale',w:562,h:280},{key:'MsgLine',label:'Message sender',prefix:'hudMsgLine',scale:'hudMsgLineScale',w:400,h:44}];
-function msgRect(cfg,key){const p=MSG_PARTS[key==='MsgLine'?1:0],s=(cfg[p.scale]||100)/100,cy=p.key==='Msg'?240:344,w=p.w*s,h=p.h*s;
+// the driver sees, and the line that says who wrote, the band that says who calls
+const MSG_PARTS=[{key:'Msg',label:'Message text',prefix:'hudMsg',scale:'hudMsgScale',w:562,h:280},{key:'MsgLine',label:'Message sender',prefix:'hudMsgLine',scale:'hudMsgLineScale',w:400,h:44},{key:'MsgCall',label:'Caller',prefix:'hudMsgCall',scale:'hudMsgCallScale',w:460,h:56}];
+function msgRect(cfg,key){const p=MSG_PARTS.find(m=>m.key===key)||MSG_PARTS[0],s=(cfg[p.scale]||100)/100,cy=p.key==='Msg'?240:344,w=p.w*s,h=p.h*s;
  return grown(cfg,p.prefix,{x:Math.round(400-w/2+(cfg[p.prefix+'OffsetX']||0)),y:Math.round(cy-h/2+(cfg[p.prefix+'OffsetY']||0)),w:Math.round(w),h:Math.round(h)});}
 MSG_PARTS.forEach(p=>{defaults[p.prefix+'OffsetX']=0;defaults[p.prefix+'OffsetY']=0;defaults[p.scale]=100;});
 Object.assign(defaults,{hudWarm:'off',hudWarmOil:80,hudWarmRpm:3500,hudWarmOffsetX:0,hudWarmOffsetY:0,hudWarmScale:100,hudWarmHidden:false});

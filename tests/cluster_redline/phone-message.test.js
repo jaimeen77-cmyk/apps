@@ -43,6 +43,14 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
     b.press(100); o.tick(b.view(100), c0); assert.deepStrictEqual([n, px, dropped], [3, { 1: 1, 2: 1, 3: 1 }, 1]); assert.deepStrictEqual(box(place[1]), box(V)); o.tick(b.view(100), small); assert.deepStrictEqual([box(place[3]), px[3], box(place[1])], [[119, 186, 337, 168], 1, box(V)], 'moved without a new picture');
     assert.strictEqual(o.tick(null), false); assert.strictEqual(dropped, 3);
 }
+// a call: while the phone says it rings; the end lost, or too long, gone too; the band's picture
+{
+    const c = new PM.CallState(), ring = { call: 'ring', app: 'tel', who: '홍길동' }; c.set(ring, 0); assert.deepStrictEqual(c.view(0), { kind: 'call', app: 'tel', who: '홍길동', video: false }); c.set({ call: 'end' }, 100); assert.strictEqual(c.view(100), null);
+    c.set(ring, 1000); assert(c.view(1000 + PM.CALL_KEEP_MS - 1)); assert.strictEqual(c.view(1000 + PM.CALL_KEEP_MS), null);
+    for (let t = 50000; t < 150000; t += 4000) c.set(ring, t); assert.strictEqual(c.view(147000), null, 'after 90 s'); c.set(Object.assign({}, ring, { who: '김영희' }), 147500); assert(c.view(147500), 'another caller');
+    const r0 = D.msgRect({}, 'MsgCall'); assert.deepStrictEqual([r0.x, r0.y, r0.w, r0.h], [170, 316, 460, 56]); const k = PM.coverOf({ kind: 'call' }, {}); assert.deepStrictEqual([k.x, k.y, k.w, k.h], [119, 312, 562, 68]);
+    [['tel', '아주 긴 이름의 거래처 담당자 이름입니다'], ['kakao', '홍길동'], ['tel', '']].forEach(([app, who]) => { const im = PM.draw({ kind: 'call', app, who, video: true }); assert(im.d.some((x) => x)); for (let y = 0; y < im.h; y++) assert.strictEqual(im.d[(y * im.w + im.w - 1) * 4 + 3], 0, 'not cut off'); });
+}
 // the roller's bytes: 127 at rest, 255 / 3 not valid, one press for each time it goes down
 {
     const sent = [], m = new M.Messages((x) => sent.push(x)); m.list = [{ field: 'statusRotarySteps', sid: 0xb505, event: 0x8007 }, { field: 'statusRotaryPress', sid: 0xb505, event: 0x8008 }];
@@ -75,7 +83,7 @@ function loop() {
         require: (n) => n === 'fs' ? Object.assign({}, fs, { readFileSync: (p, o) => (/cluster-render/.test(String(p)) ? JSON.stringify({ id: 'cluster-render', version: '0.4.2' }) : fs.readFileSync(p, o)) }) : n === './cluster_render_client' ? { ClusterRender: Client } : n === './lead-helper' ? { LeadHelper } : n === './hud-compose' ? Object.assign({}, compose, { draw: (st) => { hud.push(st.alertAvoid); return compose.draw(st); } }) : require(n[0] === '.' ? path.join(root, n) : n) };
     vm.runInNewContext(fs.readFileSync(root + '/worker.js', 'utf8'), box, { filename: 'worker.js' });
     const w = box.module.exports.start({ dataDir: tmp, app: new EventEmitter(), settings: { get: (k) => config[k] }, log: { info() {}, warn() {}, error() {} }, signals: { hasNative: () => true, loadConfig: () => ({ fields: {} }), watch: (i, n, h) => { feeds[i] = h; return Promise.resolve({ available: true, shutdown() {} }); }, call: () => Promise.reject(new Error('none')), on: () => Promise.resolve() } });
-    return { w, config, sent, feeds, hud, event: (m) => helper.onEvent(m), run: async (ms) => { for (const end = time + ms; time < end;) { time += 66; const c = feeds['de.bmw.infotainment.vehicle.CDS'], d = feeds['de.bmw.infotainment.drivingexcitement.FES']; if (c) c.statusEngineSpeed2({ actualValueRPMEngineCrankshaft: 8000 }); if (d) d.statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: 'SPORT_DYNAMIC' }); const f = timer; timer = null; f(); await Promise.resolve(); } }, cover: () => Object.keys(layers).some((k) => layers[k].z === 13 && layers[k].visible), shown: () => Object.keys(layers).map((k) => layers[k]).filter((l) => l.z === 14 && l.visible && (l.w === PM.OPEN.w || l.w === PM.LINE.w)) };
+    return { w, config, sent, feeds, hud, event: (m) => helper.onEvent(m), run: async (ms) => { for (const end = time + ms; time < end;) { time += 66; const c = feeds['de.bmw.infotainment.vehicle.CDS'], d = feeds['de.bmw.infotainment.drivingexcitement.FES']; if (c) c.statusEngineSpeed2({ actualValueRPMEngineCrankshaft: 8000 }); if (d) d.statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: 'SPORT_DYNAMIC' }); const f = timer; timer = null; f(); await Promise.resolve(); } }, cover: () => Object.keys(layers).some((k) => layers[k].z === 13 && layers[k].visible), shown: () => Object.keys(layers).map((k) => layers[k]).filter((l) => l.z === 14 && l.visible && ([PM.OPEN.w, PM.LINE.w, PM.CALL.w].indexOf(l.w) >= 0)) };
 }
 (async () => {
     {
@@ -86,6 +94,9 @@ function loop() {
         L.hud.length = 0; L.event({ t: 'roller', press: true }); await L.run(300); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.OPEN.h]); assert(L.hud.some((r) => r && r.w === D.HUD_VIEW.w && r.h === D.HUD_VIEW.h), 'the layout under it left out');
         L.event({ t: 'roller', steps: 2 }); await L.run(100); L.event({ t: 'roller', press: true }); await L.run(200); assert.strictEqual(L.shown().length, 0); assert.strictEqual(held().pop(), 0, 'and given back'); const n = held().length; await L.run(1000); assert.strictEqual(held().length, n);
         L.event({ t: 'msg', app: 'sms', who: 'a', text: 'b' }); await L.run(200); assert(L.cover()); L.event({ t: 'roller', press: true }); L.event({ t: 'roller', press: true }); await L.run(200); assert(!L.cover(), 'the black gone with the message');
+        // a call that rings comes before the open message, which waits and comes back
+        L.event({ t: 'msg', app: 'sms', who: 'a', text: '가 '.repeat(200) }); L.event({ t: 'roller', press: true }); await L.run(200); L.event({ t: 'call', call: 'ring', app: 'kakao', who: '김영희' }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.CALL.h]); L.event({ t: 'roller', press: true }); assert.strictEqual(held().pop(), 0, 'the roller is the car\'s while it rings');
+        L.event({ t: 'call', call: 'end', app: 'kakao' }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [PM.OPEN.h]); L.event({ t: 'roller', press: true }); await L.run(200); assert.strictEqual(L.shown().length, 0);
         L.config.msgTestAt = 5; await L.run(2200); assert.strictEqual(L.shown().length, 1, 'the test message'); L.config.hudMsg = 'off'; await L.run(2200); assert.strictEqual(L.shown().length, 0);
         L.event({ t: 'msg', app: 'sms', who: 'a', text: 'b' }); await L.run(200); assert.strictEqual(L.shown().length, 0); L.w.stop();
     }
@@ -104,6 +115,7 @@ function loop() {
     assert.strictEqual((await ask('GET', '/msg/app.apk')).body.slice(0, 2).toString(), 'PK');
     const one = seal(key, { id: '1', app: 'kakao', who: '홍길동', room: '', text: '안녕\u0007' }); assert.strictEqual((await ask('POST', '/msg/send', one)).code, 200); await ask('POST', '/msg/send', one);
     assert.deepStrictEqual(got, [{ t: 'msg', id: '1', app: 'kakao', who: '홍길동', room: '', text: '안녕' }], 'once');
+    { const n = m.status().count; for (const call of ['ring', 'end']) assert.strictEqual((await ask('POST', '/msg/send', seal(key, { id: call, call, app: 'tel', who: '010-1234-5678', video: false }))).code, 200); assert.deepStrictEqual(got.splice(1), [{ t: 'call', id: 'ring', call: 'ring', app: 'tel', who: '010-1234-5678', video: false }, { t: 'call', id: 'end', call: 'end', app: 'tel', who: '010-1234-5678', video: false }]); assert.strictEqual(m.status().count, n, 'not counted as a message'); }
     if (process.env.SEAL) { const s = require('child_process').execFileSync('java', ['-cp', process.env.SEAL, 'kr.hudredline.message.Try', m.status().key, '{"id":"j","app":"sms","who":"자바","text":"봉투"}'], { stdio: ['ignore', 'pipe', 'ignore'], env: Object.assign({}, process.env, { LC_ALL: 'C.UTF-8' }) }).toString(); assert.strictEqual((await ask('POST', '/msg/send', s)).code, 200); assert.strictEqual(got.pop().text, '봉투'); console.log('the phone app\'s own seal opened'); }
     const bad = await ask('POST', '/msg/send', seal(crypto.randomBytes(32), { id: '2', who: 'x', text: 'y' })); assert.deepStrictEqual([bad.code, JSON.parse(bad.body).error, got.length], [403, 'key', 1]);
     assert.strictEqual((await ask('POST', '/msg/send', 'x'.repeat(20000))).code, 413);

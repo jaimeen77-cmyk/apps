@@ -5,8 +5,8 @@
 // phone through the helper (native/redline-lead/messages.js) and are kept in memory only while they wait to be read.
 const D = require('./display-config');
 const LINE_MS = 8000, TURN_MS = 6000, MAX = 9, SIZE = 42, STEP = 52, ROWS = 3, PAD = 24, BAR_STEPS = 40;
-const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1];   // drawn at these sizes; shown where and as large as set (D.msgRect)
-const COL = { kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
+const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1], CALL = D.MSG_PARTS[2], CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
+const COL = { tel: [60, 214, 110, 255], kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
 /** What the fonts can draw: emoji and other symbols outside them taken out; what was only those said in words. */
 function plain(s) {
     const { tr } = require('./strings'), raw = String(s || '');
@@ -53,8 +53,21 @@ class MessageBox {
             left: Math.ceil(Math.max(0, Math.min(1, (this.until - now) / this.span)) * BAR_STEPS) / BAR_STEPS };
     }
 }
+/** (the user, from a mock-up: "B", a band at the bottom) who calls, while it rings: the phone says it again every 4 s and once when
+ *  it is answered or over. Not heard for 12 s (the end lost), or after 90 s, it goes too. */
+class CallState {
+    constructor() { this.now = null; this.last = 0; this.since = 0; }
+    set(m, at) {
+        if (m.call !== 'ring') { this.now = null; return; }
+        const c = { kind: 'call', app: m.app === 'kakao' ? 'kakao' : 'tel', who: plain(m.who).replace(/\n/g, ' '), video: m.video === true };
+        if (!this.now || at - this.last >= CALL_KEEP_MS || JSON.stringify(c) !== JSON.stringify(this.now)) this.since = at;
+        this.now = c; this.last = at;
+    }
+    clear() { this.now = null; }
+    view(at) { if (this.now && at - this.last >= CALL_KEEP_MS) this.now = null; return this.now && at - this.since < CALL_MOST_MS ? this.now : null; }
+}
 const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao', who: tr('Test'), room: '', text: tr('This is a test message. Turn the roller on the right of the steering wheel and the text moves up and down. Press it once more to close. Is every line easy to read on the HUD?') }; };
-const baseOf = (v) => (v.kind === 'open' ? OPEN : LINE), rectOf = (v, cfg) => D.msgRect(cfg || {}, baseOf(v).key);
+const baseOf = (v) => (v.kind === 'open' ? OPEN : v.kind === 'call' ? CALL : LINE), rectOf = (v, cfg) => D.msgRect(cfg || {}, baseOf(v).key);
 /** (the user: all under the message covered, to read it well) What is black behind it: opened, the whole HUD the driver sees,
  *  also with the text made smaller; the line, its height over the HUD's whole width, down to the edge when it is close to it. */
 function coverOf(v, cfg) {
@@ -63,14 +76,24 @@ function coverOf(v, cfg) {
     return { x: VIEW.x, y, w: VIEW.w, h: (end - b < 20 ? end : b) - y };
 }
 /** Shown while its place is set. */
-const preview = (kind) => { const b = new MessageBox(); b.add(SAMPLE(), 0); if (kind === 'open') b.next(0); return b.view(0); };
+const preview = (kind) => { if (kind === 'call') return { kind, app: 'tel', who: require('./strings').tr('Test'), video: false }; const b = new MessageBox(); b.add(SAMPLE(), 0); if (kind === 'open') b.next(0); return b.view(0); };
 
 function bubble(cv, x, y, s, c) {
     cv.roundRect(x, y, s * 1.15, s * 0.8, s * 0.36, c); cv.convex([[x + s * 0.28, y + s * 0.7], [x + s * 0.62, y + s * 0.7], [x + s * 0.28, y + s * 1.02]], c);
     [0.3, 0.575, 0.85].forEach((d) => cv.circle(x + s * d, y + s * 0.4, s * 0.075, [0, 0, 0, 255]));
 }
+function handset(cv, cx, cy, r, c) {
+    const s = r / 30, K = [0, 0, 0, 255], p = []; cv.circle(cx, cy, r, c);
+    for (let i = 0; i <= 14; i++) { const t = (95 + i * 5.7) * Math.PI / 180; p.push([cx + (9 + Math.cos(t) * 23) * s, cy + (Math.sin(t) * 23 - 9) * s]); }
+    for (let i = 1; i < p.length; i++) cv.line(p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], 7 * s, K);
+    [[p[0], 0.55, -0.75], [p[14], 0.75, -0.55]].forEach(([q, x, y]) => cv.line(q[0] - x * 2 * s, q[1] - y * 2 * s, q[0] + x * 6 * s, q[1] + y * 6 * s, 11 * s, K));
+}
 function draw(v) {
     require('./crisp-text'); const { Canvas } = require('./kit/canvas'), { fit } = require('./music-draw'), { tr } = require('./strings'), g = baseOf(v), cv = new Canvas(g.w, g.h), c = COL[v.app], app = tr(v.app === 'kakao' ? 'KakaoTalk' : 'Text'); cv.clear([0, 0, 0, 0]);
+    if (v.kind === 'call') {
+        const what = tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), a = cv.textWidth(what, 24, BOLD), t = fit(cv, v.who || tr('Unknown caller'), 40, g.w - 72 - a, BOLD), x = (g.w - 72 - a - cv.textWidth(t, 40, BOLD)) / 2;
+        handset(cv, x + 21, 28, 20, c); cv.text(what, x + 56, 37, 24, c, BOLD); cv.text(t, x + 72 + a, 42, 40, WHITE, BOLD); return cv;
+    }
     if (v.kind === 'line') {
         const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 22, BOLD) + 12 : 0, t = fit(cv, app + ' · ' + v.who, 28, g.w - 98 - mw, BOLD), tw = cv.textWidth(t, 28, BOLD), all = 44 + tw + mw + 16 + 18, x = (g.w - all) / 2;
         bubble(cv, x, 8, 28, c); cv.text(t, x + 44, 32, 28, WHITE, BOLD); if (more) cv.text(more, x + 44 + tw + 12, 31, 22, c, BOLD);
@@ -104,4 +127,4 @@ class MessageOverlay {
     }
     close() { [this.layer, this.back].forEach((o) => { if (o) this.client.drop(o.ref); }); this.layer = this.back = null; }   // its picture not kept between messages
 }
-module.exports = { MessageBox, MessageOverlay, SAMPLE, rectOf, coverOf, preview, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };
+module.exports = { MessageBox, CallState, CALL, CALL_KEEP_MS, MessageOverlay, SAMPLE, rectOf, coverOf, preview, rowsOf, plain, draw, OPEN, LINE, LINE_MS, TURN_MS, ROWS };

@@ -14,7 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** KakaoTalk's and the text message app's notifications, read as the phone shows them, to the car. All others are left alone. */
+/** KakaoTalk's and the text message app's notifications, read as the phone shows them, to the car; calls: Calls. All others
+ *  are left alone. */
 public final class Listener extends NotificationListenerService {
     private static final String KAKAO = "com.kakao.talk";
     private static final List<String> SMS = Arrays.asList("com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms");
@@ -23,13 +24,19 @@ public final class Listener extends NotificationListenerService {
         @Override protected boolean removeEldestEntry(Map.Entry<String, String> e) { return size() > 100; }
     };
 
+    private Calls calls;
+
+    @Override public void onCreate() { super.onCreate(); calls = new Calls(this); }
+    @Override public void onListenerDisconnected() { calls.end(); }
+    @Override public void onNotificationRemoved(StatusBarNotification s) { calls.removed(s.getKey()); }
     @Override public void onNotificationPosted(StatusBarNotification s) {
         String pkg = s.getPackageName(), app = KAKAO.equals(pkg) ? "kakao" : SMS.contains(pkg) || pkg.equals(Telephony.Sms.getDefaultSmsPackage(this)) ? "sms" : null;
+        Notification n = s.getNotification();
+        if (n == null || calls.posted(s.getKey(), pkg, KAKAO.equals(pkg), n)) return;
         if (app == null || !Car.paired(this)) return;
         SharedPreferences p = Car.prefs(this);
         if (!p.getBoolean(app, true)) return;
-        Notification n = s.getNotification();
-        if (n == null || (n.flags & (Notification.FLAG_GROUP_SUMMARY | Notification.FLAG_ONGOING_EVENT)) != 0 || Notification.CATEGORY_CALL.equals(n.category)) return;
+        if ( (n.flags & (Notification.FLAG_GROUP_SUMMARY | Notification.FLAG_ONGOING_EVENT)) != 0) return;
         Bundle x = n.extras;
         String who = str(x, Notification.EXTRA_TITLE), text = str(x, Notification.EXTRA_BIG_TEXT), room = str(x, Notification.EXTRA_CONVERSATION_TITLE);
         if (text.isEmpty()) text = str(x, Notification.EXTRA_TEXT);

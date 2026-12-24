@@ -43,12 +43,22 @@ final class Car {
     }
 
     static void send(Context context, String app, String who, String room, String text, Done done) {
+        put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)), done);
+    }
+
+    /** A call that rings (on), or is answered or over. */
+    static void call(Context context, String app, String who, boolean video, boolean on, Done done) {
+        put(context, () -> new JSONObject().put("call", on ? "ring" : "end").put("app", app).put("who", cut(who, 60)).put("video", video), done);
+    }
+
+    private interface Json { JSONObject make() throws Exception; }
+
+    private static void put(Context context, Json what, Done done) {
         Context c = context.getApplicationContext();
-        String id = UUID.randomUUID().toString();
         QUEUE.execute(() -> {
             int code = UNREACHABLE;
             try {
-                code = now(c, new JSONObject().put("id", id).put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)).toString());
+                code = now(c, what.make().put("id", UUID.randomUUID().toString()).toString());
             } catch (Exception e) { /* said as unreachable */ }
             if (done != null) done.result(code);
         });

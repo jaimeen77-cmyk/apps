@@ -4,6 +4,7 @@
 //   GET  /msg          the pairing page: the phone app to download and a link that gives it this car's address and key
 //   GET  /msg/app.apk  the phone app (native/hud-message)
 //   POST /msg/send     one notification from it: base64(iv 12 | AES-256-GCM | tag 16) of {id, app, who, room, text}
+//                      or a ringing call's {id, call, app, who, video}
 // The key is made here once and kept in the app's data folder, readable by root only. The phone gets it from the QR code's
 // part after '#', which a browser never sends over the network. A message is handed on to the app and not kept or logged.
 // Roller: SteeringWheelPushButton's right roller (steps and press), subscribed as root, read only.
@@ -35,13 +36,15 @@ function open(key, body) {
         const b = Buffer.from(String(body), 'base64'); if (b.length < 29) return null;
         const d = crypto.createDecipheriv('aes-256-gcm', key, b.slice(0, 12)); d.setAuthTag(b.slice(b.length - 16));
         const v = JSON.parse(Buffer.concat([d.update(b.slice(12, b.length - 16)), d.final()]).toString('utf8'));
+        // a call: {id, call: 'ring' (again every 4 s) | 'end', app: 'tel' | 'kakao', who, video}
+        if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; return c.id ? c : null; }
         const m = { id: str(v.id, 64), app: v.app === 'kakao' ? 'kakao' : 'sms', who: str(v.who, 60), room: str(v.room, 60), text: str(v.text, 1000) };
         return m.id && (m.who || m.text) ? m : null;
     } catch (e) { return null; }
 }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자를 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기</a>' +
+    '<h2>HUD Redline · 메시지 알림</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람을 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기</a>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -64,7 +67,7 @@ class Messages {
     /** A decrypted message handed on once. */
     take(body) {
         const m = this.key && open(this.key, body); if (!m) { this.bad++; return { error: 'key' }; }
-        if (this.ids.indexOf(m.id) < 0) { this.ids.push(m.id); if (this.ids.length > KEEP_IDS) this.ids.shift(); this.count++; this.at = Date.now(); this.send(Object.assign({ t: 'msg' }, m)); }
+        if (this.ids.indexOf(m.id) < 0) { this.ids.push(m.id); if (this.ids.length > KEEP_IDS) this.ids.shift(); if (!m.call) this.count++; this.at = Date.now(); this.send(Object.assign({ t: m.call ? 'call' : 'msg' }, m)); }
         return { ok: true };
     }
     serve(q, r, u) {
