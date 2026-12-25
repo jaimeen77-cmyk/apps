@@ -81,6 +81,8 @@ sed -i 's/"version": "1.4.52"/"version": "1.4.53"/' apps/cluster_redline/app.jso
 ```sh
 tools/dev-test.sh /tmp/redline-dev          # 전부(현재 126개 + store.test.js, 약 3~4분)
 tools/dev-test.sh /tmp/redline-dev gong      # 일부만
+JOBS=4 tools/dev-test.sh /tmp/redline-dev    # 네 개씩 동시에(약 1분 반). 실패한 것은 혼자 한 번 더 돌립니다
+tools/verify-app.sh <바꾸기 전 커밋>          # 바꾸기 전과 비교: 테스트, 화면 약 160장, 프레임 비용, 버전 (verifier 에이전트가 씀)
 ```
 
 이 스크립트가 하는 일:

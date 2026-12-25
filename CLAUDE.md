@@ -15,4 +15,5 @@
 - 앱이 바뀌면 앱 버전을 올리고 CHANGELOG를 씁니다. 도우미가 바뀌면 도우미 버전과 앱의 `requires`를 같이 올립니다(`tests/store.test.js`가 확인합니다).
 - app.json의 `signals`에 인터페이스를 추가한 뒤에는 `python3 tools/store-template-signals.py cluster_redline`을 실행합니다. 이 환경에는 SDK가 없습니다.
 - 커밋하거나 푸시하기 전에 `tools/dev-test.sh`로 테스트를 돌립니다.
+- **배포 전에 검증할지 먼저 묻습니다.** 하겠다고 하면 `verifier` 에이전트(`.claude/agents/verifier.md`)에 사용자의 요청 문장과 바꾸기 전 커밋을 주고, 결과를 알린 뒤 배포합니다. `verifier`가 에이전트 목록에 없으면(저장소가 여러 개인 세션) 일반 에이전트에게 이 파일을 읽고 그대로 따르라고 맡깁니다. 불합격이면 고칠 것을 먼저 알립니다. 안 한다고 하면 검증 없이 진행합니다. 묻지 않고 자동으로 돌리지 않습니다. 위의 `tools/dev-test.sh` 테스트는 이것과 별개로 늘 돌립니다.
 - PDC 레이더 계획은 `docs/PDC-RADAR-PLAN.md`에 있습니다.
