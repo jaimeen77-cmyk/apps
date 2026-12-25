@@ -4,7 +4,7 @@
 #   tools/verify-app.sh [base ref] [work dir]
 # base ref: what the change is compared with (default: where this branch left origin/main). work dir: default
 # /tmp/verify-app, emptied first when an earlier run made it. The change is the working tree as it is, uncommitted files too.
-# Exit code 1: a test failed, something was not checked, a new error, or an empty picture; the rest is to be read.
+# Exit code 1: a test failed, something was not checked, a new error, an empty picture or far less drawn; the rest is to be read.
 # Needs ../appsKOR_fork, as tools/dev-test.sh does. About 3 minutes on 4 cores. Result: <work dir>/report/
 #   report.json, tests.txt, screens/*.png and hud/*.png (before | after | what changed in red), after/ (every picture)
 set -u

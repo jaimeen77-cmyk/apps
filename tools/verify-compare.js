@@ -36,7 +36,8 @@ else for (const name of Object.keys(B[0])) { const best = (R, k) => Math.min(...
     if (!A[0][name]) continue;
     for (const k of ['cpuMs', 'sentKBs', 'uploads', 'layers', 'layerMB', 'heapGrowthKB']) { const a = best(A, k), b = best(B, k); row[k] = [a, b];
         if (k === 'cpuMs' ? b > a * 1.15 && b - a > 0.05 : k === 'heapGrowthKB' ? b > a + 500 : b > a * 1.05 + (k === 'layerMB' ? 0.05 : 0)) worse.push(k); }
-    row.worse = worse; }
+    // far less drawn than before is no gain until someone has said why: a display that went off costs nothing
+    row.worse = worse; for (const k of ['uploads', 'layers']) if (row[k][1] < row[k][0] * 0.6) out.problems.new.push('far less drawn | cost ' + name + ' | ' + k + ' ' + row[k].join(' -> ')); }
 
 { const e = (v) => new Set([].concat(...[1, 2, 3].map((i) => (json(path.join(W, v + '-out', 'run' + i, 'perf.json')) || { errors: [] }).errors))), a = e('base'); e('new').forEach((x) => { const k = a.has(x) ? 'before' : 'new'; if (!out.errors[k].includes(x)) out.errors[k].push(x); }); }
 
@@ -59,4 +60,4 @@ const P = out.pictures, line = (k) => k + ': ' + P[k].same + ' the same, ' + P[k
 console.log(['tests: ' + out.tests, line('screens'), line('hud'), 'new problems: ' + (out.problems.new.join('; ') || 'none') + ' (' + out.problems.before.length + ' there before)', 'new errors: ' + (out.errors.new.join('; ') || 'none') + ' (' + out.errors.before.length + ' there before)']
     .concat(Object.keys(out.cost).map((n) => 'cost ' + n + ': ' + Object.keys(out.cost[n]).filter((k) => k !== 'worse').map((k) => k + ' ' + out.cost[n][k].join(' -> ')).join(', ') + (out.cost[n].worse && out.cost[n].worse.length ? '  WORSE: ' + out.cost[n].worse.join(', ') : '')))
     .concat(lines.filter((l) => !l.ok).map((l) => 'version, to look at: ' + l.what + ': ' + l.value)).concat(out.incomplete.map((x) => 'NOT CHECKED ' + x)).concat('report: ' + report).join('\n'));
-process.exit(out.tests === 'passed' && !out.incomplete.length && !out.errors.new.length && !out.problems.new.some((p) => /^(nothing drawn|no turn guidance)/.test(p)) ? 0 : 1);
+process.exit(out.tests === 'passed' && !out.incomplete.length && !out.errors.new.length && !out.problems.new.some((p) => /^(nothing drawn|no turn guidance|far less drawn)/.test(p)) ? 0 : 1);

@@ -85,30 +85,35 @@ function start(more, preview) {
     const box = { module: { exports: {} }, console, Buffer, Date, Math, setImmediate, clearTimeout() {}, clearInterval() {}, setInterval: () => 0, setTimeout: (fn, ms) => { if (ms > 0 || !timer) timer = timer || fn; return 1; }, __dirname: js,
         process: { hrtime: () => [Math.floor(time / 1000), time % 1000 * 1e6], once() {}, on() {}, removeListener() {}, memoryUsage: () => ({ rss: 0, heapUsed: 0, heapTotal: 0, external: 0 }), cpuUsage: () => ({ user: 0, system: 0 }), uptime: () => time / 1000, env: {}, version: process.version, versions: process.versions, pid: 1 },
         require: (n) => n === './cluster_render_client' ? { ClusterRender: Client } : n === 'fs' ? quiet : n === 'net' ? noNet : n[0] === '.' ? require(path.join(js, n)) : require(n) };
-    box.exports = box.module.exports; require('vm').runInNewContext(fs.readFileSync(file, 'utf8'), box, { filename: file });
+    box.exports = box.module.exports; const src = fs.readFileSync(file, 'utf8'), HOOK = 'const reportError = (name, e) => {', heard = src.replace(HOOK, HOOK + " __note(name + ': ' + e);");
+    if (heard === src) throw new Error('worker.js has no "' + HOOK + '": its errors cannot be heard, change tools/verify-render.js with it');
+    box.__note = note; require('vm').runInNewContext(heard, box, { filename: file });
     const w = box.module.exports.start({ dataDir: null, spec, app: new EventEmitter(), settings: st, log: { info() {}, warn(m) { note(m); }, error(m) { note(m); } },
         signals: { hasNative: () => true, loadConfig: () => ({ fields: FIELDS, events: {} }), watch: (i, n, h) => { Object.assign(feeds, h); return Promise.resolve({ available: true, shutdown() {}, get: () => Promise.reject(new Error('absent')) }); }, proxy() { throw new Error('absent'); }, call: () => Promise.reject(new Error('absent')) } });
     return { w, st, async frame(car) {
         time += 50; if (preview) st.v.layoutPreview = preview.replace('@', '@' + (START + time));
         const v = sent(car || { rpm: 3500, mode: 4 }); Object.keys(v).forEach((k) => { if (feeds[k]) try { feeds[k](v[k]); } catch (e) { note(k + ': ' + e.message); } });
         const fn = timer; timer = null; if (fn) fn(); for (let i = 0; i < 4; i++) await Promise.resolve();
-    }, stop() { noteStatus(w); try { w.stop(); } catch (e) {} } };
+    }, stop() { try { w.stop(); } catch (e) {} } };
 }
-// Every error the worker logs or keeps in its status, once each (numbers left out, so two versions compare). Those of this
+// Every error the worker logs or reports (its reportError, heard as it is called: its status is not made anew in a frame
+// that fails), once each (numbers left out, so two versions compare). Those of this
 // place (no car, no signals) are in both versions: only a new one says something.
 const said = new Set(); function note(m) { m = String(m && m.message || m).replace(/\d+(\.\d+)?/g, '#').slice(0, 200); if (!said.has(m)) { said.add(m); result.errors.push('worker: ' + m); } }
-function noteStatus(w) { let s = null; try { s = w.status(); } catch (e) { note('status(): ' + e.message); } const l = s && s.errors; (Array.isArray(l) ? l : l && typeof l === 'object' ? Object.keys(l).map((k) => ({ k, v: l[k] })) : l ? [l] : []).forEach((e) => { if (e && typeof e === 'object') { e = Object.assign({}, e); delete e.at; delete e.count; } note(typeof e === 'string' ? e : JSON.stringify(e)); }); }
 async function scene(name, more, preview, car, display) {
-    const s = start(more, preview); for (let i = 0; i < 80; i++) { await s.frame(car); if (i % 20 === 19) noteStatus(s.w); }
+    const s = start(more, preview); for (let i = 0; i < 80; i++) await s.frame(car);
     const map = display === 'cluster', cv = map ? together('map', 1088, 480) : together('hud', 800, 480);
     if (name) { fs.writeFileSync(path.join(out, 'hud', name + '.png'), cv.png(1)); result.hud[name] = sha(Buffer.from(cv.d)); let lit = 0; for (let i = 0; i < cv.d.length; i += 4) if (cv.d[i] + cv.d[i + 1] + cv.d[i + 2] > 60) lit++; if (lit < 50) result.problems.push('nothing drawn | ' + name); }
     const layers = list(map ? 'map' : 'hud'); s.stop(); return { cv, layers };
 }
+const FEATURES_ON = { hudHeadway: 'detail', hudWeather: 'always', hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudMusic: 'on', hudLaneLines: 'on', hudLaneSides: 'on', hudCarAlerts: 'all', hudPdc: 'on', hudWarm: 'on', hudTrafficLight: 'on', hudDoorAlert: 'on', hudLaunch: 'on', hudTpms: 'on', hudIce: 'on', hudRest: 'on', hudBattery: 'on', hudMsg: 'on' };
 async function faces() {
     const RL = need('redline-hud'), SCREEN = '@~on';
     for (const d of ['hud', 'cluster']) for (const style of ['own'].concat(RL.stylesFor(d))) await scene(d + '-' + style, { [d + 'Design']: style === 'own' ? 'own' : 'rl-' + style }, d + ':Screen' + SCREEN, { rpm: 3500, mode: 4 }, d);
     // without the settings' preview: as while driving, in Comfort, in Sport and over the shift point
     for (const [n, car] of [['comfort', { rpm: 2200, mode: 4 }], ['sport', { rpm: 4500, mode: 1 }], ['sport-shift', { rpm: 6600, mode: 1 }]]) for (const d of ['hud', 'cluster']) await scene('drive-' + n + '-' + d, { [d + 'Design']: 'rl-standard' }, '', car, d);
+    // the features switched on in the settings, no preview and nothing received: nothing of them may stop the rest
+    await scene('drive-features-on', Object.assign({ hudDesign: 'rl-standard' }, FEATURES_ON), '', { rpm: 3500, mode: 4 });
     // each feature alone at its first place, and what it covers of the turn guidance
     const cfg = { hudDesign: 'rl-standard' }, page = new SettingsPage(store(cfg), () => {}, 'verify'); page.selectTab(0);
     const keys = (page.arrangeChips ? page.arrangeChips(page.config()).feat.map((c) => c.p.key) : []), hidden = {}; D.NAV_PARTS.forEach((p) => { hidden[p.prefix + 'Hidden'] = true; });
@@ -127,9 +132,8 @@ async function faces() {
 // ---- 3. what a frame costs -----------------------------------------------------------------------------------------------
 // sentKB (picture data given to the renderer), repaints and layerMB are counts: the same every run. cpuMs is this PC's.
 async function perf() {
-    const on = { hudHeadway: 'detail', hudWeather: 'always', hudTurnSignals: 'on', hudMusic: 'on', hudLaneLines: 'on', hudLaneSides: 'on', hudCarAlerts: 'all', hudPdc: 'on', hudWarm: 'on' };
     const cases = { standing: [{}, '', () => ({ rpm: 700, mode: 4 })], driving: [{ hudDesign: 'rl-standard', clusterDesign: 'rl-standard' }, '', (i) => ({ rpm: 2000 + i % 300 * 10, mode: 4 })],
-        'driving-own': [{}, '', (i) => ({ rpm: 2000 + i % 300 * 10, mode: 1 })], 'features-on': [Object.assign({ hudDesign: 'rl-standard' }, on), 'hud:Screen@~on', (i) => ({ rpm: 2000 + i % 300 * 10, mode: 4 })] };
+        'driving-own': [{}, '', (i) => ({ rpm: 2000 + i % 300 * 10, mode: 1 })], 'features-on': [Object.assign({ hudDesign: 'rl-standard' }, FEATURES_ON), 'hud:Screen@~on', (i) => ({ rpm: 2000 + i % 300 * 10, mode: 4 })] };
     const N = 600, ROUNDS = 5; result.perf = {};
     for (const name of Object.keys(cases)) {
         const [more, preview, car] = cases[name], cpu = []; let row = null;
