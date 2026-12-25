@@ -90,6 +90,18 @@ const def=(k)=>{if(/RlLayouts$/.test(k))return '{}';const s=spec.settings.find(x
    if(change){p.setValues(p.designSwitch('rl-dial',d));p.bcLayout();r.st.set(d+'RlGearOffsetX',30);}
    const text=JSON.stringify(v);r.drivers.save();r.f.stop();r.drivers.stop();BC.setNow({cluster:false,hud:false});Object.keys(v).forEach(k=>delete v[k]);Object.assign(v,JSON.parse(text));
    r=await start(v,files);if(id)r.driver(id);only();off();assert.strictEqual(look(),was,'stopped during a setup: '+what);assert(!v.bcEditBefore);if(id)assert.strictEqual(r.profile(id)[d+'Design'],'rl-arc',what);r.stop();}}
+ // (1.6.96) All settings: default pressed in BC mode: the common screen too, and it stays so; each driver's own
+ for(const id of [null,'A']){const moved={hudDesign:'rl-arc',clusterDesign:'rl-dial',hudRlGearOffsetX:15,clusterOffsetX:20},r=await start(fresh(Object.assign({driverProfiles:id?'on':'off'},moved)),{}),v=r.v;
+  if(id){r.driver('B');r.driver('A');}both();r.page.resetAll(1000);r.page.resetAll(2000);
+  const plain=(what)=>Object.keys(moved).concat('hudRlLayouts','clusterRlLayouts','hudAuxConfig','clusterAuxConfig').forEach(k=>assert.strictEqual(at(v,k),def(k),'reset in BC mode, '+what+': '+k));
+  plain('at once');off();plain('BC mode ended');assert(!v.bcPages&&!v.bcHudPages,'the BC pages too');both();off();plain('later');
+  if(id){r.driver('B');Object.keys(moved).forEach(k=>assert.strictEqual(at(v,k),moved[k],'B keeps theirs: '+k));r.driver('A');plain('A again');}r.stop();}
+ // (1.6.96) the list of BC pages: a long summary whole words only, own position always said, clear of the buttons
+ for(const d of ['hud','cluster'])for(const hmi of ['ID7','ID8']){const v=fresh({bcHmi:hmi}),all={[hmi]:{}},ids=['batteryCharge','gearbox','coolant','batteryVoltage'],L=D.LABELS;
+  BC.PAGES[hmi].forEach(([k],i)=>{all[hmi][k]={kind:'redline',design:['rl-ramp','rl-gg','rl-tyres','own'][i%4],alert:'circle',aux:JSON.stringify({mode:'values',items:ids}),layout:{a:1}};});v[BC.PAGES_KEY[d]]=JSON.stringify(all);
+  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set(){}},()=>{},'t');page.selectTab(d==='hud'?1:2);page.open='bc';const cv=new Canvas(1600,520),got=[],text=cv.text;cv.text=function(s,x,y,size,c,o){if(x===330)got.push([s,size]);return text.apply(this,arguments);};page.draw(cv,'',{});
+  const left=Math.min.apply(null,cv.targets.filter(x=>/^bc-.*-edit$/.test(x.id)).map(x=>x.x)),tr=require(path.join(js,'strings')).tr,words=ids.map(k=>tr(L[k]));assert.strictEqual(got.length,BC.PAGES[hmi].length);
+  got.forEach(([s,size])=>{assert(size>=14&&330+cv.textWidth(s,size,{literal:true})<left,d+' '+hmi+': '+s);const p=s.slice(s.indexOf(' / ')+3).split(' · ');assert.strictEqual(p.pop(),tr('own position'),s);p.forEach((w,i)=>assert(w===words[i]||w==='+'+(4-i),s));});}
  // stopped in Sport with BC mode, started in Comfort without: the common screen, not the page
  {const v=fresh({allClusterOutput:'redline',sportClusterOutput:'bc',allHudOutput:'redline',sportHudOutput:'bc',hudDesign:'rl-arc',clusterDesign:'rl-dial'}),r=await start(v,{});both();r.f.stop();
   const code="const BC=require("+JSON.stringify(path.join(js,'bc-follow'))+"),v="+JSON.stringify(v)+",st={get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}};new BC.BcFollow({settings:st,signals:{loadConfig:()=>null},apply(){}});BC.setNow({cluster:false,hud:false});console.log(v.hudDesign+' '+v.clusterDesign);";

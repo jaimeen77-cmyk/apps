@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.96 (All settings: default in BC mode, the list of BC pages)
+
+- Two older faults found while 1.6.94 was checked; the user: "fix them".
+- Favorites, All settings: default, pressed while a display is in BC mode: the common screen kept aside was not reset and came back as BC mode ended. It is reset too now, and so are the places each layout keeps for itself, in BC mode or not.
+- BC mode screens: a page's summary was cut in the middle of a word and lost "own position". It uses the whole room up to the buttons now, a little smaller when long; if it still does not fit, the last readouts are said as +1, +2.
+- Tests: `bc-mix`.
+
 ## HUD Redline 1.6.95 (two finished value checks off the QR log screen)
 
 - The user: take the log buttons no longer needed off QR log collection; chose **Phone message check** (1.6.66) and **Navigation log (cameras)** (1.6.61). Both answered what they were for: the car gives its cameras only while its own navigation guides, and no text of a message without an app on the phone.

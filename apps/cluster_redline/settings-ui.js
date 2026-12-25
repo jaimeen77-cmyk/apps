@@ -843,14 +843,19 @@ class SettingsPage{
  // stock BC pages in the order a press goes through them, each with what the Redline cluster shows there (Set screen:
  // its auxiliary values, then its design), Waze / the stock map, no change, or left out; the page in step marked, and
  // "This page now" to put it back in step.
- bcSummary(s){
+ // less: that many readouts left out at the end, said as +n
+ bcSummary(s,less){
   if(s.kind==='yield')return tr('Waze map');if(s.kind==='keep')return tr('No change');if(s.kind==='skip')return tr('Left out');
   let a=null;try{a=JSON.parse(s.aux||'null');}catch(e){}
   const design=s.design&&/^rl-/.test(s.design)?tr(RL.NAMES[s.design.slice(3)]||s.design):s.design==='own'?tr(s.alert==='circle'?JAM['jam-circle']:JAM['jam-bar']):'';
   if(a&&a.mode==='off')return design+' / '+tr('No auxiliary information');
-  const items=a&&Array.isArray(a.items)?a.items.map(id=>tr(D.LABELS[id]||id)).join(' · '):'';
+  const ids=a&&Array.isArray(a.items)?a.items:[],items=ids.slice(0,ids.length-(less||0)).map(id=>tr(D.LABELS[id]||id)).concat(less?['+'+less]:[]).join(' · ');
   return [design,items].filter(Boolean).join(' / ')+(s.layout&&Object.keys(s.layout).length?' · '+tr('own position'):'')||tr('Redline cluster');
  }
+ // (1.6.96) the summary of a page as wide as its row has room for: smaller first, then without the last readouts, never a
+ // word cut in two or "own position" left out
+ bcSummaryFit(cv,s,room){let less=0,n=0;try{n=JSON.parse(s.aux||'null').items.length;}catch(e){}
+  for(;;less++){const text=this.bcSummary(s,less);for(let size=17;size>=14;size--)if(cv.textWidth(text,size,{literal:true})<=room)return {text,size};if(less>=n)return {text,size:14};}}
  drawBc(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},hmi=cfg.bcHmi==='ID8'?'ID8':'ID7',f=this.bcFollow,d=this.display(),pk=BC.PAGES_KEY[d];
   const pages=BC.pagesOf(cfg[pk],hmi,d),now=f?f.current():null,setKind=(page,kind)=>{const all=BC.parse(this.settings.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},pages[page],{kind});set(pk,JSON.stringify(all));};
@@ -866,13 +871,13 @@ class SettingsPage{
    const y=158+i*rowH,s=pages[key],here=bcOn&&now===key;
    if(here)cv.gradientRect(78,y,1460,rowH-2,[[0,'#30131a'],[1,'#090b0e']]);
    cv.text(tr(label),100,y+rowH*0.68,20,'#f3f5f7',{literal:true});
-   let sum=this.bcSummary(s);while(sum.length>4&&cv.textWidth(sum,17,{literal:true})>440)sum=sum.slice(0,-2);
-   cv.text(sum,330,y+rowH*0.68,17,'#91a1b6',{literal:true});
+   const left=d==='cluster'?866:994,sum=this.bcSummaryFit(cv,s,left-342);
+   cv.text(sum.text,330,y+rowH*0.68,sum.size,'#91a1b6',{literal:true});
    // Set screen: its design, then its auxiliary values, then its Position / size (1.3.48); Waze: the cluster only
    [['Set screen',()=>{this.bcBegin(hmi,key,d,s);this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();},s.kind==='redline',170,'edit']]
     .concat(d==='cluster'?[['Waze map',()=>setKind(key,'yield'),s.kind==='yield',120,'yield']]:[])
     .concat([['No change',()=>setKind(key,'keep'),s.kind==='keep',150,'keep'],['This page now',()=>{if(f)f.here(key);},here,190,'here']])
-    .reduce((x,[l,act,on,w,id])=>{this.button(cv,local,tr(l),x,y+2,w,bh,act,on,'bc-'+key+'-'+id,17);return x+w+8;},d==='cluster'?866:994);
+    .reduce((x,[l,act,on,w,id])=>{this.button(cv,local,tr(l),x,y+2,w,bh,act,on,'bc-'+key+'-'+id,17);return x+w+8;},left);
   });
   const st=f?f.status():null,msg=!st?'':st.state==='not_installed'?tr('not installed (reinstall from the Store)'):st.state==='error'?tr('subscription error'):bcOn?tr('BC presses')+' '+st.presses:'';
   if(msg)cv.text(msg,100,494,20,'#ffad45',{literal:true});
@@ -1930,6 +1935,8 @@ class SettingsPage{
   /* (1.5.59) both editions */Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:'',driveLock:'on',hudAnimation:'off',clusterMenu:'off'});
   // (the user) the saved favourites are never touched, nor the layout slots or the per-driver switch
   Object.keys(target).forEach(k=>{if(/^favorite\d|LayoutSlot\d|^driverProfiles$/.test(k))return;if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
+  // (1.6.96) the places each layout keeps too, and nothing kept aside: reset in BC mode, the old screen came back as it ended
+  ['hudRlLayouts','clusterRlLayouts'].forEach(k=>{if(!BC.isAt(this.settings,k,'{}'))changes[k]='{}';});if(this.settings.get('bcCommon'))changes.bcCommon='';
   if(this.settings.get('layoutPreview'))changes.layoutPreview='';
   if(Object.keys(changes).length)this.setValues(changes);this.lastFavLoad=now;
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
