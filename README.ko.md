@@ -39,7 +39,7 @@
 | HUD 메시지 앱 1.13 (안드로이드폰) | 카톡·문자·전화, 일정, 폰 날씨와 배터리, 전화 거절 메시지, HUD 꾸미기 | 선택. 기본설정 → HUD 표시등 → 전화기 연동의 QR로 폰에 설치 |
 | 컨트롤러 게이트 `mgu-inputgate` 1.3.0 이상 | 롤러를 쓸 때 순정 목록이 같이 열리지 않게 하고, 전화를 받거나 거절할 때 롤러를 앱이 쓰게 함 | 선택. Store에 `jaimeen77-cmyk/appsKOR` 소스를 등록하고 **Controller gate**를 설치한 뒤 차 화면을 재시작 |
 
-→ **[업데이트 소개 (스크린샷)](docs/WHATS-NEW.ko.md)** · **[설명서](docs/CLUSTER-REDLINE.ko.md)**
+→ **[업데이트 소개 (스크린샷)](docs/WHATS-NEW.ko.md)** · **[설명서](docs/CLUSTER-REDLINE.ko.md)** · **[폰에서 꾸민 화면을 BC 모드로 불러오기](docs/PHONE-TO-BC.ko.md)**
 
 ### 아이드라이브 회로 1.0.5 · iDrive 7·8 · 한국어/English
 
