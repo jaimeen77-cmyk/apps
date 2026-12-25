@@ -23,7 +23,9 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 
 ## 1.6.100: AR navigation's four readouts no longer touch
 
-On the AR navigation layout a long 4th readout, such as fuel economy or boost, ran into the 3rd. The one beside a wide readout now makes room, and both get a little smaller where there is not enough of it. Not tried in a car yet.
+On the AR navigation layout a long 4th readout, such as fuel economy or boost, ran into the 3rd. The one beside a wide readout now makes room, and both get a little smaller where there is not enough of it.
+
+**Suggested arrangement** now places every feature that is on without overlaps. Before, it moved only headway, traffic light, weather and vehicle alerts, and left turn signals, blind spot signs, lane lines, destination and music on each other. The more are on, the smaller they get (60 % at least); with the RPM screen a line under the button says when the car's own speed may be covered. A feature switched on for the first time on the arrange screen takes a free place. Places you set stay until you press the button. Not tried in a car yet.
 
 ## 1.6.99: a BC page exactly as made on the phone
 

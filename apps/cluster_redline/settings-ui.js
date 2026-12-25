@@ -140,7 +140,7 @@ const ALERT_SOUNDS=[['soundDoor','Door open while driving (repeats)'],['soundBli
 // Drive-mode display (1.3.84): each display's output and screen per group of drive modes
 const MODES_ITEMS={hudModes:{key:'hudModes',label:'Drive-mode display',type:'action'},clusterModes:{key:'clusterModes',label:'Drive-mode display',type:'action'}};
 const MF=require('./mode-fav');
-const PS=require('./phone-screens'),BF=require('./bc-features');
+const SP=require('./spread'),PS=require('./phone-screens'),BF=require('./bc-features');
 // (1.6.80) the favourite the drive mode now uses on a display, for the "now" lines
 const favNow=(s,d)=>{const n=s&&s.modeFav&&s.modeFav[d];return n?tr('Favorite')+' '+n+' '+tr('in use in this drive mode')+' · ':'';};
 const MODE_LABELS={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},OUT_LABELS={redline:'Redline app',stock:'Stock display',bc:'BC mode',comfort:'As Comfort'};
@@ -2252,8 +2252,8 @@ class SettingsPage{
   rows.forEach(([label,value,id,act],i)=>{const y=top+i*76;this.button(cv,targets,'',84,y,1100,64,act,false,id);cv.text(tr(label),108,y+43,28,'#f3f5f7',{literal:true});cv.text(value,1160,y+42,21,'#b8c5d4',{align:'right',literal:true});});
   // (1.6.79, the user) headway, traffic light, weather and vehicle alerts larger and apart, with one press; every car
   if(hud){const y=top+rows.length*76,undo=!!this.arrangeUndo;this.button(cv,targets,'',84,y,1100,64,()=>this.arrangeParts(),undo,'place-arrange');
-   cv.text(tr(undo?'Undo the arrangement':'Suggested arrangement'),108,y+43,28,'#f3f5f7',{literal:true});cv.text(tr(undo?'Back to the places and sizes before':'Larger, without overlaps'),1160,y+42,21,'#b8c5d4',{align:'right',literal:true});
-   if(undo){const over=this.arrangeOverlaps(cfg),rpm=require('./small-hud').rpmOnHud(cfg);cv.text(over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(rpm?D.isSmallHud()?'Right of the RPM screen. Only a vehicle alert may cover the car\'s own speed for a moment.':'Below the RPM screen: may cover the car\'s own speed.':'Arranged. Nothing overlaps.'),100,y+100,19,over.length||rpm?'#ffad45':'#7be08a',{literal:true});}}
+   cv.text(tr(undo?'Undo the arrangement':'Suggested arrangement'),108,y+43,28,'#f3f5f7',{literal:true});cv.text(tr(undo?'Back to the places and sizes before':'Without overlaps, as large as fits'),1160,y+42,21,'#b8c5d4',{align:'right',literal:true});
+   if(undo){const over=this.arrangeOverlaps(cfg),rpm=require('./small-hud').rpmOnHud(cfg);cv.text(over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(!rpm?'Arranged. Nothing overlaps.':SP.onStock(cfg)?'Nothing overlaps, but the car\'s own speed may be covered.':'Arranged. Only a vehicle alert may cover the car\'s own speed for a moment.'),100,y+100,19,over.length||rpm?'#ffad45':'#7be08a',{literal:true});}}
   // (1.6.98, the user) a screen kept on the phone, taken over whole
   if(hud)this.phoneButton(cv,targets,1210,160,326,64,{kind:'hud'},'place-phone');
   // (the user) said here already, before the arrange screen is opened
@@ -2265,12 +2265,14 @@ class SettingsPage{
  // where a display that follows the BC pages has its layouts placed
  bcNote(d){return d==='hud'&&this.bcFollow&&this.bcFollow.nowOn('hud')&&BF.now(k=>this.settings.get(k))?'The BC page shown now has its own features: change them in BC mode screens':d==='hud'?'BC mode: place the layout in HUD display setting, BC mode screens':'BC mode: place the layout in Cluster display setting, BC mode screens';}
  arrangeParts(){const cfg=this.config();if(this.arrangeUndo){const v=this.arrangeUndo;this.arrangeUndo=null;this.setValues(v);this.changed();return;}
-  const v=require('./small-hud').arrange(cfg),old={};Object.keys(v).forEach(k=>{const x=this.settings.get(k);old[k]=x===undefined?D.defaults[k]:x;});this.arrangeUndo=old;this.setValues(v);
+  const v=SP.all(cfg),old={};Object.keys(v).forEach(k=>{const x=this.settings.get(k);old[k]=x===undefined?D.defaults[k]:x;});this.arrangeUndo=old;this.setValues(v);
   if((this.placeMode||'off')==='off'){this.placeMode='on';this.setPreview(false);}this.changed();}
  // the parts switched on that lie on one of the four (the alerts hide what is under them, so they are left out)
  arrangeOverlaps(cfg){const S=require('./small-hud'),mine=['headway','light','weather'].filter(k=>S.PARTS[k].on(cfg)).map(k=>S.PARTS[k].rect(cfg)),names=[];
   FEATURE_PARTS.filter(p=>['turn','lanes','nav','music','pdc'].includes(p.kind)&&p.key!=='CarAlert'&&this.featureOn(cfg,p)&&!cfg[p.prefix+'Hidden']).forEach(p=>{const kind=this.layoutKind;let r=this.lampRect(cfg,p);this.layoutKind=kind;r=Array.isArray(r)?r:r?[r]:[];
-   const label=p.kind==='nav'?'Navigation':p.kind==='turn'?'Turn signals':p.label;if(r.some(a=>mine.some(b=>D.overlaps(a,b)))&&!names.includes(label))names.push(label);});return names;}
+   const label=p.kind==='nav'?'Navigation':p.kind==='turn'?'Turn signals':p.label;if(r.some(a=>mine.some(b=>D.overlaps(a,b)))&&!names.includes(label))names.push(label);});
+  // (1.6.100) every feature that stays on, on another one, on the layout or on the navigation
+  SP.overlapping(cfg).forEach(l=>{const label=SP.PARTS.some(o=>o.pair&&o.part.label===l)?'Turn signals':l;if(!names.includes(label))names.push(label);});return names;}
  /** Open a Position / size screen the way Basic → HUD / Cluster position / size does: 'hud' / 'cluster' (the layout) or
   *  'features' (HUD features), optionally with one part selected. (Tests and the BC page's last step.) */
  openLayout(where,part){where=where||(this.tab===2?'cluster':this.tab===3?'features':'hud');this.open='place';this.placeDisplay=where==='cluster'?'cluster':'hud';this.placeMode=this.placeMode||'off';this.openPlace(where==='features'?'features':null);
@@ -2322,7 +2324,9 @@ class SettingsPage{
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
  arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
   let was={};try{was=JSON.parse(this.settings.get('arrangeWas')||'{}')||{};}catch(e){was={};}
-  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){const d=this.display();values[d+p.key+'Hidden']=!on;if(on&&D.ownReads(cfg,d).includes(p.key))values[d+D.sideOf(p.key)+'Hidden']=false;return;}const r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);});
+  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){const d=this.display();values[d+p.key+'Hidden']=!on;if(on&&D.ownReads(cfg,d).includes(p.key))values[d+D.sideOf(p.key)+'Hidden']=false;return;}const had=was[p.key],r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);
+   // (1.6.100, the user) one switched on for the first time, never moved: not on top of another one
+   const free=on&&!had&&!this.layoutOnly()?SP.one(cfg,p.key):null;if(free){Object.assign(values,free);cfg=Object.assign({},cfg,free);}});
   if(kind)values.arrangeWas=JSON.stringify(was);
   this.setValues(values);const names=parts.map(p=>tr(p.kind==='nav'&&p.key==='Text'?'Navigation text':p.label)).join(' · ');
   this.layoutNote={at:Date.now(),text:names+': '+tr(on?'On':'Off'),good:true};if(!on){this.layoutSelected=new Set();this.setPreview(true);}this.changed();}

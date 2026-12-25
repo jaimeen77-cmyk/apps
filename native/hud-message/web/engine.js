@@ -2,7 +2,7 @@
 // The phone app's Decorate tab (1.13): one HUD screen being made, drawn and changed with the car app's own code
 // (apps/cluster_redline, bundled by build.sh as car/...), so that the picture and the rules are the car's.
 const D = require('car/display-config'), P = require('car/policy'), RL = require('car/redline-hud'), AB = require('car/arrange-boxes'), O = require('car/outputs'), PS = require('car/phone-screens');
-const compose = require('car/hud-compose'), { SettingsPage } = require('car/settings-ui'), { tr } = require('car/strings'), small = require('car/small-hud');
+const compose = require('car/hud-compose'), { SettingsPage } = require('car/settings-ui'), { tr } = require('car/strings'), small = require('car/small-hud'), SP = require('car/spread');
 const spec = require('car/kit/app-spec.json'), schema = spec.settings;
 const defaultOf = (k) => { const s = schema.find((x) => x.key === k); return s && s.default !== undefined ? s.default : P.DEFAULTS[k]; };
 const KEYS = PS.keys(schema, P.DEFAULTS), CHOICES = PS.choicesOf(schema), JAM = { 'jam-bar': 'Jam top alert bar', 'jam-circle': 'Jam circle alert' };
@@ -92,20 +92,13 @@ class Engine {
         cfg = cfg || this.config(); if (!c) return []; const p = c.chip.p;
         if (c.chip.kind || p.kind === 'arnav') return [].concat(AB.rectOf(cfg, p.kind, p.key) || []);
         if (cfg.hudRpmGaugeHidden && p.key !== 'RpmGauge') return [];
-        if (!RL.active(cfg, 'hud')) return this.ownRects(cfg, p.key);
+        if (!RL.active(cfg, 'hud')) return SP.ownRects(cfg, p.key);
         if (cfg.hudDesign === 'rl-arnav' && p.key === 'RpmGauge') return [].concat(AB.rectOf(cfg, 'arnav', 'ArNav') || []);
         return [this.page.rlRect(cfg, p)];
     }
-    // the default design's parts, from where they are drawn
-    ownRects(cfg, key) {
-        const HUD = require('car/hud-draw'), { placement } = require('car/layout'), at = placement(cfg, 'hud', HUD), top = Math.min(at.th - at.h, at.y + 30), shift = key === 'Gear' ? [-20, 40] : [0, 20];
-        if (key === '') return []; const b = this.page.partBase(cfg, { key }); if (!b) return []; const kx = at.w / HUD.W, ky = at.h / HUD.H, w = (cfg['hud' + key + 'WidthScale'] || 100) / 100, h = (cfg['hud' + key + 'HeightScale'] || 100) / 100, cx = b.x + b.w / 2 + (cfg['hud' + key + 'OffsetX'] || 0) + shift[0], cy = b.y + b.h / 2 + (cfg['hud' + key + 'OffsetY'] || 0) + shift[1];
-        return [{ x: Math.round(at.x + (cx - b.w * w / 2) * kx), y: Math.round(top + (cy - b.h * h / 2) * ky), w: Math.round(b.w * w * kx), h: Math.round(b.h * h * ky) }];
-    }
     /** About where the car shows its own things, never drawn over by choice: from photos (small-hud.js), another car can differ a little. */
     stock() {
-        const K = small.K, { x: OX, y: OY } = small.place({ x: 0, y: 0 }), A = D.ACC_AREA, on = (x, y, w, h) => ({ x: Math.round((x - OX) / K), y: Math.round((y - OY) / K), w: Math.round(w / K), h: Math.round(h / K) });
-        return this.small ? [Object.assign({ name: '순정 표지' }, on(37, 82, 46, 49)), Object.assign({ name: '순정 속도' }, on(148, 153, 60, 33))] : [{ name: '순정 속도', x: A.x, y: 310, w: A.w, h: 70 }];
+        const speed = Object.assign({ name: '순정 속도' }, SP.stockSpeed()); return this.small ? [Object.assign({ name: '순정 표지' }, small.back({ x: 37, y: 82, w: 46, h: 49 })), speed] : [speed];
     }
     /** Why the last size did not go further, in the car's words. */
     why() { const n = this.page.layoutNote; return n ? tr(n.text) : ''; }
@@ -146,7 +139,7 @@ class Engine {
         const all = !on && this.features().find((f) => this.sides(f).some((s) => s.id === id)); if (all && !this.sides(all).some((s) => s.on)) { this.select(all.id); this.page.arrangeSwitch(); }
         if (!this.part(id) || !on) this.sel = null; else this.sel = id; this.settle(); }
     first() { const c = this.part(this.sel); if (!c) return; this.mark(); this.select(this.sel); this.page.arrangeDefault(); this.page.arrangeDefault(); this.settle(); }
-    suggest() { this.mark(); Object.assign(this.v, small.arrange(this.config())); this.settle(); }
+    suggest() { this.mark(); Object.assign(this.v, SP.all(this.config())); this.settle(); return { left: SP.overlapping(this.config()).map((l) => tr(l)), speed: SP.onStock(this.config()) }; }
     colours() {
         const c = this.part(this.sel), k = c && COLOURS[c.key]; if (!k) return null; const l = coloursOf(k);
         return { now: this.config()[k], list: Object.keys(l).filter((id) => COLOUR_NAMES[id]).map((id) => ({ id, name: COLOUR_NAMES[id], hex: l[id] })), set: (id) => { this.mark(); this.v[k] = id; this.settle(); } };

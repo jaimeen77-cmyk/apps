@@ -150,4 +150,4 @@ function faintClient(client) {
     c.faint = (faint, to) => { const v = faint ? to === undefined ? D.FAINT : to : 1; if (v === k) return; k = v; refs.forEach((o, ref) => client.set(ref, { opacity: o * k })); };
     return c;
 }
-module.exports = { faintClient, FEATURE_PARTS, featureOn, partOn, switched, SWITCH, ON, rectOf, boxes, draw, ArrangeBoxes };
+module.exports = { faintClient, faceRects, FEATURE_PARTS, featureOn, partOn, switched, SWITCH, ON, rectOf, boxes, draw, ArrangeBoxes };

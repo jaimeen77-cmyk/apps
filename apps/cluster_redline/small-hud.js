@@ -24,6 +24,8 @@ function place(m) {
     if (m.op === 'layer' && m.kind === 'image' && !m.sampling) o.sampling = 'bilinear';   // drawn at half its size: smooth
     return o;
 }
+/** A rectangle of the small HUD's own 480 x 240 on the 800 x 480 picture. */
+const back = (r) => ({ x: Math.round((r.x - OX) / K), y: Math.round((r.y - OY) / K), w: Math.round(r.w / K), h: Math.round(r.h / K) });
 function fit(client) {
     if (typeof client._send !== 'function' || typeof client._event !== 'function' || !client.layers) return client;   // (a test's client)
     const send = client._send, event = client._event;
@@ -104,4 +106,4 @@ function arrange(cfg) {
     put('alert', most, left, low);
     return out;
 }
-module.exports = { fit, place, K, SEEN, arrange, rpmOnHud, PARTS };
+module.exports = { fit, place, back, K, SEEN, arrange, rpmOnHud, navOnHud, PARTS, MOST, STOCK_Y, SMALL_LEFT };
