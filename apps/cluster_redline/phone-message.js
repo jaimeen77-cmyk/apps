@@ -131,7 +131,9 @@ const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao
 // (1.6.73) kind 'plan': the phone's schedule changed (phone-plan.js); (1.6.83) kind 'link': rain or snow ahead, the phone's
 // battery (phone-link.js): both in the caller's place
 const P = require('./phone-plan'), isLarge = (v) => ['open', 'pick', 'wait', 'sending', 'done'].indexOf(v.kind) >= 0, baseOf = (v) => (isLarge(v) ? OPEN : v.kind === 'line' ? LINE : CALL);
-const rectOf = (v, cfg) => D.msgRect(cfg || {}, baseOf(v).key);
+// (1.6.85, the user in the car: "only the reply to be sent was seen") the ready replies need the room of 100 %: a message made
+// smaller opens them at that size, so the ones above and below the chosen one always show
+const rectOf = (v, cfg) => D.msgRect(isLarge(v) && v.kind !== 'open' && cfg && cfg.hudMsgScale < 100 ? Object.assign({}, cfg, { hudMsgScale: 100 }) : cfg || {}, baseOf(v).key);
 /** What it is drawn in: its place on the HUD at the scale of 100 %, so that the letters are as large whatever its size. */
 const boxOf = (v, cfg) => { const r = rectOf(v, cfg), k = OPEN.w / D.MSG_W; return { w: Math.round(r.w * k), h: Math.round(r.h * k) }; }, openBox = (cfg) => boxOf({ kind: 'open' }, cfg);
 /** What is black behind it, to read it well: its own place and a little around it (1.6.84; the whole HUD before, when it filled it). */
@@ -160,19 +162,19 @@ function head(cv, v, c, w, say, rule) {
 function leftBar(cv, g, left, c) { const y = g.h - 14; cv.roundRect(PAD, y, g.w - 3 * PAD, 7, 3, BACK); if (left > 0) cv.roundRect(PAD, y, Math.max(7, (g.w - 3 * PAD) * left), 7, 3, c); }
 /** (1.6.74, the user's mock-up "2-B") choosing a reply, the wait before it goes, and what became of it. */
 function drawReply(cv, v, g, c, say, rule) {
-    // in the middle of a larger message; a small one has only the reply itself
-    const o = Math.round((g.h - OPEN.h) / 2), low = g.h < 200; const { fit } = require('./music-draw'), { tr } = require('./strings'), K = [0, 0, 0, 255], mid = (s, y, big, col, small) => { const w = g.w - 2 * PAD - 24; let size = big; while (small && size > small && rule.textWidth(s, size, BOLD) > w) size -= 2; y -= Math.round((big - size) * 0.36); const t = fit(rule, s, size, w, BOLD); say(t, (g.w - rule.textWidth(t, size, BOLD)) / 2, y, size, col, BOLD); };
-    const two = (a, b) => (low ? Math.round(g.h / 2) + b : a + o);   // y of the main words
+    const o = Math.round((g.h - OPEN.h) / 2);   // in the middle of a larger message
+    const { fit } = require('./music-draw'), { tr } = require('./strings'), K = [0, 0, 0, 255], mid = (s, y, big, col, small) => { const w = g.w - 2 * PAD - 24; let size = big; while (small && size > small && rule.textWidth(s, size, BOLD) > w) size -= 2; y -= Math.round((big - size) * 0.36); const t = fit(rule, s, size, w, BOLD); say(t, (g.w - rule.textWidth(t, size, BOLD)) / 2, y, size, col, BOLD); };
     if (v.kind === 'done') {
         const ok = v.result === 'sent';
-        if (!ok) { mid(tr({ test: 'Test: nothing was sent', failed: 'The reply was not sent', unknown: 'Not known if it was sent' }[v.result]), two(134, 18), 56, v.result === 'test' ? WHITE : RED, 30); if (!low) mid(v.result === 'test' ? v.text : tr('Check on the phone'), 206 + o, 42, GREY, 36); return; }
-        const t = tr('Reply sent'); let z = 58; while (z > 30 && cv.textWidth(t, z, BOLD) > g.w - 80 - 2 * PAD) z -= 2; const x = (g.w - 80 - cv.textWidth(t, z, BOLD)) / 2, G = COL.tel, y = two(136, 20); cv.line(x, y - 20, x + 20, y + 2, 11, G); cv.line(x + 20, y + 2, x + 56, y - 44, 11, G); cv.text(t, x + 80, y, z, WHITE, BOLD); if (!low) mid(v.who + ' · ' + v.text, 206 + o, 42, GREY, 36); return;
+        if (!ok) { mid(tr({ test: 'Test: nothing was sent', failed: 'The reply was not sent', unknown: 'Not known if it was sent' }[v.result]), 134 + o, 56, v.result === 'test' ? WHITE : RED, 30); mid(v.result === 'test' ? v.text : tr('Check on the phone'), 206 + o, 42, GREY, 36); return; }
+        const t = tr('Reply sent'), x = (g.w - 80 - cv.textWidth(t, 58, BOLD)) / 2, G = COL.tel, y = 136 + o; cv.line(x, y - 20, x + 20, y + 2, 11, G); cv.line(x + 20, y + 2, x + 56, y - 44, 11, G); cv.text(t, x + 80, y, 58, WHITE, BOLD); mid(v.who + ' · ' + v.text, 206 + o, 42, GREY, 36); return;
     }
     head(cv, v, c, g.w - 2 * PAD, say, rule);
     if (v.kind === 'pick') {
-        const y = low ? 60 : 118 + o, h = low ? Math.min(80, g.h - 78) : 80, sides = g.h >= 260; if (sides && v.before) mid(v.before, y - 14, 40, GREY, 34);
-        cv.roundRect(PAD, y, g.w - 2 * PAD, h, 16, c); mid(v.text, y + Math.round(h / 2) + 19, Math.min(56, h - 14), K, 30); if (sides && v.after) mid(v.after, y + 125, 40, GREY, 34);
-    } else { mid(v.text, low ? 104 : 142 + o, low ? 44 : 58, WHITE, 30); if (!low) mid(v.kind === 'wait' ? tr('Goes in {n} s · press to cancel').replace('{n}', v.sec) : tr('Sending'), 214 + o, 40, GREY, 26); }
+        // the list: the chosen one in the middle, much larger than the one before and the one after it
+        if (v.before) mid(v.before, 98 + o, 36, GREY, 28);
+        cv.roundRect(PAD, 112 + o, g.w - 2 * PAD, 94, 18, c); mid(v.text, 183 + o, 70, K, 36); if (v.after) mid(v.after, 243 + o, 36, GREY, 28);
+    } else { mid(v.text, 142 + o, 58, WHITE, 30); mid(v.kind === 'wait' ? tr('Goes in {n} s · press to cancel').replace('{n}', v.sec) : tr('Sending'), 214 + o, 40, GREY, 26); }
     if (v.kind !== 'sending') leftBar(cv, g, v.left, c);
 }
 function draw(v, box) {

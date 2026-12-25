@@ -1782,7 +1782,9 @@ class SettingsPage{
   // (1.6.44) Route & standstill: the page chosen with the buttons shows, with a part selected or none
   const page=this.guideLayout()?'!'+(this.guidePage||'guide'):'';if(page)return 'cluster:'+(p?p.key:'Guide')+'@'+Date.now()+mode+page;
   // (1.6.84) nothing selected yet: what the show buttons ask for shows all the same
-  return p?(p.kind==='nav'||!p.kind&&this.layoutTab()===3?'nav':this.display())+':'+p.key+'@'+Date.now()+mode:mode?this.display()+':@'+Date.now()+mode:'';}
+  // (1.6.85) several selected on HUD arrangement: all of them in the marker, a part of the navigation first (its sample route)
+  const nav=q=>q.kind==='nav'&&q.key!=='CarAlert'?2:q.kind==='nav'?1:0,all=p&&this.open==='layout'&&this.arranging()?[p].concat(this.selectedLayoutParts().filter(q=>q.key!==p.key)).sort((a,b)=>nav(b)-nav(a)):[p],q=all[0];
+  return p?(q.kind==='nav'||!q.kind&&this.layoutTab()===3?'nav':this.display())+':'+all.map(x=>x.key).join('+')+'@'+Date.now()+mode:mode?this.display()+':@'+Date.now()+mode:'';}
  // (1.6.44) the cluster's Route & standstill being placed: its page (route, shifts, standing, moving off) chosen here
  guideLayout(){return this.open==='layout'&&!this.layoutKind&&this.layoutTab()!==3&&this.display()==='cluster'&&this.config().clusterDesign==='rl-guide';}
  setGuidePage(page){this.guidePage=page;this.setPreview(true);this.changed();}

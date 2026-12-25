@@ -16,6 +16,12 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.85: only what is selected is strong
+
+On HUD arrangement, selecting a part to move or size leaves only that one at full strength: the other features really showing and the layout go faint. Several selected are all strong. With **Outline** the others are outlines only. BMW's own HUD items are not drawn by the app and stay as they are.
+
+Choosing a ready reply showed only the chosen one when the message was made small. The ones before and after it now always show, and the chosen one is larger, in the middle. Not tried in a car yet.
+
 ## 1.6.84: the layout and the features arranged in one screen
 
 In Basic, HUD position / size, **HUD layout** and **HUD features** are now one screen, **HUD arrangement**. It opens showing only what is selected; **Show features on** shows all features switched on together, so one can be placed among the others: the selected one as it is, the rest **Faint** or as an **Outline**. Features that are off have a grey button: select one and press **Turn feature on / off** to switch it on and move it right there; the same button switches one off. **First place**, pressed twice, puts what is selected back to its first place and size. Each readout, 1 to 4, can be moved on its own, and with BC mode the screen says where its layouts are placed. Only the parts of the layout in use are listed, and they are not switched off here. Text readouts have a button each, one to four, as many as chosen. The M mark and the line beside it are gone from the HUD and the cluster. Calm clock, Music and Readouts only no longer show the gear; with Compass, they show the drive mode as a colour (the line under the clock, the song's time line, the line under each number, the compass's box). Message text, sender and caller are one part, **Calls / messages**: placed and sized once: a sixth of the HUD, at its upper right at first, with the layout beside it still in view (set it again if it was moved before). Phone link has a Text size for messages, 60 to 150 %. Save / load is gone from this screen: keep an arrangement in a favourite. Not tried in a car yet.
