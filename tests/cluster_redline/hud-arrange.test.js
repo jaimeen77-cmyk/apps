@@ -104,7 +104,8 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
   const pv={display:'hud',tab:'hud',part:'RlReadA',mode:'boxon'};assert.strictEqual(B.boxes(cfg,pv).filter(b=>b.sel).length,1);assert.strictEqual(B.boxes(c3,Object.assign({},pv,{part:'RlRead'})).filter(b=>b.sel).length,3);
   const pc=O.previewConfig(cfg,'hud',pv),one=draw(pc,{only:'RlReadA'}),all=draw(O.previewConfig(cfg,'hud',Object.assign({},pv,{part:'RlRead'})),{only:'RlRead'}),sum=d=>{let t=0;for(let i=3;i<d.length;i+=4)t+=d[i];return t;};assert(sum(one)>0&&sum(one)<sum(all)*0.5,design+': one alone');}}
 // (the user) a HUD that follows the BC pages: the layout is placed on their screen, said here
-{const o=make({allHudOutput:'bc'}),texts=()=>{const l=[],cv=new Canvas(1600,520),t=cv.text.bind(cv);cv.text=(x,...a)=>{l.push(String(x));return t(x,...a);};o.page.draw(cv,'',{});return l.join('|');};
+{const o=make({allHudOutput:'bc'}),texts=()=>{const l=[],cv=new Canvas(1600,520),t=cv.text.bind(cv);cv.text=(x,...a)=>{l.push(String(x));return t(x,...a);};o.page.draw(cv,'',{});return l.join('|');},NOTE=/BC mode: place|BC 모드 레이아웃은/;
+ o.page.back();assert.strictEqual(o.page.open,'place');assert(NOTE.test(texts()),'on the menu already');const kept=o.v.allHudOutput;o.v.allHudOutput='redline';assert(!NOTE.test(texts()));o.v.allHudOutput=kept;o.tap('place-layout');
  assert(/BC mode: place|BC 모드 레이아웃은/.test(texts()));o.tap(o.id('Weather'));assert(!/BC mode: place|BC 모드 레이아웃은/.test(texts()),'a feature is common');const p=make();p.scr();assert(!require(path.join(js,'bc-follow')).bcOf(k=>p.page.config()[k],'hud'));}
 // a drive mode's own screen: its layout alone, as before
 {const o=make();o.page.leave();o.page.modeEdit('hud','sport');o.page.bcLayout();assert(!o.page.arranging());assert(!o.find('show-on')&&o.find('presets'));o.page.modeEditEnd(false);}
