@@ -3,6 +3,8 @@
 [English](INSTALL.md) · [앱 소개](../README.ko.md)
 
 이 저장소의 앱은 모두 차량의 **MGU Store**에서 설치합니다. PC나 USB는 필요 없습니다.
+**허드레드라인과 폰의 HUD 메시지 앱**을 처음 설치한다면 [그림과 함께 순서대로 따라 하는 설명서](INSTALL-HUD-REDLINE.ko.md)를 보세요.
+
 Store가 설치할 때 그 차의 BMW SDK를 넣어 차에서 직접 빌드합니다.
 
 ## 1. 준비

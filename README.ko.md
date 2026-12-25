@@ -9,7 +9,7 @@
 | MGU Store 소스 | 저장소 **`jaimeen77-cmyk/apps`** · 브랜치 **`main`** |
 | 다운로드 (GitHub) | [github.com/jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
 | 함께 쓰는 소스 | **`jaimeen77-cmyk/appsKOR`** · `main` — GPU 렌더러·컨트롤러 연결 도구와 한국어 앱 15개 ([appsKOR](https://github.com/jaimeen77-cmyk/appsKOR)) |
-| 설치 방법 | **[설치 안내](docs/INSTALL.ko.md)** |
+| 설치 방법 | **[허드레드라인과 폰 앱 설치 (그림 설명)](docs/INSTALL-HUD-REDLINE.ko.md)** · [모든 앱 설치 안내](docs/INSTALL.ko.md) |
 | 네이버 블로그 | [blog.naver.com/jaimeen77](https://blog.naver.com/jaimeen77) |
 
 ## 앱 소개
