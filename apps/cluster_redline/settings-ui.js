@@ -2123,7 +2123,9 @@ class SettingsPage{
    cv.text(tr(undo?'Undo the arrangement':'Suggested arrangement'),108,y+43,28,'#f3f5f7',{literal:true});cv.text(tr(undo?'Back to the places and sizes before':'Larger, without overlaps'),1160,y+42,21,'#b8c5d4',{align:'right',literal:true});
    if(undo){const over=this.arrangeOverlaps(cfg),rpm=require('./small-hud').rpmOnHud(cfg);cv.text(over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(rpm?D.isSmallHud()?'Right of the RPM screen. Only a vehicle alert may cover the car\'s own speed for a moment.':'Below the RPM screen: may cover the car\'s own speed.':'Arranged. Nothing overlaps.'),100,y+100,19,over.length||rpm?'#ffad45':'#7be08a',{literal:true});}}
   // (the user) said here already, before the arrange screen is opened
-  if(BC.bcOf(k=>cfg[k],d)){cv.text(tr(this.bcNote(d)),100,382,25,'#ffad45',{literal:true});if(hud)cv.text(tr('HUD features (weather, lead-car headway and so on) are common settings: they stay the same in BC mode.'),100,418,21,'#b8c5d4',{literal:true});}
+  if(BC.bcOf(k=>cfg[k],d)){const note=(text,y,size,color)=>cv.text(tr(text),100,y,size,color,{literal:true});
+   if(hud){note('With BC mode',360,25,'#ffad45');note('Feature places (weather, turn signals, headway and so on): change them once here in HUD arrangement, BC mode has the same.',396,21,'#b8c5d4');note('Layout: change it in HUD display setting, BC mode screens. It is kept for each BC page.',430,21,'#b8c5d4');}
+   else{note(this.bcNote(d),382,25,'#ffad45');note('It is kept for each BC page.',418,21,'#b8c5d4');}}
   this.backButton(cv,targets);
  }
  // where a display that follows the BC pages has its layouts placed
