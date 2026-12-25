@@ -21,7 +21,16 @@ for(const d of ['hud','cluster']){
  for(const common of [undefined,true,false]){BC.setNow({cluster:false,hud:false});if(common===undefined)delete v[mk];else v[mk]=common;v.bcCommon='';BC.setNow({cluster:d==='cluster',hud:d==='hud'});
   f.here('trip');assert(on(),'trip: shown');f.here('media');assert(!on(),'media: not');f.here('trip');f.here('torque');if((BC.pagesOf(v[pk],'ID7',d).torque||{}).kind==='redline')assert.strictEqual(on(),common===false,'no setup of its own: the common screen\'s');
   f.here('trip');BC.setNow({cluster:false,hud:false});assert.strictEqual(on(),common===false,'back to the common screen');}
+ // updated while in BC mode: the common screen kept by a version before says nothing of the mark: it was off, and set up again so too
+ {BC.setNow({cluster:false,hud:false});delete v[mk];v.bcCommon=JSON.stringify({[d]:{[d+'Design']:'rl-standard'}});v[mk]=false;f.restore(d);assert(!on(),'kept by 1.6.88: off on the common screen');}
  // a drive mode's own screen: the same button and part
  {v[mk]=true;page.selectTab(d==='hud'?1:2);page.modeEdit(d,'sport');tap('rl-mmark');tap('rl-arc');page.choose(2);assert(page.layoutParts().some(p=>p.key==='RlMark'));tap('done');const s=JSON.parse(v[d+'ModeSetup']).sport.screen;assert.strictEqual(s.layout[mk],false);assert(!on(),'the common screen as it was');assert.strictEqual(D.screenValues(s,d)[mk],false);}
  f.stop();}
+// the most parts there can be, the mark among them: no button of Position / size over another
+{const v={},RL=require(root+'/redline-hud');spec.settings.forEach(x=>{v[x.key]=x.default;});
+ for(const d of ['cluster','hud'])for(const design of ['own','jam','anim'].concat(RL.stylesFor(d,{hudAnimation:'on'}).map(x=>'rl-'+x)))for(const n of [1,2,3,4])for(const mark of [true,false]){
+  Object.assign(v,{clusterMenu:'on',hudAnimation:'on',[d+'Design']:design,[d+'RlMarkHidden']:!mark,[d+'AuxConfig']:JSON.stringify({mode:'values',items:['boost','torque','outside','oil'].slice(0,n)})});
+  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},()=>{},'t');page.selectTab(d==='hud'?1:2);page.openLayout();
+  const cv=new Canvas(1600,520);page.draw(cv,'',{});const t=cv.targets.filter(x=>/^part|^presets$/.test(x.id)),what=[d,design,n,mark].join(' ');if(d==='cluster')assert(t.length>2,what);
+  t.forEach((a,i)=>{assert(a.x+a.w<=1600,what+': '+a.id+' off the screen');t.slice(i+1).forEach(b=>assert(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,what+': '+a.id+' over '+b.id));});}}
 console.log('PASS: the M mark on the BC mode screens and the drive modes\' own: its button, its Position / size part, each page its own, the common screen back as it was');

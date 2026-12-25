@@ -140,7 +140,7 @@ class BcFollow {
   if(!setup||setup.kind!=='redline'||setup.design!=='rl-music')return;const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},setup,{look});this.settings.set(pk,JSON.stringify(all));}
  saved(){return parse(this.get('bcCommon'),{});}
  /** The display's common screen, kept as it goes into BC mode (once: a restart in BC mode keeps the first). */
- keep(d){const all=this.saved();if(all[d])return;const v={};commonKeys(d,this.settings).forEach(k=>{const x=this.get(k);if(x!==undefined)v[k]=x;});if(v[d+'RlMarkHidden']===undefined)v[d+'RlMarkHidden']=true;   // (1.6.89) never set: off again after a page that shows the M mark
+ keep(d){const all=this.saved();if(all[d])return;const v={};commonKeys(d,this.settings).forEach(k=>{const x=this.get(k);if(x!==undefined)v[k]=x;});
   all[d]=v;this.settings.set('bcCommon',JSON.stringify(all));}
  /** Back to the common screen kept, as the display leaves BC mode. */
  // (1.4.12, the user's bug: changes made in BC mode were gone after Sport and Comfort again) before the common screen
@@ -155,7 +155,7 @@ class BcFollow {
   all[hmi][page]=next;this.settings.set(pk,JSON.stringify(all));}
  restore(d){if(!this.saved()[d])return;let edited=false;try{edited=!!(this.beforeLeave&&this.beforeLeave(d));}catch(e){this.log.warn('bc follow: '+e);}
   if(!edited)this.keepPage(d);
-  const all=this.saved(),v=all[d];if(!v)return;delete all[d];
+  const all=this.saved(),v=all[d];if(!v)return;delete all[d];if(v[d+'RlMarkHidden']===undefined)v[d+'RlMarkHidden']=true;   // (1.6.89) kept by a version before: the M mark was off
   const set=(k,x)=>{if(this.get(k)!==x)this.settings.set(k,x);};
   if(typeof this.settings.setMany==='function'){const ch={};Object.keys(v).forEach(k=>{if(this.get(k)!==v[k])ch[k]=v[k];});ch.bcCommon=JSON.stringify(all);this.settings.setMany(ch);}
   else{Object.keys(v).forEach(k=>set(k,v[k]));this.settings.set('bcCommon',JSON.stringify(all));}

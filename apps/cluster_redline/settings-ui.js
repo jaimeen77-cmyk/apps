@@ -800,7 +800,7 @@ class SettingsPage{
  // not on the cluster's Music layout: the album cover fills it
  markButton(cfg){return !(this.display()==='cluster'&&cfg.clusterDesign==='rl-music');}
  // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button as that page has it
- pageMark(setup,d){const k=d+'RlMarkHidden',v=setup&&setup.layout&&setup.layout[k];if(typeof v==='boolean'&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
+ pageMark(setup,d){const k=d+'RlMarkHidden',own=setup&&setup.layout&&setup.layout[k],kept=BC.parse(this.settings.get('bcCommon'),{})[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
  toggleMark(){const d=this.display();this.settings.set(d+'RlMarkHidden',D.markOn(this.config(),d));this.changed();}
  // The car's turn signal input, for checking in the car: subscription, notifications received, last direction.
  turnStatus(){
@@ -2228,8 +2228,10 @@ class SettingsPage{
    face.forEach((c,i)=>chip(c,cx(i+(all?1:0)),cy(i+(all?1:0)),cl,ch));
    if(own)cv.text(tr('HUD features are common settings: they are moved in Basic, HUD position / size.'),180,246,20,'#8d97a4',{literal:true});
    else cv.text(tr('Features'),84,164,20,'#8d97a4',{literal:true});feat.forEach((c,i)=>chip(c,180+(i%per)*cf,136+Math.floor(i/per)*44,cf));}
-  const guide=this.guideLayout(),columns=parts.length>=10||guide?6:5,cell=columns===6?243:292;
+  const guide=this.guideLayout();
   const allButton=!arr&&!nav&&!RL.active(cfg,display),first=allButton?1:0;
+  // (1.6.89) two rows with room for Save / load in the last cell: the M mark can make them one more
+  const shown=parts.filter(p=>nav||!this.partGone(cfg,p)).length+first,usual=parts.length>=10||guide?6:5,columns=shown+1>2*usual?usual+1:usual,cell={5:292,6:243,7:208}[columns];
   if(allButton){const sel=parts.every(p=>this.layoutSelected.has(p.key));this.button(cv,local,tr('Whole layout'),84,96,cell-14,56,()=>{this.selectAllParts();this.choice=0;},sel,'part-all');}
   if(!arr)parts.map((p,i)=>({p,i})).filter(({p})=>nav||!this.partGone(cfg,p)).forEach(({p,i},k)=>{const n=k+first;this.button(cv,local,tr(p.label),84+(n%columns)*cell,96+Math.floor(n/columns)*62,cell-14,56,()=>{this.selectLayoutPart(i);this.choice=n;},this.layoutSelected.has(p.key),'part'+i);});
   if(guide)[['guide','Show: route'],['log','Show: shifts'],['stop','Show: standing'],['go','Show: moving off']].forEach(([page,label],i)=>this.button(cv,local,tr(label),84+i*cell,158,cell-14,56,()=>this.setGuidePage(page),(this.guidePage||'guide')===page,'guide-'+page));

@@ -244,7 +244,10 @@ const MARK={x:IW-62,y:2,w:56,h:18};
 // Where each layout has room for it by default (image units); the top right elsewhere.
 const MARK_AT={standard:{x:2,y:106},wings:{x:2,y:0,w:44,h:14},digital:{x:2,y:108,w:50,h:16},vfd:{x:2,y:108,w:50,h:16},vector:{x:2,y:106},
  arc:{x:2,y:2},ramp:{x:2,y:2},dial:{x:2,y:108},shift:{x:322,y:122},needle:{x:172,y:2},guide:{x:336,y:7,w:42,h:13},
- sportdial:{x:338,y:-18},compass:{x:322,y:70},arnav:{x:172,y:14}},MARK_AT_HUD={hexagon:{x:338,y:-26},shift:{x:404,y:0}};
+ sportdial:{x:338,y:-18},compass:{x:322,y:70},arnav:{x:172,y:14}};
+// on the HUD: inside what the windscreen shows (HUD_VIEW), which the layouts' top edge is at
+const MARK_AT_HUD={ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:382,y:24},needle:{x:326,y:78},rings:{x:352,y:24},ribbon:{x:342,y:52},hexagon:{x:360,y:86},sporthud:{x:376,y:12},
+ tyres:{x:338,y:10},calm:{x:338,y:10},aux:{x:338,y:16},eco:{x:390,y:52},fuel:{x:338,y:20},music:{x:382,y:26}};
 function bounds(state,id,d){
  if(id==='mark')return Object.assign({},MARK,MARK_AT[style(state.config,d)]||{},d==='cluster'?{}:MARK_AT_HUD[style(state.config,d)]||{});
  const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true}),0,d);
