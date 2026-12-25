@@ -392,11 +392,11 @@ function navVisible(cfg,mode){const on=navAllowed(cfg,mode);return {direction:on
 function layoutPreview(cfg,now){const v=String(cfg.layoutPreview||''),more=/^[a-z]+:[A-Za-z]+((?:\+[A-Za-z]+)+)@/.exec(v),m=/^(hud|cluster|nav):([A-Za-z]*)@([0-9]+)(?:~(on|all|boxon|dimon))?(?:!(guide|log|stop|go))?$/.exec(more?v.replace(more[1],''):v);if(!m||!m[2]&&!m[4])return null;const at=Number(m[3]),t=typeof now==='number'?now:Date.now();return t>=at-5000&&t-at<=120000?Object.assign({display:m[1]==='nav'?'hud':m[1],tab:m[1],part:m[2],mode:m[4]||null},m[5]?{page:m[5]}:null,more?{also:more[1].slice(1).split('+')}:null):null;}   // (1.6.44) '!stop' last: the page of Route & standstill shown while it is placed
 /** (1.3.109) Whether a HUD feature is drawn as a preview: the part being moved, or the menu's preview of every screen
  *  set (on: when that feature is switched on) or every screen (all). */
-// also: the other parts selected with it (1.6.85)
+// also: the other parts selected with it (1.6.86)
 const partsOf=pv=>pv&&pv.part?[pv.part].concat(pv.also||[]):[];
 function previewShows(pv,on,match){return !!(pv&&(match(pv.part||'')||(pv.also||[]).some(p=>match(p))||pv.display==='hud'&&(pv.mode==='all'||(pv.mode==='on'||pv.mode==='dimon')&&on)));}
 // (1.6.84) while a part of the HUD is placed: the parts selected ('+' between them), all others drawn at FAINT; null with any
-// other preview. (1.6.85, the user: "those really on stayed as strong as the one selected") one part at a time too, not only
+// other preview. (1.6.86, the user: "those really on stayed as strong as the one selected") one part at a time too, not only
 // with the Faint look: what is on in the car at that moment shows behind it
 const FAINT=0.35;function faintPart(pv){return pv&&pv.display==='hud'&&pv.mode!=='all'&&pv.part&&!/^(Screen|Grid)$/.test(pv.part)?partsOf(pv).join('+'):null;}
 // HH:MM in the head unit's local time, or fixed UTC+9 when the system clock has no Korean time zone.

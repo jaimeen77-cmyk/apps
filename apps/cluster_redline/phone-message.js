@@ -131,7 +131,7 @@ const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao
 // (1.6.73) kind 'plan': the phone's schedule changed (phone-plan.js); (1.6.83) kind 'link': rain or snow ahead, the phone's
 // battery (phone-link.js): both in the caller's place
 const P = require('./phone-plan'), isLarge = (v) => ['open', 'pick', 'wait', 'sending', 'done'].indexOf(v.kind) >= 0, baseOf = (v) => (isLarge(v) ? OPEN : v.kind === 'line' ? LINE : CALL);
-// (1.6.85, the user in the car: "only the reply to be sent was seen") the ready replies need the room of 100 %: a message made
+// (1.6.86, the user in the car: "only the reply to be sent was seen") the ready replies need the room of 100 %: a message made
 // smaller opens them at that size, so the ones above and below the chosen one always show
 const rectOf = (v, cfg) => D.msgRect(isLarge(v) && v.kind !== 'open' && cfg && cfg.hudMsgScale < 100 ? Object.assign({}, cfg, { hudMsgScale: 100 }) : cfg || {}, baseOf(v).key);
 /** What it is drawn in: its place on the HUD at the scale of 100 %, so that the letters are as large whatever its size. */

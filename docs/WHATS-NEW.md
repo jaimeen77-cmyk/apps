@@ -16,7 +16,7 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
-## 1.6.85: only what is selected is strong
+## 1.6.86: only what is selected is strong
 
 On HUD arrangement, selecting a part to move or size leaves only that one at full strength: the other features really showing and the layout go faint. Several selected are all strong. With **Outline** the others are outlines only. BMW's own HUD items are not drawn by the app and stay as they are.
 

@@ -154,7 +154,7 @@ for(const kind of ['bc','mode'])for(const design of ['rl-standard','own','rl-arn
  const log=[],c=B.faintClient({image:o=>{log.push(['image',o.opacity]);return log.length;},set:(r,o)=>log.push(['set',r,o]),pixels:()=>log.push(['px']),drop(){}}),r=c.image({visible:true});
  c.pixels(r);c.faint(true);c.faint(true);assert.deepStrictEqual(log.slice(2),[['set',1,{opacity:D.FAINT}]],'once, no pixels');c.set(r,{opacity:0});assert.deepStrictEqual(log[3],['set',1,{opacity:0}]);c.set(r,{x:5});assert.deepStrictEqual(log[4],['set',1,{x:5}]);
  c.set(r,{opacity:1});c.faint(false);assert.deepStrictEqual(log[log.length-1],['set',1,{opacity:1}]);}
-// (1.6.85, the user) only what is selected is strong, one at a time too: all of the selected ones in the marker, everything else faint
+// (1.6.86, the user) only what is selected is strong, one at a time too: all of the selected ones in the marker, everything else faint
 {const o=make({hudWeather:'always',hudHeadway:'simple'}),{settings}=require(path.join(js,'policy')),pv=()=>D.layoutPreview(settings(o.v)),one=p=>q=>q===p;o.tap(o.id('Weather'));assert(/^hud:Weather@\d+$/.test(o.v.layoutPreview));assert.strictEqual(D.faintPart(pv()),'Weather');
  o.tap(o.id('Headway'));assert.deepStrictEqual(D.partsOf(pv()).sort(),['Headway','Weather'],o.v.layoutPreview);assert(D.previewShows(pv(),true,one('Weather'))&&D.previewShows(pv(),true,one('Headway'))&&!D.previewShows(pv(),true,one('Music')));
  o.tap(o.id('Direction'));assert(/^nav:Direction\+/.test(o.v.layoutPreview),'its sample route: '+o.v.layoutPreview);assert.strictEqual(D.partsOf(pv()).length,3);

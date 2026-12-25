@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.85 (only the part being placed at full strength)
+## HUD Redline 1.6.86 (only the part being placed at full strength)
 
 - The user, in the car: on HUD arrangement the features really showing at that moment, and the layout, stayed as strong as the one selected. The Faint look only worked with Show features on. Now everything not selected is faint (35 %) as soon as something is selected, one at a time too, also on a feature's own Position / size screen (`faintPart` in `display-config.js`).
 - With the Outline look only the outlines of the others show, not what is really on behind them (above 5 km/h faint, so that a warning is never gone).
