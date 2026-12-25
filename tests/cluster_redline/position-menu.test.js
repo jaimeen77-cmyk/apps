@@ -36,7 +36,13 @@ if(process.argv[2]){
  // the cluster menu: the layout only
  page.focus=page.keys().indexOf('clusterPlace');page.activate();assert(!scr().some(t=>t.id==='place-features'));tap('place-layout');assert.strictEqual(page.display(),'cluster');page.back();page.back();
  // the layout picker
- page.selectTab(1);page.focus=page.keys().indexOf('design');page.activate();assert.strictEqual(page.open,'rlDesign');assert(!scr().some(t=>t.id==='rl-mmark'),'(1.6.84) no M mark, no button for it');
+ page.selectTab(1);page.focus=page.keys().indexOf('design');page.activate();assert.strictEqual(page.open,'rlDesign');
+ // (1.6.89, the user) the M mark's button: off at first, stays on with another layout, the controller's last stop
+ {const label=()=>scr().find(t=>t.id==='rl-mmark'),design=vals.hudDesign,D2=require(path.join(dir,'display-config'));assert(label());assert(!D2.markOn(page.config(),'hud'));tap('rl-mmark');assert.strictEqual(vals.hudRlMarkHidden,false);assert.strictEqual(page.open,'rlDesign','still on the picker');
+  vals.hudRlMarkOffsetX=30;tap('rl-arc');assert.strictEqual(vals.hudDesign,'rl-arc');assert.strictEqual(vals.hudRlMarkHidden,false,'stays on');assert.strictEqual(vals.hudRlMarkOffsetX,0,'its place is the layout\'s own');page.back();tap('rl-'+design.slice(3));assert.strictEqual(vals.hudRlMarkOffsetX,30);page.back();
+  tap('rl-jam-bar');assert.strictEqual(vals.hudDesign,'own');assert(D2.partsFor('hud',page.config()).some(p=>p.key==='Mark'));page.back();
+  page.choice=0;page.move(-1);page.press();assert.strictEqual(vals.hudRlMarkHidden,true,'off with the controller');assert.strictEqual(page.open,'rlDesign');page.press();assert(D2.markOn(page.config(),'hud'));tap('rl-mmark');tap('rl-'+design.slice(3));page.back();}
+ 
 
  // (1.3.109) sizes 50-150 % (1.4.13: 50-200 %); a larger size that would leave the HUD is not taken (one part, or the parts together)
  {const v2={};spec.settings.forEach(x=>{v2[x.key]=x.default;});v2.hudDesign='rl-standard';

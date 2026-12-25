@@ -1,5 +1,6 @@
 'use strict';
 const { Canvas } = require('./kit/canvas');
+const { drawMark } = require('./m-mark');
 const rpmColors = require('./rpm-colors');
 const {part}=require('./component-canvas');
 const {drawAux}=require('./aux-draw');
@@ -9,7 +10,7 @@ const W = 1088, H = 480;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const C = { track: '#1b212b', text: '#f4f7fb', red: '#ff2a2a' };
 const L = { left: 220, right: 868, slant: 14, top: 112, bottom: 153,
-    alertTop: 59, alertBottom: 77, miniHeight: 26 };
+    alertTop: 59, alertBottom: 77, miniHeight: 26, markTop: 17, markBottom: 436 };
 // Depth for the cluster RPM bar: whole-length translucent overlays on the flat bands,
 // so the colour slices keep no seams (lit/gloss top and shaded bottom on the fill,
 // inner shadow on the track). The HUD keeps its flat bar (dark overlays dim a HUD).
@@ -43,7 +44,8 @@ function draw(state,target) {
     if(!target&&state.renderCache){state.renderCache.begin(W,H);state.renderCache.face(module.exports,state,{x:0,y:0,w:W,h:H},'cluster');return state.renderCache.finish();}
     const cv=target||new Canvas(W,H),cfg=state.config,rpm=state.rpm;
     if(!target)cv.clear([0,0,0,0]);
-    
+    if(!cfg.clusterMarkTopHidden)part(cv,cfg,'cluster','MarkTop',{x:W/2-44,y:L.markTop,w:88,h:28},c=>drawMark(c,W/2,L.markTop));
+    if(!cfg.clusterMarkBottomHidden)part(cv,cfg,'cluster','MarkBottom',{x:W/2-44,y:L.markBottom,w:88,h:28},c=>drawMark(c,W/2,L.markBottom));
     const span=L.right-L.left-L.slant;
     const gaugeBounds={x:204,y:L.top-5,w:680,h:90},band=(c,a,b,color)=>{if(b<=a)return;const xa=L.left+span*a/cfg.maxRpm,xb=L.left+span*b/cfg.maxRpm;c.quad([[xa+L.slant,L.top],[xb+L.slant,L.top],[xb,L.bottom],[xa,L.bottom]],color);};
     part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{band(c,0,cfg.maxRpm,C.track);band(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');recess(c,L.left,L.left+span,L.top,L.bottom,L.slant);},'track');

@@ -118,10 +118,10 @@ function drawSized(state,w,h){const {Canvas}=kit(),cv=new Canvas(Math.max(1,Math
 function draw(state){return drawSized(state,IW);}
 // Where it sits on the HUD: centred on the RPM face's placement, 400x130 at the default 75 % HUD size,
 // moved and sized with the RPM gauge part (Position / size).
-// The layout's drawn extent (union of its elements) in image units, from a full frame.
+// The layout's drawn extent (union of its elements, the M mark aside) in image units, from a full frame.
 function extent(cfg,d){
  const st={config:cfg,rpm:0,gear:'--',aux:{}};let u=null;
- elements(cfg,d).forEach(e=>{const b=bounds(st,e.id,d);if(!b)return;u=u?{x0:Math.min(u.x0,b.x),y0:Math.min(u.y0,b.y),x1:Math.max(u.x1,b.x+b.w),y1:Math.max(u.y1,b.y+b.h)}:{x0:b.x,y0:b.y,x1:b.x+b.w,y1:b.y+b.h};});
+ elements(cfg,d).filter(e=>e.id!=='mark').forEach(e=>{const b=bounds(st,e.id,d);if(!b)return;u=u?{x0:Math.min(u.x0,b.x),y0:Math.min(u.y0,b.y),x1:Math.max(u.x1,b.x+b.w),y1:Math.max(u.y1,b.y+b.h)}:{x0:b.x,y0:b.y,x1:b.x+b.w,y1:b.y+b.h};});
  return u||{x0:0,y0:0,x1:IW,y1:heightOf(style(cfg,d))};
 }
 // Where the whole layout goes: each layout fitted to the visible area (the HUD's 600x180 window, or the
@@ -201,7 +201,7 @@ function readoutCount(cfg,d){const a=auxConfig(cfg[(d||'hud')+'AuxConfig']);retu
 // The elements the chosen layout draws with the chosen readouts: [{id, key}].
 function elements(cfg,d){
  const st=style(cfg,d);if(!st)return [];const n=readoutCount(cfg,d);
- return ELEMENTS[st].filter(id=>id==='read'?n>0:/^read[A-D]$/.test(id)?'ABCD'.indexOf(id[4])<n:true).map(id=>({id,key:PART[id]}));
+ return ELEMENTS[st].filter(id=>id==='read'?n>0:/^read[A-D]$/.test(id)?'ABCD'.indexOf(id[4])<n:true).concat(require('./display-config').markOn(cfg,d||'hud')?['mark']:[]).map(id=>({id,key:PART[id]}));
 }
 // (1.6.84, the user: the readouts are 1 to 4) the layouts that draw their readouts as one group (id 'read'): each one also
 // has its own move, size and hide on top of the group's. Untouched they stay the one tile they were (placed()).
@@ -239,7 +239,17 @@ function bboxCanvas(){
  };
 }
 const boundsCache=new Map();
+// The M mark (m-mark.js): off until shown on the layout picker, top right of the image.
+const MARK={x:IW-62,y:2,w:56,h:18};
+// Where each layout has room for it by default (image units); the top right elsewhere.
+const MARK_AT={standard:{x:2,y:106},wings:{x:2,y:0,w:44,h:14},digital:{x:2,y:108,w:50,h:16},vfd:{x:2,y:108,w:50,h:16},vector:{x:2,y:106},
+ arc:{x:2,y:2},ramp:{x:2,y:2},dial:{x:2,y:108},shift:{x:322,y:122},needle:{x:172,y:2},guide:{x:336,y:7,w:42,h:13},
+ sportdial:{x:338,y:-18},compass:{x:322,y:70},arnav:{x:172,y:14}};
+// on the HUD: inside what the windscreen shows (HUD_VIEW), which the layouts' top edge is at
+const MARK_AT_HUD={ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:382,y:24},needle:{x:326,y:78},rings:{x:352,y:24},ribbon:{x:342,y:52},hexagon:{x:360,y:86},sporthud:{x:376,y:12},
+ tyres:{x:338,y:10},calm:{x:338,y:10},aux:{x:338,y:16},eco:{x:390,y:52},fuel:{x:338,y:20},music:{x:382,y:26}};
 function bounds(state,id,d){
+ if(id==='mark')return Object.assign({},MARK,MARK_AT[style(state.config,d)]||{},d==='cluster'?{}:MARK_AT_HUD[style(state.config,d)]||{});
  const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true}),0,d);
  f.d=Object.assign({},f.d,{rpm:f.max,gear:8,stage:'D'});f.mode='M';f.blink=true;f.cue=Object.assign({},f.cue,{shift:true});
  f.readouts=(f.readouts||[]).map(r=>Object.assign({},r,{value:'88.88'},r.gauge?{frac:1,lo:888,hi:888}:{}));f.tyres={temp:{FL:-40,FR:-40,RL:-40,RR:-40},bar:{FL:9.9,FR:9.9,RL:9.9,RR:9.9}};f.drive='COMFORT';f.only=id;f.measure=true;   // the longest drive-mode name
@@ -276,6 +286,7 @@ function scene(state,layout,d,face,key){
  return out;
 }
 function partPainter(state,id,b,r,d,sel){
+ if(id==='mark'){const into=cv=>{require('./m-mark').drawMark(cv,r.w/2,0,r.w,r.h);return cv;};return {W:r.w,H:r.h,into,draw:()=>{const {Canvas}=kit(),cv=new Canvas(r.w,r.h);cv.clear([0,0,0,0]);return into(cv);}};}
  // draw(v): a new transparent canvas with the element; into(cv,v): the same, drawn on a cleared canvas of that size
  // (the render cache's tile, without an extra canvas and copy each time the element changes).
  const into=(cv,v)=>{const {DRAW}=kit(),k=r.w/b.w,ky=r.h/b.h,f=frame(v,0,d);f.only=id;f.sel=sel;DRAW.drawLayer(DRAW.scaled(cv,k,-b.x*k,-b.y*ky,ky),f);return cv;};
@@ -315,7 +326,8 @@ function keys(state,d){
  const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f)]);
  const base=[st,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone],memo={};
  return id=>{if(memo[id])return memo[id];let v;
-  if(f.guide){const G=require('./guide-face'),gear=[f.d.gear,f.d.stage,f.mode];v=JSON.stringify([id,language(),G.partOf(f.guide,id),id==='pic'&&!G.moving(f.guide)?gear:id==='bottom'?[gear,guideRevs(f),f.redline,f.max]:id==='big'&&f.guide.page==='log'?[f.redline,f.max]:null]);}
+  if(id==='mark')v='mark';   // always the same picture
+  else if(f.guide){const G=require('./guide-face'),gear=[f.d.gear,f.d.stage,f.mode];v=JSON.stringify([id,language(),G.partOf(f.guide,id),id==='pic'&&!G.moving(f.guide)?gear:id==='bottom'?[gear,guideRevs(f),f.redline,f.max]:id==='big'&&f.guide.page==='log'?[f.redline,f.max]:null]);}
   else if(id==='gauge')v=f.clock?full+JSON.stringify(f.clock):full;   // the Classic dial's hands follow the time
   else if(id==='rpm'&&st==='standard')v=JSON.stringify(base.concat([isNum(f.d.rpm)&&f.d.rpm<9995?Math.max(0,Math.round(f.d.rpm/10)*10):null]));   // (1.6.1) only when the number shown changes
   else if(id==='alert'||id==='rpm'||id==='gear'&&GEAR_FOLLOWS_REVS.includes(st))v=full;
