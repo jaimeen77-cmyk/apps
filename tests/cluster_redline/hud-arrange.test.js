@@ -11,7 +11,7 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
  return {v,page,scr,find,tap,id};}
 {const o=make(),{v,page,find,tap,id}=o;
  assert.strictEqual(v.layoutPreview||'','','nothing selected: nothing shown');
- assert(find(id('RlGear'))&&find(id('Headway'))&&find(id('Weather')),'both groups in one screen');assert.strictEqual(o.scr().filter(t=>/^part\d/.test(t.id)).length,25,'every feature listed, the AR layout\'s parts not');tap(id('Music'));assert(page.layoutSelected.has('Music'),'one switched off can be selected');tap('up');tap('size-plus0');assert(/Switched off/.test(page.layoutNote.text));assert(!v.hudMusicOffsetY&&(v.hudMusicScale===undefined||v.hudMusicScale===D.defaults.hudMusicScale),'but not moved');
+ assert(find(id('RlGear'))&&find(id('Headway'))&&find(id('Weather')),'both groups in one screen');assert.strictEqual(o.scr().filter(t=>/^part\d/.test(t.id)).length,23,'every feature listed, the AR layout\'s parts not');tap(id('Music'));assert(page.layoutSelected.has('Music'),'one switched off can be selected');tap('up');tap('size-plus0');assert(/Switched off/.test(page.layoutNote.text));assert(!v.hudMusicOffsetY&&(v.hudMusicScale===undefined||v.hudMusicScale===D.defaults.hudMusicScale),'but not moved');
  tap('toggle-Hidden');assert.strictEqual(v.hudMusic,'on','switched on here');tap('up');assert(v.hudMusicOffsetY<0);tap('down');tap('toggle-Hidden');assert.strictEqual(v.hudMusic,'off');assert.strictEqual(page.layoutSelected.size,0);assert(!v.layoutPreview,'and off the HUD');
  assert(!find('presets'),'no Save / load');
  // one at a time

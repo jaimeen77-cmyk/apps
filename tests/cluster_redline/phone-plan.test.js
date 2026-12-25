@@ -47,9 +47,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-')), copy = (o) => JSON.
             h.tick(Object.assign({}, v, { plan: { rows: [plan.rows[0]], more: 0 } })); assert.strictEqual(cl.up, 3, 'another list: drawn again'); h.tick({ name: '홍길동' }); assert.strictEqual(made[2].h, GO.H);
             const a = GO.draw(v.name, false, null, null, v.brief, plan); empty(a, 0); shot(v.brief ? 'hud' : 'hud-only', a); shot(v.brief ? 'cluster' : 'cluster-only', GO.drawCluster(v.name, false, null, null, v.brief, plan));
         }
-        // what changed: the message layer, where the caller band ends
+        // what changed: the message layer, where the caller is
         const v = { kind: 'plan', first: false, row: { h: '14:00', s: '치과 예약' }, more: 1 }, im = PM.draw(v); shot('news', im); empty(im, 0); assert.deepStrictEqual([im.w, im.h], [PP.NEWS.w, PP.NEWS.h]); shot('none', PM.draw({ kind: 'plan', row: null }));
-        const r = PM.rectOf(v, {}), c = D.msgRect({}, 'MsgCall'); assert.deepStrictEqual([r.x, r.w, r.y + r.h], [c.x, c.w, c.y + c.h]); const k = PM.coverOf(v, {}); assert(k.y <= r.y && k.y + k.h >= r.y + r.h && k.w === V.w);
+        const r = PM.rectOf(v, {}), c = D.msgRect({}, 'MsgCall'); assert.deepStrictEqual([r.x, r.w, r.y], [c.x, c.w, c.y]); const k = PM.coverOf(v, {}); assert(k.y <= r.y && k.y + k.h >= r.y + r.h && k.w === V.w);
     }
     // the worker: the list comes from the helper's line, shows with the next engine start on both displays; not with the setting off
     for (const off of [null, { greetPlan: 'off' }, { hudMsg: 'off' }]) {

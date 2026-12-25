@@ -12,7 +12,7 @@ function featureOn(cfg, p) {
     const k = p.kind;
     if (k === 'turn') return /^Blind/.test(p.key) ? cfg.hudTurnBlindSpot === 'on' : cfg.hudTurnSignals === 'on';
     if (k === 'pdc') return cfg.hudPdc === 'on';
-    if (k === 'msg') return cfg.hudMsg === 'on' && (p.key === 'MsgCall' ? cfg.linkTel !== 'off' : cfg.linkKakao !== 'off' || cfg.linkSms !== 'off');
+    if (k === 'msg') return cfg.hudMsg === 'on' && (cfg.linkTel !== 'off' || cfg.linkKakao !== 'off' || cfg.linkSms !== 'off');
     if (k === 'door') return cfg.hudDoorAlert !== 'off';
     if (k === 'headway') return cfg.hudHeadway !== 'off';
     if (k === 'lanes') return cfg.hudLaneLines === 'on';
@@ -34,7 +34,7 @@ const partOn = (cfg, p) => featureOn(cfg, p) && !cfg[p.prefix + 'Hidden'];
 // spot signs, a part of the navigation) go by their own Hidden
 const ON = { hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudDoorAlert: 'on', hudHeadway: 'simple', hudLaneLines: 'on', hudLaunch: 'on', hudTrafficLight: 'on', hudYieldAcc: 'on', hudWeather: 'always', hudWarm: 'on', hudMusic: 'on', hudPdc: 'on', hudCarAlerts: 'all', hudTpms: 'on', hudIce: 'on', hudIceCold: 'off', hudRest: 'on', hudBattery: 'on', linkTel: 'on', linkKakao: 'on', linkSms: 'on' };
 const SWITCH = { Turn: ['hudTurnSignals'], Blind: ['hudTurnBlindSpot'], Door: ['hudDoorAlert'], Headway: ['hudHeadway'], LaneLines: ['hudLaneLines'], Launch: ['hudLaunch'], Light: ['hudTrafficLight'], Acc: ['hudYieldAcc'], Weather: ['hudWeather'], Warm: ['hudWarm'], Music: ['hudMusic'], Pdc: ['hudPdc'], CarAlert: ['hudCarAlerts'],
-    Danger: ['hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery'], MsgCall: ['linkTel'], Msg: ['linkKakao', 'linkSms'], MsgLine: ['linkKakao', 'linkSms'] };
+    Danger: ['hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery'], Msg: ['linkTel', 'linkKakao', 'linkSms'] };
 /** The settings that switch a feature off or on: { values, was }, was: what to bring back (hudHeadway 'detail', the danger
  *  alerts that were on); null when it cannot be switched on here (the AR layout's own parts with another layout). */
 function switched(cfg, p, on, was) {
@@ -48,7 +48,6 @@ function switched(cfg, p, on, was) {
     if (keys && !featureOn(cfg, p)) {
         const back = kept[p.key] || {}, some = keys.some((k) => back[k] && back[k] !== 'off');
         keys.forEach((k) => { values[k] = some ? back[k] || 'off' : ON[k]; }); delete kept[p.key];
-        // the messages alone brought back: the calls stay as they are, and the other way round
         if (p.kind === 'msg' && cfg.hudMsg !== 'on') values.hudMsg = 'on';
     }
     if (p.kind === 'turn') {

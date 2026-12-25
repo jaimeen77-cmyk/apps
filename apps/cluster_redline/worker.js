@@ -977,7 +977,7 @@ function start(ctx) {
               // (1.6.83) rain or snow ahead and the phone's battery (phone-link.js), after a call, a message and a schedule change
               if (on && at - linkAt >= 1000) { linkAt = at; if (config.linkWeather !== 'on' && phoneLink.weather) phoneLink.clearWeather(); phoneLink.look(Date.now(), at, { weather: config.linkWeather === 'on', battery: config.linkBattery !== 'off', falling: weatherHud.wiperRain ? 'rain' : null }); }
               // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
-              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && /^Msg(Line|Call)?$/.test(pv.part || '') ? PM.preview({ Msg: 'open', MsgLine: 'line', MsgCall: 'call' }[pv.part]) : null;
+              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && pv.part === 'Msg' ? PM.preview('open') : null;
               const first = !!(risk || alertNow && alertNow.shown || greetingNow || pv), ring = msgCall.view(at), call = first ? null : ring;   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), news = on && planOn ? phonePlan.tell(at, first || !!call || !!own) : null, tip = on ? phoneLink.tell(at, !hudReady || first || !!call || !!own || !!news) : null, mv = hudReady && place || call || own || news || tip, shown = msgOverlay.tick(mv, config);
               msgAvoid = shown ? PM.coverOf(mv, config) : null; msgOpen = shown && PM.isLarge(mv);

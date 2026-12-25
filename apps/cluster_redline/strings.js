@@ -26,7 +26,7 @@ const KO={
  'not available in this car':'이 차에서 안 됨',
  "The car's own list may open with the roller too (Controller gate 1.3.0 not found).":'롤러를 쓸 때 차의 순정 목록도 같이 열릴 수 있습니다(컨트롤러 게이트 1.3.0 없음).',
  'Normal':'보통',
- 'Navigation text':'길안내 문구','Message text':'메시지 내용','Message sender':'메시지 알림줄','Caller':'전화 온 사람','Call':'전화','VoiceTalk':'보이스톡','FaceTalk':'페이스톡','Unknown caller':'알 수 없음',
+ 'Navigation text':'길안내 문구','Calls / messages':'전화/메시지','Call':'전화','VoiceTalk':'보이스톡','FaceTalk':'페이스톡','Unknown caller':'알 수 없음',
  'Roller direction':'롤러 방향',
  'Reversed':'반대로',
  'KakaoTalk':'카톡',

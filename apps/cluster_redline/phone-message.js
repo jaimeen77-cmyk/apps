@@ -5,7 +5,7 @@
 // phone through the helper (native/redline-lead/messages.js) and are kept in memory only while they wait to be read.
 const D = require('./display-config'), E = require('./phone-emoji');
 const LINE_MS = 8000, TURN_MS = 6000, MAX = 9, SIZE = 42, STEP = 52, ROWS = 3, PAD = 24, BAR_STEPS = 40;
-const VIEW = D.HUD_VIEW, OPEN = D.MSG_PARTS[0], LINE = D.MSG_PARTS[1], CALL = D.MSG_PARTS[2], CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
+const VIEW = D.HUD_VIEW, OPEN = D.MSG_BOXES[0], LINE = D.MSG_BOXES[1], CALL = D.MSG_BOXES[2], CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
 // (1.6.74, the user: "hold it and choose") the roller held on an open message opens the ready replies, turned chooses, pressed sends
 // after WAIT_MS, pressed again takes it back. Only for a message the phone says can be answered.
 const HOLD_MS = 600, PICK_MS = 10000, WAIT_MS = 3000, SENDING_MS = 12000, DONE_MS = 2500;
@@ -123,12 +123,12 @@ const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao
 // (1.6.73) kind 'plan': the phone's schedule changed (phone-plan.js), two rows where the caller band ends
 // (1.6.83) kind 'link': rain or snow ahead, the phone's battery (phone-link.js), in the caller band's place
 const P = require('./phone-plan'), isLarge = (v) => ['open', 'pick', 'wait', 'sending', 'done'].indexOf(v.kind) >= 0, baseOf = (v) => (isLarge(v) ? OPEN : v.kind === 'call' || v.kind === 'link' ? CALL : v.kind === 'plan' ? P.NEWS : LINE);
-const rectOf = (v, cfg) => { if (v.kind !== 'plan') return D.msgRect(cfg || {}, baseOf(v).key); const r = D.msgRect(cfg || {}, CALL.key), h = Math.round(r.h * P.NEWS.h / CALL.h); return { x: r.x, y: Math.max(VIEW.y, r.y + r.h - h), w: r.w, h }; };
+const rectOf = (v, cfg) => { if (v.kind !== 'plan') return D.msgRect(cfg || {}, baseOf(v).key); const r = D.msgRect(cfg || {}, CALL.key), h = Math.round(r.h * P.NEWS.h / CALL.h); return { x: r.x, y: Math.min(r.y, VIEW.y + VIEW.h - h), w: r.w, h }; };
 /** (the user: all under the message covered, to read it well) What is black behind it: opened, the whole HUD the driver sees,
- *  also with the text made smaller; the line, its height over the HUD's whole width, down to the edge when it is close to it. */
+ *  also with the text made smaller; the line, its height over the HUD's whole width, to the edge when it is close to it. */
 function coverOf(v, cfg) {
     if (isLarge(v)) return { x: VIEW.x, y: VIEW.y, w: VIEW.w, h: VIEW.h };
-    const r = rectOf(v, cfg), end = VIEW.y + VIEW.h, y = Math.max(VIEW.y, r.y - 4), b = r.y + r.h + 4;
+    const r = rectOf(v, cfg), end = VIEW.y + VIEW.h, y = r.y - VIEW.y < 24 ? VIEW.y : r.y - 4, b = r.y + r.h + 4;
     return { x: VIEW.x, y, w: VIEW.w, h: (end - b < 20 ? end : b) - y };
 }
 /** Shown while its place is set. */
@@ -166,11 +166,11 @@ function draw(v) {
     if (v.kind === 'plan') { P.draw(cv, v); return cv; } if (v.kind === 'link') { require('./phone-link').draw(cv, v); return cv; }
     if (isLarge(v) && v.kind !== 'open') { drawReply(cv, v, g, c, say, rule); return cv; }
     if (v.kind === 'call') {
-        const what = tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), a = cv.textWidth(what, 24, BOLD), t = fit(rule, v.who || tr('Unknown caller'), 40, g.w - 72 - a, BOLD), x = (g.w - 72 - a - rule.textWidth(t, 40, BOLD)) / 2;
+        const what = tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), a = cv.textWidth(what, 24, BOLD), t = fit(rule, v.who || tr('Unknown caller'), 40, g.w - 72 - a, BOLD), x = 8;
         handset(cv, x + 21, 28, 20, c); cv.text(what, x + 56, 37, 24, c, BOLD); say(t, x + 72 + a, 42, 40, WHITE, BOLD); return cv;
     }
     if (v.kind === 'line') {
-        const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 22, BOLD) + 12 : 0, t = fit(rule, app + ' · ' + v.who, 28, g.w - 98 - mw, BOLD), tw = rule.textWidth(t, 28, BOLD), all = 44 + tw + mw + 16 + 18, x = (g.w - all) / 2;
+        const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 22, BOLD) + 12 : 0, t = fit(rule, app + ' · ' + v.who, 28, g.w - 98 - mw, BOLD), tw = rule.textWidth(t, 28, BOLD), x = 8;
         bubble(cv, x, 8, 28, c); say(t, x + 44, 32, 28, WHITE, BOLD); if (more) cv.text(more, x + 44 + tw + 12, 31, 22, c, BOLD);
         const rx = x + 44 + tw + mw + 16; cv.strokeRoundRect(rx, 8, 17, 28, 8, 2.5, GREY); [0.3, 0.5, 0.7].forEach((d) => cv.line(rx + 4.5, 8 + 28 * d, rx + 12.5, 8 + 28 * d, 2.5, GREY));
         return cv;
