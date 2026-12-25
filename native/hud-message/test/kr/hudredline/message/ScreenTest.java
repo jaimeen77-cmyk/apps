@@ -20,9 +20,16 @@ public class ScreenTest {
   tap("문자");assertFalse(Car.prefs(c).getBoolean("sms",true));assertTrue(Car.prefs(c).getBoolean("kakao",true));
   tap("시험 메시지 보내기");assertEquals("[msg kakao 시험]",Car.sent.toString());assertTrue(has("차에 보냈습니다."));
   tap("일정");assertTrue(has("캘린더 권한")&&!has("카톡")&&!has("차에 보냈습니다."));shot("plan");
-  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.11"));shot("link");
+  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.12"));shot("link");
   tap("문제 찾기 기록");assertTrue(Note.on(c)&&has("최근 기록"));a.recreate();}
- @Test public void unpaired()throws Exception{Car.paired=false;open();assertTrue(has("아직 차를 등록하지 않았습니다.")&&!has("시험 메시지 보내기"));shot("first");tap("연결하러 가기");assertTrue(has("QR을 찍어"));}
+ @Test public void unpaired()throws Exception{Car.paired=false;open();assertTrue(has("아직 차를 등록하지 않았습니다.")&&!has("시험 메시지 보내기"));shot("first");tap("연결하러 가기");assertTrue(has("QR을 찍어")&&has("차 찾기"));shot("pair1");}
+ /** (1.12, the user) Without the QR: the car found, the digits, and what is said when it does not work. */
+ @Test public void digits()throws Exception{Car.paired=false;try{open();tap("연결하러 가기");
+  Car.find=Car.NO_WIFI;tap("차 찾기");assertTrue(has("Wi-Fi에 연결되어 있지 않습니다")&&has("차 찾기"));shot("pair-nowifi");Car.find=Car.CLOSED;tap("차 찾기");assertTrue(has("등록 화면이 닫혀"));Car.find=Car.OLD;tap("차 찾기");assertTrue(has("옛 버전"));Car.find=Car.UNREACHABLE;tap("차 찾기");assertTrue(has("차를 찾지 못했습니다"));
+  Car.find=Car.OK;tap("차 찾기");assertTrue(has("숫자 6자리를 넣으세요")&&!has("찾지 못했습니다"));type("482913");shot("pair2");type("48");tap("등록하기");assertTrue(has("모두 넣어"));type("482913");
+  Car.enter=Car.WRONG_CODE;tap("등록하기");assertEquals("482913",Car.typed);assertTrue(has("맞지 않습니다")&&has("등록하기"));Car.enter=Car.TRIES;type("111111");tap("등록하기");assertTrue(has("여러 번 틀렸습니다")&&has("차 찾기"));
+  tap("차 찾기");type("482913");Car.enter=Car.OK;tap("등록하기");assertTrue(has("차를 등록했습니다")&&has("등록됨")&&!has("차 찾기"));shot("pair3");tap("차 다시 등록하기");assertTrue(has("차 찾기"));}finally{Car.find=Car.enter=Car.OK;}}
+ private void type(String s){for(TextView t:all())if(t instanceof EditText)t.setText(s);}
  /** (1.8, the user) registered is not connected: what the car answers now, and a change while the app is open. */
  @Test public void away()throws Exception{Car.link=Car.NO_WIFI;open();assertTrue(has("차와 연결 안 됨")&&!has("차와 연결됨"));shot("away1");tap("연결");assertTrue(has("등록됨")&&has("지금 연결")&&!has("연결됨"));shot("away2");
   View kept=a.findViewById(android.R.id.content);View inside=((ViewGroup)kept).getChildAt(0);Car.link=Car.OK;ShadowLooper.idleMainLooper(6,java.util.concurrent.TimeUnit.SECONDS);assertTrue(has("차와 연결됨"));assertSame("not drawn anew",inside,((ViewGroup)kept).getChildAt(0));

@@ -21,10 +21,12 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.InputFilter;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -222,7 +224,8 @@ public final class MainActivity extends Activity {
         String last = Link.lastTimes(this);
         if (paired && last != null) fact("마지막 연결", last, true);
         if (paired) note("차에서 폰이 차 Wi-Fi에 연결되면 저절로 연결됩니다.", GREY);
-        note((paired ? "다시 등록하려면 " : "") + "폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 전화기 연동)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
+        if (!paired || again) register();
+        else button("차 다시 등록하기", BUTTON, () -> { again = true; show(); });
         fact("알림 접근", ok ? "허용됨" : "꺼짐", ok);
         if (!ok) {
             button("알림 접근 허용하기", RED, () -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
@@ -237,6 +240,55 @@ public final class MainActivity extends Activity {
             for (String l : Note.last(this, 12)) { TextView t = words(l, 13, GREY); t.setPadding(0, dp(3), 0, dp(3)); page.addView(t); }
         }
         note("카톡, 문자, 전화, 일정, 배터리는 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 전화 거절 메시지는 이 앱이 전화 건 사람에게 문자로 보냅니다. 전화번호는 차로 보내거나 저장하지 않습니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
+    }
+
+    // ---- (1.12, the user) registering without the QR: the car looked for, then the six digits on its screen
+    private boolean again, finding, found;
+    private String digits = "", trouble = "";
+    private void register() {
+        note("1. 폰을 차 Wi-Fi(핫스팟)에 연결하세요.\n2. 차 화면에서 기본설정 → HUD 표시등 → 전화기 연동을 여세요.\n3. 아래 '차 찾기'를 누르세요.", GREY);
+        if (!found) button(finding ? "찾는 중 (10초쯤 걸립니다)" : "차 찾기", finding ? BUTTON : RED, this::find);
+        else {
+            note("차를 찾았습니다. 차 화면에 나온 숫자 6자리를 넣으세요.", GREEN);
+            EditText e = new EditText(this); e.setText(digits); e.setHint("숫자 6자리"); e.setTextSize(26); e.setTextColor(WHITE); e.setHintTextColor(0xFF7F8893); e.setGravity(Gravity.CENTER); e.setBackground(shape(FIELD, 9)); e.setMinHeight(dp(60)); e.setSingleLine(true); e.setSaveEnabled(false);
+            e.setInputType(InputType.TYPE_CLASS_NUMBER); e.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI); e.setFilters(new InputFilter[] { new InputFilter.LengthFilter(6) });
+            e.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+                @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+                @Override public void afterTextChanged(Editable s) { digits = s.toString(); }
+            });
+            e.setOnEditorActionListener((v, id, k) -> { if (id == EditorInfo.IME_ACTION_DONE) enter(); return false; });
+            add(e, 10);
+            button(finding ? "등록하는 중" : "등록하기", finding ? BUTTON : RED, this::enter);
+        }
+        if (!trouble.isEmpty()) note(trouble, AMBER);
+        note("QR로 등록해도 됩니다. 같은 차 화면의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
+    }
+    private void find() {
+        if (finding) return;
+        finding = true; trouble = said = ""; show();
+        Car.find(this, code -> runOnUiThread(() -> { finding = false; found = code == Car.OK; digits = ""; trouble = found ? "" : trouble(code); if (!isDestroyed()) show(); }));
+    }
+    private void enter() {
+        if (finding) return;
+        if (!digits.matches("[0-9]{6}")) { trouble = "숫자 6자리를 모두 넣어 주세요."; show(); return; }
+        finding = true; trouble = ""; show();
+        Car.enter(this, digits, code -> runOnUiThread(() -> {
+            finding = false; digits = "";
+            if (code == Car.OK) { again = found = false; link = -1; look(); say(LINK, allowed() ? "차를 등록했습니다. 알림 탭에서 시험 메시지를 보내 보세요." : "차를 등록했습니다. 이제 알림 접근을 허용해 주세요."); return; }
+            found = code == Car.WRONG_CODE; trouble = trouble(code); if (!isDestroyed()) show();
+        }));
+    }
+    private static String trouble(int code) {
+        switch (code) {
+            case Car.NO_WIFI: return "폰이 Wi-Fi에 연결되어 있지 않습니다. 폰의 Wi-Fi 설정에서 차 Wi-Fi를 고른 뒤 다시 찾아 주세요. 안드로이드 오토로 음악이 나와도 Wi-Fi는 따로 연결해야 할 수 있습니다.";
+            case Car.CLOSED: return "차를 찾았지만 등록 화면이 닫혀 있습니다. 차 화면에서 전화기 연동을 연 채로 다시 찾아 주세요.";
+            case Car.OFF: return "차를 찾았지만 전화기 연동이 꺼져 있습니다. 차 화면에서 켜짐을 누른 뒤 다시 찾아 주세요.";
+            case Car.OLD: return "차를 찾았지만 차의 앱이 옛 버전입니다. 차의 Store에서 HUD Redline을 업데이트하거나 QR로 등록해 주세요.";
+            case Car.WRONG_CODE: return "숫자가 맞지 않습니다. 차 화면의 숫자를 다시 확인해 주세요.";
+            case Car.TRIES: return "숫자가 여러 번 틀렸습니다. 차 화면의 전화기 연동을 닫았다가 다시 열고, 새 숫자로 해 주세요.";
+            default: return "차를 찾지 못했습니다. 폰이 연결된 Wi-Fi가 차 Wi-Fi인지, 차 화면에서 전화기 연동이 켜져 있는지 확인하세요.";
+        }
     }
 
     private void update() {
@@ -267,7 +319,7 @@ public final class MainActivity extends Activity {
         if (got.length > 0) Car.prefs(this).edit().putBoolean("planAsked", true).apply();
         if (Plan.on(this) && Car.paired(this)) sendPlan(); else show();
     }
-    private void sendPlan() { say(PLAN, "보내는 중"); Car.plan(this, code -> runOnUiThread(() -> say(PLAN, code == Car.OK ? "일정을 차에 보냈습니다." : code == Car.WRONG_KEY ? "차의 HUD Redline을 1.6.73 이상으로 업데이트하거나, 차 화면의 QR을 다시 찍어 주세요." : result(code)))); }
+    private void sendPlan() { say(PLAN, "보내는 중"); Car.plan(this, code -> runOnUiThread(() -> say(PLAN, code == Car.OK ? "일정을 차에 보냈습니다." : code == Car.WRONG_KEY ? "차의 HUD Redline을 1.6.73 이상으로 업데이트하거나, 차를 다시 등록해 주세요." : result(code)))); }
 
     private static String result(int code) {
         switch (code) {
@@ -275,7 +327,7 @@ public final class MainActivity extends Activity {
             case Car.NOT_PAIRED: return "먼저 차와 연결하세요.";
             case Car.NO_WIFI: return "차와 같은 Wi-Fi에 연결되어 있지 않습니다. 차 Wi-Fi에 연결하세요.";
             case Car.OFF: return "차에서 전화기 연동이 꺼져 있습니다.";
-            case Car.WRONG_KEY: return "연결 정보가 바뀌었습니다. 차 화면의 QR을 다시 찍어 주세요.";
+            case Car.WRONG_KEY: return "연결 정보가 바뀌었습니다. 연결 탭에서 차를 다시 등록해 주세요.";
             default: return "차를 찾지 못했습니다. 차 Wi-Fi에 연결되어 있는지, 차에서 전화기 연동이 켜져 있는지 확인하세요.";
         }
     }

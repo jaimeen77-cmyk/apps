@@ -31,7 +31,7 @@ import org.json.JSONObject;
 
 /** The paired car: its address and key, and sending one message to it. Nothing is kept or sent anywhere else. */
 final class Car {
-    static final int OK = 0, NOT_PAIRED = 1, NO_WIFI = 2, UNREACHABLE = 3, OFF = 4, WRONG_KEY = 5, TOO_LONG = 6;
+    static final int OK = 0, NOT_PAIRED = 1, NO_WIFI = 2, UNREACHABLE = 3, OFF = 4, WRONG_KEY = 5, TOO_LONG = 6, CLOSED = 7, OLD = 8, WRONG_CODE = 9, TRIES = 10;
     private static final ExecutorService QUEUE = Executors.newSingleThreadExecutor();
 
     interface Done { void result(int code); }
@@ -42,11 +42,23 @@ final class Car {
 
     /** redlinemsg://pair?u=http://192.168.x.x:18889&k=KEY; only a private IPv4 address is taken. */
     static boolean pair(Context c, Uri link) {
-        String u = link.getQueryParameter("u"), k = link.getQueryParameter("k");
+        return register(c, link.getQueryParameter("u"), link.getQueryParameter("k"));
+    }
+    static boolean register(Context c, String u, String k) {
         if (u == null || k == null || !k.matches("[\\w-]{43}")
                 || !u.matches("http://(10\\.\\d{1,3}|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.\\d{1,3}\\.\\d{1,3}:\\d{2,5}")) return false;
         prefs(c).edit().putString("url", u).putString("key", k).apply();
         return true;
+    }
+
+    // ---- (1.12) without the QR (Pair.java)
+    private static volatile Pair.Found found;
+    /** Looks for the car: OK when it can take the digits now. */
+    static void find(Context context, Done done) { Context c = context.getApplicationContext(); LOOK.execute(() -> { Pair.Found f = Pair.find(c); found = f; Note.add(c, "looking for the car: " + NAMES[f.code]); done.result(f.code); }); }
+    /** The digits on the screen of the car that was found. */
+    static void enter(Context context, String digits, Done done) {
+        Context c = context.getApplicationContext();
+        LOOK.execute(() -> { Pair.Found f = found; int r = f == null || f.url == null ? UNREACHABLE : Pair.enter(c, f, digits); Note.add(c, "digits: " + (r == OK ? "paired" : NAMES[r])); done.result(r); });
     }
 
     /** same: the same for a message told again, with the picture that came later. picture: where it is (Photo.in), or null. */
@@ -186,7 +198,7 @@ final class Car {
 
     private static String cut(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
 
-    private static final String[] NAMES = { "reached the car", "not paired", "no Wi-Fi", "car not reached", "off in the car", "another key", "too long for the car" };
+    private static final String[] NAMES = { "reached the car", "not paired", "no Wi-Fi", "car not reached", "off in the car", "another key", "too long for the car", "its Phone link screen is not open", "the car's helper is too old", "wrong digits", "wrong digits too often" };
     private static String lastKind;
 
     /** way: the connections the phone had and the one that worked, no address. */

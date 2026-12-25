@@ -15,7 +15,7 @@ const KO={
  'Phone link':'전화기 연동','Phone battery':'폰 배터리','Shown on the HUD':'HUD에 띄울 것 (누르면 켜지고 꺼집니다)','Phone connected':'폰 연결됨','no weather yet':'날씨 아직 없음','just now':'방금','Cloudy':'흐림','Rain ahead':'비 소식','Snow ahead':'눈 소식','soon':'곧 시작','in about 1 hour':'1시간쯤 뒤','{n} % left':'{n}% 남음','From the phone while it is connected':'폰이 연결되면 폰에서 받음',
  'Weather: now, rain and snow ahead. The car\'s rough place goes to Open-Meteo. Battery: once at 15 %':'날씨: 지금 날씨와 비·눈 소식. 차의 대략 위치가 Open-Meteo로 나갑니다. 배터리: 15%에서 한 번 알림',
  'Android: connect the phone to the car\'s Wi-Fi, scan the QR, install the app, press Connect':'안드로이드폰을 차 Wi-Fi에 연결하고 QR을 찍어 앱을 설치한 뒤 연결하기를 누르세요',
- 'Test message':'시험 메시지',
+ 'Test message':'시험 메시지','Phone registered':'폰을 등록했습니다','No QR? Find the car in the phone app, then type':'QR 없이: 폰 앱에서 차 찾기 → 이 숫자 넣기','Wrong too often: open this screen again':'여러 번 틀렸습니다. 이 화면을 다시 여세요',
  'Android phones only: KakaoTalk, text messages, who calls.':'안드로이드폰 전용입니다. 카톡, 문자, 전화 온 사람이 HUD에 뜹니다.',
  '2. Scan the QR, install the app, then press Connect on the page':'2. QR을 찍어 앱을 설치하고, 그 페이지에서 연결하기를 누르세요',
  'Right roller: press to open, turn to scroll, press to close, hold to reply.':'핸들 오른쪽 롤러: 누르면 열림, 돌리면 글 이동, 다시 누르면 닫힘, 길게 누르면 답장',
