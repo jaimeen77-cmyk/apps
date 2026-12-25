@@ -3,6 +3,8 @@
 [한국어](INSTALL.ko.md) · [The apps](../README.md)
 
 Every app in this repository is installed from the car's **MGU Store**. No PC or USB stick is needed.
+Installing **HUD Redline and its phone app** for the first time? Follow the [step-by-step guide with pictures](INSTALL-HUD-REDLINE.md).
+
 The Store builds the app on the head unit, with that car's own BMW SDK.
 
 ## 1. What you need

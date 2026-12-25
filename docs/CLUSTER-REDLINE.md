@@ -120,7 +120,7 @@ This guide goes through **every item** of the settings screen in menu order. The
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.15**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
 4. Open the app: **v1.6.102** at the top right means it is done.
 
-It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
+It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
 **Supported cars**
 

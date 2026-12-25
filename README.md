@@ -11,7 +11,7 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 | MGU Store source | repository **`jaimeen77-cmyk/apps`** · branch **`main`** |
 | Download (GitHub) | [github.com/jaimeen77-cmyk/apps](https://github.com/jaimeen77-cmyk/apps) |
 | Companion source | **`jaimeen77-cmyk/appsKOR`** · `main` — the GPU renderer and controller gate tools, and 15 Korean apps ([appsKOR](https://github.com/jaimeen77-cmyk/appsKOR)) |
-| How to install | **[Installation](docs/INSTALL.md)** |
+| How to install | **[HUD Redline and the phone app, step by step](docs/INSTALL-HUD-REDLINE.md)** · [All apps](docs/INSTALL.md) |
 
 ## The apps
 
@@ -39,7 +39,7 @@ Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
 | The cluster renderer, `cluster-render` 0.4.2 or later | Puts the pictures on the HUD and the cluster | Required, installed with it (Store's default source) |
 | The lead-car helper, `redline-lead` 0.15.15 | Reads the car's values (car ahead, lanes, position) and links the phone | Required, installed with it (this source) |
 | `mgu-deploy` 0.7.17 or later | The Store's installer | Required, installed with it (Store's default source) |
-| HUD message app 1.11 (Android phone) | KakaoTalk, texts and calls, the schedule, the phone's weather and battery, declining a call with a message | Optional: with the QR code under Basic → HUD lamps → Phone link |
+| HUD message app 1.13 (Android phone) | KakaoTalk, texts and calls, the schedule, the phone's weather and battery, declining a call with a message | Optional: with the QR code under Basic → HUD lamps → Phone link |
 | The controller gate, `mgu-inputgate` 1.3.0 or later | Keeps the car's own list shut while the roller is used, and gives the app the roller to answer or decline a call | Optional: add the `jaimeen77-cmyk/appsKOR` source in the Store, install **Controller gate** and restart the head unit |
 
 → **[What's new (screenshots)](docs/WHATS-NEW.md)** · **[User guide](docs/CLUSTER-REDLINE.md)**
