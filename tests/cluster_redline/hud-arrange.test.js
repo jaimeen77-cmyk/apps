@@ -107,8 +107,15 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
 {const o=make({allHudOutput:'bc'}),texts=()=>{const l=[],cv=new Canvas(1600,520),t=cv.text.bind(cv);cv.text=(x,...a)=>{l.push(String(x));return t(x,...a);};o.page.draw(cv,'',{});return l.join('|');},NOTE=/BC mode: place|BC 모드를 쓰면/;
  o.page.back();assert.strictEqual(o.page.open,'place');assert(NOTE.test(texts()),'on the menu already');const kept=o.v.allHudOutput;o.v.allHudOutput='redline';assert(!NOTE.test(texts()));o.v.allHudOutput=kept;o.tap('place-layout');
  assert(/BC mode: place|BC 모드를 쓰면/.test(texts()));o.tap(o.id('Weather'));assert(!/BC mode: place|BC 모드를 쓰면/.test(texts()),'a feature is common');const p=make();p.scr();assert(!require(path.join(js,'bc-follow')).bcOf(k=>p.page.config()[k],'hud'));}
-// a drive mode's own screen: its layout alone, as before
-{const o=make();o.page.leave();o.page.modeEdit('hud','sport');o.page.bcLayout();assert(!o.page.arranging());assert(!o.find('show-on')&&o.find('presets'));o.page.modeEditEnd(false);}
+// (the user) a BC page's and a drive mode's own layout: the same show buttons and First place, no button to move a feature
+for(const kind of ['bc','mode'])for(const design of ['rl-standard','own','rl-arnav']){const o=make({hudDesign:design,hudWeatherOffsetX:30}),{page,v,find,tap,id}=o;page.leave();page.selectTab(1);
+ if(kind==='mode')page.modeEdit('hud','sport');else{page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';}page.bcLayout();
+ const t=o.scr();for(const k of ['show-on','look-dim','look-box','first-place','back','done'])assert(t.some(x=>x.id===k),kind+' '+k);assert(!t.some(x=>/^part\d/.test(x.id)||x.id==='presets'),'no feature buttons');
+ t.filter(x=>!/^tab/.test(x.id)).forEach((a,i,T)=>{assert(a.x>=0&&a.y>=0&&a.x+a.w<=1600&&a.y+a.h<=520);T.slice(i+1).forEach(b=>assert(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.id+' '+b.id));});
+ const k=design==='rl-standard'?'RlGear':'RpmGauge';if(!page.layoutSelected.has(k))tap(id(k));tap('show-on');assert(/~boxon$/.test(v.layoutPreview));tap('look-dim');assert(/~dimon$/.test(v.layoutPreview));tap('right');assert.strictEqual(v['hud'+k+'OffsetX'],10);
+ tap('first-place');tap('first-place');assert.strictEqual(v['hud'+k+'OffsetX'],0);assert.strictEqual(v.hudWeatherOffsetX,30,'the features stay');tap('right');tap('done');
+ assert.strictEqual(page.open,kind==='bc'?'bc':'modes');assert.strictEqual(v.layoutPreview,'');assert.strictEqual(page.bcEdit,null);assert.strictEqual(page.placeMode,'off');
+ if(kind==='bc')assert.strictEqual(JSON.parse(v.bcHudPages).ID7.trip.layout['hud'+k+'OffsetX'],10,'kept for the page');}
 // Faint: the picture's other tiles at 35 %, the selected one whole; the overlays by their layers' opacity, nothing drawn again
 {const B=require(path.join(js,'arrange-boxes')),compose=require(path.join(js,'hud-compose')),{settings}=require(path.join(js,'policy')),cache=compose.createCache();
  for(const design of ['rl-standard','own']){const cfg=settings({hudDesign:design}),keys=design==='own'?['Gear','RpmValue']:['RlGear','RlRpm'];

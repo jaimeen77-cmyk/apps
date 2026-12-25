@@ -469,7 +469,7 @@ class SettingsPage{
  bcLayoutKeys(d){d=d==='hud'?'hud':'cluster';const keys=this.settings.schema.map(s=>s.key).concat(Object.keys(DEFAULTS));return keys.filter((k,i)=>keys.indexOf(k)===i&&k.indexOf(d)===0&&D.designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}   // (1.5.14) never the HUD features' places: theirs whatever the page or mode
  // (1.6.22) Done: the page's (or the drive mode's) setup kept; Back: cancelled, the settings as they were before it
  bcSnap(d){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=this.settings.get(k);});return snap;}
- bcDone(){this.setPreview(false);this.placeDisplay=null;return this.bcSave();}
+ bcDone(){this.setPreview(false);this.placeDisplay=null;this.placeMode='off';return this.bcSave();}
  bcCancel(){const e=this.bcEdit;if(!e)return false;this.setPreview(false);this.placeDisplay=null;this.placeMode='off';if(e.kind==='mode')return this.modeEditEnd(false);
   if(e.snap)Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
   this.bcEdit=null;this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
@@ -2168,12 +2168,14 @@ class SettingsPage{
   return parts.some(p=>over(this.rawRects(c,p))>over(this.rawRects(cfg,p))+0.5);}
  // (1.6.84, a cafe comment the user passed on: "arrange the layout and the features together") the HUD's Position / size
  // screen: the layout's parts and the features in one. Each keeps its own rules (layoutKind null / 'features'): choosing a
- // part of the other group changes over to it. A BC page's or a drive mode's last step stays the layout alone (its own places).
- arranging(){return this.placeDisplay==='hud'&&!this.bcEdit&&(!this.layoutKind||this.layoutKind==='features');}
+ // part of the other group changes over to it. A BC page's or a drive mode's last step (the user): the same buttons, without
+ // those to move the features, whose places are common to all screens.
+ arranging(){return this.placeDisplay==='hud'&&(!this.layoutKind||this.layoutKind==='features');}
  // the buttons: every layout part and every feature (the user: those off grey, only those on can be moved)
  arrangeChips(cfg){const face=D.partsFor('hud',cfg).map((p,i)=>({p,i,kind:null,id:'partL'+i})),
   all=FEATURE_PARTS.map((p,i)=>({p,i,kind:'features',id:'part'+i})),ar=c=>c.p.kind==='arnav';
   // (the user) AR navigation is a HUD layout, not a feature: its parts in the layout's row, only with that layout
+  if(this.bcEdit)return {face,feat:[]};
   return {face:cfg.hudDesign==='rl-arnav'?face.concat(all.filter(ar)):face,feat:all.filter(c=>!ar(c))};}
  // (the user) a layout itself is not switched on and off here; one hidden before 1.6.84 can still be brought back
  arrangeFixed(cfg,p,kind){return (kind?p.key==='ArNav':p.key==='RpmGauge'&&RL.active(cfg,'hud'))&&!cfg.hudRpmGaugeHidden;}
@@ -2209,11 +2211,12 @@ class SettingsPage{
   // Five columns, or six when a layout has many elements (two rows with Save / load in the last cell).
   // (1.6.84) the HUD: the layout's parts in a row, the features in up to three under it, one switched off here or in its own menu dimmed
   const arr=this.arranging();
-  if(arr){const {face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||c.p.label),x,y,w-10,40,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,40,6,[0,0,0,120]);};
-   const n=face.length+(all?1:0),cl=Math.floor(1360/Math.max(8,n)),per=Math.max(8,Math.ceil(feat.length/3)),cf=Math.floor(1360/per);
-   cv.text(tr('Layout'),84,118,20,'#8d97a4',{literal:true});face.forEach((c,i)=>chip(c,180+i*cl,90,cl));
-   if(all){const at=local.length;this.button(cv,local,tr('All'),180+face.length*cl,90,cl-10,40,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
-   cv.text(tr('Features'),84,164,20,'#8d97a4',{literal:true});feat.forEach((c,i)=>chip(c,180+(i%per)*cf,136+Math.floor(i/per)*44,cf));}
+  if(arr){const {face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);};
+   const n=face.length+(all?1:0),own=!!this.bcEdit,row=own?Math.max(6,Math.ceil(n/2)):Math.max(8,n),cl=Math.floor(1360/row),ch=own?56:40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,per=Math.max(8,Math.ceil(feat.length/3)),cf=Math.floor(1360/per);
+   cv.text(tr('Layout'),84,own?126:118,20,'#8d97a4',{literal:true});face.forEach((c,i)=>chip(c,cx(i),cy(i),cl,ch));
+   if(all){const at=local.length;this.button(cv,local,tr('All'),cx(face.length),cy(face.length),cl-10,ch,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
+   if(own)cv.text(tr('HUD features are common settings: they are moved in Basic, HUD position / size.'),180,246,20,'#8d97a4',{literal:true});
+   else cv.text(tr('Features'),84,164,20,'#8d97a4',{literal:true});feat.forEach((c,i)=>chip(c,180+(i%per)*cf,136+Math.floor(i/per)*44,cf));}
   const guide=this.guideLayout(),columns=parts.length>=10||guide?6:5,cell=columns===6?243:292;
   if(!arr)parts.forEach((p,i)=>this.button(cv,local,tr(p.label),84+(i%columns)*cell,96+Math.floor(i/columns)*62,cell-14,56,()=>this.selectLayoutPart(i),this.layoutSelected.has(p.key),'part'+i));
   const allButton=!arr&&!nav&&!RL.active(cfg,display),allCell=parts.length;

@@ -12,6 +12,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: a HUD layout is not a thing to switch on and off, and AR navigation is a layout. Its parts are in the layout's row, only with that layout, and Whole layout and AR navigation have no on / off button.
 - The user: the readouts are 1 to 4. The layouts that draw them as one group (Standard, Shift lights, Rings, 80s digital, and more on the cluster) have All readouts and each one (`members` / `partAt` in `redline-hud.js`): its own move, size and Hidden on top of the group's. Until one is touched the group stays one tile, drawn as before.
 - The user: with BC mode the screen says that the layout is placed on the BC mode screens (HUD and cluster), on the Position / size menu already.
+- The user: a BC page's Position / size step (and a drive mode's own) has the same buttons, Show features on, Faint, Outline and First place, without those that move a feature. Save / load is gone there on the HUD.
 - **First place** (twice) in place of Save / load there: what is selected goes back to its first place and size; Whole layout takes its elements along. Favourites save the whole arrangement. The HUD's three save slots are left as stored but no longer shown on this screen; the cluster keeps its own.
 - With the features shown, a navigation part being placed has the layout beside it too, whatever the drive mode shows.
 - Fixed: the weather's size read 0 x 0 px, and it counted on past the HUD's edge.
