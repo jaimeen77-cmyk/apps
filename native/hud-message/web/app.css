@@ -30,11 +30,12 @@ button:disabled{opacity:.42}
 .grid .on{color:#FF6674;font-weight:700}.grid .on i{border-color:#FF6674}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{background:#1E2328;border:1.5px solid #1E2328;border-radius:9px;padding:8px 13px;font-size:15px}
-.chips .on{border-color:#FF6674;color:#fff}
+.chips .on{border-color:#FF6674;color:#fff}.chips .dim{color:#7d8690}
 .chips .dot:before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:-1px}
 .size{display:flex;align-items:center;gap:12px;padding:6px 4px}.size span:last-child{width:58px;text-align:right}
 input[type=range]{flex:1;min-width:0;height:36px;accent-color:#C32A39}
 .row{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 4px;min-height:52px;border-bottom:1px solid #1E2328}
+.row.side{padding-left:26px;min-height:46px;color:#C9CFD6}
 .row small{display:block;color:#A3ABB5;font-size:13px}
 .row s{flex:none;text-decoration:none;width:46px;height:26px;border-radius:13px;background:#454B53;position:relative}
 .row s:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#C3C8CE;left:3px;top:3px}

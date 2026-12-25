@@ -2,6 +2,23 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.100 (AR navigation's four readouts apart; the phone's arrangement, part by part; Suggested arrangement for every feature)
+
+- The user, on the phone app's Decorate tab: "in the arrangement readouts 1, 2 ... do not move one by one, the ACC does not move, the turn signals / blind spot signs can only be chosen both at once, and with four readouts on the AR layout 3 and 4 run into each other".
+- AR navigation, car and phone: the two readouts on a side sat 170 image units apart whatever they were, so a wide one (fuel economy, boost) as the 4th ran up to 6 px into the 3rd. The inner one now makes room for the outer one, and both get smaller where the side is full. Measured with the widest figures, so nothing moves with a value. A readout 3 moved by hand can sit up to about 30 px further in with a wide 4th one.
+- HUD arrangement in the car, Outline look: AR navigation's readouts have their outlines too (none were drawn).
+- From phone: a screen can hold the stock ACC area's place and size, when it was set on the phone or came from a car. For the HUD itself and favorites; BC pages and drive modes keep the common one. Moving it does not move the car's own cruise display, only the area where our features give way.
+- Phone app, in the sources for its next version (1.14, not built yet: it must be signed with the same key; 1.13 is unchanged):
+  - AR navigation's readouts can be chosen and dragged (they had no place in the picture). A readout chosen no longer holds on to the one beside it; a tap on the whole layout, all readouts or both sides chooses the part under the finger.
+  - The stock ACC area can be moved and sized.
+  - Turn signals and blind spot signs: both, left or right, each moved and switched off by itself (the size stays common). One switched off is not drawn, the one chosen is drawn strong.
+  - G-G trail offers no readouts any more: it has none.
+- The user, on features lying on each other: "find such problems", "fix it". The first places of headway, traffic light, weather, turn signals, blind spot signs, lane lines, destination and music overlap in nearly every combination, and Suggested arrangement moved only headway, light, weather and vehicle alerts.
+  - Suggested arrangement (car, and phone app 1.14) places all of those that are on, clear of each other and of the layout, as large as fits (down to 60 % with all of them on). Where nothing overlaps after the earlier arrangement, the result is as before. With the RPM screen the car's own speed can still be covered when many are on; the text under the button says so.
+  - A feature switched on for the first time on the car's arrange screen takes a free place. One moved before, or only switched off and on again, stays where it was.
+  - Parts that show only at times (door, phone message, park radar, warnings) are not moved. Saved places stay until the button is pressed.
+- Tests: `spread` (combinations of the eight features on both HUDs and every design: no overlap), `phone-decorate` (every part of every design moves, and alone), `ar-aux-text` (every pair of readouts), `phone-screens`, `bc-features`. Not tried in a car or on a phone yet.
+
 ## HUD Redline 1.6.99 (a BC page takes a phone screen over with its features)
 
 - The user, on 1.6.98: "taken over from the phone in BC mode it should come as it was made, with the common settings too, and be kept and shown like that; the other BC pages have the features where they were, much like a favorite for a drive mode".

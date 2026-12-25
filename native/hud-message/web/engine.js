@@ -2,7 +2,7 @@
 // The phone app's Decorate tab (1.13): one HUD screen being made, drawn and changed with the car app's own code
 // (apps/cluster_redline, bundled by build.sh as car/...), so that the picture and the rules are the car's.
 const D = require('car/display-config'), P = require('car/policy'), RL = require('car/redline-hud'), AB = require('car/arrange-boxes'), O = require('car/outputs'), PS = require('car/phone-screens');
-const compose = require('car/hud-compose'), { SettingsPage } = require('car/settings-ui'), { tr } = require('car/strings'), small = require('car/small-hud');
+const compose = require('car/hud-compose'), { SettingsPage } = require('car/settings-ui'), { tr } = require('car/strings'), small = require('car/small-hud'), SP = require('car/spread');
 const spec = require('car/kit/app-spec.json'), schema = spec.settings;
 const defaultOf = (k) => { const s = schema.find((x) => x.key === k); return s && s.default !== undefined ? s.default : P.DEFAULTS[k]; };
 const KEYS = PS.keys(schema, P.DEFAULTS), CHOICES = PS.choicesOf(schema), JAM = { 'jam-bar': 'Jam top alert bar', 'jam-circle': 'Jam circle alert' };
@@ -39,6 +39,10 @@ const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
 const FEATURES = [['Headway'], ['Light'], ['Weather'], ['LaneLines'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Nav'], ['Text'], ['Lanes'], ['Dest'], ['CarAlert'], ['Danger'], ['Door'], ['Music'], ['Msg'], ['Warm'], ['Pdc'], ['Launch'], ['Acc']];
+// moved whole when chosen: the layout, all its readouts, both sides
+const WHOLE = ['RpmGauge', 'RlRead', 'Turn', 'Blind'];
+/** How far a point is from a rectangle, 0 in it. */
+const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
 const BIG = ['Pdc', 'Msg', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
 const COLOURS = { Headway: 'hudHeadwayColor', Turn: 'hudTurnColor', TurnLeft: 'hudTurnColor', TurnRight: 'hudTurnColor', Blind: 'hudTurnBlindColor', BlindLeft: 'hudTurnBlindColor', BlindRight: 'hudTurnBlindColor', Nav: 'navColor', Text: 'navTextColor' };
 const COLOUR_NAMES = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
@@ -46,7 +50,7 @@ const coloursOf = (k) => k === 'hudHeadwayColor' || k === 'hudTurnBlindColor' ? 
 class Engine {
     constructor(values, isSmall, onChange) {
         this.changed = onChange || (() => {}); this.small = !!isSmall; D.setSmallHud(this.small); this.v = {}; schema.forEach((s) => { this.v[s.key] = s.default; });
-        this.v.hudMsg = 'on'; this.v.driveLock = 'off'; Object.assign(this.v, values || Object.assign(PS.valuesOf(KEYS, () => undefined, defaultOf), FIRST)); this.v.allHudOutput = 'redline'; this.v.hudAnimation = 'on';
+        this.v.hudMsg = 'on'; this.v.driveLock = 'off'; Object.assign(this.v, values || Object.assign(PS.valuesOf(KEYS, () => undefined, defaultOf), FIRST)); if (!values) PS.ACC.forEach((k) => { delete this.v[k]; }); this.v.allHudOutput = 'redline'; this.v.hudAnimation = 'on';
         const self = this, settings = { schema, get: (k) => self.v[k], set: (k, x) => { self.v[k] = x; }, setMany: (o) => { Object.assign(self.v, o); }, onChange() {} };
         this.page = new SettingsPage(settings, () => {}, spec.version); this.page.selectTab(0); this.page.open = 'place'; this.page.placeDisplay = 'hud'; this.page.placeMode = 'off'; this.page.openPlace(null);
         this.layers = new Layers(); this.over = OVERLAYS.map(([id, file, cls, on, tick]) => { const c = new Layers(); return { id, on, tick, c, o: new (FILES[file]()[cls])(c) }; });
@@ -54,11 +58,12 @@ class Engine {
     }
     close() { D.setSmallHud(false); }
     config() { return this.page.configNow(); }
-    values() { return PS.valuesOf(KEYS, (k) => this.v[k], defaultOf); }
+    /** The stock ACC area's place only when it was set here: else the car keeps the one set in the car. */
+    values() { const o = PS.valuesOf(KEYS, (k) => this.v[k], defaultOf); if (!PS.ACC.some((k) => this.v[k] !== undefined)) PS.ACC.forEach((k) => { delete o[k]; }); return o; }
     /** Undo goes back one change; a drag or a slider is one. */
     mark(tag) { const t = JSON.stringify(this.values()); if (tag && this.tag === tag && this.history.length) return; this.tag = tag || null; this.history.push(t); if (this.history.length > 40) this.history.shift(); }
     settle() { this.tag = null; if (this.history.length && this.history[this.history.length - 1] === JSON.stringify(this.values())) this.history.pop(); }
-    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; return true; }
+    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; PS.ACC.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; return true; }
     // ---- the layout
     designs() { const cfg = this.config(); return Object.keys(JAM).concat(RL.stylesFor('hud', cfg)).filter((s) => !NOT_HERE.includes(s)).map((s) => ({ id: s, name: tr(JAM[s] || RL.NAMES[s]) })); }
     design() { const c = this.config(); return RL.active(c, 'hud') ? RL.style(c, 'hud') : c.hudAlertStyle === 'circle' ? 'jam-circle' : 'jam-bar'; }
@@ -68,7 +73,7 @@ class Engine {
     }
     static nameOf(values) { const c = P.settings(values); return tr(RL.active(c, 'hud') ? RL.NAMES[RL.style(c, 'hud')] : JAM[c.hudAlertStyle === 'circle' ? 'jam-circle' : 'jam-bar']); }
     // the readouts: which, and as gauges or text
-    aux() { const c = this.config(), a = D.auxConfig(c.hudAuxConfig), st = this.design(), plain = st === 'arnav' || st === 'music'; return { mode: a.mode, items: a.items.slice(), none: st === 'music', most: a.mode === 'gauges' ? 2 : 4, gauges: !plain, list: D.METRICS.filter((m) => a.mode === 'gauges' ? !(m === 'clock' && RL.VERTICAL_GAUGES.includes(st)) : !D.GAUGE_ONLY.includes(m)).map((id) => ({ id, name: tr(D.LABELS[id]) })) }; }
+    aux() { const c = this.config(), a = D.auxConfig(c.hudAuxConfig), st = this.design(), plain = st === 'arnav' || st === 'music'; return { mode: a.mode, items: a.items.slice(), none: !!RL.ELEMENTS[st] && !RL.ELEMENTS[st].some((x) => /^read/.test(x)), most: a.mode === 'gauges' ? 2 : 4, gauges: !plain, list: D.METRICS.filter((m) => a.mode === 'gauges' ? !(m === 'clock' && RL.VERTICAL_GAUGES.includes(st)) : !D.GAUGE_ONLY.includes(m)).map((id) => ({ id, name: tr(D.LABELS[id]) })) }; }
     setAuxMode(mode) { const a = this.aux(); this.mark(); let items = a.items.filter((m) => mode === 'gauges' || !D.GAUGE_ONLY.includes(m)); if (mode === 'gauges') items = items.slice(0, 2); if (mode !== 'off' && !items.length) items = ['oil']; this.v.hudAuxConfig = JSON.stringify({ mode, items: mode === 'off' ? [] : items }); this.sel = null; this.settle(); }
     toggleAux(id) { const a = this.aux(), i = a.items.indexOf(id); if (i < 0 && a.items.length >= a.most) return false; if (i >= 0 && a.items.length === 1) return false; this.mark(); if (i >= 0) a.items.splice(i, 1); else a.items.push(id); this.v.hudAuxConfig = JSON.stringify({ mode: a.mode, items: a.items }); this.sel = null; this.settle(); return true; }
     // ---- the parts
@@ -78,6 +83,8 @@ class Engine {
     }
     part(id) { return id ? this.chips().find((c) => c.id === id) || null : null; }
     features() { const all = this.chips().filter((c) => c.feature), out = []; FEATURES.forEach((f) => { const c = all.find((x) => x.key === f[0]); if (c) out.push(c); }); all.forEach((c) => { if (!FEATURES.some((f) => f.includes(c.key))) out.push(c); }); return out; }
+    /** The left and the right of a feature with two sides that is on (the turn signals, the blind spot signs), else none. */
+    sides(f) { const l = f.on && FEATURES.find((x) => x[0] === f.key && x.length > 1); return l ? this.chips().filter((c) => c.feature && l.indexOf(c.key) > 0) : []; }
     layoutParts() { return this.chips().filter((c) => !c.feature); }
     select(id) { const c = this.part(id); this.sel = c ? c.id : null; if (c) { this.page.layoutKind = c.chip.kind; this.page.layoutSelected = new Set([c.key]); this.page.layoutPart = c.chip.i; this.page.sizeAxis = 'both'; this.page.arrangeReset = null; this.page.layoutNote = null; } return c; }
     /** Where a part is on the HUD picture: rectangles. */
@@ -85,33 +92,36 @@ class Engine {
         cfg = cfg || this.config(); if (!c) return []; const p = c.chip.p;
         if (c.chip.kind || p.kind === 'arnav') return [].concat(AB.rectOf(cfg, p.kind, p.key) || []);
         if (cfg.hudRpmGaugeHidden && p.key !== 'RpmGauge') return [];
-        if (!RL.active(cfg, 'hud')) return this.ownRects(cfg, p.key);
-        if (cfg.hudDesign === 'rl-arnav') return p.key === 'RpmGauge' ? [].concat(AB.rectOf(cfg, 'arnav', 'ArNav') || []) : [];
+        if (!RL.active(cfg, 'hud')) return SP.ownRects(cfg, p.key);
+        if (cfg.hudDesign === 'rl-arnav' && p.key === 'RpmGauge') return [].concat(AB.rectOf(cfg, 'arnav', 'ArNav') || []);
         return [this.page.rlRect(cfg, p)];
-    }
-    // the default design's parts, from where they are drawn
-    ownRects(cfg, key) {
-        const HUD = require('car/hud-draw'), { placement } = require('car/layout'), at = placement(cfg, 'hud', HUD), top = Math.min(at.th - at.h, at.y + 30), shift = key === 'Gear' ? [-20, 40] : [0, 20];
-        if (key === '') return []; const b = this.page.partBase(cfg, { key }); if (!b) return []; const kx = at.w / HUD.W, ky = at.h / HUD.H, w = (cfg['hud' + key + 'WidthScale'] || 100) / 100, h = (cfg['hud' + key + 'HeightScale'] || 100) / 100, cx = b.x + b.w / 2 + (cfg['hud' + key + 'OffsetX'] || 0) + shift[0], cy = b.y + b.h / 2 + (cfg['hud' + key + 'OffsetY'] || 0) + shift[1];
-        return [{ x: Math.round(at.x + (cx - b.w * w / 2) * kx), y: Math.round(top + (cy - b.h * h / 2) * ky), w: Math.round(b.w * w * kx), h: Math.round(b.h * h * ky) }];
     }
     /** About where the car shows its own things, never drawn over by choice: from photos (small-hud.js), another car can differ a little. */
     stock() {
-        const K = small.K, { x: OX, y: OY } = small.place({ x: 0, y: 0 }), A = D.ACC_AREA, on = (x, y, w, h) => ({ x: Math.round((x - OX) / K), y: Math.round((y - OY) / K), w: Math.round(w / K), h: Math.round(h / K) });
-        return this.small ? [Object.assign({ name: '순정 표지' }, on(37, 82, 46, 49)), Object.assign({ name: '순정 속도' }, on(148, 153, 60, 33))] : [{ name: '순정 속도', x: A.x, y: 310, w: A.w, h: 70 }];
+        const speed = Object.assign({ name: '순정 속도' }, SP.stockSpeed()); return this.small ? [Object.assign({ name: '순정 표지' }, small.back({ x: 37, y: 82, w: 46, h: 49 })), speed] : [speed];
     }
     /** Why the last size did not go further, in the car's words. */
     why() { const n = this.page.layoutNote; return n ? tr(n.text) : ''; }
-    /** What lies at a point of the HUD, the smallest first. */
+    /** What lies at a point of the HUD: one the point is in before one only near it, the smaller one; of two about as large
+     *  (readouts close together), the one whose middle is nearer. */
     at(x, y) {
-        const cfg = this.config(), pad = 8; let best = null, size = Infinity, shown = this.shown(cfg);
-        this.chips().forEach((c) => { if (!c.on || c.feature && !shown(c.key) || c.key === 'Turn' || c.key === 'Blind') return; this.rects(c, cfg).forEach((r) => { if (x < r.x - pad || y < r.y - pad || x > r.x + r.w + pad || y > r.y + r.h + pad) return; const a = r.w * r.h; if (a < size) { size = a; best = c; } }); }); return best;
+        const cfg = this.config(), pad = 8, shown = this.shown(cfg); let best = null, b = null;
+        this.chips().forEach((c) => { if (!c.on || c.feature && !shown(c.key) || c.key === 'Turn' || c.key === 'Blind') return; this.rects(c, cfg).forEach((r) => { if (x < r.x - pad || y < r.y - pad || x > r.x + r.w + pad || y > r.y + r.h + pad) return; const n = { a: r.w * r.h, out: off(r, x, y) > 0, d: Math.hypot((x - r.x - r.w / 2) / r.w, (y - r.y - r.h / 2) / r.h) };
+            if (!b || (n.out !== b.out ? b.out : n.a * 1.5 < b.a || n.a < b.a * 1.5 && n.d < b.d)) { b = n; best = c; } }); }); return best;
     }
+    /** What a finger coming down takes: the chosen part (a little beside it too, it may be small), but not in place of another one of
+     *  its size that is really touched. A whole (both sides, all readouts, the layout) is moved whole; a tap on it then chooses
+     *  the part under the finger (tapped). */
+    grab(x, y) {
+        const c = this.part(this.sel), hit = this.at(x, y); if (!c || !c.on) return hit; const rs = this.rects(c), near = Math.min(...rs.map((r) => off(r, x, y)));
+        if (near > 14) return hit; if (!hit || hit.id === c.id || WHOLE.includes(c.key) && !near) return c;
+        const h = this.rects(hit), area = (l) => Math.min(...l.map((r) => r.w * r.h)); if (Math.min(...h.map((r) => off(r, x, y)))) return c;
+        return near || area(rs) < area(h) * 1.5 ? hit : c;
+    }
+    tapped(x, y) { const c = this.part(this.sel), hit = this.at(x, y); return hit && (!c || hit.id !== c.id) ? hit : null; }
     keysOf(c) { const pre = c.chip.kind || c.chip.p.kind === 'arnav' ? c.chip.p.prefix : 'hud' + c.key; return [pre + 'OffsetX', pre + 'OffsetY']; }
     /** Dragged: from (the places as the finger came down) moved by dx, dy on the HUD, held inside it. */
-    /** The stock cruise display's place belongs to the car (phone-screens.js): not moved here. */
-    fixed(c) { return c.key === 'Acc'; }
-    dragStart() { const c = this.part(this.sel); if (!c || !c.on || this.fixed(c)) return null; this.mark(); const k = this.keysOf(c), cfg = this.config(), at = this.rects(c, cfg)[0]; if (!at) { this.history.pop(); return null; }
+    dragStart() { const c = this.part(this.sel); if (!c || !c.on) return null; this.mark(); const k = this.keysOf(c), cfg = this.config(), at = this.rects(c, cfg)[0]; if (!at) { this.history.pop(); return null; }
         const probe = (key, ax) => { for (const d of [24, -24]) { const r = this.rects(c, Object.assign({}, cfg, { [key]: (cfg[key] || 0) + d }))[0], f = r ? (r[ax] - at[ax]) / d : 0; if (f > 0.05) return f; } return 1; };
         return { c, k, x0: cfg[k[0]] || 0, y0: cfg[k[1]] || 0, fx: probe(k[0], 'x'), fy: probe(k[1], 'y') }; }
     drag(s, dx, dy) {
@@ -121,12 +131,15 @@ class Engine {
         const ox = over(x, x2, V.x, V.x + V.w), oy = over(y, y2, V.y, V.y + V.h); this.v[s.k[0]] = cl(c[s.k[0]] + ox / s.fx); this.v[s.k[1]] = cl(c[s.k[1]] + oy / s.fy);
     }
     /** The chosen part's size in percent and how large it may be, or null. */
-    size() { const c = this.part(this.sel); if (!c || this.fixed(c)) return null; const cfg = this.config(), p = c.chip.p, k = c.chip.kind || p.kind === 'arnav' ? p.scale : 'hud' + c.key + 'WidthScale'; return k && cfg[k] !== undefined ? { v: Math.round(cfg[k]), lo: 50, hi: D.sizeMax('hud') } : null; }
+    size() { const c = this.part(this.sel); if (!c) return null; const cfg = this.config(), p = c.chip.p, k = c.chip.kind || p.kind === 'arnav' ? p.scale : 'hud' + c.key + 'WidthScale'; return k && cfg[k] !== undefined ? { v: Math.round(cfg[k]), lo: 50, hi: D.sizeMax('hud') } : null; }
     // step by step with the car's own rules, until there or not possible
     setSize(v) { this.mark('size' + this.sel); for (let i = 0; i < 80; i++) { const s = this.size(); if (!s || Math.abs(s.v - v) < 3) return true; const before = JSON.stringify(this.values()); this.page.adjust(2, v > s.v ? 1 : -1); if (JSON.stringify(this.values()) === before) return false; const n = this.size(); if ((n.v - v) * (s.v - v) < 0) return true; } return true; }
-    toggle(id, on) { const c = this.part(id); if (!c || c.on === on) return; this.mark(); this.select(id); this.page.arrangeSwitch(); if (!this.part(id) || !on) this.sel = null; else this.sel = id; this.settle(); }
-    first() { const c = this.part(this.sel); if (!c || this.fixed(c)) return; this.mark(); this.select(this.sel); this.page.arrangeDefault(); this.page.arrangeDefault(); this.settle(); }
-    suggest() { this.mark(); Object.assign(this.v, small.arrange(this.config())); this.settle(); }
+    toggle(id, on) { const c = this.part(id); if (!c || c.on === on) return; this.mark(); this.select(id); this.page.arrangeSwitch();
+        // the second side switched off too: the feature itself, so that it comes back with both
+        const all = !on && this.features().find((f) => this.sides(f).some((s) => s.id === id)); if (all && !this.sides(all).some((s) => s.on)) { this.select(all.id); this.page.arrangeSwitch(); }
+        if (!this.part(id) || !on) this.sel = null; else this.sel = id; this.settle(); }
+    first() { const c = this.part(this.sel); if (!c) return; this.mark(); this.select(this.sel); this.page.arrangeDefault(); this.page.arrangeDefault(); this.settle(); }
+    suggest() { this.mark(); Object.assign(this.v, SP.all(this.config())); this.settle(); return { left: SP.overlapping(this.config()).map((l) => tr(l)), speed: SP.onStock(this.config()) }; }
     colours() {
         const c = this.part(this.sel), k = c && COLOURS[c.key]; if (!k) return null; const l = coloursOf(k);
         return { now: this.config()[k], list: Object.keys(l).filter((id) => COLOUR_NAMES[id]).map((id) => ({ id, name: COLOUR_NAMES[id], hex: l[id] })), set: (id) => { this.mark(); this.v[k] = id; this.settle(); } };
@@ -139,7 +152,8 @@ class Engine {
         const cfg = this.config(), V = Object.assign({}, D.HUD_VIEW), shown = this.shown(cfg), c = this.part(this.sel);
         const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
-        const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); o.c.list().forEach((l, i) => layers.push({ id: o.id + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
+        const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
+            o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
         if (c && c.key === 'Msg') {
             const PM = require('car/phone-message'); if (!this.msg) { this.msgc = new Layers(); this.msg = new PM.MessageOverlay(this.msgc); } this.msg.tick(PM.preview('open', cfg.hudMsgText, PM.openBox(cfg)), cfg);
             this.msgc.list().forEach((l, i) => layers.push({ id: 'Msg' + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 }));

@@ -11,7 +11,7 @@ const dof = (k) => { const s = schema.find((x) => x.key === k); return s && s.de
 const screen = (o, small) => ({ id: 'a', name: '야간', small: !!small, savedAt: 1798174800000, values: Object.assign(PS.valuesOf(KEYS, () => undefined, dof), o) });
 // what is a page's own: every switch and place of HUD arrangement, never the layout's or what fits the car
 ['hudHeadway', 'hudHeadwayOffsetX', 'hudWeather', 'hudTurnSignals', 'hudLaneLines', 'hudDoorAlert', 'hudTpms', 'linkTel', 'navColor'].forEach((k) => assert(FEAT.includes(k), k));
-['hudDesign', 'hudAuxConfig', 'hudAlertStyle', 'hudOffsetX', 'hudRpmGaugeOffsetX', 'hudRlLayouts', 'musicLook', 'hudAccOffsetX', 'hudMsg', 'hudModeSetup', 'clusterDesign'].forEach((k) => assert(!FEAT.includes(k), k));
+['hudDesign', 'hudAuxConfig', 'hudAlertStyle', 'hudOffsetX', 'hudRpmGaugeOffsetX', 'hudRlLayouts', 'musicLook', 'hudAccOffsetX', 'hudAccScale', 'hudMsg', 'hudModeSetup', 'clusterDesign'].forEach((k) => assert(!FEAT.includes(k), k));
 { const phone = screen({ hudWeather: 'off', hudHeadwayOffsetX: 44 }).values, own = BF.pack(phone, FEAT, dof, true); assert(JSON.stringify(own).length < 300, 'only what differs'); const back = BF.unpack(own, FEAT, dof); FEAT.forEach((k) => assert.deepStrictEqual(back[k], phone[k], k)); assert.strictEqual(BF.unpack({ v: { hudHeadwayOffsetX: 'x', engineProfile: 'm' } }, FEAT, dof).hudHeadwayOffsetX, dof('hudHeadwayOffsetX')); }
 
 // the settings page, BC mode and the background app's settings, wired as main.js and worker.js do

@@ -253,7 +253,7 @@ function bounds(state,id,d){
  const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true}),0,d);
  f.d=Object.assign({},f.d,{rpm:f.max,gear:8,stage:'D'});f.mode='M';f.blink=true;f.cue=Object.assign({},f.cue,{shift:true});
  f.readouts=(f.readouts||[]).map(r=>Object.assign({},r,{value:'88.88'},r.gauge?{frac:1,lo:888,hi:888}:{}));f.tyres={temp:{FL:-40,FR:-40,RL:-40,RR:-40},bar:{FL:9.9,FR:9.9,RL:9.9,RR:9.9}};f.drive='COMFORT';f.only=id;f.measure=true;   // the longest drive-mode name
- const k=JSON.stringify([id,f.opts.style,f.max,f.redline,f.readouts.map(r=>r.label+(r.gauge?'|g':'')),!!f.car,f.display==='cluster']);   // (1.4.14: the HUD's letters 5 % larger)
+ const k=JSON.stringify([id,f.opts.style,f.max,f.redline,f.readouts.map(r=>r.label+(r.gauge?'|g':'')+(f.opts.style==='arnav'?'|'+r.unit:'')),!!f.car,f.display==='cluster']);   // (1.4.14: the HUD's letters 5 % larger)
  if(boundsCache.has(k))return boundsCache.get(k);
  const cv=bboxCanvas();kit().DRAW.drawLayer(cv,f);
  const b=cv.b,r=b.x1>b.x0?{x:Math.floor(b.x0)-2,y:Math.floor(b.y0)-2,w:Math.ceil(b.x1-b.x0)+4,h:Math.ceil(b.y1-b.y0)+4}:null;
@@ -333,7 +333,7 @@ function keys(state,d){
   else if(id==='alert'||id==='rpm'||id==='gear'&&GEAR_FOLLOWS_REVS.includes(st))v=full;
   else if(id==='gear')v=JSON.stringify(base.concat([f.cue.shift,f.cue.limiter,f.blink]));
   else if(id==='read')v=JSON.stringify(base.concat([f.readouts]));
-  else if(/^read[A-D]$/.test(id))v=JSON.stringify(base.concat([f.readouts['ABCD'.indexOf(id[4])]||null]));
+  else if(/^read[A-D]$/.test(id)){const i='ABCD'.indexOf(id[4]),by=st==='arnav'?f.readouts[i^1]:null;v=JSON.stringify(base.concat([f.readouts[i]||null],by?[by.label,by.unit]:[]));}   // (1.6.100) AR navigation: how large goes by the one beside it
   else if(id==='compass'||id==='heading')v=JSON.stringify(base.concat([f.heading]));   // (Compass: the heading)
   else if(id==='gmeter'||id==='gnow')v=JSON.stringify(base.concat([f.g,f.gg||null]));   // (G-G trail: its trail and peaks)
   else if(id==='carpic')v=JSON.stringify(base.concat([f.car]));   // (the Car layout's picture: its state and frame)

@@ -7,8 +7,8 @@
 const D = require('./display-config'), presence = require('./preview-presence'), PS = require('./phone-screens'), BC = require('./bc-follow');
 // the layout's own, kept in the page's design, aux, alert, look and layout
 const LAYOUT = /^(hudDesign|hudAuxConfig|hudAlertStyle|hudRlLayouts|musicLook)$/;
-/** The settings a page's own features are made of. */
-function keys(schema, defaults) { return PS.keys(schema, defaults).filter((k) => !LAYOUT.test(k) && !D.layoutKey(k)); }
+/** The settings a page's own features are made of. Not the stock ACC area's place: one for the car, the same on every page. */
+function keys(schema, defaults) { return PS.keys(schema, defaults).filter((k) => !LAYOUT.test(k) && PS.ACC.indexOf(k) < 0 && !D.layoutKey(k)); }
 /** What the page keeps of a screen's values. places false: made for the other HUD size, the common places and sizes stay. */
 function pack(values, list, defaultOf, places) {
     const v = {}; list.forEach((k) => { const x = values[k]; if (x === undefined || !places && PS.isPlace(k) || x === defaultOf(k)) return; v[k] = x; });

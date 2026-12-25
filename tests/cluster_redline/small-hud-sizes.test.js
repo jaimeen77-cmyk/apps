@@ -26,7 +26,7 @@ if(process.argv[2]){
  page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,130,'the usual HUD: 130 %');tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,D.defaults.hudHeadwayScale);page.placeMode='off';page.setPreview(false);
  small=true;vals.hudHeadway='simple';vals.hudHeadwayOffsetX=30;const before=JSON.stringify(vals);tap('place-arrange');assert.strictEqual(vals.hudHeadwayScale,200);assert(/~on$/.test(vals.layoutPreview),'shown on the HUD at once');
  assert.deepStrictEqual(page.arrangeOverlaps(page.config()),[]);for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520);
- vals.hudTurnSignals='on';vals.hudWeather='always';assert.deepStrictEqual(page.arrangeOverlaps(page.config()),['Turn signals'],'what still overlaps is named');vals.hudTurnSignals=JSON.parse(before).hudTurnSignals;vals.hudWeather=JSON.parse(before).hudWeather;
+ vals.hudTurnSignals='on';vals.hudWeather='always';assert.deepStrictEqual(page.arrangeOverlaps(page.config()),['Turn signals','Weather'],'what still overlaps is named, both of them');vals.hudTurnSignals=JSON.parse(before).hudTurnSignals;vals.hudWeather=JSON.parse(before).hudWeather;
  tap('place-arrange');const back=JSON.parse(before);['hudHeadwayScale','hudHeadwayOffsetX','hudHeadwayOffsetY','hudLightScale','hudLightOffsetX','hudCarAlertSize'].forEach(k=>assert.strictEqual(vals[k],back[k]===undefined?D.defaults[k]:back[k],k));
  // Size + goes on past 200 there, and stops at 200 on the usual HUD
  page.openLayout('features','Headway');const grow=()=>{for(let i=0;i<90;i++)page.adjust(2,1);return vals.hudHeadwayScale;};vals.hudHeadwayScale=100;vals.hudHeadwayOffsetX=0;scr();assert.strictEqual(grow(),400);

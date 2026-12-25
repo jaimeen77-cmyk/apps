@@ -6,7 +6,9 @@
 // screens.js) hands them on; every value is checked here again before it is used.
 const D = require('./display-config'), MF = require('./mode-fav');
 const MOST = 6, LONG = 20000;
-const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'];   // the last three: Phone call / message, switched on HUD arrangement
+// (1.6.100, the user: "the ACC does not move" on the phone) the stock ACC area's place: in a screen only when it was set there
+const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
+const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'].concat(ACC);   // link...: Phone call / message, switched on HUD arrangement
 // not the HUD's look: kept as set in each car (limits, units, sources, what the car's own signals need, checks)
 const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|hudLaneSensitivity|hudWarmOil|hudWarmRpm|hudRestHours|hudRestRepeat|hudBatteryLow|hudIceTemp|hudIceColdTemp|navShare|navProbeLog|navProbeReset95|navReroute)$|LayoutSlot\d$/;
 /** The settings a saved screen holds, from the schema and the defaults. */
@@ -72,4 +74,4 @@ class PhoneScreens {
     }
     status() { return { on: this.on, list: this.on ? this.list : [] }; }
 }
-module.exports = { MOST, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };
+module.exports = { MOST, ACC, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };
