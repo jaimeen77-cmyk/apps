@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.90: the lane picture's turn arrows can be off
+
+Lane lines, **More settings**, has **Turn arrows · On / Off**. Off, only the amber arrows beside our car in Basic+ and 8-bit go; the bend, the frame round the car ahead, the coloured road and our car's rear lamp stay. On at first. Not checked in a car yet.
+
 ## 1.6.89: the M mark again
 
 The layout picker of the HUD and the cluster has a button at the bottom left, **M mark · Off / On**. Off at first; on, the M mark shows and is listed on Position / size, to be moved and sized. It stays on when another layout is chosen. The BC mode screens have the same button, for each page apart. Not tried in a car yet.

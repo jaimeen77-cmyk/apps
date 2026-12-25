@@ -37,6 +37,18 @@ assert(same(pic(Object.assign({bend:-32},lead('red'))),pic(lead('red'))));
 {let up=0;const O=new LL.LaneOverlay({image:()=>1,pixels(){up++;},set(){},drop(){}}),cfg=(k)=>settings({hudLaneLines:'on',hudLaneSides:'on',hudLaneLook:k}),v=(o)=>Object.assign({},base,{others:[],blind:{left:0,right:0},bend:0},o);
  O.tick(v(),cfg('basic'),false,null,0);O.tick(v({bend:-20}),cfg('basic'),false,null,2000);assert.strictEqual(up,1,'Basic: no bend');O.tick(v(),cfg('8bit'),false,null,2010);assert.strictEqual(up,2);
  O.tick(v({bend:-20}),cfg('8bit'),false,null,2100);assert.strictEqual(up,2,'waits');O.tick(v({bend:-20}),cfg('8bit'),false,null,2600);assert.strictEqual(up,3);O.tick(v({bend:-20,cut:{left:true,right:false}}),cfg('8bit'),false,null,2700);assert.strictEqual(up,4,'at once');}
+// (1.6.90) the turn arrows off: only they go, the rear lamp still flashes; on unless switched off; drawn at once
+assert.deepStrictEqual([undefined,'off','on','x'].map(v=>settings({hudLaneArrows:v}).hudLaneArrows),['on','off','on','on']);
+['plus','8bit'].forEach(look=>['left','right','both'].forEach(ind=>{const p=(o)=>pic(Object.assign({look,wide:true},lead('ok'),o)),turn={indicator:ind,lit:true},on=p({turn}),off=p({turn,arrows:false}),none=p({});
+ const far=(im)=>count(im,amber,0,78)+count(im,amber,122,200);assert(far(on)>40&&far(off)===0,look+' '+ind+': '+far(on)+' / '+far(off));
+ assert(count(off,amber,78,122)>count(none,amber,78,122),look+' '+ind+': the lamp stays');assert(same(p({arrows:false}),none),look+': nothing else changes');}));
+{const t={indicator:'left',lit:true};assert(same(pic({look:'basic',turn:t}),pic({look:'basic',turn:t,arrows:false})),'Basic has none');}
+{let up=0,last=null;const O=new LL.LaneOverlay({image:()=>1,pixels(r,n,b){up++;last=Buffer.from(b);},set(){},drop(){}}),cfg=(a)=>settings({hudLaneLines:'on',hudLaneSides:'on',hudLaneLook:'plus',hudLaneArrows:a}),v=Object.assign({},base,{others:[],blind:{left:0,right:0},bend:0}),t={indicator:'left',lit:true};
+ O.tick(v,cfg('on'),false,t,0);const a=last;O.tick(v,cfg('off'),false,t,100);assert.strictEqual(up,2,'at once');assert(!a.equals(last));}
+{const {SettingsPage,favKeys}=R('settings-ui'),{Canvas}=R('kit/canvas'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
+ const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');page.open='laneMore';
+ const tap=(id)=>{const t=page.draw(new Canvas(1600,520),'',{}).targets.find(x=>x.id===id);assert(t,id);t.act();};
+ tap('lanearrows-off');assert.strictEqual(v.hudLaneArrows,'off');assert.strictEqual(page.config().hudLaneArrows,'off');tap('lanearrows-on');assert.strictEqual(v.hudLaneArrows,'on');assert(favKeys([]).includes('hudLaneArrows'));}
 // the cards: one press; Off keeps the look for the next time; kept in a favourite
 {const {SettingsPage,favKeys}=R('settings-ui'),{Canvas}=R('kit/canvas'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');page.selectTab(0);page.sub='hudLamps';const i=page.keys().indexOf('hudLaneLines');page.activate(i);
