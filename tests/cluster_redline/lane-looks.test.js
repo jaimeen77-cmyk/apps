@@ -58,6 +58,19 @@ assert.deepStrictEqual([undefined,'off','on','x'].map(v=>settings({hudLaneArrows
  ['plus','8bit'].forEach(look=>{const kept={hudLaneLines:'on',hudLaneSides:'on',hudLaneLook:look},drawn=(a)=>{const stored=Object.assign({},kept,a),raw={};Object.keys(DEFAULTS).forEach(k=>{raw[k]=stored[k];});let im=null;
    const O=new LL.LaneOverlay({image:(o)=>{im={w:o.iw,h:o.ih};return 1;},pixels(r,n,b){im.d=Buffer.from(b);},set(){},drop(){}});O.tick(Object.assign({},base,{others:[],blind:{left:0,right:0},bend:0}),settings(raw),false,{indicator:'left',lit:true},0);return count(im,amber,0,78);};
   assert(drawn({})>40&&drawn({hudLaneArrows:'off'})===0,look+': '+drawn({})+' / '+drawn({hudLaneArrows:'off'}));});}
+// (1.6.102, the user) the closing speed off: the picture is the one of a car ahead without it, in every look, its distance
+// and colour stay; no redraw when only the speed changes; on unless switched off; the switch, also from a stored setup
+assert.deepStrictEqual([undefined,'off','on','x'].map(v=>settings({hudLaneClosing:v}).hudLaneClosing),['on','off','on','on']);
+{const {DEFAULTS}=R('policy');assert.strictEqual(DEFAULTS.hudLaneClosing,'on');
+ ['basic','plus','8bit'].forEach(look=>{const run=(a,ld)=>{let up=0,last=null;const O=new LL.LaneOverlay({image:()=>1,pixels(r,n,b){up++;last=Buffer.from(b);},set(){},drop(){}}),c=settings(Object.assign({hudLaneLines:'on',hudLaneSides:'on',hudLaneLook:look},a));
+   ld.forEach((l,i)=>O.tick(Object.assign({},base,{others:[],blind:{left:0,right:0},bend:0,lead:l}),c,false,null,i*2000));return {up,last};},L=(closing,gap)=>({gap:gap||15,level:'red',type:3,closing});
+  const on=run({},[L(-12)]).last,off=run({hudLaneClosing:'off'},[L(-12)]).last;assert(!on.equals(off),look);assert(off.equals(run({},[L(null)]).last),look+': only the speed goes');
+  assert(!off.equals(run({hudLaneClosing:'off'},[L(-12,25)]).last),look+': the distance stays');
+  assert.strictEqual(run({hudLaneClosing:'off'},[L(-12),L(-20)]).up,1,look);assert.strictEqual(run({},[L(-12),L(-20)]).up,2,look);});
+ const {SettingsPage,favKeys}=R('settings-ui'),{Canvas}=R('kit/canvas'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
+ const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');page.open='laneMore';
+ const tap=(id)=>{const t=page.draw(new Canvas(1600,520),'',{}).targets.find(x=>x.id===id);assert(t,id);t.act();};
+ tap('laneclosing-off');assert.strictEqual(v.hudLaneClosing,'off');assert.strictEqual(page.config().hudLaneClosing,'off');tap('laneclosing-on');assert.strictEqual(v.hudLaneClosing,'on');assert(favKeys([]).includes('hudLaneClosing'));}
 // the cards: one press; Off keeps the look for the next time; kept in a favourite
 {const {SettingsPage,favKeys}=R('settings-ui'),{Canvas}=R('kit/canvas'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');page.selectTab(0);page.sub='hudLamps';const i=page.keys().indexOf('hudLaneLines');page.activate(i);

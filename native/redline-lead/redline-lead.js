@@ -89,7 +89,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.27 (app 1.6.43, the user): the phone's settings page and the problem report's (setup.js)
 // 0.14.28 (app 1.6.61, the user: a log with the car's own navigation, then without it): nav-capture.log back, for the car's speed cameras
 // 0.15.14 (app 1.6.91): the phone app 1.12 paired with six digits instead of the QR (pair.js)
-// 0.15.16 (app 1.6.101): the phone app 1.14 only
+// 0.15.16 (app 1.6.103): the phone app 1.14 only
 // 0.15.15 (app 1.6.98): the HUD screens kept on the phone (screens.js), and the car's own to it
 // 0.15.13 (app 1.6.88): a ringing call declined, answered or texted by the phone app 1.11 (messages.js)
 // 0.15.12 (app 1.6.85): the phone app 1.10 (finds the car sooner); the page's firewall rule tried again (share.js)

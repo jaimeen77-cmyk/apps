@@ -97,9 +97,9 @@ const LANE_LOOKS=[['off','Off'],['basic','Basic'],['plus','Basic+'],['8bit','8-b
 // the cards' pictures, drawn once for each colour chosen (a bend to the left, a car close ahead); null: a canvas without pictures
 const LANE_PICS={};
 function lanePic(look,cfg){
- const own=look==='8bit',key=[look,own?'':cfg.hudLaneSurface,own?'':cfg.hudLaneCars].join('|');
+ const own=look==='8bit',key=[look,own?'':cfg.hudLaneSurface,own?'':cfg.hudLaneCars,cfg.hudLaneClosing].join('|');
  if(LANE_PICS[key]===undefined){let im=null;try{const l={type:'dashed',color:'white'};
-  im=require('./lane-lines').draw({wide:true,left:l,right:l,levels:{left:'ok',right:'ok'},lead:{gap:15,level:'red',type:3,closing:-12},look,bend:look==='basic'?0:-34,surface:own||cfg.hudLaneSurface!=='green'?'dark':'green',cars:!own&&cfg.hudLaneCars==='white'?'white':'grey'},300,126);im={d:Uint8ClampedArray.from(im.d),w:im.w,h:im.h};}catch(e){}
+  im=require('./lane-lines').draw({wide:true,left:l,right:l,levels:{left:'ok',right:'ok'},lead:{gap:15,level:'red',type:3,closing:cfg.hudLaneClosing==='off'?null:-12},look,bend:look==='basic'?0:-34,surface:own||cfg.hudLaneSurface!=='green'?'dark':'green',cars:!own&&cfg.hudLaneCars==='white'?'white':'grey'},300,126);im={d:Uint8ClampedArray.from(im.d),w:im.w,h:im.h};}catch(e){}
   Object.keys(LANE_PICS).filter(k=>k.split('|')[0]===look).forEach(k=>delete LANE_PICS[k]);LANE_PICS[key]=im;}
  return LANE_PICS[key];
 }
@@ -155,7 +155,7 @@ const NAV_STRETCH=['hudNav','hudText','hudLanes','hudDest'].reduce((a,p)=>a.conc
 const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','hudRlLayouts','clusterRlLayouts','navTextColor','bcHmi','bcPages','bcHudPages','bcStart',
  // (1.3.106) the options added since that a favourite left out: drive-mode display, BC follow, lane lines, the 3D icons, the
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
- 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','calmTone','greetHello','greetBye','greetBrief','greetPlan','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
+ 'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','calmTone','greetHello','greetBye','greetBrief','greetPlan','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
@@ -245,7 +245,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','electricCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','electricCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -1065,7 +1065,7 @@ class SettingsPage{
   LANE_LOOKS.forEach(([k,l],i)=>{const x=84+i*367;
    this.button(cv,local,'',x,146,351,226,()=>{if(k!=='off')this.settings.set('hudLaneLook',k);this.settings.set('hudLaneLines',k==='off'?'off':'on');this.changed();},now===k,'lanes-'+k);
    cv.fillRect(x+14,160,323,144,'#020305');
-   const im=k==='off'?null:lanePic(k,cfg);if(im)picture(cv,'lane|'+[k,cfg.hudLaneSurface,cfg.hudLaneCars].join('|'),im,x+25,169);else if(k==='off')cv.text(tr('Not shown'),x+175,240,22,'#7f8b9a',{align:'center',literal:true});
+   const im=k==='off'?null:lanePic(k,cfg);if(im)picture(cv,'lane|'+[k,cfg.hudLaneSurface,cfg.hudLaneCars,cfg.hudLaneClosing].join('|'),im,x+25,169);else if(k==='off')cv.text(tr('Not shown'),x+175,240,22,'#7f8b9a',{align:'center',literal:true});
    cv.text(tr(l),x+175,350,30,'#f3f5f7',{align:'center',font:'bold',literal:true});});
   cv.text(tr('Basic+ and 8-bit: the road bends in a curve · a frame round the car ahead · the road coloured when it is close · turn arrows'),100,402,19,'#c1cddd',{literal:true});
   cv.text(tr('Side lanes: the opposite carriageway is not drawn once it is recognised (a yellow line or oncoming cars).'),100,428,17,'#91a1b6',{literal:true});
@@ -1082,22 +1082,24 @@ class SettingsPage{
   // (1.5.22, the user) the drive modes the lane lines show in: any of Sport / Comfort / Eco / Adaptive (each press
   // adds or takes one away); the sporty modes count as Sport, and so on (display-config laneGroup)
   {const chosen=D.laneModesOf(cfg.hudLaneModes).split(',').filter(Boolean);
-   row('Drive modes shown in',146,[['sport','Sport'],['comfort','Comfort'],['eco','Eco'],['adaptive','Adaptive']].map(([m,l])=>{const on=chosen.indexOf(m)>=0;return [l,on,'lanemode-'+m,()=>set('hudLaneModes',D.laneModesOf((on?chosen.filter(c=>c!==m):chosen.concat(m)).join(',')))];}));
-   cv.text(tr(chosen.length?'Lane lines and headway: only in the modes chosen':'No mode chosen: the lane lines and headway show in none'),1196,179,16,chosen.length?'#ffad45':'#ff6b6b',{literal:true});}
+   row('Drive modes shown in',140,[['sport','Sport'],['comfort','Comfort'],['eco','Eco'],['adaptive','Adaptive']].map(([m,l])=>{const on=chosen.indexOf(m)>=0;return [l,on,'lanemode-'+m,()=>set('hudLaneModes',D.laneModesOf((on?chosen.filter(c=>c!==m):chosen.concat(m)).join(',')))];}));
+   cv.text(tr(chosen.length?'Lane lines and headway: only in the modes chosen':'No mode chosen: the lane lines and headway show in none'),1196,173,16,chosen.length?'#ffad45':'#ff6b6b',{literal:true});}
   // the amber warning's sensitivity (1.3.95; 1.4.41, the user: off, 1, 5 (the default) or 10 cm from the line)
-  row('Lane line warning',216,[['off','Off'],['1','1 cm'],['5','5 cm'],['10','10 cm']].map(o=>[o[1],(cfg.hudLaneSensitivity||'5')===o[0],'lanesens-'+o[0],()=>set('hudLaneSensitivity',o[0])]));
-  row('Cut-in and pedestrian warnings',286,[['on','On'],['off','Off']].map(o=>[o[1],(cfg.hudRoadAlerts==='off'?'off':'on')===o[0],'lanes-road-'+o[0],()=>set('hudRoadAlerts',o[0])]));
+  row('Lane line warning',206,[['off','Off'],['1','1 cm'],['5','5 cm'],['10','10 cm']].map(o=>[o[1],(cfg.hudLaneSensitivity||'5')===o[0],'lanesens-'+o[0],()=>set('hudLaneSensitivity',o[0])]));
+  row('Cut-in and pedestrian warnings',272,[['on','On'],['off','Off']].map(o=>[o[1],(cfg.hudRoadAlerts==='off'?'off':'on')===o[0],'lanes-road-'+o[0],()=>set('hudRoadAlerts',o[0])]));
   // (1.6.90, a user: the same arrows as the HUD turn signal's, confusing) the turn arrows of Basic+ and 8-bit; the rear lamp stays
-  row('Turn arrows (Basic+, 8-bit)',286,[['on','On'],['off','Off']].map(o=>[o[1],(cfg.hudLaneArrows==='off'?'off':'on')===o[0],'lanearrows-'+o[0],()=>set('hudLaneArrows',o[0])]),1124);
+  row('Turn arrows (Basic+, 8-bit)',272,[['on','On'],['off','Off']].map(o=>[o[1],(cfg.hudLaneArrows==='off'?'off':'on')===o[0],'lanearrows-'+o[0],()=>set('hudLaneArrows',o[0])]),1124);
   // the lane's surface (1.3.85: the dark road, or lit green) and the cars' colour (1.5.25: grey or white); the 8-bit look has its own
-  row('Lane colour (Basic, Basic+)',356,[['dark','Default'],['green','Lime green']].map(o=>[o[1],cfg.hudLaneSurface===o[0],'lanesurface-'+o[0],()=>set('hudLaneSurface',o[0])]));
-  row('Car colour (Basic, Basic+)',356,[['grey','Grey'],['white','White']].map(o=>[o[1],cfg.hudLaneCars===o[0],'lanecars-'+o[0],()=>set('hudLaneCars',o[0])]),1124);
+  row('Lane colour (Basic, Basic+)',338,[['dark','Default'],['green','Lime green']].map(o=>[o[1],cfg.hudLaneSurface===o[0],'lanesurface-'+o[0],()=>set('hudLaneSurface',o[0])]));
+  row('Car colour (Basic, Basic+)',338,[['grey','Grey'],['white','White']].map(o=>[o[1],cfg.hudLaneCars===o[0],'lanecars-'+o[0],()=>set('hudLaneCars',o[0])]),1124);
+  // (1.6.102, the user) the car ahead's closing speed (-12 km/h) in every look; its distance stays
+  row('Closing speed (km/h)',404,[['on','On'],['off','Off']].map(o=>[o[1],(cfg.hudLaneClosing==='off'?'off':'on')===o[0],'laneclosing-'+o[0],()=>set('hudLaneClosing',o[0])]));
   // the live status, when there is one, else what the lines mean
   if(cfg.hudLaneLines==='on'&&x){const on=x.helper==='connected',n=x.now,side=(s,lb)=>tr(lb)+' '+(s?Math.abs(s.y).toFixed(2)+' m · '+tr(s.type)+' · '+tr(s.color)+' · '+tr('margin')+' '+s.margin.toFixed(2)+' m':'-');
-   cv.text(tr('Lead-car helper')+': '+(on?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)'))+' · '+tr('received')+' '+f(x.rx)+' · '+tr('lines')+' '+f(x.lines)+' · '+tr('visibility')+' '+f(x.visibility),100,474,15,on&&x.rx?'#5ee08f':on?'#c1cddd':'#ffad45',{literal:true});
-   cv.text(n?side(n.left,'Left')+'   '+side(n.right,'Right')+(n.width!==null?'   '+tr('lane width')+' '+n.width.toFixed(2)+' m':''):tr('no lane lines seen'),100,496,15,n?'#c1cddd':'#7f8b9a',{literal:true});}
-  else{cv.text(tr('The lines either side of the car as the front camera sees them, above the headway badge. Near a line for 0.7 s amber (from 30 km/h), on the line red (blue with the turn signal: a lane change).'),100,438,16,'#c1cddd',{literal:true});
-   cv.text(tr('Needs the lead-car helper (installed with Cluster Redline from the Store).'),100,474,16,'#91a1b6',{literal:true});}
+   cv.text(tr('Lead-car helper')+': '+(on?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)'))+' · '+tr('received')+' '+f(x.rx)+' · '+tr('lines')+' '+f(x.lines)+' · '+tr('visibility')+' '+f(x.visibility),100,480,15,on&&x.rx?'#5ee08f':on?'#c1cddd':'#ffad45',{literal:true});
+   cv.text(n?side(n.left,'Left')+'   '+side(n.right,'Right')+(n.width!==null?'   '+tr('lane width')+' '+n.width.toFixed(2)+' m':''):tr('no lane lines seen'),100,502,15,n?'#c1cddd':'#7f8b9a',{literal:true});}
+  else{cv.text(tr('The lines either side of the car as the front camera sees them, above the headway badge. Near a line for 0.7 s amber (from 30 km/h), on the line red (blue with the turn signal: a lane change).'),100,480,15,'#c1cddd',{literal:true});
+   cv.text(tr('Needs the lead-car helper (installed with Cluster Redline from the Store).'),100,502,15,'#91a1b6',{literal:true});}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.4.8) HUD · give way to ACC: on / off, what it does, and the stock ACC's area (Position / size)

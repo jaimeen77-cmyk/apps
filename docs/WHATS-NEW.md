@@ -21,9 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.6.101: phone app 1.14, parts moved one by one
+## 1.6.103: phone app 1.14, parts moved one by one
 
 On the phone's Decorate tab, AR navigation's readouts 1 to 4, the stock ACC area, and the left and right turn signal and blind spot sign are each chosen and moved by themselves. **Suggested arrangement** places every feature that is on without overlaps. Not tried on a phone yet.
+
+## 1.6.102: the closing speed in the lane picture can be switched off
+
+**HUD lamps → Lane lines → More settings → Closing speed** off takes only the number such as `-12 km/h` out of the lane picture. The distance and the warning colours stay. It is on at first.
 
 ## 1.6.100: AR navigation's four readouts no longer touch
 

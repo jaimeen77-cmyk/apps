@@ -2,10 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.101 (the phone app 1.14 comes with it), lead helper 0.15.16, phone app 1.14
+## HUD Redline 1.6.103 (the phone app 1.14 comes with it), lead helper 0.15.16, phone app 1.14
 
 - The phone app's part of 1.6.100, built: on the Decorate tab every part is chosen and moved by itself (AR navigation's readouts, the stock ACC area, the left and the right turn signal and blind spot sign), and Suggested arrangement places every feature that is on.
 - The car app and the helper are otherwise as before. Not tried on a phone yet.
+
+## HUD Redline 1.6.102 (the lane picture's closing speed can be switched off)
+
+- The user: can the speed in the lane display be switched off? Lane lines, More settings has **Closing speed (km/h)**, On (as before) or Off: the speed difference to the car ahead goes from the picture in Basic, Basic+ and 8-bit, its distance and the warning colours stay. The look cards show it too. The headway badge's own closing speed is unchanged.
+- 1.6.101 was kept for the phone app 1.14 that is waiting to be signed (it became 1.6.103). Not tried in a car yet.
+- Tests: `lane-looks`.
 
 ## HUD Redline 1.6.100 (AR navigation's four readouts apart; the phone's arrangement, part by part; Suggested arrangement for every feature)
 
@@ -13,7 +19,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - AR navigation, car and phone: the two readouts on a side sat 170 image units apart whatever they were, so a wide one (fuel economy, boost) as the 4th ran up to 6 px into the 3rd. The inner one now makes room for the outer one, and both get smaller where the side is full. Measured with the widest figures, so nothing moves with a value. A readout 3 moved by hand can sit up to about 30 px further in with a wide 4th one.
 - HUD arrangement in the car, Outline look: AR navigation's readouts have their outlines too (none were drawn).
 - From phone: a screen can hold the stock ACC area's place and size, when it was set on the phone or came from a car. For the HUD itself and favorites; BC pages and drive modes keep the common one. Moving it does not move the car's own cruise display, only the area where our features give way.
-- Phone app, in the sources (built as 1.14 with 1.6.101):
+- Phone app, in the sources (built as 1.14 with 1.6.103):
   - AR navigation's readouts can be chosen and dragged (they had no place in the picture). A readout chosen no longer holds on to the one beside it; a tap on the whole layout, all readouts or both sides chooses the part under the finger.
   - The stock ACC area can be moved and sized.
   - Turn signals and blind spot signs: both, left or right, each moved and switched off by itself (the size stays common). One switched off is not drawn, the one chosen is drawn strong.
