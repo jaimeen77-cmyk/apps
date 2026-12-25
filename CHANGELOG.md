@@ -10,7 +10,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - While on it is the last part of the layout on Position / size (the cluster's default design: upper and lower). Tyres & trip has it too now; the cluster's Music layout (the cover fills it) has neither the mark nor the button. The line that was beside the mark stays gone.
 - Its first place no longer covers a readout, a gauge or a frame on Shift lights, Hexagon, Sport dial, Compass and AR navigation; a test checks every layout with every kind of readouts. On the HUD it is inside what the windscreen shows (`HUD_VIEW`), checked too.
 - The cluster's Position / size: with the mark among many readouts the buttons are a little narrower, so that none is under Save / load.
-- Updated while a BC mode page shows: the mark set there does not stay on the common screen afterwards (what a version before kept of it says nothing of the mark).
+- Updated while a BC mode page shows: the mark set there does not stay on the common screen afterwards (what a version before kept of it says nothing of the mark). A favourite registered or loaded while such a page shows keeps its own mark, not the page's.
 
 ## HUD Redline 1.6.88 (a call declined with a message), lead helper 0.15.13, phone app 1.11
 

@@ -23,6 +23,12 @@ for(const d of ['hud','cluster']){
   f.here('trip');BC.setNow({cluster:false,hud:false});assert.strictEqual(on(),common===false,'back to the common screen');}
  // updated while in BC mode: the common screen kept by a version before says nothing of the mark: it was off, and set up again so too
  {BC.setNow({cluster:false,hud:false});delete v[mk];v.bcCommon=JSON.stringify({[d]:{[d+'Design']:'rl-standard'}});v[mk]=false;f.restore(d);assert(!on(),'kept by 1.6.88: off on the common screen');}
+ // favourites while a page with the mark shows, the common screen's never pressed (undefined), kept by a version before (old), or off
+ for(const common of ['undefined','old','off']){const start=()=>{BC.setNow({cluster:false,hud:false});v.bcCommon='';page.open=null;v[d+'Design']='rl-standard';if(common==='off')v[mk]=true;else delete v[mk];
+   BC.setNow({cluster:d==='cluster',hud:d==='hud'});f.here('trip');assert(on());if(common==='old'){const all=JSON.parse(v.bcCommon);delete all[d][mk];v.bcCommon=JSON.stringify(all);}};
+  start();v.favorite1='';page.registerFavorite(1);assert.notStrictEqual(JSON.parse(v.favorite1).values[mk],false,d+' '+common+': the page\'s mark is not in the favourite');
+  start();v.favorite2=JSON.stringify({version:1,savedAt:1,values:{[d+'Design']:'rl-dial',[mk]:false,['all'+N+'Output']:'bc',['sport'+N+'Output']:'redline'}});page.lastFavLoad=0;page.loadFavorite(2);BC.setNow({cluster:false,hud:false});
+  assert.strictEqual(v[d+'Design'],'rl-dial');assert(on(),d+' '+common+': the favourite\'s mark is there as BC mode ends');v.favorite1=v.favorite2='';}
  // a drive mode's own screen: the same button and part
  {v[mk]=true;page.selectTab(d==='hud'?1:2);page.modeEdit(d,'sport');tap('rl-mmark');tap('rl-arc');page.choose(2);assert(page.layoutParts().some(p=>p.key==='RlMark'));tap('done');const s=JSON.parse(v[d+'ModeSetup']).sport.screen;assert.strictEqual(s.layout[mk],false);assert(!on(),'the common screen as it was');assert.strictEqual(D.screenValues(s,d)[mk],false);}
  f.stop();}

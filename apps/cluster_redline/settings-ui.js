@@ -800,7 +800,7 @@ class SettingsPage{
  // not on the cluster's Music layout: the album cover fills it
  markButton(cfg){return !(this.display()==='cluster'&&cfg.clusterDesign==='rl-music');}
  // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button as that page has it
- pageMark(setup,d){const k=d+'RlMarkHidden',own=setup&&setup.layout&&setup.layout[k],kept=BC.parse(this.settings.get('bcCommon'),{})[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
+ pageMark(setup,d){const k=d+'RlMarkHidden',own=setup&&setup.layout&&setup.layout[k],kept=BC.commonOf(this.settings.get('bcCommon'))[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
  toggleMark(){const d=this.display();this.settings.set(d+'RlMarkHidden',D.markOn(this.config(),d));this.changed();}
  // The car's turn signal input, for checking in the car: subscription, notifications received, last direction.
  turnStatus(){
@@ -1843,14 +1843,14 @@ class SettingsPage{
  // with samples at their places), so it shows whatever the drive mode is set to.
  // (1.5.9) BC mode keeps each display's own screen aside while it shows its pages (bc-follow.js, bcCommon) and puts it
  // back as it leaves: {key: value} of what is kept, for the displays in BC mode now
- bcKept(){let all={};try{all=JSON.parse(this.settings.get('bcCommon')||'{}')||{};}catch(e){all={};}const out={};
+ bcKept(){const all=BC.commonOf(this.settings.get('bcCommon'));const out={};
   ['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')Object.assign(out,v);});return out;}
  // the settings a favourite changes; a display in BC mode: its screen also goes where BC mode keeps the display's own one
  // (it comes back as BC mode ends; the page shows meanwhile, as before)
  // (1.6.80) the drive modes set to a favourite now stay so
  favChanges(fav){const v=this.favValues(fav),cfg=this.config();['hud','cluster'].forEach(d=>{const o={};['sport','all'].forEach(m=>{const k=m+(d==='hud'?'Hud':'Cluster')+'Output';o[k]=v[k];});if(MF.used({hudModeSetup:cfg[d+'ModeSetup']}))v[d+'ModeSetup']=MF.keepFavs(v[d+'ModeSetup'],d,Object.assign({},cfg,o));});return this.changesTo(v);}
  changesTo(target){const changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
-  let all={};try{all=JSON.parse(this.settings.get('bcCommon')||'{}')||{};}catch(e){all={};}let moved=false;
+  const all=BC.commonOf(this.settings.get('bcCommon'));let moved=false;
   ['hud','cluster'].forEach(d=>{const v=all[d];if(!v||typeof v!=='object')return;Object.keys(v).forEach(k=>{if(target[k]!==undefined&&v[k]!==target[k]){v[k]=target[k];moved=true;}});});
   if(moved)changes.bcCommon=JSON.stringify(all);return changes;}
  tryFavorite(n){

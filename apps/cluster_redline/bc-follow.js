@@ -68,6 +68,9 @@ function pagesOf(text,hmi,display){const d=display==='hud'?'hud':'cluster',saved
  out[k]=s&&s.kind==='skip'?S.keep:s&&KINDS[d].includes(s.kind)?s:DEFAULT_PAGES[d][hmi][k]||S.keep;});return out;}
 /** The pages a BC press goes through, in the cluster's order (every page since 1.3.48). */
 function cycleOf(text,hmi){return PAGES[hmi].map(([k])=>k);}
+// The common screens kept (bcCommon). (1.6.89) One that says nothing of the M mark (never pressed there, or kept by a
+// version before) had it off: said here for everyone who reads it, so that a page's mark is never taken for its own.
+function commonOf(text){const all=parse(text,{});['hud','cluster'].forEach(d=>{const v=all[d],k=d+'RlMarkHidden';if(v&&typeof v==='object'&&v[k]===undefined)v[k]=true;});return all;}
 class BcFollow {
  // o: { settings, signals, log, apply: (values) => void (sets the cluster's design, keeping each design's layout), changed, clock }
  constructor(o){
@@ -138,7 +141,7 @@ class BcFollow {
  /** (1.6.47) a look chosen on the settings screen while the display shows a BC page with the Music layout: kept for that page. */
  setLook(d,look){const page=this.current();if(!page||!this.bcOn(d)||!shared.now[d])return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
   if(!setup||setup.kind!=='redline'||setup.design!=='rl-music')return;const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},setup,{look});this.settings.set(pk,JSON.stringify(all));}
- saved(){return parse(this.get('bcCommon'),{});}
+ saved(){return commonOf(this.get('bcCommon'));}
  /** The display's common screen, kept as it goes into BC mode (once: a restart in BC mode keeps the first). */
  keep(d){const all=this.saved();if(all[d])return;const v={};commonKeys(d,this.settings).forEach(k=>{const x=this.get(k);if(x!==undefined)v[k]=x;});
   all[d]=v;this.settings.set('bcCommon',JSON.stringify(all));}
@@ -155,7 +158,7 @@ class BcFollow {
   all[hmi][page]=next;this.settings.set(pk,JSON.stringify(all));}
  restore(d){if(!this.saved()[d])return;let edited=false;try{edited=!!(this.beforeLeave&&this.beforeLeave(d));}catch(e){this.log.warn('bc follow: '+e);}
   if(!edited)this.keepPage(d);
-  const all=this.saved(),v=all[d];if(!v)return;delete all[d];if(v[d+'RlMarkHidden']===undefined)v[d+'RlMarkHidden']=true;   // (1.6.89) kept by a version before: the M mark was off
+  const all=this.saved(),v=all[d];if(!v)return;delete all[d];
   const set=(k,x)=>{if(this.get(k)!==x)this.settings.set(k,x);};
   if(typeof this.settings.setMany==='function'){const ch={};Object.keys(v).forEach(k=>{if(this.get(k)!==v[k])ch[k]=v[k];});ch.bcCommon=JSON.stringify(all);this.settings.setMany(ch);}
   else{Object.keys(v).forEach(k=>set(k,v[k]));this.settings.set('bcCommon',JSON.stringify(all));}
@@ -163,4 +166,4 @@ class BcFollow {
  status(){return {state:this.state,error:this.error,presses:this.presses,page:this.current()};}
  stop(){this.token++;if(this.sub)try{this.sub.shutdown();}catch(e){}this.sub=null;const i=shared.listeners.indexOf(this.onNow);if(i>=0)shared.listeners.splice(i,1);}
 }
-module.exports={commonKeys,setNow,anyBc,bcOf,BcFollow,PAGES,DEFAULT_PAGES,KINDS,PAGES_KEY,DISPLAYS,pagesOf,cycleOf,parse,LIGHT,BC_BIT};
+module.exports={commonOf,commonKeys,setNow,anyBc,bcOf,BcFollow,PAGES,DEFAULT_PAGES,KINDS,PAGES_KEY,DISPLAYS,pagesOf,cycleOf,parse,LIGHT,BC_BIT};
