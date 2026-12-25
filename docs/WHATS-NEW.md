@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.102: the closing speed in the lane picture can be switched off
+
+**HUD lamps → Lane lines → More settings → Closing speed** off takes only the number such as `-12 km/h` out of the lane picture. The distance and the warning colours stay. It is on at first.
+
 ## 1.6.100: AR navigation's four readouts no longer touch
 
 On the AR navigation layout a long 4th readout, such as fuel economy or boost, ran into the 3rd. The one beside a wide readout now makes room, and both get a little smaller where there is not enough of it.

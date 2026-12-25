@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.102 (the lane picture's closing speed can be switched off)
+
+- The user: can the speed in the lane display be switched off? Lane lines, More settings has **Closing speed (km/h)**, On (as before) or Off: the speed difference to the car ahead goes from the picture in Basic, Basic+ and 8-bit, its distance and the warning colours stay. The look cards show it too. The headway badge's own closing speed is unchanged.
+- 1.6.101 is kept for the phone app 1.14 that is waiting to be signed. Not tried in a car yet.
+- Tests: `lane-looks`.
+
 ## HUD Redline 1.6.100 (AR navigation's four readouts apart; the phone's arrangement, part by part; Suggested arrangement for every feature)
 
 - The user, on the phone app's Decorate tab: "in the arrangement readouts 1, 2 ... do not move one by one, the ACC does not move, the turn signals / blind spot signs can only be chosen both at once, and with four readouts on the AR layout 3 and 4 run into each other".

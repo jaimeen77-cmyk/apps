@@ -1,4 +1,4 @@
-# HUD Redline 1.6.100 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.102 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.15**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.100** at the top right means it is done.
+4. Open the app: **v1.6.102** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -278,6 +278,7 @@ Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-posi
 | Lane colour | Default (dark road) / Lime green | Lime green is lighter nearer the car. With side lanes, all three lanes alike. Not in 8-bit. |
 | Car colour | Grey / White | The cars in the picture. Not in 8-bit. |
 | Turn arrows (1.6.90) | On (default) / Off | The amber arrows beside our car in Basic+ and 8-bit. Off, only the arrows go; our car's rear lamp still flashes. Apart from the HUD turn signal. |
+| Closing speed (1.6.102) | On (default) / Off | The speed difference to the car ahead (`-12 km/h`) at the top of the picture, in every look. Off, the distance and the warning colours stay. The headway badge has its own (**Simple** shows none). |
 | Cut-in and pedestrian warnings | On (default) / Off | A car cutting in and a pedestrian or cyclist in our path drawn in the warning colour on the lane picture (lane lines on). |
 | Lane line warning | Off / 1 cm / 5 cm (default) / 10 cm | That close to a line, its half turns amber. Over the line it is red whatever this says. |
 
@@ -298,7 +299,7 @@ What the picture shows:
 
 - The **lines** as the camera reports them: dashed, solid, double, road edge; white or yellow. The floor's grid reaches as far ahead as the road.
 - **Lane warning**: near a line for 0.7 s its half turns amber (from 30 km/h), over it red; with the turn signal towards it, cyan (a lane change, no warning).
-- **The car ahead**: the kind the camera reports (car, truck, motorbike, bicycle, pedestrian) at its distance, the headway colour on the road under it; its distance and closing speed at the top right.
+- **The car ahead**: the kind the camera reports (car, truck, motorbike, bicycle, pedestrian) at its distance, the headway colour on the road under it; its distance and closing speed at the top right (**More settings** can turn the speed off, 1.6.102).
 - **Our car** is an M3 from behind. With the turn signal on, its rear lamp on that side flashes amber in the car's own rhythm (both with the hazards).
 - **Cut-in**: a car coming into our lane drawn in the warning colour with an arrow, and `Cut-in` with its distance in a top corner. **Pedestrian / cyclist** the same way. Tuned on recorded scenes to cut wrong warnings.
 - No lines seen for 1.2 s hides the picture. The bottom lines of More settings show the helper's connection, what was received, the lines seen, each line's distance, type and margin, and the lane width.
