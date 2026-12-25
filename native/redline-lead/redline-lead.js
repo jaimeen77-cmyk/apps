@@ -88,7 +88,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.26 (app 1.6.40, the user: a seat belt alert): the seat belt / seat occupancy value check (explore.js BELT), with the probe log
 // 0.14.27 (app 1.6.43, the user): the phone's settings page and the problem report's (setup.js)
 // 0.14.28 (app 1.6.61, the user: a log with the car's own navigation, then without it): nav-capture.log back, for the car's speed cameras
-// 0.15.13 (app 1.6.87): a ringing call declined, answered or texted by the phone app 1.11 (messages.js)
+// 0.15.13 (app 1.6.88): a ringing call declined, answered or texted by the phone app 1.11 (messages.js)
 // 0.15.12 (app 1.6.85): the phone app 1.10 (finds the car sooner); the page's firewall rule tried again (share.js)
 // 0.15.11 (app 1.6.83): the phone's battery and weather; the car's place, rounded, for it (messages.js)
 // 0.15.8 (app 1.6.77): the ready replies as written in the phone app 1.6 (messages.js)

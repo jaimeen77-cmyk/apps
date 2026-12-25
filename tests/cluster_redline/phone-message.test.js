@@ -57,7 +57,7 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
     [60, 80, 100, 130, 150].forEach((pct) => { const im = PM.draw(at(pct)); for (let y = 263; y < 266; y++) for (let x = 0; x < 540; x++) assert.strictEqual(im.d[(y * im.w + x) * 4 + 3], 0, pct + ' %: clear of the time bar'); });
     const im = PM.draw(at(100)), s = PM.sized(im, 229, 114), sum = (q) => { let n = 0; for (let i = 3; i < q.d.length; i += 4) n += q.d[i]; return n / q.w / q.h; }; assert.deepStrictEqual([s.w, s.h], [229, 114]); assert(Math.abs(sum(s) - sum(im)) < 1, 'nothing lost made smaller'); assert.strictEqual(PM.sized(im, 562, 280), im);
 }
-// (1.6.87, the user: "holding it, not answer but send a message") the caller's own box: with the gate short answers and held opens the
+// (1.6.88, the user: "holding it, not answer but send a message") the caller's own box: with the gate short answers and held opens the
 // texts while it rings on; without it the call is declined as soon as the roller was held, and the text chosen after that
 {
     const make = (gate, more) => { const out = [], c = new PM.CallBox((o) => { out.push(o); return true; }), ring = Object.assign({ call: 'ring', app: 'tel', who: '홍길동', same: 'k1', decline: true, answer: true, text: true, gate }, more); c.set(ring, 0); return { c, out, ring, acts: () => out.map((o) => o.act + (o.text ? ' ' + o.text : '')) }; };
@@ -171,7 +171,7 @@ function loop() {
         L.hud.length = 0; L.event({ t: 'roller', press: true }); await L.run(300); assert.deepStrictEqual(L.shown().map((l) => l.h), [114]); assert(!L.hud.some((r) => r), '(1.6.84) the layout stays beside it');
         L.event({ t: 'roller', steps: 2 }); await L.run(100); L.event({ t: 'roller', press: true }); await L.run(200); assert.strictEqual(L.shown().length, 0); assert.strictEqual(held().pop(), 0, 'and given back'); const n = held().length; await L.run(1000); assert.strictEqual(held().length, n);
         L.event({ t: 'msg', app: 'sms', who: 'a', text: 'b' }); await L.run(200); assert(L.cover()); L.event({ t: 'roller', press: true }); L.event({ t: 'roller', press: true }); await L.run(200); assert(!L.cover(), 'the black gone with the message');
-        // (1.6.87) a call the phone can decline: the roller is kept from the car, held it opens the texts, chosen it declines
+        // (1.6.88) a call the phone can decline: the roller is kept from the car, held it opens the texts, chosen it declines
         L.event({ t: 'call', call: 'ring', app: 'tel', who: '홍길동', same: 'k9', decline: true, answer: true, text: true, gate: true }); await L.run(200); assert.deepStrictEqual(L.shown().map((l) => l.h), [96]); assert(held().pop() > 0, 'kept from the car');
         L.event({ t: 'roller', press: true }); await L.run(900); L.event({ t: 'roller', up: true, ms: 900 }); await L.run(100); assert.deepStrictEqual(L.shown().map((l) => l.h), [114]); L.event({ t: 'roller', steps: 1 }); L.event({ t: 'roller', press: true }); await L.run(100);
         { const r = L.sent.filter((x) => x.t === 'reply' && x.act); assert.deepStrictEqual(r.map((x) => [x.act, x.same]), [['decline', 'k9']]); L.event({ t: 'replied', rid: r[0].rid, ok: true }); L.event({ t: 'call', call: 'end', app: 'tel' }); await L.run(3300); const t = L.sent.filter((x) => x.t === 'reply' && x.act === 'text'); assert.deepStrictEqual([t.length, t[0].text], [1, '곧 전화할게요']); L.event({ t: 'replied', rid: t[0].rid, ok: true }); await L.run(3000); assert.strictEqual(L.shown().length, 0); assert.strictEqual(held().pop(), 0, 'given back'); }

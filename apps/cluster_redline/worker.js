@@ -988,7 +988,7 @@ function start(ctx) {
                 const say = !waits && !news && !tip ? 'nothing' : !hudReady ? 'waits: the HUD layer is not ready' : first ? 'waits for ' + why : (call ? call.app + ' call' + (call.kind === 'call' ? '' : ' ' + call.kind + (call.result ? ' ' + call.result : '')) : own ? own.app + (own.kind === 'open' ? ' opened, row ' + (own.top + 1) + ' of ' + own.total : own.kind === 'line' ? ' sender' : ' reply ' + own.kind + (own.result ? ' ' + own.result : '')) : news ? 'schedule change' : tip ? 'phone ' + tip.what : 'nothing') + (shown ? ' shown' : ' not shown: no layer');
                 const full = say === 'nothing' ? say : say + ', layout ' + (state.layerState || 'hidden') + (state.targetState ? ' ' + state.targetState : '');
                 if (full !== msgSaid) { msgSaid = full; if (config.phoneCheck === 'on') shareHelper.send({ t: 'msgLog', s: full }); } }
-              const keep = shown && (own || call && msgCall.keeps());   // (1.6.87) and while a call can be answered or declined with it
+              const keep = shown && (own || call && msgCall.keeps());   // (1.6.88) and while a call can be answered or declined with it
               if (keep && at - msgHoldAt >= 500) { msgHoldAt = at; msgHeld = true; shareHelper.send({ t: 'hold', ms: 1500 }); } else if (!keep && msgHeld) { msgHeld = false; msgHoldAt = -Infinity; shareHelper.send({ t: 'hold', ms: 0 }); } }
             controller.alertAvoid = config.hudCarAlertClear !== 'off' && alertNow && alertNow.shown && !alertNow.preview ? D.navRect(config, 'CarAlert') : null;   // (1.6.4) from the next frame on
             fp('others');

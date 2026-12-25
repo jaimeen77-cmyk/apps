@@ -116,7 +116,7 @@ function warmRect(cfg){const s=(cfg.hudWarmScale||100)/100,w=Math.round(230*s),h
 // the driver sees, and the line that says who wrote, the band that says who calls
 // (1.6.84, the user, from a mock-up) calls and messages are one part, a sixth of the HUD at 100 % (MSG_W wide), at its upper
 // right at first. Its place and size are the opened message's, the largest; the sender's line, the caller and the phone's news
-// are as wide and start at the same top left corner. MsgCall1 / 2 (1.6.87): the caller with one or two
+// are as wide and start at the same top left corner. MsgCall1 / 2 (1.6.88): the caller with one or two
 // lines of what the roller does. MSG_BOXES: the sizes they are drawn at at 100 %, made smaller for the HUD.
 // The letters keep their size (the user): a larger message has room for more of them, the other ones only get wider
 const MSG_PARTS=[{key:'Msg',label:'Calls / messages',prefix:'hudMsg',scale:'hudMsgScale',w:562,h:280}],MSG_BOXES=MSG_PARTS.concat([{key:'MsgLine',w:562,h:76},{key:'MsgCall',w:562,h:116},{key:'MsgCall1',w:562,h:180},{key:'MsgCall2',w:562,h:236}]),MSG_W=229;

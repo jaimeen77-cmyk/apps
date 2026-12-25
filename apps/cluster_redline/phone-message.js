@@ -11,7 +11,7 @@ const VIEW = D.HUD_VIEW, OPEN = D.MSG_BOXES[0], LINE = D.MSG_BOXES[1], CALL = D.
 const HOLD_MS = 600, PICK_MS = 10000, WAIT_MS = 3000, SENDING_MS = 12000, DONE_MS = 2500;
 // (1.6.77, the user) these three, in this order, unless the phone app sends its own (written there, with each message)
 const REPLIES = ['I\'ll call you', 'I\'m driving', 'There in 10 minutes'], MOST_REPLIES = 8;
-// (1.6.87, the user: "these need their own setting") the texts for a call that is declined
+// (1.6.88, the user: "these need their own setting") the texts for a call that is declined
 const CALL_REPLIES = ['I\'m driving and can\'t answer', 'I\'ll call you soon', 'Please text me'];
 const wordsOf = (own, first) => { const l = Array.isArray(own) ? own.filter((s) => typeof s === 'string' && s.trim()).slice(0, MOST_REPLIES) : []; return l.length ? l : (first || REPLIES).map((s) => require('./strings').tr(s)); };
 const COL = { tel: [60, 214, 110, 255], kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
@@ -123,7 +123,7 @@ class CallState {
     set(m, at) {
         if (m.call !== 'ring') { this.now = null; return; }
         const emoji = E.of(m.emoji), c = withEmoji({ kind: 'call', app: m.app === 'kakao' ? 'kakao' : 'tel', who: plain(m.who, emoji).replace(/\n/g, ' '), video: m.video === true }, emoji);
-        // (1.6.87) what the phone can do with it, and whether the roller is kept from the car meanwhile
+        // (1.6.88) what the phone can do with it, and whether the roller is kept from the car meanwhile
         if (m.decline === true && m.same) Object.assign(c, { same: m.same, decline: true, answer: m.answer === true && m.gate === true, text: m.text === true }, Array.isArray(m.replies) ? { replies: m.replies } : {});
         if (!this.now || at - this.last >= CALL_KEEP_MS || JSON.stringify(c) !== JSON.stringify(this.now)) this.since = at;
         this.now = c; this.last = at;
@@ -131,7 +131,7 @@ class CallState {
     clear() { this.now = null; }
     view(at) { if (this.now && at - this.last >= CALL_KEEP_MS) this.now = null; return this.now && at - this.since < CALL_MOST_MS ? this.now : null; }
 }
-/** (1.6.87, the user, from a mock-up: "holding it, not answer but send a message") the caller, and the roller held while it rings.
+/** (1.6.88, the user, from a mock-up: "holding it, not answer but send a message") the caller, and the roller held while it rings.
  *  With the controller gate the roller is the app's meanwhile: short answers (the phone does it), held opens the texts while it
  *  rings on, and the text chosen declines the call and goes after WAIT_MS. Without the gate the car hears the roller too, and a
  *  press to choose could answer: there the call is declined as soon as it was held, and the text is chosen after that. */

@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.87 (a call declined with a message), lead helper 0.15.13, phone app 1.11
+## HUD Redline 1.6.88 (a call declined with a message), lead helper 0.15.13, phone app 1.11
 
 - The user: "can holding it, instead of answering, send a message?" and "the decline messages need their own setting"; picked from a mock-up. While a call rings, the steering wheel's right roller held 0.6 s opens the decline messages; turned chooses, pressed declines the call and sends the text after 3 s (pressed again: no text). The last choice declines without a text.
 - The phone app has a section of its own, Decline messages, with its own switch and texts. Phone calls are declined and answered through Android's `TelecomManager`, the text goes by `SmsManager` and the HUD shows what the phone says of it. New permissions, asked for in the app: phone, call log (Android wants it for the number of the ringing call), SMS.
