@@ -294,6 +294,8 @@ class LaneOverlay {
         // to the centimetre and their angle to a thousandth: each new one drew the whole picture again and sent all its
         // pixels. A side now moves on only when it has moved by more than a pixel at the car (5 cm; its angle 0.005)
         // (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) no longer held: every camera value drawn as it comes
+        // (1.6.102, the user) the car ahead's closing speed not shown: off in the picture before it is held, so a change does not redraw it
+        if (cfg.hudLaneClosing === 'off' && v.lead) v = Object.assign({}, v, { lead: Object.assign({}, v.lead, { closing: null }) });
         if (!preview && STEADY) v = this.steady(v);
         const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
         v = Object.assign({}, v, { surface, turn: tn, cars: !own && cfg.hudLaneCars === 'white' ? 'white' : 'grey', look, arrows: cfg.hudLaneArrows !== 'off', bend: look === 'basic' ? 0 : v.bend || 0 });
