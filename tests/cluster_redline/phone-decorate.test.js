@@ -38,8 +38,36 @@ let same = 0;
     const settings = { schema, get: (k) => o[k], set: (k, x) => { o[k] = x; }, setMany: (x) => { Object.assign(o, x); }, onChange() {} }, page = new SettingsPage(settings, () => {}, '1'), live = { smallHud: small, phoneScreens: { on: true, list: PS.checkList([{ id: 'a', name: 'n', small, savedAt: 1, values: JSON.parse(JSON.stringify(e.values())) }], KEYS, dof, CH) } };
     const tap = (id) => { const cv = new Canvas(1600, 520); page.draw(cv, '', live); const t = cv.targets.find((x) => x.id === id); assert(t, id); (t.act || t.run)(); }; page.selectTab(0); page.focus = page.keys().indexOf('hudPlace'); page.activate(); tap('place-phone'); tap('phone-0');
     const cfg = P.settings(o), phone = e.draw(); assert.strictEqual(D.isSmallHud(), small); assert(Buffer.from(Engine.face(cfg).d).equals(Buffer.from(phone.face.d)), d.name + ': the same picture in the car');
-    e.features().filter((f) => f.on && !e.fixed(f)).forEach((f) => { same++; assert.deepStrictEqual([].concat(AB.rectOf(cfg, f.chip.p.kind, f.key) || []), e.rects(f), d.name + ', ' + f.name + ' at the same place'); });
+    e.features().filter((f) => f.on).forEach((f) => { same++; assert.deepStrictEqual([].concat(AB.rectOf(cfg, f.chip.p.kind, f.key) || []), e.rects(f), d.name + ', ' + f.name + ' at the same place'); });
 }));
 D.setSmallHud(false); assert(same > 500, String(same));
+// 1.14 (the user: "readouts 1, 2 ... do not move one by one, the ACC does not move, only both sides can be chosen, 3 and 4 run into each
+// other on AR"): every part of every design that is on has a place, moves, and moves alone; so does each side
+const S = (x) => JSON.stringify(x), READOUT = /^(RlRead[A-D]|Aux(Left|Right))$/, LISTS = [['oil', 'coolant', 'boost', 'outside'], ['oil', 'coolant', 'avgSpeed', 'economy'], ['economy', 'boost', 'torque', 'avgSpeed']]; let moved = 0;
+[false, true].forEach((small) => new Engine(null, small).designs().forEach((d) => [1, 2, 4].forEach((n) => {
+    const e = new Engine(null, small); e.setDesign(d.id); if (e.aux().none && n > 1) return; e.v.hudAuxConfig = JSON.stringify({ mode: 'values', items: LISTS[n % 3].slice(0, n) });
+    const parts = e.layoutParts().filter((p) => p.on), at = {}; parts.forEach((p) => { at[p.id] = S(e.rects(p)); }); assert(e.aux().none || n === 1 || parts.filter((p) => READOUT.test(p.key)).length === n, d.name + ' ' + n);
+    parts.forEach((p) => {
+        const name = d.name + ' ' + n + ', ' + p.name, r = e.rects(p)[0]; assert(r, name + ' has a place'); e.select(p.id); const m = e.dragStart(); assert(m, name + ' can be dragged'); e.drag(m, r.x > 400 ? -24 : 24, r.y > 240 ? -16 : 16); e.settle(); assert.notStrictEqual(S(e.rects(e.part(p.id))), at[p.id], name + ' moves'); moved++;
+        if (READOUT.test(p.key)) parts.filter((q) => q.id !== p.id && q.key !== 'RlRead').forEach((q) => assert.strictEqual(S(e.rects(e.part(q.id))), at[q.id], name + ' moves alone, not ' + q.name)); e.undo();
+    });
+})));
+assert(moved > 500, String(moved)); D.setSmallHud(false);
+['gg', 'music'].forEach((k) => { const e = new Engine(null, false); e.setDesign(k); assert.strictEqual(e.aux().none, true, k + ' has no readouts: none to choose'); });
+{   // the finger: a readout chosen does not hold on to the one beside it; a whole is dragged whole, a tap on it chooses the part under it
+    const e = new Engine(null, false), mid = (id) => { const r = e.rects(e.part(id))[0]; return [r.x + r.w / 2, r.y + r.h / 2]; }; e.setDesign('jam-bar'); e.v.hudAuxConfig = '{"mode":"values","items":["oil","coolant","boost","outside"]}';
+    ['A', 'B', 'C', 'D'].forEach((a) => ['A', 'B', 'C', 'D'].forEach((b) => { e.select('l:RlRead' + a); assert.strictEqual(e.grab(...mid('l:RlRead' + b)).key, 'RlRead' + b, a + ' chosen, ' + b + ' touched'); }));
+    e.setDesign('standard'); e.select('l:RpmGauge'); const p = mid('l:RlReadB'); assert.strictEqual(e.grab(...p).key, 'RpmGauge'); assert.strictEqual(e.tapped(...p).key, 'RlReadB'); e.select('l:RlRead'); assert.strictEqual(e.grab(...p).key, 'RlRead'); assert.strictEqual(e.tapped(...p).key, 'RlReadB');
+}
+['Turn', 'Blind'].forEach((k) => {   // each side by itself: moved, off, on; both off is the feature off, and on again it has both
+    const e = new Engine(null, false), f = () => e.features().find((x) => x.key === k), id = (s) => 'f:' + k + s, R2 = (s) => S(e.rects(e.part(id(s)))); if (f().on) e.toggle(f().id, false); assert.strictEqual(e.sides(f()).length, 0); e.toggle(f().id, true); assert.deepStrictEqual(e.sides(f()).map((x) => x.key), [k + 'Left', k + 'Right']);
+    const l = R2('Left'), r = R2('Right'); e.select(id('Left')); const m = e.dragStart(); e.drag(m, 30, 12); e.settle(); assert.notStrictEqual(R2('Left'), l); assert.strictEqual(R2('Right'), r, k + ': the right one stays');
+    const n = () => e.draw().layers.filter((x) => x.id.indexOf(k) === 0).length, both = n(); e.toggle(id('Left'), false); assert.deepStrictEqual(e.sides(f()).map((x) => x.on), [false, true]); assert(n() < both, k + ': one drawn'); e.toggle(id('Left'), true); assert.strictEqual(n(), both);
+    e.toggle(id('Left'), false); e.toggle(id('Right'), false); assert.strictEqual(f().on, false); assert.strictEqual(n(), 0); e.toggle(f().id, true); assert.deepStrictEqual(e.sides(f()).map((x) => x.on), [true, true]);
+});
+{   // the stock ACC area: moved and sized; in the screen only then, so that one set in the car stays
+    const e = new Engine(null, false), has = () => PS.ACC.filter((k) => k in e.values()).length; assert.strictEqual(has(), 0); e.setDesign('rings'); assert.strictEqual(has(), 0); e.select('f:Acc'); const m = e.dragStart(); e.drag(m, -40, 20); e.settle(); assert.deepStrictEqual([e.values().hudAccOffsetX, e.values().hudAccOffsetY, has()], [-40, 20, 5]); e.setSize(130); assert.strictEqual(e.size().v, 130); taken(e.values(), false, 'with the ACC area');
+    assert.strictEqual(new Engine(Engine.check(e.values()), false).values().hudAccOffsetX, -40); e.undo(); e.undo(); assert.strictEqual(has(), 0, 'undone'); assert.strictEqual(new Engine(Engine.check(e.values()), false).values().hudAccOffsetX, undefined);
+}
 assert.strictEqual(Engine.check(null), null); assert.notStrictEqual(Engine.version('a'), Engine.version('b'));
 console.log('PASS: the phone\'s Decorate tab: every design and feature on both HUDs, and the car takes what it saves');

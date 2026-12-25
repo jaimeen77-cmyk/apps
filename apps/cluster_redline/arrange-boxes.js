@@ -93,7 +93,8 @@ function boxes(cfg, pv) {
     const labels = {}; D.partsFor('hud', cfg).forEach((p) => { labels[p.key] = p.label; });
     // the whole layout selected, or a part of the default design (drawn whole): no outline over it
     const whole = isFace && (part === 'RpmGauge' || !RL.active(cfg));
-    if (cfg.hudDesign !== 'rl-arnav') faceRects(cfg).forEach((e) => { const sel = all.includes(e.key) || all.includes('RlRead') && /^RlRead/.test(e.key); if (!whole) out.push({ name: tr(labels[e.key] || 'Layout'), r: e.r, sel }); });
+    // (1.6.100) AR navigation too: its readouts (the arrow and the dong name are among the features below)
+    faceRects(cfg).forEach((e) => { const sel = all.includes(e.key) || all.includes('RlRead') && /^RlRead/.test(e.key); if (!whole) out.push({ name: tr(labels[e.key] || 'Layout'), r: e.r, sel }); });
     FEATURE_PARTS.forEach((p) => {
         if (p.key === 'Turn' || p.key === 'Blind') return;   // each side has its own
         const sel = all.includes(p.key) || all.includes('Turn') && /^Turn/.test(p.key) || all.includes('Blind') && /^Blind/.test(p.key);

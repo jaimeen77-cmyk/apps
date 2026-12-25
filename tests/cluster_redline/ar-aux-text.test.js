@@ -29,4 +29,12 @@ const run = (v) => { Object.assign(v, { _displaySettingsV: 2, _layoutV3: 1, _vis
 assert.strictEqual(JSON.parse(run({ hudDesign: 'rl-arnav', hudAuxConfig: JSON.stringify({ mode: 'values', items: ['oil'] }) }).hudAuxConfig).mode, 'off');
 assert.strictEqual(JSON.parse(run({ hudDesign: 'rl-aux', hudAuxConfig: JSON.stringify({ mode: 'values', items: ['oil'] }) }).hudAuxConfig).mode, 'values');
 { const v = run({ hudDesign: 'rl-arnav', hudAuxConfig: JSON.stringify({ mode: 'values', items: ['oil'] }), _arAuxV: 1 }); assert.strictEqual(JSON.parse(v.hudAuxConfig).mode, 'values', 'once only'); }
+// 1.6.100 (the user: "with four on AR, 3 and 4 run into each other"): two on a side never touch, whichever they are, nor does one move with its value
+{
+    const { placement } = require(js + '/layout'), F = require(js + '/hud-draw'), M = D.METRICS.filter((m) => !D.GAUGE_ONLY.includes(m)), aux = { boost: -0.85, gforce: 1.25, outside: -18, oil: 118, coolant: 108, gearbox: 104, batteryCharge: 100, batteryVoltage: 14.4, economy: 12.8, avgSpeed: 118, tripTime: 125 };
+    const boxes = (items, a) => { const cfg = cfgOf({ mode: 'values', items }), face = placement(cfg, 'hud', F), s = { config: cfg, rpm: 2400, gear: 'D3', mode: 'COMFORT', aux: a, torqueNm: 450, powerPS: 320, renderRpm: true }; return RL.placed(s, RL.rect(cfg, face, 'hud'), 'hud', face).map((e) => { const c = RL.partPainter(s, e.id, e.b, e.r, 'hud').draw(s); let x0 = 1e9, x1 = -1; for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) if (c.d[(y * c.w + x) * 4 + 3] > 90) { x0 = Math.min(x0, e.r.x + x); x1 = Math.max(x1, e.r.x + x); } return { r: e.r, x0, x1 }; }); };
+    M.forEach((a) => M.forEach((b) => { if (a === b) return; const rest = M.filter((m) => m !== a && m !== b).slice(0, 2);
+        [boxes([a, b, ...rest], aux).slice(0, 2), boxes([...rest, a, b], aux).slice(2)].forEach(([l, r]) => { assert(r.x0 - l.x1 >= 6, a + ', ' + b + ': ' + (r.x0 - l.x1) + ' px apart'); assert(l.r.x + l.r.w <= r.r.x + 3, a + ', ' + b + ': the boxes too'); assert(l.x0 >= 119 && r.x1 <= 681); }); }));
+    const items = ['oil', 'coolant', 'avgSpeed', 'economy']; assert.deepStrictEqual(boxes(items, aux).map((x) => x.r), boxes(items, { oil: 5, coolant: 5, avgSpeed: 5, economy: 5 }).map((x) => x.r));
+}
 console.log('ar-aux-text: ok');

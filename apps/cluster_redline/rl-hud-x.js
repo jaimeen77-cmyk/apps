@@ -774,13 +774,21 @@ function drawMusic(cv,f,h){
 // (1.5.112, the user: the mock-up's option 2) AR navigation's text readouts: 1 and 2 at the top left, 3 and 4 at the top right,
 // either side of the dong name; the arrow and the stock navigation stay as they were. Text only (no gauge bars).
 const AR_X0=10,AR_X1=200,AR_X2=905,AR_X3=1075,AR_LY=32,AR_LS=34,AR_VY=102,AR_VS=62,AR_US=30;
-const AR_READ=[[AR_X0,'left'],[AR_X1,'left'],[AR_X2,'right'],[AR_X3,'right']];
+// (1.6.100, the user: "with four on AR, 3 and 4 run into each other") the two on a side never touch: as wide as each can get (its
+// words or 88.88 with its unit, so that nothing moves with the value), the inner one further in where the outer one is wide, both
+// smaller where the side is full (AR_SIDE wide: the dong name is in the middle).
+const AR_GAP=22,AR_SIDE=430;
+function arPlaces(cv,list){const o={font:'bold'},w=it=>it?Math.max(cv.textWidth(it.label,AR_LS,o),cv.textWidth('88.88',AR_VS,o)+(it.unit?cv.textWidth(it.unit,AR_US,o)+8:0)):0,W=[0,1,2,3].map(i=>w(list[i]));
+ const k=(a,b)=>a&&b?Math.min(1,AR_SIDE/(a+AR_GAP+b)):1,L=k(W[0],W[1]),R=k(W[2],W[3]);
+ return [[AR_X0,'left',L],[Math.max(AR_X0+(W[0]+AR_GAP)*L,Math.min(AR_X1,AR_X0+AR_SIDE-W[1]*L)),'left',L],
+  W[3]?[Math.min(AR_X3-(W[3]+AR_GAP)*R,Math.max(AR_X2,AR_X3-AR_SIDE+W[2]*R)),'right',R]:[AR_X2,'right',R],[AR_X3,'right',R]];}
 function drawArNav(cv,f){
- (f.readouts||[]).forEach((it,i)=>{if(!it||!want(f,'read'+'ABCD'[i])||!AR_READ[i])return;const [x,al]=AR_READ[i],o={font:'bold'};
-  const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,AR_VS,o),uw=unitless?0:cv.textWidth(it.unit,AR_US,o)+8,x0=al==='left'?x:x-Math.max(vw+uw,cv.textWidth(it.label,AR_LS,o));
+ const at=arPlaces(cv,f.readouts||[]);
+ (f.readouts||[]).forEach((it,i)=>{if(!it||!want(f,'read'+'ABCD'[i])||!at[i])return;const [x,al,k]=at[i],o={font:'bold'},VS=AR_VS*k,US=AR_US*k,LS=AR_LS*k,LY=AR_VY-(AR_VY-AR_LY)*k,sp=8*k;
+  const unitless=/[°%:]/.test(it.value)||!it.unit,vw=cv.textWidth(it.value,VS,o),uw=unitless?0:cv.textWidth(it.unit,US,o)+sp,x0=al==='left'?x:x-Math.max(vw+uw,cv.textWidth(it.label,LS,o));
   const col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
   // (1.5.113, the user: the Korean darker) the label (the Korean words) brighter and drawn thicker; the figures as they were
-  const lw=AR_LS*0.03;[-lw,0,lw].forEach(dx=>cv.text(it.label,x0+dx,AR_LY,AR_LS,'#e2e8f0',o));cv.text(it.value,x0,AR_VY,AR_VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+8,AR_VY,AR_US,'#b4bfcc',o);});
+  const lw=LS*0.03;[-lw,0,lw].forEach(dx=>cv.text(it.label,x0+dx,LY,LS,'#e2e8f0',o));cv.text(it.value,x0,AR_VY,VS,col,o);if(!unitless)cv.text(it.unit,x0+vw+sp,AR_VY,US,'#b4bfcc',o);});
 }
 // (1.6.44) Route & standstill, the cluster's (guide-face.js)
 function drawGuide(cv,f,h){require('./guide-face').draw(cv,f,h,{turnPicture:require('./nav-draw').turnPicture});}
