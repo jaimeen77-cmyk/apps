@@ -1,4 +1,4 @@
-# HUD Redline 1.6.88 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.89 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.88** at the top right means it is done.
+4. Open the app: **v1.6.89** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -650,7 +650,7 @@ Every place and size of the HUD and the cluster is set here.
 - **With BC mode** (1.6.84): a layout is kept for each BC page, so the HUD position / size menu and HUD arrangement say to place it in BC mode screens (the cluster's too). The places of the HUD features are common to all screens and are set once in HUD arrangement; the HUD position / size menu says so too. The Position / size step of a BC page or a drive mode's own screen has Show features on, Faint, Outline and First place too, so the layout can be placed with the features in view, but no button to move a feature.
 - **First place** (HUD arrangement, 1.6.84): what is selected back to its first place and size (pressed twice); **Whole layout** takes all its elements along. There is no Save / load here: keep an arrangement in a favourite.
 - **Save / Load** (cluster layout): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
-- Redline layouts have their own parts. Text readouts have a button each, as many as chosen (1 to 4). The M mark and the line beside it are gone since 1.6.84, on the HUD and the cluster.
+- Redline layouts have their own parts. Text readouts have a button each, as many as chosen (1 to 4). **M mark** (back in 1.6.89): the button at the bottom left of the layout picker (Design) shows or hides it, for the HUD and the cluster apart; off at first. It stays on when another layout is chosen, and while on it is listed on Position / size (**Upper / Lower M mark** on the cluster's Jam layouts) to be moved and sized. A BC page's and a drive mode's own screen have the same button, kept for each page or mode. Not on the cluster's Music layout. The line that was beside it is gone since 1.6.84.
 - HUD parts stay inside what the windscreen shows; check that area with **HUD grid** in [QR log collection](#4-6-qr-log-collection).
 
 ![HUD layout position / size](../screenshots/cluster_redline/manual/t1-hud-layout-en.jpg)

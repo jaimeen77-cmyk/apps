@@ -130,6 +130,8 @@ class BcFollow {
    if(setup.layout&&typeof setup.layout==='object')Object.keys(setup.layout).forEach(k=>{if(k.indexOf(d)===0&&require('./display-config').layoutKey(k))v[k]=setup.layout[k];});   // (1.3.103) never the HUD lamps' or the navigation's places
    // (1.6.84) a page set up before the AR layout's places were a page's own: the common screen's
    if(setup.design==='rl-arnav'){const D=require('./display-config'),was=this.saved()[d]||{};Object.keys(was).forEach(k=>{if(D.AR_KEY.test(k)&&v[k]===undefined)v[k]=was[k];});}
+   // (1.6.89) the M mark: the page's own switch; a page that has none kept, the common screen's, never the page's before it
+   {const mk=d+'RlMarkHidden',own=v[mk]!==undefined?v[mk]:(this.saved()[d]||{})[mk];if((own!==false)!==(this.get(mk)!==false))v[mk]=own!==false;}
    if(Object.keys(v).length)try{this.apply(v,d);}catch(e){this.log.warn('bc follow: '+e);}
   });
  }
@@ -138,7 +140,7 @@ class BcFollow {
   if(!setup||setup.kind!=='redline'||setup.design!=='rl-music')return;const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},setup,{look});this.settings.set(pk,JSON.stringify(all));}
  saved(){return parse(this.get('bcCommon'),{});}
  /** The display's common screen, kept as it goes into BC mode (once: a restart in BC mode keeps the first). */
- keep(d){const all=this.saved();if(all[d])return;const v={};commonKeys(d,this.settings).forEach(k=>{const x=this.get(k);if(x!==undefined)v[k]=x;});
+ keep(d){const all=this.saved();if(all[d])return;const v={};commonKeys(d,this.settings).forEach(k=>{const x=this.get(k);if(x!==undefined)v[k]=x;});if(v[d+'RlMarkHidden']===undefined)v[d+'RlMarkHidden']=true;   // (1.6.89) never set: off again after a page that shows the M mark
   all[d]=v;this.settings.set('bcCommon',JSON.stringify(all));}
  /** Back to the common screen kept, as the display leaves BC mode. */
  // (1.4.12, the user's bug: changes made in BC mode were gone after Sport and Comfort again) before the common screen

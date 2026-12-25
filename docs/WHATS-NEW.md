@@ -16,6 +16,10 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.89: the M mark again
+
+The layout picker of the HUD and the cluster has a button at the bottom left, **M mark · Off / On**. Off at first; on, the M mark shows and is listed on Position / size, to be moved and sized. It stays on when another layout is chosen. The BC mode screens have the same button, for each page apart. Not tried in a car yet.
+
 ## 1.6.88: decline a call with a message
 
 While a call rings, hold the roller on the right of the steering wheel to choose a decline message. Turn to choose, press: the call is declined and the text goes after 3 seconds. The texts have their own section, apart from the replies, in the phone app's first tab. Needs **HUD message app 1.11**, lead-car helper 0.15.13 and the phone, call log and SMS permissions on the phone. Not tried in a car yet.
