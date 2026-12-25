@@ -14,9 +14,9 @@ assert.strictEqual(EG.recupOf('0a'),true);assert.strictEqual(EG.recupOf('00'),fa
  assert.deepStrictEqual(EG.ecoOf({values:v},1500),{pedal:24.2,recup:true});
  assert.deepStrictEqual(EG.ecoOf({values:v},1000+EG.PEDAL_STALE_MS+1),{pedal:null,recup:true},'an old pedal: none');
  assert.strictEqual(EG.ecoOf(null,0),null);assert.strictEqual(EG.ecoOf({values:{}},0),null);}
-// the layout: HUD only, gauge + gear (+ the M mark, off), a saved cluster one falls back
+// the layout: HUD only, gauge + gear, a saved cluster one falls back
 {const cfg=settings({hudDesign:'rl-eco'});assert.strictEqual(RL.style(cfg,'hud'),'eco');
- assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlReadA','RlReadB','RlMark']);
+ assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlReadA','RlReadB']);
  assert(RL.stylesFor('hud',cfg).includes('eco'));assert(!RL.stylesFor('cluster',cfg).includes('eco'),'not on the cluster');
  assert.strictEqual(settings({clusterDesign:'rl-eco'}).clusterDesign,'own');
  // the picture follows the pedal and the recuperation (and the gauge's key with them)

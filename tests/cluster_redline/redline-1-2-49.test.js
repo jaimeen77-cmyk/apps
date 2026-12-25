@@ -8,7 +8,7 @@ const {settings}=require(root+'/policy'),RL=require(root+'/redline-hud'),CL=requ
 const diff=(a,b)=>{let n=0;for(let k=0;k<a.length;k++)if(Math.abs(a[k]-b[k])>2)n++;return n;};
 
 // 1. Classic dial: a clock only
-assert.deepStrictEqual(RL.ELEMENTS.classic,['gauge','alert','readA','readB','readC','readD','mark']);
+assert.deepStrictEqual(RL.ELEMENTS.classic,['gauge','alert','readA','readB','readC','readD']);
 {
  const cfg=settings({clusterDesign:'rl-classic'}),st=(now,extra)=>Object.assign({config:cfg,now,renderRpm:true,rpm:2400,gear:'D4',mode:'SPORT',aux:{oil:96},shift:false,flash:false},extra||{});
  // Korean time: 01:08:37 UTC is 10:08:37 in Korea
@@ -24,7 +24,7 @@ assert.deepStrictEqual(RL.ELEMENTS.classic,['gauge','alert','readA','readB','rea
  for(let i=0;i<8;i++){const s=st(t0+i*1000);Object.defineProperty(s,'renderCache',{value:cache});assert.strictEqual(diff(Buffer.from(CL.draw(s).d),Buffer.from(CL.draw(st(t0+i*1000)).d)),0,'second '+i);}
  const k1=RL.keys(st(t0),'cluster'),k2=RL.keys(st(t0+1000),'cluster');
  assert.notStrictEqual(RL.key(st(t0),'cluster'),RL.key(st(t0+1000),'cluster'),'the frame key follows the time, so a steady car still gets new hands');
- assert.notStrictEqual(k1('gauge'),k2('gauge'));['readA','alert','mark'].forEach(id=>assert.strictEqual(k1(id),k2(id),id+' stays cached'));
+ assert.notStrictEqual(k1('gauge'),k2('gauge'));['readA','alert'].forEach(id=>assert.strictEqual(k1(id),k2(id),id+' stays cached'));
 }
 
 // 2. No logs: main.js silences ctx.log, removes the log files and the old status file, blocks a new log file;

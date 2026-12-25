@@ -84,8 +84,6 @@ for(const hudAlertStyle of ['bar','circle']) {
  const width=Math.max.apply(null,gauge.map(p=>p[0]))-Math.min.apply(null,gauge.map(p=>p[0]));
  assert(Math.abs(width-160*0.9)<1e-6,'gauge width shrinks by 10%');
  assert(Math.abs(gauge[2][1]-gauge[0][1]-l.miniHeight*0.9)<1e-6,'gauge height shrinks by 10%');
- assert(l.frameY-l.miniLabels>=12,'bottom M frame stays below scale labels');
  assert(l.baseline<(hudAlertStyle==='circle'?180:204),'metrics are moved upward');
- assert(l.frameY<232,'lower M frame is moved upward');
 }
 console.log('PASS: compact metrics, 90% auxiliary gauges, separated lower M, filled warning/aligned gear, blink erasure, palette and auxiliary modes across presets');

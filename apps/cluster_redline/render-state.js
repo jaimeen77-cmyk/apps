@@ -10,11 +10,11 @@ let look_=null;const look=(s,id,gauge)=>(look_||(look_=require('./aux-draw').loo
 const AUX_HOLD_MS=250,auxHeld={};let auxHoldMs=AUX_HOLD_MS;
 // tests that compare the screen with a fresh draw of the newest state switch the hold off (auxHold(0))
 function auxHold(ms){auxHoldMs=ms;for(const k in auxHeld)delete auxHeld[k];}
-function auxiliary(s,d,side){
+function auxiliary(s,d,side,index){
  const cfg=s.config,a=D.auxConfig(cfg[d+'AuxConfig']);
  if(a.mode==='off')return ['off'];
- const gauge=a.mode!=='values',slots=D.metricSlots(a.items).filter(v=>v.side===side);
- const shape=a.mode+'|'+slots.map(v=>v.id+':'+v.row+':'+v.rows).join(','),id=d+side,h=auxHeld[id],now=typeof s.now==='number'&&isFinite(s.now)?s.now:Date.now();
+ const gauge=a.mode!=='values',slots=D.metricSlots(a.items).filter(v=>index?v.index===index:v.side===side);
+ const shape=a.mode+'|'+slots.map(v=>v.id+':'+v.row+':'+v.rows).join(','),id=d+(index?'r'+index:side),h=auxHeld[id],now=typeof s.now==='number'&&isFinite(s.now)?s.now:Date.now();
  if(h&&h.shape===shape&&now>=h.at&&now-h.at<auxHoldMs)return h.value;
  const value=[a.mode,slots.map(v=>[v.id,v.row,v.rows,look(s,v.id,gauge)])],text=JSON.stringify(value);
  if(h&&h.shape===shape&&h.text===text)return h.value;   // unchanged: its time stays, so the next change shows at once
@@ -27,7 +27,8 @@ function partKey(s,d,name,sub){
  else if(name==='Alert')value=[c[d+'AlertHidden']?null:alertKey(s)];
  else if(name==='Gear')value=[s.gear,d==='hud'&&style==='circle'&&!c.hudAlertHidden?alertKey(s):null];
  else if(name==='AuxLeft'||name==='AuxRight')value=[auxiliary(s,d,name==='AuxLeft'?0:1),d==='hud'?c.hudAuxTextOffsetY:0];
- else value=[!!c[d+name+'Hidden'],!!c[d+name+'LineHidden']];
+ else if(/^RlRead[A-D]$/.test(name))value=[auxiliary(s,d,0,'ABCD'.indexOf(name[6])+1),d==='hud'?c.hudAuxTextOffsetY:0];   // (1.6.84) the default design's text readouts
+ else value=[!!c[d+name+'Hidden']];
  return JSON.stringify([style,name,sub||'',value]);
 }
 function navKey(s,part){
@@ -55,18 +56,18 @@ const CONFIG_IDS=new Map();let configSeq=0;
 function configToken(c,d){let m=CONFIG_KEYS.get(c);if(!m){m={};CONFIG_KEYS.set(c,m);}const t=d+'#';if(m[t]===undefined){const text=configKey(c,d);let id=CONFIG_IDS.get(text);if(id===undefined){if(CONFIG_IDS.size>=64)CONFIG_IDS.clear();id=++configSeq;CONFIG_IDS.set(text,id);}m[t]=CONFIG_MARK+id;}return m[t];}
 function key(s,d){
  const c=s.config,face=s.renderRpm!==false,values=[];
- // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its M mark: the
+ // (1.5.68, the user: "find what takes the CPU") the AR layout draws no rpm, gear or readouts, only its arrow: the
  // rpm in its key repainted (and compared, and copied: 1.5 MB each) the whole HUD at every frame while driving
  // (1.6.17) the cluster's Music layout (cover-fill.js): the cover alone, so a song's time or a new song with the same picture repaints nothing
  if(face&&d==='cluster'&&c.clusterDesign==='rl-music'&&!c.clusterRpmGaugeHidden){values.push(configToken(c,d),['cover',require('./cover-fill').key((s.aux||{}).music||null)],['reads',require('./cover-fill').readKey(require('./cover-fill').reads(s))]);const w=require('./cover-fill').wordsKey(s);if(w)values.push(['words',w]);}
  // (1.6.44) Route & standstill: only what its page shows (standing, the revs repaint nothing)
  else if(face&&d==='cluster'&&c.clusterDesign==='rl-guide'){values.push(configToken(c,d));if(!c.clusterRpmGaugeHidden)values.push(['redline',require('./redline-hud').key(s,d)]);}
- else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash,partKey(s,d,'RlMark')]);}
+ else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash]);}
  else if(face){
   values.push(configToken(c,d));
   /* (1.5.70, the user: the Pedal / Fuel economy gauges' CPU) these HUD layouts draw the gear, their gauge and the readouts but no rpm: the rpm in their key repainted the whole HUD at every frame while driving; only whether it is at the limiter (the shift flash) stays */
   const k=d==='hud'&&NO_RPM.indexOf(c.hudDesign)>=0&&typeof s.rpm==='number'?Object.assign({},s,{rpm:s.rpm>=c.maxRpm-50?c.maxRpm:0}):s;
-  D.partsFor(d,c).forEach(p=>{if(!c[d+p.key+'Hidden'])values.push(partKey(k,d,p.key));});
+  D.partsFor(d,c).forEach(p=>{if(!D.partHidden(c,d,p.key))values.push(partKey(k,d,p.key));});
   /* (1.5.73, the user: no RPM gauge on the screen, still the CPU) a Redline layout switched off (its RPM gauge row hidden) draws nothing: its rpm repainted the display for nothing */
   if(c[d+'Design']&&c[d+'Design']!=='own'&&!c[d+'RpmGaugeHidden'])values.push(['redline',require('./redline-hud').key(k,d)]);
  }

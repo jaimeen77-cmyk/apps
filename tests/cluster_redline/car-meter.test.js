@@ -49,7 +49,7 @@ assert.strictEqual(settings({clusterDesign:'rl-car'}).clusterDesign,'rl-car');{c
 assert.deepStrictEqual(D.carMeterFaces(settings({clusterDesign:'rl-car'})),['cluster']);
 {const F=CM.frames('hud');STATES.forEach(s=>assert.strictEqual(F.states[s].length,F.W*F.H*F.N,'HUD '+s));assert.strictEqual(CM.frameOf('hud',{},'D',0).set,'hud');assert.strictEqual(CM.frameOf('cluster',{},'D',0).set,'cluster');}
 const cfgOf=(o)=>settings(Object.assign({clusterDesign:'rl-car',clusterAuxConfig:JSON.stringify({mode:'values',items:['power','gforce','boost','torque']})},o||{}));
-assert.deepStrictEqual(RL.elements(cfgOf(),'cluster').map(e=>e.id),['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']);
+assert.deepStrictEqual(RL.elements(cfgOf(),'cluster').map(e=>e.id),['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD']);
 assert.deepStrictEqual(D.carMeterFaces(cfgOf()),['cluster'],'only where it is chosen');
 assert.deepStrictEqual(D.carMeterFaces(cfgOf({clusterRlCarPicHidden:true})),[],'the picture hidden: nothing to follow');
 assert.deepStrictEqual(D.carMeterFaces(settings({clusterDesign:'rl-rings'})),[]);

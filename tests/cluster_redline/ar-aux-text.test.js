@@ -11,10 +11,10 @@ const cfgOf = (aux) => settings({ hudDesign: 'rl-arnav', hudNavigationEnabled: t
 const st = (aux) => ({ renderRpm: true, rpm: 2400, gear: 'D3', mode: 'COMFORT', now: 1000, config: cfgOf(aux), navigation: nav, aux: { arNav: Object.assign({}, A.SAMPLE), speedNow: 42, oil: 96, coolant: 88, boost: 0.6, batteryVoltage: 14.2 } });
 const keys = (aux) => RL.elements(cfgOf(aux), 'hud').map(e => e.key);
 // text mode: one element per readout; gauges (the default, from another layout) or off: none, as before
-assert.deepStrictEqual(keys({ mode: 'values', items: ['oil', 'coolant', 'boost', 'batteryVoltage'] }), ['RlReadA', 'RlReadB', 'RlReadC', 'RlReadD', 'RlMark']);
-assert.deepStrictEqual(keys({ mode: 'values', items: ['oil'] }), ['RlReadA', 'RlMark']);
-assert.deepStrictEqual(keys({ mode: 'gauges', items: ['boost', 'torque'] }), ['RlMark']);
-assert.deepStrictEqual(keys({ mode: 'off', items: [] }), ['RlMark']);
+assert.deepStrictEqual(keys({ mode: 'values', items: ['oil', 'coolant', 'boost', 'batteryVoltage'] }), ['RlReadA', 'RlReadB', 'RlReadC', 'RlReadD']);
+assert.deepStrictEqual(keys({ mode: 'values', items: ['oil'] }), ['RlReadA']);
+assert.deepStrictEqual(keys({ mode: 'gauges', items: ['boost', 'torque'] }), []);
+assert.deepStrictEqual(keys({ mode: 'off', items: [] }), []);
 assert.deepStrictEqual(D.visibleMetrics(cfgOf({ mode: 'gauges', items: ['boost', 'torque'] }), 'hud'), [], 'no data asked for gauges');
 assert.deepStrictEqual(D.visibleMetrics(cfgOf({ mode: 'values', items: ['oil', 'boost'] }), 'hud'), ['oil', 'boost']);
 // drawn at the top: 1 and 2 left of the middle, 3 and 4 right of it; nothing new below

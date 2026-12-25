@@ -1,7 +1,7 @@
 'use strict';
 require('./crisp-text');
 const {gauges}=require('./units');
-const {auxConfig,metricSlots,LABELS}=require('./display-config');
+const {auxConfig,metricSlots,LABELS,ownReads,readPlace}=require('./display-config');
 const {part}=require('./component-canvas');
 const {mix}=require('./kit/canvas'),{tr}=require('./strings');
 const WHITE='#f4f7fb',BLUE='#1caeff',DIM='#b8c2d1',LIQUID='#ff3b30';
@@ -94,14 +94,18 @@ function drawAux(cv,state,display,geometry){
  const cfg=state.config,selected=auxConfig(cfg[display+'AuxConfig']),h=display==='hud';
  const columns=geometry||{left:h?64:200,right:h?452:658,width:h?160:230,top:h?100:310,bottom:h?188:422};
  const slots=metricSlots(selected.items),numberSize=h?26.4:32,labelSize=h?19:22,unitSize=h?14:15,scaleSize=15,shift=(columns.textShift||0)+(h&&selected.mode==='values'?cfg.hudAuxTextOffsetY:0);
+ const reads=ownReads(cfg,display);
  [0,1].forEach(side=>{
   const x=side?columns.right:columns.left,w=columns.width,group=slots.filter(s=>s.side===side);
   const top=Math.min(columns.top-20,...group.map(s=>valueY(h,cfg,s,shift)-(s.rows===2?25:h?46:55)-labelSize-8))-12;
   const bottom=Math.max(columns.bottom+12,...group.map(s=>valueY(h,cfg,s,shift)+12));
+  // (1.6.84, the user) three or four text readouts: each a part of its own, placed on its side's place
+  const B={x:x-10,y:top,w:w+20,h:bottom-top};
+  const parts=reads.length?group.map(s=>{const y=valueY(h,cfg,s,shift),up=s.rows===2?25:h?46:55,key=reads[s.index-1],b={x:B.x,y:y-up-labelSize-20,w:B.w,h:up+labelSize+32};return {key,b,list:[s],at:readPlace(cfg,display,key,b,B)};}):[{key:side?'AuxRight':'AuxLeft',b:B,list:group,at:cfg}];
   // (1.4.14) on the HUD: the letters bolder and 5 % larger
-  part(cv,cfg,display,side?'AuxRight':'AuxLeft',{x:x-10,y:top,w:w+20,h:bottom-top},c0=>{const c=h?require('./bold-text').look(c0,{grow:require('./bold-text').HUD_GROW}):c0;
+  parts.forEach(({key,b,list,at})=>part(cv,at,display,key,b,c0=>{const c=h?require('./bold-text').look(c0,{grow:require('./bold-text').HUD_GROW}):c0;
    if(selected.mode==='off')return;
-   group.forEach(s=>{
+   list.forEach(s=>{
     const item=metric(state,s.id),text=textOf(item);
     const bold={font:'bold'},num={font:'num',literal:true},lit={literal:true};
     if(selected.mode==='values'){
@@ -125,7 +129,7 @@ function drawAux(cv,state,display,geometry){
     const scale=s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):barGauge(c,item,gx,y,gw,bh,fraction);
     [0,0.5,1].forEach(f=>{const px=scale.from+scale.span*f;c.line(px,y+bh+3,px,y+bh+6,1,DIM);c.text((s.id==='gforce'?(f-0.5)*4:item.minimum+(item.maximum-item.minimum)*f).toFixed(s.id==='gforce'?1:item.decimals),px,columns.bottom,scaleSize,DIM,{align:'center',font:'num',literal:true});});
    });
-  });
+  }));
  });
 }
 module.exports={drawAux,metric,valueY,look,STEPS};

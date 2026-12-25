@@ -16,7 +16,7 @@ const TUNED=new WeakMap();
 function ownTuned(cfg){
     const was=TUNED.get(cfg);if(was)return was;
     const out=Object.assign({},cfg);
-    D.PARTS.concat(['MarkLine']).forEach(n=>{const extra=OWN_SHIFT[n]||[0,0],k='hud'+n;out[k+'OffsetX']=(cfg[k+'OffsetX']||0)+OWN_SHIFT.all[0]+extra[0];out[k+'OffsetY']=(cfg[k+'OffsetY']||0)+OWN_SHIFT.all[1]+extra[1];});
+    D.PARTS.forEach(n=>{const extra=OWN_SHIFT[n]||[0,0],k='hud'+n;out[k+'OffsetX']=(cfg[k+'OffsetX']||0)+OWN_SHIFT.all[0]+extra[0];out[k+'OffsetY']=(cfg[k+'OffsetY']||0)+OWN_SHIFT.all[1]+extra[1];});
     TUNED.set(cfg,out);return out;
 }
 const arView=state=>require('./ar-nav').view(state);
