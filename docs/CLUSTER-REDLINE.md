@@ -75,7 +75,7 @@ Pick one in HUD display setting → **Design**, then its auxiliary values. Large
 Save a HUD layout for each stock BC page, and while driving the **BC button** on the left stalk alone changes the screen.
 
 1. HUD display setting → **Drive-mode display**: set the modes you drive in to **BC mode**.
-2. HUD display setting → **BC mode screens**: pick iDrive 7 / iDrive 8, then press **Set screen** (design → auxiliary information → position / size) for each page and **Done** on its last step to keep it (1.6.22: **Back** cancels it). The drive modes' own screens work the same. Leave pages you do not want changed at **No change**.
+2. HUD display setting → **BC mode screens**: pick iDrive 7 / iDrive 8, then press **Set screen** (design → auxiliary information → position / size) for each page and **Done** on its last step to keep it (1.6.22: **Back** cancels it; 1.6.92: on position / size, leaving for another tab or app keeps it). The drive modes' own screens work the same. Leave pages you do not want changed at **No change**.
 3. While driving, each BC press turns the stock BC page, and the HUD changes to the layout saved for that page. The pages and layouts in the picture are examples.
 
 The car does not say which BC page shows, so the app follows the number of presses. If they get out of step, put them back with **This page now**. More in [5-3](#5-3-bc-mode-screens).

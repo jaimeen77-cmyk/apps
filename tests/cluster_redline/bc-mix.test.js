@@ -13,12 +13,13 @@ const settle=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
 // main.js's wiring, read from it, so that the test cannot drift from the app
 const main=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/main.js'),'utf8'),line=(re)=>{const m=re.exec(main);assert(m,'main.js: '+re);return m[1];};
 const APPLY=line(/apply: (\(values, display\) => \{.*\}) \}\);/),LEAVE=line(/bcFollow\.beforeLeave = (.*);\n/),EDITING=line(/bcFollow\.editing = (.*);\n/),BEFORE=line(/before: (\(\) => \{.*?\}), applied/),APPLIED=line(/applied: (\(\) => \{.*?\}) \}\);/);
+assert(main.indexOf("require('./bc-follow').recover(ctx.settings)")>0&&main.indexOf('.recover(ctx.settings)')<main.indexOf('new DriverProfiles('),'recovered before the drivers are read');
 const wire=(src,page)=>new Function('page','return '+src)(page);
 // one run of the app on the stored settings (v) and files
 async function start(v,files){
  const L=[],set=(o)=>{const ks=Object.keys(o).filter(k=>v[k]!==o[k]);ks.forEach(k=>{v[k]=o[k];});ks.forEach(k=>L.slice().forEach(f=>f(k,v[k])));};
  const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;L.slice().forEach(f=>f(k,x));},setMany:set,onChange:f=>L.push(f)};
- let feed=null;const signals={hasNative:()=>true,loadConfig:()=>({fields:{IndicatorSteeringColumn:{}}}),watch:(i,n,h)=>{if(i===IFACE)feed=h[FIELD];return Promise.resolve({shutdown(){}});}};
+ BC.recover(st);let feed=null;const signals={hasNative:()=>true,loadConfig:()=>({fields:{IndicatorSteeringColumn:{}}}),watch:(i,n,h)=>{if(i===IFACE)feed=h[FIELD];return Promise.resolve({shutdown(){}});}};
  const page=new SettingsPage(st,()=>{},'t'),io={readFileSync:f=>{if(!(f in files))throw new Error('ENOENT');return files[f];},writeFileSync:(f,t)=>{files[f]=t;}};
  const drivers=new DriverProfiles({settings:st,signals,fs:io,file:FILE,keys:()=>driverKeys(spec.settings),before:wire(BEFORE,page),applied:wire(APPLIED,page)});
  const f=new BC.BcFollow({settings:st,signals,apply:wire(APPLY,page)});page.bcFollow=f;f.beforeLeave=wire(LEAVE,page);f.editing=wire(EDITING,page);await settle();
@@ -80,7 +81,15 @@ const def=(k)=>{if(/RlLayouts$/.test(k))return '{}';const s=spec.settings.find(x
    off();assert.strictEqual(saved('trip').layout[d+'RlGearOffsetX'],35);assert.strictEqual(saved('media').layout[d+'RlGearOffsetX'],34);assert.strictEqual(shown(),was);
    // a driver change while it is set up: finished for the driver leaving
    r.st.set('driverProfiles','on');await settle();r.driver('A');open('trip');move(36);r.driver('B');assert.strictEqual(p.bcEdit,null);assert.strictEqual(shown(),was);assert.strictEqual(JSON.parse(r.profile('A')[pk]).ID7.trip.layout[d+'RlGearOffsetX'],36);
-   r.stop();}}
+   r.stop();}
+  // the app stopped (no warning) while a page or a mode's own screen is being set up, only opened or already changed
+  for(const kind of ['bc','mode'])for(const change of [false,true])for(const id of [null,'A'])for(const inBc of [false,true]){
+   const what=[d,kind,change,id,inBc].join(' '),files={},v=fresh({[d+'Design']:'rl-arc',[d+'RlGearOffsetX']:15,driverProfiles:id?'on':'off'});let r=await start(v,files);if(id)r.driver(id);
+   const p=r.page,look=()=>JSON.stringify(p.modeEditKeys(d).map(k=>at(v,k))),was=look();if(inBc)only();p.selectTab(d==='hud'?1:2);
+   if(kind==='bc'){p.focus=p.keys().indexOf('bcFollow');p.activate();r.tap('bc-media-edit');}else p.modeEdit(d,'sport');
+   if(change){p.setValues(p.designSwitch('rl-dial',d));p.bcLayout();r.st.set(d+'RlGearOffsetX',30);}
+   const text=JSON.stringify(v);r.drivers.save();r.f.stop();r.drivers.stop();BC.setNow({cluster:false,hud:false});Object.keys(v).forEach(k=>delete v[k]);Object.assign(v,JSON.parse(text));
+   r=await start(v,files);if(id)r.driver(id);only();off();assert.strictEqual(look(),was,'stopped during a setup: '+what);assert(!v.bcEditBefore);if(id)assert.strictEqual(r.profile(id)[d+'Design'],'rl-arc',what);r.stop();}}
  // stopped in Sport with BC mode, started in Comfort without: the common screen, not the page
  {const v=fresh({allClusterOutput:'redline',sportClusterOutput:'bc',allHudOutput:'redline',sportHudOutput:'bc',hudDesign:'rl-arc',clusterDesign:'rl-dial'}),r=await start(v,{});both();r.f.stop();
   const code="const BC=require("+JSON.stringify(path.join(js,'bc-follow'))+"),v="+JSON.stringify(v)+",st={get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}};new BC.BcFollow({settings:st,signals:{loadConfig:()=>null},apply(){}});BC.setNow({cluster:false,hud:false});console.log(v.hudDesign+' '+v.clusterDesign);";

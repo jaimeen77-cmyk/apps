@@ -83,6 +83,13 @@ function commonOf(text){const all=parse(text,{});['hud','cluster'].forEach(d=>{c
 /** The common screens kept, whole. (1.6.92) A version before left out a setting never changed: it was at its default. */
 function keptOf(settings){const all=commonOf(settings.get('bcCommon')),c=known(settings);
  DISPLAYS.forEach(d=>{const v=all[d];if(v&&typeof v==='object')c[d].forEach(k=>{if(v[k]===undefined&&COMMON.test(k)&&!/RlLayouts$/.test(k)&&c.defaults[k]!==undefined)v[k]=c.defaults[k];});});return all;}
+/** (1.6.92) A screen is being set up on the settings screen: the settings before it (bcEditBefore: {display, snap}) are stored
+ *  too, so that an app stopped in the middle does not start with the page on the common screen. */
+function editBefore(settings){const v=parse(settings.get('bcEditBefore'),null);return v&&DISPLAYS.indexOf(v.display)>=0&&v.snap&&typeof v.snap==='object'?v:null;}
+/** The app's start (main.js, before the drivers are read): a setup left open is cancelled. */
+function recover(settings){const e=editBefore(settings);if(!e){if(settings.get('bcEditBefore'))settings.set('bcEditBefore','');return;}
+ const ch={bcEditBefore:''};Object.keys(e.snap).forEach(k=>{if(!isAt(settings,k,e.snap[k]))ch[k]=e.snap[k];});shared.recovered=e.display;
+ if(typeof settings.setMany==='function')settings.setMany(ch);else Object.keys(ch).forEach(k=>settings.set(k,ch[k]));}
 /** (1.6.92) Another driver's settings (saved) coming in: their own common screens, and what BC mode keeps from now on: theirs
  *  for a display in BC mode now, nothing else. has(k): a setting kept per driver; one never changed is at its default. */
 function forDriver(settings,saved,has){
@@ -102,7 +109,7 @@ class BcFollow {
   this.settings.onChange((k)=>{if(/^(sport|all)(Cluster|Hud)Output$/.test(k)||/ModeSetup$/.test(k)||k==='bcHmi')this.sync(true);});
   this.onNow=(ds,off)=>{(off||[]).forEach(d=>this.restore(d));if(ds&&ds.length){ds.forEach(d=>this.keep(d));this.show();}};shared.listeners.push(this.onNow);
   // (1.6.92) started over: what a display still shows is of the page before, not the first one's (restore)
-  this.stale={};if(this.get('bcStart')==='first'){if(Number(this.get('bcIndex')))this.stale={hud:true,cluster:true};this.settings.set('bcIndex',0);}
+  this.stale={};if(shared.recovered)this.stale[shared.recovered]=true;if(this.get('bcStart')==='first'){if(Number(this.get('bcIndex')))this.stale.hud=this.stale.cluster=true;this.settings.set('bcIndex',0);}
   this.sync(true);
  }
  get(k){return this.settings.get(k);}
@@ -204,4 +211,4 @@ class BcFollow {
  status(){return {state:this.state,error:this.error,presses:this.presses,page:this.current()};}
  stop(){this.token++;if(this.sub)try{this.sub.shutdown();}catch(e){}this.sub=null;const i=shared.listeners.indexOf(this.onNow);if(i>=0)shared.listeners.splice(i,1);}
 }
-module.exports={keptOf,forDriver,valueOf,isAt,commonOf,commonKeys,setNow,anyBc,bcOf,BcFollow,PAGES,DEFAULT_PAGES,KINDS,PAGES_KEY,DISPLAYS,pagesOf,cycleOf,parse,LIGHT,BC_BIT};
+module.exports={keptOf,forDriver,editBefore,recover,valueOf,isAt,commonOf,commonKeys,setNow,anyBc,bcOf,BcFollow,PAGES,DEFAULT_PAGES,KINDS,PAGES_KEY,DISPLAYS,pagesOf,cycleOf,parse,LIGHT,BC_BIT};

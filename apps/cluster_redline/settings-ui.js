@@ -472,14 +472,16 @@ class SettingsPage{
  // every cluster position / size / shown setting, applied again when BC comes to that page
  bcLayoutKeys(d){d=d==='hud'?'hud':'cluster';const keys=this.settings.schema.map(s=>s.key).concat(Object.keys(DEFAULTS));return keys.filter((k,i)=>keys.indexOf(k)===i&&k.indexOf(d)===0&&D.layoutKey(k));}   // (1.5.14) never the HUD features' places: theirs whatever the page or mode
  // (1.6.22) Done: the page's (or the drive mode's) setup kept; Back: cancelled, the settings as they were before it
- bcSnap(d){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=this.settings.get(k);});return snap;}
+ bcSnap(d){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=/RlLayouts$/.test(k)?this.settings.get(k)||'{}':BC.valueOf(this.settings,k);});return snap;}
+ // ... and stored, in case the app stops before the setup ends (bc-follow.js recover)
+ editKeep(d,snap){this.settings.set('bcEditBefore',JSON.stringify({display:d==='hud'?'hud':'cluster',snap}));}
  // a page's setup begins: the page as it is now, over what the display shows (put back when it ends)
- bcBegin(hmi,page,d,setup){const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null;this.bcEdit={hmi,page,display:d,snap:this.bcSnap(d),bc,step};
+ bcBegin(hmi,page,d,setup){const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null;this.bcEdit={hmi,page,display:d,snap:this.bcSnap(d),bc,step};this.editKeep(d,this.bcEdit.snap);
   if(f&&setup.kind==='redline'&&!(bc&&step===page))f.put(d,setup);else this.pageMark(setup,d);}
  // a page's or a drive mode's setup ends: the settings before it back (shown: left as shown), and the BC page if BC mode came or
  // the page changed meanwhile
- editEnd(e,shown){const d=e.display==='hud'?'hud':'cluster',f=this.bcFollow;this.bcEdit=null;if(shown)return;
-  const back={};Object.keys(e.snap||{}).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:/RlLayouts$/.test(k)?'{}':defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)back[k]=v;});this.setValues(back);
+ editEnd(e,shown){const d=e.display==='hud'?'hud':'cluster',f=this.bcFollow;this.bcEdit=null;const back=this.settings.get('bcEditBefore')?{bcEditBefore:''}:{};if(shown){this.setValues(back);return;}
+  Object.keys(e.snap||{}).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:/RlLayouts$/.test(k)?'{}':defaultOf(this.settings.schema,k);if(v!==undefined&&!BC.isAt(this.settings,k,v))back[k]=v;});this.setValues(back);
   if(f&&f.nowOn(d)&&(!e.bc||f.current()!==e.step))f.show(d);}
  // the settings screen left, or another tab: Position / size reached, kept as with Done; before it, cancelled
  editLeave(){if(!this.bcEdit)return;if(this.open==='layout'||this.open==='layoutPresets')this.bcDone();else this.bcCancel();}
@@ -498,7 +500,7 @@ class SettingsPage{
  // a group's own screen: the common screen's settings kept aside, the group's (if any) put up to be edited with the BC
  // page's steps (design, auxiliary values, Position / size); done: kept for the group, the common screen put back
  modeEditKeys(d){return [d+'Design',d+'AuxConfig',d+'AlertStyle',d+'RlLayouts',D.LOOK_KEY[d]].concat(this.bcLayoutKeys(d));}
- modeEdit(d,g){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=this.settings.get(k);});
+ modeEdit(d,g){const snap=this.bcSnap(d);this.editKeep(d,snap);
   const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null,cur=D.modeSetup(this.config(),d)[g].screen,v=D.screenValues(cur,d);if(v)this.setValues(v);
   this.bcEdit={kind:'mode',display:d,group:g,snap,bc,step};this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();}
  modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,c=this.config();

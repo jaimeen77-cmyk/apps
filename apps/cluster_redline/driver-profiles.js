@@ -68,7 +68,8 @@ class DriverProfiles{
  keys(){let list=[];try{list=this.keysOf()||[];}catch(e){this.log.warn('driver profiles: '+e);}return list.filter(k=>CAR_KEYS.indexOf(k)<0);}
  snapshot(){const o={};this.keys().forEach(k=>{const v=this.own(k);if(v!==undefined)o[k]=v;});return o;}
  // (1.6.92) The common screens BC mode keeps aside, once per stored text; a setting's value on the common screen.
- kept(){const raw=this.settings.get('bcCommon')||'';if(!this._kept||this._kept.raw!==raw){const all=BC.keptOf(this.settings);this._kept={raw,values:Object.assign({},all.hud,all.cluster)};}return this._kept.values;}
+ // Of a display whose BC page or drive-mode screen is being set up, the settings before it.
+ kept(){const raw=this.settings.get('bcCommon')||'',edit=this.settings.get('bcEditBefore')||'';if(!this._kept||this._kept.raw!==raw||this._kept.edit!==edit){const all=BC.keptOf(this.settings),e=BC.editBefore(this.settings);if(e&&!all[e.display])all[e.display]=e.snap;this._kept={raw,edit,values:Object.assign({},all.hud,all.cluster)};}return this._kept.values;}
  isKept(k){return k in this.kept();}
  own(k){const v=this.kept();return k in v?v[k]:BC.valueOf(this.settings,k);}   // (never changed: said so, else the next driver's change became theirs too)
  takeKept(id,all){const p=this.profiles[id]=this.profiles[id]||this.snapshot(),keys=this.keySet();let changed=false;
