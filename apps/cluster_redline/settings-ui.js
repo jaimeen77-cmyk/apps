@@ -2180,7 +2180,7 @@ class SettingsPage{
  arrangeOn(cfg,p,kind){return kind?partOn(cfg,p):!D.partHidden(cfg,this.display(),p.key);}
  // moved and sized only while it is on (the user)
  arrangeMove(param,delta){const cfg=this.config(),g=this.selectedLayoutParts();
-  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
+  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:this.bcEdit?'Hidden before: press First place to bring it back':'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
  // (the user) Turn feature on / off switches the features themselves off, and one that is off on again; what was turned off
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
  arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
@@ -2199,6 +2199,7 @@ class SettingsPage{
   if(this.layoutKind==='features')group.forEach(p=>{const st=this.stretchOf(p);[p.prefix].concat(p.key==='Turn'||p.key==='Blind'?[p.prefix+'Left',p.prefix+'Right']:[]).forEach(x=>keys.push(x+'OffsetX',x+'OffsetY'));if(p.scale)keys.push(p.scale);if(st)keys.push(st+'ScaleX',st+'ScaleY');});
   else if(group.some(p=>p.uniform)||group.length===this.layoutParts().length)layoutKeys(1,this.settings.schema).forEach(k=>{if(!/Hidden$/.test(k))keys.push(k);});
   if(this.layoutKind!=='features')group.reduce((a,p)=>a.concat(p,D.ownReads(this.config(),this.display()).includes(p.key)?{key:D.sideOf(p.key)}:[]),[]).forEach(p=>{const pre=this.layoutPrefix(p);keys.push(pre+'OffsetX',pre+'OffsetY');if(p.kind==='arnav'){const st=this.stretchOf(p);keys.push(p.scale);if(st)keys.push(st+'ScaleX',st+'ScaleY');}else keys.push(pre+'WidthScale',pre+'HeightScale');});
+  if(this.bcEdit){const cfg=this.config(),d=this.display();group.filter(p=>!this.arrangeOn(cfg,p,this.layoutKind)).forEach(p=>{if(this.layoutKind){const r=switched(cfg,p,true,{});if(r)Object.assign(values,r.values);}else{values[d+p.key+'Hidden']=false;if(D.ownReads(cfg,d).includes(p.key))values[d+D.sideOf(p.key)+'Hidden']=false;}});}
   keys.forEach(k=>{values[k]=defaultOf(this.settings.schema,k);});this.setValues(values);this.layoutNote={at:now,text:'Back at the first place and size',good:true};this.changed();}
  rlRect(cfg,p){const display=this.display(),face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display);if(p.key==='RpmGauge')return layout;const shown=RL.placed({config:cfg,rpm:0,gear:'--',aux:{}},layout,display,face).find(v=>v.key===p.key);if(shown)return shown.r;const at=RL.partAt(cfg,layout,display,face,p.key);return at?at.r:layout;}
  drawLayout(cv,cfg,targets){
@@ -2208,14 +2209,16 @@ class SettingsPage{
   const arr=this.arranging();
   if(arr){const {face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);};
    const n=face.length+(all?1:0),own=!!this.bcEdit,row=own?Math.max(6,Math.ceil(n/2)):Math.max(8,n),cl=Math.floor(1360/row),ch=own?56:40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,per=Math.max(8,Math.ceil(feat.length/3)),cf=Math.floor(1360/per);
-   cv.text(tr('Layout'),84,own?126:118,20,'#8d97a4',{literal:true});face.forEach((c,i)=>chip(c,cx(i),cy(i),cl,ch));
-   if(all){const at=local.length;this.button(cv,local,tr('All'),cx(face.length),cy(face.length),cl-10,ch,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
+   cv.text(tr('Layout'),84,own?126:118,20,'#8d97a4',{literal:true});
+   // (the user) named and placed as on the other layouts: Whole layout, first
+   if(all){const at=local.length;this.button(cv,local,tr('Whole layout'),cx(0),cy(0),cl-10,ch,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
+   face.forEach((c,i)=>chip(c,cx(i+(all?1:0)),cy(i+(all?1:0)),cl,ch));
    if(own)cv.text(tr('HUD features are common settings: they are moved in Basic, HUD position / size.'),180,246,20,'#8d97a4',{literal:true});
    else cv.text(tr('Features'),84,164,20,'#8d97a4',{literal:true});feat.forEach((c,i)=>chip(c,180+(i%per)*cf,136+Math.floor(i/per)*44,cf));}
   const guide=this.guideLayout(),columns=parts.length>=10||guide?6:5,cell=columns===6?243:292;
-  if(!arr)parts.map((p,i)=>({p,i})).filter(({p})=>nav||!this.partGone(cfg,p)).forEach(({p,i},n)=>this.button(cv,local,tr(p.label),84+(n%columns)*cell,96+Math.floor(n/columns)*62,cell-14,56,()=>{this.selectLayoutPart(i);this.choice=n;},this.layoutSelected.has(p.key),'part'+i));
-  const allButton=!arr&&!nav&&!RL.active(cfg,display),allCell=parts.filter(p=>!this.partGone(cfg,p)).length;
-  if(allButton){const sel=parts.every(p=>this.layoutSelected.has(p.key));this.button(cv,local,tr('All'),84+(allCell%columns)*cell,96+Math.floor(allCell/columns)*62,cell-14,56,()=>this.selectAllParts(),sel,'part-all');}
+  const allButton=!arr&&!nav&&!RL.active(cfg,display),first=allButton?1:0;
+  if(allButton){const sel=parts.every(p=>this.layoutSelected.has(p.key));this.button(cv,local,tr('Whole layout'),84,96,cell-14,56,()=>{this.selectAllParts();this.choice=0;},sel,'part-all');}
+  if(!arr)parts.map((p,i)=>({p,i})).filter(({p})=>nav||!this.partGone(cfg,p)).forEach(({p,i},k)=>{const n=k+first;this.button(cv,local,tr(p.label),84+(n%columns)*cell,96+Math.floor(n/columns)*62,cell-14,56,()=>{this.selectLayoutPart(i);this.choice=n;},this.layoutSelected.has(p.key),'part'+i);});
   if(guide)[['guide','Show: route'],['log','Show: shifts'],['stop','Show: standing'],['go','Show: moving off']].forEach(([page,label],i)=>this.button(cv,local,tr(label),84+i*cell,158,cell-14,56,()=>this.setGuidePage(page),(this.guidePage||'guide')===page,'guide-'+page));
   const presetCell=!guide&&parts.length+(allButton?1:0)<=columns-1?columns-1:2*columns-1;
   if(!turn&&!arr)this.button(cv,local,tr('Save / load'),84+(presetCell%columns)*cell,96+Math.floor(presetCell/columns)*62,cell-14,56,()=>{this.open='layoutPresets';this.choice=0;this.resetArmed=false;this.presetMessage='';this.changed();},false,'presets');
@@ -2259,7 +2262,10 @@ class SettingsPage{
   // (1.6.4) vehicle alerts first, set where the alerts are shown or hidden: only the vehicle alert selected
   const alertOnly=nav&&group.length===1&&group[0].key==='CarAlert',clearOn=cfg.hudCarAlertClear!=='off';
   // (1.6.65) a phone's messages are switched off on their own screen, not hidden here
-  if(ruled?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg'))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(alertOnly?176:360):alertOnly?260:540,56,()=>ruled?this.arrangeSwitch():this.toggleHidden(),!!group.length&&!hidden,'toggle-Hidden');
+  // (the user) on HUD arrangement it is always there, dimmed (not to be pressed) with nothing or a layout's part selected; not
+  // on a BC page's or a drive mode's own screen, where First place brings back a part hidden before
+  if(arr&&!this.bcEdit&&(fixed||!group.length)){this.button(cv,local,tr('Turn feature on / off'),840,456,360,56,()=>{},false,'toggle-dim');cv.roundRect(840,456,360,56,8,[0,0,0,140]);}
+  else if(!(ruled&&this.bcEdit)&&(ruled?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg')))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(alertOnly?176:360):alertOnly?260:540,56,()=>ruled?this.arrangeSwitch():this.toggleHidden(),!!group.length&&!hidden,'toggle-Hidden');
   if(alertOnly)this.button(cv,local,tr('Alerts first')+' · '+tr(clearOn?'On':'Off'),arr?1024:930,arr?456:448,arr?176:260,56,()=>{const values=this.previewRefresh();values.hudCarAlertClear=clearOn?'off':'on';this.setValues(values);this.layoutNote={at:Date.now(),text:clearOn?'Everything under the alert is shown.':'What is under the alert is hidden while it shows.'};this.changed();},clearOn,'alert-clear');
   // (1.6.16, the user) opened from the Position / size menu: Back smaller, and Done beside it straight back to the menu list
   // (1.6.22, the user) a BC page's or a drive mode's last step too: Done keeps its setup, Back cancels it
