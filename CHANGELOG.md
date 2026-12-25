@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.92 (BC mode's screens stay out of the common screen and of another driver's settings)
+
+- Found while 1.6.89 was checked; the user: "fix this". Three ways the screens got mixed up:
+- The driver changed while in BC mode: as BC mode ended, the common screen of the driver before was saved into the new driver's settings, and the driver before had the BC page saved as their common screen. Now what is kept for a driver is always their common screen; the driver leaving keeps the changes made on the page shown, and the one coming gets their own common screen, BC pages and drive-mode setup, also over a restart. The last driver's settings saved by an older version while a BC page showed are put right at the first start.
+- A place or size never changed on the common screen, moved on a BC page, stayed on the common screen and went into a favourite registered meanwhile. The whole layout's place and size, and the places each layout keeps for itself, stayed too.
+- A BC page set up while BC mode is off stayed on the common screen after Done. The settings before it come back now, and set up again it starts from the page as it was saved. In BC mode, setting up another page than the one shown no longer changes the one shown.
+- Also: BC pressed, or BC mode starting, while a page is being set up no longer mixes the two. The settings screen left, or another tab chosen, during a setup ends it: kept once Position / size is reached, else cancelled. Started in a drive mode without BC mode after stopping in one with it: the common screen.
+- What an older version already left on a common screen or in another driver's settings cannot be told apart from the user's own and stays; set it once more.
+- Not tried in a car yet. Tests: `bc-mix`.
+
 ## HUD Redline 1.6.91 (the car registered without the QR), lead helper 0.15.14, phone app 1.12
 
 - A user of the cafe had the phone app but no car in it; the user: "another way to register the car?", "put in a way without the QR too". Phone link shows six digits beside the QR; the phone app's connection tab has `차 찾기` (Find the car), then the digits. The QR stays.
