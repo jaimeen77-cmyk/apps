@@ -3,10 +3,11 @@
 #   tools/dev-test.sh [work dir] [test name ...]
 # work dir: where the upstream copy is made (default /tmp/redline-dev). Needs the appsKOR_fork checkout beside this
 # repo (../appsKOR_fork; in a cloud session add it with add_repo jaimeen77-cmyk/appsKOR_fork and clone it there).
+# JOBS=4 before it runs that many tests at a time (default 1); one that fails then is run once more alone.
 # With test names (e.g. gong weather-hud) only those run; else all of tests/cluster_redline plus tests/store.test.js.
 set -u
 REPO=$(cd "$(dirname "$0")/.." && pwd); W=${1:-/tmp/redline-dev}; shift || true
-FORK=${APPSKOR_FORK:-$REPO/../appsKOR_fork}
+FORK=${APPSKOR_FORK:-$REPO/../appsKOR_fork}; FORK=$(readlink -f "$FORK")   # (a link would be copied as a link, and the real checkout changed)
 [ -d "$FORK/kit" ] || { echo "no appsKOR_fork at $FORK (set APPSKOR_FORK)"; exit 2; }
 # 1. the upstream copy with this repo's overlay and the kit patched as tools/upstream-integration.py does on the car
 if [ ! -f "$W/up/.ready" ]; then
@@ -44,8 +45,14 @@ rm -rf "$W/up/apps/cluster_redline" "$W/up/dist/cluster_redline"; cp -r "$REPO/a
 # 3. the tests (profile-settings / target-migration take the upstream root, handoff nothing, the rest the built stage)
 cd "$REPO"; pass=0; fail=0; failed=""
 if [ $# -gt 0 ]; then list=$(for n in "$@"; do echo tests/cluster_redline/$n.test.js; done); else list=$(ls tests/cluster_redline/*.test.js); fi
-for t in $list; do case $t in *profile-settings*|*target-migration*) arg=$W/up;; *handoff*) arg=;; *) arg=$W/up/dist/cluster_redline;; esac
-  if timeout 300 node "$t" $arg > "$W/last-$(basename "$t").txt" 2>&1; then pass=$((pass+1)); else fail=$((fail+1)); failed="$failed $t"; fi; done
+one() { case $1 in *profile-settings*|*target-migration*) arg=$W/up;; *handoff*) arg=;; *) arg=$W/up/dist/cluster_redline;; esac
+  timeout 300 node "$1" $arg > "$W/last-$(basename "$1").txt" 2>&1; }
+retry=$list
+if [ "${JOBS:-1}" -gt 1 ]; then export W; export -f one   # only a test that said it passed counts: the rest, run or not, again alone
+  ok=" $(printf '%s\n' $list | xargs -P "$JOBS" -I{} bash -c 'one {} && echo {}' | tr '\n' ' ') "; retry=""
+  for t in $list; do case $ok in *" $t "*) pass=$((pass+1));; *) retry="$retry $t";; esac; done
+  [ -z "$retry" ] || echo "run again alone:$retry"; fi
+for t in $retry; do if one "$t"; then pass=$((pass+1)); else fail=$((fail+1)); failed="$failed $t"; fi; done
 echo "cluster_redline tests: $pass passed, $fail failed$([ -n "$failed" ] && echo ":$failed")  (output: $W/last-<test>.txt)"
 if [ $# -eq 0 ]; then node tests/store.test.js . >/dev/null 2>&1 && echo "store test: passed" || { echo "store test: FAILED"; fail=$((fail+1)); }; fi
 [ $fail -eq 0 ]
