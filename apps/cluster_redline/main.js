@@ -60,6 +60,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     let old = {};
     try { old = JSON.parse(fs.readFileSync(path.join(ctx.dataDir, 'settings.json'), 'utf8')); } catch (e) {}
     migrate(ctx.settings, old);
+    require('./bc-follow').recover(ctx.settings);   // (1.6.94) a BC page's setup left open as the app stopped
     // A new app process applies auto-start once; manual operation is independent.
     ctx.settings.set('appEnabled', ctx.settings.get('autoStart') === true);
     let background = null;
@@ -69,7 +70,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     const drivers = new DriverProfiles({ settings: ctx.settings, signals: ctx.signals, log: ctx.log, fs, file: path.join(ctx.dataDir, 'driver-profiles.json'),
         keys: () => require('./settings-ui').driverKeys(ctx.settings.schema || []), changed: () => queue.request(),
         greet: (name, change) => require('./driver-greeting').driver(name, change), active: (on) => require('./driver-greeting').setEnabled(on),
-        applied: () => { if (page.bcFollow) page.bcFollow.show(); } });
+        before: () => { if (page.bcFollow) page.bcFollow.driverLeaves(); }, applied: () => { if (page.bcFollow) page.bcFollow.show(); } });
     page.driverStatus = () => drivers.status();
     page.dataDir = ctx.dataDir;   // (My picture's GIFs for the settings previews: <data>/my-pictures/)
     // The BC button check (bc-diag.js): read once its screen is opened, redrawn on every change
@@ -83,6 +84,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // (1.4.12) leaving BC mode while a page (or a drive mode's own screen) is being set up for that display: finished and
     // saved first, so the common screen coming back does not take its changes
     bcFollow.beforeLeave = (d) => { const e = page.bcEdit; if (!e || (e.display === 'hud' ? 'hud' : 'cluster') !== d) return false; if (page.open === 'layout') { page.setPreview(false); page.placeDisplay = null; } page.bcSave(); return true; };
+    bcFollow.editing = (d) => { const e = page.bcEdit; return e && (e.display === 'hud' ? 'hud' : 'cluster') === d ? e.snap || {} : null; };
     // 1.3.40-1.3.41 had its own on / off: on becomes BC mode in all drive modes (1.3.42)
     // vehicle alerts (1.3.48): always all of them; the Navigation tab has no option for them any more
     if (ctx.settings.get('hudCarAlerts') !== 'all') ctx.settings.set('hudCarAlerts', 'all');

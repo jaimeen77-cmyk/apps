@@ -14,7 +14,7 @@ const mocks = { './alloc-watch': { install() { return true; }, capNewSpace() { r
     './settings-chrome': { configure() {} }, './worker': { start() { throw Error('disabled app must not start'); } },
     './migrate': { migrate() {} }, './output-status': { mapStatus: () => '' },
     './render-queue': { RenderQueue: class { constructor(d) { render = d; } request() {} async flush() {} stop() {} } }, './preview-presence': { touch() {} },
-    './driver-profiles': { DriverProfiles: class { status() { return {}; } stop() {} } }, './bc-diag': { BcDiag: class { stop() {} } }, './bc-follow': { BcFollow: class { stop() {} } } };
+    './driver-profiles': { DriverProfiles: class { status() { return {}; } stop() {} } }, './bc-diag': { BcDiag: class { stop() {} } }, './bc-follow': { recover() {}, BcFollow: class { stop() {} } } };
 vm.runInNewContext(fs.readFileSync(root + '/main.js', 'utf8'), { Buffer, require: (n) => { assert(n in mocks, 'unexpected runtime dependency ' + n); return mocks[n]; }, Date: { now: () => now, parse: Date.parse } });
 (async () => {
     await entry.start({ dataDir: '/d', spec: { id: 'cluster_redline', version: 'test' }, settings: { get: () => false, set() {}, onChange() {} }, canvas: fakeCanvas,

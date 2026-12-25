@@ -284,10 +284,10 @@ class SettingsPage{
  tapTab(i){const t=this.visibleTabs()[i];if(t===undefined)return;if(t===0)this.tapBasic();else if(t===1)this.tapHud();else this.selectTab(t);}
  // (1.6.91, the check before the release) Phone link left by a tab, Home or another app too: the pairing ends with the screen
  endPairing(){if(this.settings.get('msgPageUntil'))this.settings.set('msgPageUntil',0);}
- selectTab(i){this.endPairing();if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
+ selectTab(i){this.endPairing();this.editLeave();if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.draft=null;this.choice=0;this.changed();}
  // The settings screen left without Back (Home, another app, screen off): end Position / size so its
  // preview never stays on the HUD or cluster.
- leave(){this.endPairing();if(this.open==='msg'){this.open=null;this.choice=0;}this.arrangeUndo=null;if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
+ leave(){this.endPairing();this.editLeave();if(this.open==='msg'){this.open=null;this.choice=0;}this.arrangeUndo=null;if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
  back(){if(this.favTry&&!this.open)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
   if(!this.open&&this.sub){const k=this.sub,up=SUB_PARENT[k]||null;this.sub=up;this.focus=Math.max(0,(up?SUBMENUS[up]:this.groupKeys(this.tab)).indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
@@ -472,30 +472,43 @@ class SettingsPage{
  // every cluster position / size / shown setting, applied again when BC comes to that page
  bcLayoutKeys(d){d=d==='hud'?'hud':'cluster';const keys=this.settings.schema.map(s=>s.key).concat(Object.keys(DEFAULTS));return keys.filter((k,i)=>keys.indexOf(k)===i&&k.indexOf(d)===0&&D.layoutKey(k));}   // (1.5.14) never the HUD features' places: theirs whatever the page or mode
  // (1.6.22) Done: the page's (or the drive mode's) setup kept; Back: cancelled, the settings as they were before it
- bcSnap(d){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=this.settings.get(k);});return snap;}
+ bcSnap(d){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=/RlLayouts$/.test(k)?this.settings.get(k)||'{}':BC.valueOf(this.settings,k);});return snap;}
+ // ... and stored, in case the app stops before the setup ends (bc-follow.js recover)
+ editKeep(d,snap){this.settings.set('bcEditBefore',JSON.stringify({display:d==='hud'?'hud':'cluster',snap}));}
+ // a page's setup begins: the page as it is now, over what the display shows (put back when it ends)
+ bcBegin(hmi,page,d,setup){const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null;this.bcEdit={hmi,page,display:d,snap:this.bcSnap(d),bc,step};this.editKeep(d,this.bcEdit.snap);
+  if(f&&setup.kind==='redline'&&!(bc&&step===page))f.put(d,setup);else this.pageMark(setup,d);}
+ // a page's or a drive mode's setup ends: the settings before it back (shown: left as shown), and the BC page if BC mode came or
+ // the page changed meanwhile
+ editEnd(e,shown){const d=e.display==='hud'?'hud':'cluster',f=this.bcFollow;this.bcEdit=null;const back=this.settings.get('bcEditBefore')?{bcEditBefore:''}:{};if(shown){this.setValues(back);return;}
+  Object.keys(e.snap||{}).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:/RlLayouts$/.test(k)?'{}':defaultOf(this.settings.schema,k);if(v!==undefined&&!BC.isAt(this.settings,k,v))back[k]=v;});this.setValues(back);
+  if(f&&f.nowOn(d)&&(!e.bc||f.current()!==e.step))f.show(d);}
+ // the settings screen left, or another tab: Position / size reached, kept as with Done; before it, cancelled
+ editLeave(){if(!this.bcEdit)return;if(this.open==='layout'||this.open==='layoutPresets')this.bcDone();else this.bcCancel();}
  bcDone(){this.setPreview(false);this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;return this.bcSave();}
  bcCancel(){const e=this.bcEdit;if(!e)return false;this.setPreview(false);this.placeDisplay=null;this.placeMode='off';if(e.kind==='mode')return this.modeEditEnd(false);
-  if(e.snap)Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
-  this.bcEdit=null;this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
- bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{});all[e.hmi]=all[e.hmi]||{};
+  this.editEnd(e,false);this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
+ bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
   const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);
-  all[e.hmi][e.page]=Object.assign({kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));this.settings.set(pk,JSON.stringify(all));this.bcEdit=null;this.open='bc';this.choice=0;this.changed();return true;}
+  all[e.hmi][e.page]=Object.assign({kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));this.settings.set(pk,JSON.stringify(all));
+  // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
+  // stayed on the common screen, another page's on the page shown
+  this.editEnd(e,!!(e.bc&&e.step===e.page&&f&&f.nowOn(d)&&f.current()===e.page));this.open='bc';this.choice=0;this.changed();return true;}
  // Drive-mode display (1.3.84): the setup as saved, every group written out (so the older rows no longer matter)
  modeSave(d,f){const all=D.modeSetupCopy(this.config(),d);f(all);   // (1.5.31) its own copy: f changes it
  const out={};D.MODE_GROUPS.forEach(g=>{out[g]={out:all[g].out};if(all[g].screen)out[g].screen=all[g].screen;});this.settings.set(d+'ModeSetup',JSON.stringify(out));this.changed();}
  // a group's own screen: the common screen's settings kept aside, the group's (if any) put up to be edited with the BC
  // page's steps (design, auxiliary values, Position / size); done: kept for the group, the common screen put back
  modeEditKeys(d){return [d+'Design',d+'AuxConfig',d+'AlertStyle',d+'RlLayouts',D.LOOK_KEY[d]].concat(this.bcLayoutKeys(d));}
- modeEdit(d,g){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=this.settings.get(k);});
-  const cur=D.modeSetup(this.config(),d)[g].screen,v=D.screenValues(cur,d);if(v)this.setValues(v);
-  this.bcEdit={kind:'mode',display:d,group:g,snap};this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();}
+ modeEdit(d,g){const snap=this.bcSnap(d);this.editKeep(d,snap);
+  const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null,cur=D.modeSetup(this.config(),d)[g].screen,v=D.screenValues(cur,d);if(v)this.setValues(v);
+  this.bcEdit={kind:'mode',display:d,group:g,snap,bc,step};this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();}
  modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,c=this.config();
   if(save){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);
    const screen=Object.assign({design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));this.modeSave(d,all=>{all[e.group].screen=screen;});}
   // (1.4.10) a value the common screen never had (a Redline element's place or size, not in the schema) goes back to its
   // default too: it was left as edited, so the mode's own sizes and places showed on the common screen (the other modes)
-  Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
-  this.bcEdit=null;this.draft=null;this.open='modes';this.choice=0;this.setPreview(false);this.changed();return true;}
+  this.editEnd(e,false);this.draft=null;this.open='modes';this.choice=0;this.setPreview(false);this.changed();return true;}
  outName(o){const n=MF.numberOf(o);return n?tr('Favorite')+' '+n:tr(OUT_LABELS[o]);}
  // (1.6.80, the user) a favourite for a drive mode: a press goes round the slots with something in them
  modeFavNext(d,g){const now=MF.numberOf(D.modeSetup(this.config(),d)[g].out),list=[1,2,3,4,5].filter(n=>this.favorite(n));
@@ -804,7 +817,7 @@ class SettingsPage{
  // not on the cluster's Music layout: the album cover fills it
  markButton(cfg){return !(this.display()==='cluster'&&cfg.clusterDesign==='rl-music');}
  // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button as that page has it
- pageMark(setup,d){const k=d+'RlMarkHidden',own=setup&&setup.layout&&setup.layout[k],kept=BC.commonOf(this.settings.get('bcCommon'))[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
+ pageMark(setup,d){const k=d+'RlMarkHidden',own=setup&&setup.layout&&setup.layout[k],kept=BC.keptOf(this.settings)[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
  toggleMark(){const d=this.display();this.settings.set(d+'RlMarkHidden',D.markOn(this.config(),d));this.changed();}
  // The car's turn signal input, for checking in the car: subscription, notifications received, last direction.
  turnStatus(){
@@ -856,7 +869,7 @@ class SettingsPage{
    let sum=this.bcSummary(s);while(sum.length>4&&cv.textWidth(sum,17,{literal:true})>440)sum=sum.slice(0,-2);
    cv.text(sum,330,y+rowH*0.68,17,'#91a1b6',{literal:true});
    // Set screen: its design, then its auxiliary values, then its Position / size (1.3.48); Waze: the cluster only
-   [['Set screen',()=>{this.bcEdit={hmi,page:key,display:d,snap:this.bcSnap(d)};this.pageMark(s,d);this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();},s.kind==='redline',170,'edit']]
+   [['Set screen',()=>{this.bcBegin(hmi,key,d,s);this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();},s.kind==='redline',170,'edit']]
     .concat(d==='cluster'?[['Waze map',()=>setKind(key,'yield'),s.kind==='yield',120,'yield']]:[])
     .concat([['No change',()=>setKind(key,'keep'),s.kind==='keep',150,'keep'],['This page now',()=>{if(f)f.here(key);},here,190,'here']])
     .reduce((x,[l,act,on,w,id])=>{this.button(cv,local,tr(l),x,y+2,w,bh,act,on,'bc-'+key+'-'+id,17);return x+w+8;},d==='cluster'?866:994);
@@ -1867,14 +1880,14 @@ class SettingsPage{
  // with samples at their places), so it shows whatever the drive mode is set to.
  // (1.5.9) BC mode keeps each display's own screen aside while it shows its pages (bc-follow.js, bcCommon) and puts it
  // back as it leaves: {key: value} of what is kept, for the displays in BC mode now
- bcKept(){const all=BC.commonOf(this.settings.get('bcCommon'));const out={};
+ bcKept(){const all=BC.keptOf(this.settings);const out={};
   ['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')Object.assign(out,v);});return out;}
  // the settings a favourite changes; a display in BC mode: its screen also goes where BC mode keeps the display's own one
  // (it comes back as BC mode ends; the page shows meanwhile, as before)
  // (1.6.80) the drive modes set to a favourite now stay so
  favChanges(fav){const v=this.favValues(fav),cfg=this.config();['hud','cluster'].forEach(d=>{const o={};['sport','all'].forEach(m=>{const k=m+(d==='hud'?'Hud':'Cluster')+'Output';o[k]=v[k];});if(MF.used({hudModeSetup:cfg[d+'ModeSetup']}))v[d+'ModeSetup']=MF.keepFavs(v[d+'ModeSetup'],d,Object.assign({},cfg,o));});return this.changesTo(v);}
  changesTo(target){const changes={};Object.keys(target).forEach(k=>{if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
-  const all=BC.commonOf(this.settings.get('bcCommon'));let moved=false;
+  const all=BC.keptOf(this.settings);let moved=false;
   ['hud','cluster'].forEach(d=>{const v=all[d];if(!v||typeof v!=='object')return;Object.keys(v).forEach(k=>{if(target[k]!==undefined&&v[k]!==target[k]){v[k]=target[k];moved=true;}});});
   if(moved)changes.bcCommon=JSON.stringify(all);return changes;}
  tryFavorite(n){

@@ -109,8 +109,8 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
   const o=make({hudDesign:'own',hudAuxConfig:JSON.stringify({mode:'off',items:[]})});assert(!o.page.arrangeChips(o.page.config()).face.some(c=>/^Aux/.test(c.p.key)),'the default design with no readouts');}
  // a BC page keeps the AR parts' places as its own
  {const o=make({hudDesign:'rl-arnav'}),{page,v}=o;page.leave();page.selectTab(1);page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';page.bcLayout();o.tap(o.id('ArNav'));o.tap('right');o.tap('size-plus0');o.tap('done');
-  const l=JSON.parse(v.bcHudPages).ID7.trip.layout;assert.strictEqual(l.hudArNavOffsetX,10);assert.strictEqual(l.hudArNavScale,v.hudArNavScale);assert(l.hudArNavScale>100);
-  page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';page.bcLayout();o.tap(o.id('ArNav'));o.tap('right');o.tap('back');assert.strictEqual(v.hudArNavOffsetX,10,'Back: as before');assert.strictEqual(page.open,'bc');}}
+  const l=JSON.parse(v.bcHudPages).ID7.trip.layout;assert.strictEqual(l.hudArNavOffsetX,10);assert(l.hudArNavScale>100);assert(!v.hudArNavOffsetX&&(v.hudArNavScale||100)===100,'(1.6.94) and not on the common screen');
+  page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';page.bcLayout();o.tap(o.id('ArNav'));o.tap('right');o.tap('back');assert.strictEqual(v.hudArNavOffsetX,0,'Back: as before');assert.strictEqual(page.open,'bc');}}
 // (the user) the readouts are 1 to 4: the layouts that draw them as one group have each one's own place too
 {const RL=require(path.join(js,'redline-hud')),B=require(path.join(js,'arrange-boxes')),compose=require(path.join(js,'hud-compose')),{settings}=require(path.join(js,'policy')),aux=JSON.stringify({mode:'values',items:['boost','torque','oil','coolant']});
  const st={rpm:4200,gear:'D4',mode:'SPORT',aux:{}},draw=(c,m)=>compose.draw(Object.assign({config:c},st,m)).d;
