@@ -3,6 +3,7 @@
 #   tools/dev-test.sh [work dir] [test name ...]
 # work dir: where the upstream copy is made (default /tmp/redline-dev). Needs the appsKOR_fork checkout beside this
 # repo (../appsKOR_fork; in a cloud session add it with add_repo jaimeen77-cmyk/appsKOR_fork and clone it there).
+# JOBS=4 before it runs that many tests at once (default 1); one that fails under that load: run it again by its name.
 # With test names (e.g. gong weather-hud) only those run; else all of tests/cluster_redline plus tests/store.test.js.
 set -u
 REPO=$(cd "$(dirname "$0")/.." && pwd); W=${1:-/tmp/redline-dev}; shift || true
@@ -42,10 +43,13 @@ fi
 rm -rf "$W/up/apps/cluster_redline" "$W/up/dist/cluster_redline"; cp -r "$REPO/apps/cluster_redline" "$W/up/apps/"
 (cd "$W/up" && python3 kit/tools/build.py --preview-only --language ko cluster_redline 2>&1 | tail -1)
 # 3. the tests (profile-settings / target-migration take the upstream root, handoff nothing, the rest the built stage)
-cd "$REPO"; pass=0; fail=0; failed=""
+cd "$REPO"
 if [ $# -gt 0 ]; then list=$(for n in "$@"; do echo tests/cluster_redline/$n.test.js; done); else list=$(ls tests/cluster_redline/*.test.js); fi
-for t in $list; do case $t in *profile-settings*|*target-migration*) arg=$W/up;; *handoff*) arg=;; *) arg=$W/up/dist/cluster_redline;; esac
-  if timeout 300 node "$t" $arg > "$W/last-$(basename "$t").txt" 2>&1; then pass=$((pass+1)); else fail=$((fail+1)); failed="$failed $t"; fi; done
+one() { t=$1; case $t in *profile-settings*|*target-migration*) arg=$W/up;; *handoff*) arg=;; *) arg=$W/up/dist/cluster_redline;; esac
+  timeout 300 node "$t" $arg > "$W/last-$(basename "$t").txt" 2>&1 && echo "ok $t" || echo "FAIL $t"; }
+export -f one; export W
+res=$(printf '%s\n' $list | xargs -P "${JOBS:-1}" -I{} bash -c 'one {}')
+pass=$(grep -c '^ok ' <<<"$res"); fail=$(grep -c '^FAIL ' <<<"$res"); failed=$(sed -n 's/^FAIL / /p' <<<"$res" | sort | tr -d '\n')
 echo "cluster_redline tests: $pass passed, $fail failed$([ -n "$failed" ] && echo ":$failed")  (output: $W/last-<test>.txt)"
 if [ $# -eq 0 ]; then node tests/store.test.js . >/dev/null 2>&1 && echo "store test: passed" || { echo "store test: FAILED"; fail=$((fail+1)); }; fi
 [ $fail -eq 0 ]
