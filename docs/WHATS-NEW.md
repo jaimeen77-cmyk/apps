@@ -18,7 +18,7 @@ Messages, calls and the schedule are off by default and need the HUD message app
 
 ## 1.6.87: no weather of a place left far behind
 
-Without internet on the phone, its last weather is dropped once the car is 25 km from where it came; the car decides itself again.
+Without internet on the phone, its last weather is dropped once the car is 25 km from where it came; the car decides itself again. With the car's place not known for 5 minutes it hides until the place is known again.
 
 ## 1.6.86: only what is selected is strong
 

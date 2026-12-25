@@ -59,6 +59,13 @@ const wx = (o, wall) => ({ weather: Object.assign({ at: wall === undefined ? T :
         l.look(T, 0, { weather: true }); l.moved({ lat: 37.3, lon: 127.1 }); assert.strictEqual(l.current(T), null, '29 km'); assert.deepStrictEqual(l.ahead(T), []); assert.strictEqual(l.tell(0), null); l.set(one, T); l.moved({ lat: 37.3, lon: 127.1 }); assert(l.current(T));
         const n = new PL.Link(); n.set(one, T); n.moved({ lat: 35.1, lon: 129 }); assert(n.current(T), 'its place known only now');
     }
+    // (1.6.87) the car's place not known for 5 minutes: hidden, and back with it; an old place counts while the car stands
+    {
+        const l = new PL.Link(), M5 = 300000, at = (t, o) => ({ map: Object.assign({ valid: true, lat: 37.5, lon: 127, at: t }, o), raw: null }), bad = at(T, { valid: false }); l.place(at(T), T, false); l.set(wx({ hours: [hour(4, 1)] }), T);
+        l.place(bad, T + M5, false); assert(l.current(T + M5), 'a tunnel'); l.place(bad, T + M5 + 1000, false); assert.strictEqual(l.current(T + M5 + 1000), null); assert.deepStrictEqual(l.ahead(T + M5 + 1000), []); l.place(at(T + M5 + 2000), T + M5 + 2000, false); assert(l.current(T + M5 + 2000));
+        const t = T + 5 * M5; l.place(at(T), t, true); assert(l.current(t), 'standing'); l.place(at(T), t + M5 + 1, false); assert.strictEqual(l.current(t + M5 + 1), null, 'driving on an old place'); l.place(null, t + M5 + 2, true); assert.strictEqual(l.current(t + M5 + 2), null, 'no helper');
+        const r = new PL.Link(); r.set(wx({}), T); r.place(null, T, false); r.place(null, T + M5 + 1, false); assert.strictEqual(r.current(T + M5 + 1), null, 'never known'); r.place({ map: null, raw: at(T + M5 + 2).map }, T + M5 + 2, false); assert(r.current(T + M5 + 2), 'the raw one');
+    }
     // the battery: at 15 % once, again only after charging or 20 %; waits while something else shows, 6 s in all, two minutes at most
     {
         const l = new PL.Link(), b = (p, charging) => l.set({ battery: { p, charging: !!charging } }, T), look = (t) => l.look(T, t, { battery: true }); b(16); look(0); assert.strictEqual(l.tell(0), null); b(15); look(0); assert.strictEqual(l.tell(0, true), null);

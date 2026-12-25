@@ -5,7 +5,7 @@
 // The weather now goes to the weather badge (weather-hud.js); news of rain or snow in the next hours and a low battery show
 // for a few seconds in the caller band's place.
 const NOW_MS = 60 * 60000, HOURS_MS = 3 * 3600000, AHEAD_MS = 12 * 3600000, WET_MM = 0.2, WET_CHANCE = 50, SOON_MS = 40 * 60000, HOUR_MS = 90 * 60000;
-const LOW = 15, REARM = 20, SHOW_MS = 6000, WAIT_MS = 120000, AWAY_MS = 30 * 60000, FAR_KM = 25;
+const LOW = 15, REARM = 20, SHOW_MS = 6000, WAIT_MS = 120000, AWAY_MS = 30 * 60000, FAR_KM = 25, FIX_MS = 10 * 60000, LOST_MS = 5 * 60000;
 const NEWS = { w: 562, h: 116 }, COL = { rain: [86, 170, 255, 255], snow: [200, 225, 250, 255], batt: [255, 90, 80, 255] }, WHITE = [255, 255, 255, 255], BOLD = { literal: true, font: 'bold' };
 const num = (v) => typeof v === 'number' && isFinite(v);
 /** The weather's code (WMO) as the badge's kinds; null: not one. */
@@ -17,9 +17,9 @@ function kindOf(c) {
 function wetOf(h) { return h.mm < WET_MM || num(h.p) && h.p < WET_CHANCE ? null : h.cm / 0.7 >= h.mm / 2 ? 'snow' : 'rain'; }
 const kmOf = (a, b) => { const r = Math.PI / 180, y = (a.lat - b.lat) * 111.2, x = (a.lon - b.lon) * 111.2 * Math.cos((a.lat + b.lat) / 2 * r); return Math.sqrt(x * x + y * y); };
 class Link {
-    constructor() { this.battery = null; this.weather = null; this.at = null; this.here = null; this.reset(); }
+    constructor() { this.battery = null; this.weather = null; this.at = null; this.here = null; this.fixAt = null; this.reset(); }
     /** (1.6.87) where the car is ({lat, lon}); weather that came FAR_KM away, with none newer since (the phone without internet), no longer counts. */
-    moved(p) { if (!p || !num(p.lat) || !num(p.lon)) return; this.here = { lat: p.lat, lon: p.lon }; if (this.weather && !this.weather.from) this.weather.from = this.here; if (this.weather && kmOf(this.weather.from, this.here) > FAR_KM) this.clearWeather(); }
+    moved(p, wall) { if (!p || !num(p.lat) || !num(p.lon)) return; if (num(wall)) this.fixAt = wall; this.here = { lat: p.lat, lon: p.lon }; if (this.weather && !this.weather.from) this.weather.from = this.here; if (this.weather && kmOf(this.weather.from, this.here) > FAR_KM) this.clearWeather(); }
     /** A new drive (nothing heard from the phone for half an hour): all may be said again. */
     reset() { this.said = {}; this.low = false; this.news = []; this.now = null; }
     set(m, wall) {
@@ -29,12 +29,16 @@ class Link {
         const hours = (Array.isArray(w.hours) ? w.hours : []).filter((h) => h && num(h.e) && num(h.mm) && num(h.cm)).slice(0, 24).sort((a, b) => a.e - b.e);
         this.weather = { tz: num(w.tz) ? w.tz : 540, at: w.at, kind: kindOf(w.code), temp: num(w.temp) ? w.temp : null, hours, from: this.here };
     }
+    /** (1.6.87, the user: "do it like that": no weather rather than a wrong one) the car's place not known for 5 minutes: the phone's
+     *  weather hides until it is known again. pos: the helper's position; still: the car stands, so an old place is still right. */
+    place(pos, wall, still) { const p = pos && [pos.map, pos.raw].find((v) => v && v.valid && num(v.lat) && num(v.lon) && (still || wall - v.at < FIX_MS)); if (p) this.moved(p, wall); else if (this.fixAt === null) this.fixAt = wall; }
+    lost(wall) { return this.fixAt !== null && wall - this.fixAt > LOST_MS; }
     clearWeather() { this.weather = null; this.said = {}; this.news = this.news.filter((n) => n.v.what === 'batt'); if (this.now && this.now.v.what !== 'batt') this.now = null; }
     /** For the badge: {kind, temp}, or null when it is too old. */
-    current(wall) { const w = this.weather; return w && w.kind && Math.abs(wall - w.at) < NOW_MS ? { kind: w.kind, temp: w.temp } : null; }
+    current(wall) { const w = this.weather; return w && w.kind && !this.lost(wall) && Math.abs(wall - w.at) < NOW_MS ? { kind: w.kind, temp: w.temp } : null; }
     /** The first hour of rain and of snow in the next 12: [{what, from}]; what falls already is no news. */
     ahead(wall, falling) {
-        const w = this.weather, out = []; if (!w || Math.abs(wall - w.at) > HOURS_MS) return out;
+        const w = this.weather, out = []; if (!w || this.lost(wall) || Math.abs(wall - w.at) > HOURS_MS) return out;
         const cur = falling || (this.current(wall) || {}).kind;
         w.hours.forEach((h) => { const from = h.e - 3600000, what = wetOf(h); if (h.e <= wall || from > wall + AHEAD_MS || !what || what === cur || out.some((o) => o.what === what)) return; out.push({ what, from: Math.max(from, wall) }); });
         return out;
