@@ -973,11 +973,11 @@ function start(ctx) {
             // radar, a door open while moving, the greeting.
             { const on = live && config.appEnabled && config.hudMsg === 'on' && hudReady, door = doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3;
               if (msgTest === null) msgTest = config.msgTestAt; else if (config.msgTestAt !== msgTest) { msgTest = config.msgTestAt; if (on && msgTest) msgBox.add(PM.SAMPLE(), at); }
-              msgBox.setText(config.hudMsgText); if (!on) { msgBox.clear(); msgCall.clear(); }
+              msgBox.setText(config.hudMsgText, PM.openBox(config)); if (!on) { msgBox.clear(); msgCall.clear(); }
               // (1.6.83) rain or snow ahead and the phone's battery (phone-link.js), after a call, a message and a schedule change
               if (on && at - linkAt >= 1000) { linkAt = at; if (config.linkWeather !== 'on' && phoneLink.weather) phoneLink.clearWeather(); phoneLink.look(Date.now(), at, { weather: config.linkWeather === 'on', battery: config.linkBattery !== 'off', falling: weatherHud.wiperRain ? 'rain' : null }); }
               // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
-              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && pv.part === 'Msg' ? PM.preview('open', config.hudMsgText) : null;
+              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && pv.part === 'Msg' ? PM.preview('open', config.hudMsgText, PM.openBox(config)) : null;
               const first = !!(risk || alertNow && alertNow.shown || greetingNow || pv), ring = msgCall.view(at), call = first ? null : ring;   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), news = on && planOn ? phonePlan.tell(at, first || !!call || !!own) : null, tip = on ? phoneLink.tell(at, !hudReady || first || !!call || !!own || !!news) : null, mv = hudReady && place || call || own || news || tip, shown = msgOverlay.tick(mv, config);
               msgAvoid = shown ? PM.coverOf(mv, config) : null;   // (1.6.84) the layout stays beside it

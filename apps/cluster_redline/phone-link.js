@@ -62,7 +62,7 @@ function whenOf(from, wall, tz) {
 const SAMPLE = { kind: 'link', what: 'batt', p: LOW };
 function draw(cv, v) {
     const { tr } = require('./strings'), { fit } = require('./music-draw'), c = COL[v.what], batt = v.what === 'batt';
-    const what = tr(batt ? 'Phone battery' : v.what === 'snow' ? 'Snow ahead' : 'Rain ahead'), big = fit(cv, batt ? tr('{n} % left').replace('{n}', v.p) : whenOf(v.from, v.wall, v.tz), 54, NEWS.w - 128, BOLD);
+    const what = tr(batt ? 'Phone battery' : v.what === 'snow' ? 'Snow ahead' : 'Rain ahead'), big = fit(cv, batt ? tr('{n} % left').replace('{n}', v.p) : whenOf(v.from, v.wall, v.tz), 54, cv.w - 128, BOLD);
     if (batt) { cv.strokeRoundRect(17, 34, 70, 46, 9, 6, c); cv.roundRect(90, 48, 8, 18, 3, c); cv.roundRect(26, 43, Math.max(7, 52 * v.p / 100), 28, 4, c); }
     else require('./weather-draw').icon(cv, v.what, 56, 58, 1.5);
     cv.text(what, 114, 38, 34, c, BOLD); cv.text(big, 114, 98, 54, WHITE, BOLD);

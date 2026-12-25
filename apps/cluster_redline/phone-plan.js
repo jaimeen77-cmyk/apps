@@ -58,6 +58,6 @@ function rows(cv, p, x0, w, y0, size, step, left) {
 /** What changed, one row under its title, in the caller's place (phone-message.js). */
 function draw(cv, v) {
     const { tr } = require('./strings'), title = !v.row || !v.first ? 'Schedule changed' : 'Today\'s schedule'; cv.text(tr(title), 14, 38, 34, GREY, BOLD);
-    if (!v.row) cv.text(tr('Nothing left today'), 14, 98, 50, WHITE, BOLD); else rows(cv, { rows: [v.row], more: v.more }, 14, NEWS.w - 28, 98, 50, 0, true);
+    if (!v.row) cv.text(tr('Nothing left today'), 14, 98, 50, WHITE, BOLD); else rows(cv, { rows: [v.row], more: v.more }, 14, cv.w - 28, 98, 50, 0, true);
 }
 module.exports = { Plan, clean, rows, draw, NEWS, FILE, NEWS_MS, NEWS_WAIT_MS, NEWS_AFTER_MS };
