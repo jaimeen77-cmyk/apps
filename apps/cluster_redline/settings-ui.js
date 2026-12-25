@@ -1180,16 +1180,13 @@ class SettingsPage{
   this.button(cv,local,tr('Engine warm-up')+' · '+tr('Position / size'),84,448,700,64,()=>{this.warmReturn=true;this.openLayout('features','Warm');},false,'warm-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // (1.6.65, the user) A phone's messages: off / on, a test message, the roller's direction, the QR that pairs the phone;
+ // (1.6.65, the user) A phone's messages: off / on, a test message, the text's size, the QR that pairs the phone;
  // (1.6.83, the user, from a mock-up) Phone link: what it shows, one by one, with the weather and the phone's battery
  drawMsg(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg.hudMsg==='on',x=this.liveState&&this.liveState.navShare,m=x&&x.msg,r=m&&m.roller,p=this.liveState&&this.liveState.phoneLink;
   cv.text(tr('Phone link'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*186,146,176,56,()=>{if(o[0]==='off'&&on)this.settings.set('planClearAt',Date.now());set('hudMsg',o[0]);},(cfg.hudMsg||'off')===o[0],'msg-'+o[0]));
   this.button(cv,local,tr('Test message'),476,146,250,56,()=>{if(!on)return;if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');set('msgTestAt',Date.now());},false,'msg-test');
-  // (1.6.84, the user) the message text's size; pressed, a sample shows on the HUD for 8 s (a preview marker lasts 120 s: one 112 s old)
-  {const pct=cfg.hudMsgText||100,step=d=>{const v=Math.max(60,Math.min(150,pct+d));if(on)this.settings.set('layoutPreview','hud:Msg@'+(Date.now()-112000));set('hudMsgText',v);};
-   cv.text(tr('Text size'),748,182,22,'#f3f5f7',{literal:true});this.button(cv,local,'−',884,146,70,56,()=>step(-10),false,'msg-text-less');cv.text(pct+' %',1003,184,26,'#ffffff',{align:'center',literal:true});this.button(cv,local,'+',1052,146,70,56,()=>step(10),false,'msg-text-more');}
   cv.text(tr('Shown on the HUD'),100,232,20,'#f3f5f7',{literal:true});
   // the weather switched on: its badge too, if that is off (it can be switched off again under Weather)
   LINKS.forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*196,244,186,56,()=>{const to=cfg[o[0]]==='on'?'off':'on';if(o[0]==='linkWeather'&&to==='on'&&(cfg.hudWeather||'off')==='off')this.settings.set('hudWeather','always');set(o[0],to);},on&&cfg[o[0]]==='on','link-'+o[0].slice(4).toLowerCase()));
@@ -1199,9 +1196,11 @@ class SettingsPage{
    say=!on?tr('Turn it on to see the QR.'):old?tr('Lead-car helper 0.15.0 needed (update the app in the Store)'):why||(!m.on?tr('opening the page'):heard+tr('Received')+' '+(m.count||0)+(m.bad?' · '+tr('not paired')+' '+m.bad:'')+' · '+tr('Roller')+' '+(r&&r.rx?r.rx:r&&r.child==='registered'&&r.avail!==false?tr('waiting'):tr('not available in this car')));
   cv.text(say,100,410,19,'#ffad45',{literal:true});
   if(on&&m&&m.gate===false)cv.text(tr('The car\'s own list may open with the roller too (Controller gate 1.3.0 not found).'),100,434,16,'#91a1b6',{literal:true});
-  cv.text(tr('Roller direction'),100,490,22,'#f3f5f7',{literal:true});
-  [['off','Normal'],['on','Reversed']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*232,448,220,64,()=>set('hudMsgFlip',o[0]),(cfg.hudMsgFlip||'off')===o[0],'msg-flip-'+o[0]));
-  this.button(cv,local,tr('Position / size'),884,448,300,64,()=>{this.settings.set('msgPageUntil',0);this.msgReturn=true;this.placeDisplay='hud';this.placeMode='off';this.openPlace('msg');this.selectLayoutPart(0,true);},false,'msg-place');
+  // (1.6.84, the user) no roller direction to choose here; the message text's size; pressed, a sample shows on the HUD for 8 s
+  // (a preview marker lasts 120 s: one 112 s old)
+  const pct=cfg.hudMsgText||100,step=d=>{const v=Math.max(60,Math.min(150,pct+d));if(on)this.settings.set('layoutPreview','hud:Msg@'+(Date.now()-112000));set('hudMsgText',v);};
+  cv.text(tr('Message text size'),100,488,24,'#f3f5f7',{literal:true});this.button(cv,local,'−',330,448,96,64,()=>step(-10),false,'msg-text-less');cv.text(pct+' %',491,491,30,'#ffffff',{align:'center',literal:true});this.button(cv,local,'+',556,448,96,64,()=>step(10),false,'msg-text-more');
+  this.button(cv,local,tr('Position / size in HUD arrangement'),700,448,484,64,()=>{this.settings.set('msgPageUntil',0);this.msgReturn=true;this.openLayout('features','Msg');},false,'msg-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.5.53, the user) The music line: off / on, the song the helper reads now, its Position / size
