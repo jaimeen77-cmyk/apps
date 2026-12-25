@@ -2,6 +2,8 @@
 
 [허드레드라인 설명서](CLUSTER-REDLINE.ko.md) · [업데이트 소개](WHATS-NEW.ko.md)
 
+[![GitHub 별 주기](https://img.shields.io/github/stars/jaimeen77-cmyk/apps?style=for-the-badge&logo=github&label=%E2%AD%90%20%EB%B3%84%20%EC%A3%BC%EA%B8%B0&color=ef4050)](https://github.com/jaimeen77-cmyk/apps)
+
 폰의 **HUD 메시지** 앱에서 HUD 화면을 만들어 저장하고, 차에서 **받아오기**를 눌러 원하는 BC 페이지에 넣는 기능입니다. 받아온 화면은 그 BC 페이지에서만 나옵니다.
 
 허드레드라인 1.6.99와 HUD 메시지 앱 1.13 기준입니다. 그림은 앱 코드로 PC에서 그린 화면이고 이름과 숫자는 예시입니다. 실차 확인 전입니다.
@@ -136,3 +138,9 @@ HUD 화면은 두 부분으로 되어 있습니다.
 **연결이 끊기면 받아온 화면도 사라지나요?** 아니요. 차에 저장되어 있어서 폰이 없어도 나옵니다. 폰에서 그 화면을 지워도 차에는 남습니다.
 
 **받아온 화면을 그만 쓰고 싶어요.** 그 페이지의 **화면 설정**에서 다른 디자인을 고르거나, **변경 없음**을 누르세요. 변경 없음은 그 페이지로 넘어갈 때 HUD 화면을 바꾸지 않는다는 뜻입니다.
+
+---
+
+도움이 되셨다면 [저장소 페이지](https://github.com/jaimeen77-cmyk/apps)의 오른쪽 위 **Star**를 눌러 주세요. GitHub 로그인이 필요합니다.
+
+[![GitHub 별 주기](https://img.shields.io/github/stars/jaimeen77-cmyk/apps?style=for-the-badge&logo=github&label=%E2%AD%90%20%EB%B3%84%20%EC%A3%BC%EA%B8%B0&color=ef4050)](https://github.com/jaimeen77-cmyk/apps)
