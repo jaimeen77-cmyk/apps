@@ -38,6 +38,8 @@ else for (const name of Object.keys(B[0])) { const best = (R, k) => Math.min(...
         if (k === 'cpuMs' ? b > a * 1.15 && b - a > 0.05 : k === 'heapGrowthKB' ? b > a + 500 : b > a * 1.05 + (k === 'layerMB' ? 0.05 : 0)) worse.push(k); }
     row.worse = worse; }
 
+{ const e = (v) => new Set([].concat(...[1, 2, 3].map((i) => (json(path.join(W, v + '-out', 'run' + i, 'perf.json')) || { errors: [] }).errors))), a = e('base'); e('new').forEach((x) => { const k = a.has(x) ? 'before' : 'new'; if (!out.errors[k].includes(x)) out.errors[k].push(x); }); }
+
 // versions: facts, each line { what, value, ok }
 out.files = (git('diff', '--name-only', BASE) + '\n' + git('ls-files', '--others', '--exclude-standard')).split('\n').filter(Boolean);
 const now = (f) => read(path.join(REPO, f)), ver = (t) => (t && (/"version": *"([^"]+)"/.exec(t) || [])[1]) || null, lines = out.versions.lines = [];
@@ -54,7 +56,7 @@ if (app || helper) { const js = (/VERSION *= *['"]([^'"]+)/.exec(now('native/red
 fs.writeFileSync(path.join(report, 'report.json'), JSON.stringify(out, null, 1) + '\n');
 
 const P = out.pictures, line = (k) => k + ': ' + P[k].same + ' the same, ' + P[k].changed.length + ' changed' + (P[k].changed.length ? ' (' + P[k].changed.map((c) => c.name).join(', ') + ')' : '') + ', ' + P[k].added.length + ' new' + (P[k].added.length ? ' (' + P[k].added.join(', ') + ')' : '') + ', ' + P[k].gone.length + ' gone' + (P[k].gone.length ? ' (' + P[k].gone.join(', ') + ')' : '');
-console.log(['tests: ' + out.tests, line('screens'), line('hud'), 'new problems: ' + (out.problems.new.join('; ') || 'none') + ' (' + out.problems.before.length + ' there before)', 'new errors: ' + (out.errors.new.join('; ') || 'none')]
+console.log(['tests: ' + out.tests, line('screens'), line('hud'), 'new problems: ' + (out.problems.new.join('; ') || 'none') + ' (' + out.problems.before.length + ' there before)', 'new errors: ' + (out.errors.new.join('; ') || 'none') + ' (' + out.errors.before.length + ' there before)']
     .concat(Object.keys(out.cost).map((n) => 'cost ' + n + ': ' + Object.keys(out.cost[n]).filter((k) => k !== 'worse').map((k) => k + ' ' + out.cost[n][k].join(' -> ')).join(', ') + (out.cost[n].worse && out.cost[n].worse.length ? '  WORSE: ' + out.cost[n].worse.join(', ') : '')))
     .concat(lines.filter((l) => !l.ok).map((l) => 'version, to look at: ' + l.what + ': ' + l.value)).concat(out.incomplete.map((x) => 'NOT CHECKED ' + x)).concat('report: ' + report).join('\n'));
-process.exit(out.tests === 'passed' && !out.incomplete.length ? 0 : 1);
+process.exit(out.tests === 'passed' && !out.incomplete.length && !out.errors.new.length && !out.problems.new.some((p) => /^(nothing drawn|no turn guidance)/.test(p)) ? 0 : 1);

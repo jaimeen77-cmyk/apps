@@ -47,8 +47,11 @@ cd "$REPO"; pass=0; fail=0; failed=""
 if [ $# -gt 0 ]; then list=$(for n in "$@"; do echo tests/cluster_redline/$n.test.js; done); else list=$(ls tests/cluster_redline/*.test.js); fi
 one() { case $1 in *profile-settings*|*target-migration*) arg=$W/up;; *handoff*) arg=;; *) arg=$W/up/dist/cluster_redline;; esac
   timeout 300 node "$1" $arg > "$W/last-$(basename "$1").txt" 2>&1; }
-if [ "${JOBS:-1}" -gt 1 ]; then export W; export -f one; retry=$(printf '%s\n' $list | xargs -P "$JOBS" -I{} bash -c 'one {} || echo {}'); else retry=$list; fi
-[ "${JOBS:-1}" -gt 1 ] && { pass=$(($(echo $list | wc -w)-$(echo $retry | wc -w))); [ -z "$retry" ] || echo "run again alone:" $retry; }
+retry=$list
+if [ "${JOBS:-1}" -gt 1 ]; then export W; export -f one   # only a test that said it passed counts: the rest, run or not, again alone
+  ok=" $(printf '%s\n' $list | xargs -P "$JOBS" -I{} bash -c 'one {} && echo {}' | tr '\n' ' ') "; retry=""
+  for t in $list; do case $ok in *" $t "*) pass=$((pass+1));; *) retry="$retry $t";; esac; done
+  [ -z "$retry" ] || echo "run again alone:$retry"; fi
 for t in $retry; do if one "$t"; then pass=$((pass+1)); else fail=$((fail+1)); failed="$failed $t"; fi; done
 echo "cluster_redline tests: $pass passed, $fail failed$([ -n "$failed" ] && echo ":$failed")  (output: $W/last-<test>.txt)"
 if [ $# -eq 0 ]; then node tests/store.test.js . >/dev/null 2>&1 && echo "store test: passed" || { echo "store test: FAILED"; fail=$((fail+1)); }; fi

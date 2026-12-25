@@ -1,9 +1,10 @@
 'use strict';
 // The pictures and numbers tools/verify-app.sh compares: one build of Cluster Redline, always the same input.
 //   node --expose-gc tools/verify-render.js <built stage> <output folder>
-// Writes screens/*.png (every settings screen reachable in three presses, found by pressing every button), hud/*.png (the
+// Writes screens/*.png (the settings screens four presses or fewer away, found by pressing every button; one that needs more, or
+// a picture of the user's own, is not among them), hud/*.png (the
 // real worker with a renderer that keeps the layers and puts them together: every HUD layout with every feature shown at its
-// place, then each feature alone) and result.json (hashes, texts past an edge, features over the turn guidance).
+// place, then each feature alone) and screens.json, hud.json, perf.json (hashes, texts past an edge, features over the turn guidance).
 // Not the car: sample values, no renderer service, no signals. Fixed clock and random numbers, so two runs are identical.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { EventEmitter } = require('events');
 process.env.TZ = 'Asia/Seoul';
@@ -91,11 +92,14 @@ function start(more, preview) {
         time += 50; if (preview) st.v.layoutPreview = preview.replace('@', '@' + (START + time));
         const v = sent(car || { rpm: 3500, mode: 4 }); Object.keys(v).forEach((k) => { if (feeds[k]) try { feeds[k](v[k]); } catch (e) { note(k + ': ' + e.message); } });
         const fn = timer; timer = null; if (fn) fn(); for (let i = 0; i < 4; i++) await Promise.resolve();
-    }, stop() { try { w.stop(); } catch (e) {} } };
+    }, stop() { noteStatus(w); try { w.stop(); } catch (e) {} } };
 }
-const said = new Set(); function note(m) { m = String(m && m.message || m).slice(0, 200); if (/TypeError|ReferenceError|is not a function|Cannot read|undefined/.test(m) && !said.has(m)) { said.add(m); result.errors.push('worker: ' + m); } }
+// Every error the worker logs or keeps in its status, once each (numbers left out, so two versions compare). Those of this
+// place (no car, no signals) are in both versions: only a new one says something.
+const said = new Set(); function note(m) { m = String(m && m.message || m).replace(/\d+(\.\d+)?/g, '#').slice(0, 200); if (!said.has(m)) { said.add(m); result.errors.push('worker: ' + m); } }
+function noteStatus(w) { let s = null; try { s = w.status(); } catch (e) { note('status(): ' + e.message); } const l = s && s.errors; (Array.isArray(l) ? l : l && typeof l === 'object' ? Object.keys(l).map((k) => ({ k, v: l[k] })) : l ? [l] : []).forEach((e) => { if (e && typeof e === 'object') { e = Object.assign({}, e); delete e.at; delete e.count; } note(typeof e === 'string' ? e : JSON.stringify(e)); }); }
 async function scene(name, more, preview, car, display) {
-    const s = start(more, preview); for (let i = 0; i < 80; i++) await s.frame(car);
+    const s = start(more, preview); for (let i = 0; i < 80; i++) { await s.frame(car); if (i % 20 === 19) noteStatus(s.w); }
     const map = display === 'cluster', cv = map ? together('map', 1088, 480) : together('hud', 800, 480);
     if (name) { fs.writeFileSync(path.join(out, 'hud', name + '.png'), cv.png(1)); result.hud[name] = sha(Buffer.from(cv.d)); let lit = 0; for (let i = 0; i < cv.d.length; i += 4) if (cv.d[i] + cv.d[i + 1] + cv.d[i + 2] > 60) lit++; if (lit < 50) result.problems.push('nothing drawn | ' + name); }
     const layers = list(map ? 'map' : 'hud'); s.stop(); return { cv, layers };

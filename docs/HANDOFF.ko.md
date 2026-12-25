@@ -19,7 +19,7 @@
 - **브랜치**: 세션이 정해 준 개발 브랜치에 커밋하고 푸시합니다. 지금까지 `claude/hud-animation-move-size-bug-xds3lo`와 `ccr-6d4b7b1c-u4rdw4`를 썼습니다. 세션 지시와 이 문서가 다르면 세션 지시를 따릅니다.
   - force push는 하지 않습니다.
   - main에 새 커밋이 있으면 병합(merge)합니다.
-- **main 병합은 사용자가 "병합"(또는 "배포")이라고 말할 때만** 합니다. "검증 후 문제 없으면 배포"라고 했으면 에이전트잼(`verifier`)의 판정이 통과일 때 병합합니다. "둘 다 해줘"나 "만들어줘"는 배포가 아닙니다. 말하지 않았는데 병합하면 자동 분류기가 거부합니다.
+- **main 병합은 사용자가 "병합"(또는 "배포")이라고 말할 때만** 합니다. "검증 후 문제 없으면 배포"라고 했으면 에이전트잼(`verifier`)의 판정이 통과이고 확인 못 한 것이 없을 때 병합합니다. "둘 다 해줘"나 "만들어줘"는 배포가 아닙니다. 말하지 않았는데 병합하면 자동 분류기가 거부합니다.
 - 작업이나 배포 전에 사용자에게 먼저 묻습니다("항상 작업하기전에 배포하기전에 물어봐").
 - 시안만 만든 상태에서 끝낼 때는 커밋하지 않습니다. stop 훅이 커밋을 요구하면 `git diff > <스크래치>/x.patch`로 남기고 작업 트리를 되돌립니다.
 - **PR과 병합 방법** (`gh pr`는 GraphQL이라 안 되고 REST만 됩니다):
@@ -79,7 +79,7 @@ sed -i 's/"version": "1.4.52"/"version": "1.4.53"/' apps/cluster_redline/app.jso
 - `appsKOR_fork`가 옆 폴더에 있어야 합니다(`../appsKOR_fork`). 클라우드 세션이면 `add_repo jaimeen77-cmyk/appsKOR_fork`로 붙여서 `/home/user/appsKOR_fork`에 둡니다.
 
 ```sh
-tools/dev-test.sh /tmp/redline-dev          # 전부(현재 126개 + store.test.js, 약 3~4분)
+tools/dev-test.sh /tmp/redline-dev          # 전부(현재 229개 + store.test.js, 약 3~4분)
 tools/dev-test.sh /tmp/redline-dev gong      # 일부만
 JOBS=4 tools/dev-test.sh /tmp/redline-dev    # 네 개씩 동시에(약 1분 반). 실패한 것은 혼자 한 번 더 돌립니다
 tools/verify-app.sh <바꾸기 전 커밋>          # 바꾸기 전과 비교: 테스트, 화면 약 160장, 프레임 비용, 버전 (verifier 에이전트가 씀)
