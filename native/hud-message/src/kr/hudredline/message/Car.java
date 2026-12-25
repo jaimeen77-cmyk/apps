@@ -209,7 +209,7 @@ final class Car {
     }
 
     /** Whether the car's address is in a network the phone is in: quick, but another network can have the same numbers. */
-    private static boolean maybeNear(Context c) { try { String url = prefs(c).getString("url", null); return url != null && inNetwork(new URL(url).getHost()); } catch (Exception e) { return false; } }
+    static boolean maybeNear(Context c) { try { String url = prefs(c).getString("url", null); return url != null && inNetwork(new URL(url).getHost()); } catch (Exception e) { return false; } }
 
     /** (1.8, the user: "it says connected though it is not") Whether the car answers now: OK, OFF (messages switched off there), or
      *  why not. Asks for a page that the car does not have, so nothing changes there. Waits up to 3 s: not on the screen's thread. */
@@ -253,7 +253,7 @@ final class Car {
         try {
             URL to = new URL(url);
             h = (HttpURLConnection) (n == null ? to.openConnection(Proxy.NO_PROXY) : n.openConnection(to, Proxy.NO_PROXY));
-            h.setConnectTimeout(3000); h.setReadTimeout(readMs); h.setInstanceFollowRedirects(false);
+            h.setConnectTimeout(2000); h.setReadTimeout(readMs); h.setInstanceFollowRedirects(false);
             if (body != null) { h.setRequestMethod("POST"); h.setDoOutput(true); h.setFixedLengthStreamingMode(body.length); h.setRequestProperty("Content-Type", "text/plain"); try (OutputStream o = h.getOutputStream()) { o.write(body); } }
             int r = h.getResponseCode();
             if (r == 200) { if (answer != null) answer[0] = read(h.getInputStream()); return OK; }

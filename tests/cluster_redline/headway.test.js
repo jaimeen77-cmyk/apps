@@ -128,7 +128,7 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
   let r=L8.read(0);assert(r&&Math.abs(r.gap-31.4)<0.01,'the camera car through the helper');assert.strictEqual(L8.status(0).source,'camera');
   assert.strictEqual(L8.status(0).helper.state,'connected');assert.strictEqual(L8.status(0).unsupported,false);
   send({cam:{rx:41,n:6,at:990,lead:null},radar:{rx:21,front:{id:4,gapX:480,qualifier:0},gap:null}});r=L8.read(0);assert(Math.abs(r.gap-30)<0.01,'a valid radar reading wins (480 x 0.0625 m)');
-  sock.emit('close');assert.strictEqual(L8.helper.state,'lost');t8=5000;L8.sync(true);assert.strictEqual(tries,1,'not before 10 s');t8=11000;L8.sync(true);assert.strictEqual(tries,2,'tried again');
+  sock.emit('close');assert.strictEqual(L8.helper.state,'lost');t8+=2900;L8.sync(true);assert.strictEqual(tries,1,'not before 3 s (1.6.85)');t8+=200;L8.sync(true);assert.strictEqual(tries,2,'tried again');
   L8.sync(false);assert.strictEqual(L8.helper.state,'off');}
  // the helper's decoders (native/redline-lead/redline-lead.js)
  {const R=require('../../native/redline-lead/redline-lead.js');

@@ -24,6 +24,14 @@ const wx = (o, wall) => ({ weather: Object.assign({ at: wall === undefined ? T :
         const odd = M.open(m.key, seal({ id: '7', link: true, battery: { p: 'x' }, weather: { at: 5, code: '<', hours: [null, { e: 1 }, { e: 1, mm: 2, cm: 0, p: 'z' }] } })).m; assert.deepStrictEqual(odd, { id: '7', link: true, weather: { at: 5, tz: null, code: null, temp: null, hours: [{ e: 1, mm: 2, cm: 0, p: null }] } });
         assert(!/37\.|127|126/.test(fs.readFileSync(path.join(tmp, M.LOG), 'utf8').replace(/^\S+ \S+/gm, '')), 'no place in the log'); m.sync(false); assert.strictEqual((await post(seal(F))).code, 403); srv.close();
     }
+    // (1.6.85) the helper's line reaches the app through the real connection (lead-helper.js left 'link' out); a helper that is late is found soon
+    {
+        const { LeadHelper } = require(root + '/lead-helper'), got = [], socks = []; let t = 0;
+        const h = new LeadHelper(null, () => t, () => { const s = new EventEmitter(); s.write = () => {}; s.destroy = () => {}; socks.push(s); return s; }); h.onEvent = (m) => got.push(m);
+        h.sync(true, t); socks[0].emit('error', new Error('ENOENT')); for (t = 0; t < 120000; t += 1000) { const n = socks.length; h.sync(true, t); if (socks.length > n) socks[n].emit('error', new Error('ENOENT')); }
+        assert(socks.length >= 39 && socks.length <= 42, 'every 3 s: ' + socks.length); const n = socks.length; for (; t < 180000; t += 1000) { const k = socks.length; h.sync(true, t); if (socks.length > k) socks[k].emit('error', new Error('ENOENT')); } assert(socks.length - n <= 8, 'then every 10 s: ' + (socks.length - n));
+        t += 10000; h.sync(true, t); const s = socks[socks.length - 1]; s.emit('connect'); ['msg', 'call', 'plan', 'replied', 'roller', 'link'].forEach((k) => s.emit('data', JSON.stringify({ t: k }) + '\n')); assert.deepStrictEqual(got.map((m) => m.t), ['msg', 'call', 'plan', 'replied', 'roller', 'link']);
+    }
     // the phone's line as it is: cloudy now, rain from 15:00
     {
         const l = new PL.Link(), w = Object.assign({}, F.weather, { at: T, tz: 540 }); l.set({ battery: F.battery, weather: w }, T); assert.deepStrictEqual(l.current(T), { kind: 'cloudy', temp: 6.3 });

@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
     private String said = "";
     private float density;
     // (1.8) whether the car answers now, asked again every few seconds while the app is seen; -1: not known yet
-    private static final int AGAIN_MS = 5000;
+    private static final int AGAIN_MS = 5000, SOON_MS = 2000;
     private int link = -1;
     private boolean seen;
     private TextView chip, now;
@@ -73,7 +73,7 @@ public final class MainActivity extends Activity {
         Car.look(this, code -> runOnUiThread(() -> {
             if (!seen) return;
             link = code; state();
-            View v = getWindow().getDecorView(); v.removeCallbacks(looking); v.postDelayed(looking, AGAIN_MS);
+            View v = getWindow().getDecorView(); v.removeCallbacks(looking); v.postDelayed(looking, code == Car.OK ? AGAIN_MS : SOON_MS);
         }));
     }
     /** Only the words change: a text being written stays as it is. */
@@ -194,6 +194,8 @@ public final class MainActivity extends Activity {
         head("연결과 권한");
         fact("차 등록", paired ? "등록됨" : "아직 안 됨", paired);
         now = fact("지금 연결", "", true);
+        String last = Link.lastTimes(this);
+        if (paired && last != null) fact("마지막 연결", last, true);
         if (paired) note("차에서 폰이 차 Wi-Fi에 연결되면 저절로 연결됩니다.", GREY);
         note((paired ? "다시 등록하려면 " : "") + "폰을 차 Wi-Fi(핫스팟)에 연결하고, 차 화면(기본설정 → HUD 표시등 → 전화기 연동)의 QR을 찍어 '설치한 앱에 연결하기'를 누르세요.", GREY);
         fact("알림 접근", ok ? "허용됨" : "꺼짐", ok);
