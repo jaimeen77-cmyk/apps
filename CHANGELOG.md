@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.87 (no phone weather without the car's place, or of a place left far behind)
+
+- The user asked whether the weather could be of another place. The phone asks for it where the car is, but without internet on the way the last one stayed for up to an hour, its rain and snow news for up to 3 hours. Now it is dropped once the car is 25 km from where it came, and the car's own camera and wipers decide again.
+- The user agreed: no weather rather than a wrong one. With the car's place not known for 5 minutes the phone's weather and its rain and snow news hide until it is known again. The phone's own location is not used.
+- Tests: `phone-link`.
+
 ## HUD Redline 1.6.86 (only the part being placed at full strength)
 
 - The user, in the car: on HUD arrangement the features really showing at that moment, and the layout, stayed as strong as the one selected. The Faint look only worked with Show features on. Now everything not selected is faint (35 %) as soon as something is selected, one at a time too, also on a feature's own Position / size screen (`faintPart` in `display-config.js`).
