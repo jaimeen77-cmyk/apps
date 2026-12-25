@@ -6,7 +6,7 @@
 // for a few seconds in the caller band's place.
 const NOW_MS = 60 * 60000, HOURS_MS = 3 * 3600000, AHEAD_MS = 12 * 3600000, WET_MM = 0.2, WET_CHANCE = 50, SOON_MS = 40 * 60000, HOUR_MS = 90 * 60000;
 const LOW = 15, REARM = 20, SHOW_MS = 6000, WAIT_MS = 120000, AWAY_MS = 30 * 60000;
-const NEWS = { w: 460, h: 56 }, COL = { rain: [86, 170, 255, 255], snow: [200, 225, 250, 255], batt: [255, 90, 80, 255] }, WHITE = [255, 255, 255, 255], BOLD = { literal: true, font: 'bold' };
+const NEWS = { w: 562, h: 116 }, COL = { rain: [86, 170, 255, 255], snow: [200, 225, 250, 255], batt: [255, 90, 80, 255] }, WHITE = [255, 255, 255, 255], BOLD = { literal: true, font: 'bold' };
 const num = (v) => typeof v === 'number' && isFinite(v);
 /** The weather's code (WMO) as the badge's kinds; null: not one. */
 function kindOf(c) {
@@ -62,10 +62,9 @@ function whenOf(from, wall, tz) {
 const SAMPLE = { kind: 'link', what: 'batt', p: LOW };
 function draw(cv, v) {
     const { tr } = require('./strings'), { fit } = require('./music-draw'), c = COL[v.what], batt = v.what === 'batt';
-    const what = tr(batt ? 'Phone battery' : v.what === 'snow' ? 'Snow ahead' : 'Rain ahead'), a = cv.textWidth(what, 24, BOLD), big = fit(cv, batt ? tr('{n} % left').replace('{n}', v.p) : whenOf(v.from, v.wall, v.tz), 38, NEWS.w - 72 - a, BOLD);
-    const x = (NEWS.w - 72 - a - cv.textWidth(big, 38, BOLD)) / 2;
-    if (batt) { cv.strokeRoundRect(x + 1, 16, 36, 24, 5, 3, c); cv.roundRect(x + 39, 23, 4, 10, 2, c); cv.roundRect(x + 6, 21, Math.max(4, 26 * v.p / 100), 14, 2, c); }
-    else require('./weather-draw').icon(cv, v.what, x + 21, 26, 0.72);
-    cv.text(what, x + 54, 37, 24, c, BOLD); cv.text(big, x + 70 + a, 42, 38, WHITE, BOLD);
+    const what = tr(batt ? 'Phone battery' : v.what === 'snow' ? 'Snow ahead' : 'Rain ahead'), big = fit(cv, batt ? tr('{n} % left').replace('{n}', v.p) : whenOf(v.from, v.wall, v.tz), 54, cv.w - 128, BOLD);
+    if (batt) { cv.strokeRoundRect(17, 34, 70, 46, 9, 6, c); cv.roundRect(90, 48, 8, 18, 3, c); cv.roundRect(26, 43, Math.max(7, 52 * v.p / 100), 28, 4, c); }
+    else require('./weather-draw').icon(cv, v.what, 56, 58, 1.5);
+    cv.text(what, 114, 38, 34, c, BOLD); cv.text(big, 114, 98, 54, WHITE, BOLD);
 }
 module.exports = { Link, kindOf, wetOf, whenOf, draw, SAMPLE, NEWS, SHOW_MS, WAIT_MS, NOW_MS, SOON_MS, LOW, REARM };

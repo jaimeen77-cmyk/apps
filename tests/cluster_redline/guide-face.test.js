@@ -34,10 +34,10 @@ const lead={gap:3.6,headway:null,level:'ok'};
  assert.strictEqual(t(43500,0,{gear:'P',going:true}).page,'stop','in P nothing says go');assert.strictEqual(t(43500,0,{gear:'P'}).wait,null);
  assert.strictEqual(t(43600,0,{depart:false}).wait,null,'the moving-off alert off: not promised');
  assert.strictEqual(t(43700,3).page,'guide','driving off');assert.strictEqual(t(43800,0).page,'guide','a new stop counts anew');}
-// the layout: cluster only, off by default, four places and the M mark
+// the layout: cluster only, off by default, four places
 const cfg=o=>settings(Object.assign({appEnabled:true,displayMode:'all',allClusterOutput:'redline',clusterDesign:'rl-guide'},o));
 assert(RL.stylesFor('cluster').includes('guide')&&!RL.stylesFor('hud').includes('guide'));assert.strictEqual(settings({hudDesign:'rl-guide'}).hudDesign,'own');assert.strictEqual(settings({}).clusterDesign,'own');assert.strictEqual(cfg().clusterDesign,'rl-guide');
-assert.deepStrictEqual(D.partsFor('cluster',cfg()).map(p=>p.key),['RpmGauge','RlPic','RlBig','RlAhead','RlBottom','RlMark']);
+assert.deepStrictEqual(D.partsFor('cluster',cfg()).map(p=>p.key),['RpmGauge','RlPic','RlBig','RlAhead','RlBottom']);
 const state=(guide,o,c)=>Object.assign({config:c||cfg(),mode:'SPORT',rpm:2000,gear:'D3',renderRpm:true,aux:{guide}},o),face={x:0,y:0,w:1088,h:480};
 const rects=(page,c)=>RL.placed(state(G.sample(page),{},c),RL.rect(c||cfg(),face,'cluster'),'cluster',face).map(e=>[e.id,e.r]);
 G.PAGES.forEach(p=>assert.deepStrictEqual(rects(p),rects('guide'),'the places are the same on every page: '+p));

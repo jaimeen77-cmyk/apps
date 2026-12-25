@@ -219,10 +219,11 @@ function drawDown(cv, cx, y, n, k, col) {
  * 'hot'), as many columns as items (4 at most: hud.js keeps it there), slightly smaller beyond 3. Labels
  * are bg, values fg.
  */
-function drawReadouts(cv, x0, x1, y, items, P, layer, clear, style) {
+function drawReadouts(cv, x0, x1, y, items, P, layer, clear, style, only) {
     if (!items.length) return;
     const n = items.length, colw = (x1 - x0) / Math.max(3, n), k = Math.min(1, colw / 70);
     items.forEach((it, i) => {
+        if (only && only !== 'read' && only !== 'read' + 'ABCD'[i]) return;   // (1.6.84) one of them on its own
         const cx = x0 + colw * (i + 0.5);
         // labels: Normal 14 px nearly full brightness, Clearer 18 px full (12 px at 75 % read as specks on the
         // glass); either made smaller to fit its column, so four readouts never run into each other
@@ -331,8 +332,8 @@ function drawLayer(cv0, f, layer) {
         if (fg && want('gear')) drawDown(cv, 29, 106, f.down || 0, 1, P.arrow);
         const rpmTxt = isNum(d.rpm) && d.rpm < 9995 ? String(Math.max(0, Math.round(d.rpm / 10) * 10)).padStart(4, ' ') : '----';
         if (o.rpm !== false && want('rpm')) seg7text(cv, rpmTxt, 76, 64, 16, 30, 4, 5, P.text, ghost, false, layer);
-        if (!want('read')) return;
-        if (f.chip) { if (fg) drawChip(cv, 166, IW, 62, f.chip, P); } else drawReadouts(cv, 166, IW, 62, f.readouts || [], P, layer, o.clearLabels, o.style);
+        if (!want('read') && !/^read/.test(f.only)) return;
+        if (f.chip) { if (fg) drawChip(cv, 166, IW, 62, f.chip, P); } else drawReadouts(cv, 166, IW, 62, f.readouts || [], P, layer, o.clearLabels, o.style, f.only);
         return;
     }
 
@@ -381,8 +382,8 @@ function drawLayer(cv0, f, layer) {
     if (o.bar !== false && want('gauge')) drawBar(cv, tx, o.lights ? 20 : 2, tw, o.lights ? 38 : 56, s);
     // (1.6.1, the user: the mock-up's option 1, no label, larger) Standard: the rpm number left of the readouts row
     if (o.style === 'standard' && o.rpm !== false && fg && want('rpm')) cv.text(rpmShown(d.rpm), STD_RPM.x, STD_RPM.y, STD_RPM.size, P.text, { align: 'center', font: 'bold' });
-    if (!want('read')) return;
-    if (f.chip) { if (fg) drawChip(cv, TEMP_X, IW, 66, f.chip, P); } else drawReadouts(cv, TEMP_X, IW, 66, f.readouts || [], P, layer, o.clearLabels, o.style);
+    if (!want('read') && !/^read/.test(f.only)) return;
+    if (f.chip) { if (fg) drawChip(cv, TEMP_X, IW, 66, f.chip, P); } else drawReadouts(cv, TEMP_X, IW, 66, f.readouts || [], P, layer, o.clearLabels, o.style, f.only);
 }
 
 /** The key of the static ('bg') layer: what it depends on. */

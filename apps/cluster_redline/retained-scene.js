@@ -28,6 +28,7 @@ const POOL_BYTES=12*1048576,SCENES=new Set();
 function roomOf(c){return c.room||c.d.length;}
 // the picture c's memory as a w x h picture (c itself when it is that size already)
 function cut(c,w,h){if(c.w===w&&c.h===h)return c;const room=roomOf(c),v=Object.create(Object.getPrototypeOf(c));v.w=w;v.h=h;v.d=new Uint8Array(c.d.buffer,c.d.byteOffset,w*h*4);v.room=room;return v;}
+const {FAINT}=require('./display-config');
 class RetainedScene{
  constructor(){SCENES.add(this);this.nodes=new Map();this.surface=null;this.metrics={paints:0,hits:0,composites:0,clearedPixels:0,reused:0};this.pool=[];this.poolBytes=0;}
  // (1.5.30, the user: the app closed while moving or resizing items, and resizing the animation) a picture is taken from
@@ -44,12 +45,14 @@ class RetainedScene{
   this.pool.push(c);this.poolBytes+=cap;}
  begin(w,h){if(!this.surface||this.surface.w!==w||this.surface.h!==h){this.nodes.forEach(n=>{this.give(n.image);this.give(n.tile);});this.nodes.clear();this.surface=new Canvas(w,h);}this.order=[];this.changed=[];this.seen=new Set();if(this.whole){this.whole=false;this.changed.push({x:0,y:0,w:w,h:h});}}
  add(id,key,b,paint,project){
+  // (1.6.84) a tile drawn faint (hud-compose.js faintOf): its picture's opacity lowered once, as it is painted
+  const faint=!!this.faint&&this.faint(id);if(faint)key=key+'|faint';
   const rawBounds=project.type==='scaled'?{x:b.x,y:b.y,w:Math.ceil(b.w),h:Math.ceil(b.h)}:bounds(b),geometry=JSON.stringify([rawBounds,project]),old=this.nodes.get(id),changed=!old||old.key!==key||old.geometry!==geometry;
   let node=old;
   if(changed){
    // (1.5.30) the old picture back to the pool first, so a move (same size) or a small resize takes its own memory again
    let image;if(old&&same(old.rawBounds,rawBounds))image=old.image;else{if(old)this.give(old.image);image=this.take(rawBounds.w,rawBounds.h);}
-   if(!old||old.key!==key||!same(old.rawBounds,rawBounds)){image.clear([0,0,0,0]);paint(translated(image,-rawBounds.x,-rawBounds.y),image,rawBounds);this.metrics.paints++;}else this.metrics.hits++;
+   if(!old||old.key!==key||!same(old.rawBounds,rawBounds)){image.clear([0,0,0,0]);paint(translated(image,-rawBounds.x,-rawBounds.y),image,rawBounds);if(faint)for(let i=3,n=image.w*image.h*4;i<n;i+=4)image.d[i]=image.d[i]*FAINT;this.metrics.paints++;}else this.metrics.hits++;
    const region=project.region(rawBounds),r=intersection(region,{x:0,y:0,w:this.surface.w,h:this.surface.h})||{x:0,y:0,w:0,h:0};
    let tile;if(old&&old.tile.w===r.w&&old.tile.h===r.h)tile=old.tile;else{if(old)this.give(old.tile);tile=this.take(r.w,r.h);}tile.clear([0,0,0,0]);
    let columns,rows;

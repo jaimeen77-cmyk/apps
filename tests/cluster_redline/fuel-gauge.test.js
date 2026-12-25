@@ -36,7 +36,7 @@ assert.strictEqual(run(['500064'],[60]),null);
  assert.strictEqual(EG.fuelOf(null,0,0,f),null);}
 // the layout: HUD only, its own elements, the picture follows the values
 {const cfg=settings({hudDesign:'rl-fuel'});assert.strictEqual(RL.style(cfg,'hud'),'fuel');
- assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlReadA','RlReadB','RlMark']);
+ assert.deepStrictEqual(RL.elements(cfg,'hud').map(e=>e.key),['RlGauge','RlGear','RlReadA','RlReadB']);
  assert(!RL.stylesFor('cluster',cfg).includes('fuel'));assert.strictEqual(settings({clusterDesign:'rl-fuel'}).clusterDesign,'own');
  const st=eco=>({config:cfg,rpm:1500,gear:'D3',aux:{eco},renderRpm:true}),pic=eco=>Buffer.from(RL.drawSized(st(eco),400,176).d);
  const a={kml:5,avg:3.5,recup:false};

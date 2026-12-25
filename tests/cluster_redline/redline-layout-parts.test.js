@@ -13,15 +13,15 @@ function compose(state,at){const cv=new Canvas(800,480);cv.clear([0,0,0,0]);RL.p
 function litBox(cv,r){let n=0;for(let y=Math.max(0,r.y);y<Math.min(cv.h,r.y+r.h);y++)for(let x=Math.max(0,r.x);x<Math.min(cv.w,r.x+r.w);x++)if(cv.d[(y*cv.w+x)*4+3])n++;return n;}
 
 // 1. At default positions every layout looks as the single Redline image did.
-const expected={standard:['mode','gear','alert','gauge','rpm','read','mark'],minimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],digital:['mode','alert','gauge','gear','rpm','read','mark'],
- vfd:['mode','alert','gauge','gear','rpm','read','mark'],vector:['mode','gear','alert','gauge','read','mark'],arc:['alert','gauge','gear','mode','readD','readA','readB','readC','mark'],
- ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],dial:['gauge','readB','readC','readD','gear','mode','readA','mark'],
- shift:['alert','gear','mode','rpm','read','mark'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],needle:['gauge','gear','mode','readA','readB','readC','readD','mark'],
- rings:['gmeter','gauge','gear','mode','rpm','read','mark'],ribbon:['gauge','gear','mode','readA','readB','readC','readD','mark'],
- calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD','mark'],
- aux:['gauge','gear','readA','readB','readC','readD','mark'],eco:['gauge','gear','readA','readB','readC','readD','mark'],fuel:['gauge','gear','readA','readB','readC','readD','mark'],music:['gauge','gear','mark'],arnav:['readA','readB','readC','readD','mark'],   /* (1.5.112) text readouts */
- gg:['gauge','gmeter','gnow','gear','speed','rpm','mark'],compass:['compass','heading','readA','readB','readC','readD','mark'],vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],
- hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD','mark'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],classic:['gauge','alert','readA','readB','readC','readD','mark'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD','mark'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};
+const expected={standard:['mode','gear','alert','gauge','rpm','read'],minimal:['mode','gear','alert'],wings:['mode','alert','gauge','gear'],digital:['mode','alert','gauge','gear','rpm','read'],
+ vfd:['mode','alert','gauge','gear','rpm','read'],vector:['mode','gear','alert','gauge','read'],arc:['alert','gauge','gear','mode','readD','readA','readB','readC'],
+ ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD'],dial:['gauge','readB','readC','readD','gear','mode','readA'],
+ shift:['alert','gear','mode','rpm','read'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD'],needle:['gauge','gear','mode','readA','readB','readC','readD'],
+ rings:['gmeter','gauge','gear','mode','rpm','read'],ribbon:['gauge','gear','mode','readA','readB','readC','readD'],
+ calm:['gauge','clock','speed','readA','readB','readC','readD'],
+ aux:['gauge','readA','readB','readC','readD'],eco:['gauge','gear','readA','readB','readC','readD'],fuel:['gauge','gear','readA','readB','readC','readD'],music:['gauge'],arnav:['readA','readB','readC','readD'],   /* (1.5.112) text readouts */
+ gg:['gauge','gmeter','gnow','gear','speed','rpm'],compass:['compass','heading','readA','readB','readC','readD'],vu:['gauge','readA','gear','mode','clock'],navfocus:['nav','gauge','speed','gear'],
+ hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],classic:['gauge','alert','readA','readB','readC','readD'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD']};
 RL.stylesFor('hud').forEach(st=>{
  const cfg=settings({hudDesign:'rl-'+st,hudAuxConfig:AUX}),state=stateOf(cfg);
  assert.deepStrictEqual(RL.elements(cfg).map(e=>e.id),expected[st],st+' elements');
@@ -45,7 +45,7 @@ assert.deepStrictEqual(at(after,'gauge').r,at(before,'gauge').r,'other elements 
 assert(!at(after,'alert'),'hidden element not drawn');
 assert(Math.abs(at(after,'read').r.w-Math.round(at(before,'read').r.w*1.5))<=1,'readouts sized 150 %');
 const cv=compose(stateOf(moved));assert(litBox(cv,at(after,'gear').r)>100,'moved gear is drawn where it went');
-const hideAll=settings(Object.assign({},base,{hudRpmGaugeHidden:true}));assert.strictEqual(RL.elements(hideAll).length,7);   /* (1.6.1) Standard's rpm number */assert(!D.faceVisible(hideAll,'hud'),'Whole layout hidden hides every element');
+const hideAll=settings(Object.assign({},base,{hudRpmGaugeHidden:true}));assert.strictEqual(RL.elements(hideAll).length,6);   /* (1.6.1) Standard's rpm number */assert(!D.faceVisible(hideAll,'hud'),'Whole layout hidden hides every element');
 assert(D.faceVisible(base,'hud'));
 
 // 3. Position / size: parts listed, uniform size, save / load / reset with the other parts.
@@ -53,7 +53,7 @@ const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});values.hudD
 const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}};
 const page=new SettingsPage(store,null,'test');page.selectTab(1);page.openLayout();
 const parts=page.layoutParts();
-assert.deepStrictEqual(parts.map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD','RlMark']);
+assert.deepStrictEqual(parts.map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD']);
 assert.strictEqual(parts[0].label,'Whole layout');
 page.selectLayoutPart(1,true);page.adjust(0,1);page.adjust(1,-1);
 assert.strictEqual(values.hudRlGearOffsetX,10);assert.strictEqual(values.hudRlGearOffsetY,-10);
@@ -67,7 +67,7 @@ assert(!spec.settings.some(s=>/^hudRl/.test(s.key)),'kept outside app.json: the 
 const CL=require(root+'/draw');
 const cl=settings({clusterDesign:'rl-arc',clusterAuxConfig:AUX,hudDesign:'own'}),clState=Object.assign(stateOf(cl),{mode:'SPORT'});
 assert(RL.active(cl,'cluster')&&!RL.active(cl,'hud'),'cluster and HUD designs are separate');
-assert.deepStrictEqual(D.partsFor('cluster',cl).map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD','RlMark']);
+assert.deepStrictEqual(D.partsFor('cluster',cl).map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD']);
 const area={x:0,y:0,w:1088,h:480},lay=RL.rect(cl,area,'cluster');assert.deepStrictEqual([lay.w,lay.h],[800,260],'800x260 at 100 %');{const u=RL.extent(cl,'cluster'),k=lay.w/RL.IW;assert(Math.abs(lay.x+(u.x0+u.x1)/2*k-544)<=1,'drawn extent centred');}
 const img=CL.draw(clState);assert.strictEqual(img.w,1088);
 let lit=0;for(let i=3;i<img.d.length;i+=4)if(img.d[i])lit++;assert(lit>20000,'cluster layout drawn ('+lit+' px)');
@@ -82,26 +82,20 @@ const demand=require(root+'/data-demand').demand;
 const rings=settings({clusterDesign:'rl-rings',clusterAuxConfig:JSON.stringify({mode:'values',items:['oil']}),allClusterOutput:'redline',sportClusterOutput:'redline'});
 assert(demand(rings,'SPORT').aux.has('gforce'),'G-force read for the G meter even when it is not a readout');
 assert(!demand(settings(Object.assign({},rings,{clusterRlGMeterHidden:true})),'SPORT').aux.has('gforce'),'not with the G meter hidden');
-assert.deepStrictEqual(D.partsFor('cluster',rings).map(p=>p.key),['RpmGauge','RlGear','RlMode','RlRpm','RlGauge','RlGMeter','RlRead','RlMark']);
+assert.deepStrictEqual(D.partsFor('cluster',rings).map(p=>p.key),['RpmGauge','RlGear','RlMode','RlRpm','RlGauge','RlGMeter','RlRead']);
 const labels=items=>RL.frame(stateOf(settings({clusterDesign:'rl-logger',clusterAuxConfig:JSON.stringify({mode:'values',items})})),0,'cluster').readouts.map(r=>r.label);
 assert.notDeepStrictEqual(labels(['boost','torque']),labels(['oil','economy']),'readouts follow the chosen auxiliary items');assert.strictEqual(labels(['oil','torque','economy']).length,3);
 const ribbon=mode=>{const st=Object.assign(stateOf(settings({hudDesign:'rl-ribbon'})),{mode,rpm:4000});const cv=new Canvas(800,480);cv.clear([0,0,0,0]);RL.placed(st,{x:200,y:100,w:400,h:176}).filter(e=>e.id==='gauge').forEach(e=>blitScaled(cv,RL.partPainter(st,e.id,e.b,e.r).draw(st),e.r));
  const n={};for(let i=0;i<cv.d.length;i+=4)if(cv.d[i+3]>200){const k=cv.d[i]>200&&cv.d[i+2]<80?'orange':cv.d[i+2]>200&&cv.d[i]<120?'blue':cv.d[i+1]>180&&cv.d[i]<120?'green':'';if(k)n[k]=(n[k]||0)+1;}return Object.keys(n).sort((x,y)=>n[y]-n[x])[0];};
 assert.strictEqual(ribbon('SPORT'),'orange');assert.strictEqual(ribbon('COMFORT'),'blue');assert.strictEqual(ribbon('ECO_PRO'),'green');
-// 6. M mark: on every layout, HUD and cluster; off until added (Add / Remove M mark), then a normal element.
-// (1.5.39) Tyres & trip on the HUD too: drawn as on the cluster, which has no M mark (its car and tyres take the room)
-RL.stylesFor('hud').filter(st=>st!=='tyres').forEach(st=>assert(RL.elements(settings({hudDesign:'rl-'+st}),'hud').some(e=>e.id==='mark'),st+' offers the M mark'));
-const plain=settings({clusterDesign:'rl-hexagon'});assert.strictEqual(plain.clusterRlMarkHidden,true,'off by default');assert.strictEqual(plain.hudRlMarkHidden,true);
-assert(!RL.placed(stateOf(plain),{x:0,y:0,w:800,h:352},'cluster').some(e=>e.id==='mark'));
-const withMark=settings({clusterDesign:'rl-hexagon',clusterRlMarkHidden:false}),m=RL.placed(stateOf(withMark),{x:0,y:0,w:800,h:352},'cluster').find(e=>e.id==='mark');
-assert(m,'drawn once added');const mi=RL.partPainter(stateOf(withMark),'mark',m.b,m.r,'cluster').draw();let mpx=0;for(let i=3;i<mi.d.length;i+=4)if(mi.d[i])mpx++;assert(mpx>mi.w*mi.h*0.3,'the mark is painted');
-const mv={};spec.settings.forEach(x=>{mv[x.key]=x.default;});mv.hudDesign='rl-ramp';
-const mp=new SettingsPage({schema:spec.settings,get:k=>mv[k],set:(k,v)=>{mv[k]=v;},setMany(c){Object.assign(mv,c);}},null,'1.2.15');
-mp.selectTab(1);mp.openLayout();mp.toggleMMark();assert.strictEqual(mv.hudRlMarkHidden,false,'added');assert.deepStrictEqual([...mp.layoutSelected],['RlMark'],'and selected');
-mp.adjust(0,1);assert.strictEqual(mv.hudRlMarkOffsetX,10);mp.saveSlot(2);mp.toggleMMark();assert.strictEqual(mv.hudRlMarkHidden,true,'removed');
-mp.loadSlot(2);assert.strictEqual(mv.hudRlMarkHidden,false,'saved and loaded with the layout');mp.resetLayout();mp.resetLayout();assert.strictEqual(mv.hudRlMarkHidden,true,'reset: off');
-const drawn=[];const ecv=new Canvas(1600,520),text=ecv.text;ecv.text=function(v){drawn.push(String(v));return text.apply(this,arguments);};mp.toggleMMark();mp.draw(ecv,null,null);
-assert(mp.layoutActions.every(a=>a.x+a.w<=1600&&a.y+a.h<=520),'editor buttons fit');
+// 6. (1.6.84, the user) no M mark on any layout, a setup that had one included
+['hud','cluster'].forEach(d=>RL.stylesFor(d).forEach(st=>{const c=settings({[d+'Design']:'rl-'+st,[d+'RlMarkHidden']:false});assert(!RL.elements(c,d).some(e=>/mark/i.test(e.id+e.key))&&!D.partsFor(d,c).some(p=>/Mark/.test(p.key)),d+' '+st+': no M mark');}));
+// 6b. (1.6.84, the user) the layouts without a gear: the drive mode as a colour in them, no word; repainted when it changes
+for(const d of ['hud','cluster'])for(const st of ['calm','music','aux','compass'].filter(x=>RL.stylesFor(d).includes(x))){const cfg=settings({[d+'Design']:'rl-'+st,[d+'AuxConfig']:AUX}),S=mode=>{const s=Object.assign(stateOf(cfg),{mode});s.aux=Object.assign({},s.aux,{music:require(root+'/music-draw').sample()});return s;};
+ assert(!RL.elements(cfg,d).some(e=>e.id==='mode'||e.id==='gear'),st+': no word, no gear');const id={calm:'clock',music:'gauge',aux:'readA',compass:'heading'}[st],e=RL.placed(S('SPORT'),{x:0,y:0,w:800,h:352},d).find(x=>x.id===id);
+ const count=(m,t)=>{const im=RL.partPainter(S(m),id,e.b,e.r,d).draw(S(m));let n=0;for(let i=0;i<im.d.length;i+=4)if(im.d[i+3]>200&&t.every((v,k)=>Math.abs(im.d[i+k]-v)<12))n++;return n;},C={COMFORT:[61,139,255],SPORT:[255,74,42],ECO_PRO:[47,216,106]};
+ Object.keys(C).forEach(m=>{assert(count(m,C[m])>40,d+' '+st+' '+m);Object.keys(C).filter(o=>o!==m&&!(st==='music'&&m==='COMFORT')).forEach(o=>assert(count(o,C[m])<count(m,C[m])/2,d+' '+st+': '+m+' only in its mode'));});
+ assert.notStrictEqual(RL.keys(S('COMFORT'),d)(id),RL.keys(S('ECO_PRO'),d)(id));assert.notStrictEqual(RL.key(S('COMFORT'),d),RL.key(S('ECO_PRO'),d),'a new mode is drawn');}
 // 7. Each layout keeps its own positions; every layout stays inside the visible area (HUD 600x180 window,
 // cluster area) at any size or offset, elements too; Whole layout has one Size control; the design page's
 // two own-design pictures stay themselves while a Redline layout is chosen.
@@ -115,7 +109,7 @@ assert(mp.layoutActions.every(a=>a.x+a.w<=1600&&a.y+a.h<=520),'editor buttons fi
  pg.activate(pg.keys().indexOf('design'));assert.strictEqual(pg.choice,0,'own design focused (Jam top alert bar)');pg.back();pick('arc');pg.activate(pg.keys().indexOf('design'));assert.strictEqual(pg.choice,2+RL.stylesFor('hud').indexOf('arc'),'Redline layout focused');pg.back();pg.back();
  assert(D.partsFor('hud',settings({hudDesign:'rl-arc'}))[0].uniform,'Whole layout: one Size control');
  const inside=(r,f)=>r.x>=f.x-1&&r.y>=f.y-1&&r.x+r.w<=f.x+f.w+1&&r.y+r.h<=f.y+f.h+1;
- for(const d of ['hud','cluster'])for(const st of RL.stylesFor(d))for(const ex of [{},{[d+'RpmGaugeWidthScale']:200,[d+'RpmGaugeOffsetX']:900,[d+'RpmGaugeOffsetY']:900},{[d+'RpmGaugeOffsetX']:-900,[d+'RpmGaugeOffsetY']:-900},{[d+'RlGearWidthScale']:200,[d+'RlGearOffsetX']:700,[d+'RlMarkHidden']:false,[d+'RlMarkOffsetY']:-700}]){
+ for(const d of ['hud','cluster'])for(const st of RL.stylesFor(d))for(const ex of [{},{[d+'RpmGaugeWidthScale']:200,[d+'RpmGaugeOffsetX']:900,[d+'RpmGaugeOffsetY']:900},{[d+'RpmGaugeOffsetX']:-900,[d+'RpmGaugeOffsetY']:-900},{[d+'RlGearWidthScale']:200,[d+'RlGearOffsetX']:700}]){
   const c=settings(Object.assign({[d+'Design']:'rl-'+st,[d+'AuxConfig']:AUX},ex)),f=d==='hud'?placement(c,'hud',HUDP):{x:0,y:0,w:1088,h:480},l=RL.rect(c,f,d);
   RL.placed({config:c,rpm:0,gear:'--',aux:{}},l,d,f).forEach(e=>assert(inside(e.r,RL.room(f,d)),[d,st,JSON.stringify(ex),e.id,JSON.stringify(e.r)].join(' ')));}
  const own=settings({clusterDesign:'rl-hexagon'}),a1=CL.draw({config:Object.assign({},own,{clusterDesign:'own',clusterAlertStyle:'bar'}),rpm:4000,gear:'D3',aux:{}});

@@ -118,10 +118,10 @@ function drawSized(state,w,h){const {Canvas}=kit(),cv=new Canvas(Math.max(1,Math
 function draw(state){return drawSized(state,IW);}
 // Where it sits on the HUD: centred on the RPM face's placement, 400x130 at the default 75 % HUD size,
 // moved and sized with the RPM gauge part (Position / size).
-// The layout's drawn extent (union of its elements, the M mark aside) in image units, from a full frame.
+// The layout's drawn extent (union of its elements) in image units, from a full frame.
 function extent(cfg,d){
  const st={config:cfg,rpm:0,gear:'--',aux:{}};let u=null;
- elements(cfg,d).filter(e=>e.id!=='mark').forEach(e=>{const b=bounds(st,e.id,d);if(!b)return;u=u?{x0:Math.min(u.x0,b.x),y0:Math.min(u.y0,b.y),x1:Math.max(u.x1,b.x+b.w),y1:Math.max(u.y1,b.y+b.h)}:{x0:b.x,y0:b.y,x1:b.x+b.w,y1:b.y+b.h};});
+ elements(cfg,d).forEach(e=>{const b=bounds(st,e.id,d);if(!b)return;u=u?{x0:Math.min(u.x0,b.x),y0:Math.min(u.y0,b.y),x1:Math.max(u.x1,b.x+b.w),y1:Math.max(u.y1,b.y+b.h)}:{x0:b.x,y0:b.y,x1:b.x+b.w,y1:b.y+b.h};});
  return u||{x0:0,y0:0,x1:IW,y1:heightOf(style(cfg,d))};
 }
 // Where the whole layout goes: each layout fitted to the visible area (the HUD's 600x180 window, or the
@@ -146,7 +146,7 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
  shift:{y:17,scale:86,read:140},logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
   gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
- luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:96},car:{y:18,scale:86},eco:{y:18,scale:104},fuel:{y:18,scale:86},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
+ luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:92},car:{y:18,scale:86},eco:{y:18,scale:104},fuel:{y:18,scale:86},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
 const CLUSTER_BASE={guide:{scale:125},tyres:{scale:150,size:{RlCar:110}}};
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}
@@ -164,32 +164,38 @@ function rect(cfg,face0,d){
 // Elements of each layout that move, size and hide on their own (Position / size), in drawing order.
 // Readouts are one group on the bar layouts and one element each on the M layouts.
 const ELEMENTS={
- standard:['mode','gear','alert','gauge','rpm','read','mark'],   // (1.6.1) its rpm numberminimal:['mode','gear','alert','mark'],wings:['mode','alert','gauge','gear','mark'],
- digital:['mode','alert','gauge','gear','rpm','read','mark'],vfd:['mode','alert','gauge','gear','rpm','read','mark'],vector:['mode','gear','alert','gauge','read','mark'],
- arc:['alert','gauge','gear','mode','readD','readA','readB','readC','mark'],ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],dial:['gauge','readB','readC','readD','gear','mode','readA','mark'],
- shift:['alert','gear','mode','rpm','read','mark'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD','mark'],needle:['gauge','gear','mode','readA','readB','readC','readD','mark'],
- rings:['gmeter','gauge','gear','mode','rpm','read','mark'],ribbon:['gauge','gear','mode','readA','readB','readC','readD','mark'],
- hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD','mark'],
- sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],
- classic:['gauge','alert','readA','readB','readC','readD','mark'],
- luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD','mark'],
- sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD','mark'],
+ standard:['mode','gear','alert','gauge','rpm','read'],   // (1.6.1) its rpm numberminimal:['mode','gear','alert'],wings:['mode','alert','gauge','gear'],
+ digital:['mode','alert','gauge','gear','rpm','read'],vfd:['mode','alert','gauge','gear','rpm','read'],vector:['mode','gear','alert','gauge','read'],
+ arc:['alert','gauge','gear','mode','readD','readA','readB','readC'],ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD'],dial:['gauge','readB','readC','readD','gear','mode','readA'],
+ shift:['alert','gear','mode','rpm','read'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD'],needle:['gauge','gear','mode','readA','readB','readC','readD'],
+ rings:['gmeter','gauge','gear','mode','rpm','read'],ribbon:['gauge','gear','mode','readA','readB','readC','readD'],
+ hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD'],
+ sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],
+ classic:['gauge','alert','readA','readB','readC','readD'],
+ luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],
+ sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD'],
  tyres:['car','gear','mode','readA','readB','readC','readD'],
- calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD','mark'],
- vu:['gauge','readA','gear','mode','clock','mark'],navfocus:['nav','gauge','speed','gear','mark'],gg:['gauge','gmeter','gnow','gear','speed','rpm','mark'],
- compass:['compass','heading','readA','readB','readC','readD','mark'],   // (1.4.20, the user: the heading tape)
- car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark'],
- aux:['gauge','gear','readA','readB','readC','readD','mark'],   // (Readouts only, 1.3.107)
- eco:['gauge','gear','readA','readB','readC','readD','mark'],
- fuel:['gauge','gear','readA','readB','readC','readD','mark'],   // (1.5.46 Fuel economy gauge: the live km/L bar, the trip average Ø and the live number; the gear its own element)   // (Pedal gauge: the accelerator bar and the recuperation segment; the gear its own element)
- music:['gauge','gear','mark'],
- guide:['pic','big','ahead','bottom','mark'],   // (1.6.44, guide-face.js) four places, whatever the page
- arnav:['readA','readB','readC','readD','mark'],   // (1.5.112) its text readouts (only in text mode: readoutCount)
-   // (1.5.62, the user: no speed, no gear; 1.5.60: no rpm bar, the stock navigation as it is) the arrow is ar-nav.js   // (1.5.53 Music: the cover, the title, the artist and the source; the gear its own element)
- mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD','mark']};   // (My picture: the Car layout with your own GIFs)
+ calm:['gauge','clock','speed','readA','readB','readC','readD'],
+ vu:['gauge','readA','gear','mode','clock'],navfocus:['nav','gauge','speed','gear'],gg:['gauge','gmeter','gnow','gear','speed','rpm'],
+ compass:['compass','heading','readA','readB','readC','readD'],   // (1.4.20, the user: the heading tape)
+ car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD'],
+ aux:['gauge','readA','readB','readC','readD'],   // (Readouts only, 1.3.107)
+ eco:['gauge','gear','readA','readB','readC','readD'],
+ fuel:['gauge','gear','readA','readB','readC','readD'],   // (1.5.46 Fuel economy gauge: the live km/L bar, the trip average Ø and the live number; the gear its own element)   // (Pedal gauge: the accelerator bar and the recuperation segment; the gear its own element)
+ music:['gauge'],   // (1.6.84, the user) no gear on the layouts that have nothing to do with it (calm, aux, music; compass and classic never had one)
+ guide:['pic','big','ahead','bottom'],   // (1.6.44, guide-face.js) four places, whatever the page
+ arnav:['readA','readB','readC','readD'],   // (1.5.112) its text readouts (only in text mode: readoutCount)
+   // (1.5.62, the user: no speed, no gear; 1.5.60: no rpm bar, the stock navigation as it is) the arrow is ar-nav.js   // (1.5.53 Music: the cover, the title, the artist and the source)
+ mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD']};   // (My picture: the Car layout with your own GIFs)
 const PART={pic:'RlPic',big:'RlBig',ahead:'RlAhead',bottom:'RlBottom',compass:'RlCompass',heading:'RlHeading',nav:'RlNav',clock:'RlClock',speed:'RlSpeed',carpic:'RlCarPic',gear:'RlGear',mode:'RlMode',alert:'RlAlert',rpm:'RlRpm',gauge:'RlGauge',read:'RlRead',readA:'RlReadA',readB:'RlReadB',readC:'RlReadC',readD:'RlReadD',gmeter:'RlGMeter',gnow:'RlGNow',temp:'RlTemp',car:'RlCar',mark:'RlMark'};
 const PART_NAMES=Object.keys(PART).map(k=>PART[k]);
 const LABELS={RlPic:'Picture',RlBig:'Big text',RlAhead:'Car ahead',RlBottom:'Bottom line',RlCompass:'Compass tape',RlHeading:'Heading',RlNav:'Navigation',RlClock:'Clock',RlSpeed:'Speed',RlCarPic:'Car picture',RlCar:'Car and tyres',RlTemp:'Temperature gauge',RlGear:'Gear',RlMode:'Drive mode',RlAlert:'RPM alert',RlRpm:'RPM number',RlGauge:'RPM gauge',RlRead:'Readouts',RlReadA:'Readout 1',RlReadB:'Readout 2',RlReadC:'Readout 3',RlReadD:'Readout 4',RlGMeter:'G-force meter',RlGNow:'G now',RlMark:'M mark'};
+// (1.6.84, the user: the clock layout's button says Clock, the compass's Compass) what an element is where it is not what
+// its usual name says; the letter by the gear is the gearbox's D / S / M, not the drive mode
+const GEARBOX={mode:'Gearbox mode'},STYLE_LABELS={standard:GEARBOX,digital:GEARBOX,arc:GEARBOX,ramp:GEARBOX,dial:GEARBOX,shift:GEARBOX,logger:GEARBOX,needle:GEARBOX,rings:GEARBOX,hexagon:GEARBOX,
+ classic:{gauge:'Clock'},calm:{gauge:'RPM alert'},aux:{gauge:'RPM alert'},eco:{gauge:'Pedal gauge'},fuel:{gauge:'Fuel economy gauge'},music:{gauge:'Music'},compass:{compass:'Compass'},gg:{gmeter:'G-G trail'},mypic:{carpic:'My picture'}};
+/** The name of a layout's element on Position / size. */
+function labelOf(cfg,d,e){if(e.id==='read'&&members(cfg,d).length)return 'All readouts';return (STYLE_LABELS[style(cfg,d)]||{})[e.id]||LABELS[e.key];}
 // (1.5.112) AR navigation shows readouts in text mode only: with gauges chosen (the default, kept from another layout) none, as before
 function readoutCount(cfg,d){const a=auxConfig(cfg[(d||'hud')+'AuxConfig']);return a.mode==='off'||style(cfg,d)==='arnav'&&a.mode!=='values'?0:Math.min(4,a.items.length);}
 // The elements the chosen layout draws with the chosen readouts: [{id, key}].
@@ -197,6 +203,21 @@ function elements(cfg,d){
  const st=style(cfg,d);if(!st)return [];const n=readoutCount(cfg,d);
  return ELEMENTS[st].filter(id=>id==='read'?n>0:/^read[A-D]$/.test(id)?'ABCD'.indexOf(id[4])<n:true).map(id=>({id,key:PART[id]}));
 }
+// (1.6.84, the user: the readouts are 1 to 4) the layouts that draw their readouts as one group (id 'read'): each one also
+// has its own move, size and hide on top of the group's. Untouched they stay the one tile they were (placed()).
+const READS=['readA','readB','readC','readD'];
+function members(cfg,d){const st=style(cfg,d),n=st&&ELEMENTS[st].includes('read')?readoutCount(cfg,d):0;return n>1?READS.slice(0,n).map(id=>({id,key:PART[id]})):[];}
+/** The elements to choose from on Position / size: those drawn, and a readout group's own ones after it. */
+function parts(cfg,d){const m=members(cfg,d);return m.length?elements(cfg,d).reduce((a,e)=>a.concat(e.id==='read'?[e].concat(m):[e]),[]):elements(cfg,d);}
+const ownMove=(cfg,k)=>!!(cfg[k+'OffsetX']||cfg[k+'OffsetY']||cfg[k+'Hidden']||(cfg[k+'WidthScale']||100)!==100||(cfg[k+'HeightScale']||100)!==100);
+// one readout of a group: where it is in the group's place (g: {b, r}), then its own move and size round its centre
+function memberRect(cfg,layout,g,b,key,d){const p=(d||'hud')+key,k=layout.w/IW,fx=g.r.w/g.b.w,fy=g.r.h/g.b.h,w=b.w*fx*(cfg[p+'WidthScale']||100)/100,h=b.h*fy*(cfg[p+'HeightScale']||100)/100;
+ return {x:Math.round(g.r.x+(b.x+b.w/2-g.b.x)*fx-w/2+(cfg[p+'OffsetX']||0)*k),y:Math.round(g.r.y+(b.y+b.h/2-g.b.y)*fy-h/2+(cfg[p+'OffsetY']||0)*k),w:Math.max(1,Math.round(w)),h:Math.max(1,Math.round(h))};}
+/** A part's place whatever is hidden: { b, raw (where it is set), r (kept inside the face) }, null when the layout has none. */
+function partAt(cfg,layout,d,face,key){
+ const p=d||'hud',st={config:cfg,rpm:0,gear:'--',aux:{}},e=parts(cfg,p).find(v=>v.key===key),b=e&&bounds(st,e.id,d);if(!b)return null;
+ let raw;if(members(cfg,p).some(v=>v.key===key)){const g=partAt(cfg,layout,d,face,'RlRead');if(!g)return null;raw=memberRect(cfg,layout,g,b,key,d);}else raw=partRect(cfg,layout,b,key,d);
+ return {b,raw,r:clampTo(raw,room(face,p))};}
 // An element's extent in the 400x130 image, measured from a full frame (top revs, all lights lit, a wide
 // gear and readouts) so it doesn't change with the live values.
 function bboxCanvas(){
@@ -218,13 +239,7 @@ function bboxCanvas(){
  };
 }
 const boundsCache=new Map();
-// The M mark (m-mark.js, as on the Cluster Redline design): off until added, top right of the image.
-const MARK={x:IW-62,y:2,w:56,h:18};
-// Where each layout has room for it by default (image units); the top right elsewhere.
-const MARK_AT={standard:{x:2,y:106},wings:{x:2,y:0,w:44,h:14},digital:{x:2,y:108,w:50,h:16},vfd:{x:2,y:108,w:50,h:16},vector:{x:2,y:106},
- arc:{x:2,y:2},ramp:{x:2,y:2},dial:{x:2,y:108},shift:{x:322,y:78},needle:{x:172,y:2},guide:{x:336,y:7,w:42,h:13}};
 function bounds(state,id,d){
- if(id==='mark')return Object.assign({},MARK,MARK_AT[style(state.config,d)]||{});
  const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true}),0,d);
  f.d=Object.assign({},f.d,{rpm:f.max,gear:8,stage:'D'});f.mode='M';f.blink=true;f.cue=Object.assign({},f.cue,{shift:true});
  f.readouts=(f.readouts||[]).map(r=>Object.assign({},r,{value:'88.88'},r.gauge?{frac:1,lo:888,hi:888}:{}));f.tyres={temp:{FL:-40,FR:-40,RL:-40,RR:-40},bar:{FL:9.9,FR:9.9,RL:9.9,RR:9.9}};f.drive='COMFORT';f.only=id;f.measure=true;   // the longest drive-mode name
@@ -263,7 +278,6 @@ function scene(state,layout,d,face,key){
 function partPainter(state,id,b,r,d,sel){
  // draw(v): a new transparent canvas with the element; into(cv,v): the same, drawn on a cleared canvas of that size
  // (the render cache's tile, without an extra canvas and copy each time the element changes).
- if(id==='mark'){const into=cv=>{require('./m-mark').drawMark(cv,r.w/2,0,r.w,r.h);return cv;};return {W:r.w,H:r.h,into,draw:()=>{const {Canvas}=kit(),cv=new Canvas(r.w,r.h);cv.clear([0,0,0,0]);return into(cv);}};}
  const into=(cv,v)=>{const {DRAW}=kit(),k=r.w/b.w,ky=r.h/b.h,f=frame(v,0,d);f.only=id;f.sel=sel;DRAW.drawLayer(DRAW.scaled(cv,k,-b.x*k,-b.y*ky,ky),f);return cv;};
  return {W:r.w,H:r.h,into,draw:v=>{const {Canvas}=kit(),cv=new Canvas(r.w,r.h);cv.clear([0,0,0,0]);return into(cv,v);}};
 }
@@ -273,22 +287,27 @@ function clampTo(r,face){if(!face)return r;const w=Math.min(r.w,face.w),h=Math.m
 // face: the visible area; a moved or enlarged element is kept inside it.
 function placed(state,layout,d,face0){
  const cfg=state.config,p=d||'hud',face=room(face0,d||'hud'),band=safe(face0,d||'hud'),wholeMoved=!!(cfg[p+'RpmGaugeOffsetX']||cfg[p+'RpmGaugeOffsetY']||hudBase(cfg,p).y);
- // Unmoved, an element (the M mark included) stays in the default band; moved, anywhere on the HUD picture.
+ // Unmoved, an element stays in the default band; moved, anywhere on the HUD picture.
  const list=elements(cfg,d).filter(e=>!cfg[p+e.key+'Hidden']).map(e=>({e,b:bounds(state,e.id,d)})).filter(v=>v.b);
  // Readouts enlarged by the layout's default grow apart from their group centre, so they do not overlap.
  // (centre: from the layout's middle, so one readout alone keeps its side, as Hexagon's gauge boxes)
  const reads=list.filter(v=>/^RlRead/.test(v.e.key)),mid=hudBase(cfg,p).centre,f=reads.length>1||mid&&reads.length?baseScale(cfg,p,'RlRead')/100:1;
  const C=mid?{x:IW/2,y:reads.reduce((a,v)=>a+v.b.y+v.b.h/2,0)/reads.length}:reads.length?{x:reads.reduce((a,v)=>a+v.b.x+v.b.w/2,0)/reads.length,y:reads.reduce((a,v)=>a+v.b.y+v.b.h/2,0)/reads.length}:null;
  const lift=hudBase(cfg,p).lift||{};
- return list.map(({e,b})=>{const L=Array.isArray(lift[e.key])?lift[e.key]:[0,lift[e.key]||0],spread=f!==1&&/^RlRead/.test(e.key)?{x:(b.x+b.w/2-C.x)*(f-1)+L[0],y:(b.y+b.h/2-C.y)*(f-1)+L[1]}:L[0]||L[1]?{x:L[0],y:L[1]}:null;
+ const out=list.map(({e,b})=>{const L=Array.isArray(lift[e.key])?lift[e.key]:[0,lift[e.key]||0],spread=f!==1&&/^RlRead/.test(e.key)?{x:(b.x+b.w/2-C.x)*(f-1)+L[0],y:(b.y+b.h/2-C.y)*(f-1)+L[1]}:L[0]||L[1]?{x:L[0],y:L[1]}:null;
   return Object.assign({b,r:clampTo(partRect(cfg,layout,b,e.key,d,spread),wholeMoved||cfg[p+e.key+'OffsetX']||cfg[p+e.key+'OffsetY']?face:band)},e);});
+ const m=members(cfg,p),at=m.length?out.findIndex(v=>v.id==='read'):-1;if(at<0||!cfg[p+'RlReadSplit']&&!m.some(v=>ownMove(cfg,p+v.key)))return out;
+ const g=out[at];out.splice.apply(out,[at,1].concat(m.filter(v=>!cfg[p+v.key+'Hidden']).map(v=>{const b=bounds(state,v.id,d);return b&&Object.assign({b,r:clampTo(memberRect(cfg,layout,g,b,v.key,d),face||g.r)},v);}).filter(Boolean)));
+ return out;
 }
 // (1.5.97, probe-8: 'hud music.time' about once a second on every layout) the song only in the key of the Music layout, the one that draws it
 // (1.6.44) Route & standstill: the revs count only while driving, in the steps its bottom line draws
 const guideRevs=f=>{const G=require('./guide-face');return G.moving(f.guide)?G.revs(f):null;};
 const musicKey=f=>f.opts.style==='music'?f.music:null;
-function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f)]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
-// Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts, M mark,
+// (1.6.84, the user) the layouts without a gear or a mode word: the drive mode is a colour in them (rl-hud-x.js modeCol)
+const MODE_COLOUR=['calm','music','aux','compass'];
+function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),MODE_COLOUR.includes(f.opts.style)?f.drive:null]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
+// Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the
 // shift point, and on the others flashes at the limiter). One frame is read for all of them.
 const GEAR_FOLLOWS_REVS=['ramp','sportdial','classic'];
@@ -296,7 +315,7 @@ function keys(state,d){
  const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f)]);
  const base=[st,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone],memo={};
  return id=>{if(memo[id])return memo[id];let v;
-  if(f.guide&&id!=='mark'){const G=require('./guide-face'),gear=[f.d.gear,f.d.stage,f.mode];v=JSON.stringify([id,language(),G.partOf(f.guide,id),id==='pic'&&!G.moving(f.guide)?gear:id==='bottom'?[gear,guideRevs(f),f.redline,f.max]:id==='big'&&f.guide.page==='log'?[f.redline,f.max]:null]);}
+  if(f.guide){const G=require('./guide-face'),gear=[f.d.gear,f.d.stage,f.mode];v=JSON.stringify([id,language(),G.partOf(f.guide,id),id==='pic'&&!G.moving(f.guide)?gear:id==='bottom'?[gear,guideRevs(f),f.redline,f.max]:id==='big'&&f.guide.page==='log'?[f.redline,f.max]:null]);}
   else if(id==='gauge')v=f.clock?full+JSON.stringify(f.clock):full;   // the Classic dial's hands follow the time
   else if(id==='rpm'&&st==='standard')v=JSON.stringify(base.concat([isNum(f.d.rpm)&&f.d.rpm<9995?Math.max(0,Math.round(f.d.rpm/10)*10):null]));   // (1.6.1) only when the number shown changes
   else if(id==='alert'||id==='rpm'||id==='gear'&&GEAR_FOLLOWS_REVS.includes(st))v=full;
@@ -324,4 +343,4 @@ function pictureBox(state,d){
  const X=require('./rl-hud-x'),k=e.r.w/e.b.w,ky=e.r.h/e.b.h;   // (1.4.13: width and height each their own)
  return (c.v={x:e.r.x+(X.CAR.x*X.S-e.b.x)*k,y:e.r.y+(X.CAR.y*X.S-e.b.y)*ky,w:X.CAR.w*X.S*k,h:X.CAR.h*X.S*ky});
 }
-module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,bounds,partRect,partPainter,nodes,placed};
+module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,labelOf,members,parts,partAt,bounds,partRect,partPainter,nodes,placed};

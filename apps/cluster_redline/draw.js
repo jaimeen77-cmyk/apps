@@ -1,6 +1,5 @@
 'use strict';
 const { Canvas } = require('./kit/canvas');
-const { drawMark } = require('./m-mark');
 const rpmColors = require('./rpm-colors');
 const {part}=require('./component-canvas');
 const {drawAux}=require('./aux-draw');
@@ -10,15 +9,7 @@ const W = 1088, H = 480;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const C = { track: '#1b212b', text: '#f4f7fb', red: '#ff2a2a' };
 const L = { left: 220, right: 868, slant: 14, top: 112, bottom: 153,
-    upperFrame: 31, alertTop: 59, alertBottom: 77, miniHeight: 26 };
-function frame(cv, cfg, y, lower) {
-    const key=lower?'MarkBottom':'MarkTop';
-    part(cv,cfg,'cluster',key+'Line',{x:92,y:y-18,w:904,h:40},c=>{
-        const side=lower?-12:12;
-        if(!cfg['cluster'+key+'LineHidden']){c.polyline([[98,y+side],[124,y],[499,y]],1.5,'#8993a0');c.polyline([[589,y],[964,y],[990,y+side]],1.5,'#8993a0');}
-    });
-    part(cv,cfg,'cluster',key,{x:W/2-44,y:y-14,w:88,h:28},c=>{if(!cfg['cluster'+key+'Hidden'])drawMark(c,W/2,y-14);});
-}
+    alertTop: 59, alertBottom: 77, miniHeight: 26 };
 // Depth for the cluster RPM bar: whole-length translucent overlays on the flat bands,
 // so the colour slices keep no seams (lit/gloss top and shaded bottom on the fill,
 // inner shadow on the track). The HUD keeps its flat bar (dark overlays dim a HUD).
@@ -52,7 +43,7 @@ function draw(state,target) {
     if(!target&&state.renderCache){state.renderCache.begin(W,H);state.renderCache.face(module.exports,state,{x:0,y:0,w:W,h:H},'cluster');return state.renderCache.finish();}
     const cv=target||new Canvas(W,H),cfg=state.config,rpm=state.rpm;
     if(!target)cv.clear([0,0,0,0]);
-    frame(cv,cfg,L.upperFrame,false);frame(cv,cfg,450,true);
+    
     const span=L.right-L.left-L.slant;
     const gaugeBounds={x:204,y:L.top-5,w:680,h:90},band=(c,a,b,color)=>{if(b<=a)return;const xa=L.left+span*a/cfg.maxRpm,xb=L.left+span*b/cfg.maxRpm;c.quad([[xa+L.slant,L.top],[xb+L.slant,L.top],[xb,L.bottom],[xa,L.bottom]],color);};
     part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{band(c,0,cfg.maxRpm,C.track);band(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');recess(c,L.left,L.left+span,L.top,L.bottom,L.slant);},'track');

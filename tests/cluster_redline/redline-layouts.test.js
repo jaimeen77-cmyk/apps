@@ -44,7 +44,7 @@ assert.strictEqual(new Set(Object.entries(images).filter(([k])=>k!=='mypic').map
 // Position / size moves and scales the layout through the RPM gauge part.
 const moved=settings({hudDesign:'rl-standard',hudRpmGaugeOffsetX:40,hudRpmGaugeOffsetY:20,hudRpmGaugeWidthScale:150}),r0=RL.rect(settings({hudDesign:'rl-standard'}),placement(settings({}),'hud',face)),r1=RL.rect(moved,placement(moved,'hud',face));
 {const f=placement(moved,'hud',face),u=RL.extent(moved,'hud'),k=r1.w/RL.IW;assert(r1.w>r0.w&&r1.x!==r0.x,'larger and moved');assert(r1.y+u.y1*k<=480+1&&r1.x+u.x1*k<=800+1,'but kept on the HUD picture');}
-assert.deepStrictEqual(D.partsFor('hud',settings({hudDesign:'rl-arc'})).map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlMark'],'Whole layout, then each element (default readouts: two) and the M mark');
+assert.deepStrictEqual(D.partsFor('hud',settings({hudDesign:'rl-arc'})).map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB'],'Whole layout, then each element (default readouts: two)');
 // Navigation and lanes stay alongside a layout.
 const nav={visible:true,maneuverVisible:true,kind:'intersection',maneuver:'RIGHT',distanceText:'300 m',description:'강남대로',lanes:{visible:true,lanes:[{directions:['STRAIGHT_ON'],other:[],highlighted:true}]}};
 const withNav=HUD.draw(Object.assign({},base,{config:settings({hudDesign:'rl-dial'}),navigation:nav}));assert(alpha(withNav,0,250,800,480)>500);
@@ -57,7 +57,7 @@ const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{v
 const english=[];const draw=()=>{const cv=new Canvas(1600,520),text=cv.text;cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|Redline|appsKOR|MIT|VFD|M3|M4|M5|F80|G80|E60)\b/g,'')))english.push(shown);return text.apply(this,arguments);};page.draw(cv);};
 page.selectTab(1);page.activate(page.keys().indexOf('design'));assert.strictEqual(page.open,'rlDesign','the design row opens the layouts (1.3.48)');draw();
 page.choose(2+RL.stylesFor('hud').indexOf('arc'));page.back();assert.strictEqual(values.hudDesign,'rl-arc');assert(/F80/.test(page.value(page.item(),page.config())));
-page.openLayout();assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlMark']);draw();page.back();
+page.openLayout();assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB']);draw();page.back();
 page.activate(page.keys().indexOf('design'));page.choose(1);page.back();assert.strictEqual(values.hudDesign,'own');assert.strictEqual(values.hudAlertStyle,'circle');
 page.selectTab(2);page.activate(page.keys().indexOf('design'));assert.strictEqual(page.open,'rlDesign','the cluster offers the Redline layouts too');draw();page.choose(2+RL.stylesFor('cluster').indexOf('ramp'));page.back();assert.strictEqual(values.clusterDesign,'rl-ramp');assert.strictEqual(values.hudDesign,'own','HUD and cluster designs are separate');
 page.activate(page.keys().indexOf('design'));page.choose(0);page.back();assert.strictEqual(values.clusterDesign,'own');assert.strictEqual(values.clusterAlertStyle,'bar');

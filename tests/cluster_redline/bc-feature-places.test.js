@@ -8,10 +8,11 @@ const js=path.join(stage,'source/javascript');
 const BC=require(path.join(js,'bc-follow'));const D=require(path.join(js,'display-config'));
 const spec=JSON.parse(fs.readFileSync(path.join(js,'kit/app-spec.json'),'utf8'));
 // every HUD feature part, now and to come: none is carried by a screen or a BC page
-const parts=Object.keys(D).filter(k=>/_PARTS$/.test(k)&&Array.isArray(D[k])&&!['PARTS','RL_PARTS','LEGACY_PARTS'].includes(k));
+const parts=Object.keys(D).filter(k=>/_PARTS$/.test(k)&&Array.isArray(D[k])&&!['PARTS','RL_PARTS','LEGACY_PARTS','AR_PARTS'].includes(k));   // (1.6.84, the user: AR navigation is a layout) a page's own
 assert(parts.includes('WEATHER_PARTS'),'the weather is a HUD feature part');
 parts.forEach(g=>D[g].forEach(p=>{if(!p||!p.prefix)return;['OffsetX','OffsetY','WidthScale','HeightScale','Hidden'].forEach(s=>assert(!D.designKey(p.prefix+s),g+': '+p.prefix+s+' kept out of screens and BC pages'));}));
-// the design's own parts still are
+// the design's own parts still are, the AR layout's too; back with the common screen as BC mode ends
+['hudArNavOffsetX','hudArNavScale','hudArNavScaleX','hudArPlaceScale'].forEach(k=>{assert(D.layoutKey(k),k);assert(BC.commonKeys('hud',{schema:spec.settings}).includes(k),k+' kept with the common screen');});
 ['hudRpmGaugeOffsetX','hudRlGearOffsetY','clusterAuxLeftHidden'].forEach(k=>assert(D.designKey(k),k+' is the design\'s'));
 // a drive mode's screen
 {const v=D.screenValues({design:'rl-standard',layout:{hudWeatherOffsetX:50,hudWeatherHidden:true,hudRpmGaugeOffsetX:12}},'hud');

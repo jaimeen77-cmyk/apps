@@ -25,7 +25,7 @@ assert(/cmp: compassLive/.test(require('fs').readFileSync(root+'/worker.js','utf
 // the picture follows the heading (and the key with it); unknown draws '--'
 const AUX=JSON.stringify({mode:'values',items:['boost','outside']});
 for(const d of ['hud','cluster']){const cfg=settings({[d+'Design']:'rl-compass',[d+'AuxConfig']:AUX});
- assert.deepStrictEqual(RL.elements(cfg,d).map(e=>e.key),['RlCompass','RlHeading','RlReadA','RlReadB','RlMark']);
+ assert.deepStrictEqual(RL.elements(cfg,d).map(e=>e.key),['RlCompass','RlHeading','RlReadA','RlReadB']);
  const st=h=>({config:cfg,rpm:2000,gear:'D3',aux:{boost:1,outside:18,heading:h},mode:'SPORT',renderRpm:true});
  const pic=h=>Buffer.from(RL.drawSized(st(h),400,176).d);
  // (drawSized draws the HUD's design: the picture checked there, the cluster by its keys)

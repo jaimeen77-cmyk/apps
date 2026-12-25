@@ -12,7 +12,7 @@ function open(d,design,mode){
  values[d+'ModeSetup']=JSON.stringify({sport:{out:'redline'},comfort:{out:'redline'},eco:{out:'redline'},other:{out:'comfort'}});
  const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);},onChange(){}},null,'test');
  page.selectTab(d==='hud'?1:2);if(mode)page.modeEdit(d,'sport');page.openLayout();
- const tap=(id)=>{const t=page.draw(new Canvas(1600,520)).targets.find(x=>x.id===id);assert(t,'no '+id);t.run();};
+ const tap=(id)=>{const t=page.draw(new Canvas(1600,520)).targets.find(x=>x.id===id||/^part\d/.test(id)&&x.id===id.replace('part','partL'));assert(t,'no '+id);t.run();};
  return {values,page,tap,at:(key)=>page.layoutParts().findIndex(p=>p.key===key)};
 }
 const changed=(a,b)=>Object.keys(b).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])&&!/layoutPreview|ModeSetup/.test(k)).sort();

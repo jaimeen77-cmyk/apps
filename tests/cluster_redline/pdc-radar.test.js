@@ -38,7 +38,7 @@ assert.strictEqual(nearest({front:[F,E,255,90],rear:[60]}),60);
 // the worker: asks the helper, hides what is under it (overlays and, through the painter, the Redline HUD's parts)
 {const w=fs.readFileSync(root+'/worker.js','utf8'),h=fs.readFileSync(root+'/hud-compose.js','utf8'),k=fs.readFileSync(root+'/render-state.js','utf8');
  assert(w.includes('if (pdcOn) cmd.pdc = true;')&&w.includes("const pdcOn = live && config.appEnabled && config.hudPdc === 'on';")&&w.includes('controller.pdcAvoid = pdcView ? D.pdcRect(config) : null;')&&/accOver = \(r\) => [^\n]*pdcAvoid/.test(w));
- assert(h.includes('.filter(n=>!under(n.r))')&&h.includes('if(under(r))return;')&&k.includes("values.push(['avoid'"));}
+ assert(/\.filter\(n=>!under\(n\.r\)/.test(h)&&h.includes('if(under(r))return;')&&k.includes("values.push(['avoid'"));}
 // the picture (with a build)
 if(stage){const js=path.join(stage,'source/javascript'),draw=require(path.join(js,'pdc-draw'));const lit=(im)=>{let n=0;for(let i=3;i<im.d.length;i+=4)if(im.d[i]>0)n++;return n;};
  const a=draw.drawSized(draw.SAMPLE,200,220),b=draw.drawSized(Object.assign({},draw.SAMPLE,{gear:'D'}),300,330);assert(lit(a)>5000&&lit(b)>10000,'drawn');

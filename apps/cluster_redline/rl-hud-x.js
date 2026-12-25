@@ -17,6 +17,9 @@ function ring(cv,cx,cy,r,w,col){cv.arc(cx,cy,r-w/2,r+w/2,0,360,col);}
 // Drive-mode colour and name for the ribbon: Comfort blue, Sport orange, Eco green.
 function drive(mode){const m=String(mode||'');if(/SPORT|BOOST/.test(m))return {col:'#ff6a1a',name:language()==='ko'?'스포츠':'SPORT'};
  if(/ECO/.test(m))return {col:'#2bd46a',name:language()==='ko'?'에코':'ECO'};if(m)return {col:'#3d8bff',name:language()==='ko'?'컴포트':'COMFORT'};return {col:'#ff6a1a',name:''};}
+// (1.6.84, the user) the drive mode as a colour, on the layouts without a gear: the line under the clock, the song's time
+// line, the line under each readout, the compass's box. Comfort blue, Sport red, Eco green; other: the mode not known
+function modeCol(f,other){const m=String(f.drive||'');return !m?other:/SPORT|BOOST/.test(m)?'#ff4a2a':/ECO/.test(m)?'#2fd86a':'#3d8bff';}
 // gauge mode: the item has a range to show
 const gb=it=>!!(it&&it.gauge&&it.frac!==null&&it.frac!==undefined);
 // a row of slanted segments from x (w wide), lit up to frac, the rest a faint copy of the lit colour (or off)
@@ -33,7 +36,7 @@ function drawShift(cv,f,h){
  if(want(f,'mode')&&f.mode)cv.text(f.mode,640,170,44,C.accent,{font:'bold'});
  if(want(f,'rpm'))cv.text(rpmText(d),544,395,46,'#9aa6b6',{align:'center',font:'bold',spacing:6});
  // (1.4.14, the user) the readouts on the gear's line, left and right of it, twice as large
- if(want(f,'read')&&f.readouts.length){const slots=[[372,'right'],[716,'left'],[176,'right'],[912,'left']];f.readouts.forEach((it,i)=>{const sl=slots[i];if(!sl)return;const [x,al]=sl,bar=gb(it),mid=al==='right'?x-80:x+80;
+ if((want(f,'read')||/^read/.test(f.only))&&f.readouts.length){const slots=[[372,'right'],[716,'left'],[176,'right'],[912,'left']];f.readouts.forEach((it,i)=>{const sl=slots[i];if(!sl||!want(f,'read')&&!want(f,'read'+'ABCD'[i]))return;const [x,al]=sl,bar=gb(it),mid=al==='right'?x-80:x+80;
   cv.text(it.label,x,232,36,C.dim,{align:al,font:'bold'});cv.text(it.value,x,300,64,C.soft,{align:al,font:'bold'});
   // gauge mode: ten round dots, green / yellow / red like the shift lights
   if(bar){if(isTemp(it)){thermo(cv,mid-80,322,160,9,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});return;}
@@ -80,7 +83,7 @@ function drawRings(cv,f,h){
  if(want(f,'mode')&&f.mode)cv.text(f.mode,868,175,40,C.accent,{font:'bold'});
  if(want(f,'rpm'))cv.text(rpmText(d),800,440,40,'#9aa6b6',{align:'center',font:'bold',spacing:4});
  // (1.4.14, the user) larger, in the middle between the two circles (x 452-624), not over them
- if(want(f,'read')){const n=f.readouts.length,gap=n>3?104:118,y0=240-(n-1)*gap/2-20;f.readouts.forEach((it,i)=>readout(cv,it,538,y0+i*gap,30,56,'center'));}
+ if(want(f,'read')||/^read/.test(f.only)){const n=f.readouts.length,gap=n>3?104:118,y0=240-(n-1)*gap/2-20;f.readouts.forEach((it,i)=>{if(want(f,'read')||want(f,'read'+'ABCD'[i]))readout(cv,it,538,y0+i*gap,30,56,'center');});}
 }
 function drawRibbon(cv,f,h){
  const d=f.d,dm=drive(f.drive),B=t=>{const u=1-t;return [u*u*u*60+3*u*u*t*330+3*u*t*t*520+t*t*t*1028,u*u*u*410+3*u*u*t*410+3*u*t*t*140+t*t*t*90];};
@@ -486,16 +489,14 @@ function drawCalm(cv,f,h){
   // (1.3.104, the user: too thin to read) the bold face, drawn a little apart a few times to be thicker still
   for(let dx=-2;dx<=2;dx+=1)for(let dy=-1;dy<=1;dy+=1)cv.text(hh,cx+dx,250+dy,150,T.text,{align:'center',font:'bold',literal:true});
   const date=c.mo?(ko?c.mo+'월 '+c.day+'일 '+WEEK_KO[c.wd]+'요일':WEEK_EN[c.wd]+' '+c.day+' '+MON_EN[c.mo-1]):'';
-  if(date)cv.text(date,cx,300,42,T.dim,{align:'center',font:'bold',literal:true});}
- // (1.4.13, the user: the gear, the drive mode and the readouts too small) larger, the gear brighter
- if(want(f,'gear'))cv.text(h.gearText(d),cx-250,86,84,T.text,{align:'center',font:'bold',literal:true});
+  if(date)cv.text(date,cx,300,42,T.dim,{align:'center',font:'bold',literal:true});
+  cv.fillRect(cx-200,316,400,7,modeCol(f,T.rule));}
+ // (1.4.13, the user: the readouts too small) larger
  if(want(f,'speed')){if(cv.reserve)cv.reserve(cx-130,28,260,66);if(isNum(f.speed))cv.text(f.speed+' km/h',cx,84,52,T.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(cx+130,28,240,66);if(dm.word)cv.text(dm.word,cx+250,84,50,T.dim,{align:'center',font:'bold',literal:true,spacing:1});}
  const list=f.readouts||[],n=Math.min(4,list.length);
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const x=cx+(i-(n-1)/2)*(n>3?200:240);
-  cv.line(x-85,318,x+85,318,1.5,T.rule);   // a short rule over each (each readout moves on its own)
-  cv.text(it.value,x,380,76,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
-  cv.text(it.label,x,426,44,T.dim,{align:'center',font:'bold',literal:true});}
+  cv.text(it.value,x,394,76,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
+  cv.text(it.label,x,440,44,T.dim,{align:'center',font:'bold',literal:true});}
 }
 // Retro VU meters (1.3.72, cluster): two lit cream meters as on a hi-fi amplifier, the rpm and the first readout
 // (boost, torque ... as chosen; without one the rpm meter alone, centred), the drive mode, the gear and the clock under
@@ -594,13 +595,13 @@ function drawAux(cv,f,h){
  if(want(f,'gauge')){const from=f.cue.from,r=isNum(d.rpm)?d.rpm:0,w=680,x0=204;if(cv.reserve)cv.reserve(x0,26,w,18);
   if(r>=from){const t=clamp((r-from)/Math.max(1,f.cue.at-from),0,1),n=34;
    for(let i=0;i<n;i++){const on=i/n<t,c=i/n>0.8?h.P.high:i/n>0.5?h.P.mid:h.P.low;cv.fillRect(x0+i*w/n+1,30,w/n-3,10,on?(q.flash?(q.on?h.P.flash:C.off):c):C.off);}}}
- if(want(f,'gear'))cv.text(h.gearText(d),64,64,40,dim,{align:'center',font:'bold'});
  const list=f.readouts||[],n=Math.min(4,list.length);
  const grid=n>3,cols=grid?2:Math.max(1,n),x0=120,x1=1048,y0=grid?70:110,cw=(x1-x0)/cols,ch=grid?200:360,vs=grid?100:n===3?136:156,ls=grid?30:36;
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;
   const cx=x0+cw*((i%cols)+0.5),top=y0+ch*Math.floor(i/cols),col=it.tone==='hot'?'#ff5a3a':it.tone==='cold'?'#5ab0ff':C.text;
   cv.text(it.label,cx,top+ls+6,ls,dim,{align:'center',font:'bold'});
   cv.text(it.value,cx,top+ls+16+vs,vs,col,{align:'center',font:'bold'});
+  {const lw=Math.min(cw-60,240),ly=top+ls+vs+(gb(it)?66:grid?28:38);cv.fillRect(cx-lw/2,ly,lw,7,modeCol(f,dim));}
   if(gb(it)){const bw=Math.min(cw-60,420),by=top+ls+44+vs;
    if(isTemp(it))thermo(cv,cx-bw/2,by,bw,12,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});
    else slants(cv,cx-bw/2,by-4,bw,16,20,6,it.frac,(k,m)=>k>=m-3?h.P.high:h.P.low,null,3);}}
@@ -611,7 +612,7 @@ function drawAux(cv,f,h){
 // (Korean: 북, 북동 ... as the Korean app's other words; English N, NE ...)
 const DIRS=['N','NE','E','SE','S','SW','W','NW'],DIRS_KO=['북','북동','동','남동','남','남서','서','북서'],dirs=()=>language()==='ko'?DIRS_KO:DIRS,dirName=d=>dirs()[Math.round((((d%360)+360)%360)/45)%8];
 function drawCompass(cv,f){
- const hud=f.display!=='cluster',cx=544,T='#f4f7fb',DM=hud?'#b4bfcc':'#8d97a4',A='#ff7a2a',RED='#ff4a3a',TK=hud?'#dfe6ee':'#c8d2df';
+ const hud=f.display!=='cluster',cx=544,T='#f4f7fb',DM=hud?'#b4bfcc':'#8d97a4',A=modeCol(f,'#ff7a2a'),RED='#ff4a3a',TK=hud?'#dfe6ee':'#c8d2df';
  const hd=f.heading||{},deg=isNum(hd.deg)?((hd.deg%360)+360)%360:null,dim=deg===null||!!hd.stale;
  if(want(f,'compass')){const y0=150,span=120,pxd=920/span,H0=deg===null?0:deg;if(cv.reserve)cv.reserve(cx-470,40,940,120);
   cv.line(cx-460,y0,cx+460,y0,2,fade(DM,0.5));
@@ -707,7 +708,7 @@ function drawFull(cv,f,m,x,y,MD){
  rows.forEach((t,i)=>cv.text(t,xr,y+54+i*st,p[0],m.playing?C.text:ECO.dim,o));cv.text(MD.fit(cv,m.artist,36,tw,o),xr,y+54+(rows.length-1)*st+48,36,ECO.dim,o);
 }
 // (1.6.50) the cover's colour (music-draw.js tint) for the song's line and the lyrics line now (a title in its place stays white)
-const lineCol=m=>!m.playing?ECO.dim:m.tint?m.tint.line:[230,40,40,255],wordCol=m=>!m.playing?ECO.dim:m.tint&&m.tint.word&&!m.lyrics.name?m.tint.word:C.text;
+const lineCol=(m,f)=>!m.playing?ECO.dim:modeCol(f,m.tint?m.tint.line:[230,40,40,255]),wordCol=m=>!m.playing?ECO.dim:m.tint&&m.tint.word&&!m.lyrics.name?m.tint.word:C.text;
 // the looks without the cover: three lines (before, now, next), or the line now alone, as big as it fits
 function drawWords(cv,m,x,y,MD){
  const l=m.lyrics,W=1080-x,cx=x+W/2,o={font:'bold',literal:true,align:'center'},on=wordCol(m),three=l.style==='lines',mid=y+(three?170:163);
@@ -731,7 +732,7 @@ function drawLyrics(cv,f,m,x,y,MD){
   if(rows.length){const top=mid-(rows.length-1)*step/2+p[0]*0.36;rows.forEach((t,i)=>cv.text(t,tx,top+i*step,p[0],on,o));}else dots(mid);
   if(next)cv.text(MD.fit(cv,l.next,44,tw,o),tx,y+226,44,ECO.dim,o);
  }
- if(m.time){const by=y+300,k=Math.max(0,Math.min(1,m.time.pos/m.time.dur));cv.fillRect(x,by-5,W,10,[70,72,80,255]);if(k>0)cv.fillRect(x,by-5,Math.round(W*k),10,lineCol(m));}
+ if(m.time){const by=y+300,k=Math.max(0,Math.min(1,m.time.pos/m.time.dur));cv.fillRect(x,by-5,W,10,[70,72,80,255]);if(k>0)cv.fillRect(x,by-5,Math.round(W*k),10,lineCol(m,f));}
 }
 function drawMusic(cv,f,h){
  const m=f.music,d=f.d,MD=require('./music-draw');
@@ -760,9 +761,8 @@ function drawMusic(cv,f,h){
    if(m.source)cv.text(m.source,tx,ay+sz*1.35,sz,m.tint?m.tint.line:[230,40,40,255],o);
    if(tm){const ts=56,by=y+s+44,l0=MD.clock(tm.pos),l1=MD.clock(tm.dur),w0=(cv.textWidth?cv.textWidth('00:00',ts,{font:'bold'}):ts*2.6)+18,bx=x+w0,bw=1080-w0-bx,k=Math.max(0,Math.min(1,tm.pos/tm.dur));
     const tc=m.playing?[225,225,225,255]:ECO.dim;cv.text(l0,x,by+ts*0.36,ts,tc,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,tc,{font:'bold',align:'right'});
-    if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,lineCol(m));cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
+    if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,lineCol(m,f));cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
   else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}}
- if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
 }
 // (1.5.60, the user: AR navigation, docs/NAV-AR-TURN-PLAN.ko.md) the top line of the AR navigation layout: the speed, the
 // distance to the next maneuver and its road over a thin rpm bar, the gear. The AR arrow itself is ar-nav.js, painted

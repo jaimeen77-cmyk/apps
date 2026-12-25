@@ -1,7 +1,6 @@
 'use strict';
 const { Canvas } = require('./kit/canvas');
 const fonts = require('./kit/fonts');
-const { drawMark } = require('./m-mark');
 const rpmColors = require('./rpm-colors');
 const BT=require('./bold-text'),{part:part0}=require('./component-canvas');
 // (1.4.14, the user) every letter on the HUD bolder and 5 % larger: each part draws on a surface that does so
@@ -14,13 +13,13 @@ const W = 800, H = 240;
 const TYPE = { rpm:59.4, rpmUnit:19.8, label:15.4, value:26.4, unit:12.1, scale:13.2, ticks:16.5, gear:70.4 };
 const L = { left:64, right:612, slant:12, alertTop:14, barTop:52, barBottom:84.4, tickBaseline:116, baseline:180,
     miniWidth:160, torqueLeft:64, powerLeft:452, miniBaseline:154, miniTop:162, miniHeight:32, miniLabels:211,
-    gaugeScale:0.9, frameY:230, rpmLeft:236, rpmRight:440 };
+    gaugeScale:0.9, rpmLeft:236, rpmRight:440 };
 const RED='#ff2a2a',WHITE='#f4f7fb';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function layoutFor(cfg) {
     if(cfg.hudAlertStyle!=='circle')return L;
-    const result=Object.assign({},L,{barTop:18,barBottom:50.4,tickBaseline:82,baseline:146,miniBaseline:120,miniTop:134,miniHeight:32,miniLabels:184,frameY:198});
-    ['alertTop','barTop','barBottom','tickBaseline','baseline','miniBaseline','miniTop','miniLabels','frameY'].forEach(k=>{result[k]+=20;});return result;
+    const result=Object.assign({},L,{barTop:18,barBottom:50.4,tickBaseline:82,baseline:146,miniBaseline:120,miniTop:134,miniHeight:32,miniLabels:184});
+    ['alertTop','barTop','barBottom','tickBaseline','baseline','miniBaseline','miniTop','miniLabels'].forEach(k=>{result[k]+=20;});return result;
 }
 function gearLayout(cv,gear,cfg) {
     let size=TYPE.gear,width,top,bottom,diameter;
@@ -51,10 +50,6 @@ function metric(cv,value,unit,left,right,baseline,size,tint) {
 function draw(state,target) {
     const cv=target||new Canvas(W,H),cfg=state.config,l=layoutFor(cfg),alert=alertState(state);
     if(!target)cv.clear([0,0,0,0]);
-    part(cv,cfg,'hud','MarkLine',{x:l.left-3,y:l.frameY-2,w:l.right-l.left+6,h:4},c=>{
-        if(!cfg.hudMarkLineHidden){c.line(l.left,l.frameY,294,l.frameY,1,'#8993a0');c.line(365,l.frameY,l.right,l.frameY,1,'#8993a0');}
-    });
-    part(cv,cfg,'hud','Mark',{x:303,y:l.frameY-9,w:54,h:17},c=>{if(!cfg.hudMarkHidden)drawMark(c,330,l.frameY-9,54,17);});
     const span=l.right-l.left-l.slant;
     const gaugeBounds={x:50,y:l.barTop-5,w:580,h:l.tickBaseline-l.barTop+14};
     const gaugeBand=(c,a,b,tint)=>{if(b<=a)return;const x=l.left+span*a/cfg.maxRpm,z=l.left+span*b/cfg.maxRpm;c.quad([[x+l.slant,l.barTop],[z+l.slant,l.barTop],[z,l.barBottom],[x,l.barBottom]],tint);};
