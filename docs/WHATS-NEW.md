@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.97: the turn arrows' Off had no effect
+
+**Turn arrows** (1.6.90) in the lane lines' **More settings** set to Off still showed the arrows on the HUD. Fixed; if it is Off already, updating is enough. Our car's rear lamp still flashes. Not checked in a car yet.
+
 ## 1.6.96: resetting the settings in BC mode, and the list of BC pages
 
 - **All settings: default** pressed in BC mode resets the common screen too, and the places kept for each layout.

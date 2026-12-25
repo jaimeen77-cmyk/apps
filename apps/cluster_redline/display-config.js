@@ -169,7 +169,7 @@ Object.assign(defaults,{hudDoorOffsetX:0,hudDoorOffsetY:0,hudDoorScale:75,hudDoo
 // (1.5.25) the looks the user asked for, each off by default (today's look): Glow arrows, the parking radar's nearest
 // glow, the weather as text only (its temperature larger), the white-frame traffic light, the blind spot white, the
 // headway's usual colour white, the lane picture's white cars
-Object.assign(defaults,{hudPdcGlow:'off',hudWeatherStyle:'box',hudWeatherTemp:'same',hudLightStyle:'black',hudTurnBlindColor:'blue',hudHeadwayColor:'blue',hudLaneCars:'grey'});
+Object.assign(defaults,{hudPdcGlow:'off',hudWeatherStyle:'box',hudWeatherTemp:'same',hudLightStyle:'black',hudTurnBlindColor:'blue',hudHeadwayColor:'blue',hudLaneCars:'grey',hudLaneArrows:'on'});
 Object.assign(defaults,{navArrowStyle:'icon',navSteps:'on',navNear:'on',hudDoorAlert:'on',navTextColor:'white',hudCarAlerts:'all',hudCarAlertClear:'on',hudCarCams:'db',hudCarAlertOffsetX:-198,hudCarAlertOffsetY:11,hudCarAlertSize:100,hudCarAlertHidden:false});
 ['hud','cluster'].forEach(d=>{
  defaults[d+'AuxConfig']=JSON.stringify({mode:'gauges',items:['boost','torque']});

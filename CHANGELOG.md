@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.97 (the turn arrows' Off works in the car)
+
+- A user, passed on: "I pressed Off and the turn signal still shows as before". `hudLaneArrows` (1.6.90) had no default in `display-config.js`, and the background app that draws the HUD reads only the settings that have one: Off was kept and shown in the settings, but never reached the lane picture. It has one now; an Off already chosen works after the update.
+- `lane-looks.test.js` reads the settings as the background app does, and checks that every setting the app normalises has a default.
+
 ## HUD Redline 1.6.96 (All settings: default in BC mode, the list of BC pages)
 
 - Two older faults found while 1.6.94 was checked; the user: "fix them".
