@@ -44,7 +44,7 @@ const mine={hudDesign:'rl-standard',engineProfile:'diesel',hudHeadwayCorrection:
  fs.writeFileSync(path.join(dir,'redline-events.log'),'2026-12-01T00:00:00Z nav event 0x1 (to destination 12.3 km)\n2026-12-01T00:00:01Z nav guide x\n2026-12-01T00:00:02Z HUD: shown\n');
  R.p.reportSymptom='blank';R.p.liveState={rpm:900,gear:'P',position:{lat:37.5,lon:127.0},driver:{name:'Hong'},music:{title:'Song'},navShare:{state:'connected',version:'0.14.27',position:{map:{lat:37.5}}},auxiliary:{sources:[{field:'x',available:true,received:3}]}};
  assert(R.p.makeReport());const rep=fs.readFileSync(path.join(dir,RP.NAME),'utf8');
- ['symptom: blank','helper 0.14.27','engineProfile = "diesel"','x: offered · 3','HUD: shown'].forEach(x=>assert(rep.includes(x),x));['37.5','Hong','Song','destination','nav guide'].forEach(x=>assert(!rep.includes(x),'not in a report: '+x));
+ ['symptom: blank','helper 0.14.27','engineProfile = "diesel"','x: offered · 3','HUD: shown'].forEach(x=>assert(rep.includes(x),x));const bare=rep.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g,'');['37.5','Hong','Song','destination','nav guide'].forEach(x=>assert(!bare.includes(x),'not in a report: '+x));   // (a time can end in :37.5)
 
  // ---- the helper's pages
  class Sub extends EventEmitter{}
