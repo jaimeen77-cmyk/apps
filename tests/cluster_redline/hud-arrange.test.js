@@ -91,6 +91,13 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
  // (the user) each layout its own parts: AR navigation has the AR ones and the readouts chosen
  {const keys=(m,n)=>{const o=make({hudDesign:'rl-arnav',hudAuxConfig:JSON.stringify({mode:m,items:['boost','torque','oil'].slice(0,n)})});return o.page.arrangeChips(o.page.config()).face.map(c=>c.p.key);};
   assert.deepStrictEqual(keys('values',2),['RpmGauge','RlReadA','RlReadB','ArNav','ArPlace']);assert.deepStrictEqual(keys('off',2),['RpmGauge','ArNav','ArPlace']);}
+ // each button says what is drawn (the user: the clock's says Clock, the compass's Compass)
+ {const RL=require(path.join(js,'redline-hud')),names=(d,s)=>{const c=make({[d+'Design']:'rl-'+s}).page.config();assert.strictEqual(c[d+'Design'],'rl-'+s);const m={};D.partsFor(d,c).forEach(x=>{m[x.key]=x.label;});return m;};
+  for(const [s,k,l] of [['classic','RlGauge','Clock'],['calm','RlClock','Clock'],['calm','RlGauge','RPM alert'],['compass','RlCompass','Compass'],['eco','RlGauge','Pedal gauge'],['fuel','RlGauge','Fuel economy gauge'],['music','RlGauge','Music'],['aux','RlGauge','RPM alert'],['gg','RlGMeter','G-G trail'],['standard','RlGauge','RPM gauge'],['standard','RlMode','Gearbox mode'],['tyres','RlMode','Drive mode']])assert.strictEqual(names('hud',s)[k],l,s+' '+k);
+  assert.strictEqual(names('cluster','classic').RlGauge,'Clock');
+  // no two buttons of a layout with one name
+  for(const d of ['hud','cluster'])RL.stylesFor(d).forEach(s=>{const c=make({[d+'Design']:'rl-'+s}).page.config();const l=D.partsFor(d,c).map(x=>x.label);assert.strictEqual(new Set(l).size,l.length,d+' '+s+': '+l);assert(l.every(Boolean));});
+  const o=make({hudDesign:'own',hudAuxConfig:JSON.stringify({mode:'off',items:[]})});assert(!o.page.arrangeChips(o.page.config()).face.some(c=>/^Aux/.test(c.p.key)),'the default design with no readouts');}
  // a BC page keeps the AR parts' places as its own
  {const o=make({hudDesign:'rl-arnav'}),{page,v}=o;page.leave();page.selectTab(1);page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';page.bcLayout();o.tap(o.id('ArNav'));o.tap('right');o.tap('size-plus0');o.tap('done');
   const l=JSON.parse(v.bcHudPages).ID7.trip.layout;assert.strictEqual(l.hudArNavOffsetX,10);assert.strictEqual(l.hudArNavScale,v.hudArNavScale);assert(l.hudArNavScale>100);

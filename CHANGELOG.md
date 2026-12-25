@@ -14,6 +14,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: with BC mode the screen says that the layout is placed on the BC mode screens (HUD and cluster), on the Position / size menu already.
 - The user: a BC page's Position / size step (and a drive mode's own) has the same buttons, Show features on, Faint, Outline and First place, without those that move a feature. Save / load is gone there on the HUD.
 - The user: only the parts of the layout in use (AR navigation: its two parts and the readouts chosen; their places are now a BC page's or a mode's own, `layoutKey` in `display-config.js`). A layout's parts have no on / off on Position / size, HUD and cluster; one hidden before can be brought back. The M mark has its own on / off button at the bottom.
+- The user: the clock layout's button should say Clock, the compass's Compass, and so on: every layout looked through, each part named after what it draws there (`labelOf` in `redline-hud.js`). The D / S / M by the gear is Gearbox mode, not Drive mode.
 - **First place** (twice) in place of Save / load there: what is selected goes back to its first place and size; Whole layout takes its elements along. Favourites save the whole arrangement. The HUD's three save slots are left as stored but no longer shown on this screen; the cluster keeps its own.
 - With the features shown, a navigation part being placed has the layout beside it too, whatever the drive mode shows.
 - Fixed: the weather's size read 0 x 0 px, and it counted on past the HUD's edge.

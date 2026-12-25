@@ -190,6 +190,12 @@ const ELEMENTS={
 const PART={pic:'RlPic',big:'RlBig',ahead:'RlAhead',bottom:'RlBottom',compass:'RlCompass',heading:'RlHeading',nav:'RlNav',clock:'RlClock',speed:'RlSpeed',carpic:'RlCarPic',gear:'RlGear',mode:'RlMode',alert:'RlAlert',rpm:'RlRpm',gauge:'RlGauge',read:'RlRead',readA:'RlReadA',readB:'RlReadB',readC:'RlReadC',readD:'RlReadD',gmeter:'RlGMeter',gnow:'RlGNow',temp:'RlTemp',car:'RlCar',mark:'RlMark'};
 const PART_NAMES=Object.keys(PART).map(k=>PART[k]);
 const LABELS={RlPic:'Picture',RlBig:'Big text',RlAhead:'Car ahead',RlBottom:'Bottom line',RlCompass:'Compass tape',RlHeading:'Heading',RlNav:'Navigation',RlClock:'Clock',RlSpeed:'Speed',RlCarPic:'Car picture',RlCar:'Car and tyres',RlTemp:'Temperature gauge',RlGear:'Gear',RlMode:'Drive mode',RlAlert:'RPM alert',RlRpm:'RPM number',RlGauge:'RPM gauge',RlRead:'Readouts',RlReadA:'Readout 1',RlReadB:'Readout 2',RlReadC:'Readout 3',RlReadD:'Readout 4',RlGMeter:'G-force meter',RlGNow:'G now',RlMark:'M mark'};
+// (1.6.84, the user: the clock layout's button says Clock, the compass's Compass) what an element is where it is not what
+// its usual name says; the letter by the gear is the gearbox's D / S / M, not the drive mode
+const GEARBOX={mode:'Gearbox mode'},STYLE_LABELS={standard:GEARBOX,digital:GEARBOX,arc:GEARBOX,ramp:GEARBOX,dial:GEARBOX,shift:GEARBOX,logger:GEARBOX,needle:GEARBOX,rings:GEARBOX,hexagon:GEARBOX,
+ classic:{gauge:'Clock'},calm:{gauge:'RPM alert'},aux:{gauge:'RPM alert'},eco:{gauge:'Pedal gauge'},fuel:{gauge:'Fuel economy gauge'},music:{gauge:'Music'},compass:{compass:'Compass'},gg:{gmeter:'G-G trail'},mypic:{carpic:'My picture'}};
+/** The name of a layout's element on Position / size. */
+function labelOf(cfg,d,e){if(e.id==='read'&&members(cfg,d).length)return 'All readouts';return (STYLE_LABELS[style(cfg,d)]||{})[e.id]||LABELS[e.key];}
 // (1.5.112) AR navigation shows readouts in text mode only: with gauges chosen (the default, kept from another layout) none, as before
 function readoutCount(cfg,d){const a=auxConfig(cfg[(d||'hud')+'AuxConfig']);return a.mode==='off'||style(cfg,d)==='arnav'&&a.mode!=='values'?0:Math.min(4,a.items.length);}
 // The elements the chosen layout draws with the chosen readouts: [{id, key}].
@@ -342,4 +348,4 @@ function pictureBox(state,d){
  const X=require('./rl-hud-x'),k=e.r.w/e.b.w,ky=e.r.h/e.b.h;   // (1.4.13: width and height each their own)
  return (c.v={x:e.r.x+(X.CAR.x*X.S-e.b.x)*k,y:e.r.y+(X.CAR.y*X.S-e.b.y)*ky,w:X.CAR.w*X.S*k,h:X.CAR.h*X.S*ky});
 }
-module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,members,parts,partAt,bounds,partRect,partPainter,nodes,placed};
+module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,labelOf,members,parts,partAt,bounds,partRect,partPainter,nodes,placed};
