@@ -9,6 +9,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Only a Korean mobile number gets a text; a service number, a landline or a hidden number is only declined. KakaoTalk calls: declined by their notification's own button when it has one; the message goes as a KakaoTalk reply when one of that person's notifications can be answered.
 - With the controller gate (`mgu-inputgate` 1.3.0) the roller is kept from the car while such a call shows, and a short press answers through the phone. Without it a short press stays the car's, and the call is declined as soon as the roller was held, before the text is chosen, so that choosing cannot answer it.
 - A call being talked on is never ended. The number stays in the phone's memory: not sent to the car, not in the notes.
+- The user: "put the apps it needs in the app's description": the Store descriptions and the READMEs list what is installed with it and what is optional (the phone app, the controller gate) and how to get those.
 - Not tried on a phone or in a car yet. Not known: whether the car itself answers when the roller is held.
 - Tests: `phone-message` (the caller's box, the helper, the worker), `native/hud-message/test` (`DeclineTest`, `ScreenTest`, `PhrasesTest`).
 
