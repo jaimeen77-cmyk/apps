@@ -60,7 +60,9 @@ function start(ctx) {
     const client = require('./small-hud').fit(new ClusterRender('cluster-redline')), overlayHold = require('./overlay-hold').holdable(client), hudClient = overlayHold.client, controller = new Outputs(client, painter, hudPainter);
     // (1.6.84) each HUD feature's own client, its layers faint while the arrange screen has another part selected
     const faintClients = [], faintable = (own) => { const c = require('./arrange-boxes').faintClient(hudClient); faintClients.push({ c, own }); return c; };
-    const faintTick = (pv) => { const part = D.faintPart(pv); faintClients.forEach((f) => f.c.faint(part !== null && !f.own.test(part))); };
+    const faintTick = (pv) => { const part = D.faintPart(pv), sel = D.partsOf(pv), v = carSpeed.at !== null && mono() - carSpeed.at <= 2000 ? carSpeed.v : 0;
+        // the Outline look has only the outlines of the others; faint on the move, a warning must not be gone
+        const k = pv && pv.mode === 'boxon' && !(v >= 5) ? 0 : D.FAINT; faintClients.forEach((f) => f.c.faint(part !== null && !sel.some((p) => f.own.test(p)), k)); };
     const gearbox = new gear.GearState(), navigation = new guidance.GuidanceState(), maneuvers = new NativeNavigation();
     const auxSetup={},auxInfo=new AuxInfo(),auxSubs=[],batteryVoltage=new BatteryVoltage(signals,log,mono),gearboxTemp=new GearboxTemp(signals,log);
     const projectionSubs={},projectionFields={},projectionPending={},projectionLastPoll={},projectionEpoch={},projectionEvents={};
@@ -977,7 +979,7 @@ function start(ctx) {
               // (1.6.83) rain or snow ahead and the phone's battery (phone-link.js), after a call, a message and a schedule change
               if (on && at - linkAt >= 1000) { linkAt = at; if (config.linkWeather !== 'on' && phoneLink.weather) phoneLink.clearWeather(); phoneLink.look(Date.now(), at, { weather: config.linkWeather === 'on', battery: config.linkBattery !== 'off', falling: weatherHud.wiperRain ? 'rain' : null }); }
               // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
-              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && pv.part === 'Msg' ? PM.preview('open', config.hudMsgText, PM.openBox(config)) : null;
+              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && D.partsOf(pv).includes('Msg') ? PM.preview('open', config.hudMsgText, PM.openBox(config)) : null;
               const first = !!(risk || alertNow && alertNow.shown || greetingNow || pv), ring = msgCall.view(at), call = first ? null : ring;   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), news = on && planOn ? phonePlan.tell(at, first || !!call || !!own) : null, tip = on ? phoneLink.tell(at, !hudReady || first || !!call || !!own || !!news) : null, mv = hudReady && place || call || own || news || tip, shown = msgOverlay.tick(mv, config);
               msgAvoid = shown ? PM.coverOf(mv, config) : null;   // (1.6.84) the layout stays beside it

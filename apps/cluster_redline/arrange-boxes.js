@@ -87,16 +87,16 @@ function faceRects(cfg) {
 }
 /** What the picture shows for a marker (display-config layoutPreview, mode boxon): [{ name, r, sel }]. */
 function boxes(cfg, pv) {
-    const part = pv.part || '', out = [], both = /^(Turn|Blind)/.test(part);
+    const part = pv.part || '', all = D.partsOf(pv), out = [], both = all.some((p) => /^(Turn|Blind)/.test(p));
     const isFace = !!part && !FEATURE_PARTS.some((p) => p.key === part);
     if (isFace) cfg = Object.assign({}, cfg, { ['hud' + part + 'Hidden']: false }, /^RlRead[A-D]$/.test(part) ? { hudRlReadSplit: true, hudRlReadHidden: false } : null);   // drawn though hidden, while it is placed
     const labels = {}; D.partsFor('hud', cfg).forEach((p) => { labels[p.key] = p.label; });
     // the whole layout selected, or a part of the default design (drawn whole): no outline over it
     const whole = isFace && (part === 'RpmGauge' || !RL.active(cfg));
-    if (cfg.hudDesign !== 'rl-arnav') faceRects(cfg).forEach((e) => { const sel = isFace && (e.key === part || part === 'RlRead' && /^RlRead/.test(e.key)); if (!whole) out.push({ name: tr(labels[e.key] || 'Layout'), r: e.r, sel }); });
+    if (cfg.hudDesign !== 'rl-arnav') faceRects(cfg).forEach((e) => { const sel = all.includes(e.key) || all.includes('RlRead') && /^RlRead/.test(e.key); if (!whole) out.push({ name: tr(labels[e.key] || 'Layout'), r: e.r, sel }); });
     FEATURE_PARTS.forEach((p) => {
         if (p.key === 'Turn' || p.key === 'Blind') return;   // each side has its own
-        const sel = p.key === part || part === 'Turn' && /^Turn/.test(p.key) || part === 'Blind' && /^Blind/.test(p.key);
+        const sel = all.includes(p.key) || all.includes('Turn') && /^Turn/.test(p.key) || all.includes('Blind') && /^Blind/.test(p.key);
         if (!sel && (cfg[p.prefix + 'Hidden'] || !featureOn(cfg, p))) return;
         if (p.kind === 'arnav' && cfg.hudDesign !== 'rl-arnav') return;
         // the turn signals and blind spot signs are drawn together: no outline over the other ones
@@ -128,7 +128,7 @@ class ArrangeBoxes {
         const V = D.HUD_VIEW, at = [V.x, V.y, V.w, V.h].join(); let l = this.layer;
         if (l && l.at !== at) { this.close(); l = null; }   // the smaller HUD found meanwhile
         if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 29, x: V.x, y: V.y, w: V.w, h: V.h, iw: V.w, ih: V.h, visible: false }); if (!ref) return false; l = this.layer = { ref, at, cfg: null, mark: null, key: null, visible: false }; }
-        const mark = pv.part + pv.mode;
+        const mark = D.partsOf(pv).join('+') + pv.mode;
         if (l.cfg !== cfg || l.mark !== mark) {
             l.cfg = cfg; l.mark = mark; const list = boxes(cfg, pv), key = JSON.stringify(list);
             if (l.key !== key) { const im = draw(list, V); this.client.pixels(l.ref, null, Buffer.from(im.d.buffer, im.d.byteOffset, im.d.byteLength)); l.key = key; }
@@ -145,8 +145,8 @@ function faintClient(client) {
     c.image = (o) => { const ref = client.image(k === 1 ? o : Object.assign({}, o, { opacity: (o.opacity === undefined ? 1 : o.opacity) * k })); if (ref) refs.set(ref, o.opacity === undefined ? 1 : o.opacity); return ref; };
     c.set = (ref, o) => { if (o.opacity === undefined || !refs.has(ref)) return client.set(ref, o); refs.set(ref, o.opacity); return client.set(ref, k === 1 ? o : Object.assign({}, o, { opacity: o.opacity * k })); };
     c.drop = (ref) => { refs.delete(ref); return client.drop(ref); };
-    /** faint: true while another part is selected. */
-    c.faint = (faint) => { const v = faint ? D.FAINT : 1; if (v === k) return; k = v; refs.forEach((o, ref) => client.set(ref, { opacity: o * k })); };
+    /** faint: true while another part is selected; to: how much of it is left. */
+    c.faint = (faint, to) => { const v = faint ? to === undefined ? D.FAINT : to : 1; if (v === k) return; k = v; refs.forEach((o, ref) => client.set(ref, { opacity: o * k })); };
     return c;
 }
 module.exports = { faintClient, FEATURE_PARTS, featureOn, partOn, switched, SWITCH, ON, rectOf, boxes, draw, ArrangeBoxes };

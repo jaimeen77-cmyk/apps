@@ -45,17 +45,17 @@ class OutputClient extends EventEmitter {
     close() { this.listeners.forEach((pair) => this.client.removeListener(pair[0], pair[1])); }
 }
 // (1.6.84) the one Redline layout element drawn meanwhile: null all of them (no such preview, or Whole layout), '' none
-function onlyPart(cfg,pv){return !pv||pv.mode!=='boxon'||pv.part==='RpmGauge'?null:pv.part||'';}
+function onlyPart(cfg,pv){return !pv||pv.mode!=='boxon'||D.partsOf(pv).includes('RpmGauge')?null:D.partsOf(pv).join('+');}
 function previewConfig(cfg,name,pv){
-    const out=Object.assign({},cfg);
-    if(pv.tab==='nav'){const p=D.NAV_PARTS.find(v=>v.key===pv.part);out.hudNavigationEnabled=true;out.navDisplayMode='all';if(p)out[p.prefix+'Hidden']=false;}
-    else if(pv.part){out[name+pv.part+'Hidden']=false;if(name==='hud'&&pv.part==='Gear')out.hudAlertHidden=false;}
+    const out=Object.assign({},cfg),sel=D.partsOf(pv);
+    if(pv.tab==='nav'){out.hudNavigationEnabled=true;out.navDisplayMode='all';D.NAV_PARTS.forEach(p=>{if(sel.includes(p.key))out[p.prefix+'Hidden']=false;});}
+    else sel.forEach(k=>{out[name+k+'Hidden']=false;if(name==='hud'&&k==='Gear')out.hudAlertHidden=false;});
     // (1.6.84) one readout of a group being placed: the group drawn as its own ones, so it can stand out
-    if(/^RlRead[A-D]$/.test(pv.part||'')){out[name+'RlReadSplit']=true;out[name+'RlReadHidden']=false;}
+    if(sel.some(k=>/^RlRead[A-D]$/.test(k))){out[name+'RlReadSplit']=true;out[name+'RlReadHidden']=false;}
     // (1.6.84) HUD arrangement with the features shown: only the part selected (arrange-boxes.js outlines the others)
     if(pv.mode==='boxon'&&name==='hud'){
-        if(pv.tab!=='nav')out.hudNavigationEnabled=false;else D.NAV_PARTS.forEach(p=>{if(p.key!==pv.part)out[p.prefix+'Hidden']=true;});
-        if(!RL.active(cfg)&&D.partsFor('hud',cfg).every(p=>p.key!==pv.part))out.hudRpmGaugeHidden=out.hudGearHidden=out.hudAlertHidden=out.hudAuxLeftHidden=out.hudAuxRightHidden=out.hudRpmValueHidden=out.hudMarkHidden=true;
+        if(pv.tab!=='nav')out.hudNavigationEnabled=false;else D.NAV_PARTS.forEach(p=>{if(!sel.includes(p.key))out[p.prefix+'Hidden']=true;});
+        if(!RL.active(cfg)&&D.partsFor('hud',cfg).every(p=>!sel.includes(p.key)))out.hudRpmGaugeHidden=out.hudGearHidden=out.hudAlertHidden=out.hudAuxLeftHidden=out.hudAuxRightHidden=out.hudRpmValueHidden=out.hudMarkHidden=true;
     }
     // (1.3.109) every screen: the navigation too, whatever it is set to
     if(pv.mode==='all'&&name==='hud'){out.hudNavigationEnabled=true;out.navDisplayMode='all';}
@@ -151,7 +151,7 @@ class Outputs {
             const arg = m && m.local === local && m.displayMode === ov.displayMode && m.hudExclusive === ov.hudExclusive && m.appEnabled === ov.appEnabled ? m.arg : (memo[name] = Object.assign({ local, arg: Object.assign({}, local, ov) }, ov)).arg;
             // (1.4.45) the parking radar's place while it shows: the HUD's parts under it are not painted (hud-compose.js)
             out.avoid = name === 'hud' ? this.pdcAvoid || null : null; out.alertAvoid = name === 'hud' ? this.alertAvoid || null : null;   // (1.6.4) a vehicle alert's place
-            out.only = name === 'hud' ? onlyPart(local, pv) : null; out.faint = name === 'hud' ? D.faintPart(pv) : null;   // (1.6.84)
+            out.only = name === 'hud' ? onlyPart(local, pv) : null; out.faint = name === 'hud' ? D.faintPart(preview) : null;   // (1.6.84; 1.6.86: with a turn signal, door or alert being placed too)
             states[name] = out.tick(now, arg);
             if (selected === 'stock' && cfg.appEnabled) states[name].reason = 'stock';
             else if(greeting && cfg.appEnabled)states[name].reason='greeting';

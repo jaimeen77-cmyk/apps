@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.86 (only the part being placed at full strength)
+
+- The user, in the car: on HUD arrangement the features really showing at that moment, and the layout, stayed as strong as the one selected. The Faint look only worked with Show features on. Now everything not selected is faint (35 %) as soon as something is selected, one at a time too, also on a feature's own Position / size screen (`faintPart` in `display-config.js`).
+- With the Outline look only the outlines of the others show, not what is really on behind them (above 5 km/h faint, so that a warning is never gone).
+- Several selected: all of them strong. The preview marker holds all of them (`hud:Weather+Headway@...`, `partsOf`); before, only one was shown as selected.
+- The user, in the car: choosing a ready reply showed only the one to be sent. With the message smaller than 100 % the ones before and after it were left out. The replies now open at 100 % at least, with both, and the chosen one is larger (70 against 36).
+- Not faint: BMW's own HUD items (speed, its ACC and navigation), which the app does not draw.
+
 ## HUD Redline 1.6.85 (the phone found sooner; its weather and battery really arrive), lead helper 0.15.12, phone app 1.10
 
 - The user: "it links, but it takes long", about 3 minutes from the engine's start. The phone app asked the car again after longer and longer pauses (8 s up to 2 minutes). Now every 5 s, then every 10 s, for about 6 minutes after it came into the car's Wi-Fi; the schedule goes as soon as the car answers. On its screen it asks every 2 s until the car answers. An address that does not answer is given up after 2 s instead of 3.

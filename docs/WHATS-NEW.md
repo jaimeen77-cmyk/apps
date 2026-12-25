@@ -16,6 +16,12 @@
 
 Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
 
+## 1.6.86: only what is selected is strong
+
+On HUD arrangement, selecting a part to move or size leaves only that one at full strength: the other features really showing and the layout go faint. Several selected are all strong. With **Outline** the others are outlines only. BMW's own HUD items are not drawn by the app and stay as they are.
+
+Choosing a ready reply showed only the chosen one when the message was made small. The ones before and after it now always show, and the chosen one is larger, in the middle. Not tried in a car yet.
+
 ## 1.6.85: the phone links sooner, and its weather really shows
 
 The phone app looks for the car more often once it is in the car's Wi-Fi. Its connection tab shows when it came into the Wi-Fi and when the car answered. Fixed: the phone's weather, rain and snow news and battery did not show on the HUD in 1.6.83 and 1.6.84. Needs **HUD message app 1.10** and lead-car helper 0.15.12. Not tried in a car yet.
