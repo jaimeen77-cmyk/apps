@@ -1,5 +1,5 @@
 'use strict';
-// 1.6.92: BC mode's screens stay out of the common screen and out of another driver's settings.
+// 1.6.94: BC mode's screens stay out of the common screen and out of another driver's settings.
 //  1. the driver changes in BC mode: each gets their own common screen back, and it is what is kept for them;
 //  2. a place never changed on the common screen, moved on a BC page: back at its default, not in a favourite either;
 //  3. a page set up while BC mode is off: the common screen stays as it was; set up again it starts from the page.

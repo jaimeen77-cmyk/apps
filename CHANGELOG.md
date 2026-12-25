@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.92 (BC mode's screens stay out of the common screen and of another driver's settings)
+## HUD Redline 1.6.94 (BC mode's screens stay out of the common screen and of another driver's settings)
 
 - Found while 1.6.89 was checked; the user: "fix this". Three ways the screens got mixed up:
 - The driver changed while in BC mode: as BC mode ended, the common screen of the driver before was saved into the new driver's settings, and the driver before had the BC page saved as their common screen. Now what is kept for a driver is always their common screen; the driver leaving keeps the changes made on the page shown, and the one coming gets their own common screen, BC pages and drive-mode setup, also over a restart. The last driver's settings saved by an older version while a BC page showed are put right at the first start.
@@ -11,6 +11,21 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Also: BC pressed, or BC mode starting, while a page is being set up no longer mixes the two. The settings screen left, or another tab chosen, during a setup ends it: kept once Position / size is reached, else cancelled; the app stopped during one: cancelled at the next start. Started in a drive mode without BC mode after stopping in one with it: the common screen.
 - What an older version already left on a common screen or in another driver's settings cannot be told apart from the user's own and stays; set it once more.
 - Not tried in a car yet. Tests: `bc-mix`.
+
+## HUD Redline 1.6.93 (a value check for an electric power gauge)
+
+- The same plug-in hybrid driver asked for an electric power gauge in the rpm gauge's place while the engine is off. The user picked mock-up B: zero in the middle, charging to the left, power to the right. What the car sends for it is not known, so the values come first.
+- QR log collection, with the eDrive vehicle preset only: `Electric power check · Off / On` (`electricCheck`, off at first). On, the screen shows the electric drive's and the recuperation's share as the car sends them, the largest of each and how many came, and how often the mirror lamps answered on electricity (1.6.92's open question).
+- Read only: Efficiencytainment2 `statusPowerRelativHybrid`, the cluster's eDRIVE needle, which the upstream eDrive app reads too; asked for only while the check is on. No gauge yet, nothing on the HUD.
+- Tests: `electric-check`.
+
+## HUD Redline 1.6.92 (the blind spot warning of a plug-in hybrid driving on electricity)
+
+- A plug-in hybrid driver of the cafe, the vehicle preset at eDrive: the blind spot warning came only with the engine running, never in electric mode. The mirror lamps were read only at an engine speed above 0. The user: fix it, with the other warnings and the trip that stop for the same reason.
+- With the eDrive preset the car now counts as driven on electricity too (`electric-drive.js`): from 3 km/h, until it has stood 3 minutes, while the car sends its engine speed (0). Used by the blind spot warning (the side lanes and its sound too), tyre pressure, ice and cold tyres, rest, low battery, the 12 V voltage readout and the goodbye's trip summary. Parked, the mirror lamps are left alone as before; petrol, diesel and M presets are unchanged.
+- The engine warm-up and the gearbox oil temperature still wait for the engine.
+- Not tried in a plug-in hybrid yet. Not known: whether the car answers the mirror lamp reading with its engine off.
+- Tests: `electric-drive` (the rule, what is asked of the car, the real background loop on electricity, parked and with a petrol preset).
 
 ## HUD Redline 1.6.91 (the car registered without the QR), lead helper 0.15.14, phone app 1.12
 

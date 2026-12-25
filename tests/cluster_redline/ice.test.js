@@ -37,7 +37,7 @@ assert.strictEqual(I.meanTyre({ FL: 8, FR: 9, RL: 7, RR: null }), 8); assert.str
   assert(DC.STRETCH.includes('hudIce')); }
 // the worker
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
-  assert(/iceNow = live && config\.appEnabled \? iceAlert\.tick\(config, auxNow && auxNow\.outside, auxNow && auxNow\.tyreTemp, engineOn, at\) : null;/.test(src));
+  assert(/iceNow = live && config\.appEnabled \? iceAlert\.tick\(config, auxNow && auxNow\.outside, auxNow && auxNow\.tyreTemp, driveOn, at\) : null;/.test(src));
   assert(/DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src), '(1.6.8) in the danger alerts'); }
 // the settings screens (with a built stage)
 if (process.argv[2]) {

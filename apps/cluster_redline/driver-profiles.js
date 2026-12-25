@@ -46,7 +46,7 @@ class DriverProfiles{
   this.settings.onChange((k,v)=>{
    if(k==='driverProfiles'){this.sync();return;}
    if(this.applying||!this.on()||!this.current)return;
-   // (1.6.92) a display in BC mode: the driver's own is the common screen kept, never the page shown over it
+   // (1.6.94) a display in BC mode: the driver's own is the common screen kept, never the page shown over it
    if(k==='bcCommon'){this.takeKept(this.current,BC.keptOf(this.settings));return;}
    if(!this.keySet().has(k)||this.isKept(k))return;
    // (1.5.9) a favourite or a BC page changes hundreds of keys at once: the profile file is written once, a moment later
@@ -67,14 +67,14 @@ class DriverProfiles{
  // Never throws: a broken key list means nothing is kept per driver, not an app that cannot start.
  keys(){let list=[];try{list=this.keysOf()||[];}catch(e){this.log.warn('driver profiles: '+e);}return list.filter(k=>CAR_KEYS.indexOf(k)<0);}
  snapshot(){const o={};this.keys().forEach(k=>{const v=this.own(k);if(v!==undefined)o[k]=v;});return o;}
- // (1.6.92) The common screens BC mode keeps aside, once per stored text; a setting's value on the common screen.
+ // (1.6.94) The common screens BC mode keeps aside, once per stored text; a setting's value on the common screen.
  // Of a display whose BC page or drive-mode screen is being set up, the settings before it.
  kept(){const raw=this.settings.get('bcCommon')||'',edit=this.settings.get('bcEditBefore')||'';if(!this._kept||this._kept.raw!==raw||this._kept.edit!==edit){const all=BC.keptOf(this.settings),e=BC.editBefore(this.settings);if(e&&!all[e.display])all[e.display]=e.snap;this._kept={raw,edit,values:Object.assign({},all.hud,all.cluster)};}return this._kept.values;}
  isKept(k){return k in this.kept();}
  own(k){const v=this.kept();return k in v?v[k]:BC.valueOf(this.settings,k);}   // (never changed: said so, else the next driver's change became theirs too)
  takeKept(id,all){const p=this.profiles[id]=this.profiles[id]||this.snapshot(),keys=this.keySet();let changed=false;
   ['hud','cluster'].forEach(d=>{const v=all[d]||{};Object.keys(v).forEach(k=>{if(keys.has(k)&&p[k]!==v[k]){p[k]=v[k];changed=true;}});});if(changed)this.saveSoon();}
- // A file from before 1.6.92 has the BC page shown in the last driver's settings, and does not say who that was: the ones
+ // A file from before 1.6.94 has the BC page shown in the last driver's settings, and does not say who that was: the ones
  // whose settings are nearest to those set now. The common screen kept is put into theirs once the driver is known (sample).
  findOlder(){if(this.last||!this.on())return;const all=BC.keptOf(this.settings),ds=['hud','cluster'].filter(d=>all[d]&&typeof all[d]==='object');if(!ds.length)return;
   const other={};Object.keys(this.profiles).forEach(id=>{const p=this.profiles[id]||{};other[id]=0;ds.forEach(d=>Object.keys(all[d]).forEach(k=>{if(k in p&&p[k]!==this.settings.get(k))other[id]++;}));});
@@ -99,7 +99,7 @@ class DriverProfiles{
   this.reads++;const id=idOf(v);if(!id||!this.on())return;
   this.state='ready';if(id===this.current)return;
   if(this.older){const o=this.older,who=o.ids.indexOf(id)>=0?id:o.ids.length===1?o.ids[0]:null;this.older=null;if(who){this.takeKept(who,o.all);this.last=who;}}
-  // (1.6.92) the driver leaving keeps their BC pages; the same driver as before a restart: BC mode goes on as it was
+  // (1.6.94) the driver leaving keeps their BC pages; the same driver as before a restart: BC mode goes on as it was
   if(this.current!==null&&this.before)try{this.before();}catch(e){this.log.warn('driver profiles: '+e);}
   const same=this.current===null&&id===this.last;if(this.last!==id){this.last=id;this.saveSoon();}
   this.greetChange=this.current!==null;this.current=id;if(this.order.indexOf(id)<0)this.order.push(id);
@@ -110,7 +110,7 @@ class DriverProfiles{
   if(saved&&saved.hudCarAlertSize===undefined){const v=require('./display-config').alertSize(saved);if(v!==undefined)saved.hudCarAlertSize=v;}
   if(!saved){this.profiles[id]=this.snapshot();this.save();this.log.info('driver profile: first seen, current settings kept');this.changed();return;}
   const changes={};Object.keys(saved).forEach(k=>{if(this.keySet().has(k)&&saved[k]!==undefined&&!BC.isAt(this.settings,k,saved[k])&&!(same&&this.isKept(k)))changes[k]=saved[k];});
-  // (1.6.92) their own common screens, also where BC mode keeps them: the driver's before went into theirs as BC mode ended
+  // (1.6.94) their own common screens, also where BC mode keeps them: the driver's before went into theirs as BC mode ended
   if(!same){const own=BC.forDriver(this.settings,saved,k=>this.keySet().has(k));Object.keys(own).forEach(k=>{if(k==='bcCommon'?this.settings.get(k)!==own[k]:!BC.isAt(this.settings,k,own[k]))changes[k]=own[k];});}
   if(Object.keys(changes).length){this.applying=true;
    try{if(typeof this.settings.setMany==='function')this.settings.setMany(changes);else Object.keys(changes).forEach(k=>this.settings.set(k,changes[k]));}finally{this.applying=false;}

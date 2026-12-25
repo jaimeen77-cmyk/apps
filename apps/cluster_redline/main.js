@@ -60,7 +60,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     let old = {};
     try { old = JSON.parse(fs.readFileSync(path.join(ctx.dataDir, 'settings.json'), 'utf8')); } catch (e) {}
     migrate(ctx.settings, old);
-    require('./bc-follow').recover(ctx.settings);   // (1.6.92) a BC page's setup left open as the app stopped
+    require('./bc-follow').recover(ctx.settings);   // (1.6.94) a BC page's setup left open as the app stopped
     // A new app process applies auto-start once; manual operation is independent.
     ctx.settings.set('appEnabled', ctx.settings.get('autoStart') === true);
     let background = null;

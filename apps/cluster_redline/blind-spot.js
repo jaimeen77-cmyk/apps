@@ -7,7 +7,7 @@
 //
 // READ ONLY: the only request is 22 D3 47, through the kit's ReadOnlyDiag (nothing but 22 / OBD 01 / 09 can leave
 // the head unit; the same identifier written would switch the mirror lamps). Read only while the warning is on and
-// the engine runs, at most every POLL_MS; the link is released when not wanted.
+// the car is driven (the engine runs, or an eDrive car on electricity: electric-drive.js), at most every POLL_MS; the link is released when not wanted.
 const BDC=0x40,DID=0xD347,POLL_MS=300,STALE_MS=3000,WAKE_MS=10000;
 /** A lamp's byte: 0 off, 1 lit, 2 flashing. */
 const decode=v=>v===1?1:v>=2&&v<=4?2:0;
@@ -25,7 +25,7 @@ class BlindSpot{
   this.link=null;this.initializing=false;this.busy=false;this.epoch=0;this.lastPoll=-Infinity;this.woke=-Infinity;this.retryAt=0;
   this.lamps={left:0,right:0};this.at=null;this.reads=0;this.good=0;this.refused=false;this.error=null;
  }
- // now: monotonic ms; wanted: the warning is on and the engine runs.
+ // now: monotonic ms; wanted: the warning is on and the car is driven.
  tick(now,wanted){
   if(!wanted){if(this.link||this.initializing)this.release();return;}
   if(!this.link){

@@ -47,7 +47,7 @@ const hmiOf=(get)=>get('bcHmi')==='ID8'?'ID8':'ID7';
 // counted whenever the app runs, and a page's screen is applied to a display only while it is in BC mode.
 const shared={now:{cluster:false,hud:false},listeners:[],told:false};
 function setNow(on){const next=typeof on==='object'&&on?{cluster:!!on.cluster,hud:!!on.hud}:{cluster:!!on,hud:false};
- // (1.6.92) the first word after a start: a display not in BC mode that was in it when the app stopped gets its common screen back
+ // (1.6.94) the first word after a start: a display not in BC mode that was in it when the app stopped gets its common screen back
  const first=!shared.told&&shared.listeners.length>0;if(first)shared.told=true;
  const changed=DISPLAYS.filter(d=>next[d]!==shared.now[d]||first&&!next[d]);if(!changed.length)return;shared.now=next;
  shared.listeners.slice().forEach(f=>{try{f(changed.filter(d=>next[d]),changed.filter(d=>!next[d]));}catch(e){}});}
@@ -58,7 +58,7 @@ const COMMON=/^(hud|cluster)(Design|AuxConfig|AlertStyle|RlLayouts|(RpmGauge|Gea
 // every position / size / shown setting of a display, as the settings screen keeps for a page (settings-ui bcLayoutKeys)
 function layoutKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
  return Array.from(keys).filter(k=>k.indexOf(d)===0&&D.layoutKey(k));}   // (1.5.14) not the HUD features'
-// (1.6.92) whatever a page can carry is kept, the whole layout's place and size (hudOffsetX...) and the places
+// (1.6.94) whatever a page can carry is kept, the whole layout's place and size (hudOffsetX...) and the places
 // each design keeps (RlLayouts, which has no default elsewhere) too: they stayed on the common screen
 // what is set up of the screens beside them: each BC page, each drive mode
 const SETUPS=['bcPages','bcHudPages','hudModeSetup','clusterModeSetup'],NO_SCHEMA=[],keyCache=new WeakMap();
@@ -80,17 +80,17 @@ function cycleOf(text,hmi){return PAGES[hmi].map(([k])=>k);}
 // The common screens kept (bcCommon). (1.6.89) One that says nothing of the M mark (never pressed there, or kept by a
 // version before) had it off: said here for everyone who reads it, so that a page's mark is never taken for its own.
 function commonOf(text){const all=parse(text,{});['hud','cluster'].forEach(d=>{const v=all[d],k=d+'RlMarkHidden';if(v&&typeof v==='object'&&v[k]===undefined)v[k]=true;});return all;}
-/** The common screens kept, whole. (1.6.92) A version before left out a setting never changed: it was at its default. */
+/** The common screens kept, whole. (1.6.94) A version before left out a setting never changed: it was at its default. */
 function keptOf(settings){const all=commonOf(settings.get('bcCommon')),c=known(settings);
  DISPLAYS.forEach(d=>{const v=all[d];if(v&&typeof v==='object')c[d].forEach(k=>{if(v[k]===undefined&&COMMON.test(k)&&!/RlLayouts$/.test(k)&&c.defaults[k]!==undefined)v[k]=c.defaults[k];});});return all;}
-/** (1.6.92) A screen is being set up on the settings screen: the settings before it (bcEditBefore: {display, snap}) are stored
+/** (1.6.94) A screen is being set up on the settings screen: the settings before it (bcEditBefore: {display, snap}) are stored
  *  too, so that an app stopped in the middle does not start with the page on the common screen. */
 function editBefore(settings){const v=parse(settings.get('bcEditBefore'),null);return v&&DISPLAYS.indexOf(v.display)>=0&&v.snap&&typeof v.snap==='object'?v:null;}
 /** The app's start (main.js, before the drivers are read): a setup left open is cancelled. */
 function recover(settings){const e=editBefore(settings);if(!e){if(settings.get('bcEditBefore'))settings.set('bcEditBefore','');return;}
  const ch={bcEditBefore:''};Object.keys(e.snap).forEach(k=>{if(!isAt(settings,k,e.snap[k]))ch[k]=e.snap[k];});shared.recovered=e.display;
  if(typeof settings.setMany==='function')settings.setMany(ch);else Object.keys(ch).forEach(k=>settings.set(k,ch[k]));}
-/** (1.6.92) Another driver's settings (saved) coming in: their own common screens, and what BC mode keeps from now on: theirs
+/** (1.6.94) Another driver's settings (saved) coming in: their own common screens, and what BC mode keeps from now on: theirs
  *  for a display in BC mode now, nothing else. has(k): a setting kept per driver; one never changed is at its default. */
 function forDriver(settings,saved,has){
  const all=keptOf(settings),were=Object.keys(all).length>0,out={},c=known(settings),get=k=>out[k]!==undefined?out[k]:saved[k]!==undefined?saved[k]:settings.get(k);
@@ -108,7 +108,7 @@ class BcFollow {
   this.sub=null;this.state='off';this.error=null;this.token=0;this.held=false;this.lastPress=-Infinity;this.presses=0;
   this.settings.onChange((k)=>{if(/^(sport|all)(Cluster|Hud)Output$/.test(k)||/ModeSetup$/.test(k)||k==='bcHmi')this.sync(true);});
   this.onNow=(ds,off)=>{(off||[]).forEach(d=>this.restore(d));if(ds&&ds.length){ds.forEach(d=>this.keep(d));this.show();}};shared.listeners.push(this.onNow);
-  // (1.6.92) started over: what a display still shows is of the page before, not the first one's (restore)
+  // (1.6.94) started over: what a display still shows is of the page before, not the first one's (restore)
   this.stale={};if(shared.recovered)this.stale[shared.recovered]=true;if(this.get('bcStart')==='first'){if(Number(this.get('bcIndex')))this.stale.hud=this.stale.cluster=true;this.settings.set('bcIndex',0);}
   this.sync(true);
  }
@@ -150,7 +150,7 @@ class BcFollow {
  current(){const cycle=cycleOf(this.get('bcPages'),hmiOf(k=>this.get(k)));if(!cycle.length)return null;return cycle[Math.max(0,Math.min(cycle.length-1,Number(this.get('bcIndex'))||0))];}
  // the page's screen on each display in BC mode now: its design / auxiliary values / alert style / positions, or (the
  // cluster) Waze / the stock map, or nothing changed; only: that display alone. A display whose screen is being set up on
- // the settings screen is left alone (1.6.92: a BC press put the next page's screen into the setup); it shows when that ends
+ // the settings screen is left alone (1.6.94: a BC press put the next page's screen into the setup); it shows when that ends
  show(only){
   const hmi=hmiOf(k=>this.get(k)),page=this.current();
   const cs=page&&this.bcOn('cluster')?pagesOf(this.get('bcPages'),hmi,'cluster')[page]:S.keep,cluster=!this.bcOn('cluster')?'':cs.kind==='yield'?'yield':cs.kind==='redline'?'redline':'';
@@ -184,7 +184,7 @@ class BcFollow {
  saved(){return keptOf(this.settings);}
  /** The display's common screen, kept as it goes into BC mode (once: a restart in BC mode keeps the first). */
  keep(d){const all=this.saved();if(all[d])return;const v={},c=known(this.settings),was=this.edited(d)||{};
-  // (1.6.92) a setting never changed is kept as its default (left out, the page's place stayed); while a page or a mode's
+  // (1.6.94) a setting never changed is kept as its default (left out, the page's place stayed); while a page or a mode's
   // own screen is being set up, the settings before it
   c[d].forEach(k=>{let x=k in was?was[k]:this.get(k);if(x===undefined)x=c.defaults[k];if(x!==undefined)v[k]=x;});
   all[d]=v;this.settings.set('bcCommon',JSON.stringify(all));}
@@ -199,7 +199,7 @@ class BcFollow {
   const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
   if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;
   all[hmi][page]=next;this.settings.set(pk,JSON.stringify(all));}
- // (1.6.92) another driver: what is being set up is finished, and what each BC page shows kept, for the driver leaving
+ // (1.6.94) another driver: what is being set up is finished, and what each BC page shows kept, for the driver leaving
  driverLeaves(){DISPLAYS.forEach(d=>{let edited=false;try{edited=!!(this.beforeLeave&&this.beforeLeave(d));}catch(e){this.log.warn('bc follow: '+e);}if(!edited&&this.saved()[d]&&this.nowOn(d))this.keepPage(d);});}
  restore(d){if(!this.saved()[d])return;let edited=false;try{edited=!!(this.beforeLeave&&this.beforeLeave(d));}catch(e){this.log.warn('bc follow: '+e);}
   if(!edited&&!this.stale[d])this.keepPage(d);

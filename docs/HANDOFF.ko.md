@@ -19,7 +19,7 @@
 - **브랜치**: 세션이 정해 준 개발 브랜치에 커밋하고 푸시합니다. 지금까지 `claude/hud-animation-move-size-bug-xds3lo`와 `ccr-6d4b7b1c-u4rdw4`를 썼습니다. 세션 지시와 이 문서가 다르면 세션 지시를 따릅니다.
   - force push는 하지 않습니다.
   - main에 새 커밋이 있으면 병합(merge)합니다.
-- **main 병합은 사용자가 "병합"(또는 "배포")이라고 말할 때만** 합니다. "검증 후 문제 없으면 배포"라고 했으면 에이전트잼(`verifier`)의 판정이 통과이고 확인 못 한 것이 없을 때 병합합니다. "둘 다 해줘"나 "만들어줘"는 배포가 아닙니다. 말하지 않았는데 병합하면 자동 분류기가 거부합니다.
+- **main 병합은 사용자가 "병합"(또는 "배포")이라고 말할 때만** 합니다. 사용자가 하겠다고 한 에이전트잼(`verifier`) 검증이 통과이고 확인 못 한 것이 없으면, 다시 묻지 않고 병합한 뒤 배포했다고 알립니다. "둘 다 해줘"나 "만들어줘"는 배포가 아닙니다. 말하지 않았는데 병합하면 자동 분류기가 거부합니다.
 - 작업이나 배포 전에 사용자에게 먼저 묻습니다("항상 작업하기전에 배포하기전에 물어봐").
 - 시안만 만든 상태에서 끝낼 때는 커밋하지 않습니다. stop 훅이 커밋을 요구하면 `git diff > <스크래치>/x.patch`로 남기고 작업 트리를 되돌립니다.
 - **PR과 병합 방법** (`gh pr`는 GraphQL이라 안 되고 REST만 됩니다):
@@ -485,7 +485,9 @@ tools/verify-app.sh <바꾸기 전 커밋>          # 바꾸기 전과 비교: �
 - 1.6.89: M 마크 복원(사용자 요청, 1.6.84에서 뺀 것). 레이아웃 고르는 화면의 버튼 하나로 화면(HUD / 계기판)마다 켜고 끕니다. 스위치는 모든 디자인이 `<display>RlMarkHidden` 하나이고(`display-config.js` `markOn`), 기본 디자인의 `*MarkHidden`은 저장된 값이 모두 "보임"이라 읽지 않습니다. 옆의 선은 되살리지 않았습니다. 실차 확인 전.
 - 1.6.90: 차선 표시 자세히 설정에 깜빡이 화살표 켜짐 / 꺼짐(`hudLaneArrows`, 카페 사용자 요청을 사용자가 전함). 기본+와 8비트의 화살표만 없애고 뒤 램프는 남깁니다. 실차 확인 전.
 - 1.6.91(폰 앱 1.12, 도우미 0.15.14): QR 없이 등록(사용자 요청, 카페 사용자가 등록에서 막힘). 전화기 연동 화면의 숫자 6자리(`share.msg.digits`)와 폰 앱의 차 찾기(`Pair.java`: 게이트웨이 먼저, 그다음 같은 대역 /24의 18889 포트 `/msg/find`). 숫자만으로는 같은 Wi-Fi의 남이 맞혀 볼 수 있으므로 키는 SPEKE(`pair.js`, `Digits.java`, RFC 3526 group 14)로 넘깁니다. 두 쪽의 계산은 `phone-pair.test.js`와 `DigitsTest.java`가 같은 값으로 확인합니다. 차의 Node 8은 `createDiffieHellman`이 소수 검사로 느려질 수 있어 `getDiffieHellman('modp14')`의 `computeSecret`만 씁니다. 실차 확인 전: 차 Wi-Fi에서 찾는지, 무선 안드로이드 오토 중에도 찾는지.
-- 1.6.92: BC 모드 화면 섞임 수정(1.6.89 검증에서 찾음). `driver-profiles.json`에는 늘 공통 화면만 저장하고(BC 페이지 값은 기록하지 않음) 마지막 운전자를 `last`로 남깁니다. `bcCommon`은 여전히 차 하나에 하나이고, 운전자가 바뀔 때 `BC.forDriver`가 새 운전자 것으로 바꿉니다. BC 페이지 설정은 `bcBegin` / `editEnd`가 전후 설정을 되돌리고, 설정 중 앱이 꺼지면 저장해 둔 `bcEditBefore`로 다음 시작 때 되돌립니다(`recover`). 테스트 `bc-mix`. 실차 확인 전.
+- 1.6.92: eDrive 프리셋이면 전기로 달릴 때도 측후방·위험 알림·주행 요약이 됩니다(카페 PHEV 사용자 제보, `electric-drive.js` `driveOn`: 3 km/h부터, 3분 서 있을 때까지, rpm 0이 계속 올 때만). 엔진이 꺼져 있을 때 BDC가 D347에 답하는지는 PHEV 실차 확인 전. 전기 출력 게이지는 시안 단계이고, 값은 Efficiencytainment2 `statusPowerRelativHybrid`(원본 `apps/edrive`가 앱 권한으로 읽음)입니다.
+- 1.6.93: 전기 출력 값 확인(`electric-check.js`, QR 로그 수집, eDrive 프리셋만). 사용자가 게이지 시안 B(가운데 0, 왼쪽 충전, 오른쪽 출력)를 골랐고, PHEV 사용자의 화면 사진(지금 값·최대값, 전기 주행 중 측후방 응답 수)을 받은 뒤 게이지를 만듭니다. 켠 동안에는 문자 확인·길안내 로그의 안내 줄 자리에 값이 나옵니다.
+- 1.6.94: BC 모드 화면 섞임 수정(1.6.89 검증에서 찾음). `driver-profiles.json`에는 늘 공통 화면만 저장하고(BC 페이지 값은 기록하지 않음) 마지막 운전자를 `last`로 남깁니다. `bcCommon`은 여전히 차 하나에 하나이고, 운전자가 바뀔 때 `BC.forDriver`가 새 운전자 것으로 바꿉니다. BC 페이지 설정은 `bcBegin` / `editEnd`가 전후 설정을 되돌리고, 설정 중 앱이 꺼지면 저장해 둔 `bcEditBefore`로 다음 시작 때 되돌립니다(`recover`). 테스트 `bc-mix`. 실차 확인 전.
 - 1.6.88(폰 앱 1.11, 도우미 0.15.13): 울리는 전화를 롤러로 거절하고 문자 보내기(사용자가 시안 확인, 거절 문구는 답장과 따로). 폰 `Decline.java`가 할 수 있는 일(`decline`, `answer`, `text`)을 울림 알림에 같이 보내고, 고른 것은 `/msg/wait`의 `act`로 돌아갑니다. 앱은 `phone-message.js`의 `CallBox`. 게이트(`mgu-inputgate` 1.3.0)가 있으면 롤러를 차에서 막고 짧게 누르면 폰이 받습니다. 없으면 누름이 차에도 가서 받아질 수 있으므로 길게 누르는 즉시 거절하고 문구를 고릅니다. 확인할 것: 길게 누를 때 차가 먼저 받는지, 삼성폰에서 `endCall`과 문자 권한(제한된 설정)이 되는지, 폰으로 받았을 때 소리가 차로 나오는지, 보이스톡 알림에 `android.declineIntent`나 거절 버튼이 있는지.
 - 화면 시험(`ScreenTest`)은 리소스가 필요합니다: `com/android/tools/test_config.properties`에 `android_resource_apk`(aapt2 link 결과), `android_merged_manifest`, `android_custom_package`를 적고 클래스패스에 넣습니다. androidx `monitor`, `tracing`, `core`의 AAR은 `dl.google.com/android/maven2`에서 받아 classes.jar를 씁니다.
 - Robolectric의 android-all 파일은 `maven-central.storage-download.googleapis.com`에서 받을 수 있습니다(repo1은 429가 날 수 있음).
