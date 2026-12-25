@@ -27,5 +27,10 @@ public class LinkTest {
  @Test public void parts()throws Exception{says=at(37.55,127.05);Car.prefs(c).edit().putBoolean("weather",false).commit();Link.round(c,ask);JSONObject w=car.get(1).getJSONObject("weather");assertFalse(w.has("code"));assertEquals(14,w.getJSONArray("hours").length());
   Car.prefs(c).edit().putBoolean("weather",true).putBoolean("rain",false).commit();Link.again();Link.round(c,ask);w=car.get(3).getJSONObject("weather");assertTrue(w.has("code"));assertEquals(0,w.getJSONArray("hours").length());
   Car.prefs(c).edit().putBoolean("weather",false).commit();Link.round(c,ask);assertEquals(Link.OFF,Link.said);assertEquals(5,car.size());}
+ /** (1.10) The car answers a minute and a half after its Wi-Fi: found within 10 s, and what waited is sent then. */
+ @Test public void soonFound()throws Exception{org.robolectric.shadows.ShadowLooper m=org.robolectric.shadows.ShadowLooper.shadowMainLooper();int[] told={0};Link l=new Link(c);l.met=()->told[0]++;Car.here=true;Car.state=Car.UNREACHABLE;Car.asked=0;
+  assertNull(Link.lastTimes(c));l.listen();l.wifi();l.soon(1000);assertTrue(Link.lastTimes(c),Link.lastTimes(c).endsWith("기다리는 중"));m.idleFor(java.time.Duration.ofSeconds(90));assertTrue(""+Car.asked,Car.asked>=11&&Car.asked<=16);assertEquals(0,told[0]);
+  Link.round(c,ask);Car.state=Car.OK;m.idleFor(java.time.Duration.ofSeconds(10));assertEquals(1,told[0]);assertTrue(Link.lastTimes(c).contains("차 응답 ")&&!Link.lastTimes(c).contains("기다"));int n=Car.asked;m.idleFor(java.time.Duration.ofSeconds(170));assertEquals("with the car: every 3 minutes",n,Car.asked);
+  Car.state=Car.NO_WIFI;m.idleFor(java.time.Duration.ofMinutes(30));assertTrue("away: a few times only",Car.asked-n<=8);Car.state=Car.UNREACHABLE;n=Car.asked;l.soon(0);m.idleFor(java.time.Duration.ofMinutes(60));assertTrue(Car.asked-n<=38);l.close();Car.state=Car.NO_WIFI;Car.here=false;}
  @Test public void noInternet()throws Exception{says=at(37.55,127.05);net=false;assertEquals(Car.OK,Link.round(c,ask));assertEquals(Link.FAILED,Link.said);assertEquals(1,car.size());net=true;Link.round(c,ask);assertEquals(Link.GOT,Link.said);}
 }

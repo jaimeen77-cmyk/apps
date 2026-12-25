@@ -85,6 +85,7 @@ final class Plan {
     private ContentObserver calendar;
     private ConnectivityManager.NetworkCallback wifi;
     private int tries;
+    private boolean waits;
     private long triedAt = -NUDGE_MS;
 
     private final Link link;   // (1.9) told of the Wi-Fi too
@@ -92,7 +93,7 @@ final class Plan {
 
     void listen() {
         if (wifi == null) {
-            wifi = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network n) { main.post(() -> { soon(3000); link.soon(5000); }); } };
+            wifi = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network n) { main.post(() -> { link.wifi(); soon(3000); link.soon(1000); }); } };
             // the car's Wi-Fi may have no internet
             NetworkRequest r = new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).removeCapability(NetworkCapabilities.NET_CAPABILITY_TRUSTED).build();
             try { c.getSystemService(ConnectivityManager.class).registerNetworkCallback(r, wifi); } catch (RuntimeException e) { wifi = null; }
@@ -122,9 +123,13 @@ final class Plan {
 
     private void soon(long ms) { tries = 0; triedAt = SystemClock.elapsedRealtime(); main.removeCallbacks(send); main.postDelayed(send, ms); }
 
+    /** (1.10) The car answered (Link.java asks it more often): what it did not get yet goes now. */
+    void met() { if (!waits) return; waits = false; main.removeCallbacks(send); main.post(send); }
+
     private void send() {
         if (!on(c) || !Car.paired(c)) return;
         Car.plan(c, code -> main.post(() -> {
+            waits = code != Car.OK;
             if ((code == Car.UNREACHABLE || code == Car.NO_WIFI || code == Car.OFF) && tries < AGAIN.length && wifi != null) { main.removeCallbacks(send); main.postDelayed(send, AGAIN[tries++]); }
         }));
     }

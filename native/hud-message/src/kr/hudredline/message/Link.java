@@ -16,6 +16,8 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 import org.json.JSONArray;
@@ -29,7 +31,11 @@ import org.json.JSONObject;
 final class Link {
     private static final String FROM = "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code&hourly=precipitation,snowfall,precipitation_probability&forecast_hours=14&timeformat=unixtime&timezone=GMT";
     private static final long EVERY_MS = 3 * 60000, NUDGE_MS = 5 * 60000, OLD_MS = 20 * 60000, MOVED_MS = 5 * 60000;
-    private static final long[] AGAIN = { 8000, 15000, 30000, 60000, 120000 };   // no place yet, or the car's page not open yet
+    private static final long[] AGAIN = { 8000, 15000, 30000, 60000, 120000 };   // no place yet, or no weather
+    // (1.10, the user: "it links, but it takes long, about 3 minutes") the car not answering yet: every 5 s, then every 10 s, for
+    // about 6 minutes, instead of longer and longer pauses; not in the car's network: a few times only
+    private static final int FAST = 6, TRIES = 36, NO_WIFI_TRIES = 6;
+    private static final long FAST_MS = 5000, SLOW_MS = 10000;
     static final int NOT_ASKED = 0, OFF = 1, NO_PLACE = 2, FAILED = 3, GOT = 4;
     /** What became of the weather the last time, for the app's screen. */
     static volatile int said = NOT_ASKED;
@@ -117,7 +123,18 @@ final class Link {
     private boolean open;
 
     Link(Context c) { this.c = c; }
+    /** Told when the car answers after it did not. */
+    Runnable met;
+    private boolean with;
     void listen() { open = true; soon(3000); }
+    /** The phone came into a Wi-Fi: noted when it is the car's, for the times on the app's screen. */
+    void wifi() { with = false; if (Car.maybeNear(c)) Car.prefs(c).edit().putLong("wifiAt", System.currentTimeMillis()).remove("metAt").apply(); }
+    /** "차 Wi-Fi 11:30:05 → 차 응답 11:30:20", or null: not known. */
+    static String lastTimes(Context c) {
+        long w = Car.prefs(c).getLong("wifiAt", 0), m = Car.prefs(c).getLong("metAt", 0);
+        SimpleDateFormat f = new SimpleDateFormat("HH:mm:ss", Locale.KOREA);
+        return w == 0 ? null : "차 Wi-Fi " + f.format(new Date(w)) + " → " + (m == 0 ? "차 응답 기다리는 중" : "차 응답 " + f.format(new Date(m)));
+    }
     void close() { open = false; main.removeCallbacks(go); }
     /** The phone came into a Wi-Fi: the car may have forgotten the weather meanwhile. */
     void soon(long ms) { if (!open) return; tries = 0; again(); main.removeCallbacks(go); main.postDelayed(go, ms); }
@@ -125,14 +142,21 @@ final class Link {
     void nudge() { if (SystemClock.elapsedRealtime() - triedAt >= NUDGE_MS) soon(1000); }
 
     private void go() {
-        if (!Car.paired(c) || !battery(c) && !wanted(c)) return;
+        if (!Car.paired(c)) return;
         triedAt = SystemClock.elapsedRealtime();
         Car.link(c, code -> main.post(() -> {
             if (!open) return; main.removeCallbacks(go);
             boolean good = code == Car.OK && said != NO_PLACE && said != FAILED;
-            if (good) { tries = 0; main.postDelayed(go, EVERY_MS); }
+            boolean first = code == Car.OK && !with; with = code == Car.OK;
+            if (first) {
+                if (Car.prefs(c).getLong("metAt", 0) == 0) Car.prefs(c).edit().putLong("metAt", System.currentTimeMillis()).apply();
+                if (met != null) met.run();
+                tries = 0;   // the weather's own tries from here
+            }
+            if (code != Car.OK) { if (tries < (code == Car.NO_WIFI ? NO_WIFI_TRIES : TRIES)) main.postDelayed(go, tries++ < FAST ? FAST_MS : SLOW_MS); }
+            else if (good) { tries = 0; main.postDelayed(go, EVERY_MS); }
             else if (tries < AGAIN.length) main.postDelayed(go, AGAIN[tries++]);
-            else if (code == Car.OK) main.postDelayed(go, EVERY_MS);   // with the car, only the weather is missing
+            else main.postDelayed(go, EVERY_MS);   // with the car, only the weather is missing
         }));
     }
 }

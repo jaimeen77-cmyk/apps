@@ -30,7 +30,7 @@ public final class Listener extends NotificationListenerService {
     private Plan plan;
     private Link link;
 
-    @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); link = new Link(this); plan = new Plan(this, link); }
+    @Override public void onCreate() { super.onCreate(); Note.tidy(this); calls = new Calls(this); link = new Link(this); plan = new Plan(this, link); link.met = plan::met; }
     @Override public void onListenerConnected() { Note.add(this, "notification access on"); calls.listen(); plan.listen(); link.listen(); }
     @Override public void onListenerDisconnected() { Note.add(this, "notification access off"); calls.close(); plan.close(); link.close(); }
     @Override public void onDestroy() { calls.close(); plan.close(); link.close(); super.onDestroy(); }
