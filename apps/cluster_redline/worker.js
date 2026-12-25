@@ -143,7 +143,7 @@ function start(ctx) {
     const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || alertOver(r));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     // (1.6.65) a phone's messages (phone-message.js): the box, its layer, the place it takes now (the features under it hidden)
-    const PM = require('./phone-message'), msgBox = new PM.MessageBox((o) => shareHelper.send(o)), msgCall = new PM.CallState(), msgOverlay = new PM.MessageOverlay(hudClient); const phonePlan = new (require('./phone-plan').Plan)(ctx.dataDir), phoneLink = new (require('./phone-link').Link)(); let planStamp = null, msgSaid = 'nothing', msgAvoid = null, msgOpen = false, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false, linkAt = -Infinity;
+    const PM = require('./phone-message'), msgBox = new PM.MessageBox((o) => shareHelper.send(o)), msgCall = new PM.CallState(), msgOverlay = new PM.MessageOverlay(hudClient); const phonePlan = new (require('./phone-plan').Plan)(ctx.dataDir), phoneLink = new (require('./phone-link').Link)(); let planStamp = null, msgSaid = 'nothing', msgAvoid = null, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false, linkAt = -Infinity;
     shareHelper.onEvent = (m) => { if (!config || config.hudMsg !== 'on') return; if (m.t === 'plan') { if (config.greetPlan !== 'off') phonePlan.set(m.days, Date.now(), mono()); } else if (m.t === 'link') { phoneLink.set(m, Date.now()); if (config.linkWeather !== 'on') phoneLink.clearWeather(); } else if (m.t === 'msg') { if (config[m.app === 'kakao' ? 'linkKakao' : 'linkSms'] !== 'off') msgBox.add(m, mono()); } else if (m.t === 'call') { if (config.linkTel !== 'off' || m.call !== 'ring') msgCall.set(m, mono()); } else if (m.t === 'replied') msgBox.replied(m, mono()); else if (m.press) msgBox.press(mono()); else if (m.up) msgBox.release(Number(m.ms) || 0, mono()); else if (typeof m.steps === 'number') msgBox.turn(config.hudMsgFlip === 'on' ? -m.steps : m.steps, mono()); };
     const alertOver = (r) => !!r && (!!controller.alertAvoid && D.overlaps(r, controller.alertAvoid) || !!msgAvoid && D.overlaps(r, msgAvoid));
     const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(faintable(/^Pdc$/)); let pdcView = null;
@@ -970,17 +970,17 @@ function start(ctx) {
             const navCam = carAlerts && carAlerts.camera, listCam = camAlert && camAlert.camera, shownAlerts = carAlerts || listCam ? Object.assign({}, carAlerts || {}, { camera: cameraOf(navCam, listCam), speed: speedKmh }) : null;
             const alertNow = alertOverlay.tick(config, D.previewShows(pv, config.hudCarAlerts !== 'off', (p) => p === 'CarAlert') ? Object.assign({ preview: true }, ALERT_SAMPLE) : underPdc([D.navRect(config, 'CarAlert')]) ? null : shownAlerts);
             // (1.6.65) a phone's message, unless something about the drive shows: a vehicle alert, a cut-in / pedestrian, the parking
-            // radar, a door open while moving, the greeting. The large one takes the whole HUD: the layout under it is left out
+            // radar, a door open while moving, the greeting.
             { const on = live && config.appEnabled && config.hudMsg === 'on' && hudReady, door = doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3;
               if (msgTest === null) msgTest = config.msgTestAt; else if (config.msgTestAt !== msgTest) { msgTest = config.msgTestAt; if (on && msgTest) msgBox.add(PM.SAMPLE(), at); }
-              if (!on) { msgBox.clear(); msgCall.clear(); }
+              msgBox.setText(config.hudMsgText); if (!on) { msgBox.clear(); msgCall.clear(); }
               // (1.6.83) rain or snow ahead and the phone's battery (phone-link.js), after a call, a message and a schedule change
               if (on && at - linkAt >= 1000) { linkAt = at; if (config.linkWeather !== 'on' && phoneLink.weather) phoneLink.clearWeather(); phoneLink.look(Date.now(), at, { weather: config.linkWeather === 'on', battery: config.linkBattery !== 'off', falling: weatherHud.wiperRain ? 'rain' : null }); }
               // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
-              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && pv.part === 'Msg' ? PM.preview('open') : null;
+              const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && pv.part === 'Msg' ? PM.preview('open', config.hudMsgText) : null;
               const first = !!(risk || alertNow && alertNow.shown || greetingNow || pv), ring = msgCall.view(at), call = first ? null : ring;   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), news = on && planOn ? phonePlan.tell(at, first || !!call || !!own) : null, tip = on ? phoneLink.tell(at, !hudReady || first || !!call || !!own || !!news) : null, mv = hudReady && place || call || own || news || tip, shown = msgOverlay.tick(mv, config);
-              msgAvoid = shown ? PM.coverOf(mv, config) : null; msgOpen = shown && PM.isLarge(mv);
+              msgAvoid = shown ? PM.coverOf(mv, config) : null;   // (1.6.84) the layout stays beside it
               // message.log: what the HUD shows of them, or why not yet (the helper writes it; no names, no text)
               { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit ? 'a cut-in or pedestrian warning' : pdcView ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : pv ? 'the settings preview' : '';
                 const say = !waits && !news && !tip ? 'nothing' : !hudReady ? 'waits: the HUD layer is not ready' : first ? 'waits for ' + why : (call ? call.app + ' call' : own ? own.app + (own.kind === 'open' ? ' opened, row ' + (own.top + 1) + ' of ' + own.total : own.kind === 'line' ? ' sender' : ' reply ' + own.kind + (own.result ? ' ' + own.result : '')) : news ? 'schedule change' : tip ? 'phone ' + tip.what : 'nothing') + (shown ? ' shown' : ' not shown: no layer');
@@ -988,7 +988,6 @@ function start(ctx) {
                 if (full !== msgSaid) { msgSaid = full; if (config.phoneCheck === 'on') shareHelper.send({ t: 'msgLog', s: full }); } }
               if (shown && own && at - msgHoldAt >= 500) { msgHoldAt = at; msgHeld = true; shareHelper.send({ t: 'hold', ms: 1500 }); } else if (!(shown && own) && msgHeld) { msgHeld = false; msgHoldAt = -Infinity; shareHelper.send({ t: 'hold', ms: 0 }); } }
             controller.alertAvoid = config.hudCarAlertClear !== 'off' && alertNow && alertNow.shown && !alertNow.preview ? D.navRect(config, 'CarAlert') : null;   // (1.6.4) from the next frame on
-            if (msgOpen) controller.alertAvoid = msgAvoid;   // (1.6.65)
             fp('others');
             if (at - lastStatus >= 500) {
                 lastStatus = at;

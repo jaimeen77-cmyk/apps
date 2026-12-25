@@ -6,7 +6,7 @@
 // what changed shows once at the bottom, in the caller band's place.
 const fs = require('fs'), path = require('path');
 const FILE = 'phone-plan.json', DAYS = 8, PER_DAY = 20, NEWS_AFTER_MS = 600000, NEWS_MS = 6000, NEWS_WAIT_MS = 60000;
-const NEWS = { w: 460, h: 84 }, HOUR = [55, 198, 255, 255], WHITE = [244, 247, 251, 255], GREY = [143, 163, 187, 255], BOLD = { literal: true, font: 'bold' }, THIN = { literal: true };
+const NEWS = { w: 562, h: 116 }, HOUR = [55, 198, 255, 255], WHITE = [244, 247, 251, 255], GREY = [143, 163, 187, 255], BOLD = { literal: true, font: 'bold' }, THIN = { literal: true };
 const num = (v) => typeof v === 'number' && isFinite(v);
 /** The days as they came, checked: [{f, t, l: [{h, e, s}]}]; null: not a list of days. */
 function clean(v) {
@@ -48,17 +48,16 @@ class Plan {
 const words = (s) => { const { tr } = require('./strings'); return require('./phone-message').plain(s).replace(/\n/g, ' ') || tr('(no title)'); };
 const hourOf = (h) => h || require('./strings').tr('All day');
 const moreOf = (n) => { const S = require('./strings'); return !n ? '' : S.language() === 'ko' ? '외 ' + n + '개' : '+' + n; };
-/** The rows under each other, together in the middle of x0..x0+w; y0: the first one's baseline. */
-function rows(cv, p, x0, w, y0, size, step) {
+/** The rows under each other, together in the middle of x0..x0+w (left: from x0); y0: the first one's baseline. */
+function rows(cv, p, x0, w, y0, size, step, left) {
     const { fit } = require('./music-draw'), more = moreOf(p.more), z = Math.round(size * 0.75), mw = more ? cv.textWidth(more, z, THIN) + size * 0.5 : 0, last = p.rows.length - 1;
     const hs = p.rows.map((r) => hourOf(r.h)), hw = Math.max.apply(null, hs.map((h) => cv.textWidth(h, size, BOLD))) + size * 0.55, ts = p.rows.map((r, i) => fit(cv, words(r.s), size, w - 16 - hw - (i === last ? mw : 0), BOLD));
-    const all = Math.max.apply(null, ts.map((t, i) => hw + cv.textWidth(t, size, BOLD) + (i === last ? mw : 0))), x = x0 + (w - all) / 2;
+    const all = Math.max.apply(null, ts.map((t, i) => hw + cv.textWidth(t, size, BOLD) + (i === last ? mw : 0))), x = left ? x0 : x0 + (w - all) / 2;
     ts.forEach((t, i) => { const y = y0 + i * step; cv.text(hs[i], x, y, size, HOUR, BOLD); cv.text(t, x + hw, y, size, WHITE, BOLD); if (more && i === last) cv.text(more, x + hw + cv.textWidth(t, size, BOLD) + size * 0.5, y, z, GREY, THIN); });
 }
-/** What changed, one row under its title. */
+/** What changed, one row under its title, in the caller's place (phone-message.js). */
 function draw(cv, v) {
-    const { tr } = require('./strings'), mid = { literal: true, align: 'center' };
-    if (!v.row) { cv.text(tr('Schedule changed'), NEWS.w / 2, 24, 19, GREY, mid); cv.text(tr('Nothing left today'), NEWS.w / 2, 64, 30, WHITE, Object.assign({ font: 'bold' }, mid)); return; }
-    cv.text(tr(v.first ? 'Today\'s schedule' : 'Schedule changed'), NEWS.w / 2, 24, 19, GREY, mid); rows(cv, { rows: [v.row], more: v.more }, 0, NEWS.w, 66, 32, 0);
+    const { tr } = require('./strings'), title = !v.row || !v.first ? 'Schedule changed' : 'Today\'s schedule'; cv.text(tr(title), 14, 38, 34, GREY, BOLD);
+    if (!v.row) cv.text(tr('Nothing left today'), 14, 98, 50, WHITE, BOLD); else rows(cv, { rows: [v.row], more: v.more }, 14, NEWS.w - 28, 98, 50, 0, true);
 }
 module.exports = { Plan, clean, rows, draw, NEWS, FILE, NEWS_MS, NEWS_WAIT_MS, NEWS_AFTER_MS };

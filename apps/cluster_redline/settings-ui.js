@@ -292,7 +292,7 @@ class SettingsPage{
   // (1.3.109) from a Position / size screen back to its menu; from the menu back to Basic (the preview ends)
   // (1.4.37) the sound test back to Settings per driver
   if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
-  if(this.open==='msg')this.settings.set('msgPageUntil',0);
+  if(this.open==='msg'){this.settings.set('msgPageUntil',0);if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');}
   if(this.open==='setupOut'||this.open==='setupIn'){this.settings.set('setupPageUntil',0);this.open=null;this.focus=FAV_COUNT*3+(this.setupFrom|0);this.changed();return;}
   if(this.open==='report'){this.settings.set('reportPageUntil',0);this.open='qrLogs';this.choice=0;this.changed();return;}
   if(this.open==='lyricsMore'||this.open==='lyricsNone'){this.openLyrics();return;}
@@ -1186,7 +1186,10 @@ class SettingsPage{
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg.hudMsg==='on',x=this.liveState&&this.liveState.navShare,m=x&&x.msg,r=m&&m.roller,p=this.liveState&&this.liveState.phoneLink;
   cv.text(tr('Phone link'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*186,146,176,56,()=>{if(o[0]==='off'&&on)this.settings.set('planClearAt',Date.now());set('hudMsg',o[0]);},(cfg.hudMsg||'off')===o[0],'msg-'+o[0]));
-  this.button(cv,local,tr('Test message'),476,146,250,56,()=>{if(on)set('msgTestAt',Date.now());},false,'msg-test');
+  this.button(cv,local,tr('Test message'),476,146,250,56,()=>{if(!on)return;if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');set('msgTestAt',Date.now());},false,'msg-test');
+  // (1.6.84, the user) the message text's size; pressed, a sample shows on the HUD for 8 s (a preview marker lasts 120 s: one 112 s old)
+  {const pct=cfg.hudMsgText||100,step=d=>{const v=Math.max(60,Math.min(150,pct+d));if(on)this.settings.set('layoutPreview','hud:Msg@'+(Date.now()-112000));set('hudMsgText',v);};
+   cv.text(tr('Text size'),748,182,22,'#f3f5f7',{literal:true});this.button(cv,local,'−',884,146,70,56,()=>step(-10),false,'msg-text-less');cv.text(pct+' %',1003,184,26,'#ffffff',{align:'center',literal:true});this.button(cv,local,'+',1052,146,70,56,()=>step(10),false,'msg-text-more');}
   cv.text(tr('Shown on the HUD'),100,232,20,'#f3f5f7',{literal:true});
   // the weather switched on: its badge too, if that is off (it can be switched off again under Weather)
   LINKS.forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*196,244,186,56,()=>{const to=cfg[o[0]]==='on'?'off':'on';if(o[0]==='linkWeather'&&to==='on'&&(cfg.hudWeather||'off')==='off')this.settings.set('hudWeather','always');set(o[0],to);},on&&cfg[o[0]]==='on','link-'+o[0].slice(4).toLowerCase()));
