@@ -13,7 +13,7 @@ const D=require(root+'/display-config'),{demand}=require(root+'/data-demand'),{s
 {const off=demand(settings({appEnabled:true,hudLaneLines:'on'}),'COMFORT'),on=demand(settings({appEnabled:true,hudLaneLines:'on',hudLaneSides:'on'}),'COMFORT');assert(on.rpm,'engine speed read with the side lanes');void off;}
 // the worker: the side lanes fed (camera objects beside us, the blind spot level), the blind spot read and its sound with them
 {const w=fs.readFileSync(root+'/worker.js','utf8');
- assert(w.includes("const sidesOn = lanesOn && config.hudLaneSides === 'on';")&&w.includes('blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);')&&w.includes('const bs = blindOn || sidesOn ? blindSpot.read(at) : null'));
+ assert(w.includes("const sidesOn = lanesOn && config.hudLaneSides === 'on';")&&w.includes('blindSpot.tick(at, (blindOn || sidesOn) && driveOn);')&&w.includes('const bs = blindOn || sidesOn ? blindSpot.read(at) : null'));
  assert(w.includes("return { wide: true, cut: laneOpposite.cut(), others, blind: { left: lvl('left'), right: lvl('right') } };"));}
 if(stage){const js=path.join(stage,'source/javascript'),L=require(path.join(js,'lane-lines'));
  const base={left:{y:1.7,type:'dashed',color:'white',margin:0.75},right:{y:-1.05,type:'dashed',color:'white',margin:0.6},levels:{left:'ok',right:'ok'},surface:'dark',lead:{gap:28,level:'ok',type:3}};

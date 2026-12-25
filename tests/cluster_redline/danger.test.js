@@ -42,8 +42,8 @@ const H = 3600000, M = 60000;
 { const c = settings({ hudDangerOffsetY: 20 }); assert.deepStrictEqual(DC.tpmsRect(c), DC.dangerRect(c)); assert.deepStrictEqual(DC.iceRect(c), DC.dangerRect(c)); assert(DC.STRETCH.includes('hudDanger')); }
 // the worker
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
-  assert(/restNow = live && config\.appEnabled \? restAlert\.tick\(config, engineOn, at\) : null;/.test(src));
-  assert(/batteryNow = live && config\.appEnabled \? batteryAlert\.tick\(config, auxNow && auxNow\.batteryCharge, engineOn, at\) : null;/.test(src));
+  assert(/restNow = live && config\.appEnabled \? restAlert\.tick\(config, driveOn, at\) : null;/.test(src));
+  assert(/batteryNow = live && config\.appEnabled \? batteryAlert\.tick\(config, auxNow && auxNow\.batteryCharge, driveOn, at\) : null;/.test(src));
   assert(/dangerOverlay\.tick\(accOver\(D\.dangerRect\(config\)\) \? \[\] : DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src));
   assert(/tpms: !!tpmsNow, ice: !!iceNow, rest: !!restNow, battery: !!batteryNow/.test(src), 'the sounds'); assert(/dangerOverlay\.close\(\)/.test(src)); }
 // the overlay and the screens (with a built stage)

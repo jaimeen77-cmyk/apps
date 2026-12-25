@@ -25,7 +25,7 @@ assert.strictEqual(settings({}).greetBye, 'on'); assert.strictEqual(settings({ g
   m.tick(true, 0, 1801000); assert.deepStrictEqual(values(m.summary()), [['0:30', ''], ['0.0', 'km'], ['0', 'km/h'], ['0', 'km/h']], 'standing still: 0 is right');
   m.tick(false, null, 1802000); m.tick(true, null, 1802000 + RESTART_MS); assert.strictEqual(m.summary().km, null, 'a new drive starts not known');
   assert.deepStrictEqual(values({ mins: 42, km: 28.4, avg: 40, top: 112 }), [['0:42', ''], ['28.4', 'km'], ['40', 'km/h'], ['112', 'km/h']]); }
-{ const src = fs.readFileSync(app + '/worker.js', 'utf8'); assert(/tripMeter\.tick\(engineOn, speedKmh, at\);/.test(src)); assert(/greetingNow\.bye && config\.greetBye === 'summary'/.test(src)); assert(/setOptions\(config\.greetHello !== 'off', config\.greetBye !== 'off'\)/.test(src)); }
+{ const src = fs.readFileSync(app + '/worker.js', 'utf8'); assert(/tripMeter\.tick\(driveOn, speedKmh, at\);/.test(src)); assert(/greetingNow\.bye && config\.greetBye === 'summary'/.test(src)); assert(/setOptions\(config\.greetHello !== 'off', config\.greetBye !== 'off'\)/.test(src)); }
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), G = require(js + '/greeting-overlay');
   const layers = new Map(); let n = 0, dropped = 0; const client = { image: (o) => { n++; layers.set(n, Object.assign({}, o)); return n; }, pixels: () => {}, set: (r, o) => Object.assign(layers.get(r), o), drop: () => { dropped++; } };
