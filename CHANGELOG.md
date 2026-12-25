@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.85 (the phone found sooner; its weather and battery really arrive), lead helper 0.15.12, phone app 1.10
+
+- The user: "it links, but it takes long", about 3 minutes from the engine's start. The phone app asked the car again after longer and longer pauses (8 s up to 2 minutes). Now every 5 s, then every 10 s, for about 6 minutes after it came into the car's Wi-Fi; the schedule goes as soon as the car answers. On its screen it asks every 2 s until the car answers. An address that does not answer is given up after 2 s instead of 3.
+- The app looks for the helper every 3 s in the first two minutes instead of every 10 s, and the helper tries the page's firewall rule again when the first try fails.
+- The phone app's connection tab shows when it last came into the car's Wi-Fi and when the car first answered, to tell the car's own time to start its Wi-Fi from ours.
+- Fixed: the phone's weather, rain and snow news and battery never came to the HUD in 1.6.83 and 1.6.84. `lead-helper.js` did not pass the helper's `link` line on; the tests had gone round it.
+- Not tried in a car yet.
+- Tests: `phone-link` (the line through the real connection, the pauses), `native/hud-message/test` (`LinkTest`).
+
 ## HUD Redline 1.6.84 (the HUD's layout and features arranged in one screen)
 
 - A cafe comment the user passed on: "only one feature shows while it is moved, so it is hard to place it among the others; and why not put the layout and the features together". Showing them together was there (Preview screens set, on the menu before), but off and not found.

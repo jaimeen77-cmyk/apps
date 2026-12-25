@@ -5,6 +5,7 @@ final class Car { static final int OK=0,NO_WIFI=2,UNREACHABLE=3,OFF=4; interface
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("car",0);} static boolean paired(Context c){return paired;} static boolean paired=true; static boolean near(Context c){return false;} static int link=OK; static void look(Context c,Done d){d.result(paired?link:NOT_PAIRED);}
  static boolean pair(Context c,android.net.Uri u){return true;} static final int NOT_PAIRED=1,WRONG_KEY=5;
  static void call(Context c,String app,String who,boolean v,boolean on,Done d){sent.add((on?"ring ":"end ")+app+" "+who);if(d!=null)d.result(0);}
- static void link(Context c,Done d){if(d!=null)d.result(NO_WIFI);}
+ static int state=NO_WIFI,asked; static boolean here; static boolean maybeNear(Context c){return here;}
+ static void link(Context c,Done d){asked++;if(d!=null)d.result(state);}
  static void plan(Context c,Done d){sent.add("plan");if(d!=null)d.result(plan);} static int plan=OK;
  static void send(Context c,String app,String who,String room,String text,String same,Object picture,boolean reply,Done d){replies.add(reply);sent.add("msg "+app+" "+who);sames.add(same);pictures.add(picture);if(d!=null)d.result(0);} }

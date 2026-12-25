@@ -13,7 +13,7 @@ const http = require('http'), fs = require('fs'), os = require('os'), path = req
 const { Services } = require('./services');
 const GIFS = require('./gifs'), SETUP = require('./setup');
 // 0.10.1 (the user): 18889. On the user's car another app answered on 18885 ("Invalid link"), so this page never opened.
-const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share';
+const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share', RULE_AGAIN_MS = 5000;
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
 // the only folder: an OAP app's data folder; the only files in it
 const DIR_OK = /^\/var\/opt\/public\/oap\/oap_\d+\/data$/;
@@ -102,7 +102,11 @@ class Share {
             const s = http.createServer((q, r) => this.serve(q, r));
             s.on('error', (e) => { this.error = String(e.code || e.message); this.log('share: ' + this.error); });
             s.listen(PORT, '0.0.0.0'); this.server = s; this.error = null;
-            ruleOn().then(() => { this.rule = 'on'; }, (e) => { this.rule = 'error: ' + e.message.slice(0, 80); this.log('share firewall: ' + e.message); });
+            // (0.15.12) tried again: at the engine's start the firewall's own list may not be there yet
+            const allow = (left) => ruleOn().then(() => { if (this.server === s) this.rule = 'on'; else ruleOff().catch(() => {}); }, (e) => {
+                if (this.server !== s) return; this.rule = 'error: ' + e.message.slice(0, 80); this.log('share firewall: ' + e.message);
+                if (left > 0) { const t = setTimeout(() => { if (this.server === s) allow(left - 1); }, RULE_AGAIN_MS); if (t.unref) t.unref(); } });
+            allow(24);
         } else if (!on && this.server) {
             try { this.server.close(); } catch (e) {} this.server = null;
             if (this.services) this.services.cache = null;   // (0.9.0) the list made for the phone is not kept
