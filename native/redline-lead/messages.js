@@ -118,14 +118,15 @@ class Messages {
         this.timer = null; this.until = 0; this.gate = null; this.gateAt = -Infinity;
     }
     note(from, what) { if (this.on && this.dir && this.rec) write(this.dir, [clock(Date.now()) + ' ' + from + ' ' + ascii(what, 200)]); }
-    /** The app's command, each second: on, its (checked) data folder, pair: its pairing screen is open, rec: message.log wanted. */
-    sync(on, dir, pair, rec) {
+    /** The app's command, each second: on, its (checked) data folder, pair: its pairing screen is open, rec: message.log wanted;
+     *  opening: another number each time that screen is opened, so closed and opened between two commands is seen too. */
+    sync(on, dir, pair, rec, opening) {
         if (!on || !dir) { this.note('car', 'phone messages off, or the app gone'); this.on = false; this.pair = false; this.digits.close(); this.key = null; this.dir = null; this.hold(0); this.answer(null); this.drop(); return; }
         if (!this.key || this.dir !== dir) { this.dir = dir; this.key = keyOf(dir, true); this.rec = null; }
         if (this.rec !== !!rec) { this.rec = !!rec; if (!rec) drop(dir); else if (this.on) this.note('car', 'recording on'); }
         const first = !this.on; this.on = true; if (first) this.note('car', 'phone messages on' + (this.key ? '' : ', no key could be kept'));
         if (!!pair !== this.pair) this.note('car', pair ? 'pairing screen open' : 'pairing screen closed'); 
-        if (!!pair !== this.pair) { if (pair) this.digits.open(); else this.digits.close(); } this.pair = !!pair;
+        if (!!pair !== this.pair || pair && opening !== this.opening) { if (pair) this.digits.open(); else this.digits.close(); } this.opening = opening; this.pair = !!pair;
     }
     status() { return this.on ? { on: true, count: this.count, bad: this.bad, at: this.at, key: this.pair && this.key ? web64(this.key) : undefined, digits: this.pair && this.key ? this.digits.status() : undefined, error: this.key ? undefined : 'key', roller: this.roller, gate: this.gate } : { on: false }; }
     /** A decrypted message handed on once. */

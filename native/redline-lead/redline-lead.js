@@ -613,7 +613,7 @@ const messages = share.messages = new (require('./messages').Messages)((m) => { 
 let msgChild = null, msgAskedAt = 0;
 function syncMsg(on, c) {
     messages.weather = on && !!(c && c.linkWeather === true);   // 0.15.11
-    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true), !!(c && c.msgRec === true));
+    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true), !!(c && c.msgRec === true), c && c.msgPairAt);
     if (messages.on) { msgAskedAt = Date.now(); if (msgChild || messages.roller.child === 'none') return;
         let list = []; try { list = messages.specs(process.env.REDLINE_OAP_ROOT); } catch (e) {}
         if (!list.length) { messages.roller.child = 'none'; messages.note('car', 'roller: not in this car\'s descriptions'); return; }
