@@ -90,15 +90,12 @@ const ribbon=mode=>{const st=Object.assign(stateOf(settings({hudDesign:'rl-ribbo
 assert.strictEqual(ribbon('SPORT'),'orange');assert.strictEqual(ribbon('COMFORT'),'blue');assert.strictEqual(ribbon('ECO_PRO'),'green');
 // 6. (1.6.84, the user) no M mark on any layout, a setup that had one included
 ['hud','cluster'].forEach(d=>RL.stylesFor(d).forEach(st=>{const c=settings({[d+'Design']:'rl-'+st,[d+'RlMarkHidden']:false});assert(!RL.elements(c,d).some(e=>/mark/i.test(e.id+e.key))&&!D.partsFor(d,c).some(p=>/Mark/.test(p.key)),d+' '+st+': no M mark');}));
-// 6b. (1.6.84, the user) the layouts without a gear: the drive mode as the colour of four corners, no word; repainted when it changes
-{const V=D.HUD_VIEW,HUDP=require(root+'/hud-draw'),{placement}=require(root+'/layout');for(const d of ['hud','cluster'])for(const st of RL.stylesFor(d)){const cfg=settings({[d+'Design']:'rl-'+st}),face=d==='hud'?placement(cfg,'hud',HUDP):{x:0,y:0,w:1088,h:480},at=RL.rect(cfg,face,d),
- tiles=mode=>RL.scene(Object.assign(stateOf(cfg),{mode}),at,d,face,RL.keys(Object.assign(stateOf(cfg),{mode}),d)).filter(n=>/^corner/.test(n.id)),has=['calm','music','aux','compass'].includes(st);
- assert.strictEqual(tiles('SPORT').length,has?4:0,d+' '+st);if(!has)continue;assert(!RL.elements(cfg,d).some(e=>e.id==='mode'||e.id==='gear'),st+': no word, no gear');assert.strictEqual(tiles('').length,0,'mode not known: none');
- assert.strictEqual(new Set(['COMFORT','SPORT','ECO_PRO'].map(m=>tiles(m)[0].key)).size,3);const k=m=>RL.key(Object.assign(stateOf(cfg),{mode:m}),d);assert.notStrictEqual(k('COMFORT'),k('ECO_PRO'),'a new mode is drawn');
- const T=tiles('SPORT'),A=d==='hud'?V:face;T.forEach(t=>{assert(t.r.x>=A.x&&t.r.y>=A.y&&t.r.x+t.r.w<=A.x+A.w&&t.r.y+t.r.h<=A.y+A.h,'inside what shows');const im=t.painter.draw();assert(im.d.some((v,i)=>i%4===3&&v));});
- // (the user) round the layout, not its readouts: one moved away leaves the corners as they are
- if(st!=='music'){const at2=o=>{const c=settings(Object.assign({[d+'Design']:'rl-'+st,[d+'AuxConfig']:AUX},o)),s=Object.assign(stateOf(c),{mode:'SPORT'});return RL.scene(s,RL.rect(c,face,d),d,face,RL.keys(s,d)).filter(n=>/^corner/.test(n.id)).map(n=>n.r);},p0=at2(),p1=at2({[d+'RlReadBOffsetX']:st==='aux'?0:60,[d+'RlReadBOffsetY']:st==='aux'?0:40});assert.deepStrictEqual(p1,p0,d+' '+st);
-  if(st==='aux'){const w=r=>r[1].x+r[1].w-r[0].x;assert(w(at2({[d+'RlReadAOffsetY']:60,[d+'RlReadCOffsetY']:60}))<=w(p0),'one moved away is left out');}}}}
+// 6b. (1.6.84, the user) the layouts without a gear: the drive mode as a colour in them, no word; repainted when it changes
+for(const d of ['hud','cluster'])for(const st of ['calm','music','aux','compass'].filter(x=>RL.stylesFor(d).includes(x))){const cfg=settings({[d+'Design']:'rl-'+st,[d+'AuxConfig']:AUX}),S=mode=>{const s=Object.assign(stateOf(cfg),{mode});s.aux=Object.assign({},s.aux,{music:require(root+'/music-draw').sample()});return s;};
+ assert(!RL.elements(cfg,d).some(e=>e.id==='mode'||e.id==='gear'),st+': no word, no gear');const id={calm:'clock',music:'gauge',aux:'readA',compass:'heading'}[st],e=RL.placed(S('SPORT'),{x:0,y:0,w:800,h:352},d).find(x=>x.id===id);
+ const count=(m,t)=>{const im=RL.partPainter(S(m),id,e.b,e.r,d).draw(S(m));let n=0;for(let i=0;i<im.d.length;i+=4)if(im.d[i+3]>200&&t.every((v,k)=>Math.abs(im.d[i+k]-v)<12))n++;return n;},C={COMFORT:[61,139,255],SPORT:[255,74,42],ECO_PRO:[47,216,106]};
+ Object.keys(C).forEach(m=>{assert(count(m,C[m])>40,d+' '+st+' '+m);Object.keys(C).filter(o=>o!==m&&!(st==='music'&&m==='COMFORT')).forEach(o=>assert(count(o,C[m])<count(m,C[m])/2,d+' '+st+': '+m+' only in its mode'));});
+ assert.notStrictEqual(RL.keys(S('COMFORT'),d)(id),RL.keys(S('ECO_PRO'),d)(id));assert.notStrictEqual(RL.key(S('COMFORT'),d),RL.key(S('ECO_PRO'),d),'a new mode is drawn');}
 // 7. Each layout keeps its own positions; every layout stays inside the visible area (HUD 600x180 window,
 // cluster area) at any size or offset, elements too; Whole layout has one Size control; the design page's
 // two own-design pictures stay themselves while a Redline layout is chosen.

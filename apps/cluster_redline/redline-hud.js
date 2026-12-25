@@ -146,7 +146,7 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
  shift:{y:17,scale:86,read:140},logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
   gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
- luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:96},car:{y:18,scale:86},eco:{y:18,scale:104},fuel:{y:18,scale:86},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
+ luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:92},car:{y:18,scale:86},eco:{y:18,scale:104},fuel:{y:18,scale:86},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
 const CLUSTER_BASE={guide:{scale:125},tyres:{scale:150,size:{RlCar:110}}};
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}
@@ -267,30 +267,11 @@ function nodes(state,e,d,key){
  // the Classic dial's hands (a clock) go over the gear and oil windows, as on a watch
  return [{id:'gauge.face',key:still,painter:partPainter(state,'gauge',e.b,e.r,d,'face')},{id:'gauge',key,painter:partPainter(state,'gauge',e.b,e.r,d,'live'),after:null}];
 }
-// (1.6.84, the user, from a mock-up) the layouts without a gear show the drive mode as the colour of four corners round
-// what they draw, not as a word: Comfort blue, Sport red, Eco green; none while the mode is not known.
-const CORNERS=['calm','music','aux','compass'];
-function modeColour(drive){const m=String(drive||'');return !m?null:/SPORT|BOOST/.test(m)?'#ff4a2a':/ECO/.test(m)?'#2fd86a':'#3d8bff';}
-/** What the corners go round (the user): the layout itself, not its readouts, which may be moved anywhere; on Readouts only
- *  the readouts still in their places. */
-function framed(state,layout,d,face){const list=placed(state,layout,d,face),p=d||'hud',c=state.config;return list.filter(style(c,d)==='aux'?e=>!(c[p+e.key+'OffsetX']||c[p+e.key+'OffsetY']):e=>!/^read/.test(e.id)).map(e=>e.r);}
-/** The corners' boxes: [{x, y, w, h, i, j}] (i, j: which way the corner opens), round the places given and inside face (on the HUD: what the windscreen shows). */
-function cornerBoxes(rects,face,s,gap){
- if(!rects.length)return [];const L=Math.round(28*s),mx=Math.round(12*s),my=Math.round((gap||8)*s);
- let x0=Math.min(...rects.map(r=>r.x))-mx,y0=Math.min(...rects.map(r=>r.y))-my,x1=Math.max(...rects.map(r=>r.x+r.w))+mx,y1=Math.max(...rects.map(r=>r.y+r.h))+my;
- if(face){x0=Math.max(face.x,x0);y0=Math.max(face.y,y0);x1=Math.min(face.x+face.w,x1);y1=Math.min(face.y+face.h,y1);}
- return [[x0,y0,1,1],[x1-L,y0,-1,1],[x0,y1-L,1,-1],[x1-L,y1-L,-1,-1]].map(([x,y,i,j])=>({x,y,w:L,h:L,i,j}));
-}
-function cornerInto(cv,c,x,y,s,col){const t=Math.max(1,Math.round(4*s));cv.fillRect(x,c.j>0?y:y+c.h-t,c.w,t,col);cv.fillRect(c.i>0?x:x+c.w-t,y,t,c.h,col);}
-const cornerScale=d=>d==='cluster'?1.5:1;
 // Every tile of the layout in drawing order: [{id,key,painter,r}] (a tile with after: drawn after those elements).
 function scene(state,layout,d,face,key){
  const out=[],late=[];placed(state,layout,d,face).forEach(e=>nodes(state,e,d,key).forEach(n=>(n.after?late:out).push(Object.assign({r:e.r},n))));
  if(style(state.config,d)==='guide'&&face){const G=require('./guide-face');if(guideOf(state).page==='go')G.edges(face.w,face.h).forEach((e,i)=>{const into=cv=>{cv.fillRect(0,0,e.w,e.h,G.COL.green);return cv;};
   out.push({id:'edge'+i,key:'edge',r:{x:face.x+e.x,y:face.y+e.y,w:e.w,h:e.h},painter:{W:e.w,H:e.h,into,draw:()=>{const {Canvas}=kit(),cv=new Canvas(e.w,e.h);cv.clear([0,0,0,0]);return into(cv);}}});});}
- const col=CORNERS.includes(style(state.config,d))&&modeColour(state.mode);
- if(col){const s=cornerScale(d);cornerBoxes(framed(state,layout,d,face),d==='cluster'?face:require('./display-config').HUD_VIEW,s,style(state.config,d)==='calm'?5:8).forEach((c,i)=>{const into=cv=>{cornerInto(cv,c,0,0,s,col);return cv;};
-  out.push({id:'corner'+i,key:col,r:{x:c.x,y:c.y,w:c.w,h:c.h},painter:{W:c.w,H:c.h,into,draw:()=>{const {Canvas}=kit(),cv=new Canvas(c.w,c.h);cv.clear([0,0,0,0]);return into(cv);}}});});}
  late.forEach(n=>{let at=-1;out.forEach((o,i)=>{if(n.after.includes(o.id)||o.id===n.id+'.face')at=Math.max(at,i);});out.splice(at+1,0,n);});   // (hidden: right over its own face)
  return out;
 }
@@ -323,7 +304,9 @@ function placed(state,layout,d,face0){
 // (1.6.44) Route & standstill: the revs count only while driving, in the steps its bottom line draws
 const guideRevs=f=>{const G=require('./guide-face');return G.moving(f.guide)?G.revs(f):null;};
 const musicKey=f=>f.opts.style==='music'?f.music:null;
-function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),CORNERS.includes(f.opts.style)?modeColour(f.drive):null]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
+// (1.6.84, the user) the layouts without a gear or a mode word: the drive mode is a colour in them (rl-hud-x.js modeCol)
+const MODE_COLOUR=['calm','music','aux','compass'];
+function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),MODE_COLOUR.includes(f.opts.style)?f.drive:null]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
 // Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the
 // shift point, and on the others flashes at the limiter). One frame is read for all of them.

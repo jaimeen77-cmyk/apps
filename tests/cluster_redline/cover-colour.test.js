@@ -33,7 +33,7 @@ assert(same(hud('full','off',blue),hud('full','words',blue)));assert(same(hud('b
  const p=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;}},null,'x'),all=()=>{const cv=new Canvas(1600,520);p.draw(cv,null,{lyrics:{net:'ok'}});return p.layoutActions;},shot=()=>{const r=new Recorder(1600,520);p.draw(r,null,{lyrics:{net:'ok'}});const b=new Canvas(1600,520);play(r.words(),b);return b;};
  p.selectTab(1);p.open='lyrics';p.choice=0;const seen=[],shots=[];for(let i=0;i<4;i++){seen.push(settings(values).musicTint);shots.push(shot());all().find(x=>x.id==='look-tint').act();}
  assert.deepStrictEqual(seen,['words','off','line','words']);const area=c=>{const o=[];for(let y=304;y<420;y++)o.push(Buffer.from(c.d.slice((y*1600+94)*4,(y*1600+378)*4)));return Buffer.concat(o);};
- assert(!area(shots[0]).equals(area(shots[1]))&&!area(shots[1]).equals(area(shots[2]))&&!area(shots[2]).equals(area(shots[0])),'the pictures follow');assert(area(shots[0]).equals(area(shots[3])));
+ assert(!area(shots[0]).equals(area(shots[1]))&&!area(shots[2]).equals(area(shots[0])),'the pictures follow (1.6.84: the time line has the drive mode\'s colour)');assert(area(shots[0]).equals(area(shots[3])));
  for(const look of ['title','cover','only']){values.musicLook=look;const row=all().filter(x=>x.y===448).concat([{x:1210,w:326}]).sort((a,b)=>a.x-b.x);row.forEach((b,i)=>{if(i)assert(row[i-1].x+row[i-1].w<=b.x,look+': buttons over each other');});}
  values.musicLook='full';assert(!all().some(x=>x.id==='look-tint'),'nothing to colour');values.musicLook='cover';p.display=()=>'cluster';assert(!all().some(x=>x.id==='look-tint'),'the cluster has none');}
 console.log('PASS: the cover\'s colour: found, drawn, off, the cluster as before, the button');
