@@ -288,7 +288,7 @@ class SettingsPage{
   if(!this.open&&this.sub){const k=this.sub,up=SUB_PARENT[k]||null;this.sub=up;this.focus=Math.max(0,(up?SUBMENUS[up]:this.groupKeys(this.tab)).indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
   // a BC page's last step, Position / size: leaving it keeps the page's setup, positions and sizes too (1.3.41)
-  if(this.bcEdit&&this.open==='layout'&&!this.layoutKind){this.bcCancel();return;}   // (1.6.22, the user: Back cancels; Done keeps it)
+  if(this.bcEdit&&this.open==='layout'&&(!this.layoutKind||this.arranging())){this.layoutKind=null;this.bcCancel();return;}   // (1.6.22, the user: Back cancels; Done keeps it)
   // (1.3.109) from a Position / size screen back to its menu; from the menu back to Basic (the preview ends)
   // (1.4.37) the sound test back to Settings per driver
   if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
@@ -466,10 +466,10 @@ class SettingsPage{
  this.layoutPart=0;this.layoutParam=0;this.layoutSelected=new Set();this.setPreview(true);this.changed();return true;}
  // A BC page's setup done: what the cluster shows now is kept for that page, its positions and sizes too (1.3.41):
  // every cluster position / size / shown setting, applied again when BC comes to that page
- bcLayoutKeys(d){d=d==='hud'?'hud':'cluster';const keys=this.settings.schema.map(s=>s.key).concat(Object.keys(DEFAULTS));return keys.filter((k,i)=>keys.indexOf(k)===i&&k.indexOf(d)===0&&D.designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}   // (1.5.14) never the HUD features' places: theirs whatever the page or mode
+ bcLayoutKeys(d){d=d==='hud'?'hud':'cluster';const keys=this.settings.schema.map(s=>s.key).concat(Object.keys(DEFAULTS));return keys.filter((k,i)=>keys.indexOf(k)===i&&k.indexOf(d)===0&&D.layoutKey(k));}   // (1.5.14) never the HUD features' places: theirs whatever the page or mode
  // (1.6.22) Done: the page's (or the drive mode's) setup kept; Back: cancelled, the settings as they were before it
  bcSnap(d){const snap={};this.modeEditKeys(d).forEach(k=>{snap[k]=this.settings.get(k);});return snap;}
- bcDone(){this.setPreview(false);this.placeDisplay=null;this.placeMode='off';return this.bcSave();}
+ bcDone(){this.setPreview(false);this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;return this.bcSave();}
  bcCancel(){const e=this.bcEdit;if(!e)return false;this.setPreview(false);this.placeDisplay=null;this.placeMode='off';if(e.kind==='mode')return this.modeEditEnd(false);
   if(e.snap)Object.keys(e.snap).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:defaultOf(this.settings.schema,k);if(v!==undefined&&this.settings.get(k)!==v)this.settings.set(k,v);});
   this.bcEdit=null;this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
@@ -2175,14 +2175,18 @@ class SettingsPage{
  arrangeChips(cfg){const face=D.partsFor('hud',cfg).map((p,i)=>({p,i,kind:null,id:'partL'+i})),
   all=FEATURE_PARTS.map((p,i)=>({p,i,kind:'features',id:'part'+i})),ar=c=>c.p.kind==='arnav';
   // (the user) AR navigation is a HUD layout, not a feature: its parts in the layout's row, only with that layout
-  if(this.bcEdit)return {face,feat:[]};
-  return {face:cfg.hudDesign==='rl-arnav'?face.concat(all.filter(ar)):face,feat:all.filter(c=>!ar(c))};}
- // (the user) a layout itself is not switched on and off here; one hidden before 1.6.84 can still be brought back
- arrangeFixed(cfg,p,kind){return (kind?p.key==='ArNav':p.key==='RpmGauge'&&RL.active(cfg,'hud'))&&!cfg.hudRpmGaugeHidden;}
+  const own=face.filter(c=>!this.markOff(cfg,c.p));return {face:cfg.hudDesign==='rl-arnav'?own.concat(all.filter(ar)):own,feat:this.bcEdit?[]:all.filter(c=>!ar(c))};}
+ // (the user) the layout and its parts are not switched on and off here; one hidden before 1.6.84 can still be brought back
+ arrangeFixed(cfg,p,kind){return kind?p.kind==='arnav'&&this.arrangeOn(cfg,p,kind):/Mark/.test(p.key)||this.arrangeOn(cfg,p,kind);}
+ // the M mark (the user): a button of its own at the bottom, in its row only while it is on
+ markParts(cfg){const d=this.display();return D.partsFor(d,cfg).filter(p=>/Mark/.test(p.key)).map(p=>d+p.key+'Hidden');}
+ markOff(cfg,p){return /Mark/.test(p.key)&&!p.kind&&!!cfg[this.display()+p.key+'Hidden'];}
+ markSwitch(){const cfg=this.config(),keys=this.markParts(cfg),on=keys.every(k=>cfg[k]),values=this.previewRefresh();keys.forEach(k=>{values[k]=!on;});this.setValues(values);
+  if(!on&&!this.layoutKind){this.layoutSelected=new Set([...this.layoutSelected].filter(k=>!/Mark/.test(k)));this.setPreview(true);}this.changed();}
  arrangePick(chip,at){if((this.layoutKind||null)!==chip.kind){this.layoutKind=chip.kind;this.layoutSelected=new Set();this.layoutPart=0;}
   this.arrangeReset=null;this.layoutNote=null;this.selectLayoutPart(chip.i);this.choice=at;}
  // whether a part is on: a feature by its own setting, a layout part by its Hidden
- arrangeOn(cfg,p,kind){return kind?partOn(cfg,p):!cfg['hud'+p.key+'Hidden'];}
+ arrangeOn(cfg,p,kind){return kind?partOn(cfg,p):!cfg[this.display()+p.key+'Hidden'];}
  // moved and sized only while it is on (the user)
  arrangeMove(param,delta){const cfg=this.config(),g=this.selectedLayoutParts();
   if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
@@ -2190,7 +2194,7 @@ class SettingsPage{
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
  arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
   let was={};try{was=JSON.parse(this.settings.get('arrangeWas')||'{}')||{};}catch(e){was={};}
-  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){values['hud'+p.key+'Hidden']=!on;return;}const r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);});
+  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){values[this.display()+p.key+'Hidden']=!on;return;}const r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);});
   if(kind)values.arrangeWas=JSON.stringify(was);
   this.setValues(values);const names=parts.map(p=>tr(p.kind==='nav'&&p.key==='Text'?'Navigation text':p.label)).join(' · ');
   this.layoutNote={at:Date.now(),text:names+': '+tr(on?'On':'Off'),good:true};if(!on){this.layoutSelected=new Set();this.setPreview(true);}this.changed();}
@@ -2218,8 +2222,8 @@ class SettingsPage{
    if(own)cv.text(tr('HUD features are common settings: they are moved in Basic, HUD position / size.'),180,246,20,'#8d97a4',{literal:true});
    else cv.text(tr('Features'),84,164,20,'#8d97a4',{literal:true});feat.forEach((c,i)=>chip(c,180+(i%per)*cf,136+Math.floor(i/per)*44,cf));}
   const guide=this.guideLayout(),columns=parts.length>=10||guide?6:5,cell=columns===6?243:292;
-  if(!arr)parts.forEach((p,i)=>this.button(cv,local,tr(p.label),84+(i%columns)*cell,96+Math.floor(i/columns)*62,cell-14,56,()=>this.selectLayoutPart(i),this.layoutSelected.has(p.key),'part'+i));
-  const allButton=!arr&&!nav&&!RL.active(cfg,display),allCell=parts.length;
+  if(!arr)parts.map((p,i)=>({p,i})).filter(({p})=>nav||!this.markOff(cfg,p)).forEach(({p,i},n)=>this.button(cv,local,tr(p.label),84+(n%columns)*cell,96+Math.floor(n/columns)*62,cell-14,56,()=>{this.selectLayoutPart(i);this.choice=n;},this.layoutSelected.has(p.key),'part'+i));
+  const allButton=!arr&&!nav&&!RL.active(cfg,display),allCell=parts.filter(p=>!this.markOff(cfg,p)).length;
   if(allButton){const sel=parts.every(p=>this.layoutSelected.has(p.key));this.button(cv,local,tr('All'),84+(allCell%columns)*cell,96+Math.floor(allCell/columns)*62,cell-14,56,()=>this.selectAllParts(),sel,'part-all');}
   if(guide)[['guide','Show: route'],['log','Show: shifts'],['stop','Show: standing'],['go','Show: moving off']].forEach(([page,label],i)=>this.button(cv,local,tr(label),84+i*cell,158,cell-14,56,()=>this.setGuidePage(page),(this.guidePage||'guide')===page,'guide-'+page));
   const presetCell=!guide&&parts.length+(allButton?1:0)<=columns-1?columns-1:2*columns-1;
@@ -2259,13 +2263,15 @@ class SettingsPage{
   if(!nav&&RL.style(cfg,display)==='car'){const MP=require('./my-picture');MP.scan(Date.now());const why={missing:'missing',too_large:'too large',too_big:'too big'};
    const SC={stop:'Standing still',drive:'Driving',reverse:'Reverse',left:'Turning left',right:'Turning right'},line=MP.status().map(s=>tr(SC[s.name])+' '+(s.ok?s.w+'×'+s.h+' '+s.frames+' '+tr('frames'):s.uses==='drive'?tr('Uses the driving GIF'):tr(why[s.error]||'unreadable'))).join(' · ');
    cv.text(tr('My GIFs')+': '+line,arr?84:790,arr?449:500,arr?14:17,'#ffad45',{literal:true});}
-  const free=arr?group.filter(p=>!this.arrangeFixed(cfg,p,this.layoutKind)):group,fixed=arr&&group.length>0&&!free.length;
-  const hidden=free.length&&free.every(p=>arr?!this.arrangeOn(cfg,p,this.layoutKind):cfg[this.layoutPrefix(p)+'Hidden']);
+  const lay=!nav,ruled=arr||lay,free=ruled?group.filter(p=>!this.arrangeFixed(cfg,p,this.layoutKind)):group,fixed=ruled&&!free.length&&(lay||group.length>0);
+  const hidden=free.length&&free.every(p=>ruled?!this.arrangeOn(cfg,p,this.layoutKind):cfg[this.layoutPrefix(p)+'Hidden']);
   const marks=!nav&&group.some(p=>/^Mark/.test(p.key));
   // (1.6.4) vehicle alerts first, set where the alerts are shown or hidden: only the vehicle alert selected
   const alertOnly=nav&&group.length===1&&group[0].key==='CarAlert',clearOn=cfg.hudCarAlertClear!=='off';
   // (1.6.65) a phone's messages are switched off on their own screen, not hidden here
-  if(arr?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg'))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(marks||alertOnly?176:360):marks||alertOnly?260:540,56,()=>arr?this.arrangeSwitch():this.toggleHidden(false),!!group.length&&!hidden,'toggle-Hidden');
+  const mk=this.markParts(cfg),asLayout=lay||group.some(p=>p.kind==='arnav');
+  if(fixed&&asLayout&&mk.length){const on=!mk.every(k=>cfg[k]);this.button(cv,local,tr('M mark')+' · '+tr(on?'On':'Off'),arr?840:650,arr?456:448,arr?(marks?176:360):marks?260:540,56,()=>this.markSwitch(),on,'mark-switch');}
+  if(ruled?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg'))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(marks||alertOnly?176:360):marks||alertOnly?260:540,56,()=>ruled?this.arrangeSwitch():this.toggleHidden(false),!!group.length&&!hidden,'toggle-Hidden');
   if(alertOnly)this.button(cv,local,tr('Alerts first')+' · '+tr(clearOn?'On':'Off'),arr?1024:930,arr?456:448,arr?176:260,56,()=>{const values=this.previewRefresh();values.hudCarAlertClear=clearOn?'off':'on';this.setValues(values);this.layoutNote={at:Date.now(),text:clearOn?'Everything under the alert is shown.':'What is under the alert is hidden while it shows.'};this.changed();},clearOn,'alert-clear');  if(marks){const list=group.filter(p=>/^Mark/.test(p.key)),lines=list.every(p=>cfg[this.layoutPrefix(p)+'LineHidden']);this.button(cv,local,lines?'Show line':'Hide line',arr?1024:930,arr?456:448,arr?176:260,56,()=>this.toggleHidden(true),lines,'toggle-LineHidden');}
   // (1.6.16, the user) opened from the Position / size menu: Back smaller, and Done beside it straight back to the menu list
   // (1.6.22, the user) a BC page's or a drive mode's last step too: Done keeps its setup, Back cancels it

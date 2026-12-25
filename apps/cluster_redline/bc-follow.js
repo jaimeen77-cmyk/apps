@@ -55,9 +55,9 @@ function setNow(on){const next=typeof on==='object'&&on?{cluster:!!on.cluster,hu
 const COMMON=/^(hud|cluster)(Design|AuxConfig|AlertStyle|RlLayouts|(RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|Rl[A-Za-z]+)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden))$/;
 // every position / size / shown setting of a display, as the settings screen keeps for a page (settings-ui bcLayoutKeys)
 function layoutKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
- return Array.from(keys).filter(k=>k.indexOf(d)===0&&D.designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k));}   // (1.5.14) not the HUD features'
+ return Array.from(keys).filter(k=>k.indexOf(d)===0&&D.layoutKey(k));}   // (1.5.14) not the HUD features'
 function commonKeys(d,settings){const D=require('./display-config'),keys=new Set(Object.keys(D.defaults));(settings.schema||[]).forEach(x=>keys.add(x.key));
- return Array.from(keys).filter(k=>k.indexOf(d)===0&&(k==='clusterMusicLook'||COMMON.test(k)&&COMMON.exec(k)[1]===d)).concat(d==='hud'?['musicLook']:[]);}
+ return Array.from(keys).filter(k=>k.indexOf(d)===0&&(k==='clusterMusicLook'||COMMON.test(k)&&COMMON.exec(k)[1]===d||d==='hud'&&D.AR_KEY.test(k))).concat(d==='hud'?['musicLook']:[]);}
 // a display in BC mode in some drive mode (1.3.84: the drive-mode setup, else the older rows)
 const bcOf=(get,d)=>{const D=require('./display-config'),c={};['sport','all'].forEach(m=>{c[m+NAME[d]+'Output']=get(m+NAME[d]+'Output');});c[d+'ModeSetup']=get(d+'ModeSetup');
  const all=D.modeSetup(c,d);return D.MODE_GROUPS.some(g=>all[g].out==='bc');};
@@ -127,7 +127,9 @@ class BcFollow {
    // (1.6.47) the Music layout's look: the page's own, else the common screen's
    if(setup.design==='rl-music'){const D=require('./display-config'),look=D.lookOf(setup).look||(this.saved()[d]||{})[D.LOOK_KEY[d]];if(look)v[D.LOOK_KEY[d]]=look;}
    // a page set up with its own positions and sizes (1.3.41): those too, after the design's own layout
-   if(setup.layout&&typeof setup.layout==='object')Object.keys(setup.layout).forEach(k=>{if(k.indexOf(d)===0&&require('./display-config').designKey(k)&&/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k))v[k]=setup.layout[k];});   // (1.3.103) never the HUD lamps' or the navigation's places
+   if(setup.layout&&typeof setup.layout==='object')Object.keys(setup.layout).forEach(k=>{if(k.indexOf(d)===0&&require('./display-config').layoutKey(k))v[k]=setup.layout[k];});   // (1.3.103) never the HUD lamps' or the navigation's places
+   // (1.6.84) a page set up before the AR layout's places were a page's own: the common screen's
+   if(setup.design==='rl-arnav'){const D=require('./display-config'),was=this.saved()[d]||{};Object.keys(was).forEach(k=>{if(D.AR_KEY.test(k)&&v[k]===undefined)v[k]=was[k];});}
    if(Object.keys(v).length)try{this.apply(v,d);}catch(e){this.log.warn('bc follow: '+e);}
   });
  }
@@ -144,7 +146,7 @@ class BcFollow {
  // what the display shows now (changed by hand in BC mode, or the page as it was) is kept for the page in step
  keepPage(d){const page=this.current();if(!page)return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
   if(!setup||setup.kind!=='redline')return;
-  const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if(/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
+  const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if((/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)||require('./display-config').AR_KEY.test(k))&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
   const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').LOOK_KEY[d])}));
   const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
   if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;

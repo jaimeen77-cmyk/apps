@@ -71,7 +71,7 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
  // the default design too
  const own=settings(Object.assign({},base,{hudDesign:'own'})),pc=O.previewConfig(own,'hud',on('Weather'));assert(pc.hudRpmGaugeHidden&&pc.hudGearHidden);assert(!O.previewConfig(own,'hud',on('Gear')).hudRpmGaugeHidden);}
 // every feature: off and on again by the one button, only its own settings changed
-{const B=require(path.join(js,'arrange-boxes'));B.FEATURE_PARTS.filter(p=>p.key!=='ArNav').forEach(p=>{const o=make({hudDesign:p.kind==='arnav'?'rl-arnav':'rl-standard'}),{v,page,tap,id}=o,on=()=>B.partOn(page.config(),p),press=()=>{if(!page.layoutSelected.has(p.key))tap(id(p.key));tap('toggle-Hidden');};
+{const B=require(path.join(js,'arrange-boxes'));B.FEATURE_PARTS.filter(p=>p.kind!=='arnav').forEach(p=>{const o=make({hudDesign:p.kind==='arnav'?'rl-arnav':'rl-standard'}),{v,page,tap,id}=o,on=()=>B.partOn(page.config(),p),press=()=>{if(!page.layoutSelected.has(p.key))tap(id(p.key));tap('toggle-Hidden');};
  if(!on()){press();assert(on(),p.key+' switched on');}
  const was=JSON.stringify(page.config());press();assert(!on(),p.key+' off');assert.strictEqual(page.layoutSelected.size,0);press();assert(on(),p.key+' on again');
  const a=JSON.parse(was),b=JSON.parse(JSON.stringify(page.config()));['layoutPreview','arrangeWas'].forEach(k=>{delete a[k];delete b[k];});assert.deepStrictEqual(b,a,p.key+': as it was');});
@@ -80,10 +80,21 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
  {const o=make({hudIce:'on'});o.tap(o.id('Danger'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudIce,'off');o.tap(o.id('Danger'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudIce,'on');assert.notStrictEqual(o.v.hudRest,'on');}
  // (the user) AR navigation is a layout: in the layout's row, only with that layout; a layout itself has no on / off
  {const o=make({hudDesign:'rl-arnav'}),c=o.page.arrangeChips(o.page.config());assert(c.face.some(x=>x.p.key==='ArNav')&&c.face.some(x=>x.p.key==='ArPlace')&&!c.feat.some(x=>x.p.kind==='arnav'));
-  o.tap(o.id('ArNav'));assert(!o.find('toggle-Hidden'));o.tap('right');assert.strictEqual(o.v.hudArNavOffsetX,10,'moved as any part');o.tap(o.id('RpmGauge'));assert(!o.find('toggle-Hidden'));o.tap(o.id('ArPlace'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudArPlaceHidden,true);}
+  o.tap(o.id('ArNav'));assert(!o.find('toggle-Hidden'));o.tap('right');assert.strictEqual(o.v.hudArNavOffsetX,10,'moved as any part');o.tap(o.id('RpmGauge'));assert(!o.find('toggle-Hidden'));o.tap(o.id('ArPlace'));assert(!o.find('toggle-Hidden'));o.v.hudArPlaceHidden=true;o.tap('toggle-Hidden');assert.strictEqual(o.v.hudArPlaceHidden,false,'one hidden before comes back');}
  {const o=make(),c=o.page.arrangeChips(o.page.config());assert(!c.face.concat(c.feat).some(x=>x.p.kind==='arnav'),'not with another layout');o.tap(o.id('RpmGauge'));assert(!o.find('toggle-Hidden'));o.v.hudRpmGaugeHidden=true;o.tap('toggle-Hidden');assert.strictEqual(o.v.hudRpmGaugeHidden,false,'one hidden before comes back');}
- // a layout part: its Hidden, as before
- {const o=make();o.tap(o.id('RlGear'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudRlGearHidden,true);o.tap(o.id('RlGear'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudRlGearHidden,false);}}
+ // (the user) a layout's part: no on / off; one hidden before comes back
+ {const o=make();o.tap(o.id('RlGear'));assert(!o.find('toggle-Hidden'));o.v.hudRlGearHidden=true;o.tap('toggle-Hidden');assert.strictEqual(o.v.hudRlGearHidden,false);}
+ // (the user) the M mark: its own button at the bottom, in the row only while on; not beside a feature's button
+ for(const design of ['rl-standard','own','rl-arnav']){const K=design==='own'?'Mark':'RlMark',key='hud'+K+'Hidden',o=make({hudDesign:design,[key]:true}),has=()=>o.page.arrangeChips(o.page.config()).face.some(c=>c.p.key===K);
+  assert(!has());o.tap('mark-switch');assert.strictEqual(o.v[key],false);assert(has());o.tap(o.id(K));o.tap('right');assert.strictEqual(o.v['hud'+K+'OffsetX'],10);o.tap('mark-switch');assert.strictEqual(o.v[key],true);assert(!has()&&!o.page.layoutSelected.has(K));
+  o.tap(o.id('Weather'));assert(!o.find('mark-switch')&&o.find('toggle-Hidden'));}
+ // (the user) each layout its own parts: AR navigation has the AR ones and the readouts chosen
+ {const keys=(m,n)=>{const o=make({hudDesign:'rl-arnav',hudAuxConfig:JSON.stringify({mode:m,items:['boost','torque','oil'].slice(0,n)})});return o.page.arrangeChips(o.page.config()).face.map(c=>c.p.key);};
+  assert.deepStrictEqual(keys('values',2),['RpmGauge','RlReadA','RlReadB','ArNav','ArPlace']);assert.deepStrictEqual(keys('off',2),['RpmGauge','ArNav','ArPlace']);}
+ // a BC page keeps the AR parts' places as its own
+ {const o=make({hudDesign:'rl-arnav'}),{page,v}=o;page.leave();page.selectTab(1);page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';page.bcLayout();o.tap(o.id('ArNav'));o.tap('right');o.tap('size-plus0');o.tap('done');
+  const l=JSON.parse(v.bcHudPages).ID7.trip.layout;assert.strictEqual(l.hudArNavOffsetX,10);assert.strictEqual(l.hudArNavScale,v.hudArNavScale);assert(l.hudArNavScale>100);
+  page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';page.bcLayout();o.tap(o.id('ArNav'));o.tap('right');o.tap('back');assert.strictEqual(v.hudArNavOffsetX,10,'Back: as before');assert.strictEqual(page.open,'bc');}}
 // (the user) the readouts are 1 to 4: the layouts that draw them as one group have each one's own place too
 {const RL=require(path.join(js,'redline-hud')),B=require(path.join(js,'arrange-boxes')),compose=require(path.join(js,'hud-compose')),{settings}=require(path.join(js,'policy')),aux=JSON.stringify({mode:'values',items:['boost','torque','oil','coolant']});
  const st={rpm:4200,gear:'D4',mode:'SPORT',aux:{}},draw=(c,m)=>compose.draw(Object.assign({config:c},st,m)).d;
@@ -97,8 +108,8 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
   ['RlReadA','RlReadC','RlReadD'].forEach(k=>assert.deepStrictEqual(at(c2,k),at(cfg,k),design+': the others stay'));assert(at(c2,'RlReadB').w>at(cfg,'RlReadB').w);
   // all of them: together, never along with one of them
   o.tap(o.id('RlRead'));assert.deepStrictEqual([...o.page.layoutSelected],['RlRead']);const w=at(c2,'RlReadD');o.tap('left');assert(at(o.page.config(),'RlReadD').x<w.x,design+': the group takes them along');o.tap(o.id('RlReadC'));assert.deepStrictEqual([...o.page.layoutSelected],['RlReadC']);
-  // one switched off, the others stay; off with the group
-  o.tap('toggle-Hidden');const c3=settings(o.v),ids=c=>RL.placed({config:c,rpm:0,gear:'--',aux:{}},RL.rect(c,{x:0,y:0,w:800,h:480},'hud'),'hud',{x:0,y:0,w:800,h:480}).map(e=>e.id).filter(i=>/^read/.test(i));
+  // one hidden, the others stay; off with the group
+  o.v.hudRlReadCHidden=true;const c3=settings(o.v),ids=c=>RL.placed({config:c,rpm:0,gear:'--',aux:{}},RL.rect(c,{x:0,y:0,w:800,h:480},'hud'),'hud',{x:0,y:0,w:800,h:480}).map(e=>e.id).filter(i=>/^read/.test(i));
   assert.deepStrictEqual(ids(c3),['readA','readB','readD']);assert.deepStrictEqual(ids(Object.assign({},c3,{hudRlReadHidden:true})),[]);
   // being placed: it alone is drawn / framed
   const pv={display:'hud',tab:'hud',part:'RlReadA',mode:'boxon'};assert.strictEqual(B.boxes(cfg,pv).filter(b=>b.sel).length,1);assert.strictEqual(B.boxes(c3,Object.assign({},pv,{part:'RlRead'})).filter(b=>b.sel).length,3);
@@ -110,7 +121,7 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
 // (the user) a BC page's and a drive mode's own layout: the same show buttons and First place, no button to move a feature
 for(const kind of ['bc','mode'])for(const design of ['rl-standard','own','rl-arnav']){const o=make({hudDesign:design,hudWeatherOffsetX:30}),{page,v,find,tap,id}=o;page.leave();page.selectTab(1);
  if(kind==='mode')page.modeEdit('hud','sport');else{page.bcEdit={hmi:'ID7',page:'trip',display:'hud',snap:page.bcSnap('hud')};page.open='rlDesign';}page.bcLayout();
- const t=o.scr();for(const k of ['show-on','look-dim','look-box','first-place','back','done'])assert(t.some(x=>x.id===k),kind+' '+k);assert(!t.some(x=>/^part\d/.test(x.id)||x.id==='presets'),'no feature buttons');
+ const t=o.scr();for(const k of ['show-on','look-dim','look-box','first-place','back','done'])assert(t.some(x=>x.id===k),kind+' '+k);assert(!t.some(x=>x.id==='presets'));assert.strictEqual(t.filter(x=>/^part\d/.test(x.id)).length,design==='rl-arnav'?2:0,'no feature buttons (AR: its own two parts)');
  t.filter(x=>!/^tab/.test(x.id)).forEach((a,i,T)=>{assert(a.x>=0&&a.y>=0&&a.x+a.w<=1600&&a.y+a.h<=520);T.slice(i+1).forEach(b=>assert(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.id+' '+b.id));});
  const k=design==='rl-standard'?'RlGear':'RpmGauge';if(!page.layoutSelected.has(k))tap(id(k));tap('show-on');assert(/~boxon$/.test(v.layoutPreview));tap('look-dim');assert(/~dimon$/.test(v.layoutPreview));tap('right');assert.strictEqual(v['hud'+k+'OffsetX'],10);
  tap('first-place');tap('first-place');assert.strictEqual(v['hud'+k+'OffsetX'],0);assert.strictEqual(v.hudWeatherOffsetX,30,'the features stay');tap('right');tap('done');
