@@ -95,6 +95,13 @@ class Engine {
         if (key === '') return []; const b = this.page.partBase(cfg, { key }); if (!b) return []; const kx = at.w / HUD.W, ky = at.h / HUD.H, w = (cfg['hud' + key + 'WidthScale'] || 100) / 100, h = (cfg['hud' + key + 'HeightScale'] || 100) / 100, cx = b.x + b.w / 2 + (cfg['hud' + key + 'OffsetX'] || 0) + shift[0], cy = b.y + b.h / 2 + (cfg['hud' + key + 'OffsetY'] || 0) + shift[1];
         return [{ x: Math.round(at.x + (cx - b.w * w / 2) * kx), y: Math.round(top + (cy - b.h * h / 2) * ky), w: Math.round(b.w * w * kx), h: Math.round(b.h * h * ky) }];
     }
+    /** About where the car shows its own things, never drawn over by choice: from photos (small-hud.js), another car can differ a little. */
+    stock() {
+        const K = small.K, { x: OX, y: OY } = small.place({ x: 0, y: 0 }), A = D.ACC_AREA, on = (x, y, w, h) => ({ x: Math.round((x - OX) / K), y: Math.round((y - OY) / K), w: Math.round(w / K), h: Math.round(h / K) });
+        return this.small ? [Object.assign({ name: '순정 표지' }, on(37, 82, 46, 49)), Object.assign({ name: '순정 속도' }, on(148, 153, 60, 33))] : [{ name: '순정 속도', x: A.x, y: 310, w: A.w, h: 70 }];
+    }
+    /** Why the last size did not go further, in the car's words. */
+    why() { const n = this.page.layoutNote; return n ? tr(n.text) : ''; }
     /** What lies at a point of the HUD, the smallest first. */
     at(x, y) {
         const cfg = this.config(), pad = 8; let best = null, size = Infinity, shown = this.shown(cfg);
@@ -137,7 +144,7 @@ class Engine {
             const PM = require('car/phone-message'); if (!this.msg) { this.msgc = new Layers(); this.msg = new PM.MessageOverlay(this.msgc); } this.msg.tick(PM.preview('open', cfg.hudMsgText, PM.openBox(cfg)), cfg);
             this.msgc.list().forEach((l, i) => layers.push({ id: 'Msg' + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 }));
         }
-        layers.sort((a, b) => a.z - b.z); return { view: V, face: this.face, faceV: this.faceV, layers, sel: c ? { id: c.id, name: c.name, on: c.on, feature: c.feature, rects: this.rects(c, cfg) } : null };
+        layers.sort((a, b) => a.z - b.z); return { view: V, face: this.face, faceV: this.faceV, stock: this.stock(), layers, sel: c ? { id: c.id, name: c.name, on: c.on, feature: c.feature, rects: this.rects(c, cfg) } : null };
     }
     static face(cfg) {
         const pv = { part: '', also: [], display: 'hud', mode: 'on', tab: '' }, nav = cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock' ? O.sampleNavigation() : null;
