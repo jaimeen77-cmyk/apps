@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.91 (the car registered without the QR), lead helper 0.15.14, phone app 1.12
+
+- A user of the cafe had the phone app but no car in it; the user: "another way to register the car?", "put in a way without the QR too". Phone link shows six digits beside the QR; the phone app's connection tab has `차 찾기` (Find the car), then the digits. The QR stays.
+- The app looks for the car in the phone's own Wi-Fi (the one that gives it out first, then the other addresses beside the phone's) and on its hotspot, never in a mobile network. Not found, it says why: no Wi-Fi, the car's screen closed, Phone link off, the car's helper too old, or no car.
+- Everyone in that Wi-Fi can ask, so the digits are never sent: a password-authenticated key exchange (`pair.js` / `Digits.java`) hands over the car's key only to the phone that knows them, one guess to an exchange, five wrong ones and the screen has to be opened again. The digits hold for one phone and only while the screen is open; they are not logged.
+- The phone's code was run against the helper's on the head unit's Node 8; not tried in a car yet.
+
 ## HUD Redline 1.6.90 (the lane picture's turn arrows can be off)
 
 - A user, passed on: with the HUD turn signal drawn in the same arrows, those beside the car in Basic+ are confusing; an option to hide them. Lane lines, More settings: `Turn arrows (Basic+, 8-bit) · On / Off` (`hudLaneArrows`), on at first as before. Off, only the three arrows go: the car's rear lamp still flashes, and the bend, the frame round the car ahead and the coloured road stay. Kept in a favourite and for each driver, as the other lane settings are.

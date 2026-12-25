@@ -3,7 +3,9 @@ import android.content.*; import java.util.*;
 /** The car, for CallsTest: only what would be sent. */
 final class Car { static final int OK=0,NO_WIFI=2,UNREACHABLE=3,OFF=4; interface Done{void result(int c);} static List<String> sent=new ArrayList<>(),sames=new ArrayList<>(); static List<Boolean> replies=new ArrayList<>(); static List<Object> pictures=new ArrayList<>();
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("car",0);} static boolean paired(Context c){return paired;} static boolean paired=true; static boolean near(Context c){return false;} static int link=OK; static void look(Context c,Done d){d.result(paired?link:NOT_PAIRED);}
- static boolean pair(Context c,android.net.Uri u){return true;} static final int NOT_PAIRED=1,WRONG_KEY=5;
+ static boolean pair(Context c,android.net.Uri u){return true;} static final int NOT_PAIRED=1,WRONG_KEY=5,CLOSED=7,OLD=8,WRONG_CODE=9,TRIES=10; static int find=OK,enter=OK; static String typed;
+ static void find(Context c,Done d){d.result(find);} static void enter(Context c,String s,Done d){typed=s;if(enter==OK)paired=true;d.result(enter);}
+ static boolean register(Context c,String u,String k){return true;}
  static List<org.json.JSONObject> offers=new ArrayList<>(); static boolean answered;
  static void call(Context c,String app,String who,boolean v,boolean on,boolean was,org.json.JSONObject offer,Done d){answered=was;if(on)offers.add(offer);sent.add((on?"ring ":"end ")+app+" "+who);if(d!=null)d.result(0);}
  static int state=NO_WIFI,asked; static boolean here; static boolean maybeNear(Context c){return here;}

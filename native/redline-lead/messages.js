@@ -12,12 +12,15 @@
 //                      sealed too: {for: id, weather: wanted, lat, lon: the car's place rounded to 0.05 degrees (about 5 km)}
 //   POST /msg/wait     (0.15.7, phone app 1.5) {id, wait: true}, sealed the same: answered when the driver chose a reply, sealed too
 //                      ({for: id, rid, same, text}, for a call with act: answer, decline or text), or with nothing after 25 s; the phone asks again for 3 minutes after a message
+//   GET  /msg/find     (0.15.14, phone app 1.12) {hud: 'redline', pair: its pairing screen is open}: how the phone finds the car without the QR
+//   POST /msg/pair     (0.15.14) the key for the six digits on that screen (pair.js)
 // The key is made here once and kept in the app's data folder, readable by root only. The phone gets it from the QR code's
-// part after '#', which a browser never sends over the network. A message is handed on to the app and not kept or logged.
+// part after '#', which a browser never sends over the network, or with the screen's six digits (pair.js). A message is handed on to the app and not kept or logged.
 // Roller: SteeringWheelPushButton's right roller (steps and press), subscribed as root, read only.
 // Hold: while a message shows, the car's own list stays shut: the controller gate of appsKOR (mgu-inputgate 1.3.0, optional)
 // takes the roller from the HMI as long as /run/mgu-renderd/wheelgate is fresh. Without it the car's list reacts too.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { Pairing } = require('./pair');
 const KEY = 'msg-key', APK = path.join(__dirname, 'hud-message.apk'), MAX = 512 * 1024, KEEP_IDS = 200;
 const IFACE = 'de.bmw.infotainment.controlelements.SteeringWheelPushButton', TARGETS = [[IFACE, ['statusRotarySteps', 'statusRotaryPress']]];
 const REST = 127, STEPS_INVALID = 255, PRESS_INVALID = 3, GATE_MARK = 'mgu-inputgate-wheel:', TOUCH_MS = 200, GATE_CHECK_MS = 30000;
@@ -100,7 +103,7 @@ function repliesOf(v) { const l = Array.isArray(v) ? v.slice(0, 8).map((s) => st
 function photoOf(v) { return v && [v.w, v.h].every((n) => Number.isInteger(n) && n > 0 && n <= 190) && typeof v.z === 'string' && v.z.length <= 200000 && /^[A-Za-z0-9+/]+=*$/.test(v.z) ? { photo: { w: v.w, h: v.h, z: v.z } } : {}; }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람(전화 거절하고 문자 보내기), 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.11)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
+    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람(전화 거절하고 문자 보내기), 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.12)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -111,19 +114,20 @@ class Messages {
         const o = opts || {}; this.send = send || (() => {}); this.gateFile = o.gateFile || '/run/mgu-renderd/wheelgate'; this.proc = o.proc || '/proc';
         this.on = false; this.pair = false; this.rec = null; this.dir = null; this.key = null; this.ids = []; this.count = 0; this.bad = 0; this.at = null;
         this.roller = { child: 'off', rx: 0, avail: null, missing: null }; this.list = []; this.pressed = false; this.downAt = 0; this.waiting = null; this.reply = null;
-        this.weather = false; this.place = o.place || (() => null);
+        this.digits = new Pairing(seal, o); this.weather = false; this.place = o.place || (() => null);
         this.timer = null; this.until = 0; this.gate = null; this.gateAt = -Infinity;
     }
     note(from, what) { if (this.on && this.dir && this.rec) write(this.dir, [clock(Date.now()) + ' ' + from + ' ' + ascii(what, 200)]); }
     /** The app's command, each second: on, its (checked) data folder, pair: its pairing screen is open, rec: message.log wanted. */
     sync(on, dir, pair, rec) {
-        if (!on || !dir) { this.note('car', 'phone messages off, or the app gone'); this.on = false; this.pair = false; this.key = null; this.dir = null; this.hold(0); this.answer(null); this.drop(); return; }
+        if (!on || !dir) { this.note('car', 'phone messages off, or the app gone'); this.on = false; this.pair = false; this.digits.close(); this.key = null; this.dir = null; this.hold(0); this.answer(null); this.drop(); return; }
         if (!this.key || this.dir !== dir) { this.dir = dir; this.key = keyOf(dir, true); this.rec = null; }
         if (this.rec !== !!rec) { this.rec = !!rec; if (!rec) drop(dir); else if (this.on) this.note('car', 'recording on'); }
         const first = !this.on; this.on = true; if (first) this.note('car', 'phone messages on' + (this.key ? '' : ', no key could be kept'));
-        if (!!pair !== this.pair) this.note('car', pair ? 'pairing screen open' : 'pairing screen closed'); this.pair = !!pair;
+        if (!!pair !== this.pair) this.note('car', pair ? 'pairing screen open' : 'pairing screen closed'); 
+        if (!!pair !== this.pair) { if (pair) this.digits.open(); else this.digits.close(); } this.pair = !!pair;
     }
-    status() { return this.on ? { on: true, count: this.count, bad: this.bad, at: this.at, key: this.pair && this.key ? web64(this.key) : undefined, error: this.key ? undefined : 'key', roller: this.roller, gate: this.gate } : { on: false }; }
+    status() { return this.on ? { on: true, count: this.count, bad: this.bad, at: this.at, key: this.pair && this.key ? web64(this.key) : undefined, digits: this.pair && this.key ? this.digits.status() : undefined, error: this.key ? undefined : 'key', roller: this.roller, gate: this.gate } : { on: false }; }
     /** A decrypted message handed on once. */
     take(body) {
         const o = this.key && open(this.key, body); if (!o) { this.bad++; this.note('car', 'refused: not from the paired phone (' + (this.key ? 'another key' : 'no key here') + ')'); return { error: 'key' }; }
@@ -175,6 +179,13 @@ class Messages {
             let b = null; try { b = fs.readFileSync(APK); } catch (e) {} if (!b) { r.writeHead(404); return r.end(); }
             this.note('car', 'phone app downloaded');
             r.writeHead(200, { 'Content-Type': 'application/vnd.android.package-archive', 'Content-Disposition': 'attachment; filename="hud-message.apk"', 'Content-Length': b.length }); return r.end(b);
+        }
+        if (u === 'msg/find' && q.method === 'GET') return json(200, { hud: 'redline', pair: this.pair });
+        if (u === 'msg/pair' && q.method === 'POST') {
+            let s = '', over = false; q.on('data', (d) => { if (s.length + d.length > 2048) over = true; else s += d.toString('latin1'); }); q.on('error', () => {});
+            q.on('end', () => { const v = over ? { error: 'bad' } : this.on ? this.digits.take(s, this.key) : { error: 'off' };
+                if (v.r) this.note('car', 'a phone paired with the digits'); else if (v.error) this.note('car', 'digits: refused, ' + v.error); json(v.ok ? 200 : 403, v); });
+            return;
         }
         if ((u === 'msg/send' || u === 'msg/wait' || u === 'msg/link') && q.method === 'POST') {
             const parts = []; let size = 0, over = false;

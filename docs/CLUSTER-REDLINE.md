@@ -1,4 +1,4 @@
-# HUD Redline 1.6.90 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.91 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -117,8 +117,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.90** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.14**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.6.91** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -728,6 +728,7 @@ Since 1.6.29. Basic → **Evening mode**.
 1. Connect the phone to the car's Wi-Fi (hotspot).
 2. **Basic -> HUD lamps -> Phone link -> On**, and scan the QR.
 3. On the page that opens, download and install the app, then press the link that connects it. On a Samsung phone that refuses the install, turn **Auto Blocker** off meanwhile.
+   - **Without the QR** (1.6.91, HUD message app 1.12): in the app's connection tab press **차 찾기** (Find the car), type the **six digits** on the car's Phone link screen and press **등록하기** (Register). The phone must be in the car's Wi-Fi and that screen open. No app yet: open the address under the QR in the phone's browser. The digits change once used; after five wrong tries open the screen again.
 4. In the app allow notification access. If the phone says "Restricted setting": app info -> the menu at the top right -> **Allow restricted settings**, then turn it on again.
 5. Send the app's test message and look at the HUD.
 
