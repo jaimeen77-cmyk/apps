@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.92: warnings while a plug-in hybrid drives on electricity
+
+With the vehicle preset at **eDrive (PHEV)**, the blind spot warning now shows in electric mode too. So do the tyre pressure, ice, rest and low battery warnings, and the trip summary counts electric driving. They start once the car moves and pause after it has stood for 3 minutes with the engine off. Other cars are unchanged. Not tried in a car yet.
+
 ## 1.6.91: registering the car without the QR
 
 In the phone app's connection tab press **차 찾기** (Find the car) and type the six digits on the car's **Phone link** screen. The phone must be in the car's Wi-Fi; when the car is not found the app says why (no Wi-Fi, the screen closed, Phone link off, the car's app too old). The QR works as before. Needs the **HUD message app 1.12** and the lead-car helper 0.15.14. Not tried in a car yet.

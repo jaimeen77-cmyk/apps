@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.92 (the blind spot warning of a plug-in hybrid driving on electricity)
+
+- A plug-in hybrid driver of the cafe, the vehicle preset at eDrive: the blind spot warning came only with the engine running, never in electric mode. The mirror lamps were read only at an engine speed above 0. The user: fix it, with the other warnings and the trip that stop for the same reason.
+- With the eDrive preset the car now counts as driven on electricity too (`electric-drive.js`): from 3 km/h, until it has stood 3 minutes, while the car sends its engine speed (0). Used by the blind spot warning (the side lanes and its sound too), tyre pressure, ice and cold tyres, rest, low battery, the 12 V voltage readout and the goodbye's trip summary. Parked, the mirror lamps are left alone as before; petrol, diesel and M presets are unchanged.
+- The engine warm-up and the gearbox oil temperature still wait for the engine.
+- Not tried in a plug-in hybrid yet. Not known: whether the car answers the mirror lamp reading with its engine off.
+- Tests: `electric-drive` (the rule, what is asked of the car, the real background loop on electricity, parked and with a petrol preset).
+
 ## HUD Redline 1.6.91 (the car registered without the QR), lead helper 0.15.14, phone app 1.12
 
 - A user of the cafe had the phone app but no car in it; the user: "another way to register the car?", "put in a way without the QR too". Phone link shows six digits beside the QR; the phone app's connection tab has `차 찾기` (Find the car), then the digits. The QR stays.

@@ -155,7 +155,7 @@ function start(ctx) {
     let drawnProxy=null;const drawnWatch=()=>{const s=hudGuidance.sub;if(!s||s.available!==true||s.error||!s.proxy||drawnProxy===s.proxy||typeof signals.on!=='function')return;drawnProxy=s.proxy;
         try{const cfg=signals.loadConfig(HUD_GUIDANCE);if(!(cfg.events&&cfg.events[HUD_CHANGED]||cfg.broadcasts&&cfg.broadcasts[HUD_CHANGED])){navCamLog.note('hud drawn','not offered');return;}
             Promise.resolve(signals.on(s.proxy,HUD_CHANGED,v=>{if(!stopped)navCamLog.drawn(v);},log)).catch(e=>navCamLog.note('hud drawn','error: '+String(e&&e.message||e).slice(0,100)));}catch(e){navCamLog.note('hud drawn','error: '+String(e&&e.message||e).slice(0,100));}};
-    const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(faintable(/^CarAlert$/)),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(faintable(/^Door$/)),blindSpot=new BlindSpot(signals,log),blindSpotOverlay=new BlindSpotOverlay(faintable(/^(Turn|Blind)/));let doorSub=null,doorState='not_installed',greetingNow=null;
+    const vehicleAlerts=new VehicleAlerts(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),alertOverlay=new AlertOverlay(faintable(/^CarAlert$/)),greetingOverlay=new GreetingOverlay(client),clusterGreeting=new GreetingOverlay(client,'map'),doors=new DOOR.DoorState(),doorOverlay=new DOOR.DoorOverlay(faintable(/^Door$/)),blindSpot=new BlindSpot(signals,log),electricDrive=new (require('./electric-drive').ElectricDrive)(),blindSpotOverlay=new BlindSpotOverlay(faintable(/^(Turn|Blind)/));let doorSub=null,doorState='not_installed',greetingNow=null;
     let musicPausedAt=null;const MUSIC_PAUSE_MS=2000;   /* (1.6.19) the cluster's pause sign */
     /* (1.6.27, the user: the cluster's Music a second late on a new song) while a new cover's pixels are on their way the
        last one stays (not the note square) for at most COVER_WAIT_MS; with the probe log on, each new song's times go to the
@@ -478,11 +478,13 @@ function start(ctx) {
             });
             const voltageWanted=live&&(neededAux.has('batteryVoltage')||collectionKey.brief);
             const engineOn=controller.policy.rpm>0&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,auxNow=auxInfo.read(at);
+            // (1.6.92) driven: the engine runs, or an eDrive car drives on electricity (electric-drive.js): for what is about the drive, not the engine
+            const driveOn=electricDrive.tick(at,config.engineProfile==='hybrid',engineOn,controller.policy.rpm!==null&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,carSpeed.at!==null&&at-carSpeed.at<=2000?carSpeed.v:null);
             // the steering wheel (degrees, + left; null not known): the app's own read, or the helper's root one (AR layout, lane picture's bend)
             const wheelNow=()=>{const ok=shareHelper.state==='connected',ha=ok&&shareHelper.last&&shareHelper.last.ar,hw=ok&&shareHelper.wheel||ha&&ha.wheel;return typeof auxNow.steer==='number'?auxNow.steer:hw&&typeof hw.hex==='string'&&typeof hw.at==='number'&&Date.now()-hw.at<=1000?AR.wheelOf(hw.hex):null;};
             // (1.6.24) Comfort moving a seat: no gateway reads of ours (its moves overshoot when the gateway is busy)
             const seatsBusy=comfortPower.seatsBusy();
-            if(!seatsBusy)batteryVoltage.tick(at,voltageWanted,engineOn);
+            if(!seatsBusy)batteryVoltage.tick(at,voltageWanted,driveOn);
             // (1.3.106) the gearbox oil temperature: the gearbox unit (read only) while its readout shows and the engine runs, else the car's signal
             if(!seatsBusy)gearboxTemp.tick(at,live&&neededAux.has('gearbox')&&engineOn,auxNow.gearboxSignal);
             controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),gearbox:gearboxTemp.read(at)},neededAux.has('clock')?{clock:clockText(config)}:{});
@@ -662,10 +664,10 @@ function start(ctx) {
             fp('layouts');
             // (1.6.6) while the engine warms up: the red zone and the shift lights from the rpm advised (warm-hud.js warmView)
             warmNow = live && config.appEnabled ? warmUp.tick(config, auxNow && auxNow.oil, engineOn, at) : null;
-            tpmsNow = live && config.appEnabled ? tpmsAlert.tick(config, auxNow && auxNow.tyrePressure, engineOn, at) : null;
-            iceNow = live && config.appEnabled ? iceAlert.tick(config, auxNow && auxNow.outside, auxNow && auxNow.tyreTemp, engineOn, at) : null;
-            restNow = live && config.appEnabled ? restAlert.tick(config, engineOn, at) : null;
-            batteryNow = live && config.appEnabled ? batteryAlert.tick(config, auxNow && auxNow.batteryCharge, engineOn, at) : null;
+            tpmsNow = live && config.appEnabled ? tpmsAlert.tick(config, auxNow && auxNow.tyrePressure, driveOn, at) : null;
+            iceNow = live && config.appEnabled ? iceAlert.tick(config, auxNow && auxNow.outside, auxNow && auxNow.tyreTemp, driveOn, at) : null;
+            restNow = live && config.appEnabled ? restAlert.tick(config, driveOn, at) : null;
+            batteryNow = live && config.appEnabled ? batteryAlert.tick(config, auxNow && auxNow.batteryCharge, driveOn, at) : null;
             // (1.6.44, the user) the cluster's Route & standstill (guide-face.js): the guidance, the shifts, and while standing the
             // light and the car ahead (these two as the last frame read them); the settings' chosen page while it is placed
             const guideOn = live && config.appEnabled && !!collection.guide;
@@ -930,10 +932,9 @@ function start(ctx) {
             fp('lane picture');
             doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null, config);
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
-            // engine runs; signs beside the turn arrows (blind-spot-overlay.js).
-            const engineRuns = controller.policy.rpm > 0 && controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500;
+            // car is driven (1.6.92: on electricity too); signs beside the turn arrows (blind-spot-overlay.js).
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';
-            if (!comfortPower.seatsBusy()) blindSpot.tick(at, (blindOn || sidesOn) && engineRuns);   // (1.6.24) not while Comfort moves a seat   // (1.4.46) also for the lane picture's side lanes
+            if (!comfortPower.seatsBusy()) blindSpot.tick(at, (blindOn || sidesOn) && driveOn);   // (1.6.24) not while Comfort moves a seat   // (1.4.46) also for the lane picture's side lanes
             blindSpotOverlay.tick(config, blindOn && !underPdc([D.blindRect(config, 'left'), D.blindRect(config, 'right')]) ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, D.previewShows(pv, config.hudTurnBlindSpot === 'on', (p) => /^Blind/.test(p) || blindOn && /^Turn/.test(p)));
             driverGreeting.setHybrid(config.engineProfile === 'hybrid');
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off'); const planOn = config.greetPlan !== 'off' && config.hudMsg === 'on'; driverGreeting.setBrief(config.greetBrief !== 'off' || planOn);
@@ -947,7 +948,7 @@ function start(ctx) {
             const targets = String(client.targets || ''), hudReady = targets.indexOf('hud:') >= 0, mapReady = targets.indexOf('map:') >= 0;
             greetingNow = driverGreeting.read(live && config.appEnabled && !!client.ready && (hudReady || mapReady));
             // (1.6.9, the user) the goodbye with the drive's summary (trip-meter.js)
-            tripMeter.tick(engineOn, speedKmh, at);
+            tripMeter.tick(driveOn, speedKmh, at);
             if (greetingNow && greetingNow.bye && config.greetBye === 'summary') { const trip = tripMeter.summary(); if (trip) greetingNow = Object.assign({}, greetingNow, { trip }); }
             // (1.6.43, the user) the briefing under the hello, and every other display of the app hidden meanwhile (not while driving off, nor under the layout editor's preview)
             // (1.6.73, the user) and today's schedule of the phone's calendar (phone-plan.js)

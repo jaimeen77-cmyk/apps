@@ -1,4 +1,4 @@
-# HUD Redline 1.6.91 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.92 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.14**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.91** at the top right means it is done.
+4. Open the app: **v1.6.92** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -409,7 +409,7 @@ What the picture shows:
 | Turn signals on HUD | Off (default) / On | The indicators and hazards as HUD arrows flashing in the car's rhythm (about 0.64 s); over the stock HUD too. |
 | Style | Default arrow / `<<< >>>` / `< >` | `<<< >>>` lights from the inside out. |
 | Colour | Green / Blue / Orange | |
-| Blind spot warning | On / Off (default) | When a mirror lamp lights, a car from above under that side's arrow; red with the turn signal on towards it. Read by diagnostics while the engine runs. |
+| Blind spot warning | On / Off (default) | When a mirror lamp lights, a car from above under that side's arrow; red with the turn signal on towards it. Read by diagnostics while the engine runs (with the eDrive vehicle preset on electricity too, 1.6.92). |
 
 | Default arrow | `<<< >>>` | `< >` |
 |---|---|---|
@@ -1173,7 +1173,7 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Low battery | Alerts → Danger alerts → Battery low | off | the charge under 60 % just after the start, 10 s |
 | Parking radar | HUD lamps → Parking radar | off | from R until the parking ends |
 | Turn signals | HUD lamps → Turn signals on HUD | off | while the indicators or hazards flash |
-| Blind spot | Turn signals screen | off | a mirror lamp lit (engine running) |
+| Blind spot | Turn signals screen | off | a mirror lamp lit (engine running; eDrive on electricity too) |
 | Door open | Alerts → Door-open warning | on | a door, the bonnet or the boot open |
 | 0-100 screen | HUD display setting → 0-100 screen | off | always while on |
 | Driver greeting | Settings per driver | on | 5 s at engine start and switch-off |
