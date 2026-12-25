@@ -1,4 +1,4 @@
-# HUD Redline 1.6.92 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.93 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.14**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.92** at the top right means it is done.
+4. Open the app: **v1.6.93** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -684,6 +684,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 On the page:
 
 - **message.log**: not kept unless you look for a problem (1.6.70; by itself before): turn on **Phone message check** in the car and **문제 찾기 기록** in the phone app. **Turning them off deletes what was kept**, so download it first. It holds whether a KakaoTalk, text or call notification came to the phone, how it reached the car, the roller, and whether the HUD showed it or what it waited for. **No names, numbers or texts**, only their lengths. At most 1 MB. What did not reach the car is in the phone app's list, and comes with the next message that does.
+- **Electric power check** (1.6.93, only with the eDrive vehicle preset): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. They are gone when the car is switched off, so take a photo before.
 - **phone-check.log** (1.6.66): with **Phone message check** on, whether the head unit itself gives anything of the phone's texts, app notifications or calls, with no app on the phone. **No contents**: only sizes, letter counts, and whether the test word `허드시험` came in.
 - **nav-capture.log**: the navigation log, when it was on. Split every 2 MB; .1 to .4 are listed too, a higher number is older.
 - **road-alerts.log**: the record above. (nav-probe.log was taken out in 1.5.22.)

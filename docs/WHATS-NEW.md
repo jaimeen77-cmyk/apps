@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.93: electric power check for plug-in hybrids
+
+With the vehicle preset at **eDrive (PHEV)**, Basic settings → QR log collection has **Electric power check**. Turn it on, drive on electricity (a firm start, then a slow-down), and before switching the car off take a photo of that screen while parked. The values decide how the coming electric power gauge is drawn.
+
 ## 1.6.92: warnings while a plug-in hybrid drives on electricity
 
 With the vehicle preset at **eDrive (PHEV)**, the blind spot warning now shows in electric mode too. So do the tyre pressure, ice, rest and low battery warnings, and the trip summary counts electric driving. They start once the car moves and pause after it has stood for 3 minutes with the engine off. Other cars are unchanged. Not tried in a car yet.
