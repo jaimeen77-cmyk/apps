@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /** A phone call or a KakaoTalk call that rings: who, to the car, again every 4 s while it rings, and once when it is over.
- *  Read from the ringing notification only: no access to the calls, the contacts or the call log.
+ *  Read from the ringing notification; what the driver can do with the call: Decline (1.11).
  *  (1.1, the user: KakaoTalk shows, a phone call does not) See ringing(). A call's notification can also come before the phone says that it rings,
  *  and without the call category: looked at again for some seconds, and once more when the phone's sound turns to ringing
  *  (Android 12+). With no notification to read then, the call still shows, without a name. */
@@ -29,7 +29,8 @@ final class Calls {
     private final Context c;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable again = this::tick;
-    private String key, app, who, noted;
+    private String key, app, who, noted, token;   // token: this call's name for the car (Decline)
+    private android.content.BroadcastReceiver ear;
     private boolean video, busy;
     private Notification note;
     private long since;
@@ -45,11 +46,14 @@ final class Calls {
 
     /** Told when the phone's sound turns to ringing and back. */
     void listen() {
+        if (ear == null) ear = Decline.listen(c, () -> { if (key != null && app.equals("tel")) send(true); });
         if (Build.VERSION.SDK_INT < 31 || modes != null) return;
         modes = mode -> { if (mode == AudioManager.MODE_RINGTONE) look(0); else if (key != null) { main.removeCallbacks(again); tick(); } };
         c.getSystemService(AudioManager.class).addOnModeChangedListener(c.getMainExecutor(), modes);
     }
     void close() {
+        if (ear != null) c.unregisterReceiver(ear);
+        ear = null;
         if (Build.VERSION.SDK_INT >= 31 && modes != null) c.getSystemService(AudioManager.class).removeOnModeChangedListener(modes);
         modes = null; stopWaiting(); main.removeCallbacksAndMessages(null); end();
     }
@@ -72,7 +76,7 @@ final class Calls {
             Note.add(c, "the phone rings, " + (seen ? "its notification says otherwise or is switched off here" : "no call notification") + "; shown by:" + from);
             // one seen but not taken is switched off here, or KakaoTalk's: left alone
             if (seen || !Car.paired(c) || !Car.prefs(c).getBoolean("tel", true)) return;
-            key = NAMELESS; app = "tel"; who = ""; video = false; note = null; since = System.currentTimeMillis();
+            key = NAMELESS; app = "tel"; who = ""; video = false; note = null; since = System.currentTimeMillis(); token = named(key);
             send(true); main.removeCallbacks(again); main.postDelayed(again, EVERY_MS);
         }, LOOK_MS[n]);
     }
@@ -105,7 +109,12 @@ final class Calls {
             if (mode() == AudioManager.MODE_NORMAL) wait(k, pkg, kakao, n, tries);
             return;
         }
-        if (!k.equals(key)) { end(); since = System.currentTimeMillis(); }
+        if (!k.equals(key)) {
+            // the same call, its notification found at last: what the driver is choosing for it stays good
+            String same = NAMELESS.equals(key) && !kakao ? token : null;
+            if (same == null) end();
+            since = System.currentTimeMillis(); token = same == null ? named(k) : same;
+        }
         key = k; app = kakao ? "kakao" : "tel"; note = n; who = name(n, title, text); video = VIDEO.matcher(title + " " + text).find();
         send(true); main.removeCallbacks(again); main.postDelayed(again, EVERY_MS);
     }
@@ -118,7 +127,14 @@ final class Calls {
         main.postDelayed(again, EVERY_MS);
     }
     void end() { if (key == null) return; main.removeCallbacks(again); send(false); key = null; note = null; }
-    private void send(boolean on) { busy = true; Car.call(c, app, who, video, on, code -> main.post(() -> busy = false)); }
+    private String named(String k) { return Integer.toHexString((k + since).hashCode()); }
+    private void send(boolean on) {
+        busy = true;
+        if (!on) Decline.over(token);
+        int m = mode();
+        boolean answered = !on && (m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION);
+        Car.call(c, app, who, video, on, answered, on ? Decline.offer(c, token, app, who, note) : null, code -> main.post(() -> busy = false));
+    }
 
     /** Coming in and not answered: when the phone's sound is ringing, whatever the notification's type says. The user's phone (a
      *  Samsung, message.log 2026-12) gives a phone call that rings as type 2, ongoing; KakaoTalk gives 1, incoming. */

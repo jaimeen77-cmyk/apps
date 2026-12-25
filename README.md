@@ -15,7 +15,7 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 
 ## The apps
 
-### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.6.87 · iDrive 7·8 · English/Korean
+### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.6.88 · iDrive 7·8 · English/Korean
 
 
 
@@ -31,6 +31,16 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil temperature…) on the instrument cluster and the HUD. 19 designs on the cluster and 18 on the HUD (Calm clock, G-G trail and Compass among them), an Animation layout (the owner's M3 or your own GIFs), a screen per drive-mode group, following the BC button, HUD navigation with 3D or neon icons, vehicle alerts, the lead-car headway with a departure alert, lane lines, scene recording, settings per driver and favourites.
 **Tested in a real car.**
 Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
+
+**What it needs**
+
+| App | What for | Install |
+|---|---|---|
+| The cluster renderer, `cluster-render` 0.4.2 or later | Puts the pictures on the HUD and the cluster | Required, installed with it (Store's default source) |
+| The lead-car helper, `redline-lead` 0.15.13 | Reads the car's values (car ahead, lanes, position) and links the phone | Required, installed with it (this source) |
+| `mgu-deploy` 0.7.17 or later | The Store's installer | Required, installed with it (Store's default source) |
+| HUD message app 1.11 (Android phone) | KakaoTalk, texts and calls, the schedule, the phone's weather and battery, declining a call with a message | Optional: with the QR code under Basic → HUD lamps → Phone link |
+| The controller gate, `mgu-inputgate` 1.3.0 or later | Keeps the car's own list shut while the roller is used, and gives the app the roller to answer or decline a call | Optional: add the `jaimeen77-cmyk/appsKOR` source in the Store, install **Controller gate** and restart the head unit |
 
 → **[What's new (screenshots)](docs/WHATS-NEW.md)** · **[User guide](docs/CLUSTER-REDLINE.md)**
 

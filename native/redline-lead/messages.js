@@ -5,12 +5,13 @@
 //   GET  /msg/app.apk  the phone app (native/hud-message)
 //   POST /msg/send     one notification from it: base64(iv 12 | AES-256-GCM | tag 16) of {id, app, who, room, text}
 //                      or a ringing call's {id, call, app, who, video}
+//                      (0.15.13, phone app 1.11: same, decline, answer, text, replies: what the driver can do with it; answered at its end)
 //                      or the calendar's next days {id, plan} (0.15.6)
 //                      or what became of a reply {id, replied, ok} (0.15.7)
 //   POST /msg/link     (0.15.11, phone app 1.9) {id, battery: {p, charging}, weather}, sealed the same, every few minutes; answered
 //                      sealed too: {for: id, weather: wanted, lat, lon: the car's place rounded to 0.05 degrees (about 5 km)}
 //   POST /msg/wait     (0.15.7, phone app 1.5) {id, wait: true}, sealed the same: answered when the driver chose a reply, sealed too
-//                      ({for: id, rid, same, text}), or with nothing after 25 s; the phone asks again for 3 minutes after a message
+//                      ({for: id, rid, same, text}, for a call with act: answer, decline or text), or with nothing after 25 s; the phone asks again for 3 minutes after a message
 // The key is made here once and kept in the app's data folder, readable by root only. The phone gets it from the QR code's
 // part after '#', which a browser never sends over the network. A message is handed on to the app and not kept or logged.
 // Roller: SteeringWheelPushButton's right roller (steps and press), subscribed as root, read only.
@@ -54,7 +55,7 @@ function write(dir, lines) {
 function drop(dir) { [LOG, LOG + '.1'].forEach((f) => { try { fs.unlinkSync(path.join(dir, f)); } catch (e) {} }); }
 /** (0.15.7) a reply for the phone, sealed as its own messages are. */
 function seal(key, o) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return Buffer.concat([iv, c.update(JSON.stringify(o), 'utf8'), c.final(), c.getAuthTag()]).toString('base64'); }
-const WAIT_MS = 25000, REPLY_MS = 8000;
+const WAIT_MS = 25000, REPLY_MS = 8000, ACTS = ['answer', 'decline', 'text'];
 /** The message in a body, or null (another key, changed on the way, not a message). */
 function open(key, body) {
     try {
@@ -67,7 +68,8 @@ function open(key, body) {
         if (v.wait === true) { const id = str(v.id, 64); return id ? { m: { id, wait: true }, log } : null; }
         if (v.replied) { const id = str(v.id, 64); return id ? { m: { id, replied: str(v.replied, 40), ok: v.ok === true }, log } : null; }
         if (Array.isArray(v.plan)) { const id = str(v.id, 64); return id ? { m: { id, plan: planOf(v.plan) }, log } : null; }
-        if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; return c.id ? { m: Object.assign(c, emojiOf(v.emoji)), log } : null; }
+        if (v.call) { const c = { id: str(v.id, 64), call: v.call === 'ring' ? 'ring' : 'end', app: v.app === 'kakao' ? 'kakao' : 'tel', who: str(v.who, 60), video: v.video === true }; if (v.answered === true) c.answered = true;
+            if (c.call === 'ring' && v.decline === true && v.same) Object.assign(c, { same: str(v.same, 40), decline: true, answer: v.answer === true, text: v.text === true }, repliesOf(v.replies)); return c.id ? { m: Object.assign(c, emojiOf(v.emoji)), log } : null; }
         const m = { id: str(v.id, 64), app: v.app === 'kakao' ? 'kakao' : 'sms', who: str(v.who, 60), room: str(v.room, 60), text: str(v.text, 1000) };
         return m.id && (m.who || m.text) ? { m: Object.assign(m, v.same ? { same: str(v.same, 16) } : {}, v.same && v.reply === true ? Object.assign({ reply: true }, repliesOf(v.replies)) : {}, emojiOf(v.emoji), photoOf(v.photo)), log } : null;
     } catch (e) { return null; }
@@ -98,7 +100,7 @@ function repliesOf(v) { const l = Array.isArray(v) ? v.slice(0, 8).map((s) => st
 function photoOf(v) { return v && [v.w, v.h].every((n) => Number.isInteger(n) && n > 0 && n <= 190) && typeof v.z === 'string' && v.z.length <= 200000 && /^[A-Za-z0-9+/]+=*$/.test(v.z) ? { photo: { w: v.w, h: v.h, z: v.z } } : {}; }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람, 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.10)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
+    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람(전화 거절하고 문자 보내기), 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 줍니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.11)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -132,14 +134,16 @@ class Messages {
         if (this.ids.indexOf(m.id) < 0) {
             const ring = m.call === 'ring' && this.ringing === m.app; if (m.call) this.ringing = m.call === 'ring' ? m.app : null;
             if (!ring) this.note('car', 'received ' + m.app + (m.call ? ' call ' + m.call : ', text ' + m.text.length) + ', name ' + m.who.length + (m.emoji ? ', emoji ' + Object.keys(m.emoji).length : '') + (m.photo ? ', picture ' + m.photo.w + ' x ' + m.photo.h : ''));
-            this.ids.push(m.id); if (this.ids.length > KEEP_IDS) this.ids.shift(); if (!m.call) this.count++; this.at = Date.now(); this.send(Object.assign({ t: m.call ? 'call' : 'msg' }, m)); }
+            this.ids.push(m.id); if (this.ids.length > KEEP_IDS) this.ids.shift(); if (!m.call) this.count++; this.at = Date.now();
+            // gate: whether the roller can be kept from the car while this call rings (else a short press stays the car's own answer)
+            this.send(Object.assign({ t: m.call ? 'call' : 'msg' }, m, m.decline ? { gate: this.gated(this.at) === true } : {})); }
         return { ok: true };
     }
     // ---- a reply to the phone (0.15.7)
     /** The driver chose one: to the phone that waits, or that asks within 8 s; else the app is told that it did not go. */
     replyTo(c) {
-        const o = { rid: str(c.rid, 40), same: str(c.same, 16), text: str(c.text, 200) }; if (!this.on || !o.rid || !o.same || !o.text) return;
-        this.drop(); this.note('car', 'reply chosen, text ' + o.text.length + (this.waiting ? '' : ', no phone waits yet'));
+        const o = { rid: str(c.rid, 40), same: str(c.same, 40), text: str(c.text, 200) }; if (ACTS.indexOf(c.act) >= 0) o.act = c.act; if (!this.on || !o.rid || !o.same || !o.text && (!o.act || o.act === 'text')) return;
+        this.drop(); this.note('car', (o.act ? 'call: ' + o.act + ' chosen, text ' : 'reply chosen, text ') + o.text.length + (this.waiting ? '' : ', no phone waits yet'));
         this.reply = o; o.timer = setTimeout(() => { if (this.reply !== o) return; this.reply = null; this.note('car', 'reply: no phone came for it'); this.send({ t: 'replied', rid: o.rid, ok: false }); }, REPLY_MS);
         this.answer(o);
     }
@@ -147,7 +151,7 @@ class Messages {
     /** The waiting phone's request answered, with a reply or with nothing. */
     answer(o) {
         const w = this.waiting; if (!w) return; this.waiting = null; clearTimeout(w.timer);
-        if (o && this.key) { this.drop(); this.note('car', 'reply handed to the phone'); w.json(200, { ok: true, r: seal(this.key, { for: w.id, rid: o.rid, same: o.same, text: o.text }) }); } else w.json(200, { ok: true });
+        if (o && this.key) { this.drop(); this.note('car', 'reply handed to the phone'); w.json(200, { ok: true, r: seal(this.key, { for: w.id, rid: o.rid, same: o.same, text: o.text, act: o.act }) }); } else w.json(200, { ok: true });
     }
     wait(body, r, json) {
         const o = this.on && this.key && open(this.key, body); if (!this.on) return json(403, { error: 'off' }); if (!o || !o.m.wait) { this.bad++; return json(403, { error: 'key' }); }

@@ -51,7 +51,7 @@ final class Car {
 
     /** same: the same for a message told again, with the picture that came later. picture: where it is (Photo.in), or null. */
     static void send(Context context, String app, String who, String room, String text, String same, Object picture, boolean reply, Done done) {
-        JSONArray own = reply ? Phrases.own(context) : null;
+        JSONArray own = reply ? Phrases.MESSAGE.own(context) : null;
         String replies = own == null ? null : own.toString();
         put(context, () -> new JSONObject().put("app", app).put("who", cut(who, 60)).put("room", cut(room, 60)).put("text", cut(text, 1000)).put("emoji", Emoji.of(who, room, text, replies)).put("same", same).put("photo", photo(context, picture)).put("reply", reply).put("replies", own), code -> {
             if (code == OK && reply) listen(context);
@@ -99,14 +99,19 @@ final class Car {
         JSONObject o = new JSONObject(Seal.open(key, sealed));
         // an answer to this very request: an old one sent again by someone else in the network is not a reply
         if (!id.equals(o.optString("for"))) return UNREACHABLE;
-        boolean ok = Reply.send(c, o.optString("same"), o.optString("text"));
-        put(c, () -> new JSONObject().put("app", "reply").put("replied", o.optString("rid")).put("ok", ok), null);
+        Decline.Done told = ok -> put(c, () -> new JSONObject().put("app", "reply").put("replied", o.optString("rid")).put("ok", ok), null);
+        // (1.11) act: something to do with a call
+        if (o.has("act")) Decline.act(c, o.optString("same"), o.optString("act"), o.optString("text"), told); else told.result(Reply.send(c, o.optString("same"), o.optString("text")));
         return OK;
     }
 
-    /** A call that rings (on), or is answered or over. */
-    static void call(Context context, String app, String who, boolean video, boolean on, Done done) {
-        put(context, () -> new JSONObject().put("call", on ? "ring" : "end").put("app", app).put("who", cut(who, 60)).put("video", video).put("emoji", Emoji.of(who)), done);
+    /** A call that rings (on), or is over; answered: because it was taken. offer: what the driver can do with it (Decline.offer), or
+     *  null; the car is then asked what was chosen. */
+    static void call(Context context, String app, String who, boolean video, boolean on, boolean answered, JSONObject offer, Done done) {
+        put(context, () -> {
+            JSONObject o = offer == null ? new JSONObject() : new JSONObject(offer.toString());
+            return o.put("call", on ? "ring" : "end").put("app", app).put("who", cut(who, 60)).put("video", video).put("answered", answered).put("emoji", Emoji.of(who, o.optString("replies")));
+        }, code -> { if (code == OK && offer != null) listen(context); if (done != null) done.result(code); });
     }
 
     /** The calendar's next days (Plan.java), only when the car's address is in a network this phone is in now.

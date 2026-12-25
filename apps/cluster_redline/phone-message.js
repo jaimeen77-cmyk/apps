@@ -5,13 +5,15 @@
 // phone through the helper (native/redline-lead/messages.js) and are kept in memory only while they wait to be read.
 const D = require('./display-config'), E = require('./phone-emoji');
 const LINE_MS = 8000, TURN_MS = 6000, MAX = 9, SIZE = 58, STEP = 66, ROWS = 3, PAD = 14, BAR_STEPS = 40;
-const VIEW = D.HUD_VIEW, OPEN = D.MSG_BOXES[0], LINE = D.MSG_BOXES[1], CALL = D.MSG_BOXES[2], CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
+const VIEW = D.HUD_VIEW, OPEN = D.MSG_BOXES[0], LINE = D.MSG_BOXES[1], CALL = D.MSG_BOXES[2], CALLS = D.MSG_BOXES.slice(2), CALL_KEEP_MS = 12000, CALL_MOST_MS = 90000;   // drawn at these sizes; shown where and as large as set (D.msgRect)
 // (1.6.74, the user: "hold it and choose") the roller held on an open message opens the ready replies, turned chooses, pressed sends
 // after WAIT_MS, pressed again takes it back. Only for a message the phone says can be answered.
 const HOLD_MS = 600, PICK_MS = 10000, WAIT_MS = 3000, SENDING_MS = 12000, DONE_MS = 2500;
 // (1.6.77, the user) these three, in this order, unless the phone app sends its own (written there, with each message)
 const REPLIES = ['I\'ll call you', 'I\'m driving', 'There in 10 minutes'], MOST_REPLIES = 8;
-const wordsOf = (own) => { const l = Array.isArray(own) ? own.filter((s) => typeof s === 'string' && s.trim()).slice(0, MOST_REPLIES) : []; return l.length ? l : REPLIES.map((s) => require('./strings').tr(s)); };
+// (1.6.88, the user: "these need their own setting") the texts for a call that is declined
+const CALL_REPLIES = ['I\'m driving and can\'t answer', 'I\'ll call you soon', 'Please text me'];
+const wordsOf = (own, first) => { const l = Array.isArray(own) ? own.filter((s) => typeof s === 'string' && s.trim()).slice(0, MOST_REPLIES) : []; return l.length ? l : (first || REPLIES).map((s) => require('./strings').tr(s)); };
 const COL = { tel: [60, 214, 110, 255], kakao: [254, 229, 0, 255], sms: [90, 170, 255, 255] }, WHITE = [255, 255, 255, 255], GREY = [175, 180, 190, 255], BOLD = { literal: true, font: 'bold' };
 /** What the fonts can draw: emoji and other symbols outside them taken out; what was only those said in words. */
 function plain(s, emoji) {
@@ -121,16 +123,79 @@ class CallState {
     set(m, at) {
         if (m.call !== 'ring') { this.now = null; return; }
         const emoji = E.of(m.emoji), c = withEmoji({ kind: 'call', app: m.app === 'kakao' ? 'kakao' : 'tel', who: plain(m.who, emoji).replace(/\n/g, ' '), video: m.video === true }, emoji);
+        // (1.6.88) what the phone can do with it, and whether the roller is kept from the car meanwhile
+        if (m.decline === true && m.same) Object.assign(c, { same: m.same, decline: true, answer: m.answer === true && m.gate === true, text: m.text === true }, Array.isArray(m.replies) ? { replies: m.replies } : {});
         if (!this.now || at - this.last >= CALL_KEEP_MS || JSON.stringify(c) !== JSON.stringify(this.now)) this.since = at;
         this.now = c; this.last = at;
     }
     clear() { this.now = null; }
     view(at) { if (this.now && at - this.last >= CALL_KEEP_MS) this.now = null; return this.now && at - this.since < CALL_MOST_MS ? this.now : null; }
 }
+/** (1.6.88, the user, from a mock-up: "holding it, not answer but send a message") the caller, and the roller held while it rings.
+ *  With the controller gate the roller is the app's meanwhile: short answers (the phone does it), held opens the texts while it
+ *  rings on, and the text chosen declines the call and goes after WAIT_MS. Without the gate the car hears the roller too, and a
+ *  press to choose could answer: there the call is declined as soon as it was held, and the text is chosen after that. */
+class CallBox extends MessageBox {
+    constructor(send) { super(send); this.calls = new CallState(); this.seen = null; this.held = null; this.gone = null; this.refused = null; this.taken = null; this.only = false; }
+    set(m, at) {
+        this.calls.set(m, at);
+        // taken on the phone while a text was being chosen
+        if (m.call !== 'ring' && m.answered && !this.refused && (this.mode === 'pick' || this.mode === 'wait')) this.clear();
+    }
+    clear() { super.clear(); this.held = this.refused = null; this.only = false; }
+    drop() { this.clear(); this.calls.clear(); this.seen = null; }
+    /** Whether the roller is for this now. */
+    takes() { return !!this.mode || !!(this.seen && this.seen.decline); }
+    /** Whether it is kept from the car. */
+    keeps() { return !!this.mode || !!(this.seen && this.seen.answer); }
+    ask(act, same, text) { const rid = 'c' + Date.now().toString(36) + '-' + (++this.count); return this.send({ t: 'reply', act, rid, same, text: text || '' }) ? rid : null; }
+    /** The call declined, once; false: the helper cannot be reached. */
+    refuse(now) {
+        if (this.refused) return true; this.refused = this.ask('decline', this.now.same);
+        if (!this.refused) { this.done('nodecline', now); return false; } this.gone = this.now.same; return true;
+    }
+    say(i, m) { return i === this.words.length && i >= 0 ? require('./strings').tr(this.refused ? 'No message' : 'Only decline') : super.say(i, m); }
+    press(now) {
+        if (!this.mode) { if (this.seen && this.seen.decline && !this.blocked) { this.down = now; this.held = this.seen; } return; }
+        if (this.mode !== 'pick' || this.blocked) { super.press(now); return; }
+        if (!this.refuse(now)) return;
+        if (this.pick >= this.words.length) this.end(now); else this.go('wait', WAIT_MS, now);
+    }
+    release(ms, now) {
+        if (this.down === null) return; const c = this.held; this.down = null; if (this.mode || this.blocked || !c) return;
+        if (ms >= HOLD_MS) this.hold(now); else if (c.answer) { this.taken = this.ask('answer', c.same); if (!this.taken) { this.now = c; this.done('noanswer', now); } }
+    }
+    hold(now) {
+        const c = this.held; this.down = null; this.now = c; this.refused = null; this.only = false; this.pick = 0; this.words = c.text ? wordsOf(c.replies, CALL_REPLIES) : [];
+        if (c.text && c.answer) this.go('pick', PICK_MS, now); else if (this.refuse(now)) { if (c.text) this.go('pick', PICK_MS, now); else this.end(now); }
+    }
+    /** Declined without a message: said when the phone says so. */
+    end(now) { this.only = true; if (this.refused === true) this.done('declined', now); else this.go('sending', SENDING_MS, now); }
+    submit(now) {
+        if (/^test/.test(this.now.same)) { this.done('test', now); return; }
+        this.sent = this.ask('text', this.now.same, this.words[this.pick]); if (this.sent) this.go('sending', SENDING_MS, now); else this.done('failed', now);
+    }
+    replied(m, now) {
+        if (this.taken && m.rid === this.taken) { this.taken = null; if (!m.ok && !this.mode && this.seen) { this.now = this.seen; this.done('noanswer', now); } return; }
+        if (this.refused && m.rid === this.refused) {
+            if (!m.ok) { this.gone = null; if (this.mode !== 'done') this.done('nodecline', now); return; }
+            this.refused = true; if (this.mode === 'sending' && this.only) this.done('declined', now); return;
+        }
+        super.replied(m, now);
+    }
+    done(result, now) { super.done(result === 'unknown' && this.only ? 'nodecline' : result, now); }
+    view(now, blocked) {
+        const v = super.view(now, blocked); if (blocked) { this.seen = null; return null; }
+        if (v) { v.call = true; if (this.only) v.only = true; return v; }
+        const c = this.calls.view(now); this.seen = c && !(this.gone && c.same === this.gone) ? c : null;
+        if (!this.seen) this.down = null; else if (this.down !== null && now - this.down >= HOLD_MS) { this.hold(now); return this.view(now, blocked); }
+        return this.seen;
+    }
+}
 const SAMPLE = () => { const { tr } = require('./strings'); return { app: 'kakao', reply: true, test: true, who: tr('Test'), room: '', text: tr('This is a test message. Turn the roller on the right of the steering wheel and the text moves up and down. Press it to close, hold it to choose a reply; nothing is sent. Is every line easy to read on the HUD?') }; };
 // (1.6.73) kind 'plan': the phone's schedule changed (phone-plan.js); (1.6.83) kind 'link': rain or snow ahead, the phone's
 // battery (phone-link.js): both in the caller's place
-const P = require('./phone-plan'), isLarge = (v) => ['open', 'pick', 'wait', 'sending', 'done'].indexOf(v.kind) >= 0, baseOf = (v) => (isLarge(v) ? OPEN : v.kind === 'line' ? LINE : CALL);
+const P = require('./phone-plan'), isLarge = (v) => ['open', 'pick', 'wait', 'sending', 'done'].indexOf(v.kind) >= 0, baseOf = (v) => (isLarge(v) ? OPEN : v.kind === 'line' ? LINE : v.kind === 'call' && v.decline ? CALLS[v.answer ? 2 : 1] : CALL);
 // (1.6.86, the user in the car: "only the reply to be sent was seen") the ready replies need the room of 100 %: a message made
 // smaller opens them at that size, so the ones above and below the chosen one always show
 const rectOf = (v, cfg) => D.msgRect(isLarge(v) && v.kind !== 'open' && cfg && cfg.hudMsgScale < 100 ? Object.assign({}, cfg, { hudMsgScale: 100 }) : cfg || {}, baseOf(v).key);
@@ -165,16 +230,17 @@ function drawReply(cv, v, g, c, say, rule) {
     const o = Math.round((g.h - OPEN.h) / 2);   // in the middle of a larger message
     const { fit } = require('./music-draw'), { tr } = require('./strings'), K = [0, 0, 0, 255], mid = (s, y, big, col, small) => { const w = g.w - 2 * PAD - 24; let size = big; while (small && size > small && rule.textWidth(s, size, BOLD) > w) size -= 2; y -= Math.round((big - size) * 0.36); const t = fit(rule, s, size, w, BOLD); say(t, (g.w - rule.textWidth(t, size, BOLD)) / 2, y, size, col, BOLD); };
     if (v.kind === 'done') {
-        const ok = v.result === 'sent';
-        if (!ok) { mid(tr({ test: 'Test: nothing was sent', failed: 'The reply was not sent', unknown: 'Not known if it was sent' }[v.result]), 134 + o, 56, v.result === 'test' ? WHITE : RED, 30); mid(v.result === 'test' ? v.text : tr('Check on the phone'), 206 + o, 42, GREY, 36); return; }
-        const t = tr('Reply sent'), x = (g.w - 80 - cv.textWidth(t, 58, BOLD)) / 2, G = COL.tel, y = 136 + o; cv.line(x, y - 20, x + 20, y + 2, 11, G); cv.line(x + 20, y + 2, x + 56, y - 44, 11, G); cv.text(t, x + 80, y, 58, WHITE, BOLD); mid(v.who + ' · ' + v.text, 206 + o, 42, GREY, 36); return;
+        const ok = v.result === 'sent' || v.result === 'declined';
+        if (!ok) { mid(tr({ test: 'Test: nothing was sent', failed: 'The reply was not sent', unknown: 'Not known if it was sent', nodecline: 'Could not decline', noanswer: 'Could not answer' }[v.result]), 134 + o, 56, v.result === 'test' ? WHITE : RED, 30); mid(v.result === 'test' ? v.text : tr('Check on the phone'), 206 + o, 42, GREY, 36); return; }
+        const t = tr(v.result === 'declined' ? 'Call declined' : 'Reply sent'), x = (g.w - 80 - cv.textWidth(t, 58, BOLD)) / 2, G = COL.tel, y = 136 + o; cv.line(x, y - 20, x + 20, y + 2, 11, G); cv.line(x + 20, y + 2, x + 56, y - 44, 11, G); cv.text(t, x + 80, y, 58, WHITE, BOLD); mid(v.who + (v.result === 'declined' ? '' : ' · ' + v.text), 206 + o, 42, GREY, 36); return;
     }
     head(cv, v, c, g.w - 2 * PAD, say, rule);
     if (v.kind === 'pick') {
         // the list: the chosen one in the middle, much larger than the one before and the one after it
         if (v.before) mid(v.before, 98 + o, 36, GREY, 28);
         cv.roundRect(PAD, 112 + o, g.w - 2 * PAD, 94, 18, c); mid(v.text, 183 + o, 70, K, 36); if (v.after) mid(v.after, 243 + o, 36, GREY, 28);
-    } else { mid(v.text, 142 + o, 58, WHITE, 30); mid(v.kind === 'wait' ? tr('Goes in {n} s · press to cancel').replace('{n}', v.sec) : tr('Sending'), 214 + o, 40, GREY, 26); }
+    } else if (v.only) mid(tr('Declining'), 160 + o, 58, WHITE, 30);
+    else { mid(v.text, 142 + o, 58, WHITE, 30); mid(v.kind === 'wait' ? tr('Goes in {n} s · press to cancel').replace('{n}', v.sec) : tr('Sending'), 214 + o, 40, GREY, 26); }
     if (v.kind !== 'sending') leftBar(cv, g, v.left, c);
 }
 function draw(v, box) {
@@ -183,7 +249,11 @@ function draw(v, box) {
     if (isLarge(v) && v.kind !== 'open') { drawReply(cv, v, g, c, say, rule); return cv; }
     if (v.kind === 'call') {
         handset(cv, 56, 58, 42, c); cv.text(tr(v.app === 'kakao' ? v.video ? 'FaceTalk' : 'VoiceTalk' : 'Call'), 114, 38, 34, c, BOLD);
-        say(fit(rule, v.who || tr('Unknown caller'), 58, g.w - 114 - PAD, BOLD), 114, 100, 58, WHITE, BOLD); return cv;
+        say(fit(rule, v.who || tr('Unknown caller'), 58, g.w - 114 - PAD, BOLD), 114, 100, 58, WHITE, BOLD);
+        // what the roller does: short, held
+        const does = (key, what, y, col) => { cv.text(key, 16, y, 38, col, BOLD); const x = 16 + cv.textWidth(key, 38, BOLD) + 16; cv.text(fit(cv, what, 38, g.w - x - PAD, BOLD), x, y, 38, GREY, BOLD); };
+        if (v.decline) { let y = 164; if (v.answer) { does(tr('Press briefly'), tr('Answer the call'), y, WHITE); y += 54; } does(tr('Hold down'), tr(v.text ? 'Decline, send a message' : 'Decline the call'), y, c); }
+        return cv;
     }
     if (v.kind === 'line') {
         const more = v.more ? '+' + v.more : '', mw = more ? cv.textWidth(more, 38, BOLD) + 18 : 0, t = fit(rule, v.who, 50, g.w - 94 - mw - 24 - 30 - PAD, BOLD), tw = rule.textWidth(t, 50, BOLD);
@@ -230,4 +300,4 @@ class MessageOverlay {
     }
     close() { [this.layer, this.back].forEach((o) => { if (o) this.client.drop(o.ref); }); this.layer = this.back = null; }   // its picture not kept between messages
 }
-module.exports = { MessageBox, CallState, CALL, CALL_KEEP_MS, MessageOverlay, isLarge, wordsOf, HOLD_MS, PICK_MS, WAIT_MS, SENDING_MS, DONE_MS, SAMPLE, rectOf, boxOf, openBox, coverOf, preview, rowsOf, plain, draw, sized, sizeOf, SIZE, PAD, OPEN, LINE, LINE_MS, TURN_MS, ROWS };
+module.exports = { CallBox, MessageBox, CallState, CALL, CALL_KEEP_MS, MessageOverlay, isLarge, wordsOf, HOLD_MS, PICK_MS, WAIT_MS, SENDING_MS, DONE_MS, SAMPLE, rectOf, boxOf, openBox, coverOf, preview, rowsOf, plain, draw, sized, sizeOf, SIZE, PAD, OPEN, LINE, LINE_MS, TURN_MS, ROWS };

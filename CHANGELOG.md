@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.88 (a call declined with a message), lead helper 0.15.13, phone app 1.11
+
+- The user: "can holding it, instead of answering, send a message?" and "the decline messages need their own setting"; picked from a mock-up. While a call rings, the steering wheel's right roller held 0.6 s opens the decline messages; turned chooses, pressed declines the call and sends the text after 3 s (pressed again: no text). The last choice declines without a text.
+- The phone app has a section of its own, Decline messages, with its own switch and texts. Phone calls are declined and answered through Android's `TelecomManager`, the text goes by `SmsManager` and the HUD shows what the phone says of it. New permissions, asked for in the app: phone, call log (Android wants it for the number of the ringing call), SMS.
+- Only a Korean mobile number gets a text; a service number, a landline or a hidden number is only declined. KakaoTalk calls: declined by their notification's own button when it has one; the message goes as a KakaoTalk reply when one of that person's notifications can be answered.
+- With the controller gate (`mgu-inputgate` 1.3.0) the roller is kept from the car while such a call shows, and a short press answers through the phone. Without it a short press stays the car's, and the call is declined as soon as the roller was held, before the text is chosen, so that choosing cannot answer it.
+- A call being talked on is never ended. The number stays in the phone's memory: not sent to the car, not in the notes.
+- The user: "put the apps it needs in the app's description": the Store descriptions and the READMEs list what is installed with it and what is optional (the phone app, the controller gate) and how to get those.
+- Not tried on a phone or in a car yet. Not known: whether the car itself answers when the roller is held.
+- Tests: `phone-message` (the caller's box, the helper, the worker), `native/hud-message/test` (`DeclineTest`, `ScreenTest`, `PhrasesTest`).
+
 ## HUD Redline 1.6.87 (no phone weather without the car's place, or of a place left far behind)
 
 - The user asked whether the weather could be of another place. The phone asks for it where the car is, but without internet on the way the last one stayed for up to an hour, its rain and snow news for up to 3 hours. Now it is dropped once the car is 25 km from where it came, and the car's own camera and wipers decide again.
