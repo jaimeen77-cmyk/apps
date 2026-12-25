@@ -34,6 +34,7 @@ const KO={
  'Test':'시험',
  'This is a test message. Turn the roller on the right of the steering wheel and the text moves up and down. Press it to close, hold it to choose a reply; nothing is sent. Is every line easy to read on the HUD?':'시험 메시지입니다. 핸들 오른쪽 롤러를 돌리면 글이 위아래로 움직입니다. 짧게 누르면 닫히고, 길게 누르면 답장을 고를 수 있습니다. 시험이라 보내지는 않습니다. HUD에서 모든 줄이 잘 보이는지 확인해 주세요.',
  'Hold to reply':'길게 눌러 답장','Choose a reply':'답장 고르기','Reply':'답장','I\'m driving':'운전 중이에요','There in 10 minutes':'10분 뒤 도착해요','I\'ll call you':'전화할게요','No reply':'답장 안 함',
+ 'I\'m driving and can\'t answer':'운전 중이라 못 받아요','I\'ll call you soon':'곧 전화할게요','Please text me':'문자로 남겨 주세요','No message':'문자 안 보냄','Only decline':'문자 없이 거절','Call declined':'전화 거절했어요','Declining':'거절하는 중','Could not decline':'거절하지 못했어요','Could not answer':'받지 못했어요','Press briefly':'짧게','Hold down':'길게','Answer the call':'받기','Decline the call':'거절','Decline, send a message':'안 받고 메시지',
  'Goes in {n} s · press to cancel':'{n}초 뒤 보냄 · 누르면 취소','Sending':'보내는 중','Reply sent':'보냈어요','The reply was not sent':'답장을 못 보냈어요','Not known if it was sent':'보냈는지 확인 못 했어요','Check on the phone':'폰에서 확인하세요','Test: nothing was sent':'시험이라 보내지 않았어요',
 
  'HUD · give way to ACC':'HUD · ACC 양보','Stock ACC area':'순정 ACC 자리',

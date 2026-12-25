@@ -179,6 +179,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.4: a message's emoji and picture, as the phone app 1.2 sends them, checked and passed on (app 1.6.71); a message may be 512 KB.
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
+- 0.15.13: the phone app 1.11; a ringing call says what the phone can do with it, and `answer`, `decline` or `text` goes back over `/msg/wait`. The caller's number never leaves the phone (app 1.6.87).
 - 0.15.12: the phone app 1.10; the page's firewall rule is tried again every 5 s for two minutes when the first try fails (app 1.6.85).
 - 0.15.11: `POST /msg/link`: the phone app 1.9's battery and weather handed to the app; answered with the car's place rounded to 0.05 degrees, sealed, only while the app has the phone's weather on. Nothing of it kept or logged (app 1.6.83).
 - 0.15.10: carries the phone app 1.8, which says whether the car answers now (app 1.6.81).

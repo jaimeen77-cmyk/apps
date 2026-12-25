@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -31,6 +32,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -154,13 +156,36 @@ public final class MainActivity extends Activity {
         head("폰 배터리");
         check("배터리가 적을 때 알림", "15%가 되면 한 번 알립니다", "battery");
         head("답장");
-        check("차에서 고른 답장 보내기", "롤러를 길게 누르면 아래 순서로 나옵니다", "reply");
-        if (Car.prefs(this).getBoolean("reply", true)) phrases();
+        check("차에서 고른 답장 보내기", "메시지에서 롤러를 길게 누르면 나옵니다", "reply");
+        if (Car.prefs(this).getBoolean("reply", true)) phrases(Phrases.MESSAGE);
         if (paired) button("시험 메시지 보내기", RED, () -> {
             say(MESSAGE, "보내는 중");
             Car.send(this, "kakao", "시험", "", "폰에서 보낸 시험 메시지입니다. 이 글이 HUD에 보이면 연결이 잘 된 것입니다. 롤러를 길게 눌러 답장도 골라 보세요. 😀🚗❤️", Reply.TEST + Long.toHexString(System.currentTimeMillis()), null, true, code -> runOnUiThread(() -> say(MESSAGE, result(code))));
         });
+        head("전화 거절 메시지");
+        check("전화 거절하고 문자 보내기", "전화가 울릴 때 롤러를 길게 누르면 나옵니다", "decline");
+        if (Decline.on(this)) {
+            callRights(); phrases(Phrases.CALL);
+            if (paired) button("시험 전화 보내기", RED, () -> { say(MESSAGE, "보내는 중"); Decline.test(this, code -> runOnUiThread(() -> say(MESSAGE, code == Car.OK ? "차에 시험 전화를 보냈습니다. 약 20초 동안 울립니다." : result(code)))); });
+        }
         said(MESSAGE);
+    }
+
+    /** (1.11) What the phone must allow for it, each with what does not work without it. */
+    private void callRights() {
+        boolean calls = Decline.may(this, Decline.CALLS), number = Decline.may(this, Decline.NUMBER), text = Decline.may(this, Decline.TEXT);
+        if (calls && number && text) { note("문자는 휴대폰 번호로 온 전화에만 보냅니다. 요금제에 따라 문자 요금이 나올 수 있습니다. 보이스톡은 그 사람의 카톡 알림에 답할 수 있을 때 카톡으로 보냅니다.", GREY); return; }
+        fact("전화 권한", calls ? "허용됨" : "꺼짐: 거절 못 함", calls); fact("통화 기록 권한", number ? "허용됨" : "꺼짐: 번호를 모름", number); fact("문자 권한", text ? "허용됨" : "꺼짐: 문자 못 보냄", text);
+        button("권한 허용하기", RED, this::askCalls);
+        if (Car.prefs(this).getBoolean("callsAsked", false)) { note("문자 권한에서 '제한된 설정'이라고 나오거나 허용할 수 없으면, 앱 정보를 열고 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 허용해 주세요.", GREY); button("앱 정보 열기", BUTTON, () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, mine()))); }
+    }
+    private void askCalls() {
+        List<String> l = new ArrayList<>();
+        for (String[] some : new String[][] { Decline.CALLS, Decline.NUMBER, Decline.TEXT }) for (String p : some) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) l.add(p);
+        boolean again = false;
+        for (String p : l) again |= shouldShowRequestPermissionRationale(p);
+        if (Car.prefs(this).getBoolean("callsAsked", false) && !again) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, mine()));
+        else if (!l.isEmpty()) requestPermissions(l.toArray(new String[0]), 2);
     }
 
     /** (1.9) When it last came, or what it waits for. */
@@ -211,7 +236,7 @@ public final class MainActivity extends Activity {
             note("최근 기록 (이름과 내용은 남기지 않습니다)", WHITE);
             for (String l : Note.last(this, 12)) { TextView t = words(l, 13, GREY); t.setPadding(0, dp(3), 0, dp(3)); page.addView(t); }
         }
-        note("카톡, 문자, 전화, 일정, 배터리는 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
+        note("카톡, 문자, 전화, 일정, 배터리는 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 전화 거절 메시지는 이 앱이 전화 건 사람에게 문자로 보냅니다. 전화번호는 차로 보내거나 저장하지 않습니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
     }
 
     private void update() {
@@ -238,6 +263,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code, String[] what, int[] got) {
         super.onRequestPermissionsResult(code, what, got);
+        if (code == 2) { if (got.length > 0) Car.prefs(this).edit().putBoolean("callsAsked", true).apply(); show(); return; }
         if (got.length > 0) Car.prefs(this).edit().putBoolean("planAsked", true).apply();
         if (Plan.on(this) && Car.paired(this)) sendPlan(); else show();
     }
@@ -255,25 +281,25 @@ public final class MainActivity extends Activity {
     }
 
     /** (1.6) The ready replies: each kept as it is written. */
-    private void phrases() {
-        List<String> l = Phrases.rows(this);
+    private void phrases(Phrases p) {
+        List<String> l = p.rows(this);
         for (int i = 0; i < l.size(); i++) {
             int at = i;
             LinearLayout row = row(); row.setBackground(shape(FIELD, 9)); row.setPadding(dp(4), 0, dp(4), 0);
-            EditText e = new EditText(this); e.setText(l.get(i)); e.setTextSize(16.5f); e.setTextColor(WHITE); e.setHintTextColor(0xFF7F8893); e.setBackground(null); e.setPadding(dp(10), 0, dp(4), 0); e.setMinHeight(dp(48)); e.setSingleLine(true); e.setHint("답장 문구"); e.setSaveEnabled(false);
+            EditText e = new EditText(this); e.setText(l.get(i)); e.setTextSize(16.5f); e.setTextColor(WHITE); e.setHintTextColor(0xFF7F8893); e.setBackground(null); e.setPadding(dp(10), 0, dp(4), 0); e.setMinHeight(dp(48)); e.setSingleLine(true); e.setHint(p == Phrases.CALL ? "거절 메시지" : "답장 문구"); e.setSaveEnabled(false);
             e.setFilters(new InputFilter[] { new InputFilter.LengthFilter(Phrases.LETTERS) });
             e.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
                 @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
-                @Override public void afterTextChanged(Editable s) { l.set(at, s.toString()); Phrases.keep(MainActivity.this, l); }
+                @Override public void afterTextChanged(Editable s) { l.set(at, s.toString()); p.keep(MainActivity.this, l); }
             });
             row.addView(e, wide());
-            if (i > 0) small(row, "위로", () -> { Collections.swap(l, at, at - 1); Phrases.keep(this, l); show(); });
-            small(row, "지우기", () -> { l.remove(at); if (l.isEmpty()) Phrases.reset(this); else Phrases.keep(this, l); show(); });
+            if (i > 0) small(row, "위로", () -> { Collections.swap(l, at, at - 1); p.keep(this, l); show(); });
+            small(row, "지우기", () -> { l.remove(at); if (l.isEmpty()) p.reset(this); else p.keep(this, l); show(); });
             add(row, 8);
         }
-        if (l.size() < Phrases.MOST) button("문구 더하기", BACK, () -> { l.add(""); Phrases.keep(this, l); show(); });
-        if (Car.prefs(this).contains("phrases")) button("처음 문구로 되돌리기", BACK, () -> { Phrases.reset(this); show(); });
+        if (l.size() < Phrases.MOST) button("문구 더하기", BACK, () -> { l.add(""); p.keep(this, l); show(); });
+        if (p.changed(this)) button("처음 문구로 되돌리기", BACK, () -> { p.reset(this); show(); });
     }
     private void small(LinearLayout row, String s, Runnable r) { TextView b = words(s, 14, GREY); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(48)); b.setPadding(dp(10), 0, dp(10), 0); b.setBackground(press(FIELD, 9)); b.setOnClickListener(v -> r.run()); row.addView(b); }
 
@@ -289,7 +315,7 @@ public final class MainActivity extends Activity {
         TextView b = words(s, color == BACK ? 15 : 16.5f, color == BACK ? GREY : WHITE); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(48)); b.setPadding(dp(12), dp(8), dp(12), dp(8)); b.setBackground(press(color, 9)); b.setOnClickListener(v -> r.run()); add(b, 10);
     }
     private void check(String s, String more, String key) {
-        toggle(s, more, Car.prefs(this).getBoolean(key, true), on -> { Car.prefs(this).edit().putBoolean(key, on).apply(); if (key.equals("reply") || key.equals("weather") || key.equals("rain")) { Link.again(); show(); } if (key.equals("plan")) { show(); if (!on && Car.paired(this)) Car.plan(this, null); } });
+        toggle(s, more, Car.prefs(this).getBoolean(key, true), on -> { Car.prefs(this).edit().putBoolean(key, on).apply(); if (key.equals("reply") || key.equals("decline") || key.equals("weather") || key.equals("rain")) { Link.again(); show(); } if (key.equals("plan")) { show(); if (!on && Car.paired(this)) Car.plan(this, null); } });
     }
     /** The whole row switches it. */
     private void toggle(String s, String more, boolean now, Set set) {

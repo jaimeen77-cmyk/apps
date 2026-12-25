@@ -25,7 +25,7 @@ final class Reply {
     private static final Pattern SERVICE = Pattern.compile("1[5-8]\\d{6}|0[68]0\\d{6,8}|\\d{3,6}");
 
     private static final class Way {
-        PendingIntent go; RemoteInput[] in; RemoteInput words; String key, chat, why;
+        PendingIntent go; RemoteInput[] in; RemoteInput words; String key, chat, why, alone;
     }
     private static final Map<String, Way> ways = new LinkedHashMap<String, Way>() {
         @Override protected boolean removeEldestEntry(Map.Entry<String, Way> e) { return size() > KEEP; }
@@ -39,6 +39,7 @@ final class Reply {
     static synchronized boolean keep(Context c, String token, String key, String app, String chat, String who, String text, Notification n) {
         Way w = new Way();
         // the chat's own id when the app gives one
+        w.alone = app.equals("kakao") && chat.equals(who) && !who.isEmpty() ? who : null;
         w.key = key; w.chat = n.getShortcutId() != null ? n.getShortcutId() : chat;
         chats.put(key, w.chat);
         if (!Car.prefs(c).getBoolean("reply", true)) w.why = "replies switched off";
@@ -50,6 +51,19 @@ final class Reply {
     }
 
     static boolean takesNone(String who, String text) { return BULK.matcher(text).find() || SERVICE.matcher(who.replaceAll("[\\s()+-]", "")).matches(); }
+
+    /** (1.11) The token of the newest message in the chat with this person alone that can be answered; null: none, or two chats
+     *  with someone of that name, where it could go to the wrong one. */
+    static synchronized String to(String who) {
+        String token = null, chat = null;
+        for (Map.Entry<String, Way> e : ways.entrySet()) {
+            Way w = e.getValue();
+            if (w.go == null || w.alone == null || !w.alone.equals(who) || !w.chat.equals(chats.get(w.key))) continue;
+            if (chat != null && !chat.equals(w.chat)) return null;
+            token = e.getKey(); chat = w.chat;
+        }
+        return token;
+    }
 
     /** For the notes: no name, no text. */
     static synchronized String why(String token) { Way w = ways.get(token); return w == null || w.why == null ? "can be answered" : w.why; }
