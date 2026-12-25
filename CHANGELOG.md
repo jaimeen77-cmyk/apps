@@ -2,6 +2,10 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.90 (the lane picture's turn arrows can be off)
+
+- A user, passed on: with the HUD turn signal drawn in the same arrows, those beside the car in Basic+ are confusing; an option to hide them. Lane lines, More settings: `Turn arrows (Basic+, 8-bit) · On / Off` (`hudLaneArrows`), on at first as before. Off, only the three arrows go: the car's rear lamp still flashes, and the bend, the frame round the car ahead and the coloured road stay. Kept in a favourite and for each driver, as the other lane settings are.
+
 ## HUD Redline 1.6.89 (the M mark again)
 
 - The user: "bring the M mark back; a button to show it under the layouts when choosing one, and once on, in Position / size too". `M mark · Off / On` on the layout picker, HUD and cluster apart, reached with the controller after the last layout. Off until shown; a Redline layout that had its mark on before 1.6.84 shows it again.

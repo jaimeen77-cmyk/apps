@@ -1,4 +1,4 @@
-# HUD Redline 1.6.89 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.90 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.13**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.89** at the top right means it is done.
+4. Open the app: **v1.6.90** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -277,6 +277,7 @@ Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-posi
 | Drive modes shown in (1.5.22) | Sport / Comfort / Eco / Adaptive (any of them; all at first) | The lane lines show only in the modes chosen; from 1.5.29 the headway badge (with its moving-off alert) too, even with the lane lines off; a press adds or takes one away. Sport Plus, Sport Individual, the PHEV sports and Boost count as **Sport**, Comfort Plus / Individual as **Comfort**, Eco Pro Plus / Individual as **Eco**. Any other mode (off-road, electric, ...) and a mode not known yet count as **Comfort**. |
 | Lane colour | Default (dark road) / Lime green | Lime green is lighter nearer the car. With side lanes, all three lanes alike. Not in 8-bit. |
 | Car colour | Grey / White | The cars in the picture. Not in 8-bit. |
+| Turn arrows (1.6.90) | On (default) / Off | The amber arrows beside our car in Basic+ and 8-bit. Off, only the arrows go; our car's rear lamp still flashes. Apart from the HUD turn signal. |
 | Cut-in and pedestrian warnings | On (default) / Off | A car cutting in and a pedestrian or cyclist in our path drawn in the warning colour on the lane picture (lane lines on). |
 | Lane line warning | Off / 1 cm / 5 cm (default) / 10 cm | That close to a line, its half turns amber. Over the line it is red whatever this says. |
 
@@ -285,7 +286,7 @@ Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-posi
 - **Bends**: the road bends as far as the steering wheel is turned: the bend being driven now, not the one ahead. At any speed, in a car park and at junctions too (1.6.67). With the turn signal on only from 20 degrees of wheel, so a lane change hardly bends it. In the first 20 s or so of driving, while the wheel's straight-ahead angle is learned, a gentle bend may not show. On a right bend the numbers move to the top left.
 - **A frame round the car ahead**: cyan, amber when close, red when dangerous.
 - **The road up to it** takes that amber or red while closing in on it.
-- **Turn arrows**: three amber arrows on the side of the turn signal, flashing with the lamp.
+- **Turn arrows**: three amber arrows on the side of the turn signal, flashing with the lamp. **More settings** can turn them off (1.6.90).
 
 **8-bit** draws the same in large dots: the car ahead violet (a truck green), others blue-grey; people, cyclists and motorbikes each have their own figure (1.6.64). The car ahead is not drawn nearer than 13 m; its number goes on counting.
 

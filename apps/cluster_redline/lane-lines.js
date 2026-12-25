@@ -271,7 +271,7 @@ function draw(v, w, h, hold) {
         cv.roundRect(lx - lw / 2, ly - lh / 2, lw, lh, lh / 2, [255, 176, 40, 255]);
         cv.roundRect(lx - lw * 0.3, ly - lh * 0.25, lw * 0.6, lh * 0.5, lh / 4, [255, 236, 170, 255]);
     });
-    if (plus && t && t.lit && t.indicator !== 'off') { const y = by - ch * 0.42;
+    if (plus && v.arrows !== false && t && t.lit && t.indicator !== 'off') { const y = by - ch * 0.42;
         [['left', -1], ['right', 1]].filter(([sd]) => t.indicator === sd || t.indicator === 'both').forEach(([, s]) => { for (let i = 0; i < 3; i++) { const x = CX + s * (cw / 2 + 4 + i * 6.5); cv.polyline([[x, y - 6], [x + s * 4, y], [x, y + 6]], 2.4, [255, 170, 40, 255]); } }); }
     return cv.canvas;
 }
@@ -296,7 +296,7 @@ class LaneOverlay {
         // (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) no longer held: every camera value drawn as it comes
         if (!preview && STEADY) v = this.steady(v);
         const tn = turn && turn.indicator && turn.indicator !== 'off' ? { indicator: turn.indicator, lit: !!turn.lit } : null;
-        v = Object.assign({}, v, { surface, turn: tn, cars: !own && cfg.hudLaneCars === 'white' ? 'white' : 'grey', look, bend: look === 'basic' ? 0 : v.bend || 0 });
+        v = Object.assign({}, v, { surface, turn: tn, cars: !own && cfg.hudLaneCars === 'white' ? 'white' : 'grey', look, arrows: cfg.hudLaneArrows !== 'off', bend: look === 'basic' ? 0 : v.bend || 0 });
         const ct = v.wide && v.cut ? [!!v.cut.left, !!v.cut.right] : null;
         const ld = v.lead && typeof v.lead.gap === 'number' ? [Math.round(v.lead.gap * 2) / 2, v.lead.level, Math.round(v.lead.closing || 0), v.lead.type, !!v.lead.go] : null;
         const al = v.alert ? [v.alert.type, Math.round(v.alert.x), Math.round(v.alert.y * 5) / 5, v.alert.level, v.alert.dir, v.alert.label] : null;
@@ -305,14 +305,14 @@ class LaneOverlay {
         // line's kind and colour (it is drawn at a fixed place), not its centimetres, angle and the lane's width, which
         // redrew and sent the same picture each time the camera moved a line by 5 cm
         const side = (s) => (s ? [s.type, s.color] : null);
-        const key = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars, look, v.bend, ct]);
+        const key = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld, !!v.faded, al, tn && tn.lit ? tn.indicator : '', sd, v.cars, look, v.arrows, v.bend, ct]);
         // (1.5.109, the user: probe-5, the lane picture still 4-7.5 % of a core: the car ahead's gap and the cars beside
         // redrew it 4-5 times a second) at most twice a second for places alone: the car ahead's gap and closing speed,
         // the cars beside and a road alert's place wait up to 0.5 s and the newest is drawn then. What it warns of (a
         // line's kind, the lane warnings, a car ahead or beside appearing or leaving, its level, the blind spot, a road
         // alert, the turn signal) is drawn at once
         const t = typeof now === 'number' && isFinite(now) ? now : Date.now();
-        const urgent = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld && [ld[1], ld[3], ld[4]], !!v.faded, al && [al[0], al[3], al[4], al[5]], tn && tn.lit ? tn.indicator : '', sd && [sd[0].length, sd[1]], v.cars, look, ct]);
+        const urgent = JSON.stringify([side(v.left), side(v.right), v.levels, surface, ld && [ld[1], ld[3], ld[4]], !!v.faded, al && [al[0], al[3], al[4], al[5]], tn && tn.lit ? tn.indicator : '', sd && [sd[0].length, sd[1]], v.cars, look, v.arrows, ct]);
         const due = preview || l.urgent !== urgent || !(t >= l.drawnAt && t - l.drawnAt < LANE_HOLD_MS);
         if (l.key !== key && due) { l.urgent = urgent; l.drawnAt = t; const im = draw(v, r.w, r.h, l), px = l.px && l.px.length === r.w * r.h * 4 ? l.px.fill(0) : (l.px = Buffer.alloc(r.w * r.h * 4));   // (1.5.11) reused
             for (let y = 0; y < Math.min(r.h, im.h); y++) Buffer.from(im.d.buffer, im.d.byteOffset + y * im.w * 4, Math.min(r.w, im.w) * 4).copy(px, y * r.w * 4);

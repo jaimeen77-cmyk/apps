@@ -96,7 +96,7 @@ function paint(v) {
     const ay = wide ? 16 : 24;   // over a car beside us; without the side lanes under the numbers
     [['left', -1], ['right', 1]].filter(([sd]) => lit[sd]).forEach(([, s]) => { const x = CX + s * 8 - (s > 0 ? 1 : 0);
         g.box(x - s * 3, YB - 7, x + s * 3, YB - 4, AMBER); g.box(x - s, YB - 6, x + s, YB - 5, [255, 236, 170]);
-        for (let i = 0; i < 3; i++) for (let q = 0; q < 5; q++) { const a = CX + s * (12 + i * 5 + (q < 3 ? q : 4 - q)); g.box(a, ay + q, a + s, ay + q, AMBER); } });
+        if (v.arrows !== false) for (let i = 0; i < 3; i++) for (let q = 0; q < 5; q++) { const a = CX + s * (12 + i * 5 + (q < 3 ? q : 4 - q)); g.box(a, ay + q, a + s, ay + q, AMBER); } });
     return g;
 }
 /** The words (a road alert's, Moving off): the app's letters in half dots (Korean is not legible in whole ones), each
