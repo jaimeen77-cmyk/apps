@@ -236,7 +236,7 @@ function vector(cv,x,y,s){
    if(v>>>24){const p=(row*im.w+col)*4;cv.fillRect(x+(a+col)*s,y+(b+row)*s,(end-col)*s,s,[im.d[p],im.d[p+1],im.d[p+2],im.d[p+3]]);}col=end;}}}};
 }
 // the HUD arrangement's buttons are narrow: shorter names there
-const CHIP_NAMES={Dest:'To destination',Blind:'Blind spot both',BlindLeft:'Blind spot left',BlindRight:'Blind spot right',ArPlace:'AR place name'};
+const CHIP_NAMES={Dest:'To destination',Blind:'Blind spot both',BlindLeft:'Blind spot left',BlindRight:'Blind spot right',ArPlace:'AR place name'},CHIP_SHORT={'Whole layout':'Whole','All readouts':'Readouts all'};
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();this.arrangeReset=null;}
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
@@ -1814,7 +1814,9 @@ class SettingsPage{
   // whole layout about its centre (the element seemed to move, not grow) and Move moved the element twice as far
   // (Whole layout: RpmGauge, uniform only on a Redline layout; the default design's RPM gauge is a part like the others)
   const isWhole=v=>v.key==='RpmGauge'&&v.uniform,whole=parts.some(v=>isWhole(v)&&this.layoutSelected.has(v.key));
-  if(only||(isWhole(p)||whole)&&!this.layoutSelected.has(p.key))this.layoutSelected=new Set([p.key]);else if(this.layoutSelected.has(p.key))this.layoutSelected.delete(p.key);else this.layoutSelected.add(p.key);
+  if(only||(isWhole(p)||whole)&&!this.layoutSelected.has(p.key))this.layoutSelected=new Set([p.key]);else if(this.layoutSelected.has(p.key))this.layoutSelected.delete(p.key);else{this.layoutSelected.add(p.key);
+   // (1.6.84) all the readouts, or one of them: together they would move twice as far
+   if(RL.active(this.config(),this.display())&&RL.members(this.config(),this.display()).length&&/^RlRead/.test(p.key))this.layoutSelected.forEach(k=>{if(k!==p.key&&(p.key==='RlRead'?/^RlRead[A-D]$/.test(k):k==='RlRead'))this.layoutSelected.delete(k);});}
   this.layoutPart=this.layoutSelected.has(p.key)?index:Math.max(0,parts.findIndex(v=>this.layoutSelected.has(v.key)));this.choice=index;const refresh=this.previewRefresh();if(refresh.layoutPreview!==undefined)this.settings.set('layoutPreview',refresh.layoutPreview);this.changed();
  }
  selectedLayoutParts(){return this.layoutParts().filter(p=>this.layoutSelected.has(p.key));}
@@ -2084,7 +2086,7 @@ class SettingsPage{
  const after=Object.assign({},cfg,changes);return JSON.stringify(parts.map(p=>this.rlRect(cfg,p)))===JSON.stringify(parts.map(p=>this.rlRect(after,p)));}
  partBase(cfg,p){
   const display=this.display();
-  if(RL.active(cfg,display)){const e=RL.elements(cfg,display).find(v=>v.key===p.key);return e?RL.bounds({config:cfg,rpm:0,gear:'--',aux:{}},e.id,display):null;}
+  if(RL.active(cfg,display)){const e=RL.parts(cfg,display).find(v=>v.key===p.key);return e?RL.bounds({config:cfg,rpm:0,gear:'--',aux:{}},e.id,display):null;}
   const {Canvas}=require('./kit/canvas');let box=null;const noop=()=>{},text=new Canvas(1,1),painter=display==='hud'?HUD:CLUSTER;
   const cv={clear:noop,text:noop,line:noop,polyline:noop,quad:noop,arc:noop,fillRect:noop,roundRect:noop,blit:noop,gradientRect:noop,textWidth:(v,z,o)=>text.textWidth(v,z,o),part:(c,d,n,b)=>{if(d!==display||n!==p.key||!b)return;box=box?{x:Math.min(box.x,b.x),y:Math.min(box.y,b.y),w:Math.max(box.x+box.w,b.x+b.w)-Math.min(box.x,b.x),h:Math.max(box.y+box.h,b.y+b.h)-Math.min(box.y,b.y)}:Object.assign({},b);}};
   try{painter.draw({config:Object.assign({},cfg,{[display+p.key+'Hidden']:false}),rpm:0,gear:this.liveState&&this.liveState.gear||'--',aux:{}},cv);}catch(e){}
@@ -2154,8 +2156,8 @@ class SettingsPage{
  rawRects(cfg,p){
   if(this.rectKind()){const k=p.kind||this.layoutKind,r=D.unclamped(()=>{const a=this.lampRect(cfg,p);return (Array.isArray(a)?a:a?[a]:[]);});return {rects:r,area:D.HUD_VIEW};}
   const display=this.display();if(!RL.active(cfg,display)||p.key==='RpmGauge')return null;
-  const face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display),e=RL.elements(cfg,display).find(v=>v.key===p.key),b=e&&RL.bounds({config:cfg,rpm:0,gear:'--',aux:{}},e.id,display);
-  return b?{rects:[RL.partRect(cfg,layout,b,e.key,display)],area:RL.room(face,display)||face}:null;
+  const face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},at=RL.partAt(cfg,RL.rect(cfg,face,display),display,face,p.key);
+  return at?{rects:[at.raw],area:RL.room(face,display)||face}:null;
  }
  // (how far past the edge, summed: a part already a little past it after a move is held at the edge; it may not get further)
  wouldLeave(cfg,parts,changes){const c=Object.assign({},cfg,changes),over=(r)=>!r?0:r.rects.reduce((n,q)=>n+(q?Math.max(0,r.area.x-q.x)+Math.max(0,r.area.y-q.y)+Math.max(0,q.x+q.w-r.area.x-r.area.w)+Math.max(0,q.y+q.h-r.area.y-r.area.h):0),0);
@@ -2166,7 +2168,11 @@ class SettingsPage{
  arranging(){return this.placeDisplay==='hud'&&!this.bcEdit&&(!this.layoutKind||this.layoutKind==='features');}
  // the buttons: every layout part and every feature (the user: those off grey, only those on can be moved)
  arrangeChips(cfg){const face=D.partsFor('hud',cfg).map((p,i)=>({p,i,kind:null,id:'partL'+i})),
-  feat=FEATURE_PARTS.map((p,i)=>({p,i,kind:'features',id:'part'+i}));return {face,feat};}
+  all=FEATURE_PARTS.map((p,i)=>({p,i,kind:'features',id:'part'+i})),ar=c=>c.p.kind==='arnav';
+  // (the user) AR navigation is a HUD layout, not a feature: its parts in the layout's row, only with that layout
+  return {face:cfg.hudDesign==='rl-arnav'?face.concat(all.filter(ar)):face,feat:all.filter(c=>!ar(c))};}
+ // (the user) a layout itself is not switched on and off here; one hidden before 1.6.84 can still be brought back
+ arrangeFixed(cfg,p,kind){return (kind?p.key==='ArNav':p.key==='RpmGauge'&&RL.active(cfg,'hud'))&&!cfg.hudRpmGaugeHidden;}
  arrangePick(chip,at){if((this.layoutKind||null)!==chip.kind){this.layoutKind=chip.kind;this.layoutSelected=new Set();this.layoutPart=0;}
   this.arrangeReset=null;this.layoutNote=null;this.selectLayoutPart(chip.i);this.choice=at;}
  // whether a part is on: a feature by its own setting, a layout part by its Hidden
@@ -2176,10 +2182,9 @@ class SettingsPage{
   if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
  // (the user) Turn feature on / off switches the features themselves off, and one that is off on again; what was turned off
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
- arrangeSwitch(){const parts=this.selectedLayoutParts(),kind=this.layoutKind;if(!parts.length)return;let cfg=this.config();const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
-  let was={};try{was=JSON.parse(this.settings.get('arrangeWas')||'{}')||{};}catch(e){was={};}let refused=false;
-  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){values['hud'+p.key+'Hidden']=!on;return;}const r=switched(cfg,p,on,was);if(!r){refused=true;return;}was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);});
-  if(refused){this.layoutNote={at:Date.now(),text:'Only with the AR navigation layout'};this.changed();return;}
+ arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
+  let was={};try{was=JSON.parse(this.settings.get('arrangeWas')||'{}')||{};}catch(e){was={};}
+  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){values['hud'+p.key+'Hidden']=!on;return;}const r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);});
   if(kind)values.arrangeWas=JSON.stringify(was);
   this.setValues(values);const names=parts.map(p=>tr(p.kind==='nav'&&p.key==='Text'?'Navigation text':p.label)).join(' · ');
   this.layoutNote={at:Date.now(),text:names+': '+tr(on?'On':'Off'),good:true};if(!on){this.layoutSelected=new Set();this.setPreview(true);}this.changed();}
@@ -2194,16 +2199,16 @@ class SettingsPage{
   else if(group.some(p=>p.uniform)||group.length===this.layoutParts().length)layoutKeys(1,this.settings.schema).forEach(k=>{if(!/Hidden$/.test(k))keys.push(k);});
   if(this.layoutKind!=='features')group.forEach(p=>{const pre=this.layoutPrefix(p);keys.push(pre+'OffsetX',pre+'OffsetY');if(p.kind==='arnav'){const st=this.stretchOf(p);keys.push(p.scale);if(st)keys.push(st+'ScaleX',st+'ScaleY');}else keys.push(pre+'WidthScale',pre+'HeightScale');});
   keys.forEach(k=>{values[k]=defaultOf(this.settings.schema,k);});this.setValues(values);this.layoutNote={at:now,text:'Back at the first place and size',good:true};this.changed();}
- rlRect(cfg,p){const display=this.display(),face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display);if(p.key==='RpmGauge')return layout;const shown=RL.placed({config:cfg,rpm:0,gear:'--',aux:{}},layout,display,face).find(v=>v.key===p.key);if(shown)return shown.r;const e=RL.elements(cfg,display).find(v=>v.key===p.key),b=e&&RL.bounds({config:cfg,rpm:0,gear:'--',aux:{}},e.id,display);return b?RL.clampTo(RL.partRect(cfg,layout,b,e.key,display),RL.room(face,display)):layout;}
+ rlRect(cfg,p){const display=this.display(),face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display);if(p.key==='RpmGauge')return layout;const shown=RL.placed({config:cfg,rpm:0,gear:'--',aux:{}},layout,display,face).find(v=>v.key===p.key);if(shown)return shown.r;const at=RL.partAt(cfg,layout,display,face,p.key);return at?at.r:layout;}
  drawLayout(cv,cfg,targets){
   const local=[],nav=this.rectKind(),turn=this.layoutKind==='turn'||this.layoutKind==='door'||this.layoutKind==='headway'||this.layoutKind==='launch'||this.layoutKind==='msg'||this.layoutKind==='features',display=this.display(),parts=this.layoutParts();this.layoutPart=Math.min(this.layoutPart,parts.length-1);this.keepPreview();
   // Five columns, or six when a layout has many elements (two rows with Save / load in the last cell).
   // (1.6.84) the HUD: the layout's parts in a row, the features in up to three under it, one switched off here or in its own menu dimmed
   const arr=this.arranging();
-  if(arr){const {face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||c.p.label),x,y,w-10,40,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,40,6,[0,0,0,120]);};
+  if(arr){const {face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||c.p.label),x,y,w-10,40,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,40,6,[0,0,0,120]);};
    const n=face.length+(all?1:0),cl=Math.floor(1360/Math.max(8,n)),per=Math.max(8,Math.ceil(feat.length/3)),cf=Math.floor(1360/per);
    cv.text(tr('Layout'),84,118,20,'#8d97a4',{literal:true});face.forEach((c,i)=>chip(c,180+i*cl,90,cl));
-   if(all){const at=local.length;this.button(cv,local,tr('All'),180+face.length*cl,90,cl-10,40,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>this.layoutSelected.has(c.p.key)),'part-all');}
+   if(all){const at=local.length;this.button(cv,local,tr('All'),180+face.length*cl,90,cl-10,40,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
    cv.text(tr('Features'),84,164,20,'#8d97a4',{literal:true});feat.forEach((c,i)=>chip(c,180+(i%per)*cf,136+Math.floor(i/per)*44,cf));}
   const guide=this.guideLayout(),columns=parts.length>=10||guide?6:5,cell=columns===6?243:292;
   if(!arr)parts.forEach((p,i)=>this.button(cv,local,tr(p.label),84+(i%columns)*cell,96+Math.floor(i/columns)*62,cell-14,56,()=>this.selectLayoutPart(i),this.layoutSelected.has(p.key),'part'+i));
@@ -2231,7 +2236,7 @@ class SettingsPage{
   else if(turn&&/^Blind/.test(selected.key)){const rect=D.blindRect(cfg,selected.key==='BlindRight'?'right':'left');width=rect.w;height=rect.h;}
   else if(turn){const rect=D.turnRect(cfg,selected.key==='TurnRight'?'right':'left');width=rect.w;height=rect.h;}
   else if(nav){const rect=D.navRect(cfg,selected.key);width=rect.w;height=rect.h;}
-  else if(RL.active(cfg,display)){const face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display),e=RL.elements(cfg,display).find(v=>v.key===selected.key),b=e&&RL.bounds({config:cfg,rpm:0,gear:'--',aux:{}},e.id,display),r=b?RL.clampTo(RL.partRect(cfg,layout,b,e.key,display),RL.room(face,display)):layout;width=r.w;height=r.h;}
+  else if(RL.active(cfg,display)){const face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display),at=RL.partAt(cfg,layout,display,face,selected.key),r=at?at.r:layout;width=r.w;height=r.h;}
   else{const painter=display==='hud'?HUD:CLUSTER,b=measurePart(painter,{config:cfg,rpm:0,gear:this.liveState&&this.liveState.gear||'--'},display,selected.key,cv)||{w:0,h:0},r=placement(cfg,display==='hud'?'hud':cfg.displayTarget==='panel'?'panel':'map',painter);width=Math.round(b.w*cfg[prefix+'WidthScale']/100*r.w/painter.W);height=Math.round(b.h*cfg[prefix+'HeightScale']/100*r.h/painter.H);}
   cv.text(group.length?group.length+' '+t('selected')+' · '+tr(selected.label):t('Select items to adjust'),arr?790:84,arr?408:456,arr?20:21,'#b8c5d4',{literal:true});
   cv.text(group.length?'X '+cfg[prefix+'OffsetX']+' · Y '+cfg[prefix+'OffsetY']+' · '+width+' × '+height+' px':'',arr?1160:84,arr?408:500,arr?20:21,'#ffad45',{literal:true});
@@ -2240,17 +2245,20 @@ class SettingsPage{
   if(axisOk){const ax=this.sizeAxis||'both';[['both','Whole size'],['w','Width'],['h','Height']].forEach(([k,label],i)=>this.button(cv,local,(ax===k?'✓ ':'')+tr(label),790+i*246,arr?332:340,234,arr?50:56,()=>{this.sizeAxis=k;this.changed();},ax===k,'axis-'+k));}
   const note=this.layoutNote&&Date.now()-this.layoutNote.at<4000?this.layoutNote.text:null;
   if(note){let t=tr(note);while(t.length>4&&cv.textWidth(t,20,{literal:true})>740)t=t.slice(0,-2);cv.text(t,790,434,20,this.layoutNote.good?'#7be08a':'#ff4a3a',{literal:true});}
+  // (the user) a display that follows the BC pages: their layouts are placed on their own screen (the features are common)
+  else if(this.placeDisplay&&!this.bcEdit&&!this.layoutKind&&BC.bcOf(k=>cfg[k],display))cv.text(tr(display==='hud'?'BC mode: place the layout in HUD display setting, BC mode screens':'BC mode: place the layout in Cluster display setting, BC mode screens'),790,432,18,'#ffad45',{literal:true});
   else cv.text(axisOk&&(this.sizeAxis||'both')!=='both'?'Width / height difference limited to 30%.':'Width and height scale together.',790,432,18,'#a8b6c8');
   // My picture: whether each of its three GIFs is read (my-picture.js), what is wrong with one that is not
   if(!nav&&RL.style(cfg,display)==='car'){const MP=require('./my-picture');MP.scan(Date.now());const why={missing:'missing',too_large:'too large',too_big:'too big'};
    const SC={stop:'Standing still',drive:'Driving',reverse:'Reverse',left:'Turning left',right:'Turning right'},line=MP.status().map(s=>tr(SC[s.name])+' '+(s.ok?s.w+'×'+s.h+' '+s.frames+' '+tr('frames'):s.uses==='drive'?tr('Uses the driving GIF'):tr(why[s.error]||'unreadable'))).join(' · ');
    cv.text(tr('My GIFs')+': '+line,arr?84:790,arr?449:500,arr?14:17,'#ffad45',{literal:true});}
-  const hidden=group.length&&group.every(p=>arr?!this.arrangeOn(cfg,p,this.layoutKind):cfg[this.layoutPrefix(p)+'Hidden']);
+  const free=arr?group.filter(p=>!this.arrangeFixed(cfg,p,this.layoutKind)):group,fixed=arr&&group.length>0&&!free.length;
+  const hidden=free.length&&free.every(p=>arr?!this.arrangeOn(cfg,p,this.layoutKind):cfg[this.layoutPrefix(p)+'Hidden']);
   const marks=!nav&&group.some(p=>/^Mark/.test(p.key));
   // (1.6.4) vehicle alerts first, set where the alerts are shown or hidden: only the vehicle alert selected
   const alertOnly=nav&&group.length===1&&group[0].key==='CarAlert',clearOn=cfg.hudCarAlertClear!=='off';
   // (1.6.65) a phone's messages are switched off on their own screen, not hidden here
-  if(arr||this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg'))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(marks||alertOnly?176:360):marks||alertOnly?260:540,56,()=>arr?this.arrangeSwitch():this.toggleHidden(false),!!group.length&&!hidden,'toggle-Hidden');
+  if(arr?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg'))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(marks||alertOnly?176:360):marks||alertOnly?260:540,56,()=>arr?this.arrangeSwitch():this.toggleHidden(false),!!group.length&&!hidden,'toggle-Hidden');
   if(alertOnly)this.button(cv,local,tr('Alerts first')+' · '+tr(clearOn?'On':'Off'),arr?1024:930,arr?456:448,arr?176:260,56,()=>{const values=this.previewRefresh();values.hudCarAlertClear=clearOn?'off':'on';this.setValues(values);this.layoutNote={at:Date.now(),text:clearOn?'Everything under the alert is shown.':'What is under the alert is hidden while it shows.'};this.changed();},clearOn,'alert-clear');  if(marks){const list=group.filter(p=>/^Mark/.test(p.key)),lines=list.every(p=>cfg[this.layoutPrefix(p)+'LineHidden']);this.button(cv,local,lines?'Show line':'Hide line',arr?1024:930,arr?456:448,arr?176:260,56,()=>this.toggleHidden(true),lines,'toggle-LineHidden');}
   // (1.6.16, the user) opened from the Position / size menu: Back smaller, and Done beside it straight back to the menu list
   // (1.6.22, the user) a BC page's or a drive mode's last step too: Done keeps its setup, Back cancels it

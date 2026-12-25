@@ -22,8 +22,8 @@ function ownTuned(cfg){
 const arView=state=>require('./ar-nav').view(state);
 // (1.6.84) the arrange screen's Faint look: which of the scene's tiles (retained-scene.js ids) are drawn faint, all but the selected part's
 function faintOf(part,cfg){
-    const e=RL.active(cfg)&&part!=='RpmGauge'?RL.elements(cfg,'hud').find(v=>v.key===part):null;
-    const own=part==='RpmGauge'&&RL.active(cfg)?['nav.redline']:e?['nav.redline.'+e.id]:part==='ArNav'?['nav.ar']:part==='ArPlace'?['nav.arplace']:['hud.'+part,'nav.'+part];
+    const e=RL.active(cfg)&&part!=='RpmGauge'?RL.parts(cfg,'hud').find(v=>v.key===part):null;
+    const own=part==='RpmGauge'&&RL.active(cfg)?['nav.redline']:e?(e.id==='read'?['read','readA','readB','readC','readD']:[e.id]).map(x=>'nav.redline.'+x):part==='ArNav'?['nav.ar']:part==='ArPlace'?['nav.arplace']:['hud.'+part,'nav.'+part];
     return id=>!own.some(o=>id===o||id.indexOf(o+'.')===0);
 }
 function draw(state) {
@@ -41,7 +41,7 @@ function draw(state) {
         if(RL.active(state.config)){
             // A Redline app layout replaces the RPM face; painted at HUD size (no resampling).
             // "Whole layout" (the RPM gauge part) places it; each element then has its own move, size and hide.
-            if(!state.config.hudRpmGaugeHidden){const key=RL.keys(state,'hud'),base=RL.rect(state.config,at,'hud'),one=only===null?null:RL.placed(state,base,'hud',at).find(e=>e.key===only);RL.scene(state,base,'hud',at,key).filter(n=>!under(n.r)&&(only===null||one&&(n.id===one.id||n.id.indexOf(one.id+'.')===0))).forEach(({id,key:k,painter,r})=>{if(cache)cache.navigation('redline.'+id,k,painter,state,r);else blitScaled(cv,painter.draw(state),r);});}
+            if(!state.config.hudRpmGaugeHidden){const key=RL.keys(state,'hud'),base=RL.rect(state.config,at,'hud'),one=only===null?null:RL.placed(state,base,'hud',at).find(e=>e.key===only);RL.scene(state,base,'hud',at,key).filter(n=>!under(n.r)&&(only===null||only==='RlRead'&&/^read/.test(n.id)||one&&(n.id===one.id||n.id.indexOf(one.id+'.')===0))).forEach(({id,key:k,painter,r})=>{if(cache)cache.navigation('redline.'+id,k,painter,state,r);else blitScaled(cv,painter.draw(state),r);});}
             // (1.5.60) the AR navigation layout's arrow (ar-nav.js) under it; the car's own guidance parts still show as set
             const ar=arView(state);if(ar&&!under(ar.r)&&(only===null||only==='ArNav')){const AR=require('./ar-nav'),p=AR.painter(ar.r.iw||ar.r.w,ar.r.ih||ar.r.h);if(cache)cache.navigation('ar',ar.key,p,ar.v,ar.r);else blitScaled(cv,p.draw(ar.v),ar.r);
              const pl=AR.placeView(state);if(pl&&!under(pl.r)&&(only===null||only==='ArPlace')){const pp=AR.placePainter(pl.r.iw||pl.r.w,pl.r.ih||pl.r.h);if(cache)cache.navigation('arplace',pl.key,pp,pl.v,pl.r);else blitScaled(cv,pp.draw(pl.v),pl.r);}}

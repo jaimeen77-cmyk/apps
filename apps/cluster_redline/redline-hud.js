@@ -197,6 +197,21 @@ function elements(cfg,d){
  const st=style(cfg,d);if(!st)return [];const n=readoutCount(cfg,d);
  return ELEMENTS[st].filter(id=>id==='read'?n>0:/^read[A-D]$/.test(id)?'ABCD'.indexOf(id[4])<n:true).map(id=>({id,key:PART[id]}));
 }
+// (1.6.84, the user: the readouts are 1 to 4) the layouts that draw their readouts as one group (id 'read'): each one also
+// has its own move, size and hide on top of the group's. Untouched they stay the one tile they were (placed()).
+const READS=['readA','readB','readC','readD'];
+function members(cfg,d){const st=style(cfg,d),n=st&&ELEMENTS[st].includes('read')?readoutCount(cfg,d):0;return n>1?READS.slice(0,n).map(id=>({id,key:PART[id]})):[];}
+/** The elements to choose from on Position / size: those drawn, and a readout group's own ones after it. */
+function parts(cfg,d){const m=members(cfg,d);return m.length?elements(cfg,d).reduce((a,e)=>a.concat(e.id==='read'?[e].concat(m):[e]),[]):elements(cfg,d);}
+const ownMove=(cfg,k)=>!!(cfg[k+'OffsetX']||cfg[k+'OffsetY']||cfg[k+'Hidden']||(cfg[k+'WidthScale']||100)!==100||(cfg[k+'HeightScale']||100)!==100);
+// one readout of a group: where it is in the group's place (g: {b, r}), then its own move and size round its centre
+function memberRect(cfg,layout,g,b,key,d){const p=(d||'hud')+key,k=layout.w/IW,fx=g.r.w/g.b.w,fy=g.r.h/g.b.h,w=b.w*fx*(cfg[p+'WidthScale']||100)/100,h=b.h*fy*(cfg[p+'HeightScale']||100)/100;
+ return {x:Math.round(g.r.x+(b.x+b.w/2-g.b.x)*fx-w/2+(cfg[p+'OffsetX']||0)*k),y:Math.round(g.r.y+(b.y+b.h/2-g.b.y)*fy-h/2+(cfg[p+'OffsetY']||0)*k),w:Math.max(1,Math.round(w)),h:Math.max(1,Math.round(h))};}
+/** A part's place whatever is hidden: { b, raw (where it is set), r (kept inside the face) }, null when the layout has none. */
+function partAt(cfg,layout,d,face,key){
+ const p=d||'hud',st={config:cfg,rpm:0,gear:'--',aux:{}},e=parts(cfg,p).find(v=>v.key===key),b=e&&bounds(st,e.id,d);if(!b)return null;
+ let raw;if(members(cfg,p).some(v=>v.key===key)){const g=partAt(cfg,layout,d,face,'RlRead');if(!g)return null;raw=memberRect(cfg,layout,g,b,key,d);}else raw=partRect(cfg,layout,b,key,d);
+ return {b,raw,r:clampTo(raw,room(face,p))};}
 // An element's extent in the 400x130 image, measured from a full frame (top revs, all lights lit, a wide
 // gear and readouts) so it doesn't change with the live values.
 function bboxCanvas(){
@@ -280,8 +295,11 @@ function placed(state,layout,d,face0){
  const reads=list.filter(v=>/^RlRead/.test(v.e.key)),mid=hudBase(cfg,p).centre,f=reads.length>1||mid&&reads.length?baseScale(cfg,p,'RlRead')/100:1;
  const C=mid?{x:IW/2,y:reads.reduce((a,v)=>a+v.b.y+v.b.h/2,0)/reads.length}:reads.length?{x:reads.reduce((a,v)=>a+v.b.x+v.b.w/2,0)/reads.length,y:reads.reduce((a,v)=>a+v.b.y+v.b.h/2,0)/reads.length}:null;
  const lift=hudBase(cfg,p).lift||{};
- return list.map(({e,b})=>{const L=Array.isArray(lift[e.key])?lift[e.key]:[0,lift[e.key]||0],spread=f!==1&&/^RlRead/.test(e.key)?{x:(b.x+b.w/2-C.x)*(f-1)+L[0],y:(b.y+b.h/2-C.y)*(f-1)+L[1]}:L[0]||L[1]?{x:L[0],y:L[1]}:null;
+ const out=list.map(({e,b})=>{const L=Array.isArray(lift[e.key])?lift[e.key]:[0,lift[e.key]||0],spread=f!==1&&/^RlRead/.test(e.key)?{x:(b.x+b.w/2-C.x)*(f-1)+L[0],y:(b.y+b.h/2-C.y)*(f-1)+L[1]}:L[0]||L[1]?{x:L[0],y:L[1]}:null;
   return Object.assign({b,r:clampTo(partRect(cfg,layout,b,e.key,d,spread),wholeMoved||cfg[p+e.key+'OffsetX']||cfg[p+e.key+'OffsetY']?face:band)},e);});
+ const m=members(cfg,p),at=m.length?out.findIndex(v=>v.id==='read'):-1;if(at<0||!cfg[p+'RlReadSplit']&&!m.some(v=>ownMove(cfg,p+v.key)))return out;
+ const g=out[at];out.splice.apply(out,[at,1].concat(m.filter(v=>!cfg[p+v.key+'Hidden']).map(v=>{const b=bounds(state,v.id,d);return b&&Object.assign({b,r:clampTo(memberRect(cfg,layout,g,b,v.key,d),face||g.r)},v);}).filter(Boolean)));
+ return out;
 }
 // (1.5.97, probe-8: 'hud music.time' about once a second on every layout) the song only in the key of the Music layout, the one that draws it
 // (1.6.44) Route & standstill: the revs count only while driving, in the steps its bottom line draws
@@ -324,4 +342,4 @@ function pictureBox(state,d){
  const X=require('./rl-hud-x'),k=e.r.w/e.b.w,ky=e.r.h/e.b.h;   // (1.4.13: width and height each their own)
  return (c.v={x:e.r.x+(X.CAR.x*X.S-e.b.x)*k,y:e.r.y+(X.CAR.y*X.S-e.b.y)*ky,w:X.CAR.w*X.S*k,h:X.CAR.h*X.S*ky});
 }
-module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,bounds,partRect,partPainter,nodes,placed};
+module.exports={REMOVED,pictureBox,scene,VERTICAL_GAUGES,CLUSTER_BASE,GAUGE_LAYOUTS,CLUSTER_ONLY,HUD_ONLY,stylesFor,HUD_BASE,safe,room,STYLES,NAMES,IW,IH,heightOf,extent,clampTo,ELEMENTS,PART,PART_NAMES,LABELS,style,active,gearOf,readouts,frame,paint,draw,drawSized,rect,key,keys,elements,members,parts,partAt,bounds,partRect,partPainter,nodes,placed};

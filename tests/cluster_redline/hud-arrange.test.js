@@ -11,7 +11,7 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
  return {v,page,scr,find,tap,id};}
 {const o=make(),{v,page,find,tap,id}=o;
  assert.strictEqual(v.layoutPreview||'','','nothing selected: nothing shown');
- assert(find(id('RlGear'))&&find(id('Headway'))&&find(id('Weather')),'both groups in one screen');assert.strictEqual(o.scr().filter(t=>/^part\d/.test(t.id)).length,27,'every feature listed');tap(id('Music'));assert(page.layoutSelected.has('Music'),'one switched off can be selected');tap('up');tap('size-plus0');assert(/Switched off/.test(page.layoutNote.text));assert(!v.hudMusicOffsetY&&(v.hudMusicScale===undefined||v.hudMusicScale===D.defaults.hudMusicScale),'but not moved');
+ assert(find(id('RlGear'))&&find(id('Headway'))&&find(id('Weather')),'both groups in one screen');assert.strictEqual(o.scr().filter(t=>/^part\d/.test(t.id)).length,25,'every feature listed, the AR layout\'s parts not');tap(id('Music'));assert(page.layoutSelected.has('Music'),'one switched off can be selected');tap('up');tap('size-plus0');assert(/Switched off/.test(page.layoutNote.text));assert(!v.hudMusicOffsetY&&(v.hudMusicScale===undefined||v.hudMusicScale===D.defaults.hudMusicScale),'but not moved');
  tap('toggle-Hidden');assert.strictEqual(v.hudMusic,'on','switched on here');tap('up');assert(v.hudMusicOffsetY<0);tap('down');tap('toggle-Hidden');assert.strictEqual(v.hudMusic,'off');assert.strictEqual(page.layoutSelected.size,0);assert(!v.layoutPreview,'and off the HUD');
  assert(!find('presets'),'no Save / load');
  // one at a time
@@ -71,17 +71,41 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
  // the default design too
  const own=settings(Object.assign({},base,{hudDesign:'own'})),pc=O.previewConfig(own,'hud',on('Weather'));assert(pc.hudRpmGaugeHidden&&pc.hudGearHidden);assert(!O.previewConfig(own,'hud',on('Gear')).hudRpmGaugeHidden);}
 // every feature: off and on again by the one button, only its own settings changed
-{const B=require(path.join(js,'arrange-boxes'));B.FEATURE_PARTS.forEach(p=>{const o=make({hudDesign:p.kind==='arnav'?'rl-arnav':'rl-standard'}),{v,page,tap,id}=o,on=()=>B.partOn(page.config(),p),press=()=>{if(!page.layoutSelected.has(p.key))tap(id(p.key));tap('toggle-Hidden');};
+{const B=require(path.join(js,'arrange-boxes'));B.FEATURE_PARTS.filter(p=>p.key!=='ArNav').forEach(p=>{const o=make({hudDesign:p.kind==='arnav'?'rl-arnav':'rl-standard'}),{v,page,tap,id}=o,on=()=>B.partOn(page.config(),p),press=()=>{if(!page.layoutSelected.has(p.key))tap(id(p.key));tap('toggle-Hidden');};
  if(!on()){press();assert(on(),p.key+' switched on');}
  const was=JSON.stringify(page.config());press();assert(!on(),p.key+' off');assert.strictEqual(page.layoutSelected.size,0);press();assert(on(),p.key+' on again');
  const a=JSON.parse(was),b=JSON.parse(JSON.stringify(page.config()));['layoutPreview','arrangeWas'].forEach(k=>{delete a[k];delete b[k];});assert.deepStrictEqual(b,a,p.key+': as it was');});
  // the turn signals: one side off leaves the other; the danger alerts: only those that were on come back
  {const o=make({hudTurnSignals:'on'});o.tap(o.id('TurnLeft'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudTurnSignals,'on');assert.strictEqual(o.v.hudTurnLeftHidden,true);assert(!o.v.hudTurnRightHidden);}
  {const o=make({hudIce:'on'});o.tap(o.id('Danger'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudIce,'off');o.tap(o.id('Danger'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudIce,'on');assert.notStrictEqual(o.v.hudRest,'on');}
- // the AR layout's own part with another layout: says so
- {const o=make(),p=B.FEATURE_PARTS.find(x=>x.kind==='arnav');o.tap(o.id(p.key));o.tap('toggle-Hidden');assert(/AR navigation/.test(o.page.layoutNote.text));}
+ // (the user) AR navigation is a layout: in the layout's row, only with that layout; a layout itself has no on / off
+ {const o=make({hudDesign:'rl-arnav'}),c=o.page.arrangeChips(o.page.config());assert(c.face.some(x=>x.p.key==='ArNav')&&c.face.some(x=>x.p.key==='ArPlace')&&!c.feat.some(x=>x.p.kind==='arnav'));
+  o.tap(o.id('ArNav'));assert(!o.find('toggle-Hidden'));o.tap('right');assert.strictEqual(o.v.hudArNavOffsetX,10,'moved as any part');o.tap(o.id('RpmGauge'));assert(!o.find('toggle-Hidden'));o.tap(o.id('ArPlace'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudArPlaceHidden,true);}
+ {const o=make(),c=o.page.arrangeChips(o.page.config());assert(!c.face.concat(c.feat).some(x=>x.p.kind==='arnav'),'not with another layout');o.tap(o.id('RpmGauge'));assert(!o.find('toggle-Hidden'));o.v.hudRpmGaugeHidden=true;o.tap('toggle-Hidden');assert.strictEqual(o.v.hudRpmGaugeHidden,false,'one hidden before comes back');}
  // a layout part: its Hidden, as before
  {const o=make();o.tap(o.id('RlGear'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudRlGearHidden,true);o.tap(o.id('RlGear'));o.tap('toggle-Hidden');assert.strictEqual(o.v.hudRlGearHidden,false);}}
+// (the user) the readouts are 1 to 4: the layouts that draw them as one group have each one's own place too
+{const RL=require(path.join(js,'redline-hud')),B=require(path.join(js,'arrange-boxes')),compose=require(path.join(js,'hud-compose')),{settings}=require(path.join(js,'policy')),aux=JSON.stringify({mode:'values',items:['boost','torque','oil','coolant']});
+ const st={rpm:4200,gear:'D4',mode:'SPORT',aux:{}},draw=(c,m)=>compose.draw(Object.assign({config:c},st,m)).d;
+ for(const design of ['rl-standard','rl-digital','rl-vfd','rl-vector','rl-shift','rl-rings']){
+  const o=make({hudDesign:design,hudAuxConfig:aux}),cfg=o.page.config(),K=['RlReadA','RlReadB','RlReadC','RlReadD'];if(cfg.hudDesign!==design){assert(design!=='rl-standard');continue;}   // (not offered on the HUD any more)
+  const at=(c,k)=>o.page.rlRect(c,{key:k});
+  assert.deepStrictEqual(o.page.arrangeChips(cfg).face.map(c=>c.p.key).filter(k=>/^RlRead/.test(k)),['RlRead'].concat(K),design);
+  // untouched: the one group as before; as four tiles nearly the same picture
+  const whole=draw(cfg),four=draw(Object.assign({},cfg,{hudRlReadSplit:true}));let n=0,ink=0;for(let i=3;i<whole.length;i+=4){ink+=whole[i];n+=Math.abs(whole[i]-four[i]);}assert(n/ink<0.12,design+': where they were '+n/ink);
+  o.tap(o.id('RlReadB'));o.tap('up');o.tap('size-plus0');assert.strictEqual(o.v.hudRlReadBOffsetY,-10);const c2=o.page.config();
+  ['RlReadA','RlReadC','RlReadD'].forEach(k=>assert.deepStrictEqual(at(c2,k),at(cfg,k),design+': the others stay'));assert(at(c2,'RlReadB').w>at(cfg,'RlReadB').w);
+  // all of them: together, never along with one of them
+  o.tap(o.id('RlRead'));assert.deepStrictEqual([...o.page.layoutSelected],['RlRead']);const w=at(c2,'RlReadD');o.tap('left');assert(at(o.page.config(),'RlReadD').x<w.x,design+': the group takes them along');o.tap(o.id('RlReadC'));assert.deepStrictEqual([...o.page.layoutSelected],['RlReadC']);
+  // one switched off, the others stay; off with the group
+  o.tap('toggle-Hidden');const c3=settings(o.v),ids=c=>RL.placed({config:c,rpm:0,gear:'--',aux:{}},RL.rect(c,{x:0,y:0,w:800,h:480},'hud'),'hud',{x:0,y:0,w:800,h:480}).map(e=>e.id).filter(i=>/^read/.test(i));
+  assert.deepStrictEqual(ids(c3),['readA','readB','readD']);assert.deepStrictEqual(ids(Object.assign({},c3,{hudRlReadHidden:true})),[]);
+  // being placed: it alone is drawn / framed
+  const pv={display:'hud',tab:'hud',part:'RlReadA',mode:'boxon'};assert.strictEqual(B.boxes(cfg,pv).filter(b=>b.sel).length,1);assert.strictEqual(B.boxes(c3,Object.assign({},pv,{part:'RlRead'})).filter(b=>b.sel).length,3);
+  const pc=O.previewConfig(cfg,'hud',pv),one=draw(pc,{only:'RlReadA'}),all=draw(O.previewConfig(cfg,'hud',Object.assign({},pv,{part:'RlRead'})),{only:'RlRead'}),sum=d=>{let t=0;for(let i=3;i<d.length;i+=4)t+=d[i];return t;};assert(sum(one)>0&&sum(one)<sum(all)*0.5,design+': one alone');}}
+// (the user) a HUD that follows the BC pages: the layout is placed on their screen, said here
+{const o=make({allHudOutput:'bc'}),texts=()=>{const l=[],cv=new Canvas(1600,520),t=cv.text.bind(cv);cv.text=(x,...a)=>{l.push(String(x));return t(x,...a);};o.page.draw(cv,'',{});return l.join('|');};
+ assert(/BC mode: place|BC 모드 레이아웃은/.test(texts()));o.tap(o.id('Weather'));assert(!/BC mode: place|BC 모드 레이아웃은/.test(texts()),'a feature is common');const p=make();p.scr();assert(!require(path.join(js,'bc-follow')).bcOf(k=>p.page.config()[k],'hud'));}
 // a drive mode's own screen: its layout alone, as before
 {const o=make();o.page.leave();o.page.modeEdit('hud','sport');o.page.bcLayout();assert(!o.page.arranging());assert(!o.find('show-on')&&o.find('presets'));o.page.modeEditEnd(false);}
 // Faint: the picture's other tiles at 35 %, the selected one whole; the overlays by their layers' opacity, nothing drawn again

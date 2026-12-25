@@ -50,6 +50,8 @@ function previewConfig(cfg,name,pv){
     const out=Object.assign({},cfg);
     if(pv.tab==='nav'){const p=D.NAV_PARTS.find(v=>v.key===pv.part);out.hudNavigationEnabled=true;out.navDisplayMode='all';if(p)out[p.prefix+'Hidden']=false;}
     else if(pv.part){out[name+pv.part+'Hidden']=false;if(name==='hud'&&pv.part==='Gear')out.hudAlertHidden=false;}
+    // (1.6.84) one readout of a group being placed: the group drawn as its own ones, so it can stand out
+    if(/^RlRead[A-D]$/.test(pv.part||'')){out[name+'RlReadSplit']=true;out[name+'RlReadHidden']=false;}
     // (1.6.84) HUD arrangement with the features shown: only the part selected (arrange-boxes.js outlines the others)
     if(pv.mode==='boxon'&&name==='hud'){
         if(pv.tab!=='nav')out.hudNavigationEnabled=false;else D.NAV_PARTS.forEach(p=>{if(p.key!==pv.part)out[p.prefix+'Hidden']=true;});

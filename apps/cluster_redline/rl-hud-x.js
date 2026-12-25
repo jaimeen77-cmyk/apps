@@ -33,7 +33,7 @@ function drawShift(cv,f,h){
  if(want(f,'mode')&&f.mode)cv.text(f.mode,640,170,44,C.accent,{font:'bold'});
  if(want(f,'rpm'))cv.text(rpmText(d),544,395,46,'#9aa6b6',{align:'center',font:'bold',spacing:6});
  // (1.4.14, the user) the readouts on the gear's line, left and right of it, twice as large
- if(want(f,'read')&&f.readouts.length){const slots=[[372,'right'],[716,'left'],[176,'right'],[912,'left']];f.readouts.forEach((it,i)=>{const sl=slots[i];if(!sl)return;const [x,al]=sl,bar=gb(it),mid=al==='right'?x-80:x+80;
+ if((want(f,'read')||/^read/.test(f.only))&&f.readouts.length){const slots=[[372,'right'],[716,'left'],[176,'right'],[912,'left']];f.readouts.forEach((it,i)=>{const sl=slots[i];if(!sl||!want(f,'read')&&!want(f,'read'+'ABCD'[i]))return;const [x,al]=sl,bar=gb(it),mid=al==='right'?x-80:x+80;
   cv.text(it.label,x,232,36,C.dim,{align:al,font:'bold'});cv.text(it.value,x,300,64,C.soft,{align:al,font:'bold'});
   // gauge mode: ten round dots, green / yellow / red like the shift lights
   if(bar){if(isTemp(it)){thermo(cv,mid-80,322,160,9,it.frac,it.tone==='hot'?h.P.high:h.P.low,{glass:C.soft});return;}
@@ -80,7 +80,7 @@ function drawRings(cv,f,h){
  if(want(f,'mode')&&f.mode)cv.text(f.mode,868,175,40,C.accent,{font:'bold'});
  if(want(f,'rpm'))cv.text(rpmText(d),800,440,40,'#9aa6b6',{align:'center',font:'bold',spacing:4});
  // (1.4.14, the user) larger, in the middle between the two circles (x 452-624), not over them
- if(want(f,'read')){const n=f.readouts.length,gap=n>3?104:118,y0=240-(n-1)*gap/2-20;f.readouts.forEach((it,i)=>readout(cv,it,538,y0+i*gap,30,56,'center'));}
+ if(want(f,'read')||/^read/.test(f.only)){const n=f.readouts.length,gap=n>3?104:118,y0=240-(n-1)*gap/2-20;f.readouts.forEach((it,i)=>{if(want(f,'read')||want(f,'read'+'ABCD'[i]))readout(cv,it,538,y0+i*gap,30,56,'center');});}
 }
 function drawRibbon(cv,f,h){
  const d=f.d,dm=drive(f.drive),B=t=>{const u=1-t;return [u*u*u*60+3*u*u*t*330+3*u*t*t*520+t*t*t*1028,u*u*u*410+3*u*u*t*410+3*u*t*t*140+t*t*t*90];};

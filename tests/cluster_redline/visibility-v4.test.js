@@ -16,7 +16,7 @@ for(const tab of [1,2,3])for(const style of ['circle','bar']){
  page.selectLayoutPart(1);assert.strictEqual(page.layoutSelected.size,1);page.selectLayoutPart(0);assert.strictEqual(page.layoutSelected.size,0);const prev=JSON.stringify(s.values);page.adjust(0,1);page.toggleHidden(false);assert.strictEqual(JSON.stringify(s.values),prev,'empty selection cannot alter settings');
  for(let i=0;i<parts.length;i++){
   page.selectLayoutPart(i,true);const cv=page.draw(new Canvas(1600,520)),buttons=cv.targets;
-  assert.strictEqual(buttons.some(b=>b.id==='toggle-Hidden'),true,'every component has its on / off control (1.6.84: a phone\'s messages too)');
+  assert.strictEqual(buttons.some(b=>b.id==='toggle-Hidden'),!(page.arranging()&&page.arrangeFixed(page.config(),parts[i],page.layoutKind)),'every component has its on / off control (1.6.84: a phone\'s messages too)');
   for(const b of buttons)assert(b.x>=0&&b.y>=0&&b.x+b.w<=1600&&b.y+b.h<=520);
   for(let a=0;a<buttons.length;a++)for(let b=a+1;b<buttons.length;b++){const x=buttons[a],y=buttons[b];assert(!(x.x<y.x+y.w&&x.x+x.w>y.x&&x.y<y.y+y.h&&x.y+x.h>y.y),'click targets must not overlap: '+x.id+' / '+y.id);}
  }

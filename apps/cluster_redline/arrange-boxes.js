@@ -90,11 +90,11 @@ function faceRects(cfg) {
 function boxes(cfg, pv) {
     const part = pv.part || '', out = [], both = /^(Turn|Blind)/.test(part);
     const isFace = !!part && !FEATURE_PARTS.some((p) => p.key === part);
-    if (isFace) cfg = Object.assign({}, cfg, { ['hud' + part + 'Hidden']: false });   // drawn though hidden, while it is placed
+    if (isFace) cfg = Object.assign({}, cfg, { ['hud' + part + 'Hidden']: false }, /^RlRead[A-D]$/.test(part) ? { hudRlReadSplit: true, hudRlReadHidden: false } : null);   // drawn though hidden, while it is placed
     const labels = {}; D.partsFor('hud', cfg).forEach((p) => { labels[p.key] = p.label; });
     // the whole layout selected, or a part of the default design (drawn whole): no outline over it
     const whole = isFace && (part === 'RpmGauge' || !RL.active(cfg));
-    if (cfg.hudDesign !== 'rl-arnav') faceRects(cfg).forEach((e) => { const sel = isFace && e.key === part; if (!whole) out.push({ name: tr(labels[e.key] || 'Layout'), r: e.r, sel }); });
+    if (cfg.hudDesign !== 'rl-arnav') faceRects(cfg).forEach((e) => { const sel = isFace && (e.key === part || part === 'RlRead' && /^RlRead/.test(e.key)); if (!whole) out.push({ name: tr(labels[e.key] || 'Layout'), r: e.r, sel }); });
     FEATURE_PARTS.forEach((p) => {
         if (p.key === 'Turn' || p.key === 'Blind') return;   // each side has its own
         const sel = p.key === part || part === 'Turn' && /^Turn/.test(p.key) || part === 'Blind' && /^Blind/.test(p.key);
