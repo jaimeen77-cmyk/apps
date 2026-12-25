@@ -20,6 +20,10 @@ Messages, calls and the schedule are off by default and need the HUD message app
 
 While a call rings, hold the roller on the right of the steering wheel to choose a decline message. Turn to choose, press: the call is declined and the text goes after 3 seconds. The texts have their own section, apart from the replies, in the phone app's first tab. Needs **HUD message app 1.11**, lead-car helper 0.15.13 and the phone, call log and SMS permissions on the phone. Not tried in a car yet.
 
+## 1.6.87: no weather of a place left far behind
+
+Without internet on the phone, its last weather is dropped once the car is 25 km from where it came; the car decides itself again. With the car's place not known for 5 minutes it hides until the place is known again.
+
 ## 1.6.86: only what is selected is strong
 
 On HUD arrangement, selecting a part to move or size leaves only that one at full strength: the other features really showing and the layout go faint. Several selected are all strong. With **Outline** the others are outlines only. BMW's own HUD items are not drawn by the app and stay as they are.
