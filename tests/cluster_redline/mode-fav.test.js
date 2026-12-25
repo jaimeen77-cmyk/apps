@@ -17,7 +17,7 @@ reg(4,{clusterDesign:'rl-standard',clusterModeSetup:setup({comfort:{out:'redline
 // the button goes round the slots with something in them: 1, 2, 4, 1
 const seen=[];for(let i=0;i<4;i++){tap('mode-sport-fav');seen.push(out('hud','sport'));}assert.deepStrictEqual(seen,['fav1','fav2','fav4','fav1']);
 tap('mode-comfort-fav');tap('mode-comfort-fav');assert.strictEqual(out('hud','comfort'),'fav2');for(const t of scr())assert(t.x>=0&&t.y>=0&&t.x+t.w<=1600&&t.y+t.h<=520);
-{const ts=scr().filter(t=>/^mode-/.test(t.id));ts.forEach((a,i)=>ts.slice(i+1).forEach(b=>assert(!D.overlaps(a,b),a.id+' '+b.id)));assert.strictEqual(ts.length,17);}
+{const ts=scr().filter(t=>/^mode-/.test(t.id));ts.forEach((a,i)=>ts.slice(i+1).forEach(b=>assert(!D.overlaps(a,b),a.id+' '+b.id)));assert.strictEqual(ts.length,21);}
 assert(page.modeFavText(1,'hud','sport').length>5&&page.modeFavText(1,'hud','sport')!==page.modeFavText(2,'hud','sport'));
 tap('mode-eco-redline');vals.clusterModeSetup=setup({sport:{out:'fav4'},comfort:{out:'fav4'}});
 // the background app

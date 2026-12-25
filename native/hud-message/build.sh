@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Builds the phone app into native/redline-lead/hud-message.apk (the helper gives it to the phone).
-#   native/hud-message/build.sh <build-tools dir> <android.jar> <keystore> <file with its password>
+#   native/hud-message/build.sh <build-tools dir> <android.jar> <keystore> <file with its password> [car app's built sources]
+# (1.13) The Decorate tab (web/) draws with the car app's own code, so first build that: tools/dev-test.sh, which leaves it in
+#   ${REDLINE_STAGE:-/tmp/redline-dev}/up/dist/cluster_redline/source/javascript; and once: (cd native/hud-message/web && npm ci)
 # The keystore is not in this public repository: an update must be signed with the same one, or the phone refuses it.
 set -euo pipefail
-BT=$1 JAR=$2 KEYS=$3 PASS=$4; HERE=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+BT=$1 JAR=$2 KEYS=$3 PASS=$4 CAR=${5:-${REDLINE_STAGE:-/tmp/redline-dev}/up/dist/cluster_redline/source/javascript}; HERE=$(cd "$(dirname "$0")" && pwd); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+mkdir -p "$W/assets/web"; node "$HERE/web/bundle.js" "$CAR" "$W/assets/web"
 "$BT/aapt2" compile --dir "$HERE/res" -o "$W/res.zip"
-"$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" -o "$W/base.apk" "$W/res.zip"
+"$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" -A "$W/assets" -o "$W/base.apk" "$W/res.zip"
 mkdir "$W/classes" "$W/dex"
 mkdir "$W/gen"; "$BT/aapt2" link -I "$JAR" --manifest "$HERE/AndroidManifest.xml" --java "$W/gen" -o "$W/r.apk" "$W/res.zip"
 javac -nowarn -source 11 -target 11 -classpath "$JAR" -d "$W/classes" "$HERE"/src/kr/hudredline/message/*.java $(find "$W/gen" -name R.java)

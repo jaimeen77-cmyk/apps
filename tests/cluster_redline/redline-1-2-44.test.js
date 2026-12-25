@@ -46,9 +46,9 @@ assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
  p.registerFavorite(1);setup(S,'rl-ribbon','rl-dial',{});p.registerFavorite(2);
  clock+=5000;const w1=S.writes();for(let k=0;k<200;k++){clock+=10;p.loadFavorite(1+k%2);}
  const n=S.writes()-w1;assert(n>=1&&n<=2,'writes during 200 presses in 2 s: '+n);
- // controller path: focus walks the 15 buttons; activate runs the focused one
- p.focus=0;p.move(-1);assert.strictEqual(p.focus,17,"1.4.55: All settings: default last");p.move(1);p.move(1);assert.strictEqual(p.focus,1);
- clock+=2000;p.focus=5;p.activate();assert.strictEqual(p.open,'favView');assert.strictEqual(p.favIndex,2);p.move(1);p.back();assert.strictEqual(p.open,null);
+ // controller path: focus walks the 20 buttons; activate runs the focused one
+ p.focus=0;p.move(-1);assert.strictEqual(p.focus,22,"1.4.55: All settings: default last");p.move(1);p.move(1);assert.strictEqual(p.focus,1);
+ clock+=2000;p.focus=6;p.activate();assert.strictEqual(p.open,'favView');assert.strictEqual(p.favIndex,2);p.move(1);p.back();assert.strictEqual(p.open,null);
 }
 
 // 4. Cost of each action and of the two screens (also recorded, as on the car).

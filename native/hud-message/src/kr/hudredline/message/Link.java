@@ -148,6 +148,7 @@ final class Link {
             if (!open) return; main.removeCallbacks(go);
             boolean good = code == Car.OK && said != NO_PLACE && said != FAILED;
             boolean first = code == Car.OK && !with; with = code == Car.OK;
+            if (code == Car.OK) Screens.wake(c);   // (1.13) the saved screens, while the car is there
             if (first) {
                 if (Car.prefs(c).getLong("metAt", 0) == 0) Car.prefs(c).edit().putLong("metAt", System.currentTimeMillis()).apply();
                 if (met != null) met.run();

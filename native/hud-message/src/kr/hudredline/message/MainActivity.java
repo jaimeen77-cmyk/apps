@@ -41,12 +41,12 @@ import java.util.List;
 import java.util.Locale;
 import org.json.JSONObject;
 
-/** (1.7, the user, from a mock-up) Three tabs at the bottom: the messages (what is sent, the replies, a test), the calendar, and
- *  the connection (the car, the notification access, updates, the notes for finding a fault). */
+/** (1.7, the user, from a mock-up) Tabs at the bottom: the messages (what is sent, the replies, a test), the calendar, and
+ *  (1.13) the HUD's saved screens (Decorate.java), and the connection (the car, the notification access, updates, the notes for finding a fault). */
 public final class MainActivity extends Activity {
-    private static final int MESSAGE = 0, PLAN = 1, LINK = 2;
-    private static final String[] TABS = { "알림", "일정", "연결" };
-    private static final int[] ICONS = { R.drawable.tab_message, R.drawable.tab_plan, R.drawable.tab_car };
+    private static final int MESSAGE = 0, PLAN = 1, DECORATE = 2, LINK = 3;
+    private static final String[] TABS = { "알림", "일정", "꾸미기", "연결" };
+    private static final int[] ICONS = { R.drawable.tab_message, R.drawable.tab_plan, R.drawable.tab_decorate, R.drawable.tab_car };
     private static final int BACK = 0xFF111417, BAR = 0xFF1A1E22, FIELD = 0xFF1E2328, BUTTON = 0xFF2B3138, RED = 0xFFC32A39, ACCENT = 0xFFFF6674, WHITE = 0xFFECEEF1, GREY = 0xFFA3ABB5, AMBER = 0xFFFFB04A, GREEN = 0xFF5FCF86;
 
     private LinearLayout page;
@@ -70,13 +70,18 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
-    @Override protected void onResume() { super.onResume(); Update.front = this; seen = true; link = -1; show(); look(); Update.check(this, false); }
-    @Override protected void onPause() { seen = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
+    @Override protected void onResume() { super.onResume(); Update.front = this; seen = Screens.open = true; link = -1; show(); look(); Update.check(this, false); }
+    @Override protected void onPause() { seen = Screens.open = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
+
+    /** The Decorate tab first: back to its list, or an open question closed. */
+    @Override public void onBackPressed() { if (tab == DECORATE && decorate != null) decorate.back(super::onBackPressed); else super.onBackPressed(); }
+    @Override protected void onDestroy() { if (decorate != null) decorate.close(); super.onDestroy(); }
+    private Decorate decorate;   // kept while the tabs change: a screen being made is still there
 
     private void look() {
         Car.look(this, code -> runOnUiThread(() -> {
             if (!seen) return;
-            link = code; state();
+            link = code; state(); if (code == Car.OK) Screens.wake(this); else if (code == Car.NOT_PAIRED) Screens.tell();
             View v = getWindow().getDecorView(); v.removeCallbacks(looking); v.postDelayed(looking, code == Car.OK ? AGAIN_MS : SOON_MS);
         }));
     }
@@ -112,10 +117,12 @@ public final class MainActivity extends Activity {
         all.addView(top);
 
         page = column(); page.setPadding(dp(22), 0, dp(22), dp(24));
-        if (tab == MESSAGE) messages(paired); else if (tab == PLAN) plan(paired); else connection(paired);
+        if (tab == MESSAGE) messages(paired); else if (tab == PLAN) plan(paired); else if (tab == LINK) connection(paired);
         state();
         ScrollView s = scroll = new ScrollView(this); s.setTag(tab); s.addView(page);
-        all.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
+        View body = s;
+        if (tab == DECORATE) { if (decorate == null) decorate = new Decorate(this); body = decorate.view(); }
+        all.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout bar = row(); bar.setBackgroundColor(BAR);
         for (int i = 0; i < TABS.length; i++) {

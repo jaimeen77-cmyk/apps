@@ -2,7 +2,7 @@ package kr.hudredline.message;
 import android.content.*; import android.graphics.*; import android.net.Uri; import android.view.*; import android.widget.*; import java.io.*; import java.util.*;
 import org.junit.*; import org.junit.runner.RunWith; import org.robolectric.*; import org.robolectric.android.controller.ActivityController; import org.robolectric.annotation.*; import org.robolectric.shadows.ShadowLooper;
 import static org.junit.Assert.*;
-/** (1.7) The three tabs and what each holds, and what of a new version is taken. Needs the app's resources: test_config.properties
+/** (1.7) The tabs and what each holds, and what of a new version is taken. Needs the app's resources: test_config.properties
  *  with android_resource_apk (build.sh's r.apk). SHOT=folder: pictures of the tabs. */
 @RunWith(RobolectricTestRunner.class) @Config(sdk=34,qualifiers="w400dp-h860dp-xhdpi") @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class ScreenTest {
@@ -20,8 +20,16 @@ public class ScreenTest {
   tap("문자");assertFalse(Car.prefs(c).getBoolean("sms",true));assertTrue(Car.prefs(c).getBoolean("kakao",true));
   tap("시험 메시지 보내기");assertEquals("[msg kakao 시험]",Car.sent.toString());assertTrue(has("차에 보냈습니다."));
   tap("일정");assertTrue(has("캘린더 권한")&&!has("카톡")&&!has("차에 보냈습니다."));shot("plan");
-  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.12"));shot("link");
+  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.13"));shot("link");
   tap("문제 찾기 기록");assertTrue(Note.on(c)&&has("최근 기록"));a.recreate();}
+ /** (1.13) The Decorate tab: only this app's own files, kept while the tabs change, the back key asked of the page first. */
+ @Test public void decorate()throws Exception{open();tap("꾸미기");android.webkit.WebView w=web(a.findViewById(android.R.id.content));assertNotNull(w);assertEquals("https://decorate.invalid/index.html",Shadows.shadowOf(w).getLastLoadedUrl());assertFalse(w.getSettings().getAllowFileAccess());shot("decorate");
+  Decorate d=(Decorate)Shadows.shadowOf(w).getJavascriptInterface("Phone");try(InputStream in=d.file("https://decorate.invalid/index.html").getData()){assertTrue(new String(in.readAllBytes(),"UTF-8").contains("app.js"));}assertEquals("text/javascript",d.file("https://decorate.invalid/app.js").getMimeType());
+  for(String u:new String[]{"https://example.com/index.html","https://decorate.invalid/../AndroidManifest.xml","file:///android_asset/web/app.js","https://decorate.invalid/favicon.ico"})assertEquals(u,404,d.file(u).getStatusCode());
+  tap("일정");assertNull(web(a.findViewById(android.R.id.content)));tap("꾸미기");assertSame(w,web(a.findViewById(android.R.id.content)));
+  assertTrue(d.save("{\"v\":\"a\",\"list\":[]}"));assertEquals("{\"v\":\"a\",\"list\":[]}",d.load());d.ready();ShadowLooper.idleMainLooper();assertTrue(Shadows.shadowOf(w).getLastEvaluatedJavascript().startsWith("fromPhone({"));
+  a.onBackPressed();assertEquals("goBack()",Shadows.shadowOf(w).getLastEvaluatedJavascript());assertFalse(a.isFinishing());Shadows.shadowOf(w).getLastEvaluatedJavascriptCallback().onReceiveValue("true");assertFalse(a.isFinishing());a.onBackPressed();Shadows.shadowOf(w).getLastEvaluatedJavascriptCallback().onReceiveValue("false");assertTrue(a.isFinishing());}
+ private static android.webkit.WebView web(View v){if(v instanceof android.webkit.WebView)return (android.webkit.WebView)v;if(v instanceof ViewGroup)for(int i=0;i<((ViewGroup)v).getChildCount();i++){android.webkit.WebView w=web(((ViewGroup)v).getChildAt(i));if(w!=null)return w;}return null;}
  @Test public void unpaired()throws Exception{Car.paired=false;open();assertTrue(has("아직 차를 등록하지 않았습니다.")&&!has("시험 메시지 보내기"));shot("first");tap("연결하러 가기");assertTrue(has("QR을 찍어")&&has("차 찾기"));shot("pair1");}
  /** (1.12, the user) Without the QR: the car found, the digits, and what is said when it does not work. */
  @Test public void digits()throws Exception{Car.paired=false;try{open();tap("연결하러 가기");

@@ -1,0 +1,2 @@
+class EventEmitter { constructor() { this._l = {}; } on(k, f) { (this._l[k] = this._l[k] || []).push(f); return this; } once(k, f) { return this.on(k, f); } removeListener(k, f) { this._l[k] = (this._l[k] || []).filter((x) => x !== f); return this; } emit(k, ...a) { (this._l[k] || []).forEach((f) => f(...a)); return true; } }
+module.exports = EventEmitter; module.exports.EventEmitter = EventEmitter;
