@@ -41,7 +41,7 @@ const reply=(ev)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInView
  assert.deepStrictEqual(got,[[3,true,null],[3,false,'refused']]);
  // the switch asks for the guidance, the route events and the views, whatever else is on; off, it adds nothing
  if(process.argv[2]){const {settings}=require(require('path').join(require('path').resolve(process.argv[2]),'source/javascript/policy'));
-  const off={hudCarAlerts:'off',hudNavigationEnabled:false},f=x=>Array.from(demand(settings(Object.assign({},off,x)),[],'COMFORT').fields);
+  const off={hudCarAlerts:'off',hudNavigationEnabled:false},f=x=>Array.from(demand(Object.assign({},settings(off),x),[],'COMFORT').fields);
   const on=f({phoneCapture:'on'}),no=f({});['GuidanceEventList','GuidanceRenderedContent','guidanceState'].forEach(n=>assert(on.some(x=>x.includes(n)),n));assert(on.length>no.length);}
  // 1.6.62: the turn's shape, without a place: the angle from the junction's roads whichever way their points run
  const {linkTurn,turnOf}=require('../../apps/cluster_redline/nav-cam-log');
@@ -71,11 +71,11 @@ const reply=(ev)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInView
  {const fs=require('fs'),path=require('path'),vm=require('vm'),EventEmitter=require('events'),{settings}=require('../../apps/cluster_redline/policy'),source=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
   const G='de.bmw.infotainment.navigation.guiding.',HUD=G+'GuidanceRenderedContent',EV=G+'GuidanceEventList',DART=G+'Guidance';
   const run=async(capture,offered)=>{
-   let time=0,timer=null;const sent=[],ons=[],opened=[],feeds={},config=settings({allHudOutput:'stock',allClusterOutput:'stock',phoneCapture:capture});
+   let time=0,timer=null;const sent=[],ons=[],opened=[],feeds={},config=settings({allHudOutput:'stock',allClusterOutput:'stock'});assert.strictEqual(settings({phoneCapture:'on'}).phoneCapture,'off','1.6.95: its row gone, off');config.phoneCapture=capture;
    class Helper{constructor(){this.state='off';this.last=null;}sync(on){this.state=on?'connected':'off';}send(c){sent.push(c);return true;}status(){return {state:this.state};}read(){return null;}frontGap(){return null;}}
    class Client extends EventEmitter{constructor(){super();this.ready=false;this.backend='id7';this.targets='map:1088x480,panel:1920x720,hud:800x480';this.n=0;}connect(){this.ready=true;this.emit('ready');}image(){return ++this.n;}pixels(){}set(){}drop(){}close(){}}
    const painter={W:1088,H:480,draw:()=>({d:Buffer.alloc(4)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};
-   const box={module:{exports:{}},require:n=>n==='fs'?{readFileSync:f=>{if(/manifest\.json$/.test(f))throw new Error('none');return JSON.stringify({id:'cluster-render',version:'0.4.0'});},writeFileSync(){},renameSync(){},mkdirSync(){}}:n==='path'?path:n==='./cluster_render_client'?{ClusterRender:Client}:n==='./draw'?painter:n==='./hud-compose'?Object.assign({},painter,{W:800,H:480,fullTarget:true}):n==='./lead-helper'?{LeadHelper:Helper}:require('../../apps/cluster_redline/'+n.slice(2)),
+   const box={module:{exports:{}},/* (1.6.95) always off in the settings: the switch put back here, for the code kept */ require:n=>n==='./policy'?(p=>Object.assign({},p,{settings:c=>Object.assign({},p.settings(c),{phoneCapture:c&&c.phoneCapture||'off'})}))(require('../../apps/cluster_redline/policy')):n==='fs'?{readFileSync:f=>{if(/manifest\.json$/.test(f))throw new Error('none');return JSON.stringify({id:'cluster-render',version:'0.4.0'});},writeFileSync(){},renameSync(){},mkdirSync(){}}:n==='path'?path:n==='./cluster_render_client'?{ClusterRender:Client}:n==='./draw'?painter:n==='./hud-compose'?Object.assign({},painter,{W:800,H:480,fullTarget:true}):n==='./lead-helper'?{LeadHelper:Helper}:require('../../apps/cluster_redline/'+n.slice(2)),
     process:{hrtime:()=>[Math.floor(time/1000),Math.floor((time%1000)*1e6)],once(){},removeListener(){}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;},console};
    vm.runInNewContext(source,box,{filename:'worker.js'});
    const get={getter:{id:1}},cfgs={[HUD]:{fields:{registeredViews:get},methods:{getViewConfig:{},getViewContent:{}},events:offered?{viewContentChanged:{eventId:32769}}:{}},[EV]:{methods:{queryContent:{}}},[DART]:{fields:{guidanceState:get,guidingProvider:get,conclusiveDart:get}}};

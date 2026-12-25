@@ -46,17 +46,17 @@ assert.deepStrictEqual(C.processes(proc), ['BluetoothManager', 'obexd']); assert
 c.look(2000, proc); c.look(2500, proc); c.look(20000, proc);
 assert.strictEqual(c.queue.filter((e) => e.k === 'processes').length, 1);
 // the app's side: off by default, kept, and asked for only while on
-assert.strictEqual(settings({}).phoneCheck, 'off'); assert.strictEqual(settings({ phoneCheck: 'on' }).phoneCheck, 'on');
+assert.strictEqual(settings({}).phoneCheck, 'off'); assert.strictEqual(settings({ phoneCheck: 'on' }).phoneCheck, 'off', '1.6.95: its row gone, off');
 const w = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8'), lead = fs.readFileSync(path.join(__dirname, '../../native/redline-lead/redline-lead.js'), 'utf8');
 assert(/if \(phoneCheckOn\) \{[^\n]*cmd\.phoneCheck = /.test(w) && /syncPhoneCheck\(c\.phoneCheck, c\)/.test(lead) && /phoneCheck: slow && phoneCheck\.on/.test(lead));
-if (process.argv[2]) {   // the settings screen: the four rows, inside the screen, not over each other
+if (process.argv[2]) {   // the settings screen: the two rows, inside the screen, not over each other
     const dir = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(path.join(dir, 'settings-ui')), { Canvas } = require(path.join(dir, 'kit/canvas')), spec = require(path.join(dir, 'kit/app-spec.json'));
     const v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, onChange() {} }, () => {}, 'test');
     p.selectTab(0); p.focus = p.keys().indexOf('qrLogs'); p.activate();
     const draw = () => { const cv = new Canvas(1600, 520); p.draw(cv, '', {}); return cv; }; let cv = draw();
-    const on = cv.targets.find((t) => t.id === 'phonecheck-on'); (on.run || on.act)(); assert.strictEqual(v.phoneCheck, 'on'); assert.strictEqual(p.config().phoneCheck, 'on', 'shown as on'); v.navShare = 'on';
-    const live = { phoneCheck: { on: true, child: 'registered', ifaces: 12, specs: 40, changed: 3, word: 1 }, navShare: { state: 'connected', listening: true, urls: [{ iface: 'wlan_bridge', url: 'http://192.168.1.1:18889/' }], sizes: { 'phone-check.log': 5000 } } }; const d2 = () => { const c2 = new Canvas(1600, 520); p.draw(c2, '', live); return c2; }; cv = d2();
-    const t = cv.targets.filter((x) => /^(phonecheck|navcap|probelog|roadlog|qrlog)-/.test(x.id)); assert(t.length >= 12);
+    assert(!cv.targets.some((t) => /^(phonecheck|navcap)-/.test(t.id)), '1.6.95: no row for it nor for the navigation log'); v.navShare = 'on';
+    const live = { navShare: { state: 'connected', listening: true, urls: [{ iface: 'wlan_bridge', url: 'http://192.168.1.1:18889/' }], sizes: {} } }; const d2 = () => { const c2 = new Canvas(1600, 520); p.draw(c2, '', live); return c2; }; cv = d2();
+    const t = cv.targets.filter((x) => /^(probelog|roadlog|qrlog)-/.test(x.id)); assert(t.length >= 8);
     t.forEach((a, i) => t.slice(i + 1).forEach((b) => assert(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, a.id + ' over ' + b.id)));
     if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, cv.png());
 }

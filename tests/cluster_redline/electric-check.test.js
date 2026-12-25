@@ -18,12 +18,13 @@ c.set(false); c.set(true); assert.strictEqual(c.status().received, 0, 'switched 
 const { SettingsPage } = require(dir + '/settings-ui'), { Canvas } = require(dir + '/kit/canvas'), spec = require(dir + '/kit/app-spec.json');
 const page = (profile) => { const v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); v.engineProfile = profile; const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, onChange() {} }, () => {}, 'test'); p.selectTab(0); p.focus = p.keys().indexOf('qrLogs'); p.activate();
   return { v, p, draw: (live) => { const cv = new Canvas(1600, 520), said = [], text = cv.text; cv.text = function (t) { said.push(String(t)); return text.apply(this, arguments); }; p.draw(cv, '', live || {}); cv.said = said; return cv; } }; };
-assert(!page('petrol').draw().targets.some((t) => /^electric-/.test(t.id)), 'petrol: four rows as before');
+assert(!page('petrol').draw().targets.some((t) => /^electric-/.test(t.id)), 'petrol: no such row');
+assert(!page('petrol').draw().targets.concat(page('hybrid').draw().targets).some((t) => /^(phonecheck|navcap)-/.test(t.id)), '1.6.95: the phone message check and the navigation log are gone');
 { const { v, p, draw } = page('hybrid'); const on = draw().targets.find((t) => t.id === 'electric-on'); (on.run || on.act)(); assert.strictEqual(v.electricCheck, 'on'); assert.strictEqual(p.config().electricCheck, 'on'); v.navShare = 'on';
   const share = { state: 'connected', listening: true, urls: [{ iface: 'wlan_bridge', url: 'http://192.168.1.1:18889/' }], sizes: {} }, x = { state: 'subscribed', received: 231, drive: 5, driveMax: 12, recup: 0, recupMax: 7, raw: '', lampReads: 90, lampGood: 88, blind: true, refused: false };
   const cv = draw({ navShare: share, electricCheck: x }), all = cv.said.join('\n'); assert(/12\)/.test(all) && /7\)/.test(all) && /231/.test(all) && /88 \/ 90/.test(all), all);
   const lines = p.electricLines(x); lines.concat(p.electricLines(Object.assign({}, x, { drive: 100, driveMax: 254, recup: 100, recupMax: 254, received: 99999 }))).forEach((l) => assert(780 + cv.textWidth(l[0], 15, { literal: true }) <= 1195, 'left of the QR code: ' + l[0]));
-  const t = cv.targets.filter((q) => /^(phonecheck|navcap|probelog|roadlog|qrlog|electric)-/.test(q.id)); assert(t.length >= 14);
+  const t = cv.targets.filter((q) => /^(probelog|roadlog|qrlog|electric)-/.test(q.id)); assert(t.length >= 10);
   t.forEach((a, i) => { assert(a.y + a.h <= 520); t.slice(i + 1).forEach((b) => assert(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, a.id + ' over ' + b.id)); });
   [null, { state: 'not_installed', received: 0 }, { state: 'error', error: 'x', received: 0 }, { state: 'subscribed', received: 0, blind: false }, { state: 'subscribed', received: 2, drive: null, recup: null, raw: '{"a":1}', blind: true, refused: true }].forEach((s) => assert.strictEqual(p.electricLines(s)[0][0].length > 0, true));
   if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, cv.png()); }
