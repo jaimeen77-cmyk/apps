@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.96: resetting the settings in BC mode, and the list of BC pages
+
+- **All settings: default** pressed in BC mode resets the common screen too, and the places kept for each layout.
+- In BC mode screens a long summary is no longer cut in the middle of a word, and **own position** always shows.
+
+Not tried in a car yet.
+
 ## 1.6.95: a shorter QR log collection screen
 
 **Phone message check** and **Navigation log (cameras)** are gone from Basic settings → QR log collection. They stop after the update, also where they were on. The probe log and the warning recording stay, with larger buttons. message.log, for finding a problem with Phone link, is now kept while **Warning recording** is on. Messages, calls and speed camera alerts on the HUD do not change.
