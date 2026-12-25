@@ -53,6 +53,12 @@ const wx = (o, wall) => ({ weather: Object.assign({ at: wall === undefined ? T :
         const n = new PL.Link(); n.set(wx({ code: 61, hours: [hour(1, 1), hour(2, 1)] }), T); assert.deepStrictEqual(n.ahead(T), [], 'it rains already'); n.set(wx({ hours: [hour(1, 1), hour(2, 1)] }), T); assert.deepStrictEqual(n.ahead(T, 'rain'), [], 'the wipers see it'); assert.deepStrictEqual(n.ahead(T)[0].from, T); n.set(wx({ hours: [hour(14, 1)] }), T); assert.deepStrictEqual(n.ahead(T), [], 'more than 12 h');
         n.set({ weather: { at: T - 4 * H, code: 61, hours: [hour(3, 1)] } }, T); assert.strictEqual(n.current(T).kind, 'clear', 'an old one is not taken');
     }
+    // (1.6.87) the weather of a place far behind is dropped, a new one there counts
+    {
+        const l = new PL.Link(), one = wx({ hours: [hour(4, 1)] }); l.moved({ lat: 37.55, lon: 127 }); l.set(one, T); l.moved({ lat: 37.4, lon: 127.1 }); assert(l.current(T), '19 km'); l.moved({ lat: null, lon: null }); assert(l.current(T), 'no place now: as it was');
+        l.look(T, 0, { weather: true }); l.moved({ lat: 37.3, lon: 127.1 }); assert.strictEqual(l.current(T), null, '29 km'); assert.deepStrictEqual(l.ahead(T), []); assert.strictEqual(l.tell(0), null); l.set(one, T); l.moved({ lat: 37.3, lon: 127.1 }); assert(l.current(T));
+        const n = new PL.Link(); n.set(one, T); n.moved({ lat: 35.1, lon: 129 }); assert(n.current(T), 'its place known only now');
+    }
     // the battery: at 15 % once, again only after charging or 20 %; waits while something else shows, 6 s in all, two minutes at most
     {
         const l = new PL.Link(), b = (p, charging) => l.set({ battery: { p, charging: !!charging } }, T), look = (t) => l.look(T, t, { battery: true }); b(16); look(0); assert.strictEqual(l.tell(0), null); b(15); look(0); assert.strictEqual(l.tell(0, true), null);
