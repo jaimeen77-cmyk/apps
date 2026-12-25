@@ -18,8 +18,8 @@ const expected={standard:['mode','gear','alert','gauge','rpm','read'],minimal:['
  ramp:['alert','gauge','gear','mode','rpm','readA','readB','readC','readD'],dial:['gauge','readB','readC','readD','gear','mode','readA'],
  shift:['alert','gear','mode','rpm','read'],logger:['gauge','gear','mode','rpm','readA','readB','readC','readD'],needle:['gauge','gear','mode','readA','readB','readC','readD'],
  rings:['gmeter','gauge','gear','mode','rpm','read'],ribbon:['gauge','gear','mode','readA','readB','readC','readD'],
- calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD'],
- aux:['gauge','gear','readA','readB','readC','readD'],eco:['gauge','gear','readA','readB','readC','readD'],fuel:['gauge','gear','readA','readB','readC','readD'],music:['gauge','gear'],arnav:['readA','readB','readC','readD'],   /* (1.5.112) text readouts */
+ calm:['gauge','clock','speed','mode','readA','readB','readC','readD'],
+ aux:['gauge','readA','readB','readC','readD'],eco:['gauge','gear','readA','readB','readC','readD'],fuel:['gauge','gear','readA','readB','readC','readD'],music:['gauge'],arnav:['readA','readB','readC','readD'],   /* (1.5.112) text readouts */
  gg:['gauge','gmeter','gnow','gear','speed','rpm'],compass:['compass','heading','readA','readB','readC','readD'],vu:['gauge','readA','gear','mode','clock'],navfocus:['nav','gauge','speed','gear'],
  hexagon:['gauge','alert','gear','mode','rpm','readA','readB','readC','readD'],sportdial:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],classic:['gauge','alert','readA','readB','readC','readD'],luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD'],tyres:['car','gear','mode','readA','readB','readC','readD'],car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD'],mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD']};
 RL.stylesFor('hud').forEach(st=>{

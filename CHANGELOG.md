@@ -18,6 +18,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: one to four readouts as text. The default design has a part for each too (`ownReads` / `readPlace` in `display-config.js`): with three or four, each has its own move and size on top of its side's, so a setup from before looks the same; with one, only one button.
 - The user: Turn feature on / off is always there on HUD arrangement, dimmed with nothing or a layout's part selected; not on a BC page's or a drive mode's own screen, where First place also brings back a part hidden before.
 - The user: the default design's All button is Whole layout, first in the row, as on the other layouts (HUD and cluster).
+- The user: no gear on the layouts that have nothing to do with it: Calm clock, Music and Readouts only (HUD and cluster), nor its button. Compass and the Classic dial had none.
 - The user: Faint and Outline are dimmed until Show features on is pressed, Outline chosen.
 - The user: the clock layout's button should say Clock, the compass's Compass, and so on: every layout looked through, each part named after what it draws there (`labelOf` in `redline-hud.js`). The D / S / M by the gear is Gearbox mode, not Drive mode.
 - **First place** (twice) in place of Save / load there: what is selected goes back to its first place and size; Whole layout takes its elements along. Favourites save the whole arrangement. The HUD's three save slots are left as stored but no longer shown on this screen; the cluster keeps its own.

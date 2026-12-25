@@ -175,17 +175,17 @@ const ELEMENTS={
  luxury:['gauge','alert','rpm','gear','mode','readA','readB','readC','readD'],
  sporthud:['gauge','alert','gear','rpm','mode','readA','readB','readC','readD'],
  tyres:['car','gear','mode','readA','readB','readC','readD'],
- calm:['gauge','clock','gear','speed','mode','readA','readB','readC','readD'],
+ calm:['gauge','clock','speed','mode','readA','readB','readC','readD'],
  vu:['gauge','readA','gear','mode','clock'],navfocus:['nav','gauge','speed','gear'],gg:['gauge','gmeter','gnow','gear','speed','rpm'],
  compass:['compass','heading','readA','readB','readC','readD'],   // (1.4.20, the user: the heading tape)
  car:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD'],
- aux:['gauge','gear','readA','readB','readC','readD'],   // (Readouts only, 1.3.107)
+ aux:['gauge','readA','readB','readC','readD'],   // (Readouts only, 1.3.107)
  eco:['gauge','gear','readA','readB','readC','readD'],
  fuel:['gauge','gear','readA','readB','readC','readD'],   // (1.5.46 Fuel economy gauge: the live km/L bar, the trip average Ø and the live number; the gear its own element)   // (Pedal gauge: the accelerator bar and the recuperation segment; the gear its own element)
- music:['gauge','gear'],
+ music:['gauge'],   // (1.6.84, the user) no gear on the layouts that have nothing to do with it (calm, aux, music; compass and classic never had one)
  guide:['pic','big','ahead','bottom'],   // (1.6.44, guide-face.js) four places, whatever the page
  arnav:['readA','readB','readC','readD'],   // (1.5.112) its text readouts (only in text mode: readoutCount)
-   // (1.5.62, the user: no speed, no gear; 1.5.60: no rpm bar, the stock navigation as it is) the arrow is ar-nav.js   // (1.5.53 Music: the cover, the title, the artist and the source; the gear its own element)
+   // (1.5.62, the user: no speed, no gear; 1.5.60: no rpm bar, the stock navigation as it is) the arrow is ar-nav.js   // (1.5.53 Music: the cover, the title, the artist and the source)
  mypic:['carpic','gauge','gear','mode','rpm','gmeter','readA','readB','readC','readD']};   // (My picture: the Car layout with your own GIFs)
 const PART={pic:'RlPic',big:'RlBig',ahead:'RlAhead',bottom:'RlBottom',compass:'RlCompass',heading:'RlHeading',nav:'RlNav',clock:'RlClock',speed:'RlSpeed',carpic:'RlCarPic',gear:'RlGear',mode:'RlMode',alert:'RlAlert',rpm:'RlRpm',gauge:'RlGauge',read:'RlRead',readA:'RlReadA',readB:'RlReadB',readC:'RlReadC',readD:'RlReadD',gmeter:'RlGMeter',gnow:'RlGNow',temp:'RlTemp',car:'RlCar',mark:'RlMark'};
 const PART_NAMES=Object.keys(PART).map(k=>PART[k]);

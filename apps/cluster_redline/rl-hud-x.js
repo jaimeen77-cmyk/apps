@@ -487,8 +487,7 @@ function drawCalm(cv,f,h){
   for(let dx=-2;dx<=2;dx+=1)for(let dy=-1;dy<=1;dy+=1)cv.text(hh,cx+dx,250+dy,150,T.text,{align:'center',font:'bold',literal:true});
   const date=c.mo?(ko?c.mo+'월 '+c.day+'일 '+WEEK_KO[c.wd]+'요일':WEEK_EN[c.wd]+' '+c.day+' '+MON_EN[c.mo-1]):'';
   if(date)cv.text(date,cx,300,42,T.dim,{align:'center',font:'bold',literal:true});}
- // (1.4.13, the user: the gear, the drive mode and the readouts too small) larger, the gear brighter
- if(want(f,'gear'))cv.text(h.gearText(d),cx-250,86,84,T.text,{align:'center',font:'bold',literal:true});
+ // (1.4.13, the user: the drive mode and the readouts too small) larger
  if(want(f,'speed')){if(cv.reserve)cv.reserve(cx-130,28,260,66);if(isNum(f.speed))cv.text(f.speed+' km/h',cx,84,52,T.dim,{align:'center',font:'bold',literal:true});}
  if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(cx+130,28,240,66);if(dm.word)cv.text(dm.word,cx+250,84,50,T.dim,{align:'center',font:'bold',literal:true,spacing:1});}
  const list=f.readouts||[],n=Math.min(4,list.length);
@@ -594,7 +593,6 @@ function drawAux(cv,f,h){
  if(want(f,'gauge')){const from=f.cue.from,r=isNum(d.rpm)?d.rpm:0,w=680,x0=204;if(cv.reserve)cv.reserve(x0,26,w,18);
   if(r>=from){const t=clamp((r-from)/Math.max(1,f.cue.at-from),0,1),n=34;
    for(let i=0;i<n;i++){const on=i/n<t,c=i/n>0.8?h.P.high:i/n>0.5?h.P.mid:h.P.low;cv.fillRect(x0+i*w/n+1,30,w/n-3,10,on?(q.flash?(q.on?h.P.flash:C.off):c):C.off);}}}
- if(want(f,'gear'))cv.text(h.gearText(d),64,64,40,dim,{align:'center',font:'bold'});
  const list=f.readouts||[],n=Math.min(4,list.length);
  const grid=n>3,cols=grid?2:Math.max(1,n),x0=120,x1=1048,y0=grid?70:110,cw=(x1-x0)/cols,ch=grid?200:360,vs=grid?100:n===3?136:156,ls=grid?30:36;
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;
@@ -762,7 +760,6 @@ function drawMusic(cv,f,h){
     const tc=m.playing?[225,225,225,255]:ECO.dim;cv.text(l0,x,by+ts*0.36,ts,tc,{font:'bold'});cv.text(l1,1080,by+ts*0.36,ts,tc,{font:'bold',align:'right'});
     if(bw>20){cv.fillRect(bx,by-5,bw,10,[70,72,80,255]);cv.fillRect(bx,by-5,Math.round(bw*k),10,lineCol(m));cv.circle(bx+bw*k,by,12,m.playing?C.text:ECO.dim);}}}
   else cv.text(language()==='ko'?'음악 정보 없음':'No music',tx,y+150,60,ECO.dim,{font:'bold'});}}
- if(want(f,'gear'))cv.text(h.gearText(d),120,310,196,C.text,{align:'center',font:'bold'});
 }
 // (1.5.60, the user: AR navigation, docs/NAV-AR-TURN-PLAN.ko.md) the top line of the AR navigation layout: the speed, the
 // distance to the next maneuver and its road over a thin rpm bar, the gear. The AR arrow itself is ar-nav.js, painted
