@@ -1,0 +1,75 @@
+'use strict';
+// (1.6.98, the user: "keep up to six HUD screens on the phone, a button in the car takes one over, also in Favorites, in BC mode
+// and for each drive mode; only while the phone app and the car are connected; the small and the large HUD kept apart")
+// A saved screen is {id, name, small, savedAt, values}: every setting of the HUD's look, its places and what is on, nothing
+// else (keys). The phone app 1.13 makes them with this app's own code (native/hud-message/web) and the helper (0.15.15,
+// screens.js) hands them on; every value is checked here again before it is used.
+const D = require('./display-config'), MF = require('./mode-fav');
+const MOST = 6, LONG = 20000;
+const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'];   // the last three: Phone call / message, switched on HUD arrangement
+// not the HUD's look: kept as set in each car (limits, units, sources, what the car's own signals need, checks)
+const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|hudLaneSensitivity|hudWarmOil|hudWarmRpm|hudRestHours|hudRestRepeat|hudBatteryLow|hudIceTemp|hudIceColdTemp|navShare|navProbeLog|navProbeReset95|navReroute)$|LayoutSlot\d$/;
+/** The settings a saved screen holds, from the schema and the defaults. */
+function keys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), ['hudRlLayouts']))).filter((k) => (MF.mine('hud', k) || MORE.indexOf(k) >= 0) && !OWN.test(k)); }
+/** A place or a size: only right on a HUD of the same size. */
+const isPlace = (k) => /(OffsetX|OffsetY|Scale|ScaleX|ScaleY)$/.test(k) || k === 'hudRlLayouts' || k === 'hudCarAlertSize' || k === 'hudMsgText';
+/** The values of a screen now. get: a setting's value; never set: its default. */
+function valuesOf(list, get, defaultOf) { const out = {}; list.forEach((k) => { const v = get(k), x = v !== undefined ? v : k === 'hudRlLayouts' ? '{}' : defaultOf(k); if (x !== undefined) out[k] = x; }); return out; }
+/** Only the keys, kinds and values this app knows; null when it is no screen. choices: {key: [value]} of the schema. */
+function checkValues(values, list, defaultOf, choices) {
+    if (!values || typeof values !== 'object') return null; const out = {}; let n = 0;
+    list.forEach((k) => {
+        const x = values[k], t = k === 'hudRlLayouts' ? 'string' : typeof defaultOf(k); if (x === undefined || typeof x !== t) return;
+        if (t === 'number' && (!isFinite(x) || Math.abs(x) > 2000 || isPlace(k) && /Scale[XY]?$|Size$|Text$/.test(k) && (x < 10 || x > 400))) return;
+        if (t === 'string' && x.length > LONG || choices && choices[k] && choices[k].indexOf(x) < 0) return;
+        if (k === 'hudRlLayouts') { const l = layouts(x, list); if (l === null) return; out[k] = l; n++; return; }
+        out[k] = x; n++;
+    });
+    if (!n || !/^(own|rl-[a-z0-9]{1,20})$/.test(out.hudDesign || '')) return null;
+    // a choice this app does not have: its own word for it, as for a stored setting (not the numbers: the largest size is the HUD's)
+    const known = require('./policy').settings(out); Object.keys(out).forEach((k) => { if (typeof out[k] === 'string' && k !== 'hudDesign' && k !== 'hudRlLayouts' && typeof known[k] === 'string') out[k] = known[k]; });
+    return out;
+}
+// the places each layout keeps, in one text: only places, as numbers and switches
+function layouts(text) {
+    let v = null; try { v = JSON.parse(text || '{}'); } catch (e) {} if (!v || typeof v !== 'object' || Array.isArray(v)) return null; const out = {};
+    Object.keys(v).slice(0, 60).forEach((n) => { const o = v[n]; if (!/^[\w-]{1,30}$/.test(n) || !o || typeof o !== 'object') return; const w = {};
+        Object.keys(o).forEach((k) => { if (/^hud\w+(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k) && (typeof o[k] === 'boolean' || typeof o[k] === 'number' && isFinite(o[k]) && Math.abs(o[k]) <= 2000)) w[k] = o[k]; }); if (Object.keys(w).length) out[n] = w; });
+    return JSON.stringify(out);
+}
+function choicesOf(schema) { const c = {}; schema.forEach((s) => { if (Array.isArray(s.options)) c[s.key] = s.options.map((o) => o[0]); }); return c; }
+/** The phone's list as this app may use it. */
+function checkList(raw, list, defaultOf, choices) {
+    return (Array.isArray(raw) ? raw : []).slice(0, MOST).map((s) => { const values = s && checkValues(s.values, list, defaultOf, choices); return values ? { id: String(s.id || ''), name: String(s.name || '').slice(0, 24), small: s.small === true, savedAt: Number(s.savedAt) || 0, values } : null; }).filter(Boolean);
+}
+/** For a HUD of this size: a screen made for the other one without its places and sizes. */
+function fitted(screen, small) { const v = Object.assign({}, screen.values); if (screen.small !== !!small) Object.keys(v).forEach((k) => { if (isPlace(k)) delete v[k]; }); return v; }
+/** What a BC page or a drive mode's own screen keeps of it: the layout, its readouts and places; never the features. */
+function screenOf(values) {
+    const layout = {}; Object.keys(values).forEach((k) => { if (k.indexOf('hud') === 0 && k !== 'hudRlLayouts' && D.layoutKey(k)) layout[k] = values[k]; }); layout.hudRlMarkHidden = values.hudRlMarkHidden !== false;
+    return Object.assign({ design: values.hudDesign, aux: values.hudAuxConfig, alert: values.hudAlertStyle, layout }, D.lookOf({ design: values.hudDesign, look: values.musicLook }));
+}
+/** A short text that differs when the values do. */
+function versionOf(text) { let a = 5381, b = 52711; for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = a * 33 ^ c | 0; b = b * 31 + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + text.length.toString(36); }
+
+const SETTLE_MS = 20000, SEND_MS = 2000, FRESH_MS = 3000;
+/** The background app's side: the phone's list from the helper, and the car's screen to it. */
+class PhoneScreens {
+    // send(object): to the helper; list, defaultOf, choices as above
+    constructor(send, list, defaultOf, choices, app) { this.send = send; this.keys = list; this.defaultOf = defaultOf; this.choices = choices; this.app = app; this.v = null; this.list = []; this.on = false; this.askedAt = -Infinity; this.sentAt = -Infinity; this.mine = null; this.config = null; this.small = null; this.linkedAt = null; }
+    event(m) { this.v = String(m.v || ''); this.list = checkList(m.list, this.keys, this.defaultOf, this.choices); }
+    /** Each frame's end, cheap: st: the helper's word ({on, v, now}) and its age, config: what the HUD shows now, small: the
+     *  smaller HUD, layouts(): the places each layout keeps (not one of the settings the background app reads), linked: the display service is connected (its size is only sure some seconds after). */
+    tick(at, st, age, config, small, linked, layouts) {
+        if (!linked) this.linkedAt = null; else if (this.linkedAt === null) this.linkedAt = at;
+        this.on = !!(st && st.on && age <= FRESH_MS && st.v === this.v);
+        if (!st || age > FRESH_MS) return; if (st.v === null || st.v === undefined) { if (this.v !== null && !st.on) { this.v = null; this.list = []; } return; }
+        if (st.v !== this.v && at - this.askedAt >= 1000) { this.askedAt = at; this.send({ t: 'screensGet' }); }
+        // the size not sure yet: nothing said, so that the phone never takes the large HUD for the small one's
+        if (this.linkedAt === null || !small && at - this.linkedAt < SETTLE_MS) return;
+        if (this.config !== config || this.small !== !!small) { if (at - this.sentAt < SEND_MS) return; this.config = config; this.small = !!small; const values = valuesOf(this.keys, (k) => (k === 'hudRlLayouts' ? layouts && layouts() || '{}' : config[k]), this.defaultOf); this.mine = { v: versionOf(JSON.stringify([this.small, values])), values }; }
+        if (this.mine && st.now !== this.mine.v && at - this.sentAt >= SEND_MS) { this.sentAt = at; this.send({ t: 'screenNow', v: this.mine.v, small: this.small, app: this.app, values: this.mine.values }); }
+    }
+    status() { return { on: this.on, list: this.on ? this.list : [] }; }
+}
+module.exports = { MOST, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };

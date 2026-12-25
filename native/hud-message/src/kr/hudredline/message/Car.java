@@ -166,6 +166,17 @@ final class Car {
         return OK;
     }
 
+    /** (1.13) One question about the saved screens (Screens.java): the car's answer, or null and why in code[0]. It may take waitMs. */
+    static JSONObject screens(Context c, JSONObject o, int waitMs, int[] code) throws Exception {
+        String id = UUID.randomUUID().toString(), key = prefs(c).getString("key", null);
+        String[] got = new String[1];
+        code[0] = now(c, Screens.PAGE, o.put("id", id).toString(), waitMs, got, new StringBuilder());
+        if (code[0] != OK || got[0] == null || key == null) return null;
+        JSONObject r = new JSONObject(Seal.open(key, new JSONObject(got[0]).optString("r")));
+        if (id.equals(r.optString("for"))) return r;
+        code[0] = UNREACHABLE; return null;   // an old answer sent again by someone else
+    }
+
     private static JSONObject photo(Context c, Object from) {
         JSONObject o = from == null ? null : Photo.of(c, from);
         if (from != null) Note.add(c, o == null ? "picture: not readable" : "picture: " + o.optInt("w") + " x " + o.optInt("h"));
@@ -255,7 +266,7 @@ final class Car {
     private static String read(InputStream in) throws java.io.IOException {
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         byte[] b = new byte[2048];
-        for (int n; o.size() < 16384 && (n = in.read(b)) > 0; ) o.write(b, 0, n);
+        for (int n; o.size() < 131072 && (n = in.read(b)) > 0; ) o.write(b, 0, n);
         return new String(o.toByteArray(), StandardCharsets.UTF_8);
     }
 
@@ -275,6 +286,7 @@ final class Car {
             int r = h.getResponseCode();
             if (r == 200) { if (answer != null) answer[0] = read(h.getInputStream()); return OK; }
             if (body == null && r == 404) return OK;
+            if (r == 404 && url.endsWith(Screens.PAGE)) return OLD;   // a car's helper before 0.15.15
             if (r == 413) return TOO_LONG;
             if (r != 403) return UNREACHABLE;
             byte[] b = new byte[200];

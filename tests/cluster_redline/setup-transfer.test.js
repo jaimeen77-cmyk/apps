@@ -17,7 +17,7 @@ const mine={hudDesign:'rl-standard',engineProfile:'diesel',hudHeadwayCorrection:
  Object.keys(mine).filter(k=>!/^_|launch/.test(k)).forEach(k=>assert.strictEqual(file.values[k],mine[k],k));
  const bad=Object.keys(file.values).filter(k=>/^_|Until$|[a-z]At$|^appEnabled$|^launchBest|^launchRuns|[nN]ame|Lat$|Lon$|myPicIds|^bc(Index|Common|Cluster)$|navShare|roadLog$/.test(k));assert.deepStrictEqual(bad,[],'nothing of the run, the place or names');
  assert(!('favorite1' in file.values),'an empty favourite is not written');
- A.p.back();assert.strictEqual(A.p.open,null);assert.strictEqual(A.v.setupPageUntil,0,'left: the page closes');assert.strictEqual(A.p.focus,15);
+ A.p.back();assert.strictEqual(A.p.open,null);assert.strictEqual(A.v.setupPageUntil,0,'left: the page closes');assert.strictEqual(A.p.focus,20);
  // ---- the file checked
  const keys=ST.keys(spec.settings,DEFAULTS),def=k=>A.p.setupDefault(k);
  assert.strictEqual(ST.parse('{',keys,def).error,'not_setup');assert.strictEqual(ST.parse('{"kind":"x","values":{}}',keys,def).error,'not_setup');

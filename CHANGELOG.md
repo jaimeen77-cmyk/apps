@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.98 (HUD screens made on the phone, taken over in the car)
+
+- The user: "up to six on the phone, a take-over button in the car, in Favorites, in BC mode and for the sport, comfort, eco and other modes too, only while the app and the car are connected", "tell the small and the large HUD apart".
+- Phone app 1.13: a new tab, 꾸미기 (Decorate). Up to six named HUD screens: the design and its readouts, the place and size of every layout part and feature (dragged in the picture), colours, what is shown, the suggested arrangement, undo. The picture is drawn by the car app's own code, so it looks as in the car. A screen can also start from what the car shows now.
+- 받아오기 (take over) in the car: HUD position / size, each favorite, each BC page and every drive mode. A favorite keeps the whole screen; a BC page and a drive mode take only the layout and its readouts, the features stay common to all. Taken over by mistake: 되돌리기 (Undo). Dimmed while the phone is not connected; pressed then, it says how to connect.
+- The small HUD (G29 Z4) and the large one: the phone draws in the car's own shape. A screen made for the other size is taken over without its places and sizes. The place of the stock cruise display stays the car's own.
+- Helper 0.15.15: `POST /msg/screens`, sealed as the messages are. The car cannot call the phone, so the phone asks and the car answers when there is something. The screens are only in memory in the car until one is taken over.
+- The phone app is larger now (2.3 MB, was 0.1 MB): it holds the HUD's pictures and letters.
+- Tests: `phone-screens`, `phone-decorate`; for the phone `ScreensTest`, `ScreenTest`. Not tried yet in a car or on a real phone.
+
 ## HUD Redline 1.6.97 (the turn arrows' Off works in the car)
 
 - A user, passed on: "I pressed Off and the turn signal still shows as before". `hudLaneArrows` (1.6.90) had no default in `display-config.js`, and the background app that draws the HUD reads only the settings that have one: Off was kept and shown in the settings, but never reached the lane picture. It has one now; an Off already chosen works after the update.

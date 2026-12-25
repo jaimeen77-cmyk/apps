@@ -1,0 +1,10 @@
+{
+  "name": "hud-message-web",
+  "private": true,
+  "description": "The Decorate tab of the HUD message app, bundled into the APK by ../build.sh",
+  "devDependencies": {
+    "buffer": "6.0.3",
+    "esbuild": "0.25.12",
+    "fflate": "0.8.2"
+  }
+}

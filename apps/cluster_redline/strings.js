@@ -170,6 +170,25 @@ const KO={
  'Basic+ and 8-bit: the road bends in a curve · a frame round the car ahead · the road coloured when it is close · turn arrows':'기본+와 8비트: 커브에서 길이 휨 · 앞차 네모 테두리 · 가까우면 바닥 띠 · 깜빡이 화살표',
  'Side lanes: the opposite carriageway is not drawn once it is recognised (a yellow line or oncoming cars).':'옆 차선: 반대편 차로로 구분되면(노란 선, 마주 오는 차) 그쪽 차선은 그리지 않습니다.',
  'Drive modes: as chosen in Lane lines, More settings':'주행 모드는 차선 표시의 자세히 설정을 따름',
+ // (1.6.98) the HUD screens kept on the phone
+ 'From phone':'받아오기',
+ 'The phone is not connected now':'지금은 폰이 연결되어 있지 않습니다',
+ 'Taken over':'받아왔습니다',
+ 'made for the other HUD size: places and sizes left out':'다른 크기 HUD용이라 위치와 크기는 뺐습니다',
+ 'Back as before':'받아오기 전으로 되돌렸습니다',
+ 'No screen is saved on the phone yet':'폰에 저장된 화면이 아직 없습니다',
+ 'HUD Message app: make one in its Decorate tab and save it':'HUD 메시지 앱의 꾸미기 탭에서 화면을 만들어 저장하세요',
+ 'The lead-car helper 0.15.15 is needed (update the app in the Store)':'앞차 도우미 0.15.15가 필요합니다(Store에서 앱을 업데이트하세요)',
+ 'Works only while the phone app and the car are connected':'폰 앱과 차가 연결되어 있을 때만 쓸 수 있습니다',
+ '1. Connect the phone to the car\'s Wi-Fi':'1. 폰을 차 Wi-Fi에 연결하세요',
+ '1. Switch on Phone link in HUD display setting':'1. HUD 표시 설정에서 전화기 연동을 켜세요',
+ '2. Open the HUD Message app: its Decorate tab says when it is connected':'2. HUD 메시지 앱을 여세요. 꾸미기 탭에 연결 상태가 나옵니다',
+ 'Small HUD':'작은 HUD',
+ 'Large HUD':'큰 HUD',
+ 'without places and sizes':'위치와 크기는 빼고 받아옵니다',
+ 'Its HUD part becomes the screen you press; the rest stays.':'이 즐겨찾기의 HUD 부분이 누른 화면으로 바뀝니다. 나머지는 그대로입니다.',
+ 'The layout, the features and their places become the screen you press.':'레이아웃, 기능, 위치가 모두 누른 화면으로 바뀝니다.',
+ 'Only the layout and its readouts are taken. The features are common to all screens.':'레이아웃과 부가정보만 받아옵니다. 기능은 모든 화면 공통입니다.',
 };
 function language(){return getLanguage();}
 function tr(value){return getLanguage()==='ko'&&Object.prototype.hasOwnProperty.call(KO,value)?KO[value]:latin(t(value));}
