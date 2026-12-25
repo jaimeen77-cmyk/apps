@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.95 (two finished value checks off the QR log screen)
+
+- The user: take the log buttons no longer needed off QR log collection; chose **Phone message check** (1.6.66) and **Navigation log (cameras)** (1.6.61). Both answered what they were for: the car gives its cameras only while its own navigation guides, and no text of a message without an app on the phone.
+- Their rows and hints are gone; the probe log and the warning recording have larger buttons. The two are always off now (`display-config.js`), also where they were on, so nothing more is asked of the car for them. The code in the app and the helper stays, unused.
+- **message.log** (1.6.70), kept only while the phone message check was on, is kept while the warning recording is on now (the user: keep it). Off deletes it, as before.
+- Logs left over can still be downloaded and deleted. The helper's phone page still names the two logs until its next version.
+- Not tried in a car yet. Tests: `electric-check`, `phone-check`, `phone-message`, `nav-cam-log`.
+
 ## HUD Redline 1.6.94 (BC mode's screens stay out of the common screen and of another driver's settings)
 
 - Found while 1.6.89 was checked; the user: "fix this". Three ways the screens got mixed up:
