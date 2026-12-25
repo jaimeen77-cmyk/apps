@@ -2,11 +2,14 @@
 
 [한국어](WHATS-NEW.ko.md) · [User guide](CLUSTER-REDLINE.md) · [Full changelog](../CHANGELOG.md)
 
-## At a glance: the updates of 23-25 December (1.6.51 to 1.6.78)
+## At a glance: the updates of 23-25 December (1.6.51 to 1.6.88)
 
 | Area | What changed |
 |---|---|
-| Smaller HUD | Shows on cars with the smaller HUD, such as the G29 Z4. **Tested in a real G29 Z4** |
+| HUD arrangement | The layout and the features moved and switched on or off in one screen, only the selected one strong, a suggested arrangement with one press |
+| HUD display | The drive mode as a colour on Calm clock, Music, Readouts only and Compass, a favorite for each drive mode, no M mark |
+| Smaller HUD | Shows on cars with the smaller HUD, such as the G29 Z4. **Tested in a real G29 Z4**. Parts placed to both ends and up to 400 % |
+| Phone link (Android phone) | Weather, rain and snow news and the battery from the phone, a ringing call declined with a message, the message text size, a quicker connection |
 | Messages and calls (Android phone) | KakaoTalk and text messages opened and read with the roller, emoji and pictures, who calls, a reply with the roller held (with your own texts), today's schedule under the greeting, tabs and self-update in the phone app |
 | Speed cameras | The list corrected (30,974 cameras), cameras facing the other way left out, more section cameras, from 500 m in town and 1 km for limits of 70 km/h and more (from the list: when driving 80 km/h or more), speeding alert for limits up to 130 km/h |
 | Lane lines | Three looks (Basic / Basic+ / 8-bit), a road that bends in turns, the opposite carriageway hidden |
@@ -14,11 +17,17 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls and the schedule are off by default and need the HUD message app on the phone. Update the lead-car helper to 0.15.9 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.11) on the phone. Update the lead-car helper to 0.15.13 as well.
+
+The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
 ## 1.6.88: decline a call with a message
 
-While a call rings, hold the roller on the right of the steering wheel to choose a decline message. Turn to choose, press: the call is declined and the text goes after 3 seconds. The texts have their own section, apart from the replies, in the phone app's first tab. Needs **HUD message app 1.11**, lead-car helper 0.15.13 and the phone, call log and SMS permissions on the phone. Not tried in a car yet.
+While a call rings, hold the roller on the right of the steering wheel to choose a decline message. Turn to choose, press: the call is declined and the text goes after 3 seconds. The texts have their own section, apart from the replies, in the phone app's first tab. Needs **HUD message app 1.11**, lead-car helper 0.15.13 and the phone, call log and SMS permissions on the phone. A short press answers only in cars with the controller gate. Without it the call is declined as soon as the roller is held, and the text is chosen after that.
+
+![A call declined with a message](../screenshots/whats-new/1.6.88/decline-en.jpg)
+
+![The replies and the decline messages in the phone app (Korean only)](../screenshots/whats-new/1.6.88/phone-texts-ko.jpg)
 
 ## 1.6.87: no weather of a place left far behind
 
@@ -30,6 +39,10 @@ On HUD arrangement, selecting a part to move or size leaves only that one at ful
 
 Choosing a ready reply showed only the chosen one when the message was made small. The ones before and after it now always show, and the chosen one is larger, in the middle. Not tried in a car yet.
 
+![Only the selected one strong, Outline, Faint](../screenshots/whats-new/1.6.88/arrange-hud-en.jpg)
+
+![A reply with the roller](../screenshots/whats-new/1.6.88/reply-en.jpg)
+
 ## 1.6.85: the phone links sooner, and its weather really shows
 
 The phone app looks for the car more often once it is in the car's Wi-Fi. Its connection tab shows when it came into the Wi-Fi and when the car answered. Fixed: the phone's weather, rain and snow news and battery did not show on the HUD in 1.6.83 and 1.6.84. Needs **HUD message app 1.10** and lead-car helper 0.15.12. Not tried in a car yet.
@@ -38,9 +51,21 @@ The phone app looks for the car more often once it is in the car's Wi-Fi. Its co
 
 In Basic, HUD position / size, **HUD layout** and **HUD features** are now one screen, **HUD arrangement**. It opens showing only what is selected; **Show features on** shows all features switched on together, so one can be placed among the others: the selected one as it is, the rest **Faint** or as an **Outline**. Features that are off have a grey button: select one and press **Turn feature on / off** to switch it on and move it right there; the same button switches one off. **First place**, pressed twice, puts what is selected back to its first place and size. Each readout, 1 to 4, can be moved on its own, and with BC mode the screen says where its layouts are placed. Only the parts of the layout in use are listed, and they are not switched off here. Text readouts have a button each, one to four, as many as chosen. The M mark and the line beside it are gone from the HUD and the cluster. Calm clock, Music and Readouts only no longer show the gear; with Compass, they show the drive mode as a colour (the line under the clock, the song's time line, the line under each number, the compass's box). Message text, sender and caller are one part, **Calls / messages**: placed and sized once: a sixth of the HUD, at its upper right at first, with the layout beside it still in view (set it again if it was moved before). Phone link has a Text size for messages, 60 to 150 %. Save / load is gone from this screen: keep an arrangement in a favourite. Not tried in a car yet.
 
+![HUD position / size](../screenshots/whats-new/1.6.88/menu-place-en.jpg)
+
+![HUD arrangement](../screenshots/whats-new/1.6.88/menu-arrange-en.jpg)
+
+![The drive mode as a colour](../screenshots/whats-new/1.6.88/mode-colour-en.jpg)
+
+![A message and its text size](../screenshots/whats-new/1.6.88/message-en.jpg)
+
 ## 1.6.83: Phone link, weather, rain and snow news and the battery from the phone
 
 **Messages · calls** is now **Phone link**, with KakaoTalk, text, calls, weather and the phone's battery switched on one by one. With **Weather** on, the weather now comes from the phone while it is connected, and rain or snow within 12 hours is told ahead. The phone's battery is told once at 15 %. The weather is asked of Open-Meteo.com with the car's place rounded to about 5 km, so it is off until chosen. Needs **HUD message app 1.9** and lead-car helper 0.15.11. Not tried in a car yet.
+
+![Phone link](../screenshots/whats-new/1.6.88/menu-phone-link-en.jpg)
+
+![Rain and snow ahead, the phone battery](../screenshots/whats-new/1.6.88/news-en.jpg)
 
 ## 1.6.82: the smaller HUD (Z4 and others) to both sides
 
@@ -54,13 +79,19 @@ The phone app said "connected" away from the car too. **HUD message app 1.8** as
 
 **Drive-mode display** of the HUD and of the cluster has a new button, **Favorite**: each press is the next one saved (1-5). With Sport on favorite 1 and Comfort on favorite 2, the display changes with the drive mode. Your settings are not overwritten. Not tried in a car yet.
 
+![A favorite for each drive mode](../screenshots/whats-new/1.6.88/menu-mode-favourite-en.jpg)
+
 ## 1.6.79: suggested arrangement, larger on the small HUD
 
 Basic -> HUD position / size has a new button, **Suggested arrangement**: one press makes the lead-car headway, the traffic light, the weather and the vehicle alerts larger without overlaps (up to 130 %, up to 200 % on the smaller HUD, G29 Z4). On the smaller HUD the parts can also be set up to **400 %** by hand (200 % on every other car, as before). Nothing changes unless it is pressed. Not tried in a car yet.
 
+![Suggested arrangement, before and after](../screenshots/whats-new/1.6.88/suggested-en.jpg)
+
 ## 1.6.78: tabs and updates in the phone app
 
 The HUD message app on the phone has three tabs: messages, calendar, connection. From 1.7 on it updates itself: scan the QR of Messages · calls in the car again, install **HUD message app 1.7** over the old one, and allow updates once in its connection tab (연결). The car's menu is now called **Messages · calls**, and Basic -> HUD position / size -> **HUD features** moves the message and the caller too. Lead-car helper 0.15.9 is needed.
+
+![The three tabs of the phone app (1.11, Korean only)](../screenshots/whats-new/1.6.88/phone-tabs-ko.jpg)
 
 ## 1.6.77: your own ready replies
 
@@ -69,6 +100,8 @@ The ready replies are now "I'll call you", "I'm driving" and "There in 10 minute
 ## 1.6.76: the smaller HUD (G29 Z4 ...)
 
 On cars with the smaller HUD nothing showed (`target_unavailable`). Everything is now drawn at 0.48 of the size to fit it. Other cars' displays are unchanged. Needs `cluster-render` 0.8.21 or later. **Tested in a real G29 Z4.**
+
+![The smaller HUD](../screenshots/whats-new/1.6.88/small-hud-en.jpg)
 
 ## 1.6.74: a reply with the roller held
 
