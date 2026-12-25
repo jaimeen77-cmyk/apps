@@ -9,7 +9,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: "in the BC mode screens too". The same button and part there (and on a drive mode's own screen), kept for each page or mode; set up again, the button is as the page has it. A page with none kept shows the common screen's, never the page's before it, and the common screen comes back as it was. The default design's old `*MarkHidden` settings are not read any more: every saved setup has them at "shown".
 - While on it is the last part of the layout on Position / size (the cluster's default design: upper and lower). Tyres & trip has it too now; the cluster's Music layout (the cover fills it) has neither the mark nor the button. The line that was beside the mark stays gone.
 - Its first place no longer covers a readout, a gauge or a frame on Shift lights, Hexagon, Sport dial, Compass and AR navigation; a test checks every layout with every kind of readouts. On the HUD it is inside what the windscreen shows (`HUD_VIEW`), checked too.
-- The cluster's Position / size: with the mark among many readouts the buttons are a little narrower, so that none is under Save / load.
+- The cluster's Position / size: with the mark among many readouts the buttons are a little narrower, so that none is under Save / load. English, HUD position / size: Gearbox mode and G-force meter are Gear mode and G meter when the row is that full.
 - Updated while a BC mode page shows: the mark set there does not stay on the common screen afterwards (what a version before kept of it says nothing of the mark). A favourite registered or loaded while such a page shows keeps its own mark, not the page's.
 
 ## HUD Redline 1.6.88 (a call declined with a message), lead helper 0.15.13, phone app 1.11
