@@ -49,6 +49,15 @@ assert.deepStrictEqual([undefined,'off','on','x'].map(v=>settings({hudLaneArrows
  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');page.open='laneMore';
  const tap=(id)=>{const t=page.draw(new Canvas(1600,520),'',{}).targets.find(x=>x.id===id);assert(t,id);t.act();};
  tap('lanearrows-off');assert.strictEqual(v.hudLaneArrows,'off');assert.strictEqual(page.config().hudLaneArrows,'off');tap('lanearrows-on');assert.strictEqual(v.hudLaneArrows,'on');assert(favKeys([]).includes('hudLaneArrows'));}
+// (1.6.97, a user: Off did nothing) the background app reads only the settings with a default: every one normalised has it,
+// and Off read that way draws no arrows
+{const {DEFAULTS}=R('policy'),fs=require('fs'),src=['display-config','policy'].map(f=>fs.readFileSync(root+'/'+f+'.js','utf8')).join('\n'),OLD=['autoSport'];   // OLD: read from an old setup only
+ assert(fs.readFileSync(root+'/worker.js','utf8').includes('const SETTING_KEYS = Object.keys(DEFAULTS)'));
+ const keys=Array.from(new Set((src.match(/\braw\.[A-Za-z]\w*/g)||[]).map(k=>k.slice(4))));assert(keys.length>100);
+ assert.deepStrictEqual(keys.filter(k=>!(k in DEFAULTS)&&!OLD.includes(k)),[],'without a default the HUD never hears of them');
+ ['plus','8bit'].forEach(look=>{const kept={hudLaneLines:'on',hudLaneSides:'on',hudLaneLook:look},drawn=(a)=>{const stored=Object.assign({},kept,a),raw={};Object.keys(DEFAULTS).forEach(k=>{raw[k]=stored[k];});let im=null;
+   const O=new LL.LaneOverlay({image:(o)=>{im={w:o.iw,h:o.ih};return 1;},pixels(r,n,b){im.d=Buffer.from(b);},set(){},drop(){}});O.tick(Object.assign({},base,{others:[],blind:{left:0,right:0},bend:0}),settings(raw),false,{indicator:'left',lit:true},0);return count(im,amber,0,78);};
+  assert(drawn({})>40&&drawn({hudLaneArrows:'off'})===0,look+': '+drawn({})+' / '+drawn({hudLaneArrows:'off'}));});}
 // the cards: one press; Off keeps the look for the next time; kept in a favourite
 {const {SettingsPage,favKeys}=R('settings-ui'),{Canvas}=R('kit/canvas'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;}},null,'t');page.selectTab(0);page.sub='hudLamps';const i=page.keys().indexOf('hudLaneLines');page.activate(i);
