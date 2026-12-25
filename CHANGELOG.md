@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.99 (a BC page takes a phone screen over with its features)
+
+- The user, on 1.6.98: "taken over from the phone in BC mode it should come as it was made, with the common settings too, and be kept and shown like that; the other BC pages have the features where they were, much like a favorite for a drive mode".
+- 받아오기 (From phone) on a BC page of the HUD keeps the whole screen for that page: the layout and the features, what is on, places, sizes and colours, warnings and messages included. The common settings are not changed, so the other BC pages and the usual screen have the features as before. Pages set up before keep the common features.
+- The list of BC pages marks such a page 기능 따로 (Own features); pressed twice it has the common features again, the layout stays. Its 화면 설정 (Set screen) also moves the features and switches them on and off, for that page alone. HUD arrangement says so while such a page is shown.
+- The stock ACC display's place stays common. A screen made for the other HUD size brings what is on, with the common places and sizes. Drive modes take only the layout, as before.
+- Settings transfer: the file left out the BC pages' setups without a word when they were long (five or more pages set up). It takes them now.
+- `bc-features.js`; tests: `bc-features`. The app only (helper 0.15.15 and phone app 1.13 as they are). Not tried in a car yet.
+
 ## HUD Redline 1.6.98 (HUD screens made on the phone, taken over in the car)
 
 - The user: "up to six on the phone, a take-over button in the car, in Favorites, in BC mode and for the sport, comfort, eco and other modes too, only while the app and the car are connected", "tell the small and the large HUD apart".

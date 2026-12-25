@@ -78,7 +78,7 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
         o.tap('phone-undo'); assert(!o.p.favorite(2)); o.tap('phone-0'); o.v.favorite2 = JSON.stringify({ version: 1, savedAt: 1, values: { engineProfile: 'm', clusterDesign: 'rl-needle', hudDesign: 'rl-gg' } }); o.tap('phone-0'); const g = o.p.favorite(2).values; assert.deepStrictEqual([g.engineProfile, g.clusterDesign, g.hudDesign], ['m', 'rl-needle', 'rl-calm']); o.tap('back'); assert.strictEqual(o.p.tab, 4);
         o.tap('fav-5'); assert.strictEqual(o.v.hudDesign, 'rl-calm', 'Load still loads'); assert.strictEqual(o.v.hudHeadway, 'simple');
     }
-    // a BC page: the layout, its readouts and places; the features as they are
+    // a BC page: the layout, its readouts and places; its features kept apart (1.6.99, bc-features.test.js), the common ones as they are
     {
         const o = page({ hudDesign: 'rl-gg', bcHmi: 'ID7', hudWeather: 'off', hudModeSetup: JSON.stringify({ comfort: { out: 'bc' } }) }), shown = []; o.p.bcFollow = { show: (d) => shown.push(d), current: () => 'trip', nowOn: () => true, status: () => ({ presses: 0 }) }; o.p.selectTab(1); o.p.open = 'bc'; o.tap('bc-trip-phone'); assert(/트립|Trip/.test(o.p.phoneTarget())); o.tap('phone-0');
         const s = JSON.parse(o.v.bcHudPages).ID7.trip; assert.deepStrictEqual([s.kind, s.design, s.aux, s.layout.hudOffsetX, s.layout.hudRpmGaugeOffsetX], ['redline', 'rl-calm', L[0].values.hudAuxConfig, 30, 22]); assert(!Object.keys(s.layout).some((k) => /Headway|Weather|Turn|RlLayouts/.test(k))); assert.strictEqual(o.v.hudWeather, 'off'); assert.deepStrictEqual(shown, ['hud']);

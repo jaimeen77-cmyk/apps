@@ -140,7 +140,7 @@ const ALERT_SOUNDS=[['soundDoor','Door open while driving (repeats)'],['soundBli
 // Drive-mode display (1.3.84): each display's output and screen per group of drive modes
 const MODES_ITEMS={hudModes:{key:'hudModes',label:'Drive-mode display',type:'action'},clusterModes:{key:'clusterModes',label:'Drive-mode display',type:'action'}};
 const MF=require('./mode-fav');
-const PS=require('./phone-screens');
+const PS=require('./phone-screens'),BF=require('./bc-features');
 // (1.6.80) the favourite the drive mode now uses on a display, for the "now" lines
 const favNow=(s,d)=>{const n=s&&s.modeFav&&s.modeFav[d];return n?tr('Favorite')+' '+n+' '+tr('in use in this drive mode')+' · ':'';};
 const MODE_LABELS={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},OUT_LABELS={redline:'Redline app',stock:'Stock display',bc:'BC mode',comfort:'As Comfort'};
@@ -478,21 +478,32 @@ class SettingsPage{
  // ... and stored, in case the app stops before the setup ends (bc-follow.js recover)
  editKeep(d,snap){this.settings.set('bcEditBefore',JSON.stringify({display:d==='hud'?'hud':'cluster',snap}));}
  // a page's setup begins: the page as it is now, over what the display shows (put back when it ends)
- bcBegin(hmi,page,d,setup){const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null;this.bcEdit={hmi,page,display:d,snap:this.bcSnap(d),bc,step};this.editKeep(d,this.bcEdit.snap);
+ bcBegin(hmi,page,d,setup){const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null,own=d==='hud'?BF.ownOf(setup):null,snap=this.bcSnap(d);
+  // (1.6.99) a page with its own features: they are set up with it, the common ones back when it ends
+  if(own)this.featKeys().concat('arrangeWas').forEach(k=>{const v=this.settings.get(k);snap[k]=v!==undefined?v:defaultOf(this.settings.schema,k);});
+  this.bcEdit={hmi,page,display:d,snap,bc,step,own:!!own};this.editKeep(d,snap);if(own)this.setValues(BF.unpack(own,this.featKeys(),k=>defaultOf(this.settings.schema,k)));
   if(f&&setup.kind==='redline'&&!(bc&&step===page))f.put(d,setup);else this.pageMark(setup,d);}
  // a page's or a drive mode's setup ends: the settings before it back (shown: left as shown), and the BC page if BC mode came or
  // the page changed meanwhile
- editEnd(e,shown){const d=e.display==='hud'?'hud':'cluster',f=this.bcFollow;this.bcEdit=null;const back=this.settings.get('bcEditBefore')?{bcEditBefore:''}:{};if(shown){this.setValues(back);return;}
+ editEnd(e,shown){const d=e.display==='hud'?'hud':'cluster',f=this.bcFollow;this.bcEdit=null;const back=this.settings.get('bcEditBefore')?{bcEditBefore:''}:{};if(shown){if(e.own)this.featKeys().concat('arrangeWas').forEach(k=>{if(e.snap[k]!==undefined&&this.settings.get(k)!==e.snap[k])back[k]=e.snap[k];});this.setValues(back);return;}
   Object.keys(e.snap||{}).forEach(k=>{const v=e.snap[k]!==undefined?e.snap[k]:/RlLayouts$/.test(k)?'{}':defaultOf(this.settings.schema,k);if(v!==undefined&&!BC.isAt(this.settings,k,v))back[k]=v;});this.setValues(back);
   if(f&&f.nowOn(d)&&(!e.bc||f.current()!==e.step))f.show(d);}
  // the settings screen left, or another tab: Position / size reached, kept as with Done; before it, cancelled
  editLeave(){if(!this.bcEdit)return;if(this.open==='layout'||this.open==='layoutPresets')this.bcDone();else this.bcCancel();}
+ // (1.6.99) the settings a BC page's own features are made of, and what the page keeps of them
+ featKeys(){return this._featKeys||(this._featKeys=BF.keys(this.settings.schema,DEFAULTS));}
+ featPack(get,places){const v={};this.featKeys().forEach(k=>{v[k]=get(k);});return BF.pack(v,this.featKeys(),k=>defaultOf(this.settings.schema,k),places);}
+ // a page's or a mode's setup whose features are the common ones: its layout only
+ layoutOnly(){return !!this.bcEdit&&!this.bcEdit.own;}
+ // back to the common features (pressed twice within 4 s); its layout stays
+ featCommon(hmi,page){const id=hmi+page,a=this.featArmed;if(!(a&&a.id===id&&Date.now()-a.at<4000)){this.featArmed={id,at:Date.now()};this.changed();return;}
+  this.featArmed=null;const all=BC.parse(this.settings.get('bcHudPages'),{}),s=all[hmi]&&all[hmi][page];if(s){delete s.features;this.settings.set('bcHudPages',JSON.stringify(all));}this.changed();}
  bcDone(){this.setPreview(false);this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;return this.bcSave();}
  bcCancel(){const e=this.bcEdit;if(!e)return false;this.setPreview(false);this.placeDisplay=null;this.placeMode='off';if(e.kind==='mode')return this.modeEditEnd(false);
   this.editEnd(e,false);this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
   const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);
-  all[e.hmi][e.page]=Object.assign({kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));this.settings.set(pk,JSON.stringify(all));
+  all[e.hmi][e.page]=Object.assign({kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));if(e.own)all[e.hmi][e.page].features=this.featPack(k=>this.settings.get(k),true);this.settings.set(pk,JSON.stringify(all));
   // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
   // stayed on the common screen, another page's on the page shown
   this.editEnd(e,!!(e.bc&&e.step===e.page&&f&&f.nowOn(d)&&f.current()===e.page));this.open='bc';this.choice=0;this.changed();return true;}
@@ -877,7 +888,7 @@ class SettingsPage{
    const y=158+i*rowH,s=pages[key],here=bcOn&&now===key;
    if(here)cv.gradientRect(78,y,1460,rowH-2,[[0,'#30131a'],[1,'#090b0e']]);
    cv.text(tr(label),100,y+rowH*0.68,20,'#f3f5f7',{literal:true});
-   const left=d==='cluster'?866:994,sum=this.bcSummaryFit(cv,s,(d==='hud'?856:left)-342);
+   const left=d==='cluster'?866:994,own=d==='hud'&&!!BF.ownOf(s),sum=this.bcSummaryFit(cv,s,(own?700:d==='hud'?856:left)-342);
    cv.text(sum.text,330,y+rowH*0.68,sum.size,'#91a1b6',{literal:true});
    // Set screen: its design, then its auxiliary values, then its Position / size (1.3.48); Waze: the cluster only
    [['Set screen',()=>{this.bcBegin(hmi,key,d,s);this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();},s.kind==='redline',170,'edit']]
@@ -885,6 +896,8 @@ class SettingsPage{
     .concat([['No change',()=>setKind(key,'keep'),s.kind==='keep',150,'keep'],['This page now',()=>{if(f)f.here(key);},here,190,'here']])
     .reduce((x,[l,act,on,w,id])=>{this.button(cv,local,tr(l),x,y+2,w,bh,act,on,'bc-'+key+'-'+id,17);return x+w+8;},left);
    // (1.6.98) one of the phone's saved screens for this page
+   // (1.6.99) taken over with its features: said there, and pressed twice the common ones again
+   if(own){const armed=!!this.featArmed&&this.featArmed.id===hmi+key&&Date.now()-this.featArmed.at<4000;this.button(cv,local,tr(armed?'To common?':'Own features'),698,y+2,150,bh,()=>this.featCommon(hmi,key),armed,'bc-'+key+'-feat',17);}
    if(d==='hud')this.phoneButton(cv,local,856,y+2,130,bh,{kind:'bc',hmi,page:key},'bc-'+key+'-phone',17);
   });
   const st=f?f.status():null,msg=!st?'':st.state==='not_installed'?tr('not installed (reinstall from the Store)'):st.state==='error'?tr('subscription error'):bcOn?tr('BC presses')+' '+st.presses:'';
@@ -1971,7 +1984,7 @@ class SettingsPage{
  // the settings a saved screen changes for a target, or null
  phoneChanges(screen,g){
   const schema=this.settings.schema,small=D.isSmallHud(),v=PS.fitted(screen,small),same=screen.small===small;
-  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{});all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},PS.screenOf(v));return {bcHudPages:JSON.stringify(all)};}
+  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{});all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},PS.screenOf(v),{features:this.featPack(k=>v[k],same)});return {bcHudPages:JSON.stringify(all)};}
   if(g.kind==='mode'){const all=D.modeSetupCopy(this.config(),'hud'),out={};all[g.group]={out:'redline',screen:PS.screenOf(v)};D.MODE_GROUPS.forEach(k=>{out[k]={out:all[k].out};if(all[k].screen)out[k].screen=all[k].screen;});return {hudModeSetup:JSON.stringify(out)};}
   // made on the other HUD: this HUD's own places of that layout, as with a layout chosen here
   const over=(at)=>same?v:Object.assign(this.designSwitch(v.hudDesign,'hud',at),v);
@@ -2016,7 +2029,7 @@ class SettingsPage{
    if(s.small!==small)cv.text(tr('without places and sizes'),X+210,y+124,15,'#ffad45',lit);
   });
   if(G&&G.shown&&Date.now()-G.shown>60000){G.shown=Date.now();if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','hud:Screen@'+G.shown+'~on');}
-  const said=this.phoneSaid,k=G&&G.target.kind,help=k==='fav'?'Its HUD part becomes the screen you press; the rest stays.':k==='hud'?'The layout, the features and their places become the screen you press.':'Only the layout and its readouts are taken. The features are common to all screens.';
+  const said=this.phoneSaid,k=G&&G.target.kind,help=k==='fav'?'Its HUD part becomes the screen you press; the rest stays.':k==='hud'?'The layout, the features and their places become the screen you press.':k==='bc'?'This page shows it as made, features too. The other pages keep the common features.':'Only the layout and its readouts are taken. The features are common to all screens.';
   {const text=said?said.text:tr(help);let size=20;while(size>14&&cv.textWidth(text,size,{literal:true})>(this.phoneUndo?860:1090))size--;if(p.on&&p.list.length||said)cv.text(text,100,488,size,said?said.bad?'#ff4a3a':'#7be08a':'#8d97a4',{literal:true});}
   if(this.phoneUndo)this.button(cv,local,tr('Undo'),984,448,210,64,()=>this.phoneBack(),false,'phone-undo');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
@@ -2250,7 +2263,7 @@ class SettingsPage{
   this.backButton(cv,targets);
  }
  // where a display that follows the BC pages has its layouts placed
- bcNote(d){return d==='hud'?'BC mode: place the layout in HUD display setting, BC mode screens':'BC mode: place the layout in Cluster display setting, BC mode screens';}
+ bcNote(d){return d==='hud'&&this.bcFollow&&this.bcFollow.nowOn('hud')&&BF.now(k=>this.settings.get(k))?'The BC page shown now has its own features: change them in BC mode screens':d==='hud'?'BC mode: place the layout in HUD display setting, BC mode screens':'BC mode: place the layout in Cluster display setting, BC mode screens';}
  arrangeParts(){const cfg=this.config();if(this.arrangeUndo){const v=this.arrangeUndo;this.arrangeUndo=null;this.setValues(v);this.changed();return;}
   const v=require('./small-hud').arrange(cfg),old={};Object.keys(v).forEach(k=>{const x=this.settings.get(k);old[k]=x===undefined?D.defaults[k]:x;});this.arrangeUndo=old;this.setValues(v);
   if((this.placeMode||'off')==='off'){this.placeMode='on';this.setPreview(false);}this.changed();}
@@ -2292,7 +2305,7 @@ class SettingsPage{
  arrangeChips(cfg){const face=D.partsFor('hud',cfg).map((p,i)=>({p,i,kind:null,id:'partL'+i})),
   all=FEATURE_PARTS.map((p,i)=>({p,i,kind:'features',id:'part'+i})),ar=c=>c.p.kind==='arnav';
   // (the user) AR navigation is a HUD layout, not a feature: its parts in the layout's row, only with that layout
-  const own=face.filter(c=>!this.partGone(cfg,c.p));return {face:cfg.hudDesign==='rl-arnav'?own.concat(all.filter(ar)):own,feat:this.bcEdit?[]:all.filter(c=>!ar(c))};}
+  const own=face.filter(c=>!this.partGone(cfg,c.p));return {face:cfg.hudDesign==='rl-arnav'?own.concat(all.filter(ar)):own,feat:this.layoutOnly()?[]:all.filter(c=>!ar(c))};}
  // (the user) the layout and its parts are not switched on and off here; one hidden before 1.6.84 can still be brought back
  arrangeFixed(cfg,p,kind){return kind?p.kind==='arnav'&&this.arrangeOn(cfg,p,kind):this.arrangeOn(cfg,p,kind);}
  // not on the display now, so not listed: the default design's readouts with none chosen
@@ -2303,7 +2316,8 @@ class SettingsPage{
  arrangeOn(cfg,p,kind){return kind?partOn(cfg,p):!D.partHidden(cfg,this.display(),p.key);}
  // moved and sized only while it is on (the user)
  arrangeMove(param,delta){const cfg=this.config(),g=this.selectedLayoutParts();
-  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:this.bcEdit?'Hidden before: press First place to bring it back':'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
+  if(this.bcEdit&&g.some(p=>p.kind==='acc')){this.layoutNote={at:Date.now(),text:'The stock ACC area is the same on every page'};this.changed();return;}
+  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:this.layoutOnly()?'Hidden before: press First place to bring it back':'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
  // (the user) Turn feature on / off switches the features themselves off, and one that is off on again; what was turned off
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
  arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
@@ -2322,7 +2336,7 @@ class SettingsPage{
   if(this.layoutKind==='features')group.forEach(p=>{const st=this.stretchOf(p);[p.prefix].concat(p.key==='Turn'||p.key==='Blind'?[p.prefix+'Left',p.prefix+'Right']:[]).forEach(x=>keys.push(x+'OffsetX',x+'OffsetY'));if(p.scale)keys.push(p.scale);if(st)keys.push(st+'ScaleX',st+'ScaleY');});
   else if(group.some(p=>p.uniform)||group.length===this.layoutParts().length)layoutKeys(1,this.settings.schema).forEach(k=>{if(!/Hidden$/.test(k))keys.push(k);});
   if(this.layoutKind!=='features')group.reduce((a,p)=>a.concat(p,D.ownReads(this.config(),this.display()).includes(p.key)?{key:D.sideOf(p.key)}:[]),[]).forEach(p=>{const pre=this.layoutPrefix(p);keys.push(pre+'OffsetX',pre+'OffsetY');if(p.kind==='arnav'){const st=this.stretchOf(p);keys.push(p.scale);if(st)keys.push(st+'ScaleX',st+'ScaleY');}else keys.push(pre+'WidthScale',pre+'HeightScale');});
-  if(this.bcEdit){const cfg=this.config(),d=this.display();group.filter(p=>!this.arrangeOn(cfg,p,this.layoutKind)).forEach(p=>{if(this.layoutKind){const r=switched(cfg,p,true,{});if(r)Object.assign(values,r.values);}else{values[d+p.key+'Hidden']=false;if(D.ownReads(cfg,d).includes(p.key))values[d+D.sideOf(p.key)+'Hidden']=false;}});}
+  if(this.layoutOnly()){const cfg=this.config(),d=this.display();group.filter(p=>!this.arrangeOn(cfg,p,this.layoutKind)).forEach(p=>{if(this.layoutKind){const r=switched(cfg,p,true,{});if(r)Object.assign(values,r.values);}else{values[d+p.key+'Hidden']=false;if(D.ownReads(cfg,d).includes(p.key))values[d+D.sideOf(p.key)+'Hidden']=false;}});}
   keys.forEach(k=>{values[k]=defaultOf(this.settings.schema,k);});this.setValues(values);this.layoutNote={at:now,text:'Back at the first place and size',good:true};this.changed();}
  rlRect(cfg,p){const display=this.display(),face=display==='hud'?placement(cfg,'hud',HUD):{x:0,y:0,w:CLUSTER.W,h:CLUSTER.H},layout=RL.rect(cfg,face,display);if(p.key==='RpmGauge')return layout;const shown=RL.placed({config:cfg,rpm:0,gear:'--',aux:{}},layout,display,face).find(v=>v.key===p.key);if(shown)return shown.r;const at=RL.partAt(cfg,layout,display,face,p.key);return at?at.r:layout;}
  drawLayout(cv,cfg,targets){
@@ -2331,7 +2345,7 @@ class SettingsPage{
   // (1.6.84) the HUD: the layout's parts in a row, the features in up to three under it, one switched off here or in its own menu dimmed
   const arr=this.arranging();
   if(arr){const {face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||w<120&&CHIP_TIGHT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);};
-   const n=face.length+(all?1:0),own=!!this.bcEdit,row=own?Math.max(6,Math.ceil(n/2)):Math.max(8,n),cl=Math.floor(1360/row),ch=own?56:40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,per=Math.max(8,Math.ceil(feat.length/3)),cf=Math.floor(1360/per);
+   const n=face.length+(all?1:0),own=this.layoutOnly(),row=own?Math.max(6,Math.ceil(n/2)):Math.max(8,n),cl=Math.floor(1360/row),ch=own?56:40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,per=Math.max(8,Math.ceil(feat.length/3)),cf=Math.floor(1360/per);
    cv.text(tr('Layout'),84,own?126:118,20,'#8d97a4',{literal:true});
    // (the user) named and placed as on the other layouts: Whole layout, first
    if(all){const at=local.length;this.button(cv,local,tr('Whole layout'),cx(0),cy(0),cl-10,ch,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
@@ -2389,8 +2403,8 @@ class SettingsPage{
   // (1.6.65) a phone's messages are switched off on their own screen, not hidden here
   // (the user) on HUD arrangement it is always there, dimmed (not to be pressed) with nothing or a layout's part selected; not
   // on a BC page's or a drive mode's own screen, where First place brings back a part hidden before
-  if(arr&&!this.bcEdit&&(fixed||!group.length)){this.button(cv,local,tr('Turn feature on / off'),840,456,360,56,()=>{},false,'toggle-dim');cv.roundRect(840,456,360,56,8,[0,0,0,140]);}
-  else if(!(ruled&&this.bcEdit)&&(ruled?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg')))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(alertOnly?176:360):alertOnly?260:540,56,()=>ruled?this.arrangeSwitch():this.toggleHidden(),!!group.length&&!hidden,'toggle-Hidden');
+  if(arr&&!this.layoutOnly()&&(fixed||!group.length)){this.button(cv,local,tr('Turn feature on / off'),840,456,360,56,()=>{},false,'toggle-dim');cv.roundRect(840,456,360,56,8,[0,0,0,140]);}
+  else if(!(ruled&&this.layoutOnly())&&(ruled?!fixed:this.layoutKind!=='msg'&&!group.some(p=>p.kind==='msg')))this.button(cv,local,tr('Turn feature on / off'),arr?840:650,arr?456:448,arr?(alertOnly?176:360):alertOnly?260:540,56,()=>ruled?this.arrangeSwitch():this.toggleHidden(),!!group.length&&!hidden,'toggle-Hidden');
   if(alertOnly)this.button(cv,local,tr('Alerts first')+' · '+tr(clearOn?'On':'Off'),arr?1024:930,arr?456:448,arr?176:260,56,()=>{const values=this.previewRefresh();values.hudCarAlertClear=clearOn?'off':'on';this.setValues(values);this.layoutNote={at:Date.now(),text:clearOn?'Everything under the alert is shown.':'What is under the alert is hidden while it shows.'};this.changed();},clearOn,'alert-clear');
   // (1.6.16, the user) opened from the Position / size menu: Back smaller, and Done beside it straight back to the menu list
   // (1.6.22, the user) a BC page's or a drive mode's last step too: Done keeps its setup, Back cancels it

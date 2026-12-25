@@ -21,11 +21,19 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.99: a BC page exactly as made on the phone
+
+**From phone** in BC mode screens keeps the whole screen for that BC page, the features' settings too. The other BC pages and the usual screen keep their features as they were.
+
+The list marks such a page **Own features**; pressed twice it has the common features again. Its **Set screen** also moves the features and switches them on and off. Not tried in a car yet.
+
+Settings transfer no longer leaves out the BC pages' setups when five or more pages are set up.
+
 ## 1.6.98: HUD screens made on the phone
 
 HUD message app 1.13 has a new tab, **꾸미기** (Decorate): the HUD's design, places, sizes, colours and features chosen on the phone and saved under a name, up to six screens. Parts are dragged in the picture. The car's present screen can be saved too.
 
-In the car, **From phone** shows the saved screens: in HUD position / size, Favorites, BC mode and for every drive mode. BC mode and the drive modes take only the layout and its readouts. It works only while the phone app and the car are connected. The small HUD (G29 Z4) and the large one are told apart: a screen made for the other size comes without its places and sizes. Not tried in a car yet.
+In the car, **From phone** shows the saved screens: in HUD position / size, Favorites, BC mode and for every drive mode. The drive modes take only the layout and its readouts (BC mode takes the features too since 1.6.99). It works only while the phone app and the car are connected. The small HUD (G29 Z4) and the large one are told apart: a screen made for the other size comes without its places and sizes. Not tried in a car yet.
 
 ![The phone app's Decorate tab](../screenshots/whats-new/1.6.98/phone-decorate-ko.jpg)
 

@@ -1,4 +1,4 @@
-# HUD Redline 1.6.98 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.99 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.15**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.98** at the top right means it is done.
+4. Open the app: **v1.6.99** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. See [Installation](INSTALL.md).
 
@@ -740,7 +740,7 @@ Since 1.6.29. Basic → **Evening mode**.
 - **The place and the weather service**: the car tells the phone its place rounded to about 5 km, and the phone asks [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) over its own internet. The phone's location permission is not used. Open-Meteo keeps its request logs for 90 days. With Weather off no place is sent.
 - **Phone battery** (1.6.83): told once at 15 % while not charging; again after it was charged or above 20 %.
 - **The phone app's tabs** (1.6.78, HUD message app 1.7): 알림 (메시지 before 1.9: what shows on the HUD, the replies, a test), 일정 (the calendar), 연결 (the car, notification access, updates, the notes for finding a fault).
-- **꾸미기 (Decorate) tab and From phone** (1.6.98, HUD message app 1.13): up to six named HUD screens made on the phone: the design and its readouts, places, sizes and colours (parts are dragged in the picture), what is shown. The car's present screen can be saved too. In the car press **From phone** in HUD position / size, Favorites, BC mode or a drive mode. A favorite keeps the whole screen, BC mode and the drive modes only the layout and its readouts. **Undo** brings back what was there. It works only while the phone app and the car are connected. A screen made for the other HUD size (small, large) comes without its places and sizes. The stock ACC display's place is set only in the car.
+- **꾸미기 (Decorate) tab and From phone** (1.6.98, HUD message app 1.13): up to six named HUD screens made on the phone: the design and its readouts, places, sizes and colours (parts are dragged in the picture), what is shown. The car's present screen can be saved too. In the car press **From phone** in HUD position / size, Favorites, BC mode or a drive mode. A favorite and a BC page (1.6.99) keep the whole screen, the features' settings too; the drive modes only the layout and its readouts. A BC page with its own features is marked **Own features** in BC mode screens (pressed twice: the common features again), and its **Set screen** moves and switches them for that page alone; every other page keeps the common ones. **Undo** brings back what was there. It works only while the phone app and the car are connected. A screen made for the other HUD size (small, large) comes without its places and sizes. The stock ACC display's place is set only in the car.
 - **The phone app updates itself** from app 1.7 on: allow it once in the 연결 tab, and a new version installs by itself while the phone is not with the car (Android 12 or later). Where the phone wants to ask, open the app and press install. Samsung's **Auto Blocker** stops it while on. New versions come from this repository on GitHub; nothing of the phone is sent.
 - Calls / messages is also in Basic -> HUD position / size -> **HUD arrangement** (1.6.78).
 - An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
