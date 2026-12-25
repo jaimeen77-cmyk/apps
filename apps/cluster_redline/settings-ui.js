@@ -244,7 +244,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','phoneCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','phoneCapture','phoneCheck','electricCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -1386,6 +1386,17 @@ class SettingsPage{
   const offer=sv.map(k=>k+' '+(pd.helper.avail&&pd.helper.avail[k]===true?tr('offered by the car'):pd.helper.avail&&pd.helper.avail[k]===false?tr('not offered by the car'):'?')).join(' · ');
   return tr('Park distance')+' '+tr('root')+': '+(offer?offer+' · ':'')+[v('FrontDistanceNotificationPDC2',tr('front')),v('statusDistanceSideProtectionLeft',tr('left')),v('statusDistanceSideProtectionRight',tr('right')),v('statusFunctionActivePDC','PDC')].join(' · ');
  }
+ // (1.6.93) the electric power as the car sends it (electric-check.js): now and the largest seen; the mirror lamps on electricity
+ electricLines(x){
+  const v=n=>n===null||n===undefined?'-':String(n),ok='#5ee08f',warn='#ffad45',grey='#91a1b6';
+  if(!x)return [[tr('waiting for the background app'),grey]];
+  const top=x.state==='not_installed'?[tr('Electric power')+': '+tr('not in this car\'s software'),warn]:x.state==='error'?[tr('Electric power')+': '+tr('subscription error')+(x.error?' · '+x.error:''),warn]:
+   !x.received?[tr('Electric power')+': '+tr('no value from the car yet'),grey]:
+   x.drive===null&&x.recup===null?[tr('Electric power')+': '+tr('received')+' '+x.received+' · '+String(x.raw||'').replace(/"/g,'').slice(0,36),warn]:
+   [tr('Electric power')+' '+v(x.drive)+' ('+tr('largest')+' '+v(x.driveMax)+') · '+tr('Charging')+' '+v(x.recup)+' ('+tr('largest')+' '+v(x.recupMax)+') · '+tr('received')+' '+x.received,ok];
+  const blind=tr('Blind spot on electricity')+': '+(!x.blind?tr('Off'):x.refused?tr('refused'):!x.lampReads?tr('nothing yet'):x.lampGood+' / '+x.lampReads+' '+tr('answered'));
+  return [top,[blind,x.blind&&x.lampGood?ok:grey]];
+ }
  drawQrLogs(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],rl=x&&x.roadLog||{};
   const kb=n=>typeof n==='number'?Math.max(1,Math.round(n/1024))+' KB':tr('no file yet');
@@ -1407,10 +1418,13 @@ class SettingsPage{
   // not? The navigation, display and phone services (the helper, root) and the app's own side (nav-cam-log.js)
   // (1.6.66, helper 0.15.1, the user) phone-check.log: do messages, app notifications and calls reach the car without an app
   // on the phone? Four rows since then, a little lower each
-  [['phoneCheck','Phone message check','phonecheck'],['phoneCapture','Navigation log (cameras)','navcap'],['probeLog','Probe log (CPU / memory)','probelog'],['roadLog','Warning recording','roadlog']].forEach(([k,label,id],r)=>{const y=272+r*44;
-   cv.text(tr(label),100,y+27,20,'#f3f5f7',{literal:true});
-   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,40,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
-  [['phoneCheck','phoneCheck','phone-check.log','With this on: get a text, a KakaoTalk and a call'],['phoneCapture','navCapture','nav-capture.log','Drive with the car\'s navigation, then without it']].forEach(([key,state,file,hint],r)=>{
+  // (1.6.93) the eDrive preset: a fifth row, the electric power's value check; while on, its values stand in the hints' place
+  const ev=cfg.engineProfile==='hybrid',evOn=ev&&cfg.electricCheck==='on';
+  [['phoneCheck','Phone message check','phonecheck'],['phoneCapture','Navigation log (cameras)','navcap'],['probeLog','Probe log (CPU / memory)','probelog'],['roadLog','Warning recording','roadlog']].concat(ev?[['electricCheck','Electric power check','electric']]:[]).forEach(([k,label,id],r)=>{const y=ev?270+r*36:272+r*44,bh=ev?33:40;
+   cv.text(tr(label),100,y+(ev?23:27),20,'#f3f5f7',{literal:true});
+   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,bh,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
+  if(evOn)this.electricLines(this.liveState&&this.liveState.electricCheck).forEach((l,i)=>cv.text(l[0],780,276+i*21,15,l[1],{literal:true}));
+  else [['phoneCheck','phoneCheck','phone-check.log','With this on: get a text, a KakaoTalk and a call'],['phoneCapture','navCapture','nav-capture.log','Drive with the car\'s navigation, then without it']].forEach(([key,state,file,hint],r)=>{
    const c=this.liveState&&this.liveState[state],sz=x&&x.sizes&&x.sizes[file],on=cfg[key]==='on';
    const t=!on?tr(hint):!c||!c.on?tr('waiting for the helper'):c.child==='none'?tr('none of these services in this car'):c.child==='error'?tr('subscription error')+(c.error?' · '+c.error:''):
     (c.word?tr('Test word received')+' · ':'')+tr('{n} services').replace('{n}',c.ifaces)+' · '+tr('{n} values').replace('{n}',c.specs)+' · '+tr('{n} changed').replace('{n}',c.changed)+' · '+kb(sz)+(c.error?' · '+c.error:'');

@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.93 (a value check for an electric power gauge)
+
+- The same plug-in hybrid driver asked for an electric power gauge in the rpm gauge's place while the engine is off. The user picked mock-up B: zero in the middle, charging to the left, power to the right. What the car sends for it is not known, so the values come first.
+- QR log collection, with the eDrive vehicle preset only: `Electric power check · Off / On` (`electricCheck`, off at first). On, the screen shows the electric drive's and the recuperation's share as the car sends them, the largest of each and how many came, and how often the mirror lamps answered on electricity (1.6.92's open question).
+- Read only: Efficiencytainment2 `statusPowerRelativHybrid`, the cluster's eDRIVE needle, which the upstream eDrive app reads too; asked for only while the check is on. No gauge yet, nothing on the HUD.
+- Tests: `electric-check`.
+
 ## HUD Redline 1.6.92 (the blind spot warning of a plug-in hybrid driving on electricity)
 
 - A plug-in hybrid driver of the cafe, the vehicle preset at eDrive: the blind spot warning came only with the engine running, never in electric mode. The mirror lamps were read only at an engine speed above 0. The user: fix it, with the other warnings and the trip that stop for the same reason.

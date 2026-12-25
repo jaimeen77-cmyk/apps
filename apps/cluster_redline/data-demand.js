@@ -31,6 +31,8 @@ function demand(base,mode){
  if(modeNeeded)add(F,'statusFESVehicleDynamicSwitchHMI');if(rpm)add(C,'statusEngineSpeed2');if(torque)add(F,'statusActualValueTorque2');
  // (1.4.45) the parking radar: the gear (R / P) and the speed, whatever the layouts show
  const pdc=enabled&&cfg.hudPdc==='on'&&!cfg.hudPdcHidden;
+ // (1.6.93) the electric power's value check (electric-check.js)
+ if(enabled&&cfg.electricCheck==='on'&&cfg.engineProfile==='hybrid')add('de.bmw.infotainment.drivingexcitement.Efficiencytainment2','statusPowerRelativHybrid');
  if(electric)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  if(arNav||guide)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.42, an ID 6.5 driver's road-alerts.log: speed null on every line, the vehicle alerts off) the lead-car headway
