@@ -17,9 +17,13 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.13) on the phone. Update the lead-car helper to 0.15.15 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.14) on the phone. Update the lead-car helper to 0.15.16 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.6.103: phone app 1.14, parts moved one by one
+
+On the phone's Decorate tab, AR navigation's readouts 1 to 4, the stock ACC area, and the left and right turn signal and blind spot sign are each chosen and moved by themselves. **Suggested arrangement** places every feature that is on without overlaps. Not tried on a phone yet.
 
 ## 1.6.102: the closing speed in the lane picture can be switched off
 
