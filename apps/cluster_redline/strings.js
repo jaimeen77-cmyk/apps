@@ -188,6 +188,8 @@ const KO={
  'without places and sizes':'위치와 크기는 빼고 받아옵니다',
  'Its HUD part becomes the screen you press; the rest stays.':'이 즐겨찾기의 HUD 부분이 누른 화면으로 바뀝니다. 나머지는 그대로입니다.',
  'The layout, the features and their places become the screen you press.':'레이아웃, 기능, 위치가 모두 누른 화면으로 바뀝니다.',
+ 'This page shows it as made, features too. The other pages keep the common features.':'폰에서 만든 그대로 기능까지 이 화면에 저장됩니다. 다른 BC 화면의 기능은 그대로입니다.','Own features':'기능 따로','To common?':'공통으로?',
+ 'The stock ACC area is the same on every page':'순정 ACC 자리는 모든 화면 공통입니다','The BC page shown now has its own features: change them in BC mode screens':'지금 BC 화면은 기능을 따로 씁니다: BC 모드 화면 설정에서 바꾸세요',
  'Only the layout and its readouts are taken. The features are common to all screens.':'레이아웃과 부가정보만 받아옵니다. 기능은 모든 화면 공통입니다.',
 };
 function language(){return getLanguage();}

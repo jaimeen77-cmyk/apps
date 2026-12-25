@@ -196,6 +196,7 @@ class BcFollow {
   if(!setup||setup.kind!=='redline')return;
   const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if((/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)||require('./display-config').AR_KEY.test(k))&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
   const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').LOOK_KEY[d])}));
+  if(setup.features)next.features=setup.features;   // (1.6.99) its own features stay (bc-features.js)
   const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
   if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;
   all[hmi][page]=next;this.settings.set(pk,JSON.stringify(all));}
