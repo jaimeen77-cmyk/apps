@@ -487,14 +487,14 @@ function drawCalm(cv,f,h){
   for(let dx=-2;dx<=2;dx+=1)for(let dy=-1;dy<=1;dy+=1)cv.text(hh,cx+dx,250+dy,150,T.text,{align:'center',font:'bold',literal:true});
   const date=c.mo?(ko?c.mo+'월 '+c.day+'일 '+WEEK_KO[c.wd]+'요일':WEEK_EN[c.wd]+' '+c.day+' '+MON_EN[c.mo-1]):'';
   if(date)cv.text(date,cx,300,42,T.dim,{align:'center',font:'bold',literal:true});}
- // (1.4.13, the user: the drive mode and the readouts too small) larger
+ // (1.4.13, the user: the readouts too small) larger
  if(want(f,'speed')){if(cv.reserve)cv.reserve(cx-130,28,260,66);if(isNum(f.speed))cv.text(f.speed+' km/h',cx,84,52,T.dim,{align:'center',font:'bold',literal:true});}
- if(want(f,'mode')){const dm=carMode(f.drive);if(cv.reserve)cv.reserve(cx+130,28,240,66);if(dm.word)cv.text(dm.word,cx+250,84,50,T.dim,{align:'center',font:'bold',literal:true,spacing:1});}
  const list=f.readouts||[],n=Math.min(4,list.length);
  for(let i=0;i<n;i++){const it=list[i],id='read'+'ABCD'[i];if(!want(f,id)||!it)continue;const x=cx+(i-(n-1)/2)*(n>3?200:240);
-  cv.line(x-85,318,x+85,318,1.5,T.rule);   // a short rule over each (each readout moves on its own)
-  cv.text(it.value,x,380,76,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
-  cv.text(it.label,x,426,44,T.dim,{align:'center',font:'bold',literal:true});}
+  // (1.6.84) lower by 24, clear of the drive mode's corners round the clock
+  cv.line(x-85,342,x+85,342,1.5,T.rule);   // a short rule over each (each readout moves on its own)
+  cv.text(it.value,x,404,76,it.tone==='hot'?'#ff6a52':it.tone==='cold'?'#7cc2ff':T.text,{align:'center',font:'bold',literal:true});
+  cv.text(it.label,x,450,44,T.dim,{align:'center',font:'bold',literal:true});}
 }
 // Retro VU meters (1.3.72, cluster): two lit cream meters as on a hi-fi amplifier, the rpm and the first readout
 // (boost, torque ... as chosen; without one the rpm meter alone, centred), the drive mode, the gear and the clock under

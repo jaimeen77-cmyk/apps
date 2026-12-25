@@ -924,7 +924,7 @@ The cluster has **21 designs** (pictures: [12. All designs](#cluster-20)): Jam t
 - **Position / size**: picture, big text, car ahead and bottom line move, size and hide on their own, in the same place on every page. **Show: route / shifts / standing / moving off** puts that page with sample values on the cluster, parked too.
 - It stays on during guidance whatever **yield to navigation** is set to, and has no auxiliary values.
 
-**Calm clock** (1.3.71, cluster and HUD): the time big and thin with its date, up to four readouts in quiet figures under it (the auxiliary items chosen), the speed and drive mode small at the top. The rpm stays out of sight until 1,500 rpm before the shift point, then a thin bar fills above the clock. **Cool / warm** colours on the Auxiliary information screen. The clock and the speed are Position / size parts of their own.
+**Calm clock** (1.3.71, cluster and HUD): the time big and thin with its date, up to four readouts in quiet figures under it (the auxiliary items chosen), the speed small at the top. The drive mode is the colour of four corners round it (Comfort blue, Sport red, Eco green; also on Music, Readouts only and Compass, 1.6.84). The rpm stays out of sight until 1,500 rpm before the shift point, then a thin bar fills above the clock. **Cool / warm** colours on the Auxiliary information screen. The clock and the speed are Position / size parts of their own.
 
 **G-G trail** (1.3.72, HUD; the cluster's taken out in 1.5.26): the sideways and forward G of the last 2.5 s as a fading tail over rings at 0.4 / 0.8 / 1.2 G, this drive's highest left, right and braking G, and the G now; an rpm ring around it, gear and speed on the left.
 
