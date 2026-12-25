@@ -683,7 +683,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 
 On the page:
 
-- **message.log**: no longer kept in the car from 1.6.95 (before, with Phone message check on). When a message does not show on the HUD, turn on **문제 찾기 기록** in the phone app and look at its recent list. No names, numbers or texts.
+- **message.log**: not kept unless you look for a problem with Phone link: turn on **Warning recording** in the car (before 1.6.95, Phone message check) and **문제 찾기 기록** in the phone app. **Turning them off deletes what was kept**, so download it first. It holds whether a KakaoTalk, text or call notification came to the phone, how it reached the car, the roller, and whether the HUD showed it or what it waited for. **No names, numbers or texts**, only their lengths. At most 1 MB. What did not reach the car is in the phone app's list, and comes with the next message that does.
 - **Electric power check** (1.6.93, only with the eDrive vehicle preset): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. They are gone when the car is switched off, so take a photo before.
 - **phone-check.log**, **nav-capture.log**: records from before 1.6.95; downloadable while left over, deleted with **Delete logs**.
 - **road-alerts.log**: the record above. (nav-probe.log was taken out in 1.5.22.)
