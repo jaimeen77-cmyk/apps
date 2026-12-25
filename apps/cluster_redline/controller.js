@@ -129,7 +129,7 @@ class Controller {
         const panel = cfg.displayTarget === 'panel', hud = cfg.displayTarget === 'hud';
         const painter = hud ? this.hudPainter : this.painter;
         d.navigation = hud || cfg.clusterDesign === 'rl-navfocus' ? this.navigation : null;
-        d.renderRpm=this.renderRpm!==false;d.aux=this.aux||{};d.avoid=this.avoid||null;d.alertAvoid=this.alertAvoid||null;
+        d.renderRpm=this.renderRpm!==false;d.aux=this.aux||{};d.avoid=this.avoid||null;d.alertAvoid=this.alertAvoid||null;d.only=typeof this.only==='string'?this.only:null;d.faint=this.faint||null;
         // HUD turn signals (worker: TurnSignal.read); a turn signal part being moved shows both, lit.
         const turn=this.turn||{};d.indicator=turn.indicator||'off';d.turnLit=!!turn.lit;d.turnStep=turn.step||0;d.turnPreview=!!(this.turnPreview||this.preview&&/^(Turn|Blind)/.test(this.preview.part||''));d.turnInLayer=!!this.turnInLayer;
         d.rendering=this.renderCache?this.renderCache.stats():null;

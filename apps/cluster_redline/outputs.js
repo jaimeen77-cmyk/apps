@@ -3,7 +3,7 @@ const { EventEmitter } = require('events');
 const { Controller } = require('./controller');
 const { Policy, settings, screenSettings } = require('./policy');
 const { Telemetry } = require('./telemetry');
-const D=require('./display-config'),{navAllowed,rpmOutput}=D;
+const RL=require('./redline-hud'),D=require('./display-config'),{navAllowed,rpmOutput}=D;
 const { tr } = require('./strings');
 const { UploadPacer } = require('./upload');
 const presence = require('./preview-presence');
@@ -44,10 +44,17 @@ class OutputClient extends EventEmitter {
     drop(ref) { this.refs.delete(ref); return this.client.drop(ref); }
     close() { this.listeners.forEach((pair) => this.client.removeListener(pair[0], pair[1])); }
 }
+// (1.6.84) the one Redline layout element drawn meanwhile: null all of them (no such preview, or Whole layout), '' none
+function onlyPart(cfg,pv){return !pv||pv.mode!=='boxon'||pv.part==='RpmGauge'?null:pv.part||'';}
 function previewConfig(cfg,name,pv){
     const out=Object.assign({},cfg);
     if(pv.tab==='nav'){const p=D.NAV_PARTS.find(v=>v.key===pv.part);out.hudNavigationEnabled=true;out.navDisplayMode='all';if(p)out[p.prefix+'Hidden']=false;}
     else if(pv.part){out[name+pv.part+'Hidden']=false;if(name==='hud'&&pv.part==='Gear')out.hudAlertHidden=false;}
+    // (1.6.84) HUD arrangement with the features shown: only the part selected (arrange-boxes.js outlines the others)
+    if(pv.mode==='boxon'&&name==='hud'){
+        if(pv.tab!=='nav')out.hudNavigationEnabled=false;else D.NAV_PARTS.forEach(p=>{if(p.key!==pv.part)out[p.prefix+'Hidden']=true;});
+        if(!RL.active(cfg)&&D.partsFor('hud',cfg).every(p=>p.key!==pv.part))out.hudRpmGaugeHidden=out.hudGearHidden=out.hudAlertHidden=out.hudAuxLeftHidden=out.hudAuxRightHidden=out.hudRpmValueHidden=out.hudMarkHidden=true;
+    }
     // (1.3.109) every screen: the navigation too, whatever it is set to
     if(pv.mode==='all'&&name==='hud'){out.hudNavigationEnabled=true;out.navDisplayMode='all';}
     return out;
@@ -111,9 +118,9 @@ class Outputs {
             // screen alone made two favourites that differ in their drive-mode screens look the same)
             const screenPv=!!(pv&&pv.part==='Screen'),bcPv=screenPv&&D.bcModeNow(cfg,this.policy.mode,name==='hud'?'Hud':'Cluster');
             const local=fx?fx.local:pv&&!screenPv?previewConfig(cfg,name,pv):bcNow||bcPv?cfg:screenSettings(cfg,name,this.policy.mode);
-            const rpm=fx?fx.rpm:pv&&(pv.tab!=='nav'||pv.mode==='on'||pv.mode==='all')?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
+            const rpm=fx?fx.rpm:pv&&(pv.tab!=='nav'||pv.mode)?true:(bcShow||rpmOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode))&&D.faceVisible(local,name);
             // (1.3.109) the menu's preview: a sample route on the HUD with every screen, or with the screens set when the navigation is on
-            const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||pv.mode==='on'&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
+            const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||(pv.mode==='on'||pv.mode==='dimon')&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
             const selected=rpm||nav?'redline':'stock';
             out.renderRpm=rpm;out.aux=this.aux||{};out.turn=this.turn||null;
@@ -142,6 +149,7 @@ class Outputs {
             const arg = m && m.local === local && m.displayMode === ov.displayMode && m.hudExclusive === ov.hudExclusive && m.appEnabled === ov.appEnabled ? m.arg : (memo[name] = Object.assign({ local, arg: Object.assign({}, local, ov) }, ov)).arg;
             // (1.4.45) the parking radar's place while it shows: the HUD's parts under it are not painted (hud-compose.js)
             out.avoid = name === 'hud' ? this.pdcAvoid || null : null; out.alertAvoid = name === 'hud' ? this.alertAvoid || null : null;   // (1.6.4) a vehicle alert's place
+            out.only = name === 'hud' ? onlyPart(local, pv) : null; out.faint = name === 'hud' ? D.faintPart(pv) : null;   // (1.6.84)
             states[name] = out.tick(now, arg);
             if (selected === 'stock' && cfg.appEnabled) states[name].reason = 'stock';
             else if(greeting && cfg.appEnabled)states[name].reason='greeting';
@@ -161,4 +169,4 @@ class Outputs {
         this.client.removeListener('budget', this.onBudget); this.client.removeListener('ready', this.onReady);
     }
 }
-module.exports = { Outputs, previewConfig, sampleNavigation, redlineHudShown };
+module.exports = { Outputs, previewConfig, onlyPart, sampleNavigation, redlineHudShown };

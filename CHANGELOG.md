@@ -5,13 +5,15 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## HUD Redline 1.6.84 (the HUD's layout and features arranged in one screen)
 
 - A cafe comment the user passed on: "only one feature shows while it is moved, so it is hard to place it among the others; and why not put the layout and the features together". Showing them together was there (Preview screens set, on the menu before), but off and not found.
-- Basic, HUD position / size: one row, **HUD arrangement**, instead of HUD layout and HUD features. The layout's parts are in one row and the features switched on under it; choosing one of the other group changes over to it.
-- The user: one at a time as it opens, with a button for the rest. **Show features on**: all of those, only the selected one moves. **Show features off**: those switched off too, listed and movable. Pressed again: one at a time.
+- Basic, HUD position / size: one row, **HUD arrangement**, instead of HUD layout and HUD features. The layout's parts are in one row and the features under it, all of them, those switched off grey: only those on can be moved (the user); choosing one of the other group changes over to it.
+- The user: one at a time as it opens, with a button for the rest. **Show features on**: all of those; pressed again, one at a time.
+- The user: "what is selected bold, the others faint or only their outline: less load and easier to check". Two buttons, **Faint** (the others at 35 %, the layers' opacity, `retained-scene.js` for the parts of the HUD picture) and **Outline** (a frame with the name each, one picture drawn again only when something moves, `arrange-boxes.js`; the first choice).
+- The user: one button, **Turn feature on / off**, instead of Hide / Show selected. It switches the feature's own setting (`switched` in `arrange-boxes.js`), so one that is off (grey) can be selected, switched on and moved there. What it was set to is kept (`arrangeWas`) and comes back; one side of the turn signals or a part of the navigation keeps its own Hidden.
 - **First place** (twice) in place of Save / load there: what is selected goes back to its first place and size; Whole layout takes its elements along. Favourites save the whole arrangement. The HUD's three save slots are left as stored but no longer shown on this screen; the cluster keeps its own.
 - With the features shown, a navigation part being placed has the layout beside it too, whatever the drive mode shows.
 - Fixed: the weather's size read 0 x 0 px, and it counted on past the HUD's edge.
 - Not tried in a car yet.
-- Tests: `hud-arrange` (new), `position-menu`, `controls-size`, `small-hud-sizes`, `whole-layout-select`.
+- Tests: `hud-arrange` (new), `position-menu`, `controls-size`, `small-hud-sizes`, `whole-layout-select`, `visibility-v4`, `phone-message`, `pdc-radar`.
 
 ## HUD Redline 1.6.83 (Phone link: weather, rain and snow news, the phone's battery), lead helper 0.15.11, phone app 1.9
 

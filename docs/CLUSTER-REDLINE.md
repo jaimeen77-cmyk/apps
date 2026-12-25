@@ -632,7 +632,7 @@ Every place and size of the HUD and the cluster is set here.
 |---|---|
 | HUD arrangement | The HUD layout's parts and the HUD features moved and sized in one screen (from 1.6.84; HUD layout and HUD features before). |
 | · Layout | the current HUD design's parts (RPM gauge, gear, readouts, RPM number, M mark …) |
-| · Features | The HUD features switched on: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway, lane lines (apart from 1.5.96), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Those switched off come with **Show features off**, dimmed but can be moved. |
+| · Features | The HUD features: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway, lane lines (apart from 1.5.96), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar. Those switched off are grey; only those switched on can be moved. |
 | Cluster layout | the current cluster design's parts (RPM gauge, gear, RPM alert, readouts, RPM number, M above / below …) |
 
 ![HUD arrangement](../screenshots/cluster_redline/manual/t0-features-en.jpg)
@@ -644,8 +644,8 @@ Every place and size of the HUD and the cluster is set here.
 - **Size − / +**: 5 % steps, **50-200 %**. Choose **Whole size / Width / Height** to stretch one way (70-145 %, at most 30 % apart). On the smaller HUD (G29 Z4) the HUD's parts go up to **400 %** (1.6.79).
 - **Suggested arrangement** (Basic -> HUD position / size, 1.6.79): makes the lead-car headway, the traffic light, the weather and the vehicle alerts larger without overlaps (up to 130 %, 200 % on the smaller HUD). The car's own speed and cruise control stay clear. With the RPM screen they go below it, where they can cover the car's own speed: check on the HUD. If another part that is on still overlaps, it is named under the button. Until this menu is closed the same button undoes it.
 - When a size or a move is not taken, a **red line** at the bottom says why (it would leave the HUD, or push a neighbour aside).
-- **Hide selected** hides the chosen parts; signals needed only by hidden parts are not read.
-- **Show features on / Show features off** (HUD arrangement, 1.6.84): at first only what is selected shows on the HUD. **Show features on** shows all features switched on together, and only the selected one moves; **Show features off** shows those switched off too. Pressed again: one at a time.
+- **Turn feature on / off** (Hide selected before 1.6.84) takes the chosen parts off the display and back. On HUD arrangement it switches the HUD feature's own setting: one that is off has a grey button; select it and press this to switch it on, and it can be moved from then on. It comes back as it was set before (lead-car headway in detail, for example). One side of the turn signals or one part of the navigation goes off alone; signals needed only by hidden parts are not read.
+- **Show features on** (HUD arrangement, 1.6.84): at first only what is selected shows on the HUD. **Show features on** shows all features switched on together, with only the selected one as it is; the others are **Faint** or an **Outline** with their name (at first), chosen with a button each. Pressed again: one at a time.
 - **First place** (HUD arrangement, 1.6.84): what is selected back to its first place and size (pressed twice); **Whole layout** takes all its elements along. There is no Save / load here: keep an arrangement in a favourite.
 - **Save / Load** (cluster layout): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
 - Redline layouts have their own parts, and **Add / remove M mark** puts the BMW M mark in.
@@ -1119,7 +1119,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - Cameras from the list show from **500 m** (1.6.69; 300 m below 80 km/h before); at 80 km/h and more those of 70 km/h and more from **1 km** (1.6.52). The car gives its position only to the helper, so the **lead-car helper must be installed**; its features (headway, lanes, warnings) can all be off.
 - Speeding and school zone signs come from the car's speed and the front camera's sign recognition. Speeding works for limits from 10 to 130 km/h (1.6.52; 10, 30, 40 and 50 before): it shows when the car's recognised limit and the number the camera read are the same, both within the last 30 seconds, and you drive more than 3 km/h over it for a second.
 - The check line under the tab shows the signals received.
-- **Alerts first** (1.6.4): in Position / size, select **Vehicle alerts**; the button next to **Hide selected** turns it **On** (default) / **Off**. While an alert shows, the HUD features under its badge (Redline layout parts, navigation, headway, lane picture, traffic light, weather, door warning and so on) are hidden, and shown again when it goes. The turn signals and the blind spot warning are never hidden.
+- **Alerts first** (1.6.4): in Position / size, select **Vehicle alerts**; the button next to **Turn feature on / off** turns it **On** (default) / **Off**. While an alert shows, the HUD features under its badge (Redline layout parts, navigation, headway, lane picture, traffic light, weather, door warning and so on) are hidden, and shown again when it goes. The turn signals and the blind spot warning are never hidden.
 
 ---
 

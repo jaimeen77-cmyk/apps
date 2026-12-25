@@ -18,7 +18,7 @@ Messages, calls and the schedule are off by default and need the HUD message app
 
 ## 1.6.84: the layout and the features arranged in one screen
 
-In Basic, HUD position / size, **HUD layout** and **HUD features** are now one screen, **HUD arrangement**. It opens showing only what is selected; **Show features on** shows all features switched on together, so one can be placed among the others, and **Show features off** shows those switched off too. **First place**, pressed twice, puts what is selected back to its first place and size. Save / load is gone from this screen: keep an arrangement in a favourite. Not tried in a car yet.
+In Basic, HUD position / size, **HUD layout** and **HUD features** are now one screen, **HUD arrangement**. It opens showing only what is selected; **Show features on** shows all features switched on together, so one can be placed among the others: the selected one as it is, the rest **Faint** or as an **Outline**. Features that are off have a grey button: select one and press **Turn feature on / off** to switch it on and move it right there; the same button switches one off. **First place**, pressed twice, puts what is selected back to its first place and size. Save / load is gone from this screen: keep an arrangement in a favourite. Not tried in a car yet.
 
 ## 1.6.83: Phone link, weather, rain and snow news and the battery from the phone
 

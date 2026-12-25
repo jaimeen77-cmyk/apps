@@ -76,6 +76,7 @@ function key(s,d){
  // (1.5.60) the AR navigation layout's arrow
  if(d==='hud'){const A=require('./ar-nav'),ar=A.view(s);if(ar){values.push(['ar',ar.key]);const pl=A.placeView(s);if(pl)values.push(['arplace',pl.key]);}}
  if(d==='hud'&&s.avoid)values.push(['avoid',s.avoid.x,s.avoid.y,s.avoid.w,s.avoid.h]);
+ if(d==='hud'&&typeof s.only==='string')values.push(['only',s.only]);if(d==='hud'&&s.faint)values.push(['faint',s.faint]);   // (1.6.84) the arrange screen's one part
  if(d==='hud'&&s.alertAvoid)values.push(['alertAvoid',s.alertAvoid.x,s.alertAvoid.y,s.alertAvoid.w,s.alertAvoid.h]);   // (1.6.4)
  return JSON.stringify(values);
 }

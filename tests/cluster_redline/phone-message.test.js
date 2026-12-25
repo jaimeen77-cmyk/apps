@@ -91,7 +91,7 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
     p.activate(p.keys().indexOf('hudMsg')); go(); p.layoutActions.find((t) => t.id === 'msg-place').act(); assert.strictEqual(p.open, 'layout'); assert(/^hud:Msg@/.test(v.layoutPreview)); if (process.env.SHOT) process.env.SHOT = process.env.SHOT.replace('.png', '-place.png'); go();
     assert(!p.layoutActions.some((t) => t.id === 'toggle-Hidden')); p.adjust(2, -1); assert.strictEqual(v.hudMsgScale, 95); p.adjust(0, 1); assert(v.hudMsgOffsetX > 0); p.adjust(2, 1); p.back(); assert.strictEqual(p.open, 'msg');
     // (1.6.78, the user) Basic, HUD position / size, HUD features: there too, moved the same way, without Hide
-    p.back(); while (p.open) p.back(); p.openLayout('features', 'MsgCall'); assert(/^hud:MsgCall@/.test(v.layoutPreview)); go(); assert(p.layoutActions.some((t) => t.id === 'up')); assert(!p.layoutActions.some((t) => t.id === 'toggle-Hidden'), 'switched off on their own screen');
+    p.back(); while (p.open) p.back(); p.openLayout('features', 'MsgCall'); assert(/^hud:MsgCall@/.test(v.layoutPreview)); go(); assert(p.layoutActions.some((t) => t.id === 'up')); assert(p.layoutActions.some((t) => t.id === 'toggle-Hidden'), '(1.6.84, the user) switched on and off here too');
     const y = v.hudMsgCallOffsetY || 0; p.adjust(1, -1); assert(v.hudMsgCallOffsetY < y); p.openLayout('features', 'Headway'); go(); assert(p.layoutActions.some((t) => t.id === 'toggle-Hidden')); assert(p.layoutParts().filter((x) => x.kind === 'msg').every((x) => p.featureOn(p.config(), x)));
 }
 /** The real background loop (worker.js) with a pretend renderer, helper and car. */
