@@ -9,6 +9,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Loading a favorite also loads what each drive mode shows, so modes set to the stock display can turn to Redline. That is unchanged, but it now says so as it does it.
 - What the HUD shows is unchanged. Not tried in a car. Test: `hud-status`.
 
+## HUD Redline 1.6.119 (cut-in and pedestrian warnings without the lane lines)
+
+- The user: the cut-in and pedestrian / cyclist warnings and their sounds came only with the lane lines on. Basic → Alerts → Danger alerts now has **Cut-in** and **Pedestrian / cyclist**, each with its own on / off and sound.
+- With the lane lines off a warning is a badge in the danger alerts' place: the road user, the distance, from which side. With them on it is on the lane picture, as before, and not in the danger alerts. Where the lane picture does not show (a drive mode not chosen, the stock ACC over it, hidden), the badge comes.
+- Off: no badge, nothing on the lane picture and no sound.
+- Both on by default (the user's choice); the sounds stay off by default. *Cut-in and pedestrian warnings* in the lane lines' More settings is gone: who had it off has both off.
+- A warning comes alone, before the other danger alerts, and goes after 1 s without a camera frame.
+- The car's speed is now asked for by default, as the warnings need it.
+- Not tried in a car. The helper is unchanged. Tests: `road-danger`, `danger`.
+
 ## HUD Redline 1.6.117 (the turn after the next one; value check: tunnels)
 
 - With the car's own navigation the HUD shows **the turn after the next one** when it follows within 250 m: a small arrow, "Then" and the distance between the two under the next turn's distance, or "Right after" within 30 m. The user chose it from two mock-ups. Removed in 1.4.6 because the phones never sent it with a distance; the user's nav-capture.log of 1.6.115 has the car's own navigation sending up to six turns, each with its distance to the destination. Phone guidance is as before.
