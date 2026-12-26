@@ -42,9 +42,9 @@ const OVERLAYS = [
 const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
-const FEATURES = [['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Danger'], ['CarAlert'], ['Door'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Headway'], ['LaneLines'], ['Acc'], ['Pdc'], ['Launch'], ['Weather'], ['Music'], ['Kakao'], ['Sms'], ['Tel'], ['Light']];
+const FEATURES = [['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Light'], ['Danger'], ['CarAlert'], ['Door'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Headway'], ['LaneLines'], ['Acc'], ['Pdc'], ['Launch'], ['Weather'], ['Music'], ['Kakao'], ['Sms'], ['Tel']];
 // (1.28, the user) by kind, as the car's HUD arrangement: a heading over the first of each
-const HEADS = { Guide: '길안내와 알림', Turn: '주행 보조', Launch: '그 외' };
+const HEADS = { Direction: '길안내', Danger: '위험 알림', Turn: '주행 보조', Launch: '그 외' };
 const GROUPS = { Danger: ['Danger'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
@@ -84,7 +84,8 @@ class Engine {
     // ---- the parts
     chips() {
         const cfg = this.config(), { face, feat } = this.page.arrangeChips(cfg), name = (c) => tr(c.p.kind === 'nav' && c.p.key === 'Text' ? 'Navigation text' : c.p.label);
-        return face.concat(feat).map((c) => ({ id: (c.kind ? 'f:' : 'l:') + c.p.key, key: c.p.key, name: name(c), feature: !!c.kind && c.p.kind !== 'arnav', on: this.page.arrangeOn(cfg, c.p, c.kind), chip: c }));
+        return face.concat(feat).map((c) => ({ id: (c.kind ? 'f:' : 'l:') + c.p.key, key: c.p.key, name: name(c), feature: !!c.kind && c.p.kind !== 'arnav', on: this.page.arrangeOn(cfg, c.p, c.kind), chip: c }))
+            .filter((c) => c.on || c.key !== 'RlMark' && c.key !== 'Mark');   // (1.28) the M mark switched off is in the car's row; here its own '+' button (setExtra)
     }
     part(id) { return id ? this.chips().find((c) => c.id === id) || null : null; }
     features() { const all = this.chips().filter((c) => c.feature), out = []; FEATURES.forEach((f) => { const c = all.find((x) => x.key === f[0]); if (c) out.push(c); }); all.forEach((c) => { if (!FEATURES.some((f) => f.includes(c.key))) out.push(c); }); return out; }
@@ -185,15 +186,15 @@ class Engine {
     }
     // (1.22, the user) several features under one name in the list, each with its own switch, settings and place on the HUD: the
     // guidance's parts with the traffic light. (1.28) the danger alerts, with the engine warm-up, are one feature in one place
-    /** The list of the page: features, and the groups in the place of their first one. */
-    items() { const out = []; this.features().forEach((f) => { const k = Object.keys(GROUPS).find((g) => GROUPS[g].includes(f.key)); if (!k) out.push(f); else if (f.key === GROUPS[k][0]) out.push(Object.assign({}, f, { key: k, group: true, on: this.groupOn(k) })); }); return out; }
+    /** The list of the page. (1.28, the user, from the car's HUD arrangement: "in this order") every feature by itself, as there; the
+     *  danger alerts are one. The guidance's parts still know each other (toggleIn): switched on after all were off, one comes alone. */
+    items() { return this.features().map((f) => (f.key === 'Danger' ? Object.assign({}, f, { group: true }) : f)); }
     members(k) { const l = this.features(); return GROUPS[k].map((x) => l.find((f) => f.key === x)).filter(Boolean); }
     groupOn(k) { return this.members(k).some((f) => f.on); }
     // the guidance's parts have one switch together besides their own (hudNavigationEnabled): off, each keeps its own
     navs(k) { return this.members(k).filter((f) => f.chip.p.kind === 'nav'); }
-    navKept(k) { const l = this.navs(k), cfg = this.config(); return l.some((f) => f.on) ? [] : l.filter((f) => !cfg[f.chip.p.prefix + 'Hidden']); }
     /** How many come back with a group that is off. */
-    groupKept(k) { return this.members(k).reduce((n, f) => n + (f.chip.p.kind === 'nav' ? 0 : this.kept(f)), this.navKept(k).length); }
+    groupKept(k) { return this.members(k).reduce((n, f) => n + this.kept(f), 0); }
     /** fn switches some of a group; when that leaves none on, only what was on just before comes back. */
     groupDo(k, fn) {
         this.once(() => {
@@ -211,12 +212,12 @@ class Engine {
             if (nav && !on && !this.members(k).some((x) => x.on && x.key !== f.key)) { this.v.hudNavigationEnabled = false; this.sel = null; } else this.toggle(f.id, on);
         });
     }
+    /** A feature's switch in the list. */
+    flip(f, on) { if (GROUPS.Guide.includes(f.key)) this.toggleIn('Guide', f, on); else if (f.group) this.toggleGroup(f.key, on); else this.toggle(f.id, on); }
     toggleGroup(k, on) {
         this.groupDo(k, () => {
-            const l = this.members(k), navs = this.navs(k), rest = l.filter((f) => !navs.includes(f));
-            if (!on) { if (navs.some((f) => f.on)) this.v.hudNavigationEnabled = false; rest.forEach((f) => this.toggle(f.id, false)); return; }
-            const back = rest.filter((f) => this.kept(f)), nav = this.navKept(k).length > 0; back.forEach((f) => this.toggle(f.id, true)); if (!back.length && !nav) this.toggle(l[0].id, true);
-            if (nav) { this.v.hudNavigationEnabled = true; if (this.config().navDisplayMode === 'stock') this.v.navDisplayMode = 'all'; }
+            const l = this.members(k); if (!on) return l.forEach((f) => this.toggle(f.id, false));
+            const back = l.filter((f) => this.kept(f)); (back.length ? back : l.slice(0, 1)).forEach((f) => this.toggle(f.id, true));
         });
         const d = on && this.members(k).find((f) => f.on); this.sel = d ? d.id : null;
     }
@@ -251,7 +252,7 @@ class Engine {
     static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
     /** A small picture of a layout, or of a whole saved screen: {w, h, rgba}. */
     static thumb(values, isSmall, whole) {
-        const was = D.isSmallHud(); try { const e = new Engine(values, isSmall); if (!whole) Object.assign(e.v, { hudNavigationEnabled: false }); const d = e.draw(); return whole ? d : { view: d.view, face: d.face, layers: [] }; } finally { D.setSmallHud(was); }
+        const was = D.isSmallHud(); try { const e = new Engine(values, isSmall); if (!whole) Object.assign(e.v, { hudNavigationEnabled: false }); const d = require('car/faint').without(() => e.draw()); return whole ? d : { view: d.view, face: d.face, layers: [] }; } finally { D.setSmallHud(was); }
     }
 }
 /** The features' settings of a screen: which are on and how they are set, the limits only when chosen. */

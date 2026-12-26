@@ -17,9 +17,21 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.27) on the phone. Update the lead-car helper to 0.15.33 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.28) on the phone. Update the lead-car helper to 0.15.34 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.11: the danger alerts in one place, the features by kind
+
+- **The danger alerts share one place**, the engine warm-up too. Two at once are two lines of one badge; from three on they come two at a time, in turn every 2 s.
+- A cut-in, pedestrian or cyclist shows **at once, alone**, also in the middle of another alert's turn, which goes on afterwards.
+- While a danger alert shows, the HUD parts under it are hidden, the turn arrow too where it overlaps. Change it in **Basic → Alerts → Danger alerts → What is under it**. The turn signals and the blind spot warning always show.
+- Where it would cover a vehicle alert (camera, zone, speeding) it moves beside it. The door-open warning is as before.
+- **Features on / off · place · size** has its buttons by kind: Navigation, Danger alerts, Drive assist, Others. The red words are the kinds' names; a feature switched on has a green line under it. The phone app's list has the same kinds in the same order, and **Direction** there also has the turn after next and the rerouting notice.
+- While you place a feature, **what it shows only at times is there too, faintly**: "Go" under the traffic light, "Moving off" and the red bars of the headway, a cut-in and the turn signals in the lane picture, "Slow down" of the vehicle alerts and "NEW BEST" of the 0-100. Nothing faint shows while driving.
+- The **M mark** is always in the layout's row: switch it on and off there and move it. Before, it came only once shown in HUD design.
+- The danger alerts' first place is a little higher, clear of the speed. One you moved stays. A place set for the engine warm-up alone is not used any more.
+- Phone app 1.28, lead-car helper 0.15.34. Not tried in a car or on a phone yet.
 
 ## 1.7.10: KakaoTalk, texts and calls, each a feature
 

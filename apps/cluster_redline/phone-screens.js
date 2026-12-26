@@ -9,12 +9,12 @@ const MOST = 6, LONG = 20000;
 // (1.6.100, the user: "the ACC does not move" on the phone) the stock ACC area's place: in a screen only when it was set there
 const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
 // (1.7.0, the user: "set all of it in the phone app") the features' limits: in a screen only when chosen there, else the car's
-const LIMITS = ['hudTpmsUnit', 'hudTpmsLow', 'hudIceTemp', 'hudIceColdTemp', 'hudRestHours', 'hudRestRepeat', 'hudBatteryLow', 'hudWarmOil', 'hudWarmRpm', 'hudLaneSensitivity'];
+const LIMITS = ['hudTpmsUnit', 'hudTpmsLow', 'hudIceTemp', 'hudIceColdTemp', 'hudRestHours', 'hudRestRepeat', 'hudBatteryLow', 'hudWarmOil', 'hudWarmRpm', 'hudLaneSensitivity', 'navThen', 'navReroute'];
 // kept as one text, not among the defaults. arrangeWas: what a feature switched off was set to, brought back with it
 const TEXTS = ['hudRlLayouts', 'arrangeWas'];
 const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'].concat(ACC, LIMITS);   // link...: Phone call / message, switched on HUD arrangement
 // not the HUD's look: kept as set in each car (limits, units, sources, what the car's own signals need, checks)
-const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|navShare|navProbeLog|navProbeReset95|navReroute|navThen)$|LayoutSlot\d$/;
+const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|navShare|navProbeLog|navProbeReset95)$|LayoutSlot\d$/;
 /** The settings a saved screen holds, from the schema and the defaults. */
 function keys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), TEXTS))).filter((k) => (TEXTS.indexOf(k) >= 0 || MF.mine('hud', k) || MORE.indexOf(k) >= 0) && !OWN.test(k)); }
 /** A place or a size: only right on a HUD of the same size. */

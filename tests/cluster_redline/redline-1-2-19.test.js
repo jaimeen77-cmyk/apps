@@ -39,7 +39,7 @@ for(const st of RL.stylesFor('hud'))for(const extra of [{},{hudRpmGaugeWidthScal
 
 // Default design: All selects every part; Size scales them as one picture (same factor, gaps scaled too).
 {const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});const p=page(v);p.selectTab(1);p.openLayout();p.selectAllParts();
- assert.strictEqual(p.selectedLayoutParts().length,p.layoutParts().length);const before=p.config(),keys=p.selectedLayoutParts().map(x=>'hud'+x.key);
+ assert.strictEqual(p.selectedLayoutParts().length,p.layoutParts().filter(x=>!/^(Rl)?Mark$/.test(x.key)).length,'every part shown (1.7.11: the M mark is off)');const before=p.config(),keys=p.selectedLayoutParts().map(x=>'hud'+x.key);
  for(let i=0;i<4;i++)p.adjust(2,-1);const after=p.config();
  keys.forEach(k=>{const f=after[k+'WidthScale']/before[k+'WidthScale'];assert(f<0.85&&f>0.75,k+' '+f);assert(Math.abs(after[k+'HeightScale']/before[k+'HeightScale']-f)<0.02,k+' keeps its shape');});
  assert(keys.some(k=>after[k+'OffsetX']!==before[k+'OffsetX']),'the gaps between parts shrink with them');

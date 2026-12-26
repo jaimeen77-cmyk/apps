@@ -244,7 +244,7 @@ function vector(cv,x,y,s){
    if(v>>>24){const p=(row*im.w+col)*4;cv.fillRect(x+(a+col)*s,y+(b+row)*s,(end-col)*s,s,[im.d[p],im.d[p+1],im.d[p+2],im.d[p+3]]);}col=end;}}}};
 }
 // the HUD arrangement's buttons are narrow: shorter names there
-const CHIP_NAMES={Dest:'Distance to go',Blind:'Blind spot both',BlindLeft:'Blind spot left',BlindRight:'Blind spot right',Door:'Door open',Headway:'Headway',ArPlace:'AR place name'},CHIP_SHORT={'Whole layout':'Whole','All readouts':'Readouts all'};
+const CHIP_NAMES={Turn:'Signals both',TurnLeft:'Signal left',TurnRight:'Signal right',Dest:'Distance to go',Blind:'Blind spot both',BlindLeft:'Blind spot left',BlindRight:'Blind spot right',Door:'Door open',Headway:'Headway',ArPlace:'AR place name'},CHIP_SHORT={'Whole layout':'Whole','All readouts':'Readouts all'};
 // (1.6.89) with the M mark there can be 12 in the row: these two only that narrow
 // (1.7.11, the user, from a mock-up: "the guidance together under its name, and the danger alerts") the HUD arrangement's features by
 // kind, as the menus group them (the traffic light with the guidance; the user's, 1.7.2; the engine warm-up is one of the danger alerts).
@@ -1982,7 +1982,7 @@ class SettingsPage{
  }
  // Parts placed by their own rectangle (navigation, turn signals) rather than measured on the face.
  rectKind(){if(this.arLayout()){const sel=this.selectedLayoutParts();return sel.length>0&&sel.every(p=>p.kind==='arnav');}return this.layoutTab()===3||this.layoutKind==='features'||this.layoutKind==='turn'||this.layoutKind==='door'||this.layoutKind==='headway'||this.layoutKind==='launch'||this.layoutKind==='msg';}
- layoutParts(){return this.layoutKind==='msg'?D.MSG_PARTS:this.layoutKind==='features'?FEATURE_PARTS:this.layoutKind==='launch'?D.LAUNCH_PARTS:this.layoutKind==='headway'?D.HEADWAY_PARTS:this.layoutKind==='door'?D.DOOR_PARTS:this.layoutKind==='turn'?D.TURN_PARTS.concat(D.BLIND_PARTS):this.layoutTab()===3?D.NAV_LAYOUT_PARTS:this.arLayout()?D.partsFor('hud',this.config()).concat(FEATURE_PARTS.filter(p=>p.kind==='arnav')):D.partsFor(this.display(),this.config());}
+ layoutParts(){return this.layoutKind==='msg'?D.MSG_PARTS:this.layoutKind==='features'?FEATURE_PARTS:this.layoutKind==='launch'?D.LAUNCH_PARTS:this.layoutKind==='headway'?D.HEADWAY_PARTS:this.layoutKind==='door'?D.DOOR_PARTS:this.layoutKind==='turn'?D.TURN_PARTS.concat(D.BLIND_PARTS):this.layoutTab()===3?D.NAV_LAYOUT_PARTS:this.arLayout()?D.partsFor('hud',this.withMark(this.config())).concat(FEATURE_PARTS.filter(p=>p.kind==='arnav')):D.partsFor(this.display(),this.withMark(this.config()));}
  // (1.5.67, the user: "the AR layout's size screen has no button for the dong name") the AR layout's own page lists the arrow and the name too
  arLayout(){return !this.layoutKind&&this.layoutTab()!==3&&this.display()==='hud'&&this.config().hudDesign==='rl-arnav';}
  // Tell the renderer which part is being adjusted so hidden or unused parts are drawn while moving them.
@@ -2471,7 +2471,7 @@ class SettingsPage{
   if(f>1&&this.wouldLeave(cfg,parts,changes)){this.adjustWhy='leave';return;}if(f>1&&this.rlDrifts(cfg,parts,changes)){this.adjustWhy='edge';return;}
   this.setValues(changes);this.changed();
  }
- selectAllParts(){const parts=this.layoutParts().filter(p=>!p.uniform),all=parts.every(p=>this.layoutSelected.has(p.key));
+ selectAllParts(){const cfg=this.config(),parts=this.layoutParts().filter(p=>!p.uniform&&!(this.isMark(p)&&this.arranging()&&!D.markOn(cfg,'hud'))),all=parts.every(p=>this.layoutSelected.has(p.key));
   this.layoutSelected=new Set(all?[parts[0].key]:parts.map(p=>p.key));this.layoutPart=Math.max(0,this.layoutParts().findIndex(p=>this.layoutSelected.has(p.key)));
   const refresh=this.previewRefresh();if(refresh.layoutPreview!==undefined)this.settings.set('layoutPreview',refresh.layoutPreview);this.changed();}
  // A HUD lamp part's place (null for anything else)
@@ -2551,18 +2551,21 @@ class SettingsPage{
  // buttons; the features there are that page's or mode's own (1.7.4).
  arranging(){return this.placeDisplay==='hud'&&(!this.layoutKind||this.layoutKind==='features');}
  // the buttons: every layout part and every feature (the user: those off grey, only those on can be moved)
- arrangeChips(cfg){const face=D.partsFor('hud',cfg).map((p,i)=>({p,i,kind:null,id:'partL'+i})),
+ arrangeChips(cfg){const face=D.partsFor('hud',this.withMark(cfg)).map((p,i)=>({p,i,kind:null,id:'partL'+i})),
   all=FEATURE_PARTS.map((p,i)=>({p,i,kind:'features',id:'part'+i})),ar=c=>c.p.kind==='arnav';
   // (the user) AR navigation is a HUD layout, not a feature: its parts in the layout's row, only with that layout
   const own=face.filter(c=>!this.partGone(cfg,c.p));return {face:cfg.hudDesign==='rl-arnav'?own.concat(all.filter(ar)):own,feat:all.filter(c=>!ar(c))};}
  // (the user) the layout and its parts are not switched on and off here; one hidden before 1.6.84 can still be brought back
- arrangeFixed(cfg,p,kind){return kind?p.kind==='arnav'&&this.arrangeOn(cfg,p,kind):this.arrangeOn(cfg,p,kind);}
+ // (1.7.11, the user) but the M mark: in the layout's row also while it is off, switched on and off here as on the design screen
+ isMark(p){return !p.kind&&/^(Rl)?Mark$/.test(p.key);}
+ withMark(cfg){return this.arranging()?Object.assign({},cfg,{hudRlMarkHidden:false,hudMarkHidden:false}):cfg;}
+ arrangeFixed(cfg,p,kind){return !kind&&this.isMark(p)?false:kind?p.kind==='arnav'&&this.arrangeOn(cfg,p,kind):this.arrangeOn(cfg,p,kind);}
  // not on the display now, so not listed: the default design's readouts with none chosen
  partGone(cfg,p){const d=this.display();return !p.kind&&/^Aux(Left|Right)$/.test(p.key)&&D.auxConfig(cfg[d+'AuxConfig']).mode==='off';}
  arrangePick(chip,at){if((this.layoutKind||null)!==chip.kind){this.layoutKind=chip.kind;this.layoutSelected=new Set();this.layoutPart=0;}
   this.arrangeReset=null;this.layoutNote=null;this.selectLayoutPart(chip.i);this.choice=at;}
  // whether a part is on: a feature by its own setting, a layout part by its Hidden
- arrangeOn(cfg,p,kind){return kind?partOn(cfg,p):!D.partHidden(cfg,this.display(),p.key);}
+ arrangeOn(cfg,p,kind){return !kind&&this.isMark(p)?D.markOn(cfg,'hud'):kind?partOn(cfg,p):!D.partHidden(cfg,this.display(),p.key);}
  // moved and sized only while it is on (the user)
  arrangeMove(param,delta){const cfg=this.config(),g=this.selectedLayoutParts();
   if(this.bcEdit&&this.bcEdit.kind!=='common'&&g.some(p=>p.kind==='acc')){this.layoutNote={at:Date.now(),text:'The stock ACC area is the same on every page'};this.changed();return;}
@@ -2571,7 +2574,7 @@ class SettingsPage{
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
  arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();
   let was={};try{was=JSON.parse(this.settings.get('arrangeWas')||'{}')||{};}catch(e){was={};}
-  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){const d=this.display();values[d+p.key+'Hidden']=!on;if(on&&D.ownReads(cfg,d).includes(p.key))values[d+D.sideOf(p.key)+'Hidden']=false;return;}const had=was[p.key],r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);
+  parts.forEach(p=>{if(!on&&!this.arrangeOn(cfg,p,kind))return;if(!kind){const d=this.display();if(this.isMark(p)){values[d+'RlMarkHidden']=!on;return;}values[d+p.key+'Hidden']=!on;if(on&&D.ownReads(cfg,d).includes(p.key))values[d+D.sideOf(p.key)+'Hidden']=false;return;}const had=was[p.key],r=switched(cfg,p,on,was);if(!r)return;was=r.was;Object.assign(values,r.values);cfg=Object.assign({},cfg,r.values);
    // (1.6.100, the user) one switched on for the first time, never moved: not on top of another one
    const free=on&&!had?SP.one(cfg,p.key):null;if(free){Object.assign(values,free);cfg=Object.assign({},cfg,free);}});
   if(kind)values.arrangeWas=JSON.stringify(was);
@@ -2594,15 +2597,17 @@ class SettingsPage{
   // Five columns, or six when a layout has many elements (two rows with Save / load in the last cell).
   // (1.6.84) the HUD: the layout's parts in a row, the features in three under it by kind (FEAT_ROWS), one switched off here or in its own menu dimmed
   const arr=this.arranging();
-  if(arr){const dots=this.decoDots(),{face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||w<120&&CHIP_TIGHT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);if(dots&&dots(c.p))cv.roundRect(x+w-21,y-1,12,12,6,'#ffad45');};
+  if(arr){const dots=this.decoDots(),{face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||w<120&&CHIP_TIGHT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);else if(c.kind||this.isMark(c.p))cv.roundRect(x+14,y+h-6,w-38,3,1.5,'#3ddc84');if(dots&&dots(c.p))cv.roundRect(x+w-21,y-1,12,12,6,'#ffad45');};
    const n=face.length+(all?1:0),row=Math.max(8,n),cl=Math.floor(1360/row),ch=40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,cf=136;
-   cv.text(tr('Layout'),84,118,20,'#8d97a4',{literal:true});
+   const kindName=(name,x,y)=>{const text=tr(name);cv.roundRect(x,y-15,4,18,2,'#ff5d6b');cv.text(text,x+11,y,19,'#ff8b95',{literal:true,font:'bold'});};
+   kindName('Layout',72,118);
    // (the user) named and placed as on the other layouts: Whole layout, first
-   if(all){const at=local.length;this.button(cv,local,tr('Whole layout'),cx(0),cy(0),cl-10,ch,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
+   if(all){const at=local.length;this.button(cv,local,tr('Whole layout'),cx(0),cy(0),cl-10,ch,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.isMark(c.p)&&!D.markOn(cfg,'hud')||this.layoutSelected.has(c.p.key)),'part-all');}
    face.forEach((c,i)=>chip(c,cx(i+(all?1:0)),cy(i+(all?1:0)),cl,ch));
    FEAT_ROWS.forEach((groups,r)=>{let col=0;groups.forEach(([name,keys],g)=>{const y=136+r*44;
-    if(g){col++;cv.text(tr(name),180+col*cf-14,y+28,20,'#c3ccd8',{literal:true,align:'right'});}else cv.text(tr(name),84,y+28,20,'#c3ccd8',{literal:true});
-    keys.forEach(k=>{const c=feat.find(f=>f.p.key===k);if(c)chip(c,180+col*cf,y,cf);col++;});});});}
+    if(g){col++;kindName(name,180+col*cf-25-cv.textWidth(tr(name),19,{literal:true,font:'bold'}),y+27);}else kindName(name,72,y+27);
+    keys.forEach(k=>{const c=feat.find(f=>f.p.key===k);if(c)chip(c,180+col*cf,y,cf);col++;});});});
+   cv.roundRect(1010,241,26,3,1.5,'#3ddc84');cv.text(tr('On'),1044,249,18,'#c3ccd8',{literal:true});cv.text(tr('dim: off'),1110,249,18,'#7d8794',{literal:true});cv.text(tr('Layout but the M mark: place and size only'),1230,249,18,'#7d8794',{literal:true});}
   const guide=this.guideLayout();
   const allButton=!arr&&!nav&&!RL.active(cfg,display),first=allButton?1:0;
   // (1.6.89) two rows with room for Save / load in the last cell: the M mark can make them one more

@@ -1,4 +1,4 @@
-# HUD Redline 1.7.10 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.11 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -121,7 +121,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.33**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.34**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
 4. Open the app: **v1.7.8** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
@@ -428,7 +428,7 @@ What the picture shows:
 - Under the car the **nearest distance (cm)** in its colour; at the top left the **gear (R / D / N)**.
 - **When it shows**: **as soon as the car is in R**, starting a parking; kept while going back and forth (R → D → R). Without R (coming forward only, or close behind a car in a jam) it does not show.
 - **When it ends**: **P**; above **10 km/h for 3 s**; out of R, **nothing within 150 cm for 5 s**; the engine, the app or this setting off. In R, 5 s with nothing near only hides it until something comes near again.
-- **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes. Since 1.7.2 **What is under it** on this screen can be set to not hidden; the door-open warning, danger alerts and vehicle alerts have the same button (the first two start as not hidden).
+- **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes. Since 1.7.2 **What is under it** on this screen can be set to not hidden; the door-open warning, danger alerts and vehicle alerts have the same button (the door-open warning starts as not hidden, the danger alerts as hidden since 1.7.11).
 - The bottom **Sensors:** line shows the front, rear, left and right values as received (cm, `-` for none).
 - **Sound**: the parking radar makes no sound of its own; the beeping is the car's own park distance control. So Alert sounds has no parking radar row.
 - Left and right and the sides' order (sector 1 at the front) checked on the car (2026-12-02, the user's car).
@@ -507,17 +507,20 @@ Top row from the left: engine warm-up, tyre pressure low, ice warning, cold tyre
 
 ![Danger alerts](../screenshots/cluster_redline/manual/t0-danger-en.jpg)
 
-Basic → Alerts → **Danger alerts** has six. Tap a row to open its screen; the row's right side shows its setting now.
+Basic → Alerts → **Danger alerts** has seven. Tap a row to open its screen; the row's right side shows its setting now.
 **Danger alerts · Position / size** sets the place they all share (default: the HUD's lower middle, 270 × 96).
 
 ![Danger alerts taking turns](../screenshots/cluster_redline/manual/hud-danger-turns-en.gif)
 
 - **Cut-in**, **Pedestrian / cyclist** (1.6.119, both on by default): with the lane lines off a badge here (the road user, how far, from which side); with them on, on the lane picture. While the lane picture does not show, as in a drive mode not chosen, the badge comes. Off: no badge, nothing on the lane picture and no sound. It shows for up to 2 s. While one shows it comes alone, before the other danger alerts. The sound is off by default and set on the same screen. Needs the lead-car helper.
-- The four use **one place** on the HUD. More than one at once **take turns every 2 s**, dots in the badge's top right saying which
-  (above: pressure low → ice warning → rest → battery).
-- With only one there are no dots.
-- The **engine warm-up** badge is not one of the turns: while a danger alert shows where it would overlap, the warm-up badge gives way, and
-  comes back when the alert goes.
+- They all use **one place** on the HUD. One alone is a large badge; **two at once are two lines of one badge**; **from three on they
+  come two at a time, in turn every 2 s**, dots in the badge saying which (1.7.11, above).
+- A cut-in, pedestrian or cyclist does not wait for a turn to end: it shows **at once, alone**. Then the turn cut short goes on, with the time
+  it lost (1.7.11).
+- The **engine warm-up** is one of them, in the same place (1.7.11; it had its own before). A place set for it earlier is not used.
+- The HUD parts under the badge are hidden while it shows (1.7.11), the turn arrow too. **What is under it** at the bottom of the Danger
+  alerts screen can be set to not hidden. The turn signals and the blind spot warning are never hidden.
+- Where a **vehicle alert** (speed camera, zone, speeding) shows in the same place, the danger alert moves beside it: both are seen (1.7.11).
 - Hidden while it would overlap the car's own ACC display (HUD display setting → give way to ACC).
 - Sounds: [Alert sounds](#alert-sounds) has **Tyre pressure low, Ice warning, Rest alert, Battery low** (off by default, once as each
   shows). Since 1.6.10 the sounds turned on show as on in Alert sounds and are counted on the HUD lamps row.
@@ -599,12 +602,12 @@ Since 1.6.6. Turn it on in Basic → Alerts → Danger alerts → **Engine warm-
 | Warm at (oil) | 70 / **80** (default) / 90 °C | The badge goes once the oil reaches it. The default is Warm-Up's. |
 | Red zone while cold | As always / 3000 / **3500** (default) / 4000 rpm | While warming up the rev bar's red zone and the shift lights start at this rpm (HUD and cluster). |
 | Show | Until warm / **10 s at each start** (default) | 1.7.2. With 10 s the badge goes, the lower red zone stays until the oil is warm. |
-| Engine warm-up · Position / size | Opens the screen | The badge's place and size in HUD arrangement |
+| Engine warm-up · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than a minute starts a new drive.
 - The oil temperature is the one the readouts use. The badge is drawn again only when it changes by a whole degree, so it costs next to nothing.
 - The line at the bottom shows the oil temperature now and whether it is warming up. Without an oil temperature there is no badge and no change to the red zone.
-- Its default place is under the layout, in the middle. It gives way to a danger alert in the same place.
+- Its place is that of the danger alerts (1.7.11).
 
 #### Door-open warning
 
@@ -626,7 +629,7 @@ Since 1.6.11. Basic → Alerts → **Badge border and background**.
 
 | Row | Choices | What it does |
 |---|---|---|
-| Badge border and background | **Shown** (default) / None | With **None** the weather, danger alert (pressure, ice, rest, battery), engine warm-up and vehicle alert (cameras, zones, speeding) badges are drawn without their square border and dark background: the icon and the words only. All change at once. |
+| Badge border and background | **Shown** (default) / None | With **None** the weather, danger alert (pressure, ice, warm-up, rest, battery) and vehicle alert (cameras, zones, speeding) badges are drawn without their square border and dark background: the icon and the words only. All change at once. |
 
 ![With and without the box](../screenshots/cluster_redline/manual/hud-badgebox-en.jpg)
 
@@ -668,7 +671,7 @@ Every place and size of the HUD and the cluster is set here.
 |---|---|
 | HUD arrangement | The HUD layout's parts and the HUD features moved and sized in one screen (from 1.6.84; HUD layout and HUD features before). |
 | · Layout | the current HUD design's parts (RPM gauge, gear, readouts 1 to 4, RPM number …) |
-| · Features | The HUD features: both / left / right turn signals, both / left / right blind spot signs, door-open warning, lead-car headway, lane lines (apart from 1.5.96), 0-100 screen, traffic light, stock ACC area, direction, text, lane guidance, vehicle alerts, weather, parking radar, KakaoTalk, texts and calls (apart from 1.7.10). Those switched off are grey; only those switched on can be moved. |
+| · Features | The HUD features by kind (1.7.11). **Navigation**: direction, text, lane guidance, distance to go, traffic light · **Danger alerts**: danger alerts (with the engine warm-up), vehicle alerts, door-open warning · **Drive assist**: both / left / right turn signals, both / left / right blind spot signs, lead-car headway, lane lines, stock ACC area, parking radar · **Others**: 0-100 screen, weather, music, KakaoTalk, texts and calls. The red words are the kinds' names, the boxes are buttons; one switched on has a green line under it, one switched off is dim. Only those switched on can be moved. The layout's row sets place and size only; just the **M mark** is switched on and off there (1.7.11). |
 | Cluster layout | the current cluster design's parts (RPM gauge, gear, RPM alert, readouts, RPM number, M above / below …) |
 
 ![HUD arrangement](../screenshots/cluster_redline/manual/t0-features-en.jpg)
@@ -952,7 +955,7 @@ Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six
 1. Press **새 화면 만들기** (Make a new screen). To start from what the car shows now, press **지금 차 화면 가져와 저장하기** (Take the car's present screen and save it) while connected to the car.
 2. Type a name in the box at the top. The car's list shows this name.
 3. **디자인** (Design): pick the HUD's look, then scroll down for the auxiliary information (boost, torque, oil temperature and so on).
-4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, weather and turn signals. Engine warm-up is in 위험 알림 (Danger alerts), direction, text, lanes, destination and traffic light in 길안내 (Guidance) (1.7.2, app 1.22). A name pressed opens its settings under it (1.7.0, HUD message app 1.21). Limits not chosen there (tyre pressure, temperatures) stay as set in the car. Since app 1.23 what is changed and saved here goes into every saved screen and into new ones; the design, places and sizes stay each screen's own.
+4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, weather and turn signals. The kinds and their order are those of the car's **Features on / off · place · size** screen (1.7.11, app 1.28); the alerts from the cut-in to the battery are in the one 위험 알림 (Danger alerts). A name pressed opens its settings under it (1.7.0, HUD message app 1.21). Limits not chosen there (tyre pressure, temperatures) stay as set in the car. Since app 1.23 what is changed and saved here goes into every saved screen and into new ones; the design, places and sizes stay each screen's own.
 5. **배치** (Arrangement): tap a part in the picture and drag it with your finger. Its size and colour are below the picture.
 6. Press **저장** (Save) at the bottom.
 

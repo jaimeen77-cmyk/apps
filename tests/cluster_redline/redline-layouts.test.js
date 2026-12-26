@@ -57,7 +57,7 @@ const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{v
 const english=[];const draw=()=>{const cv=new Canvas(1600,520),text=cv.text;cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|Redline|appsKOR|MIT|VFD|Waze|M3|M4|M5|F80|G80|E60)\b/g,'')))english.push(shown);return text.apply(this,arguments);};page.draw(cv);};
 const M=require('./screens-menu'),pic=(d)=>M.step(page,'design',d,d==='hud'?'mode-common':'mode-sport');pic('hud');draw();
 page.choose(2+RL.stylesFor('hud').indexOf('arc'));assert.strictEqual(values.hudDesign,'rl-arc');{const cv=new Canvas(1600,520);page.draw(cv);assert(/F80/.test(cv.targets.find(t=>t.id==='deco-design').label),'its name on the button');}page.decoLeave();
-page.openLayout();assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB']);draw();page.back();
+page.openLayout();assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlMark'],'1.7.11: the M mark also while it is off');draw();page.back();
 pic('hud');page.choose(1);page.decoLeave();assert.strictEqual(values.hudDesign,'own');assert.strictEqual(values.hudAlertStyle,'circle');
 pic('cluster');draw();page.choose(2+RL.stylesFor('cluster').indexOf('ramp'));draw();assert.strictEqual(M.shown(page).clusterDesign,'rl-ramp','the cluster offers the Redline layouts too');assert.strictEqual(values.hudDesign,'own','HUD and cluster designs are separate');
 page.decoLeave();pic('cluster');page.choose(0);assert.strictEqual(M.shown(page).clusterDesign,'own');assert.strictEqual(M.shown(page).clusterAlertStyle,'bar');page.decoLeave();

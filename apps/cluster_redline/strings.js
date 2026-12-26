@@ -34,7 +34,7 @@ const KO={
  'Normal':'보통',
  'Navigation text':'길안내 문구','Calls / messages':'전화/메시지','Message text size':'메시지 텍스트 크기','Position / size in HUD arrangement':'HUD 배치에서 위치 / 크기','Call':'전화','VoiceTalk':'보이스톡','FaceTalk':'페이스톡','Unknown caller':'알 수 없음',
  'Reversed':'반대로',
- 'Others':'그 외','Door open':'문 열림 경고','Engine warming up':'엔진 예열 중','Oil':'오일','Drive assist':'주행 보조','Distance to go':'목적지 거리',
+ 'Others':'그 외','Door open':'문 열림 경고','Engine warming up':'엔진 예열 중','Oil':'오일','dim: off':'어두움: 꺼짐','Layout but the M mark: place and size only':'레이아웃(M 마크 빼고): 위치·크기만','Signals both':'깜빡이 전체','Signal left':'왼쪽 깜빡이','Signal right':'오른쪽 깜빡이','Drive assist':'주행 보조','Distance to go':'목적지 거리',
  'KakaoTalk':'카톡',
  'Text':'문자',
  '(emoji)':'(이모티콘)',
