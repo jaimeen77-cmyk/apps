@@ -1,4 +1,4 @@
-# HUD Redline 1.6.105 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.106 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -118,7 +118,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.18**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.105** at the top right means it is done.
+4. Open the app: **v1.6.106** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -675,7 +675,8 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | QR Off / QR On | On: the lead-car helper opens a read-only page and a QR shows. Join the **car's hotspot (Wi-Fi)** with the phone and scan it. The address ends in **port 18889** (without 18889 it is another app's page: "Invalid link"). |
 | HUD grid | The whole HUD picture ruled every 50 px with its x and y; a photo of the windscreen shows where it is cut off. Back or leaving the screen ends it. |
 | Warning recording, Save a miss | Taken off in 1.6.104; nothing more is recorded, also where it was on. **Delete logs** deletes a road-alerts.log and message.log left over. |
-| Navigation log, Phone message check | Taken off in 1.6.95: what they were for is known. They stop also where they were on; **Delete logs** deletes a nav-capture.log and phone-check.log left over. |
+| Navigation log | **nav-capture.log** (1.6.106, off by default): checks what the car's own navigation sends, up to six turns ahead and its speed cameras. **It holds the places of cameras and of the car near them**: delete it with **Delete logs** once downloaded, and do not post it. At most 10 MB. |
+| Phone message check | Taken off in 1.6.95: what it was for is known. It stops also where it was on; **Delete logs** deletes a phone-check.log left over. |
 | Delete logs | press again within 5 s to delete; the records no longer on the screen (road-alerts.log, message.log, phone-check.log, nav-capture.log, ar.log, power.log, economy.log) and the numbered parts (.1, .2 ...) go too |
 | Probe log (steering wheel warning check) | Since 1.6.13 (helper 0.14.15): while it is on, each change of the driving assistant's values (HMIControlAD, FASuS's assistant displays, the driver model and others) goes into **probe.txt** under *steering wheel / ACC warning changes*, in order. A value check to find how the wheel's yellow and red warning come; nothing shows on the HUD. |
 | Probe log (headlight / night check) | Since 1.6.17 (helper 0.14.17): while it is on, each change of the low beam (Light.LowBeam), the light switch, the light sensor's brightness (StatusBrightnessEnvironment) and the map's day / night (dayNightMode) goes into **probe.txt** under *headlight / night changes*, in order. A value check to find which one says it is dark, for an automatic night colour; nothing shows on the HUD. Drive with the headlights off, auto and on, through a tunnel, and from day into night. |
@@ -686,7 +687,8 @@ On the page:
 
 - **message.log**, **road-alerts.log**: records from before 1.6.104; downloadable while left over, deleted with **Delete logs**. When a message does not show on the HUD, turn on **문제 찾기 기록** in the phone app and look at its recent list. No names, numbers or texts.
 - **Electric power check** (1.6.93, only with the eDrive vehicle preset): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. They are gone when the car is switched off, so take a photo before.
-- **phone-check.log**, **nav-capture.log**: records from before 1.6.95; downloadable while left over, deleted with **Delete logs**.
+- **nav-capture.log**: written while Navigation log is on. It holds places.
+- **phone-check.log**: a record from before 1.6.95; downloadable while left over, deleted with **Delete logs**.
 - **economy.log**: one line a second while the Fuel economy check is on (time, speed, the values received). At most 2 MB; Delete logs deletes it too.
 - **power.log**, **ar.log**: 1.5.110's power-off log and the AR navigation log; downloadable while left over, deleted with **Delete logs**.
 - **services.txt**: the car's list of vehicle services (helper 0.9.0+, read only), to find why a feature does not work on another car.

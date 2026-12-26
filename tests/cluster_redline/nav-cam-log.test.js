@@ -15,13 +15,22 @@ const reply=(ev)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInView
  assert.deepStrictEqual(l.take().map(x=>x.v.by),['car navigation','none','CAR_PLAY']);
  const say=ev=>l.reply(TYPES,reply(ev),decode(reply(ev)),null);
  say([]);say([cam(320)]);say([cam(318)]);say([cam(240)]);say([]);
- const q=l.take(),c=q.filter(x=>x.k==='event camera');
+ const all=l.take(),q=all.filter(x=>x.k!=='camera full'),c=q.filter(x=>x.k==='event camera');
  assert.deepStrictEqual(c.map(x=>x.v&&x.v[0].m),[null,320,240,null],JSON.stringify(q));
  assert(!/Teheran|secret/.test(JSON.stringify(q))&&/FIXED/.test(JSON.stringify(q))&&/"speedLimit":60/.test(JSON.stringify(q)),JSON.stringify(q));
  assert.deepStrictEqual(q.filter(x=>x.k==='event list').map(x=>x.v.kinds),[{},{speedCamera:1},{}]);
  l.reply(TYPES,null,null,'timeout');assert.strictEqual(l.take()[0].v.error,'timeout');
  l.listCam(null);l.listCam({m:290,limit:60});l.listCam({m:285,limit:60});l.listCam({m:200,limit:60});l.listCam(null);l.listCam(null);
  assert.deepStrictEqual(l.take().map(x=>x.v&&x.v.m),[290,200,null]);
+ // 1.6.106: the cameras whole, once each and again when something but the distance changes; the car's place within 1 km
+ {const w=all.filter(x=>x.k==='camera full');assert.strictEqual(w.length,1,JSON.stringify(w));assert.strictEqual(w[0].v.all.description,'Teheran-ro');assert.strictEqual(w[0].v.all.speedCameraInfo.type,'FIXED');
+  const f=new NavCamLog(()=>t,()=>{},()=>wall),here={lat:37.5,lon:127,heading:90},tell=(ev,h)=>{f.reply(TYPES,reply(ev),decode(reply(ev)),null,h);return f.take();},P2={coordinate:{latitude:37.51,longitude:127.02},guidingStep:'GS30',distanceToDestination:5000};
+  assert.strictEqual(tell([cam(300,P2)],here).length,0,'off: nothing');f.set(true);
+  let x=tell([cam(1400,P2),cam(3000,Object.assign({},P2,{distanceToDestination:2000}))],here);assert.strictEqual(x.filter(y=>y.k==='camera full').length,2);assert(!x.some(y=>y.k==='here'));
+  assert.deepStrictEqual(x.find(y=>y.k==='camera full').v.all.coordinate,P2.coordinate);assert.strictEqual(x.find(y=>y.k==='camera full').v.d,5000);assert(!/37\.51/.test(JSON.stringify(x.filter(y=>y.k==='event camera'))));
+  x=tell([cam(900,P2)],here);assert.deepStrictEqual(x.filter(y=>y.k==='here').map(y=>y.v),[{m:900,lat:37.5,lon:127,heading:90}]);assert(!x.some(y=>y.k==='camera full'));
+  x=tell([cam(300,Object.assign({},P2,{guidingStep:'GS31'}))],null);assert.strictEqual(x.filter(y=>y.k==='camera full').length,1);assert(!x.some(y=>y.k==='here'),'no fix: none');
+  for(let m=290;m>0;m-=10)tell([cam(m,Object.assign({},P2,{guidingStep:'GS31'}))],here).forEach(y=>assert(y.k!=='camera full'));}
  // the car's own views, every 2 s, read only
  const calls=[],v=new NavCamLog(()=>t,(p,m,a)=>{calls.push(m+' '+a.viewId);return Promise.resolve(m==='getViewConfig'?{GenericListError:'NO_ERROR',viewConfig:{targetUI:'HUD'}}:{GenericListError:'NO_ERROR',viewContent:{type:{contentType:'WARNING'},associatedEvent:cam(150)}});},()=>wall);
  v.set(true);const sub={available:true,proxy:{getValue:()=>Promise.resolve(['HUD.RB.Main'])}};
@@ -59,6 +68,8 @@ const reply=(ev)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInView
  n.turns(0,el);assert.strictEqual(asked,0,'off: not asked');n.set(true);let at=0;const next=async e=>{evs=e;at+=2000;n.turns(at,el);await wait();return n.take();};
  const q1=await next([bend(3000),bend(3200)]);assert.strictEqual(q1.length,1);assert.strictEqual(q1[0].k,'event turn');assert.strictEqual(q1[0].v[0].turn.roads.angle,-90);assert(!/Teheran|37\.|127/.test(JSON.stringify(q1)),JSON.stringify(q1));
  n.turns(at+1000,el);assert.strictEqual(asked,1,'every 2 s');
+ // 1.6.106: the turn after the next one and those behind it, up to six, each with its distance to the destination
+ {const two=await next([300,420,900,1500,2500,4000,6000].map(m=>bend(m,{distanceToDestination:9000-m})));assert.strictEqual(two[0].v.length,6);assert.deepStrictEqual(two[0].v.slice(0,2).map(x=>[x.m,x.d,x.turn.direction]),[[300,8700,'LEFT'],[420,8580,'LEFT']]);assert(JSON.stringify(two[0].v).length<3600);await next([bend(3000),bend(3200)]);}
  assert.strictEqual((await next([bend(2900),bend(3100)])).length,0);assert.strictEqual((await next([bend(400)])).length,1);assert.strictEqual((await next([bend(340)])).length,1);assert.strictEqual((await next([])).length,1);
  assert(/refused/.test((await next(0))[0].v)&&/error: no/.test((await next(new Error('no')))[0].v));n.turns(at+4000,null);assert.strictEqual(n.take()[0].v,'not available');
  // BMW's own turn and what the car draws itself, each change once
@@ -71,7 +82,7 @@ const reply=(ev)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInView
  {const fs=require('fs'),path=require('path'),vm=require('vm'),EventEmitter=require('events'),{settings}=require('../../apps/cluster_redline/policy'),source=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
   const G='de.bmw.infotainment.navigation.guiding.',HUD=G+'GuidanceRenderedContent',EV=G+'GuidanceEventList',DART=G+'Guidance';
   const run=async(capture,offered)=>{
-   let time=0,timer=null;const sent=[],ons=[],opened=[],feeds={},config=settings({allHudOutput:'stock',allClusterOutput:'stock'});assert.strictEqual(settings({phoneCapture:'on'}).phoneCapture,'off','1.6.95: its row gone, off');config.phoneCapture=capture;
+   let time=0,timer=null;const sent=[],ons=[],opened=[],feeds={},config=settings({allHudOutput:'stock',allClusterOutput:'stock'});assert.strictEqual(settings({phoneCapture:'on'}).phoneCapture,'off','left on from before 1.6.95: off');assert.strictEqual(settings({}).phoneCapture,'off');assert.strictEqual(settings(settings({navLog:'on'})).phoneCapture,'on','1.6.106: its own switch');config.phoneCapture=capture;
    class Helper{constructor(){this.state='off';this.last=null;}sync(on){this.state=on?'connected':'off';}send(c){sent.push(c);return true;}status(){return {state:this.state};}read(){return null;}frontGap(){return null;}}
    class Client extends EventEmitter{constructor(){super();this.ready=false;this.backend='id7';this.targets='map:1088x480,panel:1920x720,hud:800x480';this.n=0;}connect(){this.ready=true;this.emit('ready');}image(){return ++this.n;}pixels(){}set(){}drop(){}close(){}}
    const painter={W:1088,H:480,draw:()=>({d:Buffer.alloc(4)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};

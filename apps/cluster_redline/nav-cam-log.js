@@ -12,21 +12,27 @@
 //   event turn    the route event list's next turns, asked for here (whatever the HUD shows)
 //   bmw turn      Guidance.conclusiveDart
 //   hud drawn ..  what the car draws itself as it changes (viewContentChanged; on a G30 getViewContent said NONE all the time)
-// Read only: no view is registered. No position, road name, destination or description is kept, and no coordinate: the
-// angle and the two roads' rough lengths only.
+// (1.6.106, the user: the turn after the next one, and where the car's own cameras are, which way, their limit and what they
+// check, so the turn after the next can go on the HUD) the turns: up to six, each with its distance to the destination (d: the
+// gap between two turns); the cameras: 'camera full', every member the car sends, texts and coordinates too, once for each camera
+// and again when it changes (its guiding step), and 'here', the car's own place and heading as a camera of the car comes within
+// 1 km (a camera sent without coordinates can still be placed).
+// Read only: no view is registered. No road name, destination or description of a turn is kept, and no coordinate of one: the
+// angle and the two roads' rough lengths only. Places are written for cameras alone ('camera full', 'here').
 const {shownDistance}=require('./vehicle-alerts');
 const {queryParams}=require('./route-events-config');
-const POLL_MS=2000,CONFIG_MS=30000,QUEUE=80,RAW=1500,MAX_VIEWS=8;
+const POLL_MS=2000,CONFIG_MS=30000,QUEUE=80,RAW=1500,MAX_VIEWS=8,TURNS=6,FULL=3600,HERE_M=1000,SEEN=400;
 const CAM=/camera|speed|school|zone|hazard|danger|warn/i;
 const PRIVATE=/description|destination|name|road|street|text|address|position|coordinat|lat|lon|poi/i;
 const UNITS={KM:1000,METER:1,1:1000,4:1};
 const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-/** A value as sent, without the members named for a place. */
-function plain(v,depth){
- if(Array.isArray(v))return depth>5?[]:v.slice(0,8).map(x=>plain(x,depth+1));
+/** A value as sent, without the members named for a place (whole: with them, for a camera). */
+function plain(v,depth,whole){
+ const deep=whole?9:5;
+ if(Array.isArray(v))return depth>deep?[]:v.slice(0,8).map(x=>plain(x,depth+1,whole));
  if(!object(v))return typeof v==='string'?v.slice(0,60):typeof v==='bigint'?String(v):v;
- const out={};if(depth>5)return out;
- Object.keys(v).slice(0,24).forEach(k=>{if(!PRIVATE.test(k))out[k]=plain(v[k],depth+1);});return out;
+ const out={};if(depth>deep)return out;
+ Object.keys(v).slice(0,whole?40:24).forEach(k=>{if(whole||!PRIVATE.test(k))out[k]=plain(v[k],depth+1,whole);});return out;
 }
 const SHAPE=['direction','branchType','detailedGeometry','exitNumber','exitAngle','driveDirection','changeSide','passiveManeuverType','mainRoadDirection','dangerousCurveDirection','guidingStep','combinedManeuverType'];
 const RAD=Math.PI/180,wrap=d=>((d+540)%360+360)%360-180;
@@ -58,6 +64,7 @@ function eventOf(e){
  if(!object(e))return null;const keys=Object.keys(e).filter(k=>e[k]!==undefined&&e[k]!==null);if(keys.length!==1)return null;
  const b=object(e[keys[0]])?e[keys[0]]:{},d=object(b.formattedDistance)?b.formattedDistance:null,n=d?Number(d.rawDistance):NaN,t=d?parseFloat(String(d.distance||'')):NaN,k=d&&UNITS[d.unit]&&(isFinite(t)&&UNITS[d.unit]>1&&n>t*UNITS[d.unit]/2?1:UNITS[d.unit]);   /* (1.6.68) '7.4' KM comes with 7429, metres */
  const out={kind:keys[0].slice(0,40),m:isFinite(n)&&k?Math.round(n*k):null};
+ if(typeof b.distanceToDestination==='number'&&isFinite(b.distanceToDestination))out.d=Math.round(b.distanceToDestination);   // (1.6.106)
  if(CAM.test(out.kind))out.raw=plain(b,0);else{const t=turnOf(b);if(t)out.turn=t;}
  return out;
 }
@@ -65,23 +72,34 @@ function eventOf(e){
 const keyOf=x=>x.kind+'|'+(x.m===null?'-':!x.raw&&x.m>500?'~'+Math.round(x.m/500):shownDistance(x.m))+'|'+(x.turn?JSON.stringify(x.turn):'')+'|'+(x.raw?JSON.stringify(Object.assign({},x.raw,{formattedDistance:0,distanceToDestination:0,uid:0})):'');
 class NavCamLog{
  constructor(clock,call,wall){this.clock=clock;this.call=call;this.wall=wall||Date.now;this.on=false;this.epoch=0;this.reset();}
- reset(){this.last={};this.queue=[];this.configs={};this.pending=false;this.lastPoll=-Infinity;this.asking=false;this.lastAsk=-Infinity;this.cam=null;this.epoch++;}
+ reset(){this.last={};this.queue=[];this.configs={};this.pending=false;this.lastPoll=-Infinity;this.asking=false;this.lastAsk=-Infinity;this.cam=null;this.seen=new Set();this.epoch++;}
  set(on){if(on===this.on)return;this.on=on;this.reset();}
  /** A line when the value differs from the last one under this name. */
- note(k,v,key){
-  if(!this.on)return;const id=key===undefined?JSON.stringify(v):key;if(this.last[k]===id)return;this.last[k]=id;
-  let s=v;try{if(JSON.stringify(v).length>RAW)s=JSON.stringify(v).slice(0,RAW);}catch(e){s='unreadable';}
+ note(k,v,key,max){
+  if(!this.on)return;const id=key===undefined?JSON.stringify(v):key;if(this.last[k]===id)return;this.last[k]=id;const cut=max||RAW;
+  let s=v;try{if(JSON.stringify(v).length>cut)s=JSON.stringify(v).slice(0,cut);}catch(e){s='unreadable';}
   this.queue.push({t:this.wall(),k,v:s});if(this.queue.length>QUEUE)this.queue.shift();
  }
  guide(m,state){this.note('guide',{by:m&&m.active?(m.provider==='NONE'?'car navigation':String(m.provider||'unknown')):'none',state:state===undefined?null:state});}
  /** The route event list's answer (vehicle-alerts.js onReply). */
- reply(types,reply,d,error){
+ reply(types,reply,d,error,here){
   if(!this.on)return;
   this.note('event list',{ok:!!(d&&d.ok),error:error||d&&d.error||null,types:types.slice(),kinds:d&&d.kinds||{}});
   const v=reply&&Array.isArray(reply.viewContent)&&reply.viewContent[0],ev=v&&Array.isArray(v.eventsInView)?v.eventsInView:[];
-  this.events('event camera',ev.map(eventOf).filter(x=>x&&x.raw));
+  const cams=ev.map(e=>[eventOf(e),e]).filter(x=>x[0]&&x[0].raw);
+  this.events('event camera',cams.map(x=>x[0]));cams.forEach(x=>this.full(x[0],x[1][x[0].kind]));
+  const near=cams.map(x=>x[0].m).filter(m=>m!==null&&m<=HERE_M).sort((a,b)=>a-b)[0];
+  if(near===undefined)this.last.here=undefined;else if(here)this.note('here',Object.assign({m:near},here),shownDistance(near));
  }
- events(name,list){this.note(name,list.length?list.slice(0,6):null,list.length?list.map(keyOf).join('/'):'none');}
+ /** (1.6.106) A camera's event with all the car sends, once and again when anything but its distance changes. */
+ full(x,b){
+  const raw=plain(b,0,true),still=Object.assign({},raw);['uid','formattedDistance'].forEach(k=>delete still[k]);
+  // (its distance to the destination tells two alike apart, unless it is the car's own and runs down: to 1 km only)
+  if(x.d!==undefined)still.distanceToDestination=Math.round(x.d/1000);
+  const id=x.kind+JSON.stringify(still);if(this.seen.has(id))return;if(this.seen.size>=SEEN)this.seen.clear();this.seen.add(id);
+  this.note('camera full',{kind:x.kind,m:x.m,d:x.d,all:raw},id+this.seen.size,FULL);
+ }
+ events(name,list,max){this.note(name,list.length?list.slice(0,6):null,list.length?list.map(keyOf).join('/'):'none',max);}
  /** (1.6.62) The car's own next turn (Guidance.conclusiveDart). */
  dart(v){if(!this.on)return;const e=eventOf(object(v)?v.maneuver:null);this.events('bmw turn',e?[e]:[]);}
  /** (1.6.62) What the car draws in a view of its own, as it changes (viewContentChanged). */
@@ -100,7 +118,7 @@ class NavCamLog{
    if(!mine())return;const err=r&&r.GuidanceEventListError;
    if(!r||err!==0&&err!=='NO_ERROR'){this.note('event turn','refused: '+String(err).slice(0,40));return;}
    const v=Array.isArray(r.viewContent)&&r.viewContent[0],ev=v&&Array.isArray(v.eventsInView)?v.eventsInView:[];
-   this.events('event turn',ev.map(eventOf).filter(Boolean).slice(0,3));
+   this.events('event turn',ev.map(eventOf).filter(Boolean).slice(0,TURNS),FULL);
   }).catch(e=>{if(mine())this.note('event turn','error: '+String(e&&e.message||e).slice(0,100));}).then(()=>{if(mine())this.asking=false;});
  }
  /** The public list's camera ahead now ({m, limit, ...} or null). */

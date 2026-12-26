@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.106 (the navigation log again: the turn after the next one, the car's own cameras)
+
+- The user: switch the log of the car's own navigation on again, for the turn after the next one and for its cameras' place, direction, limit and what they check; the turn after the next one is to go on the HUD with the car's own navigation. A value check first: nothing on the HUD changes.
+- QR log collection -> **Navigation log** (`navLog`, off by default, a switch of its own, so a navigation log left on from before 1.6.95 does not start). It writes nav-capture.log as in 1.6.61-1.6.94 (10 MB at most), and new in it:
+  - `event turn`: up to six turns ahead (three before), each with its distance to the destination (`d`), so the gap between two turns is exact;
+  - `camera full`: each camera of the car with every member it sends, texts and coordinates too, once and again when anything but its distance changes;
+  - `here`: the car's own place and heading, from 1 km before a camera of the car on (a camera sent without coordinates can still be placed).
+- So this log holds places. The screen says so while it is on. **Delete logs** deletes it with its numbered parts.
+- The helper is unchanged (0.15.18); its page on the phone still calls nav-capture.log an earlier record.
+- Not tried in a car yet. Tests: `nav-cam-log`, `nav-capture`.
+
 ## HUD Redline 1.6.105 (nixie digits on the HUD; the M mark on the phone; a smaller AR navigation box), lead helper 0.15.18, phone app 1.15
 
 - The user picked nixie tube digits from a list, asked whether they read well on the HUD, and wanted a button like the M mark's. The HUD's layout picker has **Nixie digits · Off / On** beside the M mark: the large white figures (gear, rpm, clock) are drawn as a glowing wire. Off at first, stays on with another layout, and each BC page, drive mode and favorite has its own.
