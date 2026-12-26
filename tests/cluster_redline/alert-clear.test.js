@@ -24,7 +24,7 @@ assert(lit(on, tl) - lit(off, tl) > 50, 'the turn signal drawn under the badge: 
 // the worker: set from the alert shown (not its preview), when on; the overlays use it, the turn and blind spot overlays do not
 const w = fs.readFileSync(path.join(js, 'worker.js'), 'utf8');
 assert(/controller\.alertAvoid = config\.hudCarAlertClear !== 'off' && alertNow && alertNow\.shown && !alertNow\.preview \? D\.navRect\(config, 'CarAlert'\) : null;/.test(w));
-assert(/\|\| alertOver\(r\)\);/.test(w) && /!alertOver\(D\.doorRect\(config\)\)/.test(w));
+assert(/\|\| alertOver\(r, noAlert\)\);/.test(w) && /!alertOver\(D\.doorRect\(config\)\)/.test(w));
 assert(!/alertOver\(D\.turnRect|alertOver\(D\.blindRect/.test(w), 'not the turn signals or the blind spot');
 // the setting: in Position / size with the vehicle alert selected (where it is shown or hidden), not a NAV tab row
 const { Canvas } = require(js + '/kit/canvas'), { SettingsPage } = require(js + '/settings-ui'), spec = JSON.parse(fs.readFileSync(path.join(js, 'kit/app-spec.json'), 'utf8')), v = {}; spec.settings.forEach(s => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach(k => { if (v[k] === undefined) v[k] = D.defaults[k]; });
@@ -39,12 +39,12 @@ const btn = p.layoutActions.find(t => t.id === 'alert-clear'); assert(btn, 'the 
   const two = HUD.draw(Object.assign(st(false), { overAvoid: [{ key: 'Door', r }, { key: 'Danger', r: rpmBox }] })); assert.strictEqual(lit(two, r), 0); assert.strictEqual(lit(two, rpmBox), 0, 'both places');
   const RS = require(js + '/render-state'), at = (over) => RS.key(Object.assign(st(false), { overAvoid: over }), 'hud'); assert.notStrictEqual(at(null), at([{ key: 'Door', r }]), 'drawn again when one comes');
   // as the worker writes it: a danger alert is not hidden by itself, a door comes first
-  const src = /const accOver = (\(r, self\) => .*);/.exec(w)[1], over = (keys, x, self) => new Function('controller', 'D', 'config', 'alertOver', 'return ' + src)({ overAvoid: keys.map((key) => ({ key, r })) }, D, cfg, () => false)(x, self);
+  const src = /const accOver = (\(r, self, noAlert\) => .*);/.exec(w)[1], over = (keys, x, self) => new Function('controller', 'D', 'config', 'alertOver', 'return ' + src)({ overAvoid: keys.map((key) => ({ key, r })) }, D, cfg, () => false)(x, self);
   assert(over(['Danger'], r)); assert(!over(['Danger'], r, 'Danger')); assert(over(['Door', 'Danger'], r, 'Danger')); assert(!over(['Door'], { x: r.x + r.w + 9, y: r.y, w: 5, h: 5 })); assert(!over([], r));
-  assert(/config\.hudDoorClear === 'on' && !doorPv && doorNow && doorNow\.length/.test(w) && /dangerUp = dangerShown && config\.hudDangerClear === 'on' && !D\.previewShows/.test(w)); }
+  assert(/config\.hudDoorClear === 'on' && !doorPv && doorNow && doorNow\.length/.test(w) && /dangerUp = dangerShown && !dangerPv && config\.hudDangerHides === 'on'/.test(w)); }
 // its buttons on the alerts' screens, and the vehicle alerts' own screen
 { const q = new SettingsPage({ schema: spec.settings, get: k => v[k], set: (k, x) => { v[k] = x; }, setMany: o => Object.assign(v, o), onChange() {} }, () => {}, spec.version), tap = (id) => { const t = q.draw(new Canvas(1600, 520), '', {}).targets.find((x) => x.id === id); assert(t, id); t.run(); };
-  q.selectTab(0); q.activate(q.keys().indexOf('hudAlerts')); [['hudCarAlerts', 'hudCarAlertClear'], ['hudDoorAlert', 'hudDoorClear'], ['hudDanger', 'hudDangerClear']].forEach(([row, key]) => { q.activate(q.keys().indexOf(row)); const was = q.config()[key]; tap('under-' + key); assert.notStrictEqual(q.config()[key], was, key); tap('under-' + key); assert.strictEqual(q.config()[key], was); q.back(); });
+  q.selectTab(0); q.activate(q.keys().indexOf('hudAlerts')); [['hudCarAlerts', 'hudCarAlertClear'], ['hudDoorAlert', 'hudDoorClear'], ['hudDanger', 'hudDangerHides']].forEach(([row, key]) => { q.activate(q.keys().indexOf(row)); const was = q.config()[key]; tap('under-' + key); assert.notStrictEqual(q.config()[key], was, key); tap('under-' + key); assert.strictEqual(q.config()[key], was); q.back(); });
   q.activate(q.keys().indexOf('hudCarAlerts')); tap('caralert-school'); assert.strictEqual(q.config().hudCarAlerts, 'speed+camera'); tap('caralert-speed'); tap('caralert-camera'); assert.strictEqual(q.config().hudCarAlerts, 'off'); ['speed', 'school', 'camera'].forEach((k) => tap('caralert-' + k)); assert.strictEqual(q.config().hudCarAlerts, 'all'); q.back(); q.back();
   q.activate(q.keys().indexOf('hudLamps')); q.activate(q.keys().indexOf('hudPdc')); tap('under-hudPdcClear'); assert.strictEqual(q.config().hudPdcClear, 'off'); tap('under-hudPdcClear'); }
 // when each shows: one line for every feature and alert, Korean too, by what is set

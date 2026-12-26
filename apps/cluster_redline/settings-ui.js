@@ -30,7 +30,7 @@ const GROUPS=[['appEnabled','driverProfiles','hudLamps','hudAlerts','evening','v
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
 // (1.6.8, the user) Alerts: Danger alerts (tyre pressure, ice warning, rest, low battery: one place, in turn), engine
 // warm-up and the door-open warning, out of HUD lamps
-const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert','hudBadgeBox'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudRest','hudBattery','hudWarm'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
+const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert','hudBadgeBox'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
 const restHours=h=>{const ko=require('./strings').language()==='ko';return ko?h+'시간':h+' h';};
 const SUB_PARENT={hudDanger:'hudAlerts'};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
@@ -247,9 +247,9 @@ function vector(cv,x,y,s){
 const CHIP_NAMES={Dest:'Distance to go',Blind:'Blind spot both',BlindLeft:'Blind spot left',BlindRight:'Blind spot right',Door:'Door open',Headway:'Headway',ArPlace:'AR place name'},CHIP_SHORT={'Whole layout':'Whole','All readouts':'Readouts all'};
 // (1.6.89) with the M mark there can be 12 in the row: these two only that narrow
 // (1.7.11, the user, from a mock-up: "the guidance together under its name, and the danger alerts") the HUD arrangement's features by
-// kind, as the menus group them (the traffic light with the guidance; engine warm-up with the danger alerts: both the user's, 1.7.2).
+// kind, as the menus group them (the traffic light with the guidance; the user's, 1.7.2; the engine warm-up is one of the danger alerts).
 // Three rows of ten cells; a group beside another has its name in a cell of its own
-const FEAT_ROWS=[[['Navigation',['Direction','Text','Lanes','Dest','Light']],['Danger alerts',['Danger','Warm','CarAlert','Door']]],
+const FEAT_ROWS=[[['Navigation',['Direction','Text','Lanes','Dest','Light']],['Danger alerts',['Danger','CarAlert','Door']]],
  [['Drive assist',['Turn','TurnLeft','TurnRight','Blind','BlindLeft','BlindRight','Headway','LaneLines','Acc','Pdc']]],[['Others',['Launch','Weather','Music','Kakao','Sms','Tel']]]];
 const CHIP_TIGHT={'Gearbox mode':'Gear mode','G-force meter':'G meter'};
 class SettingsPage{
@@ -374,7 +374,7 @@ class SettingsPage{
   if(item.key==='hudWeather')return tr(cfg.hudWeather==='always'?'Always':cfg.hudWeather==='change'?'When it changes':'Off');
   if(item.key==='hudIce')return [cfg.hudIce==='on'?tr('Ice warning')+' '+cfg.hudIceTemp+'°C':'',cfg.hudIceCold==='on'?tr('Cold tyres')+' '+cfg.hudIceColdTemp+'°C':''].filter(Boolean).join(' · ')||tr('Off');
   if(ROAD_ITEMS[item.key])return cfg[item.key]==='off'?tr('Off'):tr('On')+' · '+tr('Sound')+' '+tr(cfg[ROAD_ITEMS[item.key].sound]==='on'?'On':'Off');
-  const dangers=[[cfg.hudCutin!=='off','Cut-in'],[cfg.hudVru!=='off','Pedestrian / cyclist'],[cfg.hudTpms==='on','Tyre pressure'],[cfg.hudIce==='on','Ice warning'],[cfg.hudIceCold==='on','Cold tyres'],[cfg.hudRest==='on','Rest alert'],[cfg.hudBattery==='on','Battery low'],[cfg.hudWarm==='on','Engine warm-up']].filter(x=>x[0]).map(x=>tr(x[1]));
+  const dangers=[[cfg.hudCutin!=='off','Cut-in'],[cfg.hudVru!=='off','Pedestrian / cyclist'],[cfg.hudTpms==='on','Tyre pressure'],[cfg.hudIce==='on','Ice warning'],[cfg.hudIceCold==='on','Cold tyres'],[cfg.hudWarm==='on','Engine warm-up'],[cfg.hudRest==='on','Rest alert'],[cfg.hudBattery==='on','Battery low']].filter(x=>x[0]).map(x=>tr(x[1]));
   if(item.key==='hudDanger')return dangers.join(' · ')||tr('Off');
   if(item.key==='setupHelper')return tr('Set up with four questions');
   if(item.key==='evening')return cfg.eveningMode&&cfg.eveningMode!=='off'?tr((EVENING_OPTS.find(o=>o[0]===cfg.eveningMode)||EVENING_OPTS[0])[1])+' · '+tr('HUD · cluster'):tr('Off');
@@ -670,10 +670,10 @@ class SettingsPage{
   // Cafe watermark in the free bottom-right corner of the HUD, cluster and navigation tabs (not on Basic: its rows fill the screen).
   if(this.sub){if(this.keys().length<=7&&this.sub!=='hudDanger')cv.text(tr(SUBMENU_ITEMS[this.sub].label),100,84+this.keys().length*46+60,24,'#91a1b6',{literal:true});
    // (1.6.8) Danger alerts: in turn every 2 s in one place, its Position / size
-   if(this.sub==='hudDanger'){cv.text(tr('More than one at once: they take turns every 2 s in the same place. They share one Position / size; the engine warm-up has its own.'),100,410,18,'#a8b6c8',{literal:true});
+   if(this.sub==='hudDanger'){cv.text(tr('One place for all. A cut-in or a pedestrian shows at once, alone; the others two at a time, from three on in turn every 2 s.'),100,410,18,'#a8b6c8',{literal:true});
     // (1.6.119, the user) a small note: where the two show
     cv.text(tr('Cut-in, Pedestrian / cyclist: with the lane lines off they show as an alert badge; with them on, on the lane picture.'),100,434,18,'#ffad45',{literal:true});
-    this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.underButton(cv,targets,cfg,'hudDangerClear');}
+    this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.underButton(cv,targets,cfg,'hudDangerHides');}
    this.backButton(cv,targets);}
   if(this.tab>0)require('./settings-bg').mark(cv,W,H);
   if(this.tab===3)cv.text(HUD_WARNING,84,492,19,'#91a1b6');
@@ -1220,7 +1220,7 @@ class SettingsPage{
   const now=!w?tr('waiting for the background app'):typeof w.oil!=='number'?tr('Oil temperature')+': '+tr('nothing received yet'):tr('Oil temperature')+' '+Math.round(w.oil)+'°C'+(cfg.hudWarm!=='on'?'':w.warming?' · '+tr('warming up'):' · '+tr('warm'));
   cv.text(now,100,405,20,'#ffad45',{literal:true});
   cv.text(tr('Until the oil is warm a badge shows on the HUD; with an rpm chosen the red zone and the shift lights start there meanwhile.'),100,430,17,'#a8b6c8',{literal:true});
-  this.button(cv,local,tr('Engine warm-up')+' · '+tr('Position / size'),84,448,700,64,()=>{this.warmReturn=true;this.openLayout('features','Warm');},false,'warm-place');
+  this.button(cv,local,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.warmReturn=true;this.openLayout('features','Danger');},false,'warm-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.6.65, the user) A phone's messages: off / on, a test message, the text's size, the QR that pairs the phone;

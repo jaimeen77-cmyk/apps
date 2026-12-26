@@ -29,7 +29,6 @@ const OVERLAYS = [
     ['Headway', 'headway-overlay', 'HeadwayOverlay', (c) => c.hudHeadway !== 'off', (o, c, on) => o.tick(null, c, c.hudHeadway === 'simple' ? 'simple' : 'detail', on)],
     ['Light', 'light-overlay', 'LightOverlay', (c) => c.hudTrafficLight !== 'off', (o, c, on) => o.tick(null, c, on)],
     ['Weather', 'weather-overlay', 'WeatherOverlay', (c) => c.hudWeather !== 'off', (o, c, on) => o.tick(null, c, on)],
-    ['Warm', 'warm-hud', 'WarmOverlay', (c) => c.hudWarm === 'on', (o, c, on) => o.tick(null, c, on)],
     ['Danger', 'danger-hud', 'DangerOverlay', (c) => require('car/danger-hud').anyOn(c), (o, c, on) => o.tick([], c, on, 0)],
     ['Music', 'music-overlay', 'MusicOverlay', (c) => c.hudMusic !== 'off', (o, c, on) => o.tick(null, c, on ? require('car/music-draw').sample() : null, 0)],
     ['Pdc', 'pdc-overlay', 'PdcOverlay', (c) => c.hudPdc === 'on', (o, c, on) => o.tick(null, c, on)],
@@ -40,14 +39,16 @@ const OVERLAYS = [
     ['Blind', 'blind-spot-overlay', 'BlindSpotOverlay', (c) => c.hudTurnBlindSpot === 'on', (o, c, on) => o.tick(c, null, null, on)],
     ['CarAlert', 'alert-overlay', 'AlertOverlay', (c) => c.hudCarAlerts !== 'off', (o, c, on) => o.tick(c, on ? Object.assign({ preview: true }, require('car/vehicle-alerts').SAMPLE) : null)],
 ];
-const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'warm-hud': () => require('car/warm-hud'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
+const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
-const FEATURES = [['Danger'], ['LaneLines'], ['Headway'], ['Light'], ['CarAlert'], ['Kakao'], ['Sms'], ['Tel'], ['Weather'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Music'], ['Warm'], ['Pdc'], ['Door'], ['Launch'], ['Acc']];
-const GROUPS = { Danger: ['Danger', 'Warm'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
+const FEATURES = [['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Danger'], ['CarAlert'], ['Door'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Headway'], ['LaneLines'], ['Acc'], ['Pdc'], ['Launch'], ['Weather'], ['Music'], ['Kakao'], ['Sms'], ['Tel'], ['Light']];
+// (1.28, the user) by kind, as the car's HUD arrangement: a heading over the first of each
+const HEADS = { Guide: '길안내와 알림', Turn: '주행 보조', Launch: '그 외' };
+const GROUPS = { Danger: ['Danger'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
-const BIG = ['Pdc', 'Kakao', 'Sms', 'Tel', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
+const BIG = ['Pdc', 'Kakao', 'Sms', 'Tel', 'Door', 'Launch', 'CarAlert', 'Danger', 'Acc', 'Dest'];
 const COLOURS = { Headway: 'hudHeadwayColor', Turn: 'hudTurnColor', TurnLeft: 'hudTurnColor', TurnRight: 'hudTurnColor', Blind: 'hudTurnBlindColor', BlindLeft: 'hudTurnBlindColor', BlindRight: 'hudTurnBlindColor', Direction: 'navColor', Text: 'navTextColor' };
 const COLOUR_NAMES = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
 const coloursOf = (k) => k === 'hudHeadwayColor' || k === 'hudTurnBlindColor' ? { blue: '#3d9bff', white: '#f4f7fb' } : k === 'hudTurnColor' ? D.TURN_COLORS : D.NAV_COLORS;
@@ -183,7 +184,7 @@ class Engine {
         });
     }
     // (1.22, the user) several features under one name in the list, each with its own switch, settings and place on the HUD: the
-    // engine warm-up with the danger alerts, the guidance's parts with the traffic light
+    // guidance's parts with the traffic light. (1.28) the danger alerts, with the engine warm-up, are one feature in one place
     /** The list of the page: features, and the groups in the place of their first one. */
     items() { const out = []; this.features().forEach((f) => { const k = Object.keys(GROUPS).find((g) => GROUPS[g].includes(f.key)); if (!k) out.push(f); else if (f.key === GROUPS[k][0]) out.push(Object.assign({}, f, { key: k, group: true, on: this.groupOn(k) })); }); return out; }
     members(k) { const l = this.features(); return GROUPS[k].map((x) => l.find((f) => f.key === x)).filter(Boolean); }
@@ -267,4 +268,5 @@ Engine.withCommon = (values, common, isSmall) => {
 Engine.check = (v) => PS.checkValues(v, KEYS, defaultOf, CHOICES); Engine.MOST = PS.MOST; Engine.version = PS.versionOf; Engine.fitted = PS.fitted; Engine.isPlace = PS.isPlace; Engine.app = spec.version;
 // (1.19) for share.js
 Engine.keys = KEYS; Engine.defaultOf = (k) => (k === 'hudRlLayouts' ? '{}' : defaultOf(k)); Engine.ACC = PS.ACC; Engine.known = (design) => design === 'own' || !!RL.NAMES[String(design).replace(/^rl-/, '')];
+Engine.HEADS = HEADS;
 module.exports = { Engine };

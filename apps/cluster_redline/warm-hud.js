@@ -7,8 +7,8 @@
 // Once warm it stays warm for the drive: a dip under the temperature does not bring it back; the engine off for
 // RESET_MS starts a new drive.
 // (1.7.2, the user) hudWarmShow '10s': the badge for SHOW_MS a drive, from when it first shows; the red zone stays until warm.
-const D = require('./display-config');
-const DW = 230, DH = 74, RESET_MS = 60000, SHOW_MS = 10000, BLUE = [61, 139, 255];
+// (1.7.11, the user) the badge is one of the danger alerts (danger-hud.js): in their place, size and look, in turn with them.
+const DW = 270, DH = 96, RESET_MS = 60000, SHOW_MS = 10000, BLUE = [61, 139, 255];
 const hex = (c) => '#' + c.map((n) => ('0' + n.toString(16)).slice(-2)).join('');
 class WarmUp {
     constructor() { this.warm = false; this.offSince = null; this.firstAt = null; }
@@ -40,40 +40,17 @@ function warmView(cfg, w) {
 // the Position / size preview
 const SAMPLE = { oil: 42, target: 80, rpm: 3500, preview: true };
 function key(v) { return v ? JSON.stringify([v.oil, v.target, v.rpm, require('./strings').language()]) + require('./badge-box').key() : ''; }
-/** The badge at w x h: a thermometer, "Warming up", the oil temperature, a bar to the warm temperature, the rpm. */
+/** The badge at w x h: a thermometer, "Warming up", the oil temperature with a bar to the warm temperature, the rpm. */
 function drawSized(v, w, h) {
-    const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr;
+    const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr, lit = { literal: true, font: 'bold' };
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
-    const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, bw = DW * s, bh = DH * s;
-    if (require('./badge-box').on()) { cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, [11, 18, 32, 230]);
-    cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 2 * s, BLUE.concat([255])); }
-    // the thermometer
-    cv.roundRect(x + 16 * s, y + 12 * s, 12 * s, 36 * s, 6 * s, BLUE.concat([255]));
-    cv.circle(x + 22 * s, y + 52 * s, 10 * s, BLUE.concat([255]));
-    cv.text(tr('Warming up'), x + 44 * s, y + 30 * s, 22 * s, '#8fc2ff', { literal: true, font: 'bold' });
-    cv.text(v.oil + '°', x + bw - 14 * s, y + 30 * s, 26 * s, '#ffffff', { literal: true, font: 'bold', align: 'right' });
-    const bx = x + 44 * s, bwid = bw - 58 * s, by = y + 42 * s, f = Math.max(0, Math.min(1, (v.oil - 20) / Math.max(1, v.target - 20)));
-    cv.roundRect(bx, by, bwid, 8 * s, 4 * s, [29, 42, 61, 255]);
-    if (f > 0) cv.roundRect(bx, by, Math.max(8 * s, bwid * f), 8 * s, 4 * s, BLUE.concat([255]));
-    cv.text(v.rpm > 0 ? '~' + v.rpm + ' rpm ' + tr('advised') : tr('warm at') + ' ' + v.target + '°', bx, y + 68 * s, 16 * s, '#a8b6c8', { literal: true });
+    const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, blue = BLUE.concat([255]);
+    if (require('./badge-box').on()) { cv.roundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, [11, 18, 32, 235]); cv.strokeRoundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, 2 * s, blue); }
+    cv.roundRect(x + 36 * s, y + 16 * s, 16 * s, 46 * s, 8 * s, blue); cv.circle(x + 44 * s, y + 66 * s, 14 * s, blue);
+    const X = x + 86 * s, oil = tr('Oil') + ' ' + v.oil + '°', bx = X + cv.textWidth(oil, 22 * s, lit) + 12 * s, bw = x + 256 * s - bx, f = Math.max(0, Math.min(1, (v.oil - 20) / Math.max(1, v.target - 20)));
+    cv.text(tr('Engine warming up'), X, y + 32 * s, 22 * s, '#8fc2ff', lit); cv.text(oil, X, y + 62 * s, 22 * s, '#ffffff', lit);
+    cv.roundRect(bx, y + 51 * s, bw, 8 * s, 4 * s, [29, 42, 61, 255]); if (f > 0) cv.roundRect(bx, y + 51 * s, Math.max(8 * s, bw * f), 8 * s, 4 * s, blue);
+    cv.text(v.rpm > 0 ? '~' + v.rpm + ' rpm ' + tr('advised') : tr('warm at') + ' ' + v.target + '°', X, y + 86 * s, 16 * s, '#a8b6c8', { literal: true });
     return cv;
 }
-class WarmOverlay {
-    constructor(client) { this.client = client; this.layer = null; }
-    // value: WarmUp.tick() or null; preview: the Position / size sample
-    tick(value, cfg, preview) {
-        const v = preview ? SAMPLE : value;
-        if (!v || v.done || (cfg.hudWarm !== 'on' && !preview) || cfg.hudWarmHidden) { this.hide(); return false; }
-        const g = D.warmRect(cfg), r = { x: g.x, y: g.y, w: g.iw || g.w, h: g.ih || g.h }; let l = this.layer;
-        if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
-        if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 12, x: g.x, y: g.y, w: g.w, h: g.h, iw: r.w, ih: r.h, visible: false }); if (!ref) return false; l = this.layer = { ref, x: g.x, y: g.y, dw: g.w, dh: g.h, w: r.w, h: r.h, key: null, visible: false }; }
-        const k = key(v) + '|' + r.w + 'x' + r.h;
-        if (l.key !== k) { const im = drawSized(v, r.w, r.h); this.client.pixels(l.ref, null, Buffer.from(im.d.buffer, im.d.byteOffset, im.d.byteLength)); l.key = k; }
-        if (l.x !== g.x || l.y !== g.y || l.dw !== g.w || l.dh !== g.h) { this.client.set(l.ref, { x: g.x, y: g.y, w: g.w, h: g.h }); l.x = g.x; l.y = g.y; l.dw = g.w; l.dh = g.h; }
-        if (!l.visible) { this.client.set(l.ref, { visible: true }); l.visible = true; }
-        return true;
-    }
-    hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
-    close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
-}
-module.exports = { WarmUp, WarmOverlay, warmView, drawSized, key, SAMPLE, DW, DH, RESET_MS, SHOW_MS };
+module.exports = { WarmUp, warmView, drawSized, key, SAMPLE, DW, DH, RESET_MS, SHOW_MS };

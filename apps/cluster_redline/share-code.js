@@ -8,7 +8,7 @@
 // Never in it: the screen's name (typed by the user), the phone link's switches, the log switch, the other layouts' places, the features' limits (tyre
 // pressure, temperatures: the driver's own) and what was switched off before.
 const zlib = require('zlib'), { LIMITS, ACC } = require('./phone-screens');
-const LINK = 'https://github.com/jaimeen77-cmyk/apps#hr1.', LEAVE = new RegExp('^(link\\w+|navLog|hudRlLayouts|arrangeWas|' + LIMITS.join('|') + ')$'), WAS = { hudTpmsShow: 'always', hudIceShow: 'always' }, LONGEST = 6000;
+const LINK = 'https://github.com/jaimeen77-cmyk/apps#hr1.', LEAVE = new RegExp('^(link\\w+|navLog|hudRlLayouts|arrangeWas|' + LIMITS.join('|') + ')$'), WAS = { hudTpmsShow: 'always', hudIceShow: 'always', hudDangerOffsetY: 0 }, LONGEST = 6000;
 const older = (app) => { const n = String(app || '').split('.').map(Number); return n.length === 3 && (n[0] - 1 || n[1] - 6 || n[2] - 119) < 0; };
 /** all: the settings a saved screen holds; defaultOf(k); check(values): only what this app knows, or null; known(design); app: its version. */
 module.exports = function shareCode({ all: every, defaultOf, check, known, app }) {

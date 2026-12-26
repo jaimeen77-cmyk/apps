@@ -22,7 +22,7 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
             Object.keys(v).forEach((k) => { if (!PS.isPlace(k) && !/Hidden$/.test(k) && !PS.TEXTS.includes(k)) assert.deepStrictEqual(c[k], v[k], m + ': the car has ' + k); }); if (JSON.stringify(v) !== was) { e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, m + ': one step back'); } n++; };
         if (r.type === 'switch') [false, true].forEach((y) => { row(e, x.key, r.name).set(!y); press(y); row(e, x.key, r.name).set(true); }); else r.list.forEach((o) => press(o.id));
     }));
-    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Danger', 'LaneLines', 'Headway', 'CarAlert', 'Kakao', 'Sms', 'Tel', 'Weather', 'Turn', 'Blind', 'Guide', 'Music', 'Pdc', 'Door', 'Launch', 'Acc']);
+    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Guide', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Music', 'Kakao', 'Sms', 'Tel']);
 }
 // the danger alerts: switched one by one; the switch off and on again, also after a save and in the car: only those chosen
 {
@@ -44,7 +44,7 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back'); row(e, 'Danger', W).set(false); e.toggleGroup('Danger', false); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudCutin', 'hudVru'], 'switched off before: stays off');
     row(e, 'Danger', W).set(true); row(e, 'Danger', '끼어들기').set(false); row(e, 'Danger', '보행자·자전거').set(false); assert(e.groupOn('Danger')); assert.strictEqual(O.summary(e, f(e, 'Danger')), '1개 켜짐'); e.toggleGroup('Danger', false); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudWarm'], 'it alone');
     row(e, 'Danger', W).set(false); assert(!e.groupOn('Danger')); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudWarm'], 'the last one off comes back');
-    assert.strictEqual(new Engine(null, false).groupOn('Danger'), true); assert(!O.rows(e, f(e, 'Warm')).length);
+    assert.strictEqual(new Engine(null, false).groupOn('Danger'), true); assert(!f(e, 'Warm'), 'no feature of its own (1.28)');
 }
 // (1.22) the guidance: its four parts and the traffic light under one switch
 {
