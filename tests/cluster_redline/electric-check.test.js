@@ -24,7 +24,7 @@ assert(!page('petrol').draw().targets.concat(page('hybrid').draw().targets).some
   const share = { state: 'connected', listening: true, urls: [{ iface: 'wlan_bridge', url: 'http://192.168.1.1:18889/' }], sizes: {} }, x = { state: 'subscribed', received: 231, drive: 5, driveMax: 12, recup: 0, recupMax: 7, raw: '', lampReads: 90, lampGood: 88, blind: true, refused: false };
   const cv = draw({ navShare: share, electricCheck: x }), all = cv.said.join('\n'); assert(/12\)/.test(all) && /7\)/.test(all) && /231/.test(all) && /88 \/ 90/.test(all), all);
   const lines = p.electricLines(x); lines.concat(p.electricLines(Object.assign({}, x, { drive: 100, driveMax: 254, recup: 100, recupMax: 254, received: 99999 }))).forEach((l) => assert(780 + cv.textWidth(l[0], 15, { literal: true }) <= 1195, 'left of the QR code: ' + l[0]));
-  const t = cv.targets.filter((q) => /^(probelog|roadlog|qrlog|electric)-/.test(q.id)); assert(t.length >= 10);
+  const t = cv.targets.filter((q) => /^(probelog|qrlog|electric)-/.test(q.id)); assert(t.length >= 9);
   t.forEach((a, i) => { assert(a.y + a.h <= 520); t.slice(i + 1).forEach((b) => assert(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, a.id + ' over ' + b.id)); });
   [null, { state: 'not_installed', received: 0 }, { state: 'error', error: 'x', received: 0 }, { state: 'subscribed', received: 0, blind: false }, { state: 'subscribed', received: 2, drive: null, recup: null, raw: '{"a":1}', blind: true, refused: true }].forEach((s) => assert.strictEqual(p.electricLines(s)[0][0].length > 0, true));
   if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, cv.png()); }

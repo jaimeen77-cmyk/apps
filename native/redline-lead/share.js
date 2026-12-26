@@ -196,11 +196,12 @@ class Share {
         }
         if (u !== '') { r.writeHead(404); return r.end(); }
         const s = this.parts(), kb = (n) => Math.max(1, Math.round(n / 1024)) + ' KB';
-        const row = (n, label) => '<p>' + label + '<br>' + (!s[n].length ? '<span class="no">아직 없음</span>' : s[n].map((p) => '<a href="/' + p.file + '">' + p.file + ' 받기</a> · ' + kb(p.size)).join('<br>') + (s[n].length > 1 ? '<br><span class="no">번호가 클수록 오래된 기록입니다. 모두 받아 주세요.</span>' : '')) + '</p>';
+        // (0.15.17, the user) only the logs there are: most are no longer recorded
+        const row = (n, label) => !s[n].length ? '' : '<p>' + label + '<br>' + (s[n].map((p) => '<a href="/' + p.file + '">' + p.file + ' 받기</a> · ' + kb(p.size)).join('<br>') + (s[n].length > 1 ? '<br><span class="no">번호가 클수록 오래된 기록입니다. 모두 받아 주세요.</span>' : '')) + '</p>';
         r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title>' +
             '<style>' + GIFS.STYLE + 'p a{font-size:20px}.all{display:inline-block;margin-top:8px;padding:10px 16px;border:1px solid #5ab0ff;border-radius:8px}</style>' + GIFS.tabs('logs') +
-            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록') + row('nav-capture.log', '길안내·단속 카메라 값 기록 (기본설정 → QR 로그 수집 → 길안내 로그를 켜고 주행)') + row('phone-check.log', '문자·앱 알림·전화 확인 기록 (내용은 없음)') + row('message.log', '전화기 연동이 온 과정 기록 (이름과 내용은 없음, 문자·카톡·전화 확인을 켜 둔 동안. 끄면 지워짐)') + row('ar.log', 'AR 길안내 값 기록 (NAV 탭 → 길안내 표시 → AR 회전 값 확인을 켜고 주행)') + row('power.log', '시동 끔 값 기록 (기본설정 → QR 로그 수집 → 시동 끔 값 확인)') + row('economy.log', '연비 값 기록 (기본설정 → QR 로그 수집 → 연비 값 확인)') +
+            '<h2>Cluster Redline · QR 로그 수집</h2>' + row('road-alerts.log', '끼어들기·보행자 경고 기록 (예전 기록)') + row('nav-capture.log', '길안내·단속 카메라 값 기록 (예전 기록, 도로 이름이나 좌표가 있을 수 있음)') + row('phone-check.log', '문자·앱 알림·전화 확인 기록 (예전 기록, 내용은 없음)') + row('message.log', '전화기 연동이 온 과정 기록 (예전 기록, 이름과 내용은 없음)') + row('ar.log', 'AR 길안내 값 기록 (예전 기록, 위치가 있을 수 있음)') + row('power.log', '시동 끔 값 기록 (예전 기록)') + row('economy.log', '연비 값 기록 (예전 기록)') +
             '<p>차량 서비스 목록 (읽기 전용)<br><a href="/services.txt">services.txt 받기</a></p>' +
             '<p>날씨·주차 센서 확인 (도우미 0.11.1)<br>' + (this.probeText && this.probeText() ? '<a href="/probe.txt">probe.txt 받기</a>' : '<span class="no">아직 없음</span>') + '</p>' +
             '<p><a class="all" href="/redline-logs.tar.gz">모두 받기 (redline-logs.tar.gz)</a></p>');

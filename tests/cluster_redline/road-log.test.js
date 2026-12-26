@@ -39,6 +39,10 @@ const msg=t=>({cam:{at:t,objects:[{id:7,type:3,x:20,y:3.1,mv:2}]},lane:{data:{li
   const a=zlib.gunzipSync(get('redline-logs.tar.gz').body).toString('latin1');['nav-capture.log.1','nav-capture.log.2','nav-capture.log.10','nav-probe.log.1'].forEach(u=>assert(a.includes(u+'\0'),u));}
  {const d3=fs.mkdtempSync(path.join(os.tmpdir(),'roadlog-clear-'));['road-alerts.log','road-alerts.log.1','nav-capture.log','nav-capture.log.1','nav-capture.log.4','nav-capture.log.12','nav-capture.log.bak','keep.log.1'].forEach(n=>fs.writeFileSync(path.join(d3,n),'x'));
   new RoadLog({dir:d3}).clear(['nav-capture.log']);assert.deepStrictEqual(fs.readdirSync(d3).sort(),['keep.log.1','nav-capture.log.bak']);}
+ // 1.6.104 (the user): Delete logs deletes every log the helper's page can give, whatever is still on the screen
+ {const lead=path.join(__dirname,'../../native/redline-lead/share.js'),w=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8'),given=/const FILES = \[([^\]]*)\]/.exec(fs.readFileSync(lead,'utf8'))[1].match(/[a-z-]+\.log/g),others=/roadLog\.clear\(\[([^\]]*)\]\)/.exec(w)[1].match(/[a-z-]+\.(log|txt)/g);
+  assert(given.includes('road-alerts.log')&&given.includes('message.log'));const d4=fs.mkdtempSync(path.join(os.tmpdir(),'roadlog-all-'));given.forEach(n=>['','.1','.2'].forEach(p=>fs.writeFileSync(path.join(d4,n+p),'x')));fs.writeFileSync(path.join(d4,'driver-profiles.json'),'{}');
+  new RoadLog({dir:d4}).clear(others);assert.deepStrictEqual(fs.readdirSync(d4),['driver-profiles.json']);fs.rmSync(d4,{recursive:true,force:true});}
  const t=S.tar([{name:'nav-probe.log',data:sh.read('nav-probe.log')}]);assert.strictEqual(t.length%512,0);assert.strictEqual(t.toString('ascii',257,262),'ustar');assert(zlib.gunzipSync(zlib.gzipSync(t)).equals(t));}
 fs.rmSync(dir,{recursive:true,force:true});
 console.log('PASS: warning recording (5 s + 3 s, a miss 20 s, no position, 1.5 MB parts, Delete logs); helper 0.8.0 share: two logs of an app folder only, no symlink, older part first, tar.gz');
