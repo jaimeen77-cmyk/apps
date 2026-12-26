@@ -12,9 +12,9 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  const targets=()=>{const cv=new Canvas(1600,520);p.draw(cv,null,null);return (cv.targets||[]).concat(p.layoutActions||[]);},tap=id=>{const b=targets().find(x=>x.id===id);assert(b,d+' '+id+' on '+p.open);(b.act||b.action||b.run).call(p);};
  const edit=page=>M.step(p,'design',d,'page-'+page);
  // the BC page's setup: Music, its look, Done
- edit('media');tap('rl-music');assert.strictEqual(p.open,'lyrics','the look at once');tap('look-cover');tap('done');assert.strictEqual(p.open,'deco');
+ edit('media');tap('rl-music');assert.strictEqual(p.open,'lyrics','the look at once');tap('look-cover');tap('back');assert.strictEqual(p.open,'deco');
  assert.strictEqual(BC.pagesOf(v[pk],'ID7',d).media.look,'cover');
- edit('trip');tap('rl-music');tap('look-'+plain);tap('done');assert.strictEqual(BC.pagesOf(v[pk],'ID7',d).trip.look,plain);
+ edit('trip');tap('rl-music');tap('look-'+plain);tap('back');assert.strictEqual(BC.pagesOf(v[pk],'ID7',d).trip.look,plain);
  {const was=v[pk];edit('gmeter');tap('rl-standard');p.back();p.back();assert.strictEqual(v[pk],was);assert.strictEqual(p.open,null);}   // taken back
  // another layout keeps no look
  assert(!('look' in D.lookOf({design:'rl-standard',look:'cover'})));
@@ -23,13 +23,13 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  const on=()=>{const c=settings(v);return [c[d+'Design'],c[LOOK],c['lyrics'+C]].join();};
  assert.strictEqual(on(),'rl-music,cover,true','the BC page: with its lyrics');f.here('trip');assert.strictEqual(on(),'rl-music,'+plain+',false');f.here('media');assert.strictEqual(on(),'rl-music,cover,true');
  // chosen while the page shows: kept for the page
- M.step(p,'lyrics',d,'page-media');tap(d==='hud'?'look-big':'look-words');tap('done');f.here('trip');f.here('media');assert.strictEqual(on(),'rl-music,'+(d==='hud'?'big':'words')+',true');
+ M.step(p,'lyrics',d,'page-media');tap(d==='hud'?'look-big':'look-words');tap('back');f.here('trip');f.here('media');assert.strictEqual(on(),'rl-music,'+(d==='hud'?'big':'words')+',true');
  BC.setNow({cluster:false,hud:false});assert.strictEqual(on(),'own,'+plain+',false','the common screen as it was');BC.setNow({hud:d==='hud',cluster:d==='cluster'});assert.strictEqual(on(),'rl-music,'+(d==='hud'?'big':'words')+',true','kept for the next time');BC.setNow({cluster:false,hud:false});f.stop();
  // a page kept before 1.6.47 (no look of its own): the common screen's
  {const all=JSON.parse(v[pk]);delete all.ID7.media.look;v[pk]=JSON.stringify(all);v.bcCommon='';v[LOOK]='cover';const g=new BC.BcFollow({settings:st,signals:{loadConfig:()=>null},apply:x=>Object.keys(x).forEach(k=>st.set(k,x[k]))});BC.setNow({hud:d==='hud',cluster:d==='cluster'});g.here('trip');g.here('media');assert.strictEqual(on(),'rl-music,cover,true');BC.setNow({cluster:false,hud:false});g.stop();}
  // a drive mode's own screen
- v[d+'Design']='own';v[LOOK]=plain;v[d+'ModeSetup']=JSON.stringify({sport:{out:'redline'},comfort:{out:'redline'}});M.step(p,'design',d,'mode-comfort');tap('rl-music');tap('look-cover');tap('done');assert.strictEqual(on(),'own,'+plain+',false','the common screen put back');
- const cfg=settings(v);assert.strictEqual(screenSettings(cfg,d,'COMFORT')['lyrics'+C],true);assert.strictEqual(screenSettings(cfg,d,'COMFORT')[LOOK],'cover');assert.strictEqual(screenSettings(cfg,d,'SPORT')['lyrics'+C],false);
+ v[d+'Design']='own';v[LOOK]=plain;v[d+'ModeSetup']=JSON.stringify({sport:{out:'redline'},comfort:{out:'redline'}});M.step(p,'design',d,'mode-comfort');tap('rl-music');tap('look-cover');tap('back');assert.strictEqual(on(),'own,'+plain+',false','the common screen put back');
+ const PF=new (require(root+'/bc-features').PageFeatures)({schema:()=>spec.settings,defaults:require(root+'/policy').DEFAULTS,settings}),at=m=>screenSettings(PF.use(v,settings(v),m).base,d,m);assert.strictEqual(at('COMFORT')['lyrics'+C],true);assert.strictEqual(at('COMFORT')[LOOK],'cover');assert.strictEqual(at('SPORT')['lyrics'+C],false);
 }
 console.log('PASS: the Music look with a BC page and with a drive mode\'s own screen, HUD and cluster');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -53,6 +53,7 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
         const old = []; const o = new PS.PhoneScreens((x) => old.push(x), KEYS, dof, CH, '1'); o.tick(0, null, Infinity, cfg, false, false); assert.strictEqual(old.length, 0, 'an older helper');
     }
     // the settings screen
+    const menu = require('./screens-menu');
     const page = (vals, small) => {
         const v = {}; schema.forEach((s) => { v[s.key] = s.default; }); Object.assign(v, vals); const settings = { schema, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => { Object.assign(v, o); }, onChange() {} }, p = new SettingsPage(settings, () => {}, spec.version), live = { smallHud: !!small, phoneScreens: { on: true, list: PS.checkList(L, KEYS, dof, CH) } };
         const draw = () => { const cv = new Canvas(1600, 520); p.draw(cv, '', live); (cv.targets || []).forEach((t) => assert(t.x >= 0 && t.y >= 0 && t.x + t.w <= 1600 && t.y + t.h <= 520, t.id)); return cv.targets; }, tap = (id) => { const t = draw().find((x) => x.id === id); assert(t, 'no ' + id); (t.act || t.run)(); };
@@ -81,15 +82,15 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     }
     // a BC page: the layout, its readouts and places; its features kept apart (1.6.99, bc-features.test.js), the common ones as they are
     {
-        const o = page({ hudDesign: 'rl-gg', bcHmi: 'ID7', hudWeather: 'off', hudModeSetup: JSON.stringify({ comfort: { out: 'bc' } }) }), shown = []; o.p.bcFollow = { show: (d) => shown.push(d), current: () => 'trip', nowOn: () => true, status: () => ({ presses: 0 }) }; o.p.selectTab(1); o.p.open = 'bc'; o.tap('bc-trip-phone'); assert(/트립|Trip/.test(o.p.phoneTarget())); o.tap('phone-0');
+        const o = page({ hudDesign: 'rl-gg', bcHmi: 'ID7', hudWeather: 'off', hudModeSetup: JSON.stringify({ comfort: { out: 'bc' } }) }), shown = []; o.p.bcFollow = { show: (d) => shown.push(d), current: () => 'trip', nowOn: () => true, status: () => ({ presses: 0 }) }; menu.open(o.p, 'hud', 'page-trip'); o.tap('deco-phone'); assert(/트립|Trip/.test(o.p.phoneTarget())); o.tap('phone-0');
         const s = JSON.parse(o.v.bcHudPages).ID7.trip; assert.deepStrictEqual([s.kind, s.design, s.aux, s.layout.hudOffsetX, s.layout.hudRpmGaugeOffsetX], ['redline', 'rl-calm', L[0].values.hudAuxConfig, 30, 22]); assert(!Object.keys(s.layout).some((k) => /Headway|Weather|Turn|RlLayouts/.test(k))); assert.strictEqual(o.v.hudWeather, 'off'); assert.deepStrictEqual(shown, ['hud']);
-        assert.strictEqual(BC.pagesOf(o.v.bcHudPages, 'ID7', 'hud').trip.design, 'rl-calm'); o.tap('phone-1'); assert(!('hudOffsetX' in JSON.parse(o.v.bcHudPages).ID7.trip.layout)); o.tap('phone-undo'); assert.strictEqual(o.v.bcHudPages || '', ''); o.tap('back'); assert.strictEqual(o.p.open, 'bc');
-        o.p.selectTab(1); o.v.clusterMenu = 'on'; o.p.selectTab(2); o.p.open = 'bc'; assert(!o.draw().some((t) => /phone/.test(t.id)), 'the HUD only');
+        assert.strictEqual(BC.pagesOf(o.v.bcHudPages, 'ID7', 'hud').trip.design, 'rl-calm'); o.tap('phone-1'); assert(!('hudOffsetX' in JSON.parse(o.v.bcHudPages).ID7.trip.layout)); o.tap('phone-undo'); assert.strictEqual(o.v.bcHudPages || '', ''); o.tap('back'); assert.strictEqual(o.p.open, 'deco');
+        o.v.clusterMenu = 'on'; menu.open(o.p, 'cluster', 'page-trip'); assert(!o.draw().some((t) => /phone/.test(t.id)), 'the HUD only');
     }
     // each drive mode the app knows: its own screen
     ['sport', 'comfort', 'eco', 'other'].forEach((g) => {
-        const o = page({ hudDesign: 'rl-gg', hudWeather: 'off' }), was = D.modeSetup(o.p.config(), 'hud'); o.p.selectTab(1); o.p.open = 'modes'; o.tap('mode-' + g + '-phone'); o.tap('phone-0'); const all = D.modeSetup(P.settings(o.v), 'hud'); assert.deepStrictEqual([all[g].out, all[g].screen.design, all[g].screen.layout.hudOffsetX], ['redline', 'rl-calm', 30]); D.MODE_GROUPS.filter((x) => x !== g).forEach((x) => assert.strictEqual(all[x].out, was[x].out));
-        assert.deepStrictEqual([o.v.hudDesign, o.v.hudWeather], ['rl-gg', 'off']); const c = P.screenSettings(P.settings(o.v), 'hud', { sport: 'SPORT', comfort: 'COMFORT', eco: 'ECO_PRO', other: 'ADAPTIVE' }[g]); assert.strictEqual(c.hudDesign, 'rl-calm'); o.tap('phone-undo'); assert.strictEqual(o.v.hudModeSetup || '', ''); o.tap('back'); assert.strictEqual(o.p.open, 'modes');
+        const o = page({ hudDesign: 'rl-gg', hudWeather: 'off' }), was = D.modeSetup(o.p.config(), 'hud'); menu.open(o.p, 'hud', 'mode-' + g); o.tap('deco-phone'); o.tap('phone-0'); const all = D.modeSetup(P.settings(o.v), 'hud'); assert.deepStrictEqual([all[g].out, all[g].screen.design, all[g].screen.layout.hudOffsetX], ['redline', 'rl-calm', 30]); D.MODE_GROUPS.filter((x) => x !== g).forEach((x) => assert.strictEqual(all[x].out, was[x].out));
+        assert.deepStrictEqual([o.v.hudDesign, o.v.hudWeather], ['rl-gg', 'off']); const c = P.screenSettings(P.settings(o.v), 'hud', { sport: 'SPORT', comfort: 'COMFORT', eco: 'ECO_PRO', other: 'ADAPTIVE' }[g]); assert.strictEqual(c.hudDesign, 'rl-calm'); o.tap('phone-undo'); assert.strictEqual(o.v.hudModeSetup || '', ''); o.tap('back'); assert.strictEqual(o.p.open, 'deco');
     });
     console.log('PASS: the HUD screens kept on the phone: the helper, the background app, whole, favourites, BC pages, drive modes, sizes, Undo'); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

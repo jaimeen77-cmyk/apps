@@ -43,7 +43,7 @@ for(const d of ['hud','cluster'])for(const mode of [false,true])for(const st of 
  o.tap('part'+o.at('RlGear'));o.tap('part0');o.tap('part'+o.at('RlGear'));assert.deepStrictEqual([...o.page.layoutSelected],['RlGear'],tag+': an element after Whole layout: alone');
  // a drive mode's own screen keeps what was set, and draws it in that mode
  if(mode){const want={[d+'RlModeWidthScale']:105,[d+'RlModeOffsetX']:10};o.page.modeEditEnd(true);
-  const sc=screenSettings(settings(Object.assign({},o.values,{appEnabled:true})),d,'SPORT');Object.keys(want).forEach(k=>assert.strictEqual(sc[k],want[k],tag+': '+k+' in Sport'));
+  const raw=Object.assign({},o.values,{appEnabled:true}),PF=new (require(root+'/bc-features').PageFeatures)({schema:()=>spec.settings,defaults:require(root+'/policy').DEFAULTS,settings}),sc=screenSettings(PF.use(raw,settings(raw),'SPORT').base,d,'SPORT');Object.keys(want).forEach(k=>assert.strictEqual(sc[k],want[k],tag+': '+k+' in Sport'));
   assert.strictEqual(o.values[d+'RlModeWidthScale'],100,tag+': the common screen unchanged');}
 }
 // the default design: its parts are separate parts (no Whole layout), selected together as before

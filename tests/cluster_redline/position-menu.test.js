@@ -18,10 +18,10 @@ const assert=require('assert'),path=require('path'),D=require('../../apps/cluste
  assert(!D.previewShows({display:'cluster',part:'',mode:'all'},true,m),'the cluster menu shows no HUD feature');}
 if(process.argv[2]){
  const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage,GROUPS}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json'));
- const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});vals.hudDesign='rl-standard';vals.clusterMenu='on';   // (1.5.14) Cluster position / size only with the cluster menu on (Korean edition)
+ const vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});vals.hudDesign='rl-standard';vals.clusterMenu='on';const M=require('./screens-menu');
  const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'test');
  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets||[];},tap=id=>{const t=scr().find(t=>t.id===id);assert(t,'no '+id);(t.run||t.act)();};
- assert.deepStrictEqual(GROUPS[0].slice(-4),['hudPlace','clusterPlace','qrLogs','setupHelper'],'(1.4.7) QR log collection, (1.6.111) the first setup helper last');[1,2,3].forEach(i=>assert(!GROUPS[i].includes('layout'),'no Position / size row on tab '+i));
+ assert.deepStrictEqual(GROUPS[0].slice(-4),['vehiclePreset','hudPlace','qrLogs','setupHelper'],'(1.7.9) the cluster\'s on its own tab, (1.4.7) QR log collection, (1.6.111) the first setup helper last');[1,2,3].forEach(i=>assert(!GROUPS[i].includes('layout'),'no Position / size row on tab '+i));
  page.selectTab(0);page.focus=page.keys().indexOf('hudPlace');page.activate();assert.strictEqual(page.open,'place');assert(!vals.layoutPreview,'no preview until asked');assert(!scr().some(t=>/^place-(on|off|all|features)$/.test(t.id)),'(1.6.84) one row, its previews on its own screen');
  // HUD features: all the parts, the preview kept while moving one
  tap('place-layout');assert.strictEqual(page.open,'layout');tap('show-on');tap('look-dim');assert(/^hud:@\d+~dimon$/.test(vals.layoutPreview),'(1.6.84) shown with nothing selected: '+vals.layoutPreview);tap('part0');tap('part0');assert.strictEqual(page.layoutParts().length,25,'with the calls and messages, one part (1.6.84), the distance to destination (1.6.15), the lane lines apart (1.5.95), the traffic light (1.4.1), the stock ACC area (1.4.8), the weather (1.4.32), the engine warm-up (1.6.6), the tyre pressure alert (1.6.7), the music line (1.5.53), the AR navigation and its dong name (1.5.62, 1.5.64) and the parking radar (1.4.45), without Next turn (1.4.6)');assert.strictEqual(page.layoutSelected.size,0,'(1.6.16, the user) nothing selected on opening');page.selectLayoutPart(0,true);assert(/^hud:Turn@\d+~dimon$/.test(vals.layoutPreview),vals.layoutPreview);
@@ -34,13 +34,13 @@ if(process.argv[2]){
  // leaving the settings screen ends it too
  page.focus=page.keys().indexOf('hudPlace');page.activate();tap('place-layout');tap('show-on');page.leave();assert.strictEqual(vals.layoutPreview,'');assert.strictEqual(page.open,null);
  // the cluster menu: the layout only
- page.focus=page.keys().indexOf('clusterPlace');page.activate();assert(!scr().some(t=>t.id==='place-features'));tap('place-layout');assert.strictEqual(page.display(),'cluster');page.back();page.back();
+ M.open(page,'cluster','mode-sport');tap('deco-place');assert.strictEqual(page.display(),'cluster');assert(!page.layoutParts().some(p=>p.key==='Headway'));page.back();page.back();assert.strictEqual(page.open,null);
  // the layout picker
- page.selectTab(1);page.focus=page.keys().indexOf('design');page.activate();assert.strictEqual(page.open,'rlDesign');
+ const design0=()=>M.step(page,'design','hud','mode-common');design0();
  // (1.6.89, the user) the M mark's button: off at first, stays on with another layout, the controller's last stop
  {const label=()=>scr().find(t=>t.id==='rl-mmark'),design=vals.hudDesign,D2=require(path.join(dir,'display-config'));assert(label());assert(!D2.markOn(page.config(),'hud'));tap('rl-mmark');assert.strictEqual(vals.hudRlMarkHidden,false);assert.strictEqual(page.open,'rlDesign','still on the picker');
-  vals.hudRlMarkOffsetX=30;tap('rl-arc');assert.strictEqual(vals.hudDesign,'rl-arc');assert.strictEqual(vals.hudRlMarkHidden,false,'stays on');assert.strictEqual(vals.hudRlMarkOffsetX,0,'its place is the layout\'s own');page.back();tap('rl-'+design.slice(3));assert.strictEqual(vals.hudRlMarkOffsetX,30);page.back();
-  tap('rl-jam-bar');assert.strictEqual(vals.hudDesign,'own');assert(D2.partsFor('hud',page.config()).some(p=>p.key==='Mark'));page.back();
+  vals.hudRlMarkOffsetX=30;tap('rl-arc');assert.strictEqual(vals.hudDesign,'rl-arc');assert.strictEqual(vals.hudRlMarkHidden,false,'stays on');assert.strictEqual(vals.hudRlMarkOffsetX,0,'its place is the layout\'s own');design0();tap('rl-'+design.slice(3));assert.strictEqual(vals.hudRlMarkOffsetX,30);design0();
+  tap('rl-jam-bar');assert.strictEqual(vals.hudDesign,'own');assert(D2.partsFor('hud',page.config()).some(p=>p.key==='Mark'));design0();
   page.choice=0;page.move(-1);page.press();assert.strictEqual(vals.hudRlNixieHidden,false,'(1.6.105) the nixie digits are the last stop');assert.strictEqual(page.open,'rlDesign');page.press();assert.strictEqual(vals.hudRlNixieHidden,true);page.move(-1);page.press();assert.strictEqual(vals.hudRlMarkHidden,true,'off with the controller');assert.strictEqual(page.open,'rlDesign');page.press();assert(D2.markOn(page.config(),'hud'));tap('rl-mmark');tap('rl-'+design.slice(3));page.back();}
  
 

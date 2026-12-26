@@ -518,7 +518,7 @@ class SettingsPage{
  bcCancel(){const e=this.bcEdit;if(!e)return false;this.setPreview(false);this.placeDisplay=null;this.placeMode='off';if(e.kind==='mode')return this.modeEditEnd(false);
   this.editEnd(e,false);this.decoShown();return true;}
  // nothing changed since the setup began
- editSame(e){return !!e.start&&Object.keys(e.start).every(k=>this.settings.get(k)===e.start[k]||BC.isAt(this.settings,k,e.start[k]));}
+ editSame(e){return !!e.start&&Object.keys(e.start).every(k=>this.isNow(k,e.start[k]));}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);if(e.kind==='common'){this.commonSave(e);this.decoShown();return true;}
   if(this.editSame(e)){this.editEnd(e,false);this.decoShown();return true;}const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
   const was=all[e.hmi][e.page]||{};all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null);this.settings.set(pk,JSON.stringify(all));
@@ -1885,7 +1885,7 @@ class SettingsPage{
   }else{
    this.helperShow(cfg);cv.text(tr('All set'),100,150,40,'#f3f5f7',{literal:true,font:'bold'});
    say(cfg.appEnabled?tr('See on the HUD whether you like it.'):tr('The app is off: turn it on in Basic settings to see it on the HUD.'),100,214,28,cfg.appEnabled?'#c1cddd':'#ffad45');say(tr(h.changed?'What was set before is kept.':'It was set so already: nothing changed.'),100,256,24,'#a8b6c8');
-   btn('Keep it',84,330,470,84,()=>this.helperClose(),true,'keep');if(h.changed)btn('Put it back',574,330,470,84,()=>this.helperUndo(),false,'undo');{const w=this.helperOwnModes(cfg);if(w)say(w,100,436,22,'#ffad45');}say(tr('To change it: HUD display setting, All modes common.'),100,470,22,'#a8b6c8');
+   btn('Keep it',84,330,470,84,()=>this.helperClose(),true,'keep');if(h.changed)btn('Put it back',574,330,470,84,()=>this.helperUndo(),false,'undo');{const w=this.helperOwnModes(cfg);if(w)say(w,100,450,22,'#ffad45');}say(tr('To change it: HUD display setting, All modes common.'),100,484,22,'#a8b6c8');
   }
   this.layoutActions=local;targets.push.apply(targets,local);
  }
@@ -2659,5 +2659,5 @@ class SettingsPage{
  }
 
 }
-Object.assign(SettingsPage.prototype,require('./settings-deco')({defaults:DEFAULTS,defaultOf,designName,designNow,designList,jam:JAM,waze:WAZE_ITEM,cached,acc:PS.ACC}));
+Object.assign(SettingsPage.prototype,require('./settings-deco')({effective,defaults:DEFAULTS,defaultOf,designName,designNow,designList,jam:JAM,waze:WAZE_ITEM,cached,acc:PS.ACC}));
 module.exports={favKeys,driverKeys,SettingsPage,GROUPS,TABS,options,W,H,MAP_WARNING,HUD_WARNING,RENDERER_NOTICE,WARNING:MAP_WARNING};

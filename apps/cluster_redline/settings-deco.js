@@ -16,7 +16,7 @@ const PART_OF=[['hudTpms','Danger'],['hudIce','Danger'],['hudRest','Danger'],['h
 const partOf=k=>{let best=null;PART_OF.forEach(n=>{if(k.indexOf(n[0])===0&&(!best||n[0].length>best[0].length))best=n;});return best?best[1]:null;};
 const hmiOf=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 
-module.exports=function(o){   // o: {defaults, defaultOf(schema,k), designName(cfg,d), jam, options, waze, cached, vector}
+module.exports=function(o){   // o: {effective(raw), defaults, defaultOf(schema,k), designName(cfg,d), jam, options, waze, cached, vector}
 const M={
  // ---- the values of a screen
  modeOwn(){return this._modeOwn||(this._modeOwn=new ModeOwn(layoutKeys(this.settings.schema,o.defaults),this.featKeys(),k=>o.defaultOf(this.settings.schema,k)));},
@@ -31,7 +31,8 @@ const M={
   if(t.kind==='bc'){const s=this.decoPage(t);if(s.kind==='redline'){const was=v;v=Object.assign({},was,s.design?this.designSwitch(s.design,d,k=>was[k]):null);if(s.aux)v[d+'AuxConfig']=s.aux;if(s.alert)v[d+'AlertStyle']=s.alert;
    if(s.design==='rl-music'&&s.look)v[D.LOOK_KEY[d]]=s.look;Object.keys(s.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&D.layoutKey(k))v[k]=s.layout[k];});feats(s.features);}}
   return v;},
- decoCfg(v){return this.pageOf(k=>k in v?v[k]:this.settings.get(k)).config();},
+ // as the background app reads them
+ decoCfg(v){const raw={};Object.keys(o.defaults).forEach(k=>{raw[k]=k in v?v[k]:this.settings.get(k);});return o.effective(raw);},
  decoPage(t){return BC.pagesOf(this.settings.get(BC.PAGES_KEY[t.d]),t.hmi,t.d)[t.page];},
  // the features (their names) and what else a HUD mode has different from the common screen now
  decoDiff(t){const v=this.decoValues(t),c=this.modeOwn().changes(k=>v[k],this.commonRaw('hud')),names=[];if(c.design)names.push('Its design');if(c.aux)names.push('Extra values');if(c.layout.length)names.push('Layout place');
@@ -39,11 +40,14 @@ const M={
  // ---- a setup of one thing of that screen
  decoBegin(){const t=this.deco,d=t.d,f=this.bcFollow;
   if(t.kind==='mode'){this.modeEdit(d,t.group);return;}
-  if(t.kind==='bc'){const raw=this.rawNow(d);this.bcBegin(t.hmi,t.page,d,this.decoPage(t));this.bcEdit.raw=raw;return;}
+  if(t.kind==='bc'){const raw=this.rawNow(d),v=this.decoValues(t);this.bcBegin(t.hmi,t.page,d,this.decoPage(t));Object.assign(this.bcEdit,{raw,start:v});this.decoShow(d,v);return;}
   const snap=this.bcSnap(d),begin=this.featBegin(d,null,snap);o.acc.forEach(k=>{snap[k]=BC.valueOf(this.settings,k);});const bc=!!(f&&f.nowOn(d)),step=f?f.current():null,v=this.decoValues(t);
   this.bcEdit=Object.assign({kind:'common',display:d,snap,bc,step},begin);this.editKeep(d,snap);this.decoShow(d,v);},
  rawNow(d){const raw={};this.decoKeys(d).forEach(k=>{raw[k]=this.settings.get(k);});return raw;},
- decoShow(d,v){const ch={};Object.keys(v).forEach(k=>{if(v[k]!==undefined&&!BC.isAt(this.settings,k,v[k]))ch[k]=v[k];});this.setValues(ch);},
+ // a setting is at x already (never set: at its default)
+ isNow(k,x){return x===undefined||valueOf(q=>this.settings.get(q),k,q=>o.defaultOf(this.settings.schema,q))===x;},
+ decoShow(d,v){const ch={},next=q=>q in ch?ch[q]:this.settings.get(q),of=q=>o.defaultOf(this.settings.schema,q);
+  for(let i=0;i<2;i++)Object.keys(v).forEach(k=>{if(v[k]!==undefined&&valueOf(next,k,of)!==v[k])ch[k]=v[k];});this.setValues(ch);},   // twice: a height never set moves with its width
  // the common screen set up: in BC mode it is kept beside the page shown, which stays
  commonSave(e){const d=e.display,all=BC.keptOf(this.settings),kept=all[d],f=this.bcFollow;
   if(!kept){this.bcEdit=null;this.setValues({bcEditBefore:''});return;}
@@ -129,9 +133,11 @@ const M={
  beforeTaken(){const t=this.deco;if(t.kind==='common'){this.screenBack();return;}if(!this.arm('taken'))return;
   if(t.kind==='mode')this.modeEntrySet(t.d,t.group,e=>Object.assign({out:'redline'},e.was,e.waze?{waze:e.waze}:null));else this.pageSet(t,s=>s.was&&s.was.kind?s.was:null);
   this.modeNote={text:'Back as before',good:true,at:Date.now()};this.changed();},
+ // the common screen as it is where it shows: with its RPM, also while no drive mode shows it yet
+ shownCfg(t){return this.decoCfg(Object.assign(this.decoValues(t),{hudModeSetup:JSON.stringify({sport:{out:'redline'},comfort:{out:'redline'},eco:{out:'redline'},other:{out:'redline'}})}));},
  // the suggested arrangement for the common screen; pressed again: as before it
  decoArrange(){if(this.arrangeUndo){const v=this.arrangeUndo;this.arrangeUndo=null;this.setValues(v);this.changed();return;}
-  const v=SP.all(this.decoCfg(this.decoValues(this.deco))),old={};Object.keys(v).forEach(k=>{old[k]=BC.valueOf(this.settings,k);if(old[k]===undefined)old[k]=o.defaultOf(this.settings.schema,k);});this.setValues(v);this.arrangeUndo=old;this.changed();},
+  const v=SP.all(this.shownCfg(this.deco)),old={};Object.keys(v).forEach(k=>{old[k]=BC.valueOf(this.settings,k);if(old[k]===undefined)old[k]=o.defaultOf(this.settings.schema,k);});this.setValues(v);this.arrangeUndo=old;this.changed();},
  wazeSwitch(){const t=this.deco,on=D.groupYield(this.config(),t.group);this.modeEntrySet(t.d,t.group,e=>Object.assign(e,{waze:on?'off':'on'}));},
  // ---- the cluster: this mode's screen to other modes too
  copyOpen(){const t=this.deco;t.choice=this.choice;t.to={};this.open='copyTo';this.choice=0;this.changed();},
@@ -208,7 +214,7 @@ const M={
   const said=this.modeNote&&Date.now()-this.modeNote.at<5000?this.modeNote:null;
   if(this.armed('back'))notes.push([tr('Press Back again to take the changes back. Done keeps them.'),AMBER]);
   else if(said)notes.push([tr(said.text),said.good?GREEN:'#ff6a5a']);
-  else if(t.kind==='common'&&this.arrangeUndo){const over=this.arrangeOverlaps(own);notes.push([over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr('Arranged. Nothing overlaps.'),over.length?AMBER:GREEN]);}
+  else if(t.kind==='common'&&this.arrangeUndo){const c=this.shownCfg(t),over=this.arrangeOverlaps(c);notes.push([over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(SP.onStock(c)?'Nothing overlaps, but the car\'s own speed may be covered.':'Arranged. Only a vehicle alert may cover the car\'s own speed for a moment.'),AMBER]);}
   else if(t.kind==='common')notes.push([tr('A change here shows in every mode that follows the common screen.'),SOFT]);
   else if(shows&&hud&&e&&this.modeWhole(e))notes.push([tr('Kept whole: a change of the common screen does not show here.'),SOFT]);
   else if(shows&&hud&&e)notes.push([tr('Only what you change is kept for this mode. The other modes stay.'),SOFT]);

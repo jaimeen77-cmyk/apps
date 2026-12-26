@@ -21,6 +21,20 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.9: the HUD and cluster settings start from the screen
+
+- **HUD display setting** opens with **All modes common, Sport, Comfort, Eco, Other modes and the BC pages**. Press one: its design, extra values, features, places and From phone are in one menu.
+- Set **All modes common** first, then only the modes that differ. A mode keeps **only what you change**; the rest follows the common screen. What differs is named and marked with an orange dot, and **Follow the common screen** (pressed twice) makes it the same again.
+- Each **BC page** is kept whole, its features too. **Take the common features** copies those of the common screen.
+- **The cluster** has no common screen: each mode is set by itself. **The same in other modes** copies one, and **Give way while Waze guides** is on or off for each mode.
+- **The first setup helper** leaves modes set to a favorite, BC mode or a screen of their own as they are.
+- **What you had set stays.** Nothing needs setting again. A mode's own screen made in 1.7.4 to 1.7.8, or taken from the phone, stays whole and does not follow the common one.
+- Tried on a PC, not in a car yet.
+
+![The first screen of HUD display setting](../screenshots/cluster_redline/manual/t1-hud-en.jpg)
+
+![The menu of one drive mode](../screenshots/cluster_redline/manual/t1-hud-modes-en.jpg)
+
 ## 1.7.8: a shared screen without the phone app
 
 - **From phone** in the car shows a QR. The phone's camera opens a page, and there the shared picture is chosen or its code pasted. iPhones too, with no app and no internet; the phone has to be on the car's Wi-Fi (hotspot).

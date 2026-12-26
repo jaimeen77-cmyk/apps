@@ -69,7 +69,7 @@ const req=(port,method,p,body)=>new Promise((res,rej)=>{const q=http.request({ho
   MP.setDir(data);MP.scan(0,true);page.open='myPic';page.myPic={state:'ready',files:list};
   const texts=[];const cv=new Canvas(1600,520),t0=cv.text;cv.text=function(s){texts.push(String(s));return t0.apply(this,arguments);};page.draw(cv,'',{});
   assert(texts.some(s=>/big\.gif/.test(s)),'a phone GIF in its row');
-  const tg=cv.targets||page.layoutActions;const ids=page.layoutActions.map(a=>a.id);assert(ids.includes('mypic-phone')&&ids.includes('mypic-fetch')&&ids.includes('mypic-next'));
+  const tg=cv.targets||page.layoutActions;const ids=page.layoutActions.map(a=>a.id);assert(ids.includes('mypic-phone')&&ids.includes('mypic-fetch')&&!ids.includes('mypic-next'));
   page.layoutActions.forEach((a,i)=>page.layoutActions.slice(i+1).forEach(b=>assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id)));void tg;
   {let lit=0;for(let y=192;y<228;y++)for(let x=1050;x<1116;x++){const p=(y*1600+x)*4;if(cv.d[p]+cv.d[p+1]+cv.d[p+2]>120)lit++;}assert(lit>100,'the drive row\'s thumbnail drawn');}
   const before=Date.now();page.layoutActions.find(a=>a.id==='mypic-phone').act();assert.strictEqual(page.open,'myPicQr');assert(vals.gifPageUntil>=before+29*60000,'open for 30 minutes');
