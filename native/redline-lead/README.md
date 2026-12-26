@@ -179,6 +179,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.4: a message's emoji and picture, as the phone app 1.2 sends them, checked and passed on (app 1.6.71); a message may be 512 KB.
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
+- 0.15.17: the phone app 1.15 (app 1.6.104): the M mark and the nixie digits on its Decorate tab. The helper is otherwise 0.15.16.
 - 0.15.16: the phone app 1.14 (app 1.6.103): on its Decorate tab every part is moved by itself, the stock ACC area too, and Suggested arrangement places every feature that is on. The helper itself is as before.
 - 0.15.15: the phone app 1.13; `POST /msg/screens` (`screens.js`, app 1.6.98): the up to six HUD screens kept on the phone, handed to the app while the phone is connected (it asks every 10 s at most; a request open now or ended within 4 s), and the HUD screen the car shows now to the phone. Kept in memory only, forgotten a minute after the phone is gone.
 - 0.15.14: the phone app 1.12; `GET /msg/find` (this is the car, its Phone link screen is open or not) and `POST /msg/pair` (`pair.js`): the key for the six digits on that screen, by a password-authenticated exchange (SPEKE), so neither the digits nor the key can be read or tried out by others in the Wi-Fi. Digits for one phone, five wrong tries, only while the screen is open (app 1.6.91).

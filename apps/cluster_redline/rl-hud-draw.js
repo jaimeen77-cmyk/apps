@@ -434,6 +434,8 @@ function scaled(r, k, ox, oy, ky) {
         stroke: (pts, w, c) => (typeof r.stroke === 'function' ? r.stroke(P(pts), w * m, c) : r.polyline(P(pts), w * m, c)),
         fill: (pts, c) => { if (typeof r.fill === 'function') r.fill(P(pts), c); else for (let i = 2; i < pts.length; i++) r.quad(P([pts[0], pts[i - 1], pts[i], pts[i]]), c); },
         text: (s, x, y, size, c, o) => r.text(s, X(x), Y(y), size * m, c, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o),
+        // (1.6.104) a figure as a nixie tube's, as wide as the plain one; n: day 0 .. 1 night
+        nixie: (s, x, y, size, n, o) => { if (typeof r.blit !== 'function') return r.text(s, X(x), Y(y), size * m, '#ffb45a', o); const w = r.textWidth(s, size * m, o), al = o && o.align; require('./nixie').draw(r, s, X(x) - (al === 'center' ? w / 2 : al === 'right' ? w : 0), Y(y), size * m, w, n); return w; },
         textWidth: (s, size, o) => r.textWidth(s, size * m, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o) / k,
         // the G-force meter's Car picture (car-meter.js): frame f in the box x, y, w x h
         // room an element keeps without drawing in it (measured by redline-hud.js bounds only)

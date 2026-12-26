@@ -161,7 +161,9 @@ function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/L
 // driver has their own five favourites.
 // (1.3.16: the Position / size save slots of the HUD, cluster and NAV tabs too.)
 function driverKeys(schema){const own=[];for(let n=1;n<=FAV_COUNT;n++)own.push('favorite'+n);['hud','cluster','nav'].forEach(d=>{for(let i=1;i<=3;i++)own.push(d+'LayoutSlot'+i);});return favKeys(schema).concat(own);}
-const SLOT_COUNT=3,FACE_KEY=/^(hud|cluster)(RlNav|RlClock|RlSpeed|RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|RlCar|RlCarPic|RlGear|RlMode|RlAlert|RlRpm|RlGauge|RlGMeter|RlTemp|RlRead|RlReadA|RlReadB|RlReadC|RlReadD|RlMark)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden)$/;
+// (1.6.104) the HUD layouts whose large figures are their own (seven-segment, coloured) or that have none
+const NO_NIXIE=['digital','vfd','vector','ramp','dial','classic','compass','aux','arnav'];
+const SLOT_COUNT=3,FACE_KEY=/^(hud|cluster)(RlNav|RlClock|RlSpeed|RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|RlCar|RlCarPic|RlGear|RlMode|RlAlert|RlRpm|RlGauge|RlGMeter|RlTemp|RlRead|RlReadA|RlReadB|RlReadC|RlReadD|RlMark|RlNixie)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden)$/;
 const NAV_KEYS=['hudNavOffsetX','hudNavOffsetY','navUniformScale','hudNavWidthScale','hudNavHeightScale','hudTextOffsetX','hudTextOffsetY','hudTextScale','hudLanesOffsetX','hudLanesOffsetY','hudLanesScale','hudNavHidden','hudTextHidden','hudLanesHidden','hudDestOffsetX','hudDestOffsetY','hudDestScale','hudDestHidden'].concat(NAV_STRETCH);
 function layoutKeys(tab,schema){
  const name=tab===3?'nav':tab===2?'cluster':'hud',known=new Set(schema.map(s=>s.key));
@@ -338,7 +340,7 @@ class SettingsPage{
   else if(this.tab===FAV_TAB&&!this.open){const n=FAV_COUNT*FAV_COLS+3;this.focus=(this.focus+delta+n)%n;}
   else if(this.open==='favView'){this.choice=(this.choice+delta+2)%2;}
   else if(!this.open)this.focus=(this.focus+delta+this.keys().length)%this.keys().length;
-  else{const n=this.open==='navMode'?options(this.settings.schema.find(s=>s.key==='navDisplayMode'),this.config()).length+3:ACTION_SCREENS.includes(this.open)?this.layoutActions.length:this.open==='auxMode'?3:this.open==='design'?3:this.open==='rlDesign'?designList(this.display(),this.config()).length+(this.markButton(this.config())?1:0):this.open==='auxSelect'?D.METRICS.length+1+(this.draft&&this.draft.items.includes('clock')?1:0):options(this.item(),this.config()).length;this.choice=(this.choice+delta+Math.max(1,n))%Math.max(1,n);if(this.open==='auxMode'&&this.arAux()&&this.choice===0)this.choice=delta>0?1:2;}
+  else{const n=this.open==='navMode'?options(this.settings.schema.find(s=>s.key==='navDisplayMode'),this.config()).length+3:ACTION_SCREENS.includes(this.open)?this.layoutActions.length:this.open==='auxMode'?3:this.open==='design'?3:this.open==='rlDesign'?designList(this.display(),this.config()).length+this.pickSwitches(this.config()).length:this.open==='auxSelect'?D.METRICS.length+1+(this.draft&&this.draft.items.includes('clock')?1:0):options(this.item(),this.config()).length;this.choice=(this.choice+delta+Math.max(1,n))%Math.max(1,n);if(this.open==='auxMode'&&this.arAux()&&this.choice===0)this.choice=delta>0?1:2;}
   this.changed();
  }
  value(item,cfg){
@@ -443,7 +445,7 @@ class SettingsPage{
   if(this.open==='design'){
    if(index===2){this.open='rlDesign';this.choice=Math.max(0,RL.stylesFor(this.display(),this.config()).indexOf(RL.style(this.config(),this.display())));this.changed();return;}
    const values=this.designSwitch('own');values[this.display()+'AlertStyle']=index===1?'circle':'bar';this.setValues(values);if(this.bcLayout())return;this.open=null;this.changed();return;}
-  if(this.open==='rlDesign'){const d=this.display(),designs=designList(d,this.config()),st=designs[index];if(index===designs.length&&this.markButton(this.config()))this.toggleMark();if(!st)return;
+  if(this.open==='rlDesign'){const d=this.display(),designs=designList(d,this.config()),st=designs[index];if(index>=designs.length){const sw=this.pickSwitches(this.config())[index-designs.length];if(sw==='mmark')this.toggleMark();else if(sw==='nixie')this.toggleNixie();}if(!st)return;
    if(JAM[st]){const values=this.designSwitch('own');values[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';this.setValues(values);}else this.setValues(this.designSwitch('rl-'+st));
    // My design (1.3.50): first its GIFs from the GIF player, then its auxiliary values
    // the Animation layout (1.3.55, with My design merged in): on the cluster its GIFs first
@@ -502,7 +504,7 @@ class SettingsPage{
  bcCancel(){const e=this.bcEdit;if(!e)return false;this.setPreview(false);this.placeDisplay=null;this.placeMode='off';if(e.kind==='mode')return this.modeEditEnd(false);
   this.editEnd(e,false);this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
-  const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);
+  const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);if(d==='hud')layout.hudRlNixieHidden=!D.nixieOn(c);
   all[e.hmi][e.page]=Object.assign({kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));if(e.own)all[e.hmi][e.page].features=this.featPack(k=>this.settings.get(k),true);this.settings.set(pk,JSON.stringify(all));
   // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
   // stayed on the common screen, another page's on the page shown
@@ -517,7 +519,7 @@ class SettingsPage{
   const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null,cur=D.modeSetup(this.config(),d)[g].screen,v=D.screenValues(cur,d);if(v)this.setValues(v);
   this.bcEdit={kind:'mode',display:d,group:g,snap,bc,step};this.draft=null;this.open='rlDesign';this.choice=Math.max(0,designList(d,this.config()).indexOf(designNow(this.config(),d)));this.changed();}
  modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,c=this.config();
-  if(save){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);
+  if(save){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);if(d==='hud')layout.hudRlNixieHidden=!D.nixieOn(c);
    const screen=Object.assign({design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));this.modeSave(d,all=>{all[e.group].screen=screen;});}
   // (1.4.10) a value the common screen never had (a Redline element's place or size, not in the schema) goes back to its
   // default too: it was left as edited, so the mode's own sizes and places showed on the common screen (the other modes)
@@ -556,7 +558,7 @@ class SettingsPage{
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  button(cv,targets,label,x,y,w,h,act,on,id,max){
-  const layoutFocus=ACTION_SCREENS.includes(this.open)&&targets.length===this.choice,focused=layoutFocus&&!/^part/.test(id||'')||this.open==='auxSelect'&&(id==='metric-'+D.METRICS[this.choice]||id==='ok'&&this.choice===D.METRICS.length||id==='clock-zone'&&this.choice===D.METRICS.length+1)||this.open==='rlDesign'&&id==='rl-'+(designList(this.display(),this.config())[this.choice]||'mmark')||this.open==='design'&&id==='design'+this.choice||this.tab===FAV_TAB&&!this.open&&id==='fav-'+this.focus||this.tab===LOCK_TAB&&id==='lock-'+(this.lockFocus|0)||this.open==='favView'&&id==='favview-'+this.choice;
+  const layoutFocus=ACTION_SCREENS.includes(this.open)&&targets.length===this.choice,focused=layoutFocus&&!/^part/.test(id||'')||this.open==='auxSelect'&&(id==='metric-'+D.METRICS[this.choice]||id==='ok'&&this.choice===D.METRICS.length||id==='clock-zone'&&this.choice===D.METRICS.length+1)||this.open==='rlDesign'&&id==='rl-'+designList(this.display(),this.config()).concat(this.pickSwitches(this.config()))[this.choice]||this.open==='design'&&id==='design'+this.choice||this.tab===FAV_TAB&&!this.open&&id==='fav-'+this.focus||this.tab===LOCK_TAB&&id==='lock-'+(this.lockFocus|0)||this.open==='favView'&&id==='favview-'+this.choice;
   // The fill marks the chosen value and a white outline the cursor (1.6.5, the user: on every screen, as on the design
   // pickers before; a cursor that filled red looked like a second chosen value)
   const picker=focused;
@@ -827,14 +829,22 @@ class SettingsPage{
   });
   // (1.6.89, the user) the M mark shown or not, chosen with the layout; while shown it is a part of its own on Position / size
   if(this.markButton(cfg))this.button(cv,targets,tr('M mark')+' · '+tr(D.markOn(cfg,d)?'On':'Off'),84,448,420,64,()=>this.toggleMark(),D.markOn(cfg,d),'rl-mmark');
+  // (1.6.104, the user: a button like the M mark's) the nixie digits, the HUD's
+  if(this.nixieButton(cfg))this.button(cv,targets,tr('Nixie digits')+' · '+tr(D.nixieOn(cfg)?'On':'Off'),520,448,420,64,()=>this.toggleNixie(),D.nixieOn(cfg),'rl-nixie');
+  if(this.nixieButton(cfg)&&D.nixieOn(cfg)&&NO_NIXIE.includes(now))cv.text(tr('No digits to change here'),952,486,18,'#a8b6c8',{literal:true});
   const lyrics=now==='music';if(lyrics)this.button(cv,targets,tr('Choose the music look'),520,448,420,64,()=>this.openLyrics(),false,'music-lyrics');
-  if(rows<=4&&!lyrics)cv.text(tr('Redline app layouts (appsKOR, MIT) and Cluster Redline layouts. Navigation, lanes and auxiliary items stay as set.'),520,476,20,'#a8b6c8',{literal:true});
+  if(rows<=4&&!lyrics&&!this.nixieButton(cfg))cv.text(tr('Redline app layouts (appsKOR, MIT) and Cluster Redline layouts. Navigation, lanes and auxiliary items stay as set.'),520,476,20,'#a8b6c8',{literal:true});
   this.backButton(cv,targets);
  }
  // not on the cluster's Music layout: the album cover fills it
  markButton(cfg){return !(this.display()==='cluster'&&cfg.clusterDesign==='rl-music');}
- // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button as that page has it
- pageMark(setup,d){const k=d+'RlMarkHidden',own=setup&&setup.layout&&setup.layout[k],kept=BC.keptOf(this.settings)[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
+ // the Music layout has no such figures
+ nixieButton(cfg){return this.display()==='hud'&&cfg.hudDesign!=='rl-music';}
+ pickSwitches(cfg){return (this.markButton(cfg)?['mmark']:[]).concat(this.nixieButton(cfg)?['nixie']:[]);}
+ toggleNixie(){this.settings.set('hudRlNixieHidden',D.nixieOn(this.config()));this.changed();}
+ // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button (1.6.104: and the nixie digits') as that page has it
+ pageMark(setup,d){D.SWITCHES[d==='hud'?'hud':'cluster'].forEach(k=>this.pageSwitch(setup,d,k));}
+ pageSwitch(setup,d,k){const own=setup&&setup.layout&&setup.layout[k],kept=BC.keptOf(this.settings)[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
  toggleMark(){const d=this.display();this.settings.set(d+'RlMarkHidden',D.markOn(this.config(),d));this.changed();}
  // The car's turn signal input, for checking in the car: subscription, notifications received, last direction.
  turnStatus(){

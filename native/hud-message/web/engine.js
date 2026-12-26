@@ -86,6 +86,12 @@ class Engine {
     /** The left and the right of a feature with two sides that is on (the turn signals, the blind spot signs), else none. */
     sides(f) { const l = f.on && FEATURES.find((x) => x[0] === f.key && x.length > 1); return l ? this.chips().filter((c) => c.feature && l.indexOf(c.key) > 0) : []; }
     layoutParts() { return this.chips().filter((c) => !c.feature); }
+    // ---- (1.15, the user: "no M mark to add or move on the phone, no nixie digits") the car's layout picker's two switches
+    /** [{id, name, on}]; the M mark, on, is a part of the layout (moved and sized), the nixie digits only a look. */
+    extras() { const c = this.config(); return [{ id: 'mark', name: tr('M mark'), on: D.markOn(c, 'hud') }].concat(c.hudDesign === 'rl-music' ? [] : [{ id: 'nixie', name: tr('Nixie digits'), on: D.nixieOn(c) }]); }
+    /** The M mark switched on is chosen, ready to be moved. */
+    setExtra(id, on) { const x = this.extras().find((e) => e.id === id); if (!x || x.on === on) return; this.mark(); this.v[id === 'mark' ? 'hudRlMarkHidden' : 'hudRlNixieHidden'] = !on; if (id === 'mark') { const m = this.markPart(); this.select(m && m.on ? m.id : null); } this.settle(); }
+    markPart() { return this.layoutParts().find((c) => c.key === 'RlMark' || c.key === 'Mark') || null; }
     select(id) { const c = this.part(id); this.sel = c ? c.id : null; if (c) { this.page.layoutKind = c.chip.kind; this.page.layoutSelected = new Set([c.key]); this.page.layoutPart = c.chip.i; this.page.sizeAxis = 'both'; this.page.arrangeReset = null; this.page.layoutNote = null; } return c; }
     /** Where a part is on the HUD picture: rectangles. */
     rects(c, cfg) {

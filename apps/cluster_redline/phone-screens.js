@@ -48,7 +48,7 @@ function checkList(raw, list, defaultOf, choices) {
 function fitted(screen, small) { const v = Object.assign({}, screen.values); if (screen.small !== !!small) Object.keys(v).forEach((k) => { if (isPlace(k)) delete v[k]; }); return v; }
 /** What a BC page or a drive mode's own screen keeps of it: the layout, its readouts and places; never the features. */
 function screenOf(values) {
-    const layout = {}; Object.keys(values).forEach((k) => { if (k.indexOf('hud') === 0 && k !== 'hudRlLayouts' && D.layoutKey(k)) layout[k] = values[k]; }); layout.hudRlMarkHidden = values.hudRlMarkHidden !== false;
+    const layout = {}; Object.keys(values).forEach((k) => { if (k.indexOf('hud') === 0 && k !== 'hudRlLayouts' && D.layoutKey(k)) layout[k] = values[k]; }); D.SWITCHES.hud.forEach((k) => { layout[k] = values[k] !== false; });
     return Object.assign({ design: values.hudDesign, aux: values.hudAuxConfig, alert: values.hudAlertStyle, layout }, D.lookOf({ design: values.hudDesign, look: values.musicLook }));
 }
 /** A short text that differs when the values do. */

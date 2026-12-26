@@ -1,6 +1,6 @@
 'use strict';
 const { Canvas } = require('./kit/canvas');
-const fonts = require('./kit/fonts');
+const fonts = require('./kit/fonts'), NIXIE = require('./nixie');
 const { drawMark } = require('./m-mark');
 const rpmColors = require('./rpm-colors');
 const BT=require('./bold-text'),{part:part0}=require('./component-canvas');
@@ -42,10 +42,15 @@ function metricUnitSize(cv,value,unit,width,size) {
     const natural=cv.textWidth(unit,TYPE.rpmUnit,{font:'bold',literal:true});
     return Math.max(TYPE.unit,Math.min(TYPE.rpmUnit,TYPE.rpmUnit*Math.max(0,width-nw-8)/Math.max(1,natural)));
 }
-function metric(cv,value,unit,left,right,baseline,size,tint) {
+// (1.6.104) the figure as a nixie tube's when that is on (n: nixie.js look) and it is white
+function figure(cv,value,x,y,size,tint,font,n) {
+    if(n!==null&&typeof cv.blit==='function'&&NIXIE.mine(value,size,tint,'rpm')){NIXIE.draw(cv,value,x,y,size,cv.textWidth(value,size,{font,literal:true}),n);return;}
+    cv.text(value,x,y,size,tint,{font,literal:true});
+}
+function metric(cv,value,unit,left,right,baseline,size,tint,n) {
     const unitSize=metricUnitSize(cv,value,unit,right-left,size),uw=cv.textWidth(unit,unitSize,{font:'bold',literal:true});
     const nw=cv.textWidth(value,size,{font:'num',literal:true}),x=(left+right-nw-8-uw)/2;
-    cv.text(value,x,baseline,size,tint,{font:'num',literal:true});
+    figure(cv,value,x,baseline,size,tint,'num',n);
     cv.text(unit,x+nw+8,baseline,unitSize,tint,{font:'bold',literal:true});
 }
 function draw(state,target) {
@@ -82,12 +87,12 @@ function draw(state,target) {
     part(cv,cfg,'hud','RpmValue',{x:l.rpmLeft-3,y:l.baseline-70,w:l.rpmRight-l.rpmLeft+6,h:76},c=>{
         const num=String(Math.round(state.rpm/10)*10);let size=TYPE.rpm;
         while(size>24&&c.textWidth(num,size,{font:'num',literal:true})+8+c.textWidth('RPM',TYPE.unit,{font:'bold',literal:true})>l.rpmRight-l.rpmLeft)size--;
-        metric(c,num,'RPM',l.rpmLeft,l.rpmRight,l.baseline,size,state.shift?RED:WHITE);
+        metric(c,num,'RPM',l.rpmLeft,l.rpmRight,l.baseline,size,state.shift?RED:WHITE,NIXIE.look(state));
     });
     drawAux(cv,state,'hud',{left:l.torqueLeft,right:l.powerLeft,width:l.miniWidth,top:cfg.hudAlertStyle==='circle'?125:133,bottom:cfg.hudAlertStyle==='circle'?204:211,textShift:cfg.hudAlertStyle==='circle'?20:0});
     const circle=cfg.hudAlertStyle==='circle',left=circle?Math.min(620,alertBounds.x):620,right=790;
     const top=Math.min(gl.baseline-TYPE.gear,circle?alertBounds.y:Infinity),bottom=Math.max(gl.baseline+14,circle?alertBounds.y+alertBounds.h:0);
-    part(cv,cfg,'hud','Gear',{x:left,y:top,w:right-left,h:bottom-top},c=>{c.text(gear,gl.right,gl.baseline,gl.size,WHITE,{font:'bold',align:'right',literal:true});if(circle)paintAlert(c);});
+    part(cv,cfg,'hud','Gear',{x:left,y:top,w:right-left,h:bottom-top},c=>{figure(c,gear,gl.right-c.textWidth(gear,gl.size,{font:'bold',literal:true}),gl.baseline,gl.size,WHITE,'bold',NIXIE.look(state));if(circle)paintAlert(c);});
     return cv;
 }
 function difference(previous, next) {

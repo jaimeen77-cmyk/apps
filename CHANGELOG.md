@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.104 (nixie digits on the HUD; the M mark on the phone), lead helper 0.15.17, phone app 1.15
+
+- The user picked nixie tube digits from a list, asked whether they read well on the HUD, and wanted a button like the M mark's. The HUD's layout picker has **Nixie digits · Off / On** beside the M mark: the large white figures (gear, rpm, clock) are drawn as a glowing wire. Off at first, stays on with another layout, and each BC page, drive mode and favorite has its own.
+- By day the wire is thicker and nearly white, after sunset thin and orange, in steps with the sun (from 40 min before sunset to 40 min after, whatever Evening mode is). A warning's red figure, readouts and a layout's own coloured or seven-segment figures stay as they were. 80s digital, Ramp, Dial, Classic, Compass, Readouts only, AR navigation and Music have no such figures. The car's own speed is the car's.
+- The user, on the phone app: "no M mark to add, no nixie digits, and the M mark cannot be moved". 1.15, Decorate: both switches are under Shown items; the M mark is also added on the arrangement, dragged and sized like the other parts. From phone takes both over.
+- Tests: `nixie`, `phone-decorate`, `position-menu`. Not tried in a car or on a phone yet.
+
 ## HUD Redline 1.6.103 (the phone app 1.14 comes with it), lead helper 0.15.16, phone app 1.14
 
 - The phone app's part of 1.6.100, built: on the Decorate tab every part is chosen and moved by itself (AR navigation's readouts, the stock ACC area, the left and the right turn signal and blind spot sign), and Suggested arrangement places every feature that is on.

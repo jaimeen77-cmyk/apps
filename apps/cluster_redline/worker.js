@@ -493,7 +493,7 @@ function start(ctx) {
             if(!seatsBusy)batteryVoltage.tick(at,voltageWanted,driveOn);
             // (1.3.106) the gearbox oil temperature: the gearbox unit (read only) while its readout shows and the engine runs, else the car's signal
             if(!seatsBusy)gearboxTemp.tick(at,live&&neededAux.has('gearbox')&&engineOn,auxNow.gearboxSignal);
-            controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),gearbox:gearboxTemp.read(at)},neededAux.has('clock')?{clock:clockText(config)}:{});
+            controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),gearbox:gearboxTemp.read(at),night:EVENING.night(Date.now())},neededAux.has('clock')?{clock:clockText(config)}:{});
             // The Car layout's picture (car-meter.js: the car's state, held against noise, and frame) or My picture's
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on

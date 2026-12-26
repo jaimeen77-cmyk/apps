@@ -89,6 +89,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.27 (app 1.6.43, the user): the phone's settings page and the problem report's (setup.js)
 // 0.14.28 (app 1.6.61, the user: a log with the car's own navigation, then without it): nav-capture.log back, for the car's speed cameras
 // 0.15.14 (app 1.6.91): the phone app 1.12 paired with six digits instead of the QR (pair.js)
+// 0.15.17 (app 1.6.104): the phone app 1.15 only
 // 0.15.16 (app 1.6.103): the phone app 1.14 only
 // 0.15.15 (app 1.6.98): the HUD screens kept on the phone (screens.js), and the car's own to it
 // 0.15.13 (app 1.6.88): a ringing call declined, answered or texted by the phone app 1.11 (messages.js)
@@ -101,7 +102,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.29 (app 1.6.62): nav-capture.log without road names or coordinates in the raw values, before the junction values join it (nav-capture.js)
 // 0.15.9 (app 1.6.78): the phone app 1.7 (tabs, updates itself)
 // 0.15.10 (app 1.6.81): the phone app 1.8 (says whether the car answers now)
-const VERSION = '0.15.16', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.15.17', { Share } = require('./share'), { Probe } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
