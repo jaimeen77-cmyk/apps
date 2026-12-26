@@ -6,7 +6,7 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
 const app = path.join(__dirname, '../../apps/cluster_redline');
 const T = require(app + '/tpms-hud'), DC = require(app + '/display-config'), { settings } = require(app + '/policy'), { demand } = require(app + '/data-demand');
 // settings
-{ const c = settings({}); assert.deepStrictEqual([c.hudTpms, c.hudTpmsUnit, c.hudTpmsLow, c.hudTpmsShow], ['off', 'psi', 34, 'always']);
+{ const c = settings({}); assert.deepStrictEqual([c.hudTpms, c.hudTpmsUnit, c.hudTpmsLow, c.hudTpmsShow], ['off', 'psi', 34, '10s']);
   assert.strictEqual(settings({ hudTpmsUnit: 'bar', hudTpmsLow: 34 }).hudTpmsLow, 2.3, 'a limit not of the unit: its default');
   assert.strictEqual(settings({ hudTpmsUnit: 'kpa', hudTpmsLow: 220 }).hudTpmsLow, 220); assert.strictEqual(settings({ hudTpmsUnit: 'x' }).hudTpmsUnit, 'psi');
   assert.strictEqual(DC.tpmsLowIn('bar', 34, 'psi'), 2.3); assert.strictEqual(DC.tpmsLowIn('kpa', 34, 'psi'), 230); assert.strictEqual(DC.tpmsLowIn('psi', 220, 'kpa'), 32); }
@@ -44,7 +44,7 @@ if (process.argv[2]) {
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((s) => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
   p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); p.activate(p.keys().indexOf('hudDanger')); assert(p.keys().includes('hudTpms'), 'in Alerts → Danger alerts (1.6.8)');
-  { const cv = p.draw(new Canvas(1600, 520)), rows = cv.targets.filter((t) => p.keys().includes(t.id)); assert.strictEqual(rows.length, 6); assert(rows.every((t) => t.y + t.h <= 448), 'the rows above Back'); }
+  { const cv = p.draw(new Canvas(1600, 520)), rows = cv.targets.filter((t) => p.keys().includes(t.id)); assert.strictEqual(rows.length, 7); assert(rows.every((t) => t.y + t.h <= 448), 'the rows above Back'); }
   p.focus = p.keys().indexOf('hudTpms'); p.activate(); assert.strictEqual(p.open, 'tpms');
   const tap = (id) => p.draw(new Canvas(1600, 520)).targets.find((t) => t.id === id).run();
   tap('tpms-hudTpms-on'); assert.strictEqual(v.hudTpms, 'on');

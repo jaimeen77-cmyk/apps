@@ -17,9 +17,21 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.21) on the phone. Update the lead-car helper to 0.15.26 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.22) on the phone. Update the lead-car helper to 0.15.27 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.2: danger alerts and guidance each in one place, alerts for 10 s
+
+- **Engine warm-up** is now among the danger alerts, in the car and in the phone app. Its place on the HUD stays its own.
+- **Guidance**: direction, text, lanes, distance to destination and traffic light are switched and set in one place. In the car it is the **Navigation display settings** tab (the traffic light moved there from HUD lamps), in the phone app 꾸미기 (Decorate) → 표시 항목 (Shown items) → **길안내** (Guidance).
+- In the phone app each item of a group opens by its name. A group switched off and on again brings back only what was on.
+- Tyre pressure, ice, cold tyres and engine warm-up show for **10 s only** by default. Always, chosen before, stays. When the warm-up badge goes, the lower red zone stays until the oil is warm.
+- Cut-in and pedestrian / cyclist warnings show for up to 2 s (2.5 s before).
+- Each feature and alert says in one line whether it stays or shows only a moment, and when (car and phone app).
+- **What is under it: hidden / not hidden**, for the parking radar, door-open warning, danger alerts and vehicle alerts. The defaults are as before (hidden for the parking radar and vehicle alerts, not for the others).
+- **Vehicle alerts** have a screen of their own in the car, Basic → Alerts.
+- Phone app 1.22, lead-car helper 0.15.27.
 
 ## 1.7.1: a favorite just loaded shows at full strength
 

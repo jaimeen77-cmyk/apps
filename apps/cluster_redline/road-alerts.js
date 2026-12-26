@@ -15,7 +15,7 @@
 // (any line within 0.6 m of the car): nothing for 2 s.
 // Pedestrian / cyclist (type 0 / 1): we at 5 km/h or more; it 0-30 m ahead; reached within 2.5 s (x / our speed), where
 // it would be then (or is now) within 1.3 m of the car's axis.
-// One object warns again only after 3 s. A warning stays up to 2.5 s, following the object while it is seen.
+// One object warns again only after 3 s. A warning stays up to 2 s (1.7.2, the user; 2.5 before), following the object while it is seen.
 const VEH = [2, 3, 4, 5], VRU = [0, 1];
 // (1.3.102, the user: it hardly ever warns) eased to the values the other session found gave the same result on the
 // 32 scenes: from 15 km/h, beside us 0.6 s, coming in at 0.3 m/s and more
@@ -36,7 +36,7 @@ const P = { cutV: 15, cutX: 35, cutGx: 3, cutLat: 0.3, cutTt: 1.5, sideMs: 600, 
 // (1.4.27) our own lane change or turn from the lines too: a line near us steep (5 degrees and more), or the nearest line
 // on a side moved 0.8 m within a second (crossed, or another taken): no cut-in for 2 s. A pedestrian / cyclist in our
 // path but leaving it (sideways outward at 0.5 m/s and more, not back in it by the time we reach it) is not warned
-const HIST_MS = 1500, SIDE_KEEP_MS = 1500, ONLINE_MS = 2000, AGAIN_MS = 3000, SHOW_MS = 2500, STALE_MS = 1000;
+const HIST_MS = 1500, SIDE_KEEP_MS = 1500, ONLINE_MS = 2000, AGAIN_MS = 3000, SHOW_MS = 2000, STALE_MS = 1000;
 // a time kept in a map, or -Infinity (0 is a time: not 'none')
 const at = (m, k) => (m.has(k) ? m.get(k) : -Infinity);
 const median = (a) => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
@@ -106,7 +106,7 @@ class RoadAlerts {
             if (kind && t - at(this.last, kind + id) > AGAIN_MS && (!hit || s.x < hit.x)) hit = { kind, id, type: s.type, x: s.x, y: s.y, vy: s.vy };
         });
         if (hit) { this.last.set(hit.kind + hit.id, t); this.shown = Object.assign({ at: t }, hit); this.fired++; }
-        // the shown warning follows its object while seen, for up to 2.5 s
+        // the shown warning follows its object while seen, for up to SHOW_MS
         if (this.shown) {
             const s = st.get(this.shown.id);
             if (t - this.shown.at > SHOW_MS || (!s && !seen.has(this.shown.id))) this.shown = null;

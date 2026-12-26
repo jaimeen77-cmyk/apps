@@ -6,14 +6,14 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
 const app = path.join(__dirname, '../../apps/cluster_redline');
 const I = require(app + '/ice-hud'), DC = require(app + '/display-config'), { settings } = require(app + '/policy'), { demand } = require(app + '/data-demand');
 // settings
-{ const c = settings({}); assert.deepStrictEqual([c.hudIce, c.hudIceTemp, c.hudIceCold, c.hudIceColdTemp, c.hudIceShow], ['off', 3, 'off', 15, 'always']);
+{ const c = settings({}); assert.deepStrictEqual([c.hudIce, c.hudIceTemp, c.hudIceCold, c.hudIceColdTemp, c.hudIceShow], ['off', 3, 'off', 15, '10s']);
   assert.strictEqual(settings({ hudIceTemp: 7 }).hudIceTemp, 3); assert.strictEqual(settings({ hudIceColdTemp: 20 }).hudIceColdTemp, 20); }
 // read only while on
 { const d = (c) => demand(settings(Object.assign({ appEnabled: true, hudDesign: 'rl-standard', hudAuxConfig: JSON.stringify({ mode: 'off', items: [] }) }, c)), null).aux;
   assert(!d({}).has('outside') && !d({}).has('tyres'), 'off: not read'); assert(d({ hudIce: 'on' }).has('outside')); assert(d({ hudIceCold: 'on' }).has('tyres')); }
 assert.strictEqual(I.meanTyre({ FL: 8, FR: 9, RL: 7, RR: null }), 8); assert.strictEqual(I.meanTyre(null), null);
 // the ice warning: at or under the limit, held; it clears 1 °C over it
-{ const c = settings({ hudIce: 'on' }), a = new I.IceAlert();
+{ const c = settings({ hudIce: 'on', hudIceShow: 'always' }), a = new I.IceAlert();
   assert.strictEqual(a.tick(settings({}), 0, null, true, 0), null, 'off: nothing');
   assert.strictEqual(a.tick(c, 3.5, null, true, 0), null);
   assert.strictEqual(a.tick(c, 3, null, true, 1000), null, 'not yet held');
@@ -48,8 +48,8 @@ if (process.argv[2]) {
   { const IB = require(js + '/ice-hud'); [{ ice: 2, cold: null, coldLimit: 15 }, { ice: null, cold: 8, coldLimit: 15 }, IB.SAMPLE].forEach((x) => { const cv = IB.drawSized(x, 270, 96); assert.strictEqual(cv.w, 270); }); }
   p.selectTab(0); assert.strictEqual(p.keys()[p.keys().indexOf('hudLamps') + 1], 'hudAlerts', 'Alerts after HUD lamps');
   p.activate(p.keys().indexOf('hudLamps')); ['hudWarm', 'hudTpms', 'hudDoorAlert', 'hudIce'].forEach((k) => assert(!p.keys().includes(k), k + ' not in HUD lamps')); p.back();
-  p.activate(p.keys().indexOf('hudAlerts')); assert.deepStrictEqual(p.keys(), ['hudDanger', 'hudWarm', 'hudDoorAlert', 'hudBadgeBox']);
-  p.activate(p.keys().indexOf('hudDanger')); assert.deepStrictEqual(p.keys(), ['hudCutin', 'hudVru', 'hudTpms', 'hudIce', 'hudRest', 'hudBattery']);
+  p.activate(p.keys().indexOf('hudAlerts')); assert.deepStrictEqual(p.keys(), ['hudDanger', 'hudCarAlerts', 'hudDoorAlert', 'hudBadgeBox']);
+  p.activate(p.keys().indexOf('hudDanger')); assert.deepStrictEqual(p.keys(), ['hudCutin', 'hudVru', 'hudTpms', 'hudIce', 'hudRest', 'hudBattery', 'hudWarm']);
   p.focus = p.keys().indexOf('hudIce'); p.activate(); assert.strictEqual(p.open, 'ice');
   const tap = (id) => p.draw(new Canvas(1600, 520)).targets.find((t) => t.id === id).run();
   tap('ice-hudIce-2'); assert.deepStrictEqual([v.hudIce, v.hudIceTemp], ['on', 2]); tap('ice-hudIce-off'); assert.strictEqual(v.hudIce, 'off');

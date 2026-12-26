@@ -2,6 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.2 (danger alerts and guidance each in one place, 10 s alerts)
+
+- The user: cut-in and pedestrian / cyclist warnings show for up to 2 s (2.5 s before), on the lane picture and as a badge.
+- **10 s only** is now the default for tyre pressure and ice / cold tyres (always before). A choice of always made in the car stays, and so does the one in a screen saved on the phone before or in a favorite. Rest and low battery show 10 s as before.
+- Engine warm-up: new **Show**, until warm or 10 s only (default). With 10 s the badge goes, the lower red zone stays until the oil is warm.
+- Engine warm-up moved into **Danger alerts** in the car (Basic → Alerts) and in the phone app. Its place on the HUD stays its own.
+- Guidance in one place. In the car the Navigation display settings tab has the traffic light too (moved from HUD lamps), and Navigation display switches direction, text, lanes, distance to destination and traffic light one by one. In the phone app 길안내 (Guidance) holds the five with their settings.
+- The user: under each feature and alert, in the car and in the phone app, one line says whether it **stays** (계속) or shows only **a moment** (잠깐), and when.
+- What an alert overlaps on the HUD: **hidden** (가려짐) or **not hidden** (안 가려짐), for the parking radar, the door-open warning, the danger alerts and the vehicle alerts. As before by default: hidden for the parking radar and the vehicle alerts, not hidden for the other two. The turn signals and the blind spot signs stay with all but the parking radar. With both set to hidden, an open door comes before a danger alert.
+- Vehicle alerts have a screen of their own in the car (Basic → Alerts): which ones, and hidden or not.
+- HUD message app **1.22** (lead-car helper 0.15.27): in the two groups each item opens by itself. A group's switch turns off all of it, and on again brings back only what was on.
+- Not tried in a car or on a real phone. Tests: `road-danger`, `road-alerts`, `warm-up`, `phone-settings`, `phone-share`, `next-turn`, `alert-clear`.
+
 ## HUD Redline 1.7.1 (a favorite just loaded shows at full strength)
 
 - Found by the check of 1.6.122: after **Load** on the Favorites screen the whole HUD preview (layout, features, guidance) was drawn at 35 % for as long as that screen stayed open. 1.6.122 previews a loaded favorite as `Design` (the common screen), which counted as a part being placed, so everything else was drawn faint. `Design` is now a whole-screen preview, like `Screen`. What is loaded, and the HUD after leaving the screen, were right.

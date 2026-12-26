@@ -2,7 +2,7 @@
 // 1.3.100: cut-in and pedestrian / cyclist warnings (road-alerts.js, the rules worked out on the user's 32 recorded scenes):
 // a car that drove beside us coming into our lane warns; a car crossing at a junction, a car overtaking beside us, our own
 // lane change and a far person crossing do not; a pedestrian in our path within 2.5 s does; one object 3 s apart; the
-// warning follows its object up to 2.5 s; the lane picture draws it; the option (HUD lamps) is on by default.
+// warning follows its object up to 2 s; the lane picture draws it; the option (HUD lamps) is on by default.
 const assert=require('assert'),path=require('path');
 const {RoadAlerts}=require('../../apps/cluster_redline/road-alerts'),{settings}=require('../../apps/cluster_redline/policy');
 assert.strictEqual(settings({}).hudRoadAlerts,'on');assert.strictEqual(settings({hudRoadAlerts:'off'}).hudRoadAlerts,'off');

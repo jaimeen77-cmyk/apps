@@ -15,6 +15,9 @@ assert.strictEqual(settings({}).soundVru, 'off'); assert.strictEqual(settings({}
 const cross = (a) => { let hit = null; for (let i = 0; i < 14; i++) { const h = a.frame(1000 + i * 150, 30, [{ id: 1, type: 0, x: 24 - i * 1.25, y: 1.0 - i * 0.05 }], [{ y: 1.7, angle: 0 }, { y: -1.7, angle: 0 }]); hit = hit || h; } return hit; };
 { const a = new RoadAlerts(); a.choose({ cutin: false, vru: true }); const h = cross(a); assert(h && h.kind === 'vru'); assert(a.view(3000)); a.choose({ cutin: true, vru: false }); assert.strictEqual(a.view(3000), null);
   const b = new RoadAlerts(); b.choose({ cutin: true, vru: false }); assert.strictEqual(cross(b), null, 'off: no warning, so no sound'); }
+// (1.7.2, the user) a warning still seen stays 2 s, no longer
+{ const a = new RoadAlerts(); assert(cross(a)); const t0 = a.shown.at, seen = (t) => { a.frame(t, 30, [{ id: 1, type: 0, x: 5, y: 0.3 }], []); return !!a.view(t); };
+  for (let t = Math.max(t0, 2950) + 100; t <= t0 + 2000; t += 50) assert(seen(t), String(t - t0)); assert(!seen(t0 + 2050)); }
 // the helper gone: a warning does not stay
 { const a = new RoadAlerts(); a.shown = { at: 0, kind: 'vru', type: 0, x: 9, y: 0 }; a.frameAt = 5; assert(a.view(100)); assert(a.view(1000)); assert.strictEqual(a.view(1200), null); }
 // the danger alerts' switch in the HUD arrangement

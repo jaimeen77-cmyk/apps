@@ -42,13 +42,14 @@ input[type=range]{flex:1;min-width:0;height:36px;accent-color:#C32A39}
 .row s,.flip s{flex:none;text-decoration:none;width:46px;height:26px;border-radius:13px;background:#454B53;position:relative}
 .row s:after,.flip s:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#C3C8CE;left:3px;top:3px}
 .row .on,.flip .on{background:#C32A39}.row .on:after,.flip .on:after{left:23px;background:#fff}
+.nm .wh{color:#D9A66B}
 .fx{border-bottom:1px solid #1E2328}.fh{display:flex;align-items:stretch}
 .nm{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 0 9px 4px;min-height:56px}.nm>div{min-width:0}
 .nm em{flex:none;width:18px;height:18px;display:flex;align-items:center;justify-content:center}button.nm em:before{content:"";width:9px;height:9px;border:solid #C9CFD6;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg)}button.nm em.open:before{transform:translateY(-2px) rotate(45deg);border-color:#FF6674}
 .flip{flex:none;display:flex;align-items:center;padding:0 4px 0 14px}
 .bx{background:#1A1F24;border:1px solid #2B3138;border-radius:10px;padding:2px 12px 10px;margin:0 0 12px}
 .bx .row{border-bottom:0;border-top:1px solid #2B3138;min-height:48px;padding:8px 0}.bx>:first-child{border-top:0}
-.op{border-top:1px solid #2B3138;padding:8px 0 10px}.op.sub{border-top:0;padding:0 0 10px}.lb{font-size:14px;color:#C9CFD6;padding-bottom:6px}
+.op{border-top:1px solid #2B3138;padding:8px 0 10px}.it{border-top:1px solid #2B3138}.it .nm{padding-left:0}.in{border-left:2px solid #3A4350;margin:0 0 10px 8px;padding-left:14px}.in>:first-child{border-top:0;padding-top:2px}.lb{font-size:14px;color:#C9CFD6;padding-bottom:6px}
 .op .chips button{background:#2B3138;border-color:#2B3138;padding:7px 12px}.op .chips .on{border-color:#FF6674}.op .chips .car{border:1.5px dashed #A3ABB5}.bx .note{padding:8px 0 0}
 .ask{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
 .ask>div{background:#1E2328;border-radius:14px;padding:20px;width:100%;max-width:380px}.ask b{font-size:18px}.ask p{color:#C9CFD6;margin:8px 0 6px;font-size:15px}
