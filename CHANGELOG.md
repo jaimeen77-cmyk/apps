@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.122 (a favorite leaves the drive modes and the cluster alone; the HUD status line says why)
+
+- A cafe user had Sport, Comfort and Eco set to the stock display and still read "HUD now: Redline shown". Reproduced in two cases, both as set: route guidance on (the **Navigation display** setting shows the Redline guidance over the stock HUD in every drive mode, by default), and a drive mode of **Other modes**, such as Adaptive, set to the Redline app. Which of the two it was is not known. The line said the same for both.
+- The line now names the drive mode the car is in, says when **only the guidance** is Redline, and says "stock display in this drive mode (setting)" where it said "not shown (stock)".
+- The user: loading a **favorite** also changed the drive-mode display and the BC pages, and it got tangled. The HUD display setting window (drive-mode display, BC mode, 0-100 screen, Waze, ACC) and the cluster are no longer part of it. The HUD's design is its look and still comes, with the features, places and sizes, guidance, alerts, calls / messages and the vehicle settings.
+- What is registered is the HUD as it is seen then: in a drive mode with its own screen, a favorite or a BC page, that screen; on the stock display, the common screen.
+- A favorite registered from now on always shows its look in the drive modes set to it; for the stock display choose **Stock display** there. One registered before keeps working: Load leaves out the same things, and a drive mode set to it shows what it did, so one registered with that mode on the stock display is still stock there until registered again.
+- Load goes to the common screen, and says so when the drive mode now shows another one. The cluster's part is still stored for a drive mode of the cluster, but not loaded. For all settings use **Export settings**.
+- Not tried in a car. Tests: `hud-status`, `favorites-roundtrip`, `fav-bc-mix`, `mode-fav`.
+
 ## HUD Redline 1.6.121 (the greeting has the given name again)
 
 - The user: the greeting always has the family name alone; it used to have the given or the whole name.
