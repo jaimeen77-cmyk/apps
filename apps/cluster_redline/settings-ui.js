@@ -2032,11 +2032,11 @@ class SettingsPage{
   ['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')Object.assign(out,v);});return out;}
  // the settings a favourite changes; a display in BC mode: its screen also goes where BC mode keeps the display's own one
  // (it comes back as BC mode ends; the page shows meanwhile, as before)
- // (1.6.122, the user: "only the HUD's look that was seen when it was saved") the HUD's look and the calls / messages on or off,
- // nothing else: the drive modes, the BC pages, the cluster, the car's own values and the rest stay. One registered before
- // holds everything: its HUD part is taken, with the screen it had for the drive mode now
+ // (1.6.122, the user: "the HUD's look and the vehicle settings come; without the HUD's and the cluster's setting windows nothing gets
+ // tangled") everything but those two windows (MF.STAY; the HUD's design is its look and comes). One registered before holds the
+ // window too: left out, but the screen it had for the drive mode now is its look
  favChanges(fav){const v=this.favValues(fav),mode=this.hudMode(),e=mode&&MF.entryOf(v,'hud',D.groupOf(mode)),out={};if(e&&e.screen)Object.assign(v,D.screenValues(e.screen,'hud'));
-  Object.keys(v).forEach(k=>{if(MF.mine('hud',k)||FAV_LINKS.includes(k))out[k]=v[k];});return this.changesTo(out);}
+  Object.keys(v).forEach(k=>{if(!MF.STAY.test(k))out[k]=v[k];});return this.changesTo(out);}
  // the drive mode the background app sees now, or null
  hudMode(){const s=this.liveState,o=s&&s.outputs&&s.outputs.hud;return o&&o.mode||null;}
  // the HUD's settings as it shows now: the common screen, the drive mode's own one, its favourite, or the BC page with its features
@@ -2049,10 +2049,10 @@ class SettingsPage{
   else if(bc){const own=BF.now(k=>this.settings.get(k));if(own)Object.assign(v,BF.unpack(own,this.featKeys(),k=>defaultOf(this.settings.schema,k)));}
   else if(e.out==='redline'&&e.screen)Object.assign(v,D.screenValues(e.screen,'hud'));
   return v;}
- // a favourite as stored: the HUD's look, and the cluster's for a drive mode of the cluster (never loaded). In a drive mode it
- // always shows its look: the stock display has its own button there
+ // a favourite as stored, without the HUD's setting window; the cluster only for a drive mode of the cluster set to it
+ // (never loaded). In a drive mode it always shows its look: the stock display has its own button there
  favText(v,at){const schema=this.settings.schema,values={};
-  favKeys(schema).forEach(k=>{if((MF.mine('hud',k)||MF.mine('cluster',k)||/^((sport|all)ClusterOutput|clusterModeSetup)$/.test(k))&&v[k]!==undefined&&v[k]!==defaultOf(schema,k))values[k]=v[k];});
+  favKeys(schema).forEach(k=>{if((!MF.STAY.test(k)||/^(cluster\w+|(sport|all)ClusterOutput)$/.test(k))&&v[k]!==undefined&&v[k]!==defaultOf(schema,k))values[k]=v[k];});
   FAV_LINKS.forEach(k=>{values[k]=linkOf(v[k]);});
   if(values.clusterModeSetup)values.clusterModeSetup=MF.withoutFavs(values.clusterModeSetup,'cluster',Object.assign({},this.config(),v),q=>this.settings.get(q),schema);
   const all={};D.MODE_GROUPS.forEach(g=>{all[g]={out:'redline'};});values.hudModeSetup=JSON.stringify(all);
@@ -2118,7 +2118,7 @@ class SettingsPage{
  favPage(fav){const values=this.favValues(fav),schema=this.settings.schema;return new SettingsPage({schema,get:k=>values[k]!==undefined?values[k]:this.settings.get(k),set:()=>{},setMany:()=>{}},null,'');}
  favSummary(fav){if(fav.summary&&fav.summaryLang===tr('Favorite'))return fav.summary;fav.summaryLang=tr('Favorite');return (fav.summary=this.favSummaryOf(fav));}
  favSummaryOf(fav){const p=this.favPage(fav),c=p.config(),name=d=>RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
-  const aux=d=>{try{return String(p.value({key:'aux'},c));}catch(e){return '';}};p.tab=1;const a=aux();return name('hud')+(a?' · '+a:'');}
+  p.tab=1;return 'HUD '+name('hud')+' · '+p.value({key:'aux'},c);}
  favWhen(fav){const d=new Date(fav.savedAt||0),z=v=>(v<10?'0':'')+v;return isFinite(d)?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()):'';}
  // ---- (1.6.98, the user) the HUD screens kept on the phone (phone-screens.js): taken over whole, into a favourite, for a BC
  // page or for a drive mode; only while the phone app and the car are connected
@@ -2247,11 +2247,11 @@ class SettingsPage{
   const links=()=>{const v=this.favValues(fav);if(!FAV_LINKS.some(k=>v[k]))return tr('As set now');return LINKS.filter(l=>FAV_LINKS.includes(l[0])&&v[l[0]]==='on').map(l=>tr(l[1])).join(' · ')||tr('Off');};
   const value=(k,d)=>{if(k==='links')return links();if(k==='design')return RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):tr('Default design')+' · '+t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
    try{return String(p.value(item(k),c));}catch(e){return '-';}};
-  // (1.6.122) only what it loads: the HUD's look
-  const cols=[['Layout',1,['design','aux']],['HUD lamps',1,['hudLamps','links']],['NAV display setting',3,['navDisplayMode','navColor']]];
+  // (1.6.122) what it loads: not the cluster and the drive modes
+  const cols=[['Basic settings',0,['engineProfile','powerUnit','torqueUnit','shiftGoal','links']],['HUD',1,['design','aux','hudLamps']],['NAV display setting',3,['navDisplayMode','navColor']]];
   const cw=478,gap=10,top=146,bottom=440;
   cols.forEach(([title,tab,keys],i)=>{
-   const x=84+i*(cw+gap),d=tab===2?'cluster':'hud';p.tab=tab;cv.roundRect(x,top,cw,bottom-top,10,[18,22,28,215]);cv.text(tr(title),x+16,top+32,24,'#f3f5f7',{font:'bold'});
+   const x=84+i*(cw+gap),d=tab===2?'cluster':'hud';p.tab=tab;cv.roundRect(x,top,cw,bottom-top,10,[18,22,28,215]);cv.text(tab===1?title:t(title),x+16,top+32,24,'#f3f5f7',{font:'bold'});
    let y=top+66;
    keys.forEach(k=>{if(!item(k))return;const v=value(k,d),l=label(k);
     // label and value on one line when they fit; otherwise the label above and the value below (two lines at ' · ' / ' / ')
@@ -2266,7 +2266,7 @@ class SettingsPage{
   this.button(cv,targets,tr('Load'),84,454,360,54,()=>{this.choice=0;this.loadFavorite(this.favIndex);},false,'favview-0');
   this.button(cv,targets,t('Back'),460,454,240,54,()=>this.back(),false,'favview-1');
   const m=this.favMessage;if(m&&m.n===this.favIndex&&Date.now()-m.at<4000)cv.text(m.text,720,488,22,'#ffad45',{literal:true});
-  else cv.text(tr('A favorite keeps the HUD as it shows now. The drive modes and the other settings stay as they are.'),720,488,19,'#91a1b6',{literal:true});
+  else cv.text(tr("The HUD's look and the vehicle settings are loaded. Drive modes, BC mode and the cluster stay as set."),720,488,19,'#91a1b6',{literal:true});
  }
  setValues(values){
   if(typeof this.settings.setMany==='function')this.settings.setMany(values);

@@ -62,7 +62,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
 | | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
 | | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-preset) |
-| | Favorites | Save the HUD look in 5 slots and load them at once | [8](#8-favorites) |
+| | Favorites | Save the HUD look and settings in 5 slots and load them at once | [8](#8-favorites) |
 | | QR log collection | Logs and car values to a phone | [4-6](#4-6-qr-log-collection) |
 | | Lead-car helper | Reads (only reads) car values the app's own rights cannot, and passes them on | [10](#10-the-lead-car-helper-and-the-cars-values) |
 
@@ -194,7 +194,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
 | **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
-| **Favorites** | save the HUD's look in 5 slots and load it |
+| **Favorites** | save the HUD's look and settings in 5 slots and load it |
 
 - **Controls**: touch the screen, or turn the iDrive controller to a row and press. Change tabs with the tabs at the top or the button row at the bottom.
 - The text on the right of a row is its value now. Pressing a row changes the value or opens its screen; **Back** returns.
@@ -1328,7 +1328,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 ![Favorites](../screenshots/cluster_redline/manual/t4-fav-en.jpg)
 
-Save **the HUD as it shows now** (design, readouts, features, positions and sizes, guidance look, calls / texts on or off) in five slots and switch in one go. Since 1.6.122 loading one leaves the drive-mode display, the BC pages, the cluster and the vehicle settings as they are.
+Save the HUD as it shows now (design, readouts, features, positions and sizes, guidance look) with the vehicle settings, alerts and calls / texts on or off in five slots, and switch in one go. Since 1.6.122 loading one leaves the **HUD display setting** window (drive-mode display, BC mode, 0-100 screen, Waze, ACC) and the **cluster** as they are. The HUD's design is loaded.
 
 **One press on Load loads the favourite and shows it on the HUD while the Favorites screen is open** (1.5.9): it goes into the common screen, the HUD features switched on with samples at their places. Leaving keeps it loaded. (1.5.2's pictures took too much memory and are gone.)
 

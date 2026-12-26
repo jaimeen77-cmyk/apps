@@ -8,6 +8,9 @@ const D = require('./display-config'), presence = require('./preview-presence');
 const FAV = /^fav([1-5])$/, COUNT = 5;
 const HUD_MORE = ['musicLook', 'musicNone', 'musicTint', 'linkTel', 'linkKakao', 'linkSms'];   // link... (1.6.110): only in a favourite registered since, else as set
 const KEEP = /^hud(ModeSetup$|HeadwayCorrection$|HeadwayGapUnit$|Msg$|MsgFlip$|Acc(OffsetX|OffsetY|Scale|ScaleX|ScaleY)$|TpmsUnit$|TpmsLow$)|^clusterModeSetup$/;
+// (1.6.122, the user) not in a favourite: the HUD display setting window but its design (the drive modes, BC mode, the 0-100
+// screen, Waze and ACC), and the cluster whole
+const STAY = /^(cluster\w+|hudModeSetup|(sport|all)(Hud|Cluster)Output|bc[A-Z]\w*|hudLaunch|launchBest|launchRuns|hudHideWaze|hudYieldAcc|hudAcc(OffsetX|OffsetY|Scale|ScaleX|ScaleY))$/;
 const numberOf = (out) => { const m = FAV.exec(String(out || '')); return m ? Number(m[1]) : 0; };
 const used = (raw) => !!raw && ['hudModeSetup', 'clusterModeSetup'].some((k) => typeof raw[k] === 'string' && raw[k].indexOf('"fav') >= 0);
 const mine = (d, k) => (d === 'hud' ? /^(hud|nav)/.test(k) || HUD_MORE.indexOf(k) >= 0 : /^cluster/.test(k)) && !KEEP.test(k);
@@ -50,7 +53,7 @@ class ModeFav {
         ['hud', 'cluster'].forEach((d) => {
             if (typeof raw[d + 'ModeSetup'] !== 'string' || raw[d + 'ModeSetup'].indexOf('"fav') < 0) return;
             const all = D.modeSetupCopy(base, d), p = pick[d], fav = p.n && held !== d ? parse(text[d]) : null;
-            if (fav) { const v = valuesOf(fav, schema); Object.keys(v).forEach((k) => { if (mine(d, k)) over[k] = v[k]; }); all[p.entry] = Object.assign(entryOf(v, d, p.group), { fav: p.n }); }
+            if (fav) { const v = valuesOf(fav, schema); Object.keys(v).forEach((k) => { if (mine(d, k) && !(d === 'hud' && STAY.test(k))) over[k] = v[k]; }); all[p.entry] = Object.assign(entryOf(v, d, p.group), { fav: p.n }); }
             else if (p.n) all[p.entry] = { out: held === d ? 'redline' : 'stock', fav: p.n };   // the slot empty: the car's own display
             over[d + 'ModeSetup'] = JSON.stringify(all);
         });
@@ -59,4 +62,4 @@ class ModeFav {
         return config;
     }
 }
-module.exports = { ModeFav, numberOf, used, entryOf, valuesOf, withoutFavs, parse, mine, COUNT };
+module.exports = { ModeFav, numberOf, used, entryOf, valuesOf, withoutFavs, parse, mine, STAY, COUNT };

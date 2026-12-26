@@ -9,15 +9,15 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
  v.favorite1=JSON.stringify({version:1,savedAt:1,values:{hudDesign:'rl-aux',shiftRpm:6000}});v.favorite2=JSON.stringify({version:1,savedAt:2,values:{hudDesign:'rl-gg'}});
  const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},setMany:o=>Object.assign(v,o)};const p=new SettingsPage(st,()=>{},'t');p.selectTab(4);return {p,v};}
 {const {p,v}=page();
- p.favAction(1,1);assert.strictEqual(v.hudDesign,'rl-aux','(1.5.9) one press loads it');assert.strictEqual(v.shiftRpm,5000,'(1.6.122) the HUD\'s look only: the car\'s own values stay');const pv=D.layoutPreview(settings(v));assert(pv&&pv.display==='hud','and shows it on the HUD: '+v.layoutPreview);
+ p.favAction(1,1);assert.strictEqual(v.hudDesign,'rl-aux','(1.5.9) one press loads it');assert.strictEqual(v.shiftRpm,6000);const pv=D.layoutPreview(settings(v));assert(pv&&pv.display==='hud','and shows it on the HUD: '+v.layoutPreview);
  assert.strictEqual(pv.mode,'on','the features switched on show with samples (weather at its place)');assert(D.previewShows(pv,true,()=>false)&&!D.previewShows(pv,false,()=>false));
- p.favAction(2,1);assert.strictEqual(v.hudDesign,'rl-gg','another favourite loaded');assert.strictEqual(v.shiftRpm,5000);
+ p.favAction(2,1);assert.strictEqual(v.hudDesign,'rl-gg','another favourite loaded');assert.strictEqual(v.shiftRpm,spec.settings.find(s=>s.key==='shiftRpm').default,'its own values (defaults for what it does not list)');
  p.back();assert.strictEqual(v.hudDesign,'rl-gg','Back: stays loaded');assert.strictEqual(v.layoutPreview,'','the HUD preview ends');}
 {const {p,v}=page();p.focus=1;p.activate();assert.strictEqual(v.hudDesign,'rl-aux','the controller: one press');p.selectTab(0);assert.strictEqual(v.hudDesign,'rl-aux','kept after leaving the tab');assert.strictEqual(v.layoutPreview,'');
  const q=page();q.p.favAction(1,1);q.p.leave();assert.strictEqual(q.v.hudDesign,'rl-aux','left the screen: kept');assert.strictEqual(q.v.layoutPreview,'');}
 // the user's case: favourite 1 with the cluster's auxiliary values and the weather moved, favourite 2 loaded, then 1 (one press each)
 {const {p,v}=page();Object.assign(v,{clusterAuxConfig:JSON.stringify({mode:'values',items:['oil','coolant']}),hudWeatherOffsetX:-80,hudWeatherOffsetY:-30});p.registerFavorite(3);
- p.favAction(2,1);assert.strictEqual(v.hudWeatherOffsetX,spec.settings.find(s=>s.key==='hudWeatherOffsetX')?spec.settings.find(s=>s.key==='hudWeatherOffsetX').default:v.hudWeatherOffsetX,'defaults for what it does not list');p.selectTab(0);p.selectTab(4);p.favAction(3,1);p.selectTab(0);
+ p.favAction(2,1);assert.notDeepStrictEqual([v.hudWeatherOffsetX,v.hudWeatherOffsetY],[-80,-30]);p.selectTab(0);p.selectTab(4);p.favAction(3,1);p.selectTab(0);
  assert.strictEqual(v.clusterAuxConfig,JSON.stringify({mode:'values',items:['oil','coolant']}),'(1.6.122) the cluster stays');assert.deepStrictEqual([v.hudWeatherOffsetX,v.hudWeatherOffsetY],[-80,-30],'the weather\'s place back');}
 // (1.5.9, the user: the cluster's auxiliary values not kept) the cluster in BC mode shows its page's screen and keeps its own
 // aside (bcCommon): a favourite registers the cluster's own screen, and a load puts the favourite's there (it comes back as
