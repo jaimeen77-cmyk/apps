@@ -67,6 +67,8 @@ final class Decorate {
     void close() { if (Screens.changed == changed) Screens.changed = null; view(); web.destroy(); }
     /** The back key: the page's own step back, or else what it does everywhere. */
     void back(Runnable other) { if (!ready) other.run(); else web.evaluateJavascript("goBack()", r -> { if (!"true".equals(r)) other.run(); }); }
+    /** (1.23) The page shows the HUD's picture alone, the phone lying on its side: this app's bars and the phone's away. */
+    @JavascriptInterface public void full(boolean on) { a.runOnUiThread(() -> { if (a instanceof MainActivity) ((MainActivity) a).full(on); }); }
     private void tell() { if (ready) try { web.evaluateJavascript("fromPhone(" + Screens.now(a) + ")", null); } catch (JSONException e) { /* not possible: only text and numbers */ } }
 
     // ---- called by the page, on a thread of the WebView's
