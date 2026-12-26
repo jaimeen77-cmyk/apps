@@ -252,7 +252,7 @@ function wanted(need) {
 }
 /** The probe's state for the app: {on, child, avail: {sid: bool}, values: {field: {n, hex, at}}, missing}. */
 class Probe {
-    constructor(root) { this.root = root || ROOT; this.reset(); }
+    constructor(root) { this.root = root || ROOT; this.coverLog = new (require('./cover-log').CoverLog)(); this.reset(); }   // 0.15.23: the cover check outlives a restart of the probe
     reset() { this.coverWant = this.coverWant || 0; this.coverArt = this.coverArt || new Cover(); this.on = false; this.child = 'off'; this.avail = {}; this.values = {}; this.missing = []; this.list = []; this.lines = []; this.seen = {}; this.found = {}; this.inst = {}; this.since = null; this.media = []; }
     // 0.13.30 (the user: no log collection but what the app's features need): this.need, the app's features' groups
     // (needOf), subscribes only their fields; null: all (as before)
@@ -289,6 +289,7 @@ class Probe {
         const k = p[1] + ' ' + p[2], seen = this.seen[k] || (this.seen[k] = { n: 0, hex: '' }); seen.n++; seen.hex = p[3].slice(0, 64);
         const s = this.list.find((x) => hex(x.sid) === p[1] && hex(x.event) === p[2]); if (!s) return false;
         const h = /^[0-9a-f]*$/i.test(p[3]) ? p[3].slice(0, (LONG[s.field] || MAX_BYTES) * 2).toLowerCase() : '', key = inst ? s.field + '@' + inst : s.field;
+        if (s.field === 'currentItemMetadata' && this.coverLog.on) this.coverLog.item(inst || s.inst, p[3], LONG.currentItemMetadata, now || Date.now());   // 0.15.23
         const v = this.values[key] || (this.values[key] = { n: 0, hex: null, at: null });
         const changed = v.hex !== h; v.n++; v.hex = h; v.at = now || Date.now();
         // 0.13.15: each wipe counted (its start), so the app sees every one though it reads the values once a second
@@ -301,7 +302,7 @@ class Probe {
     /** 0.13.22: the song now, its cover's state, and the cover itself while the app does not have this one yet. */
     music(now, light) {
         const s = songOf(this.values); if (!s) return null;
-        this.coverArt.update(s.cover, now || Date.now()); const c = Object.assign({}, this.coverArt.info);
+        this.coverArt.update(s.cover, now || Date.now()); this.coverLog.look(s.inst, this.coverArt.info, now || Date.now()); const c = Object.assign({}, this.coverArt.info);
         // (0.14.5) the cover's pixels only in the once-a-second messages, not in each value change's; (0.14.21, app 1.6.27, the
         // user: the cluster's Music a second late on a new song) a new cover's pixels once at once in the next one too
         if (this.coverArt.data && this.coverWant !== c.seq && (!light || this.coverArt.sent !== c.seq)) { c.data = this.coverArt.data; this.coverArt.sent = c.seq; }

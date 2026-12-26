@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.114 (value check: the album cover with an iPhone), lead helper 0.15.23
+
+- The user: with an iPhone the cluster's Music layout shows only the note. The note stands for a song that came without a cover. The helper reads covers only where Android Auto and the USB keep them; where CarPlay keeps them, and in what kind, was never seen in a car.
+- While the **Probe log** is on, probe.txt has *album cover check*: for each source's last 8 songs how long the item was (and whether the cover's entry is cut off), the cover's file, its size and kind, and what the reader said. Titles and artists are not kept. Outside the known folders only a file's first bytes are looked at.
+- The covers shown are as before; the fix follows what the log says. Bluetooth is still not read (0.14.22). Not tried in a car. Test: `cover-log`.
+
 ## Seats Easy Access 0.19.3 (value check: the car's own power state)
 
 - The same G30 530i (ID6.5) as in 0.19.2: *Ignition now* reads Off with the ignition on too, so Comfort's `carOn` never comes on there and no move can start.
