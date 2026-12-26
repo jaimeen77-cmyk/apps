@@ -18,10 +18,11 @@ cp.execFileSync('node', [path.join(repo, entry.build.node)].concat(args, ['--out
 const tgz = path.join(out, fs.readdirSync(out)[0]), x = path.join(tmp, 'x'); fs.mkdirSync(x); cp.execFileSync('tar', ['-xzf', tgz, '-C', x]);
 const js = path.join(x, 'package/javascript');
 assert(fs.readFileSync(path.join(js, 'app.js')).equals(fs.readFileSync(path.join(repo, 'apps/seats_easy_access/main.js'))));
-['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js', 'seatlog.js', 'doorlog.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
+['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js', 'seatlog.js', 'doorlog.js', 'power.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
 assert(!fs.existsSync(path.join(js, 'helper.js')), '0.18.0: no link to the Seats helper');
 const manifest = fs.readFileSync(path.join(x, 'package/manifest.json'), 'utf8');
 assert(/personalization\.SessionManager/.test(manifest) && /personalization\.UserAccount/.test(manifest), 'the package may read the BMW profile');
+assert.deepStrictEqual(JSON.parse(manifest).proxies['de.bmw.infotainment.lifecycle.lifecycle.Lifecycle'], { attributes: { powerStateDetailed: 'rs' }, instances: 'Front' }, '0.19.3: and the power state');
 
 // --- a fake Comfort
 const SOCK = path.join(tmp, 'ctl.sock'), sent = [];
@@ -53,7 +54,12 @@ const server = net.createServer((c) => {
 });
 // --- a fake BMW profile: SessionManager.currentUserAccountReference, UserAccount.name
 let ref = 'acct-A'; const NAMES = { 'acct-A': '서울II잼', 'acct-B': '운전자 B' };
-const signals = { hasNative: () => true, proxy: (iface, inst) => Promise.resolve({ shutdown() {},
+// 0.19.3: the head unit's power state (Lifecycle.powerStateDetailed): pushed, and read again while the screen is shown
+let power = 0x63, pushPower = null, powerReads = 0;
+const signals = { hasNative: () => true, watch: (iface, inst, handlers) => {
+    assert.strictEqual(iface + ' ' + inst, 'de.bmw.infotainment.lifecycle.lifecycle.Lifecycle Front'); pushPower = handlers.powerStateDetailed; setTimeout(() => pushPower(power), 50);
+    return Promise.resolve({ available: true, error: null, shutdown: () => Promise.resolve(), proxy: { getValue: () => { powerReads++; return Promise.resolve(power); } } });
+}, proxy: (iface, inst) => Promise.resolve({ shutdown() {},
     getValue: (f) => Promise.resolve(iface.endsWith('SessionManager') ? { value: ref } : f === 'name' ? NAMES[inst] || '' : '') }) };
 // a clock the ignition logic runs on (the poll timer is real, the waits are moved forward)
 let offset = 0; const now = () => Date.now() + offset;
@@ -88,6 +94,19 @@ server.listen(SOCK, async () => {
         await scr.render(true); assert(!last.targets.some((q) => ['logs', 'occ', 'off-exit', 'early'].indexOf(q.key) >= 0), 'only the app switch');
         await tap('app'); assert.strictEqual(bg.seats.status().appOn, false); assert.strictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).appOn, false, 'kept');
         await tap('app'); assert.strictEqual(bg.seats.status().appOn, true);
+        // 0.19.3: the power state shown with its values before, kept, logged; nothing sent for it
+        assert.strictEqual(bg.seats.status().power, 'ok'); assert.deepStrictEqual(bg.seats.status().powers, ['63'], 'a number in hex, as in power.log');
+        const sentWas = sent.length; pushPower(0x64); pushPower(0x64); pushPower({ powerStateDetailed: 0x5c }); power = 0x22;
+        await until(() => bg.seats.status().powers[0] === '22', 9000, 'read again though not pushed');
+        assert.deepStrictEqual(bg.seats.status().powers, ['22', '5c', '64', '63']); assert(powerReads >= 1); assert.strictEqual(sent.length, sentWas, 'no move from it');
+        const P = require(path.join(js, 'power')), D = require(path.join(js, 'drivers')).Drivers;
+        assert.deepStrictEqual(new D(null, dataDir).powers(), ['22', '5c', '64', '63'], 'kept over a restart');
+        assert(/"k":"power","v":"5c","carOn":false/.test(fs.readFileSync(path.join(dataDir, 'seats.log'), 'utf8')));
+        let pt = 0; const none = new P.Power({ watch: () => Promise.resolve({ available: false, error: null }) }, { now: () => pt }).start();
+        assert.strictEqual(none.state(), 'waiting'); pt = 16000; assert.strictEqual(none.state(), 'none', 'a car that does not give it');
+        assert.strictEqual(new P.Power({ watch() {}, hasNative: () => false }).start().state(), 'failed');
+        const bad = new P.Power({ watch: () => Promise.resolve({ available: false, error: 'no config' }) }).start(); await wait(20); assert.strictEqual(bad.state(), 'failed');
+        assert.strictEqual(P.textOf('DRIVING'), 'DRIVING'); assert.strictEqual(P.textOf(null), '');
         // the saves: exit, M1, M2 (Comfort's own memories)
         assert.strictEqual(bg.seats.status().exitKnown, false, 'nothing kept yet');
         assert.strictEqual(bg.seats.status().offSeen, null, '0.19.2: the car not seen going off yet (off from the start does not count)');

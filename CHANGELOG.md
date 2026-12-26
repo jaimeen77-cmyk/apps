@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.19.3 (value check: the car's own power state)
+
+- The same G30 530i (ID6.5) as in 0.19.2: *Ignition now* reads Off with the ignition on too, so Comfort's `carOn` never comes on there and no move can start.
+- New line on the right, **Car power value**: the head unit's `Lifecycle.powerStateDetailed` now and its last values (kept in `drivers.json`, `powers`); each change also goes to `seats.log` with Comfort's `carOn`. On the user's car it is 63 with the ignition on and 64 off. The app package was already allowed to read it.
+- How the seat moves is unchanged: nothing uses the value yet. Not tried in a car. Tests: `seats-app`.
+- 시트 0.19.3 (값 확인): 오른쪽에 '차 전원 값'을 넣었습니다. iDrive가 알려 주는 전원 상태와 그 전 값들이 나옵니다. 시동을 켜도 '지금 시동'이 꺼짐으로 나오는 차에서 이 값이 시동을 따라 바뀌는지 보려는 것입니다. 시트가 움직이는 방식은 그대로입니다.
+
 ## HUD Redline 1.6.113 (plug-in hybrids: the rpm bar on electricity, the high-voltage battery, the car's own lanes)
 
 - A 530e driver of the Naver cafe, chosen by the user from mock-ups. Driving on electricity the rpm bar was empty: it now fills **blue with the electric power**, light blue while the car charges itself, and the rpm number reads **EV**. With the engine running nothing changes. Bars, arcs and rings do this; needle layouts keep the needle at 0.
