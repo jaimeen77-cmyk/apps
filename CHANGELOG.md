@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.5 (a speed camera file of your own, public cameras put back on their road)
+
+- The user, from a mock-up: NAV display setting, Speed cameras, **Upload a camera file (QR)**. A speed camera file the driver downloaded (`speedcam.bin`, or the zip with it as it is) goes from the phone to the car and fills the app's list up there: a camera with none of the list within 100 m that can check the same way is added, and a list camera whose way was not known takes it from the file's within 25 m where they agree (as *likely*, so still shown over the limit). The list's own places, limits and sections stay.
+- Sent once, it stays in use until another one is sent or it is deleted. A file that cannot be read changes nothing. The app has no such file with it.
+- It is kept on that car only (the app's data folder, readable by the app): no page, log, problem report or settings export has it.
+- The public list, put right from public data and the map only: 510 cameras whose coordinates were more than 30 m from any road (those of an address), and so hardly ever showed, are moved onto the road the list names (`tools/speed-cams/places.py`). 30,990 cameras; their ways worked out anew.
+- Lead-car helper 0.15.29 (`cams.js`). Not tried in a car. Tests: `my-cams` (new), `speed-cams`.
+
 ## HUD Redline 1.7.4 (every drive mode and BC page keeps its features)
 
 - The user: a drive mode takes the features along when it is set up and keeps them; with every feature off as Sport is set up Sport has none, with some on as Comfort is set up and saved Comfort has those; the BC pages the same, each its own.

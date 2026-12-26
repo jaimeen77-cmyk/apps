@@ -11,7 +11,7 @@
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib'), child = require('child_process');
 // 18885: 18884 is the GIF player's (127.0.0.1, lending GIFs to Cluster Redline); sharing it, one of the two could not listen
 const { Services } = require('./services');
-const GIFS = require('./gifs'), SETUP = require('./setup');
+const GIFS = require('./gifs'), SETUP = require('./setup'), CAMS = require('./cams');
 // 0.10.1 (the user): 18889. On the user's car another app answered on 18885 ("Invalid link"), so this page never opened.
 const PORT = 18889, BRIDGE = 'wlan_bridge', TAG = 'redline-lead-share', RULE_AGAIN_MS = 5000;
 const LOCAL = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16'], CHAIN = ['ip', 'filter', 'input'];
@@ -88,13 +88,14 @@ function tar(entries) {
     return Buffer.concat(parts);
 }
 class Share {
-    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); this.logs = true; this.gif = false; this.setup = false; this.report = false; this.readPlain = readPlain; this.used = {}; }
+    constructor(log, services) { this.log = log || (() => {}); this.server = null; this.dir = null; this.error = null; this.rule = null; this.services = services || new Services(); this.logs = true; this.gif = false; this.setup = false; this.report = false; this.cams = false; this.camsBusy = false; this.readPlain = readPlain; this.used = {}; }
     // c: the app's command ({share, dir} or 0.5.0's {share, file}). 0.13.0: {logs: false} without the logs (QR log
     // collection off), {gif: true} the phone's My GIFs page (gifs.js) open for uploads, {gifUsed: {scene: name}}
     sync(on, c) {
         const dir = on ? folderOf(c) : null;
         this.logs = !!on && !(c && c.logs === false); this.gif = !!on && !!(c && c.gif === true);
         this.setup = !!on && !!(c && c.setup === true); this.report = !!on && !!(c && c.report === true);   // (0.14.27) setup.js
+        this.cams = !!on && !!(c && c.cams === true);   // (0.15.29) cams.js
         this.used = c && c.gifUsed && typeof c.gifUsed === 'object' ? c.gifUsed : {};
         if (on && c && !dir) { this.error = 'folder not allowed: ' + String(c.dir || c.file || '').slice(0, 80); on = false; }
         if (on && dir) this.dir = dir;
@@ -159,6 +160,7 @@ class Share {
         const u = String(q.url || '/').split('?')[0].replace(/^\//, '');
         if (/^msg(\/|$)/.test(u) && this.messages) return this.messages.serve(q, r, u);   // (0.15.0) messages.js
         if (/^gif(\/|$)/.test(u)) return this.serveGif(q, r, u);
+        if (/^cams(\/|$)/.test(u)) return CAMS.serve(this, q, r, u);   // (0.15.29) cams.js
         if (/^(setup|report)(\/|$)/.test(u)) return SETUP.serve(this, q, r, u);
         if (q.method !== 'GET') { r.writeHead(405); return r.end(); }
         // (0.13.0) the logs only while QR log collection is on (the server may be open for the GIFs alone)
@@ -208,7 +210,7 @@ class Share {
     }
     status() { const l = addresses(), g = this.gif && this.dir ? GIFS.list(this.dir) : null;
         return { listening: !!this.server, urls: this.server ? l.map((a) => ({ iface: a.iface, url: 'http://' + a.ip + ':' + PORT + '/' })) : [], sizes: this.dir && this.logs ? this.sizes() : null, size: this.dir && this.logs ? this.sizes()['nav-probe.log'] : null, rule: this.rule, error: this.error,
-            logs: this.logs, msg: this.messages ? this.messages.status() : undefined, setup: this.setup, report: this.report, gif: g ? { on: true, count: g.length, bytes: g.reduce((a, f) => a + f.bytes, 0), names: g.slice(0, 8).map((f) => f.name) } : { on: false } }; }
+            logs: this.logs, msg: this.messages ? this.messages.status() : undefined, setup: this.setup, report: this.report, cams: this.cams, gif: g ? { on: true, count: g.length, bytes: g.reduce((a, f) => a + f.bytes, 0), names: g.slice(0, 8).map((f) => f.name) } : { on: false } }; }
     stop() { this.sync(false); }
 }
 module.exports = { Share, PORT, ALLOWED, DIR_OK, FILES, partOf, addresses, tar, folderOf, readPlain };
