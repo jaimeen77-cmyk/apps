@@ -49,7 +49,7 @@ if (process.argv[2]) {
   p.selectTab(0); assert.strictEqual(p.keys()[p.keys().indexOf('hudLamps') + 1], 'hudAlerts', 'Alerts after HUD lamps');
   p.activate(p.keys().indexOf('hudLamps')); ['hudWarm', 'hudTpms', 'hudDoorAlert', 'hudIce'].forEach((k) => assert(!p.keys().includes(k), k + ' not in HUD lamps')); p.back();
   p.activate(p.keys().indexOf('hudAlerts')); assert.deepStrictEqual(p.keys(), ['hudDanger', 'hudWarm', 'hudDoorAlert', 'hudBadgeBox']);
-  p.activate(p.keys().indexOf('hudDanger')); assert.deepStrictEqual(p.keys(), ['hudTpms', 'hudIce', 'hudRest', 'hudBattery']);
+  p.activate(p.keys().indexOf('hudDanger')); assert.deepStrictEqual(p.keys(), ['hudCutin', 'hudVru', 'hudTpms', 'hudIce', 'hudRest', 'hudBattery']);
   p.focus = p.keys().indexOf('hudIce'); p.activate(); assert.strictEqual(p.open, 'ice');
   const tap = (id) => p.draw(new Canvas(1600, 520)).targets.find((t) => t.id === id).run();
   tap('ice-hudIce-2'); assert.deepStrictEqual([v.hudIce, v.hudIceTemp], ['on', 2]); tap('ice-hudIce-off'); assert.strictEqual(v.hudIce, 'off');

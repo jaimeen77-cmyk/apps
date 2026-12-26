@@ -42,7 +42,7 @@ function demand(base,mode,eDrive){
  // the vehicle alerts, the AR layout or the 0-100 screen
  if(enabled&&cfg.hudHeadway&&cfg.hudHeadway!=='off')add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.63) the lane picture too: which way a car beside us goes, the bend, the line warning from 30 km/h
- if(enabled&&cfg.hudLaneLines==='on')add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
+ if(enabled&&(cfg.hudLaneLines==='on'||cfg.hudCutin!=='off'||cfg.hudVru!=='off'))add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.59) the goodbye's trip summary (trip-meter.js) counts the distance, the average and the top speed from our speed:
  // asked for itself, not only with the vehicle alerts or the headway (a driver's summary had the time and 0 for the rest)
  if(enabled&&cfg.greetBye==='summary')add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');

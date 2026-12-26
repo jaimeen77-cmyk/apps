@@ -37,14 +37,14 @@ const H = 3600000, M = 60000;
 { const l = G.itemsOf({ low: ['FL'] }, null, { kind: 'rest', mins: 120 }, { kind: 'battery', pct: 58, limit: 60 });
   assert.deepStrictEqual(l.map((x) => x.kind), ['tpms', 'rest', 'battery']);
   assert.deepStrictEqual([0, 1999, 2000, 4000, 6000].map((t) => G.turnOf(3, t)), [0, 0, 1, 2, 0]); assert.strictEqual(G.turnOf(1, 5000), 0);
-  assert(!G.anyOn(settings({}))); assert(G.anyOn(settings({ hudRest: 'on' }))); }
+  { const none = { hudCutin: 'off', hudVru: 'off' }; assert(!G.anyOn(settings(none))); assert(G.anyOn(settings(Object.assign({ hudRest: 'on' }, none)))); } }
 // one place; the old tyre / ice places are it
 { const c = settings({ hudDangerOffsetY: 20 }); assert.deepStrictEqual(DC.tpmsRect(c), DC.dangerRect(c)); assert.deepStrictEqual(DC.iceRect(c), DC.dangerRect(c)); assert(DC.STRETCH.includes('hudDanger')); }
 // the worker
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/restNow = live && config\.appEnabled \? restAlert\.tick\(config, driveOn, at\) : null;/.test(src));
   assert(/batteryNow = live && config\.appEnabled \? batteryAlert\.tick\(config, auxNow && auxNow\.batteryCharge, driveOn, at\) : null;/.test(src));
-  assert(/dangerOverlay\.tick\(accOver\(D\.dangerRect\(config\)\) \? \[\] : DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src));
+  assert(/dangerOverlay\.tick\(accOver\(D\.dangerRect\(config\)\) \? \[\] : roadNow && !laneShows \? \[\{ kind: 'road', v: roadNow \}\] : DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src));
   assert(/tpms: !!tpmsNow, ice: !!iceNow, rest: !!restNow, battery: !!batteryNow/.test(src), 'the sounds'); assert(/dangerOverlay\.close\(\)/.test(src)); }
 // the overlay and the screens (with a built stage)
 if (process.argv[2]) {

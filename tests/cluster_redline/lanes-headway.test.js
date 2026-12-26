@@ -15,7 +15,7 @@ page.activate(page.keys().indexOf('hudLaneLines'));assert.strictEqual(page.open,
 // no two targets overlap on the screens
 const apart=()=>{const ts=draw();for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++){const a=ts[i],b=ts[j];assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id);}};
 apart();tap('lanes-more');assert.strictEqual(page.open,'laneMore');apart();
-tap('lanes-road-off');assert.strictEqual(values.hudRoadAlerts,'off','the cut-in and pedestrian warnings set here too');tap('lanes-road-on');assert.strictEqual(values.hudRoadAlerts,'on');
+assert(!page.draw(new Canvas(1600,520),'',{}).targets.some(t=>/^lanes-road/.test(t.id)),'(1.6.119) the cut-in and pedestrian warnings: Danger alerts');
 // (1.4.41, the user) the last row: Lane line warning Off / 1 / 5 / 10 cm (5 by default; the old low / normal carried over)
 {const D=require(root+'/display-config'),n=v=>{const o={};D.normalize({hudLaneSensitivity:v},o);return o.hudLaneSensitivity;};
  assert.deepStrictEqual([n(undefined),n('low'),n('normal'),n('off'),n('1'),n('10'),n('x')],['5','5','10','off','1','10','5']);

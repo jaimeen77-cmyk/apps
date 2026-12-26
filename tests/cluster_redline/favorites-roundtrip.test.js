@@ -5,7 +5,7 @@
 // Usage: node favorites-roundtrip.test.js <built cluster_redline stage>
 const assert=require('assert'),path=require('path'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
 const {SettingsPage}=require(root+'/settings-ui'),spec=require(root+'/kit/app-spec.json'),P=require(root+'/policy');
-const OUT=['hudAnimation','clusterMenu','driveLock','hudTrafficMode','hudNavThen','hudThenOffsetX','hudThenOffsetY','hudThenScale','navProbeLog','navShare','navLog','navProbeReset95','layoutPreview'];
+const OUT=['hudRoadAlerts','hudAnimation','clusterMenu','driveLock','hudTrafficMode','hudNavThen','hudThenOffsetX','hudThenOffsetY','hudThenScale','navProbeLog','navShare','navLog','navProbeReset95','layoutPreview'];
 const keys=[...new Set(spec.settings.map(s=>s.key).concat(Object.keys(P.DEFAULTS)))];
 const def=k=>{const d=spec.settings.find(s=>s.key===k);return d&&d.default!==undefined?d.default:P.DEFAULTS[k];};
 const isPos=k=>/(OffsetX|OffsetY|Scale|ScaleX|ScaleY|WidthScale|HeightScale|Hidden)$/.test(k);

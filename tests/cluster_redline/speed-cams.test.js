@@ -101,7 +101,7 @@ const lat0=37.5,lon0=127,dl=m=>m/110540,dx=m=>m/(111320*Math.cos(lat0*Math.PI/18
  {const r=await run('db',null);assert(r.sent.some(c=>c.position===true),'the helper is asked for the position');
   const last=r.shown[r.shown.length-1];assert(last&&last.camera&&last.camera.limit===t.limit[i0]&&'speed' in last,'the list\'s camera in the badge, with the speed: '+JSON.stringify(last));}
  // (1.6.52, the user) none of the helper's own features need to be on: the car ahead, the lanes, the warnings, the compass
- {const r=await run('db',null,{hudHeadway:'off',hudLaneLines:'off',hudRoadAlerts:'off',hudWeather:'off',hudPdc:'off',hudMusic:'off'});assert(r.sent.some(c=>c.position===true)&&r.shown.some(v=>v.camera&&v.camera.limit===t.limit[i0]),'the camera with every helper feature off');}
+ {const r=await run('db',null,{hudHeadway:'off',hudLaneLines:'off',hudCutin:'off',hudVru:'off',hudWeather:'off',hudPdc:'off',hudMusic:'off'});assert(r.sent.some(c=>c.position===true)&&r.shown.some(v=>v.camera&&v.camera.limit===t.limit[i0]),'the camera with every helper feature off');}
  {const nav={m:420,text:'420 m',section:false,inside:false,limit:77};const r=await run('db',nav);assert(r.shown.length&&r.shown.every(v=>v.camera===nav||v.camera&&v.camera.limit===77),'the navigation\'s own camera first');}
  {const r=await run('nav',null);assert(!r.sent.some(c=>c.position),'Navigation only: no position asked');assert(!r.shown.some(v=>v.camera),'and no list camera');}
  // (1.6.61) the navigation capture under "Navigation only": the list's camera goes into the log, not onto the HUD
