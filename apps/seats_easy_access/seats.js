@@ -17,6 +17,8 @@
 // 0.18.0 (the user: "Occupancy check and Get logs off; the switch on the right only the app on / off"): one switch,
 // App on / off (appOn in drivers.json, on by default): off, nothing moves (no exit position, no door-shut or ignition
 // move). The Seats helper (Get logs, Occupancy check) is no longer used by the app.
+// 0.19.2 (value check; a driver whose seat never moved, both "last" lines "idle": the app never saw the car go off): the
+// screen shows Comfort's carOn as it is now and how long ago it last went from on to off, kept over a restart.
 const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
@@ -51,6 +53,7 @@ class Seats extends EventEmitter {
         this.comfort.on('state', (st) => {
             this.doorOff(st);
             const on = st.carOn && this.lastOn === false;
+            if (!st.carOn && this.lastOn === true) this.drivers.setOffSeen();
             // 0.12.0: where the seat stands at the power-off (the exit move's end replaces it)
             if (!st.carOn && this.lastOn === true && Object.keys(st.pos).length) this.drivers.setLeftAt(st.pos);
             this.lastOn = st.carOn;
@@ -161,6 +164,7 @@ class Seats extends EventEmitter {
             driver: d.known() ? { name: d.name(), choice: d.choice() } : null, drivers: d.list(), profiles: d.available,
             move: this.move.status, moveNote: this.move.note, moveWho: this.move.who, moveSlot: this.move.slot,
             appOn: d.appOn(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
+            offSeen: d.offSeenAt() ? Math.max(0, Math.floor((d.now() - d.offSeenAt()) / 60000)) : null,   // minutes
             message: this.message, saving: this.saving };
     }
     close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }

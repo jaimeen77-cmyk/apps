@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.19.2 (value check: the ignition as the app sees it)
+
+- A driver's seat never moved; their screen showed everything set, and both "last" lines *idle*: the app had not seen the car go off since it started. The screen could not tell a car whose Comfort never reports it from an app just restarted.
+- New line on the right, **Ignition now**: On / Off as Comfort reports it, and how long ago the app last saw it go off, or *never seen going off*. That time is kept in `drivers.json` (`offSeenAt`), so a restart or an update does not lose it.
+- How the seat moves is unchanged. Not tried in a car yet. Test: `tests/seats/seats-app`.
+- 시트 0.19.2 (값 확인): 오른쪽에 '지금 시동'을 넣었습니다. Comfort가 알려 주는 켜짐/꺼짐과, 앱이 시동 꺼짐을 마지막으로 본 때(없으면 '꺼지는 것을 본 적 없음')가 나옵니다. 시트가 움직이는 방식은 그대로입니다.
+
 ## Seats Easy Access 0.19.1 (a seat nobody touched no longer taken as moved)
 
 - The user: fix it and deploy. The seat is left alone when it was moved since the ignition off; three times it was taken as moved though only Comfort had moved it, and M1 / M2 was not called that once: the link to Comfort lost during the exit move; the exit move ended over 40 counts off and the ignition was on again before its one more; Comfort's own way back moved the seat before it was stopped.
