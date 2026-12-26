@@ -1,4 +1,4 @@
-# Seats Easy Access 0.19.1
+# Seats Easy Access 0.19.2
 
 [한국어](README.ko.md)
 
@@ -36,6 +36,8 @@ and the same profile read for 2.5 s, the driver's choice is called (nothing when
 minute); nothing when already there; one retry after 2 s when more than 80 counts short; cancelled when the car moves.
 Comfort's own way back for the driver (door shut, car on) is stopped with Comfort's stop when it starts within 60 s of
 the power-on and the driver chose a memory (at most 3 stops; the passenger's, "none" and unknown drivers left alone). From 0.11.2 the driver is read at once at power-on and the same driver as last time counts as known at once, so the stop goes before Comfort moves the seat (it moves 2 s after power-on); a different driver takes 2.5 s. From 0.12.0 only while the seat still stands where it was left at the power-off (after the exit move, or at the power-off when there was none): moved since by another key's memory (the car's own) or its switches (any axis over 80 counts), it is left there and the screen says so. The app also writes seats.log in its data folder (what Comfort reported, the counters, each command sent and why); up to 0.17.0 Get logs served it to a phone (removed in 0.18.0). From 0.12.1 the exit move is checked against the exit position once Comfort is done and sent once more (after 5 s of Comfort idle) when an axis is more than 40 counts off; the ignition move counts as there within 40 counts and its one more recall waits 5 s of Comfort idle. From 0.12.2 the target is the seat's counters kept when the exit position is saved from the app (Comfort's status gives none); one saved before shows "saved (save again)".
+
+**Ignition now** on the right (0.19.2): the ignition as Comfort reports it and when the app last saw it go off (kept over a restart). *never seen going off* after several switch-offs means the app is not told of it, so the seat does not move.
 
 Occupancy check and Get logs (0.16.0-0.17.0) were removed in 0.18.0: no occupancy value changed with the car off. seats.log is still written in the data folder.
 

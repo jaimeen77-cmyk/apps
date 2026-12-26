@@ -15,6 +15,7 @@
 // 0.17.0: on by default again, kept as doorMove (0.16.0's early, saved off by default, is no longer read).
 // 0.18.0: one switch for all, App on / off (appOn, on by default): the exit position, the door-shut and the ignition
 // moves. offExit and doorMove are no longer read.
+// 0.19.2: and when the car was last seen going from on to off (offSeenAt, ms; 0: never), for the screen's "Ignition now".
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
@@ -40,7 +41,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0 };
+        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0, offSeenAt: 0 };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -51,6 +52,7 @@ class Drivers {
                 this.data.order = (Array.isArray(d.order) ? d.order : []).filter((id) => this.data.drivers[id]);
                 this.data.migrated = d.migrated === true;
                 this.data.appOn = d.appOn !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
+                this.data.offSeenAt = typeof d.offSeenAt === 'number' && d.offSeenAt > 0 ? d.offSeenAt : 0;
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -69,6 +71,9 @@ class Drivers {
     markDoorOff() { this.data.doorOff = true; this.save(); }
     leftAt() { return this.data.leftAt; }
     setLeftAt(pos) { this.data.leftAt = counts(pos); this.save(); }
+    /** 0.19.2: the car seen going from on to off, last (ms, 0: never) */
+    offSeenAt() { return this.data.offSeenAt; }
+    setOffSeen() { this.data.offSeenAt = this.now(); this.save(); }
     /** 0.12.2: the driver seat's counters when the exit position was saved from this app (Comfort's status does not give them) */
     exitAt() { return this.data.exitAt; }
     /** 0.12.2: Delete logs - Comfort's log is given from this time on (ms; 0: all of it) */

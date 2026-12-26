@@ -90,6 +90,7 @@ server.listen(SOCK, async () => {
         await tap('app'); assert.strictEqual(bg.seats.status().appOn, true);
         // the saves: exit, M1, M2 (Comfort's own memories)
         assert.strictEqual(bg.seats.status().exitKnown, false, 'nothing kept yet');
+        assert.strictEqual(bg.seats.status().offSeen, null, '0.19.2: the car not seen going off yet (off from the start does not count)');
         const atSave = Object.assign({}, car.pos);
         await tap('save-exit'); await saved('하차 위치를');
         // 0.12.2: the counters at the save kept (Comfort's status gives none), so the exit move can be checked
@@ -103,9 +104,13 @@ server.listen(SOCK, async () => {
         // ignition off: exit position - the app's own switch (on by default), nothing sent to Comfort
         assert.strictEqual(sent.length, 3);
         // ignition on, then off while standing: the exit position at once (0.11.1: the car's carOn stays on at an auto stop)
-        car.carOn = true; await wait(2500); let n = sent.length;
+        car.carOn = true; await wait(2500); let n = sent.length; assert.strictEqual(bg.seats.status().offSeen, null, 'switched on only');
         car.carOn = false; const offAt = Date.now();
         await until(() => sent.length === n + 1, 4000, 'exit sent'); assert.deepStrictEqual(sent[n], { op: 'exit', seat: 'driver', save: false });
+        assert.strictEqual(bg.seats.status().offSeen, 0, '0.19.2: seen going off, just now');
+        const seenAt = JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).offSeenAt; assert(Math.abs(seenAt - offAt) < 4000, 'kept, over a restart too');
+        assert.strictEqual(new (require(path.join(js, 'drivers')).Drivers)(null, dataDir).offSeenAt(), seenAt);
+        offset += 5 * 60000; assert.strictEqual(bg.seats.status().offSeen, 5, 'minutes ago'); offset -= 5 * 60000;
         assert(Date.now() - offAt < 2500, 'sent with the first status that shows the car off');
         await until(() => bg.seats.offExit.status === 'arrived', 4000, 'at the exit position');
         assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dataDir, 'drivers.json'), 'utf8')).leftAt, car.pos, 'where the exit move left it');
