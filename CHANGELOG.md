@@ -6,6 +6,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user: what is set stays when another screen is opened or added. HUD message app **1.23** (lead-car helper 0.15.28): when the features' settings (표시 항목) of a screen are changed and saved, they go into every other saved screen, and a new screen starts with them. The design, readouts, places and sizes stay each screen's own; a feature that comes on that way gets a free place.
 - A screen received from someone or taken from the car comes as it is, until the features are next changed and saved. The car app itself is as 1.7.2.
+- The user, from a mock-up: with a screen open in the phone app and the phone turned on its side, the HUD's picture fills the display, without the app's and the phone's bars; under 배치 (Arrange) the parts are dragged there. Upright again, everything is as before. Not on tablets, which have room for both.
 - Not tried on a real phone. Tests: `phone-settings`.
 
 ## HUD Redline 1.7.2 (danger alerts and guidance each in one place, 10 s alerts)

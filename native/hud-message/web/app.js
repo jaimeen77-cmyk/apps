@@ -7,12 +7,12 @@ const Phone = window.Phone || { load: () => window.TEST_LOAD || '{}', save: (t) 
 const root = document.getElementById('app'), MOST = Engine.MOST;
 // (1.18, the user) the tabs in the order they are used: the design, what it shows, then where
 const DESIGN = 0, ITEMS = 1, PLACE = 2;
-let list = [], common = null, small = null, link = 'off', car = null, edit = null, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
+let list = [], common = null, small = null, link = 'off', car = null, edit = null, wide = false, wideY = 0, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
 const el = (tag, o, ...kids) => { const e = document.createElement(tag); Object.keys(o || {}).forEach((k) => { if (k === 'on') e.className += ' on'; else if (k === 'click') e.addEventListener('click', o[k]); else if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k] + e.className; else if (o[k] !== undefined && (o[k] !== false || k.startsWith('aria-'))) e.setAttribute(k, o[k]); }); kids.flat().forEach((c) => { if (c) e.append(c); }); return e; };
 const btn = (text, click, cls, o) => el('button', Object.assign({ cls: 'btn ' + (cls || ''), click, text }, o)), sizeName = (s) => (s ? '작은 HUD' : '큰 HUD');
 function say(text) { const old = document.querySelector('.said'); if (old) old.remove(); const e = el('div', { cls: 'said', role: 'status', text }); document.body.append(e); setTimeout(() => e.remove(), 2600); }
-function ask(title, text, choices) { closeAsk(); asking = el('div', { cls: 'ask', role: 'dialog', click: (e) => { if (e.target === asking) closeAsk(); } }, el('div', {}, el('b', { text: title }), el('p', { text }), choices.map(([t, act, cls]) => btn(t, () => { closeAsk(); act(); }, cls)))); document.body.append(asking); }
-function closeAsk() { if (asking) asking.remove(); asking = null; }
+function ask(title, text, choices) { closeAsk(); asking = el('div', { cls: 'ask', role: 'dialog', click: (e) => { if (e.target === asking) closeAsk(); } }, el('div', {}, el('b', { text: title }), el('p', { text }), choices.map(([t, act, cls]) => btn(t, () => { closeAsk(); act(); }, cls)))); document.body.append(asking); turned(); }
+function closeAsk() { if (asking) asking.remove(); asking = null; if (edit) turned(); }
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 // ---- kept on the phone
@@ -43,6 +43,7 @@ function picture(box, key, make, crop) {
 
 // ---- the list
 function showList() {
+    setTimeout(turned, 0);
     if (edit) edit.e.close(); edit = null; sub = null; const full = list.length >= MOST;
     root.replaceChildren(el('div', { cls: 'h', text: `저장한 화면 ${list.length} / ${MOST}` }), ...list.map((s, i) => {
         const pic = el('i'), V = s.small ? [0, 0, 858, 280, 858] : [0, 0, 562, 280, 562]; picture(pic, 'w' + s.id + s.savedAt, () => Engine.thumb(s.values, s.small, true), V);
@@ -87,11 +88,11 @@ function showEdit() {
     name.addEventListener('input', () => { edit.name = name.value; }); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); });
     edit.pv = pv; edit.body = body; edit.cv = {}; edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) edit.e.select(null); refresh(); window.scrollTo(0, 0); } })));
     root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
-    touch(pv); refresh();
+    touch(pv); refresh(); turned();
 }
 function refresh() { draw(); panel(); Array.from(edit.seg.children).forEach((b, i) => { b.className = i === tab ? 'on' : ''; b.setAttribute('aria-selected', i === tab); }); document.getElementById('undo').disabled = !edit.e.history.length; }
 function draw() {
-    const d = edit.e.draw(), V = d.view, pv = edit.pv, W = pv.clientWidth, k = W / V.w, seen = new Set(); edit.k = k; edit.V = V; pv.style.height = Math.round(V.h * k) + 2 + 'px';
+    const d = edit.e.draw(), V = d.view, pv = edit.pv; pv.style.width = wide ? Math.floor(Math.min(window.innerWidth, (window.innerHeight - 2) * V.w / V.h + 2)) + 'px' : ''; const W = pv.clientWidth, k = W / V.w, seen = new Set(); edit.k = k; edit.V = V; pv.style.height = Math.round(V.h * k) + 2 + 'px';
     const put = (id, v, w, h, rgba, x, y, dw, dh, z) => { let c = edit.cv[id]; if (!c) { c = edit.cv[id] = { cv: document.createElement('canvas'), v: null }; pv.append(c.cv); } if (c.v !== v) { paint(c.cv, w, h, rgba); c.v = v; } c.cv.style.cssText = `left:${(x - V.x) * k}px;top:${(y - V.y) * k}px;width:${dw * k}px;height:${dh * k}px;z-index:${z}`; seen.add(id); };
     put('face', d.faceV, d.face.w, d.face.h, d.face.d, 0, 0, 800, 480, 0); d.layers.forEach((l, i) => put(l.id, l.v, l.iw, l.ih, l.rgba, l.x, l.y, l.w, l.h, i + 1));
     // as in the car's arrange screen: the chosen feature strong and on top, the others faint
@@ -103,6 +104,7 @@ function draw() {
 function touch(pv) {
     let s = null, frame = 0; const at = (e) => { const b = pv.getBoundingClientRect(); return [(e.clientX - b.left - 1) / edit.k + edit.V.x, (e.clientY - b.top - 1) / edit.k + edit.V.y]; };
     pv.addEventListener('pointerdown', (e) => {
+        if (wide && tab !== PLACE) return;   // the whole view of the other tabs is only looked at
         const [x, y] = at(e), E = edit.e, was = E.sel, hit = tab === PLACE ? E.grab(x, y) : E.at(x, y), on = tab === PLACE && hit && hit.id === was;
         if (!hit) return; if (tab !== PLACE) { tab = PLACE; } if (!on) { E.select(hit.id, false); refresh(); window.scrollTo(0, 0); } s = { x, y, m: null, tap: on }; try { pv.setPointerCapture(e.pointerId); } catch (x2) {} e.preventDefault();
     });
@@ -165,7 +167,7 @@ function poster(values, isSmall, code) {
 function showShare() {
     const values = edit.e.values(), isSmall = edit.s.small; if (values.hudDesign === 'rl-mypic') return say('내 GIF를 쓰는 모양은 공유할 수 없습니다'); const code = Share.encode(values, isSmall), cv = code && poster(values, isSmall, code), url = cv && cv.toDataURL('image/png'); if (!url) return say('사진을 만들지 못했습니다');
     const old = Phone.canShare && !Phone.canShare(); edit.e.select(null);
-    root.replaceChildren(beside('화면 공유하기', () => { showEdit(); window.scrollTo(0, 0); }), el('img', { src: url, cls: 'poster', alt: 'HUD 그림과 QR 코드가 있는 공유할 사진' }), ...(old ? [] : [btn('사진 공유하기', () => { if (!Phone.share || !Phone.share(url.slice(url.indexOf(',') + 1))) say('사진을 저장하지 못했습니다. 폰의 저장 공간을 확인하세요'); }, 'go')]), btn('코드만 복사하기', () => { say(Phone.copy && Phone.copy(code) ? '코드를 복사했습니다. 붙여넣어 보내세요' : '복사하지 못했습니다'); }, old ? 'go' : ''),
+    turned(); root.replaceChildren(beside('화면 공유하기', () => { showEdit(); window.scrollTo(0, 0); }), el('img', { src: url, cls: 'poster', alt: 'HUD 그림과 QR 코드가 있는 공유할 사진' }), ...(old ? [] : [btn('사진 공유하기', () => { if (!Phone.share || !Phone.share(url.slice(url.indexOf(',') + 1))) say('사진을 저장하지 못했습니다. 폰의 저장 공간을 확인하세요'); }, 'go')]), btn('코드만 복사하기', () => { say(Phone.copy && Phone.copy(code) ? '코드를 복사했습니다. 붙여넣어 보내세요' : '복사하지 못했습니다'); }, old ? 'go' : ''),
         el('div', { cls: 'note', text: (old ? '사진 공유는 안드로이드 10부터 됩니다. ' : '사진은 갤러리에도 저장됩니다. ') + 'QR에는 HUD 모양, 켠 기능, 위치와 크기, 색만 들어갑니다. 화면 이름, 연락처, 메시지, 일정, 차 위치는 들어가지 않습니다.' })); window.scrollTo(0, 0);
 }
 const NO_CODE = { broken: '코드가 잘렸거나 손상되었습니다. 원본 사진이나 코드로 다시 해 보세요', design: '이 앱에 없는 HUD 모양입니다. 연결 탭에서 폰 앱을 업데이트한 뒤 다시 받으세요' };
@@ -204,6 +206,13 @@ window.fromClipboard = (t) => { if (!edit) got(t, '복사한 코드가 없습니
 window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car && small !== car.small) { small = car.small; store(); } } if (!edit && !sub) { const b = document.getElementById('take'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
 /** The back key: true when it was used here. */
 window.goBack = () => { if (asking) { closeAsk(); return true; } if (sub) { sub(); return true; } if (edit) { leave(); return true; } return false; };
-window.addEventListener('resize', () => { if (edit && !sub) draw(); });
+/** (1.23, the user, from a mock-up) the phone turned on its side while a screen is open: the HUD's picture alone, as large as it
+ *  goes, without this app's bars and the phone's; upright again: as before. By the phone's own size, since the keyboard also
+ *  makes the page low; not on a tablet, which has room for both. */
+function turned() {
+    const on = !!edit && !sub && !asking && window.screen.width > window.screen.height && window.screen.height < 600 && window.innerWidth > window.innerHeight; if (on === wide) return; if (on) wideY = window.scrollY;
+    wide = on; document.documentElement.classList.toggle('wide', on); if (document.activeElement) document.activeElement.blur(); if (Phone.full) Phone.full(on); if (edit && !sub) { draw(); if (!on) window.scrollTo(0, wideY); }
+}
+window.addEventListener('resize', () => { turned(); if (edit && !sub) draw(); }); window.addEventListener('orientationchange', () => setTimeout(turned, 300));
 load(); showList(); if (Phone.ready) Phone.ready();
 window.TEST = { Engine, Share, codeIn, got, get edit() { return edit; }, get list() { return list; } };

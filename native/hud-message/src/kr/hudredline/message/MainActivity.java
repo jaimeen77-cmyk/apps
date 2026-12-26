@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
@@ -26,6 +27,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -52,7 +54,8 @@ public final class MainActivity extends Activity {
     private LinearLayout page;
     private ScrollView scroll;
     private int tab = MESSAGE, saidIn = LINK, insetTop, insetBottom, insetSide;
-    private boolean typing;
+    private boolean typing, full;   // full: the Decorate tab shows the HUD's picture alone
+    private Runnable fits;
     private String said = "";
     private float density;
     // (1.8) whether the car answers now, asked again every few seconds while the app is seen; -1: not known yet
@@ -135,7 +138,7 @@ public final class MainActivity extends Activity {
             t.setOnClickListener(v -> go(at)); bar.addView(t, wide());
         }
         all.addView(bar);
-        fit(all, top, bar);
+        fits = () -> fit(all, top, bar); fits.run(); if (full) phoneBars();
         all.setOnApplyWindowInsetsListener((v, in) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets a = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()), k = in.getInsets(WindowInsets.Type.ime());
@@ -149,8 +152,19 @@ public final class MainActivity extends Activity {
     }
     /** Clear of the phone's own bars; while the keyboard is up the tabs give their place to the text. */
     private void fit(View all, View top, View bar) {
-        all.setPadding(insetSide, insetTop, insetSide, typing ? insetBottom : 0);
-        bar.setPadding(0, 0, 0, typing ? 0 : insetBottom); bar.setVisibility(typing ? View.GONE : View.VISIBLE);
+        boolean alone = full && tab == DECORATE;
+        all.setPadding(insetSide, insetTop, insetSide, typing || alone ? insetBottom : 0); all.setBackgroundColor(alone ? 0xFF000000 : BACK); top.setVisibility(alone ? View.GONE : View.VISIBLE);
+        bar.setPadding(0, 0, 0, typing ? 0 : insetBottom); bar.setVisibility(typing || alone ? View.GONE : View.VISIBLE);
+    }
+    void full(boolean on) { full = on; phoneBars(); if (fits != null) fits.run(); }
+    @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (full && c.orientation != Configuration.ORIENTATION_LANDSCAPE) full(false); }
+    /** The phone's own bars: away while the picture is alone, a swipe from the edge brings them for a moment. */
+    private void phoneBars() {
+        boolean alone = full && tab == DECORATE; View v = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = v.getWindowInsetsController(); if (c == null) return;
+            if (alone) { c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars()); } else c.show(WindowInsets.Type.systemBars());
+        } else v.setSystemUiVisibility(alone ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
     }
     private void go(int to) { if (to != tab) said = ""; tab = to; show(); }
 

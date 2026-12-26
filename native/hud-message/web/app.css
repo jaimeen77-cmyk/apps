@@ -26,6 +26,9 @@ button:disabled{opacity:.42}
 .pv canvas,.slot canvas,.grid canvas{position:absolute}
 .pv u{position:absolute;border:2px solid #fff;border-radius:5px;pointer-events:none}
 .pv u.off{border:1.5px dashed #8a94a0}
+/* (1.23) the phone lying on its side: only the HUD's picture (app.js, turned) */
+.wide,.wide body{background:#000}.wide main{padding:0;max-width:none}.wide #app>:not(.top),.wide .head,.wide .seg{display:none}
+.wide .top{position:fixed;inset:0;padding:0;background:#000;display:flex;align-items:center;justify-content:center}.wide .pv{flex:none;border-color:transparent;border-radius:0}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:10px;background:#1E2328;border-radius:10px;padding:4px;color:#A3ABB5}
 .seg button{padding:9px 2px;border-radius:7px;text-align:center;font-size:15px}.seg .on{background:#C32A39;color:#fff;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px;text-align:center;color:#C9CFD6}
