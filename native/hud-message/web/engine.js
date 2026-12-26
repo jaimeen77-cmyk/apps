@@ -8,6 +8,8 @@ const defaultOf = (k) => { const s = schema.find((x) => x.key === k); return s &
 const KEYS = PS.keys(schema, P.DEFAULTS), CHOICES = PS.choicesOf(schema), JAM = { 'jam-bar': 'Jam top alert bar', 'jam-circle': 'Jam circle alert' };
 // layouts that need what a phone cannot give or that show nothing of their own here
 const NOT_HERE = ['car', 'guide'];
+// in a screen only when set in it
+const ASIDE = PS.ACC.concat(PS.LIMITS, 'arrangeWas');
 // a first screen: easy to read, few parts
 const FIRST = { hudDesign: 'rl-standard', hudHeadway: 'simple', hudTrafficLight: 'off', hudWeather: 'always', hudCarAlerts: 'all', hudDoorAlert: 'on' };
 // the overlays' client: keeps the pictures, says which changed
@@ -38,30 +40,30 @@ const OVERLAYS = [
 const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'warm-hud': () => require('car/warm-hud'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
-const FEATURES = [['Headway'], ['Light'], ['Weather'], ['LaneLines'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Nav'], ['Text'], ['Lanes'], ['Dest'], ['CarAlert'], ['Danger'], ['Door'], ['Music'], ['Msg'], ['Warm'], ['Pdc'], ['Launch'], ['Acc']];
+const FEATURES = [['Danger'], ['LaneLines'], ['Headway'], ['Light'], ['CarAlert'], ['Msg'], ['Weather'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Music'], ['Warm'], ['Pdc'], ['Door'], ['Launch'], ['Acc']];
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
 const BIG = ['Pdc', 'Msg', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
-const COLOURS = { Headway: 'hudHeadwayColor', Turn: 'hudTurnColor', TurnLeft: 'hudTurnColor', TurnRight: 'hudTurnColor', Blind: 'hudTurnBlindColor', BlindLeft: 'hudTurnBlindColor', BlindRight: 'hudTurnBlindColor', Nav: 'navColor', Text: 'navTextColor' };
+const COLOURS = { Headway: 'hudHeadwayColor', Turn: 'hudTurnColor', TurnLeft: 'hudTurnColor', TurnRight: 'hudTurnColor', Blind: 'hudTurnBlindColor', BlindLeft: 'hudTurnBlindColor', BlindRight: 'hudTurnBlindColor', Direction: 'navColor', Text: 'navTextColor' };
 const COLOUR_NAMES = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
 const coloursOf = (k) => k === 'hudHeadwayColor' || k === 'hudTurnBlindColor' ? { blue: '#3d9bff', white: '#f4f7fb' } : k === 'hudTurnColor' ? D.TURN_COLORS : D.NAV_COLORS;
 class Engine {
     constructor(values, isSmall, onChange) {
         this.changed = onChange || (() => {}); this.small = !!isSmall; D.setSmallHud(this.small); this.v = {}; schema.forEach((s) => { this.v[s.key] = s.default; });
-        this.v.hudMsg = 'on'; this.v.driveLock = 'off'; Object.assign(this.v, values || Object.assign(PS.valuesOf(KEYS, () => undefined, defaultOf), FIRST)); if (!values) PS.ACC.forEach((k) => { delete this.v[k]; }); this.v.allHudOutput = 'redline'; this.v.hudAnimation = 'on';
+        this.v.hudMsg = 'on'; this.v.driveLock = 'off'; Object.assign(this.v, values || Object.assign(PS.valuesOf(KEYS, () => undefined, defaultOf), FIRST)); if (!values) ASIDE.forEach((k) => { delete this.v[k]; }); this.v.allHudOutput = 'redline'; this.v.hudAnimation = 'on';
         const self = this, settings = { schema, get: (k) => self.v[k], set: (k, x) => { self.v[k] = x; }, setMany: (o) => { Object.assign(self.v, o); }, onChange() {} };
         this.page = new SettingsPage(settings, () => {}, spec.version); this.page.selectTab(0); this.page.open = 'place'; this.page.placeDisplay = 'hud'; this.page.placeMode = 'off'; this.page.openPlace(null);
         this.layers = new Layers(); this.over = OVERLAYS.map(([id, file, cls, on, tick]) => { const c = new Layers(); return { id, on, tick, c, o: new (FILES[file]()[cls])(c) }; });
-        this.sel = null; this.history = []; this.faceKey = null; this.face = null;
+        this.car = null; this.sel = null; this.history = []; this.faceKey = null; this.face = null;
     }
     close() { D.setSmallHud(false); }
     config() { return this.page.configNow(); }
-    /** The stock ACC area's place only when it was set here: else the car keeps the one set in the car. */
-    values() { const o = PS.valuesOf(KEYS, (k) => this.v[k], defaultOf); if (!PS.ACC.some((k) => this.v[k] !== undefined)) PS.ACC.forEach((k) => { delete o[k]; }); return o; }
+    /** The stock ACC area's place and the features' limits only when set here: else the car keeps the ones set in the car. */
+    values() { const o = PS.valuesOf(KEYS, (k) => this.v[k], defaultOf); if (!PS.ACC.some((k) => this.v[k] !== undefined)) PS.ACC.forEach((k) => { delete o[k]; }); PS.LIMITS.forEach((k) => { if (this.v[k] === undefined) delete o[k]; }); o.arrangeWas = PS.wasOf(o.arrangeWas); if (!o.arrangeWas || o.arrangeWas === '{}') delete o.arrangeWas; return o; }
     /** Undo goes back one change; a drag or a slider is one. */
-    mark(tag) { const t = JSON.stringify(this.values()); if (tag && this.tag === tag && this.history.length) return; this.tag = tag || null; this.history.push(t); if (this.history.length > 40) this.history.shift(); }
-    settle() { this.tag = null; if (this.history.length && this.history[this.history.length - 1] === JSON.stringify(this.values())) this.history.pop(); }
-    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; PS.ACC.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; return true; }
+    mark(tag) { if (this.inOne) return; const t = JSON.stringify(this.values()); if (tag && this.tag === tag && this.history.length) return; this.tag = tag || null; this.history.push(t); if (this.history.length > 40) this.history.shift(); }
+    settle() { if (this.inOne) return; this.tag = null; if (this.history.length && this.history[this.history.length - 1] === JSON.stringify(this.values())) this.history.pop(); }
+    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; ASIDE.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; return true; }
     // ---- the layout
     designs() { const cfg = this.config(); return Object.keys(JAM).concat(RL.stylesFor('hud', cfg)).filter((s) => !NOT_HERE.includes(s)).map((s) => ({ id: s, name: tr(JAM[s] || RL.NAMES[s]) })); }
     design() { const c = this.config(); return RL.active(c, 'hud') ? RL.style(c, 'hud') : c.hudAlertStyle === 'circle' ? 'jam-circle' : 'jam-bar'; }
@@ -150,6 +152,21 @@ class Engine {
         // the second side switched off too: the feature itself, so that it comes back with both
         const all = !on && this.features().find((f) => this.sides(f).some((s) => s.id === id)); if (all && !this.sides(all).some((s) => s.on)) { this.select(all.id); this.page.arrangeSwitch(); }
         if (!this.part(id) || !on) this.sel = null; else this.sel = id; this.settle(); }
+    // ---- (1.21) the settings in a feature's box (options.js)
+    /** Several steps as one change to undo. */
+    once(fn) { this.mark(); this.inOne = true; try { fn(); } finally { this.inOne = false; } this.settle(); }
+    put(values) { this.mark(); Object.assign(this.v, values); this.settle(); }
+    /** One of the settings a feature is switched with. The last one off: the feature is off, and comes back with that one; one
+     *  switched on while the feature is off: it alone, at a free place as when the feature is switched on. */
+    putPart(f, values) {
+        const was = this.config(), keys = AB.SWITCH[f.key];
+        this.once(() => {
+            if (!f.on) { this.toggle(f.id, true); keys.forEach((k) => { this.v[k] = values[k] || 'off'; }); return; }
+            const off = keys.every((k) => (values[k] || was[k]) === 'off'); if (off) this.toggle(f.id, false); else Object.assign(this.v, values);
+        });
+    }
+    /** How many settings of a feature that is off come back with it; 0: none remembered. */
+    kept(f) { let w = null; try { w = (JSON.parse(this.v.arrangeWas || '{}') || {})[f.key]; } catch (e) {} return w ? AB.SWITCH[f.key].filter((k) => w[k] && w[k] !== 'off').length : 0; }
     first() { const c = this.part(this.sel); if (!c) return; this.mark(); this.select(this.sel); this.page.arrangeDefault(); this.page.arrangeDefault(); this.settle(); }
     suggest() { this.mark(); Object.assign(this.v, SP.all(this.config())); this.settle(); return { left: SP.overlapping(this.config()).map((l) => tr(l)), speed: SP.onStock(this.config()) }; }
     colours() {
@@ -162,7 +179,7 @@ class Engine {
     /** {view, face: {w, h, rgba}, layers: [{id, x, y, w, h, iw, ih, rgba, v}]}: the face again only when what it shows changed. */
     draw() {
         const cfg = this.config(), V = Object.assign({}, D.HUD_VIEW), shown = this.shown(cfg), c = this.part(this.sel);
-        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
+        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
         const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
             o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });

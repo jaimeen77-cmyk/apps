@@ -5,10 +5,12 @@
 // (a phone's own camera opens the project's page with it; what follows the # is never sent). d holds only what differs from the
 // defaults, so a default must never change for hr1: tests/cluster_redline/phone-share.test.js holds them; one that has to
 // change gets its old value in WAS.
-// Never in it: the screen's name (typed by the user), the phone link's switches, the log switch, the other layouts' places.
-const zlib = require('zlib'), { Engine } = require('./engine');
-const LINK = 'https://github.com/jaimeen77-cmyk/apps#hr1.', LEAVE = /^(link\w+|navLog|hudRlLayouts)$/, WAS = {}, LONGEST = 6000;
+// Never in it: the screen's name (typed by the user), the phone link's switches, the log switch, the other layouts' places, the features' limits (tyre
+// pressure, temperatures: the driver's own) and what was switched off before.
+const zlib = require('zlib'), { Engine } = require('./engine'), { LIMITS } = require('car/phone-screens');
+const LINK = 'https://github.com/jaimeen77-cmyk/apps#hr1.', LEAVE = new RegExp('^(link\\w+|navLog|hudRlLayouts|arrangeWas|' + LIMITS.join('|') + ')$'), WAS = {}, LONGEST = 6000;
 const KEYS = Engine.keys.filter((k) => !LEAVE.test(k)), base = (k) => (k in WAS ? WAS[k] : Engine.defaultOf(k));
+const older = (app) => { const n = String(app || '').split('.').map(Number); return n.length === 3 && (n[0] - 1 || n[1] - 6 || n[2] - 119) < 0; };
 function encode(values, small) {
     const v = Engine.check(values), d = {}; if (!v) return null; KEYS.forEach((k) => { if (v[k] !== undefined && (v[k] !== base(k) || Engine.ACC.includes(k))) d[k] = v[k]; });
     return LINK + Buffer.from(zlib.deflateSync(Buffer.from(JSON.stringify({ a: Engine.app, s: small ? 1 : 0, d })), { level: 9 })).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -20,6 +22,8 @@ function decode(text) {
     if (!o || typeof o !== 'object' || !o.d || typeof o.d !== 'object' || Array.isArray(o.d)) return { error: 'broken' };
     if (o.d.hudDesign !== undefined && !Engine.known(o.d.hudDesign)) return { error: 'design' };
     const all = {}; KEYS.forEach((k) => { if (Object.prototype.hasOwnProperty.call(o.d, k)) all[k] = o.d[k]; else if (!Engine.ACC.includes(k)) all[k] = base(k); });
+    // made before the cut-in and the pedestrian alert (1.6.119): with every danger alert off there, these too
+    if (o.d.hudCutin === undefined && o.d.hudVru === undefined && older(o.a) && ['hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery'].every((k) => (o.d[k] || base(k)) === 'off')) all.hudCutin = all.hudVru = 'off';
     const values = Engine.check(all); if (!values) return { error: 'broken' }; const left = Object.keys(o.d).filter((k) => !LEAVE.test(k) && (!KEYS.includes(k) || values[k] !== o.d[k])).length;
     // one that did not pass its check: the default, not nothing
     KEYS.forEach((k) => { if (values[k] === undefined && !Engine.ACC.includes(k)) values[k] = base(k); });

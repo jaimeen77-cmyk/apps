@@ -8,29 +8,44 @@ const D = require('./display-config'), MF = require('./mode-fav');
 const MOST = 6, LONG = 20000;
 // (1.6.100, the user: "the ACC does not move" on the phone) the stock ACC area's place: in a screen only when it was set there
 const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
-const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'].concat(ACC);   // link...: Phone call / message, switched on HUD arrangement
+// (1.7.0, the user: "set all of it in the phone app") the features' limits: in a screen only when chosen there, else the car's
+const LIMITS = ['hudTpmsUnit', 'hudTpmsLow', 'hudIceTemp', 'hudIceColdTemp', 'hudRestHours', 'hudRestRepeat', 'hudBatteryLow', 'hudWarmOil', 'hudWarmRpm', 'hudLaneSensitivity'];
+// kept as one text, not among the defaults. arrangeWas: what a feature switched off was set to, brought back with it
+const TEXTS = ['hudRlLayouts', 'arrangeWas'];
+const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'].concat(ACC, LIMITS);   // link...: Phone call / message, switched on HUD arrangement
 // not the HUD's look: kept as set in each car (limits, units, sources, what the car's own signals need, checks)
-const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|hudLaneSensitivity|hudWarmOil|hudWarmRpm|hudRestHours|hudRestRepeat|hudBatteryLow|hudIceTemp|hudIceColdTemp|navShare|navProbeLog|navProbeReset95|navReroute|navThen)$|LayoutSlot\d$/;
+const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|navShare|navProbeLog|navProbeReset95|navReroute|navThen)$|LayoutSlot\d$/;
 /** The settings a saved screen holds, from the schema and the defaults. */
-function keys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), ['hudRlLayouts']))).filter((k) => (MF.mine('hud', k) || MORE.indexOf(k) >= 0) && !OWN.test(k)); }
+function keys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), TEXTS))).filter((k) => (TEXTS.indexOf(k) >= 0 || MF.mine('hud', k) || MORE.indexOf(k) >= 0) && !OWN.test(k)); }
 /** A place or a size: only right on a HUD of the same size. */
 const isPlace = (k) => /(OffsetX|OffsetY|Scale|ScaleX|ScaleY)$/.test(k) || k === 'hudRlLayouts' || k === 'hudCarAlertSize' || k === 'hudMsgText';
 /** The values of a screen now. get: a setting's value; never set: its default. */
-function valuesOf(list, get, defaultOf) { const out = {}; list.forEach((k) => { const v = get(k), x = v !== undefined ? v : k === 'hudRlLayouts' ? '{}' : defaultOf(k); if (x !== undefined) out[k] = x; }); return out; }
+function valuesOf(list, get, defaultOf) { const out = {}; list.forEach((k) => { const v = get(k), x = v !== undefined ? v : TEXTS.indexOf(k) >= 0 ? '{}' : defaultOf(k); if (x !== undefined) out[k] = x; }); return out; }
 /** Only the keys, kinds and values this app knows; null when it is no screen. choices: {key: [value]} of the schema. */
 function checkValues(values, list, defaultOf, choices) {
     if (!values || typeof values !== 'object') return null; const out = {}; let n = 0;
     list.forEach((k) => {
-        const x = values[k], t = k === 'hudRlLayouts' ? 'string' : typeof defaultOf(k); if (x === undefined || typeof x !== t) return;
-        if (t === 'number' && (!isFinite(x) || Math.abs(x) > 2000 || isPlace(k) && /Scale[XY]?$|Size$|Text$/.test(k) && (x < 10 || x > 400))) return;
+        const x = values[k], t = TEXTS.indexOf(k) >= 0 ? 'string' : typeof defaultOf(k); if (x === undefined || typeof x !== t) return;
+        if (t === 'number' && (!isFinite(x) || Math.abs(x) > (LIMITS.indexOf(k) >= 0 ? 9000 : 2000) || isPlace(k) && /Scale[XY]?$|Size$|Text$/.test(k) && (x < 10 || x > 400))) return;
         if (t === 'string' && x.length > LONG || choices && choices[k] && choices[k].indexOf(x) < 0) return;
+        if (k === 'arrangeWas') { const w = wasOf(x); if (w !== null) out[k] = w; return; }
         if (k === 'hudRlLayouts') { const l = layouts(x, list); if (l === null) return; out[k] = l; n++; return; }
         out[k] = x; n++;
     });
     if (!n || !/^(own|rl-[a-z0-9]{1,20})$/.test(out.hudDesign || '')) return null;
+    // from an app before the cut-in and the pedestrian alert (1.6.119): with every danger alert it knew off, these are off too
+    if (list.indexOf('hudCutin') >= 0 && out.hudCutin === undefined && out.hudVru === undefined && DANGER.every((k) => out[k] === 'off')) out.hudCutin = out.hudVru = 'off';
     // a choice this app does not have: its own word for it, as for a stored setting (not the numbers: the largest size is the HUD's)
-    const known = require('./policy').settings(out); Object.keys(out).forEach((k) => { if (typeof out[k] === 'string' && k !== 'hudDesign' && k !== 'hudRlLayouts' && typeof known[k] === 'string') out[k] = known[k]; });
+    if (out.hudTpmsUnit === undefined || out.hudTpmsLow === undefined) { delete out.hudTpmsUnit; delete out.hudTpmsLow; }   // a pressure only with its unit
+    const known = require('./policy').settings(out); LIMITS.forEach((k) => { if (out[k] !== undefined) out[k] = known[k]; }); Object.keys(out).forEach((k) => { if (typeof out[k] === 'string' && k !== 'hudDesign' && TEXTS.indexOf(k) < 0 && typeof known[k] === 'string') out[k] = known[k]; });
     return out;
+}
+const DANGER = ['hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery'];
+// what the features switched off were set to: only the settings they are switched with, as short words
+function wasOf(text) {
+    let v = null; try { v = JSON.parse(text || '{}'); } catch (e) {} if (!v || typeof v !== 'object' || Array.isArray(v)) return null; const { SWITCH } = require('./arrange-boxes'), out = {};
+    Object.keys(SWITCH).forEach((n) => { const o = Object.prototype.hasOwnProperty.call(v, n) ? v[n] : null; if (!o || typeof o !== 'object') return; const w = {}; SWITCH[n].forEach((k) => { if (typeof o[k] === 'string' && /^[a-z+]{1,20}$/.test(o[k])) w[k] = o[k]; }); if (Object.keys(w).length) out[n] = w; });
+    return JSON.stringify(out);
 }
 // the places each layout keeps, in one text: only places, as numbers and switches
 function layouts(text) {
@@ -39,7 +54,7 @@ function layouts(text) {
         Object.keys(o).forEach((k) => { if (/^hud\w+(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k) && (typeof o[k] === 'boolean' || typeof o[k] === 'number' && isFinite(o[k]) && Math.abs(o[k]) <= 2000)) w[k] = o[k]; }); if (Object.keys(w).length) out[n] = w; });
     return JSON.stringify(out);
 }
-function choicesOf(schema) { const c = {}; schema.forEach((s) => { if (Array.isArray(s.options)) c[s.key] = s.options.map((o) => o[0]); }); return c; }
+function choicesOf(schema) { const c = {}; schema.forEach((s) => { if (Array.isArray(s.options)) c[s.key] = s.options.map((o) => o[0]); }); if (c.navColor) c.navColor = c.navColor.concat(D.NAV_COLOR_NAMES); return c; }   // (1.7.0) the arrow's later colours are not in app.json
 /** The phone's list as this app may use it. */
 function checkList(raw, list, defaultOf, choices) {
     return (Array.isArray(raw) ? raw : []).slice(0, MOST).map((s) => { const values = s && checkValues(s.values, list, defaultOf, choices); return values ? { id: String(s.id || ''), name: String(s.name || '').slice(0, 24), small: s.small === true, savedAt: Number(s.savedAt) || 0, values } : null; }).filter(Boolean);
@@ -61,17 +76,17 @@ class PhoneScreens {
     constructor(send, list, defaultOf, choices, app) { this.send = send; this.keys = list; this.defaultOf = defaultOf; this.choices = choices; this.app = app; this.v = null; this.list = []; this.on = false; this.askedAt = -Infinity; this.sentAt = -Infinity; this.mine = null; this.config = null; this.small = null; this.linkedAt = null; }
     event(m) { this.v = String(m.v || ''); this.list = checkList(m.list, this.keys, this.defaultOf, this.choices); }
     /** Each frame's end, cheap: st: the helper's word ({on, v, now}) and its age, config: what the HUD shows now, small: the
-     *  smaller HUD, layouts(): the places each layout keeps (not one of the settings the background app reads), linked: the display service is connected (its size is only sure some seconds after). */
-    tick(at, st, age, config, small, linked, layouts) {
+     *  smaller HUD, stored(key): the places each layout keeps and what was switched off (not among the settings the background app reads), linked: the display service is connected (its size is only sure some seconds after). */
+    tick(at, st, age, config, small, linked, stored) {
         if (!linked) this.linkedAt = null; else if (this.linkedAt === null) this.linkedAt = at;
         this.on = !!(st && st.on && age <= FRESH_MS && st.v === this.v);
         if (!st || age > FRESH_MS) return; if (st.v === null || st.v === undefined) { if (this.v !== null && !st.on) { this.v = null; this.list = []; } return; }
         if (st.v !== this.v && at - this.askedAt >= 1000) { this.askedAt = at; this.send({ t: 'screensGet' }); }
         // the size not sure yet: nothing said, so that the phone never takes the large HUD for the small one's
         if (this.linkedAt === null || !small && at - this.linkedAt < SETTLE_MS) return;
-        if (this.config !== config || this.small !== !!small) { if (at - this.sentAt < SEND_MS) return; this.config = config; this.small = !!small; const values = valuesOf(this.keys, (k) => (k === 'hudRlLayouts' ? layouts && layouts() || '{}' : config[k]), this.defaultOf); this.mine = { v: versionOf(JSON.stringify([this.small, values])), values }; }
+        if (this.config !== config || this.small !== !!small) { if (at - this.sentAt < SEND_MS) return; this.config = config; this.small = !!small; const values = valuesOf(this.keys, (k) => (TEXTS.indexOf(k) >= 0 ? stored && stored(k) || '{}' : config[k]), this.defaultOf); this.mine = { v: versionOf(JSON.stringify([this.small, values])), values }; }
         if (this.mine && st.now !== this.mine.v && at - this.sentAt >= SEND_MS) { this.sentAt = at; this.send({ t: 'screenNow', v: this.mine.v, small: this.small, app: this.app, values: this.mine.values }); }
     }
     status() { return { on: this.on, list: this.on ? this.list : [] }; }
 }
-module.exports = { MOST, ACC, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };
+module.exports = { MOST, ACC, LIMITS, TEXTS, wasOf, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };

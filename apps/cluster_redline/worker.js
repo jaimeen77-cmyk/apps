@@ -741,7 +741,7 @@ function start(ctx) {
             const phoneCheckOn = live && config.appEnabled && config.phoneCheck === 'on' && !!ctx.dataDir;
             navCamLog.set(capOn); vehicleAlerts.onReply = capOn ? navCamReply : null;
             if (capOn) { navCamLog.guide(commonManeuver, maneuvers.state); navCamLog.tick(at, hudGuidance.sub); navCamLog.turns(at, routeEvents.sub); navCamLog.tunnels(at, routeEvents.sub); drawnWatch(); }
-            vehicleAlerts.tick(at, capOn || alertsOn && (config.hudCarAlerts === 'camera' || config.hudCarAlerts === 'all'));
+            vehicleAlerts.tick(at, capOn || alertsOn && require('./display-config').alertHas(config.hudCarAlerts, 'camera'));
             const signAlerts = alertsOn ? traffic.alerts(at, config.hudCarAlerts, trafficOk(TRAFFIC_FIELDS[2][1])) : null, routeAlerts = alertsOn ? vehicleAlerts.read(at, config.hudCarAlerts) : null;
             const carAlerts = signAlerts || routeAlerts ? { speeding: (signAlerts && signAlerts.speeding) || (routeAlerts && routeAlerts.speeding) || null,
                 school: (signAlerts && signAlerts.school) || (routeAlerts && routeAlerts.school) || null, camera: routeAlerts && routeAlerts.camera || null } : null;
@@ -1029,7 +1029,7 @@ function start(ctx) {
             controller.alertAvoid = config.hudCarAlertClear !== 'off' && alertNow && alertNow.shown && !alertNow.preview ? D.navRect(config, 'CarAlert') : null;   // (1.6.4) from the next frame on
             fp('others');
             // (1.6.98) the HUD screens kept on the phone, and the car's own to it
-            { const sl = shareHelper.last, sm = config.hudMsg === 'on' && shareHelper.state === 'connected' && sl && sl.share && sl.share.msg; phoneScreens.tick(at, sm && sm.screens || null, sm && shareHelper.lastAt !== null ? at - shareHelper.lastAt : Infinity, derived && derived.sc && derived.sc.hud || config, !!client.smallHud, !!client.connected, () => ctx.settings.get('hudRlLayouts')); }
+            { const sl = shareHelper.last, sm = config.hudMsg === 'on' && shareHelper.state === 'connected' && sl && sl.share && sl.share.msg; phoneScreens.tick(at, sm && sm.screens || null, sm && shareHelper.lastAt !== null ? at - shareHelper.lastAt : Infinity, derived && derived.sc && derived.sc.hud || config, !!client.smallHud, !!client.connected, (k) => ctx.settings.get(k)); }
             if (at - lastStatus >= 500) {
                 lastStatus = at;
                 latest = ({
