@@ -24,7 +24,7 @@ class FakeComfort extends EventEmitter {
     // Comfort hunts and ends 71 short on LNV
     t = 2000; c.push({ busy: true, job: 'exit', jobSeat: 'driver' });
     t = 30000; c.push({ busy: false, job: null, jobSeat: null, pos: { SLV: 33068, SHV: 32289, LNV: 32317 } });
-    assert.strictEqual(o.status, 'sent'); assert(/LNV \+71/.test(o.note), o.note); assert.deepStrictEqual(left, [], 'not left yet');
+    assert.strictEqual(o.status, 'sent'); assert(/LNV \+71/.test(o.note), o.note); assert.deepStrictEqual(left.splice(0), [{ SLV: 33068, SHV: 32289, LNV: 32317 }], '0.19.1: where it stands told before the one more too');
     t = 33000; await o.tick(); assert.strictEqual(c.sent.length, 1, 'not before 5 s idle');
     t = 35001; await o.tick(); assert.strictEqual(c.sent.length, 2, 'once more after 5 s idle');
     t = 35500; c.push({ busy: true, job: 'exit', jobSeat: 'driver' });

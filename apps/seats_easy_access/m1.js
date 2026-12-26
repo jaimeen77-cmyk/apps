@@ -45,6 +45,10 @@ const STOP_WAIT_MS = 3000;
 // car: the next opening of the door brings it back.
 // 0.19.0 (the user: "the door shut, it goes forward 1-2 s later; faster?"): 0.3 s after the door line (was 1.5 s), and
 // seats.js wakes for it at once (it waited for its next round, up to 1 s more)
+// 0.19.1 (a seat nobody touched was taken as moved and left there): the seat at the exit position counts as where it was
+// left (Comfort's link lost during the exit move: leftAt still had the place of the power-off), and so does the place
+// where Comfort's own way back ended, stopped or not, when the seat had not been moved before it. Moved by hand, by the
+// car's key memory: left there, as since 0.12.0.
 const EARLY_DUE_MS = 300, EARLY_DEADLINE_MS = 40000, FRESH_MS = 30000, LEAVE_MS = 1000;
 const NEAR = 40, TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 5000, DEADLINE_MS = 60000, SEEN_MS = 10000, MAX_STOPS = 3;
 const NO_DRIVERS = { armed: () => false, pick: () => null };
@@ -57,6 +61,7 @@ class IgnitionMove {
         this.onBack = o.onBack || null;   // 0.17.0: none from seats.js (the door opening only stops a running move)
         this.lastPower = null; this.pending = null; this.verify = null; this.retry = null; this.busy = false;
         this.guard = null;      // the power cycle's window for stopping Comfort's way back: { until, stops }
+        this.rest = null;       // 0.19.1: the seat's counters when Comfort last stood idle
         this.status = 'idle';   // idle | waiting | sent | arrived | already | short | cancelled | skipped
         this.note = ''; this.who = ''; this.slot = null;
         this.earlyFor = 0;      // the door line (its time) an early move was started for
@@ -64,7 +69,7 @@ class IgnitionMove {
         this.earlyTouched = false;  // this power-off: an early recall was sent (the seat is no longer where it was left)
         this.earlyId = null;    // 0.13.1: the driver (profile id) the early memory was for
         comfort.on('state', (s) => this.observe(s));
-        comfort.on('lost', () => { this.cancel('Comfort 연결 끊김'); this.lastPower = null; this.guard = null; });
+        comfort.on('lost', () => { this.cancel('Comfort 연결 끊김'); this.lastPower = null; this.guard = null; this.rest = null; });
     }
     armed() { return this.drivers.armed(); }
     set(status, note) { this.status = status; this.note = note || ''; }
@@ -102,6 +107,7 @@ class IgnitionMove {
             }
         }
         this.lastPower = s.carOn;
+        this.followWayBack(s);
         this.stopWayBack(s);
         this.watch(s);
         [this.pending, this.retry].forEach((p) => {
@@ -140,6 +146,17 @@ class IgnitionMove {
         this.who = ''; this.slot = null;
         this.set('door', '');
     }
+    /** 0.19.1: Comfort's own way back moves the seat too: where it ends is where the seat was left, unless moved before it */
+    followWayBack(s) {
+        const g = this.guard;
+        if (g && s.carOn && s.job === 'back' && s.jobSeat === 'driver') {
+            if (!g.back) g.back = { moved: this.movedSince(Object.assign({}, s, { pos: this.rest || s.pos })) };
+        } else if (g && g.back && !s.busy) {
+            if (!g.back.moved && this.drivers.setLeftAt && Object.keys(s.pos).length) this.drivers.setLeftAt(s.pos);
+            g.back = null;
+        }
+        if (!s.busy) this.rest = s.pos;
+    }
     /** Comfort's own way back for the driver within the power cycle's window: stopped, the memory instead */
     stopWayBack(s) {
         const g = this.guard;
@@ -168,11 +185,13 @@ class IgnitionMove {
         this.retry = { due: this.now() + RETRY_MS, idleAt: null, deadline: this.now() + 30000, slot: v.slot, early: v.early };
         this.set('sent', '한 번 더');
     }
-    /** the seat moved since the power-off (counters more than TOL from where it was left); nothing known: false */
+    /** the seat moved since the power-off (counters more than TOL from where it was left and from the exit position); nothing known: false */
     movedSince(s) {
         const left = this.drivers.leftAt ? this.drivers.leftAt() : null;
         if (!left || !s || !s.pos) return false;
-        return Object.keys(left).some((a) => num(s.pos[a]) && Math.abs(s.pos[a] - left[a]) > TOL);
+        const away = (from) => Object.keys(left).some((a) => num(s.pos[a]) && !(Math.abs(s.pos[a] - from[a]) <= TOL));
+        const exit = s.exit || (this.drivers.exitAt ? this.drivers.exitAt() : null);
+        return away(left) && !(exit && !away(exit));   // (an axis the exit position does not have: away)
     }
     /** 0.19.0: when the next move is due (ms), or null: seats.js polls then instead of at its next round */
     nextDue() { const p = this.retry || this.pending; return p && !this.busy ? p.due : null; }

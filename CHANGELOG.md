@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.19.1 (a seat nobody touched no longer taken as moved)
+
+- The user: fix it and deploy. The seat is left alone when it was moved since the ignition off; three times it was taken as moved though only Comfort had moved it, and M1 / M2 was not called that once: the link to Comfort lost during the exit move; the exit move ended over 40 counts off and the ignition was on again before its one more; Comfort's own way back moved the seat before it was stopped.
+- Now a seat within 80 counts of the saved exit position counts as where it was left, the place after the first exit move is kept too, and so is the place where Comfort's way back ended. A seat moved by hand or by the car's key memory is still left where it is.
+- Found in a simulation, not seen in a car; not tried in one yet. Test: `tests/seats/seats-moved`.
+- 시트 0.19.1: 시트를 만지지 않았는데 옮긴 것으로 잘못 보고 M1·M2로 가지 않던 경우를 고쳤습니다. 손으로 옮긴 시트는 지금처럼 그대로 둡니다.
+
 ## HUD Redline 1.6.110 (calls, KakaoTalk and texts of each favorite)
 
 - The user, after a question from another driver ("in Sport only this, no other alerts"): a favorite keeps whether Phone link's calls, KakaoTalk and texts are on (`linkTel`, `linkKakao`, `linkSms`), when it is loaded and when a drive mode is set to it. Everything else of the HUD was in it already.
