@@ -33,6 +33,14 @@ The receiver saves that picture and presses **Add a shared screen → Choose a p
 
 Android phones only. Not tried on a phone or in a car yet.
 
+## 1.6.111: first setup helper
+
+A new install asks four questions: the engine, what the HUD shows, when, and how many alerts. They set up the HUD in one go. It shows the HUD to come as a picture before anything changes, and puts everything back if you do not like it.
+
+![First setup helper](../screenshots/cluster_redline/manual/setup-helper-view-en.jpg)
+
+It never opens by itself for those already using the app: it is in the last row of **Basic settings**. The picture is drawn on a PC. Not tried in a car yet.
+
 ## 1.6.110: calls, KakaoTalk and texts per favorite
 
 Registering a favorite also saves whether calls, KakaoTalk and texts of **Phone link** are on. Switch the three off and register favorite 1, switch them on again and register favorite 2, then choose 1 for Sport and 2 for Comfort in **Drive-mode display**: no phone alerts in Sport.

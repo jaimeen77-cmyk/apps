@@ -139,6 +139,34 @@ It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone ap
 
 ## 2. First setup (5 minutes)
 
+### First setup helper (1.6.111)
+
+It opens by itself once, the first time the app is opened after a new install. Four questions set up the HUD's screen and its alerts in one go. It takes the place of steps 1, 3 and 6 below, so only 2, 4 and 5 are left. On a car already using the app it never opens by itself; it is always the **last row of Basic settings**.
+
+![The helper's questions](../screenshots/cluster_redline/manual/setup-helper-look-en.jpg)
+
+| Question | Choices | What it sets |
+|---|---|---|
+| Which engine is it? | Petrol / Diesel / eDrive / M | the vehicle type (red zone and shift RPM) |
+| What should the HUD show? | Revs and gear / Clock / Stock display | the HUD design (Standard / Calm clock). Stock display only adds navigation and alerts. |
+| When should it show? | All the time / Only in Sport | the HUD's drive-mode display. Not asked with Stock display. |
+| How many alerts? | Only the needed ones / Driving help too / Many | the table below |
+
+| Alerts | Switched on |
+|---|---|
+| Only the needed ones | vehicle alerts such as cameras, traffic light, door open, tyre pressure |
+| Driving help too | also lead-car headway, blind spot warning, ice warning |
+| Many | also weather, turn signals, lane lines, rest alert |
+
+![The HUD to come, and Use this](../screenshots/cluster_redline/manual/setup-helper-view-en.jpg)
+
+- The last screen shows the HUD to come as a picture, with **Use this** and **Cancel**. Nothing changes before Use this. The places come from the suggested arrangement, apart from each other.
+- Alerts not in the chosen step are switched off. One already on keeps its own setting (such as Detailed headway). What is not in the table (music, parking radar, battery low and others), sounds, favorites, the cluster, settings per driver and Phone link stay.
+- A HUD drive-mode display set to BC mode or a favorite changes to the Redline app or the stock display too. The screens made for BC pages are not deleted.
+- **Going back**: the settings before are kept. Press **Put it back** right away, or open the helper later and press **Back to before the helper**. Only what the helper changed goes back; other settings changed since stay. Only the last time it was applied can be undone, and with Settings per driver only as the driver who applied it.
+
+### By hand
+
 1. **Basic settings → Vehicle preset**: choose the vehicle type (Petrol / Diesel / eDrive / M). The default shift RPM follows it.
 2. **The CLUSTER display setting is a hidden menu** (1.5.59, as in the Korean edition). While stopped, press the **Basic settings tab three times within 2 s** to open the **Hidden settings** tab, and set **Cluster settings menu** to **On**: the CLUSTER display setting tab and the cluster button appear. A fresh install leaves the cluster **stock** in every drive mode; to show the app there, choose Redline app in **CLUSTER display setting → Drive-mode display**.
 3. For the HUD, do the same in **HUD display setting → Drive-mode display** (the HUD is stock in every mode at first).
@@ -162,7 +190,7 @@ It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone ap
 
 | Tab | What it does |
 |---|---|
-| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, traffic light, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, engine warm-up, door open), vehicle preset, HUD / cluster position and size, QR log collection |
+| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, traffic light, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, engine warm-up, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
 | **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
 | **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
@@ -190,6 +218,7 @@ It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone ap
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | QR log collection | opens a screen | logs to a phone, HUD grid, Report a problem. [4-6](#4-6-qr-log-collection) |
+| First setup helper (1.6.111) | opens a screen | Four questions set up the HUD's screen and alerts in one go; going back to before it. [2](#first-setup-helper-16111) |
 
 ### 4-1. Settings per driver and greetings
 
