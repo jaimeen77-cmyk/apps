@@ -17,9 +17,20 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.25) on the phone. Update the lead-car helper to 0.15.31 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.26) on the phone. Update the lead-car helper to 0.15.32 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.8: a shared screen without the phone app
+
+- **From phone** in the car shows a QR. The phone's camera opens a page, and there the shared picture is chosen or its code pasted. iPhones too, with no app and no internet; the phone has to be on the car's Wi-Fi (hotspot).
+- The car shows the screen first, and the HUD changes only when **Change to this screen** is pressed. It works in HUD position / size, Favorites, BC mode and the drive modes, with **Undo**.
+- With the phone app connected its saved screens are listed as before. In the Korean edition the button is now called **화면 받기**.
+- Phone app 1.26, lead-car helper 0.15.32. Not tried on an iPhone or in a car yet.
+
+![The QR of From phone](../screenshots/guide/phone-bc/12-car-qr-en.jpg)
+
+![The received screen](../screenshots/guide/phone-bc/13-car-received-en.jpg)
 
 ## 1.7.7: fine moves, also with the phone on its side
 

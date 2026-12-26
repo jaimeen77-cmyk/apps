@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.8 (a shared HUD screen without the phone app)
+
+- The user: someone without the HUD message app, on an iPhone too, can take a shared screen. In the car **화면 받기** (From phone) shows a QR; the phone's camera opens the car's own page; there the shared picture is chosen or its code pasted. No app and no internet: the phone reads the picture by itself and sends the code alone.
+- The car shows the screen first (its layout, readouts and what is on) and changes nothing until **이 화면으로 바꾸기** is pressed. In HUD position / size, Favorites, BC mode and the drive modes alike, with Undo. A screen of the other HUD size comes without its places and sizes; a code that cannot be read changes nothing.
+- The page is open only while its screen asks: 30 minutes, or until 완료 or **페이지 닫기**.
+- The button **앱에서 받기** is now called **화면 받기**, and it is no longer dim without a connected phone: then it shows the QR. With the phone app connected its saved screens are listed as before, with **QR로 받기** beside them.
+- HUD message app 1.26: the shared picture tells both ways. Lead-car helper 0.15.32 (`screen-in.js`, jsQR 1.4.0). Tried in a PC's browser, not on an iPhone, a real phone or in a car. Tests: `screen-in`.
+
 ## HUD Redline 1.7.7 (fine moves in the phone app, also with the phone on its side)
 
 - The user: HUD message app 1.25, Decorate tab. With the phone on its side one low row lies under the large picture: the chosen part's size, its X and Y, and four arrows. A tap in the picture chooses a part whichever tab was open.

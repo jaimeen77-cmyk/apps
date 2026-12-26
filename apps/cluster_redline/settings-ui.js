@@ -17,7 +17,7 @@ const hiddenCluster=()=>true;   // (1.5.59, the user: the English edition as the
 // The English edition has none of them (everything shown, nothing locked).
 const driveLockable=()=>true,   // (1.5.59) the Hidden settings (drive lock, HUD animation, cluster menu) in both editions
  HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'],HIDDEN_CHOICES=[['rpmFrameRate','RPM_FRAME_RATES',20],['rpmStep','RPM_STEPS',60]],LOCK_STOPS=6+4*HIDDEN_CHOICES.length;   // three switches (two stops each), then four stops for each choice row: (1.6.2) the rpm frames, (1.6.3) the rpm steps
-const SCREEN_UNDO='screen-undo.json';
+const SCREEN_UNDO='screen-undo.json',SCREEN_IN='screen-in.txt';
 const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_COLS=4,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
@@ -254,7 +254,7 @@ class SettingsPage{
  // (1.5.20) while a frame is drawn the settings do not change, so config() (about 500 keys) is worked out once per frame:
  // the layout list's buttons asked for it 24 times a frame (~11.5 ms on a PC, and the garbage that goes with it)
  config(){return this._frameCfg||this.configNow();}
- configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','camPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','navLog','electricCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','navThen','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
+ configNow(){const raw={};this.settings.schema.forEach(s=>{raw[s.key]=this.settings.get(s.key);});['clockZone','layoutPreview','hudAnimation','hudDesign','clusterDesign','shiftGoal','clusterYieldGuidance','clusterYieldAcc','hudHideWaze','hudCarCams','hudRoadAlerts','roadLog','roadLogMissAt','logClearAt','gifPageUntil','camPageUntil','screenPageUntil','gongTestAt','gongListAt','gongTestId','greetSoundHello','greetSoundHelloId','greetSoundBye','greetSoundByeId','soundDoor','soundDoorId','soundBlind','soundBlindId','soundLightGo','soundLightGoId','soundLeadGo','soundLeadGoId','soundCutin','soundCutinId','soundVru','soundVruId','soundLane','soundLaneId','soundHeadway','soundHeadwayId','soundTpms','soundTpmsId','soundIce','soundIceId','soundRest','soundRestId','soundBattery','soundBatteryId','navShare','navLog','electricCheck','launchBest','launchRuns','navTextColor','greetHello','greetBye','greetBrief','greetPlan','linkKakao','linkSms','linkTel','linkWeather','linkBattery','musicUsbMore','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift','lyricsSongAt','lyricsFetchAt','lyricsClearAt','navReroute','navThen','hudNavThen','myPicIds','navProbeLog','positionCheck','arTurnCheck','powerCheck','probeLog','economyCheck','wiperCheck','calmTone','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navShare','hudModeSetup','clusterModeSetup','bcFollow','bcHmi','bcPages','bcHudPages','bcStart','bcIndex','bcCluster','eveningMode'].concat(RL_KEYS,TURN_KEYS,ALERT_KEYS,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).forEach(k=>{if(raw[k]===undefined)raw[k]=this.settings.get(k);});return effective(raw);}
  display(){return this.placeDisplay||(this.tab===2?'cluster':'hud');}
  // the tab a Position / size screen stands for: 1 HUD, 2 cluster, 3 the HUD's features (navigation and the lamps)
  layoutTab(){return this.placeDisplay?(this.layoutKind==='features'?3:this.placeDisplay==='cluster'?2:1):this.tab;}
@@ -2218,10 +2218,11 @@ class SettingsPage{
  // ---- (1.6.98, the user) the HUD screens kept on the phone (phone-screens.js): taken over whole, into a favourite, for a BC
  // page or for a drive mode; only while the phone app and the car are connected
  phoneList(){const p=this.liveState&&this.liveState.phoneScreens;return p&&p.on?p:{on:false,list:[]};}
- phoneButton(cv,targets,x,y,w,h,target,id,max){this.button(cv,targets,tr('From phone'),x,y,w,h,()=>this.phoneOpen(target),false,id,max);if(!this.phoneList().on)cv.roundRect(x,y,w,h,8,[0,0,0,125]);}
- phoneOpen(target){this.phoneGet={target,open:this.open,choice:this.choice};this.screenArmed=null;delete this.phoneWas;this.phoneUndo=null;this.phoneSaid=null;this.open='phoneGet';this.choice=0;this.changed();}
+ phoneButton(cv,targets,x,y,w,h,target,id,max){this.button(cv,targets,tr('From phone'),x,y,w,h,()=>this.phoneOpen(target),false,id,max);}
+ phoneOpen(target){this.phoneGet={target,open:this.open,choice:this.choice};this.screenArmed=null;delete this.phoneWas;this.phoneUndo=null;this.phoneSaid=null;this.open='phoneGet';this.choice=0;
+  if(this.phoneList().on)this.phoneGet.view='list';else if(this.qrScreen())this.phoneGet.view='got';else{this.qrOpen();this.phoneGet.auto=true;}this.changed();}
  // the try-out on the HUD ends, what was taken stays
- phoneEnd(){const g=this.phoneGet;if(!g)return;this.phoneGet=null;this.phoneUndo=null;this.phoneSaid=null;if(g.shown&&this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');if(this.open==='phoneGet'&&g.open!=='place')this.open=g.open;else if(this.open==='phoneGet'){this.open=null;this.placeDisplay=null;}}
+ phoneEnd(){const g=this.phoneGet;if(!g)return;this.phoneGet=null;if(this.settings.get('screenPageUntil'))this.settings.set('screenPageUntil',0);this.phoneUndo=null;this.phoneSaid=null;if(g.shown&&this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');if(this.open==='phoneGet'&&g.open!=='place')this.open=g.open;else if(this.open==='phoneGet'){this.open=null;this.placeDisplay=null;}}
  phoneClose(){const g=this.phoneGet;this.phoneEnd();this.open=g?g.open:null;if(this.open==='place')this.placeDisplay='hud';this.choice=g?g.choice:0;this.changed();}
  phoneTarget(){const g=this.phoneGet&&this.phoneGet.target;if(!g)return '';if(g.kind==='fav')return tr('Favorite')+' '+g.n;if(g.kind==='mode')return tr(MODE_LABELS[g.group]);
   if(g.kind==='bc')return tr('BC mode')+' · '+tr((BC.PAGES[g.hmi].find(p=>p[0]===g.page)||['',''])[1]);return tr('HUD position / size');}
@@ -2242,16 +2243,16 @@ class SettingsPage{
   FAV_LINKS.forEach(k=>{if(next[k]===undefined)next[k]=this.settings.get(k);});return {['favorite'+g.n]:this.favText(next,Date.now())};
  }
  phoneTake(id){
-  const p=this.phoneList(),G=this.phoneGet,s=p.list.find(x=>x.id===id);if(!G)return false;
-  if(!p.on||!s){this.phoneSaid={text:tr('The phone is not connected now'),bad:true,at:Date.now()};this.changed();return false;}
+  const p=this.phoneList(),G=this.phoneGet,qr=id==='qr',s=qr?this.qrScreen():p.list.find(x=>x.id===id);if(!G||qr&&(!s||s.error))return false;
+  if(!qr&&!p.on||!s){this.phoneSaid={text:tr('The phone is not connected now'),bad:true,at:Date.now()};this.changed();return false;}
   const g=G.target,changes=this.phoneChanges(s,g),was={},now=Date.now();Object.keys(changes).concat(g.kind==='bc'?this.modeEditKeys('hud'):[]).forEach(k=>{const x=/RlLayouts$|^arrangeWas$/.test(k)?this.settings.get(k)||'{}':/^favorite|^bc|ModeSetup$/.test(k)?this.settings.get(k)||'':BC.valueOf(this.settings,k);was[k]=x!==undefined?x:defaultOf(this.settings.schema,k);});
   if(!this.phoneUndo)this.phoneUndo=was;else Object.keys(was).forEach(k=>{if(!(k in this.phoneUndo))this.phoneUndo[k]=was[k];});   // back to before the first one taken here
   if(g.kind==='hud'){changes.layoutPreview='hud:Screen@'+now+'~on';G.shown=now;}
   const before=g.kind==='hud'?this.screenNow():null;if(before&&!('phoneWas' in this))this.phoneWas=this.screenWas();
   this.setValues(changes);if(before){this.arrangeUndo=null;this.screenTaken(before,s.name);}if(this.bcFollow)try{this.bcFollow.show(g.kind==='bc'?'hud':undefined);}catch(e){}
-  this.phoneSaid={text:s.name+' · '+tr('Taken over')+(s.small!==D.isSmallHud()?' · '+tr('made for the other HUD size: places and sizes left out'):''),at:now};this.changed();return true;
+  G.taken=qr?s.at:null;this.phoneSaid={text:s.name+' · '+tr('Taken over')+(s.small!==D.isSmallHud()?' · '+tr('made for the other HUD size: places and sizes left out'):''),at:now};this.changed();return true;
  }
- phoneBack(){const u=this.phoneUndo;if(!u)return;this.phoneUndo=null;const v={};Object.keys(u).forEach(k=>{if(u[k]!==undefined&&this.settings.get(k)!==u[k])v[k]=u[k];});this.setValues(v);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
+ phoneBack(){const u=this.phoneUndo;if(!u)return;this.phoneUndo=null;if(this.phoneGet)this.phoneGet.taken=null;const v={};Object.keys(u).forEach(k=>{if(u[k]!==undefined&&this.settings.get(k)!==u[k])v[k]=u[k];});this.setValues(v);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
   if('phoneWas' in this){const w=this.phoneWas;delete this.phoneWas;this.screenKeep(w);}   // what an earlier visit kept is there again
   this.phoneSaid={text:tr('Back as before'),at:Date.now()};this.changed();}
  // (1.6.112, the user: screens shared between drivers, from a mock-up) the HUD's own screen before one from the phone was taken
@@ -2268,7 +2269,57 @@ class SettingsPage{
  screenBack(){const o=this.screenWas(),now=Date.now();if(!o)return;if(!(this.screenArmed&&now-this.screenArmed<FAV_ARM)){this.screenArmed=now;this.changed();return;}
   this.screenArmed=null;const to={};this.phoneKeys().forEach(k=>{const x=o.was[k];if(x!==undefined&&typeof x===(PS.TEXTS.includes(k)?'string':typeof defaultOf(this.settings.schema,k)))to[k]=x;});
   this.arrangeUndo=null;this.setValues(this.changesTo(to));this.screenKeep(null);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}this.changed();}
+ // (1.7.8, the user, from a mock-up) a shared screen without the phone app, iPhones too: the QR of the helper's /screen page
+ // (screen-in.js), which leaves the code in the app's data folder; read (share-code.js), shown, and only then taken over.
+ // It stays there until another one comes, so it can go to several places. {at, name, small, savedAt, values, left} or {at, error}
+ qrScreen(){if(!this.dataDir)return null;const at=ST.stamp(this.dataDir,SCREEN_IN);if(!at)return null;if(this._qrScreen&&this._qrScreen.at===at)return this._qrScreen;
+  const schema=this.settings.schema,base=k=>PS.TEXTS.includes(k)?'{}':defaultOf(schema,k),keys=this.phoneKeys(),choices=PS.choicesOf(schema);
+  const got=require('./share-code')({all:keys,defaultOf:base,check:v=>PS.checkValues(v,keys,base,choices),known:d=>d==='own'||!!RL.NAMES[String(d).replace(/^rl-/,'')],app:this.version}).decode(ST.read(this.dataDir,SCREEN_IN));
+  return this._qrScreen=got.error?{at,error:got.error}:{at,name:tr('Received screen'),small:got.small,savedAt:parseFloat(at)||0,values:got.values,left:got.left};}
+ qrPage(on){this.settings.set('screenPageUntil',on?Date.now()+30*60000:0);}
+ qrOpen(){const g=this.phoneGet,s=this.qrScreen();g.view='code';g.was=s?s.at:null;this.shareIndex=0;this.choice=0;this.phoneSaid=null;this.qrPage(true);this.changed();}
+ qrView(view){this.phoneGet.view=view;this.phoneGet.auto=false;this.choice=0;this.changed();}
  drawPhoneGet(cv,cfg,targets){
+  const G=this.phoneGet;if(G&&G.view==='code'){const s=this.qrScreen();if(s&&s.at!==G.was){G.view='got';G.auto=false;this.choice=0;}else if(G.auto&&this.phoneList().on){G.view='list';G.auto=false;this.choice=0;this.qrPage(false);}}   // it has come; the phone app connected meanwhile
+  if(G&&G.shown&&Date.now()-G.shown>60000){G.shown=Date.now();if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','hud:Screen@'+G.shown+'~on');}
+  if(G&&G.view==='code')this.drawQrCode(cv,cfg,targets);else if(G&&G.view==='got'&&this.qrScreen())this.drawQrGot(cv,cfg,targets);else this.drawPhoneList(cv,cfg,targets);
+ }
+ drawQrCode(cv,cfg,targets){
+  const local=[],lit={literal:true};cv.text(tr('From phone')+' · '+this.phoneTarget(),100,126,32,'#ef4050',lit);
+  ['1. Save the shared picture on the phone (cafe, KakaoTalk)','2. Connect the phone to the car\'s Wi-Fi (hotspot)','3. Scan the QR with the phone\'s camera and choose the picture'].forEach((t,i)=>cv.text(tr(t),100,190+i*46,25,'#f3f5f7',lit));
+  cv.text(tr('iPhones too: no app and no internet needed.'),100,332,21,'#c1cddd',lit);
+  cv.text(tr('With the HUD Message app open and connected, its saved screens show here.'),100,362,21,'#c1cddd',lit);
+  const left=Math.max(0,(cfg.screenPageUntil||0)-Date.now()),why=left?this.pageQr(cv,local,'screen','screen',true,'0.15.32'):tr('Page closed: open it again');
+  cv.text(why||tr('Page open')+' · '+Math.ceil(left/60000)+' '+tr('min left'),100,414,21,why?'#ffad45':'#5ee08f',lit);
+  this.button(cv,local,tr(left?'Close the page':'Open the page'),84,448,300,64,()=>{this.qrPage(!left);this.changed();},false,'screen-page',24);
+  if(this.phoneUndo)this.button(cv,local,tr('Undo'),984,448,210,64,()=>this.phoneBack(),false,'phone-undo');
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ // the picture of a screen as this HUD would show it: a sketch of the layout and what stays on (first-setup.js)
+ screenConfig(s){const same=s.small===D.isSmallHud(),v=PS.fitted(s,D.isSmallHud());return this.helperCfg(Object.assign({hudRpmGaugeHidden:false},same?null:this.designSwitch(v.hudDesign,'hud',this.helperOwn()),v));}
+ drawScreenPicture(cv,s,cfg,x,y,w,h){const V=D.HUD_VIEW,k=Math.min(w/V.w,h/V.h),px=x+(w-V.w*k)/2,py=y+(h-V.h*k)/2,key=['screen',w,h,require('./strings').language(),V.w,V.x,JSON.stringify(FS.places(cfg)),cfg.musicLook].join('|');
+  cv.fillRect(x-2,y-2,w+4,h+4,'#3a4350');cv.fillRect(x,y,w,h,'#000000');
+  cached(cv,key,px,py,V.w*k+1,V.h*k+1,(c,ox,oy)=>{const base=(dx,dy,z)=>vector(c,ox+(dx-V.x)*k,oy+(dy-V.y)*k,k*(z||1)),o=base(0,0);o.at=base;if(!RL.active(cfg,'hud')){const f=placement(cfg,'hud',HUD),fw=Math.min(f.w,V.w),at=(v,lo,room)=>Math.max(lo,Math.min(v,lo+room));this.preview(c,cfg,ox+(at(f.x,V.x,V.w-fw)-V.x)*k,oy+(at(f.y,V.y,V.h-fw*HUD.H/HUD.W)-V.y)*k,fw*k,'hud');}FS.sketch(o,cfg,true);});}
+ screenFacts(s,cfg){const st=RL.style(cfg,'hud'),a=D.auxConfig(cfg.hudAuxConfig),on=[];require('./arrange-boxes').FEATURE_PARTS.forEach(p=>{if(p.kind==='arnav'||p.key==='Msg'||/(Left|Right)$/.test(p.key)||!require('./arrange-boxes').partOn(cfg,p))return;const n=tr(p.kind==='nav'&&p.key==='Text'?'Navigation text':p.label).replace(/ 전체$/,'');if(on.indexOf(n)<0)on.push(n);});
+  return [[tr('Look'),tr(st&&RL.NAMES[st]?RL.NAMES[st]:JAM[cfg.hudAlertStyle==='circle'?'jam-circle':'jam-bar'])+' · '+tr(s.small?'Small HUD':'Large HUD')],[tr('Extra values'),a.mode==='off'||!a.items.length?tr('None'):a.items.map(m=>tr(D.LABELS[m])).join(' · ')],[tr('Features on'),on.join(' · ')||tr('None')]];}
+ drawQrGot(cv,cfg,targets){
+  const local=[],lit={literal:true},G=this.phoneGet,s=this.qrScreen(),said=this.phoneSaid,X=800,fit=(t,room,z,least)=>{while(z>least&&cv.textWidth(t,z,lit)>room)z--;return z;};
+  cv.text(tr('From phone')+' · '+this.phoneTarget(),100,126,32,'#ef4050',lit);
+  if(s.error){cv.text(tr('This screen cannot be read'),100,200,28,'#ffad45',lit);cv.text(tr(s.error==='design'?'It was made with a newer version: update the app in the Store and send it again.':'Save the shared picture again and send it once more. The HUD stays as it is.'),100,246,22,'#c1cddd',lit);}
+  else{
+   const pic=this.screenConfig(s);this.drawScreenPicture(cv,s,pic,84,150,650,348);cv.text(s.name,X,180,28,'#5ee08f',{literal:true,font:'bold'});
+   let y=222;this.screenFacts(s,pic).forEach(([a,b])=>{cv.text(a,X,y,22,'#91a1b6',lit);const lines=[''];b.split(' · ').forEach(w=>{const t=lines[lines.length-1]?lines[lines.length-1]+' · '+w:w;if(cv.textWidth(t,21,lit)>600&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t;});
+    if(lines.length>2){lines.length=2;lines[1]+=' …';}lines.forEach((l,i)=>cv.text(l,930,y+i*27,fit(l,606,21,14),'#f3f5f7',lit));y+=lines.length*27+9;});
+   const note=[s.small!==D.isSmallHud()?tr('made for the other HUD size: places and sizes left out'):'',s.left?tr('Not known to this version, left out')+': '+s.left:''].filter(Boolean).join(' · ');
+   if(G.taken===s.at){const t=said?said.text:'';cv.text(t,X,378,fit(t,736,24,14),'#7be08a',lit);}
+   else{const k=G.target.kind,to=this.phoneTarget();if(note)cv.text(note,X,344,fit(note,736,18,13),'#ffad45',lit);
+    this.button(cv,local,k==='hud'?tr('Change to this screen'):require('./strings').language()==='ko'?to+'에 넣기':'Put into '+to,X,362,736,68,()=>{this.phoneTake('qr');this.choice=0;},true,'screen-take',30);}
+  }
+  if(this.phoneUndo)this.button(cv,local,tr('Undo'),X,448,190,64,()=>{this.phoneBack();this.choice=0;},false,'phone-undo',28);
+  this.button(cv,local,tr('Another picture (QR)'),1000,448,194,64,()=>this.qrOpen(),false,'screen-again',24);
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
+ drawPhoneList(cv,cfg,targets){
   const local=[],p=this.phoneList(),G=this.phoneGet,small=D.isSmallHud(),x=this.liveState&&this.liveState.navShare,z=v=>(v<10?'0':'')+v;
   cv.text(tr('From phone')+' · '+this.phoneTarget(),100,126,32,'#ef4050',{literal:true});
   if(!p.on||!p.list.length){
@@ -2287,9 +2338,9 @@ class SettingsPage{
    cv.text((isFinite(d)&&s.savedAt?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+' · ':'')+tr(s.small?'Small HUD':'Large HUD'),X+210,y+100,17,s.small!==small?'#ffad45':'#8d97a4',lit);
    if(s.small!==small)cv.text(tr('without places and sizes'),X+210,y+124,15,'#ffad45',lit);
   });
-  if(G&&G.shown&&Date.now()-G.shown>60000){G.shown=Date.now();if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','hud:Screen@'+G.shown+'~on');}
   const said=this.phoneSaid,k=G&&G.target.kind,help=k==='fav'?'Its HUD part becomes the screen you press; the rest stays.':k==='hud'?'The layout, the features and their places become the screen you press.':k==='bc'?'This page shows it as made, features too. The other pages keep the common features.':'This drive mode shows it as made, features too. The other modes stay as they are.';
-  {const text=said?said.text:tr(help);let size=20;while(size>14&&cv.textWidth(text,size,{literal:true})>(this.phoneUndo?860:1090))size--;if(p.on&&p.list.length||said)cv.text(text,100,488,size,said?said.bad?'#ff4a3a':'#7be08a':'#8d97a4',{literal:true});}
+  {const text=said?said.text:tr(help);let size=20;while(size>14&&cv.textWidth(text,size,{literal:true})>(this.phoneUndo?640:860))size--;if(p.on&&p.list.length||said)cv.text(text,100,488,size,said?said.bad?'#ff4a3a':'#7be08a':'#8d97a4',{literal:true});}
+  this.button(cv,local,tr('By QR'),this.phoneUndo?760:984,448,210,64,()=>{if(this.qrScreen())this.qrView('got');else this.qrOpen();},false,'phone-qr',28);
   if(this.phoneUndo)this.button(cv,local,tr('Undo'),984,448,210,64,()=>this.phoneBack(),false,'phone-undo');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -2304,7 +2355,7 @@ class SettingsPage{
    let sub=trying?tr('Loaded · shown on the HUD while this screen is open'):fav?this.favSummary(fav)+'  ·  '+this.favWhen(fav):tr('Empty');let size=21;while(size>16&&cv.textWidth(sub,size)>780)size--;
    cv.text(sub,100,y+59,size,trying?'#ffad45':fav?'#b8c5d4':'#6f7c8c',{literal:true});
    const m=this.favMessage;if(m&&m.n===n&&Date.now()-m.at<4000)cv.text(m.text,890,y+30,22,'#ffad45',{align:'right',literal:true});
-   [['Register',0],['Load',1],['Check settings',2],['From phone',3]].forEach(([label,k])=>{const x=908+k*158;this.button(cv,targets,tr(label),x,y+10,150,h-20,()=>{this.focus=row*FAV_COLS+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n||k===1&&trying),'fav-'+(row*FAV_COLS+k),24);if(k===3&&!this.phoneList().on)cv.roundRect(x,y+10,150,h-20,8,[0,0,0,125]);});
+   [['Register',0],['Load',1],['Check settings',2],['From phone',3]].forEach(([label,k])=>{const x=908+k*158;this.button(cv,targets,tr(label),x,y+10,150,h-20,()=>{this.focus=row*FAV_COLS+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n||k===1&&trying),'fav-'+(row*FAV_COLS+k),24);});
    if(typeof cv.card!=='function')cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   }
   // the try-out's preview marker kept fresh (it lasts two minutes)
