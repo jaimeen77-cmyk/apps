@@ -128,7 +128,9 @@ function full(raw) {
     ['cluster', 'hud', 'hudNav'].forEach((target) => {
         ['OffsetX', 'OffsetY'].forEach((suffix) => {
             const key = target + suffix, value = raw[key];
-            if (typeof value === 'number' && isFinite(value)) out[key] = Math.max(-1000, Math.min(1000, Math.round(value / 10) * 10));
+            // (1.7.7) the route arrow by one pixel, as every other part of the HUD: set on the phone, it jumped by 10
+            const step = target === 'hudNav' ? 1 : 10;
+            if (typeof value === 'number' && isFinite(value)) out[key] = Math.max(-1000, Math.min(1000, Math.round(value / step) * step));
         });
         ['WidthScale', 'HeightScale'].forEach((suffix) => {
             const key = target + suffix, value = raw[key], max = target === 'hudNav' ? 200 : target === 'hud' && suffix === 'HeightScale' ? 150 : 100;

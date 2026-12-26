@@ -84,15 +84,15 @@ function save() {
 }
 function showEdit() {
     sub = null;
-    const pv = el('div', { cls: 'pv', role: 'img', 'aria-label': 'HUD 미리보기' }), body = el('div', { id: 'body' }), name = el('input', { value: edit.name, maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' });
+    const pv = el('div', { cls: 'pv', role: 'img', 'aria-label': 'HUD 미리보기' }), bar = el('div', { cls: 'bar' }), body = el('div', { id: 'body' }), name = el('input', { value: edit.name, maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' });
     name.addEventListener('input', () => { edit.name = name.value; }); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); });
-    edit.pv = pv; edit.body = body; edit.cv = {}; edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) edit.e.select(null); refresh(); window.scrollTo(0, 0); } })));
-    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
+    edit.pv = pv; edit.bar = bar; edit.body = body; edit.cv = {}; edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) edit.e.select(null); refresh(); window.scrollTo(0, 0); } })));
+    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, bar, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
     touch(pv); refresh(); turned();
 }
-function refresh() { draw(); panel(); Array.from(edit.seg.children).forEach((b, i) => { b.className = i === tab ? 'on' : ''; b.setAttribute('aria-selected', i === tab); }); document.getElementById('undo').disabled = !edit.e.history.length; }
+function refresh() { draw(); panel(); lowBar(); Array.from(edit.seg.children).forEach((b, i) => { b.className = i === tab ? 'on' : ''; b.setAttribute('aria-selected', i === tab); }); document.getElementById('undo').disabled = !edit.e.history.length; }
 function draw() {
-    const d = edit.e.draw(), V = d.view, pv = edit.pv; pv.style.width = wide ? Math.floor(Math.min(window.innerWidth, (window.innerHeight - 2) * V.w / V.h + 2)) + 'px' : ''; const W = pv.clientWidth, k = W / V.w, seen = new Set(); edit.k = k; edit.V = V; pv.style.height = Math.round(V.h * k) + 2 + 'px';
+    const d = edit.e.draw(), V = d.view, pv = edit.pv; pv.style.width = wide ? Math.floor(Math.min(window.innerWidth, (window.innerHeight - BAR - 2) * V.w / V.h + 2)) + 'px' : ''; const W = pv.clientWidth, k = W / V.w, seen = new Set(); edit.k = k; edit.V = V; pv.style.height = Math.round(V.h * k) + 2 + 'px';
     const put = (id, v, w, h, rgba, x, y, dw, dh, z) => { let c = edit.cv[id]; if (!c) { c = edit.cv[id] = { cv: document.createElement('canvas'), v: null }; pv.append(c.cv); } if (c.v !== v) { paint(c.cv, w, h, rgba); c.v = v; } c.cv.style.cssText = `left:${(x - V.x) * k}px;top:${(y - V.y) * k}px;width:${dw * k}px;height:${dh * k}px;z-index:${z}`; seen.add(id); };
     put('face', d.faceV, d.face.w, d.face.h, d.face.d, 0, 0, 800, 480, 0); d.layers.forEach((l, i) => put(l.id, l.v, l.iw, l.ih, l.rgba, l.x, l.y, l.w, l.h, i + 1));
     // as in the car's arrange screen: the chosen feature strong and on top, the others faint
@@ -104,7 +104,6 @@ function draw() {
 function touch(pv) {
     let s = null, frame = 0; const at = (e) => { const b = pv.getBoundingClientRect(); return [(e.clientX - b.left - 1) / edit.k + edit.V.x, (e.clientY - b.top - 1) / edit.k + edit.V.y]; };
     pv.addEventListener('pointerdown', (e) => {
-        if (wide && tab !== PLACE) return;   // the whole view of the other tabs is only looked at
         const [x, y] = at(e), E = edit.e, was = E.sel, hit = tab === PLACE ? E.grab(x, y) : E.at(x, y), on = tab === PLACE && hit && hit.id === was;
         if (!hit) return; if (tab !== PLACE) { tab = PLACE; } if (!on) { E.select(hit.id, false); refresh(); window.scrollTo(0, 0); } s = { x, y, m: null, tap: on }; try { pv.setPointerCapture(e.pointerId); } catch (x2) {} e.preventDefault();
     });
@@ -114,17 +113,40 @@ function touch(pv) {
 // (1.17, the user: "pressing one goes back up to the size, and finding it again takes time") one chosen in the list stays under the finger,
 // though what stands above the list grows or shrinks with it
 function choose(id, button) { const y = button.getBoundingClientRect().top; edit.e.select(id); refresh(); const b = Array.from(edit.body.querySelectorAll('.chips button')).find((x) => x.dataset.id === id); if (b) window.scrollBy(0, b.getBoundingClientRect().top - y); }
+function sizeRow(E) {
+    const z = E.size(); if (!z) return null; const n = el('span', { text: z.v + ' %' }), r = el('input', { type: 'range', min: z.lo, max: z.hi, step: 5, value: z.v, 'aria-label': '크기' });
+    r.addEventListener('input', () => { E.setSize(+r.value); n.textContent = E.size().v + ' %'; draw(); }); r.addEventListener('change', () => { const why = Math.abs(E.size().v - r.value) < 6 ? '' : E.why() || '여기서는 더 바꿀 수 없습니다'; E.settle(); refresh(); if (why) say(why); });
+    return el('div', { cls: 'size' }, el('span', { text: '크기' }), r, n);
+}
+// (1.25, the user) fine moves in one low row: the place in numbers and four arrows, one step a press, going on while held
+function moveRow(E) {
+    const p = E.spot(); if (!p) return null; const x = el('b', { text: 'X ' + p.x }), y = el('b', { text: 'Y ' + p.y });
+    const arrow = (name, cls, dx, dy) => {
+        let t = 0; const b = el('button', { cls: 'ar ' + cls, 'aria-label': name }), stop = () => { clearTimeout(t); t = 0; };
+        const step = () => { if (!edit || edit.e !== E || !b.getClientRects().length) return false; if (!E.nudge(dx, dy)) { say('HUD 끝이라 더 옮길 수 없습니다'); return false; } const q = E.spot(); x.textContent = 'X ' + q.x; y.textContent = 'Y ' + q.y; draw(); document.getElementById('undo').disabled = false; return true; };
+        const on = () => { t = step() ? setTimeout(on, 70) : 0; };
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); stop(); if (step()) t = setTimeout(on, 400); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach((k) => b.addEventListener(k, stop)); b.addEventListener('contextmenu', (e) => e.preventDefault());
+        b.addEventListener('click', (e) => { if (!e.detail) step(); });   // a screen reader's press has no finger
+        return b;
+    };
+    return el('div', { cls: 'move' }, el('span', { text: '위치' }), el('div', { cls: 'xy' }, x, y), arrow('왼쪽으로', 'l', -1, 0), arrow('오른쪽으로', 'r', 1, 0), arrow('위로', 'u', 0, -1), arrow('아래로', 'd', 0, 1));
+}
+/** (1.25, the user) under the large picture, the phone on its side: the chosen part's size and place, in one row. */
+const BAR = 50;
+function lowBar() {
+    if (!wide) return edit.bar.replaceChildren(); const E = edit.e, c = tab === PLACE ? E.part(E.sel) : null;
+    edit.bar.replaceChildren(...(c ? [el('b', { cls: 'nmw', text: c.name }), sizeRow(E), moveRow(E)] : [el('span', { cls: 'tip', text: '그림에서 옮길 것을 누르세요' })]).filter(Boolean));
+}
 function panel() {
     const E = edit.e, b = edit.body; if (tab === DESIGN) return design(b);
     if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(el('div', { cls: 'h', text: '레이아웃 꾸밈' }), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), el('div', { cls: 'note', text: '저장하면 여기서 바꾼 것이 저장한 화면 모두와 새 화면에 똑같이 들어갑니다. 디자인과 위치·크기는 화면마다 따로입니다.' }), ...E.items().map((f) => feature(E, f)), el('div', { cls: 'h', text: '함께 쓰는 모양' }), lever('알림 배지의 테두리와 배경', '날씨, 위험 알림, 엔진 예열, 차량 알림', E.config().hudBadgeBox !== 'off', (on) => E.put({ hudBadgeBox: on ? 'on' : 'off' }))); window.scrollTo(0, at); return; }
     const c = E.part(E.sel), chip = (x) => el('button', { text: x.name, cls: (c && c.id === x.id ? 'on' : '') + (x.on ? '' : ' dim'), 'data-id': x.id, click: (ev) => choose(x.id, ev.currentTarget) }), kids = [];
     if (c) {
-        const z = E.size(), col = E.colours(); kids.push(el('div', { cls: 'h', text: c.name }));
-        if (z) { const n = el('span', { text: z.v + ' %' }), r = el('input', { type: 'range', min: z.lo, max: z.hi, step: 5, value: z.v, 'aria-label': '크기' }); r.addEventListener('input', () => { E.setSize(+r.value); n.textContent = E.size().v + ' %'; draw(); }); r.addEventListener('change', () => { const why = Math.abs(E.size().v - r.value) < 6 ? '' : E.why() || '여기서는 더 바꿀 수 없습니다'; E.settle(); refresh(); if (why) say(why); }); kids.push(el('div', { cls: 'size' }, el('span', { text: '크기' }), r, n)); }
+        const z = E.size(), col = E.colours(); kids.push(el('div', { cls: 'h', text: c.name }), sizeRow(E), moveRow(E));
         if (col) kids.push(el('div', { cls: 'chips', style: 'padding:6px 4px' }, col.list.map((o) => el('button', { cls: 'dot' + (o.id === col.now ? ' on' : ''), style: '--c:' + o.hex, text: o.name, click: () => { col.set(o.id); refresh(); } }))));
         kids.push(el('div', { cls: 'note', text: [!c.on ? '꺼져 있습니다. 켜면 옮길 수 있습니다.' : `그림에서 손가락으로 끌어 옮깁니다. 겹쳐 있으면 같은 곳을 한 번 더 눌러 다른 것을 고릅니다.${c.feature && z ? ` 가장 크게 ${z.hi} %까지 됩니다.` : ''}`, HINT[c.key] ? HINT[c.key] + '.' : c.feature && Options.when(E, c) ? Options.when(E, c) + '.' : ''].join(' ').trim() }), el('div', { cls: 'two' }, btn('처음 위치로', () => { E.first(); refresh(); }), !c.feature ? (MARK.test(c.key) ? btn('끄기', () => { E.setExtra('mark', false); refresh(); say('M 마크를 껐습니다'); }) : null) : c.on ? btn('끄기', () => { E.toggle(c.id, false); refresh(); say(c.name + '을(를) 껐습니다'); }) : btn('켜기', () => { E.toggle(c.id, true); refresh(); })));
     } else kids.push(el('div', { cls: 'note', text: '그림에서 옮길 것을 누르거나 아래에서 고르세요.' }));
-    kids.push(el('div', { cls: 'h', text: '레이아웃' }), el('div', { cls: 'chips' }, E.layoutParts().map(chip), E.markPart() ? null : el('button', { cls: 'dim', text: '+ M 마크', click: () => { E.setExtra('mark', true); refresh(); window.scrollTo(0, 0); } })), el('div', { cls: 'h', text: '켜진 기능' }), el('div', { cls: 'chips' }, E.features().filter((f) => f.on).map((f) => [f].concat(E.sides(f))).flat().map(chip)), el('div', { cls: 'note', text: '빗금은 차가 순정 속도, 표지, 크루즈(ACC)를 보여 주는 자리입니다. 차마다 조금 다를 수 있으니 비워 두는 것이 좋습니다.' }), btn('추천 배치', () => { const r = E.suggest(); refresh(); say(r.left.length ? '자리가 모자라 아직 겹칩니다: ' + r.left.join(', ') : r.speed ? '겹치지 않게 놓았지만 순정 속도를 가릴 수 있습니다' : '켜진 기능을 겹치지 않게 놓았습니다'); })); b.replaceChildren(...kids);
+    kids.push(el('div', { cls: 'h', text: '레이아웃' }), el('div', { cls: 'chips' }, E.layoutParts().map(chip), E.markPart() ? null : el('button', { cls: 'dim', text: '+ M 마크', click: () => { E.setExtra('mark', true); refresh(); window.scrollTo(0, 0); } })), el('div', { cls: 'h', text: '켜진 기능' }), el('div', { cls: 'chips' }, E.features().filter((f) => f.on).map((f) => [f].concat(E.sides(f))).flat().map(chip)), el('div', { cls: 'note', text: '빗금은 차가 순정 속도, 표지, 크루즈(ACC)를 보여 주는 자리입니다. 차마다 조금 다를 수 있으니 비워 두는 것이 좋습니다.' }), btn('추천 배치', () => { const r = E.suggest(); refresh(); say(r.left.length ? '자리가 모자라 아직 겹칩니다: ' + r.left.join(', ') : r.speed ? '겹치지 않게 놓았지만 순정 속도를 가릴 수 있습니다' : '켜진 기능을 겹치지 않게 놓았습니다'); })); b.replaceChildren(...kids.filter(Boolean));
 }
 // (1.21, the user, from a mock-up) a feature: its switch at the right, and under its name, pressed, its settings; all closed at first
 const lever = (name, note, on, set, cls) => el('button', { cls: 'row' + (cls || ''), role: 'switch', 'aria-checked': on, click: () => { set(!on); refresh(); } }, el('div', {}, name, note ? el('small', { text: note }) : null), el('s', { cls: on ? 'on' : '' }));
@@ -207,11 +229,11 @@ window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.p
 /** The back key: true when it was used here. */
 window.goBack = () => { if (asking) { closeAsk(); return true; } if (sub) { sub(); return true; } if (edit) { leave(); return true; } return false; };
 /** (1.23, the user, from a mock-up) the phone turned on its side while a screen is open: the HUD's picture alone, as large as it
- *  goes, without this app's bars and the phone's; upright again: as before. By the phone's own size, since the keyboard also
+ *  goes, without this app's bars and the phone's, under it one row to size and move (1.25); upright again: as before. By the phone's own size, since the keyboard also
  *  makes the page low; not on a tablet, which has room for both. */
 function turned() {
     const on = !!edit && !sub && !asking && window.screen.width > window.screen.height && window.screen.height < 600 && window.innerWidth > window.innerHeight; if (on === wide) return; if (on) wideY = window.scrollY;
-    wide = on; document.documentElement.classList.toggle('wide', on); if (document.activeElement) document.activeElement.blur(); if (Phone.full) Phone.full(on); if (edit && !sub) { draw(); if (!on) window.scrollTo(0, wideY); }
+    wide = on; document.documentElement.classList.toggle('wide', on); if (document.activeElement) document.activeElement.blur(); if (Phone.full) Phone.full(on); if (edit && !sub) { refresh(); if (!on) window.scrollTo(0, wideY); }
 }
 window.addEventListener('resize', () => { turned(); if (edit && !sub) draw(); }); window.addEventListener('orientationchange', () => setTimeout(turned, 300));
 load(); showList(); if (Phone.ready) Phone.ready();

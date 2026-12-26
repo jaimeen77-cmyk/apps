@@ -148,6 +148,19 @@ class Engine {
         const rs = this.rects(s.c, c), x = Math.min(...rs.map((r) => r.x)), y = Math.min(...rs.map((r) => r.y)), x2 = Math.max(...rs.map((r) => r.x + r.w)), y2 = Math.max(...rs.map((r) => r.y + r.h)), over = (a, b, lo, hi) => b - a > hi - lo ? 0 : a < lo ? lo - a : b > hi ? hi - b : 0;
         const ox = over(x, x2, V.x, V.x + V.w), oy = over(y, y2, V.y, V.y + V.h); this.v[s.k[0]] = cl(c[s.k[0]] + ox / s.fx); this.v[s.k[1]] = cl(c[s.k[1]] + oy / s.fy);
     }
+    /** (1.25, the user) The chosen part's place as the car's arrange screen writes it, or null when it cannot be moved now. */
+    spot() { const c = this.part(this.sel); if (!c || !c.on) return null; const cfg = this.config(), [x, y] = this.keysOf(c); return this.rects(c, cfg)[0] ? { x: cfg[x] || 0, y: cfg[y] || 0 } : null; }
+    /** One step on the HUD, dx or dy -1 or 1; false at the edge. Steps on one part in a row are one change to undo. */
+    nudge(dx, dy) {
+        const c = this.part(this.sel), cfg = this.config(), was = c && c.on ? this.rects(c, cfg) : []; if (!was.length) return false;
+        const by = dx || dy, key = this.keysOf(c)[dx ? 0 : 1], [ax, len] = dx ? ['x', 'w'] : ['y', 'h'], V = D.HUD_VIEW, past = (rs) => Math.max(0, V[ax] - Math.min(...rs.map((r) => r[ax])), Math.max(...rs.map((r) => r[ax] + r[len])) - V[ax] - V[len]);
+        // a small part of a scaled layout moves less than the number says, and a number past the edge has to come back first
+        for (let v = (cfg[key] || 0) + by, i = 0; i < 200 && Math.abs(v) <= 1000; v += by, i++) {
+            const rs = this.rects(c, Object.assign({}, cfg, { [key]: v })); if (!rs.length) return false; if (!rs.some((r, n) => was[n] && (r[ax] - was[n][ax]) * by > 0)) continue;
+            if (past(rs) > past(was)) return false; this.mark('nudge' + this.sel); this.v[key] = v; return true;
+        }
+        return false;
+    }
     /** The chosen part's size in percent and how large it may be, or null. */
     size() { const c = this.part(this.sel); if (!c) return null; const cfg = this.config(), p = c.chip.p, k = c.chip.kind || p.kind === 'arnav' ? p.scale : 'hud' + c.key + 'WidthScale'; return k && cfg[k] !== undefined ? { v: Math.round(cfg[k]), lo: 50, hi: D.sizeMax('hud') } : null; }
     // step by step with the car's own rules, until there or not possible
