@@ -85,4 +85,13 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     const t = new TrafficSigns(), asked = []; t.read = (now, m) => { asked.push(m); return {}; }; ['speed+school', 'speed+camera', 'school+camera', 'camera', 'all'].forEach((m) => t.alerts(1, m, true)); assert.deepStrictEqual(asked, ['both', 'speed', 'children', 'both']);
     const e = new Engine(null, false); row(e, 'CarAlert', '어린이 보호구역').set(false); assert.strictEqual(e.v.hudCarAlerts, 'speed+camera'); assert.strictEqual(O.summary(e, f(e, 'CarAlert')), '과속 · 단속 카메라'); row(e, 'CarAlert', '과속').set(false); e.toggle(f(e, 'CarAlert').id, false); e.toggle(f(e, 'CarAlert').id, true); assert.strictEqual(e.v.hudCarAlerts, 'camera', 'comes back as chosen');
 }
+// (1.23, the user) set once, the features' settings are in every screen and in a new one; each keeps its design, places and sizes
+{
+    const a = new Engine(null, false); a.setDesign('calm'); a.toggle(f(a, 'Music').id, true); a.toggle(f(a, 'Weather').id, false); a.put({ hudTpms: 'on', hudTpmsUnit: 'psi', hudTpmsLow: 30, hudDoorClear: 'on', navColor: 'white' });
+    const b = new Engine(null, false); b.setDesign('arc'); b.put({ hudHeadwayOffsetX: 33, hudHeadwayScale: 120, hudRestHours: 3 }); const was = b.values(), c = Engine.common(a.values()), got = Engine.withCommon(was, c, false);
+    assert.deepStrictEqual(Engine.common(got), c, 'the same features'); assert(!('hudRestHours' in got), 'a limit left to the car'); assert.strictEqual(got.hudTpmsLow, 30); assert.strictEqual(JSON.parse(got.arrangeWas).Weather.hudWeather, 'always', 'comes back as it was');
+    const own = Object.keys(was).filter((k) => !(k in c) && !PS.LIMITS.includes(k) && was[k] !== got[k]); assert(own.every((k) => /^hudMusic/.test(k)), 'only the place of what came on: ' + own); assert.strictEqual(got.hudDesign, was.hudDesign); assert.deepStrictEqual([got.hudHeadwayOffsetX, got.hudHeadwayScale], [33, 120]);
+    assert.deepStrictEqual(Engine.withCommon(got, c, false), got, 'again: nothing more'); assert.deepStrictEqual(Engine.check(copy(got)), got); const n = Engine.withCommon(null, c, true); assert.deepStrictEqual(Engine.common(n), c, 'a new one, on the small HUD'); assert.strictEqual(n.hudDesign, new Engine(null, true).values().hudDesign); D.setSmallHud(false);
+    ['hudDesign', 'hudAuxConfig', 'hudRlLayouts', 'hudHeadwayOffsetX', 'hudAccScale'].forEach((k) => assert(!(k in Engine.common(was)), k)); assert.deepStrictEqual(Engine.withCommon(was, null, false), was);
+}
 console.log('PASS: every feature\'s settings from the phone app'); process.exit(0);

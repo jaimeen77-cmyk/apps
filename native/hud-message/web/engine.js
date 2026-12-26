@@ -1,7 +1,7 @@
 'use strict';
 // The phone app's Decorate tab (1.13): one HUD screen being made, drawn and changed with the car app's own code
 // (apps/cluster_redline, bundled by build.sh as car/...), so that the picture and the rules are the car's.
-const D = require('car/display-config'), P = require('car/policy'), RL = require('car/redline-hud'), AB = require('car/arrange-boxes'), O = require('car/outputs'), PS = require('car/phone-screens');
+const D = require('car/display-config'), P = require('car/policy'), RL = require('car/redline-hud'), AB = require('car/arrange-boxes'), O = require('car/outputs'), PS = require('car/phone-screens'), BF = require('car/bc-features');
 const compose = require('car/hud-compose'), { SettingsPage } = require('car/settings-ui'), { tr } = require('car/strings'), small = require('car/small-hud'), SP = require('car/spread');
 const spec = require('car/kit/app-spec.json'), schema = spec.settings;
 const defaultOf = (k) => { const s = schema.find((x) => x.key === k); return s && s.default !== undefined ? s.default : P.DEFAULTS[k]; };
@@ -10,6 +10,9 @@ const KEYS = PS.keys(schema, P.DEFAULTS), CHOICES = PS.choicesOf(schema), JAM = 
 const NOT_HERE = ['car', 'guide'];
 // in a screen only when set in it
 const ASIDE = PS.ACC.concat(PS.LIMITS, 'arrangeWas');
+// (1.23, the user: "what I set stays when another one is opened or added") the features' settings, the same in every saved
+// screen; the layout, its readouts, the places and the sizes stay each screen's own
+const COMMON = BF.keys(schema, P.DEFAULTS).filter((k) => !PS.isPlace(k)).concat('arrangeWas');
 // a first screen: easy to read, few parts
 const FIRST = { hudDesign: 'rl-standard', hudHeadway: 'simple', hudTrafficLight: 'off', hudWeather: 'always', hudCarAlerts: 'all', hudDoorAlert: 'on' };
 // the overlays' client: keeps the pictures, says which changed
@@ -237,6 +240,16 @@ class Engine {
         const was = D.isSmallHud(); try { const e = new Engine(values, isSmall); if (!whole) Object.assign(e.v, { hudNavigationEnabled: false }); const d = e.draw(); return whole ? d : { view: d.view, face: d.face, layers: [] }; } finally { D.setSmallHud(was); }
     }
 }
+/** The features' settings of a screen: which are on and how they are set, the limits only when chosen. */
+Engine.common = (values) => { const o = {}; COMMON.forEach((k) => { if (values && values[k] !== undefined) o[k] = values[k]; }); return o; };
+/** A screen's values (null: a new one) with these features' settings; what comes on by it gets a free place, as when it is switched on there. */
+Engine.withCommon = (values, common, isSmall) => {
+    const was = D.isSmallHud(); try {
+        const e = new Engine(values, isSmall), o = Engine.common(common), on = () => e.features().filter((f) => f.on).map((f) => f.id); if (!Object.keys(o).length) return e.values();
+        const before = on(), own = Object.assign({}, e.v); Object.assign(e.v, o); const come = on().filter((id) => !before.includes(id)); e.v = own; come.forEach((id) => e.toggle(id, true));
+        Object.assign(e.v, o); COMMON.forEach((k) => { if (o[k] === undefined && (PS.LIMITS.includes(k) || k === 'arrangeWas')) delete e.v[k]; }); return e.values();
+    } finally { D.setSmallHud(was); }
+};
 /** The saved list as the car takes it, its version, and a list from a file checked. */
 Engine.check = (v) => PS.checkValues(v, KEYS, defaultOf, CHOICES); Engine.MOST = PS.MOST; Engine.version = PS.versionOf; Engine.fitted = PS.fitted; Engine.isPlace = PS.isPlace; Engine.app = spec.version;
 // (1.19) for share.js
