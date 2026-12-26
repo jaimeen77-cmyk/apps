@@ -75,6 +75,8 @@ public final class MainActivity extends Activity {
 
     /** The Decorate tab first: back to its list, or an open question closed. */
     @Override public void onBackPressed() { if (tab == DECORATE && decorate != null) decorate.back(super::onBackPressed); else super.onBackPressed(); }
+    /** (1.19) The picture chosen in the Decorate tab. */
+    @Override protected void onActivityResult(int request, int result, Intent i) { if (request == Decorate.PICK) { if (result == RESULT_OK && i != null && i.getData() != null && decorate != null) decorate.picked(i.getData()); } else super.onActivityResult(request, result, i); }
     @Override protected void onDestroy() { if (decorate != null) decorate.close(); super.onDestroy(); }
     private Decorate decorate;   // kept while the tabs change: a screen being made is still there
 

@@ -175,6 +175,7 @@ const KO={
  'The phone is not connected now':'지금은 폰이 연결되어 있지 않습니다',
  'Taken over':'받아왔습니다',
  'made for the other HUD size: places and sizes left out':'다른 크기 HUD용이라 위치와 크기는 뺐습니다',
+ 'Back to before':'받기 전으로','Press again':'한 번 더 누르기',
  'Back as before':'받아오기 전으로 되돌렸습니다',
  'No screen is saved on the phone yet':'폰에 저장된 화면이 아직 없습니다',
  'HUD Message app: make one in its Decorate tab and save it':'HUD 메시지 앱의 꾸미기 탭에서 화면을 만들어 저장하세요',

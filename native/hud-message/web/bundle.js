@@ -12,4 +12,4 @@ esbuild.build({
         b.onResolve({ filter: EMPTY }, () => ({ path: path.join(here, 'shim/none.js') }));
         b.onResolve({ filter: /^\./ }, (a) => (HEAVY.test(a.path) && a.importer.startsWith(car) ? { path: path.join(here, 'shim/none.js') } : undefined));
     } }],
-}).then(() => { ['index.html', 'app.css'].forEach((f) => fs.copyFileSync(path.join(here, f), path.join(out, f))); fs.copyFileSync(path.join(car, 'kit/fonts/OFL-NotoSansKR.txt'), path.join(out, 'OFL-NotoSansKR.txt')); console.log('web: ' + Math.round(fs.statSync(path.join(out, 'app.js')).size / 1024) + ' KB'); }, () => process.exit(1));
+}).then(() => { ['index.html', 'app.css'].forEach((f) => fs.copyFileSync(path.join(here, f), path.join(out, f))); fs.copyFileSync(path.join(car, 'kit/fonts/OFL-NotoSansKR.txt'), path.join(out, 'OFL-NotoSansKR.txt')); fs.copyFileSync(path.join(here, 'node_modules/jsqr/LICENSE'), path.join(out, 'LICENSE-jsQR.txt')); console.log('web: ' + Math.round(fs.statSync(path.join(out, 'app.js')).size / 1024) + ' KB'); }, () => process.exit(1));

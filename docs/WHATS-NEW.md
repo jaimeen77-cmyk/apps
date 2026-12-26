@@ -17,9 +17,21 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.18) on the phone. Update the lead-car helper to 0.15.21 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.19) on the phone. Update the lead-car helper to 0.15.22 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.6.112: share a HUD screen with other drivers
+
+Open a saved screen in the phone app 1.19's **Decorate** and press **Share this screen** (이 화면 공유하기): it makes a picture of the HUD with a QR code to post or send.
+
+The receiver saves that picture and presses **Add a shared screen → Choose a picture** (공유받은 화면 넣기 → 사진 고르기). It is shown first and saved as a new screen; **From phone** in the car takes it over as before.
+
+- The code holds the look, what is on, places, sizes and colours. No screen name, nothing personal, no server.
+- From a car with the other HUD size, the look and the features are taken and the places set by the suggested arrangement.
+- **Back to before** in the car's **HUD position / size**, pressed twice, brings back the screen before it was taken over, also later.
+
+Android phones only. Not tried on a phone or in a car yet.
 
 ## 1.6.110: calls, KakaoTalk and texts per favorite
 
