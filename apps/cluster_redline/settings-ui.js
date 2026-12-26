@@ -17,6 +17,7 @@ const hiddenCluster=()=>true;   // (1.5.59, the user: the English edition as the
 // The English edition has none of them (everything shown, nothing locked).
 const driveLockable=()=>true,   // (1.5.59) the Hidden settings (drive lock, HUD animation, cluster menu) in both editions
  HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'],HIDDEN_CHOICES=[['rpmFrameRate','RPM_FRAME_RATES',20],['rpmStep','RPM_STEPS',60]],LOCK_STOPS=6+4*HIDDEN_CHOICES.length;   // three switches (two stops each), then four stops for each choice row: (1.6.2) the rpm frames, (1.6.3) the rpm steps
+const SCREEN_UNDO='screen-undo.json';
 const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_COLS=4,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
@@ -2073,7 +2074,7 @@ class SettingsPage{
  // page or for a drive mode; only while the phone app and the car are connected
  phoneList(){const p=this.liveState&&this.liveState.phoneScreens;return p&&p.on?p:{on:false,list:[]};}
  phoneButton(cv,targets,x,y,w,h,target,id,max){this.button(cv,targets,tr('From phone'),x,y,w,h,()=>this.phoneOpen(target),false,id,max);if(!this.phoneList().on)cv.roundRect(x,y,w,h,8,[0,0,0,125]);}
- phoneOpen(target){this.phoneGet={target,open:this.open,choice:this.choice};this.phoneUndo=null;this.phoneSaid=null;this.open='phoneGet';this.choice=0;this.changed();}
+ phoneOpen(target){this.phoneGet={target,open:this.open,choice:this.choice};this.screenArmed=null;delete this.phoneWas;this.phoneUndo=null;this.phoneSaid=null;this.open='phoneGet';this.choice=0;this.changed();}
  // the try-out on the HUD ends, what was taken stays
  phoneEnd(){const g=this.phoneGet;if(!g)return;this.phoneGet=null;this.phoneUndo=null;this.phoneSaid=null;if(g.shown&&this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');if(this.open==='phoneGet'&&g.open!=='place')this.open=g.open;else if(this.open==='phoneGet'){this.open=null;this.placeDisplay=null;}}
  phoneClose(){const g=this.phoneGet;this.phoneEnd();this.open=g?g.open:null;if(this.open==='place')this.placeDisplay='hud';this.choice=g?g.choice:0;this.changed();}
@@ -2103,11 +2104,27 @@ class SettingsPage{
   const g=G.target,changes=this.phoneChanges(s,g),was={},now=Date.now();Object.keys(changes).concat(g.kind==='bc'?this.modeEditKeys('hud'):[]).forEach(k=>{const x=/RlLayouts$/.test(k)?this.settings.get(k)||'{}':/^favorite|^bc|ModeSetup$/.test(k)?this.settings.get(k)||'':BC.valueOf(this.settings,k);was[k]=x!==undefined?x:defaultOf(this.settings.schema,k);});
   if(!this.phoneUndo)this.phoneUndo=was;else Object.keys(was).forEach(k=>{if(!(k in this.phoneUndo))this.phoneUndo[k]=was[k];});   // back to before the first one taken here
   if(g.kind==='hud'){changes.layoutPreview='hud:Screen@'+now+'~on';G.shown=now;}
-  this.setValues(changes);if(this.bcFollow)try{this.bcFollow.show(g.kind==='bc'?'hud':undefined);}catch(e){}
+  const before=g.kind==='hud'?this.screenNow():null;if(before&&!('phoneWas' in this))this.phoneWas=this.screenWas();
+  this.setValues(changes);if(before){this.arrangeUndo=null;this.screenTaken(before,s.name);}if(this.bcFollow)try{this.bcFollow.show(g.kind==='bc'?'hud':undefined);}catch(e){}
   this.phoneSaid={text:s.name+' · '+tr('Taken over')+(s.small!==D.isSmallHud()?' · '+tr('made for the other HUD size: places and sizes left out'):''),at:now};this.changed();return true;
  }
  phoneBack(){const u=this.phoneUndo;if(!u)return;this.phoneUndo=null;const v={};Object.keys(u).forEach(k=>{if(u[k]!==undefined&&this.settings.get(k)!==u[k])v[k]=u[k];});this.setValues(v);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
+  if('phoneWas' in this){const w=this.phoneWas;delete this.phoneWas;this.screenKeep(w);}   // what an earlier visit kept is there again
   this.phoneSaid={text:tr('Back as before'),at:Date.now()};this.changed();}
+ // (1.6.112, the user: screens shared between drivers, from a mock-up) the HUD's own screen before one from the phone was taken
+ // over, kept after that screen is left: {was, got, name, at, driver} in the app's data folder (screen-undo.json).
+ // In BC mode: the common screen, not the page's.
+ screenNow(){const kept=this.bcKept(),out={};this.phoneKeys().forEach(k=>{const x=k in kept?kept[k]:BC.valueOf(this.settings,k);out[k]=x!==undefined?x:k==='hudRlLayouts'?'{}':defaultOf(this.settings.schema,k);});return out;}
+ screenDriver(){if(this.settings.get('driverProfiles')!=='on')return 0;const s=typeof this.driverStatus==='function'?this.driverStatus():null;return s&&s.state==='ready'&&s.driver||0;}
+ screenKeep(o){this._screenWas=o||null;if(!this.dataDir)return;try{if(o)ST.write(this.dataDir,SCREEN_UNDO,o);else ST.remove(this.dataDir,SCREEN_UNDO);}catch(e){}}
+ screenWas(){if(this._screenWas===undefined){let o=null;try{o=this.dataDir?JSON.parse(ST.read(this.dataDir,SCREEN_UNDO)||'null'):null;}catch(e){}this._screenWas=o&&o.was&&o.got&&typeof o.was==='object'&&typeof o.got==='object'?o:null;}
+  const o=this._screenWas;return o&&(o.driver||0)===this.screenDriver()?o:null;}
+ // before: screenNow() ahead of the change. A second screen over an untouched first one: still back to the driver's own one
+ screenTaken(before,name){const old=this.screenWas(),got=this.screenNow(),keys=Object.keys(got),was=old&&keys.every(k=>before[k]===old.got[k])?old.was:before;
+  this.screenKeep(keys.some(k=>was[k]!==got[k])?{was,got,name,at:Date.now(),driver:this.screenDriver()}:null);}
+ screenBack(){const o=this.screenWas(),now=Date.now();if(!o)return;if(!(this.screenArmed&&now-this.screenArmed<FAV_ARM)){this.screenArmed=now;this.changed();return;}
+  this.screenArmed=null;const to={};this.phoneKeys().forEach(k=>{const x=o.was[k];if(x!==undefined&&typeof x===(k==='hudRlLayouts'?'string':typeof defaultOf(this.settings.schema,k)))to[k]=x;});
+  this.arrangeUndo=null;this.setValues(this.changesTo(to));this.screenKeep(null);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}this.changed();}
  drawPhoneGet(cv,cfg,targets){
   const local=[],p=this.phoneList(),G=this.phoneGet,small=D.isSmallHud(),x=this.liveState&&this.liveState.navShare,z=v=>(v<10?'0':'')+v;
   cv.text(tr('From phone')+' · '+this.phoneTarget(),100,126,32,'#ef4050',{literal:true});
@@ -2356,6 +2373,10 @@ class SettingsPage{
    if(undo){const over=this.arrangeOverlaps(cfg),rpm=require('./small-hud').rpmOnHud(cfg);cv.text(over.length?tr('Still overlapping')+': '+over.map(tr).join(' · '):tr(!rpm?'Arranged. Nothing overlaps.':SP.onStock(cfg)?'Nothing overlaps, but the car\'s own speed may be covered.':'Arranged. Only a vehicle alert may cover the car\'s own speed for a moment.'),100,y+100,19,over.length||rpm?'#ffad45':'#7be08a',{literal:true});}}
   // (1.6.98, the user) a screen kept on the phone, taken over whole
   if(hud)this.phoneButton(cv,targets,1210,160,326,64,{kind:'hud'},'place-phone');
+  // (1.6.112) back to the screen before the one taken over, pressed twice
+  {const o=hud?this.screenWas():null;if(o){const armed=!!this.screenArmed&&Date.now()-this.screenArmed<FAV_ARM,d=new Date(o.at),z=v=>(v<10?'0':'')+v,lit={align:'center',literal:true};
+   this.button(cv,targets,tr(armed?'Press again':'Back to before'),1210,236,326,64,()=>this.screenBack(),armed,'place-before',30);
+   const text=z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+' '+tr('Taken over')+' · '+o.name;let size=17;while(size>12&&cv.textWidth(text,size,{literal:true})>326)size--;cv.text(text,1373,322,size,'#8d97a4',lit);}}
   // (the user) said here already, before the arrange screen is opened
   if(BC.bcOf(k=>cfg[k],d)){const note=(text,y,size,color)=>cv.text(tr(text),100,y,size,color,{literal:true});
    if(hud){note('With BC mode',360,25,'#ffad45');note('Feature places (weather, turn signals, headway and so on): change them once here in HUD arrangement, BC mode has the same.',396,21,'#b8c5d4');note('Layout: change it in HUD display setting, BC mode screens. It is kept for each BC page.',430,21,'#b8c5d4');}

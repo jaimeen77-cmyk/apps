@@ -2,12 +2,12 @@
 // The Decorate tab's screens: the up to six saved HUD screens, and one being made (engine.js draws and changes it). The
 // phone app (Decorate.java, window.Phone) keeps the list, hands it to the car while they are connected and says what the car
 // shows. Nothing is loaded from the network.
-const { Engine } = require('./engine');
+const { Engine } = require('./engine'), Share = require('./share');
 const Phone = window.Phone || { load: () => window.TEST_LOAD || '{}', save: (t) => { window.TEST_SAVED = t; return true; } };
 const root = document.getElementById('app'), MOST = Engine.MOST;
 // (1.18, the user) the tabs in the order they are used: the design, what it shows, then where
 const DESIGN = 0, ITEMS = 1, PLACE = 2;
-let list = [], small = null, link = 'off', car = null, edit = null, tab = DESIGN, asking = null;
+let list = [], small = null, link = 'off', car = null, edit = null, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
 const el = (tag, o, ...kids) => { const e = document.createElement(tag); Object.keys(o || {}).forEach((k) => { if (k === 'on') e.className += ' on'; else if (k === 'click') e.addEventListener('click', o[k]); else if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k] + e.className; else if (o[k] !== undefined && (o[k] !== false || k.startsWith('aria-'))) e.setAttribute(k, o[k]); }); kids.flat().forEach((c) => { if (c) e.append(c); }); return e; };
 const btn = (text, click, cls, o) => el('button', Object.assign({ cls: 'btn ' + (cls || ''), click, text }, o)), sizeName = (s) => (s ? '작은 HUD' : '큰 HUD');
 function say(text) { const old = document.querySelector('.said'); if (old) old.remove(); const e = el('div', { cls: 'said', role: 'status', text }); document.body.append(e); setTimeout(() => e.remove(), 2600); }
@@ -41,17 +41,17 @@ function picture(box, key, make, crop) {
 
 // ---- the list
 function showList() {
-    if (edit) edit.e.close(); edit = null; const full = list.length >= MOST;
+    if (edit) edit.e.close(); edit = null; sub = null; const full = list.length >= MOST;
     root.replaceChildren(el('div', { cls: 'h', text: `저장한 화면 ${list.length} / ${MOST}` }), ...list.map((s, i) => {
         const pic = el('i'), V = s.small ? [0, 0, 858, 280, 858] : [0, 0, 562, 280, 562]; picture(pic, 'w' + s.id + s.savedAt, () => Engine.thumb(s.values, s.small, true), V);
         return el('button', { cls: 'slot', click: () => open(s) }, el('em', { text: i + 1 }), pic, el('div', {}, el('b', { text: s.name }), el('small', { text: Engine.nameOf(s.values) + ' · ' + sizeName(s.small) })));
     }), ...(full ? [] : [el('button', { cls: 'slot', click: create }, el('em', { text: list.length + 1 }), el('i', { cls: 'empty', text: '+' }), el('div', {}, el('b', { text: '새 화면 만들기' })))]),
-    btn('지금 차 화면 가져와 저장하기', take, '', full || !car ? { disabled: '' } : {}), el('div', { id: 'state' }));
+    btn('공유받은 화면 넣기', askReceive), btn('지금 차 화면 가져와 저장하기', take, '', Object.assign({ id: 'take' }, full || !car ? { disabled: '' } : {})), el('div', { id: 'state' }));
     showState();
 }
 function showState() {
     const e = document.getElementById('state'); if (!e) return;
-    const t = { on: ['note', '저장한 화면은 차에서 "받아오기"를 누르면 HUD에 나옵니다. HUD 위치·크기, 즐겨찾기, BC 모드, 주행 모드별 표시에 버튼이 있습니다.'], wait: ['note', '차와 연결하는 중입니다.'], old: ['warn', '차의 HUD Redline을 1.6.98 이상으로 업데이트해야 받아오기를 쓸 수 있습니다.'], other: ['warn', '다른 폰이 차와 연결되어 있습니다. 그 폰의 연결이 끝나면 이어집니다.'], none: ['warn', '먼저 연결 탭에서 차와 연결하세요. 화면은 지금도 만들어 저장할 수 있습니다.'] }[link]
+    const t = { on: ['note', '저장한 화면은 차에서 "앱에서 받기"(1.6.111까지는 "받아오기")를 누르면 HUD에 나옵니다. HUD 위치·크기, 즐겨찾기, BC 모드, 주행 모드별 표시에 버튼이 있습니다.'], wait: ['note', '차와 연결하는 중입니다.'], old: ['warn', '차의 HUD Redline을 1.6.98 이상으로 업데이트해야 받아오기를 쓸 수 있습니다.'], other: ['warn', '다른 폰이 차와 연결되어 있습니다. 그 폰의 연결이 끝나면 이어집니다.'], none: ['warn', '먼저 연결 탭에서 차와 연결하세요. 화면은 지금도 만들어 저장할 수 있습니다.'] }[link]
         || ['note', '지금은 차와 연결되어 있지 않습니다. 화면은 만들어 저장할 수 있고, 차에서 받아오기는 연결된 동안에만 됩니다.'];
     e.className = t[0]; e.textContent = t[1];
 }
@@ -74,13 +74,14 @@ const dirty = () => edit && JSON.stringify([edit.name.trim(), edit.e.values()]) 
 function leave() { if (!edit) return; if (!dirty()) return showList(); ask('저장하지 않은 변경이 있습니다', '저장하고 나갈까요?', [['저장', save, 'go'], ['저장하지 않고 나가기', showList], ['계속 꾸미기', () => {}]]); }
 function save() {
     const s = { id: edit.s.id, name: (edit.name.trim() || '내 화면').slice(0, 24), small: edit.s.small, savedAt: Date.now(), values: edit.e.values() }, i = list.findIndex((x) => x.id === s.id);
-    if (i >= 0) list[i] = s; else if (list.length < MOST) list.push(s); const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다. 차에서 받아오기를 누르세요' : '저장했습니다');
+    if (i >= 0) list[i] = s; else if (list.length < MOST) list.push(s); const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다. 차에서 "앱에서 받기"를 누르세요' : '저장했습니다');
 }
 function showEdit() {
+    sub = null;
     const pv = el('div', { cls: 'pv', role: 'img', 'aria-label': 'HUD 미리보기' }), body = el('div', { id: 'body' }), name = el('input', { value: edit.name, maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' });
     name.addEventListener('input', () => { edit.name = name.value; }); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); });
     edit.pv = pv; edit.body = body; edit.cv = {}; edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) edit.e.select(null); refresh(); window.scrollTo(0, 0); } })));
-    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
+    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
     touch(pv); refresh();
 }
 function refresh() { draw(); panel(); Array.from(edit.seg.children).forEach((b, i) => { b.className = i === tab ? 'on' : ''; b.setAttribute('aria-selected', i === tab); }); document.getElementById('undo').disabled = !edit.e.history.length; }
@@ -130,10 +131,58 @@ function design(b) {
     box.replaceChildren(el('div', { cls: 'h', text: '부가정보' + (a.mode === 'off' ? '' : ` (${a.most}개까지)`) }), el('div', { cls: 'seg', style: 'margin:0 0 10px' }, modes.map(([id, t]) => el('button', { text: t, cls: a.mode === id ? 'on' : '', click: () => { E.setAuxMode(id); refresh(); } }))), a.mode === 'off' ? null : el('div', { cls: 'chips' }, a.list.map((m) => el('button', { text: m.name, cls: a.items.includes(m.id) ? 'on' : '', click: () => { if (E.toggleAux(m.id)) refresh(); else say(a.items.includes(m.id) ? '하나는 있어야 합니다. 없애려면 없음을 고르세요' : a.most + '개까지 고를 수 있습니다'); } }))));
 }
 
+// ---- (1.19, the user, from a mock-up) shared with other drivers: a picture with a QR code, or the code alone (share.js)
+const beside = (title, back) => { sub = back; return el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '뒤로', click: back }), el('b', { text: title }))); };
+function poster(values, isSmall, code) {
+    const q = Share.qr(code); if (!q) return null; const p = Share.plan(q.size), cv = document.createElement('canvas'), c = cv.getContext('2d'), side = (q.size + 8) * p.m; cv.width = p.W; cv.height = p.H; c.fillStyle = '#111417'; c.fillRect(0, 0, p.W, p.H);
+    const src = flat(Engine.thumb(values, isSmall, true)), k = Math.min(980 / src.width, 520 / src.height), w = src.width * k, h = src.height * k; c.fillStyle = '#000'; c.fillRect(40, 40, 1000, 540); c.drawImage(src, 40 + (1000 - w) / 2, 40 + (540 - h) / 2, w, h); c.strokeStyle = '#3a4350'; c.lineWidth = 3; c.strokeRect(40, 40, 1000, 540);
+    c.fillStyle = '#fff'; c.fillRect(p.x, p.y, side, side); c.fillStyle = '#000'; for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.get(x, y)) c.fillRect(p.x + (x + 4) * p.m, p.y + (y + 4) * p.m, p.m, p.m);
+    const say1 = (t, x, y, size, col, bold) => { c.font = `${bold ? 700 : 400} ${size}px sans-serif`; c.fillStyle = col; c.fillText(t, x, y); }, X = p.beside ? p.x + side + 40 : 60, Y = p.beside ? 690 : p.y + side + 70, how = ['1. 이 사진을 저장', '2. HUD 메시지 앱 > 꾸미기', '3. 공유받은 화면 넣기', '4. 저장한 사진 고르기'];
+    say1('HUD Redline', X, Y, 46, '#FF6674', true); say1(Engine.nameOf(values), X, Y + 62, 40, '#ECEEF1', true); say1(sizeName(isSmall) + '용', X, Y + 112, 30, '#A3ABB5'); const X2 = p.beside ? X : 560, Y2 = p.beside ? Y + 210 : Y - 10; say1('받는 방법', X2, Y2, 32, '#ECEEF1', true); how.forEach((t, i) => say1(t, X2, Y2 + 52 + i * 47, 30, '#C9CFD6'));
+    return cv;
+}
+function showShare() {
+    const values = edit.e.values(), isSmall = edit.s.small; if (values.hudDesign === 'rl-mypic') return say('내 GIF를 쓰는 모양은 공유할 수 없습니다'); const code = Share.encode(values, isSmall), cv = code && poster(values, isSmall, code), url = cv && cv.toDataURL('image/png'); if (!url) return say('사진을 만들지 못했습니다');
+    const old = Phone.canShare && !Phone.canShare(); edit.e.select(null);
+    root.replaceChildren(beside('화면 공유하기', () => { showEdit(); window.scrollTo(0, 0); }), el('img', { src: url, cls: 'poster', alt: 'HUD 그림과 QR 코드가 있는 공유할 사진' }), ...(old ? [] : [btn('사진 공유하기', () => { if (!Phone.share || !Phone.share(url.slice(url.indexOf(',') + 1))) say('사진을 저장하지 못했습니다. 폰의 저장 공간을 확인하세요'); }, 'go')]), btn('코드만 복사하기', () => { say(Phone.copy && Phone.copy(code) ? '코드를 복사했습니다. 붙여넣어 보내세요' : '복사하지 못했습니다'); }, old ? 'go' : ''),
+        el('div', { cls: 'note', text: (old ? '사진 공유는 안드로이드 10부터 됩니다. ' : '사진은 갤러리에도 저장됩니다. ') + 'QR에는 HUD 모양, 켠 기능, 위치와 크기, 색만 들어갑니다. 화면 이름, 연락처, 메시지, 일정, 차 위치는 들어가지 않습니다.' })); window.scrollTo(0, 0);
+}
+const NO_CODE = { broken: '코드가 잘렸거나 손상되었습니다. 원본 사진이나 코드로 다시 해 보세요', design: '이 앱에 없는 HUD 모양입니다. 연결 탭에서 폰 앱을 업데이트한 뒤 다시 받으세요' };
+function askReceive() {
+    if (list.length >= MOST) return say(`${MOST}개가 꽉 찼습니다. 화면 하나를 지우고 다시 누르세요`);
+    withSize(() => ask('공유받은 화면 넣기', '카페에서 저장한 사진을 고르거나, 복사한 코드를 붙여넣으세요.', [['사진 고르기', pickPhoto, 'go'], ['코드 붙여넣기', () => { if (Phone.paste) Phone.paste(); }], ['취소', () => {}]]));
+}
+function pickPhoto() { if (Phone.pick) return void Phone.pick(); const f = el('input', { type: 'file', accept: 'image/*', style: 'display:none' }); f.addEventListener('change', () => { const x = f.files[0]; f.remove(); if (x) fromPhoto(x); }); document.body.append(f); f.click(); }
+/** The code in a picture, looked for at a few sizes: a large photo is slow and no better, a small one has to stay as it is. */
+async function codeIn(im) {
+    const jsQR = require('jsqr'), most = Math.max(im.naturalWidth, im.naturalHeight); let seen = null;
+    for (const side of [1200, 1800, 800, 2600]) {
+        if (side > most && side !== 1200) continue; const k = Math.min(1, side / most), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k)); const c = cv.getContext('2d'); c.drawImage(im, 0, 0, cv.width, cv.height);
+        const r = jsQR(c.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' }); if (r) { seen = r.data; if (/#hr1\./.test(seen)) break; } await new Promise((ok) => setTimeout(ok, 0));
+    }
+    return seen;
+}
+async function fromPhoto(src) {
+    say('사진에서 QR을 찾는 중입니다'); await new Promise((ok) => setTimeout(ok, 60)); let t = null; try { const im = new Image(); im.src = typeof src === 'string' ? src : URL.createObjectURL(src); await im.decode(); t = await codeIn(im); } catch (e) { return say('사진을 열지 못했습니다'); }
+    if (!t) return say('사진에서 QR을 찾지 못했습니다. 원본 크기로 저장한 사진을 골라 주세요'); got(t, '이 QR은 HUD 화면이 아닙니다');
+}
+function got(text, none) { const g = Share.decode(text); if (g.error) return say(NO_CODE[g.error] || none); if (list.length >= MOST) return say('자리가 없습니다'); withSize((mine) => showGot(g, mine)); }
+function showGot(g, mine) {
+    if (edit) return; const busy = document.querySelector('.said'); if (busy) busy.remove(); const r = Share.forHud(g, mine), was = new Engine(r.values, mine), src = flat(was.draw()), on = was.features().filter((f) => f.on && f.key !== 'Msg').map((f) => f.name.replace(/ 전체$/, '')), more = was.extras().filter((x) => x.on).map((x) => x.name), a = was.aux(); was.close();
+    const line = (t, v) => (v ? el('div', { cls: 'fact' }, el('span', { text: t }), el('span', { text: v })) : null), name = el('input', { value: freeName('받은 화면'), maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' }), pv = el('div', { cls: 'pv', role: 'img', 'aria-label': '받을 화면 미리보기' }, src); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); }); src.style.cssText = 'position:static;display:block;width:100%';
+    root.replaceChildren(...[beside('받기 전 미리 보기', showList), pv, r.same ? null : el('div', { cls: 'warn', text: `${sizeName(g.small)}에서 만든 화면입니다. 내 차는 ${sizeName(mine)}라서 모양과 켠 기능만 받고, 위치와 크기는 추천 배치로 맞췄습니다.` }), g.left ? el('div', { cls: 'warn', text: `다른 버전에서 만든 화면입니다. 이 앱이 모르는 것 ${g.left}개는 빼고 받습니다. 폰 앱을 업데이트한 뒤 받으면 그대로 나올 수 있습니다.` }) : null,
+        line('모양', [Engine.nameOf(r.values)].concat(more).join(' · ')), line('부가정보', a.none || a.mode === 'off' ? '' : a.items.map((i) => (a.list.find((m) => m.id === i) || {}).name).filter(Boolean).join(', ')), line('켠 기능', on.join(', ') || '없음'), el('div', { cls: 'head', style: 'margin-top:14px' }, name),
+        btn('내 목록에 저장', () => { if (list.length >= MOST) return say('자리가 없습니다'); const s = { id: newId(), name: (name.value.trim() || '받은 화면').slice(0, 24), small: mine, savedAt: Date.now(), values: r.values }; list.push(s); if (!store()) { list.pop(); return say('저장하지 못했습니다. 폰의 저장 공간을 확인하세요'); } showList(); say(link === 'on' ? '저장했습니다. 차에서 "앱에서 받기"를 누르세요' : '저장했습니다'); }, 'go'), el('div', { cls: 'note', text: '새 화면으로 따로 저장합니다. 내가 만든 화면과 지금 차 화면은 바뀌지 않습니다.' })].filter(Boolean)); window.scrollTo(0, 0);
+}
+
 // ---- from the phone app
-window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car && small !== car.small) { small = car.small; store(); } } if (!edit) { const b = root.querySelector('.btn'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
+/** A picture was chosen: served by the phone app as this file (Decorate.java). */
+let picks = 0; window.fromPicture = () => { if (!edit) fromPhoto('picked?' + ++picks); };
+/** The clipboard's text, after 코드 붙여넣기. */
+window.fromClipboard = (t) => { if (!edit) got(t, '복사한 코드가 없습니다. 받은 코드를 먼저 복사하세요'); };
+window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car && small !== car.small) { small = car.small; store(); } } if (!edit && !sub) { const b = document.getElementById('take'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
 /** The back key: true when it was used here. */
-window.goBack = () => { if (asking) { closeAsk(); return true; } if (edit) { leave(); return true; } return false; };
-window.addEventListener('resize', () => { if (edit) draw(); });
+window.goBack = () => { if (asking) { closeAsk(); return true; } if (sub) { sub(); return true; } if (edit) { leave(); return true; } return false; };
+window.addEventListener('resize', () => { if (edit && !sub) draw(); });
 load(); showList(); if (Phone.ready) Phone.ready();
-window.TEST = { Engine, get edit() { return edit; }, get list() { return list; } };
+window.TEST = { Engine, Share, codeIn, got, get edit() { return edit; }, get list() { return list; } };

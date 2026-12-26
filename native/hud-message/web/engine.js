@@ -184,4 +184,6 @@ class Engine {
 }
 /** The saved list as the car takes it, its version, and a list from a file checked. */
 Engine.check = (v) => PS.checkValues(v, KEYS, defaultOf, CHOICES); Engine.MOST = PS.MOST; Engine.version = PS.versionOf; Engine.fitted = PS.fitted; Engine.isPlace = PS.isPlace; Engine.app = spec.version;
+// (1.19) for share.js
+Engine.keys = KEYS; Engine.defaultOf = (k) => (k === 'hudRlLayouts' ? '{}' : defaultOf(k)); Engine.ACC = PS.ACC; Engine.known = (design) => design === 'own' || !!RL.NAMES[String(design).replace(/^rl-/, '')];
 module.exports = { Engine };

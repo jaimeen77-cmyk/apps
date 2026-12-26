@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.112 (a HUD screen shared with other drivers), lead helper 0.15.22, phone app 1.19
+
+- The user, from a mock-up: "share my HUD screen by code or QR". The phone app's Decorate tab: **Share this screen** makes a picture of the HUD with a QR code (kept in the gallery and sent with any app, Android 10 and later) or copies the code alone. **Add a shared screen** reads the picture or the copied code, shows it first and saves it as a new one: no screen of one's own and nothing in the car changes.
+- No server: the code is the screen, what differs from the defaults. Not in it: the screen's name, the calls / KakaoTalk / texts switches (they stay as set in the receiver's car), logs, places of other layouts, and nothing typed by the user.
+- Made on the other HUD size: the look and what is on are taken, the places set by the suggested arrangement. Settings this version does not know are left out and counted; a layout it does not have is refused with a word about updating.
+- The car: **Back to before** in HUD position / size, under From phone, pressed twice: the HUD's screen before one from the phone was taken over, also later and after a restart (Undo went when the screen was left). Kept per driver when Settings per driver is on.
+- The user: the car's 받아오기 button is now called **앱에서 받기** (Korean edition; From phone in English).
+- A setting's default is part of every code already posted: `tests/cluster_redline/fixtures/share-hr1-defaults.json` holds them.
+- The phone app reads the QR with jsQR 1.4.0 (Apache-2.0, its licence is in the app). Tried in a browser at a phone's size with pictures down to 480 pixels wide; not on a phone, not through the Naver cafe, not in a car. Tests: `phone-share`.
+
 ## HUD Redline 1.6.111 (first setup helper)
 
 - The user, after a mock-up: a helper for the first setup. A new install had the stock display in every drive mode, so the HUD showed nothing of the app until several screens were set.

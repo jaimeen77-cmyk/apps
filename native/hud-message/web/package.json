@@ -5,6 +5,7 @@
   "devDependencies": {
     "buffer": "6.0.3",
     "esbuild": "0.25.12",
-    "fflate": "0.8.2"
+    "fflate": "0.8.2",
+    "jsqr": "^1.4.0"
   }
 }
