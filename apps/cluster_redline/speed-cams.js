@@ -21,6 +21,11 @@
 // the distance driven over the time since, until the length (plus 300 m) is driven or its end camera is passed.
 // (1.6.56) It also ends when the car has left the road: on the section the end camera is never further away, in a straight
 // line, than what is left to drive (OFF_M to spare, and 5 % of what was driven). Without an end in the list there is no such check.
+// (1.7.5, the user, helper 0.15.29) A file of the driver's own (my-cams.bin in the app's data folder, put there by the
+// helper's /cams page) fills the list up on this car: a camera of the file with none of the list within 100 m that can check
+// the same way is added, and a list camera not known to face one way gets it from the file, as 'likely' (still shown over the
+// limit), where all of the file's within 25 m agree. The list's own places, limits and sections stay. Merged a slice each
+// tick; until it is done, and when the file goes, the list alone.
 const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 5000, HEAD_MIN_M = 10, FIX_STALE_MS = 4000;
 // (1.6.53) 37 of the list's 490 section starts had their length written in metres, not km: 655 km, so the section stayed on
 // the HUD until some section's end camera. None is longer than 30 km (한국도로공사, 2026-08: at most 28): taken as unknown.
@@ -52,10 +57,70 @@ function hidden(t, i, heading, speed, quiet) {
     const off = Math.abs((heading - (w - 1) % 120 * 3 + 540) % 360 - 180);
     return off > AWAY && (w <= 120 || !over && !start);
 }
+const MINE = 'my-cams.bin', MINE_HEAD = 16, MINE_SIZE = 12, MINE_MAX = 120000, ADD_M = 100, SAME_M = 25, AGREE = 60, SLICE = 500, LOOK_MS = 5000;
+const turn = (a, b) => Math.abs((a - b + 540) % 360 - 180), wayOf = (w) => (w - 1) % 120 * 3;
+/** my-cams.bin's bytes: {n, date, at(i) -> [lat, lon, limit, kind, way]}; null when they are not one. */
+function readMine(b) {
+    if (!b || b.length < MINE_HEAD || b.toString('ascii', 0, 4) !== 'RCAM' || b[4] !== 1) return null;
+    const n = b.readUInt32LE(12); if (!n || n > MINE_MAX || b.length !== MINE_HEAD + n * MINE_SIZE) return null;
+    return { n, date: b.readUInt32LE(8) || 0, at: (i) => { const o = MINE_HEAD + i * MINE_SIZE; return [b.readInt32LE(o) / 1e6, b.readInt32LE(o + 4) / 1e6, b[o + 8], b[o + 9], b.readUInt16LE(o + 10) % 360]; } };
+}
+/** The file's header only, for the settings screen: {count, date, bytes, at} or null. */
+function mineInfo(dir) {
+    let fd = null;
+    try { const p = require('path').join(dir, MINE), fs = require('fs'), st = fs.lstatSync(p); if (!st.isFile()) return null; fd = fs.openSync(p, 'r'); const h = Buffer.alloc(MINE_HEAD); fs.readSync(fd, h, 0, MINE_HEAD, 0);
+        const n = h.readUInt32LE(12); return h.toString('ascii', 0, 4) === 'RCAM' && h[4] === 1 && st.size === MINE_HEAD + n * MINE_SIZE ? { count: n, date: h.readUInt32LE(8), at: st.mtimeMs } : null;
+    } catch (e) { return null; } finally { if (fd !== null) try { require('fs').closeSync(fd); } catch (e) {} }
+}
+/** The list (load()'s) and the file (readMine()'s) together, a slice at a time: step() -> the new table once done, else null. */
+class Merge {
+    constructor(t, mine) { this.t = t; this.m = mine; this.i = 0; this.j = 0; this.cells = new Map(); this.add = []; this.way = Uint8Array.from(t.way); this.filled = 0; }
+    near(cells, la, lo, f) { const ci = Math.floor(la / CELL), cj = Math.floor(lo / CELL); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = cells.get((ci + a) + '|' + (cj + b)); if (c) for (let k = 0; k < c.length; k++) if (f(c[k])) return true; } return false; }
+    step(most) {
+        const t = this.t, m = this.m; let left = most || SLICE;
+        // 1. the file's cameras: which are not in the list
+        for (; this.i < m.n && left > 0; this.i++, left--) {
+            const c = m.at(this.i), k = Math.floor(c[0] / CELL) + '|' + Math.floor(c[1] / CELL); let l = this.cells.get(k); if (!l) this.cells.set(k, l = []); l.push(c);
+            const known = this.near(t.cells, c[0], c[1], (n) => { const d = local(c[0], c[1], t.lat[n], t.lon[n]); return Math.hypot(d[0], d[1]) <= ADD_M && (!t.way[n] || turn(wayOf(t.way[n]), c[4]) <= AWAY); });
+            if (!known) this.add.push(c);
+        }
+        if (this.i < m.n) return null;
+        // 2. the list's cameras without a way
+        for (; this.j < t.n && left > 0; this.j++) {
+            const n = this.j; if (t.way[n]) continue; left--;
+            let w = null, d0 = Infinity, same = true;
+            this.near(this.cells, t.lat[n], t.lon[n], (c) => { const v = local(t.lat[n], t.lon[n], c[0], c[1]), d = Math.hypot(v[0], v[1]); if (d > SAME_M) return false; if (w !== null && turn(w, c[4]) > AGREE) { same = false; return true; } if (d < d0) { d0 = d; w = c[4]; } return false; });
+            if (w !== null && same) { this.way[n] = 121 + Math.round(w / 3) % 120; this.filled++; }
+        }
+        if (this.j < t.n) return null;
+        // 3. the new table
+        const n = t.n + this.add.length, grow = (T, a) => { const o = new T(n); o.set(a); return o; };
+        const o = { n, date: t.date, lat: grow(Float64Array, t.lat), lon: grow(Float64Array, t.lon), limit: grow(Uint8Array, t.limit), flags: grow(Uint8Array, t.flags), len: grow(Uint32Array, t.len), way: grow(Uint8Array, this.way), cells: new Map(t.cells), mine: { count: m.n, date: m.date, added: this.add.length, filled: this.filled } };
+        const own = new Set();
+        this.add.forEach((c, q) => { const i = t.n + q; o.lat[i] = c[0]; o.lon[i] = c[1]; o.limit[i] = c[2]; o.flags[i] = c[3]; o.way[i] = 1 + Math.round(c[4] / 3) % 120;
+            const k = Math.floor(c[0] / CELL) + '|' + Math.floor(c[1] / CELL); if (!own.has(k)) { own.add(k); o.cells.set(k, (o.cells.get(k) || []).slice()); } o.cells.get(k).push(i); });
+        return o;
+    }
+}
 class SpeedCams {
-    constructor(data) { this.quiet = false; this.data = data || null; this.t = null; this.reset(); }
+    constructor(data) { this.quiet = false; this.data = data || null; this.t = null; this.base = null; this.dir = null; this.lookAt = -Infinity; this.sig = null; this.merge = null; this.reset(); }
     reset() { this.fix = null; this.anchor = null; this.heading = null; this.cam = null; this.section = null; this.lastAt = null; this.fixes = 0; }
-    table() { if (!this.t) this.t = load(this.data); return this.t; }
+    table() { if (!this.t) this.t = this.base = load(this.data); return this.t; }
+    /** (1.7.5) The driver's own file, looked at every 5 s: merged in when it is new, let go when it is gone. */
+    mine(now) {
+        if (!this.dir) return;
+        if (now - this.lookAt >= LOOK_MS) {
+            this.lookAt = now; const fs = require('fs'), p = require('path').join(this.dir, MINE); let st = null, sig = null; try { st = fs.lstatSync(p); if (st.isFile()) sig = st.size + '|' + st.mtimeMs + '|' + st.ino; } catch (e) {}
+            if (sig !== this.sig) {
+                this.sig = sig; this.merge = null; this.table(); let m = null;
+                if (sig && st.size <= MINE_HEAD + MINE_MAX * MINE_SIZE) try { m = readMine(fs.readFileSync(p)); } catch (e) {}
+                if (m) this.merge = new Merge(this.base, m); else this.swap(this.base);
+            }
+        }
+        if (this.merge) { const t = this.merge.step(); if (t) { this.merge = null; this.swap(t); } }
+    }
+    // the added ones come after the list's own, whose numbers stay: a camera followed or a section of the list goes on
+    swap(t) { if (t === this.t) return; const n = this.base.n; this.t = t; if (this.cam && this.cam.i >= n) this.cam = null; if (this.section) this.section.ends = this.section.ends.filter((j) => j < n); }
     /** A position from the helper: {lat, lon, at} (the helper's own time; a new one each second or so). */
     position(p, now) {
         if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number' || p.valid === false) return;
@@ -68,7 +133,7 @@ class SpeedCams {
     /** What shows now: {camera: {m, limit, zone, section, inside, avg, remain, over}} or null. speed: km/h (or null). */
     tick(now, speed) {
         const dt = this.lastAt === null ? 0 : Math.max(0, Math.min(2000, now - this.lastAt)) / 1000; this.lastAt = now;
-        const v = typeof speed === 'number' && speed >= 0 ? speed / 3.6 : null;
+        const v = typeof speed === 'number' && speed >= 0 ? speed / 3.6 : null; this.mine(now);
         if (this.section) {
             if (v !== null) this.section.driven += v * dt;
             this.section.time += dt;
@@ -131,6 +196,6 @@ class SpeedCams {
         const f = t.flags[c.i], limit = t.limit[c.i];
         return { camera: { m: Math.round(c.m), from: c.from, limit, zone: f & F.CHILD ? 'child' : f & F.ELDER ? 'elder' : null, section: !!(f & F.START), inside: false, signal: !!(f & F.SIGNAL), over: kmh !== null && kmh > limit } };
     }
-    status() { const t = this.t; return { cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), quiet: this.quiet, following: !!this.cam, section: !!this.section }; }
+    status() { const t = this.t; return { mine: t && t.mine || null, reading: !!this.merge, cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), quiet: this.quiet, following: !!this.cam, section: !!this.section }; }
 }
-module.exports = { hidden, SpeedCams, load, local, F, NEAR_M, FAR_M, SIDE_M };
+module.exports = { readMine, mineInfo, Merge, MINE, hidden, SpeedCams, load, local, F, NEAR_M, FAR_M, SIDE_M };

@@ -17,9 +17,17 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.23) on the phone. Update the lead-car helper to 0.15.28 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.23) on the phone. Update the lead-car helper to 0.15.29 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.5: fill the speed camera list up with a file of your own
+
+- NAV display setting → Speed cameras has **Upload a camera file (QR)**. Send a speed camera file you downloaded yourself (`speedcam.bin`, or the zip with it) from the phone: cameras the app's list does not have are added, and ways it did not know are filled in.
+- No need to unpack it; sent once, it stays in use. The app's own list stays as it is, and **Delete** goes back to it alone.
+- The file is kept **on that car only**. It is in no log, problem report or settings export.
+- The app's list is put right too: 510 cameras of the public data whose coordinates were more than 30 m from any road, and so hardly ever showed, are moved onto the road the list names, by the map.
+- Lead-car helper 0.15.29. Not tried in a car yet.
 
 ## 1.7.4: each drive mode and BC page keeps its own features
 
