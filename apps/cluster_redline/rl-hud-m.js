@@ -112,14 +112,14 @@ function drawArc(cv, f, layer, h) {
         }
     }
     if (o.bar !== false && want('gauge')) {
-        const warn = Math.max(0, f.redline - 500);
+        const warn = f.ev ? f.max : Math.max(0, f.redline - 500);
         if (bg) {
             if (o.dim) cv.arc(A.cx, A.cy, A.b0, A.b1, R(0), R(warn), withAlpha(AC.unlit, 0.9));
-            cv.arc(A.cx, A.cy, A.b0, A.b1, R(warn), R(f.redline), withAlpha(AC.warn, 0.55));
-            cv.arc(A.cx, A.cy, A.b0, A.b1, R(f.redline), R(f.max), withAlpha(AC.zone, 0.55));
+            if (!f.ev) cv.arc(A.cx, A.cy, A.b0, A.b1, R(warn), R(f.redline), withAlpha(AC.warn, 0.55));
+            if (!f.ev) cv.arc(A.cx, A.cy, A.b0, A.b1, R(f.redline), R(f.max), withAlpha(AC.zone, 0.55));
         }
         if (fg && isNum(d.rpm) && d.rpm > 50) {
-            const top = Math.min(d.rpm, f.max), lim = cue.limiter, c = lim ? (f.blink ? AC.zone : withAlpha(AC.zone, 0.4)) : AC.fill;
+            const top = Math.min(d.rpm, f.max), lim = cue.limiter, c = lim ? (f.blink ? AC.zone : withAlpha(AC.zone, 0.4)) : f.ev ? f.ev.col : AC.fill;
             cv.arc(A.cx, A.cy, A.b0, A.b1, R(0), R(Math.min(top, warn)), c);
             if (top > warn) cv.arc(A.cx, A.cy, A.b0, A.b1, R(warn), R(Math.min(top, f.redline)), lim ? c : AC.warn);
             if (top > f.redline) cv.arc(A.cx, A.cy, A.b0, A.b1, R(f.redline), R(top), lim ? c : AC.zone);
@@ -247,25 +247,27 @@ function drawRamp(cv0, f, layer, h) {
             for (let r = 1000; r < max; r += 1000) { const q = rPt(rS(r, max)), a = off(q, H - 1); cv.line(a[0], a[1], a[0] - q.nx * 0 + 0, a[1] + 7, 3.4, RC.band); }
             // the scale under the band (0 a little left of the start), square digits
             const lab = max <= 9000 ? 2000 : 3000;
-            for (let r = 0; r <= max; r += lab) {
+            if (!f.ev) for (let r = 0; r <= max; r += lab) {
                 const q = rPt(rS(r, max));
                 if (r === 0) bText(cv, '0', q.x - 20, q.y + 6, 17, 13, 3.4, 0, RC.text);
                 else bText(cv, String(r / 1000), q.x - 9, q.y + H + 8, 17, 13, 3.4, 0, RC.text);
             }
             // redline zone: a yellow dash and dot, then red dashes along the band
             const y = RP.y - H + 6, xa = rPt(rS(Math.max(RP.knee, f.redline - 600), max)).x, xr = rPt(rS(f.redline, max)).x, xe = rPt(rS(max, max)).x - 8;
+            if (!f.ev) {
             cv.fillRect(xa, y, Math.max(4, (xr - xa) * 0.55), 2.6, RC.yellow);
             cv.fillRect(xa + (xr - xa) * 0.7, y, 3, 2.6, RC.yellow);
             const m = xr + (xe - xr) * 0.32;
             cv.fillRect(xr, y, m - xr - 4, 2.6, RC.red); cv.fillRect(m + 4, y, xe - m - 4, 2.6, RC.red);
+            }
         }
         if (fg && rpm > 50) {
             // the lit band: grey edge, cream inside, segment lines every 1000 rpm, a red mark at its end
             rFill(cv, 0, rpm, max, RC.edge);
-            rFill(cv, 0, rpm, max, full && f.blink ? RC.red : RC.band, 1.4);
+            rFill(cv, 0, rpm, max, full && f.blink ? RC.red : f.ev ? f.ev.col : RC.band, 1.4);
             for (let r = 1000; r < rpm; r += 1000) { const q = rPt(rS(r, max)), a = off(q, H), b = off(q, -H); cv.line(a[0], a[1], b[0], b[1], 1.2, RC.sep); }
             const q = rPt(rS(rpm, max)), a = off(q, -H + 6), b = off(q, -H);
-            cv.line(a[0] - 1.5, a[1], b[0] - 1.5, b[1], 3.4, RC.red);
+            cv.line(a[0] - 1.5, a[1], b[0] - 1.5, b[1], 3.4, f.ev ? f.ev.col : RC.red);
         }
     }
     const items = f.readouts || [];
@@ -273,9 +275,10 @@ function drawRamp(cv0, f, layer, h) {
     if (fg && f.mode && o.gear && want('mode')) cv.text(f.mode, 177, 109, 16, RC.text, { font: 'bold' });
     if (fg && want('gear')) h.drawDown(cv0, 66, 76, f.down || 0, 0.8, h.P.arrow);
     if (o.rpm !== false && want('rpm')) {
-        if (BG) { cv.fillRect(68, 140, 125, 2, RC.text); cv.text('rpm', 199, 147, 15, RC.text, { font: 'bold' }); }
+        if (BG) { cv.fillRect(68, 140, 125, 2, RC.text); if (!f.ev) cv.text('rpm', 199, 147, 15, RC.text, { font: 'bold' }); }
         const txt = isNum(d.rpm) && d.rpm < 9995 ? String(Math.max(0, Math.round(d.rpm / 10) * 10)).padStart(4, ' ') : '----';
-        if (fg) bText(cv, txt, 57, 150, 34, 27, 7, 4.5, RC.text);
+        if (fg && f.ev) cv.text(f.ev.word, 131, 180, 40, f.ev.col, { align: 'center', font: 'bold', literal: true });
+        else if (fg) bText(cv, txt, 57, 150, 34, 27, 7, 4.5, RC.text);
     }
     // readouts: label centred under 6, value right-aligned under 8, one row each
     // (1.5.34, the user: the label and its number too far apart, about ten characters) text only: the labels right-aligned
@@ -315,7 +318,7 @@ function drawDial(cv, f, layer, h) {
     // layer stays right; the count-in itself is the shift cue's flash)
     const warn = Math.max(0, f.redline - 1000);
     // the zones in the E60's colours, or the app's light style's: Race green / red / blue, one colour throughout
-    const Z = o.lightStyle === 'f1' ? [h.P.low, h.P.high, h.RACE_BLUE] : o.lightStyle === 'mono' ? [h.P.text, h.P.text, h.P.text] : [DC.green, DC.orange, DC.red];
+    const Z = f.ev ? [f.ev.col, f.ev.col, f.ev.col] : o.lightStyle === 'f1' ? [h.P.low, h.P.high, h.RACE_BLUE] : o.lightStyle === 'mono' ? [h.P.text, h.P.text, h.P.text] : [DC.green, DC.orange, DC.red];
     const zone = (r) => (r >= f.redline ? Z[2] : r >= warn ? Z[1] : Z[0]);
     const step = 250;
     if ((o.bar !== false || o.lights) && want('gauge')) {

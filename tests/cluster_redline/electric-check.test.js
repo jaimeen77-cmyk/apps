@@ -6,12 +6,13 @@ if (!process.argv[2]) { console.error('needs the built package dir'); process.ex
 const dir = path.join(path.resolve(process.argv[2]), 'source/javascript'), EC = require(dir + '/electric-check'), { settings } = require(dir + '/policy'), { demand } = require(dir + '/data-demand');
 assert.strictEqual(settings({}).electricCheck, 'off'); assert.strictEqual(settings({ electricCheck: 'on' }).electricCheck, 'on'); assert.strictEqual(settings({ electricCheck: 1 }).electricCheck, 'off');
 const F = EC.IFACE + '.' + EC.FIELD, asked = (o) => demand(settings(Object.assign({ appEnabled: true }, o)), null).fields.has(F);
-assert(asked({ electricCheck: 'on', engineProfile: 'hybrid' })); assert(!asked({ electricCheck: 'on' }), 'petrol: not asked'); assert(!asked({ engineProfile: 'hybrid' }), 'off: not asked'); assert(!asked({ electricCheck: 'on', engineProfile: 'hybrid', appEnabled: false }));
+assert(asked({ electricCheck: 'on', engineProfile: 'hybrid' })); assert(!asked({ electricCheck: 'on' }), 'petrol: not asked'); assert(asked({ engineProfile: 'hybrid' }), '1.6.113: for the rpm bar on electricity'); { const none = { allHudOutput: 'stock', allClusterOutput: 'stock', sportHudOutput: 'stock', sportClusterOutput: 'stock' }; assert(!asked(Object.assign({ engineProfile: 'hybrid' }, none)), 'no rpm shown and off: not asked'); assert(asked(Object.assign({ engineProfile: 'hybrid', electricCheck: 'on' }, none))); } assert(!asked({ electricCheck: 'on', engineProfile: 'hybrid', appEnabled: false }));
 const sig = JSON.parse(fs.readFileSync(repo + '/apps/cluster_redline/app.json', 'utf8')).signals[EC.IFACE]; assert.deepStrictEqual(Object.keys(sig).filter((k) => k[0] !== '_'), [EC.FIELD]); assert(sig._optional && !/w/.test(sig[EC.FIELD]), 'read only, optional');
 const c = new EC.ElectricCheck(), val = (d, r) => ({ displayActualValuePowerRelativeHybrid: [{ [EC.DRIVE]: d, [EC.RECUP]: r }] });
 c.sample(val(9, 9)); assert.strictEqual(c.status().received, 0, 'off: nothing kept'); c.set(true);
 [[3, 0], [12, 0], [0, 7], [5, 0]].forEach((x) => c.sample(val(x[0], x[1]))); c.lamps(false, 10, 10); c.lamps(true, 14, 13); c.lamps(false, 20, 19); c.lamps(true, 21, 20);
 { const s = c.status(); assert.deepStrictEqual([s.received, s.drive, s.driveMax, s.recup, s.recupMax, s.lampReads, s.lampGood], [4, 5, 12, 0, 7, 5, 4]); }
+c.sample(val(15, 15)); { const s = c.status(); assert.deepStrictEqual([s.drive, s.driveMax, s.recupMax], [15, 12, 7], '1.6.113: 15 is no value, not the largest'); }
 c.sample({ other: 1 }); assert.deepStrictEqual([c.drive, c.recup, c.driveMax, c.raw], [null, null, 12, '{"other":1}'], 'an unknown form: raw'); c.sample(null); c.sample('x'); { const loop = {}; loop.a = loop; c.sample(loop); }
 c.set(false); c.set(true); assert.strictEqual(c.status().received, 0, 'switched on afresh');
 // the screen

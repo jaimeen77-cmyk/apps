@@ -1,4 +1,4 @@
-# HUD Redline 1.6.112 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.113 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -122,7 +122,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.22**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.112** at the top right means it is done.
+4. Open the app: **v1.6.113** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -443,7 +443,7 @@ What the picture shows:
 | Turn signals on HUD | Off (default) / On | The indicators and hazards as HUD arrows flashing in the car's rhythm (about 0.64 s); over the stock HUD too. |
 | Style | Default arrow / `<<< >>>` / `< >` | `<<< >>>` lights from the inside out. |
 | Colour | Green / Blue / Orange | |
-| Blind spot warning | On / Off (default) | When a mirror lamp lights, a car from above under that side's arrow; red with the turn signal on towards it. Read by diagnostics while the engine runs (with the eDrive vehicle preset on electricity too, 1.6.92). |
+| Blind spot warning | On / Off (default) | When a mirror lamp lights, a car from above under that side's arrow; red with the turn signal on towards it. Read by diagnostics while the engine runs (an eDrive car on electricity too, 1.6.92). |
 
 | Default arrow | `<<< >>>` | `< >` |
 |---|---|---|
@@ -639,7 +639,7 @@ Since 1.6.11. Basic → Alerts → **Badge border and background**.
 
 | Row | Choices | What it does |
 |---|---|---|
-| Vehicle type | Petrol / Diesel / eDrive (PHEV) / M | Sets the RPM scale and the default shift RPM; the car is not detected. With **eDrive** the HUD shows while driving on electricity before the engine has run (the RPM bar empty until it runs, 1.5.5). |
+| Vehicle type | Petrol / Diesel / eDrive (PHEV) / M | Sets the RPM scale and the default shift RPM; an eDrive car is **recognised by itself** from its high-voltage battery (1.6.113), which does not change this setting. In an eDrive car the HUD shows before the engine has run, and on electricity the RPM bar fills **blue** with the electric power (light blue while charging) with **EV** in place of the rpm. Needle layouts keep the needle at 0. |
 | Power unit | PS / kW | |
 | Torque unit | Nm / kgf·m | |
 | Shift alert | Fuel economy / Acceleration (default) / Off | 1.6.43. **Only in the S and M gears.** The rpm follows the vehicle type (below). |
@@ -719,7 +719,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 On the page:
 
 - **message.log**, **road-alerts.log**: records from before 1.6.104; downloadable while left over, deleted with **Delete logs**. When a message does not show on the HUD, turn on **문제 찾기 기록** in the phone app and look at its recent list. No names, numbers or texts.
-- **Electric power check** (1.6.93, only with the eDrive vehicle preset): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. They are gone when the car is switched off, so take a photo before.
+- **Electric power check** (1.6.93, only with the eDrive vehicle type or a car recognised as one): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. They are gone when the car is switched off, so take a photo before.
 - **nav-capture.log**: written while Navigation log is on. It holds places.
 - **phone-check.log**: a record from before 1.6.95; downloadable while left over, deleted with **Delete logs**.
 - **economy.log**: one line a second while the Fuel economy check is on (time, speed, the values received). At most 2 MB; Delete logs deletes it too.
@@ -880,6 +880,7 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 | G-force | Lateral and longitudinal acceleration |
 | Coolant / gearbox oil temperature | °C (1.3.106). The gearbox oil is read, read only, from the gearbox unit (EGS, ZF 8HP), else from the car's signal; `--` when the car has neither |
 | 12 V battery charge / battery voltage | The 12 V battery (not the high-voltage battery) |
+| High-voltage battery charge | The drive battery of a plug-in hybrid or electric car, % (1.6.113). Empty in other cars |
 | Average consumption / average speed / trip time | Trip (journey 1) values |
 | Clock | Horizontal gauges only. UTC+9 (Korea) / head-unit time |
 
@@ -1272,6 +1273,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - **All drive modes** (default) / **Except Sport** / **Stock display**: when the turn direction, distance, road name and lanes sent by T map, Kakao Navi, the stock navigation and others are drawn on the HUD. Stock display switches the app's guidance off.
 - **The car's own navigation** (1.6.39): under BMW's own guidance the next turn is also read from the car's route event list and drawn on the HUD (when BMW's own turn value is empty). With no turn to read, the car's own arrow shows. The **Guidance now** line at the bottom of this screen shows the guide (car navigation, CarPlay, Android Auto), who draws the HUD, BMW's own turn value and the event list's.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
+- **Lanes with the car's own navigation** (1.6.113): beside the turn when the car sends them. Whether the Korean navigation does is not checked in a car yet.
 - **Distance to destination** (1.6.15, Nav display setting tab → **Destination · rerouting**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
 - **Rerouting notice** (1.6.15, the same menu, on by default): when the distance to the destination grows by more than 300 m at once (a missed exit, a new route) or the car's own navigation recalculates, **Rerouting** shows in the arrow's place for 3 s, then the new arrow (the road name hidden meanwhile).
 - **Tunnel value check** (1.6.15): with the QR log collection's **Probe log** on, the navigation events the HUD does not draw (tunnels, toll gates, borders...) are written with their kind, distance and distance to the destination into probe.txt's *errors / warnings* (`nav event tunnel 300 m ...`), to see whether the phone's navigation sends tunnels before a tunnel sign is made.

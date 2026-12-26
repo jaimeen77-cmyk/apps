@@ -10,6 +10,7 @@ const {SOURCES}=require('../../apps/cluster_redline/aux-info');
 const {PROJECTED}=require('../../apps/cluster_redline/projection-config');
 const {INTERFACE:HUD_GUIDANCE}=require('../../apps/cluster_redline/hud-guidance-config');
 const {INTERFACE:ROUTE_EVENTS}=require('../../apps/cluster_redline/route-events-config');
+const EC=require('../../apps/cluster_redline/electric-check');
 const {INTERFACE:LANES,FIELD:LANE_FIELD}=require('../../apps/cluster_redline/lane-config');
 const source = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8');
 const CDS = 'de.bmw.infotainment.vehicle.CDS', FES = 'de.bmw.infotainment.drivingexcitement.FES';
@@ -61,7 +62,8 @@ function harness(options) {
         if (name === './gear') return require('../../apps/cluster_redline/gear');
         if (name === './renderer') return { inspect: () => ({ compatible: true, version: '0.4.0', hudGuidanceSafe: true }) };
         if(name==='./battery-voltage')return require('../../apps/cluster_redline/battery-voltage');
-        if(['./arrange-boxes','./mode-fav','./bc-features','./small-hud','./phone-message','./phone-plan','./phone-link','./phone-screens','./lane-bend','./lane-opposite','./nav-cam-log','./guide-face','./overlay-hold','./briefing','./work-meter','./power-check','./comfort-power','./app-log','./alloc-watch','./profile-watch','./weather-recognition','./park-distance','./pdc-radar','./pdc-overlay','./weather-hud','./weather-overlay','./warm-hud','./tpms-hud','./ice-hud','./danger-hud','./badge-box','./evening','./trip-meter','./music-overlay','./music-draw','./gong','./sound-alerts','./compass-heading','./ar-turn-check','./ar-nav','./acc-overlay','./grid-overlay','./traffic-light','./traffic-lights','./light-overlay','./gearbox-temp','./demand-signals','./data-demand','./turn-signal','./turn-overlay','./preview-presence','./vehicle-alerts','./alert-overlay','./traffic-signs','./traffic-live','./greeting-overlay','./driver-greeting','./door-alert','./blind-spot','./electric-drive','./electric-check','./blind-spot-overlay','./lead-vehicle','./position','./economy-check','./economy-gauge','./headway-overlay','./lane-lines','./lead-departure','./lead-helper','./speed-cams','./road-alerts','./road-log','./launch-overlay','./launch-timer','./bc-follow','./nav-probe'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
+        if(name==='./hv-battery'&&opt.electric)return {HvBattery:class{get known(){return opt.electric.known;}tick(now,awake,probe,wanted){opt.electric.last={awake,probe,wanted};}asking(){return !this.known;}read(){return this.known?72:null;}status(){return {known:this.known};}release(){}}};
+        if(['./hv-battery','./electric-power','./arrange-boxes','./mode-fav','./bc-features','./small-hud','./phone-message','./phone-plan','./phone-link','./phone-screens','./lane-bend','./lane-opposite','./nav-cam-log','./guide-face','./overlay-hold','./briefing','./work-meter','./power-check','./comfort-power','./app-log','./alloc-watch','./profile-watch','./weather-recognition','./park-distance','./pdc-radar','./pdc-overlay','./weather-hud','./weather-overlay','./warm-hud','./tpms-hud','./ice-hud','./danger-hud','./badge-box','./evening','./trip-meter','./music-overlay','./music-draw','./gong','./sound-alerts','./compass-heading','./ar-turn-check','./ar-nav','./acc-overlay','./grid-overlay','./traffic-light','./traffic-lights','./light-overlay','./gearbox-temp','./demand-signals','./data-demand','./turn-signal','./turn-overlay','./preview-presence','./vehicle-alerts','./alert-overlay','./traffic-signs','./traffic-live','./greeting-overlay','./driver-greeting','./door-alert','./blind-spot','./electric-drive','./electric-check','./blind-spot-overlay','./lead-vehicle','./position','./economy-check','./economy-gauge','./headway-overlay','./lane-lines','./lead-departure','./lead-helper','./speed-cams','./road-alerts','./road-log','./launch-overlay','./launch-timer','./bc-follow','./nav-probe'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
         throw new Error('Unexpected dependency ' + name);
     }, process: {
         hrtime: () => [Math.floor(time / 1000), Math.round((time % 1000) * 1000000)],
@@ -84,6 +86,7 @@ function harness(options) {
         },
         loadConfig(iface) {
             loads.push(iface);
+            if(opt.electric&&iface===EC.IFACE)return {fields:{[EC.FIELD]:{getter:{id:1}}}};
             if(opt.lanes&&iface===LANES)return {fields:{[LANE_FIELD]:{getter:{id:7}}}};
             if(opt.aux&&SOURCES.some(s=>s.iface===iface)){const fields={};SOURCES.filter(s=>s.iface===iface).forEach(s=>{fields[s.field]=s.field==='ExteriorTemperature'&&opt.outsideNotifyOnly?{notifier:{id:32770}}:s.field==='ExteriorTemperature'&&opt.outsideBoth?{getter:{id:1},notifier:{id:32770}}:{getter:{id:1}};});return {fields};}
             if(opt.routeEvents&&iface===ROUTE_EVENTS)return {methods:{queryContent:{methodId:4}}};
@@ -91,7 +94,7 @@ function harness(options) {
             if (iface === guidance.INTERFACE) {
                 if (opt.missing) throw new Error('guidance absent');
                 const fields={guidanceState:opt.definition===undefined?{getter:{id:3}}:opt.definition,guidingProvider:{getter:{id:27}}};
-                if(opt.withManeuvers){fields.guidingProvider={getter:{id:27}};fields.conclusiveDart={getter:{id:28}};}return {fields};
+                if(opt.withManeuvers){fields.guidingProvider={getter:{id:27}};fields.conclusiveDart={getter:{id:28}};}if(opt.ownLanes)fields[LANE_FIELD]={getter:{id:9}};return {fields};
             }
             if(opt.phoneStatus&&Object.keys(PROJECTED).some(p=>PROJECTED[p].iface===iface))return {fields:{projectedGuidanceActive:{getter:{id:2}},projectedGuidanceMetadataAvailable:{getter:{id:3}}}};
             throw new Error('optional interface absent');
@@ -99,7 +102,10 @@ function harness(options) {
         watch(iface, instance, handlers, log, flags) {
             watches.push({ iface, instance, handlers, flags });
             const sub = { available: true, shutdowns: 0, shutdown() { this.shutdowns++; } };watches[watches.length-1].sub=sub;
-            if (iface === guidance.INTERFACE) {
+            if(opt.ownLanes&&iface===guidance.INTERFACE&&handlers[LANE_FIELD]){
+                assert.strictEqual(instance,'Main_Instance');assert.deepStrictEqual(Object.keys(handlers),[LANE_FIELD]);
+                sub.proxy={getValue(field){assert.strictEqual(field,LANE_FIELD);const d=deferred();laneReads.push(d);return d.promise;}};
+            } else if (iface === guidance.INTERFACE) {
                 assert.strictEqual(iface, 'de.bmw.infotainment.navigation.guiding.Guidance');
                 assert.strictEqual(instance, 'Main_Instance');
                 assert(Object.keys(handlers).every(f=>(opt.withManeuvers?['guidanceState','guidingProvider','conclusiveDart']:['guidanceState','guidingProvider']).includes(f)),'only visible guidance fields may be subscribed');
@@ -137,7 +143,7 @@ function harness(options) {
     // ordering is exercised separately by outputs.test.js and handoff.test.js.
     worker.controller.upload.ready = () => true;
     function vehicle() {
-        if(feeds[CDS]&&feeds[CDS].statusEngineSpeed2)feeds[CDS].statusEngineSpeed2({ actualValueRPMEngineCrankshaft: 16000 });
+        if(feeds[CDS]&&feeds[CDS].statusEngineSpeed2)feeds[CDS].statusEngineSpeed2({ actualValueRPMEngineCrankshaft: opt.rpm === undefined ? 16000 : opt.rpm * 4 });
         if(feeds[FES]&&feeds[FES].statusFESVehicleDynamicSwitchHMI)feeds[FES].statusFESVehicleDynamicSwitchHMI({ actualValueModeDrivingExperience: 'SPORT_DYNAMIC' });
     }
     function tick(at) {
@@ -173,7 +179,7 @@ async function eventYield() {
             h.tick(1150); h.yieldingHud(reason==='guidance_active'?'navigation_maneuver_unknown':reason==='guidance_calculating'?'navigation_calculating':reason);
             h.navigate('INACTIVE', 1200); h.client.emit('target', 'hud', 'idle', '', '', false); h.tick(1250); h.both();
             assert.strictEqual(h.worker.controller.cluster.ref, cluster, 'HUD yield/recovery must not churn cluster acquisition');
-            assert(h.loads.filter(x => x === guidance.INTERFACE).length<=2,'worker and demand manager cache capability metadata outside the tick loop');
+            assert(h.loads.filter(x => x === guidance.INTERFACE).length<=3,'worker and demand manager cache capability metadata outside the tick loop');
             const watch = h.watches.find(x => x.iface === guidance.INTERFACE); assert.strictEqual(watch.instance, 'Main_Instance');
         } finally { h.worker.stop(); await flush(); h.stopped(); }
     }
@@ -471,6 +477,32 @@ async function lanesOnlyNeedsNoHiddenRpmOrTurnData(){
   h.config.hudLanesHidden=true;h.tick(1200);await flush();assert(h.watches.every(w=>w.sub.shutdowns===1));assert.strictEqual(h.worker.controller.hud.ref,0);
  }finally{h.worker.stop();await flush();h.stopped();}
 }
+// (1.6.113) the car's own navigation's lanes: beside its turn only, gone with the guidance, never under a phone's
+async function ownNavigationLanes(){
+ const h=harness({withManeuvers:true,phoneStatus:true,ownLanes:true}),turn={maneuver:{intersection:{direction:'RIGHT',formattedDistance:{distance:'55',unit:'METER'}}}},raw={rows:[{lanes:[{directionToFollow:'STRAIGHT_ON',otherDirections:[],isHighlighted:false},{directionToFollow:'RIGHT',otherDirections:[],isHighlighted:true}]}]};
+ const own=()=>h.watches.filter(w=>w.iface===guidance.INTERFACE&&w.handlers[LANE_FIELD]&&!w.sub.shutdowns);
+ try{
+  await flush();h.navigate('INACTIVE');h.feeds[guidance.INTERFACE].guidingProvider('NONE');h.tick(1000);await flush();assert.strictEqual(own().length,0,'not asked for without guidance');
+  h.navigate('ACTIVE');h.feeds[guidance.INTERFACE].guidingProvider('NONE');h.tick(1050);await flush();h.tick(1100);await flush();assert.strictEqual(own().length,1);assert.strictEqual(h.laneReads.length,1);
+  h.laneReads[0].resolve(raw);await flush();h.tick(1150);assert.strictEqual(h.worker.controller.navigation.lanes,null,'no turn drawn here: the car keeps its own arrow');assert(!h.worker.controller.navigation.visible);
+  h.feeds[guidance.INTERFACE].conclusiveDart(turn);h.tick(1200);const n=h.worker.controller.navigation;assert(n.visible&&n.lanes&&n.lanes.lanes.length===2&&n.lanes.lanes[1].highlighted,JSON.stringify(n));
+  h.navigate('INACTIVE',1250);h.tick(1250);await flush();h.tick(1300);await flush();assert.strictEqual(h.worker.controller.navigation.lanes,null);assert.strictEqual(own().length,0,'closed with the guidance');
+ }finally{h.worker.stop();}
+}
+// (1.6.113) a petrol-set car recognised as an eDrive car: shown at rpm 0, the needle asked, the bar's power, back to the engine
+async function electricDriving(){
+ const E={known:false},O={electric:E,rpm:0},h=harness(O),rpm=(v)=>{O.rpm=v;},c=()=>h.worker.controller;
+ const needle=(d,r)=>h.feeds[EC.IFACE][EC.FIELD]({displayActualValuePowerRelativeHybrid:[{[EC.DRIVE]:d,[EC.RECUP]:r}]}),asked=()=>h.watches.some(w=>w.iface===EC.IFACE&&!w.sub.shutdowns);
+ try{
+  await flush();h.navigate('INACTIVE');rpm(0);h.tick(1000);await flush();rpm(0);h.tick(1100);await flush();
+  assert(!asked(),'not known: not asked');assert.strictEqual(c().hud.ref,0);assert.deepStrictEqual([E.last.awake,E.last.probe],[true,true],'and the battery is asked for');
+  E.known=true;rpm(0);h.tick(1200);await flush();rpm(0);h.tick(1250);await flush();assert(asked());assert(c().hud.ref,'shown on electricity, the vehicle type still petrol');assert.strictEqual(c().ev,null,'no needle: nothing blue (a mild hybrid)');
+  needle(15,15);h.tick(1300);assert.strictEqual(c().ev,null,'15 is no value');
+  needle(5,0);rpm(0);h.tick(1350);h.tick(2350);assert(c().ev.f===0.5&&!c().ev.regen,JSON.stringify(c().ev));
+  needle(0,4);rpm(0);h.tick(2400);rpm(0);h.tick(3400);assert(c().ev.f===0.4&&c().ev.regen);
+  rpm(1400);h.tick(3450);assert.strictEqual(c().ev,null,'the engine runs: as ever');
+ }finally{h.worker.stop();await flush();}
+}
 async function hiddenComponentsStopTheirStreams(){
  const h=harness({withManeuvers:true,phoneStatus:true,routeEvents:true,lanes:true,aux:true});
  const activeField=(field)=>h.watches.some(w=>w.handlers[field]&&w.sub.shutdowns===0);
@@ -558,6 +590,6 @@ async function emptyTurnListGapHoldsArrow(){
 }
 (async () => {
     await slowAuxiliaryCadence();await notifierOnlyOutsideTemperature();await outsideTemperatureLikeEDrive();
-    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await nativeGuidanceRouteList();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
+    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await ownNavigationLanes();await electricDriving();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await nativeGuidanceRouteList();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
     console.log('PASS: actual worker native-guidance getter gating/instance, immediate HUD-only yield, fresh recovery, optional/stale/provider safety, bounded polling, event/read/provider-reconnect races and complete late-work shutdown');
 })().catch(error => { console.error(error); process.exitCode = 1; });

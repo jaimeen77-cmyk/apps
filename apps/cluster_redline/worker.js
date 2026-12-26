@@ -64,7 +64,7 @@ function start(ctx) {
         // the Outline look has only the outlines of the others; faint on the move, a warning must not be gone
         const k = pv && pv.mode === 'boxon' && !(v >= 5) ? 0 : D.FAINT; faintClients.forEach((f) => f.c.faint(part !== null && !sel.some((p) => f.own.test(p)), k)); };
     const gearbox = new gear.GearState(), navigation = new guidance.GuidanceState(), maneuvers = new NativeNavigation();
-    const auxSetup={},auxInfo=new AuxInfo(),auxSubs=[],batteryVoltage=new BatteryVoltage(signals,log,mono),gearboxTemp=new GearboxTemp(signals,log);
+    const auxSetup={},auxInfo=new AuxInfo(),auxSubs=[],batteryVoltage=new BatteryVoltage(signals,log,mono),gearboxTemp=new GearboxTemp(signals,log),hvBattery=new (require('./hv-battery').HvBattery)(signals,log,ctx.dataDir),electricPower=new (require('./electric-power').ElectricPower)();
     const projectionSubs={},projectionFields={},projectionPending={},projectionLastPoll={},projectionEpoch={},projectionEvents={};
     let navGuideLine = '';   // (1.6.39) the last 'nav guide' line noted
     const navigationFields = [], lastNavigationValues = {}, navigationEventRevisions = {}, navigationSeenAt = {}, navigationReadState = {};
@@ -89,8 +89,8 @@ function start(ctx) {
         const now=mono(),m=maneuvers.read(now,true);
         const key=m.active&&m.known?navigationRevision+':'+m.provider:null;
         const routeKey=collection.turns&&listProvider(m.provider)?key:null;
-        const laneKey=collection.lanes&&m.active&&m.known&&m.provider==='CAR_PLAY'?key:null;
-        lanes.context(laneKey);
+        const laneKey=collection.lanes&&m.active&&m.known&&m.provider==='CAR_PLAY'?key:null,ownLaneKey=collection.lanes&&m.active&&m.known&&m.provider==='NONE'?key:null;
+        lanes.context(laneKey);ownLanes.context(ownLaneKey);
         if((navigation.read(now,true).blocked||m.needsStock)&&!m.visible&&!routeEvents.read(now,routeKey)&&!hudGuidance.read(now,collection.turns?key:null)&&!lanes.read(now,laneKey))controller.hud.yieldGuidance();
     }
     function projectionSample(provider,field,value) {
@@ -120,7 +120,7 @@ function start(ctx) {
     const routeEvents=new RouteEvents(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout));
     // (1.5.22, the user) the received turns (nav-probe, 1.3.43) are no longer kept nor recorded; its old file goes
     if(ctx.dataDir)try{fs.unlink(path.join(ctx.dataDir,'nav-probe.log'),()=>{});}catch(e){}
-    const lanes=new LaneGuidance(mono);
+    const lanes=new LaneGuidance(mono),ownLanes=new LaneGuidance(mono);   // the phone's (CarPlay); (1.6.113) the car's own navigation's
     const traffic=new TrafficSigns(),trafficSubs=[];let carSpeed={v:null,at:null};   // (carSpeed: the Car layout's own copy of the speed)
     // My picture's GIFs go in <data>/my-pictures/ (made here, so tools/my-pictures.js finds it; my-picture.js loads with the layout)
     if(ctx.dataDir){try{fs.mkdirSync(path.join(ctx.dataDir,'my-pictures'));}catch(e){}}
@@ -238,7 +238,7 @@ function start(ctx) {
         // (1.6.93) the electric power a gauge for plug-in hybrids would show, read only while its check is on (data-demand.js)
         { let has = false; try { const c = signals.loadConfig(EC.IFACE); has = !!(c.fields && c.fields[EC.FIELD]); } catch (e) {}
           electricCheck.state = has ? 'subscribing' : 'not_installed';
-          if (has) signals.watch(EC.IFACE, '1', { [EC.FIELD]: (v) => { if (!stopped) electricCheck.sample(v); } }, log, {}).then((s) => { electricCheck.sub = s; keep(s); }).catch((e) => { electricCheck.state = 'error'; electricCheck.error = String(e && e.message || e).slice(0, 90); reportError('optional electric power', e); }); }
+          if (has) signals.watch(EC.IFACE, '1', { [EC.FIELD]: (v) => { if (!stopped) { electricCheck.sample(v); electricPower.sample(v); } } }, log, {}).then((s) => { electricCheck.sub = s; keep(s); }).catch((e) => { electricCheck.state = 'error'; electricCheck.error = String(e && e.message || e).slice(0, 90); reportError('optional electric power', e); }); }
         // (1.4.37) the car's gong player, for the sound test (gong.js): its sample sets listed, nothing played until asked
         gong.start().catch((e) => reportError('optional gong', e));
         // (1.4.29) the park distance (park-distance.js), read and shown only: what it sends is not known yet
@@ -353,9 +353,17 @@ function start(ctx) {
             signals.watch(LANE_INTERFACE,LANE_INSTANCE,handlers,log,{}).then(sub=>{keep(sub);lanes.attach(sub);}).catch(()=>{});
         }
     }catch(e){ /* No lane capability: existing arrows/RPM continue normally. */ }
+    // (1.6.113, a 530e driver of the cafe: no lanes with the car's own navigation) the same rows on the car's own guidance
+    // (added at install where the car has them, traffic-config.js), asked for only while it guides. A watch of its own, so
+    // that turning it on and off leaves the guidance above alone.
+    if(live)try{
+        const cfg=signals.loadConfig(guidance.INTERFACE);
+        if(cfg.fields&&cfg.fields[LANE_FIELD]&&cfg.fields[LANE_FIELD].getter)
+            signals.watch(guidance.INTERFACE,guidance.INSTANCE,{[LANE_FIELD]:value=>{if(!stopped)ownLanes.sample(value);}},log,{}).then(sub=>{keep(sub);ownLanes.attach(sub);}).catch(()=>{});
+    }catch(e){ /* not on this car: as before */ }
     function stop() {
         if (stopped) return;
-        stopped = true; if (turnEdgeTimer) clearTimeout(turnEdgeTimer); collectors.stop(); lanes.stop(); batteryVoltage.stop(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); arrangeBoxes.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); pdcOverlay.close(); weatherOverlay.close(); warmOverlay.close(); dangerOverlay.close(); musicOverlay.close(); msgOverlay.close(); gong.stop(); gridOverlay.close(); accOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); comfortPower.close(); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
+        stopped = true; if (turnEdgeTimer) clearTimeout(turnEdgeTimer); collectors.stop(); lanes.stop(); ownLanes.stop(); batteryVoltage.stop(); hvBattery.release(); clearTimeout(timer); hudGuidance.stop(); routeEvents.stop(); vehicleAlerts.stop(); alertOverlay.close(); arrangeBoxes.close(); greetingOverlay.close(); clusterGreeting.close(); if (lead) lead.sync(false); headwayOverlay.close(); launchOverlay.close(); lightOverlay.close(); pdcOverlay.close(); weatherOverlay.close(); warmOverlay.close(); dangerOverlay.close(); musicOverlay.close(); msgOverlay.close(); gong.stop(); gridOverlay.close(); accOverlay.close(); laneLines.sync(false); laneOverlay.close(); shareHelper.sync(false); comfortPower.close(); doorOverlay.close(); blindSpot.release(); blindSpotOverlay.close(); turnOverlay.close(); controller.close();
         process.removeListener('exit', stop);
         if (ctx.app && ctx.app.removeListener) ctx.app.removeListener('shutdown', stop);
         subs.forEach((s) => { try { s.shutdown(); } catch (e) {} });
@@ -429,8 +437,10 @@ function start(ctx) {
             // (1.6.29) Evening mode: the car's position when the helper already gives it (nothing asked for it), worked out once a minute
             { const hp = shareHelper.last && shareHelper.last.position, pm = hp && hp.map; if (pm && pm.valid !== false) EVENING.position(pm.lat, pm.lon); EVENING.update(Date.now(), config.appEnabled ? config.eveningMode : 'off'); }
             const before=collection,modeNow=controller.policy.mode;
-            if(!derived||derived.config!==config||derived.mode!==modeNow){const sc={cluster:screenSettings(config,'cluster',modeNow),hud:screenSettings(config,'hud',modeNow)},has=(faces,test)=>faces.filter(d=>[config,sc[d]].some(test(d)));
-                derived={config,mode:modeNow,sc,demand:demand(config,modeNow),
+            // (1.6.113) an eDrive car: recognised by its high-voltage battery (hv-battery.js), or the vehicle type set to eDrive
+            const eDrive=hvBattery.known||config.engineProfile==='hybrid';controller.policy.eDrive=eDrive;
+            if(!derived||derived.config!==config||derived.mode!==modeNow||derived.eDrive!==eDrive){const sc={cluster:screenSettings(config,'cluster',modeNow),hud:screenSettings(config,'hud',modeNow)},has=(faces,test)=>faces.filter(d=>[config,sc[d]].some(test(d)));
+                derived={config,mode:modeNow,eDrive,sc,demand:demand(config,modeNow,eDrive),
                     // (1.4.10) the displays with the Animation layout: on the common screen, or on the drive mode's own screen (a mode set
                     // to its own Animation screen over another common design had no car frames, so its picture never showed)
                     car:['cluster','hud'].filter(d=>carMeterFaces(config).includes(d)||carMeterFaces(sc[d]).includes(d)),
@@ -446,12 +456,14 @@ function start(ctx) {
             // frame) the copy made again only when the demand or what they add changed, else the same one (DemandSignals.reconcile
             // then skips matching the fields again)
             const laneContext=maneuvers.read(at,!!(guidanceSub&&guidanceSub.available&&!guidanceSub.error));
-            const addLane=!!(derived.demand.lanes&&laneContext.active&&laneContext.known&&laneContext.provider==='CAR_PLAY'),addEngine=!!driverGreeting.wantsEngine(),addBrief=!!(live&&config.appEnabled&&config.greetBrief!=='off'&&driverGreeting.wantsBrief&&driverGreeting.wantsBrief());
-            if(!collectionKey||collectionKey.demand!==derived.demand||collectionKey.lane!==addLane||collectionKey.engine!==addEngine||collectionKey.brief!==addBrief){collectionKey={demand:derived.demand,lane:addLane,engine:addEngine,brief:addBrief};
+            const addLane=!!(derived.demand.lanes&&laneContext.active&&laneContext.known&&laneContext.provider==='CAR_PLAY'),addOwn=!!(derived.demand.lanes&&laneContext.active&&laneContext.known&&laneContext.provider==='NONE'),addAsk=!!(live&&derived.demand.asks&&!derived.demand.rpm&&hvBattery.asking()),addEngine=!!driverGreeting.wantsEngine(),addBrief=!!(live&&config.appEnabled&&config.greetBrief!=='off'&&driverGreeting.wantsBrief&&driverGreeting.wantsBrief());
+            if(!collectionKey||collectionKey.demand!==derived.demand||collectionKey.lane!==addLane||collectionKey.own!==addOwn||collectionKey.ask!==addAsk||collectionKey.engine!==addEngine||collectionKey.brief!==addBrief){collectionKey={demand:derived.demand,lane:addLane,own:addOwn,ask:addAsk,engine:addEngine,brief:addBrief};
                 collection=Object.assign({},derived.demand,{fields:new Set(derived.demand.fields)});
                 // (1.6.43) the briefing's values, only from the hello waiting until the briefing is over
                 if(addBrief){collection.aux=new Set(collection.aux);['outside','tyres','batteryCharge'].forEach(k=>collection.aux.add(k));SOURCES.forEach(q=>{if(Object.keys(q.members).some(k=>collection.aux.has(auxOf(k))))collection.fields.add(q.iface+(q.field?'.'+q.field:''));});}
                 if(addLane)collection.fields.add(LANE_INTERFACE+'.'+LANE_FIELD);
+                if(addOwn)collection.fields.add(guidance.INTERFACE+'.'+LANE_FIELD);
+                if(addAsk)collection.fields.add(CDS+'.statusEngineSpeed2');
                 // the greeting at engine start needs the engine speed whatever the faces show
                 // and the gear (P: the engine switched off for the goodbye)
                 if(addEngine){collection.fields.add(CDS+'.statusEngineSpeed2');collection.fields.add(VEHICLE_INFO+'.statusGearboxDrive');collection.fields.add(VEHICLE_INFO+'.DataPowerTrain2');}}
@@ -485,7 +497,8 @@ function start(ctx) {
             const voltageWanted=live&&(neededAux.has('batteryVoltage')||collectionKey.brief);
             const engineOn=controller.policy.rpm>0&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,auxNow=auxInfo.read(at);
             // (1.6.92) driven: the engine runs, or an eDrive car drives on electricity (electric-drive.js): for what is about the drive, not the engine
-            const driveOn=electricDrive.tick(at,config.engineProfile==='hybrid',engineOn,controller.policy.rpm!==null&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500,carSpeed.at!==null&&at-carSpeed.at<=2000?carSpeed.v:null);
+            const rpmFresh=controller.policy.rpm!==null&&controller.policy.rpmAt!==null&&at-controller.policy.rpmAt<=2500;
+            const driveOn=electricDrive.tick(at,eDrive,engineOn,rpmFresh,carSpeed.at!==null&&at-carSpeed.at<=2000?carSpeed.v:null);
             // the steering wheel (degrees, + left; null not known): the app's own read, or the helper's root one (AR layout, lane picture's bend)
             const wheelNow=()=>{const ok=shareHelper.state==='connected',ha=ok&&shareHelper.last&&shareHelper.last.ar,hw=ok&&shareHelper.wheel||ha&&ha.wheel;return typeof auxNow.steer==='number'?auxNow.steer:hw&&typeof hw.hex==='string'&&typeof hw.at==='number'&&Date.now()-hw.at<=1000?AR.wheelOf(hw.hex):null;};
             // (1.6.24) Comfort moving a seat: no gateway reads of ours (its moves overshoot when the gateway is busy)
@@ -493,7 +506,12 @@ function start(ctx) {
             if(!seatsBusy)batteryVoltage.tick(at,voltageWanted,driveOn);
             // (1.3.106) the gearbox oil temperature: the gearbox unit (read only) while its readout shows and the engine runs, else the car's signal
             if(!seatsBusy)gearboxTemp.tick(at,live&&neededAux.has('gearbox')&&engineOn,auxNow.gearboxSignal);
-            controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),gearbox:gearboxTemp.read(at),night:EVENING.night(Date.now())},neededAux.has('clock')?{clock:clockText(config)}:{});
+            // (1.6.113) the high-voltage battery's charge; a car not known yet is asked a few times whether it has one
+            if(!seatsBusy)hvBattery.tick(at,live&&config.appEnabled&&rpmFresh,!!derived.demand.asks,neededAux.has('hvCharge'));
+            // the rpm bar on electricity: the vehicle type says eDrive, or the car recognised as one sends its power
+            if(!(electricCheck.sub&&electricCheck.sub.available&&!electricCheck.sub.error))electricPower.clear();
+            controller.ev=derived.demand.electric&&rpmFresh&&controller.policy.rpm<100&&(config.engineProfile==='hybrid'||electricPower.seen)?electricPower.read(at):null;
+            controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),hvCharge:hvBattery.read(at),gearbox:gearboxTemp.read(at),night:EVENING.night(Date.now())},neededAux.has('clock')?{clock:clockText(config)}:{});
             // The Car layout's picture (car-meter.js: the car's state, held against noise, and frame) or My picture's
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on
@@ -552,8 +570,8 @@ function start(ctx) {
             const navigationState=navigation.read(at,navigationAvailable);
             const commonManeuver=maneuvers.read(at,navigationAvailable);
             const hudKey=config.appEnabled&&(navAllowed(config,controller.policy.mode)||collection.guide)&&commonManeuver.active&&commonManeuver.known?navigationRevision+':'+commonManeuver.provider:null;
-            const laneKey=collection.lanes&&commonManeuver.provider==='CAR_PLAY'?hudKey:null;
-            lanes.tick(at,laneKey);
+            const laneKey=collection.lanes&&commonManeuver.provider==='CAR_PLAY'?hudKey:null,ownLaneKey=collection.lanes&&commonManeuver.provider==='NONE'?hudKey:null;
+            lanes.tick(at,laneKey);ownLanes.tick(at,ownLaneKey);
             const turnKey=collection.turns?hudKey:null,routeKey=listProvider(commonManeuver.provider)?turnKey:null;
             // the route's event list: the phone's turn (routeKey) (1.4.6: no longer read for the next turn under BMW's own guidance)
             // (1.6.39, probe-3: under the car's own navigation conclusiveDart held an empty pointOfInterest, not the left turn
@@ -571,7 +589,8 @@ function start(ctx) {
             if(maneuverState.visible){arrowHold={state:maneuverState,at,key:hudKey};}
             else if(arrowHold&&hudKey&&!arrowStalled&&arrowHold.key===hudKey&&commonManeuver.active&&at-arrowHold.at<=ARROW_HOLD_MS)maneuverState=Object.assign({},arrowHold.state,{held:true});
             else arrowHold=null;
-            const laneData=lanes.read(at,laneKey);
+            // (1.6.113) the car's own lanes only beside its turn drawn here: alone they would cover the arrow the car draws itself
+            const laneData=lanes.read(at,laneKey)||(maneuverState.visible?ownLanes.read(at,ownLaneKey):null);
             const visible=collection.parts.direction&&maneuverState.visible||collection.parts.text&&maneuverState.visible&&!!maneuverState.description||collection.parts.lanes&&!!laneData;
             // Phone guidance (Waze and other CarPlay / Android Auto apps): any of the projection manager's
             // guidance flags, or the guidance channel naming the phone as the guiding provider. Some apps set
@@ -943,14 +962,14 @@ function start(ctx) {
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';
             if (!comfortPower.seatsBusy()) blindSpot.tick(at, (blindOn || sidesOn) && driveOn);   // (1.6.24) not while Comfort moves a seat   // (1.4.46) also for the lane picture's side lanes
             blindSpotOverlay.tick(config, blindOn && !underPdc([D.blindRect(config, 'left'), D.blindRect(config, 'right')]) ? blindSpot.read(at) : null, controller.turn && controller.turn.indicator, D.previewShows(pv, config.hudTurnBlindSpot === 'on', (p) => /^Blind/.test(p) || blindOn && /^Turn/.test(p)));
-            electricCheck.set(config.appEnabled && config.electricCheck === 'on' && config.engineProfile === 'hybrid'); electricCheck.lamps(driveOn && !engineOn, blindSpot.reads, blindSpot.good);   // (1.6.93)
-            driverGreeting.setHybrid(config.engineProfile === 'hybrid');
+            electricCheck.set(config.appEnabled && config.electricCheck === 'on' && eDrive); electricCheck.lamps(driveOn && !engineOn, blindSpot.reads, blindSpot.good);   // (1.6.93)
+            driverGreeting.setHybrid(eDrive);
             driverGreeting.setOptions(config.greetHello !== 'off', config.greetBye !== 'off'); const planOn = config.greetPlan !== 'off' && config.hudMsg === 'on'; driverGreeting.setBrief(config.greetBrief !== 'off' || planOn);
             if (config.planClearAt !== planStamp) { if (planStamp !== null) phonePlan.clear(); planStamp = config.planClearAt; }   // switched off in the settings: the kept list goes
             const drivingOff = typeof speedKmh === 'number' && speedKmh >= 10; if (drivingOff) driverGreeting.moving();
             driverGreeting.engine(controller.policy.rpm, controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 2500, undefined, gearbox.gear);
             // (1.5.111, the user) the goodbye by Comfort's carOn when it is installed (comfort-power.js), else the engine's
-            comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || collectionKey.brief || neededAux.has('gearbox') || blindOn || sidesOn));
+            comfortPower.sync(config.appEnabled && (driverGreeting.wantsPower() || neededAux.has('batteryVoltage') || collectionKey.brief || neededAux.has('gearbox') || neededAux.has('hvCharge') || hvBattery.busy || blindOn || sidesOn));
             driverGreeting.power(comfortPower.known() ? comfortPower.carOn : null);
             // The driver greeting (settings per driver), once the renderer can take it: on the HUD and on the cluster.
             const targets = String(client.targets || ''), hudReady = targets.indexOf('hud:') >= 0, mapReady = targets.indexOf('map:') >= 0;
@@ -1012,7 +1031,7 @@ function start(ctx) {
                     targetName: state.targetName, targetState: state.targetState, targetHolder: state.targetHolder, targetReason: state.targetReason,
                     guidanceRequested: !!state.guidanceRequested, guidanceDisabled: !!state.guidanceDisabled,
                     outputs: state.outputs, acc: accLive, pdc: Object.assign({ on: config.hudPdc === 'on', shown: !!pdcView }, pdcRadar.status(at)), trafficLight: Object.assign({ on: config.hudTrafficLight !== 'off' }, trafficLight.status(at), { list: trafficLights.status() }), laneLines: Object.assign({ on: config.hudLaneLines === 'on', road: Object.assign({ on: config.hudRoadAlerts !== 'off' }, roadAlerts.status()) }, laneLines.status(at)), departure: Object.assign({ on: departureOn }, departure.status(at)), navShare: Object.assign({ on: config.navShare === 'on', roadLog: Object.assign({ on: config.roadLog === 'on' }, roadLog.status()) }, shareHelper.status(), (shareHelper.last && shareHelper.last.share) || {}), plan: phonePlan.status(Date.now()), phoneLink: phoneLink.status(Date.now()), phoneScreens: phoneScreens.status(), electricCheck: electricCheck.on ? Object.assign(electricCheck.status(), electricCheck.sub ? { state: electricCheck.sub.error ? 'error' : electricCheck.sub.available ? 'subscribed' : 'waiting', error: electricCheck.sub.error ? String(electricCheck.sub.error).slice(0, 90) : null } : {}, { blind: config.hudTurnBlindSpot === 'on' || config.hudLaneLines === 'on' && config.hudLaneSides === 'on', refused: blindSpot.refused }) : null, navCapture: config.phoneCapture === 'on' ? (shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.capture || null) : null, phoneCheck: config.phoneCheck === 'on' ? (shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.phoneCheck || null) : null, position: position ? position.status(at) : null, powerLog: config.powerCheck === 'on' ? (shareHelper.state !== 'connected' ? 'no_helper' : shareHelper.last && shareHelper.last.power || (shareHelper.last && shareHelper.last.v && String(shareHelper.last.v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0) < 14013 ? 'old_helper' : null)) : null, arTurn: Object.assign({ on: config.arTurnCheck === 'on', steer: (() => { const v = auxInfo.read(at).steer, w = controller.aux && controller.aux.wheel; return typeof v === 'number' ? Math.round(v) : typeof w === 'number' ? Math.round(w) : null; })(), log: shareHelper.state !== 'connected' ? 'no_helper' : shareHelper.last && shareHelper.last.ar ? shareHelper.last.ar : shareHelper.last && shareHelper.last.v && String(shareHelper.last.v).split('.').map(Number).reduce((a, x) => a * 1000 + (x || 0), 0) < 13024 ? 'old_helper' : null }, arTurn.status(at)), headway: lead ? Object.assign({ mode: config.hudHeadway, now: corrected(lead.read(at), config.hudHeadwayCorrection) }, lead.status(at)) : { mode: config.hudHeadway, state: 'not_started' }, blindSpot: Object.assign({ on: config.hudTurnBlindSpot === 'on' }, blindSpot.status(at), blindSpot.read(at)), doors: { state: doorSub ? (doorSub.error ? 'error' : 'subscribed') : doorState, received: doors.received, open: doors.open.slice(), lids: Object.assign({}, doors.lidNames), names: doors.names.slice(0, 24) }, vehicleAlerts: Object.assign({ mode: config.hudCarAlerts, cams: config.hudCarCams, list: Object.assign({ helper: shareHelper.state === 'connected' }, speedCams.status()), overlay: alertOverlay.status(), signs: trafficSubs.map((e) => ({ field: e.field, configured: e.configured, received: e.received, live: trafficLive(e, at) })), diagnostics: traffic.diagnostics(at) }, vehicleAlerts.status(at)), gong: Object.assign(gong.status(), soundAlerts.status()), parkDistance: parkDistance.status(probeLive), music: musicNow ? { title: musicNow.title, artist: musicNow.artist, source: musicNow.source, playing: musicNow.playing } : null, lyrics: lyrics && musicOn && config.lyrics === 'on' ? lyrics.status() : null, weatherHud: Object.assign({ mode: config.hudWeather }, weatherHud.status(at)), weather: Object.assign({ state: weatherSub ? (weatherSub.error ? 'error' : weatherSub.proxy ? 'subscribed' : 'waiting') : weatherState, available: weatherSub ? weatherSub.available : null, error: weatherSub && weatherSub.error ? String(weatherSub.error.message || weatherSub.error).slice(0, 90) : weatherError }, weather.status()), turnSignal: Object.assign({ state: lightSub ? (lightSub.error ? 'error' : lightSub.proxy ? 'subscribed' : 'waiting') : lightState, available: lightSub ? lightSub.available : null, received: turnSignal.received, raw: turnSignal.raw, stalk: { n: turnSignal.stalk.n, raw: turnSignal.stalk.raw, used: !!turnSignal.stalkNow(mono()) || (turnSignal.received === 0 && turnSignal.stalk.n > 0) }, helper: turnSignal.helper ? { n: turnSignal.helper.n, hex: turnSignal.helper.hex } : null, error: lightSub && lightSub.error ? String(lightSub.error.message || lightSub.error).slice(0, 90) : null, subscribed: !!lightSub && !lightSub.error, overlay: turnOverlay.status(), drawnIn: controller.turnPainted && controller.hudShown ? 'redline-hud' : 'overlay' }, controller.turn || {}), clusterYield: Object.assign({ setting: config.clusterYieldGuidance, active: !!controller.guidanceYield }, controller.guidanceYieldDetail || {}), navigation: navigationState, maneuver: maneuverState, commonManeuver: commonManeuver, hudGuidance: hudGuidance.status(at), routeEvents: routeEvents.status(at), projectedNavigation: maneuvers.projectedStatus(at),
-                    laneGuidance:lanes.status(at),warmUp:{oil:controller.aux?controller.aux.oil:null,warming:!!warmNow},tpms:{bar:controller.aux?controller.aux.tyrePressure:null,low:config.hudTpms==='on'?tpmsAlert.low.slice():[]},ice:{outside:controller.aux?controller.aux.outside:null,tyre:controller.aux?controller.aux.tyreTemp:null,showing:!!iceNow},rest:{driven:restAlert.driven(at),showing:!!restNow},battery:{charge:controller.aux&&typeof controller.aux.batteryCharge==='number'?controller.aux.batteryCharge:batteryAlert.value,checked:batteryAlert.pct},
+                    laneGuidance:lanes.status(at),ownLanes:ownLanes.status(at),hvBattery:hvBattery.status(),warmUp:{oil:controller.aux?controller.aux.oil:null,warming:!!warmNow},tpms:{bar:controller.aux?controller.aux.tyrePressure:null,low:config.hudTpms==='on'?tpmsAlert.low.slice():[]},ice:{outside:controller.aux?controller.aux.outside:null,tyre:controller.aux?controller.aux.tyreTemp:null,showing:!!iceNow},rest:{driven:restAlert.driven(at),showing:!!restNow},battery:{charge:controller.aux&&typeof controller.aux.batteryCharge==='number'?controller.aux.batteryCharge:batteryAlert.value,checked:batteryAlert.pct},
                     // (1.4.56) the vehicle speed for the settings screen's driving lock (km/h, and how old it is)
                     driving:{kmh:carSpeed.at!==null?carSpeed.v:null,age:carSpeed.at!==null?Math.round(at-carSpeed.at):null},
                     auxiliary:{values:controller.aux,diagnostics:auxInfo.diag,setup:auxSetup,gearbox:gearboxTemp.status(at),sources:auxSubs.map(e=>({field:e.source.field,available:!!(e.sub&&e.sub.available&&!e.sub.error),wanted:!!e.wanted,pending:!!e.pending,notifyOnly:!!e.notifyOnly,received:e.received||0,lastAgeMs:e.lastAt?Math.round(at-e.lastAt):null,error:e.sub&&e.sub.error?String(e.sub.error).slice(0,120):null})),missingOptional:Object.keys(SOURCES.reduce((o,s)=>{o[s.iface]=1;return o;},{})).filter(i=>!auxSubs.some(e=>e.source.iface===i))},

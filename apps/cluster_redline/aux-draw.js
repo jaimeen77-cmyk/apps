@@ -13,8 +13,8 @@ function metric(state,id){
  if(id==='tripTime'){const m=v.tripTime;return {id,label:tr(LABELS.tripTime),text:valid(m)?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'--:--',unit:'h',value:valid(m)?m:null,decimals:0,minimum:0,maximum:300};}
  if(id==='avgSpeed')return {id,label:tr(LABELS.avgSpeed),value:v.avgSpeed,unit:'km/h',decimals:0,minimum:0,maximum:200};
  if(id==='clock')return {id,label:tr(LABELS.clock),text:typeof v.clock==='string'&&/^\d\d:\d\d$/.test(v.clock)?v.clock:'--:--',unit:''};
- const spec={boost:[v.boost,'bar',2,0,2.5],gforce:[v.gforce,'g',2,0,2],outside:[v.outside,'°C',1,-40,60],oil:[v.oil,'°C',0,0,180],coolant:[v.coolant,'°C',0,0,140],gearbox:[v.gearbox,'°C',0,0,150],batteryCharge:[v.batteryCharge,'%',0,0,100],batteryVoltage:[v.batteryVoltage,'V',2,0,18],economy:[v.economy,'km/L',1,0,50]}[id];
- return {id,label:id==='outside'?'Outside temp':id==='oil'?'Oil temp':id==='coolant'?'Coolant temp':id==='gearbox'?'Gearbox temp':LABELS[id],value:spec&&spec[0],unit:spec&&spec[1],decimals:spec&&spec[2],minimum:spec&&spec[3],maximum:spec&&spec[4]};
+ const spec={boost:[v.boost,'bar',2,0,2.5],gforce:[v.gforce,'g',2,0,2],outside:[v.outside,'°C',1,-40,60],oil:[v.oil,'°C',0,0,180],coolant:[v.coolant,'°C',0,0,140],gearbox:[v.gearbox,'°C',0,0,150],batteryCharge:[v.batteryCharge,'%',0,0,100],hvCharge:[v.hvCharge,'%',0,0,100],batteryVoltage:[v.batteryVoltage,'V',2,0,18],economy:[v.economy,'km/L',1,0,50]}[id];
+ return {id,label:id==='outside'?'Outside temp':id==='oil'?'Oil temp':id==='coolant'?'Coolant temp':id==='gearbox'?'Gearbox temp':id==='hvCharge'?tr('High-voltage battery'):LABELS[id],value:spec&&spec[0],unit:spec&&spec[1],decimals:spec&&spec[2],minimum:spec&&spec[3],maximum:spec&&spec[4]};
 }
 function valid(v){return typeof v==='number'&&isFinite(v);}
 // (1.5.107, the user: probe-4, the HUD's auxiliary values repainted up to 12 times a second for 21 % of a core while the
@@ -25,12 +25,14 @@ function textOf(item){return item.text||(valid(item.value)?item.value.toFixed(it
 function fractionOf(item){return valid(item.value)?step(clamp01((item.value-item.minimum)/(item.maximum-item.minimum))):0;}
 function peakOf(item){return step(clamp01(item.peak/item.maximum));}
 function latOf(state){const v=state.aux&&state.aux.gLat;return valid(v)?Math.round(v*100)/100:null;}
+// the battery's colour: red, yellow, green. The high-voltage one is driven down to about 10 % every day (1.6.113)
+const levelOf=item=>{const [low,mid]=item.id==='hvCharge'?[10,25]:[40,65];return item.value<low?0:item.value<mid?1:2;};
 const TEXT_ONLY=['batteryVoltage','economy','clock'];
 // what the item shows: its text, and in gauge mode its bar, peak, G dot and battery colour
 function look(state,id,gauge){
  const item=metric(state,id),text=textOf(item);if(!gauge||TEXT_ONLY.indexOf(id)>=0)return text;
  const on=valid(item.value);
- return [text,fractionOf(item),valid(item.peak)?peakOf(item):null,id==='gforce'&&on?latOf(state):null,id==='batteryCharge'&&on?(item.value<40?0:item.value<65?1:2):null];
+ return [text,fractionOf(item),valid(item.peak)?peakOf(item):null,id==='gforce'&&on?latOf(state):null,(id==='batteryCharge'||id==='hvCharge')&&on?levelOf(item):null];
 }
 function valueY(h,cfg,s,shift){return (s.rows===2?(h?(cfg.hudAlertStyle==='circle'?(s.row?184:126):(s.row?204:159)):(s.row?385:315)):h?(cfg.hudAlertStyle==='circle'?146:180):370)+shift;}
 // Largest size up to `size` (not below `min`) whose text fits `width`.
@@ -73,7 +75,7 @@ function thermometer(c,item,gx,y,gw,bh,fraction){
  return {from:tx,span:tw};
 }
 function batteryGauge(c,item,gx,y,gw,bh,fraction){
- const terminal=bh*0.16,body=gw-terminal-2,pad=bh*0.13,iw=body-pad*2,seg=iw/10,gap=Math.max(1,seg*0.2),color=!valid(item.value)?DIM:item.value<40?'#ff2a2a':item.value<65?'#ffd522':'#19ee67';
+ const terminal=bh*0.16,body=gw-terminal-2,pad=bh*0.13,iw=body-pad*2,seg=iw/10,gap=Math.max(1,seg*0.2),color=!valid(item.value)?DIM:['#ff2a2a','#ffd522','#19ee67'][levelOf(item)];
  c.roundRect(gx+2,y+2,body,bh,bh*0.12,'#00000088');
  c.roundRect(gx,y,body,bh,bh*0.12,DIM);c.roundRect(gx+1.5,y+1.5,body-3,bh-3,bh*0.08,'#151a22');c.roundRect(gx+body+1,y+bh*0.3,terminal,bh*0.4,1,DIM);
  c.line(gx+bh*0.12,y+0.8,gx+body-bh*0.12,y+0.8,1,'#ffffff66');
@@ -126,7 +128,7 @@ function drawAux(cv,state,display,geometry){
     c.text(item.label,x,labelY,fit(c,item.label,labelSize,11,w-vw-uw-14,bold),DIM,bold);
     c.text(text,x+w-uw-5,labelY,numberSize,WHITE,{font:'num',literal:true,align:'right'});c.text(item.unit,x+w,labelY,unitSize,DIM,{align:'right',literal:true});
     const fraction=fractionOf(item);
-    const scale=s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):barGauge(c,item,gx,y,gw,bh,fraction);
+    const scale=s.id==='outside'||s.id==='oil'||s.id==='coolant'||s.id==='gearbox'?thermometer(c,item,gx,y,gw,bh,fraction):s.id==='gforce'?gforceGauge(c,item,gx,y,gw,bh,state):s.id==='batteryCharge'||s.id==='hvCharge'?batteryGauge(c,item,gx,y,gw,bh,fraction):barGauge(c,item,gx,y,gw,bh,fraction);
     [0,0.5,1].forEach(f=>{const px=scale.from+scale.span*f;c.line(px,y+bh+3,px,y+bh+6,1,DIM);c.text((s.id==='gforce'?(f-0.5)*4:item.minimum+(item.maximum-item.minimum)*f).toFixed(s.id==='gforce'?1:item.decimals),px,columns.bottom,scaleSize,DIM,{align:'center',font:'num',literal:true});});
    });
   }));

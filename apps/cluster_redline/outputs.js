@@ -125,7 +125,7 @@ class Outputs {
             const navigation=pv&&(pv.tab==='nav'||name==='hud'&&(pv.mode==='all'||(pv.mode==='on'||pv.mode==='dimon')&&D.navAllowed(local,this.policy.mode)))?sampleNavigation():this.navigation;
             const nav=name==='hud'&&(pv&&pv.tab==='nav'||navAllowed(local,this.policy.mode)&&navigation&&navigation.visible);
             const selected=rpm||nav?'redline':'stock';
-            out.renderRpm=rpm;out.aux=this.aux||{};out.turn=this.turn||null;
+            out.renderRpm=rpm;out.aux=this.aux||{};out.ev=pv?null:this.ev||null;out.turn=this.turn||null;
             out.requiresRpm=!pv&&rpm&&D.faceRpmNeeded(local,name);out.preview=pv;out.turnPreview=name==='hud'&&turnPreview;out.turnInLayer=name==='hud'&&turnInLayer;
             out.profile = cfg.engineProfile; out.gear = this.gear; out.gearMode = this.gearMode;
             // the HUD's guidance, and the cluster's with Navigation focus (1.3.72), in the drive modes navigation shows in
