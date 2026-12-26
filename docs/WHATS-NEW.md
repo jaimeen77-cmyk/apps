@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.15) on the phone. Update the lead-car helper to 0.15.18 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.16) on the phone. Update the lead-car helper to 0.15.19 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.6.107: easier choosing on the phone, the car's own speed in its real place
+
+On the phone app 1.16's **Decorate → arrangement**, a small feature inside a large box (AR navigation, the whole layout) is now dragged by itself. Where parts lie on each other, tap the same place once more for the next one. To move the large one whole, choose it in the list below the picture.
+
+The hatched places of the car's own speed, limit sign and cruise control (ACC) now follow a photo of the HUD grid: left of the middle. **Suggested arrangement** (car and phone) keeps off the car's own speed and limit sign as long as there is room. The stock ACC area's first place moved there too; one you set yourself stays.
 
 ## 1.6.106: a log of the car's own navigation
 

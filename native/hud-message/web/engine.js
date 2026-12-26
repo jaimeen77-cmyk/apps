@@ -39,8 +39,6 @@ const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
 const FEATURES = [['Headway'], ['Light'], ['Weather'], ['LaneLines'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Nav'], ['Text'], ['Lanes'], ['Dest'], ['CarAlert'], ['Danger'], ['Door'], ['Music'], ['Msg'], ['Warm'], ['Pdc'], ['Launch'], ['Acc']];
-// moved whole when chosen: the layout, all its readouts, both sides
-const WHOLE = ['RpmGauge', 'RlRead', 'Turn', 'Blind'];
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
 const BIG = ['Pdc', 'Msg', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
@@ -92,7 +90,8 @@ class Engine {
     /** The M mark switched on is chosen, ready to be moved. */
     setExtra(id, on) { const x = this.extras().find((e) => e.id === id); if (!x || x.on === on) return; this.mark(); this.v[id === 'mark' ? 'hudRlMarkHidden' : 'hudRlNixieHidden'] = !on; if (id === 'mark') { const m = this.markPart(); this.select(m && m.on ? m.id : null); } this.settle(); }
     markPart() { return this.layoutParts().find((c) => c.key === 'RlMark' || c.key === 'Mark') || null; }
-    select(id) { const c = this.part(id); this.sel = c ? c.id : null; if (c) { this.page.layoutKind = c.chip.kind; this.page.layoutSelected = new Set([c.key]); this.page.layoutPart = c.chip.i; this.page.sizeAxis = 'both'; this.page.arrangeReset = null; this.page.layoutNote = null; } return c; }
+    /** held: chosen on purpose (in the list, or by a second tap), so what lies on it does not take the finger from it (grab). */
+    select(id, held) { const c = this.part(id); this.sel = c ? c.id : null; this.held = held !== false; if (c) { this.page.layoutKind = c.chip.kind; this.page.layoutSelected = new Set([c.key]); this.page.layoutPart = c.chip.i; this.page.sizeAxis = 'both'; this.page.arrangeReset = null; this.page.layoutNote = null; } return c; }
     /** Where a part is on the HUD picture: rectangles. */
     rects(c, cfg) {
         cfg = cfg || this.config(); if (!c) return []; const p = c.chip.p;
@@ -102,29 +101,36 @@ class Engine {
         if (cfg.hudDesign === 'rl-arnav' && p.key === 'RpmGauge') return [].concat(AB.rectOf(cfg, 'arnav', 'ArNav') || []);
         return [this.page.rlRect(cfg, p)];
     }
-    /** About where the car shows its own things, never drawn over by choice: from photos (small-hud.js), another car can differ a little. */
+    /** About where the car shows its own things, never drawn over by choice: from photos (spread.js), another car can differ a little.
+     *  Its cruise control: the area where it was seen (the ACC area reaches higher, for the car ahead); measured on the usual HUD only. */
     stock() {
-        const speed = Object.assign({ name: '순정 속도' }, SP.stockSpeed()); return this.small ? [Object.assign({ name: '순정 표지' }, small.back({ x: 37, y: 82, w: 46, h: 49 })), speed] : [speed];
+        return [Object.assign({ name: '표지' }, SP.stockSign()), Object.assign({ name: '순정 속도' }, SP.stockSpeed())].concat(this.small ? [] : [{ name: '순정 ACC', x: 225, y: 228, w: 118, h: 98 }]);
     }
     /** Why the last size did not go further, in the car's words. */
     why() { const n = this.page.layoutNote; return n ? tr(n.text) : ''; }
-    /** What lies at a point of the HUD: one the point is in before one only near it, the smaller one; of two about as large
+    /** All that lies at a point of the HUD: { c, a: its area, out: only near it, d: from its middle }. Both sides of a feature
+     *  are for the list only; so is AR navigation's whole layout, the very box of its road. */
+    under(x, y) {
+        const cfg = this.config(), pad = 8, shown = this.shown(cfg), l = this.chips(), road = l.some((c) => c.key === 'ArNav' && c.on), out = [];
+        l.forEach((c) => { if (!c.on || c.feature && !shown(c.key) || c.key === 'Turn' || c.key === 'Blind' || c.key === 'RpmGauge' && road) return; this.rects(c, cfg).forEach((r) => { if (off(r, x, y) <= pad) out.push({ c, a: r.w * r.h, out: off(r, x, y) > 0, d: Math.hypot((x - r.x - r.w / 2) / r.w, (y - r.y - r.h / 2) / r.h) }); }); });
+        return out;
+    }
+    /** The one a finger means: one the point is in before one only near it, the smaller one; of two about as large
      *  (readouts close together), the one whose middle is nearer. */
-    at(x, y) {
-        const cfg = this.config(), pad = 8, shown = this.shown(cfg); let best = null, b = null;
-        this.chips().forEach((c) => { if (!c.on || c.feature && !shown(c.key) || c.key === 'Turn' || c.key === 'Blind') return; this.rects(c, cfg).forEach((r) => { if (x < r.x - pad || y < r.y - pad || x > r.x + r.w + pad || y > r.y + r.h + pad) return; const n = { a: r.w * r.h, out: off(r, x, y) > 0, d: Math.hypot((x - r.x - r.w / 2) / r.w, (y - r.y - r.h / 2) / r.h) };
-            if (!b || (n.out !== b.out ? b.out : n.a * 1.5 < b.a || n.a < b.a * 1.5 && n.d < b.d)) { b = n; best = c; } }); }); return best;
-    }
-    /** What a finger coming down takes: the chosen part (a little beside it too, it may be small), but not in place of another one of
-     *  its size that is really touched. A whole (both sides, all readouts, the layout) is moved whole; a tap on it then chooses
-     *  the part under the finger (tapped). */
+    at(x, y) { let b = null; this.under(x, y).forEach((n) => { if (!b || (n.out !== b.out ? b.out : n.a * 1.5 < b.a || n.a < b.a * 1.5 && n.d < b.d)) b = n; }); return b && b.c; }
+    /** What a finger coming down takes: what lies there, also on a larger one that is chosen (1.16, the user: "what lies in the
+     *  large AR box always gets the whole chosen"). The chosen one keeps it a little beside it too, it may be small, and
+     *  anywhere in it when it is held. */
     grab(x, y) {
-        const c = this.part(this.sel), hit = this.at(x, y); if (!c || !c.on) return hit; const rs = this.rects(c), near = Math.min(...rs.map((r) => off(r, x, y)));
-        if (near > 14) return hit; if (!hit || hit.id === c.id || WHOLE.includes(c.key) && !near) return c;
-        const h = this.rects(hit), area = (l) => Math.min(...l.map((r) => r.w * r.h)); if (Math.min(...h.map((r) => off(r, x, y)))) return c;
-        return near || area(rs) < area(h) * 1.5 ? hit : c;
+        const c = this.part(this.sel), hit = this.at(x, y); if (!c || !c.on || !hit || hit.id === c.id) { return hit || (c && c.on && this.near(c, x, y) <= 14 ? c : null); }
+        const near = this.near(c, x, y); return near > 14 || (near || !this.held) && !this.near(hit, x, y) ? hit : c;
     }
-    tapped(x, y) { const c = this.part(this.sel), hit = this.at(x, y); return hit && (!c || hit.id !== c.id) ? hit : null; }
+    near(c, x, y) { return Math.min(...this.rects(c).map((r) => off(r, x, y))); }
+    /** What a tap on the chosen part chooses: the next one lying there, from the one a finger means to the largest, and round again. */
+    tapped(x, y) {
+        const hit = this.at(x, y), l = this.under(x, y).filter((n) => !n.out && n.c !== hit).sort((a, b) => a.a - b.a).map((n) => n.c.id), ids = (hit ? [hit.id] : []).concat(l).filter((id, i, a) => a.indexOf(id) === i), next = ids[(ids.indexOf(this.sel) + 1) % ids.length];
+        return next && next !== this.sel ? this.part(next) : null;
+    }
     keysOf(c) { const pre = c.chip.kind || c.chip.p.kind === 'arnav' ? c.chip.p.prefix : 'hud' + c.key; return [pre + 'OffsetX', pre + 'OffsetY']; }
     /** Dragged: from (the places as the finger came down) moved by dx, dy on the HUD, held inside it. */
     dragStart() { const c = this.part(this.sel); if (!c || !c.on) return null; this.mark(); const k = this.keysOf(c), cfg = this.config(), at = this.rects(c, cfg)[0]; if (!at) { this.history.pop(); return null; }

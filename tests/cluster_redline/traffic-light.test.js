@@ -32,10 +32,10 @@ assert.strictEqual(colourOf({id:63,color:15}),null);assert.strictEqual(colourOf(
 {const c=settings({});const lr=D.lightRect(c),hw=D.headwayRect(c);assert.deepStrictEqual([lr.x,lr.w],[hw.x,hw.w],'as wide as the headway, under it');assert(lr.y>=hw.y+hw.h);
  const L1=D.turnRect(c,'left'),R1=D.turnRect(c,'right');assert.strictEqual(Math.round((L1.x+L1.w/2+R1.x+R1.w/2)/2),400,'centred');assert(L1.x+L1.w<=hw.x&&R1.x>=hw.x+hw.w,'beside the headway, not over it');
  ['left','right'].forEach(s=>{const b=D.blindRect(c,s);assert(b.x+b.w<=lr.x||b.x>=lr.x+lr.w,'the blind spot sign beside the light');});
- assert(D.overlaps(D.headwayRect(c),D.ACC_AREA)&&D.overlaps(D.laneRect(c),D.ACC_AREA),'the headway and the lane picture are where the stock ACC is');
+ assert(!D.overlaps(D.headwayRect(c),D.ACC_AREA),'1.6.107: the stock ACC is left of the headway');
  assert(!D.overlaps(lr,D.ACC_AREA),'the light is not');
- // (1.4.8) the area set by the user: 1.4.1's by default, moved with its Position / size
- assert.deepStrictEqual(D.accRect(c),D.ACC_AREA,'1.4.1\'s place by default');assert(D.overlaps(D.headwayRect(c),D.accRect(c)));
+ // (1.4.8) the area set by the user: the measured one by default (1.6.107), from the middle once set, moved with its Position / size
+ assert.deepStrictEqual(D.accRect(c),D.ACC_AREA,'the measured place by default');assert.deepStrictEqual(D.accRect(settings({hudAccOffsetX:0,hudAccOffsetY:0})),{x:344,y:145,w:112,h:155},'one set before stays');assert(D.overlaps(D.headwayRect(settings({hudHeadwayOffsetX:-100})),D.accRect(c)));
  {const m=settings({hudAccOffsetX:200});assert(!D.overlaps(D.headwayRect(m),D.accRect(m)),'moved off: the headway keeps showing');const big=settings({hudAccScale:150});assert(D.accRect(big).w===168);}
  // (1.4.8, the user's bug) the ACC no longer pauses HUD · hide Waze (with it on, the Waze hiding seemed not to work)
  assert(!/accHud/.test(require('fs').readFileSync(path.join(__dirname,'../../apps/cluster_redline/outputs.js'),'utf8')),'the Waze hiding as set, ACC or not');
@@ -60,7 +60,7 @@ if(process.argv[2]){
  p.open='light';const cv=new Canvas(1600,520);p.draw(cv,'',{});const tg=cv.targets.find(t=>t.id==='lightgo-off');(tg.run||tg.act)();assert.strictEqual(v.hudLightGo,'off');
  // (1.4.8) HUD display setting → HUD · give way to ACC, the last row
  p.open=null;p.selectTab(1);assert.strictEqual(p.keys()[p.keys().length-1],'hudYieldAcc','the last row');p.focus=p.keys().indexOf('hudYieldAcc');p.activate();assert.strictEqual(p.open,'accHud');{const cv2=new Canvas(1600,520);p.draw(cv2,'',{});const off=cv2.targets.find(t=>t.id==='accHud-off');(off.run||off.act)();assert.strictEqual(v.hudYieldAcc,'off');
-  const pl=cv2.targets.find(t=>t.id==='accHud-place');(pl.run||pl.act)();assert.strictEqual(p.open,'layout');assert(/^hud:Acc@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudAccOffsetY,10);p.back();assert.strictEqual(p.open,'accHud','back to its screen');p.back();}
+  const pl=cv2.targets.find(t=>t.id==='accHud-place');(pl.run||pl.act)();assert.strictEqual(p.open,'layout');assert(/^hud:Acc@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudAccOffsetY,D.defaults.hudAccOffsetY+10);p.back();assert.strictEqual(p.open,'accHud','back to its screen');p.back();}
  p.open=null;p.selectTab(0);
  p.open=null;p.openLayout('features','Light');assert(/^hud:Light@/.test(v.layoutPreview));p.adjust(1,1);assert.strictEqual(v.hudLightOffsetY,10);
 }

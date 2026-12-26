@@ -20,8 +20,10 @@ const isOn = (cfg, o) => AB.partOn(cfg, o.part) && !(o.pair && cfg[o.prefix + 'L
 function rects(cfg, o) { if (!o.pair) return list(AB.rectOf(cfg, o.kind, o.key)); return ['Left', 'Right'].filter((s) => !cfg[o.prefix + s + 'Hidden']).map((s) => list(AB.rectOf(cfg, o.kind, o.key + s))[0]); }
 /** Its settings for a size, at the first place. */
 function first(o, size) { const v = { [o.scale]: size }; ['ScaleX', 'ScaleY'].forEach((k) => { v[o.prefix + k] = 100; }); [''].concat(o.pair ? ['Left', 'Right'] : []).forEach((s) => { v[o.prefix + s + 'OffsetX'] = v[o.prefix + s + 'OffsetY'] = 0; }); return v; }
-/** About where the car shows its own speed (photos, small-hud.js). */
-const stockSpeed = () => (D.isSmallHud() ? S.back({ x: 148, y: 153, w: 60, h: 33 }) : { x: D.ACC_AREA.x, y: 310, w: D.ACC_AREA.w, h: 70 });
+/** About where the car shows its own speed (with room for three digits, its km/h and the line over it) and its limit sign: photos of
+ *  the HUD grid (small-hud.js; the usual HUD 2026-12-26, left of the middle, not under it as guessed before 1.6.107). */
+const stockSpeed = () => (D.isSmallHud() ? S.back({ x: 148, y: 153, w: 60, h: 33 }) : { x: 222, y: 328, w: 124, h: 52 });
+const stockSign = () => (D.isSmallHud() ? S.back({ x: 37, y: 82, w: 46, h: 49 }) : { x: 153, y: 325, w: 55, h: 55 });
 /** Whether a feature that stays on lies on it. */
 const onStock = (cfg) => PARTS.some((o) => isOn(cfg, o) && rects(cfg, o).some((r) => D.overlaps(r, stockSpeed())));
 /** The default design's part, from where it is drawn (on the phone too: native/hud-message/web/engine.js). */
@@ -42,7 +44,7 @@ function fixed(cfg, strict) {
     const out = [], rpm = S.rpmOnHud(cfg);
     if (rpm) { out.push(...faceRects(cfg)); if (cfg.hudDesign === 'rl-arnav' && !cfg.hudRpmGaugeHidden) { const P = D.arPlaceRect(cfg), A = D.arNavRect(cfg); if (!cfg.hudArPlaceHidden) out.push(P); if (strict && !cfg.hudArNavHidden) out.push(A); } }
     if (S.navOnHud(cfg)) [['Direction', 'hudNav'], ['Text', 'hudText'], ['Lanes', 'hudLanes']].forEach(([k, pre]) => { if (!cfg[pre + 'Hidden']) out.push(D.navRect(cfg, k)); });
-    if (strict && rpm) out.push(stockSpeed());
+    if (strict && rpm) out.push(stockSpeed(), stockSign());
     if (strict && !rpm) out.push(D.ACC_AREA, { x: D.HUD_VIEW.x, y: S.STOCK_Y, w: D.HUD_VIEW.w, h: 480 });
     return out;
 }
@@ -69,18 +71,21 @@ function overlapping(cfg, still) {
 }
 const middle = (rs) => ({ x: rs[0].x + rs[0].w / 2, y: rs[0].y + rs[0].h / 2 });
 function all(cfg) {
-    const base = S.arrange(cfg), c0 = Object.assign({}, cfg, base), loose = fixed(cfg, false), clear = fixed(cfg, true); if (!overlapping(c0, loose).length) return base;
+    const base = S.arrange(cfg), c0 = Object.assign({}, cfg, base), loose = fixed(cfg, false), clear = fixed(cfg, true), apart = !overlapping(c0, loose).length, acc = D.accRect(cfg), onAcc = PARTS.some((o) => isOn(cfg, o) && rects(c0, o).some((r) => D.overlaps(r, acc))); if (apart && !onStock(c0) && !onAcc) return base;
     const on = PARTS.filter((o) => isOn(cfg, o)), most = D.isSmallHud() ? S.MOST.small : S.MOST.usual, wants = new Map(on.map((o) => [o, middle(rects(o.name ? c0 : Object.assign({}, cfg, home(o)), o))]));
     const area = (o) => rects(Object.assign({}, cfg, first(o, 100)), o).reduce((n, r) => n + r.w * r.h, 0), sizeOf = (o, z) => Math.min(z, o.most || most), orders = [on, on.slice().sort((a, b) => area(b) - area(a)), on.filter((o) => o.pair).concat(on.filter((o) => !o.pair).sort((a, b) => area(b) - area(a)))];
-    // clear of what the car shows too: with the RPM screen, whose row under it may cover the car's own speed, only while not much smaller for it
+    // clear of what the car shows too: with the RPM screen, whose row under it may cover the car's own speed, only while not much smaller for it;
+    // of its cruise control as well (what lies there is hidden while that shows) only while as large as at first
     // (quick: a size at which they are larger together than all the free room is not tried)
-    const V = D.HUD_VIEW, L = D.isSmallHud() ? S.SMALL_LEFT : V.x, room = (still) => { let n = 0; for (let y = V.y + 4; y < V.y + V.h; y += 8) for (let x = L + 4; x < V.x + V.w; x += 8) if (!still.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)) n += 64; return n; }, rooms = [room(loose), room(clear)];
+    const V = D.HUD_VIEW, L = D.isSmallHud() ? S.SMALL_LEFT : V.x, room = (still) => { let n = 0; for (let y = V.y + 4; y < V.y + V.h; y += 8) for (let x = L + 4; x < V.x + V.w; x += 8) if (!still.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h)) n += 64; return n; }, free = clear.concat(acc);
     const need = (z) => on.reduce((n, o) => n + rects(Object.assign({}, cfg, first(o, sizeOf(o, z))), o).reduce((t, r) => t + (r.w + GAP) * (r.h + GAP), 0), 0);
-    for (const strict of [true, false]) for (let z = most; z >= (strict && S.rpmOnHud(cfg) ? 80 : LEAST); z -= 10) if (need(z) <= rooms[strict ? 1 : 0] * 1.08) for (const row of [0, 1, -1]) for (const order of orders) {   // near its first place, else close together from the bottom or the top
-        const taken = (strict ? clear : loose).slice(), out = Object.assign({}, base); let ok = true;
+    const tries = [[free, 100], [clear, S.rpmOnHud(cfg) ? 80 : LEAST]].concat(apart ? [] : [[loose, LEAST]]);
+    for (const [still, least] of tries) { const most2 = room(still) * 1.08; for (let z = most; z >= least; z -= 10) if (need(z) <= most2) for (const row of [0, 1, -1]) for (const order of orders) {   // near its first place, else close together from the bottom or the top
+        const taken = still.slice(), out = Object.assign({}, base); let ok = true;
         for (const o of order) { const p = place(cfg, o, sizeOf(o, z), taken, row ? { row } : wants.get(o)); if (!p) { ok = false; break; } Object.assign(out, p.v); taken.push(...p.rs); }
         if (ok) return out;
-    }
+    } }
+    if (apart) return base;   // the car's own speed covered, for want of room
     // no room for all of them: as many as go, the rest where they cover least
     const taken = loose.slice(), out = Object.assign({}, base), rest = [];
     on.forEach((o) => { const p = place(cfg, o, sizeOf(o, LEAST), taken, wants.get(o)); if (p) { Object.assign(out, p.v); taken.push(...p.rs); } else rest.push(o); });
@@ -94,4 +99,4 @@ function one(cfg, key) {
     const mine = rects(cfg, o), others = PARTS.filter((x) => x !== o && isOn(cfg, x)).reduce((l, x) => l.concat(rects(cfg, x)), []), taken = fixed(cfg, false).concat(others); if (!mine.some((r) => taken.some((q) => D.overlaps(r, q)))) return null;
     const now = cfg[o.scale] || 100; for (let z = now; z >= Math.min(now, LEAST); z -= 10) { const p = place(cfg, o, z, taken, middle(mine)); if (p) return p.v; } return null;
 }
-module.exports = { all, one, overlapping, onStock, stockSpeed, ownRects, PARTS };
+module.exports = { stockSign, all, one, overlapping, onStock, stockSpeed, ownRects, PARTS };

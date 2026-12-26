@@ -51,9 +51,9 @@ function fit(client) {
 // vehicle alerts larger and apart from each other, from the RPM screen and from the navigation, with one press. Changes only
 // these four's place and size; returns the settings to store. The largest size it gives: 200 % on the small HUD (drawn at
 // 0.475), 130 % on the usual one, where 100 % is already readable (MOST).
-//   no RPM screen: two columns, either side of the car's own cruise control (D.ACC_AREA) and above its speed and limit sign
-//     (from y 310, the Z4's photo; below the cruise control on an ID7 photo): headway over weather on the left, light on the
-//     right above the navigation; the alerts at the weather's place (hidden while one shows, "Alerts first")
+//   no RPM screen: round the car's own cruise control (D.ACC_AREA, left of the middle: 1.6.107) and above its speed and limit
+//     sign (from y 310, the Z4's photo; below the cruise control on an ID7 photo): headway and light beside each other right of
+//     it, above the navigation; weather over it, the alerts at the weather's place (hidden while one shows, "Alerts first")
 //   RPM screen (the usual HUD): a row below it, as large as fits (MOST at most) of those switched on; the alerts over that row
 // (1.6.82) the small HUD's left: its own limit sign and the line under it (x to 103, the Z4's second photo) kept free
 const SMALL_LEFT = 105, ROW_Y = 267, STOCK_Y = 305, GAP = 5, MOST = { small: 200, usual: 130 };
@@ -77,11 +77,10 @@ function arrange(cfg) {
     };
     const left = () => L, atRight = (r) => right - r.w, low = (r) => bottom - r.h;
     if (!rpmOnHud(cfg)) {
-        const A = D.ACC_AREA, lw = A.x - L - GAP, rw = right - A.x - A.w - GAP, navY = 225 - GAP;
+        const A = D.ACC_AREA, x0 = A.x + A.w + GAP, w = Math.floor((right - x0 - GAP) / 2), h = 225 - GAP - V.y, over = [A.y - GAP - V.y, x0 - 2 * GAP - L];
         const most2 = (name, h, w) => { let z = most; while (z > 100) { const r = sized(cfg, PARTS[name], z); if (r.w <= w && r.h <= h) break; z -= 5; } return z; };
-        const hz = most2('headway', navY - V.y, lw), y2 = V.y + sized(cfg, PARTS.headway, hz).h + 2 * GAP, low2 = STOCK_Y - y2;
-        put('headway', hz, left, () => V.y); put('light', most2('light', navY - V.y, rw), atRight, () => V.y);
-        put('weather', most2('weather', low2, lw), left, () => y2); put('alert', most2('alert', low2, lw), left, () => y2);
+        put('headway', most2('headway', h, w), () => x0, () => V.y); put('light', most2('light', h, w), atRight, () => V.y);
+        ['weather', 'alert'].forEach((n) => put(n, most2(n, over[0], over[1]), left, () => V.y));
         return out;
     }
     const names = ['headway', 'light', 'weather'], on = names.filter((n) => PARTS[n].on(cfg)), row = on.length ? on : names;

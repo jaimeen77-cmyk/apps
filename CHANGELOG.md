@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.107 (the car's own speed, limit sign and ACC in their real place; easier choosing on the phone), lead helper 0.15.19, phone app 1.16
+
+- The user: "the stock speed is not in the very middle, it is on the left", with a photo of the HUD grid. Measured on it (800 x 480 HUD): speed x 222-346, y 328-380 with room for three digits; limit sign x 153-208, y 325-380; the cruise control's lane, steering wheel and set speed x 225-342, y 228-325. Guessed before: speed x 344-456, ACC x 344-456, y 145-300.
+- **Suggested arrangement** (car and phone) uses them. With the RPM screen it left the features on the car's own speed; now it finds places off the speed, the limit sign and the cruise control first (100 % at least), then off the first two (80 %), and lies on them only for want of room. Without the RPM screen, headway and light go right of the cruise control, weather and vehicle alerts over it.
+- **Stock ACC area**: its first place is the measured one (228, 173). A place set before stays. With both at their first places the headway badge no longer gives way to the ACC, as the two are not on each other.
+- Phone app, Decorate: the hatched places are these, the ACC's too.
+- The user, on the phone app: "with AR navigation, the large box, what lies in it always gets the whole chosen". What a finger drags is now what lies under it, also in a larger part that is chosen. A second tap on the same place chooses the next part lying there, and round again. One chosen in the list or by such a tap is held: it is dragged from anywhere in it. AR navigation's box and its whole layout are the same box, so the picture has only the first; the list still has both.
+- The small HUD's speed and limit sign are as before (the Z4's photos); its ACC area is taken as left of the middle too, not measured.
+- Not tried in a car or on a phone yet. Tests: `phone-decorate`, `spread`, `small-hud-sizes`, `traffic-light`.
+
 ## HUD Redline 1.6.106 (the navigation log again: the turn after the next one, the car's own cameras)
 
 - The user: switch the log of the car's own navigation on again, for the turn after the next one and for its cameras' place, direction, limit and what they check; the turn after the next one is to go on the HUD with the car's own navigation. A value check first: nothing on the HUD changes.

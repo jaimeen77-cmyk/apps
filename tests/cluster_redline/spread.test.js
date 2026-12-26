@@ -20,8 +20,10 @@ let n = 0, was = 0;
     }));
 });
 assert(n > 400 && was > n * 0.8, n + ' ' + was);
-// few on: the arrangement as it was
-D.setSmallHud(false); { const c = settings(Object.assign({}, OFF, { hudDesign: 'rl-standard', hudHeadway: 'simple', hudWeather: 'always', hudModeSetup: mode('redline') })); assert.deepStrictEqual(SP.all(c), S.arrange(c)); }
+// few on: the arrangement as it was, moved off the car's own speed where it lay on it (1.6.107)
+D.setSmallHud(false); { const c = settings(Object.assign({}, OFF, { hudDesign: 'rl-standard', hudHeadway: 'simple', hudWeather: 'always', hudModeSetup: mode('redline') })), on = (v) => SP.onStock(settings(Object.assign({}, c, v))); assert(on(S.arrange(c))); const v = SP.all(c); assert(!on(v)); assert(!SP.PARTS.slice(0, 3).some((o) => [].concat(o.name === 'weather' ? D.weatherRect(settings(Object.assign({}, c, v))) : o.name === 'headway' ? D.headwayRect(settings(Object.assign({}, c, v))) : []).some((r) => D.overlaps(r, D.ACC_AREA))), 'nor on its cruise control'); assert(v.hudHeadwayScale >= 100 && v.hudWeatherScale >= 100, 'not smaller for it'); const w = settings(Object.assign({}, OFF, { hudWeather: 'always', hudModeSetup: mode('stock') })); assert.deepStrictEqual(SP.all(w), S.arrange(w)); }
+// the car's own speed and limit sign, measured on the user's photo of the grid: left of the middle, not on each other nor on its cruise control's lane
+{ const a = SP.stockSpeed(), b = SP.stockSign(); assert(a.x + a.w < 400 && b.x + b.w < a.x && a.y >= D.ACC_AREA.y + D.ACC_AREA.h && D.ACC_AREA.x + D.ACC_AREA.w < 400); }
 // both sides as far from the middle; one side switched off gives its room away and keeps its place with the other
 { const raw = Object.assign({}, OFF, { hudDesign: 'rl-standard', hudModeSetup: mode('redline') }); ON.forEach(([k, v]) => { raw[k] = v; }); const a = settings(Object.assign({}, raw, SP.all(settings(raw)))); [D.turnRect, D.blindRect].forEach((f) => { const l = f(a, 'left'), r = f(a, 'right'); assert.strictEqual(l.y, r.y); assert(Math.abs((400 - l.x - l.w) - (r.x - 400)) <= 2); }); }
 // the settings screen: a feature switched on for the first time, one moved before, one only switched off and on again; the arrangement and Undo
