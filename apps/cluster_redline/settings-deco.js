@@ -196,7 +196,7 @@ const M={
    else if(design!=='guide')P.push(['deco-aux',tr('Extra values')+': '+this.auxText(cv,own,d,room),()=>this.decoStep('aux'),false,dot&&dot.aux]);else P.push(null);
    P.push(['deco-place',tr(hud?'Features on / off · place · size':'Place · size'),()=>this.decoStep('place'),false,dot&&(dot.layout.length||dot.feats.length)]);
    if(t.kind==='common')P.push(['deco-arrange',tr(this.arrangeUndo?'Undo the arrangement':'Suggested arrangement'),()=>this.decoArrange(),!!this.arrangeUndo]);
-   else if(hud&&e)P.push(e.screen||e.over?['deco-follow',tr(this.armed('follow')?'Press again':'Follow the common screen'),()=>this.followCommon(),this.armed('follow')]:null);
+   else if(hud&&e)P.push(e.screen||e.over?['deco-follow',tr(this.armed('follow')?'Press again':'Follow the common screen'),()=>this.followCommon(),this.armed('follow')]:['deco-following',tr('Following the common screen'),()=>{},false,false,true]);   // (the user) dim, not gone
    else if(hud)P.push(['deco-feat',tr(this.armed('feat')?'Press again':'Take the common features'),()=>this.pageFeatures(),this.armed('feat')]);
    else if(e){P.push(['deco-copy',tr('The same in other modes'),()=>this.copyOpen()]);P.push(waze);}
   }else{
@@ -215,7 +215,7 @@ const M={
   if(hud){while(shows&&P.length<4)P.push(null);
    if(shows)P.push(['deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',take]);else btn('deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',84,372,492,56,take,false,24);
    const w=t.kind==='common'?this.screenWas():(e||page).was,arm=t.kind==='common'?!!this.screenArmed&&Date.now()-this.screenArmed<ARM_MS:this.armed('taken');if(w&&shows)P.push(['deco-before',tr(arm?'Press again':'Back to before'),()=>this.beforeTaken(),arm]);}
-  P.forEach((b,i)=>{if(!b)return;const x=544+(i%2)*500,y=218+(i>>1)*70;btn(b[0],b[1],x,y,492,62,b[2],!!b[3],25);if(b[4])cv.roundRect(x+477,y+1,14,14,7,AMBER);});
+  P.forEach((b,i)=>{if(!b)return;const x=544+(i%2)*500,y=218+(i>>1)*70;btn(b[0],b[1],x,y,492,62,b[2],!!b[3],25);if(b[4])cv.roundRect(x+477,y+1,14,14,7,AMBER);if(b[5])cv.roundRect(x,y,492,62,8,[0,0,0,140]);});
   // two lines at the bottom: what was just done, else how this screen is kept
   const said=this.modeNote&&Date.now()-this.modeNote.at<5000?this.modeNote:null;
   if(this.armed('back'))notes.push([tr('Press Back again to take the changes back. Done keeps them.'),AMBER]);

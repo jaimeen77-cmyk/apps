@@ -73,6 +73,9 @@ for(const [w,of] of [['mode-sport',c=>c.at('sport')],['page-trip',c=>c.p.decoCfg
 // 9. the suggested arrangement with every drive mode on the stock display: clear of the RPM all the same
 {const STOCK=JSON.stringify({sport:{out:'stock'},comfort:{out:'stock'},eco:{out:'stock'},other:{out:'stock'}}),c=car({hudDesign:'rl-standard',hudWeather:'always',hudHeadway:'detail',hudTrafficLight:'on',hudModeSetup:STOCK});M.open(c.p,'hud','mode-common');c.tap('deco-arrange');c.draw();
  eq(SP.overlapping(P.settings(Object.assign({},c.v,{hudModeSetup:JSON.stringify(RED)}))),[]);assert(c.v.hudWeatherOffsetX!==dof('hudWeatherOffsetX')||c.v.hudHeadwayOffsetX!==dof('hudHeadwayOffsetX'));const at=c.v.hudHeadwayOffsetX;c.tap('deco-arrange');assert(c.v.hudHeadwayOffsetX!==at||at===undefined,'and back');c.end();}
+// (the user) with nothing set apart the button stays, dim: a press changes nothing
+{const c=car({hudDesign:'rl-standard'});M.open(c.p,'hud','mode-sport');assert(/공통을 따르는 중/.test(c.said())&&!c.find('deco-follow'));const b=JSON.stringify(c.v);c.tap('deco-following');same(JSON.stringify(c.v),b);same(c.p.open,'deco');c.end();}
+
 // 10. giving way to Waze is chosen in a mode of BC pages or a favorite too; not where the stock display shows
 {const c=car({favorite1:JSON.stringify({version:1,savedAt:1,values:{clusterDesign:'rl-calm'}}),clusterModeSetup:JSON.stringify({sport:{out:'bc'},comfort:{out:'fav1'},eco:{out:'stock'},other:{out:'comfort'}})}),cfg=()=>P.settings(c.v);
  for(const [g,m] of [['sport','SPORT'],['comfort','COMFORT']]){M.open(c.p,'cluster','mode-'+g);same(D.wazeYield(cfg(),m),false);c.tap('deco-waze');same(D.wazeYield(cfg(),m),true);same(c.own(g,'cluster').out,g==='sport'?'bc':'fav1');c.tap('done');assert(/웨이즈 양보/.test(c.said()));}

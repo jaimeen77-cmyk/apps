@@ -862,7 +862,7 @@ From 1.7.9 you **choose the screen first**, then set its design, extra values, f
 | Features on / off · place · size | switches features such as headway, traffic light and weather, and moves and sizes every part, as in HUD arrangement |
 | From phone (phone app · QR) | puts in a screen made on the phone or shared with you. **Back to before** (pressed twice) shows afterwards |
 | Suggested arrangement (All modes common) | places the features in use apart from each other; pressed again, as before |
-| Follow the common screen (drive modes) | deletes what is set apart for this mode, which then follows the common screen again. Pressed twice |
+| Follow the common screen (drive modes) | deletes what is set apart for this mode, which then follows the common screen again. Pressed twice. With nothing set apart it is dim and reads **Following the common screen** |
 
 - **Only what you change is kept for that mode.** Switch the weather off in Sport and only the weather is Sport's own; its design and the other features go on following the common screen. What differs is named at the top, such as `Different: Weather`, with an orange dot on its button.
 - **Modes kept whole**: a screen made with **This mode only** in 1.7.4 to 1.7.8, or taken from the phone, is kept with all its features. The first screen says **Own screen** or **Received screen**, and it does not follow the common one; **Follow the common screen** changes that. A mode's screen made with 1.7.3 or before has its own design and places and follows the common features.

@@ -247,6 +247,7 @@ const KO={
  'Features on / off · place · size':'기능 켜기 · 위치 · 크기',
  'Place · size':'위치 · 크기',
  'Follow the common screen':'모든 모드 공통 따르기',
+ 'Following the common screen':'공통을 따르는 중',
  'The same in other modes':'다른 모드에도 똑같이',
  'Give way while Waze guides':'웨이즈 안내 시 양보',
  'Each press is the next favorite saved. Your settings stay as they are.':'누를 때마다 다음 즐겨찾기로 바뀝니다. 내 설정은 그대로입니다.',
