@@ -691,12 +691,13 @@ function start(ctx) {
             boostRpm = !!(state && state.outputs && ['cluster', 'hud'].some((n) => { const o = state.outputs[n]; return o && o.requested && !(n === 'hud' && ((sc) => ['rl-arnav', 'rl-eco', 'rl-fuel', 'rl-music', 'rl-tyres', 'rl-compass'].indexOf(sc.hudDesign) >= 0 || sc.hudDesign !== 'own' && sc.hudRpmGaugeHidden)(screenSettings(config, 'hud', controller.policy.mode))); }));
             // HUD turn signals: in the Redline HUD image while it is on screen, else on their own overlay layers
             // (turn-overlay.js) above the stock HUD. Only one of the two carries them at a time.
+            // ('BlindAlone', 1.6.111: the first setup helper shows the blind spot signs with the turn signals off, first-setup.js marker)
             // (1.3.109) also the Position / size menu's preview of every screen set (on) or every screen (all): D.previewShows
             const pv = previewPresence.fresh() ? D.layoutPreview(config) : null;
             faintTick(pv);
             const underPdc = (rs) => !!controller.pdcAvoid && rs.some((r) => r && D.overlaps(r, controller.pdcAvoid));
             if (controller.turnPainted && controller.hudShown || underPdc([D.turnRect(config, 'left'), D.turnRect(config, 'right')])) { turnOverlay.hide(); turnEdgeArgs = null; }
-            else { const tp = D.previewShows(pv, config.hudTurnSignals === 'on', (p) => /^(Turn|Blind)/.test(p)); turnOverlay.tick(at, config, controller.turn, tp); turnEdgeArgs = { config, preview: tp }; }
+            else { const tp = D.previewShows(pv, config.hudTurnSignals === 'on', (p) => /^(Turn|Blind(?!Alone))/.test(p)); turnOverlay.tick(at, config, controller.turn, tp); turnEdgeArgs = { config, preview: tp }; }
             // Vehicle alerts (vehicle-alerts.js): the car's speeding, school zone and speed camera events, on their
             // own HUD overlay; the Position / size preview shows every alert at once.
             // Speeding and children signs from the camera's sign recognition (traffic-signs.js, as the drive logs

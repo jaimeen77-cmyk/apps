@@ -86,6 +86,9 @@ async function checkSettingsEntry(file, id, version) {
         await start;
         assert(frames > 0, 'installed entry must show the new settings immediately');
         assert.strictEqual(spec.version, version);
+        // (1.6.111) a new install opens on the first setup helper, once; left by its tab, Basic's rows
+        assert(labels.includes(t('First setup helper'))||labels.includes('처음 설정 도우미'), 'a new install: the first setup helper');
+        { const was=frames;handlers.BTN_BASIC();for(const end=Date.now()+1000;frames===was&&Date.now()<end;)await new Promise(resolve=>setTimeout(resolve,5)); }
         for (const text of ['Basic settings', 'HUD display setting', 'NAV display setting', 'App operation', 'Vehicle preset']) assert(labels.some((label) => label.toLowerCase() === t(text).toLowerCase()), text);
         // (1.4.54) the cluster settings are a hidden menu in the Korean edition (three presses on HUD); the English one shows them
         assert.strictEqual(labels.some((label) => label.toLowerCase() === t('CLUSTER display setting').toLowerCase()), false, 'CLUSTER tab: hidden in both editions (1.5.59: English as Korean)');

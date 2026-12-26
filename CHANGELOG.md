@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.111 (first setup helper)
+
+- The user, after a mock-up: a helper for the first setup. A new install had the stock display in every drive mode, so the HUD showed nothing of the app until several screens were set.
+- Four questions (the engine; revs and gear / clock / stock display; all the time / only in Sport; how many alerts), a picture of the HUD they give, then **Use this** or **Cancel**. The places are the suggested arrangement. Nothing is written before Use this.
+- It opens by itself once on a new install, never for one in use; after that it is the last row of Basic settings.
+- The settings it changes are kept first and go back exactly, right away or later; what was changed otherwise since stays. BC pages' own screens are kept, a favorite, the cluster, sounds, drivers and Phone link are not touched.
+- Once applied, the HUD itself shows samples of what is on while that page is open.
+- The helper `redline-lead` (0.15.21) and the phone app (1.18) are unchanged. Not tried in a car yet. Test: `first-setup`.
+- 허드레드라인 1.6.111: 처음 설정 도우미. 새로 설치하면 한 번 뜨고, 질문 네 개로 HUD 화면과 알림을 맞춥니다. 적용 전에 그림으로 보여 주고, 바꾸기 전으로 되돌릴 수 있습니다. 이미 쓰던 차에서는 기본설정 맨 아래 줄에서 엽니다.
+
 ## Seats Easy Access 0.19.2 (value check: the ignition as the app sees it)
 
 - A driver's seat never moved; their screen showed everything set, and both "last" lines *idle*: the app had not seen the car go off since it started. The screen could not tell a car whose Comfort never reports it from an app just restarted.

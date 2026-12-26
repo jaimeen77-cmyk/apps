@@ -81,6 +81,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     const bcFollow = new (require('./bc-follow').BcFollow)({ settings: ctx.settings, signals: ctx.signals, log: ctx.log, changed: () => queue.request(),
         apply: (values, display) => { const d = display === 'hud' ? 'hud' : 'cluster', v = Object.assign({}, values); delete v[d + 'Design']; page.setValues(Object.assign(values[d + 'Design'] ? page.designSwitch(values[d + 'Design'], d) : {}, v)); } });
     page.bcFollow = bcFollow;
+    if (ctx.settings.get('_setupHelper') === 'new') page.openHelper(true);   // (1.6.111) a new install: the first setup helper, once
     // (1.4.12) leaving BC mode while a page (or a drive mode's own screen) is being set up for that display: finished and
     // saved first, so the common screen coming back does not take its changes
     bcFollow.beforeLeave = (d) => { const e = page.bcEdit; if (!e || (e.display === 'hud' ? 'hud' : 'cluster') !== d) return false; if (page.open === 'layout') { page.setPreview(false); page.placeDisplay = null; } page.bcSave(); return true; };

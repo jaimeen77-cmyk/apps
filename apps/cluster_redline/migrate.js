@@ -53,6 +53,7 @@ function migrate(store,old){
  // (1.5.112) AR navigation now shows text readouts: once, an AR HUD keeps showing none (a text choice left from another layout is not shown unasked)
  if(store.get('_arAuxV')!==1){if(!fresh&&store.get('hudDesign')==='rl-arnav'){let m=null;try{m=JSON.parse(store.get('hudAuxConfig')||'null');}catch(e){}if(m&&m.mode==='values')store.set('hudAuxConfig',JSON.stringify({mode:'off',items:[]}));}store.set('_arAuxV',1);}
  if(fresh){   // (1.5.59) both editions
-  store.set('sportClusterOutput','stock');store.set('allClusterOutput','stock');store.set('clusterModeSetup','');}
+  store.set('sportClusterOutput','stock');store.set('allClusterOutput','stock');store.set('clusterModeSetup','');
+  store.set('_setupHelper','new');}   // (1.6.111) the first setup helper opens by itself, once (main.js)
 }
 module.exports={migrate};
