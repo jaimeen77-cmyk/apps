@@ -173,7 +173,7 @@ const KO={
  'Side lanes: the opposite carriageway is not drawn once it is recognised (a yellow line or oncoming cars).':'옆 차선: 반대편 차로로 구분되면(노란 선, 마주 오는 차) 그쪽 차선은 그리지 않습니다.',
  'Drive modes: as chosen in Lane lines, More settings':'주행 모드는 차선 표시의 자세히 설정을 따름',
  // (1.6.98) the HUD screens kept on the phone
- 'From phone':'받아오기',
+ 'From phone':'앱에서 받기',
  'The phone is not connected now':'지금은 폰이 연결되어 있지 않습니다',
  'Taken over':'받아왔습니다',
  'made for the other HUD size: places and sizes left out':'다른 크기 HUD용이라 위치와 크기는 뺐습니다',

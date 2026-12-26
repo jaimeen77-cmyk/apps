@@ -8,6 +8,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - No server: the code is the screen, what differs from the defaults. Not in it: the screen's name, the calls / KakaoTalk / texts switches (they stay as set in the receiver's car), logs, places of other layouts, and nothing typed by the user.
 - Made on the other HUD size: the look and what is on are taken, the places set by the suggested arrangement. Settings this version does not know are left out and counted; a layout it does not have is refused with a word about updating.
 - The car: **Back to before** in HUD position / size, under From phone, pressed twice: the HUD's screen before one from the phone was taken over, also later and after a restart (Undo went when the screen was left). Kept per driver when Settings per driver is on.
+- The user: the car's 받아오기 button is now called **앱에서 받기** (Korean edition; From phone in English).
 - A setting's default is part of every code already posted: `tests/cluster_redline/fixtures/share-hr1-defaults.json` holds them.
 - The phone app reads the QR with jsQR 1.4.0 (Apache-2.0, its licence is in the app). Tried in a browser at a phone's size with pictures down to 480 pixels wide; not on a phone, not through the Naver cafe, not in a car. Tests: `phone-share`.
 

@@ -51,7 +51,7 @@ function showList() {
 }
 function showState() {
     const e = document.getElementById('state'); if (!e) return;
-    const t = { on: ['note', '저장한 화면은 차에서 "받아오기"를 누르면 HUD에 나옵니다. HUD 위치·크기, 즐겨찾기, BC 모드, 주행 모드별 표시에 버튼이 있습니다.'], wait: ['note', '차와 연결하는 중입니다.'], old: ['warn', '차의 HUD Redline을 1.6.98 이상으로 업데이트해야 받아오기를 쓸 수 있습니다.'], other: ['warn', '다른 폰이 차와 연결되어 있습니다. 그 폰의 연결이 끝나면 이어집니다.'], none: ['warn', '먼저 연결 탭에서 차와 연결하세요. 화면은 지금도 만들어 저장할 수 있습니다.'] }[link]
+    const t = { on: ['note', '저장한 화면은 차에서 "앱에서 받기"(1.6.111까지는 "받아오기")를 누르면 HUD에 나옵니다. HUD 위치·크기, 즐겨찾기, BC 모드, 주행 모드별 표시에 버튼이 있습니다.'], wait: ['note', '차와 연결하는 중입니다.'], old: ['warn', '차의 HUD Redline을 1.6.98 이상으로 업데이트해야 받아오기를 쓸 수 있습니다.'], other: ['warn', '다른 폰이 차와 연결되어 있습니다. 그 폰의 연결이 끝나면 이어집니다.'], none: ['warn', '먼저 연결 탭에서 차와 연결하세요. 화면은 지금도 만들어 저장할 수 있습니다.'] }[link]
         || ['note', '지금은 차와 연결되어 있지 않습니다. 화면은 만들어 저장할 수 있고, 차에서 받아오기는 연결된 동안에만 됩니다.'];
     e.className = t[0]; e.textContent = t[1];
 }
@@ -74,7 +74,7 @@ const dirty = () => edit && JSON.stringify([edit.name.trim(), edit.e.values()]) 
 function leave() { if (!edit) return; if (!dirty()) return showList(); ask('저장하지 않은 변경이 있습니다', '저장하고 나갈까요?', [['저장', save, 'go'], ['저장하지 않고 나가기', showList], ['계속 꾸미기', () => {}]]); }
 function save() {
     const s = { id: edit.s.id, name: (edit.name.trim() || '내 화면').slice(0, 24), small: edit.s.small, savedAt: Date.now(), values: edit.e.values() }, i = list.findIndex((x) => x.id === s.id);
-    if (i >= 0) list[i] = s; else if (list.length < MOST) list.push(s); const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다. 차에서 받아오기를 누르세요' : '저장했습니다');
+    if (i >= 0) list[i] = s; else if (list.length < MOST) list.push(s); const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다. 차에서 "앱에서 받기"를 누르세요' : '저장했습니다');
 }
 function showEdit() {
     sub = null;
@@ -172,7 +172,7 @@ function showGot(g, mine) {
     const line = (t, v) => (v ? el('div', { cls: 'fact' }, el('span', { text: t }), el('span', { text: v })) : null), name = el('input', { value: freeName('받은 화면'), maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' }), pv = el('div', { cls: 'pv', role: 'img', 'aria-label': '받을 화면 미리보기' }, src); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); }); src.style.cssText = 'position:static;display:block;width:100%';
     root.replaceChildren(...[beside('받기 전 미리 보기', showList), pv, r.same ? null : el('div', { cls: 'warn', text: `${sizeName(g.small)}에서 만든 화면입니다. 내 차는 ${sizeName(mine)}라서 모양과 켠 기능만 받고, 위치와 크기는 추천 배치로 맞췄습니다.` }), g.left ? el('div', { cls: 'warn', text: `다른 버전에서 만든 화면입니다. 이 앱이 모르는 것 ${g.left}개는 빼고 받습니다. 폰 앱을 업데이트한 뒤 받으면 그대로 나올 수 있습니다.` }) : null,
         line('모양', [Engine.nameOf(r.values)].concat(more).join(' · ')), line('부가정보', a.none || a.mode === 'off' ? '' : a.items.map((i) => (a.list.find((m) => m.id === i) || {}).name).filter(Boolean).join(', ')), line('켠 기능', on.join(', ') || '없음'), el('div', { cls: 'head', style: 'margin-top:14px' }, name),
-        btn('내 목록에 저장', () => { if (list.length >= MOST) return say('자리가 없습니다'); const s = { id: newId(), name: (name.value.trim() || '받은 화면').slice(0, 24), small: mine, savedAt: Date.now(), values: r.values }; list.push(s); if (!store()) { list.pop(); return say('저장하지 못했습니다. 폰의 저장 공간을 확인하세요'); } showList(); say(link === 'on' ? '저장했습니다. 차에서 받아오기를 누르세요' : '저장했습니다'); }, 'go'), el('div', { cls: 'note', text: '새 화면으로 따로 저장합니다. 내가 만든 화면과 지금 차 화면은 바뀌지 않습니다.' })].filter(Boolean)); window.scrollTo(0, 0);
+        btn('내 목록에 저장', () => { if (list.length >= MOST) return say('자리가 없습니다'); const s = { id: newId(), name: (name.value.trim() || '받은 화면').slice(0, 24), small: mine, savedAt: Date.now(), values: r.values }; list.push(s); if (!store()) { list.pop(); return say('저장하지 못했습니다. 폰의 저장 공간을 확인하세요'); } showList(); say(link === 'on' ? '저장했습니다. 차에서 "앱에서 받기"를 누르세요' : '저장했습니다'); }, 'go'), el('div', { cls: 'note', text: '새 화면으로 따로 저장합니다. 내가 만든 화면과 지금 차 화면은 바뀌지 않습니다.' })].filter(Boolean)); window.scrollTo(0, 0);
 }
 
 // ---- from the phone app
