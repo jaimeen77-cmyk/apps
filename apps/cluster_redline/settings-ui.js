@@ -748,8 +748,13 @@ class SettingsPage{
   const s=this.liveState,o=s&&s.outputs&&s.outputs.hud,h=tr('HUD now')+': '+favNow(s,'hud');if(!o)return h+tr('waiting for the background app');
   if(o.reason==='renderer_quarantined')return h+tr('Renderer quarantined this app until the next ignition')+(o.quarantine?' · '+tr('reason')+': '+o.quarantine:'');
   if(o.reason==='renderer_unavailable')return h+tr('Waiting for cluster renderer')+' (cluster-render)';
-  if(o.requested)return h+(o.targetState==='shown'?tr('Redline shown'):tr('Waiting for HUD area'));
-  return h+tr('not shown')+' ('+o.reason+')';
+  // (1.6.119, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
+  // guidance alone over the stock display told apart from the Redline screen: it goes by the Navigation display setting
+  const mode=o.mode?tr(o.mode==='ADAPTIVE'?'Adaptive':MODE_LABELS[D.groupOf(o.mode)])+' · ':'';
+  if(o.requested&&o.renderRpm===false)return h+mode+tr('stock display, only the guidance is Redline (Navigation display)');
+  if(o.requested)return h+mode+(o.targetState==='shown'?tr('Redline shown'):tr('Waiting for HUD area'));
+  if(o.reason==='stock')return h+mode+tr('stock display in this drive mode (setting)');
+  return h+mode+tr('not shown')+' ('+o.reason+')';
  }
  clusterStatus(){
   const s=this.liveState,o=s&&s.outputs&&s.outputs.cluster;if(!o)return tr('Cluster now')+': '+tr('waiting for the background app');
@@ -2010,12 +2015,14 @@ class SettingsPage{
   const all=BC.keptOf(this.settings);let moved=false;
   ['hud','cluster'].forEach(d=>{const v=all[d];if(!v||typeof v!=='object')return;Object.keys(v).forEach(k=>{if(target[k]!==undefined&&v[k]!==target[k]){v[k]=target[k];moved=true;}});});
   if(moved)changes.bcCommon=JSON.stringify(all);return changes;}
+ // (1.6.119) whether these settings change what the drive modes show (a favourite holds that too): said as it is loaded
+ modesChanged(changes){const cfg=this.config(),outs=c=>['hud','cluster'].map(d=>D.MODE_GROUPS.map(g=>D.modeSetup(c,d)[g].out).join()).join('|');return outs(cfg)!==outs(Object.assign({},cfg,changes));}
  tryFavorite(n){
   const fav=this.favorite(n);this.favArmed=null;if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}
-  const changes=this.favChanges(fav);
+  const changes=this.favChanges(fav),modes=this.modesChanged(changes);
   const now=Date.now();changes.layoutPreview='hud:Screen@'+now+'~on';this.setValues(changes);this.favTry={n,at:now};this.lastFavLoad=now;
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
-  this.favSay(n,tr(Object.keys(changes).length>1?'Loaded':'Already in use'));return true;
+  this.favSay(n,tr(modes?'Loaded, drive-mode display too':Object.keys(changes).length>1?'Loaded':'Already in use'));return true;
  }
  // the preview ends (the favourite stays loaded)
  endFavTry(){const t=this.favTry;if(!t)return;this.favTry=null;if(this.settings.get('layoutPreview'))this.setValues({layoutPreview:''});}
@@ -2044,11 +2051,11 @@ class SettingsPage{
   const changes=this.favChanges(fav);
   if(this.settings.get('layoutPreview'))changes.layoutPreview='';
   if(!Object.keys(changes).length){this.favSay(n,tr('Already in use'));return false;}
-  this.lastFavLoad=now;this.setValues(changes);
+  const modes=this.modesChanged(changes);this.lastFavLoad=now;this.setValues(changes);
   // BC mode (1.3.47): the page in step keeps its own cluster screen; the favourite's cluster design gives way to it
   // (the page count itself, bcIndex, is never in a favourite)
   if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
-  this.favSay(n,tr('Loaded'));return true;
+  this.favSay(n,tr(modes?'Loaded, drive-mode display too':'Loaded'));return true;
  }
  // (1.4.55, the user) All settings: default, below the favourites: the first press arms, the second within FAV_ARM sets
  // every key a favourite holds to its default (the favourites themselves, layout slots and 0-100 records are kept); the

@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.119 (the HUD status line says why)
+
+- A cafe user had Sport, Comfort and Eco set to the stock display and still read "HUD now: Redline shown". Reproduced in two cases, both as set: route guidance on (the **Navigation display** setting shows the Redline guidance over the stock HUD in every drive mode, by default), and a drive mode of **Other modes**, such as Adaptive, set to the Redline app. Which of the two it was is not known. The line said the same for both.
+- The line now names the drive mode the car is in, says when **only the guidance** is Redline, and says "stock display in this drive mode (setting)" where it said "not shown (stock)".
+- Loading a favorite also loads what each drive mode shows, so modes set to the stock display can turn to Redline. That is unchanged, but it now says so as it does it.
+- What the HUD shows is unchanged. Not tried in a car. Test: `hud-status`.
+
 ## HUD Redline 1.6.117 (the turn after the next one; value check: tunnels)
 
 - With the car's own navigation the HUD shows **the turn after the next one** when it follows within 250 m: a small arrow, "Then" and the distance between the two under the next turn's distance, or "Right after" within 30 m. The user chose it from two mock-ups. Removed in 1.4.6 because the phones never sent it with a distance; the user's nav-capture.log of 1.6.115 has the car's own navigation sending up to six turns, each with its distance to the destination. Phone guidance is as before.
