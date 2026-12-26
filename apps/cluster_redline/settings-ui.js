@@ -748,7 +748,7 @@ class SettingsPage{
   const s=this.liveState,o=s&&s.outputs&&s.outputs.hud,h=tr('HUD now')+': '+favNow(s,'hud');if(!o)return h+tr('waiting for the background app');
   if(o.reason==='renderer_quarantined')return h+tr('Renderer quarantined this app until the next ignition')+(o.quarantine?' · '+tr('reason')+': '+o.quarantine:'');
   if(o.reason==='renderer_unavailable')return h+tr('Waiting for cluster renderer')+' (cluster-render)';
-  // (1.6.119, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
+  // (1.6.120, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
   // guidance alone over the stock display told apart from the Redline screen: it goes by the Navigation display setting
   const mode=o.mode?tr(o.mode==='ADAPTIVE'?'Adaptive':MODE_LABELS[D.groupOf(o.mode)])+' · ':'';
   if(o.requested&&o.renderRpm===false)return h+mode+tr('stock display, only the guidance is Redline (Navigation display)');
@@ -2015,7 +2015,7 @@ class SettingsPage{
   const all=BC.keptOf(this.settings);let moved=false;
   ['hud','cluster'].forEach(d=>{const v=all[d];if(!v||typeof v!=='object')return;Object.keys(v).forEach(k=>{if(target[k]!==undefined&&v[k]!==target[k]){v[k]=target[k];moved=true;}});});
   if(moved)changes.bcCommon=JSON.stringify(all);return changes;}
- // (1.6.119) whether these settings change what the drive modes show (a favourite holds that too): said as it is loaded
+ // (1.6.120) whether these settings change what the drive modes show (a favourite holds that too): said as it is loaded
  modesChanged(changes){const cfg=this.config(),outs=c=>['hud','cluster'].map(d=>D.MODE_GROUPS.map(g=>D.modeSetup(c,d)[g].out).join()).join('|');return outs(cfg)!==outs(Object.assign({},cfg,changes));}
  tryFavorite(n){
   const fav=this.favorite(n);this.favArmed=null;if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}

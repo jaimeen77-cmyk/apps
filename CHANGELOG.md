@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.119 (the HUD status line says why)
+## HUD Redline 1.6.120 (the HUD status line says why)
 
 - A cafe user had Sport, Comfort and Eco set to the stock display and still read "HUD now: Redline shown". Reproduced in two cases, both as set: route guidance on (the **Navigation display** setting shows the Redline guidance over the stock HUD in every drive mode, by default), and a drive mode of **Other modes**, such as Adaptive, set to the Redline app. Which of the two it was is not known. The line said the same for both.
 - The line now names the drive mode the car is in, says when **only the guidance** is Redline, and says "stock display in this drive mode (setting)" where it said "not shown (stock)".

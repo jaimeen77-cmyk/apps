@@ -1,5 +1,5 @@
 'use strict';
-// 1.6.119 (a cafe user): every drive mode set to the stock display, yet the HUD tab said "Redline shown". The line names the
+// 1.6.120 (a cafe user): every drive mode set to the stock display, yet the HUD tab said "Redline shown". The line names the
 // drive mode, tells the guidance alone from the Redline screen, and loading a favourite says when it changes the drive modes.
 const assert=require('assert'),path=require('path'),{EventEmitter}=require('events'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
 const {Outputs}=require(root+'/outputs'),D=require(root+'/display-config'),{settings}=require(root+'/policy'),{tr}=require(root+'/strings');
