@@ -1,4 +1,4 @@
-# HUD Redline 1.6.117 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.119 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -40,7 +40,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | AR navigation | Arrowheads flowing towards the turn | [12](#hud-19) |
 | | Vehicle alerts | Speeding, school zones, speed cameras | [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
 | HUD lamps | Lane lines · side lanes | The lanes and cars the front camera sees, cars in the lanes beside | [Lane lines](#lane-lines) · [Side lanes](#side-lanes) |
-| | Cut-ins · pedestrians | Warnings for a car cutting in and pedestrians | [Lane lines](#lane-lines) |
+| | Cut-ins · pedestrians | Warnings for a car cutting in and pedestrians | [Danger alerts](#danger-alerts-taking-turns) |
 | | Headway · lead car leaving | Time and distance to the car ahead; the car ahead leaving while you stand | [Headway](#lead-car-headway) |
 | | Traffic light | Colour, left-turn arrow, a reminder when it turns green | [Traffic light](#traffic-light) |
 | | Weather | Weather and outside temperature; rain judged by the wipers | [Weather](#weather) |
@@ -122,7 +122,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.25**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.117** at the top right means it is done.
+4. Open the app: **v1.6.119** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -212,7 +212,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
 | HUD lamps | opens a screen | lane lines, lead-car headway, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
-| Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
+| Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
 | Evening mode | Off / B / RB / GB / Sunset to warm white | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours, or (1.6.31) orange at sunset and warm white at night. [4-7](#4-7-evening-mode) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -282,7 +282,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Row | Default | In a line |
 |---|---|---|
-| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective, in three looks: Basic, Basic+, 8-bit; [side lanes](#side-lanes) here too, the cut-in, pedestrian and lane line warnings in **More settings** |
+| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective, in three looks: Basic, Basic+, 8-bit; [side lanes](#side-lanes) here too, the lane line warning in **More settings** (cut-in and pedestrian warnings: **Danger alerts**, 1.6.119) |
 | [Lead-car headway](#lead-car-headway) | Off | a badge with the time gap, distance and closing speed to the car ahead, and the moving-off alert |
 | [Traffic light](#traffic-light) | On | the colour the front camera sees, the left-turn arrow, the green light alert, the public list |
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
@@ -312,7 +312,6 @@ Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-posi
 | Car colour | Grey / White | The cars in the picture. Not in 8-bit. |
 | Turn arrows (1.6.90) | On (default) / Off | The amber arrows beside our car in Basic+ and 8-bit. Off, only the arrows go; our car's rear lamp still flashes. Apart from the HUD turn signal. |
 | Closing speed (1.6.102) | On (default) / Off | The speed difference to the car ahead (`-12 km/h`) at the top of the picture, in every look. Off, the distance and the warning colours stay. The headway badge has its own (**Simple** shows none). |
-| Cut-in and pedestrian warnings | On (default) / Off | A car cutting in and a pedestrian or cyclist in our path drawn in the warning colour on the lane picture (lane lines on). |
 | Lane line warning | Off / 1 cm / 5 cm (default) / 10 cm | That close to a line, its half turns amber. Over the line it is red whatever this says. |
 
 **Basic+ and 8-bit** (1.6.63) add four things:
@@ -492,7 +491,7 @@ again only when a value changes, so they cost next to nothing.
 
 | Row | Default | In a line |
 |---|---|---|
-| [Danger alerts](#danger-alerts-taking-turns) | all off | tyre pressure, ice warning (cold tyres), rest alert, battery low; one place, taking turns |
+| [Danger alerts](#danger-alerts-taking-turns) | only cut-in and pedestrian / cyclist on | cut-in, pedestrian / cyclist, tyre pressure, ice warning (cold tyres), rest alert, battery low; one place |
 | [Engine warm-up](#engine-warm-up) | Off | a badge until the oil is warm, the red zone lower meanwhile |
 | [Door-open warning](#door-open-warning) | On | the car with what is open |
 | [Badge border and background](#badge-border-and-background) | Shown | whether the alert badges have their square border and background (1.6.11) |
@@ -508,11 +507,12 @@ Top row from the left: engine warm-up, tyre pressure low, ice warning, cold tyre
 
 ![Danger alerts](../screenshots/cluster_redline/manual/t0-danger-en.jpg)
 
-Basic → Alerts → **Danger alerts** has four. Tap a row to open its screen; the row's right side shows its setting now.
-**Danger alerts · Position / size** sets the place the four share (default: the HUD's lower middle, 270 × 96).
+Basic → Alerts → **Danger alerts** has six. Tap a row to open its screen; the row's right side shows its setting now.
+**Danger alerts · Position / size** sets the place they all share (default: the HUD's lower middle, 270 × 96).
 
 ![Danger alerts taking turns](../screenshots/cluster_redline/manual/hud-danger-turns-en.gif)
 
+- **Cut-in**, **Pedestrian / cyclist** (1.6.119, both on by default): with the lane lines off a badge here (the road user, how far, from which side); with them on, on the lane picture. While the lane picture does not show, as in a drive mode not chosen, the badge comes. Off: no badge, nothing on the lane picture and no sound. While one shows it comes alone, before the other danger alerts. The sound is off by default and set on the same screen. Needs the lead-car helper.
 - The four use **one place** on the HUD. More than one at once **take turns every 2 s**, dots in the badge's top right saying which
   (above: pressure low → ice warning → rest → battery).
 - With only one there are no dots.
@@ -534,7 +534,7 @@ Since 1.6.7. Turn it on in Basic → Alerts → Danger alerts → **Tyre pressur
 | Unit | **psi** (default) / bar / kPa | The limit's and the badge's unit. Changing it takes the nearest step in the new unit. |
 | Alert under | psi: 28 to 38 (default **34**) · bar: 1.9 to 2.6 · kPa: 190 to 260 | The alert shows **under** this. |
 | Show | **Always while low** (default) / 10 s at each start | |
-| Tyre pressure alert · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Tyre pressure alert · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - The pressures are the TPMS values the Tyres & trip layout uses. The car sends 0.1 bar steps (about 1.5 psi): with 34 psi the alert shows from 2.3 bar (33 psi).
 - A change must hold 5 s before the alert shows or goes (no flicker at the limit).
@@ -552,7 +552,7 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Ice warning*
 | Ice warning (outside) | Off (default) / 1 to 5 °C or under (3 °C when first on) | When the car's outside temperature is **at or under** this, a blue **Ice warning** badge (a snowflake, the outside temperature). It goes once 1 °C over. |
 | Cold tyres | Off (default) / under 10, 15, 20, 25 °C (15 °C when first on) | When the mean of the four tyre temperatures is **under** this, an amber **Cold tyres** badge. It goes once warm, and not again that drive. |
 | Show | **Always** (default) / 10 s at each start | |
-| Danger alerts · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Danger alerts · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - Both at once show in one badge of two lines.
 - The tyre temperature is the air in the tyres as the TPMS reads it, not the road's: the ice warning uses the outside temperature.
@@ -568,7 +568,7 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Rest alert**
 |---|---|---|
 | Rest alert | Off (default) / 1.5, 2, 3 h driving (2 h when first on) | After driving this long since the engine started, a teal **Take a break** badge (a cup, the time driven) for 10 s. |
 | Again | **Every 30 min** (default) / Only once | Driving on without a stop: again every 30 min. |
-| Rest alert · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Rest alert · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - With the engine off for **more than 15 min** it counts as a break and starts again from zero; an auto start-stop or a short stop carries on.
 - The screen's bottom shows the time driven now.
@@ -582,7 +582,7 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Battery low*
 | Item | Choices | What it does |
 |---|---|---|
 | Battery low | Off (default) / under 50, 60, 70, 80 % (60 % when first on) | The car's battery charge read once within 1 min of the engine starting; under the limit a red **Battery low** badge (the charge, the limit) for 10 s. |
-| Battery low · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Battery low · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - Checked once at the start (not again as it charges on the way). The engine off for more than a minute checks again at the next start.
 - The charge is the readouts' Battery charge; the screen's bottom shows it now.
@@ -1359,7 +1359,7 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Moving-off alert | Lead-car headway | quick | 3 s when the car ahead moves off |
 | Lane picture | HUD lamps → Lane lines | off | while lines are seen |
 | Side lanes | Lane lines → Side lanes | off | with the lane picture |
-| Cut-in / pedestrian | Lane lines → More settings | on | with a warning (on the lane picture) |
+| Cut-in, pedestrian / cyclist | Alerts → Danger alerts | on | with a warning (a badge with the lane lines off, else on the lane picture) |
 | Traffic light | HUD lamps → Traffic light | on | the camera sees a light, or a listed light within 300 m |
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
