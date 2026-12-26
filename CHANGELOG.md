@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.19.3 (value check: the car's own power state)
+
+- The same G30 530i (ID6.5) as in 0.19.2: *Ignition now* reads Off with the ignition on too, so Comfort's `carOn` never comes on there and no move can start.
+- New line on the right, **Car power value**: the head unit's `Lifecycle.powerStateDetailed` now and its last values (kept in `drivers.json`, `powers`); each change also goes to `seats.log` with Comfort's `carOn`. On the user's car it is 63 with the ignition on and 64 off. The app package was already allowed to read it.
+- How the seat moves is unchanged: nothing uses the value yet. Not tried in a car. Tests: `seats-app`.
+- 시트 0.19.3 (값 확인): 오른쪽에 '차 전원 값'을 넣었습니다. iDrive가 알려 주는 전원 상태와 그 전 값들이 나옵니다. 시동을 켜도 '지금 시동'이 꺼짐으로 나오는 차에서 이 값이 시동을 따라 바뀌는지 보려는 것입니다. 시트가 움직이는 방식은 그대로입니다.
+
 ## HUD Redline 1.6.112 (a HUD screen shared with other drivers), lead helper 0.15.22, phone app 1.19
 
 - The user, from a mock-up: "share my HUD screen by code or QR". The phone app's Decorate tab: **Share this screen** makes a picture of the HUD with a QR code (kept in the gallery and sent with any app, Android 10 and later) or copies the code alone. **Add a shared screen** reads the picture or the copied code, shows it first and saves it as a new one: no screen of one's own and nothing in the car changes.

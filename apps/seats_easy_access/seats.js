@@ -19,6 +19,8 @@
 // move). The Seats helper (Get logs, Occupancy check) is no longer used by the app.
 // 0.19.2 (value check; a driver whose seat never moved, both "last" lines "idle": the app never saw the car go off): the
 // screen shows Comfort's carOn as it is now and how long ago it last went from on to off, kept over a restart.
+// 0.19.3 (value check; there Comfort says off with the ignition on too): and the head unit's own power state (power.js)
+// with its last values, on the screen and in seats.log. No move depends on it yet.
 const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
@@ -26,6 +28,7 @@ const { Drivers } = require('./drivers');
 const { OffExit } = require('./offexit');
 const { SeatLog } = require('./seatlog');
 const { DoorLog } = require('./doorlog');
+const { Power } = require('./power');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -45,6 +48,12 @@ class Seats extends EventEmitter {
         this.comfort.on('state', (st) => this.log.state(st));
         this.move = new IgnitionMove(this.comfort, this.settings, this.drivers, { now: o.now });   // 0.17.0: no way back on a door opening
         this.offExit = new OffExit(this.comfort, this.drivers, { now: o.now, onLeft: (pos) => this.drivers.setLeftAt(pos) });
+        this.power = o.power || new Power(ctx && ctx.signals, { now: o.now, onValue: (v) => {
+            if (this.powerSeen === v) return;
+            this.powerSeen = v; this.drivers.addPower(v);
+            const st = this.comfort.state; this.log.write('power', { v, carOn: st ? st.carOn : null });
+            this.emit('change');
+        } });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
         // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll
         // 0.11.2: a power-on likewise: the driver read at once (force), so Comfort's own way back (it moves 2 s after
@@ -99,7 +108,7 @@ class Seats extends EventEmitter {
             .then(() => { this.doorOffSending = false; });
     }
     active() { return this.move.active() || this.offExit.active(); }
-    start() { this.poll(); return this; }
+    start() { this.power.start(); this.poll(); return this; }
     setShown(on) { this.shown = !!on; if (this.shown) this.drivers.refresh(true); }
     schedule() {
         if (this.closed) return;
@@ -115,6 +124,7 @@ class Seats extends EventEmitter {
     poll() {
         if (this.closed || this.polling) return;
         this.polling = true;
+        if (this.shown) this.power.refresh();
         const sig = () => [this.move.status, this.move.note, this.offExit.status, this.offExit.note].join('|'), before = sig();
         const who = this.shown || this.move.active() ? this.drivers.refresh() : Promise.resolve();
         Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.offExit.tick()).then(() => this.move.tick()).catch(() => {})
@@ -165,9 +175,10 @@ class Seats extends EventEmitter {
             move: this.move.status, moveNote: this.move.note, moveWho: this.move.who, moveSlot: this.move.slot,
             appOn: d.appOn(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
             offSeen: d.offSeenAt() ? Math.max(0, Math.floor((d.now() - d.offSeenAt()) / 60000)) : null,   // minutes
+            power: this.power.state(), powers: d.powers().slice(),
             message: this.message, saving: this.saving };
     }
-    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); }
+    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); this.power.close(); }
 }
 /** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
 function josa(word, withFinal, without) {

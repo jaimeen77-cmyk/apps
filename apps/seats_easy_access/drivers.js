@@ -16,10 +16,11 @@
 // 0.18.0: one switch for all, App on / off (appOn, on by default): the exit position, the door-shut and the ignition
 // moves. offExit and doorMove are no longer read.
 // 0.19.2: and when the car was last seen going from on to off (offSeenAt, ms; 0: never), for the screen's "Ignition now".
+// 0.19.3: and the last values of the head unit's power state (powers, newest first; power.js), for the screen.
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
-const READ_MS = 1500, STABLE_MS = 2500, FRESH_MS = 6000, TIMEOUT_MS = 2500, CHOICES = ['m1', 'm2', 'none'];
+const READ_MS = 1500, STABLE_MS = 2500, POWERS = 5, FRESH_MS = 6000, TIMEOUT_MS = 2500, CHOICES = ['m1', 'm2', 'none'];
 
 function timed(p, ms) { return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('timeout')), ms); Promise.resolve(p).then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); }); }); }
 function valueOf(v, keys) {
@@ -41,7 +42,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0, offSeenAt: 0 };
+        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0, offSeenAt: 0, powers: [] };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -53,6 +54,7 @@ class Drivers {
                 this.data.migrated = d.migrated === true;
                 this.data.appOn = d.appOn !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
                 this.data.offSeenAt = typeof d.offSeenAt === 'number' && d.offSeenAt > 0 ? d.offSeenAt : 0;
+                this.data.powers = (Array.isArray(d.powers) ? d.powers : []).filter((v) => typeof v === 'string' && v).slice(0, POWERS);
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -73,6 +75,12 @@ class Drivers {
     setLeftAt(pos) { this.data.leftAt = counts(pos); this.save(); }
     /** 0.19.2: the car seen going from on to off, last (ms, 0: never) */
     offSeenAt() { return this.data.offSeenAt; }
+    /** 0.19.3: the power state's last values, newest first; true when this one is a change */
+    powers() { return this.data.powers; }
+    addPower(text) {
+        if (this.data.powers[0] === text) return false;
+        this.data.powers = [text].concat(this.data.powers).slice(0, POWERS); this.save(); return true;
+    }
     setOffSeen() { this.data.offSeenAt = this.now(); this.save(); }
     /** 0.12.2: the driver seat's counters when the exit position was saved from this app (Comfort's status does not give them) */
     exitAt() { return this.data.exitAt; }

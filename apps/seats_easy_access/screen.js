@@ -25,7 +25,7 @@ const EN = {
     '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
     '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.': '2. Each driver picks: ignition on to M1 / to M2 / none. Drivers are told apart by BMW profile.',
     '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.': '3. Ignition off: the exit position; back in with the door shut, or ignition on: the chosen memory.',
-    '앱 작동': 'App', '지금 시동': 'Ignition now', '마지막 꺼짐': 'last off', '꺼지는 것을 본 적 없음': 'never seen going off', '방금': 'just now', '분 전': ' min ago', '시간 전': ' h ago', '일 전': ' days ago', '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
+    '앱 작동': 'App', '차 전원 값': 'Car power value', '이전': 'before', '읽는 중': 'reading', '이 차에서 안 옴': 'not given by this car', '읽지 못함': 'could not be read', '지금 시동': 'Ignition now', '마지막 꺼짐': 'last off', '꺼지는 것을 본 적 없음': 'never seen going off', '방금': 'just now', '분 전': ' min ago', '시간 전': ' h ago', '일 전': ' days ago', '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
     'M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.': 'M1 and M2 are kept by Comfort, not on the car\'s memory buttons. The seat is moved by Comfort, made by IterioDev.',
 };
 const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함', moved: '시트가 옮겨져 있어 그대로 둠', door: '문 닫힘 · 시동 전 이동', back: '하차 위치로 되돌림' };
@@ -84,12 +84,12 @@ function start(ctx, options) {
         // the right side: what Comfort reports, the drivers, the last ignition move (Get logs on: its QR code)
         cv.strokeRoundRect(970, 70, 590, 410, 14, 1, '#39434f');
         const good = '#5ee08f', warn = '#ffad45', dim = '#91a1b6';
-        if (s.comfort === 'connected') row(cv, 106, 'Comfort', tr('연결됨'), good);
-        else { cv.text('Comfort', 990, 106, 20, dim, { literal: true }); cv.text(s.comfort === 'missing' ? tr('설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요') : tr('연결 중'), 1540, 106, 17, warn, { align: 'right', literal: true }); }
+        if (s.comfort === 'connected') row(cv, 102, 'Comfort', tr('연결됨'), good);
+        else { cv.text('Comfort', 990, 102, 20, dim, { literal: true }); cv.text(s.comfort === 'missing' ? tr('설치 안 됨 · Store에서 Comfort(IterioDev)를 설치하세요') : tr('연결 중'), 1540, 102, 17, warn, { align: 'right', literal: true }); }
         const saved = (v) => (st ? tr(v ? '저장됨' : '없음') : '–');
         // 0.12.2: saved before this app kept its counters: "save again" (the exit move is not checked until then)
         const exitText = st && st.exitSaved && !s.exitKnown ? tr('저장됨(다시 저장)') : saved(st && st.exitSaved);
-        row(cv, 146, tr('하차 위치') + ' · M1 · M2', st ? [exitText, saved(st.mem[0]), saved(st.mem[1])].join(' · ') : '–', st && st.exitSaved && st.mem[0] && s.exitKnown ? good : st ? warn : dim);
+        row(cv, 134, tr('하차 위치') + ' · M1 · M2', st ? [exitText, saved(st.mem[0]), saved(st.mem[1])].join(' · ') : '–', st && st.exitSaved && st.mem[0] && s.exitKnown ? good : st ? warn : dim);
         // the app's own switch
         const toggle = (label, y, on, fn, id) => {
             cv.text(tr(label), 990, y + 25, 20, dim, { literal: true });
@@ -100,15 +100,19 @@ function start(ctx, options) {
             cv.target(bx, y, bw, bh, fn, id, 12);
         };
         // 0.18.0: one switch - the app on / off (off: nothing moves)
-        toggle('앱 작동', 172, !!s.appOn, () => { seats.toggleApp(); }, 'app');
+        toggle('앱 작동', 149, !!s.appOn, () => { seats.toggleApp(); }, 'app');
         // 0.19.2: what Comfort says of the ignition now, and when it was last seen going off (never: nothing can move)
         const n = s.offSeen, ago = n === null ? '' : n < 1 ? tr('방금') : n < 60 ? n + tr('분 전') : n < 2880 ? Math.floor(n / 60) + tr('시간 전') : Math.floor(n / 1440) + tr('일 전');
-        row(cv, 235, tr('지금 시동'), st ? tr(st.carOn ? '켜짐' : '꺼짐') + ' · ' + (n === null ? tr('꺼지는 것을 본 적 없음') : tr('마지막 꺼짐') + ' ' + ago) : '–', !st ? dim : n === null ? warn : '#f3f5f7');
-        cv.fillRect(990, 248, 550, 1, '#39434f');
-        cv.text(tr('운전자별 시동 이동'), 990, 276, 20, '#f3f5f7', { literal: true });
+        row(cv, 214, tr('지금 시동'), st ? tr(st.carOn ? '켜짐' : '꺼짐') + ' · ' + (n === null ? tr('꺼지는 것을 본 적 없음') : tr('마지막 꺼짐') + ' ' + ago) : '–', !st ? dim : n === null ? warn : '#f3f5f7');
+        // 0.19.3 (value check): the head unit's own power state now and its values before (kept over a restart)
+        const before = s.power === 'ok' ? s.powers.slice(1) : [];
+        row(cv, 243, tr('차 전원 값'), s.power === 'ok' ? s.powers[0] + (before.length ? ' · ' + tr('이전') + ' ' + before.join(', ') : '')
+            : tr({ waiting: '읽는 중', none: '이 차에서 안 옴' }[s.power] || '읽지 못함'), s.power === 'ok' ? '#f3f5f7' : s.power === 'waiting' ? dim : warn);
+        cv.fillRect(990, 256, 550, 1, '#39434f');
+        cv.text(tr('운전자별 시동 이동'), 990, 282, 20, '#f3f5f7', { literal: true });
         const list = (s.drivers || []).slice(0, 3);
-        list.forEach((e, i) => row(cv, 304 + i * 23, (e.name || tr('이름 없는 프로필')) + (e.current ? ' · ' + tr('지금') : ''), tr(CHOICE_TEXT[e.choice]), e.choice === 'none' ? dim : '#f3f5f7'));
-        row(cv, 304 + list.length * 23, tr('프로필 없음 · 게스트'), tr('안 함'), dim);
+        list.forEach((e, i) => row(cv, 308 + i * 23, (e.name || tr('이름 없는 프로필')) + (e.current ? ' · ' + tr('지금') : ''), tr(CHOICE_TEXT[e.choice]), e.choice === 'none' ? dim : '#f3f5f7'));
+        row(cv, 308 + list.length * 23, tr('프로필 없음 · 게스트'), tr('안 함'), dim);
         cv.fillRect(990, 392, 550, 1, '#39434f');
         const off = tr(OFF_TEXT[s.off] || s.off) + (s.off !== 'idle' && s.offNote ? ' · ' + s.offNote : '');
         row(cv, 424, tr('마지막 시동 끔'), off, s.off === 'short' || s.off === 'cancelled' ? warn : s.off === 'idle' ? dim : good);
