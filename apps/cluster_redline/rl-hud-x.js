@@ -7,10 +7,12 @@ const {language}=require('./strings');
 const S=400/1088,IH=176,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),isNum=x=>typeof x==='number'&&isFinite(x);
 const C={track:'#1b212b',dim:'#8d97a4',soft:'#c8d2df',text:'#f4f7fb',accent:'#ff6a1a',red:'#c4202f',redDim:'#3a1218',off:'#171c23'};
 const want=(f,p)=>!f.only||f.only===p;
-const rpmText=d=>isNum(d.rpm)?String(Math.round(d.rpm/10)*10):'----';
+const rpmText=d=>d.word?d.word:isNum(d.rpm)?String(Math.round(d.rpm/10)*10):'----';
 // Fraction of the way from the first light to the shift point, and whether the alert flashes now.
 // (1.6.43) a filled gauge's colour at v rpm: its own, yellow then red towards the change point, red in the red zone
-const tier=(f,v,low,mid,high)=>v>=f.redline||v>=f.cue.red?high:v>=f.cue.yellow?mid:low;
+// (1.6.113) on electricity its blue (as [r, g, b] where the layout's own colours are)
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),evCol=(f,c)=>f.ev?f.ev.col:c;
+const tier=(f,v,low,mid,high)=>f.ev?(Array.isArray(low)?rgb(f.ev.col):f.ev.col):v>=f.redline||v>=f.cue.red?high:v>=f.cue.yellow?mid:low;
 function cue(f){const c=f.cue,r=isNum(f.d.rpm)?f.d.rpm:0;return {p:clamp((r-c.from)/Math.max(1,c.at-c.from),0,1),flash:c.shift||c.limiter,on:f.blink!==false};}
 function pill(cv,x,y,w,h,col){cv.fillRect(x+h/2,y,w-h,h,col);cv.circle(x+h/2,y+h/2,h/2,col);cv.circle(x+w-h/2,y+h/2,h/2,col);}
 function ring(cv,cx,cy,r,w,col){cv.arc(cx,cy,r-w/2,r+w/2,0,360,col);}
@@ -34,7 +36,7 @@ function drawShift(cv,f,h){
  if(want(f,'alert'))for(let i=0;i<15;i++){const col=i<5?h.P.low:i<10?h.P.mid:h.P.high,on=i<lit&&(!q.flash||q.on);pill(cv,84+i*62,36,48,26,on?(q.flash?h.P.flash:col):C.off);}
  if(want(f,'gear'))cv.text(h.gearText(d),544,330,230,C.text,{align:'center',font:h.gearFont(f.opts)});
  if(want(f,'mode')&&f.mode)cv.text(f.mode,640,170,44,C.accent,{font:'bold'});
- if(want(f,'rpm'))cv.text(rpmText(d),544,395,46,'#9aa6b6',{align:'center',font:'bold',spacing:6});
+ if(want(f,'rpm'))cv.text(rpmText(d),544,395,46,evCol(f,'#9aa6b6'),{align:'center',font:'bold',spacing:6});
  // (1.4.14, the user) the readouts on the gear's line, left and right of it, twice as large
  if((want(f,'read')||/^read/.test(f.only))&&f.readouts.length){const slots=[[372,'right'],[716,'left'],[176,'right'],[912,'left']];f.readouts.forEach((it,i)=>{const sl=slots[i];if(!sl||!want(f,'read')&&!want(f,'read'+'ABCD'[i]))return;const [x,al]=sl,bar=gb(it),mid=al==='right'?x-80:x+80;
   cv.text(it.label,x,232,36,C.dim,{align:al,font:'bold'});cv.text(it.value,x,300,64,C.soft,{align:al,font:'bold'});
@@ -45,10 +47,10 @@ function drawShift(cv,f,h){
 function drawLogger(cv,f,h){
  const d=f.d,max=f.max;
  if(want(f,'gauge')){const r=isNum(d.rpm)?d.rpm:0;for(let i=0;i<40;i++){const v=i/40*max,col=tier(f,v,h.P.low,h.P.mid,h.P.high);cv.fillRect(60+i*24.2,60,20,70,v<r?(f.cue.shift&&!f.blink?C.off:col):v>=f.redline?C.redDim:C.off);}
-  for(let k=0;k*1000<=max;k++)cv.text(String(k),60+968*k*1000/max,166,26,C.dim,{align:k===0?'left':k*1000===max?'right':'center',font:'bold'});}
+  if(!f.ev)for(let k=0;k*1000<=max;k++)cv.text(String(k),60+968*k*1000/max,166,26,C.dim,{align:k===0?'left':k*1000===max?'right':'center',font:'bold'});}
  if(want(f,'gear')){cv.polyline([[60,190],[310,190],[310,440],[60,440],[60,190]],4,C.accent);cv.text('GEAR',80,225,26,C.accent,{font:'bold'});cv.text(h.gearText(d),185,390,210,C.text,{align:'center',font:h.gearFont(f.opts)});}
  if(want(f,'mode')&&f.mode)cv.text(f.mode,292,225,30,C.accent,{align:'right',font:'bold'});
- if(want(f,'rpm')){cv.text('RPM',1028,232,26,C.dim,{align:'right',font:'bold'});cv.text(rpmText(d),1028,300,56,f.cue.shift?h.P.high:'#ffd522',{align:'right',font:'bold'});}
+ if(want(f,'rpm')){if(!f.ev)cv.text('RPM',1028,232,26,C.dim,{align:'right',font:'bold'});cv.text(rpmText(d),1028,300,56,f.cue.shift?h.P.high:evCol(f,'#ffd522'),{align:'right',font:'bold'});}
  [[350,232],[700,232],[350,362],[700,362]].forEach((p,i)=>{if(!want(f,'read'+'ABCD'[i]))return;const it=f.readouts[i];readout(cv,it,p[0],p[1],26,72,'left');
   // gauge mode: a 20-block strip like the rev graph with a scale under it
   if(gb(it)){const x=p[0],y=p[1]+92,fm=v=>Math.abs(v)>=10?String(Math.round(v)):String(Math.round(v*10)/10);
@@ -81,7 +83,7 @@ function drawRings(cv,f,h){
   if(r>0)cv.arc(cx,cy,144,176,-135,A(r),f.cue.shift?(f.blink?h.P.flash:C.track):tier(f,r,C.accent,h.P.mid,h.P.high));}
  if(want(f,'gear'))cv.text(h.gearText(d),800,290,150,C.text,{align:'center',font:h.gearFont(f.opts)});
  if(want(f,'mode')&&f.mode)cv.text(f.mode,868,175,40,C.accent,{font:'bold'});
- if(want(f,'rpm'))cv.text(rpmText(d),800,440,40,'#9aa6b6',{align:'center',font:'bold',spacing:4});
+ if(want(f,'rpm'))cv.text(rpmText(d),800,440,40,evCol(f,'#9aa6b6'),{align:'center',font:'bold',spacing:4});
  // (1.4.14, the user) larger, in the middle between the two circles (x 452-624), not over them
  if(want(f,'read')||/^read/.test(f.only)){const n=f.readouts.length,gap=n>3?104:118,y0=240-(n-1)*gap/2-20;f.readouts.forEach((it,i)=>{if(want(f,'read')||want(f,'read'+'ABCD'[i]))readout(cv,it,538,y0+i*gap,30,56,'center');});}
 }
@@ -108,13 +110,13 @@ function drawHexagon(cv,f,h){
  const d=f.d,max=f.max,q=cue(f),P=[[354,342],[354,158],[544,62],[734,158],[734,342]],r=isNum(d.rpm)?d.rpm/max:0,red=f.redline/max,YEL='#e8ff1a';
  if(want(f,'gauge')){
   cv.polyline([[544,30],[760,140],[760,360],[544,470],[328,360],[328,140],[544,30]],3,'#2a2f37');
-  cv.polyline(P,22,C.track);cv.polyline(sub(P,red,1),22,C.redDim);
-  if(r>0){const flash=q.flash&&!q.on;cv.polyline(sub(P,0,Math.min(r,red)),22,flash?C.track:q.flash?h.P.flash:YEL);if(r>red)cv.polyline(sub(P,red,r),22,flash?C.track:'#ff2a2a');}
-  for(let k=0;k*1000<=max;k++){const p=pointAt(P,k*1000/max),x=p[0]+(544-p[0])*0.16,y=p[1]+(250-p[1])*0.16;cv.text(String(k),x,y+11,30,k*1000>=f.redline?'#ff4a55':'#e6ecf3',{align:'center',font:'bold'});}}
+  cv.polyline(P,22,C.track);if(!f.ev)cv.polyline(sub(P,red,1),22,C.redDim);
+  if(r>0){const flash=q.flash&&!q.on;cv.polyline(sub(P,0,Math.min(r,red)),22,flash?C.track:q.flash?h.P.flash:evCol(f,YEL));if(r>red)cv.polyline(sub(P,red,r),22,flash?C.track:'#ff2a2a');}
+  if(!f.ev)for(let k=0;k*1000<=max;k++){const p=pointAt(P,k*1000/max),x=p[0]+(544-p[0])*0.16,y=p[1]+(250-p[1])*0.16;cv.text(String(k),x,y+11,30,k*1000>=f.redline?'#ff4a55':'#e6ecf3',{align:'center',font:'bold'});}}
  if(want(f,'alert')){const lit=q.flash?(q.on?h.P.flash:C.off):q.p>=0.66?h.P.high:q.p>=0.33?h.P.mid:q.p>0?h.P.low:C.off;cv.quad([[300,40],[330,40],[316,62],[314,62]],lit);cv.quad([[758,40],[788,40],[774,62],[772,62]],lit);}
  if(want(f,'gear')){cv.polyline([[544,170],[613,210],[613,290],[544,330],[475,290],[475,210],[544,170]],3,YEL);cv.text(h.gearText(d),544,292,120,C.text,{align:'center',font:h.gearFont(f.opts)});}
  if(want(f,'mode')&&f.mode)cv.text(f.mode,624,206,32,YEL,{font:'bold'});
- if(want(f,'rpm'))cv.text(rpmText(d),544,396,54,q.flash?h.P.flash:YEL,{align:'center',font:'bold',spacing:4});
+ if(want(f,'rpm'))cv.text(rpmText(d),544,396,54,q.flash?h.P.flash:evCol(f,YEL),{align:'center',font:'bold',spacing:4});
  if(f.readouts.length&&f.readouts[0].gauge){
   // gauge mode: one tall angled box each side, the value and a vertical stack of hex cells on its inner edge
   [[90,1],[998,-1]].forEach(([x,s],i)=>{const it=f.readouts[i];if(!it||!want(f,'read'+'ABCD'[i]))return;const y0=150,y1=380;
@@ -195,8 +197,8 @@ function drawSportDial(cv,f,h){
  }
  if(want(f,'rpm')){
   cv.text(ko?'엔진 회전수':'ENGINE RPM',cx,cy-82,24,'#f2f4f7',{align:'center',font:'bold',literal:true});cv.text('×1,000 rpm',cx,cy-58,16,C.dim,{align:'center',font:'bold',literal:true});
-  cv.text('rpm',cx,cy+66,22,C.dim,{align:'center',font:'bold',literal:true});
-  cv.text(rpmText(d),cx,cy+40,104,atShift?(f.blink?'#ff3b24':C.text):C.text,{align:'center',font:'bold'});
+  if(!f.ev)cv.text('rpm',cx,cy+66,22,C.dim,{align:'center',font:'bold',literal:true});
+  cv.text(rpmText(d),cx,cy+40,104,atShift?(f.blink?'#ff3b24':C.text):evCol(f,C.text),{align:'center',font:'bold'});
  }
  if(want(f,'gear')){
   const g=[[cx-66,cy+92],[cx+66,cy+92],[cx+86,cy+182],[cx-86,cy+182]];
@@ -352,9 +354,9 @@ function drawSportHud(cv,f,h){
    const hot=on&&f.cue.shift&&f.blink?R:c;
    cv.quad([[x0,SH.y],[x1,SH.y],[x1+SH.slant,top],[x0+SH.slant,top]],on?rgbA(hot,255):rgbA(c,60));}
   cv.line(SH.x0-4,SH.y+4,SH.x1+SH.slant,SH.y+4,2,[200,200,200,200]);
-  for(let v=0;v<=max+1;v+=1000){const x=X(v);cv.line(x,SH.y+4,x,SH.y+16,2,[220,220,220,230]);
+  if(!f.ev)for(let v=0;v<=max+1;v+=1000){const x=X(v);cv.line(x,SH.y+4,x,SH.y+16,2,[220,220,220,230]);
    cv.text(String(v/1000),x,SH.y+56,44,v>=f.redline?rgbA(R,255):[230,230,230,255],{align:'center',font:'bold'});}
-  cv.text(ko?'RPM ×1000':'RPM ×1000',SH.x1+SH.slant,SH.y-SH.hgt-10,28,[200,200,200,230],{align:'right',font:'bold',literal:true});
+  if(!f.ev)cv.text(ko?'RPM ×1000':'RPM ×1000',SH.x1+SH.slant,SH.y-SH.hgt-10,28,[200,200,200,230],{align:'right',font:'bold',literal:true});
  }
  if(want(f,'alert')){
   const n=7,lit=q.flash?n:Math.floor(q.p*n+1e-6);
@@ -368,7 +370,8 @@ function drawSportHud(cv,f,h){
  }
  if(want(f,'rpm')){
   const t=rpmText(d),c=f.cue.shift&&f.blink?rgbA(R,255):[240,240,240,255];
-  cv.text(t,cx+30,428,124,c,{align:'right',font:'bold'});cv.text('rpm',cx+44,428,44,[220,220,220,230],{align:'left',font:'bold',literal:true});
+  if(f.ev)cv.text(t,cx,428,112,f.ev.col,{align:'center',font:'bold'});else{
+  cv.text(t,cx+30,428,124,c,{align:'right',font:'bold'});cv.text('rpm',cx+44,428,44,[220,220,220,230],{align:'left',font:'bold',literal:true});}
  }
  if(want(f,'mode')){const m=String(f.drive||''),th=sdTheme(m),word=/SPORT/.test(m)?(ko?'스포츠':'SPORT'):/ECO/.test(m)?(ko?'에코 프로':'ECO PRO'):m?(ko?'컴포트':'COMFORT'):'';
   if(word){cv.text(word,cx,472,42,rgbA(th.main,255),{align:'center',font:'bold',literal:true});
@@ -461,7 +464,7 @@ function drawCar(cv,f,h){
  if(want(f,'mode')){if(f.mode)cv.text(f.mode,196,128,34,C.accent,{font:'bold'});
   // the drive mode spelt out under the rpm, in its colour
   if(dm.word)cv.text(dm.word,960,270,dm.sport?36:28,main,{align:'center',font:'bold',literal:true,spacing:dm.sport?3:1});}
- if(want(f,'rpm')){cv.text(rpmText(d),960,176,64,q.flash&&q.on?h.P.flash:dm.sport?main:C.text,{align:'center',font:'bold'});cv.text('rpm',960,214,24,C.dim,{align:'center',font:'bold',literal:true});}
+ if(want(f,'rpm')){cv.text(rpmText(d),960,176,64,q.flash&&q.on?h.P.flash:evCol(f,dm.sport?main:C.text),{align:'center',font:'bold'});if(!f.ev)cv.text('rpm',960,214,24,C.dim,{align:'center',font:'bold',literal:true});}
  if(want(f,'gmeter')){const cx=128,cy=416;ring(cv,cx,cy,54,3,'#2a3039');ring(cv,cx,cy,27,2,'#1f252d');cv.line(cx-54,cy,cx+54,cy,2,'#1f252d');cv.line(cx,cy-54,cx,cy+54,2,'#1f252d');
   const lat=isNum(g.lat)?clamp(g.lat,-1.2,1.2):0,lon=isNum(g.long)?clamp(g.long,-1.2,1.2):0;cv.circle(cx+lat*48,cy-lon*48,9,'#ffd522');
   cv.text(isNum(g.total)?g.total.toFixed(2)+' G':'-- G',cx,344,38,'#ffd522',{align:'center',font:'bold'});}

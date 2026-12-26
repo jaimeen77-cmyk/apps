@@ -154,7 +154,7 @@ function drawBar(cv, x, y, w, h, s) {
     const mark = (r, c) => cv.fillRect(Math.round(X(r) + slant) - 1, y, 3, markH, c);
     s.trackCol = withAlpha(P.text, s.outline ? 0.3 : 0.12);
     if (fg && isNum(s.shift) && s.shift < s.redline) mark(s.shift, P.mid);
-    if (fg) mark(s.redline, P.limit);
+    if (fg && !s.ev) mark(s.redline, P.limit);
     if (bg && (s.dim || s.outline)) for (let r = 0; r < s.redline; r += 500) seg(r, Math.min(s.redline, r + 500), s.trackCol);
     if (bg) for (let r = s.redline; r < s.max; r += 500) seg(r, Math.min(s.max, r + 500), withAlpha(P.limit, 0.4));
     if (fg && isNum(rpm) && rpm > 50) {
@@ -162,7 +162,7 @@ function drawBar(cv, x, y, w, h, s) {
         const top = Math.min(rpm, s.max);
         for (let r = 0; r < top; r += 500) {
             const mid = r + 250;
-            const c = cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : mid >= s.redline || mid >= cue.red ? P.high : mid >= cue.yellow ? P.mid : P.low;
+            const c = s.ev ? s.ev.col : cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : mid >= s.redline || mid >= cue.red ? P.high : mid >= cue.yellow ? P.mid : P.low;
             seg(r, Math.min(top, r + 500), c);
         }
     }
@@ -186,12 +186,12 @@ function drawGraph(cv, x, y, w, h, s, vfd) {
     const sx = (i) => x + i * (sw + gap);
     const at = (r) => clamp(Math.floor(r / s.max * n), 0, n - 1);
     if (fg && isNum(s.shift) && s.shift < s.redline) cv.fillRect(sx(at(s.shift)) + sw / 2 - 1, y, 3, 4, P.mid);
-    if (fg) cv.fillRect(sx(at(s.redline)) + sw / 2 - 1, y, 3, 4, P.limit);
+    if (fg && !s.ev) cv.fillRect(sx(at(s.redline)) + sw / 2 - 1, y, 3, 4, P.limit);
     for (let i = 0; i < n; i++) {
         const r = rpmOf(i), zone = r >= s.redline;
         if (bg && (vfd || s.dim || zone)) cv.fillRect(sx(i), top, sw, sh, withAlpha(zone ? P.limit : P.text, zone ? 0.3 : vfd ? 0.1 : 0.12));
         if (fg && isNum(rpm) && r <= rpm) {
-            const c = cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : zone || r >= cue.red ? P.high : r >= cue.yellow ? P.mid : P.low;
+            const c = s.ev ? s.ev.col : cue.limiter ? (s.blink ? P.limit : withAlpha(P.limit, 0.35)) : zone || r >= cue.red ? P.high : r >= cue.yellow ? P.mid : P.low;
             cv.fillRect(sx(i), top, sw, sh, c);
         }
     }
@@ -312,7 +312,7 @@ function drawLayer(cv0, f, layer) {
         const at = o.style === 'wings' ? [IW / 2 + 34, 24] : o.style === 'digital' || o.style === 'vfd' ? [58, 22] : [56, 24];
         cv.text(f.mode, at[0], at[1], 18, withAlpha(P.text, 0.85), { font: 'bold' });
     }
-    const s = { rpm: d.rpm, cue: cue, shift: f.shift, redline: f.redline, max: f.max, blink: f.blink, dim: o.dim, style: o.lightStyle, P: P, layer: layer, peak: f.peak };
+    const s = { rpm: d.rpm, cue: cue, shift: f.shift, redline: f.redline, max: f.max, blink: f.blink, dim: o.dim, style: o.lightStyle, P: P, layer: layer, peak: f.peak, ev: f.ev };
     // knock on the layouts with no place for the warning (Minimal, Split wings): the gear goes red as well
     const knock = f.chip && f.chip.verdict === 'KNOCK';
     const gearCol = (cue.limiter && f.blink) || (knock && (o.style === 'minimal' || o.style === 'wings')) ? P.limit : P.text;
@@ -331,7 +331,8 @@ function drawLayer(cv0, f, layer) {
         if (o.gear && want('gear')) seg7(cv, gearText(d).slice(0, 1), 4, 10, 50, 86, 9, gearCol, ghost, false, layer);
         if (fg && want('gear')) drawDown(cv, 29, 106, f.down || 0, 1, P.arrow);
         const rpmTxt = isNum(d.rpm) && d.rpm < 9995 ? String(Math.max(0, Math.round(d.rpm / 10) * 10)).padStart(4, ' ') : '----';
-        if (o.rpm !== false && want('rpm')) seg7text(cv, rpmTxt, 76, 64, 16, 30, 4, 5, P.text, ghost, false, layer);
+        if (f.ev) { if (o.rpm !== false && fg && want('rpm')) cv.text(f.ev.word, 115, 94, 36, f.ev.col, { align: 'center', font: 'bold', literal: true }); }   // (1.6.113)
+        else if (o.rpm !== false && want('rpm')) seg7text(cv, rpmTxt, 76, 64, 16, 30, 4, 5, P.text, ghost, false, layer);
         if (!want('read') && !/^read/.test(f.only)) return;
         if (f.chip) { if (fg) drawChip(cv, 166, IW, 62, f.chip, P); } else drawReadouts(cv, 166, IW, 62, f.readouts || [], P, layer, o.clearLabels, o.style, f.only);
         return;
@@ -381,7 +382,7 @@ function drawLayer(cv0, f, layer) {
     }
     if (o.bar !== false && want('gauge')) drawBar(cv, tx, o.lights ? 20 : 2, tw, o.lights ? 38 : 56, s);
     // (1.6.1, the user: the mock-up's option 1, no label, larger) Standard: the rpm number left of the readouts row
-    if (o.style === 'standard' && o.rpm !== false && fg && want('rpm')) cv.text(rpmShown(d.rpm), STD_RPM.x, STD_RPM.y, STD_RPM.size, P.text, { align: 'center', font: 'bold' });
+    if (o.style === 'standard' && o.rpm !== false && fg && want('rpm')) cv.text(f.ev ? f.ev.word : rpmShown(d.rpm), STD_RPM.x, STD_RPM.y, STD_RPM.size, f.ev ? f.ev.col : P.text, { align: 'center', font: 'bold' });
     if (!want('read') && !/^read/.test(f.only)) return;
     if (f.chip) { if (fg) drawChip(cv, TEMP_X, IW, 66, f.chip, P); } else drawReadouts(cv, TEMP_X, IW, 66, f.readouts || [], P, layer, o.clearLabels, o.style, f.only);
 }

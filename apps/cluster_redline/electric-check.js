@@ -15,6 +15,7 @@ function needle(v, depth) {
     return null;
 }
 const num = (x) => typeof x === 'number' && isFinite(x) ? x : null;
+const BLANK = 15;   // (1.6.113) "no value", not a power: left out of the largest seen
 class ElectricCheck {
     constructor() { this.state = 'off'; this.error = null; this.on = false; this.reset(); }
     reset() { this.received = 0; this.drive = this.recup = this.driveMax = this.recupMax = null; this.raw = null; this.lampReads = 0; this.lampGood = 0; this.seen = null; }
@@ -24,8 +25,8 @@ class ElectricCheck {
         if (!this.on) return;
         this.received++;
         const n = needle(v); this.drive = n ? num(n[DRIVE]) : null; this.recup = n ? num(n[RECUP]) : null;
-        if (this.drive !== null && (this.driveMax === null || this.drive > this.driveMax)) this.driveMax = this.drive;
-        if (this.recup !== null && (this.recupMax === null || this.recup > this.recupMax)) this.recupMax = this.recup;
+        if (this.drive !== null && this.drive !== BLANK && (this.driveMax === null || this.drive > this.driveMax)) this.driveMax = this.drive;
+        if (this.recup !== null && this.recup !== BLANK && (this.recupMax === null || this.recup > this.recupMax)) this.recupMax = this.recup;
         let s; try { s = JSON.stringify(v); } catch (e) { s = String(v); } this.raw = String(s).slice(0, RAW_MAX);
     }
     /** The mirror lamps' readings (reads asked, good answered, both counted since the app started) while on electricity. */

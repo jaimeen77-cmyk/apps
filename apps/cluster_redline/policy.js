@@ -150,7 +150,7 @@ const RPM_EASE_MS = 70, RPM_SNAP = 3000;
 // 8.7 a second) 60 rpm steps (about 2 pixels of a gauge), and 20 frames a second only 60 rpm or more away
 const RPM_STEP = 60, RPM_MOVING = 60;
 class Policy {
-    constructor() { this.reset(); }
+    constructor() { this.eDrive = false; this.reset(); }   // eDrive: the car recognised as one (hv-battery.js, 1.6.113)
     reset() { this.drawn = null; this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
     modeSample(raw, now) {
         const next = modeOf(raw), wasActive = AUTOMATIC_MODES.indexOf(this.mode) >= 0 && this.modeAt !== null && now >= this.modeAt && now - this.modeAt <= 3500;
@@ -198,7 +198,7 @@ class Policy {
         // (1.5.5, the user: eDrive shows no HUD) an eDrive car (PHEV) drives off on its electric motor: the engine may not
         // run for the whole drive, so with the eDrive profile a fresh zero RPM shows the display (the bar empty until the
         // engine starts); the other profiles still wait for the engine after a cold boot
-        else if (requireRpm!==false&&this.rpm < 100 && !this.runningSeen && cfg.engineProfile !== 'hybrid') reason = 'engine_stopped';
+        else if (requireRpm!==false&&this.rpm < 100 && !this.runningSeen && cfg.engineProfile !== 'hybrid' && !this.eDrive) reason = 'engine_stopped';
         else if (requireRpm!==false&&this.rpm > cfg.maxRpm + 1000) reason = 'rpm_invalid';
         else if (cfg.displayMode === 'sport' && (this.activeSince === null || now - this.activeSince < 1000)) reason = 'stabilizing';
         const show = reason === 'sport' || reason === 'all_modes';

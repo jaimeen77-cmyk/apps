@@ -1,7 +1,8 @@
 'use strict';
 const D=require('./display-config'),{SOURCES,auxOf}=require('./aux-info'),{PROJECTED}=require('./projection-config');
 const G='de.bmw.infotainment.navigation.guiding.Guidance',F='de.bmw.infotainment.drivingexcitement.FES',C='de.bmw.infotainment.vehicle.CDS',V='de.bmw.infrastructure.VehicleInformation';
-function demand(base,mode){
+// eDrive: the car recognised as one (hv-battery.js, 1.6.113); the eDrive vehicle type says so too
+function demand(base,mode,eDrive){
  // each face as it draws in this drive mode (1.3.84: a mode's own screen); the mode not known: the common screens
  const per={hud:mode===null?base:require('./policy').screenSettings(base,'hud',mode),cluster:mode===null?base:require('./policy').screenSettings(base,'cluster',mode)};
  const cfg=new Proxy(base,{get:(t,k)=>typeof k==='string'&&/^hud/.test(k)?per.hud[k]:typeof k==='string'&&/^cluster/.test(k)?per.cluster[k]:t[k]});
@@ -18,8 +19,8 @@ function demand(base,mode){
  // the blind spot warning reads the mirror lamps (and the gearbox oil readout its unit, 1.3.106) only while the engine runs: it needs the engine speed
  // (1.6.92) an eDrive car driving on electricity (electric-drive.js): the engine speed (0) and our speed tell that it is driven,
  // for the blind spot, the danger alerts, the battery voltage and the trip summary
- const electric=enabled&&cfg.engineProfile==='hybrid'&&(cfg.hudTurnBlindSpot==='on'||cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on'||['hudTpms','hudIce','hudIceCold','hudRest','hudBattery'].some(k=>cfg[k]==='on')||cfg.greetBye==='summary'||aux.has('batteryVoltage'));
- const rpm=electric||faces.some(d=>D.faceRpmNeeded(cfg,d))||aux.has('batteryVoltage')||aux.has('gearbox')||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden']);
+ const ed=cfg.engineProfile==='hybrid'||eDrive===true,drives=enabled&&(cfg.hudTurnBlindSpot==='on'||cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on'||['hudTpms','hudIce','hudIceCold','hudRest','hudBattery'].some(k=>cfg[k]==='on')||cfg.greetBye==='summary'||aux.has('batteryVoltage')),electric=ed&&drives;
+ const rpmFace=faces.some(d=>D.faceRpmNeeded(cfg,d)),rpm=electric||rpmFace||aux.has('batteryVoltage')||aux.has('hvCharge')||aux.has('gearbox')||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden']);
  // (1.5.60) the AR navigation layout: the yaw rate (how far the car has turned), the speed, the guidance
  const arNav=faces.includes('hud')&&cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(arNav){aux.add('yaw');aux.add('steer');}
  // (1.6.44) the cluster's Route & standstill (guide-face.js): the guidance whatever the HUD's navigation is set to, and our speed
@@ -32,7 +33,8 @@ function demand(base,mode){
  // (1.4.45) the parking radar: the gear (R / P) and the speed, whatever the layouts show
  const pdc=enabled&&cfg.hudPdc==='on'&&!cfg.hudPdcHidden;
  // (1.6.93) the electric power's value check (electric-check.js)
- if(enabled&&cfg.electricCheck==='on'&&cfg.engineProfile==='hybrid')add('de.bmw.infotainment.drivingexcitement.Efficiencytainment2','statusPowerRelativHybrid');
+ // (1.6.113) and the electric power the rpm bar shows while driving on electricity (electric-power.js)
+ if(ed&&(rpmFace||enabled&&cfg.electricCheck==='on'))add('de.bmw.infotainment.drivingexcitement.Efficiencytainment2','statusPowerRelativHybrid');
  if(electric)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  if(arNav||guide)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.42, an ID 6.5 driver's road-alerts.log: speed null on every line, the vehicle alerts off) the lead-car headway
@@ -84,6 +86,6 @@ function demand(base,mode){
  // the door-open HUD warning: the door switches, whenever it is on (also standing still)
  const doorAlert=enabled&&cfg.hudDoorAlert!=='off';if(doorAlert)add('de.bmw.body.DoorsWindowsRoofMirrors','CentralLockingSystemAndPanelStatus');
  if(turns){add(G,'conclusiveDart');add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');add('de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent');}
- return {fields,aux,rpm,torque,gear,mode:modeNeeded,nav:navAny,turns,guide,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
+ return {fields,aux,electric:ed&&rpmFace,asks:drives||rpmFace||aux.has('hvCharge'),rpm,torque,gear,mode:modeNeeded,nav:navAny,turns,guide,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
 }
 module.exports={demand};

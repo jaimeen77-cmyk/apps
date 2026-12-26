@@ -9,7 +9,7 @@ const part=(cv,cfg,d,n,b,paint,sub)=>part0(cv,cfg,d,n,b,(c,...more)=>paint(BT.lo
 // (1.5.3) the RPM bar's quads kept up to the rpm now (band-cache.js: the same pixels, a few quads a frame)
 const BAND=new (require('./band-cache').BandCache)();
 const {drawAux}=require('./aux-draw');
-const {alertStage,alertState}=require('./shift-alert');
+const {alertStage,alertState}=require('./shift-alert'),evLook=require('./electric-power').lookOf;
 const W = 800, H = 240;
 const TYPE = { rpm:59.4, rpmUnit:19.8, label:15.4, value:26.4, unit:12.1, scale:13.2, ticks:16.5, gear:70.4 };
 const L = { left:64, right:612, slant:12, alertTop:14, barTop:52, barBottom:84.4, tickBaseline:116, baseline:180,
@@ -54,29 +54,30 @@ function metric(cv,value,unit,left,right,baseline,size,tint,n) {
     cv.text(unit,x+nw+8,baseline,unitSize,tint,{font:'bold',literal:true});
 }
 function draw(state,target) {
-    const cv=target||new Canvas(W,H),cfg=state.config,l=layoutFor(cfg),alert=alertState(state);
+    const cv=target||new Canvas(W,H),cfg=state.config,l=layoutFor(cfg),alert=alertState(state),ev=evLook(state.ev);
     if(!target)cv.clear([0,0,0,0]);
     if(!cfg.hudMarkHidden)part(cv,cfg,'hud','Mark',{x:303,y:l.markTop,w:54,h:17},c=>drawMark(c,330,l.markTop,54,17));
     const span=l.right-l.left-l.slant;
     const gaugeBounds={x:50,y:l.barTop-5,w:580,h:l.tickBaseline-l.barTop+14};
     const gaugeBand=(c,a,b,tint)=>{if(b<=a)return;const x=l.left+span*a/cfg.maxRpm,z=l.left+span*b/cfg.maxRpm;c.quad([[x+l.slant,l.barTop],[z+l.slant,l.barTop],[z,l.barBottom],[x,l.barBottom]],tint);};
     part(cv,cfg,'hud','RpmGauge',gaugeBounds,c=>{
-        gaugeBand(c,0,cfg.maxRpm,'#1b212b');gaugeBand(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');
+        gaugeBand(c,0,cfg.maxRpm,'#1b212b');if(!ev)gaugeBand(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');
     },'track');
     part(cv,cfg,'hud','RpmGauge',gaugeBounds,(c,image,raw)=>{
         const quad=(q,a,b,tint)=>{if(b<=a)return;const x=l.left+span*a/cfg.maxRpm,z=l.left+span*b/cfg.maxRpm;q.quad([[x+l.slant,l.barTop],[z+l.slant,l.barTop],[z,l.barBottom],[x,l.barBottom]],tint);};
+        if(ev){quad(c,0,ev.f*cfg.maxRpm,ev.col);return;}   // (1.6.113) on electricity: its power, blue
         const top=clamp(state.rpm,0,cfg.maxRpm);
         if(BAND.fill(image,raw,[l.left,l.slant,l.barTop,l.barBottom,span,cfg.maxRpm],top,(q,a,b)=>quad(q,a,b,rpmColors.colorAt(a,cfg)),[l.barTop,l.barBottom]))return;
         for(let rpm=0;rpm<top;rpm+=50)quad(c,rpm,Math.min(rpm+75,top),rpmColors.colorAt(rpm,cfg));
     },'fill');
     part(cv,cfg,'hud','RpmGauge',gaugeBounds,c=>{
         for(let rpm=500;rpm<cfg.maxRpm;rpm+=500){const x=l.left+span*rpm/cfg.maxRpm;c.line(x+l.slant,l.barTop,x,l.barBottom,0.8,'#000000');}
-        for(let rpm=0;rpm<=cfg.maxRpm;rpm+=1000){const x=l.left+span*rpm/cfg.maxRpm,tint=rpm>=cfg.redlineRpm?RED:'#aeb9c6';c.line(x,l.barBottom+4,x,l.barBottom+10,1,tint);c.text(String(rpm/1000),x,l.tickBaseline,TYPE.ticks,tint,{align:'center',font:'num',literal:true});}
+        if(!ev)for(let rpm=0;rpm<=cfg.maxRpm;rpm+=1000){const x=l.left+span*rpm/cfg.maxRpm,tint=rpm>=cfg.redlineRpm?RED:'#aeb9c6';c.line(x,l.barBottom+4,x,l.barBottom+10,1,tint);c.text(String(rpm/1000),x,l.tickBaseline,TYPE.ticks,tint,{align:'center',font:'num',literal:true});}
     },'ticks');
     const gear=typeof state.gear==='string'&&/^(?:[DSM]?(?:[1-9]|10)|P|R|N|D|--)$/.test(state.gear)?state.gear:'--',gl=gearLayout(cv,gear,cfg);
     const alertBounds=cfg.hudAlertStyle==='circle'?{x:gl.cx-gl.diameter/2-3,y:gl.cy-gl.diameter/2-3,w:gl.diameter+6,h:gl.diameter+6}:{x:l.left-2,y:l.alertTop-2,w:span+l.slant+4,h:16};
     const paintAlert=c=>{
-        if(cfg.hudAlertHidden)return;
+        if(cfg.hudAlertHidden||ev)return;
         if(cfg.hudAlertStyle!=='circle')for(let i=0;i<12;i++){
             const a=l.left+span*i/12,b=l.left+span*(i+1)/12-1,color=alert.dark?'#711318':alert.color;
             c.quad([[a+l.slant,l.alertTop],[b+l.slant,l.alertTop],[b,l.alertTop+12],[a,l.alertTop+12]],i<alert.lit?color:'#000000');
@@ -85,6 +86,7 @@ function draw(state,target) {
     };
     if(cfg.hudAlertStyle!=='circle')part(cv,cfg,'hud','Alert',alertBounds,paintAlert);
     part(cv,cfg,'hud','RpmValue',{x:l.rpmLeft-3,y:l.baseline-70,w:l.rpmRight-l.rpmLeft+6,h:76},c=>{
+        if(ev){c.text(ev.word,(l.rpmLeft+l.rpmRight)/2,l.baseline,TYPE.rpm*0.85,ev.col,{align:'center',font:'bold',literal:true});return;}
         const num=String(Math.round(state.rpm/10)*10);let size=TYPE.rpm;
         while(size>24&&c.textWidth(num,size,{font:'num',literal:true})+8+c.textWidth('RPM',TYPE.unit,{font:'bold',literal:true})>l.rpmRight-l.rpmLeft)size--;
         metric(c,num,'RPM',l.rpmLeft,l.rpmRight,l.baseline,size,state.shift?RED:WHITE,NIXIE.look(state));

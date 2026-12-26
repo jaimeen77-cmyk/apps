@@ -1474,7 +1474,7 @@ class SettingsPage{
   // (1.6.104, the user) the warning recording (road-alerts.log, message.log with it) and Save a miss taken off: the probe log is left
   // (1.6.93) the eDrive preset: one more row, the electric power's value check; while on, its values stand at the right
   // (1.6.95, the user) the navigation log and the phone message check (1.6.61, 1.6.66) taken off: larger rows
-  const ev=cfg.engineProfile==='hybrid',evOn=ev&&cfg.electricCheck==='on',y0=ev?276:290,dy=ev?56:74,bh=ev?48:64;
+  const ev=cfg.engineProfile==='hybrid'||!!(this.liveState&&this.liveState.hvBattery&&this.liveState.hvBattery.known),evOn=ev&&cfg.electricCheck==='on',y0=ev?276:290,dy=ev?56:74,bh=ev?48:64;
   // (1.6.106, the user) the navigation log again: the turn after the next one and the car's own cameras (nav-capture.log)
   [['probeLog','Probe log (CPU / memory)','probelog'],['navLog','Navigation log','navlog']].concat(ev?[['electricCheck','Electric power check','electric']]:[]).forEach(([k,label,id],r)=>{const y=y0+r*dy;
    cv.text(tr(label),100,y+bh/2+7,22,'#f3f5f7',{literal:true});
