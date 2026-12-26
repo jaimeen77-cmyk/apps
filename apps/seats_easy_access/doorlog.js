@@ -7,6 +7,8 @@
 // The event 'door' {driver:'open'|'closed', at, off, on, closes, opened, standby} (ms from the lines' times): the last
 // driver door line, the last "car off" / "car on", how often the driver door closed with the car off since that car
 // off, the last opening, the last "car standby, nobody in the car". (The same as seats-helper 0.3.0-0.4.0 gave.)
+// 0.20.0: where Comfort never sees the ignition its log has no true "car on / off": setOn(true, off) gives the
+// switch-off's time instead and those lines are passed over.
 const EventEmitter = require('events');
 const fs = require('fs');
 const LOG = '/var/opt/iteriodev-comfort/comfort.log';
@@ -24,11 +26,11 @@ class DoorLog extends EventEmitter {
     }
     reset() {
         this.offset = -1; this.rest = ''; this.ino = null;
-        this.d = { driver: null, at: 0, off: 0, on: 0, closes: 0, opened: 0, standby: 0 };
+        this.d = { driver: null, at: 0, off: this.given || 0, on: 0, closes: 0, opened: 0, standby: 0 };
     }
     following() { return !!this.timer; }
-    setOn(on) {
-        if (on && !this.timer) { this.reset(); this.read(); this.timer = setInterval(() => this.read(), this.every); if (this.timer.unref) this.timer.unref(); }
+    setOn(on, off) {
+        if (on && !this.timer) { this.given = off || 0; this.reset(); this.read(); this.timer = setInterval(() => this.read(), this.every); if (this.timer.unref) this.timer.unref(); }
         else if (!on && this.timer) { clearInterval(this.timer); this.timer = null; this.reset(); }
     }
     lines(text, first) {
@@ -37,6 +39,7 @@ class DoorLog extends EventEmitter {
             const l = raw.replace(/\r$/, ''), c = CAR_LINE.exec(l), m = c ? null : DOOR_LINE.exec(l);
             if (c) {
                 const at = Date.parse(c[1]);
+                if (this.given && (c[2] === 'off' || c[2] === 'on')) return;
                 if (c[2] === 'off' && at !== d.off) { d.off = at; d.closes = 0; changed = true; }
                 else if (c[2] === 'on' && at !== d.on) { d.on = at; changed = true; }
                 else if (c[2] !== 'on' && c[2] !== 'off' && at !== d.standby) { d.standby = at; changed = true; }

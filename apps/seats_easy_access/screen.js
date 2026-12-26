@@ -25,7 +25,7 @@ const EN = {
     '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
     '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.': '2. Each driver picks: ignition on to M1 / to M2 / none. Drivers are told apart by BMW profile.',
     '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.': '3. Ignition off: the exit position; back in with the door shut, or ignition on: the chosen memory.',
-    '앱 작동': 'App', '차 전원 값': 'Car power value', '이전': 'before', '읽는 중': 'reading', '이 차에서 안 옴': 'not given by this car', '읽지 못함': 'could not be read', '지금 시동': 'Ignition now', '마지막 꺼짐': 'last off', '꺼지는 것을 본 적 없음': 'never seen going off', '방금': 'just now', '분 전': ' min ago', '시간 전': ' h ago', '일 전': ' days ago', '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
+    '앱 작동': 'App', '차 전원 값': 'Car power value', '켜짐 · 한 번 주행하면 작동 시작': 'On · works after one drive', '이전': 'before', '읽는 중': 'reading', '이 차에서 안 옴': 'not given by this car', '읽지 못함': 'could not be read', '지금 시동': 'Ignition now', '마지막 꺼짐': 'last off', '꺼지는 것을 본 적 없음': 'never seen going off', '방금': 'just now', '분 전': ' min ago', '시간 전': ' h ago', '일 전': ' days ago', '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
     'M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.': 'M1 and M2 are kept by Comfort, not on the car\'s memory buttons. The seat is moved by Comfort, made by IterioDev.',
 };
 const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함', moved: '시트가 옮겨져 있어 그대로 둠', door: '문 닫힘 · 시동 전 이동', back: '하차 위치로 되돌림' };
@@ -103,11 +103,21 @@ function start(ctx, options) {
         toggle('앱 작동', 149, !!s.appOn, () => { seats.toggleApp(); }, 'app');
         // 0.19.2: what Comfort says of the ignition now, and when it was last seen going off (never: nothing can move)
         const n = s.offSeen, ago = n === null ? '' : n < 1 ? tr('방금') : n < 60 ? n + tr('분 전') : n < 2880 ? Math.floor(n / 60) + tr('시간 전') : Math.floor(n / 1440) + tr('일 전');
-        row(cv, 214, tr('지금 시동'), st ? tr(st.carOn ? '켜짐' : '꺼짐') + ' · ' + (n === null ? tr('꺼지는 것을 본 적 없음') : tr('마지막 꺼짐') + ' ' + ago) : '–', !st ? dim : n === null ? warn : '#f3f5f7');
+        row(cv, 214, tr('지금 시동'), s.unproved ? tr('켜짐 · 한 번 주행하면 작동 시작') : st && st.carOn !== null ? tr(st.carOn ? '켜짐' : '꺼짐') + ' · ' + (n === null ? tr('꺼지는 것을 본 적 없음') : tr('마지막 꺼짐') + ' ' + ago) : '–', !st || st.carOn === null ? dim : n === null ? warn : '#f3f5f7');
         // 0.19.3 (value check): the head unit's own power state now and its values before (kept over a restart)
-        const before = s.power === 'ok' ? s.powers.slice(1) : [];
-        row(cv, 243, tr('차 전원 값'), s.power === 'ok' ? s.powers[0] + (before.length ? ' · ' + tr('이전') + ' ' + before.join(', ') : '')
-            : tr({ waiting: '읽는 중', none: '이 차에서 안 옴' }[s.power] || '읽지 못함'), s.power === 'ok' ? '#f3f5f7' : s.power === 'waiting' ? dim : warn);
+        // 0.20.0: names are long (ENTERTAINMENT_MODE_USER_ON): smaller, and only as many values as fit beside the label
+        const room = 1540 - 990 - cv.textWidth(tr('차 전원 값'), 20, { literal: true }) - 24;
+        let value = s.power === 'ok' ? s.powers[0] : tr({ waiting: '읽는 중', none: '이 차에서 안 옴' }[s.power] || '읽지 못함'), size = 20;
+        if (s.power === 'ok') {
+            const names = s.powers.some((v) => v.length > 8); if (names) size = 16;
+            for (let k = 2; k <= s.powers.length; k++) {
+                const t = s.powers[0] + ' · ' + tr('이전') + ' ' + s.powers.slice(1, k).join(', ');
+                if (cv.textWidth(t, size, { literal: true }) > room) break;
+                value = t;
+            }
+        }
+        cv.text(tr('차 전원 값'), 990, 243, 20, dim, { literal: true });
+        cv.text(value, 1540, 243, size, s.power === 'ok' ? '#f3f5f7' : s.power === 'waiting' ? dim : warn, { align: 'right', literal: true });
         cv.fillRect(990, 256, 550, 1, '#39434f');
         cv.text(tr('운전자별 시동 이동'), 990, 282, 20, '#f3f5f7', { literal: true });
         const list = (s.drivers || []).slice(0, 3);
