@@ -5,6 +5,7 @@
 // Kinds: S (signal and speed), T (speed), A / B (a section's start / end); any other kind is left out.
 // Kept in the app's data folder as my-cams.bin, small and checked, for speed-cams.js; the uploaded file itself is not kept.
 // It stays on this car: no page and no log gives it out again.
+// (0.15.30, app 1.7.6, the user) also from the paired phone app (messages.js, /msg/cams), without the car's screen.
 //   my-cams.bin   'RCAM', u8 version 1, 3 bytes 0, u32 date (20261201; 0 not known), u32 count, then 12 bytes each, little
 //                 endian: lat i32, lon i32 (millionths of a degree), limit u8, kind u8 (0 speed, 16 signal, 4 start, 8 end),
 //                 way u16 (degrees, 0-359)
@@ -85,6 +86,15 @@ function save(dir, b, done) {
         unpack(b, ini, 64, (e2, d) => { const m = !e2 && /^\s*(20\d\d(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))\s*$/.exec(d.toString('latin1')); put(text, m ? Number(m[1]) : 0); });
     });
 }
+/** What is kept now: {count, date}, or null. */
+function info(dir) {
+    let fd = null;
+    try {
+        fd = fs.openSync(path.join(dir, NAME), fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0)); const b = Buffer.alloc(HEAD), st = fs.fstatSync(fd);
+        if (!st.isFile() || fs.readSync(fd, b, 0, HEAD, 0) !== HEAD || b.toString('ascii', 0, 4) !== 'RCAM' || b[4] !== 1) return null;
+        const count = b.readUInt32LE(12); return st.size === HEAD + count * SIZE ? { count, date: b.readUInt32LE(8) } : null;
+    } catch (e) { return null; } finally { if (fd !== null) try { fs.closeSync(fd); } catch (e) {} }
+}
 const HEADER = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>단속 카메라</title><style>' + GIFS.STYLE +
     '.go{display:block;box-sizing:border-box;width:100%;border:2px solid #5a6270;border-radius:12px;padding:20px 12px;text-align:center;background:#1b2027;font-size:22px;font-weight:bold;margin:14px 0}.go small{display:block;font-size:14px;color:#91a1b6;font-weight:normal}' +
     '#st{display:none;border-radius:12px;padding:16px}#st b{display:block;font-size:22px}.ok{background:#14301f}.ok b{color:#5ee08f}.err{background:#3a1f24}.err b{color:#ff8a8a}.now{background:#1b2027}</style><h2>HUD Redline · 단속 카메라</h2>';
@@ -115,4 +125,4 @@ function serve(share, q, r, u) {
         save(dir, Buffer.concat(parts), (v) => { free(); if (v.ok) share.log('share: a speed camera file kept, ' + v.count + ' cameras'); json(v.ok ? 200 : v.error === 'too_large' ? 413 : 400, v); }); });
     q.on('aborted', free); q.on('error', free);
 }
-module.exports = { serve, save, convert, entries, page, NAME, MAX_BYTES, HEAD, SIZE };
+module.exports = { serve, save, info, convert, entries, page, NAME, MAX_BYTES, HEAD, SIZE };

@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.6 (the speed camera file from the phone app)
+
+- The user: the upload of 1.7.5 from the phone app too. HUD message app 1.24, Connection tab, **Upload a camera file**: a phone registered in the car sends the zip or `speedcam.bin` as it is; no QR, no screen open in the car. It shows the date and count of the file the car has and why one was refused.
+- Lead-car helper 0.15.30: `/msg/cams`, sealed with the paired phone's key both ways; the file is checked and kept as with the QR (`cams.js`). The QR page stays, and the car's upload screen names the app.
+- Not tried in a car. Tests: `my-cams`, the phone app's `ScreenTest`.
+
 ## HUD Redline 1.7.5 (a speed camera file of your own, public cameras put back on their road)
 
 - The user, from a mock-up: NAV display setting, Speed cameras, **Upload a camera file (QR)**. A speed camera file the driver downloaded (`speedcam.bin`, or the zip with it as it is) goes from the phone to the car and fills the app's list up there: a camera with none of the list within 100 m that can check the same way is added, and a list camera whose way was not known takes it from the file's within 25 m where they agree (as *likely*, so still shown over the limit). The list's own places, limits and sections stay.

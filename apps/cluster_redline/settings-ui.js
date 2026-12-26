@@ -1423,8 +1423,9 @@ class SettingsPage{
   const f=this.camFile();if(f&&f.at!==this.camWas){this.settings.set('camPageUntil',0);this.open='carCamsFile';this.choice=0;return this.drawCarCamsFile(cv,cfg,targets);}   // it has come
   const local=[];cv.text(tr('Speed cameras')+' · '+tr('Upload a camera file'),100,126,32,'#ef4050',{literal:true});
   [tr('1. Have the speed camera file on the phone (a zip with speedcam.bin)'),tr('2. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('3. Scan the QR on the right and choose the file as it is')].forEach((t,i)=>cv.text(t,100,190+i*46,25,'#f3f5f7',{literal:true}));
-  cv.text(tr('No need to unpack it. Sent once, it stays in use.'),100,344,21,'#c1cddd',{literal:true});
-  cv.text(tr('It is kept on this car only and sent nowhere else.'),100,376,21,'#c1cddd',{literal:true});
+  cv.text(tr('No need to unpack it. Sent once, it stays in use.'),100,328,21,'#c1cddd',{literal:true});
+  cv.text(tr('It is kept on this car only and sent nowhere else.'),100,356,21,'#c1cddd',{literal:true});
+  cv.text(tr('With the HUD message app on the phone: its Connection tab sends it too, without the QR.'),100,384,21,'#c1cddd',{literal:true});
   const left=Math.max(0,(cfg.camPageUntil||0)-Date.now()),why=left?this.pageQr(cv,local,'cams','cams',true,'0.15.29'):tr('Page closed: open it again');
   cv.text(why||tr('Page open')+' · '+Math.ceil(left/60000)+' '+tr('min left'),100,418,21,why?'#ffad45':'#5ee08f',{literal:true});
   this.button(cv,local,tr('Close the page'),84,448,300,64,()=>this.back(),false,'cams-close',24);

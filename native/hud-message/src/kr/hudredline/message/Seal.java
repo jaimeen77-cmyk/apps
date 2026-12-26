@@ -16,14 +16,16 @@ final class Seal {
         c.init(Cipher.DECRYPT_MODE, new SecretKeySpec(Base64.getUrlDecoder().decode(key), "AES"), new GCMParameterSpec(128, b, 0, 12));
         return new String(c.doFinal(b, 12, b.length - 12), StandardCharsets.UTF_8);
     }
-    static String seal(String key, String json) throws Exception {
+    static String seal(String key, String json) throws Exception { return Base64.getEncoder().encodeToString(seal(key, json.getBytes(StandardCharsets.UTF_8))); }
+    /** (1.24) The same as bytes: iv 12 | AES-256-GCM | tag 16. */
+    static byte[] seal(String key, byte[] plain) throws Exception {
         byte[] iv = new byte[12];
         new SecureRandom().nextBytes(iv);
         Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
         c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(Base64.getUrlDecoder().decode(key), "AES"), new GCMParameterSpec(128, iv));
-        byte[] body = c.doFinal(json.getBytes(StandardCharsets.UTF_8)), out = new byte[iv.length + body.length];
-        System.arraycopy(iv, 0, out, 0, iv.length);
-        System.arraycopy(body, 0, out, iv.length, body.length);
-        return Base64.getEncoder().encodeToString(out);
+        byte[] out = new byte[12 + c.getOutputSize(plain.length)];
+        System.arraycopy(iv, 0, out, 0, 12);
+        c.doFinal(plain, 0, plain.length, out, 12);
+        return out;
     }
 }
