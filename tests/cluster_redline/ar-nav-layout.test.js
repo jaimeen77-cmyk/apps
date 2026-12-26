@@ -176,7 +176,7 @@ if (process.argv[2]) {
     { const { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
       spec.settings.forEach((x) => { vals[x.key] = x.default; }); const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't');
       page.selectTab(0); page.open = 'qrLogs'; const cv = new Canvas(1600, 520); page.draw(cv, '', {}); const ids = (cv.targets || []).map((t) => t.id);
-      assert(ids.includes('probelog-on') && ids.includes('roadlog-on') && !ids.includes('powerlog-on') && !ids.includes('arlog-on'), ids.join());
+      assert(ids.includes('probelog-on') && !ids.some((x) => /^roadlog/.test(x)) && !ids.includes('powerlog-on') && !ids.includes('arlog-on'), ids.join());
       (cv.targets.find((t) => t.id === 'probelog-on').act)(); assert.strictEqual(page.config().probeLog, 'on');
       vals.powerCheck = 'on'; assert.strictEqual(page.config().powerCheck, 'off', '(1.5.111) the power-off check stays off'); }
     // (1.5.67, the user: "the text's size still does not change") the guidance text at the HUD's right edge grows inwards

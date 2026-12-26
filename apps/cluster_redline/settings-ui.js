@@ -350,7 +350,7 @@ class SettingsPage{
   if(item.key==='hudPlace')return tr('HUD layout')+' · '+tr('HUD features');
   if(item.key==='clusterPlace')return tr('Cluster layout');
   // (1.4.7, the user) the turn recording only named while it is on (off by default since 1.3.95)
-  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off')+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off');
+  if(item.key==='qrLogs')return 'QR '+tr(cfg.navShare==='on'?'On':'Off')+' · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off');
   // (1.4.2 fix) it showed "Check required" whatever it was set to
   if(item.key==='hudLaneLines')return cfg.hudLaneLines==='on'?tr((LANE_LOOKS.find(o=>o[0]===cfg.hudLaneLook)||LANE_LOOKS[1])[1])+(cfg.hudLaneSides==='on'?' · '+tr('Side lanes'):''):tr('Off');
   if(item.key==='alertSounds'){const n=ALERT_SOUNDS.filter(a=>cfg[a[0]]==='on').length;return n?n+' '+tr('sounds on'):tr('Off');}
@@ -1439,39 +1439,35 @@ class SettingsPage{
   return [top,[blind,x.blind&&x.lampGood?ok:grey]];
  }
  drawQrLogs(cv,cfg,targets){
-  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],rl=x&&x.roadLog||{};
-  const kb=n=>typeof n==='number'?Math.max(1,Math.round(n/1024))+' KB':tr('no file yet');
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[];
   cv.text(tr('QR log collection'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,'QR '+tr(o[1]),84+i*266,146,254,64,()=>set('navShare',o[0]),cfg.navShare===o[0],'qrlog-'+o[0]));
   // (1.3.102) the helper's own error (a refused folder, a port in use) shown as it says it
   const st=!x||cfg.navShare!=='on'?tr('QR off'):x.state==='connected'&&x.error?tr('Lead-car helper')+': '+x.error:x.state!=='connected'?tr('Lead-car helper')+': '+tr('not installed (Store: Cluster Redline lead-car helper)'):!x.listening?tr('opening the page'):tr('Page open')+' · '+tr('scan the code with the phone on the same Wi-Fi as the car');
   // (1.5.22, the user) nav-probe.log (the received turns) is no longer recorded
-  const lines=[['road-alerts.log · '+kb(rl.size)+' · '+tr('Warning recording')+' '+tr(cfg.roadLog==='on'?'On':'Off')+(rl.saved?' · '+rl.saved+' '+tr('saved'):'')+(rl.error?' · '+rl.error:''),'#c1cddd'],
+  const lines=[
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
    ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off')+(cfg.probeLog==='on'?' · '+tr('steering wheel warning check'):''),'#c1cddd'],   /* (1.6.13) */
    [st,x&&x.listening?'#5ee08f':'#ffad45']].filter(l=>l[0]);
   // (1.5.53, the user) the weather recognition and park distance check lines (1.4.28-1.4.30) are no longer shown here
   lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));
-  // (1.3.100) the warnings' recording (road-alerts.log) switched here
-  // (1.5.63, the user) the AR navigation log (ar.log, the AR turn check) switched here too
-  // (1.5.69, the user) the probe log (the app's CPU and memory only) and the warnings' recording: nothing else collected
+  // (1.6.104, the user) the warning recording (road-alerts.log, message.log with it) and Save a miss taken off: the probe log is left
   // (1.6.93) the eDrive preset: one more row, the electric power's value check; while on, its values stand at the right
-  // (1.6.95, the user) the navigation log and the phone message check (1.6.61, 1.6.66) taken off: two rows, larger
-  const ev=cfg.engineProfile==='hybrid',evOn=ev&&cfg.electricCheck==='on',y0=ev?276:290,dy=ev?54:66,bh=ev?44:52;
-  [['probeLog','Probe log (CPU / memory)','probelog'],['roadLog','Warning recording','roadlog']].concat(ev?[['electricCheck','Electric power check','electric']]:[]).forEach(([k,label,id],r)=>{const y=y0+r*dy;
+  // (1.6.95, the user) the navigation log and the phone message check (1.6.61, 1.6.66) taken off: larger rows
+  const ev=cfg.engineProfile==='hybrid',evOn=ev&&cfg.electricCheck==='on',y0=290,dy=66,bh=ev?52:64;
+  [['probeLog','Probe log (CPU / memory)','probelog']].concat(ev?[['electricCheck','Electric power check','electric']]:[]).forEach(([k,label,id],r)=>{const y=y0+r*dy;
    cv.text(tr(label),100,y+bh/2+7,22,'#f3f5f7',{literal:true});
    [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,bh,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
   if(evOn)this.electricLines(this.liveState&&this.liveState.electricCheck).forEach((l,i)=>cv.text(l[0],780,276+i*21,15,l[1],{literal:true}));
   // (1.5.111, the user: "the carOn log screen out") the power-off log's row is gone again (its check found what it was for)
-  this.button(cv,local,tr('Save a miss'),84,448,300,64,()=>{set('roadLogMissAt',Date.now());},false,'roadlog-miss');
-  this.button(cv,local,tr('Report a problem'),784,ev?330:290,220,ev?98:118,()=>this.openReport(),false,'qrlog-report',26);   // (1.6.43, the user)
+  this.button(cv,local,tr('Report a problem'),784,ev?330:290,220,ev?78:64,()=>this.openReport(),false,'qrlog-report',26);   // (1.6.43, the user)
   // (1.4.2) the HUD coordinate grid (grid-overlay.js): shown while this screen is open, to photograph where the
   // windscreen cuts the HUD picture off
   {if(this.gridOn){const cur=String(this.settings.get('layoutPreview')||''),m=/@(\d+)/.exec(cur);if(!/^hud:Grid@/.test(cur)||!m||Date.now()-Number(m[1])>60000)this.settings.set('layoutPreview','hud:Grid@'+Date.now());}
    this.button(cv,local,tr('HUD grid')+' · '+tr(this.gridOn?'On':'Off'),616,146,360,64,()=>{this.gridOn=!this.gridOn;this.settings.set('layoutPreview',this.gridOn?'hud:Grid@'+Date.now():'');this.changed();},!!this.gridOn,'qrlog-grid');}
   // (1.5.47, the user: no longer needed) the fuel economy and wiper value checks (1.5.40-1.5.45) taken off this screen
   const armed=this.clearArmed&&Date.now()-this.clearArmed<5000;
-  this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),400,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
+  this.button(cv,local,armed?tr('Press again to delete'):tr('Delete logs'),84,448,300,64,()=>{if(this.clearArmed&&Date.now()-this.clearArmed<5000){this.clearArmed=null;set('logClearAt',Date.now());}else{this.clearArmed=Date.now();this.changed();}},!!armed,'qrlog-clear');
   if(cfg.navShare==='on'&&x&&x.listening&&urls.length){
    const k=(this.shareIndex||0)%urls.length,url=urls[k].url;let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
    if(code){const box=200,m=Math.floor(box/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=96;cv.fillRect(x0,y0,side,side,'#ffffff');
@@ -1556,7 +1552,7 @@ class SettingsPage{
   const local=[],m=this.reportMade;cv.text(tr('Report a problem'),100,126,32,'#ef4050',{literal:true});cv.text(tr('1. Choose what is wrong'),100,167,21,'#f3f5f7',{font:'bold',literal:true});
   RP.SYMPTOMS.forEach(([id,label],i)=>this.button(cv,local,tr(label),84+(i%3)*310,182+Math.floor(i/3)*66,297,57,()=>{this.reportSymptom=id;this.reportMade=null;this.changed();},this.reportSymptom===id,'report-'+id,26));
   cv.text(tr('2. Press Make the file, then scan the QR'),100,345,21,'#f3f5f7',{font:'bold',literal:true});
-  cv.text(tr('In it: app and helper versions, the values the car sends, the settings now, the warning recording'),100,376,17,'#c1cddd',{literal:true});
+  cv.text(tr('In it: app and helper versions, the values the car sends, the settings now'),100,376,17,'#c1cddd',{literal:true});
   cv.text(tr('Not in it: position, destination, driver names, contacts, music'),100,400,17,'#5ee08f',{literal:true});
   this.button(cv,local,tr('Make the file'),84,448,453,64,()=>this.makeReport(),false,'report-make',28);
   const why=this.pageQr(cv,local,'report','report',!!(m&&!m.error));
