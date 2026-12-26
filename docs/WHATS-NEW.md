@@ -17,9 +17,13 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.19) on the phone. Update the lead-car helper to 0.15.23 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.19) on the phone. Update the lead-car helper to 0.15.24 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.6.115: album covers with CarPlay
+
+Music from an iPhone over CarPlay showed only a note. The cluster's and the HUD's music now show the album cover. Update the lead-car helper to 0.15.24 as well. Not tried in a car yet.
 
 ## 1.6.114: album cover check (CarPlay)
 

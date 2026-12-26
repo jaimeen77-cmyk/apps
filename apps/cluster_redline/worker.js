@@ -661,7 +661,7 @@ function start(ctx) {
               { const sk = mv ? (mv.title || '') + '\u0001' + (mv.artist || '') : null; if (sk && (!songMark || songMark.k !== sk)) { songMark = { k: sk, at: Date.now(), coverIn: null, logged: false }; } }
               if (mv && mv.cover && mv.cover.seq !== musicCoverSeq) { const c = mv.cover; if (coverWait.seq !== c.seq) coverWait = { seq: c.seq, at };
                   if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; if (songMark && songMark.coverIn === null) songMark.coverIn = Date.now() - songMark.at; }
-                  else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
+                  else if ((c.error || !c.kind) && at - coverWait.at >= COVER_WAIT_MS) { musicCover = null; musicCoverSeq = c.seq; } }   // (1.6.115) CarPlay names a new song's cover a second after its title: the last one stays till then, no note between
               // (1.6.19, the user) paused for more than MUSIC_PAUSE_MS (not the short stop between songs): the cluster's album
               // cover dimmed with a pause sign (cover-fill.js)
               if (mv && mv.playing === false) { if (musicPausedAt === null) musicPausedAt = at; } else musicPausedAt = null;

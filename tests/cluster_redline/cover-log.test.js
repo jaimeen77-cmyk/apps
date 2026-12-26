@@ -34,5 +34,11 @@ try{
  // in probe.txt with the probe log on, installed with the helper
  const L=require(path.join(repo,'native/redline-lead/redline-lead'));assert(!/album cover check/.test(L.probeText()));L.command(JSON.stringify({t:'cmd',probeLog:true}));assert(/## album cover check/.test(L.probeText()));
  assert(JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8')).files.some((x)=>x.path==='cover-log.js'));
+ // 1.6.115 / helper 0.15.24: CarPlay's own folder (the user's probe.txt) read and handed over, a 544 x 544 baseline JPEG
+ {const dir='/tmp/mediaramdisk_hu/covers/',had=fs.existsSync('/tmp/mediaramdisk_hu'),file=dir+'cover_test_'+process.pid+'.jpg',q=new PR.Probe(tmp);q.list=[row];
+  try{fs.mkdirSync(dir,{recursive:true});fs.copyFileSync(path.join(__dirname,'fixtures/carplay-cover-544.jpg'),file);
+   q.line('ev '+S+' '+E+' '+item(str(5,'A'),str(3,'T'),str(0x11,file)),1000,10);const c=q.music(1000).cover;assert.deepStrictEqual([c.kind,c.from,c.error],['jpeg','544x544',undefined]);
+   const d=Buffer.from(c.data,'base64'),px=(x,y)=>[0,1,2].map(k=>d[(y*c.w+x)*3+k]),near=(a,b)=>a.every((v,k)=>Math.abs(v-b[k])<12);assert(near(px(20,20),[200,40,40])&&near(px(75,75),[40,60,200]),'the picture\'s colours: '+px(20,20)+' / '+px(75,75));}
+  finally{fs.rmSync(had?file:'/tmp/mediaramdisk_hu',{recursive:true,force:true});}}
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 console.log('PASS: the album cover check: where a song\'s cover is and of what kind, in probe.txt with the probe log on');process.exit(0);
