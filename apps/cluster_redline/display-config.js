@@ -21,11 +21,11 @@ const RL_PARTS=['RlPic','RlBig','RlAhead','RlBottom','RlCompass','RlHeading','Rl
 const NAV_PARTS=[{key:'Direction',label:'Direction',prefix:'hudNav',scale:'navUniformScale',w:240,h:112},{key:'Text',label:'Text',prefix:'hudText',scale:'hudTextScale',w:240,h:48},{key:'Lanes',label:'Lane guidance',prefix:'hudLanes',scale:'hudLanesScale',w:240,h:72},
  // (1.6.15, the user) the distance to the destination (nav-dest.js): off until switched on in Navigation display
  {key:'Dest',label:'Distance to destination',prefix:'hudDest',scale:'hudDestScale',w:160,h:40},
-];   // (1.4.6) Next turn (1.3.43) taken out: the phones never sent the turn after the next one
+];   // (1.6.117) the turn after the next one is drawn with Direction (navRect 'Then'), no part of its own
 const defaults={hudTurnBlindSpot:'off',hudTurnSignals:'off',hudTurnStyle:'arrow',hudTurnColor:'green',hudTurnOffsetX:0,hudTurnOffsetY:0,hudTurnScale:100,hudTurnLeftOffsetX:0,hudTurnLeftOffsetY:0,hudTurnRightOffsetX:0,hudTurnRightOffsetY:0,hudTurnHidden:false,hudTurnLeftHidden:false,hudTurnRightHidden:false,displaySettingsRevision:4,clusterAlertStyle:'circle',navDisplayMode:'all',navColor:'blue',navUniformScale:70,hudTextOffsetX:180,hudTextOffsetY:10,hudTextScale:65,hudLanesOffsetX:210,hudLanesOffsetY:115,hudLanesScale:70,hudAuxTextOffsetY:10,clockZone:'auto',layoutPreview:'',hudDesign:'own',clusterDesign:'own'};
 NAV_PARTS.forEach(p=>{defaults[p.prefix+'Hidden']=false;});
 // (1.6.15) the distance to the destination left of the lanes, off by default; the reroute notice on
-Object.assign(defaults,{hudDestHidden:true,hudDestOffsetX:62,hudDestOffsetY:126,hudDestScale:70,navReroute:'on'});
+Object.assign(defaults,{hudDestHidden:true,hudDestOffsetX:62,hudDestOffsetY:126,hudDestScale:70,navReroute:'on',navThen:'on'});
 // Navigation colours: the arrow (navColor, also the recommended lanes) and the text (navTextColor: distance, road and
 // exit names). navTextColor is kept outside app.json, like the turn signal colour.
 const NAV_COLORS={orange:'#ff9a1f',green:'#3ddc6a',blue:'#37c6ff',white:'#f4f7fb',lime:'#b4ff2a'};   // lime: neon (1.3.86)
@@ -247,7 +247,7 @@ function normalize(raw,out){
  STRETCH.forEach(p=>['ScaleX','ScaleY'].forEach(x=>{const v=raw[p+x];out[p+x]=typeof v==='number'&&isFinite(v)?Math.max(STRETCH_LO,Math.min(STRETCH_HI,Math.round(v/5)*5)):100;}));
  ['hudText','hudLanes','hudThen','hudDest'].forEach(prefix=>['OffsetX','OffsetY','Scale'].forEach(s=>{const k=prefix+s,v=raw[k];if(typeof v==='number'&&isFinite(v))out[k]=s==='Scale'?Math.max(20,Math.min(sizeMax('hud'),Math.round(v/5)*5)):Math.max(-1000,Math.min(1000,Math.round(v)));}));
  NAV_PARTS.forEach(p=>{out[p.prefix+'Hidden']=p.key==='Dest'?raw[p.prefix+'Hidden']!==false:raw[p.prefix+'Hidden']===true;});
- out.navReroute=raw.navReroute==='off'?'off':'on';
+ out.navReroute=raw.navReroute==='off'?'off':'on';out.navThen=raw.navThen==='off'?'off':'on';
  // (1.6.65) the pages opened for a while and the test message: the line at the top had put these back to 0 (policy.js reads
  // them before this), so the settings-to-a-phone and problem-report pages never opened either
  MSG_PARTS.forEach(p=>{['OffsetX','OffsetY'].forEach(x=>{const v=raw[p.prefix+x];if(typeof v==='number'&&isFinite(v))out[p.prefix+x]=Math.max(-1000,Math.min(1000,Math.round(v)));});const s=raw[p.scale];if(typeof s==='number'&&isFinite(s))out[p.scale]=Math.max(50,Math.min(sizeMax('hud'),Math.round(s/5)*5));});
@@ -440,8 +440,10 @@ function grown(cfg,prefix,r){const sx=(cfg[prefix+'ScaleX']||100)/100,sy=(cfg[pr
 // offsets kept (the app's schema has their defaults): 25 px up, the direction and lanes 13 px left (off the right edge), the
 // road name 8 px right (off the right turn signal)
 const NAV_BASE={Direction:[-13,-25],Lanes:[-13,-25],Dest:[-13,-25],Text:[8,-25],CarAlert:[50,-25]};
-function navRect(cfg,key){const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
- if(key==='Then'){const d=navRect(cfg,'Direction'),k=d.w/240;return onHud({x:Math.round(d.x+108*k+cfg.hudThenOffsetX),y:Math.round(d.y+66*k+cfg.hudThenOffsetY),w,h},true);}
+function navRect(cfg,key){
+ // (1.6.117) the turn after the next one: right of the arrow, under its distance; moved and sized with the Direction part
+ if(key==='Then'){const d=navRect(cfg,'Direction'),kx=d.w/240,ky=d.h/112;return onHud({x:Math.round(d.x+107*kx),y:Math.round(d.y+74*ky),w:Math.max(1,Math.round(133*kx)),h:Math.max(1,Math.round(46*ky))},true);}
+ const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
 function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='cluster'&&cfg.clusterDesign==='rl-guide'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.

@@ -1,4 +1,4 @@
-# HUD Redline 1.6.116 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.117 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -122,7 +122,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.25**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.116** at the top right means it is done.
+4. Open the app: **v1.6.117** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -708,7 +708,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | QR Off / QR On | On: the lead-car helper opens a read-only page and a QR shows. Join the **car's hotspot (Wi-Fi)** with the phone and scan it. The address ends in **port 18889** (without 18889 it is another app's page: "Invalid link"). |
 | HUD grid | The whole HUD picture ruled every 50 px with its x and y; a photo of the windscreen shows where it is cut off. Back or leaving the screen ends it. |
 | Warning recording, Save a miss | Taken off in 1.6.104; nothing more is recorded, also where it was on. **Delete logs** deletes a road-alerts.log and message.log left over. |
-| Navigation log | **nav-capture.log** (1.6.106, off by default): checks what the car's own navigation sends, up to six turns ahead and its speed cameras. **It holds the places of cameras and of the car near them**: delete it with **Delete logs** once downloaded, and do not post it. At most 10 MB. |
+| Navigation log | **nav-capture.log** (1.6.106, off by default): checks what the car's own navigation sends, up to six turns ahead, its speed cameras and tunnels (1.6.117). **It holds the places of cameras and of the car near them**: delete it with **Delete logs** once downloaded, and do not post it. At most 10 MB. |
 | Phone message check | Taken off in 1.6.95: what it was for is known. It stops also where it was on; **Delete logs** deletes a phone-check.log left over. |
 | Delete logs | press again within 5 s to delete; the records no longer on the screen (road-alerts.log, message.log, phone-check.log, nav-capture.log, ar.log, power.log, economy.log) and the numbered parts (.1, .2 ...) go too |
 | Probe log (steering wheel warning check) | Since 1.6.13 (helper 0.14.15): while it is on, each change of the driving assistant's values (HMIControlAD, FASuS's assistant displays, the driver model and others) goes into **probe.txt** under *steering wheel / ACC warning changes*, in order. A value check to find how the wheel's yellow and red warning come; nothing shows on the HUD. |
@@ -1276,8 +1276,9 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - **The car's own navigation** (1.6.39): under BMW's own guidance the next turn is also read from the car's route event list and drawn on the HUD (when BMW's own turn value is empty). With no turn to read, the car's own arrow shows. The **Guidance now** line at the bottom of this screen shows the guide (car navigation, CarPlay, Android Auto), who draws the HUD, BMW's own turn value and the event list's.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
 - **Lanes with the car's own navigation** (1.6.113): beside the turn when the car sends them. Whether the Korean navigation does is not checked in a car yet.
-- **Distance to destination** (1.6.15, Nav display setting tab → **Destination · rerouting**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
+- **Distance to destination** (1.6.15, Nav display setting tab → **Turn after next · destination**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
 - **Rerouting notice** (1.6.15, the same menu, on by default): when the distance to the destination grows by more than 300 m at once (a missed exit, a new route) or the car's own navigation recalculates, **Rerouting** shows in the arrow's place for 3 s, then the new arrow (the road name hidden meanwhile).
+- **Turn after next** (1.6.117, the same menu, on by default): with the car's own navigation, when another turn follows the next one within 250 m, a small arrow with **Then 140 m** (the distance between the two) shows under the distance; within 30 m it says **Right after**. It follows the Direction arrow's place and size. With a much larger arrow it can lie over the lane guidance: move the lanes in **Position / size**. Phone navigation does not send the second turn's distance, so it does not show there.
 - **Tunnel value check** (1.6.15): with the QR log collection's **Probe log** on, the navigation events the HUD does not draw (tunnels, toll gates, borders...) are written with their kind, distance and distance to the destination into probe.txt's *errors / warnings* (`nav event tunnel 300 m ...`), to see whether the phone's navigation sends tunnels before a tunnel sign is made.
 
 **Received turns** was taken out in 1.5.22.

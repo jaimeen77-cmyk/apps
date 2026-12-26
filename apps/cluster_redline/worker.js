@@ -17,7 +17,7 @@ const D=require('./display-config'),{navAllowed,auxConfig,rpmOutput,clockText,sp
 const {BatteryVoltage}=require('./battery-voltage');
 const {PROJECTED} = require('./projection-config');
 const {HudGuidance,INTERFACE:HUD_GUIDANCE,INSTANCE:HUD_INSTANCE,METHODS:HUD_METHODS,CHANGED:HUD_CHANGED}=require('./hud-guidance');
-const {RouteEvents,INTERFACE:ROUTE_EVENTS,INSTANCE:ROUTE_INSTANCE,METHODS:ROUTE_METHODS}=require('./route-events');
+const {RouteEvents,gapText,INTERFACE:ROUTE_EVENTS,INSTANCE:ROUTE_INSTANCE,METHODS:ROUTE_METHODS}=require('./route-events');
 const {LaneGuidance,INTERFACE:LANE_INTERFACE,INSTANCE:LANE_INSTANCE,FIELD:LANE_FIELD}=require('./lane-guidance');
 const {DemandSignals}=require('./demand-signals');
 const {demand}=require('./data-demand');
@@ -140,7 +140,7 @@ function start(ctx) {
     const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(faintable(/^Danger$/));let restNow=null,batteryNow=null;
     const arrangeBoxes=new (require('./arrange-boxes').ArrangeBoxes)(hudClient);
     const accOverlay=new (require('./acc-overlay').AccOverlay)(faintable(/^Acc$/)),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(faintable(/^Light$/));let accHudAt=-Infinity;let accLive=null;
-    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
+    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null,thenTurn=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     // (1.4.45) and the parking radar's place while it shows (controller.pdcAvoid, set below each frame)
@@ -608,10 +608,12 @@ function start(ctx) {
             if(config.clusterYieldGuidance==='nosport'&&sportMode(controller.policy.mode))lastYieldAt=-Infinity;
             controller.guidanceYield=config.clusterYieldGuidance!=='off'&&(yieldNow||at-lastYieldAt<8000);
             controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
-            // (1.4.6) Next turn taken out (the phones never sent it): nothing under the HUD's arrow
-            const thenTurn=null;
             // (1.6.15, the user) the distance to the destination (Dest part) and "Rerouting" for 3 s when the route changes
             const destGuide=hudKey&&commonManeuver.active?hudKey:null,destMiles=/\b(mi|yd|ft)$/.test(String(maneuverState.distanceText||''));
+            // (1.6.117, the user) the turn after the next one under the arrow, with the car's own navigation: the phones do not
+            // send it with a distance (taken out in 1.4.6 for them). It stays while the arrow is held through a gap.
+            if(config.navThen==='off'||!routeKey||commonManeuver.provider!=='NONE'||!maneuverState.visible)thenTurn=null;
+            else if(!maneuverState.held){const t=routeEvents.next(at,routeKey,maneuverState);thenTurn=t?Object.assign({},t,{text:gapText(t.gap,destMiles)}):null;}
             destTrack.update(at,destGuide,D_DEST.toGoOf(maneuverState.visible?maneuverState:null,laneData),maneuvers.state==='CALCULATING_ROUTE');
             const destNow=destTrack.read(at,destGuide),reroute=!!(destNow.reroute&&config.navReroute!=='off'&&collection.parts.direction),destText=destGuide&&!config.hudDestHidden?D_DEST.text(destNow.m,destMiles):null;
             controller.navigation=Object.assign({},maneuverState,{visible:!!(visible||reroute||destText&&maneuverState.visible),maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn,reroute,destText});
@@ -738,7 +740,7 @@ function start(ctx) {
             // (1.6.66, helper 0.15.1, the user: messages, app notifications and calls without an app on the phone?) phone-check.log
             const phoneCheckOn = live && config.appEnabled && config.phoneCheck === 'on' && !!ctx.dataDir;
             navCamLog.set(capOn); vehicleAlerts.onReply = capOn ? navCamReply : null;
-            if (capOn) { navCamLog.guide(commonManeuver, maneuvers.state); navCamLog.tick(at, hudGuidance.sub); navCamLog.turns(at, routeEvents.sub); drawnWatch(); }
+            if (capOn) { navCamLog.guide(commonManeuver, maneuvers.state); navCamLog.tick(at, hudGuidance.sub); navCamLog.turns(at, routeEvents.sub); navCamLog.tunnels(at, routeEvents.sub); drawnWatch(); }
             vehicleAlerts.tick(at, capOn || alertsOn && (config.hudCarAlerts === 'camera' || config.hudCarAlerts === 'all'));
             const signAlerts = alertsOn ? traffic.alerts(at, config.hudCarAlerts, trafficOk(TRAFFIC_FIELDS[2][1])) : null, routeAlerts = alertsOn ? vehicleAlerts.read(at, config.hudCarAlerts) : null;
             const carAlerts = signAlerts || routeAlerts ? { speeding: (signAlerts && signAlerts.speeding) || (routeAlerts && routeAlerts.speeding) || null,

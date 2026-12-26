@@ -72,6 +72,13 @@ const reply=(ev)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInView
  {const two=await next([300,420,900,1500,2500,4000,6000].map(m=>bend(m,{distanceToDestination:9000-m})));assert.strictEqual(two[0].v.length,6);assert.deepStrictEqual(two[0].v.slice(0,2).map(x=>[x.m,x.d,x.turn.direction]),[[300,8700,'LEFT'],[420,8580,'LEFT']]);assert(JSON.stringify(two[0].v).length<3600);await next([bend(3000),bend(3200)]);}
  assert.strictEqual((await next([bend(2900),bend(3100)])).length,0);assert.strictEqual((await next([bend(400)])).length,1);assert.strictEqual((await next([bend(340)])).length,1);assert.strictEqual((await next([])).length,1);
  assert(/refused/.test((await next(0))[0].v)&&/error: no/.test((await next(new Error('no')))[0].v));n.turns(at+4000,null);assert.strictEqual(n.take()[0].v,'not available');
+ // 1.6.117: tunnels, asked for on their own; a car that refuses them does not lose its turns. No name is kept
+ {let ans=reply([bend(300),{tunnel:{uid:3,name:'Namsan',length:1200,distanceToDestination:4000,formattedDistance:{rawDistance:800,distance:'800',unit:'METER'}}}]),types=null,k=0;
+  const u=new NavCamLog(()=>t,(p,m,a)=>{types=a.viewConfigs[0].viewport.includedTypes;return Promise.resolve(ans);},()=>wall),ask=async()=>{k+=2000;u.tunnels(k,el);await wait();return u.take();};
+  u.tunnels(0,el);assert.strictEqual(types,null,'off: not asked');u.set(true);let x=await ask();assert(types.includes('INCLUDE_TUNNELS'));
+  assert.strictEqual(x.length,1);assert.deepStrictEqual([x[0].k,x[0].v.length,x[0].v[0].kind,x[0].v[0].m,x[0].v[0].d,x[0].v[0].raw.length],['event tunnel',1,'tunnel',800,4000,1200]);assert(!/Namsan/.test(JSON.stringify(x)));
+  assert.strictEqual((await ask()).length,0);ans={GuidanceEventListError:3};assert(/refused/.test((await ask())[0].v));
+  assert(!require('../../apps/cluster_redline/route-events-config').queryParams().viewConfigs[0].viewport.includedTypes.includes('INCLUDE_TUNNELS'),'the HUD\'s own question unchanged');}
  // BMW's own turn and what the car draws itself, each change once
  n.dart({maneuver:bend(100)});n.dart({maneuver:bend(98)});n.dart(null);assert.deepStrictEqual(n.take().map(x=>x.v&&x.v[0].m),[100,null]);
  const draw=(type,scene,e)=>n.drawn({viewId:'HUD.RB.Main',viewContent:{type:{contentType:type},ramsesSceneId:scene,associatedEvent:e}});

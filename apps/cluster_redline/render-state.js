@@ -33,6 +33,7 @@ function partKey(s,d,name,sub){
  return JSON.stringify([style,name,sub||'',value]);
 }
 function navKey(s,part){
+ if(part==='Then'){const c=s.config,n=s.navigation,t=n&&n.then;return D.navAllowed(c,s.mode)&&n&&n.visible&&n.maneuverVisible!==false&&!n.reroute&&!c.hudNavHidden&&t&&t.maneuver?[t.maneuver,t.exitNumber,t.text,c.navColor,c.navTextColor,c.navArrowStyle]:null;}
  const c=s.config,n=s.navigation,on=D.navAllowed(c,s.mode)&&n&&n.visible,p=D.NAV_PARTS.find(p=>p.key===part);
  if(!on||c[p.prefix+'Hidden'])return null;
  // (1.6.15) "Rerouting" in the Direction part's place; the distance to the destination as long as it is known
@@ -40,8 +41,7 @@ function navKey(s,part){
  if(part==='Dest')return n.destText?[n.destText,c.navTextColor]:null;
  if(part==='Text'&&n.reroute)return null;
  if(part!=='Lanes'&&n.maneuverVisible===false)return null;
- if(part==='Direction')return [n.kind,n.branchType,n.maneuver,n.exitNumber,n.distanceText,c.navColor,c.navTextColor,c.navArrowStyle,c.navSteps,c.navNear];
- if(part==='Then')return n.then&&n.then.maneuver?[n.then.maneuver,n.then.exitNumber,n.then.gap,c.navColor,c.navTextColor,c.navArrowStyle]:null;
+ if(part==='Direction')return [n.kind,n.branchType,n.maneuver,n.exitNumber,n.distanceText,c.navColor,c.navTextColor,c.navArrowStyle,c.navSteps,c.navNear].concat(n.then&&n.branchType?['then']:[]);
  if(part==='Text')return n.description?[n.description,c.navTextColor]:null;
  const lanes=n.lanes;return lanes&&lanes.visible?[c.navColor,c.navArrowStyle,lanes.lanes]:null;
 }
@@ -73,6 +73,7 @@ function key(s,d){
   if(c[d+'Design']&&c[d+'Design']!=='own'&&!c[d+'RpmGaugeHidden'])values.push(['redline',require('./redline-hud').key(k,d)]);
  }
  if(d==='hud')D.NAV_PARTS.forEach(p=>{const n=navKey(s,p.key);if(n)values.push([p.key,n,D.navRect(c,p.key)]);});
+ if(d==='hud'){const n=navKey(s,'Then');if(n)values.push(['Then',n,D.navRect(c,'Then')]);}
  if(d==='hud'&&s.turnInLayer){const sides=D.turnSides(c,s.indicator,s.turnLit,!!s.turnPreview);if(sides.length)values.push(['turn',sides,c.hudTurnStyle,c.hudTurnColor,D.turnCount(c,s.turnStep,!!s.turnPreview),sides.map(v=>D.turnRect(c,v))]);}
  // (1.4.45) the parking radar's place while it shows: the parts under it left out
  // (1.5.60) the AR navigation layout's arrow
