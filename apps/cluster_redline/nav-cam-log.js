@@ -17,10 +17,13 @@
 // gap between two turns); the cameras: 'camera full', every member the car sends, texts and coordinates too, once for each camera
 // and again when it changes (its guiding step), and 'here', the car's own place and heading as a camera of the car comes within
 // 1 km (a camera sent without coordinates can still be placed).
+// (1.6.117, the user: the car's own guidance names a tunnel, the log had none) the app had never asked for tunnels:
+//   event tunnel  what else the route has ahead when tunnels are asked for (INCLUDE_TUNNELS), as sent without its name
 // Read only: no view is registered. No road name, destination or description of a turn is kept, and no coordinate of one: the
 // angle and the two roads' rough lengths only. Places are written for cameras alone ('camera full', 'here').
 const {shownDistance}=require('./vehicle-alerts');
 const {queryParams}=require('./route-events-config');
+const TUNNEL_TYPES=['INCLUDE_ACTIVE_MANEUVERS','INCLUDE_DESTINATIONS','INCLUDE_TUNNELS','INCLUDE_ALONG_MAIN_ROAD'],TURN_KINDS=['intersection','branch','roundabout','alongMainRoad','laneChange','destinationManeuver','passiveManeuver'];
 const POLL_MS=2000,CONFIG_MS=30000,QUEUE=80,RAW=1500,MAX_VIEWS=8,TURNS=6,FULL=3600,HERE_M=1000,SEEN=400;
 const CAM=/camera|speed|school|zone|hazard|danger|warn/i;
 const PRIVATE=/description|destination|name|road|street|text|address|position|coordinat|lat|lon|poi/i;
@@ -72,7 +75,7 @@ function eventOf(e){
 const keyOf=x=>x.kind+'|'+(x.m===null?'-':!x.raw&&x.m>500?'~'+Math.round(x.m/500):shownDistance(x.m))+'|'+(x.turn?JSON.stringify(x.turn):'')+'|'+(x.raw?JSON.stringify(Object.assign({},x.raw,{formattedDistance:0,distanceToDestination:0,uid:0})):'');
 class NavCamLog{
  constructor(clock,call,wall){this.clock=clock;this.call=call;this.wall=wall||Date.now;this.on=false;this.epoch=0;this.reset();}
- reset(){this.last={};this.queue=[];this.configs={};this.pending=false;this.lastPoll=-Infinity;this.asking=false;this.lastAsk=-Infinity;this.cam=null;this.seen=new Set();this.epoch++;}
+ reset(){this.last={};this.queue=[];this.configs={};this.pending=false;this.lastPoll=-Infinity;this.asking=false;this.lastAsk=-Infinity;this.askingTunnel=false;this.lastTunnel=-Infinity;this.cam=null;this.seen=new Set();this.epoch++;}
  set(on){if(on===this.on)return;this.on=on;this.reset();}
  /** A line when the value differs from the last one under this name. */
  note(k,v,key,max){
@@ -120,6 +123,18 @@ class NavCamLog{
    const v=Array.isArray(r.viewContent)&&r.viewContent[0],ev=v&&Array.isArray(v.eventsInView)?v.eventsInView:[];
    this.events('event turn',ev.map(eventOf).filter(Boolean).slice(0,TURNS),FULL);
   }).catch(e=>{if(mine())this.note('event turn','error: '+String(e&&e.message||e).slice(0,100));}).then(()=>{if(mine())this.asking=false;});
+ }
+ /** (1.6.117) The events other than turns when tunnels are asked for, every 2 s: a question of its own, so a car that refuses
+  *  the type still has its turns written. */
+ tunnels(now,sub){
+  if(!this.on||this.askingTunnel||now-this.lastTunnel<POLL_MS||!sub||sub.available!==true||sub.error||!sub.proxy)return;
+  this.lastTunnel=now;this.askingTunnel=true;const epoch=this.epoch,mine=()=>epoch===this.epoch,q=queryParams();q.viewConfigs[0].viewport.includedTypes=TUNNEL_TYPES.slice();
+  Promise.resolve().then(()=>this.call(sub.proxy,'queryContent',q,1000)).then(r=>{
+   if(!mine())return;const err=r&&r.GuidanceEventListError;
+   if(!r||err!==0&&err!=='NO_ERROR'){this.note('event tunnel','refused: '+String(err).slice(0,40));return;}
+   const v=Array.isArray(r.viewContent)&&r.viewContent[0],ev=v&&Array.isArray(v.eventsInView)?v.eventsInView:[];
+   this.events('event tunnel',ev.map(e=>{const x=eventOf(e);if(x&&!x.raw&&TURN_KINDS.indexOf(x.kind)<0){delete x.turn;x.raw=plain(e[Object.keys(e).find(k=>e[k]!==undefined&&e[k]!==null)],0);}return x;}).filter(x=>x&&TURN_KINDS.indexOf(x.kind)<0));
+  }).catch(e=>{if(mine())this.note('event tunnel','error: '+String(e&&e.message||e).slice(0,100));}).then(()=>{if(mine())this.askingTunnel=false;});
  }
  /** The public list's camera ahead now ({m, limit, ...} or null). */
  listCam(c){

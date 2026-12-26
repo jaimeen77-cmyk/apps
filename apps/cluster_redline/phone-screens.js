@@ -10,7 +10,7 @@ const MOST = 6, LONG = 20000;
 const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
 const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'].concat(ACC);   // link...: Phone call / message, switched on HUD arrangement
 // not the HUD's look: kept as set in each car (limits, units, sources, what the car's own signals need, checks)
-const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|hudLaneSensitivity|hudWarmOil|hudWarmRpm|hudRestHours|hudRestRepeat|hudBatteryLow|hudIceTemp|hudIceColdTemp|navShare|navProbeLog|navProbeReset95|navReroute)$|LayoutSlot\d$/;
+const OWN = /^(hudCarCams|hudRoadAlerts|hudHideWaze|hudAnimation|hudTrafficMode|hudLaneSensitivity|hudWarmOil|hudWarmRpm|hudRestHours|hudRestRepeat|hudBatteryLow|hudIceTemp|hudIceColdTemp|navShare|navProbeLog|navProbeReset95|navReroute|navThen)$|LayoutSlot\d$/;
 /** The settings a saved screen holds, from the schema and the defaults. */
 function keys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), ['hudRlLayouts']))).filter((k) => (MF.mine('hud', k) || MORE.indexOf(k) >= 0) && !OWN.test(k)); }
 /** A place or a size: only right on a HUD of the same size. */

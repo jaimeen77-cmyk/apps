@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.117 (the turn after the next one; value check: tunnels)
+
+- With the car's own navigation the HUD shows **the turn after the next one** when it follows within 250 m: a small arrow, "Then" and the distance between the two under the next turn's distance, or "Right after" within 30 m. The user chose it from two mock-ups. Removed in 1.4.6 because the phones never sent it with a distance; the user's nav-capture.log of 1.6.115 has the car's own navigation sending up to six turns, each with its distance to the destination. Phone guidance is as before.
+- It moves and sizes with the Direction part and stays within its width (the windscreen's view ends there by default), so the label is over the distance, not before the arrow as in the mock-up. A highway exit's words move up a little for it.
+- Navigation display settings, **Turn after next · destination** (was Destination · rerouting): the switch, on by default.
+- **Tunnels (value check):** the user's log had none though the car's own guidance named one: the app had never asked for them. While the **Navigation log** is on, nav-capture.log has *event tunnel*, asked for with `INCLUDE_TUNNELS`; no names are kept. Nothing on the HUD.
+- Not tried in a car. The helper is unchanged. Tests: `next-turn` (was `next-turn-removed`), `nav-cam-log`.
+
 ## HUD Redline 1.6.116 (the phone's battery among the readouts), lead helper 0.15.25, phone app 1.20
 
 - Additional info: **Phone battery charge**, asked for by the user and chosen from mock-ups. On the Cluster Redline layout (HUD and cluster) its gauge is a phone seen from the front whose screen fills from below: green, yellow to 30 %, red from 15 %, with a flash of lightning while it charges. The other layouts draw it as their own bar or text, red from 15 % where they colour a readout.
