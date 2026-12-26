@@ -415,8 +415,9 @@ const partsOf=pv=>pv&&pv.part?[pv.part].concat(pv.also||[]):[];
 function previewShows(pv,on,match){return !!(pv&&(match(pv.part||'')||(pv.also||[]).some(p=>match(p))||pv.display==='hud'&&(pv.mode==='all'||(pv.mode==='on'||pv.mode==='dimon')&&on)));}
 // (1.6.84) while a part of the HUD is placed: the parts selected ('+' between them), all others drawn at FAINT; null with any
 // other preview. (1.6.86, the user: "those really on stayed as strong as the one selected") one part at a time too, not only
-// with the Faint look: what is on in the car at that moment shows behind it
-const FAINT=0.35;function faintPart(pv){return pv&&pv.display==='hud'&&pv.mode!=='all'&&pv.part&&!/^(Screen|Grid)$/.test(pv.part)?partsOf(pv).join('+'):null;}
+// with the Faint look: what is on in the car at that moment shows behind it. (1.6.123) Design is the whole screen too (a
+// favorite just loaded), not a part
+const FAINT=0.35;function faintPart(pv){return pv&&pv.display==='hud'&&pv.mode!=='all'&&pv.part&&!/^(Screen|Grid|Design)$/.test(pv.part)?partsOf(pv).join('+'):null;}
 // HH:MM in the head unit's local time, or fixed UTC+9 when the system clock has no Korean time zone.
 function clockText(cfg,date){const d=date||new Date(),t=cfg.clockZone==='utc9'?new Date(d.getTime()+9*3600000):d,h=cfg.clockZone==='utc9'?t.getUTCHours():t.getHours(),m=cfg.clockZone==='utc9'?t.getUTCMinutes():t.getMinutes();return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 // (1.3.107) a part moved or enlarged stays on the HUD (800 x 480): it stops at the edge instead of going off it

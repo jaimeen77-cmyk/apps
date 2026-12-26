@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.123: a favorite just loaded shows at full strength
+
+- In 1.6.122 the HUD preview was faint after loading a favorite, for as long as the Favorites screen stayed open. Fixed.
+
 ## 1.6.122: a favorite leaves the drive modes alone
 
 Loading a favorite changes the HUD's look, the vehicle settings and the rest, and leaves the drive-mode display, BC mode and the cluster as they are. The status line in HUD display setting names the drive mode, and says when only the guidance is Redline. Not tried in a car yet.

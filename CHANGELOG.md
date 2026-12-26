@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.123 (a favorite just loaded shows at full strength)
+
+- Found by the check of 1.6.122: after **Load** on the Favorites screen the whole HUD preview (layout, features, guidance) was drawn at 35 % for as long as that screen stayed open. 1.6.122 previews a loaded favorite as `Design` (the common screen), which counted as a part being placed, so everything else was drawn faint. `Design` is now a whole-screen preview, like `Screen`. What is loaded, and the HUD after leaving the screen, were right.
+- Not tried in a car. Tests: `favorite-tryout`, `hud-arrange`.
+
 ## HUD Redline 1.6.122 (a favorite leaves the drive modes and the cluster alone; the HUD status line says why)
 
 - A cafe user had Sport, Comfort and Eco set to the stock display and still read "HUD now: Redline shown". Reproduced in two cases, both as set: route guidance on (the **Navigation display** setting shows the Redline guidance over the stock HUD in every drive mode, by default), and a drive mode of **Other modes**, such as Adaptive, set to the Redline app. Which of the two it was is not known. The line said the same for both.
