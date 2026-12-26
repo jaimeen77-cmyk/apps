@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.109 (the phone app 1.18 comes with it), lead helper 0.15.21, phone app 1.18
+
+- The user: the phone's Decorate tabs in the order design, shown items, arrangement (it was design, arrangement, shown items), as the places are set once the design and the items are chosen.
+- The car app and the helper are otherwise as before. Tried in a browser at a phone's size, not on a phone yet.
+
 ## HUD Redline 1.6.108 (the phone app 1.17 comes with it), lead helper 0.15.20, phone app 1.17
 
 - The user, on the phone app's arrangement: pressing one of the features that are on went back up to the size, "so it takes time to find the one I want". One chosen in the list now stays under the finger; the picture stays on top as before, so it can be dragged at once. Choosing in the picture still shows its size.
