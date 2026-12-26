@@ -13,8 +13,8 @@ const screen = (id, o, small) => ({ id, name: '화면 ' + id, small: !!small, sa
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 (async () => {
     // what a saved screen holds: the look, the places and what is on; nothing of the car, the phone link or the modes
-    ['hudDesign', 'hudAuxConfig', 'hudAlertStyle', 'hudOffsetX', 'hudRlLayouts', 'hudHeadway', 'hudHeadwayOffsetX', 'hudWeather', 'hudTurnSignals', 'hudLaneLines', 'hudCarAlerts', 'navColor', 'musicLook', 'linkTel', 'hudMsgOffsetX'].forEach((k) => assert(KEYS.includes(k), k));
-    ['hudModeSetup', 'bcHudPages', 'hudMsg', 'hudHeadwayCorrection', 'hudHeadwayGapUnit', 'engineProfile', 'hudAnimation', 'driveLock', 'linkWeather', 'favorite1', 'clusterDesign', 'navShare', 'hudTpmsLow', 'layoutPreview'].forEach((k) => assert(!KEYS.includes(k), k));
+    ['hudDesign', 'hudAuxConfig', 'hudAlertStyle', 'hudOffsetX', 'hudRlLayouts', 'hudHeadway', 'hudHeadwayOffsetX', 'hudWeather', 'hudTurnSignals', 'hudLaneLines', 'hudCarAlerts', 'navColor', 'musicLook', 'linkTel', 'hudMsgOffsetX', 'hudTpmsLow', 'hudTpmsUnit', 'hudIceTemp', 'hudWarmRpm', 'hudLaneSensitivity', 'arrangeWas'].forEach((k) => assert(KEYS.includes(k), k));
+    ['hudModeSetup', 'bcHudPages', 'hudMsg', 'hudHeadwayCorrection', 'hudHeadwayGapUnit', 'engineProfile', 'hudAnimation', 'driveLock', 'linkWeather', 'favorite1', 'clusterDesign', 'navShare', 'hudCarCams', 'layoutPreview'].forEach((k) => assert(!KEYS.includes(k), k));
     // every feature of HUD arrangement is switched with settings a saved screen holds; where the car's own ACC shows fits the car, so its place stays
     { const AB = R('arrange-boxes'), cfg = P.settings({}); AB.FEATURE_PARTS.forEach((p) => [true, false].forEach((on) => { const r = AB.switched(on ? Object.assign({}, cfg, { hudMsg: 'on' }) : cfg, p, on, {}); if (r) Object.keys(r.values).forEach((k) => assert(KEYS.includes(k) || k === 'hudMsg' || /^hud(Acc|Msg)Hidden$/.test(k), p.key + ' ' + k)); })); }
     // a list from outside is checked: unknown keys, kinds, choices and numbers out of range left out

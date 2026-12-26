@@ -74,7 +74,7 @@ const DOOR_KEYS=Object.keys(D.defaults).filter(k=>/^hudDoor/.test(k));
 const DRIVER_ITEM={key:'driverProfiles',label:'Settings per driver',type:'action'};
 // Vehicle alerts (vehicle-alerts.js): kept outside app.json, like the turn signals.
 const ALERT_KEYS=Object.keys(D.defaults).filter(k=>/^hudCarAlert/.test(k));
-const ALERT_ITEM={key:'hudCarAlerts',label:'Vehicle alerts',type:'choice',options:[['off',tr('Off')],['speed',tr('Speeding')],['school',tr('School zone')],['camera',tr('Speed camera')],['all',tr('Show all')]]};
+const ALERT_ITEM={key:'hudCarAlerts',label:'Vehicle alerts',type:'choice',options:[['off',tr('Off')],['speed',tr('Speeding')],['school',tr('School zone')],['camera',tr('Speed camera')]].concat([['speed','Speeding','school','School zone'],['speed','Speeding','camera','Speed camera'],['school','School zone','camera','Speed camera']].map(([a,x,b,y])=>[a+'+'+b,tr(x)+' · '+tr(y)]),[['all',tr('Show all')]])};
 // Screens whose buttons are the cursor's stops (layoutActions).
 // The design picker (1.3.48): the default design's two alert styles first, as Redline layouts ('Jam' layouts), then
 // the Redline app layouts; a design chosen, then its auxiliary values (or none)
@@ -494,8 +494,8 @@ class SettingsPage{
  // a page's setup begins: the page as it is now, over what the display shows (put back when it ends)
  bcBegin(hmi,page,d,setup){const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null,own=d==='hud'?BF.ownOf(setup):null,snap=this.bcSnap(d);
   // (1.6.99) a page with its own features: they are set up with it, the common ones back when it ends
-  if(own)this.featKeys().concat('arrangeWas').forEach(k=>{const v=this.settings.get(k);snap[k]=v!==undefined?v:defaultOf(this.settings.schema,k);});
-  this.bcEdit={hmi,page,display:d,snap,bc,step,own:!!own};this.editKeep(d,snap);if(own)this.setValues(BF.unpack(own,this.featKeys(),k=>defaultOf(this.settings.schema,k)));
+  if(own)this.featKeys().concat('arrangeWas').forEach(k=>{const v=this.settings.get(k);snap[k]=v!==undefined?v:k==='arrangeWas'?'{}':defaultOf(this.settings.schema,k);});
+  this.bcEdit={hmi,page,display:d,snap,bc,step,own:!!own,left:own?BF.leftOf(own):[]};this.editKeep(d,snap);if(own)this.setValues(Object.assign(BF.unpack(own,this.featKeys(),k=>defaultOf(this.settings.schema,k)),{arrangeWas:own.was||'{}'}));
   if(f&&setup.kind==='redline'&&!(bc&&step===page))f.put(d,setup);else this.pageMark(setup,d);}
  // a page's or a drive mode's setup ends: the settings before it back (shown: left as shown), and the BC page if BC mode came or
  // the page changed meanwhile
@@ -506,7 +506,8 @@ class SettingsPage{
  editLeave(){if(!this.bcEdit)return;if(this.open==='layout'||this.open==='layoutPresets')this.bcDone();else this.bcCancel();}
  // (1.6.99) the settings a BC page's own features are made of, and what the page keeps of them
  featKeys(){return this._featKeys||(this._featKeys=BF.keys(this.settings.schema,DEFAULTS));}
- featPack(get,places){const v={};this.featKeys().forEach(k=>{v[k]=get(k);});return BF.pack(v,this.featKeys(),k=>defaultOf(this.settings.schema,k),places);}
+ // left: those the page leaves to the common ones (a screen of the phone without them)
+ featPack(get,places,left){const v={arrangeWas:get('arrangeWas')};this.featKeys().forEach(k=>{v[k]=get(k);});return BF.pack(v,this.featKeys(),k=>defaultOf(this.settings.schema,k),places,left);}
  // a page's or a mode's setup whose features are the common ones: its layout only
  layoutOnly(){return !!this.bcEdit&&!this.bcEdit.own;}
  // back to the common features (pressed twice within 4 s); its layout stays
@@ -517,7 +518,7 @@ class SettingsPage{
   this.editEnd(e,false);this.draft=null;this.open='bc';this.choice=0;this.changed();return true;}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
   const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=this.settings.get(k);if(v!==undefined)layout[k]=v;});layout[d+'RlMarkHidden']=!D.markOn(c,d);if(d==='hud')layout.hudRlNixieHidden=!D.nixieOn(c);
-  all[e.hmi][e.page]=Object.assign({kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));if(e.own)all[e.hmi][e.page].features=this.featPack(k=>this.settings.get(k),true);this.settings.set(pk,JSON.stringify(all));
+  all[e.hmi][e.page]=Object.assign({kind:'redline',design:c[d+'Design']||'own',aux:c[d+'AuxConfig'],alert:c[d+'AlertStyle'],layout},D.lookOf({design:c[d+'Design'],look:c[D.LOOK_KEY[d]]}));if(e.own)all[e.hmi][e.page].features=this.featPack(k=>this.settings.get(k),true,e.left.filter(k=>this.settings.get(k)===e.snap[k]||this.settings.get(k)===undefined));this.settings.set(pk,JSON.stringify(all));
   // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
   // stayed on the common screen, another page's on the page shown
   this.editEnd(e,!!(e.bc&&e.step===e.page&&f&&f.nowOn(d)&&f.current()===e.page));this.open='bc';this.choice=0;this.changed();return true;}
@@ -712,12 +713,12 @@ class SettingsPage{
   if(cfg.hudCarAlerts==='off')return '';const head=tr('Vehicle alerts'),a=this.liveState&&this.liveState.vehicleAlerts;if(!a)return head+': '+tr('waiting for the background app');
   const parts=[],o=a.overlay||{};
   // speeding / children signs: the camera's sign recognition and the vehicle speed (received counts)
-  if(cfg.hudCarAlerts!=='camera'){const s=a.signs||[],n=f=>{const e=s.find(x=>x.field===f);return !e||!e.configured?'X':String(e.received);};
+  if(D.alertHas(cfg.hudCarAlerts,'speed')||D.alertHas(cfg.hudCarAlerts,'school')){const s=a.signs||[],n=f=>{const e=s.find(x=>x.field===f);return !e||!e.configured?'X':String(e.received);};
    // (1.6.52) in brackets the last values: the car's class (the limit / 5) and the number the camera read
    const g=a.diagnostics||{},last=v=>v===null||v===undefined?'':' ('+v+')';
    parts.push(tr('Sign recognition')+' '+n('TrafficSignRecognition')+last(g.rawClass)+' · '+tr('Camera')+' '+n('TrafficSignRecognitionFrontCamera')+last(g.lastCamera)+' · '+tr('Speed')+' '+n('statusCarSpeed2'));}
   // speed cameras: the navigation's route events
-  if(cfg.hudCarAlerts==='camera'||cfg.hudCarAlerts==='all'){const k=x=>(a.kinds&&a.kinds[x])||0;
+  if(D.alertHas(cfg.hudCarAlerts,'camera')){const k=x=>(a.kinds&&a.kinds[x])||0;
    parts.push(a.state==='waiting'?tr('route events not available yet'):a.state==='types_rejected'?tr('the car refused the alert query'):!a.replies?tr('Speed camera')+' '+tr('no reply yet'):tr('Speed camera')+' '+(k('speedCamera')+k('speedSectionCamera'))+'/'+a.replies);}
   // (1.6.52) the public list needs the car's position, which the car gives only to the helper (root)
   if(cfg.hudCarCams!=='nav'&&a.list&&a.list.helper===false)parts.push(tr('camera list: helper not installed'));
@@ -2134,7 +2135,7 @@ class SettingsPage{
  // the settings a saved screen changes for a target, or null
  phoneChanges(screen,g){
   const schema=this.settings.schema,small=D.isSmallHud(),v=PS.fitted(screen,small),same=screen.small===small;
-  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{});all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},PS.screenOf(v),{features:this.featPack(k=>v[k],same)});return {bcHudPages:JSON.stringify(all)};}
+  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{});all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},PS.screenOf(v),{features:this.featPack(k=>v[k],same,this.featKeys().filter(k=>v[k]===undefined&&!(PS.isPlace(k)&&!same)))});return {bcHudPages:JSON.stringify(all)};}
   if(g.kind==='mode'){const all=D.modeSetupCopy(this.config(),'hud'),out={};all[g.group]={out:'redline',screen:PS.screenOf(v)};D.MODE_GROUPS.forEach(k=>{out[k]={out:all[k].out};if(all[k].screen)out[k].screen=all[k].screen;});return {hudModeSetup:JSON.stringify(out)};}
   // made on the other HUD: this HUD's own places of that layout, as with a layout chosen here
   const over=(at)=>same?v:Object.assign(this.designSwitch(v.hudDesign,'hud',at),v);
@@ -2147,7 +2148,7 @@ class SettingsPage{
  phoneTake(id){
   const p=this.phoneList(),G=this.phoneGet,s=p.list.find(x=>x.id===id);if(!G)return false;
   if(!p.on||!s){this.phoneSaid={text:tr('The phone is not connected now'),bad:true,at:Date.now()};this.changed();return false;}
-  const g=G.target,changes=this.phoneChanges(s,g),was={},now=Date.now();Object.keys(changes).concat(g.kind==='bc'?this.modeEditKeys('hud'):[]).forEach(k=>{const x=/RlLayouts$/.test(k)?this.settings.get(k)||'{}':/^favorite|^bc|ModeSetup$/.test(k)?this.settings.get(k)||'':BC.valueOf(this.settings,k);was[k]=x!==undefined?x:defaultOf(this.settings.schema,k);});
+  const g=G.target,changes=this.phoneChanges(s,g),was={},now=Date.now();Object.keys(changes).concat(g.kind==='bc'?this.modeEditKeys('hud'):[]).forEach(k=>{const x=/RlLayouts$|^arrangeWas$/.test(k)?this.settings.get(k)||'{}':/^favorite|^bc|ModeSetup$/.test(k)?this.settings.get(k)||'':BC.valueOf(this.settings,k);was[k]=x!==undefined?x:defaultOf(this.settings.schema,k);});
   if(!this.phoneUndo)this.phoneUndo=was;else Object.keys(was).forEach(k=>{if(!(k in this.phoneUndo))this.phoneUndo[k]=was[k];});   // back to before the first one taken here
   if(g.kind==='hud'){changes.layoutPreview='hud:Screen@'+now+'~on';G.shown=now;}
   const before=g.kind==='hud'?this.screenNow():null;if(before&&!('phoneWas' in this))this.phoneWas=this.screenWas();
@@ -2160,7 +2161,7 @@ class SettingsPage{
  // (1.6.112, the user: screens shared between drivers, from a mock-up) the HUD's own screen before one from the phone was taken
  // over, kept after that screen is left: {was, got, name, at, driver} in the app's data folder (screen-undo.json).
  // In BC mode: the common screen, not the page's.
- screenNow(){const kept=this.bcKept(),out={};this.phoneKeys().forEach(k=>{const x=k in kept?kept[k]:BC.valueOf(this.settings,k);out[k]=x!==undefined?x:k==='hudRlLayouts'?'{}':defaultOf(this.settings.schema,k);});return out;}
+ screenNow(){const kept=this.bcKept(),out={};this.phoneKeys().forEach(k=>{const x=k in kept?kept[k]:BC.valueOf(this.settings,k);out[k]=x!==undefined?x:PS.TEXTS.includes(k)?'{}':defaultOf(this.settings.schema,k);});return out;}
  screenDriver(){if(this.settings.get('driverProfiles')!=='on')return 0;const s=typeof this.driverStatus==='function'?this.driverStatus():null;return s&&s.state==='ready'&&s.driver||0;}
  screenKeep(o){this._screenWas=o||null;if(!this.dataDir)return;try{if(o)ST.write(this.dataDir,SCREEN_UNDO,o);else ST.remove(this.dataDir,SCREEN_UNDO);}catch(e){}}
  screenWas(){if(this._screenWas===undefined){let o=null;try{o=this.dataDir?JSON.parse(ST.read(this.dataDir,SCREEN_UNDO)||'null'):null;}catch(e){}this._screenWas=o&&o.was&&o.got&&typeof o.was==='object'&&typeof o.got==='object'?o:null;}
@@ -2169,7 +2170,7 @@ class SettingsPage{
  screenTaken(before,name){const old=this.screenWas(),got=this.screenNow(),keys=Object.keys(got),was=old&&keys.every(k=>before[k]===old.got[k])?old.was:before;
   this.screenKeep(keys.some(k=>was[k]!==got[k])?{was,got,name,at:Date.now(),driver:this.screenDriver()}:null);}
  screenBack(){const o=this.screenWas(),now=Date.now();if(!o)return;if(!(this.screenArmed&&now-this.screenArmed<FAV_ARM)){this.screenArmed=now;this.changed();return;}
-  this.screenArmed=null;const to={};this.phoneKeys().forEach(k=>{const x=o.was[k];if(x!==undefined&&typeof x===(k==='hudRlLayouts'?'string':typeof defaultOf(this.settings.schema,k)))to[k]=x;});
+  this.screenArmed=null;const to={};this.phoneKeys().forEach(k=>{const x=o.was[k];if(x!==undefined&&typeof x===(PS.TEXTS.includes(k)?'string':typeof defaultOf(this.settings.schema,k)))to[k]=x;});
   this.arrangeUndo=null;this.setValues(this.changesTo(to));this.screenKeep(null);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}this.changed();}
  drawPhoneGet(cv,cfg,targets){
   const local=[],p=this.phoneList(),G=this.phoneGet,small=D.isSmallHud(),x=this.liveState&&this.liveState.navShare,z=v=>(v<10?'0':'')+v;

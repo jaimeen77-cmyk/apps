@@ -56,9 +56,9 @@ class TrafficSigns{
   return {visible:limit!==null||children,limit,children,over:limit!==null&&this.over,speed:fresh(this.speedAt,now,2000)?this.speed:null};
  }
  // For the vehicle alerts: { speeding: { limit } } while over the agreed limit, { school: { sign: true } } for a
- // children sign (6 s, 30 s between alerts). mode: 'speed' | 'school' | 'all' (anything else: nothing).
+ // children sign (6 s, 30 s between alerts). mode: the vehicle alerts' setting (display-config.js alertHas; without 'speed' and 'school': nothing).
  alerts(now,mode,available){
-  const m=mode==='all'?'both':mode==='speed'?'speed':mode==='school'?'children':null;if(!m)return null;
+  const {alertHas}=require('./display-config'),sp=alertHas(mode,'speed'),sc=alertHas(mode,'school'),m=sp&&sc?'both':sp?'speed':sc?'children':null;if(!m)return null;
   const r=this.read(now,m,available);if(!r.visible)return null;
   const v={speeding:r.over?{limit:r.limit}:null,school:r.children?{sign:true}:null};
   return v.speeding||v.school?v:null;

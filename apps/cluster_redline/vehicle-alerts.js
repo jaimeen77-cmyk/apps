@@ -14,7 +14,7 @@
 // includedTypes: the three alert kinds together; if the car refuses that set, each kind is asked alone once and
 // only the accepted ones are kept; if none is accepted, the empty list (the only one the 2026-11-14 drive log saw
 // accepted: NO_ERROR, no events on that drive), whatever the car then sends.
-const {distanceText}=require('./native-navigation');
+const {distanceText}=require('./native-navigation'),{alertHas}=require('./display-config');
 const KINDS=['speedCamera','speedSectionCamera','schoolZone','speedLimitAssist'];
 const TYPES=['INCLUDE_SPEED_CAMERA','INCLUDE_SCHOOL_ZONES','INCLUDE_SPEED_LIMIT_ASSIST'];
 const POLL_MS=1000,FRESH_MS=3000,CAMERA_NEAR_M=1000,CAMERA_TOWN_M=500,SCHOOL_NEAR_M=300;
@@ -104,10 +104,10 @@ class VehicleAlerts{
   },e=>{if(this.closed||epoch!==this.epoch)return;this.result(types,false);this.error=String(e&&e.message||e).slice(0,120);if(this.onReply)try{this.onReply(types,null,null,this.error);}catch(x){}if(this.types)this.state='read_failed';})
   .then(()=>{this.pending=false;});
  }
- /** What the HUD shows now for a mode ('speed' | 'school' | 'camera' | 'all'): { speeding, school, camera } or null. */
+ /** What the HUD shows now for a mode ('speed' | 'school' | 'camera', several with '+', or 'all'): { speeding, school, camera } or null. */
  read(now,mode){
   if(!this.last||this.at===null||now<this.at||now-this.at>FRESH_MS||mode==='off')return null;
-  const all=mode==='all',v={speeding:(all||mode==='speed')?this.last.speeding:null,school:(all||mode==='school')?this.last.school:null,camera:(all||mode==='camera')?this.last.camera:null};
+  const has=k=>alertHas(mode,k),v={speeding:has('speed')?this.last.speeding:null,school:has('school')?this.last.school:null,camera:has('camera')?this.last.camera:null};
   return v.speeding||v.school||v.camera?v:null;
  }
  status(now){return {state:this.state,queries:this.queries,replies:this.replies,types:this.types,error:this.error,kinds:this.kinds,ageMs:this.at===null?null:Math.max(0,now-this.at)};}

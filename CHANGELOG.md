@@ -2,10 +2,22 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.123 (a favorite just loaded shows at full strength)
+## HUD Redline 1.7.1 (a favorite just loaded shows at full strength)
 
 - Found by the check of 1.6.122: after **Load** on the Favorites screen the whole HUD preview (layout, features, guidance) was drawn at 35 % for as long as that screen stayed open. 1.6.122 previews a loaded favorite as `Design` (the common screen), which counted as a part being placed, so everything else was drawn faint. `Design` is now a whole-screen preview, like `Screen`. What is loaded, and the HUD after leaving the screen, were right.
 - Not tried in a car. Tests: `favorite-tryout`, `hud-arrange`.
+
+## HUD Redline 1.7.0 (every feature's settings in the phone app)
+
+- The user, from a mock-up: switch every feature on and off in the phone app and set all of it there, the lane lines too. HUD message app **1.21** (lead-car helper 0.15.26): in 꾸미기 (Decorate), 표시 항목 (Shown items) lists every HUD feature with its switch. Its name opens its settings under it, all closed at first.
+  - Danger alerts: cut-in, pedestrian / cyclist, tyre pressure (limit, unit), ice, cold tyres, rest, low battery, each on its own with its limit. Lane lines: look, side lanes, turn arrows, closing speed, lane line warning, drive modes, colours. Headway, traffic light, vehicle alerts, calls / messages, weather, turn signals, blind spot, guidance, music, engine warm-up, parking radar: their looks and choices.
+  - As before it is saved with the screen and used once taken over in the car (**From phone**). Limits not chosen on the phone stay as set in the car, and are never in a shared screen.
+- Vehicle alerts: speeding, school zone and speed camera in any combination (one or all of them before). They no longer come back on by themselves at the next start.
+- Fixed: a feature switched off on the phone comes back, on the phone and in the car, with only the alerts chosen before. In a favorite this is not kept.
+- Fixed: a screen of an older phone app no longer switches the cut-in and pedestrian alerts on for a BC page; with every danger alert off in it, these two are off as well.
+- Fixed: a guidance arrow in orange, green or lime was lost in a phone screen.
+- Alert sounds are still chosen in the car. Not tried in a car or on a real phone yet.
+- Tests: `phone-settings` (new), `phone-decorate`, `phone-screens`, `phone-share`.
 
 ## HUD Redline 1.6.122 (a favorite leaves the drive modes and the cluster alone; the HUD status line says why)
 

@@ -9,7 +9,7 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
  v.favorite1=JSON.stringify({version:1,savedAt:1,values:{hudDesign:'rl-aux',shiftRpm:6000}});v.favorite2=JSON.stringify({version:1,savedAt:2,values:{hudDesign:'rl-gg'}});
  const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},setMany:o=>Object.assign(v,o)};const p=new SettingsPage(st,()=>{},'t');p.selectTab(4);return {p,v};}
 {const {p,v}=page();
- p.favAction(1,1);assert.strictEqual(v.hudDesign,'rl-aux','(1.5.9) one press loads it');assert.strictEqual(v.shiftRpm,6000);const pv=D.layoutPreview(settings(v));assert(pv&&pv.display==='hud','and shows it on the HUD: '+v.layoutPreview);assert.strictEqual(D.faintPart(pv),null,'(1.6.123) at full strength, not faint');
+ p.favAction(1,1);assert.strictEqual(v.hudDesign,'rl-aux','(1.5.9) one press loads it');assert.strictEqual(v.shiftRpm,6000);const pv=D.layoutPreview(settings(v));assert(pv&&pv.display==='hud','and shows it on the HUD: '+v.layoutPreview);assert.strictEqual(D.faintPart(pv),null,'(1.7.1) at full strength, not faint');
  assert.strictEqual(pv.mode,'on','the features switched on show with samples (weather at its place)');assert(D.previewShows(pv,true,()=>false)&&!D.previewShows(pv,false,()=>false));
  p.favAction(2,1);assert.strictEqual(v.hudDesign,'rl-gg','another favourite loaded');assert.strictEqual(v.shiftRpm,spec.settings.find(s=>s.key==='shiftRpm').default,'its own values (defaults for what it does not list)');
  p.back();assert.strictEqual(v.hudDesign,'rl-gg','Back: stays loaded');assert.strictEqual(v.layoutPreview,'','the HUD preview ends');}
