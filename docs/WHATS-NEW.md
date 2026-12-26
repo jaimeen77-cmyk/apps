@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.1: a favorite just loaded shows at full strength
+
+- In 1.6.122 the HUD preview was faint after loading a favorite, for as long as the Favorites screen stayed open. Fixed.
+
 ## 1.7.0: every HUD feature set in the phone app
 
 In HUD message app 1.21, **꾸미기 → 표시 항목** (Decorate, Shown items) lists every HUD feature. The switch at the right turns it on or off; its name opens its settings under it. Danger alerts are chosen one by one, and the lane lines have their look, colours, warning distance and drive modes. Save, then press **From phone** in the car. Limits not chosen on the phone (tyre pressure, temperatures) stay as set in the car.

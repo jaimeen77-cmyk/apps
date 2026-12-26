@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.1 (a favorite just loaded shows at full strength)
+
+- Found by the check of 1.6.122: after **Load** on the Favorites screen the whole HUD preview (layout, features, guidance) was drawn at 35 % for as long as that screen stayed open. 1.6.122 previews a loaded favorite as `Design` (the common screen), which counted as a part being placed, so everything else was drawn faint. `Design` is now a whole-screen preview, like `Screen`. What is loaded, and the HUD after leaving the screen, were right.
+- Not tried in a car. Tests: `favorite-tryout`, `hud-arrange`.
+
 ## HUD Redline 1.7.0 (every feature's settings in the phone app)
 
 - The user, from a mock-up: switch every feature on and off in the phone app and set all of it there, the lane lines too. HUD message app **1.21** (lead-car helper 0.15.26): in 꾸미기 (Decorate), 표시 항목 (Shown items) lists every HUD feature with its switch. Its name opens its settings under it, all closed at first.
