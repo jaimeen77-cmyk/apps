@@ -4,6 +4,9 @@
 // HUD may keep its own features: page.features = {v: {setting: value}, places}. Only what differs from the default is written
 // down. While the HUD follows the BC button and is on that page, they are laid over the settings the HUD is drawn with (as
 // mode-fav.js does for a favourite); nothing is written, so every other page and mode has the common ones.
+// (1.7.4, the user: "every mode takes the features along when it is set up and keeps them; the BC pages too") every page and every
+// drive mode's own screen keeps the features as they are when it is saved in the car: screen.features of hudModeSetup, the same form.
+// One saved before has none and shows the common ones until it is saved again.
 const D = require('./display-config'), presence = require('./preview-presence'), PS = require('./phone-screens'), BC = require('./bc-follow');
 // the layout's own, kept in the page's design, aux, alert, look and layout
 const LAYOUT = /^(hudDesign|hudAuxConfig|hudAlertStyle|hudRlLayouts|musicLook|arrangeWas)$/;
@@ -24,29 +27,39 @@ function unpack(own, list, defaultOf) {
     list.forEach((k) => { if (left.indexOf(k) >= 0 || own.places === false && PS.isPlace(k)) return; const d = defaultOf(k), x = typeof v[k] === typeof d ? v[k] : d; if (x !== undefined) out[k] = x; });
     return out;
 }
-const ownOf = (setup) => (setup && setup.kind === 'redline' && setup.features && typeof setup.features === 'object' ? setup.features : null);
+const featuresOf = (o) => (o && o.features && typeof o.features === 'object' ? o.features : null), ownOf = (setup) => (setup && setup.kind === 'redline' ? featuresOf(setup) : null);
+/** The own features of the screen the HUD's drive mode has for itself, or null. */
+function modeOwn(cfg, mode) { const e = D.modeEntry(cfg, 'hud', mode); return e.out === 'redline' ? featuresOf(e.screen) : null; }
 /** The features of the page in step (the settings, the BC pages counted), or null. */
 function now(get) {
     const text = get('bcHudPages'); if (typeof text !== 'string' || text.indexOf('"features"') < 0) return null;
     const hmi = get('bcHmi') === 'ID8' ? 'ID8' : 'ID7', list = BC.PAGES[hmi], i = Math.max(0, Math.min(list.length - 1, Number(get('bcIndex')) || 0));
     return ownOf(BC.pagesOf(text, hmi, 'hud')[list[i][0]]);
 }
-/** The background app's settings for the BC page now. */
+/** The background app's settings for the BC page or the drive mode now. */
 class PageFeatures {
     // o: { schema(), defaults, settings(raw) }
-    constructor(o) { this.o = o; this.list = null; this.of = null; this.mode = null; this.memo = null; this.on = false; }
+    constructor(o) { this.o = o; this.list = null; this.of = null; this.mode = null; this.memo = null; this.modes = null; this.on = false; }
     // which settings, read once a page has its own
     lay(raw, own) {
         if (!this.list) { const schema = this.o.schema(); this.list = keys(schema, this.o.defaults); this.of = Object.assign({}, this.o.defaults); schema.forEach((s) => { if (s.default !== undefined) this.of[s.key] = s.default; }); }
         return Object.assign({}, raw, unpack(own, this.list, (k) => this.of[k]));
     }
-    /** raw: the settings as stored, base: the same normalised. {raw, base} themselves while the page has the common features. */
+    /** raw: the settings as stored, base: the same normalised. {raw, base} themselves while the page or the mode has the common features. */
     use(raw, base, mode) {
         if (mode) this.mode = mode;   // the mode not heard for a moment: the last one
         this.on = false; const same = { raw, base };
-        if (typeof raw.bcHudPages !== 'string' || raw.bcHudPages.indexOf('"features"') < 0 || !D.bcModeNow(base, this.mode, 'Hud')) return same;
+        const has = (k) => typeof raw[k] === 'string' && raw[k].indexOf('"features"') >= 0, mine = has('hudModeSetup') ? modeOwn(base, this.mode) : null;
+        if (!mine && (!has('bcHudPages') || !D.bcModeNow(base, this.mode, 'Hud'))) return same;
         // being set on the settings screen: what is set there shows
         const pv = base.layoutPreview && presence.fresh() ? D.layoutPreview(base) : null; if (pv && pv.display !== 'cluster') return same;
+        if (mine) {
+            const e = raw.bcEditBefore ? BC.parse(raw.bcEditBefore, null) : null; if (e && e.display === 'hud') return same;
+            // kept for each group: Sport and Comfort by turns make nothing anew
+            if (!this.modes || this.modes.base !== base) this.modes = { base, of: {} };
+            const g = D.modeEntry(base, 'hud', this.mode).group; if (!this.modes.of[g]) { const r = this.lay(raw, mine); this.modes.of[g] = { raw: r, base: this.o.settings(r) }; }
+            this.on = true; return this.modes.of[g];
+        }
         if (!this.memo || this.memo.base !== base) {
             const e = raw.bcEditBefore ? BC.parse(raw.bcEditBefore, null) : null, own = e && e.display === 'hud' ? null : now((k) => raw[k]);
             const r = own && this.lay(raw, own); this.memo = { base, v: r ? { raw: r, base: this.o.settings(r) } : null };
@@ -54,4 +67,4 @@ class PageFeatures {
         if (!this.memo.v) return same; this.on = true; return this.memo.v;
     }
 }
-module.exports = { PageFeatures, keys, pack, unpack, leftOf, ownOf, now };
+module.exports = { PageFeatures, keys, pack, unpack, leftOf, ownOf, featuresOf, modeOwn, now };

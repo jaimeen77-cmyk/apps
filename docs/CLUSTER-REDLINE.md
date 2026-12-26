@@ -1,4 +1,4 @@
-# HUD Redline 1.7.3 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.4 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -122,7 +122,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.28**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.3** at the top right means it is done.
+4. Open the app: **v1.7.4** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -858,6 +858,9 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 - Each group gets **Redline app / Stock display / Favorite / BC mode**.
 - **Favorite** (1.6.80, the HUD and the cluster each): every press is the next slot with something in it. In that mode the display shows as the favorite has it: the HUD with its layout, readouts, places and sizes, features and navigation look, the cluster with its screen. Your settings are not overwritten; another mode goes back to what it is set to. What fits the car and the phone stays as set (headway correction and unit, tyre limit, ACC area), and so does Phone link as a whole. **Calls, KakaoTalk and texts** are each favorite's own since 1.6.110 ([8](#8-favorites)). To change it, change the settings and register that slot again. Loading a favorite leaves the modes' favorite numbers as they are.
 - With Redline app, the **Redline design** column on the right is **All modes** (the screen of the Design and Position / size rows) or **This mode only**: set up like a BC page (design → auxiliary information → position / size) and used in that mode alone. The common screen is not changed. Once made, the button reads **This mode · edit**.
+- **Each mode with its own features** (1.7.4, HUD): **Done** in the last step keeps the features as they are then (on and off, place, size, colour) for that mode too. Example: switch every feature off and make Sport's **This mode only**, switch a few on and make Comfort's: Sport shows none, Comfort only those. Changing features in the menus afterwards leaves both as they are.
+- To change them, **This mode · edit** → position / size: switch or move them there, then **Done**. **Take the common features** on that screen puts in all the features as set in the menus now.
+- A mode's screen made with 1.7.3 or before goes on showing the common features; go through **This mode · edit** to **Done** once and it keeps them too. Other modes (Adaptive and the rest) are one group. Sounds, Phone link as a whole, the speed camera list's settings and the stock ACC area are common to every mode.
 - **Careful**: pressing **All modes** on a mode with its own screen deletes that screen at once (1.4.6).
 - BC mode keeps one set of BC page screens for every drive mode.
 - Examples: **only in Sport** = Sport Redline app, the rest Stock display. **Stock only in Sport** = Sport Stock display, the rest Redline app.
@@ -896,7 +899,7 @@ A value not received yet, or too old, shows as `--`. Missing values are never es
 With **BC mode** chosen in Drive-mode display, the Redline screen follows the stock BC pages as you step them with the **BC button** on the left stalk.
 
 - At the top choose the **iDrive 7 / iDrive 8** page list.
-- For each page: **Set screen** (design → auxiliary information → position / size, kept per page) / **No change** / **This page now** (to put the count right when it is out of step).
+- For each page: **Set screen** (design → auxiliary information → position / size, kept per page; on the HUD the features as they are at **Done** too since 1.7.4) / **No change** / **This page now** (to put the count right when it is out of step).
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. The other pages and the usual screen keep the common features. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
 - **BC button check**: whether the stalk value changes when you press BC, and the count.
@@ -973,7 +976,7 @@ A HUD screen has two parts.
 - **Layout**: the design (the look of the RPM and the gear) and the auxiliary information, with their places and sizes. Always kept apart for each BC page.
 - **Features**: headway, traffic light, weather, turn signals, lane lines, navigation, warnings, calls / messages and so on.
 
-A page taken over from the phone has **Own features** without you choosing it. An **Own features** button appears in the page list.
+A page taken over from the phone, or set up in the car with **Set screen** to **Done** (1.7.4), has **Own features** without you choosing it. An **Own features** button appears in the page list.
 
 ![Own features](../screenshots/guide/phone-bc/7-car-own-en.jpg)
 
@@ -998,11 +1001,11 @@ In this example the phone's screen has the traffic light and the weather off, th
 
 ![Changing to common](../screenshots/guide/phone-bc/8-car-common-en.jpg)
 
-This deletes the feature settings kept for this page. To have them apart again, use **From phone** once more.
+This deletes the feature settings kept for this page. To have them apart again, use **From phone** once more, or go through the page's **Set screen** to **Done**.
 
 #### Change it in the car afterwards
 
-That page's **Set screen** goes through the design, the auxiliary information and the position / size. On a page with **Own features**, the last step also moves the features and switches them on and off. **Done** keeps it for that page only.
+That page's **Set screen** goes through the design, the auxiliary information and the position / size. The last step also moves the features and switches them on and off; **Take the common features** puts in those set in the menus now (1.7.4). **Done** keeps it for that page only.
 
 ![Changing it in the car](../screenshots/guide/phone-bc/10-car-edit-en.jpg)
 
@@ -1022,7 +1025,7 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 | BC mode screens | the layout and the features (that page only) |
 | Favorites | the layout and the features (into that number) |
 | HUD position / size | the layout and the features (changes the usual common screen) |
-| Drive-mode display | the layout and its auxiliary information only; the features stay common |
+| Drive-mode display | the layout and the features (that mode only, 1.7.4) |
 
 #### When From phone does not work
 

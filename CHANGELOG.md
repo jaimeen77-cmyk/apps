@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.4 (every drive mode and BC page keeps its features)
+
+- The user: a drive mode takes the features along when it is set up and keeps them; with every feature off as Sport is set up Sport has none, with some on as Comfort is set up and saved Comfort has those; the BC pages the same, each its own.
+- HUD, Drive-mode display, **This mode only**, and BC mode screens, **Set screen**: at **Done** the features are kept with the layout as they are then (on and off, places, sizes, colours, limits). Before, only a BC page taken over with **From phone** had its own. The settings of the menus are not written over and show in every mode and page without its own.
+- The last step (position / size) has the features' buttons too. Set up again, a mode or page comes up with its own features; **Take the common features** puts in those set in the menus now.
+- **From phone** for a drive mode brings the features too, as for a BC page.
+- What was saved before is unchanged: a mode's screen or a BC page without its own features shows the common ones until it is saved again.
+- A favorite registered in a drive mode with its own features holds those. The *HUD now* line says *Own features*, and HUD position / size says where they are changed.
+- Common to every mode as before: sounds, Phone link as a whole, the speed camera list's settings, the stock ACC area. The cluster has no features of its own.
+- The helper and the phone app are unchanged. Not tried in a car. Tests: `bc-features`, `hud-arrange`.
+
 ## HUD Redline 1.7.3 (the phone app's feature settings the same in every screen)
 
 - The user: what is set stays when another screen is opened or added. HUD message app **1.23** (lead-car helper 0.15.28): when the features' settings (표시 항목) of a screen are changed and saved, they go into every other saved screen, and a new screen starts with them. The design, readouts, places and sizes stay each screen's own; a feature that comes on that way gets a free place.

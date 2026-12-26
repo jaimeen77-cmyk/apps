@@ -57,8 +57,8 @@ const sees = (c) => [c.hudWeather, c.hudHeadway, c.hudHeadwayOffsetX, c.hudHeadw
     c.tap('bc-trip-edit'); c.p.bcLayout(); c.v.hudHeadway = 'off'; c.drive('SPORT'); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON, 'Sport in the middle'); c.drive('COMFORT'); assert.strictEqual(c.hud().hudHeadway, 'off');
     // stopped in the middle: the common ones at the next start
     c.p.open = 'bc'; c.tap('bc-trip-edit'); assert.strictEqual(c.v.hudWeatherOffsetX, moved); BC.recover({ schema, get: (k) => c.v[k], set: (k, x) => { c.v[k] = x; } }); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON); assert.strictEqual(c.v.hudWeatherOffsetX, dof('hudWeatherOffsetX')); c.p.bcEdit = null;
-    // another page's setup: its features are the common ones, not shown there
-    c.p.open = 'bc'; c.tap('bc-gmeter-edit'); c.p.bcLayout(); assert(/공통 설정이라/.test(c.said())); c.p.bcDone(); assert(!c.page('gmeter').features);
+    // (1.7.4) another page's setup starts with the common ones and keeps them
+    c.p.open = 'bc'; c.tap('bc-gmeter-edit'); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON); c.p.bcLayout(); c.p.bcDone(); assert.deepStrictEqual(sees(P.settings(BF.unpack(c.page('gmeter').features, FEAT, dof))), COMMON);
     // back to the common features: pressed twice; the layout stays
     c.p.open = 'bc'; c.tap('bc-trip-feat'); assert(c.page('trip').features); assert(/공통으로\?/.test(c.said())); c.tap('bc-trip-feat'); assert(!c.page('trip').features); assert.deepStrictEqual(sees(c.hud()), COMMON); assert.strictEqual(c.hud().hudDesign, 'rl-calm'); assert(!c.draw().some((b) => b.id === 'bc-trip-feat'));
     c.end();
@@ -72,4 +72,36 @@ const sees = (c) => [c.hudWeather, c.hudHeadway, c.hudHeadwayOffsetX, c.hudHeadw
 // every page of both head units with one: a setup file still carries them
 { const c = car(common, screen(made)), all = { ID7: {}, ID8: {} }, e = JSON.parse(c.p.phoneChanges(screen(made), { kind: 'bc', hmi: 'ID7', page: 'trip' }).bcHudPages).ID7.trip; ['ID7', 'ID8'].forEach((h) => BC.PAGES[h].forEach((q) => { all[h][q[0]] = e; })); const text = JSON.stringify(all), ST = R('setup-transfer'), list = ST.keys(schema, P.DEFAULTS); console.log('all pages: ' + text.length + ' characters');
   const f = ST.parse(JSON.stringify(ST.pack(list, (k) => (k === 'bcHudPages' ? text : undefined), dof, '1', 0)), list, dof); assert.strictEqual(f.values.bcHudPages, text); c.end(); }
-console.log('PASS: a BC page with its own features: shown as made, only there; set up in the car; back to the common ones'); process.exit(0);
+// (1.7.4, the user: "Sport set up with every feature off has them off; some on and Comfort set up and saved has those on; the BC
+// pages the same, each as it was when saved")
+{
+    const ALL = { sport: { out: 'redline' }, comfort: { out: 'redline' }, eco: { out: 'redline' }, other: { out: 'bc' } }, OFF = { hudWeather: 'off', hudHeadway: 'off', hudLaneLines: 'off', hudDoorAlert: 'off', hudTpms: 'off', linkTel: 'off', hudCarAlerts: 'off' }, SOME = { hudWeather: 'always', hudHeadway: 'simple' }, on = (h) => Object.keys(OFF).filter((k) => h[k] !== 'off').sort();
+    const c = car(Object.assign({ hudModeSetup: JSON.stringify(ALL) }, OFF)), set = (o) => Object.assign(c.v, o), at = (m) => { c.drive(m); BC.setNow({ cluster: false, hud: m === 'ADAPTIVE' }); return P.screenSettings(c.hud(), 'hud', m); };
+    const setup = (g, design) => { c.p.open = 'modes'; c.tap('mode-' + g + '-own'); c.v.hudDesign = design; c.p.bcLayout(); c.p.bcDone(); assert.strictEqual(c.p.open, 'modes'); }, bcPage = (n) => { c.p.open = 'bc'; c.tap('bc-' + n + '-edit'); c.p.bcLayout(); c.p.bcDone(); };
+    setup('sport', 'rl-calm'); set(SOME); setup('comfort', 'rl-gg'); const two = ['hudHeadway', 'hudWeather'], old = c.v.hudModeSetup;
+    assert.deepStrictEqual([on(at('SPORT')), at('SPORT').hudDesign], [[], 'rl-calm']); assert.deepStrictEqual([on(at('COMFORT')), at('COMFORT').hudDesign], [two, 'rl-gg']);
+    set({ hudDoorAlert: 'on' }); assert.deepStrictEqual(on(at('ECO_PRO')), two.concat('hudDoorAlert').sort(), 'a mode without its own: the common ones'); assert.deepStrictEqual([on(at('SPORT')), on(at('COMFORT'))], [[], two], 'and the others stay');
+    // BC pages, one after the other
+    at('SPORT'); set(OFF); bcPage('none'); set({ hudTpms: 'on' }); bcPage('efficiency'); set({ hudTpms: 'off', hudLaneLines: 'on' }); at('ADAPTIVE'); c.f.here('none'); assert.deepStrictEqual(on(at('ADAPTIVE')), []); c.f.press(); assert.deepStrictEqual(on(at('ADAPTIVE')), ['hudTpms']); c.f.press(); assert.deepStrictEqual(on(at('ADAPTIVE')), ['hudLaneLines'], 'a page never saved: the common ones');
+    for (let i = 0; i < 12; i++) { assert.deepStrictEqual(on(at('SPORT')), []); assert.deepStrictEqual(on(at('ADAPTIVE')), [[], ['hudTpms'], ['hudLaneLines'], ['hudLaneLines'], ['hudLaneLines'], ['hudLaneLines']][Number(c.v.bcIndex)]); c.f.press(); assert.deepStrictEqual(on(at('COMFORT')), two); }
+    assert.deepStrictEqual(on(P.settings(c.v)), ['hudLaneLines'], 'the common ones are never written over'); assert.strictEqual(c.v.hudModeSetup, old);
+    // edited again: its own features come up, one switched on there is that mode's alone; Back changes nothing
+    at('SPORT'); c.p.open = 'modes'; c.tap('mode-sport-own'); assert.deepStrictEqual(on(P.settings(c.v)), []); c.p.bcLayout(); c.tap('part' + R('arrange-boxes').FEATURE_PARTS.findIndex((q) => q.key === 'Weather')); c.tap('toggle-Hidden'); c.p.back(); assert.strictEqual(c.v.hudModeSetup, old); assert.deepStrictEqual(on(P.settings(c.v)), ['hudLaneLines']);
+    c.p.open = 'modes'; c.tap('mode-sport-own'); c.p.bcLayout(); c.tap('part' + R('arrange-boxes').FEATURE_PARTS.findIndex((q) => q.key === 'Weather')); c.tap('toggle-Hidden'); c.p.bcDone(); assert.deepStrictEqual(on(at('SPORT')), ['hudWeather']); assert.deepStrictEqual(on(at('COMFORT')), two);
+    // the features of the menus taken into it
+    c.p.open = 'modes'; c.tap('mode-sport-own'); c.p.bcLayout(); c.tap('feat-take'); assert(!c.draw().some((b) => b.id === 'feat-take')); c.p.bcDone(); assert.deepStrictEqual([on(at('SPORT')), at('SPORT').hudDesign], [['hudLaneLines'], 'rl-calm']);
+    // the app stopped in the middle of a mode's setup
+    set(OFF); c.p.open = 'modes'; c.tap('mode-comfort-own'); assert.deepStrictEqual(on(P.settings(c.v)), two); BC.recover({ schema, get: (k) => c.v[k], set: (k, x) => { c.v[k] = x; } }); assert.deepStrictEqual(on(P.settings(c.v)), []); c.p.bcEdit = null;
+    // a favorite registered in a mode: what the HUD shows there; said where the common ones are set
+    c.p.liveState = { outputs: { hud: { mode: 'COMFORT', requested: true, targetState: 'shown' } }, pageFeatures: true }; assert.deepStrictEqual(on(P.settings(c.p.favNowValues())), two); assert(/주행 모드별 표시에서/.test(R('strings').tr(c.p.bcNote('hud')))); assert(/기능 따로/.test(c.p.hudStatus()));
+    // All modes: the common ones again
+    c.p.open = 'modes'; c.tap('mode-comfort-common'); assert.deepStrictEqual(on(at('COMFORT')), []); c.end();
+}
+// a mode's own screen saved before 1.7.4 shows the common features as before; the same settings while nothing changes, Sport and Comfort by turns too
+{
+    const old = { design: 'rl-calm', layout: {} }, c = car(Object.assign({}, common, { hudModeSetup: JSON.stringify({ sport: { out: 'redline', screen: old }, comfort: { out: 'redline', screen: Object.assign({ features: { v: { hudWeather: 'off' } } }, old) }, eco: { out: 'stock' }, other: { out: 'comfort' } }) }));
+    c.drive('SPORT'); assert.deepStrictEqual(sees(c.hud()), COMMON); const raw = {}; Object.keys(P.DEFAULTS).forEach((k) => { raw[k] = c.v[k]; }); const base = P.settings(raw), a = c.pf.use(raw, base, 'COMFORT').base; assert.strictEqual(a.hudWeather, 'off'); assert.strictEqual(c.pf.use(raw, base, 'SPORT').base, base); assert.strictEqual(c.pf.use(raw, base, 'COMFORT').base, a); assert.strictEqual(c.pf.use(raw, base, 'ADAPTIVE').base, a, 'as Comfort'); c.end();
+}
+// from the phone into a drive mode: with its features, the other modes as they were
+{ const c = car(Object.assign({}, common, { hudModeSetup: JSON.stringify({ sport: { out: 'redline' }, comfort: { out: 'redline' }, eco: { out: 'stock' }, other: { out: 'comfort' } }) }), screen(made)); c.p.open = 'modes'; c.tap('mode-sport-phone'); assert(/기능까지/.test(c.said())); c.tap('phone-0'); c.drive('SPORT'); assert.deepStrictEqual(sees(c.hud()), MADE); c.drive('ECO_PRO'); assert.deepStrictEqual(sees(c.hud()), COMMON); c.end(); }
+console.log('PASS: a BC page with its own features: shown as made, only there; set up in the car; every page and drive mode with the features it was saved with; back to the common ones'); process.exit(0);

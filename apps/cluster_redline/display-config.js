@@ -334,7 +334,7 @@ function legacyOut(cfg,d,g){const s=cfg['sport'+capOf(d)+'Output'],a=cfg['all'+c
  return a==='redline'||a==='nosport'?'redline':a==='bc'?'bc':'stock';}
 // (1.6.47) the Music layout's look goes with a BC page's or a drive mode's screen (kept only for that layout)
 const LOOK_KEY={hud:'musicLook',cluster:'clusterMusicLook'},lookOf=(v)=>v&&v.design==='rl-music'&&typeof v.look==='string'?{look:v.look}:{};
-const screenOk=(v)=>v&&typeof v==='object'&&typeof v.design==='string'?Object.assign({design:v.design,aux:typeof v.aux==='string'?v.aux:undefined,alert:typeof v.alert==='string'?v.alert:undefined,layout:v.layout&&typeof v.layout==='object'?Object.assign({},v.layout):{}},lookOf(v)):null;
+const screenOk=(v)=>v&&typeof v==='object'&&typeof v.design==='string'?Object.assign({design:v.design,aux:typeof v.aux==='string'?v.aux:undefined,alert:typeof v.alert==='string'?v.alert:undefined,layout:v.layout&&typeof v.layout==='object'?Object.assign({},v.layout):{}},lookOf(v),v.features&&typeof v.features==='object'?{features:v.features}:null):null;   // (1.7.4) features: the mode's own (bc-features.js)
 /** Every group's {out, screen} for a display ('hud' / 'cluster'), from the saved setup, else from the older rows. */
 // (1.5.30, probe-11: 6 % of the app's CPU) the saved setup read once per text, not at each call (many a frame); the
 // parsed object is only read here
