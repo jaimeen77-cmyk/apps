@@ -66,16 +66,16 @@ const M={
   else if(key==='bc-check'){this.open='bcCheck';this.choice=0;if(this.bcDiag)this.bcDiag.start();}
   const i=this.keys().indexOf(key);if(i>=0&&!this.open)this.focus=i;this.changed();},
  modeState(d,g){const cfg=this.config(),e=D.modeSetup(cfg,d)[g],n=MF.numberOf(e.out);
-  if(n)return [tr('Favorite')+' '+n,AMBER];if(e.out==='bc')return [tr('BC mode'),AMBER];if(e.out==='comfort')return [tr('As Comfort'),d==='hud'?GREEN:DIM];
+  const wz=d==='cluster'&&D.groupYield(cfg,g)?' · '+tr('gives way to Waze'):'';if(n)return [tr('Favorite')+' '+n+wz,AMBER];if(e.out==='bc')return [tr('BC mode')+wz,AMBER];if(e.out==='comfort')return [tr('As Comfort'),d==='hud'?GREEN:DIM];
   if(e.out==='stock')return [tr(d==='hud'?'Stock display':'Stock · Waze map'),DIM];
-  if(d==='cluster')return [o.designName(this.decoCfg(this.decoValues({d,kind:'mode',group:g})),d)+(D.groupYield(cfg,g)?' · '+tr('gives way to Waze'):''),SOFT];
+  if(d==='cluster')return [o.designName(this.decoCfg(this.decoValues({d,kind:'mode',group:g})),d)+wz,SOFT];
   if(this.modeWhole(e))return [tr(e.from?'Received screen':'Own screen'),AMBER];
   const k=e.screen||e.over?this.decoDiff({d,kind:'mode',group:g}).names.length:0;return k?[tr('{n} different').replace('{n}',k),AMBER]:[tr('Same as common'),GREEN];},
  pageState(t){const s=this.decoPage(t);if(s.kind==='yield')return [tr('Stock · Waze map'),SOFT];if(s.kind==='keep')return [tr('No change'),DIM];
   if(t.d==='cluster')return [this.setupName(s),SOFT];if(s.from)return [tr('Received screen'),AMBER];
   return JSON.stringify(s)===JSON.stringify(BC.DEFAULT_PAGES.hud[t.hmi][t.page])?[tr('First screen'),DIM]:[tr('Own screen'),AMBER];},
  setupName(s){const n=String(s.design||'');return /^rl-/.test(n)&&RL.NAMES[n.slice(3)]?tr(RL.NAMES[n.slice(3)]):tr(o.jam[s.alert==='circle'?'jam-circle':'jam-bar']);},
- pageName(t){const list=BC.PAGES[t.hmi],i=list.findIndex(p=>p[0]===t.page);return tr('No. {n}').replace('{n}',i+1)+' '+tr(list[i][1]);},
+ pageName(t){const list=BC.PAGES[t.hmi],i=list.findIndex(p=>p[0]===t.page);return tr('{n}.').replace('{n}',i+1)+' '+tr(list[i][1]).replace(/ view$/,'');},
  // something was set before the new menu came: said once, that it is as it was
  decoNotice(){return this.settings.get('decoSeen')!=='on'&&['hudModeSetup','clusterModeSetup','bcPages','bcHudPages'].some(k=>{const v=this.settings.get(k);return !!v&&v!=='{}';});},
  fitText(cv,s,x,y,size,color,room,opt){const z=Object.assign({},LIT,opt);while(size>13&&cv.textWidth(s,size,z)>room)size--;while(s.length>4&&cv.textWidth(s,size,z)>room)s=s.slice(0,-2)+'…';cv.text(s,x,y,size,color,z);},
@@ -110,6 +110,9 @@ const M={
   this.changed();},
  decoShown(){const t=this.deco,home=!t;this.open=home?null:'deco';this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.draft=null;this.choice=home?0:t.choice||0;this.changed();},
  decoLeave(){const t=this.deco;this.deco=null;this.arrangeUndo=null;this.open=null;this.choice=0;if(t){const k=t.kind==='bc'?'page-'+t.page:t.kind==='common'?'mode-common':'mode-'+t.group;this.focus=Math.max(0,this.keys().indexOf(k));}this.changed();},
+ // another driver: what Back, Undo and Back to before would put back is the driver's before, so the menu closes with it (their setup of
+ // a screen has been kept as theirs already, bc-follow.js driverLeaves)
+ driverLeaves(){this.phoneEnd();this.arrangeUndo=null;this.screenArmed=null;this.decoArmed=null;if(this.deco)this.decoLeave();},
  armed(what){return !!this.decoArmed&&this.decoArmed.what===what&&Date.now()-this.decoArmed.at<ARM_MS;},
  // pressed twice within 4 s
  arm(what){if(this.armed(what)){this.decoArmed=null;return true;}this.decoArmed={what,at:Date.now()};this.changed();return false;},
@@ -183,6 +186,8 @@ const M={
    else{const kind=k=>()=>this.pageSet(t,s=>Object.assign({},s,{kind:k})),bcNow=this.bcFollow&&BC.bcOf(k=>cfg[k],d)&&this.bcFollow.current()===t.page;row=[['kind-redline',tr('This screen'),kind('redline'),page.kind==='redline']].concat(hud?[]:[['kind-yield',tr('Stock · Waze map'),kind('yield'),page.kind==='yield']],[['kind-keep',tr('No change'),kind('keep'),page.kind==='keep'],['page-here',tr('This page now'),()=>{if(this.bcFollow)this.bcFollow.here(t.page);},bcNow]]);}
    const w=Math.min(300,Math.floor((X-x0)/row.length));row.forEach(([id,l,act,on],i)=>btn(id,l,x0+i*w,152,w-10,50,act,on,22));}
   const shows=t.kind==='common'||(e?e.out:page.kind)==='redline',notes=[],P=[];
+  // the cluster gives way in a mode of BC pages or a favorite too
+  const wz=!hud&&e&&D.groupYield(cfg,t.group),waze=['deco-waze',tr('Give way while Waze guides')+': '+tr(wz?'On':'Off'),()=>this.wazeSwitch(),wz],wazeToo=!hud&&!!e&&(e.out==='bc'||MF.numberOf(e.out)>0);
   if(shows){
    this.decoPicture(cv,t,own,84,218,440,206);
    const mus=design==='music',room=300,dot=diff||hud&&e&&this.modeWhole(e)?diff||this.decoDiff(t):null;
@@ -193,16 +198,17 @@ const M={
    if(t.kind==='common')P.push(['deco-arrange',tr(this.arrangeUndo?'Undo the arrangement':'Suggested arrangement'),()=>this.decoArrange(),!!this.arrangeUndo]);
    else if(hud&&e)P.push(e.screen||e.over?['deco-follow',tr(this.armed('follow')?'Press again':'Follow the common screen'),()=>this.followCommon(),this.armed('follow')]:null);
    else if(hud)P.push(['deco-feat',tr(this.armed('feat')?'Press again':'Take the common features'),()=>this.pageFeatures(),this.armed('feat')]);
-   else if(e){P.push(['deco-copy',tr('The same in other modes'),()=>this.copyOpen()]);const w=D.groupYield(cfg,t.group);P.push(['deco-waze',tr('Give way while Waze guides')+': '+tr(w?'On':'Off'),()=>this.wazeSwitch(),w]);}
+   else if(e){P.push(['deco-copy',tr('The same in other modes'),()=>this.copyOpen()]);P.push(waze);}
   }else{
    const out=e?e.out:page.kind,n=e?MF.numberOf(e.out):0;let lines;
    if(n)lines=[tr('Favorite')+' '+n+': '+this.modeFavText(n,d,t.group),tr('Each press is the next favorite saved. Your settings stay as they are.')];
-   else if(out==='bc')lines=[tr('The BC pages show in this mode.'),tr('Decorate them under BC mode screens, one screen back.')];
+   else if(out==='bc')lines=[tr('The BC pages show in this mode.'),tr('Decorate them under BC pages, one screen back.')];
    else if(out==='comfort')lines=[tr('It shows what Comfort shows.'),tr('To set it apart, choose another one above.')];
    else if(out==='keep')lines=[tr('On this BC page the display stays as it was before the press.')];
    else lines=[tr(hud?'The car\'s own HUD shows in this mode.':'Redline steps aside, so the car\'s own display or the Waze map shows.')];
    if(e?e.screen||e.over:page&&page.design)lines.push(tr('The screen made here is kept.'));
    lines.forEach((s,i)=>this.fitText(cv,s,100,260+i*36,i?21:24,i?SOFT:WHITE,1420));
+   if(wazeToo)btn(waze[0],waze[1],84,372,492,56,waze[2],waze[3],24);
   }
   // the phone's screens: whatever shows there now, one taken over shows from then on
   const take=()=>{t.choice=this.choice;this.modeNote=null;this.decoArmed=null;this.phoneOpen({d,kind:t.kind==='common'?'hud':t.kind,group:t.group,hmi:t.hmi,page:t.page});};
@@ -219,10 +225,10 @@ const M={
   else if(shows&&hud&&e&&this.modeWhole(e))notes.push([tr('Kept whole: a change of the common screen does not show here.'),SOFT]);
   else if(shows&&hud&&e)notes.push([tr('Only what you change is kept for this mode. The other modes stay.'),SOFT]);
   else if(shows&&page)notes.push([tr(hud?'The design, features and places are kept for this BC page only.':'It is kept for this BC page only.'),SOFT]);
-  else if(shows)notes.push([tr('While Waze guides, Redline steps aside and the map shows.'),SOFT]);
+  else if(shows||wazeToo)notes.push([tr('While Waze guides, Redline steps aside and the map shows.'),SOFT]);
   if(t.kind==='common')notes.push([tr('Modes kept whole and the BC pages stay as they are.'),DIM]);
   else if(page)notes.push([tr('This page now: when the order of the BC pages is out of step.'),DIM]);
-  else if(shows&&!hud)notes.push([tr('On or off for this mode only.'),DIM]);
+  else if((shows||wazeToo)&&!hud)notes.push([tr('On or off for this mode only.'),DIM]);
   else if(shows&&e&&(e.screen||e.over))notes.push([tr('Follow the common screen: what is set apart here is deleted. Pressed twice.'),DIM]);
   notes.slice(0,2).forEach((n,i)=>this.fitText(cv,n[0],100,466+i*30,19,n[1],1090));
   btn('deco-other',tr('Other screens'),1366,92,170,46,()=>this.decoLeave(),false,20);

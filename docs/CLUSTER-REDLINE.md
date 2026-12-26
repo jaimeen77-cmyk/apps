@@ -162,7 +162,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 - The last screen shows the HUD to come as a picture, with **Use this** and **Cancel**. Nothing changes before Use this. The places come from the suggested arrangement, apart from each other.
 - Alerts not in the chosen step are switched off. One already on keeps its own setting (such as Detailed headway). What is not in the table (music, parking radar, battery low and others), sounds, favorites, the cluster, settings per driver and Phone link stay.
-- **Modes set apart** (1.7.9): a drive mode set to a favorite or BC mode, or with a screen of its own, stays, and the last screen names them. A mode that no longer shows Redline after "Only in Sport" or "Stock display" keeps the screen made for it. The screens of the BC pages stay too.
+- **Modes set apart** (1.7.9): with "All the time", a drive mode set to a favorite or BC mode, or with a screen of its own, stays, and the last screen names them. With "Only in Sport" or "Stock display" the other modes change to the stock display, one set to a favorite or BC mode too, and those are named as well. The screens made and those of the BC pages are kept, and **Put it back** undoes it all.
 - **Going back**: the settings before are kept. Press **Put it back** right away, or open the helper later and press **Back to before the helper**. Only what the helper changed goes back; other settings changed since stay. Only the last time it was applied can be undone, and with Settings per driver only as the driver who applied it.
 
 ### By hand
@@ -1235,7 +1235,7 @@ As on the HUD, plus **Stock · Waze map** on the cluster (Redline steps aside fo
 
 ### 6-5. Cluster · give way while Waze guides
 
-- Press a drive mode in CLUSTER display setting: the button **Give way while Waze guides: On / Off** is there (for each mode since 1.7.9). Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes.
+- Press a drive mode in CLUSTER display setting: the button **Give way while Waze guides: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes.
 - While guidance (Waze included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 

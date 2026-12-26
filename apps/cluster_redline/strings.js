@@ -228,6 +228,7 @@ const KO={
  'Hide Waze':'Waze 가리기',
  'Give way to ACC':'ACC 양보',
  'No. {n}':'{n}번',
+ '{n}.':'{n}번',
  'Decorate {x}':'{x} 꾸미기',
  'Shows in':'나오는 모드',
  'partly in':'일부만 다른 모드',
@@ -250,7 +251,7 @@ const KO={
  'Give way while Waze guides':'웨이즈 안내 시 양보',
  'Each press is the next favorite saved. Your settings stay as they are.':'누를 때마다 다음 즐겨찾기로 바뀝니다. 내 설정은 그대로입니다.',
  'The BC pages show in this mode.':'이 모드에서는 BC 모드 화면이 나옵니다.',
- 'Decorate them under BC mode screens, one screen back.':'앞 화면의 "BC 모드 화면"에서 하나씩 꾸밉니다.',
+ 'Decorate them under BC pages, one screen back.':'앞 화면의 "BC 모드 화면"에서 하나씩 꾸밉니다.',
  'It shows what Comfort shows.':'컴포트와 똑같이 나옵니다.',
  'To set it apart, choose another one above.':'따로 꾸미려면 위에서 레드라인 앱을 고르세요.',
  'On this BC page the display stays as it was before the press.':'이 BC 화면에서는 앞 화면에 나오던 것이 그대로 남습니다.',
@@ -281,6 +282,7 @@ const KO={
  'It sets the HUD\'s common screen and where it shows. Favorites, sounds, the cluster and the screens made for a drive mode or a BC page stay.':'HUD의 모든 모드 공통 화면과 나오는 모드를 맞춥니다. 즐겨찾기, 소리, 계기판, 모드나 BC 화면에 따로 만든 것은 그대로입니다.',
  'To change it: HUD display setting, All modes common.':'나중에 바꾸려면: HUD 표시 설정 → 모든 모드 공통',
  'Set apart before, so it stays as it was':'따로 정해 둔 모드는 그대로입니다',
+ 'Now on the stock display':'순정 표시로 바뀐 모드',
  // (1.7.5) the driver's own speed camera file
  'With the HUD message app on the phone: its Connection tab sends it too, without the QR.':'HUD 메시지 앱이 있으면 QR 없이 앱의 연결 탭에서도 올릴 수 있습니다.',
  'Upload a camera file (QR)':'단속 카메라 파일 올리기 (QR)','Upload a camera file':'파일 올리기','See the camera file':'올린 파일 보기','Camera file':'올린 파일','not used with Navigation only':'순정 내비만 골라 쓰지 않음','None · the app\'s list alone':'없음 · 앱 목록만 씀','date not known':'날짜 모름','camera data':'자료','1. Have the speed camera file on the phone (a zip with speedcam.bin)':'1. 단속 카메라 파일(speedcam.bin이 든 zip)을 폰에 받아 두세요','2. Connect the phone to the car\'s Wi-Fi (hotspot)':'2. 폰을 차 와이파이(핫스팟)에 연결하세요','3. Scan the QR on the right and choose the file as it is':'3. 오른쪽 QR을 찍고, 받은 파일을 그대로 고르세요','No need to unpack it. Sent once, it stays in use.':'압축을 풀지 않아도 됩니다. 한 번 올리면 계속 쓰입니다.','It is kept on this car only and sent nowhere else.':'이 차에만 저장되고 다른 곳으로 보내지 않습니다.','Page closed: open it again':'페이지가 닫힘 · 다시 열어 주세요','In the file':'파일에 있음','cameras that check the speed':'속도를 단속하는 카메라','not in the app\'s list':'앱 목록에 없던 카메라','Way filled in':'방향 채움','the app did not know which way they face':'앱이 방향을 모르던 카메라','The counts show here once the HUD has read it.':'HUD가 파일을 읽으면 채운 개수가 나옵니다.','Kept on this car only. A new file takes its place.':'이 차에만 저장됩니다. 새 파일을 올리면 바뀝니다.','Another file (QR)':'새 파일로 바꾸기 (QR)','Delete':'지우기','Added':'빠진 곳 채움','Lead-car helper 0.15.29 needed (update the app in the Store)':'앞차 도우미 0.15.29 필요 (Store에서 앱 업데이트)'

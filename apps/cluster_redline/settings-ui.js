@@ -1833,15 +1833,18 @@ class SettingsPage{
  // what was kept: null with nothing kept, other: it is another driver's
  helperKept(){let v=null;try{v=JSON.parse(this.settings.get('helperUndo')||'null');}catch(e){}if(!v||!v.was||typeof v.was!=='object')return null;const d=this.helperDriver();return Object.assign({},v,{other:!!(v.driver&&d&&v.driver!==d)});}
  helperApply(){const h=this.helper,v=this.helperValues(h.a),own=this.helperOwn(),was={};
-  Object.keys(v).forEach(k=>{const x=own(k);if(x!==v[k])was[k]=x===undefined?null:x;});h.changed=Object.keys(was).length;
+  Object.keys(v).forEach(k=>{const x=own(k);if(x!==v[k])was[k]=x===undefined?null:x;});
+  // a favorite or BC mode chosen for a mode that shows the stock display from now on: named at the end
+  {const all=D.modeSetup(this.config(),'hud'),to=JSON.parse(v.hudModeSetup);h.stock=D.MODE_GROUPS.filter(g=>(MF.numberOf(all[g].out)||all[g].out==='bc')&&to[g].out==='stock');}
+  h.changed=Object.keys(was).length;
   // a BC page on the HUD now: kept as it is, then what the HUD shows is not that page's any more
   const f=this.bcFollow,page=h.changed&&f&&f.nowOn('hud')&&!f.stale.hud;if(page)f.keepPage('hud');
   if(h.changed)this.setValues(Object.assign(this.changesTo(v),{helperUndo:JSON.stringify({at:Date.now(),driver:this.helperDriver(),was})}));
   if(page)f.stale.hud=true;if(f)try{f.show();}catch(e){}
   this.helperSeen();this.helperGo('done');}
  // the drive modes that show something else than what the helper set, said at the end
- helperOwnModes(cfg){if(this.helper.a.look==='stock')return '';const all=D.modeSetup(cfg,'hud'),l=D.MODE_GROUPS.filter(g=>MF.numberOf(all[g].out)||all[g].out==='bc'||all[g].out==='redline'&&(all[g].screen||all[g].over));
-  return l.length?tr('Set apart before, so it stays as it was')+': '+l.map(g=>tr(MODE_LABELS[g])).join(', '):'';}
+ helperOwnModes(cfg){const all=D.modeSetup(cfg,'hud'),l=this.helper.a.look==='stock'?[]:D.MODE_GROUPS.filter(g=>MF.numberOf(all[g].out)||all[g].out==='bc'||all[g].out==='redline'&&(all[g].screen||all[g].over));
+  return [['Set apart before, so it stays as it was',l],['Now on the stock display',this.helper.stock||[]]].filter(x=>x[1].length).map(([s,m])=>tr(s)+': '+m.map(g=>tr(MODE_LABELS[g])).join(', ')).join(' · ');}
  helperUndo(){const k=this.helperKept();if(!k||k.other)return false;const back={};Object.keys(k.was).forEach(q=>{if(k.was[q]!==null)back[q]=k.was[q];});
   this.setValues(Object.assign(this.changesTo(back),{helperUndo:'',layoutPreview:''}));if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
   this.helper.a=FS.nearest(this.helperCfg({}));this.helper.pics={};this.helper.first=false;this.helperGo('intro');this.helper.said=tr('Back as before the helper');this.changed();return true;}

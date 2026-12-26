@@ -27,7 +27,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - Set **All modes common** first, then only the modes that differ. A mode keeps **only what you change**; the rest follows the common screen. What differs is named and marked with an orange dot, and **Follow the common screen** (pressed twice) makes it the same again.
 - Each **BC page** is kept whole, its features too. **Take the common features** copies those of the common screen.
 - **The cluster** has no common screen: each mode is set by itself. **The same in other modes** copies one, and **Give way while Waze guides** is on or off for each mode.
-- **The first setup helper** leaves modes set to a favorite, BC mode or a screen of their own as they are.
+- **The first setup helper**, with "All the time", leaves modes set to a favorite, BC mode or a screen of their own as they are. With "Only in Sport" or "Stock display" the other modes change to the stock display, and it names them at the end. The screens made are kept.
 - **What you had set stays.** Nothing needs setting again. A mode's own screen made in 1.7.4 to 1.7.8, or taken from the phone, stays whole and does not follow the common one.
 - Tried on a PC, not in a car yet.
 

@@ -73,4 +73,14 @@ for(const [w,of] of [['mode-sport',c=>c.at('sport')],['page-trip',c=>c.p.decoCfg
 // 9. the suggested arrangement with every drive mode on the stock display: clear of the RPM all the same
 {const STOCK=JSON.stringify({sport:{out:'stock'},comfort:{out:'stock'},eco:{out:'stock'},other:{out:'stock'}}),c=car({hudDesign:'rl-standard',hudWeather:'always',hudHeadway:'detail',hudTrafficLight:'on',hudModeSetup:STOCK});M.open(c.p,'hud','mode-common');c.tap('deco-arrange');c.draw();
  eq(SP.overlapping(P.settings(Object.assign({},c.v,{hudModeSetup:JSON.stringify(RED)}))),[]);assert(c.v.hudWeatherOffsetX!==dof('hudWeatherOffsetX')||c.v.hudHeadwayOffsetX!==dof('hudHeadwayOffsetX'));const at=c.v.hudHeadwayOffsetX;c.tap('deco-arrange');assert(c.v.hudHeadwayOffsetX!==at||at===undefined,'and back');c.end();}
+// 10. giving way to Waze is chosen in a mode of BC pages or a favorite too; not where the stock display shows
+{const c=car({favorite1:JSON.stringify({version:1,savedAt:1,values:{clusterDesign:'rl-calm'}}),clusterModeSetup:JSON.stringify({sport:{out:'bc'},comfort:{out:'fav1'},eco:{out:'stock'},other:{out:'comfort'}})}),cfg=()=>P.settings(c.v);
+ for(const [g,m] of [['sport','SPORT'],['comfort','COMFORT']]){M.open(c.p,'cluster','mode-'+g);same(D.wazeYield(cfg(),m),false);c.tap('deco-waze');same(D.wazeYield(cfg(),m),true);same(c.own(g,'cluster').out,g==='sport'?'bc':'fav1');c.tap('done');assert(/웨이즈 양보/.test(c.said()));}
+ M.open(c.p,'cluster','mode-eco');assert(!c.find('deco-waze'));c.end();}
+
+// 11. another driver while a menu is open: it closes, and Back puts nothing of the driver before into theirs
+for(const w of ['mode-sport','mode-common','page-trip'])for(const at of ['menu','place','phone']){const c=car({hudDesign:'rl-standard',hudWeather:'off'});if(at==='place')M.step(c.p,'place','hud',w);else M.open(c.p,'hud',w);if(at==='phone')c.tap('deco-phone');
+ if(c.p.bcEdit)c.p.bcSave();c.p.driverLeaves();c.st.setMany({hudDesign:'rl-arc',hudWeather:'always',hudModeSetup:JSON.stringify(Object.assign({},RED,{eco:{out:'bc'}})),bcHudPages:'{"ID7":{"trip":{"kind":"redline","design":"rl-gg"}}}'});
+ const pick=()=>[c.v.hudDesign,c.v.hudWeather,c.v.hudModeSetup,c.v.bcHudPages],b=pick();same(c.p.deco,null);same(c.p.open,null,w+' '+at);c.draw();c.p.back();c.p.back();eq(pick(),b,w+' '+at);c.end();}
+
 console.log('PASS: a drive mode keeps only what differs from the common screen; screens saved before as they were; Waze by mode; copy, phone, Back, notice');process.exit(0);
