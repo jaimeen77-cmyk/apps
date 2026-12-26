@@ -6,7 +6,7 @@ const {settings}=require('../../apps/cluster_redline/policy');
 const source=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8');
 const SPEED='de.bmw.infotainment.vehicle.Vehicle2',TSR='de.bmw.dass.TrafficSignRecognition',CAM='de.bmw.environmentalmodel.SignRecognitionFrontCamera';
 async function run(mode){
- let time=0,timer=null;const feeds={},shown=[];const config=settings({hudCarAlerts:mode});
+ let time=0,timer=null;const feeds={},shown=[];const config=settings({hudCarAlerts:mode,hudCutin:'off',hudVru:'off'});
  class FakeClient extends EventEmitter{constructor(){super();this.ready=false;this.backend='id7';this.targets='map:1088x480,panel:1920x720,hud:800x480';this.next=0;}connect(){this.ready=true;this.emit('ready');}image(){return ++this.next;}pixels(){}set(){}drop(){}close(){}}
  const painter={W:1088,H:480,draw:()=>({d:Buffer.alloc(4)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};
  const box={module:{exports:{}},require:name=>{

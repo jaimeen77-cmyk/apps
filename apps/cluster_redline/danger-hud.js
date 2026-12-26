@@ -8,6 +8,7 @@
 //   once within CHECK_MS of the engine starting; under hudBatteryLow (60 %) a badge for SHOW_MS.
 const D = require('./display-config');
 const DW = 270, DH = 96, TURN_MS = 2000, SHOW_MS = 10000, REST_GAP_MS = 15 * 60000, REPEAT_MS = 30 * 60000, CHECK_MS = 60000, START_GAP_MS = 60000;
+const SAMPLE_ROAD = { kind: 'vru', type: 0, x: 12, y: -1.4, level: 'red', label: 'Pedestrian' };
 const TEAL = '#3fd0c0', RED = '#ff6b4a';
 class RestAlert {
     constructor() { this.startAt = null; this.offSince = null; this.firedFor = null; this.nextAt = null; this.showUntil = null; }
@@ -71,27 +72,41 @@ function drawBattery(v, w, h) {
     cv.text(tr('under') + ' ' + v.limit + '% · ' + tr('at the start'), x + 86 * s, y + 86 * s, 16 * s, '#e0b0a4', { literal: true });
     return cv;
 }
+/** (1.6.119) The cut-in and pedestrian / cyclist badge: the road user as on the lane picture, how far, from which side. */
+const sideOf = (v) => (v.kind !== 'cutin' && Math.abs(v.y) < 0.8 ? 'Straight ahead' : v.y > 0 ? 'From the left' : 'From the right');
+function drawRoad(v, w, h) {
+    const { cv, s, x, y } = frame(w, h), tr = require('./strings').tr, art = require('./hud-art'), red = v.level === 'red', col = red ? '#ff343a' : '#ff9a1f';
+    badge(cv, x, y, s, col, red ? [40, 6, 8, 235] : [34, 20, 4, 235]);
+    const name = 'veh/' + ({ 0: 'pedestrian', 1: 'bicycle', 2: 'motorbike', 4: 'truck' }[v.type] || 'car'), sz = art.size(name), k = Math.min(54 / sz.w, 76 / sz.h) * s;
+    art.paint(cv, name, x + 44 * s - sz.w * k / 2, y + 48 * s - sz.h * k / 2, sz.w * k, sz.h * k);
+    cv.text(tr(v.label), x + 86 * s, y + 32 * s, 24 * s, col, { literal: true, font: 'bold' });
+    cv.text(Math.round(v.x) + ' m', x + 86 * s, y + 63 * s, 28 * s, '#ffffff', { literal: true, font: 'bold' });
+    cv.text(tr(sideOf(v)), x + 86 * s, y + 86 * s, 17 * s, red ? '#ffb0b2' : '#ffd6a0', { literal: true });
+    return cv;
+}
 /** One item drawn: { kind: 'tpms' | 'ice' | 'rest' | 'battery', v }. */
 function drawItem(it, w, h) {
     if (it.kind === 'tpms') return require('./tpms-hud').drawSized(it.v, w, h);
     if (it.kind === 'ice') return require('./ice-hud').drawSized(it.v, w, h);
+    if (it.kind === 'road') return drawRoad(it.v, w, h);
     if (it.kind === 'rest') return drawRest(it.v, w, h);
     return drawBattery(it.v, w, h);
 }
 function itemKey(it) {
     if (it.kind === 'tpms') return require('./tpms-hud').key(it.v);
     if (it.kind === 'ice') return require('./ice-hud').key(it.v);
+    if (it.kind === 'road') return JSON.stringify(['road', it.v.label, it.v.type, it.v.level, Math.round(it.v.x), sideOf(it.v), require('./strings').language()]) + require('./badge-box').key();
     return JSON.stringify([it.kind, it.v.mins, it.v.pct, it.v.limit, require('./strings').language()]) + require('./badge-box').key();
 }
 /** Which of n shows at now. */
 const turnOf = (n, now) => n > 1 ? Math.floor(now / TURN_MS) % n : 0;
 /** The items to show: in the menu's order. */
 function itemsOf(tpms, ice, rest, battery) { return [['tpms', tpms], ['ice', ice], ['rest', rest], ['battery', battery]].filter((x) => x[1]).map((x) => ({ kind: x[0], v: x[1] })); }
-const anyOn = (cfg) => cfg.hudTpms === 'on' || cfg.hudIce === 'on' || cfg.hudIceCold === 'on' || cfg.hudRest === 'on' || cfg.hudBattery === 'on';
-const PREVIEW = [{ kind: 'tpms', v: null }, { kind: 'ice', v: null }, { kind: 'rest', v: SAMPLE_REST }, { kind: 'battery', v: SAMPLE_BATTERY }];
+const anyOn = (cfg) => cfg.hudTpms === 'on' || cfg.hudIce === 'on' || cfg.hudIceCold === 'on' || cfg.hudRest === 'on' || cfg.hudBattery === 'on' || cfg.hudCutin === 'on' || cfg.hudVru === 'on';
+const PREVIEW = [{ kind: 'road', v: SAMPLE_ROAD }, { kind: 'tpms', v: null }, { kind: 'ice', v: null }, { kind: 'rest', v: SAMPLE_REST }, { kind: 'battery', v: SAMPLE_BATTERY }];
 class DangerOverlay {
     constructor(client) { this.client = client; this.layer = null; }
-    /** items: itemsOf(...); preview: the Position / size sample (all four in turn). True while shown. */
+    /** items: itemsOf(...); preview: the Position / size sample (all in turn). True while shown. */
     tick(items, cfg, preview, now) {
         let list = items || [];
         if (preview) list = PREVIEW.map((p) => p.kind === 'tpms' ? { kind: 'tpms', v: Object.assign({}, require('./tpms-hud').SAMPLE, { unit: cfg.hudTpmsUnit || 'psi', limit: cfg.hudTpmsLow || 34 }) } : p.kind === 'ice' ? { kind: 'ice', v: require('./ice-hud').SAMPLE } : p);
@@ -112,4 +127,4 @@ class DangerOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { RestAlert, BatteryAlert, DangerOverlay, drawRest, drawBattery, drawItem, itemsOf, turnOf, anyOn, SAMPLE_REST, SAMPLE_BATTERY, TURN_MS, SHOW_MS, REST_GAP_MS, REPEAT_MS, CHECK_MS, START_GAP_MS };
+module.exports = { RestAlert, BatteryAlert, DangerOverlay, drawRest, drawBattery, drawRoad, SAMPLE_ROAD, drawItem, itemsOf, turnOf, anyOn, SAMPLE_REST, SAMPLE_BATTERY, TURN_MS, SHOW_MS, REST_GAP_MS, REPEAT_MS, CHECK_MS, START_GAP_MS };

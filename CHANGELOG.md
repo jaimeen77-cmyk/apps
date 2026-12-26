@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.118 (the greeting has the given name again)
+## HUD Redline 1.6.120 (the greeting has the given name again)
 
 - The user: the greeting always has the family name alone; it used to have the given or the whole name.
   - Since 1.6.60 both name fields of the BMW profile are waited for, and when neither held the other, `name` was used. A profile with the family name in `name` and the given name in `firstName` was then always greeted with the family name.
@@ -11,6 +11,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - 성과 이름이 프로필의 두 칸에 나뉘어 있으면 붙여서 부릅니다. 프로필에 성만 있으면 성만 나옵니다.
 - That the car's profile is split this way is concluded from the user's greetings, not seen in a log; not tried in a car yet.
 - Tests: `driver-name`, `driver-profiles`.
+
+## HUD Redline 1.6.119 (cut-in and pedestrian warnings without the lane lines)
+
+- The user: the cut-in and pedestrian / cyclist warnings and their sounds came only with the lane lines on. Basic → Alerts → Danger alerts now has **Cut-in** and **Pedestrian / cyclist**, each with its own on / off and sound.
+- With the lane lines off a warning is a badge in the danger alerts' place: the road user, the distance, from which side. With them on it is on the lane picture, as before, and not in the danger alerts. Where the lane picture does not show (a drive mode not chosen, the stock ACC over it, hidden), the badge comes.
+- Off: no badge, nothing on the lane picture and no sound.
+- Both on by default (the user's choice); the sounds stay off by default. *Cut-in and pedestrian warnings* in the lane lines' More settings is gone: who had it off has both off.
+- A warning comes alone, before the other danger alerts, and goes after 1 s without a camera frame.
+- The car's speed is now asked for by default, as the warnings need it.
+- Not tried in a car. The helper is unchanged. Tests: `road-danger`, `danger`.
 
 ## HUD Redline 1.6.117 (the turn after the next one; value check: tunnels)
 

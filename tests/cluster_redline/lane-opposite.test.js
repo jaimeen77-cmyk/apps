@@ -35,5 +35,5 @@ const mk=()=>{const O=new LaneOpposite();let t=1000;const go=(ms,cars,o)=>{o=o||
 // our speed not known: drawn as before
 {const {O,go}=mk();go(300,[{id:1,x:30,y:3.2,v:-15}],{kmh:null});assert(O.shows({id:1,y:3.2}));}
 // the lane picture asks for our speed itself
-{const {demand}=require(root+'/data-demand'),{settings}=require(root+'/policy');const f=(o)=>[...demand(settings(Object.assign({appEnabled:true,hudCarAlerts:'off',hudHeadway:'off',greetBye:'on'},o)),'COMFORT').fields].some(x=>/Vehicle2\.statusCarSpeed2/.test(x));assert(!f({hudLaneLines:'off'})&&f({hudLaneLines:'on'}));}
+{const {demand}=require(root+'/data-demand'),{settings}=require(root+'/policy');const f=(o)=>[...demand(settings(Object.assign({appEnabled:true,hudCutin:'off',hudVru:'off',hudCarAlerts:'off',hudHeadway:'off',greetBye:'on'},o)),'COMFORT').fields].some(x=>/Vehicle2\.statusCarSpeed2/.test(x));assert(!f({hudLaneLines:'off'})&&f({hudLaneLines:'on'}));}
 console.log('PASS: oncoming cars and the opposite carriageway are told apart and not drawn, without flicker');

@@ -21,9 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.6.118: the greeting has the given name again
+## 1.6.120: the greeting has the given name again
 
 A driver profile with the family and the given name in two fields was greeted with the family name alone. The two are now put together. A profile with only a family name shows just that. Not tried in a car yet.
+
+## 1.6.119: cut-in and pedestrian / cyclist alerts without the lane lines
+
+Basic → Alerts → **Danger alerts** has **Cut-in** and **Pedestrian / cyclist**. With the lane lines off they show as an alert badge; with them on, on the lane picture. Both are on by default; off, there is no sound either. The sounds are off by default and set on the same screens. Not tried in a car yet.
 
 ## 1.6.117: the turn after the next one
 

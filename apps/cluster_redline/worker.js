@@ -908,7 +908,9 @@ function start(ctx) {
             fp('headway');
             guideSeen.lead = guideOn && leadNow ? leadShown : null; guideSeen.going = guideOn && going;
             const lightHud = live && config.appEnabled && config.hudTrafficLight !== 'off', lightOn = lightHud || guideOn;   // (1.6.44) the cluster's Route & standstill reads it too
-            laneLines.sync(lanesOn || lightOn);
+            // (1.6.119, the user) the cut-in and pedestrian / cyclist warnings with the lane lines off too (danger-hud.js)
+            const roadWanted = live && config.appEnabled && (config.hudCutin !== 'off' || config.hudVru !== 'off');
+            laneLines.sync(lanesOn || lightOn || roadWanted);
             const sidesOn = lanesOn && config.hudLaneSides === 'on';
             const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
             // (1.3.100) a cut-in or a pedestrian / cyclist on the lane picture (road-alerts.js), from the same helper messages
@@ -918,7 +920,7 @@ function start(ctx) {
             if (sidesOn) { const m = laneLines.helper && laneLines.helper.last, cam = m && m.cam, kmh = speedKmh !== null ? speedKmh : carSpeed.v !== null && carSpeed.v < 8 && at - carSpeed.at <= 300000 ? 0 : null;
                 if (cam) laneOpposite.frame(cam.at, cam.objects, kmh, at, m.lane && m.lane.data && m.lane.data.lines); laneOpposite.lines(lanesNow, kmh, at); }
             else if (laneOpposite.camAt !== null || laneOpposite.at !== null) laneOpposite.reset();
-            const roadOn = lanesOn && config.hudRoadAlerts !== 'off';
+            const roadOn = roadWanted; if (roadOn) roadAlerts.choose({ cutin: config.hudCutin !== 'off', vru: config.hudVru !== 'off' });
             const roadHit = roadOn ? roadAlerts.fromHelper(laneLines.helper.last, speedKmh) : (roadAlerts.frameAt !== null && roadAlerts.reset(), null);
             // (1.3.100) the warning recording (road-log.js, QR log collection): frames kept while on, a warning's 8 s or a miss's 20 s written
             // (1.4.21) with the traffic light on too (its raw values, the ACC's bytes): QR log collection → Warning recording, Save a miss
@@ -945,7 +947,9 @@ function start(ctx) {
               // (1.6.6) the engine warm-up badge (warm-hud.js): a new picture only when a whole degree changes
               // (1.6.7) the tyre pressure alert; the warm-up badge gives way to it where they overlap
               // (1.6.8) the danger alerts (tyre pressure, ice / cold tyres, rest, low battery) in one place, in turn; the warm-up gives way
-              const dangerShown = dangerOverlay.tick(accOver(D.dangerRect(config)) ? [] : DANGER.itemsOf(tpmsNow, iceNow, restNow, batteryNow), config, D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), at);
+              // (1.6.119, the user) a cut-in or a pedestrian / cyclist: on the lane picture while it shows, else here, alone and at once
+              const laneShows = !!lanesNow && !config.hudLaneLinesHidden && !accOver(D.laneRect(config));
+              const dangerShown = dangerOverlay.tick(accOver(D.dangerRect(config)) ? [] : roadNow && !laneShows ? [{ kind: 'road', v: roadNow }] : DANGER.itemsOf(tpmsNow, iceNow, restNow, batteryNow), config, D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), at);
               warmOverlay.tick(warmNow && !accOver(D.warmRect(config)) && !(dangerShown && D.overlaps(D.warmRect(config), D.dangerRect(config))) ? warmNow : null, config, D.previewShows(pv, config.hudWarm === 'on', (p) => p === 'Warm'));
               fp('weather');
               // (1.5.53) the music line: the song now (not over the Music layout itself, which shows it)

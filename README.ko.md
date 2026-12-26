@@ -14,7 +14,7 @@
 
 ## 앱 소개
 
-### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.6.118 · iDrive 7·8 · 한국어/English
+### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.6.120 · iDrive 7·8 · 한국어/English
 
 
 
