@@ -35,6 +35,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Music | Cover, title and artist (a layout or a one-line display) | [5-2](#5-2-design-and-auxiliary-information) |
 | | 0-100 screen | Speed, acceleration (g), 0→100 km/h time | [5-4](#5-4-0-100-screen) |
 | | BC mode | Turning the stock BC pages with the BC button changes to the screen saved for each page | [5-3](#5-3-bc-mode-screens) |
+| | HUD designed on the phone | A screen made in the phone's HUD Message app, taken over in the car for a BC page | [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode) |
 | Navigation | Navigation display | Direction arrow (3D / basic / glow), distance steps, road name, lane guidance | [7](#7-nav-display-setting) |
 | | AR navigation | Arrowheads flowing towards the turn | [12](#hud-19) |
 | | Vehicle alerts | Speeding, school zones, speed cameras | [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
@@ -742,7 +743,7 @@ Since 1.6.29. Basic → **Evening mode**.
 - **The place and the weather service**: the car tells the phone its place rounded to about 5 km, and the phone asks [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) over its own internet. The phone's location permission is not used. Open-Meteo keeps its request logs for 90 days. With Weather off no place is sent.
 - **Phone battery** (1.6.83): told once at 15 % while not charging; again after it was charged or above 20 %.
 - **The phone app's tabs** (1.6.78, HUD message app 1.7): 알림 (메시지 before 1.9: what shows on the HUD, the replies, a test), 일정 (the calendar), 연결 (the car, notification access, updates, the notes for finding a fault).
-- **꾸미기 (Decorate) tab and From phone** (1.6.98, HUD message app 1.13): up to six named HUD screens made on the phone: the design and its readouts, places, sizes and colours (parts are dragged in the picture), what is shown. The car's present screen can be saved too. In the car press **From phone** in HUD position / size, Favorites, BC mode or a drive mode. A favorite and a BC page (1.6.99) keep the whole screen, the features' settings too; the drive modes only the layout and its readouts. A BC page with its own features is marked **Own features** in BC mode screens (pressed twice: the common features again), and its **Set screen** moves and switches them for that page alone; every other page keeps the common ones. **Undo** brings back what was there. It works only while the phone app and the car are connected. A screen made for the other HUD size (small, large) comes without its places and sizes. The stock ACC display's place is set only in the car.
+- **꾸미기 (Decorate) tab and From phone** (1.6.98, HUD message app 1.13): up to six named HUD screens made on the phone: the design and its readouts, places, sizes and colours (parts are dragged in the picture), what is shown. The car's present screen can be saved too. In the car press **From phone** in HUD position / size, Favorites, BC mode or a drive mode. A favorite and a BC page (1.6.99) keep the whole screen, the features' settings too; the drive modes only the layout and its readouts. A BC page with its own features is marked **Own features** in BC mode screens (pressed twice: the common features again), and its **Set screen** moves and switches them for that page alone; every other page keeps the common ones. **Undo** brings back what was there. It works only while the phone app and the car are connected. A screen made for the other HUD size (small, large) comes without its places and sizes. The stock ACC display's place is set only in the car. Into BC mode, step by step: [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode).
 - **The phone app updates itself** from app 1.7 on: allow it once in the 연결 tab, and a new version installs by itself while the phone is not with the car (Android 12 or later). Where the phone wants to ask, open the app and press install. Samsung's **Auto Blocker** stops it while on. New versions come from this repository on GitHub; nothing of the phone is sent.
 - Calls / messages is also in Basic -> HUD position / size -> **HUD arrangement** (1.6.78).
 - An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
@@ -783,7 +784,7 @@ Since 1.6.29. Basic → **Evening mode**.
 |---|---|
 | Drive-mode display | what the HUD shows in each mode. [5-1](#5-1-drive-mode-display) |
 | Design | design → readouts. [5-2](#5-2-design-and-auxiliary-information) |
-| BC mode screens | [5-3](#5-3-bc-mode-screens) |
+| BC mode screens | [5-3](#5-3-bc-mode-screens) · a screen designed on the phone [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode) |
 | 0-100 screen | [5-4](#5-4-0-100-screen) |
 | HUD · hide Waze | [5-5](#5-5-hud--hide-waze) |
 | HUD · give way to ACC | [5-6](#5-6-hud--give-way-to-acc) |
@@ -843,10 +844,148 @@ With **BC mode** chosen in Drive-mode display, the Redline screen follows the st
 
 - At the top choose the **iDrive 7 / iDrive 8** page list.
 - For each page: **Set screen** (design → auxiliary information → position / size, kept per page) / **No change** / **This page now** (to put the count right when it is out of step).
+- **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. The other pages and the usual screen keep the common features. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
 - **BC button check**: whether the stalk value changes when you press BC, and the count.
 
 ![BC button check](../screenshots/cluster_redline/manual/t1-bccheck-en.jpg)
+
+### 5-3-1. Bringing a screen designed on the phone into BC mode
+
+Make a HUD screen in the phone's **HUD Message** app, save it, then press **From phone** in the car to put it on the BC page you want. The screen shows on that BC page only.
+
+This is for HUD Redline 1.6.99 and HUD Message app 1.13 or later. The pictures are drawn on a PC by the apps' own code, with example names and numbers. Not yet tried in a car. The phone app is in Korean only, so its button names are given in Korean with their meaning.
+
+#### In short
+
+1. Phone: make a screen in the **꾸미기** (Decorate) tab and press **저장** (Save).
+2. Car: **HUD display setting → BC mode screens**, then **From phone** on the page you want.
+3. Car: pick the saved screen and press **Done**.
+
+#### What you need for From phone
+
+| Needed | Where to check |
+|---|---|
+| HUD Redline 1.6.99 or later | the top right of the car app |
+| Lead-car helper 0.15.15 or later | updated in the Store together with HUD Redline |
+| HUD Message app 1.13 or later (Android) | the phone app's **연결** (Connection) tab |
+| The phone connected to the car | connect the phone to the car's Wi-Fi and switch on **Phone link** in the car |
+| BC mode | **HUD display setting → Drive-mode display**: set the drive mode you use to **BC mode** |
+
+Installing the phone app and connecting it for the first time is in the [installation guide](INSTALL-HUD-REDLINE.md#step-4-install-the-hud-message-app-android-phone). Making and saving screens works without the car. The connection is needed only when you press **From phone**.
+
+#### Make a screen on the phone
+
+Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six screens.
+
+![The saved screens, the design and the readouts, in Korean](../screenshots/guide/phone-bc/1-phone-design.jpg)
+
+1. Press **새 화면 만들기** (Make a new screen). To start from what the car shows now, press **지금 차 화면 가져와 저장하기** (Take the car's present screen and save it) while connected to the car.
+2. Type a name in the box at the top. The car's list shows this name.
+3. **디자인** (Design): pick the HUD's look, then scroll down for the auxiliary information (boost, torque, oil temperature and so on).
+4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, traffic light, weather and turn signals.
+5. **배치** (Arrangement): tap a part in the picture and drag it with your finger. Its size and colour are below the picture.
+6. Press **저장** (Save) at the bottom.
+
+![The shown items and the arrangement, in Korean](../screenshots/guide/phone-bc/2-phone-place.jpg)
+
+- The hatched areas are where the car shows its own speed, traffic sign and cruise control (ACC). They are best left empty.
+- The arrow at the top right undoes the last change.
+- For another screen like this one, press **복사해서 새 화면 만들기** (Copy into a new screen).
+
+#### Take it over in the car
+
+**1)** Open **HUD display setting → BC mode screens**.
+
+![HUD display setting](../screenshots/guide/phone-bc/3-car-menu-en.jpg)
+
+**2)** Pick your car's **iDrive 7** or **iDrive 8** at the top, then press **From phone** on the page the screen is for. The picture uses the Trip data page.
+
+![The list of BC pages](../screenshots/guide/phone-bc/4-car-bc-list-en.jpg)
+
+**3)** The screens saved on the phone appear. Press the one you want.
+
+![Picking a screen](../screenshots/guide/phone-bc/5-car-choose-en.jpg)
+
+**4)** When **Taken over** shows in green, press **Done**. If it was the wrong one, press another screen or **Undo**. Undo works only until you leave this screen.
+
+![After taking it over](../screenshots/guide/phone-bc/6-car-taken-en.jpg)
+
+For another page, press that page's **From phone** and do the same. One screen can go on several pages.
+
+#### "Own features" and common features
+
+A HUD screen has two parts.
+
+- **Layout**: the design (the look of the RPM and the gear) and the auxiliary information, with their places and sizes. Always kept apart for each BC page.
+- **Features**: headway, traffic light, weather, turn signals, lane lines, navigation, warnings, calls / messages and so on.
+
+A page taken over from the phone has **Own features** without you choosing it. An **Own features** button appears in the page list.
+
+![Own features](../screenshots/guide/phone-bc/7-car-own-en.jpg)
+
+| | Own features (right after taking over) | Common |
+|---|---|---|
+| Layout | as made on the phone | as made on the phone |
+| Features | as made on the phone | as set in the usual **HUD arrangement** |
+| Changing a feature in HUD arrangement | does not change this page | changes this page too |
+| Button in the list | **Own features** | none |
+
+![The difference on the HUD](../screenshots/guide/phone-bc/9-hud-en.jpg)
+
+In this example the phone's screen has the traffic light and the weather off, the turn signals on, and the headway moved to the left.
+
+- To keep this page different from the others, leave it at **Own features**.
+- To have the features in the same place on every screen, change it to common.
+
+**Changing to common**
+
+1. Press **Own features**. The button changes to `To common?`.
+2. Press it once more within 4 seconds. Otherwise it stays at **Own features**.
+
+![Changing to common](../screenshots/guide/phone-bc/8-car-common-en.jpg)
+
+This deletes the feature settings kept for this page. To have them apart again, use **From phone** once more.
+
+#### Change it in the car afterwards
+
+That page's **Set screen** goes through the design, the auxiliary information and the position / size. On a page with **Own features**, the last step also moves the features and switches them on and off. **Done** keeps it for that page only.
+
+![Changing it in the car](../screenshots/guide/phone-bc/10-car-edit-en.jpg)
+
+Changes made in the car do not reach the phone's screen. Changes made on the phone do not reach the car by themselves either: press **From phone** again. The phone's screen then replaces what you changed in the car.
+
+#### What is not taken over
+
+- **The place of the stock ACC display**: shared by all screens, and set in the car.
+- **Values that fit the car**: the limits for the battery and ice warnings, the time of the rest alert, the speed camera and road alert settings and so on stay as set in the car.
+- **The cluster**: only the HUD screen is taken over.
+- **Places and sizes made for the other HUD size**: a screen for the small HUD (G29 Z4) taken over on a large HUD, or the other way round, comes without its places and sizes. The list says so in orange.
+
+#### From phone in other places
+
+| Where | What it takes |
+|---|---|
+| BC mode screens | the layout and the features (that page only) |
+| Favorites | the layout and the features (into that number) |
+| HUD position / size | the layout and the features (changes the usual common screen) |
+| Drive-mode display | the layout and its auxiliary information only; the features stay common |
+
+#### When From phone does not work
+
+**The From phone button is dim.** The phone and the car are not connected. Connect the phone to the car's Wi-Fi and open the HUD Message app. Its 꾸미기 (Decorate) tab shows the connection.
+
+![When not connected](../screenshots/guide/phone-bc/11-car-offline-en.jpg)
+
+**It says "No screen is saved on the phone yet".** Make a screen in the phone's 꾸미기 (Decorate) tab and press **저장** (Save) as well.
+
+**I took it over but the HUD is the same.** Check that the present drive mode is set to **BC mode**, and that the present BC page is the one you put the screen on. The car does not say which page shows, so the app follows the number of BC presses. If it is out of step, press **This page now** on the page the cluster shows.
+
+**I moved a feature in HUD arrangement and only this page did not change.** That page has **Own features**. Change it in the page's **Set screen**, or change it to common.
+
+**Does the screen go away when the connection is lost?** No. It is kept in the car and shows without the phone. It also stays in the car when you delete it on the phone.
+
+**I no longer want this screen.** Pick another design in the page's **Set screen**, or press **No change**. No change means the HUD stays as it is when you step to that page.
 
 ### 5-4. 0-100 screen
 
