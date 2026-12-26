@@ -38,5 +38,6 @@ parts.forEach(g=>D[g].forEach(p=>{if(!p||!p.prefix)return;['OffsetX','OffsetY','
  assert(page.bcLayoutKeys('hud').includes('hudRpmGaugeOffsetX'));assert(!page.bcLayoutKeys('hud').some(k=>/^hud(Weather|Lanes|Headway|Pdc|Door|Light|Acc|Turn)/.test(k)),'no feature place kept for a page');
  page.modeEdit('hud','sport');settings.set('hudWeatherOffsetX',44);settings.set('hudRpmGaugeOffsetX',9);page.modeEditEnd(true);
  assert.strictEqual(v.hudWeatherOffsetX,0,'(1.7.4, the user: a mode keeps its features) the weather moved while a mode\'s screen was set up: the mode\'s, the common one back');assert.strictEqual(v.hudRpmGaugeOffsetX,0,'the design\'s place: the mode\'s, the common one back');
- const scr=D.modeSetup(page.config(),'hud').sport.screen;assert.strictEqual(scr.layout.hudRpmGaugeOffsetX,9);assert(!('hudWeatherOffsetX' in scr.layout));assert.strictEqual(scr.features.v.hudWeatherOffsetX,44,'among its features');}
+ const scr=D.modeSetup(page.config(),'hud').sport.over;assert.strictEqual(scr.v.hudRpmGaugeOffsetX,9);assert.strictEqual(scr.v.hudWeatherOffsetX,44,'(1.7.9) both kept, only what differs');
+ page.modeEdit('hud','sport');settings.set('hudRpmGaugeOffsetX',0);page.modeEditEnd(true);const o=D.modeSetup(page.config(),'hud').sport.over;assert(!('hudRpmGaugeOffsetX' in o.v)&&o.v.hudWeatherOffsetX===44,'as the common one again: follows it');}
 console.log('bc-feature-places: ok');

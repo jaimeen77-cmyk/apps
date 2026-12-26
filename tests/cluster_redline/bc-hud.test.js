@@ -29,14 +29,13 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
    const cfg={allHudOutput:hudOut,sportHudOutput:'stock',allClusterOutput:'stock',sportClusterOutput:'stock',bcCluster:''};let o;
    out.policy.modeSample(4,0);for(let x=10;x<300;x+=50){out.policy.rpmSample(2000,x);o=out.tick(x,cfg).outputs;}assert.strictEqual(o.hud.requested,want,'HUD '+hudOut);out.close();}}
  // the settings screen: the HUD tab's BC mode screens (no Waze), Set screen saved as the HUD's page
- if(process.argv[2]){const root=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
+ if(process.argv[2]){const root=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json'),M=require('./screens-menu'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
   Object.assign(v,{allHudOutput:'bc',bcHmi:'ID7',bcPages:'',bcHudPages:'',bcIndex:0});const LL=[],st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;LL.forEach(fn=>fn(k,x));},onChange:fn=>LL.push(fn)};
-  const page=new SettingsPage(st,()=>{},'t');page.bcFollow=new BcFollow({settings:st,signals,apply:()=>{},clock:()=>t});await flush();page.selectTab(1);
-  page.focus=page.keys().indexOf('bcFollow');assert(page.focus>=0,'HUD tab: BC mode screens');page.activate();assert.strictEqual(page.open,'bc');
+  const page=new SettingsPage(st,()=>{},'t');page.bcFollow=new BcFollow({settings:st,signals,apply:M.apply(page),clock:()=>t});await flush();page.selectTab(1);
+  M.open(page,'hud','page-media');
   const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets;};
-  assert(!scr().some(x=>/-yield$|-skip$/.test(x.id)),'no Waze, no Left out on the HUD');
-  scr().find(x=>x.id==='bc-media-edit').run();assert.strictEqual(page.open,'rlDesign');page.choose(0);assert.strictEqual(page.open,'auxMode');page.choose(2);
-  assert.strictEqual(page.open,'layout','no auxiliary values: straight to Position / size');{const cv=new (require(root+'/kit/canvas').Canvas)(1600,520);page.draw(cv,'',{});cv.targets.find(x=>x.id==='done').run();}assert.strictEqual(page.open,'bc');
+  assert(!scr().some(x=>/yield|waze|skip/.test(x.id)),'no Waze, no Left out on the HUD');
+  M.step(page,'design');page.choose(0);M.step(page,'aux');page.choose(2);assert.strictEqual(page.open,'deco');M.step(page,'place');page.adjust(0,1);{const cv=new (require(root+'/kit/canvas').Canvas)(1600,520);page.draw(cv,'',{});cv.targets.find(x=>x.id==='done').run();}assert.strictEqual(page.open,'deco');
   const saved=JSON.parse(v.bcHudPages).ID7.media;assert.strictEqual(saved.design,'own');assert.strictEqual(saved.alert,'bar');assert.strictEqual(JSON.parse(saved.aux).mode,'off');
   assert(Object.keys(saved.layout).every(k=>/^hud/.test(k)),'the HUD\'s positions only');assert.strictEqual(v.bcPages,'','the cluster\'s pages untouched');page.bcFollow.stop();}
  console.log('PASS: BC mode on the HUD: its own pages and defaults, applied only in BC mode, apart from the cluster; the Redline HUD shown; HUD tab screens'+(process.argv[2]?' (Set screen, no Waze)':''));

@@ -22,9 +22,11 @@ function nearest(cfg) {
 /** The settings of the answers. cfg: the settings now; design: those of changing over to a layout (settings-ui designSwitch);
  *  config(values): the settings with these over them. A feature already on keeps how it is set (Detailed, When it changes). */
 function values(a, cfg, design, config) {
-    const v = { engineProfile: a.engine }, red = { out: 'redline' }, stock = { out: 'stock' }, rpm = a.look !== 'stock', tier = TIERS.indexOf(a.alerts);
+    const v = { engineProfile: a.engine }, rpm = a.look !== 'stock', tier = TIERS.indexOf(a.alerts);
     if (rpm) { Object.assign(v, design(a.look)); v.hudRpmGaugeHidden = false; }
-    v.hudModeSetup = JSON.stringify(D.MODE_GROUPS.reduce((o, g) => { o[g] = rpm && (a.when !== 'sport' || g === 'sport') ? red : stock; return o; }, {}));
+    // (1.7.9, the user) only where the common screen shows is set; what a mode has of its own, a favourite or BC mode chosen for it stay
+    const all = D.modeSetupCopy(cfg, 'hud'); D.MODE_GROUPS.forEach((g) => { all[g].out = !rpm || a.when === 'sport' && g !== 'sport' ? 'stock' : /^(bc|fav[1-5]|comfort)$/.test(all[g].out) ? all[g].out : 'redline'; });
+    v.hudModeSetup = D.modeSetupText(all);
     FEATURES.forEach(([k, part, on, least]) => {
         if (least > tier) { v[k] = 'off'; return; }
         v[k] = cfg[k] && cfg[k] !== 'off' ? cfg[k] : on;
