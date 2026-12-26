@@ -51,6 +51,9 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Parking radar | 8 zones front and rear, 6 on each side | [Parking radar](#parking-radar) |
 | | Turn signals · blind spot | Indicators and hazards, the mirror warning | [Turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) |
 | | Door-open warning | Doors, bonnet, boot | [Door](#door-open-warning) |
+| Phone link | Phone messages | KakaoTalk and text messages of an Android phone on the HUD, read and answered with the steering-wheel roller | [4-7-1](#4-7-1-phone-link-android) |
+| | Phone calls | Who is calling; declining a call and sending a message | [4-7-1](#4-7-1-phone-link-android) |
+| | Rain, snow and phone battery | Rain or snow within 12 hours and the phone's battery at 15 %, told on the HUD | [4-7-1](#4-7-1-phone-link-android) |
 | | Alert sounds | A car chime for each warning, with its number chosen | [Alert sounds](#alert-sounds) |
 | | Hide Waze · give way to ACC | Whether to cover the HUD map (Waze …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-waze) · [5-6](#5-6-hud--give-way-to-acc) |
 | Cluster | Cluster Redline | 20 designs, drive-mode display, BC mode | [6](#6-cluster-display-setting) |
@@ -726,6 +729,10 @@ Since 1.6.29. Basic → **Evening mode**.
 
 (1.6.65, helper 0.15.0) An Android phone's **KakaoTalk, text messages, calls, weather and battery** on the HUD. Off by default; called Messages · calls before 1.6.83. Five buttons switch each on or off; only the weather is off at first.
 
+![A message on the HUD](../screenshots/whats-new/1.6.88/message-en.jpg)
+
+The pictures are drawn by the app's own code, with example names and texts.
+
 **Once**
 
 1. Connect the phone to the car's Wi-Fi (hotspot).
@@ -737,16 +744,28 @@ Since 1.6.29. Basic → **Evening mode**.
 
 **In use** (the right roller on the steering wheel): a message shows only its sender for 8 s, at the top left of the message's place. Press: the text opens large, and closes by itself after 5 to 15 s. Turn: the text moves up and down. Press again: the next message, or closed. Not opened, a message is dropped.
 
-- **Hold** the roller (about 0.6 s) on an open message to **reply** (1.6.74, HUD message app 1.5): turn to choose one of `I'll call you`, `I'm driving`, `There in 10 minutes`, `No reply` (1.6.77, HUD message app 1.6: write your own, up to 8, in the phone app in its **메시지** (messages) tab; they show from the next message on); press, and it goes after 3 s; press again within them to take it back. Left alone for 10 s, nothing is sent. KakaoTalk or the text message app sends it, through the notification's own reply action. It works only while **Hold to reply** shows at the top right: not when the notification has no such action, nor for automatic texts, one-time codes and service numbers. In a group it goes to all, so the group's name shows too. **Reply sent** means that the phone handed it to the messenger. A warning on the HUD stops the 3 s. The phone app can switch replies off.
+![Replying with the roller](../screenshots/whats-new/1.6.88/reply-en.jpg)
+
+![Declining a call and sending a message](../screenshots/whats-new/1.6.88/decline-en.jpg)
+
+The texts for replies and declined calls are changed in the phone app's **알림** (Notifications) tab. The phone app is in Korean only: 답장 is Reply, 전화 거절 메시지 is Message when declining a call, 문구 더하기 is Add a text, 위로 is Up, 지우기 is Delete, 시험 메시지 보내기 is Send a test message, 시험 전화 보내기 is Send a test call.
+
+![The replies and the texts for declined calls in the phone app, in Korean](../screenshots/whats-new/1.6.88/phone-texts-ko.jpg)
+
+- **Hold** the roller (about 0.6 s) on an open message to **reply** (1.6.74, HUD message app 1.5): turn to choose one of `I'll call you`, `I'm driving`, `There in 10 minutes`, `No reply` (1.6.77, HUD message app 1.6: write your own, up to 8, in the phone app in its **알림** (Notifications) tab; they show from the next message on); press, and it goes after 3 s; press again within them to take it back. Left alone for 10 s, nothing is sent. KakaoTalk or the text message app sends it, through the notification's own reply action. It works only while **Hold to reply** shows at the top right: not when the notification has no such action, nor for automatic texts, one-time codes and service numbers. In a group it goes to all, so the group's name shows too. **Reply sent** means that the phone handed it to the messenger. A warning on the HUD stops the 3 s. The phone app can switch replies off.
 - **Weather** (1.6.83, HUD message app 1.9): with Weather on in Phone link, the weather box shows the weather now from the phone (clear, cloudy, rain, snow, fog) in the camera's place while the phone is connected. The temperature stays the car's own. Rain the wipers see still shows where the phone says dry. Without the phone, or with nothing new for an hour, the car decides as before. If the box was off it goes to Always; switch it off again under Basic -> HUD lamps -> Weather.
 - **Rain and snow ahead** (1.6.83): rain or snow within 12 hours shows in the caller's place for 6 s ("Rain ahead from 3 PM"), once each a drive and once more within 40 minutes of it. The greeting comes before the phone connects, so it shows after that.
 - **The place and the weather service**: the car tells the phone its place rounded to about 5 km, and the phone asks [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) over its own internet. The phone's location permission is not used. Open-Meteo keeps its request logs for 90 days. With Weather off no place is sent.
 - **Phone battery** (1.6.83): told once at 15 % while not charging; again after it was charged or above 20 %.
+
+  ![Rain news, snow news, phone battery](../screenshots/whats-new/1.6.88/news-en.jpg)
+
+- **Decline a call and send a message** (1.6.88, HUD message app 1.11): while a call rings and the HUD shows **Hold down: Decline, send a message**, hold the roller for the list of texts. Turn to choose and press: the call is declined and the text goes after 3 s. Press again within them to cancel the text only. The last item declines without a text. The phone must allow the app phone, call log and SMS access. Texts go only to calls from mobile numbers; service numbers, landlines and withheld numbers are only declined. The phone plan may charge for them. A VoiceTalk call is declined only when KakaoTalk's notification has a decline button, and answered in KakaoTalk only when that person's notification can be replied to. Without the controller gate (`mgu-inputgate` 1.3.0) the call is declined as soon as you hold, and the text is chosen after that. The phone app's **시험 전화 보내기** (Send a test call) lets you practise without a real call.
 - **The phone app's tabs** (1.6.78, HUD message app 1.7): 알림 (메시지 before 1.9: what shows on the HUD, the replies, a test), 일정 (the calendar), 연결 (the car, notification access, updates, the notes for finding a fault).
 - **꾸미기 (Decorate) tab and From phone** (1.6.98, HUD message app 1.13): up to six named HUD screens made on the phone: the design and its readouts, places, sizes and colours (parts are dragged in the picture), what is shown. The car's present screen can be saved too. In the car press **From phone** in HUD position / size, Favorites, BC mode or a drive mode. A favorite and a BC page (1.6.99) keep the whole screen, the features' settings too; the drive modes only the layout and its readouts. A BC page with its own features is marked **Own features** in BC mode screens (pressed twice: the common features again), and its **Set screen** moves and switches them for that page alone; every other page keeps the common ones. **Undo** brings back what was there. It works only while the phone app and the car are connected. A screen made for the other HUD size (small, large) comes without its places and sizes. The stock ACC display's place is set only in the car. Into BC mode, step by step: [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode).
 - **The phone app updates itself** from app 1.7 on: allow it once in the 연결 tab, and a new version installs by itself while the phone is not with the car (Android 12 or later). Where the phone wants to ask, open the app and press install. Samsung's **Auto Blocker** stops it while on. New versions come from this repository on GitHub; nothing of the phone is sent.
 - Calls / messages is also in Basic -> HUD position / size -> **HUD arrangement** (1.6.78).
-- An open message covers the whole HUD behind it, the speed too. The sender's line covers only its own height.
+- A message covers only its own place; the layout beside it stays (1.6.84; the whole HUD before).
 - **Emoji** show between the letters (1.6.71, HUD message app 1.2), as the phone draws them. KakaoTalk's own emoji, told by names such as "(슬픔)", become the closest ordinary ones (app 1.3). A **picture** in the phone's notification shows at the right of the text; when KakaoTalk only writes that a photo or a sticker was sent, there is none to show.
 - **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once in the caller's place. The setting is in Basic, Settings per driver.
 - **While the phone rings** a line at the top left of the message's place (1.6.84; at the bottom before) says who calls (the number when not saved; KakaoTalk's VoiceTalk and FaceTalk too), and goes when it is answered or over. It comes before a message, which waits. Calls and VoiceTalk can be switched off apart in the phone app. The car's own call card on the HUD comes first.
