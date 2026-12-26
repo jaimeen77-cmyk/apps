@@ -244,8 +244,13 @@ function vector(cv,x,y,s){
    if(v>>>24){const p=(row*im.w+col)*4;cv.fillRect(x+(a+col)*s,y+(b+row)*s,(end-col)*s,s,[im.d[p],im.d[p+1],im.d[p+2],im.d[p+3]]);}col=end;}}}};
 }
 // the HUD arrangement's buttons are narrow: shorter names there
-const CHIP_NAMES={Dest:'To destination',Blind:'Blind spot both',BlindLeft:'Blind spot left',BlindRight:'Blind spot right',ArPlace:'AR place name'},CHIP_SHORT={'Whole layout':'Whole','All readouts':'Readouts all'};
+const CHIP_NAMES={Dest:'Distance to go',Blind:'Blind spot both',BlindLeft:'Blind spot left',BlindRight:'Blind spot right',Door:'Door open',Headway:'Headway',ArPlace:'AR place name'},CHIP_SHORT={'Whole layout':'Whole','All readouts':'Readouts all'};
 // (1.6.89) with the M mark there can be 12 in the row: these two only that narrow
+// (1.7.11, the user, from a mock-up: "the guidance together under its name, and the danger alerts") the HUD arrangement's features by
+// kind, as the menus group them (the traffic light with the guidance; engine warm-up with the danger alerts: both the user's, 1.7.2).
+// Three rows of ten cells; a group beside another has its name in a cell of its own
+const FEAT_ROWS=[[['Navigation',['Direction','Text','Lanes','Dest','Light']],['Danger alerts',['Danger','Warm','CarAlert','Door']]],
+ [['Drive assist',['Turn','TurnLeft','TurnRight','Blind','BlindLeft','BlindRight','Headway','LaneLines','Acc','Pdc']]],[['Others',['Launch','Weather','Music','Kakao','Sms','Tel']]]];
 const CHIP_TIGHT={'Gearbox mode':'Gear mode','G-force meter':'G meter'};
 class SettingsPage{
  constructor(settings,changed,version){this.settings=settings;this.changed=changed||(()=>{});this.version=version;this.tab=0;this.focus=0;this.open=null;this.choice=0;this.layoutPart=0;this.layoutParam=0;this.draft=null;this.layoutActions=[];this.layoutSelected=new Set();this.arrangeReset=null;this.deco=null;}
@@ -2587,15 +2592,17 @@ class SettingsPage{
  drawLayout(cv,cfg,targets){
   const local=[],nav=this.rectKind(),turn=this.layoutKind==='turn'||this.layoutKind==='door'||this.layoutKind==='headway'||this.layoutKind==='launch'||this.layoutKind==='msg'||this.layoutKind==='features',display=this.display(),parts=this.layoutParts();this.layoutPart=Math.min(this.layoutPart,parts.length-1);this.keepPreview();
   // Five columns, or six when a layout has many elements (two rows with Save / load in the last cell).
-  // (1.6.84) the HUD: the layout's parts in a row, the features in up to three under it, one switched off here or in its own menu dimmed
+  // (1.6.84) the HUD: the layout's parts in a row, the features in three under it by kind (FEAT_ROWS), one switched off here or in its own menu dimmed
   const arr=this.arranging();
   if(arr){const dots=this.decoDots(),{face,feat}=this.arrangeChips(cfg),all=!RL.active(cfg,'hud'),chip=(c,x,y,w,h=40)=>{const at=local.length;this.button(cv,local,tr(c.p.kind==='nav'&&c.p.key==='Text'?'Navigation text':CHIP_NAMES[c.p.key]||w<125&&CHIP_SHORT[c.p.label]||w<120&&CHIP_TIGHT[c.p.label]||c.p.label),x,y,w-10,h,()=>this.arrangePick(c,at),(this.layoutKind||null)===c.kind&&this.layoutSelected.has(c.p.key),c.id);if(!this.arrangeOn(cfg,c.p,c.kind))cv.roundRect(x,y,w-10,h,6,[0,0,0,120]);if(dots&&dots(c.p))cv.roundRect(x+w-21,y-1,12,12,6,'#ffad45');};
-   const n=face.length+(all?1:0),row=Math.max(8,n),cl=Math.floor(1360/row),ch=40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,per=Math.max(8,Math.ceil(feat.length/3)),cf=Math.floor(1360/per);
+   const n=face.length+(all?1:0),row=Math.max(8,n),cl=Math.floor(1360/row),ch=40,cx=i=>180+(i%row)*cl,cy=i=>90+Math.floor(i/row)*64,cf=136;
    cv.text(tr('Layout'),84,118,20,'#8d97a4',{literal:true});
    // (the user) named and placed as on the other layouts: Whole layout, first
    if(all){const at=local.length;this.button(cv,local,tr('Whole layout'),cx(0),cy(0),cl-10,ch,()=>{if(this.layoutKind){this.layoutKind=null;this.layoutSelected=new Set();this.layoutPart=0;}this.arrangeReset=null;this.selectAllParts();this.choice=at;},!this.layoutKind&&face.every(c=>c.kind||this.layoutSelected.has(c.p.key)),'part-all');}
    face.forEach((c,i)=>chip(c,cx(i+(all?1:0)),cy(i+(all?1:0)),cl,ch));
-   cv.text(tr('Features'),84,164,20,'#8d97a4',{literal:true});feat.forEach((c,i)=>chip(c,180+(i%per)*cf,136+Math.floor(i/per)*44,cf));}
+   FEAT_ROWS.forEach((groups,r)=>{let col=0;groups.forEach(([name,keys],g)=>{const y=136+r*44;
+    if(g){col++;cv.text(tr(name),180+col*cf-14,y+28,20,'#c3ccd8',{literal:true,align:'right'});}else cv.text(tr(name),84,y+28,20,'#c3ccd8',{literal:true});
+    keys.forEach(k=>{const c=feat.find(f=>f.p.key===k);if(c)chip(c,180+col*cf,y,cf);col++;});});});}
   const guide=this.guideLayout();
   const allButton=!arr&&!nav&&!RL.active(cfg,display),first=allButton?1:0;
   // (1.6.89) two rows with room for Save / load in the last cell: the M mark can make them one more
