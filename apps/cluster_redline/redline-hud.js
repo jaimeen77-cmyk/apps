@@ -110,7 +110,7 @@ function frame(state,now,d){
  const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.gear),on=spec.active||!!state.shift,OFF=1e9,g=gearOf(state.gear);
  const limiter=rpm!==null&&rpm>=cfg.maxRpm-50,flash=!!state.shift||limiter,blink=flash?state.flash!==false:true;
  return {d:{rpm,gear:g.gear,stage:g.stage},shift:on?spec.shift:cfg.redlineRpm,redline:cfg.redlineRpm,max:cfg.maxRpm,blink,
-  cue:{from:on?spec.start:OFF,yellow:on?spec.yellow:OFF,red:on?spec.red:OFF,at:on?spec.shift:OFF*2,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg'].includes(style(cfg,d))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',
+  cue:{from:on?spec.start:OFF,yellow:on?spec.yellow:OFF,red:on?spec.red:OFF,at:on?spec.shift:OFF*2,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg'].includes(style(cfg,d))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',nixie:d==='cluster'?null:require('./nixie').look(state),
   eco:ecoOf(state),guide:style(cfg,d)==='guide'?guideOf(state):null,music:musicOf(state,d),cover:((state.aux||{}).music||{}).cover||null,opts:{style:style(cfg,d)||'standard',palette:'colour',gear:true,rpm:true,bar:true,lights:true,gt3:true,dim:true,lightStyle:'gt3',clearLabels:false}};
 }
 function paint(target,state,k,ox,oy,now,d){const {DRAW}=kit();DRAW.drawLayer(DRAW.scaled(target,k,ox||0,oy||0),frame(state,now,d));}
@@ -317,14 +317,14 @@ const guideRevs=f=>{const G=require('./guide-face');return G.moving(f.guide)?G.r
 const musicKey=f=>f.opts.style==='music'?f.music:null;
 // (1.6.84, the user) the layouts without a gear or a mode word: the drive mode is a colour in them (rl-hud-x.js modeCol)
 const MODE_COLOUR=['calm','music','aux','compass'];
-function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),MODE_COLOUR.includes(f.opts.style)?f.drive:null]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
+function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
 // Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the
 // shift point, and on the others flashes at the limiter). One frame is read for all of them.
 const GEAR_FOLLOWS_REVS=['ramp','sportdial','classic'];
 function keys(state,d){
- const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f)]);
- const base=[st,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone],memo={};
+ const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f),f.nixie]);
+ const base=[st,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone,f.nixie],memo={};
  return id=>{if(memo[id])return memo[id];let v;
   if(id==='mark')v='mark';   // always the same picture
   else if(f.guide){const G=require('./guide-face'),gear=[f.d.gear,f.d.stage,f.mode];v=JSON.stringify([id,language(),G.partOf(f.guide,id),id==='pic'&&!G.moving(f.guide)?gear:id==='bottom'?[gear,guideRevs(f),f.redline,f.max]:id==='big'&&f.guide.page==='log'?[f.redline,f.max]:null]);}

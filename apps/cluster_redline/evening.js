@@ -65,7 +65,10 @@ function update(now, mode) {
 /** What tint() is given for a mode at a level (0..1): [r, g, b] to add, or { mode, k } to change the colour. */
 function addOf(mode, level) { return RECOLOR[mode] ? { mode, k: Math.min(1, level * 2), w: Math.max(0, level * 2 - 1) } : MODES[mode].map((v) => v * level); }
 function current() { return state; }
-function reset() { state = { key: '', add: null }; place = null; minute = null; modeNow = 'off'; }
+let nightMinute = null, nightLevel = 0;
+/** (1.6.105) How far into the night it is, 0 (day) .. 1, whatever the mode; worked out once a minute (nixie.js). */
+function night(now) { const min = Math.floor(now / MIN); if (min !== nightMinute) { const p = place || SEOUL; nightMinute = min; nightLevel = levelAt(now, p.lat, p.lon); } return nightLevel; }
+function reset() { state = { key: '', add: null }; place = null; minute = null; nightMinute = null; modeNow = 'off'; }
 /**
  * A copy of RGBA pixels with `add` ([r, g, b], 0..1 of the pixel's own brightness) added; red pixels and black as they
  * are. Returns the same buffer when there is nothing to add.
@@ -129,4 +132,4 @@ function recolor(src, add) {
     }
     return out;
 }
-module.exports = { MODES, TONES, RECOLOR, addOf, SEOUL, sunTimes, levelAt, position, update, current, reset, tint };
+module.exports = { MODES, TONES, RECOLOR, addOf, SEOUL, sunTimes, levelAt, position, update, night, current, reset, tint };
