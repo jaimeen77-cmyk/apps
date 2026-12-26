@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.7 (fine moves in the phone app, also with the phone on its side)
+
+- The user: HUD message app 1.25, Decorate tab. With the phone on its side one low row lies under the large picture: the chosen part's size, its X and Y, and four arrows. A tap in the picture chooses a part whichever tab was open.
+- Upright, 배치 (Arrange) has the X, Y and arrows under the size too. A press moves by one, held it goes on; it stops at the edge of what the windscreen shows. X and Y are the numbers of the car's own arrange screen. Presses in a row are one change to undo.
+- The route arrow lies where it was put, to the pixel: the car app rounded its place to 10, unlike every other part. One dragged on the phone before can shift by up to 5.
+- Lead-car helper 0.15.31 carries the phone app; the car app is otherwise as 1.7.6. Not tried on a real phone. Tests: `phone-nudge`.
+
 ## HUD Redline 1.7.6 (the speed camera file from the phone app)
 
 - The user: the upload of 1.7.5 from the phone app too. HUD message app 1.24, Connection tab, **Upload a camera file**: a phone registered in the car sends the zip or `speedcam.bin` as it is; no QR, no screen open in the car. It shows the date and count of the file the car has and why one was refused.

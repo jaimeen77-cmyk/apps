@@ -180,6 +180,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
 - 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
+- 0.15.31: the phone app 1.25 (app 1.7.7): size, coordinates and arrows also with the phone on its side. The helper is otherwise 0.15.30.
 - 0.15.30: the same file from the paired phone app 1.24 (app 1.7.6): `/msg/cams`, sealed with its key; the car's screen need not be open.
 - 0.15.29: a speed camera file of the driver's own from a phone (app 1.7.5, `cams.js`): `/cams` takes `speedcam.bin` or the zip with it while the app's screen asks (`cams: true`), checks it and keeps only a small list, `my-cams.bin`, in the app's data folder. Nothing gives it out again.
 - 0.15.28: the phone app 1.23 (app 1.7.3): the features' settings the same in every saved screen. The helper is otherwise 0.15.27.
