@@ -11,7 +11,7 @@ const setup=o=>JSON.stringify(Object.assign({sport:{out:'stock'},comfort:{out:'s
 page.selectTab(1);page.focus=page.keys().indexOf('hudModes');page.activate();assert.strictEqual(page.open,'modes');const was=vals.hudModeSetup;tap('mode-sport-fav');assert.strictEqual(vals.hudModeSetup,was);assert(page.modeNote);
 // favourites 1 (Redline, its own Sport screen, the weather), 2 (stock HUD with the headway), 4 (the cluster's Standard)
 const reg=(n,o)=>{const back=Object.assign({},vals);Object.assign(vals,o);assert(page.registerFavorite(n));for(const k of Object.keys(vals))if(!/^favorite/.test(k)){if(k in back)vals[k]=back[k];else delete vals[k];}};
-// (as registered before 1.6.120: everything set then, the drive modes too)
+// (as registered before 1.6.122: everything set then, the drive modes too)
 const old=(n,o)=>{vals['favorite'+n]=JSON.stringify({version:1,savedAt:Date.now(),values:o});};
 old(1,{hudDesign:'rl-standard',hudWeather:'always',hudWeatherOffsetX:-60,hudHeadwayCorrection:-2,navColor:'green',hudModeSetup:setup({sport:{out:'redline',screen:{design:'rl-gg',layout:{hudRpmGaugeOffsetX:40}}},comfort:{out:'redline'}})});
 old(2,{hudHeadway:'simple',hudModeSetup:setup({})});
@@ -56,8 +56,8 @@ assert(demand(mf.use(R,B,'COMFORT'),'COMFORT').fields.has('de.bmw.infotainment.d
 // no favourite in the setup: the very same settings
 {const r=Object.assign({},R,{hudModeSetup:setup({}),clusterModeSetup:''}),b=settings(r);assert.strictEqual(mf.use(r,b,'SPORT'),b);}
 // loading one keeps which mode uses which; registering leaves that out (and never refers to itself)
-page.loadFavorite(1);assert.strictEqual(vals.hudDesign,'rl-standard');assert.strictEqual(out('hud','sport'),'fav1');assert.strictEqual(out('hud','comfort'),'fav2');assert.strictEqual(out('hud','eco'),'redline','(1.6.120) the drive modes stay');assert.strictEqual(out('cluster','comfort'),'fav4');
-page.favArmed={n:1,at:Date.now()};assert(page.registerFavorite(1));const again=JSON.parse(vals.favorite1).values;assert(!/fav\d/.test(again.hudModeSetup+again.clusterModeSetup));assert.strictEqual(JSON.parse(again.hudModeSetup).comfort.out,'redline','(1.6.120) it always shows its look');assert.strictEqual(JSON.parse(again.hudModeSetup).sport.out,'redline');
+page.loadFavorite(1);assert.strictEqual(vals.hudDesign,'rl-standard');assert.strictEqual(out('hud','sport'),'fav1');assert.strictEqual(out('hud','comfort'),'fav2');assert.strictEqual(out('hud','eco'),'redline','(1.6.122) the drive modes stay');assert.strictEqual(out('cluster','comfort'),'fav4');
+page.favArmed={n:1,at:Date.now()};assert(page.registerFavorite(1));const again=JSON.parse(vals.favorite1).values;assert(!/fav\d/.test(again.hudModeSetup+again.clusterModeSetup));assert.strictEqual(JSON.parse(again.hudModeSetup).comfort.out,'redline','(1.6.122) it always shows its look');assert.strictEqual(JSON.parse(again.hudModeSetup).sport.out,'redline');
 // the cluster's screen has the button too; the tab's line says a favourite is in use
 vals.clusterMenu='on';page.back();page.selectTab(2);page.focus=page.keys().indexOf('clusterModes');page.activate();assert.strictEqual(page.open,'modes');tap('mode-eco-fav');assert.strictEqual(out('cluster','eco'),'fav1');
 page.liveState={modeFav:{hud:1,cluster:0},outputs:{hud:{requested:true,targetState:'shown'}}};const l1=page.hudStatus();page.liveState.modeFav.hud=0;assert.notStrictEqual(l1,page.hudStatus());assert(/ 1 /.test(l1));

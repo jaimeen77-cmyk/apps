@@ -1,5 +1,5 @@
 'use strict';
-// 1.6.120 (a cafe user): every drive mode set to the stock display, yet the HUD tab said "Redline shown". The line names the
+// 1.6.122 (a cafe user): every drive mode set to the stock display, yet the HUD tab said "Redline shown". The line names the
 // drive mode, tells the guidance alone from the Redline screen. A favourite is only the HUD's look as it was seen when registered.
 const assert=require('assert'),path=require('path'),{EventEmitter}=require('events'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
 const {Outputs}=require(root+'/outputs'),D=require(root+'/display-config'),{settings}=require(root+'/policy'),{tr}=require(root+'/strings');
@@ -42,7 +42,7 @@ for(const how of ['tryFavorite','loadFavorite']){
  line('SPORT',false);let f=reg(2);assert.deepStrictEqual([f.hudDesign,f.hudRpmGaugeOffsetX,f.hudWeather],['rl-dial',33,'always']);
  line('ECO_PRO',false);f=reg(3);assert.strictEqual(f.hudDesign,look(1).hudDesign,'the favourite in use');
  line('COMFORT',false);f=reg(4);assert.deepStrictEqual([f.hudDesign,f.hudRpmGaugeOffsetX],['rl-gg',0]);
- // one registered before 1.6.120 holds everything: its HUD part, with its own screen for the mode now
+ // one registered before 1.6.122 holds everything: its HUD part, with its own screen for the mode now
  vals.favorite5=JSON.stringify({version:1,savedAt:1,values:{hudDesign:'rl-arc',engineProfile:'m',hudModeSetup:setup({comfort:{out:'redline',screen:{design:'rl-calm'}}})}});
  const modes=vals.hudModeSetup;page.lastFavLoad=0;page.loadFavorite(5);assert.deepStrictEqual([vals.hudDesign,vals.engineProfile,vals.hudModeSetup],['rl-calm','diesel',modes]);}
 console.log('PASS: the HUD status line: the drive mode, the guidance alone, the stock display; a favourite keeps and loads only the HUD\'s look as it was seen');process.exit(0);

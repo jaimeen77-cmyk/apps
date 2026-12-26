@@ -20,8 +20,8 @@ run('en',()=>{
  assert.notStrictEqual(v.hudDesign,'rl-standard');assert.strictEqual(v.sportHudOutput,spec.settings.find(s=>s.key==='sportHudOutput').default,'back to default');
  kept(v);
  // a favourite still loads after the reset
- p.lastFavLoad=0;assert(p.loadFavorite(3));assert.deepStrictEqual([v.hudDesign,v.hudWeatherOffsetX],['rl-standard',30],'favourite 3 loads');assert.strictEqual(v.shiftRpm,spec.settings.find(s=>s.key==='shiftRpm').default,'(1.6.120) the HUD only');kept(v);
- assert(!D.rpmOutput(settings(v),'Cluster','SPORT'),'(1.6.120) the cluster stays as the reset left it');
+ p.lastFavLoad=0;assert(p.loadFavorite(3));assert.deepStrictEqual([v.hudDesign,v.hudWeatherOffsetX],['rl-standard',30],'favourite 3 loads');assert.strictEqual(v.shiftRpm,spec.settings.find(s=>s.key==='shiftRpm').default,'(1.6.122) the HUD only');kept(v);
+ assert(!D.rpmOutput(settings(v),'Cluster','SPORT'),'(1.6.122) the cluster stays as the reset left it');
  // armed only for 4 s
  const q=page(Object.assign({},changed));q.p.resetAll(1000);q.p.resetAll(6000);assert.strictEqual(q.writes(),0,'second press too late: asks again');
 });

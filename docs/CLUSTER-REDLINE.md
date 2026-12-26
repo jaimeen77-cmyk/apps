@@ -1,4 +1,4 @@
-# HUD Redline 1.6.120 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.6.122 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -62,7 +62,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
 | | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
 | | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-preset) |
-| | Favorites | Save the settings in 5 slots and load them at once | [8](#8-favorites) |
+| | Favorites | Save the HUD look in 5 slots and load them at once | [8](#8-favorites) |
 | | QR log collection | Logs and car values to a phone | [4-6](#4-6-qr-log-collection) |
 | | Lead-car helper | Reads (only reads) car values the app's own rights cannot, and passes them on | [10](#10-the-lead-car-helper-and-the-cars-values) |
 
@@ -122,7 +122,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.25**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.120** at the top right means it is done.
+4. Open the app: **v1.6.122** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -194,7 +194,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
 | **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
-| **Favorites** | save the current setup in 5 slots and load it |
+| **Favorites** | save the HUD's look in 5 slots and load it |
 
 - **Controls**: touch the screen, or turn the iDrive controller to a row and press. Change tabs with the tabs at the top or the button row at the bottom.
 - The text on the right of a row is its value now. Pressing a row changes the value or opens its screen; **Back** returns.
@@ -245,7 +245,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 - While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and they come back.
 - An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
-- The name is read from the car's BMW driver profile: of its two name fields, the one with the whole name (1.6.60). A profile with only a family name shows just that.
+- The name is read from the car's BMW driver profile: of its two name fields, the one with the whole name (1.6.60), or the two together when each holds a part (1.6.121). A profile with only a family name shows just that.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.
 
 
@@ -1328,20 +1328,20 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 ![Favorites](../screenshots/cluster_redline/manual/t4-fav-en.jpg)
 
-Save the current settings (design, auxiliary information, position / size, navigation colours, turn signals, vehicle alerts…) in five slots and switch them in one go.
+Save **the HUD as it shows now** (design, readouts, features, positions and sizes, guidance look, calls / texts on or off) in five slots and switch in one go. Since 1.6.122 loading one leaves the drive-mode display, the BC pages, the cluster and the vehicle settings as they are.
 
-**One press on Load loads the favourite and shows it on the HUD while the Favorites screen is open** (1.5.9): what the drive mode would show, the HUD features switched on with samples at their places. Leaving keeps it loaded. (1.5.2's pictures took too much memory and are gone.)
+**One press on Load loads the favourite and shows it on the HUD while the Favorites screen is open** (1.5.9): it goes into the common screen, the HUD features switched on with samples at their places. Leaving keeps it loaded. (1.5.2's pictures took too much memory and are gone.)
 
 | Button | What it does |
 |---|---|
-| **Register** | Saves the current settings in that slot. Over a saved slot, press it again within 4 s to overwrite. |
-| **Load** | Applies the slot. If it is already in use, `Already in use` shows; pressed in quick succession, it asks you to wait a moment. |
+| **Register** | Saves the HUD as it shows now in that slot: the drive mode's own screen or the BC page if one shows, the common screen on the stock display. Over a saved slot, press it again within 4 s to overwrite. |
+| **Load** | Puts the look into the common screen; it says so if the drive mode now shows another one. If it is already in use, `Already in use` shows; pressed in quick succession, it asks you to wait a moment. |
 | **Check settings** | Shows what the slot holds; it can be loaded from there too. |
 | **All settings: default** (at the bottom, 1.4.55) | Pressed twice within 4 s, it sets the current settings back to their defaults. **The saved favourites are never erased** (all five; per driver with Settings per driver) and still load afterwards; the position / size slots and the 0-100 records are kept too. |
 | **Export settings** (bottom, 1.6.43) | Scan the QR to get all settings and the favourites as a file. Driver names, the position, records and GIF files are not in it. |
 | **Import settings** (bottom, 1.6.43) | Scan the QR, send that file, then choose **Overwrite** (only what is in the file) or **Delete all, then import** (the favourites too, press twice). **Undo** goes back to the settings before. **Keep this car's own values** (on by default) leaves the vehicle type, distance correction and radar unit alone. Needs the lead-car helper 0.14.27. |
 
-- Since 1.3.106 a favourite also keeps the drive-mode display, BC follow, the lane lines (colour, warning sensitivity), the 3D navigation icons, the next-turn box's place, the moving-off alert, the greetings and My picture's GIFs. Checks and logs (Position check, log recording) are not kept.
+- A drive mode set to a favourite shows its look; for the stock display choose **Stock display**. Slots registered before 1.6.122 still work, but one registered on the stock display stays stock in that mode until registered again. To keep all settings, use **Export settings**.
 - **Calls, KakaoTalk and texts** (1.6.110): whether each of the three Phone link buttons is on is saved too. For none in Sport: switch the three off and register favorite 1, switch them on again and register favorite 2, then choose 1 for Sport and 2 for Comfort in Drive-mode display. A slot registered before 1.6.110 has no such value and shows them as set now (**Check settings** says `As set now`); register it again to save them. Phone link itself switched off is off in every mode; the weather and the phone's battery are the same in every mode.
 - With Settings per driver on, each driver has their own five favourites.
 - In BC mode the screen of the current BC page is shown again right after a load.

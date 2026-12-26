@@ -27,7 +27,7 @@ assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
  S.values.hudWeatherOffsetX=58;clock+=1000;p.registerFavorite(1);clock+=5000;assert.strictEqual(p.registerFavorite(1),false,'an old arm expires');
 }
 
-// 2. Load brings back the HUD's whole look (design, layout, auxiliary, navigation; 1.6.120: nothing else), leaves the app's run state.
+// 2. Load brings back the HUD's whole look (design, layout, auxiliary, navigation; 1.6.122: nothing else), leaves the app's run state.
 {
  const S=fresh(),p=S.page;
  setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost']),hudRlGaugeOffsetX:20,clusterRlGaugeOffsetY:-10,shiftRpm:6200,shiftGoal:'eco',clusterYieldGuidance:'nosport'});p.registerFavorite(1);const A=snapshot(S);

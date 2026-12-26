@@ -2,12 +2,24 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.120 (the HUD status line says why)
+## HUD Redline 1.6.122 (a favorite is only the HUD's look; the HUD status line says why)
 
 - A cafe user had Sport, Comfort and Eco set to the stock display and still read "HUD now: Redline shown". Reproduced in two cases, both as set: route guidance on (the **Navigation display** setting shows the Redline guidance over the stock HUD in every drive mode, by default), and a drive mode of **Other modes**, such as Adaptive, set to the Redline app. Which of the two it was is not known. The line said the same for both.
 - The line now names the drive mode the car is in, says when **only the guidance** is Redline, and says "stock display in this drive mode (setting)" where it said "not shown (stock)".
-- Loading a favorite also loads what each drive mode shows, so modes set to the stock display can turn to Redline. That is unchanged, but it now says so as it does it.
-- What the HUD shows is unchanged. Not tried in a car. Test: `hud-status`.
+- The user: a **favorite** kept every setting, so loading one also changed the drive-mode display, the BC pages, the cluster and the car's own values. It now keeps **the HUD as it is seen when registered** (design, readouts, features, places and sizes, guidance, calls / messages) and loads only that. Registered in a drive mode with its own screen, a favorite or a BC page, it is that screen; on the stock display, the common screen.
+- A favorite registered from now on always shows its look in the drive modes set to it; for the stock display choose **Stock display** there. One registered before keeps working: Load takes its HUD part, and a drive mode set to it shows what it did, so one registered with that mode on the stock display is still stock there until registered again.
+- Load goes to the common screen, and says so when the drive mode now shows another one. The cluster's part is still stored for a drive mode of the cluster, but not loaded. For all settings use **Export settings**.
+- Not tried in a car. Tests: `hud-status`, `favorites-roundtrip`, `fav-bc-mix`, `mode-fav`.
+
+## HUD Redline 1.6.121 (the greeting has the given name again)
+
+- The user: the greeting always has the family name alone; it used to have the given or the whole name.
+  - Since 1.6.60 both name fields of the BMW profile are waited for, and when neither held the other, `name` was used. A profile with the family name in `name` and the given name in `firstName` was then always greeted with the family name.
+  - Now the two are put together: 홍 + 길동 is 홍길동, Hong + Gildong is Gildong Hong. A field that already holds the whole name is used as before.
+  - The name kept by an older version is read again before the first greeting.
+- 성과 이름이 프로필의 두 칸에 나뉘어 있으면 붙여서 부릅니다. 프로필에 성만 있으면 성만 나옵니다.
+- That the car's profile is split this way is concluded from the user's greetings, not seen in a log; not tried in a car yet.
+- Tests: `driver-name`, `driver-profiles`.
 
 ## HUD Redline 1.6.119 (cut-in and pedestrian warnings without the lane lines)
 

@@ -20,7 +20,7 @@ try{
  assert(Object.keys(A).length>250,'checked '+Object.keys(A).length);
  Object.assign(v,A);p.registerFavorite(1);clock+=5000;Object.keys(A).forEach(k=>{v[k]=def(k);});
  p.favAction(1,1);clock+=2000;p.favAction(1,1);
- // (1.6.120, the user) only the HUD's look comes back: the cluster, the drive modes and what fits the car stay as they are
+ // (1.6.122, the user) only the HUD's look comes back: the cluster, the drive modes and what fits the car stay as they are
  const MF=require(root+'/mode-fav'),look=k=>MF.mine('hud',k),bad=Object.keys(A).filter(k=>look(k)&&v[k]!==A[k]&&!OUT.includes(k)),more=Object.keys(A).filter(k=>!look(k)&&v[k]!==def(k));
  assert(Object.keys(A).filter(look).length>150);assert.deepStrictEqual(more,[],'loaded though not the HUD\'s look: '+more.join(' '));
  assert.deepStrictEqual(bad,[],'not kept in a favourite: '+bad.join(' '));

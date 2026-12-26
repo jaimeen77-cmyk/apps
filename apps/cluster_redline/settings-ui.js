@@ -754,7 +754,7 @@ class SettingsPage{
   const s=this.liveState,o=s&&s.outputs&&s.outputs.hud,h=tr('HUD now')+': '+favNow(s,'hud');if(!o)return h+tr('waiting for the background app');
   if(o.reason==='renderer_quarantined')return h+tr('Renderer quarantined this app until the next ignition')+(o.quarantine?' · '+tr('reason')+': '+o.quarantine:'');
   if(o.reason==='renderer_unavailable')return h+tr('Waiting for cluster renderer')+' (cluster-render)';
-  // (1.6.120, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
+  // (1.6.122, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
   // guidance alone over the stock display told apart from the Redline screen: it goes by the Navigation display setting
   const mode=o.mode?tr(o.mode==='ADAPTIVE'?'Adaptive':MODE_LABELS[D.groupOf(o.mode)])+' · ':'';
   if(o.requested&&o.renderRpm===false)return h+mode+tr('stock display, only the guidance is Redline (Navigation display)');
@@ -2032,7 +2032,7 @@ class SettingsPage{
   ['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')Object.assign(out,v);});return out;}
  // the settings a favourite changes; a display in BC mode: its screen also goes where BC mode keeps the display's own one
  // (it comes back as BC mode ends; the page shows meanwhile, as before)
- // (1.6.120, the user: "only the HUD's look that was seen when it was saved") the HUD's look and the calls / messages on or off,
+ // (1.6.122, the user: "only the HUD's look that was seen when it was saved") the HUD's look and the calls / messages on or off,
  // nothing else: the drive modes, the BC pages, the cluster, the car's own values and the rest stay. One registered before
  // holds everything: its HUD part is taken, with the screen it had for the drive mode now
  favChanges(fav){const v=this.favValues(fav),mode=this.hudMode(),e=mode&&MF.entryOf(v,'hud',D.groupOf(mode)),out={};if(e&&e.screen)Object.assign(v,D.screenValues(e.screen,'hud'));
@@ -2247,7 +2247,7 @@ class SettingsPage{
   const links=()=>{const v=this.favValues(fav);if(!FAV_LINKS.some(k=>v[k]))return tr('As set now');return LINKS.filter(l=>FAV_LINKS.includes(l[0])&&v[l[0]]==='on').map(l=>tr(l[1])).join(' · ')||tr('Off');};
   const value=(k,d)=>{if(k==='links')return links();if(k==='design')return RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):tr('Default design')+' · '+t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
    try{return String(p.value(item(k),c));}catch(e){return '-';}};
-  // (1.6.120) only what it loads: the HUD's look
+  // (1.6.122) only what it loads: the HUD's look
   const cols=[['Layout',1,['design','aux']],['HUD lamps',1,['hudLamps','links']],['NAV display setting',3,['navDisplayMode','navColor']]];
   const cw=478,gap=10,top=146,bottom=440;
   cols.forEach(([title,tab,keys],i)=>{

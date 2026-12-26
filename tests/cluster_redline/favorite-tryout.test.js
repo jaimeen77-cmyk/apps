@@ -9,7 +9,7 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
  v.favorite1=JSON.stringify({version:1,savedAt:1,values:{hudDesign:'rl-aux',shiftRpm:6000}});v.favorite2=JSON.stringify({version:1,savedAt:2,values:{hudDesign:'rl-gg'}});
  const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},setMany:o=>Object.assign(v,o)};const p=new SettingsPage(st,()=>{},'t');p.selectTab(4);return {p,v};}
 {const {p,v}=page();
- p.favAction(1,1);assert.strictEqual(v.hudDesign,'rl-aux','(1.5.9) one press loads it');assert.strictEqual(v.shiftRpm,5000,'(1.6.120) the HUD\'s look only: the car\'s own values stay');const pv=D.layoutPreview(settings(v));assert(pv&&pv.display==='hud','and shows it on the HUD: '+v.layoutPreview);
+ p.favAction(1,1);assert.strictEqual(v.hudDesign,'rl-aux','(1.5.9) one press loads it');assert.strictEqual(v.shiftRpm,5000,'(1.6.122) the HUD\'s look only: the car\'s own values stay');const pv=D.layoutPreview(settings(v));assert(pv&&pv.display==='hud','and shows it on the HUD: '+v.layoutPreview);
  assert.strictEqual(pv.mode,'on','the features switched on show with samples (weather at its place)');assert(D.previewShows(pv,true,()=>false)&&!D.previewShows(pv,false,()=>false));
  p.favAction(2,1);assert.strictEqual(v.hudDesign,'rl-gg','another favourite loaded');assert.strictEqual(v.shiftRpm,5000);
  p.back();assert.strictEqual(v.hudDesign,'rl-gg','Back: stays loaded');assert.strictEqual(v.layoutPreview,'','the HUD preview ends');}
@@ -18,7 +18,7 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
 // the user's case: favourite 1 with the cluster's auxiliary values and the weather moved, favourite 2 loaded, then 1 (one press each)
 {const {p,v}=page();Object.assign(v,{clusterAuxConfig:JSON.stringify({mode:'values',items:['oil','coolant']}),hudWeatherOffsetX:-80,hudWeatherOffsetY:-30});p.registerFavorite(3);
  p.favAction(2,1);assert.strictEqual(v.hudWeatherOffsetX,spec.settings.find(s=>s.key==='hudWeatherOffsetX')?spec.settings.find(s=>s.key==='hudWeatherOffsetX').default:v.hudWeatherOffsetX,'defaults for what it does not list');p.selectTab(0);p.selectTab(4);p.favAction(3,1);p.selectTab(0);
- assert.strictEqual(v.clusterAuxConfig,JSON.stringify({mode:'values',items:['oil','coolant']}),'(1.6.120) the cluster stays');assert.deepStrictEqual([v.hudWeatherOffsetX,v.hudWeatherOffsetY],[-80,-30],'the weather\'s place back');}
+ assert.strictEqual(v.clusterAuxConfig,JSON.stringify({mode:'values',items:['oil','coolant']}),'(1.6.122) the cluster stays');assert.deepStrictEqual([v.hudWeatherOffsetX,v.hudWeatherOffsetY],[-80,-30],'the weather\'s place back');}
 // (1.5.9, the user: the cluster's auxiliary values not kept) the cluster in BC mode shows its page's screen and keeps its own
 // aside (bcCommon): a favourite registers the cluster's own screen, and a load puts the favourite's there (it comes back as
 // BC mode ends)
@@ -26,7 +26,7 @@ function page(){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});Objec
  Object.assign(v,{clusterDesign:'rl-classic',clusterAuxConfig:pageAux,bcCommon:JSON.stringify({cluster:{clusterDesign:'rl-standard',clusterAuxConfig:own}})});
  p.registerFavorite(4);const f4=JSON.parse(v.favorite4).values;assert.strictEqual(f4.clusterAuxConfig,own,'registered: the cluster\'s own auxiliary values, not the BC page\'s');assert.notStrictEqual(f4.clusterDesign,'rl-classic','its own design, not the page\'s');
  v.favorite5=JSON.stringify({version:1,savedAt:5,values:{clusterDesign:'rl-arc',clusterAuxConfig:JSON.stringify({mode:'gauges',items:['boost','oil']})}});
- p.favAction(5,1);const kept=JSON.parse(v.bcCommon).cluster;assert.strictEqual(kept.clusterDesign,'rl-standard','(1.6.120) a load leaves the cluster');
+ p.favAction(5,1);const kept=JSON.parse(v.bcCommon).cluster;assert.strictEqual(kept.clusterDesign,'rl-standard','(1.6.122) a load leaves the cluster');
  p.favAction(4,1);assert.strictEqual(JSON.parse(v.bcCommon).cluster.clusterAuxConfig,own);}
 // (1.5.8) the try-out shows the drive mode's own screen: two favourites that differ only there look different
 {const {Outputs}=require(root+'/outputs');const painter={W:800,H:353,draw:()=>({d:Buffer.alloc(64)}),difference:()=>({rects:[],pixels:Buffer.alloc(0)})};

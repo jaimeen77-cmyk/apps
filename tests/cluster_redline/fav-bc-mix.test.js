@@ -41,12 +41,12 @@ const make = () => {
     const kept = JSON.parse(c.v.bcHudPages).ID7.trip; assert.strictEqual(kept.design, 'rl-calm'); assert.deepStrictEqual(kept.features, page.features); assert.strictEqual(kept.layout.hudRpmGaugeOffsetX, 22); assert.strictEqual(c.v.favorite2, start.favorite2);
     // registered while the BC page shows: the common screen and the common links, never the page's
     c.drive('SPORT'); c.reg(3); const f3 = c.p.favValues(c.p.favorite(3)); assert.deepStrictEqual([f3.hudDesign, f3.clusterDesign, f3.hudCarAlerts].concat(LINKS.map((k) => f3[k])), ['rl-gg', 'rl-standard', 'all', 'on', 'on', 'off']); assert.strictEqual(JSON.parse(f3.hudModeSetup).sport.out, 'redline');
-    // (1.6.120) the background app says the HUD shows that page: the page's look, its features too
+    // (1.6.122) the background app says the HUD shows that page: the page's look, its features too
     c.p.liveState = { outputs: { hud: { mode: 'SPORT' } } }; c.reg(5); const f5 = c.p.favValues(c.p.favorite(5)); assert.deepStrictEqual([f5.hudDesign, f5.hudCarAlerts, f5.hudHeadwayOffsetX].concat(LINKS.map((k) => f5[k])), ['rl-calm', 'off', -40, 'off', 'on', 'on']); assert.strictEqual(f5.clusterDesign, 'rl-standard'); c.p.liveState = null;
     // that one in Comfort: its common screen, its links
     c.p.setValues({ hudModeSetup: setup('bc', 'fav3', 'redline') }); assert.strictEqual(c.drive('COMFORT').hudDesign, 'rl-gg'); c.end();
 }
-// (1.6.120, the user) loaded by hand only the HUD's look comes: BC mode, its pages and the cluster stay as set
+// (1.6.122, the user) loaded by hand only the HUD's look comes: BC mode, its pages and the cluster stay as set
 const HUDFAV = ['rl-dial', 'rl-standard'].concat(FAV.slice(2));
 { const c = make(); c.drive('ECO_PRO'); const pages = c.v.bcHudPages, modes = c.v.hudModeSetup; c.load(2); assert.strictEqual(c.v.hudModeSetup, modes); assert.strictEqual(c.v.bcHudPages, pages); assert.deepStrictEqual(sees(c.drive('ECO_PRO')), HUDFAV); assert.deepStrictEqual(sees(c.drive('SPORT')), BCPAGE); assert.deepStrictEqual(sees(c.drive('ECO_PRO')), HUDFAV); c.end(); }
 // ... and while a BC page shows: the page stays on it, the common screen is the favourite's afterwards
