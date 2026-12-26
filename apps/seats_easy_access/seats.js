@@ -21,6 +21,8 @@
 // screen shows Comfort's carOn as it is now and how long ago it last went from on to off, kept over a restart.
 // 0.19.3 (value check; there Comfort says off with the ignition on too): and the head unit's own power state (power.js)
 // with its last values, on the screen and in seats.log. No move depends on it yet.
+// 0.20.0 (the user: "fix it"; that car's value follows the ignition): where Comfort never says on, the power state does
+// (ignition.js), after one drive; every other car as before.
 const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
@@ -29,6 +31,7 @@ const { OffExit } = require('./offexit');
 const { SeatLog } = require('./seatlog');
 const { DoorLog } = require('./doorlog');
 const { Power } = require('./power');
+const { Ignition } = require('./ignition');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -39,6 +42,9 @@ class Seats extends EventEmitter {
         this.settings = (ctx && ctx.settings) || memorySettings();
         this.drivers = o.drivers || new Drivers(ctx && ctx.signals, ctx && ctx.dataDir, { now: o.now, onChange: () => this.emit('change') });
         this.drivers.migrateFrom(this.settings.get('ignitionM1') === true);   // 0.9.2's one switch
+        // 0.20.0: Comfort's carOn, or the power state's word on a car where Comfort never says on
+        this.ignition = new Ignition(this.drivers, { now: o.now, onChange: () => this.comfort.again(), onAdopt: () => this.adopt() });
+        this.comfort.ignition = (on, parked) => this.ignition.carOn(on, parked);
         // 0.12.0: seats.log (seatlog.js): what Comfort reports, what this app sends and why
         this.log = new SeatLog(ctx && ctx.dataDir);
         // 0.15.0: the driver door from Comfort's log, read by this app (doorlog.js; the helper no longer needed for it)
@@ -51,7 +57,8 @@ class Seats extends EventEmitter {
         this.power = o.power || new Power(ctx && ctx.signals, { now: o.now, onValue: (v) => {
             if (this.powerSeen === v) return;
             this.powerSeen = v; this.drivers.addPower(v);
-            const st = this.comfort.state; this.log.write('power', { v, carOn: st ? st.carOn : null });
+            this.log.write('power', { v, carOn: this.comfort.state ? this.comfort.comfortOn : null });
+            this.ignition.power(v);
             this.emit('change');
         } });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
@@ -75,7 +82,7 @@ class Seats extends EventEmitter {
             this.emit('change');
         });
         this.comfort.on('change', () => this.emit('change'));
-        this.comfort.on('lost', () => this.doorLog.setOn(false));
+        this.comfort.on('lost', () => { this.doorLog.setOn(false); this.ignition.lost(); });
         // 0.13.0: the driver door (Comfort's log; 0.15.0 read by this app) for the move before the power-on
         this.doorLog.on('door', (d) => {
             this.log.write('door', d);
@@ -87,11 +94,17 @@ class Seats extends EventEmitter {
             this.emit('change');
         });
     }
+    /** 0.20.0: the power state counts from now on (in mid-drive): what was seen of the ignition before starts over, no move */
+    adopt() {
+        this.log.write('ignition', { by: 'power' });
+        this.settings.set('m1OffSeen', false);
+        this.move.lastPower = this.offExit.lastPower = this.lastOn = null;
+    }
     /** 0.13.0: the door followed only while it can start a move: the car off and parked, a memory armed, the power-off seen */
     doorsWanted(st) {
-        return !this.closed && !!st && !st.carOn && !!st.parked && this.drivers.early() && this.move.armed() && this.settings.get('m1OffSeen') === true;
+        return !this.closed && !!st && st.carOn === false && !!st.parked && this.drivers.early() && this.move.armed() && this.settings.get('m1OffSeen') === true;
     }
-    followDoor(st) { this.doorLog.setOn(this.doorsWanted(st || this.comfort.state)); }
+    followDoor(st) { this.doorLog.setOn(this.doorsWanted(st || this.comfort.state), this.ignition.byPower() ? this.drivers.offSeenAt() : 0); }
     /** seats.log: the two moves' status and the driver read, when they change */
     logStatus() {
         this.log.status('move', this.move.status, this.move.note);
@@ -124,7 +137,8 @@ class Seats extends EventEmitter {
     poll() {
         if (this.closed || this.polling) return;
         this.polling = true;
-        if (this.shown) this.power.refresh();
+        // (every round while the ignition depends on it, or may come to)
+        if (this.ignition.byPower()) this.power.refresh(ACTIVE_MS); else if (this.shown || this.drivers.ignition() === null) this.power.refresh();
         const sig = () => [this.move.status, this.move.note, this.offExit.status, this.offExit.note].join('|'), before = sig();
         const who = this.shown || this.move.active() ? this.drivers.refresh() : Promise.resolve();
         Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.offExit.tick()).then(() => this.move.tick()).catch(() => {})
@@ -175,10 +189,10 @@ class Seats extends EventEmitter {
             move: this.move.status, moveNote: this.move.note, moveWho: this.move.who, moveSlot: this.move.slot,
             appOn: d.appOn(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
             offSeen: d.offSeenAt() ? Math.max(0, Math.floor((d.now() - d.offSeenAt()) / 60000)) : null,   // minutes
-            power: this.power.state(), powers: d.powers().slice(),
+            unproved: !!c.state && this.ignition.unproved(), power: this.power.state(), powers: d.powers().slice(),
             message: this.message, saving: this.saving };
     }
-    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); this.power.close(); }
+    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); this.power.close(); this.ignition.close(); }
 }
 /** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
 function josa(word, withFinal, without) {

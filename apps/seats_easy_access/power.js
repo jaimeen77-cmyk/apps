@@ -2,17 +2,17 @@
 // Seats 0.19.3 (value check; a G30 with ID6.5 whose Comfort says "off" with the ignition on too, so nothing ever moved):
 // the head unit's own power state (lifecycle.Lifecycle powerStateDetailed), shown beside Comfort's carOn and written to
 // seats.log, to see whether it follows the ignition there. On the user's car (power.log, 2026-12-12): 63 with the
-// ignition on (an auto stop too), 64 at the switch-off, then 5c, 22, 5a. Read only; no move depends on it.
+// ignition on (an auto stop too), 64 at the switch-off, then 5c, 22, 5a. Read only. 0.20.0: on such a car it stands in for Comfort's carOn (ignition.js).
 const IFACE = 'de.bmw.infotainment.lifecycle.lifecycle.Lifecycle', INSTANCE = 'Front', FIELD = 'powerStateDetailed';
-const READ_MS = 5000, WAIT_MS = 15000;
+const READ_MS = 5000, TEXT = 48, WAIT_MS = 15000;
 
 /** the value as text: a number as two hex digits (as in power.log), a name as it is, one inside an object likewise; '' none */
 function textOf(v) {
     if (typeof v === 'number' && isFinite(v)) return (v < 0 ? '-' : '') + Math.abs(v).toString(16).padStart(2, '0');
-    if (typeof v === 'string') return v.replace(/[^\x20-\x7e]/g, '').trim().slice(0, 24);
+    if (typeof v === 'string') return v.replace(/[^\x20-\x7e]/g, '').trim().slice(0, TEXT);
     if (v && typeof v === 'object') {
         if (FIELD in v) return textOf(v[FIELD]);
-        return Object.keys(v).map((k) => textOf(v[k])).filter(Boolean).join('/').slice(0, 24);
+        return Object.keys(v).map((k) => textOf(v[k])).filter(Boolean).join('/').slice(0, TEXT);
     }
     return '';
 }
@@ -39,10 +39,10 @@ class Power {
         if (this.closed || !t) return;
         this.value = t; this.onValue(t);
     }
-    /** read again while the screen is shown (a car may not push the changes) */
-    refresh() {
+    /** read again (a car may not push the changes): while the screen is shown, or the ignition depends on it */
+    refresh(everyMs) {
         const p = this.sub && this.sub.available && this.sub.proxy;
-        if (!p || this.closed || this.reading || this.now() - this.lastRead < READ_MS) return;
+        if (!p || this.closed || this.reading || this.now() - this.lastRead < (everyMs || READ_MS)) return;
         this.reading = true; this.lastRead = this.now();
         Promise.resolve().then(() => p.getValue(FIELD, 3000)).then((v) => this.take(v)).catch(() => {}).then(() => { this.reading = false; });
     }

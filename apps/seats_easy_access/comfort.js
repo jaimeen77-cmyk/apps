@@ -12,6 +12,8 @@
 //   memory {seat:'driver', slot:0|1, save:true}   (0.9.2) the driver seat's present position becomes Comfort's M1 / M2
 //   stop                                 (0.9.1) only to halt Comfort's own way back for the driver (m1.js)
 // Nothing else is accepted (no jog, no passenger moves).
+// 0.20.0: carOn may be another source's word (options.ignition, ignition.js) where Comfort never sees the ignition; while
+// that is not known yet (null) no 'state' is emitted, so no move starts from it ('status' always is, for refresh()).
 const EventEmitter = require('events');
 const net = require('net');
 const SOCKET = '/run/iteriodev-comfort/ctl.sock';
@@ -91,6 +93,7 @@ class Comfort extends EventEmitter {
         const o = options || {};
         this.path = o.socketPath || SOCKET; this.connectFn = o.connect || net.createConnection;
         this.socket = null; this.connecting = null; this.state = null; this.error = null;
+        this.ignition = o.ignition || null; this.comfortOn = false;
     }
     connected() { return !!(this.socket && !this.socket.destroyed); }
     connect() {
@@ -109,7 +112,7 @@ class Comfort extends EventEmitter {
                     const l = buf.slice(0, i); buf = buf.slice(i + 1);
                     let p = null; try { p = JSON.parse(l); } catch (e) { continue; }
                     const st = stateOf(p);
-                    if (st) { this.state = st; this.emit('state', st); }
+                    if (st) { this.comfortOn = st.carOn; this.take(st); }
                 }
             });
             s.on('error', (e) => { this.error = String(e.code || e.message); if (!up) reject(e); });
@@ -124,6 +127,14 @@ class Comfort extends EventEmitter {
         this.connecting.then(done, done);
         return this.connecting;
     }
+    take(st) {
+        if (this.ignition) st.carOn = this.ignition(this.comfortOn, st.parked);
+        this.state = st;
+        if (st.carOn !== null) this.emit('state', st);
+        this.emit('status', st);
+    }
+    /** 0.20.0: the ignition's other source changed: the last status again with its word */
+    again() { if (this.connected() && this.state) this.take(Object.assign({}, this.state)); }
     send(m) {
         if (!allowed(m)) return Promise.reject(new Error('not allowed'));
         if (!this.connected()) return Promise.reject(new Error('Comfort not connected'));
@@ -133,10 +144,10 @@ class Comfort extends EventEmitter {
     /** a fresh status */
     refresh() {
         return this.connect().then(() => new Promise((resolve, reject) => {
-            const done = (e, v) => { clearTimeout(t); this.removeListener('state', got); this.removeListener('lost', lost); e ? reject(e) : resolve(v); };
+            const done = (e, v) => { clearTimeout(t); this.removeListener('status', got); this.removeListener('lost', lost); e ? reject(e) : resolve(v); };
             const got = (v) => done(null, v), lost = () => done(new Error('Comfort disconnected'));
             const t = setTimeout(() => done(new Error('no status')), STATE_MS);
-            this.once('state', got); this.once('lost', lost);
+            this.once('status', got); this.once('lost', lost);
             this.send({ op: 'get' }).catch(done);
         }));
     }

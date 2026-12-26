@@ -1,4 +1,4 @@
-# Seats Easy Access 0.19.3
+# Seats Easy Access 0.20.0
 
 [한국어](README.ko.md)
 
@@ -39,7 +39,7 @@ the power-on and the driver chose a memory (at most 3 stops; the passenger's, "n
 
 **Ignition now** on the right (0.19.2): the ignition as Comfort reports it and when the app last saw it go off (kept over a restart). *never seen going off* after several switch-offs means the app is not told of it, so the seat does not move.
 
-**Car power value** (0.19.3, a value check): the head unit's own power state and its values before. On the development car 63 is the ignition on and 64 off. No seat move uses it yet. If **Ignition now** stays Off with the ignition on, send one photo with the ignition on and one with it off.
+**Car power value** is the head unit's own power state. On a car where Comfort says off with the ignition on too, the app goes by it instead (0.20.0): **Ignition now** first says *On · works after one drive*; one drive switches it over, and it stays so. A car where Comfort reports the ignition never uses it.
 
 Occupancy check and Get logs (0.16.0-0.17.0) were removed in 0.18.0: no occupancy value changed with the car off. seats.log is still written in the data folder.
 

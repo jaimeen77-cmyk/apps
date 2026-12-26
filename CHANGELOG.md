@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.20.0 (cars where Comfort never sees the ignition)
+
+- The G30 530i (ID6.5) of 0.19.2 / 0.19.3: Comfort said off all along, while the head unit's power state read `FULL_ON_USER_ON` with the ignition on and `ENTERTAINMENT_MODE_USER_..` once switched off. On such a car the power state now stands in for Comfort's `carOn`: the exit position at the switch-off, the memory on the door shut or 8 s after the ignition on.
+- Only there: a car where Comfort said on even once keeps going by Comfort alone (kept in `drivers.json`, `ignition`), and goes back to it for good if Comfort says on later.
+- Safety: it starts after one drive, once Comfort's "parked" was seen going from true to false with the power state on for 30 s, so Comfort does know there when the car rolls. The display or the sound switched off (`FULL_ON_USER_OFF`), a drop under 2 s and names that tell nothing do not count as off.
+- Until that drive the screen says *On · works after one drive*. Long power state names no longer run over their label.
+- Not tried in a car. An auto start-stop stop left the power state as it was on the user's car; not checked on the G30. Tests: `seats-ignition` (new).
+- 시트 0.20.0: Comfort가 시동을 켜도 계속 '꺼짐'으로 알려 주는 차에서는 iDrive의 전원 값으로 시동을 판단합니다. 한 번 주행한 뒤부터 작동합니다. Comfort가 시동을 알려 주는 차는 전과 같습니다. 긴 전원 값이 글자와 겹치던 것도 고쳤습니다.
+
 ## Seats Easy Access 0.19.3 (value check: the car's own power state)
 
 - The same G30 530i (ID6.5) as in 0.19.2: *Ignition now* reads Off with the ignition on too, so Comfort's `carOn` never comes on there and no move can start.
