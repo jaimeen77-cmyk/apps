@@ -12,7 +12,7 @@ const KO={
  'Needs Phone link on (HUD lamps) and the phone app 1.4':'HUD 표시등의 전화기 연동을 켜고 폰 앱 1.4가 필요합니다','Nothing from the phone yet (app 1.4, calendar allowed)':'아직 폰에서 받은 일정이 없습니다 (앱 1.4, 캘린더 허용)',
  // (1.6.65) phone-message.js
  'Received':'받은 메시지',
- 'Phone link':'전화기 연동','Phone battery':'폰 배터리','Shown on the HUD':'HUD에 띄울 것 (누르면 켜지고 꺼집니다)','Phone connected':'폰 연결됨','no weather yet':'날씨 아직 없음','just now':'방금','Cloudy':'흐림','Rain ahead':'비 소식','Snow ahead':'눈 소식','soon':'곧 시작','in about 1 hour':'1시간쯤 뒤','{n} % left':'{n}% 남음','From the phone while it is connected':'폰이 연결되면 폰에서 받음',
+ 'Phone link':'전화기 연동','As set now':'지금 설정대로','Phone battery':'폰 배터리','Shown on the HUD':'HUD에 띄울 것 (누르면 켜지고 꺼집니다)','Phone connected':'폰 연결됨','no weather yet':'날씨 아직 없음','just now':'방금','Cloudy':'흐림','Rain ahead':'비 소식','Snow ahead':'눈 소식','soon':'곧 시작','in about 1 hour':'1시간쯤 뒤','{n} % left':'{n}% 남음','From the phone while it is connected':'폰이 연결되면 폰에서 받음',
  'Weather: now, rain and snow ahead. The car\'s rough place goes to Open-Meteo. Battery: once at 15 %':'날씨: 지금 날씨와 비·눈 소식. 차의 대략 위치가 Open-Meteo로 나갑니다. 배터리: 15%에서 한 번 알림',
  'Android: connect the phone to the car\'s Wi-Fi, scan the QR, install the app, press Connect':'안드로이드폰을 차 Wi-Fi에 연결하고 QR을 찍어 앱을 설치한 뒤 연결하기를 누르세요',
  'Test message':'시험 메시지','Phone registered':'폰을 등록했습니다','No QR? Find the car in the phone app, then type':'QR 없이: 폰 앱에서 차 찾기 → 이 숫자 넣기','Wrong too often: open this screen again':'여러 번 틀렸습니다. 이 화면을 다시 여세요',

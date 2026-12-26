@@ -37,6 +37,20 @@ assert(demand(mf.use(R,B,'COMFORT'),'COMFORT').fields.has('de.bmw.infotainment.d
 {const keep=vals.favorite1,v=JSON.parse(keep);v.values.hudWeather='change';vals.favorite1=JSON.stringify(v);assert.strictEqual(mf.use(R,B,'SPORT').hudWeather,'change');vals.favorite1='';const x=mf.use(R,B,'SPORT');assert(!D.rpmOutput(x,'Hud','SPORT'));assert.strictEqual(x.hudWeather,B.hudWeather);vals.favorite1=keep;}
 // while a HUD part is being placed: what is set, not the favourite
 {const fresh=presence.fresh;presence.fresh=()=>true;const r=Object.assign({},R,{layoutPreview:'hud:Weather@'+Date.now()+'~on'}),b=settings(r),x=mf.use(r,b,'SPORT');assert.strictEqual(x.hudWeatherOffsetX,b.hudWeatherOffsetX);assert.deepStrictEqual(mf.now,{hud:0,cluster:4});presence.fresh=fresh;}
+// (1.6.110) a phone's calls, KakaoTalk and texts: as the favourite has them; one registered before leaves them as they are set
+{const L=['linkTel','linkKakao','linkSms'],of=c=>L.map(k=>c[k]),keep=[vals.favorite1,vals.favorite2],use=(o,m)=>{const r=Object.assign({},R,{hudMsg:'on'},o);return mf.use(r,settings(r),m);};
+ vals.favorite1=vals.favorite2='';reg(1,{hudDesign:'rl-standard',linkTel:'off',linkKakao:'off',linkSms:'off',linkBattery:'off'});reg(2,{linkKakao:'off'});assert.deepStrictEqual(L.map(k=>JSON.parse(vals.favorite2).values[k]),['on','off','on'],'on is written down too');
+ assert.deepStrictEqual(of(use({},'SPORT')),['off','off','off']);assert.deepStrictEqual(of(use({linkTel:'off'},'COMFORT')),['on','off','on']);assert.deepStrictEqual(of(use({},'ECO_PRO')),['on','on','on'],'no favourite: as set');
+ assert.strictEqual(use({},'SPORT').linkBattery,'on','the rest of Phone link is common');assert.strictEqual(use({},'SPORT').hudMsg,'on');
+ const old=JSON.parse(vals.favorite1);L.forEach(k=>{delete old.values[k];});vals.favorite1=JSON.stringify(old);
+ assert.deepStrictEqual(of(use({},'SPORT')),['on','on','on'],'an old one: as set');assert.deepStrictEqual(of(use({linkSms:'off'},'SPORT')),['on','on','off']);
+ // loaded: an old one leaves them, a new one sets them; what Check settings says
+ const row=n=>{const cv=new Canvas(1600,520),said=[],text=cv.text;cv.text=function(s){said.push(String(s));return text.apply(this,arguments);};page.favIndex=n;page.drawFavoriteView(cv,[]);return said;},{tr}=require(root+'/strings'),all=Object.assign({},vals);
+ assert(row(1).includes(tr('As set now')));assert(row(2).includes(tr('Text')+' · '+tr('Call'))||row(2).includes(tr('Call')+' · '+tr('Text')));
+ vals.linkSms='off';page.lastFavLoad=0;page.loadFavorite(1);assert.strictEqual(vals.linkSms,'off');page.lastFavLoad=0;page.loadFavorite(2);assert.deepStrictEqual(of(vals),['on','off','on']);
+ // all settings back to default, and a driver's setup: not theirs
+ page.resetAll(1e12);page.resetAll(1e12+10);assert.strictEqual(vals.linkKakao,'off');assert(!require(root+'/settings-ui').driverKeys(spec.settings).some(k=>L.includes(k)));
+ Object.keys(vals).forEach(k=>{delete vals[k];});Object.assign(vals,all,{favorite1:keep[0],favorite2:keep[1]});page.lastFavLoad=0;page.favTry=null;page.favMessage=null;}
 // no favourite in the setup: the very same settings
 {const r=Object.assign({},R,{hudModeSetup:setup({}),clusterModeSetup:''}),b=settings(r);assert.strictEqual(mf.use(r,b,'SPORT'),b);}
 // loading one keeps which mode uses which; registering leaves that out (and never refers to itself)

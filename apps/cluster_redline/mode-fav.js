@@ -6,7 +6,7 @@
 // does everything that is neither the HUD's nor the cluster's.
 const D = require('./display-config'), presence = require('./preview-presence');
 const FAV = /^fav([1-5])$/, COUNT = 5;
-const HUD_MORE = ['musicLook', 'musicNone', 'musicTint'];
+const HUD_MORE = ['musicLook', 'musicNone', 'musicTint', 'linkTel', 'linkKakao', 'linkSms'];   // link... (1.6.110): only in a favourite registered since, else as set
 const KEEP = /^hud(ModeSetup$|HeadwayCorrection$|HeadwayGapUnit$|Msg$|MsgFlip$|Acc(OffsetX|OffsetY|Scale|ScaleX|ScaleY)$|TpmsUnit$|TpmsLow$)|^clusterModeSetup$/;
 const numberOf = (out) => { const m = FAV.exec(String(out || '')); return m ? Number(m[1]) : 0; };
 const used = (raw) => !!raw && ['hudModeSetup', 'clusterModeSetup'].some((k) => typeof raw[k] === 'string' && raw[k].indexOf('"fav') >= 0);

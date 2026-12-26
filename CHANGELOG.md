@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.110 (calls, KakaoTalk and texts of each favorite)
+
+- The user, after a question from another driver ("in Sport only this, no other alerts"): a favorite keeps whether Phone link's calls, KakaoTalk and texts are on (`linkTel`, `linkKakao`, `linkSms`), when it is loaded and when a drive mode is set to it. Everything else of the HUD was in it already.
+- They are always written down, on as well. A favorite registered before has none of them and leaves them as they are set, so nothing goes quiet with the update; registered again it keeps them. **Check settings** has a row for it: which are on, Off, or As set now.
+- From phone into a favorite keeps the screen's three too, as a BC page did.
+- As before, common to every mode: Phone link itself, its weather and the phone's battery. A driver's setup and All settings: default leave the three alone.
+- The helper (0.15.21) and the phone app (1.18) are unchanged. Not tried in a car yet. Tests: `mode-fav`, `phone-screens`, `fav-bc-mix` (the user: BC mode and favorites mixed; each mode has its own and nothing is written over).
+
 ## HUD Redline 1.6.109 (the phone app 1.18 comes with it), lead helper 0.15.21, phone app 1.18
 
 - The user: the phone's Decorate tabs in the order design, shown items, arrangement (it was design, arrangement, shown items), as the places are set once the design and the items are chosen.

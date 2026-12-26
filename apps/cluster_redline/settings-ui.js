@@ -157,6 +157,9 @@ const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','clusterYie
  // next-turn box's place, the calm clock's tone, the greetings, My picture's GIFs (checks, logs and the car's state stay out)
  'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','calmTone','greetHello','greetBye','greetBrief','greetPlan','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
+// (1.6.110, the user) a phone's calls, KakaoTalk and texts on the HUD, each on / off, too. Always written down in a favourite,
+// on as well: one saved before has none of them and leaves them as they are set. Not in a driver's setup or a reset.
+const FAV_LINKS=['linkTel','linkKakao','linkSms'],linkOf=v=>v==='off'?'off':'on';
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
 // (1.3.16: the Position / size save slots of the HUD, cluster and NAV tabs too.)
@@ -1937,6 +1940,7 @@ class SettingsPage{
   this.favArmed=null;const schema=this.settings.schema,values={},kept=this.bcKept();
   // (1.5.9) a display in BC mode shows its page's screen: the favourite keeps its own (common) screen, kept by BC mode
   favKeys(schema).forEach(k=>{const v=k in kept?kept[k]:this.settings.get(k);if(v!==undefined&&v!==defaultOf(schema,k))values[k]=v;});
+  FAV_LINKS.forEach(k=>{values[k]=linkOf(this.settings.get(k));});
   // (1.6.80) which favourite a drive mode uses is not part of a favourite
   const cfg=this.config();['hud','cluster'].forEach(d=>{const k=d+'ModeSetup';if(values[k])values[k]=MF.withoutFavs(values[k],d,cfg,q=>this.settings.get(q),schema);});
   this.settings.set('favorite'+n,JSON.stringify({version:1,savedAt:now,values}));this.favSay(n,tr('Registered'));return true;
@@ -1944,7 +1948,8 @@ class SettingsPage{
  // Load sets every key of the favourite (defaults for those it does not list) in one write, only the keys
  // that differ; nothing when already in use; at most once per FAV_GAP, so presses cannot pile up redraws.
  // (1.5.14) a favourite saved before: its vehicle alerts size, the old one three times (display-config alertSize)
- favValues(fav){const schema=this.settings.schema,out={};favKeys(schema).forEach(k=>{const v=k==='hudCarAlertSize'&&fav.values[k]===undefined?D.alertSize(fav.values):fav.values[k];const d=defaultOf(schema,k);out[k]=v!==undefined&&(d===undefined||typeof v===typeof d)?v:d;});return out;}
+ favValues(fav){const schema=this.settings.schema,out={};favKeys(schema).forEach(k=>{const v=k==='hudCarAlertSize'&&fav.values[k]===undefined?D.alertSize(fav.values):fav.values[k];const d=defaultOf(schema,k);out[k]=v!==undefined&&(d===undefined||typeof v===typeof d)?v:d;});
+  FAV_LINKS.forEach(k=>{if(fav.values[k]==='on'||fav.values[k]==='off')out[k]=fav.values[k];});return out;}
  loadFavorite(n){
   const fav=this.favorite(n),now=Date.now();this.favArmed=null;
   if(!fav){this.favSay(n,tr('Favorite is empty'));return false;}
@@ -2007,7 +2012,7 @@ class SettingsPage{
   // no drive mode's own screen in it: this one is what it shows. A mode set to this favourite now shows the Redline HUD with it
   {const now=D.modeSetup(cfg,'hud'),all=D.modeSetup(Object.assign({},cfg,{hudModeSetup:''},base,{hudModeSetup:MF.withoutFavs(base.hudModeSetup,'hud',Object.assign({},cfg,base),q=>this.settings.get(q),schema)||''}),'hud'),out={};D.MODE_GROUPS.forEach(k=>{out[k]={out:MF.numberOf(now[k].out)===g.n?'redline':all[k].out};});next.hudModeSetup=JSON.stringify(out);}
   if(!fav&&next.clusterModeSetup)next.clusterModeSetup=MF.withoutFavs(next.clusterModeSetup,'cluster',cfg,q=>this.settings.get(q),schema);
-  favKeys(schema).forEach(k=>{if(next[k]!==undefined&&next[k]!==defaultOf(schema,k))values[k]=next[k];});
+  favKeys(schema).forEach(k=>{if(next[k]!==undefined&&next[k]!==defaultOf(schema,k))values[k]=next[k];});FAV_LINKS.forEach(k=>{values[k]=linkOf(next[k]!==undefined?next[k]:this.settings.get(k));});
   return {['favorite'+g.n]:JSON.stringify({version:1,savedAt:Date.now(),values})};
  }
  phoneTake(id){
@@ -2092,11 +2097,12 @@ class SettingsPage{
   const p=this.favPage(fav),c=p.config();p.tab=1;
   cv.text(tr('Favorite')+' '+this.favIndex+' · '+tr('Check settings'),84,128,32,'#ef4050',{literal:true});
   cv.text(tr('Registered at')+' '+this.favWhen(fav),1536,128,22,'#8d97a4',{align:'right',literal:true});
-  const item=k=>MODES_ITEMS[k]?MODES_ITEMS[k]:k==='shiftGoal'?SHIFT_ITEM:k==='clusterYieldGuidance'?YIELD_ITEM:k==='clusterYieldAcc'?ACC_ITEM:k==='hudHideWaze'?WAZE_ITEM:k==='hudCarCams'?CAMS_ITEM:k==='hudRoadAlerts'?ROAD_ITEM:['aux','design'].includes(k)?{key:k}:this.settings.schema.find(s=>s.key===k);
-  const label=k=>tr(/^sport/.test(k)?'Sport mode RPM display':/^all/.test(k)?'All modes RPM display':ROW_LABELS[k]||{aux:'Auxiliary information',design:'Layout'}[k]||(item(k)||{}).label||k);
-  const value=(k,d)=>{if(k==='design')return RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):tr('Default design')+' · '+t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
+  const item=k=>MODES_ITEMS[k]?MODES_ITEMS[k]:k==='shiftGoal'?SHIFT_ITEM:k==='clusterYieldGuidance'?YIELD_ITEM:k==='clusterYieldAcc'?ACC_ITEM:k==='hudHideWaze'?WAZE_ITEM:k==='hudCarCams'?CAMS_ITEM:k==='hudRoadAlerts'?ROAD_ITEM:['aux','design','links'].includes(k)?{key:k}:this.settings.schema.find(s=>s.key===k);
+  const label=k=>tr(/^sport/.test(k)?'Sport mode RPM display':/^all/.test(k)?'All modes RPM display':ROW_LABELS[k]||{aux:'Auxiliary information',design:'Layout',links:'Calls / messages'}[k]||(item(k)||{}).label||k);
+  const links=()=>{const v=this.favValues(fav);if(!FAV_LINKS.some(k=>v[k]))return tr('As set now');return LINKS.filter(l=>FAV_LINKS.includes(l[0])&&v[l[0]]==='on').map(l=>tr(l[1])).join(' · ')||tr('Off');};
+  const value=(k,d)=>{if(k==='links')return links();if(k==='design')return RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):tr('Default design')+' · '+t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
    try{return String(p.value(item(k),c));}catch(e){return '-';}};
-  const cols=[['Basic settings',0,['engineProfile','powerUnit','torqueUnit','shiftGoal']],['HUD display setting',1,['hudModes','design','aux']],['CLUSTER display setting',2,['clusterModes','design','aux','clusterYieldGuidance']],['NAV display setting',3,['navDisplayMode','navColor']]];
+  const cols=[['Basic settings',0,['engineProfile','powerUnit','torqueUnit','shiftGoal','links']],['HUD display setting',1,['hudModes','design','aux']],['CLUSTER display setting',2,['clusterModes','design','aux','clusterYieldGuidance']],['NAV display setting',3,['navDisplayMode','navColor']]];
   const cw=356,gap=10,top=146,bottom=440;
   cols.forEach(([title,tab,keys],i)=>{
    const x=84+i*(cw+gap),d=tab===2?'cluster':'hud';p.tab=tab;cv.roundRect(x,top,cw,bottom-top,10,[18,22,28,215]);cv.text(t(title),x+16,top+32,24,'#f3f5f7',{font:'bold'});
