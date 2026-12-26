@@ -43,11 +43,11 @@ const OVERLAYS = [
 const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'warm-hud': () => require('car/warm-hud'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
-const FEATURES = [['Danger'], ['LaneLines'], ['Headway'], ['Light'], ['CarAlert'], ['Msg'], ['Weather'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Music'], ['Warm'], ['Pdc'], ['Door'], ['Launch'], ['Acc']];
+const FEATURES = [['Danger'], ['LaneLines'], ['Headway'], ['Light'], ['CarAlert'], ['Kakao'], ['Sms'], ['Tel'], ['Weather'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Music'], ['Warm'], ['Pdc'], ['Door'], ['Launch'], ['Acc']];
 const GROUPS = { Danger: ['Danger', 'Warm'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
-const BIG = ['Pdc', 'Msg', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
+const BIG = ['Pdc', 'Kakao', 'Sms', 'Tel', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
 const COLOURS = { Headway: 'hudHeadwayColor', Turn: 'hudTurnColor', TurnLeft: 'hudTurnColor', TurnRight: 'hudTurnColor', Blind: 'hudTurnBlindColor', BlindLeft: 'hudTurnBlindColor', BlindRight: 'hudTurnBlindColor', Direction: 'navColor', Text: 'navTextColor' };
 const COLOUR_NAMES = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
 const coloursOf = (k) => k === 'hudHeadwayColor' || k === 'hudTurnBlindColor' ? { blue: '#3d9bff', white: '#f4f7fb' } : k === 'hudTurnColor' ? D.TURN_COLORS : D.NAV_COLORS;
@@ -237,7 +237,7 @@ class Engine {
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
         const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
             o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
-        if (c && c.key === 'Msg') {
+        if (c && c.chip.p.kind === 'msg') {
             const PM = require('car/phone-message'); if (!this.msg) { this.msgc = new Layers(); this.msg = new PM.MessageOverlay(this.msgc); } this.msg.tick(PM.preview('open', cfg.hudMsgText, PM.openBox(cfg)), cfg);
             this.msgc.list().forEach((l, i) => layers.push({ id: 'Msg' + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 }));
         }

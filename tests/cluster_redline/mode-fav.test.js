@@ -50,8 +50,8 @@ assert(demand(mf.use(R,B,'COMFORT'),'COMFORT').fields.has('de.bmw.infotainment.d
  const row=n=>{const cv=new Canvas(1600,520),said=[],text=cv.text;cv.text=function(s){said.push(String(s));return text.apply(this,arguments);};page.favIndex=n;page.drawFavoriteView(cv,[]);return said;},{tr}=require(root+'/strings'),all=Object.assign({},vals);
  assert(row(1).includes(tr('As set now')));assert(row(2).includes(tr('Text')+' · '+tr('Call'))||row(2).includes(tr('Call')+' · '+tr('Text')));
  vals.linkSms='off';page.lastFavLoad=0;page.loadFavorite(1);assert.strictEqual(vals.linkSms,'off');page.lastFavLoad=0;page.loadFavorite(2);assert.deepStrictEqual(of(vals),['on','off','on']);
- // all settings back to default, and a driver's setup: not theirs
- page.resetAll(1e12);page.resetAll(1e12+10);assert.strictEqual(vals.linkKakao,'off');assert(!require(root+'/settings-ui').driverKeys(spec.settings).some(k=>L.includes(k)));
+ // (1.7.10) all settings back to default, and a driver's setup: as the other features
+ page.resetAll(1e12);page.resetAll(1e12+10);assert.deepStrictEqual(of(vals),['on','on','on']);assert(L.every(k=>require(root+'/settings-ui').driverKeys(spec.settings).includes(k)));
  Object.keys(vals).forEach(k=>{delete vals[k];});Object.assign(vals,all,{favorite1:keep[0],favorite2:keep[1]});page.lastFavLoad=0;page.favTry=null;page.favMessage=null;}
 // no favourite in the setup: the very same settings
 {const r=Object.assign({},R,{hudModeSetup:setup({}),clusterModeSetup:''}),b=settings(r);assert.strictEqual(mf.use(r,b,'SPORT'),b);}

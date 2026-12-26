@@ -5,7 +5,7 @@
 // set(id)}. of: opens under that item (a group's); car: not chosen here, only what the car has now.
 const D = require('car/display-config'), { LIMITS } = require('car/phone-screens');
 const COLOURS = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
-const KINDS = [['speed', '과속'], ['school', '어린이 보호구역'], ['camera', '단속 카메라']], LINKS = [['linkTel', '전화'], ['linkKakao', '카카오톡'], ['linkSms', '문자']];
+const KINDS = [['speed', '과속'], ['school', '어린이 보호구역'], ['camera', '단속 카메라']];
 const DANGER = [['hudCutin', '끼어들기'], ['hudVru', '보행자·자전거'], ['hudTpms', '타이어 공기압'], ['hudIce', '빙판 주의'], ['hudIceCold', '타이어 차가움'], ['hudRest', '휴식 알림'], ['hudBattery', '배터리 낮음']];
 const { when } = require('car/when'), OVER = '떠 있는 동안 겹치는 표시';
 const NAMES = { Direction: '길안내 방향' };
@@ -58,7 +58,6 @@ function rows(E, f) {
         const kinds = (on) => KINDS.map((k) => k[0]).filter(on), text = (l) => (l.length === 3 ? 'all' : l.length ? l.join('+') : 'off');
         KINDS.forEach(([id, name]) => out.push({ type: 'switch', name, on: f.on && D.alertHas(cfg.hudCarAlerts, id), set: (on) => E.putPart(f, { hudCarAlerts: text(kinds((k) => (k === id ? on : f.on && D.alertHas(cfg.hudCarAlerts, k)))) }) })); pick(OVER, 'hudCarAlertClear', UNDER);
     }
-    if (f.key === 'Msg') LINKS.forEach(([k, name]) => part(name, k));
     if (f.key === 'Weather') { own('나오는 때', 'hudWeather'); pick('모양', 'hudWeatherStyle', [['box', '네모 상자'], ['text', '글자만']]); pick('기온 글자', 'hudWeatherTemp', [['same', '같은 크기'], ['big', '더 크게']]); }
     if (f.key === 'Turn') { pick('모양', 'hudTurnStyle', [['arrow', '화살표'], ['chevron3', '<<<  >>>'], ['chevron', '<  >']]); colour('색', 'hudTurnColor', D.TURN_COLORS); }
     if (f.key === 'Blind') colour('색', 'hudTurnBlindColor', { blue: '#3d9bff', white: '#f4f7fb' });
@@ -84,7 +83,6 @@ function summary(E, f) {
     if (f.key === 'Headway') return list([said('hudHeadway'), cfg.hudHeadwayDepart === 'off' ? '출발 알림 꺼짐' : '출발 알림 ' + said('hudHeadwayDepart')]);
     if (f.key === 'Light') return cfg.hudLightGo === 'off' ? '출발 알림 꺼짐' : '초록불 출발 알림';
     if (f.key === 'CarAlert') return list(KINDS.map(([k, name]) => D.alertHas(cfg.hudCarAlerts, k) && name));
-    if (f.key === 'Msg') return list(LINKS.map(([k, name]) => cfg[k] !== 'off' && name));
     if (f.key === 'Weather') return said('hudWeather'); if (f.key === 'Music') return said('hudMusic');
     const s = E.sides(f); if (s.length) return s.every((x) => x.on) ? '좌우 모두' : s.some((x) => x.on && /Left$/.test(x.key)) ? '왼쪽만' : '오른쪽만';
     return '켜짐';

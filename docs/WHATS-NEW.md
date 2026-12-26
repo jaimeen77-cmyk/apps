@@ -17,9 +17,18 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.26) on the phone. Update the lead-car helper to 0.15.32 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.27) on the phone. Update the lead-car helper to 0.15.33 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.10: KakaoTalk, texts and calls, each a feature
+
+- The features in HUD arrangement list **KakaoTalk**, **Text** and **Call** apart. Select one and press **Turn feature on / off**. Before, **Calls / messages** switched all three.
+- They are kept like the weather or the headway. Off in **HUD display setting → Sport → Features on / off · place · size**, KakaoTalk is off in Sport only, and texts and calls follow All modes common. BC pages and favorites keep them too.
+- The phone app has a row with a switch for each under **꾸미기 → 표시 항목** (Decorate, Shown items).
+- The three share one place and size.
+- Each driver's settings keep them, and **All settings: default** sets them back like the other features.
+- What you had set and the favorites registered stay as they were. Phone app 1.27, lead-car helper 0.15.33. Not tried in a car or on a phone yet.
 
 ## 1.7.9: the HUD and cluster settings start from the screen
 

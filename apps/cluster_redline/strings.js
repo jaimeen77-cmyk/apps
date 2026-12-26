@@ -279,6 +279,8 @@ const KO={
  'Copy to them':'고른 모드에 맞추기',
  'Layout place':'레이아웃 위치',
  'Phone call / message':'전화/메시지',
+ // (1.7.10) KakaoTalk, texts and calls each a feature of its own
+ 'KakaoTalk, texts and calls share one place: they move together.':'카톡, 문자, 전화는 한자리에 나와서 함께 옮겨집니다.','When a KakaoTalk message comes':'카톡이 올 때','When a text message comes':'문자가 올 때','While a call rings':'전화가 울리는 동안',
  'Other settings':'그 밖의 설정',
  'It sets the HUD\'s common screen and where it shows. Favorites, sounds, the cluster and the screens made for a drive mode or a BC page stay.':'HUD의 모든 모드 공통 화면과 나오는 모드를 맞춥니다. 즐겨찾기, 소리, 계기판, 모드나 BC 화면에 따로 만든 것은 그대로입니다.',
  'To change it: HUD display setting, All modes common.':'나중에 바꾸려면: HUD 표시 설정 → 모든 모드 공통',

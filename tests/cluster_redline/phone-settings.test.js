@@ -22,7 +22,7 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
             Object.keys(v).forEach((k) => { if (!PS.isPlace(k) && !/Hidden$/.test(k) && !PS.TEXTS.includes(k)) assert.deepStrictEqual(c[k], v[k], m + ': the car has ' + k); }); if (JSON.stringify(v) !== was) { e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, m + ': one step back'); } n++; };
         if (r.type === 'switch') [false, true].forEach((y) => { row(e, x.key, r.name).set(!y); press(y); row(e, x.key, r.name).set(true); }); else r.list.forEach((o) => press(o.id));
     }));
-    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Danger', 'LaneLines', 'Headway', 'CarAlert', 'Msg', 'Weather', 'Turn', 'Blind', 'Guide', 'Music', 'Pdc', 'Door', 'Launch', 'Acc']);
+    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Danger', 'LaneLines', 'Headway', 'CarAlert', 'Kakao', 'Sms', 'Tel', 'Weather', 'Turn', 'Blind', 'Guide', 'Music', 'Pdc', 'Door', 'Launch', 'Acc']);
 }
 // the danger alerts: switched one by one; the switch off and on again, also after a save and in the car: only those chosen
 {

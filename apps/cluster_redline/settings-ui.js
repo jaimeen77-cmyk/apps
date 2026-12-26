@@ -162,12 +162,13 @@ const FAV_EXTRA=['clockZone','hudDesign','clusterDesign','shiftGoal','clusterYie
  'hudModeSetup','clusterModeSetup','bcFollow','hudLaneLines','hudLaneModes','hudLaneLook','hudLaneSurface','hudLaneCars','hudLaneArrows','hudLaneClosing','hudLaneSides','hudLaneSensitivity','navArrowStyle','navSteps','navNear','navReroute','navThen','calmTone','greetHello','greetBye','greetBrief','greetPlan','myPicIds','musicLook','clusterMusicLook','musicNone','clusterMusicNone','musicTint','lyricsShift'].concat(NAV_STRETCH,DOOR_KEYS,HEADWAY_KEYS,LAUNCH_KEYS,LIGHT_KEYS).concat(TURN_KEYS,ALERT_KEYS);
 function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/LayoutSlot\d|^favorite\d|^_/.test(k);return schema.map(s=>s.key).concat(FAV_EXTRA,Object.keys(DEFAULTS).filter(k=>/^(hud|cluster)Rl/.test(k))).filter((k,i,a)=>!skip(k)&&a.indexOf(k)===i);}
 // (1.6.110, the user) a phone's calls, KakaoTalk and texts on the HUD, each on / off, too. Always written down in a favourite,
-// on as well: one saved before has none of them and leaves them as they are set. Not in a driver's setup or a reset.
+// on as well: one saved before has none of them and leaves them as they are set. (1.7.10, the user: "working like the other features")
+// each driver's own and part of a reset too; a driver kept before starts with what was set for all (driver-profiles.js migrate).
 const FAV_LINKS=['linkTel','linkKakao','linkSms'],linkOf=v=>v==='off'?'off':'on';
 // Settings per driver (driver-profiles.js): the whole setup a favourite keeps, plus the favourites themselves, so each
 // driver has their own five favourites.
 // (1.3.16: the Position / size save slots of the HUD, cluster and NAV tabs too.)
-function driverKeys(schema){const own=[];for(let n=1;n<=FAV_COUNT;n++)own.push('favorite'+n);['hud','cluster','nav'].forEach(d=>{for(let i=1;i<=3;i++)own.push(d+'LayoutSlot'+i);});return favKeys(schema).concat(own);}
+function driverKeys(schema){const own=[];for(let n=1;n<=FAV_COUNT;n++)own.push('favorite'+n);['hud','cluster','nav'].forEach(d=>{for(let i=1;i<=3;i++)own.push(d+'LayoutSlot'+i);});return favKeys(schema).concat(FAV_LINKS,own);}
 // (1.6.105) the HUD layouts whose large figures are their own (seven-segment, coloured) or that have none
 const NO_NIXIE=['digital','vfd','vector','ramp','dial','classic','compass','aux','arnav'];
 const SLOT_COUNT=3,FACE_KEY=/^(hud|cluster)(RlNav|RlClock|RlSpeed|RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|RlCar|RlCarPic|RlGear|RlMode|RlAlert|RlRpm|RlGauge|RlGMeter|RlTemp|RlRead|RlReadA|RlReadB|RlReadC|RlReadD|RlMark|RlNixie)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden)$/;
@@ -1988,7 +1989,7 @@ class SettingsPage{
   // (1.6.84) nothing selected yet: what the show buttons ask for shows all the same
   // (1.6.86) several selected on HUD arrangement: all of them in the marker, a part of the navigation first (its sample route)
   const nav=q=>q.kind==='nav'&&q.key!=='CarAlert'?2:q.kind==='nav'?1:0,all=p&&this.open==='layout'&&this.arranging()?[p].concat(this.selectedLayoutParts().filter(q=>q.key!==p.key)).sort((a,b)=>nav(b)-nav(a)):[p],q=all[0];
-  return p?(q.kind==='nav'||!q.kind&&this.layoutTab()===3?'nav':this.display())+':'+all.map(x=>x.key).join('+')+'@'+Date.now()+mode:mode?this.display()+':@'+Date.now()+mode:'';}
+  return p?(q.kind==='nav'||!q.kind&&this.layoutTab()===3?'nav':this.display())+':'+all.map(x=>x.kind==='msg'?'Msg':x.key).filter((k,i,a)=>a.indexOf(k)===i).join('+')+'@'+Date.now()+mode:mode?this.display()+':@'+Date.now()+mode:'';}
  // (1.6.44) the cluster's Route & standstill being placed: its page (route, shifts, standing, moving off) chosen here
  guideLayout(){return this.open==='layout'&&!this.layoutKind&&this.layoutTab()!==3&&this.display()==='cluster'&&this.config().clusterDesign==='rl-guide';}
  setGuidePage(page){this.guidePage=page;this.setPreview(true);this.changed();}
@@ -2115,7 +2116,7 @@ class SettingsPage{
  resetAll(now){
   now=typeof now==='number'?now:Date.now();this.favArmed=null;if(this.favTry)this.endFavTry(false);
   if(!(this.resetAllArmed&&now-this.resetAllArmed<FAV_ARM)){this.resetAllArmed=now;this.favSay(0,tr('Press again within 4 s to reset all settings'));return false;}
-  this.resetAllArmed=null;const target=this.favValues({values:{}}),changes={};
+  this.resetAllArmed=null;const target=this.favValues({values:{}}),changes={};FAV_LINKS.forEach(k=>{target[k]=DEFAULTS[k];});
   /* (1.5.59) both editions */Object.assign(target,{sportClusterOutput:'stock',allClusterOutput:'stock',clusterModeSetup:'',driveLock:'on',hudAnimation:'off',clusterMenu:'off'});
   // (the user) the saved favourites are never touched, nor the layout slots or the per-driver switch
   Object.keys(target).forEach(k=>{if(/^favorite\d|LayoutSlot\d|^driverProfiles$/.test(k))return;if(target[k]!==undefined&&this.settings.get(k)!==target[k])changes[k]=target[k];});
@@ -2220,7 +2221,7 @@ class SettingsPage{
  drawScreenPicture(cv,s,cfg,x,y,w,h){const V=D.HUD_VIEW,k=Math.min(w/V.w,h/V.h),px=x+(w-V.w*k)/2,py=y+(h-V.h*k)/2,key=['screen',w,h,require('./strings').language(),V.w,V.x,JSON.stringify(FS.places(cfg)),cfg.musicLook].join('|');
   cv.fillRect(x-2,y-2,w+4,h+4,'#3a4350');cv.fillRect(x,y,w,h,'#000000');
   cached(cv,key,px,py,V.w*k+1,V.h*k+1,(c,ox,oy)=>{const base=(dx,dy,z)=>vector(c,ox+(dx-V.x)*k,oy+(dy-V.y)*k,k*(z||1)),o=base(0,0);o.at=base;if(!RL.active(cfg,'hud')){const f=placement(cfg,'hud',HUD),fw=Math.min(f.w,V.w),at=(v,lo,room)=>Math.max(lo,Math.min(v,lo+room));this.preview(c,cfg,ox+(at(f.x,V.x,V.w-fw)-V.x)*k,oy+(at(f.y,V.y,V.h-fw*HUD.H/HUD.W)-V.y)*k,fw*k,'hud');}FS.sketch(o,cfg,true);});}
- screenFacts(s,cfg){const st=RL.style(cfg,'hud'),a=D.auxConfig(cfg.hudAuxConfig),on=[];require('./arrange-boxes').FEATURE_PARTS.forEach(p=>{if(p.kind==='arnav'||p.key==='Msg'||/(Left|Right)$/.test(p.key)||!require('./arrange-boxes').partOn(cfg,p))return;const n=tr(p.kind==='nav'&&p.key==='Text'?'Navigation text':p.label).replace(/ 전체$/,'');if(on.indexOf(n)<0)on.push(n);});
+ screenFacts(s,cfg){const st=RL.style(cfg,'hud'),a=D.auxConfig(cfg.hudAuxConfig),on=[];require('./arrange-boxes').FEATURE_PARTS.forEach(p=>{if(p.kind==='arnav'||/(Left|Right)$/.test(p.key)||!require('./arrange-boxes').partOn(cfg,p))return;const n=tr(p.kind==='nav'&&p.key==='Text'?'Navigation text':p.label).replace(/ 전체$/,'');if(on.indexOf(n)<0)on.push(n);});
   return [[tr('Look'),tr(st&&RL.NAMES[st]?RL.NAMES[st]:JAM[cfg.hudAlertStyle==='circle'?'jam-circle':'jam-bar'])+' · '+tr(s.small?'Small HUD':'Large HUD')],[tr('Extra values'),a.mode==='off'||!a.items.length?tr('None'):a.items.map(m=>tr(D.LABELS[m])).join(' · ')],[tr('Features on'),on.join(' · ')||tr('None')]];}
  drawQrGot(cv,cfg,targets){
   const local=[],lit={literal:true},G=this.phoneGet,s=this.qrScreen(),said=this.phoneSaid,X=800,fit=(t,room,z,least)=>{while(z>least&&cv.textWidth(t,z,lit)>room)z--;return z;};
@@ -2316,7 +2317,7 @@ class SettingsPage{
   const value=(k,d)=>{if(k==='links')return links();if(k==='design')return RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):tr('Default design')+' · '+t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
    try{return String(p.value(item(k),c));}catch(e){return '-';}};
   // (1.6.122) what it loads: not the cluster and the drive modes
-  const cols=[['Basic settings',0,['engineProfile','powerUnit','torqueUnit','shiftGoal','links']],['HUD',1,['design','aux','hudLamps']],['NAV display setting',3,['navDisplayMode','navColor']]];
+  const cols=[['Basic settings',0,['engineProfile','powerUnit','torqueUnit','shiftGoal']],['HUD',1,['design','aux','hudLamps','links']],['NAV display setting',3,['navDisplayMode','navColor']]];
   const cw=478,gap=10,top=146,bottom=440;
   cols.forEach(([title,tab,keys],i)=>{
    const x=84+i*(cw+gap),d=tab===2?'cluster':'hud';p.tab=tab;cv.roundRect(x,top,cw,bottom-top,10,[18,22,28,215]);cv.text(tab===1?title:t(title),x+16,top+32,24,'#f3f5f7',{font:'bold'});
@@ -2516,7 +2517,8 @@ class SettingsPage{
  /** Open a Position / size screen the way Basic → HUD / Cluster position / size does: 'hud' / 'cluster' (the layout) or
   *  'features' (HUD features), optionally with one part selected. (Tests and the BC page's last step.) */
  openLayout(where,part){where=where||(this.tab===2?'cluster':this.tab===3?'features':'hud');this.open='place';this.placeDisplay=where==='cluster'?'cluster':'hud';this.placeMode=this.placeMode||'off';this.openPlace(where==='features'?'features':null);
-  if(part){const i=this.layoutParts().findIndex(p=>p.key===part);if(i>=0)this.selectLayoutPart(i,true);}}
+  if(part){const l=this.layoutParts(),c=this.config(),i=part==='Msg'?Math.max(l.findIndex(p=>p.kind==='msg'&&partOn(c,p)),l.findIndex(p=>p.kind==='msg')):l.findIndex(p=>p.key===part);   // Msg: the one place of KakaoTalk, texts and calls
+   if(i>=0)this.selectLayoutPart(i,true);}}
  // (1.6.16, the user) Done in a Position / size screen: out of it and of the Position / size menu, back to the menu list
  placeDone(){this.arrangeUndo=null;['msgReturn','pdcReturn','musicReturn','dangerReturn','roadReturn','restReturn','batteryReturn','iceReturn','tpmsReturn','warmReturn','weatherReturn','accReturn'].forEach(k=>{this[k]=false;});
   if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
@@ -2633,6 +2635,7 @@ class SettingsPage{
   if(note){let t=tr(note);while(t.length>4&&cv.textWidth(t,20,{literal:true})>740)t=t.slice(0,-2);cv.text(t,790,434,20,this.layoutNote.good?'#7be08a':'#ff4a3a',{literal:true});}
   // (the user) a display that follows the BC pages: their layouts are placed on their own screen (the features are common)
   else if(this.placeDisplay&&!this.bcEdit&&(this.modeOwnNow(display)||!this.layoutKind&&BC.bcOf(k=>cfg[k],display)))cv.text(tr(this.bcNote(display)),790,432,18,'#ffad45',{literal:true});
+  else if(arr&&group.length&&group.every(p=>p.kind==='msg'))cv.text(tr('KakaoTalk, texts and calls share one place: they move together.'),790,432,18,'#a8b6c8',{literal:true});
   else cv.text(axisOk&&(this.sizeAxis||'both')!=='both'?'Width / height difference limited to 30%.':'Width and height scale together.',790,432,18,'#a8b6c8');
   // My picture: whether each of its three GIFs is read (my-picture.js), what is wrong with one that is not
   if(!nav&&RL.style(cfg,display)==='car'){const MP=require('./my-picture');MP.scan(Date.now());const why={missing:'missing',too_large:'too large',too_big:'too big'};
