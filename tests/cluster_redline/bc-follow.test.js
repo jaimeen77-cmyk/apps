@@ -54,19 +54,17 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  const {settings:norm}=require('../../apps/cluster_redline/policy'),DC=require('../../apps/cluster_redline/display-config');assert.strictEqual(norm({allClusterOutput:'bc'}).allClusterOutput,'bc');assert.strictEqual(norm({allHudOutput:'bc'}).allHudOutput,'bc','the HUD has BC mode too (1.3.48)');assert.strictEqual(DC.bcModeNow(norm({allHudOutput:'bc'}),'COMFORT','Hud'),true);assert.strictEqual(DC.bcModeNow(norm({allHudOutput:'bc'}),'COMFORT'),false,'the cluster rows apart');
  assert.strictEqual(DC.bcModeNow(norm({allClusterOutput:'bc',sportClusterOutput:'redline'}),'SPORT'),false,'Sport on Redline over All modes BC');assert.strictEqual(DC.bcModeNow(norm({allClusterOutput:'bc',sportClusterOutput:'redline'}),'COMFORT'),true);assert.strictEqual(DC.bcModeNow(norm({sportClusterOutput:'bc'}),'SPORT'),true);
  // the settings screen: Set screen (auxiliary values, then design) keeps the page's setup; This page now; back
- if(process.argv[2]){const root=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
+ if(process.argv[2]){const root=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json'),M=require('./screens-menu'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
   Object.assign(v,{allClusterOutput:'bc',bcHmi:'ID7',bcPages:'',bcIndex:0});const LL=[],st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;LL.forEach(fn=>fn(k,x));},onChange:fn=>LL.push(fn)};
-  const page=new SettingsPage(st,()=>{},'t');page.bcFollow=new BcFollow({settings:st,signals,apply:()=>{},clock:()=>t});await flush();page.selectTab(2);
+  const page=new SettingsPage(st,()=>{},'t');page.bcFollow=new BcFollow({settings:st,signals,apply:M.apply(page),clock:()=>t});await flush();page.selectTab(2);
   // the RPM rows offer BC mode
   assert(require(root+'/settings-ui').options(spec.settings.find(x=>x.key==='allClusterOutput'),page.config()).some(o=>o[0]==='bc'));assert(require(root+'/settings-ui').options(spec.settings.find(x=>x.key==='allHudOutput'),page.config()).some(o=>o[0]==='bc'),'the HUD rows too (1.3.48)');
-  page.focus=page.keys().indexOf('bcFollow');assert(page.focus>=0);page.activate();assert.strictEqual(page.open,'bc');
-  const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets;};
-  assert(!scr().some(x=>/-skip$/.test(x.id)),'no Left out (1.3.48)');
-  // Set screen (1.3.48): its design first (the Jam circle alert), then its auxiliary values, then its Position / size
-  scr().find(x=>x.id==='bc-torque-edit').run();assert.strictEqual(page.open,'rlDesign');page.choose(1);assert.strictEqual(page.open,'auxMode','then its auxiliary values');
+    const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets;};
+  // (1.7.9) the page's menu: its design (the Jam circle alert), its auxiliary values, its Position / size, each saved as it ends
+  M.open(page,'cluster','page-torque');assert(!scr().some(x=>/skip/.test(x.id)),'no Left out (1.3.48)');M.step(page,'design');page.choose(1);assert.strictEqual(page.open,'deco');M.step(page,'aux');
   page.choose(0);assert.strictEqual(page.open,'auxSelect');
-  page.choose(require(root+'/display-config').METRICS.indexOf('oil'));page.choose(require(root+'/display-config').METRICS.length);assert.strictEqual(page.open,'layout','then its Position / size (1.3.41)');
-  page.adjust(0,1);const moved=v.clusterOffsetX;scr().find(x=>x.id==='done').run();assert.strictEqual(page.open,'bc','Done: back to the list (1.6.22)');
+  page.choose(require(root+'/display-config').METRICS.indexOf('oil'));page.choose(require(root+'/display-config').METRICS.length);assert.strictEqual(page.open,'deco');M.step(page,'place');
+  page.adjust(0,1);const moved=v.clusterOffsetX;scr().find(x=>x.id==='done').run();assert.strictEqual(page.open,'deco','Done: back to the page\'s menu');
   const saved=JSON.parse(v.bcPages).ID7.torque;assert.strictEqual(saved.kind,'redline');assert.deepStrictEqual(JSON.parse(saved.aux).items,['oil']);assert.strictEqual(saved.design,'own');assert.strictEqual(saved.alert,'circle');
   assert(saved.layout&&Object.keys(saved.layout).length>4,'positions and sizes kept');assert(Object.keys(saved.layout).every(k=>/^cluster/.test(k)),'the cluster\'s only');
   // applied again when BC comes to that page
@@ -76,8 +74,8 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
    page.bcFollow={show(){shown.push(keep.current());keep.show();}};v.clusterDesign='rl-tyres';assert(page.loadFavorite(5));
    assert.strictEqual(v.bcIndex,idx,'the page count kept');assert.deepStrictEqual(shown,['torque'],'the page\'s screen again');page.bcFollow=keep;
    assert(!require(root+'/settings-ui').favKeys(spec.settings).includes('bcIndex'),'never in a favourite');}
-  scr().find(x=>x.id==='bc-media-yield').run();assert.strictEqual(JSON.parse(v.bcPages).ID7.media.kind,'yield');
-  scr().find(x=>x.id==='bc-trip-here').run();assert.strictEqual(page.bcFollow.current(),'trip');
-  scr().find(x=>x.id==='bc-check').run();assert.strictEqual(page.open,'bcCheck');page.back();assert.strictEqual(page.open,'bc');page.back();assert.strictEqual(page.open,null);}
+  M.open(page,'cluster','page-media');scr().find(x=>x.id==='kind-yield').run();assert.strictEqual(JSON.parse(v.bcPages).ID7.media.kind,'yield');
+  M.open(page,'cluster','page-trip');scr().find(x=>x.id==='page-here').run();assert.strictEqual(page.bcFollow.current(),'trip');
+  page.back();scr().find(x=>x.id==='bc-check').run();assert.strictEqual(page.open,'bcCheck');page.back();assert.strictEqual(page.open,null);}
  console.log('PASS: following the BC button (BC mode on the cluster RPM rows): a press (bit 64) steps through the stock pages in order, each page\'s screen, Waze, no change, left out; kept or first; This page now; off: nothing; the cluster per page'+(process.argv[2]?'; Set screen (aux, design, Position / size) keeps the setup':''));
 })().catch(e=>{console.error(e);process.exitCode=1;});

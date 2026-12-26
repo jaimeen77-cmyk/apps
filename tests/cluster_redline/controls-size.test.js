@@ -61,14 +61,14 @@ try {
     assert.strictEqual(display.tabs.length,ko?4:5);
     const tap=id=>{const target=display.pageTargets.find(r=>r.id===id);assert(target,'missing target '+id);tapLogical(target);};
     tap('vehiclePreset');tap('shiftGoal');assert.strictEqual(page.open,'shiftGoal');tap('back');tap('back');
-    tapLogical(display.tabs[1]);assert.strictEqual(page.tab,1);tap('hudModes');assert.strictEqual(page.open,'modes');tap('mode-sport-redline');assert.strictEqual(JSON.parse(values.hudModeSetup).sport.out,'redline');tap('back');
-    tap('design');const nativeFrame=page.draw(display.canvas(1600,520));assert.strictEqual(nativeFrame.images.size,0,'design preview must use native vectors');
+    tapLogical(display.tabs[1]);assert.strictEqual(page.tab,1);tap('mode-sport');assert.strictEqual(page.open,'deco');tap('out-redline');assert.strictEqual(JSON.parse(values.hudModeSetup).sport.out,'redline');tap('done');
+    tap('mode-common');tap('deco-design');const nativeFrame=page.draw(display.canvas(1600,520));assert.strictEqual(nativeFrame.images.size,0,'design preview must use native vectors');
     // 1.3.48: a design (the Jam layouts first), then its auxiliary values
     // (1.5.19) one press selects it (the 1.5.2 try-out on the HUD is gone)
-    tap('rl-jam-circle');assert.strictEqual(values.hudAlertStyle,'circle');assert.strictEqual(page.open,'auxMode','one press selects it');assert(!values.layoutPreview);tap('aux-mode2');assert.strictEqual(JSON.parse(values.hudAuxConfig).mode,'off');assert.strictEqual(page.open,null);save('hud-design-full');
-    tap('design');tap('rl-jam-bar');assert.strictEqual(values.hudAlertStyle,'bar');tap('aux-mode1');tap('metric-oil');tap('metric-boost');tap('ok');assert.deepStrictEqual(JSON.parse(values.hudAuxConfig).items,['oil','boost']);
+    tap('rl-jam-circle');assert.strictEqual(values.hudAlertStyle,'circle');assert.strictEqual(page.open,'deco','one press selects it');assert(!values.layoutPreview);tap('deco-aux');tap('aux-mode2');assert.strictEqual(JSON.parse(values.hudAuxConfig).mode,'off');assert.strictEqual(page.open,'deco');save('hud-design-full');
+    tap('deco-design');tap('rl-jam-bar');assert.strictEqual(values.hudAlertStyle,'bar');tap('deco-aux');tap('aux-mode1');tap('metric-oil');tap('metric-boost');tap('ok');assert.deepStrictEqual(JSON.parse(values.hudAuxConfig).items,['oil','boost']);
     tapLogical(display.tabs[0]);tap('hudPlace');assert.strictEqual(page.open,'place');tap('place-layout');tap('partL1');tap('right');assert.strictEqual(values.hudGearOffsetX,10);tap('size-plus0');assert.strictEqual(values.hudGearWidthScale,105);save('hud-layout-full');tap('back');
-    tapLogical(display.tabs[2]);tap('design');const clusterFrame=page.draw(display.canvas(1600,520));assert.strictEqual(clusterFrame.images.size,0);tap('back');
+    tapLogical(display.tabs[2]);tap('mode-sport');tap('deco-design');const clusterFrame=page.draw(display.canvas(1600,520));assert.strictEqual(clusterFrame.images.size,0);tap('back');
     tapLogical(display.tabs[3]);tap('navColor');assert.strictEqual(page.draw(display.canvas(1600,520)).images.size,0);tap('navColor-blue');assert.strictEqual(values.navColor,'blue');tap('navTextColor-orange');assert.strictEqual(values.navTextColor,'orange');tap('back');tapLogical(display.tabs[0]);tap('hudPlace');tap('place-layout');tap('look-box');values.hudTurnSignals='on';tap('part0');tap('part13');tap('right');assert.strictEqual(values.hudTextOffsetX,190);tap('size-minus0');assert.strictEqual(values.hudTextScale,60,'(1.4.3: at the view\'s right edge it does not grow)');assert.strictEqual(values.navUniformScale,70);save('nav-text-layout-full');tap('back');
     console.log('PASS: real native compositor four tabs/large controls, vector-only designs/colors, auxiliary picker confirmation, independent component/navigation touch routing and Back');
 } finally { Recorder.prototype.text = oldText; }

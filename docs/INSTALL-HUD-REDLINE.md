@@ -23,7 +23,7 @@ HUD Redline works without the phone app. In that case do only [step 1](#step-1-w
 
 1. In the car's MGU Store, open **Settings → Add source** and add `jaimeen77-cmyk/apps`, branch `main`.
 2. **Install** **HUD Redline (English)**.
-3. Open the app, press **Start app**, and choose **Redline app** in **HUD display setting → Drive-mode display**.
+3. Open the app, press **Start app**, and press a drive mode in **HUD display setting** and choose **Redline app**.
 4. For the phone app, connect the phone to the car's Wi-Fi and scan the QR code under **Basic settings → HUD lamps → Phone link → On**.
 5. Install the app on the phone, press **설치한 앱에 연결하기** (connect the installed app), then allow **notification access**.
 
@@ -87,9 +87,9 @@ The first time, the **First setup helper** opens (1.6.111). Answer its four ques
 
 **3)** In **Vehicle preset**, choose Petrol / Diesel / eDrive / M.
 
-**4)** In **HUD display setting → Drive-mode display**, press **Redline app** for each drive mode that should show it. All modes start as **Stock display**, so without this step the Redline screen does not appear on the HUD.
+**4)** In **HUD display setting**, press each drive mode that should show it (such as **Sport**) and choose **Redline app** under **On the HUD**. All modes start as **Stock display**, so without this step the Redline screen does not appear on the HUD.
 
-![Drive-mode display](../screenshots/guide/install/2-drive-modes-en.jpg)
+![On the HUD, in a drive mode's menu](../screenshots/guide/install/2-drive-modes-en.jpg)
 
 **5)** In **Basic settings → HUD lamps**, switch on the features you want, such as lane lines, lead-car headway or weather. Most of them start switched off.
 

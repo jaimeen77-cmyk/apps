@@ -54,13 +54,13 @@ assert.deepStrictEqual(RL.readouts(Object.assign({},base,{config:settings({hudAu
 // Settings: Design -> Redline app layouts -> pick; Cluster Redline designs switch back; screens are Korean.
 const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
 const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}},null,'1.2.5');
-const english=[];const draw=()=>{const cv=new Canvas(1600,520),text=cv.text;cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|Redline|appsKOR|MIT|VFD|M3|M4|M5|F80|G80|E60)\b/g,'')))english.push(shown);return text.apply(this,arguments);};page.draw(cv);};
-page.selectTab(1);page.activate(page.keys().indexOf('design'));assert.strictEqual(page.open,'rlDesign','the design row opens the layouts (1.3.48)');draw();
-page.choose(2+RL.stylesFor('hud').indexOf('arc'));page.back();assert.strictEqual(values.hudDesign,'rl-arc');assert(/F80/.test(page.value(page.item(),page.config())));
+const english=[];const draw=()=>{const cv=new Canvas(1600,520),text=cv.text;cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|Redline|appsKOR|MIT|VFD|Waze|M3|M4|M5|F80|G80|E60)\b/g,'')))english.push(shown);return text.apply(this,arguments);};page.draw(cv);};
+const M=require('./screens-menu'),pic=(d)=>M.step(page,'design',d,d==='hud'?'mode-common':'mode-sport');pic('hud');draw();
+page.choose(2+RL.stylesFor('hud').indexOf('arc'));assert.strictEqual(values.hudDesign,'rl-arc');{const cv=new Canvas(1600,520);page.draw(cv);assert(/F80/.test(cv.targets.find(t=>t.id==='deco-design').label),'its name on the button');}page.decoLeave();
 page.openLayout();assert.deepStrictEqual(page.layoutParts().map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB']);draw();page.back();
-page.activate(page.keys().indexOf('design'));page.choose(1);page.back();assert.strictEqual(values.hudDesign,'own');assert.strictEqual(values.hudAlertStyle,'circle');
-page.selectTab(2);page.activate(page.keys().indexOf('design'));assert.strictEqual(page.open,'rlDesign','the cluster offers the Redline layouts too');draw();page.choose(2+RL.stylesFor('cluster').indexOf('ramp'));page.back();assert.strictEqual(values.clusterDesign,'rl-ramp');assert.strictEqual(values.hudDesign,'own','HUD and cluster designs are separate');
-page.activate(page.keys().indexOf('design'));page.choose(0);page.back();assert.strictEqual(values.clusterDesign,'own');assert.strictEqual(values.clusterAlertStyle,'bar');
+pic('hud');page.choose(1);page.decoLeave();assert.strictEqual(values.hudDesign,'own');assert.strictEqual(values.hudAlertStyle,'circle');
+pic('cluster');draw();page.choose(2+RL.stylesFor('cluster').indexOf('ramp'));draw();assert.strictEqual(M.shown(page).clusterDesign,'rl-ramp','the cluster offers the Redline layouts too');assert.strictEqual(values.hudDesign,'own','HUD and cluster designs are separate');
+page.decoLeave();pic('cluster');page.choose(0);assert.strictEqual(M.shown(page).clusterDesign,'own');assert.strictEqual(M.shown(page).clusterAlertStyle,'bar');page.decoLeave();
 const song=require(root+'/music-draw').sample().title;   // the sample song's own title (on two lines) is no label
 if(getLanguage()==='ko')assert.deepStrictEqual(english.filter(v=>!song.includes(v)),[],'untranslated labels');
 console.log('PASS: nine Redline app layouts (HUD, and cluster picker) drawn 1:1 at HUD size with live rpm/gear/shift, aux readouts, navigation alongside, Position / size, settings picker');

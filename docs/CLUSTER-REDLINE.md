@@ -1,4 +1,4 @@
-# HUD Redline 1.7.8 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.9 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -29,7 +29,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | Group | Feature | What it does | More |
 |---|---|---|---|
 | HUD screen | Redline screen | RPM, shift alert (top alert bar / circle beside the gear), gear | [5](#5-hud-display-setting) |
-| | Drive-mode display | Redline / stock / BC mode for Sport, Comfort and Eco | [5-1](#5-1-drive-mode-display) |
+| | Drive-mode display | Redline / stock / favorite / BC mode for Sport, Comfort and Eco, each with its own design, features and places if you like | [5-1](#5-1-drive-mode-display) |
 | | 22 designs and auxiliary values | Pick a layout, then 2 gauges or 4 text values (boost, torque, power, G-force, temperatures, battery, average consumption, clock …) | [5-2](#5-2-design-and-auxiliary-information) |
 | | Pedal gauge · fuel economy gauge | Pedal position, live and average consumption, recuperation | [5-2](#5-2-design-and-auxiliary-information) |
 | | Music | Cover, title and artist (a layout or a one-line display) | [5-2](#5-2-design-and-auxiliary-information) |
@@ -56,9 +56,9 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Rain, snow and phone battery | Rain or snow within 12 hours and the phone's battery at 15 %, told on the HUD | [4-7-1](#4-7-1-phone-link-android) |
 | | Alert sounds | A car chime for each warning, with its number chosen | [Alert sounds](#alert-sounds) |
 | | Hide Waze · give way to ACC | Whether to cover the HUD map (Waze …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-waze) · [5-6](#5-6-hud--give-way-to-acc) |
-| Cluster | Cluster Redline | 20 designs, drive-mode display, BC mode | [6](#6-cluster-display-setting) |
+| Cluster | Cluster Redline | 20 designs, each drive mode by itself, BC mode | [6](#6-cluster-display-setting) |
 | | Animation | The animated car, your own pictures and GIFs (upload from a phone) | [6-3](#6-3-animation-the-animated-car--adding-your-own-pictures) |
-| | Yield to navigation | Turns the cluster RPM screen off during guidance to show the stock or phone map | [6-5](#6-5-cluster--yield-to-navigation) |
+| | Give way while Waze guides | Turns the cluster RPM screen off during guidance to show the stock or phone map, for each drive mode | [6-5](#6-5-cluster--give-way-while-waze-guides) |
 | Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
 | | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
 | | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-preset) |
@@ -70,7 +70,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 
 ![The 22 HUD layouts](../screenshots/cluster_redline/manual/intro-layouts-en.jpg)
 
-Pick one in HUD display setting → **Design**, then its auxiliary values. Larger pictures and notes are in [12. All designs](#hud-19).
+Pick one in HUD display setting → the screen to change (such as **All modes common**) → **Its design**, then its auxiliary values. Larger pictures and notes are in [12. All designs](#hud-19).
 
 ### Changing the screen with the BC button
 
@@ -78,8 +78,8 @@ Pick one in HUD display setting → **Design**, then its auxiliary values. Large
 
 Save a HUD layout for each stock BC page, and while driving the **BC button** on the left stalk alone changes the screen.
 
-1. HUD display setting → **Drive-mode display**: set the modes you drive in to **BC mode**.
-2. HUD display setting → **BC mode screens**: pick iDrive 7 / iDrive 8, then press **Set screen** (design → auxiliary information → position / size) for each page and **Done** on its last step to keep it (1.6.22: **Back** cancels it; 1.6.95: on position / size, leaving for another tab or app keeps it). The drive modes' own screens work the same. Leave pages you do not want changed at **No change**.
+1. HUD display setting: press the drive mode you drive in and choose **BC mode** under **On the HUD**.
+2. On the first screen of HUD display setting, under **BC pages**, pick iDrive 7 / iDrive 8, then press each page and set **Its design**, **Extra values** and **Features on / off · place · size**. Leave pages you do not want changed at **No change**.
 3. While driving, each BC press turns the stock BC page, and the HUD changes to the layout saved for that page. The pages and layouts in the picture are examples.
 
 The car does not say which BC page shows, so the app follows the number of presses. If they get out of step, put them back with **This page now**. More in [5-3](#5-3-bc-mode-screens).
@@ -103,8 +103,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
 4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
-5. [HUD display setting](#5-hud-display-setting): drive-mode display, design, BC mode, 0-100, hide Waze, give way to ACC
-6. [Cluster display setting](#6-cluster-display-setting): drive-mode display, design and animation, BC mode, yield to navigation
+5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, hide Waze, give way to ACC
+6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way while Waze guides
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
 8. [Favorites](#8-favorites)
 9. [What shows on the HUD, at a glance](#9-what-shows-on-the-hud-at-a-glance)
@@ -148,8 +148,8 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Question | Choices | What it sets |
 |---|---|---|
 | Which engine is it? | Petrol / Diesel / eDrive / M | the vehicle type (red zone and shift RPM) |
-| What should the HUD show? | Revs and gear / Clock / Stock display | the HUD design (Standard / Calm clock). Stock display only adds navigation and alerts. |
-| When should it show? | All the time / Only in Sport | the HUD's drive-mode display. Not asked with Stock display. |
+| What should the HUD show? | Revs and gear / Clock / Stock display | the design of the HUD's **All modes common** screen (Standard / Calm clock). Stock display only adds navigation and alerts. |
+| When should it show? | All the time / Only in Sport | which drive modes show it on the HUD. Not asked with Stock display. |
 | How many alerts? | Only the needed ones / Driving help too / Many | the table below |
 
 | Alerts | Switched on |
@@ -162,14 +162,14 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 - The last screen shows the HUD to come as a picture, with **Use this** and **Cancel**. Nothing changes before Use this. The places come from the suggested arrangement, apart from each other.
 - Alerts not in the chosen step are switched off. One already on keeps its own setting (such as Detailed headway). What is not in the table (music, parking radar, battery low and others), sounds, favorites, the cluster, settings per driver and Phone link stay.
-- A HUD drive-mode display set to BC mode or a favorite changes to the Redline app or the stock display too. The screens made for BC pages are not deleted.
+- **Modes set apart** (1.7.9): with "All the time", a drive mode set to a favorite or BC mode, or with a screen of its own, stays, and the last screen names them. With "Only in Sport" or "Stock display" the other modes change to the stock display, one set to a favorite or BC mode too, and those are named as well. The screens made and those of the BC pages are kept, and **Put it back** undoes it all.
 - **Going back**: the settings before are kept. Press **Put it back** right away, or open the helper later and press **Back to before the helper**. Only what the helper changed goes back; other settings changed since stay. Only the last time it was applied can be undone, and with Settings per driver only as the driver who applied it.
 
 ### By hand
 
 1. **Basic settings → Vehicle preset**: choose the vehicle type (Petrol / Diesel / eDrive / M). The default shift RPM follows it.
-2. **The CLUSTER display setting is a hidden menu** (1.5.59, as in the Korean edition). While stopped, press the **Basic settings tab three times within 2 s** to open the **Hidden settings** tab, and set **Cluster settings menu** to **On**: the CLUSTER display setting tab and the cluster button appear. A fresh install leaves the cluster **stock** in every drive mode; to show the app there, choose Redline app in **CLUSTER display setting → Drive-mode display**.
-3. For the HUD, do the same in **HUD display setting → Drive-mode display** (the HUD is stock in every mode at first).
+2. **The CLUSTER display setting is a hidden menu** (1.5.59, as in the Korean edition). While stopped, press the **Basic settings tab three times within 2 s** to open the **Hidden settings** tab, and set **Cluster settings menu** to **On**: the CLUSTER display setting tab and the cluster button appear. A fresh install leaves the cluster **stock** in every drive mode; to show the app there, press that drive mode in **CLUSTER display setting** and choose **Redline app**.
+3. For the HUD, do the same for each drive mode in **HUD display setting** (the HUD is stock in every mode at first).
 4. In the car's **cluster settings → central display area**, choose **Map view** or **Off**. Another display there (driving assistance and others) can cover the Redline screen.
 5. **Basic settings → App operation → Start app (auto start)**. It starts with every engine start from then on.
 6. Switch on the HUD features you want (lane lines, traffic light, weather, parking radar, turn signals, alert sounds …) one by one in **Basic settings → HUD lamps**. Most new features start switched off.
@@ -191,8 +191,8 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Tab | What it does |
 |---|---|
 | **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
-| **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
-| **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
+| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone); 0-100 screen, hide Waze, give way to ACC, HUD now |
+| **CLUSTER display setting** | the drive modes and the BC pages, each decorated by itself (design, extra values, places, sizes), giving way while Waze guides, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
 | **Favorites** | save the HUD's look and settings in 5 slots and load it |
 
@@ -683,7 +683,7 @@ Every place and size of the HUD and the cluster is set here.
 - **Turn feature on / off** (Hide selected before 1.6.84) takes the chosen parts off the display and back. On HUD arrangement it switches the HUD feature's own setting: one that is off has a grey button; select it and press this to switch it on, and it can be moved from then on. It comes back as it was set before (lead-car headway in detail, for example). One side of the turn signals or one part of the navigation goes off alone. A layout's parts (gear, RPM gauge, readouts and so on) are not switched off on the Position / size screens, so they have no such button (one hidden before 1.6.84 can be selected and brought back); the readouts are chosen under Design. Only the parts of the layout in use are listed: with AR navigation, Whole layout, AR navigation, AR place name and the readouts chosen, and the AR parts' places are kept for each BC page and drive mode's own screen. Each button has the name of what that layout draws (1.6.84): **Clock** on the Classic dial, **Compass**, **Pedal gauge**, **Fuel economy gauge**, **Music**; the D / S / M by the gear is **Gearbox mode**, Sport / Comfort spelt out is **Drive mode**. Signals needed only by hidden parts are not read. With nothing or a layout's part selected the button is dimmed. A BC page's or a drive mode's own Position / size step does not have it (First place, pressed twice, brings back a part hidden before).
 - **Show features on** (HUD arrangement, 1.6.84): at first only what is selected shows on the HUD. **Show features on** shows all features switched on together, with only the selected one as it is; the others are **Faint** or an **Outline** with their name (at first), chosen with a button each. Pressed again: one at a time.
 - **Readout 1 to 4** (1.6.84): one for each readout chosen. A layout that draws them in one row (Standard, for example) has **All readouts** to move them together, and each one can be moved and sized alone.
-- **With BC mode** (1.6.84): a layout is kept for each BC page, so the HUD position / size menu and HUD arrangement say to place it in BC mode screens (the cluster's too). The places of the HUD features are common to all screens and are set once in HUD arrangement; the HUD position / size menu says so too. The Position / size step of a BC page or a drive mode's own screen has Show features on, Faint, Outline and First place too, so the layout can be placed with the features in view, but no button to move a feature.
+- **Which screen this changes** (1.7.9): HUD arrangement changes the **All modes common** screen. For one drive mode or one BC page, press it in **HUD display setting** and open **Features on / off · place · size**; the buttons are the same. Modes kept whole and the BC pages stay when the common screen changes.
 - **First place** (HUD arrangement, 1.6.84): what is selected back to its first place and size (pressed twice); **Whole layout** takes all its elements along. There is no Save / load here: keep an arrangement in a favourite.
 - **Save / Load** (cluster layout): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
 - Redline layouts have their own parts. Text readouts have a button each, as many as chosen (1 to 4). **M mark** (back in 1.6.89): the button at the bottom left of the layout picker (Design) shows or hides it, for the HUD and the cluster apart; off at first. It stays on when another layout is chosen, and while on it is listed on Position / size (**Upper / Lower M mark** on the cluster's Jam layouts) to be moved and sized. A BC page's and a drive mode's own screen have the same button, kept for each page or mode. Not on the cluster's Music layout. The line that was beside it is gone since 1.6.84.
@@ -793,7 +793,7 @@ The texts for replies and declined calls are changed in the phone app's **알림
 
 - **Decline a call and send a message** (1.6.88, HUD message app 1.11): while a call rings and the HUD shows **Hold down: Decline, send a message**, hold the roller for the list of texts. Turn to choose and press: the call is declined and the text goes after 3 s. Press again within them to cancel the text only. The last item declines without a text. The phone must allow the app phone, call log and SMS access. Texts go only to calls from mobile numbers; service numbers, landlines and withheld numbers are only declined. The phone plan may charge for them. A VoiceTalk call is declined only when KakaoTalk's notification has a decline button, and answered in KakaoTalk only when that person's notification can be replied to. Without the controller gate (`mgu-inputgate` 1.3.0) the call is declined as soon as you hold, and the text is chosen after that. The phone app's **시험 전화 보내기** (Send a test call) lets you practise without a real call.
 - **The phone app's tabs** (1.6.78, HUD message app 1.7): 알림 (메시지 before 1.9: what shows on the HUD, the replies, a test), 일정 (the calendar), 연결 (the car, notification access, updates, the notes for finding a fault).
-- **꾸미기 (Decorate) tab and From phone** (1.6.98, HUD message app 1.13): up to six named HUD screens made on the phone: the design and its readouts, places, sizes and colours (parts are dragged in the picture), what is shown. The car's present screen can be saved too. In the car press **From phone** in HUD position / size, Favorites, BC mode or a drive mode. A favorite and a BC page (1.6.99) keep the whole screen, the features' settings too; the drive modes only the layout and its readouts. A BC page with its own features is marked **Own features** in BC mode screens (pressed twice: the common features again), and its **Set screen** moves and switches them for that page alone; every other page keeps the common ones. **Undo** brings back what was there. The list shows only while the phone app and the car are connected; otherwise there is a QR for a shared screen. A screen made for the other HUD size (small, large) comes without its places and sizes. The stock ACC display's place is set only in the car. Into BC mode, step by step: [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode).
+- **꾸미기 (Decorate) tab and From phone** (1.6.98, HUD message app 1.13): up to six named HUD screens made on the phone: the design and its readouts, places, sizes and colours (parts are dragged in the picture), what is shown. The car's present screen can be saved too. In the car press **From phone** in HUD position / size, Favorites, BC mode or a drive mode. Wherever it goes, the whole screen is kept, the features' settings too (the drive modes since 1.7.4). **Undo** brings back what was there. The list shows only while the phone app and the car are connected; otherwise there is a QR for a shared screen. A screen made for the other HUD size (small, large) comes without its places and sizes. The stock ACC display's place is set only in the car. Into BC mode, step by step: [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode).
 - **Sharing a screen** (1.6.112, HUD message app 1.19): open a saved screen and press **이 화면 공유하기** (Share this screen) for a picture with a QR code, or the code alone. The receiver presses **공유받은 화면 넣기** (Add a shared screen) in the Decorate list, chooses the picture or pastes the code, sees it first and saves it as a new screen. No screen name and nothing personal is in it. **HUD position / size → Back to before** in the car, pressed twice, brings back the screen before it was taken over.
 - **A shared screen without the phone app** (1.7.8, iPhones too): save the shared picture on the phone and connect the phone to the car's Wi-Fi (hotspot). **From phone** in the car shows a QR; the phone's camera opens its page. Choose the picture or paste the code there, look at the screen in the car and press **Change to this screen** (or put it into that favorite, BC page or drive mode). **Undo** brings back what was there. The picture is read on the phone, and only the code goes to the car. The page closes after 30 minutes or with **Done**.
 - **The phone app updates itself** from app 1.7 on: allow it once in the 연결 tab, and a new version installs by itself while the phone is not with the car (Android 12 or later). Where the phone wants to ask, open the app and press install. Samsung's **Auto Blocker** stops it while on. New versions come from this repository on GitHub; nothing of the phone is sent.
@@ -820,7 +820,7 @@ The texts for replies and declined calls are changed in the phone app's **알림
 - **The cluster** (1.6.46): its Music layout has its own three looks: the whole cover (as before, the default), a small cover and three lines, the lyrics only. The readouts stay; a song without lyrics shows the whole cover.
 - **Cover colour** (1.6.50, HUD): the button in the bottom row; each press takes the next: **Off** (red line, white lyrics, as before) / **Song line** / **Line + lyrics** (default). The song's line and the lyrics line now take the main colour of the album cover, made light enough to read. A black-and-white cover, or none, stays red and white; the whole cover alone has nothing to colour. The cluster's lyrics stay white.
 - **A song without lyrics** (1.6.47): with a lyrics look chosen, the **Without lyrics** button (cluster: **Song without lyrics**) chooses what shows instead. HUD: the cover and the title (default), the whole cover, the title only. Cluster: the whole cover (default), a small cover and the title, the title only. It also shows for the seconds the lyrics take to come, and for the first five seconds of every song even when its lyrics are here (1.6.48).
-- **BC mode and drive modes** (1.6.47): each BC page, and each drive mode with a screen of its own, keeps its own look. Setting one up: Music, the look, **Next**, Position / size, **Done**.
+- **BC mode and drive modes** (1.6.47): each BC page and each drive mode can have its own look: **Choose the music look** in that screen's menu.
 - **Timing and fetching**: 0.5 s earlier or later, for **this song only** (up to 10 s, kept with the song) and for **all songs** (up to 5 s, for the phone's and the car's delay).
 - **It needs the internet**: connect the car to the phone's hotspot in the Store's Wi-Fi settings. Lyrics fetched once stay in the car (up to 500 songs) and need no internet again; songs heard offline are fetched when it is back.
 - "The car is online, this app is not": install the app again in the Store.
@@ -832,22 +832,19 @@ The texts for replies and declined calls are changed in the phone app's **알림
 
 ![HUD display setting](../screenshots/cluster_redline/manual/t1-hud-en.jpg)
 
-| Row | |
+From 1.7.9 you **choose the screen first**, then set its design, extra values, features and places in one menu. What you had set stays as it was; nothing needs setting again.
+
+| On the first screen | |
 |---|---|
-| Drive-mode display | what the HUD shows in each mode. [5-1](#5-1-drive-mode-display) |
-| Design | design → readouts. [5-2](#5-2-design-and-auxiliary-information) |
-| BC mode screens | [5-3](#5-3-bc-mode-screens) · a screen designed on the phone [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode) |
-| 0-100 screen | [5-4](#5-4-0-100-screen) |
-| HUD · hide Waze | [5-5](#5-5-hud--hide-waze) |
-| HUD · give way to ACC | [5-6](#5-6-hud--give-way-to-acc) |
+| All modes common / Sport / Comfort / Eco / Other modes | opens that screen's menu. How it is set now stands under its name. [5-1](#5-1-drive-mode-display) |
+| BC pages | iDrive 7 / iDrive 8, then each page by itself. [5-3](#5-3-bc-mode-screens) · a screen designed on the phone [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode) |
+| For every screen | 0-100 screen [5-4](#5-4-0-100-screen) · Hide Waze [5-5](#5-5-hud--hide-waze) · Give way to ACC [5-6](#5-6-hud--give-way-to-acc) |
 
 ### 5-1. Drive-mode display
 
-![Drive-mode display](../screenshots/cluster_redline/manual/t1-hud-modes-en.jpg)
+![The menu of one drive mode](../screenshots/cluster_redline/manual/t1-hud-modes-en.jpg)
 
-![Drive-mode display](../screenshots/cluster_redline/manual/t1-hud-modes-en.jpg)
-
-From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All modes RPM display**. Your older settings carry over, and nothing changes until you touch it.
+**The order**: set **All modes common** first, then only the modes that differ.
 
 | Group | Drive modes in it |
 |---|---|
@@ -856,19 +853,31 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 | Eco | Eco Pro, Eco Pro+, Eco Pro Individual, PHEV Hybrid Eco |
 | Other modes | Adaptive, PHEV Electric, Battery control, off-road and the rest. **As Comfort** by default |
 
-- Each group gets **Redline app / Stock display / Favorite / BC mode**.
+**On the HUD**: each mode gets **Redline app / Stock display / Favorite / BC mode**. With Redline app these buttons show:
+
+| Button | |
+|---|---|
+| Its design | the look of the HUD. [5-2](#5-2-design-and-auxiliary-information) |
+| Extra values | boost, torque, temperatures and so on. [5-2](#5-2-design-and-auxiliary-information) |
+| Features on / off · place · size | switches features such as headway, traffic light and weather, and moves and sizes every part, as in HUD arrangement |
+| From phone (phone app · QR) | puts in a screen made on the phone or shared with you. **Back to before** (pressed twice) shows afterwards |
+| Suggested arrangement (All modes common) | places the features in use apart from each other; pressed again, as before |
+| Follow the common screen (drive modes) | deletes what is set apart for this mode, which then follows the common screen again. Pressed twice. With nothing set apart it is dim and reads **Following the common screen** |
+
+- **Only what you change is kept for that mode.** Switch the weather off in Sport and only the weather is Sport's own; its design and the other features go on following the common screen. What differs is named at the top, such as `Different: Weather`, with an orange dot on its button.
+- **Modes kept whole**: a screen made with **This mode only** in 1.7.4 to 1.7.8, or taken from the phone, is kept with all its features. The first screen says **Own screen** or **Received screen**, and it does not follow the common one; **Follow the common screen** changes that. A mode's screen made with 1.7.3 or before has its own design and places and follows the common features.
+- **Done / Back**: changes are kept at once and **Done** goes back to the first screen. **Back** takes back what was changed since this menu opened (pressed twice); with nothing changed it just leaves.
 - **Favorite** (1.6.80, the HUD and the cluster each): every press is the next slot with something in it. In that mode the display shows as the favorite has it: the HUD with its layout, readouts, places and sizes, features and navigation look, the cluster with its screen. Your settings are not overwritten; another mode goes back to what it is set to. What fits the car and the phone stays as set (headway correction and unit, tyre limit, ACC area), and so does Phone link as a whole. **Calls, KakaoTalk and texts** are each favorite's own since 1.6.110 ([8](#8-favorites)). To change it, change the settings and register that slot again. Loading a favorite leaves the modes' favorite numbers as they are.
-- With Redline app, the **Redline design** column on the right is **All modes** (the screen of the Design and Position / size rows) or **This mode only**: set up like a BC page (design → auxiliary information → position / size) and used in that mode alone. The common screen is not changed. Once made, the button reads **This mode · edit**.
-- **Each mode with its own features** (1.7.4, HUD): **Done** in the last step keeps the features as they are then (on and off, place, size, colour) for that mode too. Example: switch every feature off and make Sport's **This mode only**, switch a few on and make Comfort's: Sport shows none, Comfort only those. Changing features in the menus afterwards leaves both as they are.
-- To change them, **This mode · edit** → position / size: switch or move them there, then **Done**. **Take the common features** on that screen puts in all the features as set in the menus now.
-- A mode's screen made with 1.7.3 or before goes on showing the common features; go through **This mode · edit** to **Done** once and it keeps them too. Other modes (Adaptive and the rest) are one group. Sounds, Phone link as a whole, the speed camera list's settings and the stock ACC area are common to every mode.
-- **Careful**: pressing **All modes** on a mode with its own screen deletes that screen at once (1.4.6).
+- Stock display, a favorite or BC mode does not delete the screen made for a mode; it shows again with Redline app.
+- Sounds, Phone link as a whole, the speed camera list's settings and the stock ACC area are common to every mode.
 - BC mode keeps one set of BC page screens for every drive mode.
 - Examples: **only in Sport** = Sport Redline app, the rest Stock display. **Stock only in Sport** = Sport Stock display, the rest Redline app.
 
 ### 5-2. Design and auxiliary information
 
 ![HUD design](../screenshots/cluster_redline/manual/t1-hud-design-en.jpg)
+
+Press the screen to change in HUD display setting, then **Its design** or **Extra values**. The choice goes into that screen only; in **All modes common** it shows in every mode that follows it.
 
 - The first two, **Jam top alert bar / Jam circle alert**, are this app's own designs; the rest are the Redline app layouts (17 on the HUD, 19 designs in all). Pictures: [12. All designs](#hud-19). Each tile says **Gauge support** or **Text only** at its top right.
 - **Pedal gauge** (1.5.44, HUD only): a BMW-style economy gauge showing how far the accelerator is pressed (0-100 %, orange over 75 %). When the car recuperates with the foot off, the right segment and the battery light cyan and `CHARGE` shows. The car sends no km/L, so the pedal stands in for it. Read by the lead-car helper (root). The gear on the left can be hidden in Position / size.
@@ -877,7 +886,7 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
   - **Music on the cluster** (1.6.17): chosen for the cluster, the album cover fills the display, with no gear: the picture at the display's full height in the middle, both sides the same picture blurred and darkened. It is drawn again only when the picture changes; with no music the cluster's own screen shows. From helper 0.14.17 the picture comes at 192 x 192, sharper (the HUD's Music too). The title and artist stay at the top of the blurred side at the left (1.6.18), the cover not covered. Paused for more than 2 s, the whole display dims with a large pause sign in the middle (1.6.19). From 1.6.20 the title is right-aligned against the cover, and the cluster's Auxiliary information (torque, power, boost, oil ...; Text or Gauges, both shown as text) shows on the blurred sides: one at the left, two left and right, three or four two at the left; those at the left right-aligned, those at the right left-aligned, both against the cover, from the bottom. A number repaints only the numbers over the kept picture, 4 times a second at most; Auxiliary information off shows none.
 - **Readouts only** (1.4.54): the chosen auxiliary items big, without the RPM picture: up to three in a row, four two by two; cold blue, hot red. The RPM only as a thin bar from 1,500 rpm before the shift point. For example: oil, coolant and gearbox oil temperatures alone.
 - **One press selects** (1.5.19): a press on a layout selects it. The 1.5.2 try-out (a press showed it on the HUD / cluster, a second selected it) was taken out to make the app close less.
-- After a design you choose the **auxiliary information**: **Gauges** (up to 2) / **Text** (up to 4) / **No auxiliary information**. They are placed in the order you press them, and saved only with **OK**.
+- A design chosen goes back to that screen's menu (1.7.9), the extra values and features as they were. To change the values press **Extra values**: **Gauges** (up to 2) / **Text** (up to 4) / **No auxiliary information**. They are placed in the order you press them, and saved only with **OK**.
 
 | Auxiliary information | What it is |
 |---|---|
@@ -897,11 +906,14 @@ A value not received yet, or too old, shows as `--`. Missing values are never es
 
 ![HUD BC mode](../screenshots/cluster_redline/manual/t1-hud-bc-en.jpg)
 
-With **BC mode** chosen in Drive-mode display, the Redline screen follows the stock BC pages as you step them with the **BC button** on the left stalk.
+With **BC mode** chosen for a drive mode, the Redline screen follows the stock BC pages as you step them with the **BC button** on the left stalk.
 
-- At the top choose the **iDrive 7 / iDrive 8** page list.
-- For each page: **Set screen** (design → auxiliary information → position / size, kept per page; on the HUD the features as they are at **Done** too since 1.7.4) / **No change** / **This page now** (to put the count right when it is out of step).
-- **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. The other pages and the usual screen keep the common features. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
+- On the first screen of HUD display setting choose **iDrive 7 / iDrive 8** beside **BC pages**, then press the page to decorate.
+- **On the HUD**: **This screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
+- **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
+- **Take the common features** (pressed twice): copies the features of **All modes common** to this page once. Its design and extra values stay, and later changes of the common screen do not reach it. The stock ACC area is always common.
+- A BC screen made with 1.7.3 or before and not changed since goes on showing the common features. Any change here keeps the features as they are then for that page too.
+- **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
 - **BC button check**: whether the stalk value changes when you press BC, and the count.
 
@@ -916,7 +928,7 @@ This is for HUD Redline 1.6.99 and HUD Message app 1.13 or later. The pictures a
 #### In short
 
 1. Phone: make a screen in the **꾸미기** (Decorate) tab and press **저장** (Save).
-2. Car: **HUD display setting → BC mode screens**, then **From phone** on the page you want.
+2. Car: **HUD display setting**, press the page you want under **BC pages**, then **From phone**.
 3. Car: pick the saved screen and press **Done**.
 
 #### What you need for From phone
@@ -927,7 +939,7 @@ This is for HUD Redline 1.6.99 and HUD Message app 1.13 or later. The pictures a
 | Lead-car helper 0.15.15 or later | updated in the Store together with HUD Redline |
 | HUD Message app 1.13 or later (Android) | the phone app's **연결** (Connection) tab |
 | The phone connected to the car | connect the phone to the car's Wi-Fi and switch on **Phone link** in the car |
-| BC mode | **HUD display setting → Drive-mode display**: set the drive mode you use to **BC mode** |
+| BC mode | **HUD display setting**: press the drive mode you use and choose **BC mode** |
 
 Installing the phone app and connecting it for the first time is in the [installation guide](INSTALL-HUD-REDLINE.md#step-4-install-the-hud-message-app-android-phone). Making and saving screens works without the car. The connection is needed only when you press **From phone**.
 
@@ -952,13 +964,13 @@ Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six
 
 #### Take it over in the car
 
-**1)** Open **HUD display setting → BC mode screens**.
+**1)** In **HUD display setting**, pick your car's **iDrive 7** or **iDrive 8** beside **BC pages** and press the page the screen is for. The picture uses the Trip data page.
 
-![HUD display setting](../screenshots/guide/phone-bc/3-car-menu-en.jpg)
+![The BC pages in HUD display setting](../screenshots/guide/phone-bc/3-car-menu-en.jpg)
 
-**2)** Pick your car's **iDrive 7** or **iDrive 8** at the top, then press **From phone** on the page the screen is for. The picture uses the Trip data page.
+**2)** Press **From phone (phone app · QR)**.
 
-![The list of BC pages](../screenshots/guide/phone-bc/4-car-bc-list-en.jpg)
+![The menu of the BC page](../screenshots/guide/phone-bc/4-car-bc-list-en.jpg)
 
 **3)** The screens saved on the phone appear. Press the one you want.
 
@@ -968,45 +980,23 @@ Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six
 
 ![After taking it over](../screenshots/guide/phone-bc/6-car-taken-en.jpg)
 
-For another page, press that page's **From phone** and do the same. One screen can go on several pages.
+If you change your mind later, press that page's **Back to before** twice. For another page, do the same there. One screen can go on several pages.
 
-#### "Own features" and common features
+#### A BC screen's features and the common ones
 
-A HUD screen has two parts.
-
-- **Layout**: the design (the look of the RPM and the gear) and the auxiliary information, with their places and sizes. Always kept apart for each BC page.
-- **Features**: headway, traffic light, weather, turn signals, lane lines, navigation, warnings, calls / messages and so on.
-
-A page taken over from the phone, or set up in the car with **Set screen** to **Done** (1.7.4), has **Own features** without you choosing it. An **Own features** button appears in the page list.
-
-![Own features](../screenshots/guide/phone-bc/7-car-own-en.jpg)
-
-| | Own features (right after taking over) | Common |
-|---|---|---|
-| Layout | as made on the phone | as made on the phone |
-| Features | as made on the phone | as set in the usual **HUD arrangement** |
-| Changing a feature in HUD arrangement | does not change this page | changes this page too |
-| Button in the list | **Own features** | none |
+A screen taken over holds its design, extra values, places and sizes and also its **features** (headway, traffic light, weather, turn signals, lane lines, navigation, warnings, calls / messages and so on), all kept for that BC page only. So each BC page can have other features, and changing **All modes common** does not change it.
 
 ![The difference on the HUD](../screenshots/guide/phone-bc/9-hud-en.jpg)
 
 In this example the phone's screen has the traffic light and the weather off, the turn signals on, and the headway moved to the left.
 
-- To keep this page different from the others, leave it at **Own features**.
-- To have the features in the same place on every screen, change it to common.
+To have just the features as on the common screen, press **Take the common features** on that page twice within 4 seconds. Its design and extra values stay; the common features as they are now are copied once.
 
-**Changing to common**
-
-1. Press **Own features**. The button changes to `To common?`.
-2. Press it once more within 4 seconds. Otherwise it stays at **Own features**.
-
-![Changing to common](../screenshots/guide/phone-bc/8-car-common-en.jpg)
-
-This deletes the feature settings kept for this page. To have them apart again, use **From phone** once more, or go through the page's **Set screen** to **Done**.
+![Take the common features](../screenshots/guide/phone-bc/8-car-common-en.jpg)
 
 #### Change it in the car afterwards
 
-That page's **Set screen** goes through the design, the auxiliary information and the position / size. The last step also moves the features and switches them on and off; **Take the common features** puts in those set in the menus now (1.7.4). **Done** keeps it for that page only.
+Press that page and use **Its design**, **Extra values** and **Features on / off · place · size**. The changes are kept for that page only.
 
 ![Changing it in the car](../screenshots/guide/phone-bc/10-car-edit-en.jpg)
 
@@ -1023,10 +1013,10 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 
 | Where | What it takes |
 |---|---|
-| BC mode screens | the layout and the features (that page only) |
+| BC pages | the layout and the features (that page only) |
 | Favorites | the layout and the features (into that number) |
-| HUD position / size | the layout and the features (changes the usual common screen) |
-| Drive-mode display | the layout and the features (that mode only, 1.7.4) |
+| HUD position / size, All modes common | the layout and the features (changes the common screen) |
+| Drive modes | the layout and the features (that mode only, 1.7.4) |
 
 #### When From phone does not work
 
@@ -1036,13 +1026,13 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 
 **It says "No screen is saved on the phone yet".** Make a screen in the phone's 꾸미기 (Decorate) tab and press **저장** (Save) as well.
 
-**I took it over but the HUD is the same.** Check that the present drive mode is set to **BC mode**, and that the present BC page is the one you put the screen on. The car does not say which page shows, so the app follows the number of BC presses. If it is out of step, press **This page now** on the page the cluster shows.
+**I took it over but the HUD is the same.** Check that the present drive mode is set to **BC mode**, and that the present BC page is the one you put the screen on. The car does not say which page shows, so the app follows the number of BC presses. If it is out of step, press the page the cluster shows, then **This page now**.
 
-**I moved a feature in HUD arrangement and only this page did not change.** That page has **Own features**. Change it in the page's **Set screen**, or change it to common.
+**I moved a feature on the common screen and the BC page did not change.** A BC page keeps its features by itself. Change it on that page, or press **Take the common features**.
 
 **Does the screen go away when the connection is lost?** No. It is kept in the car and shows without the phone. It also stays in the car when you delete it on the phone.
 
-**I no longer want this screen.** Pick another design in the page's **Set screen**, or press **No change**. No change means the HUD stays as it is when you step to that page.
+**I no longer want this screen.** On that page press **Back to before** twice, pick another design, or press **No change**. No change means the HUD stays as it is when you step to that page.
 
 ### 5-4. 0-100 screen
 
@@ -1102,14 +1092,21 @@ The orange line below the list says what the HUD does now and why (1.5.104). Loo
 
 Much like the HUD tab; the cluster and the HUD each have their own output, design, readouts and places.
 
-- Default: Drive-mode display **Sport = Redline app**, the others stock.
+- Default: **Sport = Redline app**, the others stock.
 - To show on the cluster, the car's **central display area** must be **Map view or Off**.
 
 ### 6-1. Drive-mode display
 
 ![Cluster drive-mode display](../screenshots/cluster_redline/manual/t2-cluster-modes-en.jpg)
 
-As on the HUD ([5-1](#5-1-drive-mode-display)). A mode with the Redline app chooses **All modes** / **This mode only** on the right.
+The cluster has no **All modes common** screen (1.7.9). Press Sport, Comfort, Eco or Other modes and set each one; changes are kept for that mode only.
+
+- **On the cluster**: **Redline app / Stock · Waze map / Favorite / BC mode**. With **Stock · Waze map** Redline steps aside, so the car's own display or the Waze map shows.
+- **Its design**, **Extra values**, **Place · size**: that mode's cluster screen.
+- **The same in other modes**: copies this mode's design, extra values, places and sizes to the modes you choose. Giving way to Waze is not copied.
+- **Give way while Waze guides**: [6-5](#6-5-cluster--give-way-while-waze-guides)
+
+The cluster screens you had set show in each mode as before.
 
 ### 6-2. Design
 
@@ -1124,7 +1121,7 @@ The cluster has **21 designs** (pictures: [12. All designs](#cluster-20)): Jam t
 - **Standing**: the traffic light the camera sees (the gear without one), how long you stand, the gap to the car ahead.
 - **Moving off**: the light turns green or the car ahead pulls away while you stand: **GO** with a green edge round the display. Not for a car ahead creeping on at a red light, nor in P. The car ahead part follows the headway's moving-off alert setting and needs the lead car helper.
 - **Position / size**: picture, big text, car ahead and bottom line move, size and hide on their own, in the same place on every page. **Show: route / shifts / standing / moving off** puts that page with sample values on the cluster, parked too.
-- It stays on during guidance whatever **yield to navigation** is set to, and has no auxiliary values.
+- It stays on during guidance whatever **Give way while Waze guides** is set to, and has no auxiliary values.
 
 **Calm clock** (1.3.71, cluster and HUD): the time big and thin with its date, up to four readouts in quiet figures under it (the auxiliary items chosen), the speed small at the top. The drive mode is the colour of the line under the date (Comfort blue, Sport red, Eco green, 1.6.84); on Music it is the time line, on Readouts only the line under each number, on Compass the box. The rpm stays out of sight until 1,500 rpm before the shift point, then a thin bar fills above the clock. **Cool / warm** colours on the Auxiliary information screen. The clock and the speed are Position / size parts of their own.
 
@@ -1166,7 +1163,7 @@ The HUD's Animation design goes through the same M3 scenes (on the HUD black is 
 - **Upload from your phone** (1.4.53, lead-car helper 0.13.0): see [Uploading GIFs from a phone](#uploading-gifs-from-a-phone) below. No GIF player needed.
 - **From the GIF player**: install the GIF player (0.4.3 or later), upload the GIFs from your phone, and run it once. ([How to upload](../apps/gif_home/README.md#4-uploading-gifs-from-your-phone))
 
-**1. Open the Animation screen**: Cluster display setting → **Design** → **Animation**.
+**1. Open the Animation screen**: Cluster display setting → the drive mode or BC page to change → **Its design** → **Animation**.
 
 ![1. My GIFs screen](../screenshots/cluster_redline/manual/mypic-1-list-en.jpg)
 
@@ -1225,22 +1222,20 @@ From 1.4.53, straight from the phone, without the GIF player. It needs the **lea
 
 ![Cluster BC mode](../screenshots/cluster_redline/manual/t2-cluster-bc-en.jpg)
 
-As on the HUD, plus **Waze map** on the cluster (Redline steps aside for Waze or the stock map). The iDrive 7 defaults:
+As on the HUD, plus **Stock · Waze map** on the cluster (Redline steps aside for Waze or the stock map). The iDrive 7 defaults:
 
 | Stock BC page | Cluster default | HUD default |
 |---|---|---|
-| No display | Waze map | No change |
+| No display | Stock · Waze map | No change |
 | Efficiency · consumption | Analog needle / average speed, outside temperature | Same |
 | Trip data | Tyres & trip / outside temperature, battery voltage, average speed, average consumption | Jam top alert bar / the same text |
 | Torque · power | G-force + RPM rings / boost, oil temperature | Same |
 | G-meter | Jam top alert bar / power, torque | Same |
 | Current media | Animation / clock | Animation / clock |
 
-### 6-5. Cluster · yield to navigation
+### 6-5. Cluster · give way while Waze guides
 
-![Yield to navigation](../screenshots/cluster_redline/manual/t2-cluster-yield-en.jpg)
-
-- **Do not yield** (default) / **Yield during Waze guidance · all modes** / **Yield during Waze guidance · except Sport**.
+- Press a drive mode in CLUSTER display setting: the button **Give way while Waze guides: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes.
 - While guidance (Waze included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 
@@ -1256,7 +1251,7 @@ An amber line under the tab says what the cluster does now and why; look here fi
 | Giving way to navigation (app) | the app steps aside as set |
 | The car's stock display took the place (car) | the car turned the middle to its own screen, whatever the setting |
 | Another app holds the display (e.g. Waze on cluster) | another app showing a map took the place |
-| Stock display in this drive mode (setting) | Drive-mode display has that mode stock |
+| Stock display in this drive mode (setting) | that mode is set to Stock · Waze map |
 
 ---
 
@@ -1349,7 +1344,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 | **Import settings** (bottom, 1.6.43) | Scan the QR, send that file, then choose **Overwrite** (only what is in the file) or **Delete all, then import** (the favourites too, press twice). **Undo** goes back to the settings before. **Keep this car's own values** (on by default) leaves the vehicle type, distance correction and radar unit alone. Needs the lead-car helper 0.14.27. |
 
 - A drive mode set to a favourite shows its look; for the stock display choose **Stock display**. Slots registered before 1.6.122 still work, but one registered on the stock display stays stock in that mode until registered again. To keep all settings, use **Export settings**.
-- **Calls, KakaoTalk and texts** (1.6.110): whether each of the three Phone link buttons is on is saved too. For none in Sport: switch the three off and register favorite 1, switch them on again and register favorite 2, then choose 1 for Sport and 2 for Comfort in Drive-mode display. A slot registered before 1.6.110 has no such value and shows them as set now (**Check settings** says `As set now`); register it again to save them. Phone link itself switched off is off in every mode; the weather and the phone's battery are the same in every mode.
+- **Calls, KakaoTalk and texts** (1.6.110): whether each of the three Phone link buttons is on is saved too. For none in Sport: switch the three off and register favorite 1, switch them on again and register favorite 2, then choose 1 for Sport and 2 for Comfort in HUD display setting. A slot registered before 1.6.110 has no such value and shows them as set now (**Check settings** says `As set now`); register it again to save them. Phone link itself switched off is off in every mode; the weather and the phone's battery are the same in every mode.
 - With Settings per driver on, each driver has their own five favourites.
 - In BC mode the screen of the current BC page is shown again right after a load.
 
@@ -1359,7 +1354,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 
 | Feature | Where | Default | When it shows |
 |---|---|---|---|
-| Redline HUD screen | HUD display setting → Drive-mode display | stock | in modes set to Redline app |
+| Redline HUD screen | HUD display setting → the drive mode | stock | in modes set to Redline app |
 | Navigation (direction, text, lanes) | NAV display setting | all modes | while the navigation sends turns |
 | Vehicle alerts | NAV display setting | always | at speeding, zones, speed cameras |
 | Lead-car headway | HUD lamps → Lead-car headway | off | with a car ahead |
@@ -1432,7 +1427,7 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 
 - **Update**: MGU Store, Check now on the source → **Installed → HUD Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
 - **Stop for a while**: Basic settings → App operation → **Stop app (no auto start)**.
-- **Stock in some modes**: HUD / CLUSTER display setting → Drive-mode display → **Stock display** for those modes.
+- **Stock in some modes**: HUD / CLUSTER display setting → that mode → **Stock display** (the cluster: **Stock · Waze map**).
 - **Remove**: MGU Store → Installed → HUD Redline → remove.
 
 ## 12. All designs
@@ -1473,7 +1468,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | Symptom | What to check |
 |---|---|
 | The app is not in the Store | the source `jaimeen77-cmyk/apps`, branch `main`, Check now, the internet |
-| No RPM screen on the cluster | App on; the current mode is Redline app in Drive-mode display; central display area Map view / Off; `cluster-render` 0.4.2+; the **Cluster now** line |
+| No RPM screen on the cluster | App on; the current mode is Redline app in CLUSTER display setting; central display area Map view / Off; `cluster-render` 0.4.2+; the **Cluster now** line |
 | Nothing on a smaller HUD (G29 Z4 …, `target_unavailable`) | app 1.6.76+, `cluster-render` 0.8.21+. The renderer finds the smaller HUD (480 × 240) by itself and the app draws everything at 0.48 of the size, inside what the windscreen shows |
 | The cluster's Redline goes with ACC on | the car turns the middle to its Assist view (6-5); change it in the car's settings |
 | Updated but nothing changed | the version at the top right; the other language edition not running |

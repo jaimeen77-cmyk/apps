@@ -13,7 +13,7 @@ const gear = require('./gear');
 const guidance = require('./guidance');
 const {NativeNavigation} = require('./native-navigation');
 const {AuxInfo,SOURCES,auxOf}=require('./aux-info');
-const D=require('./display-config'),{navAllowed,auxConfig,rpmOutput,clockText,sportMode,carMeterFaces}=D;
+const D=require('./display-config'),{navAllowed,auxConfig,rpmOutput,clockText,sportMode,carMeterFaces,wazeYield}=D;
 const {BatteryVoltage}=require('./battery-voltage');
 const {PROJECTED} = require('./projection-config');
 const {HudGuidance,INTERFACE:HUD_GUIDANCE,INSTANCE:HUD_INSTANCE,METHODS:HUD_METHODS,CHANGED:HUD_CHANGED}=require('./hud-guidance');
@@ -603,11 +603,11 @@ function start(ctx) {
                 ||Object.prototype.hasOwnProperty.call(PROJECTED,maneuvers.provider)&&maneuvers.fresh(maneuvers.providerAt,at);
             // As asked: whenever route guidance shows (or would show) on the HUD, the cluster is released too.
             const hudGuiding=!!(commonManeuver.active||maneuverState.visible||controller.navigation&&controller.navigation.visible);
-            // 'nosport': yield in every mode but Sport (the RPM display stays in Sport while guiding).
-            const yieldNow=(config.clusterYieldGuidance==='phone'||config.clusterYieldGuidance==='nosport'&&!sportMode(controller.policy.mode))&&(hudGuiding||phoneNow);
+            // (1.7.9, the user) on or off for each drive mode (display-config.js wazeYield); in a mode without it nothing is held over
+            const wazeHere=wazeYield(config,controller.policy.mode),yieldNow=wazeHere&&(hudGuiding||phoneNow);
             if(yieldNow)lastYieldAt=at;
-            if(config.clusterYieldGuidance==='nosport'&&sportMode(controller.policy.mode))lastYieldAt=-Infinity;
-            controller.guidanceYield=config.clusterYieldGuidance!=='off'&&(yieldNow||at-lastYieldAt<8000);
+            if(!wazeHere)lastYieldAt=-Infinity;
+            controller.guidanceYield=wazeHere&&(yieldNow||at-lastYieldAt<8000);
             controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
             // (1.6.15, the user) the distance to the destination (Dest part) and "Rerouting" for 3 s when the route changes
             const destGuide=hudKey&&commonManeuver.active?hudKey:null,destMiles=/\b(mi|yd|ft)$/.test(String(maneuverState.distanceText||''));

@@ -28,8 +28,8 @@ function valuesOf(fav, schema) { const { SettingsPage } = require('./settings-ui
 function withoutFavs(text, d, values, get, schema) {
     if (typeof text !== 'string' || text.indexOf('"fav') < 0) return text;
     const all = D.modeSetupCopy(values, d), out = {};
-    D.MODE_GROUPS.forEach((g) => { const n = numberOf(all[g].out), fav = n && parse(get('favorite' + n)); out[g] = !n ? { out: all[g].out } : fav ? { out: entryOf(valuesOf(fav, schema), d, g).out } : { out: 'stock' }; if (all[g].screen) out[g].screen = all[g].screen; });
-    return JSON.stringify(out);
+    D.MODE_GROUPS.forEach((g) => { const n = numberOf(all[g].out), fav = n && parse(get('favorite' + n)); out[g] = Object.assign({}, all[g], !n ? null : fav ? { out: entryOf(valuesOf(fav, schema), d, g).out } : { out: 'stock' }); });
+    return D.modeSetupText(out);
 }
 /** The background app's settings for the drive mode now. */
 class ModeFav {
@@ -52,9 +52,9 @@ class ModeFav {
         const over = Object.assign({}, raw), schema = this.o.schema();
         ['hud', 'cluster'].forEach((d) => {
             if (typeof raw[d + 'ModeSetup'] !== 'string' || raw[d + 'ModeSetup'].indexOf('"fav') < 0) return;
-            const all = D.modeSetupCopy(base, d), p = pick[d], fav = p.n && held !== d ? parse(text[d]) : null;
-            if (fav) { const v = valuesOf(fav, schema); Object.keys(v).forEach((k) => { if (mine(d, k) && !(d === 'hud' && STAY.test(k))) over[k] = v[k]; }); all[p.entry] = Object.assign(entryOf(v, d, p.group), { fav: p.n }); }
-            else if (p.n) all[p.entry] = { out: held === d ? 'redline' : 'stock', fav: p.n };   // the slot empty: the car's own display
+            const all = D.modeSetupCopy(base, d), p = pick[d], fav = p.n && held !== d ? parse(text[d]) : null, waze = all[p.entry].waze;
+            if (fav) { const v = valuesOf(fav, schema); Object.keys(v).forEach((k) => { if (mine(d, k) && !(d === 'hud' && STAY.test(k))) over[k] = v[k]; }); all[p.entry] = Object.assign(entryOf(v, d, p.group), { fav: p.n, waze }); }
+            else if (p.n) all[p.entry] = { waze, out: held === d ? 'redline' : 'stock', fav: p.n };   // the slot empty: the car's own display
             over[d + 'ModeSetup'] = JSON.stringify(all);
         });
         const config = this.o.settings(over);

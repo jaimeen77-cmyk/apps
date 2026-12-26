@@ -4,9 +4,9 @@
 // Usage: node redline-1-2-19.test.js <built cluster_redline stage>
 const assert=require('assert'),path=require('path'),{EventEmitter}=require('events'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
 const {Controller}=require(root+'/controller'),{settings}=require(root+'/policy'),{demand}=require(root+'/data-demand'),RL=require(root+'/redline-hud'),{placement}=require(root+'/layout'),HUDP=require(root+'/hud-draw');
-const {SettingsPage}=require(root+'/settings-ui'),spec=require(root+'/kit/app-spec.json');
+const {SettingsPage}=require(root+'/settings-ui'),spec=require(root+'/kit/app-spec.json'),{Canvas}=require(root+'/kit/canvas'),D=require(root+'/display-config'),M=require('./screens-menu');
 
-// Setting: kept outside app.json, off by default, three choices in the Navigation tab.
+// Setting: kept outside app.json, off by default; since 1.7.9 each drive mode has its own (hudModeSetup's 'waze'), read from this one until set.
 assert(!spec.settings.some(s=>s.key==='clusterYieldGuidance'));
 // The background app reads its settings by the DEFAULTS keys: the yield setting must be one of them (1.2.22 missed it).
 assert.strictEqual(require(root+'/policy').DEFAULTS.clusterYieldGuidance,'off');
@@ -14,8 +14,10 @@ assert.strictEqual(settings({}).clusterYieldGuidance,'off');assert.strictEqual(s
 assert.strictEqual(settings({clusterYieldGuidance:'any'}).clusterYieldGuidance,'phone','the retired third choice reads as on');
 assert.strictEqual(settings({clusterYieldGuidance:'nosport'}).clusterYieldGuidance,'nosport');
 const page=(values)=>new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}},null,'1.2.19');
-{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});const p=page(v);p.selectTab(3);assert(!p.keys().includes('clusterYieldGuidance'),'(1.4.7) yielding to navigation on the Cluster tab');p.selectTab(2);const at=p.keys().indexOf('clusterYieldGuidance');p.selectTab(3);assert(at>=0&&p.keys().indexOf('layout')<0,'Position / size moved to Basic (1.3.109)');assert(!p.keys().includes('hudCarAlerts')&&p.keys().includes('hudCarCams'),'NAV tab: no Vehicle alerts row (always on since 1.3.48); the camera source row (1.3.99) (always on since 1.3.48)');
- p.selectTab(2);p.activate(at);assert.strictEqual(p.open,'clusterYieldGuidance');p.choose(2);assert.strictEqual(v.clusterYieldGuidance,'nosport','except Sport');p.activate(at);p.choose(1);assert.strictEqual(v.clusterYieldGuidance,'phone');assert.strictEqual(p.config().clusterYieldGuidance,'phone');}
+{const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});const p=page(v);p.selectTab(3);assert(!p.keys().includes('clusterYieldGuidance'),'(1.4.7) yielding to navigation on the Cluster tab');p.selectTab(2);assert(!p.keys().includes('clusterYieldGuidance'),'(1.7.9) in each mode\'s menu');p.selectTab(3);assert(!p.keys().includes('hudCarAlerts')&&p.keys().includes('hudCarCams'),'NAV tab: no Vehicle alerts row (always on since 1.3.48); the camera source row (1.3.99) (always on since 1.3.48)');
+ const Y=()=>D.MODE_GROUPS.map(g=>D.groupYield(p.config(),g)),hit=(g)=>{M.open(p,'cluster','mode-'+g);p.draw(new Canvas(1600,520)).targets.find(t=>t.id==='deco-waze').run();p.decoLeave();};
+ v.clusterMenu='on';v.sportClusterOutput=v.allClusterOutput='redline';v.clusterYieldGuidance='nosport';assert.deepStrictEqual(Y(),[false,true,true,true],'except Sport, as set before');hit('sport');assert.deepStrictEqual(Y(),[true,true,true,true]);hit('eco');assert.deepStrictEqual(Y(),[true,true,false,true]);
+ assert(D.wazeYield(p.config(),'SPORT')&&!D.wazeYield(p.config(),'ECO_PRO')&&D.wazeYield(p.config(),'COMFORT'));assert.strictEqual(v.clusterYieldGuidance,'nosport','the old one is not written over');}
 
 // Outputs: with guidance running the cluster output is released; the HUD is not affected.
 const {Outputs}=require(root+'/outputs');

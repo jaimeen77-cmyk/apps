@@ -7,7 +7,7 @@
 // (1.7.4, the user: "every mode takes the features along when it is set up and keeps them; the BC pages too") every page and every
 // drive mode's own screen keeps the features as they are when it is saved in the car: screen.features of hudModeSetup, the same form.
 // One saved before has none and shows the common ones until it is saved again.
-const D = require('./display-config'), presence = require('./preview-presence'), PS = require('./phone-screens'), BC = require('./bc-follow');
+const D = require('./display-config'), presence = require('./preview-presence'), PS = require('./phone-screens'), BC = require('./bc-follow'), { ModeOwn, layoutKeys, overOk } = require('./mode-own');
 // the layout's own, kept in the page's design, aux, alert, look and layout
 const LAYOUT = /^(hudDesign|hudAuxConfig|hudAlertStyle|hudRlLayouts|musicLook|arrangeWas)$/;
 // (1.7.0) not in a page's features before: the common ones there, never the default
@@ -30,6 +30,8 @@ function unpack(own, list, defaultOf) {
 const featuresOf = (o) => (o && o.features && typeof o.features === 'object' ? o.features : null), ownOf = (setup) => (setup && setup.kind === 'redline' ? featuresOf(setup) : null);
 /** The own features of the screen the HUD's drive mode has for itself, or null. */
 function modeOwn(cfg, mode) { const e = D.modeEntry(cfg, 'hud', mode); return e.out === 'redline' ? featuresOf(e.screen) : null; }
+/** What the HUD's drive mode has different from the common screen (mode-own.js), or null: none, or a whole screen of its own. */
+function modeOver(cfg, mode) { const e = D.modeEntry(cfg, 'hud', mode); return e.out === 'redline' && !e.screen ? overOk(e.over) : null; }
 /** The features of the page in step (the settings, the BC pages counted), or null. */
 function now(get) {
     const text = get('bcHudPages'); if (typeof text !== 'string' || text.indexOf('"features"') < 0) return null;
@@ -41,15 +43,18 @@ class PageFeatures {
     // o: { schema(), defaults, settings(raw) }
     constructor(o) { this.o = o; this.list = null; this.of = null; this.mode = null; this.memo = null; this.modes = null; this.on = false; }
     // which settings, read once a page has its own
-    lay(raw, own) {
-        if (!this.list) { const schema = this.o.schema(); this.list = keys(schema, this.o.defaults); this.of = Object.assign({}, this.o.defaults); schema.forEach((s) => { if (s.default !== undefined) this.of[s.key] = s.default; }); }
-        return Object.assign({}, raw, unpack(own, this.list, (k) => this.of[k]));
+    read() {
+        if (!this.list) { const schema = this.o.schema(); this.list = keys(schema, this.o.defaults); this.of = Object.assign({}, this.o.defaults); schema.forEach((s) => { if (s.default !== undefined) this.of[s.key] = s.default; }); this.own = new ModeOwn(layoutKeys(schema, this.o.defaults), this.list, (k) => this.of[k]); }
+    }
+    lay(raw, own) { this.read(); return Object.assign({}, raw, unpack(own, this.list, (k) => this.of[k])); }
+    layOver(raw, over) { this.read(); return this.own.lay(raw, over);
     }
     /** raw: the settings as stored, base: the same normalised. {raw, base} themselves while the page or the mode has the common features. */
     use(raw, base, mode) {
         if (mode) this.mode = mode;   // the mode not heard for a moment: the last one
         this.on = false; const same = { raw, base };
-        const has = (k) => typeof raw[k] === 'string' && raw[k].indexOf('"features"') >= 0, mine = has('hudModeSetup') ? modeOwn(base, this.mode) : null;
+        const said = (k, word) => typeof raw[k] === 'string' && raw[k].indexOf(word) >= 0, has = (k) => said(k, '"features"');
+        const over = said('hudModeSetup', '"over"') ? modeOver(base, this.mode) : null, mine = over || (has('hudModeSetup') ? modeOwn(base, this.mode) : null);
         if (!mine && (!has('bcHudPages') || !D.bcModeNow(base, this.mode, 'Hud'))) return same;
         // being set on the settings screen: what is set there shows
         const pv = base.layoutPreview && presence.fresh() ? D.layoutPreview(base) : null; if (pv && pv.display !== 'cluster') return same;
@@ -57,7 +62,7 @@ class PageFeatures {
             const e = raw.bcEditBefore ? BC.parse(raw.bcEditBefore, null) : null; if (e && e.display === 'hud') return same;
             // kept for each group: Sport and Comfort by turns make nothing anew
             if (!this.modes || this.modes.base !== base) this.modes = { base, of: {} };
-            const g = D.modeEntry(base, 'hud', this.mode).group; if (!this.modes.of[g]) { const r = this.lay(raw, mine); this.modes.of[g] = { raw: r, base: this.o.settings(r) }; }
+            const g = D.modeEntry(base, 'hud', this.mode).group; if (!this.modes.of[g]) { const r = over ? this.layOver(raw, over) : this.lay(raw, mine); this.modes.of[g] = { raw: r, base: this.o.settings(r) }; }
             this.on = true; return this.modes.of[g];
         }
         if (!this.memo || this.memo.base !== base) {
@@ -67,4 +72,4 @@ class PageFeatures {
         if (!this.memo.v) return same; this.on = true; return this.memo.v;
     }
 }
-module.exports = { PageFeatures, keys, pack, unpack, leftOf, ownOf, featuresOf, modeOwn, now };
+module.exports = { PageFeatures, keys, pack, unpack, leftOf, ownOf, featuresOf, modeOwn, modeOver, now };

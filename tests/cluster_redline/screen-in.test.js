@@ -24,6 +24,7 @@ const calm = code((e) => { e.setDesign('calm'); e.toggle('f:Weather', true); }),
     { const s = new Share(() => {}); s.server = { close() {} }; const d = '/var/opt/public/oap/oap_1/data'; s.sync(true, { share: true, dir: d, screen: true }); assert.strictEqual(s.status().screen, true); s.sync(true, { share: true, dir: d }); assert.strictEqual(s.status().screen, false); s.server = null; }
     { const files = JSON.parse(fs.readFileSync(path.join(repo, 'native/redline-lead/component.json'), 'utf8')).files.map((f) => f.path); ['screen-in.js', 'jsqr.js', 'LICENSE-jsQR.txt'].forEach((f) => { assert(files.includes(f), f); assert(fs.existsSync(path.join(repo, 'native/redline-lead', f))); }); }
     // ---- the car
+    const M = require('./screens-menu');
     const send = (c) => { assert(IN.save(dir, c).ok); const t = new Date(Date.now() + (send.n = (send.n || 0) + 1000)); fs.utimesSync(kept, t, t); };
     const make = (o) => {
         const v = {}; schema.forEach((s) => { v[s.key] = s.default; }); Object.assign(v, { hudDesign: 'rl-gg', hudWeather: 'off', linkTel: 'off', engineProfile: 'diesel' }, o); const live = { smallHud: false, navShare: { state: 'connected', listening: true, urls: [{ url: 'http://10.0.0.1:8099/' }], screen: true } };
@@ -39,8 +40,8 @@ const calm = code((e) => { e.setDesign('calm'); e.toggle('f:Weather', true); }),
     send(needle); assert.strictEqual(o.view(), 'got'); o.tap('screen-take'); assert.strictEqual(o.v.hudDesign, 'rl-needle', 'another picture while it is open'); o.tap('back'); assert.strictEqual(o.v.screenPageUntil, 0); assert.strictEqual(o.v.layoutPreview, ''); assert(o.has('place-before'), 'back to before, also later'); o.tap('place-before'); o.tap('place-before'); assert.strictEqual(o.v.hudDesign, 'rl-gg');
     // kept for the other places: a favourite, a drive mode, a BC page
     o = make(); o.p.selectTab(4); o.tap('fav-7'); assert.strictEqual(o.view(), 'got'); assert.strictEqual(o.v.screenPageUntil || 0, 0, 'no page for one that is there'); o.tap('screen-take'); assert.strictEqual(o.p.favValues(o.p.favorite(2)).hudDesign, 'rl-needle'); assert.strictEqual(o.v.hudDesign, 'rl-gg'); o.tap('phone-undo'); assert(!o.p.favorite(2));
-    o = make(); o.p.selectTab(1); o.p.open = 'modes'; o.tap('mode-sport-phone'); o.tap('screen-take'); assert.strictEqual(D.modeSetup(o.p.config(), 'hud').sport.screen.design, 'rl-needle'); assert.strictEqual(o.v.hudDesign, 'rl-gg');
-    o = make({ bcHmi: 'ID7' }); o.p.selectTab(1); o.p.open = 'bc'; o.tap('bc-trip-phone'); o.tap('screen-take'); assert.strictEqual(BC.pagesOf(o.v.bcHudPages, 'ID7', 'hud').trip.design, 'rl-needle');
+    o = make(); M.open(o.p, 'hud', 'mode-sport'); o.tap('deco-phone'); o.tap('screen-take'); assert.strictEqual(D.modeSetup(o.p.config(), 'hud').sport.screen.design, 'rl-needle'); assert.strictEqual(o.v.hudDesign, 'rl-gg');
+    o = make({ bcHmi: 'ID7' }); M.open(o.p, 'hud', 'page-trip'); o.tap('deco-phone'); o.tap('screen-take'); assert.strictEqual(BC.pagesOf(o.v.bcHudPages, 'ID7', 'hud').trip.design, 'rl-needle');
     // another picture; the page closed by hand and open again; left by another tab
     o = place(make()); o.tap('screen-again'); assert.strictEqual(o.view(), 'code'); assert(o.v.screenPageUntil > 0); o.tap('screen-page'); assert.strictEqual(o.v.screenPageUntil, 0); o.tap('screen-page'); assert(o.v.screenPageUntil > 0); o.p.selectTab(1); assert.strictEqual(o.v.screenPageUntil, 0);
     // made for the small HUD: its look, not its places; broken and newer ones: said, nothing to press
