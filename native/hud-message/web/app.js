@@ -7,7 +7,7 @@ const Phone = window.Phone || { load: () => window.TEST_LOAD || '{}', save: (t) 
 const root = document.getElementById('app'), MOST = Engine.MOST;
 // (1.18, the user) the tabs in the order they are used: the design, what it shows, then where
 const DESIGN = 0, ITEMS = 1, PLACE = 2;
-let list = [], small = null, link = 'off', car = null, edit = null, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
+let list = [], common = null, small = null, link = 'off', car = null, edit = null, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
 const el = (tag, o, ...kids) => { const e = document.createElement(tag); Object.keys(o || {}).forEach((k) => { if (k === 'on') e.className += ' on'; else if (k === 'click') e.addEventListener('click', o[k]); else if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k] + e.className; else if (o[k] !== undefined && (o[k] !== false || k.startsWith('aria-'))) e.setAttribute(k, o[k]); }); kids.flat().forEach((c) => { if (c) e.append(c); }); return e; };
 const btn = (text, click, cls, o) => el('button', Object.assign({ cls: 'btn ' + (cls || ''), click, text }, o)), sizeName = (s) => (s ? '작은 HUD' : '큰 HUD');
 function say(text) { const old = document.querySelector('.said'); if (old) old.remove(); const e = el('div', { cls: 'said', role: 'status', text }); document.body.append(e); setTimeout(() => e.remove(), 2600); }
@@ -20,9 +20,11 @@ function load() {
     let v = {}; try { v = JSON.parse(Phone.load() || '{}') || {}; } catch (e) {}
     list = (Array.isArray(v.list) ? v.list : []).map((s) => { const values = s && Engine.check(s.values); return values ? { id: String(s.id || newId()), name: String(s.name || '화면').slice(0, 24), small: s.small === true, savedAt: Number(s.savedAt) || 0, values } : null; }).filter(Boolean).slice(0, MOST);
     small = typeof v.small === 'boolean' ? v.small : null;
+    // (1.23) the features' settings last saved; before, the newest screen's
+    const last = list.slice().sort((a, b) => b.savedAt - a.savedAt)[0], c = v.common && typeof v.common === 'object' && Engine.check(Object.assign({ hudDesign: 'own' }, v.common)); common = c ? Engine.common(c) : last ? Engine.common(last.values) : null;
 }
 /** False: the phone could not write it (its storage is full). */
-function store() { return Phone.save(JSON.stringify({ v: list.length ? Engine.version(JSON.stringify(list)) : 'none', small, list })); }
+function store() { return Phone.save(JSON.stringify({ v: list.length ? Engine.version(JSON.stringify(list)) : 'none', small, common, list })); }
 
 // ---- pictures
 const thumbs = new Map(), waiting = []; let working = false;
@@ -61,20 +63,23 @@ function withSize(then) {
     ask('HUD 크기를 골라 주세요', '차와 연결되면 저절로 알 수 있습니다. 지금은 모르니 한 번만 고르세요. G29 Z4처럼 낮고 넓은 HUD가 작은 HUD입니다.', [['큰 HUD (대부분의 차)', pick(false), 'go'], ['작은 HUD (Z4)', pick(true)]]);
 }
 function freeName(base) { let n = base, i = 2; while (list.some((s) => s.name === n)) n = base.slice(0, 20) + ' ' + i++; return n; }
-function create() { withSize((s) => { begin({ id: newId(), name: freeName('내 화면'), small: s, savedAt: 0, values: null }, true); }); }
+function create() { withSize((s) => { begin({ id: newId(), name: freeName('내 화면'), small: s, savedAt: 0, values: common ? Engine.withCommon(null, common, s) : null }, true); }); }
 function take() {
     if (!car) return; const values = Engine.check(Object.assign({}, new Engine(null, car.small).values(), car.values)); if (!values) return say('차 화면을 읽지 못했습니다');
-    if (list.length >= MOST) return; const s = { id: newId(), name: freeName('차 화면'), small: car.small, savedAt: Date.now(), values }; list.push(s); const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : '"' + s.name + '"(으)로 저장했습니다');
+    if (list.length >= MOST) return; const s = { id: newId(), name: freeName('차 화면'), small: car.small, savedAt: Date.now(), values }; list.push(s); common = Engine.common(values); const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : '"' + s.name + '"(으)로 저장했습니다');
 }
 function open(s) { begin(s, false); }
 
 // ---- one screen
-function begin(s, fresh) { edit = { s, fresh, name: s.name, e: new Engine(s.values, s.small), open: new Set() }; edit.e.car = car && car.values || null; edit.was = fresh ? '' : JSON.stringify([s.name, edit.e.values()]); tab = DESIGN; showEdit(); window.scrollTo(0, 0); }
+function begin(s, fresh) { edit = { s, fresh, name: s.name, e: new Engine(s.values, s.small), open: new Set() }; edit.e.car = car && car.values || null; edit.common = JSON.stringify(Engine.common(edit.e.values())); edit.was = fresh ? '' : JSON.stringify([s.name, edit.e.values()]); tab = DESIGN; showEdit(); window.scrollTo(0, 0); }
 const dirty = () => edit && JSON.stringify([edit.name.trim(), edit.e.values()]) !== edit.was;
 function leave() { if (!edit) return; if (!dirty()) return showList(); ask('저장하지 않은 변경이 있습니다', '저장하고 나갈까요?', [['저장', save, 'go'], ['저장하지 않고 나가기', showList], ['계속 꾸미기', () => {}]]); }
 function save() {
     const s = { id: edit.s.id, name: (edit.name.trim() || '내 화면').slice(0, 24), small: edit.s.small, savedAt: Date.now(), values: edit.e.values() }, i = list.findIndex((x) => x.id === s.id);
-    if (i >= 0) list[i] = s; else if (list.length < MOST) list.push(s); const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다. 차에서 "앱에서 받기"를 누르세요' : '저장했습니다');
+    if (i >= 0) list[i] = s; else if (list.length < MOST) list.push(s);
+    // the features' settings changed here: in the other screens too
+    const now = Engine.common(s.values), all = !common || JSON.stringify(now) !== edit.common; let others = 0; if (all) { common = now; const text = JSON.stringify(now); list.forEach((x, n) => { if (x.id === s.id || JSON.stringify(Engine.common(x.values)) === text) return; list[n] = Object.assign({}, x, { savedAt: s.savedAt, values: Engine.withCommon(x.values, now, x.small) }); others++; }); }
+    const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다.' + (others ? ' 바꾼 기능 설정은 다른 화면에도 넣었습니다.' : '') + ' 차에서 "앱에서 받기"를 누르세요' : others ? '저장했습니다. 바꾼 기능 설정은 다른 화면에도 넣었습니다' : '저장했습니다');
 }
 function showEdit() {
     sub = null;
@@ -109,7 +114,7 @@ function touch(pv) {
 function choose(id, button) { const y = button.getBoundingClientRect().top; edit.e.select(id); refresh(); const b = Array.from(edit.body.querySelectorAll('.chips button')).find((x) => x.dataset.id === id); if (b) window.scrollBy(0, b.getBoundingClientRect().top - y); }
 function panel() {
     const E = edit.e, b = edit.body; if (tab === DESIGN) return design(b);
-    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(el('div', { cls: 'h', text: '레이아웃 꾸밈' }), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), ...E.items().map((f) => feature(E, f)), el('div', { cls: 'h', text: '함께 쓰는 모양' }), lever('알림 배지의 테두리와 배경', '날씨, 위험 알림, 엔진 예열, 차량 알림', E.config().hudBadgeBox !== 'off', (on) => E.put({ hudBadgeBox: on ? 'on' : 'off' }))); window.scrollTo(0, at); return; }
+    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(el('div', { cls: 'h', text: '레이아웃 꾸밈' }), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), el('div', { cls: 'note', text: '저장하면 여기서 바꾼 것이 저장한 화면 모두와 새 화면에 똑같이 들어갑니다. 디자인과 위치·크기는 화면마다 따로입니다.' }), ...E.items().map((f) => feature(E, f)), el('div', { cls: 'h', text: '함께 쓰는 모양' }), lever('알림 배지의 테두리와 배경', '날씨, 위험 알림, 엔진 예열, 차량 알림', E.config().hudBadgeBox !== 'off', (on) => E.put({ hudBadgeBox: on ? 'on' : 'off' }))); window.scrollTo(0, at); return; }
     const c = E.part(E.sel), chip = (x) => el('button', { text: x.name, cls: (c && c.id === x.id ? 'on' : '') + (x.on ? '' : ' dim'), 'data-id': x.id, click: (ev) => choose(x.id, ev.currentTarget) }), kids = [];
     if (c) {
         const z = E.size(), col = E.colours(); kids.push(el('div', { cls: 'h', text: c.name }));

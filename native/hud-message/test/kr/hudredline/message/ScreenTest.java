@@ -20,7 +20,7 @@ public class ScreenTest {
   tap("문자");assertFalse(Car.prefs(c).getBoolean("sms",true));assertTrue(Car.prefs(c).getBoolean("kakao",true));
   tap("시험 메시지 보내기");assertEquals("[msg kakao 시험]",Car.sent.toString());assertTrue(has("차에 보냈습니다."));
   tap("일정");assertTrue(has("캘린더 권한")&&!has("카톡")&&!has("차에 보냈습니다."));shot("plan");
-  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.22"));shot("link");
+  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.23"));shot("link");
   tap("문제 찾기 기록");assertTrue(Note.on(c)&&has("최근 기록"));a.recreate();}
  /** (1.13) The Decorate tab: only this app's own files, kept while the tabs change, the back key asked of the page first. */
  @Test public void decorate()throws Exception{open();tap("꾸미기");android.webkit.WebView w=web(a.findViewById(android.R.id.content));assertNotNull(w);assertEquals("https://decorate.invalid/index.html",Shadows.shadowOf(w).getLastLoadedUrl());assertFalse(w.getSettings().getAllowFileAccess());shot("decorate");
