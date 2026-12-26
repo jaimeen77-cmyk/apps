@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.118: the greeting has the given name again
+
+A driver profile with the family and the given name in two fields was greeted with the family name alone. The two are now put together. A profile with only a family name shows just that. Not tried in a car yet.
+
 ## 1.6.117: the turn after the next one
 
 With the car's own navigation, when another turn follows the next one within 250 m, a small arrow with **Then 140 m** shows under the distance on the HUD, or **Right after** within 30 m. Switch it off under Nav display setting → **Turn after next · destination**. Phone navigation does not show it. The Navigation log also records tunnels (a value check). Not tried in a car yet.

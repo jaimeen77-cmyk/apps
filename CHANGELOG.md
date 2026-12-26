@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.118 (the greeting has the given name again)
+
+- The user: the greeting always has the family name alone; it used to have the given or the whole name.
+  - Since 1.6.60 both name fields of the BMW profile are waited for, and when neither held the other, `name` was used. A profile with the family name in `name` and the given name in `firstName` was then always greeted with the family name.
+  - Now the two are put together: 홍 + 길동 is 홍길동, Hong + Gildong is Gildong Hong. A field that already holds the whole name is used as before.
+  - The name kept by an older version is read again before the first greeting.
+- 성과 이름이 프로필의 두 칸에 나뉘어 있으면 붙여서 부릅니다. 프로필에 성만 있으면 성만 나옵니다.
+- That the car's profile is split this way is concluded from the user's greetings, not seen in a log; not tried in a car yet.
+- Tests: `driver-name`, `driver-profiles`.
+
 ## HUD Redline 1.6.117 (the turn after the next one; value check: tunnels)
 
 - With the car's own navigation the HUD shows **the turn after the next one** when it follows within 250 m: a small arrow, "Then" and the distance between the two under the next turn's distance, or "Right after" within 30 m. The user chose it from two mock-ups. Removed in 1.4.6 because the phones never sent it with a distance; the user's nav-capture.log of 1.6.115 has the car's own navigation sending up to six turns, each with its distance to the destination. Phone guidance is as before.
