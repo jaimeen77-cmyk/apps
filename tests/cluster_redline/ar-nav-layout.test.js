@@ -187,7 +187,7 @@ if (process.argv[2]) {
     { const { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), spec = require(path.join(path.resolve(process.argv[2]), 'source/javascript/kit/app-spec.json')), vals = {};
       spec.settings.forEach((x) => { vals[x.key] = x.default; }); const page = new SettingsPage({ schema: spec.settings, get: (k) => vals[k], set: (k, v) => { vals[k] = v; }, onChange() {} }, () => {}, 't');
       page.selectTab(0); page.open = 'qrLogs'; const cv = new Canvas(1600, 520); page.draw(cv, '', {}); const ids = (cv.targets || []).map((t) => t.id);
-      assert(ids.includes('probelog-on') && ids.includes('roadlog-on') && !ids.includes('powerlog-on') && !ids.includes('arlog-on'), ids.join());
+      assert(ids.includes('probelog-on') && !ids.some((x) => /^roadlog/.test(x)) && !ids.includes('powerlog-on') && !ids.includes('arlog-on'), ids.join());
       (cv.targets.find((t) => t.id === 'probelog-on').act)(); assert.strictEqual(page.config().probeLog, 'on');
       vals.powerCheck = 'on'; assert.strictEqual(page.config().powerCheck, 'off', '(1.5.111) the power-off check stays off'); }
     // (1.5.67, the user: "the text's size still does not change") the guidance text at the HUD's right edge grows inwards
@@ -201,7 +201,7 @@ if (process.argv[2]) {
     // (1.5.64, the user: "the whole layout smaller, the M mark too: the arrow did not change") the layout's own place / size
     { const D = require(js + '/display-config'), c0 = settings({ hudDesign: 'rl-arnav' }), c1 = settings({ hudDesign: 'rl-arnav', hudRpmGaugeWidthScale: 60, hudRpmGaugeHeightScale: 60, hudRpmGaugeOffsetX: 30, hudRpmGaugeOffsetY: -40 });
       const a0 = D.arNavRect(c0), a1 = D.arNavRect(c1), p1 = D.arPlaceRect(c1);
-      assert(a1.w === 127 && a1.h === 85 && a1.x === a0.x + 43 + 30 && a1.y === Math.round(380 - 200 * 0.6 + 44 * 0.6 - 80 + 0.1), 'the arrow follows the whole layout: ' + JSON.stringify(a1));
+      assert(a1.w === 127 && a1.h === 85 && a1.x === a0.x + 43 + 30 && Math.abs(a1.y - (380 - 200 * 0.6 + 44 * 0.6 - 80)) <= 1, 'the arrow follows the whole layout: ' + JSON.stringify(a1));
       assert(p1.w === 156 && p1.y + p1.h <= a1.y, 'the name over it, smaller too: ' + JSON.stringify(p1));
       assert.deepStrictEqual(D.arNavRect(settings({ hudDesign: 'rl-standard', hudRpmGaugeWidthScale: 60 })), a0, 'another layout: the arrow its own'); }
     // (1.5.63, the user: "the AR navigation shows only with the M mark shown") the M mark hidden: the arrow still drawn

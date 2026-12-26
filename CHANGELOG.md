@@ -10,6 +10,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user, with a picture from the phone app: AR navigation "takes up room for nothing at the bottom, the top, the left and the right". Its box was 300 x 200 around arrows that never reach its rim; it is now 212 x 142 (half the area), on the car and on the phone. The arrow is as large and in the same place, and so is the dong name. The width left is what a turn just before the car needs; the straight arrow uses only its middle. The arrow can go nearer the HUD's edges, and over about 140 % it is no longer squashed.
 - Tests: `nixie`, `phone-decorate`, `position-menu`, `ar-nav-layout`. Not tried in a car or on a phone yet.
 
+## HUD Redline 1.6.104 (no warning recording on the QR log screen), lead helper 0.15.17
+
+- The user: the warning recording and the messages' log can go from the screen now, and Delete logs should delete these files too. **Warning recording** (road-alerts.log, and message.log since 1.6.95) and **Save a miss** are gone from QR log collection. The recording is always off now (`policy.js`), also where it was on; its code stays, unused.
+- **Delete logs** deletes every log the helper can give, their numbered parts too: these two were in it already, a test holds the two lists together now.
+- The helper's log page on the phone lists only the logs there are, no longer switches that are gone.
+- Report a problem no longer records warnings; a road-alerts.log left over still goes into its file until it is deleted.
+- Not tried in a car yet. Tests: `road-log`, `phone-message`, `phone-check`, `electric-check`, `ar-nav-layout`.
+
 ## HUD Redline 1.6.103 (the phone app 1.14 comes with it), lead helper 0.15.16, phone app 1.14
 
 - The phone app's part of 1.6.100, built: on the Decorate tab every part is chosen and moved by itself (AR navigation's readouts, the stock ACC area, the left and the right turn signal and blind spot sign), and Suggested arrangement places every feature that is on.

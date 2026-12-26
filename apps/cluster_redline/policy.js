@@ -94,7 +94,7 @@ function full(raw) {
     out.shiftRpm = shiftSpec(out).shift;
     // Cluster yields while route guidance (Waze included) shows on the HUD (kept outside app.json): off / on ('phone';
     // the earlier third choice 'any' reads as on).
-    out.roadLog = raw.roadLog === 'on' ? 'on' : 'off';
+    out.roadLog = 'off';   // (1.6.104, the user) the warning recording and message.log with it: their row gone, off also where it was on
     ['roadLogMissAt', 'logClearAt', 'gifPageUntil', 'setupPageUntil', 'reportPageUntil', 'msgPageUntil', 'msgTestAt', 'planClearAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });
     // (1.4.37) the gong test: when Play / List was pressed, and the gong's number (0-255)
     ['gongTestAt', 'gongListAt'].forEach((k) => { out[k] = typeof raw[k] === 'number' && isFinite(raw[k]) ? raw[k] : 0; });

@@ -31,6 +31,10 @@ The phone app 1.15 has the **M mark** and **Nixie digits** on its Decorate tab t
 
 Not tried in a car or on a phone yet.
 
+## 1.6.104: no warning recording on QR log collection
+
+**Warning recording** and **Save a miss** are gone from Basic settings → QR log collection. After the update road-alerts.log and message.log grow no more, also where the recording was on. **Delete logs**, pressed twice, deletes the files left over. The phone's page lists only the records that are in the car. The cut-in and pedestrian warnings, messages and calls on the HUD do not change. The lead-car helper 0.15.17 comes with it.
+
 ## 1.6.103: phone app 1.14, parts moved one by one
 
 On the phone's Decorate tab, AR navigation's readouts 1 to 4, the stock ACC area, and the left and right turn signal and blind spot sign are each chosen and moved by themselves. **Suggested arrangement** places every feature that is on without overlaps. Not tried on a phone yet.
