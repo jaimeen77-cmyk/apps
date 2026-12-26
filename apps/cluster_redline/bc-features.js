@@ -6,18 +6,22 @@
 // mode-fav.js does for a favourite); nothing is written, so every other page and mode has the common ones.
 const D = require('./display-config'), presence = require('./preview-presence'), PS = require('./phone-screens'), BC = require('./bc-follow');
 // the layout's own, kept in the page's design, aux, alert, look and layout
-const LAYOUT = /^(hudDesign|hudAuxConfig|hudAlertStyle|hudRlLayouts|musicLook)$/;
+const LAYOUT = /^(hudDesign|hudAuxConfig|hudAlertStyle|hudRlLayouts|musicLook|arrangeWas)$/;
+// (1.7.0) not in a page's features before: the common ones there, never the default
+const SINCE = PS.LIMITS.concat('hudCutin', 'hudVru');
 /** The settings a page's own features are made of. Not the stock ACC area's place: one for the car, the same on every page. */
 function keys(schema, defaults) { return PS.keys(schema, defaults).filter((k) => !LAYOUT.test(k) && PS.ACC.indexOf(k) < 0 && !D.layoutKey(k)); }
-/** What the page keeps of a screen's values. places false: made for the other HUD size, the common places and sizes stay. */
-function pack(values, list, defaultOf, places) {
-    const v = {}; list.forEach((k) => { const x = values[k]; if (x === undefined || !places && PS.isPlace(k) || x === defaultOf(k)) return; v[k] = x; });
-    return places ? { v } : { v, places: false };
+/** What the page keeps of a screen's values. places false: made for the other HUD size, the common places and sizes stay.
+ *  left: the settings it does not hold (a screen of an older phone app, a limit left to the car), the common ones there; 'limits': just those. */
+function pack(values, list, defaultOf, places, left) {
+    const v = {}; list.forEach((k) => { const x = values[k]; if (x === undefined || left && left.indexOf(k) >= 0 || !places && PS.isPlace(k) || x === defaultOf(k)) return; v[k] = x; });
+    const own = places ? { v } : { v, places: false }; own.left = left && left.length === PS.LIMITS.length && left.every((k) => PS.LIMITS.indexOf(k) >= 0) ? 'limits' : left || []; if (values.arrangeWas && values.arrangeWas !== '{}') own.was = values.arrangeWas; return own;
 }
-/** The settings a page's own features stand for: the ones at their default too. */
+const leftOf = (own) => (own.left === 'limits' ? PS.LIMITS : Array.isArray(own.left) ? own.left : SINCE).filter((k) => !(own.v && own.v[k] !== undefined));
+/** The settings a page's own features stand for: the ones at their default too, not those it leaves to the common ones. */
 function unpack(own, list, defaultOf) {
-    const v = own && own.v && typeof own.v === 'object' ? own.v : {}, out = {};
-    list.forEach((k) => { if (own.places === false && PS.isPlace(k)) return; const d = defaultOf(k), x = typeof v[k] === typeof d ? v[k] : d; if (x !== undefined) out[k] = x; });
+    const v = own && own.v && typeof own.v === 'object' ? own.v : {}, out = {}, left = leftOf(own);
+    list.forEach((k) => { if (left.indexOf(k) >= 0 || own.places === false && PS.isPlace(k)) return; const d = defaultOf(k), x = typeof v[k] === typeof d ? v[k] : d; if (x !== undefined) out[k] = x; });
     return out;
 }
 const ownOf = (setup) => (setup && setup.kind === 'redline' && setup.features && typeof setup.features === 'object' ? setup.features : null);
@@ -50,4 +54,4 @@ class PageFeatures {
         if (!this.memo.v) return same; this.on = true; return this.memo.v;
     }
 }
-module.exports = { PageFeatures, keys, pack, unpack, ownOf, now };
+module.exports = { PageFeatures, keys, pack, unpack, leftOf, ownOf, now };

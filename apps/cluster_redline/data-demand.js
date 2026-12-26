@@ -77,10 +77,10 @@ function demand(base,mode,eDrive){
  const carAlerts=enabled&&cfg.hudCarAlerts!=='off'&&!cfg.hudCarAlertHidden;
  // Speeding and children signs: the vehicle speed and the camera's sign recognition (traffic-signs.js);
  // speed cameras: the navigation's route events by query.
- if(carAlerts&&cfg.hudCarAlerts!=='camera')require('./traffic-signs').FIELDS.forEach(([i,f])=>add(i,f));
+ if(carAlerts&&(D.alertHas(cfg.hudCarAlerts,'speed')||D.alertHas(cfg.hudCarAlerts,'school')))require('./traffic-signs').FIELDS.forEach(([i,f])=>add(i,f));
  // (1.3.105) the 0-100 screen: the vehicle speed and the longitudinal acceleration (CDS2)
  if(enabled&&cfg.hudLaunch==='on'&&!cfg.hudLaunchHidden){add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');SOURCES.forEach(s=>{if(Object.keys(s.members).includes('gLong'))add(s.iface,s.field);});}
- if(carAlerts&&(cfg.hudCarAlerts==='camera'||cfg.hudCarAlerts==='all'))add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');
+ if(carAlerts&&D.alertHas(cfg.hudCarAlerts,'camera'))add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');
  // (1.6.61) the navigation capture (nav-cam-log.js): who guides, the route events and the car's own HUD views, whatever is shown
  if(enabled&&cfg.phoneCapture==='on'){add(G,'guidanceState');add(G,'guidingProvider');add(G,'conclusiveDart');Object.keys(PROJECTED).forEach(p=>['projectedGuidanceActive','projectedGuidanceMetadataAvailable'].forEach(f=>add(PROJECTED[p].iface,f)));add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');add('de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent');}
  // the door-open HUD warning: the door switches, whenever it is on (also standing still)
