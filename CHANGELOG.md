@@ -2,6 +2,25 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.11 (the danger alerts in one place, the features by kind)
+
+- The user: join the HUD's alerts to take less of the screen. The engine warm-up is one of the danger alerts, in their place (its own place, `hudWarmOffset*`, is not used any more). Speed cameras, zones and speeding (now **과속·카메라** in Korean) and the door-open warning keep their own.
+- Two at once are two lines of one badge, from three on two at a time in turn every 2 s (the user chose it from mock-ups); the ice warning and the cold tyres count as two. A cut-in, pedestrian or cyclist cuts the turn short at once, alone; then the same turn goes on and the others' 10 s are kept (`choose`, `hold` in `danger-hud.js`).
+- What is under a danger alert is hidden, as with the vehicle alerts: a new setting `hudDangerHides`, on by default, since the old one's default (off) could not be told from a choice. Over a vehicle alert it moves beside it (`beside`), sideways rather than over the speed; with no room it waits.
+- Its first place is 8 px higher, clear of the speed; one moved or resized stays. Codes shared before keep the old one.
+- HUD arrangement lists the features by kind: Navigation, Danger alerts, Drive assist, Others. The kinds' names are red with a bar, a feature on has a green line, one off is dim (the user could not tell names from buttons).
+- The M mark in the layout's row also while it is off, switched on and off there (the user missed it: it came only once shown in HUD design).
+- The Position / size preview also shows, faintly, what a feature shows only at times (the user: "Go" with the traffic light, the same for the headway and the lanes, and find the others; `faint.js`): "Go" under the light; "Moving off" and the two red bars of the headway; a cut-in, "Moving off", our turn signal and a car on the left in the lane picture; "Slow down" of the vehicle alerts; "NEW BEST" of the 0-100. Not while driving, and not in a saved or shared screen's picture. The vehicle alerts' sample has its speed line now. "Rain starts" is not added: it takes the weather's own place. Test: `faint-parts`.
+- HUD message app 1.28: its list in the kinds and the order of the car's HUD arrangement (the user, from a screenshot; the guidance's parts and the traffic light by themselves, no switch for all of them), the engine warm-up among the danger alerts. Compared setting by setting with the car (the user: no detail missing): the turn after next (`navThen`) and the rerouting notice (`navReroute`) were only in the car; now in a screen when chosen there, else the car's (`LIMITS`). A page saved before keeps the common ones (`set` in `bc-features.js`). Lead-car helper 0.15.34 carries it. Not tried in a car or on a real phone. Tests: `danger`, `warm-up`, `hud-arrange`, `phone-settings`.
+
+## HUD Redline 1.7.10 (KakaoTalk, texts and calls, each a feature)
+
+- The user, with a picture of the Phone link screen: these three among the features and in the phone app too, working like the other features and not only in a favorite. HUD arrangement lists **KakaoTalk**, **Text** and **Call** apart (one **Calls / messages** for all three before), each switched on and off by itself.
+- They were already kept with a screen's features; now one alone can differ: in a drive mode only that one, named and with its dot, in a BC page, a favorite and a screen from the phone. The three share one place and size.
+- Like the other features they are also in each driver's settings (a driver kept before starts with what was set for all) and in **All settings: default**. A favorite registered before 1.6.110 still leaves them as set. A favorite's Check settings names them under HUD.
+- With Phone link off, one switched on turns it on with that one alone.
+- HUD message app 1.27: a row with a switch for each under Shown items; they were inside Calls / messages, closed at first. Its hint names the car's menus of 1.7.9. Lead-car helper 0.15.33 carries it. Not tried in a car or on a real phone. Tests: `phone-kinds`.
+
 ## HUD Redline 1.7.9 (the HUD and cluster settings start from the screen)
 
 - The user, from mock-ups: design, features and places in one place, each screen by itself. **HUD display setting** and **CLUSTER display setting** first show the screens (**모든 모드 공통**, Sport, Comfort, Eco, Other modes, the BC pages) with how each is set; one pressed opens its menu with a picture and a button for each thing. The rows Drive-mode display, Design and BC mode screens are gone; the 0-100 screen, Hide Waze and Give way to ACC stay on the HUD's first screen.

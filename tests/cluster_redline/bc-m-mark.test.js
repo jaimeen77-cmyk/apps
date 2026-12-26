@@ -14,7 +14,7 @@ for(const d of ['hud','cluster']){
  edit('trip','arc',true);assert(page.layoutParts().some(p=>p.key==='RlMark'));page.layoutPart=0;page.selectLayoutPart(page.layoutParts().findIndex(p=>p.key==='RlMark'));tap('right');tap('done');assert.strictEqual(page.open,'deco');
  assert.strictEqual(kept('trip'),false,'shown on that page');assert.strictEqual(JSON.parse(v[pk]).ID7.trip.layout[d+'RlMarkOffsetX'],10);
  // another page without it: kept as off, said so even though never pressed there; Back in the menu, twice, takes it back
- edit('media','dial',false);assert(!page.layoutParts().some(p=>p.key==='RlMark'));tap('done');assert.strictEqual(kept('media'),true);
+ edit('media','dial',false);assert.strictEqual(page.layoutParts().some(p=>p.key==='RlMark'),d==='hud','(1.7.11) in the HUD arrangement also while off');tap('done');assert.strictEqual(kept('media'),true);
  {const was=JSON.stringify(v[pk]);M.step(page,'design',d,'page-trip');assert(on(),'set up again: as the page has it');tap('rl-mmark');page.back();assert.strictEqual(page.open,'deco');page.back();page.back();assert.strictEqual(JSON.stringify(v[pk]),was,'cancelled');assert(!on(),'the settings as before');}
  page.back();
  // driving: each page its own, a page with none kept as the common screen, and off again as BC mode ends

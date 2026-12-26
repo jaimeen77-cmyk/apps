@@ -38,7 +38,7 @@ assert.strictEqual(I.meanTyre({ FL: 8, FR: 9, RL: 7, RR: null }), 8); assert.str
 // the worker
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/iceNow = live && config\.appEnabled \? iceAlert\.tick\(config, auxNow && auxNow\.outside, auxNow && auxNow\.tyreTemp, driveOn, at\) : null;/.test(src));
-  assert(/DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src), '(1.6.8) in the danger alerts'); }
+  assert(/tpms: tpmsNow, ice: iceNow, warm: warmNow, rest: restNow, battery: batteryNow \}/.test(src), '(1.6.8) in the danger alerts'); }
 // the settings screens (with a built stage)
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');
@@ -49,7 +49,7 @@ if (process.argv[2]) {
   p.selectTab(0); assert.strictEqual(p.keys()[p.keys().indexOf('hudLamps') + 1], 'hudAlerts', 'Alerts after HUD lamps');
   p.activate(p.keys().indexOf('hudLamps')); ['hudWarm', 'hudTpms', 'hudDoorAlert', 'hudIce'].forEach((k) => assert(!p.keys().includes(k), k + ' not in HUD lamps')); p.back();
   p.activate(p.keys().indexOf('hudAlerts')); assert.deepStrictEqual(p.keys(), ['hudDanger', 'hudCarAlerts', 'hudDoorAlert', 'hudBadgeBox']);
-  p.activate(p.keys().indexOf('hudDanger')); assert.deepStrictEqual(p.keys(), ['hudCutin', 'hudVru', 'hudTpms', 'hudIce', 'hudRest', 'hudBattery', 'hudWarm']);
+  p.activate(p.keys().indexOf('hudDanger')); assert.deepStrictEqual(p.keys(), ['hudCutin', 'hudVru', 'hudTpms', 'hudIce', 'hudWarm', 'hudRest', 'hudBattery']);
   p.focus = p.keys().indexOf('hudIce'); p.activate(); assert.strictEqual(p.open, 'ice');
   const tap = (id) => p.draw(new Canvas(1600, 520)).targets.find((t) => t.id === id).run();
   tap('ice-hudIce-2'); assert.deepStrictEqual([v.hudIce, v.hudIceTemp], ['on', 2]); tap('ice-hudIce-off'); assert.strictEqual(v.hudIce, 'off');

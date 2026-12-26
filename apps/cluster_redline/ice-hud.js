@@ -98,4 +98,4 @@ class IceOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { IceAlert, IceOverlay, drawSized, key, meanTyre, SAMPLE, HOLD_MS, SHOW_MS, RESET_MS, CLEAR_OVER };
+module.exports = { IceAlert, IceOverlay, drawSized, flake, tyre, BLUE, AMBER, key, meanTyre, SAMPLE, HOLD_MS, SHOW_MS, RESET_MS, CLEAR_OVER };

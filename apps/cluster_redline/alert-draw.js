@@ -61,14 +61,20 @@ function badge(cv,p){
  if(p.sub)cv.text(p.sub,X,67,fit(p.sub,15,lower),p.over?'#ff8a8e':hex(col),{font:'bold',literal:true});
  if(p.bar!==null&&p.bar!==undefined){cv.roundRect(X,71,room,3,1.5,[255,255,255,40]);if(p.bar>0)cv.roundRect(X,71,Math.max(3,room*p.bar),3,1.5,col.concat([255]));}
 }
+// (1.7.11, the user) v.faint (the Position / size preview): 'Slow down' after the title, faintly, as over the limit
+function slowDown(cv,p){
+ const o={font:'bold',literal:true},t=' · '+tr('Slow down'),x=74+cv.textWidth(p.title,15,o);
+ let size=15;while(size>9&&x+cv.textWidth(t,size,o)>BW-8)size-=0.5;
+ if(x+cv.textWidth(t,size,o)<=BW-8)cv.text(t,x,22,size,RED.concat([Math.round(255*require('./faint').ALPHA)]),o);
+}
 function paint(cv,v,k,ox,oy){
  const p=pick(v);if(!p)return cv;
- const s=new ScaledCanvas(BW,BH,k);s.clear([0,0,0,0]);badge(s,p);const im=s.canvas;cv.drawImage(im.d,im.w,im.h,Math.round(ox),Math.round(oy),im.w,im.h);
+ const s=new ScaledCanvas(BW,BH,k);s.clear([0,0,0,0]);badge(s,p);if(v.faint&&!p.over)slowDown(s,p);const im=s.canvas;cv.drawImage(im.d,im.w,im.h,Math.round(ox),Math.round(oy),im.w,im.h);
  return cv;
 }
 const K=Math.min(W/BW,H/BH);
 function draw(v){const cv=new Canvas(W,H).clear([0,0,0,0]);return paint(cv,v,K,(W-BW*K)/2,(H-BH*K)/2);}
 // At w x h (the Position / size scale), anti-aliased at that size rather than resampled.
 function drawSized(v,w,h){const k=Math.min(w/BW,h/BH),cv=new Canvas(w,h).clear([0,0,0,0]);return paint(cv,v,k,(w-BW*k)/2,(h-BH*k)/2);}
-function key(v){const p=pick(v);return p?JSON.stringify(p)+require('./badge-box').key():'';}
+function key(v){const p=pick(v);return p?JSON.stringify(p)+(v.faint?'faint':'')+require('./badge-box').key():'';}
 module.exports={W,H,SLOT,BW,BH,draw,drawSized,key,pick,dist};

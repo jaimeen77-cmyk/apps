@@ -50,6 +50,7 @@
 "hudCarAlerts":"all",
 "hudCutin":"on",
 "hudDangerClear":"off",
+"hudDangerHides":"on",
 "hudDangerHidden":false,
 "hudDangerOffsetX":0,
 "hudDangerOffsetY":0,

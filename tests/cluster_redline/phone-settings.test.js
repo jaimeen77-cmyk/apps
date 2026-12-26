@@ -22,7 +22,7 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
             Object.keys(v).forEach((k) => { if (!PS.isPlace(k) && !/Hidden$/.test(k) && !PS.TEXTS.includes(k)) assert.deepStrictEqual(c[k], v[k], m + ': the car has ' + k); }); if (JSON.stringify(v) !== was) { e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, m + ': one step back'); } n++; };
         if (r.type === 'switch') [false, true].forEach((y) => { row(e, x.key, r.name).set(!y); press(y); row(e, x.key, r.name).set(true); }); else r.list.forEach((o) => press(o.id));
     }));
-    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Danger', 'LaneLines', 'Headway', 'CarAlert', 'Msg', 'Weather', 'Turn', 'Blind', 'Guide', 'Music', 'Pdc', 'Door', 'Launch', 'Acc']);
+    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Direction', 'Text', 'Lanes', 'Dest', 'Light', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Music', 'Kakao', 'Sms', 'Tel'], 'the order of the car\'s HUD arrangement (1.28, the user)');
 }
 // the danger alerts: switched one by one; the switch off and on again, also after a save and in the car: only those chosen
 {
@@ -44,16 +44,22 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back'); row(e, 'Danger', W).set(false); e.toggleGroup('Danger', false); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudCutin', 'hudVru'], 'switched off before: stays off');
     row(e, 'Danger', W).set(true); row(e, 'Danger', '끼어들기').set(false); row(e, 'Danger', '보행자·자전거').set(false); assert(e.groupOn('Danger')); assert.strictEqual(O.summary(e, f(e, 'Danger')), '1개 켜짐'); e.toggleGroup('Danger', false); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudWarm'], 'it alone');
     row(e, 'Danger', W).set(false); assert(!e.groupOn('Danger')); e.toggleGroup('Danger', true); assert.deepStrictEqual(items(), ['hudWarm'], 'the last one off comes back');
-    assert.strictEqual(new Engine(null, false).groupOn('Danger'), true); assert(!O.rows(e, f(e, 'Warm')).length);
+    assert.strictEqual(new Engine(null, false).groupOn('Danger'), true); assert(!f(e, 'Warm'), 'no feature of its own (1.28)');
 }
-// (1.22) the guidance: its four parts and the traffic light under one switch
+// (1.28, the user: "in the order of this screenshot") the guidance's parts and the traffic light by themselves, under a heading, as in the car
 {
-    const e = new Engine(null, false), items = (x) => O.rows(x || e, f(x || e, 'Guide')).filter((r) => r.item && r.on).map((r) => r.item), set = (n, on) => row(e, 'Guide', n).set(on), L = '신호등', off = () => { const was = items(), v = JSON.stringify(e.values()); e.toggleGroup('Guide', false); assert.deepStrictEqual(items(), []); assert(new RegExp('골라 둔 ' + was.length + '개').test(O.summary(e, f(e, 'Guide'))), O.summary(e, f(e, 'Guide')));
-        const c = car({}).take(e.values()); assert.deepStrictEqual([c.hudNavigationEnabled !== false && !c.hudNavHidden, c.hudTrafficLight], [false, 'off']); const b = new Engine(Engine.check(copy(e.values())), false); b.toggleGroup('Guide', true); assert.deepStrictEqual(items(b), was, 'after a save'); e.undo(); assert.strictEqual(JSON.stringify(e.values()), v, 'one step back'); e.toggleGroup('Guide', false); e.toggleGroup('Guide', true); assert.deepStrictEqual(items(), was); };
-    assert.deepStrictEqual(items(), ['Direction', 'Text', 'Lanes']); off(); set(L, true); assert.strictEqual(O.summary(e, f(e, 'Guide')), '4개 켜짐'); off(); set('차선 안내', false); off(); set(L, false); off(); assert.deepStrictEqual(items(), ['Direction', 'Text']);
-    row(e, 'Guide', '화살표 색', 'Direction').set('green'); row(e, 'Guide', '글자 색', 'Text').set('orange'); row(e, 'Guide', '거리 칸', 'Direction').set(false); assert.deepStrictEqual([e.v.navColor, e.v.navTextColor, e.v.navSteps], ['green', 'orange', 'off']);
-    // all off: one switched on comes alone, also a guidance part after the light; the last one off comes back
-    e.toggleGroup('Guide', false); set(L, true); assert.deepStrictEqual(items(), ['Light']); off(); set('길안내 문구', true); assert.deepStrictEqual(items(), ['Text', 'Light']); set(L, false); set('길안내 문구', false); assert.deepStrictEqual(items(), []); e.toggleGroup('Guide', true); assert.deepStrictEqual(items(), ['Text']);
+    assert.deepStrictEqual(Engine.HEADS, { Direction: '길안내', Danger: '위험 알림', Turn: '주행 보조', Launch: '그 외' });
+    const e = new Engine(null, false), G = ['Direction', 'Text', 'Lanes', 'Dest', 'Light'], items = (x) => G.filter((k) => f(x || e, k).on), set = (k, on) => e.flip(f(e, k), on), kept = () => { const c = car({}).take(e.values()), b = new Engine(Engine.check(copy(e.values())), false); assert.deepStrictEqual(items(b), items()); return c; };
+    assert.deepStrictEqual(items(), ['Direction', 'Text', 'Lanes']); set('Light', true); set('Lanes', false); assert.deepStrictEqual(items(), ['Direction', 'Text', 'Light']); kept();
+    row(e, 'Direction', '화살표 색').set('green'); row(e, 'Text', '글자 색').set('orange'); row(e, 'Direction', '거리 칸').set(false); assert.deepStrictEqual([e.v.navColor, e.v.navTextColor, e.v.navSteps], ['green', 'orange', 'off']);
+    // all off: the guidance is off in the car; one switched on comes alone
+    ['Direction', 'Text', 'Light'].forEach((k) => set(k, false)); assert.deepStrictEqual(items(), []); let c = kept(); assert(c.hudNavigationEnabled === false || c.hudNavHidden && c.hudTextHidden); assert.strictEqual(c.hudTrafficLight, 'off');
+    set('Light', true); assert.deepStrictEqual(items(), ['Light']); set('Text', true); assert.deepStrictEqual(items(), ['Text', 'Light']); kept(); const was = JSON.stringify(e.values()); set('Text', false); e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back');
+}
+// (1.28, the user: "no detail setting missing") the turn after next and the rerouting notice: the car's until chosen, then the screen's
+{
+    const e = new Engine(null, false); assert(O.leaves(e, f(e, 'Direction'))); assert.strictEqual(car({ navThen: 'off' }).take(e.values()).navThen, 'off', 'left as in the car'); e.car = { navThen: 'off' }; assert.deepStrictEqual(row(e, 'Direction', '다다음 안내').list.map((x) => [x.on, x.car]), [[false, false], [false, true]]);
+    row(e, 'Direction', '다다음 안내').set('off'); row(e, 'Direction', '경로 재탐색 알림').set('off'); assert(!O.leaves(e, f(e, 'Direction'))); const c = car({}).take(e.values()); assert.deepStrictEqual([c.navThen, c.navReroute], ['off', 'off']);
 }
 // a limit not chosen on the phone: shown as the car's, not saved, and the car keeps its own; also on a BC page
 {

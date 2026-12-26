@@ -6,6 +6,9 @@
 //   at hudRestHours (2 h) a badge for SHOW_MS, again every REPEAT_MS while driving on ('30m') or only once ('once').
 // - Low battery (hudBattery, off by default): the car's battery charge (Live Data's, the readouts' Battery charge) read
 //   once within CHECK_MS of the engine starting; under hudBatteryLow (60 %) a badge for SHOW_MS.
+// (1.7.11, the user: "put the HUD's alerts together, to take less of the screen") the engine warm-up (warm-hud.js) is one of them
+// too, in turn. Two in one badge, from three on in turn. A cut-in / pedestrian still shows alone, at once; the others wait, their 10 s kept for them (hold). The vehicle
+// alerts and the door-open warning keep places of their own (the user); beside(): next to the vehicle alert, not under it.
 const D = require('./display-config');
 const DW = 270, DH = 96, TURN_MS = 2000, SHOW_MS = 10000, REST_GAP_MS = 15 * 60000, REPEAT_MS = 30 * 60000, CHECK_MS = 60000, START_GAP_MS = 60000;
 const SAMPLE_ROAD = { kind: 'vru', type: 0, x: 12, y: -1.4, level: 'red', label: 'Pedestrian' };
@@ -84,8 +87,30 @@ function drawRoad(v, w, h) {
     cv.text(tr(sideOf(v)), x + 86 * s, y + 86 * s, 17 * s, red ? '#ffb0b2' : '#ffd6a0', { literal: true });
     return cv;
 }
-/** One item drawn: { kind: 'tpms' | 'ice' | 'rest' | 'battery', v }. */
+/** One line of a pair: what it says, its value, their colour and its picture. */
+function lineOf(it) {
+    const S = require('./strings'), tr = S.tr, v = it.v;
+    if (it.kind === 'tpms') { const P = require('./tpms-hud'); return [(S.language() === 'ko' ? '공기압 ' : 'Tyre ') + tr(P.NAMES[v.tyre]), P.shown(v.bar, v.unit) + ' ' + P.unitName(v.unit), '#ffb020', (cv, x, y, s) => P.car(cv, x - 16 * s, y - 20 * s, 0.267 * s, v.low)]; }
+    if (it.kind === 'ice') { const I = require('./ice-hud'), ice = v.ice !== null; return [tr(ice ? 'Ice warning' : 'Cold tyres'), (ice ? v.ice : v.cold) + '°C', ice ? I.BLUE : I.AMBER, (cv, x, y, s) => (ice ? I.flake(cv, x, y, 17 * s, I.BLUE, 3 * s) : I.tyre(cv, x, y, 17 * s))]; }
+    if (it.kind === 'warm') return [tr('Engine warm-up'), tr('Oil') + ' ' + v.oil + '°', '#8fc2ff', (cv, x, y, s) => { cv.roundRect(x - 5 * s, y - 17 * s, 10 * s, 26 * s, 5 * s, '#3c82ff'); cv.circle(x, y + 9 * s, 8 * s, '#3c82ff'); }];
+    if (it.kind === 'rest') return [tr('Take a break'), hm(v.mins), TEAL, (cv, x, y, s) => { cv.roundRect(x - 15 * s, y - 9 * s, 22 * s, 20 * s, 4 * s, TEAL); cv.strokeRoundRect(x + 5 * s, y - 5 * s, 9 * s, 11 * s, 4 * s, 3 * s, TEAL); cv.fillRect(x - 17 * s, y + 13 * s, 28 * s, 3 * s, TEAL); }];
+    return [tr('Battery low'), v.pct + '%', RED, (cv, x, y, s) => { cv.strokeRoundRect(x - 17 * s, y - 10 * s, 31 * s, 21 * s, 4 * s, 2.5 * s, RED); cv.fillRect(x + 15 * s, y - 4 * s, 4 * s, 9 * s, RED); cv.fillRect(x - 13 * s, y - 6 * s, 9 * s, 13 * s, RED); }];
+}
+/** (1.7.11) Two of them in one badge, a line each, as the ice and the cold tyres were. */
+function drawPair(two, w, h) {
+    const { cv, s, x, y } = frame(w, h), lit = { literal: true, font: 'bold' }, l = two.map(lineOf);
+    badge(cv, x, y, s, l[0][2], [10, 14, 20, 235]); cv.line(x + 56 * s, y + 48 * s, x + 258 * s, y + 48 * s, s, '#33404e');
+    l.forEach(([name, value, col, art], i) => {
+        const cy = y + (i ? 69 : 27) * s, right = Object.assign({ align: 'right' }, lit), room = 194 * s - cv.textWidth(value, 22 * s, lit); let size = 23 * s;
+        const wide = cv.textWidth(name, size, lit); if (wide > room) size = Math.max(14 * s, size * room / wide);
+        art(cv, x + 30 * s, cy, s); cv.text(name, x + 58 * s, cy + 8 * s, size, col, lit); cv.text(value, x + 260 * s, cy + 8 * s, 22 * s, '#ffffff', right);
+    });
+    return cv;
+}
+/** One item drawn: { kind: 'pair' | 'road' | 'tpms' | 'ice' | 'warm' | 'rest' | 'battery', v }. */
 function drawItem(it, w, h) {
+    if (it.kind === 'pair') return drawPair(it.v, w, h);
+    if (it.kind === 'warm') return require('./warm-hud').drawSized(it.v, w, h);
     if (it.kind === 'tpms') return require('./tpms-hud').drawSized(it.v, w, h);
     if (it.kind === 'ice') return require('./ice-hud').drawSized(it.v, w, h);
     if (it.kind === 'road') return drawRoad(it.v, w, h);
@@ -93,6 +118,8 @@ function drawItem(it, w, h) {
     return drawBattery(it.v, w, h);
 }
 function itemKey(it) {
+    if (it.kind === 'pair') return 'pair' + it.v.map(itemKey).join('+');
+    if (it.kind === 'warm') return 'warm' + require('./warm-hud').key(it.v);
     if (it.kind === 'tpms') return require('./tpms-hud').key(it.v);
     if (it.kind === 'ice') return require('./ice-hud').key(it.v);
     if (it.kind === 'road') return JSON.stringify(['road', it.v.label, it.v.type, it.v.level, Math.round(it.v.x), sideOf(it.v), require('./strings').language()]) + require('./badge-box').key();
@@ -100,24 +127,54 @@ function itemKey(it) {
 }
 /** Which of n shows at now. */
 const turnOf = (n, now) => n > 1 ? Math.floor(now / TURN_MS) % n : 0;
-/** The items to show: in the menu's order. */
-function itemsOf(tpms, ice, rest, battery) { return [['tpms', tpms], ['ice', ice], ['rest', rest], ['battery', battery]].filter((x) => x[1]).map((x) => ({ kind: x[0], v: x[1] })); }
-const anyOn = (cfg) => cfg.hudTpms === 'on' || cfg.hudIce === 'on' || cfg.hudIceCold === 'on' || cfg.hudRest === 'on' || cfg.hudBattery === 'on' || cfg.hudCutin === 'on' || cfg.hudVru === 'on';
-const PREVIEW = [{ kind: 'road', v: SAMPLE_ROAD }, { kind: 'tpms', v: null }, { kind: 'ice', v: null }, { kind: 'rest', v: SAMPLE_REST }, { kind: 'battery', v: SAMPLE_BATTERY }];
+/** What takes turns, in the menu's order; (1.7.11, the user) two at a time in two lines, one alone as its own badge: the ice and
+ *  the cold tyres are two of them. */
+function itemsOf(tpms, ice, rest, battery, warm) {
+    const one = (k) => ice && Object.assign({}, ice, { [k === 'ice' ? 'cold' : 'ice']: null });
+    const l = [['tpms', tpms], ['ice', ice && ice.ice !== null && one('ice')], ['ice', ice && ice.cold !== null && one('cold')], ['warm', warm], ['rest', rest], ['battery', battery]].filter((x) => x[1]).map((x) => ({ kind: x[0], v: x[1] })), out = [];
+    for (let i = 0; i < l.length; i += 2) out.push(i + 1 < l.length ? { kind: 'pair', v: [l[i], l[i + 1]] } : l[i]); return out;
+}
+/** kind is in the list, alone or in a pair. */
+const has = (list, kind) => list.some((x) => x.kind === kind || x.kind === 'pair' && x.v.some((y) => y.kind === kind));
+/** What the place shows: { list, wait: the others wait }. now: { road, tpms, ice, warm, rest, battery }, each null when not; over: the
+ *  stock cruise control, the parking radar or a message is there; covered: a vehicle alert is, with no room beside it. The parts
+ *  hidden one by one before 1.6.84 stay so. */
+function choose(cfg, now, over, covered) {
+    const own = !cfg.hudDangerHidden, warm = now.warm && !now.warm.done && !cfg.hudWarmHidden ? now.warm : null;
+    if (over) return { list: [], wait: false };
+    if (now.road && own) return { list: [{ kind: 'road', v: now.road }], wait: true };
+    if (covered) return { list: [], wait: true };
+    return { list: own ? itemsOf(now.tpms, now.ice, now.rest, now.battery, warm) : itemsOf(null, null, null, null, warm), wait: false };
+}
+/** While they wait: the time an alert of 10 s has begun moves on by ms. pairs: [[what it says now, its alert], ...]. */
+function hold(ms, pairs) { pairs.forEach(([v, a]) => { if (!v) return; if (typeof a.firstAt === 'number') a.firstAt += ms; if (typeof a.showUntil === 'number') a.showUntil += ms; }); }
+/** r moved the least it takes to be clear of other, sideways rather than down over the speed, inside the HUD the driver sees;
+ *  null where there is no room. */
+function beside(r, other) {
+    if (!other || !D.overlaps(r, other)) return r; const V = D.HUD_VIEW, G = 4;
+    const to = [{ x: r.x, y: other.y + other.h + G }, { x: r.x, y: other.y - r.h - G }, { x: other.x + other.w + G, y: r.y }, { x: other.x - r.w - G, y: r.y }].filter((p) => p.x >= Math.min(V.x, r.x) && p.y >= Math.min(V.y, r.y) && p.x + r.w <= Math.max(V.x + V.w, r.x + r.w) && p.y + r.h <= Math.max(V.y + V.h, r.y + r.h));
+    const far = (p) => Math.abs(p.x - r.x) + 3 * Math.abs(p.y - r.y); return to.length ? Object.assign({}, r, to.reduce((a, p) => (far(p) < far(a) ? p : a))) : null;
+}
+const OWN = ['hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery', 'hudCutin', 'hudVru'];
+const anyOn = (cfg) => OWN.some((k) => cfg[k] === 'on') || cfg.hudWarm === 'on';
+/** On and not hidden (each by itself, before 1.6.84). */
+const anyShown = (cfg) => OWN.some((k) => cfg[k] === 'on') && !cfg.hudDangerHidden || cfg.hudWarm === 'on' && !cfg.hudWarmHidden;
+/** The Position / size sample: a road user, then all the others. */
+const previewOf = (cfg) => [{ kind: 'road', v: SAMPLE_ROAD }].concat(itemsOf(Object.assign({}, require('./tpms-hud').SAMPLE, { unit: cfg.hudTpmsUnit || 'psi', limit: cfg.hudTpmsLow || 34 }), require('./ice-hud').SAMPLE, SAMPLE_REST, SAMPLE_BATTERY, require('./warm-hud').SAMPLE));
 class DangerOverlay {
     constructor(client) { this.client = client; this.layer = null; }
-    /** items: itemsOf(...); preview: the Position / size sample (all in turn). True while shown. */
-    tick(items, cfg, preview, now) {
+    /** items: choose(...).list; preview: the Position / size sample (all in turn); at: where, if not its own place. True while shown. */
+    tick(items, cfg, preview, now, at) {
         let list = items || [];
-        if (preview) list = PREVIEW.map((p) => p.kind === 'tpms' ? { kind: 'tpms', v: Object.assign({}, require('./tpms-hud').SAMPLE, { unit: cfg.hudTpmsUnit || 'psi', limit: cfg.hudTpmsLow || 34 }) } : p.kind === 'ice' ? { kind: 'ice', v: require('./ice-hud').SAMPLE } : p);
-        if (!list.length || cfg.hudDangerHidden) { this.hide(); return false; }
-        const g = D.dangerRect(cfg), r = { w: g.iw || g.w, h: g.ih || g.h }; let l = this.layer;
+        if (preview) list = previewOf(cfg);
+        if (!list.length) { this.hide(); return false; }
+        const g = !preview && at || D.dangerRect(cfg), r = { w: g.iw || g.w, h: g.ih || g.h }; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
         if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 12, x: g.x, y: g.y, w: g.w, h: g.h, iw: r.w, ih: r.h, visible: false }); if (!ref) return false; l = this.layer = { ref, x: g.x, y: g.y, dw: g.w, dh: g.h, w: r.w, h: r.h, key: null, visible: false }; }
         const i = turnOf(list.length, now), it = list[i], k = itemKey(it) + '|' + i + '/' + list.length + '|' + r.w + 'x' + r.h;
         if (l.key !== k) {
             const im = drawItem(it, r.w, r.h);
-            if (list.length > 1) { const s = Math.min(r.w / DW, r.h / DH), x = (r.w - DW * s) / 2, y = (r.h - DH * s) / 2; for (let n = 0; n < list.length; n++) im.circle(x + (258 - (list.length - 1 - n) * 12) * s, y + 14 * s, 3.5 * s, n === i ? '#ffffff' : '#55606c'); }
+            if (list.length > 1) { const s = Math.min(r.w / DW, r.h / DH), x = (r.w - DW * s) / 2, y = (r.h - DH * s) / 2, two = it.kind === 'pair', right = two ? 135 + (list.length - 1) * 6 : 258; for (let n = 0; n < list.length; n++) im.circle(x + (right - (list.length - 1 - n) * 12) * s, y + (two ? 89 : 14) * s, 3.5 * s, n === i ? '#ffffff' : '#55606c'); }
             this.client.pixels(l.ref, null, Buffer.from(im.d.buffer, im.d.byteOffset, im.d.byteLength)); l.key = k;
         }
         if (l.x !== g.x || l.y !== g.y || l.dw !== g.w || l.dh !== g.h) { this.client.set(l.ref, { x: g.x, y: g.y, w: g.w, h: g.h }); l.x = g.x; l.y = g.y; l.dw = g.w; l.dh = g.h; }
@@ -127,4 +184,4 @@ class DangerOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { RestAlert, BatteryAlert, DangerOverlay, drawRest, drawBattery, drawRoad, SAMPLE_ROAD, drawItem, itemsOf, turnOf, anyOn, SAMPLE_REST, SAMPLE_BATTERY, TURN_MS, SHOW_MS, REST_GAP_MS, REPEAT_MS, CHECK_MS, START_GAP_MS };
+module.exports = { RestAlert, BatteryAlert, DangerOverlay, drawRest, drawBattery, drawRoad, SAMPLE_ROAD, drawItem, itemsOf, has, choose, hold, beside, turnOf, anyOn, anyShown, SAMPLE_REST, SAMPLE_BATTERY, TURN_MS, SHOW_MS, REST_GAP_MS, REPEAT_MS, CHECK_MS, START_GAP_MS };

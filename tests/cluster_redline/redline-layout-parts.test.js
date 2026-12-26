@@ -53,7 +53,7 @@ const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});values.hudD
 const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}};
 const page=new SettingsPage(store,null,'test');page.selectTab(1);page.openLayout();
 const parts=page.layoutParts();
-assert.deepStrictEqual(parts.map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD']);
+assert.deepStrictEqual(parts.map(p=>p.key),['RpmGauge','RlGear','RlMode','RlAlert','RlGauge','RlReadA','RlReadB','RlReadC','RlReadD','RlMark']);
 assert.strictEqual(parts[0].label,'Whole layout');
 page.selectLayoutPart(1,true);page.adjust(0,1);page.adjust(1,-1);
 assert.strictEqual(values.hudRlGearOffsetX,10);assert.strictEqual(values.hudRlGearOffsetY,-10);

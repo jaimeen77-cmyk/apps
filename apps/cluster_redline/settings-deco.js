@@ -9,10 +9,10 @@ const {ModeOwn,layoutKeys,valueOf}=require('./mode-own'),{tr}=require('./strings
 const MODES={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},ARM_MS=4000,LIT={literal:true},RED='#ef4050',WHITE='#f3f5f7',SOFT='#b8c5d4',DIM='#8d97a4',AMBER='#ffad45',GREEN='#7be08a';
 // the features by the settings they are made of, for "what is different"; the longest beginning counts
 const NAMES=[['hudTurnBlind','Blind spot'],['hudTurn','Turn signals'],['hudDoor','Door-open warning'],['hudHeadway','Headway'],['hudLane','Lanes'],['hudLanes','Navigation'],['hudLaunch','0-100 screen'],['hudLight','Traffic light'],['hudTrafficLight','Traffic light'],['hudYieldAcc','Give way to ACC'],['hudWeather','Weather'],['hudWarm','Engine warm-up'],
- ['hudDanger','Danger alerts'],['hudTpms','Danger alerts'],['hudIce','Danger alerts'],['hudRest','Danger alerts'],['hudBattery','Danger alerts'],['hudCutin','Danger alerts'],['hudVru','Danger alerts'],['hudMusic','Music'],['music','Music'],['hudPdc','Parking radar'],['hudMsg','Phone call / message'],['link','Phone call / message'],['hudCarAlert','Vehicle alerts'],['hudBadgeBox','Badge border and background'],['nav','Navigation'],['hudNav','Navigation'],['hudText','Navigation'],['hudThen','Navigation'],['hudDest','Navigation']];
+ ['hudDanger','Danger alerts'],['hudTpms','Danger alerts'],['hudIce','Danger alerts'],['hudRest','Danger alerts'],['hudBattery','Danger alerts'],['hudCutin','Danger alerts'],['hudVru','Danger alerts'],['hudMusic','Music'],['music','Music'],['hudPdc','Parking radar'],['hudMsg','Phone call / message'],['linkKakao','KakaoTalk'],['linkSms','Text'],['linkTel','Call'],['hudCarAlert','Vehicle alerts'],['hudBadgeBox','Badge border and background'],['nav','Navigation'],['hudNav','Navigation'],['hudText','Navigation'],['hudThen','Navigation'],['hudDest','Navigation']];
 const nameOf=k=>{let best=null;NAMES.forEach(n=>{if(k.indexOf(n[0])===0&&(!best||n[0].length>best[0].length))best=n;});return best?best[1]:'Other settings';};
 // the part of the arrange screen a setting belongs to
-const PART_OF=[['hudTpms','Danger'],['hudIce','Danger'],['hudRest','Danger'],['hudBattery','Danger'],['hudCutin','Danger'],['hudVru','Danger'],['hudTrafficLight','Light'],['hudYieldAcc','Acc'],['link','Msg'],['hudTurnSignals','Turn'],['hudTurnStyle','Turn'],['hudTurnColor','Turn']].concat(AB.FEATURE_PARTS.map(p=>[p.prefix,p.key]));
+const PART_OF=[['hudWarm','Danger'],['hudTpms','Danger'],['hudIce','Danger'],['hudRest','Danger'],['hudBattery','Danger'],['hudCutin','Danger'],['hudVru','Danger'],['hudTrafficLight','Light'],['hudYieldAcc','Acc'],['linkKakao','Kakao'],['linkSms','Sms'],['linkTel','Tel'],['hudMsg','Msg'],['hudTurnSignals','Turn'],['hudTurnStyle','Turn'],['hudTurnColor','Turn']].concat(AB.FEATURE_PARTS.map(p=>[p.prefix,p.key]));
 const partOf=k=>{let best=null;PART_OF.forEach(n=>{if(k.indexOf(n[0])===0&&(!best||n[0].length>best[0].length))best=n;});return best?best[1]:null;};
 const hmiOf=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 
@@ -237,7 +237,7 @@ const M={
  },
  // the arrange screen: the parts that differ from the common screen (a small dot), for a drive mode's setup
  decoDots(){const e=this.bcEdit;if(!e||e.kind!=='mode'||e.display!=='hud')return null;const c=this.modeOwn().changes(k=>this.settings.get(k),this.commonRaw('hud')),feats=new Set(c.feats.map(partOf));
-  return p=>p.kind&&p.kind!=='arnav'?feats.has(p.key):c.layout.some(k=>k.indexOf('hud'+p.key)===0&&/^(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|Scale|ScaleX|ScaleY)$/.test(k.slice(3+p.key.length)));}
+  return p=>p.kind&&p.kind!=='arnav'?feats.has(p.key)||p.kind==='msg'&&feats.has('Msg'):c.layout.some(k=>k.indexOf('hud'+p.key)===0&&/^(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|Scale|ScaleX|ScaleY)$/.test(k.slice(3+p.key.length)));}
 };
 return M;
 };

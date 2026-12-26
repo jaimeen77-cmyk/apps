@@ -33,26 +33,14 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
   assert.strictEqual(W.warmView(c, { oil: 41, target: 80, rpm: 3500 }), v, 'cached');
   assert.strictEqual(W.warmView(c, null), c, 'warm: as set'); assert.strictEqual(W.warmView(c, { oil: 40, target: 80, rpm: 0 }), c, 'As always');
   const { shiftSpec } = require(app + '/shift-alert'); assert.strictEqual(shiftSpec(v, 'S3').shift, 3500); assert(shiftSpec(v, 'S3').red < 3500); }
-// its place: inside what the HUD shows, a HUD feature of its own (kept out of BC pages' layouts)
+// its old place, kept for the screens saved before 1.7.11
 { const r = DC.warmRect(settings({})); assert(r.x >= DC.HUD_VIEW.x && r.x + r.w <= DC.HUD_VIEW.x + DC.HUD_VIEW.w && r.y >= DC.HUD_VIEW.y && r.y + r.h <= DC.HUD_VIEW.y + DC.HUD_VIEW.h, JSON.stringify(r));
   assert.deepStrictEqual(DC.WARM_PARTS.map((p) => p.key), ['Warm']); assert(DC.STRETCH.includes('hudWarm')); }
 // the worker: the state, the view handed to the screens, the badge, the status
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/warmNow = live && config\.appEnabled \? warmUp\.tick\(config, auxNow && auxNow\.oil, engineOn, at\) : null;/.test(src));
   assert(/controller\.tick\(at, WARM\.warmView\(config, warmNow\)\)/.test(src));
-  assert(/warmOverlay\.tick\(warmNow && !accOver\(D\.warmRect\(config\)\) && !\(dangerShown && D\.overlaps\(D\.warmRect\(config\), D\.dangerRect\(config\)\)\)/.test(src)); assert(/warmOverlay\.close\(\)/.test(src)); }
-// overlay (stub drawing: the kit canvas is not loaded on the host)
-{ const Module = require('module'), orig = Module._load;
-  Module._load = function (r) { if (r === './kit/canvas') { class C { constructor(w, h) { this.w = w; this.h = h; this.d = new Uint8Array(w * h * 4); } clear() {} roundRect() {} strokeRoundRect() {} circle() {} text() {} } return { Canvas: C }; } return orig.apply(this, arguments); };
-  const layers = new Map(); let n = 0, up = 0; const client = { image(o) { layers.set(++n, Object.assign({}, o)); return n; }, pixels() { up++; }, set(r, o) { Object.assign(layers.get(r), o); }, drop(r) { layers.delete(r); } };
-  const on = settings({ hudWarm: 'on' }), ov = new W.WarmOverlay(client);
-  ov.tick(null, on, false); assert.strictEqual(layers.size, 0, 'warm: nothing');
-  ov.tick({ oil: 42, target: 80, rpm: 3500 }, on, false); const l = layers.get(1); assert(l.target === 'hud' && l.klass === 'overlay' && l.visible); assert.strictEqual(up, 1);
-  ov.tick({ oil: 42, target: 80, rpm: 3500 }, on, false); assert.strictEqual(up, 1, 'the same degree: no pixels');
-  ov.tick({ oil: 43, target: 80, rpm: 3500 }, on, false); assert.strictEqual(up, 2, 'a degree more: drawn again');
-  ov.tick({ oil: 43, target: 80, rpm: 3500 }, settings({ hudWarm: 'on', hudWarmHidden: true }), false); assert.strictEqual(l.visible, false, 'hidden in Position / size');
-  ov.tick(null, settings({}), true); assert.strictEqual(l.visible, true, 'the Position / size preview');
-  Module._load = orig; }
+  assert(!/warmOverlay/.test(src), 'no badge of its own'); assert(/warm: warmNow/.test(src), '(1.7.11) in turn with the danger alerts'); }
 // the settings screen (with a built stage)
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');
@@ -64,6 +52,6 @@ if (process.argv[2]) {
   p.focus = p.keys().indexOf('hudWarm'); p.activate(); assert.strictEqual(p.open, 'warm');
   const scr = () => p.draw(new Canvas(1600, 520)).targets, tap = (id) => scr().find((t) => t.id === id).run();
   tap('warm-hudWarm-on'); assert.strictEqual(v.hudWarm, 'on'); tap('warm-hudWarmOil-90'); assert.strictEqual(v.hudWarmOil, 90); tap('warm-hudWarmRpm-0'); assert.strictEqual(v.hudWarmRpm, 0); tap('warm-hudWarmShow-10s'); assert.strictEqual(p.config().hudWarmShow, '10s'); tap('warm-hudWarmShow-always'); assert.strictEqual(p.config().hudWarmShow, 'always');
-  tap('warm-place'); assert.strictEqual(p.open, 'layout'); assert(p.selectedLayoutParts().some((x) => x.key === 'Warm')); p.back(); assert.strictEqual(p.open, 'warm', 'back to the warm-up screen');
+  tap('warm-place'); assert.strictEqual(p.open, 'layout'); assert(p.selectedLayoutParts().some((x) => x.key === 'Danger')); p.back(); assert.strictEqual(p.open, 'warm', 'back to the warm-up screen');
 }
 console.log('warm-up: ok');

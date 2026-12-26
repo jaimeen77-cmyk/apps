@@ -35,7 +35,9 @@ const H = 3600000, M = 60000;
   const d = new G.BatteryAlert(); assert.strictEqual(d.tick(c, 75, true, 0), null, 'over the limit'); }
 // in turn every 2 s, in the menu's order
 { const l = G.itemsOf({ low: ['FL'] }, null, { kind: 'rest', mins: 120 }, { kind: 'battery', pct: 58, limit: 60 });
-  assert.deepStrictEqual(l.map((x) => x.kind), ['tpms', 'rest', 'battery']);
+  assert.deepStrictEqual(l.map((x) => x.kind === 'pair' ? x.v.map((y) => y.kind) : x.kind), [['tpms', 'rest'], 'battery'], '(1.7.11) two at a time');
+  assert.deepStrictEqual(G.itemsOf({ low: ['FL'] }, { ice: 2, cold: 8 }).map((x) => x.kind === 'pair' ? x.v.map((y) => [y.kind, y.v.ice, y.v.cold]) : [x.kind, x.v.ice, x.v.cold]), [[['tpms', undefined, undefined], ['ice', 2, null]], ['ice', null, 8]], 'the ice and the cold tyres are two'); assert.deepStrictEqual(G.itemsOf(null, null, null, null, null), []);
+  assert(G.has(l, 'rest') && G.has(l, 'battery') && !G.has(l, 'warm'));
   assert.deepStrictEqual([0, 1999, 2000, 4000, 6000].map((t) => G.turnOf(3, t)), [0, 0, 1, 2, 0]); assert.strictEqual(G.turnOf(1, 5000), 0);
   { const none = { hudCutin: 'off', hudVru: 'off' }; assert(!G.anyOn(settings(none))); assert(G.anyOn(settings(Object.assign({ hudRest: 'on' }, none)))); } }
 // one place; the old tyre / ice places are it
@@ -44,18 +46,32 @@ const H = 3600000, M = 60000;
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/restNow = live && config\.appEnabled \? restAlert\.tick\(config, driveOn, at\) : null;/.test(src));
   assert(/batteryNow = live && config\.appEnabled \? batteryAlert\.tick\(config, auxNow && auxNow\.batteryCharge, driveOn, at\) : null;/.test(src));
-  assert(/dangerOverlay\.tick\(accOver\(D\.dangerRect\(config\), 'Danger'\) \? \[\] : roadNow && !laneShows \? \[\{ kind: 'road', v: roadNow \}\] : DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src));
+  assert(/dangerOverlay\.tick\(turn\.list, config, dangerPv, at - dangerHeld, dangerPlace\)/.test(src)); assert(/alertPlace = alertNow && alertNow\.shown && !alertNow\.preview \? D\.navRect\(config, 'CarAlert'\) : null;/.test(src));
+  assert(/dangerUp = dangerShown && !dangerPv && config\.hudDangerHides === 'on';/.test(src));
   assert(/tpms: !!tpmsNow, ice: !!iceNow, rest: !!restNow, battery: !!batteryNow/.test(src), 'the sounds'); assert(/dangerOverlay\.close\(\)/.test(src)); }
+// (1.7.11, the user) a cut-in / pedestrian / cyclist cuts the others' turn short at once, alone; then the same turn goes on, its 10 s kept
+{ const c = settings({ hudWarm: 'on' }), now = { road: null, tpms: { low: ['FL'] }, ice: { ice: 2, cold: 8 }, warm: { oil: 40 }, rest: { mins: 120 }, battery: null }, kinds = (t) => t.list.map((x) => x.kind === 'pair' ? x.v.map((y) => y.kind).join('+') : x.kind);
+  assert.deepStrictEqual(kinds(G.choose(c, now, false, false)), ['tpms+ice', 'ice+warm', 'rest']);
+  [['cutin', 3], ['vru', 0], ['vru', 1]].forEach(([kind, type]) => { const t = G.choose(c, Object.assign({}, now, { road: { kind, type } }), false, false); assert.deepStrictEqual(kinds(t), ['road']); assert.strictEqual(t.list[0].v.type, type); assert.strictEqual(t.wait, true); });
+  let held = 0; const seen = [], alert = { firstAt: 0 }; for (let at = 0; at <= 8000; at += 100) { const road = at >= 2900 && at < 4900 ? { kind: 'cutin', type: 3 } : null, t = G.choose(c, Object.assign({}, now, { road }), false, false); if (t.wait) { held += 100; G.hold(100, [[now.tpms, alert]]); } seen.push([at, kinds(t)[G.turnOf(t.list.length, at - held)]]); }
+  const at = (ms) => seen.find((x) => x[0] === ms)[1]; assert.deepStrictEqual([0, 2000, 2800, 2900, 4800, 4900, 5900, 6000, 7900, 8000].map(at), ['tpms+ice', 'ice+warm', 'ice+warm', 'road', 'road', 'ice+warm', 'ice+warm', 'rest', 'rest', 'tpms+ice']); assert.strictEqual(alert.firstAt, 2000);
+  assert.deepStrictEqual(kinds(G.choose(c, now, true, false)), []); assert.deepStrictEqual(G.choose(c, now, false, true), { list: [], wait: true }, 'under a vehicle alert with no room: they wait');
+  assert.deepStrictEqual(kinds(G.choose(settings({ hudDangerHidden: true }), now, false, false)), ['warm'], 'hidden before: stays so, the warm-up apart'); assert.deepStrictEqual(kinds(G.choose(settings({ hudWarmHidden: true }), now, false, false)), ['tpms+ice', 'ice+rest']);
+  assert.deepStrictEqual(kinds(G.choose(c, Object.assign({}, now, { warm: { done: true } }), false, false)), ['tpms+ice', 'ice+rest']); }
+// (1.7.11) next to the vehicle alert, not under it nor over the speed; what is under it hidden unless chosen; the first place 8 px up
+{ const c = settings({}), r = DC.dangerRect(c), cam = DC.navRect(c, 'CarAlert'), b = G.beside(r, cam); assert(DC.overlaps(r, cam)); assert(!DC.overlaps(b, cam)); assert.strictEqual(b.y, r.y, 'sideways'); assert(b.x + b.w <= DC.HUD_VIEW.x + DC.HUD_VIEW.w); assert.strictEqual(G.beside(r, null), r); assert.strictEqual(G.beside(r, DC.HUD_VIEW), null, 'no room');
+  assert.strictEqual(c.hudDangerHides, 'on'); assert.strictEqual(settings({ hudDangerClear: 'off' }).hudDangerHides, 'on', 'the old default is no choice'); assert.strictEqual(settings({ hudDangerHides: 'off' }).hudDangerHides, 'off');
+  assert.strictEqual(r.y, 242); assert.strictEqual(DC.dangerRect(settings({ hudDangerOffsetX: 30 })).y, 250, 'moved before: stays'); assert.strictEqual(DC.dangerRect(settings({ hudDangerOffsetY: 0 })).y, 250); assert.strictEqual(settings(c).hudDangerOffsetY, -8, 'read again: the same'); }
 // the overlay and the screens (with a built stage)
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), GB = require(js + '/danger-hud'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config'), P = require(js + '/policy');
   // the overlay: drawn again only at a turn
   { let up = 0; const layers = new Map(); let n = 0; const client = { image: (o) => { n++; layers.set(n, Object.assign({}, o)); return n; }, pixels: () => { up++; }, set: (r, o) => Object.assign(layers.get(r), o), drop: () => {} };
-    const ov = new GB.DangerOverlay(client), c = P.settings({ hudRest: 'on', hudBattery: 'on' }), items = GB.itemsOf(null, null, GB.SAMPLE_REST, GB.SAMPLE_BATTERY);
+    const ov = new GB.DangerOverlay(client), c = P.settings({ hudRest: 'on', hudBattery: 'on' }), items = GB.itemsOf(Object.assign({}, require(js + '/tpms-hud').SAMPLE), null, GB.SAMPLE_REST, GB.SAMPLE_BATTERY), l1 = GB.itemsOf(null, null, GB.SAMPLE_REST, null);
     assert(ov.tick(items, c, false, 0)); assert.strictEqual(up, 1); ov.tick(items, c, false, 1500); assert.strictEqual(up, 1, 'the same within 2 s');
-    ov.tick(items, c, false, 2000); assert.strictEqual(up, 2, 'the next one'); assert.strictEqual(ov.tick([], c, false, 3000), false); assert.strictEqual(layers.get(1).visible, false);
+    ov.tick(items, c, false, 2000); assert.strictEqual(up, 2, 'the next one'); assert(ov.tick(l1, c, false, 2100)); assert.strictEqual(up, 3, 'one alone'); assert.strictEqual(ov.tick([], c, false, 3000), false); assert.strictEqual(layers.get(1).visible, false);
     assert(ov.tick(null, c, true, 0), 'the Position / size preview');
-    assert.strictEqual(ov.tick(items, P.settings({ hudRest: 'on', hudDangerHidden: true }), false, 0), false, 'hidden'); }
+ }
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((s) => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
   const tap = (id) => { const t = p.draw(new Canvas(1600, 520), '', {}).targets.find((x) => x.id === id); assert(t, id); t.run(); };

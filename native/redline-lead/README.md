@@ -180,6 +180,8 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
 - 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
+- 0.15.33: the phone app 1.27 (app 1.7.10): KakaoTalk, texts and calls each with its own switch in the list. The helper is otherwise 0.15.32.
+- 0.15.34: the phone app 1.28 (app 1.7.11): the features by kind, the engine warm-up in the danger alerts' one place. The helper is otherwise 0.15.33.
 - 0.15.32: a shared HUD screen from a phone without the app (app 1.7.8, `screen-in.js`): `/screen` opens only while the car's screen asks (`screen: true`); the phone reads the picture's QR by itself (`jsqr.js`, jsQR 1.4.0, Apache-2.0, `LICENSE-jsQR.txt`) and sends the code alone, kept as `screen-in.txt` in the app's data folder. The phone app 1.26.
 - 0.15.31: the phone app 1.25 (app 1.7.7): size, coordinates and arrows also with the phone on its side. The helper is otherwise 0.15.30.
 - 0.15.30: the same file from the paired phone app 1.24 (app 1.7.6): `/msg/cams`, sealed with its key; the car's screen need not be open.
