@@ -1,5 +1,5 @@
 'use strict';
-// (1.6.104, the user: "nixie tube digits", a switch like the M mark's) The HUD's large white figures (gear, rpm, clock,
+// (1.6.105, the user: "nixie tube digits", a switch like the M mark's) The HUD's large white figures (gear, rpm, clock,
 // speed) as a nixie tube's: a thin bright wire with an orange glow. Only what is drawn white: a warning's red figure and a
 // layout's own coloured figures stay the plain bold ones, so the orange never stands for a warning.
 // By day the wire is thicker and nearly white (the user: will it be readable on the HUD?), after sunset thin and orange,

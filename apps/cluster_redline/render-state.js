@@ -22,7 +22,7 @@ function auxiliary(s,d,side,index){
 }
 function partKey(s,d,name,sub){
  const c=s.config,style=c[d+'AlertStyle'];let value=[];
- const NX=d==='hud'?require('./nixie').look(s):null;   // (1.6.104) the figures' look
+ const NX=d==='hud'?require('./nixie').look(s):null;   // (1.6.105) the figures' look
  if(name==='RpmGauge')value=[c.maxRpm,c.redlineRpm,sub==='track'||sub==='ticks'?null:s.rpm];
  else if(name==='RpmValue')value=[Math.round(s.rpm/10)*10,!!s.shift,NX];
  else if(name==='Alert')value=[c[d+'AlertHidden']?null:alertKey(s)];

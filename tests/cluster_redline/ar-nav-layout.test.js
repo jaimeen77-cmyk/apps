@@ -116,6 +116,17 @@ assert(Math.abs(A.depth({ side: 1, turn: 90, pre: A.PRE_FULL / 2 }) - 0.5) < 1e-
     // (the user: "all looks white") the arrow's colours stay the navigation colour
     const c = A.colours('#37c6ff'); assert.deepStrictEqual(c.pale, [55, 198, 255], 'no white mixed in'); assert(c.deep[0] < 10 && c.deep[1] < 180 && c.deep[2] === 255, 'deeper near: ' + c.deep);
 }
+// (1.6.105, the user: "it takes up room for nothing on every side") every arrow lies inside its box, and the box is no
+// larger than they need (a few px); the arrow is as large as in the 300 x 200 box
+{
+    const u = [1e9, 1e9, -1e9, -1e9], cv = { fill: (p) => p.forEach(([x, y]) => { u[0] = Math.min(u[0], x); u[1] = Math.min(u[1], y); u[2] = Math.max(u[2], x); u[3] = Math.max(u[3], y); }) };
+    for (let turn = 0; turn <= 180; turn += 5) for (let pre = 0; pre <= A.PRE_FULL; pre += 0.5) [-1, 1].forEach((side) => { for (let phase = 0; phase < 8; phase++) A.paint(cv, { side, turn, pre }, A.W, A.H, phase); });
+    assert(u[0] >= 0 && u[1] >= 0 && u[2] <= A.W && u[3] <= A.H, 'every arrow inside its box: ' + u); assert(u[0] < 6 && u[1] < 6 && u[2] > A.W - 6 && u[3] > A.H - 6, 'no empty rim: ' + u);
+    const D = require('../../apps/cluster_redline/display-config'), at = (o) => D.arNavRect(Object.assign({ hudDesign: 'rl-arnav' }, o)), r = at({});
+    assert.deepStrictEqual(r, { x: 294, y: 224, w: 212, h: 142 }, 'where the arrow was: 44, 44 into the old box (250, 180)');
+    // moved, sized and stretched as before: its middle 15 (x size x height) under the old box's
+    const m = at({ hudArNavScale: 80, hudArNavScaleY: 140, hudArNavOffsetX: -40, hudArNavOffsetY: -30 }); assert(Math.abs(m.y + m.h / 2 - (380 - 80 - 30 + 15 * 0.8 * 1.4)) <= 1 && Math.abs(m.x + m.w / 2 - 360) <= 1, JSON.stringify(m));
+}
 // the layout and the HUD (from the built package)
 if (process.argv[2]) {
     const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), HUD = require(js + '/hud-compose'), RL = require(js + '/redline-hud'), { settings } = require(js + '/policy'), RS = require(js + '/render-state');
@@ -141,7 +152,7 @@ if (process.argv[2]) {
       const base = AR.placeView(s3); assert(base && base.v.place === '금호동2가' && base.r.y + base.r.h <= D.arNavRect(s3.config).y, 'the name over the arrow: ' + JSON.stringify(base && base.r));
       s3.config = settings({ hudDesign: 'rl-arnav', hudArPlaceOffsetY: -30, hudArPlaceScale: 150, hudArNavOffsetX: 60, hudArNavScale: 80 });
       const p2 = AR.placeView(s3).r, a2 = D.arNavRect(s3.config); assert(p2.w === 390 && p2.y < base.r.y, 'the name moved and larger: ' + JSON.stringify(p2));
-      assert(a2.w === 240 && a2.x === Math.round((800 - 240) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
+      assert(a2.w === 170 && a2.x === Math.round((800 - 170) / 2 + 60), 'the arrow moved and smaller: ' + JSON.stringify(a2));
       const k1 = RS.key(s3, 'hud'); s3.aux.place = '옥수동'; assert.notStrictEqual(RS.key(s3, 'hud'), k1, 'a new name: a new frame');
       s3.navigation = n; assert.strictEqual(AR.placeView(s3), null, 'guided: no name'); }
     // (1.5.68, the user: "find what takes the CPU") the AR layout's key leaves out what it does not draw (rpm, gear,
@@ -190,7 +201,7 @@ if (process.argv[2]) {
     // (1.5.64, the user: "the whole layout smaller, the M mark too: the arrow did not change") the layout's own place / size
     { const D = require(js + '/display-config'), c0 = settings({ hudDesign: 'rl-arnav' }), c1 = settings({ hudDesign: 'rl-arnav', hudRpmGaugeWidthScale: 60, hudRpmGaugeHeightScale: 60, hudRpmGaugeOffsetX: 30, hudRpmGaugeOffsetY: -40 });
       const a0 = D.arNavRect(c0), a1 = D.arNavRect(c1), p1 = D.arPlaceRect(c1);
-      assert(a1.w === 180 && a1.h === 120 && a1.x === a0.x + 60 + 30 && a1.y === 380 - 120 - 80, 'the arrow follows the whole layout: ' + JSON.stringify(a1));
+      assert(a1.w === 127 && a1.h === 85 && a1.x === a0.x + 43 + 30 && a1.y === Math.round(380 - 200 * 0.6 + 44 * 0.6 - 80 + 0.1), 'the arrow follows the whole layout: ' + JSON.stringify(a1));
       assert(p1.w === 156 && p1.y + p1.h <= a1.y, 'the name over it, smaller too: ' + JSON.stringify(p1));
       assert.deepStrictEqual(D.arNavRect(settings({ hudDesign: 'rl-standard', hudRpmGaugeWidthScale: 60 })), a0, 'another layout: the arrow its own'); }
     // (1.5.63, the user: "the AR navigation shows only with the M mark shown") the M mark hidden: the arrow still drawn

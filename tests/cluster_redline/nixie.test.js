@@ -1,5 +1,5 @@
 'use strict';
-// 1.6.104 (the user: nixie tube digits, a button like the M mark's; thicker and brighter by day, thin and soft after sunset): the large
+// 1.6.105 (the user: nixie tube digits, a button like the M mark's; thicker and brighter by day, thin and soft after sunset): the large
 // white figures of the HUD only, a warning's red one stays plain, nothing moves, each BC page and drive mode its own switch.
 const assert=require('assert'),path=require('path');if(!process.argv[2]){console.log('SKIP: nixie needs a built stage');process.exit(0);}
 const root=path.join(path.resolve(process.argv[2]),'source/javascript'),NX=require(root+'/nixie'),HUD=require(root+'/hud-compose'),RL=require(root+'/redline-hud'),EV=require(root+'/evening'),D=require(root+'/display-config'),{settings}=require(root+'/policy'),{Canvas}=require(root+'/kit/canvas'),{SettingsPage}=require(root+'/settings-ui'),BC=require(root+'/bc-follow'),spec=require(root+'/kit/app-spec.json');

@@ -161,7 +161,7 @@ function favKeys(schema){const skip=k=>k==='appEnabled'||k==='layoutPreview'||/L
 // driver has their own five favourites.
 // (1.3.16: the Position / size save slots of the HUD, cluster and NAV tabs too.)
 function driverKeys(schema){const own=[];for(let n=1;n<=FAV_COUNT;n++)own.push('favorite'+n);['hud','cluster','nav'].forEach(d=>{for(let i=1;i<=3;i++)own.push(d+'LayoutSlot'+i);});return favKeys(schema).concat(own);}
-// (1.6.104) the HUD layouts whose large figures are their own (seven-segment, coloured) or that have none
+// (1.6.105) the HUD layouts whose large figures are their own (seven-segment, coloured) or that have none
 const NO_NIXIE=['digital','vfd','vector','ramp','dial','classic','compass','aux','arnav'];
 const SLOT_COUNT=3,FACE_KEY=/^(hud|cluster)(RlNav|RlClock|RlSpeed|RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|RlCar|RlCarPic|RlGear|RlMode|RlAlert|RlRpm|RlGauge|RlGMeter|RlTemp|RlRead|RlReadA|RlReadB|RlReadC|RlReadD|RlMark|RlNixie)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden)$/;
 const NAV_KEYS=['hudNavOffsetX','hudNavOffsetY','navUniformScale','hudNavWidthScale','hudNavHeightScale','hudTextOffsetX','hudTextOffsetY','hudTextScale','hudLanesOffsetX','hudLanesOffsetY','hudLanesScale','hudNavHidden','hudTextHidden','hudLanesHidden','hudDestOffsetX','hudDestOffsetY','hudDestScale','hudDestHidden'].concat(NAV_STRETCH);
@@ -829,7 +829,7 @@ class SettingsPage{
   });
   // (1.6.89, the user) the M mark shown or not, chosen with the layout; while shown it is a part of its own on Position / size
   if(this.markButton(cfg))this.button(cv,targets,tr('M mark')+' · '+tr(D.markOn(cfg,d)?'On':'Off'),84,448,420,64,()=>this.toggleMark(),D.markOn(cfg,d),'rl-mmark');
-  // (1.6.104, the user: a button like the M mark's) the nixie digits, the HUD's
+  // (1.6.105, the user: a button like the M mark's) the nixie digits, the HUD's
   if(this.nixieButton(cfg))this.button(cv,targets,tr('Nixie digits')+' · '+tr(D.nixieOn(cfg)?'On':'Off'),520,448,420,64,()=>this.toggleNixie(),D.nixieOn(cfg),'rl-nixie');
   if(this.nixieButton(cfg)&&D.nixieOn(cfg)&&NO_NIXIE.includes(now))cv.text(tr('No digits to change here'),952,486,18,'#a8b6c8',{literal:true});
   const lyrics=now==='music';if(lyrics)this.button(cv,targets,tr('Choose the music look'),520,448,420,64,()=>this.openLyrics(),false,'music-lyrics');
@@ -842,7 +842,7 @@ class SettingsPage{
  nixieButton(cfg){return this.display()==='hud'&&cfg.hudDesign!=='rl-music';}
  pickSwitches(cfg){return (this.markButton(cfg)?['mmark']:[]).concat(this.nixieButton(cfg)?['nixie']:[]);}
  toggleNixie(){this.settings.set('hudRlNixieHidden',D.nixieOn(this.config()));this.changed();}
- // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button (1.6.104: and the nixie digits') as that page has it
+ // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button (1.6.105: and the nixie digits') as that page has it
  pageMark(setup,d){D.SWITCHES[d==='hud'?'hud':'cluster'].forEach(k=>this.pageSwitch(setup,d,k));}
  pageSwitch(setup,d,k){const own=setup&&setup.layout&&setup.layout[k],kept=BC.keptOf(this.settings)[d],v=typeof own==='boolean'?own:kept?kept[k]!==false:null;if(v!==null&&v!==(this.settings.get(k)!==false))this.settings.set(k,v);}
  toggleMark(){const d=this.display();this.settings.set(d+'RlMarkHidden',D.markOn(this.config(),d));this.changed();}

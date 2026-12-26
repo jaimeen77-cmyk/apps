@@ -79,7 +79,7 @@ function pagesOf(text,hmi,display){const d=display==='hud'?'hud':'cluster',saved
 function cycleOf(text,hmi){return PAGES[hmi].map(([k])=>k);}
 // The common screens kept (bcCommon). (1.6.89) One that says nothing of the M mark (never pressed there, or kept by a
 // version before) had it off: said here for everyone who reads it, so that a page's mark is never taken for its own.
-// (1.6.104) the nixie digits' switch the same
+// (1.6.105) the nixie digits' switch the same
 function commonOf(text){const all=parse(text,{}),SW=require('./display-config').SWITCHES;['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')SW[d].forEach(k=>{if(v[k]===undefined)v[k]=true;});});return all;}
 /** The common screens kept, whole. (1.6.94) A version before left out a setting never changed: it was at its default. */
 function keptOf(settings){const all=commonOf(settings.get('bcCommon')),c=known(settings);

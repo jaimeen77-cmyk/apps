@@ -66,7 +66,7 @@ function update(now, mode) {
 function addOf(mode, level) { return RECOLOR[mode] ? { mode, k: Math.min(1, level * 2), w: Math.max(0, level * 2 - 1) } : MODES[mode].map((v) => v * level); }
 function current() { return state; }
 let nightMinute = null, nightLevel = 0;
-/** (1.6.104) How far into the night it is, 0 (day) .. 1, whatever the mode; worked out once a minute (nixie.js). */
+/** (1.6.105) How far into the night it is, 0 (day) .. 1, whatever the mode; worked out once a minute (nixie.js). */
 function night(now) { const min = Math.floor(now / MIN); if (min !== nightMinute) { const p = place || SEOUL; nightMinute = min; nightLevel = levelAt(now, p.lat, p.lon); } return nightLevel; }
 function reset() { state = { key: '', add: null }; place = null; minute = null; nightMinute = null; modeNow = 'off'; }
 /**

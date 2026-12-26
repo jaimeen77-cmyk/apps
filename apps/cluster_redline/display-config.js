@@ -93,17 +93,20 @@ Object.assign(defaults,{hudWeather:'off',hudWeatherOffsetX:0,hudWeatherOffsetY:0
 // (1.5.53, the user) the music line (music-overlay.js): the cover, the title and the artist over any layout; off by default
 // (it needs the lead-car helper 0.13.23); at the bottom in the middle, 340 x 88 at 100 % (1.5.58, the user: narrower, the title on two lines; was 420 x 72)
 // (1.5.62, the user: "the AR navigation's place and size adjustable; too big by default") the AR navigation layout's
-// arrow (and the dong name over it): 300 x 200 at 100 %, at the bottom middle of the HUD (its bottom kept when scaled)
+// arrow (and the dong name over it): 300 x 200 at 100 % (212 x 142 since 1.6.105), at the bottom middle of the HUD (its bottom kept when scaled)
 // (1.5.64, the user: "the dong name's size and place too") the dong name its own part over the arrow: 260 x 40 at 100 %
-const AR_PARTS=[{key:'ArNav',label:'AR navigation',prefix:'hudArNav',scale:'hudArNavScale',w:300,h:200},{key:'ArPlace',label:'AR text (dong name)',prefix:'hudArPlace',scale:'hudArPlaceScale',w:260,h:40}];
+const AR_PARTS=[{key:'ArNav',label:'AR navigation',prefix:'hudArNav',scale:'hudArNavScale',w:212,h:142},{key:'ArPlace',label:'AR text (dong name)',prefix:'hudArPlace',scale:'hudArPlaceScale',w:260,h:40}];
 // the dong name just over the arrow as drawn (not following the arrow's own up / down; the whole layout's followed)
-function arPlaceRect(cfg){const W0=arWhole(cfg),s=(cfg.hudArPlaceScale||100)/100*W0.g,w=Math.round(260*s),h=Math.round(40*s),top=arNavRect(cfg).y-(cfg.hudArNavOffsetY||0)-4;return grown(cfg,'hudArPlace',{x:Math.round((800-w)/2+(cfg.hudArPlaceOffsetX||0)+W0.ox),y:Math.round(top-h+(cfg.hudArPlaceOffsetY||0)),w,h});}
+function arPlaceRect(cfg){const W0=arWhole(cfg),s=(cfg.hudArPlaceScale||100)/100*W0.g,w=Math.round(260*s),h=Math.round(40*s),a=(cfg.hudArNavScale||100)/100*W0.g,top=Math.max(HUD_VIEW.y,Math.round(380-100*a-100*a*(cfg.hudArNavScaleY||100)/100+W0.oy))-4;return grown(cfg,'hudArPlace',{x:Math.round((800-w)/2+(cfg.hudArPlaceOffsetX||0)+W0.ox),y:Math.round(top-h+(cfg.hudArPlaceOffsetY||0)),w,h});}
 Object.assign(defaults,{hudArPlaceOffsetX:0,hudArPlaceOffsetY:0,hudArPlaceScale:100,hudArPlaceHidden:false});
 // (1.5.64, the user: "made the whole layout smaller, with the M mark too: the arrow did not change") the AR layout's
 // whole-layout place and size (Position / size -> layout: hudRpmGauge, x in HUD px, y in 1/240 of the HUD) move and
 // scale the arrow and the dong name as well, on top of their own
 function arWhole(cfg){if(cfg.hudDesign!=='rl-arnav')return {g:1,ox:0,oy:0};const g=Math.max(0.2,Math.min(2,(cfg.hudRpmGaugeWidthScale||100)/100));return {g,ox:cfg.hudRpmGaugeOffsetX||0,oy:(cfg.hudRpmGaugeOffsetY||0)*2};}
-function arNavRect(cfg){const W0=arWhole(cfg),s=(cfg.hudArNavScale||100)/100*W0.g,w=Math.round(300*s),h=Math.round(200*s);return grown(cfg,'hudArNav',{x:Math.round((800-w)/2+(cfg.hudArNavOffsetX||0)+W0.ox),y:Math.round(380-h+(cfg.hudArNavOffsetY||0)+W0.oy),w,h});}
+// (1.6.105, the user: "it takes up room for nothing on every side") 212 x 142, all that any of its turns draws (ar-nav.js
+// BOX), was 300 x 200: the empty rim gone, the arrow itself as large and where it was. The old box's middle is 100 over its
+// bottom, this one's 15 lower (15 times the height's stretch too)
+function arNavRect(cfg){const W0=arWhole(cfg),s=(cfg.hudArNavScale||100)/100*W0.g,w=Math.round(212*s),h=Math.round(142*s),mid=380-100*s+15*s*(cfg.hudArNavScaleY||100)/100;return grown(cfg,'hudArNav',{x:Math.round((800-w)/2+(cfg.hudArNavOffsetX||0)+W0.ox),y:Math.round(mid-h/2+(cfg.hudArNavOffsetY||0)+W0.oy),w,h});}
 Object.assign(defaults,{hudArNavOffsetX:0,hudArNavOffsetY:0,hudArNavScale:100,hudArNavHidden:false});
 const MUSIC_PARTS=[{key:'Music',label:'Music',prefix:'hudMusic',scale:'hudMusicScale',w:340,h:88}];
 function musicRect(cfg){const s=(cfg.hudMusicScale||100)/100,w=Math.round(340*s),h=Math.round(88*s);return grown(cfg,'hudMusic',{x:Math.round((800-w)/2+(cfg.hudMusicOffsetX||0)),y:Math.round(384+(cfg.hudMusicOffsetY||0)),w,h});}
@@ -189,7 +192,7 @@ function partHidden(cfg,d,key){return !!cfg[d+key+'Hidden']||/^RlRead[A-D]$/.tes
 function readPlace(cfg,d,key,b,B){const s=d+sideOf(key),r=d+key,n=(k,v)=>cfg[k]||v,sx=n(s+'WidthScale',100)/100,sy=n(s+'HeightScale',100)/100;
  return {[r+'OffsetX']:n(s+'OffsetX',0)+n(r+'OffsetX',0)+(b.x+b.w/2-B.x-B.w/2)*(sx-1),[r+'OffsetY']:n(s+'OffsetY',0)+n(r+'OffsetY',0)+(b.y+b.h/2-B.y-B.h/2)*(sy-1),
   [r+'WidthScale']:n(r+'WidthScale',100)*sx,[r+'HeightScale']:n(r+'HeightScale',100)*sy,[r+'Hidden']:partHidden(cfg,d,key)};}
-// (1.6.104) the layout picker's switches: a display's own, whatever its layout; undefined is off. The nixie digits: the HUD only
+// (1.6.105) the layout picker's switches: a display's own, whatever its layout; undefined is off. The nixie digits: the HUD only
 const SWITCHES={hud:['hudRlMarkHidden','hudRlNixieHidden'],cluster:['clusterRlMarkHidden']};
 defaults.hudRlNixieHidden=true;
 function nixieOn(cfg){return cfg.hudRlNixieHidden===false;}

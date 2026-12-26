@@ -42,7 +42,7 @@ function metricUnitSize(cv,value,unit,width,size) {
     const natural=cv.textWidth(unit,TYPE.rpmUnit,{font:'bold',literal:true});
     return Math.max(TYPE.unit,Math.min(TYPE.rpmUnit,TYPE.rpmUnit*Math.max(0,width-nw-8)/Math.max(1,natural)));
 }
-// (1.6.104) the figure as a nixie tube's when that is on (n: nixie.js look) and it is white
+// (1.6.105) the figure as a nixie tube's when that is on (n: nixie.js look) and it is white
 function figure(cv,value,x,y,size,tint,font,n) {
     if(n!==null&&typeof cv.blit==='function'&&NIXIE.mine(value,size,tint,'rpm')){NIXIE.draw(cv,value,x,y,size,cv.textWidth(value,size,{font,literal:true}),n);return;}
     cv.text(value,x,y,size,tint,{font,literal:true});

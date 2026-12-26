@@ -17,15 +17,19 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.15) on the phone. Update the lead-car helper to 0.15.17 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.15) on the phone. Update the lead-car helper to 0.15.18 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.6.104: nixie digits, and the M mark on the phone
+## 1.6.105: nixie digits, the M mark on the phone, a smaller AR navigation box
 
 On the HUD's layout picker (Design), **Nixie digits** beside the M mark shows the large white figures (gear, rpm, clock) like an old tube clock: thick and bright by day, thin and soft after sunset. Red warning figures and the small readouts stay as they are. The car's own speed is drawn by the car and does not change.
 
-The phone app 1.15 has the **M mark** and **Nixie digits** on its Decorate tab too, and the M mark is dragged and sized there. Not tried in a car or on a phone yet.
+The phone app 1.15 has the **M mark** and **Nixie digits** on its Decorate tab too, and the M mark is dragged and sized there.
+
+**AR navigation** takes half the room it did, in the car app and the phone app. The arrow is as large and in the same place; only the empty rim is gone. The width left is what the left and right turns use.
+
+Not tried in a car or on a phone yet.
 
 ## 1.6.103: phone app 1.14, parts moved one by one
 

@@ -8,7 +8,7 @@ function text(c,v,x,y,size,col,o,grow){
 }
 function look(cv,o){
  const grow=o&&o.grow||1;
- const N=o&&o.nixie;   // (1.6.104) the large white figures as a nixie tube's (nixie.js)
+ const N=o&&o.nixie;   // (1.6.105) the large white figures as a nixie tube's (nixie.js)
  const T=(v,x,y,size,col,opt)=>N&&cv.nixie&&require('./nixie').mine(v,size,col,N.part)?cv.nixie(v,x,y,size*grow,N.night,Object.assign({font:'bold'},opt)):text(cv,v,x,y,size,col,opt,grow),TW=(v,size,opt)=>cv.textWidth(v,size*grow,opt);
  return new Proxy(cv,{get(t,p){if(p==='text')return T;if(p==='textWidth')return TW;const v=t[p];return typeof v==='function'?v.bind(t):v;}});
 }
