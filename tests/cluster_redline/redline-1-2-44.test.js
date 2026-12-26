@@ -9,24 +9,25 @@ let clock=2e12;const realNow=Date.now;Date.now=()=>clock;
 function fresh(){const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});let writes=0;
  const store={schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;writes++;},setMany:o=>{Object.assign(values,o);writes++;}};
  return {values,store,page:new SettingsPage(store,()=>{},'test'),writes:()=>writes};}
+const MF=require(root+'/mode-fav');
 const aux=(mode,items)=>JSON.stringify({mode,items});
 function setup(S,hud,cluster,extra){const p=S.page;p.selectTab(1);S.store.setMany(p.designSwitch(hud));p.selectTab(2);S.store.setMany(p.designSwitch(cluster));S.store.setMany(extra||{});p.selectTab(4);}
 // the setup as the app sees it: every key a favourite covers, unset ones at their default
 const def=k=>{const d=spec.settings.find(s=>s.key===k);return d&&d.default!==undefined?d.default:DEFAULTS[k];};
-const snapshot=S=>{const o={};Object.keys(S.values).concat(Object.keys(DEFAULTS)).forEach(k=>{if(!/^favorite\d|LayoutSlot|^appEnabled$|^layoutPreview$|^_/.test(k))o[k]=S.values[k]!==undefined?S.values[k]:def(k);});return JSON.stringify(o,Object.keys(o).sort());};
+const snapshot=S=>{const o={};Object.keys(S.values).concat(Object.keys(DEFAULTS)).forEach(k=>{if(MF.mine('hud',k)&&!/^favorite\d|LayoutSlot|^appEnabled$|^layoutPreview$|^_/.test(k))o[k]=S.values[k]!==undefined?S.values[k]:def(k);});return JSON.stringify(o,Object.keys(o).sort());};
 
 assert.strictEqual(TABS.length,6);assert.strictEqual(TABS[4],'Favorites');
 
 // 1. Register: compact, overwrite needs a second press within 4 s.
 {
- const S=fresh(),p=S.page;setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost','torque','outside']),clusterAuxConfig:aux('gauges',['boost','oil']),hudRlGaugeOffsetX:20,shiftRpm:6200,shiftGoal:'eco',clusterYieldGuidance:'nosport',navColor:Object.keys({})[0]||S.values.navColor});
+ const S=fresh(),p=S.page;setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost','torque','outside']),clusterAuxConfig:aux('gauges',['boost','oil']),hudRlGaugeOffsetX:20,hudWeatherOffsetX:62,shiftRpm:6200,shiftGoal:'eco',clusterYieldGuidance:'nosport',navColor:Object.keys({})[0]||S.values.navColor});
  assert(p.registerFavorite(1));const raw=S.values.favorite1;assert(raw.length<3000,'favourite size '+raw.length);
- S.values.shiftRpm=6000;assert.strictEqual(p.registerFavorite(1),false,'first press over a saved favourite only arms');assert.strictEqual(JSON.parse(S.values.favorite1).values.shiftRpm,6200);
- clock+=1000;assert(p.registerFavorite(1),'second press within 4 s overwrites');assert.strictEqual(JSON.parse(S.values.favorite1).values.shiftRpm,6000);
- S.values.shiftRpm=5800;clock+=1000;p.registerFavorite(1);clock+=5000;assert.strictEqual(p.registerFavorite(1),false,'an old arm expires');
+ S.values.hudWeatherOffsetX=60;assert.strictEqual(p.registerFavorite(1),false,'first press over a saved favourite only arms');assert.strictEqual(JSON.parse(S.values.favorite1).values.hudWeatherOffsetX,62);
+ clock+=1000;assert(p.registerFavorite(1),'second press within 4 s overwrites');assert.strictEqual(JSON.parse(S.values.favorite1).values.hudWeatherOffsetX,60);
+ S.values.hudWeatherOffsetX=58;clock+=1000;p.registerFavorite(1);clock+=5000;assert.strictEqual(p.registerFavorite(1),false,'an old arm expires');
 }
 
-// 2. Load brings back the whole setup (designs, layouts, auxiliary, basic, navigation), leaves the app's run state.
+// 2. Load brings back the HUD's whole look (design, layout, auxiliary, navigation; 1.6.120: nothing else), leaves the app's run state.
 {
  const S=fresh(),p=S.page;
  setup(S,'rl-luxury','rl-sportdial',{hudAuxConfig:aux('values',['oil','boost']),hudRlGaugeOffsetX:20,clusterRlGaugeOffsetY:-10,shiftRpm:6200,shiftGoal:'eco',clusterYieldGuidance:'nosport'});p.registerFavorite(1);const A=snapshot(S);

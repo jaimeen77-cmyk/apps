@@ -28,7 +28,8 @@ for(const d of ['hud','cluster']){
    BC.setNow({cluster:d==='cluster',hud:d==='hud'});f.here('trip');assert(on());if(common==='old'){const all=JSON.parse(v.bcCommon);delete all[d][mk];v.bcCommon=JSON.stringify(all);}};
   start();v.favorite1='';page.registerFavorite(1);assert.notStrictEqual(JSON.parse(v.favorite1).values[mk],false,d+' '+common+': the page\'s mark is not in the favourite');
   start();v.favorite2=JSON.stringify({version:1,savedAt:1,values:{[d+'Design']:'rl-dial',[mk]:false,['all'+N+'Output']:'bc',['sport'+N+'Output']:'redline'}});page.lastFavLoad=0;page.loadFavorite(2);BC.setNow({cluster:false,hud:false});
-  assert.strictEqual(v[d+'Design'],'rl-dial');assert(on(),d+' '+common+': the favourite\'s mark is there as BC mode ends');v.favorite1=v.favorite2='';}
+  if(d==='hud'){assert.strictEqual(v[d+'Design'],'rl-dial');assert(on(),d+' '+common+': the favourite\'s mark is there as BC mode ends');}
+  else{assert.strictEqual(v[d+'Design'],'rl-standard','(1.6.120) a favourite does not load the cluster');assert.strictEqual(on(),common==='off'?false:on());}v.favorite1=v.favorite2='';}
  // a drive mode's own screen: the same button and part
  {v[mk]=true;page.selectTab(d==='hud'?1:2);page.modeEdit(d,'sport');tap('rl-mmark');tap('rl-arc');page.choose(2);assert(page.layoutParts().some(p=>p.key==='RlMark'));tap('done');const s=JSON.parse(v[d+'ModeSetup']).sport.screen;assert.strictEqual(s.layout[mk],false);assert(!on(),'the common screen as it was');assert.strictEqual(D.screenValues(s,d)[mk],false);}
  f.stop();}

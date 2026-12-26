@@ -9,7 +9,7 @@ function page(saved){const v={};spec.settings.forEach(s=>{v[s.key]=s.default;});
  const st={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},setMany:o=>{writes++;Object.assign(v,o);}};const p=new SettingsPage(st,()=>{},'');p.tab=4;return {p,v,writes:()=>writes};}
 const lang=S.language,run=(l,fn)=>{S.language=()=>l;try{fn();}finally{S.language=lang;}};
 const changed={hudDesign:'rl-standard',sportHudOutput:'off',driverProfiles:'on',hudLayoutSlot1:'{"version":1,"values":{}}',clusterLayoutSlot2:'{"version":1,"values":{}}'};
-for(let n=1;n<=5;n++)changed['favorite'+n]=JSON.stringify({version:1,savedAt:n,values:{hudDesign:'rl-standard',shiftRpm:6000+n*100}});
+for(let n=1;n<=5;n++)changed['favorite'+n]=JSON.stringify({version:1,savedAt:n,values:{hudDesign:'rl-standard',hudWeatherOffsetX:n*10,shiftRpm:6000+n*100}});
 const kept=v=>Object.keys(changed).filter(k=>/^favorite|LayoutSlot|^driverProfiles$/.test(k)).forEach(k=>assert.strictEqual(v[k],changed[k],k+' kept'));
 run('en',()=>{
  const {p,v,writes}=page(Object.assign({},changed));
@@ -20,8 +20,8 @@ run('en',()=>{
  assert.notStrictEqual(v.hudDesign,'rl-standard');assert.strictEqual(v.sportHudOutput,spec.settings.find(s=>s.key==='sportHudOutput').default,'back to default');
  kept(v);
  // a favourite still loads after the reset
- p.lastFavLoad=0;assert(p.loadFavorite(3));assert.strictEqual(v.shiftRpm,6300,'favourite 3 loads');kept(v);
- assert(D.rpmOutput(settings(v),'Cluster','SPORT'),'English: the cluster default as before');
+ p.lastFavLoad=0;assert(p.loadFavorite(3));assert.deepStrictEqual([v.hudDesign,v.hudWeatherOffsetX],['rl-standard',30],'favourite 3 loads');assert.strictEqual(v.shiftRpm,spec.settings.find(s=>s.key==='shiftRpm').default,'(1.6.120) the HUD only');kept(v);
+ assert(!D.rpmOutput(settings(v),'Cluster','SPORT'),'(1.6.120) the cluster stays as the reset left it');
  // armed only for 4 s
  const q=page(Object.assign({},changed));q.p.resetAll(1000);q.p.resetAll(6000);assert.strictEqual(q.writes(),0,'second press too late: asks again');
 });

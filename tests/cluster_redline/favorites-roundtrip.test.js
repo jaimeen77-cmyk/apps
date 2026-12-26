@@ -20,7 +20,9 @@ try{
  assert(Object.keys(A).length>250,'checked '+Object.keys(A).length);
  Object.assign(v,A);p.registerFavorite(1);clock+=5000;Object.keys(A).forEach(k=>{v[k]=def(k);});
  p.favAction(1,1);clock+=2000;p.favAction(1,1);
- const bad=Object.keys(A).filter(k=>v[k]!==A[k]&&!OUT.includes(k));
+ // (1.6.120, the user) only the HUD's look comes back: the cluster, the drive modes and what fits the car stay as they are
+ const MF=require(root+'/mode-fav'),look=k=>MF.mine('hud',k),bad=Object.keys(A).filter(k=>look(k)&&v[k]!==A[k]&&!OUT.includes(k)),more=Object.keys(A).filter(k=>!look(k)&&v[k]!==def(k));
+ assert(Object.keys(A).filter(look).length>150);assert.deepStrictEqual(more,[],'loaded though not the HUD\'s look: '+more.join(' '));
  assert.deepStrictEqual(bad,[],'not kept in a favourite: '+bad.join(' '));
- console.log('PASS: a favourite keeps '+(Object.keys(A).length-Object.keys(A).filter(k=>OUT.includes(k)).length)+' HUD / cluster / navigation settings (every part\'s place, size, hidden flag and every option); only Hidden settings, removed features and checks stay out');
+ console.log('PASS: a favourite keeps '+Object.keys(A).filter(k=>look(k)&&!OUT.includes(k)).length+' HUD / navigation settings (every part\'s place, size, hidden flag and every option); the cluster, the drive modes, the car\'s own values, Hidden settings and checks stay out');
 }finally{Date.now=now;}

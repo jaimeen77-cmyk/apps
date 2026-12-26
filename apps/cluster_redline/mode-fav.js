@@ -28,13 +28,6 @@ function withoutFavs(text, d, values, get, schema) {
     D.MODE_GROUPS.forEach((g) => { const n = numberOf(all[g].out), fav = n && parse(get('favorite' + n)); out[g] = !n ? { out: all[g].out } : fav ? { out: entryOf(valuesOf(fav, schema), d, g).out } : { out: 'stock' }; if (all[g].screen) out[g].screen = all[g].screen; });
     return JSON.stringify(out);
 }
-/** A loaded setup, with the groups set to a favourite now left so. */
-function keepFavs(text, d, now) {
-    if (typeof now[d + 'ModeSetup'] !== 'string' || now[d + 'ModeSetup'].indexOf('"fav') < 0) return text;
-    const cur = D.modeSetup(now, d), all = D.modeSetupCopy(Object.assign({}, now, { [d + 'ModeSetup']: typeof text === 'string' ? text : '' }), d), out = {};
-    D.MODE_GROUPS.forEach((g) => { const e = numberOf(cur[g].out) ? cur[g] : all[g]; out[g] = { out: e.out }; if (e.screen) out[g].screen = e.screen; });
-    return JSON.stringify(out);
-}
 /** The background app's settings for the drive mode now. */
 class ModeFav {
     // o: { get(key), schema(), settings(raw) }
@@ -66,4 +59,4 @@ class ModeFav {
         return config;
     }
 }
-module.exports = { ModeFav, numberOf, used, entryOf, valuesOf, withoutFavs, keepFavs, parse, mine, COUNT };
+module.exports = { ModeFav, numberOf, used, entryOf, valuesOf, withoutFavs, parse, mine, COUNT };

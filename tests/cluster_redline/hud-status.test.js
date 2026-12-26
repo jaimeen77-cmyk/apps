@@ -1,6 +1,6 @@
 'use strict';
 // 1.6.120 (a cafe user): every drive mode set to the stock display, yet the HUD tab said "Redline shown". The line names the
-// drive mode, tells the guidance alone from the Redline screen, and loading a favourite says when it changes the drive modes.
+// drive mode, tells the guidance alone from the Redline screen. A favourite is only the HUD's look as it was seen when registered.
 const assert=require('assert'),path=require('path'),{EventEmitter}=require('events'),root=path.join(path.resolve(process.argv[2]),'source/javascript');
 const {Outputs}=require(root+'/outputs'),D=require(root+'/display-config'),{settings}=require(root+'/policy'),{tr}=require(root+'/strings');
 const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json');
@@ -27,11 +27,22 @@ for(const guided of [false,true])assert.strictEqual(line('ADAPTIVE',guided),tr('
 assert(line('COMFORT',false).endsWith(STOCK));
 // the whole line fits its place on the HUD tab
 vals.hudModeSetup=setup({});line('ADAPTIVE',true);{const cv=new Canvas(1600,520),said=[],text=cv.text;cv.text=function(s){said.push(String(s));return text.apply(this,arguments);};page.selectTab(1);page.draw(cv,null,page.liveState);assert(said.some(s=>s.endsWith(NAV)),'not cut');}
-// a favourite made with the Redline app in the modes, loaded over the stock display: said; the same modes: just loaded
-vals.hudModeSetup=setup({sport:{out:'redline'},comfort:{out:'redline'}});assert(page.registerFavorite(1));
+// (the user: a favourite is only the HUD's look) loaded over modes set to the stock display: they stay so, and it says where it went
+vals.hudModeSetup=setup({sport:{out:'redline'},comfort:{out:'redline'}});vals.hudDesign='rl-standard';assert(page.registerFavorite(1));
 const load=how=>{page.lastFavLoad=0;page.favMessage=null;page[how](1);const m=page.favMessage.text;page.endFavTry();return m;};
 for(const how of ['tryFavorite','loadFavorite']){
- vals.hudModeSetup=setup({});assert.strictEqual(load(how),tr('Loaded, drive-mode display too'),how);assert.strictEqual(D.modeSetup(page.config(),'hud').comfort.out,'redline');
- vals.hudDesign=vals.hudDesign==='rl-calm'?'rl-standard':'rl-calm';assert.strictEqual(load(how),tr('Loaded'),how);
+ const other=()=>{vals.hudDesign='rl-gg';},stock=setup({});
+ other();vals.hudModeSetup=stock;vals.engineProfile='diesel';vals.clusterDesign='rl-arc';line('COMFORT',false);assert.strictEqual(load(how),tr('Loaded into the common screen'),how+': Comfort shows the stock display');
+ assert.strictEqual(vals.hudModeSetup,stock,'the drive modes stay as set');assert.strictEqual(vals.hudDesign,'rl-standard');assert.deepStrictEqual([vals.engineProfile,vals.clusterDesign],['diesel','rl-arc'],'and all the rest');
+ other();vals.hudModeSetup=setup({comfort:{out:'redline'}});line('COMFORT',false);assert.strictEqual(load(how),tr('Loaded'),how);
 }
-console.log('PASS: the HUD status line: the drive mode, the guidance alone, the stock display; a favourite that changes the drive modes');process.exit(0);
+// registered: what the HUD shows then. The mode's own screen, the mode's favourite, or on the stock display the common screen
+{const look=n=>page.favValues(page.favorite(n)),reg=n=>{vals['favorite'+n]='';assert(page.registerFavorite(n));const f=look(n);assert(D.MODE_GROUPS.every(g=>D.modeSetup({hudModeSetup:f.hudModeSetup},'hud')[g].out==='redline'),'shows its look in every mode');assert.strictEqual(JSON.parse(vals['favorite'+n]).values.engineProfile,undefined);return f;};
+ vals.hudDesign='rl-gg';vals.hudRpmGaugeOffsetX=0;vals.hudWeather='always';vals.hudModeSetup=setup({sport:{out:'redline',screen:{design:'rl-dial',layout:{hudRpmGaugeOffsetX:33}}},eco:{out:'fav1'}});
+ line('SPORT',false);let f=reg(2);assert.deepStrictEqual([f.hudDesign,f.hudRpmGaugeOffsetX,f.hudWeather],['rl-dial',33,'always']);
+ line('ECO_PRO',false);f=reg(3);assert.strictEqual(f.hudDesign,look(1).hudDesign,'the favourite in use');
+ line('COMFORT',false);f=reg(4);assert.deepStrictEqual([f.hudDesign,f.hudRpmGaugeOffsetX],['rl-gg',0]);
+ // one registered before 1.6.120 holds everything: its HUD part, with its own screen for the mode now
+ vals.favorite5=JSON.stringify({version:1,savedAt:1,values:{hudDesign:'rl-arc',engineProfile:'m',hudModeSetup:setup({comfort:{out:'redline',screen:{design:'rl-calm'}}})}});
+ const modes=vals.hudModeSetup;page.lastFavLoad=0;page.loadFavorite(5);assert.deepStrictEqual([vals.hudDesign,vals.engineProfile,vals.hudModeSetup],['rl-calm','diesel',modes]);}
+console.log('PASS: the HUD status line: the drive mode, the guidance alone, the stock display; a favourite keeps and loads only the HUD\'s look as it was seen');process.exit(0);
