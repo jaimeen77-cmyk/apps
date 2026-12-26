@@ -29,14 +29,14 @@ parts.forEach(g=>D[g].forEach(p=>{if(!p||!p.prefix)return;['OffsetX','OffsetY','
  assert(applied.length,'the trip page applied');assert.strictEqual(v.hudDesign,'rl-standard');assert.strictEqual(v.hudRpmGaugeOffsetX,12,'with the design\'s places');
  assert.strictEqual(v.hudWeatherOffsetX,-30);assert.strictEqual(v.hudWeatherOffsetY,8);assert.notStrictEqual(v.hudWeatherHidden,true,'the weather stays where it was set');
  f.stop();BC.setNow({cluster:false,hud:false});}
-// the settings screen: a BC page or a drive mode's own screen set up there keeps no feature place, and the weather
-// moved meanwhile stays moved (modeEditEnd put every kept place back, the weather's too)
+// the settings screen: a BC page or a drive mode's own screen set up there keeps no feature place in its layout; (1.7.4)
+// one moved meanwhile is the page's or mode's own, among its features
 {const {SettingsPage}=require(path.join(js,'settings-ui'));
  const v={};spec.settings.forEach(s=>v[s.key]=s.default);Object.keys(D.defaults).forEach(k=>{if(v[k]===undefined)v[k]=D.defaults[k];});
  const settings={schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange:()=>{}};
  const page=new SettingsPage(settings,()=>{},spec.version);
  assert(page.bcLayoutKeys('hud').includes('hudRpmGaugeOffsetX'));assert(!page.bcLayoutKeys('hud').some(k=>/^hud(Weather|Lanes|Headway|Pdc|Door|Light|Acc|Turn)/.test(k)),'no feature place kept for a page');
  page.modeEdit('hud','sport');settings.set('hudWeatherOffsetX',44);settings.set('hudRpmGaugeOffsetX',9);page.modeEditEnd(true);
- assert.strictEqual(v.hudWeatherOffsetX,44,'the weather moved while a mode\'s screen was set up: kept');assert.strictEqual(v.hudRpmGaugeOffsetX,0,'the design\'s place: the mode\'s, the common one back');
- const scr=D.modeSetup(page.config(),'hud').sport.screen;assert.strictEqual(scr.layout.hudRpmGaugeOffsetX,9);assert(!('hudWeatherOffsetX' in scr.layout));}
+ assert.strictEqual(v.hudWeatherOffsetX,0,'(1.7.4, the user: a mode keeps its features) the weather moved while a mode\'s screen was set up: the mode\'s, the common one back');assert.strictEqual(v.hudRpmGaugeOffsetX,0,'the design\'s place: the mode\'s, the common one back');
+ const scr=D.modeSetup(page.config(),'hud').sport.screen;assert.strictEqual(scr.layout.hudRpmGaugeOffsetX,9);assert(!('hudWeatherOffsetX' in scr.layout));assert.strictEqual(scr.features.v.hudWeatherOffsetX,44,'among its features');}
 console.log('bc-feature-places: ok');

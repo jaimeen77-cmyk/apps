@@ -21,6 +21,14 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.4: each drive mode and BC page keeps its own features
+
+- **This mode only** in Drive-mode display and **Set screen** in BC mode keep the features as they are at **Done** (on and off, place, size, colour) with the layout.
+- Example: every feature off, save Sport; a few on, save Comfort: Sport shows none, Comfort only those. BC pages each keep their own too.
+- Set up again, the saved features come up. **Take the common features** puts in those set in the menus now.
+- **From phone** in Drive-mode display brings the features too.
+- Screens made before are unchanged. To give one its own features, open it and go through to **Done** once. Not tried in a car yet.
+
 ## 1.7.3: feature settings made in the phone app stay in every screen
 
 - What is changed and saved under **표시 항목** (Shown items) in the HUD message app goes into every saved screen and into new ones. The design, readouts, places and sizes stay each screen's own.
