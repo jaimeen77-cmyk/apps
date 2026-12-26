@@ -113,7 +113,8 @@ function itemOf(h) {
     return any ? out : null;
 }
 // the cover picture's file, read only where the car keeps them: its size, kind and pixel size (PNG / JPEG headers)
-const COVER_DIRS = ['/var/cache/projectedmodes/', '/mnt/share/ent/covers/'];
+// 0.15.24 (the user's probe.txt, 1.6.114): CarPlay's /tmp/mediaramdisk_hu/covers/cover_MGU_MediaEngineWifi_<n>.jpg, a baseline JPEG 544 x 544
+const COVER_DIRS = ['/var/cache/projectedmodes/', '/mnt/share/ent/covers/', '/tmp/mediaramdisk_hu/covers/'];
 function coverOf(p) {
     if (typeof p !== 'string' || !COVER_DIRS.some((d) => p.indexOf(d) === 0) || p.indexOf('..') >= 0) return 'not read (' + p + ')';
     let st, b; try { st = fs.statSync(p); const fd = fs.openSync(p, 'r'); b = Buffer.alloc(Math.min(st.size, 65536)); fs.readSync(fd, b, 0, b.length, 0); fs.closeSync(fd); } catch (e) { return p + ': ' + (e.code || 'error'); }

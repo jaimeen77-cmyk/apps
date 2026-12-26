@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.115 (album covers with CarPlay), lead helper 0.15.24
+
+- The user's probe.txt (1.6.114) had the cause: CarPlay keeps its covers in `/tmp/mediaramdisk_hu/covers/` (a baseline JPEG, 544 x 544), a folder the helper did not read. It does now; the cluster's and the HUD's music show the cover instead of the note.
+- CarPlay sends a new song's title first and names its cover up to a second later. The last cover stays for up to 1.5 s in between, so the note does not flash at each song. A song without a cover shows the note after that.
+- Not tried in a car. Tests: `cover-log`, `music-change-speed`.
+
 ## HUD Redline 1.6.114 (value check: the album cover with an iPhone), lead helper 0.15.23
 
 - The user: with an iPhone the cluster's Music layout shows only the note. The note stands for a song that came without a cover. The helper reads covers only where Android Auto and the USB keep them; where CarPlay keeps them, and in what kind, was never seen in a car.
