@@ -1196,6 +1196,7 @@ class SettingsPage{
   [['off',tr('Off')]].concat(D.REST_HOURS.map((h,i,a)=>[h,restHours(h)+(i===a.length-1?' '+tr('driving'):'')])).forEach((o,i)=>this.button(cv,local,o[1],420+i*210,146,200,56,()=>{if(o[0]==='off')S('hudRest','off');else{this.settings.set('hudRest','on');S('hudRestHours',o[0]);}},o[0]==='off'?cfg.hudRest!=='on':cfg.hudRest==='on'&&cfg.hudRestHours===o[0],'rest-hudRestHours-'+o[0]));
   cv.text(tr('Again'),100,252,24,'#f3f5f7',{literal:true});
   [['30m',tr('Every 30 min')],['once',tr('Only once')]].forEach((o,i)=>this.button(cv,local,o[1],420+i*310,214,300,56,()=>S('hudRestRepeat',o[0]),(cfg.hudRestRepeat==='once'?'once':'30m')===o[0],'rest-hudRestRepeat-'+o[0]));
+  cv.text(tr('Show'),100,320,24,'#f3f5f7',{literal:true});cv.text(tr('10 s'),420,320,24,'#f3f5f7',{literal:true});
   const d=r&&typeof r.driven==='number'?Math.floor(r.driven/60000):null;
   cv.text(!r?tr('waiting for the background app'):d===null?tr('Driving now')+': --':tr('Driving now')+' '+Math.floor(d/60)+':'+('0'+d%60).slice(-2)+(cfg.hudRest==='on'?' · '+tr('alert at')+' '+restHours(cfg.hudRestHours):''),100,372,20,'#ffad45',{literal:true});
   cv.text(tr('The time since the engine started. With the engine off for more than 15 min it starts again.'),100,402,17,'#a8b6c8',{literal:true});
@@ -1213,10 +1214,11 @@ class SettingsPage{
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*210,214,200,56,()=>S(item.sound,o[0]),(cfg[item.sound]==='on'?'on':'off')===o[0],item.sound+'-'+o[0]));
   if(!on)cv.roundRect(420,214,410,56,6,[0,0,0,140]);
   cv.text(tr('Which sound: HUD lamps → Alert sounds'),850,250,17,'#a8b6c8',{literal:true});
-  cv.text(tr('Lead-car helper')+': '+(!x?tr('waiting for the background app'):x.helper==='connected'?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)')),100,340,20,'#ffad45',{literal:true});
-  cv.text(tr('With the lane lines off it shows as an alert badge; with them on, on the lane picture.'),100,372,17,'#a8b6c8',{literal:true});
-  cv.text(tr('Off: no badge, nothing on the lane picture and no sound.'),100,398,17,'#a8b6c8',{literal:true});
-  cv.text(tr('From what the front camera sees: it can miss one or warn wrongly.'),100,424,17,'#a8b6c8',{literal:true});
+  cv.text(tr('Show'),100,314,24,'#f3f5f7',{literal:true});cv.text(tr('Up to 2 s'),420,314,24,'#f3f5f7',{literal:true});
+  cv.text(tr('Lead-car helper')+': '+(!x?tr('waiting for the background app'):x.helper==='connected'?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)')),100,350,20,'#ffad45',{literal:true});
+  cv.text(tr('With the lane lines off it shows as an alert badge; with them on, on the lane picture.'),100,380,17,'#a8b6c8',{literal:true});
+  cv.text(tr('Off: no badge, nothing on the lane picture and no sound.'),100,404,17,'#a8b6c8',{literal:true});
+  cv.text(tr('From what the front camera sees: it can miss one or warn wrongly.'),100,428,17,'#a8b6c8',{literal:true});
   this.button(cv,local,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.roadReturn=item.key;this.openLayout('features','Danger');},false,'road-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -1226,6 +1228,7 @@ class SettingsPage{
   cv.text(tr('Battery low'),100,126,32,'#ef4050',{literal:true});
   cv.text(tr('Battery low'),100,184,24,'#f3f5f7',{literal:true});
   [['off',tr('Off')]].concat(D.BATTERY_LOWS.map((x,i,a)=>[x,x+'%'+(i===a.length-1?' '+tr('below'):'')])).forEach((o,i)=>this.button(cv,local,o[1],420+i*170,146,160,56,()=>{if(o[0]==='off')S('hudBattery','off');else{this.settings.set('hudBattery','on');S('hudBatteryLow',o[0]);}},o[0]==='off'?cfg.hudBattery!=='on':cfg.hudBattery==='on'&&cfg.hudBatteryLow===o[0],'battery-hudBatteryLow-'+o[0]));
+  cv.text(tr('Show'),100,320,24,'#f3f5f7',{literal:true});cv.text(tr('10 s'),420,320,24,'#f3f5f7',{literal:true});
   cv.text(!b?tr('waiting for the background app'):typeof b.charge==='number'?tr('Battery charge now')+' '+Math.round(b.charge)+'% ('+tr('the value the car sends')+')':tr('Battery charge now')+': '+tr('nothing received yet'),100,372,20,'#ffad45',{literal:true});
   cv.text(tr('Checked once within 1 min of the engine starting. Under the limit: a 10 s alert.'),100,402,17,'#a8b6c8',{literal:true});
   cv.text(tr('The car\'s battery charge (as Battery charge in the readouts). Apart from the car\'s own warning.'),100,426,17,'#a8b6c8',{literal:true});

@@ -7,7 +7,7 @@ const D = require('car/display-config'), { LIMITS } = require('car/phone-screens
 const COLOURS = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
 const KINDS = [['speed', '과속'], ['school', '어린이 보호구역'], ['camera', '단속 카메라']], LINKS = [['linkTel', '전화'], ['linkKakao', '카카오톡'], ['linkSms', '문자']];
 const DANGER = [['hudCutin', '끼어들기'], ['hudVru', '보행자·자전거'], ['hudTpms', '타이어 공기압'], ['hudIce', '빙판 주의'], ['hudIceCold', '타이어 차가움'], ['hudRest', '휴식 알림'], ['hudBattery', '배터리 낮음']];
-const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '시동 때 10초']], ROAD = '차선 표시를 끄면 알림창, 켜면 차선 그림';
+const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '10초만']], ROAD = '차선 표시를 끄면 알림창, 켜면 차선 그림. 최대 2초 보입니다', TEN = '10초 동안 보입니다';
 const LOOKS = { hudLaneLook: [['basic', '기본'], ['plus', '기본+'], ['8bit', '8비트']], hudHeadway: [['simple', '간단히'], ['detail', '자세히']], hudHeadwayDepart: [['off', '꺼짐'], ['faster', '1 m'], ['quick', '1.5 m'], ['relaxed', '3 m']], hudWeather: [['always', '항상'], ['change', '바뀔 때만']], hudMusic: [['on', '항상'], ['change', '새 노래만 3초']] };
 /** The rows of a feature, or [] when there is nothing to set. */
 function rows(E, f) {
@@ -20,7 +20,7 @@ function rows(E, f) {
     // one of the settings the feature itself is switched with: the first one on switches the feature on, with that one alone
     const part = (name, k, note) => out.push({ type: 'switch', name, note, on: f.on && cfg[k] !== 'off', set: (on) => E.putPart(f, { [k]: on ? 'on' : 'off' }) }), own = (name, k) => look(name, k, { set: (id) => E.putPart(f, { [k]: id }) });
     if (f.key === 'Danger') DANGER.forEach(([k, name]) => {
-        part(name, k, k === 'hudCutin' ? ROAD : undefined); if (!out[out.length - 1].on) return; const sub = { sub: true };
+        part(name, k, k === 'hudCutin' || k === 'hudVru' ? ROAD : k === 'hudRest' || k === 'hudBattery' ? TEN : undefined); if (!out[out.length - 1].on) return; const sub = { sub: true };
         if (k === 'hudTpms') {
             const u = now('hudTpmsUnit').v || 'psi', low = now('hudTpmsLow').v; pick('이 값 미만일 때', 'hudTpmsLow', D.TPMS_LOWS[u].map((x) => [x, String(x)]), { sub: true, set: (x) => E.put({ hudTpmsUnit: u, hudTpmsLow: x }) });
             pick('단위', 'hudTpmsUnit', D.TPMS_UNITS.map((x) => [x, UNIT[x]]), { sub: true, set: (x) => E.put({ hudTpmsUnit: x, hudTpmsLow: D.tpmsLowIn(x, low === undefined ? E.config().hudTpmsLow : low, low === undefined ? 'psi' : u) }) }); pick('보이는 동안', 'hudTpmsShow', SHOW, sub);

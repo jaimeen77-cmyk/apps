@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.2 (how long the danger alerts show)
+
+- The user: cut-in and pedestrian / cyclist warnings show for up to 2 s (2.5 s before), on the lane picture and as a badge.
+- The other danger alerts all have 10 s: tyre pressure and ice / cold tyres by choice (always or 10 s, as before; the default stays always), rest and low battery always. The car's screens of these two and of the two road warnings now say the time, and so does the phone app.
+- HUD message app **1.22** (lead-car helper 0.15.27): the choice reads 10초만 (10 s only) for every item, with the times of the others.
+- Not tried in a car. Tests: `road-danger`, `road-alerts`, `phone-settings`.
+
 ## HUD Redline 1.7.1 (a favorite just loaded shows at full strength)
 
 - Found by the check of 1.6.122: after **Load** on the Favorites screen the whole HUD preview (layout, features, guidance) was drawn at 35 % for as long as that screen stayed open. 1.6.122 previews a loaded favorite as `Design` (the common screen), which counted as a part being placed, so everything else was drawn faint. `Design` is now a whole-screen preview, like `Screen`. What is loaded, and the HUD after leaving the screen, were right.
