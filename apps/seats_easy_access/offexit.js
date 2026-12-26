@@ -13,6 +13,8 @@
 // 71 counts short, while the diagnostic gateway was busy): once Comfort says done, the seat is checked against the exit
 // position (Comfort's status, when it gives the counters): an axis more than NEAR (40) away -> once more after RETRY_MS
 // (5 s) of Comfort idle, still off and parked; never a third.
+// 0.19.1: where the seat stands is told (onLeft) at the end of the first move too, not only after the one more: the car
+// switched on before it left the place of the power-off there, and the seat was taken as moved (m1.js).
 // 0.14.0 (the user: "if the car is not started and the door opens, back again"): again(why) - the same exit move with the
 // car off, asked by m1.js when the driver door opens after this app moved the seat forward before the power-on.
 const CONFIRM_MS = 0, DEADLINE_MS = 20000, SEEN_MS = 10000, NEAR = 40, RETRY_MS = 5000, RETRY_DEADLINE_MS = 30000;
@@ -70,6 +72,7 @@ class OffExit {
             else if (v.seen) {
                 this.verify = null;
                 const off = offBy(s, this.target());
+                this.onLeft(s.pos);
                 if (off.length && v.attempt < 2) {
                     const now = this.now();
                     this.pending = { due: now + RETRY_MS, deadline: now + RETRY_DEADLINE_MS, at: v.start, attempt: 2, idleAt: s.busy ? null : now };
@@ -77,7 +80,6 @@ class OffExit {
                 }
                 if (off.length) this.set('short', off.join(', '));
                 else this.set('arrived', ((this.now() - v.start) / 1000).toFixed(1) + '초');
-                this.onLeft(s.pos);
             } else if (this.now() - v.at > SEEN_MS) { this.verify = null; this.set('short', 'Comfort가 움직이지 않음'); }
         }
     }
