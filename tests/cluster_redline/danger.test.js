@@ -44,7 +44,7 @@ const H = 3600000, M = 60000;
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/restNow = live && config\.appEnabled \? restAlert\.tick\(config, driveOn, at\) : null;/.test(src));
   assert(/batteryNow = live && config\.appEnabled \? batteryAlert\.tick\(config, auxNow && auxNow\.batteryCharge, driveOn, at\) : null;/.test(src));
-  assert(/dangerOverlay\.tick\(accOver\(D\.dangerRect\(config\)\) \? \[\] : roadNow && !laneShows \? \[\{ kind: 'road', v: roadNow \}\] : DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src));
+  assert(/dangerOverlay\.tick\(accOver\(D\.dangerRect\(config\), 'Danger'\) \? \[\] : roadNow && !laneShows \? \[\{ kind: 'road', v: roadNow \}\] : DANGER\.itemsOf\(tpmsNow, iceNow, restNow, batteryNow\)/.test(src));
   assert(/tpms: !!tpmsNow, ice: !!iceNow, rest: !!restNow, battery: !!batteryNow/.test(src), 'the sounds'); assert(/dangerOverlay\.close\(\)/.test(src)); }
 // the overlay and the screens (with a built stage)
 if (process.argv[2]) {

@@ -28,6 +28,9 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - In the phone app each item of a group opens by its name. A group switched off and on again brings back only what was on.
 - Tyre pressure, ice, cold tyres and engine warm-up show for **10 s only** by default. Always, chosen before, stays. When the warm-up badge goes, the lower red zone stays until the oil is warm.
 - Cut-in and pedestrian / cyclist warnings show for up to 2 s (2.5 s before).
+- Each feature and alert says in one line whether it stays or shows only a moment, and when (car and phone app).
+- **What is under it: hidden / not hidden**, for the parking radar, door-open warning, danger alerts and vehicle alerts. The defaults are as before (hidden for the parking radar and vehicle alerts, not for the others).
+- **Vehicle alerts** have a screen of their own in the car, Basic → Alerts.
 - Phone app 1.22, lead-car helper 0.15.27.
 
 ## 1.7.1: a favorite just loaded shows at full strength

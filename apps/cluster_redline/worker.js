@@ -144,13 +144,14 @@ function start(ctx) {
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     // (1.4.45) and the parking radar's place while it shows (controller.pdcAvoid, set below each frame)
-    const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || alertOver(r));
+    // (1.7.2, the user) an open door's and a danger alert's too, when set so; self: not under itself. A door comes before a danger alert
+    const accOver = (r, self) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || (controller.overAvoid || []).some((o) => o.key !== self && D.overlaps(r, o.r)) || alertOver(r));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     // (1.6.65) a phone's messages (phone-message.js): the box, its layer, the place it takes now (the features under it hidden)
     const PM = require('./phone-message'), msgBox = new PM.MessageBox((o) => shareHelper.send(o)), msgCall = new PM.CallBox((o) => shareHelper.send(o)), msgOverlay = new PM.MessageOverlay(hudClient); const phonePlan = new (require('./phone-plan').Plan)(ctx.dataDir), phoneLink = new (require('./phone-link').Link)(); const PS = require('./phone-screens'), psSchema = ctx.spec && ctx.spec.settings || [], psDefault = (k) => { const d = psSchema.find((s) => s.key === k); return d && d.default !== undefined ? d.default : DEFAULTS[k]; }, phoneScreens = new PS.PhoneScreens((o) => shareHelper.send(o), PS.keys(psSchema, DEFAULTS), psDefault, PS.choicesOf(psSchema), ctx.spec && ctx.spec.version || ''); let planStamp = null, msgSaid = 'nothing', msgAvoid = null, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false, linkAt = -Infinity;
     shareHelper.onEvent = (m) => { if (!config || config.hudMsg !== 'on') return; if (m.t === 'screens') phoneScreens.event(m); else if (m.t === 'plan') { if (config.greetPlan !== 'off') phonePlan.set(m.days, Date.now(), mono()); } else if (m.t === 'link') { phoneLink.set(m, Date.now()); if (config.linkWeather !== 'on') phoneLink.clearWeather(); } else if (m.t === 'msg') { if (config[m.app === 'kakao' ? 'linkKakao' : 'linkSms'] !== 'off') msgBox.add(m, mono()); } else if (m.t === 'call') { if (config.linkTel !== 'off' || m.call !== 'ring') msgCall.set(m, mono()); } else if (m.t === 'replied') { msgCall.replied(m, mono()); msgBox.replied(m, mono()); } else if (m.press) (msgCall.takes() ? msgCall : msgBox).press(mono()); else if (m.up) { msgCall.release(Number(m.ms) || 0, mono()); msgBox.release(Number(m.ms) || 0, mono()); } else if (typeof m.steps === 'number') (msgCall.takes() ? msgCall : msgBox).turn(config.hudMsgFlip === 'on' ? -m.steps : m.steps, mono()); };
     const alertOver = (r) => !!r && (!!controller.alertAvoid && D.overlaps(r, controller.alertAvoid) || !!msgAvoid && D.overlaps(r, msgAvoid));
-    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(faintable(/^Pdc$/)); let pdcView = null;
+    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(faintable(/^Pdc$/)); let pdcView = null, dangerUp = false;
     const navCamLog=new (require('./nav-cam-log').NavCamLog)(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),navCamReply=(types,reply,d,error)=>{const f=speedCams.fix,h=speedCams.heading;navCamLog.reply(types,reply,d,error,f&&mono()-f.t<5000?{lat:f.lat,lon:f.lon,heading:h===null?null:Math.round(h)}:null);};   // (1.6.61; 1.6.106 the car's place near a camera of its own)
     // (1.6.62) what the car draws on the HUD itself, as it says so: once for each proxy (demand-signals.js
     // opens a new one behind the same sub), only when the navigation capture is on
@@ -853,7 +854,7 @@ function start(ctx) {
              if (pdcOn) { if (shareHelper.state === 'connected' && shareHelper.last) pdcRadar.fromHelper(shareHelper.last.pdc || { child: 'old_helper' }, at); pdcRadar.tick(at, controller.gear, speedKmh); }
              else if (pdcRadar.session) pdcRadar.reset();
              pdcView = pdcOn ? pdcRadar.view(at, controller.gear) : null;
-             controller.pdcAvoid = pdcView ? D.pdcRect(config) : null;
+             controller.pdcAvoid = pdcView && config.hudPdcClear !== 'off' ? D.pdcRect(config) : null;
              probeLive = probeOn && shareHelper.state === 'connected' && shareHelper.last ? (shareHelper.last.probe || { child: 'old_helper' }) : null;
              // (1.5.41) the economy fields as the helper reads them (root), for the Fuel economy check and economy.log
              // (1.4.32) the weather recognition the helper reads, each new value once, for the HUD weather badge
@@ -949,7 +950,8 @@ function start(ctx) {
               // (1.6.8) the danger alerts (tyre pressure, ice / cold tyres, rest, low battery) in one place, in turn; the warm-up gives way
               // (1.6.119, the user) a cut-in or a pedestrian / cyclist: on the lane picture while it shows, else here, alone and at once
               const laneShows = !!lanesNow && !config.hudLaneLinesHidden && !accOver(D.laneRect(config));
-              const dangerShown = dangerOverlay.tick(accOver(D.dangerRect(config)) ? [] : roadNow && !laneShows ? [{ kind: 'road', v: roadNow }] : DANGER.itemsOf(tpmsNow, iceNow, restNow, batteryNow), config, D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), at);
+              const dangerShown = dangerOverlay.tick(accOver(D.dangerRect(config), 'Danger') ? [] : roadNow && !laneShows ? [{ kind: 'road', v: roadNow }] : DANGER.itemsOf(tpmsNow, iceNow, restNow, batteryNow), config, D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), at);
+              dangerUp = dangerShown && config.hudDangerClear === 'on' && !D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger');
               if (warmOverlay.tick(warmNow && !accOver(D.warmRect(config)) && !(dangerShown && D.overlaps(D.warmRect(config), D.dangerRect(config))) ? warmNow : null, config, D.previewShows(pv, config.hudWarm === 'on', (p) => p === 'Warm')) && warmNow) warmUp.seen(at);
               fp('weather');
               // (1.5.53) the music line: the song now (not over the Music layout itself, which shows it)
@@ -964,7 +966,10 @@ function start(ctx) {
                 return { wide: true, cut: laneOpposite.cut(), others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
             laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow, bend: bendNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
             fp('lane picture');
-            doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null, config);
+            const doorPv = D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door'), doorNow = live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null;
+            doorOverlay.tick(doorPv ? DOOR.SAMPLE : doorNow, config);
+            // from the next frame on, as a vehicle alert's (below)
+            { const over = []; if (config.hudDoorClear === 'on' && !doorPv && doorNow && doorNow.length && !config.hudDoorHidden) over.push({ key: 'Door', r: D.doorRect(config) }); if (dangerUp) over.push({ key: 'Danger', r: D.dangerRect(config) }); controller.overAvoid = over.length ? over : null; }
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
             // car is driven (1.6.92: on electricity too); signs beside the turn arrows (blind-spot-overlay.js).
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';

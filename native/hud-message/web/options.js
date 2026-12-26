@@ -7,8 +7,9 @@ const D = require('car/display-config'), { LIMITS } = require('car/phone-screens
 const COLOURS = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
 const KINDS = [['speed', '과속'], ['school', '어린이 보호구역'], ['camera', '단속 카메라']], LINKS = [['linkTel', '전화'], ['linkKakao', '카카오톡'], ['linkSms', '문자']];
 const DANGER = [['hudCutin', '끼어들기'], ['hudVru', '보행자·자전거'], ['hudTpms', '타이어 공기압'], ['hudIce', '빙판 주의'], ['hudIceCold', '타이어 차가움'], ['hudRest', '휴식 알림'], ['hudBattery', '배터리 낮음']];
+const { when } = require('car/when'), OVER = '떠 있는 동안 겹치는 표시';
 const NAMES = { Direction: '길안내 방향' };
-const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '10초만']], ROAD = '차선 표시를 끄면 알림창, 켜면 차선 그림. 최대 2초 보입니다', TEN = '10초 동안 보입니다';
+const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '10초만']], ROAD = '차선 표시를 끄면 알림창, 켜면 차선 그림', UNDER = [['on', '가려짐'], ['off', '안 가려짐']];
 const LOOKS = { hudLaneLook: [['basic', '기본'], ['plus', '기본+'], ['8bit', '8비트']], hudHeadway: [['simple', '간단히'], ['detail', '자세히']], hudHeadwayDepart: [['off', '꺼짐'], ['faster', '1 m'], ['quick', '1.5 m'], ['relaxed', '3 m']], hudWeather: [['always', '항상'], ['change', '바뀔 때만']], hudMusic: [['on', '항상'], ['change', '새 노래만 3초']] };
 /** The rows of a feature, or [] when there is nothing to set. */
 function rows(E, f) {
@@ -22,7 +23,7 @@ function rows(E, f) {
     const part = (name, k, note) => out.push({ type: 'switch', name, note, on: f.on && cfg[k] !== 'off', set: (on) => E.putPart(f, { [k]: on ? 'on' : 'off' }) }), own = (name, k) => look(name, k, { set: (id) => E.putPart(f, { [k]: id }) });
     // (1.22, the user) each alert opens by itself: of: the item a row belongs to
     if (f.key === 'Danger') DANGER.concat([['hudWarm', '엔진 예열']]).forEach(([k, name]) => {
-        const warm = k === 'hudWarm' && E.members('Danger').find((x) => x.key === 'Warm'), all = E.members('Danger')[0], road = k === 'hudCutin' || k === 'hudVru', head = { type: 'switch', name, item: k, id: (warm || all).id, on: warm ? warm.on : all.on && cfg[k] !== 'off', set: (on) => (warm ? E.toggleIn('Danger', warm, on) : E.groupDo('Danger', () => E.putPart(all, { [k]: on ? 'on' : 'off' }))) }, sub = { of: k };
+        const warm = k === 'hudWarm' && E.members('Danger').find((x) => x.key === 'Warm'), all = E.members('Danger')[0], road = k === 'hudCutin' || k === 'hudVru', head = { type: 'switch', name, item: k, when: when(k, cfg), id: (warm || all).id, on: warm ? warm.on : all.on && cfg[k] !== 'off', set: (on) => (warm ? E.toggleIn('Danger', warm, on) : E.groupDo('Danger', () => E.putPart(all, { [k]: on ? 'on' : 'off' }))) }, sub = { of: k };
         out.push(head);
         const said = (key, text) => { const v = now(key).v; return v === undefined ? '' : text(v); }, shows = (key, long) => (cfg[key] === '10s' ? '10초만' : long || '계속'), note = (...l) => { head.note = l.filter(Boolean).join(' · '); };
         if (road) head.note = ROAD;
@@ -35,15 +36,15 @@ function rows(E, f) {
         // one setting for both, in either
         if (k === 'hudIce' || k === 'hudIceCold') pick('보이는 동안 (빙판·타이어 차가움 함께)', 'hudIceShow', SHOW, sub);
         const hours = (x) => (x % 1 ? Math.floor(x) + '시간 30분' : x + '시간');
-        if (k === 'hudRest') { note(said('hudRestHours', (x) => hours(x) + ' 운전하면'), TEN); pick('이만큼 운전하면', 'hudRestHours', D.REST_HOURS.map((x) => [x, hours(x)]), sub); pick('다시 알림', 'hudRestRepeat', [['30m', '30분마다'], ['once', '한 번만']], sub); }
-        if (k === 'hudBattery') { note(said('hudBatteryLow', (x) => x + ' % 미만'), TEN); pick('시동 때 충전량이 이 값 미만일 때', 'hudBatteryLow', D.BATTERY_LOWS.map((x) => [x, x + ' %']), sub); }
+        if (k === 'hudRest') { note(said('hudRestHours', (x) => hours(x) + ' 운전하면')); pick('이만큼 운전하면', 'hudRestHours', D.REST_HOURS.map((x) => [x, hours(x)]), sub); pick('다시 알림', 'hudRestRepeat', [['30m', '30분마다'], ['once', '한 번만']], sub); }
+        if (k === 'hudBattery') { note(said('hudBatteryLow', (x) => x + ' % 미만')); pick('시동 때 충전량이 이 값 미만일 때', 'hudBatteryLow', D.BATTERY_LOWS.map((x) => [x, x + ' %']), sub); }
         if (warm) {
             note(said('hudWarmOil', (x) => x + '°C까지'), shows('hudWarmShow', '데워질 때까지')); pick('오일 온도가 이만큼 오를 때까지', 'hudWarmOil', D.WARM_OILS.map((x) => [x, x + '°C']), sub); pick('차가울 때 레드존 시작', 'hudWarmRpm', D.WARM_RPMS.map((x) => [x, x ? x + ' rpm' : '평소대로']), sub);
             pick('보이는 동안', 'hudWarmShow', [['always', '데워질 때까지'], ['10s', '10초만']], sub); head.hint = '10초만 고르면 알림은 사라져도 레드존은 데워질 때까지 낮습니다. 자리는 배치에서 따로 옮깁니다.';
         }
     });
     if (f.key === 'Guide') E.members('Guide').forEach((x) => {
-        const said = x.on ? summary(E, x) : ''; out.push({ type: 'switch', name: NAMES[x.key] || x.name, note: x.key === 'Dest' ? '길안내 중에 나옵니다' : said === '켜짐' ? '' : said, item: x.key, id: x.id, on: x.on, set: (on) => E.toggleIn('Guide', x, on) }); rows(E, x).forEach((r) => out.push(Object.assign(r, { of: x.key })));
+        const said = x.on ? summary(E, x) : ''; out.push({ type: 'switch', name: NAMES[x.key] || x.name, note: said === '켜짐' ? '' : said, when: when(x.key, cfg), item: x.key, id: x.id, on: x.on, set: (on) => E.toggleIn('Guide', x, on) }); rows(E, x).forEach((r) => out.push(Object.assign(r, { of: x.key })));
     });
     if (f.key === 'LaneLines') {
         look('모양', 'hudLaneLook'); flip('옆 차선', 'hudLaneSides'); flip('깜빡이 화살표', 'hudLaneArrows', '기본+와 8비트에서 나옵니다'); flip('앞차 속도 차이', 'hudLaneClosing');
@@ -55,7 +56,7 @@ function rows(E, f) {
     if (f.key === 'Light') { flip('초록불 출발 알림', 'hudLightGo'); pick('테두리', 'hudLightStyle', [['black', '검정'], ['white', '흰색']]); }
     if (f.key === 'CarAlert') {
         const kinds = (on) => KINDS.map((k) => k[0]).filter(on), text = (l) => (l.length === 3 ? 'all' : l.length ? l.join('+') : 'off');
-        KINDS.forEach(([id, name]) => out.push({ type: 'switch', name, on: f.on && D.alertHas(cfg.hudCarAlerts, id), set: (on) => E.putPart(f, { hudCarAlerts: text(kinds((k) => (k === id ? on : f.on && D.alertHas(cfg.hudCarAlerts, k)))) }) })); flip('알림에 가려지는 표시 숨기기', 'hudCarAlertClear');
+        KINDS.forEach(([id, name]) => out.push({ type: 'switch', name, on: f.on && D.alertHas(cfg.hudCarAlerts, id), set: (on) => E.putPart(f, { hudCarAlerts: text(kinds((k) => (k === id ? on : f.on && D.alertHas(cfg.hudCarAlerts, k)))) }) })); pick(OVER, 'hudCarAlertClear', UNDER);
     }
     if (f.key === 'Msg') LINKS.forEach(([k, name]) => part(name, k));
     if (f.key === 'Weather') { own('나오는 때', 'hudWeather'); pick('모양', 'hudWeatherStyle', [['box', '네모 상자'], ['text', '글자만']]); pick('기온 글자', 'hudWeatherTemp', [['same', '같은 크기'], ['big', '더 크게']]); }
@@ -65,7 +66,9 @@ function rows(E, f) {
     if (f.key === 'Direction') { pick('나오는 주행 모드', 'navDisplayMode', [['all', '모든 모드'], ['excludeSport', '스포츠 빼고']]); pick('화살표 모양', 'navArrowStyle', [['icon', '3D'], ['drawn', '기본'], ['glow', '글로우']]); colour('화살표 색', 'navColor', D.NAV_COLORS); flip('거리 칸', 'navSteps'); flip('가까우면 빨강', 'navNear'); }
     if (f.key === 'Text') colour('글자 색', 'navTextColor', D.NAV_COLORS);
     if (f.key === 'Music') own('나오는 때', 'hudMusic');
-    if (f.key === 'Pdc') flip('가까운 칸 빛', 'hudPdcGlow');
+    if (f.key === 'Pdc') { flip('가까운 칸 빛', 'hudPdcGlow'); pick(OVER, 'hudPdcClear', UNDER); }
+    if (f.key === 'Door') pick(OVER, 'hudDoorClear', UNDER);
+    if (f.key === 'Danger') pick(OVER + ' (알림 전체)', 'hudDangerClear', UNDER);
     return out;
 }
 /** One line under a feature's name: what is chosen in it. */
@@ -88,4 +91,4 @@ function summary(E, f) {
 }
 /** Whether a limit in these rows is left to the car. */
 const leaves = (E, f) => { const has = { LaneLines: ['hudLaneSensitivity'], Danger: [E.v.hudTpms !== 'off' && 'hudTpmsLow', E.v.hudIce !== 'off' && 'hudIceTemp', E.v.hudIceCold !== 'off' && 'hudIceColdTemp', E.v.hudRest !== 'off' && 'hudRestHours', E.v.hudRest !== 'off' && 'hudRestRepeat', E.v.hudBattery !== 'off' && 'hudBatteryLow', E.v.hudWarm !== 'off' && 'hudWarmOil', E.v.hudWarm !== 'off' && 'hudWarmRpm'] }[f.key] || []; return (f.key !== 'Danger' || E.groupOn('Danger')) && has.some((k) => k && E.v[k] === undefined); };
-module.exports = { rows, summary, leaves };
+module.exports = { when: (E, f) => when(f.key, E.config()), rows, summary, leaves };

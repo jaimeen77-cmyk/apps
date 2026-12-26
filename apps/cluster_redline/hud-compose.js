@@ -35,7 +35,7 @@ function draw(state) {
     const underPdc=r=>!!(state.avoid&&r&&D.overlaps(r,state.avoid));
     // (1.6.4, the user) while a vehicle alert shows (state.alertAvoid, its badge's place), the parts under it are left out
     // too; the turn signals are not (as important)
-    const under=r=>underPdc(r)||!!(state.alertAvoid&&r&&D.overlaps(r,state.alertAvoid));
+    const under=r=>underPdc(r)||!!(state.alertAvoid&&r&&D.overlaps(r,state.alertAvoid))||!!(state.overAvoid&&r&&state.overAvoid.some(o=>D.overlaps(r,o.r)));
     // (1.6.84) the arrange screen: one part alone (outputs.js onlyPart), the others are outlines (arrange-boxes.js)
     if(cache)cache.faint=state.faint?faintOf(state.faint,state.config):null;
     const only=typeof state.only==='string'?state.only.split('+'):null;

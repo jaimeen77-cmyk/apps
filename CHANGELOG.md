@@ -9,8 +9,11 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Engine warm-up: new **Show**, until warm or 10 s only (default). With 10 s the badge goes, the lower red zone stays until the oil is warm.
 - Engine warm-up moved into **Danger alerts** in the car (Basic → Alerts) and in the phone app. Its place on the HUD stays its own.
 - Guidance in one place. In the car the Navigation display settings tab has the traffic light too (moved from HUD lamps), and Navigation display switches direction, text, lanes, distance to destination and traffic light one by one. In the phone app 길안내 (Guidance) holds the five with their settings.
+- The user: under each feature and alert, in the car and in the phone app, one line says whether it **stays** (계속) or shows only **a moment** (잠깐), and when.
+- What an alert overlaps on the HUD: **hidden** (가려짐) or **not hidden** (안 가려짐), for the parking radar, the door-open warning, the danger alerts and the vehicle alerts. As before by default: hidden for the parking radar and the vehicle alerts, not hidden for the other two. The turn signals and the blind spot signs stay with all but the parking radar. With both set to hidden, an open door comes before a danger alert.
+- Vehicle alerts have a screen of their own in the car (Basic → Alerts): which ones, and hidden or not.
 - HUD message app **1.22** (lead-car helper 0.15.27): in the two groups each item opens by itself. A group's switch turns off all of it, and on again brings back only what was on.
-- Not tried in a car or on a real phone. Tests: `road-danger`, `road-alerts`, `warm-up`, `phone-settings`, `phone-share`, `next-turn`.
+- Not tried in a car or on a real phone. Tests: `road-danger`, `road-alerts`, `warm-up`, `phone-settings`, `phone-share`, `next-turn`, `alert-clear`.
 
 ## HUD Redline 1.7.1 (a favorite just loaded shows at full strength)
 
