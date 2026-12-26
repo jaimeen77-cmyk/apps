@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.106: a log of the car's own navigation
+
+Basic settings → QR log collection has **Navigation log**: a record to find out whether the car sends the turn after the next one (direction, distance) and its own speed cameras' place, direction, limit and kind. Off by default. Switch it on, drive with the car's own navigation guiding, then download nav-capture.log to a phone. Nothing on the HUD changes.
+
+**It holds the places of speed cameras and of the car near them.** Do not post the file, and press **Delete logs** twice once you have it.
+
 ## 1.6.104: no warning recording on QR log collection
 
 **Warning recording** and **Save a miss** are gone from Basic settings → QR log collection. After the update road-alerts.log and message.log grow no more, also where the recording was on. **Delete logs**, pressed twice, deletes the files left over. The phone's page lists only the records that are in the car. The cut-in and pedestrian warnings, messages and calls on the HUD do not change. The lead-car helper 0.15.17 comes with it.

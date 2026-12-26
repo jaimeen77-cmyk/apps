@@ -91,7 +91,7 @@ const comp = JSON.parse(fs.readFileSync(path.join(__dirname, '../../native/redli
 assert(comp.files.some((x) => x.path === 'nav-capture.js'));
 // the setting: off by default, kept as on
 if (process.argv[2]) { const { settings } = require(path.join(path.resolve(process.argv[2]), 'source/javascript/policy'));
-    assert.strictEqual(settings({}).phoneCapture, 'off'); assert.strictEqual(settings({ phoneCapture: 'on' }).phoneCapture, 'off', '1.6.95: its row gone, off'); }
+    assert.strictEqual(settings({}).phoneCapture, 'off'); assert.strictEqual(settings({ phoneCapture: 'on' }).phoneCapture, 'off', 'left on from before 1.6.95: off'); assert.strictEqual(settings({ navLog: 'on' }).phoneCapture, 'on', '1.6.106'); }
 // 0.14.29: a full part moves on to .1, the older ones to .2 ... .4; then the oldest goes; a link among them stops the writing
 { const { PART, KEEP } = require('../../native/redline-lead/nav-capture'), r = fs.mkdtempSync(path.join(os.tmpdir(), 'nav-parts-')), at = (i) => path.join(r, 'nav-capture.log' + (i ? '.' + i : '')), w2 = new NavCapture(cat, r);
     w2.start(); w2.dir = r; const roll = (tag) => { fs.writeFileSync(at(0), tag + 'x'.repeat(PART)); w2.queue = [{ t: 1, src: 'app', k: 'k', v: tag }]; assert.strictEqual(w2.write(), true, String(w2.error)); };

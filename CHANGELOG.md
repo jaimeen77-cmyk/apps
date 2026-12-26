@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.106 (the navigation log again: the turn after the next one, the car's own cameras)
+
+- The user: switch the log of the car's own navigation on again, for the turn after the next one and for its cameras' place, direction, limit and what they check; the turn after the next one is to go on the HUD with the car's own navigation. A value check first: nothing on the HUD changes.
+- QR log collection -> **Navigation log** (`navLog`, off by default, a switch of its own, so a navigation log left on from before 1.6.95 does not start). It writes nav-capture.log as in 1.6.61-1.6.94 (10 MB at most), and new in it:
+  - `event turn`: up to six turns ahead (three before), each with its distance to the destination (`d`), so the gap between two turns is exact;
+  - `camera full`: each camera of the car with every member it sends, texts and coordinates too, once and again when anything but its distance changes;
+  - `here`: the car's own place and heading, from 1 km before a camera of the car on (a camera sent without coordinates can still be placed).
+- So this log holds places. The screen says so while it is on. **Delete logs** deletes it with its numbered parts.
+- The helper is unchanged (0.15.17); its page on the phone still calls nav-capture.log an earlier record.
+- 1.6.105 is kept for the nixie digits. Not tried in a car yet. Tests: `nav-cam-log`, `nav-capture`.
+
 ## HUD Redline 1.6.104 (no warning recording on the QR log screen), lead helper 0.15.17
 
 - The user: the warning recording and the messages' log can go from the screen now, and Delete logs should delete these files too. **Warning recording** (road-alerts.log, and message.log since 1.6.95) and **Save a miss** are gone from QR log collection. The recording is always off now (`policy.js`), also where it was on; its code stays, unused.
