@@ -180,7 +180,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
 - 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
-- 0.15.27: the phone app 1.22 (app 1.7.2): how long each danger alert shows. The helper is otherwise 0.15.26.
+- 0.15.27: the phone app 1.22 (app 1.7.2): danger alerts and guidance as groups, how long each alert shows. The helper is otherwise 0.15.26.
 - 0.15.26: the phone app 1.21 (app 1.7.0): its Decorate tab has every HUD feature's settings. The helper is otherwise 0.15.25.
 - 0.15.24: CarPlay's album covers read (app 1.6.115): the user's probe.txt showed them in /tmp/mediaramdisk_hu/covers.
 - 0.15.23: the album cover check (app 1.6.114, cover-log.js): while the probe log is on, probe.txt tells how each source's last songs name their cover and what stands at that file (size, kind); outside the known cover folders only a file's first bytes are looked at. The covers shown are as before.

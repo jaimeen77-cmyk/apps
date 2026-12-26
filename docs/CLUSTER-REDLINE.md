@@ -190,7 +190,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Tab | What it does |
 |---|---|
-| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, traffic light, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, engine warm-up, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
+| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
 | **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
 | **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
@@ -211,8 +211,8 @@ It opens by itself once, the first time the app is opened after a new install. F
 |---|---|---|
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
-| HUD lamps | opens a screen | lane lines, lead-car headway, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
-| Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
+| HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
+| Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery, engine warm-up), door-open warning, badge border and background. [4-3](#4-3-alerts) |
 | Evening mode | Off / B / RB / GB / Sunset to warm white | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours, or (1.6.31) orange at sunset and warm white at night. [4-7](#4-7-evening-mode) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -533,7 +533,7 @@ Since 1.6.7. Turn it on in Basic → Alerts → Danger alerts → **Tyre pressur
 | HUD pressure alert | Off (default) / On | When any tyre is under the limit, a **Pressure low** badge on the HUD (the car from above with the low tyres red, the lowest tyre and its pressure, the limit). |
 | Unit | **psi** (default) / bar / kPa | The limit's and the badge's unit. Changing it takes the nearest step in the new unit. |
 | Alert under | psi: 28 to 38 (default **34**) · bar: 1.9 to 2.6 · kPa: 190 to 260 | The alert shows **under** this. |
-| Show | **Always while low** (default) / 10 s at each start | |
+| Show | Always while low / **10 s at each start** (default since 1.7.2) | |
 | Tyre pressure alert · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - The pressures are the TPMS values the Tyres & trip layout uses. The car sends 0.1 bar steps (about 1.5 psi): with 34 psi the alert shows from 2.3 bar (33 psi).
@@ -551,7 +551,7 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Ice warning*
 |---|---|---|
 | Ice warning (outside) | Off (default) / 1 to 5 °C or under (3 °C when first on) | When the car's outside temperature is **at or under** this, a blue **Ice warning** badge (a snowflake, the outside temperature). It goes once 1 °C over. |
 | Cold tyres | Off (default) / under 10, 15, 20, 25 °C (15 °C when first on) | When the mean of the four tyre temperatures is **under** this, an amber **Cold tyres** badge. It goes once warm, and not again that drive. |
-| Show | **Always** (default) / 10 s at each start | |
+| Show | Always / **10 s at each start** (default since 1.7.2) | |
 | Danger alerts · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - Both at once show in one badge of two lines.
@@ -591,13 +591,14 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Battery low*
 
 ![Engine warm-up](../screenshots/cluster_redline/manual/t0-warm-en.jpg)
 
-Since 1.6.6. Turn it on in Basic → Alerts → **Engine warm-up** (in HUD lamps before 1.6.8).
+Since 1.6.6. Turn it on in Basic → Alerts → Danger alerts → **Engine warm-up** (in Alerts before 1.7.2).
 
 | Item | Choices | What it does |
 |---|---|---|
 | HUD warm-up badge | Off (default) / On | While the engine oil is under the warm temperature, a **Warming up** badge on the HUD (the oil temperature, a bar to the warm temperature, the rpm advised). |
 | Warm at (oil) | 70 / **80** (default) / 90 °C | The badge goes once the oil reaches it. The default is Warm-Up's. |
 | Red zone while cold | As always / 3000 / **3500** (default) / 4000 rpm | While warming up the rev bar's red zone and the shift lights start at this rpm (HUD and cluster). |
+| Show | Until warm / **10 s at each start** (default) | 1.7.2. With 10 s the badge goes, the lower red zone stays until the oil is warm. |
 | Engine warm-up · Position / size | Opens the screen | The badge's place and size in HUD arrangement |
 
 - Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than a minute starts a new drive.
@@ -935,7 +936,7 @@ Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six
 1. Press **새 화면 만들기** (Make a new screen). To start from what the car shows now, press **지금 차 화면 가져와 저장하기** (Take the car's present screen and save it) while connected to the car.
 2. Type a name in the box at the top. The car's list shows this name.
 3. **디자인** (Design): pick the HUD's look, then scroll down for the auxiliary information (boost, torque, oil temperature and so on).
-4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, traffic light, weather and turn signals. A name pressed opens its settings under it (1.7.0, HUD message app 1.21). Limits not chosen there (tyre pressure, temperatures) stay as set in the car.
+4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, weather and turn signals. Engine warm-up is in 위험 알림 (Danger alerts), direction, text, lanes, destination and traffic light in 길안내 (Guidance) (1.7.2, app 1.22). A name pressed opens its settings under it (1.7.0, HUD message app 1.21). Limits not chosen there (tyre pressure, temperatures) stay as set in the car.
 5. **배치** (Arrangement): tap a part in the picture and drag it with your finger. Its size and colour are below the picture.
 6. Press **저장** (Save) at the bottom.
 
@@ -1272,6 +1273,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 ![Navigation display](../screenshots/cluster_redline/manual/t3-nav-mode-en.jpg)
 
+- **On the HUD** (1.7.2): direction, navigation text, lanes, distance to destination and traffic light, each switched on or off by a press. Red: shown. The traffic light's settings are in this tab too.
 - **All drive modes** (default) / **Except Sport** / **Stock display**: when the turn direction, distance, road name and lanes sent by T map, Kakao Navi, the stock navigation and others are drawn on the HUD. Stock display switches the app's guidance off.
 - **The car's own navigation** (1.6.39): under BMW's own guidance the next turn is also read from the car's route event list and drawn on the HUD (when BMW's own turn value is empty). With no turn to read, the car's own arrow shows. The **Guidance now** line at the bottom of this screen shows the guide (car navigation, CarPlay, Android Auto), who draws the HUD, BMW's own turn value and the event list's.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
@@ -1360,10 +1362,10 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 | Lane picture | HUD lamps → Lane lines | off | while lines are seen |
 | Side lanes | Lane lines → Side lanes | off | with the lane picture |
 | Cut-in, pedestrian / cyclist | Alerts → Danger alerts | on | with a warning (a badge with the lane lines off, else on the lane picture) |
-| Traffic light | HUD lamps → Traffic light | on | the camera sees a light, or a listed light within 300 m |
+| Traffic light | Nav display setting → Traffic light | on | the camera sees a light, or a listed light within 300 m |
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
-| Engine warm-up | Alerts → Engine warm-up | off | until the oil reaches the warm temperature |
+| Engine warm-up | Alerts → Danger alerts → Engine warm-up | off | until the oil reaches the warm temperature |
 | Tyre pressure | Alerts → Danger alerts → Tyre pressure alert | off | while any tyre is under the limit (34 psi) |
 | Ice / cold tyres | Alerts → Danger alerts → Ice warning | off | outside 3 °C or under / tyre mean under 15 °C |
 | Rest | Alerts → Danger alerts → Rest alert | off | 2 h driving, then every 30 min, 10 s |

@@ -109,7 +109,7 @@ function touch(pv) {
 function choose(id, button) { const y = button.getBoundingClientRect().top; edit.e.select(id); refresh(); const b = Array.from(edit.body.querySelectorAll('.chips button')).find((x) => x.dataset.id === id); if (b) window.scrollBy(0, b.getBoundingClientRect().top - y); }
 function panel() {
     const E = edit.e, b = edit.body; if (tab === DESIGN) return design(b);
-    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(el('div', { cls: 'h', text: '레이아웃 꾸밈' }), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), ...E.features().map((f) => feature(E, f)), el('div', { cls: 'h', text: '함께 쓰는 모양' }), lever('알림 배지의 테두리와 배경', '날씨, 위험 알림, 엔진 예열, 차량 알림', E.config().hudBadgeBox !== 'off', (on) => E.put({ hudBadgeBox: on ? 'on' : 'off' }))); window.scrollTo(0, at); return; }
+    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(el('div', { cls: 'h', text: '레이아웃 꾸밈' }), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), ...E.items().map((f) => feature(E, f)), el('div', { cls: 'h', text: '함께 쓰는 모양' }), lever('알림 배지의 테두리와 배경', '날씨, 위험 알림, 엔진 예열, 차량 알림', E.config().hudBadgeBox !== 'off', (on) => E.put({ hudBadgeBox: on ? 'on' : 'off' }))); window.scrollTo(0, at); return; }
     const c = E.part(E.sel), chip = (x) => el('button', { text: x.name, cls: (c && c.id === x.id ? 'on' : '') + (x.on ? '' : ' dim'), 'data-id': x.id, click: (ev) => choose(x.id, ev.currentTarget) }), kids = [];
     if (c) {
         const z = E.size(), col = E.colours(); kids.push(el('div', { cls: 'h', text: c.name }));
@@ -121,13 +121,21 @@ function panel() {
 }
 // (1.21, the user, from a mock-up) a feature: its switch at the right, and under its name, pressed, its settings; all closed at first
 const lever = (name, note, on, set, cls) => el('button', { cls: 'row' + (cls || ''), role: 'switch', 'aria-checked': on, click: () => { set(!on); refresh(); } }, el('div', {}, name, note ? el('small', { text: note }) : null), el('s', { cls: on ? 'on' : '' }));
+const switchOf = (name, on, press) => el('button', { cls: 'flip', role: 'switch', 'aria-checked': on, 'aria-label': name, click: () => { press(); refresh(); } }, el('s', { cls: on ? 'on' : '' }));
+const choices = (r) => el('div', { cls: 'op' }, el('div', { cls: 'lb', text: r.name }), el('div', { cls: 'chips' }, r.list.map((o) => el('button', { cls: (o.hex ? 'dot' : '') + (o.on ? ' on' : o.car ? ' car' : ''), style: o.hex && '--c:' + o.hex, 'aria-pressed': o.on, text: o.name, click: () => { r.set(o.id); refresh(); } }))));
+// (1.22, the user) one of a group (danger alerts, guidance): a dropdown in the dropdown
+function item(E, r, subs) {
+    const open = subs.length > 0 && edit.open.has(r.item), what = el('div', {}, r.name, r.note ? el('small', { text: r.note }) : null);
+    return el('div', { cls: 'it' }, el('div', { cls: 'fh' }, subs.length ? el('button', { cls: 'nm', 'aria-expanded': open, 'data-key': r.item, click: () => { if (open) edit.open.delete(r.item); else { edit.open.add(r.item); if (r.on) E.select(r.id); } refresh(); } }, el('em', { cls: open ? 'open' : '' }), what) : el('div', { cls: 'nm' }, el('em'), what), switchOf(r.name, r.on, () => r.set(!r.on))),
+        open ? el('div', { cls: 'in' }, subs.map((x) => (x.type === 'switch' ? lever(x.name, x.note, x.on, x.set) : choices(x))), r.hint ? el('div', { cls: 'note', text: r.hint }) : null) : null);
+}
 function feature(E, f) {
-    const name = NAMES[f.key] || f.name.replace(/ 전체$/, ''), rows = Options.rows(E, f), open = rows.length > 0 && edit.open.has(f.key), sum = Options.summary(E, f), flip = el('button', { cls: 'flip', role: 'switch', 'aria-checked': f.on, 'aria-label': name, click: () => { E.toggle(f.id, !f.on); refresh(); } }, el('s', { cls: f.on ? 'on' : '' }));
+    const name = NAMES[f.key] || f.name.replace(/ 전체$/, ''), rows = Options.rows(E, f), open = rows.length > 0 && edit.open.has(f.key), sum = Options.summary(E, f), flip = switchOf(name, f.on, () => (f.group ? E.toggleGroup(f.key, !f.on) : E.toggle(f.id, !f.on)));
     if (!rows.length) return el('div', { cls: 'fx' }, el('div', { cls: 'fh' }, el('div', { cls: 'nm' }, el('em'), el('div', {}, name, el('small', { text: HINT[f.key] || sum }))), flip));
     return el('div', { cls: 'fx' }, el('div', { cls: 'fh' }, el('button', { cls: 'nm', 'aria-expanded': open, 'data-key': f.key, click: () => { if (open) edit.open.delete(f.key); else { edit.open.add(f.key); if (f.on) E.select(f.id); } refresh(); } }, el('em', { cls: open ? 'open' : '' }), el('div', {}, name, el('small', { text: sum }))), flip),
-        open ? el('div', { cls: 'bx' }, rows.map((r) => (r.type === 'switch' ? lever(r.name, r.note, r.on, r.set) : el('div', { cls: 'op' + (r.sub ? ' sub' : '') }, el('div', { cls: 'lb', text: r.name }), el('div', { cls: 'chips' }, r.list.map((o) => el('button', { cls: (o.hex ? 'dot' : '') + (o.on ? ' on' : o.car ? ' car' : ''), style: o.hex && '--c:' + o.hex, 'aria-pressed': o.on, text: o.name, click: () => { r.set(o.id); refresh(); } })))))), Options.leaves(E, f) ? el('div', { cls: 'note', text: E.car ? '점선은 지금 차에 맞춘 값입니다. 고르지 않으면 차의 값이 그대로 남습니다.' : '고르지 않은 기준값은 차에 맞춘 그대로 남습니다.' }) : null, HINT[f.key] ? el('div', { cls: 'note', text: HINT[f.key] + '.' }) : null) : null);
+        open ? el('div', { cls: 'bx' }, rows.filter((r) => !r.of).map((r) => (r.item ? item(E, r, rows.filter((x) => x.of === r.item)) : r.type === 'switch' ? lever(r.name, r.note, r.on, r.set) : choices(r))), Options.leaves(E, f) ? el('div', { cls: 'note', text: E.car ? '점선은 지금 차에 맞춘 값입니다. 고르지 않으면 차의 값이 그대로 남습니다.' : '고르지 않은 기준값은 차에 맞춘 그대로 남습니다.' }) : null, HINT[f.key] ? el('div', { cls: 'note', text: HINT[f.key] + '.' }) : null) : null);
 }
-const NAMES = { Direction: '길안내 방향', Blind: '측후방 경고' };
+const NAMES = { Guide: '길안내', Direction: '길안내 방향', Blind: '측후방 경고' };
 const MARK = /^(Rl)?Mark$/, EXTRA = { mark: '켜면 배치에서 옮기고 크기를 바꿀 수 있습니다', nixie: '기어, 회전수처럼 큰 흰 숫자를 진공관 시계처럼 보여 줍니다. 낮에는 굵고 밝게, 해가 지면 은은하게 나옵니다' };
 const HINT = { Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 옮겨도 순정 표시는 그대로이고, 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다', Door: '문이 열렸을 때만 나옵니다', Pdc: '주차할 때만 나옵니다', Msg: '전화나 메시지가 올 때만 나옵니다', CarAlert: '알림이 있을 때만 나옵니다', Danger: '경고가 있을 때만 나옵니다', Warm: '엔진이 차가울 때만 나옵니다', Launch: '제로백을 잴 때만 나옵니다', Dest: '길안내 중에 나옵니다' };
 function design(b) {

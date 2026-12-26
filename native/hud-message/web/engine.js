@@ -41,6 +41,7 @@ const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
 const FEATURES = [['Danger'], ['LaneLines'], ['Headway'], ['Light'], ['CarAlert'], ['Msg'], ['Weather'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Music'], ['Warm'], ['Pdc'], ['Door'], ['Launch'], ['Acc']];
+const GROUPS = { Danger: ['Danger', 'Warm'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
 const BIG = ['Pdc', 'Msg', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
@@ -154,7 +155,7 @@ class Engine {
         if (!this.part(id) || !on) this.sel = null; else this.sel = id; this.settle(); }
     // ---- (1.21) the settings in a feature's box (options.js)
     /** Several steps as one change to undo. */
-    once(fn) { this.mark(); this.inOne = true; try { fn(); } finally { this.inOne = false; } this.settle(); }
+    once(fn) { if (this.inOne) return fn(); this.mark(); this.inOne = true; try { fn(); } finally { this.inOne = false; } this.settle(); }
     put(values) { this.mark(); Object.assign(this.v, values); this.settle(); }
     /** One of the settings a feature is switched with. The last one off: the feature is off, and comes back with that one; one
      *  switched on while the feature is off: it alone, at a free place as when the feature is switched on. */
@@ -164,6 +165,43 @@ class Engine {
             if (!f.on) { this.toggle(f.id, true); keys.forEach((k) => { this.v[k] = values[k] || 'off'; }); return; }
             const off = keys.every((k) => (values[k] || was[k]) === 'off'); if (off) this.toggle(f.id, false); else Object.assign(this.v, values);
         });
+    }
+    // (1.22, the user) several features under one name in the list, each with its own switch, settings and place on the HUD: the
+    // engine warm-up with the danger alerts, the guidance's parts with the traffic light
+    /** The list of the page: features, and the groups in the place of their first one. */
+    items() { const out = []; this.features().forEach((f) => { const k = Object.keys(GROUPS).find((g) => GROUPS[g].includes(f.key)); if (!k) out.push(f); else if (f.key === GROUPS[k][0]) out.push(Object.assign({}, f, { key: k, group: true, on: this.groupOn(k) })); }); return out; }
+    members(k) { const l = this.features(); return GROUPS[k].map((x) => l.find((f) => f.key === x)).filter(Boolean); }
+    groupOn(k) { return this.members(k).some((f) => f.on); }
+    // the guidance's parts have one switch together besides their own (hudNavigationEnabled): off, each keeps its own
+    navs(k) { return this.members(k).filter((f) => f.chip.p.kind === 'nav'); }
+    navKept(k) { const l = this.navs(k), cfg = this.config(); return l.some((f) => f.on) ? [] : l.filter((f) => !cfg[f.chip.p.prefix + 'Hidden']); }
+    /** How many come back with a group that is off. */
+    groupKept(k) { return this.members(k).reduce((n, f) => n + (f.chip.p.kind === 'nav' ? 0 : this.kept(f)), this.navKept(k).length); }
+    /** fn switches some of a group; when that leaves none on, only what was on just before comes back. */
+    groupDo(k, fn) {
+        this.once(() => {
+            const was = this.members(k).filter((f) => f.on).map((f) => f.key); fn(); if (!was.length || this.groupOn(k)) return;
+            let w = {}; try { w = JSON.parse(this.v.arrangeWas || '{}') || {}; } catch (e) {} GROUPS[k].forEach((x) => { if (!was.includes(x)) delete w[x]; }); this.v.arrangeWas = JSON.stringify(w);
+            const navs = this.navs(k); if (navs.length && !navs.some((f) => was.includes(f.key))) navs.forEach((f) => { this.v[f.chip.p.prefix + 'Hidden'] = true; });
+        });
+    }
+    /** One of a group by its own switch. */
+    toggleIn(k, f, on) {
+        this.groupDo(k, () => {
+            const navs = this.navs(k), nav = navs.some((x) => x.key === f.key), others = navs.filter((x) => x.key !== f.key);
+            // the first guidance part on: it alone; the group's last one off: it is the one to come back
+            if (nav && on && !navs.some((x) => x.on)) others.forEach((x) => { this.v[x.chip.p.prefix + 'Hidden'] = true; });
+            if (nav && !on && !this.members(k).some((x) => x.on && x.key !== f.key)) { this.v.hudNavigationEnabled = false; this.sel = null; } else this.toggle(f.id, on);
+        });
+    }
+    toggleGroup(k, on) {
+        this.groupDo(k, () => {
+            const l = this.members(k), navs = this.navs(k), rest = l.filter((f) => !navs.includes(f));
+            if (!on) { if (navs.some((f) => f.on)) this.v.hudNavigationEnabled = false; rest.forEach((f) => this.toggle(f.id, false)); return; }
+            const back = rest.filter((f) => this.kept(f)), nav = this.navKept(k).length > 0; back.forEach((f) => this.toggle(f.id, true)); if (!back.length && !nav) this.toggle(l[0].id, true);
+            if (nav) { this.v.hudNavigationEnabled = true; if (this.config().navDisplayMode === 'stock') this.v.navDisplayMode = 'all'; }
+        });
+        const d = on && this.members(k).find((f) => f.on); this.sel = d ? d.id : null;
     }
     /** How many settings of a feature that is off come back with it; 0: none remembered. */
     kept(f) { let w = null; try { w = (JSON.parse(this.v.arrangeWas || '{}') || {})[f.key]; } catch (e) {} return w ? AB.SWITCH[f.key].filter((k) => w[k] && w[k] !== 'off').length : 0; }

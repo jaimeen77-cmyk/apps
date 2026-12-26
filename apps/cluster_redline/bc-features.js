@@ -8,7 +8,7 @@ const D = require('./display-config'), presence = require('./preview-presence'),
 // the layout's own, kept in the page's design, aux, alert, look and layout
 const LAYOUT = /^(hudDesign|hudAuxConfig|hudAlertStyle|hudRlLayouts|musicLook|arrangeWas)$/;
 // (1.7.0) not in a page's features before: the common ones there, never the default
-const SINCE = PS.LIMITS.concat('hudCutin', 'hudVru');
+const SINCE = PS.LIMITS.concat('hudCutin', 'hudVru', 'hudWarmShow');
 /** The settings a page's own features are made of. Not the stock ACC area's place: one for the car, the same on every page. */
 function keys(schema, defaults) { return PS.keys(schema, defaults).filter((k) => !LAYOUT.test(k) && PS.ACC.indexOf(k) < 0 && !D.layoutKey(k)); }
 /** What the page keeps of a screen's values. places false: made for the other HUD size, the common places and sizes stay.

@@ -6,19 +6,24 @@
 // (aux-info.js, a slow source); the picture is drawn again only when a whole degree changes.
 // Once warm it stays warm for the drive: a dip under the temperature does not bring it back; the engine off for
 // RESET_MS starts a new drive.
+// (1.7.2, the user) hudWarmShow '10s': the badge for SHOW_MS a drive, from when it first shows; the red zone stays until warm.
 const D = require('./display-config');
-const DW = 230, DH = 74, RESET_MS = 60000, BLUE = [61, 139, 255];
+const DW = 230, DH = 74, RESET_MS = 60000, SHOW_MS = 10000, BLUE = [61, 139, 255];
 const hex = (c) => '#' + c.map((n) => ('0' + n.toString(16)).slice(-2)).join('');
 class WarmUp {
-    constructor() { this.warm = false; this.offSince = null; }
-    /** { oil, target, rpm } while warming up, else null. oil: °C or null; engineOn: the engine runs now. */
+    constructor() { this.warm = false; this.offSince = null; this.firstAt = null; }
+    /** The badge shows now. */
+    seen(now) { if (this.firstAt === null) this.firstAt = now; }
+    /** { oil, target, rpm } while warming up, else null; done: true with it once the badge has had its 10 s. oil: °C or null; engineOn: the engine runs now. */
     tick(cfg, oil, engineOn, now) {
-        if (!engineOn) { if (this.offSince === null) this.offSince = now; else if (now - this.offSince >= RESET_MS) this.warm = false; return null; }
+        if (!engineOn) { if (this.offSince === null) this.offSince = now; else if (now - this.offSince >= RESET_MS) { this.warm = false; this.firstAt = null; } return null; }
         this.offSince = null;
         if (cfg.hudWarm !== 'on' || typeof oil !== 'number' || !isFinite(oil)) return null;
         const target = cfg.hudWarmOil || 80;
         if (oil >= target) this.warm = true;
-        return this.warm ? null : { oil: Math.round(oil), target, rpm: cfg.hudWarmRpm || 0 };
+        if (this.warm) return null; const v = { oil: Math.round(oil), target, rpm: cfg.hudWarmRpm || 0 };
+        if (cfg.hudWarmShow === '10s' && this.firstAt !== null && now - this.firstAt >= SHOW_MS) v.done = true;
+        return v;
     }
 }
 // the settings with the red zone and the shift point at the rpm advised (no higher than they are), the same object
@@ -58,7 +63,7 @@ class WarmOverlay {
     // value: WarmUp.tick() or null; preview: the Position / size sample
     tick(value, cfg, preview) {
         const v = preview ? SAMPLE : value;
-        if (!v || (cfg.hudWarm !== 'on' && !preview) || cfg.hudWarmHidden) { this.hide(); return false; }
+        if (!v || v.done || (cfg.hudWarm !== 'on' && !preview) || cfg.hudWarmHidden) { this.hide(); return false; }
         const g = D.warmRect(cfg), r = { x: g.x, y: g.y, w: g.iw || g.w, h: g.ih || g.h }; let l = this.layer;
         if (l && (l.w !== r.w || l.h !== r.h)) { this.client.drop(l.ref); l = this.layer = null; }
         if (!l) { const ref = this.client.image({ target: 'hud', klass: 'overlay', z: 12, x: g.x, y: g.y, w: g.w, h: g.h, iw: r.w, ih: r.h, visible: false }); if (!ref) return false; l = this.layer = { ref, x: g.x, y: g.y, dw: g.w, dh: g.h, w: r.w, h: r.h, key: null, visible: false }; }
@@ -71,4 +76,4 @@ class WarmOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { WarmUp, WarmOverlay, warmView, drawSized, key, SAMPLE, DW, DH, RESET_MS };
+module.exports = { WarmUp, WarmOverlay, warmView, drawSized, key, SAMPLE, DW, DH, RESET_MS, SHOW_MS };

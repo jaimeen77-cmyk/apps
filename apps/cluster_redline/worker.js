@@ -950,7 +950,7 @@ function start(ctx) {
               // (1.6.119, the user) a cut-in or a pedestrian / cyclist: on the lane picture while it shows, else here, alone and at once
               const laneShows = !!lanesNow && !config.hudLaneLinesHidden && !accOver(D.laneRect(config));
               const dangerShown = dangerOverlay.tick(accOver(D.dangerRect(config)) ? [] : roadNow && !laneShows ? [{ kind: 'road', v: roadNow }] : DANGER.itemsOf(tpmsNow, iceNow, restNow, batteryNow), config, D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), at);
-              warmOverlay.tick(warmNow && !accOver(D.warmRect(config)) && !(dangerShown && D.overlaps(D.warmRect(config), D.dangerRect(config))) ? warmNow : null, config, D.previewShows(pv, config.hudWarm === 'on', (p) => p === 'Warm'));
+              if (warmOverlay.tick(warmNow && !accOver(D.warmRect(config)) && !(dangerShown && D.overlaps(D.warmRect(config), D.dangerRect(config))) ? warmNow : null, config, D.previewShows(pv, config.hudWarm === 'on', (p) => p === 'Warm')) && warmNow) warmUp.seen(at);
               fp('weather');
               // (1.5.53) the music line: the song now (not over the Music layout itself, which shows it)
               musicOverlay.tick(live && config.appEnabled && (config.hudMusic === 'on' || config.hudMusic === 'change') && config.hudDesign !== 'rl-music' && musicNow && !accOver(D.musicRect(config)) ? musicNow : null, config, D.previewShows(pv, config.hudMusic === 'on' || config.hudMusic === 'change', (p) => p === 'Music') ? musicSample() : null, at); }

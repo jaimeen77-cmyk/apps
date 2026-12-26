@@ -368,6 +368,7 @@
 "hudWarmScale":100,
 "hudWarmScaleX":100,
 "hudWarmScaleY":100,
+"hudWarmShow":"10s",
 "hudWeather":"off",
 "hudWeatherHidden":false,
 "hudWeatherOffsetX":0,

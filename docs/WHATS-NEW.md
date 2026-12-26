@@ -21,10 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.2: how long the danger alerts show
+## 1.7.2: danger alerts and guidance each in one place, alerts for 10 s
 
+- **Engine warm-up** is now among the danger alerts, in the car and in the phone app. Its place on the HUD stays its own.
+- **Guidance**: direction, text, lanes, distance to destination and traffic light are switched and set in one place. In the car it is the **Navigation display settings** tab (the traffic light moved there from HUD lamps), in the phone app 꾸미기 (Decorate) → 표시 항목 (Shown items) → **길안내** (Guidance).
+- In the phone app each item of a group opens by its name. A group switched off and on again brings back only what was on.
+- Tyre pressure, ice, cold tyres and engine warm-up show for **10 s only** by default. Always, chosen before, stays. When the warm-up badge goes, the lower red zone stays until the oil is warm.
 - Cut-in and pedestrian / cyclist warnings show for up to 2 s (2.5 s before).
-- Tyre pressure, ice and cold tyres show always or for 10 s only, as you choose. Rest and low battery show for 10 s. Each item's time is on its screen in the car, and in the phone app under 꾸미기 (Decorate) → 표시 항목 (Shown items) → 위험 알림 (Danger alerts).
 - Phone app 1.22, lead-car helper 0.15.27.
 
 ## 1.7.1: a favorite just loaded shows at full strength

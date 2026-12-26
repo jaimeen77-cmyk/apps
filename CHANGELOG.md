@@ -2,12 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.2 (how long the danger alerts show)
+## HUD Redline 1.7.2 (danger alerts and guidance each in one place, 10 s alerts)
 
 - The user: cut-in and pedestrian / cyclist warnings show for up to 2 s (2.5 s before), on the lane picture and as a badge.
-- The other danger alerts all have 10 s: tyre pressure and ice / cold tyres by choice (always or 10 s, as before; the default stays always), rest and low battery always. The car's screens of these two and of the two road warnings now say the time, and so does the phone app.
-- HUD message app **1.22** (lead-car helper 0.15.27): the choice reads 10초만 (10 s only) for every item, with the times of the others.
-- Not tried in a car. Tests: `road-danger`, `road-alerts`, `phone-settings`.
+- **10 s only** is now the default for tyre pressure and ice / cold tyres (always before). A choice of always made in the car stays, and so does the one in a screen saved on the phone before or in a favorite. Rest and low battery show 10 s as before.
+- Engine warm-up: new **Show**, until warm or 10 s only (default). With 10 s the badge goes, the lower red zone stays until the oil is warm.
+- Engine warm-up moved into **Danger alerts** in the car (Basic → Alerts) and in the phone app. Its place on the HUD stays its own.
+- Guidance in one place. In the car the Navigation display settings tab has the traffic light too (moved from HUD lamps), and Navigation display switches direction, text, lanes, distance to destination and traffic light one by one. In the phone app 길안내 (Guidance) holds the five with their settings.
+- HUD message app **1.22** (lead-car helper 0.15.27): in the two groups each item opens by itself. A group's switch turns off all of it, and on again brings back only what was on.
+- Not tried in a car or on a real phone. Tests: `road-danger`, `road-alerts`, `warm-up`, `phone-settings`, `phone-share`, `next-turn`.
 
 ## HUD Redline 1.7.1 (a favorite just loaded shows at full strength)
 

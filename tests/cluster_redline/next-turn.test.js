@@ -37,6 +37,10 @@ assert.deepStrictEqual(key({}).slice(0,3),['LEFT',null,'140 m'].map((v,i)=>i===1
   const none=lit({},{then:null});['icon','drawn','glow'].forEach(s=>assert(lit({navArrowStyle:s})>none+300,s));assert(lit({},{then:{maneuver:'RIGHT',gap:18,text:null}})>none+150);
   const {SettingsPage}=R('settings-ui'),{Canvas}=R('kit/canvas'),spec=R('kit/app-spec.json'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});
   const p=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');p.selectTab(3);p.open='navDest';
-  const cv=new Canvas(1600,520);p.draw(cv,'',{});const off=cv.targets.find(t=>t.id==='navthen-off');assert(off,'the switch');off.run();assert.strictEqual(p.config().navThen,'off');}
+  const cv=new Canvas(1600,520);p.draw(cv,'',{});const off=cv.targets.find(t=>t.id==='navthen-off');assert(off,'the switch');off.run();assert.strictEqual(p.config().navThen,'off');
+  // (1.7.2) all of the guidance and the traffic light from the Navigation tab; after the whole guidance off, one switched on comes alone
+  const q=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},setMany:o=>Object.assign(v,o),onChange(){}},()=>{},'t'),tap=id=>q.draw(new Canvas(1600,520),'',{}).targets.find(t=>t.id===id).run(),on=()=>['Direction','Text','Lanes','Dest'].filter(k=>q.navPartOn(q.config(),k)).join();
+  q.selectTab(3);assert(q.keys().includes('hudTrafficLight'));q.activate(q.keys().indexOf('navDisplayMode'));assert.strictEqual(on(),'Direction,Text,Lanes');tap('navpart-Dest');tap('navpart-Text');assert.strictEqual(on(),'Direction,Lanes,Dest');
+  tap('navmode-stock');assert.strictEqual(on(),'');tap('navpart-Text');assert.strictEqual(on(),'Text');v.hudNavigationEnabled=false;assert.strictEqual(on(),'');tap('navmode-all');assert.strictEqual(on(),'Text');tap('navpart-Light');assert.strictEqual(q.config().hudTrafficLight,'off');}
  console.log('PASS: the turn after the next one with the car\'s own navigation');
 })().catch(e=>{console.error(e);process.exit(1);});
