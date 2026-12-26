@@ -512,6 +512,8 @@ function start(ctx) {
             if(!(electricCheck.sub&&electricCheck.sub.available&&!electricCheck.sub.error))electricPower.clear();
             controller.ev=derived.demand.electric&&rpmFresh&&controller.policy.rpm<100&&(config.engineProfile==='hybrid'||electricPower.seen)?electricPower.read(at):null;
             controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),hvCharge:hvBattery.read(at),gearbox:gearboxTemp.read(at),night:EVENING.night(Date.now())},neededAux.has('clock')?{clock:clockText(config)}:{});
+            // (1.6.116) the phone's battery, as the phone app told it last (phone-link.js); Phone link off: not known
+            {const p=neededAux.has('phoneCharge')&&config.hudMsg==='on'?phoneLink.charge(Date.now()):null;auxNow.phoneCharge=p?p.p:null;auxNow.phoneCharging=!!(p&&p.charging);}
             // The Car layout's picture (car-meter.js: the car's state, held against noise, and frame) or My picture's
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on

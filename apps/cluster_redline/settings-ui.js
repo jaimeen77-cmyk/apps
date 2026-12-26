@@ -786,12 +786,13 @@ class SettingsPage{
  }
  drawAuxSelect(cv,cfg,targets){
   const draft=this.draft,limit=draft.mode==='gauges'?2:4;cv.text(t(draft.mode==='gauges'?'Select gauges':'Select text items')+' (1–'+limit+')',100,128,32,'#ef4050',{literal:true});
-  D.METRICS.forEach((id,i)=>{const index=draft.items.indexOf(id),x=84+(i%5)*292,y=152+Math.floor(i/5)*80,blocked=this.auxBlocked(id,cfg);   // (1.3.106) five a row: 14 items in three rows
-   this.button(cv,targets,index>=0?(index+1)+'. '+tr(D.LABELS[id]):D.GAUGE_ONLY.includes(id)?tr(D.LABELS[id])+' · '+tr('Horizontal gauges only'):tr(D.LABELS[id]),x,y,280,70,()=>this.toggleMetric(id),index>=0,'metric-'+id);
-   if(blocked&&index<0)cv.roundRect(x,y,280,70,6,[0,0,0,150]);   // can't be chosen here: dimmed
+  D.METRICS.forEach((id,i)=>{const index=draft.items.indexOf(id),x=84+(i%5)*292,y=150+Math.floor(i/5)*62,blocked=this.auxBlocked(id,cfg);   // (1.6.116) five a row, 16 items in four rows
+   this.button(cv,targets,index>=0?(index+1)+'. '+tr(D.LABELS[id]):D.GAUGE_ONLY.includes(id)?tr(D.LABELS[id])+' · '+tr('Horizontal gauges only'):tr(D.LABELS[id]),x,y,280,56,()=>this.toggleMetric(id),index>=0,'metric-'+id);
+   if(blocked&&index<0)cv.roundRect(x,y,280,56,6,[0,0,0,150]);   // can't be chosen here: dimmed
   });
-  if(draft.mode==='gauges'&&this.auxBlocked('clock',cfg))cv.text(tr('Upright gauges on this layout: no clock.'),1516,410,22,'#ff8a8a',{align:'right'});
-  cv.text('Selection order sets the left and right positions.',100,410,24,'#a8b6c8');
+  if(draft.mode==='gauges'&&this.auxBlocked('clock',cfg))cv.text(tr('Upright gauges on this layout: no clock.'),1516,424,22,'#ff8a8a',{align:'right'});
+  if(draft.items.includes('phoneCharge')&&cfg.hudMsg!=='on')cv.text(tr('Phone battery: turn Phone link on (Android phone app).'),100,424,24,'#ffd27a',{literal:true});
+  else cv.text('Selection order sets the left and right positions.',100,424,24,'#a8b6c8');
   this.button(cv,targets,'OK',84,448,326,64,()=>this.commitAux(),draft.items.length>0,'ok');
   if(draft.items.includes('clock'))this.button(cv,targets,tr('Clock time')+': '+tr(cfg.clockZone==='utc9'?'UTC+9 (Korea)':'Head unit time'),430,448,760,64,()=>this.toggleClockZone(),false,'clock-zone');
   this.backButton(cv,targets);

@@ -13,8 +13,8 @@ function metric(state,id){
  if(id==='tripTime'){const m=v.tripTime;return {id,label:tr(LABELS.tripTime),text:valid(m)?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'--:--',unit:'h',value:valid(m)?m:null,decimals:0,minimum:0,maximum:300};}
  if(id==='avgSpeed')return {id,label:tr(LABELS.avgSpeed),value:v.avgSpeed,unit:'km/h',decimals:0,minimum:0,maximum:200};
  if(id==='clock')return {id,label:tr(LABELS.clock),text:typeof v.clock==='string'&&/^\d\d:\d\d$/.test(v.clock)?v.clock:'--:--',unit:''};
- const spec={boost:[v.boost,'bar',2,0,2.5],gforce:[v.gforce,'g',2,0,2],outside:[v.outside,'°C',1,-40,60],oil:[v.oil,'°C',0,0,180],coolant:[v.coolant,'°C',0,0,140],gearbox:[v.gearbox,'°C',0,0,150],batteryCharge:[v.batteryCharge,'%',0,0,100],hvCharge:[v.hvCharge,'%',0,0,100],batteryVoltage:[v.batteryVoltage,'V',2,0,18],economy:[v.economy,'km/L',1,0,50]}[id];
- return {id,label:id==='outside'?'Outside temp':id==='oil'?'Oil temp':id==='coolant'?'Coolant temp':id==='gearbox'?'Gearbox temp':id==='hvCharge'?tr('High-voltage battery'):LABELS[id],value:spec&&spec[0],unit:spec&&spec[1],decimals:spec&&spec[2],minimum:spec&&spec[3],maximum:spec&&spec[4]};
+ const spec={boost:[v.boost,'bar',2,0,2.5],gforce:[v.gforce,'g',2,0,2],outside:[v.outside,'°C',1,-40,60],oil:[v.oil,'°C',0,0,180],coolant:[v.coolant,'°C',0,0,140],gearbox:[v.gearbox,'°C',0,0,150],batteryCharge:[v.batteryCharge,'%',0,0,100],hvCharge:[v.hvCharge,'%',0,0,100],phoneCharge:[v.phoneCharge,'%',0,0,100],batteryVoltage:[v.batteryVoltage,'V',2,0,18],economy:[v.economy,'km/L',1,0,50]}[id];
+ return {id,label:id==='outside'?'Outside temp':id==='oil'?'Oil temp':id==='coolant'?'Coolant temp':id==='gearbox'?'Gearbox temp':id==='hvCharge'?tr('High-voltage battery'):id==='phoneCharge'?tr('Phone'):LABELS[id],value:spec&&spec[0],unit:spec&&spec[1],decimals:spec&&spec[2],minimum:spec&&spec[3],maximum:spec&&spec[4]};
 }
 function valid(v){return typeof v==='number'&&isFinite(v);}
 // (1.5.107, the user: probe-4, the HUD's auxiliary values repainted up to 12 times a second for 21 % of a core while the
@@ -25,14 +25,16 @@ function textOf(item){return item.text||(valid(item.value)?item.value.toFixed(it
 function fractionOf(item){return valid(item.value)?step(clamp01((item.value-item.minimum)/(item.maximum-item.minimum))):0;}
 function peakOf(item){return step(clamp01(item.peak/item.maximum));}
 function latOf(state){const v=state.aux&&state.aux.gLat;return valid(v)?Math.round(v*100)/100:null;}
-// the battery's colour: red, yellow, green. The high-voltage one is driven down to about 10 % every day (1.6.113)
-const levelOf=item=>{const [low,mid]=item.id==='hvCharge'?[10,25]:[40,65];return item.value<low?0:item.value<mid?1:2;};
+// the battery's colour: red, yellow, green. The high-voltage one is driven down to about 10 % every day (1.6.113); the
+// phone's is red from 15 %, where its news comes (phone-link.js LOW), yellow to 30 %
+const levelOf=item=>{const [low,mid]=item.id==='hvCharge'?[10,25]:item.id==='phoneCharge'?[16,31]:[40,65];return item.value<low?0:item.value<mid?1:2;};
+const chargingOf=state=>!!(state.aux&&state.aux.phoneCharging);
 const TEXT_ONLY=['batteryVoltage','economy','clock'];
 // what the item shows: its text, and in gauge mode its bar, peak, G dot and battery colour
 function look(state,id,gauge){
  const item=metric(state,id),text=textOf(item);if(!gauge||TEXT_ONLY.indexOf(id)>=0)return text;
  const on=valid(item.value);
- return [text,fractionOf(item),valid(item.peak)?peakOf(item):null,id==='gforce'&&on?latOf(state):null,(id==='batteryCharge'||id==='hvCharge')&&on?levelOf(item):null];
+ return [text,fractionOf(item),valid(item.peak)?peakOf(item):null,id==='gforce'&&on?latOf(state):null,(id==='batteryCharge'||id==='hvCharge'||id==='phoneCharge')&&on?levelOf(item):null].concat(id==='phoneCharge'?[on&&chargingOf(state)]:[]);
 }
 function valueY(h,cfg,s,shift){return (s.rows===2?(h?(cfg.hudAlertStyle==='circle'?(s.row?184:126):(s.row?204:159)):(s.row?385:315)):h?(cfg.hudAlertStyle==='circle'?146:180):370)+shift;}
 // Largest size up to `size` (not below `min`) whose text fits `width`.
@@ -83,6 +85,23 @@ function batteryGauge(c,item,gx,y,gw,bh,fraction){
   if(f>0){c.roundRect(sx,y+pad,sw*f,sh,1,color);c.fillRect(sx,y+pad+sh*0.62,sw*f,sh*0.38,tone(color,-0.3));c.fillRect(sx,y+pad,sw*f,sh*0.28,tone(color,0.45));}}
  return {from:gx,span:gw-7};
 }
+// (1.6.116, the user, from mock-ups: "more like a phone") the phone's battery: a phone from the front, its screen filling from
+// below, a flash of lightning while it charges; its name and the value beside it. k: 1 is a phone 60 high.
+function bolt(c,x,y,h){
+ [[1.4,'#000000'],[1,'#ffffff']].forEach(([k,color])=>{const w=h*0.5*k,t=h/2*k;
+  c.quad([[x+w*0.35,y-t],[x+w*0.35,y-t],[x+w*0.08,y+t*0.12],[x-w*0.6,y+t*0.12]],color);c.quad([[x-w*0.08,y-t*0.12],[x+w*0.6,y-t*0.12],[x-w*0.35,y+t],[x-w*0.35,y+t]],color);});
+}
+function phoneGauge(c,item,x0,y0,k,charging){
+ // whole pixels: its thin rim stays even on the HUD
+ const x=Math.round(x0),y=Math.round(y0),w=Math.round(29*k),h=Math.round(60*k),e=Math.max(1,Math.round(1.3*k)),b=e+Math.max(1,Math.round(1.2*k)),rim='#d5dce6',on=valid(item.value),f=on?fractionOf(item):0,color=on?['#ff2a2a','#ffd522','#19ee67'][levelOf(item)]:DIM;
+ c.roundRect(x+w-k,y+h*0.2,2.3*k,h*0.17,k,rim);c.roundRect(x+w-k,y+h*0.42,2.3*k,h*0.1,k,rim);                    // the side buttons
+ c.roundRect(x,y,w,h,6.5*k,rim);c.roundRect(x+e,y+e,w-2*e,h-2*e,5.4*k,'#000000');
+ const sx=x+b,sy=y+b,sw=w-2*b,sh=h-2*b,r=4.3*k;c.roundRect(sx,sy,sw,sh,r,'#1d2530');
+ if(f>0){const fh=Math.max(3*k,sh*f),fy=sy+sh-fh,rr=Math.min(r,fh/2),flat=fy-sy>=r;
+  c.roundRect(sx,fy,sw,fh,rr,color);if(flat){c.fillRect(sx,fy,sw,rr,color);c.fillRect(sx,fy,sw,1.2*k,tone(color,0.6));}}
+ c.arc(x+w/2,y+6*k,0,1.9*k,0,360,'#000000');c.roundRect(x+w/2-4.5*k,y+h-5.6*k,9*k,1.3*k,0.6*k,f>0.06?tone(color,-0.7):DIM);   // the camera, the gesture bar
+ if(on&&charging)bolt(c,x+w/2,y+h*0.54,h*0.4);
+}
 function gforceGauge(c,item,gx,y,gw,bh,state){
  c.fillRect(gx+2,y+2,gw,bh,'#00000088');
  [['#252d39',0],['#1b212b',0.35],['#12161d',0.7]].forEach(s=>c.fillRect(gx,y+bh*s[1],gw,bh*0.35+0.5,s[0]));
@@ -122,6 +141,12 @@ function drawAux(cv,state,display,geometry){
      c.text(item.label,x,labelY,fit(c,item.label,labelSize,12,w,bold),DIM,bold);
      let size=s.id==='clock'?(h?44:50):(h?36:42);while(size>16&&c.textWidth(text,size,num)+uw+6>w)size--;
      c.text(text,x+w-(uw?uw+6:0),y+bh+(s.id==='clock'?6:0),size,WHITE,{font:'num',literal:true,align:'right'});if(uw)c.text(item.unit,x+w,y+bh,unitSize,DIM,{align:'right',literal:true});return;
+    }
+    if(s.id==='phoneCharge'){
+     const k=Math.min((columns.bottom-columns.top)/66,w/118),tx=x+42*k,room=w-42*k,ls=Math.min(labelSize,16*k),us=Math.min(unitSize,15*k),pw=c.textWidth(item.unit,us,lit)+3*k;
+     phoneGauge(c,item,x+2*k,columns.top,k,chargingOf(state));c.text(item.label,tx,columns.top+17*k,fit(c,item.label,ls,11,room,bold),DIM,bold);
+     let size=38*k;while(size>16&&c.textWidth(text,size,num)+pw>room)size-=0.5;
+     c.text(text,tx,columns.top+53*k,size,WHITE,num);c.text(item.unit,tx+c.textWidth(text,size,num)+3*k,columns.top+53*k,us,DIM,lit);return;
     }
     // Value and unit share the label's line: shrink only a label that would collide.
     const vw=c.textWidth(text,numberSize,num);
