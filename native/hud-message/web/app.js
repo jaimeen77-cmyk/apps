@@ -5,7 +5,9 @@
 const { Engine } = require('./engine');
 const Phone = window.Phone || { load: () => window.TEST_LOAD || '{}', save: (t) => { window.TEST_SAVED = t; return true; } };
 const root = document.getElementById('app'), MOST = Engine.MOST;
-let list = [], small = null, link = 'off', car = null, edit = null, tab = 0, asking = null;
+// (1.18, the user) the tabs in the order they are used: the design, what it shows, then where
+const DESIGN = 0, ITEMS = 1, PLACE = 2;
+let list = [], small = null, link = 'off', car = null, edit = null, tab = DESIGN, asking = null;
 const el = (tag, o, ...kids) => { const e = document.createElement(tag); Object.keys(o || {}).forEach((k) => { if (k === 'on') e.className += ' on'; else if (k === 'click') e.addEventListener('click', o[k]); else if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k] + e.className; else if (o[k] !== undefined && (o[k] !== false || k.startsWith('aria-'))) e.setAttribute(k, o[k]); }); kids.flat().forEach((c) => { if (c) e.append(c); }); return e; };
 const btn = (text, click, cls, o) => el('button', Object.assign({ cls: 'btn ' + (cls || ''), click, text }, o)), sizeName = (s) => (s ? '작은 HUD' : '큰 HUD');
 function say(text) { const old = document.querySelector('.said'); if (old) old.remove(); const e = el('div', { cls: 'said', role: 'status', text }); document.body.append(e); setTimeout(() => e.remove(), 2600); }
@@ -67,7 +69,7 @@ function take() {
 function open(s) { begin(s, false); }
 
 // ---- one screen
-function begin(s, fresh) { edit = { s, fresh, name: s.name, e: new Engine(s.values, s.small) }; edit.was = fresh ? '' : JSON.stringify([s.name, edit.e.values()]); tab = 0; showEdit(); window.scrollTo(0, 0); }
+function begin(s, fresh) { edit = { s, fresh, name: s.name, e: new Engine(s.values, s.small) }; edit.was = fresh ? '' : JSON.stringify([s.name, edit.e.values()]); tab = DESIGN; showEdit(); window.scrollTo(0, 0); }
 const dirty = () => edit && JSON.stringify([edit.name.trim(), edit.e.values()]) !== edit.was;
 function leave() { if (!edit) return; if (!dirty()) return showList(); ask('저장하지 않은 변경이 있습니다', '저장하고 나갈까요?', [['저장', save, 'go'], ['저장하지 않고 나가기', showList], ['계속 꾸미기', () => {}]]); }
 function save() {
@@ -77,7 +79,7 @@ function save() {
 function showEdit() {
     const pv = el('div', { cls: 'pv', role: 'img', 'aria-label': 'HUD 미리보기' }), body = el('div', { id: 'body' }), name = el('input', { value: edit.name, maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' });
     name.addEventListener('input', () => { edit.name = name.value; }); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); });
-    edit.pv = pv; edit.body = body; edit.cv = {}; edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '배치', '표시 항목'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== 1) edit.e.select(null); refresh(); window.scrollTo(0, 0); } })));
+    edit.pv = pv; edit.body = body; edit.cv = {}; edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) edit.e.select(null); refresh(); window.scrollTo(0, 0); } })));
     root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
     touch(pv); refresh();
 }
@@ -87,16 +89,16 @@ function draw() {
     const put = (id, v, w, h, rgba, x, y, dw, dh, z) => { let c = edit.cv[id]; if (!c) { c = edit.cv[id] = { cv: document.createElement('canvas'), v: null }; pv.append(c.cv); } if (c.v !== v) { paint(c.cv, w, h, rgba); c.v = v; } c.cv.style.cssText = `left:${(x - V.x) * k}px;top:${(y - V.y) * k}px;width:${dw * k}px;height:${dh * k}px;z-index:${z}`; seen.add(id); };
     put('face', d.faceV, d.face.w, d.face.h, d.face.d, 0, 0, 800, 480, 0); d.layers.forEach((l, i) => put(l.id, l.v, l.iw, l.ih, l.rgba, l.x, l.y, l.w, l.h, i + 1));
     // as in the car's arrange screen: the chosen feature strong and on top, the others faint
-    const c = tab === 1 ? edit.e.part(edit.e.sel) : null; if (c && c.feature) d.layers.forEach((l, i) => { const s = edit.cv[l.id].cv.style; if (l.id.indexOf(c.key) === 0) s.zIndex = 60 + i; else s.opacity = 0.35; });
+    const c = tab === PLACE ? edit.e.part(edit.e.sel) : null; if (c && c.feature) d.layers.forEach((l, i) => { const s = edit.cv[l.id].cv.style; if (l.id.indexOf(c.key) === 0) s.zIndex = 60 + i; else s.opacity = 0.35; });
     Object.keys(edit.cv).forEach((id) => { if (!seen.has(id)) { edit.cv[id].cv.remove(); delete edit.cv[id]; } });
-    pv.querySelectorAll('u').forEach((u) => u.remove()); if (tab === 1) d.stock.forEach((r) => { const u = el('u', { cls: 'stock', text: r.name }); u.style.cssText = `left:${(r.x - V.x) * k}px;top:${(r.y - V.y) * k}px;width:${r.w * k}px;height:${r.h * k}px`; pv.append(u); }); if (tab === 1 && d.sel) d.sel.rects.forEach((r) => { const u = el('u', { cls: d.sel.on ? '' : 'off' }), pad = 3; const x = Math.max(1, (r.x - V.x) * k - pad), y = Math.max(1, (r.y - V.y) * k - pad); u.style.cssText = `left:${x}px;top:${y}px;width:${Math.min(W - 1, (r.x + r.w - V.x) * k + pad) - x}px;height:${Math.min(V.h * k - 1, (r.y + r.h - V.y) * k + pad) - y}px;z-index:99`; pv.append(u); });
+    pv.querySelectorAll('u').forEach((u) => u.remove()); if (tab === PLACE) d.stock.forEach((r) => { const u = el('u', { cls: 'stock', text: r.name }); u.style.cssText = `left:${(r.x - V.x) * k}px;top:${(r.y - V.y) * k}px;width:${r.w * k}px;height:${r.h * k}px`; pv.append(u); }); if (tab === PLACE && d.sel) d.sel.rects.forEach((r) => { const u = el('u', { cls: d.sel.on ? '' : 'off' }), pad = 3; const x = Math.max(1, (r.x - V.x) * k - pad), y = Math.max(1, (r.y - V.y) * k - pad); u.style.cssText = `left:${x}px;top:${y}px;width:${Math.min(W - 1, (r.x + r.w - V.x) * k + pad) - x}px;height:${Math.min(V.h * k - 1, (r.y + r.h - V.y) * k + pad) - y}px;z-index:99`; pv.append(u); });
 }
 // choosing in the picture and dragging: a drag starts at once on the chosen part, on another part it chooses that one
 function touch(pv) {
     let s = null, frame = 0; const at = (e) => { const b = pv.getBoundingClientRect(); return [(e.clientX - b.left - 1) / edit.k + edit.V.x, (e.clientY - b.top - 1) / edit.k + edit.V.y]; };
     pv.addEventListener('pointerdown', (e) => {
-        const [x, y] = at(e), E = edit.e, was = E.sel, hit = tab === 1 ? E.grab(x, y) : E.at(x, y), on = tab === 1 && hit && hit.id === was;
-        if (!hit) return; if (tab !== 1) { tab = 1; } if (!on) { E.select(hit.id, false); refresh(); window.scrollTo(0, 0); } s = { x, y, m: null, tap: on }; try { pv.setPointerCapture(e.pointerId); } catch (x2) {} e.preventDefault();
+        const [x, y] = at(e), E = edit.e, was = E.sel, hit = tab === PLACE ? E.grab(x, y) : E.at(x, y), on = tab === PLACE && hit && hit.id === was;
+        if (!hit) return; if (tab !== PLACE) { tab = PLACE; } if (!on) { E.select(hit.id, false); refresh(); window.scrollTo(0, 0); } s = { x, y, m: null, tap: on }; try { pv.setPointerCapture(e.pointerId); } catch (x2) {} e.preventDefault();
     });
     pv.addEventListener('pointermove', (e) => { if (!s) return; const [x, y] = at(e); if (!s.m) { if (Math.abs(x - s.x) + Math.abs(y - s.y) < 6 / edit.k) return; s.m = edit.e.dragStart(); if (!s.m) { s = null; return; } } edit.e.drag(s.m, x - s.x, y - s.y); if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (edit) draw(); }); });
     const end = () => { if (s && s.m) { edit.e.settle(); refresh(); } s = null; }; pv.addEventListener('pointerup', () => { const c = s && !s.m && s.tap && edit.e.tapped(s.x, s.y); if (c) { edit.e.select(c.id); refresh(); } end(); }); pv.addEventListener('pointercancel', end);
@@ -105,8 +107,8 @@ function touch(pv) {
 // though what stands above the list grows or shrinks with it
 function choose(id, button) { const y = button.getBoundingClientRect().top; edit.e.select(id); refresh(); const b = Array.from(edit.body.querySelectorAll('.chips button')).find((x) => x.dataset.id === id); if (b) window.scrollBy(0, b.getBoundingClientRect().top - y); }
 function panel() {
-    const E = edit.e, b = edit.body; if (tab === 0) return design(b);
-    if (tab === 2) { const at = window.scrollY; b.replaceChildren(el('div', { cls: 'h', text: '레이아웃 꾸밈' }), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), ...E.features().map((f) => [f].concat(E.sides(f))).flat().map((f) => el('button', { cls: 'row' + (SIDE.test(f.key) ? ' side' : ''), role: 'switch', 'aria-checked': f.on, click: () => { E.toggle(f.id, !f.on); refresh(); } }, el('div', {}, f.name, HINT[f.key] ? el('small', { text: HINT[f.key] }) : null), el('s', { cls: f.on ? 'on' : '' })))); window.scrollTo(0, at); return; }
+    const E = edit.e, b = edit.body; if (tab === DESIGN) return design(b);
+    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(el('div', { cls: 'h', text: '레이아웃 꾸밈' }), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), ...E.features().map((f) => [f].concat(E.sides(f))).flat().map((f) => el('button', { cls: 'row' + (SIDE.test(f.key) ? ' side' : ''), role: 'switch', 'aria-checked': f.on, click: () => { E.toggle(f.id, !f.on); refresh(); } }, el('div', {}, f.name, HINT[f.key] ? el('small', { text: HINT[f.key] }) : null), el('s', { cls: f.on ? 'on' : '' })))); window.scrollTo(0, at); return; }
     const c = E.part(E.sel), chip = (x) => el('button', { text: x.name, cls: (c && c.id === x.id ? 'on' : '') + (x.on ? '' : ' dim'), 'data-id': x.id, click: (ev) => choose(x.id, ev.currentTarget) }), kids = [];
     if (c) {
         const z = E.size(), col = E.colours(); kids.push(el('div', { cls: 'h', text: c.name }));
