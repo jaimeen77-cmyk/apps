@@ -487,7 +487,8 @@ function drawCalm(cv,f,h){
    cv.text(rpmText(d),cx+w/2+12,112,24,t>0.8?'#ff5a4a':T.dim,{align:'left',font:'num',literal:true});}}
  if(want(f,'clock')&&f.clock){const c=f.clock,hh=String(c.h).padStart(2,'0')+':'+String(c.m).padStart(2,'0');
   // (1.3.104, the user: too thin to read) the bold face, drawn a little apart a few times to be thicker still
-  for(let dx=-2;dx<=2;dx+=1)for(let dy=-1;dy<=1;dy+=1)cv.text(hh,cx+dx,250+dy,150,T.text,{align:'center',font:'bold',literal:true});
+  // (1.6.105) as nixie digits once: their own wire and glow
+  const one=typeof f.nixie==='number'&&!f.measure,wx=one?0:2,wy=one?0:1;for(let dx=-wx;dx<=wx;dx+=1)for(let dy=-wy;dy<=wy;dy+=1)cv.text(hh,cx+dx,250+dy,150,T.text,{align:'center',font:'bold',literal:true});
   const date=c.mo?(ko?c.mo+'월 '+c.day+'일 '+WEEK_KO[c.wd]+'요일':WEEK_EN[c.wd]+' '+c.day+' '+MON_EN[c.mo-1]):'';
   if(date)cv.text(date,cx,300,42,T.dim,{align:'center',font:'bold',literal:true});
   cv.fillRect(cx-200,316,400,7,modeCol(f,T.rule));}

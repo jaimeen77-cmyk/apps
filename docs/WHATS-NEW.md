@@ -17,7 +17,7 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.14) on the phone. Update the lead-car helper to 0.15.17 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.15) on the phone. Update the lead-car helper to 0.15.18 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
@@ -26,6 +26,16 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 Basic settings → QR log collection has **Navigation log**: a record to find out whether the car sends the turn after the next one (direction, distance) and its own speed cameras' place, direction, limit and kind. Off by default. Switch it on, drive with the car's own navigation guiding, then download nav-capture.log to a phone. Nothing on the HUD changes.
 
 **It holds the places of speed cameras and of the car near them.** Do not post the file, and press **Delete logs** twice once you have it.
+
+## 1.6.105: nixie digits, the M mark on the phone, a smaller AR navigation box
+
+On the HUD's layout picker (Design), **Nixie digits** beside the M mark shows the large white figures (gear, rpm, clock) like an old tube clock: thick and bright by day, thin and soft after sunset. Red warning figures and the small readouts stay as they are. The car's own speed is drawn by the car and does not change.
+
+The phone app 1.15 has the **M mark** and **Nixie digits** on its Decorate tab too, and the M mark is dragged and sized there.
+
+**AR navigation** takes half the room it did, in the car app and the phone app. The arrow is as large and in the same place; only the empty rim is gone. The width left is what the left and right turns use.
+
+Not tried in a car or on a phone yet.
 
 ## 1.6.104: no warning recording on QR log collection
 

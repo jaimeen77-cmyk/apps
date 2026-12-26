@@ -10,8 +10,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
   - `camera full`: each camera of the car with every member it sends, texts and coordinates too, once and again when anything but its distance changes;
   - `here`: the car's own place and heading, from 1 km before a camera of the car on (a camera sent without coordinates can still be placed).
 - So this log holds places. The screen says so while it is on. **Delete logs** deletes it with its numbered parts.
-- The helper is unchanged (0.15.17); its page on the phone still calls nav-capture.log an earlier record.
-- 1.6.105 is kept for the nixie digits. Not tried in a car yet. Tests: `nav-cam-log`, `nav-capture`.
+- The helper is unchanged (0.15.18); its page on the phone still calls nav-capture.log an earlier record.
+- Not tried in a car yet. Tests: `nav-cam-log`, `nav-capture`.
+
+## HUD Redline 1.6.105 (nixie digits on the HUD; the M mark on the phone; a smaller AR navigation box), lead helper 0.15.18, phone app 1.15
+
+- The user picked nixie tube digits from a list, asked whether they read well on the HUD, and wanted a button like the M mark's. The HUD's layout picker has **Nixie digits · Off / On** beside the M mark: the large white figures (gear, rpm, clock) are drawn as a glowing wire. Off at first, stays on with another layout, and each BC page, drive mode and favorite has its own.
+- By day the wire is thicker and nearly white, after sunset thin and orange, in steps with the sun (from 40 min before sunset to 40 min after, whatever Evening mode is). A warning's red figure, readouts and a layout's own coloured or seven-segment figures stay as they were. 80s digital, Ramp, Dial, Classic, Compass, Readouts only, AR navigation and Music have no such figures. The car's own speed is the car's.
+- The user, on the phone app: "no M mark to add, no nixie digits, and the M mark cannot be moved". 1.15, Decorate: both switches are under Shown items; the M mark is also added on the arrangement, dragged and sized like the other parts. From phone takes both over.
+- The user, with a picture from the phone app: AR navigation "takes up room for nothing at the bottom, the top, the left and the right". Its box was 300 x 200 around arrows that never reach its rim; it is now 212 x 142 (half the area), on the car and on the phone. The arrow is as large and in the same place, and so is the dong name. The width left is what a turn just before the car needs; the straight arrow uses only its middle. The arrow can go nearer the HUD's edges, and over about 140 % it is no longer squashed.
+- Tests: `nixie`, `phone-decorate`, `position-menu`, `ar-nav-layout`. Not tried in a car or on a phone yet.
 
 ## HUD Redline 1.6.104 (no warning recording on the QR log screen), lead helper 0.15.17
 

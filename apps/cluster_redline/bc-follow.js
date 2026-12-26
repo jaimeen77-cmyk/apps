@@ -79,7 +79,8 @@ function pagesOf(text,hmi,display){const d=display==='hud'?'hud':'cluster',saved
 function cycleOf(text,hmi){return PAGES[hmi].map(([k])=>k);}
 // The common screens kept (bcCommon). (1.6.89) One that says nothing of the M mark (never pressed there, or kept by a
 // version before) had it off: said here for everyone who reads it, so that a page's mark is never taken for its own.
-function commonOf(text){const all=parse(text,{});['hud','cluster'].forEach(d=>{const v=all[d],k=d+'RlMarkHidden';if(v&&typeof v==='object'&&v[k]===undefined)v[k]=true;});return all;}
+// (1.6.105) the nixie digits' switch the same
+function commonOf(text){const all=parse(text,{}),SW=require('./display-config').SWITCHES;['hud','cluster'].forEach(d=>{const v=all[d];if(v&&typeof v==='object')SW[d].forEach(k=>{if(v[k]===undefined)v[k]=true;});});return all;}
 /** The common screens kept, whole. (1.6.94) A version before left out a setting never changed: it was at its default. */
 function keptOf(settings){const all=commonOf(settings.get('bcCommon')),c=known(settings);
  DISPLAYS.forEach(d=>{const v=all[d];if(v&&typeof v==='object')c[d].forEach(k=>{if(v[k]===undefined&&COMMON.test(k)&&!/RlLayouts$/.test(k)&&c.defaults[k]!==undefined)v[k]=c.defaults[k];});});return all;}
@@ -175,7 +176,7 @@ class BcFollow {
    // (1.6.84) a page set up before the AR layout's places were a page's own: the common screen's
    if(setup.design==='rl-arnav'){const D=require('./display-config');Object.keys(was).forEach(k=>{if(D.AR_KEY.test(k)&&v[k]===undefined)v[k]=was[k];});}
    // (1.6.89) the M mark: the page's own switch; a page that has none kept, the common screen's, never the page's before it
-   {const mk=d+'RlMarkHidden',own=v[mk]!==undefined?v[mk]:kept?kept[mk]:this.get(mk);if((own!==false)!==(this.get(mk)!==false))v[mk]=own!==false;}
+   require('./display-config').SWITCHES[d].forEach(mk=>{const own=v[mk]!==undefined?v[mk]:kept?kept[mk]:this.get(mk);if((own!==false)!==(this.get(mk)!==false))v[mk]=own!==false;});
    if(Object.keys(v).length)try{this.apply(v,d);}catch(e){this.log.warn('bc follow: '+e);}
  }
  /** (1.6.47) a look chosen on the settings screen while the display shows a BC page with the Music layout: kept for that page. */

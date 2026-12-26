@@ -16,7 +16,10 @@ const STEER_DEAD = 45, STEER_MID = 150, STEER_FULL = 300, STEER_U = 420, U_TURNE
 // a turn is done when the car has turned 70 % of it, or turned 40 % with the wheel back (under 60 °), or after 8 s;
 // the next guided turn ends it at once when it is 60 m away or the car has turned half of this one
 const DONE_PART = 0.7, BACK_PART = 0.4, WHEEL_BACK = 60, NEXT_M = 60;
-const W = 300, H = 200;   // (1.5.62, the user: 1.5.60's 480 x 200 too big) its size at 100 %
+// its size at 100 %: (1.5.62, the user: 1.5.60's 480 x 200 too big) 300 x 200, then (1.6.105, the user: empty room on every
+// side) BOX, the part of it that some arrow draws on: the widest is a turn just before the car, a little past 90 ° (45-255),
+// the tallest the straight arrow (45-181). tests/cluster_redline/ar-nav-layout.test.js holds every arrow inside
+const BOX = { x: 44, y: 44, w: 212, h: 142 }, FULL_H = 200, W = BOX.w, H = BOX.h;
 const ANGLES = { SLIGHT: 45, HARD: 135, UTURN: 180 };
 /** The turn a maneuver asks for: {side: -1 left / 1 right, deg} or null (straight, a lane change, arrival...). */
 function angleOf(m) {
@@ -159,7 +162,8 @@ function depth(v) { const u = v.turn >= 160, lo = u ? PRE_U_MIN : 0, hi = u ? PR
 function topOf(parts, n) { let m = 0; for (let s = 0; s <= n; s += 0.25) m = Math.max(m, along(parts, s).y); return m; }
 function paint(cv, v, w, h, phase) {
     // (1.5.64) the dong name is its own part (placeView): the arrow has the whole picture
-    const side = v.side || 0, turn = side ? v.turn || 0 : 0, top = 0, ah = h;
+    const side = v.side || 0, t0 = side ? v.turn || 0 : 0, turn = t0 > 140 && t0 < 160 ? 140 : t0, big = h / BOX.h, top = -BOX.y * big, ah = FULL_H * big;
+    // (1.6.105) a U-turn straightening passes 155-145 ° for a moment: drawn as 140 °, else its last dart leaves the box
     const parts = path(v.pre || 0, turn, side), unit = ah / 6.2, x0 = w / 2 - side * unit * (turn >= 160 ? 1.3 : turn > 60 ? 1.5 : turn > 20 ? 1 : 0), y0 = top + ah * 0.93;
     // (1.5.62, the user: "the arrow aligned up"; "the 45° one went past the line") every guided arrow's top on one line,
     // the straight arrow's: the corner of a turn stays up there, closer only fewer darts below it and more past it
