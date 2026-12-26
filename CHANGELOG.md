@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.108 (the phone app 1.17 comes with it), lead helper 0.15.20, phone app 1.17
+
+- The user, on the phone app's arrangement: pressing one of the features that are on went back up to the size, "so it takes time to find the one I want". One chosen in the list now stays under the finger; the picture stays on top as before, so it can be dragged at once. Choosing in the picture still shows its size.
+- The car app and the helper are otherwise as before. Tried in a browser at a phone's size, not on a phone yet.
+
 ## HUD Redline 1.6.107 (the car's own speed, limit sign and ACC in their real place; easier choosing on the phone), lead helper 0.15.19, phone app 1.16
 
 - The user: "the stock speed is not in the very middle, it is on the left", with a photo of the HUD grid. Measured on it (800 x 480 HUD): speed x 222-346, y 328-380 with room for three digits; limit sign x 153-208, y 325-380; the cruise control's lane, steering wheel and set speed x 225-342, y 228-325. Guessed before: speed x 344-456, ACC x 344-456, y 145-300.
