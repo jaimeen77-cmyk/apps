@@ -39,8 +39,8 @@ function gearOf(text){
  if(t==='D')return {gear:null,stage:'D',mode:null};
  return {gear:null,stage:null,mode:null};
 }
-const LABEL={boost:'BOOST',torque:'TORQUE',power:'POWER',gforce:'G',outside:'OUT',oil:'OIL',coolant:'WATER',gearbox:'TRANS',batteryCharge:'BATT',hvCharge:'HV',batteryVoltage:'VOLT',economy:'ECON',avgSpeed:'AVG SPD',tripTime:'TIME',clock:'CLOCK'};
-const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',WATER:'냉각수',TRANS:'미션',BATT:'배터리',HV:'고전압',VOLT:'전압',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계'};
+const LABEL={boost:'BOOST',torque:'TORQUE',power:'POWER',gforce:'G',outside:'OUT',oil:'OIL',coolant:'WATER',gearbox:'TRANS',batteryCharge:'BATT',hvCharge:'HV',batteryVoltage:'VOLT',phoneCharge:'PHONE',economy:'ECON',avgSpeed:'AVG SPD',tripTime:'TIME',clock:'CLOCK'};
+const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',WATER:'냉각수',TRANS:'미션',BATT:'배터리',HV:'고전압',VOLT:'전압',PHONE:'휴대폰',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계'};
 function readouts(state,d){
  const cfg=state.config,a=auxConfig(cfg[(d||'hud')+'AuxConfig']),v=state.aux||{},g=gauges(state),label=id=>{const l=LABEL[id];return language()==='ko'&&KO[l]?KO[l]:l;};
  if(a.mode==='off'||style(cfg,d)==='arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
@@ -55,6 +55,7 @@ function readouts(state,d){
   else if(id==='gforce')value=isNum(v.gforce)?v.gforce.toFixed(2):'--';
   else if(id==='batteryCharge')value=isNum(v.batteryCharge)?Math.round(v.batteryCharge)+'%':'--';
   else if(id==='hvCharge')value=isNum(v.hvCharge)?Math.round(v.hvCharge)+'%':'--';
+  else if(id==='phoneCharge'){if(isNum(v.phoneCharge)){value=Math.round(v.phoneCharge)+'%';tone=v.phoneCharge<=15&&!v.phoneCharging?'hot':'text';}}
   else if(id==='batteryVoltage')value=isNum(v.batteryVoltage)?v.batteryVoltage.toFixed(1):'--';
   else if(id==='economy')value=isNum(v.economy)?v.economy.toFixed(1):'--';
   else if(id==='avgSpeed')value=isNum(v.avgSpeed)?String(Math.round(v.avgSpeed)):'--';

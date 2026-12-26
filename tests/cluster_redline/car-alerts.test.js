@@ -116,7 +116,7 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
   assert.deepStrictEqual(m['de.bmw.dass.TrafficSignRecognition'],{instances:'1',broadcasts:['TrafficSignRecognition']});
   assert(!m['de.bmw.environmentalmodel.SignRecognitionFrontCamera'],'invalid eventId: not added');assert.deepStrictEqual(filterTraffic({proxies:{}},{}).proxies,{},'no catalog: nothing');
   // demand: signs for speeding / school / all, route events for camera / all
-  const f=mode=>Array.from(demand(settings({appEnabled:true,hudCarAlerts:mode,navDisplayMode:'stock'}),null).fields);
+  const f=mode=>Array.from(demand(settings({appEnabled:true,hudCutin:'off',hudVru:'off',hudCarAlerts:mode,navDisplayMode:'stock'}),null).fields);
   assert(f('speed').some(x=>/SignRecognitionFrontCamera/.test(x))&&f('speed').some(x=>/Vehicle2\.statusCarSpeed2/.test(x))&&!f('speed').some(x=>/GuidanceEventList/.test(x)));
   assert(f('camera').some(x=>/GuidanceEventList/.test(x))&&!f('camera').some(x=>/TrafficSign/.test(x)));
   assert(f('all').some(x=>/GuidanceEventList/.test(x))&&f('all').some(x=>/TrafficSignRecognition\.TrafficSignRecognition$/.test(x)));

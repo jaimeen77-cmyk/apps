@@ -87,8 +87,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     bcFollow.beforeLeave = (d) => { const e = page.bcEdit; if (!e || (e.display === 'hud' ? 'hud' : 'cluster') !== d) return false; if (page.open === 'layout') { page.setPreview(false); page.placeDisplay = null; } page.bcSave(); return true; };
     bcFollow.editing = (d) => { const e = page.bcEdit; return e && (e.display === 'hud' ? 'hud' : 'cluster') === d ? e.snap || {} : null; };
     // 1.3.40-1.3.41 had its own on / off: on becomes BC mode in all drive modes (1.3.42)
-    // vehicle alerts (1.3.48): always all of them; the Navigation tab has no option for them any more
-    if (ctx.settings.get('hudCarAlerts') !== 'all') ctx.settings.set('hudCarAlerts', 'all');
+    // (1.3.48 to 1.6.121 all the vehicle alerts came back here at every start: off, or chosen on the phone, they stay so now)
     // the Position check (1.3.93) never carries over an app start: whatever a new interface does while it is on, the next
     // start is as without it (an app that stopped in the middle of the check starts with it off)
     if (ctx.settings.get('positionCheck') === 'on') ctx.settings.set('positionCheck', 'off');

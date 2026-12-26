@@ -22,6 +22,11 @@ const W = require(app + '/warm-hud'), DC = require(app + '/display-config'), { s
   w.tick(on, 76, false, 40); assert.strictEqual(w.tick(on, 76, true, 40 + 30000), null, 'off for 30 s: the same drive');
   w.tick(on, 50, false, 50000); w.tick(on, 50, false, 50000 + W.RESET_MS); assert.deepStrictEqual(w.tick(on, 50, true, 50000 + W.RESET_MS + 10), { oil: 50, target: 80, rpm: 3500 }, 'off a minute: a new drive');
   const hot = new W.WarmUp(); assert.strictEqual(hot.tick(on, 85, true, 0), null, 'already warm at the start: no badge'); }
+// (1.7.2) 10 s only: the badge goes 10 s after it first showed, the red zone stays; again on a new drive
+{ const c = settings({ hudWarm: 'on', hudWarmShow: '10s' }), w = new W.WarmUp(), v = { oil: 40, target: 80, rpm: 3500 }; assert.strictEqual(settings({}).hudWarmShow, '10s');
+  assert.deepStrictEqual(w.tick(c, 40, true, 0), v); assert.deepStrictEqual(w.tick(c, 40, true, 30000), v, 'not shown yet (under a danger alert): not counted'); w.seen(30000); w.seen(35000); assert.deepStrictEqual(w.tick(c, 40, true, 39900), v);
+  const d = w.tick(c, 40, true, 40000); assert.strictEqual(d.done, true); assert.strictEqual(W.warmView(c, d).redlineRpm, 3500); assert(!w.tick(settings({ hudWarm: 'on', hudWarmShow: 'always' }), 40, true, 40100).done, 'until warm: stays');
+  w.tick(c, 40, false, 50000); w.tick(c, 40, false, 50000 + W.RESET_MS); assert(!w.tick(c, 40, true, 60001 + W.RESET_MS).done, 'a new drive'); }
 // the red zone and the shift point at the rpm advised, the same object while nothing changes
 { const c = settings({ hudWarm: 'on' }), v = W.warmView(c, { oil: 40, target: 80, rpm: 3500 });
   assert.deepStrictEqual([v.shiftRpm, v.redlineRpm, v.shiftCap, v.maxRpm], [3500, 3500, 3500, c.maxRpm]);
@@ -53,12 +58,12 @@ if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((s) => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
-  p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); assert(p.keys().includes('hudWarm'), 'in Alerts (1.6.8)');
+  p.selectTab(0); p.activate(p.keys().indexOf('hudAlerts')); assert(!p.keys().includes('hudWarm')); p.activate(p.keys().indexOf('hudDanger')); assert(p.keys().includes('hudWarm'), 'in Danger alerts (1.7.2)');
   // nine rows: all above Back
   { const cv = p.draw(new Canvas(1600, 520)), rows = cv.targets.filter((t) => p.keys().includes(t.id)); assert.strictEqual(rows.length, p.keys().length); assert(rows.every((t) => t.y + t.h <= 448), 'above Back'); }
   p.focus = p.keys().indexOf('hudWarm'); p.activate(); assert.strictEqual(p.open, 'warm');
   const scr = () => p.draw(new Canvas(1600, 520)).targets, tap = (id) => scr().find((t) => t.id === id).run();
-  tap('warm-hudWarm-on'); assert.strictEqual(v.hudWarm, 'on'); tap('warm-hudWarmOil-90'); assert.strictEqual(v.hudWarmOil, 90); tap('warm-hudWarmRpm-0'); assert.strictEqual(v.hudWarmRpm, 0);
+  tap('warm-hudWarm-on'); assert.strictEqual(v.hudWarm, 'on'); tap('warm-hudWarmOil-90'); assert.strictEqual(v.hudWarmOil, 90); tap('warm-hudWarmRpm-0'); assert.strictEqual(v.hudWarmRpm, 0); tap('warm-hudWarmShow-10s'); assert.strictEqual(p.config().hudWarmShow, '10s'); tap('warm-hudWarmShow-always'); assert.strictEqual(p.config().hudWarmShow, 'always');
   tap('warm-place'); assert.strictEqual(p.open, 'layout'); assert(p.selectedLayoutParts().some((x) => x.key === 'Warm')); p.back(); assert.strictEqual(p.open, 'warm', 'back to the warm-up screen');
 }
 console.log('warm-up: ok');

@@ -1,4 +1,4 @@
-# HUD Redline 1.6.113 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.6 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -40,7 +40,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | AR navigation | Arrowheads flowing towards the turn | [12](#hud-19) |
 | | Vehicle alerts | Speeding, school zones, speed cameras | [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
 | HUD lamps | Lane lines · side lanes | The lanes and cars the front camera sees, cars in the lanes beside | [Lane lines](#lane-lines) · [Side lanes](#side-lanes) |
-| | Cut-ins · pedestrians | Warnings for a car cutting in and pedestrians | [Lane lines](#lane-lines) |
+| | Cut-ins · pedestrians | Warnings for a car cutting in and pedestrians | [Danger alerts](#danger-alerts-taking-turns) |
 | | Headway · lead car leaving | Time and distance to the car ahead; the car ahead leaving while you stand | [Headway](#lead-car-headway) |
 | | Traffic light | Colour, left-turn arrow, a reminder when it turns green | [Traffic light](#traffic-light) |
 | | Weather | Weather and outside temperature; rain judged by the wipers | [Weather](#weather) |
@@ -62,7 +62,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
 | | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
 | | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-preset) |
-| | Favorites | Save the settings in 5 slots and load them at once | [8](#8-favorites) |
+| | Favorites | Save the HUD look and settings in 5 slots and load them at once | [8](#8-favorites) |
 | | QR log collection | Logs and car values to a phone | [4-6](#4-6-qr-log-collection) |
 | | Lead-car helper | Reads (only reads) car values the app's own rights cannot, and passes them on | [10](#10-the-lead-car-helper-and-the-cars-values) |
 
@@ -121,8 +121,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.22**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.6.113** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.30**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.6** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -190,11 +190,11 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Tab | What it does |
 |---|---|
-| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, traffic light, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, engine warm-up, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
+| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
 | **HUD display setting** | drive-mode display, design, BC mode screens, 0-100 screen, hide Waze, give way to ACC, HUD now |
 | **CLUSTER display setting** | drive-mode display, design (with Animation), BC mode screens, yield to navigation, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
-| **Favorites** | save the current setup in 5 slots and load it |
+| **Favorites** | save the HUD's look and settings in 5 slots and load it |
 
 - **Controls**: touch the screen, or turn the iDrive controller to a row and press. Change tabs with the tabs at the top or the button row at the bottom.
 - The text on the right of a row is its value now. Pressing a row changes the value or opens its screen; **Back** returns.
@@ -211,8 +211,8 @@ It opens by itself once, the first time the app is opened after a new install. F
 |---|---|---|
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
-| HUD lamps | opens a screen | lane lines, lead-car headway, traffic light, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
-| Alerts | opens a screen | danger alerts (tyre pressure, ice warning, rest, battery), engine warm-up, door-open warning, badge border and background. [4-3](#4-3-alerts) |
+| HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
+| Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery, engine warm-up), door-open warning, badge border and background. [4-3](#4-3-alerts) |
 | Evening mode | Off / B / RB / GB / Sunset to warm white | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours, or (1.6.31) orange at sunset and warm white at night. [4-7](#4-7-evening-mode) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -245,7 +245,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 - While a greeting or the briefing shows, the app's other HUD and cluster displays are hidden (1.6.43). Above 10 km/h the briefing ends and they come back.
 - An engine restart within **10 minutes** counts as auto start-stop: no greeting (unless a door was opened meanwhile), so moving off after a long red light does not greet again.
 - Kept per driver: designs, positions and sizes, readouts, navigation colours, turn signals, vehicle alerts, HUD feature settings and more, the **5 favourites** and the position / size save slots. The **vehicle preset** and auto start are shared.
-- The name is read from the car's BMW driver profile: of its two name fields, the one with the whole name (1.6.60). A profile with only a family name shows just that.
+- The name is read from the car's BMW driver profile: of its two name fields, the one with the whole name (1.6.60), or the two together when each holds a part (1.6.121). A profile with only a family name shows just that.
 - The row on Basic settings shows the current driver, e.g. `On · John (2 / 3)`.
 
 
@@ -282,7 +282,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Row | Default | In a line |
 |---|---|---|
-| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective, in three looks: Basic, Basic+, 8-bit; [side lanes](#side-lanes) here too, the cut-in, pedestrian and lane line warnings in **More settings** |
+| [Lane lines](#lane-lines) | Off | our lane's lines and the car ahead in perspective, in three looks: Basic, Basic+, 8-bit; [side lanes](#side-lanes) here too, the lane line warning in **More settings** (cut-in and pedestrian warnings: **Danger alerts**, 1.6.119) |
 | [Lead-car headway](#lead-car-headway) | Off | a badge with the time gap, distance and closing speed to the car ahead, and the moving-off alert |
 | [Traffic light](#traffic-light) | On | the colour the front camera sees, the left-turn arrow, the green light alert, the public list |
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
@@ -312,7 +312,6 @@ Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-posi
 | Car colour | Grey / White | The cars in the picture. Not in 8-bit. |
 | Turn arrows (1.6.90) | On (default) / Off | The amber arrows beside our car in Basic+ and 8-bit. Off, only the arrows go; our car's rear lamp still flashes. Apart from the HUD turn signal. |
 | Closing speed (1.6.102) | On (default) / Off | The speed difference to the car ahead (`-12 km/h`) at the top of the picture, in every look. Off, the distance and the warning colours stay. The headway badge has its own (**Simple** shows none). |
-| Cut-in and pedestrian warnings | On (default) / Off | A car cutting in and a pedestrian or cyclist in our path drawn in the warning colour on the lane picture (lane lines on). |
 | Lane line warning | Off / 1 cm / 5 cm (default) / 10 cm | That close to a line, its half turns amber. Over the line it is red whatever this says. |
 
 **Basic+ and 8-bit** (1.6.63) add four things:
@@ -429,7 +428,7 @@ What the picture shows:
 - Under the car the **nearest distance (cm)** in its colour; at the top left the **gear (R / D / N)**.
 - **When it shows**: **as soon as the car is in R**, starting a parking; kept while going back and forth (R → D → R). Without R (coming forward only, or close behind a car in a jam) it does not show.
 - **When it ends**: **P**; above **10 km/h for 3 s**; out of R, **nothing within 150 cm for 5 s**; the engine, the app or this setting off. In R, 5 s with nothing near only hides it until something comes near again.
-- **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes.
+- **The parts under it hidden**: while it shows, every HUD part over its place (Redline layout elements, navigation, turn signals, blind spot signs, door warning, vehicle alerts, headway, lane picture, traffic light, weather, 0-100) is not drawn; they come back as soon as it goes. Since 1.7.2 **What is under it** on this screen can be set to not hidden; the door-open warning, danger alerts and vehicle alerts have the same button (the first two start as not hidden).
 - The bottom **Sensors:** line shows the front, rear, left and right values as received (cm, `-` for none).
 - **Sound**: the parking radar makes no sound of its own; the beeping is the car's own park distance control. So Alert sounds has no parking radar row.
 - Left and right and the sides' order (sector 1 at the front) checked on the car (2026-12-02, the user's car).
@@ -492,7 +491,7 @@ again only when a value changes, so they cost next to nothing.
 
 | Row | Default | In a line |
 |---|---|---|
-| [Danger alerts](#danger-alerts-taking-turns) | all off | tyre pressure, ice warning (cold tyres), rest alert, battery low; one place, taking turns |
+| [Danger alerts](#danger-alerts-taking-turns) | only cut-in and pedestrian / cyclist on | cut-in, pedestrian / cyclist, tyre pressure, ice warning (cold tyres), rest alert, battery low; one place |
 | [Engine warm-up](#engine-warm-up) | Off | a badge until the oil is warm, the red zone lower meanwhile |
 | [Door-open warning](#door-open-warning) | On | the car with what is open |
 | [Badge border and background](#badge-border-and-background) | Shown | whether the alert badges have their square border and background (1.6.11) |
@@ -508,11 +507,12 @@ Top row from the left: engine warm-up, tyre pressure low, ice warning, cold tyre
 
 ![Danger alerts](../screenshots/cluster_redline/manual/t0-danger-en.jpg)
 
-Basic → Alerts → **Danger alerts** has four. Tap a row to open its screen; the row's right side shows its setting now.
-**Danger alerts · Position / size** sets the place the four share (default: the HUD's lower middle, 270 × 96).
+Basic → Alerts → **Danger alerts** has six. Tap a row to open its screen; the row's right side shows its setting now.
+**Danger alerts · Position / size** sets the place they all share (default: the HUD's lower middle, 270 × 96).
 
 ![Danger alerts taking turns](../screenshots/cluster_redline/manual/hud-danger-turns-en.gif)
 
+- **Cut-in**, **Pedestrian / cyclist** (1.6.119, both on by default): with the lane lines off a badge here (the road user, how far, from which side); with them on, on the lane picture. While the lane picture does not show, as in a drive mode not chosen, the badge comes. Off: no badge, nothing on the lane picture and no sound. It shows for up to 2 s. While one shows it comes alone, before the other danger alerts. The sound is off by default and set on the same screen. Needs the lead-car helper.
 - The four use **one place** on the HUD. More than one at once **take turns every 2 s**, dots in the badge's top right saying which
   (above: pressure low → ice warning → rest → battery).
 - With only one there are no dots.
@@ -533,8 +533,8 @@ Since 1.6.7. Turn it on in Basic → Alerts → Danger alerts → **Tyre pressur
 | HUD pressure alert | Off (default) / On | When any tyre is under the limit, a **Pressure low** badge on the HUD (the car from above with the low tyres red, the lowest tyre and its pressure, the limit). |
 | Unit | **psi** (default) / bar / kPa | The limit's and the badge's unit. Changing it takes the nearest step in the new unit. |
 | Alert under | psi: 28 to 38 (default **34**) · bar: 1.9 to 2.6 · kPa: 190 to 260 | The alert shows **under** this. |
-| Show | **Always while low** (default) / 10 s at each start | |
-| Tyre pressure alert · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Show | Always while low / **10 s at each start** (default since 1.7.2) | |
+| Tyre pressure alert · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - The pressures are the TPMS values the Tyres & trip layout uses. The car sends 0.1 bar steps (about 1.5 psi): with 34 psi the alert shows from 2.3 bar (33 psi).
 - A change must hold 5 s before the alert shows or goes (no flicker at the limit).
@@ -551,8 +551,8 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Ice warning*
 |---|---|---|
 | Ice warning (outside) | Off (default) / 1 to 5 °C or under (3 °C when first on) | When the car's outside temperature is **at or under** this, a blue **Ice warning** badge (a snowflake, the outside temperature). It goes once 1 °C over. |
 | Cold tyres | Off (default) / under 10, 15, 20, 25 °C (15 °C when first on) | When the mean of the four tyre temperatures is **under** this, an amber **Cold tyres** badge. It goes once warm, and not again that drive. |
-| Show | **Always** (default) / 10 s at each start | |
-| Danger alerts · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Show | Always / **10 s at each start** (default since 1.7.2) | |
+| Danger alerts · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - Both at once show in one badge of two lines.
 - The tyre temperature is the air in the tyres as the TPMS reads it, not the road's: the ice warning uses the outside temperature.
@@ -568,7 +568,7 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Rest alert**
 |---|---|---|
 | Rest alert | Off (default) / 1.5, 2, 3 h driving (2 h when first on) | After driving this long since the engine started, a teal **Take a break** badge (a cup, the time driven) for 10 s. |
 | Again | **Every 30 min** (default) / Only once | Driving on without a stop: again every 30 min. |
-| Rest alert · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Rest alert · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - With the engine off for **more than 15 min** it counts as a break and starts again from zero; an auto start-stop or a short stop carries on.
 - The screen's bottom shows the time driven now.
@@ -582,7 +582,7 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Battery low*
 | Item | Choices | What it does |
 |---|---|---|
 | Battery low | Off (default) / under 50, 60, 70, 80 % (60 % when first on) | The car's battery charge read once within 1 min of the engine starting; under the limit a red **Battery low** badge (the charge, the limit) for 10 s. |
-| Battery low · Position / size | Opens the screen | The place and size the four danger alerts share |
+| Battery low · Position / size | Opens the screen | The place and size the danger alerts share |
 
 - Checked once at the start (not again as it charges on the way). The engine off for more than a minute checks again at the next start.
 - The charge is the readouts' Battery charge; the screen's bottom shows it now.
@@ -591,13 +591,14 @@ Since 1.6.8. Turn it on in Basic → Alerts → Danger alerts → **Battery low*
 
 ![Engine warm-up](../screenshots/cluster_redline/manual/t0-warm-en.jpg)
 
-Since 1.6.6. Turn it on in Basic → Alerts → **Engine warm-up** (in HUD lamps before 1.6.8).
+Since 1.6.6. Turn it on in Basic → Alerts → Danger alerts → **Engine warm-up** (in Alerts before 1.7.2).
 
 | Item | Choices | What it does |
 |---|---|---|
 | HUD warm-up badge | Off (default) / On | While the engine oil is under the warm temperature, a **Warming up** badge on the HUD (the oil temperature, a bar to the warm temperature, the rpm advised). |
 | Warm at (oil) | 70 / **80** (default) / 90 °C | The badge goes once the oil reaches it. The default is Warm-Up's. |
 | Red zone while cold | As always / 3000 / **3500** (default) / 4000 rpm | While warming up the rev bar's red zone and the shift lights start at this rpm (HUD and cluster). |
+| Show | Until warm / **10 s at each start** (default) | 1.7.2. With 10 s the badge goes, the lower red zone stays until the oil is warm. |
 | Engine warm-up · Position / size | Opens the screen | The badge's place and size in HUD arrangement |
 
 - Once warm it stays warm for the drive, even if the oil cools a little. The engine off for more than a minute starts a new drive.
@@ -708,11 +709,12 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | QR Off / QR On | On: the lead-car helper opens a read-only page and a QR shows. Join the **car's hotspot (Wi-Fi)** with the phone and scan it. The address ends in **port 18889** (without 18889 it is another app's page: "Invalid link"). |
 | HUD grid | The whole HUD picture ruled every 50 px with its x and y; a photo of the windscreen shows where it is cut off. Back or leaving the screen ends it. |
 | Warning recording, Save a miss | Taken off in 1.6.104; nothing more is recorded, also where it was on. **Delete logs** deletes a road-alerts.log and message.log left over. |
-| Navigation log | **nav-capture.log** (1.6.106, off by default): checks what the car's own navigation sends, up to six turns ahead and its speed cameras. **It holds the places of cameras and of the car near them**: delete it with **Delete logs** once downloaded, and do not post it. At most 10 MB. |
+| Navigation log | **nav-capture.log** (1.6.106, off by default): checks what the car's own navigation sends, up to six turns ahead, its speed cameras and tunnels (1.6.117). **It holds the places of cameras and of the car near them**: delete it with **Delete logs** once downloaded, and do not post it. At most 10 MB. |
 | Phone message check | Taken off in 1.6.95: what it was for is known. It stops also where it was on; **Delete logs** deletes a phone-check.log left over. |
 | Delete logs | press again within 5 s to delete; the records no longer on the screen (road-alerts.log, message.log, phone-check.log, nav-capture.log, ar.log, power.log, economy.log) and the numbered parts (.1, .2 ...) go too |
 | Probe log (steering wheel warning check) | Since 1.6.13 (helper 0.14.15): while it is on, each change of the driving assistant's values (HMIControlAD, FASuS's assistant displays, the driver model and others) goes into **probe.txt** under *steering wheel / ACC warning changes*, in order. A value check to find how the wheel's yellow and red warning come; nothing shows on the HUD. |
 | Probe log (headlight / night check) | Since 1.6.17 (helper 0.14.17): while it is on, each change of the low beam (Light.LowBeam), the light switch, the light sensor's brightness (StatusBrightnessEnvironment) and the map's day / night (dayNightMode) goes into **probe.txt** under *headlight / night changes*, in order. A value check to find which one says it is dark, for an automatic night colour; nothing shows on the HUD. Drive with the headlights off, auto and on, through a tunnel, and from day into night. |
+| Probe log (album cover check) | Since 1.6.114 (helper 0.15.23): while it is on, each song's cover file (its place, size and kind) goes into **probe.txt** under *album cover check*. A value check for CarPlay showing the note instead of the cover. The Music layout or the music line must be on; titles and artists are not kept. |
 | Value checks | Taken off in 1.5.47: the Fuel economy gauge and the HUD rain badge read what they need on their own. |
 | Power-off log | Only in 1.5.110 (a check of the car's power-off). Taken off in 1.5.111; **Delete logs** deletes a power.log left over. |
 
@@ -856,6 +858,9 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 - Each group gets **Redline app / Stock display / Favorite / BC mode**.
 - **Favorite** (1.6.80, the HUD and the cluster each): every press is the next slot with something in it. In that mode the display shows as the favorite has it: the HUD with its layout, readouts, places and sizes, features and navigation look, the cluster with its screen. Your settings are not overwritten; another mode goes back to what it is set to. What fits the car and the phone stays as set (headway correction and unit, tyre limit, ACC area), and so does Phone link as a whole. **Calls, KakaoTalk and texts** are each favorite's own since 1.6.110 ([8](#8-favorites)). To change it, change the settings and register that slot again. Loading a favorite leaves the modes' favorite numbers as they are.
 - With Redline app, the **Redline design** column on the right is **All modes** (the screen of the Design and Position / size rows) or **This mode only**: set up like a BC page (design → auxiliary information → position / size) and used in that mode alone. The common screen is not changed. Once made, the button reads **This mode · edit**.
+- **Each mode with its own features** (1.7.4, HUD): **Done** in the last step keeps the features as they are then (on and off, place, size, colour) for that mode too. Example: switch every feature off and make Sport's **This mode only**, switch a few on and make Comfort's: Sport shows none, Comfort only those. Changing features in the menus afterwards leaves both as they are.
+- To change them, **This mode · edit** → position / size: switch or move them there, then **Done**. **Take the common features** on that screen puts in all the features as set in the menus now.
+- A mode's screen made with 1.7.3 or before goes on showing the common features; go through **This mode · edit** to **Done** once and it keeps them too. Other modes (Adaptive and the rest) are one group. Sounds, Phone link as a whole, the speed camera list's settings and the stock ACC area are common to every mode.
 - **Careful**: pressing **All modes** on a mode with its own screen deletes that screen at once (1.4.6).
 - BC mode keeps one set of BC page screens for every drive mode.
 - Examples: **only in Sport** = Sport Redline app, the rest Stock display. **Stock only in Sport** = Sport Stock display, the rest Redline app.
@@ -881,6 +886,7 @@ From 1.3.84 this screen replaces the two rows **Sport mode RPM display / All mod
 | Coolant / gearbox oil temperature | °C (1.3.106). The gearbox oil is read, read only, from the gearbox unit (EGS, ZF 8HP), else from the car's signal; `--` when the car has neither |
 | 12 V battery charge / battery voltage | The 12 V battery (not the high-voltage battery) |
 | High-voltage battery charge | The drive battery of a plug-in hybrid or electric car, % (1.6.113). Empty in other cars |
+| Phone battery charge | The Android phone's battery, % (1.6.116). Phone link must be on and the HUD message app installed. As a gauge on the Cluster Redline layout: a phone whose screen fills from below, with a flash of lightning while it charges, red from 15 %, yellow to 30 %; other layouts draw their own bar. The phone tells it about every 3 minutes; `--` when it has not for 30 minutes. Not for the iPhone |
 | Average consumption / average speed / trip time | Trip (journey 1) values |
 | Clock | Horizontal gauges only. UTC+9 (Korea) / head-unit time |
 
@@ -893,7 +899,7 @@ A value not received yet, or too old, shows as `--`. Missing values are never es
 With **BC mode** chosen in Drive-mode display, the Redline screen follows the stock BC pages as you step them with the **BC button** on the left stalk.
 
 - At the top choose the **iDrive 7 / iDrive 8** page list.
-- For each page: **Set screen** (design → auxiliary information → position / size, kept per page) / **No change** / **This page now** (to put the count right when it is out of step).
+- For each page: **Set screen** (design → auxiliary information → position / size, kept per page; on the HUD the features as they are at **Done** too since 1.7.4) / **No change** / **This page now** (to put the count right when it is out of step).
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. The other pages and the usual screen keep the common features. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
 - **BC button check**: whether the stalk value changes when you press BC, and the count.
@@ -933,7 +939,7 @@ Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six
 1. Press **새 화면 만들기** (Make a new screen). To start from what the car shows now, press **지금 차 화면 가져와 저장하기** (Take the car's present screen and save it) while connected to the car.
 2. Type a name in the box at the top. The car's list shows this name.
 3. **디자인** (Design): pick the HUD's look, then scroll down for the auxiliary information (boost, torque, oil temperature and so on).
-4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, traffic light, weather and turn signals.
+4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, weather and turn signals. Engine warm-up is in 위험 알림 (Danger alerts), direction, text, lanes, destination and traffic light in 길안내 (Guidance) (1.7.2, app 1.22). A name pressed opens its settings under it (1.7.0, HUD message app 1.21). Limits not chosen there (tyre pressure, temperatures) stay as set in the car. Since app 1.23 what is changed and saved here goes into every saved screen and into new ones; the design, places and sizes stay each screen's own.
 5. **배치** (Arrangement): tap a part in the picture and drag it with your finger. Its size and colour are below the picture.
 6. Press **저장** (Save) at the bottom.
 
@@ -970,7 +976,7 @@ A HUD screen has two parts.
 - **Layout**: the design (the look of the RPM and the gear) and the auxiliary information, with their places and sizes. Always kept apart for each BC page.
 - **Features**: headway, traffic light, weather, turn signals, lane lines, navigation, warnings, calls / messages and so on.
 
-A page taken over from the phone has **Own features** without you choosing it. An **Own features** button appears in the page list.
+A page taken over from the phone, or set up in the car with **Set screen** to **Done** (1.7.4), has **Own features** without you choosing it. An **Own features** button appears in the page list.
 
 ![Own features](../screenshots/guide/phone-bc/7-car-own-en.jpg)
 
@@ -995,11 +1001,11 @@ In this example the phone's screen has the traffic light and the weather off, th
 
 ![Changing to common](../screenshots/guide/phone-bc/8-car-common-en.jpg)
 
-This deletes the feature settings kept for this page. To have them apart again, use **From phone** once more.
+This deletes the feature settings kept for this page. To have them apart again, use **From phone** once more, or go through the page's **Set screen** to **Done**.
 
 #### Change it in the car afterwards
 
-That page's **Set screen** goes through the design, the auxiliary information and the position / size. On a page with **Own features**, the last step also moves the features and switches them on and off. **Done** keeps it for that page only.
+That page's **Set screen** goes through the design, the auxiliary information and the position / size. The last step also moves the features and switches them on and off; **Take the common features** puts in those set in the menus now (1.7.4). **Done** keeps it for that page only.
 
 ![Changing it in the car](../screenshots/guide/phone-bc/10-car-edit-en.jpg)
 
@@ -1019,7 +1025,7 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 | BC mode screens | the layout and the features (that page only) |
 | Favorites | the layout and the features (into that number) |
 | HUD position / size | the layout and the features (changes the usual common screen) |
-| Drive-mode display | the layout and its auxiliary information only; the features stay common |
+| Drive-mode display | the layout and the features (that mode only, 1.7.4) |
 
 #### When From phone does not work
 
@@ -1270,12 +1276,14 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 ![Navigation display](../screenshots/cluster_redline/manual/t3-nav-mode-en.jpg)
 
+- **On the HUD** (1.7.2): direction, navigation text, lanes, distance to destination and traffic light, each switched on or off by a press. Red: shown. The traffic light's settings are in this tab too.
 - **All drive modes** (default) / **Except Sport** / **Stock display**: when the turn direction, distance, road name and lanes sent by T map, Kakao Navi, the stock navigation and others are drawn on the HUD. Stock display switches the app's guidance off.
 - **The car's own navigation** (1.6.39): under BMW's own guidance the next turn is also read from the car's route event list and drawn on the HUD (when BMW's own turn value is empty). With no turn to read, the car's own arrow shows. The **Guidance now** line at the bottom of this screen shows the guide (car navigation, CarPlay, Android Auto), who draws the HUD, BMW's own turn value and the event list's.
 - Exit and junction numbers and road numbers sent as icons are written into the direction text.
 - **Lanes with the car's own navigation** (1.6.113): beside the turn when the car sends them. Whether the Korean navigation does is not checked in a car yet.
-- **Distance to destination** (1.6.15, Nav display setting tab → **Destination · rerouting**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
+- **Distance to destination** (1.6.15, Nav display setting tab → **Turn after next · destination**, off by default): a chequered flag and the distance left to the destination (e.g. 12.4 km) on the HUD. It is the phone's value (the lane row's distance to the destination, else the next event's plus the distance to it); there is no arrival time, which the phone does not send. By default left of the lane guidance; moved and sized in **HUD position / size → Navigation** like the other navigation parts.
 - **Rerouting notice** (1.6.15, the same menu, on by default): when the distance to the destination grows by more than 300 m at once (a missed exit, a new route) or the car's own navigation recalculates, **Rerouting** shows in the arrow's place for 3 s, then the new arrow (the road name hidden meanwhile).
+- **Turn after next** (1.6.117, the same menu, on by default): with the car's own navigation, when another turn follows the next one within 250 m, a small arrow with **Then 140 m** (the distance between the two) shows under the distance; within 30 m it says **Right after**. It follows the Direction arrow's place and size. With a much larger arrow it can lie over the lane guidance: move the lanes in **Position / size**. Phone navigation does not send the second turn's distance, so it does not show there.
 - **Tunnel value check** (1.6.15): with the QR log collection's **Probe log** on, the navigation events the HUD does not draw (tunnels, toll gates, borders...) are written with their kind, distance and distance to the destination into probe.txt's *errors / warnings* (`nav event tunnel 300 m ...`), to see whether the phone's navigation sends tunnels before a tunnel sign is made.
 
 **Received turns** was taken out in 1.5.22.
@@ -1312,7 +1320,8 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 - **Speed cameras** from: **Navigation + public camera list** (default: besides the navigation's cameras, cameras ahead from the public speed camera list and the car's position) / **Navigation + camera list, quiet** / **Navigation only**.
 - **Cameras facing the other way are left out** (1.6.55). The way a camera faces is worked out for 78 % of the list (1.6.58; a camera that checks both ways is never left out) from its place words and the map (Overture Maps, © OpenStreetMap contributors). Certain: left out. Likely: left out while you keep the limit, shown when you are over it. Not known: shown, or with **quiet** only when you are over the limit. A camera for your way can now and then be left out by mistake.
 - **Section cameras**: past the start camera the badge shows your average speed and the distance left, red when the average is over the limit. It ends at the end camera, after the section's length, or when you leave the road (1.6.56). 437 of 543 section starts have a length; the others show the camera only. 12 expressway starts were placed by their km post, so their distance can be some 100 m off.
-- The list has 30,988 cameras (2026-11; 1.6.56): speed cameras, **signal and speed cameras** and sections, no parking cameras. The badge shows a **camera picture**, with a **traffic light** where the signal is checked too.
+- The list has 30,990 cameras (2026-11; 1.7.5; 510 whose coordinates were off the road are moved onto the road the list names, by the map): speed cameras, **signal and speed cameras** and sections, no parking cameras. The badge shows a **camera picture**, with a **traffic light** where the signal is checked too.
+- **Upload a camera file (QR)** (1.7.5) fills the list up with a speed camera file you downloaded yourself: `speedcam.bin`, or the zip with it, as it is. Have it on the phone, join the car's Wi-Fi (hotspot), scan the QR on the car's screen and choose the file. With a phone registered in the HUD message app (1.24, from 1.7.6) no QR is needed: its **연결** (Connection) tab → **단속 카메라 파일 올리기** sends the file while the phone is in the car's Wi-Fi and Phone link is on. Cameras with none of the app's list within 100 m are added, and a camera whose way the app did not know takes it from the file within 25 m; the screen shows how many. The app's own places, limits and sections do not change. Sent once it stays in use; a new file takes its place, **Delete** (press twice) goes back to the app's list alone, and **Navigation only** does not use it. It is kept on that car only and is in no log, problem report or settings export. Its section cameras have no length, so they show without an average speed. Needs the lead-car helper 0.15.29.
 - While the car's navigation guides, a camera of less than 70 km/h shows from **500 m**, those of 70 km/h and more from **1 km** (1.6.69). The car itself warns from about 300 m in town. The red compares your speed now with the limit, so it shows from 500 m too.
 - Cameras from the list show from **500 m** (1.6.69; 300 m below 80 km/h before); at 80 km/h and more those of 70 km/h and more from **1 km** (1.6.52). The car gives its position only to the helper, so the **lead-car helper must be installed**; its features (headway, lanes, warnings) can all be off.
 - Speeding and school zone signs come from the car's speed and the front camera's sign recognition. Speeding works for limits from 10 to 130 km/h (1.6.52; 10, 30, 40 and 50 before): it shows when the car's recognised limit and the number the camera read are the same, both within the last 30 seconds, and you drive more than 3 km/h over it for a second.
@@ -1325,20 +1334,20 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 ![Favorites](../screenshots/cluster_redline/manual/t4-fav-en.jpg)
 
-Save the current settings (design, auxiliary information, position / size, navigation colours, turn signals, vehicle alerts…) in five slots and switch them in one go.
+Save the HUD as it shows now (design, readouts, features, positions and sizes, guidance look) with the vehicle settings, alerts and calls / texts on or off in five slots, and switch in one go. Since 1.6.122 loading one leaves the **HUD display setting** window (drive-mode display, BC mode, 0-100 screen, Waze, ACC) and the **cluster** as they are. The HUD's design is loaded.
 
-**One press on Load loads the favourite and shows it on the HUD while the Favorites screen is open** (1.5.9): what the drive mode would show, the HUD features switched on with samples at their places. Leaving keeps it loaded. (1.5.2's pictures took too much memory and are gone.)
+**One press on Load loads the favourite and shows it on the HUD while the Favorites screen is open** (1.5.9): it goes into the common screen, the HUD features switched on with samples at their places. Leaving keeps it loaded. (1.5.2's pictures took too much memory and are gone.)
 
 | Button | What it does |
 |---|---|
-| **Register** | Saves the current settings in that slot. Over a saved slot, press it again within 4 s to overwrite. |
-| **Load** | Applies the slot. If it is already in use, `Already in use` shows; pressed in quick succession, it asks you to wait a moment. |
+| **Register** | Saves the HUD as it shows now in that slot: the drive mode's own screen or the BC page if one shows, the common screen on the stock display. Over a saved slot, press it again within 4 s to overwrite. |
+| **Load** | Puts the look into the common screen; it says so if the drive mode now shows another one. If it is already in use, `Already in use` shows; pressed in quick succession, it asks you to wait a moment. |
 | **Check settings** | Shows what the slot holds; it can be loaded from there too. |
 | **All settings: default** (at the bottom, 1.4.55) | Pressed twice within 4 s, it sets the current settings back to their defaults. **The saved favourites are never erased** (all five; per driver with Settings per driver) and still load afterwards; the position / size slots and the 0-100 records are kept too. |
 | **Export settings** (bottom, 1.6.43) | Scan the QR to get all settings and the favourites as a file. Driver names, the position, records and GIF files are not in it. |
 | **Import settings** (bottom, 1.6.43) | Scan the QR, send that file, then choose **Overwrite** (only what is in the file) or **Delete all, then import** (the favourites too, press twice). **Undo** goes back to the settings before. **Keep this car's own values** (on by default) leaves the vehicle type, distance correction and radar unit alone. Needs the lead-car helper 0.14.27. |
 
-- Since 1.3.106 a favourite also keeps the drive-mode display, BC follow, the lane lines (colour, warning sensitivity), the 3D navigation icons, the next-turn box's place, the moving-off alert, the greetings and My picture's GIFs. Checks and logs (Position check, log recording) are not kept.
+- A drive mode set to a favourite shows its look; for the stock display choose **Stock display**. Slots registered before 1.6.122 still work, but one registered on the stock display stays stock in that mode until registered again. To keep all settings, use **Export settings**.
 - **Calls, KakaoTalk and texts** (1.6.110): whether each of the three Phone link buttons is on is saved too. For none in Sport: switch the three off and register favorite 1, switch them on again and register favorite 2, then choose 1 for Sport and 2 for Comfort in Drive-mode display. A slot registered before 1.6.110 has no such value and shows them as set now (**Check settings** says `As set now`); register it again to save them. Phone link itself switched off is off in every mode; the weather and the phone's battery are the same in every mode.
 - With Settings per driver on, each driver has their own five favourites.
 - In BC mode the screen of the current BC page is shown again right after a load.
@@ -1356,11 +1365,11 @@ Save the current settings (design, auxiliary information, position / size, navig
 | Moving-off alert | Lead-car headway | quick | 3 s when the car ahead moves off |
 | Lane picture | HUD lamps → Lane lines | off | while lines are seen |
 | Side lanes | Lane lines → Side lanes | off | with the lane picture |
-| Cut-in / pedestrian | Lane lines → More settings | on | with a warning (on the lane picture) |
-| Traffic light | HUD lamps → Traffic light | on | the camera sees a light, or a listed light within 300 m |
+| Cut-in, pedestrian / cyclist | Alerts → Danger alerts | on | with a warning (a badge with the lane lines off, else on the lane picture) |
+| Traffic light | Nav display setting → Traffic light | on | the camera sees a light, or a listed light within 300 m |
 | Green light alert | Traffic light screen | on | green and you have not moved off |
 | Weather | HUD lamps → Weather | off | always / a few seconds when it changes |
-| Engine warm-up | Alerts → Engine warm-up | off | until the oil reaches the warm temperature |
+| Engine warm-up | Alerts → Danger alerts → Engine warm-up | off | until the oil reaches the warm temperature |
 | Tyre pressure | Alerts → Danger alerts → Tyre pressure alert | off | while any tyre is under the limit (34 psi) |
 | Ice / cold tyres | Alerts → Danger alerts → Ice warning | off | outside 3 °C or under / tyre mean under 15 °C |
 | Rest | Alerts → Danger alerts → Rest alert | off | 2 h driving, then every 30 min, 10 s |

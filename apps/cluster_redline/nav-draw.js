@@ -140,7 +140,7 @@ function draw(state,target) {
     if(kind){
         if(!(kind!=='branch'&&!/^KEEP_/.test(state.maneuver||'')&&icon(cv,state,color0,4,8,96,98)))roadDiagram(cv,state,color0);const info=highwayInfo(state),text=state.distanceText||'';let size=40;
         while(size>20&&cv.textWidth(text,size,{font:'num',literal:true})>130)size--;
-        if(info){let ls=22;while(ls>14&&cv.textWidth(info.label,ls,{font:'bold'})>130)ls--;cv.text(info.label,108,32,ls,ink,{font:'bold'});cv.text(text,108,84,size,ink,{font:'num',literal:true});}
+        if(info){const up=state.then?1:0;/* (1.6.117) higher, with the turn after it below */let ls=22;while(ls>14&&cv.textWidth(info.label,ls,{font:'bold'})>130)ls--;cv.text(info.label,108,up?26:32,ls,ink,{font:'bold'});cv.text(text,108,up?70:84,size,ink,{font:'num',literal:true});}
         else cv.text(text,108,67,size,ink,{font:'num',literal:true});
         return cv;
     }
@@ -150,15 +150,17 @@ function draw(state,target) {
     cv.text(text,108,67,size,ink,{font:'num',literal:true});
     return cv;
 }
-// The turn after this one, when it follows close behind (1.3.35): "Then [arrow] 120 m", its own HUD part (1.3.43,
-// Position / size: Next turn; until then drawn under Direction's distance). The arrow is the turn's own, a third of
-// the size (a plain arrow for a junction diagram, which would not read that small).
-const THEN_W=132,THEN_H=44;
+// The turn after this one, when it follows close behind (1.3.35; 1.6.117, the user's choice of two mock-ups): under the
+// distance, its small arrow with "Then" and 140 m beside it, or "Right after" when it follows at once. Drawn at Direction's
+// own scale (240 x 112) and within its width: the windscreen's view ends where Direction does by default, so the label stands
+// over the distance and not before the arrow. The arrow is the turn's own (a plain arrow for a junction diagram, which would
+// not read that small).
+const THEN_W=133,THEN_H=46;
 function thenLine(cv,then,color,ink){
-    const label=require('./strings').tr('Then');let x=0;
-    cv.text(label,x,33,17,withAlpha(ink,0.8),{font:'bold',literal:true});x+=cv.textWidth(label,17,{font:'bold',literal:true})+6;
-    arrow(at(cv,0.3,x,6),{maneuver:then.maneuver,exitNumber:then.exitNumber,arrowStyle:then.arrowStyle},color,true);x+=34;
-    if(typeof then.gap==='number')cv.text(then.gap+' m',x,33,17,withAlpha(ink,0.8),{font:'num',literal:true});
+    const tr=require('./strings').tr,soft=withAlpha(ink,0.8),fit=(t,size,font)=>{while(size>12&&cv.textWidth(t,size,{font,literal:true})>THEN_W-48)size--;return size;};
+    arrow(at(cv,0.4,0,1),{maneuver:then.maneuver,exitNumber:then.exitNumber,arrowStyle:then.arrowStyle},color,true);
+    if(!then.text){const t=tr('Right after');cv.text(t,48,34,fit(t,28,'bold'),ink,{font:'bold',literal:true});return;}
+    cv.text(tr('Then'),48,17,20,soft,{font:'bold',literal:true});cv.text(then.text,48,43,fit(then.text,28,'num'),ink,{font:'num',literal:true});
 }
 function drawThen(state,target){
     const cv=target||new Canvas(THEN_W,THEN_H);if(!target)cv.clear([0,0,0,0]);

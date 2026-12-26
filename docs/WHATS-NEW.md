@@ -17,9 +17,86 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.19) on the phone. Update the lead-car helper to 0.15.22 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.24) on the phone. Update the lead-car helper to 0.15.30 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.6: the speed camera file from the phone app
+
+- The HUD message app's **연결** (Connection) tab has **단속 카메라 파일 올리기** (Upload a camera file). A phone registered in the car sends the zip as it is, with no QR and no screen to open in the car.
+- The app shows the date and the count of the file in the car. A file that cannot be read is explained, and the list in use stays.
+- The phone must be in the car's Wi-Fi with Phone link on in the car. The QR way stays.
+- Phone app 1.24, lead-car helper 0.15.30. Not tried in a car yet.
+
+## 1.7.5: fill the speed camera list up with a file of your own
+
+- NAV display setting → Speed cameras has **Upload a camera file (QR)**. Send a speed camera file you downloaded yourself (`speedcam.bin`, or the zip with it) from the phone: cameras the app's list does not have are added, and ways it did not know are filled in.
+- No need to unpack it; sent once, it stays in use. The app's own list stays as it is, and **Delete** goes back to it alone.
+- The file is kept **on that car only**. It is in no log, problem report or settings export.
+- The app's list is put right too: 510 cameras of the public data whose coordinates were more than 30 m from any road, and so hardly ever showed, are moved onto the road the list names, by the map.
+- Lead-car helper 0.15.29. Not tried in a car yet.
+
+## 1.7.4: each drive mode and BC page keeps its own features
+
+- **This mode only** in Drive-mode display and **Set screen** in BC mode keep the features as they are at **Done** (on and off, place, size, colour) with the layout.
+- Example: every feature off, save Sport; a few on, save Comfort: Sport shows none, Comfort only those. BC pages each keep their own too.
+- Set up again, the saved features come up. **Take the common features** puts in those set in the menus now.
+- **From phone** in Drive-mode display brings the features too.
+- Screens made before are unchanged. To give one its own features, open it and go through to **Done** once. Not tried in a car yet.
+
+## 1.7.3: feature settings made in the phone app stay in every screen
+
+- What is changed and saved under **표시 항목** (Shown items) in the HUD message app goes into every saved screen and into new ones. The design, readouts, places and sizes stay each screen's own.
+- With a screen open and the phone turned on its side, the HUD's picture fills the display; under **배치** (Arrange) the parts are dragged there. The phone's auto-rotate has to be on.
+- Phone app 1.23, lead-car helper 0.15.28.
+
+## 1.7.2: danger alerts and guidance each in one place, alerts for 10 s
+
+- **Engine warm-up** is now among the danger alerts, in the car and in the phone app. Its place on the HUD stays its own.
+- **Guidance**: direction, text, lanes, distance to destination and traffic light are switched and set in one place. In the car it is the **Navigation display settings** tab (the traffic light moved there from HUD lamps), in the phone app 꾸미기 (Decorate) → 표시 항목 (Shown items) → **길안내** (Guidance).
+- In the phone app each item of a group opens by its name. A group switched off and on again brings back only what was on.
+- Tyre pressure, ice, cold tyres and engine warm-up show for **10 s only** by default. Always, chosen before, stays. When the warm-up badge goes, the lower red zone stays until the oil is warm.
+- Cut-in and pedestrian / cyclist warnings show for up to 2 s (2.5 s before).
+- Each feature and alert says in one line whether it stays or shows only a moment, and when (car and phone app).
+- **What is under it: hidden / not hidden**, for the parking radar, door-open warning, danger alerts and vehicle alerts. The defaults are as before (hidden for the parking radar and vehicle alerts, not for the others).
+- **Vehicle alerts** have a screen of their own in the car, Basic → Alerts.
+- Phone app 1.22, lead-car helper 0.15.27.
+
+## 1.7.1: a favorite just loaded shows at full strength
+
+- In 1.6.122 the HUD preview was faint after loading a favorite, for as long as the Favorites screen stayed open. Fixed.
+
+## 1.7.0: every HUD feature set in the phone app
+
+In HUD message app 1.21, **꾸미기 → 표시 항목** (Decorate, Shown items) lists every HUD feature. The switch at the right turns it on or off; its name opens its settings under it. Danger alerts are chosen one by one, and the lane lines have their look, colours, warning distance and drive modes. Save, then press **From phone** in the car. Limits not chosen on the phone (tyre pressure, temperatures) stay as set in the car.
+
+## 1.6.122: a favorite leaves the drive modes alone
+
+Loading a favorite changes the HUD's look, the vehicle settings and the rest, and leaves the drive-mode display, BC mode and the cluster as they are. The status line in HUD display setting names the drive mode, and says when only the guidance is Redline. Not tried in a car yet.
+
+## 1.6.121: the greeting has the given name again
+
+A driver profile with the family and the given name in two fields was greeted with the family name alone. The two are now put together. A profile with only a family name shows just that. Not tried in a car yet.
+
+## 1.6.119: cut-in and pedestrian / cyclist alerts without the lane lines
+
+Basic → Alerts → **Danger alerts** has **Cut-in** and **Pedestrian / cyclist**. With the lane lines off they show as an alert badge; with them on, on the lane picture. Both are on by default; off, there is no sound either. The sounds are off by default and set on the same screens. Not tried in a car yet.
+
+## 1.6.117: the turn after the next one
+
+With the car's own navigation, when another turn follows the next one within 250 m, a small arrow with **Then 140 m** shows under the distance on the HUD, or **Right after** within 30 m. Switch it off under Nav display setting → **Turn after next · destination**. Phone navigation does not show it. The Navigation log also records tunnels (a value check). Not tried in a car yet.
+
+## 1.6.116: the phone's battery among the readouts
+
+Additional info has **Phone battery charge**: a phone whose screen fills with the charge, lightning while it charges, red from 15 %. It needs an Android phone with the HUD message app and Phone link on; the iPhone cannot. Also in the phone app 1.20's **Decorate**. Not tried in a car yet.
+
+## 1.6.115: album covers with CarPlay
+
+Music from an iPhone over CarPlay showed only a note. The cluster's and the HUD's music now show the album cover. Update the lead-car helper to 0.15.24 as well. Not tried in a car yet.
+
+## 1.6.114: album cover check (CarPlay)
+
+For finding out why an iPhone's music shows a note instead of the album cover. Nothing looks different. Switch on **Probe log** under the QR logs, play two or three songs and send probe.txt. Titles and artists are not kept.
 
 ## 1.6.113: plug-in hybrids (530e and others)
 

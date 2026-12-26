@@ -11,6 +11,7 @@ final class Car { static final int OK=0,NO_WIFI=2,UNREACHABLE=3,OFF=4; interface
  /** (1.13) The car's side of the saved screens: what it answers to a question, or a code. */
  interface Asked{Object to(org.json.JSONObject o)throws Exception;} static volatile Asked screens=o->UNREACHABLE; static volatile int screensAsked;
  static org.json.JSONObject screens(Context c,org.json.JSONObject o,int ms,int[] code)throws Exception{screensAsked++;Object r=screens.to(new org.json.JSONObject(o.toString()));if(r instanceof Integer){code[0]=(Integer)r;return null;}code[0]=OK;return (org.json.JSONObject)r;}
+ /** (1.24) */ static volatile Asked cams=o->UNREACHABLE; static org.json.JSONObject cams(Context c,byte[] file,int[] code)throws Exception{Object r=cams.to(file==null?null:new org.json.JSONObject().put("n",file.length));if(r instanceof Integer){code[0]=(Integer)r;return null;}code[0]=OK;return (org.json.JSONObject)r;} static final int TOO_LONG=6;
  static int state=NO_WIFI,asked; static boolean here; static boolean maybeNear(Context c){return here;}
  static void link(Context c,Done d){asked++;if(d!=null)d.result(state);}
  static void plan(Context c,Done d){sent.add("plan");if(d!=null)d.result(plan);} static int plan=OK;

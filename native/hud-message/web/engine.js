@@ -1,13 +1,18 @@
 'use strict';
 // The phone app's Decorate tab (1.13): one HUD screen being made, drawn and changed with the car app's own code
 // (apps/cluster_redline, bundled by build.sh as car/...), so that the picture and the rules are the car's.
-const D = require('car/display-config'), P = require('car/policy'), RL = require('car/redline-hud'), AB = require('car/arrange-boxes'), O = require('car/outputs'), PS = require('car/phone-screens');
+const D = require('car/display-config'), P = require('car/policy'), RL = require('car/redline-hud'), AB = require('car/arrange-boxes'), O = require('car/outputs'), PS = require('car/phone-screens'), BF = require('car/bc-features');
 const compose = require('car/hud-compose'), { SettingsPage } = require('car/settings-ui'), { tr } = require('car/strings'), small = require('car/small-hud'), SP = require('car/spread');
 const spec = require('car/kit/app-spec.json'), schema = spec.settings;
 const defaultOf = (k) => { const s = schema.find((x) => x.key === k); return s && s.default !== undefined ? s.default : P.DEFAULTS[k]; };
 const KEYS = PS.keys(schema, P.DEFAULTS), CHOICES = PS.choicesOf(schema), JAM = { 'jam-bar': 'Jam top alert bar', 'jam-circle': 'Jam circle alert' };
 // layouts that need what a phone cannot give or that show nothing of their own here
 const NOT_HERE = ['car', 'guide'];
+// in a screen only when set in it
+const ASIDE = PS.ACC.concat(PS.LIMITS, 'arrangeWas');
+// (1.23, the user: "what I set stays when another one is opened or added") the features' settings, the same in every saved
+// screen; the layout, its readouts, the places and the sizes stay each screen's own
+const COMMON = BF.keys(schema, P.DEFAULTS).filter((k) => !PS.isPlace(k)).concat('arrangeWas');
 // a first screen: easy to read, few parts
 const FIRST = { hudDesign: 'rl-standard', hudHeadway: 'simple', hudTrafficLight: 'off', hudWeather: 'always', hudCarAlerts: 'all', hudDoorAlert: 'on' };
 // the overlays' client: keeps the pictures, says which changed
@@ -38,30 +43,31 @@ const OVERLAYS = [
 const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'warm-hud': () => require('car/warm-hud'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
-const FEATURES = [['Headway'], ['Light'], ['Weather'], ['LaneLines'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Nav'], ['Text'], ['Lanes'], ['Dest'], ['CarAlert'], ['Danger'], ['Door'], ['Music'], ['Msg'], ['Warm'], ['Pdc'], ['Launch'], ['Acc']];
+const FEATURES = [['Danger'], ['LaneLines'], ['Headway'], ['Light'], ['CarAlert'], ['Msg'], ['Weather'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Music'], ['Warm'], ['Pdc'], ['Door'], ['Launch'], ['Acc']];
+const GROUPS = { Danger: ['Danger', 'Warm'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
 const BIG = ['Pdc', 'Msg', 'Door', 'Launch', 'CarAlert', 'Danger', 'Warm', 'Acc', 'Dest'];
-const COLOURS = { Headway: 'hudHeadwayColor', Turn: 'hudTurnColor', TurnLeft: 'hudTurnColor', TurnRight: 'hudTurnColor', Blind: 'hudTurnBlindColor', BlindLeft: 'hudTurnBlindColor', BlindRight: 'hudTurnBlindColor', Nav: 'navColor', Text: 'navTextColor' };
+const COLOURS = { Headway: 'hudHeadwayColor', Turn: 'hudTurnColor', TurnLeft: 'hudTurnColor', TurnRight: 'hudTurnColor', Blind: 'hudTurnBlindColor', BlindLeft: 'hudTurnBlindColor', BlindRight: 'hudTurnBlindColor', Direction: 'navColor', Text: 'navTextColor' };
 const COLOUR_NAMES = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
 const coloursOf = (k) => k === 'hudHeadwayColor' || k === 'hudTurnBlindColor' ? { blue: '#3d9bff', white: '#f4f7fb' } : k === 'hudTurnColor' ? D.TURN_COLORS : D.NAV_COLORS;
 class Engine {
     constructor(values, isSmall, onChange) {
         this.changed = onChange || (() => {}); this.small = !!isSmall; D.setSmallHud(this.small); this.v = {}; schema.forEach((s) => { this.v[s.key] = s.default; });
-        this.v.hudMsg = 'on'; this.v.driveLock = 'off'; Object.assign(this.v, values || Object.assign(PS.valuesOf(KEYS, () => undefined, defaultOf), FIRST)); if (!values) PS.ACC.forEach((k) => { delete this.v[k]; }); this.v.allHudOutput = 'redline'; this.v.hudAnimation = 'on';
+        this.v.hudMsg = 'on'; this.v.driveLock = 'off'; Object.assign(this.v, values || Object.assign(PS.valuesOf(KEYS, () => undefined, defaultOf), FIRST)); if (!values) ASIDE.forEach((k) => { delete this.v[k]; }); this.v.allHudOutput = 'redline'; this.v.hudAnimation = 'on';
         const self = this, settings = { schema, get: (k) => self.v[k], set: (k, x) => { self.v[k] = x; }, setMany: (o) => { Object.assign(self.v, o); }, onChange() {} };
         this.page = new SettingsPage(settings, () => {}, spec.version); this.page.selectTab(0); this.page.open = 'place'; this.page.placeDisplay = 'hud'; this.page.placeMode = 'off'; this.page.openPlace(null);
         this.layers = new Layers(); this.over = OVERLAYS.map(([id, file, cls, on, tick]) => { const c = new Layers(); return { id, on, tick, c, o: new (FILES[file]()[cls])(c) }; });
-        this.sel = null; this.history = []; this.faceKey = null; this.face = null;
+        this.car = null; this.sel = null; this.history = []; this.faceKey = null; this.face = null;
     }
     close() { D.setSmallHud(false); }
     config() { return this.page.configNow(); }
-    /** The stock ACC area's place only when it was set here: else the car keeps the one set in the car. */
-    values() { const o = PS.valuesOf(KEYS, (k) => this.v[k], defaultOf); if (!PS.ACC.some((k) => this.v[k] !== undefined)) PS.ACC.forEach((k) => { delete o[k]; }); return o; }
+    /** The stock ACC area's place and the features' limits only when set here: else the car keeps the ones set in the car. */
+    values() { const o = PS.valuesOf(KEYS, (k) => this.v[k], defaultOf); if (!PS.ACC.some((k) => this.v[k] !== undefined)) PS.ACC.forEach((k) => { delete o[k]; }); PS.LIMITS.forEach((k) => { if (this.v[k] === undefined) delete o[k]; }); o.arrangeWas = PS.wasOf(o.arrangeWas); if (!o.arrangeWas || o.arrangeWas === '{}') delete o.arrangeWas; return o; }
     /** Undo goes back one change; a drag or a slider is one. */
-    mark(tag) { const t = JSON.stringify(this.values()); if (tag && this.tag === tag && this.history.length) return; this.tag = tag || null; this.history.push(t); if (this.history.length > 40) this.history.shift(); }
-    settle() { this.tag = null; if (this.history.length && this.history[this.history.length - 1] === JSON.stringify(this.values())) this.history.pop(); }
-    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; PS.ACC.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; return true; }
+    mark(tag) { if (this.inOne) return; const t = JSON.stringify(this.values()); if (tag && this.tag === tag && this.history.length) return; this.tag = tag || null; this.history.push(t); if (this.history.length > 40) this.history.shift(); }
+    settle() { if (this.inOne) return; this.tag = null; if (this.history.length && this.history[this.history.length - 1] === JSON.stringify(this.values())) this.history.pop(); }
+    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; ASIDE.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; return true; }
     // ---- the layout
     designs() { const cfg = this.config(); return Object.keys(JAM).concat(RL.stylesFor('hud', cfg)).filter((s) => !NOT_HERE.includes(s)).map((s) => ({ id: s, name: tr(JAM[s] || RL.NAMES[s]) })); }
     design() { const c = this.config(); return RL.active(c, 'hud') ? RL.style(c, 'hud') : c.hudAlertStyle === 'circle' ? 'jam-circle' : 'jam-bar'; }
@@ -150,6 +156,58 @@ class Engine {
         // the second side switched off too: the feature itself, so that it comes back with both
         const all = !on && this.features().find((f) => this.sides(f).some((s) => s.id === id)); if (all && !this.sides(all).some((s) => s.on)) { this.select(all.id); this.page.arrangeSwitch(); }
         if (!this.part(id) || !on) this.sel = null; else this.sel = id; this.settle(); }
+    // ---- (1.21) the settings in a feature's box (options.js)
+    /** Several steps as one change to undo. */
+    once(fn) { if (this.inOne) return fn(); this.mark(); this.inOne = true; try { fn(); } finally { this.inOne = false; } this.settle(); }
+    put(values) { this.mark(); Object.assign(this.v, values); this.settle(); }
+    /** One of the settings a feature is switched with. The last one off: the feature is off, and comes back with that one; one
+     *  switched on while the feature is off: it alone, at a free place as when the feature is switched on. */
+    putPart(f, values) {
+        const was = this.config(), keys = AB.SWITCH[f.key];
+        this.once(() => {
+            if (!f.on) { this.toggle(f.id, true); keys.forEach((k) => { this.v[k] = values[k] || 'off'; }); return; }
+            const off = keys.every((k) => (values[k] || was[k]) === 'off'); if (off) this.toggle(f.id, false); else Object.assign(this.v, values);
+        });
+    }
+    // (1.22, the user) several features under one name in the list, each with its own switch, settings and place on the HUD: the
+    // engine warm-up with the danger alerts, the guidance's parts with the traffic light
+    /** The list of the page: features, and the groups in the place of their first one. */
+    items() { const out = []; this.features().forEach((f) => { const k = Object.keys(GROUPS).find((g) => GROUPS[g].includes(f.key)); if (!k) out.push(f); else if (f.key === GROUPS[k][0]) out.push(Object.assign({}, f, { key: k, group: true, on: this.groupOn(k) })); }); return out; }
+    members(k) { const l = this.features(); return GROUPS[k].map((x) => l.find((f) => f.key === x)).filter(Boolean); }
+    groupOn(k) { return this.members(k).some((f) => f.on); }
+    // the guidance's parts have one switch together besides their own (hudNavigationEnabled): off, each keeps its own
+    navs(k) { return this.members(k).filter((f) => f.chip.p.kind === 'nav'); }
+    navKept(k) { const l = this.navs(k), cfg = this.config(); return l.some((f) => f.on) ? [] : l.filter((f) => !cfg[f.chip.p.prefix + 'Hidden']); }
+    /** How many come back with a group that is off. */
+    groupKept(k) { return this.members(k).reduce((n, f) => n + (f.chip.p.kind === 'nav' ? 0 : this.kept(f)), this.navKept(k).length); }
+    /** fn switches some of a group; when that leaves none on, only what was on just before comes back. */
+    groupDo(k, fn) {
+        this.once(() => {
+            const was = this.members(k).filter((f) => f.on).map((f) => f.key); fn(); if (!was.length || this.groupOn(k)) return;
+            let w = {}; try { w = JSON.parse(this.v.arrangeWas || '{}') || {}; } catch (e) {} GROUPS[k].forEach((x) => { if (!was.includes(x)) delete w[x]; }); this.v.arrangeWas = JSON.stringify(w);
+            const navs = this.navs(k); if (navs.length && !navs.some((f) => was.includes(f.key))) navs.forEach((f) => { this.v[f.chip.p.prefix + 'Hidden'] = true; });
+        });
+    }
+    /** One of a group by its own switch. */
+    toggleIn(k, f, on) {
+        this.groupDo(k, () => {
+            const navs = this.navs(k), nav = navs.some((x) => x.key === f.key), others = navs.filter((x) => x.key !== f.key);
+            // the first guidance part on: it alone; the group's last one off: it is the one to come back
+            if (nav && on && !navs.some((x) => x.on)) others.forEach((x) => { this.v[x.chip.p.prefix + 'Hidden'] = true; });
+            if (nav && !on && !this.members(k).some((x) => x.on && x.key !== f.key)) { this.v.hudNavigationEnabled = false; this.sel = null; } else this.toggle(f.id, on);
+        });
+    }
+    toggleGroup(k, on) {
+        this.groupDo(k, () => {
+            const l = this.members(k), navs = this.navs(k), rest = l.filter((f) => !navs.includes(f));
+            if (!on) { if (navs.some((f) => f.on)) this.v.hudNavigationEnabled = false; rest.forEach((f) => this.toggle(f.id, false)); return; }
+            const back = rest.filter((f) => this.kept(f)), nav = this.navKept(k).length > 0; back.forEach((f) => this.toggle(f.id, true)); if (!back.length && !nav) this.toggle(l[0].id, true);
+            if (nav) { this.v.hudNavigationEnabled = true; if (this.config().navDisplayMode === 'stock') this.v.navDisplayMode = 'all'; }
+        });
+        const d = on && this.members(k).find((f) => f.on); this.sel = d ? d.id : null;
+    }
+    /** How many settings of a feature that is off come back with it; 0: none remembered. */
+    kept(f) { let w = null; try { w = (JSON.parse(this.v.arrangeWas || '{}') || {})[f.key]; } catch (e) {} return w ? AB.SWITCH[f.key].filter((k) => w[k] && w[k] !== 'off').length : 0; }
     first() { const c = this.part(this.sel); if (!c) return; this.mark(); this.select(this.sel); this.page.arrangeDefault(); this.page.arrangeDefault(); this.settle(); }
     suggest() { this.mark(); Object.assign(this.v, SP.all(this.config())); this.settle(); return { left: SP.overlapping(this.config()).map((l) => tr(l)), speed: SP.onStock(this.config()) }; }
     colours() {
@@ -162,7 +220,7 @@ class Engine {
     /** {view, face: {w, h, rgba}, layers: [{id, x, y, w, h, iw, ih, rgba, v}]}: the face again only when what it shows changed. */
     draw() {
         const cfg = this.config(), V = Object.assign({}, D.HUD_VIEW), shown = this.shown(cfg), c = this.part(this.sel);
-        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
+        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
         const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
             o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
@@ -176,12 +234,22 @@ class Engine {
         const pv = { part: '', also: [], display: 'hud', mode: 'on', tab: '' }, nav = cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock' ? O.sampleNavigation() : null;
         const music = require('car/music-draw').sample(); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
     }
-    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
+    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
     /** A small picture of a layout, or of a whole saved screen: {w, h, rgba}. */
     static thumb(values, isSmall, whole) {
         const was = D.isSmallHud(); try { const e = new Engine(values, isSmall); if (!whole) Object.assign(e.v, { hudNavigationEnabled: false }); const d = e.draw(); return whole ? d : { view: d.view, face: d.face, layers: [] }; } finally { D.setSmallHud(was); }
     }
 }
+/** The features' settings of a screen: which are on and how they are set, the limits only when chosen. */
+Engine.common = (values) => { const o = {}; COMMON.forEach((k) => { if (values && values[k] !== undefined) o[k] = values[k]; }); return o; };
+/** A screen's values (null: a new one) with these features' settings; what comes on by it gets a free place, as when it is switched on there. */
+Engine.withCommon = (values, common, isSmall) => {
+    const was = D.isSmallHud(); try {
+        const e = new Engine(values, isSmall), o = Engine.common(common), on = () => e.features().filter((f) => f.on).map((f) => f.id); if (!Object.keys(o).length) return e.values();
+        const before = on(), own = Object.assign({}, e.v); Object.assign(e.v, o); const come = on().filter((id) => !before.includes(id)); e.v = own; come.forEach((id) => e.toggle(id, true));
+        Object.assign(e.v, o); COMMON.forEach((k) => { if (o[k] === undefined && (PS.LIMITS.includes(k) || k === 'arrangeWas')) delete e.v[k]; }); return e.values();
+    } finally { D.setSmallHud(was); }
+};
 /** The saved list as the car takes it, its version, and a list from a file checked. */
 Engine.check = (v) => PS.checkValues(v, KEYS, defaultOf, CHOICES); Engine.MOST = PS.MOST; Engine.version = PS.versionOf; Engine.fitted = PS.fitted; Engine.isPlace = PS.isPlace; Engine.app = spec.version;
 // (1.19) for share.js

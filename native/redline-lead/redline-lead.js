@@ -91,6 +91,13 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.14 (app 1.6.91): the phone app 1.12 paired with six digits instead of the QR (pair.js)
 // 0.15.21 (app 1.6.109): the phone app 1.18 only
 // 0.15.22 (app 1.6.112): the phone app 1.19 only
+// 0.15.23 (app 1.6.114): the album cover check in probe.txt while the probe log is on (cover-log.js)
+// 0.15.24 (app 1.6.115): CarPlay's album covers read (probe.js COVER_DIRS)
+// 0.15.25 (app 1.6.116): the phone app 1.20 only
+// 0.15.26 (app 1.7.0): the phone app 1.21 only
+// 0.15.27 (app 1.7.2), 0.15.28 (app 1.7.3): the phone app 1.22, 1.23 only
+// 0.15.30 (app 1.7.6): a speed camera file from the phone app 1.24 too (messages.js, /msg/cams)
+// 0.15.29 (app 1.7.5): the page for a speed camera file of the driver's own (cams.js)
 // 0.15.16 (app 1.6.103): the phone app 1.14 only
 // 0.15.15 (app 1.6.98): the HUD screens kept on the phone (screens.js), and the car's own to it
 // 0.15.13 (app 1.6.88): a ringing call declined, answered or texted by the phone app 1.11 (messages.js)
@@ -103,7 +110,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.29 (app 1.6.62): nav-capture.log without road names or coordinates in the raw values, before the junction values join it (nav-capture.js)
 // 0.15.9 (app 1.6.78): the phone app 1.7 (tabs, updates itself)
 // 0.15.10 (app 1.6.81): the phone app 1.8 (says whether the car answers now)
-const VERSION = '0.15.22', { Share } = require('./share'), { Probe } = require('./probe');
+const VERSION = '0.15.30', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -608,7 +615,7 @@ function rendererState(io) {
     if (lc) out.push(lc.replace(/\s+$/, ''));
     return out.join('\n') + '\n';
 }
-share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) : '# probe log off (QR page: Probe log)\n') + rendererState();
+share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + probe.coverLog.text(SOURCES, multiChildren.map((x) => x.inst)) : '# probe log off (QR page: Probe log)\n') + rendererState();
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 // 0.15.0 (app 1.6.65): a phone's messages (messages.js, over share.js's page) and the steering wheel's right roller, one more
@@ -703,7 +710,7 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
     // 0.13.30 (app 1.5.69): the fields of only the features the app has on; changed while on: subscribed again
     if (Array.isArray(c.probeNeed)) { const need = c.probeNeed.filter((x) => typeof x === 'string').sort(); if (String(need) !== String(probe.need || '')) { probe.need = need; if (probe.on) { syncProbe(false); } } }
-    if (typeof c.probeLog === 'boolean') probeLogOn = c.probeLog;
+    if (typeof c.probeLog === 'boolean') { probeLogOn = c.probeLog; probe.coverLog.sync(probeLogOn); }
     if (typeof c.usbMore === 'boolean') usbSet(c.usbMore);   // 0.14.14 (app 1.6.12): the centre-box USB
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
     if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);

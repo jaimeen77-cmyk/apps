@@ -179,6 +179,14 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.4: a message's emoji and picture, as the phone app 1.2 sends them, checked and passed on (app 1.6.71); a message may be 512 KB.
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
+- 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
+- 0.15.30: the same file from the paired phone app 1.24 (app 1.7.6): `/msg/cams`, sealed with its key; the car's screen need not be open.
+- 0.15.29: a speed camera file of the driver's own from a phone (app 1.7.5, `cams.js`): `/cams` takes `speedcam.bin` or the zip with it while the app's screen asks (`cams: true`), checks it and keeps only a small list, `my-cams.bin`, in the app's data folder. Nothing gives it out again.
+- 0.15.28: the phone app 1.23 (app 1.7.3): the features' settings the same in every saved screen. The helper is otherwise 0.15.27.
+- 0.15.27: the phone app 1.22 (app 1.7.2): danger alerts and guidance as groups, how long each alert shows. The helper is otherwise 0.15.26.
+- 0.15.26: the phone app 1.21 (app 1.7.0): its Decorate tab has every HUD feature's settings. The helper is otherwise 0.15.25.
+- 0.15.24: CarPlay's album covers read (app 1.6.115): the user's probe.txt showed them in /tmp/mediaramdisk_hu/covers.
+- 0.15.23: the album cover check (app 1.6.114, cover-log.js): while the probe log is on, probe.txt tells how each source's last songs name their cover and what stands at that file (size, kind); outside the known cover folders only a file's first bytes are looked at. The covers shown are as before.
 - 0.15.22: the phone app 1.19 (app 1.6.112): its Decorate tab shares a screen as a picture with a QR code or as the code, and takes one in. The helper is otherwise 0.15.21.
 - 0.15.21: the phone app 1.18 (app 1.6.109): its Decorate tab goes design, shown items, arrangement. The helper is otherwise 0.15.20.
 - 0.15.20: the phone app 1.17 (app 1.6.108): one chosen in its Decorate tab's list stays under the finger. The helper is otherwise 0.15.19.

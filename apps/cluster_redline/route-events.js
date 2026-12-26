@@ -17,7 +17,8 @@ function decodeReply(reply) {
     const odd=views[0].eventsInView.map(oddEvent).filter(Boolean).slice(0,4);
     return {state:value?'maneuver_ready':'first_event_unreadable',value,then:value?nextTurn(events[0],events[1]):null,odd};
 }
-// The turn after the next one (1.3.35, HUD only): the list's second event, shown under the first when it follows
+// The turn after the next one (1.3.35, HUD only; back in 1.6.117 for the car's own navigation, which sends its turns with
+// their distances): the list's second event, shown under the first when it follows
 // within THEN_M, so both can be prepared for (the lane to pick, as a "then" on BMW's own HUD). Written for this app;
 // the way to tell how far apart they are, from each event's distance to the destination, is the one the App Kit's
 // Redline (cauliflowermossgrape/idrive7-apps, MIT) uses.
@@ -27,17 +28,19 @@ const numberOr=(v)=>typeof v==='number'&&isFinite(v)?v:null;
 function nextTurn(first,second) {
     if(!second)return null;
     const a=bodyOf(first),b=bodyOf(second);if(!a||!b)return null;
-    // a turn the phone (or the head unit) has already passed comes back with a smaller number: not "then"
-    const ua=numberOr(a.uid),ub=numberOr(b.uid);if(ua!==null&&ub!==null&&ub<ua)return null;
     // the second turn's own distance text may be missing (a phone sends it only close by): borrow the first's to decode
     let turn=decodeDart({maneuver:second});
     if(!turn&&a.formattedDistance){const copy={};copy[Object.keys(second).find(k=>second[k]===b)]=Object.assign({},b,{formattedDistance:a.formattedDistance});const t=decodeDart({maneuver:copy});if(t)turn=Object.assign(t,{distanceText:null});}
     if(!turn)return null;
     const da=numberOr(a.distanceToDestination),db=numberOr(b.distanceToDestination);
+    // (a turn already passed is further from the destination than the first: no gap)
     const gap=da!==null&&db!==null&&da-db>0?da-db:null;
     if(gap===null||gap>THEN_M)return null;
     return {maneuver:turn.maneuver,exitNumber:turn.exitNumber,kind:turn.kind,gap:Math.round(gap)};
 }
+/** The gap as the HUD writes it, to 10 m (yards where the car shows miles); null: right after the first turn. */
+const NEAR_M=30;
+function gapText(m,miles) {return m<=NEAR_M?null:miles?Math.round(m*1.09361/10)*10+' yd':Math.round(m/10)*10+' m';}
 class RouteEvents {
     constructor(clock,call) {
         this.clock=clock;this.call=call;this.sub=null;this.key=null;this.epoch=0;
@@ -85,4 +88,4 @@ class RouteEvents {
     status(now) {return {state:this.state,available:!!(this.sub&&this.sub.available===true&&!this.sub.error),pending:this.pending,
         ageMs:this.at===null?null:Math.max(0,now-this.at),error:this.lastError};}
 }
-module.exports={RouteEvents,decodeReply,nextTurn,THEN_M,INTERFACE,INSTANCE,METHODS};
+module.exports={RouteEvents,decodeReply,nextTurn,gapText,THEN_M,INTERFACE,INSTANCE,METHODS};

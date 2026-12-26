@@ -6,7 +6,7 @@ const root=path.join(__dirname,'..','..','apps','cluster_redline');
 const {demand}=require(path.join(root,'data-demand.js')),spec=require(path.join(root,'app.json'));
 const base={};spec.settings.forEach(s=>{base[s.key]=s.default;});
 const SPEED='de.bmw.infotainment.vehicle.Vehicle2.statusCarSpeed2';
-const with_=(o)=>demand(Object.assign({},base,{appEnabled:true,hudCarAlerts:'off',hudLaunch:'off',hudDoorAlert:'off',hudHeadway:'off'},o),null).fields.has(SPEED);
+const with_=(o)=>demand(Object.assign({},base,{appEnabled:true,hudCutin:'off',hudVru:'off',hudCarAlerts:'off',hudLaunch:'off',hudDoorAlert:'off',hudHeadway:'off'},o),null).fields.has(SPEED);
 assert.strictEqual(with_({}),false,'nothing that reads the speed: not asked');
 assert.strictEqual(with_({hudHeadway:'simple'}),true,'the headway (and its moving-off alert) asks for the speed');
 assert.strictEqual(with_({hudHeadway:'detailed'}),true);

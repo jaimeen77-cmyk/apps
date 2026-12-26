@@ -17,7 +17,7 @@ const D=require('./display-config'),{navAllowed,auxConfig,rpmOutput,clockText,sp
 const {BatteryVoltage}=require('./battery-voltage');
 const {PROJECTED} = require('./projection-config');
 const {HudGuidance,INTERFACE:HUD_GUIDANCE,INSTANCE:HUD_INSTANCE,METHODS:HUD_METHODS,CHANGED:HUD_CHANGED}=require('./hud-guidance');
-const {RouteEvents,INTERFACE:ROUTE_EVENTS,INSTANCE:ROUTE_INSTANCE,METHODS:ROUTE_METHODS}=require('./route-events');
+const {RouteEvents,gapText,INTERFACE:ROUTE_EVENTS,INSTANCE:ROUTE_INSTANCE,METHODS:ROUTE_METHODS}=require('./route-events');
 const {LaneGuidance,INTERFACE:LANE_INTERFACE,INSTANCE:LANE_INSTANCE,FIELD:LANE_FIELD}=require('./lane-guidance');
 const {DemandSignals}=require('./demand-signals');
 const {demand}=require('./data-demand');
@@ -140,17 +140,18 @@ function start(ctx) {
     const DANGER=require('./danger-hud'),restAlert=new DANGER.RestAlert(),batteryAlert=new DANGER.BatteryAlert(),dangerOverlay=new DANGER.DangerOverlay(faintable(/^Danger$/));let restNow=null,batteryNow=null;
     const arrangeBoxes=new (require('./arrange-boxes').ArrangeBoxes)(hudClient);
     const accOverlay=new (require('./acc-overlay').AccOverlay)(faintable(/^Acc$/)),gridOverlay=new (require('./grid-overlay').GridOverlay)(hudClient),trafficLight=new (require('./traffic-light').TrafficLight)(),trafficLights=new (require('./traffic-lights').TrafficLights)(),lightOverlay=new (require('./light-overlay').LightOverlay)(faintable(/^Light$/));let accHudAt=-Infinity;let accLive=null;
-    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
+    const shareHelper=new (require('./lead-helper').LeadHelper)(null,mono);let arrowHold=null,thenTurn=null;const destTrack=new (require('./nav-dest').DestTrack)(),D_DEST=require('./nav-dest'),oddSeen=new Set();let appLogAt=-Infinity,shareCmdAt=-Infinity,accSeenAt=-Infinity,camAlert=null;const speedCams=new (require('./speed-cams').SpeedCams)(),roadAlerts=new (require('./road-alerts').RoadAlerts)(),roadLog=new (require('./road-log').RoadLog)({dir:ctx.dataDir||null,version:(ctx.spec&&ctx.spec.version)||''});let logStamps=null;const ACC_HOLD_MS=2000,ARROW_HOLD_MS=3000;
     // (1.4.1) a HUD part over the stock ACC's place (display-config ACC_AREA) while the ACC shows
     // (1.4.8) a HUD part over the stock ACC's area (set by the user, display-config accRect) while the ACC shows
     // (1.4.45) and the parking radar's place while it shows (controller.pdcAvoid, set below each frame)
-    const accOver = (r) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || alertOver(r));
+    // (1.7.2, the user) an open door's and a danger alert's too, when set so; self: not under itself. A door comes before a danger alert
+    const accOver = (r, self) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || (controller.overAvoid || []).some((o) => o.key !== self && D.overlaps(r, o.r)) || alertOver(r));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     // (1.6.65) a phone's messages (phone-message.js): the box, its layer, the place it takes now (the features under it hidden)
     const PM = require('./phone-message'), msgBox = new PM.MessageBox((o) => shareHelper.send(o)), msgCall = new PM.CallBox((o) => shareHelper.send(o)), msgOverlay = new PM.MessageOverlay(hudClient); const phonePlan = new (require('./phone-plan').Plan)(ctx.dataDir), phoneLink = new (require('./phone-link').Link)(); const PS = require('./phone-screens'), psSchema = ctx.spec && ctx.spec.settings || [], psDefault = (k) => { const d = psSchema.find((s) => s.key === k); return d && d.default !== undefined ? d.default : DEFAULTS[k]; }, phoneScreens = new PS.PhoneScreens((o) => shareHelper.send(o), PS.keys(psSchema, DEFAULTS), psDefault, PS.choicesOf(psSchema), ctx.spec && ctx.spec.version || ''); let planStamp = null, msgSaid = 'nothing', msgAvoid = null, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false, linkAt = -Infinity;
     shareHelper.onEvent = (m) => { if (!config || config.hudMsg !== 'on') return; if (m.t === 'screens') phoneScreens.event(m); else if (m.t === 'plan') { if (config.greetPlan !== 'off') phonePlan.set(m.days, Date.now(), mono()); } else if (m.t === 'link') { phoneLink.set(m, Date.now()); if (config.linkWeather !== 'on') phoneLink.clearWeather(); } else if (m.t === 'msg') { if (config[m.app === 'kakao' ? 'linkKakao' : 'linkSms'] !== 'off') msgBox.add(m, mono()); } else if (m.t === 'call') { if (config.linkTel !== 'off' || m.call !== 'ring') msgCall.set(m, mono()); } else if (m.t === 'replied') { msgCall.replied(m, mono()); msgBox.replied(m, mono()); } else if (m.press) (msgCall.takes() ? msgCall : msgBox).press(mono()); else if (m.up) { msgCall.release(Number(m.ms) || 0, mono()); msgBox.release(Number(m.ms) || 0, mono()); } else if (typeof m.steps === 'number') (msgCall.takes() ? msgCall : msgBox).turn(config.hudMsgFlip === 'on' ? -m.steps : m.steps, mono()); };
     const alertOver = (r) => !!r && (!!controller.alertAvoid && D.overlaps(r, controller.alertAvoid) || !!msgAvoid && D.overlaps(r, msgAvoid));
-    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(faintable(/^Pdc$/)); let pdcView = null;
+    const pdcRadar = new (require('./pdc-radar').PdcRadar)(), pdcOverlay = new (require('./pdc-overlay').PdcOverlay)(faintable(/^Pdc$/)); let pdcView = null, dangerUp = false;
     const navCamLog=new (require('./nav-cam-log').NavCamLog)(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout)),navCamReply=(types,reply,d,error)=>{const f=speedCams.fix,h=speedCams.heading;navCamLog.reply(types,reply,d,error,f&&mono()-f.t<5000?{lat:f.lat,lon:f.lon,heading:h===null?null:Math.round(h)}:null);};   // (1.6.61; 1.6.106 the car's place near a camera of its own)
     // (1.6.62) what the car draws on the HUD itself, as it says so: once for each proxy (demand-signals.js
     // opens a new one behind the same sub), only when the navigation capture is on
@@ -512,6 +513,8 @@ function start(ctx) {
             if(!(electricCheck.sub&&electricCheck.sub.available&&!electricCheck.sub.error))electricPower.clear();
             controller.ev=derived.demand.electric&&rpmFresh&&controller.policy.rpm<100&&(config.engineProfile==='hybrid'||electricPower.seen)?electricPower.read(at):null;
             controller.aux=Object.assign(auxNow,{batteryVoltage:batteryVoltage.read(at),hvCharge:hvBattery.read(at),gearbox:gearboxTemp.read(at),night:EVENING.night(Date.now())},neededAux.has('clock')?{clock:clockText(config)}:{});
+            // (1.6.116) the phone's battery, as the phone app told it last (phone-link.js); Phone link off: not known
+            {const p=neededAux.has('phoneCharge')&&config.hudMsg==='on'?phoneLink.charge(Date.now()):null;auxNow.phoneCharge=p?p.p:null;auxNow.phoneCharging=!!(p&&p.charging);}
             // The Car layout's picture (car-meter.js: the car's state, held against noise, and frame) or My picture's
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on
@@ -606,10 +609,12 @@ function start(ctx) {
             if(config.clusterYieldGuidance==='nosport'&&sportMode(controller.policy.mode))lastYieldAt=-Infinity;
             controller.guidanceYield=config.clusterYieldGuidance!=='off'&&(yieldNow||at-lastYieldAt<8000);
             controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
-            // (1.4.6) Next turn taken out (the phones never sent it): nothing under the HUD's arrow
-            const thenTurn=null;
             // (1.6.15, the user) the distance to the destination (Dest part) and "Rerouting" for 3 s when the route changes
             const destGuide=hudKey&&commonManeuver.active?hudKey:null,destMiles=/\b(mi|yd|ft)$/.test(String(maneuverState.distanceText||''));
+            // (1.6.117, the user) the turn after the next one under the arrow, with the car's own navigation: the phones do not
+            // send it with a distance (taken out in 1.4.6 for them). It stays while the arrow is held through a gap.
+            if(config.navThen==='off'||!routeKey||commonManeuver.provider!=='NONE'||!maneuverState.visible)thenTurn=null;
+            else if(!maneuverState.held){const t=routeEvents.next(at,routeKey,maneuverState);thenTurn=t?Object.assign({},t,{text:gapText(t.gap,destMiles)}):null;}
             destTrack.update(at,destGuide,D_DEST.toGoOf(maneuverState.visible?maneuverState:null,laneData),maneuvers.state==='CALCULATING_ROUTE');
             const destNow=destTrack.read(at,destGuide),reroute=!!(destNow.reroute&&config.navReroute!=='off'&&collection.parts.direction),destText=destGuide&&!config.hudDestHidden?D_DEST.text(destNow.m,destMiles):null;
             controller.navigation=Object.assign({},maneuverState,{visible:!!(visible||reroute||destText&&maneuverState.visible),maneuverVisible:!!maneuverState.visible,lanes:laneData,then:thenTurn,reroute,destText});
@@ -661,7 +666,7 @@ function start(ctx) {
               { const sk = mv ? (mv.title || '') + '\u0001' + (mv.artist || '') : null; if (sk && (!songMark || songMark.k !== sk)) { songMark = { k: sk, at: Date.now(), coverIn: null, logged: false }; } }
               if (mv && mv.cover && mv.cover.seq !== musicCoverSeq) { const c = mv.cover; if (coverWait.seq !== c.seq) coverWait = { seq: c.seq, at };
                   if (c.data) { const rgb = Buffer.from(c.data, 'base64'); musicCover = rgb.length === c.w * c.h * 3 ? { seq: c.seq, w: c.w, h: c.h, rgb } : null; musicCoverSeq = c.seq; if (songMark && songMark.coverIn === null) songMark.coverIn = Date.now() - songMark.at; }
-                  else if (c.error || !c.kind) { musicCover = null; musicCoverSeq = c.seq; } }
+                  else if ((c.error || !c.kind) && at - coverWait.at >= COVER_WAIT_MS) { musicCover = null; musicCoverSeq = c.seq; } }   // (1.6.115) CarPlay names a new song's cover a second after its title: the last one stays till then, no note between
               // (1.6.19, the user) paused for more than MUSIC_PAUSE_MS (not the short stop between songs): the cluster's album
               // cover dimmed with a pause sign (cover-fill.js)
               if (mv && mv.playing === false) { if (musicPausedAt === null) musicPausedAt = at; } else musicPausedAt = null;
@@ -736,8 +741,8 @@ function start(ctx) {
             // (1.6.66, helper 0.15.1, the user: messages, app notifications and calls without an app on the phone?) phone-check.log
             const phoneCheckOn = live && config.appEnabled && config.phoneCheck === 'on' && !!ctx.dataDir;
             navCamLog.set(capOn); vehicleAlerts.onReply = capOn ? navCamReply : null;
-            if (capOn) { navCamLog.guide(commonManeuver, maneuvers.state); navCamLog.tick(at, hudGuidance.sub); navCamLog.turns(at, routeEvents.sub); drawnWatch(); }
-            vehicleAlerts.tick(at, capOn || alertsOn && (config.hudCarAlerts === 'camera' || config.hudCarAlerts === 'all'));
+            if (capOn) { navCamLog.guide(commonManeuver, maneuvers.state); navCamLog.tick(at, hudGuidance.sub); navCamLog.turns(at, routeEvents.sub); navCamLog.tunnels(at, routeEvents.sub); drawnWatch(); }
+            vehicleAlerts.tick(at, capOn || alertsOn && require('./display-config').alertHas(config.hudCarAlerts, 'camera'));
             const signAlerts = alertsOn ? traffic.alerts(at, config.hudCarAlerts, trafficOk(TRAFFIC_FIELDS[2][1])) : null, routeAlerts = alertsOn ? vehicleAlerts.read(at, config.hudCarAlerts) : null;
             const carAlerts = signAlerts || routeAlerts ? { speeding: (signAlerts && signAlerts.speeding) || (routeAlerts && routeAlerts.speeding) || null,
                 school: (signAlerts && signAlerts.school) || (routeAlerts && routeAlerts.school) || null, camera: routeAlerts && routeAlerts.camera || null } : null;
@@ -796,7 +801,7 @@ function start(ctx) {
              // (1.4.53, helper 0.13.0) the phone's My GIFs page: open for 30 minutes from the My GIFs QR screen
              const gifOn = config.appEnabled && !!ctx.dataDir && config.gifPageUntil > Date.now();
              // (1.6.43, helper 0.14.27) the phone's settings page and the report's, while their screens are open
-             const setupOn = config.appEnabled && !!ctx.dataDir && config.setupPageUntil > Date.now(), reportOn = config.appEnabled && !!ctx.dataDir && config.reportPageUntil > Date.now(), msgOn = live && config.appEnabled && !!ctx.dataDir && config.hudMsg === 'on', linkOn = msgOn && config.linkWeather === 'on', pageOn = gifOn || setupOn || reportOn || msgOn;
+             const setupOn = config.appEnabled && !!ctx.dataDir && config.setupPageUntil > Date.now(), reportOn = config.appEnabled && !!ctx.dataDir && config.reportPageUntil > Date.now(), camPageOn = config.appEnabled && !!ctx.dataDir && config.camPageUntil > Date.now(), msgOn = live && config.appEnabled && !!ctx.dataDir && config.hudMsg === 'on', linkOn = msgOn && config.linkWeather === 'on', pageOn = gifOn || setupOn || reportOn || camPageOn || msgOn;
              // (1.5.110, helper 0.14.13, the user: Comfort's carOn for the engine-off?) the power-off check: what the app sees
              // change (the engine by its rpm, the gear, the displays, the greeting), sent to the helper for power.log
              const powerOn = config.appEnabled && config.powerCheck === 'on' && !!ctx.dataDir;
@@ -828,7 +833,7 @@ function start(ctx) {
                      // (1.5.15, helper 0.13.10) the canvases made in the last 30 s and by whom, and the new space's cap (alloc-watch.js)
                      try { const aw = require('./alloc-watch'); cmd.mem.alloc = aw.count(); cmd.mem.alloc.cap = aw.cap(); cmd.mem.alloc.kept = aw.kept(); } catch (e) {} }
                  // (1.4.53) share always said, so the page closes when neither wants it (before, it stayed until the connection went)
-                 cmd.share = shareOn || pageOn; if (shareOn || pageOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; cmd.setup = setupOn; cmd.report = reportOn; cmd.msg = msgOn; cmd.msgPair = msgOn && config.msgPageUntil > Date.now(); if (cmd.msgPair) cmd.msgPairAt = config.msgPageUntil; cmd.msgRec = msgOn && config.roadLog === 'on';   /* (1.6.95, the user) message.log goes with the warning recording */ cmd.linkWeather = linkOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn || linkOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
+                 cmd.share = shareOn || pageOn; if (shareOn || pageOn) { cmd.dir = ctx.dataDir; cmd.logs = shareOn; cmd.gif = gifOn; cmd.setup = setupOn; cmd.report = reportOn; cmd.cams = camPageOn; cmd.msg = msgOn; cmd.msgPair = msgOn && config.msgPageUntil > Date.now(); if (cmd.msgPair) cmd.msgPairAt = config.msgPageUntil; cmd.msgRec = msgOn && config.roadLog === 'on';   /* (1.6.95, the user) message.log goes with the warning recording */ cmd.linkWeather = linkOn; if (gifOn) { let ids = {}; try { ids = JSON.parse(config.myPicIds || '{}') || {}; } catch (e) {} cmd.gifUsed = ids; } } if (posOn || camOn || listOn || compassOn || linkOn) cmd.position = true; if (accOn) cmd.acc = true; if (probeOn) { cmd.probe = true; cmd.probeNeed = probeNeed; cmd.coverSeq = musicCoverSeq; cmd.coverSize = 192; }   /* (1.6.17, helper 0.14.17) the cover at 192 x 192 */ cmd.usbMore = !!(musicOn && config.musicUsbMore === 'on'); /* (1.6.12) the centre-box USB (helper 0.14.14) */ cmd.explore = probeLogOn ? 'steer' : false; /* (1.6.13, helper 0.14.15, the user: the steering wheel's yellow / red light on the HUD?) the driving assistant's values in probe.txt while the probe log is on */ /* (1.5.47) the Wiper check taken off */ if (pdcOn) cmd.pdc = true; if (turnOn) cmd.turn = true;
                  // (1.5.60, helper 0.13.24) the AR turn check: the helper writes ar.log as root, with what the app has (no position)
                  // (1.5.63) also while the AR navigation layout shows: the helper reads the wheel as root (log: false, no ar.log)
                  const arWheel = live && config.appEnabled && (arFaces.length > 0 || bendOn);
@@ -849,14 +854,14 @@ function start(ctx) {
              if (pdcOn) { if (shareHelper.state === 'connected' && shareHelper.last) pdcRadar.fromHelper(shareHelper.last.pdc || { child: 'old_helper' }, at); pdcRadar.tick(at, controller.gear, speedKmh); }
              else if (pdcRadar.session) pdcRadar.reset();
              pdcView = pdcOn ? pdcRadar.view(at, controller.gear) : null;
-             controller.pdcAvoid = pdcView ? D.pdcRect(config) : null;
+             controller.pdcAvoid = pdcView && config.hudPdcClear !== 'off' ? D.pdcRect(config) : null;
              probeLive = probeOn && shareHelper.state === 'connected' && shareHelper.last ? (shareHelper.last.probe || { child: 'old_helper' }) : null;
              // (1.5.41) the economy fields as the helper reads them (root), for the Fuel economy check and economy.log
              // (1.4.32) the weather recognition the helper reads, each new value once, for the HUD weather badge
              { const hv = probeLive && probeLive.values && probeLive.values.RecognitionWeather; if (hv && hv.at !== wxHelperAt) { wxHelperAt = hv.at; const w = PD.weatherOf(hv.hex); if (w) weatherHud.sample({ kind: w.weather, intensity: w.intensity }, at); } }
              // (1.5.42, helper 0.13.15) the wipers (root): rain on the HUD badge where the camera says clear (weather-hud.js)
              { const wp = probeLive && probeLive.values && probeLive.values.wiper; if (wp) weatherHud.wiper(wp.hex, wp.wipes, at); }
-             if (camOn) { speedCams.quiet = config.hudCarCams === 'quiet'; const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; speedCams.position(p && p.map, at); camAlert = speedCams.tick(at, speedKmh);
+             if (camOn) { speedCams.dir = ctx.dataDir || null; speedCams.quiet = config.hudCarCams === 'quiet'; const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; speedCams.position(p && p.map, at); camAlert = speedCams.tick(at, speedKmh);
                  if (capOn) navCamLog.listCam(camAlert && camAlert.camera); if (!alertsOn || config.hudCarCams === 'nav') camAlert = null; }   // read for the capture only: not shown
              else { if (camAlert || speedCams.fix) speedCams.reset(); camAlert = null; }
              // (1.4.34, another user's car: 00 40 00 with the ACC off) on from displayXCC's first byte or the active function, the second
@@ -904,7 +909,9 @@ function start(ctx) {
             fp('headway');
             guideSeen.lead = guideOn && leadNow ? leadShown : null; guideSeen.going = guideOn && going;
             const lightHud = live && config.appEnabled && config.hudTrafficLight !== 'off', lightOn = lightHud || guideOn;   // (1.6.44) the cluster's Route & standstill reads it too
-            laneLines.sync(lanesOn || lightOn);
+            // (1.6.119, the user) the cut-in and pedestrian / cyclist warnings with the lane lines off too (danger-hud.js)
+            const roadWanted = live && config.appEnabled && (config.hudCutin !== 'off' || config.hudVru !== 'off');
+            laneLines.sync(lanesOn || lightOn || roadWanted);
             const sidesOn = lanesOn && config.hudLaneSides === 'on';
             const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
             // (1.3.100) a cut-in or a pedestrian / cyclist on the lane picture (road-alerts.js), from the same helper messages
@@ -914,7 +921,7 @@ function start(ctx) {
             if (sidesOn) { const m = laneLines.helper && laneLines.helper.last, cam = m && m.cam, kmh = speedKmh !== null ? speedKmh : carSpeed.v !== null && carSpeed.v < 8 && at - carSpeed.at <= 300000 ? 0 : null;
                 if (cam) laneOpposite.frame(cam.at, cam.objects, kmh, at, m.lane && m.lane.data && m.lane.data.lines); laneOpposite.lines(lanesNow, kmh, at); }
             else if (laneOpposite.camAt !== null || laneOpposite.at !== null) laneOpposite.reset();
-            const roadOn = lanesOn && config.hudRoadAlerts !== 'off';
+            const roadOn = roadWanted; if (roadOn) roadAlerts.choose({ cutin: config.hudCutin !== 'off', vru: config.hudVru !== 'off' });
             const roadHit = roadOn ? roadAlerts.fromHelper(laneLines.helper.last, speedKmh) : (roadAlerts.frameAt !== null && roadAlerts.reset(), null);
             // (1.3.100) the warning recording (road-log.js, QR log collection): frames kept while on, a warning's 8 s or a miss's 20 s written
             // (1.4.21) with the traffic light on too (its raw values, the ACC's bytes): QR log collection → Warning recording, Save a miss
@@ -941,8 +948,11 @@ function start(ctx) {
               // (1.6.6) the engine warm-up badge (warm-hud.js): a new picture only when a whole degree changes
               // (1.6.7) the tyre pressure alert; the warm-up badge gives way to it where they overlap
               // (1.6.8) the danger alerts (tyre pressure, ice / cold tyres, rest, low battery) in one place, in turn; the warm-up gives way
-              const dangerShown = dangerOverlay.tick(accOver(D.dangerRect(config)) ? [] : DANGER.itemsOf(tpmsNow, iceNow, restNow, batteryNow), config, D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), at);
-              warmOverlay.tick(warmNow && !accOver(D.warmRect(config)) && !(dangerShown && D.overlaps(D.warmRect(config), D.dangerRect(config))) ? warmNow : null, config, D.previewShows(pv, config.hudWarm === 'on', (p) => p === 'Warm'));
+              // (1.6.119, the user) a cut-in or a pedestrian / cyclist: on the lane picture while it shows, else here, alone and at once
+              const laneShows = !!lanesNow && !config.hudLaneLinesHidden && !accOver(D.laneRect(config));
+              const dangerShown = dangerOverlay.tick(accOver(D.dangerRect(config), 'Danger') ? [] : roadNow && !laneShows ? [{ kind: 'road', v: roadNow }] : DANGER.itemsOf(tpmsNow, iceNow, restNow, batteryNow), config, D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger'), at);
+              dangerUp = dangerShown && config.hudDangerClear === 'on' && !D.previewShows(pv, DANGER.anyOn(config), (p) => p === 'Danger');
+              if (warmOverlay.tick(warmNow && !accOver(D.warmRect(config)) && !(dangerShown && D.overlaps(D.warmRect(config), D.dangerRect(config))) ? warmNow : null, config, D.previewShows(pv, config.hudWarm === 'on', (p) => p === 'Warm')) && warmNow) warmUp.seen(at);
               fp('weather');
               // (1.5.53) the music line: the song now (not over the Music layout itself, which shows it)
               musicOverlay.tick(live && config.appEnabled && (config.hudMusic === 'on' || config.hudMusic === 'change') && config.hudDesign !== 'rl-music' && musicNow && !accOver(D.musicRect(config)) ? musicNow : null, config, D.previewShows(pv, config.hudMusic === 'on' || config.hudMusic === 'change', (p) => p === 'Music') ? musicSample() : null, at); }
@@ -956,7 +966,10 @@ function start(ctx) {
                 return { wide: true, cut: laneOpposite.cut(), others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
             laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow, bend: bendNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
             fp('lane picture');
-            doorOverlay.tick(D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door') ? DOOR.SAMPLE : live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null, config);
+            const doorPv = D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door'), doorNow = live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null;
+            doorOverlay.tick(doorPv ? DOOR.SAMPLE : doorNow, config);
+            // from the next frame on, as a vehicle alert's (below)
+            { const over = []; if (config.hudDoorClear === 'on' && !doorPv && doorNow && doorNow.length && !config.hudDoorHidden) over.push({ key: 'Door', r: D.doorRect(config) }); if (dangerUp) over.push({ key: 'Danger', r: D.dangerRect(config) }); controller.overAvoid = over.length ? over : null; }
             // The blind spot warning (blind-spot.js): the door mirror lamps read from the BDC while it is on and the
             // car is driven (1.6.92: on electricity too); signs beside the turn arrows (blind-spot-overlay.js).
             const blindOn = live && config.appEnabled && config.hudTurnBlindSpot === 'on';
@@ -1021,7 +1034,7 @@ function start(ctx) {
             controller.alertAvoid = config.hudCarAlertClear !== 'off' && alertNow && alertNow.shown && !alertNow.preview ? D.navRect(config, 'CarAlert') : null;   // (1.6.4) from the next frame on
             fp('others');
             // (1.6.98) the HUD screens kept on the phone, and the car's own to it
-            { const sl = shareHelper.last, sm = config.hudMsg === 'on' && shareHelper.state === 'connected' && sl && sl.share && sl.share.msg; phoneScreens.tick(at, sm && sm.screens || null, sm && shareHelper.lastAt !== null ? at - shareHelper.lastAt : Infinity, derived && derived.sc && derived.sc.hud || config, !!client.smallHud, !!client.connected, () => ctx.settings.get('hudRlLayouts')); }
+            { const sl = shareHelper.last, sm = config.hudMsg === 'on' && shareHelper.state === 'connected' && sl && sl.share && sl.share.msg; phoneScreens.tick(at, sm && sm.screens || null, sm && shareHelper.lastAt !== null ? at - shareHelper.lastAt : Infinity, derived && derived.sc && derived.sc.hud || config, !!client.smallHud, !!client.connected, (k) => ctx.settings.get(k)); }
             if (at - lastStatus >= 500) {
                 lastStatus = at;
                 latest = ({

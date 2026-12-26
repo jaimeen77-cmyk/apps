@@ -35,7 +35,7 @@ function draw(state) {
     const underPdc=r=>!!(state.avoid&&r&&D.overlaps(r,state.avoid));
     // (1.6.4, the user) while a vehicle alert shows (state.alertAvoid, its badge's place), the parts under it are left out
     // too; the turn signals are not (as important)
-    const under=r=>underPdc(r)||!!(state.alertAvoid&&r&&D.overlaps(r,state.alertAvoid));
+    const under=r=>underPdc(r)||!!(state.alertAvoid&&r&&D.overlaps(r,state.alertAvoid))||!!(state.overAvoid&&r&&state.overAvoid.some(o=>D.overlaps(r,o.r)));
     // (1.6.84) the arrange screen: one part alone (outputs.js onlyPart), the others are outlines (arrange-boxes.js)
     if(cache)cache.faint=state.faint?faintOf(state.faint,state.config):null;
     const only=typeof state.only==='string'?state.only.split('+'):null;
@@ -68,7 +68,8 @@ function draw(state) {
         const dest=require('./nav-dest');
         if(state.navigation.reroute&&!state.config.hudNavHidden)paintNav('Direction',dest.reroute,{color:D.NAV_COLORS[state.config.navColor]||'#37c6ff',textColor:D.NAV_COLORS[state.config.navTextColor]||'#f4f7fb',label:require('./strings').tr('Rerouting')});
         else if(hasTurn&&!state.config.hudNavHidden)paintNav('Direction',nav,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle,steps:state.config.navSteps!=='off',warm:state.config.navNear!=='off'}));
-        // (1.4.6) Next turn taken out: not painted
+        // (1.6.117) the turn after the next one, under the distance (the car's own navigation)
+        if(require('./render-state').navKey(state,'Then'))paintNav('Then',nav.then,Object.assign({},state.navigation,{color:state.config.navColor,textColor:state.config.navTextColor,arrowStyle:state.config.navArrowStyle}));
         if(!state.config.hudLanesHidden&&state.navigation.lanes&&state.navigation.lanes.visible){
             paintNav('Lanes',lanes,Object.assign({},state.navigation.lanes,{color:state.config.navColor,arrowStyle:state.config.navArrowStyle}));
         }

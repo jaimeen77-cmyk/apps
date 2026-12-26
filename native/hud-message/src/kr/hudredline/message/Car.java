@@ -21,6 +21,7 @@ import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -177,6 +178,21 @@ final class Car {
         code[0] = UNREACHABLE; return null;   // an old answer sent again by someone else
     }
 
+    /** (1.24) A speed camera file to the car (Cams.java), or with null the question what it has: its answer, or null and why in code[0]. */
+    static JSONObject cams(Context c, byte[] file, int[] code) throws Exception {
+        String id = UUID.randomUUID().toString(), url = prefs(c).getString("url", null), key = prefs(c).getString("key", null);
+        code[0] = NOT_PAIRED;
+        if (url == null || key == null) return null;
+        byte[] head = (new JSONObject().put("id", id).put("cams", file == null ? "ask" : "put") + "\n").getBytes(StandardCharsets.UTF_8), all = head;
+        if (file != null) { all = Arrays.copyOf(head, head.length + file.length); System.arraycopy(file, 0, all, head.length, file.length); }
+        String[] got = new String[1];
+        code[0] = over(c, url + Cams.PAGE, Seal.seal(key, all), file == null ? 3000 : 30000, got, new StringBuilder());
+        if (code[0] != OK || got[0] == null) return null;
+        JSONObject r = new JSONObject(Seal.open(key, new JSONObject(got[0]).optString("r")));
+        if (id.equals(r.optString("for"))) return r;
+        code[0] = UNREACHABLE; return null;   // an old answer sent again by someone else
+    }
+
     private static JSONObject photo(Context c, Object from) {
         JSONObject o = from == null ? null : Photo.of(c, from);
         if (from != null) Note.add(c, o == null ? "picture: not readable" : "picture: " + o.optInt("w") + " x " + o.optInt("h"));
@@ -286,7 +302,7 @@ final class Car {
             int r = h.getResponseCode();
             if (r == 200) { if (answer != null) answer[0] = read(h.getInputStream()); return OK; }
             if (body == null && r == 404) return OK;
-            if (r == 404 && url.endsWith(Screens.PAGE)) return OLD;   // a car's helper before 0.15.15
+            if (r == 404 && (url.endsWith(Screens.PAGE) || url.endsWith(Cams.PAGE))) return OLD;   // a car's helper before 0.15.15, 0.15.30
             if (r == 413) return TOO_LONG;
             if (r != 403) return UNREACHABLE;
             byte[] b = new byte[200];

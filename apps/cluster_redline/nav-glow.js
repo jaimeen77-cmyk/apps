@@ -139,12 +139,12 @@ function paint(cv, state, colour, ink) {
     shapeIn(v, state, name, flip, col, ink);
     // the highway label ("Highway exit") as the other styles; the distance below it, or at 67 alone
     const info = require('./nav-draw').highwayInfo(state);
-    if (info) { let ls = 22; while (ls > 14 && v.textWidth(info.label, ls, { font: 'bold' }) > 130) ls--; v.text(info.label, 108, 32, ls, ink, { font: 'bold' }); }
+    if (info) { let ls = 22; while (ls > 14 && v.textWidth(info.label, ls, { font: 'bold' }) > 130) ls--; v.text(info.label, 108, state.then ? 26 : 32, ls, ink, { font: 'bold' }); }
     if (d) {
-        const y = info ? 84 : 67, o = { font: 'num', literal: true }, unit = (s) => Math.round(s * 0.55);
+        const y = info ? (state.then ? 70 : 84) : 67, o = { font: 'num', literal: true }, unit = (s) => Math.round(s * 0.55);
         let size = 40; while (size > 20 && v.textWidth(d.num, size, o) + 4 + v.textWidth(d.unit, unit(size), o) > 130) size--;
         v.text(d.num, 108, y, size, ink, o); v.text(d.unit, 108 + v.textWidth(d.num, size, o) + 4, y, unit(size), ink, o);
-    } else if (state.distanceText) v.text(String(state.distanceText), 108, info ? 84 : 67, 40, ink, { font: 'num', literal: true });
+    } else if (state.distanceText) v.text(String(state.distanceText), 108, info ? (state.then ? 70 : 84) : 67, 40, ink, { font: 'num', literal: true });
     return true;
 }
 /** The turn's picture in the 96 x 98 box at (4, 8) of v (240 x 112 units). */

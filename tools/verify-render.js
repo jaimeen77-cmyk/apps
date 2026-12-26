@@ -106,7 +106,7 @@ async function scene(name, more, preview, car, display) {
     if (name) { fs.writeFileSync(path.join(out, 'hud', name + '.png'), cv.png(1)); result.hud[name] = sha(Buffer.from(cv.d)); let lit = 0; for (let i = 0; i < cv.d.length; i += 4) if (cv.d[i] + cv.d[i + 1] + cv.d[i + 2] > 60) lit++; if (lit < 50) result.problems.push('nothing drawn | ' + name); }
     const layers = list(map ? 'map' : 'hud'); s.stop(); return { cv, layers };
 }
-const FEATURES_ON = { hudHeadway: 'detail', hudWeather: 'always', hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudMusic: 'on', hudLaneLines: 'on', hudLaneSides: 'on', hudCarAlerts: 'all', hudPdc: 'on', hudWarm: 'on', hudTrafficLight: 'on', hudDoorAlert: 'on', hudLaunch: 'on', hudTpms: 'on', hudIce: 'on', hudRest: 'on', hudBattery: 'on', hudMsg: 'on' };
+const FEATURES_ON = { hudHeadway: 'detail', hudWeather: 'always', hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudMusic: 'on', hudLaneLines: 'on', hudLaneSides: 'on', hudCarAlerts: 'all', hudPdc: 'on', hudWarm: 'on', hudTrafficLight: 'on', hudDoorAlert: 'on', hudLaunch: 'on', hudTpms: 'on', hudIce: 'on', hudRest: 'on', hudBattery: 'on', hudCutin: 'on', hudVru: 'on', hudMsg: 'on' };
 async function faces() {
     const RL = need('redline-hud'), SCREEN = '@~on';
     for (const d of ['hud', 'cluster']) for (const style of ['own'].concat(RL.stylesFor(d))) await scene(d + '-' + style, { [d + 'Design']: style === 'own' ? 'own' : 'rl-' + style }, d + ':Screen' + SCREEN, { rpm: 3500, mode: 4 }, d);

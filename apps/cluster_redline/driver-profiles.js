@@ -14,6 +14,8 @@ const IFACE='de.bmw.infotainment.personalization.SessionManager',FIELD='currentU
 // (1.6.60, the user: greeted now by the family name alone, now by the whole name) the two were asked together and the
 // first answer was taken, the later one kept for the next start. Now both are waited for (PAIR_MS after the first: a
 // getter gives up after 3 s) and the fuller one is used.
+// (1.6.121, the user: always the family name alone) a profile with the family name in name and the given name in firstName
+// was greeted with name only: the two are put together.
 const ACCOUNT='de.bmw.infotainment.personalization.UserAccount',NAME_WAIT_MS=15000,PAIR_MS=3500;
 function nameOf(v){
  if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of ['value','name','firstName']){const r=nameOf(v[k]);if(r)return r;}return null;}
@@ -22,10 +24,14 @@ function nameOf(v){
  return t||null;
 }
 const bare=s=>s.replace(/ /g,'').toLowerCase();
-/** The one name of a driver from the answers for name and firstName: the one that holds the other, else name. */
+// WHOLE: how whole[id] marks a name chosen from both answers; true, from 1.6.60 to 1.6.119, may be the family name alone
+const WHOLE=2,hangul=s=>/^[\uac00-\ud7a3 ]+$/.test(s);
+/** The one name of a driver from the answers for name and firstName: the one that holds the other, else both together
+ *  (name is the family name): 홍 + 길동 = 홍길동, Hong + Gildong = Gildong Hong. */
 function fuller(name,first){
  if(!name||!first)return name||first||null;
- return bare(first).length>bare(name).length&&bare(first).indexOf(bare(name))>=0?first:name;
+ const n=bare(name),f=bare(first);if(n.indexOf(f)>=0)return name;if(f.indexOf(n)>=0)return first;
+ return hangul(name)&&hangul(first)?name+first:first+' '+name;
 }
 // bcIndex / bcCluster: the BC page in step now and what it asks of the cluster (the car's state, not a driver's)
 const SAVE_MS=1000,CAR_KEYS=['engineProfile','autoStart','driverProfiles','bcIndex','bcCluster','bcCommon'];
@@ -104,7 +110,7 @@ class DriverProfiles{
   const same=this.current===null&&id===this.last;if(this.last!==id){this.last=id;this.saveSoon();}
   this.greetChange=this.current!==null;this.current=id;if(this.order.indexOf(id)<0)this.order.push(id);
   // a driver recognised (at the start or a change): hello on the HUD, with their name once it is known
-  this.greetFor=id;this.askName(id);if(this.names[id]&&this.whole[id])this.hello(id);
+  this.greetFor=id;this.askName(id);if(this.names[id]&&this.whole[id]===WHOLE)this.hello(id);
   const saved=this.profiles[id];
   // (1.5.14) a driver saved before keeps their vehicle alerts size, on its new scale
   if(saved&&saved.hudCarAlertSize===undefined){const v=require('./display-config').alertSize(saved);if(v!==undefined)saved.hudCarAlertSize=v;}
@@ -121,18 +127,18 @@ class DriverProfiles{
  // Hello once per recognised driver, with the name if known by now; change: another driver was in use before.
  hello(id){if(this.greetFor!==id)return;this.greetFor=null;if(this.greet)try{this.greet(this.names[id]||null,this.greetChange);}catch(e){}}
  // Ask the driver's name on their account instance; kept in driver-profiles.json, refreshed each time they come back.
- // whole[id]: the kept name was chosen from both answers (1.6.60); one kept before that is not greeted with until read again.
+ // whole[id]: the kept name was chosen from both answers (WHOLE); one kept by an older version is not greeted with until read again.
  askName(id){
   this.dropName();this.nameState='reading';const token={},got={};this.nameToken=token;
   const done=()=>{
    if(this.nameToken!==token)return;
    const both='name' in got&&'firstName' in got,kept=this.names[id];let n=fuller(got.name,got.firstName);
    // only one has a name: a kept name that holds it, or that was chosen from both while only firstName came, stays
-   if(!(got.name&&got.firstName)&&n&&kept&&(fuller(n,kept)===kept||this.whole[id]&&!got.name))n=kept;
+   if(!(got.name&&got.firstName)&&n&&kept&&(bare(kept).indexOf(bare(n))>=0||this.whole[id]===WHOLE&&!got.name))n=kept;
    this.nameToken=null;this.dropName(true);
    if(!n){this.nameState='unreadable';this.hello(id);this.changed();return;}
    this.nameState='ready';
-   if(kept!==n||both&&!this.whole[id]){this.names[id]=n;if(both)this.whole[id]=true;this.save();}
+   if(kept!==n||both&&this.whole[id]!==WHOLE){this.names[id]=n;if(both)this.whole[id]=WHOLE;this.save();}
    this.hello(id);this.changed();};
   // both have a name: done; else PAIR_MS more from the first that has one (an empty one may still be filled)
   const take=k=>v=>{if(this.nameToken!==token)return;const n=nameOf(v);if(n||!got[k])got[k]=n;

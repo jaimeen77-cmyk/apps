@@ -13,7 +13,7 @@ assert.strictEqual(settings({}).greetBye, 'on'); assert.strictEqual(settings({ g
 // 1.6.59 (another driver: the time right, the distance and the speeds 0): the summary asks for our speed itself, and a drive
 // in which it never came shows - for them
 { const { demand } = require(app + '/data-demand'), SPEED = 'de.bmw.infotainment.vehicle.Vehicle2.statusCarSpeed2';
-  const asked = (o) => demand(settings(Object.assign({ appEnabled: true, hudHeadway: 'off', hudLaunch: 'off' }, o)), null).fields.has(SPEED);
+  const asked = (o) => demand(settings(Object.assign({ appEnabled: true, hudCutin: 'off', hudVru: 'off', hudHeadway: 'off', hudLaunch: 'off' }, o)), null).fields.has(SPEED);
   for (const quiet of [{ hudCarAlerts: 'off' }, { hudCarAlerts: 'camera' }, { hudCarAlertHidden: true }]) {
     assert.strictEqual(asked(Object.assign({ greetBye: 'summary' }, quiet)), true, 'the summary asks for the speed: ' + JSON.stringify(quiet));
     for (const bye of ['on', 'off']) assert.strictEqual(asked(Object.assign({ greetBye: bye }, quiet)), false, 'no summary: not asked'); }

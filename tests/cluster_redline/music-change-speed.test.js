@@ -34,5 +34,6 @@ const cover = { seq: 1, w: N, h: N, rgb };
 // the app: the last cover kept while the new one's pixels come (COVER_WAIT_MS), and the times in the events log with the probe log
 {const w = fs.readFileSync(path.join(repo, 'apps/cluster_redline/worker.js'), 'utf8');
  assert(/coverWait\.seq === mv\.cover\.seq && mv\.cover\.seq !== musicCoverSeq && at - coverWait\.at < COVER_WAIT_MS\) \? musicCover/.test(w), 'the last cover kept while waiting');
+ assert(/\(c\.error \|\| !c\.kind\) && at - coverWait\.at >= COVER_WAIT_MS\) \{ musicCover = null;/.test(w), '(1.6.115) no cover: the note only after the wait too');
  assert(/music change on the cluster: drawn/.test(w) && /config\.probeLog === 'on'/.test(w), 'the times logged with the probe log');}
 console.log('PASS: 1.6.27: the cluster Music keeps its picture for a new title, draws a new one faster, and keeps the last cover while the new one comes');

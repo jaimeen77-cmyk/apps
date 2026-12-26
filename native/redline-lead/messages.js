@@ -13,6 +13,9 @@
 //   POST /msg/wait     (0.15.7, phone app 1.5) {id, wait: true}, sealed the same: answered when the driver chose a reply, sealed too
 //                      ({for: id, rid, same, text}, for a call with act: answer, decline or text), or with nothing after 25 s; the phone asks again for 3 minutes after a message
 //   POST /msg/screens (0.15.15, phone app 1.13) the HUD screens kept on the phone, and the car's own to it (screens.js)
+//   POST /msg/cams    (0.15.30, phone app 1.24) a speed camera file from the paired phone (cams.js): the bytes iv 12 | AES-256-GCM | tag 16,
+//                      not base64, of a line {id, cams: 'put'} and the file, or {id, cams: 'ask'} alone; answered sealed: {for: id, ok, count, date} or
+//                      {for: id, error}, to 'ask' {for: id, now: {count, date} or null}. The car's screen need not be open: the key says who it is
 //   GET  /msg/find     (0.15.14, phone app 1.12) {hud: 'redline', pair: its pairing screen is open}: how the phone finds the car without the QR
 //   POST /msg/pair     (0.15.14) the key for the six digits on that screen (pair.js)
 // The key is made here once and kept in the app's data folder, readable by root only. The phone gets it from the QR code's
@@ -21,7 +24,7 @@
 // Hold: while a message shows, the car's own list stays shut: the controller gate of appsKOR (mgu-inputgate 1.3.0, optional)
 // takes the roller from the HMI as long as /run/mgu-renderd/wheelgate is fresh. Without it the car's list reacts too.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const { Pairing } = require('./pair'), SCREENS = require('./screens');
+const { Pairing } = require('./pair'), SCREENS = require('./screens'), CAMS = require('./cams');
 const KEY = 'msg-key', APK = path.join(__dirname, 'hud-message.apk'), MAX = 512 * 1024, KEEP_IDS = 200;
 const IFACE = 'de.bmw.infotainment.controlelements.SteeringWheelPushButton', TARGETS = [[IFACE, ['statusRotarySteps', 'statusRotaryPress']]];
 const REST = 127, STEPS_INVALID = 255, PRESS_INVALID = 3, GATE_MARK = 'mgu-inputgate-wheel:', TOUCH_MS = 200, GATE_CHECK_MS = 30000;
@@ -60,6 +63,15 @@ function drop(dir) { [LOG, LOG + '.1'].forEach((f) => { try { fs.unlinkSync(path
 /** (0.15.7) a reply for the phone, sealed as its own messages are. */
 function seal(key, o) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', key, iv); return Buffer.concat([iv, c.update(JSON.stringify(o), 'utf8'), c.final(), c.getAuthTag()]).toString('base64'); }
 const WAIT_MS = 25000, REPLY_MS = 8000, ACTS = ['answer', 'decline', 'text'];
+/** (0.15.30) What /msg/cams got: {id, put: the file's bytes} or {id, ask: true}; null: another key, changed on the way. */
+function openCams(key, b) {
+    try {
+        if (b.length < 29) return null; const d = crypto.createDecipheriv('aes-256-gcm', key, b.slice(0, 12)); d.setAuthTag(b.slice(b.length - 16));
+        const all = Buffer.concat([d.update(b.slice(12, b.length - 16)), d.final()]), n = all.indexOf(10); if (n < 0 || n > 300) return null;
+        const v = JSON.parse(all.toString('utf8', 0, n)), id = str(v.id, 64); if (!id) return null;
+        return v.cams === 'put' ? { id, put: all.slice(n + 1) } : v.cams === 'ask' ? { id, ask: true } : null;
+    } catch (e) { return null; }
+}
 /** The message in a body, or null (another key, changed on the way, not a message). */
 function open(key, body) {
     try {
@@ -105,7 +117,7 @@ function repliesOf(v) { const l = Array.isArray(v) ? v.slice(0, 8).map((s) => st
 function photoOf(v) { return v && [v.w, v.h].every((n) => Number.isInteger(n) && n > 0 && n <= 190) && typeof v.z === 'string' && v.z.length <= 200000 && /^[A-Za-z0-9+/]+=*$/.test(v.z) ? { photo: { w: v.w, h: v.h, z: v.z } } : {}; }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람(전화 거절하고 문자 보내기), 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 주고, 폰에서 꾸민 HUD 화면을 차에서 받아옵니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.19)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
+    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람(전화 거절하고 문자 보내기), 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 주고, 폰에서 꾸민 HUD 화면을 차에서 받아옵니다. 단속 카메라 파일도 폰에서 올립니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.24)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -179,6 +191,16 @@ class Messages {
         const o = this.on && this.key && open(this.key, body); if (!this.on) return json(403, { error: 'off' }); if (!o || !o.m.screens) { this.bad++; return json(403, { error: 'key' }); }
         this.screens.poll(o.m, r, json);
     }
+    /** (0.15.30) the paired phone's speed camera file: the car keeps the list made of it, the file itself is not kept. */
+    cams(body, json) {
+        if (!this.on || !this.key) return json(403, { error: 'off' });
+        const o = openCams(this.key, body), key = this.key, dir = this.dir; if (!o) { this.bad++; return json(403, { error: 'key' }); }
+        const say = (v) => json(200, { ok: true, r: seal(key, Object.assign({ for: o.id }, v)) });
+        if (o.ask) return say({ now: CAMS.info(dir) });
+        if (this.ids.indexOf(o.id) >= 0) return json(403, { error: 'again' });   // an old one sent again by someone else
+        this.ids.push(o.id); if (this.ids.length > KEEP_IDS) this.ids.shift();
+        CAMS.save(dir, o.put, (v) => { this.note('car', 'speed camera file: ' + (v.ok ? 'kept, cameras ' + v.count : 'refused, ' + v.error)); say(v); });
+    }
     serve(q, r, u) {
         const json = (code, v) => { const b = Buffer.from(JSON.stringify(v)); r.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': b.length, 'Cache-Control': 'no-store' }); r.end(b); };
         if (!this.on) { q.resume(); return json(403, { error: 'off' }); }
@@ -194,6 +216,13 @@ class Messages {
             q.on('end', () => { const v = over ? { error: 'bad' } : this.on ? this.digits.take(s, this.key) : { error: 'off' };
                 if (v.r) this.note('car', 'a phone paired with the digits'); else if (v.error) this.note('car', 'digits: refused, ' + v.error); json(v.ok ? 200 : 403, v); });
             return;
+        }
+        if (u === 'msg/cams' && q.method === 'POST') {
+            if (this.camsBusy) { q.resume(); return json(409, { error: 'busy' }); }
+            const most = CAMS.MAX_BYTES + 1024, parts = []; let size = 0, over = false, mine = true; this.camsBusy = true; const free = () => { if (mine) this.camsBusy = mine = false; };
+            q.on('data', (d) => { if (over) return; size += d.length; if (size > most) { over = true; parts.length = 0; } else parts.push(d); });
+            q.on('end', () => { free(); if (over) return json(413, { error: 'too_large' }); this.cams(Buffer.concat(parts), json); });
+            q.on('aborted', free); q.on('error', free); return;
         }
         if ((u === 'msg/send' || u === 'msg/wait' || u === 'msg/link' || u === 'msg/screens') && q.method === 'POST') {
             const parts = []; let size = 0, over = false;
@@ -242,4 +271,4 @@ class Messages {
         this.timer = setInterval(touch, TOUCH_MS); touch();
     }
 }
-module.exports = { placeNear, WAIT_MS, REPLY_MS, seal, Messages, LOG, LOG_PART, keyOf, open, web64, KEY, IFACE };
+module.exports = { openCams, placeNear, WAIT_MS, REPLY_MS, seal, Messages, LOG, LOG_PART, keyOf, open, web64, KEY, IFACE };

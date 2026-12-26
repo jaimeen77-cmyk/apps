@@ -27,7 +27,7 @@ function demand(base,mode,eDrive){
  const guide=faces.includes('cluster')&&cfg.clusterDesign==='rl-guide'&&!cfg.clusterRpmGaugeHidden;
  const navAny=enabled&&(nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav||guide),turns=enabled&&(nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav||guide);
  const navPotential=enabled&&cfg.hudNavigationEnabled&&cfg.navDisplayMode!=='stock'&&D.NAV_PARTS.some(p=>p.key!=='Then'&&!cfg[p.prefix+'Hidden']);
- const modeNeeded=navPotential||enabled&&/"fav/.test((base.hudModeSetup||'')+(base.clusterModeSetup||''))||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
+ const modeNeeded=navPotential||enabled&&/"fav|"features"/.test((base.hudModeSetup||'')+(base.clusterModeSetup||''))||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
  const add=(i,f)=>fields.add(i+(f?'.'+f:''));
  if(modeNeeded)add(F,'statusFESVehicleDynamicSwitchHMI');if(rpm)add(C,'statusEngineSpeed2');if(torque)add(F,'statusActualValueTorque2');
  // (1.4.45) the parking radar: the gear (R / P) and the speed, whatever the layouts show
@@ -42,7 +42,7 @@ function demand(base,mode,eDrive){
  // the vehicle alerts, the AR layout or the 0-100 screen
  if(enabled&&cfg.hudHeadway&&cfg.hudHeadway!=='off')add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.63) the lane picture too: which way a car beside us goes, the bend, the line warning from 30 km/h
- if(enabled&&cfg.hudLaneLines==='on')add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
+ if(enabled&&(cfg.hudLaneLines==='on'||cfg.hudCutin!=='off'||cfg.hudVru!=='off'))add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.59) the goodbye's trip summary (trip-meter.js) counts the distance, the average and the top speed from our speed:
  // asked for itself, not only with the vehicle alerts or the headway (a driver's summary had the time and 0 for the rest)
  if(enabled&&cfg.greetBye==='summary')add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
@@ -77,10 +77,10 @@ function demand(base,mode,eDrive){
  const carAlerts=enabled&&cfg.hudCarAlerts!=='off'&&!cfg.hudCarAlertHidden;
  // Speeding and children signs: the vehicle speed and the camera's sign recognition (traffic-signs.js);
  // speed cameras: the navigation's route events by query.
- if(carAlerts&&cfg.hudCarAlerts!=='camera')require('./traffic-signs').FIELDS.forEach(([i,f])=>add(i,f));
+ if(carAlerts&&(D.alertHas(cfg.hudCarAlerts,'speed')||D.alertHas(cfg.hudCarAlerts,'school')))require('./traffic-signs').FIELDS.forEach(([i,f])=>add(i,f));
  // (1.3.105) the 0-100 screen: the vehicle speed and the longitudinal acceleration (CDS2)
  if(enabled&&cfg.hudLaunch==='on'&&!cfg.hudLaunchHidden){add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');SOURCES.forEach(s=>{if(Object.keys(s.members).includes('gLong'))add(s.iface,s.field);});}
- if(carAlerts&&(cfg.hudCarAlerts==='camera'||cfg.hudCarAlerts==='all'))add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');
+ if(carAlerts&&D.alertHas(cfg.hudCarAlerts,'camera'))add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');
  // (1.6.61) the navigation capture (nav-cam-log.js): who guides, the route events and the car's own HUD views, whatever is shown
  if(enabled&&cfg.phoneCapture==='on'){add(G,'guidanceState');add(G,'guidingProvider');add(G,'conclusiveDart');Object.keys(PROJECTED).forEach(p=>['projectedGuidanceActive','projectedGuidanceMetadataAvailable'].forEach(f=>add(PROJECTED[p].iface,f)));add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');add('de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent');}
  // the door-open HUD warning: the door switches, whenever it is on (also standing still)

@@ -57,6 +57,8 @@ class Link {
         this.news = this.news.filter((n) => at - n.came <= WAIT_MS); if (blocked || !this.news.length) return null;
         const n = this.news.shift(); this.now = { v: n.v, seen: at, until: at + SHOW_MS }; return n.v;
     }
+    /** (1.6.116) For the readout: {p, charging}, or null when the phone has not said it for half an hour. */
+    charge(wall) { const b = this.battery; return b && Math.abs(wall - b.at) < AWAY_MS ? { p: b.p, charging: b.charging } : null; }
     status(wall) { return { age: this.at === null ? null : wall - this.at, battery: this.battery && wall - this.battery.at < AWAY_MS ? this.battery.p : null, weather: this.weather ? wall - this.weather.at : null }; }
 }
 /** "soon", "from 3 PM"; wall: when it was looked up; tz: the phone's minutes from UTC (the head unit's own clock is often UTC). */

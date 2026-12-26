@@ -59,7 +59,7 @@ G.PAGES.forEach(p=>{const im=DRAW.draw(state(G.sample(p)));assert.strictEqual(im
  ['icon','drawn','glow'].forEach(s=>assert.strictEqual(new Set(turns.map(t=>px({navArrowStyle:s},t))).size,turns.length,s+': junctions, highways and roundabouts have their own pictures'));
  const e=o=>RL.keys(state(G.sample('guide'),{},cfg(o)),'cluster')('pic');assert.notStrictEqual(e({}),e({navColor:'orange'}));assert.notStrictEqual(e({}),e({navArrowStyle:'glow'}));}
 // signals: the speed, the revs, the gear and the guidance whatever the HUD's navigation and headway are set to
-{const off={hudNavigationEnabled:false,navDisplayMode:'stock',hudHeadway:'off',hudCarAlerts:'off',hudTrafficLight:'off'},d=demand(cfg(off),'SPORT'),SPEED='de.bmw.infotainment.vehicle.Vehicle2.statusCarSpeed2';
+{const off={hudCutin:'off',hudVru:'off',hudNavigationEnabled:false,navDisplayMode:'stock',hudHeadway:'off',hudCarAlerts:'off',hudTrafficLight:'off'},d=demand(cfg(off),'SPORT'),SPEED='de.bmw.infotainment.vehicle.Vehicle2.statusCarSpeed2';
  assert(d.guide&&d.fields.has(SPEED)&&d.rpm&&d.gear&&d.turns);assert(d.fields.has('de.bmw.infotainment.navigation.guiding.GuidanceEventList'));assert.strictEqual(D.visibleMetrics(cfg(),'cluster').length,0,'no auxiliary values read for it');
  const n=demand(cfg(Object.assign({clusterDesign:'rl-standard'},off)),'SPORT');assert(!n.guide&&!n.turns&&!n.fields.has(SPEED),'another layout: as before');assert(!demand(cfg(Object.assign({appEnabled:false},off)),'SPORT').guide);}
 // the settings: the page buttons, and the page in the preview marker
