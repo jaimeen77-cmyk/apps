@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.6.116 (the phone's battery among the readouts), lead helper 0.15.25, phone app 1.20
+
+- Additional info: **Phone battery charge**, asked for by the user and chosen from mock-ups. On the Cluster Redline layout (HUD and cluster) its gauge is a phone seen from the front whose screen fills from below: green, yellow to 30 %, red from 15 %, with a flash of lightning while it charges. The other layouts draw it as their own bar or text, red from 15 % where they colour a readout.
+- The value is what the Android app already sends about every 3 minutes for the 15 % news. `--` with Phone link off, with the battery switched off in the phone app, or when the phone has said nothing for 30 minutes. The iPhone has no such app, so no value.
+- The picker has sixteen items: four rows of five, and a note when Phone link is off.
+- Phone app 1.20: the item is in the Decorate tab. The helper only carries the new phone app.
+- Not tried in a car. Test: `phone-readout`.
+
 ## HUD Redline 1.6.115 (album covers with CarPlay), lead helper 0.15.24
 
 - The user's probe.txt (1.6.114) had the cause: CarPlay keeps its covers in `/tmp/mediaramdisk_hu/covers/` (a baseline JPEG, 544 x 544), a folder the helper did not read. It does now; the cluster's and the HUD's music show the cover instead of the note.

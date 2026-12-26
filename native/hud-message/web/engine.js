@@ -176,7 +176,7 @@ class Engine {
         const pv = { part: '', also: [], display: 'hud', mode: 'on', tab: '' }, nav = cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock' ? O.sampleNavigation() : null;
         const music = require('car/music-draw').sample(); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
     }
-    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
+    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
     /** A small picture of a layout, or of a whole saved screen: {w, h, rgba}. */
     static thumb(values, isSmall, whole) {
         const was = D.isSmallHud(); try { const e = new Engine(values, isSmall); if (!whole) Object.assign(e.v, { hudNavigationEnabled: false }); const d = e.draw(); return whole ? d : { view: d.view, face: d.face, layers: [] }; } finally { D.setSmallHud(was); }
