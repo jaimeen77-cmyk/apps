@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.110: calls, KakaoTalk and texts per favorite
+
+Registering a favorite also saves whether calls, KakaoTalk and texts of **Phone link** are on. Switch the three off and register favorite 1, switch them on again and register favorite 2, then choose 1 for Sport and 2 for Comfort in **Drive-mode display**: no phone alerts in Sport.
+
+Favorites registered before show them as set now. To switch them off in one, **Register** that slot again. Not tried in a car yet.
+
 ## 1.6.109: the phone's tabs in the order you use them
 
 The phone app 1.18's **Decorate** goes design, shown items, arrangement: pick the look, pick what it shows, then place it.
