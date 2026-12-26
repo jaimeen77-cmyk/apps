@@ -3,6 +3,7 @@ package kr.hudredline.message;
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -62,7 +63,7 @@ public final class MainActivity extends Activity {
     private static final int AGAIN_MS = 5000, SOON_MS = 2000;
     private int link = -1;
     private boolean seen;
-    private TextView chip, now;
+    private TextView chip, now, cams;
     private final Runnable looking = this::look;
 
     @Override protected void onCreate(Bundle b) {
@@ -79,14 +80,14 @@ public final class MainActivity extends Activity {
     /** The Decorate tab first: back to its list, or an open question closed. */
     @Override public void onBackPressed() { if (tab == DECORATE && decorate != null) decorate.back(super::onBackPressed); else super.onBackPressed(); }
     /** (1.19) The picture chosen in the Decorate tab. */
-    @Override protected void onActivityResult(int request, int result, Intent i) { if (request == Decorate.PICK) { if (result == RESULT_OK && i != null && i.getData() != null && decorate != null) decorate.picked(i.getData()); } else super.onActivityResult(request, result, i); }
+    @Override protected void onActivityResult(int request, int result, Intent i) { if (request == Cams.PICK) { if (result == RESULT_OK && i != null && i.getData() != null) { Cams.send(this, i.getData()); show(); } } else if (request == Decorate.PICK) { if (result == RESULT_OK && i != null && i.getData() != null && decorate != null) decorate.picked(i.getData()); } else super.onActivityResult(request, result, i); }
     @Override protected void onDestroy() { if (decorate != null) decorate.close(); super.onDestroy(); }
     private Decorate decorate;   // kept while the tabs change: a screen being made is still there
 
     private void look() {
         Car.look(this, code -> runOnUiThread(() -> {
             if (!seen) return;
-            link = code; state(); if (code == Car.OK) Screens.wake(this); else if (code == Car.NOT_PAIRED) Screens.tell();
+            link = code; Cams.there(this, code == Car.OK); state(); if (code == Car.OK) Screens.wake(this); else if (code == Car.NOT_PAIRED) Screens.tell();
             View v = getWindow().getDecorView(); v.removeCallbacks(looking); v.postDelayed(looking, code == Car.OK ? AGAIN_MS : SOON_MS);
         }));
     }
@@ -96,7 +97,24 @@ public final class MainActivity extends Activity {
         String s = !paired ? "차 등록 안 됨" : link == Car.OK ? "차와 연결됨" : link == Car.OFF ? "차에서 꺼져 있음" : link < 0 ? "확인하는 중" : "차와 연결 안 됨";
         int color = paired && link == Car.OK ? GREEN : !paired || link == Car.OFF ? AMBER : GREY;
         chip.setText("●  " + s); chip.setTextColor(color);
+        if (cams != null) cams.setText(link != Car.OK || Cams.has == null ? link == Car.OK ? "확인하는 중" : "차와 연결되면 보임" : Cams.has.isEmpty() ? "없음" : Cams.has);
         if (now != null) { now.setText(!paired ? "안 됨" : link == Car.OK ? "연결됨" : link == Car.OFF ? "차에서 전화기 연동이 꺼짐" : link < 0 ? "확인하는 중" : "안 됨"); now.setTextColor(color); }
+    }
+
+    /** (1.24) What Cams.java learned; all: more than the one line changed. */
+    void cams(boolean all) { if (isDestroyed() || tab != LINK) return; if (all) show(); else state(); }
+    private void pickCams() {
+        if (Cams.busy) return;
+        // any kind: a phone may know a .bin or a zip by another name
+        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), Cams.PICK); }
+        catch (ActivityNotFoundException e) { Cams.good = false; Cams.said = "이 폰에서 파일 고르는 화면을 열지 못했습니다."; show(); }
+    }
+    private void camera() {
+        head("단속 카메라");
+        cams = fact("차에 올린 파일", "", true);
+        button(Cams.busy ? "차에 올리는 중" : "단속 카메라 파일 올리기", Cams.busy ? BUTTON : RED, this::pickCams);
+        if (!Cams.said.isEmpty()) note(Cams.said, Cams.good ? GREEN : AMBER);
+        note("직접 받은 zip(speedcam.bin이 든 것)을 풀지 말고 그대로 고르세요. 한 번 올리면 계속 쓰이고, 파일은 이 차에만 저장됩니다.", GREY);
     }
 
     private void link(Intent i) {
@@ -118,7 +136,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout top = row(); top.setPadding(dp(22), dp(20), dp(22), dp(10));
         TextView title = words(TABS[tab], 23, WHITE); title.setTypeface(Typeface.DEFAULT_BOLD); top.addView(title, wide());
-        now = null; chip = words("", 14, GREY); chip.setPadding(dp(8), dp(10), 0, dp(10)); chip.setOnClickListener(v -> go(LINK)); top.addView(chip);
+        now = cams = null; chip = words("", 14, GREY); chip.setPadding(dp(8), dp(10), 0, dp(10)); chip.setOnClickListener(v -> go(LINK)); top.addView(chip);
         all.addView(top);
 
         page = column(); page.setPadding(dp(22), 0, dp(22), dp(24));
@@ -255,6 +273,7 @@ public final class MainActivity extends Activity {
             note("'제한된 설정'이라고 나오면 아래 버튼으로 앱 정보를 열고, 오른쪽 위 ⋮ → '제한된 설정 허용'을 누른 뒤 다시 켜세요.", GREY);
             button("앱 정보 열기", BUTTON, () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, mine())));
         }
+        if (paired) camera();
         update();
         head("문제 찾기");
         toggle("문제 찾기 기록", "끄면 기록이 지워집니다", Note.on(this), on -> { Note.set(this, on); show(); });
@@ -262,7 +281,7 @@ public final class MainActivity extends Activity {
             note("최근 기록 (이름과 내용은 남기지 않습니다)", WHITE);
             for (String l : Note.last(this, 12)) { TextView t = words(l, 13, GREY); t.setPadding(0, dp(3), 0, dp(3)); page.addView(t); }
         }
-        note("카톡, 문자, 전화, 일정, 배터리는 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 전화 거절 메시지는 이 앱이 전화 건 사람에게 문자로 보냅니다. 전화번호는 차로 보내거나 저장하지 않습니다. 일정만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
+        note("카톡, 문자, 전화, 일정, 배터리, 단속 카메라 파일은 차의 HUD Redline으로만 보냅니다. 차에서 고른 답장은 카톡이나 문자 앱이 보냅니다. 전화 거절 메시지는 이 앱이 전화 건 사람에게 문자로 보냅니다. 전화번호는 차로 보내거나 저장하지 않습니다. 일정과 단속 카메라 목록만 차에 저장되고, 메시지와 전화는 저장하지 않습니다.", GREY);
     }
 
     // ---- (1.12, the user) registering without the QR: the car looked for, then the six digits on its screen
@@ -344,7 +363,7 @@ public final class MainActivity extends Activity {
     }
     private void sendPlan() { say(PLAN, "보내는 중"); Car.plan(this, code -> runOnUiThread(() -> say(PLAN, code == Car.OK ? "일정을 차에 보냈습니다." : code == Car.WRONG_KEY ? "차의 HUD Redline을 1.6.73 이상으로 업데이트하거나, 차를 다시 등록해 주세요." : result(code)))); }
 
-    private static String result(int code) {
+    static String result(int code) {
         switch (code) {
             case Car.OK: return "차에 보냈습니다.";
             case Car.NOT_PAIRED: return "먼저 차와 연결하세요.";

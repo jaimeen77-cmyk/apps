@@ -46,6 +46,23 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   assert(JSON.stringify(share.status()).indexOf('my-cams')<0);
  }finally{server.close();}
  {const s=new Share(()=>{});s.server={close(){}};const d='/var/opt/public/oap/oap_1/data';s.sync(true,{share:true,dir:d,cams:true});assert.strictEqual(s.cams,true);assert.strictEqual(s.status().cams,true);s.sync(true,{share:true,dir:d});assert.strictEqual(s.cams,false);s.server=null;}
+ // ---- (1.7.6, helper 0.15.30) from the paired phone app: sealed both ways, no screen open; another key, an old one again, too much: refused
+ {const M=require(path.join(repo,'native/redline-lead/messages')),C=require('crypto'),d=fs.mkdtempSync(path.join(os.tmpdir(),'my-cams-')),m=new M.Messages(()=>{});m.sync(true,d,false,true);
+  const body=(h,b,k)=>{const iv=C.randomBytes(12),c=C.createCipheriv('aes-256-gcm',k||m.key,iv);return Buffer.concat([iv,c.update(Buffer.concat([Buffer.from(JSON.stringify(h)+'\n'),b||Buffer.alloc(0)])),c.final(),c.getAuthTag()]);};
+  const srv=http.createServer((q,r)=>m.serve(q,r,q.url.slice(1)));await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+  const post=b=>new Promise((res,rej)=>{const q=http.request({host:'127.0.0.1',port:srv.address().port,method:'POST',path:'/msg/cams',agent:false},r=>{let s='';r.on('data',x=>{s+=x;});r.on('end',()=>{const o=JSON.parse(s);let a=null;if(o.r){const e=Buffer.from(o.r,'base64'),c=C.createDecipheriv('aes-256-gcm',m.key,e.slice(0,12));c.setAuthTag(e.slice(-16));a=JSON.parse(Buffer.concat([c.update(e.slice(12,-16)),c.final()]));}res([r.statusCode,a||o.error]);});});q.on('error',rej);q.end(b);});
+  try{
+   assert.deepStrictEqual(await post(body({id:'1',cams:'ask'})),[200,{for:'1',now:null}]);
+   const good=body({id:'2',cams:'put'},zip([{name:'speedcam.bin',data:file},{name:'speedcam.ini',data:Buffer.from('20261201')}],Date.now()));
+   assert.deepStrictEqual(await post(good),[200,{for:'2',ok:true,count:mine.length-1,date:20261201}]);const b=fs.readFileSync(path.join(d,CAMS.NAME));
+   assert.deepStrictEqual(await post(body({id:'3',cams:'ask'})),[200,{for:'3',now:{count:mine.length-1,date:20261201}}]);
+   assert.deepStrictEqual(await post(good),[403,'again']);assert.deepStrictEqual(await post(body({id:'4',cams:'put'},Buffer.from('no'))),[200,{for:'4',error:'not_cams'}]);
+   assert.deepStrictEqual(await post(body({id:'5',cams:'put'},file,C.randomBytes(32))),[403,'key']);assert.deepStrictEqual(await post(Buffer.from('x')),[403,'key']);assert.deepStrictEqual(await post(Buffer.from(M.seal(m.key,{id:'6',app:'sms',who:'a',text:'b'}),'base64')),[403,'key'],'a message is no file');
+   assert.deepStrictEqual(await post(Buffer.alloc(CAMS.MAX_BYTES+2000)),[413,'too_large']);assert(fs.readFileSync(path.join(d,CAMS.NAME)).equals(b),'refused: what was there stays');
+   m.camsBusy=true;assert.deepStrictEqual(await post(body({id:'7',cams:'ask'})),[409,'busy']);m.camsBusy=false;
+   assert.strictEqual(M.open(m.key,body({id:'8',cams:'put'},file).toString('base64')),null,'a file is no message');
+   m.sync(false);assert.strictEqual((await post(good))[0],403);
+  }finally{srv.close();fs.rmSync(d,{recursive:true,force:true});}}
  // ---- filling the list up
  const m=SC.readMine(fs.readFileSync(kept)),base=SC.load(mk(list));assert(m&&m.n===mine.length-1);assert.strictEqual(SC.readMine(Buffer.alloc(40)),null);assert.strictEqual(SC.readMine(fs.readFileSync(kept).slice(0,-1)),null);
  for(const most of [undefined,1]){const g=new SC.Merge(base,m);let t=null,n=0;while(!(t=g.step(most)))assert(++n<1000);
