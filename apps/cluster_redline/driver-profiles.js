@@ -14,7 +14,7 @@ const IFACE='de.bmw.infotainment.personalization.SessionManager',FIELD='currentU
 // (1.6.60, the user: greeted now by the family name alone, now by the whole name) the two were asked together and the
 // first answer was taken, the later one kept for the next start. Now both are waited for (PAIR_MS after the first: a
 // getter gives up after 3 s) and the fuller one is used.
-// (1.6.120, the user: always the family name alone) a profile with the family name in name and the given name in firstName
+// (1.6.121, the user: always the family name alone) a profile with the family name in name and the given name in firstName
 // was greeted with name only: the two are put together.
 const ACCOUNT='de.bmw.infotainment.personalization.UserAccount',NAME_WAIT_MS=15000,PAIR_MS=3500;
 function nameOf(v){

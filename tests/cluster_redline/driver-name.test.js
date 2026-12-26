@@ -31,7 +31,7 @@ const real=global.setTimeout,flush=()=>new Promise(r=>setImmediate(r));
   {const r=await start({});r.h.name('홍');assert.deepStrictEqual(r.said,[]);fire(PAIR_MS);assert.deepStrictEqual(r.said,['홍']);r.p.stop();}
   {const files={};let r=await start(files);r.h.firstName('');r.h.name('홍');fire(PAIR_MS);assert.deepStrictEqual(r.said,['홍']);r.p.stop();r=await start(files);assert.deepStrictEqual(r.said,['홍'],'an empty field: at once the next time');r.p.stop();}
   {const r=await start({});fire(15000);assert.deepStrictEqual(r.said,[null]);r.p.stop();}
-  // (1.6.120) the family name in one field, the given name in the other: together, in either order, kept with only one coming
+  // (1.6.121) the family name in one field, the given name in the other: together, in either order, kept with only one coming
   for(const order of [['name','firstName'],['firstName','name']]){
    const v={name:'홍',firstName:'길동'},files={};let r=await start(files);for(const k of order)r.h[k](v[k]);
    assert.deepStrictEqual(r.said,['홍길동']);r.p.stop();

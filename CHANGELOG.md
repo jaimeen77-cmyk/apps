@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.6.120 (the greeting has the given name again)
+## HUD Redline 1.6.121 (the greeting has the given name again)
 
 - The user: the greeting always has the family name alone; it used to have the given or the whole name.
   - Since 1.6.60 both name fields of the BMW profile are waited for, and when neither held the other, `name` was used. A profile with the family name in `name` and the given name in `firstName` was then always greeted with the family name.
