@@ -179,6 +179,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.4: a message's emoji and picture, as the phone app 1.2 sends them, checked and passed on (app 1.6.71); a message may be 512 KB.
 - 0.15.5: carries the phone app 1.3 (KakaoTalk's own emoji).
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
+- 0.15.19: the phone app 1.16 (app 1.6.107): what lies in a larger part is dragged by itself on its Decorate tab, and the car's own speed, limit sign and cruise control are where the HUD grid shows them. The helper is otherwise 0.15.18.
 - 0.15.18: the phone app 1.15 (app 1.6.105): the M mark and the nixie digits on its Decorate tab, and AR navigation's smaller box. The helper is otherwise 0.15.17.
 - 0.15.17: the QR log page on the phone lists only the logs there are (app 1.6.104): most are no longer recorded.
 - 0.15.16: the phone app 1.14 (app 1.6.103): on its Decorate tab every part is moved by itself, the stock ACC area too, and Suggested arrangement places every feature that is on. The helper itself is as before.
