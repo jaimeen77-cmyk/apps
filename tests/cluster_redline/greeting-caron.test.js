@@ -50,7 +50,7 @@ server.listen(SOCK, async () => {
         none.close();
         // the worker: Comfort's carOn into the goodbye, the socket closed on stop; Delete logs takes ar.log and power.log too
         const w = fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/worker.js'), 'utf8');
-        assert(/comfortPower\.sync\(config\.appEnabled && \(driverGreeting\.wantsPower\(\) \|\| neededAux\.has\('batteryVoltage'\) \|\| collectionKey\.brief \|\| neededAux\.has\('gearbox'\) \|\| blindOn \|\| sidesOn\)\);\s*driverGreeting\.power\(comfortPower\.known\(\) \? comfortPower\.carOn : null\);/.test(w));
+        assert(/comfortPower\.sync\(config\.appEnabled && \(driverGreeting\.wantsPower\(\) \|\| neededAux\.has\('batteryVoltage'\) \|\| collectionKey\.brief \|\| neededAux\.has\('gearbox'\) \|\| neededAux\.has\('hvCharge'\) \|\| hvBattery\.busy \|\| blindOn \|\| sidesOn\)\);\s*driverGreeting\.power\(comfortPower\.known\(\) \? comfortPower\.carOn : null\);/.test(w));
         assert(/comfortPower\.close\(\)/.test(w));
         assert(/if\(!seatsBusy\)batteryVoltage\.tick\(/.test(w) && /if\(!seatsBusy\)gearboxTemp\.tick\(/.test(w) && /if \(!comfortPower\.seatsBusy\(\)\) blindSpot\.tick\(/.test(w), '(1.6.24) no gateway reads while Comfort moves a seat');
         assert(/roadLog\.clear\(\['nav-probe\.log','economy\.log','ar\.log','power\.log','nav-capture\.log','message\.log','phone-check\.log','report\.txt'\]\)/.test(w), 'Delete logs: ar.log and power.log');

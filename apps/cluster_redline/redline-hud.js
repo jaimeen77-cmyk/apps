@@ -39,8 +39,8 @@ function gearOf(text){
  if(t==='D')return {gear:null,stage:'D',mode:null};
  return {gear:null,stage:null,mode:null};
 }
-const LABEL={boost:'BOOST',torque:'TORQUE',power:'POWER',gforce:'G',outside:'OUT',oil:'OIL',coolant:'WATER',gearbox:'TRANS',batteryCharge:'BATT',batteryVoltage:'VOLT',economy:'ECON',avgSpeed:'AVG SPD',tripTime:'TIME',clock:'CLOCK'};
-const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',WATER:'냉각수',TRANS:'미션',BATT:'배터리',VOLT:'전압',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계'};
+const LABEL={boost:'BOOST',torque:'TORQUE',power:'POWER',gforce:'G',outside:'OUT',oil:'OIL',coolant:'WATER',gearbox:'TRANS',batteryCharge:'BATT',hvCharge:'HV',batteryVoltage:'VOLT',economy:'ECON',avgSpeed:'AVG SPD',tripTime:'TIME',clock:'CLOCK'};
+const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',WATER:'냉각수',TRANS:'미션',BATT:'배터리',HV:'고전압',VOLT:'전압',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계'};
 function readouts(state,d){
  const cfg=state.config,a=auxConfig(cfg[(d||'hud')+'AuxConfig']),v=state.aux||{},g=gauges(state),label=id=>{const l=LABEL[id];return language()==='ko'&&KO[l]?KO[l]:l;};
  if(a.mode==='off'||style(cfg,d)==='arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
@@ -54,6 +54,7 @@ function readouts(state,d){
   else if(id==='boost')value=isNum(v.boost)?v.boost.toFixed(2):'--';
   else if(id==='gforce')value=isNum(v.gforce)?v.gforce.toFixed(2):'--';
   else if(id==='batteryCharge')value=isNum(v.batteryCharge)?Math.round(v.batteryCharge)+'%':'--';
+  else if(id==='hvCharge')value=isNum(v.hvCharge)?Math.round(v.hvCharge)+'%':'--';
   else if(id==='batteryVoltage')value=isNum(v.batteryVoltage)?v.batteryVoltage.toFixed(1):'--';
   else if(id==='economy')value=isNum(v.economy)?v.economy.toFixed(1):'--';
   else if(id==='avgSpeed')value=isNum(v.avgSpeed)?String(Math.round(v.avgSpeed)):'--';
@@ -106,7 +107,16 @@ function musicOf(state,d){const m=(state.aux||{}).music;if(!m)return null;const 
 function heatFor(text){const d=require('./nav-glow').metres(text);return d?require('./nav-draw').heatAt(d.m):0;}
 function guideOf(state){const g=(state.aux||{}).guide||require('./guide-face').sample('guide'),c=state.config||{};
  return g.nav?Object.assign({},g,{nav:Object.assign({},g.nav,{arrowStyle:c.navArrowStyle||'icon',color:c.navColor||'blue',textColor:c.navTextColor||'white',heat:c.navNear==='off'?0:heatFor(g.nav.num+' '+g.nav.unit)})}):g;}
+// (1.6.113) on electricity these layouts fill their rpm gauge with the electric power (electric-power.js), without its red zone
+// and numbers; the dials with a needle keep it at 0, and "EV" stands wherever an rpm number does
+const EV_BAR=['standard','digital','arc','ramp','dial','logger','rings','ribbon','hexagon','sporthud','car','mypic'];
 function frame(state,now,d){
+ const f=frameOf(state,now,d),ev=require('./electric-power').lookOf(state.ev);if(!ev)return f;
+ f.d.word=ev.word;f.ev=Object.assign(ev,{bar:EV_BAR.includes(f.opts.style)});
+ f.shift=f.redline=f.max;f.blink=true;f.cue={from:1e9,yellow:1e9,red:1e9,at:2e9,shift:false,limiter:false};if(f.ev.bar)f.d.rpm=ev.f*f.max;else f.redline=state.config.redlineRpm;
+ return f;
+}
+function frameOf(state,now,d){
  const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.gear),on=spec.active||!!state.shift,OFF=1e9,g=gearOf(state.gear);
  const limiter=rpm!==null&&rpm>=cfg.maxRpm-50,flash=!!state.shift||limiter,blink=flash?state.flash!==false:true;
  return {d:{rpm,gear:g.gear,stage:g.stage},shift:on?spec.shift:cfg.redlineRpm,redline:cfg.redlineRpm,max:cfg.maxRpm,blink,
@@ -250,7 +260,7 @@ const MARK_AT_HUD={ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:382,y:24},needle
  tyres:{x:338,y:10},calm:{x:338,y:10},aux:{x:338,y:16},eco:{x:390,y:52},fuel:{x:338,y:20},music:{x:382,y:26}};
 function bounds(state,id,d){
  if(id==='mark')return Object.assign({},MARK,MARK_AT[style(state.config,d)]||{},d==='cluster'?{}:MARK_AT_HUD[style(state.config,d)]||{});
- const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true}),0,d);
+ const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true,ev:null}),0,d);
  f.d=Object.assign({},f.d,{rpm:f.max,gear:8,stage:'D'});f.mode='M';f.blink=true;f.cue=Object.assign({},f.cue,{shift:true});
  f.readouts=(f.readouts||[]).map(r=>Object.assign({},r,{value:'88.88'},r.gauge?{frac:1,lo:888,hi:888}:{}));f.tyres={temp:{FL:-40,FR:-40,RL:-40,RR:-40},bar:{FL:9.9,FR:9.9,RL:9.9,RR:9.9}};f.drive='COMFORT';f.only=id;f.measure=true;   // the longest drive-mode name
  const k=JSON.stringify([id,f.opts.style,f.max,f.redline,f.readouts.map(r=>r.label+(r.gauge?'|g':'')+(f.opts.style==='arnav'?'|'+r.unit:'')),!!f.car,f.display==='cluster']);   // (1.4.14: the HUD's letters 5 % larger)
@@ -289,7 +299,7 @@ function partPainter(state,id,b,r,d,sel){
  if(id==='mark'){const into=cv=>{require('./m-mark').drawMark(cv,r.w/2,0,r.w,r.h);return cv;};return {W:r.w,H:r.h,into,draw:()=>{const {Canvas}=kit(),cv=new Canvas(r.w,r.h);cv.clear([0,0,0,0]);return into(cv);}};}
  // draw(v): a new transparent canvas with the element; into(cv,v): the same, drawn on a cleared canvas of that size
  // (the render cache's tile, without an extra canvas and copy each time the element changes).
- const into=(cv,v)=>{const {DRAW}=kit(),k=r.w/b.w,ky=r.h/b.h,f=frame(v,0,d);f.only=id;f.sel=sel;DRAW.drawLayer(DRAW.scaled(cv,k,-b.x*k,-b.y*ky,ky),f);return cv;};
+ const into=(cv,v)=>{if(id==='alert'&&v.ev)return cv;const {DRAW}=kit(),k=r.w/b.w,ky=r.h/b.h,f=frame(v,0,d);f.only=id;f.sel=sel;DRAW.drawLayer(DRAW.scaled(cv,k,-b.x*k,-b.y*ky,ky),f);return cv;};
  return {W:r.w,H:r.h,into,draw:v=>{const {Canvas}=kit(),cv=new Canvas(r.w,r.h);cv.clear([0,0,0,0]);return into(cv,v);}};
 }
 // The visible elements with their places: [{id, key, b, r}].
@@ -317,19 +327,19 @@ const guideRevs=f=>{const G=require('./guide-face');return G.moving(f.guide)?G.r
 const musicKey=f=>f.opts.style==='music'?f.music:null;
 // (1.6.84, the user) the layouts without a gear or a mode word: the drive mode is a colour in them (rl-hud-x.js modeCol)
 const MODE_COLOUR=['calm','music','aux','compass'];
-function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
+function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),f.ev,MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
 // Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the
 // shift point, and on the others flashes at the limiter). One frame is read for all of them.
 const GEAR_FOLLOWS_REVS=['ramp','sportdial','classic'];
 function keys(state,d){
- const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f),f.nixie]);
+ const f=frame(state,0,d),st=f.opts.style,full=JSON.stringify([st,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.drive,f.tone,f.eco,musicKey(f),f.nixie].concat(f.ev?[f.ev]:[]));
  const base=[st,f.redline,f.max,f.drive,f.mode,f.d.gear,f.d.stage,language(),f.tone,f.nixie],memo={};
  return id=>{if(memo[id])return memo[id];let v;
   if(id==='mark')v='mark';   // always the same picture
   else if(f.guide){const G=require('./guide-face'),gear=[f.d.gear,f.d.stage,f.mode];v=JSON.stringify([id,language(),G.partOf(f.guide,id),id==='pic'&&!G.moving(f.guide)?gear:id==='bottom'?[gear,guideRevs(f),f.redline,f.max]:id==='big'&&f.guide.page==='log'?[f.redline,f.max]:null]);}
   else if(id==='gauge')v=f.clock?full+JSON.stringify(f.clock):full;   // the Classic dial's hands follow the time
-  else if(id==='rpm'&&st==='standard')v=JSON.stringify(base.concat([isNum(f.d.rpm)&&f.d.rpm<9995?Math.max(0,Math.round(f.d.rpm/10)*10):null]));   // (1.6.1) only when the number shown changes
+  else if(id==='rpm'&&st==='standard')v=JSON.stringify(base.concat([f.ev?[f.ev.word,f.ev.col]:isNum(f.d.rpm)&&f.d.rpm<9995?Math.max(0,Math.round(f.d.rpm/10)*10):null]));   // (1.6.1) only when the number shown changes
   else if(id==='alert'||id==='rpm'||id==='gear'&&GEAR_FOLLOWS_REVS.includes(st))v=full;
   else if(id==='gear')v=JSON.stringify(base.concat([f.cue.shift,f.cue.limiter,f.blink]));
   else if(id==='read')v=JSON.stringify(base.concat([f.readouts]));

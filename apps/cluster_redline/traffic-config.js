@@ -30,6 +30,8 @@ const INPUTS=[
  ['de.bmw.environmentalmodel.ObjectRecognitionFrontCamera2','ObjectPosition','event'],
  // the gearbox oil temperature readout (aux-info.js, gearbox-temp.js, 1.3.106): as appsKOR's Warm-Up reads it
  ['de.bmw.infrastructure.analytics.BasicDataSet','basicDataSet','field'],
+ // the car's own navigation's lanes (1.6.113): the same rows the phone's come in (lane-guidance.js)
+ ['de.bmw.infotainment.navigation.guiding.Guidance','currentLaneGuiding','field'],
 ];
 const validId=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
 function instanceOf(catalog,iface){

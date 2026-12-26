@@ -1,5 +1,5 @@
 'use strict';
-const METRICS=['boost','torque','power','gforce','outside','oil','coolant','gearbox','batteryCharge','batteryVoltage','economy','avgSpeed','tripTime','clock'];
+const METRICS=['boost','torque','power','gforce','outside','oil','coolant','gearbox','batteryCharge','hvCharge','batteryVoltage','economy','avgSpeed','tripTime','clock'];
 // The clock is a gauge-only item (it has no text-mode form).
 const GAUGE_ONLY=['clock'];
 // HUD designs: Cluster Redline's own face, or a Redline app layout (redline-hud.js).
@@ -9,7 +9,7 @@ const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc
 // (1.5.26, the user) taken out (redline-hud REMOVED): a saved one falls back to 'own'
 const HUD_GONE=['rl-vfd','rl-vector','rl-luxury'],CLUSTER_GONE=HUD_GONE.concat(['rl-vu','rl-navfocus','rl-gg']);
 const HUD_ONLY_DESIGNS=HUD_DESIGNS.filter(d=>!HUD_GONE.includes(d)&&d!=='rl-sportdial'&&d!=='rl-vu'&&d!=='rl-navfocus'&&d!=='rl-mypic'&&d!=='rl-guide');
-const LABELS={boost:'Boost',torque:'Torque',power:'Power*',gforce:'G-force',outside:'Outside temperature',oil:'Oil temperature',coolant:'Coolant temperature',gearbox:'Gearbox oil temperature',batteryCharge:'12 V battery charge',batteryVoltage:'Battery voltage',economy:'Average fuel economy',avgSpeed:'Average speed',tripTime:'Driving time',clock:'Clock'};
+const LABELS={boost:'Boost',torque:'Torque',power:'Power*',gforce:'G-force',outside:'Outside temperature',oil:'Oil temperature',coolant:'Coolant temperature',gearbox:'Gearbox oil temperature',batteryCharge:'12 V battery charge',hvCharge:'High-voltage battery charge',batteryVoltage:'Battery voltage',economy:'Average fuel economy',avgSpeed:'Average speed',tripTime:'Driving time',clock:'Clock'};
 // (1.6.89, the user) the M mark is back, shown with a button on the layout picker: one switch for each display on every design,
 // <display>RlMarkHidden (off until shown). The line that was beside it stays gone: its settings are only kept for saved setups
 const PARTS=['RpmGauge','Gear','Alert','AuxLeft','AuxRight','RpmValue','Mark','MarkTop','MarkBottom'];

@@ -4,7 +4,7 @@ const { drawMark } = require('./m-mark');
 const rpmColors = require('./rpm-colors');
 const {part}=require('./component-canvas');
 const {drawAux}=require('./aux-draw');
-const {alertState}=require('./hud-draw');
+const {alertState}=require('./hud-draw'),evLook=require('./electric-power').lookOf;
 const fonts=require('./kit/fonts'),RL=require('./redline-hud');
 const W = 1088, H = 480;
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -42,22 +42,22 @@ function draw(state,target) {
     if(!target&&state.config.clusterDesign==='rl-music'&&!state.config.clusterRpmGaugeHidden)return drawFill(state);
     if(RL.active(state.config,'cluster'))return drawRedline(state,target);
     if(!target&&state.renderCache){state.renderCache.begin(W,H);state.renderCache.face(module.exports,state,{x:0,y:0,w:W,h:H},'cluster');return state.renderCache.finish();}
-    const cv=target||new Canvas(W,H),cfg=state.config,rpm=state.rpm;
+    const cv=target||new Canvas(W,H),cfg=state.config,ev=evLook(state.ev),rpm=ev?ev.f*cfg.maxRpm:state.rpm;   // (1.6.113) on electricity: its power, blue
     if(!target)cv.clear([0,0,0,0]);
     if(!cfg.clusterMarkTopHidden)part(cv,cfg,'cluster','MarkTop',{x:W/2-44,y:L.markTop,w:88,h:28},c=>drawMark(c,W/2,L.markTop));
     if(!cfg.clusterMarkBottomHidden)part(cv,cfg,'cluster','MarkBottom',{x:W/2-44,y:L.markBottom,w:88,h:28},c=>drawMark(c,W/2,L.markBottom));
     const span=L.right-L.left-L.slant;
     const gaugeBounds={x:204,y:L.top-5,w:680,h:90},band=(c,a,b,color)=>{if(b<=a)return;const xa=L.left+span*a/cfg.maxRpm,xb=L.left+span*b/cfg.maxRpm;c.quad([[xa+L.slant,L.top],[xb+L.slant,L.top],[xb,L.bottom],[xa,L.bottom]],color);};
-    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{band(c,0,cfg.maxRpm,C.track);band(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');recess(c,L.left,L.left+span,L.top,L.bottom,L.slant);},'track');
+    part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{band(c,0,cfg.maxRpm,C.track);if(!ev)band(c,cfg.redlineRpm,cfg.maxRpm,'#4c1621');recess(c,L.left,L.left+span,L.top,L.bottom,L.slant);},'track');
     part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{
         const polygon=(a,b,color)=>{if(b<=a)return;const xa=L.left+span*a/cfg.maxRpm,xb=L.left+span*b/cfg.maxRpm;c.quad([[xa+L.slant,L.top],[xb+L.slant,L.top],[xb,L.bottom],[xa,L.bottom]],color);};
         const top=clamp(rpm,0,cfg.maxRpm);
-        for(let r=0;r<top;r+=50)polygon(r,Math.min(r+75,top),rpmColors.colorAt(r,cfg));
+        if(ev)polygon(0,top,ev.col);else for(let r=0;r<top;r+=50)polygon(r,Math.min(r+75,top),rpmColors.colorAt(r,cfg));
         if(top>0)lit(c,L.left,L.left+span*top/cfg.maxRpm,L.top,L.bottom,L.slant);
     },'fill');
     part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{
         for(let r=500;r<cfg.maxRpm;r+=500){const x=L.left+span*r/cfg.maxRpm;c.line(x+L.slant,L.top,x,L.bottom,0.7,'#05060a');}
-        for(let r=0;r<=cfg.maxRpm;r+=500){const x=L.left+span*r/cfg.maxRpm,major=r%1000===0,color=r>=cfg.redlineRpm?C.red:'#b8c2d1';c.line(x,L.bottom+5,x,L.bottom+(major?13:9),1,color);if(major)c.text(String(r/1000),x,187,22,color,{align:'center',font:'num'});}
+        if(!ev)for(let r=0;r<=cfg.maxRpm;r+=500){const x=L.left+span*r/cfg.maxRpm,major=r%1000===0,color=r>=cfg.redlineRpm?C.red:'#b8c2d1';c.line(x,L.bottom+5,x,L.bottom+(major?13:9),1,color);if(major)c.text(String(r/1000),x,187,22,color,{align:'center',font:'num'});}
     },'ticks');
     part(cv,cfg,'cluster','RpmGauge',gaugeBounds,c=>{const top=clamp(rpm,0,cfg.maxRpm);if(top>0){const x=L.left+span*top/cfg.maxRpm;c.line(x+L.slant,L.top-2,x,L.bottom+2,3,C.text);}},'cursor');
     const gear=typeof state.gear==='string'&&/^(?:[DSM]?(?:[1-9]|10)|P|R|N|D|--)$/.test(state.gear)?state.gear:'--';
@@ -65,6 +65,7 @@ function draw(state,target) {
     const scale=font?74/font.size:1,top=glyphs.length?Math.min.apply(null,glyphs.map(g=>g[5]))*scale:-54,bottom=glyphs.length?Math.max.apply(null,glyphs.map(g=>g[5]+g[3]))*scale:0,diameter=(gear==='--'&&font&&font.glyphs[68]?font.glyphs[68][3]*scale:bottom-top)*0.7;
     const circleX=W/2-gearWidth/2-12-diameter/2,circleY=400+(top+bottom)/2,alert=alertState(state);
     part(cv,cfg,'cluster','Alert',cfg.clusterAlertStyle==='circle'?{x:circleX-diameter/2-3,y:circleY-diameter/2-3,w:diameter+6,h:diameter+6}:{x:L.left-2,y:L.alertTop-2,w:span+L.slant+4,h:24},c=>{
+        if(ev)return;
         if(cfg.clusterAlertStyle==='circle'){
             if(alert.visible&&!alert.dark)c.arc(circleX,circleY,0,diameter/2,0,360,alert.color);
         }else for(let i=0;i<12;i++){
@@ -73,6 +74,7 @@ function draw(state,target) {
         }
     });
     part(cv,cfg,'cluster','RpmValue',{x:380,y:190,w:330,h:94},c=>{
+        if(ev){c.text(ev.word,W/2,270,72,ev.col,{align:'center',font:'bold',literal:true});return;}
         const num=String(Math.round(rpm/10)*10),size=78,nw=c.textWidth(num,size,{font:'num'}),sw=c.textWidth('RPM',22,{font:'bold',literal:true}),nx=(W-nw-10-sw)/2,tint=state.shift?C.red:C.text;
         c.text(num,nx,270,size,tint,{font:'num'});c.text('RPM',nx+nw+10,270,22,tint,{font:'bold',literal:true});
     });

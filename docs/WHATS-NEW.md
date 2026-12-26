@@ -21,6 +21,15 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.6.113: plug-in hybrids (530e and others)
+
+From a 530e driver of the Naver cafe. Not tried in a car yet.
+
+- Driving on electricity the **RPM bar fills blue** with the electric power and **EV** stands in place of the rpm; light blue while the car charges itself. With the engine running it is as before. Needle layouts keep the needle at 0.
+- An **eDrive car is recognised by itself**: nothing to switch on, and the vehicle type setting stays.
+- Additional info has the **high-voltage battery charge (%)**.
+- With the car's own navigation, the **lanes** show beside the turn when the car sends them.
+
 ## 1.6.112: share a HUD screen with other drivers
 
 Open a saved screen in the phone app 1.19's **Decorate** and press **Share this screen** (이 화면 공유하기): it makes a picture of the HUD with a QR code to post or send.

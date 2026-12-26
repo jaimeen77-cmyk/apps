@@ -157,11 +157,13 @@ class Controller {
         const navContend = hud && cfg.hudNavigationEnabled && !!(d.navigation && d.navigation.visible);
         if (hud && !navContend) this.yieldGuidance();
         d.placement = rect;
+        // (1.6.113) on electricity: the rpm bar shows the electric power (electric-power.js)
+        d.ev = this.ev && !this.preview && d.renderRpm && typeof d.rpm === 'number' && d.rpm < 100 ? this.ev : null;
         // (1.6.30, the user) the start-up sweep (sweep.js): the drawn rpm runs to the gauge's top and back, once a start, once
         // this face is on the display; the shift light stays off meanwhile
         if (SWEEP && !this.preview && d.renderRpm && typeof d.rpm === 'number') {
             const sw = SWEEP.value(this, now, this.layerState === 'shown', (d.config && d.config.maxRpm) || 7000, d.rpm);
-            if (sw !== null) { d.rpm = sw; d.shift = false; }
+            if (sw !== null) { d.rpm = sw; d.shift = false; d.ev = null; }
         }
         d.flash = d.shift && Math.floor(now / 250) % 2 === 0;
         if (this.ref && this.placementKey !== placementKey) {
@@ -205,7 +207,7 @@ class Controller {
         this.flipbook(now, d, cfg, rect, painter, panel, hud);
         // Do not repaint a whole canvas 60 times/s when no source value changed.
         // Keep freshness/mode checks above this cache so stale signals still hide.
-        const paintKey = painter.key ? painter.key(d) : [d.rpm,d.shift,d.flash,d.gear,d.torqueNm,d.powerPS,d.torquePeak,d.powerPeak,JSON.stringify([cfg,d.renderRpm,d.aux,hud?d.navigation:null])].join('|');
+        const paintKey = painter.key ? painter.key(d) : [d.rpm,d.ev,d.shift,d.flash,d.gear,d.torqueNm,d.powerPS,d.torquePeak,d.powerPeak,JSON.stringify([cfg,d.renderRpm,d.aux,hud?d.navigation:null])].join('|');
         const ev = EVENING ? EVENING.current() : null, evKey = ev ? ev.key : '';
         if (this.previous && this.paintKey === paintKey && this.evKey === evKey && (!navContend || this.navContend)) return Object.assign(d, { requested: true, layerState: this.layerState });
         if (this.previous && this.client.canPaint && !this.client.canPaint(this.ref)) return Object.assign(d, { requested: true, layerState: this.layerState });

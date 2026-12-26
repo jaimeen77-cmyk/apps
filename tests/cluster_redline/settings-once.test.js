@@ -6,7 +6,7 @@ const w=fs.readFileSync(root+'/worker.js','utf8');
 // B-1: onChange marks them, read then and every 2 s; demand and the faces only for a new config or drive mode
 assert(/ctx\.settings\.onChange\(\(\) => \{ settingsDirty = true; \}\)/.test(w),'onChange');
 assert(/if \(!settingsHeard \|\| settingsDirty \|\| at - settingsReadAt >= 2000\)/.test(w),'read when changed');
-assert(/if\(!derived\|\|derived\.config!==config\|\|derived\.mode!==modeNow\)/.test(w),'derived once');
+assert(/if\(!derived\|\|derived\.config!==config\|\|derived\.mode!==modeNow\|\|derived\.eDrive!==eDrive\)/.test(w),'derived once');
 assert(/collection=Object\.assign\(\{\},derived\.demand,\{fields:new Set\(derived\.demand\.fields\)\}\)/.test(w),'a copy each frame');
 assert(!/collection=demand\(config,controller\.policy\.mode\)/.test(w),'not each frame');
 // (c) km/L
