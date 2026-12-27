@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.13 (no HUD layout, only the features)
+
+- The user: some want no HUD layout, only the features. **No layout** (선택 안 함, `rl-none`) is the last of the HUD's layouts in the car (common screen, drive modes, BC pages) and the first design in the HUD message app **1.30** (lead-car helper 0.15.36). The car's list has five columns now. It draws nothing of its own: the car's HUD stays as it is and the features that are on show over it. No M mark, nixie digits or auxiliary information with it. The status line says so.
+- Each layout keeps its places as before, so choosing one again brings them back. Not on the cluster. Not tried in a car or on a real phone.
+
 ## HUD Redline 1.7.12 (the phone's 배치: display turned, several parts, width and height)
 
 - The user, for the phone app's 꾸미기 → 배치 (Arrangement), from mock-ups. HUD message app **1.29** (lead-car helper 0.15.35).

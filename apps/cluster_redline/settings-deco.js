@@ -193,7 +193,7 @@ const M={
    const mus=design==='music',room=300,dot=diff||hud&&e&&this.modeWhole(e)?diff||this.decoDiff(t):null;
    P.push(['deco-design',tr('Its design')+': '+o.designName(own,d),()=>this.decoStep('design'),false,dot&&dot.design]);
    if(mus&&hud)P.push(['deco-lyrics',tr('Choose the music look'),()=>this.decoStep('lyrics')]);else if(mus)P.push(['deco-lyrics',tr('Music look · extra values'),()=>this.decoStep('lyrics')]);
-   else if(design!=='guide')P.push(['deco-aux',tr('Extra values')+': '+this.auxText(cv,own,d,room),()=>this.decoStep('aux'),false,dot&&dot.aux]);else P.push(null);
+   else if(design!=='guide'&&design!=='none')P.push(['deco-aux',tr('Extra values')+': '+this.auxText(cv,own,d,room),()=>this.decoStep('aux'),false,dot&&dot.aux]);else P.push(null);
    P.push(['deco-place',tr(hud?'Features on / off · place · size':'Place · size'),()=>this.decoStep('place'),false,dot&&(dot.layout.length||dot.feats.length)]);
    if(t.kind==='common')P.push(['deco-arrange',tr(this.arrangeUndo?'Undo the arrangement':'Suggested arrangement'),()=>this.decoArrange(),!!this.arrangeUndo]);
    else if(hud&&e)P.push(e.screen||e.over?['deco-follow',tr(this.armed('follow')?'Press again':'Follow the common screen'),()=>this.followCommon(),this.armed('follow')]:['deco-following',tr('Following the common screen'),()=>{},false,false,true]);   // (the user) dim, not gone

@@ -80,6 +80,7 @@ const ALERT_ITEM={key:'hudCarAlerts',label:'Vehicle alerts',type:'choice',option
 const JAM={'jam-bar':'Jam top alert bar','jam-circle':'Jam circle alert'};
 function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(display,cfg));}
 // the design's name for a Position / size menu row
+const n0=(cfg,d)=>cfg[d+'Design']==='rl-none';   // no layout chosen
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
 const SUB_BACK=['helper','auxMode','auxSelect','design','rlDesign','myPic','myPicQr','gong','greetSounds','layout','layoutPresets','position','arTurn','favView','laneMore'];
@@ -357,8 +358,9 @@ class SettingsPage{
   this.changed();
  }
  value(item,cfg){
-  if(item.key==='aux'){const a=D.auxConfig(cfg[this.display()+'AuxConfig']);if(a.mode==='off'||this.arAux(cfg)&&a.mode!=='values')return tr('No auxiliary information');return t(a.mode==='values'?'Text':'Gauges')+' · '+a.items.map(k=>tr(D.LABELS[k])).join(' / ');}
+  if(item.key==='aux'){const a=D.auxConfig(cfg[this.display()+'AuxConfig']);if(a.mode==='off'||this.arAux(cfg)&&a.mode!=='values'||n0(cfg,this.display()))return tr('No auxiliary information');return t(a.mode==='values'?'Text':'Gauges')+' · '+a.items.map(k=>tr(D.LABELS[k])).join(' / ');}
   if(item.key==='design'){const d=this.display(),n=designNow(cfg,d),a=D.auxConfig(cfg[d+'AuxConfig']);
+   if(n==='none')return tr(RL.NAMES[n]);
    return tr(JAM[n]||RL.NAMES[n])+' · '+(a.mode==='off'||d==='hud'&&n==='arnav'&&a.mode!=='values'?tr('No auxiliary information'):a.items.map(k=>tr(D.LABELS[k])).join(' / '));}
   if(item.key==='layout')return t('Adjust');
   if(item.key==='hudYieldAcc')return tr(cfg.hudYieldAcc==='off'?'Off':'On');
@@ -461,7 +463,7 @@ class SettingsPage{
    // My design (1.3.50): first its GIFs from the GIF player, then its auxiliary values
    // the Animation layout (1.3.55, with My design merged in): on the cluster its GIFs first
    if(st==='car'){this.openMyPic();return;}   // (the HUD too since 1.3.59: the same GIFs)
-   if(st==='guide'){if(this.bcLayout())return;this.open=null;this.changed();return;}   // (1.6.44) no auxiliary values on it: chosen and done
+   if(st==='guide'||st==='none'){if(this.bcLayout())return;this.open=null;this.changed();return;}   // (1.6.44) no auxiliary values on it: chosen and done
    // (1.6.45, the user: the lyrics as an option of the music HUD) the HUD's Music layout draws no auxiliary values: its lyrics
    if(st==='music'){this.openLyrics();return;}   // (1.6.47) a BC page's and a drive mode's too: Next goes on to its Position / size
    // (1.7.9) back to the screen's menu, where the auxiliary values have their own button
@@ -737,6 +739,8 @@ class SettingsPage{
   // (1.6.122, a user: every mode set to the stock display, yet "Redline shown") the drive mode the car is in now, and the
   // guidance alone over the stock display told apart from the Redline screen: it goes by the Navigation display setting
   const mode=o.mode?tr(o.mode==='ADAPTIVE'?'Adaptive':MODE_LABELS[D.groupOf(o.mode)])+' · ':'';
+  // (1.7.13) no layout chosen: the car's own HUD with the features, in a mode set to Redline too
+  if(o.reason==='stock'||o.requested&&o.renderRpm===false){const c=typeof this.config==='function'?this.config():{},none=n0(c,'hud');if(none&&D.modeEntry(c,'hud',o.mode).out==='redline')return h+mode+tr('no layout chosen, only the features');}
   if(o.requested&&o.renderRpm===false)return h+mode+tr('stock display, only the guidance is Redline (Navigation display)');
   if(o.requested)return h+mode+(o.targetState==='shown'?tr('Redline shown')+(s.pageFeatures?' · '+tr('Own features'):''):tr('Waiting for HUD area'));
   if(o.reason==='stock')return h+mode+tr('stock display in this drive mode (setting)');
@@ -809,25 +813,26 @@ class SettingsPage{
   cv.text(tr('Redline app layouts'),100,126,32,'#ef4050',{literal:true});
   const d=this.display(),current=RL.style(cfg,d),sample=Object.assign({},previewBase()),state={config:sample,rpm:6300,gear:'M3',shift:false,flash:false,mode:'SPORT',torqueNm:380,powerPS:260,aux:{boost:1.1,oil:96,coolant:92,gearbox:81,outside:18,clock:'23:00'}};
   // Four columns: the Redline app's nine, then Cluster Redline's five; each preview fitted to its cell.
-  // Rows shrink when the list needs a fifth row (the cluster's seventeen layouts).
-  const list=designList(d,this.config()),rows=Math.ceil(list.length/4),pitch=Math.min(80,Math.floor(304/rows)),bh=pitch-4;
+  // Rows shrink when the list needs a fifth row (the cluster's seventeen layouts); (1.7.13) five columns from twenty-one on.
+  const list=designList(d,this.config()),cols=list.length>20?5:4,rows=Math.ceil(list.length/cols),pitch=Math.min(80,Math.floor(304/rows)),bh=pitch-4,step=cols===5?293:366,bw=step-12;
   const now=designNow(cfg,d);
-  list.forEach((st,i)=>{const x=84+(i%4)*366,y=138+Math.floor(i/4)*pitch,on=st===now;
-   if(JAM[st]){this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
-    const pc=Object.assign({},previewBase());pc[d+'Design']='own';pc[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';const painter=d==='cluster'?CLUSTER:HUD,pw=Math.min(330,(bh-24)*painter.W/painter.H);
+  list.forEach((st,i)=>{const x=84+(i%cols)*step,y=138+Math.floor(i/cols)*pitch,on=st===now;
+   if(JAM[st]){this.button(cv,targets,'',x,y,bw,bh,()=>this.pickLayout(i),on,'rl-'+st);
+    const pc=Object.assign({},previewBase());pc[d+'Design']='own';pc[d+'AlertStyle']=st==='jam-circle'?'circle':'bar';const painter=d==='cluster'?CLUSTER:HUD,pw=Math.min(bw-24,(bh-24)*painter.W/painter.H);
     cached(cv,'jam|'+d+'|'+st+'|'+require('./strings').language()+'|sample',x+8,y+4,pw,painter.H*pw/painter.W+2,(c,px,py)=>this.preview(c,pc,px,py,pw,d));
-    cv.text(tr(JAM[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
+    cv.text(tr(JAM[st]),x+bw-8,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    // (1.6.17) the cluster's Music layout: the album cover filling the display (cover-fill.js), a sample cover
-   if(d==='cluster'&&st==='music'){this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);const ph=bh-24,pw=Math.round(ph*1088/480);
+   if(d==='cluster'&&st==='music'){this.button(cv,targets,'',x,y,bw,bh,()=>this.pickLayout(i),on,'rl-'+st);const ph=bh-24,pw=Math.round(ph*1088/480);
     cached(cv,'fill|'+d+'|sample',x+8,y+4,pw,ph,(c,px,py)=>require('./cover-fill').sketch(c,'fill',null,px,py,pw,ph));
-    cv.text(tr(RL.NAMES[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
+    cv.text(tr(RL.NAMES[st]),x+bw-8,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
+   if(st==='none'){this.button(cv,targets,'',x,y,bw,bh,()=>this.pickLayout(i),on,'rl-none');cv.text(tr('Features only'),x+10,y+22,15,'#7d8794',{literal:true});cv.text(tr(RL.NAMES[st]),x+bw-8,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});return;}
    const k=Math.min(200/RL.IW,(bh-24)/RL.heightOf(st));
-   this.button(cv,targets,'',x,y,354,bh,()=>this.pickLayout(i),on,'rl-'+st);
+   this.button(cv,targets,'',x,y,bw,bh,()=>this.pickLayout(i),on,'rl-'+st);
    // whether the layout draws the auxiliary items as bar gauges in gauge mode, or as text only
-   const g=RL.GAUGE_LAYOUTS.includes(st);cv.text(tr(g?'Gauge support':'Text only'),x+346,y+22,15,g?'#5ee08f':'#7d8794',{align:'right',literal:true});
+   const g=RL.GAUGE_LAYOUTS.includes(st);cv.text(tr(g?'Gauge support':'Text only'),x+bw-8,y+22,15,g?'#5ee08f':'#7d8794',{align:'right',literal:true});
    sample[d+'Design']='rl-'+st;const shown=Object.assign({},state,{config:Object.assign({},sample),aux:Object.assign({gLat:0.3,gLong:-0.25,gforce:0.39},state.aux)});
    cached(cv,'rl|'+d+'|'+st+'|'+require('./strings').language()+'|sample',x+8,y+4,RL.IW*k+2,RL.heightOf(st)*k+2,(c,px,py)=>RL.paint(c,shown,k,px,py,0,d));
-   cv.text(tr(RL.NAMES[st]),x+346,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});
+   cv.text(tr(RL.NAMES[st]),x+bw-8,y+bh-6,17,on?'#ffffff':'#b8c5d4',{align:'right',literal:true});
   });
   // (1.6.89, the user) the M mark shown or not, chosen with the layout; while shown it is a part of its own on Position / size
   if(this.markButton(cfg))this.button(cv,targets,tr('M mark')+' · '+tr(D.markOn(cfg,d)?'On':'Off'),84,448,420,64,()=>this.toggleMark(),D.markOn(cfg,d),'rl-mmark');
@@ -839,9 +844,9 @@ class SettingsPage{
   this.backButton(cv,targets);
  }
  // not on the cluster's Music layout: the album cover fills it
- markButton(cfg){return !(this.display()==='cluster'&&cfg.clusterDesign==='rl-music');}
+ markButton(cfg){return !n0(cfg,this.display())&&!(this.display()==='cluster'&&cfg.clusterDesign==='rl-music');}
  // the Music layout has no such figures
- nixieButton(cfg){return this.display()==='hud'&&cfg.hudDesign!=='rl-music';}
+ nixieButton(cfg){return this.display()==='hud'&&cfg.hudDesign!=='rl-music'&&cfg.hudDesign!=='rl-none';}
  pickSwitches(cfg){return (this.markButton(cfg)?['mmark']:[]).concat(this.nixieButton(cfg)?['nixie']:[]);}
  toggleNixie(){this.settings.set('hudRlNixieHidden',D.nixieOn(this.config()));this.changed();}
  // (1.6.89, the user: in the BC mode screens too) a page set up again: its M mark button (1.6.105: and the nixie digits') as that page has it
@@ -2538,7 +2543,7 @@ class SettingsPage{
  arrangeChips(cfg){const face=D.partsFor('hud',this.withMark(cfg)).map((p,i)=>({p,i,kind:null,id:'partL'+i})),
   all=FEATURE_PARTS.map((p,i)=>({p,i,kind:'features',id:'part'+i})),ar=c=>c.p.kind==='arnav';
   // (the user) AR navigation is a HUD layout, not a feature: its parts in the layout's row, only with that layout
-  const own=face.filter(c=>!this.partGone(cfg,c.p));return {face:cfg.hudDesign==='rl-arnav'?own.concat(all.filter(ar)):own,feat:all.filter(c=>!ar(c))};}
+  const own=face.filter(c=>!this.partGone(cfg,c.p));return {face:n0(cfg,'hud')?[]:cfg.hudDesign==='rl-arnav'?own.concat(all.filter(ar)):own,feat:all.filter(c=>!ar(c))};}
  // (the user) the layout and its parts are not switched on and off here; one hidden before 1.6.84 can still be brought back
  // (1.7.11, the user) but the M mark: in the layout's row also while it is off, switched on and off here as on the design screen
  isMark(p){return !p.kind&&/^(Rl)?Mark$/.test(p.key);}
