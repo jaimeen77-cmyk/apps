@@ -26,6 +26,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - **The car shows page 1: match** in the **BC pages** row of the HUD and Cluster display settings: step the car's BC to its first page, press it, and the Redline screen is at page 1 too.
 - **Start: the first page** was only about the next start of the app, so pressing it changed nothing on the display. It is named **App start: page 1 / last page** now.
 - **Alert sounds** opens from **Basic → Alerts** too; it stays at the end of **HUD lamps** as well.
+- **Each alert's own window chooses its sound**: cut-in, pedestrian / cyclist, tyre pressure, ice, rest, battery low, door open. Off / on, `<` number `>`, Listen (only standing still); the same settings as the Alert sounds screen.
 - The lead-car helper and the phone app are unchanged. Not tried in a car yet.
 
 ## 1.7.29: the bar and the circle alert as one on the phone too

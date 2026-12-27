@@ -1142,7 +1142,8 @@ class SettingsPage{
   [['off',tr('Off')]].concat(D.REST_HOURS.map((h,i,a)=>[h,restHours(h)+(i===a.length-1?' '+tr('driving'):'')])).forEach((o,i)=>this.button(cv,local,o[1],420+i*210,146,200,56,()=>{if(o[0]==='off')S('hudRest','off');else{this.settings.set('hudRest','on');S('hudRestHours',o[0]);}},o[0]==='off'?cfg.hudRest!=='on':cfg.hudRest==='on'&&cfg.hudRestHours===o[0],'rest-hudRestHours-'+o[0]));
   cv.text(tr('Again'),100,252,24,'#f3f5f7',{literal:true});
   [['30m',tr('Every 30 min')],['once',tr('Only once')]].forEach((o,i)=>this.button(cv,local,o[1],420+i*310,214,300,56,()=>S('hudRestRepeat',o[0]),(cfg.hudRestRepeat==='once'?'once':'30m')===o[0],'rest-hudRestRepeat-'+o[0]));
-  cv.text(tr('Show'),100,320,24,'#f3f5f7',{literal:true});cv.text(tr('10 s'),420,320,24,'#f3f5f7',{literal:true});
+  cv.text(tr('Show'),1080,252,24,'#f3f5f7',{literal:true});cv.text(tr('10 s'),1230,252,24,'#f3f5f7',{literal:true});
+  this.soundRow(cv,local,cfg,'soundRest',282,56,cfg.hudRest!=='on');
   const d=r&&typeof r.driven==='number'?Math.floor(r.driven/60000):null;
   cv.text(!r?tr('waiting for the background app'):d===null?tr('Driving now')+': --':tr('Driving now')+' '+Math.floor(d/60)+':'+('0'+d%60).slice(-2)+(cfg.hudRest==='on'?' · '+tr('alert at')+' '+restHours(cfg.hudRestHours):''),100,372,20,'#ffad45',{literal:true});
   cv.text(tr('The time since the engine started. With the engine off for more than 15 min it starts again.'),100,402,17,'#a8b6c8',{literal:true});
@@ -1150,16 +1151,29 @@ class SettingsPage{
   this.button(cv,local,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.restReturn=true;this.openLayout('features','Danger');},false,'rest-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
+ // The car's sounds: the next / previous one (the car's own list when it gives one, else 0-255); a sound played now (standing still)
+ soundStep(v,d){const g=this.liveState&&this.liveState.gong,snd=g&&Array.isArray(g.sounds)?g.sounds:[];if(!snd.length)return (v+d+256)%256;const i=snd.findIndex(x=>x[0]===v);return i<0?snd[0][0]:snd[(i+d+snd.length)%snd.length][0];}
+ soundPlay(v){this.settings.set('gongTestId',v);this.settings.set('gongTestAt',Date.now());this.changed();}
+ // (1.7.30, the user) an alert's sound in its own window, as in Alert sounds (the same settings): off / on, < number >, Listen
+ soundRow(cv,local,cfg,key,y,h,dim,note){
+  const L={literal:true},on=cfg[key]==='on',id=typeof cfg[key+'Id']==='number'?cfg[key+'Id']:16,set=(k,v)=>{this.settings.set(k,v);this.changed();},base=y+Math.round(h/2)+10;
+  const go=d=>{const v=this.soundStep(id,d);this.settings.set(key+'Id',v);this.soundPlay(v);};
+  cv.text(tr('Sound'),100,base,24,'#f3f5f7',L);
+  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*160,y,150,h,()=>set(key,o[0]),(on?'on':'off')===o[0],key+'-'+o[0]));
+  this.button(cv,local,'<',756,y,90,h,()=>go(-1),false,key+'-prev');
+  const n=String(id);cv.text(n,890-cv.textWidth(n,26,L)/2,base,26,on?'#ffad45':'#a8b6c8',L);
+  this.button(cv,local,'>',934,y,90,h,()=>go(1),false,key+'-next');
+  this.button(cv,local,tr('Listen'),1040,y,190,h,()=>this.soundPlay(id),false,key+'-listen');
+  if(dim)cv.roundRect(420,y,310,h,6,[0,0,0,140]);
+  cv.text(tr(note||'Listen: only standing still'),1250,base-2,17,'#a8b6c8',L);
+ }
  // (1.6.119, the user) Cut-in, Pedestrian / cyclist: off or on, its sound, where it shows
  drawRoadAlert(cv,cfg,targets,item){
   const local=[],S=(k,v)=>{this.settings.set(k,v);this.changed();},on=cfg[item.key]!=='off',x=this.liveState&&this.liveState.laneLines;
   cv.text(tr(item.label),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr(item.label),item.key);
   cv.text(tr('Alert'),100,184,24,'#f3f5f7',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*210,146,200,56,()=>S(item.key,o[0]),(on?'on':'off')===o[0],item.key+'-'+o[0]));
-  cv.text(tr('Sound'),100,252,24,'#f3f5f7',{literal:true});
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*210,214,200,56,()=>S(item.sound,o[0]),(cfg[item.sound]==='on'?'on':'off')===o[0],item.sound+'-'+o[0]));
-  if(!on)cv.roundRect(420,214,410,56,6,[0,0,0,140]);
-  cv.text(tr('Which sound: HUD lamps → Alert sounds'),850,250,17,'#a8b6c8',{literal:true});
+  this.soundRow(cv,local,cfg,item.sound,214,56,!on);
   cv.text(tr('Show'),100,314,24,'#f3f5f7',{literal:true});cv.text(tr('Up to 2 s'),420,314,24,'#f3f5f7',{literal:true});
   cv.text(tr('Lead-car helper')+': '+(!x?tr('waiting for the background app'):x.helper==='connected'?tr('connected'):x.helper==='connecting'?tr('waiting'):tr('not installed (Store: Cluster Redline lead-car helper)')),100,350,20,'#ffad45',{literal:true});
   cv.text(tr('With the lane lines off it shows as an alert badge; with them on, on the lane picture.'),100,380,17,'#a8b6c8',{literal:true});
@@ -1187,6 +1201,7 @@ class SettingsPage{
   cv.text(tr('Battery low'),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr('Battery low'),'hudBattery');
   cv.text(tr('Battery low'),100,184,24,'#f3f5f7',{literal:true});
   [['off',tr('Off')]].concat(D.BATTERY_LOWS.map((x,i,a)=>[x,x+'%'+(i===a.length-1?' '+tr('below'):'')])).forEach((o,i)=>this.button(cv,local,o[1],420+i*170,146,160,56,()=>{if(o[0]==='off')S('hudBattery','off');else{this.settings.set('hudBattery','on');S('hudBatteryLow',o[0]);}},o[0]==='off'?cfg.hudBattery!=='on':cfg.hudBattery==='on'&&cfg.hudBatteryLow===o[0],'battery-hudBatteryLow-'+o[0]));
+  this.soundRow(cv,local,cfg,'soundBattery',214,56,cfg.hudBattery!=='on');
   cv.text(tr('Show'),100,320,24,'#f3f5f7',{literal:true});cv.text(tr('10 s'),420,320,24,'#f3f5f7',{literal:true});
   cv.text(!b?tr('waiting for the background app'):typeof b.charge==='number'?tr('Battery charge now')+' '+Math.round(b.charge)+'% ('+tr('the value the car sends')+')':tr('Battery charge now')+': '+tr('nothing received yet'),100,372,20,'#ffad45',{literal:true});
   cv.text(tr('Checked once within 1 min of the engine starting. Under the limit: a 10 s alert.'),100,402,17,'#a8b6c8',{literal:true});
@@ -1199,16 +1214,17 @@ class SettingsPage{
  drawIce(cv,cfg,targets){
   const local=[],t=this.liveState&&this.liveState.ice;
   cv.text(tr('Ice warning')+' · '+tr('Cold tyres'),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr('Ice warning')+' · '+tr('Cold tyres'),'hudIce');
-  const row=(label,y,opts,on,bw)=>{cv.text(tr(label),100,y+38,24,'#f3f5f7',{literal:true});opts.forEach((o,i)=>this.button(cv,local,o[1],420+i*(bw+10),y,bw,56,()=>{o[2]();this.changed();},on(o[0]),'ice-'+{'Ice warning (outside)':'hudIce','Cold tyres':'hudIceCold','Show':'hudIceShow'}[label]+'-'+o[0]));};
+  const row=(label,y,opts,on,bw)=>{cv.text(tr(label),100,y+34,24,'#f3f5f7',{literal:true});opts.forEach((o,i)=>this.button(cv,local,o[1],420+i*(bw+10),y,bw,48,()=>{o[2]();this.changed();},on(o[0]),'ice-'+{'Ice warning (outside)':'hudIce','Cold tyres':'hudIceCold','Show':'hudIceShow'}[label]+'-'+o[0]));};
   const S=(k,v)=>this.settings.set(k,v);
   row('Ice warning (outside)',146,[['off',tr('Off'),()=>S('hudIce','off')]].concat(D.ICE_TEMPS.map((x,i,a)=>[x,x+'°C'+(i===a.length-1?' '+tr('or under'):''),()=>{S('hudIce','on');S('hudIceTemp',x);}])),x=>x==='off'?cfg.hudIce!=='on':cfg.hudIce==='on'&&cfg.hudIceTemp===x,140);
-  row('Cold tyres',214,[['off',tr('Off'),()=>S('hudIceCold','off')]].concat(D.ICE_COLD_TEMPS.map((x,i,a)=>[x,x+'°C'+(i===a.length-1?' '+tr('below'):''),()=>{S('hudIceCold','on');S('hudIceColdTemp',x);}])),x=>x==='off'?cfg.hudIceCold!=='on':cfg.hudIceCold==='on'&&cfg.hudIceColdTemp===x,140);
-  row('Show',282,[['always',tr('Always'),()=>S('hudIceShow','always')],['10s',tr('10 s at each start'),()=>S('hudIceShow','10s')]],x=>(cfg.hudIceShow==='10s'?'10s':'always')===x,380);
+  row('Cold tyres',199,[['off',tr('Off'),()=>S('hudIceCold','off')]].concat(D.ICE_COLD_TEMPS.map((x,i,a)=>[x,x+'°C'+(i===a.length-1?' '+tr('below'):''),()=>{S('hudIceCold','on');S('hudIceColdTemp',x);}])),x=>x==='off'?cfg.hudIceCold!=='on':cfg.hudIceCold==='on'&&cfg.hudIceColdTemp===x,140);
+  row('Show',252,[['always',tr('Always'),()=>S('hudIceShow','always')],['10s',tr('10 s at each start'),()=>S('hudIceShow','10s')]],x=>(cfg.hudIceShow==='10s'?'10s':'always')===x,380);
   const T=t&&t.tyre,f=c=>T&&typeof T[c]==='number'?String(Math.round(T[c])):'--',o=t&&typeof t.outside==='number'?t.outside.toFixed(1)+'°C':'--';
   const now=!t?tr('waiting for the background app'):tr('Outside')+' '+o+' · '+tr('Tyres')+' '+tr('front')+' '+f('FL')+' / '+f('FR')+' · '+tr('rear')+' '+f('RL')+' / '+f('RR')+'°C';
-  cv.text(now,100,372,20,'#ffad45',{literal:true});
-  cv.text(tr('Ice warning: the car\'s outside temperature. Cold tyres: the air in the tyres, as the TPMS reads it.'),100,402,17,'#a8b6c8',{literal:true});
-  cv.text(tr('Both at once show in one badge. Only values already read; drawn again only when they change.'),100,426,17,'#a8b6c8',{literal:true});
+  this.soundRow(cv,local,cfg,'soundIce',305,48,cfg.hudIce!=='on'&&cfg.hudIceCold!=='on');
+  cv.text(now,100,380,20,'#ffad45',{literal:true});
+  cv.text(tr('Ice warning: the car\'s outside temperature. Cold tyres: the air in the tyres, as the TPMS reads it.'),100,406,17,'#a8b6c8',{literal:true});
+  cv.text(tr('Both at once show in one badge. Only values already read; drawn again only when they change.'),100,429,17,'#a8b6c8',{literal:true});
   this.button(cv,local,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.iceReturn=true;this.openLayout('features','Danger');},false,'ice-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -1217,17 +1233,18 @@ class SettingsPage{
  drawTpms(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},T=require('./tpms-hud'),t=this.liveState&&this.liveState.tpms,u=cfg.hudTpmsUnit;
   cv.text(tr('Tyre pressure alert'),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr('Tyre pressure alert'),'hudTpms');
-  const row=(label,y,opts,key,val,bw,x0)=>{cv.text(tr(label),x0?x0-90:100,y+38,24,'#f3f5f7',{literal:true});opts.forEach((o,i)=>this.button(cv,local,o[1],(x0||420)+i*(bw+10),y,bw,56,o[2]||(()=>set(key,o[0])),val===o[0],'tpms-'+key+'-'+o[0]));};
+  const row=(label,y,opts,key,val,bw,x0)=>{cv.text(tr(label),x0?x0-90:100,y+34,24,'#f3f5f7',{literal:true});opts.forEach((o,i)=>this.button(cv,local,o[1],(x0||420)+i*(bw+10),y,bw,48,o[2]||(()=>set(key,o[0])),val===o[0],'tpms-'+key+'-'+o[0]));};
   row('HUD pressure alert',146,[['off',tr('Off')],['on',tr('On')]],'hudTpms',cfg.hudTpms,250);
   // the unit: the limit kept, as the nearest step of the new unit
   row('Unit',146,D.TPMS_UNITS.map(x=>[x,T.unitName(x),()=>{this.settings.set('hudTpmsUnit',x);this.settings.set('hudTpmsLow',D.tpmsLowIn(x,cfg.hudTpmsLow,u));this.changed();}]),'hudTpmsUnit',u,140,1080);
-  row('Alert under',214,D.TPMS_LOWS[u].map(x=>[x,String(x)+(x===D.TPMS_LOWS[u][D.TPMS_LOWS[u].length-1]?' '+T.unitName(u):'')]),'hudTpmsLow',cfg.hudTpmsLow,128);
-  row('Show',282,[['always',tr('Always while low')],['10s',tr('10 s at each start')]],'hudTpmsShow',cfg.hudTpmsShow,380);
+  row('Alert under',199,D.TPMS_LOWS[u].map(x=>[x,String(x)+(x===D.TPMS_LOWS[u][D.TPMS_LOWS[u].length-1]?' '+T.unitName(u):'')]),'hudTpmsLow',cfg.hudTpmsLow,128);
+  row('Show',252,[['always',tr('Always while low')],['10s',tr('10 s at each start')]],'hudTpmsShow',cfg.hudTpmsShow,380);
   const P=t&&t.bar,f=c=>P&&typeof P[c]==='number'?T.shown(P[c],u):'--';
   const now=!t?tr('waiting for the background app'):!P?tr('Tyre pressure')+': '+tr('nothing received yet'):tr('Tyre pressure')+' · '+tr('front')+' '+f('FL')+' / '+f('FR')+' · '+tr('rear')+' '+f('RL')+' / '+f('RR')+' '+T.unitName(u)+(t.low&&t.low.length?' · '+tr('Pressure low'):'');
-  cv.text(now,100,372,20,t&&t.low&&t.low.length?'#ffb020':'#ffad45',{literal:true});
-  cv.text(tr('When a tyre is under the limit a badge shows on the HUD. The car sends 0.1 bar steps (about 1.5 psi).'),100,402,17,'#a8b6c8',{literal:true});
-  cv.text(tr('Apart from the car\'s own warning. Just after driving (warm tyres) the pressure reads 0.2 to 0.3 bar higher.'),100,426,17,'#a8b6c8',{literal:true});
+  this.soundRow(cv,local,cfg,'soundTpms',305,48,cfg.hudTpms!=='on');
+  cv.text(now,100,380,20,t&&t.low&&t.low.length?'#ffb020':'#ffad45',{literal:true});
+  cv.text(tr('When a tyre is under the limit a badge shows on the HUD. The car sends 0.1 bar steps (about 1.5 psi).'),100,406,17,'#a8b6c8',{literal:true});
+  cv.text(tr('Apart from the car\'s own warning. Just after driving (warm tyres) the pressure reads 0.2 to 0.3 bar higher.'),100,429,17,'#a8b6c8',{literal:true});
   this.button(cv,local,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.tpmsReturn=true;this.openLayout('features','Danger');},false,'tpms-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -1767,10 +1784,9 @@ class SettingsPage{
  // (1.4.41) The alerts' sounds: two columns, each its name, On / Off and Listen (its sound named below it)
  // (1.6.8) twelve: two columns of six, rows of 50
  drawAlertSounds(cv,cfg,targets){
-  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},g=this.liveState&&this.liveState.gong,snd=g&&Array.isArray(g.sounds)?g.sounds:[];
+  const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();};
   cv.text(tr('Alert sounds'),100,126,32,'#ef4050',{literal:true});
   const name=v=>String(v);
-  const step=(v,d)=>{if(!snd.length)return (v+d+256)%256;const i=snd.findIndex(x=>x[0]===v);if(i<0)return snd[0][0];return snd[(i+d+snd.length)%snd.length][0];};
   ALERT_SOUNDS.forEach(([key,label],i)=>{const half=Math.ceil(ALERT_SOUNDS.length/2),x=i<half?84:816,y=146+(i%half)*50,on=cfg[key]==='on',id=typeof cfg[key+'Id']==='number'?cfg[key+'Id']:16;
    // (the door and the headway: when, in a small third line)
    const note=key==='soundBlind'?tr('Also with side lanes on (blind spot signs off)'):key==='soundDoor'?tr('every 5 s while driving with a door open'):key==='soundHeadway'?tr('under 0.5 s and closing in (stricter than the red)'):'';
@@ -1779,10 +1795,9 @@ class SettingsPage{
    [['on','On'],['off','Off']].forEach((o,j)=>this.button(cv,local,tr(o[1]),x+262+j*96,y,90,44,()=>set(key,o[0]),(on?'on':'off')===o[0],key+'-'+o[0]));
    // (1.4.52) some sounds are not heard in some cars: < / > change the warning's sound number (no names) and keep it at
    // once, playing it (standing still); Listen plays it again
-   const play=v=>{this.settings.set('gongTestId',v);set('gongTestAt',Date.now());};
-   this.button(cv,local,'<',x+458,y,76,44,()=>{const v=step(id,-1);this.settings.set(key+'Id',v);play(v);},false,key+'-prev');
-   this.button(cv,local,'>',x+540,y,76,44,()=>{const v=step(id,1);this.settings.set(key+'Id',v);play(v);},false,key+'-next');
-   this.button(cv,local,tr('Listen'),x+622,y,106,44,()=>play(id),false,key+'-listen');});
+   this.button(cv,local,'<',x+458,y,76,44,()=>{const v=this.soundStep(id,-1);this.settings.set(key+'Id',v);this.soundPlay(v);},false,key+'-prev');
+   this.button(cv,local,'>',x+540,y,76,44,()=>{const v=this.soundStep(id,1);this.settings.set(key+'Id',v);this.soundPlay(v);},false,key+'-next');
+   this.button(cv,local,tr('Listen'),x+622,y,106,44,()=>this.soundPlay(id),false,key+'-listen');});
   cv.text(tr('< > change the sound number: the last one shown is kept and plays once (standing still). Not heard in this car: try another.'),100,474,17,'#91a1b6',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
@@ -1936,13 +1951,14 @@ class SettingsPage{
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();};
   cv.text(tr('Door-open warning'),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr('Door-open warning'),'Door');
   [['on','On'],['off','Off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*740,146,712,64,()=>set('hudDoorAlert',o[0]),cfg.hudDoorAlert===o[0],'door-'+o[0]));
-  cv.text(tr('While a door, the hood or the trunk is open: the car on the HUD with what is open in red.'),100,262,24,'#c1cddd',{literal:true});
-  cv.text(this.doorValue(cfg),100,300,22,'#91a1b6',{literal:true});
+  this.soundRow(cv,local,cfg,'soundDoor',220,52,cfg.hudDoorAlert!=='on','every 5 s while driving');
+  cv.text(tr('While a door, the hood or the trunk is open: the car on the HUD with what is open in red.'),100,308,22,'#c1cddd',{literal:true});
+  cv.text(this.doorValue(cfg),100,336,20,'#91a1b6',{literal:true});
   // the hood and the trunk: the names found in the car's door status (or not), and what else it carries
   const d=this.liveState&&this.liveState.doors;
   if(d&&d.received){const l=d.lids||{},f=k=>l[k]?l[k]:tr('not found');
-   cv.text(tr('Hood')+': '+f('hood')+' · '+tr('Trunk')+': '+f('trunk'),100,338,20,'#91a1b6',{literal:true});
-   const names=(d.names||[]).join(', ');if(names)cv.text(tr('Also from the car')+': '+(names.length>150?names.slice(0,150)+'…':names),100,370,17,'#7f8b9a',{literal:true});}
+   cv.text(tr('Hood')+': '+f('hood')+' · '+tr('Trunk')+': '+f('trunk'),100,362,19,'#91a1b6',{literal:true});
+   const names=(d.names||[]).join(', ');if(names)cv.text(tr('Also from the car')+': '+(names.length>150?names.slice(0,150)+'…':names),100,386,16,'#7f8b9a',{literal:true});}
   // (1.3.109) Position / size: Basic → HUD position / size → HUD features
   cv.text(tr('Hidden: while it shows, the HUD parts it overlaps go out of the way. Not hidden: they stay.'),100,410,18,'#a8b6c8',{literal:true});this.underButton(cv,local,cfg,'hudDoorClear',84);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);

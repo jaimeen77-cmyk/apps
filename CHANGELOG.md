@@ -6,7 +6,8 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 
 - The user: the first page found in the car and *Start: the first page* pressed, nothing happens; the BC screen should be put to it. That button only chose where the next start of the app begins counting. New beside it: **The car shows page 1: match** puts the count to the first page and shows its screen at once, and says so for four seconds, also when it was there already. The setting is named **App start: page 1 / last page**. On the HUD's and the cluster's first screen.
 - The user: the warning sounds' settings are gone. They were where they have been, the last row of *HUD lamps*, not among the alerts: **Alert sounds** is in *Basic → Alerts* too now.
-- The helper and the phone app are unchanged. Not tried in a car. Test: `bc-sync`.
+- The user: the alerts need the window that chooses the sound. The chooser of the *Alert sounds* screen (off / on, `<` number `>`, Listen) is in each alert's own window: cut-in, pedestrian / cyclist (these had off / on only), tyre pressure, ice and cold tyres, rest, battery low, door open. The same settings as that screen. The engine warm-up, the DPF and the vehicle alerts (speeding, school zone, camera) have no sound in the app.
+- The helper and the phone app are unchanged. Not tried in a car. Tests: `bc-sync`, `alert-sounds`.
 
 ## HUD Redline 1.7.29 (the bar and the circle alert as one on the phone)
 
