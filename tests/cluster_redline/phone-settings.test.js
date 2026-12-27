@@ -100,4 +100,25 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     assert.deepStrictEqual(Engine.withCommon(got, c, false), got, 'again: nothing more'); assert.deepStrictEqual(Engine.check(copy(got)), got); const n = Engine.withCommon(null, c, true); assert.deepStrictEqual(Engine.common(n), c, 'a new one, on the small HUD'); assert.strictEqual(n.hudDesign, new Engine(null, true).values().hudDesign); D.setSmallHud(false);
     ['hudDesign', 'hudAuxConfig', 'hudRlLayouts', 'hudHeadwayOffsetX', 'hudAccScale'].forEach((k) => assert(!(k in Engine.common(was)), k)); assert.deepStrictEqual(Engine.withCommon(was, null, false), was);
 }
+// (1.29, the user) KakaoTalk, texts and calls: one button where parts are moved, their switches apart
+{
+    const e = new Engine(null, false), msg = () => e.movable().filter((x) => /^(Kakao|Sms|Tel)$/.test(x.key)); ['Kakao', 'Sms', 'Tel'].forEach((k) => e.toggle(f(e, k).id, true));
+    assert.strictEqual(msg().length, 1); assert.strictEqual(e.nameOf(msg()[0]), '카톡·문자·전화'); e.select(f(e, 'Tel').id); assert.strictEqual(msg()[0].key, 'Tel', 'the one chosen stays chosen'); assert.strictEqual(e.movable().length, e.features().filter((x) => x.on).length - 2);
+    e.toggle(f(e, 'Sms').id, false); assert.strictEqual(e.nameOf(msg()[0]), '카톡·전화'); assert.strictEqual(e.items().filter((x) => /^(Kakao|Sms|Tel)$/.test(x.key)).length, 3);
+    const was = JSON.stringify(e.values()); e.turnOff(msg()[0]); assert.strictEqual(msg().length, 0); assert(['Kakao', 'Sms', 'Tel'].every((k) => !f(e, k).on)); e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back'); assert.strictEqual(e.nameOf(f(e, 'Light')), f(e, 'Light').name);
+}
+// (1.29, the user) the width and the height alone, as in the car, where the part can be stretched
+{
+    const e = new Engine(null, false); e.select('f:Headway'); assert(e.axes()); const was = e.size().v; e.setAxis('w'); assert.deepStrictEqual([e.axis(), e.size().v, e.size().hi], ['w', 100, 130]); e.setSize(120); assert.strictEqual(e.size().v, 120); assert.strictEqual(e.values().hudHeadwayScaleX, 120);
+    e.settle(); e.setAxis('h'); assert.deepStrictEqual([e.size().v, e.size().lo], [100, 95]); e.setAxis('both'); assert.strictEqual(e.size().v, was); assert(e.undo()); assert.strictEqual(e.config().hudHeadwayScaleX, 100); e.toggle(f(e, 'Kakao').id, true); e.select(f(e, 'Kakao').id); assert(!e.axes()); e.setAxis('w'); assert.strictEqual(e.axis(), 'both');
+}
+// (1.29, the user) several chosen: one distance for all, held at the edge, one step back; a whole and its part never both
+[null, 'classic', 'arc'].forEach((design) => [false, true].forEach((small) => {
+    const e = new Engine(null, small), d = e.designs().map((x) => x.id); if (design) e.setDesign(d[design === 'arc' ? d.length - 1 : 3]); const l = ['f:Direction', 'f:Lanes'].concat(e.layoutParts().filter((c) => c.on).slice(1, 3).map((c) => c.id)); e.several(true); l.forEach((id) => assert(e.pick(id).ok, id)); if (e.many.length < 3) assert.fail('chosen: ' + e.many);
+    const at = () => e.chosen().map((c) => e.rects(c)[0]), a = at(), start = JSON.stringify(e.values()), same = (b, why) => { const m = b.map((r, i) => [r.x - a[i].x, r.y - a[i].y]); m.forEach((x) => assert(Math.abs(x[0] - m[0][0]) <= 1.6 && Math.abs(x[1] - m[0][1]) <= 1.6, why + ' ' + e.design() + ' ' + small + ' ' + JSON.stringify(m))); return m[0]; };
+    for (let i = 0; i < 12; i++) e.nudge(0, 1); for (let i = 0; i < 12; i++) e.nudge(-1, 0); same(at(), 'arrows'); e.undo(); assert.strictEqual(JSON.stringify(e.values()), start, 'arrows: one step back');
+    const s = e.dragStart(); e.drag(s, -900, -900); e.settle(); const m = same(at(), 'edge'); at().forEach((r) => assert(r.x >= D.HUD_VIEW.x - 2 || m[0] === 0, 'inside')); assert.strictEqual(e.nudge(-1, 0), false); e.undo(); assert.strictEqual(JSON.stringify(e.values()), start);
+    e.many = []; e.pick('f:Lanes'); e.several(false); assert.strictEqual(e.sel, 'f:Lanes'); assert.strictEqual(e.many, null);
+}));
+{ const e = new Engine(null, false); e.toggle(f(e, 'Turn').id, true); const s = e.sides(f(e, 'Turn'))[0]; e.several(true); e.many = []; e.pick('f:Turn'); assert.deepStrictEqual(e.pick(s.id).out, [f(e, 'Turn').name]); assert.deepStrictEqual(e.many, [s.id]); assert.strictEqual(e.pick('f:Pdc').ok, f(e, 'Pdc').on); }
 console.log('PASS: every feature\'s settings from the phone app'); process.exit(0);

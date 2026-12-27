@@ -21,9 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.12: the phone's display turned with a button
+## 1.7.12: more under 배치 (Arrangement) in the phone app
 
-- With the phone's auto-rotate off too: with a screen open under 꾸미기 (Decorate), **가로** (landscape) shows the picture large on the phone's side; **세로** (portrait) under it or the back key brings it back.
+- **가로모드 전환** (landscape) lays the phone's display on its side, with its auto-rotate off too; **세로모드 전환** (portrait) or the back key brings it back.
+- **여러 개 선택** (choose several), or a long press on a part: choose several and move them together, the distances between them kept.
+- The size can be changed as a whole, or the width or the height alone, as in the car.
+- KakaoTalk, texts and calls share one place and are now one button there.
 - Phone app 1.29, lead-car helper 0.15.35. Not tried on a phone yet.
 
 ## 1.7.11: the danger alerts in one place, the features by kind

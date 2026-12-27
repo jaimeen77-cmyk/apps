@@ -2,9 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.12 (the phone's display turned with a button)
+## HUD Redline 1.7.12 (the phone's 배치: display turned, several parts, width and height)
 
-- The user: with the phone's auto-rotate off, a button in the phone app should lay the display on its side and bring it back. HUD message app **1.29** (lead-car helper 0.15.35): with a screen open under 꾸미기 (Decorate), **가로** beside the undo button shows the picture large; **세로** in the row under it, or the back key, brings it back. Afterwards the phone turns the display by its own setting again. Not on tablets.
+- The user, for the phone app's 꾸미기 → 배치 (Arrangement), from mock-ups. HUD message app **1.29** (lead-car helper 0.15.35).
+- With the phone's auto-rotate off, **가로모드 전환** under the tabs lays the display on its side; **세로모드 전환** in the row under the picture, or the back key, brings it back. Afterwards the phone turns the display by its own setting again. Not on tablets.
+- **여러 개 선택**, or a long press on a part: taps in the picture or the list take parts in or out, dragging one or the arrows moves all with the distances kept, held where the first one meets its edge; one step to undo. A whole and its part are never both chosen, they move together anyway. Sizes stay one by one.
+- The size as in the car: the whole, or the width or the height alone (70 to 145 %, at most 30 % apart).
+- KakaoTalk, texts and calls have one place, so they are one button there (카톡·문자·전화); their switches stay apart under 표시 항목.
 - The car app itself is as 1.7.11. Not tried on a real phone.
 
 ## HUD Redline 1.7.11 (the danger alerts in one place, the features by kind)
