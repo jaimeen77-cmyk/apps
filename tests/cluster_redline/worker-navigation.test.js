@@ -474,7 +474,7 @@ async function lanesOnlyNeedsNoHiddenRpmOrTurnData(){
   assert.strictEqual(h.worker.controller.navigation.maneuverVisible,false);assert(h.worker.controller.navigation.visible&&h.worker.controller.navigation.lanes);
   assert(!h.watches.some(w=>w.handlers.statusEngineSpeed2||w.handlers.conclusiveDart||w.iface===ROUTE_EVENTS||w.iface===HUD_GUIDANCE),'lane-only display does not request hidden RPM/turn/text streams');
   assert(h.polls.every(p=>p.field!=='conclusiveDart'));
-  // (1.7.13) the drive mode on the stock display: no guidance of ours over it
+  // (1.7.14) the drive mode on the stock display: no guidance of ours over it
   h.config.allHudOutput=h.config.sportHudOutput='stock';h.tick(1110);assert.strictEqual(h.worker.controller.hud.ref,0,'stock: no guidance');h.config.allHudOutput=h.config.sportHudOutput='redline';h.tick(1120);assert(h.worker.controller.hud.ref);
   h.config.hudLanesHidden=true;h.tick(1200);await flush();assert(h.watches.every(w=>w.sub.shutdowns===1));assert.strictEqual(h.worker.controller.hud.ref,0);
  }finally{h.worker.stop();await flush();h.stopped();}

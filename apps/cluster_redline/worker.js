@@ -706,7 +706,7 @@ function start(ctx) {
               if (guideOn) { const face = guideFace.tick(at, { speed: v, gear: controller.gear, rpm: controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 1800 ? controller.policy.rpm : null, nav: controller.navigation, light: guideSeen.light, lead: guideSeen.lead, going: guideSeen.going, depart: config.hudHeadwayDepart !== 'off' });
                   controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : face; }
               else { if (guideFace.gear !== null || guideFace.speed !== null) guideFace.reset(); controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : null; } }
-            // (1.7.13, the user: "on the stock display, hide everything") a drive mode set to the stock display: the car's own HUD alone, no
+            // (1.7.14, the user: "on the stock display, hide everything") a drive mode set to the stock display: the car's own HUD alone, no
             // guidance, feature, message or greeting of ours over it; not while the settings screen previews the HUD. What is read,
             // the sounds and the cluster stay as they are. The mode not heard for a moment: the last one.
             if (controller.policy.mode) stockMode = controller.policy.mode;

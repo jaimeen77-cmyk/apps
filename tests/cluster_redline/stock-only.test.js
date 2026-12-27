@@ -1,5 +1,5 @@
 'use strict';
-// 1.7.13 (the user, from a cafe user's turn signals in Eco on the stock display): a drive mode of the HUD set to the stock display
+// 1.7.14 (the user, from a cafe user's turn signals in Eco on the stock display): a drive mode of the HUD set to the stock display
 // shows nothing of the app: no feature (the lane lines too, whatever their own drive modes say), no guidance, no greeting. The
 // other modes, the cluster and the settings' preview are as before. The real worker and overlays, a stand-in for the renderer.
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm'), { EventEmitter } = require('events');
@@ -44,6 +44,8 @@ async function start(set) {
     await b.run('ECO_PRO_EFFICIENT', 60); assert.strictEqual(b.seen().hud, 0); await b.run('COMFORT'); assert.strictEqual(b.seen().hud, on.hud, 'back in Comfort: all of it again'); b.stop();
     // the Redline app with its layout off: the features over the car's own HUD
     const f = await start({ hudModeSetup: setup('redline', 'redline', 'redline'), hudRpmGaugeHidden: true }); await f.run('COMFORT'); assert(f.seen().hud >= 1, 'the lanes over the stock HUD'); f.stop();
+    // 1.7.13's No layout: in Comfort the features show, in Eco on the stock display they do not
+    const n = await start({ hudModeSetup: setup('redline', 'redline', 'stock'), hudDesign: 'rl-none' }); await n.run('COMFORT'); const some = n.seen().hud; assert(some >= 3, 'No layout: lanes and turn signals: ' + some); await n.run('ECO_PRO_EFFICIENT'); assert.strictEqual(n.seen().hud, 0); await n.run('COMFORT'); assert.strictEqual(n.seen().hud, some); n.stop();
     // the greeting: on the cluster alone
     for (const out of ['redline', 'stock']) { const g = await start({ hudModeSetup: setup(out, out, out) }); G.driver('홍길동', false); await g.run('COMFORT', 60); assert(g.greeted.includes('map')); assert.strictEqual(g.greeted.includes('hud'), out === 'redline'); g.stop(); }
     console.log('PASS: a drive mode on the stock display shows nothing of the app on the HUD: turn signals, lanes, layout, greeting; preview, other modes and cluster as before');

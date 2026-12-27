@@ -43,7 +43,7 @@ for (const small of [false, true]) { D.setSmallHud(small);
         assert.strictEqual(outs(c), D.MODE_GROUPS.map((g) => D.modeSetup(P.settings(was), 'hud')[g].out).join()); assert(!c.has('undo'), 'once');
     } }
 D.setSmallHud(false);
-// (1.7.13, the user: "stock display means stock") the stock look: every drive mode on the stock display, no more questions, the
+// (1.7.14, the user: "stock display means stock") the stock look: every drive mode on the stock display, no more questions, the
 // features and the layout as they were set; nothing of the app drawn or previewed; and back exactly
 { const c = car({ hudWeather: 'change', hudHeadway: 'detail', hudDesign: 'rl-dial', hudModeSetup: mode('fav2', 'bc', 'redline', 'comfort') }), was = Object.assign({}, c.v); c.open(); c.tap('start'); c.tap('engine-diesel'); c.tap('look-' + FS.LOOKS.indexOf('stock')); assert.strictEqual(c.p.helper.step, 'view');
   const said = []; { const cv = new Canvas(1600, 520), t = cv.text; cv.text = function (x) { said.push(String(x)); return t.apply(this, arguments); }; c.p.draw(cv, '', {}); } assert(!said.includes(R('strings').tr('On')) && !said.includes(R('strings').tr('Off')), 'no list of alerts');

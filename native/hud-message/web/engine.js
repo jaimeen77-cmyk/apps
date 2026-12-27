@@ -71,7 +71,7 @@ class Engine {
     settle() { if (this.inOne) return; this.tag = null; if (this.history.length && this.history[this.history.length - 1] === JSON.stringify(this.values())) this.history.pop(); }
     undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; ASIDE.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; if (this.many) this.many = this.chosen().map((c) => c.id); return true; }
     // ---- the layout
-    designs() { const cfg = this.config(); return Object.keys(JAM).concat(RL.stylesFor('hud', cfg)).filter((s) => !NOT_HERE.includes(s)).map((s) => ({ id: s, name: tr(JAM[s] || RL.NAMES[s]) })); }
+    designs() { const cfg = this.config(); return ['none'].concat(Object.keys(JAM), RL.stylesFor('hud', cfg).filter((s) => s !== 'none')).filter((s) => !NOT_HERE.includes(s)).map((s) => ({ id: s, name: tr(JAM[s] || RL.NAMES[s]) })); }
     design() { const c = this.config(); return RL.active(c, 'hud') ? RL.style(c, 'hud') : c.hudAlertStyle === 'circle' ? 'jam-circle' : 'jam-bar'; }
     setDesign(s) {
         this.mark(); const own = !!JAM[s], v = this.page.designSwitch(own ? 'own' : 'rl-' + s, 'hud'); if (own) v.hudAlertStyle = s === 'jam-circle' ? 'circle' : 'bar'; Object.assign(this.v, v);
@@ -107,7 +107,7 @@ class Engine {
     layoutParts() { return this.chips().filter((c) => !c.feature); }
     // ---- (1.15, the user: "no M mark to add or move on the phone, no nixie digits") the car's layout picker's two switches
     /** [{id, name, on}]; the M mark, on, is a part of the layout (moved and sized), the nixie digits only a look. */
-    extras() { const c = this.config(); return [{ id: 'mark', name: tr('M mark'), on: D.markOn(c, 'hud') }].concat(c.hudDesign === 'rl-music' ? [] : [{ id: 'nixie', name: tr('Nixie digits'), on: D.nixieOn(c) }]); }
+    extras() { const c = this.config(); if (this.design() === 'none') return []; return [{ id: 'mark', name: tr('M mark'), on: D.markOn(c, 'hud') }].concat(c.hudDesign === 'rl-music' ? [] : [{ id: 'nixie', name: tr('Nixie digits'), on: D.nixieOn(c) }]); }
     /** The M mark switched on is chosen, ready to be moved. */
     setExtra(id, on) { const x = this.extras().find((e) => e.id === id); if (!x || x.on === on) return; this.mark(); this.v[id === 'mark' ? 'hudRlMarkHidden' : 'hudRlNixieHidden'] = !on; if (id === 'mark') { const m = this.markPart(); this.select(m && m.on ? m.id : null); } this.settle(); }
     markPart() { return this.layoutParts().find((c) => c.key === 'RlMark' || c.key === 'Mark') || null; }
