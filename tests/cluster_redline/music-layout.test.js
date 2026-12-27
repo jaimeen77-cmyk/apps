@@ -79,6 +79,13 @@ const png=(w,h,type,px)=>{const ch={0:1,2:3,6:4}[type],rows=[];for(let y=0;y<h;y
  assert(o.tick(b,Object.assign({},c,{hudMusic:'on'}),null,20000)&&vis()&&op()===1,'on: always');
  assert(o.tick(null,c,MD.sample(),30000)&&vis(),'the Position / size preview always');
  const w=fs.readFileSync(path.join(repo,'apps/cluster_redline/worker.js'),'utf8');assert(/musicSample\(\) : null, at\); \}/.test(w),'the worker gives the time');}
+// (1.7.18, a cafe user: the radio on, a song of the USB came up now and then)
+{const MO=require(root+'/music-overlay'),cl={image:()=>1,pixels(){},set(){},drop(){}},S=(o)=>Object.assign({title:'a',artist:'b',inst:2,playing:true,paused:false},o),off={playing:false,paused:true};
+ const make=(mode)=>{const o=new MO.MusicOverlay(cl),c=Object.assign(settings({}),{hudMusic:mode});return (v,t)=>o.tick(v,c,null,t);};
+ {const f=make('change');assert(f(S(off),0),'never seen playing: once, as before');assert(!f(S(off),4000));
+  for(let t=10000;t<60000;t+=10000){assert(!f(null,t));assert(!f(S(off),t+500),'covered for a moment (ACC, an alert): not a new song');}
+  assert(f(S({title:'n',inst:41}),70000));assert(!f(S(off),74000),'back to a source with its old song');assert(!f(S({title:'n',inst:41}),75000));assert(f(S({title:'m',inst:41}),76000),'another song');assert(!f(null,77000));assert(f(S({title:'m',inst:41}),78000),'still within its 3 s');assert(!f(S({title:'m',inst:41}),80000));}
+ {const f=make('on');assert(f(S(),0));assert(f(S({playing:false}),1000),'the short stop between songs');assert(!f(S(off),3000),'paused: gone');assert(f(S(),9000),'goes on: again');assert(!f(null,9500));assert(f(S(),9600));assert(f(S(Object.assign({inst:41},off)),12000),'a source that never said it plays: as before');}}
 // png.js goes to the car with the helper
 {const comp=JSON.parse(fs.readFileSync(path.join(repo,'native/redline-lead/component.json'),'utf8'));assert(comp.files.some(f=>f.path==='png.js'),'png.js installed');}
 // (1.5.54) still too long on two lines: smaller, on three (or four), whole

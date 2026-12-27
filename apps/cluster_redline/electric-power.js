@@ -4,17 +4,23 @@
 // "EV" stands in the rpm number's place. From the cluster's eDRIVE needle (electric-check.js): its scale is not known on a
 // car yet, 15 is "no value" (a car without an electric motor sends 0f 0f). So the bar is full at FULL, or at the largest
 // value seen when that is more; values over 15 mean the car sends per cent.
+// (1.7.18, a plug-in hybrid driver of the cafe: the bar full, then empty with the pedal still pressed) What the car sent
+// then is not known (electric-check.js keeps it now). Two things were wrong whatever it was: over 100 (up to 254) was drawn
+// as nothing, it is a full bar; and 15 once the car sends per cent, it is 15 %. Otherwise 15 stays no value: an empty bar.
 const {needle,DRIVE,RECUP}=require('./electric-check');
-const COLOR='#3d8bff',CHARGE='#7fe3ff',WORD='EV',BLANK=15,FULL=10,EASE_MS=180,STEPS=50;
+const COLOR='#3d8bff',CHARGE='#7fe3ff',WORD='EV',BLANK=15,FULL=10,PER_CENT=100,MOST=254,EASE_MS=180,STEPS=50;
 const clamp01=v=>Math.max(0,Math.min(1,v));
 class ElectricPower{
  constructor(){this.seen=false;this.full=FULL;this.clear();}
  /** Nothing coming any more: the bar empty. */
  clear(){this.drive=this.recup=0;this.shown=0;this.at=null;this.regen=false;}
  sample(v){
-  const n=needle(v),num=x=>typeof x==='number'&&isFinite(x)&&x>=0&&x!==BLANK&&x<=100?x:null,d=n?num(n[DRIVE]):null,r=n?num(n[RECUP]):null;
+  const n=needle(v),raw=k=>n&&typeof n[k]==='number'&&isFinite(n[k])&&n[k]>=0&&n[k]<=MOST?n[k]:null,a=raw(DRIVE),b=raw(RECUP);
+  if(Math.max(a===BLANK?0:a||0,b===BLANK?0:b||0)>BLANK)this.full=PER_CENT;
+  const num=x=>x===BLANK&&this.full!==PER_CENT?null:x===null?null:Math.min(x,PER_CENT),d=num(a),r=num(b);
   if(d!==null||r!==null)this.seen=true;
-  this.drive=d||0;this.recup=r||0;const top=Math.max(this.drive,this.recup);this.full=top>BLANK?100:Math.max(this.full,top);
+  if(this.full!==PER_CENT)this.full=Math.max(this.full,d||0,r||0);
+  this.drive=d||0;this.recup=r||0;
  }
  /** {f: 0 to 1, regen} to draw now, gliding between the car's coarse steps. */
  read(now){
@@ -27,4 +33,4 @@ class ElectricPower{
 }
 /** What the faces draw with: null, or the look of {f, regen}. */
 const lookOf=ev=>ev?{f:clamp01(ev.f||0),col:ev.regen?CHARGE:COLOR,word:WORD}:null;
-module.exports={ElectricPower,lookOf,COLOR,CHARGE,WORD,BLANK,FULL};
+module.exports={ElectricPower,lookOf,COLOR,CHARGE,WORD,BLANK,FULL,MOST};

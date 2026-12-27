@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.18: electric values kept, the music line fixed
+
+- With the radio on, a song of the USB came up now and then. The same song no longer comes up again after something covered the line for a moment.
+- A song paused goes from the music line. With **always** it is back when it goes on.
+- Electric power check keeps the values of the moment the bar emptied (**Value gone**) and the last ones. Drive on electricity, park, and take a photo before switching off.
+- A value over 100 no longer empties the electric bar. Its scale is still a guess, so it may still empty. Not tried in a car yet.
+
 ## 1.7.17: the preferred lane
 
 - When several lanes fit the route, such as two right-turn lanes, the one the navigation prefers has a coloured tile behind it. Nothing to switch on.

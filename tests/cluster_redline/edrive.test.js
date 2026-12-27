@@ -36,7 +36,12 @@ const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve()
   const val = (d, r) => ({ displayActualValuePowerRelativeHybrid: [{ [EC.DRIVE]: d, [EC.RECUP]: r }] }), settle = (p) => { p.read(0); p.read(5000); return p.read(10000); };
   { const p = new EP.ElectricPower(); p.sample(val(15, 15)); assert(!p.seen && settle(p).f === 0); p.sample(val(5, 0)); assert(p.seen); assert.deepStrictEqual(settle(p), { f: 0.5, regen: false });
     p.sample(val(14, 0)); assert.strictEqual(settle(p).f, 1); p.sample(val(7, 0)); assert.strictEqual(settle(p).f, 0.5, 'the largest seen is full'); p.sample(val(0, 7)); assert.deepStrictEqual(settle(p), { f: 0.5, regen: true });
-    p.sample(val(50, 0)); assert.strictEqual(settle(p).f, 0.5, 'per cent'); p.sample(val(255, 255)); assert.strictEqual(settle(p).f, 0); p.sample(null); p.clear(); assert.strictEqual(p.read(0).f, 0);
+    p.sample(val(50, 0)); assert.strictEqual(settle(p).f, 0.5, 'per cent'); p.sample(val(255, 255)); assert.strictEqual(settle(p).f, 0); p.sample(null);
+    // (1.7.18, the bar empty under power) over 100 is full, not empty
+    { const o = new EP.ElectricPower(), to = (d, r) => { o.sample(val(d, r)); return settle(o); };
+      [60, 90, 100, 101, 180, 254].forEach((x) => assert.strictEqual(to(x, 0).f, Math.min(1, x / 100), 'per cent and over: ' + x)); assert.strictEqual(to(15, 0).f, 0.16, 'per cent: 15 is 15 %'); assert.strictEqual(to(255, 0).f, 0, 'no value'); assert.deepStrictEqual(to(0, 130), { f: 1, regen: true }); }
+    { const o = new EP.ElectricPower(), to = (d, r) => { o.sample(val(d, r)); return settle(o); }; to(12, 0); assert.strictEqual(to(15, 0).f, 0, 'not per cent: 15 is no value, no power made up'); assert.deepStrictEqual(to(15, 6), { f: 0.5, regen: true }); }
+    p.sample(null); p.clear(); assert.strictEqual(p.read(0).f, 0);
     const q = new EP.ElectricPower(); q.sample(val(10, 0)); q.read(0); const a = q.read(60).f; assert(a > 0 && a < 1, 'it glides'); }
 
   // what is asked for: a car recognised as one, whatever the vehicle type
