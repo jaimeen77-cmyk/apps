@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.28: the parking radar that did not show
+
+- From a report that in reverse the other parts went but the **parking radar** did not come: a picture the car's HUD once did not take was never asked for again. Now it is **asked for again** while it should show, for the other HUD features too.
+- While the radar cannot be shown, **the other HUD parts stay**.
+- Pressing **On** for the parking radar also clears a hidden setting left from before.
+- The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
 ## 1.7.27: the gear among the extra values, nixie digits on Readouts only
 
 - **Gear position** is a new auxiliary item: the gear mode and number together, such as `D4`, `S1`, `M1`. For the HUD and the cluster, except with the gauges of Hexagon and Classic dial.

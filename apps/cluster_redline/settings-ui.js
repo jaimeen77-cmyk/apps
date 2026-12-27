@@ -1406,7 +1406,7 @@ class SettingsPage{
  drawPdc(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},p=this.liveState&&this.liveState.pdc;
   cv.text(tr('Parking radar'),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr('Parking radar'),'Pdc');
-  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudPdc',o[0]),(cfg.hudPdc==='on'?'on':'off')===o[0],'pdc-'+o[0]));
+  [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>{if(o[0]==='on'&&this.settings.get('hudPdcHidden'))this.setValues({hudPdc:'on',hudPdcHidden:false});else this.settings.set('hudPdc',o[0]);this.changed();},(cfg.hudPdc==='on'?'on':'off')===o[0],'pdc-'+o[0]));
   // (1.5.25) the nearest sector glowing
   cv.text(tr('Nearest glow'),660,190,24,'#f3f5f7',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),830+i*192,146,180,64,()=>set('hudPdcGlow',o[0]),cfg.hudPdcGlow===o[0],'pdcglow-'+o[0]));

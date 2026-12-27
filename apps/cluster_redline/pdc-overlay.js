@@ -18,6 +18,10 @@ class PdcOverlay {
         if (!l.visible) { this.client.set(l.ref, { visible: true }); l.visible = true; }
         return true;
     }
+    // (1.7.28) whether the radar can be on the HUD: not hidden by itself, its picture not refused by the renderer. The rest of the HUD
+    // makes room only then.
+    usable(cfg) { return !cfg.hudPdcHidden && !(this.layer && this.client.refused && this.client.refused(this.layer.ref)); }
+    refusal() { return this.layer && this.client.refusal ? this.client.refusal(this.layer.ref) : null; }
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
