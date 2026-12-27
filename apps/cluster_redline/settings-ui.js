@@ -18,7 +18,7 @@ const hiddenCluster=()=>true;   // (1.5.59, the user: the English edition as the
 const driveLockable=()=>true,   // (1.5.59) the Hidden settings (drive lock, HUD animation, cluster menu) in both editions
  HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'],HIDDEN_CHOICES=[['rpmFrameRate','RPM_FRAME_RATES',20],['rpmStep','RPM_STEPS',60]],LOCK_STOPS=6+4*HIDDEN_CHOICES.length;   // three switches (two stops each), then four stops for each choice row: (1.6.2) the rpm frames, (1.6.3) the rpm steps
 const SCREEN_UNDO='screen-undo.json',SCREEN_IN='screen-in.txt';
-const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_COLS=4,FAV_GAP=1500,FAV_ARM=4000;
+const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_COLS=3,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
@@ -2052,7 +2052,7 @@ class SettingsPage{
   let fav=null;try{const v=JSON.parse(raw||'null');fav=v&&v.values&&typeof v.values==='object'?v:null;}catch(e){fav=null;}
   this.favCache[n]={raw,fav};return fav;}
  favSay(n,text){this.favMessage={n,text,at:Date.now()};this.changed();}
- favAction(n,which){if(which===0)this.registerFavorite(n);else if(which===1)this.tryFavorite(n);else if(which===2)this.viewFavorite(n);else this.phoneOpen({kind:'fav',n});}
+ favAction(n,which){if(which===0)this.registerFavorite(n);else if(which===1)this.tryFavorite(n);else this.viewFavorite(n);}
  // (1.5.9, the user) Load sets the favourite at once (one press: 1.5.6's first press only showed it and leaving put the
  // settings back, so a favourite seemed not to load) and shows it on the HUD itself while the Favorites screen is open:
  // the layout preview (part Screen: what the drive mode shows, its own screen too; 'on': the HUD features switched on
@@ -2152,8 +2152,8 @@ class SettingsPage{
  favSummaryOf(fav){const p=this.favPage(fav),c=p.config(),name=d=>RL.active(c,d)?tr(RL.NAMES[RL.style(c,d)]):t(c[d+'AlertStyle']==='circle'?'Circle beside gear':'Top alert bar');
   p.tab=1;return 'HUD '+name('hud')+' · '+p.value({key:'aux'},c);}
  favWhen(fav){const d=new Date(fav.savedAt||0),z=v=>(v<10?'0':'')+v;return isFinite(d)?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()):'';}
- // ---- (1.6.98, the user) the HUD screens kept on the phone (phone-screens.js): taken over whole, into a favourite, for a BC
- // page or for a drive mode; only while the phone app and the car are connected
+ // ---- (1.6.98, the user) the HUD screens kept on the phone (phone-screens.js): taken over whole, for a BC page or for a drive
+ // mode ((1.7.20, the user) no longer straight into a favourite: taken over, then registered); only while the phone app and the car are connected
  phoneList(){const p=this.liveState&&this.liveState.phoneScreens;return p&&p.on?p:{on:false,list:[]};}
  phoneButton(cv,targets,x,y,w,h,target,id,max){this.button(cv,targets,tr('From phone'),x,y,w,h,()=>this.phoneOpen(target),false,id,max);}
  phoneOpen(target){this.phoneGet={target,open:this.open,choice:this.choice};this.screenArmed=null;delete this.phoneWas;this.phoneUndo=null;this.phoneSaid=null;this.open='phoneGet';this.choice=0;
@@ -2161,7 +2161,7 @@ class SettingsPage{
  // the try-out on the HUD ends, what was taken stays
  phoneEnd(){const g=this.phoneGet;if(!g)return;this.phoneGet=null;if(this.settings.get('screenPageUntil'))this.settings.set('screenPageUntil',0);this.phoneUndo=null;this.phoneSaid=null;if(g.shown&&this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');if(this.open==='phoneGet'&&g.open!=='place')this.open=g.open;else if(this.open==='phoneGet'){this.open=null;this.placeDisplay=null;}}
  phoneClose(){const g=this.phoneGet;this.phoneEnd();this.open=g?g.open:null;if(this.open==='place')this.placeDisplay='hud';this.choice=g?g.choice:0;this.changed();}
- phoneTarget(){const g=this.phoneGet&&this.phoneGet.target;if(!g)return '';if(g.kind==='fav')return tr('Favorite')+' '+g.n;if(g.kind==='mode')return tr(MODE_LABELS[g.group]);
+ phoneTarget(){const g=this.phoneGet&&this.phoneGet.target;if(!g)return '';if(g.kind==='mode')return tr(MODE_LABELS[g.group]);
   if(g.kind==='bc')return tr('BC mode')+' · '+tr((BC.PAGES[g.hmi].find(p=>p[0]===g.page)||['',''])[1]);return tr('All modes common');}
  phoneKeys(){return this._phoneKeys||(this._phoneKeys=PS.keys(this.settings.schema,DEFAULTS));}
  // the settings a saved screen changes for a target, or null
@@ -2175,11 +2175,7 @@ class SettingsPage{
   if(g.kind==='mode'){const all=D.modeSetupCopy(this.config(),'hud'),e=all[g.group];all[g.group]=Object.assign({out:'redline',screen:own()},taken(e,Object.assign({out:e.out},e.screen?{screen:e.screen}:null,e.over?{over:e.over}:null)));return {hudModeSetup:D.modeSetupText(all)};}
   // made on the other HUD: this HUD's own places of that layout, as with a layout chosen here
   const over=(at)=>same?v:Object.assign(this.designSwitch(v.hudDesign,'hud',at),v);
-  if(g.kind==='hud'){const kept=this.bcKept();return this.changesTo(over(k=>k in kept?kept[k]:BC.valueOf(this.settings,k)));}
-  // a favourite: what it holds (an empty one: the settings now) with this HUD
-  const fav=this.favorite(g.n),kept=this.bcKept(),base=fav?this.favValues(fav):{},cfg=this.config();if(!fav)favKeys(schema).forEach(k=>{base[k]=k in kept?kept[k]:this.settings.get(k);});
-  const next=Object.assign({},base,over(k=>base[k]!==undefined?base[k]:defaultOf(schema,k)));
-  FAV_LINKS.forEach(k=>{if(next[k]===undefined)next[k]=this.settings.get(k);});return {['favorite'+g.n]:this.favText(next,Date.now())};
+  const kept=this.bcKept();return this.changesTo(over(k=>k in kept?kept[k]:BC.valueOf(this.settings,k)));
  }
  phoneTake(id){
   const p=this.phoneList(),G=this.phoneGet,qr=id==='qr',s=qr?this.qrScreen():p.list.find(x=>x.id===id);if(!G||qr&&(!s||s.error))return false;
@@ -2277,7 +2273,7 @@ class SettingsPage{
    cv.text((isFinite(d)&&s.savedAt?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+' · ':'')+tr(s.small?'Small HUD':'Large HUD'),X+210,y+100,17,s.small!==small?'#ffad45':'#8d97a4',lit);
    if(s.small!==small)cv.text(tr('without places and sizes'),X+210,y+124,15,'#ffad45',lit);
   });
-  const said=this.phoneSaid,k=G&&G.target.kind,help=k==='fav'?'Its HUD part becomes the screen you press; the rest stays.':k==='hud'?'The layout, the features and their places become the screen you press.':k==='bc'?'This page shows it as made, features too. The other pages keep the common features.':'This drive mode shows it as made, features too. The other modes stay as they are.';
+  const said=this.phoneSaid,k=G&&G.target.kind,help=k==='hud'?'The layout, the features and their places become the screen you press.':k==='bc'?'This page shows it as made, features too. The other pages keep the common features.':'This drive mode shows it as made, features too. The other modes stay as they are.';
   {const text=said?said.text:tr(help);let size=20;while(size>14&&cv.textWidth(text,size,{literal:true})>(this.phoneUndo?640:860))size--;if(p.on&&p.list.length||said)cv.text(text,100,488,size,said?said.bad?'#ff4a3a':'#7be08a':'#8d97a4',{literal:true});}
   this.button(cv,local,tr('By QR'),this.phoneUndo?760:984,448,210,64,()=>{if(this.qrScreen())this.qrView('got');else this.qrOpen();},false,'phone-qr',28);
   if(this.phoneUndo)this.button(cv,local,tr('Undo'),984,448,210,64,()=>this.phoneBack(),false,'phone-undo');
@@ -2294,7 +2290,7 @@ class SettingsPage{
    let sub=trying?tr('Loaded · shown on the HUD while this screen is open'):fav?this.favSummary(fav)+'  ·  '+this.favWhen(fav):tr('Empty');let size=21;while(size>16&&cv.textWidth(sub,size)>780)size--;
    cv.text(sub,100,y+59,size,trying?'#ffad45':fav?'#b8c5d4':'#6f7c8c',{literal:true});
    const m=this.favMessage;if(m&&m.n===n&&Date.now()-m.at<4000)cv.text(m.text,890,y+30,22,'#ffad45',{align:'right',literal:true});
-   [['Register',0],['Load',1],['Check settings',2],['From phone',3]].forEach(([label,k])=>{const x=908+k*158;this.button(cv,targets,tr(label),x,y+10,150,h-20,()=>{this.focus=row*FAV_COLS+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n||k===1&&trying),'fav-'+(row*FAV_COLS+k),24);});
+   [['Register',0],['Load',1],['Check settings',2]].forEach(([label,k])=>{const x=908+k*210;this.button(cv,targets,tr(label),x,y+10,202,h-20,()=>{this.focus=row*FAV_COLS+k;this.favAction(n,k);},!!(k===0&&this.favArmed&&this.favArmed.n===n||k===1&&trying),'fav-'+(row*FAV_COLS+k),24);});
    if(typeof cv.card!=='function')cv.line(84,y+h-1,1536,y+h-1,0.6,'#292d34');y+=h;
   }
   // the try-out's preview marker kept fresh (it lasts two minutes)

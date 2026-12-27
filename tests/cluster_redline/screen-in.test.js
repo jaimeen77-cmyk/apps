@@ -38,8 +38,7 @@ const calm = code((e) => { e.setDesign('calm'); e.toggle('f:Weather', true); }),
     o.tap('screen-take'); assert.deepStrictEqual([o.v.hudDesign, o.v.linkTel, o.v.engineProfile], ['rl-calm', 'off', 'diesel']); assert.notStrictEqual(o.v.hudWeather, 'off'); assert(!o.has('screen-take')); assert(/^hud:Screen@/.test(o.v.layoutPreview));
     o.tap('phone-undo'); assert.deepStrictEqual([o.v.hudDesign, o.v.hudWeather], ['rl-gg', 'off']); assert(o.has('screen-take'));
     send(needle); assert.strictEqual(o.view(), 'got'); o.tap('screen-take'); assert.strictEqual(o.v.hudDesign, 'rl-needle', 'another picture while it is open'); o.tap('back'); assert.strictEqual(o.v.screenPageUntil, 0); assert.strictEqual(o.v.layoutPreview, ''); assert(o.has('place-before'), 'back to before, also later'); o.tap('place-before'); o.tap('place-before'); assert.strictEqual(o.v.hudDesign, 'rl-gg');
-    // kept for the other places: a favourite, a drive mode, a BC page
-    o = make(); o.p.selectTab(4); o.tap('fav-7'); assert.strictEqual(o.view(), 'got'); assert.strictEqual(o.v.screenPageUntil || 0, 0, 'no page for one that is there'); o.tap('screen-take'); assert.strictEqual(o.p.favValues(o.p.favorite(2)).hudDesign, 'rl-needle'); assert.strictEqual(o.v.hudDesign, 'rl-gg'); o.tap('phone-undo'); assert(!o.p.favorite(2));
+    // kept for the other places: a drive mode, a BC page
     o = make(); M.open(o.p, 'hud', 'mode-sport'); o.tap('deco-phone'); o.tap('screen-take'); assert.strictEqual(D.modeSetup(o.p.config(), 'hud').sport.screen.design, 'rl-needle'); assert.strictEqual(o.v.hudDesign, 'rl-gg');
     o = make({ bcHmi: 'ID7' }); M.open(o.p, 'hud', 'page-trip'); o.tap('deco-phone'); o.tap('screen-take'); assert.strictEqual(BC.pagesOf(o.v.bcHudPages, 'ID7', 'hud').trip.design, 'rl-needle');
     // another picture; the page closed by hand and open again; left by another tab
