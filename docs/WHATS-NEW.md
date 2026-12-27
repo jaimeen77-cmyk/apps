@@ -17,9 +17,14 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.37) on the phone. Update the lead-car helper to 0.15.43 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.38) on the phone. Update the lead-car helper to 0.15.44 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.25: eight saved screens
+
+- The phone app keeps eight screens instead of six, and the car's **From phone** lists them all; from seven on they are a little smaller, four in a row.
+- Phone app 1.38, lead-car helper 0.15.44. Both the car and the phone have to be updated. Not tried in a car or on a real phone yet.
 
 ## 1.7.24: copying a screen in the phone app
 

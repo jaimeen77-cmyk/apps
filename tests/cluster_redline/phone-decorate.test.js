@@ -8,7 +8,7 @@ const resolve = Module._resolveFilename; Module._resolveFilename = function (q, 
 const { Engine } = require('../../native/hud-message/web/engine'), PS = require(path.join(root, 'phone-screens')), P = require(path.join(root, 'policy'));
 const schema = JSON.parse(fs.readFileSync(path.join(__dirname, '../../apps/cluster_redline/app.json'), 'utf8')).settings, KEYS = PS.keys(schema, P.DEFAULTS), CH = PS.choicesOf(schema), dof = (k) => { const s = schema.find((x) => x.key === k); return s && s.default !== undefined ? s.default : P.DEFAULTS[k]; };
 const taken = (v, small, m) => { const l = PS.checkList([{ id: 'a', name: 'n', small, savedAt: 1, values: JSON.parse(JSON.stringify(v)) }], KEYS, dof, CH); assert.strictEqual(l.length, 1, m); assert.deepStrictEqual(l[0].values, v, m + ': the car takes every value as it is'); };
-assert.strictEqual(Engine.MOST, 6);
+assert.strictEqual(Engine.MOST, 8);
 [false, true].forEach((small) => {
     const e = new Engine(null, small), V = e.draw().view; assert(small ? V.w > V.h * 3 : V.w < V.h * 2.2, 'each HUD in its own shape');
     const inside = (r) => { const x = r.x + r.w / 2, y = r.y + r.h / 2; return x > V.x && x < V.x + V.w && y > V.y && y < V.y + V.h; };

@@ -20,13 +20,13 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** (1.13, the user: up to six HUD screens saved on the phone, taken over in the car, "only while the app and the car are
+/** (1.13, the user: up to six HUD screens, eight since 1.38, saved on the phone, taken over in the car, "only while the app and the car are
  *  connected") The saved screens, in a file of this app only, and their way to the car. The car cannot call the phone: this
  *  asks again and again while the car is there, and the car answers after 10 s or at once when there is something
  *  (redline-lead/screens.js). The Decorate tab (Decorate.java) makes the screens. */
 final class Screens {
     static final String PAGE = "/msg/screens";
-    static final int MOST = 6;
+    static final int MOST = 8;
     private static final int WAIT_MS = 16000, LONGEST = 400 * 1024;
     private static final long[] AGAIN = { 500, 1000, 2000, 4000, 8000 };   // the car does not answer: then Link.java or the open app starts it again
     private static final long OTHER_MS = 5000, OLD_MS = 60000;

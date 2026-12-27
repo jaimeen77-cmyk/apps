@@ -3,9 +3,9 @@
 // and for each drive mode; only while the phone app and the car are connected; the small and the large HUD kept apart")
 // A saved screen is {id, name, small, savedAt, values}: every setting of the HUD's look, its places and what is on, nothing
 // else (keys). The phone app 1.13 makes them with this app's own code (native/hud-message/web) and the helper (0.15.15,
-// screens.js) hands them on; every value is checked here again before it is used.
+// screens.js) hands them on; every value is checked here again before it is used. (1.7.25, the user) up to eight.
 const D = require('./display-config'), MF = require('./mode-fav');
-const MOST = 6, LONG = 20000;
+const MOST = 8, LONG = 20000;
 // (1.6.100, the user: "the ACC does not move" on the phone) the stock ACC area's place: in a screen only when it was set there
 const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
 // (1.7.0, the user: "set all of it in the phone app") the features' limits: in a screen only when chosen there, else the car's

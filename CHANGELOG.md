@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.25 (eight saved screens)
+
+- The user: eight screens on the phone instead of six, and as many in the car's *From phone* list. Up to six are shown as before, in three columns; seven and eight in four, with a smaller picture and the date and the HUD size on lines of their own.
+- HUD message app **1.38**, lead-car helper 0.15.44; all three hold the limit, so an older helper or car app shows the first six. Not tried in a car or on a real phone.
+
 ## HUD Redline 1.7.24 (a saved screen copied in the phone app)
 
 - The user: copy a screen into a new one, under *New screen* in the phone app's list. A row there asks which saved screen (its picture, name and layout; with only one it is taken at once) and opens the same screen under a free name. It is kept once saved; the first one stays as it is. The button inside a screen stays.
