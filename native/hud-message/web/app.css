@@ -16,6 +16,7 @@ button:disabled{opacity:.42}
 .slot b{display:block;font-weight:500;overflow-wrap:anywhere}.slot small{color:#A3ABB5;font-size:13px}
 .head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .head button{flex:none;width:44px;height:44px;border-radius:9px;background:#1E2328;text-align:center;font-size:20px}
+.head .turn,.bar .turn{flex:none;width:auto;height:44px;padding:0 13px;border-radius:9px;background:#2B3138;font-size:15px;font-weight:700}.bar .turn{height:40px;font-size:14px}
 .head input{flex:1;min-width:0;height:44px;font:inherit;font-weight:700;color:#ECEEF1;background:#1E2328;border:1px solid #1E2328;border-radius:9px;padding:0 12px;-webkit-user-select:text;user-select:text}
 .head input:focus{outline:0;border-color:#FF6674}
 .head b{font-size:18px;padding-left:4px}

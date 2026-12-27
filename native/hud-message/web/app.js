@@ -7,7 +7,7 @@ const Phone = window.Phone || { load: () => window.TEST_LOAD || '{}', save: (t) 
 const root = document.getElementById('app'), MOST = Engine.MOST;
 // (1.18, the user) the tabs in the order they are used: the design, what it shows, then where
 const DESIGN = 0, ITEMS = 1, PLACE = 2;
-let list = [], common = null, small = null, link = 'off', car = null, edit = null, wide = false, wideY = 0, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
+let list = [], common = null, small = null, link = 'off', car = null, edit = null, wide = false, wideY = 0, laid = false, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
 const el = (tag, o, ...kids) => { const e = document.createElement(tag); Object.keys(o || {}).forEach((k) => { if (k === 'on') e.className += ' on'; else if (k === 'click') e.addEventListener('click', o[k]); else if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k] + e.className; else if (o[k] !== undefined && (o[k] !== false || k.startsWith('aria-'))) e.setAttribute(k, o[k]); }); kids.flat().forEach((c) => { if (c) e.append(c); }); return e; };
 const btn = (text, click, cls, o) => el('button', Object.assign({ cls: 'btn ' + (cls || ''), click, text }, o)), sizeName = (s) => (s ? '작은 HUD' : '큰 HUD');
 function say(text) { const old = document.querySelector('.said'); if (old) old.remove(); const e = el('div', { cls: 'said', role: 'status', text }); document.body.append(e); setTimeout(() => e.remove(), 2600); }
@@ -87,7 +87,7 @@ function showEdit() {
     const pv = el('div', { cls: 'pv', role: 'img', 'aria-label': 'HUD 미리보기' }), bar = el('div', { cls: 'bar' }), body = el('div', { id: 'body' }), name = el('input', { value: edit.name, maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' });
     name.addEventListener('input', () => { edit.name = name.value; }); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); });
     edit.pv = pv; edit.bar = bar; edit.body = body; edit.cv = {}; edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) edit.e.select(null); refresh(); window.scrollTo(0, 0); } })));
-    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, bar, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
+    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } }), canTurn() ? el('button', { cls: 'turn', text: '가로', 'aria-label': '가로로 크게 보기', click: () => lay(true) }) : null), pv, bar, edit.seg), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
     touch(pv); refresh(); turned();
 }
 function refresh() { draw(); panel(); lowBar(); Array.from(edit.seg.children).forEach((b, i) => { b.className = i === tab ? 'on' : ''; b.setAttribute('aria-selected', i === tab); }); document.getElementById('undo').disabled = !edit.e.history.length; }
@@ -135,7 +135,7 @@ function moveRow(E) {
 const BAR = 50;
 function lowBar() {
     if (!wide) return edit.bar.replaceChildren(); const E = edit.e, c = tab === PLACE ? E.part(E.sel) : null;
-    edit.bar.replaceChildren(...(c ? [el('b', { cls: 'nmw', text: c.name }), sizeRow(E), moveRow(E)] : [el('span', { cls: 'tip', text: '그림에서 옮길 것을 누르세요' })]).filter(Boolean));
+    edit.bar.replaceChildren(...[canTurn() ? el('button', { cls: 'turn', text: '세로', 'aria-label': '세로로 돌아가기', click: () => lay(false) }) : null].concat(c ? [el('b', { cls: 'nmw', text: c.name }), sizeRow(E), moveRow(E)] : [el('span', { cls: 'tip', text: tab === PLACE ? '그림에서 옮길 것을 누르세요' : '옮기려면 배치에서 여세요' })]).filter(Boolean));
 }
 function panel() {
     const E = edit.e, b = edit.body; if (tab === DESIGN) return design(b);
@@ -227,11 +227,17 @@ let picks = 0; window.fromPicture = () => { if (!edit) fromPhoto('picked?' + ++p
 window.fromClipboard = (t) => { if (!edit) got(t, '복사한 코드가 없습니다. 받은 코드를 먼저 복사하세요'); };
 window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car && small !== car.small) { small = car.small; store(); } } if (!edit && !sub) { const b = document.getElementById('take'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
 /** The back key: true when it was used here. */
-window.goBack = () => { if (asking) { closeAsk(); return true; } if (sub) { sub(); return true; } if (edit) { leave(); return true; } return false; };
+window.goBack = () => { if (asking) { closeAsk(); return true; } if (sub) { sub(); return true; } if (wide && laid) { lay(false); return true; } if (edit) { leave(); return true; } return false; };
+/** (1.29, the user: "a press lays it down and brings it back, with the phone's auto-rotate off too") the phone app turns the
+ *  display itself: true on its side, false upright, null as the phone does it again (a screen no longer open). */
+const canTurn = () => !!Phone.turn && Math.min(window.screen.width, window.screen.height) < 600;
+let turnedTo = null;
+function lay(side) { if (!canTurn() || side === null && turnedTo === null) return; turnedTo = side; laid = side === true; Phone.turn(side === null ? 0 : side ? 1 : 2); }
 /** (1.23, the user, from a mock-up) the phone turned on its side while a screen is open: the HUD's picture alone, as large as it
  *  goes, without this app's bars and the phone's, under it one row to size and move (1.25); upright again: as before. By the phone's own size, since the keyboard also
  *  makes the page low; not on a tablet, which has room for both. */
 function turned() {
+    if (window.screen.height > window.screen.width) laid = false; if (!edit || sub) lay(null);
     const on = !!edit && !sub && !asking && window.screen.width > window.screen.height && window.screen.height < 600 && window.innerWidth > window.innerHeight; if (on === wide) return; if (on) wideY = window.scrollY;
     wide = on; document.documentElement.classList.toggle('wide', on); if (document.activeElement) document.activeElement.blur(); if (Phone.full) Phone.full(on); if (edit && !sub) { refresh(); if (!on) window.scrollTo(0, wideY); }
 }

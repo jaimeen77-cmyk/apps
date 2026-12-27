@@ -17,9 +17,14 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.28) on the phone. Update the lead-car helper to 0.15.34 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.29) on the phone. Update the lead-car helper to 0.15.35 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.12: the phone's display turned with a button
+
+- With the phone's auto-rotate off too: with a screen open under 꾸미기 (Decorate), **가로** (landscape) shows the picture large on the phone's side; **세로** (portrait) under it or the back key brings it back.
+- Phone app 1.29, lead-car helper 0.15.35. Not tried on a phone yet.
 
 ## 1.7.11: the danger alerts in one place, the features by kind
 

@@ -69,6 +69,8 @@ final class Decorate {
     void back(Runnable other) { if (!ready) other.run(); else web.evaluateJavascript("goBack()", r -> { if (!"true".equals(r)) other.run(); }); }
     /** (1.23) The page shows the HUD's picture alone, the phone lying on its side: this app's bars and the phone's away. */
     @JavascriptInterface public void full(boolean on) { a.runOnUiThread(() -> { if (a instanceof MainActivity) ((MainActivity) a).full(on); }); }
+    /** (1.29) The display turned by the page's button, also while the phone's auto-rotate is off: 1 on its side, 2 upright, 0 as the phone does it. */
+    @JavascriptInterface public void turn(int to) { a.runOnUiThread(() -> { if (a instanceof MainActivity) ((MainActivity) a).turn(to); }); }
     private void tell() { if (ready) try { web.evaluateJavascript("fromPhone(" + Screens.now(a) + ")", null); } catch (JSONException e) { /* not possible: only text and numbers */ } }
 
     // ---- called by the page, on a thread of the WebView's

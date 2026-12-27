@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.12 (the phone's display turned with a button)
+
+- The user: with the phone's auto-rotate off, a button in the phone app should lay the display on its side and bring it back. HUD message app **1.29** (lead-car helper 0.15.35): with a screen open under 꾸미기 (Decorate), **가로** beside the undo button shows the picture large; **세로** in the row under it, or the back key, brings it back. Afterwards the phone turns the display by its own setting again. Not on tablets.
+- The car app itself is as 1.7.11. Not tried on a real phone.
+
 ## HUD Redline 1.7.11 (the danger alerts in one place, the features by kind)
 
 - The user: join the HUD's alerts to take less of the screen. The engine warm-up is one of the danger alerts, in their place (its own place, `hudWarmOffset*`, is not used any more). Speed cameras, zones and speeding (now **과속·카메라** in Korean) and the door-open warning keep their own.
