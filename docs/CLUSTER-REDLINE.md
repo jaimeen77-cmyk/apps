@@ -1,4 +1,4 @@
-# HUD Redline 1.7.23 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.24 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -121,8 +121,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.42**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.23** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.43**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.24** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -981,7 +981,7 @@ Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six
 
 - The hatched areas are where the car shows its own speed, traffic sign and cruise control (ACC). They are best left empty.
 - The arrow at the top right undoes the last change.
-- For another screen like this one, press **복사해서 새 화면 만들기** (Copy into a new screen).
+- For another screen like one you have, press **기존 화면 복사해서 만들기** (Copy a saved screen) in the list and choose it. With a screen open, press **복사해서 새 화면 만들기** (Copy into a new screen).
 
 #### Take it over in the car
 
