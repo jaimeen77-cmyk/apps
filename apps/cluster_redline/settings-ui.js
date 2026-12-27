@@ -1876,18 +1876,18 @@ class SettingsPage{
    options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).forEach((o,i)=>card(84+i*367,190,351,190,'engine-'+o[0],t(o[1]),tr(N[o[0]]||''),o[0],282));foot(tr('The red zone and the shift alert follow it.'));
   }else if(h.step==='look'){
    head(tr('What should the HUD show?'),2);
-   [['Revs and gear','Standard layout'],['Clock','Calm clock layout'],['Stock display','Only navigation and alerts added']].forEach((o,i)=>{const x=84+i*492;card(x,156,468,276,'look-'+i,tr(o[0]),tr(o[1]),FS.LOOKS[i],380);this.helperPicture(cv,{look:FS.LOOKS[i],when:'all',alerts:'base',engine:a.engine},x+14,168,440,178);});foot(tr('Other layouts can be chosen later in HUD display setting.'));
+   [['Revs and gear','Standard layout'],['Clock','Calm clock layout'],['Stock display','The car\'s own HUD alone']].forEach((o,i)=>{const x=84+i*492;card(x,156,468,276,'look-'+i,tr(o[0]),tr(o[1]),FS.LOOKS[i],380);this.helperPicture(cv,{look:FS.LOOKS[i],when:'all',alerts:'base',engine:a.engine},x+14,168,440,178);});foot(tr('Other layouts can be chosen later in HUD display setting.'));
   }else if(h.step==='when'){
    head(tr('When should it show?'),3);[['All the time','In every drive mode'],['Only in Sport','The other modes keep the stock HUD']].forEach((o,i)=>card(84+i*734,190,718,190,'when-'+FS.WHENS[i],tr(o[0]),tr(o[1]),FS.WHENS[i],282));foot(tr('Only in Sport: the other modes show no guidance or alerts of the app either.'));
   }else if(h.step==='alerts'){
    head(tr('How many alerts?'),4);
    ['Only the needed ones','Driving help too','Many'].forEach((l,i)=>{const x=84+i*492,T=FS.TIERS[i],n=FS.FEATURES.filter(f=>f[3]===i).map(f=>tr(f[4])).join(', ');card(x,156,468,276,'alerts-'+T,tr(l),(i?'+ ':'')+n,T,380);this.helperPicture(cv,Object.assign({},a,{alerts:T}),x+14,168,440,178);});foot(tr('Cameras, doors, tyres, icy road and rest show only when needed. Sounds stay as they are.'));
   }else if(h.step==='view'){
-   head(tr('This is how it will be'));cv.text(tr('Everything on at once, to see it all'),824,130,19,'#a8b6c8',{literal:true,align:'right'});this.helperPicture(cv,a,84,150,740,362);
+   head(tr('This is how it will be'));if(a.look!=='stock')cv.text(tr('Everything on at once, to see it all'),824,130,19,'#a8b6c8',{literal:true,align:'right'});this.helperPicture(cv,a,84,150,740,362);
    const engine=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===a.engine),look=tr({'rl-standard':'Standard','rl-calm':'Calm clock',stock:'Stock display'}[a.look])+(a.look==='stock'?'':' · '+tr(a.when==='sport'?'Only in Sport':'All the time'));
    const two=l=>{const o=[''];l.forEach((w,i)=>{const n=tr(w)+(i<l.length-1?', ':''),k=o.length-1;if(cv.textWidth(o[k]+n,23,lit)>570&&o[k])o.push(n);else o[k]+=n;});return o;};
    let y=180;const row=(n,l,c)=>l.forEach((v,i)=>{if(!i)cv.text(n,850,y,21,c||'#a8b6c8',lit);cv.text(v,960,y,23,'#f3f5f7',lit);y+=32;});
-   row(tr('Screen'),[look]);row(tr('Engine'),[engine?t(engine[1]):'']);row(tr('On'),two(FS.named(a.alerts,true)),'#7be08a');const off=FS.named(a.alerts,false);if(off.length)row(tr('Off'),two(off));
+   row(tr('Screen'),[look]);row(tr('Engine'),[engine?t(engine[1]):'']);if(a.look!=='stock'){row(tr('On'),two(FS.named(a.alerts,true)),'#7be08a');const off=FS.named(a.alerts,false);if(off.length)row(tr('Off'),two(off));}
    btn('Use this',850,382,686,60,()=>this.helperApply(),true,'apply');btn('Previous',850,452,335,60,()=>this.helperBack(),false,'back');btn('Cancel',1201,452,335,60,()=>this.helperClose(),false,'cancel');
   }else{
    this.helperShow(cfg);cv.text(tr('All set'),100,150,40,'#f3f5f7',{literal:true,font:'bold'});

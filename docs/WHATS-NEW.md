@@ -24,7 +24,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 ## 1.7.13: Stock display means the car's own HUD alone
 
 - In a drive mode set to **Stock display** nothing of the app shows on the HUD: turn signals, lane lines, guidance, alerts, messages and the greeting are all hidden. Sounds and the cluster stay.
-- If you used guidance and alerts over the car's own HUD, choose **Stock display** in **Basic settings → First setup helper**.
+- **Stock display** in the **First setup helper** means the same: the car's own HUD alone.
 - Not tried in a car yet.
 
 ## 1.7.12: more under 배치 (Arrangement) in the phone app

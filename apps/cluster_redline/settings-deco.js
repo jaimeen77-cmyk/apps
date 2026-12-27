@@ -205,7 +205,7 @@ const M={
    else if(out==='bc')lines=[tr('The BC pages show in this mode.'),tr('Decorate them under BC pages, one screen back.')];
    else if(out==='comfort')lines=[tr('It shows what Comfort shows.'),tr('To set it apart, choose another one above.')];
    else if(out==='keep')lines=[tr('On this BC page the display stays as it was before the press.')];
-   else lines=hud?[tr('The car\'s own HUD alone shows in this mode.'),tr('Nothing of the app shows on it: no guidance, alerts, features, messages or greeting. Sounds stay as set.'),tr('For the features over the car\'s own HUD: Basic settings, First setup helper, Stock display.')]:[tr('Redline steps aside, so the car\'s own display or the Waze map shows.')];
+   else lines=hud?[tr('The car\'s own HUD alone shows in this mode.'),tr('Nothing of the app shows on it: no guidance, alerts, features, messages or greeting. Sounds stay as set.')]:[tr('Redline steps aside, so the car\'s own display or the Waze map shows.')];
    if(e?e.screen||e.over:page&&page.design)lines.push(tr('The screen made here is kept.'));
    lines.forEach((s,i)=>this.fitText(cv,s,100,260+i*36,i?21:24,i?SOFT:WHITE,1420));
    if(wazeToo)btn(waze[0],waze[1],84,372,492,56,waze[2],waze[3],24);

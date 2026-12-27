@@ -148,8 +148,8 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Question | Choices | What it sets |
 |---|---|---|
 | Which engine is it? | Petrol / Diesel / eDrive / M | the vehicle type (red zone and shift RPM) |
-| What should the HUD show? | Revs and gear / Clock / Stock display | the design of the HUD's **All modes common** screen (Standard / Calm clock). Stock display only adds navigation and alerts over the car's own HUD (the Redline app with its layout off, 1.7.13). |
-| When should it show? | All the time / Only in Sport | which drive modes show it on the HUD. Not asked with Stock display. |
+| What should the HUD show? | Revs and gear / Clock / Stock display | the design of the HUD's **All modes common** screen (Standard / Calm clock). With Stock display the car's own HUD shows alone (1.7.13). |
+| When should it show? | All the time / Only in Sport | which drive modes show it on the HUD. With Stock display neither this nor the next is asked, and the features' settings stay. |
 | How many alerts? | Only the needed ones / Driving help too / Many | the table below |
 
 | Alerts | Switched on |
@@ -162,7 +162,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 - The last screen shows the HUD to come as a picture, with **Use this** and **Cancel**. Nothing changes before Use this. The places come from the suggested arrangement, apart from each other.
 - Alerts not in the chosen step are switched off. One already on keeps its own setting (such as Detailed headway). What is not in the table (music, parking radar, battery low and others), sounds, favorites, the cluster, settings per driver and Phone link stay.
-- **Modes set apart** (1.7.9): with "All the time" or "Stock display", a drive mode set to a favorite or BC mode, or with a screen of its own, stays, and the last screen names them. With "Only in Sport" the other modes change to the stock display, one set to a favorite or BC mode too, and those are named as well. The screens made and those of the BC pages are kept, and **Put it back** undoes it all.
+- **Modes set apart** (1.7.9): with "All the time", a drive mode set to a favorite or BC mode, or with a screen of its own, stays, and the last screen names them. With "Only in Sport" or "Stock display" the other modes change to the stock display, one set to a favorite or BC mode too, and those are named as well. The screens made and those of the BC pages are kept, and **Put it back** undoes it all.
 - **Going back**: the settings before are kept. Press **Put it back** right away, or open the helper later and press **Back to before the helper**. Only what the helper changed goes back; other settings changed since stay. Only the last time it was applied can be undone, and with Settings per driver only as the driver who applied it.
 
 ### By hand
@@ -869,7 +869,7 @@ From 1.7.9 you **choose the screen first**, then set its design, extra values, f
 - **Modes kept whole**: a screen made with **This mode only** in 1.7.4 to 1.7.8, or taken from the phone, is kept with all its features. The first screen says **Own screen** or **Received screen**, and it does not follow the common one; **Follow the common screen** changes that. A mode's screen made with 1.7.3 or before has its own design and places and follows the common features.
 - **Done / Back**: changes are kept at once and **Done** goes back to the first screen. **Back** takes back what was changed since this menu opened (pressed twice); with nothing changed it just leaves.
 - **Favorite** (1.6.80, the HUD and the cluster each): every press is the next slot with something in it. In that mode the display shows as the favorite has it: the HUD with its layout, readouts, places and sizes, features and navigation look, the cluster with its screen. Your settings are not overwritten; another mode goes back to what it is set to. What fits the car and the phone stays as set (headway correction and unit, tyre limit, ACC area), and so does Phone link as a whole. **Calls, KakaoTalk and texts** are each favorite's own since 1.6.110 ([8](#8-favorites)). To change it, change the settings and register that slot again. Loading a favorite leaves the modes' favorite numbers as they are.
-- **Stock display** (since 1.7.13): only the car's own HUD shows in that mode. Everything of the app on the HUD is hidden: guidance, alerts, turn signals, lane lines (also with that mode chosen for them), headway, weather, messages and calls, the driver greeting. Alert sounds and the cluster stay. For the features alone over the car's own HUD choose **Stock display** in **Basic settings → First setup helper**.
+- **Stock display** (since 1.7.13): only the car's own HUD shows in that mode. Everything of the app on the HUD is hidden: guidance, alerts, turn signals, lane lines (also with that mode chosen for them), headway, weather, messages and calls, the driver greeting. Alert sounds and the cluster stay.
 - Stock display, a favorite or BC mode does not delete the screen made for a mode; it shows again with Redline app.
 - Sounds, Phone link as a whole, the speed camera list's settings and the stock ACC area are common to every mode.
 - BC mode keeps one set of BC page screens for every drive mode.
