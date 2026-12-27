@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.33) on the phone. Update the lead-car helper to 0.15.39 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.34) on the phone. Update the lead-car helper to 0.15.40 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.20: a simpler Favorites tab
+
+- The **From phone** button on every favourite's row is gone; Register, Load and Check settings are wider.
+- To keep a screen made on the phone as a favourite, take it over with **From phone** in **HUD display setting**, then press **Register** in Favorites.
+- With the Glow arrows, the foot of the small arrow of the turn after the next one is no longer cut off.
+- Phone app 1.34, lead-car helper 0.15.40. Not tried in a car or on a phone yet.
 
 ## 1.7.19: sizes in the phone app, the next turn's arrow
 

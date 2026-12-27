@@ -29,7 +29,7 @@ assert.deepStrictEqual(key({}).slice(0,3),['LEFT',null,'140 m'].map((v,i)=>i===1
 // (1.7.19, the user) its arrow in the chosen style, the Glow one too: white inside, as the turn's own; another picture for each style
 if(process.argv[2]){const N=require(path.join(path.resolve(process.argv[2]),'source/javascript/nav-draw')),pic=(arrowStyle,maneuver,k)=>N.then.drawSized({visible:true,arrowStyle,color:'blue',textColor:'white',then:{maneuver,exitNumber:2,text:'140 m'}},133*k,46*k),white=im=>{let n=0;for(let y=0;y<im.h;y++)for(let x=0;x<im.w*.33;x++){const i=(y*im.w+x)*4;if(im.d[i]>235&&im.d[i+1]>235&&im.d[i+3]>200)n++;}return n;};
  for(const k of [1,2])for(const m of ['RIGHT','LEFT','SLIGHT_LEFT','UTURN_LEFT','ROUNDABOUT','ARRIVAL_LEFT','STRAIGHT_ON']){const l=['drawn','icon','glow'].map(s=>pic(s,m,k));l.forEach(im=>assert.deepStrictEqual([im.w,im.h],[133*k,46*k]));
-  assert.strictEqual(new Set(l.map(im=>Buffer.from(im.d).toString('base64'))).size>=2,true,m);assert(!Buffer.from(l[2].d).equals(Buffer.from(l[1].d)),m+': not the 3D one');if(m==='RIGHT'||m==='LEFT')assert(white(l[2])>white(l[1])+10*k,m+' glows');}}
+  assert.strictEqual(new Set(l.map(im=>Buffer.from(im.d).toString('base64'))).size>=2,true,m);assert(!Buffer.from(l[2].d).equals(Buffer.from(l[1].d)),m+': not the 3D one');{const g=l[2];let edge=0;for(let x=0;x<g.w*.33;x++)edge=Math.max(edge,g.d[((g.h-1)*g.w+x)*4+3]);assert(edge<20,m+': (1.7.20) its foot is not cut off');}if(m==='RIGHT'||m==='LEFT')assert(white(l[2])>white(l[1])+10*k,m+' glows');}}
 (async()=>{
  // the route list's first turn must be the one on the HUD, and fresh
  let t=0;const r=new RouteEvents(()=>t,()=>Promise.resolve(say([turn('LEFT',60,361),turn('LEFT',196,225)]))),sub={available:true,proxy:{}};

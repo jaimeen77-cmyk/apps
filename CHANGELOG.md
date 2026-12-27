@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.20 (no From phone in Favorites)
+
+- The user, from a mock-up: From phone is not needed on every favourite's row. Taken out; Register, Load and Check settings are wider. A phone screen goes into a favourite by taking it over in HUD display setting and registering it.
+- The turn after the next one in the Glow style: its arrow is a little smaller, the box cut off its foot.
+- HUD message app **1.34** (lead-car helper 0.15.40): its Decorate tab no longer names Favorites as a place with the button.
+- Not tried in a car or on a real phone.
+
 ## HUD Redline 1.7.19 (the sizes in sight in the phone app, the next turn's arrow in the chosen style)
 
 - The user: the size is gone in the phone app. A part chosen in the list under 배치 stays under the finger, so its size, above the list, was scrolled away behind the picture. The size row (whole / width / height and the slider) is now under the picture and its buttons, always in sight; on a low screen in one line. HUD message app **1.33** (lead-car helper 0.15.39).

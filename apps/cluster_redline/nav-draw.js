@@ -158,9 +158,10 @@ function draw(state,target) {
 const THEN_W=133,THEN_H=46;
 function thenLine(cv,then,color,ink){
     const tr=require('./strings').tr,soft=withAlpha(ink,0.8),fit=(t,size,font)=>{while(size>12&&cv.textWidth(t,size,{font,literal:true})>THEN_W-48)size--;return size;};
-    // (1.7.19, the user) in the Glow style too, not the 3D one; what that style has no shape for as before
+    // (1.7.19, the user) in the Glow style too, not the 3D one; what that style has no shape for as before.
+    // (1.7.20) a little smaller than the others: its glow goes below the arrow's foot, which the box cut off
     const v={maneuver:then.maneuver,exitNumber:then.exitNumber,arrowStyle:then.arrowStyle};
-    if(!(v.arrowStyle==='glow'&&typeof cv.stroke==='function'&&require('./nav-glow').figure(cv,v,color,ink,0,1,0.4)))arrow(at(cv,0.4,0,1),v,color,true);
+    if(!(v.arrowStyle==='glow'&&typeof cv.stroke==='function'&&require('./nav-glow').figure(cv,v,color,ink,0,-0.5,0.38)))arrow(at(cv,0.4,0,1),v,color,true);
     if(!then.text){const t=tr('Right after');cv.text(t,48,34,fit(t,28,'bold'),ink,{font:'bold',literal:true});return;}
     cv.text(tr('Then'),48,17,20,soft,{font:'bold',literal:true});cv.text(then.text,48,43,fit(then.text,28,'num'),ink,{font:'num',literal:true});
 }
