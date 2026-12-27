@@ -30,7 +30,7 @@ const GROUPS=[['appEnabled','driverProfiles','hudLamps','hudAlerts','evening','v
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
 // (1.6.8, the user) Alerts: Danger alerts (tyre pressure, ice warning, rest, low battery: one place, in turn), engine
 // warm-up and the door-open warning, out of HUD lamps
-const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert','hudBadgeBox'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
+const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
 const restHours=h=>{const ko=require('./strings').language()==='ko';return ko?h+'시간':h+' h';};
 const SUB_PARENT={hudDanger:'hudAlerts'};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
@@ -46,8 +46,6 @@ const TURN_KEYS=Object.keys(D.defaults).filter(k=>/^hudTurn/.test(k));
 const TURN_ITEM={key:'turn',label:'Turn signals on HUD',type:'action'};
 // Settings per driver (driver-profiles.js): kept outside app.json; main.js sets page.driverStatus.
 const DOOR_ITEM={key:'hudDoorAlert',label:'Door-open warning',type:'action'};
-// (1.6.11, the user) the alert badges' square border and background: shown / none (badge-box.js)
-const BOX_ITEM={key:'hudBadgeBox',label:'Badge border and background',type:'action'};
 const HELPER_ITEM={key:'setupHelper',label:'First setup helper',type:'action'};   // (1.6.111) first-setup.js
 const EVENING_ITEM={key:'evening',label:'Evening mode',type:'action'};   // (1.6.29) evening.js
 const EVENING_OPTS=[['off','Off'],['b','B · Blue hour'],['rb','RB · Purple dusk'],['gb','GB · Cyan neon'],['glow','Sunset to warm white']];   // (1.6.31) + glow
@@ -265,7 +263,7 @@ class SettingsPage{
  onHome(){return !this.sub&&(this.tab===1||this.tab===2);}
  groupKeys(tab){return tab===1||tab===2?this.decoHome(tab):GROUPS[tab]||[];}
  item(){return this.itemOf(this.keys()[this.focus]);}
- itemOf(key){if(/^(mode|page|bc)-/.test(key))return {key,label:key,type:'action'};if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='navDest')return NAV_DEST_ITEM;if(key==='hudBadgeBox')return BOX_ITEM;if(key==='evening')return EVENING_ITEM;if(key==='setupHelper')return HELPER_ITEM;if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudWarm')return WARM_ITEM;if(key==='hudTpms')return TPMS_ITEM;if(key==='hudIce')return ICE_ITEM;if(key==='hudRest')return REST_ITEM;if(ROAD_ITEMS[key])return ROAD_ITEMS[key];if(key==='hudBattery')return BATTERY_ITEM;if(key==='hudMsg')return MSG_ITEM;if(key==='hudMusic')return MUSIC_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(key==='bcCheck')return BCCHECK_ITEM;if(key==='hudCarAlertClear')return ALERT_CLEAR_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='shiftGoal')return SHIFT_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
+ itemOf(key){if(/^(mode|page|bc)-/.test(key))return {key,label:key,type:'action'};if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='navDest')return NAV_DEST_ITEM;if(key==='evening')return EVENING_ITEM;if(key==='setupHelper')return HELPER_ITEM;if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudWarm')return WARM_ITEM;if(key==='hudTpms')return TPMS_ITEM;if(key==='hudIce')return ICE_ITEM;if(key==='hudRest')return REST_ITEM;if(ROAD_ITEMS[key])return ROAD_ITEMS[key];if(key==='hudBattery')return BATTERY_ITEM;if(key==='hudMsg')return MSG_ITEM;if(key==='hudMusic')return MUSIC_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(key==='bcCheck')return BCCHECK_ITEM;if(key==='hudCarAlertClear')return ALERT_CLEAR_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='shiftGoal')return SHIFT_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
  // Keep Basic a normal tab, including repeated taps from older hosts.
  tapBasic(now){now=typeof now==='number'?now:Date.now();this.basicTaps=(this.basicTaps||[]).filter(t=>now-t<HIDDEN_MS);this.basicTaps.push(now);
   if(driveLockable()&&this.basicTaps.length>=3){this.basicTaps=[];this.lockOpen=true;this.selectTab(LOCK_TAB);return;}
@@ -391,7 +389,6 @@ class SettingsPage{
   if(item.key==='vehiclePreset'){const e=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===cfg.engineProfile);return (e?t(e[1]):'')+' · '+cfg.powerUnit+' · '+(cfg.torqueUnit==='kgfm'?'kgf·m':'Nm')+' · '+tr('Shift')+' '+shiftText(cfg);}
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
-  if(item.key==='hudBadgeBox')return tr(cfg.hudBadgeBox==='off'?'None':'Shown');
   if(item.key==='navDest')return tr('Turn after next')+' '+tr(cfg.navThen==='off'?'Off':'On')+' · '+tr('Distance')+' '+tr(cfg.hudDestHidden?'Off':'On')+' · '+tr('Rerouting')+' '+tr(cfg.navReroute==='off'?'Off':'On');
   if(item.key==='navColor')return tr(cfg.navArrowStyle==='drawn'?'Drawn arrows':'3D')+' · '+tr('Arrow')+' '+tr(NAV_COLOR_LABELS[cfg.navColor])+' · '+tr('Text')+' '+tr(NAV_COLOR_LABELS[cfg.navTextColor]);
   // the blind spot warning is set on the same screen: named here while it is on
@@ -415,7 +412,6 @@ class SettingsPage{
   if(SUBMENUS[item.key]){this.sub=item.key;this.focus=0;this.changed();return;}
   if(item.key==='turn')this.open='turn';
   else if(item.key==='hudDoorAlert')this.open='door';
-  else if(item.key==='hudBadgeBox')this.open='badgeBox';
   else if(item.key==='evening')this.open='evening';
   else if(item.key==='setupHelper'){this.openHelper(false);return;}
   else if(item.key==='driverProfiles')this.open='driver';
@@ -583,7 +579,6 @@ class SettingsPage{
   else if(this.open==='place')this.drawPlace(cv,cfg,targets);
   else if(this.open==='turn')this.drawTurn(cv,cfg,targets);
   else if(this.open==='door')this.drawDoor(cv,cfg,targets);
-  else if(this.open==='badgeBox')this.drawBadgeBox(cv,cfg,targets);
   else if(this.open==='evening')this.drawEvening(cv,cfg,targets);
   else if(this.open==='helper')this.drawHelper(cv,cfg,targets);
   else if(this.open==='driver')this.drawDriver(cv,cfg,targets);
@@ -673,7 +668,7 @@ class SettingsPage{
    if(this.sub==='hudDanger'){cv.text(tr('One place for all. A cut-in or a pedestrian shows at once, alone; the others two at a time, from three on in turn every 2 s.'),100,410,18,'#a8b6c8',{literal:true});
     // (1.6.119, the user) a small note: where the two show
     cv.text(tr('Cut-in, Pedestrian / cyclist: with the lane lines off they show as an alert badge; with them on, on the lane picture.'),100,434,18,'#ffad45',{literal:true});
-    this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.underButton(cv,targets,cfg,'hudDangerHides');}
+    this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,346,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.underButton(cv,targets,cfg,'hudDangerHides',442,448,370);this.boxButton(cv,targets,cfg,'danger',824,448,370);}
    this.backButton(cv,targets);}
   if(this.tab>0)require('./settings-bg').mark(cv,W,H);
   if(this.tab===3)cv.text(HUD_WARNING,84,492,19,'#91a1b6');
@@ -1108,7 +1103,7 @@ class SettingsPage{
   [['off','Off'],['always','Always'],['change','When it changes']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudWeather',o[0]),(cfg.hudWeather||'off')===o[0],'weather-'+o[0]));
   // (1.5.25) the box or text only (no box, the temperature coloured), the temperature the same size or larger
   cv.text(tr('Style'),940,190,24,'#f3f5f7',{literal:true});
-  [['box','Box'],['text','Text only']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1030+i*212,146,200,64,()=>set('hudWeatherStyle',o[0]),cfg.hudWeatherStyle===o[0],'weatherstyle-'+o[0]));
+  [['box','Box'],['text','Text only']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1030+i*212,146,200,64,()=>{if(o[0]==='box'&&cfg.hudBadgeBox==='off'){const c=require('./badge-box').weather(cfg,'on');Object.keys(c).forEach(k=>this.settings.set(k,c[k]));}set('hudWeatherStyle',o[0]);},(cfg.hudBadgeBox==='off'?'text':cfg.hudWeatherStyle)===o[0],'weatherstyle-'+o[0]));
   cv.text(tr('Temperature size'),940,262,22,'#f3f5f7',{literal:true});
   [['same','Same size'],['big','Larger']].forEach((o,i)=>this.button(cv,local,tr(o[1]),1100+i*172,226,160,52,()=>set('hudWeatherTemp',o[0]),cfg.hudWeatherTemp===o[0],'weathertemp-'+o[0]));
   [tr('A small box on the HUD: the weather the front camera sees (clear, rain, snow, fog, glare) and the outside temperature.'),tr('When it changes: only for a few seconds when it turns to rain, snow, fog or glare.'),tr('It needs the lead-car helper 0.11.2 (Store); the car does not give it to the app.'),tr('Position / size: Basic → HUD position / size → HUD arrangement.')].forEach((l,i)=>cv.text(l,100,262+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
@@ -1319,7 +1314,9 @@ class SettingsPage{
  }
  // (1.4.45) The parking radar: on / off, when it shows, the helper's distances now, its Position / size
  // (1.7.2, the user) what the alert overlaps on the HUD: hidden while it shows, or not
- underButton(cv,local,cfg,key,x,y){const on=cfg[key]!=='off';this.button(cv,local,tr('What is under it')+' · '+tr(on?'hidden (under)':'shown (under)'),x===undefined?800:x,y===undefined?448:y,394,64,()=>{this.settings.set(key,on?'off':'on');this.changed();},on,'under-'+key);}
+ // (1.7.12, the user) the border and background of the danger alerts' and of the vehicle alerts' badges, each under its own settings
+ boxButton(cv,local,cfg,kind,x,y,w){const B=require('./badge-box'),on=B.has(cfg,kind);this.button(cv,local,tr('Badge border and background')+' · '+tr(on?'Shown':'None'),x,y,w,64,()=>{this.settings.set(B.KEYS[kind],on?'off':'on');this.changed();},on,'box-'+kind);}
+ underButton(cv,local,cfg,key,x,y,w){const on=cfg[key]!=='off';this.button(cv,local,tr('What is under it')+' · '+tr(on?'hidden (under)':'shown (under)'),x===undefined?800:x,y===undefined?448:y,w||394,64,()=>{this.settings.set(key,on?'off':'on');this.changed();},on,'under-'+key);}
  // when it shows, beside a screen's title
  whenTitle(cv,cfg,title,key){cv.text(WHEN(key,cfg),100+cv.textWidth(title,32,{literal:true})+26,124,20,'#a8b6c8',{literal:true});}
  // Speed cameras (1.7.5, the user): where the cameras come from, and a file of the driver's own to fill the list up
@@ -1372,8 +1369,10 @@ class SettingsPage{
   [['speed','Speeding'],['school','School zone'],['camera','Speed camera']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*310,146,300,56,()=>{const l=kinds.filter(k=>k===o[0]?!has(k):has(k));this.settings.set('hudCarAlerts',l.length===3?'all':l.length?l.join('+'):'off');this.changed();},has(o[0]),'caralert-'+o[0]));
   cv.text(tr('The camera list and its source: Navigation display settings → Speed cameras.'),100,262,18,'#c1cddd',{literal:true});
   cv.text(tr('Hidden: while it shows, the HUD parts it overlaps go out of the way. Not hidden: they stay.'),100,292,18,'#c1cddd',{literal:true});
-  {const a=this.alertStatus(cfg);if(a)cv.text(a,100,400,19,'#ffad45',{literal:true});}
-  this.underButton(cv,local,cfg,'hudCarAlertClear',84);
+  {const a=this.alertStatus(cfg);if(a)cv.text(a,100,424,19,'#ffad45',{literal:true});}
+  {const B=require('./badge-box'),was=B.on('car')?'on':'off',on=B.has(cfg,'car');cv.roundRect(100,306,240,82,10,[0,0,0,255]);
+   try{B.set({hudCarAlertBox:on?'on':'off'});picture(cv,'badge|camera|'+on,require('./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},220,78),110,308);}catch(e){}finally{B.set({hudCarAlertBox:was});}}
+  this.underButton(cv,local,cfg,'hudCarAlertClear',84);this.boxButton(cv,local,cfg,'car',490,448,394);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  drawPdc(cv,cfg,targets){
@@ -1799,7 +1798,6 @@ class SettingsPage{
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // The door-open warning: on / off, what it does, and Position / size of its HUD picture.
- // (1.6.11, the user) Badge border and background: shown / none, for every alert badge at once, with a preview
  // (1.6.29, the user) Evening mode: off / B / RB / GB, with the HUD and the cluster (a small sample of each) at day,
  // sunset and night; each sample is drawn once for each mode and kept as a layer
  drawEvening(cv,cfg,targets){
@@ -1900,20 +1898,6 @@ class SettingsPage{
  }
  // Applied: shown on the HUD itself with samples while this page is open (the marker lasts two minutes)
  helperShow(cfg){const m=/@(\d+)$/.exec(String(this.settings.get('layoutPreview')||''));if(m&&Date.now()-Number(m[1])<60000)return;const v=FS.marker(cfg,this.helper.a.look!=='stock');if(v)this.settings.set('layoutPreview',v+'@'+Date.now());}
- drawBadgeBox(cv,cfg,targets){
-  const local=[],on=cfg.hudBadgeBox!=='off',BOX=require('./badge-box'),was=BOX.on();
-  cv.text(tr('Badge border and background'),100,126,32,'#ef4050',{literal:true});
-  [['on','Shown'],['off','None']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*740,146,712,64,()=>{this.settings.set('hudBadgeBox',o[0]);this.changed();},(on?'on':'off')===o[0],'box-'+o[0]));
-  [tr('The square border and dark background of the HUD alert badges, for all of them at once.'),tr('For: weather, danger alerts (pressure, ice, rest, battery), engine warm-up, vehicle alerts (cameras, zones, speeding).'),tr('The headway badge and the music line have no border and stay as they are.')].forEach((l,i)=>cv.text(l,100,248+i*30,19,i<2?'#c1cddd':'#91a1b6',{literal:true}));
-  cv.text(tr('Preview'),100,352,20,'#ffad45',{literal:true});
-  cv.roundRect(84,366,1106,128,12,[0,0,0,255]);   // black, as the HUD shows it
-  try{BOX.set(on?'on':'off');
-   picture(cv,'badge|weather|'+on,require('./weather-draw').drawSized({kind:'rain',intensity:3,temp:6,alert:false},230,80),120,390);
-   picture(cv,'badge|ice|'+on,require('./ice-hud').drawSized({ice:2,cold:null,coldLimit:15},270,96),420,382);
-   picture(cv,'badge|camera|'+on,require('./alert-draw').drawSized({camera:{limit:60,m:320},speed:55},270,96),800,382);
-  }catch(e){}finally{BOX.set(was?'on':'off');}
-  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
- }
  drawDoor(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();};
   cv.text(tr('Door-open warning'),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr('Door-open warning'),'Door');

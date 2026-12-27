@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -26,6 +27,7 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.OrientationEventListener;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -57,6 +59,8 @@ public final class MainActivity extends Activity {
     private int tab = MESSAGE, saidIn = LINK, insetTop, insetBottom, insetSide;
     private boolean typing, full;   // full: the Decorate tab shows the HUD's picture alone
     private Runnable fits;
+    private int turned;             // by the Decorate tab's button: 1 on its side, 2 upright, 0 as the phone does it
+    private OrientationEventListener upright;
     private String said = "";
     private float density;
     // (1.8) whether the car answers now, asked again every few seconds while the app is seen; -1: not known yet
@@ -75,7 +79,7 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
     @Override protected void onResume() { super.onResume(); Update.front = this; seen = Screens.open = true; link = -1; show(); look(); Update.check(this, false); }
-    @Override protected void onPause() { seen = Screens.open = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
+    @Override protected void onPause() { if (upright != null) turn(0); seen = Screens.open = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
 
     /** The Decorate tab first: back to its list, or an open question closed. */
     @Override public void onBackPressed() { if (tab == DECORATE && decorate != null) decorate.back(super::onBackPressed); else super.onBackPressed(); }
@@ -130,6 +134,7 @@ public final class MainActivity extends Activity {
 
     /** Drawn anew after each change; the same tab stays where it was scrolled to. */
     void show() {
+        if (tab != DECORATE && turned != 0) turn(0);
         int y = scroll == null || !Integer.valueOf(tab).equals(scroll.getTag()) ? 0 : scroll.getScrollY();
         LinearLayout all = column(); all.setBackgroundColor(BACK); all.setFocusableInTouchMode(true);   // the first text is not chosen by itself
         boolean paired = Car.paired(this);
@@ -173,6 +178,15 @@ public final class MainActivity extends Activity {
         boolean alone = full && tab == DECORATE;
         all.setPadding(insetSide, insetTop, insetSide, typing || alone ? insetBottom : 0); all.setBackgroundColor(alone ? 0xFF000000 : BACK); top.setVisibility(alone ? View.GONE : View.VISIBLE);
         bar.setPadding(0, 0, 0, typing ? 0 : insetBottom); bar.setVisibility(typing || alone ? View.GONE : View.VISIBLE);
+    }
+    /** (1.29) Turned by the button. Upright stays so while the phone is still held on its side; once it is held upright, or the screen
+     *  being made is left, the phone turns the display itself again. */
+    void turn(int to) {
+        turned = to; if (upright != null) { upright.disable(); upright = null; }
+        setRequestedOrientation(to == 1 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : to == 2 ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        if (to != 2 || Settings.System.getInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) != 1) return;
+        upright = new OrientationEventListener(this) { @Override public void onOrientationChanged(int d) { if (d != ORIENTATION_UNKNOWN && (d <= 30 || d >= 330)) turn(0); } };
+        if (upright.canDetectOrientation()) upright.enable();
     }
     void full(boolean on) { full = on; phoneBars(); if (fits != null) fits.run(); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); if (full && c.orientation != Configuration.ORIENTATION_LANDSCAPE) full(false); }

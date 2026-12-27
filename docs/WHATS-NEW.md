@@ -17,9 +17,19 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.28) on the phone. Update the lead-car helper to 0.15.34 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.29) on the phone. Update the lead-car helper to 0.15.35 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.12: more under 배치 (Arrangement) in the phone app
+
+- **가로모드 전환** (landscape) lays the phone's display on its side, with its auto-rotate off too; **세로모드 전환** (portrait) or the back key brings it back.
+- **여러 개 선택** (choose several), or a long press on a part: choose several and move them together, the distances between them kept.
+- The size can be changed as a whole, or the width or the height alone, as in the car.
+- KakaoTalk, texts and calls share one place and are now one button there.
+- The border and background of the alert badges are switched for the danger alerts and for the vehicle alerts each, in both apps.
+- With the layout Music, the phone app has the lyrics on or off and the look to choose, under 표시 항목 (Shown items).
+- Phone app 1.29, lead-car helper 0.15.35. Not tried on a phone yet.
 
 ## 1.7.11: the danger alerts in one place, the features by kind
 

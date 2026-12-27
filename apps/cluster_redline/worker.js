@@ -435,7 +435,7 @@ function start(ctx) {
                 const raw = {};let same = !!lastRaw;
                 for (const k of SETTING_KEYS) { const v = ctx.settings.get(k); raw[k] = v; if (same && lastRaw[k] !== v) same = false; } if (smallSeen !== !!client.smallHud) { smallSeen = !!client.smallHud; same = false; }   // (1.6.79) its own largest size
                 if (!same) { baseConfig = settings(raw); lastRaw = raw; } }
-            if (baseConfig) { const own = pageFeatures.use(lastRaw, baseConfig, controller.policy.mode), c = modeFav.use(own.raw, own.base, controller.policy.mode); if (c !== config) { config = c; BADGE_BOX.set(config.hudBadgeBox); } }
+            if (baseConfig) { const own = pageFeatures.use(lastRaw, baseConfig, controller.policy.mode), c = modeFav.use(own.raw, own.base, controller.policy.mode); if (c !== config) { config = c; BADGE_BOX.set(config); } }
             // (1.6.29) Evening mode: the car's position when the helper already gives it (nothing asked for it), worked out once a minute
             { const hp = shareHelper.last && shareHelper.last.position, pm = hp && hp.map; if (pm && pm.valid !== false) EVENING.position(pm.lat, pm.lon); EVENING.update(Date.now(), config.appEnabled ? config.eveningMode : 'off'); }
             const before=collection,modeNow=controller.policy.mode;

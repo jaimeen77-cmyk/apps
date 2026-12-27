@@ -7,7 +7,7 @@ const D = require('car/display-config'), { LIMITS } = require('car/phone-screens
 const COLOURS = { blue: '파랑', white: '흰색', green: '초록', orange: '주황', lime: '형광' };
 const KINDS = [['speed', '과속'], ['school', '어린이 보호구역'], ['camera', '단속 카메라']];
 const DANGER = [['hudCutin', '끼어들기'], ['hudVru', '보행자·자전거'], ['hudTpms', '타이어 공기압'], ['hudIce', '빙판 주의'], ['hudIceCold', '타이어 차가움'], ['hudWarm', '엔진 예열'], ['hudRest', '휴식 알림'], ['hudBattery', '배터리 낮음']];
-const { when } = require('car/when'), OVER = '떠 있는 동안 겹치는 표시';
+const Box = require('car/badge-box'), { when } = require('car/when'), OVER = '떠 있는 동안 겹치는 표시';
 const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '10초만']], ROAD = '차선 표시를 끄면 알림창, 켜면 차선 그림', UNDER = [['on', '가려짐'], ['off', '안 가려짐']];
 const LOOKS = { hudLaneLook: [['basic', '기본'], ['plus', '기본+'], ['8bit', '8비트']], hudHeadway: [['simple', '간단히'], ['detail', '자세히']], hudHeadwayDepart: [['off', '꺼짐'], ['faster', '1 m'], ['quick', '1.5 m'], ['relaxed', '3 m']], hudWeather: [['always', '항상'], ['change', '바뀔 때만']], hudMusic: [['on', '항상'], ['change', '새 노래만 3초']] };
 /** The rows of a feature, or [] when there is nothing to set. */
@@ -17,6 +17,8 @@ function rows(E, f) {
     const now = (k) => (!LIMITS.includes(k) ? { v: cfg[k] } : E.v[k] !== undefined ? { v: E.v[k] } : { v: E.car ? E.car[k] : undefined, car: true });
     const pick = (name, k, list, o) => { const n = now(k); out.push(Object.assign({ type: 'pick', name, list: list.map(([id, t, hex]) => ({ id, name: t, hex, on: !n.car && n.v === id, car: !!n.car && n.v === id })), set: (id) => E.put({ [k]: id }) }, o)); };
     const look = (name, k, o) => pick(name, k, LOOKS[k], o), flip = (name, k, note) => out.push({ type: 'switch', name, note, on: cfg[k] !== 'off', set: (on) => E.put({ [k]: on ? 'on' : 'off' }) });
+    // (1.29, the user) the badges' border and background, for the danger alerts and the vehicle alerts each
+    const box = (kind) => out.push({ type: 'switch', name: '테두리와 배경', note: '끄면 글자와 그림만 나옵니다', on: Box.has(cfg, kind), set: (on) => E.put({ [Box.KEYS[kind]]: on ? 'on' : 'off' }) });
     const colour = (name, k, all) => pick(name, k, Object.keys(all).filter((id) => COLOURS[id]).map((id) => [id, COLOURS[id], all[id]]));
     // one of the settings the feature itself is switched with: the first one on switches the feature on, with that one alone
     const part = (name, k, note) => out.push({ type: 'switch', name, note, on: f.on && cfg[k] !== 'off', set: (on) => E.putPart(f, { [k]: on ? 'on' : 'off' }) }), own = (name, k) => look(name, k, { set: (id) => E.putPart(f, { [k]: id }) });
@@ -52,9 +54,9 @@ function rows(E, f) {
     if (f.key === 'Light') { flip('초록불 출발 알림', 'hudLightGo'); pick('테두리', 'hudLightStyle', [['black', '검정'], ['white', '흰색']]); }
     if (f.key === 'CarAlert') {
         const kinds = (on) => KINDS.map((k) => k[0]).filter(on), text = (l) => (l.length === 3 ? 'all' : l.length ? l.join('+') : 'off');
-        KINDS.forEach(([id, name]) => out.push({ type: 'switch', name, on: f.on && D.alertHas(cfg.hudCarAlerts, id), set: (on) => E.putPart(f, { hudCarAlerts: text(kinds((k) => (k === id ? on : f.on && D.alertHas(cfg.hudCarAlerts, k)))) }) })); pick(OVER, 'hudCarAlertClear', UNDER);
+        KINDS.forEach(([id, name]) => out.push({ type: 'switch', name, on: f.on && D.alertHas(cfg.hudCarAlerts, id), set: (on) => E.putPart(f, { hudCarAlerts: text(kinds((k) => (k === id ? on : f.on && D.alertHas(cfg.hudCarAlerts, k)))) }) })); pick(OVER, 'hudCarAlertClear', UNDER); box('car');
     }
-    if (f.key === 'Weather') { own('나오는 때', 'hudWeather'); pick('모양', 'hudWeatherStyle', [['box', '네모 상자'], ['text', '글자만']]); pick('기온 글자', 'hudWeatherTemp', [['same', '같은 크기'], ['big', '더 크게']]); }
+    if (f.key === 'Weather') { own('나오는 때', 'hudWeather'); pick('모양', 'hudWeatherStyle', [['box', '네모 상자'], ['text', '글자만']], { set: (id) => E.put(Object.assign(id === 'box' && cfg.hudBadgeBox === 'off' ? Box.weather(cfg, 'on') : {}, { hudWeatherStyle: id })) }); if (cfg.hudBadgeBox === 'off') out[out.length - 1].list.forEach((x) => { x.on = x.id === 'text'; }); pick('기온 글자', 'hudWeatherTemp', [['same', '같은 크기'], ['big', '더 크게']]); }
     if (f.key === 'Turn') { pick('모양', 'hudTurnStyle', [['arrow', '화살표'], ['chevron3', '<<<  >>>'], ['chevron', '<  >']]); colour('색', 'hudTurnColor', D.TURN_COLORS); }
     if (f.key === 'Blind') colour('색', 'hudTurnBlindColor', { blue: '#3d9bff', white: '#f4f7fb' });
     E.sides(f).forEach((s) => out.push({ type: 'switch', name: /Left$/.test(s.key) ? '왼쪽' : '오른쪽', on: s.on, set: (on) => E.toggle(s.id, on) }));
@@ -64,7 +66,7 @@ function rows(E, f) {
     if (f.key === 'Music') own('나오는 때', 'hudMusic');
     if (f.key === 'Pdc') { flip('가까운 칸 빛', 'hudPdcGlow'); pick(OVER, 'hudPdcClear', UNDER); }
     if (f.key === 'Door') pick(OVER, 'hudDoorClear', UNDER);
-    if (f.key === 'Danger') pick(OVER + ' (알림 전체)', 'hudDangerHides', UNDER);
+    if (f.key === 'Danger') { pick(OVER + ' (알림 전체)', 'hudDangerHides', UNDER); box('danger'); }
     return out;
 }
 /** One line under a feature's name: what is chosen in it. */

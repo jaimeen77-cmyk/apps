@@ -39,6 +39,8 @@
 "hudAuxTextOffsetY":10,
 "hudAuxWidthScale":100,
 "hudBadgeBox":"on",
+"hudCarAlertBox":"same",
+"hudDangerBox":"same",
 "hudBattery":"off",
 "hudCarAlertClear":"on",
 "hudCarAlertHidden":false,

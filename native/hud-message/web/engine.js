@@ -45,6 +45,7 @@ const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-
 const FEATURES = [['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Light'], ['Danger'], ['CarAlert'], ['Door'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Headway'], ['LaneLines'], ['Acc'], ['Pdc'], ['Launch'], ['Weather'], ['Music'], ['Kakao'], ['Sms'], ['Tel']];
 // (1.28, the user) by kind, as the car's HUD arrangement: a heading over the first of each
 const HEADS = { Direction: '길안내', Danger: '위험 알림', Turn: '주행 보조', Launch: '그 외' };
+const WORDS = [['cover', '작은 그림 + 가사 두 줄'], ['big', '가사 한 줄 + 제목'], ['lines', '가사 세 줄'], ['only', '가사만 아주 크게']], NO_WORDS = [['title', '그림 + 제목'], ['full', '그림 전체']], WITHOUT = [['title', '그림 + 제목'], ['full', '그림 전체'], ['name', '제목만']], TINTS = [['off', '끔'], ['line', '진행 줄'], ['words', '진행 줄 + 가사']];
 const GROUPS = { Danger: ['Danger'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
@@ -59,7 +60,7 @@ class Engine {
         const self = this, settings = { schema, get: (k) => self.v[k], set: (k, x) => { self.v[k] = x; }, setMany: (o) => { Object.assign(self.v, o); }, onChange() {} };
         this.page = new SettingsPage(settings, () => {}, spec.version); this.page.selectTab(0); this.page.open = 'place'; this.page.placeDisplay = 'hud'; this.page.placeMode = 'off'; this.page.openPlace(null);
         this.layers = new Layers(); this.over = OVERLAYS.map(([id, file, cls, on, tick]) => { const c = new Layers(); return { id, on, tick, c, o: new (FILES[file]()[cls])(c) }; });
-        this.car = null; this.sel = null; this.history = []; this.faceKey = null; this.face = null;
+        this.car = null; this.sel = null; this.many = null; this.history = []; this.faceKey = null; this.face = null;
     }
     close() { D.setSmallHud(false); }
     config() { return this.page.configNow(); }
@@ -68,7 +69,7 @@ class Engine {
     /** Undo goes back one change; a drag or a slider is one. */
     mark(tag) { if (this.inOne) return; const t = JSON.stringify(this.values()); if (tag && this.tag === tag && this.history.length) return; this.tag = tag || null; this.history.push(t); if (this.history.length > 40) this.history.shift(); }
     settle() { if (this.inOne) return; this.tag = null; if (this.history.length && this.history[this.history.length - 1] === JSON.stringify(this.values())) this.history.pop(); }
-    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; ASIDE.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; return true; }
+    undo() { const t = this.history.pop(); this.tag = null; if (!t) return false; ASIDE.forEach((k) => { delete this.v[k]; }); Object.assign(this.v, JSON.parse(t)); if (!this.part(this.sel)) this.sel = null; if (this.many) this.many = this.chosen().map((c) => c.id); return true; }
     // ---- the layout
     designs() { const cfg = this.config(); return Object.keys(JAM).concat(RL.stylesFor('hud', cfg)).filter((s) => !NOT_HERE.includes(s)).map((s) => ({ id: s, name: tr(JAM[s] || RL.NAMES[s]) })); }
     design() { const c = this.config(); return RL.active(c, 'hud') ? RL.style(c, 'hud') : c.hudAlertStyle === 'circle' ? 'jam-circle' : 'jam-bar'; }
@@ -81,6 +82,11 @@ class Engine {
     aux() { const c = this.config(), a = D.auxConfig(c.hudAuxConfig), st = this.design(), plain = st === 'arnav' || st === 'music'; return { mode: a.mode, items: a.items.slice(), none: !!RL.ELEMENTS[st] && !RL.ELEMENTS[st].some((x) => /^read/.test(x)), most: a.mode === 'gauges' ? 2 : 4, gauges: !plain, list: D.METRICS.filter((m) => a.mode === 'gauges' ? !(m === 'clock' && RL.VERTICAL_GAUGES.includes(st)) : !D.GAUGE_ONLY.includes(m)).map((id) => ({ id, name: tr(D.LABELS[id]) })) }; }
     setAuxMode(mode) { const a = this.aux(); this.mark(); let items = a.items.filter((m) => mode === 'gauges' || !D.GAUGE_ONLY.includes(m)); if (mode === 'gauges') items = items.slice(0, 2); if (mode !== 'off' && !items.length) items = ['oil']; this.v.hudAuxConfig = JSON.stringify({ mode, items: mode === 'off' ? [] : items }); this.sel = null; this.settle(); }
     toggleAux(id) { const a = this.aux(), i = a.items.indexOf(id); if (i < 0 && a.items.length >= a.most) return false; if (i >= 0 && a.items.length === 1) return false; this.mark(); if (i >= 0) a.items.splice(i, 1); else a.items.push(id); this.v.hudAuxConfig = JSON.stringify({ mode: a.mode, items: a.items }); this.sel = null; this.settle(); return true; }
+    // ---- (1.29, the user) the music layout's lyrics and look, as in the car's list of looks (settings-ui.js MUSIC_LOOKS)
+    /** null on the other layouts. looks: with the lyrics or without, as they are now. */
+    music() { const c = this.config(); if (this.design() !== 'music') return null; const words = !!WORDS.find((x) => x[0] === c.musicLook), list = (l) => l.map(([id, name]) => ({ id, name })); return { words, look: c.musicLook, looks: list(words ? WORDS : NO_WORDS), none: c.musicNone, nones: list(WITHOUT), tint: c.musicTint, tints: c.musicLook === 'full' ? [] : list(TINTS) }; }
+    /** The lyrics on again: the look they had here last. */
+    setWords(on) { const m = this.music(); if (!m || m.words === on) return; const was = this.wasLook; this.wasLook = m.look; this.put({ musicLook: (on ? WORDS : NO_WORDS).some((x) => x[0] === was) ? was : on ? 'cover' : 'title' }); }
     // ---- the parts
     chips() {
         const cfg = this.config(), { face, feat } = this.page.arrangeChips(cfg), name = (c) => tr(c.p.kind === 'nav' && c.p.key === 'Text' ? 'Navigation text' : c.p.label);
@@ -91,6 +97,13 @@ class Engine {
     features() { const all = this.chips().filter((c) => c.feature), out = []; FEATURES.forEach((f) => { const c = all.find((x) => x.key === f[0]); if (c) out.push(c); }); all.forEach((c) => { if (!FEATURES.some((f) => f.includes(c.key))) out.push(c); }); return out; }
     /** The left and the right of a feature with two sides that is on (the turn signals, the blind spot signs), else none. */
     sides(f) { const l = f.on && FEATURES.find((x) => x[0] === f.key && x.length > 1); return l ? this.chips().filter((c) => c.feature && l.indexOf(c.key) > 0) : []; }
+    /** (1.29, the user: "the three move the very same thing") KakaoTalk, texts and calls have one place: one button for those that
+     *  are on, named after them, wherever a part is moved. Their switches stay apart (items). */
+    messages() { return this.features().filter((f) => f.chip.p.kind === 'msg' && f.on); }
+    nameOf(c) { const l = c && c.chip.p.kind === 'msg' && c.on ? this.messages() : []; return l.length ? l.map((f) => f.name).join('·') : c ? c.name : ''; }
+    movable() { const l = this.messages(), one = l.find((f) => f.id === this.sel) || l[0]; return this.features().filter((f) => f.on && (f.chip.p.kind !== 'msg' || f.id === one.id)); }
+    /** One moved alone off; the messages all. */
+    turnOff(c) { if (c.chip.p.kind === 'msg') this.once(() => this.messages().forEach((f) => this.toggle(f.id, false))); else this.toggle(c.id, false); this.sel = null; }
     layoutParts() { return this.chips().filter((c) => !c.feature); }
     // ---- (1.15, the user: "no M mark to add or move on the phone, no nixie digits") the car's layout picker's two switches
     /** [{id, name, on}]; the M mark, on, is a part of the layout (moved and sized), the nixie digits only a look. */
@@ -141,19 +154,57 @@ class Engine {
     }
     keysOf(c) { const pre = c.chip.kind || c.chip.p.kind === 'arnav' ? c.chip.p.prefix : 'hud' + c.key; return [pre + 'OffsetX', pre + 'OffsetY']; }
     /** Dragged: from (the places as the finger came down) moved by dx, dy on the HUD, held inside it. */
-    dragStart() { const c = this.part(this.sel); if (!c || !c.on) return null; this.mark(); const k = this.keysOf(c), cfg = this.config(), at = this.rects(c, cfg)[0]; if (!at) { this.history.pop(); return null; }
+    dragStart() { if (this.many) { const g = this.groupStart(); if (g) this.mark(); return g; } const c = this.part(this.sel); if (!c || !c.on) return null; const s = this.startOf(c, this.config()); if (s) this.mark(); return s; }
+    startOf(c, cfg) { const k = this.keysOf(c), at = this.rects(c, cfg)[0]; if (!at) return null;
         const probe = (key, ax) => { for (const d of [24, -24]) { const r = this.rects(c, Object.assign({}, cfg, { [key]: (cfg[key] || 0) + d }))[0], f = r ? (r[ax] - at[ax]) / d : 0; if (f > 0.05) return f; } return 1; };
         return { c, k, x0: cfg[k[0]] || 0, y0: cfg[k[1]] || 0, fx: probe(k[0], 'x'), fy: probe(k[1], 'y') }; }
     drag(s, dx, dy) {
+        if (s.l) return this.groupMove(s, dx, dy);
         const cl = (v) => Math.max(-1000, Math.min(1000, Math.round(v))), V = D.HUD_VIEW, cfg = this.config(), c = Object.assign({}, cfg, { [s.k[0]]: cl(s.x0 + dx / s.fx), [s.k[1]]: cl(s.y0 + dy / s.fy) });
         // not past what the windscreen shows; the car holds it at the picture's edge itself
         const rs = this.rects(s.c, c), x = Math.min(...rs.map((r) => r.x)), y = Math.min(...rs.map((r) => r.y)), x2 = Math.max(...rs.map((r) => r.x + r.w)), y2 = Math.max(...rs.map((r) => r.y + r.h)), over = (a, b, lo, hi) => b - a > hi - lo ? 0 : a < lo ? lo - a : b > hi ? hi - b : 0;
         const ox = over(x, x2, V.x, V.x + V.w), oy = over(y, y2, V.y, V.y + V.h); this.v[s.k[0]] = cl(c[s.k[0]] + ox / s.fx); this.v[s.k[1]] = cl(c[s.k[1]] + oy / s.fy);
     }
+    // ---- (1.29, the user, from a mock-up) several parts chosen together and moved as one, the distances between them kept
+    /** Begun with the part that is chosen, if it can be moved; ended, a single one left stays chosen. */
+    several(on, id) { if (!!this.many === on) return; if (on) { const c = this.part(id || this.sel); this.many = []; this.sel = null; if (c) this.pick(c.id); } else { const l = this.many; this.many = null; this.select(l.length === 1 ? l[0] : null); } }
+    chosen() { return (this.many || []).map((id) => this.part(id)).filter((c) => c && c.on); }
+    has(c) { return !!this.many && (this.many.includes(c.id) || c.chip.p.kind === 'msg' && this.chosen().some((x) => x.chip.p.kind === 'msg')); }
+    /** In or out of the chosen ones. {ok: false}: it is off, or not on the HUD; out: the names of those it replaces, since they move with it anyway. */
+    pick(id) {
+        const c = this.part(id); if (!c) return { ok: false, out: [] }; const msg = c.chip.p.kind === 'msg';
+        if (this.has(c)) { this.many = this.many.filter((x) => x !== id && !(msg && this.part(x).chip.p.kind === 'msg')); return { ok: true, out: [] }; }
+        if (!c.on || !this.rects(c).length) return { ok: false, out: [] };
+        const out = this.chosen().filter((x) => this.together(c, x) || this.together(x, c)); this.many = this.many.filter((x) => !out.some((o) => o.id === x)).concat(id); return { ok: true, out: out.map((x) => this.nameOf(x)) };
+    }
+    /** Whether moving a moves b too: a whole and its parts, both sides and one of them. */
+    together(a, b) {
+        const cfg = this.config(), was = this.rects(b, cfg);
+        return this.keysOf(a).some((k) => [40, -40].some((d) => this.rects(b, Object.assign({}, cfg, { [k]: (cfg[k] || 0) + d })).some((r, i) => was[i] && (Math.abs(r.x - was[i].x) > 1 || Math.abs(r.y - was[i].y) > 1))));
+    }
+    /** As dragStart and drag: from the places at the start, all moved by the same way on the HUD, held where the first one meets its edge. */
+    groupStart() {
+        const cfg = this.config(), l = this.chosen().map((c) => Object.assign({ at: this.rects(c, cfg) }, this.startOf(c, cfg))).filter((s) => s.at.length); if (!l.length) return null; const all = [].concat(...l.map((s) => s.at));
+        return { l, x: Math.min(...all.map((r) => r.x)), y: Math.min(...all.map((r) => r.y)), x2: Math.max(...all.map((r) => r.x + r.w)), y2: Math.max(...all.map((r) => r.y + r.h)), dx: 0, dy: 0 };
+    }
+    groupMove(g, dx, dy) {
+        const V = D.HUD_VIEW, hold = (d, a, b, lo, hi) => Math.max(Math.min(0, lo - a), Math.min(Math.max(0, hi - b), d)); g.dx = hold(dx, g.x, g.x2, V.x, V.x + V.w); g.dy = hold(dy, g.y, g.y2, V.y, V.y + V.h);
+        const base = this.config(), at = (s, i, ax, v) => { const r = this.rects(s.c, Object.assign({}, base, { [s.k[i]]: v }))[0]; return r ? r[ax] - s.at[0][ax] : 0; };
+        // a part of a scaled layout moves by another measure than its number: corrected until it has gone as far as the others
+        const put = (s, i, ax, d, from, f) => { let v = Math.round(from + d / f), went = at(s, i, ax, v); for (let n = 0; n < 4; n++) { const by = Math.round((d - went) / f); if (!by || Math.abs(v + by) > 1000) break; v += by; went = at(s, i, ax, v); } v = Math.max(-1000, Math.min(1000, v)); this.v[s.k[i]] = v; return Math.abs(d - went) > 0.5 && Math.abs(at(s, i, ax, v + Math.sign(d) * 8) - went) < 0.5 ? went : null; };
+        // the car holds a layout's part at an edge of its own: then none goes further than that one
+        [['x', 'dx', 'x0', 'fx'], ['y', 'dy', 'y0', 'fy']].forEach(([ax, way, from, f], i) => { for (let n = 0; n < 3; n++) { const d = g[way], stop = g.l.map((s) => put(s, i, ax, d, s[from], s[f])).filter((w) => w !== null); if (!stop.length) break; const least = stop.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); g[way] = least * d > 0 ? least : 0; } });
+    }
+    /** One step of all; false at the edge. Steps in a row go from the same start, so that rounding does not pull the parts apart. */
+    groupNudge(dx, dy) {
+        const ids = this.many.join(); if (this.tag !== 'many' || !this.run || this.run.ids !== ids) { const g = this.groupStart(); if (!g) return false; this.mark('many'); this.run = Object.assign(g, { ids }); }
+        const g = this.run, x = g.dx, y = g.dy; this.groupMove(g, x + dx, y + dy); if (Math.abs(g.dx - x) + Math.abs(g.dy - y) > 0.01) return true; if (!x && !y) this.settle(); return false;
+    }
     /** (1.25, the user) The chosen part's place as the car's arrange screen writes it, or null when it cannot be moved now. */
     spot() { const c = this.part(this.sel); if (!c || !c.on) return null; const cfg = this.config(), [x, y] = this.keysOf(c); return this.rects(c, cfg)[0] ? { x: cfg[x] || 0, y: cfg[y] || 0 } : null; }
     /** One step on the HUD, dx or dy -1 or 1; false at the edge. Steps on one part in a row are one change to undo. */
     nudge(dx, dy) {
+        if (this.many) return this.groupNudge(dx, dy);
         const c = this.part(this.sel), cfg = this.config(), was = c && c.on ? this.rects(c, cfg) : []; if (!was.length) return false;
         const by = dx || dy, key = this.keysOf(c)[dx ? 0 : 1], [ax, len] = dx ? ['x', 'w'] : ['y', 'h'], V = D.HUD_VIEW, past = (rs) => Math.max(0, V[ax] - Math.min(...rs.map((r) => r[ax])), Math.max(...rs.map((r) => r[ax] + r[len])) - V[ax] - V[len]);
         // a small part of a scaled layout moves less than the number says, and a number past the edge has to come back first
@@ -163,10 +214,18 @@ class Engine {
         }
         return false;
     }
-    /** The chosen part's size in percent and how large it may be, or null. */
-    size() { const c = this.part(this.sel); if (!c) return null; const cfg = this.config(), p = c.chip.p, k = c.chip.kind || p.kind === 'arnav' ? p.scale : 'hud' + c.key + 'WidthScale'; return k && cfg[k] !== undefined ? { v: Math.round(cfg[k]), lo: 50, hi: D.sizeMax('hud') } : null; }
+    /** The chosen part's size in percent (of the whole, or of its width or height: axis) and how far it may go, or null. */
+    size() {
+        const c = this.part(this.sel); if (!c) return null; const cfg = this.config(), p = c.chip.p, own = c.chip.kind || p.kind === 'arnav', a = this.axis(), hi = D.sizeMax('hud');
+        if (own && a !== 'both') { const st = this.page.stretchOf(p) + 'Scale', v = cfg[st + (a === 'w' ? 'X' : 'Y')] || 100, o = cfg[st + (a === 'w' ? 'Y' : 'X')] || 100; return { v, lo: Math.max(D.STRETCH_LO, Math.ceil(o / 1.3 / 5) * 5), hi: Math.min(D.STRETCH_HI, Math.floor(o * 1.3 / 5) * 5) }; }
+        const k = own ? p.scale : 'hud' + c.key + (a === 'h' ? 'HeightScale' : 'WidthScale'); return k && cfg[k] !== undefined ? { v: Math.round(cfg[k]), lo: 50, hi } : null;
+    }
+    /** (1.29, the user) As in the car: the whole size, or only the width or the height, for what can be stretched. */
+    axes() { const c = this.part(this.sel); if (!c) return false; const p = c.chip.p; return c.chip.kind || p.kind === 'arnav' ? !!this.page.stretchOf(p) : !p.uniform; }
+    axis() { return this.axes() && this.page.sizeAxis || 'both'; }
+    setAxis(a) { this.page.sizeAxis = this.axes() ? a : 'both'; }
     // step by step with the car's own rules, until there or not possible
-    setSize(v) { this.mark('size' + this.sel); for (let i = 0; i < 80; i++) { const s = this.size(); if (!s || Math.abs(s.v - v) < 3) return true; const before = JSON.stringify(this.values()); this.page.adjust(2, v > s.v ? 1 : -1); if (JSON.stringify(this.values()) === before) return false; const n = this.size(); if ((n.v - v) * (s.v - v) < 0) return true; } return true; }
+    setSize(v) { this.mark('size' + this.axis() + this.sel); for (let i = 0; i < 80; i++) { const s = this.size(); if (!s || Math.abs(s.v - v) < 3) return true; const before = JSON.stringify(this.values()); this.page.adjust(2, v > s.v ? 1 : -1); if (JSON.stringify(this.values()) === before) return false; const n = this.size(); if ((n.v - v) * (s.v - v) < 0) return true; } return true; }
     toggle(id, on) { const c = this.part(id); if (!c || c.on === on) return; this.mark(); this.select(id); this.page.arrangeSwitch();
         // the second side switched off too: the feature itself, so that it comes back with both
         const all = !on && this.features().find((f) => this.sides(f).some((s) => s.id === id)); if (all && !this.sides(all).some((s) => s.on)) { this.select(all.id); this.page.arrangeSwitch(); }
@@ -223,7 +282,7 @@ class Engine {
     }
     /** How many settings of a feature that is off come back with it; 0: none remembered. */
     kept(f) { let w = null; try { w = (JSON.parse(this.v.arrangeWas || '{}') || {})[f.key]; } catch (e) {} return w ? AB.SWITCH[f.key].filter((k) => w[k] && w[k] !== 'off').length : 0; }
-    first() { const c = this.part(this.sel); if (!c) return; this.mark(); this.select(this.sel); this.page.arrangeDefault(); this.page.arrangeDefault(); this.settle(); }
+    first() { if (this.many) { const l = this.many; this.many = null; this.once(() => l.forEach((id) => { this.select(id); this.first(); })); this.sel = null; this.many = l; return; } const c = this.part(this.sel); if (!c) return; this.mark(); this.select(this.sel); this.page.arrangeDefault(); this.page.arrangeDefault(); this.settle(); }
     suggest() { this.mark(); Object.assign(this.v, SP.all(this.config())); this.settle(); return { left: SP.overlapping(this.config()).map((l) => tr(l)), speed: SP.onStock(this.config()) }; }
     colours() {
         const c = this.part(this.sel), k = c && COLOURS[c.key]; if (!k) return null; const l = coloursOf(k);
@@ -231,23 +290,23 @@ class Engine {
     }
     // ---- the picture
     /** Which features the picture shows: those on; the large ones that show only at times, only while chosen. */
-    shown(cfg) { const s = this.part(this.sel), sel = s ? s.key : ''; return (key) => !BIG.includes(key) || sel === key; }
+    shown(cfg) { const l = (this.many || [this.sel]).map((id) => this.part(id)).filter(Boolean).map((c) => c.key); return (key) => !BIG.includes(key) || l.includes(key); }
     /** {view, face: {w, h, rgba}, layers: [{id, x, y, w, h, iw, ih, rgba, v}]}: the face again only when what it shows changed. */
     draw() {
         const cfg = this.config(), V = Object.assign({}, D.HUD_VIEW), shown = this.shown(cfg), c = this.part(this.sel);
         const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
-        const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
+        require('car/badge-box').set(cfg); const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
             o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
-        if (c && c.chip.p.kind === 'msg') {
+        if ((this.many ? this.chosen() : [c]).some((x) => x && x.chip.p.kind === 'msg')) {
             const PM = require('car/phone-message'); if (!this.msg) { this.msgc = new Layers(); this.msg = new PM.MessageOverlay(this.msgc); } this.msg.tick(PM.preview('open', cfg.hudMsgText, PM.openBox(cfg)), cfg);
             this.msgc.list().forEach((l, i) => layers.push({ id: 'Msg' + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 }));
         }
-        layers.sort((a, b) => a.z - b.z); return { view: V, face: this.face, faceV: this.faceV, stock: this.stock(), layers, sel: c ? { id: c.id, name: c.name, on: c.on, feature: c.feature, rects: this.rects(c, cfg) } : null };
+        layers.sort((a, b) => a.z - b.z); return { view: V, face: this.face, faceV: this.faceV, stock: this.stock(), layers, sel: c ? { id: c.id, name: c.name, on: c.on, feature: c.feature, rects: this.rects(c, cfg) } : null, many: this.many && this.chosen().map((x) => this.rects(x, cfg)) };
     }
     static face(cfg) {
         const pv = { part: '', also: [], display: 'hud', mode: 'on', tab: '' }, nav = cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock' ? O.sampleNavigation() : null;
-        const music = require('car/music-draw').sample(); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
+        const music = require('car/music-draw').sample(); if (cfg.lyricsHud) music.lyrics = require('car/lyrics').sampleView(cfg.musicLook); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
     }
     static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
     /** A small picture of a layout, or of a whole saved screen: {w, h, rgba}. */
