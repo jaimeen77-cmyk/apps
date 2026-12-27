@@ -240,7 +240,7 @@ function start(ctx) {
         // (1.6.93) the electric power a gauge for plug-in hybrids would show, read only while its check is on (data-demand.js)
         { let has = false; try { const c = signals.loadConfig(EC.IFACE); has = !!(c.fields && c.fields[EC.FIELD]); } catch (e) {}
           electricCheck.state = has ? 'subscribing' : 'not_installed';
-          if (has) signals.watch(EC.IFACE, '1', { [EC.FIELD]: (v) => { if (!stopped) { electricCheck.sample(v); electricPower.sample(v); } } }, log, {}).then((s) => { electricCheck.sub = s; keep(s); }).catch((e) => { electricCheck.state = 'error'; electricCheck.error = String(e && e.message || e).slice(0, 90); reportError('optional electric power', e); }); }
+          if (has) signals.watch(EC.IFACE, '1', { [EC.FIELD]: (v) => { if (!stopped) { electricCheck.sample(v, carSpeed.at !== null && mono() - carSpeed.at <= 2000 ? carSpeed.v : null); electricPower.sample(v); } } }, log, {}).then((s) => { electricCheck.sub = s; keep(s); }).catch((e) => { electricCheck.state = 'error'; electricCheck.error = String(e && e.message || e).slice(0, 90); reportError('optional electric power', e); }); }
         // (1.4.37) the car's gong player, for the sound test (gong.js): its sample sets listed, nothing played until asked
         gong.start().catch((e) => reportError('optional gong', e));
         // (1.4.29) the park distance (park-distance.js), read and shown only: what it sends is not known yet
@@ -673,7 +673,7 @@ function start(ctx) {
               // (1.6.19, the user) paused for more than MUSIC_PAUSE_MS (not the short stop between songs): the cluster's album
               // cover dimmed with a pause sign (cover-fill.js)
               if (mv && mv.playing === false) { if (musicPausedAt === null) musicPausedAt = at; } else musicPausedAt = null;
-              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, paused: musicPausedAt !== null && at - musicPausedAt >= MUSIC_PAUSE_MS, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && (musicCover.seq === mv.cover.seq || coverWait.seq === mv.cover.seq && mv.cover.seq !== musicCoverSeq && at - coverWait.at < COVER_WAIT_MS) ? musicCover : null } : null;
+              musicNow = mv ? { title: mv.title, artist: mv.artist, album: mv.album, source: mv.source, playing: mv.playing, inst: mv.inst, paused: musicPausedAt !== null && at - musicPausedAt >= MUSIC_PAUSE_MS, time: require('./music-draw').timeNow(mv.time, mv.playing, Date.now()), cover: musicCover && mv.cover && (musicCover.seq === mv.cover.seq || coverWait.seq === mv.cover.seq && mv.cover.seq !== musicCoverSeq && at - coverWait.at < COVER_WAIT_MS) ? musicCover : null } : null;
               // (1.6.45) the song's lyrics on the HUD's Music layout (lyrics.js): looked for while music is read, off until switched on
               { /* (1.6.47) the drive mode's own screen has its own look */ const lh = pv2 ? config : derived.sc.hud, lc = pv2 ? config : derived.sc.cluster, on = musicOn && (lh.lyricsHud || lc.lyricsCluster) && !!ctx.dataDir, st = [config.lyricsFetchAt, config.lyricsClearAt, config.lyricsSongAt];
                 if (!lyrics && (on || lyricsStamps && st[1] !== lyricsStamps[1] && ctx.dataDir)) { try { lyrics = new (require('./lyrics').Lyrics)(ctx.dataDir, new (require('./lyrics-net').LyricsNet)(ctx.dataDir)); } catch (e) { /* no lyrics: the layout as before */ } }

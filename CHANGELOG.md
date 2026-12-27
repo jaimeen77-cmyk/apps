@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.18 (the electric bar's empty moment kept, the music line only for a new song)
+
+- A plug-in hybrid driver of the cafe: the electric bar filled to its end in 4th gear and was gone in 5th at 60 km/h with the pedal pressed. What the car sent then is not known, so **Electric power check** keeps it now: the values before the drive value was none (15, over 100), that pair and the speed (**Value gone**, one on the move before a parked one), and the last few (**Last values**).
+- Two faults in the bar whatever the cause: a value over 100 emptied it, now it is full; once the car sends per cent, 15 is 15 % and not nothing. The scale (full at 10 or the largest seen) stays until the car's values are known, so the bar may still empty.
+- The same driver: with the radio on, a song of the USB came up now and then. With **New song, 3 s** any moment the line was covered (the ACC display, an alert, a message) made the same song a new one. It is remembered now, for each source. A paused song goes from the line in both ways of showing it, once its source was seen playing; one that never says it plays is shown as before. The Music layout and the cluster are unchanged.
+- Not tried in a car. Helper and phone app unchanged. Tests: `edrive`, `electric-check`, `music-layout`.
+
 ## HUD Redline 1.7.17 (the preferred lane)
 
 - A CarPlay driver of the cafe: when two lanes turn right, CarPlay and the car's own HUD mark the better one, HUD Redline showed both alike. The user, from mock-ups: a tile in the arrow's colour behind that lane.
