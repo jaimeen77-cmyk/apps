@@ -170,7 +170,7 @@ const FAV_LINKS=['linkTel','linkKakao','linkSms'],linkOf=v=>v==='off'?'off':'on'
 // (1.3.16: the Position / size save slots of the HUD, cluster and NAV tabs too.)
 function driverKeys(schema){const own=[];for(let n=1;n<=FAV_COUNT;n++)own.push('favorite'+n);['hud','cluster','nav'].forEach(d=>{for(let i=1;i<=3;i++)own.push(d+'LayoutSlot'+i);});return favKeys(schema).concat(FAV_LINKS,own);}
 // (1.6.105) the HUD layouts whose large figures are their own (seven-segment, coloured) or that have none
-const NO_NIXIE=['digital','vfd','vector','ramp','dial','classic','compass','aux','arnav'];
+const NO_NIXIE=['digital','vfd','vector','ramp','dial','classic','compass','arnav'];
 const SLOT_COUNT=3,FACE_KEY=/^(hud|cluster)(RlNav|RlClock|RlSpeed|RpmGauge|Gear|Alert|AuxLeft|AuxRight|RpmValue|Mark|MarkTop|MarkBottom|Aux|RlCar|RlCarPic|RlGear|RlMode|RlAlert|RlRpm|RlGauge|RlGMeter|RlTemp|RlRead|RlReadA|RlReadB|RlReadC|RlReadD|RlMark|RlNixie)(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|LineHidden)$/;
 const NAV_KEYS=['hudNavOffsetX','hudNavOffsetY','navUniformScale','hudNavWidthScale','hudNavHeightScale','hudTextOffsetX','hudTextOffsetY','hudTextScale','hudLanesOffsetX','hudLanesOffsetY','hudLanesScale','hudNavHidden','hudTextHidden','hudLanesHidden','hudDestOffsetX','hudDestOffsetY','hudDestScale','hudDestHidden'].concat(NAV_STRETCH);
 function layoutKeys(tab,schema){
@@ -483,7 +483,7 @@ class SettingsPage{
  auxChoice(){const a=D.auxConfig(this.config()[this.display()+'AuxConfig']);return a.mode==='off'?2:a.mode==='values'?1:this.arAux()?2:0;}
  toggleClockZone(){this.settings.set('clockZone',this.config().clockZone==='utc9'?'auto':'utc9');this.changed();}
  // the clock: horizontal gauges only (not in text mode, not on Hexagon / Classic dial, whose gauges stand upright)
- auxBlocked(id,cfg){if(!D.GAUGE_ONLY.includes(id))return false;if(!this.draft||this.draft.mode!=='gauges')return true;const st=RL.style(cfg||this.config(),this.display());return !!st&&RL.VERTICAL_GAUGES.includes(st);}
+ auxBlocked(id,cfg){if(!D.NO_SCALE.includes(id))return false;if(!this.draft||this.draft.mode!=='gauges')return D.GAUGE_ONLY.includes(id);const st=RL.style(cfg||this.config(),this.display());return !!st&&RL.VERTICAL_GAUGES.includes(st);}
  toggleMetric(id){if(!this.draft||!D.metricsNow().includes(id)||this.auxBlocked(id)&&!this.draft.items.includes(id))return;const a=this.draft.items,i=a.indexOf(id);if(i>=0)a.splice(i,1);else if(a.length<(this.draft.mode==='gauges'?2:4))a.push(id);this.changed();}
  commitAux(){if(!this.draft||!this.draft.items.length)return;this.settings.set(this.display()+'AuxConfig',JSON.stringify(this.draft));this.draft=null;
   // a BC page's setup: its auxiliary values, then its design
@@ -794,7 +794,7 @@ class SettingsPage{
    this.button(cv,targets,index>=0?(index+1)+'. '+tr(D.LABELS[id]):D.GAUGE_ONLY.includes(id)?tr(D.LABELS[id])+' · '+tr('Horizontal gauges only'):tr(D.LABELS[id]),x,y,280,56,()=>this.toggleMetric(id),index>=0,'metric-'+id);
    if(blocked&&index<0)cv.roundRect(x,y,280,56,6,[0,0,0,150]);   // can't be chosen here: dimmed
   });
-  if(draft.mode==='gauges'&&this.auxBlocked('clock',cfg))cv.text(tr('Upright gauges on this layout: no clock.'),1516,424,22,'#ff8a8a',{align:'right'});
+  if(draft.mode==='gauges'&&this.auxBlocked('clock',cfg))cv.text(tr('Upright gauges on this layout: no clock or gear.'),1516,424,22,'#ff8a8a',{align:'right'});
   const phone=(this.liveState||{}).phoneLink;
   if(draft.items.includes('phoneCharge')&&(cfg.hudMsg!=='on'||phone&&typeof phone.battery!=='number'))cv.text(tr(cfg.hudMsg!=='on'?'Phone battery: turn Phone link on (Android phone app).':'Nothing from the phone yet: press 배터리 지금 보내기 in the phone app.'),100,424,24,'#ffd27a',{literal:true});
   else cv.text('Selection order sets the left and right positions.',100,424,24,'#a8b6c8');

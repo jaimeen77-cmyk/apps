@@ -1,4 +1,4 @@
-# HUD Redline 1.7.26 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.27 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -121,8 +121,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.45**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.26** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.46**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.27** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -706,7 +706,7 @@ Every place and size of the HUD and the cluster is set here.
 - **First place** (HUD arrangement, 1.6.84): what is selected back to its first place and size (pressed twice); **Whole layout** takes all its elements along. There is no Save / load here: keep an arrangement in a favourite.
 - **Save / Load** (cluster layout): save 1-3, load 1-3, reset to defaults (pressed twice), kept per design.
 - Redline layouts have their own parts. Text readouts have a button each, as many as chosen (1 to 4). **M mark** (back in 1.6.89): the button at the bottom left of the layout picker (Design) shows or hides it, for the HUD and the cluster apart; off at first. It stays on when another layout is chosen, and while on it is listed on Position / size (**Upper / Lower M mark** on the cluster's Jam layouts) to be moved and sized. A BC page's and a drive mode's own screen have the same button, kept for each page or mode. Not on the cluster's Music layout. The line that was beside it is gone since 1.6.84.
-- **Nixie digits** (1.6.105, the HUD only): the button beside the M mark's. The large white figures (gear, rpm, clock) glow like an old tube clock, thick and bright by day, thin and soft after sunset. Red warning figures, readouts and a layout's own coloured figures stay. 80s digital, Ramp, Dial, Classic dial, Compass, Readouts only, AR navigation and Music have none to change. Kept for each BC page and drive mode. The phone app 1.15 has it too, with the M mark, on its Decorate tab.
+- **Nixie digits** (1.6.105, the HUD only): the button beside the M mark's. The large white figures (gear, rpm, clock) glow like an old tube clock, thick and bright by day, thin and soft after sunset. Red warning figures, readouts and a layout's own coloured figures stay. On **Readouts only** the values themselves glow (1.7.27); their names and a hot red or cold blue value stay. 80s digital, Ramp, Dial, Classic dial, Compass, AR navigation and Music have none to change. Kept for each BC page and drive mode. The phone app 1.15 has it too, with the M mark, on its Decorate tab.
 - HUD parts stay inside what the windscreen shows; check that area with **HUD grid** in [QR log collection](#4-6-qr-log-collection).
 
 ![HUD layout position / size](../screenshots/cluster_redline/manual/t1-hud-layout-en.jpg)
@@ -919,6 +919,7 @@ Press the screen to change in HUD display setting, then **Its design** or **Extr
 | High-voltage battery charge | The drive battery of a plug-in hybrid or electric car, % (1.6.113). Empty in other cars |
 | DPF soot / distance since DPF regeneration | On diesel cars only (1.7.16), g and km. [DPF regeneration](#dpf-regeneration-diesel) |
 | Phone battery charge | The Android phone's battery, % (1.6.116). Phone link must be on and the HUD message app installed. As a gauge on the Cluster Redline layout: a phone whose screen fills from below, with a flash of lightning while it charges, red from 15 %, yellow to 30 %; other layouts draw their own bar. The phone tells it about every 3 minutes and as soon as it changes (phone app 1.36; also with **배터리 지금 보내기**, Send the battery now, in its 알림 tab); `--` when it has not for 30 minutes. Not for the iPhone |
+| Gear position | The gear mode and number, such as `D4`, `S1`, `M1` (1.7.27); P, R and N too. Text without a bar; not offered for the gauges of Hexagon and Classic dial |
 | Average consumption / average speed / trip time | Trip (journey 1) values |
 | Clock | Horizontal gauges only. UTC+9 (Korea) / head-unit time |
 

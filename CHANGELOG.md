@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.27 (the gear as a readout, nixie digits on Readouts only)
+
+- The user: the gear with its number among the auxiliary items ("D4 S1 M1"). **Gear position** is one, for the HUD and the cluster, as text or in the gauges' place (it has no bar). It says what the layouts' own gear says, `--` when not known, and the gear is asked of the car while only this readout shows it. As the clock, it is not on Hexagon and Classic dial with their upright gauges.
+- The user, from mock-ups: **Nixie digits** also on the **Readouts only** layout, where it had no figure to change: the values, with their decimals, degrees and per cent. The names keep their colour (the user's choice), and a cold blue or hot red value its plain bold figures.
+- HUD message app **1.40**, lead-car helper 0.15.46: both on the phone too. Not tried in a car or on a real phone. Test: `gear-readout`.
+
 ## HUD Redline 1.7.26 (every screen keeps its own settings)
 
 - The user: lane lines switched on in the third saved screen came on in the first too. That was the choice of 1.7.3 (feature settings the same in all saved screens); now what is saved stays in its own screen. A new screen still starts with the feature settings changed last. Screens already changed together stay as they are.
