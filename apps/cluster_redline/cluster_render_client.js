@@ -502,6 +502,18 @@ class ClusterRender extends EventEmitter {
         this._send({ op: 'stop', ref: ref, anim: anim });
     }
 
+    /* Local extension: an image layer the service refused or lost, made again under its ref with its last settings and
+     * its whole picture (overlay-hold.js). */
+    renew(ref) {
+        const l = this.layers.get(ref);
+        if (!l || l.kind !== 'image' || !this.connected) return false;
+        this._send({ op: 'drop', ref: ref });
+        this._send(this._layerMsg(ref, l));
+        if (l.have) { l.whole = true; l.dirty = []; l.dirtyBytes = 0; }
+        this._pump();
+        return true;
+    }
+
     /* A layer or an asset; an asset a layer samples stays (the service
      * refuses it). */
     drop(ref) {

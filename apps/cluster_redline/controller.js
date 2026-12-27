@@ -285,4 +285,4 @@ class Controller {
     }
     close() { this.hide(); Object.keys(this.flips).forEach((k) => this.flips[k].release()); this.policy.reset(); this.client.close(); }
 }
-module.exports = { Controller };
+module.exports = { transientFailure, Controller };

@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.28 (the parking radar that did not show)
+
+- A cafe report (G30 LCI, iDrive 7, 1.7.25): in R everything goes and the parking radar does not come, nor in Position / size; it did some weeks ago. Two states of the code give exactly this: the radar's picture refused once by the renderer (its pixel memory full, too many layers), as each overlay kept the refused layer and never asked again, and a leftover `hudPdcHidden`. Which one it was in that car is not known.
+- A refused or lost HUD overlay is made again under its ref with its whole picture while it should show: after 2, 5 and 10 s, then every 30 s (`overlay-hold.js` `tick`, `cluster_render_client.js` `renew`). For every HUD feature drawn through it, not only the radar.
+- What is under the radar is hidden, and messages wait, only while the radar can be shown (`pdc-overlay.js` `usable`). With the renderer's memory full for good the radar still does not come, but the rest stays.
+- Parking radar **On** clears a leftover Hidden. The problem report's `pdc` says whether the picture was refused, why, and how often it was asked again.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `layer-retry`.
+
 ## HUD Redline 1.7.27 (the gear as a readout, nixie digits on Readouts only)
 
 - The user: the gear with its number among the auxiliary items ("D4 S1 M1"). **Gear position** is one, for the HUD and the cluster, as text or in the gauges' place (it has no bar). It says what the layouts' own gear says, `--` when not known, and the gear is asked of the car while only this readout shows it. As the clock, it is not on Hexagon and Classic dial with their upright gauges.
