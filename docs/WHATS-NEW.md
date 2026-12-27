@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.39) on the phone. Update the lead-car helper to 0.15.45 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.40) on the phone. Update the lead-car helper to 0.15.46 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.27: the gear among the extra values, nixie digits on Readouts only
+
+- **Gear position** is a new auxiliary item: the gear mode and number together, such as `D4`, `S1`, `M1`. For the HUD and the cluster, except with the gauges of Hexagon and Classic dial.
+- **Nixie digits** now work on the **Readouts only** layout: the values (decimals, degrees and % too) glow like an old tube clock, their names stay. A hot or cold value keeps its red or blue figures.
+- Phone app 1.40, lead-car helper 0.15.46. Not tried in a car or on a real phone yet.
 
 ## 1.7.26: every screen keeps its own settings
 

@@ -6,7 +6,7 @@
 // Redline's learning, shift grades, downshift cue and peak hold are not part of this port.
 // The drawing modules need the kit; they load on first use so host tests can load the settings UI without it.
 let drawing=null;const kit=()=>drawing||(drawing={DRAW:require('./rl-hud-draw'),Canvas:require('./kit/canvas').Canvas});
-const {shiftSpec}=require('./shift-alert'),{auxConfig}=require('./display-config'),{gauges}=require('./units'),{language}=require('./strings');
+const {shiftSpec}=require('./shift-alert'),{auxConfig,NO_SCALE}=require('./display-config'),{gauges}=require('./units'),{language}=require('./strings');
 // The Redline app's layouts (Minimal and Split wings not offered: Standard with parts hidden covers them),
 // then Cluster Redline's own six (rl-hud-x.js, a taller 400x176 image).
 const STYLES=['standard','digital','vfd','vector','arc','ramp','dial','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','compass','aux','car','eco','fuel','music','arnav','guide','none'],TALL=['guide','arnav','eco','fuel','music','compass','shift','logger','needle','rings','ribbon','hexagon','sportdial','classic','luxury','sporthud','tyres','calm','vu','navfocus','gg','car','mypic','aux'];
@@ -39,14 +39,15 @@ function gearOf(text){
  if(t==='D')return {gear:null,stage:'D',mode:null};
  return {gear:null,stage:null,mode:null};
 }
-const LABEL={boost:'BOOST',torque:'TORQUE',power:'POWER',gforce:'G',outside:'OUT',oil:'OIL',coolant:'WATER',gearbox:'TRANS',batteryCharge:'BATT',hvCharge:'HV',batteryVoltage:'VOLT',phoneCharge:'PHONE',dpfSoot:'SOOT',dpfKm:'DPF KM',economy:'ECON',avgSpeed:'AVG SPD',tripTime:'TIME',clock:'CLOCK'};
-const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',WATER:'냉각수',TRANS:'미션',BATT:'배터리',HV:'고전압',VOLT:'전압',PHONE:'휴대폰',SOOT:'매연','DPF KM':'재생 후',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계'};
+const LABEL={boost:'BOOST',torque:'TORQUE',power:'POWER',gforce:'G',outside:'OUT',oil:'OIL',coolant:'WATER',gearbox:'TRANS',batteryCharge:'BATT',hvCharge:'HV',batteryVoltage:'VOLT',phoneCharge:'PHONE',dpfSoot:'SOOT',dpfKm:'DPF KM',economy:'ECON',avgSpeed:'AVG SPD',tripTime:'TIME',clock:'CLOCK',gear:'GEAR'};
+const KO={BOOST:'부스트',TORQUE:'토크',POWER:'마력',G:'G',OUT:'외기',OIL:'오일',WATER:'냉각수',TRANS:'미션',BATT:'배터리',HV:'고전압',VOLT:'전압',PHONE:'휴대폰',SOOT:'매연','DPF KM':'재생 후',ECON:'연비','AVG SPD':'평속',TIME:'주행',CLOCK:'시계',GEAR:'기어'};
 function readouts(state,d){
  const cfg=state.config,a=auxConfig(cfg[(d||'hud')+'AuxConfig']),v=state.aux||{},g=gauges(state),label=id=>{const l=LABEL[id];return language()==='ko'&&KO[l]?KO[l]:l;};
  if(a.mode==='off'||style(cfg,d)==='arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
- return a.items.filter(id=>!(id==='clock'&&a.mode==='gauges'&&VERTICAL_GAUGES.includes(style(cfg,d)))).slice(0,4).map(id=>{
+ return a.items.filter(id=>!(NO_SCALE.includes(id)&&a.mode==='gauges'&&VERTICAL_GAUGES.includes(style(cfg,d)))).slice(0,4).map(id=>{
   let value='--',tone='text';
   if(id==='torque'||id==='power'){const x=g[id];value=x&&isNum(x.value)?String(Math.round(x.value)):'--';}
+  else if(id==='gear')value=require('./aux-draw').gearText(state.gear);
   else if(id==='clock')value=typeof v.clock==='string'?v.clock:'--:--';
   else if(id==='oil'||id==='outside'||id==='coolant'||id==='gearbox'){if(isNum(v[id])){value=Math.round(v[id])+'°';const t=v[id];
    // cold / hot: oil under 70 / over 130, coolant (1.3.106) under 60 / over 115, gearbox oil under 50 / over 120

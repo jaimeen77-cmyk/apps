@@ -218,7 +218,7 @@ function feature(E, f) {
         open ? el('div', { cls: 'bx' }, rows.filter((r) => !r.of).map((r) => (r.item ? item(E, r, rows.filter((x) => x.of === r.item)) : r.type === 'switch' ? lever(r.name, r.note, r.on, r.set) : choices(r))), Options.leaves(E, f) ? el('div', { cls: 'note', text: E.car ? '점선은 지금 차에 맞춘 값입니다. 고르지 않으면 차의 값이 그대로 남습니다.' : '고르지 않은 기준값은 차에 맞춘 그대로 남습니다.' }) : null, HINT[f.key] ? el('div', { cls: 'note', text: HINT[f.key] + '.' }) : null) : null);
 }
 const NAMES = { Blind: '측후방 경고' };
-const MARK = /^(Rl)?Mark$/, EXTRA = { mark: '켜면 배치에서 옮기고 크기를 바꿀 수 있습니다', nixie: '기어, 회전수처럼 큰 흰 숫자를 진공관 시계처럼 보여 줍니다. 낮에는 굵고 밝게, 해가 지면 은은하게 나옵니다' };
+const MARK = /^(Rl)?Mark$/, EXTRA = { mark: '켜면 배치에서 옮기고 크기를 바꿀 수 있습니다', nixie: '기어, 회전수처럼 큰 흰 숫자(부가정보만에서는 부가정보 값)를 진공관 시계처럼 보여 줍니다. 낮에는 굵고 밝게, 해가 지면 은은하게 나옵니다' };
 const HINT = { Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 옮겨도 순정 표시는 그대로이고, 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다' };
 function design(b) {
     const E = edit.e, now = E.design(), a = E.aux();

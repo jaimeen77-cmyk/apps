@@ -4,7 +4,7 @@
 const assert=require('assert'),path=require('path');if(!process.argv[2]){console.log('SKIP: nixie needs a built stage');process.exit(0);}
 const root=path.join(path.resolve(process.argv[2]),'source/javascript'),NX=require(root+'/nixie'),HUD=require(root+'/hud-compose'),RL=require(root+'/redline-hud'),EV=require(root+'/evening'),D=require(root+'/display-config'),{settings}=require(root+'/policy'),{Canvas}=require(root+'/kit/canvas'),{SettingsPage}=require(root+'/settings-ui'),BC=require(root+'/bc-follow'),spec=require(root+'/kit/app-spec.json');
 const AUX=JSON.stringify({mode:'values',items:['boost','torque','outside','oil']}),state=(design,on,night,o)=>Object.assign({renderRpm:true,rpm:5290,gear:'S4',mode:'SPORT',torqueNm:300,now:1e6,config:settings(Object.assign({hudDesign:design,hudAuxConfig:AUX,hudAnimation:'on'},on===undefined?{}:{hudRlNixieHidden:!on})),aux:{night,boost:1.1,oil:96,coolant:90,outside:18,speedNow:62,gLat:.3,gLong:.2,gforce:.4}},o),px=(...a)=>Buffer.from(HUD.draw(state(...a)).d);
-const all=['own'].concat(RL.stylesFor('hud',{hudAnimation:'on'}).map(x=>'rl-'+x)),NONE=['digital','ramp','dial','classic','compass','aux','arnav','music','none'].map(x=>'rl-'+x);
+const all=['own'].concat(RL.stylesFor('hud',{hudAnimation:'on'}).map(x=>'rl-'+x)),NONE=['digital','ramp','dial','classic','compass','arnav','music','none'].map(x=>'rl-'+x);
 // off at first; on, the picture changes where there are such figures, by day and at night
 assert.strictEqual(D.nixieOn(settings({})),false);
 for(const d of all){const off=px(d,false,0);assert(px(d,undefined,0).equals(off),d);const day=px(d,true,0),night=px(d,true,1);
