@@ -1,4 +1,4 @@
-# HUD Redline 1.7.12 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.13 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -121,8 +121,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.35**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.12** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.36**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.13** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -954,7 +954,7 @@ Open the **꾸미기** (Decorate) tab of the HUD Message app. It keeps up to six
 2. Type a name in the box at the top. The car's list shows this name.
 3. **디자인** (Design): pick the HUD's look, then scroll down for the auxiliary information (boost, torque, oil temperature and so on).
 4. **표시 항목** (Shown items): switch the features on the HUD on and off, such as headway, weather and turn signals. The kinds and their order are those of the car's **Features on / off · place · size** screen (1.7.11, app 1.28); the alerts from the cut-in to the battery are in the one 위험 알림 (Danger alerts). A name pressed opens its settings under it (1.7.0, HUD message app 1.21). Limits not chosen there (tyre pressure, temperatures) stay as set in the car. Since app 1.23 what is changed and saved here goes into every saved screen and into new ones; the design, places and sizes stay each screen's own.
-5. **배치** (Arrangement): tap a part in the picture and drag it with your finger. Its size and colour are below the picture. On its side the phone shows the picture large; with the phone's auto-rotate off, **가로모드 전환** under the tabs turns it, and **세로모드 전환** under the picture or the back key brings it back. **여러 개 선택** or a long press chooses several parts, moved together with their distances kept. The size is the whole, or the width or the height alone where a part can be stretched. KakaoTalk, texts and calls share one place and one button (app 1.29). With the design **음악** (Music), **표시 항목** (Shown items) has the lyrics on or off and their look.
+5. **배치** (Arrangement): tap a part in the picture and drag it with your finger. Its size and colour are below the picture. On its side the phone shows the picture large; with the phone's auto-rotate off, **가로모드 전환** under the tabs turns it, and **세로모드 전환** under the picture or the back key brings it back. **여러 개 선택** or a long press chooses several parts, moved together with their distances kept. The size is the whole, or the width or the height alone where a part can be stretched. KakaoTalk, texts and calls share one place and one button (app 1.29). With the design **음악** (Music), **표시 항목** (Shown items) has the lyrics on or off and their look. **선택 안 함** (No layout), the first under **디자인** (Design), shows only the features that are on, no layout (app 1.30; in the car app 1.7.13 the last of the layouts).
 6. Press **저장** (Save) at the bottom.
 
 ![The shown items and the arrangement, in Korean](../screenshots/guide/phone-bc/2-phone-place.jpg)

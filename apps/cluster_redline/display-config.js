@@ -4,7 +4,7 @@ const METRICS=['boost','torque','power','gforce','outside','oil','coolant','gear
 const GAUGE_ONLY=['clock'];
 // HUD designs: Cluster Redline's own face, or a Redline app layout (redline-hud.js).
 const RPM_FRAME_RATES=[15,20,25,30],RPM_STEPS=[10,30,45,60];
-const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-guide','rl-car','rl-mypic','rl-eco','rl-fuel','rl-music','rl-arnav'];
+const HUD_DESIGNS=['own','rl-standard','rl-digital','rl-vfd','rl-vector','rl-arc','rl-ramp','rl-dial','rl-shift','rl-logger','rl-needle','rl-rings','rl-ribbon','rl-hexagon','rl-sportdial','rl-classic','rl-luxury','rl-sporthud','rl-tyres','rl-calm','rl-vu','rl-navfocus','rl-gg','rl-compass','rl-aux','rl-guide','rl-car','rl-mypic','rl-eco','rl-fuel','rl-music','rl-arnav','rl-none'];   // rl-none (1.7.13, the user): no layout, the features alone
 // The HUD offers every layout but the cluster-only ones.
 // (1.5.26, the user) taken out (redline-hud REMOVED): a saved one falls back to 'own'
 const HUD_GONE=['rl-vfd','rl-vector','rl-luxury'],CLUSTER_GONE=HUD_GONE.concat(['rl-vu','rl-navfocus','rl-gg']);
@@ -203,7 +203,7 @@ const SWITCHES={hud:['hudRlMarkHidden','hudRlNixieHidden'],cluster:['clusterRlMa
 defaults.hudRlNixieHidden=true;
 function nixieOn(cfg){return cfg.hudRlNixieHidden===false;}
 /** Whether the M mark is shown on a display (the layout picker's button); not on the cluster's album cover. */
-function markOn(cfg,d){return cfg[d+'RlMarkHidden']===false&&!(d==='cluster'&&cfg.clusterDesign==='rl-music');}
+function markOn(cfg,d){return cfg[d+'RlMarkHidden']===false&&cfg[d+'Design']!=='rl-none'&&!(d==='cluster'&&cfg.clusterDesign==='rl-music');}
 function partsFor(display,cfg){
  // A Redline app layout: the RPM gauge part moves and sizes it whole, then each of its elements on its own.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own'){const RL=require('./redline-hud');const order=['RlPic','RlBig','RlAhead','RlBottom','RlCompass','RlHeading','RlNav','RlClock','RlSpeed','RlCar','RlCarPic','RlGear','RlMode','RlAlert','RlRpm','RlGauge','RlGMeter','RlGNow','RlTemp','RlRead','RlReadA','RlReadB','RlReadC','RlReadD','RlMark'];return [{key:'RpmGauge',label:'Whole layout',uniform:true}].concat(RL.parts(cfg,display).slice().sort((x,y)=>order.indexOf(x.key)-order.indexOf(y.key)).map(e=>({key:e.key,label:RL.labelOf(cfg,display,e)})));}
@@ -270,7 +270,7 @@ function normalize(raw,out){
  // (1.5.0) unless Hidden settings -> HUD Animation layout is on
  out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster
- out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&raw.clusterDesign!=='rl-eco'&&raw.clusterDesign!=='rl-fuel'&&raw.clusterDesign!=='rl-arnav'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
+ out.clusterDesign=raw.clusterDesign==='rl-mypic'?'rl-car':HUD_DESIGNS.includes(raw.clusterDesign)&&raw.clusterDesign!=='rl-sporthud'&&raw.clusterDesign!=='rl-eco'&&raw.clusterDesign!=='rl-fuel'&&raw.clusterDesign!=='rl-arnav'&&raw.clusterDesign!=='rl-none'&&!CLUSTER_GONE.includes(raw.clusterDesign)?raw.clusterDesign:'own';
  // (1.5.10) the cluster's Animation too only with Hidden settings -> Animation layout on (Korean edition; a BC page or a
  // drive mode's screen set to it shows the own design meanwhile)
  if(out.clusterDesign==='rl-car'&&out.hudAnimation!=='on')out.clusterDesign='own';
@@ -461,7 +461,7 @@ function navRect(cfg,key){
  if(key==='Then'){const d=navRect(cfg,'Direction'),kx=d.w/240,ky=d.h/112;return onHud({x:Math.round(d.x+107*kx),y:Math.round(d.y+74*ky),w:Math.max(1,Math.round(133*kx)),h:Math.max(1,Math.round(46*ky))},true);}
  const p=NAV_LAYOUT_PARTS.find(p=>p.key===key),s=cfg[p.scale]/100,w=Math.round(p.w*s),h=Math.round(p.h*s);
  const b=NAV_BASE[key]||[0,0];return grown(cfg,p.prefix,{x:Math.round((800-w)/2+b[0]+cfg[p.prefix+'OffsetX']),y:Math.round(240+b[1]+cfg[p.prefix+'OffsetY']),w,h});}
-function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='cluster'&&cfg.clusterDesign==='rl-guide'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
+function visibleMetrics(cfg,display){const a=auxConfig(cfg[display+'AuxConfig']);if(a.mode==='off'||display==='cluster'&&cfg.clusterDesign==='rl-guide'||cfg[display+'Design']==='rl-none'||display==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return [];   // (1.5.112) AR navigation: text only
  // A Redline app layout shows its readouts whatever the default design's Aux left / right hide settings are.
  if(cfg[display+'Design']&&cfg[display+'Design']!=='own')return a.items.slice(0,4);return metricSlots(a.items).filter(s=>!cfg[display+(s.side?'AuxRight':'AuxLeft')+'Hidden']&&!(a.mode==='values'&&a.items.length>2&&cfg[display+'RlRead'+'ABCD'[s.index-1]+'Hidden'])).map(s=>s.id);}
 // (1.5.63) AR navigation's arrow is its own part: the layout shows without any other
