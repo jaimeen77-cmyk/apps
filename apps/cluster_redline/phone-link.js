@@ -24,7 +24,7 @@ class Link {
     reset() { this.said = {}; this.low = false; this.news = []; this.now = null; }
     set(m, wall) {
         if (this.at !== null && wall - this.at > AWAY_MS) this.reset(); this.at = wall;
-        if (m.battery && num(m.battery.p)) this.battery = { p: Math.max(0, Math.min(100, Math.round(m.battery.p))), charging: m.battery.charging === true, at: wall };
+        if (m.battery && num(m.battery.p)) this.battery = { p: Math.max(0, Math.min(100, Math.round(m.battery.p))), charging: m.battery.charging === true, at: wall }; if (this.battery && m.battery && m.battery.quiet === true) this.battery.quiet = true;   // the phone's own switch for the news at 15 %
         const w = m.weather; if (!w || !num(w.at) || Math.abs(wall - w.at) > HOURS_MS) return;
         const hours = (Array.isArray(w.hours) ? w.hours : []).filter((h) => h && num(h.e) && num(h.mm) && num(h.cm)).slice(0, 24).sort((a, b) => a.e - b.e);
         this.weather = { tz: num(w.tz) ? w.tz : 540, at: w.at, kind: kindOf(w.code), temp: num(w.temp) ? w.temp : null, hours, from: this.here };
@@ -49,7 +49,7 @@ class Link {
         if (opts.weather) this.ahead(wall, opts.falling).forEach((a) => { const near = a.from - wall <= SOON_MS ? 2 : 1; if ((this.said[a.what] || 0) >= near) return; this.said[a.what] = near; add({ kind: 'link', what: a.what, from: a.from, wall, tz: this.weather.tz }, a.what); });
         const b = this.battery; if (!b) return;
         if (b.charging || b.p >= REARM) { this.low = false; this.news = this.news.filter((n) => n.key !== 'batt'); }
-        else if (opts.battery && b.p <= LOW && !this.low && wall - b.at < AWAY_MS) { this.low = true; add({ kind: 'link', what: 'batt', p: b.p }, 'batt'); }
+        else if (opts.battery && !b.quiet && b.p <= LOW && !this.low && wall - b.at < AWAY_MS) { this.low = true; add({ kind: 'link', what: 'batt', p: b.p }, 'batt'); }
     }
     /** What shows now, 6 s each; blocked: something else shows, it waits up to 2 minutes. */
     tell(at, blocked) {

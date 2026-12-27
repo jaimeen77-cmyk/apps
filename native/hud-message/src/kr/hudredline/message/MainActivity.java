@@ -211,7 +211,11 @@ public final class MainActivity extends Activity {
         check("지금 날씨", "차의 날씨 자리에 나옵니다", "weather"); check("비 소식·눈 소식", "몇 시부터 오는지 미리 알립니다", "rain");
         if (Link.wanted(this)) weather();
         head("폰 배터리");
-        check("배터리가 적을 때 알림", "15%가 되면 한 번 알립니다", "battery");
+        check("배터리가 적을 때 알림", "15%가 되면 한 번 알립니다. 꺼도 잔량은 차로 갑니다", "battery");
+        String sent = Link.lastBattery(this);
+        fact("차로 보낸 잔량", sent == null ? "아직 없음" : sent, sent != null);
+        note("차의 부가정보에서 휴대폰 배터리를 고르면 HUD에 계속 나옵니다. 차와 연결되면 저절로 보냅니다.", GREY);
+        if (paired) button("배터리 지금 보내기", BUTTON, () -> { say(MESSAGE, "보내는 중"); Car.link(this, code -> runOnUiThread(() -> say(MESSAGE, code == Car.OK ? "차에 배터리를 보냈습니다." : result(code)))); });
         head("답장");
         check("차에서 고른 답장 보내기", "메시지에서 롤러를 길게 누르면 나옵니다", "reply");
         if (Car.prefs(this).getBoolean("reply", true)) phrases(Phrases.MESSAGE);

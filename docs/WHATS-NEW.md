@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.34) on the phone. Update the lead-car helper to 0.15.40 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.35) on the phone. Update the lead-car helper to 0.15.41 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.21: the phone's battery did not show
+
+- The **Phone battery charge** readout also works with the phone app's low-battery news off. That switch used to stop the charge as well.
+- The phone tells the car as soon as the charge or the charging changes, and wakes for it while it is with the car. The last value shows at once when the car app starts again.
+- The phone app's **알림** tab has the charge sent last and a button to send it now. The car's picker says so when nothing has come yet.
+- Phone app 1.35, lead-car helper 0.15.41. Not tried in a car or on a phone yet.
 
 ## 1.7.20: a simpler Favorites tab
 

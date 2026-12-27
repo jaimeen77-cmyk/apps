@@ -1,5 +1,7 @@
 package kr.hudredline.message;
 
+import android.app.AlarmManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -67,8 +69,10 @@ final class Link {
     /** One round: the battery to the car and, when the car wants it and says where it is, the weather. On Car's own thread. */
     static int round(Context c, Ask ask) throws Exception {
         JSONObject[] r = new JSONObject[1];
-        int code = ask.car(state(c, null), r);
+        JSONObject s = state(c, null), b = s.optJSONObject("battery");
+        int code = ask.car(s, r);
         if (code != Car.OK) return code;
+        if (b != null) Car.prefs(c).edit().putInt("batteryP", b.optInt("p")).putLong("batteryAt", System.currentTimeMillis()).apply();
         if (!wanted(c) || r[0] == null || !r[0].optBoolean("weather")) { weather = null; said = OFF; return code; }
         double la = r[0].optDouble("lat"), lo = r[0].optDouble("lon");
         if (Double.isNaN(la) || Double.isNaN(lo)) { said = NO_PLACE; return code; }
@@ -90,8 +94,9 @@ final class Link {
     static void again() { sent = null; }
 
     private static JSONObject state(Context c, JSONObject w) throws JSONException {
-        JSONObject o = new JSONObject().put("link", true);
-        if (battery(c)) { JSONObject p = power(c); if (p != null) o.put("battery", p); }
+        JSONObject o = new JSONObject().put("link", true), p = power(c);
+        // (1.35) always: the car's readout shows it; the switch is only for the news at 15 %
+        if (p != null) o.put("battery", battery(c) ? p : p.put("quiet", true));
         return w == null ? o : o.put("weather", w);
     }
 
@@ -126,16 +131,38 @@ final class Link {
     /** Told when the car answers after it did not. */
     Runnable met;
     private boolean with;
-    void listen() { open = true; soon(3000); }
+    void listen() {
+        open = true; soon(3000);
+        if (power == null) { power = new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { changed(); } }; c.registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
+    }
+    // (1.35, the user: "the battery does not come") told as it changes, not only every 3 minutes; and the handler's clock stops
+    // while the phone sleeps, so with the car an alarm wakes it for the next round
+    private BroadcastReceiver power;
+    private String had = "";
+    private void changed() {
+        String now; try { now = String.valueOf(power(c)); } catch (JSONException e) { return; }
+        if (now.equals(had)) return;
+        had = now; if (with) { main.removeCallbacks(go); main.postDelayed(go, 1000); }
+    }
+    private final AlarmManager.OnAlarmListener wake = () -> { if (open && with) { main.removeCallbacks(go); go(); } };
+    private void alarm(boolean on) {
+        AlarmManager a = c.getSystemService(AlarmManager.class); a.cancel(wake);
+        if (on) a.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + NUDGE_MS, "hudmessage:link", wake, main);
+    }
     /** The phone came into a Wi-Fi: noted when it is the car's, for the times on the app's screen. */
     void wifi() { with = false; if (Car.maybeNear(c)) Car.prefs(c).edit().putLong("wifiAt", System.currentTimeMillis()).remove("metAt").apply(); }
+    /** "62%, 14:20:05": the battery the car got last, or null. */
+    static String lastBattery(Context c) {
+        long at = Car.prefs(c).getLong("batteryAt", 0);
+        return at == 0 ? null : Car.prefs(c).getInt("batteryP", 0) + "%, " + new SimpleDateFormat("HH:mm:ss", Locale.KOREA).format(new Date(at));
+    }
     /** "차 Wi-Fi 11:30:05 → 차 응답 11:30:20", or null: not known. */
     static String lastTimes(Context c) {
         long w = Car.prefs(c).getLong("wifiAt", 0), m = Car.prefs(c).getLong("metAt", 0);
         SimpleDateFormat f = new SimpleDateFormat("HH:mm:ss", Locale.KOREA);
         return w == 0 ? null : "차 Wi-Fi " + f.format(new Date(w)) + " → " + (m == 0 ? "차 응답 기다리는 중" : "차 응답 " + f.format(new Date(m)));
     }
-    void close() { open = false; main.removeCallbacks(go); }
+    void close() { open = false; main.removeCallbacks(go); alarm(false); if (power != null) { c.unregisterReceiver(power); power = null; } }
     /** The phone came into a Wi-Fi: the car may have forgotten the weather meanwhile. */
     void soon(long ms) { if (!open) return; tries = 0; again(); main.removeCallbacks(go); main.postDelayed(go, ms); }
     /** Any notification: a round when the last is long ago (the clock above stops while the phone sleeps). */
@@ -147,7 +174,7 @@ final class Link {
         Car.link(c, code -> main.post(() -> {
             if (!open) return; main.removeCallbacks(go);
             boolean good = code == Car.OK && said != NO_PLACE && said != FAILED;
-            boolean first = code == Car.OK && !with; with = code == Car.OK;
+            boolean first = code == Car.OK && !with; with = code == Car.OK; alarm(with);
             if (code == Car.OK) Screens.wake(c);   // (1.13) the saved screens, while the car is there
             if (first) {
                 if (Car.prefs(c).getLong("metAt", 0) == 0) Car.prefs(c).edit().putLong("metAt", System.currentTimeMillis()).apply();

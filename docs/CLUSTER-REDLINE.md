@@ -1,4 +1,4 @@
-# HUD Redline 1.7.20 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.21 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -121,8 +121,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.40**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.20** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.41**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.21** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -917,7 +917,7 @@ Press the screen to change in HUD display setting, then **Its design** or **Extr
 | 12 V battery charge / battery voltage | The 12 V battery (not the high-voltage battery) |
 | High-voltage battery charge | The drive battery of a plug-in hybrid or electric car, % (1.6.113). Empty in other cars |
 | DPF soot / distance since DPF regeneration | On diesel cars only (1.7.16), g and km. [DPF regeneration](#dpf-regeneration-diesel) |
-| Phone battery charge | The Android phone's battery, % (1.6.116). Phone link must be on and the HUD message app installed. As a gauge on the Cluster Redline layout: a phone whose screen fills from below, with a flash of lightning while it charges, red from 15 %, yellow to 30 %; other layouts draw their own bar. The phone tells it about every 3 minutes; `--` when it has not for 30 minutes. Not for the iPhone |
+| Phone battery charge | The Android phone's battery, % (1.6.116). Phone link must be on and the HUD message app installed. As a gauge on the Cluster Redline layout: a phone whose screen fills from below, with a flash of lightning while it charges, red from 15 %, yellow to 30 %; other layouts draw their own bar. The phone tells it about every 3 minutes and as soon as it changes (phone app 1.35; also with **배터리 지금 보내기**, Send the battery now, in its 알림 tab); `--` when it has not for 30 minutes. Not for the iPhone |
 | Average consumption / average speed / trip time | Trip (journey 1) values |
 | Clock | Horizontal gauges only. UTC+9 (Korea) / head-unit time |
 
