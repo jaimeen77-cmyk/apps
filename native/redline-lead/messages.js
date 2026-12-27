@@ -15,7 +15,7 @@
 //   POST /msg/screens (0.15.15, phone app 1.13) the HUD screens kept on the phone, and the car's own to it (screens.js)
 //   POST /msg/cams    (0.15.30, phone app 1.24) a speed camera file from the paired phone (cams.js): the bytes iv 12 | AES-256-GCM | tag 16,
 //                      not base64, of a line {id, cams: 'put'} and the file, or {id, cams: 'ask'} alone; answered sealed: {for: id, ok, count, date} or
-//                      {for: id, error}, to 'ask' {for: id, now: {count, date} or null}. The car's screen need not be open: the key says who it is
+//                      {for: id, error}, to 'ask' {for: id, now: {count, date} or null, public: the same of the public list (0.15.49)}. The car's screen need not be open: the key says who it is
 //   GET  /msg/find     (0.15.14, phone app 1.12) {hud: 'redline', pair: its pairing screen is open}: how the phone finds the car without the QR
 //   POST /msg/pair     (0.15.14) the key for the six digits on that screen (pair.js)
 // The key is made here once and kept in the app's data folder, readable by root only. The phone gets it from the QR code's
@@ -117,7 +117,7 @@ function repliesOf(v) { const l = Array.isArray(v) ? v.slice(0, 8).map((s) => st
 function photoOf(v) { return v && [v.w, v.h].every((n) => Number.isInteger(n) && n > 0 && n <= 190) && typeof v.z === 'string' && v.z.length <= 200000 && /^[A-Za-z0-9+/]+=*$/.test(v.z) ? { photo: { w: v.w, h: v.h, z: v.z } } : {}; }
 const PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HUD 메시지</title><style>' + require('./gifs').STYLE +
     '.go{display:block;box-sizing:border-box;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}</style>' +
-    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람(전화 거절하고 문자 보내기), 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 주고, 폰에서 꾸민 HUD 화면을 차에서 받아옵니다. 단속 카메라 파일도 폰에서 올립니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.42)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
+    '<h2>HUD Redline · 전화기 연동</h2><p>안드로이드폰의 카톡과 문자, 전화 온 사람(전화 거절하고 문자 보내기), 오늘 일정, 날씨, 폰 배터리를 HUD에 보여 주고, 폰에서 꾸민 HUD 화면을 차에서 받아옵니다. 단속 카메라 파일도 폰에서 올립니다.</p><h3>1. 앱 설치</h3><a class="go" href="/msg/app.apk">HUD 메시지 앱 받기 (1.43)</a><p>전에 설치했으면 그대로 덮어 설치하세요. 연결과 권한은 남습니다.</p>' +
     '<h3>2. 차와 연결</h3><a class="go" id="pair" href="#">설치한 앱에 연결하기</a><p id="st" class="no">앱을 설치한 뒤 누르세요.</p>' +
     '<script>var k=(/[#&]k=([\\w-]{43})/.exec(location.hash)||[])[1],a=document.getElementById("pair");' +
     'if(k)a.href="redlinemsg://pair?u="+encodeURIComponent(location.origin)+"&k="+k;else{a.style.display="none";document.getElementById("st").textContent="차 화면의 QR 코드로 이 페이지를 열어야 연결할 수 있습니다."}</script>';
@@ -199,7 +199,7 @@ class Messages {
         if (!this.on || !this.key) return json(403, { error: 'off' });
         const o = openCams(this.key, body), key = this.key, dir = this.dir; if (!o) { this.bad++; return json(403, { error: 'key' }); }
         const say = (v) => json(200, { ok: true, r: seal(key, Object.assign({ for: o.id }, v)) });
-        if (o.ask) return say({ now: CAMS.info(dir) });
+        if (o.ask) return say({ now: CAMS.info(dir), public: CAMS.info(dir, CAMS.PUBLIC) });
         if (this.ids.indexOf(o.id) >= 0) return json(403, { error: 'again' });   // an old one sent again by someone else
         this.ids.push(o.id); if (this.ids.length > KEEP_IDS) this.ids.shift();
         CAMS.save(dir, o.put, (v) => { this.note('car', 'speed camera file: ' + (v.ok ? 'kept, cameras ' + v.count : 'refused, ' + v.error)); say(v); });

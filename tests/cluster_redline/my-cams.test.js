@@ -52,10 +52,10 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   const srv=http.createServer((q,r)=>m.serve(q,r,q.url.slice(1)));await new Promise(r=>srv.listen(0,'127.0.0.1',r));
   const post=b=>new Promise((res,rej)=>{const q=http.request({host:'127.0.0.1',port:srv.address().port,method:'POST',path:'/msg/cams',agent:false},r=>{let s='';r.on('data',x=>{s+=x;});r.on('end',()=>{const o=JSON.parse(s);let a=null;if(o.r){const e=Buffer.from(o.r,'base64'),c=C.createDecipheriv('aes-256-gcm',m.key,e.slice(0,12));c.setAuthTag(e.slice(-16));a=JSON.parse(Buffer.concat([c.update(e.slice(12,-16)),c.final()]));}res([r.statusCode,a||o.error]);});});q.on('error',rej);q.end(b);});
   try{
-   assert.deepStrictEqual(await post(body({id:'1',cams:'ask'})),[200,{for:'1',now:null}]);
+   assert.deepStrictEqual(await post(body({id:'1',cams:'ask'})),[200,{for:'1',now:null,public:null}]);
    const good=body({id:'2',cams:'put'},zip([{name:'speedcam.bin',data:file},{name:'speedcam.ini',data:Buffer.from('20261201')}],Date.now()));
    assert.deepStrictEqual(await post(good),[200,{for:'2',ok:true,count:mine.length-1,date:20261201}]);const b=fs.readFileSync(path.join(d,CAMS.NAME));
-   assert.deepStrictEqual(await post(body({id:'3',cams:'ask'})),[200,{for:'3',now:{count:mine.length-1,date:20261201}}]);
+   assert.deepStrictEqual(await post(body({id:'3',cams:'ask'})),[200,{for:'3',now:{count:mine.length-1,date:20261201},public:null}]);
    assert.deepStrictEqual(await post(good),[403,'again']);assert.deepStrictEqual(await post(body({id:'4',cams:'put'},Buffer.from('no'))),[200,{for:'4',error:'not_cams'}]);
    assert.deepStrictEqual(await post(body({id:'5',cams:'put'},file,C.randomBytes(32))),[403,'key']);assert.deepStrictEqual(await post(Buffer.from('x')),[403,'key']);assert.deepStrictEqual(await post(Buffer.from(M.seal(m.key,{id:'6',app:'sms',who:'a',text:'b'}),'base64')),[403,'key'],'a message is no file');
    assert.deepStrictEqual(await post(Buffer.alloc(CAMS.MAX_BYTES+2000)),[413,'too_large']);assert(fs.readFileSync(path.join(d,CAMS.NAME)).equals(b),'refused: what was there stays');
@@ -70,6 +70,32 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   for(const k of ['lat','lon','limit','flags','len'])assert.deepStrictEqual(Array.from(t[k].slice(0,list.length)),Array.from(base[k]),'the list\'s own '+k+' as it is');
   assert.deepStrictEqual(Array.from(t.way.slice(0,4)),[1,121+30,0,1],'filled in as likely; both ways beside it: not known');
   const at=[...t.lat].findIndex((v,i)=>i>=4&&Math.abs(v-(lat0+dl(10)))<1e-5);assert(at>=4&&t.way[at]===1+60);assert.strictEqual([...t.flags].filter((f,i)=>i>=4&&f&SC.F.START).length,1);}
+ // ---- (1.7.32, helper 0.15.49) the public list's CSV: known by itself, kept beside the other, the list brought up to it
+ {const d=fs.mkdtempSync(path.join(os.tmpdir(),'my-cams-')),P=path.join(d,CAMS.PUBLIC),name=['위도','경도','설치장소','단속구분','제한속도','단속구간위치구분','과속단속구간길이','보호구역구분','데이터기준일자'];
+  const cp={'위도':'c0a7b5b5','경도':'b0e6b5b5','설치장소':'bcb3c4a1c0e5bcd2','단속구분':'b4dcbcd3b1b8bad0','제한속도':'c1a6c7d1bcd3b5b5','단속구간위치구분':'b4dcbcd3b1b8b0a3c0a7c4a1b1b8bad0','과속단속구간길이':'b0fabcd3b4dcbcd3b1b8b0a3b1e6c0cc','보호구역구분':'bab8c8a3b1b8bfaab1b8bad0','데이터기준일자':'b5a5c0ccc5cdb1e2c1d8c0cfc0da'};
+  // the app's list for this: 0 stays, 1 its limit changed, 2 gone, 3 moved onto its road (the public list has it 200 m off), 4 a section's start not in the file, 5 gone but another 60 m on; and many far ones in both
+  const many=Array.from({length:CAMS.MIN_PUBLIC},(_,i)=>[34+(i%200)*0.004,126.5+Math.floor(i/200)*0.004,60,0,0]),own=[[lat0,lon0,60,0,1],[lat0+dl(1000),lon0,60,0,31],[lat0+dl(2000),lon0,50,0,1],[lat0+dl(3000),lon0,50,16,121],[lat0+dl(4000),lon0,100,4,1],[lat0+dl(5000),lon0,80,0,61]];
+  const app=mk(own.concat(many)),mv=Buffer.alloc(16);[lat0+dl(3000),lon0,lat0+dl(3000),lon0+dx(200)].forEach((v,i)=>mv.writeInt32LE(Math.round(v*1e6),i*4));app.moved=mv.toString('base64');app.date='2026-11-23';
+  const row=(la,lo,limit,o)=>[la.toFixed(7),lo.toFixed(7),'"a, ""b"""',(o&&o.k)||'1',limit,(o&&o.s)||'',(o&&o.l)||'',(o&&o.z)||'',(o&&o.d)||'2027-05-20'].join(',');
+  const rows=[row(lat0+dl(5),lon0,60),row(lat0+dl(1000),lon0,50),row(lat0+dl(3000),lon0+dx(200),50,{k:'2'}),row(lat0+dl(5060),lon0,80),row(lat0+dl(9000),lon0,30,{z:'2',k:'01'}),row(lat0+dl(9500),lon0,110,{k:'99',s:'1',l:'12500'}),row(lat0+dl(9500),lon0+dx(900),40,{k:'4'}),row(lat0+dl(9600),lon0,0)].concat(many.map(c=>row(c[0],c[1],60,{d:'2027-01-02'}))),n=rows.length-2;
+  const csv=(enc,r)=>Buffer.concat([enc==='utf8'?Buffer.from('\ufeff'+name.join(',')):Buffer.concat(name.map((x,i)=>Buffer.concat([Buffer.from(i?',':''),Buffer.from(cp[x],'hex')]))),Buffer.from('\r\n'+r.join('\r\n')+'\r\n')]);
+  assert((await keep(d,file)).ok);const before=fs.readFileSync(path.join(d,CAMS.NAME)),yes={ok:true,count:n,date:20270520,public:true};
+  assert.deepStrictEqual(await keep(d,csv('cp949',rows)),yes);const bin=fs.readFileSync(P);assert.strictEqual(fs.statSync(P).mode&0o777,0o600);fs.unlinkSync(P);
+  assert.deepStrictEqual(await keep(d,csv('utf8',rows)),yes);assert(fs.readFileSync(P).equals(bin),'the same either way');assert.deepStrictEqual(await keep(d,zip([{name:'x/list.csv',data:csv('cp949',rows)}],Date.now())),yes);
+  assert(fs.readFileSync(path.join(d,CAMS.NAME)).equals(before),'the other file stays');assert.deepStrictEqual(CAMS.info(d,CAMS.PUBLIC),{count:n,date:20270520});assert.strictEqual(CAMS.info(d).count,mine.length-1);
+  for(const [b,why] of [[csv('cp949',rows.slice(0,900)),'not_all'],[csv('cp949',[]),'not_cams'],[Buffer.from('<?xml version="1.0"?><a/>'),'not_csv'],[Buffer.from('[{"LATITUDE":"37"}]'),'not_csv'],[Buffer.from([0xd0,0xcf,0x11,0xe0,0xa1]),'not_csv'],[Buffer.from('a,b\n1,2\n'),'not_cams'],[zip([{name:'a.csv',data:Buffer.from('a,b\n')}],Date.now()),'not_cams']])assert.strictEqual((await keep(d,b)).error,why);
+  assert(fs.readFileSync(P).equals(bin),'refused: what was there stays');
+  const list=SC.load(app),p=SC.readPublic(bin);assert.strictEqual(SC.readPublic(before),null);assert.strictEqual(SC.readMine(bin),null);
+  for(const most of [undefined,7000]){const g=new SC.Update(list,p);let t=null;while(!(t=g.step(most)));
+   const at=(m,x)=>[...t.lat].findIndex((v,i)=>Math.abs(v-(lat0+dl(m)))<3e-6&&Math.abs(t.lon[i]-(lon0+dx(x||0)))<3e-6),is=(m,x)=>{const i=at(m,x);return i<0?null:[t.limit[i],t.flags[i],t.len[i],t.way[i]];};
+   assert.deepStrictEqual(t.pub,{count:n,date:20270520,added:3,gone:2,changed:1});assert.strictEqual(t.n,own.length+many.length+1);assert.strictEqual([...t.cells.values()].reduce((a,c)=>a+c.length,0),t.n);
+   assert.deepStrictEqual([is(0),is(1000),is(2000),is(3000),is(3000,200),is(4000),is(5000),is(5060),is(9000),is(9500),is(9500,900)],[[60,0,0,1],[50,0,0,31],null,[50,16,0,121],null,[100,4,0,1],null,[80,0,0,181],[30,1,0,0],[110,4,12500,0],null]);}
+  // both files in use, each let go by itself; an older public list is not used
+  const run=sc=>{for(let i=0;i<1200;i++)sc.tick(run.t+=100,72);return sc.status();};run.t=0;const sc=new SC.SpeedCams(app);sc.dir=d;let s=run(sc);assert.strictEqual(s.pub.gone,2);assert.strictEqual(s.mine.count,mine.length-1);assert.strictEqual(s.reading,false);const both=s.cameras;assert(both>own.length+many.length+1);
+  fs.unlinkSync(path.join(d,CAMS.NAME));s=run(sc);assert.strictEqual(s.mine,null);assert.strictEqual(s.cameras,own.length+many.length+1);const old=Buffer.from(bin);old.writeUInt32LE(20260101,8);fs.writeFileSync(P,old);s=run(sc);assert.deepStrictEqual([s.pub,s.pubOld,s.cameras],[null,{count:n,date:20260101},own.length+many.length]);
+  fs.unlinkSync(P);s=run(sc);assert.deepStrictEqual([s.pub,s.pubOld,s.cameras],[null,null,own.length+many.length]);fs.rmSync(d,{recursive:true,force:true});}
+ // the list the app ships names the public place of each camera it moved
+ {const D=require(path.join(repo,'apps/cluster_redline/speed-cams-data')),t=SC.load(D),m=Buffer.from(D.moved,'base64'),at=new Set([...t.lat].map((v,i)=>Math.round(v*1e6)+'|'+Math.round(t.lon[i]*1e6)));let hit=0;for(let i=0;i<m.length;i+=16)if(at.has(m.readInt32LE(i)+'|'+m.readInt32LE(i+4)))hit++;assert(m.length/16>400&&hit>m.length/16*0.9,hit+' of '+m.length/16);}
  assert.strictEqual(base.n,4);assert(!base.mine);assert([...base.cells.values()].reduce((a,c)=>a+c.length,0)===4,'the list itself is untouched');
  // driving: the added camera shows, not for the other way; gone again with the file
  const drive=(sc,from,dir_,t0)=>{let seen=null;for(let s=0;s<=30;s++){sc.position({lat:lat0+dl(from+dir_*s*20),lon:lon0,at:t0+s},t0+s*1000);const v=sc.tick(t0+s*1000,72);if(v&&v.camera.limit===70)seen=v;}return seen;};
@@ -85,10 +111,11 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
  const has=re=>said.some(s=>re.test(s[0])),press=id=>p.layoutActions.find(a=>a.id===id).act(),live=(o,l)=>({navShare:Object.assign({state:'connected',listening:true,urls:[{url:'http://192.168.10.1:18889/'}]},o),vehicleAlerts:{list:l}});
  p.selectTab(3);p.focus=p.keys().indexOf('hudCarCams');p.activate();assert.strictEqual(p.open,'carCams');draw();assert.deepStrictEqual(p.layoutActions.map(a=>a.id),['cams-db','cams-quiet','cams-nav','cams-file']);
  press('cams-quiet');assert.strictEqual(V.hudCarCams,'quiet');assert.strictEqual(p.open,'carCams');press('cams-file');assert.strictEqual(p.open,'carCamsQr');assert(V.camPageUntil>Date.now()+29*60000);
- draw(live({cams:true}));assert(has(/18889\/cams$/));draw(live({}));assert(has(/0\.15\.29/)&&!has(/18889\/cams/),'an older helper is named');draw({});
+ draw(live({cams:true}));assert(has(/18889\/cams$/));draw(live({}));assert(has(/0\.15\.49/)&&!has(/18889\/cams/),'an older helper is named');draw({});
  assert((await keep(dir,file)).ok);draw(live({cams:true}));assert.strictEqual(p.open,'carCamsFile','it has come');assert.strictEqual(V.camPageUntil,0);
- draw(live({},{mine:{count:m.n,date:0,added:10113,filled:4300}}));assert(has(/^\+10,113$/)&&has(/^4,300$/));p.back();assert.strictEqual(p.open,'carCams');draw();V.hudCarCams='nav';draw();press('cams-file');draw();
- press('cams-delete');assert(fs.existsSync(kept));draw();press('cams-delete');assert(!fs.existsSync(kept));draw();p.back();assert(!p.open);
+ draw(live({},{mine:{count:m.n,date:0,added:10113,filled:4300}}));assert(has(/\+10,113 .*4,300$/));p.back();assert.strictEqual(p.open,'carCams');draw();V.hudCarCams='nav';draw();press('cams-file');draw();
+ V.hudCarCams='db';{const P=path.join(dir,CAMS.PUBLIC),b=Buffer.alloc(28);b.write('RPUB');b[4]=1;b.writeUInt32LE(20270520,8);b.writeUInt32LE(1,12);fs.writeFileSync(P,b);const q={count:1,date:20270520};draw(live({},{mine:{count:m.n,date:0,added:11599,filled:2756},pub:Object.assign({added:1412,gone:1095,changed:138},q)}));assert(has(/\+1,412 .*-1,095 .*138$/)&&has(/\+11,599/));draw(live({},{pubOld:q}));assert(has(/최신|newer/));p.back();draw();press('cams-file');draw();}
+ press('cams-delete');assert(fs.existsSync(kept));draw();press('cams-delete');assert(!fs.existsSync(kept)&&!fs.existsSync(path.join(dir,CAMS.PUBLIC)));draw();p.back();assert(!p.open);
  {const T=require(root+'/setup-transfer');assert(!T.exportable||!T.exportable('camPageUntil'));}
  // no company is named on the screens or the page
  fs.rmSync(dir,{recursive:true,force:true});

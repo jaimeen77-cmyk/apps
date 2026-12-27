@@ -115,10 +115,10 @@ public final class MainActivity extends Activity {
     }
     private void camera() {
         head("단속 카메라");
-        cams = fact("차에 올린 파일", "", true);
+        cams = fact("차에 올린 파일", "", true); cams.setGravity(Gravity.END);
         button(Cams.busy ? "차에 올리는 중" : "단속 카메라 파일 올리기", Cams.busy ? BUTTON : RED, this::pickCams);
         if (!Cams.said.isEmpty()) note(Cams.said, Cams.good ? GREEN : AMBER);
-        note("직접 받은 zip(speedcam.bin이 든 것)을 풀지 말고 그대로 고르세요. 한 번 올리면 계속 쓰이고, 파일은 이 차에만 저장됩니다.", GREY);
+        note("공공데이터 CSV(data.go.kr의 전국무인교통단속카메라표준데이터)나 speedcam.bin이 든 zip을 그대로 고르세요. 어떤 파일인지는 차가 구분합니다. 한 번 올리면 계속 쓰이고, 파일은 이 차에만 저장됩니다.", GREY);
     }
 
     private void link(Intent i) {

@@ -17,9 +17,17 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.42) on the phone. Update the lead-car helper to 0.15.48 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.43) on the phone. Update the lead-car helper to 0.15.49 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.32: the public speed camera list's own file (CSV) too
+
+- **Upload a camera file** also takes the CSV of the public list, [전국무인교통단속카메라표준데이터](https://www.data.go.kr/data/15028200/standard.do). One button; which kind it is, is found out by itself.
+- Uploaded when a newer one is out, it brings the app's list up to date: new cameras come, those gone go, changed limits follow. The places and ways put right in the app stay. A new camera's way is not known, so it alerts both ways.
+- It is kept apart from a `speedcam.bin` file; both are in use. One older than the app's own list is not used. XML, JSON, XLS and a region's list are not taken.
+- Two ways to upload: the HUD message app's **연결** (Connection) tab, or without an app the **QR code** on the car's screen (iPhone and Android). The QR page has words for an iPhone.
+- Phone app 1.43, lead-car helper 0.15.49. Not tried in a car or on a real phone yet.
 
 ## 1.7.31: the phone links again when the car's address changed
 
