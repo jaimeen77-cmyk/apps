@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.13: Stock display means the car's own HUD alone
+
+- In a drive mode set to **Stock display** nothing of the app shows on the HUD: turn signals, lane lines, guidance, alerts, messages and the greeting are all hidden. Sounds and the cluster stay.
+- If you used guidance and alerts over the car's own HUD, choose **Stock display** in **Basic settings → First setup helper**.
+- Not tried in a car yet.
+
 ## 1.7.12: more under 배치 (Arrangement) in the phone app
 
 - **가로모드 전환** (landscape) lays the phone's display on its side, with its auto-rotate off too; **세로모드 전환** (portrait) or the back key brings it back.

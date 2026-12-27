@@ -16,16 +16,18 @@ function next(step, a) { const i = STEPS.indexOf(step) + 1; return STEPS[i] === 
 function before(step, a) { if (step === 'view') return 'alerts'; const i = STEPS.indexOf(step) - 1; return STEPS[i] === 'when' && a.look === 'stock' ? 'look' : STEPS[i] || 'intro'; }
 /** The answers nearest to what is set now. */
 function nearest(cfg) {
-    const all = D.modeSetup(cfg, 'hud'), rpm = all.sport.out === 'redline';
-    return { engine: cfg.engineProfile, look: rpm && cfg.hudDesign === 'rl-calm' ? 'rl-calm' : 'rl-standard', when: rpm && all.comfort.out === 'stock' ? 'sport' : 'all', alerts: 'drive' };
+    const all = D.modeSetup(cfg, 'hud'), rpm = all.sport.out === 'redline', bare = rpm && cfg.hudDesign !== 'own' && !!cfg.hudRpmGaugeHidden;
+    return { engine: cfg.engineProfile, look: bare ? 'stock' : rpm && cfg.hudDesign === 'rl-calm' ? 'rl-calm' : 'rl-standard', when: rpm && all.comfort.out === 'stock' ? 'sport' : 'all', alerts: 'drive' };
 }
 /** The settings of the answers. cfg: the settings now; design: those of changing over to a layout (settings-ui designSwitch);
  *  config(values): the settings with these over them. A feature already on keeps how it is set (Detailed, When it changes). */
 function values(a, cfg, design, config) {
     const v = { engineProfile: a.engine }, rpm = a.look !== 'stock', tier = TIERS.indexOf(a.alerts);
-    if (rpm) { Object.assign(v, design(a.look)); v.hudRpmGaugeHidden = false; }
+    // (1.7.13) the stock look: the features over the car's own HUD. A mode on the stock display shows nothing of the app, so it is
+    // the Redline app with its layout switched off
+    Object.assign(v, design(rpm ? a.look : 'rl-standard')); v.hudRpmGaugeHidden = !rpm;
     // (1.7.9, the user) only where the common screen shows is set; what a mode has of its own, a favourite or BC mode chosen for it stay
-    const all = D.modeSetupCopy(cfg, 'hud'); D.MODE_GROUPS.forEach((g) => { all[g].out = !rpm || a.when === 'sport' && g !== 'sport' ? 'stock' : /^(bc|fav[1-5]|comfort)$/.test(all[g].out) ? all[g].out : 'redline'; });
+    const all = D.modeSetupCopy(cfg, 'hud'); D.MODE_GROUPS.forEach((g) => { all[g].out = rpm && a.when === 'sport' && g !== 'sport' ? 'stock' : /^(bc|fav[1-5]|comfort)$/.test(all[g].out) ? all[g].out : 'redline'; });
     v.hudModeSetup = D.modeSetupText(all);
     FEATURES.forEach(([k, part, on, least]) => {
         if (least > tier) { v[k] = 'off'; return; }

@@ -1,4 +1,4 @@
-# HUD Redline 1.7.12 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.13 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -122,7 +122,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.35**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.12** at the top right means it is done.
+4. Open the app: **v1.7.13** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -148,7 +148,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Question | Choices | What it sets |
 |---|---|---|
 | Which engine is it? | Petrol / Diesel / eDrive / M | the vehicle type (red zone and shift RPM) |
-| What should the HUD show? | Revs and gear / Clock / Stock display | the design of the HUD's **All modes common** screen (Standard / Calm clock). Stock display only adds navigation and alerts. |
+| What should the HUD show? | Revs and gear / Clock / Stock display | the design of the HUD's **All modes common** screen (Standard / Calm clock). Stock display only adds navigation and alerts over the car's own HUD (the Redline app with its layout off, 1.7.13). |
 | When should it show? | All the time / Only in Sport | which drive modes show it on the HUD. Not asked with Stock display. |
 | How many alerts? | Only the needed ones / Driving help too / Many | the table below |
 
@@ -162,7 +162,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 - The last screen shows the HUD to come as a picture, with **Use this** and **Cancel**. Nothing changes before Use this. The places come from the suggested arrangement, apart from each other.
 - Alerts not in the chosen step are switched off. One already on keeps its own setting (such as Detailed headway). What is not in the table (music, parking radar, battery low and others), sounds, favorites, the cluster, settings per driver and Phone link stay.
-- **Modes set apart** (1.7.9): with "All the time", a drive mode set to a favorite or BC mode, or with a screen of its own, stays, and the last screen names them. With "Only in Sport" or "Stock display" the other modes change to the stock display, one set to a favorite or BC mode too, and those are named as well. The screens made and those of the BC pages are kept, and **Put it back** undoes it all.
+- **Modes set apart** (1.7.9): with "All the time" or "Stock display", a drive mode set to a favorite or BC mode, or with a screen of its own, stays, and the last screen names them. With "Only in Sport" the other modes change to the stock display, one set to a favorite or BC mode too, and those are named as well. The screens made and those of the BC pages are kept, and **Put it back** undoes it all.
 - **Going back**: the settings before are kept. Press **Put it back** right away, or open the helper later and press **Back to before the helper**. Only what the helper changed goes back; other settings changed since stay. Only the last time it was applied can be undone, and with Settings per driver only as the driver who applied it.
 
 ### By hand
@@ -439,7 +439,7 @@ What the picture shows:
 
 | Row | Choices | What it does |
 |---|---|---|
-| Turn signals on HUD | Off (default) / On | The indicators and hazards as HUD arrows flashing in the car's rhythm (about 0.64 s); over the stock HUD too. |
+| Turn signals on HUD | Off (default) / On | The indicators and hazards as HUD arrows flashing in the car's rhythm (about 0.64 s); not in a drive mode on **Stock display** (1.7.13). |
 | Style | Default arrow / `<<< >>>` / `< >` | `<<< >>>` lights from the inside out. |
 | Colour | Green / Blue / Orange | |
 | Blind spot warning | On / Off (default) | When a mirror lamp lights, a car from above under that side's arrow; red with the turn signal on towards it. Read by diagnostics while the engine runs (an eDrive car on electricity too, 1.6.92). |
@@ -869,6 +869,7 @@ From 1.7.9 you **choose the screen first**, then set its design, extra values, f
 - **Modes kept whole**: a screen made with **This mode only** in 1.7.4 to 1.7.8, or taken from the phone, is kept with all its features. The first screen says **Own screen** or **Received screen**, and it does not follow the common one; **Follow the common screen** changes that. A mode's screen made with 1.7.3 or before has its own design and places and follows the common features.
 - **Done / Back**: changes are kept at once and **Done** goes back to the first screen. **Back** takes back what was changed since this menu opened (pressed twice); with nothing changed it just leaves.
 - **Favorite** (1.6.80, the HUD and the cluster each): every press is the next slot with something in it. In that mode the display shows as the favorite has it: the HUD with its layout, readouts, places and sizes, features and navigation look, the cluster with its screen. Your settings are not overwritten; another mode goes back to what it is set to. What fits the car and the phone stays as set (headway correction and unit, tyre limit, ACC area), and so does Phone link as a whole. **Calls, KakaoTalk and texts** are each favorite's own since 1.6.110 ([8](#8-favorites)). To change it, change the settings and register that slot again. Loading a favorite leaves the modes' favorite numbers as they are.
+- **Stock display** (since 1.7.13): only the car's own HUD shows in that mode. Everything of the app on the HUD is hidden: guidance, alerts, turn signals, lane lines (also with that mode chosen for them), headway, weather, messages and calls, the driver greeting. Alert sounds and the cluster stay. For the features alone over the car's own HUD choose **Stock display** in **Basic settings → First setup helper**.
 - Stock display, a favorite or BC mode does not delete the screen made for a mode; it shows again with Redline app.
 - Sounds, Phone link as a whole, the speed camera list's settings and the stock ACC area are common to every mode.
 - BC mode keeps one set of BC page screens for every drive mode.

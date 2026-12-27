@@ -1847,7 +1847,7 @@ class SettingsPage{
   if(page)f.stale.hud=true;if(f)try{f.show();}catch(e){}
   this.helperSeen();this.helperGo('done');}
  // the drive modes that show something else than what the helper set, said at the end
- helperOwnModes(cfg){const all=D.modeSetup(cfg,'hud'),l=this.helper.a.look==='stock'?[]:D.MODE_GROUPS.filter(g=>MF.numberOf(all[g].out)||all[g].out==='bc'||all[g].out==='redline'&&(all[g].screen||all[g].over));
+ helperOwnModes(cfg){const all=D.modeSetup(cfg,'hud'),l=D.MODE_GROUPS.filter(g=>MF.numberOf(all[g].out)||all[g].out==='bc'||all[g].out==='redline'&&(all[g].screen||all[g].over));
   return [['Set apart before, so it stays as it was',l],['Now on the stock display',this.helper.stock||[]]].filter(x=>x[1].length).map(([s,m])=>tr(s)+': '+m.map(g=>tr(MODE_LABELS[g])).join(', ')).join(' · ');}
  helperUndo(){const k=this.helperKept();if(!k||k.other)return false;const back={};Object.keys(k.was).forEach(q=>{if(k.was[q]!==null)back[q]=k.was[q];});
   this.setValues(Object.assign(this.changesTo(back),{helperUndo:'',layoutPreview:''}));if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
@@ -1878,7 +1878,7 @@ class SettingsPage{
    head(tr('What should the HUD show?'),2);
    [['Revs and gear','Standard layout'],['Clock','Calm clock layout'],['Stock display','Only navigation and alerts added']].forEach((o,i)=>{const x=84+i*492;card(x,156,468,276,'look-'+i,tr(o[0]),tr(o[1]),FS.LOOKS[i],380);this.helperPicture(cv,{look:FS.LOOKS[i],when:'all',alerts:'base',engine:a.engine},x+14,168,440,178);});foot(tr('Other layouts can be chosen later in HUD display setting.'));
   }else if(h.step==='when'){
-   head(tr('When should it show?'),3);[['All the time','In every drive mode'],['Only in Sport','The other modes keep the stock HUD']].forEach((o,i)=>card(84+i*734,190,718,190,'when-'+FS.WHENS[i],tr(o[0]),tr(o[1]),FS.WHENS[i],282));foot(tr('Navigation and alerts show in either case.'));
+   head(tr('When should it show?'),3);[['All the time','In every drive mode'],['Only in Sport','The other modes keep the stock HUD']].forEach((o,i)=>card(84+i*734,190,718,190,'when-'+FS.WHENS[i],tr(o[0]),tr(o[1]),FS.WHENS[i],282));foot(tr('Only in Sport: the other modes show no guidance or alerts of the app either.'));
   }else if(h.step==='alerts'){
    head(tr('How many alerts?'),4);
    ['Only the needed ones','Driving help too','Many'].forEach((l,i)=>{const x=84+i*492,T=FS.TIERS[i],n=FS.FEATURES.filter(f=>f[3]===i).map(f=>tr(f[4])).join(', ');card(x,156,468,276,'alerts-'+T,tr(l),(i?'+ ':'')+n,T,380);this.helperPicture(cv,Object.assign({},a,{alerts:T}),x+14,168,440,178);});foot(tr('Cameras, doors, tyres, icy road and rest show only when needed. Sounds stay as they are.'));
@@ -1926,7 +1926,7 @@ class SettingsPage{
   // (1.5.25) the blind spot sign's colour (ours and the lane); its note moved down beside the status
   cv.text(tr('Blind spot colour'),100,428,22,'#f3f5f7',{literal:true});
   [['white','White'],['blue','Blue']].forEach((o,i)=>this.button(cv,local,tr(o[1]),300+i*252,392,240,48,()=>set('hudTurnBlindColor',o[0]),cfg.hudTurnBlindColor===o[0],'blindcolor-'+o[0]));
-  cv.text(tr('Shown on the HUD whenever a turn signal or the hazards flash, even with the stock HUD.'),560,476,17,'#91a1b6',{literal:true});
+  cv.text(tr('Shown on the HUD whenever a turn signal or the hazards flash; not in a mode on the stock display.'),560,476,17,'#91a1b6',{literal:true});
   // the blind spot warning (the door mirror lamps, read from the car while the engine runs); its signs are placed in
   // the same Position / size as the arrows, as parts of their own
   [['on','Blind spot warning on'],['off','Blind spot warning off']].forEach((o,i)=>this.button(cv,local,tr(o[1]),820+i*366,392,352,48,()=>set('hudTurnBlindSpot',o[0]),cfg.hudTurnBlindSpot===o[0],'blind-'+o[0]));
