@@ -30,7 +30,8 @@ const GROUPS=[['appEnabled','driverProfiles','hudLamps','hudAlerts','evening','v
 // menus inside a tab: their rows, opened from the row of the same key, Back to it
 // (1.6.8, the user) Alerts: Danger alerts (tyre pressure, ice warning, rest, low battery: one place, in turn), engine
 // warm-up and the door-open warning, out of HUD lamps
-const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
+// (1.7.30, the user looked for the sounds where the alerts are) Alert sounds in both menus
+const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert','alertSounds'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
 const restHours=h=>{const ko=require('./strings').language()==='ko';return ko?h+'시간':h+' h';};
 const SUB_PARENT={hudDanger:'hudAlerts'};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};

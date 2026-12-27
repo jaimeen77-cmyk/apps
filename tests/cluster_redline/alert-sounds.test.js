@@ -18,6 +18,8 @@ const {SoundAlerts}=require(root+'/sound-alerts'),{settings}=require(root+'/poli
  sa.tick({door:false},cfg,12000);sa.tick({headway:true},cfg,20000);assert.strictEqual(played.length,4,'the headway sound off: nothing');}
 // the screen: two columns of four, On / Off / Listen, the door and the headway notes, no - / +
 {const values={};spec.settings.forEach(x=>{values[x.key]=x.default;});const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
+ // (1.7.30, the user looked for them where the alerts are) from both menus, Back to the one it came from
+ page.sub='hudAlerts';page.activate(page.keys().indexOf('alertSounds'));assert.strictEqual(page.open,'alertSounds');page.back();assert.strictEqual(page.open,null);assert.strictEqual(page.sub,'hudAlerts');assert.strictEqual(page.keys()[page.focus],'alertSounds');
  page.sub='hudLamps';page.activate(page.keys().indexOf('alertSounds'));assert.strictEqual(page.open,'alertSounds');
  const sounds=[[0,'ASILAGONG'],[2,'WA'],[6,'ETC_FAILURE_2'],[12,'POC'],[29,'UEE'],[42,'HAD_AVAILABLE'],[55,'FBS_M']];
  const draw=()=>{const cv=new Canvas(1600,520),texts=[];const t0=cv.text;cv.text=function(v){texts.push(String(v));return t0.apply(this,arguments);};page.draw(cv,'',{gong:{state:'ready',sounds}});return {t:cv.targets,texts};};

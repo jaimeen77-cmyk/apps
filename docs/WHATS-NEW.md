@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.30: the BC pages matched with one button
+
+- **The car shows page 1: match** in the **BC pages** row of the HUD and Cluster display settings: step the car's BC to its first page, press it, and the Redline screen is at page 1 too.
+- **Start: the first page** was only about the next start of the app, so pressing it changed nothing on the display. It is named **App start: page 1 / last page** now.
+- **Alert sounds** opens from **Basic → Alerts** too; it stays at the end of **HUD lamps** as well.
+- The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
 ## 1.7.29: the bar and the circle alert as one on the phone too
 
 - In the phone app's **배치** (Arrangement) tab the list begins with **전체 레이아웃** (Whole layout) on these two designs too: the whole layout moved and sized at once. The other designs had it already.

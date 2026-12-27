@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.30 (the BC pages matched with one button, the sounds beside the alerts)
+
+- The user: the first page found in the car and *Start: the first page* pressed, nothing happens; the BC screen should be put to it. That button only chose where the next start of the app begins counting. New beside it: **The car shows page 1: match** puts the count to the first page and shows its screen at once, and says so for four seconds, also when it was there already. The setting is named **App start: page 1 / last page**. On the HUD's and the cluster's first screen.
+- The user: the warning sounds' settings are gone. They were where they have been, the last row of *HUD lamps*, not among the alerts: **Alert sounds** is in *Basic → Alerts* too now.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `bc-sync`.
+
 ## HUD Redline 1.7.29 (the bar and the circle alert as one on the phone)
 
 - The user: no whole layout to choose on *Jam top alert bar* and *Jam circle alert*. On the phone these two designs never had it (a Redline layout's first part is its whole, theirs is the RPM gauge). **Whole layout** is first in the list now: dragged, moved by the arrows, sized (width and height too) and put back as one, exactly the places and sizes the car's own button gives; the readouts' empty places go along. In *several* it takes all of the layout's parts in or out. The car's button was there and works; its code is unchanged.
