@@ -25,6 +25,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 
 - In a drive mode set to **Stock display** nothing of the app shows on the HUD: turn signals, lane lines, guidance, alerts, messages and the greeting are all hidden. Sounds and the cluster stay.
 - **Stock display** in the **First setup helper** means the same: the car's own HUD alone.
+- For guidance and alerts alone over the car's own HUD, set the mode to **Redline app** with the design **Readouts only** and no readouts. Near the shift point its thin RPM bar still shows.
 - Not tried in a car yet.
 
 ## 1.7.12: more under 배치 (Arrangement) in the phone app
