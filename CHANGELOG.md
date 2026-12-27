@@ -2,12 +2,19 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.30 (the registered car found again at another address)
+## HUD Redline 1.7.31 (the registered car found again at another address)
 
 - The user: Android Auto is connected, but the phone app says *not connected*; *Find the car* does find it. The app only asked the address kept at registering, while the car answered at another one (concluded from the screenshot and the code, not measured in the car).
 - When the kept address does not answer, the app looks for the car in the network the phone is in: in the background only the one that gives out the Wi-Fi, and the neighbours on the phone's own hotspot; the whole Wi-Fi only while the app is open. Every 20 s, at most 18 times in one network. The new address is kept only when that car opens and answers what is sealed with the registered key (`Moved.java`, `Pair.ours`).
 - *Find the car* on a registered car links it without the digits. After registering or finding, the battery and the weather go at once. The texts say that it is HUD Redline's own screen that must be open, not Android Auto's.
 - HUD message app **1.42**, lead-car helper 0.15.48; the car app's own code is unchanged. Not tried in a car or on a real phone. Test: `MovedTest`.
+
+## HUD Redline 1.7.30 (the BC pages matched with one button, the sounds beside the alerts)
+
+- The user: the first page found in the car and *Start: the first page* pressed, nothing happens; the BC screen should be put to it. That button only chose where the next start of the app begins counting. New beside it: **The car shows page 1: match** puts the count to the first page and shows its screen at once, and says so for four seconds, also when it was there already. The setting is named **App start: page 1 / last page**. On the HUD's and the cluster's first screen.
+- The user: the warning sounds' settings are gone. They were where they have been, the last row of *HUD lamps*, not among the alerts: **Alert sounds** is in *Basic → Alerts* too now.
+- The user: the alerts need the window that chooses the sound. The chooser of the *Alert sounds* screen (off / on, `<` number `>`, Listen) is in each alert's own window: cut-in, pedestrian / cyclist (these had off / on only), tyre pressure, ice and cold tyres, rest, battery low, door open. The same settings as that screen. The engine warm-up, the DPF and the vehicle alerts (speeding, school zone, camera) have no sound in the app.
+- The helper and the phone app are unchanged. Not tried in a car. Tests: `bc-sync`, `alert-sounds`.
 
 ## HUD Redline 1.7.29 (the bar and the circle alert as one on the phone)
 

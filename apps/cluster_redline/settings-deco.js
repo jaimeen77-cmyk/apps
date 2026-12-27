@@ -64,10 +64,13 @@ const M={
  screenFrom(d,get){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=get(k);if(v!==undefined)layout[k]=v;});D.SWITCHES[d].forEach(k=>{layout[k]=get(k)!==false;});
   const design=get(d+'Design')||'own';return Object.assign({design,aux:get(d+'AuxConfig'),alert:get(d+'AlertStyle'),layout},D.lookOf({design,look:get(D.LOOK_KEY[d])}));},
  // ---- the first screen: its entries, in the order the controller goes through them
- decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),['bc-ID7','bc-ID8'],BC.bcOf(k=>this.config()[k],d)?['bc-start']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]),d==='hud'?['hudLaunch','hudHideWaze','hudYieldAcc']:[]);},
+ decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),['bc-ID7','bc-ID8'],BC.bcOf(k=>this.config()[k],d)?['bc-sync','bc-start']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]),d==='hud'?['hudLaunch','hudHideWaze','hudYieldAcc']:[]);},
  homeAct(key){const d=this.display(),m=/^(mode|page)-(.*)$/.exec(key),cfg=this.config();
   if(m){if(this.settings.get('decoSeen')!=='on')this.settings.set('decoSeen','on');this.decoOpen(m[1]==='page'?{d,kind:'bc',hmi:hmiOf(cfg),page:m[2]}:m[2]==='common'?{d,kind:'common'}:{d,kind:'mode',group:m[2]});return;}
   if(key==='bc-ID7'||key==='bc-ID8')this.settings.set('bcHmi',key.slice(3));
+  // (1.7.30, the user: "the first page found in the car and pressed, the BC screen should be put to it") the count to page 1 now; bc-start is only
+  // where the next start of the app begins
+  else if(key==='bc-sync'){if(this.bcFollow){this.bcFollow.here(BC.PAGES[hmiOf(cfg)][0][0]);this.bcSyncAt=Date.now();}}
   else if(key==='bc-start')this.settings.set('bcStart',cfg.bcStart==='first'?'last':'first');
   else if(key==='bc-check'){this.open='bcCheck';this.choice=0;if(this.bcDiag)this.bcDiag.start();}
   const i=this.keys().indexOf(key);if(i>=0&&!this.open)this.focus=i;this.changed();},
@@ -96,7 +99,8 @@ const M={
   const modes=(hud?['common']:[]).concat(D.MODE_GROUPS),mw=Math.floor(1452/modes.length);
   modes.forEach((g,i)=>card('mode-'+g,84+i*mw,166,mw-12,tr(g==='common'?'All modes common':MODES[g]),g==='common'?[tr('Base screen'),SOFT]:this.modeState(d,g),false));
   cv.text(tr('BC pages'),100,294,19,DIM,LIT);btn('bc-ID7','iDrive 7',270,266,130,42,hmi==='ID7',19);btn('bc-ID8','iDrive 8',408,266,130,42,hmi==='ID8',19);
-  if(bcOn)btn('bc-start',tr(cfg.bcStart==='first'?'Start: the first page':'Start: the page reached last'),900,266,350,42,false,19);
+  if(bcOn){const put=Date.now()-(this.bcSyncAt||0)<4000&&now===BC.PAGES[hmi][0][0];btn('bc-sync',tr(put?'Page 1 set':'The car shows page 1: match'),560,266,350,42,put,19);
+   btn('bc-start',tr(cfg.bcStart==='first'?'App start: page 1':'App start: last page'),920,266,330,42,false,19);}
   else this.fitText(cv,tr('They show in a drive mode set to BC mode'),560,294,18,DIM,680);
   btn('bc-check',tr('BC button check'),1260,266,276,42,false,19);
   const pages=BC.PAGES[hmi],pw=Math.floor(1460/pages.length);

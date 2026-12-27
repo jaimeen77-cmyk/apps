@@ -1,4 +1,4 @@
-# HUD Redline 1.7.30 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.31 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
@@ -122,7 +122,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.48**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.30** at the top right means it is done.
+4. Open the app: **v1.7.31** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -455,6 +455,8 @@ What the picture shows:
 #### Alert sounds
 
 ![Alert sounds](../screenshots/cluster_redline/manual/t0-sounds-en.jpg)
+
+Opened from the end of **Basic → HUD lamps** and from **Basic → Alerts** (since 1.7.30).
 
 Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of the car's own chimes, its number shown after `Sound:`.
 
@@ -938,6 +940,8 @@ With **BC mode** chosen for a drive mode, the Redline screen follows the stock B
 - A BC screen made with 1.7.3 or before and not changed since goes on showing the common features. Any change here keeps the features as they are then for that page too.
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
+- **The car shows page 1: match** (1.7.30): the easiest way to put the count right. Step the cluster to its first page with the BC button (iDrive 7: no display, iDrive 8: the reduced view) and press this: the HUD goes to page 1 at once and the count goes on from there.
+- **App start**: whether the count begins at page 1 or at the page reached last when the app starts again. It changes nothing now.
 - **BC button check**: whether the stalk value changes when you press BC, and the count.
 
 ![BC button check](../screenshots/cluster_redline/manual/t1-bccheck-en.jpg)

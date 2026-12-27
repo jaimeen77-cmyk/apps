@@ -21,12 +21,20 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.30: the phone links again when the car's address changed
+## 1.7.31: the phone links again when the car's address changed
 
 - The phone app only knew the address the car had when it was registered; with another one it stayed at "차와 연결 안 됨" (not connected). Now it **finds the registered car again by itself**, without the digits or the QR.
 - Only a car that proves to hold the same key is taken, never another one.
 - **차 찾기** (Find the car) also links a registered car at once, without the digits.
 - The car app is unchanged. Phone app 1.42, lead-car helper 0.15.48. Not tried in a car or on a real phone yet.
+
+## 1.7.30: the BC pages matched with one button
+
+- **The car shows page 1: match** in the **BC pages** row of the HUD and Cluster display settings: step the car's BC to its first page, press it, and the Redline screen is at page 1 too.
+- **Start: the first page** was only about the next start of the app, so pressing it changed nothing on the display. It is named **App start: page 1 / last page** now.
+- **Alert sounds** opens from **Basic → Alerts** too; it stays at the end of **HUD lamps** as well.
+- **Each alert's own window chooses its sound**: cut-in, pedestrian / cyclist, tyre pressure, ice, rest, battery low, door open. Off / on, `<` number `>`, Listen (only standing still); the same settings as the Alert sounds screen.
+- The lead-car helper and the phone app are unchanged. Not tried in a car yet.
 
 ## 1.7.29: the bar and the circle alert as one on the phone too
 
