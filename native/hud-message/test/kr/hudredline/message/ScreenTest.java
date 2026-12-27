@@ -20,7 +20,7 @@ public class ScreenTest {
   tap("문자");assertFalse(Car.prefs(c).getBoolean("sms",true));assertTrue(Car.prefs(c).getBoolean("kakao",true));
   tap("시험 메시지 보내기");assertEquals("[msg kakao 시험]",Car.sent.toString());assertTrue(has("차에 보냈습니다."));
   tap("일정");assertTrue(has("캘린더 권한")&&!has("카톡")&&!has("차에 보냈습니다."));shot("plan");
-  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.41"));shot("link");
+  tap("연결");assertTrue(has("알림 접근 허용하기")&&has("자동 업데이트")&&has("문제 찾기 기록")&&has("1.42"));shot("link");
   tap("문제 찾기 기록");assertTrue(Note.on(c)&&has("최근 기록"));a.recreate();}
  /** (1.13) The Decorate tab: only this app's own files, kept while the tabs change, the back key asked of the page first. */
  @Test public void decorate()throws Exception{open();tap("꾸미기");android.webkit.WebView w=web(a.findViewById(android.R.id.content));assertNotNull(w);assertEquals("https://decorate.invalid/index.html",Shadows.shadowOf(w).getLastLoadedUrl());assertFalse(w.getSettings().getAllowFileAccess());shot("decorate");
@@ -36,7 +36,7 @@ public class ScreenTest {
   Car.find=Car.NO_WIFI;tap("차 찾기");assertTrue(has("Wi-Fi에 연결되어 있지 않습니다")&&has("차 찾기"));shot("pair-nowifi");Car.find=Car.CLOSED;tap("차 찾기");assertTrue(has("등록 화면이 닫혀"));Car.find=Car.OLD;tap("차 찾기");assertTrue(has("옛 버전"));Car.find=Car.UNREACHABLE;tap("차 찾기");assertTrue(has("차를 찾지 못했습니다"));
   Car.find=Car.OK;tap("차 찾기");assertTrue(has("숫자 6자리를 넣으세요")&&!has("찾지 못했습니다"));type("482913");shot("pair2");type("48");tap("등록하기");assertTrue(has("모두 넣어"));type("482913");
   Car.enter=Car.WRONG_CODE;tap("등록하기");assertEquals("482913",Car.typed);assertTrue(has("맞지 않습니다")&&has("등록하기"));Car.enter=Car.TRIES;type("111111");tap("등록하기");assertTrue(has("여러 번 틀렸습니다")&&has("차 찾기"));
-  tap("차 찾기");type("482913");Car.enter=Car.OK;tap("등록하기");assertTrue(has("차를 등록했습니다")&&has("등록됨")&&!has("차 찾기"));shot("pair3");tap("차 다시 등록하기");assertTrue(has("차 찾기"));}finally{Car.find=Car.enter=Car.OK;}}
+  tap("차 찾기");type("482913");Car.enter=Car.OK;tap("등록하기");assertTrue(has("차를 등록했습니다")&&has("등록됨")&&!has("차 찾기"));shot("pair3");tap("차 다시 등록하기");assertTrue(has("차 찾기"));Car.find=Car.AGAIN;tap("차 찾기");assertTrue(has("다시 연결했습니다")&&!has("차 찾기"));shot("pair4");}finally{Car.find=Car.enter=Car.OK;}}
  /** (1.24, the user) a speed camera file: what the car has, chosen here, what becomes of it. */
  @Test public void cams()throws Exception{org.json.JSONObject[] kept={null};int[] fail={0};Car.cams=o->fail[0]!=0?(Object)fail[0]:o==null?new org.json.JSONObject().put("now",kept[0]==null?org.json.JSONObject.NULL:kept[0]):o.getInt("n")<10?new org.json.JSONObject().put("error","not_cams"):(kept[0]=new org.json.JSONObject().put("ok",true).put("count",39651).put("date",20261201));
   try{Cams.there(c,false);Cams.said="";open();tap("연결");wait("없음");shot("cams1");tap("단속 카메라 파일 올리기");Intent i=Shadows.shadowOf(a).getNextStartedActivityForResult().intent;assertEquals(Intent.ACTION_OPEN_DOCUMENT,i.getAction());assertEquals("*/*",i.getType());

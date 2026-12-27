@@ -25,6 +25,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,7 +58,7 @@ final class Pair {
         return a != null ? a : new Found(null, null, Car.UNREACHABLE);
     }
 
-    private static void places(Context c, Map<String, Network> first, Map<String, Network> rest) {
+    static void places(Context c, Map<String, Network> first, Map<String, Network> rest) {
         ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
         Set<String> taken = new HashSet<>();   // the interfaces of the phone's networks: never a mobile one's neighbours
         for (Network n : cm.getAllNetworks()) {
@@ -100,6 +102,28 @@ final class Pair {
             }
         } catch (InterruptedException e) { Thread.currentThread().interrupt(); } finally { pool.shutdownNow(); }
         return any;
+    }
+
+    /** (1.42) Every car that answers there. */
+    static List<Found> cars(Map<String, Network> where, boolean first) {
+        List<Found> all = Collections.synchronizedList(new ArrayList<>());
+        if (where.isEmpty()) return all;
+        ExecutorService pool = Executors.newFixedThreadPool(Math.min(AT_ONCE, where.size()));
+        try {
+            List<Callable<Void>> asks = new ArrayList<>();
+            where.forEach((ip, n) -> asks.add(() -> { Found f = there("http://" + ip + ":" + PORT, n, first ? KNOWN_MS : EACH_MS); if (f != null) all.add(f); return null; }));
+            pool.invokeAll(asks);
+        } catch (InterruptedException e) { Thread.currentThread().interrupt(); } finally { pool.shutdownNow(); }
+        return new ArrayList<>(all);
+    }
+    /** (1.42) Whether this car holds the key: it opens what is sealed with it and answers to that very request. */
+    static boolean ours(Found f, String key) {
+        try {
+            String id = UUID.randomUUID().toString();
+            String[] said = new String[1];
+            int r = http(f.net, f.url + "/msg/link", Seal.seal(key, new JSONObject().put("link", true).put("id", id).toString()).getBytes(StandardCharsets.US_ASCII), 3000, said);
+            return r == 200 && id.equals(new JSONObject(Seal.open(key, new JSONObject(said[0]).optString("r"))).optString("for"));
+        } catch (Exception e) { return false; }
     }
 
     static Found there(String url, Network n, int ms) {

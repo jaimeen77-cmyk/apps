@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -131,8 +132,10 @@ final class Link {
     /** Told when the car answers after it did not. */
     Runnable met;
     private boolean with;
+    // (1.42) registered, or found at another address, while the app was on the screen: told at once
+    private final SharedPreferences.OnSharedPreferenceChangeListener address = (p, k) -> { if ("url".equals(k)) main.post(() -> soon(500)); };
     void listen() {
-        open = true; soon(3000);
+        open = true; soon(3000); Car.prefs(c).registerOnSharedPreferenceChangeListener(address);
         if (power == null) { power = new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { changed(); } }; c.registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
     }
     // (1.36, the user: "the battery does not come") told as it changes, not only every 3 minutes; and the handler's clock stops
@@ -150,7 +153,7 @@ final class Link {
         if (on) a.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + NUDGE_MS, "hudmessage:link", wake, main);
     }
     /** The phone came into a Wi-Fi: noted when it is the car's, for the times on the app's screen. */
-    void wifi() { with = false; if (Car.maybeNear(c)) Car.prefs(c).edit().putLong("wifiAt", System.currentTimeMillis()).remove("metAt").apply(); }
+    void wifi() { with = false; Moved.again(); if (Car.maybeNear(c)) Car.prefs(c).edit().putLong("wifiAt", System.currentTimeMillis()).remove("metAt").apply(); }
     /** "62%, 14:20:05": the battery the car got last, or null. */
     static String lastBattery(Context c) {
         long at = Car.prefs(c).getLong("batteryAt", 0);
@@ -162,7 +165,7 @@ final class Link {
         SimpleDateFormat f = new SimpleDateFormat("HH:mm:ss", Locale.KOREA);
         return w == 0 ? null : "차 Wi-Fi " + f.format(new Date(w)) + " → " + (m == 0 ? "차 응답 기다리는 중" : "차 응답 " + f.format(new Date(m)));
     }
-    void close() { open = false; main.removeCallbacks(go); alarm(false); if (power != null) { c.unregisterReceiver(power); power = null; } }
+    void close() { open = false; Car.prefs(c).unregisterOnSharedPreferenceChangeListener(address); main.removeCallbacks(go); alarm(false); if (power != null) { c.unregisterReceiver(power); power = null; } }
     /** The phone came into a Wi-Fi: the car may have forgotten the weather meanwhile. */
     void soon(long ms) { if (!open) return; tries = 0; again(); main.removeCallbacks(go); main.postDelayed(go, ms); }
     /** Any notification: a round when the last is long ago (the clock above stops while the phone sleeps). */
