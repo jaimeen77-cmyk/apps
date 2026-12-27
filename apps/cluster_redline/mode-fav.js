@@ -64,7 +64,7 @@ class ModeFav {
 }
 /** The display a screen is being set up for (bcEditBefore, bc-follow.js editBefore), or null. */
 function editedDisplay(text) { let v = null; try { v = JSON.parse(text || 'null'); } catch (e) { v = null; } return v && (v.display === 'hud' || v.display === 'cluster') ? v.display : null; }
-/** (1.7.21, the user's report: "the whole layout made smaller is large again once it is no longer selected") A screen is being set up on
+/** (1.7.22, the user's report: "the whole layout made smaller is large again once it is no longer selected") A screen is being set up on
  *  the settings screen (bcEditBefore) while the drive mode now shows a favourite, or a screen kept whole for it. A selected part's preview
  *  shows what is set; with nothing selected the favourite or the mode's own screen came back at its own size. Until the setup ends the
  *  display keeps showing what is set. A mode on the stock display stays on it. */

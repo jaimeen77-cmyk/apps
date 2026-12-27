@@ -97,7 +97,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.26 (app 1.7.0): the phone app 1.21 only
 // 0.15.27 (app 1.7.2), 0.15.28 (app 1.7.3): the phone app 1.22, 1.23 only
 // 0.15.33 (app 1.7.10): the phone app 1.27 only
-// 0.15.41 (app 1.7.21): the phone app 1.35 only
+// 0.15.41 (app 1.7.22): the phone app 1.35 only
 // 0.15.40 (app 1.7.20): the phone app 1.34 only
 // 0.15.39 (app 1.7.19): the phone app 1.33 only
 // 0.15.38 (app 1.7.16): the phone app 1.32, the HUD screen with whether the car is a diesel (screens.js)

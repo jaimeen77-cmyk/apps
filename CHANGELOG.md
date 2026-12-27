@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.21 (what is being set stays on the HUD with nothing selected)
+## HUD Redline 1.7.22 (what is being set stays on the HUD with nothing selected)
 
 - The user: the whole layout made smaller in the car is large again once it is not selected any more. The size was kept; the HUD showed something else. A selected part's preview shows what is being set; with none selected the HUD went by the drive mode: its differences from the common screen, its whole screen, its favourite, or the BC page's features.
 - The code of 1.6.99 and 1.7.4 meant to prevent it for the features, but the background app never read `bcEditBefore` (not one of its setting keys), so it never worked in the car. It is read now, and `mode-fav.js` `Editing` does the same for whole screens and favourites.
@@ -10,6 +10,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - HUD message app **1.35** (lead-car helper 0.15.41), the user: a saved screen held down in the list asks whether to delete it. Letting go presses nothing, and scrolling the list does not ask.
 - Only while the settings screen is really shown; a mode on the stock display stays on it. New test `edit-shown`, on the background app's own lines.
 - Not tried in a car.
+
+## HUD Redline 1.7.21 (tyre pressures of a car set to psi or kPa)
+
+- A cafe report with a photo: the greeting's tyre pressure read 493 psi. The car sends the tyre pressures in the unit set in the car (0.1 a step); the app always took them for bar, so 34.0 psi became 34 bar = 493 psi. The unit is now told from the values (bar, psi and kPa pressures of a road car do not overlap), as the original Redline and Car Vitals do. This covers the greeting's briefing, the tyre pressure alert (which could not come on in such a car) and the Tyres & trip layout.
+- The alert's number is no longer rounded to 0.1 bar first, which could be 1 psi off in a car set to psi.
+- Not tried in a car yet.
 
 ## HUD Redline 1.7.20 (no From phone in Favorites)
 

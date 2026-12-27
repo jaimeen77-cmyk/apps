@@ -2521,7 +2521,7 @@ class SettingsPage{
  }
  // (1.7.4) the HUD's drive mode now has its own screen with its features: what is set in the menus does not show in it
  modeOwnNow(d){const mode=d==='hud'?this.hudMode():null;return !!mode&&!!(BF.modeOwn(this.config(),mode)||BF.modeOver(this.config(),mode));}
- // (1.7.21, the user: "moved and resized it changes in the arrange screen, the real place does not") the screen the HUD shows now when it is not
+ // (1.7.22, the user: "moved and resized it changes in the arrange screen, the real place does not") the screen the HUD shows now when it is not
  // the common one, as its button in HUD display setting ('mode-comfort', 'page-trip'), or null: HUD arrangement sets that one up
  shownOwn(){const mode=this.hudMode();if(!mode)return null;const cfg=this.config(),e=D.modeEntry(cfg,'hud',mode);
   if(e.out==='redline')return e.screen||this.modeOwnNow('hud')?'mode-'+e.group:null;

@@ -112,7 +112,7 @@ function start(ctx) {
     // (1.6.80) a drive mode set to a favourite: the settings for the mode now (mode-fav.js)
     const modeFav = new (require('./mode-fav').ModeFav)({ get: (k) => ctx.settings.get(k), schema: () => ctx.settings.schema || require('./kit/app-spec.json').settings, settings });
     // (1.6.99) a BC page of the HUD with its own features: the settings while it shows (bc-features.js)
-    const { Editing, editedDisplay } = require('./mode-fav'), editing = new Editing({ settings });   // (1.7.21) a screen being set up shows, over the mode's own (bcEditBefore is not one of DEFAULTS: read by itself)
+    const { Editing, editedDisplay } = require('./mode-fav'), editing = new Editing({ settings });   // (1.7.22) a screen being set up shows, over the mode's own (bcEditBefore is not one of DEFAULTS: read by itself)
     const pageFeatures = new (require('./bc-features').PageFeatures)({ schema: () => ctx.settings.schema || require('./kit/app-spec.json').settings, defaults: DEFAULTS, settings });
     let stockMode = null, stockOnly = false, smallSeen = false, baseConfig = null, config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;

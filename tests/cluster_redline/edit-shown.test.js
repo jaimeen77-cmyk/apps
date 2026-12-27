@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.21, the user's report: "the whole layout is taken and made smaller, and is large again once it is not selected any more")
+// (1.7.22, the user's report: "the whole layout is taken and made smaller, and is large again once it is not selected any more")
 // While a screen is being set up the HUD shows what is set, with a part selected and with none, whatever the drive mode now has of
 // its own: differences from the common screen, a screen kept whole, a favourite, a BC page. Read as the background app reads it.
 // Usage: node edit-shown.test.js <built cluster_redline stage>
