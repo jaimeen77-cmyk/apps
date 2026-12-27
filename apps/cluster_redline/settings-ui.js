@@ -80,6 +80,7 @@ const ALERT_ITEM={key:'hudCarAlerts',label:'Vehicle alerts',type:'choice',option
 const JAM={'jam-bar':'Jam top alert bar','jam-circle':'Jam circle alert'};
 function designList(display,cfg){return Object.keys(JAM).concat(RL.stylesFor(display,cfg));}
 // the design's name for a Position / size menu row
+const cfgHmi=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 const n0=(cfg,d)=>cfg[d+'Design']==='rl-none';   // no layout chosen
 function designName(cfg,display){const n=designNow(cfg,display);return JAM[n]?tr(JAM[n]):RL.NAMES[n]?tr(RL.NAMES[n]):tr('Default design');}
 function designNow(cfg,display){return RL.active(cfg,display)?RL.style(cfg,display):cfg[display+'AlertStyle']==='circle'?'jam-circle':'jam-bar';}
@@ -2496,7 +2497,7 @@ class SettingsPage{
   [['off','Off'],['on','Preview screens set'],['all','Preview all screens']].forEach(([m,label],i)=>this.button(cv,targets,tr(label),300+[0,266,662][i],148,[250,380,380][i],56,()=>{this.placeMode=m;this.setPreview(false);this.changed();},(this.placeMode||'off')===m,'place-'+m));
   cv.text(tr('Shows the cluster layout; ends when the settings screen closes.'),100,236,19,'#8d97a4',{literal:true});}
   // (1.6.84, the user, from a mock-up) the HUD's layout and features in one screen
-  const top=hud?160:262,rows=hud?[['HUD arrangement',tr('The layout and the features in one screen'),'place-layout',()=>{this.placeMode='off';this.openPlace(null);}]]:[['Cluster layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)]];
+  const top=hud?160:262,rows=hud?[['HUD arrangement',tr('The layout and the features in one screen'),'place-layout',()=>{const id=this.shownOwn();if(id){this.selectTab(1);this.homeAct(id);this.decoStep('place');return;}this.placeMode='off';this.openPlace(null);}]]:[['Cluster layout',designName(cfg,d),'place-layout',()=>this.openPlace(null)]];
   rows.forEach(([label,value,id,act],i)=>{const y=top+i*76;this.button(cv,targets,'',84,y,1100,64,act,false,id);cv.text(tr(label),108,y+43,28,'#f3f5f7',{literal:true});cv.text(value,1160,y+42,21,'#b8c5d4',{align:'right',literal:true});});
   // (1.6.79, the user) headway, traffic light, weather and vehicle alerts larger and apart, with one press; every car
   if(hud){const y=top+rows.length*76,undo=!!this.arrangeUndo;this.button(cv,targets,'',84,y,1100,64,()=>this.arrangeParts(),undo,'place-arrange');
@@ -2509,7 +2510,10 @@ class SettingsPage{
    this.button(cv,targets,tr(armed?'Press again':'Back to before'),1210,236,326,64,()=>this.screenBack(),armed,'place-before',30);
    const text=z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+' '+tr('Taken over')+' · '+o.name;let size=17;while(size>12&&cv.textWidth(text,size,{literal:true})>326)size--;cv.text(text,1373,322,size,'#8d97a4',lit);}}
   // (the user) said here already, before the arrange screen is opened
-  if(this.modeOwnNow(d)){cv.text(tr(this.bcNote(d)),100,360,25,'#ffad45',{literal:true});cv.text(tr('What is set here shows in the drive modes without their own.'),100,396,21,'#b8c5d4',{literal:true});}
+  const own=hud?this.shownOwn():null,fav=hud&&!own?this.favNow():0;
+  if(own||fav){const line=(text,y,size,color)=>{while(size>16&&cv.textWidth(text,size,{literal:true})>1420)size--;cv.text(text,100,y,size,color,{literal:true});};
+   if(own){line(tr('HUD arrangement changes the screen on the HUD now: {x}').replace('{x}',this.ownName(own)),360,25,'#ffad45');line(tr('The suggested arrangement and From phone change the screen all modes share.'),396,21,'#b8c5d4');}
+   else{line(tr('This drive mode shows favorite {n}: what is set here does not show in it').replace('{n}',fav),360,25,'#ffad45');line(tr('To change the favorite: load it, set it, then register it again.'),396,21,'#b8c5d4');}}
   else if(BC.bcOf(k=>cfg[k],d)){const note=(text,y,size,color)=>cv.text(tr(text),100,y,size,color,{literal:true});
    if(hud){note('With BC mode',360,25,'#ffad45');note('Features (weather, turn signals, headway and so on): a page saved in BC mode screens has its own, the others have these.',396,21,'#b8c5d4');note('Layout: change it in HUD display setting, BC mode screens. It is kept for each BC page.',430,21,'#b8c5d4');}
    else{note(this.bcNote(d),382,25,'#ffad45');note('It is kept for each BC page.',418,21,'#b8c5d4');}}
@@ -2517,6 +2521,14 @@ class SettingsPage{
  }
  // (1.7.4) the HUD's drive mode now has its own screen with its features: what is set in the menus does not show in it
  modeOwnNow(d){const mode=d==='hud'?this.hudMode():null;return !!mode&&!!(BF.modeOwn(this.config(),mode)||BF.modeOver(this.config(),mode));}
+ // (1.7.22, the user: "moved and resized it changes in the arrange screen, the real place does not") the screen the HUD shows now when it is not
+ // the common one, as its button in HUD display setting ('mode-comfort', 'page-trip'), or null: HUD arrangement sets that one up
+ shownOwn(){const mode=this.hudMode();if(!mode)return null;const cfg=this.config(),e=D.modeEntry(cfg,'hud',mode);
+  if(e.out==='redline')return e.screen||this.modeOwnNow('hud')?'mode-'+e.group:null;
+  return e.out==='bc'&&this.bcFollow&&this.bcFollow.nowOn('hud')&&BF.now(k=>this.settings.get(k))?'page-'+this.bcFollow.current():null;}
+ // the favourite the HUD's drive mode now is set to, or 0
+ favNow(){const mode=this.hudMode();return mode?MF.numberOf(D.modeEntry(this.config(),'hud',mode).out):0;}
+ ownName(id){return this.decoName(id.indexOf('page-')?{kind:'mode',group:id.slice(5)}:{kind:'bc',hmi:cfgHmi(this.config()),page:id.slice(5)});}
  // where a display that follows the BC pages has its layouts placed
  bcNote(d){return this.modeOwnNow(d)?'This drive mode has things of its own: change them in HUD display setting, that mode':d==='hud'&&this.bcFollow&&this.bcFollow.nowOn('hud')&&BF.now(k=>this.settings.get(k))?'The BC page shown now has its own features: change them in BC mode screens':'BC mode: place the layout in HUD display setting, BC mode screens';}
  arrangeParts(){const cfg=this.config();if(this.arrangeUndo){const v=this.arrangeUndo;this.arrangeUndo=null;this.setValues(v);this.changed();return;}
@@ -2655,6 +2667,7 @@ class SettingsPage{
   const note=this.layoutNote&&Date.now()-this.layoutNote.at<4000?this.layoutNote.text:null;
   if(note){let t=tr(note);while(t.length>4&&cv.textWidth(t,20,{literal:true})>740)t=t.slice(0,-2);cv.text(t,790,434,20,this.layoutNote.good?'#7be08a':'#ff4a3a',{literal:true});}
   // (the user) a display that follows the BC pages: their layouts are placed on their own screen (the features are common)
+  else if(this.placeDisplay==='hud'&&!this.bcEdit&&this.favNow())cv.text(tr('This drive mode shows favorite {n}: what is set here does not show in it').replace('{n}',this.favNow()),790,432,17,'#ffad45',{literal:true});
   else if(this.placeDisplay&&!this.bcEdit&&(this.modeOwnNow(display)||!this.layoutKind&&BC.bcOf(k=>cfg[k],display)))cv.text(tr(this.bcNote(display)),790,432,18,'#ffad45',{literal:true});
   else if(arr&&group.length&&group.every(p=>p.kind==='msg'))cv.text(tr('KakaoTalk, texts and calls share one place: they move together.'),790,432,18,'#a8b6c8',{literal:true});
   else cv.text(axisOk&&(this.sizeAxis||'both')!=='both'?'Width / height difference limited to 30%.':'Width and height scale together.',790,432,18,'#a8b6c8');

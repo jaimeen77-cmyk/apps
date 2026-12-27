@@ -17,9 +17,18 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.34) on the phone. Update the lead-car helper to 0.15.40 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.35) on the phone. Update the lead-car helper to 0.15.41 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.22: places and sizes set in HUD arrangement stay on the HUD
+
+- While placing in the car, the HUD went back to the size from before as soon as the part was no longer selected. It happened when the drive mode has things of its own or a favourite. What is being set now stays on the HUD until the setup is done.
+- **Basic settings, HUD position / size, HUD arrangement** now sets up the screen the HUD shows. Before, it changed the common screen even when the drive mode had its own, so the real HUD stayed as it was.
+- When the drive mode shows a favorite, it says that what is set here does not show in that mode.
+- Phone app: hold a **saved screen** down to delete it; it asks first.
+- After that the HUD shows the drive mode's screen. A mode with its own screen keeps it when **All modes common** is changed: choose that mode in **HUD display setting** to change it.
+- Not tried in a car yet.
 
 ## 1.7.21: the tyre pressures' unit
 
