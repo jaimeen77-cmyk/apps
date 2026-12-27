@@ -22,6 +22,7 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 | HUD, every feature on | AR navigation |
 |---|---|
 | ![HUD, every feature on](screenshots/cluster_redline/manual/intro-all-en.jpg) | ![AR navigation](screenshots/cluster_redline/designs/hud-rl-arnav-en.jpg) |
+|![HUD, layout](screenshots/cluster_redline/manual/intro-layouts-en.jpg)|![CLUSTER,animation layout](screenshots/cluster_redline/manual/car-mygif-real.gif) |
 
 | HUD animation (the animated car) | HUD animation (your own GIF) |
 |---|---|
