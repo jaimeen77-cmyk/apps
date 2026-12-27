@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.14 (the Pedal gauge as large as the Fuel economy gauge)
+
+- The user: the two have the same shape but not the same size. The Pedal gauge was drawn about 26 % larger, since a layout is sized by its height and it has no average line above its bar. It now has the Fuel economy gauge's size and place, also when moved or sized, in the car and in the HUD message app **1.31** (lead-car helper 0.15.37).
+- Not tried in a car or on a real phone.
+
 ## HUD Redline 1.7.13 (no HUD layout, only the features)
 
 - The user: some want no HUD layout, only the features. **No layout** (선택 안 함, `rl-none`) is the last of the HUD's layouts in the car (common screen, drive modes, BC pages) and the first design in the HUD message app **1.30** (lead-car helper 0.15.36). The car's list has five columns now. It draws nothing of its own: the car's HUD stays as it is and the features that are on show over it. No M mark, nixie digits or auxiliary information with it. The status line says so.
