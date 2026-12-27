@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.38) on the phone. Update the lead-car helper to 0.15.44 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.39) on the phone. Update the lead-car helper to 0.15.45 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.26: each phone screen keeps its own features
+
+- What is changed and saved under **표시 항목** (Shown items) in the HUD message app stays in that screen. Before, it went into every saved screen, so lane lines switched on in the third came on in the first too.
+- A new screen starts with the feature settings changed last.
+- Screens changed together before do not go back by themselves: open them, set them once and save.
+- Phone app 1.39, lead-car helper 0.15.45. Not tried on a real phone yet.
 
 ## 1.7.25: eight saved screens
 
