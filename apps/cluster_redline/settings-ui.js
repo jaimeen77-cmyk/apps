@@ -2264,16 +2264,20 @@ class SettingsPage{
    (p.on?[['No screen is saved on the phone yet','#ffad45',26],['HUD Message app: make one in its Decorate tab and save it','#b8c5d4',22]]
     :[[old?'The lead-car helper 0.15.15 is needed (update the app in the Store)':'Works only while the phone app and the car are connected','#ffad45',26],
      [cfg.hudMsg==='on'?'1. Connect the phone to the car\'s Wi-Fi':'1. Switch on Phone link in HUD display setting','#b8c5d4',22],['2. Open the HUD Message app: its Decorate tab says when it is connected','#b8c5d4',22]]).forEach(([t,c,size],i)=>cv.text(tr(t),100,200+i*44,size,c,{literal:true}));}
+  // (1.7.25, the user: eight) up to six in three columns, more in four with a smaller picture
+  const four=p.list.length>6,cols=four?4:3,step=four?366:488,w=four?354:476,pic=four?136:180,tx=four?160:210,room=w-tx-(four?10:16);
+  const line=(t,X,y,size,c)=>{while(size>13&&cv.textWidth(t,size,{literal:true})>room)size--;cv.text(t,X,y,size,c,{literal:true});};
   p.list.slice(0,PS.MOST).forEach((s,i)=>{
-   const X=84+(i%3)*488,y=146+Math.floor(i/3)*146,w=476,h=138,v=s.values;this.button(cv,local,'',X,y,w,h,()=>this.phoneTake(s.id),false,'phone-'+i);
-   const st=RL.style(v,'hud'),d=new Date(s.savedAt),lit={literal:true},key='phone|'+require('./strings').language()+'|'+v.hudDesign+'|'+v.hudAlertStyle+'|'+v.hudAuxConfig;
-   if(st&&st!=='own'&&RL.NAMES[st]){const k=Math.min(180/RL.IW,(h-28)/RL.heightOf(st)),c=Object.assign({},previewBase(),{hudDesign:v.hudDesign,hudAuxConfig:v.hudAuxConfig}),state={config:c,rpm:4300,gear:'D4',shift:false,flash:false,mode:'SPORT',torqueNm:250,powerPS:160,aux:{boost:0.8,oil:96,coolant:92,gearbox:81,outside:18,clock:'23:00',gLat:0.3,gLong:-0.25,gforce:0.39}};
+   const X=84+(i%cols)*step,y=146+Math.floor(i/cols)*146,h=138,v=s.values;this.button(cv,local,'',X,y,w,h,()=>this.phoneTake(s.id),false,'phone-'+i);
+   const st=RL.style(v,'hud'),d=new Date(s.savedAt),key='phone|'+(four?'4|':'')+require('./strings').language()+'|'+v.hudDesign+'|'+v.hudAlertStyle+'|'+v.hudAuxConfig;
+   if(st&&st!=='own'&&RL.NAMES[st]){const k=Math.min(pic/RL.IW,(h-28)/RL.heightOf(st)),c=Object.assign({},previewBase(),{hudDesign:v.hudDesign,hudAuxConfig:v.hudAuxConfig}),state={config:c,rpm:4300,gear:'D4',shift:false,flash:false,mode:'SPORT',torqueNm:250,powerPS:160,aux:{boost:0.8,oil:96,coolant:92,gearbox:81,outside:18,clock:'23:00',gLat:0.3,gLong:-0.25,gforce:0.39}};
     cached(cv,key,X+12,y+14,RL.IW*k+2,RL.heightOf(st)*k+2,(q,px,py)=>RL.paint(q,state,k,px,py,0,'hud'));}
-   else{const pc=Object.assign({},previewBase(),{hudDesign:'own',hudAlertStyle:v.hudAlertStyle}),pw=Math.min(180,(h-28)*HUD.W/HUD.H);cached(cv,key,X+12,y+14,pw,HUD.H*pw/HUD.W+2,(q,px,py)=>this.preview(q,pc,px,py,pw,'hud'));}
-   let size=26;while(size>16&&cv.textWidth(s.name,size,lit)>250)size--;cv.text(s.name,X+210,y+40,size,'#f3f5f7',lit);
-   const name=st&&RL.NAMES[st]?RL.NAMES[st]:JAM[v.hudAlertStyle==='circle'?'jam-circle':'jam-bar'];cv.text(tr(name),X+210,y+72,19,'#b8c5d4',lit);
-   cv.text((isFinite(d)&&s.savedAt?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+' · ':'')+tr(s.small?'Small HUD':'Large HUD'),X+210,y+100,17,s.small!==small?'#ffad45':'#8d97a4',lit);
-   if(s.small!==small)cv.text(tr('without places and sizes'),X+210,y+124,15,'#ffad45',lit);
+   else{const pc=Object.assign({},previewBase(),{hudDesign:'own',hudAlertStyle:v.hudAlertStyle}),pw=Math.min(pic,(h-28)*HUD.W/HUD.H);cached(cv,key,X+12,y+14,pw,HUD.H*pw/HUD.W+2,(q,px,py)=>this.preview(q,pc,px,py,pw,'hud'));}
+   line(s.name,X+tx,y+(four?34:40),four?24:26,'#f3f5f7');
+   const name=st&&RL.NAMES[st]?RL.NAMES[st]:JAM[v.hudAlertStyle==='circle'?'jam-circle':'jam-bar'];line(tr(name),X+tx,y+(four?60:72),four?17:19,'#b8c5d4');
+   const when=isFinite(d)&&s.savedAt?z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()):'',size=tr(s.small?'Small HUD':'Large HUD'),tone=s.small!==small?'#ffad45':'#8d97a4';
+   if(four){if(when)line(when,X+tx,y+83,16,'#8d97a4');line(size,X+tx,y+105,16,tone);}else line((when?when+' · ':'')+size,X+tx,y+100,17,tone);
+   if(s.small!==small)line(tr('without places and sizes'),X+tx,y+(four?126:124),15,'#ffad45');
   });
   const said=this.phoneSaid,k=G&&G.target.kind,help=k==='hud'?'The layout, the features and their places become the screen you press.':k==='bc'?'This page shows it as made, features too. The other pages keep the common features.':'This drive mode shows it as made, features too. The other modes stay as they are.';
   {const text=said?said.text:tr(help);let size=20;while(size>14&&cv.textWidth(text,size,{literal:true})>(this.phoneUndo?640:860))size--;if(p.on&&p.list.length||said)cv.text(text,100,488,size,said?said.bad?'#ff4a3a':'#7be08a':'#8d97a4',{literal:true});}

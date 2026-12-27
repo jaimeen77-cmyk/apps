@@ -21,7 +21,7 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     {
         const odd = screen('a', { hudDesign: 'rl-calm', engineProfile: 'm', hudOffsetX: 'x', hudWeather: 'evil', hudHeadwayScale: 99999, hudOffsetY: 1e9, hudRlLayouts: JSON.stringify({ 'rl-calm': { hudRlClockOffsetX: 5, engineProfile: 'm', hudRlClockHidden: 'x' }, '../x': {} }) }), l = PS.checkList([odd, null, { id: 'b' }, { id: 'c', values: { hudOffsetX: 1 } }], KEYS, dof, CH);
         assert.strictEqual(l.length, 1); const v = l[0].values; assert.strictEqual(v.hudDesign, 'rl-calm'); ['engineProfile', 'hudOffsetX', 'hudHeadwayScale', 'hudOffsetY'].forEach((k) => assert(!(k in v), k)); assert.notStrictEqual(v.hudWeather, 'evil'); assert.deepStrictEqual(JSON.parse(v.hudRlLayouts), { 'rl-calm': { hudRlClockOffsetX: 5 } });
-        assert.strictEqual(PS.checkList(Array.from({ length: 9 }, (_, i) => screen(String(i), {})), KEYS, dof, CH).length, 6, 'six');
+        assert.strictEqual(PS.checkList(Array.from({ length: 9 }, (_, i) => screen(String(i), {})), KEYS, dof, CH).length, 8, '(1.7.25, the user) eight');
         assert.deepStrictEqual(PS.checkValues(l[0].values, KEYS, dof, CH), l[0].values, 'checked again: the same');
     }
     // the helper: sealed, the list only when asked for, the car's screen at once when it changed, held otherwise, connected or not
@@ -41,6 +41,8 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     r = await ask({ phone: 'p2', v: 'v2', now: 'n1' }); assert.strictEqual(r.a.need, true);
     assert(!/rl-calm|화면/.test(fs.readFileSync(path.join(tmp, M.LOG), 'utf8')), 'no names in the log'); { const h = ask({ phone: 'p2', now: 'n1' }); await sleep(40); m.sync(false); r = await h; assert.deepStrictEqual(Object.keys(r.a), ['for']); } assert.strictEqual((await ask({}, 'screens', crypto.randomBytes(32)).catch(() => ({ code: 0 }))).code, 403); srv.close();
     assert.strictEqual(H.listOf([{ id: 'a', values: { 'a-b': 1, a: {}, b: [1], c: 'x', d: null } }])[0].values.c, 'x'); assert.deepStrictEqual(Object.keys(H.listOf([{ id: 'a', values: { 'a-b': 1, a: {}, b: [1], c: 'x', d: null } }])[0].values), ['c']); assert.strictEqual(H.listOf({}), null);
+    // (1.7.25, the user) eight of them: through the helper whole, and all on the car's list with their texts inside
+    { const nine = Array.from({ length: 9 }, (_, i) => screen(String(i), { hudDesign: 'rl-calm' })); assert.strictEqual(H.listOf(nine).length, 8); assert.strictEqual(H.MOST, PS.MOST); assert(fs.readFileSync(path.join(__dirname, '../../native/hud-message/src/kr/hudredline/message/Screens.java'), 'utf8').includes('MOST = ' + PS.MOST + ';')); assert(JSON.stringify(nine.slice(0, 8)).length * 1.4 < 400 * 1024, 'the phone may send them'); }
     // the helper's line reaches the app
     { const { EventEmitter } = require('events'), s = new EventEmitter(), ev = []; s.write = () => {}; s.destroy = () => {}; const h = new LeadHelper(null, () => 0, () => s); h.onEvent = (x) => ev.push(x.t); h.sync(true, 0); s.emit('connect'); s.emit('data', JSON.stringify({ t: 'screens', v: 'v', list }) + '\n'); assert.deepStrictEqual(ev, ['screens']); }
     // the background app: asks for a list it has not, says the car's screen once and again when it changes, the HUD's size only when sure
@@ -69,6 +71,8 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     }
     { const o = page({}); o.p.selectTab(0); o.p.focus = o.p.keys().indexOf('hudPlace'); o.p.activate(); o.tap('place-phone'); o.tap('phone-0'); o.p.leave(); assert.strictEqual(o.v.layoutPreview, '', 'left: the try-out ends'); assert.strictEqual(o.v.hudDesign, 'rl-calm'); assert.notStrictEqual(o.p.open, 'phoneGet'); }
     // the small HUD: its own screen with its places
+    { const o = page({}); o.live.phoneScreens.list = PS.checkList(Array.from({ length: 8 }, (_, i) => screen(String(i), { hudDesign: i === 7 ? 'rl-needle' : 'rl-calm' }, i === 6)), KEYS, dof, CH); o.p.selectTab(0); o.p.focus = o.p.keys().indexOf('hudPlace'); o.p.activate(); o.tap('place-phone');
+      const t = o.draw(), b = t.filter((x) => /^phone-\d$/.test(x.id)); assert.strictEqual(b.length, 8, 'eight'); t.forEach((x, i) => t.slice(i + 1).forEach((y) => assert(x.x + x.w <= y.x || y.x + y.w <= x.x || x.y + x.h <= y.y || y.y + y.h <= x.y, x.id + ' on ' + y.id))); o.tap('phone-7'); assert.strictEqual(o.v.hudDesign, 'rl-needle', 'the eighth taken'); }
     { const o = page({}, true); o.p.selectTab(0); o.p.focus = o.p.keys().indexOf('hudPlace'); o.p.activate(); o.tap('place-phone'); o.tap('phone-1'); assert.deepStrictEqual([o.v.hudOffsetX, o.v.hudHeadwayScale], [77, 150]); o.tap('phone-0'); assert.strictEqual(o.v.hudDesign, 'rl-calm'); assert.notStrictEqual(o.v.hudOffsetX, 30); D.setSmallHud(false); }
     // not connected: a press only says how, and one that goes away meanwhile changes nothing
     { const o = page({}), shown = () => JSON.stringify(Object.assign({}, o.v, { screenPageUntil: 0 })), was = shown(); o.live.phoneScreens = { on: false, list: [] }; o.p.selectTab(0); o.p.focus = o.p.keys().indexOf('hudPlace'); o.p.activate(); o.tap('place-phone'); assert.strictEqual(o.p.open, 'phoneGet'); assert(!o.draw().some((t) => /^phone-\d/.test(t.id))); assert.strictEqual(o.p.phoneTake('a'), false); assert.strictEqual(shown(), was); o.tap('back'); assert.strictEqual(o.p.open, 'place'); }

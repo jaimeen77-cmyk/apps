@@ -181,6 +181,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
 - 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
 - 0.15.33: the phone app 1.27 (app 1.7.10): KakaoTalk, texts and calls each with its own switch in the list. The helper is otherwise 0.15.32.
+- 0.15.44: up to eight screens saved on the phone instead of six; the phone app 1.38 (app 1.7.25).
 - 0.15.43: the phone app 1.37 (app 1.7.24): a saved screen copied from the list. The helper is otherwise 0.15.42.
 - 0.15.42: the phone's battery is told again to an app that connects later, and comes also with the phone's low-battery news off (phone app 1.36, app 1.7.23).
 - 0.15.41: the phone app 1.35 (app 1.7.22): a saved screen held down is deleted. The helper is otherwise 0.15.40.

@@ -1,5 +1,5 @@
 'use strict';
-// The Decorate tab's screens: the up to six saved HUD screens, and one being made (engine.js draws and changes it). The
+// The Decorate tab's screens: the up to eight saved HUD screens, and one being made (engine.js draws and changes it). The
 // phone app (Decorate.java, window.Phone) keeps the list, hands it to the car while they are connected and says what the car
 // shows. Nothing is loaded from the network.
 const { Engine } = require('./engine'), Options = require('./options'), Share = require('./share');
