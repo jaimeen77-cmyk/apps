@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.41) on the phone. Update the lead-car helper to 0.15.47 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.42) on the phone. Update the lead-car helper to 0.15.48 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.30: the phone links again when the car's address changed
+
+- The phone app only knew the address the car had when it was registered; with another one it stayed at "차와 연결 안 됨" (not connected). Now it **finds the registered car again by itself**, without the digits or the QR.
+- Only a car that proves to hold the same key is taken, never another one.
+- **차 찾기** (Find the car) also links a registered car at once, without the digits.
+- The car app is unchanged. Phone app 1.42, lead-car helper 0.15.48. Not tried in a car or on a real phone yet.
 
 ## 1.7.29: the bar and the circle alert as one on the phone too
 

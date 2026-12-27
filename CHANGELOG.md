@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.30 (the registered car found again at another address)
+
+- The user: Android Auto is connected, but the phone app says *not connected*; *Find the car* does find it. The app only asked the address kept at registering, while the car answered at another one (concluded from the screenshot and the code, not measured in the car).
+- When the kept address does not answer, the app looks for the car in the network the phone is in: in the background only the one that gives out the Wi-Fi, and the neighbours on the phone's own hotspot; the whole Wi-Fi only while the app is open. Every 20 s, at most 18 times in one network. The new address is kept only when that car opens and answers what is sealed with the registered key (`Moved.java`, `Pair.ours`).
+- *Find the car* on a registered car links it without the digits. After registering or finding, the battery and the weather go at once. The texts say that it is HUD Redline's own screen that must be open, not Android Auto's.
+- HUD message app **1.42**, lead-car helper 0.15.48; the car app's own code is unchanged. Not tried in a car or on a real phone. Test: `MovedTest`.
+
 ## HUD Redline 1.7.29 (the bar and the circle alert as one on the phone)
 
 - The user: no whole layout to choose on *Jam top alert bar* and *Jam circle alert*. On the phone these two designs never had it (a Redline layout's first part is its whole, theirs is the RPM gauge). **Whole layout** is first in the list now: dragged, moved by the arrows, sized (width and height too) and put back as one, exactly the places and sizes the car's own button gives; the readouts' empty places go along. In *several* it takes all of the layout's parts in or out. The car's button was there and works; its code is unchanged.

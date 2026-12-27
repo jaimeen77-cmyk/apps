@@ -32,7 +32,7 @@ import org.json.JSONObject;
 
 /** The paired car: its address and key, and sending one message to it. Nothing is kept or sent anywhere else. */
 final class Car {
-    static final int OK = 0, NOT_PAIRED = 1, NO_WIFI = 2, UNREACHABLE = 3, OFF = 4, WRONG_KEY = 5, TOO_LONG = 6, CLOSED = 7, OLD = 8, WRONG_CODE = 9, TRIES = 10;
+    static final int OK = 0, NOT_PAIRED = 1, NO_WIFI = 2, UNREACHABLE = 3, OFF = 4, WRONG_KEY = 5, TOO_LONG = 6, CLOSED = 7, OLD = 8, WRONG_CODE = 9, TRIES = 10, AGAIN = 11;
     private static final ExecutorService QUEUE = Executors.newSingleThreadExecutor();
 
     interface Done { void result(int code); }
@@ -54,8 +54,13 @@ final class Car {
 
     // ---- (1.12) without the QR (Pair.java)
     private static volatile Pair.Found found;
-    /** Looks for the car: OK when it can take the digits now. */
-    static void find(Context context, Done done) { Context c = context.getApplicationContext(); LOOK.execute(() -> { Pair.Found f = Pair.find(c); found = f; Note.add(c, "looking for the car: " + NAMES[f.code]); done.result(f.code); }); }
+    /** Looks for the car: OK when it can take the digits now, AGAIN when it is the registered one. */
+    static void find(Context context, Done done) { Context c = context.getApplicationContext(); LOOK.execute(() -> {
+        Pair.Found f = Pair.find(c); found = f;
+        // (1.42) the registered one at another address: no digits needed
+        int code = Moved.take(c, f, prefs(c).getString("key", null)) ? AGAIN : f.code;
+        Note.add(c, "looking for the car: " + NAMES[code]); done.result(code);
+    }); }
     /** The digits on the screen of the car that was found. */
     static void enter(Context context, String digits, Done done) {
         Context c = context.getApplicationContext();
@@ -146,10 +151,14 @@ final class Car {
         Context c = context.getApplicationContext();
         STATE.execute(() -> {
             int code = UNREACHABLE;
-            try { code = !maybeNear(c) ? NO_WIFI : Link.round(c, new Link.Ask() {
-                @Override public int car(JSONObject o, JSONObject[] answer) throws Exception { return exchange(c, o, answer); }
-                @Override public String web(String url) throws java.io.IOException { return Link.web(c, url); }
-            }); } catch (Exception e) { Note.add(c, "phone state: " + e.getClass().getSimpleName()); }
+            try {
+                Link.Ask ask = new Link.Ask() {
+                    @Override public int car(JSONObject o, JSONObject[] answer) throws Exception { return exchange(c, o, answer); }
+                    @Override public String web(String url) throws java.io.IOException { return Link.web(c, url); }
+                };
+                code = !maybeNear(c) ? NO_WIFI : Link.round(c, ask);
+                if (code == UNREACHABLE || code == NO_WIFI) { int m = Moved.look(c, false); if (m == Moved.FOUND) code = Link.round(c, ask); else if (m == Moved.LOOKING) code = UNREACHABLE; }
+            } catch (Exception e) { Note.add(c, "phone state: " + e.getClass().getSimpleName()); }
             done.result(code);
         });
     }
@@ -225,7 +234,7 @@ final class Car {
 
     private static String cut(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
 
-    private static final String[] NAMES = { "reached the car", "not paired", "no Wi-Fi", "car not reached", "off in the car", "another key", "too long for the car", "its Phone link screen is not open", "the car's helper is too old", "wrong digits", "wrong digits too often" };
+    private static final String[] NAMES = { "reached the car", "not paired", "no Wi-Fi", "car not reached", "off in the car", "another key", "too long for the car", "its Phone link screen is not open", "the car's helper is too old", "wrong digits", "wrong digits too often", "the registered car, found again" };
     private static String lastKind;
 
     /** way: the connections the phone had and the one that worked, no address. */
@@ -260,7 +269,9 @@ final class Car {
     static int reach(Context c) {
         String url = prefs(c).getString("url", null);
         if (!paired(c) || url == null) return NOT_PAIRED;
-        try { return over(c, url + "/msg/here", null, 3000, null, new StringBuilder()); } catch (Exception e) { return UNREACHABLE; }
+        int r;
+        try { r = over(c, url + "/msg/here", null, 3000, null, new StringBuilder()); } catch (Exception e) { r = UNREACHABLE; }
+        return (r == UNREACHABLE || r == NO_WIFI) && Moved.look(c, Screens.open) == Moved.FOUND ? OK : r;
     }
     static boolean near(Context c) { int r = reach(c); return r == OK || r == OFF; }
     private static final ExecutorService LOOK = Executors.newSingleThreadExecutor();

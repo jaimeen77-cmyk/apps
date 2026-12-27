@@ -78,7 +78,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("tab", tab); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); link(i); }
-    @Override protected void onResume() { super.onResume(); Update.front = this; seen = Screens.open = true; link = -1; show(); look(); Update.check(this, false); }
+    @Override protected void onResume() { super.onResume(); Update.front = this; seen = Screens.open = true; Moved.again(); link = -1; show(); look(); Update.check(this, false); }
     @Override protected void onPause() { if (upright != null) turn(0); seen = Screens.open = false; getWindow().getDecorView().removeCallbacks(looking); if (Update.front == this) Update.front = null; super.onPause(); }
 
     /** The Decorate tab first: back to its list, or an open question closed. */
@@ -306,7 +306,7 @@ public final class MainActivity extends Activity {
     private boolean again, finding, found;
     private String digits = "", trouble = "";
     private void register() {
-        note("1. 폰을 차 Wi-Fi(핫스팟)에 연결하세요.\n2. 차 화면에서 기본설정 → HUD 표시등 → 전화기 연동을 여세요.\n3. 아래 '차 찾기'를 누르세요.", GREY);
+        note("1. 폰을 차 Wi-Fi(핫스팟)에 연결하세요.\n2. 차 화면에서 HUD Redline을 열고 기본설정 → HUD 표시등 → 전화기 연동을 열어 두세요. (안드로이드 오토 화면이 아닙니다)\n3. 아래 '차 찾기'를 누르세요.", GREY);
         if (!found) button(finding ? "찾는 중 (10초쯤 걸립니다)" : "차 찾기", finding ? BUTTON : RED, this::find);
         else {
             note("차를 찾았습니다. 차 화면에 나온 숫자 6자리를 넣으세요.", GREEN);
@@ -327,7 +327,9 @@ public final class MainActivity extends Activity {
     private void find() {
         if (finding) return;
         finding = true; trouble = said = ""; show();
-        Car.find(this, code -> runOnUiThread(() -> { finding = false; found = code == Car.OK; digits = ""; trouble = found ? "" : trouble(code); if (!isDestroyed()) show(); }));
+        Car.find(this, code -> runOnUiThread(() -> { finding = false; found = code == Car.OK; digits = "";
+            if (code == Car.AGAIN) { again = false; link = -1; look(); say(LINK, "등록했던 차를 찾아 다시 연결했습니다. 숫자는 넣지 않아도 됩니다."); return; }
+            trouble = found ? "" : trouble(code); if (!isDestroyed()) show(); }));
     }
     private void enter() {
         if (finding) return;
@@ -342,7 +344,7 @@ public final class MainActivity extends Activity {
     private static String trouble(int code) {
         switch (code) {
             case Car.NO_WIFI: return "폰이 Wi-Fi에 연결되어 있지 않습니다. 폰의 Wi-Fi 설정에서 차 Wi-Fi를 고른 뒤 다시 찾아 주세요. 안드로이드 오토로 음악이 나와도 Wi-Fi는 따로 연결해야 할 수 있습니다.";
-            case Car.CLOSED: return "차를 찾았지만 등록 화면이 닫혀 있습니다. 차 화면에서 전화기 연동을 연 채로 다시 찾아 주세요.";
+            case Car.CLOSED: return "차를 찾았지만 등록 화면이 닫혀 있습니다. 차 화면에서 HUD Redline의 전화기 연동 화면을 열어 두고 다시 찾아 주세요.";
             case Car.OFF: return "차를 찾았지만 전화기 연동이 꺼져 있습니다. 차 화면에서 켜짐을 누른 뒤 다시 찾아 주세요.";
             case Car.OLD: return "차를 찾았지만 차의 앱이 옛 버전입니다. 차의 Store에서 HUD Redline을 업데이트하거나 QR로 등록해 주세요.";
             case Car.WRONG_CODE: return "숫자가 맞지 않습니다. 차 화면의 숫자를 다시 확인해 주세요.";

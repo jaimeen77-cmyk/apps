@@ -182,6 +182,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
 - 0.15.33: the phone app 1.27 (app 1.7.10): KakaoTalk, texts and calls each with its own switch in the list. The helper is otherwise 0.15.32.
 - 0.15.47: the phone app 1.41 (app 1.7.29): the whole layout of the bar and the circle alert as one. The helper is otherwise 0.15.46.
+- 0.15.48: the phone app 1.42 (app 1.7.30): the registered car found again at another address. The helper is otherwise 0.15.47.
 - 0.15.46: the phone app 1.40 (app 1.7.27): the gear as a readout, nixie digits on Readouts only. The helper is otherwise 0.15.45.
 - 0.15.45: the phone app 1.39 (app 1.7.26): the features' settings kept per screen. The helper is otherwise 0.15.44.
 - 0.15.44: up to eight screens saved on the phone instead of six; the phone app 1.38 (app 1.7.25).

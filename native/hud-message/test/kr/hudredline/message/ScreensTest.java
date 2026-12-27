@@ -26,5 +26,5 @@ public class ScreensTest {
   Screens.wake(c);question();answers.add(o("{}"));question();until("on");}
  @Test public void old()throws Exception{Screens.save(c,TWO);Screens.wake(c);question();answers.add(Car.OLD);until("old");Screens.wake(c);assertNull("not again at once",asked.poll(300,TimeUnit.MILLISECONDS));
   java.lang.reflect.Field f=Screens.class.getDeclaredField("oldAt");f.setAccessible(true);f.setLong(null,-60000);Screens.wake(c);question();answers.add(o("{}"));question();until("on");}
- @Test public void kept(){assertFalse(Screens.save(c,"no"));assertFalse(Screens.save(c,"{\"list\":[1,2,3,4,5,6,7]}"));assertTrue(Screens.save(c,"{\"list\":[1,2,3,4,5,6]}"));}
+ @Test public void kept(){assertFalse(Screens.save(c,"no"));assertFalse(Screens.save(c,"{\"list\":[1,2,3,4,5,6,7,8,9]}"));assertTrue(Screens.save(c,"{\"list\":[1,2,3,4,5,6,7,8]}"));}
 }
