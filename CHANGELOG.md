@@ -2,10 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.14 (the Pedal gauge as large as the Fuel economy gauge)
+## HUD Redline 1.7.15 (the Pedal gauge as large as the Fuel economy gauge)
 
 - The user: the two have the same shape but not the same size. The Pedal gauge was drawn about 26 % larger, since a layout is sized by its height and it has no average line above its bar. It now has the Fuel economy gauge's size and place, also when moved or sized, in the car and in the HUD message app **1.31** (lead-car helper 0.15.37).
 - Not tried in a car or on a real phone.
+
+## HUD Redline 1.7.14 (a drive mode on the stock display shows the car's own HUD alone)
+
+- A cafe user, passed on: Eco is on the stock display, yet the turn signals show on the HUD. That was meant so since 1.3.4 (every feature lay over the stock HUD too). The user chose: on the stock display everything is hidden.
+- In a drive mode of the HUD set to **Stock display** (or a favorite registered as such) nothing of the app shows on the HUD: guidance, vehicle and danger alerts, turn signals, blind spot, lane lines (also with that mode among their own drive modes), headway, traffic light, weather, music, parking radar, door, 0-100, messages and calls, the greeting. A message waits meanwhile and the roller is left alone. Sounds, the cluster, BC pages and the settings' preview are as before. The mode's menu says so (`stockHud`, `stockOnly` in `worker.js`).
+- An install with every drive mode on the stock display (a new one before the setup) shows no features until a mode is set to another choice.
+- The first setup helper's **Stock display** means the same (the user: stock display means stock): every drive mode on the stock display, no question on alerts, the features' settings untouched. It added guidance and alerts before. With **Only in Sport** the other modes show no guidance or alerts, said there.
+- The drive mode is read also where only the features depend on it. For the features alone over the car's own HUD: a mode on the Redline app with **No layout** (1.7.13). Helper and phone app unchanged. Not tried in a car. Test: `stock-only`.
 
 ## HUD Redline 1.7.13 (no HUD layout, only the features)
 

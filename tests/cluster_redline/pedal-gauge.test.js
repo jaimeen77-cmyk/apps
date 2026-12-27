@@ -29,7 +29,7 @@ assert.strictEqual(EG.recupOf('0a'),true);assert.strictEqual(EG.recupOf('00'),fa
  const face=require(root+'/layout').placement(cfg,'hud',require(root+'/hud-draw')),c2=settings({hudDesign:'rl-eco',hudRlGearHidden:true});
  assert.deepStrictEqual(RL.placed({config:c2,rpm:0,gear:'D3',aux:{}},RL.rect(c2,face,'hud'),'hud',face).map(e=>e.key),['RlGauge','RlReadA','RlReadB'],'the gear hidden: the gauge and the readouts');
  assert(D.partsFor('hud',cfg).some(p=>p.key==='RlGear'),'the gear in Position / size');}
-// (1.7.14, the user) as large as the Fuel economy gauge and at its place: the bar, the gear and the readouts, also moved and sized, on both HUDs
+// (1.7.15, the user) as large as the Fuel economy gauge and at its place: the bar, the gear and the readouts, also moved and sized, on both HUDs
 for(const small of [false,true]){D.setSmallHud(small);for(const o of [{},{hudRpmGaugeWidthScale:120},{hudRpmGaugeOffsetX:-60,hudRpmGaugeOffsetY:30},{hudAuxConfig:JSON.stringify({mode:'gauges',items:['boost','oil']})}]){
  const at=(des)=>{const c=settings(Object.assign({hudDesign:des},o)),s={config:c,rpm:0,gear:'D3',aux:{}},f=require(root+'/layout').placement(c,'hud',require(root+'/hud-draw')),r=RL.rect(c,f,'hud');return [r,RL.placed(s,r,'hud',f).filter(e=>e.id==='gear'||/^read/.test(e.id)).map(e=>[e.id,e.r])];};
  const e=at('rl-eco'),f=at('rl-fuel');assert.deepStrictEqual(e[0],f[0],JSON.stringify(o));assert.deepStrictEqual(e[1].map(x=>[x[0],x[1].x,x[1].w,x[1].h]),f[1].map(x=>[x[0],x[1].x,x[1].w,x[1].h]));e[1].forEach((x,i)=>assert(Math.abs(x[1].y-f[1][i][1].y)<=1,x[0]));}}D.setSmallHud(false);

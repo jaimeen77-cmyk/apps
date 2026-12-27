@@ -162,7 +162,7 @@ const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:1
 const CLUSTER_BASE={guide:{scale:125},tyres:{scale:150,size:{RlCar:110}}};
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}
 function baseScale(cfg,d,key){const b=hudBase(cfg,d);return (/^RlRead/.test(key)?b.read:key==='RlRpm'?b.rpm:b.size&&b.size[key])||100;}
-// (1.7.14, the user: "the same shape, yet not the same size") the Pedal gauge goes where the Fuel economy gauge does, as large,
+// (1.7.15, the user: "the same shape, yet not the same size") the Pedal gauge goes where the Fuel economy gauge does, as large,
 // though it has no average line above its bar: placed by that one's extent.
 const fitted=(cfg,d)=>d!=='cluster'&&style(cfg,d)==='eco'?extent(Object.assign({},cfg,{hudDesign:'rl-fuel'}),d):extent(cfg,d);
 function rect(cfg,face0,d){
