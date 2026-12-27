@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.23 (the phone's battery did not show)
+
+- The user: the phone's battery is chosen as a readout, but no charge comes. Found in the code: the phone app's switch *배터리가 적을 때 알림* (the news at 15 %) also stopped the charge itself. Now the charge always goes to the car, and the switch is only for the news. Whether this was the cause on the user's phone is not known.
+- The phone app tells the charge as soon as it or the charging changes, not only every 3 minutes, and an alarm wakes a sleeping phone for the next round while it is with the car.
+- The helper keeps the last charge and gives it to an app that connects later (the app started again); its age counts from when the phone told it.
+- The phone app's 알림 tab shows the charge the car got last, with its time, and has *배터리 지금 보내기* (send now). The car's readout picker says when nothing has come from the phone.
+- HUD message app **1.36**, lead-car helper 0.15.42. Not tried in a car or on a real phone. Tests: `phone-link`, `phone-readout`, `LinkTest`.
+
 ## HUD Redline 1.7.22 (what is being set stays on the HUD with nothing selected)
 
 - The user: the whole layout made smaller in the car is large again once it is not selected any more. The size was kept; the HUD showed something else. A selected part's preview shows what is being set; with none selected the HUD went by the drive mode: its differences from the common screen, its whole screen, its favourite, or the BC page's features.

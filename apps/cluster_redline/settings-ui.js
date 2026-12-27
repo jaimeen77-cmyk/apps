@@ -793,7 +793,8 @@ class SettingsPage{
    if(blocked&&index<0)cv.roundRect(x,y,280,56,6,[0,0,0,150]);   // can't be chosen here: dimmed
   });
   if(draft.mode==='gauges'&&this.auxBlocked('clock',cfg))cv.text(tr('Upright gauges on this layout: no clock.'),1516,424,22,'#ff8a8a',{align:'right'});
-  if(draft.items.includes('phoneCharge')&&cfg.hudMsg!=='on')cv.text(tr('Phone battery: turn Phone link on (Android phone app).'),100,424,24,'#ffd27a',{literal:true});
+  const phone=(this.liveState||{}).phoneLink;
+  if(draft.items.includes('phoneCharge')&&(cfg.hudMsg!=='on'||phone&&typeof phone.battery!=='number'))cv.text(tr(cfg.hudMsg!=='on'?'Phone battery: turn Phone link on (Android phone app).':'Nothing from the phone yet: press 배터리 지금 보내기 in the phone app.'),100,424,24,'#ffd27a',{literal:true});
   else cv.text('Selection order sets the left and right positions.',100,424,24,'#a8b6c8');
   this.button(cv,targets,'OK',84,448,326,64,()=>this.commitAux(),draft.items.length>0,'ok');
   if(draft.items.includes('clock'))this.button(cv,targets,tr('Clock time')+': '+tr(cfg.clockZone==='utc9'?'UTC+9 (Korea)':'Head unit time'),430,448,760,64,()=>this.toggleClockZone(),false,'clock-zone');
