@@ -35,10 +35,10 @@ const partOn = (cfg, p) => p.kind === 'danger' ? require('./danger-hud').anyShow
 // (1.6.84, the user: "turned off there the feature itself goes off, one that is off comes on") the settings a feature is
 // switched with, each with the value for on where none is remembered; those with none (one side of the turn signals or blind
 // spot signs, a part of the navigation) go by their own Hidden
-const ON = { hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudDoorAlert: 'on', hudHeadway: 'simple', hudLaneLines: 'on', hudLaunch: 'on', hudTrafficLight: 'on', hudYieldAcc: 'on', hudWeather: 'always', hudWarm: 'off', hudMusic: 'on', hudPdc: 'on', hudCarAlerts: 'all', hudTpms: 'on', hudIce: 'on', hudIceCold: 'off', hudRest: 'on', hudBattery: 'on', hudCutin: 'on', hudVru: 'on', linkTel: 'on', linkKakao: 'on', linkSms: 'on' };
+const ON = { hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudDoorAlert: 'on', hudHeadway: 'simple', hudLaneLines: 'on', hudLaunch: 'on', hudTrafficLight: 'on', hudYieldAcc: 'on', hudWeather: 'always', hudWarm: 'off', hudMusic: 'on', hudPdc: 'on', hudCarAlerts: 'all', hudTpms: 'on', hudIce: 'on', hudIceCold: 'off', hudRest: 'on', hudBattery: 'on', hudDpf: 'on', hudCutin: 'on', hudVru: 'on', linkTel: 'on', linkKakao: 'on', linkSms: 'on' };
 const SWITCH = { Turn: ['hudTurnSignals'], Blind: ['hudTurnBlindSpot'], Door: ['hudDoorAlert'], Headway: ['hudHeadway'], LaneLines: ['hudLaneLines'], Launch: ['hudLaunch'], Light: ['hudTrafficLight'], Acc: ['hudYieldAcc'], Weather: ['hudWeather'], Music: ['hudMusic'], Pdc: ['hudPdc'], CarAlert: ['hudCarAlerts'],
     // (1.7.11, the user) with the engine warm-up, which lowers the red zone too: on only by itself or as it was
-    Danger: ['hudWarm', 'hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery', 'hudCutin', 'hudVru'], Kakao: ['linkKakao'], Sms: ['linkSms'], Tel: ['linkTel'] };
+    Danger: ['hudWarm', 'hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery', 'hudDpf', 'hudCutin', 'hudVru'], Kakao: ['linkKakao'], Sms: ['linkSms'], Tel: ['linkTel'] };
 /** The settings that switch a feature off or on: { values, was }, was: what to bring back (hudHeadway 'detail', the danger
  *  alerts that were on); null when it cannot be switched on here (the AR layout's own parts with another layout). */
 function switched(cfg, p, on, was) {

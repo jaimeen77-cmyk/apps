@@ -66,7 +66,7 @@ function sketch(c, cfg, rpm) {
     // (1.7.14) the stock look: the car's own HUD alone
     const at = (k) => { if (!rpm) return []; const p = AB.FEATURE_PARTS.find((x) => x.key === k); return [].concat(AB.partOn(cfg, p) ? AB.rectOf(cfg, p.kind, k) || [] : []); }, one = (k, f) => at(k).forEach((r) => f(c, r));
     if (rpm) {
-        const sample = { config: cfg, rpm: 3500, gear: 'D4', shift: false, flash: false, mode: 'COMFORT', torqueNm: 250, powerPS: 125, aux: { boost: 0.85, oil: 96, coolant: 92, gearbox: 81, outside: 6, clock: '10:08', batteryCharge: 78, hvCharge: 72, phoneCharge: 62, batteryVoltage: 14.2, economy: 11.2, avgSpeed: 62 } }, face = placement(cfg, 'hud', require('./hud-draw'));
+        const sample = { config: cfg, rpm: 3500, gear: 'D4', shift: false, flash: false, mode: 'COMFORT', torqueNm: 250, powerPS: 125, aux: { boost: 0.85, oil: 96, coolant: 92, gearbox: 81, outside: 6, clock: '10:08', batteryCharge: 78, hvCharge: 72, phoneCharge: 62, dpfSoot: 18.4, dpfKm: 312, batteryVoltage: 14.2, economy: 11.2, avgSpeed: 62 } }, face = placement(cfg, 'hud', require('./hud-draw'));
         if (RL.active(cfg, 'hud')) RL.scene(sample, RL.rect(cfg, face, 'hud'), 'hud', face).forEach((n) => n.painter.into(c.at(n.r.x, n.r.y), sample));
     }
     const NAV = require('./nav-draw'), nav = { visible: true, maneuver: 'RIGHT', color: cfg.navColor, textColor: cfg.navTextColor, distanceText: '300 m', arrowStyle: 'drawn' };

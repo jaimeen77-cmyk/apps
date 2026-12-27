@@ -36,6 +36,8 @@ const LIST = [
     ['hudIceCold', '', 'S', 'While the tyres are cold'],
     ['hudRest', '', 'B', '10 s after driving long'],
     ['hudBattery', '', 'B', '10 s after the start with the battery low'],
+    ['hudDpf', 'hudDpfShow=10s', 'B', '10 s as a DPF regeneration starts, and as it ends'],
+    ['hudDpf', '', 'S', 'While the DPF is being regenerated'],
     ['hudWarm', 'hudWarmShow=10s', 'B', '10 s at each start with the engine cold'],
     ['hudWarm', '', 'S', 'Until the engine oil is warm'],
 ];

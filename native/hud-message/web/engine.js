@@ -79,7 +79,7 @@ class Engine {
     }
     static nameOf(values) { const c = P.settings(values); return tr(RL.active(c, 'hud') ? RL.NAMES[RL.style(c, 'hud')] : JAM[c.hudAlertStyle === 'circle' ? 'jam-circle' : 'jam-bar']); }
     // the readouts: which, and as gauges or text
-    aux() { const c = this.config(), a = D.auxConfig(c.hudAuxConfig), st = this.design(), plain = st === 'arnav' || st === 'music'; return { mode: a.mode, items: a.items.slice(), none: !!RL.ELEMENTS[st] && !RL.ELEMENTS[st].some((x) => /^read/.test(x)), most: a.mode === 'gauges' ? 2 : 4, gauges: !plain, list: D.METRICS.filter((m) => a.mode === 'gauges' ? !(m === 'clock' && RL.VERTICAL_GAUGES.includes(st)) : !D.GAUGE_ONLY.includes(m)).map((id) => ({ id, name: tr(D.LABELS[id]) })) }; }
+    aux() { const c = this.config(), a = D.auxConfig(c.hudAuxConfig), st = this.design(), plain = st === 'arnav' || st === 'music'; return { mode: a.mode, items: a.items.slice(), none: !!RL.ELEMENTS[st] && !RL.ELEMENTS[st].some((x) => /^read/.test(x)), most: a.mode === 'gauges' ? 2 : 4, gauges: !plain, list: D.metricsNow().filter((m) => a.mode === 'gauges' ? !(m === 'clock' && RL.VERTICAL_GAUGES.includes(st)) : !D.GAUGE_ONLY.includes(m)).map((id) => ({ id, name: tr(D.LABELS[id]) })) }; }
     setAuxMode(mode) { const a = this.aux(); this.mark(); let items = a.items.filter((m) => mode === 'gauges' || !D.GAUGE_ONLY.includes(m)); if (mode === 'gauges') items = items.slice(0, 2); if (mode !== 'off' && !items.length) items = ['oil']; this.v.hudAuxConfig = JSON.stringify({ mode, items: mode === 'off' ? [] : items }); this.sel = null; this.settle(); }
     toggleAux(id) { const a = this.aux(), i = a.items.indexOf(id); if (i < 0 && a.items.length >= a.most) return false; if (i >= 0 && a.items.length === 1) return false; this.mark(); if (i >= 0) a.items.splice(i, 1); else a.items.push(id); this.v.hudAuxConfig = JSON.stringify({ mode: a.mode, items: a.items }); this.sel = null; this.settle(); return true; }
     // ---- (1.29, the user) the music layout's lyrics and look, as in the car's list of looks (settings-ui.js MUSIC_LOOKS)
@@ -294,7 +294,7 @@ class Engine {
     /** {view, face: {w, h, rgba}, layers: [{id, x, y, w, h, iw, ih, rgba, v}]}: the face again only when what it shows changed. */
     draw() {
         const cfg = this.config(), V = Object.assign({}, D.HUD_VIEW), shown = this.shown(cfg), c = this.part(this.sel);
-        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
+        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Dpf|Pdc|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
         require('car/badge-box').set(cfg); const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
             o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
@@ -308,7 +308,8 @@ class Engine {
         const pv = { part: '', also: [], display: 'hud', mode: 'on', tab: '' }, nav = cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock' ? O.sampleNavigation() : null;
         const music = require('car/music-draw').sample(); if (cfg.lyricsHud) music.lyrics = require('car/lyrics').sampleView(cfg.musicLook); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
     }
-    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
+    static diesel(on) { D.setDiesel(on); }
+    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, dpfSoot: 18.4, dpfKm: 312, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
     /** A small picture of a layout, or of a whole saved screen: {w, h, rgba}. */
     static thumb(values, isSmall, whole) {
         const was = D.isSmallHud(); try { const e = new Engine(values, isSmall); if (!whole) Object.assign(e.v, { hudNavigationEnabled: false }); const d = require('car/faint').without(() => e.draw()); return whole ? d : { view: d.view, face: d.face, layers: [] }; } finally { D.setSmallHud(was); }

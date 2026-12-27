@@ -38,7 +38,7 @@ assert.strictEqual(I.meanTyre({ FL: 8, FR: 9, RL: 7, RR: null }), 8); assert.str
 // the worker
 { const src = fs.readFileSync(app + '/worker.js', 'utf8');
   assert(/iceNow = live && config\.appEnabled \? iceAlert\.tick\(config, auxNow && auxNow\.outside, auxNow && auxNow\.tyreTemp, driveOn, at\) : null;/.test(src));
-  assert(/tpms: tpmsNow, ice: iceNow, warm: warmNow, rest: restNow, battery: batteryNow \}/.test(src), '(1.6.8) in the danger alerts'); }
+  assert(/tpms: tpmsNow, ice: iceNow, warm: warmNow, rest: restNow, battery: batteryNow, dpf: dpfNow \}/.test(src), '(1.6.8) in the danger alerts'); }
 // the settings screens (with a built stage)
 if (process.argv[2]) {
   const js = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');

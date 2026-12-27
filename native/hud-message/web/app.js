@@ -7,7 +7,7 @@ const Phone = window.Phone || { load: () => window.TEST_LOAD || '{}', save: (t) 
 const root = document.getElementById('app'), MOST = Engine.MOST;
 // (1.18, the user) the tabs in the order they are used: the design, what it shows, then where
 const DESIGN = 0, ITEMS = 1, PLACE = 2;
-let list = [], common = null, small = null, link = 'off', car = null, edit = null, wide = false, wideY = 0, laid = false, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
+let list = [], common = null, small = null, diesel = false, link = 'off', car = null, edit = null, wide = false, wideY = 0, laid = false, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
 const el = (tag, o, ...kids) => { const e = document.createElement(tag); Object.keys(o || {}).forEach((k) => { if (k === 'on') e.className += ' on'; else if (k === 'click') e.addEventListener('click', o[k]); else if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k] + e.className; else if (o[k] !== undefined && (o[k] !== false || k.startsWith('aria-'))) e.setAttribute(k, o[k]); }); kids.flat().forEach((c) => { if (c) e.append(c); }); return e; };
 const btn = (text, click, cls, o) => el('button', Object.assign({ cls: 'btn ' + (cls || ''), click, text }, o)), sizeName = (s) => (s ? '작은 HUD' : '큰 HUD');
 function say(text) { const old = document.querySelector('.said'); if (old) old.remove(); const e = el('div', { cls: 'said', role: 'status', text }); document.body.append(e); setTimeout(() => e.remove(), 2600); }
@@ -19,12 +19,14 @@ const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toStrin
 function load() {
     let v = {}; try { v = JSON.parse(Phone.load() || '{}') || {}; } catch (e) {}
     list = (Array.isArray(v.list) ? v.list : []).map((s) => { const values = s && Engine.check(s.values); return values ? { id: String(s.id || newId()), name: String(s.name || '화면').slice(0, 24), small: s.small === true, savedAt: Number(s.savedAt) || 0, values } : null; }).filter(Boolean).slice(0, MOST);
-    small = typeof v.small === 'boolean' ? v.small : null;
+    small = typeof v.small === 'boolean' ? v.small : null; isDiesel(v.diesel === true);
     // (1.23) the features' settings last saved; before, the newest screen's
     const last = list.slice().sort((a, b) => b.savedAt - a.savedAt)[0], c = v.common && typeof v.common === 'object' && Engine.check(Object.assign({ hudDesign: 'own' }, v.common)); common = c ? Engine.common(c) : last ? Engine.common(last.values) : null;
 }
 /** False: the phone could not write it (its storage is full). */
-function store() { return Phone.save(JSON.stringify({ v: list.length ? Engine.version(JSON.stringify(list)) : 'none', small, common, list })); }
+function store() { return Phone.save(JSON.stringify({ v: list.length ? Engine.version(JSON.stringify(list)) : 'none', small, diesel, common, list })); }
+/** (1.32, the user) a diesel car: its DPF alert and readouts are offered. As the car last connected said, kept until another says otherwise. */
+function isDiesel(on) { diesel = on; Engine.diesel(on); }
 
 // ---- pictures
 const thumbs = new Map(), waiting = []; let working = false;
@@ -246,7 +248,7 @@ function showGot(g, mine) {
 let picks = 0; window.fromPicture = () => { if (!edit) fromPhoto('picked?' + ++picks); };
 /** The clipboard's text, after 코드 붙여넣기. */
 window.fromClipboard = (t) => { if (!edit) got(t, '복사한 코드가 없습니다. 받은 코드를 먼저 복사하세요'); };
-window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car && small !== car.small) { small = car.small; store(); } } if (!edit && !sub) { const b = document.getElementById('take'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
+window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car) { const d = typeof car.diesel === 'boolean' ? car.diesel : diesel, other = d !== diesel; if (other) { isDiesel(d); thumbs.clear(); } if (other || small !== car.small) { small = car.small; store(); } if (other && edit && !sub) refresh(); } } if (!edit && !sub) { const b = document.getElementById('take'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
 /** The back key: true when it was used here. */
 window.goBack = () => { if (asking) { closeAsk(); return true; } if (sub) { sub(); return true; } if (wide && laid) { lay(false); return true; } if (edit) { leave(); return true; } return false; };
 /** (1.29, the user: "a press lays it down and brings it back, with the phone's auto-rotate off too") the phone app turns the

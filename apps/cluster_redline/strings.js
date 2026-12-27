@@ -7,6 +7,12 @@
 let t=v=>String(v),getLanguage=()=>'en';
 try{({t,getLanguage}=require('./kit/i18n'));}catch(e){/* host tests load sources without the kit */}
 const KO={
+ // (1.7.16) dpf.js, danger-hud.js, settings-ui.js: the diesel's particulate filter
+ 'DPF regeneration':'DPF 재생','DPF regenerating':'DPF 재생 중','DPF regenerated':'DPF 재생 완료','Soot':'매연량','Ash':'회분','Pressure across it':'차압','Since the last one':'마지막 재생 후','Regeneration':'재생','Regenerating now':'재생 중','Not running':'안 함',
+ 'Keep the engine on':'시동을 끄지 마세요','You can switch it off':'시동을 꺼도 됩니다','While it regenerates':'재생하는 동안','10 s at the start':'시작할 때 10초만','HUD alert':'HUD 알림','Shown for':'표시 시간',
+ 'Now (read from the engine unit)':'지금 (엔진에서 읽은 값)','nothing received yet, with the engine running':'아직 받은 값이 없습니다. 시동을 걸면 읽습니다',
+ 'Only on diesel cars. The soot and the distance since the last regeneration are also among the readouts.':'디젤 차에서만 나옵니다. 매연량과 재생 후 거리는 부가정보에서 골라 HUD에 늘 띄울 수도 있습니다.',
+ 'DPF soot':'DPF 매연량','Since DPF regeneration':'DPF 재생 후 거리','Since DPF regen':'DPF 재생 후','10 s as a DPF regeneration starts, and as it ends':'DPF 재생을 시작할 때와 끝났을 때 10초','While the DPF is being regenerated':'DPF를 재생하는 동안',
  // (1.6.117) settings-ui.js, nav-draw.js: the turn after the next one
  'Turn after next · destination':'다다음 안내 · 목적지','Turn after next':'다다음 안내','Right after':'바로','With the car\'s own navigation: the turn that follows the next one within 250 m, under the distance.':'순정 내비로 안내받을 때, 다음 회전에서 250 m 안에 또 회전이 있으면 거리 아래에 보입니다.',
  // (1.6.113) display-config.js, aux-draw.js: the high-voltage battery of a plug-in hybrid

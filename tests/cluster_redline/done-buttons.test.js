@@ -14,7 +14,7 @@ const now=()=>{const c=page.config();return {design:c.clusterDesign,aux:c.cluste
 setUp();const t=ids().map(x=>x.id);assert(t.includes('back')&&t.includes('done'),'Back and Done: '+t.join(' '));
 hit('back');assert.strictEqual(page.open,'deco','Back: to the menu');assert.strictEqual(page.bcEdit,null);assert(!v.bcPages,'Back: nothing kept for the page');
 assert.deepStrictEqual(now(),before,'Back: the settings as before');
-setUp();hit('done');assert.strictEqual(page.open,'deco');M.step(page,'aux');page.choose(0);page.choose(DC.METRICS.indexOf('oil'));hit('back');assert.strictEqual(page.open,'auxMode','not taken over yet');page.choose(0);page.choose(DC.METRICS.indexOf('oil'));page.choose(DC.METRICS.length);
+setUp();hit('done');assert.strictEqual(page.open,'deco');M.step(page,'aux');page.choose(0);page.choose(DC.metricsNow().indexOf('oil'));hit('back');assert.strictEqual(page.open,'auxMode','not taken over yet');page.choose(0);page.choose(DC.metricsNow().indexOf('oil'));page.choose(DC.metricsNow().length);
 const saved=JSON.parse(v.bcPages).ID7.torque;assert.deepStrictEqual(JSON.parse(saved.aux).items,['oil']);assert(Object.keys(saved.layout).some(k=>/OffsetX$/.test(k)&&saved.layout[k]!==(v[k]===undefined?DC.defaults[k]:v[k])),'both kept for the page');assert.deepStrictEqual(now(),before);
 // the menu: Back asks once more, then takes back everything since it opened; Done leaves it as it is; nothing changed: it just leaves
 assert(ids().some(x=>x.id==='done'));hit('back');assert.strictEqual(page.open,'deco');assert(v.bcPages);hit('back');assert.strictEqual(page.open,null);assert(!v.bcPages,'taken back');

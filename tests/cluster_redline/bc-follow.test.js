@@ -63,7 +63,7 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
   // (1.7.9) the page's menu: its design (the Jam circle alert), its auxiliary values, its Position / size, each saved as it ends
   M.open(page,'cluster','page-torque');assert(!scr().some(x=>/skip/.test(x.id)),'no Left out (1.3.48)');M.step(page,'design');page.choose(1);assert.strictEqual(page.open,'deco');M.step(page,'aux');
   page.choose(0);assert.strictEqual(page.open,'auxSelect');
-  page.choose(require(root+'/display-config').METRICS.indexOf('oil'));page.choose(require(root+'/display-config').METRICS.length);assert.strictEqual(page.open,'deco');M.step(page,'place');
+  page.choose(require(root+'/display-config').metricsNow().indexOf('oil'));page.choose(require(root+'/display-config').metricsNow().length);assert.strictEqual(page.open,'deco');M.step(page,'place');
   page.adjust(0,1);const moved=v.clusterOffsetX;scr().find(x=>x.id==='done').run();assert.strictEqual(page.open,'deco','Done: back to the page\'s menu');
   const saved=JSON.parse(v.bcPages).ID7.torque;assert.strictEqual(saved.kind,'redline');assert.deepStrictEqual(JSON.parse(saved.aux).items,['oil']);assert.strictEqual(saved.design,'own');assert.strictEqual(saved.alert,'circle');
   assert(saved.layout&&Object.keys(saved.layout).length>4,'positions and sizes kept');assert(Object.keys(saved.layout).every(k=>/^cluster/.test(k)),'the cluster\'s only');

@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.16 (the diesel's particulate filter)
+
+- A diesel driver of the cafe asked for the DPF. The user, from mock-ups: a danger alert while it is being regenerated (**DPF regeneration**, `hudDpf`, off by default; `hudDpfShow`: while it lasts, or 10 s at the start) with the soot and **Keep the engine on**, and 10 s in green when it is done. It shares the danger alerts' place and turns.
+- Two readouts: **DPF soot** (g) and **Since DPF regeneration** (km). The alert's settings screen shows what the engine unit says now: regenerating, soot, ash, pressure across the filter, distance since the last one.
+- Only on a diesel car (`D.isDiesel()`): the engine unit is asked once for its SGBD index (22 F150), kept in `diesel.json` whatever the answer; the vehicle type Diesel counts too. On another car nothing of it is offered or shown; a stored or shared choice is kept.
+- `dpf.js` only reads (UDS 22, `kit/readonly-diag`), and only while the alert, a readout or the settings screen wants it. The identifiers and scales are those documented by the public hr_diesel app (Hubert-Rybak/bmw-apps, checked there on one G05 xDrive40d). The regeneration bit counts alone once this car has shown it both 0 and 1, before that with the exhaust heat. Done: the distance since the last regeneration starts from 0. Fault codes are not read.
+- HUD message app **1.32** (lead-car helper 0.15.38): the car tells that it is a diesel, the phone remembers it like the HUD's size and offers the same alert and readouts.
+- Not tried on a diesel car or a real phone. Test: `dpf`.
+
 ## HUD Redline 1.7.15 (the Pedal gauge as large as the Fuel economy gauge)
 
 - The user: the two have the same shape but not the same size. The Pedal gauge was drawn about 26 % larger, since a layout is sized by its height and it has no average line above its bar. It now has the Fuel economy gauge's size and place, also when moved or sized, in the car and in the HUD message app **1.31** (lead-car helper 0.15.37).

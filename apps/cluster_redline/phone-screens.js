@@ -73,19 +73,19 @@ const SETTLE_MS = 20000, SEND_MS = 2000, FRESH_MS = 3000;
 /** The background app's side: the phone's list from the helper, and the car's screen to it. */
 class PhoneScreens {
     // send(object): to the helper; list, defaultOf, choices as above
-    constructor(send, list, defaultOf, choices, app) { this.send = send; this.keys = list; this.defaultOf = defaultOf; this.choices = choices; this.app = app; this.v = null; this.list = []; this.on = false; this.askedAt = -Infinity; this.sentAt = -Infinity; this.mine = null; this.config = null; this.small = null; this.linkedAt = null; }
+    constructor(send, list, defaultOf, choices, app) { this.send = send; this.keys = list; this.defaultOf = defaultOf; this.choices = choices; this.app = app; this.v = null; this.list = []; this.on = false; this.askedAt = -Infinity; this.sentAt = -Infinity; this.mine = null; this.config = null; this.small = null; this.diesel = false; this.linkedAt = null; }
     event(m) { this.v = String(m.v || ''); this.list = checkList(m.list, this.keys, this.defaultOf, this.choices); }
     /** Each frame's end, cheap: st: the helper's word ({on, v, now}) and its age, config: what the HUD shows now, small: the
-     *  smaller HUD, stored(key): the places each layout keeps and what was switched off (not among the settings the background app reads), linked: the display service is connected (its size is only sure some seconds after). */
-    tick(at, st, age, config, small, linked, stored) {
+     *  smaller HUD, diesel (1.7.16): a diesel car, which the phone app remembers, stored(key): the places each layout keeps and what was switched off (not among the settings the background app reads), linked: the display service is connected (its size is only sure some seconds after). */
+    tick(at, st, age, config, small, linked, stored, diesel) {
         if (!linked) this.linkedAt = null; else if (this.linkedAt === null) this.linkedAt = at;
         this.on = !!(st && st.on && age <= FRESH_MS && st.v === this.v);
         if (!st || age > FRESH_MS) return; if (st.v === null || st.v === undefined) { if (this.v !== null && !st.on) { this.v = null; this.list = []; } return; }
         if (st.v !== this.v && at - this.askedAt >= 1000) { this.askedAt = at; this.send({ t: 'screensGet' }); }
         // the size not sure yet: nothing said, so that the phone never takes the large HUD for the small one's
         if (this.linkedAt === null || !small && at - this.linkedAt < SETTLE_MS) return;
-        if (this.config !== config || this.small !== !!small) { if (at - this.sentAt < SEND_MS) return; this.config = config; this.small = !!small; const values = valuesOf(this.keys, (k) => (TEXTS.indexOf(k) >= 0 ? stored && stored(k) || '{}' : config[k]), this.defaultOf); this.mine = { v: versionOf(JSON.stringify([this.small, values])), values }; }
-        if (this.mine && st.now !== this.mine.v && at - this.sentAt >= SEND_MS) { this.sentAt = at; this.send({ t: 'screenNow', v: this.mine.v, small: this.small, app: this.app, values: this.mine.values }); }
+        if (this.config !== config || this.small !== !!small || this.diesel !== !!diesel) { if (at - this.sentAt < SEND_MS) return; this.config = config; this.small = !!small; this.diesel = !!diesel; const values = valuesOf(this.keys, (k) => (TEXTS.indexOf(k) >= 0 ? stored && stored(k) || '{}' : config[k]), this.defaultOf); this.mine = { v: versionOf(JSON.stringify([this.small, values].concat(this.diesel ? ['diesel'] : []))), values }; }
+        if (this.mine && st.now !== this.mine.v && at - this.sentAt >= SEND_MS) { this.sentAt = at; this.send({ t: 'screenNow', v: this.mine.v, small: this.small, app: this.app, values: this.mine.values, diesel: this.diesel }); }
     }
     status() { return { on: this.on, list: this.on ? this.list : [] }; }
 }

@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.31) on the phone. Update the lead-car helper to 0.15.37 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.32) on the phone. Update the lead-car helper to 0.15.38 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.16: DPF regeneration on diesel cars
+
+- While a diesel's particulate filter is being regenerated the HUD shows **DPF regenerating · Keep the engine on**, and **DPF regenerated** for 10 s when it is done. Switch it on under Basic → Alerts → Danger alerts → **DPF regeneration** (off at first).
+- The same screen shows the soot, the ash, the pressure across the filter and the distance since the last regeneration; the soot and the distance can be readouts on the HUD.
+- The car is asked whether it is a diesel; on another car these items do not appear. The phone app remembers it once connected.
+- Phone app 1.32, lead-car helper 0.15.38. Not checked on a diesel car yet.
 
 ## 1.7.15: the Pedal gauge's size
 

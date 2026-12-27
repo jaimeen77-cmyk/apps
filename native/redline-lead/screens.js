@@ -6,7 +6,7 @@
 //     list: the saved screens [{id, name, small, savedAt, values}], sent only after the car asked for them
 //   answered sealed too, at once when there is something to say, else after HOLD_MS, and the phone asks again:
 //     {for: id, need: true}            the car does not have that version: send the list
-//     {for: id, now: {v, small, app, values}}  the HUD screen the car shows now
+//     {for: id, now: {v, small, app, values, diesel}}  the HUD screen the car shows now (diesel: a diesel car, 0.15.38)
 //     {for: id, other: true}           another phone is connected
 // Connected: a request is open, or the last one ended at most GAP_MS ago. The list is only in memory, forgotten
 // when the phone is gone for FORGET_MS or the phone link is switched off. The app checks every value again itself.
@@ -58,10 +58,10 @@ class Screens {
     }
     /** The saved screens to the app: as they come, and when it asks (started later than the phone). */
     tell() { if (this.list) this.send({ t: 'screens', v: this.v, list: this.list }); }
-    /** The HUD screen now, from the app: {v, small, app, values}. */
+    /** The HUD screen now, from the app: {v, small, app, values, diesel}. */
     screenNow(c) {
         const v = text(c.v, 40); if (!v || !c.values || typeof c.values !== 'object') return;
-        this.now = { v, small: c.small === true, app: text(c.app, 16), values: c.values };
+        this.now = { v, small: c.small === true, app: text(c.app, 16), values: c.values, diesel: c.diesel === true };
         if (this.waiting && this.waiting.m.now !== v) this.answer({ now: this.now });
     }
 }
