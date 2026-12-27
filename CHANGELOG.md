@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.29 (the bar and the circle alert as one on the phone)
+
+- The user: no whole layout to choose on *Jam top alert bar* and *Jam circle alert*. On the phone these two designs never had it (a Redline layout's first part is its whole, theirs is the RPM gauge). **Whole layout** is first in the list now: dragged, moved by the arrows, sized (width and height too) and put back as one, exactly the places and sizes the car's own button gives; the readouts' empty places go along. In *several* it takes all of the layout's parts in or out. The car's button was there and works; its code is unchanged.
+- HUD message app **1.41**, lead-car helper 0.15.47. Not tried on a real phone. Test: `phone-whole`.
+
 ## HUD Redline 1.7.28 (the parking radar that did not show)
 
 - A cafe report (G30 LCI, iDrive 7, 1.7.25): in R everything goes and the parking radar does not come, nor in Position / size; it did some weeks ago. Two states of the code give exactly this: the radar's picture refused once by the renderer (its pixel memory full, too many layers), as each overlay kept the refused layer and never asked again, and a leftover `hudPdcHidden`. Which one it was in that car is not known.
