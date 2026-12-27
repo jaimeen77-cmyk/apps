@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.26 (every screen keeps its own settings)
+
+- The user: lane lines switched on in the third saved screen came on in the first too. That was the choice of 1.7.3 (feature settings the same in all saved screens); now what is saved stays in its own screen. A new screen still starts with the feature settings changed last. Screens already changed together stay as they are.
+- In the car too: a HUD drive mode set up by itself is wholly apart. Since 1.7.9 it kept only what was changed there and followed the common screen for the rest; now all of its screen is kept, and only the modes never set up follow *All modes common*. Modes set up before are kept as they show the first time the app is opened (`settings-deco.js` `modesApart`). BC pages were apart already.
+- HUD message app **1.39**, lead-car helper 0.15.45. Not tried in a car or on a real phone.
+
 ## HUD Redline 1.7.25 (eight saved screens)
 
 - The user: eight screens on the phone instead of six, and as many in the car's *From phone* list. Up to six are shown as before, in three columns; seven and eight in four, with a smaller picture and the date and the HUD size on lines of their own.

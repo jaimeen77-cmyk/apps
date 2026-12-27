@@ -107,9 +107,9 @@ function leave() { if (!edit) return; if (!dirty()) return showList(); ask('저�
 function save() {
     const s = { id: edit.s.id, name: (edit.name.trim() || '내 화면').slice(0, 24), small: edit.s.small, savedAt: Date.now(), values: edit.e.values() }, i = list.findIndex((x) => x.id === s.id);
     if (i >= 0) list[i] = s; else if (list.length < MOST) list.push(s);
-    // the features' settings changed here: in the other screens too
-    const now = Engine.common(s.values), all = !common || JSON.stringify(now) !== edit.common; let others = 0; if (all) { common = now; const text = JSON.stringify(now); list.forEach((x, n) => { if (x.id === s.id || JSON.stringify(Engine.common(x.values)) === text) return; list[n] = Object.assign({}, x, { savedAt: s.savedAt, values: Engine.withCommon(x.values, now, x.small) }); others++; }); }
-    const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다.' + (others ? ' 바꾼 기능 설정은 다른 화면에도 넣었습니다.' : '') + ' 차에서 "화면 받기"를 누르세요' : others ? '저장했습니다. 바꾼 기능 설정은 다른 화면에도 넣었습니다' : '저장했습니다');
+    // (1.39, the user) the features' settings stay this screen's own; a new screen starts with those last changed
+    const now = Engine.common(s.values); if (!common || JSON.stringify(now) !== edit.common) common = now;
+    const kept = store(); showList(); say(!kept ? '저장하지 못했습니다. 폰의 저장 공간을 확인하세요' : link === 'on' ? '저장했습니다. 차에서 "화면 받기"를 누르세요' : '저장했습니다');
 }
 function showEdit() {
     sub = null;
@@ -190,7 +190,7 @@ function music(E) {
 }
 function panel() {
     const E = edit.e, b = edit.body; if (tab === DESIGN) return design(b);
-    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(...[E.extras().length ? el('div', { cls: 'h', text: '레이아웃' }) : null].filter(Boolean), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), ...music(E), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), el('div', { cls: 'note', text: '저장하면 여기서 바꾼 것이 저장한 화면 모두와 새 화면에 똑같이 들어갑니다. 디자인과 위치·크기는 화면마다 따로입니다.' }), ...[].concat(...E.items().map((f) => (Engine.HEADS[f.key] ? [el('div', { cls: 'h', text: Engine.HEADS[f.key] })] : []).concat(feature(E, f))))); window.scrollTo(0, at); return; }
+    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(...[E.extras().length ? el('div', { cls: 'h', text: '레이아웃' }) : null].filter(Boolean), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), ...music(E), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), el('div', { cls: 'note', text: '여기서 바꾼 것은 이 화면에만 들어갑니다. 새로 만드는 화면은 마지막에 바꾼 설정으로 시작합니다.' }), ...[].concat(...E.items().map((f) => (Engine.HEADS[f.key] ? [el('div', { cls: 'h', text: Engine.HEADS[f.key] })] : []).concat(feature(E, f))))); window.scrollTo(0, at); return; }
     const c = E.part(E.sel), chip = (x) => el('button', { text: E.nameOf(x), cls: ((E.many ? E.has(x) : c && c.id === x.id) ? 'on' : '') + (x.on ? '' : ' dim'), 'data-id': x.id, 'aria-pressed': E.many ? E.has(x) : undefined, click: (ev) => choose(x.id, ev.currentTarget) }), kids = [];
     if (E.many) {
         const l = E.chosen(); kids.push(el('div', { cls: 'h', text: l.length ? l.length + '개 선택 (' + l.map((x) => E.nameOf(x)).join(', ') + ')' : '여러 개 선택' }), moveRow(E), el('div', { cls: 'note', text: l.length ? '고른 것 하나를 끌면 간격 그대로 같이 움직입니다. 다시 누르면 빠집니다. 크기는 하나씩 골라 바꿉니다.' : '그림이나 아래 목록에서 같이 옮길 것을 모두 누르세요.' }), l.length ? el('div', { cls: 'two' }, btn('처음 위치로', () => { E.first(); refresh(); }), btn('선택 모두 풀기', () => { E.many = []; refresh(); })) : null);

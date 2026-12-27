@@ -52,8 +52,8 @@ if(process.argv[2]){
  const list=page.draw(new Canvas(1600,520)).targets.map(t=>t.id).filter(x=>/^rl-/.test(x||''));const i=list.indexOf('rl-gg');assert(i>=0,'G-G in the list '+list);
  page.choose(i);assert.strictEqual(page.open,'deco');tap('deco-aux');page.choose(2);tap('deco-place');assert.strictEqual(page.open,'layout','Position / size');values.hudRpmGaugeOffsetX=33;tap('done');   // (1.6.22) Done keeps it
 
- assert.strictEqual(page.open,'deco');const saved=JSON.parse(values.hudModeSetup).sport.over.v;assert.strictEqual(saved.hudDesign,'rl-gg');assert.strictEqual(saved.hudRpmGaugeOffsetX,33);
+ assert.strictEqual(page.open,'deco');const saved=JSON.parse(values.hudModeSetup).sport.screen;assert.strictEqual(saved.design,'rl-gg');assert.strictEqual(saved.layout.hudRpmGaugeOffsetX,33);assert(saved.features,'(1.7.26) whole');
  assert.strictEqual(values.hudDesign,'rl-classic','the common design back');assert.strictEqual(values.hudRpmGaugeOffsetX,0,'the common positions back');
- tap('deco-follow');assert(JSON.parse(values.hudModeSetup).sport.over,'asked once more');tap('deco-follow');assert.strictEqual(JSON.parse(values.hudModeSetup).sport.over,undefined,'back to the common screen');
+ tap('deco-follow');assert(JSON.parse(values.hudModeSetup).sport.screen,'asked once more');tap('deco-follow');assert.strictEqual(JSON.parse(values.hudModeSetup).sport.screen,undefined,'back to the common screen');
 }
 console.log('PASS: drive-mode display: groups, the older rows when not saved, saved outputs per group, the group\'s own screen, what is read, the outputs');

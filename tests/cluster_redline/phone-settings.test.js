@@ -116,7 +116,7 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
 // (1.29, the user) border and background: under the danger alerts and the vehicle alerts, each for itself; the picture shows it
 {
     const e = new Engine(null, false), row = (k) => O.rows(e, f(e, k)).find((r) => r.name === '테두리와 배경'); e.toggle(f(e, 'Danger').id, true); const pic = (id) => (e.select(f(e, id).id), e.draw()).layers.filter((l) => l.id.indexOf(id) === 0).map((l) => Buffer.from(l.rgba).toString('base64')).join(), d = pic('Danger'), c = pic('CarAlert'); assert(d && c); assert(row('Danger').on && row('CarAlert').on);
-    row('Danger').set(false); assert.strictEqual(e.values().hudDangerBox, 'off'); assert(!row('Danger').on && row('CarAlert').on); assert.notStrictEqual(pic('Danger'), d); assert.strictEqual(pic('CarAlert'), c); row('CarAlert').set(false); assert.notStrictEqual(pic('CarAlert'), c); row('Danger').set(true); assert.strictEqual(pic('Danger'), d); assert(Engine.check(e.values())); assert.strictEqual(Engine.common(e.values()).hudCarAlertBox, 'off', 'the same in every screen');
+    row('Danger').set(false); assert.strictEqual(e.values().hudDangerBox, 'off'); assert(!row('Danger').on && row('CarAlert').on); assert.notStrictEqual(pic('Danger'), d); assert.strictEqual(pic('CarAlert'), c); row('CarAlert').set(false); assert.notStrictEqual(pic('CarAlert'), c); row('Danger').set(true); assert.strictEqual(pic('Danger'), d); assert(Engine.check(e.values())); assert.strictEqual(Engine.common(e.values()).hudCarAlertBox, 'off', 'taken along by a new screen');
 }
 // (1.29, the user) the music layout: lyrics on or off and the look, seen in the picture, kept, and in the car
 {

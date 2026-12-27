@@ -24,6 +24,12 @@ const M={
  // the common screen's settings, also while the display shows a BC page or a screen is being set up
  commonRaw(d){const kept=BC.keptOf(this.settings)[d]||{},e=this.bcEdit,raw=e&&e.kind!=='common'&&(e.display==='hud'?'hud':'cluster')===d?e.raw:null;return k=>k in kept?kept[k]:raw&&k in raw?raw[k]:this.settings.get(k);},
  modeWhole(e){return !!(e.screen&&(e.screen.features||e.from));},   // saved whole, features too: follows nothing
+ // (1.7.26, the user: a mode set up by itself is wholly apart) the HUD modes kept as differences from the common screen (1.7.9 to
+ // 1.7.25) or as a layout alone (before 1.7.4) are kept whole, as they show now, before the common screen can be changed under them
+ modesApart(){const text=this.settings.get('hudModeSetup')||'';if(this.bcEdit||text===this._apart)return;this._apart=text;if(text.indexOf('"over"')<0&&text.indexOf('"screen"')<0)return;
+  const now=D.modeSetup(this.config(),'hud'),of=D.MODE_GROUPS.filter(g=>!this.modeWhole(now[g])&&(now[g].over||now[g].screen));if(!of.length)return;
+  const made={};of.forEach(g=>{const v=this.decoValues({d:'hud',kind:'mode',group:g}),get=k=>v[k];made[g]=Object.assign(this.screenFrom('hud',get),{features:this.featPack(get,true,[])});});
+  const all=D.modeSetupCopy(this.config(),'hud');of.forEach(g=>{all[g]=Object.assign({},all[g],{screen:made[g]});delete all[g].over;});this._apart=D.modeSetupText(all);this.settings.set('hudModeSetup',this._apart);},
  // a screen's settings {key: value}, every key of decoKeys. t: {d, kind: 'common' | 'mode' | 'bc', group, hmi, page}
  decoValues(t){const d=t.d,com=this.commonRaw(d),of=k=>o.defaultOf(this.settings.schema,k);let v={};this.decoKeys(d).forEach(k=>{v[k]=valueOf(com,k,of);});
   const feats=own=>{if(own&&d==='hud')Object.assign(v,BF.unpack(own,this.featKeys(),of),{arrangeWas:own.was||'{}'});};

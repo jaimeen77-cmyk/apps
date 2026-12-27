@@ -30,7 +30,7 @@ for(const d of ['hud','cluster']){
   start();v.favorite2=JSON.stringify({version:1,savedAt:1,values:{[d+'Design']:'rl-dial',[mk]:false,['all'+N+'Output']:'bc',['sport'+N+'Output']:'redline'}});page.lastFavLoad=0;page.loadFavorite(2);BC.setNow({cluster:false,hud:false});
   if(d==='hud'){assert.strictEqual(v[d+'Design'],'rl-dial');assert(on(),d+' '+common+': the favourite\'s mark is there as BC mode ends');}else assert.strictEqual(v[d+'Design'],'rl-standard','(1.6.122) a favourite does not load the cluster');v.favorite1=v.favorite2='';}
  // a drive mode's own screen: the same button and part
- {v[mk]=true;M.step(page,'design',d,'mode-sport');tap('rl-mmark');tap('rl-arc');M.step(page,'aux');page.choose(2);M.step(page,'place');assert(page.layoutParts().some(p=>p.key==='RlMark'));tap('done');const s=JSON.parse(v[d+'ModeSetup']).sport,m=d==='hud'?page.modeOwn().lay(v,s.over):D.screenValues(s.screen,d);assert(!on(),'the common screen as it was');assert.strictEqual(m[mk],false);assert.strictEqual(m[d+'Design'],'rl-arc');}
+ {v[mk]=true;M.step(page,'design',d,'mode-sport');tap('rl-mmark');tap('rl-arc');M.step(page,'aux');page.choose(2);M.step(page,'place');assert(page.layoutParts().some(p=>p.key==='RlMark'));tap('done');const s=JSON.parse(v[d+'ModeSetup']).sport,m=D.screenValues(s.screen,d);assert(!on(),'the common screen as it was');assert.strictEqual(m[mk],false);assert.strictEqual(m[d+'Design'],'rl-arc');}
  f.stop();}
 // the most parts there can be, the mark among them: no button of Position / size over another
 {const v={},RL=require(root+'/redline-hud');spec.settings.forEach(x=>{v[x.key]=x.default;});

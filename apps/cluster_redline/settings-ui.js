@@ -544,11 +544,13 @@ class SettingsPage{
  // (1.7.9) shown to be edited: the common screen with what the mode keeps over it (settings-deco.js decoValues)
  modeEdit(d,g){const f=this.bcFollow,cur=D.modeSetup(this.config(),d)[g],v=this.decoValues({d,kind:'mode',group:g}),raw=this.rawNow(d),snap=this.bcSnap(d),own=d==='hud'&&cur.screen?BF.featuresOf(cur.screen):null;
   this.bcEdit=Object.assign({kind:'mode',display:d,group:g,snap,raw,start:v,bc:!!(f&&f.nowOn(d)),step:f?f.current():null},this.featBegin(d,own,snap));this.editKeep(d,snap);this.decoShow(d,v);}
- // the HUD: only what differs from the common screen is kept (mode-own.js), the whole screen where it was kept whole; the cluster: whole
+ // (1.7.26, the user: "every item set and saved apart") kept whole, the features too, and it follows the common screen no more; a HUD
+ // mode that is still the same as the common screen goes on following it
  modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,get=k=>this.settings.get(k);
-  if(save&&!this.editSame(e)){const cur=D.modeSetup(this.config(),d)[e.group];
-   if(d==='hud'&&!this.modeWhole(cur)){const prev=cur.over||(cur.screen?{d:1,v:{hudAuxConfig:cur.screen.aux}}:null),over=this.modeOwn().keep(get,this.commonRaw(d),prev,k=>e.start[k]);this.modeSave(d,all=>{all[e.group]=Object.assign({out:'redline'},over?{over}:null);});}
-   else{const c=this.config(),screen=Object.assign(this.screenFrom(d,k=>k in c?c[k]:get(k)),d==='hud'?this.featSave(e):null);this.modeSave(d,all=>{Object.assign(all[e.group],{out:'redline',screen});});}}
+  if(save&&!this.editSame(e)){const cur=D.modeSetup(this.config(),d)[e.group];let same=false;
+   if(d==='hud'&&!this.modeWhole(cur)){const prev=cur.over||(cur.screen?{d:1,v:{hudAuxConfig:cur.screen.aux}}:null),over=this.modeOwn().keep(get,this.commonRaw(d),prev,k=>e.start[k]);if(!over)same=true;}
+   if(same)this.modeSave(d,all=>{all[e.group]={out:'redline'};});
+   else{const c=this.config(),screen=Object.assign(this.screenFrom(d,k=>k in c?c[k]:get(k)),d==='hud'?this.featSave(e):null);this.modeSave(d,all=>{delete all[e.group].over;Object.assign(all[e.group],{out:'redline',screen});});}}
   // (1.4.10) a value the common screen never had goes back to its default too
   this.editEnd(e,false);this.setPreview(false);this.decoShown();return true;}
  // (1.6.80, the user) a favourite for a drive mode: a press goes round the slots with something in them
@@ -572,7 +574,7 @@ class SettingsPage{
   if(label==='−'||label==='+'){cv.line(x+w/2-17,y+h/2,x+w/2+17,y+h/2,3,'#f3f5f7');if(label==='+')cv.line(x+w/2,y+h/2-17,x+w/2,y+h/2+17,3,'#f3f5f7');}
   else cv.text(label,x+w/2,y+h/2+size*0.36,size,'#f3f5f7',{align:'center',font:'bold'});targets.push({x,y,w,h,act,label,id:id||label});
  }
- draw(cv,status,liveState){this._frameCfg=null;if(liveState&&typeof liveState.smallHud==='boolean')D.setSmallHud(liveState.smallHud);{const set=this.settings.get('engineProfile')==='diesel';if(set||liveState&&typeof liveState.diesel==='boolean')D.setDiesel(set||liveState.diesel);}this._frameCfg=this.configNow();try{return this.drawFrame(cv,status,liveState);}finally{this._frameCfg=null;}}
+ draw(cv,status,liveState){this._frameCfg=null;if(liveState&&typeof liveState.smallHud==='boolean')D.setSmallHud(liveState.smallHud);{const set=this.settings.get('engineProfile')==='diesel';if(set||liveState&&typeof liveState.diesel==='boolean')D.setDiesel(set||liveState.diesel);}this.modesApart();this._frameCfg=this.configNow();try{return this.drawFrame(cv,status,liveState);}finally{this._frameCfg=null;}}
  drawFrame(cv,status,liveState){
   this.liveState=liveState||null;
   // My picture's previews read the GIFs from the app's data folder (my-picture.js), once the layout is chosen

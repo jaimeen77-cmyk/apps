@@ -1,17 +1,18 @@
 'use strict';
-// (1.7.9, the user, from a mock-up: "set the common screen first, then only what is different in a mode") what a drive mode of the
-// HUD keeps for itself: only what differs from the screen all modes share. hudModeSetup[group].over = {at, d, v}:
+// What a drive mode of the HUD has that the screen all modes share has not. (1.7.26, the user: a mode set up by itself is wholly
+// apart) a mode is kept whole now, in hudModeSetup[group].screen, and follows nothing. 1.7.9 to 1.7.25 kept only what differs from
+// the common screen, hudModeSetup[group].over = {at, d, v}; it is still shown until the settings are opened once, which keep it
+// whole as it shows then (settings-deco.js modesApart):
 //   v   the settings that differ {key: value} (null: one without a value, at its default)
 //   d   1: another layout than the common one, so all of its own places and sizes are in v (the ones left out at their default)
 //   at  the common layout the places in v were set on: they are laid over that layout only
-// Everything else follows the common screen, also when that is changed later. A whole screen (hudModeSetup[group].screen: saved
-// by 1.7.4 to 1.7.8, or taken over from a phone) is laid over whole and follows nothing.
+// Everything else followed the common screen.
 const D = require('./display-config');
 const PLACE = /^(.*?)(OffsetX|OffsetY|WidthScale|HeightScale|ScaleX|ScaleY|Scale)$/, AUX = 'hudAuxConfig', WAS = 'arrangeWas', LOOK = 'musicLook';
 const styleOf = (design, alert) => (!design || design === 'own' ? 'own|' + (alert === 'circle' ? 'circle' : 'bar') : design);
 const overOk = (o) => (o && typeof o === 'object' && o.v && typeof o.v === 'object' ? o : null);
-/** The layout's settings: every place, size and shown switch of the HUD's layout. */
-function layoutKeys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), D.SWITCHES.hud))).filter((k) => k.indexOf('hud') === 0 && D.layoutKey(k)); }
+/** The layout's settings: every place, size and shown switch of the HUD's layout. The M mark's own three are worked out from hudRlMarkHidden. */
+function layoutKeys(schema, defaults) { return Array.from(new Set(schema.map((s) => s.key).concat(Object.keys(defaults), D.SWITCHES.hud))).filter((k) => k.indexOf('hud') === 0 && D.layoutKey(k) && !/^hudMark(Top|Bottom)?Hidden$/.test(k)); }
 /** A setting as it stands: one never set at its default ({of}(key)); a Redline part's height never set is its width. */
 function valueOf(get, k, of) {
     const x = get(k); if (D.SWITCHES.hud.indexOf(k) >= 0 || D.SWITCHES.cluster.indexOf(k) >= 0) return x !== false;
