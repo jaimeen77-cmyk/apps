@@ -40,7 +40,7 @@ class TpmsAlert {
 }
 // the Position / size preview
 const SAMPLE = { low: ['FL'], tyre: 'FL', bar: 2.1, unit: 'psi', limit: 34, preview: true };
-function key(v) { return v ? JSON.stringify([v.low, v.tyre, v.bar, v.unit, v.limit, require('./strings').language()]) + require('./badge-box').key() : ''; }
+function key(v) { return v ? JSON.stringify([v.low, v.tyre, v.bar, v.unit, v.limit, require('./strings').language()]) + require('./badge-box').key('danger') : ''; }
 /** The car from above at k of 120 x 150, its low tyres red; its wheels by the body's sides at the axles. */
 function car(cv, cx, cy, k, low) {
     cv.blit(require('./door-alert').drawSized([], Math.round(120 * k), Math.round(150 * k)), Math.round(cx), Math.round(cy));
@@ -52,7 +52,7 @@ function drawSized(v, w, h) {
     const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr;
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
     const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, bw = DW * s, bh = DH * s;
-    if (require('./badge-box').on()) { cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, [24, 16, 6, 235]);
+    if (require('./badge-box').on('danger')) { cv.roundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, [24, 16, 6, 235]);
     cv.strokeRoundRect(x + s, y + s, bw - 2 * s, bh - 2 * s, 10 * s, 2 * s, AMBER.concat([255])); }
     car(cv, x + 12 * s, y + 11 * s, 0.5 * s, v.low);
     cv.text(tr('Pressure low'), x + 86 * s, y + 32 * s, 24 * s, hex(AMBER), { literal: true, font: 'bold' });

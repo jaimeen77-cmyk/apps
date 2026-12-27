@@ -107,6 +107,17 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     e.toggle(f(e, 'Sms').id, false); assert.strictEqual(e.nameOf(msg()[0]), '카톡·전화'); assert.strictEqual(e.items().filter((x) => /^(Kakao|Sms|Tel)$/.test(x.key)).length, 3);
     const was = JSON.stringify(e.values()); e.turnOff(msg()[0]); assert.strictEqual(msg().length, 0); assert(['Kakao', 'Sms', 'Tel'].every((k) => !f(e, k).on)); e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, 'one step back'); assert.strictEqual(e.nameOf(f(e, 'Light')), f(e, 'Light').name);
 }
+// (1.29, the user) border and background: under the danger alerts and the vehicle alerts, each for itself; the picture shows it
+{
+    const e = new Engine(null, false), row = (k) => O.rows(e, f(e, k)).find((r) => r.name === '테두리와 배경'); e.toggle(f(e, 'Danger').id, true); const pic = (id) => (e.select(f(e, id).id), e.draw()).layers.filter((l) => l.id.indexOf(id) === 0).map((l) => Buffer.from(l.rgba).toString('base64')).join(), d = pic('Danger'), c = pic('CarAlert'); assert(d && c); assert(row('Danger').on && row('CarAlert').on);
+    row('Danger').set(false); assert.strictEqual(e.values().hudDangerBox, 'off'); assert(!row('Danger').on && row('CarAlert').on); assert.notStrictEqual(pic('Danger'), d); assert.strictEqual(pic('CarAlert'), c); row('CarAlert').set(false); assert.notStrictEqual(pic('CarAlert'), c); row('Danger').set(true); assert.strictEqual(pic('Danger'), d); assert(Engine.check(e.values())); assert.strictEqual(Engine.common(e.values()).hudCarAlertBox, 'off', 'the same in every screen');
+}
+// (1.29, the user) the music layout: lyrics on or off and the look, seen in the picture, kept, and in the car
+{
+    const e = new Engine(null, false); assert.strictEqual(e.music(), null); e.setDesign('music'); const face = () => Buffer.from(e.draw().face.d).toString('base64'), seen = new Set([face()]); assert.strictEqual(e.music().words, false); e.setWords(true); assert.strictEqual(e.values().musicLook, 'cover');
+    e.music().looks.forEach((x) => { e.put({ musicLook: x.id }); seen.add(face()); assert.strictEqual(car().take(e.values()).musicLook, x.id); }); assert.strictEqual(seen.size, 5, 'every look its own picture'); e.put({ musicNone: 'name', musicTint: 'off' }); const v = e.values(), c = car().take(v); assert.deepStrictEqual([c.musicNone, c.musicTint], ['name', 'off']); assert.deepStrictEqual(new Engine(Engine.check(copy(v)), false).values(), v);
+    e.setWords(false); assert.strictEqual(e.music().look, 'cover' === e.values().musicLook ? '' : 'title'); e.setWords(true); assert.strictEqual(e.music().look, 'only', 'as it was'); e.undo(); assert.strictEqual(e.music().words, false);
+}
 // (1.29, the user) the width and the height alone, as in the car, where the part can be stretched
 {
     const e = new Engine(null, false); e.select('f:Headway'); assert(e.axes()); const was = e.size().v; e.setAxis('w'); assert.deepStrictEqual([e.axis(), e.size().v, e.size().hi], ['w', 100, 130]); e.setSize(120); assert.strictEqual(e.size().v, 120); assert.strictEqual(e.values().hudHeadwayScaleX, 120);

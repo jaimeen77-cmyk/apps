@@ -39,13 +39,13 @@ function warmView(cfg, w) {
 }
 // the Position / size preview
 const SAMPLE = { oil: 42, target: 80, rpm: 3500, preview: true };
-function key(v) { return v ? JSON.stringify([v.oil, v.target, v.rpm, require('./strings').language()]) + require('./badge-box').key() : ''; }
+function key(v) { return v ? JSON.stringify([v.oil, v.target, v.rpm, require('./strings').language()]) + require('./badge-box').key('danger') : ''; }
 /** The badge at w x h: a thermometer, "Warming up", the oil temperature with a bar to the warm temperature, the rpm. */
 function drawSized(v, w, h) {
     const { Canvas } = require('./kit/canvas'), tr = require('./strings').tr, lit = { literal: true, font: 'bold' };
     const cv = new Canvas(Math.max(1, w), Math.max(1, h)); cv.clear([0, 0, 0, 0]);
     const s = Math.min(w / DW, h / DH), x = (w - DW * s) / 2, y = (h - DH * s) / 2, blue = BLUE.concat([255]);
-    if (require('./badge-box').on()) { cv.roundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, [11, 18, 32, 235]); cv.strokeRoundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, 2 * s, blue); }
+    if (require('./badge-box').on('danger')) { cv.roundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, [11, 18, 32, 235]); cv.strokeRoundRect(x + s, y + s, DW * s - 2 * s, DH * s - 2 * s, 10 * s, 2 * s, blue); }
     cv.roundRect(x + 36 * s, y + 16 * s, 16 * s, 46 * s, 8 * s, blue); cv.circle(x + 44 * s, y + 66 * s, 14 * s, blue);
     const X = x + 86 * s, oil = tr('Oil') + ' ' + v.oil + '°', bx = X + cv.textWidth(oil, 22 * s, lit) + 12 * s, bw = x + 256 * s - bx, f = Math.max(0, Math.min(1, (v.oil - 20) / Math.max(1, v.target - 20)));
     cv.text(tr('Engine warming up'), X, y + 32 * s, 22 * s, '#8fc2ff', lit); cv.text(oil, X, y + 62 * s, 22 * s, '#ffffff', lit);

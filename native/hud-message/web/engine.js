@@ -45,6 +45,7 @@ const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-
 const FEATURES = [['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Light'], ['Danger'], ['CarAlert'], ['Door'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Headway'], ['LaneLines'], ['Acc'], ['Pdc'], ['Launch'], ['Weather'], ['Music'], ['Kakao'], ['Sms'], ['Tel']];
 // (1.28, the user) by kind, as the car's HUD arrangement: a heading over the first of each
 const HEADS = { Direction: '길안내', Danger: '위험 알림', Turn: '주행 보조', Launch: '그 외' };
+const WORDS = [['cover', '작은 그림 + 가사 두 줄'], ['big', '가사 한 줄 + 제목'], ['lines', '가사 세 줄'], ['only', '가사만 아주 크게']], NO_WORDS = [['title', '그림 + 제목'], ['full', '그림 전체']], WITHOUT = [['title', '그림 + 제목'], ['full', '그림 전체'], ['name', '제목만']], TINTS = [['off', '끔'], ['line', '진행 줄'], ['words', '진행 줄 + 가사']];
 const GROUPS = { Danger: ['Danger'], Guide: ['Direction', 'Text', 'Lanes', 'Dest', 'Light'] };
 /** How far a point is from a rectangle, 0 in it. */
 const off = (r, x, y) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h, 0);
@@ -81,6 +82,11 @@ class Engine {
     aux() { const c = this.config(), a = D.auxConfig(c.hudAuxConfig), st = this.design(), plain = st === 'arnav' || st === 'music'; return { mode: a.mode, items: a.items.slice(), none: !!RL.ELEMENTS[st] && !RL.ELEMENTS[st].some((x) => /^read/.test(x)), most: a.mode === 'gauges' ? 2 : 4, gauges: !plain, list: D.METRICS.filter((m) => a.mode === 'gauges' ? !(m === 'clock' && RL.VERTICAL_GAUGES.includes(st)) : !D.GAUGE_ONLY.includes(m)).map((id) => ({ id, name: tr(D.LABELS[id]) })) }; }
     setAuxMode(mode) { const a = this.aux(); this.mark(); let items = a.items.filter((m) => mode === 'gauges' || !D.GAUGE_ONLY.includes(m)); if (mode === 'gauges') items = items.slice(0, 2); if (mode !== 'off' && !items.length) items = ['oil']; this.v.hudAuxConfig = JSON.stringify({ mode, items: mode === 'off' ? [] : items }); this.sel = null; this.settle(); }
     toggleAux(id) { const a = this.aux(), i = a.items.indexOf(id); if (i < 0 && a.items.length >= a.most) return false; if (i >= 0 && a.items.length === 1) return false; this.mark(); if (i >= 0) a.items.splice(i, 1); else a.items.push(id); this.v.hudAuxConfig = JSON.stringify({ mode: a.mode, items: a.items }); this.sel = null; this.settle(); return true; }
+    // ---- (1.29, the user) the music layout's lyrics and look, as in the car's list of looks (settings-ui.js MUSIC_LOOKS)
+    /** null on the other layouts. looks: with the lyrics or without, as they are now. */
+    music() { const c = this.config(); if (this.design() !== 'music') return null; const words = !!WORDS.find((x) => x[0] === c.musicLook), list = (l) => l.map(([id, name]) => ({ id, name })); return { words, look: c.musicLook, looks: list(words ? WORDS : NO_WORDS), none: c.musicNone, nones: list(WITHOUT), tint: c.musicTint, tints: c.musicLook === 'full' ? [] : list(TINTS) }; }
+    /** The lyrics on again: the look they had here last. */
+    setWords(on) { const m = this.music(); if (!m || m.words === on) return; const was = this.wasLook; this.wasLook = m.look; this.put({ musicLook: (on ? WORDS : NO_WORDS).some((x) => x[0] === was) ? was : on ? 'cover' : 'title' }); }
     // ---- the parts
     chips() {
         const cfg = this.config(), { face, feat } = this.page.arrangeChips(cfg), name = (c) => tr(c.p.kind === 'nav' && c.p.key === 'Text' ? 'Navigation text' : c.p.label);
@@ -290,7 +296,7 @@ class Engine {
         const cfg = this.config(), V = Object.assign({}, D.HUD_VIEW), shown = this.shown(cfg), c = this.part(this.sel);
         const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Pdc|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
-        const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
+        require('car/badge-box').set(cfg); const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
             o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
         if ((this.many ? this.chosen() : [c]).some((x) => x && x.chip.p.kind === 'msg')) {
             const PM = require('car/phone-message'); if (!this.msg) { this.msgc = new Layers(); this.msg = new PM.MessageOverlay(this.msgc); } this.msg.tick(PM.preview('open', cfg.hudMsgText, PM.openBox(cfg)), cfg);
@@ -300,7 +306,7 @@ class Engine {
     }
     static face(cfg) {
         const pv = { part: '', also: [], display: 'hud', mode: 'on', tab: '' }, nav = cfg.hudNavigationEnabled !== false && cfg.navDisplayMode !== 'stock' ? O.sampleNavigation() : null;
-        const music = require('car/music-draw').sample(); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
+        const music = require('car/music-draw').sample(); if (cfg.lyricsHud) music.lyrics = require('car/lyrics').sampleView(cfg.musicLook); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
     }
     static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
     /** A small picture of a layout, or of a whole saved screen: {w, h, rgba}. */

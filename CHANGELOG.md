@@ -9,7 +9,9 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - **여러 개 선택**, or a long press on a part: taps in the picture or the list take parts in or out, dragging one or the arrows moves all with the distances kept, held where the first one meets its edge; one step to undo. A whole and its part are never both chosen, they move together anyway. Sizes stay one by one.
 - The size as in the car: the whole, or the width or the height alone (70 to 145 %, at most 30 % apart).
 - KakaoTalk, texts and calls have one place, so they are one button there (카톡·문자·전화); their switches stay apart under 표시 항목.
-- The car app itself is as 1.7.11. Not tried on a real phone.
+- The alert badges' border and background are chosen for the danger alerts (with the engine warm-up) and for the vehicle alerts (과속·카메라) each, under their own settings in the phone app and in the car (`hudDangerBox`, `hudCarAlertBox`; until chosen as `hudBadgeBox`, the switch for all before, said). That switch is gone from both; the weather's box goes with its own style (box / text only).
+- With the layout Music, 표시 항목 (Shown items) has its lyrics on or off and the look as in the car (four with lyrics, two without), what shows for a song without lyrics, and the cover colour; the picture shows it. Before, only the car had these.
+- Not tried on a real phone or in a car.
 
 ## HUD Redline 1.7.11 (the danger alerts in one place, the features by kind)
 

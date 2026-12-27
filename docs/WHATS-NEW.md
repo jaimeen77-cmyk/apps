@@ -27,6 +27,8 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - **여러 개 선택** (choose several), or a long press on a part: choose several and move them together, the distances between them kept.
 - The size can be changed as a whole, or the width or the height alone, as in the car.
 - KakaoTalk, texts and calls share one place and are now one button there.
+- The border and background of the alert badges are switched for the danger alerts and for the vehicle alerts each, in both apps.
+- With the layout Music, the phone app has the lyrics on or off and the look to choose, under 표시 항목 (Shown items).
 - Phone app 1.29, lead-car helper 0.15.35. Not tried on a phone yet.
 
 ## 1.7.11: the danger alerts in one place, the features by kind
