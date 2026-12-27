@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.32) on the phone. Update the lead-car helper to 0.15.38 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.33) on the phone. Update the lead-car helper to 0.15.39 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.19: sizes in the phone app, the next turn's arrow
+
+- In the phone app, under 꾸미기 → 배치, the size of the chosen part (whole, width, height) stays in sight under the picture. Chosen in the list, it was hidden behind the picture before.
+- The small arrow of the turn after the next one follows the chosen arrow style (Drawn, 3D, Glow). With Glow it was the 3D one before.
+- Phone app 1.33, lead-car helper 0.15.39. Not tried in a car or on a phone yet.
 
 ## 1.7.18: electric values kept, the music line fixed
 

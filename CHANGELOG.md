@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.19 (the sizes in sight in the phone app, the next turn's arrow in the chosen style)
+
+- The user: the size is gone in the phone app. A part chosen in the list under 배치 stays under the finger, so its size, above the list, was scrolled away behind the picture. The size row (whole / width / height and the slider) is now under the picture and its buttons, always in sight; on a low screen in one line. HUD message app **1.33** (lead-car helper 0.15.39).
+- The car's Position / size screens were checked: whole / width / height are there for every part but the whole layout, the AR street name and messages, as in the phone app.
+- The user: the turn after the next one should follow Drawn / 3D / Glow. Drawn and 3D did; with Glow its arrow was the 3D one and now glows (car and phone app).
+- Not tried in a car or on a real phone.
+
 ## HUD Redline 1.7.18 (the electric bar's empty moment kept, the music line only for a new song)
 
 - A plug-in hybrid driver of the cafe: the electric bar filled to its end in 4th gear and was gone in 5th at 60 km/h with the pedal pressed. What the car sent then is not known, so **Electric power check** keeps it now: the values before the drive value was none (15, over 100), that pair and the speed (**Value gone**, one on the move before a parked one), and the last few (**Last values**).
