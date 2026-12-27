@@ -158,7 +158,9 @@ function draw(state,target) {
 const THEN_W=133,THEN_H=46;
 function thenLine(cv,then,color,ink){
     const tr=require('./strings').tr,soft=withAlpha(ink,0.8),fit=(t,size,font)=>{while(size>12&&cv.textWidth(t,size,{font,literal:true})>THEN_W-48)size--;return size;};
-    arrow(at(cv,0.4,0,1),{maneuver:then.maneuver,exitNumber:then.exitNumber,arrowStyle:then.arrowStyle},color,true);
+    // (1.7.19, the user) in the Glow style too, not the 3D one; what that style has no shape for as before
+    const v={maneuver:then.maneuver,exitNumber:then.exitNumber,arrowStyle:then.arrowStyle};
+    if(!(v.arrowStyle==='glow'&&typeof cv.stroke==='function'&&require('./nav-glow').figure(cv,v,color,ink,0,1,0.4)))arrow(at(cv,0.4,0,1),v,color,true);
     if(!then.text){const t=tr('Right after');cv.text(t,48,34,fit(t,28,'bold'),ink,{font:'bold',literal:true});return;}
     cv.text(tr('Then'),48,17,20,soft,{font:'bold',literal:true});cv.text(then.text,48,43,fit(then.text,28,'num'),ink,{font:'num',literal:true});
 }
@@ -260,5 +262,5 @@ function paintSized(cv,state,s){
 // (1.5.64, the user's probe-4: nav-draw.js made 18.6 MB of canvases in 30 s, the app restarted as the car's Node apps
 // reached their shared 1000 MB) drawn on the render cache's own cleared picture of w x h; null for the Glow style
 function intoSized(cv,state,w,h){if(state&&state.arrowStyle==='glow')return null;return paintSized(cv,state,(w||W)/W);}
-const then={W:THEN_W,H:THEN_H,draw:drawThen,drawSized(state,w,h){const s=(w||THEN_W)/THEN_W,cv=new Canvas(Math.max(1,Math.round(w||THEN_W)),Math.max(1,Math.round(h||THEN_H*s)));cv.clear([0,0,0,0]);drawThen(state,scaled(cv,s));return cv;}};
+const then={W:THEN_W,H:THEN_H,draw:drawThen,drawSized(state,w,h){const s=(w||THEN_W)/THEN_W;if(state&&state.arrowStyle==='glow'){const {ScaledCanvas}=require('./kit/canvas'),g=new ScaledCanvas(THEN_W,THEN_H,s);g.clear([0,0,0,0]);drawThen(state,g);return g.canvas;}const cv=new Canvas(Math.max(1,Math.round(w||THEN_W)),Math.max(1,Math.round(h||THEN_H*s)));cv.clear([0,0,0,0]);drawThen(state,scaled(cv,s));return cv;}};
 module.exports={draw,drawSized,intoSized,then,W,H,highwayInfo,diagramKind,arrow,turnPicture,heatAt,heated,stepColors};

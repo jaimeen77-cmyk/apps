@@ -181,6 +181,7 @@ Test by hand on the unit (root): `/var/opt/redline-lead/current/redline-someip 0
 - 0.15.6: carries the phone app 1.4 and hands the calendar's next days from it to the app (nothing of it kept or logged here).
 - 0.15.25: the phone app 1.20 (app 1.6.116): its Decorate tab has the phone's battery among the readouts. The helper is otherwise 0.15.24.
 - 0.15.33: the phone app 1.27 (app 1.7.10): KakaoTalk, texts and calls each with its own switch in the list. The helper is otherwise 0.15.32.
+- 0.15.39: the phone app 1.33 (app 1.7.19): the sizes in sight. The helper is otherwise 0.15.38.
 - 0.15.38: the phone app 1.32 (app 1.7.16): `now` also says whether the car is a diesel (`diesel`), for its DPF items.
 - 0.15.37: the phone app 1.31 (app 1.7.15): the Pedal gauge's size. The helper is otherwise 0.15.36.
 - 0.15.36: the phone app 1.30 (app 1.7.13): no HUD layout can be chosen. The helper is otherwise 0.15.35.

@@ -30,7 +30,7 @@ button:disabled{opacity:.42}
 .pv u.many{border-color:#FF6674}.pv u.many:after{content:"✓";position:absolute;top:-8px;right:-8px;width:16px;height:16px;border-radius:8px;background:#C32A39;color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:700}
 .pv u.off{border:1.5px dashed #8a94a0}
 /* (1.23) the phone lying on its side: only the HUD's picture (app.js, turned), and under it one row, app.js BAR high (1.25) */
-.wide,.wide body{background:#000}.wide main{padding:0;max-width:none}.wide #app>:not(.top),.wide .head,.wide .seg,.wide .tools{display:none}
+.wide,.wide body{background:#000}.wide main{padding:0;max-width:none}.wide #app>:not(.top),.wide .head,.wide .seg,.wide .tools,.wide .fit{display:none}
 .wide .top{position:fixed;inset:0;padding:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}.wide .pv{flex:none;margin-top:auto;border-color:transparent;border-radius:0}
 .bar{display:none}.wide .bar{display:flex;flex:none;align-items:center;gap:14px;width:100%;max-width:820px;height:50px;margin-top:auto;padding:0 12px;background:#111417}
 .bar .nmw{flex:none;max-width:24%;font-size:14px;line-height:1.2;max-height:34px;overflow:hidden;word-break:keep-all}.bar .size{flex:1;min-width:0;padding:0;gap:8px;font-size:14px}.bar .size span:last-child{width:46px}.bar .tip{flex:1;text-align:center;color:#A3ABB5}
@@ -39,7 +39,9 @@ button:disabled{opacity:.42}
 .ar{flex:none;width:44px;height:40px;background:#2B3138;border-radius:8px;display:flex;align-items:center;justify-content:center;touch-action:none}.ar:active{background:#C32A39}
 .ar:before{content:"";border:7px solid transparent;border-right:11px solid #ECEEF1;border-left:0}.ar.r:before{transform:rotate(180deg)}.ar.u:before{transform:rotate(90deg)}.ar.d:before{transform:rotate(-90deg)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:10px;background:#1E2328;border-radius:10px;padding:4px;color:#A3ABB5}
-.axes{margin:2px 0 4px}.seg button{padding:9px 2px;border-radius:7px;text-align:center;font-size:15px}.seg .on{background:#C32A39;color:#fff;font-weight:700}
+.axes{margin:0}.fit{display:flex;align-items:center;gap:10px;margin-top:8px}.fit:empty{display:none}.fit .axes{flex:none;width:150px}.fit .axes button{padding:7px 0;font-size:14px}.fit .size{flex:1;min-width:0;padding:0;gap:8px;font-size:14px}.fit .size span:last-child{width:46px}.fit .axes+.size span:first-child{display:none}
+@media(min-height:740px){.fit{flex-direction:column;align-items:stretch;gap:4px}.fit .axes{width:auto}.fit .size{padding:4px;font-size:16px}.fit .size span:last-child{width:58px}.fit .axes+.size span:first-child{display:inline}}
+.seg button{padding:9px 2px;border-radius:7px;text-align:center;font-size:15px}.seg .on{background:#C32A39;color:#fff;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px;text-align:center;color:#C9CFD6}
 .two2{grid-template-columns:1fr 1fr}.two2 i{height:78px}
 .grid i{display:block;position:relative;height:58px;background:#000;border:2px solid #2B3138;border-radius:8px;overflow:hidden;margin-bottom:4px}
