@@ -109,7 +109,7 @@ const wx = (o, wall) => ({ weather: Object.assign({ at: wall === undefined ? T :
 
 /** The real worker with a stand-in for the renderer, the car's signals and the helper's connection (as worker-greeting.test.js). */
 async function start(set) {
-    const CDS = 'de.bmw.infotainment.vehicle.CDS', G2 = require(app + '/driver-greeting'), LH = require(app + '/lead-helper'), config = require(app + '/policy').settings(Object.assign({ allHudOutput: 'stock', allClusterOutput: 'stock', sportHudOutput: 'stock', sportClusterOutput: 'stock' }, set));
+    const CDS = 'de.bmw.infotainment.vehicle.CDS', G2 = require(app + '/driver-greeting'), LH = require(app + '/lead-helper'), config = require(app + '/policy').settings(Object.assign({ hudDesign: 'rl-standard', hudRpmGaugeHidden: true, allHudOutput: 'redline', allClusterOutput: 'stock', sportHudOutput: 'redline', sportClusterOutput: 'stock' }, set));
     let time = 0, timer = null; const feeds = {}, shown = [], message = [], helpers = [], sent = [], weather = [];
     class Client extends EventEmitter { constructor() { super(); this.ready = false; this.backend = 'id7'; this.targets = 'map:1088x480,panel:1920x720,hud:800x480'; this.next = 0; } connect() { this.ready = true; this.emit('ready'); } image() { return ++this.next; } pixels() {} set() {} drop() {} close() {} disconnect() {} }
     const painter = { W: 1088, H: 480, draw: () => ({ d: Buffer.alloc(4) }), difference: () => ({ rects: [], pixels: Buffer.alloc(0) }) };

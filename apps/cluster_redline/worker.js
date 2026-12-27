@@ -113,7 +113,7 @@ function start(ctx) {
     const modeFav = new (require('./mode-fav').ModeFav)({ get: (k) => ctx.settings.get(k), schema: () => ctx.settings.schema || require('./kit/app-spec.json').settings, settings });
     // (1.6.99) a BC page of the HUD with its own features: the settings while it shows (bc-features.js)
     const pageFeatures = new (require('./bc-features').PageFeatures)({ schema: () => ctx.settings.schema || require('./kit/app-spec.json').settings, defaults: DEFAULTS, settings });
-    let smallSeen = false, baseConfig = null, config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
+    let stockMode = null, stockOnly = false, smallSeen = false, baseConfig = null, config = settings(),collection=demand(config,null), lastStatus = -Infinity, stopped = false, timer;
     let guidanceSub, lastGuidancePoll = -Infinity, guidancePending = false, navigationRevision = 0, nativeStatus = null;
     let rendererInfo = renderer.inspect(undefined, fs), lastRendererCheck = -Infinity, connectionStarted = false, gearSub, fesSub, programSub;
     const hudGuidance=new HudGuidance(mono,(proxy,method,args,timeout)=>signals.call(proxy,method,args,timeout));
@@ -706,6 +706,12 @@ function start(ctx) {
               if (guideOn) { const face = guideFace.tick(at, { speed: v, gear: controller.gear, rpm: controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 1800 ? controller.policy.rpm : null, nav: controller.navigation, light: guideSeen.light, lead: guideSeen.lead, going: guideSeen.going, depart: config.hudHeadwayDepart !== 'off' });
                   controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : face; }
               else { if (guideFace.gear !== null || guideFace.speed !== null) guideFace.reset(); controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : null; } }
+            // (1.7.14, the user: "on the stock display, hide everything") a drive mode set to the stock display: the car's own HUD alone, no
+            // guidance, feature, message or greeting of ours over it; not while the settings screen previews the HUD. What is read,
+            // the sounds and the cluster stay as they are. The mode not heard for a moment: the last one.
+            if (controller.policy.mode) stockMode = controller.policy.mode;
+            { const p = previewPresence.fresh() ? D.layoutPreview(config) : null; stockOnly = D.stockHud(config, stockMode) && !(p && p.display !== 'cluster'); }
+            controller.hudStock = stockOnly;
             const state = controller.tick(at, WARM.warmView(config, warmNow));
             fp('screens');
             // (1.5.69, the user) 30 frames a second only while a shown output draws the rpm: not for the AR layout's HUD alone (1.5.70: nor the Pedal / Fuel economy / Music layouts)
@@ -999,8 +1005,8 @@ function start(ctx) {
             // (1.6.73, the user) and today's schedule of the phone's calendar (phone-plan.js)
             if (greetingNow && !greetingNow.bye && planOn && greetingNow.brief) phonePlan.greeted(Date.now(), at);
             if (greetingNow && greetingNow.brief) { const b = config.greetBrief !== 'off' ? require('./briefing').of(controller.aux, config) : null, p = planOn ? phonePlan.view(Date.now()) : null; greetingNow = Object.assign({ name: greetingNow.name }, b ? { brief: b } : {}, p ? { plan: p } : {}); if (p) driverGreeting.planned(); else if (b) driverGreeting.briefed(); }
-            overlayHold.hold(!!greetingNow && !drivingOff && !pv);
-            greetingOverlay.tick(hudReady ? greetingNow : null);
+            overlayHold.hold(stockOnly || !!greetingNow && !drivingOff && !pv);
+            greetingOverlay.tick(hudReady && !stockOnly ? greetingNow : null);
             clusterGreeting.tick(mapReady ? greetingNow : null);
             // (1.4.40, 1.4.41) the greetings' and the alerts' sounds, each once as it starts (the door every 5 s): the door open
             // while moving (3 km/h+), the blind spot red (as its picture: a car there and the turn signal towards it, or the
@@ -1026,11 +1032,11 @@ function start(ctx) {
               if (on && at - linkAt >= 1000) { linkAt = at; if (config.linkWeather !== 'on' && phoneLink.weather) phoneLink.clearWeather(); if (config.linkWeather === 'on') phoneLink.place(shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, Date.now(), !(speedKmh > 0)); phoneLink.look(Date.now(), at, { weather: config.linkWeather === 'on', battery: config.linkBattery !== 'off', falling: weatherHud.wiperRain ? 'rain' : null }); }
               // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
               const risk = !!(roadHit || pdcView || door || urgent), place = pv && !risk && D.partsOf(pv).includes('Msg') ? PM.preview('open', config.hudMsgText, PM.openBox(config)) : null;
-              const first = !!(risk || alertNow && alertNow.shown || greetingNow || pv), call = msgCall.view(at, first), ring = call || msgCall.calls.view(at);   // a call that rings comes before a message, which waits
+              const first = !!(stockOnly || risk || alertNow && alertNow.shown || greetingNow || pv), call = msgCall.view(at, first), ring = call || msgCall.calls.view(at);   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), news = on && planOn ? phonePlan.tell(at, first || !!call || !!own) : null, tip = on ? phoneLink.tell(at, !hudReady || first || !!call || !!own || !!news) : null, mv = hudReady && place || call || own || news || tip, shown = msgOverlay.tick(mv, config);
               msgAvoid = shown ? PM.coverOf(mv, config) : null;   // (1.6.84) the layout stays beside it
               // message.log: what the HUD shows of them, or why not yet (the helper writes it; no names, no text)
-              { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit ? 'a cut-in or pedestrian warning' : pdcView ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : pv ? 'the settings preview' : '';
+              { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit ? 'a cut-in or pedestrian warning' : pdcView ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : stockOnly ? 'a drive mode without the stock display' : pv ? 'the settings preview' : '';
                 const say = !waits && !news && !tip ? 'nothing' : !hudReady ? 'waits: the HUD layer is not ready' : first ? 'waits for ' + why : (call ? call.app + ' call' + (call.kind === 'call' ? '' : ' ' + call.kind + (call.result ? ' ' + call.result : '')) : own ? own.app + (own.kind === 'open' ? ' opened, row ' + (own.top + 1) + ' of ' + own.total : own.kind === 'line' ? ' sender' : ' reply ' + own.kind + (own.result ? ' ' + own.result : '')) : news ? 'schedule change' : tip ? 'phone ' + tip.what : 'nothing') + (shown ? ' shown' : ' not shown: no layer');
                 const full = say === 'nothing' ? say : say + ', layout ' + (state.layerState || 'hidden') + (state.targetState ? ' ' + state.targetState : '');
                 if (full !== msgSaid) { msgSaid = full; if (config.roadLog === 'on') shareHelper.send({ t: 'msgLog', s: full }); } }
