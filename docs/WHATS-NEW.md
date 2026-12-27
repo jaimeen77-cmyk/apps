@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.21: the tyre pressures' unit
+
+- In a car set to psi or kPa the tyre pressure read far too high, such as `493 psi`. Fixed in the engine-start greeting, the tyre pressure alert and the Tyres & trip layout.
+- In such a car the tyre pressure alert did not come on for a low tyre; now it does.
+- Not tried in a car yet.
+
 ## 1.7.20: a simpler Favorites tab
 
 - The **From phone** button on every favourite's row is gone; Register, Load and Check settings are wider.
