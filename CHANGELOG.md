@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.24 (a saved screen copied in the phone app)
+
+- The user: copy a screen into a new one, under *New screen* in the phone app's list. A row there asks which saved screen (its picture, name and layout; with only one it is taken at once) and opens the same screen under a free name. It is kept once saved; the first one stays as it is. The button inside a screen stays.
+- HUD message app **1.37**, lead-car helper 0.15.43. The car app's own code is unchanged. Not tried on a real phone.
+
 ## HUD Redline 1.7.23 (the phone's battery did not show)
 
 - The user: the phone's battery is chosen as a readout, but no charge comes. Found in the code: the phone app's switch *배터리가 적을 때 알림* (the news at 15 %) also stopped the charge itself. Now the charge always goes to the car, and the switch is only for the news. Whether this was the cause on the user's phone is not known.

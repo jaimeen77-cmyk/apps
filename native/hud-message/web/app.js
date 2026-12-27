@@ -58,13 +58,26 @@ function onHold(e, act) {
     e.addEventListener('pointermove', (p) => { if (t && Math.hypot(p.clientX - at[0], p.clientY - at[1]) > 10) stop(); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((k) => e.addEventListener(k, stop)); e.addEventListener('contextmenu', (c) => c.preventDefault()); return e;
 }
+/** A saved screen's row: its number, picture, name, layout and HUD size. */
+function slot(s, i, click, brief) {
+    const pic = el('i'), V = s.small ? [0, 0, 858, 280, 858] : [0, 0, 562, 280, 562]; picture(pic, 'w' + s.id + s.savedAt, () => Engine.thumb(s.values, s.small, true), V);
+    return el('button', { cls: 'slot', click }, el('em', { text: i + 1 }), pic, el('div', {}, el('b', { text: s.name }), el('small', { text: Engine.nameOf(s.values) + (brief ? '' : ' · ' + sizeName(s.small)) })));
+}
+/** (1.37, the user) a new screen from a saved one: which one is asked when there are several. */
+function askCopy() {
+    if (list.length === 1) return copy(list[0].name, list[0].small, list[0].values);
+    ask('어느 화면을 복사할까요?', '고른 화면과 똑같은 새 화면이 열립니다.', [['취소', () => {}]]);
+    asking.querySelector('.btn').before(...list.map((s, i) => slot(s, i, () => { closeAsk(); copy(s.name, s.small, s.values); }, true)));
+}
+/** The same screen under a free name, open and not saved yet. */
+function copy(name, sm, values) { begin({ id: newId(), name: freeName(name), small: sm, savedAt: 0, values: JSON.parse(JSON.stringify(values)) }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }
 function showList() {
     setTimeout(turned, 0);
     if (edit) edit.e.close(); edit = null; sub = null; const full = list.length >= MOST;
     root.replaceChildren(el('div', { cls: 'h', text: `저장한 화면 ${list.length} / ${MOST}` }), ...(list.length ? [el('div', { cls: 'note', text: '화면을 길게 누르면 지울 수 있습니다' })] : []), ...list.map((s, i) => {
-        const pic = el('i'), V = s.small ? [0, 0, 858, 280, 858] : [0, 0, 562, 280, 562]; picture(pic, 'w' + s.id + s.savedAt, () => Engine.thumb(s.values, s.small, true), V);
-        return onHold(el('button', { cls: 'slot', click: () => open(s) }, el('em', { text: i + 1 }), pic, el('div', {}, el('b', { text: s.name }), el('small', { text: Engine.nameOf(s.values) + ' · ' + sizeName(s.small) }))), () => askDelete(s));
+        return onHold(slot(s, i, () => open(s)), () => askDelete(s));
     }), ...(full ? [] : [el('button', { cls: 'slot', click: create }, el('em', { text: list.length + 1 }), el('i', { cls: 'empty', text: '+' }), el('div', {}, el('b', { text: '새 화면 만들기' })))]),
+    ...(full || !list.length ? [] : [el('button', { cls: 'slot', id: 'copy', click: askCopy }, el('em'), el('i', { cls: 'empty two' }), el('div', {}, el('b', { text: '기존 화면 복사해서 만들기' }), el('small', { text: '저장한 화면과 똑같이 시작합니다' })))]),
     btn('공유받은 화면 넣기', askReceive), btn('지금 차 화면 가져와 저장하기', take, '', Object.assign({ id: 'take' }, full || !car ? { disabled: '' } : {})), el('div', { id: 'state' }));
     showState();
 }
@@ -103,7 +116,7 @@ function showEdit() {
     const pv = el('div', { cls: 'pv', role: 'img', 'aria-label': 'HUD 미리보기' }), bar = el('div', { cls: 'bar' }), body = el('div', { id: 'body' }), name = el('input', { value: edit.name, maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' });
     name.addEventListener('input', () => { edit.name = name.value; }); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); });
     edit.pv = pv; edit.bar = bar; edit.body = body; edit.cv = {}; edit.tools = el('div', { cls: 'tools' }); edit.fit = el('div', { cls: 'fit' }); edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) { edit.e.several(false); edit.e.select(null); } refresh(); window.scrollTo(0, 0); } })));
-    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, bar, edit.seg, edit.tools, edit.fit), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => askDelete(edit.s)), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
+    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, bar, edit.seg, edit.tools, edit.fit), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => askDelete(edit.s)), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(); edit.e.close(); copy(edit.name.trim() || '내 화면', edit.s.small, v); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
     touch(pv); refresh(); turned();
 }
 // (1.29, the user, from a mock-up) under the tabs where parts are moved

@@ -13,6 +13,7 @@ button:disabled{opacity:.42}
 .slot>em{font-style:normal;color:#FF6674;font-weight:700;width:14px}
 .slot i{flex:none;width:112px;height:52px;border:1px solid #3a4350;border-radius:6px;background:#000;overflow:hidden;position:relative;font-style:normal;display:flex;align-items:center;justify-content:center;color:#8d97a4;font-size:24px}
 .slot i.empty{border-style:dashed;background:none}
+.slot i.two::before,.slot i.two::after{content:'';position:absolute;left:43px;top:12px;width:18px;height:18px;border:2px solid #8d97a4;border-radius:4px}.slot i.two::after{left:50px;top:19px;background:#1E2328}
 .slot b{display:block;font-weight:500;overflow-wrap:anywhere}.slot small{color:#A3ABB5;font-size:13px}
 .head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .head button{flex:none;width:44px;height:44px;border-radius:9px;background:#1E2328;text-align:center;font-size:20px}
@@ -68,7 +69,7 @@ input[type=range]{flex:1;min-width:0;height:36px;accent-color:#C32A39}
 .op{border-top:1px solid #2B3138;padding:8px 0 10px}.it{border-top:1px solid #2B3138}.it .nm{padding-left:0}.in{border-left:2px solid #3A4350;margin:0 0 10px 8px;padding-left:14px}.in>:first-child{border-top:0;padding-top:2px}.lb{font-size:14px;color:#C9CFD6;padding-bottom:6px}
 .op .chips button{background:#2B3138;border-color:#2B3138;padding:7px 12px}.op .chips .on{border-color:#FF6674}.op .chips .car{border:1.5px dashed #A3ABB5}.bx .note{padding:8px 0 0}
 .ask{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px}
-.ask>div{background:#1E2328;border-radius:14px;padding:20px;width:100%;max-width:380px}.ask b{font-size:18px}.ask p{color:#C9CFD6;margin:8px 0 6px;font-size:15px}
+.ask>div{background:#1E2328;border-radius:14px;padding:20px;width:100%;max-width:380px;max-height:100%;overflow-y:auto}.ask .slot{background:#2B3138}.ask b{font-size:18px}.ask p{color:#C9CFD6;margin:8px 0 6px;font-size:15px}
 .said{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#ECEEF1;color:#16191d;border-radius:20px;padding:9px 18px;font-size:15px;z-index:30;max-width:90%}
 .pv u.stock{border:1px dashed #6d7784;border-radius:3px;background:repeating-linear-gradient(45deg,#2b3138aa 0 4px,transparent 4px 8px);color:#A3ABB5;font-size:10px;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;z-index:-1;overflow:hidden}
 @media(max-width:720px){.wide .bar{gap:8px;padding:0 8px}.bar .nmw{display:none}}
