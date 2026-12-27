@@ -97,6 +97,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.26 (app 1.7.0): the phone app 1.21 only
 // 0.15.27 (app 1.7.2), 0.15.28 (app 1.7.3): the phone app 1.22, 1.23 only
 // 0.15.33 (app 1.7.10): the phone app 1.27 only
+// 0.15.37 (app 1.7.15): the phone app 1.31 only
 // 0.15.36 (app 1.7.13): the phone app 1.30 only
 // 0.15.35 (app 1.7.12): the phone app 1.29 only
 // 0.15.34 (app 1.7.11): the phone app 1.28 only
@@ -116,7 +117,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.29 (app 1.6.62): nav-capture.log without road names or coordinates in the raw values, before the junction values join it (nav-capture.js)
 // 0.15.9 (app 1.6.78): the phone app 1.7 (tabs, updates itself)
 // 0.15.10 (app 1.6.81): the phone app 1.8 (says whether the car answers now)
-const VERSION = '0.15.36', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+const VERSION = '0.15.37', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

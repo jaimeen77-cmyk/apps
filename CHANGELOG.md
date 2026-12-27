@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.15 (the Pedal gauge as large as the Fuel economy gauge)
+
+- The user: the two have the same shape but not the same size. The Pedal gauge was drawn about 26 % larger, since a layout is sized by its height and it has no average line above its bar. It now has the Fuel economy gauge's size and place, also when moved or sized, in the car and in the HUD message app **1.31** (lead-car helper 0.15.37).
+- Not tried in a car or on a real phone.
+
 ## HUD Redline 1.7.14 (a drive mode on the stock display shows the car's own HUD alone)
 
 - A cafe user, passed on: Eco is on the stock display, yet the turn signals show on the HUD. That was meant so since 1.3.4 (every feature lay over the stock HUD too). The user chose: on the stock display everything is hidden.
