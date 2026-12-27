@@ -36,5 +36,5 @@ for(const ch of '0123456789PRNDSM-:'){const g=NX.glyph(ch,20,40,0).cv;let n=0;fo
  M.step(page,'design','cluster','mode-sport');assert(!scr().some(t=>t.id==='rl-nixie'),'the HUD only');page.back();
  const edit=(p,want)=>{M.step(page,'design','hud','page-'+p);if(want!==on())tap('rl-nixie');tap('rl-standard');tap('done');};
  edit('trip',true);assert(!on(),'the common screen as it was');edit('media',false);BC.setNow({cluster:false,hud:true});f.here('trip');assert(on(),'on that page');f.here('media');assert(!on());f.here('trip');assert(on());BC.setNow({cluster:false,hud:false});assert(!on(),'off again as BC mode ends');
- M.step(page,'design','hud','mode-sport');tap('rl-nixie');tap('rl-standard');tap('done');assert(!on());assert.deepStrictEqual(JSON.parse(v.hudModeSetup).sport.over.v,{hudRlNixieHidden:false},'the drive mode\'s own');f.stop();}
+ M.step(page,'design','hud','mode-sport');tap('rl-nixie');tap('rl-standard');tap('done');assert(!on());assert.strictEqual(page.decoValues({d:'hud',kind:'mode',group:'sport'}).hudRlNixieHidden,false,'the drive mode\'s own');f.stop();}
 console.log('PASS: nixie digits: the large white HUD figures only, day and night, warnings as before, each page and mode its own switch');

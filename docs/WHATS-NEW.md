@@ -21,12 +21,14 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.26: each phone screen keeps its own features
+## 1.7.26: every screen keeps its own settings
 
-- What is changed and saved under **표시 항목** (Shown items) in the HUD message app stays in that screen. Before, it went into every saved screen, so lane lines switched on in the third came on in the first too.
+- Phone app: what is changed and saved under **표시 항목** (Shown items) in the HUD message app stays in that screen. Before, it went into every saved screen, so lane lines switched on in the third came on in the first too.
 - A new screen starts with the feature settings changed last.
 - Screens changed together before do not go back by themselves: open them, set them once and save.
-- Phone app 1.39, lead-car helper 0.15.45. Not tried on a real phone yet.
+- Car app: **a drive mode set up by itself is wholly apart**. Before, only what was changed in the mode was its own and the rest followed **All modes common**. Now changing the common screen leaves such a mode as it is; only modes never set up follow it.
+- Modes already set up are kept just as they show the first time the app is opened. To follow the common screen again, press **Follow the common screen** twice in that mode.
+- Phone app 1.39, lead-car helper 0.15.45. Not tried in a car or on a real phone yet.
 
 ## 1.7.25: eight saved screens
 

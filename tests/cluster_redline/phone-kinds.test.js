@@ -28,11 +28,11 @@ function make(o) {
     const off = P.settings({}); assert(['Kakao', 'Sms', 'Tel'].every((k) => !AB.featureOn(off, part(k)))); const r = AB.switched(off, part('Sms'), true, {}); assert.deepStrictEqual([r.values.hudMsg, of(r.values)], ['on', 'off,on,off']);
     const c = make({ hudMsg: 'off' }); M.step(c.p, 'place', 'hud', 'mode-common'); c.flip('Kakao', 'Tel'); assert.strictEqual(c.v.hudMsg, 'on'); assert.strictEqual(of(P.settings(c.v)), 'on,off,on');
 }
-// a drive mode: only that one there, named and marked; the common screen and the other modes stay, and are followed later
+// a drive mode: only that one there, named and marked; the common screen and the other modes stay, and (1.7.26) are not followed later
 {
     const c = make(); M.step(c.p, 'place', 'hud', 'mode-sport'); c.flip('Kakao'); assert.deepStrictEqual(['Kakao', 'Sms', 'Tel'].map((k) => !!c.p.decoDots()(part(k))), [true, false, false]); c.tap('done');
-    assert.deepStrictEqual(Object.keys(D.modeSetup(P.settings(c.v), 'hud').sport.over.v).filter((k) => k !== 'arrangeWas'), ['linkKakao']); assert.deepStrictEqual(c.p.decoDiff({ d: 'hud', kind: 'mode', group: 'sport' }).names, ['KakaoTalk']);
-    assert.strictEqual(of(c.inMode('SPORT')), 'off,on,on'); assert.strictEqual(of(c.inMode('COMFORT')), 'on,on,on'); c.v.linkSms = 'off'; assert.strictEqual(of(c.inMode('SPORT')), 'off,off,on');
+    assert(D.modeSetup(P.settings(c.v), 'hud').sport.screen.features); assert.deepStrictEqual(c.p.decoDiff({ d: 'hud', kind: 'mode', group: 'sport' }).names, ['KakaoTalk']);
+    assert.strictEqual(of(c.inMode('SPORT')), 'off,on,on'); assert.strictEqual(of(c.inMode('COMFORT')), 'on,on,on'); c.v.linkSms = 'off'; assert.strictEqual(of(c.inMode('SPORT')), 'off,on,on'); assert.strictEqual(of(c.inMode('COMFORT')), 'on,off,on');
     // moved there: a dot on each, they share the place
     const m = make(); M.step(m.p, 'place', 'hud', 'mode-sport'); m.pick('Sms'); m.p.adjust(1, 1); assert(['Kakao', 'Sms', 'Tel'].every((k) => m.p.decoDots()(part(k))));
 }

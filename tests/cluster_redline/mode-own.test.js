@@ -1,5 +1,5 @@
 'use strict';
-// 1.7.9 (the user, from mock-ups): set the screen all drive modes share, then in a mode only what differs. What a mode keeps, what it
+// 1.7.9 (the user, from mock-ups): the screen all drive modes share, and a mode's own; (1.7.26) wholly apart once set up. What a mode keeps, what it
 // follows, the screens saved by the versions before, the cluster's giving way to Waze by mode, one screen to other modes, a
 // phone's screen taken over and back, the common screen set up while a BC page shows, the notice.
 const assert=require('assert'),path=require('path'),fs=require('fs'),js=path.join(path.resolve(process.argv[2]),'source/javascript'),R=f=>require(path.join(js,f));
@@ -18,31 +18,42 @@ function car(o){
  return {v,p,f,st,draw,find,tap,at,own,change,said:()=>{draw();return texts.join('|');},end:()=>{f.stop();BC.setNow({cluster:false,hud:false});}};}
 const same=assert.strictEqual,eq=assert.deepStrictEqual;
 
-// 1. only what differs, the rest follows; the other modes and the common screen stay
+// 1. (1.7.26, the user: "a mode set up by itself keeps to itself, only the ones on the common screen take the common screen's") set up
+// once, a mode is whole and follows nothing; one never set up follows; the common screen and the other modes stay
 {const c=car({hudDesign:'rl-standard',hudWeather:'always',hudHeadway:'simple'});
- c.change('hud','mode-sport',{hudWeather:'off',hudRlGearOffsetX:20});const o=c.own('sport').over;same(o.at,'rl-standard');same(o.d,undefined);same(o.v.hudWeather,'off');same(o.v.hudRlGearOffsetX,20);assert(Object.keys(o.v).every(k=>/^hudRlGear|^hudWeather/.test(k)),Object.keys(o.v).join());
- same(c.v.hudWeather,'always');same(c.v.hudRlGearOffsetX||0,0);eq([c.at('sport').hudWeather,c.at('comfort').hudWeather],['off','always']);
- // the common screen changed later: Sport has it too, but its own two things
- c.change('hud','mode-common',{hudHeadway:'detail',hudWeather:'change',hudRlRpmOffsetX:30,hudRlGearOffsetX:-10});eq([c.at('sport').hudHeadway,c.at('sport').hudWeather,c.at('sport').hudRlRpmOffsetX,c.at('sport').hudRlGearOffsetX],['detail','off',30,20]);eq([c.at('comfort').hudWeather,c.at('comfort').hudRlGearOffsetX],['change',-10]);
- // the common layout another one: the places set on the old layout wait, and are back with it
- c.st.setMany(c.p.designSwitch('rl-arc','hud'));same(c.at('sport').hudDesign,'rl-arc');same(c.at('sport').hudRlGearOffsetX,0);same(c.at('sport').hudWeather,'off');c.st.setMany(c.p.designSwitch('rl-standard','hud'));same(c.at('sport').hudRlGearOffsetX,20);
- // a layout of its own: its places too, whatever the common one becomes
- M.step(c.p,'design','hud','mode-sport');c.tap('rl-digital');c.change('hud','mode-sport',{hudRlGearOffsetX:7});same(c.own('sport').over.d,1);c.st.setMany(c.p.designSwitch('rl-arc','hud'));eq([c.at('sport').hudDesign,c.at('sport').hudRlGearOffsetX,c.at('sport').hudHeadway,c.at('comfort').hudDesign],['rl-digital',7,'detail','rl-arc']);
+ c.change('hud','mode-sport',{hudWeather:'off',hudRlGearOffsetX:20});same(c.own('sport').over,undefined);assert(c.own('sport').screen.features);
+ same(c.v.hudWeather,'always');same(c.v.hudRlGearOffsetX||0,0);eq([c.at('sport').hudWeather,c.at('sport').hudHeadway,c.at('comfort').hudWeather],['off','simple','always']);
+ const is=()=>[c.at('sport').hudDesign].concat(KEYS.map(k=>c.at('sport')[k])),kept=JSON.stringify(is());
+ // the common screen changed later, its layout too: nothing of it comes into Sport
+ c.change('hud','mode-common',{hudHeadway:'detail',hudWeather:'change',hudRlRpmOffsetX:30,hudRlGearOffsetX:-10});same(JSON.stringify(is()),kept);eq([c.at('comfort').hudWeather,c.at('comfort').hudHeadway,c.at('comfort').hudRlGearOffsetX],['change','detail',-10]);
+ c.st.setMany(c.p.designSwitch('rl-arc','hud'));same(JSON.stringify(is()),kept);same(c.at('comfort').hudDesign,'rl-arc');
+ // a layout of its own, a place on it: what it had stays
+ M.step(c.p,'design','hud','mode-sport');c.tap('rl-digital');c.change('hud','mode-sport',{hudRlGearOffsetX:7});eq([c.at('sport').hudDesign,c.at('sport').hudRlGearOffsetX,c.at('sport').hudHeadway,c.at('sport').hudWeather],['rl-digital',7,'simple','off']);
  // said on the first screen and in its menu; follow the common screen, pressed twice
- c.p.selectTab(1);assert(/스포츠\|\d가지 다름/.test(c.said()),c.said());M.open(c.p,'hud','mode-sport');assert(/다름: 디자인/.test(c.said()),c.said());c.tap('deco-follow');assert(c.own('sport').over);c.tap('deco-follow');eq(c.own('sport'),{out:'redline'});same(c.at('sport').hudDesign,'rl-arc');assert(!c.find('deco-follow'));c.end();}
+ c.p.selectTab(1);c.draw();M.open(c.p,'hud','mode-sport');assert(/공통을 따르지 않음/.test(c.said()),c.said());c.tap('deco-follow');assert(c.own('sport').screen);c.tap('deco-follow');eq(c.own('sport'),{out:'redline'});same(c.at('sport').hudDesign,'rl-arc');assert(!c.find('deco-follow'));
+ // set up and put back as the common one is before Done: it goes on following
+ c.change('hud','mode-sport',{hudWeather:'off'});c.tap('deco-follow');c.tap('deco-follow');M.step(c.p,'place','hud','mode-sport');c.st.set('hudWeather','off');c.st.set('hudWeather','change');c.tap('done');eq(c.own('sport'),{out:'redline'});c.end();}
+
+// 1b. the modes kept as differences by 1.7.9 to 1.7.25: whole from the first look at the settings, as they show now
+for(const over of [{at:'rl-standard',v:{hudWeather:'off',hudRlGearOffsetX:20}},{at:'rl-arc',v:{hudRlGearOffsetX:20,hudTpms:'on'}},{at:'rl-standard',d:1,v:{hudDesign:'rl-digital',hudAlertStyle:'bar',hudRlGearOffsetX:7,hudHeadway:'detail'}},{at:'rl-standard',v:{hudWeather:null}}]){
+ const c=car({hudDesign:'rl-standard',hudWeather:'always',hudHeadway:'simple',hudWeatherOffsetX:12,hudRlRpmOffsetX:30,hudModeSetup:JSON.stringify(Object.assign({},RED,{sport:{out:'redline',over},eco:{out:'bc',over}}))}),is=m=>JSON.stringify([c.at(m).hudDesign].concat(KEYS.map(k=>c.at(m)[k])));
+ const was=is('sport'),com=is('comfort');c.draw();const text=c.v.hudModeSetup;assert(!/"over"/.test(text)&&c.own('sport').screen.features);same(c.own('eco').out,'bc');eq(c.own('comfort'),{out:'redline'});same(is('sport'),was);same(is('comfort'),com);
+ c.draw();same(c.v.hudModeSetup,text,'once');c.change('hud','mode-common',{hudHeadway:'off',hudWeather:'change',hudRlRpmOffsetX:-5,hudWeatherOffsetX:-40});same(is('sport'),was);assert(is('comfort')!==com);same(c.v.hudModeSetup,text);
+ // a setup of the versions before, taken in while the settings are open
+ c.st.set('hudModeSetup',JSON.stringify(Object.assign({},RED,{comfort:{out:'redline',over}})));const in_=is('comfort');c.draw();assert(!/"over"/.test(c.v.hudModeSetup));same(is('comfort'),in_);c.end();}
 
 // 2. every step opened and left with Done, in every screen: nothing is written
 {const whole={design:'rl-gg',aux:'{"mode":"off","items":[]}',alert:'bar',layout:{hudRpmGaugeOffsetX:22}};
  const c=car({hudDesign:'rl-standard',hudWeather:'always',hudRlGearWidthScale:120,hudModeSetup:JSON.stringify(Object.assign({},RED,{sport:{out:'redline',screen:Object.assign({features:{v:{hudWeather:'off'}}},whole)},comfort:{out:'redline',screen:whole}})),bcHudPages:JSON.stringify({ID7:{trip:Object.assign({kind:'redline'},whole)}}),clusterYieldGuidance:'nosport'});
- same(c.v.hudRlGearHeightScale,undefined);const was=['hudModeSetup','clusterModeSetup','bcPages','bcHudPages'].map(k=>c.v[k]),look=JSON.stringify(['sport','comfort','eco','other'].map(g=>[c.at(g),c.at(g,'cluster')]));
+ same(c.v.hudRlGearHeightScale,undefined);const first=JSON.stringify(['sport','comfort'].map(g=>feat.map(k=>c.at(g)[k])));c.draw();same(JSON.stringify(['sport','comfort'].map(g=>feat.map(k=>c.at(g)[k]))),first);const was=['hudModeSetup','clusterModeSetup','bcPages','bcHudPages'].map(k=>c.v[k]),look=JSON.stringify(['sport','comfort','eco','other'].map(g=>[c.at(g),c.at(g,'cluster')]));
  for(const d of ['hud','cluster'])for(const w of c.p.decoHome(d==='hud'?1:2).filter(k=>/^(mode|page)-/.test(k))){for(const s of ['design','aux','place']){M.step(c.p,s,d,w);c.p.bcSave();}
   c.p.back();same(c.p.open,null,'nothing changed: Back just leaves '+d+' '+w);}
  eq(['hudModeSetup','clusterModeSetup','bcPages','bcHudPages'].map(k=>c.v[k]),was);same(JSON.stringify(['sport','comfort','eco','other'].map(g=>[c.at(g),c.at(g,'cluster')])).replace(/"layoutPreview":"[^"]*",?/g,''),look.replace(/"layoutPreview":"[^"]*",?/g,''));
  // 3. the screens of the versions before: 1.7.4 to 1.7.8 whole (features too): stays whole and follows nothing; before 1.7.4 only
- // the layout: the features are the common ones, also after it is changed here
+ // the layout: the features are the common ones of the first look at the settings, its own from then on (1.7.26)
  eq([c.at('sport').hudDesign,c.at('sport').hudWeather,c.at('comfort').hudDesign,c.at('comfort').hudWeather],['rl-gg','off','rl-gg','always']);
  c.change('hud','mode-sport',{hudHeadway:'detail'});assert(c.own('sport').screen.features&&!c.own('sport').over);c.change('hud','mode-common',{hudWeather:'change',hudTpms:'on'});eq([c.at('sport').hudWeather,c.at('sport').hudHeadway,c.at('sport').hudTpms],['off','detail',dof('hudTpms')]);
- c.change('hud','mode-comfort',{hudHeadway:'simple'});assert(c.own('comfort').over&&!c.own('comfort').screen);eq([c.at('comfort').hudDesign,c.at('comfort').hudRpmGaugeOffsetX,c.at('comfort').hudHeadway,c.at('comfort').hudWeather],['rl-gg',22,'simple','change']);
+ c.change('hud','mode-comfort',{hudHeadway:'simple'});assert(c.own('comfort').screen.features&&!c.own('comfort').over);eq([c.at('comfort').hudDesign,c.at('comfort').hudRpmGaugeOffsetX,c.at('comfort').hudHeadway,c.at('comfort').hudWeather],['rl-gg',22,'simple','always']);
  M.open(c.p,'hud','mode-sport');assert(/공통을 따르지 않음/.test(c.said()),c.said());c.end();}
 
 // 4. giving way to Waze: as it was set before, then by mode, only where Redline shows the map again
@@ -86,4 +97,4 @@ for(const w of ['mode-sport','mode-common','page-trip'])for(const at of ['menu',
  if(c.p.bcEdit)c.p.bcSave();c.p.driverLeaves();c.st.setMany({hudDesign:'rl-arc',hudWeather:'always',hudModeSetup:JSON.stringify(Object.assign({},RED,{eco:{out:'bc'}})),bcHudPages:'{"ID7":{"trip":{"kind":"redline","design":"rl-gg"}}}'});
  const pick=()=>[c.v.hudDesign,c.v.hudWeather,c.v.hudModeSetup,c.v.bcHudPages],b=pick();same(c.p.deco,null);same(c.p.open,null,w+' '+at);c.draw();c.p.back();c.p.back();eq(pick(),b,w+' '+at);c.end();}
 
-console.log('PASS: a drive mode keeps only what differs from the common screen; screens saved before as they were; Waze by mode; copy, phone, Back, notice');process.exit(0);
+console.log('PASS: a drive mode set up is wholly its own, the rest follow the common screen; screens saved before as they were; Waze by mode; copy, phone, Back, notice');process.exit(0);
