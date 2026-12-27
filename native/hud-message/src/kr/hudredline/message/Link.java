@@ -95,7 +95,7 @@ final class Link {
 
     private static JSONObject state(Context c, JSONObject w) throws JSONException {
         JSONObject o = new JSONObject().put("link", true), p = power(c);
-        // (1.35) always: the car's readout shows it; the switch is only for the news at 15 %
+        // (1.36) always: the car's readout shows it; the switch is only for the news at 15 %
         if (p != null) o.put("battery", battery(c) ? p : p.put("quiet", true));
         return w == null ? o : o.put("weather", w);
     }
@@ -135,7 +135,7 @@ final class Link {
         open = true; soon(3000);
         if (power == null) { power = new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { changed(); } }; c.registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
     }
-    // (1.35, the user: "the battery does not come") told as it changes, not only every 3 minutes; and the handler's clock stops
+    // (1.36, the user: "the battery does not come") told as it changes, not only every 3 minutes; and the handler's clock stops
     // while the phone sleeps, so with the car an alarm wakes it for the next round
     private BroadcastReceiver power;
     private String had = "";
