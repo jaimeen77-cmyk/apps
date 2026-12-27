@@ -18,6 +18,16 @@ function decode(value){
  });
  // (1.6.15) the row's distance to the destination: the car's, to the metre (nav-dest.js)
  const toGo=typeof row.distanceToDestination==='number'&&isFinite(row.distanceToDestination)&&row.distanceToDestination>=0?row.distanceToDestination:null;
+ // (1.7.17, a CarPlay driver of the cafe) the one lane the guidance prefers among several that fit the route: marked only
+ // when more than one is highlighted and the index names one of those (255 or none: not known). The car's own navigation
+ // (nav-capture.log, 2026-12-24 and 26) leaves the index at 255 and highlights that one alone; the others that fit have
+ // their directions to follow too: they are lit as CarPlay's are.
+ let best=row.recommendedCarPositionLaneIndex;
+ if(lanes.every(Boolean)&&!(Number.isInteger(best)&&lanes[best])&&lanes.filter(l=>l.highlighted).length===1){
+  best=lanes.findIndex(l=>l.highlighted);
+  if(list(row.lanes[best].directionsToFollow).length)lanes.forEach((l,i)=>{if(!l.blocked&&list(row.lanes[i].directionsToFollow).length)l.highlighted=true;});
+ }
+ if(lanes.every(Boolean)&&lanes.filter(l=>l.highlighted).length>1&&Number.isInteger(best)&&lanes[best]&&lanes[best].highlighted)lanes[best].best=true;
  return lanes.every(Boolean)?(toGo===null?{lanes}:{lanes,toGo}):null;
 }
 class LaneGuidance{

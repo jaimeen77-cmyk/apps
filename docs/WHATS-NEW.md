@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.17: the preferred lane
+
+- When several lanes fit the route, such as two right-turn lanes, the one the navigation prefers has a coloured tile behind it. Nothing to switch on.
+- With the car's own navigation the other lanes that fit are now lit too; they were grey before.
+- CarPlay and the car's own navigation only; Android Auto sends no lanes. Not tried in a car yet.
+
 ## 1.7.16: DPF regeneration on diesel cars
 
 - While a diesel's particulate filter is being regenerated the HUD shows **DPF regenerating · Keep the engine on**, and **DPF regenerated** for 10 s when it is done. Switch it on under Basic → Alerts → Danger alerts → **DPF regeneration** (off at first).

@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.17 (the preferred lane)
+
+- A CarPlay driver of the cafe: when two lanes turn right, CarPlay and the car's own HUD mark the better one, HUD Redline showed both alike. The user, from mock-ups: a tile in the arrow's colour behind that lane.
+- The car sends it with the lanes (`recommendedCarPositionLaneIndex`), unread until now. It is marked only when more than one lane fits the route and the index names one of them; otherwise the lanes look as before. The Navigation Focus layout marks it too.
+- The car's own navigation says it another way (the user's logs of 2026-12-24 and 26: no index, only the preferred lane highlighted, the others that fit just with their directions). Those others were grey; now every lane that fits is lit and the preferred one has the tile, as with CarPlay.
+- Android Auto sends no lanes. Not tried in a car: whether the index is always the lane CarPlay prefers is to be checked. Helper and phone app unchanged. Tests: `lane-guidance`, `lane-render`.
+
 ## HUD Redline 1.7.16 (the diesel's particulate filter)
 
 - A diesel driver of the cafe asked for the DPF. The user, from mock-ups: a danger alert while it is being regenerated (**DPF regeneration**, `hudDpf`, off by default; `hudDpfShow`: while it lasts, or 10 s at the start) with the soot and **Keep the engine on**, and 10 s in green when it is done. It shares the danger alerts' place and turns.

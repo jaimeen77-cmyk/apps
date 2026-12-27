@@ -86,6 +86,8 @@ function drawSized(state,w,h){
  for(let i=1;i<n;i++)for(let y=TOP+1;y<BOTTOM;y+=10)vline(left+CELL*i,y,Math.min(BOTTOM,y+5),1.6);
  lanes.forEach((lane,i)=>{
   const cx=left+CELL*(i+0.5),on=lane.highlighted;
+  // (1.7.17, the user, from a mock-up) the preferred lane among several to take: a tile in the arrow's colour behind it
+  if(lane.best&&on){const n=parseInt(selected.slice(1),16),x0=Math.round((left+CELL*i+1.8)*s),y0=Math.round((TOP-2)*s);cv.roundRect(x0,y0,Math.round((CELL-3.6)*s),Math.round((BOTTOM-TOP+4)*s),Math.round(4*s),[n>>16&255,n>>8&255,n&255,88]);}
   const glowOn=state.arrowStyle==='glow',m=/^#([0-9a-f]{6})$/i.exec(selected),RGB=m?[parseInt(m[1],16)>>16&255,parseInt(m[1],16)>>8&255,parseInt(m[1],16)&255]:[180,255,42];
   const list=lane.other.map(d=>({d,color:glowOn&&on?[44,50,58,255]:OTHER})).concat(lane.directions.map(d=>({d,color:on?selected:DIM,lit:glowOn&&on})));
   const all=lane.directions.concat(lane.other),side=d=>(d.match(/LEFT|RIGHT/)||[''])[0],paired=d=>(d==='LEFT'||d==='RIGHT'||/^UTURN_/.test(d))&&all.includes(side(d))&&all.includes('UTURN_'+side(d));
