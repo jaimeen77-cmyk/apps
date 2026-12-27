@@ -20,7 +20,7 @@ function demand(base,mode,eDrive){
  // (1.6.92) an eDrive car driving on electricity (electric-drive.js): the engine speed (0) and our speed tell that it is driven,
  // for the blind spot, the danger alerts, the battery voltage and the trip summary
  const ed=cfg.engineProfile==='hybrid'||eDrive===true,drives=enabled&&(cfg.hudTurnBlindSpot==='on'||cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on'||['hudTpms','hudIce','hudIceCold','hudRest','hudBattery'].some(k=>cfg[k]==='on')||cfg.greetBye==='summary'||aux.has('batteryVoltage')),electric=ed&&drives;
- const rpmFace=faces.some(d=>D.faceRpmNeeded(cfg,d)),rpm=electric||rpmFace||aux.has('batteryVoltage')||aux.has('hvCharge')||aux.has('gearbox')||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden']);
+ const rpmFace=faces.some(d=>D.faceRpmNeeded(cfg,d)),rpm=electric||rpmFace||aux.has('batteryVoltage')||aux.has('hvCharge')||aux.has('gearbox')||aux.has('dpfSoot')||aux.has('dpfKm')||enabled&&cfg.hudDpf==='on'&&D.isDiesel()||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden']);
  // (1.5.60) the AR navigation layout: the yaw rate (how far the car has turned), the speed, the guidance
  const arNav=faces.includes('hud')&&cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(arNav){aux.add('yaw');aux.add('steer');}
  // (1.6.44) the cluster's Route & standstill (guide-face.js): the guidance whatever the HUD's navigation is set to, and our speed

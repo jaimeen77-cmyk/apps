@@ -42,6 +42,8 @@
 "hudCarAlertBox":"same",
 "hudDangerBox":"same",
 "hudBattery":"off",
+"hudDpf":"off",
+"hudDpfShow":"always",
 "hudCarAlertClear":"on",
 "hudCarAlertHidden":false,
 "hudCarAlertOffsetX":-198,

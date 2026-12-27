@@ -101,6 +101,7 @@ mgu.run({ settingsUI: 'custom', async start(ctx) {
     // and the page for it never left open by an earlier run
     if (ctx.settings.get('navShare') === 'on') ctx.settings.set('navShare', 'off');
     if (ctx.settings.get('msgPageUntil')) ctx.settings.set('msgPageUntil', 0);   // (1.6.91) nor the phone's pairing
+    if (ctx.settings.get('dpfPageUntil')) ctx.settings.set('dpfPageUntil', 0);   // (1.7.16) nor the DPF's values
     if (ctx.settings.get('bcFollow') === 'on') { if (ctx.settings.get('allClusterOutput') !== 'bc' && ctx.settings.get('sportClusterOutput') !== 'bc') ctx.settings.set('allClusterOutput', 'bc'); ctx.settings.set('bcFollow', 'off'); }
     // A preview left by an earlier process ends now; leaving the settings screen ends Position / size.
     if (ctx.settings.get('layoutPreview')) ctx.settings.set('layoutPreview', '');

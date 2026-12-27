@@ -24,6 +24,12 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
     }));
     assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Direction', 'Text', 'Lanes', 'Dest', 'Light', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Music', 'Kakao', 'Sms', 'Tel'], 'the order of the car\'s HUD arrangement (1.28, the user)');
 }
+// (1.7.16, phone app 1.32) the diesel's particulate filter: offered only once a diesel car has been connected
+{
+    const e = new Engine(null, false), has = () => O.rows(e, f(e, 'Danger')).some((r) => r.name === 'DPF 재생'), read = () => e.aux().list.some((x) => x.id === 'dpfSoot'); assert(!has() && !read());
+    Engine.diesel(true); assert(has() && read()); row(e, 'Danger', 'DPF 재생').set(true); row(e, 'Danger', '표시 시간', 'hudDpf').set('10s'); const c = car({}).take(e.values()); assert.deepStrictEqual([c.hudDpf, c.hudDpfShow], ['on', '10s']); assert.strictEqual(O.summary(e, f(e, 'Danger')), '3개 켜짐');
+    e.put({ hudAuxConfig: JSON.stringify({ mode: 'values', items: ['oil', 'dpfSoot'] }) }); const kept = e.values(); Engine.diesel(false); assert(!has() && !read()); assert.strictEqual(O.summary(e, f(e, 'Danger')), '2개 켜짐'); assert.deepStrictEqual(e.aux().items, ['oil']); assert.deepStrictEqual(Engine.check(copy(kept)), kept, 'a screen made for a diesel is kept as it is');
+}
 // the danger alerts: switched one by one; the switch off and on again, also after a save and in the car: only those chosen
 {
     const e = new Engine(null, false); assert(f(e, 'Danger').on, 'the two that are on by default'); assert.strictEqual(O.summary(e, f(e, 'Danger')), '2개 켜짐'); row(e, 'Danger', '타이어 공기압').set(true); row(e, 'Danger', '보행자·자전거').set(false);
