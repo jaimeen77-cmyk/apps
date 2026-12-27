@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.21 (tyre pressures of a car set to psi or kPa)
+
+- A cafe report with a photo: the greeting's tyre pressure read 493 psi. The car sends the tyre pressures in the unit set in the car (0.1 a step); the app always took them for bar, so 34.0 psi became 34 bar = 493 psi. The unit is now told from the values (bar, psi and kPa pressures of a road car do not overlap), as the original Redline and Car Vitals do. This covers the greeting's briefing, the tyre pressure alert (which could not come on in such a car) and the Tyres & trip layout.
+- The alert's number is no longer rounded to 0.1 bar first, which could be 1 psi off in a car set to psi.
+- Not tried in a car yet.
+
 ## HUD Redline 1.7.20 (no From phone in Favorites)
 
 - The user, from a mock-up: From phone is not needed on every favourite's row. Taken out; Register, Load and Check settings are wider. A phone screen goes into a favourite by taking it over in HUD display setting and registering it.

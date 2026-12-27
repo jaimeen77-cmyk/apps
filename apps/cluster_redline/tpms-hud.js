@@ -2,7 +2,7 @@
 // Tyre pressure alert on the HUD (1.6.7, the user): a tyre under the pressure set (hudTpmsLow, in psi / bar / kPa as
 // chosen: hudTpmsUnit, psi by default, 34 psi) brings a badge: the car from above with the low tyres in red, the
 // lowest one's place and pressure and the limit. Off by default. The pressures are the TPMS values the Tyres & trip
-// layout already reads (aux-info.js, 0.1 bar a step, polled slowly); a change of the low tyres is taken once it has held
+// layout already reads (aux-info.js: in bar, whatever unit the car is set to; polled slowly); a change of the low tyres is taken once it has held
 // HOLD_MS (a value at the limit going up and down a step); the picture is drawn again only when what it shows changes.
 // Shown always while low, or ('10s') for SHOW_MS once a drive; the engine off RESET_MS starts a new drive.
 const D = require('./display-config');
@@ -35,12 +35,12 @@ class TpmsAlert {
         const low = this.low.filter((c) => p[c] !== undefined);
         if (!low.length) return null;
         const tyre = low.reduce((a, c) => p[c] < p[a] ? c : a, low[0]);
-        return (this.last = { low, tyre, bar: Math.round(p[tyre] * 10) / 10, unit: cfg.hudTpmsUnit || 'psi', limit: cfg.hudTpmsLow || 34 });
+        return (this.last = { low, tyre, bar: Math.round(p[tyre] * 100) / 100, unit: cfg.hudTpmsUnit || 'psi', limit: cfg.hudTpmsLow || 34 });
     }
 }
 // the Position / size preview
 const SAMPLE = { low: ['FL'], tyre: 'FL', bar: 2.1, unit: 'psi', limit: 34, preview: true };
-function key(v) { return v ? JSON.stringify([v.low, v.tyre, v.bar, v.unit, v.limit, require('./strings').language()]) + require('./badge-box').key('danger') : ''; }
+function key(v) { return v ? JSON.stringify([v.low, v.tyre, shown(v.bar, v.unit), v.unit, v.limit, require('./strings').language()]) + require('./badge-box').key('danger') : ''; }
 /** The car from above at k of 120 x 150, its low tyres red; its wheels by the body's sides at the axles. */
 function car(cv, cx, cy, k, low) {
     cv.blit(require('./door-alert').drawSized([], Math.round(120 * k), Math.round(150 * k)), Math.round(cx), Math.round(cy));
