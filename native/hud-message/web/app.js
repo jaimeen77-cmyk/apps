@@ -44,12 +44,26 @@ function picture(box, key, make, crop) {
 }
 
 // ---- the list
+function askDelete(s) { ask('"' + s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]]); }
+/** (1.35, the user) held for half a second: act, and the finger's release presses nothing, neither the row nor what opened under it. */
+function onHold(e, act) {
+    let t = null, at = null; const stop = () => { clearTimeout(t); t = null; };
+    e.addEventListener('pointerdown', (p) => {
+        stop(); if (p.button) return; at = [p.clientX, p.clientY];
+        t = setTimeout(() => {
+            t = null; const eat = (c) => { c.preventDefault(); c.stopPropagation(); }, up = () => { ['pointerup', 'pointercancel'].forEach((k) => window.removeEventListener(k, up, true)); setTimeout(() => window.removeEventListener('click', eat, true), 80); };
+            window.addEventListener('click', eat, true); ['pointerup', 'pointercancel'].forEach((k) => window.addEventListener(k, up, true)); act();
+        }, 500);
+    });
+    e.addEventListener('pointermove', (p) => { if (t && Math.hypot(p.clientX - at[0], p.clientY - at[1]) > 10) stop(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((k) => e.addEventListener(k, stop)); e.addEventListener('contextmenu', (c) => c.preventDefault()); return e;
+}
 function showList() {
     setTimeout(turned, 0);
     if (edit) edit.e.close(); edit = null; sub = null; const full = list.length >= MOST;
-    root.replaceChildren(el('div', { cls: 'h', text: `저장한 화면 ${list.length} / ${MOST}` }), ...list.map((s, i) => {
+    root.replaceChildren(el('div', { cls: 'h', text: `저장한 화면 ${list.length} / ${MOST}` }), ...(list.length ? [el('div', { cls: 'note', text: '화면을 길게 누르면 지울 수 있습니다' })] : []), ...list.map((s, i) => {
         const pic = el('i'), V = s.small ? [0, 0, 858, 280, 858] : [0, 0, 562, 280, 562]; picture(pic, 'w' + s.id + s.savedAt, () => Engine.thumb(s.values, s.small, true), V);
-        return el('button', { cls: 'slot', click: () => open(s) }, el('em', { text: i + 1 }), pic, el('div', {}, el('b', { text: s.name }), el('small', { text: Engine.nameOf(s.values) + ' · ' + sizeName(s.small) })));
+        return onHold(el('button', { cls: 'slot', click: () => open(s) }, el('em', { text: i + 1 }), pic, el('div', {}, el('b', { text: s.name }), el('small', { text: Engine.nameOf(s.values) + ' · ' + sizeName(s.small) }))), () => askDelete(s));
     }), ...(full ? [] : [el('button', { cls: 'slot', click: create }, el('em', { text: list.length + 1 }), el('i', { cls: 'empty', text: '+' }), el('div', {}, el('b', { text: '새 화면 만들기' })))]),
     btn('공유받은 화면 넣기', askReceive), btn('지금 차 화면 가져와 저장하기', take, '', Object.assign({ id: 'take' }, full || !car ? { disabled: '' } : {})), el('div', { id: 'state' }));
     showState();
@@ -89,7 +103,7 @@ function showEdit() {
     const pv = el('div', { cls: 'pv', role: 'img', 'aria-label': 'HUD 미리보기' }), bar = el('div', { cls: 'bar' }), body = el('div', { id: 'body' }), name = el('input', { value: edit.name, maxlength: 24, 'aria-label': '화면 이름', enterkeyhint: 'done' });
     name.addEventListener('input', () => { edit.name = name.value; }); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') name.blur(); });
     edit.pv = pv; edit.bar = bar; edit.body = body; edit.cv = {}; edit.tools = el('div', { cls: 'tools' }); edit.fit = el('div', { cls: 'fit' }); edit.seg = el('div', { cls: 'seg', role: 'tablist' }, ['디자인', '표시 항목', '배치'].map((t, i) => el('button', { role: 'tab', text: t, click: () => { tab = i; if (i !== PLACE) { edit.e.several(false); edit.e.select(null); } refresh(); window.scrollTo(0, 0); } })));
-    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, bar, edit.seg, edit.tools, edit.fit), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => ask('"' + edit.s.name + '" 화면을 삭제할까요?', '폰에서 지웁니다. 차에 이미 받아온 화면은 그대로입니다.', [['삭제', () => { list = list.filter((x) => x.id !== edit.s.id); store(); showList(); say('삭제했습니다'); }, 'go'], ['취소', () => {}]])), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
+    root.replaceChildren(...[el('div', { cls: 'top' }, el('div', { cls: 'head' }, el('button', { text: '‹', 'aria-label': '목록으로', click: leave }), name, el('button', { text: '↶', 'aria-label': '되돌리기', id: 'undo', click: () => { edit.e.undo(); refresh(); } })), pv, bar, edit.seg, edit.tools, edit.fit), body, btn('저장', save, 'go'), edit.fresh ? null : btn('이 화면 공유하기', showShare), edit.fresh ? null : btn('이 화면 삭제', () => askDelete(edit.s)), edit.fresh || list.length >= MOST ? null : btn('복사해서 새 화면 만들기', () => { const v = edit.e.values(), n = freeName(edit.name.trim() || '내 화면'), sm = edit.s.small; edit.e.close(); begin({ id: newId(), name: n, small: sm, savedAt: 0, values: v }, true); say('복사본입니다. 저장을 눌러야 남습니다'); }), el('div', { cls: 'note', text: sizeName(edit.s.small) + '용 화면입니다.' })].filter(Boolean));
     touch(pv); refresh(); turned();
 }
 // (1.29, the user, from a mock-up) under the tabs where parts are moved
@@ -220,7 +234,7 @@ function showShare() {
 }
 const NO_CODE = { broken: '코드가 잘렸거나 손상되었습니다. 원본 사진이나 코드로 다시 해 보세요', design: '이 앱에 없는 HUD 모양입니다. 연결 탭에서 폰 앱을 업데이트한 뒤 다시 받으세요' };
 function askReceive() {
-    if (list.length >= MOST) return say(`${MOST}개가 꽉 찼습니다. 화면 하나를 지우고 다시 누르세요`);
+    if (list.length >= MOST) return say(`${MOST}개가 꽉 찼습니다. 화면 하나를 길게 눌러 지우고 다시 누르세요`);
     withSize(() => ask('공유받은 화면 넣기', '카페에서 저장한 사진을 고르거나, 복사한 코드를 붙여넣으세요.', [['사진 고르기', pickPhoto, 'go'], ['코드 붙여넣기', () => { if (Phone.paste) Phone.paste(); }], ['취소', () => {}]]));
 }
 function pickPhoto() { if (Phone.pick) return void Phone.pick(); const f = el('input', { type: 'file', accept: 'image/*', style: 'display:none' }); f.addEventListener('change', () => { const x = f.files[0]; f.remove(); if (x) fromPhoto(x); }); document.body.append(f); f.click(); }

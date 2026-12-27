@@ -215,7 +215,10 @@ const KO={
  'This drive mode shows it as made, features too. The other modes stay as they are.':'폰에서 만든 그대로 기능까지 이 주행 모드에 저장됩니다. 다른 모드는 그대로입니다.',
  'Take the common features':'공통 기능 가져오기','The features are as set in the menus now':'지금 공통 설정의 기능을 가져왔습니다. 완료를 누르면 저장됩니다.',
  'This drive mode has things of its own: change them in HUD display setting, that mode':'지금 주행 모드는 따로 정한 것이 있습니다: HUD 표시 설정에서 그 모드를 누르세요',
- 'What is set here shows in the drive modes without their own.':'여기서 바꾸면 따로 저장하지 않은 주행 모드에만 나옵니다.',
+ 'HUD arrangement changes the screen on the HUD now: {x}':'HUD 배치를 누르면 지금 HUD에 나오는 화면을 바꿉니다: {x}',
+ 'The suggested arrangement and From phone change the screen all modes share.':'추천 배치와 화면 받기는 모든 모드 공통 화면을 바꿉니다.',
+ 'This drive mode shows favorite {n}: what is set here does not show in it':'지금 주행 모드는 즐겨찾기 {n}번을 보여 줍니다. 여기서 바꾼 것은 이 모드에 나오지 않습니다',
+ 'To change the favorite: load it, set it, then register it again.':'즐겨찾기를 바꾸려면 불러와서 고친 뒤 다시 등록하세요.',
  // (1.7.9) the HUD and Cluster tabs: which screen, then its menu (settings-deco.js)
  'HUD: which screen to change?':'HUD 꾸미기 · 어느 화면을 바꿀까요?',
  'Cluster: which screen to change?':'계기판 꾸미기 · 어느 화면을 바꿀까요?',

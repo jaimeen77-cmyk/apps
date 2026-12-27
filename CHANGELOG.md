@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.21 (what is being set stays on the HUD with nothing selected)
+
+- The user: the whole layout made smaller in the car is large again once it is not selected any more. The size was kept; the HUD showed something else. A selected part's preview shows what is being set; with none selected the HUD went by the drive mode: its differences from the common screen, its whole screen, its favourite, or the BC page's features.
+- The code of 1.6.99 and 1.7.4 meant to prevent it for the features, but the background app never read `bcEditBefore` (not one of its setting keys), so it never worked in the car. It is read now, and `mode-fav.js` `Editing` does the same for whole screens and favourites.
+- The user: moved and resized it changes in the arrange screen, the real place does not. HUD arrangement in Basic settings always set the common screen; with a drive mode's own screen (or a BC page with its own features) on the HUD it sets that one up now, and a mode set to a favourite is said on both screens.
+- HUD message app **1.35** (lead-car helper 0.15.41), the user: a saved screen held down in the list asks whether to delete it. Letting go presses nothing, and scrolling the list does not ask.
+- Only while the settings screen is really shown; a mode on the stock display stays on it. New test `edit-shown`, on the background app's own lines.
+- Not tried in a car.
+
 ## HUD Redline 1.7.20 (no From phone in Favorites)
 
 - The user, from a mock-up: From phone is not needed on every favourite's row. Taken out; Register, Load and Check settings are wider. A phone screen goes into a favourite by taking it over in HUD display setting and registering it.
