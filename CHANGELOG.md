@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.32 (the public speed camera list's CSV uploaded, an iPhone's QR upload)
+
+- The user: the public list's file, uploaded whenever it is updated; one button, the kind found out by itself; by the phone app, or straight from the car's QR code, an iPhone too.
+- Lead-car helper 0.15.49 (`cams.js`): the CSV of 전국무인교통단속카메라표준데이터 (cp949 or UTF-8, alone or in a zip), the whole country's only, kept apart as `pub-cams.bin`. Read some rows at a time. Uploads up to 16 MB.
+- `speed-cams.js` `Update`: the app's list brought up to it. A camera still there (30 m, also by the place the public list has for the 510 moved ones) keeps its place and way and takes the new limit; one gone goes, a new one comes without a way. Section starts and ends stay. Older than the app's list: not used. The driver's own file fills up the result.
+- `tools/speed-cams/build.py` takes the CSV before `places.py` too and writes the moved ones' public places; the list itself is the same.
+- The car's file screen shows each kind; Delete goes back to the app's list. The QR page reads the file before it sends it and has words for an iPhone. Phone app 1.43 the same.
+- Not tried in a car or on a real phone. Tests: `my-cams`, the phone app's `ScreenTest`.
+
 ## HUD Redline 1.7.31 (the registered car found again at another address)
 
 - The user: Android Auto is connected, but the phone app says *not connected*; *Find the car* does find it. The app only asked the address kept at registering, while the car answered at another one (concluded from the screenshot and the code, not measured in the car).

@@ -1367,45 +1367,42 @@ class SettingsPage{
  whenTitle(cv,cfg,title,key){cv.text(WHEN(key,cfg),100+cv.textWidth(title,32,{literal:true})+26,124,20,'#a8b6c8',{literal:true});}
  // Speed cameras (1.7.5, the user): where the cameras come from, and a file of the driver's own to fill the list up
  // (the helper's /cams page, cams.js; merged by speed-cams.js). It stays on this car.
- camFile(){return this.dataDir?SC.mineInfo(this.dataDir):null;}
+ camFiles(){const own=this.dataDir?SC.mineInfo(this.dataDir):null,pub=this.dataDir?SC.mineInfo(this.dataDir,SC.PUBLIC):null;return {own,pub,any:!!(own||pub),sig:(own?own.at:'')+'|'+(pub?pub.at:'')};}
  camDate(d){const s=String(d||'');return s.length!==8?tr('date not known'):s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6)+' '+tr('camera data');}
- openCamQr(){this.settings.set('camPageUntil',Date.now()+30*60000);const f=this.camFile();this.camWas=f?f.at:null;this.shareIndex=0;this.open='carCamsQr';this.choice=0;this.changed();}
+ openCamQr(){this.settings.set('camPageUntil',Date.now()+30*60000);this.camWas=this.camFiles().sig;this.shareIndex=0;this.open='carCamsQr';this.choice=0;this.changed();}
  drawCarCams(cv,cfg,targets){
-  const local=[],f=this.camFile();cv.text(tr('Speed cameras'),100,126,32,'#ef4050',{literal:true});
+  const local=[],f=this.camFiles();cv.text(tr('Speed cameras'),100,126,32,'#ef4050',{literal:true});
   options(CAMS_ITEM,cfg).forEach((o,i)=>this.button(cv,local,tr(o[1]),84,148+i*72,1452,68,()=>{this.settings.set('hudCarCams',o[0]);this.changed();},cfg.hudCarCams===o[0],'cams-'+o[0]));
   CHOICE_NOTES.hudCarCams.forEach((l,i)=>cv.text(tr(l),100,394+i*30,21,'#91a1b6',{literal:true}));
-  this.button(cv,local,tr(f?'See the camera file':'Upload a camera file (QR)'),84,448,470,64,()=>{if(f){this.open='carCamsFile';this.choice=0;this.changed();}else this.openCamQr();},false,'cams-file',24);
-  cv.text(f?(cfg.hudCarCams==='nav'?tr('not used with Navigation only'):tr('In use'))+' · '+this.camDate(f.date):tr('None · the app\'s list alone'),574,489,21,f&&cfg.hudCarCams!=='nav'?'#5ee08f':'#91a1b6',{literal:true});
+  this.button(cv,local,tr(f.any?'See the camera file':'Upload a camera file (QR)'),84,448,470,64,()=>{if(f.any){this.open='carCamsFile';this.choice=0;this.changed();}else this.openCamQr();},false,'cams-file',24);
+  cv.text(f.any?(cfg.hudCarCams==='nav'?tr('not used with Navigation only'):tr('In use'))+' · '+(f.own&&f.pub?tr('Public data')+' + '+tr('speedcam file'):this.camDate((f.own||f.pub).date)):tr('None · the app\'s list alone'),574,489,21,f.any&&cfg.hudCarCams!=='nav'?'#5ee08f':'#91a1b6',{literal:true});
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  drawCarCamsQr(cv,cfg,targets){
-  const f=this.camFile();if(f&&f.at!==this.camWas){this.settings.set('camPageUntil',0);this.open='carCamsFile';this.choice=0;return this.drawCarCamsFile(cv,cfg,targets);}   // it has come
+  const f=this.camFiles();if(f.any&&f.sig!==this.camWas){this.settings.set('camPageUntil',0);this.open='carCamsFile';this.choice=0;return this.drawCarCamsFile(cv,cfg,targets);}   // it has come
   const local=[];cv.text(tr('Speed cameras')+' · '+tr('Upload a camera file'),100,126,32,'#ef4050',{literal:true});
-  [tr('1. Have the speed camera file on the phone (a zip with speedcam.bin)'),tr('2. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('3. Scan the QR on the right and choose the file as it is')].forEach((t,i)=>cv.text(t,100,190+i*46,25,'#f3f5f7',{literal:true}));
-  cv.text(tr('No need to unpack it. Sent once, it stays in use.'),100,328,21,'#c1cddd',{literal:true});
+  [tr('1. Have the file on the phone: the public list\'s CSV, or a zip with speedcam.bin'),tr('2. Connect the phone to the car\'s Wi-Fi (hotspot)'),tr('3. Scan the QR with an iPhone or Android phone and choose the file')].forEach((t,i)=>cv.text(t,100,190+i*46,25,'#f3f5f7',{literal:true}));
+  cv.text(tr('Which of the two it is, is found out by itself. Sent once, it stays in use.'),100,328,21,'#c1cddd',{literal:true});
   cv.text(tr('It is kept on this car only and sent nowhere else.'),100,356,21,'#c1cddd',{literal:true});
   cv.text(tr('With the HUD message app on the phone: its Connection tab sends it too, without the QR.'),100,384,21,'#c1cddd',{literal:true});
-  const left=Math.max(0,(cfg.camPageUntil||0)-Date.now()),why=left?this.pageQr(cv,local,'cams','cams',true,'0.15.29'):tr('Page closed: open it again');
+  const left=Math.max(0,(cfg.camPageUntil||0)-Date.now()),why=left?this.pageQr(cv,local,'cams','cams',true,'0.15.49'):tr('Page closed: open it again');
   cv.text(why||tr('Page open')+' · '+Math.ceil(left/60000)+' '+tr('min left'),100,418,21,why?'#ffad45':'#5ee08f',{literal:true});
   this.button(cv,local,tr('Close the page'),84,448,300,64,()=>this.back(),false,'cams-close',24);
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  drawCarCamsFile(cv,cfg,targets){
-  const local=[],f=this.camFile(),l=this.liveState&&this.liveState.vehicleAlerts&&this.liveState.vehicleAlerts.list,m=l&&l.mine,n=v=>String(v).replace(/\B(?=(\d{3})+$)/g,',');
+  const local=[],f=this.camFiles(),l=this.liveState&&this.liveState.vehicleAlerts&&this.liveState.vehicleAlerts.list||{},n=v=>String(v).replace(/\B(?=(\d{3})+$)/g,','),nav=cfg.hudCarCams==='nav';
   cv.text(tr('Speed cameras')+' · '+tr('Camera file'),100,126,32,'#ef4050',{literal:true});
-  if(!f)cv.text(tr('None · the app\'s list alone'),100,190,28,'#c1cddd',{literal:true});
-  else{
-   const nav=cfg.hudCarCams==='nav',same=m&&m.count===f.count&&m.date===f.date;
-   cv.text((nav?tr('not used with Navigation only'):tr('In use'))+' · '+this.camDate(f.date),100,186,30,nav?'#ffad45':'#5ee08f',{literal:true,font:'bold'});
-   const rows=[[tr('In the file'),n(f.count),tr('cameras that check the speed')]];
-   if(same){rows.push([tr('Added'),'+'+n(m.added),tr('not in the app\'s list')],[tr('Way filled in'),n(m.filled),tr('the app did not know which way they face')]);}
-   rows.forEach(([a,b,c],i)=>{const y=242+i*48;cv.text(a,100,y,25,'#c1cddd',{literal:true});cv.text(b,340,y,28,'#f3f5f7',{literal:true,font:'bold'});cv.text(c,520,y,21,'#91a1b6',{literal:true});});
-   if(!same&&!nav)cv.text(tr('The counts show here once the HUD has read it.'),100,290,21,'#91a1b6',{literal:true});
-   cv.text(tr('Kept on this car only. A new file takes its place.'),100,408,21,'#c1cddd',{literal:true});
-  }
-  this.button(cv,local,tr(f?'Another file (QR)':'Upload a camera file (QR)'),84,448,440,64,()=>this.openCamQr(),false,'cams-again',24);
-  if(f){const armed=this.camArmed&&Date.now()-this.camArmed<FAV_ARM;
-   this.button(cv,local,tr(armed?'Press again to delete':'Delete'),540,448,320,64,()=>{if(!(this.camArmed&&Date.now()-this.camArmed<FAV_ARM)){this.camArmed=Date.now();this.changed();return;}this.camArmed=0;try{require('fs').unlinkSync(require('path').join(this.dataDir,SC.MINE));}catch(e){}this.open='carCams';this.choice=0;this.changed();},!!armed,'cams-delete',24);}
+  if(!f.any)cv.text(tr('None · the app\'s list alone'),100,190,28,'#c1cddd',{literal:true});
+  const is=(a,b)=>!!a&&!!b&&a.count===b.count&&a.date===b.date,m=is(l.mine,f.own)?l.mine:null,p=is(l.pub,f.pub)?l.pub:null,old=is(l.pubOld,f.pub),wait=tr('The counts show here once the HUD has read it.'),row=(k,v)=>tr(k)+' '+v;
+  // (1.7.32) each kind that was uploaded, with what came of it
+  [f.pub&&[tr('Public data'),f.pub,p?[row('New cameras','+'+n(p.added)),row('Gone','-'+n(p.gone)),row('Limit changed',n(p.changed))].join('   ·   '):old?tr('The app\'s own list is newer.'):wait,old],
+   f.own&&[tr('speedcam file'),f.own,m?[row('Added','+'+n(m.added)),row('Way filled in',n(m.filled))].join('   ·   '):wait,false]].filter(Boolean).forEach(([name,x,what,off],i)=>{const y=190+i*104;
+   cv.text(name,100,y,28,'#f3f5f7',{literal:true,font:'bold'});cv.text((nav?tr('not used with Navigation only'):tr(off?'Not used':'In use'))+' · '+this.camDate(x.date),360,y,25,nav||off?'#ffad45':'#5ee08f',{literal:true});if(!nav)cv.text(what,100,y+42,23,'#c1cddd',{literal:true});});
+  if(f.any)cv.text(tr('Kept on this car only. A new file takes the place of the same kind.'),100,408,21,'#91a1b6',{literal:true});
+  this.button(cv,local,tr(f.any?'Another file (QR)':'Upload a camera file (QR)'),84,448,440,64,()=>this.openCamQr(),false,'cams-again',24);
+  if(f.any){const armed=this.camArmed&&Date.now()-this.camArmed<FAV_ARM;
+   this.button(cv,local,tr(armed?'Press again to delete':'Delete'),540,448,320,64,()=>{if(!(this.camArmed&&Date.now()-this.camArmed<FAV_ARM)){this.camArmed=Date.now();this.changed();return;}this.camArmed=0;[SC.MINE,SC.PUBLIC].forEach(k=>{try{require('fs').unlinkSync(require('path').join(this.dataDir,k));}catch(e){}});this.open='carCams';this.choice=0;this.changed();},!!armed,'cams-delete',24);}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  drawCarAlerts(cv,cfg,targets){

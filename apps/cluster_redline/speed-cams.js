@@ -26,6 +26,10 @@
 // the same way is added, and a list camera not known to face one way gets it from the file, as 'likely' (still shown over the
 // limit), where all of the file's within 25 m agree. The list's own places, limits and sections stay. Merged a slice each
 // tick; until it is done, and when the file goes, the list alone.
+// (1.7.32, the user, helper 0.15.49) The public list's newer CSV, uploaded the same way (pub-cams.bin): the list is brought up to it. A
+// camera it still has keeps the list's own place and way (its limit follows the new list), one it no longer has goes, a new one comes
+// without a way (or with that of the camera it took the place of, as 'likely'). Section starts and ends are kept: the sections hang on
+// them. An older one than the list is not used. The driver's own file then fills up what came of it.
 const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 5000, HEAD_MIN_M = 10, FIX_STALE_MS = 4000;
 // (1.6.53) 37 of the list's 490 section starts had their length written in metres, not km: 655 km, so the section stayed on
 // the HUD until some section's end camera. None is longer than 30 km (한국도로공사, 2026-08: at most 28): taken as unknown.
@@ -39,7 +43,7 @@ let table = null;
 function load(data) {
     if (table && !data) return table;
     const d = data || require('./speed-cams-data'), b = Buffer.from(d.b64, 'base64'), n = Math.floor(b.length / (d.record || 12)), size = d.record || 12;
-    const t = { n, date: d.date || null, lat: new Float64Array(n), lon: new Float64Array(n), limit: new Uint8Array(n), flags: new Uint8Array(n), len: new Uint32Array(n), way: new Uint8Array(n), cells: new Map() };
+    const t = { n, date: d.date || null, moved: d.moved || '', lat: new Float64Array(n), lon: new Float64Array(n), limit: new Uint8Array(n), flags: new Uint8Array(n), len: new Uint32Array(n), way: new Uint8Array(n), cells: new Map() };
     for (let i = 0; i < n; i++) {
         const o = i * size; if (size > 12) t.way[i] = b[o + 12]; t.lat[i] = b.readInt32LE(o) / 1e6; t.lon[i] = b.readInt32LE(o + 4) / 1e6; t.limit[i] = b[o + 8]; t.flags[i] = b[o + 9]; t.len[i] = b.readUInt16LE(o + 10) * 10; if (t.len[i] > SECTION_MAX_M) t.len[i] = 0;
         const k = Math.floor(t.lat[i] / CELL) + '|' + Math.floor(t.lon[i] / CELL); let c = t.cells.get(k); if (!c) t.cells.set(k, c = []); c.push(i);
@@ -57,8 +61,17 @@ function hidden(t, i, heading, speed, quiet) {
     const off = Math.abs((heading - (w - 1) % 120 * 3 + 540) % 360 - 180);
     return off > AWAY && (w <= 120 || !over && !start);
 }
+const PUBLIC = 'pub-cams.bin', HIT_M = 30, HEIR_M = 100;
 const MINE = 'my-cams.bin', MINE_HEAD = 16, MINE_SIZE = 12, MINE_MAX = 120000, ADD_M = 100, SAME_M = 25, AGREE = 60, SLICE = 500, LOOK_MS = 5000;
 const turn = (a, b) => Math.abs((a - b + 540) % 360 - 180), wayOf = (w) => (w - 1) % 120 * 3;
+const day = (s) => Number(String(s || '').replace(/-/g, '')) || 0, cell = (la, lo) => Math.floor(la / CELL) + '|' + Math.floor(lo / CELL);
+function near(cells, la, lo, f) { const ci = Math.floor(la / CELL), cj = Math.floor(lo / CELL); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = cells.get((ci + a) + '|' + (cj + b)); if (c) for (let k = 0; k < c.length; k++) if (f(c[k])) return true; } return false; }
+const apart = (la, lo, lb, lp) => { const d = local(la, lo, lb, lp); return Math.hypot(d[0], d[1]); };
+/** pub-cams.bin's bytes as the list's columns; null when they are not one. */
+function readPublic(b) {
+    if (!b || b.length < MINE_HEAD || b.toString('ascii', 0, 4) !== 'RPUB' || b[4] !== 1) return null;
+    const n = b.readUInt32LE(12); return n && n <= MINE_MAX && b.length === MINE_HEAD + n * MINE_SIZE ? { n, date: b.readUInt32LE(8) || 0, b } : null;
+}
 /** my-cams.bin's bytes: {n, date, at(i) -> [lat, lon, limit, kind, way]}; null when they are not one. */
 function readMine(b) {
     if (!b || b.length < MINE_HEAD || b.toString('ascii', 0, 4) !== 'RCAM' || b[4] !== 1) return null;
@@ -66,22 +79,60 @@ function readMine(b) {
     return { n, date: b.readUInt32LE(8) || 0, at: (i) => { const o = MINE_HEAD + i * MINE_SIZE; return [b.readInt32LE(o) / 1e6, b.readInt32LE(o + 4) / 1e6, b[o + 8], b[o + 9], b.readUInt16LE(o + 10) % 360]; } };
 }
 /** The file's header only, for the settings screen: {count, date, bytes, at} or null. */
-function mineInfo(dir) {
+function mineInfo(dir, which) {
     let fd = null;
-    try { const p = require('path').join(dir, MINE), fs = require('fs'), st = fs.lstatSync(p); if (!st.isFile()) return null; fd = fs.openSync(p, 'r'); const h = Buffer.alloc(MINE_HEAD); fs.readSync(fd, h, 0, MINE_HEAD, 0);
-        const n = h.readUInt32LE(12); return h.toString('ascii', 0, 4) === 'RCAM' && h[4] === 1 && st.size === MINE_HEAD + n * MINE_SIZE ? { count: n, date: h.readUInt32LE(8), at: st.mtimeMs } : null;
+    try { const p = require('path').join(dir, which || MINE), fs = require('fs'), st = fs.lstatSync(p); if (!st.isFile()) return null; fd = fs.openSync(p, 'r'); const h = Buffer.alloc(MINE_HEAD); fs.readSync(fd, h, 0, MINE_HEAD, 0);
+        const n = h.readUInt32LE(12); return h.toString('ascii', 0, 4) === (which === PUBLIC ? 'RPUB' : 'RCAM') && h[4] === 1 && st.size === MINE_HEAD + n * MINE_SIZE ? { count: n, date: h.readUInt32LE(8), at: st.mtimeMs } : null;
     } catch (e) { return null; } finally { if (fd !== null) try { require('fs').closeSync(fd); } catch (e) {} }
+}
+/** The list (load()'s) brought up to a newer public one (readPublic()'s), a slice at a time: step() -> the new table once done, else null. */
+class Update {
+    constructor(t, pub) {
+        this.t = t; this.p = pub; this.at = 0; this.part = 0; this.cells = new Map(); this.hit = new Uint8Array(pub.n); this.keep = new Uint8Array(t.n); this.limit = Uint8Array.from(t.limit); this.gone = new Map(); this.o = null;
+        this.n = 0; this.say = { count: pub.n, date: pub.date, added: 0, gone: 0, changed: 0 };
+        const m = Buffer.from(t.moved || '', 'base64'); this.was = new Map(); for (let i = 0; i + 16 <= m.length; i += 16) { const k = m.readInt32LE(i) + '|' + m.readInt32LE(i + 4), l = this.was.get(k) || []; l.push([m.readInt32LE(i + 8) / 1e6, m.readInt32LE(i + 12) / 1e6]); this.was.set(k, l); }
+    }
+    lat(i) { return this.p.b.readInt32LE(MINE_HEAD + i * MINE_SIZE) / 1e6; }
+    lon(i) { return this.p.b.readInt32LE(MINE_HEAD + i * MINE_SIZE + 4) / 1e6; }
+    byte(i, k) { return this.p.b[MINE_HEAD + i * MINE_SIZE + k]; }
+    put(la, lo, limit, flags, len, way) { const o = this.o, i = this.n++, k = cell(la, lo); o.lat[i] = la; o.lon[i] = lo; o.limit[i] = limit; o.flags[i] = flags; o.len[i] = len; o.way[i] = way; let c = o.cells.get(k); if (!c) o.cells.set(k, c = []); c.push(i); }
+    step(most) {
+        const t = this.t, p = this.p; let left = most || SLICE;
+        for (; this.part < 4; this.part++, this.at = 0) {
+            const end = this.part === 0 || this.part === 2 ? p.n : t.n;
+            if (this.part === 3 && !this.o) { const n = t.n + p.n; this.o = { n: 0, date: t.date, moved: t.moved, lat: new Float64Array(n), lon: new Float64Array(n), limit: new Uint8Array(n), flags: new Uint8Array(n), len: new Uint32Array(n), way: new Uint8Array(n), cells: new Map(), pub: this.say }; }
+            for (; this.at < end; this.at++) {
+                if (left-- <= 0) return null;
+                const i = this.at;
+                if (this.part === 0) { const k = cell(this.lat(i), this.lon(i)); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(i); } else if (this.part === 1) {
+                    // the list's own: there still? by its place, or the one the public list has for it
+                    const seen = new Set(), at = [[t.lat[i], t.lon[i]]].concat(this.was.get(Math.round(t.lat[i] * 1e6) + '|' + Math.round(t.lon[i] * 1e6)) || []);
+                    at.forEach((a) => near(this.cells, a[0], a[1], (j) => { if (apart(a[0], a[1], this.lat(j), this.lon(j)) <= HIT_M) { this.hit[j] = 1; seen.add(this.byte(j, 8)); } return false; }));
+                    if (seen.size || t.flags[i] & (F.START | F.END)) this.keep[i] = 1; else { this.say.gone++; const k = cell(t.lat[i], t.lon[i]); let g = this.gone.get(k); if (!g) this.gone.set(k, g = []); g.push(i); }
+                    if (seen.size === 1 && !seen.has(t.limit[i])) { this.limit[i] = Array.from(seen)[0]; this.say.changed++; }
+                } else if (this.part === 2) { if (!this.hit[i]) this.say.added++; } else if (this.keep[i]) this.put(t.lat[i], t.lon[i], this.limit[i], t.flags[i], t.len[i], t.way[i]);
+            }
+        }
+        for (; this.at < p.n; this.at++) {
+            if (left-- <= 0) return null;
+            const i = this.at; if (this.hit[i]) continue;
+            const la = this.lat(i), lo = this.lon(i); let w = 0, d0 = HEIR_M;
+            near(this.gone, la, lo, (n) => { const d = apart(la, lo, t.lat[n], t.lon[n]); if (d <= d0 && t.limit[n] === this.byte(i, 8)) { d0 = d; w = t.way[n]; } return false; });
+            this.put(la, lo, this.byte(i, 8), this.byte(i, 9), p.b.readUInt16LE(MINE_HEAD + i * MINE_SIZE + 10) * 10, w ? 121 + (w - 1) % 120 : 0);
+        }
+        this.o.n = this.n; ['lat', 'lon', 'limit', 'flags', 'len', 'way'].forEach((k) => { this.o[k] = this.o[k].slice(0, this.n); });
+        return this.o;
+    }
 }
 /** The list (load()'s) and the file (readMine()'s) together, a slice at a time: step() -> the new table once done, else null. */
 class Merge {
     constructor(t, mine) { this.t = t; this.m = mine; this.i = 0; this.j = 0; this.cells = new Map(); this.add = []; this.way = Uint8Array.from(t.way); this.filled = 0; }
-    near(cells, la, lo, f) { const ci = Math.floor(la / CELL), cj = Math.floor(lo / CELL); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const c = cells.get((ci + a) + '|' + (cj + b)); if (c) for (let k = 0; k < c.length; k++) if (f(c[k])) return true; } return false; }
     step(most) {
         const t = this.t, m = this.m; let left = most || SLICE;
         // 1. the file's cameras: which are not in the list
         for (; this.i < m.n && left > 0; this.i++, left--) {
             const c = m.at(this.i), k = Math.floor(c[0] / CELL) + '|' + Math.floor(c[1] / CELL); let l = this.cells.get(k); if (!l) this.cells.set(k, l = []); l.push(c);
-            const known = this.near(t.cells, c[0], c[1], (n) => { const d = local(c[0], c[1], t.lat[n], t.lon[n]); return Math.hypot(d[0], d[1]) <= ADD_M && (!t.way[n] || turn(wayOf(t.way[n]), c[4]) <= AWAY); });
+            const known = near(t.cells, c[0], c[1], (n) => { const d = local(c[0], c[1], t.lat[n], t.lon[n]); return Math.hypot(d[0], d[1]) <= ADD_M && (!t.way[n] || turn(wayOf(t.way[n]), c[4]) <= AWAY); });
             if (!known) this.add.push(c);
         }
         if (this.i < m.n) return null;
@@ -89,13 +140,13 @@ class Merge {
         for (; this.j < t.n && left > 0; this.j++) {
             const n = this.j; if (t.way[n]) continue; left--;
             let w = null, d0 = Infinity, same = true;
-            this.near(this.cells, t.lat[n], t.lon[n], (c) => { const v = local(t.lat[n], t.lon[n], c[0], c[1]), d = Math.hypot(v[0], v[1]); if (d > SAME_M) return false; if (w !== null && turn(w, c[4]) > AGREE) { same = false; return true; } if (d < d0) { d0 = d; w = c[4]; } return false; });
+            near(this.cells, t.lat[n], t.lon[n], (c) => { const v = local(t.lat[n], t.lon[n], c[0], c[1]), d = Math.hypot(v[0], v[1]); if (d > SAME_M) return false; if (w !== null && turn(w, c[4]) > AGREE) { same = false; return true; } if (d < d0) { d0 = d; w = c[4]; } return false; });
             if (w !== null && same) { this.way[n] = 121 + Math.round(w / 3) % 120; this.filled++; }
         }
         if (this.j < t.n) return null;
         // 3. the new table
         const n = t.n + this.add.length, grow = (T, a) => { const o = new T(n); o.set(a); return o; };
-        const o = { n, date: t.date, lat: grow(Float64Array, t.lat), lon: grow(Float64Array, t.lon), limit: grow(Uint8Array, t.limit), flags: grow(Uint8Array, t.flags), len: grow(Uint32Array, t.len), way: grow(Uint8Array, this.way), cells: new Map(t.cells), mine: { count: m.n, date: m.date, added: this.add.length, filled: this.filled } };
+        const o = { n, date: t.date, lat: grow(Float64Array, t.lat), lon: grow(Float64Array, t.lon), limit: grow(Uint8Array, t.limit), flags: grow(Uint8Array, t.flags), len: grow(Uint32Array, t.len), way: grow(Uint8Array, this.way), cells: new Map(t.cells), pub: t.pub, mine: { count: m.n, date: m.date, added: this.add.length, filled: this.filled } };
         const own = new Set();
         this.add.forEach((c, q) => { const i = t.n + q; o.lat[i] = c[0]; o.lon[i] = c[1]; o.limit[i] = c[2]; o.flags[i] = c[3]; o.way[i] = 1 + Math.round(c[4] / 3) % 120;
             const k = Math.floor(c[0] / CELL) + '|' + Math.floor(c[1] / CELL); if (!own.has(k)) { own.add(k); o.cells.set(k, (o.cells.get(k) || []).slice()); } o.cells.get(k).push(i); });
@@ -103,22 +154,29 @@ class Merge {
     }
 }
 class SpeedCams {
-    constructor(data) { this.quiet = false; this.data = data || null; this.t = null; this.base = null; this.dir = null; this.lookAt = -Infinity; this.sig = null; this.merge = null; this.reset(); }
+    constructor(data) { this.quiet = false; this.data = data || null; this.t = null; this.base = null; this.dir = null; this.lookAt = -Infinity; this.sig = null; this.pubSig = null; this.pubOld = null; this.merge = null; this.update = null; this.reset(); }
     reset() { this.fix = null; this.anchor = null; this.heading = null; this.cam = null; this.section = null; this.lastAt = null; this.fixes = 0; }
     table() { if (!this.t) this.t = this.base = load(this.data); return this.t; }
     /** (1.7.5) The driver's own file, looked at every 5 s: merged in when it is new, let go when it is gone. */
     mine(now) {
         if (!this.dir) return;
         if (now - this.lookAt >= LOOK_MS) {
-            this.lookAt = now; const fs = require('fs'), p = require('path').join(this.dir, MINE); let st = null, sig = null; try { st = fs.lstatSync(p); if (st.isFile()) sig = st.size + '|' + st.mtimeMs + '|' + st.ino; } catch (e) {}
-            if (sig !== this.sig) {
-                this.sig = sig; this.merge = null; this.table(); let m = null;
-                if (sig && st.size <= MINE_HEAD + MINE_MAX * MINE_SIZE) try { m = readMine(fs.readFileSync(p)); } catch (e) {}
-                if (m) this.merge = new Merge(this.base, m); else this.swap(this.base);
+            this.lookAt = now; const sig = this.stamp(MINE), pub = this.stamp(PUBLIC);
+            if (pub !== this.pubSig) {   // the list anew, then the driver's own file on it
+                this.pubSig = pub; this.table(); const list = load(this.data), p = pub && this.file(PUBLIC, readPublic); this.merge = this.update = null; this.sig = null;
+                this.pubOld = p && p.date < day(list.date) ? { count: p.n, date: p.date } : null;
+                if (p && !this.pubOld) this.update = new Update(list, p); else this.rebase(list);
             }
+            if (!this.update && sig !== this.sig) this.own(sig);
         }
+        if (this.update) { const t = this.update.step(); if (t) { this.update = null; this.rebase(t); this.own(this.stamp(MINE)); } return; }
         if (this.merge) { const t = this.merge.step(); if (t) { this.merge = null; this.swap(t); } }
     }
+    stamp(name) { try { const st = require('fs').lstatSync(require('path').join(this.dir, name)); return st.isFile() && st.size <= MINE_HEAD + MINE_MAX * MINE_SIZE ? st.size + '|' + st.mtimeMs + '|' + st.ino : null; } catch (e) { return null; } }
+    file(name, read) { try { return read(require('fs').readFileSync(require('path').join(this.dir, name))); } catch (e) { return null; } }
+    own(sig) { this.sig = sig; this.table(); const m = sig && this.file(MINE, readMine); this.merge = m ? new Merge(this.base, m) : null; if (!m) this.swap(this.base); }
+    // another list underneath: its numbers are others, so what is followed is found again
+    rebase(t) { if (t === this.base) return; this.base = this.t = t; this.cam = null; this.section = null; }
     // the added ones come after the list's own, whose numbers stay: a camera followed or a section of the list goes on
     swap(t) { if (t === this.t) return; const n = this.base.n; this.t = t; if (this.cam && this.cam.i >= n) this.cam = null; if (this.section) this.section.ends = this.section.ends.filter((j) => j < n); }
     /** A position from the helper: {lat, lon, at} (the helper's own time; a new one each second or so). */
@@ -196,6 +254,6 @@ class SpeedCams {
         const f = t.flags[c.i], limit = t.limit[c.i];
         return { camera: { m: Math.round(c.m), from: c.from, limit, zone: f & F.CHILD ? 'child' : f & F.ELDER ? 'elder' : null, section: !!(f & F.START), inside: false, signal: !!(f & F.SIGNAL), over: kmh !== null && kmh > limit } };
     }
-    status() { const t = this.t; return { mine: t && t.mine || null, reading: !!this.merge, cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), quiet: this.quiet, following: !!this.cam, section: !!this.section }; }
+    status() { const t = this.t; return { mine: t && t.mine || null, pub: t && t.pub || null, pubOld: this.pubOld, reading: !!(this.merge || this.update), cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), quiet: this.quiet, following: !!this.cam, section: !!this.section }; }
 }
-module.exports = { readMine, mineInfo, Merge, MINE, hidden, SpeedCams, load, local, F, NEAR_M, FAR_M, SIDE_M };
+module.exports = { readMine, readPublic, mineInfo, Update, Merge, MINE, PUBLIC, hidden, SpeedCams, load, local, F, NEAR_M, FAR_M, SIDE_M };
