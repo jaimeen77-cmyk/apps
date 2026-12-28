@@ -1,5 +1,8 @@
 # HUD Redline 1.7.33 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
+> ### [HUD setup and decorating guide](HUD-SETUP.md)
+> How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
+
 [한국어](CLUSTER-REDLINE.ko.md) · [Installation](INSTALL.md) · [The apps](../README.md) · [Changelog](../CHANGELOG.md) · [What's new](WHATS-NEW.md)
 
 **Tested in real cars: G20, G30, G11, G29 Z4 and others.**

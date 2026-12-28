@@ -1,5 +1,8 @@
 # 허드레드라인 1.7.33 설명서 (영문판 HUD Redline, 전 계기판 레드라인)
 
+> ### [HUD 꾸미기·설정 설명서](HUD-SETUP.ko.md)
+> HUD를 처음 설정하고 꾸미는 방법을 그림과 함께 순서대로 적었습니다. 이 문서는 기능 설명서입니다.
+
 [English](CLUSTER-REDLINE.md) · [설치 안내](INSTALL.ko.md) · [앱 소개](../README.ko.md) · [업데이트 소개](WHATS-NEW.ko.md) · [업데이트 이력](../CHANGELOG.md)
 
 **실차 테스트 완료: G20, G30, G11, G29 Z4 등**
