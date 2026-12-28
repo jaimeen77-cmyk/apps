@@ -18,7 +18,7 @@ cp.execFileSync('node', [path.join(repo, entry.build.node)].concat(args, ['--out
 const tgz = path.join(out, fs.readdirSync(out)[0]), x = path.join(tmp, 'x'); fs.mkdirSync(x); cp.execFileSync('tar', ['-xzf', tgz, '-C', x]);
 const js = path.join(x, 'package/javascript');
 assert(fs.readFileSync(path.join(js, 'app.js')).equals(fs.readFileSync(path.join(repo, 'apps/seats_easy_access/main.js'))));
-['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js', 'seatlog.js', 'doorlog.js', 'power.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
+['comfort.js', 'm1.js', 'seats.js', 'screen.js', 'drivers.js', 'offexit.js', 'seatlog.js', 'doorlog.js', 'power.js', 'ignition.js'].forEach((f) => assert(fs.existsSync(path.join(js, f)), f));
 assert(!fs.existsSync(path.join(js, 'helper.js')), '0.18.0: no link to the Seats helper');
 const manifest = fs.readFileSync(path.join(x, 'package/manifest.json'), 'utf8');
 assert(/personalization\.SessionManager/.test(manifest) && /personalization\.UserAccount/.test(manifest), 'the package may read the BMW profile');

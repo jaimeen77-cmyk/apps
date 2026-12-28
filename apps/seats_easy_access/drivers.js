@@ -17,6 +17,7 @@
 // moves. offExit and doorMove are no longer read.
 // 0.19.2: and when the car was last seen going from on to off (offSeenAt, ms; 0: never), for the screen's "Ignition now".
 // 0.19.3: and the last values of the head unit's power state (powers, newest first; power.js), for the screen.
+// 0.20.0: and whose word counts for the ignition on this car (ignition: 'comfort', 'power' or null; ignition.js).
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
@@ -42,7 +43,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0, offSeenAt: 0, powers: [] };
+        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0, offSeenAt: 0, powers: [], ignition: null };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -55,6 +56,8 @@ class Drivers {
                 this.data.appOn = d.appOn !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
                 this.data.offSeenAt = typeof d.offSeenAt === 'number' && d.offSeenAt > 0 ? d.offSeenAt : 0;
                 this.data.powers = (Array.isArray(d.powers) ? d.powers : []).filter((v) => typeof v === 'string' && v).slice(0, POWERS);
+                // before 0.20.0 a switch-off seen (offSeenAt) could only come from Comfort
+                this.data.ignition = d.ignition === 'comfort' || d.ignition === 'power' ? d.ignition : this.data.offSeenAt ? 'comfort' : null;
             }
         } catch (e) { /* none kept yet */ }
         this.available = !!(signals && typeof signals.proxy === 'function' && (!signals.hasNative || signals.hasNative()));
@@ -75,6 +78,9 @@ class Drivers {
     setLeftAt(pos) { this.data.leftAt = counts(pos); this.save(); }
     /** 0.19.2: the car seen going from on to off, last (ms, 0: never) */
     offSeenAt() { return this.data.offSeenAt; }
+    /** 0.20.0: whose word counts for the ignition: 'comfort', 'power' or null (not known yet) */
+    ignition() { return this.data.ignition; }
+    setIgnition(v) { this.data.ignition = v; this.save(); }
     /** 0.19.3: the power state's last values, newest first; true when this one is a change */
     powers() { return this.data.powers; }
     addPower(text) {
