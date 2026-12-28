@@ -225,7 +225,7 @@ const KO={
  'Drive modes':'주행 모드','Its design':'디자인','BC pages':'BC 모드 화면',
  'Set the common screen first, then only the modes that differ.':'모든 모드 공통부터 맞추고, 다르게 쓸 모드만 바꾸세요.',
  'The menu is new. What you had set is as it was.':'메뉴가 새로 바뀌었습니다. 기존 설정은 그대로입니다.',
- 'Still on in screens set apart':'따로 꾸민 화면에는 켜져 있음','Still off in screens set apart':'따로 꾸민 화면에는 꺼져 있음','Switch it off there too':'그 화면들도 끄기','Switch it on there too':'그 화면들도 켜기','A favorite changes once it is registered again.':'즐겨찾기는 다시 등록해야 바뀝니다.',
+ 'BC mode and modes set apart: set them in HUD display setting':'BC 모드와 따로 꾸민 모드는 HUD 표시 설정에서 따로 설정해야 합니다',
  'All modes common':'모든 모드 공통',
  'Base screen':'기본 화면',
  '{n} different':'{n}가지 다름',

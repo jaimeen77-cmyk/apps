@@ -9,6 +9,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
 - Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
 
+## HUD Redline 1.7.35 (1.7.34 taken back, a note that BC mode is set apart)
+
+- The user: take 1.7.34 back, and say where the features are set that BC mode has to be set separately. The names of the screens that differ and the button that set them the same are gone from the **Traffic light** screen; the settings work as in 1.7.33.
+- The note is on the lists (Navigation display settings, HUD lamps, Alerts) and on each feature's own screen: BC mode and the drive modes set apart are set in **HUD display setting** (`settings-ui.js` `apartNote`).
+- The helper and the phone app are unchanged. Not tried in a car. Test: `apart-note`.
+
 ## HUD Redline 1.7.34 (the traffic light switched off, yet still showing)
 
 - A report: the traffic light is off on its screen, yet it goes on showing. That screen sets the common screen only; a drive mode or BC page set up by itself keeps its own setting (since 1.7.26 wholly), and nothing said so there. Reproduced with a mode of its own; that it is this in the reporter's car is concluded from the photo (the camera's lights were still counted while off), not measured.
