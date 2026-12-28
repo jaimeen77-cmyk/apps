@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## MSA value check 0.1.0 (a new app: can auto start-stop be switched off from an app?)
+
+- The user: a separate app that only reads the auto start-stop (MSA) values. Korean, iDrive 7. It has no setter and no method in its package, so it sends nothing to the car.
+- It shows whether the car offers MSA (`statusMSAAvailability`), the button's state, the setting, ECO PRO's forced MSA, and the last seven changes in order, all in one photo.
+- From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
+- Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
+
 ## HUD Redline 1.7.33 (FineVu's speed camera data in the app)
 
 - The user: FineVu (파인뷰) approved the use of its speed camera data by mail (free of charge, not commercial, the source named); put it in the app.
