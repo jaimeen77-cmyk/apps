@@ -54,7 +54,7 @@ Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
 A circuit puzzle for when the car is parked: rotate tiles to bring power to every device. 30 levels.
 → **[Guide](apps/idrive_circuit/README.md)**
 
-Its tested on My car and others.(g20,g30,g11 etc)
+Its tested on My car and others.(g20,g30,g11,g29 etc)
 
 ### 8게임즈 (Parked Games) 0.2.4 · iDrive 7 · Korean
 
@@ -70,7 +70,7 @@ Eight games played with the iDrive controller while parked (lane runner, paddle 
 Plays GIFs uploaded from your phone in the home-screen widget and on its Animation screen. Cluster Redline's Animation layout uses the same uploaded GIFs.
 → **[Guide](apps/gif_home/README.md)**
 
-Its tested on My car and others.(g20,g30,g11 etc)
+Its tested on My car and others.(g20,g30,g11,g29 etc)
 
 ### 스포티파이 (Spotify, Korean edition) 2.0.0 · iDrive 7 · Korean
 
@@ -110,7 +110,7 @@ A small Seats app: save the exit position, M1 and M2, and let **each driver (BMW
 
 The pictures in the guides are drawn by the apps' own drawing code from the actual packages, with example data. Colours and positions on the car can differ a little.
 
-Its tested on My car and others.(g20,g30,g11 etc)
+Its tested on My car and others.(g20,g30,g11,g29 etc)
 
 ## Licenses
 
