@@ -102,6 +102,13 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
  {const sc=new SC.SpeedCams(mk(list));assert.strictEqual(drive(sc,7600,1,0),null,'the list alone');sc.reset();sc.dir=dir;for(let i=0;i<80;i++)sc.tick(100000+i*100,72);assert.strictEqual(sc.status().mine.added,4+far.length);assert.strictEqual(sc.status().reading,false);
   assert(drive(sc,7600,1,200000),'the added one ahead');sc.reset();assert.strictEqual(drive(sc,8400,-1,300000),null,'not for the other way');sc.reset();
   sc.position({lat:lat0+dl(7700),lon:lon0,at:1},400000);sc.position({lat:lat0+dl(7720),lon:lon0,at:2},401000);assert(sc.tick(401000,72));fs.unlinkSync(kept);sc.position({lat:lat0+dl(7740),lon:lon0,at:3},407000);assert.strictEqual(sc.tick(407000,72),null,'deleted while followed: let go, no crash');assert.strictEqual(sc.status().mine,null);assert.strictEqual(sc.status().cameras,4);}
+ // ---- (1.7.33) FineVu's data that comes with the app: fills the app's own list up; the driver's own file takes its place, and it is back after
+ {const D=require(path.join(repo,'apps/cluster_redline/fine-cams-data')),b=SC.readMine(Buffer.from(D.b64,'base64'));assert(b&&b.n===D.count&&D.source==='파인뷰');assert(/출처: 파인뷰/.test(fs.readFileSync(path.join(repo,'apps/cluster_redline/fine-cams-data.js'),'utf8').slice(0,200)));
+  const run=sc=>{for(let i=0;i<300;i++)sc.tick(run.t+=100,72);return sc.status();};run.t=0;const alone=SC.load().n;let sc=new SC.SpeedCams(),s=run(sc);
+  assert.strictEqual(s.fine.count,D.count);assert(s.fine.added>10000&&s.fine.filled>2000);assert.strictEqual(s.mine,null);assert.strictEqual(s.cameras,alone+s.fine.added,'without a data folder too');const all=s.cameras;
+  const d=fs.mkdtempSync(path.join(os.tmpdir(),'my-cams-'));sc=new SC.SpeedCams();sc.dir=d;assert.strictEqual(run(sc).cameras,all);assert((await keep(d,file)).ok);s=run(sc);assert.strictEqual(s.fine,null);assert.strictEqual(s.mine.count,mine.length-1);
+  fs.unlinkSync(path.join(d,CAMS.NAME));s=run(sc);assert.strictEqual(s.mine,null);assert.strictEqual(s.cameras,all);
+  const small=mk(list),add={app:true,n:1,date:0,at:()=>[lat0+dl(8000),lon0,70,0,0]};sc=new SC.SpeedCams(small,add);assert.strictEqual(run(sc).cameras,5);sc.reset();assert(drive(sc,7600,1,900000),'one of it alerts');fs.rmSync(d,{recursive:true,force:true});}
  // ---- the screens: drawn, nothing cut or overlapping; the QR closes by itself when the file has come; delete asks twice
  const {SettingsPage}=require(root+'/settings-ui'),{Canvas}=require(root+'/kit/canvas'),spec=require(root+'/kit/app-spec.json'),V={};spec.settings.forEach(s=>{V[s.key]=s.default;});V.hudCarCams='db';
  const p=new SettingsPage({schema:spec.settings,get:k=>V[k],set:(k,v)=>{V[k]=v;},onChange(){}},null,spec.version);p.dataDir=dir;let said=[];
@@ -109,7 +116,7 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   const T=cv.targets.filter(a=>!/^tab/.test(a.id));T.forEach((a,i)=>T.slice(i+1).forEach(b=>assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id)));
   said.filter(s=>s[2]>140).forEach((a,i,l)=>l.slice(i+1).forEach(b=>assert(!(a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]&&Math.abs(a[2]-b[2])<Math.min(a[4],b[4])*0.8),'text over text: '+a[0]+' / '+b[0])));return cv;};
  const has=re=>said.some(s=>re.test(s[0])),press=id=>p.layoutActions.find(a=>a.id===id).act(),live=(o,l)=>({navShare:Object.assign({state:'connected',listening:true,urls:[{url:'http://192.168.10.1:18889/'}]},o),vehicleAlerts:{list:l}});
- p.selectTab(3);p.focus=p.keys().indexOf('hudCarCams');p.activate();assert.strictEqual(p.open,'carCams');draw();assert.deepStrictEqual(p.layoutActions.map(a=>a.id),['cams-db','cams-quiet','cams-nav','cams-file']);
+ p.selectTab(3);p.focus=p.keys().indexOf('hudCarCams');p.activate();assert.strictEqual(p.open,'carCams');draw();assert(has(/파인뷰/),'the source is named');assert.deepStrictEqual(p.layoutActions.map(a=>a.id),['cams-db','cams-quiet','cams-nav','cams-file']);
  press('cams-quiet');assert.strictEqual(V.hudCarCams,'quiet');assert.strictEqual(p.open,'carCams');press('cams-file');assert.strictEqual(p.open,'carCamsQr');assert(V.camPageUntil>Date.now()+29*60000);
  draw(live({cams:true}));assert(has(/18889\/cams$/));draw(live({}));assert(has(/0\.15\.49/)&&!has(/18889\/cams/),'an older helper is named');draw({});
  assert((await keep(dir,file)).ok);draw(live({cams:true}));assert.strictEqual(p.open,'carCamsFile','it has come');assert.strictEqual(V.camPageUntil,0);
@@ -117,7 +124,6 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
  V.hudCarCams='db';{const P=path.join(dir,CAMS.PUBLIC),b=Buffer.alloc(28);b.write('RPUB');b[4]=1;b.writeUInt32LE(20270520,8);b.writeUInt32LE(1,12);fs.writeFileSync(P,b);const q={count:1,date:20270520};draw(live({},{mine:{count:m.n,date:0,added:11599,filled:2756},pub:Object.assign({added:1412,gone:1095,changed:138},q)}));assert(has(/\+1,412 .*-1,095 .*138$/)&&has(/\+11,599/));draw(live({},{pubOld:q}));assert(has(/최신|newer/));p.back();draw();press('cams-file');draw();}
  press('cams-delete');assert(fs.existsSync(kept));draw();press('cams-delete');assert(!fs.existsSync(kept)&&!fs.existsSync(path.join(dir,CAMS.PUBLIC)));draw();p.back();assert(!p.open);
  {const T=require(root+'/setup-transfer');assert(!T.exportable||!T.exportable('camPageUntil'));}
- // no company is named on the screens or the page
  fs.rmSync(dir,{recursive:true,force:true});
  console.log('PASS: a speed camera file of the driver\'s own: read, refused, kept on the car, merged, screens');
 })().catch(e=>{console.error(e);process.exit(1);});

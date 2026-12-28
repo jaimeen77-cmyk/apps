@@ -8,6 +8,11 @@ published under the MIT License and stay so for those versions.
 The components below were made by others and keep their own licenses, whatever LICENSE says; their
 license texts follow.
 
+## Data by others
+
+- `fine-cams-data.js`: speed camera data. **Source: FineVu (출처: 파인뷰)**, 2026-12-01, used with FineVu's consent on these terms: free of
+  charge and not commercial, and the source, 파인뷰, clearly named wherever the data is used or given out. LICENSE does not cover it.
+
 ## Components by others
 
 - `cluster_render_client.js`: Robert Nisipeanu, MPL-2.0 (file-level copyleft: this file stays under

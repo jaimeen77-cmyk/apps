@@ -15,7 +15,7 @@ Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app 
 
 ## The apps
 
-### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.7.32 · iDrive 7·8 · English/Korean
+### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.7.33 · iDrive 7·8 · English/Korean
 
 
 
@@ -119,4 +119,5 @@ Its tested on My car and others.(g20,g30,g11,g29 etc)
 - **Spotify (Korean edition)**: GPL-3.0, as the original Spotify (hexlay/idrive7-custom-apps) ([NOTICE](NOTICE.spotify.md)).
 - **Blind Spot (Korean edition)**: the app MIT, as the original (SzymonStach19/szs-blindspot); its video program `szs-sidecam` GPL-3.0-or-later, source in [native/szs-sidecam](native/szs-sidecam) ([NOTICE](apps/szs_blindspot/NOTICE)).
 - **8게임즈**: MIT, as the original Parked Games Maksim (GitHub: MaxxxFoka)([NOTICE](apps/parked_games/NOTICE)).
+- `apps/cluster_redline/fine-cams-data.js`: speed camera data, **source: FineVu (파인뷰)**, used with its consent: free of charge and not commercial only, the source named. No licence of this repository covers it.
 - The other apps and the runtime kit: MIT ([LICENSE](LICENSE)).

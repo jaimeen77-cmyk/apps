@@ -1372,6 +1372,8 @@ class SettingsPage{
  openCamQr(){this.settings.set('camPageUntil',Date.now()+30*60000);this.camWas=this.camFiles().sig;this.shareIndex=0;this.open='carCamsQr';this.choice=0;this.changed();}
  drawCarCams(cv,cfg,targets){
   const local=[],f=this.camFiles();cv.text(tr('Speed cameras'),100,126,32,'#ef4050',{literal:true});
+  // (1.7.33) named as its owner asks for wherever the data is used
+  cv.text(tr('Camera data: FineVu (파인뷰), data.go.kr'),1536,126,21,'#c1cddd',{literal:true,align:'right'});
   options(CAMS_ITEM,cfg).forEach((o,i)=>this.button(cv,local,tr(o[1]),84,148+i*72,1452,68,()=>{this.settings.set('hudCarCams',o[0]);this.changed();},cfg.hudCarCams===o[0],'cams-'+o[0]));
   CHOICE_NOTES.hudCarCams.forEach((l,i)=>cv.text(tr(l),100,394+i*30,21,'#91a1b6',{literal:true}));
   this.button(cv,local,tr(f.any?'See the camera file':'Upload a camera file (QR)'),84,448,470,64,()=>{if(f.any){this.open='carCamsFile';this.choice=0;this.changed();}else this.openCamQr();},false,'cams-file',24);

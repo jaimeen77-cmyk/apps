@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.33: FineVu's speed camera data
+
+- The speed camera list is filled up with **FineVu's data (source: FineVu, 파인뷰, 2026-12-01)**: 11,599 more cameras, and the way of 2,756 that had none. Just update; no file to upload.
+- Used with FineVu's consent, free of charge and not commercial. The **Speed cameras** screen names the source too.
+- A car with a `speedcam.bin` of its own keeps using that. The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
 ## 1.7.32: the public speed camera list's own file (CSV) too
 
 - **Upload a camera file** also takes the CSV of the public list, [전국무인교통단속카메라표준데이터](https://www.data.go.kr/data/15028200/standard.do). One button; which kind it is, is found out by itself.

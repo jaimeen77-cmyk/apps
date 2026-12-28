@@ -14,7 +14,7 @@
 
 ## 앱 소개
 
-### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.32 · iDrive 7·8 · 한국어/English
+### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.33 · iDrive 7·8 · 한국어/English
 
 
 
@@ -107,4 +107,5 @@ D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 
 - **스포티파이**: 원본 Spotify(hexlay/idrive7-custom-apps)의 GPL-3.0을 따릅니다([NOTICE](NOTICE.spotify.md)).
 - **사각지대 카메라**: 앱은 원본(SzymonStach19/szs-blindspot)의 MIT, 영상 프로그램 `szs-sidecam`은 GPL-3.0-or-later이며 소스가 [native/szs-sidecam](native/szs-sidecam)에 있습니다([NOTICE](apps/szs_blindspot/NOTICE)).
 - **8게임즈**: 원작 Parked Games의 MIT([NOTICE](apps/parked_games/NOTICE)).
+- `apps/cluster_redline/fine-cams-data.js`: 단속 카메라 데이터, **출처: 파인뷰**. 파인뷰의 승인을 받아 비영리 무료로만 쓰고 출처를 표시합니다. 이 저장소의 라이선스가 적용되지 않습니다.
 - 그 밖의 앱과 런타임 킷: MIT([LICENSE](LICENSE)).
