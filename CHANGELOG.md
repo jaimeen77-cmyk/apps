@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.33 (FineVu's speed camera data in the app)
+
+- The user: FineVu (파인뷰) approved the use of its speed camera data by mail (free of charge, not commercial, the source named); put it in the app.
+- `fine-cams-data.js`, from the `speedcam.bin` of 2026-12-01 by `tools/speed-cams/fill.js`: only the 17,024 of 39,651 cameras that the app's list uses (11,599 added, the way of 2,756 filled in). The file itself is not in the repository.
+- `speed-cams.js` merges it as it does the driver's own file, which takes its place when there is one. A newer public CSV is applied first, as before.
+- The source is named on the **Speed cameras** screen, in the data file, NOTICE, the READMEs and the guides.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `my-cams`.
+
 ## HUD Redline 1.7.32 (the public speed camera list's CSV uploaded, an iPhone's QR upload)
 
 - The user: the public list's file, uploaded whenever it is updated; one button, the kind found out by itself; by the phone app, or straight from the car's QR code, an iPhone too.

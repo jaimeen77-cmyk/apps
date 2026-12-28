@@ -30,6 +30,8 @@
 // camera it still has keeps the list's own place and way (its limit follows the new list), one it no longer has goes, a new one comes
 // without a way (or with that of the camera it took the place of, as 'likely'). Section starts and ends are kept: the sections hang on
 // them. An older one than the list is not used. The driver's own file then fills up what came of it.
+// (1.7.33, the user, with FineVu's consent) FineVu's (파인뷰) camera data comes with the app (fine-cams-data.js, tools/speed-cams/fill.js)
+// and fills the list up the same way. A file of the driver's own takes its place.
 const LAT_M = 110540, SIDE_M = 25, LET_GO_SIDE_M = 40, PASSED_M = 20, LOST_MS = 5000, HEAD_MIN_M = 10, FIX_STALE_MS = 4000;
 // (1.6.53) 37 of the list's 490 section starts had their length written in metres, not km: 655 km, so the section stayed on
 // the HUD until some section's end camera. None is longer than 30 km (한국도로공사, 2026-08: at most 28): taken as unknown.
@@ -146,7 +148,7 @@ class Merge {
         if (this.j < t.n) return null;
         // 3. the new table
         const n = t.n + this.add.length, grow = (T, a) => { const o = new T(n); o.set(a); return o; };
-        const o = { n, date: t.date, lat: grow(Float64Array, t.lat), lon: grow(Float64Array, t.lon), limit: grow(Uint8Array, t.limit), flags: grow(Uint8Array, t.flags), len: grow(Uint32Array, t.len), way: grow(Uint8Array, this.way), cells: new Map(t.cells), pub: t.pub, mine: { count: m.n, date: m.date, added: this.add.length, filled: this.filled } };
+        const o = { n, date: t.date, lat: grow(Float64Array, t.lat), lon: grow(Float64Array, t.lon), limit: grow(Uint8Array, t.limit), flags: grow(Uint8Array, t.flags), len: grow(Uint32Array, t.len), way: grow(Uint8Array, this.way), cells: new Map(t.cells), pub: t.pub, [m.app ? 'fine' : 'mine']: { count: m.n, date: m.date, added: this.add.length, filled: this.filled } };
         const own = new Set();
         this.add.forEach((c, q) => { const i = t.n + q; o.lat[i] = c[0]; o.lon[i] = c[1]; o.limit[i] = c[2]; o.flags[i] = c[3]; o.way[i] = 1 + Math.round(c[4] / 3) % 120;
             const k = Math.floor(c[0] / CELL) + '|' + Math.floor(c[1] / CELL); if (!own.has(k)) { own.add(k); o.cells.set(k, (o.cells.get(k) || []).slice()); } o.cells.get(k).push(i); });
@@ -154,16 +156,21 @@ class Merge {
     }
 }
 class SpeedCams {
-    constructor(data) { this.quiet = false; this.data = data || null; this.t = null; this.base = null; this.dir = null; this.lookAt = -Infinity; this.sig = null; this.pubSig = null; this.pubOld = null; this.merge = null; this.update = null; this.reset(); }
+    // data, fill: another list and another fill-up than the app's own (another list alone has none)
+    constructor(data, fill) { this.quiet = false; this.data = data || null; this.fill = fill || !data; this.t = null; this.base = null; this.dir = null; this.lookAt = -Infinity; this.sig = undefined; this.pubSig = null; this.pubOld = null; this.merge = null; this.update = null; this.reset(); }
     reset() { this.fix = null; this.anchor = null; this.heading = null; this.cam = null; this.section = null; this.lastAt = null; this.fixes = 0; }
     table() { if (!this.t) this.t = this.base = load(this.data); return this.t; }
-    /** (1.7.5) The driver's own file, looked at every 5 s: merged in when it is new, let go when it is gone. */
+    /** (1.7.33) FineVu's data that comes with the app, as readMine() gives it; null without. */
+    fine() {
+        if (this.fill === true) { let m = null; try { m = readMine(Buffer.from(require('./fine-cams-data').b64, 'base64')); } catch (e) {} this.fill = m && Object.assign(m, { app: true }); }
+        return this.fill || null;
+    }
+    /** (1.7.5) The driver's own file, looked at every 5 s: merged in when it is new; when it is gone, FineVu's data again. */
     mine(now) {
-        if (!this.dir) return;
         if (now - this.lookAt >= LOOK_MS) {
             this.lookAt = now; const sig = this.stamp(MINE), pub = this.stamp(PUBLIC);
             if (pub !== this.pubSig) {   // the list anew, then the driver's own file on it
-                this.pubSig = pub; this.table(); const list = load(this.data), p = pub && this.file(PUBLIC, readPublic); this.merge = this.update = null; this.sig = null;
+                this.pubSig = pub; this.table(); const list = load(this.data), p = pub && this.file(PUBLIC, readPublic); this.merge = this.update = null; this.sig = undefined;
                 this.pubOld = p && p.date < day(list.date) ? { count: p.n, date: p.date } : null;
                 if (p && !this.pubOld) this.update = new Update(list, p); else this.rebase(list);
             }
@@ -174,7 +181,7 @@ class SpeedCams {
     }
     stamp(name) { try { const st = require('fs').lstatSync(require('path').join(this.dir, name)); return st.isFile() && st.size <= MINE_HEAD + MINE_MAX * MINE_SIZE ? st.size + '|' + st.mtimeMs + '|' + st.ino : null; } catch (e) { return null; } }
     file(name, read) { try { return read(require('fs').readFileSync(require('path').join(this.dir, name))); } catch (e) { return null; } }
-    own(sig) { this.sig = sig; this.table(); const m = sig && this.file(MINE, readMine); this.merge = m ? new Merge(this.base, m) : null; if (!m) this.swap(this.base); }
+    own(sig) { this.sig = sig; this.table(); const m = sig && this.file(MINE, readMine) || this.fine(); this.merge = m ? new Merge(this.base, m) : null; if (!m) this.swap(this.base); }
     // another list underneath: its numbers are others, so what is followed is found again
     rebase(t) { if (t === this.base) return; this.base = this.t = t; this.cam = null; this.section = null; }
     // the added ones come after the list's own, whose numbers stay: a camera followed or a section of the list goes on
@@ -254,6 +261,6 @@ class SpeedCams {
         const f = t.flags[c.i], limit = t.limit[c.i];
         return { camera: { m: Math.round(c.m), from: c.from, limit, zone: f & F.CHILD ? 'child' : f & F.ELDER ? 'elder' : null, section: !!(f & F.START), inside: false, signal: !!(f & F.SIGNAL), over: kmh !== null && kmh > limit } };
     }
-    status() { const t = this.t; return { mine: t && t.mine || null, pub: t && t.pub || null, pubOld: this.pubOld, reading: !!(this.merge || this.update), cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), quiet: this.quiet, following: !!this.cam, section: !!this.section }; }
+    status() { const t = this.t; return { mine: t && t.mine || null, fine: t && t.fine || null, pub: t && t.pub || null, pubOld: this.pubOld, reading: !!(this.merge || this.update), cameras: t ? t.n : null, date: t ? t.date : null, fixes: this.fixes, heading: this.heading === null ? null : Math.round(this.heading), quiet: this.quiet, following: !!this.cam, section: !!this.section }; }
 }
 module.exports = { readMine, readPublic, mineInfo, Update, Merge, MINE, PUBLIC, hidden, SpeedCams, load, local, F, NEAR_M, FAR_M, SIDE_M };
