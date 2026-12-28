@@ -9,6 +9,12 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
 - Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
 
+## HUD Redline 1.7.34 (the traffic light switched off, yet still showing)
+
+- A report: the traffic light is off on its screen, yet it goes on showing. That screen sets the common screen only; a drive mode or BC page set up by itself keeps its own setting (since 1.7.26 wholly), and nothing said so there. Reproduced with a mode of its own; that it is this in the reporter's car is concluded from the photo (the camera's lights were still counted while off), not measured.
+- The **Traffic light** screen names the screens that show now and have it otherwise, with one button that sets them the same (`settings-deco.js` `apartScreens`, `drawApart`). Only that setting changes there. A favorite is named only: it stays as registered.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `light-apart`.
+
 ## HUD Redline 1.7.33 (FineVu's speed camera data in the app)
 
 - The user: FineVu (파인뷰) approved the use of its speed camera data by mail (free of charge, not commercial, the source named); put it in the app.
