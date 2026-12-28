@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.35: a note that BC mode is set separately
+
+- Every screen where a feature is set now says that BC mode and the drive modes set apart are set in **HUD display setting**.
+- The **Switch it off there too** button that 1.7.34 put on the Traffic light screen is gone. The lead-car helper and the phone app are unchanged. Not tried in a car yet.
+
 ## 1.7.34: the traffic light still showing after it is switched off
 
 - Off / on in **Navigation display settings → Traffic light** sets the common screen only. A drive mode or BC page set up by itself keeps its own setting, so the light could go on showing there.

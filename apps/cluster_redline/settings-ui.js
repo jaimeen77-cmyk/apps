@@ -119,6 +119,8 @@ function picture(cv,key,im,x,y){
    down:for(;z<H;z++)for(let t=q;t<e;t++)if(g[z*W+t]!==v)break down;
    for(let n=r;n<z;n++)g.fill(0,n*W+q,n*W+e);c.fillRect(px+q,py+r,e-q,z-r,[v>>16,v>>8&255,v&255,255]);}});
 }
+// the features' screens whose settings each HUD screen keeps for itself (bc-features.js keys)
+const APART_NOTE=['light','weather','warm','tpms','ice','rest','battery','dpf','msg','music','pdc','carAlerts','laneLines','laneMore','headway','turn','door','navMode','navDest','navColor'];
 const LANE_ITEM={key:'hudLaneLines',label:'Lane lines',type:'action'};
 // 1.3.105: the 0-100 screen (launch-timer.js, launch-draw.js)
 const LAUNCH_ITEM={key:'hudLaunch',label:'0-100 screen',type:'action'};
@@ -645,6 +647,7 @@ class SettingsPage{
   else if(this.tab===FAV_TAB)this.drawFavorites(cv,targets);
   else if(this.onHome()){this.drawHome(cv,cfg,targets);require('./settings-bg').mark(cv,W,H);}
   else this.drawRows(cv,cfg,targets,status);
+  this.apartNote(cv);
   if(this.driveLocked())this.drawLockBar(cv);
   cv.targets=targets.map((r,i)=>Object.assign({key:this.tab+':'+(this.open||'rows')+':'+i,run:r.act},r));return cv;
  }
@@ -1103,7 +1106,6 @@ class SettingsPage{
   [['black','Black frame'],['white','White frame']].forEach((o,i)=>this.button(cv,local,tr(o[1]),730+i*232,146,220,64,()=>set('hudLightStyle',o[0]),cfg.hudLightStyle===o[0],'lightstyle-'+o[0]));
   cv.text(tr('Green light alert'),100,262,24,'#f3f5f7',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,226,184,52,()=>set('hudLightGo',o[0]),(cfg.hudLightGo==='off'?'off':'on')===o[0],'lightgo-'+o[0]));
-  this.drawApart(cv,local,'hudTrafficLight',cfg.hudTrafficLight!=='off',1000,322,536);
   [tr('The colour the front camera sees (lead-car helper 0.10.0), and the left-turn arrow on cars that send it.'),tr('Stopped at red, it turns green and the car has not moved: Go.'),tr('A light ahead from the public list shows grey with its distance.'),tr('Position / size: Basic → HUD position / size → HUD arrangement.')].forEach((l,i)=>cv.text(l,100,322+i*28,18,i<3?'#c1cddd':'#91a1b6',{literal:true}));
   const st=x.seen?tr('Camera')+': '+(x.colour?tr({red:'Red',yellow:'Yellow',green:'Green'}[x.colour]):tr('no light'))+' · '+x.seen:tr('Camera')+': '+tr('nothing received yet');cv.text(st+(x.list?' · '+tr('List')+' '+x.list.places+(x.list.near!==null?' · '+x.list.near+' m':''):''),100,450,18,'#ffad45',{literal:true});
   // (1.4.21, the user: can turn arrows be read?) what the camera sends besides the colour: the arrow / direction now, and every
@@ -1365,6 +1367,10 @@ class SettingsPage{
  boxButton(cv,local,cfg,kind,x,y,w){const B=require('./badge-box'),on=B.has(cfg,kind);this.button(cv,local,tr('Badge border and background')+' · '+tr(on?'Shown':'None'),x,y,w,64,()=>{this.settings.set(B.KEYS[kind],on?'off':'on');this.changed();},on,'box-'+kind);}
  underButton(cv,local,cfg,key,x,y,w){const on=cfg[key]!=='off';this.button(cv,local,tr('What is under it')+' · '+tr(on?'hidden (under)':'shown (under)'),x===undefined?800:x,y===undefined?448:y,w||394,64,()=>{this.settings.set(key,on?'off':'on');this.changed();},on,'under-'+key);}
  // when it shows, beside a screen's title
+ // (1.7.35, the user) where the HUD's features are set: a BC page and a drive mode set up by itself have their own. On the lists, and
+ // beside the title of each feature's screen
+ apartNote(cv){if(this.bcEdit)return;const list=!this.open&&(this.tab===3||this.sub==='hudLamps'||this.sub==='hudAlerts');if(!list&&!(this.open&&(APART_NOTE.includes(this.open)||ROAD_ITEMS[this.open])))return;
+  const s=tr('BC mode and modes set apart: set them in HUD display setting');if(list)cv.text(s,this.tab===3?84:100,this.tab===3?460:484,20,'#ffad45',{literal:true});else if(this.open==='navColor')cv.text(s,100,484,18,'#ffad45',{literal:true});else cv.text(s,1536,this.open==='headway'?110:124,18,'#ffad45',{literal:true,align:'right'});}
  whenTitle(cv,cfg,title,key){cv.text(WHEN(key,cfg),100+cv.textWidth(title,32,{literal:true})+26,124,20,'#a8b6c8',{literal:true});}
  // Speed cameras (1.7.5, the user): where the cameras come from, and a file of the driver's own to fill the list up
  // (the helper's /cams page, cams.js; merged by speed-cams.js). It stays on this car.

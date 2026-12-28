@@ -139,21 +139,6 @@ const M={
  modeEntrySet(d,g,f){this.modeSave(d,all=>{all[g]=f(all[g]);});},
  // a HUD mode's own things gone: the common screen again, also as it changes later
  followCommon(){const t=this.deco;if(!this.arm('follow'))return;this.modeEntrySet(t.d,t.group,e=>({out:'redline'}));this.modeNote={text:'It follows the common screen again',good:true,at:Date.now()};this.changed();},
- // (1.7.34, a user: the traffic light switched off, yet it goes on showing) a feature's own screen sets the common one only. The HUD
- // screens kept by themselves that show now and have it otherwise: {name, set(x)}, set null for a favourite (kept as registered)
- apartScreens(key){if(this.bcEdit)return [];const of=o.defaultOf(this.settings.schema,key),x=valueOf(this.commonRaw('hud'),key,()=>of),cfg=this.config(),all=D.modeSetup(cfg,'hud'),out=[],favs={};
-  const put=(s,v)=>Object.assign({},s,{features:Object.assign({},s.features,{v:Object.assign({},s.features.v,{[key]:v})})});
-  D.MODE_GROUPS.forEach(g=>{const e=all[g],n=MF.numberOf(e.out);
-   if(n&&!favs[n]){favs[n]=true;const f=this.favorite(n);if(f&&valueOf(k=>this.favValues(f)[k],key,()=>of)!==x)out.push({name:tr('Favorite')+' '+n,set:null});}
-   if(e.out==='redline'&&e.screen&&e.screen.features&&this.decoValues({d:'hud',kind:'mode',group:g})[key]!==x)out.push({name:tr(MODES[g]),set:v=>this.modeSave('hud',a=>{a[g].screen=put(a[g].screen,v);})});});
-  if(BC.bcOf(k=>cfg[k],'hud')){const hmi=hmiOf(cfg);BC.PAGES[hmi].forEach(([page],i)=>{const t={d:'hud',kind:'bc',hmi,page},s=this.decoPage(t);
-   if(s.kind==='redline'&&s.features&&this.decoValues(t)[key]!==x)out.push({name:'BC '+tr('No. {n}').replace('{n}',i+1),set:v=>this.pageSet(t,p=>put(p,v))});});}
-  return out;},
- // said on that feature's screen, with a button that sets them the same: on (it is on in the common screen)
- drawApart(cv,local,key,on,x,y,w){const l=this.apartScreens(key);if(!l.length)return;const own=l.filter(s=>s.set);
-  this.fitText(cv,tr(on?'Still off in screens set apart':'Still on in screens set apart')+': '+l.map(s=>s.name).join(', '),x,y,20,AMBER,w);
-  if(own.length)this.button(cv,local,tr(on?'Switch it on there too':'Switch it off there too'),x,y+14,w,52,()=>{const v=valueOf(this.commonRaw('hud'),key,k=>o.defaultOf(this.settings.schema,k));own.forEach(s=>s.set(v));this.changed();},false,'apart-same',24);
-  else this.fitText(cv,tr('A favorite changes once it is registered again.'),x,y+30,18,SOFT,w);},
  // a BC page: the common features as they are now, copied once; its layout stays
  pageFeatures(){const t=this.deco;if(!this.arm('feat'))return;this.pageSet(t,s=>Object.assign({},s,{features:this.featPack(k=>this.settings.get(k),true,[])}));this.modeNote={text:'The common features are copied to this page',good:true,at:Date.now()};this.changed();},
  pageSet(t,f){const pk=BC.PAGES_KEY[t.d],all=BC.parse(this.settings.get(pk),{});all[t.hmi]=all[t.hmi]||{};const next=f(this.decoPage(t));if(next)all[t.hmi][t.page]=next;else delete all[t.hmi][t.page];this.settings.set(pk,JSON.stringify(all));if(this.bcFollow)try{this.bcFollow.show(t.d);}catch(e){}this.changed();},
