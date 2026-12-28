@@ -104,6 +104,7 @@ A small Seats app: save the exit position, M1 and M2, and let **each driver (BMW
 | GIF player | [Guide](apps/gif_home/README.md) | [설명서](apps/gif_home/README.ko.md) |
 | Spotify (Korean edition) | — | [설명서](apps/spotify/README.ko.md) |
 | Blind Spot (Korean edition) | — | [설명서](apps/szs_blindspot/README.ko.md) |
+| MSA value check (Korean, read only) | — | [설명서](apps/msa_check/README.ko.md) |
 | Seats Easy Access | [Guide](apps/seats_easy_access/README.md) | [설명서](apps/seats_easy_access/README.ko.md) |
 
 [Changelog](CHANGELOG.md)

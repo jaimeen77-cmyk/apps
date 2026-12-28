@@ -27,4 +27,12 @@ Get-Content -Raw .\tools\inspect-start-stop.js | ssh -T -i "C:\path\car_key" roo
 - 결과가 0개여도 진단 통신 등 다른 경로가 없다는 뜻은 아닙니다. 이 검사는 SOME/IP 정의 이름에 대한 1차 확인입니다.
 - 실제 제어 경로가 검증돼야 MGU 앱의 ON/OFF 버튼을 구현할 수 있습니다. 시동 버튼이나 엔진 정지 명령을 ISG 해제 명령으로 대체하지 않습니다.
 
-차량에서 실행한 결과는 아직 없습니다. 결과 파일을 확인한 뒤 지원 여부와 다음 구현 범위를 결정합니다.
+## 2026-12-28: 차의 인터페이스 목록을 확인한 결과
+
+사용자가 차의 `someip-interfaces.json`(인터페이스 689개)을 올렸습니다. 위의 검사 도구는 0개를 냈습니다. 이름 조건이 `statusPushButtonMSA2`를 놓치고 자료형(`datatypes`) 안은 보지 않기 때문입니다. 자료형까지 찾은 결과:
+
+- **제어 후보**: `de.bmw.infotainment.drivingexcitement.FES`(서비스 46349)의 `fesDriveStrategy`(setter 291) 안 `statusMSAActivation`: 0 끄기, 1 켜기, 2 변경 없음, 3 빈 값. 같은 구조체에 세일링, 엔진 사운드 등이 함께 있고 기본값은 모두 "빈 값"입니다.
+- **읽기**: `Efficiencytainment`(46342)의 `backchannelDrivingmodeDxp`(notifier만)에 `statusMSAAvailability`, `statusMSASetting`. `CDS2.statusPushButtonMSA2`(getter, notifier).
+- **M 전용으로 보이는 것**: `misc.MDrive`(46367)의 `mDriveThree`, `operationMConfigurationMDrive`.
+
+정의만 확인했고 차가 지원하는지는 모릅니다. 읽기만 하는 `apps/msa_check`로 먼저 확인합니다. 쓰기는 그 결과를 본 뒤 사용자에게 따로 묻고 시험합니다.
