@@ -1,4 +1,4 @@
-# HUD Redline 1.7.35 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.38 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.49**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.35** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.50**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.38** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -846,7 +846,7 @@ The texts for replies and declined calls are changed in the phone app's **알림
 - **A song without lyrics** (1.6.47): with a lyrics look chosen, the **Without lyrics** button (cluster: **Song without lyrics**) chooses what shows instead. HUD: the cover and the title (default), the whole cover, the title only. Cluster: the whole cover (default), a small cover and the title, the title only. It also shows for the seconds the lyrics take to come, and for the first five seconds of every song even when its lyrics are here (1.6.48).
 - **BC mode and drive modes** (1.6.47): each BC page and each drive mode can have its own look: **Choose the music look** in that screen's menu.
 - **Timing and fetching**: 0.5 s earlier or later, for **this song only** (up to 10 s, kept with the song) and for **all songs** (up to 5 s, for the phone's and the car's delay).
-- **It needs the internet**: connect the car to the phone's hotspot in the Store's Wi-Fi settings. Lyrics fetched once stay in the car (up to 500 songs) and need no internet again; songs heard offline are fetched when it is back.
+- **It needs the internet**: with an Android phone, the **HUD message app (1.44 or later)** linked with the car fetches them over the phone's own internet (1.7.38), no hotspot needed; the screen says **over the phone app**. It may take about 3 minutes after linking to start. Without the app, or with an iPhone, connect the car to the phone's hotspot in the Store's Wi-Fi settings. Android Auto or CarPlay alone is not enough. Lyrics fetched once stay in the car (up to 500 songs) and need no internet again; songs heard offline are fetched when it is back.
 - "The car is online, this app is not": install the app again in the Store.
 - They come from the public site lrclib.net. Only the title and the artist are sent. Some songs are not there, and words of a version more than 3 s longer or shorter are not used; the Music layout is then as before.
 

@@ -108,7 +108,7 @@ const song=(t,pos,o)=>Object.assign({title:t,artist:'가수',playing:true,time:{
   const box={module:{exports:{}},Buffer,Date:class extends Date{static now(){return now();}},require:n=>{
    if(n==='fs')return {readFileSync:f=>{if(/manifest\.json$/.test(f))throw new Error('none');return JSON.stringify({id:'cluster-render',version:'0.4.0'});},writeFileSync(){},renameSync(){}};
    if(n==='path')return path;if(n==='./cluster_render_client')return {ClusterRender:FakeClient};if(n==='./draw')return painter;if(n==='./hud-compose')return Object.assign({},painter,{W:800,H:480,fullTarget:true});
-   if(n==='./lyrics-net')return {LyricsNet:class{ready(){return 'ok';}get(){return Promise.resolve({status:200,body:JSON.stringify([hit('밤 산책')])});}}};
+   if(n==='./lyrics-net')return {PhoneWay:N.PhoneWay,LyricsNet:class{ready(){return 'ok';}get(){return Promise.resolve({status:200,body:JSON.stringify([hit('밤 산책')])});}}};
    if(n==='./lyrics')return Object.assign({},L,{Lyrics:class extends L.Lyrics{constructor(a,b){super(a,b);made.push(this);}view(a,b,c){const v=super.view(a,b,c);if(v)seen.push(v);return v;}}});
    if(n==='./lead-vehicle')return Object.assign({},require('../../apps/cluster_redline/lead-vehicle'),{LeadVehicle:class{sampleSpeed(){}sync(){}read(){return null;}frontGap(){return null;}status(){return {};}close(){}}});
    return require('../../apps/cluster_redline/'+n.slice(2));},process:{hrtime:()=>[Math.floor(time/1000),Math.floor((time%1000)*1e6)],once(){},removeListener(){},memoryUsage:process.memoryUsage},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;},console};

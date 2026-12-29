@@ -177,10 +177,13 @@ final class Car {
     }
 
     /** (1.13) One question about the saved screens (Screens.java): the car's answer, or null and why in code[0]. It may take waitMs. */
-    static JSONObject screens(Context c, JSONObject o, int waitMs, int[] code) throws Exception {
+    static JSONObject screens(Context c, JSONObject o, int waitMs, int[] code) throws Exception { return asked(c, Screens.PAGE, o, waitMs, code); }
+    /** (1.44) The same for the lyrics' way (Lyrics.java). */
+    static JSONObject lyrics(Context c, JSONObject o, int waitMs, int[] code) throws Exception { return asked(c, Lyrics.PAGE, o, waitMs, code); }
+    private static JSONObject asked(Context c, String page, JSONObject o, int waitMs, int[] code) throws Exception {
         String id = UUID.randomUUID().toString(), key = prefs(c).getString("key", null);
         String[] got = new String[1];
-        code[0] = now(c, Screens.PAGE, o.put("id", id).toString(), waitMs, got, new StringBuilder());
+        code[0] = now(c, page, o.put("id", id).toString(), waitMs, got, new StringBuilder());
         if (code[0] != OK || got[0] == null || key == null) return null;
         JSONObject r = new JSONObject(Seal.open(key, new JSONObject(got[0]).optString("r")));
         if (id.equals(r.optString("for"))) return r;

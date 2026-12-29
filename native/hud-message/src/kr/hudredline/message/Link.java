@@ -73,6 +73,7 @@ final class Link {
         JSONObject s = state(c, null), b = s.optJSONObject("battery");
         int code = ask.car(s, r);
         if (code != Car.OK) return code;
+        if (r[0] != null && r[0].optBoolean("lyrics")) Lyrics.wake(c);   // (1.44) the car has no internet for its lyrics
         if (b != null) Car.prefs(c).edit().putInt("batteryP", b.optInt("p")).putLong("batteryAt", System.currentTimeMillis()).apply();
         if (!wanted(c) || r[0] == null || !r[0].optBoolean("weather")) { weather = null; said = OFF; return code; }
         double la = r[0].optDouble("lat"), lo = r[0].optDouble("lon");
@@ -104,7 +105,9 @@ final class Link {
     interface Ask { int car(JSONObject o, JSONObject[] answer) throws Exception; String web(String url) throws IOException; }
 
     /** Over the phone's own internet: the car's Wi-Fi may have none. */
-    static String web(Context c, String url) throws IOException {
+    static String web(Context c, String url) throws IOException { return web(c, url, 65536, null); }
+    /** status: gets the site's answer code, and another than 200 is then no error; most: bytes. */
+    static String web(Context c, String url, int most, int[] status) throws IOException {
         ConnectivityManager cm = c.getSystemService(ConnectivityManager.class);
         Network best = cm.getActiveNetwork();
         if (!internet(cm, best)) for (Network n : cm.getAllNetworks()) if (internet(cm, n)) { best = n; break; }
@@ -112,9 +115,11 @@ final class Link {
         HttpURLConnection h = (HttpURLConnection) best.openConnection(new URL(url));
         try {
             h.setConnectTimeout(6000); h.setReadTimeout(8000); h.setUseCaches(false);
+            h.setInstanceFollowRedirects(false); h.setRequestProperty("User-Agent", "hud-message/1");
+            if (status != null && (status[0] = h.getResponseCode()) != 200) return "";
             if (h.getResponseCode() != 200) throw new IOException("answer " + h.getResponseCode());
             ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[4096];
-            try (InputStream in = h.getInputStream()) { for (int n; (n = in.read(b)) > 0; ) { o.write(b, 0, n); if (o.size() > 65536) throw new IOException("too large"); } }
+            try (InputStream in = h.getInputStream()) { for (int n; (n = in.read(b)) > 0; ) { o.write(b, 0, n); if (o.size() > most) throw new IOException("too large"); } }
             return new String(o.toByteArray(), StandardCharsets.UTF_8);
         } finally { h.disconnect(); }
     }
