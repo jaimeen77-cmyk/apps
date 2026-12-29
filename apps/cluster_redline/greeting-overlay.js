@@ -43,7 +43,7 @@ function draw(name,bye,trip,se,brief,today){
 // area, 1088 x 480), which the Redline cluster face gives up meanwhile (outputs.js); a content layer, as the face's own.
 // The centre is the stock map's slot: a layer there is seen only while it asks for the slot (contend), as the face
 // does (1.3.33: without it the greeting stayed under the stock map). Asked only while shown, handed back on hiding.
-// (1.7.36, the user) z 900 (was 120): exclusive hides the layers below only, so another app's above 120 stayed beside the words.
+// (1.7.39, the user) z 900 (was 120): exclusive hides the layers below only, so another app's above 120 stayed beside the words.
 const CW=600,CH=120,CX=(1088-CW)/2,CY=(480-CH)/2;
 function drawCluster(name,bye,trip,se,brief,today){
  const {Canvas}=require('./kit/canvas');require('./crisp-text');

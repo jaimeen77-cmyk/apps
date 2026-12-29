@@ -1331,8 +1331,8 @@ class SettingsPage{
   const words=LIST.findIndex(o=>o[0]===cfg[field])>=first;
   if(words){const L=cl?CLUSTER_NO_LYRICS:NO_LYRICS,nk=cl?'clusterMusicNone':'musicNone',n=L.find(o=>o[0]===cfg[nk])||L[0];
    this.button(cv,local,tr(tint?'Without lyrics':'Song without lyrics')+': '+tr(n[1]).split('|').join(' '),tint?424:446,448,tint?390:440,64,()=>{this.open='lyricsNone';this.choice=Math.max(0,L.indexOf(n));this.changed();},false,'look-none');
-   if(s&&tint)cv.text(tr(s.net==='ok'?'Internet: connected':s.net==='unrouted'?'Internet: this app|is not let out yet':'Internet: not connected').split('|').join(' '),1530,126,17,s.net==='ok'?'#5ee08f':'#ffad45',{literal:true,align:'right'});
-   else if(s)tr(s.net==='ok'?'Internet: connected':s.net==='unrouted'?'Internet: this app|is not let out yet':'Internet: not connected').split('|').forEach((x,i)=>cv.text(x,900,474+i*26,17,s.net==='ok'?'#5ee08f':'#ffad45',{literal:true}));}
+   if(s&&tint)cv.text(tr(s.net==='ok'?'Internet: connected':s.net==='phone'?'Internet: over the phone app':s.net==='unrouted'?'Internet: this app|is not let out yet':'Internet: not connected').split('|').join(' '),1530,126,17,s.net==='ok'||s.net==='phone'?'#5ee08f':'#ffad45',{literal:true,align:'right'});
+   else if(s)tr(s.net==='ok'?'Internet: connected':s.net==='phone'?'Internet: over the phone app':s.net==='unrouted'?'Internet: this app|is not let out yet':'Internet: not connected').split('|').forEach((x,i)=>cv.text(x,900,474+i*26,17,s.net==='ok'||s.net==='phone'?'#5ee08f':'#ffad45',{literal:true}));}
   else if(tint)MD.wrap(cv,tr('With a lyrics look, the title and the artist go to')+' '+tr('the lyrics site lrclib.net (internet needed).'),17,390,{literal:true},3).forEach((x,i)=>cv.text(x,424,466+i*22,17,'#91a1b6',{literal:true}));
   else {cv.text(tr('With a lyrics look, the title and the artist go to'),520,474,18,'#91a1b6',{literal:true});cv.text(tr('the lyrics site lrclib.net (internet needed).'),520,500,18,'#91a1b6',{literal:true});}
   if(tint){const ti=Math.max(0,TINTS.findIndex(o=>o[0]===cfg.musicTint));this.button(cv,local,tr('Cover colour')+': '+tr(TINTS[ti][1]),824,448,376,64,()=>{this.settings.set('musicTint',TINTS[(ti+1)%3][0]);this.changed();},false,'look-tint');}
@@ -1349,11 +1349,11 @@ class SettingsPage{
    this.button(cv,local,tr('0.5 s later'),726,y,240,64,()=>go(500),false,id+'late');},none=()=>{};
   row('This song only',146,own,'lyrics-song-',key?d=>set('lyricsSongAt',key+'|'+Math.max(-10000,Math.min(10000,own+d))):none);
   row('All songs',222,shift,'lyrics-',step);
-  const NET={ok:'Internet: connected',unrouted:'Internet: the car is online, this app is not. Install the app again in the Store.',offline:'Internet: not connected. Connect the car to the phone hotspot (Store, Settings, Wi-Fi).'};
+  const NET={ok:'Internet: connected',unrouted:'Internet: the car is online, this app is not. Install the app again in the Store.',offline:'Internet: not connected. Link the phone app (HUD Message 1.44), or connect the car to the phone hotspot (Store, Settings, Wi-Fi).',phone:'Internet: over the phone app'};
   const SONG={have:'shown',want:'waiting for the internet',none:'not on the site',letters:'letters this app cannot draw',wait:'looking',length:'no length from the car'};
-  const m=this.liveState&&this.liveState.music,lines=!on?[tr('A look without lyrics is chosen: nothing is looked for or sent.')]:!s?[tr('Choose the HUD layout Music, or turn the music line on: then the songs are read.')]:
-   [tr('Saved lyrics')+' '+s.have+' · '+tr('To fetch')+' '+s.want+' · '+tr('Not on the site')+' '+s.none,tr(NET[s.net]||NET.offline)+(s.error&&s.net==='ok'?' ('+tr('last try failed')+': '+s.error+')':''),
-    tr('Now')+': '+(m&&m.title?m.title+(m.artist?' · '+m.artist:'')+' · '+tr(s.song==='want'&&s.net==='ok'?'looking':SONG[s.song]||'looking'):tr('nothing received yet'))];
+  const online=!!s&&(s.net==='ok'||s.net==='phone'),m=this.liveState&&this.liveState.music,lines=!on?[tr('A look without lyrics is chosen: nothing is looked for or sent.')]:!s?[tr('Choose the HUD layout Music, or turn the music line on: then the songs are read.')]:
+   [tr('Saved lyrics')+' '+s.have+' · '+tr('To fetch')+' '+s.want+' · '+tr('Not on the site')+' '+s.none,tr(NET[s.net]||NET.offline)+(s.error&&online?' ('+tr('last try failed')+': '+s.error+')':''),
+    tr('Now')+': '+(m&&m.title?m.title+(m.artist?' · '+m.artist:'')+' · '+tr(s.song==='want'&&online?'looking':SONG[s.song]||'looking'):tr('nothing received yet'))];
   lines.forEach((l,i)=>cv.text(l,100,324+i*30,20,i===2?'#ffad45':'#c1cddd',{literal:true}));
   cv.text(tr('The title and the artist of the songs played go to the lyrics site lrclib.net. Songs heard offline are fetched when the internet is back.'),100,420,18,'#91a1b6',{literal:true});
   const armed=this.clearArmed&&Date.now()-this.clearArmed<5000;

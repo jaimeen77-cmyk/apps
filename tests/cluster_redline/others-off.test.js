@@ -1,5 +1,5 @@
 'use strict';
-// 1.7.36 (the user): a danger or vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other apps'
+// 1.7.39 (the user): a danger or vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other apps'
 // pictures on the HUD, and the greeting and the goodbye on the cluster; ours stay. The real worker and overlays, a stand-in for the
 // renderer that stacks the layers as cluster-render says it does (class, z, exclusive hides every layer below).
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm'), { EventEmitter } = require('events');

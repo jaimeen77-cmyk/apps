@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.36 (warnings and greetings hide other apps on the HUD)
+## HUD Redline 1.7.39 (warnings and greetings hide other apps on the HUD)
 
 - The user: a danger alert, a vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other apps on the HUD too; the greeting and the goodbye also hide the cluster.
 - While one of them shows, other apps' HUD pictures drawn through `cluster-render` (Waze on Map, the original Redline) are hidden, and come back after it. Our own layout and features stay as they were. A cut-in or pedestrian warning on the lane picture counts too; the engine warm-up badge alone does not.
@@ -27,6 +27,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - It shows whether the car offers MSA (`statusMSAAvailability`), the button's state, the setting, ECO PRO's forced MSA, and the last seven changes in order, all in one photo.
 - From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
 - Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
+
+## HUD Redline 1.7.38 (lyrics over the phone app, no hotspot needed)
+
+- The user: Android Auto connected, the hotspot off, and the lyrics screen says the internet is not connected. The lyrics only used the Store's uplink, the car on the phone's hotspot.
+- With the phone app linked, the lyrics' site is now asked over the phone's own internet (`lyrics-net.js` `PhoneWay`; helper 0.15.50 `lyrics-way.js`, `POST /msg/lyrics`; phone app 1.44 `Lyrics.java`). The phone is told in its own round that the car wants it, then waits at the car for requests; it asks lrclib.net's search only and sends back what the app reads. The hotspot goes first when it is there; the phone when that does not get through, for ten minutes.
+- The lyrics screen says which way is used, and names the phone app when there is none.
+- `bundle.js`: FineVu's camera data left out of the phone app, as the public list's is.
+- Not tried in a car or on a real phone. Tests: `lyrics-phone`, the phone app's `LyricsTest`.
 
 ## HUD Redline 1.7.35 (1.7.34 taken back, a note that BC mode is set apart)
 

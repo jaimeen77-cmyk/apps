@@ -74,7 +74,7 @@ class Controller {
         // Keep the latest ownership through a drop: a new layer need not
         // produce another target event if the native slot has not changed.
     }
-    /** (1.7.36) others-off.js: the HUD face and its picture as overlay layers from z on, above that one; null: as before. In place. */
+    /** (1.7.39) others-off.js: the HUD face and its picture as overlay layers from z on, above that one; null: as before. In place. */
     lift(z) {
         z = z || 0; if (z === (this.lifted || 0)) return; this.lifted = z;
         const at = (ref, up, own) => { if (ref) this.client.set(ref, z ? { klass: 'overlay', z: z + up } : { klass: 'content', z: own }); };
@@ -180,7 +180,7 @@ class Controller {
         if (!this.ref) {
             // Preserve alpha inside the image too; shrink its footprint so the
             // frame/text do not extend into the factory dials as 0.5.0 did.
-            const lifted = hud && !!this.lifted;   // (1.7.36) others-off.js
+            const lifted = hud && !!this.lifted;   // (1.7.39) others-off.js
             this.ref = this.client.image({ target: cfg.displayTarget, klass: panel || lifted ? 'overlay' : 'content', z: lifted ? this.lifted : 100,
                 x: rect.x, y: rect.y, w: rect.w, h: rect.h, iw: painter.W, ih: painter.H, sampling: 'bilinear',
                 // An exclusive image keeps its last complete frame if a write

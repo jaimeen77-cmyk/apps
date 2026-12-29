@@ -1,5 +1,5 @@
 'use strict';
-// (1.7.36, the user: a danger or vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other
+// (1.7.39, the user: a danger or vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other
 // apps' pictures on the HUD too) cluster-render's exclusive hides every layer below it, whichever app's. Set on the alert
 // itself it would hide this app's own HUD face and features as well, so it is a layer of its own: a few black pixels
 // (black is no light on a HUD) above the other apps' and below all of ours. The other apps' HUD layers known are content
