@@ -157,7 +157,7 @@ final class Car {
                     @Override public String web(String url) throws java.io.IOException { return Link.web(c, url); }
                 };
                 code = !maybeNear(c) ? NO_WIFI : Link.round(c, ask);
-                if (code == UNREACHABLE || code == NO_WIFI) { int m = Moved.look(c, false); if (m == Moved.FOUND) code = Link.round(c, ask); else if (m == Moved.LOOKING) code = UNREACHABLE; }
+                if (code == UNREACHABLE || code == NO_WIFI) { int m = Moved.look(c, Auto.on); if (m == Moved.FOUND) code = Link.round(c, ask); else if (m == Moved.LOOKING) code = UNREACHABLE; }
             } catch (Exception e) { Note.add(c, "phone state: " + e.getClass().getSimpleName()); }
             done.result(code);
         });

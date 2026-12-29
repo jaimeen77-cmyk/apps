@@ -130,6 +130,7 @@ public final class MainActivity extends Activity {
         said = !ok ? "연결 정보가 맞지 않습니다. 차 화면의 QR을 다시 찍어 주세요." : tab == MESSAGE ? "차를 등록했습니다. 시험 메시지를 보내 보세요." : "차를 등록했습니다. 이제 알림 접근을 허용해 주세요.";
     }
 
+    private boolean free() { return getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()); }
     private boolean allowed() { return getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(new ComponentName(this, Listener.class)); }
 
     /** Drawn anew after each change; the same tab stays where it was scrolled to. */
@@ -282,7 +283,12 @@ public final class MainActivity extends Activity {
         now = fact("지금 연결", "", true);
         String last = Link.lastTimes(this);
         if (paired && last != null) fact("마지막 연결", last, true);
-        if (paired) note("차에서 폰이 차 Wi-Fi에 연결되면 저절로 연결됩니다.", GREY);
+        if (paired) { fact("안드로이드 오토", Auto.on ? "연결됨" : "연결 안 됨", Auto.on); note("안드로이드 오토나 차 Wi-Fi에 연결되면 저절로 연결됩니다. 앱을 열지 않아도 됩니다.", GREY); }
+        // (1.45) a phone saves battery by holding an app back while its screen is off: the user may let this one be
+        if (paired && !free()) {
+            button("화면이 꺼져 있어도 연결 유지하기", RED, () -> { try { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, mine())); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } });
+            note("누른 뒤 '허용'을 고르세요. 배터리 절약 때문에 폰 화면이 꺼진 동안 연결이 늦어지는 것을 막습니다.", GREY);
+        } else if (paired) fact("화면이 꺼져 있을 때", "연결 유지", true);
         if (!paired || again) register();
         else button("차 다시 등록하기", BUTTON, () -> { again = true; show(); });
         fact("알림 접근", ok ? "허용됨" : "꺼짐", ok);

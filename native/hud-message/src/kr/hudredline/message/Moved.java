@@ -11,7 +11,8 @@ import java.util.TreeSet;
 /** (1.42, the user: "Android Auto is connected, but the app does not link with the car") The registered car answers at another
  *  address than the one kept with its key: it is looked for in the network the phone is in now, and its new address is kept once
  *  it has proved to hold the same key. Nothing is registered anew. In the background only the one that gives out the Wi-Fi and the
- *  neighbours on this phone's own hotspot are asked; all of a Wi-Fi's addresses only while the app is on the screen. */
+ *  neighbours on this phone's own hotspot are asked; all of a Wi-Fi's addresses only while the app is on the screen or (1.45)
+ *  Android Auto is connected. */
 final class Moved {
     static final int NO = 0, LOOKING = 1, FOUND = 2;
     private static final long EVERY_MS = 20000;

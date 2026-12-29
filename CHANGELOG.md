@@ -28,6 +28,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
 - Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
 
+## HUD Redline 1.7.41 (the phone app links as soon as Android Auto does)
+
+- The user: Android Auto connected, the phone app not linked, so no lyrics; it linked after some trying about. The app went by the Wi-Fi's own news, gave up after 6 tries (no Wi-Fi of the car's) or about 6 minutes, and looked through all of a Wi-Fi's addresses only while it was open. Which of these it was on that phone is not known.
+- Phone app 1.45 (`Auto.java`): Android Auto's own word whether it is connected (the state androidx.car.app's CarConnection reads). Once connected the car is looked for at once, at all addresses, with the phone kept awake up to 10 minutes, and not given up; then a round every 45 s instead of 3 minutes, so the car's wish for lyrics is known soon.
+- A button in the connection tab lets the user take the app out of the phone's battery saving, which may hold it back while the screen is off.
+- The user's later photo (the lyrics screen opened, then it linked): that screen only shows the state and starts nothing; four songs were already waiting there.
+- Lead-car helper 0.15.51 carries it. The car app is otherwise 1.7.40. Not tried in a car or on a real phone. Test: the phone app's `AutoTest`.
+
 ## HUD Redline 1.7.40 (the RPM gauge in 30 rpm steps by default)
 
 - The user: "each 30 rpm of change, at 20 frames a second, as the default". **RPM gauge steps** (Hidden settings) is 30 by default, was 60 since 1.5.99; **RPM gauge frames** stays 20. A value chosen there before is kept.
