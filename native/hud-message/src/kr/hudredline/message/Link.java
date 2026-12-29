@@ -12,6 +12,7 @@ import android.net.NetworkCapabilities;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -39,6 +40,10 @@ final class Link {
     // about 6 minutes, instead of longer and longer pauses; not in the car's network: a few times only
     private static final int FAST = 6, TRIES = 36, NO_WIFI_TRIES = 6;
     private static final long FAST_MS = 5000, SLOW_MS = 10000;
+    // (1.45) while Android Auto is connected the car is there: never given up, and a round more often, so that what the car wants
+    // (its lyrics) is known soon
+    private static final int AUTO_FAST = 12, AUTO_AGAIN = 12;
+    private static final long AUTO_MS = 30000, AUTO_EVERY_MS = 45000, AWAKE_MS = 10 * 60000;
     static final int NOT_ASKED = 0, OFF = 1, NO_PLACE = 2, FAILED = 3, GOT = 4;
     /** What became of the weather the last time, for the app's screen. */
     static volatile int said = NOT_ASKED;
@@ -133,14 +138,27 @@ final class Link {
     private long triedAt = -NUDGE_MS;
     private boolean open;
 
-    Link(Context c) { this.c = c; }
+    private final Auto auto;
+    private final PowerManager.WakeLock awake;
+    Link(Context c) {
+        this.c = c; auto = new Auto(c, this::auto);
+        awake = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hudmessage:auto"); awake.setReferenceCounted(false);
+    }
+    /** (1.45) Android Auto connected or gone: the car is looked for at once, awake until it answers (at most 10 minutes). */
+    private void auto() {
+        if (!open) return;
+        if (!Auto.on || !Car.paired(c)) { rest(); return; }
+        if (!with) awake.acquire(AWAKE_MS);
+        Moved.again(); soon(0);
+    }
+    private void rest() { if (awake.isHeld()) awake.release(); }
     /** Told when the car answers after it did not. */
     Runnable met;
     private boolean with;
     // (1.42) registered, or found at another address, while the app was on the screen: told at once
     private final SharedPreferences.OnSharedPreferenceChangeListener address = (p, k) -> { if ("url".equals(k)) main.post(() -> soon(500)); };
     void listen() {
-        open = true; soon(3000); Car.prefs(c).registerOnSharedPreferenceChangeListener(address);
+        open = true; soon(3000); auto.listen(); Car.prefs(c).registerOnSharedPreferenceChangeListener(address);
         if (power == null) { power = new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { changed(); } }; c.registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
     }
     // (1.36, the user: "the battery does not come") told as it changes, not only every 3 minutes; and the handler's clock stops
@@ -170,7 +188,7 @@ final class Link {
         SimpleDateFormat f = new SimpleDateFormat("HH:mm:ss", Locale.KOREA);
         return w == 0 ? null : "차 Wi-Fi " + f.format(new Date(w)) + " → " + (m == 0 ? "차 응답 기다리는 중" : "차 응답 " + f.format(new Date(m)));
     }
-    void close() { open = false; Car.prefs(c).unregisterOnSharedPreferenceChangeListener(address); main.removeCallbacks(go); alarm(false); if (power != null) { c.unregisterReceiver(power); power = null; } }
+    void close() { open = false; auto.close(); rest(); Car.prefs(c).unregisterOnSharedPreferenceChangeListener(address); main.removeCallbacks(go); alarm(false); if (power != null) { c.unregisterReceiver(power); power = null; } }
     /** The phone came into a Wi-Fi: the car may have forgotten the weather meanwhile. */
     void soon(long ms) { if (!open) return; tries = 0; again(); main.removeCallbacks(go); main.postDelayed(go, ms); }
     /** Any notification: a round when the last is long ago (the clock above stops while the phone sleeps). */
@@ -189,8 +207,13 @@ final class Link {
                 if (met != null) met.run();
                 tries = 0;   // the weather's own tries from here
             }
-            if (code != Car.OK) { if (tries < (code == Car.NO_WIFI ? NO_WIFI_TRIES : TRIES)) main.postDelayed(go, tries++ < FAST ? FAST_MS : SLOW_MS); }
-            else if (good) { tries = 0; main.postDelayed(go, EVERY_MS); }
+            if (with) rest();
+            if (code != Car.OK && Auto.on) {
+                if (tries >= TRIES && (tries - TRIES) % AUTO_AGAIN == 0) Moved.again();
+                main.postDelayed(go, tries < AUTO_FAST ? FAST_MS : tries < TRIES ? SLOW_MS : AUTO_MS); tries++;
+            }
+            else if (code != Car.OK) { if (tries < (code == Car.NO_WIFI ? NO_WIFI_TRIES : TRIES)) main.postDelayed(go, tries++ < FAST ? FAST_MS : SLOW_MS); }
+            else if (good) { tries = 0; main.postDelayed(go, Auto.on ? AUTO_EVERY_MS : EVERY_MS); }
             else if (tries < AGAIN.length) main.postDelayed(go, AGAIN[tries++]);
             else main.postDelayed(go, EVERY_MS);   // with the car, only the weather is missing
         }));
