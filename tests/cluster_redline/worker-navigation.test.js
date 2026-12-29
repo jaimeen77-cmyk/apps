@@ -47,6 +47,7 @@ function harness(options) {
         };
         if (name === 'path') return path;
         if (name === './outputs') return { Outputs };
+        if (name === './others-off') return require('../../apps/cluster_redline/others-off');
         if (name === './cluster_render_client') return { ClusterRender: FakeClient };
         if (name === './draw') return painter;
         if (name === './hud-compose') return Object.assign({}, painter, { W: 800, H: 353 });
