@@ -37,6 +37,7 @@ async function scenario(live, version, backend, withProgram, stopEarly, target, 
         if (name === 'path') return path;
         if (name === './cluster_render_client') return { ClusterRender: FakeClient };
         if (name === './outputs') return { Outputs };
+        if (name === './others-off') return require('../../apps/cluster_redline/others-off');
         if (name === './draw') return painter;
         if (name === './hud-compose') return Object.assign({}, painter, { W: 800, H: 353 });
         if(['./nav-dest','./nav-glow','./lane-guidance','./native-navigation','./projection-config','./hud-guidance','./route-events','./aux-info','./display-config'].includes(name))return require('../../apps/cluster_redline/'+name.slice(2));
