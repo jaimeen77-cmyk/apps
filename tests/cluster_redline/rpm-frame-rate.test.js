@@ -25,7 +25,7 @@ t.find(x => x.id === 'lock-9').run(); assert.strictEqual(v.rpmFrameRate, 30, 'ta
 p.change(-1); assert.strictEqual(v.rpmFrameRate, 25, 'turn down'); p.change(-1); p.change(-1); p.change(-1); assert.strictEqual(v.rpmFrameRate, 15, 'stops at 15');
 p.lockFocus = 0; for (let i = 0; i < 7; i++) p.move(1); assert.strictEqual(p.lockFocus, 7); p.activate(); assert.strictEqual(v.rpmFrameRate, 20, 'rotary press on 20');
 for (let i = 0; i < 3; i++) p.move(1); assert.strictEqual(p.lockFocus, 10, 'on to the steps row');
-// (1.6.3, the user) the rpm steps: 10 / 30 / 45 / 60 (30 since 1.7.37, the user; 60 before), the fifth row
+// (1.6.3, the user) the rpm steps: 10 / 30 / 45 / 60 (30 since 1.7.40, the user; 60 before), the fifth row
 assert.deepStrictEqual(D.RPM_STEPS, [10, 30, 45, 60]);
 assert.strictEqual(settings({}).rpmStep, 30); assert.strictEqual(settings({ rpmStep: '45' }).rpmStep, 45); assert.strictEqual(settings({ rpmStep: 20 }).rpmStep, 30); assert.strictEqual(settings({ rpmStep: 60 }).rpmStep, 60, 'a chosen 60 is kept');
 { const { Policy } = require(js + '/policy'), run = (step) => { const q = new Policy(); q.modeSample('SPORT_DYNAMIC', 0); const seen = new Set(); let t = 0; for (let r = 2000; r <= 2200; r += 5) { t += 50; q.rpmSample(r, t); seen.add(q.evaluate(t, true, settings(step ? { rpmStep: step } : {})).rpm); } return [...seen]; };

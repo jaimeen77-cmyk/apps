@@ -97,6 +97,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.26 (app 1.7.0): the phone app 1.21 only
 // 0.15.27 (app 1.7.2), 0.15.28 (app 1.7.3): the phone app 1.22, 1.23 only
 // 0.15.33 (app 1.7.10): the phone app 1.27 only
+// 0.15.50 (app 1.7.38): the lyrics' site asked over the phone's internet, phone app 1.44 (lyrics-way.js)
 // 0.15.49 (app 1.7.32): the public speed camera list's own CSV, uploaded the same way (cams.js)
 // 0.15.48 (app 1.7.31): the phone app 1.42 only
 // 0.15.47 (app 1.7.29): the phone app 1.41 only
@@ -129,7 +130,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.14.29 (app 1.6.62): nav-capture.log without road names or coordinates in the raw values, before the junction values join it (nav-capture.js)
 // 0.15.9 (app 1.6.78): the phone app 1.7 (tabs, updates itself)
 // 0.15.10 (app 1.6.81): the phone app 1.8 (says whether the car answers now)
-const VERSION = '0.15.49', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+const VERSION = '0.15.50', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -643,7 +644,7 @@ const messages = share.messages = new (require('./messages').Messages)((m) => { 
 let msgChild = null, msgAskedAt = 0;
 function syncMsg(on, c) {
     messages.weather = on && !!(c && c.linkWeather === true);   // 0.15.11
-    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true), !!(c && c.msgRec === true), c && c.msgPairAt);
+    messages.sync(on, on ? require('./share').folderOf(c) : null, !!(c && c.msgPair === true), !!(c && c.msgRec === true), c && c.msgPairAt); messages.lyrics.sync(on && !!(c && c.lyrics === true));   // 0.15.50
     if (messages.on) { msgAskedAt = Date.now(); if (msgChild || messages.roller.child === 'none') return;
         let list = []; try { list = messages.specs(process.env.REDLINE_OAP_ROOT); } catch (e) {}
         if (!list.length) { messages.roller.child = 'none'; messages.note('car', 'roller: not in this car\'s descriptions'); return; }
@@ -720,7 +721,7 @@ function stopChild() { if (!child) return; endChild(child); }
 const SLOW_MS = 1000; let slowAt = 0, probeChanged = false;
 function message(full) { const now = Date.now(), slow = !!full || now - slowAt >= SLOW_MS; if (slow) slowAt = now; const probeDirty = probeChanged; probeChanged = false; return JSON.stringify({ t: 'lead', v: VERSION, at: Date.now(), child: state.child, error: state.error, avail: state.avail, cam: state.cam, radar: state.radar, lane: state.lane, light: state.light, share: share.status(), position: state.position.on ? state.position : undefined, acc: state.acc.on ? state.acc : undefined, pdc: state.pdc.on ? state.pdc : undefined, turn: state.turn.on ? state.turn : undefined, probe: slow || probeDirty ? (probe.on ? probe.status(!slow) : undefined) : undefined, ar: slow ? (arLog.on ? arLog.status() : undefined) : undefined, power: slow ? (powerLog.on ? powerLog.status() : undefined) : undefined, capture: slow ? (navCapture.on ? navCapture.status() : undefined) : undefined, phoneCheck: slow && phoneCheck.on ? phoneCheck.status() : undefined, keep: slow ? undefined : 1 }) + '\n'; }
 // the app's commands (0.5.0), one JSON line each: {t: 'cmd', share: bool, file: its nav-probe.log}
-function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (c && c.t === 'hold') { messages.hold(Number(c.ms) || 0); return; } if (c && c.t === 'reply') { messages.replyTo(c); return; } if (c && c.t === 'screenNow') { messages.screens.screenNow(c); return; } if (c && c.t === 'screensGet') { messages.screens.tell(); return; } if (c && c.t === 'msgLog') { messages.note('hud', c.s); return; } if (!c || c.t !== 'cmd') return;
+function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { return; } if (c && c.t === 'hold') { messages.hold(Number(c.ms) || 0); return; } if (c && c.t === 'reply') { messages.replyTo(c); return; } if (c && c.t === 'screenNow') { messages.screens.screenNow(c); return; } if (c && c.t === 'screensGet') { messages.screens.tell(); return; } if (c && c.t === 'lyricsGet') { messages.lyrics.ask(c); return; } if (c && c.t === 'msgLog') { messages.note('hud', c.s); return; } if (!c || c.t !== 'cmd') return;
     if (typeof c.share === 'boolean') share.sync(c.share, c);   // 0.8.0: {dir} (its two logs); 0.5.0's {file} still taken
     if (c.msg === true || messages.on) syncMsg(c.msg === true, c);
     if (typeof c.position === 'boolean') syncPos(c.position);

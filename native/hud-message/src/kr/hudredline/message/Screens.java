@@ -124,10 +124,15 @@ final class Screens {
     }
     private static JSONObject question(Context c, boolean list) throws JSONException {
         JSONObject all = new JSONObject(load(c)); JSONArray l = all.optJSONArray("list");
-        String phone = Car.prefs(c).getString("phone", null);
-        if (phone == null) { phone = UUID.randomUUID().toString(); Car.prefs(c).edit().putString("phone", phone).apply(); }
+        String phone = phone(c);
         JSONObject has = car, o = new JSONObject().put("screens", true).put("phone", phone).put("v", all.optString("v", "none")).put("now", has == null ? "" : has.optString("v"));
         return list ? o.put("list", l == null ? new JSONArray() : l) : o;
     }
-    private static boolean charging(Context c) { Intent i = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); return i != null && i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0; }
+    /** Which phone this is, for the car. */
+    static synchronized String phone(Context c) {
+        String phone = Car.prefs(c).getString("phone", null);
+        if (phone == null) { phone = UUID.randomUUID().toString(); Car.prefs(c).edit().putString("phone", phone).apply(); }
+        return phone;
+    }
+    static boolean charging(Context c) { Intent i = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); return i != null && i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0; }
 }

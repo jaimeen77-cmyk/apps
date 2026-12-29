@@ -17,14 +17,21 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.43) on the phone. Update the lead-car helper to 0.15.49 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.44) on the phone. Update the lead-car helper to 0.15.50 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.37: the RPM gauge moves in finer steps
+## 1.7.40: the RPM gauge moves in finer steps
 
 - The RPM gauges and the rpm number now move **each 30 rpm** by default (was 60), at **20 frames a second**, on the HUD and the cluster.
 - A value you chose in Hidden settings is kept. To use less CPU, choose 60 at **RPM gauge steps** there. Not tried in a car yet.
+
+## 1.7.38: lyrics without the hotspot
+
+- Lyrics used to need the car on the phone's hotspot; with Android Auto alone it stayed at **waiting for the internet**.
+- Now the **HUD message app (1.44)** linked with the car fetches them over the phone's own internet. On a hotspot the car still fetches them itself, and uses the phone app when that does not get through.
+- Only the title and the artist go to the site (lrclib.net), as before. An iPhone has no such app and still needs the hotspot.
+- Needs phone app 1.44 and lead-car helper 0.15.50. Not tried in a car or on a real phone yet.
 
 ## 1.7.35: a note that BC mode is set separately
 

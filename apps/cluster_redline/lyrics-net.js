@@ -3,6 +3,9 @@
 // hotspot; the package says "mguInternet": true, tools/store-build.js). The Store writes this app's lease (uplink.json) in
 // its data folder; the head unit's own resolver does not know public names, so the name is asked of the lease's servers.
 // Only that host, port 443, public addresses, the certificate checked.
+// (1.7.38, the user: "the car is connected, yet: waiting for the internet") without that hotspot, or when it does not get
+// through, the paired phone app (HUD Message 1.44) asks the site over the phone's own internet (PhoneWay; the helper 0.15.50,
+// lyrics-way.js): so Android Auto's or the car's own Wi-Fi to the phone is enough.
 const fs = require('fs'), path = require('path'), net = require('net');
 const HOST = 'lrclib.net', TIMEOUT_MS = 12000, MAX_BODY = 1024 * 1024, DNS_MS = 300000, SYSTEM_LEASE = '/run/mgu-uplink/lease.json';
 // the public roots of the site's certificate (Google Trust Services, Let's Encrypt), for a head unit whose Node is older than them
@@ -33,17 +36,43 @@ function request(ip, p, ca) {
         const t = setTimeout(() => { req.abort(); end(Object.assign(new Error('timeout'), { code: 'timeout' })); }, TIMEOUT_MS);
         req.on('error', (e) => end(e)); req.end(); });
 }
+const PHONE_MS = 25000, FRESH_MS = 5000, FAILED_MS = 600000;
+class PhoneWay {
+    // send(object): a line to the helper, false: it is not there
+    constructor(send, clock, wait) { this.send = send; this.clock = clock || Date.now; this.wait = wait || PHONE_MS; this.n = Date.now() % 1e9; this.open = null; this.seen = -Infinity; }
+    /** The helper's word, each frame: {on}: a phone waits for a request; age: how old it is (ms). */
+    there(status, age) { if (status && status.on === true && age < FRESH_MS) this.seen = this.clock(); }
+    ready() { const d = this.clock() - this.seen; return d >= 0 && d < FRESH_MS; }
+    get(p) {
+        this.end({ error: 'phone' }); const n = ++this.n;
+        return new Promise((ok, no) => {
+            const o = this.open = { n, ok, no, timer: setTimeout(() => { if (this.open === o) this.end({ error: 'phone timeout' }); }, this.wait) };
+            if (this.send({ t: 'lyricsGet', n, path: p }) === false) this.end({ error: 'phone' });
+        });
+    }
+    end(m) { const o = this.open; if (!o) return; this.open = null; clearTimeout(o.timer); if (typeof m.body === 'string') o.ok({ status: m.status, body: m.body }); else o.no(Object.assign(new Error('phone'), { code: String(m.error || 'phone').slice(0, 40) })); }
+    /** The phone's answer: {n, status, body} or {n, error}. */
+    event(m) { if (this.open && m.n === this.open.n) this.end(m); }
+}
 const UNKNOWN_CA = /^(UNABLE_TO_|SELF_SIGNED|CERT_UNTRUSTED|DEPTH_ZERO)/;
 class LyricsNet {
-    constructor(dataDir, opts) { const o = opts || {}; this.own = path.join(dataDir, 'uplink.json'); this.system = o.system || SYSTEM_LEASE; this.resolve = o.resolve || resolve; this.request = o.request || request; this.addr = null; this.roots = false; }
+    constructor(dataDir, opts) { const o = opts || {}; this.own = path.join(dataDir, 'uplink.json'); this.system = o.system || SYSTEM_LEASE; this.resolve = o.resolve || resolve; this.request = o.request || request; this.addr = null; this.roots = false; this.phone = o.phone || null; this.failedAt = null; }
     lease() { const l = json(this.own); return l && typeof l.ip === 'string' && net.isIP(l.ip) && servers(l).length ? l : null; }
-    /** 'ok'; 'unrouted': the car is online but the Store has not given this app its way out; 'offline'. */
-    ready() { if (this.lease()) return 'ok'; const s = json(this.system); return s && s.ip ? 'unrouted' : 'offline'; }
+    /** Whether the phone's way is wanted: no way of the car's own, or it did not get through in the last ten minutes. */
+    needPhone() { const d = Date.now() - this.failedAt; return !this.lease() || this.failedAt !== null && d >= 0 && d < FAILED_MS; }
+    /** 'ok'; 'phone': over the phone app; 'unrouted': the car is online but the Store has not given this app its way out; 'offline'. */
+    ready() { if (this.lease()) return 'ok'; if (this.phone && this.phone.ready()) return 'phone'; const s = json(this.system); return s && s.ip ? 'unrouted' : 'offline'; }
     get(p) {
-        const l = this.lease(), now = Date.now(); if (!l) return Promise.reject(Object.assign(new Error('offline'), { code: 'offline' }));
+        const l = this.lease(), over = () => this.phone && this.phone.ready();
         if (typeof p !== 'string' || !/^\/api\/[\x21-\x7e]*$/.test(p)) return Promise.reject(Object.assign(new Error('path'), { code: 'path' }));
+        if (!l) return over() ? this.phone.get(p) : Promise.reject(Object.assign(new Error('offline'), { code: 'offline' }));
+        if (over() && this.needPhone()) return this.phone.get(p);
+        return this.direct(p, l).then((r) => { this.failedAt = null; return r; }, (e) => { this.failedAt = Date.now(); if (over()) return this.phone.get(p); throw e; });
+    }
+    direct(p, l) {
+        const now = Date.now();
         const a = this.addr && now - this.addr.at < DNS_MS && now >= this.addr.at ? Promise.resolve(this.addr.ip) : Promise.resolve(this.resolve(HOST, servers(l))).then((ip) => { this.addr = { ip, at: now }; return ip; });
         return a.then((ip) => this.request(ip, p, this.roots ? ROOTS : null).catch((e) => { if (this.roots || !UNKNOWN_CA.test(e.code || '')) throw e; return this.request(ip, p, ROOTS).then((r) => { this.roots = true; return r; }); })).catch((e) => { this.addr = null; throw e; });
     }
 }
-module.exports = { LyricsNet, publicIp, ROOTS, HOST };
+module.exports = { LyricsNet, PhoneWay, publicIp, ROOTS, HOST };

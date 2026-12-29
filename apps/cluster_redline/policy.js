@@ -150,7 +150,7 @@ const RPM_EASE_MS = 70, RPM_SNAP = 3000;
 // (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) back to 10 rpm steps and 30 frames from 20 rpm away
 // (1.5.99, the user: the CPU while driving; probe 1.5.98: the gauge's repaints a whole HUD each, about 20 ms, up to
 // 8.7 a second) 60 rpm steps (about 2 pixels of a gauge), and 20 frames a second only 60 rpm or more away
-// (1.7.37, the user: each 30 rpm, at 20 frames a second) 30 rpm steps, and the 20 frames from that same step away; the
+// (1.7.40, the user: each 30 rpm, at 20 frames a second) 30 rpm steps, and the 20 frames from that same step away; the
 // other steps of Hidden settings likewise, never under 30 (the 10 rpm step would keep the idle rpm at 20 frames)
 const RPM_STEP = 30, RPM_MOVING_LEAST = 30;
 class Policy {

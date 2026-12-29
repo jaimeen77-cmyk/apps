@@ -78,8 +78,9 @@ function onlyOne(list, title, dur) {
     const hit = pick(list, title, dur); if (!hit) return null; const who = (x) => bare(cleanArtist(x.artistName).replace(/\(.*$/, ''));
     return list.every((x) => !x || !pick([Object.assign({}, x, { syncedLyrics: 'x' })], title, dur) || who(x) === who(hit)) ? hit : null;
 }
+const online = (s) => s === 'ok' || s === 'phone';
 class Lyrics {
-    /** net: { ready() -> 'ok' | 'offline' | 'unrouted', get(path) -> Promise<{status, body}> } */
+    /** net: { ready() -> 'ok' | 'phone' (1.7.38, over the phone app) | 'offline' | 'unrouted', get(path) -> Promise<{status, body}> } */
     constructor(dataDir, net, canDraw) {
         this.dir = path.join(dataDir, 'lyrics'); this.net = net; this.canDraw = canDraw || drawable; this.songs = null; this.song = null; this.busy = false; this.nextAt = 0; this.fails = 0; this.error = null; this.state = 'offline'; this.lookedAt = -Infinity; this.gen = 0;
     }
@@ -114,8 +115,8 @@ class Lyrics {
                 this.save();
             }
         }
-        if (wall - this.lookedAt >= 5000 || wall < this.lookedAt) { this.lookedAt = wall; const was = this.state; try { this.state = this.net.ready(); } catch (e) { this.state = 'offline'; } if (this.state === 'ok' && was !== 'ok') { this.fails = 0; this.nextAt = wall; } }
-        if (!this.busy && this.state === 'ok' && wall >= this.nextAt) this.fetchOne(wall);
+        if (wall - this.lookedAt >= 5000 || wall < this.lookedAt) { this.lookedAt = wall; const was = this.state; try { this.state = this.net.ready(); } catch (e) { this.state = 'offline'; } if (online(this.state) && !online(was)) { this.fails = 0; this.nextAt = wall; } }
+        if (!this.busy && online(this.state) && wall >= this.nextAt) this.fetchOne(wall);
     }
     wanted() { const s = this.song; if (s && this.songs[s.key] && this.songs[s.key].state === 'want') return s.key; return Object.keys(this.songs).filter((k) => this.songs[k].state === 'want').sort((a, b) => this.songs[b].heard - this.songs[a].heard)[0] || null; }
     fetchOne(wall) {
