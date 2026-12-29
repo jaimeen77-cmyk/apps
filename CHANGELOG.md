@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.39 (warnings and greetings hide other apps on the HUD)
+
+- The user: a danger alert, a vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other apps on the HUD too; the greeting and the goodbye also hide the cluster.
+- While one of them shows, other apps' HUD pictures drawn through `cluster-render` (Waze on Map, the original Redline) are hidden, and come back after it. Our own layout and features stay as they were. A cut-in or pedestrian warning on the lane picture counts too; the engine warm-up badge alone does not.
+- How: a layer of a few black pixels, `exclusive`, above the others and below all of ours (`others-off.js`); the HUD face, a content layer, is lifted above it meanwhile (`controller.js` `lift`).
+- The cluster's greeting already hid the layers below it; its layer is now higher (z 900, was 120), so apps drawn above 120 go too.
+- The car's own displays (speed, limit, ACC) stay, and so does an app that draws in the `alert` class or higher than ours. Not in a drive mode on the stock display, nor in the settings' preview. No setting.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `others-off`.
+- 위험 알림, 차량 알림, 문 열림, 주차 레이더, 환영 인사, 작별 인사가 나오는 동안 HUD의 다른 앱 그림(Waze 등)을 가립니다. 환영·작별 인사는 계기판의 다른 앱 그림도 더 확실히 가립니다. 순정 표시는 그대로입니다.
+
 ## Seats Easy Access 0.20.0 (cars where Comfort never sees the ignition)
 
 - The G30 530i (ID6.5) of 0.19.2 / 0.19.3: Comfort said off all along, while the head unit's power state read `FULL_ON_USER_ON` with the ignition on and `ENTERTAINMENT_MODE_USER_..` once switched off. On such a car the power state now stands in for Comfort's `carOn`: the exit position at the switch-off, the memory on the door shut or 8 s after the ignition on.

@@ -1088,6 +1088,8 @@ Whether the Redline HUD covers the stock map's HUD map (Waze and others):
 
 The cruise control (ACC) showing does not change it.
 
+Since 1.7.39, while a danger alert, a vehicle alert, an open door, the parking radar, the greeting or the goodbye shows, other apps' HUD pictures are hidden whatever this is set to. The car's own displays are not.
+
 ### 5-6. HUD · give way to ACC
 
 ![HUD · give way to ACC](../screenshots/cluster_redline/manual/t1-acc-en.jpg)
