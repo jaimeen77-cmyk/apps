@@ -18,6 +18,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
 - Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
 
+## HUD Redline 1.7.38 (lyrics over the phone app, no hotspot needed)
+
+- The user: Android Auto connected, the hotspot off, and the lyrics screen says the internet is not connected. The lyrics only used the Store's uplink, the car on the phone's hotspot.
+- With the phone app linked, the lyrics' site is now asked over the phone's own internet (`lyrics-net.js` `PhoneWay`; helper 0.15.50 `lyrics-way.js`, `POST /msg/lyrics`; phone app 1.44 `Lyrics.java`). The phone is told in its own round that the car wants it, then waits at the car for requests; it asks lrclib.net's search only and sends back what the app reads. The hotspot goes first when it is there; the phone when that does not get through, for ten minutes.
+- The lyrics screen says which way is used, and names the phone app when there is none.
+- `bundle.js`: FineVu's camera data left out of the phone app, as the public list's is.
+- Not tried in a car or on a real phone. Tests: `lyrics-phone`, the phone app's `LyricsTest`.
+
 ## HUD Redline 1.7.35 (1.7.34 taken back, a note that BC mode is set apart)
 
 - The user: take 1.7.34 back, and say where the features are set that BC mode has to be set separately. The names of the screens that differ and the button that set them the same are gone from the **Traffic light** screen; the settings work as in 1.7.33.
