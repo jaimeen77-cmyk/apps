@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.37: the RPM gauge moves in finer steps
+
+- The RPM gauges and the rpm number now move **each 30 rpm** by default (was 60), at **20 frames a second**, on the HUD and the cluster.
+- A value you chose in Hidden settings is kept. To use less CPU, choose 60 at **RPM gauge steps** there. Not tried in a car yet.
+
 ## 1.7.35: a note that BC mode is set separately
 
 - Every screen where a feature is set now says that BC mode and the drive modes set apart are set in **HUD display setting**.

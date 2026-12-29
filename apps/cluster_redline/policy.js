@@ -18,7 +18,7 @@ const PROFILES = {
 };
 // Zero RPM settings mean the selected profile's defaults, rather than engine-off.
 const FRAME_RATE = 15;   // (1.5.94, the user: the CPU; probe-7: the frame's checks 18-24 % of a core whatever the layout) 15 a second (was 20); 30 while the rpm moves, 5 with nothing shown
-const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 60, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, shiftGoal: 'accel', shiftCap: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, soundTpms: 'off', soundTpmsId: 16, soundIce: 'off', soundIceId: 16, soundRest: 'off', soundRestId: 16, soundBattery: 'off', soundBatteryId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
+const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 30, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, shiftGoal: 'accel', shiftCap: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, soundTpms: 'off', soundTpmsId: 16, soundIce: 'off', soundIceId: 16, soundRest: 'off', soundRestId: 16, soundBattery: 'off', soundBatteryId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
 Object.assign(DEFAULTS,{hudTrafficMode:'off'});
 Object.assign(DEFAULTS, { sportClusterOutput: 'redline', sportHudOutput: 'stock', allClusterOutput: 'stock', allHudOutput: 'stock',
     clusterOffsetX: 0, clusterOffsetY: 0, clusterWidthScale: 80, clusterHeightScale: 80,
@@ -150,7 +150,9 @@ const RPM_EASE_MS = 70, RPM_SNAP = 3000;
 // (1.5.88, the user: the CPU's real causes fixed in 1.5.84-1.5.87) back to 10 rpm steps and 30 frames from 20 rpm away
 // (1.5.99, the user: the CPU while driving; probe 1.5.98: the gauge's repaints a whole HUD each, about 20 ms, up to
 // 8.7 a second) 60 rpm steps (about 2 pixels of a gauge), and 20 frames a second only 60 rpm or more away
-const RPM_STEP = 60, RPM_MOVING = 60;
+// (1.7.37, the user: each 30 rpm, at 20 frames a second) 30 rpm steps, and the 20 frames from that same step away; the
+// other steps of Hidden settings likewise, never under 30 (the 10 rpm step would keep the idle rpm at 20 frames)
+const RPM_STEP = 30, RPM_MOVING_LEAST = 30;
 class Policy {
     constructor() { this.eDrive = false; this.reset(); }   // eDrive: the car recognised as one (hv-battery.js, 1.6.113)
     reset() { this.drawn = null; this.mode = null; this.rpm = null; this.modeAt = null; this.rpmAt = null; this.activeSince = null; this.runningSeen = false; }
@@ -175,7 +177,7 @@ class Policy {
         return d.shown;
     }
     /** (1.5.32) the drawn rpm still on its way to the car's (the background app then draws more often) */
-    rpmMoving() { return !!(this.drawn && this.rpm !== null && Math.abs(this.rpm - this.drawn.v) > RPM_MOVING); }
+    rpmMoving() { return !!(this.drawn && this.rpm !== null && Math.abs(this.rpm - this.drawn.v) >= Math.max(RPM_MOVING_LEAST, this.rpmStep || RPM_STEP)); }
     rpmSample(rpm, now) {
         if (this.drawn && this.rpm !== null) this.shownRpm(now);   // eased up to now towards the old value, then on from there
         this.rpm = typeof rpm === 'number' && isFinite(rpm) && rpm >= 0 && rpm <= 10000 ? rpm : null;

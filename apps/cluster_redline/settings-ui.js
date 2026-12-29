@@ -16,7 +16,7 @@ const hiddenCluster=()=>true;   // (1.5.59, the user: the English edition as the
 //  - Cluster settings menu (clusterMenu, off): the CLUSTER tab and the car's CLUSTER bar button only when on.
 // The English edition has none of them (everything shown, nothing locked).
 const driveLockable=()=>true,   // (1.5.59) the Hidden settings (drive lock, HUD animation, cluster menu) in both editions
- HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'],HIDDEN_CHOICES=[['rpmFrameRate','RPM_FRAME_RATES',20],['rpmStep','RPM_STEPS',60]],LOCK_STOPS=6+4*HIDDEN_CHOICES.length;   // three switches (two stops each), then four stops for each choice row: (1.6.2) the rpm frames, (1.6.3) the rpm steps
+ HIDDEN_KEYS=['driveLock','hudAnimation','clusterMenu'],HIDDEN_CHOICES=[['rpmFrameRate','RPM_FRAME_RATES',20],['rpmStep','RPM_STEPS',30]],LOCK_STOPS=6+4*HIDDEN_CHOICES.length;   // three switches (two stops each), then four stops for each choice row: (1.6.2) the rpm frames, (1.6.3) the rpm steps
 const SCREEN_UNDO='screen-undo.json',SCREEN_IN='screen-in.txt';
 const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','CLUSTER display setting','NAV display setting','Favorites','Hidden settings'],FAV_TAB=4,LOCK_TAB=5,LOCK_KMH=5,LOCK_FRESH_MS=10000,FAV_COUNT=5,FAV_COLS=3,FAV_GAP=1500,FAV_ARM=4000;
 // 1.3.48: Basic is App operation, Settings per driver and two menus (HUD lamps, Vehicle preset); the HUD and Cluster
@@ -281,7 +281,7 @@ class SettingsPage{
  setDriveLock(on){this.setHidden(0,on);}
  setHidden(row,on){const k=HIDDEN_KEYS[row];if(!k)return;this.settings.set(k,on?'on':'off');this.lockFocus=row*2+(on?0:1);this.changed();}
  // (1.6.2, the user) the rpm gauge's frames a second while the rpm moves: 15 / 20 (as before) / 25 / 30, in Hidden settings
- // (1.6.3, the user) the rpm gauge's steps: drawn again each 10 / 30 / 45 / 60 rpm (60 as before)
+ // (1.6.3, the user) the rpm gauge's steps: drawn again each 10 / 30 / 45 / 60 rpm (30 since 1.7.37, was 60)
  choiceOf(i){const c=HIDDEN_CHOICES[i],L=D[c[1]],v=Number(this.settings.get(c[0]));return L.includes(v)?v:c[2];}
  setChoice(i,v){const c=HIDDEN_CHOICES[i],L=c&&D[c[1]];if(!L||!L.includes(v))return;this.settings.set(c[0],v);this.lockFocus=6+i*4+L.indexOf(v);this.changed();}
  choiceStep(i,delta){const L=D[HIDDEN_CHOICES[i][1]],k=L.indexOf(this.choiceOf(i));this.setChoice(i,L[Math.max(0,Math.min(L.length-1,k+(delta>0?1:-1)))]);}

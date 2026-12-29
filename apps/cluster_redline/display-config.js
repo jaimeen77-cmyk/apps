@@ -273,7 +273,7 @@ function normalize(raw,out){
  // usually UTC); the English version keeps the head unit's time.
  out.clockZone=['auto','utc9'].includes(raw.clockZone)?raw.clockZone:require('./strings').language()==='ko'?'utc9':'auto';
  // (1.4.54) the Korean edition has no Animation on the HUD (Korea's rule against video while driving): a saved one falls back
- out.hudAnimation=raw.hudAnimation==='on'?'on':'off';out.clusterMenu=raw.clusterMenu==='on'?'on':'off';out.driveLock=raw.driveLock==='off'?'off':'on';out.rpmFrameRate=RPM_FRAME_RATES.includes(Number(raw.rpmFrameRate))?Number(raw.rpmFrameRate):20;out.rpmStep=RPM_STEPS.includes(Number(raw.rpmStep))?Number(raw.rpmStep):60;   /* (1.6.3) the rpm drawn moves on by this much */   // (1.6.2, the user) the rpm gauge's frames while the rpm moves, in Hidden settings
+ out.hudAnimation=raw.hudAnimation==='on'?'on':'off';out.clusterMenu=raw.clusterMenu==='on'?'on':'off';out.driveLock=raw.driveLock==='off'?'off':'on';out.rpmFrameRate=RPM_FRAME_RATES.includes(Number(raw.rpmFrameRate))?Number(raw.rpmFrameRate):20;out.rpmStep=RPM_STEPS.includes(Number(raw.rpmStep))?Number(raw.rpmStep):30;   /* (1.6.3) the rpm drawn moves on by this much */   // (1.6.2, the user) the rpm gauge's frames while the rpm moves, in Hidden settings
  // (1.5.0) unless Hidden settings -> HUD Animation layout is on
  out.hudDesign=HUD_ONLY_DESIGNS.includes(raw.hudDesign)&&!(raw.hudDesign==='rl-car'&&out.hudAnimation!=='on')?raw.hudDesign:'own';
  // My design (1.3.50-1.3.54) is part of the Animation (Car) layout since 1.3.55: its GIFs show there on the cluster

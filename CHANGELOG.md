@@ -18,6 +18,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
 - Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
 
+## HUD Redline 1.7.37 (the RPM gauge in 30 rpm steps by default)
+
+- The user: "each 30 rpm of change, at 20 frames a second, as the default". **RPM gauge steps** (Hidden settings) is 30 by default, was 60 since 1.5.99; **RPM gauge frames** stays 20. A value chosen there before is kept.
+- The 20 frames a second now start one chosen step away from the car's rpm (30 by default), was 60 whatever the step; never under 30, so the 10 rpm step does not hold an idling engine at 20 frames.
+- Cost, simulated: a steady climb of 200 rpm a second repaints the gauge 6.6 times a second, was 3.3. An idle wandering by 25 rpm either way repaints it about 80 times a minute, was 2. The 60 rpm step in Hidden settings still holds it.
+- The helper and the phone app are unchanged. Not tried in a car. Tests: `rpm-frame-rate`, `rpm-ease`.
+
 ## HUD Redline 1.7.35 (1.7.34 taken back, a note that BC mode is set apart)
 
 - The user: take 1.7.34 back, and say where the features are set that BC mode has to be set separately. The names of the screens that differ and the button that set them the same are gone from the **Traffic light** screen; the settings work as in 1.7.33.
