@@ -1,4 +1,4 @@
-# HUD Redline 1.7.39 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.40 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.50**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.39** at the top right means it is done.
+4. Open the app: **v1.7.40** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -185,7 +185,7 @@ It opens by itself once, the first time the app is opened after a new install. F
    | Animation layout | Off | On: Animation is offered in the HUD and cluster design lists. |
    | Cluster settings menu | Off | On: the CLUSTER display setting tab and the cluster button appear. |
    | RPM gauge frames | 20 | Frames a second while the rpm moves (15 / 20 / 25 / 30, 1.6.2); higher is smoother but uses more CPU. Unchanged screens (7) and nothing shown (5) stay as they are. |
-   | RPM gauge steps | 60 | The gauges and the rpm number drawn again each time the rpm moves this much (10 / 30 / 45 / 60 rpm, 1.6.3); smaller is smoother but uses more CPU. |
+   | RPM gauge steps | 30 | The gauges and the rpm number drawn again each time the rpm moves this much (10 / 30 / 45 / 60 rpm, 1.6.3); smaller is smoother but uses more CPU. 30 by default since 1.7.40 (was 60). |
 
    **All settings: default** sets these three back to their defaults too.
 
@@ -1543,7 +1543,7 @@ layout use more of the head unit's memory, so they are off and out of the menus 
 | Animation layout | Off | On: Animation is offered in the HUD and cluster design lists. |
 | Cluster settings menu | Off | On: the CLUSTER display setting tab and the CLUSTER button appear. |
 | RPM gauge frames | 20 | Frames a second while the rpm moves: 15 / 20 / 25 / 30 (1.6.2). |
-| RPM gauge steps | 60 | Drawn again each 10 / 30 / 45 / 60 rpm (1.6.3). |
+| RPM gauge steps | 30 | Drawn again each 10 / 30 / 45 / 60 rpm (1.6.3; 30 since 1.7.40, was 60). |
 
 **All settings: default** (Favorites) sets these three back to their defaults too.
 

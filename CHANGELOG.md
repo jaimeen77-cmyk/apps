@@ -28,6 +28,13 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - From the user's car's own interface list: the setter that may switch MSA is `FES.fesDriveStrategy` (`statusMSAActivation`). Not used here. See [the investigation](docs/START-STOP-INVESTIGATION.ko.md).
 - Not tried in a car. Test: `tests/msa_check/msa-check.test.js`.
 
+## HUD Redline 1.7.40 (the RPM gauge in 30 rpm steps by default)
+
+- The user: "each 30 rpm of change, at 20 frames a second, as the default". **RPM gauge steps** (Hidden settings) is 30 by default, was 60 since 1.5.99; **RPM gauge frames** stays 20. A value chosen there before is kept.
+- The 20 frames a second now start one chosen step away from the car's rpm (30 by default), was 60 whatever the step; never under 30, so the 10 rpm step does not hold an idling engine at 20 frames.
+- Cost, simulated: a steady climb of 200 rpm a second repaints the gauge 6.6 times a second, was 3.3. An idle wandering by 25 rpm either way repaints it about 80 times a minute, was 2. The 60 rpm step in Hidden settings still holds it.
+- The helper and the phone app are unchanged. Not tried in a car. Tests: `rpm-frame-rate`, `rpm-ease`.
+
 ## HUD Redline 1.7.38 (lyrics over the phone app, no hotspot needed)
 
 - The user: Android Auto connected, the hotspot off, and the lyrics screen says the internet is not connected. The lyrics only used the Store's uplink, the car on the phone's hotspot.
