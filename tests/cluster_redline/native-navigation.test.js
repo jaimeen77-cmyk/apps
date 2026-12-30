@@ -116,4 +116,26 @@ native.sample('conclusiveDart',dart('LEFT'),210);native.sample('guidanceState','
 assert(!native.read(220,true).visible);native.sample('conclusiveDart',dart('RIGHT'),230);assert(native.read(230,true).visible);
 native.sample('guidanceState','CALCULATING_ROUTE',240);assert(!native.read(240,true).visible);assert(native.read(240,true).needsStock);
 for(const stamp of [undefined,null,-1,NaN]){native.sample('guidanceState','ACTIVE',stamp);assert(!native.read(500,true).visible);assert(native.read(500,true).needsStock);}
+// (1.7.50) an app that sets only the metadata flag, the car naming its phone
+{const m=new NativeNavigation();m.projectionAvailability('CAR_PLAY',true,0);
+ m.projectionSample('CAR_PLAY','projectedGuidanceActive',false,0);m.projectionSample('CAR_PLAY','projectedGuidanceMetadataAvailable',true,0);
+ m.sample('guidanceState','INACTIVE',0);m.sample('guidingProvider','NONE',0);m.sample('conclusiveDart',dart('LEFT'),0);
+ assert(!m.read(1,true).active,'the flag alone, no phone named: not guiding');
+ m.sample('guidingProvider','CAR_PLAY',10);let r=m.read(10,true);assert(r.active&&r.known&&!r.visible);assert.strictEqual(r.reason,'navigation_maneuver_unknown');
+ m.sample('conclusiveDart',dart('RIGHT'),20);assert(m.read(20,true).visible);
+ m.projectionSample('CAR_PLAY','projectedGuidanceActive',false,30);m.projectionSample('CAR_PLAY','projectedGuidanceMetadataAvailable',true,30);assert(m.read(30,true).visible,'the same flags again keep it');
+ m.projectionSample('CAR_PLAY','projectedGuidanceMetadataAvailable',false,40);r=m.read(40,true);assert(!r.active&&!r.visible);
+ m.projectionSample('CAR_PLAY','projectedGuidanceMetadataAvailable',true,50);assert(m.read(50,true).active&&!m.read(50,true).visible,'not the old arrow');
+ m.projectionAvailability('ANDROID_AUTO',true,60);m.projectionSample('ANDROID_AUTO','projectedGuidanceActive',true,60);assert(!m.read(60,true).active,'the other phone says it guides');}
+// a route that said active and ended is over whatever its metadata says, until the guide changes
+{const m=ready('CAR_PLAY');m.projectionSample('CAR_PLAY','projectedGuidanceActive',false,10);assert(!m.read(10,true).active);
+ m.sample('guidingProvider','NONE',20);assert(!m.read(20,true).active);m.sample('guidingProvider','CAR_PLAY',30);assert(m.read(30,true).active);}
+// the car names no guide, its own navigation idle, one phone active
+for(const named of ['NONE','OTHER']){const m=new NativeNavigation();m.projectionAvailability('CAR_PLAY',true,0);m.projectionSample('CAR_PLAY','projectedGuidanceActive',true,0);
+ m.sample('guidingProvider',named,0);assert(!m.read(0,true).active,'its own navigation not known yet');
+ m.sample('guidanceState','INACTIVE',0);let r=m.read(1,true);assert(r.active);assert.strictEqual(r.provider,'CAR_PLAY');
+ m.sample('conclusiveDart',dart('LEFT'),10);assert(m.read(10,true).visible);m.sample('guidanceState','INACTIVE',11);assert(m.read(11,true).visible);
+ m.projectionSample('CAR_PLAY','projectedGuidanceActive',false,20);m.projectionSample('CAR_PLAY','projectedGuidanceActive',true,21);assert(!m.read(21,true).visible,'an unread end drops the arrow too');
+ m.sample('guidanceState','CALCULATING_ROUTE',30);assert(!m.read(30,true).active);m.sample('guidanceState','ACTIVE',40);assert.strictEqual(m.read(40,true).provider,named,'the car\'s own route is never overridden');
+ m.sample('guidanceState','INACTIVE',50);m.projectionAvailability('ANDROID_AUTO',true,50);m.projectionSample('ANDROID_AUTO','projectedGuidanceActive',true,50);assert(!m.read(50,true).active,'two phones: not guessed');}
 console.log('PASS: schema decoding plus nativeINACTIVE/projectedACTIVE AndroidAuto+CarPlay, matched-source gating, stale/false/loss/restart/provider races, unordered reads, retained projection facts and native-only routing');

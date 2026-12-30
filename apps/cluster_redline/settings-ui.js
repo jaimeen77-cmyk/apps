@@ -1747,13 +1747,15 @@ class SettingsPage{
   const s=this.liveState,c=s&&s.commonManeuver,m=s&&s.maneuver,r=s&&s.routeEvents;
   if(!c)return [tr('Guidance now')+': '+tr('waiting for the background app'),''];
   const P={NONE:'Car navigation',CAR_PLAY:'CarPlay',ANDROID_AUTO:'Android Auto'};
-  if(!c.active)return [tr('Guidance now')+': '+tr('no route guidance')+(c.provider&&P[c.provider]?' · '+tr(P[c.provider]):''),''];
+  // (1.7.50) what the car says of each phone's guidance (guiding / information), for an app whose guidance does not show
+  const pj=(s.clusterYield&&s.clusterYield.projected)||{},ox=x=>x===true?'O':x===false?'X':'-',phones=['CAR_PLAY','ANDROID_AUTO'].filter(k=>pj[k]&&(pj[k].active||pj[k].metadataAvailable||pj[k].available&&(!c.active||k===c.provider))).map(k=>tr(P[k])+' '+tr('guiding')+' '+ox(pj[k].active)+', '+tr('information')+' '+ox(pj[k].metadataAvailable)).join(' · ');
+  if(!c.active)return [tr('Guidance now')+': '+tr('no route guidance')+(c.provider&&P[c.provider]?' · '+tr(P[c.provider]):''),phones];
   const turn=v=>v&&v.visible?String(v.maneuver||'-')+(v.distanceText?' '+v.distanceText:''):null;
   const dart=turn(c)||(c.kind?c.kind+' ('+tr('not a turn')+')':tr('none'));
   const R={maneuver_ready:'turn',no_route_events:'empty list',first_event_unreadable:'unknown turn',query_rejected:'refused',read_failed:'read failed',reading:'reading',waiting:'waiting',not_connected:'not connected',interface_unavailable:'not offered'};
   const list=!r?'-':r.state==='maneuver_ready'&&m&&m.source==='route_event_list'?turn(m)||tr('turn'):tr(R[r.state]||String(r.state||'-'));
   const hud=m&&m.visible?tr('drawn by the app')+' ('+(m.source==='route_event_list'?tr('event list'):m.source==='hud_rendered_event'?tr('HUD view'):tr('BMW turn'))+')':tr('left to the car\'s own arrow');
-  return [tr('Guidance now')+': '+tr(P[c.provider]||String(c.provider||'-'))+' · '+tr('HUD')+': '+hud,tr('BMW turn (conclusiveDart)')+': '+dart+' · '+tr('event list')+': '+list];
+  return [tr('Guidance now')+': '+tr(P[c.provider]||String(c.provider||'-'))+' · '+tr('HUD')+': '+hud,tr('BMW turn (conclusiveDart)')+': '+dart+' · '+tr('event list')+': '+list+(phones?' · '+phones:'')];
  }
  // (1.6.15, the user) its own row in the NAV tab: the distance to the destination and the rerouting notice
  drawNavDest(cv,cfg,targets){

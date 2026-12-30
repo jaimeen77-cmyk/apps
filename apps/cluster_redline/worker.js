@@ -613,7 +613,7 @@ function start(ctx) {
             const hudGuiding=!!(commonManeuver.active||maneuverState.visible||controller.navigation&&controller.navigation.visible);
             // (1.7.9, the user) on or off for each drive mode (display-config.js wazeYield); in a mode without it nothing is held over
             // (1.7.50, the user) the turn zoom map's "Map on the cluster: Hidden": no phone map there, so nothing to give way to; the car's own navigation still
-            const zoomHides=require('./zoom-map').hidesCluster(config,maneuvers.provider,phoneNow);
+            const zoomHides=require('./zoom-map').hidesCluster(config,commonManeuver.provider,phoneNow);
             const wazeHere=wazeYield(config,controller.policy.mode)&&!zoomHides,yieldNow=wazeHere&&(hudGuiding||phoneNow);
             if(yieldNow)lastYieldAt=at;
             if(!wazeHere)lastYieldAt=-Infinity;
