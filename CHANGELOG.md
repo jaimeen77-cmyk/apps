@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.53 (Waze is now called Map)
+
+- The user: Waze to Map everywhere. "HUD · hide Waze" is "HUD · hide Map" (HUD · Map 가리기), and the settings' other texts and the guide follow. The setting's key (`hudHideWaze`), values and behaviour are unchanged. Older entries of the histories keep the names of their time.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
 ## HUD Redline 1.7.52 (the cluster's giving way, renamed)
 
 - The user: the cluster's "Give way while Waze guides" is about Map on cluster, not Waze alone. It is now "Give way to Map on cluster guidance" (Map on cluster 안내 시 양보), with its note, the mode list's short form and the turn zoom map's hint. The setting's keys, values and behaviour are unchanged.

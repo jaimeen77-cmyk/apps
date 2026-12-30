@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.53: Waze is now called Map
+
+- **HUD · hide Waze** in the HUD display setting is now **HUD · hide Map**, and the other texts that named Waze say Map too. What you have set and how it works stay the same.
+
 ## 1.7.52: the cluster's giving way, renamed
 
 - **Give way while Waze guides** in the cluster display setting is now called **Give way to Map on cluster guidance**. What you have set and how it works stay the same.

@@ -1,4 +1,4 @@
-# HUD Redline 1.7.52 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.53 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -58,7 +58,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Phone calls | Who is calling; declining a call and sending a message | [4-7-1](#4-7-1-phone-link-android) |
 | | Rain, snow and phone battery | Rain or snow within 12 hours and the phone's battery at 15 %, told on the HUD | [4-7-1](#4-7-1-phone-link-android) |
 | | Alert sounds | A car chime for each warning, with its number chosen | [Alert sounds](#alert-sounds) |
-| | Hide Waze · give way to ACC | Whether to cover the HUD map (Waze …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-waze) · [5-6](#5-6-hud--give-way-to-acc) |
+| | Hide Map · give way to ACC | Whether to cover the HUD map (Map on cluster …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-map) · [5-6](#5-6-hud--give-way-to-acc) |
 | Cluster | Cluster Redline | 20 designs, each drive mode by itself, BC mode | [6](#6-cluster-display-setting) |
 | | Animation | The animated car, your own pictures and GIFs (upload from a phone) | [6-3](#6-3-animation-the-animated-car--adding-your-own-pictures) |
 | | Give way to Map on cluster guidance | Turns the cluster RPM screen off during guidance to show the stock or phone map, for each drive mode | [6-5](#6-5-cluster--give-way-to-map-on-cluster-guidance) |
@@ -106,7 +106,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
 4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
-5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, hide Waze, give way to ACC
+5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, hide Map, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way to Map on cluster guidance
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
 8. [Favorites](#8-favorites)
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.54**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.52** at the top right means it is done.
+4. Open the app: **v1.7.53** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -194,7 +194,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | Tab | What it does |
 |---|---|
 | **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
-| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone); 0-100 screen, hide Waze, give way to ACC, HUD now |
+| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone); 0-100 screen, hide Map, give way to ACC, HUD now |
 | **CLUSTER display setting** | the drive modes and the BC pages, each decorated by itself (design, extra values, places, sizes), giving way to Map on cluster guidance, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
 | **Favorites** | save the HUD's look and settings in 5 slots and load it |
@@ -866,7 +866,7 @@ From 1.7.9 you **choose the screen first**, then set its design, extra values, f
 |---|---|
 | All modes common / Sport / Comfort / Eco / Other modes | opens that screen's menu. How it is set now stands under its name. [5-1](#5-1-drive-mode-display) |
 | BC pages | iDrive 7 / iDrive 8, then each page by itself. [5-3](#5-3-bc-mode-screens) · a screen designed on the phone [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode) |
-| For every screen | 0-100 screen [5-4](#5-4-0-100-screen) · Hide Waze [5-5](#5-5-hud--hide-waze) · Give way to ACC [5-6](#5-6-hud--give-way-to-acc) |
+| For every screen | 0-100 screen [5-4](#5-4-0-100-screen) · Hide Map [5-5](#5-5-hud--hide-map) · Give way to ACC [5-6](#5-6-hud--give-way-to-acc) |
 
 ### 5-1. Drive-mode display
 
@@ -1080,11 +1080,11 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 - The screen lists the best run and the last 10 (date, time, run, against the best). **Clear the runs** needs a second press.
 - Its place: HUD arrangement → 0-100 screen.
 
-### 5-5. HUD · hide Waze
+### 5-5. HUD · hide Map
 
-![Hide Waze](../screenshots/cluster_redline/manual/t1-hidewaze-en.jpg)
+![Hide Map](../screenshots/cluster_redline/manual/t1-hidemap-en.jpg)
 
-Whether the Redline HUD covers the stock map's HUD map (Waze and others):
+Whether the Redline HUD covers the stock map's HUD map (Map on cluster and others):
 
 - **In Sport only** (default): while the Redline HUD shows in Sport.
 - **Whenever the Redline HUD shows**.
@@ -1136,7 +1136,7 @@ Much like the HUD tab; the cluster and the HUD each have their own output, desig
 
 The cluster has no **All modes common** screen (1.7.9). Press Sport, Comfort, Eco or Other modes and set each one; changes are kept for that mode only.
 
-- **On the cluster**: **Redline app / Stock · Map on cluster / Favorite / BC mode**. With **Stock · Map on cluster** Redline steps aside, so the car's own display or the Waze map shows.
+- **On the cluster**: **Redline app / Stock · Map on cluster / Favorite / BC mode**. With **Stock · Map on cluster** Redline steps aside, so the car's own display or Map on cluster shows.
 - **Its design**, **Extra values**, **Place · size**: that mode's cluster screen.
 - **The same in other modes**: copies this mode's design, extra values, places and sizes to the modes you choose. Giving way to Map on cluster is not copied.
 - **Give way to Map on cluster guidance**: [6-5](#6-5-cluster--give-way-to-map-on-cluster-guidance)
@@ -1257,7 +1257,7 @@ From 1.4.53, straight from the phone, without the GIF player. It needs the **lea
 
 ![Cluster BC mode](../screenshots/cluster_redline/manual/t2-cluster-bc-en.jpg)
 
-As on the HUD, plus **Stock · Map on cluster** on the cluster (Redline steps aside for Waze or the stock map). The iDrive 7 defaults:
+As on the HUD, plus **Stock · Map on cluster** on the cluster (Redline steps aside for Map on cluster or the stock map). The iDrive 7 defaults:
 
 | Stock BC page | Cluster default | HUD default |
 |---|---|---|
@@ -1272,7 +1272,7 @@ As on the HUD, plus **Stock · Map on cluster** on the cluster (Redline steps as
 
 - Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster guidance: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
 - With the turn zoom map on and its **Map on the cluster** on Hidden (default), the cluster does not give way to a phone's guidance (1.7.50); to the car's own it does as before.
-- While guidance (Waze included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
+- While guidance (Map on cluster included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 
 **The cluster cannot give way to ACC**: with ACC on, the car turns the cluster's middle to its Assist view. A yellow line on the tab says so. To keep seeing Redline, set the car's cluster middle to the map and switch off the Assist view showing by itself.
@@ -1286,7 +1286,7 @@ An amber line under the tab says what the cluster does now and why; look here fi
 | Redline shown | the app holds the cluster's place |
 | Giving way to navigation (app) | the app steps aside as set |
 | The car's stock display took the place (car) | the car turned the middle to its own screen, whatever the setting |
-| Another app holds the display (e.g. Waze on cluster) | another app showing a map took the place |
+| Another app holds the display (e.g. Map on cluster) | another app showing a map took the place |
 | Stock display in this drive mode (setting) | that mode is set to Stock · Map on cluster |
 
 ---
@@ -1411,7 +1411,7 @@ The values are kept for each connection, app and box size (1.7.48) and used by e
 
 ![Favorites](../screenshots/cluster_redline/manual/t4-fav-en.jpg)
 
-Save the HUD as it shows now (design, readouts, features, positions and sizes, guidance look) with the vehicle settings, alerts and calls / texts on or off in five slots, and switch in one go. Since 1.6.122 loading one leaves the **HUD display setting** window (drive-mode display, BC mode, 0-100 screen, Waze, ACC) and the **cluster** as they are. The HUD's design is loaded.
+Save the HUD as it shows now (design, readouts, features, positions and sizes, guidance look) with the vehicle settings, alerts and calls / texts on or off in five slots, and switch in one go. Since 1.6.122 loading one leaves the **HUD display setting** window (drive-mode display, BC mode, 0-100 screen, Map, ACC) and the **cluster** as they are. The HUD's design is loaded.
 
 **One press on Load loads the favourite and shows it on the HUD while the Favorites screen is open** (1.5.9): it goes into the common screen, the HUD features switched on with samples at their places. Leaving keeps it loaded. (1.5.2's pictures took too much memory and are gone.)
 
