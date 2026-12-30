@@ -75,7 +75,7 @@ const M={
   else if(key==='bc-check'){this.open='bcCheck';this.choice=0;if(this.bcDiag)this.bcDiag.start();}
   const i=this.keys().indexOf(key);if(i>=0&&!this.open)this.focus=i;this.changed();},
  modeState(d,g){const cfg=this.config(),e=D.modeSetup(cfg,d)[g],n=MF.numberOf(e.out);
-  const wz=d==='cluster'&&D.groupYield(cfg,g)?' · '+tr('gives way to Waze'):'';if(n)return [tr('Favorite')+' '+n+wz,AMBER];if(e.out==='bc')return [tr('BC mode')+wz,AMBER];if(e.out==='comfort')return [tr('As Comfort'),d==='hud'?GREEN:DIM];
+  const wz=d==='cluster'&&D.groupYield(cfg,g)?' · '+tr('gives way to Map on cluster'):'';if(n)return [tr('Favorite')+' '+n+wz,AMBER];if(e.out==='bc')return [tr('BC mode')+wz,AMBER];if(e.out==='comfort')return [tr('As Comfort'),d==='hud'?GREEN:DIM];
   if(e.out==='stock')return [tr(d==='hud'?'Stock display':'Stock · Map on cluster'),DIM];
   if(d==='cluster')return [o.designName(this.decoCfg(this.decoValues({d,kind:'mode',group:g})),d)+wz,SOFT];
   if(this.modeWhole(e))return [tr(e.from?'Received screen':'Own screen'),AMBER];
@@ -160,7 +160,7 @@ const M={
  drawCopy(cv,cfg,targets){const t=this.deco,local=[],all=D.modeSetup(cfg,t.d),groups=D.MODE_GROUPS.filter(g=>g!==t.group);
   cv.text(tr('The same in other modes')+' · '+tr(MODES[t.group]),100,126,32,RED,LIT);
   groups.forEach((g,i)=>{const on=!!t.to[g];this.button(cv,local,(on?'✓ ':'')+tr(MODES[g]),84+i*488,170,476,90,()=>{t.to[g]=!on;this.changed();},on,'copy-'+g);this.fitText(cv,tr('Now')+': '+this.modeState(t.d,g)[0],84+i*488+238,292,19,SOFT,460,{align:'center'});});
-  cv.text(tr('The design, the extra values, the places and sizes are copied. The modes chosen show the Redline app.'),100,350,22,SOFT,LIT);cv.text(tr('Giving way to Waze stays as each mode has it.'),100,384,20,DIM,LIT);
+  cv.text(tr('The design, the extra values, the places and sizes are copied. The modes chosen show the Redline app.'),100,350,22,SOFT,LIT);cv.text(tr('Giving way to Map on cluster stays as each mode has it.'),100,384,20,DIM,LIT);
   const some=groups.some(g=>t.to[g]);this.button(cv,local,tr('Copy to them'),84,448,420,64,()=>this.copyApply(),some,'copy-apply');if(!some)cv.roundRect(84,448,420,64,8,[0,0,0,140]);
   this.button(cv,local,'Back',1210,448,326,64,()=>this.back(),false,'back');this.layoutActions=local;targets.push.apply(targets,local);},
  decoName(t){return t.kind==='common'?tr('All modes common'):t.kind==='mode'?tr(MODES[t.group]):'BC '+tr('No. {n}').replace('{n}',BC.PAGES[t.hmi].findIndex(p=>p[0]===t.page)+1)+' · '+tr((BC.PAGES[t.hmi].find(p=>p[0]===t.page)||['',''])[1]);},
@@ -197,7 +197,7 @@ const M={
    const w=Math.min(300,Math.floor((X-x0)/row.length));row.forEach(([id,l,act,on],i)=>btn(id,l,x0+i*w,152,w-10,50,act,on,22));}
   const shows=t.kind==='common'||(e?e.out:page.kind)==='redline',notes=[],P=[];
   // the cluster gives way in a mode of BC pages or a favorite too
-  const wz=!hud&&e&&D.groupYield(cfg,t.group),waze=['deco-waze',tr('Give way while Waze guides')+': '+tr(wz?'On':'Off'),()=>this.wazeSwitch(),wz],wazeToo=!hud&&!!e&&(e.out==='bc'||MF.numberOf(e.out)>0);
+  const wz=!hud&&e&&D.groupYield(cfg,t.group),waze=['deco-waze',tr('Give way to Map on cluster guidance')+': '+tr(wz?'On':'Off'),()=>this.wazeSwitch(),wz],wazeToo=!hud&&!!e&&(e.out==='bc'||MF.numberOf(e.out)>0);
   if(shows){
    this.decoPicture(cv,t,own,84,218,440,206);
    const mus=design==='music',room=300,dot=diff||hud&&e&&this.modeWhole(e)?diff||this.decoDiff(t):null;
@@ -235,7 +235,7 @@ const M={
   else if(shows&&hud&&e&&this.modeWhole(e))notes.push([tr('Kept whole: a change of the common screen does not show here.'),SOFT]);
   else if(shows&&hud&&e)notes.push([tr('Only what you change is kept for this mode. The other modes stay.'),SOFT]);
   else if(shows&&page)notes.push([tr(hud?'The design, features and places are kept for this BC page only.':'It is kept for this BC page only.'),SOFT]);
-  else if(shows||wazeToo)notes.push([tr('While Waze guides, Redline steps aside and the map shows.'),SOFT]);
+  else if(shows||wazeToo)notes.push([tr('While Map on cluster guides, Redline steps aside and the map shows.'),SOFT]);
   if(t.kind==='common')notes.push([tr('Modes kept whole and the BC pages stay as they are.'),DIM]);
   else if(page)notes.push([tr('This page now: when the order of the BC pages is out of step.'),DIM]);
   else if((shows||wazeToo)&&!hud)notes.push([tr('On or off for this mode only.'),DIM]);

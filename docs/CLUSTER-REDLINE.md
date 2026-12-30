@@ -1,4 +1,4 @@
-# HUD Redline 1.7.51 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.52 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -61,7 +61,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Hide Waze · give way to ACC | Whether to cover the HUD map (Waze …); hide overlapping parts while the stock ACC shows | [5-5](#5-5-hud--hide-waze) · [5-6](#5-6-hud--give-way-to-acc) |
 | Cluster | Cluster Redline | 20 designs, each drive mode by itself, BC mode | [6](#6-cluster-display-setting) |
 | | Animation | The animated car, your own pictures and GIFs (upload from a phone) | [6-3](#6-3-animation-the-animated-car--adding-your-own-pictures) |
-| | Give way while Waze guides | Turns the cluster RPM screen off during guidance to show the stock or phone map, for each drive mode | [6-5](#6-5-cluster--give-way-while-waze-guides) |
+| | Give way to Map on cluster guidance | Turns the cluster RPM screen off during guidance to show the stock or phone map, for each drive mode | [6-5](#6-5-cluster--give-way-to-map-on-cluster-guidance) |
 | Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
 | | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
 | | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-preset) |
@@ -107,7 +107,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. [Using the settings screen](#3-using-the-settings-screen)
 4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, hide Waze, give way to ACC
-6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way while Waze guides
+6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way to Map on cluster guidance
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
 8. [Favorites](#8-favorites)
 9. [What shows on the HUD, at a glance](#9-what-shows-on-the-hud-at-a-glance)
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.54**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.51** at the top right means it is done.
+4. Open the app: **v1.7.52** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -195,7 +195,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 |---|---|
 | **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
 | **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone); 0-100 screen, hide Waze, give way to ACC, HUD now |
-| **CLUSTER display setting** | the drive modes and the BC pages, each decorated by itself (design, extra values, places, sizes), giving way while Waze guides, Cluster now |
+| **CLUSTER display setting** | the drive modes and the BC pages, each decorated by itself (design, extra values, places, sizes), giving way to Map on cluster guidance, Cluster now |
 | **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
 | **Favorites** | save the HUD's look and settings in 5 slots and load it |
 
@@ -1138,8 +1138,8 @@ The cluster has no **All modes common** screen (1.7.9). Press Sport, Comfort, Ec
 
 - **On the cluster**: **Redline app / Stock · Map on cluster / Favorite / BC mode**. With **Stock · Map on cluster** Redline steps aside, so the car's own display or the Waze map shows.
 - **Its design**, **Extra values**, **Place · size**: that mode's cluster screen.
-- **The same in other modes**: copies this mode's design, extra values, places and sizes to the modes you choose. Giving way to Waze is not copied.
-- **Give way while Waze guides**: [6-5](#6-5-cluster--give-way-while-waze-guides)
+- **The same in other modes**: copies this mode's design, extra values, places and sizes to the modes you choose. Giving way to Map on cluster is not copied.
+- **Give way to Map on cluster guidance**: [6-5](#6-5-cluster--give-way-to-map-on-cluster-guidance)
 
 The cluster screens you had set show in each mode as before.
 
@@ -1156,7 +1156,7 @@ The cluster has **21 designs** (pictures: [12. All designs](#cluster-20)): Jam t
 - **Standing**: the traffic light the camera sees (the gear without one), how long you stand, the gap to the car ahead.
 - **Moving off**: the light turns green or the car ahead pulls away while you stand: **GO** with a green edge round the display. Not for a car ahead creeping on at a red light, nor in P. The car ahead part follows the headway's moving-off alert setting and needs the lead car helper.
 - **Position / size**: picture, big text, car ahead and bottom line move, size and hide on their own, in the same place on every page. **Show: route / shifts / standing / moving off** puts that page with sample values on the cluster, parked too.
-- It stays on during guidance whatever **Give way while Waze guides** is set to, and has no auxiliary values.
+- It stays on during guidance whatever **Give way to Map on cluster guidance** is set to, and has no auxiliary values.
 
 **Calm clock** (1.3.71, cluster and HUD): the time big and thin with its date, up to four readouts in quiet figures under it (the auxiliary items chosen), the speed small at the top. The drive mode is the colour of the line under the date (Comfort blue, Sport red, Eco green, 1.6.84); on Music it is the time line, on Readouts only the line under each number, on Compass the box. The rpm stays out of sight until 1,500 rpm before the shift point, then a thin bar fills above the clock. **Cool / warm** colours on the Auxiliary information screen. The clock and the speed are Position / size parts of their own.
 
@@ -1268,9 +1268,9 @@ As on the HUD, plus **Stock · Map on cluster** on the cluster (Redline steps as
 | G-meter | Jam top alert bar / power, torque | Same |
 | Current media | Animation / clock | Animation / clock |
 
-### 6-5. Cluster · give way while Waze guides
+### 6-5. Cluster · give way to Map on cluster guidance
 
-- Press a drive mode in CLUSTER display setting: the button **Give way while Waze guides: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes.
+- Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster guidance: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
 - With the turn zoom map on and its **Map on the cluster** on Hidden (default), the cluster does not give way to a phone's guidance (1.7.50); to the car's own it does as before.
 - While guidance (Waze included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
@@ -1379,7 +1379,7 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 - **Shows from**: 300 m (default) or 500 m before a turn. It stays when the next turn is already that near.
 - **Box size**: Small / Normal (default) / Large (1.7.47), 20 % less and 20 % more than Normal, which is 1.7.46's Small. Only these three; its place is moved under **Position**. The map is at the bottom, the arrow and the alerts over it. Move the arrow, the distance and the lanes in Position / size if they lie on it.
 - **Larger up to 100 m**: grows step by step, by 20 % at 100 m.
-- **Map on the cluster** (1.7.50): **Hidden** (default) keeps the phone's map off the cluster while the turn zoom map is on, so a layout stays and does not give way to the phone's guidance. **On** follows the cluster: Stock shows the map, a layout shows it in the modes with [Give way while Waze guides](#6-5-cluster--give-way-while-waze-guides) on. The car's own navigation and BC screens are not affected.
+- **Map on the cluster** (1.7.50): **Hidden** (default) keeps the phone's map off the cluster while the turn zoom map is on, so a layout stays and does not give way to the phone's guidance. **On** follows the cluster: Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster guidance](#6-5-cluster--give-way-to-map-on-cluster-guidance) on. The car's own navigation and BC screens are not affected.
 - **Map movement**: Smooth (30, default) / Light (15, 1.7.49). Light makes at most 15 pictures of the map a second while the box shows: less work for the car, and the map moves a little less smoothly. The map on the cluster and other apps' videos are held to 15 meanwhile too. What the phone sends over Wi-Fi stays the same. The same for every screen.
 - These settings are **shared by every mode**: drive modes and BC screens set up by themselves follow them too. Only the **place** is kept for each. Switched on or off in one screen, that screen has its own. What is taken over from the phone app for one mode or BC screen stays in that one.
 - With no map there is no box, only the arrow as always. Naver Map has the same box as the others (1.7.48); over Android Auto it sends an arrow instead of a map, so its first zoom is the widest.
@@ -1558,7 +1558,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | A size or move is not taken | the red line at the bottom of Position / size says why (outside the HUD, a neighbour) |
 | Outside temperature or a readout shows `--` | the reason on the amber check line (signal not installed, no value …); reinstall from the Store if not installed |
 | My GIF does not show or stutters | the GIF player's state on the Animation screen, a Driving GIF chosen, **Fetch** pressed; a smaller GIF (160 × 90) |
-| No yielding during Waze guidance | the yield setting and the Cluster now line; no guidance on the HUD means nothing to yield to |
+| No yielding during Map on cluster guidance | the yield setting and the Cluster now line; no guidance on the HUD means nothing to yield to |
 | No headway | the Lead-car headway screen's bottom lines: helper connection, camera / radar counts; `not installed` means reinstall from the Store |
 | Not 0 m right behind a car | the distance correction (-2.0 m by default), − / + |
 | No lane lines | the bottom lines of Lane lines → More settings: helper, received, lines seen; hidden on roads with faint or no lines |

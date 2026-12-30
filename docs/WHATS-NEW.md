@@ -21,6 +21,10 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.52: the cluster's giving way, renamed
+
+- **Give way while Waze guides** in the cluster display setting is now called **Give way to Map on cluster guidance**. What you have set and how it works stay the same.
+
 ## 1.7.51: iPhone turns without a distance
 
 - A navigation app that sends only the turn and leaves its distance blank, as **Naver Map on an iPhone** did, now gets its arrow on the HUD. The distance shows when it comes.

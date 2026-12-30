@@ -89,7 +89,7 @@ for(const [w,of] of [['mode-sport',c=>c.at('sport')],['page-trip',c=>c.p.decoCfg
 
 // 10. giving way to Waze is chosen in a mode of BC pages or a favorite too; not where the stock display shows
 {const c=car({favorite1:JSON.stringify({version:1,savedAt:1,values:{clusterDesign:'rl-calm'}}),clusterModeSetup:JSON.stringify({sport:{out:'bc'},comfort:{out:'fav1'},eco:{out:'stock'},other:{out:'comfort'}})}),cfg=()=>P.settings(c.v);
- for(const [g,m] of [['sport','SPORT'],['comfort','COMFORT']]){M.open(c.p,'cluster','mode-'+g);same(D.wazeYield(cfg(),m),false);c.tap('deco-waze');same(D.wazeYield(cfg(),m),true);same(c.own(g,'cluster').out,g==='sport'?'bc':'fav1');c.tap('done');assert(/웨이즈 양보/.test(c.said()));}
+ for(const [g,m] of [['sport','SPORT'],['comfort','COMFORT']]){M.open(c.p,'cluster','mode-'+g);same(D.wazeYield(cfg(),m),false);c.tap('deco-waze');same(D.wazeYield(cfg(),m),true);same(c.own(g,'cluster').out,g==='sport'?'bc':'fav1');c.tap('done');assert(/Map on cluster 양보/.test(c.said()));}
  M.open(c.p,'cluster','mode-eco');assert(!c.find('deco-waze'));c.end();}
 
 // 11. another driver while a menu is open: it closes, and Back puts nothing of the driver before into theirs

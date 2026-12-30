@@ -1793,7 +1793,7 @@ class SettingsPage{
   // (1.7.49, the user) how often the map moves; (1.7.50, the user) the cluster's map: off, or as the cluster is set
   row('Map movement',100,340,'zoomMapRate',[[15,tr('Light (15)')],[30,tr('Smooth (30)')]],190);
   row('Map on the cluster',840,340,'zoomMapCluster',[['hide',tr('Hidden')],['show',tr('On')]],150);
-  cv.text(tr('Map on the cluster: Hidden is always off. On follows the cluster: Stock shows it, a layout shows it while it gives way to Waze.'),100,412,18,'#91a1b6',L);
+  cv.text(tr('Map on the cluster: Hidden is always off. On follows the cluster: Stock shows it, a layout shows it while it gives way to Map on cluster.'),100,412,18,'#91a1b6',L);
   cv.text(tr('Light: less work for the car, the map moves less smoothly.')+' '+tr('With no map there is only the arrow as always.'),100,436,18,'#91a1b6',L);
   this.button(cv,local,tr('Position'),84,448,330,64,()=>{this.zoomEnd();this.zoomReturn=true;this.openLayout('features','ZoomMap');},false,'zoom-place');
   this.button(cv,local,tr('Calibration'),424,448,330,64,()=>{const z=this.liveState&&this.liveState.zoomMap;if(z&&z.link)this.settings.set('zoomMapLink',z.link);this.open='zoomCal';this.choice=0;this.changed();},false,'zoom-cal');
