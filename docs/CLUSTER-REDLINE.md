@@ -1403,7 +1403,7 @@ The values are kept for each connection, app and box size (1.7.48) and used by e
 | CarPlay (1.7.50, zoom / up-down) | Small | Normal | Large |
 |---|---|---|---|
 | Atlan | 150 % / +40 | 130 % / +40 | 100 % / +40 |
-| KakaoNavi | 100 % / 0 | 80 % / 0 | 60 % / 0 |
+| KakaoNavi | 80 % / 0 | 70 % / 0 | 60 % / 0 |
 | TMAP | 100 % / 0 | 80 % / 0 | 60 % / 0 |
 | Naver Map | 130 % / 0 | 100 % / 0 | 80 % / 0 |
 

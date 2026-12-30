@@ -25,7 +25,7 @@ const FIRST = { A: {
     naver: same({ zoom: 60, y: 80 })
 }, C: {   // (1.7.50) CarPlay: found by the user in the car too (2026-12-30)
     atlan: { mini: { zoom: 150, y: 40 }, small: { zoom: 130, y: 40 }, big: { zoom: 100, y: 40 } },
-    kakao: { mini: { zoom: 100 }, small: { zoom: 80 }, big: { zoom: 60 } },
+    kakao: { mini: { zoom: 80 }, small: { zoom: 70 }, big: { zoom: 60 } },
     tmap: { mini: { zoom: 100 }, small: { zoom: 80 }, big: { zoom: 60 } },
     naver: { mini: { zoom: 130 }, small: { zoom: 100 }, big: { zoom: 80 } }
 } };

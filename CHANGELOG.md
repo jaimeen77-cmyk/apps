@@ -5,7 +5,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 ## HUD Redline 1.7.50 (the turn zoom map: Map on the cluster)
 
 - The user: Hidden is simply off, On follows the cluster (Stock shows the map; a layout shows it as its giving way is set). `zoomMapCluster` was only for modes whose cluster is Stock, and its row was only listed then; now the row is always there and Hidden also stops the cluster's giving way to a phone's guidance, so the layout stays. The car's own navigation is still given way to, and a BC page set to step aside still does.
-- The user, from the car over CarPlay: first calibration values for Atlan, KakaoNavi, TMAP and Naver Map in each box size (KakaoNavi's place was said to be moved but not how far: 0 for now).
+- The user, from the car over CarPlay: first calibration values for Atlan, KakaoNavi, TMAP and Naver Map in each box size.
 - "Cluster now" → Yield says so when that is why the cluster does not give way.
 - The phone app (1.48) and the helper (0.15.55) are unchanged.
 
