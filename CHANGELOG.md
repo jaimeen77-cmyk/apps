@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.56 (the speed camera alert, drawn anew)
+
+- The user, choosing from five drawings (Figma and Canva): the vehicle alerts' badge in relief. The speed limit sign, the camera and the traffic light are lit from above, and the way left is a row of 14 lights instead of a thin line. Speed cameras, sections, children's and elderly zones and speeding share it.
+- The letters are bolder and larger (the user): the camera's name, the distance and the speed now.
+- As before: the border and background shown or not (Vehicle alerts), what it says and when it comes, the colours for within the limit, a zone and over the limit, the place and the size.
+- Fixed: in a section the Korean title said '좌 4.2 km' (left as the side) for the way left; now '4.2 km 남음'.
+- Drawn on a PC, not yet seen in a car. The phone app (1.48) and the helper (0.15.55) are unchanged; the phone app's own HUD preview shows the earlier badge until its next version.
+
 ## HUD Redline 1.7.55 (the turn arrows, drawn anew)
 
 - The user, choosing from four Figma drawings: the arrow lying on a road, in the app's three styles; Basic as the drawing without a road. 3D is a thick arrow on a road seen from the driver's seat, Glow a white arrow lit in the arrow colour on the same road, Basic a bevelled arrow alone with the roads not taken in grey.

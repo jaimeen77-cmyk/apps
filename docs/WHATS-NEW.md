@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.56: the vehicle alerts
+
+- The badge of speed cameras, zones and speeding is drawn anew in relief. A row of 14 lights shows the way to the camera.
+- The letters are bolder and larger.
+- The border and background shown or not, when it comes, and the place and size are as before.
+
 ## 1.7.55: the turn arrows
 
 - The turn arrows are all drawn anew: **3D** is a thick arrow lying on the road, **Glow** a glowing white arrow on the road, **Drawn arrows** a bevelled arrow without the road.

@@ -334,6 +334,7 @@ const KO={
  'Copied':'똑같이 맞춤',
  'The design, the extra values, the places and sizes are copied. The modes chosen show the Redline app.':'디자인, 부가정보, 위치와 크기를 똑같이 맞춥니다. 고른 모드에는 레드라인 앱이 나옵니다.',
  'Giving way to Map on cluster stays as each mode has it.':'Map on cluster 양보는 모드마다 정한 그대로입니다.',
+ 'to go':'남음',   // (1.7.56) after a distance: 'left' is the side
  'Copy to them':'고른 모드에 맞추기',
  'Layout place':'레이아웃 위치',
  'Phone call / message':'전화/메시지',
