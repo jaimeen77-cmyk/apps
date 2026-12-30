@@ -27,6 +27,15 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - The number is the largest one's size. At the HUD's edge they are pushed inwards as they grow, and one undo brings all back. The width or the height alone is still for one part at a time.
 - Phone app 1.46, lead-car helper 0.15.53. The car app's screens are unchanged. Not tried on a real phone yet.
 
+## 1.7.43: Android app download
+
+- The **First setup helper** is now the first row of **Basic settings**.
+- **Android app download** is right under it. The QR on the left gets the HUD message app (APK) over the phone's own internet; the QR on the right, or the six digits, links it to the car.
+- **Evening mode** moved into **Basic settings → HUD lamps**. What you chose is kept.
+- Lead-car helper 0.15.52. Not tried in a car yet.
+
+![Android app download](../screenshots/cluster_redline/manual/t0-phoneapp-en.jpg)
+
 ## 1.7.41: the phone app links as soon as Android Auto does
 
 - The HUD message app could stay unlinked while Android Auto was connected: it went by the Wi-Fi alone and gave up after some minutes.

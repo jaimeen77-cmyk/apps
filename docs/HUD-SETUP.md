@@ -22,7 +22,7 @@ If you are new, 1 and 2 are enough.
 
 ## 1. A first screen with the setup helper
 
-Four questions set up the HUD's screen and alerts in one go. It opens by itself once on a new install. In a car already using the app, open it from the last row of **Basic settings**. Nothing changes until you press **Use this** at the end.
+Four questions set up the HUD's screen and alerts in one go. It opens by itself once on a new install. In a car already using the app, open it from the first row of **Basic settings**. Nothing changes until you press **Use this** at the end.
 
 ![Where the helper is](../screenshots/guide/setup/01-helper-open-en.jpg)
 
