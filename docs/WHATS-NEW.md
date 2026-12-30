@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.47) on the phone. Update the lead-car helper to 0.15.54 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.48) on the phone. Update the lead-car helper to 0.15.55 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.47: three sizes for the turn zoom map
+
+- The turn zoom map's box is **Small / Normal / Large**. 1.7.46's Small is now **Normal** (the default); Small is 20 % smaller and Large 20 % larger than it. 1.7.46's Large is gone.
+- Every size shows the same part of the map, so the calibration stays as it is.
+- Phone app 1.48, lead-car helper 0.15.55. Not tried in a car yet.
 
 ## 1.7.46: the turn zoom map
 
