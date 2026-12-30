@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.50: the turn zoom map's Map on the cluster
+
+- **Turn zoom map → Map on the cluster** now holds in every drive mode. **Hidden** (default): no phone map on the cluster. **On**: as the cluster is set; Stock shows it, a layout shows it in the modes with **Give way while Waze guides** on.
+- If you use both the turn zoom map and giving way and want the map on the cluster, switch it to **On**.
+
 ## 1.7.49: less work for the turn zoom map
 
 - **Turn zoom map → Map movement**: Smooth (30, default) or Light (15). Light is less work for the car, and the map moves a little less smoothly.

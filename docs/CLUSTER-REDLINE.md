@@ -1,4 +1,4 @@
-# HUD Redline 1.7.49 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.50 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.54**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.49** at the top right means it is done.
+4. Open the app: **v1.7.50** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -1271,6 +1271,7 @@ As on the HUD, plus **Stock · Map on cluster** on the cluster (Redline steps as
 ### 6-5. Cluster · give way while Waze guides
 
 - Press a drive mode in CLUSTER display setting: the button **Give way while Waze guides: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes.
+- With the turn zoom map on and its **Map on the cluster** on Hidden (default), the cluster does not give way to a phone's guidance (1.7.50); to the car's own it does as before.
 - While guidance (Waze included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 
@@ -1378,7 +1379,7 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 - **Shows from**: 300 m (default) or 500 m before a turn. It stays when the next turn is already that near.
 - **Box size**: Small / Normal (default) / Large (1.7.47), 20 % less and 20 % more than Normal, which is 1.7.46's Small. Only these three; its place is moved under **Position**. The map is at the bottom, the arrow and the alerts over it. Move the arrow, the distance and the lanes in Position / size if they lie on it.
 - **Larger up to 100 m**: grows step by step, by 20 % at 100 m.
-- **Map on the cluster**: only listed while a drive mode's cluster is **Stock · Map on cluster**. Hidden (default): no map on the cluster in those modes.
+- **Map on the cluster** (1.7.50): **Hidden** (default) keeps the phone's map off the cluster while the turn zoom map is on, so a layout stays and does not give way to the phone's guidance. **On** follows the cluster: Stock shows the map, a layout shows it in the modes with [Give way while Waze guides](#6-5-cluster--give-way-while-waze-guides) on. The car's own navigation and BC screens are not affected.
 - **Map movement**: Smooth (30, default) / Light (15, 1.7.49). Light makes at most 15 pictures of the map a second while the box shows: less work for the car, and the map moves a little less smoothly. The map on the cluster and other apps' videos are held to 15 meanwhile too. What the phone sends over Wi-Fi stays the same. The same for every screen.
 - These settings are **shared by every mode**: drive modes and BC screens set up by themselves follow them too. Only the **place** is kept for each. Switched on or off in one screen, that screen has its own. What is taken over from the phone app for one mode or BC screen stays in that one.
 - With no map there is no box, only the arrow as always. Naver Map has the same box as the others (1.7.48); over Android Auto it sends an arrow instead of a map, so its first zoom is the widest.

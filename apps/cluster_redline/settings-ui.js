@@ -784,6 +784,7 @@ class SettingsPage{
  }
  yieldStatus(cfg){
   if(!D.MODE_GROUPS.some(g=>D.groupYield(cfg,g)))return '';const y=this.liveState&&this.liveState.clusterYield;if(!y)return tr('Yield')+': '+tr('waiting for the background app');
+  if(y.zoomHides)return tr('Yield')+': '+tr('not now')+' · '+tr('Turn zoom map')+' → '+tr('Map on the cluster')+': '+tr('Hidden');
   const p=y.projected||{},cp=p.CAR_PLAY||{},aa=p.ANDROID_AUTO||{},f=x=>x===true?'O':x===false?'X':'-';
   return tr('Yield')+': '+tr(y.active?'cluster released':'not now')+' · HUD '+f(y.hud)+' · CarPlay '+f(cp.available)+'/'+f(cp.active)+'/'+f(cp.metadataAvailable)+' · AA '+f(aa.available)+'/'+f(aa.active)+'/'+f(aa.metadataAvailable)+(y.provider?' · '+y.provider:'');
  }
@@ -1785,12 +1786,11 @@ class SettingsPage{
   const [state,good]=this.zoomState(cfg);cv.text(tr('Now')+': '+state,100,188,20,good?'#5ee08f':'#ffad45',L);
   row('Use it',100,212,'hudZoomMap',[['off',tr('Off')],['on',tr('On')]],150);row('Box size',840,212,'hudZoomMapSize',Object.keys(ZM.SIZES).map(k=>[k,tr(ZM.SIZES[k])]),130);
   row('Shows from',100,276,'hudZoomMapAt',[[300,'300 m'],[500,'500 m']],150);row('Larger up to 100 m',840,276,'hudZoomMapNear',[['off',tr('Off')],['on',tr('Up to 20 %')]],150);
-  // (1.7.49, the user) how often the map moves (the cluster's row beside it only where the cluster is left to the map)
-  const own=D.MODE_GROUPS.some(g=>D.modeSetup(cfg,'cluster')[g].out==='stock');
+  // (1.7.49, the user) how often the map moves; (1.7.50, the user) the cluster's map: off, or as the cluster is set
   row('Map movement',100,340,'zoomMapRate',[[15,tr('Light (15)')],[30,tr('Smooth (30)')]],190);
-  if(own)row('Map on the cluster',840,340,'zoomMapCluster',[['hide',tr('Hidden')],['show',tr('Stays there')]],150);
-  cv.text(tr('Light: less work for the car, the map moves less smoothly.')+(own?' '+tr('Map on the cluster: in the drive modes whose cluster is set to Stock · Map on cluster.'):''),100,412,18,'#91a1b6',L);
-  cv.text(tr('With no map the box stays away and the arrow is as always. The arrow, the distance and the lanes are moved in Position / size.'),100,436,18,'#91a1b6',L);
+  row('Map on the cluster',840,340,'zoomMapCluster',[['hide',tr('Hidden')],['show',tr('On')]],150);
+  cv.text(tr('Map on the cluster: Hidden is always off. On follows the cluster: Stock shows it, a layout shows it while it gives way to Waze.'),100,412,18,'#91a1b6',L);
+  cv.text(tr('Light: less work for the car, the map moves less smoothly.')+' '+tr('With no map there is only the arrow as always.'),100,436,18,'#91a1b6',L);
   this.button(cv,local,tr('Position'),84,448,330,64,()=>{this.zoomEnd();this.zoomReturn=true;this.openLayout('features','ZoomMap');},false,'zoom-place');
   this.button(cv,local,tr('Calibration'),424,448,330,64,()=>{const z=this.liveState&&this.liveState.zoomMap;if(z&&z.link)this.settings.set('zoomMapLink',z.link);this.open='zoomCal';this.choice=0;this.changed();},false,'zoom-cal');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
