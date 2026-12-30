@@ -20,7 +20,11 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 
 ### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.7.53 · iDrive 7·8 · English/Korean
 
-
+> **Your BMW, your view.**
+>
+> HUD Redline turns your head-up display and instrument cluster into something truly yours. See your revs, your next turn and what's happening around you right where you're already looking, and give every drive mode a look of its own.
+>
+> *Pick a design, arrange it your way, and drive.*
 
 | HUD, every feature on | AR navigation |
 |---|---|

@@ -19,7 +19,11 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 
 ### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.53 · iDrive 7·8 · 한국어/English
 
-
+> **내 BMW, 내가 만드는 화면.**
+>
+> HUD Redline은 HUD와 계기판을 온전히 내 것으로 바꿔 줍니다. RPM, 다음 회전, 주변 상황을 시선을 돌리지 않고 보고, 주행 모드마다 다른 모습으로 꾸밀 수 있습니다.
+>
+> *디자인을 고르고, 원하는 대로 배치하고, 달리세요.*
 
 | HUD 모든 기능 | AR 길안내 |
 |---|---|
