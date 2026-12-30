@@ -7,6 +7,11 @@
 // average). Drawn in a 230 x 76 design (1.4.17; 140 x 62 before), at the final size (Position / size, 460 x 150 at 100 %).
 const {Canvas,ScaledCanvas}=require('./kit/canvas');
 const {tr}=require('./strings');
+require('./crisp-text');
+// (1.7.42, the user: the camera's letters bolder) Hangul in the true bold face (more-glyphs.js), every letter drawn twice a
+// little apart, the title white
+const BOLD={font:'bold',literal:true,heavy:true};
+const strong=(cv,t,x,y,size,col)=>{const d=size*0.06;cv.text(t,x-d/2,y,size,col,BOLD);cv.text(t,x+d/2,y,size,col,BOLD);};
 // (1.4.17, the user: the title and the speed now too small) a wider badge, its three lines nearly one size
 const W=460,H=150,BW=230,BH=76,SLOT=W;
 const CYAN=[62,200,245],AMBER=[255,154,31],RED=[255,52,58];
@@ -53,17 +58,17 @@ function badge(cv,p){
  else cv.roundRect(1,1,BW-2,BH-2,9,[0,0,0,255]);   // (1.6.11) no box: black, see-through on the HUD (the words drawn over it, not over nothing)
  const cx=37,cy=38,r=29;cv.circle(cx,cy,r,[255,255,255,255]);cv.circle(cx,cy,r-6,[230,30,40,255]);cv.circle(cx,cy,r-11,[255,255,255,255]);
  cv.text(p.limit?String(p.limit):'!',cx,cy+8,p.limit>=100?19:23,'#111111',{font:'bold',align:'center',literal:true});
- const fit=(t,size,max)=>{let s=size;while(s>5&&cv.textWidth(t,s,{literal:true,font:'bold'})>max)s-=0.5;return s;},X=74,room=BW-X-8;
- cv.text(p.title,X,22,fit(p.title,15,room),p.zone&&!p.over?'#ffb547':'#d4dde8',{font:'bold',literal:true});
+ const fit=(t,size,max)=>{let s=size;while(s>5&&cv.textWidth(t,s,BOLD)>max)s-=0.5;return s;},X=74,room=BW-X-8;
+ strong(cv,p.title,X,22,fit(p.title,15,room),p.zone&&!p.over?'#ffb547':'#ffffff');
  const lower=p.icon==='both'?room-55:p.icon?room-38:room;
  if(p.icon==='both'){cameraIcon(cv,BW-62,31);lightIcon(cv,BW-24,30);}else if(p.icon)cameraIcon(cv,BW-42,31);
- cv.text(p.main,X,46,fit(p.main,19,lower),p.over?'#ff5a5f':'#ffffff',{font:'bold',literal:true});
- if(p.sub)cv.text(p.sub,X,67,fit(p.sub,15,lower),p.over?'#ff8a8e':hex(col),{font:'bold',literal:true});
+ strong(cv,p.main,X,46,fit(p.main,19,lower),p.over?'#ff5a5f':'#ffffff');
+ if(p.sub)strong(cv,p.sub,X,67,fit(p.sub,15,lower),p.over?'#ff8a8e':hex(col));
  if(p.bar!==null&&p.bar!==undefined){cv.roundRect(X,71,room,3,1.5,[255,255,255,40]);if(p.bar>0)cv.roundRect(X,71,Math.max(3,room*p.bar),3,1.5,col.concat([255]));}
 }
 // (1.7.11, the user) v.faint (the Position / size preview): 'Slow down' after the title, faintly, as over the limit
 function slowDown(cv,p){
- const o={font:'bold',literal:true},t=' · '+tr('Slow down'),x=74+cv.textWidth(p.title,15,o);
+ const o=BOLD,t=' · '+tr('Slow down'),x=74+cv.textWidth(p.title,15,o);
  let size=15;while(size>9&&x+cv.textWidth(t,size,o)>BW-8)size-=0.5;
  if(x+cv.textWidth(t,size,o)<=BW-8)cv.text(t,x,22,size,RED.concat([Math.round(255*require('./faint').ALPHA)]),o);
 }

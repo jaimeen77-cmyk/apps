@@ -3,6 +3,7 @@
 // drawn into a surface: a canvas, the GPU renderer's recorder (a pixel image by id) or anything with blit, as
 // car-meter.js does for the Car picture; and text cut to a width with an ellipsis.
 const IMAGE_ID = 0x4d550000;
+require('./crisp-text');   // (1.7.42) titles in Japanese and others (more-glyphs.js)
 let blitCv = null, last = { key: null, w: 0, h: 0, px: null };
 const isNum = (x) => typeof x === 'number' && isFinite(x);
 /** The picture {w, h, rgb} scaled to w x h as RGBA (kept while the same picture and size come again). */
