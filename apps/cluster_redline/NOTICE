@@ -468,3 +468,6 @@ that check speed by tools/speed-cams/build.py.
 Traffic light list (traffic-lights-data.js, 1.4.1): 공공데이터포털 (data.go.kr) 전국신호등표준데이터 (publicDataPk 15028198),
 공공누리 제1유형 (출처표시). Vehicle lights only, heads at one place merged; the portal's download (50 000 rows of it).
 The traffic light colour codes come from another developer's published drive notes (facts only; none of their code).
+ghidorsi/bmw-330e-themes (https://github.com/ghidorsi/bmw-330e-themes, shared/ev.js), MIT, Copyright (c) 2026
+bimmer-lab: how a plug-in hybrid's electric power is read and the air conditioning's share left out (hv-power.js,
+written anew). Its reading comes from cauliflowermossgrape's Redline app (MIT).

@@ -37,7 +37,8 @@ function demand(base,mode,eDrive){
  // (1.6.93) the electric power's value check (electric-check.js)
  // (1.6.113) and the electric power the rpm bar shows while driving on electricity (electric-power.js)
  if(ed&&(rpmFace||enabled&&cfg.electricCheck==='on'))add('de.bmw.infotainment.drivingexcitement.Efficiencytainment2','statusPowerRelativHybrid');
- if(electric)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
+ // (1.7.45) our speed with it: what the battery gives a standing car is not the motor's (hv-power.js)
+ if(electric||ed&&(rpmFace||enabled&&cfg.electricCheck==='on'))add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  if(arNav||guide)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.42, an ID 6.5 driver's road-alerts.log: speed null on every line, the vehicle alerts off) the lead-car headway
  // (its time gap and the moving-off alert's standing) reads our speed too: asked for whenever it is on, not only with

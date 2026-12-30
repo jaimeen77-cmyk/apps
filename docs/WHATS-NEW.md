@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.45: the blue bar of plug-in hybrids from the real power
+
+- Driving on electricity, the blue bar now shows the **motor's power in kW**, worked out from the high-voltage battery's voltage and current. Before it used the cluster's needle alone, and could go empty under power.
+- What the air conditioning and heater take is measured while standing and left out: waiting at a light the bar is empty.
+- Full is 80 kW, charging 40 kW. If the battery does not answer, the needle is used as before.
+- Nothing to switch on. Not tried in a car yet.
+
 ## 1.7.44: several parts sized together in the phone app
 
 - In the HUD message app, **Decorate > Place > Select several** now has the **size** too: all chosen parts grow and shrink by the same factor, the gaps with them where there is room. Also in the large picture with the phone on its side.

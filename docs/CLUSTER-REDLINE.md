@@ -1,4 +1,4 @@
-# HUD Redline 1.7.44 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.45 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.53**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.44** at the top right means it is done.
+4. Open the app: **v1.7.45** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -665,7 +665,7 @@ Since 1.7.12 at the bottom of **Danger alerts** (with the engine warm-up) and of
 
 | Row | Choices | What it does |
 |---|---|---|
-| Vehicle type | Petrol / Diesel / eDrive (PHEV) / M | Sets the RPM scale and the default shift RPM; an eDrive car is **recognised by itself** from its high-voltage battery (1.6.113), which does not change this setting. In an eDrive car the HUD shows before the engine has run, and on electricity the RPM bar fills **blue** with the electric power (light blue while charging) with **EV** in place of the rpm. Needle layouts keep the needle at 0. |
+| Vehicle type | Petrol / Diesel / eDrive (PHEV) / M | Sets the RPM scale and the default shift RPM; an eDrive car is **recognised by itself** from its high-voltage battery (1.6.113), which does not change this setting. In an eDrive car the HUD shows before the engine has run, and on electricity the RPM bar fills **blue** with the motor's power (light blue while charging; since 1.7.45 from the battery's voltage and current, full at 80 kW, charging at 40 kW) with **EV** in place of the rpm. Needle layouts keep the needle at 0. |
 | Power unit | PS / kW | |
 | Torque unit | Nm / kgf·m | |
 | Shift alert | Fuel economy / Acceleration (default) / Off | 1.6.43. **Only in the S and M gears.** The rpm follows the vehicle type (below). |
@@ -746,7 +746,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 On the page:
 
 - **message.log**, **road-alerts.log**: records from before 1.6.104; downloadable while left over, deleted with **Delete logs**. When a message does not show on the HUD, turn on **문제 찾기 기록** in the phone app and look at its recent list. No names, numbers or texts.
-- **Electric power check** (1.6.93, only with the eDrive vehicle type or a car recognised as one): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. Since 1.7.18 also the values around the moment the power was none, with the speed (**Value gone**), and the last values (power/charging). They are gone when the car is switched off, so take a photo before.
+- **Electric power check** (1.6.93, only with the eDrive vehicle type or a car recognised as one): on, and driving on electricity, the screen shows the electric power and charging values as the car sends them, the largest of each, and how often the mirror lamps answered on electricity. Since 1.7.18 also the values around the moment the power was none, with the speed (**Value gone**), and the last values (power/charging). Since 1.7.45 also the battery's kW, V and A and the motor's part of it. They are gone when the car is switched off, so take a photo before.
 - **nav-capture.log**: written while Navigation log is on. It holds places.
 - **phone-check.log**: a record from before 1.6.95; downloadable while left over, deleted with **Delete logs**.
 - **economy.log**: one line a second while the Fuel economy check is on (time, speed, the values received). At most 2 MB; Delete logs deletes it too.

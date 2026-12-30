@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.45 (the electric bar from the battery's own power)
+
+- The user: learn how [ghidorsi/bmw-330e-themes](https://github.com/ghidorsi/bmw-330e-themes) (MIT) handles electric driving and use it. The blue bar came from the cluster's eDRIVE needle alone, whose scale is not known and which went away under power for a driver of the cafe (1.7.18). It now shows the **motor's kW**: the high-voltage battery's voltage x current from its unit, read only (`hv-power.js`, written anew; the identifiers and scales are theirs and the upstream Redline app's). That project saw it answer in a 2022 330e.
+- What the battery gives besides the motor (air conditioning, heater, 12 V side) is learned standing and taken off driving, at most half of the reading. Standing, the bar is empty, not the air conditioning's.
+- Full is 80 kW, or more once the car held more; charging is full at 40 kW and shows from 0.7 kW. The needle still fills the bar while the battery unit does not answer.
+- Asked about three times a second and only while driven with the engine off; mostly one short question, the voltage being kept 8 s. Not while Comfort moves a seat. A car without such a battery is asked rarely (a 48 V one never counts).
+- The high-voltage battery's charge stays 10 minutes without an answer, not 3.
+- **Electric power check** also shows the battery's kW, V and A and the motor's part.
+- Not tried in a car. Helper and phone app unchanged. Tests: `edrive`, `electric-check`, `worker-navigation`.
+
 ## HUD Redline 1.7.44 (several parts sized together in the phone app)
 
 - The user: with several parts chosen in the phone app, their size could not be changed. It was made for one at a time.

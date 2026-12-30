@@ -44,6 +44,27 @@ const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve()
     p.sample(null); p.clear(); assert.strictEqual(p.read(0).f, 0);
     const q = new EP.ElectricPower(); q.sample(val(10, 0)); q.read(0); const a = q.read(60).f; assert(a > 0 && a < 1, 'it glides'); }
 
+  // (1.7.45) the battery's power: the motor's kW
+  { const HP = R('hv-power'), b4 = (a) => { const n = Math.round(a * 100) >>> 0; return [0x62, 0xDD, 0x69, n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255]; }, b2 = (did, x) => [0x62, did >> 8, did & 255, x >> 8, x & 255];
+    assert.strictEqual(HP.volts(b2(0xDDB4, 35600), HP.VOLTS[0]), 356); assert.strictEqual(HP.volts(b2(0xDDB4, 4800), HP.VOLTS[0]), null, '48 V: no plug-in hybrid'); assert.strictEqual(HP.volts(b2(0xDDEF, 356), HP.VOLTS[3]), 356);
+    assert.strictEqual(HP.amps(b4(-100)), -100); assert.strictEqual(HP.amps(b4(55.5)), 55.5); assert.strictEqual(HP.amps(b4(900)), null); [null, [], [0x7F, 0x22, 0x31], [0x62, 0xDD, 0x69, 0, 0]].forEach((u) => assert.strictEqual(HP.amps(u), null));
+    const make = (answer) => { const log = { reads: [], links: 0 }; return { log, h: new HP.HvPower(null, null, () => { log.links++; return { ready: false, init() { this.ready = true; return Promise.resolve(); }, wake() {}, cancel() {}, read: (e, did) => { log.reads.push(did); return Promise.resolve(answer(did)); } }; }) }; };
+    const go = async (h, from, to, on, speed, engine) => { for (let t = from; t <= to; t += 100) { h.tick(t, on, typeof speed === 'function' ? speed(t) : speed, engine); await flush(); } };
+    let amp = -5.62; const at356 = (did) => did === 0xDD68 ? b2(did, 35600) : did === 0xDD69 ? b4(amp) : [0x7F, 0x22, 0x31];
+    { const { h, log } = make(at356); await go(h, 0, 3000, false, 50); assert.strictEqual(log.links, 0, 'not wanted: nothing sent');
+      await go(h, 3100, 13000, true, null); assert.strictEqual(h.read(13000), 0, 'standing: the air conditioning, not the motor'); assert(Math.abs(h.aux - 2) < 0.05, 'learned: ' + h.aux);
+      assert.deepStrictEqual(log.reads.slice(0, 3), [0xDDB4, 0xDD68, 0xDD69]); const n = log.reads.length, v = log.reads.filter((d) => d !== 0xDD69).length; assert(n < 45 && v <= 4, 'mostly the current alone, ' + n + ' / ' + v);
+      amp = -100; await go(h, 13100, 14000, true, 50); assert(Math.abs(h.read(14000) - 33.6) < 0.1, 'driving: the draw taken off: ' + h.read(14000));
+      amp = -5; await go(h, 14100, 16000, true, 50); assert(Math.abs(h.read(16000) - 0.89) < 0.01, 'at most half');
+      await go(h, 16100, 17500, true, (t) => 50 - (t - 16000) / 200); assert(h.read(17500) < 0 || h.read(17500) === 0, 'slowing: no drive'); amp = 50; await go(h, 17600, 18500, true, 40); assert(Math.abs(h.read(18500) + 19.8) < 0.1, 'coming back');
+      const before = log.reads.length; await go(h, 18600, 25000, true, 60, true); assert.strictEqual(log.reads.length, before, 'the engine runs: nothing asked'); assert.strictEqual(h.read(25000), null); assert.strictEqual(log.links, 1, 'the link kept');
+      amp = -50; await go(h, 25100, 25600, true, 60, false); assert(h.read(25600) > 10, 'back at once'); assert.strictEqual(h.read(25600 + HP.STALE_MS + 500), null, 'an old one is not drawn'); }
+    for (const a of [() => null, () => [0x7F, 0x22, 0x31]]) { const { h, log } = make(a); await go(h, 0, 600000, true, 50); assert(!h.known && log.reads.length < 220, 'no such car: left mostly alone, ' + log.reads.length); assert.strictEqual(h.read(600000), null); }
+    { const h = new HP.HvPower(null, null, () => { throw new Error('none'); }); await go(h, 0, 5000, true, 50); assert.strictEqual(h.read(5000), null); }
+    const p = new EP.ElectricPower(), bar = (kw) => { p.power(kw, 0); p.read(0); p.read(5000); return p.read(10000); };
+    p.sample(val(15, 15)); assert.deepStrictEqual(bar(40), { f: 0.5, regen: false }, 'whatever the needle says'); assert.deepStrictEqual(bar(-20), { f: 0.5, regen: true }); p.clear(); assert.strictEqual(p.read(11000).f, 0.5, 'the needle gone: the battery stays');
+    p.power(100, 1000); p.power(120, 1300); p.power(100, 1700); assert.strictEqual(p.fullKw, 100, 'held: a stronger motor'); p.power(50, 1800); assert.strictEqual(p.fullKw, 100); p.power(null, 1900); p.sample(val(5, 0)); assert.deepStrictEqual(settle(p), { f: 0.5, regen: false }, 'no answer: the needle'); }
+
   // what is asked for: a car recognised as one, whatever the vehicle type
   const F = EC.IFACE + '.' + EC.FIELD, on = (o) => settings(Object.assign({ appEnabled: true }, o));
   assert(!demand(on({}), null).fields.has(F)); assert(demand(on({}), null, true).fields.has(F)); assert(demand(on({}), null, true).electric && !demand(on({}), null).electric);

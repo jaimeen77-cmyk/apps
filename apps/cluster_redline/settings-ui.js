@@ -1564,8 +1564,10 @@ class SettingsPage{
    x.drive===null&&x.recup===null?[tr('Electric power')+': '+tr('received')+' '+x.received+' · '+String(x.raw||'').replace(/"/g,'').slice(0,36),warn]:
    [tr('Electric power')+' '+v(x.drive)+' ('+tr('largest')+' '+v(x.driveMax)+') · '+tr('Charging')+' '+v(x.recup)+' ('+tr('largest')+' '+v(x.recupMax)+') · '+tr('received')+' '+x.received,ok];
   const blind=tr('Blind spot on electricity')+': '+(!x.blind?tr('Off'):x.refused?tr('refused'):!x.lampReads?tr('nothing yet'):x.lampGood+' / '+x.lampReads+' '+tr('answered'));
+  // (1.7.45) what the battery unit answers (hv-power.js): voltage, current, and the motor's part of it, which the bar shows
+  const b=x.battery,battery=!b?null:[tr('Battery power')+': '+(typeof b.kw!=='number'?tr('nothing yet')+(b.reads?' · 0 / '.replace('0',b.good)+b.reads:''):b.kw.toFixed(1)+' kW · '+Math.round(b.volts)+' V · '+b.amps.toFixed(1)+' A · '+tr('Motor')+' '+(typeof b.motor==='number'?b.motor.toFixed(1)+' kW':'-')),typeof b.kw==='number'?ok:grey];
   // (1.7.18) the moment the power's value went away, and the last few values (power/charging)
-  const out=[top,[blind,x.blind&&x.lampGood?ok:grey]],g=x.gone,pair=q=>v(q[0])+'/'+v(q[1]);
+  const out=[battery,top,[blind,x.blind&&x.lampGood?ok:grey]].filter(Boolean),g=x.gone,pair=q=>v(q[0])+'/'+v(q[1]);
   if(x.received&&Array.isArray(x.recent)){
    out.push([tr('Value gone')+': '+(!g?tr('nothing yet'):g.before.map(pair).join(' ')+' → '+pair([g.drive,g.recup])+(g.kmh===null?'':' · '+g.kmh+' km/h')),g?warn:grey]);
    if(x.recent.length)out.push([tr('Last values')+': '+x.recent.slice(-4).map(pair).join(' '),grey]);}
@@ -1592,7 +1594,7 @@ class SettingsPage{
   [['probeLog','Probe log (CPU / memory)','probelog'],['navLog','Navigation log','navlog']].concat(ev?[['electricCheck','Electric power check','electric']]:[]).forEach(([k,label,id],r)=>{const y=y0+r*dy;
    cv.text(tr(label),100,y+bh/2+7,22,'#f3f5f7',{literal:true});
    [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,bh,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
-  if(evOn)this.electricLines(this.liveState&&this.liveState.electricCheck).forEach((l,i)=>cv.text(l[0],780,246+i*21,15,l[1],{literal:true}));
+  if(evOn)this.electricLines(this.liveState&&this.liveState.electricCheck).forEach((l,i)=>cv.text(l[0],780,244+i*20,15,l[1],{literal:true}));
   if(cfg.navLog==='on'){const c=this.liveState&&this.liveState.navCapture,sz=x&&x.sizes&&x.sizes['nav-capture.log'],y=ev?426:384,good=!!(c&&c.on&&!c.error&&c.child!=='none'&&c.child!=='error');
    cv.text(!c||!c.on?tr('waiting for the helper'):c.child==='none'?tr('none of these services in this car'):c.child==='error'?tr('subscription error')+(c.error?' · '+c.error:''):tr('Recording now')+' · '+tr('{n} lines').replace('{n}',c.lines||0)+(typeof sz==='number'?' · '+Math.round(sz/1024)+' KB':'')+(c.error?' · '+c.error:''),784,y,15,good?'#5ee08f':'#ffad45',{literal:true});
    cv.text(tr('Holds places: Delete logs before you share'),784,y+17,15,'#91a1b6',{literal:true});}
