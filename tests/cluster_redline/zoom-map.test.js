@@ -73,7 +73,7 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
     // past the turn, and each reason to be away
     const q = rig(TAKES); q.tick({}); l = q.tick({ nav: nav('2 km') }); eq(ops(l, 'unhost').length, 1); assert(!q.layer().visible);
     [[{ provider: 'NONE' }, 'car'], [{ provider: null, nav: null }, 'phone'], [{ blocked: true }, 'covered']].forEach(([o, why]) => { q.map.turn.reset(); eq(ops(q.tick(o), 'host'), [], why); assert.strictEqual(q.map.status(0).reason, why); });
-    q.feed.shown = false; eq(ops(q.tick({}), 'host'), []); assert.strictEqual(q.map.status(0).reason, 'nomap'); assert(!q.layer().visible, 'no map: no box'); q.feed.state = 'missing'; q.tick({}); assert.strictEqual(q.map.status(0).reason, 'tool');
+    q.feed.shown = false; q.at += 6000; q.tick({}); q.at += 700; q.tick({}); eq(ops(q.sent, 'host'), []); assert.strictEqual(q.map.status(0).reason, 'nomap'); assert(!q.layer().visible, 'no map: no box'); q.feed.state = 'missing'; q.tick({}); assert.strictEqual(q.map.status(0).reason, 'tool');
     q.tick({ on: false }); assert.strictEqual(q.closed, true, 'switched off: the pictures are not asked for'); assert(q.notes.length > 3 && q.notes.length < 12);
     q.feed.state = 'open'; q.feed.shown = true; q.tick({}, { hudZoomMapHidden: true }); assert(!q.layer().visible, 'hidden in this mode'); q.map.close(); eq(q.client.layers.size, 0); eq(q.client.hosts.size, 0);
     const old = rig({}); old.tick({}); assert.strictEqual(old.map.status(0).reason, 'renderer'); eq(ops(old.sent, 'host'), []);
@@ -86,8 +86,30 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
 }
 // ---- the calibration: always, standing too, with the cross; as at 100 m
 {
-    const r = rig(TAKES), l = r.tick({ on: true, cal: true, page: true, provider: null, nav: null }); eq(ops(l, 'host').length, 1); assert(/^mark50$/.test(r.map.box.what)); const a = ops(l, 'host')[0], b = ops(r.tick({ cal: true, page: true, provider: null, nav: null }, { zoomMapTestNear: 'on' }), 'host')[0]; assert(Math.abs(a.src_w / b.src_w - 1.2) < 0.02);
-    const c = ops(r.tick({ cal: true, page: true, provider: null, nav: null }, { zoomMapLink: 'C', zoomMapCal: '{"C.atlan":{"z":200,"x":0,"y":0,"m":50}}' }), 'host')[0]; assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
+    const r = rig(TAKES), l = r.tick({ on: true, cal: true, page: true, provider: null, nav: null }); eq(ops(l, 'host').length, 1); assert(/^mark50$/.test(r.map.box.what)); const a = ops(l, 'host')[0], calm = (o) => { const s = { cal: true, page: true, provider: null, nav: null }; let n = ops(r.tick(s, o), 'host').length; n += ops(r.tick(s, o), 'host').length; assert.strictEqual(n, 0, 'not at once'); return ops(r.tick(s, o), 'host')[0]; }, b = calm({ zoomMapTestNear: 'on' }); assert(Math.abs(a.src_w / b.src_w - 1.2) < 0.02);
+    const c = calm({ zoomMapLink: 'C', zoomMapCal: '{"C.atlan":{"z":200,"x":0,"y":0,"m":50}}' }); assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
+}
+// ---- (1.7.49) less work. A button pressed again and again in the calibration: the map made anew once, after it
+{
+    const r = rig(TAKES), s = { cal: true, page: true, provider: null, nav: null }, z = (n) => ({ zoomMapCal: JSON.stringify({ 'A.atlan.small': { z: n, x: 0, y: 0, m: 50 } }) }); r.tick(s, z(100)); let n = 0;
+    for (let i = 1; i <= 10; i++) n += ops(r.tick(s, z(100 + 5 * i)), 'host').length; eq(n, 0); r.tick(s, z(150)); const h = ops(r.tick(s, z(150)), 'host'); eq(h.length, 1); eq([h[0].src_w, h[0].src_h], (({ src }) => [src.w, src.h])(Z.crop(cfgOf(z(150)), Z.calOf(cfgOf(z(150)), 'A'), 1, false)), 'the last value'); eq(ops(r.tick(s, z(150)), 'host'), []);
+    r.tick({ nav: nav('5 km') }); eq(ops(r.tick(s, z(200)), 'host').length, 1, 'opened again: at once'); r.map.close();
+}
+// how often the map moves: 30 at first, nothing asked; 15: asked for only by the layer that shows with the map
+{
+    eq([cfgOf({}).zoomMapRate, cfgOf({ zoomMapRate: 15 }).zoomMapRate, cfgOf({ zoomMapRate: 7 }).zoomMapRate], [30, 15, 30]); const r = rig(TAKES), L = { zoomMapRate: 15 }; r.tick({}); assert(!r.layer().others_fps); r.sent.forEach((m) => assert(!m.others_fps));
+    const l = r.tick({}, L); eq(ops(l, 'set').filter((m) => m.others_fps === 15).length, 1); eq(ops(r.tick({}, L), 'set'), [], 'once'); r.sent.length = 0; r.hello(); assert(r.sent.some((m) => m.op === 'layer' && m.others_fps === 15), 'the renderer started again: asked again');
+    r.tick({ nav: nav('5 km') }, L); assert(!r.layer().visible, 'past the turn: hidden, so no hold'); eq(ops(r.tick({}, {}), 'set').filter((m) => m.others_fps === 0).length, 1, 'back to 30'); r.tick({ preview: true }, L); assert(!r.layer().others_fps); r.map.close();
+}
+// the pictures: connected only to ask whether there is a map, or to copy it; a map gone meanwhile: the box goes
+{
+    const count = (r, n, o, c) => { let k = 0; for (let i = 0; i < n; i++) { r.tick(o, c); if (!r.closed) k++; } return k; }, r = rig(TAKES); r.feed.last = { w: 1088, h: 480 };
+    assert(count(r, 240, { nav: nav('5 km') }) <= 3, 'a minute with no turn near'); r.tick({}); assert.strictEqual(ops(r.sent, 'host').length, 1, 'a turn: at once'); assert(count(r, 40, {}) <= 3, '10 s before it'); eq([r.map.status(r.at).map, r.map.status(r.at).w, r.map.status(r.at).feed], [true, 1088, 'open']);
+    // just connected, "none" at first (what it knew before): no flicker
+    r.feed.shown = false; r.feed.last = null; let gone = 0; for (let i = 0; i < 40 && !gone; i++) { r.tick({}); if (!r.layer().visible) gone = i; } assert(gone > 0, 'the map went: the box too'); assert(!r.closed, 'and it waits for the map');
+    r.feed.shown = true; r.feed.last = { w: 1088, h: 480 }; r.tick({}); assert(r.layer().visible, 'back'); r.at += 6000; r.feed.shown = false; r.tick({}); r.tick({}); assert(r.layer().visible); r.feed.shown = true; r.tick({}); assert(r.layer().visible && r.closed, 'a moment only');
+    count(r, 5, { page: true }); assert(!r.closed, 'the options page: how it stands now'); r.map.close(); assert(r.closed);
+    const c = rig(TAKES), S = { zoomMapCluster: 'show' }; c.feed.last = { w: 1088, h: 480 }; assert.strictEqual(count(c, 40, { clusterStock: true }, S), 40, 'copied: all the time'); assert(count(c, 40, { clusterStock: true, nav: nav('5 km') }, S) <= 2, 'and not between the turns'); c.map.close();
 }
 // ---- the small HUD: the same place, in its own pixels
 { const r = rig(TAKES, 'hud:480x240'), l = r.tick({}), h = ops(l, 'host')[0], p = SH.place(D.zoomMapRect(cfgOf({}))); eq([h.x, h.y, h.w, h.h], [p.x, p.y, p.w, p.h]); assert(h.w >= 64 && h.h >= 64 && h.x + h.w <= 480 && h.y + h.h <= 240); r.map.close(); D.setSmallHud(false); }

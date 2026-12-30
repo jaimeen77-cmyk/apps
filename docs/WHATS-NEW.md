@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.49: less work for the turn zoom map
+
+- **Turn zoom map → Map movement**: Smooth (30, default) or Light (15). Light is less work for the car, and the map moves a little less smoothly.
+- In the calibration, pressing a button several times changes the map on the HUD once, when you stop. The numbers change at once.
+- The map's pictures are no longer received twice.
+- Only the car's work is less: what the phone sends over Wi-Fi stays the same.
+
 ## 1.7.48: the turn zoom map's first values
 
 - **Atlan, KakaoNavi and TMAP** over Android Auto start with values found in a car: the smaller the box, the larger the map. They replace what was set before for these three.
