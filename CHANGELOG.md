@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.52 (the cluster's giving way, renamed)
+
+- The user: the cluster's "Give way while Waze guides" is about Map on cluster, not Waze alone. It is now "Give way to Map on cluster guidance" (Map on cluster 안내 시 양보), with its note, the mode list's short form and the turn zoom map's hint. The setting's keys, values and behaviour are unchanged.
+- "HUD · hide Waze" and the other places that name Waze are as before.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
 ## HUD Redline 1.7.51 (a phone's turn without its distance)
 
 - The user, with photos of Guidance now (1.7.50): over CarPlay TMAP gives `RIGHT 60 m`. Naver Map gave nothing (guiding on, information off, the list empty) until its own switch CarPlay HUD was turned on, then `intersection LEFT` with the distance blank and its unit NONE. The app took a turn only with a distance, so it left the HUD to the car.
