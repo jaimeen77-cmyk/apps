@@ -1753,7 +1753,7 @@ class SettingsPage{
   const turn=v=>v&&v.visible?String(v.maneuver||'-')+(v.distanceText?' '+v.distanceText:''):null;
   const dart=turn(c)||(c.kind?c.kind+' ('+tr('not a turn')+')':tr('none'));
   const R={maneuver_ready:'turn',no_route_events:'empty list',first_event_unreadable:'unknown turn',query_rejected:'refused',read_failed:'read failed',reading:'reading',waiting:'waiting',not_connected:'not connected',interface_unavailable:'not offered'};
-  const list=!r?'-':r.state==='maneuver_ready'&&m&&m.source==='route_event_list'?turn(m)||tr('turn'):tr(R[r.state]||String(r.state||'-'));
+  const list=!r?'-':r.state==='maneuver_ready'&&m&&m.source==='route_event_list'?turn(m)||tr('turn'):tr(R[r.state]||String(r.state||'-'))+(r.raw?' ('+r.raw+')':'');
   const hud=m&&m.visible?tr('drawn by the app')+' ('+(m.source==='route_event_list'?tr('event list'):m.source==='hud_rendered_event'?tr('HUD view'):tr('BMW turn'))+')':tr('left to the car\'s own arrow');
   return [tr('Guidance now')+': '+tr(P[c.provider]||String(c.provider||'-'))+' · '+tr('HUD')+': '+hud,tr('BMW turn (conclusiveDart)')+': '+dart+' · '+tr('event list')+': '+list+(phones?' · '+phones:'')];
  }
