@@ -38,8 +38,8 @@ const two = (n) => ('0' + n).slice(-2), stamp = (now, clock) => { const d = new 
 const head = (title) => '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' + GIFS.STYLE +
     '.go{display:block;box-sizing:border-box;width:100%;border:2px solid #5a6270;border-radius:12px;padding:20px;text-align:center;background:#1b2027;color:#eee;font-size:22px;font-weight:bold;text-decoration:none;margin:10px 0 24px}.ok{color:#5ee08f}.err{color:#ff8a8a}</style>';
 function setupPage(on, has) {
-    if (!on) return head('설정') + '<h2>HUD Redline · 설정</h2><p class="no">차에서 <b>즐겨찾기 → 설정 내보내기 / 설정 가져오기</b>를 열면 여기서 받거나 올릴 수 있습니다.</p>';
-    return head('설정') + '<h2>HUD Redline · 설정</h2><h3>내보내기</h3>' + (has ? '<a class="go" href="/setup/file">내려받기</a>' : '<p class="no">차에서 <b>설정 내보내기</b>를 열면 파일이 만들어집니다.</p>') +
+    if (!on) return head('설정') + '<h2>HUD Redline · 설정</h2><p class="no">차에서 <b>즐겨찾기 → 폰으로 보내기 / 설정 가져오기</b>를 열면 여기서 받거나 올릴 수 있습니다.</p>';
+    return head('설정') + '<h2>HUD Redline · 설정</h2><h3>내보내기</h3>' + (has ? '<a class="go" href="/setup/file">내려받기</a>' : '<p class="no">차에서 <b>폰으로 보내기</b>를 열면 파일이 만들어집니다.</p>') +
         '<h3>가져오기</h3><label class="go">설정 파일 올리기<input id="f" type="file" accept=".json,application/json" hidden></label><p id="st"></p>' +
         '<p class="no">올린 파일은 바로 적용되지 않습니다. 차 화면의 <b>설정 가져오기</b>에서 넣는 방법을 고르세요.</p>' +
         '<script>var ER={not_setup:"HUD Redline 설정 파일이 아닙니다",too_large:"파일이 너무 큽니다",off:"차 화면이 닫혔습니다",write_failed:"차에 저장하지 못했습니다"};' +

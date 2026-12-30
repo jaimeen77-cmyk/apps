@@ -1,4 +1,4 @@
-# HUD Redline 1.7.41 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.42 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.51**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.41** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.52**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.42** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -212,11 +212,11 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Row | Choices | What it does |
 |---|---|---|
+| Android app download (1.7.42) | opens a screen | a QR code that gets the HUD message app onto the phone, and beside it the linking with the car (Phone link's QR code and six digits). [4-7-1](#4-7-1-phone-link-android) |
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
-| HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
+| HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals, evening mode, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
 | Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery, engine warm-up), door-open warning, badge border and background. [4-3](#4-3-alerts) |
-| Evening mode | Off / B / RB / GB / Sunset to warm white | after sunset, blue (B), red and blue (RB) or green and blue (GB) added to the HUD's and the cluster's colours, or (1.6.31) orange at sunset and warm white at night. [4-7](#4-7-evening-mode) |
 | Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
@@ -291,6 +291,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
+| [Evening mode](#4-7-evening-mode) | Off | after sunset the HUD's and the cluster's colours change (here since 1.7.42, before on Basic itself) |
 | [Alert sounds](#alert-sounds) | all off | the car's chimes, one per warning ([Alerts](#4-3-alerts) included) |
 
 Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
@@ -758,7 +759,7 @@ The bottom **Weather recognition** and **Park distance** lines show what the hel
 
 ### 4-7. Evening mode
 
-Since 1.6.29. Basic → **Evening mode**.
+Since 1.6.29. Basic → HUD lamps → **Evening mode**.
 
 ![Evening mode](../screenshots/cluster_redline/manual/t0-evening-en.jpg)
 
@@ -791,7 +792,10 @@ The pictures are drawn by the app's own code, with example names and texts.
 **Once**
 
 1. Connect the phone to the car's Wi-Fi (hotspot).
-2. **Basic -> HUD lamps -> Phone link -> On**, and scan the QR.
+2. **Basic -> Android app download** (1.7.42): press **Switch Phone link on** and scan the QR on the right. **Basic -> HUD lamps -> Phone link -> On** shows the same one. To get only the app first, over the phone's own internet, scan the QR on the left.
+
+   ![Android app download](../screenshots/cluster_redline/manual/t0-phoneapp-en.jpg)
+
 3. On the page that opens, download and install the app, then press the link that connects it. On a Samsung phone that refuses the install, turn **Auto Blocker** off meanwhile.
    - **Without the QR** (1.6.91, HUD message app 1.12): in the app's connection tab press **차 찾기** (Find the car), type the **six digits** on the car's Phone link screen and press **등록하기** (Register). The phone must be in the car's Wi-Fi and that screen open. No app yet: open the address under the QR in the phone's browser. The digits change once used; after five wrong tries open the screen again.
 4. In the app allow notification access. If the phone says "Restricted setting": app info -> the menu at the top right -> **Allow restricted settings**, then turn it on again.

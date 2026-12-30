@@ -23,7 +23,8 @@ const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-const GROUPS=[['appEnabled','driverProfiles','hudLamps','hudAlerts','evening','vehiclePreset','hudPlace','qrLogs','setupHelper'],['hudLaunch','hudHideWaze','hudYieldAcc'],[],['navDisplayMode','navColor','navDest','hudTrafficLight','hudCarCams']];
+// (1.7.42, the user) the phone app first on Basic; Evening mode in HUD lamps
+const GROUPS=[['phoneApp','appEnabled','driverProfiles','hudLamps','hudAlerts','vehiclePreset','hudPlace','qrLogs','setupHelper'],['hudLaunch','hudHideWaze','hudYieldAcc'],[],['navDisplayMode','navColor','navDest','hudTrafficLight','hudCarCams']];
 // (1.7.9, the user) the HUD and Cluster tabs: first which screen, then its own menu (settings-deco.js); these rows are for every screen
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
 // on the Cluster tab (was on the NAV tab)
@@ -31,7 +32,7 @@ const GROUPS=[['appEnabled','driverProfiles','hudLamps','hudAlerts','evening','v
 // (1.6.8, the user) Alerts: Danger alerts (tyre pressure, ice warning, rest, low battery: one place, in turn), engine
 // warm-up and the door-open warning, out of HUD lamps
 // (1.7.30, the user looked for the sounds where the alerts are) Alert sounds in both menus
-const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert','alertSounds'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
+const SUBMENUS={hudLamps:['hudLaneLines','hudHeadway','hudWeather','hudMusic','hudMsg','hudPdc','turn','evening','alertSounds'],hudAlerts:['hudDanger','hudCarAlerts','hudDoorAlert','alertSounds'],hudDanger:['hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf'],vehiclePreset:['engineProfile','powerUnit','torqueUnit','shiftGoal']};
 const restHours=h=>{const ko=require('./strings').language()==='ko';return ko?h+'시간':h+' h';};
 const SUB_PARENT={hudDanger:'hudAlerts'};
 const SUBMENU_ITEMS={hudLamps:{key:'hudLamps',label:'HUD lamps',type:'action'},hudAlerts:{key:'hudAlerts',label:'Alerts',type:'action'},hudDanger:{key:'hudDanger',label:'Danger alerts',type:'action'},vehiclePreset:{key:'vehiclePreset',label:'Vehicle preset',type:'action'}};
@@ -48,6 +49,7 @@ const TURN_ITEM={key:'turn',label:'Turn signals on HUD',type:'action'};
 // Settings per driver (driver-profiles.js): kept outside app.json; main.js sets page.driverStatus.
 const DOOR_ITEM={key:'hudDoorAlert',label:'Door-open warning',type:'action'};
 const HELPER_ITEM={key:'setupHelper',label:'First setup helper',type:'action'};   // (1.6.111) first-setup.js
+const APP_ITEM={key:'phoneApp',label:'Android app download',type:'action'},APP_URL='https://github.com/jaimeen77-cmyk/apps/raw/main/native/redline-lead/hud-message.apk';   // (1.7.42) the same file the helper hands out
 const EVENING_ITEM={key:'evening',label:'Evening mode',type:'action'};   // (1.6.29) evening.js
 const EVENING_OPTS=[['off','Off'],['b','B · Blue hour'],['rb','RB · Purple dusk'],['gb','GB · Cyan neon'],['glow','Sunset to warm white']];   // (1.6.31) + glow
 // the previews: a small sample of the HUD (speed, gear, rpm bar with its red end, an arrow) and the cluster (a gauge with its
@@ -90,7 +92,7 @@ const MUSIC_LOOKS=[['full','Whole cover'],['title','Cover|+ title'],['cover','Sm
  CLUSTER_MUSIC_LOOKS=[['fill','Whole cover'],['cover','Small cover|+ three lines'],['words','Lyrics only,|very big']],
  NO_LYRICS=[['title','Cover|+ title'],['full','Whole cover'],['name','Title only']],TINTS=[['off','Off'],['line','Song line'],['words','Line + lyrics']],CLUSTER_NO_LYRICS=[['fill','Whole cover'],['cover','Small cover|+ title'],['name','Title only']];
 const WHEN=require('./when').when;
-const ACTION_SCREENS=['carAlerts','carCams','carCamsQr','carCamsFile','hudCutin','hudVru','helper','phoneGet','lyrics','lyricsMore','lyricsNone','rest','battery','dpf','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','deco','copyTo','myPic','myPicQr','laneLines','laneMore','navShare','qrLogs','launch','setupOut','setupIn','report'];
+const ACTION_SCREENS=['phoneApp','carAlerts','carCams','carCamsQr','carCamsFile','hudCutin','hudVru','helper','phoneGet','lyrics','lyricsMore','lyricsNone','rest','battery','dpf','ice','tpms','warm','pdc','accHud','light','place','layout','layoutPresets','turn','navColor','navDest','door','driver','navMode','position','arTurn','headway','bcCheck','deco','copyTo','myPic','myPicQr','laneLines','laneMore','navShare','qrLogs','launch','setupOut','setupIn','report'];
 // The BC button check (bc-diag.js, 1.3.39): what the car sends when BC is pressed; main.js sets page.bcDiag
 const BCCHECK_ITEM={key:'bcCheck',label:'BC button check',type:'action'};
 // Following the BC button (bc-follow.js, 1.3.40): main.js sets page.bcFollow
@@ -268,7 +270,7 @@ class SettingsPage{
  onHome(){return !this.sub&&(this.tab===1||this.tab===2);}
  groupKeys(tab){return tab===1||tab===2?this.decoHome(tab):GROUPS[tab]||[];}
  item(){return this.itemOf(this.keys()[this.focus]);}
- itemOf(key){if(/^(mode|page|bc)-/.test(key))return {key,label:key,type:'action'};if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='navDest')return NAV_DEST_ITEM;if(key==='evening')return EVENING_ITEM;if(key==='setupHelper')return HELPER_ITEM;if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudWarm')return WARM_ITEM;if(key==='hudTpms')return TPMS_ITEM;if(key==='hudIce')return ICE_ITEM;if(key==='hudRest')return REST_ITEM;if(ROAD_ITEMS[key])return ROAD_ITEMS[key];if(key==='hudBattery')return BATTERY_ITEM;if(key==='hudDpf')return DPF_ITEM;if(key==='hudMsg')return MSG_ITEM;if(key==='hudMusic')return MUSIC_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(key==='bcCheck')return BCCHECK_ITEM;if(key==='hudCarAlertClear')return ALERT_CLEAR_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='shiftGoal')return SHIFT_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
+ itemOf(key){if(/^(mode|page|bc)-/.test(key))return {key,label:key,type:'action'};if(SUBMENU_ITEMS[key])return SUBMENU_ITEMS[key];if(key==='navDest')return NAV_DEST_ITEM;if(key==='evening')return EVENING_ITEM;if(key==='phoneApp')return APP_ITEM;if(key==='setupHelper')return HELPER_ITEM;if(key==='turn')return TURN_ITEM;if(key==='hudHeadway')return HEADWAY_ITEM;if(key==='hudLaneLines')return LANE_ITEM;if(key==='hudLaunch')return LAUNCH_ITEM;if(key==='hudTrafficLight')return LIGHT_ITEM;if(key==='hudWeather')return WEATHER_ITEM;if(key==='hudWarm')return WARM_ITEM;if(key==='hudTpms')return TPMS_ITEM;if(key==='hudIce')return ICE_ITEM;if(key==='hudRest')return REST_ITEM;if(ROAD_ITEMS[key])return ROAD_ITEMS[key];if(key==='hudBattery')return BATTERY_ITEM;if(key==='hudDpf')return DPF_ITEM;if(key==='hudMsg')return MSG_ITEM;if(key==='hudMusic')return MUSIC_ITEM;if(key==='hudPdc')return PDC_ITEM;if(key==='alertSounds')return SOUND_ITEM;if(key==='bcCheck')return BCCHECK_ITEM;if(key==='hudCarAlertClear')return ALERT_CLEAR_ITEM;if(key==='hudCarAlerts')return ALERT_ITEM;if(key==='driverProfiles')return DRIVER_ITEM;if(key==='hudDoorAlert')return DOOR_ITEM;if(key==='shiftGoal')return SHIFT_ITEM;if(key==='clusterYieldAcc')return ACC_ITEM;if(key==='hudHideWaze')return WAZE_ITEM;if(key==='hudCarCams')return CAMS_ITEM;if(key==='qrLogs')return QRLOG_ITEM;if(key==='hudYieldAcc')return ACCHUD_ITEM;if(PLACE_ITEMS[key])return PLACE_ITEMS[key];if(['aux','design','layout'].includes(key))return {key,label:{aux:'Auxiliary information',design:'Design',layout:'Position / size'}[key],type:'action'};return this.settings.schema.find(s=>s.key===key);}
  // Keep Basic a normal tab, including repeated taps from older hosts.
  tapBasic(now){now=typeof now==='number'?now:Date.now();this.basicTaps=(this.basicTaps||[]).filter(t=>now-t<HIDDEN_MS);this.basicTaps.push(now);
   if(driveLockable()&&this.basicTaps.length>=3){this.basicTaps=[];this.lockOpen=true;this.selectTab(LOCK_TAB);return;}
@@ -304,7 +306,7 @@ class SettingsPage{
  selectTab(i){this.phoneEnd();this.helperLeave();this.endPairing();this.editLeave();if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.deco=null;this.draft=null;this.choice=0;this.changed();}
  // The settings screen left without Back (Home, another app, screen off): end Position / size so its
  // preview never stays on the HUD or cluster.
- leave(){this.phoneEnd();if(this.open==='helper'&&this.helper.step==='done')this.helperClose();this.endPairing();this.editLeave();if(this.open==='msg'){this.open=null;this.choice=0;}this.arrangeUndo=null;if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
+ leave(){this.phoneEnd();if(this.open==='helper'&&this.helper.step==='done')this.helperClose();this.endPairing();this.editLeave();if(this.open==='msg'||this.open==='phoneApp'){this.open=null;this.choice=0;}this.arrangeUndo=null;if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
  back(){if(this.favTry&&!this.open)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
   if(!this.open&&this.sub){const k=this.sub,up=SUB_PARENT[k]||null;this.sub=up;this.focus=Math.max(0,(up?SUBMENUS[up]:this.groupKeys(this.tab)).indexOf(k));this.changed();return;}
   // following the BC button: its check and a page's setup (auxiliary values, then design) come back to its screen
@@ -315,6 +317,7 @@ class SettingsPage{
   if(this.open==='helper'){this.helperBack();return;}
   if(this.open==='myPicQr'){this.open='myPic';this.choice=0;this.myPicList();this.changed();return;}
   if(this.open==='msg'){this.settings.set('msgPageUntil',0);if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');}
+  if(this.open==='phoneApp')this.settings.set('msgPageUntil',0);
   if(this.open==='dpf')this.dpfEnd();
   if(this.open==='phoneGet'){this.phoneClose();return;}
   if(this.open==='setupOut'||this.open==='setupIn'){this.settings.set('setupPageUntil',0);this.open=null;this.focus=FAV_COUNT*FAV_COLS+(this.setupFrom|0);this.changed();return;}
@@ -384,6 +387,7 @@ class SettingsPage{
   const dangers=[[cfg.hudCutin!=='off','Cut-in'],[cfg.hudVru!=='off','Pedestrian / cyclist'],[cfg.hudTpms==='on','Tyre pressure'],[cfg.hudIce==='on','Ice warning'],[cfg.hudIceCold==='on','Cold tyres'],[cfg.hudWarm==='on','Engine warm-up'],[cfg.hudRest==='on','Rest alert'],[cfg.hudBattery==='on','Battery low'],[cfg.hudDpf==='on'&&D.isDiesel(),'DPF regeneration']].filter(x=>x[0]).map(x=>tr(x[1]));
   if(item.key==='hudDanger')return dangers.join(' · ')||tr('Off');
   if(item.key==='setupHelper')return tr('Set up with four questions');
+  if(item.key==='phoneApp')return tr(this.phoneHeard()?'Phone connected':'Download the APK · link it to the car');
   if(item.key==='evening')return cfg.eveningMode&&cfg.eveningMode!=='off'?tr((EVENING_OPTS.find(o=>o[0]===cfg.eveningMode)||EVENING_OPTS[0])[1])+' · '+tr('HUD · cluster'):tr('Off');
   if(item.key==='hudAlerts')return dangers.concat([[cfg.hudCarAlerts!=='off','Vehicle alerts'],[cfg.hudDoorAlert!=='off','Door-open warning']].filter(x=>x[0]).map(x=>tr(x[1]))).join(' · ')||tr('Off');
   if(item.key==='hudRest')return cfg.hudRest==='on'?tr('On')+' · '+restHours(cfg.hudRestHours)+' · '+tr(cfg.hudRestRepeat==='once'?'Only once':'Every 30 min'):tr('Off');
@@ -395,7 +399,7 @@ class SettingsPage{
   if(item.key==='hudMusic')return tr(cfg.hudMusic==='on'?'Always':cfg.hudMusic==='change'?'New song, 3 s':'Off');
   if(item.key==='hudTrafficLight')return tr(cfg.hudTrafficLight==='off'?'Off':'On')+(cfg.hudTrafficLight!=='off'?' · '+tr('Green light alert')+' '+tr(cfg.hudLightGo==='off'?'Off':'On'):'');
   if(item.key==='hudLaunch')return tr(cfg.hudLaunch==='on'?'On':'Off')+(cfg.launchBest>0?' · '+tr('best')+' '+cfg.launchBest.toFixed(2)+' s':'');
-  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudWeather!=='off','Weather'],[cfg.hudMusic==='on'||cfg.hudMusic==='change','Music'],[cfg.hudMsg==='on','Phone link'],[cfg.hudPdc==='on','Parking radar'],[cfg.hudTurnSignals==='on','Turn signals on HUD']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
+  if(item.key==='hudLamps')return [[cfg.hudHeadway!=='off','Lead-car headway'],[cfg.hudLaneLines==='on','Lane lines'],[cfg.hudWeather!=='off','Weather'],[cfg.hudMusic==='on'||cfg.hudMusic==='change','Music'],[cfg.hudMsg==='on','Phone link'],[cfg.hudPdc==='on','Parking radar'],[cfg.hudTurnSignals==='on','Turn signals on HUD'],[!!cfg.eveningMode&&cfg.eveningMode!=='off','Evening mode']].filter(x=>x[0]).map(x=>tr(x[1])).join(' · ')||tr('Off');
   if(item.key==='vehiclePreset'){const e=options(this.settings.schema.find(s=>s.key==='engineProfile'),cfg).find(o=>o[0]===cfg.engineProfile);return (e?t(e[1]):'')+' · '+cfg.powerUnit+' · '+(cfg.torqueUnit==='kgfm'?'kgf·m':'Nm')+' · '+tr('Shift')+' '+shiftText(cfg);}
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
@@ -423,6 +427,7 @@ class SettingsPage{
   if(item.key==='turn')this.open='turn';
   else if(item.key==='hudDoorAlert')this.open='door';
   else if(item.key==='evening')this.open='evening';
+  else if(item.key==='phoneApp'){this.shareIndex=0;this.settings.set('msgPageUntil',Date.now()+30*60000);this.open='phoneApp';}
   else if(item.key==='setupHelper'){this.openHelper(false);return;}
   else if(item.key==='driverProfiles')this.open='driver';
   else if(item.key==='navDisplayMode')this.open='navMode';
@@ -593,6 +598,7 @@ class SettingsPage{
   else if(this.open==='turn')this.drawTurn(cv,cfg,targets);
   else if(this.open==='door')this.drawDoor(cv,cfg,targets);
   else if(this.open==='evening')this.drawEvening(cv,cfg,targets);
+  else if(this.open==='phoneApp')this.drawPhoneApp(cv,cfg,targets);
   else if(this.open==='helper')this.drawHelper(cv,cfg,targets);
   else if(this.open==='driver')this.drawDriver(cv,cfg,targets);
   else if(this.open==='navMode')this.drawNavMode(cv,cfg,targets);
@@ -1294,6 +1300,31 @@ class SettingsPage{
   this.button(cv,local,tr('Position / size in HUD arrangement'),700,448,484,64,()=>{this.settings.set('msgPageUntil',0);this.msgReturn=true;this.openLayout('features','Msg');},false,'msg-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
+ // (1.7.42, the user) the phone app: a QR that downloads it over the phone's own internet, and beside it the linking with
+ // the car (the Phone link page's QR and digits; that page hands out the app too, for a phone without internet)
+ phoneHeard(){const p=this.liveState&&this.liveState.phoneLink;return !!p&&typeof p.age==='number'&&p.age<600000;}
+ drawPhoneApp(cv,cfg,targets){
+  const local=[],lit={literal:true},on=cfg.hudMsg==='on',x=this.liveState&&this.liveState.navShare,m=x&&x.msg,ready=!!(m&&m.key),line=(t,x0,y,z,c,o)=>cv.text(tr(t),x0,y,z,c||'#c1cddd',Object.assign({},lit,o));
+  line('Android app download',100,126,32,'#ef4050');
+  [[84,560],[660,876]].forEach(([x0,w])=>cv.roundRect(x0,142,w,296,12,'#14181e'));
+  line('1. Download the app',104,178,26,'#ffffff',{font:'bold'});
+  this.drawQr(cv,APP_URL,226,192,235);
+  ['Scan it with the phone\'s camera','Open the file and install it','Over the phone\'s own internet','Android 8.0 or later'].forEach((t,i)=>line(t,364,228+i*40,20,i<2?'#f3f5f7':'#91a1b6'));
+  line('2. Link it to the car',680,178,26,'#ffffff',{font:'bold'});
+  let why='';
+  if(!on){line('Phone link is off. Switch it on to see the QR and the digits.',680,232,22,'#f3f5f7');
+   this.button(cv,local,tr('Switch Phone link on'),680,262,420,70,()=>{this.settings.set('hudMsg','on');this.changed();},false,'app-link');}
+  else{why=this.pageQr(cv,local,'msg#k='+(m&&m.key||''),'msg',ready,null,{cx:792,y:192,max:205});
+   if(!why&&!m)why=tr('Lead-car helper 0.15.0 needed (update the app in the Store)');
+   ['Connect the phone to the car\'s Wi-Fi','Scan the QR, press the second button there'].forEach((t,i)=>line(t,924,212+i*32,20,'#f3f5f7'));
+   const dg=!why&&ready&&m.digits;
+   if(dg){line(dg.paired?'Phone registered':dg.code?'No QR? Find the car in the phone app, then type':'Wrong too often: open this screen again',924,298,19,dg.paired?'#5fcf86':'#c1cddd');
+    if(dg.code)cv.text(dg.code.slice(0,3)+' '+dg.code.slice(3),924,364,56,'#ffffff',{literal:true,font:'bold'});}
+   if(!why)line('This QR hands out the app too (no internet needed)',924,412,18,'#91a1b6');}
+  const heard=on&&this.phoneHeard();
+  if(on)cv.text(why||tr(heard?'Phone connected':'Waiting for the phone'),100,488,21,heard&&!why?'#5fcf86':'#ffad45',lit);
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
+ }
  // (1.5.53, the user) The music line: off / on, the song the helper reads now, its Position / size
  drawMusicLine(cv,cfg,targets){
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},m=this.liveState&&this.liveState.music;
@@ -1615,15 +1646,19 @@ class SettingsPage{
   const n=Object.keys(changes).length;this.setValues(changes);if(which==='undo')ST.remove(this.dataDir,ST.UNDO);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}
   say((which==='undo'?tr('Back as before the import'):tr('Imported'))+' · '+n+' '+tr('settings changed'));return true;
  }
+ // a QR code, its top middle at cx, y0, at most max wide; its side, 0: none
+ drawQr(cv,url,cx,y0,max){
+  let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}if(!code)return 0;
+  const m=Math.floor(max/(code.size+8)),side=m*(code.size+8),x0=Math.round(cx-side/2);cv.fillRect(x0,y0,side,side,'#ffffff');
+  for(let yy=0;yy<code.size;yy++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,yy))cv.fillRect(x0+(xx+4)*m,y0+(yy+4)*m,m,m,'#000000');
+  return side;}
  // the page's address as a QR code at the right; what: the helper's own word that this page is open
- pageQr(cv,local,rest,what,ready,helper){
+ pageQr(cv,local,rest,what,ready,helper,at){
   const x=this.liveState&&this.liveState.navShare,urls=x&&Array.isArray(x.urls)?x.urls:[],open=!!(x&&x.listening&&urls.length&&x[what]);
   const why=!x?tr('waiting for the background app'):x.state!=='connected'?tr('Lead-car helper')+': '+tr('not installed (Store: Cluster Redline lead-car helper)'):x.error?tr('Lead-car helper')+': '+x.error:x[what]===undefined&&x.listening?tr(helper?'Lead-car helper '+helper+' needed (update the app in the Store)':'Lead-car helper 0.14.27 needed (update the app in the Store)'):!open?tr('opening the page'):'';
-  if(open&&ready){const k=(this.shareIndex||0)%urls.length,url=urls[k].url+rest;let code=null;try{code=require('./kit/qr').encode(Buffer.from(url),{ecl:'M'});}catch(e){}
-   if(code){const m=Math.floor(230/(code.size+8)),side=m*(code.size+8),x0=1300-side/2,y0=96;cv.fillRect(x0,y0,side,side,'#ffffff');
-    for(let yy=0;yy<code.size;yy++)for(let xx=0;xx<code.size;xx++)if(code.get(xx,yy))cv.fillRect(x0+(xx+4)*m,y0+(yy+4)*m,m,m,'#000000');
-    cv.text(url.replace('http://','').split('#')[0],1300,y0+side+30,22,'#f3f5f7',{align:'center',literal:true});
-    if(urls.length>1)this.button(cv,local,tr('Other address'),1150,y0+side+44,300,44,()=>{this.shareIndex=k+1;this.changed();},false,what+'-next',20);}}
+  if(open&&ready){const k=(this.shareIndex||0)%urls.length,url=urls[k].url+rest,cx=at?at.cx:1300,y0=at?at.y:96,side=this.drawQr(cv,url,cx,y0,at?at.max:230);
+   if(side){cv.text(url.replace('http://','').split('#')[0],cx,y0+side+(at?24:30),at?18:22,'#f3f5f7',{align:'center',literal:true});
+    if(urls.length>1)this.button(cv,local,tr('Other address'),at?cx-110:1150,y0+side+(at?32:44),at?220:300,at?34:44,()=>{this.shareIndex=k+1;this.changed();},false,what+'-next',20);}}
   return why;
  }
  drawSetupOut(cv,cfg,targets){

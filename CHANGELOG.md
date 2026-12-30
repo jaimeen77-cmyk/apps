@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.42 (Android app download at the top, Evening mode in HUD lamps)
+
+- The user: a menu at the top for downloading the Android app, its own screen with the APK and the linking with the car. **Android app download** is the first row of Basic settings: on the left a QR of the APK on GitHub (over the phone's own internet), on the right the Phone link page's QR and six digits, with a button that switches Phone link on when it is off. Opening the screen changes no setting; the pairing page closes with it. Phone link in HUD lamps stays.
+- **Evening mode** moved from Basic settings into HUD lamps (the user). What was chosen is kept.
+- The Korean name of **Export settings** (Favorites, bottom) is now 폰으로 보내기 (the user). The helper's page says so too.
+- Lead-car helper 0.15.52 (that page's words only). The phone app is unchanged. Not tried in a car. Test: `phone-app-menu`.
+- 기본설정 맨 위에 **안드로이드 앱 다운로드**가 생겼습니다. 왼쪽 QR로 APK를 받고 오른쪽 QR이나 숫자로 차와 연동합니다. **저녁 모드**는 HUD 표시등 안으로, 즐겨찾기의 **설정 내보내기**는 **폰으로 보내기**로 바뀌었습니다.
+
 ## HUD Redline 1.7.39 (warnings and greetings hide other apps on the HUD)
 
 - The user: a danger alert, a vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other apps on the HUD too; the greeting and the goodbye also hide the cluster.

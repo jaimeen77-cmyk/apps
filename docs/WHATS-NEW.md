@@ -17,9 +17,17 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.45) on the phone. Update the lead-car helper to 0.15.51 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.45) on the phone. Update the lead-car helper to 0.15.52 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.42: Android app download
+
+- **Android app download** is now the first row of **Basic settings**. The QR on the left gets the HUD message app (APK) over the phone's own internet; the QR on the right, or the six digits, links it to the car.
+- **Evening mode** moved into **Basic settings → HUD lamps**. What you chose is kept.
+- Lead-car helper 0.15.52. Not tried in a car yet.
+
+![Android app download](../screenshots/cluster_redline/manual/t0-phoneapp-en.jpg)
 
 ## 1.7.41: the phone app links as soon as Android Auto does
 
