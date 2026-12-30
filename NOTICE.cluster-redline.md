@@ -22,7 +22,9 @@ the other apps'; it does not cover Cluster Redline 1.3.10 and later.
 See [`apps/cluster_redline/NOTICE`](apps/cluster_redline/NOTICE) for the full list and license texts:
 
 - `apps/cluster_redline/cluster_render_client.js`: Robert Nisipeanu, MPL-2.0 (`LICENSES/MPL-2.0.txt`),
-  based on `robertnisipeanu/idrive-apps`; locally modified (deferred initial visibility).
+  based on `robertnisipeanu/idrive-apps`; locally modified (deferred initial visibility, `host` messages).
+- `apps/cluster_redline/cluster_map_pictures.js`: Robert Nisipeanu, MPL-2.0, from Maps on cluster (waze-on-cluster)
+  in `robertnisipeanu/idrive-apps`; locally modified (rows read only when asked for).
 - Runtime kit and build/install tooling: `cauliflowermossgrape/idrive7-apps`, MIT (`LICENSE`).
 - `apps/cluster_redline/rl-hud-draw.js`, `rl-hud-m.js`: the Redline app's HUD drawing
   (`cauliflowermossgrape/idrive7-apps` Redline, HUD output by @biscotit), MIT.

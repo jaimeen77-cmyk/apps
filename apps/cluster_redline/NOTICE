@@ -19,6 +19,9 @@ license texts follow.
   MPL-2.0 and its source stays available), based on `robertnisipeanu/idrive-apps`, source blob
   `edfa4773d04f667e4179cf2f92a591ca9457fd4e`. Locally modified to defer an image's initial visibility
   until queued pixels have been written to the socket, and cancel that visibility when hidden/dropped.
+  Since 1.7.46 it also sends the service's `host` / `unhost` messages.
+- `cluster_map_pictures.js`: Robert Nisipeanu, MPL-2.0, from Maps on cluster (`robertnisipeanu/idrive-apps`,
+  waze-on-cluster). Locally modified: a picture's rows are read only when asked for.
   The MPL-2.0 text is at the end of this file.
 - Runtime kit (`kit/`, the build and install tooling): `cauliflowermossgrape/idrive7-apps`, MIT.
 - `rl-hud-draw.js`, `rl-hud-m.js`: the Redline app's HUD drawing (`cauliflowermossgrape/idrive7-apps`
@@ -84,7 +87,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Mozilla Public License 2.0 (cluster_render_client.js)
+## Mozilla Public License 2.0 (cluster_render_client.js, cluster_map_pictures.js)
 
 Mozilla Public License Version 2.0
 ==================================
