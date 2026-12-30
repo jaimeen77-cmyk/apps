@@ -7,7 +7,7 @@
 // left alone until that has been away for REST_MS. After that the charge is read only while its readout shows.
 const fs=require('fs'),path=require('path');
 const SME=0x07,DIDS=[{did:0xDDBC,factor:0.1,min:0.5},{did:0xE5CE,factor:0.01,min:0.5}];
-const TRIES=4,PROBE_MS=10000,POLL_MS=15000,SLOW_MS=60000,FRESH_MS=180000,REST_MS=300000,FILE='edrive.json';
+const TRIES=4,PROBE_MS=10000,POLL_MS=15000,SLOW_MS=60000,FRESH_MS=600000,REST_MS=300000,FILE='edrive.json';
 const ABSENT=[0x11,0x12,0x31];   // refusals that mean "this unit has no such identifier"
 /** A reply to 22 <did>: the charge in %, 'absent', or null (nothing usable). */
 function parse(u,d){
