@@ -7,7 +7,7 @@ const L=require(root+'/lane-draw');
 const l=(dirs,on,other)=>({directions:dirs,highlighted:!!on,other:other||[]});
 const cases=[[l(['UTURN_LEFT','LEFT'],1),l(['LEFT'],1),l(['STRAIGHT_ON'])],[l(['UTURN_LEFT'],1,['LEFT']),l(['LEFT']),l(['STRAIGHT_ON'])],[l(['UTURN_LEFT'],1),l(['LEFT']),l(['STRAIGHT_ON'])],[l(['UTURN_LEFT','LEFT']),l(['STRAIGHT_ON'],1),l(['STRAIGHT_ON'],1)]];
 // (opaque pixels only: a 3D neighbour's soft glow reaches into the cell)
-const W=480,H=144,CELL=29*2,left=(W-CELL*3)/2;
+const W=480,H=144,CELL=38*2,left=(W-CELL*3)/2;
 const cell=(im,i)=>{const out=[];for(let y=0;y<im.h;y++)for(let x=Math.ceil(left+CELL*i)+3;x<Math.floor(left+CELL*(i+1))-3;x++){const p=(y*im.w+x)*4;if(im.d[p+3]>=128)out.push(x,y,im.d[p],im.d[p+1],im.d[p+2]);}return out;};
 cases.forEach((lanes,n)=>{const icon=L.drawSized({visible:true,color:'green',arrowStyle:'icon',lanes},W,H),drawn=L.drawSized({visible:true,color:'green',arrowStyle:'drawn',lanes},W,H);
  assert.deepStrictEqual(cell(icon,0),cell(drawn,0),'case '+n+': the U-turn lane as the drawn arrows');
