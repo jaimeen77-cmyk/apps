@@ -1,5 +1,5 @@
 'use strict';
-// 1.7.42 (the user): Android app download first on Basic settings: a QR for the APK and, beside it, the linking with the car (the
+// 1.7.43 (the user): Android app download first on Basic settings: a QR for the APK and, beside it, the linking with the car (the
 // Phone link page's QR and digits). The pairing page is open only while this screen (or Phone link) is.
 // Usage: node phone-app-menu.test.js <built cluster_redline stage>
 const assert = require('assert'), fs = require('fs'), path = require('path'), js = path.join(path.resolve(process.argv[2]), 'source/javascript');

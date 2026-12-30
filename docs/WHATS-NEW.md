@@ -21,7 +21,7 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.42: Android app download
+## 1.7.43: Android app download
 
 - **Android app download** is now the first row of **Basic settings**. The QR on the left gets the HUD message app (APK) over the phone's own internet; the QR on the right, or the six digits, links it to the car.
 - **Evening mode** moved into **Basic settings → HUD lamps**. What you chose is kept.

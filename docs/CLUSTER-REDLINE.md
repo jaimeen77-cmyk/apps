@@ -1,4 +1,4 @@
-# HUD Redline 1.7.42 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.43 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.52**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.42** at the top right means it is done.
+4. Open the app: **v1.7.43** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -212,7 +212,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Row | Choices | What it does |
 |---|---|---|
-| Android app download (1.7.42) | opens a screen | a QR code that gets the HUD message app onto the phone, and beside it the linking with the car (Phone link's QR code and six digits). [4-7-1](#4-7-1-phone-link-android) |
+| Android app download (1.7.43) | opens a screen | a QR code that gets the HUD message app onto the phone, and beside it the linking with the car (Phone link's QR code and six digits). [4-7-1](#4-7-1-phone-link-android) |
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
 | HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals, evening mode, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
@@ -291,7 +291,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
-| [Evening mode](#4-7-evening-mode) | Off | after sunset the HUD's and the cluster's colours change (here since 1.7.42, before on Basic itself) |
+| [Evening mode](#4-7-evening-mode) | Off | after sunset the HUD's and the cluster's colours change (here since 1.7.43, before on Basic itself) |
 | [Alert sounds](#alert-sounds) | all off | the car's chimes, one per warning ([Alerts](#4-3-alerts) included) |
 
 Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
@@ -792,7 +792,7 @@ The pictures are drawn by the app's own code, with example names and texts.
 **Once**
 
 1. Connect the phone to the car's Wi-Fi (hotspot).
-2. **Basic -> Android app download** (1.7.42): press **Switch Phone link on** and scan the QR on the right. **Basic -> HUD lamps -> Phone link -> On** shows the same one. To get only the app first, over the phone's own internet, scan the QR on the left.
+2. **Basic -> Android app download** (1.7.43): press **Switch Phone link on** and scan the QR on the right. **Basic -> HUD lamps -> Phone link -> On** shows the same one. To get only the app first, over the phone's own internet, scan the QR on the left.
 
    ![Android app download](../screenshots/cluster_redline/manual/t0-phoneapp-en.jpg)
 

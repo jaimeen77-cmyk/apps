@@ -23,7 +23,7 @@ const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-// (1.7.42, the user) the phone app first on Basic; Evening mode in HUD lamps
+// (1.7.43, the user) the phone app first on Basic; Evening mode in HUD lamps
 const GROUPS=[['phoneApp','appEnabled','driverProfiles','hudLamps','hudAlerts','vehiclePreset','hudPlace','qrLogs','setupHelper'],['hudLaunch','hudHideWaze','hudYieldAcc'],[],['navDisplayMode','navColor','navDest','hudTrafficLight','hudCarCams']];
 // (1.7.9, the user) the HUD and Cluster tabs: first which screen, then its own menu (settings-deco.js); these rows are for every screen
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
@@ -49,7 +49,7 @@ const TURN_ITEM={key:'turn',label:'Turn signals on HUD',type:'action'};
 // Settings per driver (driver-profiles.js): kept outside app.json; main.js sets page.driverStatus.
 const DOOR_ITEM={key:'hudDoorAlert',label:'Door-open warning',type:'action'};
 const HELPER_ITEM={key:'setupHelper',label:'First setup helper',type:'action'};   // (1.6.111) first-setup.js
-const APP_ITEM={key:'phoneApp',label:'Android app download',type:'action'},APP_URL='https://github.com/jaimeen77-cmyk/apps/raw/main/native/redline-lead/hud-message.apk';   // (1.7.42) the same file the helper hands out
+const APP_ITEM={key:'phoneApp',label:'Android app download',type:'action'},APP_URL='https://github.com/jaimeen77-cmyk/apps/raw/main/native/redline-lead/hud-message.apk';   // (1.7.43) the same file the helper hands out
 const EVENING_ITEM={key:'evening',label:'Evening mode',type:'action'};   // (1.6.29) evening.js
 const EVENING_OPTS=[['off','Off'],['b','B · Blue hour'],['rb','RB · Purple dusk'],['gb','GB · Cyan neon'],['glow','Sunset to warm white']];   // (1.6.31) + glow
 // the previews: a small sample of the HUD (speed, gear, rpm bar with its red end, an arrow) and the cluster (a gauge with its
@@ -1300,7 +1300,7 @@ class SettingsPage{
   this.button(cv,local,tr('Position / size in HUD arrangement'),700,448,484,64,()=>{this.settings.set('msgPageUntil',0);this.msgReturn=true;this.openLayout('features','Msg');},false,'msg-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // (1.7.42, the user) the phone app: a QR that downloads it over the phone's own internet, and beside it the linking with
+ // (1.7.43, the user) the phone app: a QR that downloads it over the phone's own internet, and beside it the linking with
  // the car (the Phone link page's QR and digits; that page hands out the app too, for a phone without internet)
  phoneHeard(){const p=this.liveState&&this.liveState.phoneLink;return !!p&&typeof p.age==='number'&&p.age<600000;}
  drawPhoneApp(cv,cfg,targets){

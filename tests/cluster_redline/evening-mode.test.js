@@ -91,7 +91,7 @@ if (process.argv[2]) {
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
   const tap = (id) => { const tg = p.draw(new Canvas(1600, 520), '', {}).targets.find((x) => x.id === id); assert(tg, id); tg.run(); };
-  p.selectTab(0); assert(!p.keys().includes('evening'), '(1.7.42, the user) not on Basic'); p.activate(p.keys().indexOf('hudLamps')); const at = p.keys().indexOf('evening'); assert(at >= 0, 'in HUD lamps');
+  p.selectTab(0); assert(!p.keys().includes('evening'), '(1.7.43, the user) not on Basic'); p.activate(p.keys().indexOf('hudLamps')); const at = p.keys().indexOf('evening'); assert(at >= 0, 'in HUD lamps');
   p.activate(at); assert.strictEqual(p.open, 'evening');
   ['b', 'rb', 'gb', 'glow', 'off'].forEach((m) => { tap('evening-' + m); assert.strictEqual(v.eveningMode, m); assert.strictEqual(p.configNow().eveningMode, m); });
   p.back(); assert.deepStrictEqual([p.open, p.sub, p.keys()[p.focus]], [null, 'hudLamps', 'evening'], 'Back to HUD lamps'); p.activate(at);

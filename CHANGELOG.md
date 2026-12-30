@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.42 (Android app download at the top, Evening mode in HUD lamps)
+## HUD Redline 1.7.43 (Android app download at the top, Evening mode in HUD lamps)
 
 - The user: a menu at the top for downloading the Android app, its own screen with the APK and the linking with the car. **Android app download** is the first row of Basic settings: on the left a QR of the APK on GitHub (over the phone's own internet), on the right the Phone link page's QR and six digits, with a button that switches Phone link on when it is off. Opening the screen changes no setting; the pairing page closes with it. Phone link in HUD lamps stays.
 - **Evening mode** moved from Basic settings into HUD lamps (the user). What was chosen is kept.

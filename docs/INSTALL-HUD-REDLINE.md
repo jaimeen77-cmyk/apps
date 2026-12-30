@@ -24,7 +24,7 @@ HUD Redline works without the phone app. In that case do only [step 1](#step-1-w
 1. In the car's MGU Store, open **Settings → Add source** and add `jaimeen77-cmyk/apps`, branch `main`.
 2. **Install** **HUD Redline (English)**.
 3. Open the app, press **Start app**, and press a drive mode in **HUD display setting** and choose **Redline app**.
-4. For the phone app, connect the phone to the car's Wi-Fi and scan the QR code on the right under **Basic settings → Android app download** (1.7.42), after **Switch Phone link on**.
+4. For the phone app, connect the phone to the car's Wi-Fi and scan the QR code on the right under **Basic settings → Android app download** (1.7.43), after **Switch Phone link on**.
 5. Install the app on the phone, press **설치한 앱에 연결하기** (connect the installed app), then allow **notification access**.
 
 ---
@@ -108,7 +108,7 @@ The phone app is not on the Play Store. Get it straight from the car, or from Gi
 The phone needs no internet for this: the car sends the app file itself.
 
 1. Connect the phone to the **car's Wi-Fi (hotspot)**. If the phone says this Wi-Fi has no internet, stay connected.
-2. In the car open **Basic settings → HUD lamps → Phone link** and press **On**. Since 1.7.42, **2. Link it to the car** under **Basic settings → Android app download** does the same.
+2. In the car open **Basic settings → HUD lamps → Phone link** and press **On**. Since 1.7.43, **2. Link it to the car** under **Basic settings → Android app download** does the same.
 
    ![Phone link](../screenshots/guide/install/4-phone-link-en.jpg)
 
