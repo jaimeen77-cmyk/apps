@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.55 (the turn arrows, drawn anew)
+
+- The user, choosing from four Figma drawings: the arrow lying on a road, in the app's three styles; Basic as the drawing without a road. 3D is a thick arrow on a road seen from the driver's seat, Glow a white arrow lit in the arrow colour on the same road, Basic a bevelled arrow alone with the roads not taken in grey.
+- Every maneuver is drawn (`nav-road.js`), no picture files: turns, U-turns, lane changes, forks, side roads, keep left / right, motorway entries and exits, roundabouts with the exit's own angle and number, and the destination as a red pin. The turn after the next one uses the same arrows without the road.
+- As before: the arrow and text colours, red near the turn, the distance steps, the place and size, and the settings. Neon now has the shapes of the other colours instead of its own pictures. The HUD, the cluster's guidance and the settings' preview share the drawing.
+- The lane guidance is unchanged. Drawn on a PC, not yet seen in a car.
+- The phone app (1.48) and the helper (0.15.55) are unchanged; the phone app's own HUD preview shows the earlier arrows until its next version.
+
 ## HUD Redline 1.7.54 (the lane guidance's arrows)
 
 - The user, with a photo of the HUD: the lit and unlit arrows differed in thickness and height, the lanes were too narrow and the lines between them hard to see. Then, with a sheet of lane arrows: shorter and thicker, and a lane for straight on and a turn as one arrow that branches.

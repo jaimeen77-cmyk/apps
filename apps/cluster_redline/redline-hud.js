@@ -74,7 +74,7 @@ function readouts(state,d){
 // Navigation focus (1.3.72): the turn the HUD's guidance has (a copy of what it draws), or null without guidance.
 function navOf(n,style){if(!n||!n.visible||!n.maneuverVisible&&n.maneuverVisible!==undefined||!n.maneuver)return null;
  const l=n.lanes&&n.lanes.visible&&Array.isArray(n.lanes.lanes)?n.lanes.lanes.slice(0,8).map(x=>({d:(x.directions||[])[0]||'STRAIGHT_ON',on:!!x.highlighted,best:!!x.best})):null;
- return {maneuver:n.maneuver,kind:n.kind||null,branchType:n.branchType||null,exitNumber:n.exitNumber||null,distanceText:n.distanceText||'',description:n.description||'',lanes:l,then:n.then&&n.then.maneuver?{maneuver:n.then.maneuver,gap:n.then.gap}:null,arrowStyle:style==='drawn'?'drawn':'icon'};}
+ return {maneuver:n.maneuver,kind:n.kind||null,branchType:n.branchType||null,exitNumber:n.exitNumber||null,distanceText:n.distanceText||'',description:n.description||'',lanes:l,then:n.then&&n.then.maneuver?{maneuver:n.then.maneuver,gap:n.then.gap}:null,arrowStyle:style==='drawn'||style==='glow'?style:'icon'};}
 // G-G trail (1.3.72): the sideways and forward G of the last 2.5 s, a point every 80 ms at most (0.02 G steps), and
 // this drive's highest left, right and braking G; kept per display while the app runs.
 const ggTrack={};

@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.55: the turn arrows
+
+- The turn arrows are all drawn anew: **3D** is a thick arrow lying on the road, **Glow** a glowing white arrow on the road, **Drawn arrows** a bevelled arrow without the road.
+- Forks, motorway exits and entries and roundabouts follow the same look and show the roads not taken. The destination is a red pin.
+- The arrow colour, red near the turn, the distance steps, the turn after the next one, and the place and size are as before.
+
 ## 1.7.54: the lane guidance's arrows
 
 - The lane arrows are shorter and thicker. In **3D, Basic and Glow** alike, lit and unlit arrows have the same height and thickness.
