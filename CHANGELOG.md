@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.54 (the lane guidance's arrows)
+
+- The user, with a photo of the HUD: the lit and unlit arrows differed in thickness and height, the lanes were too narrow and the lines between them hard to see. Then, with a sheet of lane arrows: shorter and thicker, and a lane for straight on and a turn as one arrow that branches.
+- 3D, Basic and Glow now draw the same lane arrows, all of one height and thickness, lit or not. A lane with several directions is one stem that branches; the way to take is lit, the rest grey. The lanes are wider (40 instead of 29 at 100 %, narrower from six lanes) and the lines brighter and thicker. A board with more or wider arrows than fit makes all its arrows smaller together.
+- The turn arrow, the place and size of the lane guidance and its settings are unchanged. Drawn on a PC, not yet seen in a car.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
 ## HUD Redline 1.7.53 (Waze is now called Map)
 
 - The user: Waze to Map everywhere. "HUD · hide Waze" is "HUD · hide Map" (HUD · Map 가리기), and the settings' other texts and the guide follow. The setting's key (`hudHideWaze`), values and behaviour are unchanged. Older entries of the histories keep the names of their time.

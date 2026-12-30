@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.54: the lane guidance's arrows
+
+- The lane arrows are shorter and thicker. In **3D, Basic and Glow** alike, lit and unlit arrows have the same height and thickness.
+- A lane with several directions, such as straight on and right, is one arrow that branches: the way to take is lit, the rest grey.
+- The lanes are wider, and the lines between them brighter and thicker.
+
 ## 1.7.53: Waze is now called Map
 
 - **HUD · hide Waze** in the HUD display setting is now **HUD · hide Map**, and the other texts that named Waze say Map too. What you have set and how it works stay the same.
