@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.51: iPhone turns without a distance
+
+- A navigation app that sends only the turn and leaves its distance blank, as **Naver Map on an iPhone** did, now gets its arrow on the HUD. The distance shows when it comes.
+- Guidance on the HUD over CarPlay must first be **turned on in the navigation app**: in Naver Map, **Settings → Navigation → CarPlay HUD**. When it is off, "Guidance now" in the guidance display settings says so.
+- The turn zoom map does not show while no distance comes.
+
 ## 1.7.50: the turn zoom map's Map on the cluster
 
 - **Turn zoom map → Map on the cluster** now holds in every drive mode. **Hidden** (default): no phone map on the cluster. **On**: as the cluster is set; Stock shows it, a layout shows it in the modes with **Give way while Waze guides** on.

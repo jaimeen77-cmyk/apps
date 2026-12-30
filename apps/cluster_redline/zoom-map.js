@@ -147,7 +147,7 @@ class ZoomMap {
         const want = on && !s.blocked && !s.preview && (s.cal || !!link && this.turn.on && !cfg.hudZoomMapHidden), factor = s.cal ? cfg.zoomMapTestNear === 'on' ? 1 + NEAR_MORE : 1 : this.turn.factor;
         this.sense(at, s.hud !== false && (s.page || on && (!!link || s.cal)), want, want && stay || s.page && !s.cal);
         const map = this.known === true;
-        this.reason = !on && !s.page ? 'off' : this.client.ready && this.client.hostLayers === false ? 'renderer' : this.feed && this.feed.state === 'missing' ? 'tool' : s.provider === 'NONE' && s.nav && s.nav.maneuverVisible ? 'car' : s.blocked ? 'covered' : !link && !s.cal ? 'phone' : this.feed && this.feed.state === 'open' && !map ? 'nomap' : want ? 'shown' : 'wait';
+        this.reason = !on && !s.page ? 'off' : this.client.ready && this.client.hostLayers === false ? 'renderer' : this.feed && this.feed.state === 'missing' ? 'tool' : s.provider === 'NONE' && s.nav && s.nav.maneuverVisible ? 'car' : s.blocked ? 'covered' : !link && !s.cal ? 'phone' : this.feed && this.feed.state === 'open' && !map ? 'nomap' : want ? 'shown' : s.nav && s.nav.maneuverVisible && !s.nav.distanceText ? 'nodist' : 'wait';
         const showing = want && map; this.way = !showing ? 'off' : stay ? 'copy' : 'host';
         if (s.preview) this.drawBox(cfg, D.zoomMapRect(cfg), 'sample', 1, false);
         else if (!want) this.hideBox();

@@ -32,7 +32,13 @@ function descriptionText(value) {
     }).join('').replace(/[\x00-\x1f\x7f]/g,' ').replace(/\s+/g,' ').trim();
     return Array.from(text).slice(0,64).join('');
 }
-function decodeDart(value) {
+// (1.7.51, the user's photos: Naver Map over CarPlay sends "intersection LEFT", its distance blank with the unit NONE) a
+// distance left out on purpose, not one that cannot be read
+function noDistance(value) {
+    return value===undefined||value===null||object(value)&&(value.unit===undefined||value.unit===null||enumeration(value.unit,UNIT_NAMES)==='NONE')&&(value.distance===undefined||value.distance===null||typeof value.distance==='string'&&!value.distance.trim());
+}
+/** blank: a turn whose distance was left out is decoded too, with distanceText '' (the phones' event list, route-events.js). */
+function decodeDart(value,blank) {
     if(!object(value)||!object(value.maneuver))return null;
     const stamp=value.timeStamp;
     if(stamp&&((stamp.date&&stamp.date.invalid===true)||(stamp.time&&stamp.time.invalid===true)))return null;
@@ -60,8 +66,8 @@ function decodeDart(value) {
         const position=enumeration(item.position,['NONE','LEFT','CENTER','RIGHT','NOT_DIGITIZED']);
         if(position&&position!=='NONE')maneuver='ARRIVAL_'+position;
     }
-    const text=distanceText(item.formattedDistance);
-    if(!maneuver||maneuver==='NONE'||!text)return null;
+    const text=distanceText(item.formattedDistance)||(blank===true&&noDistance(item.formattedDistance)?'':null);
+    if(!maneuver||maneuver==='NONE'||text===null)return null;
     const decoded={maneuver,distanceText:text,exitNumber,kind};
     // Keep the supplied entry/exit identity: both previously became the same
     // slight-turn arrow, losing the information needed for a highway diagram.
