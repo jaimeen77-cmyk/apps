@@ -7,7 +7,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user: with several parts chosen in the phone app, their size could not be changed. It was made for one at a time.
 - Phone app 1.46 (`web/engine.js` `groupScale`): the size slider also with several chosen, upright and on its side. All by the same factor about their middle, as the car's arrange screen does it. Where the HUD has no room for wider gaps they stay, and what would reach past the edge is moved inwards. One drag is one undo.
 - The number shown is the largest one's size; none goes under 50 % or over the HUD's largest. Width or height alone: one part at a time, as before.
-- Lead-car helper 0.15.52 carries it. The car app is otherwise unchanged. Not tried on a real phone. Test: `phone-sizes`.
+- Lead-car helper 0.15.53 carries it. The car app is otherwise unchanged. Not tried on a real phone. Test: `phone-sizes`.
 
 ## HUD Redline 1.7.42 (Japanese song titles, bolder camera letters)
 
