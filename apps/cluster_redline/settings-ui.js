@@ -23,8 +23,8 @@ const HIDDEN_MS=2000,W=1600,H=520,TABS=['Basic settings','HUD display setting','
 // tabs are their RPM rows (BC mode on both), Design (then its auxiliary values), Position / size and BC mode screens;
 // the Navigation tab has no Vehicle alerts row (always on, placed in its Position / size)
 // (1.3.109, the user) every Position / size in one place: Basic → HUD position / size, Cluster position / size
-// (1.7.43, the user) the phone app first on Basic; Evening mode in HUD lamps
-const GROUPS=[['phoneApp','appEnabled','driverProfiles','hudLamps','hudAlerts','vehiclePreset','hudPlace','qrLogs','setupHelper'],['hudLaunch','hudHideWaze','hudYieldAcc'],[],['navDisplayMode','navColor','navDest','hudTrafficLight','hudCarCams']];
+// (1.7.43, the user) the first setup helper first on Basic, then the phone app; Evening mode in HUD lamps
+const GROUPS=[['setupHelper','phoneApp','appEnabled','driverProfiles','hudLamps','hudAlerts','vehiclePreset','hudPlace','qrLogs'],['hudLaunch','hudHideWaze','hudYieldAcc'],[],['navDisplayMode','navColor','navDest','hudTrafficLight','hudCarCams']];
 // (1.7.9, the user) the HUD and Cluster tabs: first which screen, then its own menu (settings-deco.js); these rows are for every screen
 // (1.4.7, the user) the 0-100 screen first on the HUD tab (was under Basic → HUD lamps); yielding the cluster to navigation
 // on the Cluster tab (was on the NAV tab)
@@ -1906,7 +1906,7 @@ class SettingsPage{
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // ---- (1.6.111, the user, from a mock-up) the first setup helper (first-setup.js): four questions, a picture of the HUD, Apply.
- // Opens by itself only once, on a new install (main.js, _setupHelper 'new'); after that from Basic's last row. Nothing is
+ // Opens by itself only once, on a new install (main.js, _setupHelper 'new'); after that from Basic's first row (1.7.43, the last before). Nothing is
  // changed before Apply, which first keeps what it changes (helperUndo), so it can be put back later too.
  openHelper(first){this.helper={step:'intro',first:!!first,a:FS.nearest(this.helperCfg({})),pics:{},said:null};this.open='helper';this.choice=0;this.changed();}
  // a new install's first look at it is over

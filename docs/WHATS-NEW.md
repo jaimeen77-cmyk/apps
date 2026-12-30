@@ -23,7 +23,8 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 
 ## 1.7.43: Android app download
 
-- **Android app download** is now the first row of **Basic settings**. The QR on the left gets the HUD message app (APK) over the phone's own internet; the QR on the right, or the six digits, links it to the car.
+- The **First setup helper** is now the first row of **Basic settings**.
+- **Android app download** is right under it. The QR on the left gets the HUD message app (APK) over the phone's own internet; the QR on the right, or the six digits, links it to the car.
 - **Evening mode** moved into **Basic settings → HUD lamps**. What you chose is kept.
 - Lead-car helper 0.15.52. Not tried in a car yet.
 

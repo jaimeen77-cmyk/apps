@@ -144,7 +144,7 @@ It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone ap
 
 ### First setup helper (1.6.111)
 
-It opens by itself once, the first time the app is opened after a new install. Four questions set up the HUD's screen and its alerts in one go. It takes the place of steps 1, 3 and 6 below, so only 2, 4 and 5 are left. On a car already using the app it never opens by itself; it is always the **last row of Basic settings**.
+It opens by itself once, the first time the app is opened after a new install. Four questions set up the HUD's screen and its alerts in one go. It takes the place of steps 1, 3 and 6 below, so only 2, 4 and 5 are left. On a car already using the app it never opens by itself; it is always the **first row of Basic settings**.
 
 ![The helper's questions](../screenshots/cluster_redline/manual/setup-helper-look-en.jpg)
 
@@ -212,6 +212,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Row | Choices | What it does |
 |---|---|---|
+| First setup helper (1.6.111) | opens a screen | Four questions set up the HUD's screen and alerts in one go; going back to before it. [2](#first-setup-helper-16111) |
 | Android app download (1.7.43) | opens a screen | a QR code that gets the HUD message app onto the phone, and beside it the linking with the car (Phone link's QR code and six digits). [4-7-1](#4-7-1-phone-link-android) |
 | App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
 | Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
@@ -221,7 +222,6 @@ It opens by itself once, the first time the app is opened after a new install. F
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | QR log collection | opens a screen | logs to a phone, HUD grid, Report a problem. [4-6](#4-6-qr-log-collection) |
-| First setup helper (1.6.111) | opens a screen | Four questions set up the HUD's screen and alerts in one go; going back to before it. [2](#first-setup-helper-16111) |
 
 ### 4-1. Settings per driver and greetings
 

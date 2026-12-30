@@ -77,7 +77,7 @@ Do this while stopped. At 5 km/h or more the settings screen does not take input
 
 **1)** Open **HUD Redline** from the app list. A version number at the top right means it is installed.
 
-The first time, the **First setup helper** opens (1.6.111). Answer its four questions and press **Use this**: that does 3) to 5) below in one go. With **Not now**, follow the steps below by hand. The helper stays in the last row of Basic settings.
+The first time, the **First setup helper** opens (1.6.111). Answer its four questions and press **Use this**: that does 3) to 5) below in one go. With **Not now**, follow the steps below by hand. The helper stays in the first row of Basic settings.
 
 ![First setup helper](../screenshots/cluster_redline/manual/setup-helper-view-en.jpg)
 

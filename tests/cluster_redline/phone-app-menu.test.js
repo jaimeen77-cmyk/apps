@@ -1,5 +1,5 @@
 'use strict';
-// 1.7.43 (the user): Android app download first on Basic settings: a QR for the APK and, beside it, the linking with the car (the
+// 1.7.43 (the user): Android app download at the top of Basic settings, under the first setup helper: a QR for the APK and, beside it, the linking with the car (the
 // Phone link page's QR and digits). The pairing page is open only while this screen (or Phone link) is.
 // Usage: node phone-app-menu.test.js <built cluster_redline stage>
 const assert = require('assert'), fs = require('fs'), path = require('path'), js = path.join(path.resolve(process.argv[2]), 'source/javascript');
@@ -15,8 +15,8 @@ function see(state) {
     const read = (x0, w) => { const h = 260, y0 = 182, d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let i = 0; i < 4; i++) d[(y * w + x) * 4 + i] = i === 3 ? 255 : cv.d[((y0 + y) * 1600 + x0 + x) * 4 + i]; const c = (qr.default || qr)(d, w, h); return c && c.data; };
     return { said, all: said.map((q) => q.s).join('\n'), app: read(90, 265), car: read(665, 250), ids: cv.targets.map((a) => a.id), tap: (id) => cv.targets.find((a) => a.id === id).run() };
 }
-p.selectTab(0); assert.strictEqual(p.keys()[0], 'phoneApp', 'at the top');
-p.activate(0); assert.strictEqual(p.open, 'phoneApp'); assert(v.msgPageUntil > Date.now(), 'the pairing page opens');
+p.selectTab(0); assert.deepStrictEqual(p.keys().slice(0, 2), ['setupHelper', 'phoneApp'], 'at the top, under the first setup helper');
+p.activate(1); assert.strictEqual(p.open, 'phoneApp'); assert(v.msgPageUntil > Date.now(), 'the pairing page opens');
 let o = see(); assert.strictEqual(o.app, URL); assert.strictEqual(o.car, null, 'Phone link off: no QR of the car'); assert.notStrictEqual(v.hudMsg, 'on', 'opening the screen switches nothing on');
 p.choice = 0; p.choose(0); assert.strictEqual(v.hudMsg, 'on', 'the button, with the controller');
 o = see(live()); assert.strictEqual(o.app, URL); assert.strictEqual(o.car, 'http://192.168.1.1:18889/msg#k=' + KEY); assert(o.all.includes('048 213'));
@@ -28,5 +28,5 @@ o = see({ navShare: { state: 'missing' } }); assert.strictEqual(o.app, URL, 'no 
 see(live()).said.filter((q) => q.y > 142 && q.y < 438).forEach((q) => assert(q.x0 + q.w <= (q.x0 < 650 ? 640 : 1532), q.s));
 // Back, another tab, Home: the pairing page closes with the screen
 p.back(); assert.strictEqual(p.open, null); assert.strictEqual(v.msgPageUntil, 0);
-p.activate(0); p.selectTab(1); assert.strictEqual(v.msgPageUntil, 0); p.selectTab(0); p.activate(0); p.leave(); assert.strictEqual(v.msgPageUntil, 0); assert.strictEqual(p.open, null);
+p.activate(1); p.selectTab(1); assert.strictEqual(v.msgPageUntil, 0); p.selectTab(0); p.activate(1); p.leave(); assert.strictEqual(v.msgPageUntil, 0); assert.strictEqual(p.open, null);
 console.log('phone-app-menu: ok');
