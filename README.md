@@ -36,7 +36,7 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 | ![HUD animation (the animated car)](screenshots/cluster_redline/manual/car-animation-hud-en.gif) | ![HUD animation (your own GIF)](screenshots/cluster_redline/manual/face-hud-animation-gif-en.jpg) |
 
 ### Turn zoom map (since 1.7.46)
-![Turn zoom map: 300 m and 100 m before a turn](screenshots/cluster_redline/manual/hud-zoom-map-normal-en.jpg)
+![The turn zoom map at work](screenshots/cluster_redline/manual/hud-zoom-map-en.gif)
 
 ![Cluster Redline](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
 Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil temperature…) on the instrument cluster and the HUD. 19 designs on the cluster and 18 on the HUD (Calm clock, G-G trail and Compass among them), an Animation layout (the owner's M3 or your own GIFs), a screen per drive-mode group, following the BC button, HUD navigation with 3D or neon icons, vehicle alerts, the lead-car headway with a departure alert, lane lines, scene recording, settings per driver and favourites.
@@ -59,9 +59,9 @@ Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
 
 ### Turn zoom map (since 1.7.46)
 
-![Turn zoom map: 300 m and 100 m before a turn](screenshots/cluster_redline/manual/hud-zoom-map-normal-en.jpg)
+![The turn zoom map at work](screenshots/cluster_redline/manual/hud-zoom-map-en.gif)
 
-Before a turn, **your phone navigation's map is enlarged on the HUD**. Off at first. The picture is an example; its map is drawn.
+Before a turn, **your phone navigation's map is enlarged on the HUD**. Off at first. The GIF is an example made from the app's own HUD picture; its map is drawn.
 
 - **When**: from 300 m or 500 m before the turn, growing step by step, 20 % larger by 100 m.
 - **Size and place**: Small, Normal or Large; the place can be moved.
@@ -78,9 +78,9 @@ Before a turn, **your phone navigation's map is enlarged on the HUD**. Off at fi
 
 ### 확대지도 (1.7.46부터)
 
-![확대지도: 회전 300 m 전과 100 m 전](screenshots/cluster_redline/manual/hud-zoom-map-normal-ko.jpg)
+![확대지도가 작동하는 모습](screenshots/cluster_redline/manual/hud-zoom-map-ko.gif)
 
-회전 전에 **폰 내비의 지도를 확대해서 HUD에** 띄웁니다. 처음에는 꺼져 있습니다. 위 그림은 예시이고 지도는 그린 것입니다.
+회전 전에 **폰 내비의 지도를 확대해서 HUD에** 띄웁니다. 처음에는 꺼져 있습니다. 위 GIF는 앱의 HUD 화면으로 만든 예시이고, 지도는 그린 것입니다.
 
 - **나오는 때**: 회전 300 m 또는 500 m 전부터 나오고, 100 m까지 가까워질수록 20 % 더 커집니다.
 - **크기와 자리**: 작게, 보통, 크게 중에서 고르고 자리는 옮길 수 있습니다.

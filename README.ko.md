@@ -50,9 +50,9 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 
 ### 확대지도 (1.7.46부터)
 
-![확대지도: 회전 300 m 전과 100 m 전](screenshots/cluster_redline/manual/hud-zoom-map-normal-ko.jpg)
+![확대지도가 작동하는 모습](screenshots/cluster_redline/manual/hud-zoom-map-ko.gif)
 
-회전 전에 **폰 내비의 지도를 확대해서 HUD에** 띄웁니다. 처음에는 꺼져 있습니다. 위 그림은 예시이고 지도는 그린 것입니다.
+회전 전에 **폰 내비의 지도를 확대해서 HUD에** 띄웁니다. 처음에는 꺼져 있습니다. 위 GIF는 앱의 HUD 화면으로 만든 예시이고, 지도는 그린 것입니다.
 
 - **나오는 때**: 회전 300 m 또는 500 m 전부터 나오고, 100 m까지 가까워질수록 20 % 더 커집니다.
 - **크기와 자리**: 작게, 보통, 크게 중에서 고르고 자리는 옮길 수 있습니다.
