@@ -1370,7 +1370,7 @@ The places and sizes of the navigation (direction, text, lane guidance) and the 
 
 ![The turn zoom map, an example (the map is drawn)](../screenshots/cluster_redline/manual/hud-zoom-map-en.jpg)
 
-Before a turn, the map the phone's navigation sends to the cluster, cut out and enlarged on the HUD (1.7.46, off at first). **Not tried in a car yet.**
+Before a turn, the map the phone's navigation sends to the cluster, cut out and enlarged on the HUD (1.7.46, off at first). The map has been seen on a car's HUD over Android Auto and CarPlay.
 
 **It needs** Maps on cluster (app version 0.11.4 or newer; its background tool, waze-on-cluster, 0.21 or newer) from the Store with its **Show on** set to **Cluster**, and a phone navigation guiding over Android Auto or CarPlay. While the car's own navigation guides there is no such map. The **Now** line says how it stands and why nothing shows.
 

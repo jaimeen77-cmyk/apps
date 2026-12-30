@@ -44,6 +44,25 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 
 → **[업데이트 소개 (스크린샷)](docs/WHATS-NEW.ko.md)** · **[설명서](docs/CLUSTER-REDLINE.ko.md)** · **[폰에서 꾸민 화면을 BC 모드로 불러오기](docs/PHONE-TO-BC.ko.md)**
 
+### 확대지도 (1.7.46부터)
+
+![확대지도: 회전 300 m 전과 100 m 전](screenshots/cluster_redline/manual/hud-zoom-map-normal-ko.jpg)
+
+회전 전에 **폰 내비의 지도를 확대해서 HUD에** 띄웁니다. 처음에는 꺼져 있습니다. 위 그림은 예시이고 지도는 그린 것입니다.
+
+- **나오는 때**: 회전 300 m 또는 500 m 전부터 나오고, 100 m까지 가까워질수록 20 % 더 커집니다.
+- **크기와 자리**: 작게, 보통, 크게 중에서 고르고 자리는 옮길 수 있습니다.
+- **내비**: 안드로이드 오토와 카플레이의 티맵, 카카오내비, 네이버 지도, 아틀란을 고를 수 있고, 앱마다 지도 위치를 맞추는 칼리브레이션이 있습니다.
+- **지도가 안 나올 수 있는 경우**: 순정 내비로 안내받을 때, 내비 앱이 회전 거리를 차에 보내지 않을 때(카플레이의 아틀란 등)는 나오지 않습니다. 안드로이드 오토의 네이버 지도는 지도 대신 화살표가 나옵니다.
+
+**켜는 방법**
+
+1. Store에서 **Maps on cluster**를 설치하고, 그 앱의 **Show on**을 **Cluster**로 바꿉니다.
+2. 허드레드라인의 **길안내 표시 설정 → 확대지도**에서 **켜짐**을 누릅니다.
+3. 아이폰은 내비 앱의 카플레이 HUD 설정도 켭니다. 네이버 지도는 **설정 → 내비게이션 → 카플레이 HUD**입니다.
+
+→ **[확대지도 설명서](docs/CLUSTER-REDLINE.ko.md#7-4-확대지도)**
+
 ### 아이드라이브 회로 1.0.5 · iDrive 7·8 · 한국어/English
 
 <img src="apps/idrive_circuit/screenshots/start-ko.png" width="640" alt="아이드라이브 회로">
