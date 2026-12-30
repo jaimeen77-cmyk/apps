@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.44 (several parts sized together in the phone app)
+
+- The user: with several parts chosen in the phone app, their size could not be changed. It was made for one at a time.
+- Phone app 1.46 (`web/engine.js` `groupScale`): the size slider also with several chosen, upright and on its side. All by the same factor about their middle, as the car's arrange screen does it. Where the HUD has no room for wider gaps they stay, and what would reach past the edge is moved inwards. One drag is one undo.
+- The number shown is the largest one's size; none goes under 50 % or over the HUD's largest. Width or height alone: one part at a time, as before.
+- Lead-car helper 0.15.53 carries it. The car app is otherwise unchanged. Not tried on a real phone. Test: `phone-sizes`.
+
 ## HUD Redline 1.7.43 (Android app download at the top, Evening mode in HUD lamps)
 
 - The user: a menu at the top for downloading the Android app, its own screen with the APK and the linking with the car. **Android app download** is at the top of Basic settings: on the left a QR of the APK on GitHub (over the phone's own internet), on the right the Phone link page's QR and six digits, with a button that switches Phone link on when it is off. Opening the screen changes no setting; the pairing page closes with it. Phone link in HUD lamps stays.
