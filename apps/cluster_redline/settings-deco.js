@@ -8,7 +8,7 @@ const D=require('./display-config'),RL=require('./redline-hud'),HUD=require('./h
 const {ModeOwn,layoutKeys,valueOf}=require('./mode-own'),{tr}=require('./strings');
 const MODES={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},ARM_MS=4000,LIT={literal:true},RED='#ef4050',WHITE='#f3f5f7',SOFT='#b8c5d4',DIM='#8d97a4',AMBER='#ffad45',GREEN='#7be08a';
 // the features by the settings they are made of, for "what is different"; the longest beginning counts
-const NAMES=[['hudTurnBlind','Blind spot'],['hudTurn','Turn signals'],['hudDoor','Door-open warning'],['hudHeadway','Headway'],['hudLane','Lanes'],['hudLanes','Navigation'],['hudLaunch','0-100 screen'],['hudLight','Traffic light'],['hudTrafficLight','Traffic light'],['hudYieldAcc','Give way to ACC'],['hudWeather','Weather'],['hudWarm','Engine warm-up'],
+const NAMES=[['hudTurnBlind','Blind spot'],['hudTurn','Turn signals'],['hudDoor','Door-open warning'],['hudHeadway','Headway'],['hudLane','Lanes'],['hudLanes','Navigation'],['hudLaunch','0-100 screen'],['hudLight','Traffic light'],['hudTrafficLight','Traffic light'],['hudYieldAcc','Give way to ACC'],['hudZoomMap','Turn zoom map'],['hudWeather','Weather'],['hudWarm','Engine warm-up'],
  ['hudDanger','Danger alerts'],['hudTpms','Danger alerts'],['hudIce','Danger alerts'],['hudRest','Danger alerts'],['hudBattery','Danger alerts'],['hudDpf','Danger alerts'],['hudCutin','Danger alerts'],['hudVru','Danger alerts'],['hudMusic','Music'],['music','Music'],['hudPdc','Parking radar'],['hudMsg','Phone call / message'],['linkKakao','KakaoTalk'],['linkSms','Text'],['linkTel','Call'],['hudCarAlert','Vehicle alerts'],['hudBadgeBox','Weather'],['nav','Navigation'],['hudNav','Navigation'],['hudText','Navigation'],['hudThen','Navigation'],['hudDest','Navigation']];
 const nameOf=k=>{let best=null;NAMES.forEach(n=>{if(k.indexOf(n[0])===0&&(!best||n[0].length>best[0].length))best=n;});return best?best[1]:'Other settings';};
 // the part of the arrange screen a setting belongs to
@@ -28,7 +28,7 @@ const M={
  // 1.7.25) or as a layout alone (before 1.7.4) are kept whole, as they show now, before the common screen can be changed under them
  modesApart(){const text=this.settings.get('hudModeSetup')||'';if(this.bcEdit||text===this._apart)return;this._apart=text;if(text.indexOf('"over"')<0&&text.indexOf('"screen"')<0)return;
   const now=D.modeSetup(this.config(),'hud'),of=D.MODE_GROUPS.filter(g=>!this.modeWhole(now[g])&&(now[g].over||now[g].screen));if(!of.length)return;
-  const made={};of.forEach(g=>{const v=this.decoValues({d:'hud',kind:'mode',group:g}),get=k=>v[k];made[g]=Object.assign(this.screenFrom('hud',get),{features:this.featPack(get,true,[])});});
+  const made={};of.forEach(g=>{const v=this.decoValues({d:'hud',kind:'mode',group:g}),get=k=>v[k];made[g]=Object.assign(this.screenFrom('hud',get),{features:this.featPack(get,true,BF.FOLLOW)});});
   const all=D.modeSetupCopy(this.config(),'hud');of.forEach(g=>{all[g]=Object.assign({},all[g],{screen:made[g]});delete all[g].over;});this._apart=D.modeSetupText(all);this.settings.set('hudModeSetup',this._apart);},
  // a screen's settings {key: value}, every key of decoKeys. t: {d, kind: 'common' | 'mode' | 'bc', group, hmi, page}
  decoValues(t){const d=t.d,com=this.commonRaw(d),of=k=>o.defaultOf(this.settings.schema,k);let v={};this.decoKeys(d).forEach(k=>{v[k]=valueOf(com,k,of);});
@@ -76,11 +76,11 @@ const M={
   const i=this.keys().indexOf(key);if(i>=0&&!this.open)this.focus=i;this.changed();},
  modeState(d,g){const cfg=this.config(),e=D.modeSetup(cfg,d)[g],n=MF.numberOf(e.out);
   const wz=d==='cluster'&&D.groupYield(cfg,g)?' · '+tr('gives way to Waze'):'';if(n)return [tr('Favorite')+' '+n+wz,AMBER];if(e.out==='bc')return [tr('BC mode')+wz,AMBER];if(e.out==='comfort')return [tr('As Comfort'),d==='hud'?GREEN:DIM];
-  if(e.out==='stock')return [tr(d==='hud'?'Stock display':'Stock · Waze map'),DIM];
+  if(e.out==='stock')return [tr(d==='hud'?'Stock display':'Stock · Map on cluster'),DIM];
   if(d==='cluster')return [o.designName(this.decoCfg(this.decoValues({d,kind:'mode',group:g})),d)+wz,SOFT];
   if(this.modeWhole(e))return [tr(e.from?'Received screen':'Own screen'),AMBER];
   const k=e.screen||e.over?this.decoDiff({d,kind:'mode',group:g}).names.length:0;return k?[tr('{n} different').replace('{n}',k),AMBER]:[tr('Same as common'),GREEN];},
- pageState(t){const s=this.decoPage(t);if(s.kind==='yield')return [tr('Stock · Waze map'),SOFT];if(s.kind==='keep')return [tr('No change'),DIM];
+ pageState(t){const s=this.decoPage(t);if(s.kind==='yield')return [tr('Stock · Map on cluster'),SOFT];if(s.kind==='keep')return [tr('No change'),DIM];
   if(t.d==='cluster')return [this.setupName(s),SOFT];if(s.from)return [tr('Received screen'),AMBER];
   return JSON.stringify(s)===JSON.stringify(BC.DEFAULT_PAGES.hud[t.hmi][t.page])?[tr('First screen'),DIM]:[tr('Own screen'),AMBER];},
  setupName(s){const n=String(s.design||'');return /^rl-/.test(n)&&RL.NAMES[n.slice(3)]?tr(RL.NAMES[n.slice(3)]):tr(o.jam[s.alert==='circle'?'jam-circle':'jam-bar']);},
@@ -140,7 +140,7 @@ const M={
  // a HUD mode's own things gone: the common screen again, also as it changes later
  followCommon(){const t=this.deco;if(!this.arm('follow'))return;this.modeEntrySet(t.d,t.group,e=>({out:'redline'}));this.modeNote={text:'It follows the common screen again',good:true,at:Date.now()};this.changed();},
  // a BC page: the common features as they are now, copied once; its layout stays
- pageFeatures(){const t=this.deco;if(!this.arm('feat'))return;this.pageSet(t,s=>Object.assign({},s,{features:this.featPack(k=>this.settings.get(k),true,[])}));this.modeNote={text:'The common features are copied to this page',good:true,at:Date.now()};this.changed();},
+ pageFeatures(){const t=this.deco;if(!this.arm('feat'))return;this.pageSet(t,s=>Object.assign({},s,{features:this.featPack(k=>this.settings.get(k),true,BF.FOLLOW)}));this.modeNote={text:'The common features are copied to this page',good:true,at:Date.now()};this.changed();},
  pageSet(t,f){const pk=BC.PAGES_KEY[t.d],all=BC.parse(this.settings.get(pk),{});all[t.hmi]=all[t.hmi]||{};const next=f(this.decoPage(t));if(next)all[t.hmi][t.page]=next;else delete all[t.hmi][t.page];this.settings.set(pk,JSON.stringify(all));if(this.bcFollow)try{this.bcFollow.show(t.d);}catch(e){}this.changed();},
  // back to what it was before a screen was taken over from the phone
  beforeTaken(){const t=this.deco;if(t.kind==='common'){this.screenBack();return;}if(!this.arm('taken'))return;
@@ -192,8 +192,8 @@ const M={
   // what the display shows there
   if(t.kind==='common')cv.text(tr('Redline app, stock display, favorite or BC mode: chosen for each drive mode'),100,184,20,DIM,LIT);
   else{cv.text(tr(hud?'On the HUD':'On the cluster'),100,184,20,DIM,LIT);const x0=270,X=1536;let row;
-   if(e){const n=MF.numberOf(e.out),first=[1,2,3,4,5].find(k=>this.favorite(k));row=(t.group==='other'?[['comfort',tr('As Comfort')]]:[]).concat([['redline',tr('Redline app')],['stock',tr(hud?'Stock display':'Stock · Waze map')],['fav',tr('Favorite')+(n||first?' '+(n||first):'')],['bc',tr('BC mode')]]).map(([k,l])=>['out-'+k,l,()=>{this.modeNote=null;if(k==='fav')this.modeFavNext(d,t.group);else this.modeSave(d,a=>{a[t.group].out=k;});},k==='fav'?n>0:e.out===k]);}
-   else{const kind=k=>()=>this.pageSet(t,s=>Object.assign({},s,{kind:k})),bcNow=this.bcFollow&&BC.bcOf(k=>cfg[k],d)&&this.bcFollow.current()===t.page;row=[['kind-redline',tr('This screen'),kind('redline'),page.kind==='redline']].concat(hud?[]:[['kind-yield',tr('Stock · Waze map'),kind('yield'),page.kind==='yield']],[['kind-keep',tr('No change'),kind('keep'),page.kind==='keep'],['page-here',tr('This page now'),()=>{if(this.bcFollow)this.bcFollow.here(t.page);},bcNow]]);}
+   if(e){const n=MF.numberOf(e.out),first=[1,2,3,4,5].find(k=>this.favorite(k));row=(t.group==='other'?[['comfort',tr('As Comfort')]]:[]).concat([['redline',tr('Redline app')],['stock',tr(hud?'Stock display':'Stock · Map on cluster')],['fav',tr('Favorite')+(n||first?' '+(n||first):'')],['bc',tr('BC mode')]]).map(([k,l])=>['out-'+k,l,()=>{this.modeNote=null;if(k==='fav')this.modeFavNext(d,t.group);else this.modeSave(d,a=>{a[t.group].out=k;});},k==='fav'?n>0:e.out===k]);}
+   else{const kind=k=>()=>this.pageSet(t,s=>Object.assign({},s,{kind:k})),bcNow=this.bcFollow&&BC.bcOf(k=>cfg[k],d)&&this.bcFollow.current()===t.page;row=[['kind-redline',tr('This screen'),kind('redline'),page.kind==='redline']].concat(hud?[]:[['kind-yield',tr('Stock · Map on cluster'),kind('yield'),page.kind==='yield']],[['kind-keep',tr('No change'),kind('keep'),page.kind==='keep'],['page-here',tr('This page now'),()=>{if(this.bcFollow)this.bcFollow.here(t.page);},bcNow]]);}
    const w=Math.min(300,Math.floor((X-x0)/row.length));row.forEach(([id,l,act,on],i)=>btn(id,l,x0+i*w,152,w-10,50,act,on,22));}
   const shows=t.kind==='common'||(e?e.out:page.kind)==='redline',notes=[],P=[];
   // the cluster gives way in a mode of BC pages or a favorite too

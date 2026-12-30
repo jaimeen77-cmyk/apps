@@ -17,9 +17,20 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.46) on the phone. Update the lead-car helper to 0.15.53 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.47) on the phone. Update the lead-car helper to 0.15.54 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.46: the turn zoom map
+
+- **Nav display setting → Turn zoom map** (off at first): the map the phone's navigation sends to the cluster, cut out and enlarged, at the bottom right of the HUD from 300 m or 500 m before a turn.
+- It needs **Maps on cluster** from the Store with its **Show on** set to Cluster, and a phone navigation guiding over Android Auto or CarPlay.
+- Two sizes, and it can be moved. By 100 m it grows by up to 20 %.
+- **Calibration** sets the map's zoom and place as numbers, kept for each connection and navigation app.
+- The cluster's **Stock · Waze map** is now called **Stock · Map on cluster**.
+- Phone app 1.47, lead-car helper 0.15.54. Not tried in a car yet.
+
+![The turn zoom map, an example (the map is drawn)](../screenshots/cluster_redline/manual/hud-zoom-map-en.jpg)
 
 ## 1.7.45: the blue bar of plug-in hybrids from the real power
 

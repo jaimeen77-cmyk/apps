@@ -22,6 +22,8 @@ const LIST = [
     ['Text', '', 'S', 'During route guidance'],
     ['Dest', '', 'S', 'During route guidance'],
     ['Lanes', '', 'S', 'When the guidance tells the lanes'],
+    ['ZoomMap', 'hudZoomMapAt=500', 'S', 'From 500 m before a turn of the phone\'s guidance'],
+    ['ZoomMap', '', 'S', 'From 300 m before a turn of the phone\'s guidance'],
     ['Pdc', '', 'S', 'From R until you have parked'],
     ['Door', '', 'S', 'While a door, the hood or the trunk is open'],
     ['Launch', '', 'S', 'Always while switched on'],
@@ -41,10 +43,10 @@ const LIST = [
     ['hudWarm', 'hudWarmShow=10s', 'B', '10 s at each start with the engine cold'],
     ['hudWarm', '', 'S', 'Until the engine oil is warm'],
 ];
-const KEYS = { hudLaneLines: 'LaneLines', hudHeadway: 'Headway', hudTrafficLight: 'Light', hudCarAlerts: 'CarAlert', hudMsg: 'Msg', hudWeather: 'Weather', hudMusic: 'Music', turn: 'Turn', navDisplayMode: 'Direction', hudPdc: 'Pdc', hudDoorAlert: 'Door', hudLaunch: 'Launch', hudDanger: 'Danger', Warm: 'hudWarm' };
+const KEYS = { hudLaneLines: 'LaneLines', hudHeadway: 'Headway', hudTrafficLight: 'Light', hudCarAlerts: 'CarAlert', hudMsg: 'Msg', hudWeather: 'Weather', hudMusic: 'Music', turn: 'Turn', navDisplayMode: 'Direction', hudPdc: 'Pdc', hudZoomMap: 'ZoomMap', hudDoorAlert: 'Door', hudLaunch: 'Launch', hudDanger: 'Danger', Warm: 'hudWarm' };
 /** '' where there is nothing to say. key: a feature (arrange-boxes.js) or its settings row. */
 function when(key, cfg) {
-    const k = KEYS[key] || key, l = LIST.filter((x) => x[0] === k), r = l.find((x) => { const [s, v] = x[1].split('='); return !s || cfg[s] === v; }) || l[0], { tr } = require('./strings');
+    const k = KEYS[key] || key, l = LIST.filter((x) => x[0] === k), r = l.find((x) => { const [s, v] = x[1].split('='); return !s || String(cfg[s]) === v; }) || l[0], { tr } = require('./strings');
     return r ? tr(r[2] === 'S' ? 'Stays' : 'A moment') + ' · ' + tr(r[3]) : '';
 }
 module.exports = { when, LIST };

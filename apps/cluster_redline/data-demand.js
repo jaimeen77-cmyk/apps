@@ -25,7 +25,9 @@ function demand(base,mode,eDrive){
  const arNav=faces.includes('hud')&&cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(arNav){aux.add('yaw');aux.add('steer');}
  // (1.6.44) the cluster's Route & standstill (guide-face.js): the guidance whatever the HUD's navigation is set to, and our speed
  const guide=faces.includes('cluster')&&cfg.clusterDesign==='rl-guide'&&!cfg.clusterRpmGaugeHidden;
- const navAny=enabled&&(nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav||guide),turns=enabled&&(nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav||guide);
+ // (1.7.46) the turn zoom map: the phone's turn and its distance, whatever the HUD's navigation is set to
+ const zoom=enabled&&cfg.hudZoomMap==='on'&&!cfg.hudZoomMapHidden;
+ const navAny=enabled&&(zoom||nav.direction||nav.text||nav.lanes||cfg.arTurnCheck==='on'||arNav||guide),turns=enabled&&(zoom||nav.direction||nav.text||cfg.arTurnCheck==='on'||arNav||guide);
  const navPotential=enabled&&cfg.hudNavigationEnabled&&cfg.navDisplayMode!=='stock'&&D.NAV_PARTS.some(p=>p.key!=='Then'&&!cfg[p.prefix+'Hidden']);
  const modeNeeded=navPotential||enabled&&/"fav|"features"|"over"|"waze"/.test((base.hudModeSetup||'')+(base.clusterModeSetup||''))||enabled&&['hud','cluster'].some(d=>D.faceVisible(cfg,d)&&D.rpmOutputPossible(cfg,d==='hud'?'Hud':'Cluster'));
  // (1.7.14) some of the HUD's drive modes on the stock display, some not: the mode says whether the features show
@@ -89,6 +91,6 @@ function demand(base,mode,eDrive){
  // the door-open HUD warning: the door switches, whenever it is on (also standing still)
  const doorAlert=enabled&&cfg.hudDoorAlert!=='off';if(doorAlert)add('de.bmw.body.DoorsWindowsRoofMirrors','CentralLockingSystemAndPanelStatus');
  if(turns){add(G,'conclusiveDart');add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');add('de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent');}
- return {fields,aux,electric:ed&&rpmFace,asks:drives||rpmFace||aux.has('hvCharge'),rpm,torque,gear,mode:modeNeeded||stockSome,nav:navAny,turns,guide,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
+ return {fields,aux,electric:ed&&rpmFace,asks:drives||rpmFace||aux.has('hvCharge'),rpm,torque,gear,mode:modeNeeded||stockSome,nav:navAny,turns,guide,zoom,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
 }
 module.exports={demand};

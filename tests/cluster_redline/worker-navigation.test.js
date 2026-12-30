@@ -47,7 +47,7 @@ function harness(options) {
         };
         if (name === 'path') return path;
         if (name === './outputs') return { Outputs };
-        if (name === './others-off') return require('../../apps/cluster_redline/others-off');
+        if (name === './others-off'||name === './zoom-map') return require('../../apps/cluster_redline/'+name.slice(2));
         if (name === './cluster_render_client') return { ClusterRender: FakeClient };
         if (name === './draw') return painter;
         if (name === './hud-compose') return Object.assign({}, painter, { W: 800, H: 353 });
@@ -142,7 +142,7 @@ function harness(options) {
             return Promise.resolve(sub);
         },
     };
-    const worker = box.module.exports.start({ dataDir: '/data', app, signals, settings: { get: key => config[key] }, log: { warn() {} } });
+    const worker = box.module.exports.start({ dataDir: '/data', app, signals, settings: { get: key => config[key] }, log: { warn() {} }, mapPictures: opt.mapPictures });
     // Navigation tests use tiny placeholder pixels; real budget/transport
     // ordering is exercised separately by outputs.test.js and handoff.test.js.
     worker.controller.upload.ready = () => true;
@@ -285,6 +285,20 @@ async function composedNavigation() {
         h.feeds[PROJECTED.ANDROID_AUTO.iface].projectedGuidanceActive(false);h.feeds[PROJECTED.CAR_PLAY.iface].projectedGuidanceActive(false);h.navigate('INACTIVE',1400);h.tick(1450);h.both();
         assert(!h.worker.controller.navigation.visible);assert.strictEqual(h.client.active.get(h.worker.controller.hud.ref).contend,false);
     } finally {h.worker.stop();await flush();h.stopped();}
+}
+/** (1.7.46, the user) the turn zoom map: the phone's map on the HUD before a turn, under the face; nothing far from one, nor after it. */
+async function turnZoomMap() {
+    const Module=require('module'),load=Module._load;Module._load=function(n){if(n==='./kit/canvas')return {Canvas:class{constructor(w,h){this.d=Buffer.alloc(w*h*4);}clear(){}strokeRoundRect(){}stroke(){}blit(){}}};return load.apply(this,arguments);};
+    const feed={state:'open',shown:true,last:null,count:1,rows:()=>null,close(){feed.closed=true;}},h=harness({withManeuvers:true,phoneStatus:true,config:{hudZoomMap:'on'},mapPictures:()=>feed});
+    const dart=(distance)=>({maneuver:{intersection:{direction:'RIGHT',unreliable:false,formattedDistance:{distance,unit:'METER'}}}}),hosts=[];h.client.hostLayers=true;h.client.hostHide=true;h.client.host=(into,o)=>hosts.push(Object.assign({into},o));h.client.unhost=()=>hosts.push(null);
+    try {
+        await flush();h.navigate('ACTIVE');h.feeds[PROJECTED.ANDROID_AUTO.iface].projectedGuidanceActive(true);h.feeds[PROJECTED.ANDROID_AUTO.iface].projectedGuidanceMetadataAvailable(true);
+        h.feeds[guidance.INTERFACE].guidingProvider('ANDROID_AUTO');h.feeds[guidance.INTERFACE].conclusiveDart(dart('800'));h.tick(1000);await flush();h.both();assert.strictEqual(hosts.filter(x=>x&&x.shown).length,0,'far from the turn');
+        h.feeds[guidance.INTERFACE].conclusiveDart(dart('200'));h.tick(1100);h.tick(1200);const on=hosts.filter(x=>x&&x.shown);assert(on.length>=1&&on[0].into==='hud'&&on[0].target==='map','near it');
+        const face=h.client.active.get(h.worker.controller.hud.ref),box=Array.from(h.client.active.values()).find(l=>l.target==='hud'&&l.iw===87);assert(box&&box.visible&&(box.klass===face.klass?box.z<face.z:true),'under the face');
+        h.feeds[guidance.INTERFACE].conclusiveDart(dart('900'));h.tick(1300);assert(!box.visible,'past it');assert.strictEqual(h.worker.controller.navigation.distanceText,'900 m','the arrow as always');
+        h.config.hudZoomMap='off';h.tick(1400);h.tick(2500);assert(feed.closed,'off: the pictures are not asked for');
+    } finally { h.worker.stop();await flush();h.stopped();Module._load=load; }
 }
 async function repeatedNotificationsWhilePolling() {
     const h=harness({withManeuvers:true,phoneStatus:true});
@@ -599,6 +613,6 @@ async function emptyTurnListGapHoldsArrow(){
 }
 (async () => {
     await slowAuxiliaryCadence();await notifierOnlyOutsideTemperature();await outsideTemperatureLikeEDrive();
-    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await ownNavigationLanes();await electricDriving();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await nativeGuidanceRouteList();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
+    await lanesOnlyNeedsNoHiddenRpmOrTurnData();await hiddenComponentsStopTheirStreams();await carplayLaneFeed();await ownNavigationLanes();await electricDriving();await delayedPhoneGuidanceKeepsRpm();await emptyTurnListGapHoldsArrow();await unusedAuxiliaryDoesNotCompeteWithNavigation();await optionalAuxiliaryWorker();await queriedRouteEventFallback();await nativeGuidanceRouteList();await actualHudViewFallback();await reportedProjectedGuidanceWithNativeInactive();await turnZoomMap();await repeatedNotificationsWhilePolling();await composedNavigation();await eventYield(); await optionalReadSafety(); await pollingAndRaces(); await providerReconnectRace(); await lateReadsAndSubscriptions();
     console.log('PASS: actual worker native-guidance getter gating/instance, immediate HUD-only yield, fresh recovery, optional/stale/provider safety, bounded polling, event/read/provider-reconnect races and complete late-work shutdown');
 })().catch(error => { console.error(error); process.exitCode = 1; });

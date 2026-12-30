@@ -22,7 +22,7 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
             Object.keys(v).forEach((k) => { if (!PS.isPlace(k) && !/Hidden$/.test(k) && !PS.TEXTS.includes(k)) assert.deepStrictEqual(c[k], v[k], m + ': the car has ' + k); }); if (JSON.stringify(v) !== was) { e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, m + ': one step back'); } n++; };
         if (r.type === 'switch') [false, true].forEach((y) => { row(e, x.key, r.name).set(!y); press(y); row(e, x.key, r.name).set(true); }); else r.list.forEach((o) => press(o.id));
     }));
-    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Direction', 'Text', 'Lanes', 'Dest', 'Light', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Music', 'Kakao', 'Sms', 'Tel'], 'the order of the car\'s HUD arrangement (1.28, the user)');
+    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Direction', 'Text', 'Lanes', 'Dest', 'Light', 'ZoomMap', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Music', 'Kakao', 'Sms', 'Tel'], 'the order of the car\'s HUD arrangement (1.28, the user)');
 }
 // (1.7.16, phone app 1.32) the diesel's particulate filter: offered only once a diesel car has been connected
 {

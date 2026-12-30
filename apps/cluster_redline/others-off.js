@@ -5,10 +5,10 @@
 // (black is no light on a HUD) above the other apps' and below all of ours. The other apps' HUD layers known are content
 // (Waze on Map) and overlay z 0 (the original Redline); our overlays start at z 11. The HUD face is a content layer: while this one is
 // up it is lifted above it, in place (controller.js lift). The car's own HUD content is no layer of the renderer: it stays.
-const Z = 5, FACE_Z = 6, S = 8;
+const Z = 5, MAP_Z = 6, FACE_Z = 7, S = 8;   // (1.7.46) the turn zoom map (zoom-map.js) between the two, under the face
 class OthersOff {
     /** client: the plain one (not overlay-hold's, which the greeting holds hidden); face: the HUD's controller. */
-    constructor(client, face) { this.client = client; this.face = face; this.ref = 0; this.on = false; }
+    constructor(client, face, map) { this.client = client; this.face = face; this.map = map || null; this.ref = 0; this.on = false; }
     tick(on) {
         on = !!on; if (on === this.on) return on;
         if (on && !this.ref) {
@@ -18,16 +18,17 @@ class OthersOff {
             this.client.pixels(this.ref, null, px);
         }
         // the face goes up before and comes down after, so that it is never hidden with the others
-        if (on) this.face.lift(FACE_Z);
+        if (on) this.lift(true);
         this.client.set(this.ref, { visible: on });
-        if (!on) this.face.lift(null);
+        if (!on) this.lift(false);
         this.on = on; return on;
     }
-    close() { if (this.on) this.face.lift(null); if (this.ref) this.client.drop(this.ref); this.ref = 0; this.on = false; }
+    lift(up) { this.face.lift(up ? FACE_Z : null); if (this.map) this.map.lift(up ? MAP_Z : null); }
+    close() { if (this.on) this.lift(false); if (this.ref) this.client.drop(this.ref); this.ref = 0; this.on = false; }
 }
 /** Whether one of them shows now. danger: the danger alerts' list while shown (the engine warm-up alone is no danger). */
 function wanted(now) {
     const danger = (now.danger || []).some((x) => x.kind === 'pair' ? x.v.some((y) => y.kind !== 'warm') : x.kind !== 'warm');
     return !!(danger || now.road || now.vehicle || now.door || now.pdc || now.greeting);
 }
-module.exports = { OthersOff, wanted, Z, FACE_Z };
+module.exports = { OthersOff, wanted, Z, MAP_Z, FACE_Z };

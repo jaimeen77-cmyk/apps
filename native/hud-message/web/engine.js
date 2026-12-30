@@ -32,6 +32,7 @@ const OVERLAYS = [
     ['Danger', 'danger-hud', 'DangerOverlay', (c) => require('car/danger-hud').anyOn(c), (o, c, on) => o.tick([], c, on, 0)],
     ['Music', 'music-overlay', 'MusicOverlay', (c) => c.hudMusic !== 'off', (o, c, on) => o.tick(null, c, on ? require('car/music-draw').sample() : null, 0)],
     ['Pdc', 'pdc-overlay', 'PdcOverlay', (c) => c.hudPdc === 'on', (o, c, on) => o.tick(null, c, on)],
+    ['ZoomMap', 'zoom-map', 'Preview', (c) => c.hudZoomMap === 'on', (o, c, on) => o.tick(null, c, on)],
     ['Launch', 'launch-overlay', 'LaunchOverlay', (c) => c.hudLaunch === 'on', (o, c, on) => o.tick(null, c, on)],
     ['LaneLines', 'lane-lines', 'LaneOverlay', (c) => c.hudLaneLines === 'on', (o, c, on) => o.tick(null, c, on, null, 0)],
     ['Door', 'door-alert', 'DoorOverlay', (c) => c.hudDoorAlert !== 'off', (o, c, on) => o.tick(on ? require('car/door-alert').SAMPLE : null, c)],
@@ -39,10 +40,10 @@ const OVERLAYS = [
     ['Blind', 'blind-spot-overlay', 'BlindSpotOverlay', (c) => c.hudTurnBlindSpot === 'on', (o, c, on) => o.tick(c, null, null, on)],
     ['CarAlert', 'alert-overlay', 'AlertOverlay', (c) => c.hudCarAlerts !== 'off', (o, c, on) => o.tick(c, on ? Object.assign({ preview: true }, require('car/vehicle-alerts').SAMPLE) : null)],
 ];
-const FILES = { 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
+const FILES = { 'zoom-map': () => require('car/zoom-map'), 'headway-overlay': () => require('car/headway-overlay'), 'light-overlay': () => require('car/light-overlay'), 'weather-overlay': () => require('car/weather-overlay'), 'danger-hud': () => require('car/danger-hud'), 'music-overlay': () => require('car/music-overlay'), 'pdc-overlay': () => require('car/pdc-overlay'),
     'launch-overlay': () => require('car/launch-overlay'), 'lane-lines': () => require('car/lane-lines'), 'door-alert': () => require('car/door-alert'), 'turn-overlay': () => require('car/turn-overlay'), 'blind-spot-overlay': () => require('car/blind-spot-overlay'), 'alert-overlay': () => require('car/alert-overlay') };
 // what the phone's list calls them, in its order; big: covers much of the HUD and shows only at times, so only while it is chosen
-const FEATURES = [['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Light'], ['Danger'], ['CarAlert'], ['Door'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Headway'], ['LaneLines'], ['Acc'], ['Pdc'], ['Launch'], ['Weather'], ['Music'], ['Kakao'], ['Sms'], ['Tel']];
+const FEATURES = [['Direction'], ['Text'], ['Lanes'], ['Dest'], ['Light'], ['ZoomMap'], ['Danger'], ['CarAlert'], ['Door'], ['Turn', 'TurnLeft', 'TurnRight'], ['Blind', 'BlindLeft', 'BlindRight'], ['Headway'], ['LaneLines'], ['Acc'], ['Pdc'], ['Launch'], ['Weather'], ['Music'], ['Kakao'], ['Sms'], ['Tel']];
 // (1.28, the user) by kind, as the car's HUD arrangement: a heading over the first of each
 const HEADS = { Direction: '길안내', Danger: '위험 알림', Turn: '주행 보조', Launch: '그 외' };
 const WORDS = [['cover', '작은 그림 + 가사 두 줄'], ['big', '가사 한 줄 + 제목'], ['lines', '가사 세 줄'], ['only', '가사만 아주 크게']], NO_WORDS = [['title', '그림 + 제목'], ['full', '그림 전체']], WITHOUT = [['title', '그림 + 제목'], ['full', '그림 전체'], ['name', '제목만']], TINTS = [['off', '끔'], ['line', '진행 줄'], ['words', '진행 줄 + 가사']];
@@ -344,10 +345,10 @@ class Engine {
     /** {view, face: {w, h, rgba}, layers: [{id, x, y, w, h, iw, ih, rgba, v}]}: the face again only when what it shows changed. */
     draw() {
         const cfg = this.config(), V = Object.assign({}, D.HUD_VIEW), shown = this.shown(cfg), c = this.part(this.sel);
-        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Dpf|Pdc|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
+        const key = JSON.stringify(Object.keys(cfg).filter((k) => /^(hud|nav|music|calm|lyrics)/.test(k) && !/^hud(Headway|Light|Weather|Warm|Danger|Tpms|Ice|Rest|Battery|Dpf|Pdc|ZoomMap|Launch|Lane[LAMCS]|Cutin|Vru|Door|Turn|CarAlert|Msg|Acc|Traffic|Rl?Layouts)/.test(k)).map((k) => cfg[k])) + V.x + (c && c.key === 'Dest');
         if (key !== this.faceKey) { this.faceKey = key; this.face = Engine.face(cfg); this.faceV = (this.faceV || 0) + 1; }
         require('car/badge-box').set(cfg); const layers = []; this.over.forEach((o) => { o.tick(o.o, cfg, o.on(cfg) && shown(o.id)); const side = o.id === 'Turn' || o.id === 'Blind' ? (l) => (o.o.layers.left && o.c.l.get(o.o.layers.left.ref) === l ? 'Left' : 'Right') : () => '';   // (the car's preview draws both sides, one switched off too)
-            o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 })); });
+            o.c.list().filter((l) => !side(l) || !cfg[(o.id === 'Turn' ? 'hudTurn' : 'hudTurnBlind') + side(l) + 'Hidden']).forEach((l, i) => layers.push({ id: o.id + side(l) + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0, under: o.id === 'ZoomMap' })); });
         if ((this.many ? this.chosen() : [c]).some((x) => x && x.chip.p.kind === 'msg')) {
             const PM = require('car/phone-message'); if (!this.msg) { this.msgc = new Layers(); this.msg = new PM.MessageOverlay(this.msgc); } this.msg.tick(PM.preview('open', cfg.hudMsgText, PM.openBox(cfg)), cfg);
             this.msgc.list().forEach((l, i) => layers.push({ id: 'Msg' + i, x: l.x, y: l.y, w: l.w, h: l.h, iw: l.iw, ih: l.ih, rgba: l.b, v: l.v, z: l.z || 0 }));

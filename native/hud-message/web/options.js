@@ -68,6 +68,7 @@ function rows(E, f) {
     if (f.key === 'Text') colour('글자 색', 'navTextColor', D.NAV_COLORS);
     if (f.key === 'Music') own('나오는 때', 'hudMusic');
     if (f.key === 'Pdc') { flip('가까운 칸 빛', 'hudPdcGlow'); pick(OVER, 'hudPdcClear', UNDER); }
+    if (f.key === 'ZoomMap') { pick('크기', 'hudZoomMapSize', [['small', '작게'], ['big', '크게']]); pick('나오는 때', 'hudZoomMapAt', [[300, '300 m 전부터'], [500, '500 m 전부터']]); flip('가까워지면 더 확대', 'hudZoomMapNear', '100 m까지 조금씩 20 % 더 크게'); }
     if (f.key === 'Door') pick(OVER, 'hudDoorClear', UNDER);
     if (f.key === 'Danger') { pick(OVER + ' (알림 전체)', 'hudDangerHides', UNDER); box('danger'); }
     return out;
@@ -85,6 +86,7 @@ function summary(E, f) {
     if (f.key === 'Light') return cfg.hudLightGo === 'off' ? '출발 알림 꺼짐' : '초록불 출발 알림';
     if (f.key === 'CarAlert') return list(KINDS.map(([k, name]) => D.alertHas(cfg.hudCarAlerts, k) && name));
     if (f.key === 'Weather') return said('hudWeather'); if (f.key === 'Music') return said('hudMusic');
+    if (f.key === 'ZoomMap') return list([cfg.hudZoomMapSize === 'big' ? '크게' : '작게', cfg.hudZoomMapAt + ' m 전부터']);
     const s = E.sides(f); if (s.length) return s.every((x) => x.on) ? '좌우 모두' : s.some((x) => x.on && /Left$/.test(x.key)) ? '왼쪽만' : '오른쪽만';
     return '켜짐';
 }

@@ -29,10 +29,10 @@ const back = (r) => ({ x: Math.round((r.x - OX) / K), y: Math.round((r.y - OY) /
 function fit(client) {
     if (typeof client._send !== 'function' || typeof client._event !== 'function' || !client.layers) return client;   // (a test's client)
     const send = client._send, event = client._event;
-    const onHud = (ref) => { const l = client.layers.get(ref); return !!(l && l.kind !== 'asset' && l.opts.target === 'hud'); };
+    const onHud = (ref) => { const l = client.layers.get(ref); return !!(l && l.kind !== 'asset' && l.opts.target === 'hud' && !l.opts.native); };   // (1.7.46) native: placed in the small HUD's own pixels by whoever made it (zoom-map.js)
     client.smallHud = false;
     client._send = function (m) {
-        return send.call(client, client.smallHud && (m.op === 'layer' || m.op === 'set') && onHud(m.ref) ? place(m) : m);
+        return send.call(client, client.smallHud && ((m.op === 'layer' || m.op === 'set') && onHud(m.ref) || m.op === 'host' && m.into === 'hud') ? place(m) : m);
     };
     client._event = function (ev) {
         if (ev.ev !== 'hello') return event.call(client, ev);

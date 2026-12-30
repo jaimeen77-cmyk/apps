@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.46 (the turn zoom map)
+
+- The user: the phone navigation's cluster map cut out and enlarged on the HUD before a turn, like [idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus), but in this app (none of its code used). **Turn zoom map** in the NAV tab, **off at first** (`zoom-map.js`). It needs **Maps on cluster** 0.21+ from the Store with Show on set to Cluster, and a phone navigation guiding (Android Auto or CarPlay).
+- Shows from 300 m or 500 m before a turn, stays when the next turn is already that near, grows by up to 20 % by 100 m (can be off). Two box sizes; moved in Position / size, not resized. It lies under the layout, the arrow and the alerts. With no map there is no box and the arrow is as before. The page says how it stands and why nothing shows.
+- **Calibration**: zoom, left / right, up / down and the height of the cross as numbers, kept for each connection and each navigation app (Atlan, KakaoNavi, TMAP, Naver Map, other). The car goes on the cross, in the middle of the box at first, and stays there while the map grows. The first values are a guess. Naver Map is shown whole.
+- The user: a drive mode or BC page set up by itself follows *All modes common* for this feature's settings (and on / off until switched there itself); its place is each screen's own. A screen taken over from the phone app for one mode or page keeps what was made there (`bc-features.js` `FOLLOW`). The other features stay wholly apart (1.7.26).
+- Where the drive mode's cluster is left to the map, that map can be hidden or stay there (only then is the picture copied here, up to 8 times a second; otherwise cluster-render places the map itself).
+- **Stock · Waze map** is now called **Stock · Map on cluster**.
+- The NAV tab's rows are a little lower, so that six fit above the notes.
+- Phone app 1.47: the turn zoom map among the features and in the Decorate tab's picture. Lead-car helper 0.15.54 carries it.
+- **Not tried in a car**: what map each navigation app sends to the cluster is not known. Tests: `zoom-map`, `worker-navigation`.
+
 ## HUD Redline 1.7.45 (the electric bar from the battery's own power)
 
 - The user: learn how [ghidorsi/bmw-330e-themes](https://github.com/ghidorsi/bmw-330e-themes) (MIT) handles electric driving and use it. The blue bar came from the cluster's eDRIVE needle alone, whose scale is not known and which went away under power for a driver of the cafe (1.7.18). It now shows the **motor's kW**: the high-voltage battery's voltage x current from its unit, read only (`hv-power.js`, written anew; the identifiers and scales are theirs and the upstream Redline app's). That project saw it answer in a 2022 330e.

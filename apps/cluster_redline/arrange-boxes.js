@@ -6,7 +6,7 @@ const D = require('./display-config'), RL = require('./redline-hud'), { placemen
 const kinds = (list, kind) => list.map((p) => Object.assign({ kind }, p));
 // the HUD's own parts (settings-ui.js FEATURE_PARTS), in the order of the arrange screen
 const FEATURE_PARTS = [].concat(kinds(D.TURN_PARTS, 'turn'), kinds(D.BLIND_PARTS, 'turn'), kinds(D.DOOR_PARTS, 'door'), kinds(D.HEADWAY_PARTS, 'headway'), kinds(D.LANE_PARTS, 'lanes'), kinds(D.LAUNCH_PARTS, 'launch'), kinds(D.LIGHT_PARTS, 'light'), kinds(D.ACC_PARTS, 'acc'), kinds(D.NAV_LAYOUT_PARTS, 'nav'),
-    kinds(D.WEATHER_PARTS, 'weather'), kinds(D.DANGER_PARTS, 'danger'), kinds(D.MUSIC_PARTS, 'music'), kinds(D.AR_PARTS, 'arnav'), kinds(D.PDC_PARTS, 'pdc'),
+    kinds(D.WEATHER_PARTS, 'weather'), kinds(D.DANGER_PARTS, 'danger'), kinds(D.MUSIC_PARTS, 'music'), kinds(D.AR_PARTS, 'arnav'), kinds(D.PDC_PARTS, 'pdc'), kinds(D.ZOOM_MAP_PARTS, 'zoommap'),
     // (1.6.78, the user) a phone's messages and calls too; (1.7.10, the user: "KakaoTalk, texts and calls among the features, working like
     // the others") each by itself. One place for the three (D.MSG_PARTS): moved and sized together
     [['Kakao', 'KakaoTalk'], ['Sms', 'Text'], ['Tel', 'Call']].map(([key, label]) => Object.assign({ kind: 'msg' }, D.MSG_PARTS[0], { key, label })));
@@ -16,6 +16,7 @@ function featureOn(cfg, p) {
     const k = p.kind;
     if (k === 'turn') return /^Blind/.test(p.key) ? cfg.hudTurnBlindSpot === 'on' : cfg.hudTurnSignals === 'on';
     if (k === 'pdc') return cfg.hudPdc === 'on';
+    if (k === 'zoommap') return cfg.hudZoomMap === 'on';
     if (k === 'msg') return cfg.hudMsg === 'on' && cfg[LINK[p.key]] !== 'off';
     if (k === 'door') return cfg.hudDoorAlert !== 'off';
     if (k === 'headway') return cfg.hudHeadway !== 'off';
@@ -35,8 +36,8 @@ const partOn = (cfg, p) => p.kind === 'danger' ? require('./danger-hud').anyShow
 // (1.6.84, the user: "turned off there the feature itself goes off, one that is off comes on") the settings a feature is
 // switched with, each with the value for on where none is remembered; those with none (one side of the turn signals or blind
 // spot signs, a part of the navigation) go by their own Hidden
-const ON = { hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudDoorAlert: 'on', hudHeadway: 'simple', hudLaneLines: 'on', hudLaunch: 'on', hudTrafficLight: 'on', hudYieldAcc: 'on', hudWeather: 'always', hudWarm: 'off', hudMusic: 'on', hudPdc: 'on', hudCarAlerts: 'all', hudTpms: 'on', hudIce: 'on', hudIceCold: 'off', hudRest: 'on', hudBattery: 'on', hudDpf: 'on', hudCutin: 'on', hudVru: 'on', linkTel: 'on', linkKakao: 'on', linkSms: 'on' };
-const SWITCH = { Turn: ['hudTurnSignals'], Blind: ['hudTurnBlindSpot'], Door: ['hudDoorAlert'], Headway: ['hudHeadway'], LaneLines: ['hudLaneLines'], Launch: ['hudLaunch'], Light: ['hudTrafficLight'], Acc: ['hudYieldAcc'], Weather: ['hudWeather'], Music: ['hudMusic'], Pdc: ['hudPdc'], CarAlert: ['hudCarAlerts'],
+const ON = { hudTurnSignals: 'on', hudTurnBlindSpot: 'on', hudDoorAlert: 'on', hudHeadway: 'simple', hudLaneLines: 'on', hudLaunch: 'on', hudTrafficLight: 'on', hudYieldAcc: 'on', hudWeather: 'always', hudWarm: 'off', hudMusic: 'on', hudPdc: 'on', hudZoomMap: 'on', hudCarAlerts: 'all', hudTpms: 'on', hudIce: 'on', hudIceCold: 'off', hudRest: 'on', hudBattery: 'on', hudDpf: 'on', hudCutin: 'on', hudVru: 'on', linkTel: 'on', linkKakao: 'on', linkSms: 'on' };
+const SWITCH = { Turn: ['hudTurnSignals'], Blind: ['hudTurnBlindSpot'], Door: ['hudDoorAlert'], Headway: ['hudHeadway'], LaneLines: ['hudLaneLines'], Launch: ['hudLaunch'], Light: ['hudTrafficLight'], Acc: ['hudYieldAcc'], Weather: ['hudWeather'], Music: ['hudMusic'], Pdc: ['hudPdc'], ZoomMap: ['hudZoomMap'], CarAlert: ['hudCarAlerts'],
     // (1.7.11, the user) with the engine warm-up, which lowers the red zone too: on only by itself or as it was
     Danger: ['hudWarm', 'hudTpms', 'hudIce', 'hudIceCold', 'hudRest', 'hudBattery', 'hudDpf', 'hudCutin', 'hudVru'], Kakao: ['linkKakao'], Sms: ['linkSms'], Tel: ['linkTel'] };
 /** The settings that switch a feature off or on: { values, was }, was: what to bring back (hudHeadway 'detail', the danger
@@ -71,6 +72,7 @@ function rectOf(cfg, k, key) {
     if (k === 'music') return D.musicRect(cfg);
     if (k === 'arnav') return key === 'ArPlace' ? D.arPlaceRect(cfg) : D.arNavRect(cfg);
     if (k === 'pdc') return D.pdcRect(cfg);
+    if (k === 'zoommap') return D.zoomMapRect(cfg);
     if (k === 'acc') return D.accRect(cfg);
     if (k === 'door') return D.doorRect(cfg);
     if (k === 'msg') return D.msgRect(cfg, key);

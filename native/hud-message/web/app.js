@@ -36,7 +36,8 @@ function later(job) { waiting.push(job); if (!working) { working = true; setTime
 function next() { const j = waiting.shift(); if (!j) { working = false; return; } try { j(); } catch (e) { console.error(e); } setTimeout(next, 0); }
 function flat(d) { // the whole HUD in one picture
     const V = d.view, cv = document.createElement('canvas'), k = Math.min(1, 640 / V.w); cv.width = V.w * k; cv.height = V.h * k; const c = cv.getContext('2d'), t = document.createElement('canvas'); c.scale(k, k);
-    paint(t, d.face.w, d.face.h, d.face.d); c.drawImage(t, -V.x, -V.y); d.layers.forEach((l) => { paint(t, l.iw, l.ih, l.rgba); c.drawImage(t, l.x - V.x, l.y - V.y, l.w, l.h); }); return cv;
+    const put = (l) => { paint(t, l.iw, l.ih, l.rgba); c.drawImage(t, l.x - V.x, l.y - V.y, l.w, l.h); };   // (1.47) the turn zoom map is under the layout and the arrow
+    d.layers.filter((l) => l.under).forEach(put); paint(t, d.face.w, d.face.h, d.face.d); c.drawImage(t, -V.x, -V.y); d.layers.filter((l) => !l.under).forEach(put); return cv;
 }
 function picture(box, key, make, crop) {
     const put = (src) => { const cv = document.createElement('canvas'), k = Math.min(box.clientWidth / crop[2], box.clientHeight / crop[3]), r = Math.min(3, window.devicePixelRatio || 1), w = crop[2] * k, h = crop[3] * k; cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.cssText = `width:${w}px;height:${h}px;left:${(box.clientWidth - w) / 2}px;top:${(box.clientHeight - h) / 2}px`; const s = src.width / crop[4]; cv.getContext('2d').drawImage(src, crop[0] * s, crop[1] * s, crop[2] * s, crop[3] * s, 0, 0, cv.width, cv.height); box.textContent = ''; box.append(cv); };
@@ -130,7 +131,7 @@ function refresh() { draw(); panel(); lowBar(); tools(); Array.from(edit.seg.chi
 function draw() {
     const d = edit.e.draw(), V = d.view, pv = edit.pv; pv.style.width = wide ? Math.floor(Math.min(window.innerWidth, (window.innerHeight - BAR - 2) * V.w / V.h + 2)) + 'px' : ''; const W = pv.clientWidth, k = W / V.w, seen = new Set(); edit.k = k; edit.V = V; pv.style.height = Math.round(V.h * k) + 2 + 'px';
     const put = (id, v, w, h, rgba, x, y, dw, dh, z) => { let c = edit.cv[id]; if (!c) { c = edit.cv[id] = { cv: document.createElement('canvas'), v: null }; pv.append(c.cv); } if (c.v !== v) { paint(c.cv, w, h, rgba); c.v = v; } c.cv.style.cssText = `left:${(x - V.x) * k}px;top:${(y - V.y) * k}px;width:${dw * k}px;height:${dh * k}px;z-index:${z}`; seen.add(id); };
-    put('face', d.faceV, d.face.w, d.face.h, d.face.d, 0, 0, 800, 480, 0); d.layers.forEach((l, i) => put(l.id, l.v, l.iw, l.ih, l.rgba, l.x, l.y, l.w, l.h, i + 1));
+    put('face', d.faceV, d.face.w, d.face.h, d.face.d, 0, 0, 800, 480, 1); d.layers.forEach((l, i) => put(l.id, l.v, l.iw, l.ih, l.rgba, l.x, l.y, l.w, l.h, l.under ? 0 : i + 2));
     // as in the car's arrange screen: the chosen feature strong and on top, the others faint
     const c = tab === PLACE ? edit.e.part(edit.e.sel) : null; if (c && c.feature) d.layers.forEach((l, i) => { const s = edit.cv[l.id].cv.style; if (l.id.indexOf(c.key) === 0) s.zIndex = 60 + i; else s.opacity = 0.35; });
     Object.keys(edit.cv).forEach((id) => { if (!seen.has(id)) { edit.cv[id].cv.remove(); delete edit.cv[id]; } });
@@ -219,7 +220,8 @@ function feature(E, f) {
 }
 const NAMES = { Blind: '측후방 경고' };
 const MARK = /^(Rl)?Mark$/, EXTRA = { mark: '켜면 배치에서 옮기고 크기를 바꿀 수 있습니다', nixie: '기어, 회전수처럼 큰 흰 숫자(부가정보만에서는 부가정보 값)를 진공관 시계처럼 보여 줍니다. 낮에는 굵고 밝게, 해가 지면 은은하게 나옵니다' };
-const HINT = { Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 옮겨도 순정 표시는 그대로이고, 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다' };
+const HINT = { ZoomMap: '차에 Maps on cluster 앱이 있어야 나옵니다. 지도 맞추기(칼리브레이션)는 차의 길안내 표시 설정에서 합니다',
+    Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 옮겨도 순정 표시는 그대로이고, 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다' };
 function design(b) {
     const E = edit.e, now = E.design(), a = E.aux();
     if (!b.querySelector('#aux') || b.dataset.tab !== 'd') { b.dataset.tab = 'd'; b.replaceChildren(el('div', { cls: 'h', text: 'HUD 모양' }), el('div', { cls: 'grid' }, E.designs().map((d) => { const i = el('i'); const x = el('button', { 'data-id': d.id, click: () => { E.setDesign(d.id); refresh(); } }, i, d.name); if (d.id === 'none') { i.className = 'only'; i.textContent = '기능만 표시'; } else setTimeout(() => picture(i, 'd' + d.id + E.small, () => { const v = new Engine(null, E.small); v.setDesign(d.id); const c = v.values(); return Engine.thumb(c, E.small, false); }, E.small ? [155, 0, 565, 190, 858] : [8, 0, 554, 190, 562]), 0); return x; })), el('div', { id: 'aux' })); }
