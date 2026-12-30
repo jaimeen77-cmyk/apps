@@ -66,11 +66,11 @@ function pick(list, title, dur) {
     const score = (x) => Math.abs(x.duration - dur / 1000) + (HAN.test(x.syncedLyrics) ? 0 : 10);
     return fit.sort((a, b) => score(a) - score(b))[0] || null;
 }
-/** Whether the app's fonts have the words (no Japanese or Chinese pictures: they would come out as '?'). */
+/** Whether the app's fonts have the words (1.7.42: Japanese too, more-glyphs.js; what neither has would come out as '?'). */
 function drawable(lines) {
     let all = 0, miss = 0;
-    const fonts = require('./kit/fonts');
-    lines.forEach((l) => { const f = l[1] && fonts.get('bold', 40, l[1]); if (!f) return; for (const c of l[1]) { if (c === ' ') continue; all++; if (!f.glyphs[c.codePointAt(0)]) miss++; } });
+    const fonts = require('./kit/fonts'), more = require('./more-glyphs');
+    lines.forEach((l) => { const f = l[1] && fonts.get('bold', 40, l[1]); if (!f) return; for (const c of l[1]) { if (c === ' ') continue; all++; if (!f.glyphs[c.codePointAt(0)] && !more.has(c.codePointAt(0))) miss++; } });
     return !all || miss / all <= 0.05;
 }
 /** Asked by the name alone (the site may have the artist in other letters: 아이유, IU): only if every fitting song is one artist's. */
