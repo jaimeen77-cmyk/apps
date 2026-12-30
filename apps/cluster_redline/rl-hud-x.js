@@ -541,8 +541,8 @@ function drawVu(cv,f,h){
 // and speed on the right. Without guidance the speed takes the middle.
 const NF={blue:'#45b8ff',text:'#eef3f8',dim:'#7b8796',ring:'#1c242e',lane:'#141a21',laneOn:'#16405e',laneBest:'#23709f'};
 const TURN_KO={LEFT:'좌회전',RIGHT:'우회전',SLIGHT_LEFT:'왼쪽 방향',SLIGHT_RIGHT:'오른쪽 방향',SHARP_LEFT:'급좌회전',SHARP_RIGHT:'급우회전',STRAIGHT_ON:'직진',UTURN_LEFT:'유턴',UTURN_RIGHT:'유턴',ROUNDABOUT:'회전교차로',KEEP_LEFT:'왼쪽 유지',KEEP_RIGHT:'오른쪽 유지',LANE_LEFT:'왼쪽 차로',LANE_RIGHT:'오른쪽 차로'};
-function navArrow(cv,state,x,y,s,color,small){const N=require('./nav-draw'),m=p=>[x+p[0]*s,y+p[1]*s];
- return N.arrow({art:(n,ax,ay,w,h,o)=>typeof cv.art==='function'?cv.art(n,x+ax*s,y+ay*s,w*s,h*s,o):require('./hud-art').paint(cv,n,x+ax*s,y+ay*s,w*s,h*s,o),arc:(ax,ay,r0,r1,a0,a1,c,o)=>cv.arc(x+ax*s,y+ay*s,r0*s,r1*s,a0,a1,c,o),polyline:(pts,w,c)=>cv.polyline(pts.map(m),w*s,c),quad:(pts,c)=>cv.quad(pts.map(m),c),text:(t,tx,ty,size,c,o)=>cv.text(t,x+tx*s,y+ty*s,size*s,c,Object.assign({literal:true},o))},state,color,small);}
+function navArrow(cv,state,x,y,s,color){const N=require('./nav-draw'),m=p=>[x+p[0]*s,y+p[1]*s];
+ return N.arrow({art:(n,ax,ay,w,h,o)=>typeof cv.art==='function'?cv.art(n,x+ax*s,y+ay*s,w*s,h*s,o):require('./hud-art').paint(cv,n,x+ax*s,y+ay*s,w*s,h*s,o),arc:(ax,ay,r0,r1,a0,a1,c,o)=>cv.arc(x+ax*s,y+ay*s,r0*s,r1*s,a0,a1,c,o),polyline:(pts,w,c)=>cv.polyline(pts.map(m),w*s,c),quad:(pts,c)=>cv.quad(pts.map(m),c),text:(t,tx,ty,size,c,o)=>cv.text(t,x+tx*s,y+ty*s,size*s,c,Object.assign({literal:true},o))},state,color);}
 function drawNavFocus(cv,f,h){
  // (1.4.13, the user: the gear, the rpm and the guidance too small, too far apart) the three drawn closer to the middle
  // and larger: the rpm ring at x 236, the guidance 344-744, the speed and the gear at x 860
@@ -553,10 +553,11 @@ function drawNavFocus(cv,f,h){
    const hw=/^HIGHWAY_(IN|OUT)/.exec(n.branchType||''),desc=(hw?(hw[1]==='OUT'?(ko?'고속도로 진출':'Highway exit'):(ko?'고속도로 진입':'Highway entry'))+(n.description?' · ':''):'')+(n.description||'');
    let line=desc;while(line.length>2&&cv.textWidth(line,42,{font:'bold',literal:true})>396)line=line.slice(0,-2);
    if(line)cv.text(line,M,158,42,NF.dim,{align:'center',font:'bold',literal:true});
-   const s=n.lanes&&n.lanes.length?1.75:2.15,turn=hw&&n.arrowStyle==='drawn'?{maneuver:/LEFT/.test(n.branchType)?'SLIGHT_LEFT':/RIGHT/.test(n.branchType)?'SLIGHT_RIGHT':'STRAIGHT_ON',arrowStyle:'drawn'}:n;
-   if(!navArrow(cv,turn,M-52*s,166,s,NF.blue))navArrow(cv,{maneuver:'STRAIGHT_ON',arrowStyle:n.arrowStyle},M-52*s,166,s,NF.blue);
+   const s=n.lanes&&n.lanes.length?1.75:2.15,road=require('./nav-road').picture;
+   // (1.7.55) the HUD's own picture of the turn, junctions and highways too
+   if(!road(cv,n,NF.blue,NF.text,M-52*s,166,s))road(cv,{maneuver:'STRAIGHT_ON',arrowStyle:n.arrowStyle},NF.blue,NF.text,M-52*s,166,s);
    if(n.lanes&&n.lanes.length){const k=n.lanes.length,bw=Math.min(88,396/k-10),x0=M-(k*(bw+10)-10)/2;
-    n.lanes.forEach((l,i)=>{const x=x0+i*(bw+10);rrect(cv,x,358,bw,66,8,l.best?NF.laneBest:l.on?NF.laneOn:NF.lane);navArrow(cv,{maneuver:l.d,arrowStyle:n.arrowStyle},x+bw/2-52*0.5,362,0.5,l.on?NF.blue:NF.dim,true);});}
+    n.lanes.forEach((l,i)=>{const x=x0+i*(bw+10);rrect(cv,x,358,bw,66,8,l.best?NF.laneBest:l.on?NF.laneOn:NF.lane);navArrow(cv,{maneuver:l.d,arrowStyle:n.arrowStyle},x+bw/2-52*0.5,362,0.5,l.on?NF.blue:NF.dim);});}
    if(n.then){const w=ko?(TURN_KO[n.then.maneuver]||'안내'):String(n.then.maneuver).toLowerCase().replace(/_/g,' ');cv.text((ko?'그다음 ':'Then ')+w+(isNum(n.then.gap)?' '+n.then.gap+' m':''),M,466,40,NF.dim,{align:'center',font:'bold',literal:true});}}
   else{cv.text(isNum(f.speed)?String(f.speed):'--',M,290,150,NF.text,{align:'center',font:'num',literal:true});cv.text('km/h',M,340,40,NF.dim,{align:'center',font:'bold',literal:true});
    cv.text(ko?'길안내 없음':'No route guidance',M,410,36,NF.dim,{align:'center',font:'bold',literal:true});}}
