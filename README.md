@@ -4,6 +4,9 @@
 
 Apps for BMW iDrive 7 and 8 head units, installed from **MGU Store**. Every app has a Korean edition and most have an English one.
 
+android app for redline cluster:
+https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/hud-message.apk
+
 **Made by 잼님 (jaimeen77)**
 
 | | |
