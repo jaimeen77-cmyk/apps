@@ -1755,7 +1755,9 @@ class SettingsPage{
   const R={maneuver_ready:'turn',no_route_events:'empty list',first_event_unreadable:'unknown turn',query_rejected:'refused',read_failed:'read failed',reading:'reading',waiting:'waiting',not_connected:'not connected',interface_unavailable:'not offered'};
   const list=!r?'-':r.state==='maneuver_ready'&&m&&m.source==='route_event_list'?turn(m)||tr('turn'):tr(R[r.state]||String(r.state||'-'))+(r.raw?' ('+r.raw+')':'');
   const hud=m&&m.visible?tr('drawn by the app')+' ('+(m.source==='route_event_list'?tr('event list'):m.source==='hud_rendered_event'?tr('HUD view'):tr('BMW turn'))+')':tr('left to the car\'s own arrow');
-  return [tr('Guidance now')+': '+tr(P[c.provider]||String(c.provider||'-'))+' · '+tr('HUD')+': '+hud,tr('BMW turn (conclusiveDart)')+': '+dart+' · '+tr('event list')+': '+list+(phones?' · '+phones:'')];
+  // (1.7.51) guiding, but no turn information: the phone app's own switch is off (Naver Map: Settings, Navigation, CarPlay HUD)
+  const off=c.provider==='CAR_PLAY'&&pj.CAR_PLAY&&pj.CAR_PLAY.active===true&&pj.CAR_PLAY.metadataAvailable===false&&!(m&&m.visible)?' · '+tr('the navigation app sends no turns: turn on CarPlay HUD in its settings, if it has one'):'';
+  return [tr('Guidance now')+': '+tr(P[c.provider]||String(c.provider||'-'))+' · '+tr('HUD')+': '+hud+off,tr('BMW turn (conclusiveDart)')+': '+dart+' · '+tr('event list')+': '+list+(phones?' · '+phones:'')];
  }
  // (1.6.15, the user) its own row in the NAV tab: the distance to the destination and the rerouting notice
  drawNavDest(cv,cfg,targets){
@@ -1777,7 +1779,7 @@ class SettingsPage{
  // (1.7.46, the user) the turn zoom map (zoom-map.js): what it needs, how it stands now and why it does not show, its options
  zoomKeep(k){if(!(Number(this.settings.get(k))-Date.now()>60000))this.settings.set(k,Date.now()+120000);}
  zoomState(cfg){const z=this.liveState&&this.liveState.zoomMap;if(!z)return [tr('waiting for the background app'),false];
-  const T={off:'waiting for the background app',renderer:'cluster-render is too old: update Maps on cluster in the Store',tool:'Maps on cluster is not running: install or update it in the Store',car:'The car\'s own navigation is guiding: then there is no phone map',covered:'Something else is on its place now',phone:'Waiting for a phone navigation (Android Auto or CarPlay)',nomap:'No map comes: set Show on to Cluster in Maps on cluster',wait:'The map comes: it shows before a turn',shown:'Shown on the HUD now'};
+  const T={off:'waiting for the background app',renderer:'cluster-render is too old: update Maps on cluster in the Store',tool:'Maps on cluster is not running: install or update it in the Store',car:'The car\'s own navigation is guiding: then there is no phone map',covered:'Something else is on its place now',phone:'Waiting for a phone navigation (Android Auto or CarPlay)',nomap:'No map comes: set Show on to Cluster in Maps on cluster',wait:'The map comes: it shows before a turn',nodist:'The navigation app sends the turn without its distance: when to show the map is not known',shown:'Shown on the HUD now'};
   let k=z.reason,why='';if(k==='off')return [tr(T.off),false];if(k==='wait'&&!z.map&&z.feed!=='open')k='tool';if(k==='shown'&&z.way==='host'&&!z.live){k='';why=tr('Waiting for the map on the HUD')+(z.why?': '+z.why:'');}
   const pic=z.w?' · '+tr('picture')+' '+z.w+' × '+z.h:'';return [(k?tr(T[k]):why)+(z.link?' · '+tr(ZM.LINKS[z.link]):'')+(typeof z.d==='number'?' · '+Math.round(z.d)+' m':'')+pic,k==='wait'||k==='shown'];}
  drawZoomMap(cv,cfg,targets){

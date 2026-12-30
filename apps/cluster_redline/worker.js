@@ -590,7 +590,9 @@ function start(ctx) {
             // BMW's own turn (conclusiveDart) still comes first when it is readable
             routeEvents.tick(at,routeKey);
             hudGuidance.tick(at,turnKey);
-            const hudEvent=routeKey?routeEvents.read(at,routeKey)||hudGuidance.read(at,turnKey):hudGuidance.read(at,turnKey);
+            const listed=routeKey?routeEvents.read(at,routeKey):null,viewed=!listed||!listed.distanceText?hudGuidance.read(at,turnKey):null;
+            // (1.7.51) a turn listed without its distance: the car's own HUD view's, when it has the same turn with one
+            const hudEvent=listed&&(listed.distanceText||!viewed||viewed.maneuver!==listed.maneuver||!viewed.distanceText)?listed:viewed;
             let maneuverState=!commonManeuver.visible&&hudEvent?Object.assign({},hudEvent,{provider:commonManeuver.provider}):commonManeuver;
             // (1.3.106) the user's nav-probe log (Android Auto): 38 of 45 times the arrow went away it came back within 3 s,
             // most within 1 s (the turn list read empty for a moment while the guidance went on). While still guiding, the

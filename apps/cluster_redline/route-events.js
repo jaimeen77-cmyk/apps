@@ -11,7 +11,8 @@ function rawEvent(e) {
     const dir=['direction','branchType','exitNumber','mainRoadDirection','changeSide','position'].map(k=>w(b[k])).filter(Boolean)[0]||'-';
     return [keys[0].slice(0,24),dir,(w(f.distance)||'-')+' '+(w(f.unit)||'-')].concat(b.unreliable===true?['unreliable']:[]).join(' ');
 }
-function decodeReply(reply) {
+/** phone: the list is a phone's: its turn is taken without a distance too (native-navigation.js noDistance). */
+function decodeReply(reply,phone) {
     if(!reply||(reply.GuidanceEventListError!==0&&reply.GuidanceEventListError!=='NO_ERROR'))return {state:'query_rejected',value:null};
     const views=reply.viewContent;
     if(!Array.isArray(views)||views.length!==1||!views[0]||!Array.isArray(views[0].eventsInView))return {state:'query_shape_invalid',value:null};
@@ -22,7 +23,7 @@ function decodeReply(reply) {
     if(events.length>10)return {state:'query_limit_exceeded',value:null};
     // The viewport begins at the current car position. Never skip an unknown
     // first event to display a later turn as if it were the upcoming one.
-    const value=decodeDart({maneuver:events[0]});
+    const value=decodeDart({maneuver:events[0]},phone===true);
     // (1.6.15) the events in view the HUD does not draw (a tunnel...), for the probe log
     const odd=views[0].eventsInView.map(oddEvent).filter(Boolean).slice(0,4);
     return {state:value?'maneuver_ready':'first_event_unreadable',value,then:value?nextTurn(events[0],events[1]):null,odd,raw:value?null:rawEvent(events[0])};
@@ -74,7 +75,10 @@ class RouteEvents {
         Promise.resolve().then(()=>this.call(sub.proxy,'queryContent',queryParams(),1000)).then(reply=>{
             if(!current())return;
             if(this.onReply)try{this.onReply(reply);}catch(e){}
-            const decoded=decodeReply(reply);
+            const decoded=decodeReply(reply,/:(CAR_PLAY|ANDROID_AUTO)$/.test(key));
+            // (1.7.51) one reply without the distance in between: the same turn's last distance stays, for 2 s at most (read)
+            const v=decoded.value,was=this.value;
+            if(v&&!v.distanceText&&was&&was.distanceText&&was.maneuver===v.maneuver&&was.kind===v.kind&&this.at!==null&&this.clock()-this.at<=2000){this.state=decoded.state;this.raw=null;this.lastError=null;return;}
             this.value=decoded.value?Object.assign({source:'route_event_list'},decoded.value):null;
             this.first=decoded.value||null;this.then=decoded.then||null;this.odd=decoded.odd||null;
             this.at=this.value?this.clock():null;this.state=decoded.state;this.raw=decoded.raw||null;this.lastError=null;

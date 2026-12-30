@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.51 (a phone's turn without its distance)
+
+- The user, with photos of Guidance now (1.7.50): over CarPlay TMAP gives `RIGHT 60 m`. Naver Map gave nothing (guiding on, information off, the list empty) until its own switch CarPlay HUD was turned on, then `intersection LEFT` with the distance blank and its unit NONE. The app took a turn only with a distance, so it left the HUD to the car.
+- A turn in a phone's event list whose distance is left out is now drawn: the arrow, its text and the lanes, no distance. A distance that cannot be read, or no direction, still is not. One blank reply after a distance keeps that distance for 2 s at most. The car's own navigation is as before.
+- The turn zoom map does not show for a turn without a distance (when to show it is not known); its page says so.
+- Guidance now says that the navigation app sends no turns, and to turn on CarPlay HUD in its settings if it has one, when CarPlay guides without turn information (Atlan too, the user's photo).
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
 ## HUD Redline 1.7.50 (the turn zoom map: Map on the cluster)
 
 - The user: Hidden is simply off, On follows the cluster (Stock shows the map; a layout shows it as its giving way is set). `zoomMapCluster` was only for modes whose cluster is Stock, and its row was only listed then; now the row is always there and Hidden also stops the cluster's giving way to a phone's guidance, so the layout stays. The car's own navigation is still given way to, and a BC page set to step aside still does.
