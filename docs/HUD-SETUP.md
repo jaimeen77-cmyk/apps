@@ -4,7 +4,7 @@
 
 How to set up the HUD and make it your own, step by step. What each feature does is in the [feature guide](CLUSTER-REDLINE.md).
 
-Written for HUD Redline 1.7.41, with the app already installed. Do this **while parked**: above 5 km/h the settings screen takes no input. The pictures are drawn on a PC by the app's own code, with sample values. An orange frame marks what to press or look at.
+Written for HUD Redline 1.7.43, with the app already installed. Do this **while parked**: above 5 km/h the settings screen takes no input. The pictures are drawn on a PC by the app's own code, with sample values. An orange frame marks what to press or look at.
 
 ## Contents
 
@@ -22,7 +22,7 @@ If you are new, 1 and 2 are enough.
 
 ## 1. A first screen with the setup helper
 
-Four questions set up the HUD's screen and alerts in one go. It opens by itself once on a new install. In a car already using the app, open it from the last row of **Basic settings**. Nothing changes until you press **Use this** at the end.
+Four questions set up the HUD's screen and alerts in one go. It opens by itself once on a new install. In a car already using the app, open it from the first row of **Basic settings**. Nothing changes until you press **Use this** at the end.
 
 ![Where the helper is](../screenshots/guide/setup/01-helper-open-en.jpg)
 

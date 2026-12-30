@@ -91,9 +91,10 @@ if (process.argv[2]) {
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
   const tap = (id) => { const tg = p.draw(new Canvas(1600, 520), '', {}).targets.find((x) => x.id === id); assert(tg, id); tg.run(); };
-  p.selectTab(0); const at = p.keys().indexOf('evening'); assert(at === p.keys().indexOf('hudAlerts') + 1, 'under Alerts');
+  p.selectTab(0); assert(!p.keys().includes('evening'), '(1.7.43, the user) not on Basic'); p.activate(p.keys().indexOf('hudLamps')); const at = p.keys().indexOf('evening'); assert(at >= 0, 'in HUD lamps');
   p.activate(at); assert.strictEqual(p.open, 'evening');
   ['b', 'rb', 'gb', 'glow', 'off'].forEach((m) => { tap('evening-' + m); assert.strictEqual(v.eveningMode, m); assert.strictEqual(p.configNow().eveningMode, m); });
+  p.back(); assert.deepStrictEqual([p.open, p.sub, p.keys()[p.focus]], [null, 'hudLamps', 'evening'], 'Back to HUD lamps'); p.activate(at);
   { const tg = p.draw(new Canvas(1600, 520), '', {}).targets; tg.forEach((a) => assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, a.id)); }
   { const cv = new Canvas(1600, 520); p.draw(cv, '', {}); const px = (x, y) => { const i = (y * 1600 + x) * 4; return [cv.d[i], cv.d[i + 1], cv.d[i + 2]]; };
     const lit = (x0, y0, w, h) => { let n = 0, r = 0; for (let y = y0; y < y0 + h; y += 2) for (let x = x0; x < x0 + w; x += 2) { const q = px(x, y); if (q[0] + q[1] + q[2] > 120) { n++; r += q[0]; } } return { n, r: n ? r / n : 0 }; };
