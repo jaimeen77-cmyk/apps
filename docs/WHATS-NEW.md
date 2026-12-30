@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.45) on the phone. Update the lead-car helper to 0.15.51 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.46) on the phone. Update the lead-car helper to 0.15.52 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.44: several parts sized together in the phone app
+
+- In the HUD message app, **Decorate > Place > Select several** now has the **size** too: all chosen parts grow and shrink by the same factor, the gaps with them where there is room. Also in the large picture with the phone on its side.
+- The number is the largest one's size. At the HUD's edge they are pushed inwards as they grow, and one undo brings all back. The width or the height alone is still for one part at a time.
+- Phone app 1.46, lead-car helper 0.15.52. The car app's screens are unchanged. Not tried on a real phone yet.
 
 ## 1.7.41: the phone app links as soon as Android Auto does
 

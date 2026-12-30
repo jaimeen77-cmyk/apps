@@ -136,7 +136,7 @@ class Engine {
         return [Object.assign({ name: '표지' }, SP.stockSign()), Object.assign({ name: '순정 속도' }, SP.stockSpeed())].concat(this.small ? [] : [{ name: '순정 ACC', x: 225, y: 228, w: 118, h: 98 }]);
     }
     /** Why the last size did not go further, in the car's words. */
-    why() { const n = this.page.layoutNote; return n ? tr(n.text) : ''; }
+    why() { if (this.many) return this.stop || ''; const n = this.page.layoutNote; return n ? tr(n.text) : ''; }
     /** All that lies at a point of the HUD: { c, a: its area, out: only near it, d: from its middle }. Both sides of a feature
      *  are for the list only; so is AR navigation's whole layout, the very box of its road. */
     under(x, y) {
@@ -229,7 +229,7 @@ class Engine {
     }
     /** The chosen part's size in percent (of the whole, or of its width or height: axis) and how far it may go, or null. */
     size() {
-        const c = this.part(this.sel); if (!c) return null; const cfg = this.config(), p = c.chip.p, own = c.chip.kind || p.kind === 'arnav', a = this.axis(), hi = D.sizeMax('hud');
+        if (this.many) return this.groupSize(); const c = this.part(this.sel); if (!c) return null; const cfg = this.config(), p = c.chip.p, own = c.chip.kind || p.kind === 'arnav', a = this.axis(), hi = D.sizeMax('hud');
         if (own && a !== 'both') { const st = this.page.stretchOf(p) + 'Scale', v = cfg[st + (a === 'w' ? 'X' : 'Y')] || 100, o = cfg[st + (a === 'w' ? 'Y' : 'X')] || 100; return { v, lo: Math.max(D.STRETCH_LO, Math.ceil(o / 1.3 / 5) * 5), hi: Math.min(D.STRETCH_HI, Math.floor(o * 1.3 / 5) * 5) }; }
         const k = own ? p.scale : 'hud' + (c.whole ? this.wholeParts()[0].key : c.key) + (a === 'h' ? 'HeightScale' : 'WidthScale'); return k && cfg[k] !== undefined ? { v: Math.round(cfg[k]), lo: 50, hi } : null;
     }
@@ -238,7 +238,44 @@ class Engine {
     axis() { return this.axes() && this.page.sizeAxis || 'both'; }
     setAxis(a) { this.page.sizeAxis = this.axes() ? a : 'both'; }
     // step by step with the car's own rules, until there or not possible
-    setSize(v) { this.mark('size' + this.axis() + this.sel); for (let i = 0; i < 80; i++) { const s = this.size(); if (!s || Math.abs(s.v - v) < 3) return true; const before = JSON.stringify(this.values()); this.page.adjust(2, v > s.v ? 1 : -1); if (JSON.stringify(this.values()) === before) return false; const n = this.size(); if ((n.v - v) * (s.v - v) < 0) return true; } return true; }
+    setSize(v) { if (this.many) return this.groupScale(v); this.mark('size' + this.axis() + this.sel); for (let i = 0; i < 80; i++) { const s = this.size(); if (!s || Math.abs(s.v - v) < 3) return true; const before = JSON.stringify(this.values()); this.page.adjust(2, v > s.v ? 1 : -1); if (JSON.stringify(this.values()) === before) return false; const n = this.size(); if ((n.v - v) * (s.v - v) < 0) return true; } return true; }
+    // ---- (1.46, the user: "several chosen cannot be sized") the chosen ones grow and shrink as one picture, as the car does it
+    // (settings-ui.js groupScale): each by the same factor, about their middle, so that the gaps keep their proportion where the HUD has the room
+    /** Where a part's size is kept; none: it has no size. */
+    sizeKeys(c, cfg) { const p = c.chip.p, own = c.chip.kind || p.kind === 'arnav'; return (own ? [p.scale] : ['hud' + c.key + 'WidthScale', 'hud' + c.key + 'HeightScale']).filter((k) => k && cfg[k] !== undefined); }
+    /** The largest one's size in percent, for all, and how far it may go: none under 50 %, none over the largest. */
+    groupSize() {
+        const cfg = this.config(), l = [].concat(...this.chosen().map((c) => this.sizeKeys(c, cfg).map((k) => cfg[k]))); if (!l.length) return null; const v = Math.max(...l), least = Math.min(...l);
+        return { v: Math.round(v), lo: Math.min(v, Math.ceil(50 * v / least / 5) * 5), hi: Math.max(v, D.sizeMax('hud')) };
+    }
+    /** To this size, or as near to it as all of them fit in the HUD. Until settle() always from the sizes at the start, so that rounding does not add up. */
+    groupScale(v) {
+        const ids = this.many.join(); if (this.tag !== 'sizes' || !this.grow || this.grow.ids !== ids) {
+            const g = this.groupStart(), z = this.groupSize(); if (!g || !z) return false; const cfg = this.config(); this.mark('sizes');
+            const box = (rs) => { const x = Math.min(...rs.map((r) => r.x)), y = Math.min(...rs.map((r) => r.y)); return { x, y, w: Math.max(...rs.map((r) => r.x + r.w)) - x, h: Math.max(...rs.map((r) => r.y + r.h)) - y }; };
+            const keys = {}; g.l.forEach((s) => { s.box = box(s.at); s.sizes = this.sizeKeys(s.c, cfg); s.k.concat(s.sizes).forEach((k) => { keys[k] = this.v[k]; }); s.sizes.forEach((k) => { s[k] = cfg[k]; }); }); this.grow = Object.assign(g, { ids, z, keys, box });
+        }
+        const g = this.grow, to = Math.max(g.z.lo, Math.min(g.z.hi, Math.round(v / 5) * 5)); this.stop = '';
+        for (let n = to; ; n += n > g.z.v ? -5 : 5) { if (Math.abs(n - g.z.v) < 5) { Object.assign(this.v, g.keys); if (to === n) return true; break; } const why = this.scaled(g, n); if (!why) return n === to; this.stop = this.stop || why; }
+        return false;
+    }
+    /** All at n percent (the largest one's), or why not. */
+    scaled(g, n) {
+        const f = n / g.z.v, V = D.HUD_VIEW, hi = D.sizeMax('hud'); Object.assign(this.v, g.keys);
+        g.l.forEach((s) => s.sizes.forEach((k) => { this.v[k] = Math.max(Math.min(50, s[k]), Math.min(Math.max(hi, s[k]), Math.round(s[k] * f / 5) * 5)); }));
+        let cfg = this.config(); const now = g.l.map((s) => g.box(this.rects(s.c, cfg))), mx = (g.x + g.x2) / 2, my = (g.y + g.y2) / 2;
+        if (f > 1 && g.l.some((s, i) => s.sizes.some((k) => cfg[k] > s[k]) && now[i].w <= s.box.w && now[i].h <= s.box.h)) return '더 커질 수 없는 것이 있습니다';
+        // the gaps by the same factor while all fit in the HUD; else as much as fits, and at the last each grows in its place, held inside
+        // (one that reached past the HUD before may stay so far out)
+        const at = g.l.map(() => ({})); for (const [ax, len, m, a, b] of [['x', 'w', mx, g.x, g.x2], ['y', 'h', my, g.y, g.y2]]) {
+            const lo = Math.min(V[ax], a), end = Math.max(V[ax] + V[len], b), put = (by) => g.l.map((s, i) => m + (s.box[ax] + s.box[len] / 2 - m) * by - now[i][len] / 2); if (now.some((r) => r[len] > end - lo + 0.5)) return '더 키우면 HUD 밖으로 나갑니다';
+            let by = f, l = put(by), p, q; const reach = () => { p = Math.min(...l); q = Math.max(...l.map((v, i) => v + now[i][len])); return q - p > end - lo + 0.5; }; while (reach() && by > 1) { by = Math.max(1, by - 0.02); l = put(by); }
+            const all = reach() ? 0 : p < lo ? lo - p : q > end ? end - q : 0; l.forEach((v, i) => { at[i][ax] = Math.max(lo, Math.min(end - now[i][len], v + all)); });
+        }
+        // a part of a scaled layout moves by another measure than its number (measured as it goes: at an edge it is less), and the car holds some at an edge of their own
+        let far = 0; g.l.forEach((s, i) => { ['x', 'y'].forEach((ax, j) => { const want = at[i][ax]; let is = g.box(this.rects(s.c, cfg))[ax], by = s['f' + ax]; for (let t = 0; t < 8; t++) { const d = Math.round((want - is) / by), was = is; if (!d) break; this.v[s.k[j]] = Math.max(-1000, Math.min(1000, (cfg[s.k[j]] || 0) + d)); cfg = this.config(); is = g.box(this.rects(s.c, cfg))[ax]; const went = (is - was) / d; if (went > 0.05) by = went; } far = Math.max(far, Math.abs(want - is)); }); });
+        return f > 1 && far > 4 ? '끝에 닿은 것이 있어 더 키울 수 없습니다. 안쪽으로 옮긴 뒤 키우세요' : '';
+    }
     toggle(id, on) { const c = this.part(id); if (!c || c.on === on) return; this.mark(); this.select(id); this.page.arrangeSwitch();
         // the second side switched off too: the feature itself, so that it comes back with both
         const all = !on && this.features().find((f) => this.sides(f).some((s) => s.id === id)); if (all && !this.sides(all).some((s) => s.on)) { this.select(all.id); this.page.arrangeSwitch(); }

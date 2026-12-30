@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.44 (several parts sized together in the phone app)
+
+- The user: with several parts chosen in the phone app, their size could not be changed. It was made for one at a time.
+- Phone app 1.46 (`web/engine.js` `groupScale`): the size slider also with several chosen, upright and on its side. All by the same factor about their middle, as the car's arrange screen does it. Where the HUD has no room for wider gaps they stay, and what would reach past the edge is moved inwards. One drag is one undo.
+- The number shown is the largest one's size; none goes under 50 % or over the HUD's largest. Width or height alone: one part at a time, as before.
+- Lead-car helper 0.15.52 carries it. The car app is otherwise unchanged. Not tried on a real phone. Test: `phone-sizes`.
+
 ## HUD Redline 1.7.42 (Japanese song titles, bolder camera letters)
 
 - The user: a Japanese song title came out as `??` on the HUD, and signs came out broken too. The fonts in the package had no kana, no accented letters and few signs, and the Latin ones an empty box for the arrows.
