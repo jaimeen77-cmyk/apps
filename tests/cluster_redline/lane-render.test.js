@@ -17,7 +17,7 @@ const reversed={visible:true,lanes:lanes.lanes.map((l,i)=>Object.assign({},l,{hi
 // (1.7.17) the preferred lane's tile: only in its own lane, in each arrow style, and in the scene's key
 {const l=(d,h,b)=>Object.assign({directions:[d],other:[],highlighted:h,blocked:false},b?{best:true}:{}),st=(b,o)=>Object.assign({visible:true,color:'blue',lanes:[l('STRAIGHT_ON',false),l('RIGHT',true,b===1),l('RIGHT',true,b===2)]},o);
  const cols=(x,y)=>{const out=new Set();for(let i=0;i<x.d.length;i++)if(x.d[i]!==y.d[i])out.add((i>>2)%240);return [Math.min(...out),Math.max(...out)];};
- for(const arrowStyle of ['icon','drawn','glow'])for(const b of [1,2]){const c=cols(LANE.draw(st(b,{arrowStyle})),LANE.draw(st(0,{arrowStyle}))),x=(240-29*3)/2+29*b;assert(c[0]>=x&&c[1]<=x+29,arrowStyle+' '+b+' '+c);}
+ for(const arrowStyle of ['icon','drawn','glow'])for(const b of [1,2]){const c=cols(LANE.draw(st(b,{arrowStyle})),LANE.draw(st(0,{arrowStyle}))),x=(240-40*3)/2+40*b;assert(c[0]>=x&&c[1]<=x+40,arrowStyle+' '+b+' '+c);}
  const RS=require(root+'/render-state'),k=b=>JSON.stringify(RS.navKey(Object.assign({},base,{mode:'SPORT',navigation:Object.assign({},nav,{lanes:st(b)})}),'Lanes'));assert(k(1)!==k(2)&&k(0)!==k(1),'a new preferred lane is drawn');
  const NFC=settings({hudDesign:'rl-navfocus'}),nf=b=>Buffer.from(HUD.draw(Object.assign({},base,{config:NFC,navigation:Object.assign({},nav,{lanes:st(b)})})).d);assert(!nf(1).equals(nf(2)),'Navigation Focus marks it too');}
 console.log('PASS: actual HUD lane composition, independent RPM/turn pixels, recommendation/colors and full alpha erasure');
