@@ -31,6 +31,9 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 |---|---|
 | ![HUD animation (the animated car)](screenshots/cluster_redline/manual/car-animation-hud-en.gif) | ![HUD animation (your own GIF)](screenshots/cluster_redline/manual/face-hud-animation-gif-en.jpg) |
 
+### Turn zoom map (since 1.7.46)
+![Turn zoom map: 300 m and 100 m before a turn](screenshots/cluster_redline/manual/hud-zoom-map-normal-en.jpg)
+
 ![Cluster Redline](screenshots/cluster_redline/manual/face-cluster-gauges-boost-torque-en.jpg)
 Draws rpm, shift alerts, the gear and auxiliary information (boost, torque, oil temperature…) on the instrument cluster and the HUD. 19 designs on the cluster and 18 on the HUD (Calm clock, G-G trail and Compass among them), an Animation layout (the owner's M3 or your own GIFs), a screen per drive-mode group, following the BC button, HUD navigation with 3D or neon icons, vehicle alerts, the lead-car headway with a departure alert, lane lines, scene recording, settings per driver and favourites.
 **Tested in a real car.**
