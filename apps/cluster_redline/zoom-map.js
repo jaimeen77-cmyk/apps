@@ -117,11 +117,12 @@ function scaleInto(out, rows, y0, src, vw, vh) {
     }
     return out;
 }
+const CHECK_NEAR_MS = 5000, CHECK_MS = 30000, ANSWER_MS = 700, SETTLE_MS = 500;
 class ZoomMap {
     /** o: { client (the plain one), layers (the overlays' client: faint, held back by the greeting), pictures: open(), note(text) } */
     constructor(o) {
         this.client = o.client; this.layers = o.layers || o.client; this.open = o.pictures || (() => require('./cluster_map_pictures').open()); this.note = o.note || null;
-        this.turn = new Turn(); this.box = null; this.copy = null; this.feed = null; this.sent = ''; this.live = false; this.why = ''; this.exclusive = false; this.lifted = 0; this.said = ''; this.way = 'off'; this.reason = 'off';
+        this.turn = new Turn(); this.box = null; this.copy = null; this.feed = null; this.sent = ''; this.live = false; this.why = ''; this.exclusive = false; this.lifted = 0; this.said = ''; this.way = 'off'; this.reason = 'off'; this.known = null; this.pic = null; this.openedAt = 0; this.checkAt = 0; this.near = false; this.calm = null;
         if (typeof this.client.on === 'function') {
             this.client.on('hosting', (target, into, state, reason) => { if (target !== 'map') return; this.live = state === 'live'; this.why = state === 'live' ? '' : String(reason || state).slice(0, 160); if (state === 'refused') { this.sent = ''; this.refusedAt = this.at; } });
             this.client.on('disconnected', () => { this.live = false; });
@@ -135,26 +136,27 @@ class ZoomMap {
         this.at = at; const cfg = s.cfg, link = PROVIDERS[s.provider] || null, on = !!s.on && s.hud !== false;
         if (link) this.link = link;
         if (!on) this.turn.reset(); else this.turn.tick(at, link ? s.nav : null, cfg);
-        this.feedFor(s.hud !== false && (s.page || on && (!!link || s.cal)));
         const cal = calOf(cfg, s.cal ? cfg.zoomMapLink : link || this.link || cfg.zoomMapLink), stay = s.yielding || s.clusterStock && cfg.zoomMapCluster === 'show';
         const want = on && !s.blocked && !s.preview && (s.cal || !!link && this.turn.on && !cfg.hudZoomMapHidden), factor = s.cal ? cfg.zoomMapTestNear === 'on' ? 1 + NEAR_MORE : 1 : this.turn.factor;
-        const map = !!(this.feed && this.feed.shown) || this.live;
+        this.sense(at, s.hud !== false && (s.page || on && (!!link || s.cal)), want, want && stay || s.page && !s.cal);
+        const map = this.known === true;
         this.reason = !on && !s.page ? 'off' : this.client.ready && this.client.hostLayers === false ? 'renderer' : this.feed && this.feed.state === 'missing' ? 'tool' : s.provider === 'NONE' && s.nav && s.nav.maneuverVisible ? 'car' : s.blocked ? 'covered' : !link && !s.cal ? 'phone' : this.feed && this.feed.state === 'open' && !map ? 'nomap' : want ? 'shown' : 'wait';
         const showing = want && map; this.way = !showing ? 'off' : stay ? 'copy' : 'host';
         if (s.preview) this.drawBox(cfg, D.zoomMapRect(cfg), 'sample', 1, false);
         else if (!want) this.hideBox();
         if (want) {
-            const c = crop(cfg, cal, factor, !!this.client.smallHud), ex = !!s.hideOthers && !s.cal;
+            const now = crop(cfg, cal, factor, !!this.client.smallHud), c = s.cal && !stay ? this.settled(at, now) : now, ex = !!s.hideOthers && !s.cal;
             if (!map) this.hideBox();   // no map: the box stays away, the arrow is as always
             else {
                 const copied = stay && this.copyTick(at, c);
                 // hosted: a layer of ours has to be over the place before the map comes, so the edge is there, all but clear, first
-                this.drawBox(cfg, c.dst, s.cal ? 'mark' : 'edge', stay ? copied ? 1 : 0.01 : this.live ? 1 : 0.01, ex, s.cal ? cal.mark : 0);
+                this.drawBox(cfg, c.dst, s.cal ? 'mark' : 'edge', stay ? copied ? 1 : 0.01 : this.live ? 1 : 0.01, ex, s.cal ? cal.mark : 0, cfg.zoomMapRate === 15 ? 15 : 0);
                 if (!stay) this.host(Object.assign({ target: 'map', src_x: c.src.x, src_y: c.src.y, src_w: c.src.w, src_h: c.src.h, shown: true }, c.dst));
             }
         }
+        if (!s.cal || !want) this.calm = null;
         if (this.way !== 'copy') this.dropCopy();
-        if (this.way !== 'host') { if (on && s.clusterStock && cfg.zoomMapCluster === 'hide' && this.client.hostHide && (this.feed ? this.feed.shown : true)) this.host(this.hiddenHost(cfg)); else this.unhost(); }
+        if (this.way !== 'host') { if (on && s.clusterStock && cfg.zoomMapCluster === 'hide' && this.client.hostHide && (this.known === true || !this.feed)) this.host(this.hiddenHost(cfg)); else this.unhost(); }
         this.say(cal);
         return showing;
     }
@@ -166,16 +168,35 @@ class ZoomMap {
         this.sent = key; this.client.host('hud', o); if (o.shown) this.last = { src: { x: o.src_x, y: o.src_y, w: o.src_w, h: o.src_h }, dst: { x: o.x, y: o.y, w: o.w, h: o.h } }; else this.live = false;
     }
     unhost() { if (!this.sent) return; this.sent = ''; this.live = false; this.client.unhost('hud', 'map'); }
+    /** (1.7.49, the user: the music cut out) whether there is a map to show. Maps on cluster copies every picture (up to 30 a second)
+     *  for whoever is connected to its pictures, and here they are needed only to draw a copy (full): else it is asked once in a
+     *  while, and let go once it says there is a map. While there is none, no picture is made: the connection stays. */
+    sense(at, on, want, full) {
+        if (!on) { this.feedFor(false); this.known = this.pic = null; this.near = false; return; }
+        if (want && !this.near) this.checkAt = Math.min(this.checkAt, at); this.near = want;
+        if (!this.feed) { if (!full && this.known === true && at < this.checkAt) return; this.feedFor(true); this.openedAt = at; if (!this.feed) return; }
+        const f = this.feed; if (f.last) this.pic = f.last;
+        if (f.shown) { this.known = true; if (!full && (f.last || at - this.openedAt >= ANSWER_MS)) { this.feedFor(false); this.checkAt = at + (want ? CHECK_NEAR_MS : CHECK_MS); } }
+        // just connected, "none" may be what it knew before: believed a moment later
+        else if (f.state === 'missing' || at - this.openedAt >= ANSWER_MS && (f.state === 'open' || this.known)) { this.known = false; this.pic = null; }
+    }
+    /** (1.7.49) the calibration's part of the map: every change makes the map anew, so only once the buttons rest. */
+    settled(at, c) {
+        const key = JSON.stringify(c), m = this.calm;
+        if (!m) this.calm = { key, at: -Infinity, c }; else if (m.key !== key) { m.key = key; m.at = at; } else if (at - m.at >= SETTLE_MS) m.c = c;
+        return this.calm.c;
+    }
     feedFor(on) { if (on && !this.feed) this.feed = this.open(); else if (!on && this.feed) { this.feed.close(); this.feed = null; } }
-    drawBox(cfg, r, what, opacity, ex, mark) {
+    drawBox(cfg, r, what, opacity, ex, mark, rate) {
         const g = { x: r.x - BORDER, y: r.y - BORDER, w: r.w + 2 * BORDER, h: r.h + 2 * BORDER }, size = g.w + 'x' + g.h; let l = this.box;
         if (l && l.size !== size) { this.layers.drop(l.ref); l = this.box = null; }
         if (!l) {
             const ref = this.layers.image(Object.assign({ target: 'hud', klass: this.lifted ? 'overlay' : 'content', z: this.lifted || 98, iw: g.w >> 1, ih: g.h >> 1, sampling: 'bilinear', opacity, visible: false }, g)); if (!ref) return;
-            l = this.box = { ref, size, at: g.x + ',' + g.y, opacity, what: null, visible: false, ex: false };
+            l = this.box = { ref, size, at: g.x + ',' + g.y, opacity, what: null, visible: false, ex: false, rate: 0 };
         }
         if (l.what !== what + (mark || '')) { const im = frame(g.w >> 1, g.h >> 1, what, mark); this.layers.pixels(l.ref, null, Buffer.from(im.d.buffer, im.d.byteOffset, im.d.byteLength)); l.what = what + (mark || ''); }
-        const set = {}; if (l.at !== g.x + ',' + g.y) { set.x = g.x; set.y = g.y; l.at = g.x + ',' + g.y; } if (l.opacity !== opacity) { set.opacity = opacity; l.opacity = opacity; } if (l.ex !== ex) { set.exclusive = ex; l.ex = ex; } if (!l.visible) { set.visible = true; l.visible = true; }
+        const set = {}; if (l.at !== g.x + ',' + g.y) { set.x = g.x; set.y = g.y; l.at = g.x + ',' + g.y; } if (l.opacity !== opacity) { set.opacity = opacity; l.opacity = opacity; } if (l.ex !== ex) { set.exclusive = ex; l.ex = ex; } if (l.rate !== (rate || 0)) { set.others_fps = l.rate = rate || 0; }   // (1.7.49) while the box shows, the other apps' videos, the map too, at most so often: Maps on cluster then makes no more pictures either
+        if (!l.visible) { set.visible = true; l.visible = true; }
         if (Object.keys(set).length) this.layers.set(l.ref, set);
         this.exclusive = ex;   // (outputs.js) the HUD's face hides the other apps' then no more: this one does, so that the map stays under the arrow
         this.up = true;
@@ -201,10 +222,10 @@ class ZoomMap {
     dropCopy() { if (this.copy) this.client.drop(this.copy.ref); this.copy = null; }
     /** (the probe log) what each navigation app sends: its connection, the picture's size, how the map is shown, why not. */
     say(cal) {
-        if (!this.note) return; const p = this.feed && this.feed.last, line = [this.reason, this.way, cal.link + '.' + cal.nav, p ? p.w + 'x' + p.h + (p.part ? ' part ' + [p.part.x, p.part.y, p.part.w, p.part.h].join() : '') : 'no picture', this.way === 'host' && !this.live ? 'waiting: ' + this.why : ''].join(' · ');
+        if (!this.note) return; const p = this.pic, line = [this.reason, this.way, cal.link + '.' + cal.nav, p ? p.w + 'x' + p.h + (p.part ? ' part ' + [p.part.x, p.part.y, p.part.w, p.part.h].join() : '') : 'no picture', this.way === 'host' && !this.live ? 'waiting: ' + this.why : ''].join(' · ');
         if (line !== this.said) { this.said = line; this.note('zoom map ' + line); }
     }
-    status(at) { const p = this.feed && this.feed.last; return { reason: this.reason, way: this.way, live: this.live, why: this.why, link: this.link || null, d: this.turn.d, factor: this.turn.factor, feed: this.feed ? this.feed.state : null, map: !!(this.feed && this.feed.shown), w: p ? p.w : null, h: p ? p.h : null, count: this.feed ? this.feed.count : 0, age: p ? Math.round(Date.now() - p.at) : null }; }
+    status(at) { const p = this.pic; return { reason: this.reason, way: this.way, live: this.live, why: this.why, link: this.link || null, d: this.turn.d, factor: this.turn.factor, feed: this.known === true ? 'open' : this.feed ? this.feed.state : null, map: this.known === true, w: p ? p.w : null, h: p ? p.h : null, count: this.feed ? this.feed.count : 0, age: p ? Math.round(Date.now() - p.at) : null }; }
     close() { this.unhost(); this.dropCopy(); if (this.box) this.layers.drop(this.box.ref); this.box = null; this.up = false; this.exclusive = false; this.feedFor(false); }
 }
 /** The sample alone, for the phone app's picture of a screen (native/hud-message/web/engine.js). */

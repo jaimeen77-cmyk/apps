@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.49 (the turn zoom map: less work)
+
+- The user: the music cut out over wireless Android Auto while calibrating with the turn zoom map on. The cause is not known yet (nothing measured in the car); this lowers the head unit's work only, not what the phone sends over Wi-Fi.
+- `zoomMapRate` (Map movement: Smooth 30, the default the user chose, or Light 15): the box's layer asks cluster-render for `others_fps` 15 while it shows, so the map is written, and its pictures made, at most 15 times a second. Every other app's video is held too, the cluster's map included. A renderer older than 0.8.0 ignores it.
+- The calibration hosts the map anew only once its values have rested for half a second.
+- `pictures.sock` is no longer kept open all the time: Maps on cluster copies each picture for whoever is connected. While the map is hosted it is asked every 5 s whether there is still a map (30 s with no turn near); it stays open only to draw a copy (the cluster's map kept), on the options page, or while there is no map. A map that goes away while hosted now takes its box with it.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
 ## HUD Redline 1.7.48 (the turn zoom map: values found in the car)
 
 - The user, from the car over Android Auto: first calibration values for Atlan, KakaoNavi and TMAP in each box size, 100 % in Large and more the smaller the box (Atlan 150 / 130 / 100 %, up-down +30 / +60 / +85; KakaoNavi 150 / 120 / 100 %, 0; TMAP 130 / 120 / 100 %, 0 / 0 / +20).
