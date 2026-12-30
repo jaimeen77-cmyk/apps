@@ -4,7 +4,7 @@
 
 How to set up the HUD and make it your own, step by step. What each feature does is in the [feature guide](CLUSTER-REDLINE.md).
 
-Written for HUD Redline 1.7.55, with the app already installed. Do this **while parked**: above 5 km/h the settings screen takes no input. The pictures are drawn on a PC by the app's own code, with sample values. An orange frame marks what to press or look at.
+Written for HUD Redline 1.7.56, with the app already installed. Do this **while parked**: above 5 km/h the settings screen takes no input. The pictures are drawn on a PC by the app's own code, with sample values. An orange frame marks what to press or look at.
 
 ## Contents
 
