@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.48 (the turn zoom map: values found in the car)
+
+- The user, from the car over Android Auto: first calibration values for Atlan, KakaoNavi and TMAP in each box size, 100 % in Large and more the smaller the box (Atlan 150 / 130 / 100 %, up-down +30 / +60 / +85; KakaoNavi 150 / 120 / 100 %, 0; TMAP 130 / 120 / 100 %, 0 / 0 / +20).
+- The calibration is kept for each box size (`zoomMapCal` keys `A.atlan.small`), chosen on its page too. One kept by 1.7.46 / 1.7.47 for all sizes holds until set again, but not for apps that have found first values now.
+- The user: Naver Map's box is the same as the others'. It was shown whole, a flat band in the box. Over Android Auto its first zoom is the widest (60 %, up-down +80, a guess), as it sends an arrow and no map.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
 ## HUD Redline 1.7.47 (the turn zoom map's three sizes)
 
 - The user: 1.7.46's Small box (168 x 162) is now **Normal**, still the default; **Small** is 20 % smaller (134 x 130) and **Large** 20 % larger (202 x 194). 1.7.46's Large (328 x 228) is gone: saved as Large, it takes the new Large. Each size shows the same part of the map, so the calibration holds for all.

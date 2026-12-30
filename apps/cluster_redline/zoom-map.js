@@ -13,10 +13,17 @@ const BASE = { mini: 0.464, small: 0.58, big: 0.696 }; // HUD pixels a map pixel
 const NEAR_TO = 100, NEAR_MORE = 0.2, NEAR_STEP = 0.05;   // 20 % more by 100 m, in steps of 5 %: each one makes the hosted map again
 const KEEP_M = 40, GAP_MS = 2500, COPY_MS = 125, COPY_AGAIN_MS = 4000;
 const ZOOM = { lo: 60, hi: 300, step: 5 }, SHIFT = { x: 540, y: 320, step: 5 }, MARK = { lo: 20, hi: 90, step: 5 };
-// where the car stands in a navigation's map when it was not set: a guess, until the user sends the values found in the car.
-// whole: the picture as it is, not cut out (Naver, the user). A: Android Auto, C: CarPlay
-const CAR = { x: 544, y: 320 };
-const FIRST = { A: { naver: { whole: true } }, C: { naver: { whole: true } } };
+// The first values, for each connection (A: Android Auto, C: CarPlay), navigation app and box size. (1.7.48) Atlan, KakaoNavi and
+// TMAP over Android Auto: found by the user in the car (photos, 2026-12-30): the smaller the box, the larger the map. Naver over Android Auto: the box as the others' (the user;
+// it was a flat band, the picture whole), the middle of its picture as far out as it goes, as its cluster shows an arrow and no map.
+// Where nothing is written: a guess, the car at CAR.
+const CAR = { x: 544, y: 320 }, same = (v) => ({ mini: v, small: v, big: v });
+const FIRST = { A: {
+    atlan: { mini: { zoom: 150, y: 30 }, small: { zoom: 130, y: 60 }, big: { zoom: 100, y: 85 } },
+    kakao: { mini: { zoom: 150 }, small: { zoom: 120 }, big: { zoom: 100 } },
+    tmap: { mini: { zoom: 130 }, small: { zoom: 120 }, big: { zoom: 100, y: 20 } },
+    naver: same({ zoom: 60, y: 80 })
+}, C: {} };
 const PROVIDERS = { ANDROID_AUTO: 'A', CAR_PLAY: 'C' };
 const NAMES = { atlan: 'Atlan', kakao: 'KakaoNavi', tmap: 'TMAP', naver: 'Naver Map', other: 'Other app' }, LINKS = { A: 'Android Auto', C: 'CarPlay' }, SIZES = { mini: 'Small', small: 'Normal', big: 'Large' };
 
@@ -28,16 +35,19 @@ function all(cfg) {
     if (t !== calText) { calText = t; try { calAll = JSON.parse(t) || {}; } catch (e) { calAll = {}; } if (typeof calAll !== 'object' || Array.isArray(calAll)) calAll = {}; }
     return calAll;
 }
-/** The calibration of a connection's navigation app: { zoom (%), x, y (map pixels the map is moved right / down), mark (% of the box's height where the car belongs), whole }. */
+const sizeOf = (cfg) => (SIZES[cfg.hudZoomMapSize] ? cfg.hudZoomMapSize : 'small');
+/** The calibration of a connection's navigation app in the box size chosen: { zoom (%), x, y (map pixels the map is moved right / down), mark (% of the box's height where the car belongs), whole }. */
 function calOf(cfg, link) {
-    const nav = navOf(cfg, link), first = (FIRST[link] || {})[nav] || {}, own = all(cfg)[link + '.' + nav], v = own && typeof own === 'object' ? own : {};
+    const nav = navOf(cfg, link), size = sizeOf(cfg), found = (FIRST[link] || {})[nav], first = (found || {})[size] || {}, o = all(cfg);
+    // 1.7.46 and 1.7.47 kept one for all sizes (link.nav): it holds until set again, but not over values found in the car since
+    const own = o[link + '.' + nav + '.' + size] || (found ? null : o[link + '.' + nav]), v = own && typeof own === 'object' ? own : {}, old = own && !o[link + '.' + nav + '.' + size];
     return { nav, link, zoom: num(v.z, ZOOM.lo, ZOOM.hi, first.zoom || 100), x: num(v.x, -SHIFT.x, SHIFT.x, first.x || 0), y: num(v.y, -SHIFT.y, SHIFT.y, first.y || 0), mark: num(v.m, MARK.lo, MARK.hi, first.mark || SPOT.y * 100),
-        whole: typeof v.w === 'boolean' ? v.w : !!first.whole, own: !!own };
+        whole: v.w === true && !(old && nav === 'naver'), own: !!own };
 }
 /** The text to store with a connection's navigation app changed: change null puts it back to the first values. */
 function calText2(cfg, link, change) {
-    const o = Object.assign({}, all(cfg)), key = link + '.' + navOf(cfg, link), c = calOf(cfg, link);
-    if (!change) delete o[key]; else { const n = Object.assign({}, c, change); o[key] = { z: n.zoom, x: n.x, y: n.y, m: n.mark, w: n.whole }; }
+    const o = Object.assign({}, all(cfg)), nav = link + '.' + navOf(cfg, link), key = nav + '.' + sizeOf(cfg), c = calOf(cfg, link);
+    if (!change) { delete o[key]; delete o[nav]; } else { const n = Object.assign({}, c, change); o[key] = { z: n.zoom, x: n.x, y: n.y, m: n.mark, w: n.whole }; }
     return JSON.stringify(o);
 }
 /** How much larger the map is at d metres from the turn: 1 to 1.2, in steps. */

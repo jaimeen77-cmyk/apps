@@ -1,4 +1,4 @@
-# HUD Redline 1.7.47 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.48 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.54**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.47** at the top right means it is done.
+4. Open the app: **v1.7.48** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -1380,17 +1380,23 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 - **Larger up to 100 m**: grows step by step, by 20 % at 100 m.
 - **Map on the cluster**: only listed while a drive mode's cluster is **Stock · Map on cluster**. Hidden (default): no map on the cluster in those modes.
 - These settings are **shared by every mode**: drive modes and BC screens set up by themselves follow them too. Only the **place** is kept for each. Switched on or off in one screen, that screen has its own. What is taken over from the phone app for one mode or BC screen stays in that one.
-- With no map there is no box, only the arrow as always. Naver Map is shown whole.
+- With no map there is no box, only the arrow as always. Naver Map has the same box as the others (1.7.48); over Android Auto it sends an arrow instead of a map, so its first zoom is the widest.
 
 **Calibration**: each navigation app puts the car somewhere else in its map, so it is set once. The HUD keeps showing the map while this screen is open, so it can be done parked.
 
 ![Calibration](../screenshots/cluster_redline/manual/t3-zoom-map-cal-en.jpg)
 
-1. Choose the connection (Android Auto / CarPlay) and the navigation app.
+1. Choose the connection (Android Auto / CarPlay), the navigation app and the box size.
 2. Bring the car onto the red cross with **Zoom** and the arrow buttons. The height of the cross can be changed too.
 3. **As at 100 m** shows it at its largest.
 
-The values are kept for each connection and app and used by every drive mode.
+The values are kept for each connection, app and box size (1.7.48) and used by every drive mode. Atlan, KakaoNavi and TMAP over Android Auto start with values found in a car: the smaller the box, the larger the map. These three use the new first values instead of what was set up to 1.7.47.
+
+| Android Auto (zoom / up-down) | Small | Normal | Large |
+|---|---|---|---|
+| Atlan | 150 % / +30 | 130 % / +60 | 100 % / +85 |
+| KakaoNavi | 150 % / 0 | 120 % / 0 | 100 % / 0 |
+| TMAP | 130 % / 0 | 120 % / 0 | 100 % / +20 |
 
 ## 8. Favorites
 

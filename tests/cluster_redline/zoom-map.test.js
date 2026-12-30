@@ -10,7 +10,7 @@ const cfgOf = (o) => P.settings(Object.assign({ hudZoomMap: 'on' }, o)), nav = (
 // ---- the box: off at first, three sizes (1.7.47: 20 % less and more than the normal one), at the bottom right with a little room; moved, never out of the HUD
 assert.strictEqual(P.settings({}).hudZoomMap, 'off', 'off at first'); const small = D.zoomMapRect(cfgOf({})), big = D.zoomMapRect(cfgOf({ hudZoomMapSize: 'big' }));
 [small, big].forEach((r) => { assert(V.x + V.w - (r.x + r.w) <= 10 && V.y + V.h - (r.y + r.h) <= 10, 'bottom right'); assert(r.x % 2 === 0 && r.y % 2 === 0); }); { const mini = D.zoomMapRect(cfgOf({ hudZoomMapSize: 'mini' })); eq([mini, small, big].map((r) => [r.w, r.h]), [[134, 130], [168, 162], [202, 194]], '20 % smaller, normal, 20 % larger');
-    const part = (s) => Z.crop(cfgOf({ hudZoomMapSize: s }), Z.calOf(cfgOf({}), 'A'), 1, false).src; ['mini', 'big'].forEach((s) => assert(Math.abs(part(s).w - part('small').w) <= 4 && Math.abs(part(s).h - part('small').h) <= 4, 'the same part of the map')); }
+    const part = (s) => Z.crop(cfgOf({ hudZoomMapSize: s }), Z.calOf(cfgOf({}), 'C'), 1, false).src; ['mini', 'big'].forEach((s) => assert(Math.abs(part(s).w - part('small').w) <= 4 && Math.abs(part(s).h - part('small').h) <= 4, 'the same part of the map with the same calibration')); }
 for (const x of [-900, 900]) for (const s of ['mini', 'small', 'big']) { const r = D.zoomMapRect(cfgOf({ hudZoomMapSize: s, hudZoomMapOffsetX: x, hudZoomMapOffsetY: x })); assert(r.x >= V.x && r.y >= V.y && r.x + r.w <= V.x + V.w && r.y + r.h <= V.y + V.h, 'on the HUD'); }
 eq([cfgOf({ hudZoomMapAt: 500 }).hudZoomMapAt, cfgOf({ hudZoomMapAt: 400 }).hudZoomMapAt, cfgOf({ hudZoomMapSize: 'huge' }).hudZoomMapSize, cfgOf({ zoomMapNavA: 'x' }).zoomMapNavA], [500, 300, 'small', 'atlan']);
 
@@ -29,9 +29,20 @@ eq([cfgOf({ hudZoomMapAt: 500 }).hudZoomMapAt, cfgOf({ hudZoomMapAt: 400 }).hudZ
 // ---- the calibration: numbers of its own for each connection and navigation app; the car stays on its place as it grows
 {
     let cfg = cfgOf({}); const change = (link, o) => { cfg = cfgOf(Object.assign({}, cfg, { zoomMapCal: Z.calText(cfg, link, o) })); };
-    eq(Z.calOf(cfg, 'A'), { nav: 'atlan', link: 'A', zoom: 100, x: 0, y: 0, mark: 50, whole: false, own: false }); change('A', { zoom: 140, x: -20, y: 35, mark: 60 }); change('C', { zoom: 80 });
+    eq(Z.calOf(cfg, 'A'), { nav: 'atlan', link: 'A', zoom: 130, x: 0, y: 60, mark: 50, whole: false, own: false }); change('A', { zoom: 140, x: -20, y: 35, mark: 60 }); change('C', { zoom: 80 });
     eq([Z.calOf(cfg, 'A').zoom, Z.calOf(cfg, 'A').y, Z.calOf(cfg, 'C').zoom, Z.calOf(cfg, 'C').y], [140, 35, 80, 0], 'Android Auto and CarPlay apart');
-    const kakao = cfgOf(Object.assign({}, cfg, { zoomMapNavA: 'kakao' })); eq(Z.calOf(kakao, 'A').zoom, 100, 'and each app'); assert(Z.calOf(cfgOf({ zoomMapNavA: 'naver' }), 'A').whole, 'Naver as it is'); change('A', null); assert(!Z.calOf(cfg, 'A').own);
+    const kakao = cfgOf(Object.assign({}, cfg, { zoomMapNavA: 'kakao' })); eq(Z.calOf(kakao, 'A').zoom, 120, 'and each app');
+    const inBig = (o) => cfgOf(Object.assign({}, cfg, { hudZoomMapSize: 'big' }, o)); eq([Z.calOf(inBig(), 'A').zoom, Z.calOf(inBig(), 'A').y], [100, 85], '(1.7.48) and each box size'); change('A', null); assert(!Z.calOf(cfg, 'A').own); eq(Z.calOf(cfg, 'A').zoom, 130);
+    // the values the user found in the car: Android Auto
+    const found = (nav) => ['mini', 'small', 'big'].map((z) => { const c = Z.calOf(cfgOf({ zoomMapNavA: nav, hudZoomMapSize: z }), 'A'); eq([c.x, c.mark, c.whole], [0, 50, false]); return [c.zoom, c.y]; });
+    eq([found('atlan'), found('kakao'), found('tmap')], [[[150, 30], [130, 60], [100, 85]], [[150, 0], [120, 0], [100, 0]], [[130, 0], [120, 0], [100, 20]]]);
+    // one kept for all sizes (1.7.46, 1.7.47): holds in each, but not over values found since; Naver's never whole
+    const was = (key, more) => cfgOf(Object.assign({ zoomMapCal: JSON.stringify({ [key]: { z: 170, x: 5, y: -10, m: 60, w: true } }) }, more));
+    eq(['mini', 'big'].map((z) => Z.calOf(was('C.tmap', { zoomMapNavC: 'tmap', hudZoomMapSize: z }), 'C').zoom), [170, 170]); assert(Z.calOf(was('C.tmap', { zoomMapNavC: 'tmap' }), 'C').whole); eq(Z.calOf(was('A.atlan'), 'A').zoom, 130); assert(!Z.calOf(was('C.naver', { zoomMapNavC: 'naver' }), 'C').whole);
+    // the same box for every app, Naver too (the user)
+    ['A', 'C'].forEach((l) => D.ZOOM_NAVS.forEach((n) => ['mini', 'small', 'big'].forEach((z) => { const c = cfgOf({ zoomMapNavA: n, zoomMapNavC: n, hudZoomMapSize: z }); eq(Z.crop(c, Z.calOf(c, l), 1, false).dst, D.zoomMapRect(c)); })));
+    // every calibration set at once is still kept
+    { let c = cfgOf({}); for (const l of ['A', 'C']) for (const n of D.ZOOM_NAVS) for (const z of ['mini', 'small', 'big']) { c = cfgOf(Object.assign({}, c, { zoomMapNavA: n, zoomMapNavC: n, hudZoomMapSize: z })); c = cfgOf(Object.assign({}, c, { zoomMapCal: Z.calText(c, l, { zoom: 295, x: -540, y: -320, mark: 85, whole: true }) })); } eq(Object.keys(JSON.parse(c.zoomMapCal)).length, 30); }
     ['', 'null', '[1]', '{"A.atlan":7}', '{"A.atlan":{"z":9999,"x":"a","m":-4}}', '{bad'].forEach((t) => { const c = Z.calOf(cfgOf({ zoomMapCal: t }), 'A'); assert(c.zoom >= 60 && c.zoom <= 300 && c.x === 0 && c.mark >= 20, t); });
     // where the car lands in the box
     const at = (c, cal, f) => { const { src, dst } = Z.crop(c, cal, f, false), k = dst.w / src.w; return [(544 - cal.x - src.x) * k / dst.w, (320 - cal.y - src.y) * (dst.h / src.h) / dst.h]; };
@@ -39,7 +50,7 @@ eq([cfgOf({ hudZoomMapAt: 500 }).hudZoomMapAt, cfgOf({ hudZoomMapAt: 400 }).hudZ
     const one = (f) => Z.crop(cfgOf({}), Z.calOf(cfgOf({}), 'A'), f, false).src; assert(Math.abs(one(1).w / one(1.2).w - 1.2) < 0.02, '20 %');
     // never out of the map, never less than the renderer takes
     for (const x of [-540, 0, 540]) for (const y of [-320, 0, 320]) for (const zoom of [60, 100, 300]) for (const s of ['mini', 'small', 'big']) { const { src } = Z.crop(cfgOf({ hudZoomMapSize: s }), { x, y, zoom, mark: 50, whole: false }, 1.2, false); assert(src.x >= 0 && src.y >= 0 && src.x + src.w <= 1088 && src.y + src.h <= 480 && src.w >= 64 && src.h >= 64 && [src.x, src.y, src.w, src.h].every((v) => v % 2 === 0), JSON.stringify([x, y, zoom, s, src])); }
-    const whole = Z.crop(cfgOf({ zoomMapNavA: 'naver' }), Z.calOf(cfgOf({ zoomMapNavA: 'naver' }), 'A'), 1.2, false); assert(whole.src.h === 480 && whole.dst.h >= 64 && whole.dst.y >= small.y && whole.dst.y + whole.dst.h <= small.y + small.h, 'the whole height, in the box');
+    const whole = Z.crop(cfgOf({ zoomMapNavA: 'naver' }), Object.assign(Z.calOf(cfgOf({}), 'A'), { whole: true }), 1.2, false); assert(whole.src.h === 480 && whole.dst.h >= 64 && whole.dst.y >= small.y && whole.dst.y + whole.dst.h <= small.y + small.h, 'the whole height, in the box');
 }
 
 // ---- the real renderer client on a made-up wire, with the small HUD's placing
@@ -76,7 +87,7 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
 // ---- the calibration: always, standing too, with the cross; as at 100 m
 {
     const r = rig(TAKES), l = r.tick({ on: true, cal: true, page: true, provider: null, nav: null }); eq(ops(l, 'host').length, 1); assert(/^mark50$/.test(r.map.box.what)); const a = ops(l, 'host')[0], b = ops(r.tick({ cal: true, page: true, provider: null, nav: null }, { zoomMapTestNear: 'on' }), 'host')[0]; assert(Math.abs(a.src_w / b.src_w - 1.2) < 0.02);
-    const c = ops(r.tick({ cal: true, page: true, provider: null, nav: null }, { zoomMapLink: 'C', zoomMapCal: '{"C.atlan":{"z":200,"x":0,"y":0,"m":50}}' }), 'host')[0]; assert(c.src_w < a.src_w * 0.55, 'the connection chosen there'); r.map.close();
+    const c = ops(r.tick({ cal: true, page: true, provider: null, nav: null }, { zoomMapLink: 'C', zoomMapCal: '{"C.atlan":{"z":200,"x":0,"y":0,"m":50}}' }), 'host')[0]; assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
 }
 // ---- the small HUD: the same place, in its own pixels
 { const r = rig(TAKES, 'hud:480x240'), l = r.tick({}), h = ops(l, 'host')[0], p = SH.place(D.zoomMapRect(cfgOf({}))); eq([h.x, h.y, h.w, h.h], [p.x, p.y, p.w, p.h]); assert(h.w >= 64 && h.h >= 64 && h.x + h.w <= 480 && h.y + h.h <= 240); r.map.close(); D.setSmallHud(false); }

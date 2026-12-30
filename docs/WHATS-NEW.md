@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.48: the turn zoom map's first values
+
+- **Atlan, KakaoNavi and TMAP** over Android Auto start with values found in a car: the smaller the box, the larger the map. They replace what was set before for these three.
+- The calibration is kept **for each box size**, and the size can be changed on its page.
+- **Naver Map** has the same box as the others.
+
 ## 1.7.47: three sizes for the turn zoom map
 
 - The turn zoom map's box is **Small / Normal / Large**. 1.7.46's Small is now **Normal** (the default); Small is 20 % smaller and Large 20 % larger than it. 1.7.46's Large is gone.

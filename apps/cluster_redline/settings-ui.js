@@ -1799,6 +1799,8 @@ class SettingsPage{
   const local=[],L={literal:true},link=cfg.zoomMapLink,cal=ZM.calOf(cfg,link),N={literal:true,font:'num'},set=(k,v)=>{this.settings.set(k,v);this.changed();},put=ch=>set('zoomMapCal',ZM.calText(this.config(),link,ch));this.zoomKeep('zoomMapCalUntil');
   const step=(k,by,R)=>()=>{const c=ZM.calOf(this.config(),link);put({[k]:Math.max(R.lo!==undefined?R.lo:-R[k],Math.min(R.hi!==undefined?R.hi:R[k],c[k]+by*R.step))});};
   cv.text(tr('Calibration'),100,126,30,'#ef4050',L);cv.text(tr('The HUD shows the map while this is open: put the car on the red cross.'),100+cv.textWidth(tr('Calibration'),30,L)+24,125,19,'#c1cddd',L);
+  // (1.7.48) each box size has its own values
+  cv.text(tr('Box size'),1098-cv.textWidth(tr('Box size'),20,L),123,20,'#c1cddd',L);Object.keys(ZM.SIZES).forEach((k,i)=>this.button(cv,local,tr(ZM.SIZES[k]),1114+i*140,94,132,42,()=>set('hudZoomMapSize',k),cfg.hudZoomMapSize===k,'zoomcal-size-'+k,22));
   Object.keys(ZM.LINKS).forEach((k,i)=>this.button(cv,local,tr(ZM.LINKS[k]),84+i*200,142,192,50,()=>set('zoomMapLink',k),link===k,'zoomcal-link-'+k,24));
   D.ZOOM_NAVS.forEach((n,i)=>this.button(cv,local,tr(ZM.NAMES[n]),504+i*206,142,198,50,()=>set(link==='C'?'zoomMapNavC':'zoomMapNavA',n),cal.nav===n,'zoomcal-nav-'+n,24));
   // the values, large
