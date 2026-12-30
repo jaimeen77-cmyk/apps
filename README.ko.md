@@ -12,6 +12,9 @@
 | 설치 방법 | **[허드레드라인과 폰 앱 설치 (그림 설명)](docs/INSTALL-HUD-REDLINE.ko.md)** · [모든 앱 설치 안내](docs/INSTALL.ko.md) |
 | 네이버 블로그 | [blog.naver.com/jaimeen77](https://blog.naver.com/jaimeen77) |
 
+android app(apk) 다운로드.
+https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/hud-message.apk
+
 ## 앱 소개
 
 ### 허드레드라인 (HUD Redline, 전 계기판 레드라인) 1.7.41 · iDrive 7·8 · 한국어/English
