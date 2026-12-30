@@ -23,7 +23,12 @@ const FIRST = { A: {
     kakao: { mini: { zoom: 150 }, small: { zoom: 120 }, big: { zoom: 100 } },
     tmap: { mini: { zoom: 130 }, small: { zoom: 120 }, big: { zoom: 100, y: 20 } },
     naver: same({ zoom: 60, y: 80 })
-}, C: {} };
+}, C: {   // (1.7.50) CarPlay: found by the user in the car too (2026-12-30)
+    atlan: { mini: { zoom: 150, y: 40 }, small: { zoom: 130, y: 40 }, big: { zoom: 100, y: 40 } },
+    kakao: { mini: { zoom: 100 }, small: { zoom: 80 }, big: { zoom: 60 } },
+    tmap: { mini: { zoom: 100 }, small: { zoom: 80 }, big: { zoom: 60 } },
+    naver: { mini: { zoom: 130 }, small: { zoom: 100 }, big: { zoom: 80 } }
+} };
 const PROVIDERS = { ANDROID_AUTO: 'A', CAR_PLAY: 'C' };
 const NAMES = { atlan: 'Atlan', kakao: 'KakaoNavi', tmap: 'TMAP', naver: 'Naver Map', other: 'Other app' }, LINKS = { A: 'Android Auto', C: 'CarPlay' }, SIZES = { mini: 'Small', small: 'Normal', big: 'Large' };
 

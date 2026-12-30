@@ -30,15 +30,16 @@ eq([cfgOf({ hudZoomMapAt: 500 }).hudZoomMapAt, cfgOf({ hudZoomMapAt: 400 }).hudZ
 {
     let cfg = cfgOf({}); const change = (link, o) => { cfg = cfgOf(Object.assign({}, cfg, { zoomMapCal: Z.calText(cfg, link, o) })); };
     eq(Z.calOf(cfg, 'A'), { nav: 'atlan', link: 'A', zoom: 130, x: 0, y: 60, mark: 50, whole: false, own: false }); change('A', { zoom: 140, x: -20, y: 35, mark: 60 }); change('C', { zoom: 80 });
-    eq([Z.calOf(cfg, 'A').zoom, Z.calOf(cfg, 'A').y, Z.calOf(cfg, 'C').zoom, Z.calOf(cfg, 'C').y], [140, 35, 80, 0], 'Android Auto and CarPlay apart');
+    eq([Z.calOf(cfg, 'A').zoom, Z.calOf(cfg, 'A').y, Z.calOf(cfg, 'C').zoom, Z.calOf(cfg, 'C').y], [140, 35, 80, 40], 'Android Auto and CarPlay apart');
     const kakao = cfgOf(Object.assign({}, cfg, { zoomMapNavA: 'kakao' })); eq(Z.calOf(kakao, 'A').zoom, 120, 'and each app');
     const inBig = (o) => cfgOf(Object.assign({}, cfg, { hudZoomMapSize: 'big' }, o)); eq([Z.calOf(inBig(), 'A').zoom, Z.calOf(inBig(), 'A').y], [100, 85], '(1.7.48) and each box size'); change('A', null); assert(!Z.calOf(cfg, 'A').own); eq(Z.calOf(cfg, 'A').zoom, 130);
     // the values the user found in the car: Android Auto
     const found = (nav) => ['mini', 'small', 'big'].map((z) => { const c = Z.calOf(cfgOf({ zoomMapNavA: nav, hudZoomMapSize: z }), 'A'); eq([c.x, c.mark, c.whole], [0, 50, false]); return [c.zoom, c.y]; });
+    { const cp = (nav) => ['mini', 'small', 'big'].map((z) => { const c = Z.calOf(cfgOf({ zoomMapNavC: nav, hudZoomMapSize: z }), 'C'); return [c.zoom, c.x, c.y]; }); eq(['atlan', 'kakao', 'tmap', 'naver'].map(cp), [[[150, 0, 40], [130, 0, 40], [100, 0, 40]], [[100, 0, 0], [80, 0, 0], [60, 0, 0]], [[100, 0, 0], [80, 0, 0], [60, 0, 0]], [[130, 0, 0], [100, 0, 0], [80, 0, 0]]], '(1.7.50) CarPlay'); }
     eq([found('atlan'), found('kakao'), found('tmap')], [[[150, 30], [130, 60], [100, 85]], [[150, 0], [120, 0], [100, 0]], [[130, 0], [120, 0], [100, 20]]]);
     // one kept for all sizes (1.7.46, 1.7.47): holds in each, but not over values found since; Naver's never whole
     const was = (key, more) => cfgOf(Object.assign({ zoomMapCal: JSON.stringify({ [key]: { z: 170, x: 5, y: -10, m: 60, w: true } }) }, more));
-    eq(['mini', 'big'].map((z) => Z.calOf(was('C.tmap', { zoomMapNavC: 'tmap', hudZoomMapSize: z }), 'C').zoom), [170, 170]); assert(Z.calOf(was('C.tmap', { zoomMapNavC: 'tmap' }), 'C').whole); eq(Z.calOf(was('A.atlan'), 'A').zoom, 130); assert(!Z.calOf(was('C.naver', { zoomMapNavC: 'naver' }), 'C').whole);
+    eq(['mini', 'big'].map((z) => Z.calOf(was('C.other', { zoomMapNavC: 'other', hudZoomMapSize: z }), 'C').zoom), [170, 170]); assert(Z.calOf(was('C.other', { zoomMapNavC: 'other' }), 'C').whole); eq(Z.calOf(was('A.atlan'), 'A').zoom, 130); assert(!Z.calOf(was('C.naver', { zoomMapNavC: 'naver' }), 'C').whole);
     // the same box for every app, Naver too (the user)
     ['A', 'C'].forEach((l) => D.ZOOM_NAVS.forEach((n) => ['mini', 'small', 'big'].forEach((z) => { const c = cfgOf({ zoomMapNavA: n, zoomMapNavC: n, hudZoomMapSize: z }); eq(Z.crop(c, Z.calOf(c, l), 1, false).dst, D.zoomMapRect(c)); })));
     // every calibration set at once is still kept
@@ -87,7 +88,7 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
 // ---- the calibration: always, standing too, with the cross; as at 100 m
 {
     const r = rig(TAKES), l = r.tick({ on: true, cal: true, page: true, provider: null, nav: null }); eq(ops(l, 'host').length, 1); assert(/^mark50$/.test(r.map.box.what)); const a = ops(l, 'host')[0], calm = (o) => { const s = { cal: true, page: true, provider: null, nav: null }; let n = ops(r.tick(s, o), 'host').length; n += ops(r.tick(s, o), 'host').length; assert.strictEqual(n, 0, 'not at once'); return ops(r.tick(s, o), 'host')[0]; }, b = calm({ zoomMapTestNear: 'on' }); assert(Math.abs(a.src_w / b.src_w - 1.2) < 0.02);
-    const c = calm({ zoomMapLink: 'C', zoomMapCal: '{"C.atlan":{"z":200,"x":0,"y":0,"m":50}}' }); assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
+    const c = calm({ zoomMapLink: 'C', zoomMapCal: '{"C.atlan.small":{"z":200,"x":0,"y":0,"m":50}}' }); assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
 }
 // ---- (1.7.49) less work. A button pressed again and again in the calibration: the map made anew once, after it
 {

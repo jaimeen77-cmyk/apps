@@ -1400,6 +1400,13 @@ The values are kept for each connection, app and box size (1.7.48) and used by e
 | KakaoNavi | 150 % / 0 | 120 % / 0 | 100 % / 0 |
 | TMAP | 130 % / 0 | 120 % / 0 | 100 % / +20 |
 
+| CarPlay (1.7.50, zoom / up-down) | Small | Normal | Large |
+|---|---|---|---|
+| Atlan | 150 % / +40 | 130 % / +40 | 100 % / +40 |
+| KakaoNavi | 100 % / 0 | 80 % / 0 | 60 % / 0 |
+| TMAP | 100 % / 0 | 80 % / 0 | 60 % / 0 |
+| Naver Map | 130 % / 0 | 100 % / 0 | 80 % / 0 |
+
 ## 8. Favorites
 
 ![Favorites](../screenshots/cluster_redline/manual/t4-fav-en.jpg)
