@@ -30,15 +30,16 @@ eq([cfgOf({ hudZoomMapAt: 500 }).hudZoomMapAt, cfgOf({ hudZoomMapAt: 400 }).hudZ
 {
     let cfg = cfgOf({}); const change = (link, o) => { cfg = cfgOf(Object.assign({}, cfg, { zoomMapCal: Z.calText(cfg, link, o) })); };
     eq(Z.calOf(cfg, 'A'), { nav: 'atlan', link: 'A', zoom: 130, x: 0, y: 60, mark: 50, whole: false, own: false }); change('A', { zoom: 140, x: -20, y: 35, mark: 60 }); change('C', { zoom: 80 });
-    eq([Z.calOf(cfg, 'A').zoom, Z.calOf(cfg, 'A').y, Z.calOf(cfg, 'C').zoom, Z.calOf(cfg, 'C').y], [140, 35, 80, 0], 'Android Auto and CarPlay apart');
+    eq([Z.calOf(cfg, 'A').zoom, Z.calOf(cfg, 'A').y, Z.calOf(cfg, 'C').zoom, Z.calOf(cfg, 'C').y], [140, 35, 80, 40], 'Android Auto and CarPlay apart');
     const kakao = cfgOf(Object.assign({}, cfg, { zoomMapNavA: 'kakao' })); eq(Z.calOf(kakao, 'A').zoom, 120, 'and each app');
     const inBig = (o) => cfgOf(Object.assign({}, cfg, { hudZoomMapSize: 'big' }, o)); eq([Z.calOf(inBig(), 'A').zoom, Z.calOf(inBig(), 'A').y], [100, 85], '(1.7.48) and each box size'); change('A', null); assert(!Z.calOf(cfg, 'A').own); eq(Z.calOf(cfg, 'A').zoom, 130);
     // the values the user found in the car: Android Auto
     const found = (nav) => ['mini', 'small', 'big'].map((z) => { const c = Z.calOf(cfgOf({ zoomMapNavA: nav, hudZoomMapSize: z }), 'A'); eq([c.x, c.mark, c.whole], [0, 50, false]); return [c.zoom, c.y]; });
+    { const cp = (nav) => ['mini', 'small', 'big'].map((z) => { const c = Z.calOf(cfgOf({ zoomMapNavC: nav, hudZoomMapSize: z }), 'C'); return [c.zoom, c.x, c.y]; }); eq(['atlan', 'kakao', 'tmap', 'naver'].map(cp), [[[150, 0, 40], [130, 0, 40], [100, 0, 40]], [[80, 0, 0], [70, 0, 0], [60, 0, 0]], [[100, 0, 0], [80, 0, 0], [60, 0, 0]], [[130, 0, 0], [100, 0, 0], [80, 0, 0]]], '(1.7.50) CarPlay'); }
     eq([found('atlan'), found('kakao'), found('tmap')], [[[150, 30], [130, 60], [100, 85]], [[150, 0], [120, 0], [100, 0]], [[130, 0], [120, 0], [100, 20]]]);
     // one kept for all sizes (1.7.46, 1.7.47): holds in each, but not over values found since; Naver's never whole
     const was = (key, more) => cfgOf(Object.assign({ zoomMapCal: JSON.stringify({ [key]: { z: 170, x: 5, y: -10, m: 60, w: true } }) }, more));
-    eq(['mini', 'big'].map((z) => Z.calOf(was('C.tmap', { zoomMapNavC: 'tmap', hudZoomMapSize: z }), 'C').zoom), [170, 170]); assert(Z.calOf(was('C.tmap', { zoomMapNavC: 'tmap' }), 'C').whole); eq(Z.calOf(was('A.atlan'), 'A').zoom, 130); assert(!Z.calOf(was('C.naver', { zoomMapNavC: 'naver' }), 'C').whole);
+    eq(['mini', 'big'].map((z) => Z.calOf(was('C.other', { zoomMapNavC: 'other', hudZoomMapSize: z }), 'C').zoom), [170, 170]); assert(Z.calOf(was('C.other', { zoomMapNavC: 'other' }), 'C').whole); eq(Z.calOf(was('A.atlan'), 'A').zoom, 130); assert(!Z.calOf(was('C.naver', { zoomMapNavC: 'naver' }), 'C').whole);
     // the same box for every app, Naver too (the user)
     ['A', 'C'].forEach((l) => D.ZOOM_NAVS.forEach((n) => ['mini', 'small', 'big'].forEach((z) => { const c = cfgOf({ zoomMapNavA: n, zoomMapNavC: n, hudZoomMapSize: z }); eq(Z.crop(c, Z.calOf(c, l), 1, false).dst, D.zoomMapRect(c)); })));
     // every calibration set at once is still kept
@@ -64,15 +65,15 @@ function rig(hello, hud) {
 }
 const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) => m.op === op);
 {
-    const r = rig(TAKES); let l = r.tick({ nav: nav('700 m') }); eq(ops(l, 'host'), [], 'far from a turn: nothing'); assert.strictEqual(r.map.status(r.at).reason, 'wait'); assert.strictEqual(r.layer(), null);
+    const r = rig(TAKES); let l = r.tick({ nav: nav('700 m') }); eq(ops(l, 'host').map((m) => m.shown), [0], 'far from a turn: nothing on the HUD'); assert.strictEqual(r.map.status(r.at).reason, 'wait'); assert.strictEqual(r.layer(), null);
     l = r.tick({}); const h = ops(l, 'host')[0]; eq([h.into, h.target, h.shown, h.hide, h.x, h.y, h.w, h.h], ['hud', 'map', 1, undefined, small.x, small.y, small.w, small.h]); assert.strictEqual(r.layer().opacity, 0.01, 'the edge waits for the map'); assert(r.layer().visible);
     r.ev({ ev: 'hosting', target: 'map', into: 'hud', state: 'live' }); eq(ops(r.tick({}), 'host'), [], 'the same: not sent again'); assert.strictEqual(r.layer().opacity, 1); assert.strictEqual(r.map.status(r.at).reason, 'shown');
     eq(ops(r.tick({ nav: nav('100 m') }), 'host').length, 1, 'larger'); let n = 0; for (let m = 299; m > 0; m--) n += ops(r.tick({ nav: nav(m + ' m') }), 'host').length; assert(n <= 5, 'few changes on the way to a turn: ' + n);
     // the renderer starts again: the host comes with its hello
     r.sent.length = 0; r.sock.emit('close'); assert.strictEqual(r.map.live, false); r.client.close();
     // past the turn, and each reason to be away
-    const q = rig(TAKES); q.tick({}); l = q.tick({ nav: nav('2 km') }); eq(ops(l, 'unhost').length, 1); assert(!q.layer().visible);
-    [[{ provider: 'NONE' }, 'car'], [{ provider: null, nav: null }, 'phone'], [{ blocked: true }, 'covered']].forEach(([o, why]) => { q.map.turn.reset(); eq(ops(q.tick(o), 'host'), [], why); assert.strictEqual(q.map.status(0).reason, why); });
+    const q = rig(TAKES); q.tick({}); l = q.tick({ nav: nav('2 km') }); eq(ops(l, 'host').map((m) => [m.shown, m.hide]), [[0, 1]]); assert(!q.layer().visible);
+    [[{ provider: 'NONE' }, 'car'], [{ provider: null, nav: null }, 'phone'], [{ blocked: true }, 'covered']].forEach(([o, why]) => { q.map.turn.reset(); eq(ops(q.tick(o), 'host').filter((m) => m.shown), [], why); assert.strictEqual(q.map.status(0).reason, why); });
     q.feed.shown = false; q.at += 6000; q.tick({}); q.at += 700; q.tick({}); eq(ops(q.sent, 'host'), []); assert.strictEqual(q.map.status(0).reason, 'nomap'); assert(!q.layer().visible, 'no map: no box'); q.feed.state = 'missing'; q.tick({}); assert.strictEqual(q.map.status(0).reason, 'tool');
     q.tick({ on: false }); assert.strictEqual(q.closed, true, 'switched off: the pictures are not asked for'); assert(q.notes.length > 3 && q.notes.length < 12);
     q.feed.state = 'open'; q.feed.shown = true; q.tick({}, { hudZoomMapHidden: true }); assert(!q.layer().visible, 'hidden in this mode'); q.map.close(); eq(q.client.layers.size, 0); eq(q.client.hosts.size, 0);
@@ -87,7 +88,7 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
 // ---- the calibration: always, standing too, with the cross; as at 100 m
 {
     const r = rig(TAKES), l = r.tick({ on: true, cal: true, page: true, provider: null, nav: null }); eq(ops(l, 'host').length, 1); assert(/^mark50$/.test(r.map.box.what)); const a = ops(l, 'host')[0], calm = (o) => { const s = { cal: true, page: true, provider: null, nav: null }; let n = ops(r.tick(s, o), 'host').length; n += ops(r.tick(s, o), 'host').length; assert.strictEqual(n, 0, 'not at once'); return ops(r.tick(s, o), 'host')[0]; }, b = calm({ zoomMapTestNear: 'on' }); assert(Math.abs(a.src_w / b.src_w - 1.2) < 0.02);
-    const c = calm({ zoomMapLink: 'C', zoomMapCal: '{"C.atlan":{"z":200,"x":0,"y":0,"m":50}}' }); assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
+    const c = calm({ zoomMapLink: 'C', zoomMapCal: '{"C.atlan.small":{"z":200,"x":0,"y":0,"m":50}}' }); assert(Math.abs(c.src_w / a.src_w - 130 / 200) < 0.02, 'the connection chosen there'); r.map.close();
 }
 // ---- (1.7.49) less work. A button pressed again and again in the calibration: the map made anew once, after it
 {
@@ -118,7 +119,14 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
     const r = rig(TAKES), up = []; r.tick({}); const off = new OthersOff(r.client, { lift: (z) => up.push(z) }, r.map); off.tick(true); const l = r.layer(); assert(l.klass === 'overlay' && l.z > r.client.layers.get(off.ref).opts.z && l.z < up[0], 'between'); off.tick(false); assert.strictEqual(r.layer().klass, 'content'); assert(r.layer().z < 100);
     r.tick({ hideOthers: true }); assert(r.map.exclusive && r.layer().exclusive, 'it hides the others instead of the face'); r.tick({ hideOthers: true, nav: nav('3 km') }); assert(!r.map.exclusive); off.close(); r.map.close();
 }
+{ const h = (o, p, n) => Z.hidesCluster(cfgOf(o), p, n); eq([h({}, 'CAR_PLAY', false), h({}, null, true), h({}, 'NONE', true), h({}, null, false), h({ zoomMapCluster: 'show' }, 'CAR_PLAY', true), h({ hudZoomMap: 'off' }, 'CAR_PLAY', true)], [true, true, false, false, false, false], 'no giving way to a phone; to the car\'s own navigation still'); }
 // ---- the cluster left to the map: hidden there always, or kept there and copied to the HUD
+// (1.7.50, the user) hidden: nowhere on the cluster, whatever it is set to; on: as the cluster is set; a BC page decides for itself
+{
+    const far = { nav: nav('5 km') }, ways = (o, c) => { const r = rig(TAKES); r.feed.last = { w: 1088, h: 480 }; r.tick(Object.assign({}, far, o), c); const hid = r.client.hosts.has('map') && r.client.hosts.get('map').hide === 1; r.tick(o, c); const w = r.map.way; r.map.close(); return [hid, w]; }, S = { zoomMapCluster: 'show' };
+    eq([{ clusterStock: true }, { yielding: true }, {}].map((o) => ways(o)), [[true, 'host'], [true, 'host'], [true, 'host']], 'hidden');
+    eq([{ clusterStock: true }, { yielding: true }, {}].map((o) => ways(o, S)), [[false, 'copy'], [false, 'copy'], [false, 'host']], 'on: stays where the cluster shows it'); eq([ways({ bcYield: true }), ways({ bcYield: true }, S)], [[false, 'copy'], [false, 'copy']], 'a BC page');
+}
 {
     const r = rig(TAKES), l = r.tick({ clusterStock: true, nav: nav('5 km') }); const h = ops(l, 'host')[0]; eq([h.shown, h.hide], [0, 1], 'hidden there, not shown here'); assert(!r.layer()); r.tick({ clusterStock: true }); eq(ops(r.sent, 'host')[0].shown, 1); r.map.close();
     const c = rig(TAKES), W0 = 1088, H0 = 480, y = Buffer.alloc(W0 * H0), uv = Buffer.alloc(W0 * H0 / 2, 128); for (let j = 0; j < H0; j++) for (let i = 0; i < W0; i++) y[j * W0 + i] = i >> 3;
@@ -128,7 +136,7 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
     for (const s of ['mini', 'small', 'big']) { const d = D.ZOOM_MAP_SIZES[s], out = Buffer.alloc(d[0] * d[1] * 3 / 2), t = process.hrtime(); for (let i = 0; i < 50; i++) Z.scaleInto(out, { y, uv, stride: W0 }, 0, { x: 300, y: 100, w: 290, h: 280 }, d[0], d[1]); const e = process.hrtime(t); console.log('copy ' + s + ': ' + ((e[0] * 1e3 + e[1] / 1e6) / 50).toFixed(2) + ' ms a picture here'); }
 }
 // ---- Position / size: the sample, no map asked for
-{ const r = rig(TAKES), l = r.tick({ preview: true, nav: nav('100 m') }); eq(ops(l, 'host'), []); assert.strictEqual(r.map.box.what, 'sample'); r.map.close(); }
+{ const r = rig(TAKES), l = r.tick({ preview: true, nav: nav('100 m') }); eq(ops(l, 'host').filter((m) => m.shown), []); assert.strictEqual(r.map.box.what, 'sample'); r.map.close(); }
 
 // ---- what it needs of the car: the guidance, only while on; the drive modes and screens keep the look, not the calibration
 assert(JSON.stringify(W.when('ZoomMap', cfgOf({ hudZoomMapAt: 500 }))).includes('500'));

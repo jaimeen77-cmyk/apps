@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.50 (the turn zoom map: Map on the cluster)
+
+- The user: Hidden is simply off, On follows the cluster (Stock shows the map; a layout shows it as its giving way is set). `zoomMapCluster` was only for modes whose cluster is Stock, and its row was only listed then; now the row is always there and Hidden also stops the cluster's giving way to a phone's guidance, so the layout stays. The car's own navigation is still given way to, and a BC page set to step aside still does.
+- The user, from the car over CarPlay: first calibration values for Atlan, KakaoNavi, TMAP and Naver Map in each box size.
+- The user: KakaoMap, Atlan and Naver Map show no guidance on the HUD over CarPlay; TMAP does. Not seen in the car; from the code, two ways this app left out guidance the car may have. A phone counted as guiding only by `projectedGuidanceActive`; an app that sets only `projectedGuidanceMetadataAvailable` now counts too while the car names that phone as its guide (not a route that was active and ended). And when the car names no guide (NONE, OTHER) while its own navigation is idle and one phone alone says it guides, that phone is the guide. The car's own route, and two phones at once, are left as before.
+- Guidance display → Guidance now also shows each phone's two flags (guiding, information), and the first event of the route's list when it cannot be drawn (kind, direction, distance; no street name), so a photo tells what the car got.
+- "Cluster now" → Yield says so when that is why the cluster does not give way.
+- The phone app (1.48) and the helper (0.15.55) are unchanged.
+
 ## HUD Redline 1.7.49 (the turn zoom map: less work)
 
 - The user: the music cut out over wireless Android Auto while calibrating with the turn zoom map on. The cause is not known yet (nothing measured in the car); this lowers the head unit's work only, not what the phone sends over Wi-Fi.

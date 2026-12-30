@@ -102,7 +102,7 @@ class NativeNavigation {
     clear() {
         this.clearGuidance();this.projections={};
         ['ANDROID_AUTO','CAR_PLAY'].forEach((provider)=>{
-            this.projections[provider]={available:false,active:null,activeAt:null,metadataAvailable:null,metadataAt:null};
+            this.projections[provider]={available:false,active:null,activeAt:null,metadataAvailable:null,metadataAt:null,was:false};
         });
     }
     clock(now) { return typeof now==='number'&&isFinite(now)&&now>=0; }
@@ -113,25 +113,43 @@ class NativeNavigation {
         const p=this.projections[provider];
         return !!(p&&p.available===true&&p.active===true&&this.fresh(p.activeAt,now));
     }
+    // (1.7.50, the user: no guidance from KakaoMap and Atlan over CarPlay) an app that never says its guidance is active and
+    // sets only the metadata flag. Counted as guiding while the car names that phone as its guide; not once the same guide
+    // said active and then not (a route that ended, its metadata still there).
+    metadataOnly(provider,now) {
+        const p=this.projections[provider];
+        return !!(p&&p.available===true&&p.active===false&&!p.was&&this.fresh(p.activeAt,now)&&p.metadataAvailable===true&&this.fresh(p.metadataAt,now));
+    }
+    phoneGuides(provider,now) { return this.phoneActive(provider,now)||this.metadataOnly(provider,now); }
+    // (1.7.50) the guide: the one the car names; when it names none (NONE, OTHER) while its own navigation is known to be
+    // idle and exactly one phone says its guidance is active, that phone. Another phone's name is never overridden.
+    guide(now) {
+        if(this.provider!=='NONE'&&this.provider!=='OTHER')return this.provider;
+        if(!this.fresh(this.providerAt,now)||this.state!=='INACTIVE'||!this.fresh(this.stateAt,now))return this.provider;
+        const on=Object.keys(this.projections).filter((p)=>this.phoneActive(p,now));
+        return on.length===1?on[0]:this.provider;
+    }
+    // whether the arrow kept now can be this phone's: it is the guide, or the car names none and its own route is idle
+    concerns(name) { return name===this.provider||(this.provider==='NONE'||this.provider==='OTHER')&&this.state==='INACTIVE'; }
     projectionAvailability(provider,available,now) {
         const name=enumeration(provider,PROVIDERS),p=this.projections[name];
         if(!p)return;
-        const before=this.phoneActive(name,now);
+        const before=this.phoneGuides(name,now);
         p.available=available===true&&this.clock(now);
-        if(!p.available){p.active=null;p.activeAt=null;p.metadataAvailable=null;p.metadataAt=null;}
-        if(name===this.provider&&(!before||!this.phoneActive(name,now)))this.invalidate(p.available?'projection_unconfirmed':'projection_unavailable');
+        if(!p.available){p.active=null;p.activeAt=null;p.metadataAvailable=null;p.metadataAt=null;p.was=false;}
+        if(this.concerns(name)&&(!before||!this.phoneGuides(name,now)))this.invalidate(p.available?'projection_unconfirmed':'projection_unavailable');
     }
     projectionSample(provider,field,value,now) {
         const name=enumeration(provider,PROVIDERS),p=this.projections[name];
         if(!p)return;
         if(!this.clock(now)){this.projectionAvailability(name,false,now);return;}
-        const before=this.phoneActive(name,now),flag=typeof value==='boolean'?value:null;
-        if(field==='projectedGuidanceActive'){p.active=flag;p.activeAt=now;}
-        else if(field==='projectedGuidanceMetadataAvailable'){p.metadataAvailable=flag;p.metadataAt=now;}
+        const before=this.phoneGuides(name,now),flag=typeof value==='boolean'?value:null;
+        if(field==='projectedGuidanceActive'){p.active=flag;p.activeAt=now;if(flag)p.was=true;}
+        else if(field==='projectedGuidanceMetadataAvailable'){p.metadataAvailable=flag;p.metadataAt=now;if(flag===false&&p.active!==true)p.was=false;}
         else return;
         // An old route's arrow must not reappear on activation, reconnection,
         // or the first confirmation after a gap in the source's live state.
-        if(name===this.provider&&(!before||!this.phoneActive(name,now)))this.invalidate(flag===false?'projection_inactive':'projection_unconfirmed');
+        if(this.concerns(name)&&(!before||!this.phoneGuides(name,now)))this.invalidate(flag===false?'projection_inactive':'projection_unconfirmed');
     }
     projectedStatus(now) {
         const out={};
@@ -148,12 +166,13 @@ class NativeNavigation {
         if(available!==true)return blocked('navigation_unavailable');
         if(!this.provider||!this.fresh(this.providerAt,now))return blocked('navigation_provider_unknown');
         const nativeKnown=this.state!==null&&this.fresh(this.stateAt,now);
-        const anotherPhoneActive=Object.keys(this.projections).some((provider)=>provider!==this.provider&&this.phoneActive(provider,now));
-        if(this.phone(this.provider)) {
-            const p=this.projections[this.provider];
+        const guide=this.guide(now),anotherPhoneActive=Object.keys(this.projections).some((provider)=>provider!==guide&&this.phoneActive(provider,now));
+        if(this.phone(guide)) {
+            const p=this.projections[guide];
             if(!p.available)return blocked('projection_unavailable');
             if(p.active===null||!this.fresh(p.activeAt,now))return blocked(p.activeAt===null?'projection_unknown':'projection_stale');
             if(p.active===true)return {active:true,known:true,needsStock:true,reason:'projection_active'};
+            if(this.metadataOnly(guide,now)&&!anotherPhoneActive)return {active:true,known:true,needsStock:true,reason:'projection_metadata'};
             if(anotherPhoneActive)return blocked('navigation_provider_mismatch');
             return {active:false,known:true,needsStock:!nativeKnown||this.state!=='INACTIVE',reason:'navigation_inactive'};
         }
@@ -168,12 +187,15 @@ class NativeNavigation {
             const next=enumeration(value,STATES);
             // This can remain INACTIVE during phone guidance; the matched
             // phone manager supplies the projected route's active state.
-            if(!this.phone(this.provider)&&(this.state!==next||next!=='ACTIVE'))this.invalidate(next==='ACTIVE'?'route_changed':'state_not_active');
+            if(!this.phone(this.provider)&&!(next==='INACTIVE'&&this.phone(this.guide(now)))&&(this.state!==next||next!=='ACTIVE'))this.invalidate(next==='ACTIVE'?'route_changed':'state_not_active');
             this.state=next;this.stateAt=now;
         }
         if(field==='guidingProvider') {
             const next=enumeration(value,PROVIDERS);
-            if(this.provider!==next)this.invalidate('provider_changed');
+            if(this.provider!==next){
+                this.invalidate('provider_changed');
+                Object.keys(this.projections).forEach((p)=>{this.projections[p].was=this.projections[p].active===true;});
+            }
             this.provider=next;this.providerAt=now;
         }
         if(field==='conclusiveDart') {
@@ -188,15 +210,15 @@ class NativeNavigation {
         }
     }
     read(now,available) {
-        const ctx=this.context(now,available);
+        const ctx=this.context(now,available),provider=this.guide(now);
         const input=ctx.active&&this.fresh(this.inputAt,now)?this.inputSummary:null;
         if(!ctx.active) {
             if(this.dart)this.invalidate(ctx.reason);
-            return Object.assign({visible:false,provider:this.provider,maneuver:null,distanceText:null,exitNumber:null,detail:this.dartDetail,kind:this.dartKind},ctx);
+            return Object.assign({visible:false,provider,maneuver:null,distanceText:null,exitNumber:null,detail:this.dartDetail,kind:this.dartKind},ctx);
         }
-        if(this.dart&&this.fresh(this.dartAt,now))return Object.assign({visible:true,reason:'navigation_ready',provider:this.provider,ageMs:now-this.dartAt,active:true,known:true,needsStock:true,input},this.dart);
+        if(this.dart&&this.fresh(this.dartAt,now))return Object.assign({visible:true,reason:'navigation_ready',provider,ageMs:now-this.dartAt,active:true,known:true,needsStock:true,input},this.dart);
         if(this.dart)this.invalidate('maneuver_stale');
-        return {visible:false,reason:'navigation_maneuver_unknown',provider:this.provider,maneuver:null,distanceText:null,exitNumber:null,detail:this.dartDetail,kind:this.dartKind,active:true,known:true,needsStock:true,input};
+        return {visible:false,reason:'navigation_maneuver_unknown',provider,maneuver:null,distanceText:null,exitNumber:null,detail:this.dartDetail,kind:this.dartKind,active:true,known:true,needsStock:true,input};
     }
 }
 module.exports={descriptionText,NativeNavigation,decodeDart,oddEvent,distanceText,TTL_MS,DIRECTIONS,PROVIDERS};

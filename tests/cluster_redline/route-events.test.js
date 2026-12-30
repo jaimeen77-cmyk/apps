@@ -17,6 +17,12 @@ async function main(){
     const future=reply();future.viewContent[0].eventsInView.unshift({pointOfInterest:{category:'SERVICE_AREA'}});
     assert.strictEqual(decodeReply(future).value,null,'never skip an unreadable current event to show a later turn');
     const unsafe=reply();unsafe.viewContent[0].eventsInView[0].intersection.unreliable=true;assert.strictEqual(decodeReply(unsafe).value,null);
+    // (1.7.50) what was not readable, for the guidance screen: no street name
+    const noDir=reply();noDir.viewContent[0].eventsInView=[{intersection:{direction:'NONE',unreliable:true,formattedDistance:{distance:'300',unit:'METER'},description:{elements:[{text:'교차로'}]}}}];
+    assert.strictEqual(decodeReply(noDir).raw,'intersection NONE 300 METER unreliable');
+    const passive=reply();passive.viewContent[0].eventsInView=[{passiveManeuver:{formattedDistance:{distance:'1',unit:'KM'}}}];
+    assert.deepStrictEqual([decodeReply(passive).state,decodeReply(passive).raw],['no_route_events','passiveManeuver - 1 KM']);
+    assert.strictEqual(decodeReply(reply()).raw,null);
     const badDistance=reply();badDistance.viewContent[0].eventsInView[0].intersection.formattedDistance.unit='NONE';assert.strictEqual(decodeReply(badDistance).value,null);
     let now=0;const calls=[],sub={available:true,proxy:{}};
     const reader=new RouteEvents(()=>now,(proxy,method,args,timeout)=>{

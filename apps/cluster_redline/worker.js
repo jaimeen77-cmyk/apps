@@ -612,11 +612,13 @@ function start(ctx) {
             // As asked: whenever route guidance shows (or would show) on the HUD, the cluster is released too.
             const hudGuiding=!!(commonManeuver.active||maneuverState.visible||controller.navigation&&controller.navigation.visible);
             // (1.7.9, the user) on or off for each drive mode (display-config.js wazeYield); in a mode without it nothing is held over
-            const wazeHere=wazeYield(config,controller.policy.mode),yieldNow=wazeHere&&(hudGuiding||phoneNow);
+            // (1.7.50, the user) the turn zoom map's "Map on the cluster: Hidden": no phone map there, so nothing to give way to; the car's own navigation still
+            const zoomHides=require('./zoom-map').hidesCluster(config,commonManeuver.provider,phoneNow);
+            const wazeHere=wazeYield(config,controller.policy.mode)&&!zoomHides,yieldNow=wazeHere&&(hudGuiding||phoneNow);
             if(yieldNow)lastYieldAt=at;
             if(!wazeHere)lastYieldAt=-Infinity;
             controller.guidanceYield=wazeHere&&(yieldNow||at-lastYieldAt<8000);
-            controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
+            controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected,zoomHides};
             // (1.6.15, the user) the distance to the destination (Dest part) and "Rerouting" for 3 s when the route changes
             const destGuide=hudKey&&commonManeuver.active?hudKey:null,destMiles=/\b(mi|yd|ft)$/.test(String(maneuverState.distanceText||''));
             // (1.6.117, the user) the turn after the next one under the arrow, with the car's own navigation: the phones do not
@@ -1056,7 +1058,7 @@ function start(ctx) {
             // (1.7.46, the user) the turn zoom map (zoom-map.js), under every other part of the HUD
             { const on = live && config.appEnabled && config.hudZoomMap === 'on', mode = controller.policy.mode, fresh = previewPresence.fresh(), cal = fresh && Date.now() < config.zoomMapCalUntil, page = cal || fresh && Date.now() < config.zoomMapPageUntil, out = state && state.outputs && state.outputs.cluster;
               if (on || page || zoomMap.busy) { zoomMap.tick(at, { cfg: config, on: on || cal && live && config.appEnabled, provider: maneuverState.provider, nav: controller.navigation, cal, page, hud: hudReady && !stockOnly, preview: D.previewShows(pv, on, (p) => p === 'ZoomMap'),
-                  blocked: stockOnly || !!greetingNow || accOver(D.zoomMapRect(config), 'ZoomMap'), hideOthers: D.hidesOthers(config, mode), clusterStock: D.modeEntry(config, 'cluster', mode).out === 'stock', yielding: !!(out && (out.reason === 'cluster_yield' || out.reason === 'bc_yield')) }); zoomMap.busy = on || page; }
+                  blocked: stockOnly || !!greetingNow || accOver(D.zoomMapRect(config), 'ZoomMap'), hideOthers: D.hidesOthers(config, mode), clusterStock: D.modeEntry(config, 'cluster', mode).out === 'stock', yielding: !!(out && out.reason === 'cluster_yield'), bcYield: !!(out && out.reason === 'bc_yield') }); zoomMap.busy = on || page; }
               controller.mapExclusive = zoomMap.exclusive; }
             // (1.7.39, the user) other apps' pictures on the HUD hidden while one of these shows (others-off.js); not under the
             // settings' preview, nor in a drive mode on the stock display, where nothing of ours shows
