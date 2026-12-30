@@ -107,7 +107,7 @@ const M={
   pages.forEach(([key],i)=>{const t={d,kind:'bc',hmi,page:key};card('page-'+key,84+i*pw,318,pw-10,this.pageName(t),this.pageState(t),now===key);});
   if(hud){const wz=(o.waze.options.find(x=>x[0]===cfg.hudHideWaze)||o.waze.options[0])[1];cv.text(tr('For every screen'),100,438,19,DIM,LIT);const out=this.outsideStatus(cfg);if(out)this.fitText(cv,out,300,438,17,AMBER,880);
    const row=(key,label,i)=>{this.button(cv,targets,label,84+i*366,448,356,64,()=>this.activate(this.keys().indexOf(key)),false,key,22);};
-   row('hudLaunch',tr('0-100 screen')+': '+tr(cfg.hudLaunch==='on'?'On':'Off'),0);row('hudHideWaze',tr('Hide Waze')+': '+tr(wz),1);row('hudYieldAcc',tr('Give way to ACC')+': '+tr(cfg.hudYieldAcc==='off'?'Off':'On'),2);
+   row('hudLaunch',tr('0-100 screen')+': '+tr(cfg.hudLaunch==='on'?'On':'Off'),0);row('hudHideWaze',tr('Hide Map')+': '+tr(wz),1);row('hudYieldAcc',tr('Give way to ACC')+': '+tr(cfg.hudYieldAcc==='off'?'Off':'On'),2);
   }else{
    this.fitText(cv,tr('The cluster cannot give way to ACC: with ACC on the car shows its Assist view in the cluster\'s centre.'),100,452,19,'#ffd84a',1090);
    const y=this.yieldStatus(cfg)||this.outsideStatus(cfg);if(y)this.fitText(cv,y,100,486,18,AMBER,1090);
@@ -215,7 +215,7 @@ const M={
    else if(out==='bc')lines=[tr('The BC pages show in this mode.'),tr('Decorate them under BC pages, one screen back.')];
    else if(out==='comfort')lines=[tr('It shows what Comfort shows.'),tr('To set it apart, choose another one above.')];
    else if(out==='keep')lines=[tr('On this BC page the display stays as it was before the press.')];
-   else lines=hud?[tr('The car\'s own HUD alone shows in this mode.'),tr('Nothing of the app shows on it: no guidance, alerts, features, messages or greeting. Sounds stay as set.')]:[tr('Redline steps aside, so the car\'s own display or the Waze map shows.')];
+   else lines=hud?[tr('The car\'s own HUD alone shows in this mode.'),tr('Nothing of the app shows on it: no guidance, alerts, features, messages or greeting. Sounds stay as set.')]:[tr('Redline steps aside, so the car\'s own display or Map on cluster shows.')];
    if(e?e.screen||e.over:page&&page.design)lines.push(tr('The screen made here is kept.'));
    lines.forEach((s,i)=>this.fitText(cv,s,100,260+i*36,i?21:24,i?SOFT:WHITE,1420));
    if(wazeToo)btn(waze[0],waze[1],84,372,492,56,waze[2],waze[3],24);
