@@ -18,7 +18,7 @@ assert.strictEqual(L.cleanArtist('가수 이름 • 앨범'),'가수 이름');as
 // the choice: synced, the same title, as long as the song; the Hangul one first
 {const x=(o)=>Object.assign({trackName:'밤 산책',duration:200,syncedLyrics:LRC},o);assert.strictEqual(L.pick([x({duration:223})],'밤 산책',200000),null,'another version');assert.strictEqual(L.pick([x({syncedLyrics:null})],'밤 산책',200000),null);assert.strictEqual(L.pick([x({trackName:'Other'})],'밤 산책',200000),null);
  const latin=x({syncedLyrics:'[00:01.00]cheot'}),h=x({duration:202});assert.strictEqual(L.pick([latin,h],'밤 산책',200000),h);assert.strictEqual(L.pick({error:1},'a',1),null);}
-assert(L.drawable(L.parse(LRC)));assert(!L.drawable([[0,'\u6f22\u5b57\u6f22\u5b57']]),'letters the fonts lack');
+assert(L.drawable(L.parse(LRC)));assert(L.drawable([[0,'\u6f22\u5b57 \u3055\u304f\u3089']]),'Japanese since 1.7.42');assert(!L.drawable([[0,'\u0e01\u0e02\u0e04']]),'letters the fonts lack');
 const song=(t,pos,o)=>Object.assign({title:t,artist:'가수',playing:true,time:{pos,dur:200000}},o),hit=t=>({trackName:t,duration:200,syncedLyrics:LRC});
 (async()=>{
  {const dir=tmp();let state='offline',asked=[],answer=()=>({status:200,body:'[]'});const net={ready:()=>state,get:p=>{asked.push(decodeURIComponent(p));return Promise.resolve().then(()=>answer(p));}};

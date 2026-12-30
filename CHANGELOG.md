@@ -10,6 +10,16 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Lead-car helper 0.15.52 (that page's words only). The phone app is unchanged. Not tried in a car. Test: `phone-app-menu`.
 - 기본설정 맨 위에 **안드로이드 앱 다운로드**가 생겼습니다. 왼쪽 QR로 APK를 받고 오른쪽 QR이나 숫자로 차와 연동합니다. **저녁 모드**는 HUD 표시등 안으로, 즐겨찾기의 **설정 내보내기**는 **폰으로 보내기**로 바뀌었습니다.
 
+## HUD Redline 1.7.42 (Japanese song titles, bolder camera letters)
+
+- The user: a Japanese song title came out as `??` on the HUD, and signs came out broken too. The fonts in the package had no kana, no accented letters and few signs, and the Latin ones an empty box for the arrows.
+- Now drawn: Japanese (kana and the 6,355 kanji of JIS X 0208), accented Latin, Greek, Cyrillic and signs such as ☆ ♪ ♥ □ ①, mixed with Korean and English in one title. An emoji, which the fonts still lack, is left out instead of a `?`. Simplified Chinese beyond the shared characters is still `?`.
+- How: `more-glyphs.pack` (Noto Sans CJK Bold, 1.7 MB, `tools/more-glyphs/build.py`), read a page at a time and only for a text with such a letter (`more-glyphs.js`); other texts are drawn as before. The settings screen, drawn by the GPU renderer, does not use it.
+- Japanese lyrics, left out until now for want of letters, can show too.
+- The user: the enforcement camera's letters bolder. The badge's Hangul is in the true bold face, all its letters are thicker and its title is white. Its size and place are the same.
+- The helper and the phone app are unchanged. Not tried in a car. Test: `more-glyphs`.
+- 일본어 노래 제목과 특수 기호가 `??`나 빈 네모로 나오던 것을 고쳤습니다(일본어 가사도 나옵니다). 그림 이모지는 `?` 대신 빼고 보여 줍니다. 단속 카메라 알림의 글자를 더 진하게 했습니다.
+
 ## HUD Redline 1.7.39 (warnings and greetings hide other apps on the HUD)
 
 - The user: a danger alert, a vehicle alert, an open door, the parking radar, the greeting and the goodbye hide other apps on the HUD too; the greeting and the goodbye also hide the cluster.
