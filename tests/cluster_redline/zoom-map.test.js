@@ -7,10 +7,11 @@ const root = path.join(path.resolve(process.argv[2]), 'source/javascript'), R = 
 const D = R('display-config'), Z = R('zoom-map'), P = R('policy'), SH = R('small-hud'), { ClusterRender } = R('cluster_render_client'), { OthersOff } = R('others-off'), W = R('when'), Demand = R('data-demand'), PS = R('phone-screens'), schema = R('kit/app-spec.json').settings;
 const cfgOf = (o) => P.settings(Object.assign({ hudZoomMap: 'on' }, o)), nav = (text) => ({ maneuverVisible: true, distanceText: text }), V = D.HUD_VIEW, eq = assert.deepStrictEqual;
 
-// ---- the box: off at first, two sizes, at the bottom right with a little room; moved, never out of the HUD
+// ---- the box: off at first, three sizes (1.7.47: 20 % less and more than the normal one), at the bottom right with a little room; moved, never out of the HUD
 assert.strictEqual(P.settings({}).hudZoomMap, 'off', 'off at first'); const small = D.zoomMapRect(cfgOf({})), big = D.zoomMapRect(cfgOf({ hudZoomMapSize: 'big' }));
-[small, big].forEach((r) => { assert(V.x + V.w - (r.x + r.w) <= 10 && V.y + V.h - (r.y + r.h) <= 10, 'bottom right'); assert(r.x % 2 === 0 && r.y % 2 === 0); }); assert(big.w > small.w && big.h > small.h);
-for (const x of [-900, 900]) for (const s of ['small', 'big']) { const r = D.zoomMapRect(cfgOf({ hudZoomMapSize: s, hudZoomMapOffsetX: x, hudZoomMapOffsetY: x })); assert(r.x >= V.x && r.y >= V.y && r.x + r.w <= V.x + V.w && r.y + r.h <= V.y + V.h, 'on the HUD'); }
+[small, big].forEach((r) => { assert(V.x + V.w - (r.x + r.w) <= 10 && V.y + V.h - (r.y + r.h) <= 10, 'bottom right'); assert(r.x % 2 === 0 && r.y % 2 === 0); }); { const mini = D.zoomMapRect(cfgOf({ hudZoomMapSize: 'mini' })); eq([mini, small, big].map((r) => [r.w, r.h]), [[134, 130], [168, 162], [202, 194]], '20 % smaller, normal, 20 % larger');
+    const part = (s) => Z.crop(cfgOf({ hudZoomMapSize: s }), Z.calOf(cfgOf({}), 'A'), 1, false).src; ['mini', 'big'].forEach((s) => assert(Math.abs(part(s).w - part('small').w) <= 4 && Math.abs(part(s).h - part('small').h) <= 4, 'the same part of the map')); }
+for (const x of [-900, 900]) for (const s of ['mini', 'small', 'big']) { const r = D.zoomMapRect(cfgOf({ hudZoomMapSize: s, hudZoomMapOffsetX: x, hudZoomMapOffsetY: x })); assert(r.x >= V.x && r.y >= V.y && r.x + r.w <= V.x + V.w && r.y + r.h <= V.y + V.h, 'on the HUD'); }
 eq([cfgOf({ hudZoomMapAt: 500 }).hudZoomMapAt, cfgOf({ hudZoomMapAt: 400 }).hudZoomMapAt, cfgOf({ hudZoomMapSize: 'huge' }).hudZoomMapSize, cfgOf({ zoomMapNavA: 'x' }).zoomMapNavA], [500, 300, 'small', 'atlan']);
 
 // ---- when: from 300 or 500 m, not before, not after the turn; the next one near at once: it stays; a short gap: too
@@ -34,10 +35,10 @@ eq([cfgOf({ hudZoomMapAt: 500 }).hudZoomMapAt, cfgOf({ hudZoomMapAt: 400 }).hudZ
     ['', 'null', '[1]', '{"A.atlan":7}', '{"A.atlan":{"z":9999,"x":"a","m":-4}}', '{bad'].forEach((t) => { const c = Z.calOf(cfgOf({ zoomMapCal: t }), 'A'); assert(c.zoom >= 60 && c.zoom <= 300 && c.x === 0 && c.mark >= 20, t); });
     // where the car lands in the box
     const at = (c, cal, f) => { const { src, dst } = Z.crop(c, cal, f, false), k = dst.w / src.w; return [(544 - cal.x - src.x) * k / dst.w, (320 - cal.y - src.y) * (dst.h / src.h) / dst.h]; };
-    for (const s of ['small', 'big']) for (const f of [1, 1.1, 1.2]) for (const m of [40, 50, 60]) { const c = cfgOf({ hudZoomMapSize: s }), cal = Object.assign(Z.calOf(c, 'A'), { mark: m, zoom: 150 }), [x, y] = at(c, cal, f); assert(Math.abs(x - 0.5) < 0.02 && Math.abs(y - m / 100) < 0.02, [s, f, m, x, y].join()); }
+    for (const s of ['mini', 'small', 'big']) for (const f of [1, 1.1, 1.2]) for (const m of [40, 50, 60]) { const c = cfgOf({ hudZoomMapSize: s }), cal = Object.assign(Z.calOf(c, 'A'), { mark: m, zoom: 150 }), [x, y] = at(c, cal, f); assert(Math.abs(x - 0.5) < 0.02 && Math.abs(y - m / 100) < 0.02, [s, f, m, x, y].join()); }
     const one = (f) => Z.crop(cfgOf({}), Z.calOf(cfgOf({}), 'A'), f, false).src; assert(Math.abs(one(1).w / one(1.2).w - 1.2) < 0.02, '20 %');
     // never out of the map, never less than the renderer takes
-    for (const x of [-540, 0, 540]) for (const y of [-320, 0, 320]) for (const zoom of [60, 100, 300]) for (const s of ['small', 'big']) { const { src } = Z.crop(cfgOf({ hudZoomMapSize: s }), { x, y, zoom, mark: 50, whole: false }, 1.2, false); assert(src.x >= 0 && src.y >= 0 && src.x + src.w <= 1088 && src.y + src.h <= 480 && src.w >= 64 && src.h >= 64 && [src.x, src.y, src.w, src.h].every((v) => v % 2 === 0), JSON.stringify([x, y, zoom, s, src])); }
+    for (const x of [-540, 0, 540]) for (const y of [-320, 0, 320]) for (const zoom of [60, 100, 300]) for (const s of ['mini', 'small', 'big']) { const { src } = Z.crop(cfgOf({ hudZoomMapSize: s }), { x, y, zoom, mark: 50, whole: false }, 1.2, false); assert(src.x >= 0 && src.y >= 0 && src.x + src.w <= 1088 && src.y + src.h <= 480 && src.w >= 64 && src.h >= 64 && [src.x, src.y, src.w, src.h].every((v) => v % 2 === 0), JSON.stringify([x, y, zoom, s, src])); }
     const whole = Z.crop(cfgOf({ zoomMapNavA: 'naver' }), Z.calOf(cfgOf({ zoomMapNavA: 'naver' }), 'A'), 1.2, false); assert(whole.src.h === 480 && whole.dst.h >= 64 && whole.dst.y >= small.y && whole.dst.y + whole.dst.h <= small.y + small.h, 'the whole height, in the box');
 }
 
@@ -91,7 +92,7 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
     c.feed.last = { seq: 1, w: W0, h: H0, stride: W0, part: null, at: 0 }; c.feed.rows = (a, b) => ({ y: y.slice(a * W0, b * W0), uv: uv.slice((a >> 1) * W0, (b >> 1) * W0), stride: W0 });
     c.tick({ clusterStock: true }, { zoomMapCluster: 'show' }); eq(ops(c.sent, 'host'), [], 'the map stays on the cluster'); assert(c.map.copy && c.map.copy.visible, 'copied'); const px = c.map.copy.out, vw = 168; assert(px[0] < px[vw - 1] && Math.abs(px[vw / 2] - (544 >> 3)) <= 2, 'the car in the middle');
     c.tick({ clusterStock: true, nav: nav('5 km') }, { zoomMapCluster: 'show' }); assert(!c.map.copy); c.map.close(); eq(c.client.layers.size, 0);
-    for (const s of ['small', 'big']) { const d = D.ZOOM_MAP_SIZES[s], out = Buffer.alloc(d[0] * d[1] * 3 / 2), t = process.hrtime(); for (let i = 0; i < 50; i++) Z.scaleInto(out, { y, uv, stride: W0 }, 0, { x: 300, y: 100, w: 290, h: 280 }, d[0], d[1]); const e = process.hrtime(t); console.log('copy ' + s + ': ' + ((e[0] * 1e3 + e[1] / 1e6) / 50).toFixed(2) + ' ms a picture here'); }
+    for (const s of ['mini', 'small', 'big']) { const d = D.ZOOM_MAP_SIZES[s], out = Buffer.alloc(d[0] * d[1] * 3 / 2), t = process.hrtime(); for (let i = 0; i < 50; i++) Z.scaleInto(out, { y, uv, stride: W0 }, 0, { x: 300, y: 100, w: 290, h: 280 }, d[0], d[1]); const e = process.hrtime(t); console.log('copy ' + s + ': ' + ((e[0] * 1e3 + e[1] / 1e6) / 50).toFixed(2) + ' ms a picture here'); }
 }
 // ---- Position / size: the sample, no map asked for
 { const r = rig(TAKES), l = r.tick({ preview: true, nav: nav('100 m') }); eq(ops(l, 'host'), []); assert.strictEqual(r.map.box.what, 'sample'); r.map.close(); }

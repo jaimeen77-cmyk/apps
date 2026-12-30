@@ -409,7 +409,7 @@ class SettingsPage{
   if(item.key==='driverProfiles')return this.driverValue();
   if(item.key==='hudDoorAlert')return this.doorValue(cfg);
   if(item.key==='navDest')return tr('Turn after next')+' '+tr(cfg.navThen==='off'?'Off':'On')+' · '+tr('Distance')+' '+tr(cfg.hudDestHidden?'Off':'On')+' · '+tr('Rerouting')+' '+tr(cfg.navReroute==='off'?'Off':'On');
-  if(item.key==='hudZoomMap')return cfg.hudZoomMap==='on'?tr('On')+' · '+tr(cfg.hudZoomMapSize==='big'?'Large':'Small')+' · '+cfg.hudZoomMapAt+' m '+tr('before a turn'):tr('Off');
+  if(item.key==='hudZoomMap')return cfg.hudZoomMap==='on'?tr('On')+' · '+tr(ZM.SIZES[cfg.hudZoomMapSize])+' · '+cfg.hudZoomMapAt+' m '+tr('before a turn'):tr('Off');
   if(item.key==='navColor')return tr(cfg.navArrowStyle==='drawn'?'Drawn arrows':'3D')+' · '+tr('Arrow')+' '+tr(NAV_COLOR_LABELS[cfg.navColor])+' · '+tr('Text')+' '+tr(NAV_COLOR_LABELS[cfg.navTextColor]);
   // the blind spot warning is set on the same screen: named here while it is on
   if(item.key==='turn')return (cfg.hudTurnSignals==='on'?tr('On')+' · '+tr(TURN_STYLE_LABELS[cfg.hudTurnStyle])+' · '+tr(TURN_COLOR_LABELS[cfg.hudTurnColor]):tr('Off'))+(cfg.hudTurnBlindSpot==='on'?' · '+tr('Blind spot on'):'');
@@ -1783,7 +1783,7 @@ class SettingsPage{
   cv.text(tr('Turn zoom map'),100,126,32,'#ef4050',L);this.whenTitle(cv,cfg,tr('Turn zoom map'),'hudZoomMap');
   cv.text(tr('Needs: Maps on cluster (Store) installed, Show on set to Cluster in it, and a phone navigation guiding (Android Auto or CarPlay).'),100,158,19,'#c1cddd',L);
   const [state,good]=this.zoomState(cfg);cv.text(tr('Now')+': '+state,100,188,20,good?'#5ee08f':'#ffad45',L);
-  row('Use it',100,212,'hudZoomMap',[['off',tr('Off')],['on',tr('On')]],150);row('Box size',840,212,'hudZoomMapSize',[['small',tr('Small')],['big',tr('Large')]],150);
+  row('Use it',100,212,'hudZoomMap',[['off',tr('Off')],['on',tr('On')]],150);row('Box size',840,212,'hudZoomMapSize',Object.keys(ZM.SIZES).map(k=>[k,tr(ZM.SIZES[k])]),130);
   row('Shows from',100,276,'hudZoomMapAt',[[300,'300 m'],[500,'500 m']],150);row('Larger up to 100 m',840,276,'hudZoomMapNear',[['off',tr('Off')],['on',tr('Up to 20 %')]],150);
   // only where the cluster is left to the map
   if(D.MODE_GROUPS.some(g=>D.modeSetup(cfg,'cluster')[g].out==='stock')){row('Map on the cluster',100,340,'zoomMapCluster',[['hide',tr('Hidden')],['show',tr('Stays there')]],150);
@@ -2767,7 +2767,7 @@ class SettingsPage{
   btn('Up',300,dy[0],()=>mv(1,-1),'up');btn('Left',170,dy[1],()=>mv(0,-1),'left');btn('Right',430,dy[1],()=>mv(0,1),'right');btn('Down',300,dy[2],()=>mv(1,1),'down');
   const uniform=group.some(p=>p.uniform),rows=['Size'];rows.forEach((label,i)=>{
    const y=(arr?244:240)+i*84,key=nav?selected.scale:prefix+(i?'HeightScale':'WidthScale');
-   if(selected&&selected.fixed){cv.text(label,790,y+56,28,'#b8c5d4');cv.text(tr(cfg.hudZoomMapSize==='big'?'Large':'Small')+' · '+tr('chosen in Turn zoom map'),920,y+56,22,'#91a1b6',{literal:true});return;}   // (1.7.46)
+   if(selected&&selected.fixed){cv.text(label,790,y+56,28,'#b8c5d4');cv.text(tr(ZM.SIZES[cfg.hudZoomMapSize])+' · '+tr('chosen in Turn zoom map'),920,y+56,22,'#91a1b6',{literal:true});return;}   // (1.7.46)
    cv.text(label,790,y+(arr?56:20),28,'#b8c5d4');btn('−',1010,y+26,()=>mv(i+2,-1),'size-minus'+i);btn('+',1140,y+26,()=>mv(i+2,1),'size-plus'+i);const st=nav&&this.stretchOf(selected),sx=st?cfg[st+'ScaleX']||100:100,sy=st?cfg[st+'ScaleY']||100:100;
    cv.text(!nav&&!uniform&&cfg[prefix+'WidthScale']!==cfg[prefix+'HeightScale']?cfg[prefix+'WidthScale']+' × '+cfg[prefix+'HeightScale']+' %':String(cfg[key])+' %'+(st&&(sx!==100||sy!==100)?' · '+sx+' × '+sy:''),1500,y+67,30,'#f3f5f7',{align:'right',font:'num'});
   });

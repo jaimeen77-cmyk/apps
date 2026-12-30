@@ -9,7 +9,7 @@
 // car goes to the mark, in the middle of the box at first (the user), higher or lower for an app that needs it, and the zoom keeps it there.
 const D = require('./display-config');
 const MAP_W = 1088, MAP_H = 480, SPOT = { x: 0.5, y: 0.5 }, BORDER = 3;
-const BASE = { small: 0.58, big: 0.83 };              // HUD pixels a map pixel at 100 %
+const BASE = { mini: 0.464, small: 0.58, big: 0.696 }; // HUD pixels a map pixel at 100 %: the same part of the map in each size
 const NEAR_TO = 100, NEAR_MORE = 0.2, NEAR_STEP = 0.05;   // 20 % more by 100 m, in steps of 5 %: each one makes the hosted map again
 const KEEP_M = 40, GAP_MS = 2500, COPY_MS = 125, COPY_AGAIN_MS = 4000;
 const ZOOM = { lo: 60, hi: 300, step: 5 }, SHIFT = { x: 540, y: 320, step: 5 }, MARK = { lo: 20, hi: 90, step: 5 };
@@ -18,7 +18,7 @@ const ZOOM = { lo: 60, hi: 300, step: 5 }, SHIFT = { x: 540, y: 320, step: 5 }, 
 const CAR = { x: 544, y: 320 };
 const FIRST = { A: { naver: { whole: true } }, C: { naver: { whole: true } } };
 const PROVIDERS = { ANDROID_AUTO: 'A', CAR_PLAY: 'C' };
-const NAMES = { atlan: 'Atlan', kakao: 'KakaoNavi', tmap: 'TMAP', naver: 'Naver Map', other: 'Other app' }, LINKS = { A: 'Android Auto', C: 'CarPlay' };
+const NAMES = { atlan: 'Atlan', kakao: 'KakaoNavi', tmap: 'TMAP', naver: 'Naver Map', other: 'Other app' }, LINKS = { A: 'Android Auto', C: 'CarPlay' }, SIZES = { mini: 'Small', small: 'Normal', big: 'Large' };
 
 const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d);
 const navOf = (cfg, link) => (link === 'C' ? cfg.zoomMapNavC : cfg.zoomMapNavA) || 'atlan';
@@ -202,4 +202,4 @@ class Preview {
     constructor(client) { this.map = new ZoomMap({ client, pictures: () => null }); }
     tick(at, cfg, on) { if (on) this.map.drawBox(cfg, D.zoomMapRect(cfg), 'sample', 1, false); else this.map.hideBox(); }
 }
-module.exports = { ZoomMap, Preview, Turn, crop, calOf, calText: calText2, navOf, nearFactor, frame, sample, scaleInto, SPOT, CAR, ZOOM, SHIFT, MARK, NAMES, LINKS, PROVIDERS, MAP_W, MAP_H };
+module.exports = { ZoomMap, Preview, Turn, crop, calOf, calText: calText2, navOf, nearFactor, frame, sample, scaleInto, SPOT, CAR, ZOOM, SHIFT, MARK, NAMES, LINKS, SIZES, PROVIDERS, MAP_W, MAP_H };

@@ -2,9 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.47 (the turn zoom map's three sizes)
+
+- The user: 1.7.46's Small box (168 x 162) is now **Normal**, still the default; **Small** is 20 % smaller (134 x 130) and **Large** 20 % larger (202 x 194). 1.7.46's Large (328 x 228) is gone: saved as Large, it takes the new Large. Each size shows the same part of the map, so the calibration holds for all.
+- The setting's values are `mini` / `small` / `big`, `small` the normal one, so what 1.7.46 saved keeps its size.
+- Phone app 1.48 has the three sizes; lead-car helper 0.15.55 carries it. Not tried in a car.
+
 ## HUD Redline 1.7.46 (the turn zoom map)
 
-- The user: the phone navigation's cluster map cut out and enlarged on the HUD before a turn, like [idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus), but in this app (none of its code used). **Turn zoom map** in the NAV tab, **off at first** (`zoom-map.js`). It needs **Maps on cluster** 0.21+ from the Store with Show on set to Cluster, and a phone navigation guiding (Android Auto or CarPlay).
+- The user: the phone navigation's cluster map cut out and enlarged on the HUD before a turn, like [idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus), but in this app (none of its code used). **Turn zoom map** in the NAV tab, **off at first** (`zoom-map.js`). It needs **Maps on cluster** 0.11.4+ from the Store (its background tool waze-on-cluster 0.21+) with Show on set to Cluster, and a phone navigation guiding (Android Auto or CarPlay).
 - Shows from 300 m or 500 m before a turn, stays when the next turn is already that near, grows by up to 20 % by 100 m (can be off). Two box sizes; moved in Position / size, not resized. It lies under the layout, the arrow and the alerts. With no map there is no box and the arrow is as before. The page says how it stands and why nothing shows.
 - **Calibration**: zoom, left / right, up / down and the height of the cross as numbers, kept for each connection and each navigation app (Atlan, KakaoNavi, TMAP, Naver Map, other). The car goes on the cross, in the middle of the box at first, and stays there while the map grows. The first values are a guess. Naver Map is shown whole.
 - The user: a drive mode or BC page set up by itself follows *All modes common* for this feature's settings (and on / off until switched there itself); its place is each screen's own. A screen taken over from the phone app for one mode or page keeps what was made there (`bc-features.js` `FOLLOW`). The other features stay wholly apart (1.7.26).
