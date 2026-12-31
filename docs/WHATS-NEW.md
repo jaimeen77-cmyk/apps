@@ -23,9 +23,10 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 
 ## 1.7.81: what the colours mean, and the names of screens from the phone
 
-- The first screen of **HUD display setting** says at its top right what **Common**, **Common + own** and **Each its own** mean. Common is filled dark green, so it is told apart from Common + own. The drive modes' and BC pages' cards have the same colours.
+- The first screen of **HUD display setting** says at its top right what **Common** and **Each its own** mean. Common is filled dark green, so it is told apart from Common + own. The drive modes' and BC pages' cards have the same colours.
 - A screen taken from the phone app shows **the name it has on the phone** instead of "Received screen", the common screen too. Changed in the car since, it says **edited** after the name (changes from this version on).
 - A screen that came by QR holds no name and stays "Received screen". Renamed on the phone, it shows the new name once it is taken again.
+- A **BC page** can **Follow the common screen** too, as a drive mode does: it changes with it, and once anything on the page is changed that page is its own. **Take the common features**, which copied them once, is gone. Pages set up before, and those never set up, are as they were.
 - The **0-100 screen** and **Give way to ACC** are now switched after choosing a screen (all modes common, a drive mode, a BC page), in **Features on / off · place · size**. The row at the bottom of the first screen is gone; what was on stays on.
 - The **stock ACC area** is moved and sized in **Basic settings → Car settings → HUD and cluster** only: every screen shares it, so setting up one mode no longer changes it for all.
 - Tested on a PC, not yet in a car.

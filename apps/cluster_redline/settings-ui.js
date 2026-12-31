@@ -554,10 +554,6 @@ class SettingsPage{
  featShow(own){if(own)this.setValues(Object.assign(BF.unpack(own,this.featKeys(),k=>defaultOf(this.settings.schema,k)),{arrangeWas:own.was||'{}'}));}
  // what the setup keeps of them as it is saved
  featSave(e){return e.own?{features:this.featPack(k=>this.settings.get(k),true,e.left.filter(k=>this.settings.get(k)===e.snap[k]||this.settings.get(k)===undefined))}:null;}
- // the features as set in the menus, taken into the setup open now
- featDiffers(){const e=this.bcEdit;return !!e&&e.own&&e.kind!=='common'&&this.featKeys().some(k=>this.settings.get(k)!==undefined&&this.settings.get(k)!==e.snap[k]);}
- featTake(){const e=this.bcEdit;if(!e||!e.own)return;const v=this.previewRefresh();this.featKeys().concat('arrangeWas').forEach(k=>{if(e.snap[k]!==undefined)v[k]=e.snap[k];});e.left=BF.FOLLOW.slice();this.setValues(v);
-  this.layoutNote={at:Date.now(),text:'The features are as set in the menus now',good:true};this.changed();}
  // left: those the page leaves to the common ones (a screen of the phone without them)
  featPack(get,places,left){const v={arrangeWas:get('arrangeWas')};this.featKeys().forEach(k=>{v[k]=get(k);});return BF.pack(v,this.featKeys(),k=>defaultOf(this.settings.schema,k),places,left);}
  bcDone(){this.setPreview(false);this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;return this.bcSave();}
@@ -569,7 +565,7 @@ class SettingsPage{
  editTouched(e){return !e.start||Object.keys(e.start).some(k=>!PS.ACC.includes(k)&&!this.isNow(k,e.start[k]));}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);if(e.kind==='common'){this.commonSave(e);this.decoShown();return true;}
   this.accKeep(e);if(this.editSame(e)){this.editEnd(e,false);this.decoShown();return true;}const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
-  const was=all[e.hmi][e.page]||{},mod=!!was.from&&(was.mod===true||this.editTouched(e));all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null,mod?{mod:true}:null);this.settings.set(pk,JSON.stringify(all));
+  const was=(q=>q&&q.kind!=='common'?q:{})(all[e.hmi][e.page]),mod=!!was.from&&(was.mod===true||this.editTouched(e));all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null,mod?{mod:true}:null);this.settings.set(pk,JSON.stringify(all));
   // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
   // stayed on the common screen, another page's on the page shown
   this.editEnd(e,!!(e.bc&&e.step===e.page&&f&&f.nowOn(d)&&f.current()===e.page));this.decoShown();return true;}
@@ -2346,7 +2342,7 @@ class SettingsPage{
   // (1.7.9) its name, and what was there before the first one taken over (settings-deco.js beforeTaken)
   const taken=(o,was)=>({from:screen.name||tr('Received screen'),was:o&&o.from&&o.was?o.was:was});
   const own=()=>Object.assign(PS.screenOf(v),{features:this.featPack(k=>v[k],same,this.featKeys().filter(k=>v[k]===undefined&&!(PS.isPlace(k)&&!same)))});
-  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{}),now=BC.pagesOf(this.settings.get('bcHudPages'),g.hmi,'hud')[g.page];all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},own(),taken(now,now));return {bcHudPages:JSON.stringify(all)};}
+  if(g.kind==='bc'){const all=BC.parse(this.settings.get('bcHudPages'),{}),now=BC.pagesOf(this.settings.get('bcHudPages'),g.hmi,'hud')[g.page];all[g.hmi]=all[g.hmi]||{};all[g.hmi][g.page]=Object.assign({kind:'redline'},own(),taken(now.kind==='common'?null:now,now));return {bcHudPages:JSON.stringify(all)};}
   if(g.kind==='mode'){const all=D.modeSetupCopy(this.config(),'hud'),e=all[g.group];all[g.group]=Object.assign({out:'redline',screen:own()},taken(e,Object.assign({out:e.out},e.screen?{screen:e.screen}:null,e.over?{over:e.over}:null)));return {hudModeSetup:D.modeSetupText(all)};}
   // made on the other HUD: this HUD's own places of that layout, as with a layout chosen here
   const over=(at)=>same?v:Object.assign(this.designSwitch(v.hudDesign,'hud',at),v);
@@ -2891,9 +2887,7 @@ class SettingsPage{
   if(arr){const armed=!!this.arrangeReset&&Date.now()-this.arrangeReset.at<4000,shown=this.placeMode==='on',look=this.arrangeLook||'box';
    this.button(cv,local,tr('Show features on'),84,456,240,56,()=>this.arrangeShow(),shown,'show-on');
    [['dim','Faint'],['box','Outline']].forEach(([k,label],i)=>this.button(cv,local,tr(label),334+i*122,456,118,56,()=>this.arrangeShow(k),look===k,'look-'+k));if(!shown)[334,456].forEach(x=>cv.roundRect(x,456,118,56,8,[0,0,0,140]));
-   this.button(cv,local,tr(armed?'Press once more':'First place'),584,456,246,56,()=>this.arrangeDefault(),armed,'first-place');if(locked)cv.roundRect(584,456,246,56,8,[0,0,0,140]);
-   // (1.7.4) a setup whose features are not the ones set in the menus: those taken, with one press
-   if(this.featDiffers())this.button(cv,local,tr('Take the common features'),560,382,216,52,()=>this.featTake(),false,'feat-take',20);}
+   this.button(cv,local,tr(armed?'Press once more':'First place'),584,456,246,56,()=>this.arrangeDefault(),armed,'first-place');if(locked)cv.roundRect(584,456,246,56,8,[0,0,0,140]);}
   if(this.placeDisplay){this.layoutActions=local;targets.push.apply(targets,local);const bc=!!this.bcEdit;
    const by=arr?456:448,b2=arr?56:64;this.button(cv,targets,'Back',1210,by,158,b2,()=>this.back(),false,'back');this.button(cv,targets,tr('Done'),1378,by,158,b2,()=>bc?this.bcDone():this.placeDone(),false,'done');return;}
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);

@@ -15,7 +15,7 @@ function car(name){
  c.take=(w)=>{M.open(p,'hud',w);c.tap('deco-phone');c.tap('phone-0');c.tap('back');};return c;}
 const tr=S.tr,mod=' · '+tr('edited');
 { // the legend: each mark once at the top right, right of the HUD's state
- const c=car('야간'),said=c.home();for(const s of ['Follows the common one','Common, or set per mode','Kept for that screen'])assert(said.some((q)=>q.s===tr(s)&&q.y===154&&q.x>1000),s);
+ const c=car('야간'),said=c.home();for(const s of ['Follows the common one','Kept for that screen'])assert(said.some((q)=>q.s===tr(s)&&q.y===154&&q.x>1000),s);assert(!said.some((q)=>q.s===tr('Common + own')),'no setting of that kind on this screen');
  const at=said.find((q)=>q.s===tr('Same as common'));assert(at);assert.notStrictEqual(CAR.MARKS.common[1],CAR.MARKS.both[1]);
  c.p.selectTab(2);c.draw();assert(!c.said.some((q)=>q.s===tr('Follows the common one')),'not on the cluster');}
 for(const w of ['mode-sport','page-efficiency','mode-common']){const c=car('야간');assert(!c.has('야간'));c.take(w);assert(c.has('야간'),w);assert(!c.has(mod),w+': as it came');

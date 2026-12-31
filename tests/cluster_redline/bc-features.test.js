@@ -67,14 +67,38 @@ const sees = (c) => [c.hudWeather, c.hudHeadway, c.hudHeadwayOffsetX, c.hudHeadw
     M.step(c.p, 'place', 'hud', 'page-trip'); assert.strictEqual(c.v.hudWeatherOffsetX, moved); BC.recover({ schema, get: (k) => c.v[k], set: (k, x) => { c.v[k] = x; } }); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON); assert.strictEqual(c.v.hudWeatherOffsetX, dof('hudWeatherOffsetX')); c.p.bcEdit = null;
     // (1.7.4) another page's setup starts with the common ones and keeps them
     M.step(c.p, 'place', 'hud', 'page-gmeter'); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON); c.p.bcDone(); assert(!c.page('gmeter'), 'nothing changed: nothing kept'); M.step(c.p, 'place'); c.v.hudOffsetX = 5; c.p.bcDone(); assert.deepStrictEqual(sees(P.settings(BF.unpack(c.page('gmeter').features, FEAT, dof))), COMMON);
-    // the common features copied to the page: pressed twice; the layout stays, and they are its own from then on
-    M.open(c.p, 'hud', 'page-trip'); c.tap('deco-feat'); assert.notDeepStrictEqual(sees(c.hud()), COMMON); assert(/한 번 더/.test(c.said())); c.tap('deco-feat'); assert.deepStrictEqual(sees(c.hud()), COMMON); assert.strictEqual(c.hud().hudDesign, 'rl-calm'); c.v.hudWeather = 'rain'; assert.strictEqual(c.hud().hudWeather, 'always'); c.v.hudWeather = 'always';
     c.end();
 }
 // a page not shown now, taken over: the HUD stays, the page has it when BC comes there
 { const c = car(common, screen(made)); M.open(c.p, 'hud', 'page-media'); c.tap('deco-phone'); c.tap('phone-0'); assert.deepStrictEqual(sees(c.hud()), COMMON); c.f.here('media'); assert.deepStrictEqual(sees(c.hud()), MADE); c.end(); }
 // made for the other HUD size: what is on, with the common places and sizes
 { const c = car(common, screen(made, true)); M.open(c.p, 'hud', 'page-trip'); c.tap('deco-phone'); c.tap('phone-0'); const h = c.hud(); assert.deepStrictEqual([h.hudWeather, h.hudHeadway, h.hudHeadwayOffsetX, h.hudHeadwayScale], ['off', 'detail', 7, 100]); c.end(); }
+// (1.7.81, the user) a BC page follows the common screen, also as it changes later, until something is changed on it
+{
+    const c = car(Object.assign({ hudDesign: 'rl-arc', bcIndex: 0 }, common)), shows = () => [c.hud().hudDesign, ...sees(c.hud())], T = (s) => R('strings').tr(s);
+    const round = () => { for (let i = 0; i < 6; i++) c.f.press(); }, state = (p) => c.p.pageState({ d: 'hud', kind: 'bc', hmi: 'ID7', page: p })[0], homeCommon = (f) => { M.step(c.p, 'place', 'hud', 'mode-common'); f(); c.p.bcDone(); c.p.decoLeave(); };
+    round(); assert.notStrictEqual(c.hud().hudDesign, 'rl-arc', 'page 1, No change: what was there before'); assert.strictEqual(state('none'), T('No change'));
+    M.open(c.p, 'hud', 'page-none'); c.tap('kind-common'); assert.deepStrictEqual(shows(), ['rl-arc', ...COMMON], 'at once'); assert.strictEqual(state('none'), T('Same as common')); assert(c.said().includes(T('The same as the common screen'))); assert(!c.draw().some((b) => /deco-feat/.test(b.id)), 'no copying'); c.p.decoLeave();
+    c.f.press(); assert.strictEqual(c.hud().hudDesign, 'rl-needle', 'page 2 as it was'); for (let i = 0; i < 5; i++) c.f.press(); assert.deepStrictEqual(shows(), ['rl-arc', ...COMMON], 'round again');
+    // the common screen changed while the page shows, and while another one does
+    homeCommon(() => { c.v.hudOffsetX = 10; c.v.hudWeather = 'off'; }); assert.strictEqual(c.hud().hudOffsetX, 10); assert.strictEqual(c.hud().hudWeather, 'off'); c.f.press(); const two = c.hud().hudOffsetX;
+    homeCommon(() => { c.v.hudOffsetX = 20; c.v.hudWeather = 'always'; }); assert.strictEqual(c.hud().hudOffsetX, two, 'page 2 stays'); for (let i = 0; i < 5; i++) c.f.press(); assert.strictEqual(c.hud().hudOffsetX, 20);
+    // out of BC mode and back
+    c.drive('SPORT'); assert.strictEqual(c.hud().hudDesign, 'rl-arc'); assert.strictEqual(c.page('none').kind, 'common', 'still following'); c.drive('COMFORT'); assert.deepStrictEqual(shows(), ['rl-arc', ...COMMON]);
+    // opened and nothing changed: it follows; one thing changed: its own from then on
+    M.step(c.p, 'place', 'hud', 'page-none'); c.p.bcDone(); assert.strictEqual(c.page('none').kind, 'common'); M.step(c.p, 'place'); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON); c.v.hudWeather = 'off'; c.p.bcCancel(); assert.strictEqual(c.page('none').kind, 'common', 'Back');
+    M.step(c.p, 'place'); c.v.hudWeather = 'off'; c.p.bcDone(); assert.strictEqual(c.page('none').kind, 'redline'); assert.strictEqual(state('none'), T('Own screen')); assert.strictEqual(c.v.hudWeather, 'always', 'the common one stays'); assert.strictEqual(c.hud().hudWeather, 'off');
+    c.p.decoLeave(); homeCommon(() => { c.v.hudHeadway = 'detail'; c.v.hudOffsetX = 30; }); assert.strictEqual(c.hud().hudHeadway, 'simple', 'no longer following'); assert.strictEqual(c.hud().hudOffsetX, 20);
+    // followed again, and its own screen kept beside
+    M.open(c.p, 'hud', 'page-none'); c.tap('kind-common'); assert.deepStrictEqual([c.hud().hudWeather, c.hud().hudHeadway, c.hud().hudOffsetX], ['always', 'detail', 30]); c.tap('kind-redline'); assert.deepStrictEqual([c.hud().hudWeather, c.hud().hudHeadway, c.hud().hudOffsetX], ['off', 'simple', 20]); c.p.decoLeave();
+    // a page never set up: followed and back, the app's first screen again
+    M.open(c.p, 'hud', 'page-trip'); const first = c.p.pageState(c.p.deco)[0]; c.tap('kind-common'); assert.strictEqual(state('trip'), T('Same as common')); c.tap('kind-redline'); assert.strictEqual(state('trip'), first); assert.strictEqual(first, T('First screen')); c.p.decoLeave();
+    // a page with nothing on it made its own: the common screen as it is now, with its features
+    M.open(c.p, 'hud', 'page-none'); c.p.pageSet(c.p.deco, () => null); c.tap('kind-redline'); assert(c.page('none').design && c.page('none').features); c.v.hudHeadway = 'off'; c.f.here('none'); assert.strictEqual(c.hud().hudDesign, 'rl-arc'); assert.strictEqual(c.hud().hudHeadway, 'detail');
+    c.end();
+}
+// a screen from the phone taken over on a page that follows: back to before, it follows again
+{ const c = car(common, screen(made)); M.open(c.p, 'hud', 'page-trip'); c.tap('kind-common'); assert(!c.draw().some((b) => b.id === 'deco-before')); c.tap('deco-phone'); c.tap('phone-0'); c.p.phoneClose(); assert.deepStrictEqual(sees(c.hud()), MADE); c.tap('deco-before'); c.tap('deco-before'); assert.strictEqual(c.page('trip').kind, 'common'); assert.deepStrictEqual(sees(c.hud()), COMMON); c.end(); }
 // No change: the common features
 { const c = car(common, screen(made)); M.open(c.p, 'hud', 'page-trip'); c.tap('deco-phone'); c.tap('phone-0'); c.p.phoneClose(); c.tap('kind-keep'); assert.deepStrictEqual(sees(c.hud()), COMMON); c.end(); }
 // every page of both head units with one: a setup file still carries them

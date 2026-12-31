@@ -990,10 +990,10 @@ A value not received yet, or too old, shows as `--`. Missing values are never es
 With **BC mode** chosen for a drive mode, the Redline screen follows the stock BC pages as you step them with the **BC button** on the left stalk.
 
 - Choose **iDrive 7 / iDrive 8** in **Basic settings → Car settings → Car and units → iDrive version**, then press the page to decorate under **BC pages** on the first screen of HUD display setting.
-- **On the HUD**: **This screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
+- **On the HUD**: **Follow the common screen** (1.7.81: the common screen shows, also as it changes later) / **Its own screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
 - **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
 - **Feature settings** (1.7.72, on a drive mode's screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car; the turn zoom map and On the hour are set in their own menus.
-- **Take the common features** (pressed twice): copies the features of **All modes common** to this page once. Its design and extra values stay, and later changes of the common screen do not reach it. The stock ACC area is always common; since 1.7.81 it is moved in Car settings only.
+- A BC page that follows the common screen says **Same as common** in green on the first screen. Change anything on it and that page alone is its own: it follows the common screen no more. **Follow the common screen** takes it back, and what was made stays under **Its own screen**. **Take the common features**, which copied them once until 1.7.80, is gone. The stock ACC area is always common; since 1.7.81 it is moved in Car settings only.
 - A BC screen made with 1.7.3 or before and not changed since goes on showing the common features. Any change here keeps the features as they are then for that page too.
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
@@ -1074,9 +1074,9 @@ A screen taken over holds its design, extra values, places and sizes and also it
 
 In this example the phone's screen has the traffic light and the weather off, the turn signals on, and the headway moved to the left.
 
-To have just the features as on the common screen, press **Take the common features** on that page twice within 4 seconds. Its design and extra values stay; the common features as they are now are copied once.
+**To have a page just like the common screen**, press **Follow the common screen** on it (1.7.81). Its design, extra values and features are the common ones, also as they change later. Change anything there and it is kept for that page from then on. A screen made before is not deleted: **Its own screen** brings it back.
 
-![Take the common features](../screenshots/guide/phone-bc/8-car-common-en.jpg)
+![Follow the common screen](../screenshots/guide/phone-bc/8-car-common-en.jpg)
 
 #### Change it in the car afterwards
 
@@ -1111,7 +1111,7 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 
 **I took it over but the HUD is the same.** Check that the present drive mode is set to **BC mode**, and that the present BC page is the one you put the screen on. The car does not say which page shows, so the app follows the number of BC presses. If it is out of step, press the page the cluster shows, then **This page now**.
 
-**I moved a feature on the common screen and the BC page did not change.** A BC page keeps its features by itself. Change it on that page, or press **Take the common features**.
+**I moved a feature on the common screen and the BC page did not change.** A BC page keeps its features by itself. Change it on that page, or press **Follow the common screen**.
 
 **Does the screen go away when the connection is lost?** No. It is kept in the car and shows without the phone. It also stays in the car when you delete it on the phone.
 
