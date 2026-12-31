@@ -91,6 +91,8 @@ const sees = (c) => [c.hudWeather, c.hudHeadway, c.hudHeadwayOffsetX, c.hudHeadw
     c.p.decoLeave(); homeCommon(() => { c.v.hudHeadway = 'detail'; c.v.hudOffsetX = 30; }); assert.strictEqual(c.hud().hudHeadway, 'simple', 'no longer following'); assert.strictEqual(c.hud().hudOffsetX, 20);
     // followed again, and its own screen kept beside
     M.open(c.p, 'hud', 'page-none'); c.tap('kind-common'); assert.deepStrictEqual([c.hud().hudWeather, c.hud().hudHeadway, c.hud().hudOffsetX], ['always', 'detail', 30]); c.tap('kind-redline'); assert.deepStrictEqual([c.hud().hudWeather, c.hud().hudHeadway, c.hud().hudOffsetX], ['off', 'simple', 20]); c.p.decoLeave();
+    // the dots of what differs from the common screen, and what they mean: not on a page that follows
+    M.open(c.p, 'hud', 'page-none'); assert(c.said().includes(T('Different from all modes common'))); c.tap('kind-common'); assert(!c.said().includes(T('Different from all modes common'))); c.tap('kind-redline'); c.p.decoLeave();
     // a page never set up: followed and back, the app's first screen again
     M.open(c.p, 'hud', 'page-trip'); const first = c.p.pageState(c.p.deco)[0]; c.tap('kind-common'); assert.strictEqual(state('trip'), T('Same as common')); c.tap('kind-redline'); assert.strictEqual(state('trip'), first); assert.strictEqual(first, T('First screen')); c.p.decoLeave();
     // a page with nothing on it made its own: the common screen as it is now, with its features

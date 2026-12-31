@@ -271,7 +271,7 @@ const KO={
  'This page shows it as made, features too. The other pages keep the common features.':'폰에서 만든 그대로 기능까지 이 화면에 저장됩니다. 다른 BC 화면의 기능은 그대로입니다.','Own features':'기능 따로','To common?':'공통으로?',
  'The BC page shown now has its own features: change them in BC mode screens':'지금 BC 화면은 기능을 따로 씁니다: BC 모드 화면 설정에서 바꾸세요',
  'This drive mode shows it as made, features too. The other modes stay as they are.':'폰에서 만든 그대로 기능까지 이 주행 모드에 저장됩니다. 다른 모드는 그대로입니다.',
- 'Its own screen':'개별 화면',
+ 'Its own screen':'개별 화면','Different from all modes common':'모든 모드 공통과 다른 항목',
  'This drive mode has things of its own: change them in HUD display setting, that mode':'지금 주행 모드는 따로 정한 것이 있습니다: HUD 표시 설정에서 그 모드를 누르세요',
  'HUD arrangement changes the screen on the HUD now: {x}':'HUD 배치를 누르면 지금 HUD에 나오는 화면을 바꿉니다: {x}',
  'The suggested arrangement and From phone change the screen all modes share.':'추천 배치와 화면 받기는 모든 모드 공통 화면을 바꿉니다.',

@@ -229,7 +229,7 @@ const M={
   const wz=!hud&&e&&D.groupYield(cfg,t.group),waze=['deco-waze',tr('Give way to Map on cluster guidance')+': '+tr(wz?'On':'Off'),()=>this.wazeSwitch(),wz],wazeToo=!hud&&!!e&&(e.out==='bc'||MF.numberOf(e.out)>0);
   if(shows){
    this.decoPicture(cv,t,own,84,218,440,206);
-   const mus=design==='music',room=300,dot=diff||hud&&e&&this.modeWhole(e)?diff||this.decoDiff(t):null;
+   const mus=design==='music',room=300,dot=diff||hud&&(e&&this.modeWhole(e)||page&&page.kind==='redline')?diff||this.decoDiff(t):null;
    P.push(['deco-design',tr('Its design')+': '+o.designName(own,d),()=>this.decoStep('design'),false,dot&&dot.design]);
    if(mus&&hud)P.push(['deco-lyrics',tr('Choose the music look'),()=>this.decoStep('lyrics')]);else if(mus)P.push(['deco-lyrics',tr('Music look · extra values'),()=>this.decoStep('lyrics')]);
    else if(design==='lanes')P.push(['deco-lanelook',tr('Choose the lane look'),()=>this.decoStep('laneLook')]);
@@ -256,6 +256,8 @@ const M={
    if(shows)P.push(['deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',take]);else btn('deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',84,372,492,56,take,false,24);
    const w=t.kind==='common'?this.screenWas():page&&page.kind==='common'?null:(e||page).was,arm=t.kind==='common'?!!this.screenArmed&&Date.now()-this.screenArmed<ARM_MS:this.armed('taken');if(w&&shows){const b=['deco-before',tr(arm?'Press again':'Back to before'),()=>this.beforeTaken(),arm];if(P.length<6)P.push(b);else{const p=P[5];p[1]=tr('From phone');p[6]=0;b[6]=1;P.push(b);}}}   // (1.7.72) six already: the last place shared by two
   P.forEach((b,k)=>{if(!b)return;const half=b[6]!==undefined,i=half?5:k,x=544+(i%2)*500+(b[6]===1?250:0),y=218+(i>>1)*70;btn(b[0],b[1],x,y,half?242:492,62,b[2],!!b[3],25);if(b[4])cv.roundRect(x+477,y+1,14,14,7,AMBER);if(b[5])cv.roundRect(x,y,492,62,8,[0,0,0,140]);});
+  // (1.7.81, the user) what the dots say
+  if(P.some(b=>b&&b[4])){cv.roundRect(1046,427,12,12,6,AMBER);cv.text(tr('Different from all modes common'),1066,439,17,SOFT,LIT);}
   // two lines at the bottom: what was just done, else how this screen is kept
   const said=this.modeNote&&Date.now()-this.modeNote.at<5000?this.modeNote:null;
   if(this.armed('back'))notes.push([tr('Press Back again to take the changes back. Done keeps them.'),AMBER]);
