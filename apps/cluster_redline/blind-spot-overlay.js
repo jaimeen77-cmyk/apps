@@ -43,7 +43,18 @@ function paint(cv,w,h,side,color,white){
  const cx=X(31),cy=(red?18:26)*k;
  [4,7.5,11].forEach(r=>cv.arc(cx,cy,(r-1.1)*k,(r+1.1)*k,right?100:215,right?145:260,color));
 }
-function draw(w,h,side,color,white){const {Canvas}=require('./kit/canvas');const cv=new Canvas(w,h);cv.clear([0,0,0,0]);paint(cv,w,h,side,color,white);return cv;}
+// The sign on the HUD (the user's chosen mock-up): the two cars from above with light and shade (hud-art-lane.js), the other
+// one on its own light. paint() above stays for the first setup's small picture, whose canvas takes no pixels.
+function draw(w,h,side,color,white){
+ const {Canvas}=require('./kit/canvas'),art=require('./hud-art'),{shine}=require('./lane-plus'),cv=new Canvas(w,h);cv.clear([0,0,0,0]);
+ const k=Math.min(w/W,h/H),right=side==='right',red=color===RED,X=x=>(right?x:W-x)*k,c=red?[255,52,63]:[255,154,31];
+ const above=(name,mid,top,s)=>{const pw=108*s*k,ph=208*s*k;art.paint(cv,'lane/above-'+name+'-'+(pw<=22?20:pw<=44?40:80),X(mid)-pw/2,top*k,pw,ph);};
+ for(let y=1;y<H-1;y+=12.5)cv.roundRect(X(29)-0.95*k,y*k,1.9*k,Math.min(7.5,H-1-y)*k,0.95*k,white?WHITE_LANE:[143,190,226,255]);
+ const s=red?0.185:0.15,mid=red?46.2:48,top=red?22:31;                     // as large as ours once it is a warning
+ shine(cv,X(mid),(top+108*s)*k,(59.5-mid)*k,Math.min(130*s,H-1-top-108*s)*k,c,1);
+ [7,10.4,13.8].forEach((r,i)=>cv.arc(X(24.5),17*k,(r-1.1)*k,(r+1.1)*k,right?108:184,right?176:252,c.concat([Math.round(255*(1-i*0.18))])));
+ above(white?'silver':'blue',12,3,0.2);above(red?'red':'amber',mid,top,s);return cv;
+}
 class BlindSpotOverlay{
  constructor(client){this.client=client;this.layers={left:null,right:null};}
  // state: { left, right } 0 nothing / 1 a car there / 2 warning; dir: the turn signal; preview: both shown.
