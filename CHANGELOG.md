@@ -9,7 +9,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Sound: one of the car's sounds plays once as the hour turns, with or without a clock shown; a warning's sound comes first. Its number is chosen on the same screen or in Alert sounds, which now has 13 rows. No sound when the app starts just after the hour or the car's clock is set.
 - The hour is the Clock time setting's (Korean time in the Korean version).
 - New module `hour-chime.js`. Tested on a PC, not yet in a car. Tests cover every layout with a clock.
-- Phone app 1.50: the same settings, an "On the hour" (정각 알림) item under Weather in the HUD editor: the clock colour, the sound and its number. A screen keeps only what was chosen there; otherwise the car's own settings hold. Lead-car helper 0.15.57 carries it.
+- Phone app 1.50: the same settings, an "On the hour" (정각 알림) item under Weather in the HUD editor: the clock colour and the sound on or off; the sound's number is chosen in the car alone, where it is heard (the user). A screen keeps only what was chosen there; otherwise the car's own settings hold. Lead-car helper 0.15.57 carries it.
 
 ## HUD Redline 1.7.57 (Ramp, drawn anew)
 

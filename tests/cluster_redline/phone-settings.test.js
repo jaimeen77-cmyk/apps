@@ -27,8 +27,8 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
 // (1.7.58, phone app 1.50) on the hour: the car's own unless chosen here; the switch turns both off, and on only the clock
 {
     const e = new Engine(null, false), h = () => f(e, 'Hour'), names = () => O.rows(e, h()).map((r) => r.name); assert(h().on); assert.deepStrictEqual(names(), ['소리 알람', '시계 알림']); assert.strictEqual(O.summary(e, h()), '시계 색');
-    assert(!PS.HOUR.some((k) => k in e.values()), 'nothing chosen, nothing kept'); const own = { hourClock: 'off', soundHour: 'on', soundHourId: 29 }, c0 = car(own).take(e.values()); assert.deepStrictEqual(PS.HOUR.map((k) => c0[k]), ['off', 'on', 29], 'the car keeps its own');
-    row(e, 'Hour', '소리 알람').set(true); row(e, 'Hour', '소리 번호').set(42); const c = car({}).take(e.values()); assert.deepStrictEqual([c.soundHour, c.soundHourId], ['on', 42]); assert.strictEqual(O.summary(e, h()), '소리 42 · 시계 색');
+    assert(!PS.HOUR.some((k) => k in e.values()), 'nothing chosen, nothing kept'); const own = { hourClock: 'off', soundHour: 'on', soundHourId: 29 }, c0 = car(own).take(e.values()); assert.deepStrictEqual([c0.hourClock, c0.soundHour, c0.soundHourId], ['off', 'on', 29], 'the car keeps its own');
+    row(e, 'Hour', '소리 알람').set(true); assert.deepStrictEqual(names(), ['소리 알람', '시계 알림'], 'the number in the car alone'); const c = car({ soundHourId: 42 }).take(e.values()); assert.deepStrictEqual([c.soundHour, c.soundHourId], ['on', 42]); assert(!KEYS.includes('soundHourId')); assert.strictEqual(O.summary(e, h()), '소리 · 시계 색');
     e.flip(h(), false); assert(!h().on); const q = car({}).take(e.values()); assert.deepStrictEqual([q.hourClock, q.soundHour], ['off', 'off']); e.flip(h(), true); assert(h().on && !e.hourNow().sound);
 }
 // (1.7.16, phone app 1.32) the diesel's particulate filter: offered only once a diesel car has been connected

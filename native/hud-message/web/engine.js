@@ -302,7 +302,7 @@ class Engine {
     // (1.50, the user) on the hour, under the weather as in the car: nothing with a place of its own on the HUD, so no part to move.
     // Not chosen here: as the car has it, or as it is at first
     /** {clock, sound}: whether each is on. */
-    hourNow() { const of = (k) => (this.v[k] !== undefined ? this.v[k] : this.car && this.car[k] !== undefined ? this.car[k] : defaultOf(k)); return { clock: of('hourClock') !== 'off', sound: of('soundHour') === 'on', id: of('soundHourId') }; }
+    hourNow() { const of = (k) => (this.v[k] !== undefined ? this.v[k] : this.car && this.car[k] !== undefined ? this.car[k] : defaultOf(k)); return { clock: of('hourClock') !== 'off', sound: of('soundHour') === 'on' }; }
     hour() { const h = this.hourNow(); return { id: 'hour', key: 'Hour', name: tr('On the hour'), feature: true, on: h.clock || h.sound }; }
     members(k) { const l = this.features(); return GROUPS[k].map((x) => l.find((f) => f.key === x)).filter(Boolean); }
     groupOn(k) { return this.members(k).some((f) => f.on); }

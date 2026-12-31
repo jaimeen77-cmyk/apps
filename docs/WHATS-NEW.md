@@ -26,7 +26,7 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - **On the hour** is new under Weather in **Basic settings → HUD lamps**.
 - **Clock colour** (on at first): a clock shown on the HUD or the cluster is green for the hour's first minute.
 - **Sound** (off at first): one of the car's chimes plays once on the hour. Its number is chosen on this screen or in **Alert sounds**.
-- Phone app 1.50 has the same **On the hour** settings under Weather when you design a HUD screen. Update the phone app and the lead-car helper to 0.15.57 as well.
+- Phone app 1.50 switches the clock colour and the sound under Weather when you design a HUD screen; the sound number is chosen in the car, where you can hear it. Update the phone app and the lead-car helper to 0.15.57 as well.
 - Checked on a PC, not yet seen in a car.
 
 ## 1.7.57: the Ramp design
