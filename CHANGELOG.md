@@ -10,6 +10,14 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Kept with its vehicle type (`shiftAtEco`, `shiftAtAccel`, a word such as `petrol:6400`): another type has its own points. Limits: Acceleration 1,500 rpm under the default to 100 under the scale's end; Fuel economy 500 under to 1,500 over. While the engine is cold its lower rpm still comes first.
 - Nothing changes until it is set. Helper and phone app as before (no such setting on the phone, the user's choice). Tested on a PC, not yet in a car. Tests: `comfort-shift-rpm`, `profile-settings`.
 
+## HUD Redline 1.7.72 (the features' details for each drive mode and BC page, in the car)
+
+- The user: who does not use *All modes common* can set the features' details in the phone app only. True: a drive mode's and a BC page's menu had on / off, place and size; the colours, styles, limits and times were on the common menus alone, which a screen set apart does not follow.
+- New in the menu of a HUD drive mode and BC page: **Feature settings**, a list of the features (on ones underlined, off ones dim). Each opens the same screen as in Basic settings and the Navigation tab; what is chosen is kept with that mode or page only (chosen by the user), the other screens and the common one stay.
+- One for the car as before, said on the screen: the alert sounds, the headway distance correction and unit, the phone link itself, its weather and battery, the centre-box USB. The turn zoom map and On the hour are not in the list: a screen set up in the car follows their own menus.
+- The buttons for a place are left out there; the place has its own step. **From phone** and **Back to before** share one place in the menu.
+- Tested on a PC, not yet in a car. Helper and phone app as before. Test: `mode-details`.
+
 ## HUD Redline 1.7.71 (give way to ACC: everything that touches it; its box moves from every page)
 
 - The user, with the ACC on in their own car (`13 00 32` read as on): the fuel economy layout stayed over the car's ACC. Only the features (headway, lanes, traffic light, weather, 0-100, music) gave way; the layouts and the guidance never did.

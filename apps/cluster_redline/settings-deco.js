@@ -4,7 +4,7 @@
 // and a button for each thing. Mixed into the settings page (settings-ui.js). Each button's screen is a setup of its own (bcEdit:
 // begun by decoBegin, saved by bcSave), back in the menu when it ends. What a drive mode keeps: mode-own.js (the HUD: what
 // differs from the common screen), the whole screen for the cluster, which has no common one to choose.
-const D=require('./display-config'),RL=require('./redline-hud'),HUD=require('./hud-draw'),CLUSTER=require('./draw'),BC=require('./bc-follow'),BF=require('./bc-features'),MF=require('./mode-fav'),SP=require('./spread'),AB=require('./arrange-boxes');
+const D=require('./display-config'),RL=require('./redline-hud'),HUD=require('./hud-draw'),CLUSTER=require('./draw'),BC=require('./bc-follow'),BF=require('./bc-features'),PS=require('./phone-screens'),MF=require('./mode-fav'),SP=require('./spread'),AB=require('./arrange-boxes');
 const {ModeOwn,layoutKeys,valueOf}=require('./mode-own'),{tr}=require('./strings');
 const MODES={sport:'Sport',comfort:'Comfort',eco:'Eco',other:'Other modes'},ARM_MS=4000,LIT={literal:true},RED='#ef4050',WHITE='#f3f5f7',SOFT='#b8c5d4',DIM='#8d97a4',AMBER='#ffad45',GREEN='#7be08a';
 // the features by the settings they are made of, for "what is different"; the longest beginning counts
@@ -14,6 +14,16 @@ const nameOf=k=>{let best=null;NAMES.forEach(n=>{if(k.indexOf(n[0])===0&&(!best|
 // the part of the arrange screen a setting belongs to
 const PART_OF=[['hudWarm','Danger'],['hudTpms','Danger'],['hudIce','Danger'],['hudRest','Danger'],['hudBattery','Danger'],['hudDpf','Danger'],['hudCutin','Danger'],['hudVru','Danger'],['hudTrafficLight','Light'],['hudYieldAcc','Acc'],['linkKakao','Kakao'],['linkSms','Sms'],['linkTel','Tel'],['hudMsg','Msg'],['hudTurnSignals','Turn'],['hudTurnStyle','Turn'],['hudTurnColor','Turn']].concat(AB.FEATURE_PARTS.map(p=>[p.prefix,p.key]));
 const partOf=k=>{let best=null;PART_OF.forEach(n=>{if(k.indexOf(n[0])===0&&(!best||n[0].length>best[0].length))best=n;});return best?best[1]:null;};
+// (1.7.72, the user: "who does not use the common screen can set the details in the phone app only") the features' own screens, opened
+// while a mode's or a BC page's screen is set up, so what is chosen there is kept with it: [name, screen, on(cfg)]; on null: nothing to
+// switch. The turn zoom map and On the hour are left out: a screen set up in the car follows the common ones (bc-features.js FOLLOW)
+const on=k=>c=>c[k]==='on',notOff=k=>c=>!!c[k]&&c[k]!=='off',DETAILS=[
+ ['Navigation',[['Navigation display','navMode',c=>c.hudNavigationEnabled!==false],['Navigation colours','navColor',null],['Then · destination','navDest',null],['Traffic light','light',c=>c.hudTrafficLight!=='off']]],
+ ['Lamps',[['Lane lines','laneLines',on('hudLaneLines')],['Headway','headway',notOff('hudHeadway')],['Weather','weather',notOff('hudWeather')],['Music','music',notOff('hudMusic')],['Parking radar','pdc',on('hudPdc')],['Turn signals','turn',c=>c.hudTurnSignals==='on'||c.hudTurnBlindSpot==='on'],['Phone link','msg',on('hudMsg')]]],
+ ['Alerts',[['Cut-in','hudCutin',c=>c.hudCutin!=='off'],['Pedestrian / cyclist','hudVru',c=>c.hudVru!=='off'],['Vehicle alerts','carAlerts',c=>c.hudCarAlerts!=='off'],['Door-open warning','door',c=>c.hudDoorAlert!=='off'],['Tyre pressure','tpms',on('hudTpms')],['Ice warning','ice',c=>c.hudIce==='on'||c.hudIceCold==='on'],['Engine warm-up','warm',on('hudWarm')]]],
+ ['',[['Rest alert','rest',on('hudRest')],['Battery low','battery',on('hudBattery')],['DPF regeneration','dpf',on('hudDpf')]]]];
+// what of a feature's screen is one for the car, whichever screen is set up
+const SHARED={music:'Centre-box USB',headway:'the distance correction and unit',msg:'phone link on / off, weather and battery'},SOUNDS=['hudCutin','hudVru','door','tpms','ice','rest','battery'];
 const hmiOf=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 
 module.exports=function(o){   // o: {effective(raw), defaults, defaultOf(schema,k), designName(cfg,d), jam, options, waze, cached, vector}
@@ -133,6 +143,7 @@ const M={
  decoStep(open){const t=this.deco;t.choice=this.choice;this.decoArmed=null;this.arrangeUndo=null;this.decoBegin();this.draft=null;
   if(open==='place'){this.placeDisplay=t.d;this.placeMode='off';this.layoutKind=null;this.open='layout';this.layoutPart=0;this.layoutParam=0;this.choice=0;this.layoutSelected=new Set();this.sizeAxis='both';this.setPreview(true);}
   else if(open==='design'){this.open='rlDesign';this.choice=Math.max(0,o.designList(t.d,this.config()).indexOf(o.designNow(this.config(),t.d)));}
+  else if(open==='featList'){this.open='featList';this.choice=0;}
   else if(open==='lyrics'){this.openLyrics();return;}
   else if(open==='laneLook'){this.openLaneLook();return;}
   else{this.open='auxMode';this.choice=this.auxChoice();}
@@ -209,6 +220,7 @@ const M={
    else if(design==='lanes')P.push(['deco-lanelook',tr('Choose the lane look'),()=>this.decoStep('laneLook')]);
    else if(design!=='guide'&&design!=='none')P.push(['deco-aux',tr('Extra values')+': '+this.auxText(cv,own,d,room),()=>this.decoStep('aux'),false,dot&&dot.aux]);else P.push(null);
    P.push(['deco-place',tr(hud?'Features on / off · place · size':'Place · size'),()=>this.decoStep('place'),false,dot&&(dot.layout.length||dot.feats.length)]);
+   if(hud&&t.kind!=='common')P.push(['deco-detail',tr('Feature settings'),()=>this.decoStep('featList'),false,dot&&dot.feats.some(k=>!PS.isPlace(k)&&!/Hidden$/.test(k))]);
    if(t.kind==='common')P.push(['deco-arrange',tr(this.arrangeUndo?'Undo the arrangement':'Suggested arrangement'),()=>this.decoArrange(),!!this.arrangeUndo]);
    else if(hud&&e)P.push(e.screen||e.over?['deco-follow',tr(this.armed('follow')?'Press again':'Follow the common screen'),()=>this.followCommon(),this.armed('follow')]:['deco-following',tr('Following the common screen'),()=>{},false,false,true]);   // (the user) dim, not gone
    else if(hud)P.push(['deco-feat',tr(this.armed('feat')?'Press again':'Take the common features'),()=>this.pageFeatures(),this.armed('feat')]);
@@ -228,8 +240,8 @@ const M={
   const take=()=>{t.choice=this.choice;this.modeNote=null;this.decoArmed=null;this.phoneOpen({d,kind:t.kind==='common'?'hud':t.kind,group:t.group,hmi:t.hmi,page:t.page});};
   if(hud){while(shows&&P.length<4)P.push(null);
    if(shows)P.push(['deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',take]);else btn('deco-phone',tr('From phone')+' ('+tr('phone app · QR')+')',84,372,492,56,take,false,24);
-   const w=t.kind==='common'?this.screenWas():(e||page).was,arm=t.kind==='common'?!!this.screenArmed&&Date.now()-this.screenArmed<ARM_MS:this.armed('taken');if(w&&shows)P.push(['deco-before',tr(arm?'Press again':'Back to before'),()=>this.beforeTaken(),arm]);}
-  P.forEach((b,i)=>{if(!b)return;const x=544+(i%2)*500,y=218+(i>>1)*70;btn(b[0],b[1],x,y,492,62,b[2],!!b[3],25);if(b[4])cv.roundRect(x+477,y+1,14,14,7,AMBER);if(b[5])cv.roundRect(x,y,492,62,8,[0,0,0,140]);});
+   const w=t.kind==='common'?this.screenWas():(e||page).was,arm=t.kind==='common'?!!this.screenArmed&&Date.now()-this.screenArmed<ARM_MS:this.armed('taken');if(w&&shows){const b=['deco-before',tr(arm?'Press again':'Back to before'),()=>this.beforeTaken(),arm];if(P.length<6)P.push(b);else{const p=P[5];p[1]=tr('From phone');p[6]=0;b[6]=1;P.push(b);}}}   // (1.7.72) six already: the last place shared by two
+  P.forEach((b,k)=>{if(!b)return;const half=b[6]!==undefined,i=half?5:k,x=544+(i%2)*500+(b[6]===1?250:0),y=218+(i>>1)*70;btn(b[0],b[1],x,y,half?242:492,62,b[2],!!b[3],25);if(b[4])cv.roundRect(x+477,y+1,14,14,7,AMBER);if(b[5])cv.roundRect(x,y,492,62,8,[0,0,0,140]);});
   // two lines at the bottom: what was just done, else how this screen is kept
   const said=this.modeNote&&Date.now()-this.modeNote.at<5000?this.modeNote:null;
   if(this.armed('back'))notes.push([tr('Press Back again to take the changes back. Done keeps them.'),AMBER]);
@@ -249,6 +261,22 @@ const M={
   btn('back',tr(this.armed('back')?'Press again':'Back'),1210,448,158,64,()=>this.decoBack(),this.armed('back'),26);btn('done',tr('Done'),1378,448,158,64,()=>this.decoLeave(),false,28);
   this.layoutActions=local;targets.push.apply(targets,local);
  },
+ // ---- (1.7.72) the features' details of this screen
+ featOpen(k,i){const e=this.bcEdit;if(!e)return;e.detail=k;e.detailAt=i;if(k==='dpf')this.settings.set('dpfPageUntil',Date.now()+30*60000);if(k==='msg'){this.shareIndex=0;this.settings.set('msgPageUntil',Date.now()+30*60000);}this.open=k;this.choice=0;this.changed();},
+ // Back from a feature's screen: the list; from the list: kept, as each step of the menu is
+ featBack(){const e=this.bcEdit;this.open='featList';this.choice=e.detailAt||0;e.detail=null;if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');this.changed();},
+ // beside the title of a feature's screen
+ featNote(cv){const k=this.bcEdit.detail,more=SHARED[k]||(SOUNDS.includes(k)?'the sound':''),s=tr('Kept for this screen only')+(more?' · '+tr('for every screen')+': '+tr(more):'');cv.text(s,1536,k==='headway'?110:124,18,GREEN,{literal:true,align:'right'});},
+ drawFeatList(cv,cfg,targets){const local=[];
+  {const title=this.decoName(this.deco)+' · '+tr('Feature settings');cv.text(title,100,126,30,RED,LIT);const x=100+cv.textWidth(title,30,LIT)+30;this.fitText(cv,tr('Kept for this screen only'),1536,124,20,GREEN,1536-x,{align:'right'});}
+  DETAILS.forEach(([name,list],r)=>{const y=146+r*74;if(name){cv.roundRect(72,y+20,4,20,2,'#ff5d6b');this.fitText(cv,tr(name),84,y+37,21,'#ff8b95',84,{font:'bold'});}
+   list.filter(f=>f[1]!=='dpf'||D.isDiesel()).forEach(([label,open,is],i)=>{const x=172+i*195,at=local.length;this.button(cv,local,tr(label),x,y,185,64,()=>this.featOpen(open,at),false,'feat-'+open,23);
+    if(is&&is(cfg))cv.roundRect(x+16,y+55,153,3,1.5,'#3ddc84');else if(is)cv.roundRect(x,y,185,64,8,[0,0,0,95]);});});
+  // the danger alerts together: what is under them, their border and background (under their list otherwise)
+  this.underButton(cv,local,cfg,'hudDangerHides',757,368,380);this.boxButton(cv,local,cfg,'danger',1147,368,380);
+  cv.roundRect(100,462,26,3,1.5,'#3ddc84');cv.text(tr('On'),134,470,18,SOFT,LIT);cv.text(tr('dim: off'),200,470,18,DIM,LIT);
+  this.fitText(cv,tr('Turn zoom map and On the hour: set in their own menus, every screen follows'),100,500,19,AMBER,1090);
+  this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);},
  // the arrange screen: the parts that differ from the common screen (a small dot), for a drive mode's setup
  decoDots(){const e=this.bcEdit;if(!e||e.kind!=='mode'||e.display!=='hud')return null;const c=this.modeOwn().changes(k=>this.settings.get(k),this.commonRaw('hud')),feats=new Set(c.feats.map(partOf));
   return p=>p.kind&&p.kind!=='arnav'?feats.has(p.key)||p.kind==='msg'&&feats.has('Msg'):c.layout.some(k=>k.indexOf('hud'+p.key)===0&&/^(OffsetX|OffsetY|WidthScale|HeightScale|Hidden|Scale|ScaleX|ScaleY)$/.test(k.slice(3+p.key.length)));}

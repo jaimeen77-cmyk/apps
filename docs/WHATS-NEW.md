@@ -28,6 +28,13 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 - Changed under **Acceleration**, the red zone starts at the same rpm. **Fuel economy** keeps its own rpm and leaves the red zone alone. The rpm scale does not change.
 - Nothing changes until you set it. Tested on a PC, not yet in a car.
 
+## 1.7.72: feature settings for each drive mode and BC page
+
+- The menu of a drive mode or a BC page has a new button, **Feature settings**: colours, styles, alert limits and times, set in the car. Before, this took the phone app.
+- What you change is kept for that mode or page only. The common screen and the others stay.
+- The alert sounds, the headway distance correction and the phone link on / off are one for the car, as before. The turn zoom map and On the hour are set in their own menus and every screen follows.
+- Tested on a PC, not yet in a car.
+
 ## 1.7.71: everything that touches the stock ACC area is hidden
 
 - **HUD · give way to ACC**: with the ACC on, every picture that touches the stock ACC area is hidden. Before, the HUD layouts (fuel economy and the others) and the guidance stayed. Parts beside the area keep showing.

@@ -326,6 +326,9 @@ const KO={
  'Redline steps aside, so the car\'s own display or Map on cluster shows.':'레드라인이 비켜서 순정 화면이나 Map on cluster 지도가 보입니다.',
  'The screen made here is kept.':'여기서 만든 화면은 지워지지 않습니다.',
  'phone app · QR':'폰 앱 · QR',
+ // (1.7.72) a mode's or a BC page's feature settings
+ 'Feature settings':'기능 상세 설정','Kept for this screen only':'이 화면에만 저장','for every screen':'모든 화면 공통','the sound':'소리','the distance correction and unit':'거리 보정·단위','phone link on / off, weather and battery':'연동 켜짐/꺼짐·날씨·배터리','Navigation colours':'길안내 색상','Then · destination':'다다음·목적지','Lamps':'표시등',
+ 'Turn zoom map and On the hour: set in their own menus, every screen follows':'확대지도·정각 알림은 원래 메뉴에서 바꾸면 모든 화면이 함께 따라갑니다','Position / size: one menu back, Features on / off · place · size.':'위치 / 크기: 꾸미기 화면 → 기능 켜기 · 위치 · 크기',
  'It follows the common screen again':'이제 모든 모드 공통을 따릅니다',
  'The common features are copied to this page':'공통 기능을 이 화면에 가져왔습니다',
  'Press Back again to take the changes back. Done keeps them.':'바꾼 것을 되돌리려면 한 번 더 누르세요. 그대로 두려면 완료를 누르세요.',
