@@ -7,7 +7,7 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - The user asked for a proper check of 1.7.74; it found these.
 - QR log collection with its QR on: "The same in every drive mode and BC page" was drawn over the QR code (the Korean one was not read by a QR reader on the PC). The mark stands beside the title there now, as on Phone link.
 - HUD lamps: "Sounds, evening mode" went to the sounds only. Two buttons now, one to each.
-- Old ways in the menus: Vehicle alerts' line on the camera list, and the phone page for a camera file (helper 0.15.69).
+- Old ways in the menus: Vehicle alerts' line on the camera list, and the phone pages for a camera file and for the logs (helper 0.15.69).
 - Navigation colours while a drive mode or BC page is set up: the mark covered "Arrow style" in English; it stands at the bottom now, and has the mark outside of that too.
 - Marks: Lyrics timing has One for the car while a screen is set up too; the calibration's box size has Common + own; the turn zoom map's line and On the hour's say what follows what.
 - Left by a tab from a feature's Position / size, the next one's Back no longer comes to that feature's screen.

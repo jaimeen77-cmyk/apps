@@ -108,7 +108,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 4. [Basic settings](#4-basic-settings): [Car settings](#4-0-car-settings-and-the-marks-1774) (app, settings per driver, vehicle type and units, alert sounds, QR log collection), HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [on the hour](#on-the-hour) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way to Map on cluster guidance
-7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
+7. [Nav display setting](#7-nav-display-setting): navigation display, colours, turn zoom map, traffic light
 8. [Favorites](#8-favorites)
 9. [What shows on the HUD, at a glance](#9-what-shows-on-the-hud-at-a-glance)
 10. [The lead-car helper and the car's values](#10-the-lead-car-helper-and-the-cars-values)
@@ -234,7 +234,7 @@ What the car has only one of is in one place: **Basic settings → Car settings*
 | HUD and cluster | Hide Map ([5-5](#5-5-hud--hide-map)), stock ACC area ([5-6](#5-6-hud--give-way-to-acc)), the BC page at the app start, 0-100 runs ([5-4](#5-4-0-100-screen)); side lanes and a song without lyrics on the cluster (with the cluster's menu on) |
 | Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration, movement and map on the cluster |
 
-The screens of headway, music, the phone link, the turn zoom map and 0-100 have a button (**in Car settings ›**) that goes straight there; the HUD lamps and Alerts lists have one for the sounds and evening mode. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
+The screens of headway, music, the phone link, the turn zoom map and 0-100 have a button (**in Car settings ›**) that goes straight there; the HUD lamps list has one to the sounds and one to evening mode, the Alerts list one to the sounds. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
 
 The mark beside a setting's name says how far it reaches.
 
@@ -875,7 +875,7 @@ The texts for replies and declined calls are changed in the phone app's **알림
 - KakaoTalk, texts and calls are also in Basic -> HUD position / size -> **HUD arrangement** (1.6.78).
 - A message covers only its own place; the layout beside it stays (1.6.84; the whole HUD before).
 - **Emoji** show between the letters (1.6.71, HUD message app 1.2), as the phone draws them. KakaoTalk's own emoji, told by names such as "(슬픔)", become the closest ordinary ones (app 1.3). A **picture** in the phone's notification shows at the right of the text; when KakaoTalk only writes that a photo or a sticker was sent, there is none to show.
-- **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once in the caller's place. The setting is in Basic, Settings per driver.
+- **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once in the caller's place. The setting is in Basic → Car settings → App and driver → Settings per driver.
 - **While the phone rings** a line at the top left of the message's place (1.6.84; at the bottom before) says who calls (the number when not saved; KakaoTalk's VoiceTalk and FaceTalk too), and goes when it is answered or over. It comes before a message, which waits. Calls and VoiceTalk can be switched off apart in the phone app. The car's own call card on the HUD comes first.
 - **Position / size in HUD arrangement** moves and resizes KakaoTalk, texts and calls as one, whichever is selected (1.6.84); each is switched on and off by itself, also for one drive mode or BC page (1.7.10): the preview is the opened message, the largest; the sender's line, the caller and the phone's other news show at its top left corner. The letters stay as large whatever its size: a larger one shows more of the message. At 100 % it is a sixth of the HUD, at its upper right at first; only its own place is covered, the layout beside it stays. A place set before 1.6.84: press First place twice and set it again.
 - **Message text size** (1.6.84, on the car's Phone link screen): the message's letters, 60 to 150 %; smaller shows more rows at once. A sample shows on the HUD for 8 s when it is changed.
@@ -1352,7 +1352,6 @@ An amber line under the tab says what the cluster does now and why; look here fi
 | Navigation display | when the app's turn guidance shows on the HUD; received turns; position check. [7-1](#7-1-navigation-display) |
 | Navigation colour | arrow and text colours, arrow style. [7-2](#7-2-navigation-colour) |
 | Turn zoom map | the phone navigation's map enlarged on the HUD before a turn (1.7.46). [7-4](#7-4-turn-zoom-map) |
-| Speed cameras | where the vehicle alerts' speed cameras come from. [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
 | Vehicle alerts check line | the amber line under the tab: signals received |
 
 The places and sizes of the navigation (direction, text, lane guidance) and the vehicle alerts are set in HUD arrangement ([4-5](#4-5-hud-position--size-cluster-position--size)); navigation scales width and height together.
