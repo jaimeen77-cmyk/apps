@@ -1,4 +1,4 @@
-# HUD Redline 1.7.74 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.75 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.68**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.74** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.69**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.75** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -234,7 +234,7 @@ What the car has only one of is in one place: **Basic settings → Car settings*
 | HUD and cluster | Hide Map ([5-5](#5-5-hud--hide-map)), stock ACC area ([5-6](#5-6-hud--give-way-to-acc)), the BC page at the app start, 0-100 runs ([5-4](#5-4-0-100-screen)); side lanes and a song without lyrics on the cluster (with the cluster's menu on) |
 | Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration, movement and map on the cluster |
 
-Where a setting was, a button (**in Car settings ›**) goes straight there. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
+The screens of headway, music, the phone link, the turn zoom map and 0-100 have a button (**in Car settings ›**) that goes straight there; the HUD lamps and Alerts lists have one for the sounds and evening mode. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
 
 The mark beside a setting's name says how far it reaches.
 
@@ -314,7 +314,7 @@ The mark beside a setting's name says how far it reaches.
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
 
-[Evening mode](#4-7-evening-mode) and [Alert sounds](#alert-sounds) are in **Car settings** since 1.7.74; the button at the bottom goes there.
+[Evening mode](#4-7-evening-mode) and [Alert sounds](#alert-sounds) are in **Car settings** since 1.7.74; the two buttons at the bottom go there.
 
 Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
 
@@ -1489,7 +1489,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 |---|---|---|---|
 | Redline HUD screen | HUD display setting → the drive mode | stock | in modes set to Redline app |
 | Navigation (direction, text, lanes) | NAV display setting | all modes | while the navigation sends turns |
-| Vehicle alerts | NAV display setting | always | at speeding, zones, speed cameras |
+| Vehicle alerts | Basic settings → Alerts | always | at speeding, zones, speed cameras |
 | Lead-car headway | HUD lamps → Lead-car headway | off | with a car ahead |
 | Moving-off alert | Lead-car headway | quick | 3 s when the car ahead moves off |
 | Lane picture | HUD lamps → Lane lines | off | while lines are seen |

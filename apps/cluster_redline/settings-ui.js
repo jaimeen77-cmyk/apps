@@ -155,6 +155,7 @@ const MUSIC_ITEM={key:'hudMusic',label:'Music',type:'action'};
 const PDC_ITEM={key:'hudPdc',label:'Parking radar',type:'action'};
 // (1.4.41) the alerts' sounds, one screen: each on / off and Listen (the sound itself set by the user's choice)
 // (1.7.58, the user) on the hour: a sound, and the colour of a clock that is shown (hour-chime.js)
+const PLACE_RETURNS=['zoomReturn','msgReturn','pdcReturn','musicReturn','dangerReturn','roadReturn','restReturn','batteryReturn','dpfReturn','iceReturn','tpmsReturn','warmReturn','weatherReturn','accReturn'];
 const HOUR_ITEM={key:'hourAlert',label:'On the hour',type:'action'};
 const SOUND_ITEM={key:'alertSounds',label:'Alert sounds',type:'action'};
 const ALERT_SOUNDS=[['soundDoor','Door open while driving (repeats)'],['soundBlind','Blind spot warning (red)'],['soundLightGo','Green light Go'],['soundLeadGo','Lead car moving off'],['soundCutin','Cut-in'],['soundVru','Pedestrian / cyclist'],['soundLane','Over the lane line (red)'],['soundHeadway','Headway red'],
@@ -319,7 +320,8 @@ class SettingsPage{
  dpfEnd(){if(this.settings.get('dpfPageUntil'))this.settings.set('dpfPageUntil',0);}
  zoomEnd(){['zoomMapPageUntil','zoomMapCalUntil'].forEach(k=>{if(this.settings.get(k))this.settings.set(k,0);});if(this.settings.get('zoomMapTestNear')==='on')this.settings.set('zoomMapTestNear','off');}
  endPairing(){this.dpfEnd();this.zoomEnd();if(this.settings.get('msgPageUntil'))this.settings.set('msgPageUntil',0);}
- selectTab(i){this.phoneEnd();this.helperLeave();this.endPairing();this.editLeave();if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.deco=null;this.draft=null;this.choice=0;this.changed();}
+ // (1.7.75) left by a tab: no Position / size screen has a menu to come back to any more
+ selectTab(i){PLACE_RETURNS.forEach(k=>{this[k]=false;});this.phoneEnd();this.helperLeave();this.endPairing();this.editLeave();if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='layout'||this.open==='layoutPresets'||this.open==='place'||this.settings.get('layoutPreview')){this.open=this.open==='place'?null:this.open;this.placeMode='off';this.setPreview(false);}this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.sub=null;this.tab=Math.max(0,Math.min(this.lockOpen&&driveLockable()?LOCK_TAB:FAV_TAB,i|0));if(this.tab===LOCK_TAB)this.lockFocus=0;this.favArmed=null;this.focus=0;this.open=null;this.deco=null;this.draft=null;this.choice=0;this.changed();}
  // The settings screen left without Back (Home, another app, screen off): end Position / size so its
  // preview never stays on the HUD or cluster.
  leave(){this.phoneEnd();if(this.open==='helper'&&this.helper.step==='done')this.helperClose();this.endPairing();this.editLeave();if(this.open==='carPhone'||this.open==='phoneApp'){this.open=null;this.choice=0;}this.arrangeUndo=null;if(this.favTry)this.endFavTry(false);if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}if(this.open==='place'){this.open=null;this.placeDisplay=null;this.placeMode='off';this.setPreview(false);}if(this.open==='layout'||this.open==='layoutPresets'){this.placeDisplay=null;this.placeMode='off';this.setPreview(false);this.open=null;this.layoutKind=null;this.draft=null;this.resetArmed=false;this.presetMessage='';this.choice=0;this.changed();}else if(this.settings.get('layoutPreview'))this.setPreview(false);}
@@ -739,7 +741,8 @@ class SettingsPage{
     this.button(cv,targets,tr('Danger alerts')+' · '+tr('Position / size'),84,448,346,64,()=>{this.dangerReturn=true;this.openLayout('features','Danger');},false,'danger-place');this.underButton(cv,targets,cfg,'hudDangerHides',442,448,370);this.boxButton(cv,targets,cfg,'danger',824,448,370);}
    this.backButton(cv,targets);}
   if(this.tab===0&&!this.sub)this.scopeLegend(cv);
-  if(this.sub==='hudLamps'||this.sub==='hudAlerts')this.carLink(cv,targets,this.sub==='hudLamps'?'Sounds, evening mode':'Alert sounds',this.sub==='hudLamps'?700:84,this.sub==='hudLamps'?448:300,500,64,this.sub==='hudLamps'?'cgSound':'cgSound','alertSounds');
+  if(this.sub==='hudLamps'||this.sub==='hudAlerts'){if(this.sub==='hudAlerts')this.carLink(cv,targets,'Alert sounds',84,300,500,64,'cgSound','alertSounds');
+   else [['Alert sounds','cgSound','alertSounds'],['Evening mode','cgApp','evening']].forEach(([l,g,k],i)=>this.button(cv,targets,tr(l)+' ›',700+i*255,448,245,64,()=>this.carGo(g,k),false,'go-'+k,22));}
   if(this.tab>0)require('./settings-bg').mark(cv,W,H);
   if(this.tab===3)cv.text(HUD_WARNING,84,492,19,'#91a1b6');
  }
@@ -1206,7 +1209,7 @@ class SettingsPage{
   cv.text(tr('Clock colour on the hour'),100,254,24,'#f3f5f7',L);
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*160,214,150,60,()=>{this.settings.set('hourClock',o[0]);this.changed();},(on?'on':'off')===o[0],'hourClock-'+o[0]));
   cv.roundRect(756,214,474,60,8,'#000000');cv.text('12:59',800,257,38,'#f4f7fb',{font:'num',literal:true});cv.text(tr('→'),950,255,28,'#91a1b6',L);cv.text('13:00',1040,257,38,on?require('./hour-chime').HOUR:'#f4f7fb',{font:'num',literal:true});
-  [tr('Clock colour: a clock on the HUD or the cluster (a clock layout or the Clock readout) is green for the hour\'s first minute.'),tr('Without a clock shown nothing is added to the screen.'),tr('Sound: plays once on the hour, also without a clock shown. The number is also under Alert sounds.')].forEach((l,i)=>cv.text(l,100,326+i*32,20,i?'#a8b6c8':'#c1cddd',L));
+  [tr('Clock colour: a clock on the HUD or the cluster (a clock layout or the Clock readout) is green for the hour\'s first minute.'),tr('Without a clock shown nothing is added to the screen.'),tr('Sound: plays once on the hour, also without a clock shown. Its number is one for the car (Alert sounds).')].forEach((l,i)=>cv.text(l,100,326+i*32,20,i?'#a8b6c8':'#c1cddd',L));
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
  // (1.6.8, the user) Rest alert: off or the hours of driving, again every 30 min or once; the driving time now
@@ -1480,7 +1483,7 @@ class SettingsPage{
  // (1.7.35, the user) where the HUD's features are set: a BC page and a drive mode set up by itself have their own. On the lists, and
  // beside the title of each feature's screen
  apartNote(cv){if(this.featIn()){this.featNote(cv);return;}if(this.bcEdit)return;const list=!this.open&&(this.tab===3||this.sub==='hudLamps'||this.sub==='hudAlerts');if(!list&&!(this.open&&(APART_NOTE.includes(this.open)||ROAD_ITEMS[this.open])))return;
-  const s=tr(this.open==='zoomMap'?'These settings are shared by every mode and BC screen; the place is kept for each':'BC mode and modes set apart: set them in HUD display setting');if(list)cv.text(s,this.tab===3?84:100,this.tab===3?460:484,20,'#ffad45',{literal:true});else if(this.open==='navColor')cv.text(s,100,484,18,'#ffad45',{literal:true});else{const y=this.open==='headway'?110:124;cv.text(s,1536,y,18,'#ffad45',{literal:true,align:'right'});CAR.mark(cv,'both',1536-cv.textWidth(s,18,{literal:true})-12-CAR.markWidth(cv,'both',15),y,15);}}
+  const s=tr(this.open==='zoomMap'?'Every screen follows these unless changed there; the place is each screen\'s own':'BC mode and modes set apart: set them in HUD display setting');if(list)cv.text(s,this.tab===3?84:100,this.tab===3?460:484,20,'#ffad45',{literal:true});else if(this.open==='navColor')cv.text(s,112+CAR.mark(cv,'both',100,484,15),484,18,'#ffad45',{literal:true});else{const y=this.open==='headway'?110:124;cv.text(s,1536,y,18,'#ffad45',{literal:true,align:'right'});CAR.mark(cv,'both',1536-cv.textWidth(s,18,{literal:true})-12-CAR.markWidth(cv,'both',15),y,15);}}
  whenTitle(cv,cfg,title,key){cv.text(WHEN(key,cfg),100+cv.textWidth(title,32,{literal:true})+26,124,20,'#a8b6c8',{literal:true});}
  // Speed cameras (1.7.5, the user): where the cameras come from, and a file of the driver's own to fill the list up
  // (the helper's /cams page, cams.js; merged by speed-cams.js). It stays on this car.
@@ -1529,7 +1532,7 @@ class SettingsPage{
   cv.text(tr('Vehicle alerts'),100,126,32,'#ef4050',{literal:true});this.whenTitle(cv,cfg,tr('Vehicle alerts'),'CarAlert');
   cv.text(tr('What to alert'),100,184,24,'#f3f5f7',{literal:true});
   [['speed','Speeding'],['school','School zone'],['camera','Speed camera']].forEach((o,i)=>this.button(cv,local,tr(o[1]),420+i*310,146,300,56,()=>{const l=kinds.filter(k=>k===o[0]?!has(k):has(k));this.settings.set('hudCarAlerts',l.length===3?'all':l.length?l.join('+'):'off');this.changed();},has(o[0]),'caralert-'+o[0]));
-  cv.text(tr('The camera list and its source: Navigation display settings → Speed cameras.'),100,262,18,'#c1cddd',{literal:true});
+  cv.text(tr('The camera list and its source: Car settings → Cameras and turn zoom map → Speed cameras.'),100,262,18,'#c1cddd',{literal:true});
   cv.text(tr('Hidden: while it shows, the HUD parts it overlaps go out of the way. Not hidden: they stay.'),100,292,18,'#c1cddd',{literal:true});
   {const a=this.alertStatus(cfg);if(a)cv.text(a,100,424,19,'#ffad45',{literal:true});}
   {const B=require('./badge-box'),was=B.on('car')?'on':'off',on=B.has(cfg,'car');cv.roundRect(100,306,240,82,10,[0,0,0,255]);
@@ -1871,7 +1874,7 @@ class SettingsPage{
   const step=(k,by,R)=>()=>{const c=ZM.calOf(this.config(),link);put({[k]:Math.max(R.lo!==undefined?R.lo:-R[k],Math.min(R.hi!==undefined?R.hi:R[k],c[k]+by*R.step))});};
   cv.text(tr('Calibration'),100,126,30,'#ef4050',L);cv.text(tr('The HUD shows the map while this is open: put the car on the red cross.'),100+cv.textWidth(tr('Calibration'),30,L)+24,125,19,'#c1cddd',L);
   // (1.7.48) each box size has its own values
-  cv.text(tr('Box size'),1098-cv.textWidth(tr('Box size'),20,L),123,20,'#c1cddd',L);Object.keys(ZM.SIZES).forEach((k,i)=>this.button(cv,local,tr(ZM.SIZES[k]),1114+i*140,94,132,42,()=>set('hudZoomMapSize',k),cfg.hudZoomMapSize===k,'zoomcal-size-'+k,22));
+  cv.text(tr('Box size'),1098-cv.textWidth(tr('Box size'),20,L),123,20,'#c1cddd',L);CAR.mark(cv,'both',1088-cv.textWidth(tr('Box size'),20,L)-CAR.markWidth(cv,'both',14),122,14);Object.keys(ZM.SIZES).forEach((k,i)=>this.button(cv,local,tr(ZM.SIZES[k]),1114+i*140,94,132,42,()=>set('hudZoomMapSize',k),cfg.hudZoomMapSize===k,'zoomcal-size-'+k,22));
   Object.keys(ZM.LINKS).forEach((k,i)=>this.button(cv,local,tr(ZM.LINKS[k]),84+i*200,142,192,50,()=>set('zoomMapLink',k),link===k,'zoomcal-link-'+k,24));
   D.ZOOM_NAVS.forEach((n,i)=>this.button(cv,local,tr(ZM.NAMES[n]),504+i*206,142,198,50,()=>set(link==='C'?'zoomMapNavC':'zoomMapNavA',n),cal.nav===n,'zoomcal-nav-'+n,24));
   // the values, large
@@ -2742,7 +2745,7 @@ class SettingsPage{
   if(part){const l=this.layoutParts(),c=this.config(),i=part==='Msg'?Math.max(l.findIndex(p=>p.kind==='msg'&&partOn(c,p)),l.findIndex(p=>p.kind==='msg')):l.findIndex(p=>p.key===part);   // Msg: the one place of KakaoTalk, texts and calls
    if(i>=0)this.selectLayoutPart(i,true);}}
  // (1.6.16, the user) Done in a Position / size screen: out of it and of the Position / size menu, back to the menu list
- placeDone(){this.arrangeUndo=null;['zoomReturn','msgReturn','pdcReturn','musicReturn','dangerReturn','roadReturn','restReturn','batteryReturn','dpfReturn','iceReturn','tpmsReturn','warmReturn','weatherReturn','accReturn'].forEach(k=>{this[k]=false;});
+ placeDone(){this.arrangeUndo=null;PLACE_RETURNS.forEach(k=>{this[k]=false;});
   if(this.gridOn){this.gridOn=false;this.settings.set('layoutPreview','');}
   this.open=null;this.placeDisplay=null;this.placeMode='off';this.layoutKind=null;this.choice=0;this.setPreview(false);this.changed();}
  openPlace(kind){this.sizeAxis='both';this.layoutKind=kind;this.open='layout';this.layoutPart=0;this.layoutParam=0;this.choice=0;this.layoutSelected=new Set();this.setPreview(true);this.changed();}

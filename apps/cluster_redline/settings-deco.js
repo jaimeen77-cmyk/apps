@@ -264,7 +264,7 @@ const M={
  // Back from a feature's screen: the list; from the list: kept, as each step of the menu is
  featBack(){const e=this.bcEdit;this.open='featList';this.choice=e.detailAt||0;e.detail=null;if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');this.changed();},
  // beside the title of a feature's screen
- featNote(cv){const e=this.bcEdit,k=e.detail,s=tr('Kept for this screen only'),kind=e.kind==='common'?'common':'own',y=k==='headway'?110:124;cv.text(s,1536,y,18,GREEN,{literal:true,align:'right'});CAR.mark(cv,kind,1536-cv.textWidth(s,18,LIT)-12-CAR.markWidth(cv,kind,15),y,15);},
+ featNote(cv){const e=this.bcEdit,k=e.detail,s=tr('Kept for this screen only'),kind=e.kind==='common'?'common':'own',y=k==='headway'?110:124;if(this.open==='navColor'){cv.text(s,112+CAR.mark(cv,kind,100,484,15),484,18,GREEN,LIT);return;}cv.text(s,1536,y,18,GREEN,{literal:true,align:'right'});CAR.mark(cv,kind,1536-cv.textWidth(s,18,LIT)-12-CAR.markWidth(cv,kind,15),y,15);},
  drawFeatList(cv,cfg,targets){const local=[];
   {const title=this.decoName(this.deco)+' · '+tr('Feature settings');cv.text(title,100,126,30,RED,LIT);const x=100+cv.textWidth(title,30,LIT)+30;this.fitText(cv,tr('Kept for this screen only'),1536,124,20,GREEN,1536-x,{align:'right'});}
   DETAILS.forEach(([name,list],r)=>{const y=146+r*74;if(name){cv.roundRect(72,y+20,4,20,2,'#ff5d6b');this.fitText(cv,tr(name),84,y+37,21,'#ff8b95',84,{font:'bold'});}
