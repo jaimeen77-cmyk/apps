@@ -27,6 +27,7 @@ const LIST = [
     ['Pdc', '', 'S', 'From R until you have parked'],
     ['Door', '', 'S', 'While a door, the hood or the trunk is open'],
     ['Launch', '', 'S', 'Always while switched on'],
+    ['Hour', '', 'B', 'On the hour, 1 min, with a clock shown'],   // (1.7.58)
     ['Danger', '', 'B', 'Only when there is a danger'],
     ['hudCutin', '', 'B', 'Up to 2 s when a car cuts in'],
     ['hudVru', '', 'B', 'Up to 2 s with a pedestrian or cyclist ahead'],
@@ -43,7 +44,7 @@ const LIST = [
     ['hudWarm', 'hudWarmShow=10s', 'B', '10 s at each start with the engine cold'],
     ['hudWarm', '', 'S', 'Until the engine oil is warm'],
 ];
-const KEYS = { hudLaneLines: 'LaneLines', hudHeadway: 'Headway', hudTrafficLight: 'Light', hudCarAlerts: 'CarAlert', hudMsg: 'Msg', hudWeather: 'Weather', hudMusic: 'Music', turn: 'Turn', navDisplayMode: 'Direction', hudPdc: 'Pdc', hudZoomMap: 'ZoomMap', hudDoorAlert: 'Door', hudLaunch: 'Launch', hudDanger: 'Danger', Warm: 'hudWarm' };
+const KEYS = { hudLaneLines: 'LaneLines', hudHeadway: 'Headway', hudTrafficLight: 'Light', hudCarAlerts: 'CarAlert', hudMsg: 'Msg', hudWeather: 'Weather', hourAlert: 'Hour', hudMusic: 'Music', turn: 'Turn', navDisplayMode: 'Direction', hudPdc: 'Pdc', hudZoomMap: 'ZoomMap', hudDoorAlert: 'Door', hudLaunch: 'Launch', hudDanger: 'Danger', Warm: 'hudWarm' };
 /** '' where there is nothing to say. key: a feature (arrange-boxes.js) or its settings row. */
 function when(key, cfg) {
     const k = KEYS[key] || key, l = LIST.filter((x) => x[0] === k), r = l.find((x) => { const [s, v] = x[1].split('='); return !s || String(cfg[s]) === v; }) || l[0], { tr } = require('./strings');

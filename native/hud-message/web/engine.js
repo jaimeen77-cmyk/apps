@@ -298,7 +298,12 @@ class Engine {
     // guidance's parts with the traffic light. (1.28) the danger alerts, with the engine warm-up, are one feature in one place
     /** The list of the page. (1.28, the user, from the car's HUD arrangement: "in this order") every feature by itself, as there; the
      *  danger alerts are one. The guidance's parts still know each other (toggleIn): switched on after all were off, one comes alone. */
-    items() { return this.features().map((f) => (f.key === 'Danger' ? Object.assign({}, f, { group: true }) : f)); }
+    items() { const l = this.features().map((f) => (f.key === 'Danger' ? Object.assign({}, f, { group: true }) : f)), i = l.findIndex((f) => f.key === 'Weather'); l.splice(i < 0 ? l.length : i + 1, 0, this.hour()); return l; }
+    // (1.50, the user) on the hour, under the weather as in the car: nothing with a place of its own on the HUD, so no part to move.
+    // Not chosen here: as the car has it, or as it is at first
+    /** {clock, sound}: whether each is on. */
+    hourNow() { const of = (k) => (this.v[k] !== undefined ? this.v[k] : this.car && this.car[k] !== undefined ? this.car[k] : defaultOf(k)); return { clock: of('hourClock') !== 'off', sound: of('soundHour') === 'on', id: of('soundHourId') }; }
+    hour() { const h = this.hourNow(); return { id: 'hour', key: 'Hour', name: tr('On the hour'), feature: true, on: h.clock || h.sound }; }
     members(k) { const l = this.features(); return GROUPS[k].map((x) => l.find((f) => f.key === x)).filter(Boolean); }
     groupOn(k) { return this.members(k).some((f) => f.on); }
     // the guidance's parts have one switch together besides their own (hudNavigationEnabled): off, each keeps its own
@@ -323,7 +328,7 @@ class Engine {
         });
     }
     /** A feature's switch in the list. */
-    flip(f, on) { if (GROUPS.Guide.includes(f.key)) this.toggleIn('Guide', f, on); else if (f.group) this.toggleGroup(f.key, on); else this.toggle(f.id, on); }
+    flip(f, on) { if (f.key === 'Hour') this.put(on ? { hourClock: 'on' } : { hourClock: 'off', soundHour: 'off' }); else if (GROUPS.Guide.includes(f.key)) this.toggleIn('Guide', f, on); else if (f.group) this.toggleGroup(f.key, on); else this.toggle(f.id, on); }
     toggleGroup(k, on) {
         this.groupDo(k, () => {
             const l = this.members(k); if (!on) return l.forEach((f) => this.toggle(f.id, false));

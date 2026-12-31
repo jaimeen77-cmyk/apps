@@ -12,6 +12,8 @@ const dangers = () => DANGER.filter(([k]) => k !== 'hudDpf' || D.isDiesel());
 const Box = require('car/badge-box'), { when } = require('car/when'), OVER = '떠 있는 동안 겹치는 표시';
 const UNIT = { psi: 'psi', bar: 'bar', kpa: 'kPa' }, SHOW = [['always', '계속'], ['10s', '10초만']], ROAD = '차선 표시를 끄면 알림창, 켜면 차선 그림', UNDER = [['on', '가려짐'], ['off', '안 가려짐']];
 const LOOKS = { hudLaneLook: [['basic', '기본'], ['plus', '기본+'], ['8bit', '8비트']], hudHeadway: [['simple', '간단히'], ['detail', '자세히']], hudHeadwayDepart: [['off', '꺼짐'], ['faster', '1 m'], ['quick', '1.5 m'], ['relaxed', '3 m']], hudWeather: [['always', '항상'], ['change', '바뀔 때만']], hudMusic: [['on', '항상'], ['change', '새 노래만 3초']] };
+// the numbers the car's own alert sounds start with (policy.js); any other is chosen in the car
+const SOUNDS = [0, 2, 6, 12, 16, 29, 42, 55];
 /** The rows of a feature, or [] when there is nothing to set. */
 function rows(E, f) {
     const cfg = E.config(), out = [];
@@ -66,6 +68,12 @@ function rows(E, f) {
     if (f.key === 'Direction') { pick('나오는 주행 모드', 'navDisplayMode', [['all', '모든 모드'], ['excludeSport', '스포츠 빼고']]); pick('화살표 모양', 'navArrowStyle', [['icon', '3D'], ['drawn', '기본'], ['glow', '글로우']]); colour('화살표 색', 'navColor', D.NAV_COLORS); flip('거리 칸', 'navSteps'); flip('가까우면 빨강', 'navNear');
         const ON = [['on', '켜짐'], ['off', '꺼짐']]; pick('다다음 안내', 'navThen', ON); pick('경로 재탐색 알림', 'navReroute', ON); }
     if (f.key === 'Text') colour('글자 색', 'navTextColor', D.NAV_COLORS);
+    // (1.50) on the hour; the car's sounds have no names, only numbers, and are heard in the car alone
+    if (f.key === 'Hour') {
+        const h = E.hourNow(), lever = (name, k, note, on) => out.push({ type: 'switch', name, note, on, set: (x) => E.put({ [k]: x ? 'on' : 'off' }) });
+        lever('소리 알람', 'soundHour', '정각에 차에서 한 번 울립니다. 시계가 없어도 울립니다', h.sound); lever('시계 알림', 'hourClock', '떠 있는 시계가 정각부터 1분 동안 초록색으로 바뀝니다', h.clock);
+        if (h.sound) pick('소리 번호', 'soundHourId', Array.from(new Set(SOUNDS.concat(h.id))).sort((a, b) => a - b).map((x) => [x, String(x)]));
+    }
     if (f.key === 'Music') own('나오는 때', 'hudMusic');
     if (f.key === 'Pdc') { flip('가까운 칸 빛', 'hudPdcGlow'); pick(OVER, 'hudPdcClear', UNDER); }
     if (f.key === 'ZoomMap') { pick('크기', 'hudZoomMapSize', [['mini', '작게'], ['small', '보통'], ['big', '크게']]); pick('나오는 때', 'hudZoomMapAt', [[300, '300 m 전부터'], [500, '500 m 전부터']]); flip('가까워지면 더 확대', 'hudZoomMapNear', '100 m까지 조금씩 20 % 더 크게'); }
@@ -86,10 +94,11 @@ function summary(E, f) {
     if (f.key === 'Light') return cfg.hudLightGo === 'off' ? '출발 알림 꺼짐' : '초록불 출발 알림';
     if (f.key === 'CarAlert') return list(KINDS.map(([k, name]) => D.alertHas(cfg.hudCarAlerts, k) && name));
     if (f.key === 'Weather') return said('hudWeather'); if (f.key === 'Music') return said('hudMusic');
+    if (f.key === 'Hour') { const h = E.hourNow(); return list([h.sound && '소리 ' + h.id, h.clock && '시계 색']); }
     if (f.key === 'ZoomMap') return list([{ mini: '작게', big: '크게' }[cfg.hudZoomMapSize] || '보통', cfg.hudZoomMapAt + ' m 전부터']);
     const s = E.sides(f); if (s.length) return s.every((x) => x.on) ? '좌우 모두' : s.some((x) => x.on && /Left$/.test(x.key)) ? '왼쪽만' : '오른쪽만';
     return '켜짐';
 }
 /** Whether a limit in these rows is left to the car. */
-const leaves = (E, f) => { const has = { LaneLines: ['hudLaneSensitivity'], Direction: ['navThen', 'navReroute'], Danger: [E.v.hudTpms !== 'off' && 'hudTpmsLow', E.v.hudIce !== 'off' && 'hudIceTemp', E.v.hudIceCold !== 'off' && 'hudIceColdTemp', E.v.hudRest !== 'off' && 'hudRestHours', E.v.hudRest !== 'off' && 'hudRestRepeat', E.v.hudBattery !== 'off' && 'hudBatteryLow', E.v.hudWarm !== 'off' && 'hudWarmOil', E.v.hudWarm !== 'off' && 'hudWarmRpm'] }[f.key] || []; return (f.key !== 'Danger' || E.groupOn('Danger')) && has.some((k) => k && E.v[k] === undefined); };
+const leaves = (E, f) => { const has = { Hour: ['hourClock', 'soundHour', E.hourNow().sound && 'soundHourId'], LaneLines: ['hudLaneSensitivity'], Direction: ['navThen', 'navReroute'], Danger: [E.v.hudTpms !== 'off' && 'hudTpmsLow', E.v.hudIce !== 'off' && 'hudIceTemp', E.v.hudIceCold !== 'off' && 'hudIceColdTemp', E.v.hudRest !== 'off' && 'hudRestHours', E.v.hudRest !== 'off' && 'hudRestRepeat', E.v.hudBattery !== 'off' && 'hudBatteryLow', E.v.hudWarm !== 'off' && 'hudWarmOil', E.v.hudWarm !== 'off' && 'hudWarmRpm'] }[f.key] || []; return (f.key !== 'Danger' || E.groupOn('Danger')) && has.some((k) => k && E.v[k] === undefined); };
 module.exports = { when: (E, f) => when(f.key, E.config()), rows, summary, leaves };

@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.58 (on the hour)
+
+- The user: an "On the hour" (정각 알림) row under Weather in HUD lamps, with a sound and the clock's colour, the colour on and the sound off by default.
+- Clock colour: a clock that is shown, on the HUD or the cluster (the Calm clock, Classic dial and Retro VU meters layouts and the Clock readout), is green for the hour's first minute (the VFD layout, green itself, yellow; the Classic dial's hands dark green). Nothing is added to a screen without a clock. A nixie clock is the plain bold one in that minute.
+- Sound: one of the car's sounds plays once as the hour turns, with or without a clock shown; a warning's sound comes first. Its number is chosen on the same screen or in Alert sounds, which now has 13 rows. No sound when the app starts just after the hour or the car's clock is set.
+- The hour is the Clock time setting's (Korean time in the Korean version).
+- New module `hour-chime.js`. Tested on a PC, not yet in a car. Tests cover every layout with a clock.
+- Phone app 1.50: the same settings, an "On the hour" (정각 알림) item under Weather in the HUD editor: the clock colour, the sound and its number. A screen keeps only what was chosen there; otherwise the car's own settings hold. Lead-car helper 0.15.57 carries it.
+
 ## HUD Redline 1.7.57 (Ramp, drawn anew)
 
 - The user, from Figma drawings: Ramp (G80 M3/M4) lit from above, on the HUD and the cluster. The band starts slightly blue, then white, yellow and red towards the redline, with a soft light at its end; the part ahead is glass, yellow and red near the redline. The alert blocks and square figures have a light gradient; unlit blocks show the colour they will have.
