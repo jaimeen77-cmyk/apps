@@ -1,4 +1,4 @@
-# HUD Redline 1.7.60 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.61 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.59**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.60** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.60**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.61** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -323,7 +323,7 @@ Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-posi
 
 - **Bends**: the road bends as far as the steering wheel is turned: the bend being driven now, not the one ahead. At any speed, in a car park and at junctions too (1.6.67). With the turn signal on only from 20 degrees of wheel, so a lane change hardly bends it. In the first 20 s or so of driving, while the wheel's straight-ahead angle is learned, a gentle bend may not show. On a right bend the numbers move to the top left.
 - **A frame round the car ahead**: cyan, amber when close, red when dangerous.
-- **The road up to it** takes that amber or red while closing in on it.
+- **The road up to it** takes that amber or red while closing in on it: chevrons in Basic+, stripes in 8-bit (1.7.61).
 - **Turn arrows**: three amber arrows on the side of the turn signal, flashing with the lamp. **More settings** can turn them off (1.6.90).
 
 **8-bit** draws the same in large dots: the car ahead violet (a truck green), others blue-grey; people, cyclists and motorbikes each have their own figure (1.6.64). The car ahead is not drawn nearer than 13 m; its number goes on counting.

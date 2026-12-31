@@ -8,7 +8,7 @@ esbuild.build({
         b.onResolve({ filter: /^car\// }, (a) => { const f = path.join(car, a.path.slice(4)); return { path: [f, f + '.js'].find((x) => fs.existsSync(x) && fs.statSync(x).isFile()) }; });
         b.onResolve({ filter: /^(fs|path|zlib|events)$/ }, (a) => ({ path: path.join(here, 'shim', a.path + '.js') }));
         // its picture files are chosen by name while running: said here one by one, so that they come into the bundle
-        b.onLoad({ filter: /\/hud-art\.js$/ }, (a) => { const from = "require(SET_FILES[st] || './hud-art-cars')", s = fs.readFileSync(a.path, 'utf8'); if (!s.includes(from)) throw new Error('hud-art.js: its pictures are read in another way now'); return { contents: s.replace(from, "({ nav: () => require('./hud-art-nav'), neon: () => require('./hud-art-neon'), veh: () => require('./hud-art-veh') }[st] || (() => require('./hud-art-cars')))()"), loader: 'js' }; });
+        b.onLoad({ filter: /\/hud-art\.js$/ }, (a) => { const from = "require(SET_FILES[st] || './hud-art-cars')", s = fs.readFileSync(a.path, 'utf8'); if (!s.includes(from)) throw new Error('hud-art.js: its pictures are read in another way now'); return { contents: s.replace(from, "({ nav: () => require('./hud-art-nav'), neon: () => require('./hud-art-neon'), veh: () => require('./hud-art-veh'), lane: () => require('./hud-art-lane') }[st] || (() => require('./hud-art-cars')))()"), loader: 'js' }; });
         b.onResolve({ filter: EMPTY }, () => ({ path: path.join(here, 'shim/none.js') }));
         b.onResolve({ filter: /^\./ }, (a) => (HEAVY.test(a.path) && a.importer.startsWith(car) ? { path: path.join(here, 'shim/none.js') } : undefined));
     } }],

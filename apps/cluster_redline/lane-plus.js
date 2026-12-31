@@ -94,7 +94,7 @@ function draw(v, w, h, hold) {
             // the closing speed clear of the road beside it, smaller where the picture is narrow
             if (L.closing) { const s = (L.closing > 0 ? '+' : '') + Math.round(L.closing) + ' km/h', side = at(F * EYE / (19 - HZ) - D, lf ? LANE / 2 + 0.1 : -LANE / 2 - 0.1)[0], room = (lf ? side : PW - side) - 2, tw = cv.textWidth(s, 13, { font: 'bold' }); cv.text(s, x, 28, Math.max(10, Math.min(13, 13 * room / tw)), css(lcol), o); } }
         if (go) { cv.triangle([[r[0] - 4, r[1] - r[3] - 3.5], [r[0] + 4, r[1] - r[3] - 3.5], [r[0], r[1] - r[3] - 8.5]], css(GREEN)); cv.text(tr('Moving off'), 0.5, 14, 17, css(GREEN), { font: 'bold', literal: true }); } }
-    if (wide) ['left', 'right'].forEach((s) => { const b = v.blind && v.blind[s]; if (b) put(CAR_D, s === 'left' ? LANE : -LANE, 3, { w: own * 0.88, glow: b === 2 ? RED : AMBER }); });
+    if (wide) ['left', 'right'].forEach((s) => { const b = v.blind && v.blind[s]; if (b) put(CAR_D, s === 'left' ? LANE : -LANE, 3, { w: own * 0.9, glow: b === 2 ? RED : AMBER }); });
     glow(CX, at(CAR_D, 0)[1] - 1, own * 0.72, own * 0.2, [223, 234, 246], 0.5);
     const [, by, cw, ch] = put(CAR_D, 0, 3, { own: true, w: own, dy: white ? 2 : 0 });
     // the turn signal: our rear lamp on that side, three arrows out past the car
