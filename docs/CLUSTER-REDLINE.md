@@ -1,4 +1,4 @@
-# HUD Redline 1.7.57 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.58 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -105,7 +105,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 1. [Install](#1-install)
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
-4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
+4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [on the hour](#on-the-hour) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, hide Map, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way to Map on cluster guidance
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.56**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.57** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.57**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.58** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -289,6 +289,7 @@ It opens by itself once, the first time the app is opened after a new install. F
 | [Lead-car headway](#lead-car-headway) | Off | a badge with the time gap, distance and closing speed to the car ahead, and the moving-off alert |
 | [Traffic light](#traffic-light) | On | the colour the front camera sees, the left-turn arrow, the green light alert, the public list |
 | [Weather](#weather) | Off | the weather the front camera recognises and the outside temperature |
+| [On the hour](#on-the-hour) | clock colour on, sound off | on the hour a clock that is shown changes colour, with a sound if you like |
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
 | [Evening mode](#4-7-evening-mode) | Off | after sunset the HUD's and the cluster's colours change (here since 1.7.43, before on Basic itself) |
@@ -416,6 +417,22 @@ What the picture shows:
 - The bottom **Camera:** line shows the weather now or why none comes (helper not connected, helper 0.11.2 needed, nothing received yet, weather unknown).
 - Its default place is right of the traffic light.
 
+#### On the hour
+
+![On the hour](../screenshots/cluster_redline/manual/t0-hour-en.jpg)
+
+Since 1.7.58. Basic settings → HUD lamps → **On the hour**.
+
+| Item | Choices | What it does |
+|---|---|---|
+| Sound on the hour | **Off** (default) / On, `<` `>`, Listen | One of the car's chimes plays once on the hour, also without a clock shown. The number is the same setting as the **On the hour** row in [Alert sounds](#alert-sounds). |
+| Clock colour on the hour | Off / **On** (default) | A clock on the HUD or the cluster (a clock layout or the Clock readout) is green for the hour's first minute. |
+
+- Without a clock shown nothing is added to the screen.
+- The VFD layout, green itself, shows it in yellow; the Classic dial's hands turn dark green.
+- The hour is that of **Clock time** (Korean time or the head unit's).
+- If the app starts just after the hour, only the colour shows, without the sound.
+
 #### Parking radar
 
 ![Parking radar](../screenshots/cluster_redline/manual/t0-pdc-en.jpg)
@@ -481,6 +498,7 @@ Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of 
 | Ice warning | as the [ice warning or cold tyres](#ice-warning-and-cold-tyres) alert shows |
 | Rest alert | as [Take a break](#rest-alert) shows (and each time again, every 30 min) |
 | Battery low | as [Battery low](#battery-low) shows (once at the start) |
+| On the hour | once on the hour (the same setting as the sound in [On the hour](#on-the-hour)) |
 
 - Each sounds once as its warning starts; at most one every 1.5 s; one held back plays while its warning lasts.
 - A sound comes only with its warning on. **Listen** works standing still.

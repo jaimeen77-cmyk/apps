@@ -159,6 +159,7 @@ function tpmsLowIn(unit,value,from){const B={psi:14.5038,bar:1,kpa:100},bar=valu
 const ICE_PARTS=[{key:'Ice',label:'Ice and cold tyres',prefix:'hudIce',scale:'hudIceScale',w:270,h:96}],ICE_TEMPS=[1,2,3,4,5],ICE_COLD_TEMPS=[10,15,20,25];
 const iceRect=dangerRect;
 Object.assign(defaults,{hudBadgeBox:'on',hudDangerBox:'same',hudCarAlertBox:'same'});
+Object.assign(defaults,{hourClock:'on'});   // (1.7.58) On the hour: the clock's colour (hour-chime.js)
 Object.assign(defaults,{eveningMode:'off'});   // (1.6.29) Evening mode: off / b / rb / gb / glow (1.6.31) (evening.js)
 Object.assign(defaults,{hudIce:'off',hudIceTemp:3,hudIceCold:'off',hudIceColdTemp:15,hudIceShow:'10s',hudIceOffsetX:0,hudIceOffsetY:0,hudIceScale:100,hudIceHidden:false});
 Object.assign(defaults,{hudTpms:'off',hudTpmsUnit:'psi',hudTpmsLow:34,hudTpmsShow:'10s',hudTpmsOffsetX:0,hudTpmsOffsetY:0,hudTpmsScale:100,hudTpmsHidden:false});
@@ -281,6 +282,7 @@ function normalize(raw,out){
  out.navUniformScale=out.hudNavWidthScale;
  // Clock: Korean time (UTC+9) unless chosen otherwise in the Korean version (the head unit's own clock is
  // usually UTC); the English version keeps the head unit's time.
+ out.hourClock=raw.hourClock==='off'?'off':'on';
  out.clockZone=['auto','utc9'].includes(raw.clockZone)?raw.clockZone:require('./strings').language()==='ko'?'utc9':'auto';
  // (1.4.54) the Korean edition has no Animation on the HUD (Korea's rule against video while driving): a saved one falls back
  out.hudAnimation=raw.hudAnimation==='on'?'on':'off';out.clusterMenu=raw.clusterMenu==='on'?'on':'off';out.driveLock=raw.driveLock==='off'?'off':'on';out.rpmFrameRate=RPM_FRAME_RATES.includes(Number(raw.rpmFrameRate))?Number(raw.rpmFrameRate):20;out.rpmStep=RPM_STEPS.includes(Number(raw.rpmStep))?Number(raw.rpmStep):30;   /* (1.6.3) the rpm drawn moves on by this much */   // (1.6.2, the user) the rpm gauge's frames while the rpm moves, in Hidden settings

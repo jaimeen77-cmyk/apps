@@ -48,7 +48,7 @@ function readouts(state,d){
   let value='--',tone='text';
   if(id==='torque'||id==='power'){const x=g[id];value=x&&isNum(x.value)?String(Math.round(x.value)):'--';}
   else if(id==='gear')value=require('./aux-draw').gearText(state.gear);
-  else if(id==='clock')value=typeof v.clock==='string'?v.clock:'--:--';
+  else if(id==='clock'){value=typeof v.clock==='string'?v.clock:'--:--';if(v.hour&&v.clock)tone='hour';}   // (1.7.58) on the hour (hour-chime.js)
   else if(id==='oil'||id==='outside'||id==='coolant'||id==='gearbox'){if(isNum(v[id])){value=Math.round(v[id])+'°';const t=v[id];
    // cold / hot: oil under 70 / over 130, coolant (1.3.106) under 60 / over 115, gearbox oil under 50 / over 120
    if(id==='oil')tone=t<70?'cold':t>130?'hot':'text';else if(id==='coolant')tone=t<60?'cold':t>115?'hot':'text';else if(id==='gearbox')tone=t<50?'cold':t>120?'hot':'text';}}
@@ -86,6 +86,8 @@ function ggOf(state,d){const a=state.aux||{},t=ggTrack[d||'hud']||(ggTrack[d||'h
 // The Calm clock's time and date (1.3.71): Korean time or the head unit's, as the Clock readout (Clock time setting).
 function calmClock(state){const cfg=state.config||{},now=new Date(isNum(state.now)?state.now:Date.now()),utc9=cfg.clockZone==='utc9',t=utc9?new Date(now.getTime()+9*3600000):now;
  return {h:utc9?t.getUTCHours():t.getHours(),m:utc9?t.getUTCMinutes():t.getMinutes(),mo:(utc9?t.getUTCMonth():t.getMonth())+1,day:utc9?t.getUTCDate():t.getDate(),wd:utc9?t.getUTCDay():t.getDay()};}
+// (1.7.58) a layout's own clock on the hour: drawn in the hour's colour
+function onHour(c,state){if(c&&(state.aux||{}).hour)c.hour=true;return c;}
 function kst(state){const t=new Date((isNum(state.now)?state.now:Date.now())+9*3600000);return {h:t.getUTCHours()%12,m:t.getUTCMinutes(),s:t.getUTCSeconds()};}
 // The Car layout's picture (car-meter.js): the frame the worker picked this tick (aux.car), or, without one
 // (settings previews), the state the G and gear show now, first frame.
@@ -124,7 +126,7 @@ function frameOf(state,now,d){
  const cfg=state.config,rpm=isNum(state.rpm)?state.rpm:null,spec=shiftSpec(cfg,state.gear),on=spec.active||!!state.shift,OFF=1e9,g=gearOf(state.gear);
  const limiter=rpm!==null&&rpm>=cfg.maxRpm-50,flash=!!state.shift||limiter,blink=flash?state.flash!==false:true;
  return {d:{rpm,gear:g.gear,stage:g.stage},shift:on?spec.shift:cfg.redlineRpm,redline:cfg.redlineRpm,max:cfg.maxRpm,blink,
-  cue:{from:on?spec.start:OFF,yellow:on?spec.yellow:OFF,red:on?spec.red:OFF,at:on?spec.shift:OFF*2,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg'].includes(style(cfg,d))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',nixie:d==='cluster'?null:require('./nixie').look(state),
+  cue:{from:on?spec.start:OFF,yellow:on?spec.yellow:OFF,red:on?spec.red:OFF,at:on?spec.shift:OFF*2,shift:!!state.shift,limiter},drive:state.mode||null,oil:(state.aux||{}).oil,tyres:{temp:(state.aux||{}).tyreTemp||null,bar:(state.aux||{}).tyrePressure||null},g:{lat:(state.aux||{}).gLat,long:(state.aux||{}).gLong,total:(state.aux||{}).gforce},car:carOf(state,d),down:0,peak:0,chip:null,shake:null,readouts:readouts(state,d),mode:g.mode,clock:onHour(style(cfg,d)==='classic'?kst(state):style(cfg,d)==='calm'||style(cfg,d)==='vu'?calmClock(state):null,state),nav:style(cfg,d)==='navfocus'?navOf(state.navigation,cfg.navArrowStyle):null,gg:style(cfg,d)==='gg'?ggOf(state,d):null,speed:['calm','navfocus','gg'].includes(style(cfg,d))&&isNum((state.aux||{}).speedNow)?Math.round(state.aux.speedNow):null,heading:style(cfg,d)==='compass'?headingOf(state):null,tone:cfg.calmTone==='warm'?'warm':'cool',display:d||'hud',nixie:d==='cluster'?null:require('./nixie').look(state),
   eco:ecoOf(state),guide:style(cfg,d)==='guide'?guideOf(state):null,music:musicOf(state,d),cover:((state.aux||{}).music||{}).cover||null,opts:{style:style(cfg,d)||'standard',palette:'colour',gear:true,rpm:true,bar:true,lights:true,gt3:true,dim:true,lightStyle:'gt3',clearLabels:false}};
 }
 function paint(target,state,k,ox,oy,now,d){if(style(state.config,d)==='none')return;const {DRAW}=kit();DRAW.drawLayer(DRAW.scaled(target,k,ox||0,oy||0),frame(state,now,d));}

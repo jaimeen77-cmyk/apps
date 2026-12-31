@@ -220,7 +220,7 @@ function feature(E, f) {
 }
 const NAMES = { Blind: '측후방 경고' };
 const MARK = /^(Rl)?Mark$/, EXTRA = { mark: '켜면 배치에서 옮기고 크기를 바꿀 수 있습니다', nixie: '기어, 회전수처럼 큰 흰 숫자(부가정보만에서는 부가정보 값)를 진공관 시계처럼 보여 줍니다. 낮에는 굵고 밝게, 해가 지면 은은하게 나옵니다' };
-const HINT = { ZoomMap: '차에 Maps on cluster 앱이 있어야 나옵니다. 지도 맞추기(칼리브레이션)는 차의 길안내 표시 설정에서 합니다',
+const HINT = { Hour: '어떤 소리로 울릴지는 차의 정각 알림이나 경고 소리에서 들어 보고 고릅니다', ZoomMap: '차에 Maps on cluster 앱이 있어야 나옵니다. 지도 맞추기(칼리브레이션)는 차의 길안내 표시 설정에서 합니다',
     Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 옮겨도 순정 표시는 그대로이고, 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다' };
 function design(b) {
     const E = edit.e, now = E.design(), a = E.aux();

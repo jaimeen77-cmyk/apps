@@ -9,7 +9,10 @@ const MOST = 8, LONG = 20000;
 // (1.6.100, the user: "the ACC does not move" on the phone) the stock ACC area's place: in a screen only when it was set there
 const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
 // (1.7.0, the user: "set all of it in the phone app") the features' limits: in a screen only when chosen there, else the car's
-const LIMITS = ['hudTpmsUnit', 'hudTpmsLow', 'hudIceTemp', 'hudIceColdTemp', 'hudRestHours', 'hudRestRepeat', 'hudBatteryLow', 'hudWarmOil', 'hudWarmRpm', 'hudLaneSensitivity', 'navThen', 'navReroute'];
+// (1.7.58, the user: "in the phone app too") on the hour (hour-chime.js), the same way; the sound's number
+// is chosen in the car alone, where it is heard (the user)
+const HOUR = ['hourClock', 'soundHour'];
+const LIMITS = ['hudTpmsUnit', 'hudTpmsLow', 'hudIceTemp', 'hudIceColdTemp', 'hudRestHours', 'hudRestRepeat', 'hudBatteryLow', 'hudWarmOil', 'hudWarmRpm', 'hudLaneSensitivity', 'navThen', 'navReroute'].concat(HOUR);
 // kept as one text, not among the defaults. arrangeWas: what a feature switched off was set to, brought back with it
 const TEXTS = ['hudRlLayouts', 'arrangeWas'];
 const MORE = ['calmTone', 'linkTel', 'linkKakao', 'linkSms'].concat(ACC, LIMITS);   // link...: Phone call / message, switched on HUD arrangement
@@ -89,4 +92,4 @@ class PhoneScreens {
     }
     status() { return { on: this.on, list: this.on ? this.list : [] }; }
 }
-module.exports = { MOST, ACC, LIMITS, TEXTS, wasOf, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };
+module.exports = { MOST, ACC, HOUR, LIMITS, TEXTS, wasOf, keys, isPlace, valuesOf, checkValues, choicesOf, checkList, fitted, screenOf, versionOf, PhoneScreens, SETTLE_MS };

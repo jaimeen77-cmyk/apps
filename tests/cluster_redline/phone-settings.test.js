@@ -22,7 +22,14 @@ const car = (o) => { const v = {}; schema.forEach((s) => { v[s.key] = s.default;
             Object.keys(v).forEach((k) => { if (!PS.isPlace(k) && !/Hidden$/.test(k) && !PS.TEXTS.includes(k)) assert.deepStrictEqual(c[k], v[k], m + ': the car has ' + k); }); if (JSON.stringify(v) !== was) { e.undo(); assert.strictEqual(JSON.stringify(e.values()), was, m + ': one step back'); } n++; };
         if (r.type === 'switch') [false, true].forEach((y) => { row(e, x.key, r.name).set(!y); press(y); row(e, x.key, r.name).set(true); }); else r.list.forEach((o) => press(o.id));
     }));
-    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Direction', 'Text', 'Lanes', 'Dest', 'Light', 'ZoomMap', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Music', 'Kakao', 'Sms', 'Tel'], 'the order of the car\'s HUD arrangement (1.28, the user)');
+    assert(n > 90, 'pressed ' + n); assert.deepStrictEqual(e.items().map((x) => x.key), ['Direction', 'Text', 'Lanes', 'Dest', 'Light', 'ZoomMap', 'Danger', 'CarAlert', 'Door', 'Turn', 'Blind', 'Headway', 'LaneLines', 'Acc', 'Pdc', 'Launch', 'Weather', 'Hour', 'Music', 'Kakao', 'Sms', 'Tel'], 'the order of the car\'s HUD arrangement (1.28, the user)');
+}
+// (1.7.58, phone app 1.50) on the hour: the car's own unless chosen here; the switch turns both off, and on only the clock
+{
+    const e = new Engine(null, false), h = () => f(e, 'Hour'), names = () => O.rows(e, h()).map((r) => r.name); assert(h().on); assert.deepStrictEqual(names(), ['소리 알람', '시계 알림']); assert.strictEqual(O.summary(e, h()), '시계 색');
+    assert(!PS.HOUR.some((k) => k in e.values()), 'nothing chosen, nothing kept'); const own = { hourClock: 'off', soundHour: 'on', soundHourId: 29 }, c0 = car(own).take(e.values()); assert.deepStrictEqual([c0.hourClock, c0.soundHour, c0.soundHourId], ['off', 'on', 29], 'the car keeps its own');
+    row(e, 'Hour', '소리 알람').set(true); assert.deepStrictEqual(names(), ['소리 알람', '시계 알림'], 'the number in the car alone'); const c = car({ soundHourId: 42 }).take(e.values()); assert.deepStrictEqual([c.soundHour, c.soundHourId], ['on', 42]); assert(!KEYS.includes('soundHourId')); assert.strictEqual(O.summary(e, h()), '소리 · 시계 색');
+    e.flip(h(), false); assert(!h().on); const q = car({}).take(e.values()); assert.deepStrictEqual([q.hourClock, q.soundHour], ['off', 'off']); e.flip(h(), true); assert(h().on && !e.hourNow().sound);
 }
 // (1.7.16, phone app 1.32) the diesel's particulate filter: offered only once a diesel car has been connected
 {

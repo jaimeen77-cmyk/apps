@@ -21,11 +21,11 @@ function pack(values, list, defaultOf, places, left) {
     const own = places ? { v } : { v, places: false }; own.set = SET; own.left = left && left.length === PS.LIMITS.length && left.every((k) => PS.LIMITS.indexOf(k) >= 0) ? 'limits' : left || []; if (values.arrangeWas && values.arrangeWas !== '{}') own.was = values.arrangeWas; return own;
 }
 // (1.7.11) set: which settings the page could hold when it was saved; one from before is left to the common ones, not taken for its default
-const SET = 3, NEW = ['navThen', 'navReroute'], FOLLOW = ['hudZoomMap', 'hudZoomMapSize', 'hudZoomMapAt', 'hudZoomMapNear'];   // (1.7.46) 3: the turn zoom map
+const SET = 4, NEW = ['navThen', 'navReroute'], FOLLOW = ['hudZoomMap', 'hudZoomMapSize', 'hudZoomMapAt', 'hudZoomMapNear'].concat(PS.HOUR);   // (1.7.46) 3: the turn zoom map; (1.7.58) 4: on the hour
 // (1.7.46, the user: "the BC mode and the like follow all modes' common for its details, not for the place; what the phone app
 // sets goes along") FOLLOW: left to the common ones by a screen set up in the car, until it is switched there itself. A screen
 // taken over from the phone has its own; its place is every screen's own
-const leftOf = (own) => (own.left === 'limits' ? PS.LIMITS : Array.isArray(own.left) ? own.left : SINCE).concat(own.set >= 2 ? [] : NEW, own.set >= SET ? [] : FOLLOW).filter((k) => !(own.v && own.v[k] !== undefined));
+const leftOf = (own) => (own.left === 'limits' ? PS.LIMITS : Array.isArray(own.left) ? own.left : SINCE).concat(own.set >= 2 ? [] : NEW, own.set >= 3 ? [] : FOLLOW, own.set >= SET ? [] : PS.HOUR).filter((k) => !(own.v && own.v[k] !== undefined));
 /** The settings a page's own features stand for: the ones at their default too, not those it leaves to the common ones. */
 function unpack(own, list, defaultOf) {
     const v = own && own.v && typeof own.v === 'object' ? own.v : {}, out = {}, left = leftOf(own);
