@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.50) on the phone. Update the lead-car helper to 0.15.57 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.51) on the phone. Update the lead-car helper to 0.15.58 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.59: nixie digits on three more designs
+
+- **Nixie digits** changed nothing on **80s digital**, **Ramp (G80 M3/M4)** and **Dial**. Their gear is a nixie figure now, on 80s digital and Ramp the rpm too.
+- A gear that turns red as a warning keeps its own shape and red. Saved places and sizes stay right.
+- The HUD pictures in phone app 1.51 show the same. Update the phone app and the lead-car helper to 0.15.58 as well.
+- Checked on a PC, not yet seen in a car.
 
 ## 1.7.58: on the hour
 

@@ -4,13 +4,17 @@
 const assert=require('assert'),path=require('path');if(!process.argv[2]){console.log('SKIP: nixie needs a built stage');process.exit(0);}
 const root=path.join(path.resolve(process.argv[2]),'source/javascript'),NX=require(root+'/nixie'),HUD=require(root+'/hud-compose'),RL=require(root+'/redline-hud'),EV=require(root+'/evening'),D=require(root+'/display-config'),{settings}=require(root+'/policy'),{Canvas}=require(root+'/kit/canvas'),{SettingsPage}=require(root+'/settings-ui'),BC=require(root+'/bc-follow'),spec=require(root+'/kit/app-spec.json');
 const AUX=JSON.stringify({mode:'values',items:['boost','torque','outside','oil']}),state=(design,on,night,o)=>Object.assign({renderRpm:true,rpm:5290,gear:'S4',mode:'SPORT',torqueNm:300,now:1e6,config:settings(Object.assign({hudDesign:design,hudAuxConfig:AUX,hudAnimation:'on'},on===undefined?{}:{hudRlNixieHidden:!on})),aux:{night,boost:1.1,oil:96,coolant:90,outside:18,speedNow:62,gLat:.3,gLong:.2,gforce:.4}},o),px=(...a)=>Buffer.from(HUD.draw(state(...a)).d);
-const all=['own'].concat(RL.stylesFor('hud',{hudAnimation:'on'}).map(x=>'rl-'+x)),NONE=['digital','ramp','dial','classic','compass','arnav','music','none'].map(x=>'rl-'+x);
+const all=['own'].concat(RL.stylesFor('hud',{hudAnimation:'on'}).map(x=>'rl-'+x)),NONE=['classic','compass','arnav','music','none'].map(x=>'rl-'+x);
 // off at first; on, the picture changes where there are such figures, by day and at night
 assert.strictEqual(D.nixieOn(settings({})),false);
 for(const d of all){const off=px(d,false,0);assert(px(d,undefined,0).equals(off),d);const day=px(d,true,0),night=px(d,true,1);
  if(NONE.includes(d)){assert(day.equals(off)&&night.equals(off),d+' has none');continue;}assert(!day.equals(off),d+' changes');assert(!night.equals(day),d+': day and night');assert(px(d,true,undefined).equals(day),'not known: as by day');}
 // brighter by day: the light of the figures
 const light=b=>{let s=0;for(let i=0;i<b.length;i+=4)s+=(b[i]*.2126+b[i+1]*.7152+b[i+2]*.0722)*b[i+3]/255;return s;};assert(light(px('rl-standard',true,0))>light(px('rl-standard',true,1))*1.03);
+// (1.7.59, the user: not on the 80s digital, Ramp and Dial gears) every layout that shows a gear has it as a nixie figure, a red one on the limiter as before
+{let n=0;const gearPx=(d,o)=>{const a=px(d,false,0,Object.assign({gear:'S4'},o)),b=px(d,false,0,Object.assign({gear:'S7'},o)),c=px(d,true,0,Object.assign({gear:'S4'},o));let g=0,ch=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i]){g++;if(a[i]!==c[i])ch++;}return [g,ch];};
+ for(const d of all){const [g,ch]=gearPx(d,{rpm:3000});if(!g)continue;n++;assert(ch>g*.5,d+': the gear '+ch+' of '+g);}assert(n>=15,String(n));
+ for(const d of ['rl-digital','rl-ramp','rl-dial']){const [a,b]=[false,true].map(on=>HUD.draw(state(d,on,0,{gear:'S4',rpm:7000,shift:true,flash:true})).d);let r=0,same=0;for(let i=0;i<a.length;i+=4)if(a[i]>200&&a[i+1]<90&&a[i+2]<90&&a[i+3]===255){r++;if(b[i]===a[i]&&b[i+1]===a[i+1])same++;}assert(r>500&&same===r,d+': red as before '+same+' of '+r);}}
 // no part moves
 for(const d of all){const box=on=>{const c=state(d,on,0).config;return JSON.stringify(D.partsFor('hud',c).map(p=>d==='own'?p.key:RL.partAt(c,RL.rect(c,{x:0,y:0,w:600,h:180,tw:800,th:480},'hud'),'hud',{x:0,y:0,w:600,h:180,tw:800,th:480},p.key)));};assert.strictEqual(box(true),box(false),d);}
 // a warning's figure, a coloured or grey one, a readout and a word stay plain

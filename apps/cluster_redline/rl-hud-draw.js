@@ -285,6 +285,9 @@ function drawChip(cv, x0, x1, y, chip, P) {
     if (alpha > 0) cv.text(chip.text || VERDICT_TEXT[chip.verdict] || chip.verdict, cx, y + 36, size, withAlpha(c, alpha), { align: 'center', font: 'bold', spacing: 1.5 });
 }
 
+/** Whether this frame's large figures are nixie digits (nixie.js); the ink text() turns into them (bold-text.js: white alone). */
+const nixieOn = (f) => typeof f.nixie === 'number' && !f.measure, NIXIE_INK = '#ffffff';
+
 /** The parts every layout draws the same way. */
 function lightsRow(x, y, w, d) {
     const n = 12, pitch = w / n, pts = [];
@@ -305,7 +308,7 @@ function drawLayer(cv0, f, layer) {
     const want = (part) => !f.only || f.only === part;
     if (X.STYLES.includes(o.style)) { X.drawX(cv, f, layer, { P: P, gearText: gearText, gearFont: gearFont, scaled: scaled }); return; }
     if (o.style === 'arc' || o.style === 'ramp' || o.style === 'dial') {
-        M.drawM(cv, f, layer, { P: P, gearText: gearText, drawDown: drawDown, lightCol: lightCol, RACE_BLUE: RACE_BLUE, gearFont: gearFont, seg7: seg7, seg7text: seg7text });
+        M.drawM(cv, f, layer, { P: P, gearText: gearText, drawDown: drawDown, lightCol: lightCol, RACE_BLUE: RACE_BLUE, gearFont: gearFont, seg7: seg7, seg7text: seg7text, tube: nixieOn(f), ink: NIXIE_INK });
         return;
     }
     // the gearbox mode (D / S / M) as a small letter by the gear
@@ -329,10 +332,16 @@ function drawLayer(cv0, f, layer) {
             drawLights(cv, pts, pts.map((p, i) => (o.gt3 ? Math.min(i, 11 - i) : i)), o.gt3 ? 6 : 12, 6, Object.assign({}, s, { shape: 'rect', ghost: o.style === 'vfd' }));
         }
         if (o.bar !== false && want('gauge')) drawGraph(cv, 76, 18, IW - 76, 36, s, o.style === 'vfd');
-        if (o.gear && want('gear')) seg7(cv, gearText(d).slice(0, 1), 4, 10, 50, 86, 9, gearCol, ghost, false, layer);
+        // (1.7.59, the user) the gear and the rpm as nixie figures too: no segments behind them; a red gear keeps its segments
+        const tube = nixieOn(f);
+        if (o.gear && want('gear')) {
+            if (!tube || gearCol !== P.text) seg7(cv, gearText(d).slice(0, 1), 4, 10, 50, 86, 9, gearCol, tube ? null : ghost, false, layer);
+            else if (fg) cv.text(gearText(d).slice(0, 1), 29, 89, 96, NIXIE_INK, { align: 'center', font: 'bold' });
+        }
         if (fg && want('gear')) drawDown(cv, 29, 106, f.down || 0, 1, P.arrow);
         const rpmTxt = isNum(d.rpm) && d.rpm < 9995 ? String(Math.max(0, Math.round(d.rpm / 10) * 10)).padStart(4, ' ') : '----';
         if (f.ev) { if (o.rpm !== false && fg && want('rpm')) cv.text(f.ev.word, 115, 94, 36, f.ev.col, { align: 'center', font: 'bold', literal: true }); }   // (1.6.113)
+        else if (tube && o.rpm !== false && want('rpm')) { if (fg) cv.text(rpmTxt.trim(), 155, 94, 40, NIXIE_INK, { align: 'right', font: 'bold' }); }
         else if (o.rpm !== false && want('rpm')) seg7text(cv, rpmTxt, 76, 64, 16, 30, 4, 5, P.text, ghost, false, layer);
         if (!want('read') && !/^read/.test(f.only)) return;
         if (f.chip) { if (fg) drawChip(cv, 166, IW, 62, f.chip, P); } else drawReadouts(cv, 166, IW, 62, f.readouts || [], P, layer, o.clearLabels, o.style, f.only);
@@ -437,7 +446,7 @@ function scaled(r, k, ox, oy, ky) {
         fill: (pts, c) => { if (typeof r.fill === 'function') r.fill(P(pts), c); else for (let i = 2; i < pts.length; i++) r.quad(P([pts[0], pts[i - 1], pts[i], pts[i]]), c); },
         text: (s, x, y, size, c, o) => r.text(s, X(x), Y(y), size * m, c, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o),
         // (1.6.105) a figure as a nixie tube's, as wide as the plain one; n: day 0 .. 1 night
-        nixie: (s, x, y, size, n, o) => { if (typeof r.blit !== 'function') return r.text(s, X(x), Y(y), size * m, '#ffb45a', o); const w = r.textWidth(s, size * m, o), al = o && o.align; require('./nixie').draw(r, s, X(x) - (al === 'center' ? w / 2 : al === 'right' ? w : 0), Y(y), size * m, w, n); return w; },
+        nixie: (s, x, y, size, n, o0) => { const o = o0 && o0.spacing ? Object.assign({}, o0, { spacing: o0.spacing * m }) : o0; if (typeof r.blit !== 'function') return r.text(s, X(x), Y(y), size * m, '#ffb45a', o); const w = r.textWidth(s, size * m, o), al = o && o.align; require('./nixie').draw(r, s, X(x) - (al === 'center' ? w / 2 : al === 'right' ? w : 0), Y(y), size * m, w, n); return w; },
         textWidth: (s, size, o) => r.textWidth(s, size * m, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o) / k,
         // (1.7.57) the canvas under this surface and where its units land on it: fn(canvas, kx, ky, ox, oy) (ramp-lit.js)
         raw: (fn) => { if (typeof r.raw === 'function') r.raw((c, a, b, x, y) => fn(c, k * a, ky * b, x + ox * a, y + oy * b)); else if (r.d) fn(r, k, ky, ox, oy); },
