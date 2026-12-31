@@ -174,6 +174,7 @@ function drawSportHud(cv, f, h) {
 
 /* ---------- Tyres & trip ---------- */
 const PSI = 14.5038, tyreCol = (t) => (!isNum(t) ? '#7f8d9f' : t < 20 ? '#3aa0ff' : t < 45 ? '#2fd27a' : t < 75 ? '#ffcf33' : '#ff4a3a');
+const TYRE = 55, ROOM = 155;   // the temperature and the pressure: 0.7 of the values' size (1.7.69, the user)
 const RD_TYRES = { w: 150, n: 14, tone: () => 'orange', temp: '#ff9a1a', id: 'tyres' };
 function drawTyres(cv, f, h) {
     const cx = 550, top = 4, K = 0.695, ty = f.tyres || {}, s = want(f, 'car') ? LIT.surface(cv) : null;
@@ -187,16 +188,16 @@ function drawTyres(cv, f, h) {
                 LIT.dab(s, [x - hw, y - hh, x + hw, y + hh], (X, Y) => { const v = clamp(LIT.roundIn(X, Y, x - hw, y - hh, x + hw, y + hh, 5) * s.k + 0.5, 0, 1); if (!v) return null; const e = Math.abs(X - x) / hw, m = ((Y - y + hh) % 6.6) / 6.6; return [LIT.mix(LIT.at(T, 0.3 + 0.7 * e * e), [11, 15, 20], m < 0.25 ? 0.5 : 0), v]; });
             }
             // (1.5.48 / 1.5.49, the user) the temperature and the pressure as large as each other, their left edges in line
-            const a = isNum(t) ? Math.round(t) + '°C' : '--°C', p = isNum(b) ? Math.round(b * PSI) + ' psi' : '-- psi', o = { font: 'bold' }, wide = sx < 0 && cv.textWidth ? Math.max(cv.textWidth(a, VALUE, o), cv.textWidth(p, VALUE, o)) : 0;
-            const lx = cx + sx * 100 - Math.min(200, wide), ly = 62 + r * 190; words(cv, a, lx, ly, VALUE, col, 'left', 200); words(cv, p, lx, ly + 68, VALUE, '#dbe3ec', 'left', 200);
+            const a = isNum(t) ? Math.round(t) + '°C' : '--°C', p = isNum(b) ? Math.round(b * PSI) + ' psi' : '-- psi', o = { font: 'bold' }, wide = sx < 0 && cv.textWidth ? Math.max(cv.textWidth(a, TYRE, o), cv.textWidth(p, TYRE, o)) : 0;
+            const lx = cx + sx * 100 - Math.min(ROOM, wide), ly = 66 + r * 192; words(cv, a, lx, ly, TYRE, col, 'left', ROOM); words(cv, p, lx, ly + 50, TYRE, '#dbe3ec', 'left', ROOM);
         });
         if (s) LIT.still(s, 'car', h.scaled, (c, z) => LIT.picture(z, require('./car-top'), cx - 80, top - 2, 160, 331));
     }
     if (want(f, 'gear')) gear(cv, f, h, cx, 226, 104);
     if (want(f, 'mode')) { const m = mode(f); if (m[0]) words(cv, m[0], cx, 371, LABEL, /SPORT/.test(String(f.drive)) ? C.orange : m[1], 'center', 190); }
-    [[204, 62, 'right'], [896, 62, 'left'], [204, 252, 'right'], [896, 252, 'left']].forEach((r, i) => {
+    [[249, 62, 'right'], [851, 62, 'left'], [249, 252, 'right'], [851, 252, 'left']].forEach((r, i) => {
         // a thin line between the tyres' figures and the readouts, with the upper one of each side
-        if (i < 2 && f.readouts[i] && wantRead(f, i)) { const x = i ? 868 : 232, z = LIT.surface(cv), y1 = f.readouts[i + 2] ? 356 : 170; if (!z) box(cv, x - 1.5, 20, x + 1.5, y1); else LIT.dab(z, [x - 2, 20, x + 2, y1], (X, Y) => [[93, 105, 120], LIT.boxIn(z, X, Y, x - 1.3, 20, x + 1.3, y1) * (1 - Math.abs((Y - 20) / (y1 - 20) * 2 - 1))]); }
+        if (i < 2 && f.readouts[i] && wantRead(f, i)) { const x = i ? 823 : 277, z = LIT.surface(cv), y1 = f.readouts[i + 2] ? 356 : 170; if (!z) box(cv, x - 1.5, 20, x + 1.5, y1); else LIT.dab(z, [x - 2, 20, x + 2, y1], (X, Y) => [[93, 105, 120], LIT.boxIn(z, X, Y, x - 1.3, 20, x + 1.3, y1) * (1 - Math.abs((Y - 20) / (y1 - 20) * 2 - 1))]); }
         readout(cv, f, i, r[0], r[1], r[2], 180, RD_TYRES);
     });
 }
