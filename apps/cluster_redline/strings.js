@@ -98,8 +98,8 @@ const KO={
  'Goes in {n} s · press to cancel':'{n}초 뒤 보냄 · 누르면 취소','Sending':'보내는 중','Reply sent':'보냈어요','The reply was not sent':'답장을 못 보냈어요','Not known if it was sent':'보냈는지 확인 못 했어요','Check on the phone':'폰에서 확인하세요','Test: nothing was sent':'시험이라 보내지 않았어요',
 
  'HUD · give way to ACC':'HUD · ACC 양보','Stock ACC area':'순정 ACC 자리',
- 'While the car\'s cruise control (ACC) shows, the HUD parts over the stock ACC\'s area are hidden':'차의 크루즈(ACC) 표시가 켜진 동안, 순정 ACC 자리에 걸치는 우리 HUD 그림을 숨깁니다',
- '(headway, lane picture, traffic light, 0-100). HUD · hide Map works as set.':'(앞차 간격·차선 그림·신호등·제로백). HUD · Map 가리기는 설정대로 작동합니다.',
+ 'While the car\'s cruise control (ACC) shows, everything of ours that touches the stock ACC\'s area is hidden':'차의 크루즈(ACC) 표시가 켜진 동안, 순정 ACC 자리에 닿는 우리 HUD 그림을 모두 숨깁니다',
+ '(the layout and the guidance too). Alerts, the parking radar and warnings stay. HUD · hide Map works as set.':'(레이아웃·길안내 포함). 알림·위험 알림·주차 레이더·문 열림·측후방 경고는 남습니다. HUD · Map 가리기는 설정대로 작동합니다.',
  'A part moved off the area keeps showing. Set the area where your car draws its ACC.':'그 자리 밖으로 옮긴 그림은 그대로 보입니다. 내 차에서 ACC가 나오는 자리에 맞춰 주세요.',
  'HUD grid':'HUD 격자 띄우기',
  'Renderer quarantined this app until the next ignition':'렌더러가 이 앱을 격리함 (다음 시동까지)','HUD now':'HUD 지금','reason':'이유',

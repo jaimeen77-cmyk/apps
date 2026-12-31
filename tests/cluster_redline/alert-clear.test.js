@@ -39,7 +39,7 @@ const btn = p.layoutActions.find(t => t.id === 'alert-clear'); assert(btn, 'the 
   const two = HUD.draw(Object.assign(st(false), { overAvoid: [{ key: 'Door', r }, { key: 'Danger', r: rpmBox }] })); assert.strictEqual(lit(two, r), 0); assert.strictEqual(lit(two, rpmBox), 0, 'both places');
   const RS = require(js + '/render-state'), at = (over) => RS.key(Object.assign(st(false), { overAvoid: over }), 'hud'); assert.notStrictEqual(at(null), at([{ key: 'Door', r }]), 'drawn again when one comes');
   // as the worker writes it: a danger alert is not hidden by itself, a door comes first
-  const src = /const accOver = (\(r, self, noAlert\) => .*);/.exec(w)[1], over = (keys, x, self) => new Function('controller', 'D', 'config', 'alertOver', 'return ' + src)({ overAvoid: keys.map((key) => ({ key, r })) }, D, cfg, () => false)(x, self);
+  const src = /const accOver = (\(r, self, noAlert\) => .*);/.exec(w)[1], over = (keys, x, self) => new Function('controller', 'D', 'config', 'alertOver', 'underAcc', 'return ' + src)({ overAvoid: keys.map((key) => ({ key, r })) }, D, cfg, () => false, () => false)(x, self);
   assert(over(['Danger'], r)); assert(!over(['Danger'], r, 'Danger')); assert(over(['Door', 'Danger'], r, 'Danger')); assert(!over(['Door'], { x: r.x + r.w + 9, y: r.y, w: 5, h: 5 })); assert(!over([], r));
   assert(/config\.hudDoorClear === 'on' && !doorPv && doorNow && doorNow\.length/.test(w) && /dangerUp = dangerShown && !dangerPv && config\.hudDangerHides === 'on'/.test(w)); }
 // its buttons on the alerts' screens, and the vehicle alerts' own screen

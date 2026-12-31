@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.71 (give way to ACC: everything that touches it; its box moves from every page)
+
+- The user, with the ACC on in their own car (`13 00 32` read as on): the fuel economy layout stayed over the car's ACC. Only the features (headway, lanes, traffic light, weather, 0-100, music) gave way; the layouts and the guidance never did.
+- The user: whatever touches the stock ACC area is hidden, and only the alerts stay. Now hidden piece by piece: the HUD layouts and the rev display, the guidance (arrow, text, lanes, distance), the turn map, the turn signals and all the features. A piece beside the area keeps showing. Messages and calls wait until the ACC has gone.
+- Staying over it: the speed / camera alert, the danger alerts (they were hidden before), the parking radar, the door-open warning and the blind spot signs.
+- The stock ACC area moves and sizes from a BC page and from a drive mode's own screen too; before, both only said it was set on the common screen. It is still one place for every page. Back without saving puts it back.
+- Tested on a PC, not yet in a car. Helper and phone app as before. Tests: `acc-touch`, `bc-features`, `hud-arrange`.
+
 ## HUD Redline 1.7.70 (the probe log only what it kept before; no navigation log)
 
 - The 2020 G30's probe.txt from 1.7.67, with the times its ACC went on and off: the ACC display never came again, and no value whose changes were kept told the ACC on from off. The accelerator does not either: it was pressed in most of the seconds with the ACC on and off alike, and speed gained without it came with the ACC off too.

@@ -536,6 +536,8 @@ class SettingsPage{
  bcBegin(hmi,page,d,setup){const f=this.bcFollow,bc=!!(f&&f.nowOn(d)),step=f?f.current():null,own=d==='hud'?BF.ownOf(setup):null,snap=this.bcSnap(d);
   this.bcEdit=Object.assign({hmi,page,display:d,snap,bc,step},this.featBegin(d,own,snap));this.editKeep(d,snap);this.featShow(own);
   if(f&&setup.kind==='redline'&&!(bc&&step===page))f.put(d,setup);else this.pageMark(setup,d);}
+ // (1.7.71) Done: the stock ACC area as it was moved stays, for every screen (Back puts it back with the rest of snap)
+ accKeep(e){if(e.snap)PS.ACC.forEach(k=>{delete e.snap[k];});}
  // a page's or a drive mode's setup ends: the settings before it back (shown: left as shown), and the BC page if BC mode came or
  // the page changed meanwhile
  editEnd(e,shown){const d=e.display==='hud'?'hud':'cluster',f=this.bcFollow;this.bcEdit=null;const back=this.settings.get('bcEditBefore')?{bcEditBefore:''}:{};if(shown){if(e.own)this.featKeys().concat('arrangeWas').forEach(k=>{if(e.snap[k]!==undefined&&this.settings.get(k)!==e.snap[k])back[k]=e.snap[k];});this.setValues(back);return;}
@@ -547,7 +549,7 @@ class SettingsPage{
  featKeys(){return this._featKeys||(this._featKeys=BF.keys(this.settings.schema,DEFAULTS));}
  // (1.7.4, the user) every page's and every mode's setup of the HUD is made with its features: its own where it has some, else as
  // they are set now; the common ones (snap) are back when it ends
- featBegin(d,own,snap){if(d!=='hud')return {own:false,left:[]};this.featKeys().concat('arrangeWas').forEach(k=>{const v=this.settings.get(k);snap[k]=v!==undefined?v:k==='arrangeWas'?'{}':defaultOf(this.settings.schema,k);});return {own:true,left:own?BF.leftOf(own):BF.FOLLOW.slice()};}
+ featBegin(d,own,snap){if(d!=='hud')return {own:false,left:[]};this.featKeys().concat('arrangeWas').forEach(k=>{const v=this.settings.get(k);snap[k]=v!==undefined?v:k==='arrangeWas'?'{}':defaultOf(this.settings.schema,k);});PS.ACC.forEach(k=>{const v=this.settings.get(k);snap[k]=v!==undefined?v:defaultOf(this.settings.schema,k);});return {own:true,left:own?BF.leftOf(own):BF.FOLLOW.slice()};}
  featShow(own){if(own)this.setValues(Object.assign(BF.unpack(own,this.featKeys(),k=>defaultOf(this.settings.schema,k)),{arrangeWas:own.was||'{}'}));}
  // what the setup keeps of them as it is saved
  featSave(e){return e.own?{features:this.featPack(k=>this.settings.get(k),true,e.left.filter(k=>this.settings.get(k)===e.snap[k]||this.settings.get(k)===undefined))}:null;}
@@ -565,7 +567,7 @@ class SettingsPage{
  // nothing changed since the setup began
  editSame(e){return !!e.start&&Object.keys(e.start).every(k=>this.isNow(k,e.start[k]));}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);if(e.kind==='common'){this.commonSave(e);this.decoShown();return true;}
-  if(this.editSame(e)){this.editEnd(e,false);this.decoShown();return true;}const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
+  this.accKeep(e);if(this.editSame(e)){this.editEnd(e,false);this.decoShown();return true;}const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
   const was=all[e.hmi][e.page]||{};all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null);this.settings.set(pk,JSON.stringify(all));
   // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
   // stayed on the common screen, another page's on the page shown
@@ -581,7 +583,7 @@ class SettingsPage{
   this.bcEdit=Object.assign({kind:'mode',display:d,group:g,snap,raw,start:v,bc:!!(f&&f.nowOn(d)),step:f?f.current():null},this.featBegin(d,own,snap));this.editKeep(d,snap);this.decoShow(d,v);}
  // (1.7.26, the user: "every item set and saved apart") kept whole, the features too, and it follows the common screen no more; a HUD
  // mode that is still the same as the common screen goes on following it
- modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,get=k=>this.settings.get(k);
+ modeEditEnd(save){const e=this.bcEdit;if(!e)return false;const d=e.display,get=k=>this.settings.get(k);if(save)this.accKeep(e);
   if(save&&!this.editSame(e)){const cur=D.modeSetup(this.config(),d)[e.group];let same=false;
    if(d==='hud'&&!this.modeWhole(cur)){const prev=cur.over||(cur.screen?{d:1,v:{hudAuxConfig:cur.screen.aux}}:null),over=this.modeOwn().keep(get,this.commonRaw(d),prev,k=>e.start[k]);if(!over)same=true;}
    if(same)this.modeSave(d,all=>{all[e.group]={out:'redline'};});
@@ -1145,7 +1147,7 @@ class SettingsPage{
   const local=[],set=(k,v)=>{this.settings.set(k,v);this.changed();},r=D.accRect(cfg);
   cv.text(tr('HUD · give way to ACC'),100,126,32,'#ef4050',{literal:true});
   [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),84+i*266,146,254,64,()=>set('hudYieldAcc',o[0]),(cfg.hudYieldAcc==='off'?'off':'on')===o[0],'accHud-'+o[0]));
-  [tr('While the car\'s cruise control (ACC) shows, the HUD parts over the stock ACC\'s area are hidden'),tr('(headway, lane picture, traffic light, 0-100). HUD · hide Map works as set.'),tr('A part moved off the area keeps showing. Set the area where your car draws its ACC.')].forEach((l,i)=>cv.text(l,100,262+i*30,20,i<2?'#c1cddd':'#91a1b6',{literal:true}));
+  [tr('While the car\'s cruise control (ACC) shows, everything of ours that touches the stock ACC\'s area is hidden'),tr('(the layout and the guidance too). Alerts, the parking radar and warnings stay. HUD · hide Map works as set.'),tr('A part moved off the area keeps showing. Set the area where your car draws its ACC.')].forEach((l,i)=>cv.text(l,100,262+i*30,20,i<2?'#c1cddd':'#91a1b6',{literal:true}));
   cv.text(tr('Stock ACC area')+': '+r.x+', '+r.y+' · '+r.w+' × '+r.h,100,372,20,'#ffad45',{literal:true});
   // (1.4.18, a user: parts hidden with the ACC off) what the car says now, so a wrong 'on' shows here
   {const l=this.liveState;cv.text(tr('ACC now')+': '+(l?accText(l.acc):tr('waiting for the background app')),100,410,20,'#ffad45',{literal:true});}
@@ -2767,8 +2769,9 @@ class SettingsPage{
  arrangeOn(cfg,p,kind){return !kind&&this.isMark(p)?D.markOn(cfg,'hud'):kind?partOn(cfg,p):!D.partHidden(cfg,this.display(),p.key);}
  // moved and sized only while it is on (the user)
  arrangeMove(param,delta){const cfg=this.config(),g=this.selectedLayoutParts();
-  if(this.bcEdit&&this.bcEdit.kind!=='common'&&g.some(p=>p.kind==='acc')){this.layoutNote={at:Date.now(),text:'The stock ACC area is the same on every page'};this.changed();return;}
-  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);}
+  if(g.length&&g.some(p=>!this.arrangeOn(cfg,p,this.layoutKind))){this.layoutNote={at:Date.now(),text:'Switched off: press Turn feature on / off first'};this.changed();return;}this.adjust(param,delta);
+  // (1.7.71, the user: "in BC the ACC area does not move") moved from a page or a mode too: one place for the car, so said that it is every screen's
+  if(this.bcEdit&&this.bcEdit.kind!=='common'&&!this.layoutNote&&g.some(p=>p.kind==='acc')){this.layoutNote={at:Date.now(),text:'The stock ACC area is the same on every page',good:true};this.changed();}}
  // (the user) Turn feature on / off switches the features themselves off, and one that is off on again; what was turned off
  // leaves the HUD at once (no longer selected). What a feature was set to is kept (arrangeWas) and comes back with it.
  arrangeSwitch(){let cfg=this.config();const kind=this.layoutKind,parts=this.selectedLayoutParts().filter(p=>!this.arrangeFixed(cfg,p,kind));if(!parts.length)return;const on=parts.every(p=>!this.arrangeOn(cfg,p,kind)),values=this.previewRefresh();

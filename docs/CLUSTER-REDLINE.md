@@ -1,4 +1,4 @@
-# HUD Redline 1.7.70 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.71 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.67**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.70** at the top right means it is done.
+4. Open the app: **v1.7.71** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -546,7 +546,7 @@ Basic → Alerts → **Danger alerts** has seven. Tap a row to open its screen; 
 - The HUD parts under the badge are hidden while it shows (1.7.11), the turn arrow too. **What is under it** at the bottom of the Danger
   alerts screen can be set to not hidden. The turn signals and the blind spot warning are never hidden.
 - Where a **vehicle alert** (speed camera, zone, speeding) shows in the same place, the danger alert moves beside it: both are seen (1.7.11).
-- Hidden while it would overlap the car's own ACC display (HUD display setting → give way to ACC).
+- Hidden while it would touch the stock ACC area (HUD display setting → give way to ACC).
 - Sounds: [Alert sounds](#alert-sounds) has **Tyre pressure low, Ice warning, Rest alert, Battery low** (off by default, once as each
   shows). Since 1.6.10 the sounds turned on show as on in Alert sounds and are counted on the HUD lamps row.
 
@@ -961,7 +961,7 @@ With **BC mode** chosen for a drive mode, the Redline screen follows the stock B
 - On the first screen of HUD display setting choose **iDrive 7 / iDrive 8** beside **BC pages**, then press the page to decorate.
 - **On the HUD**: **This screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
 - **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
-- **Take the common features** (pressed twice): copies the features of **All modes common** to this page once. Its design and extra values stay, and later changes of the common screen do not reach it. The stock ACC area is always common.
+- **Take the common features** (pressed twice): copies the features of **All modes common** to this page once. Its design and extra values stay, and later changes of the common screen do not reach it. The stock ACC area is always common: since 1.7.71 it can be moved here too, for every screen.
 - A BC screen made with 1.7.3 or before and not changed since goes on showing the common features. Any change here keeps the features as they are then for that page too.
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
@@ -1118,8 +1118,8 @@ Since 1.7.39, while a danger alert, a vehicle alert, an open door, the parking r
 
 | Row | Choices | What it does |
 |---|---|---|
-| HUD · give way to ACC | Off / On (default) | While the car's cruise control (ACC) shows, the Redline HUD pictures over the **stock ACC area** (headway, lane picture, traffic light, weather, 0-100) are hidden; one moved off the area keeps showing. |
-| Stock ACC area · Position / size | opens a screen | Move and size that box to where your car draws its ACC; 344, 145 · 112 × 155 by default. A dashed box (ACC) shows on the HUD while placing it. |
+| HUD · give way to ACC | Off / On (default) | While the car's cruise control (ACC) shows, every Redline HUD picture that touches the **stock ACC area** is hidden (since 1.7.71 the HUD layouts, the rev display, the guidance, the turn map and the turn signals too). Parts beside the area keep showing. **Alerts stay**: the speed / camera alert, danger alerts, parking radar, door-open warning and blind spot signs. Messages and calls whose place touches it come after the ACC has gone. |
+| Stock ACC area · Position / size | opens a screen | Move and size that box to where your car draws its ACC; 228, 173 · 112 × 155 by default (since 1.6.107). A dashed box (ACC) shows on the HUD while placing it. It can also be picked in the position / size screen of a BC page or a drive mode (1.7.71); all screens share one place. |
 
 - They come back 2 s after the ACC goes.
 - The lead-car helper reads the ACC from the car's FASuS signal. Cars send different bytes, so the bottom **ACC now** line shows them as read; it counts as on when the **first or third byte** is not 0 (e.g. off `00 40 00`, on `13 40 80`). Since 1.7.62 it says **No ACC signal** when nothing has come.
@@ -1484,7 +1484,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 When they overlap:
 
 - While the **parking radar** shows, every HUD part over its place is hidden.
-- With **HUD · give way to ACC** on and the ACC showing, the headway, lane picture, traffic light, weather and 0-100 over the stock ACC area are hidden.
+- With **HUD · give way to ACC** on and the ACC showing, everything that touches the stock ACC area is hidden, except the speed / camera alert, danger alerts, parking radar, door-open warning and blind spot signs.
 - During a **greeting**, the greeting has the HUD and the cluster.
 
 ### Choosing the looks (1.5.25)
