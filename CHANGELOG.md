@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.63 (the camera alert without the speed now)
+
+- The user: the speed now taken out of the speed camera alert, the other letters a little larger. The badge has two lines: what it is and how far (in a section its average). It still turns red over the limit. Children's and elderly zones follow; the speeding alert, whose one figure is the speed, is as before.
+- A title with more behind it ('Slow down', a section's way left) stays at its earlier size, since it fills its line.
+- Drawn on a PC, not yet seen in a car. Phone app 1.54: its HUD pictures show the same. Lead-car helper 0.15.62 carries it.
+
 ## Seats Easy Access 0.20.2 (0.20.1 could not be installed)
 
 - The user: the update stops at 99%. On a car the Store builds the app from only the files its entry names; since 0.20.1 asks for `CDS2` (the seat belt value check), `store-build.js` also loaded a file of HUD Redline's, which is not there, and the build failed. That file is now loaded for HUD Redline alone. The app itself is unchanged from 0.20.1.
