@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.77 (the guidance comes back when the renderer had no room for it)
+
+- A cafe report with its report.txt (iDrive 7, 1.7.73): with many features on, everything shows on the HUD but the guidance. The HUD's picture (layout and guidance, 800x480, 1.5 MB, the largest) was refused by the renderer (`renderer_refused`); three more askings within 17 s were refused too, and the app never asked again.
+- It is asked for again every 30 s after those three, as the overlays already are (1.7.28).
+- Refused for memory, it is asked for only as large as what is drawn (`hud-box.js`): with that car's settings 312 KB instead of 1,500. It grows when something is drawn outside of it. Not refused: the whole picture, as before.
+- report.txt says why the HUD's picture was refused (`failure`); it was always left out before.
+- Helper and phone app as before. Tested on a PC, not yet in a car. Tests: `hud-box`, `recovery`.
+
 ## HUD Redline 1.7.76 (the turn zoom map leaves the cluster's map alone)
 
 - A cafe report, brought by the user: since the turn zoom map, Map on cluster shows no map on the cluster and says another app hides it. With the turn zoom map on, its **Map on the cluster** began as Hidden, so the map was off the cluster all the time, not only before a turn, and the cluster did not give way to a phone's guidance either.

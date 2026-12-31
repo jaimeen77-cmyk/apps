@@ -48,18 +48,19 @@ function fixture() {
     client.emit('target','map','idle','none','',false);
     assert(tick(15050).requested); assert.strictEqual(client.images.length,2);
 }
-// Temporary resource errors get at most three spaced retries, rather than an
-// endless retry loop that repeatedly requests native content or allocates RAM.
+// Temporary resource errors are asked again after 2, 5 and 10 s, then every 30 s
+// (1.7.77; it stopped for good after the third, and only the guidance stayed away).
 for (const why of ['too many layers', "the service's pixel memory is full"]) {
     const {client,c,tick}=fixture();
     client.emit('refused','layer',c.ref,why);
-    for (const at of [3000,8000,18000]) {
+    for (const at of [3000,8000,18000,48000,78000]) {
         const before=client.images.length;tick(at-1);assert.strictEqual(client.images.length,before);
         tick(at);assert.strictEqual(client.images.length,before+1);
         client.emit('refused','layer',c.ref,why);
     }
-    const s=tick(100000); assert.strictEqual(client.images.length,4); assert.strictEqual(s.reason,'renderer_refused');
-    assert.strictEqual(s.recovery.state,'failed'); assert.strictEqual(s.recovery.exhausted,true);
+    const s=tick(78100); assert.strictEqual(s.reason,'renderer_refused');
+    assert.strictEqual(s.recovery.exhausted,true);
+    assert(tick(108000).requested,'room again: it comes back'); assert.strictEqual(c.tight,false,'only the HUD has the small picture');
 }
 for (const [op,why] of [['frame','rectangle outside the image'],['layer','unknown target map'],['layer','not supported'],['layer-state','guard disabled']]) {
     const {client,c,tick}=fixture();
