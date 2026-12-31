@@ -17,9 +17,19 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.51) on the phone. Update the lead-car helper to 0.15.58 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.52) on the phone. Update the lead-car helper to 0.15.59 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.60: nine designs drawn anew, larger letters
+
+- **Data logger, Analog needle, G-force + RPM rings, Sport HUD, Tyres & trip, G-G trail, Pedal gauge** and **Fuel economy gauge** are drawn anew. On the HUD their readouts are now as large as M shift lights' are.
+- Tyres & trip shows a real car from above. Its readouts stand at both sides, and up to four show in gauge mode too.
+- **Arc (F80 M3/M4)** has the same lit look; its places and sizes stay.
+- All but Arc reach a little lower on the HUD than before. If you had moved or sized them yourself, look at them once under Position / size.
+- Tyres & trip showed a tyre's new temperature or pressure only at the next gear change. It shows at once now.
+- Phone app 1.52 shows the same pictures. Update the phone app and the lead-car helper to 0.15.59 as well.
+- Checked on a PC, not yet seen in a car.
 
 ## 1.7.59: nixie digits on three more designs
 
