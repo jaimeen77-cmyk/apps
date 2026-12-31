@@ -25,7 +25,7 @@ const EN = {
     '1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.': '1. Set the seat with its switches, then press [Save exit position] / [Save M1] / [Save M2].',
     '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.': '2. Each driver picks: ignition on to M1 / to M2 / none. Drivers are told apart by BMW profile.',
     '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.': '3. Ignition off: the exit position; back in with the door shut, or ignition on: the chosen memory.',
-    '앱 작동': 'App', '차 전원 값': 'Car power value', '켜짐 · 한 번 주행하면 작동 시작': 'On · works after one drive', '이전': 'before', '읽는 중': 'reading', '이 차에서 안 옴': 'not given by this car', '읽지 못함': 'could not be read', '지금 시동': 'Ignition now', '마지막 꺼짐': 'last off', '꺼지는 것을 본 적 없음': 'never seen going off', '방금': 'just now', '분 전': ' min ago', '시간 전': ' h ago', '일 전': ' days ago', '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
+    '벨트 값 확인': 'Belt check', '벨트 값 확인 끄기': 'Belt check off', '벨트를 채우고 풀면 아래에 바뀐 값이 나옵니다. 그 화면을 찍어 보내 주세요.': 'Fasten and unfasten the belt: what changes is listed below. Send a photo of it.', '아직 바뀐 값 없음': 'nothing changed yet', '받음': 'received', '기다리는 중': 'waiting', '안 옴': 'not given', '앱 작동': 'App', '차 전원 값': 'Car power value', '켜짐 · 한 번 주행하면 작동 시작': 'On · works after one drive', '이전': 'before', '읽는 중': 'reading', '이 차에서 안 옴': 'not given by this car', '읽지 못함': 'could not be read', '지금 시동': 'Ignition now', '마지막 꺼짐': 'last off', '꺼지는 것을 본 적 없음': 'never seen going off', '방금': 'just now', '분 전': ' min ago', '시간 전': ' h ago', '일 전': ' days ago', '문 닫힘 · 시동 전 이동': 'door shut · early move', '하차 위치로 되돌림': 'back to the exit position',
     'M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.': 'M1 and M2 are kept by Comfort, not on the car\'s memory buttons. The seat is moved by Comfort, made by IterioDev.',
 };
 const MOVE_TEXT = { idle: '대기', waiting: '시동 감지 · 8초 뒤 이동', sent: '이동 중', arrived: '도착', already: '이미 그 자리', short: '덜 감', cancelled: '취소', skipped: '이 운전자는 안 함', moved: '시트가 옮겨져 있어 그대로 둠', door: '문 닫힘 · 시동 전 이동', back: '하차 위치로 되돌림' };
@@ -42,15 +42,29 @@ function start(ctx, options) {
     let last = '', rendering = null, closed = false;
     if (ctx.hideButton) OLD_BUTTONS.forEach((id) => ctx.hideButton(id));
 
-    function button(cv, label, x, y, w, h, on, fn, id, dim) {
+    function button(cv, label, x, y, w, h, on, fn, id, dim, size) {
         cv.card(x, y, w, h, 14, [[0, on ? '#5e3039' : '#3d4146'], [0.5, on ? '#8f1f2b' : '#20262c'], [1, '#10151a']]);
         cv.strokeRoundRect(x, y, w, h, 14, 1, on ? '#cf4c57' : dim ? '#4a4e53' : '#8a8d91');
-        cv.text(label, x + w / 2, y + h / 2 + 9, 24, dim ? '#6f767e' : '#ffffff', { align: 'center', literal: true });
+        cv.text(label, x + w / 2, y + h / 2 + (size || 24) * 0.375, size || 24, dim ? '#6f767e' : '#ffffff', { align: 'center', literal: true });
         if (!dim) cv.target(x, y, w, h, fn, id, 14);
     }
     function row(cv, y, label, value, color) {
         cv.text(label, 990, y, 20, '#91a1b6', { literal: true });
         cv.text(value, 1540, y, 20, color || '#f3f5f7', { align: 'right', literal: true });
+    }
+    /** 0.20.1: what came from each place (A-D belts, P Q gear), then the changes in order, the newest at the bottom right */
+    function belt(cv, b) {
+        const lit = { literal: true }, dim = '#91a1b6', cut = (t, w, size) => { while (t.length > 1 && cv.textWidth(t, size, lit) > w) t = t.slice(0, -1); return t; };
+        cv.text(tr('벨트를 채우고 풀면 아래에 바뀐 값이 나옵니다. 그 화면을 찍어 보내 주세요.'), 58, 352, 17, '#dbe2e9', lit);
+        b.sources.forEach((d, i) => cv.text(d.id + ' ' + tr({ ok: '받음', waiting: '기다리는 중', none: '안 옴', failed: '안 옴' }[d.state]), 58 + i * 146, 378, 16, d.state === 'ok' ? '#5ee08f' : d.state === 'waiting' ? dim : '#ffad45', lit));
+        if (!b.changes.length) return cv.text(tr('아직 바뀐 값 없음'), 58, 406, 17, dim, lit);
+        b.changes.slice(-10).forEach((c, i) => {
+            const x = 58 + Math.floor(i / 5) * 440, y = 404 + (i % 5) * 21, d = new Date(c.t), two = (n) => String(n).padStart(2, '0');
+            const end = ' ' + c.from + ' > ' + c.to, head = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()) + ' ' + c.id + ' ';
+            // the end of a long name tells more than its start
+            let k = c.k; while (k.length > 1 && cv.textWidth(head + k + end, 15, lit) > 425) k = k.slice(1);
+            cv.text(cut(head + k + end, 425, 15), x, y, 15, '#f3f5f7', lit);
+        });
     }
     function render(force) {
         if (closed || !shown()) return Promise.resolve();
@@ -76,11 +90,15 @@ function start(ctx, options) {
         [['m1', 'M1으로', 300, 200], ['m2', 'M2로', 516, 200], ['none', '안 함', 732, 198]].forEach((b) =>
             button(cv, tr(b[1]), b[2], 232, b[3], 60, !!d && d.choice === b[0], () => { seats.choose(b[0]); }, 'choice-' + b[0], !d));
         if (s.message) cv.text(s.message, 58, 330, 20, /안 됨|못함|알 수 없/.test(s.message) ? '#ffad45' : '#5ee08f', { literal: true });
-        ['1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.',
-            '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.',
-            '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.']
-            .forEach((l, i) => cv.text(tr(l), 58, 380 + i * 30, 18, '#dbe2e9', { literal: true }));
-        cv.text(tr('M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.'), 58, 482, 16, '#91a1b6', { literal: true });
+        // 0.20.1: the seat belt value check in place of the help, while it is on
+        button(cv, tr(s.belt ? '벨트 값 확인 끄기' : '벨트 값 확인'), 730, 60, 200, 38, !!s.belt, () => { seats.belt.toggle(); }, 'belt', false, 18);
+        if (s.belt) belt(cv, s.belt); else {
+            ['1. 순정 스위치로 맞춘 뒤 [하차 위치 저장] / [M1 저장] / [M2 저장]을 누릅니다.',
+                '2. 운전자마다 시동을 켜면 M1으로 / M2로 / 안 함을 고릅니다. BMW 프로필로 구분합니다.',
+                '3. 시동을 끄면 하차 위치로, 다시 타고 문을 닫거나 시동을 켜면 고른 자리로 갑니다.']
+                .forEach((l, i) => cv.text(tr(l), 58, 380 + i * 30, 18, '#dbe2e9', { literal: true }));
+            cv.text(tr('M1·M2는 Comfort에 저장되며 차의 메모리 버튼과 다릅니다. 시트 이동은 IterioDev의 Comfort가 합니다.'), 58, 482, 16, '#91a1b6', { literal: true });
+        }
         // the right side: what Comfort reports, the drivers, the last ignition move (Get logs on: its QR code)
         cv.strokeRoundRect(970, 70, 590, 410, 14, 1, '#39434f');
         const good = '#5ee08f', warn = '#ffad45', dim = '#91a1b6';

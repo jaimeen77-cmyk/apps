@@ -3,9 +3,9 @@
   "id": "seats_easy_access",
   "language": "en",
   "source_version": "0.6.12",
-  "ui_sha256": "8a4d750b89fdeb1531be07b4c2a25b78eeb1eb2678ebade94a9befbabe2752d9",
-  "size": 1655140,
-  "sha256": "ed3f9246fd70d0ed5e7b90390513291cffde7f9948265ae16c571e5eb4c754f3",
+  "ui_sha256": "4c6dc86476eeb8e1b0dd6e343d5ac41fdad6be2ccf17b34227b7c15c6b1c2bab",
+  "size": 1654986,
+  "sha256": "360ba2fff2df48312e279e0b7f75fcb0a664fa35090cf1e50490daa9073c4504",
   "parts": [
     "seats_easy_access.en.tgz.part-00",
     "seats_easy_access.en.tgz.part-01",
