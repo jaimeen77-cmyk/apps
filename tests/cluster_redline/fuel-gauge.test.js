@@ -46,7 +46,7 @@ assert.strictEqual(run(['500064'],[60]),null);
  assert(!pic(a).equals(pic(Object.assign({},a,{recup:true}))),'charging');
  assert.notStrictEqual(RL.keys(st(a),'hud')('gauge'),RL.keys(st(Object.assign({},a,{kml:5.1})),'hud')('gauge'));
  // the numbers drawn: the live one, 99.9 cut, -- standing, the average next to its line
- const texts=eco=>{const out=[],{Canvas}=require(root+'/kit/canvas'),t0=Canvas.prototype.text;Canvas.prototype.text=function(s){out.push(String(s));return t0.apply(this,arguments);};try{RL.drawSized(st(eco),400,176);}finally{Canvas.prototype.text=t0;}return out;};
+ const texts=eco=>{require(root+'/lit').release();const out=[],{Canvas}=require(root+'/kit/canvas'),t0=Canvas.prototype.text;Canvas.prototype.text=function(s){out.push(String(s));return t0.apply(this,arguments);};try{RL.drawSized(st(eco),400,176);}finally{Canvas.prototype.text=t0;}return out;};
  assert(texts(a).includes('5.0')&&texts(a).includes('3.5'));assert(texts({cut:true,kml:99.9,avg:3.5}).includes('99.9'));assert(texts({stand:true,avg:3.5}).includes('--'));}
 // 1.5.47 (the user's photo: the line showed, the Ø number above the bar was cut off on the HUD): the gauge's room takes in
 // the number above the bar even before an average comes, so the layout is fitted with it

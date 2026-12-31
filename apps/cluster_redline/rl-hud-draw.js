@@ -445,6 +445,8 @@ function scaled(r, k, ox, oy, ky) {
         stroke: (pts, w, c) => (typeof r.stroke === 'function' ? r.stroke(P(pts), w * m, c) : r.polyline(P(pts), w * m, c)),
         fill: (pts, c) => { if (typeof r.fill === 'function') r.fill(P(pts), c); else for (let i = 2; i < pts.length; i++) r.quad(P([pts[0], pts[i - 1], pts[i], pts[i]]), c); },
         text: (s, x, y, size, c, o) => r.text(s, X(x), Y(y), size * m, c, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o),
+        // (1.7.60) a figure with a light gradient, look: lit.js FIGURES
+        lit: (s, x, y, size, look, o) => { const q = o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o; return typeof r.lit === 'function' ? r.lit(s, X(x), Y(y), size * m, look, q) : require('./lit').text(r, s, X(x), Y(y), size * m, look, q); },
         // (1.6.105) a figure as a nixie tube's, as wide as the plain one; n: day 0 .. 1 night
         nixie: (s, x, y, size, n, o0) => { const o = o0 && o0.spacing ? Object.assign({}, o0, { spacing: o0.spacing * m }) : o0; if (typeof r.blit !== 'function') return r.text(s, X(x), Y(y), size * m, '#ffb45a', o); const w = r.textWidth(s, size * m, o), al = o && o.align; require('./nixie').draw(r, s, X(x) - (al === 'center' ? w / 2 : al === 'right' ? w : 0), Y(y), size * m, w, n); return w; },
         textWidth: (s, size, o) => r.textWidth(s, size * m, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o) / k,

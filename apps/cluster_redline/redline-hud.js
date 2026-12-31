@@ -158,13 +158,15 @@ function room(face,d){return d==='cluster'||!face||!face.tw?face:{x:0,y:0,w:face
 // drawn extent is the same height as Standard's (about 124 px, at most 400 px wide), its middle on the same line
 // (Standard's, tuned on the car): scale % and y below. Before, the taller ones (Shift, Logger, Rings, Hexagon, Arc...)
 // sat lower and reached past the window's bottom.
+// (1.7.60, the user: their letters as large as the M shift lights') the eight of rl-hud-new.js fill the band the windscreen shows
+// down to the danger alerts' place (y 100 to 238) instead: 14 px lower at the bottom than the others.
 // (1.4.14) the readouts drawn larger in the layouts themselves: the HUD's own enlargement of them smaller
 const HUD_BASE={standard:{y:18},vector:{y:18},digital:{y:17},vfd:{y:18},arc:{y:18,scale:89},ramp:{y:18,scale:105},dial:{y:17,scale:93},
- shift:{y:17,scale:86,read:140},logger:{y:18,scale:86},needle:{y:18,scale:86,read:110},rings:{y:17,scale:86,read:105},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
+ shift:{y:17,scale:86,read:140},logger:{y:24,scale:95},needle:{y:24,scale:98},rings:{y:25,scale:97},ribbon:{y:17,scale:85,read:105},hexagon:{y:18,scale:86,read:175,rpm:140,lift:{RlReadA:[0,-20],RlReadB:[0,-30],RlReadC:[0,-20],RlReadD:[0,-30]},
   gauge:{read:140,centre:true,lift:{RlReadA:[0,-10],RlReadB:[0,-10]}}},
- luxury:{y:18,scale:86},sporthud:{y:18,scale:86},classic:{y:18,scale:86},tyres:{y:18,scale:86,size:{RlCar:130,RlGear:150,RlMode:130},read:125},calm:{y:18,scale:85},gg:{y:17,scale:86},compass:{y:18,scale:86},aux:{y:18,scale:92},car:{y:18,scale:86},eco:{y:18,scale:86},fuel:{y:18,scale:86},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
+ luxury:{y:18,scale:86},sporthud:{y:25,scale:96},classic:{y:18,scale:86},tyres:{y:24,scale:95},calm:{y:18,scale:85},gg:{y:25,scale:97},compass:{y:18,scale:86},aux:{y:18,scale:92},car:{y:18,scale:86},eco:{y:25,scale:98},fuel:{y:25,scale:98},music:{y:18,scale:100},arnav:{y:18,scale:131}};   // gauge mode: one tall box each side
 // Cluster defaults per layout: the whole layout at scale %, parts at size % (Tyres & trip: 150 %, the car 110 %).
-const CLUSTER_BASE={guide:{scale:125},tyres:{scale:150,size:{RlCar:110}}};
+const CLUSTER_BASE={guide:{scale:125},tyres:{scale:130}};
 function hudBase(cfg,d){if(d==='cluster')return CLUSTER_BASE[style(cfg,d)]||{};const b=HUD_BASE[style(cfg,d)]||{};return b.gauge&&auxConfig(cfg[(d||'hud')+'AuxConfig']).mode==='gauges'?Object.assign({},b,b.gauge):b;}
 function baseScale(cfg,d,key){const b=hudBase(cfg,d);return (/^RlRead/.test(key)?b.read:key==='RlRpm'?b.rpm:b.size&&b.size[key])||100;}
 // (1.7.15, the user: "the same shape, yet not the same size") the Pedal gauge goes where the Fuel economy gauge does, as large,
@@ -266,8 +268,8 @@ const MARK_AT={standard:{x:2,y:106},wings:{x:2,y:0,w:44,h:14},digital:{x:2,y:108
  arc:{x:2,y:2},ramp:{x:2,y:2},dial:{x:2,y:108},shift:{x:322,y:122},needle:{x:172,y:2},guide:{x:336,y:7,w:42,h:13},
  sportdial:{x:338,y:-18},compass:{x:322,y:70},arnav:{x:172,y:14}};
 // on the HUD: inside what the windscreen shows (HUD_VIEW), which the layouts' top edge is at
-const MARK_AT_HUD={ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:382,y:24},needle:{x:326,y:78},rings:{x:352,y:24},ribbon:{x:342,y:52},hexagon:{x:360,y:86},sporthud:{x:376,y:12},
- tyres:{x:338,y:10},calm:{x:338,y:10},aux:{x:338,y:16},eco:{x:390,y:52},fuel:{x:338,y:20},music:{x:382,y:26}};
+const MARK_AT_HUD={ramp:{x:2,y:12},shift:{x:404,y:14},logger:{x:310,y:138},needle:{x:328,y:68},rings:{x:205,y:142},ribbon:{x:342,y:52},hexagon:{x:360,y:86},sporthud:{x:262,y:75},
+ tyres:{x:236,y:145},calm:{x:338,y:10},aux:{x:338,y:16},gg:{x:310,y:143},eco:{x:2,y:28},fuel:{x:4,y:28},music:{x:382,y:26}};
 function bounds(state,id,d){
  if(id==='mark')return Object.assign({},MARK,MARK_AT[style(state.config,d)]||{},d==='cluster'?{}:MARK_AT_HUD[style(state.config,d)]||{});
  const cfg=state.config,f=frame(Object.assign({},state,{rpm:cfg.maxRpm,gear:'M8',flash:true,ev:null}),0,d);
@@ -336,8 +338,9 @@ function placed(state,layout,d,face0){
 const guideRevs=f=>{const G=require('./guide-face');return G.moving(f.guide)?G.revs(f):null;};
 const musicKey=f=>f.opts.style==='music'?f.music:null;
 // (1.6.84, the user) the layouts without a gear or a mode word: the drive mode is a colour in them (rl-hud-x.js modeCol)
+const tyreKey=f=>f.opts.style!=='tyres'?[]:['FL','FR','RL','RR'].map(w=>{const t=(f.tyres.temp||{})[w],b=(f.tyres.bar||{})[w];return [isNum(t)?Math.round(t):null,isNum(b)?Math.round(b*14.5038):null];});
 const MODE_COLOUR=['calm','music','aux','compass'];
-function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),f.ev,MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
+function key(state,d){const f=frame(state,0,d);if(f.guide)return JSON.stringify(['guide',f.guide,guideRevs(f),f.d.gear,f.d.stage,f.redline,f.max,language()]);return JSON.stringify([f.opts.style,f.d,f.shift,f.redline,f.max,f.cue,f.blink,f.readouts,f.mode,f.clock,f.car,f.speed,f.tone,f.nav,f.gg,f.heading,f.eco,musicKey(f),f.ev,MODE_COLOUR.includes(f.opts.style)?f.drive:null,f.nixie,tyreKey(f)]);}   // (clock: the Classic dial's hands; car: the G-force meter's Car picture frame)
 // Each element's own key, so a tile repaints only when what it shows changes (the mode, readouts,
 // temperature and G-meter do not follow the revs; the gear does on the layouts that light it towards the
 // shift point, and on the others flashes at the limiter). One frame is read for all of them.
@@ -351,7 +354,8 @@ function keys(state,d){
   else if(id==='gauge')v=f.clock?full+JSON.stringify(f.clock):full;   // the Classic dial's hands follow the time
   else if(id==='rpm'&&st==='standard')v=JSON.stringify(base.concat([f.ev?[f.ev.word,f.ev.col]:isNum(f.d.rpm)&&f.d.rpm<9995?Math.max(0,Math.round(f.d.rpm/10)*10):null]));   // (1.6.1) only when the number shown changes
   else if(id==='alert'||id==='rpm'||id==='gear'&&GEAR_FOLLOWS_REVS.includes(st))v=full;
-  else if(id==='gear')v=JSON.stringify(base.concat([f.cue.shift,f.cue.limiter,f.blink]));
+  else if(id==='gear')v=JSON.stringify(base.concat([f.cue.shift,f.cue.limiter,f.blink],st==='gg'?[f.speed===null]:[]));   // (G-G trail: its place makes room for the speed)
+  else if(id==='car')v=JSON.stringify(base.concat(tyreKey(f)));   // (1.7.60) the tyres' values as they are shown: they waited for the next gear before
   else if(id==='read')v=JSON.stringify(base.concat([f.readouts]));
   else if(/^read[A-D]$/.test(id)){const i='ABCD'.indexOf(id[4]),by=st==='arnav'?f.readouts[i^1]:null;v=JSON.stringify(base.concat([f.readouts[i]||null],by?[by.label,by.unit]:[]));}   // (1.6.100) AR navigation: how large goes by the one beside it
   else if(id==='compass'||id==='heading')v=JSON.stringify(base.concat([f.heading]));   // (Compass: the heading)

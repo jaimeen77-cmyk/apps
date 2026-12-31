@@ -10,16 +10,16 @@ const {settings}=require(root+'/policy'),RL=require(root+'/redline-hud'),HUD=req
 const {SettingsPage}=require(root+'/settings-ui'),spec=require(root+'/kit/app-spec.json');
 const diff=(a,b)=>{let n=0;for(let k=0;k<a.length;k++)if(Math.abs(a[k]-b[k])>2)n++;return n;};
 
-// 1. Tyres & trip defaults: the layout 150 % (as large as the screen allows), the car 110 %
+// 1. Tyres & trip defaults: the layout 130 % (1.7.60, drawn anew: wider, its readouts at both sides; 150 % and the car 110 % before)
 {
  const face={x:0,y:0,w:1088,h:480},base=settings({clusterDesign:'rl-tyres'});
- assert.deepStrictEqual(RL.CLUSTER_BASE.tyres,{scale:150,size:{RlCar:110}});
- const r=RL.rect(base,face,'cluster'),r100=RL.rect(settings({clusterDesign:'rl-tyres',clusterRpmGaugeWidthScale:67}),face,'cluster');
- assert(r.w>r100.w*1.4,'150 % by default: '+r.w+' vs '+r100.w);
+ assert.deepStrictEqual(RL.CLUSTER_BASE.tyres,{scale:130});
+ const r=RL.rect(base,face,'cluster'),r100=RL.rect(settings({clusterDesign:'rl-tyres',clusterRpmGaugeWidthScale:77}),face,'cluster');
+ assert(r.w>r100.w*1.25,'130 % by default: '+r.w+' vs '+r100.w);
  const pl=c=>RL.placed({config:c,renderRpm:true,rpm:2000,gear:'D3',aux:{}},RL.rect(c,face,'cluster'),'cluster',face).find(p=>p.key==='RlCar'),car=pl(base);
  assert(car,'the car is placed');
  const car2=pl(settings({clusterDesign:'rl-tyres',clusterRlCarWidthScale:91}));
- assert(car.r.w>car2.r.w*1.08,'the car 110 % by default: '+car.r.w+' vs '+car2.r.w);
+ assert(car.r.w>car2.r.w*1.08,'the car sized on its own: '+car.r.w+' vs '+car2.r.w);
  // other cluster layouts unchanged
  assert.strictEqual(RL.rect(settings({clusterDesign:'rl-standard'}),face,'cluster').w,RL.rect(settings({clusterDesign:'rl-standard',clusterRpmGaugeWidthScale:100}),face,'cluster').w);
 }
@@ -51,4 +51,4 @@ for(const [design,ok] of [['rl-hexagon',false],['rl-classic',false],['rl-standar
  page.toggleMetric('clock');assert.strictEqual(page.draft.items.includes('clock'),ok,design+': clock '+(ok?'can':'can\'t')+' be chosen');
  if(!page.draft.items.includes('clock'))page.draft.items.push('clock');page.toggleMetric('clock');assert(!page.draft.items.includes('clock'),design+': an old clock choice can be removed');
 }
-console.log('PASS: Tyres & trip 150 % / car 110 %, thermometers follow the value with cached = full draw, the clock only on horizontal gauges (picker dims it on Hexagon / Classic dial)');
+console.log('PASS: Tyres & trip 130 %, thermometers follow the value with cached = full draw, the clock only on horizontal gauges (picker dims it on Hexagon / Classic dial)');
