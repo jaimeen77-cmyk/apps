@@ -26,7 +26,7 @@ try {
   assert(rows.some((l) => / \.\.0001$/.test(l)) && rows.some((l) => / \.\.0002$/.test(l)), 'yellow and red stand out:\n' + sec); assert(rows.length <= 12, 'not each counter step');
   // the normal explore leaves them out (its own matches only)
   const n = new Explore(path.join(tmp, 'cat.json'), path.join(tmp, 'none')); assert(!n.start().some((s) => /^0x3169|^0x3505/.test(s)));
-  // the helper still takes 'steer'; (1.7.60) the app no longer asks for it: probe.txt did not show it
+  // the helper still takes 'steer'; (1.7.61) the app no longer asks for it: probe.txt did not show it
   const lead = fs.readFileSync(repo + '/native/redline-lead/redline-lead.js', 'utf8'), w = fs.readFileSync(repo + '/apps/cluster_redline/worker.js', 'utf8');
   assert(/c\.explore === 'steer'/.test(lead) && /explore\.mode = exploreWanted === 'steer' \? 'steer' : null;/.test(lead));
   assert(!/\['steer'\]/.test(w) && /cmd\.explore = false;/.test(w));
