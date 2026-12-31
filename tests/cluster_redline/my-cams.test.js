@@ -116,7 +116,7 @@ const file=turned(text(mine)),keep=(dir,b)=>new Promise(res=>CAMS.save(dir,b,res
   const T=cv.targets.filter(a=>!/^tab/.test(a.id));T.forEach((a,i)=>T.slice(i+1).forEach(b=>assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id)));
   said.filter(s=>s[2]>140).forEach((a,i,l)=>l.slice(i+1).forEach(b=>assert(!(a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]&&Math.abs(a[2]-b[2])<Math.min(a[4],b[4])*0.8),'text over text: '+a[0]+' / '+b[0])));return cv;};
  const has=re=>said.some(s=>re.test(s[0])),press=id=>p.layoutActions.find(a=>a.id===id).act(),live=(o,l)=>({navShare:Object.assign({state:'connected',listening:true,urls:[{url:'http://192.168.10.1:18889/'}]},o),vehicleAlerts:{list:l}});
- p.selectTab(3);p.focus=p.keys().indexOf('hudCarCams');p.activate();assert.strictEqual(p.open,'carCams');draw();assert(has(/파인뷰/),'the source is named');assert.deepStrictEqual(p.layoutActions.map(a=>a.id),['cams-db','cams-quiet','cams-nav','cams-file']);
+ p.carGo('cgNav','hudCarCams');p.activate();assert.strictEqual(p.open,'carCams');draw();assert(has(/파인뷰/),'the source is named');assert.deepStrictEqual(p.layoutActions.map(a=>a.id),['cams-db','cams-quiet','cams-nav','cams-file']);
  press('cams-quiet');assert.strictEqual(V.hudCarCams,'quiet');assert.strictEqual(p.open,'carCams');press('cams-file');assert.strictEqual(p.open,'carCamsQr');assert(V.camPageUntil>Date.now()+29*60000);
  draw(live({cams:true}));assert(has(/18889\/cams$/));draw(live({}));assert(has(/0\.15\.49/)&&!has(/18889\/cams/),'an older helper is named');draw({});
  assert((await keep(dir,file)).ok);draw(live({cams:true}));assert.strictEqual(p.open,'carCamsFile','it has come');assert.strictEqual(V.camPageUntil,0);

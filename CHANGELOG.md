@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.74 (Car settings: what is one for the car in one menu; a mark on every setting)
+
+- The user: values such as the Vehicle preset, the same whatever the drive mode, should stand together ("show me a mock-up with all of them moved", then the go-ahead). And each setting should say whether it is one for the car, the common one with each screen's own beside it, or each screen's own.
+- New on Basic settings: **Car settings**, five groups. *Car and units* (the old Vehicle preset, the lead-car distance correction and unit, iDrive version, clock time), *App and driver* (App operation, Settings per driver, Evening mode, QR logs), *Sounds, phone, music* (Alert sounds, the phone link itself with its QR, weather and battery, centre-box USB, lyrics timing), *HUD and cluster* (Hide Map, the stock ACC area, the BC page at the app start, the 0-100 runs; the cluster's side lanes and a song without lyrics while its menu shows), *Cameras and turn zoom map* (the camera list; navigation app, calibration, movement, map on the cluster).
+- Basic settings has six rows instead of nine. Where a setting was, a button goes to its new row; while a drive mode's or a BC page's own screen is set up it is only said, so that the setup goes on. An alert's sound can still be set on that alert's own screen, with the mark.
+- The marks: **One for the car** (blue), **Common + own** (green), **Each its own** (orange), beside a row's name and on the settings' screens; what they mean stands under Basic settings' rows.
+- No value changes with the update, and no setting's key. Not moved: 0-100 on / off and Give way to ACC (each screen has its own), the Hidden settings.
+- Phone app 1.57: it has none of these settings, but its way to the Phone link screen is the new one, and its feature tab says that what is set there is that screen's own, and where the rest is. Helper 0.15.68 carries it.
+- Tested on a PC, not yet in a car. Test: `car-settings`; those of the moved settings go the new way.
+
 ## HUD Redline 1.7.73 (the shift alert's rpm by hand)
 
 - A cafe question, brought by the user: in Sport the car changes up just before 6,500 rpm, but the HUD flashes from 6,000. Petrol's points were fixed; the only way was the vehicle type M (6,500), which also takes the scale to 9,000.

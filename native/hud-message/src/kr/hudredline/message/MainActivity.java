@@ -312,7 +312,7 @@ public final class MainActivity extends Activity {
     private boolean again, finding, found;
     private String digits = "", trouble = "";
     private void register() {
-        note("1. 폰을 차 Wi-Fi(핫스팟)에 연결하세요.\n2. 차 화면에서 HUD Redline을 열고 기본설정 → HUD 표시등 → 전화기 연동을 열어 두세요. (안드로이드 오토 화면이 아닙니다)\n3. 아래 '차 찾기'를 누르세요.", GREY);
+        note("1. 폰을 차 Wi-Fi(핫스팟)에 연결하세요.\n2. 차 화면에서 HUD Redline을 열고 기본설정 → 차량 설정 → 소리 · 전화기 · 음악 → 전화기 연동을 열어 두세요. (안드로이드 오토 화면이 아닙니다)\n3. 아래 '차 찾기'를 누르세요.", GREY);
         if (!found) button(finding ? "찾는 중 (10초쯤 걸립니다)" : "차 찾기", finding ? BUTTON : RED, this::find);
         else {
             note("차를 찾았습니다. 차 화면에 나온 숫자 6자리를 넣으세요.", GREEN);

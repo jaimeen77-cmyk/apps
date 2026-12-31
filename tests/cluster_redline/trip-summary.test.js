@@ -38,7 +38,7 @@ if (process.argv[2]) {
   const { SettingsPage } = require(js + '/settings-ui'), { Canvas } = require(js + '/kit/canvas'), D = require(js + '/display-config');
   const spec = JSON.parse(fs.readFileSync(js + '/kit/app-spec.json', 'utf8')), v = {}; spec.settings.forEach((s) => { v[s.key] = s.default; }); Object.keys(D.defaults).forEach((k) => { if (v[k] === undefined) v[k] = D.defaults[k]; });
   const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, setMany: (o) => Object.assign(v, o), onChange() {} }, () => {}, spec.version);
-  p.selectTab(0); p.activate(p.keys().indexOf('driverProfiles')); assert.strictEqual(p.open, 'driver');
+  p.carGo('cgApp', 'driverProfiles'); p.activate(); assert.strictEqual(p.open, 'driver');
   const t = p.draw(new Canvas(1600, 520), '', {}).targets; ['greetBye-summary', 'greetBye-on', 'greetBye-off'].forEach((id) => assert(t.some((x) => x.id === id), id));
   t.find((x) => x.id === 'greetBye-summary').run(); assert.strictEqual(v.greetBye, 'summary');
 }

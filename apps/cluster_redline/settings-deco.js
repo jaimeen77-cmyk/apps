@@ -22,10 +22,9 @@ const on=k=>c=>c[k]==='on',notOff=k=>c=>!!c[k]&&c[k]!=='off',DETAILS=[
  ['Lamps',[['Lane lines','laneLines',on('hudLaneLines')],['Headway','headway',notOff('hudHeadway')],['Weather','weather',notOff('hudWeather')],['Music','music',notOff('hudMusic')],['Parking radar','pdc',on('hudPdc')],['Turn signals','turn',c=>c.hudTurnSignals==='on'||c.hudTurnBlindSpot==='on'],['Phone link','msg',on('hudMsg')]]],
  ['Alerts',[['Cut-in','hudCutin',c=>c.hudCutin!=='off'],['Pedestrian / cyclist','hudVru',c=>c.hudVru!=='off'],['Vehicle alerts','carAlerts',c=>c.hudCarAlerts!=='off'],['Door-open warning','door',c=>c.hudDoorAlert!=='off'],['Tyre pressure','tpms',on('hudTpms')],['Ice warning','ice',c=>c.hudIce==='on'||c.hudIceCold==='on'],['Engine warm-up','warm',on('hudWarm')]]],
  ['',[['Rest alert','rest',on('hudRest')],['Battery low','battery',on('hudBattery')],['DPF regeneration','dpf',on('hudDpf')]]]];
-// what of a feature's screen is one for the car, whichever screen is set up
-const SHARED={music:'Centre-box USB',headway:'the distance correction and unit',msg:'phone link on / off, weather and battery'},SOUNDS=['hudCutin','hudVru','door','tpms','ice','rest','battery'];
 const hmiOf=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 
+const CAR=require('./settings-car');
 module.exports=function(o){   // o: {effective(raw), defaults, defaultOf(schema,k), designName(cfg,d), jam, options, waze, cached, vector}
 const M={
  // ---- the values of a screen
@@ -74,14 +73,12 @@ const M={
  screenFrom(d,get){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=get(k);if(v!==undefined)layout[k]=v;});D.SWITCHES[d].forEach(k=>{layout[k]=get(k)!==false;});
   const design=get(d+'Design')||'own';return Object.assign({design,aux:get(d+'AuxConfig'),alert:get(d+'AlertStyle'),layout},D.lookOf({design,look:get(D.lookKey(d,design))}));},
  // ---- the first screen: its entries, in the order the controller goes through them
- decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),['bc-ID7','bc-ID8'],BC.bcOf(k=>this.config()[k],d)?['bc-sync','bc-start']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]),d==='hud'?['hudLaunch','hudHideWaze','hudYieldAcc']:[]);},
+ decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),BC.bcOf(k=>this.config()[k],d)?['bc-sync']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]),d==='hud'?['hudLaunch','hudYieldAcc']:[]);},
  homeAct(key){const d=this.display(),m=/^(mode|page)-(.*)$/.exec(key),cfg=this.config();
   if(m){if(this.settings.get('decoSeen')!=='on')this.settings.set('decoSeen','on');this.decoOpen(m[1]==='page'?{d,kind:'bc',hmi:hmiOf(cfg),page:m[2]}:m[2]==='common'?{d,kind:'common'}:{d,kind:'mode',group:m[2]});return;}
-  if(key==='bc-ID7'||key==='bc-ID8')this.settings.set('bcHmi',key.slice(3));
-  // (1.7.30, the user: "the first page found in the car and pressed, the BC screen should be put to it") the count to page 1 now; bc-start is only
-  // where the next start of the app begins
-  else if(key==='bc-sync'){if(this.bcFollow){this.bcFollow.here(BC.PAGES[hmiOf(cfg)][0][0]);this.bcSyncAt=Date.now();}}
-  else if(key==='bc-start')this.settings.set('bcStart',cfg.bcStart==='first'?'last':'first');
+  // (1.7.74) iDrive 7 / 8 and the page at the app's start: Car settings
+  // (1.7.30, the user: "the first page found in the car and pressed, the BC screen should be put to it") the count to page 1 now
+  if(key==='bc-sync'){if(this.bcFollow){this.bcFollow.here(BC.PAGES[hmiOf(cfg)][0][0]);this.bcSyncAt=Date.now();}}
   else if(key==='bc-check'){this.open='bcCheck';this.choice=0;if(this.bcDiag)this.bcDiag.start();}
   const i=this.keys().indexOf(key);if(i>=0&&!this.open)this.focus=i;this.changed();},
  modeState(d,g){const cfg=this.config(),e=D.modeSetup(cfg,d)[g],n=MF.numberOf(e.out);
@@ -104,20 +101,21 @@ const M={
   const card=(id,x,y,w,name,[state,color],on)=>{btn(id,'',x,y,w,86,on);targets[targets.length-1].label=name;this.fitText(cv,name,x+w/2,y+38,25,WHITE,w-16,{align:'center',font:'bold'});this.fitText(cv,state,x+w/2,y+70,19,color,w-16,{align:'center'});};
   const title=tr(hud?'HUD: which screen to change?':'Cluster: which screen to change?');cv.text(title,100,122,28,RED,LIT);
   {const x=100+cv.textWidth(title,28,LIT)+40;this.fitText(cv,hud?this.hudStatus():this.clusterStatus(),x,120,19,AMBER,1530-x);}
-  cv.text(tr('Drive modes'),100,156,19,DIM,LIT);const notice=this.decoNotice();
-  if(notice||hud)this.fitText(cv,notice?tr('The menu is new. What you had set is as it was.')+(hud?' '+tr('Set the common screen first, then only the modes that differ.'):''):tr('Set the common screen first, then only the modes that differ.'),220,156,19,notice?GREEN:SOFT,1300);
+  // (1.7.74, the user) a drive mode and a BC page each have their own; what is under them is the common one, or their own
+  const own=(name,y)=>{cv.text(tr(name),100,y,19,DIM,LIT);const x=100+cv.textWidth(tr(name),19,LIT)+12;return x+CAR.mark(cv,'own',x,y,16)+16;};
+  const x0=own('Drive modes',156),notice=this.decoNotice();
+  if(notice||hud)this.fitText(cv,notice?tr('The menu is new. What you had set is as it was.')+(hud?' '+tr('Set the common screen first, then only the modes that differ.'):''):tr('Set the common screen first, then only the modes that differ.'),x0,156,19,notice?GREEN:SOFT,1530-x0);
   const modes=(hud?['common']:[]).concat(D.MODE_GROUPS),mw=Math.floor(1452/modes.length);
   modes.forEach((g,i)=>card('mode-'+g,84+i*mw,166,mw-12,tr(g==='common'?'All modes common':MODES[g]),g==='common'?[tr('Base screen'),SOFT]:this.modeState(d,g),false));
-  cv.text(tr('BC pages'),100,294,19,DIM,LIT);btn('bc-ID7','iDrive 7',270,266,130,42,hmi==='ID7',19);btn('bc-ID8','iDrive 8',408,266,130,42,hmi==='ID8',19);
-  if(bcOn){const put=Date.now()-(this.bcSyncAt||0)<4000&&now===BC.PAGES[hmi][0][0];btn('bc-sync',tr(put?'Page 1 set':'The car shows page 1: match'),560,266,350,42,put,19);
-   btn('bc-start',tr(cfg.bcStart==='first'?'App start: page 1':'App start: last page'),920,266,330,42,false,19);}
+  cv.text(hmi==='ID8'?'iDrive 8':'iDrive 7',own('BC pages',294),294,19,SOFT,LIT);
+  if(bcOn){const put=Date.now()-(this.bcSyncAt||0)<4000&&now===BC.PAGES[hmi][0][0];btn('bc-sync',tr(put?'Page 1 set':'The car shows page 1: match'),560,266,350,42,put,19);}
   else this.fitText(cv,tr('They show in a drive mode set to BC mode'),560,294,18,DIM,680);
   btn('bc-check',tr('BC button check'),1260,266,276,42,false,19);
   const pages=BC.PAGES[hmi],pw=Math.floor(1460/pages.length);
   pages.forEach(([key],i)=>{const t={d,kind:'bc',hmi,page:key};card('page-'+key,84+i*pw,318,pw-10,this.pageName(t),this.pageState(t),now===key);});
-  if(hud){const wz=(o.waze.options.find(x=>x[0]===cfg.hudHideWaze)||o.waze.options[0])[1];cv.text(tr('For every screen'),100,438,19,DIM,LIT);const out=this.outsideStatus(cfg);if(out)this.fitText(cv,out,300,438,17,AMBER,880);
+  if(hud){CAR.mark(cv,'both',100,438,16);const x=100+CAR.markWidth(cv,'both',16)+16,out=this.outsideStatus(cfg);if(out)this.fitText(cv,out,x,438,17,AMBER,1180-x);
    const row=(key,label,i)=>{this.button(cv,targets,label,84+i*366,448,356,64,()=>this.activate(this.keys().indexOf(key)),false,key,22);};
-   row('hudLaunch',tr('0-100 screen')+': '+tr(cfg.hudLaunch==='on'?'On':'Off'),0);row('hudHideWaze',tr('Hide Map')+': '+tr(wz),1);row('hudYieldAcc',tr('Give way to ACC')+': '+tr(cfg.hudYieldAcc==='off'?'Off':'On'),2);
+   row('hudLaunch',tr('0-100 screen')+': '+tr(cfg.hudLaunch==='on'?'On':'Off'),0);row('hudYieldAcc',tr('Give way to ACC')+': '+tr(cfg.hudYieldAcc==='off'?'Off':'On'),1);
   }else{
    this.fitText(cv,tr('The cluster cannot give way to ACC: with ACC on the car shows its Assist view in the cluster\'s centre.'),100,452,19,'#ffd84a',1090);
    const y=this.yieldStatus(cfg)||this.outsideStatus(cfg);if(y)this.fitText(cv,y,100,486,18,AMBER,1090);
@@ -262,11 +260,11 @@ const M={
   this.layoutActions=local;targets.push.apply(targets,local);
  },
  // ---- (1.7.72) the features' details of this screen
- featOpen(k,i){const e=this.bcEdit;if(!e)return;e.detail=k;e.detailAt=i;if(k==='dpf')this.settings.set('dpfPageUntil',Date.now()+30*60000);if(k==='msg'){this.shareIndex=0;this.settings.set('msgPageUntil',Date.now()+30*60000);}this.open=k;this.choice=0;this.changed();},
+ featOpen(k,i){const e=this.bcEdit;if(!e)return;e.detail=k;e.detailAt=i;if(k==='dpf')this.settings.set('dpfPageUntil',Date.now()+30*60000);this.open=k;this.choice=0;this.changed();},
  // Back from a feature's screen: the list; from the list: kept, as each step of the menu is
  featBack(){const e=this.bcEdit;this.open='featList';this.choice=e.detailAt||0;e.detail=null;if(this.settings.get('layoutPreview'))this.settings.set('layoutPreview','');this.changed();},
  // beside the title of a feature's screen
- featNote(cv){const k=this.bcEdit.detail,more=SHARED[k]||(SOUNDS.includes(k)?'the sound':''),s=tr('Kept for this screen only')+(more?' · '+tr('for every screen')+': '+tr(more):'');cv.text(s,1536,k==='headway'?110:124,18,GREEN,{literal:true,align:'right'});},
+ featNote(cv){const e=this.bcEdit,k=e.detail,s=tr('Kept for this screen only'),kind=e.kind==='common'?'common':'own',y=k==='headway'?110:124;cv.text(s,1536,y,18,GREEN,{literal:true,align:'right'});CAR.mark(cv,kind,1536-cv.textWidth(s,18,LIT)-12-CAR.markWidth(cv,kind,15),y,15);},
  drawFeatList(cv,cfg,targets){const local=[];
   {const title=this.decoName(this.deco)+' · '+tr('Feature settings');cv.text(title,100,126,30,RED,LIT);const x=100+cv.textWidth(title,30,LIT)+30;this.fitText(cv,tr('Kept for this screen only'),1536,124,20,GREEN,1536-x,{align:'right'});}
   DETAILS.forEach(([name,list],r)=>{const y=146+r*74;if(name){cv.roundRect(72,y+20,4,20,2,'#ff5d6b');this.fitText(cv,tr(name),84,y+37,21,'#ff8b95',84,{font:'bold'});}

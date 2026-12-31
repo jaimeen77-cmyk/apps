@@ -85,7 +85,7 @@ const settle=async()=>{for(let i=0;i<6;i++)await Promise.resolve();};
   assert.strictEqual(O.text('홍길동',true),'홍길동님 안녕히 가세요');
   // Basic → Settings per driver: its own screen, the setting and the greeting and goodbye each on / off
   {const {SettingsPage}=require(path.join(dir,'settings-ui')),{Canvas}=require(path.join(dir,'kit/canvas')),spec=require(path.join(dir,'kit/app-spec.json')),vals={};spec.settings.forEach(x=>{vals[x.key]=x.default;});
-   const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'t');page.selectTab(0);page.focus=page.keys().indexOf('driverProfiles');page.activate();assert.strictEqual(page.open,'driver');
+   const page=new SettingsPage({schema:spec.settings,get:k=>vals[k],set:(k,v)=>{vals[k]=v;},onChange(){}},()=>{},'t');page.carGo('cgApp','driverProfiles');page.activate();assert.strictEqual(page.open,'driver');
    const scr=()=>{const cv=new Canvas(1600,520);page.draw(cv,'',{});return cv.targets;};
    ['driverProfiles-on','greetHello-off','greetBye-off'].forEach(id=>scr().find(t=>t.id===id).run());assert.deepStrictEqual([vals.driverProfiles,vals.greetHello,vals.greetBye],['on','off','off']);
    scr().find(t=>t.id==='greetHello-on').run();assert.strictEqual(vals.greetHello,'on');page.back();assert.strictEqual(page.open,null);}

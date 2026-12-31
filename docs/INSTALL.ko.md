@@ -32,7 +32,7 @@ MGU Store에서 **Settings → Add source(소스 추가)**를 열고 아래 소�
 
 | Store 목록 이름 | 버전 | iDrive 7 | iDrive 8 | 함께 설치되는 도구 |
 |---|---|:-:|:-:|---|
-| 허드레드라인 (한국어) / HUD Redline (English), 전 계기판 레드라인 | 1.7.73 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.15.67(이 소스, 앞차·차선 도우미), `mgu-deploy` 0.7.17+. 선택: 컨트롤러 게이트 `mgu-inputgate` 1.3.0+(appsKOR 소스, 따로 설치), 폰의 HUD 메시지 앱 |
+| 허드레드라인 (한국어) / HUD Redline (English), 전 계기판 레드라인 | 1.7.74 | ✅ | ✅ | `cluster-render` 0.4.2+, `redline-lead` 0.15.68(이 소스, 앞차·차선 도우미), `mgu-deploy` 0.7.17+. 선택: 컨트롤러 게이트 `mgu-inputgate` 1.3.0+(appsKOR 소스, 따로 설치), 폰의 HUD 메시지 앱 |
 | 아이드라이브 회로 (한국어) / iDrive Circuit (English) | 1.0.5 | ✅ | ✅ | `mgu-deploy` |
 | 8게임즈 | 0.2.4 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-deploy` |
 | GIF 플레이어 (한국어) | 0.4.8 | ✅ | — | `idrive7-renderd`, `mgu-inputgate`, `mgu-gif-net` 0.1.0(이 소스), `mgu-deploy` |
@@ -50,7 +50,7 @@ MGU Store에서 **Settings → Add source(소스 추가)**를 열고 아래 소�
 
 | 앱 | 설명서 |
 |---|---|
-| 계기판 레드라인 | [설명서](CLUSTER-REDLINE.ko.md) — 기본설정 → 앱 실행 → **앱 켜기** |
+| 계기판 레드라인 | [설명서](CLUSTER-REDLINE.ko.md) — 기본설정 → 차량 설정 → 앱 · 운전자 → 앱 실행 → **앱 켜기** |
 | 아이드라이브 회로 | [설명서](../apps/idrive_circuit/README.ko.md) |
 | 8게임즈 | [설명서](../apps/parked_games/README.ko.md) |
 | GIF 플레이어 | [설명서](../apps/gif_home/README.ko.md) — 휴대폰 연결로 GIF 올리기 |

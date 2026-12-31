@@ -29,9 +29,9 @@ function effective() {
         assert.strictEqual(effective().gearPrefix, undefined); assert.strictEqual(effective().torqueScale, 500);
         assert.strictEqual(effective().sportClusterOutput,'redline');assert.strictEqual(effective().sportHudOutput,'stock');
         const chooseNext=()=>{hu.handlers.BTN_VALUE_UP();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();};
-        // Basic tab: the first setup helper and the phone app (1.7.43), app, settings per driver, HUD lamps, Alerts (1.6.8), then Vehicle preset (its own list since 1.3.x: engine profile, power
+        // Basic tab: the first setup helper and the phone app (1.7.43), then Car settings (1.7.74), in it Car and units (engine profile, power
         // unit, torque unit, shift rpm); the test pressed through the old flat list and had stopped reaching the engine profile
-        hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();chooseNext();assert.strictEqual(effective().engineProfile,'diesel');assert.strictEqual(effective().shiftRpm,4400);
+        hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();hu.handlers.BTN_VALUE_UP();chooseNext();assert.strictEqual(effective().engineProfile,'diesel');assert.strictEqual(effective().shiftRpm,4400);
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().powerUnit,'kW');
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().torqueUnit,'kgfm');
         const drawn=()=>new Promise((r)=>setTimeout(r,60));

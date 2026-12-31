@@ -52,7 +52,7 @@ assert(/if \(phoneCheckOn\) \{[^\n]*cmd\.phoneCheck = /.test(w) && /syncPhoneChe
 if (process.argv[2]) {   // the settings screen: the row, inside the screen, not over each other
     const dir = path.join(path.resolve(process.argv[2]), 'source/javascript'), { SettingsPage } = require(path.join(dir, 'settings-ui')), { Canvas } = require(path.join(dir, 'kit/canvas')), spec = require(path.join(dir, 'kit/app-spec.json'));
     const v = {}; spec.settings.forEach((x) => { v[x.key] = x.default; }); const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; }, onChange() {} }, () => {}, 'test');
-    p.selectTab(0); p.focus = p.keys().indexOf('qrLogs'); p.activate();
+    p.carGo('cgApp', 'qrLogs'); p.activate();
     const draw = () => { const cv = new Canvas(1600, 520); p.draw(cv, '', {}); return cv; }; let cv = draw();
     assert(!cv.targets.some((t) => /^(phonecheck|navcap)-/.test(t.id)), '1.6.95: no row for it nor for the navigation log'); v.navShare = 'on';
     const live = { navShare: { state: 'connected', listening: true, urls: [{ iface: 'wlan_bridge', url: 'http://192.168.1.1:18889/' }], sizes: {} } }; const d2 = () => { const c2 = new Canvas(1600, 520); p.draw(c2, '', live); return c2; }; cv = d2();

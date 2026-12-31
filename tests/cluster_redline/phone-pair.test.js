@@ -48,12 +48,12 @@ const other = (c) => String((Number(c) + 1) % 1000000).padStart(6, '0');
 
     // the car's screen: the digits, that a phone was registered, too many wrong ones; nothing with an older helper; nothing over another
     const { SettingsPage } = require(root + '/settings-ui'), { Canvas } = require(root + '/kit/canvas'), spec = require(root + '/kit/app-spec.json'), v = { hudMsg: 'on' }, p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; } }, null, 't');
-    p.selectTab(0); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('hudMsg'));
+    p.carGo('cgSound', 'carPhone'); p.activate();
     // the pairing ends with the screen, however it is left: a tab, Home or another app, Done; opened again it is on again
-    const reopen = () => { while (p.open) p.back(); p.selectTab(0); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('hudMsg')); assert.strictEqual(p.open, 'msg'); assert(v.msgPageUntil > Date.now()); };
-    [() => p.selectTab(1), () => p.tapBasic(), () => p.leave(), () => p.back()].forEach((out) => { out(); assert.strictEqual(v.msgPageUntil, 0, String(out)); assert.notStrictEqual(p.open, 'msg'); reopen(); });
+    const reopen = () => { while (p.open) p.back(); p.carGo('cgSound', 'carPhone'); p.activate(); assert.strictEqual(p.open, 'carPhone'); assert(v.msgPageUntil > Date.now()); };
+    [() => p.selectTab(1), () => p.tapBasic(), () => p.leave(), () => p.back()].forEach((out) => { out(); assert.strictEqual(v.msgPageUntil, 0, String(out)); assert.notStrictEqual(p.open, 'carPhone'); reopen(); });
     const see = (digits) => { const l = [], t = Canvas.prototype.text; Canvas.prototype.text = function (s, x, y, z, c, o) { l.push({ s: String(s), x, w: this.textWidth(String(s), z, o || {}), o: o || {} }); return t.apply(this, arguments); }; try { p.draw(new Canvas(1600, 520), '', { navShare: { state: 'connected', listening: true, urls: [{ url: 'http://192.168.1.1:18889/' }], msg: { on: true, key: 'k'.repeat(43), count: 0, bad: 0, digits } } }); } finally { Canvas.prototype.text = t; } return l; };
     const has = (l, s) => l.find((t) => t.s.includes(s)); let l = see({ code: '048213' }); assert(has(l, '048 213')); const base = see(undefined).map((t) => t.s); assert(!base.some((s) => /\d{3} \d{3}$/.test(s)));
-    [{ code: '048213' }, { code: '111222', paired: 1 }, {}].forEach((d) => { l = see(d).filter((t) => t.o.align === 'center' && t.x === 945); assert.strictEqual(l.length, d.code ? 2 : 1); l.forEach((t) => assert(t.x - t.w / 2 > 730 && t.x + t.w / 2 < 1180, t.s)); });
+    [{ code: '048213' }, { code: '111222', paired: 1 }, {}].forEach((d) => { l = see(d).filter((t) => t.o.align === 'center' && t.x === 790); assert.strictEqual(l.length, d.code ? 2 : 1); l.forEach((t) => assert(t.x - t.w / 2 > 560 && t.x + t.w / 2 < 1180, t.s)); });
     console.log('phone-pair: ok');
 })().catch((e) => { console.error(e); process.exit(1); });

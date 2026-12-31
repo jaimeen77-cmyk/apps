@@ -21,18 +21,17 @@ for(const w of ['mode-comfort','page-trip']){
  c.tap('deco-detail');c.tap('feat-ice');c.tap('ice-hudIce-5');c.p.back();c.tap('feat-headway');c.tap('headwaycolor-white');c.p.back();c.tap('feat-laneLines');c.tap('lanes-more');c.p.back();same(c.p.open,'laneLines');c.p.back();c.tap('under-hudDangerHides');c.p.back();
  const v=own(c,w);same([v.hudIceTemp,v.hudHeadwayColor,v.hudDangerHides],[5,'white','off'],w);
  keys.forEach(k=>{if(before[k]!==undefined)same(c.v[k],before[k],w+' common '+k);});
- // a later change of the common screen does not reach it; what is one for the car is changed from here too
+ // a later change of the common screen does not reach it
  c.p.settings.set('hudIceTemp',2);M.open(c.p,'hud',w);same(M.shown(c.p).hudIceTemp,5);
- c.tap('deco-detail');c.tap('feat-ice');c.tap('soundIce-on');c.p.back();c.p.back();same(c.v.soundIce,'on');same(own(c,w).soundIce,undefined);
  // left by another tab, from a feature's screen: kept, as each step is
  c.tap('deco-detail');c.tap('feat-ice');c.tap('ice-hudIce-4');c.p.selectTab(0);same([!!c.p.bcEdit,own(c,w).hudIceTemp,c.v.hudIceTemp],[false,4,2]);
  // taken back by Back on the menu, pressed twice
  M.open(c.p,'hud',w);const text=c.v.hudModeSetup+c.v.bcHudPages;c.tap('deco-detail');c.tap('feat-ice');c.tap('ice-hudIce-1');c.p.back();c.p.back();c.tap('back');c.tap('back');same(c.v.hudModeSetup+c.v.bcHudPages,text);
 }
-// what the screens change that is not the screen's own is said on them (settings-deco.js SHARED, SOUNDS), and only that
+// (1.7.74) what is one for the car is not changed from here: Car settings. Only the sounds beside an alert are, each said there
 {const c=car({hudMsg:'on'}),keys=new Set(c.p.featKeys());c.live.diesel=true;M.open(c.p,'hud','mode-sport');c.tap('deco-detail');const list=c.list();same(list.length,21,'the DPF too on a diesel');const wide={};
  list.forEach(id=>{c.tap(id);c.ids().filter(x=>!/^tab|^back$/.test(x)).forEach(a=>{const was=Object.assign({},c.v),t=c.targets().find(x=>x.id===a);if(t)(t.act||t.run)();Object.keys(c.v).forEach(k=>{if(c.v[k]!==was[k]&&!keys.has(k)&&!/^(gongTest|msgTest|planClear|msgPage|dpfPage)|^layoutPreview$/.test(k))(wide[id.slice(5)]=wide[id.slice(5)]||{})[k.replace(/Id$/,'')]=1;});while(c.p.open!==id.slice(5))c.p.back();});c.p.back();});
- same(Object.fromEntries(Object.entries(wide).map(([k,v])=>[k,Object.keys(v).sort()])),{headway:['hudHeadwayCorrection','hudHeadwayGapUnit'],music:['musicUsbMore'],msg:['hudMsg','linkBattery','linkWeather'],hudCutin:['soundCutin'],hudVru:['soundVru'],door:['soundDoor'],tpms:['soundTpms'],ice:['soundIce'],rest:['soundRest'],battery:['soundBattery']});}
+ same(Object.fromEntries(Object.entries(wide).map(([k,v])=>[k,Object.keys(v).sort()])),{hudCutin:['soundCutin'],hudVru:['soundVru'],door:['soundDoor'],tpms:['soundTpms'],ice:['soundIce'],rest:['soundRest'],battery:['soundBattery']});}
 // the common screen and the cluster have no such button; the menu's buttons do not lie on each other, with Back to before too
 {const c=car({clusterMenu:'on'});M.open(c.p,'hud','mode-common');assert(!c.ids().includes('deco-detail'));
  c.v.hudModeSetup=JSON.stringify(Object.assign({},RED,{comfort:{out:'redline',was:{out:'redline'},screen:{design:'rl-calm',from:'x',features:{v:{},set:4,left:'limits'}}}}));M.open(c.p,'hud','mode-comfort');

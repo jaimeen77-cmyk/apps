@@ -60,7 +60,7 @@ try {
     for(const name of ['Basic settings','HUD display setting','NAV display setting'].concat(ko?[]:['CLUSTER display setting']))assert(calls.some(c=>c.value===t(name).toUpperCase()&&c.size===28));
     assert.strictEqual(display.tabs.length,ko?4:5);
     const tap=id=>{const target=display.pageTargets.find(r=>r.id===id);assert(target,'missing target '+id);tapLogical(target);};
-    tap('vehiclePreset');tap('shiftGoal');assert.strictEqual(page.open,'shiftGoal');tap('back');tap('back');
+    tap('carAll');tap('cgCar');tap('shiftGoal');assert.strictEqual(page.open,'shiftGoal');tap('back');tap('back');tap('back');assert.strictEqual(page.sub,null);
     tapLogical(display.tabs[1]);assert.strictEqual(page.tab,1);tap('mode-sport');assert.strictEqual(page.open,'deco');tap('out-redline');assert.strictEqual(JSON.parse(values.hudModeSetup).sport.out,'redline');tap('done');
     tap('mode-common');tap('deco-design');const nativeFrame=page.draw(display.canvas(1600,520));assert.strictEqual(nativeFrame.images.size,0,'design preview must use native vectors');
     // 1.3.48: a design (the Jam layouts first), then its auxiliary values

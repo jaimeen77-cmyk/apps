@@ -146,14 +146,15 @@ const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
   assert.strictEqual(corrected({gap:2,headway:null,closing:null,level:'ok'},-2).gap,0,'right behind it: 0 m');assert.strictEqual(corrected({gap:1.2,headway:null,level:'ok'},-2).gap,0,'never under 0');
   const raw={gap:20,headway:1,level:'amber'};assert.strictEqual(corrected(raw,0),raw,'0: as the car sends');assert.strictEqual(corrected(null,-2),null);
   assert.deepStrictEqual(corrected({gap:5,go:true},-2),{gap:3,go:true},'the moving-off badge too');}
- // (1.6.38) the gap unit button on the headway screen: Auto first, each press the next; the auto decision shown
+ // (1.6.38) the gap unit: the auto decision shown
  if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{SettingsPage}=require(dir+'/settings-ui'),{Canvas}=require(dir+'/kit/canvas'),spec=require(dir+'/kit/app-spec.json'),v={};spec.settings.forEach(x=>{v[x.key]=x.default;});v.hudHeadway='simple';
-  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');page.open='headway';
+  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>{v[k]=x;},onChange(){}},()=>{},'t');page.open='carGap';   // (1.7.74) in Car settings
   const shot=(live)=>{const texts=[],cv=new Canvas(1600,520),tx=cv.text;cv.text=function(t){texts.push(String(t));return tx.apply(this,arguments);};page.draw(cv,'',live);return {texts,targets:cv.targets};};
   const live=(fine)=>({headway:{state:'subscribed',received:5,now:{gap:3,headway:null},fineSeen:fine,raw:{status:2,gap:18,gapX:null,gapM:4.5,unit:4}}});
   let o=shot(live(false));assert(o.texts.some(t=>/1\/4 m/.test(t)&&/gapX/.test(t)),'auto, no gapX: 1/4 m');assert(o.texts.some(t=>/gap 18 \(4\.5 m\)/.test(t)),'the gap read in brackets');
   assert(shot(live(true)).texts.some(t=>/1\/8 m/.test(t)&&/gapX/.test(t)),'auto, gapX seen: 1/8 m');
-  o.targets.find(t=>t.id==='headway-unit').run();assert.strictEqual(v.hudHeadwayGapUnit,'1');
-  for(let i=0;i<4;i++)shot(live(false)).targets.find(t=>t.id==='headway-unit').run();assert.strictEqual(v.hudHeadwayGapUnit,'auto','round again');}
+  for(const u of ['1','2','4','8','auto']){shot(live(false)).targets.find(t=>t.id==='headway-unit-'+u).run();assert.strictEqual(v.hudHeadwayGapUnit,u);}
+  shot(live(false)).targets.find(t=>t.id==='headway-correction-more').run();assert.strictEqual(v.hudHeadwayCorrection,-1.5);for(let i=0;i<9;i++)shot(live(false)).targets.find(t=>t.id==='headway-correction-less').run();assert.strictEqual(v.hudHeadwayCorrection,-3);
+  page.open='headway';o=shot(live(false));o.targets.find(t=>t.id==='go-carGap').run();assert.deepStrictEqual([page.open,page.sub,page.keys()[page.focus]],[null,'cgCar','carGap'],'the way there');}
  console.log('PASS: HUD headway badge: GapVehicleAhead read only while on, fine distance first, time gap from our speed (none below 12 km/h), closing speed, colour steps, install-time input, settings, overlay'+(process.argv[2]?', drawn':''));
 })().catch(e=>{console.error(e);process.exitCode=1;});

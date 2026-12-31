@@ -1,4 +1,4 @@
-# HUD Redline 1.7.73 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.74 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -64,7 +64,7 @@ An example with every HUD feature on and the parts moved apart so none overlap (
 | | Give way to Map on cluster guidance | Turns the cluster RPM screen off during guidance to show the stock or phone map, for each drive mode | [6-5](#6-5-cluster--give-way-to-map-on-cluster-guidance) |
 | Settings | Settings per driver and greetings | Settings kept per driver, a greeting at engine on and off, a trip summary with the goodbye | [4-1](#4-1-settings-per-driver-and-greetings) |
 | | Position / size | Move, size and hide each HUD and cluster part; preview every screen | [4-5](#4-5-hud-position--size-cluster-position--size) |
-| | Vehicle preset | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-preset) |
+| | Vehicle type and units | RPM scale and shift alerts for petrol, diesel, eDrive or M | [4-4](#4-4-vehicle-type-and-units) |
 | | Favorites | Save the HUD look and settings in 5 slots and load them at once | [8](#8-favorites) |
 | | QR log collection | Logs and car values to a phone | [4-6](#4-6-qr-log-collection) |
 | | Lead-car helper | Reads (only reads) car values the app's own rights cannot, and passes them on | [10](#10-the-lead-car-helper-and-the-cars-values) |
@@ -82,7 +82,7 @@ Pick one in HUD display setting → the screen to change (such as **All modes co
 Save a HUD layout for each stock BC page, and while driving the **BC button** on the left stalk alone changes the screen.
 
 1. HUD display setting: press the drive mode you drive in and choose **BC mode** under **On the HUD**.
-2. On the first screen of HUD display setting, under **BC pages**, pick iDrive 7 / iDrive 8, then press each page and set **Its design**, **Extra values** and **Features on / off · place · size**. Leave pages you do not want changed at **No change**.
+2. On the first screen of HUD display setting, under **BC pages**, press each page (on iDrive 8 first change **Basic settings → Car settings → Car and units → iDrive version**) and set **Its design**, **Extra values** and **Features on / off · place · size**. Leave pages you do not want changed at **No change**.
 3. While driving, each BC press turns the stock BC page, and the HUD changes to the layout saved for that page. The pages and layouts in the picture are examples.
 
 The car does not say which BC page shows, so the app follows the number of presses. If they get out of step, put them back with **This page now**. More in [5-3](#5-3-bc-mode-screens).
@@ -105,8 +105,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 1. [Install](#1-install)
 2. [First setup (5 minutes)](#2-first-setup-5-minutes)
 3. [Using the settings screen](#3-using-the-settings-screen)
-4. [Basic settings](#4-basic-settings): app, settings per driver, HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [on the hour](#on-the-hour) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning) · [alert sounds](#alert-sounds)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
-5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, hide Map, give way to ACC
+4. [Basic settings](#4-basic-settings): [Car settings](#4-0-car-settings-and-the-marks-1774) (app, settings per driver, vehicle type and units, alert sounds, QR log collection), HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [on the hour](#on-the-hour) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
+5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way to Map on cluster guidance
 7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
 8. [Favorites](#8-favorites)
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.67**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.73** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.68**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.74** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -170,12 +170,12 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 ### By hand
 
-1. **Basic settings → Vehicle preset**: choose the vehicle type (Petrol / Diesel / eDrive / M). The default shift RPM follows it.
+1. **Basic settings → Car settings → Car and units**: choose the vehicle type (Petrol / Diesel / eDrive / M). The default shift RPM follows it.
 2. **The CLUSTER display setting is a hidden menu** (1.5.59, as in the Korean edition). While stopped, press the **Basic settings tab three times within 2 s** to open the **Hidden settings** tab, and set **Cluster settings menu** to **On**: the CLUSTER display setting tab and the cluster button appear. A fresh install leaves the cluster **stock** in every drive mode; to show the app there, press that drive mode in **CLUSTER display setting** and choose **Redline app**.
 3. For the HUD, do the same for each drive mode in **HUD display setting** (the HUD is stock in every mode at first).
 4. In the car's **cluster settings → central display area**, choose **Map view** or **Off**. Another display there (driving assistance and others) can cover the Redline screen.
-5. **Basic settings → App operation → Start app (auto start)**. It starts with every engine start from then on.
-6. Switch on the HUD features you want (lane lines, traffic light, weather, parking radar, turn signals, alert sounds …) one by one in **Basic settings → HUD lamps**. Most new features start switched off.
+5. **Basic settings → Car settings → App and driver → App operation → Start app (auto start)**. It starts with every engine start from then on.
+6. Switch on the HUD features you want (lane lines, traffic light, weather, parking radar, turn signals …) one by one in **Basic settings → HUD lamps**. The alert sounds are in **Basic settings → Car settings**. Most new features start switched off.
 7. **The settings screen does not take input while driving** (on by default, 1.5.59 in English): at 5 km/h or more, touches, the controller and buttons are ignored and a note shows at the bottom. Stopped, it works at once. When the car's speed is unknown, nothing is blocked.
 8. **Hidden settings tab** (1.5.59 in English): while stopped, press the **Basic settings tab three times within 2 s** (it stays until the app restarts).
 
@@ -193,10 +193,10 @@ It opens by itself once, the first time the app is opened after a new install. F
 
 | Tab | What it does |
 |---|---|
-| **Basic settings** | start / stop, settings per driver and greetings, HUD lamps (lane lines, weather, parking radar, turn signals, alert sounds), alerts (danger alerts, door open), vehicle preset, HUD / cluster position and size, QR log collection, first setup helper |
-| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone); 0-100 screen, hide Map, give way to ACC, HUD now |
+| **Basic settings** | first setup helper, Android app download, **Car settings** (all that is the same on every screen), HUD lamps (lane lines, weather, parking radar, turn signals), alerts (danger alerts, door open), HUD position and size |
+| **HUD display setting** | all modes common, Sport / Comfort / Eco / Other modes and the BC pages, each decorated by itself (design, extra values, features, places, sizes, From phone); 0-100 screen, give way to ACC, HUD now |
 | **CLUSTER display setting** | the drive modes and the BC pages, each decorated by itself (design, extra values, places, sizes), giving way to Map on cluster guidance, Cluster now |
-| **NAV display setting** | navigation display (received turns, position check), navigation colour, speed cameras, the vehicle alerts' check line |
+| **NAV display setting** | navigation display (received turns, position check), navigation colour, turn zoom map, traffic light, the vehicle alerts' check line |
 | **Favorites** | save the HUD's look and settings in 5 slots and load it |
 
 - **Controls**: touch the screen, or turn the iDrive controller to a row and press. Change tabs with the tabs at the top or the button row at the bottom.
@@ -214,14 +214,35 @@ It opens by itself once, the first time the app is opened after a new install. F
 |---|---|---|
 | First setup helper (1.6.111) | opens a screen | Four questions set up the HUD's screen and alerts in one go; going back to before it. [2](#first-setup-helper-16111) |
 | Android app download (1.7.43) | opens a screen | a QR code that gets the HUD message app onto the phone, and beside it the linking with the car (Phone link's QR code and six digits). [4-7-1](#4-7-1-phone-link-android) |
-| App operation | **Start app (auto start)** / **Stop app (no auto start)** | Starts or stops the display now, and whether it starts with the next engine start. The settings screen works either way. |
-| Settings per driver | opens a screen | settings remembered per driver, greetings, greeting sounds. [4-1](#4-1-settings-per-driver-and-greetings) |
-| HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals, evening mode, alert sounds; the row lists those on. [4-2](#4-2-hud-lamps) |
+| Car settings (1.7.74) | opens a screen | all the settings that are the same in every drive mode and BC page. [4-0](#4-0-car-settings-and-the-marks-1774) |
+| HUD lamps | opens a screen | lane lines, lead-car headway, weather, parking radar, HUD turn signals; the row lists those on. [4-2](#4-2-hud-lamps) |
 | Alerts | opens a screen | danger alerts (cut-in, pedestrian / cyclist, tyre pressure, ice warning, rest, battery, engine warm-up), door-open warning, badge border and background. [4-3](#4-3-alerts) |
-| Vehicle preset | opens a screen | vehicle type, units, shift RPM. [4-4](#4-4-vehicle-preset) |
 | HUD position / size | opens a screen | the HUD layout's and the HUD features' places and sizes, preview. [4-5](#4-5-hud-position--size-cluster-position--size) |
 | Cluster position / size | opens a screen | the cluster layout's places and sizes. [4-5](#4-5-hud-position--size-cluster-position--size) |
-| QR log collection | opens a screen | logs to a phone, HUD grid, Report a problem. [4-6](#4-6-qr-log-collection) |
+
+### 4-0. Car settings and the marks (1.7.74)
+
+![Car settings](../screenshots/cluster_redline/manual/t0-car-en.jpg)
+
+What the car has only one of is in one place: **Basic settings → Car settings**. A change here goes for every drive mode and BC page alike. The values are as they were before the update; only their place is new.
+
+| Group | What is in it |
+|---|---|
+| Car and units | vehicle type, power and torque unit, shift alert ([4-4](#4-4-vehicle-type-and-units)), lead-car distance correction and unit ([headway](#lead-car-headway)), iDrive version (the order of the BC pages), clock time |
+| App and driver | app operation, settings per driver ([4-1](#4-1-settings-per-driver-and-greetings)), evening mode ([4-7](#4-7-evening-mode)), QR log collection ([4-6](#4-6-qr-log-collection)) |
+| Sounds, phone, music | alert sounds ([alert sounds](#alert-sounds)), phone link on / off, QR, weather, battery ([4-7-1](#4-7-1-phone-link-android)), centre-box USB music, lyrics timing |
+| HUD and cluster | Hide Map ([5-5](#5-5-hud--hide-map)), stock ACC area ([5-6](#5-6-hud--give-way-to-acc)), the BC page at the app start, 0-100 runs ([5-4](#5-4-0-100-screen)); side lanes and a song without lyrics on the cluster (with the cluster's menu on) |
+| Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration, movement and map on the cluster |
+
+Where a setting was, a button (**in Car settings ›**) goes straight there. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
+
+The mark beside a setting's name says how far it reaches.
+
+| Mark | Meaning |
+|---|---|
+| **One for the car** (blue) | The same in every drive mode and BC page. |
+| **Common + own** (green) | The common one is used, and a drive mode or BC page set apart can keep its own. |
+| **Each its own** (orange) | Each drive mode and BC page has its own. |
 
 ### 4-1. Settings per driver and greetings
 
@@ -292,8 +313,8 @@ It opens by itself once, the first time the app is opened after a new install. F
 | [On the hour](#on-the-hour) | clock colour on, sound off | on the hour a clock that is shown changes colour, with a sound if you like |
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
-| [Evening mode](#4-7-evening-mode) | Off | after sunset the HUD's and the cluster's colours change (here since 1.7.43, before on Basic itself) |
-| [Alert sounds](#alert-sounds) | all off | the car's chimes, one per warning ([Alerts](#4-3-alerts) included) |
+
+[Evening mode](#4-7-evening-mode) and [Alert sounds](#alert-sounds) are in **Car settings** since 1.7.74; the button at the bottom goes there.
 
 Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
 
@@ -366,8 +387,8 @@ What the picture shows:
 | Row | Choices | What it does |
 |---|---|---|
 | Lead-car headway | Off (default) / Simple (time gap + distance) / Detailed (+ closing or opening speed) | The time gap to the car ahead in a small badge. |
-| Distance correction | − / +, 0 to -3 m in 0.5 m steps, **-2.0 m** by default | Taken off the distance shown: the car measures from a sensor behind the windscreen, so uncorrected it shows about 2 m right behind a car. The time gap and colours use the corrected distance; never below 0 m. |
-| Radar distance unit (gap) | Auto / 1 m / 1/2 m / 1/4 m / 1/8 m, **Auto** by default | How the radar's coarse distance (gap) is read (1.6.38). Auto: 1/8 m on a car that has ever sent gapX (the fine distance), else 1/4 m (ID 6.5 cars and others). That the car sent gapX is kept, so it holds from the next start too. Check the distance in brackets after gap on the "From the car" line against the real one; set what is left with the distance correction. 1 m is the reading up to 1.6.37. |
+| Distance correction (Car settings) | − / +, 0 to -3 m in 0.5 m steps, **-2.0 m** by default | Taken off the distance shown: the car measures from a sensor behind the windscreen, so uncorrected it shows about 2 m right behind a car. The time gap and colours use the corrected distance; never below 0 m. |
+| Radar distance unit (gap; Car settings) | Auto / 1 m / 1/2 m / 1/4 m / 1/8 m, **Auto** by default | How the radar's coarse distance (gap) is read (1.6.38). Auto: 1/8 m on a car that has ever sent gapX (the fine distance), else 1/4 m (ID 6.5 cars and others). That the car sent gapX is kept, so it holds from the next start too. Check the distance in brackets after gap on the "From the car" line against the real one; set what is left with the distance correction. 1 m is the reading up to 1.6.37. |
 | Moving-off alert | each press: Off / Quicker (1 m, 0.2 s) / **Quick** (1.5 m, 0.3 s, default) / Relaxed (3 m, 0.5 s) | Standing behind a car that moves off: a green **Go** for 3 s. |
 
 ![Headway badge](../screenshots/cluster_redline/manual/hud-headway-en.jpg)
@@ -431,7 +452,7 @@ Since 1.7.58. Basic settings → HUD lamps → **On the hour**.
 
 - Without a clock shown nothing is added to the screen.
 - The VFD layout, green itself, shows it in yellow; the Classic dial's hands turn dark green.
-- The hour is that of **Clock time** (Korean time or the head unit's).
+- The hour is that of **Car settings → Car and units → Clock time** (Korean time or the head unit's).
 - If the app starts just after the hour, only the colour shows, without the sound.
 
 #### Parking radar
@@ -478,7 +499,7 @@ Since 1.7.58. Basic settings → HUD lamps → **On the hour**.
 
 ![Alert sounds](../screenshots/cluster_redline/manual/t0-sounds-en.jpg)
 
-Opened from the end of **Basic → HUD lamps** and from **Basic → Alerts** (since 1.7.30).
+In **Basic → Car settings → Sounds, phone, music** (since 1.7.74); a button in HUD lamps and in Alerts goes there.
 
 Each warning has **On / Off (default) / `<` `>` / Listen**. The sound is one of the car's own chimes, its number shown after `Sound:`.
 
@@ -678,9 +699,11 @@ Since 1.7.12 at the bottom of **Danger alerts** (with the engine warm-up) and of
 - The headway badge and the music line have no box and stay as they are.
 - Black is see-through on the HUD, so what changes is mostly the coloured border. A change draws the badges once again; no other cost.
 
-### 4-4. Vehicle preset
+### 4-4. Vehicle type and units
 
-![Vehicle preset](../screenshots/cluster_redline/manual/t0-vehicle-en.jpg)
+In **Basic settings → Car settings → Car and units** (**Vehicle preset** before 1.7.74).
+
+![Car and units](../screenshots/cluster_redline/manual/t0-vehicle-en.jpg)
 
 | Row | Choices | What it does |
 |---|---|---|
@@ -746,6 +769,8 @@ Every place and size of the HUD and the cluster is set here.
 
 ### 4-6. QR log collection
 
+In **Basic settings → Car settings → App and driver** (since 1.7.74).
+
 ![QR log collection](../screenshots/cluster_redline/manual/t0-qrlogs-en.jpg)
 
 **Report a problem** (1.6.43): choose what is wrong, press **Make the file** and scan the QR to get one zip: app and helper versions, which values the car sends, the changed settings, the app's events (and a warning recording from before 1.6.104, if one is left in the car). No position, destination, driver name, contact or music, and nothing is sent by itself. Needs the lead-car helper 0.14.27.
@@ -781,7 +806,7 @@ The bottom **Weather recognition** and **Park distance** lines show what the hel
 
 ### 4-7. Evening mode
 
-Since 1.6.29. Basic → HUD lamps → **Evening mode**.
+Since 1.6.29. Basic → Car settings → App and driver → **Evening mode** (in HUD lamps before 1.7.74).
 
 ![Evening mode](../screenshots/cluster_redline/manual/t0-evening-en.jpg)
 
@@ -814,7 +839,7 @@ The pictures are drawn by the app's own code, with example names and texts.
 **Once**
 
 1. Connect the phone to the car's Wi-Fi (hotspot).
-2. **Basic -> Android app download** (1.7.43): press **Switch Phone link on** and scan the QR on the right. **Basic -> HUD lamps -> Phone link -> On** shows the same one. To get only the app first, over the phone's own internet, scan the QR on the left.
+2. **Basic -> Android app download** (1.7.43): press **Switch Phone link on** and scan the QR on the right. **Basic -> Car settings -> Sounds, phone, music -> Phone link -> On** shows the same one. To get only the app first, over the phone's own internet, scan the QR on the left.
 
    ![Android app download](../screenshots/cluster_redline/manual/t0-phoneapp-en.jpg)
 
@@ -887,8 +912,8 @@ From 1.7.9 you **choose the screen first**, then set its design, extra values, f
 | On the first screen | |
 |---|---|
 | All modes common / Sport / Comfort / Eco / Other modes | opens that screen's menu. How it is set now stands under its name. [5-1](#5-1-drive-mode-display) |
-| BC pages | iDrive 7 / iDrive 8, then each page by itself. [5-3](#5-3-bc-mode-screens) · a screen designed on the phone [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode) |
-| For every screen | 0-100 screen [5-4](#5-4-0-100-screen) · Hide Map [5-5](#5-5-hud--hide-map) · Give way to ACC [5-6](#5-6-hud--give-way-to-acc) |
+| BC pages | each page by itself. iDrive 7 / iDrive 8 is chosen in **Car settings → Car and units**. [5-3](#5-3-bc-mode-screens) · a screen designed on the phone [5-3-1](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode) |
+| Common + own | 0-100 screen [5-4](#5-4-0-100-screen) · Give way to ACC [5-6](#5-6-hud--give-way-to-acc) |
 
 ### 5-1. Drive-mode display
 
@@ -962,7 +987,7 @@ A value not received yet, or too old, shows as `--`. Missing values are never es
 
 With **BC mode** chosen for a drive mode, the Redline screen follows the stock BC pages as you step them with the **BC button** on the left stalk.
 
-- On the first screen of HUD display setting choose **iDrive 7 / iDrive 8** beside **BC pages**, then press the page to decorate.
+- Choose **iDrive 7 / iDrive 8** in **Basic settings → Car settings → Car and units → iDrive version**, then press the page to decorate under **BC pages** on the first screen of HUD display setting.
 - **On the HUD**: **This screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
 - **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
 - **Feature settings** (1.7.72, on a drive mode's screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car; the turn zoom map and On the hour are set in their own menus.
@@ -971,7 +996,7 @@ With **BC mode** chosen for a drive mode, the Redline screen follows the stock B
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
 - The car does not say which BC page shows, so the app follows the stock order by **counting the presses**. Presses are counted whenever the app runs, BC mode or not.
 - **The car shows page 1: match** (1.7.30): the easiest way to put the count right. Step the cluster to its first page with the BC button (iDrive 7: no display, iDrive 8: the reduced view) and press this: the HUD goes to page 1 at once and the count goes on from there.
-- **App start**: whether the count begins at page 1 or at the page reached last when the app starts again. It changes nothing now.
+- **BC page at the app start** (Car settings → HUD and cluster): whether the count begins at page 1 or at the page reached last when the app starts again. It changes nothing now.
 - **BC button check**: whether the stalk value changes when you press BC, and the count.
 
 ![BC button check](../screenshots/cluster_redline/manual/t1-bccheck-en.jpg)
@@ -1100,7 +1125,7 @@ Changes made in the car do not reach the phone's screen. Changes made on the pho
 
 - Timed from moving off after standing (under 1 km/h for 0.5 s or more) to 100 km/h. The time runs while driving and stays at the end; **NEW BEST** for a best run.
 - Slowing 10 km/h or more below the top speed, or over 30 s, drops the run.
-- The screen lists the best run and the last 10 (date, time, run, against the best). **Clear the runs** needs a second press.
+- The screen lists the best run and the last 10 (date, time, run, against the best). **Clear the runs** is in **Car settings → HUD and cluster → 0-100 runs** and needs a second press.
 - Its place: HUD arrangement → 0-100 screen.
 
 ### 5-5. HUD · hide Map
@@ -1172,7 +1197,7 @@ The cluster screens you had set show in each mode as before.
 
 The cluster has **22 designs** (pictures: [12. All designs](#cluster-20)): Jam top alert bar, Jam circle alert and 20 Redline app layouts (Standard, 80s digital dash, Arc (F80 M3/M4), Ramp (G80 M3/M4), Dial (E60 M5), M shift lights, Data logger, Analog needle, G-force + RPM rings, Mode ribbon, Hexagon, Sport dial, Classic dial, Tyres & trip, Calm clock, Compass, Readouts only, **Route & standstill**, **Lane lines**, **Animation**). 1.5.26 took out VFD glow, Vector arcade and Luxury arc (HUD and cluster), and Retro VU meters, Navigation focus and G-G trail (cluster); one in use goes back to the app's own design (Jam). Animation is always last.
 
-**Lane lines** (1.7.66, cluster only): the HUD's lane picture filling the centre of the cluster, with the lanes beside yours, the cars around, the car ahead and its distance, and your speed and gear at the top left. **Choose the lane look** under the layouts: **Basic**, **Basic+** or **8-bit**, and **Side lanes** on or off; it need not be the look of the HUD. The road is always straight here. The HUD's lane lines can stay off. It needs the lead-car helper; until the camera's lanes come, the car's own display stays.
+**Lane lines** (1.7.66, cluster only): the HUD's lane picture filling the centre of the cluster, with the lanes beside yours, the cars around, the car ahead and its distance, and your speed and gear at the top left. **Choose the lane look** under the layouts: **Basic**, **Basic+** or **8-bit**; **Side lanes** on the cluster is in **Car settings → HUD and cluster**. It need not be the look of the HUD. The road is always straight here. The HUD's lane lines can stay off. It needs the lead-car helper; until the camera's lanes come, the car's own display stays.
 
 ![Lane lines on the cluster](../screenshots/cluster_redline/manual/cluster-lanes-en.png)
 
@@ -1406,12 +1431,12 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 - **Shows from**: 300 m (default) or 500 m before a turn. It stays when the next turn is already that near.
 - **Box size**: Small / Normal (default) / Large (1.7.47), 20 % less and 20 % more than Normal, which is 1.7.46's Small. Only these three; its place is moved under **Position**. The map is at the bottom, the arrow and the alerts over it. Move the arrow, the distance and the lanes in Position / size if they lie on it.
 - **Larger up to 100 m**: grows step by step, by 20 % at 100 m.
-- **Map on the cluster** (1.7.50): **Hidden** (default) keeps the phone's map off the cluster while the turn zoom map is on, so a layout stays and does not give way to the phone's guidance. **On** follows the cluster: Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster guidance](#6-5-cluster--give-way-to-map-on-cluster-guidance) on. The car's own navigation and BC screens are not affected.
-- **Map movement**: Smooth (30, default) / Light (15, 1.7.49). Light makes at most 15 pictures of the map a second while the box shows: less work for the car, and the map moves a little less smoothly. The map on the cluster and other apps' videos are held to 15 meanwhile too. What the phone sends over Wi-Fi stays the same. The same for every screen.
+- **Map on the cluster** (1.7.50; Car settings → Cameras and turn zoom map): **Hidden** (default) keeps the phone's map off the cluster while the turn zoom map is on, so a layout stays and does not give way to the phone's guidance. **On** follows the cluster: Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster guidance](#6-5-cluster--give-way-to-map-on-cluster-guidance) on. The car's own navigation and BC screens are not affected.
+- **Map movement** (Car settings → Cameras and turn zoom map): Smooth (30, default) / Light (15, 1.7.49). Light makes at most 15 pictures of the map a second while the box shows: less work for the car, and the map moves a little less smoothly. The map on the cluster and other apps' videos are held to 15 meanwhile too. What the phone sends over Wi-Fi stays the same. The same for every screen.
 - These settings are **shared by every mode**: drive modes and BC screens set up by themselves follow them too. Only the **place** is kept for each. Switched on or off in one screen, that screen has its own. What is taken over from the phone app for one mode or BC screen stays in that one.
 - With no map there is no box, only the arrow as always. Naver Map has the same box as the others (1.7.48); over Android Auto it sends an arrow instead of a map, so its first zoom is the widest.
 
-**Calibration**: each navigation app puts the car somewhere else in its map, so it is set once. The HUD keeps showing the map while this screen is open, so it can be done parked.
+**Calibration** (Car settings → Cameras and turn zoom map): each navigation app puts the car somewhere else in its map, so it is set once. The HUD keeps showing the map while this screen is open, so it can be done parked.
 
 ![Calibration](../screenshots/cluster_redline/manual/t3-zoom-map-cal-en.jpg)
 
@@ -1535,7 +1560,7 @@ The **lead-car helper (`redline-lead`)** is a small tool installed with the app.
 ## 11. Update, stop, remove
 
 - **Update**: MGU Store, Check now on the source → **Installed → HUD Redline → Update**; the matching lead-car helper comes with it. Check the version at the top right. Settings, favourites and positions stay; most new features come switched off.
-- **Stop for a while**: Basic settings → App operation → **Stop app (no auto start)**.
+- **Stop for a while**: Basic settings → Car settings → App and driver → App operation → **Stop app (no auto start)**.
 - **Stock in some modes**: HUD / CLUSTER display setting → that mode → **Stock display** (the cluster: **Stock · Map on cluster**).
 - **Remove**: MGU Store → Installed → HUD Redline → remove.
 

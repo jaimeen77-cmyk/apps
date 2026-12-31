@@ -84,7 +84,7 @@ if (process.argv[2]) {
   tap('battery-hudBatteryLow-70'); assert.deepStrictEqual([v.hudBattery, v.hudBatteryLow], ['on', 70]); tap('battery-hudBatteryLow-off'); assert.strictEqual(v.hudBattery, 'off');
   tap('battery-place'); assert.strictEqual(p.open, 'layout'); p.back(); assert.strictEqual(p.open, 'battery');
   // the sounds: twelve, none over another
-  p.back(); p.back(); p.back(); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('alertSounds')); assert.strictEqual(p.open, 'alertSounds');
+  p.back(); p.back(); p.back(); p.carGo('cgSound', 'alertSounds'); p.activate(); assert.strictEqual(p.open, 'alertSounds');
   { const t = p.draw(new Canvas(1600, 520), '', {}).targets; ['soundTpms', 'soundIce', 'soundRest', 'soundBattery'].forEach((k) => assert(t.some((x) => x.id === k + '-on'), k));
     t.forEach((a) => assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, a.id)); }
   // (1.6.9) the screen reads them: on shows on

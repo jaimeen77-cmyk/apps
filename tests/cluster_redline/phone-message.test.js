@@ -128,11 +128,12 @@ const seal = (key, o) => { const iv = crypto.randomBytes(12), c = crypto.createC
 {
     const { settings } = require(root + '/policy'), { SettingsPage } = require(root + '/settings-ui'), { Canvas } = require(root + '/kit/canvas'), spec = require(root + '/kit/app-spec.json'), v = {};
     assert.strictEqual(settings({}).hudMsg, 'off'); assert.strictEqual(settings({ hudMsg: 'on' }).hudMsg, 'on'); assert.strictEqual(settings({ hudMsg: 'x' }).hudMsg, 'off');
-    const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; } }, null, 't'); p.selectTab(0); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('hudMsg')); assert.strictEqual(p.open, 'msg'); assert(v.msgPageUntil > Date.now());
+    const p = new SettingsPage({ schema: spec.settings, get: (k) => v[k], set: (k, x) => { v[k] = x; } }, null, 't'); p.carGo('cgSound', 'carPhone'); p.activate(); assert.strictEqual(p.open, 'carPhone'); assert(v.msgPageUntil > Date.now());
     const go = (id) => { const c = new Canvas(1600, 520); p.draw(c, '', { navShare: { state: 'connected', listening: true, urls: [{ url: 'http://192.168.1.1:18889/' }], msg: { on: true, key: 'k'.repeat(43), count: 1, bad: 0, roller: { rx: 2, child: 'registered' }, gate: false } } }); if (process.env.SHOT) fs.writeFileSync(process.env.SHOT, c.png()); return c; };
     const texts = []; const t0 = Canvas.prototype.text; Canvas.prototype.text = function (x) { texts.push(String(x)); return t0.apply(this, arguments); }; v.hudMsg = 'on'; go(); Canvas.prototype.text = t0;
     assert(texts.includes('192.168.1.1:18889/msg'), 'the key is only in the QR, not written on the screen'); assert(!texts.some((x) => /kkkk/.test(x)));
     p.back(); assert.strictEqual(v.msgPageUntil, 0, 'the pairing closed with the screen');
+    p.selectTab(0); p.activate(p.keys().indexOf('hudLamps'));
     // (1.6.84, the user) the text's own size here, a sample on the HUD for 8 s; the size kept within 60-150 %
     p.activate(p.keys().indexOf('hudMsg')); { const press = (id) => { go(); p.layoutActions.find((t) => t.id === id).act(); }; press('msg-text-more'); assert(!p.layoutActions.some((t) => /^msg-flip/.test(t.id)), 'no roller direction to choose'); assert.strictEqual(p.config().hudMsgText, 110); assert(D.layoutPreview(p.config()) && !D.layoutPreview(p.config(), Date.now() + 8500), '8 s'); press('msg-test'); assert.strictEqual(v.layoutPreview, '', 'the test message does not wait for the sample');
         for (let i = 0; i < 9; i++) press('msg-text-more'); assert.strictEqual(v.hudMsgText, 150); for (let i = 0; i < 12; i++) press('msg-text-less'); assert.strictEqual(v.hudMsgText, 60); p.back(); assert.strictEqual(v.layoutPreview, ''); v.hudMsgText = 100; }

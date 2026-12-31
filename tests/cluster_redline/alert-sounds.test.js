@@ -18,9 +18,9 @@ const {SoundAlerts}=require(root+'/sound-alerts'),{settings}=require(root+'/poli
  sa.tick({door:false},cfg,12000);sa.tick({headway:true},cfg,20000);assert.strictEqual(played.length,4,'the headway sound off: nothing');}
 // the screen: two columns of four, On / Off / Listen, the door and the headway notes, no - / +
 {const values={};spec.settings.forEach(x=>{values[x.key]=x.default;});const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},null,'test');
- // (1.7.30, the user looked for them where the alerts are) from both menus, Back to the one it came from
- page.sub='hudAlerts';page.activate(page.keys().indexOf('alertSounds'));assert.strictEqual(page.open,'alertSounds');page.back();assert.strictEqual(page.open,null);assert.strictEqual(page.sub,'hudAlerts');assert.strictEqual(page.keys()[page.focus],'alertSounds');
- page.sub='hudLamps';page.activate(page.keys().indexOf('alertSounds'));assert.strictEqual(page.open,'alertSounds');
+ // (1.7.30, the user looked for them where the alerts are) from both menus a way there; (1.7.74) their place is Car settings
+ for(const sub of ['hudAlerts','hudLamps']){page.selectTab(0);page.sub=sub;const go=page.draw(new Canvas(1600,520),'',{}).targets.find(x=>x.id==='go-alertSounds');assert(go,sub);go.act();assert.deepStrictEqual([page.open,page.sub,page.keys()[page.focus]],[null,'cgSound','alertSounds']);}
+ page.activate();assert.strictEqual(page.open,'alertSounds');page.back();assert.deepStrictEqual([page.open,page.sub,page.keys()[page.focus]],[null,'cgSound','alertSounds']);page.activate();
  const sounds=[[0,'ASILAGONG'],[2,'WA'],[6,'ETC_FAILURE_2'],[12,'POC'],[29,'UEE'],[42,'HAD_AVAILABLE'],[55,'FBS_M']];
  const draw=()=>{const cv=new Canvas(1600,520),texts=[];const t0=cv.text;cv.text=function(v){texts.push(String(v));return t0.apply(this,arguments);};page.draw(cv,'',{gong:{state:'ready',sounds}});return {t:cv.targets,texts};};
  const {t,texts}=draw();for(let i=0;i<t.length;i++){const a=t[i];assert(a.x>=0&&a.y>=0&&a.x+a.w<=1600&&a.y+a.h<=520);for(let j=i+1;j<t.length;j++){const b=t[j];assert(!(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h),a.id+' over '+b.id);}}
@@ -37,7 +37,7 @@ for(const [sub,row,key,on] of [['hudDanger','hudCutin','soundCutin',{}],['hudDan
  const first=settings({})[key+'Id'];assert.strictEqual(values[key]||'off','off');tap(key+'-on');assert.strictEqual(values[key],'on',row);
  tap(key+'-next');assert.strictEqual(values[key+'Id'],(first+1)%256,row+': >');assert(values.gongTestAt>0&&values.gongTestId===values[key+'Id'],row+': > plays it');
  tap(key+'-prev');assert.strictEqual(values[key+'Id'],first,row+': <');values.gongTestAt=0;tap(key+'-listen');assert(values.gongTestAt>0&&values.gongTestId===first,row+': Listen');
- tap(key+'-next');page.back();page.sub='hudAlerts';page.activate(page.keys().indexOf('alertSounds'));tap(key+'-listen');assert.strictEqual(values.gongTestId,(first+1)%256,row+': the Alert sounds screen has the same sound');tap(key+'-off');assert.strictEqual(values[key],'off');}
+ tap(key+'-next');page.back();page.carGo('cgSound','alertSounds');page.activate();tap(key+'-listen');assert.strictEqual(values.gongTestId,(first+1)%256,row+': the Alert sounds screen has the same sound');tap(key+'-off');assert.strictEqual(values[key],'off');}
 // the worker: each warning's moment handed to the sounds
 {const src=fs.readFileSync(root+'/worker.js','utf8');['door: live && config.appEnabled && doors.open.length > 0','blind: red(\'left\') || red(\'right\')',"cutin: !!(roadHit && roadHit.kind === 'cutin')","vru: !!(roadHit && roadHit.kind === 'vru')","lane: !!(lv && (lv.left === 'over' || lv.right === 'over'))",'light: live && lightGoNow','lead: !!(live && departureOn && going)','leadNow.headway < 0.5'].forEach(x=>assert(src.includes(x),x));}
 console.log('PASS: the alert sounds: the user\'s sounds, off by default; once as each warning starts, the door every 5 s, held back sounds played after the gap; the screen and Listen');
