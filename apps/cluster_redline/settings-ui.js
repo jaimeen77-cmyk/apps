@@ -132,7 +132,7 @@ function clusterLanePic(cfg,w,h){
 }
 // the features' screens whose settings each HUD screen keeps for itself (bc-features.js keys)
 const APART_NOTE=['light','weather','warm','tpms','ice','rest','battery','dpf','msg','music','pdc','carAlerts','laneLines','laneMore','headway','turn','door','navMode','navDest','navColor','zoomMap'];
-const ZOOM_ITEM={key:'hudZoomMap',label:'Turn zoom map',type:'action'},ZOOM_KEYS=['zoomMapNavA','zoomMapNavC','zoomMapLink','zoomMapCal','zoomMapCluster','zoomMapRate','zoomMapPageUntil','zoomMapCalUntil','zoomMapTestNear'];   // (1.7.46)
+const ZOOM_ITEM={key:'hudZoomMap',label:'Turn zoom map',type:'action'},ZOOM_KEYS=['zoomMapNavA','zoomMapNavC','zoomMapLink','zoomMapCal','zoomMapRate','zoomMapPageUntil','zoomMapCalUntil','zoomMapTestNear'];   // (1.7.46)
 const LANE_ITEM={key:'hudLaneLines',label:'Lane lines',type:'action'};
 // 1.3.105: the 0-100 screen (launch-timer.js, launch-draw.js)
 const LAUNCH_ITEM={key:'hudLaunch',label:'0-100 screen',type:'action'};
@@ -827,7 +827,6 @@ class SettingsPage{
  }
  yieldStatus(cfg){
   if(!D.MODE_GROUPS.some(g=>D.groupYield(cfg,g)))return '';const y=this.liveState&&this.liveState.clusterYield;if(!y)return tr('Yield')+': '+tr('waiting for the background app');
-  if(y.zoomHides)return tr('Yield')+': '+tr('not now')+' · '+tr('Turn zoom map')+' → '+tr('Map on the cluster')+': '+tr('Hidden');
   const p=y.projected||{},cp=p.CAR_PLAY||{},aa=p.ANDROID_AUTO||{},f=x=>x===true?'O':x===false?'X':'-';
   return tr('Yield')+': '+tr(y.active?'cluster released':'not now')+' · HUD '+f(y.hud)+' · CarPlay '+f(cp.available)+'/'+f(cp.active)+'/'+f(cp.metadataAvailable)+' · AA '+f(aa.available)+'/'+f(aa.active)+'/'+f(aa.metadataAvailable)+(y.provider?' · '+y.provider:'');
  }

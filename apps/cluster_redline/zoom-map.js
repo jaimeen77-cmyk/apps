@@ -123,8 +123,6 @@ function scaleInto(out, rows, y0, src, vw, vh) {
     return out;
 }
 const CHECK_NEAR_MS = 5000, CHECK_MS = 30000, ANSWER_MS = 700, SETTLE_MS = 500;
-/** (1.7.50, the user) "Map on the cluster: Hidden": while a phone guides, the cluster does not give way to its map. */
-const hidesCluster = (cfg, provider, phone) => cfg.hudZoomMap === 'on' && cfg.zoomMapCluster === 'hide' && provider !== 'NONE' && !!(phone || PROVIDERS[provider]);
 class ZoomMap {
     /** o: { client (the plain one), layers (the overlays' client: faint, held back by the greeting), pictures: open(), note(text) } */
     constructor(o) {
@@ -143,7 +141,7 @@ class ZoomMap {
         this.at = at; const cfg = s.cfg, link = PROVIDERS[s.provider] || null, on = !!s.on && s.hud !== false;
         if (link) this.link = link;
         if (!on) this.turn.reset(); else this.turn.tick(at, link ? s.nav : null, cfg);
-        const cal = calOf(cfg, s.cal ? cfg.zoomMapLink : link || this.link || cfg.zoomMapLink), stay = !!s.bcYield || cfg.zoomMapCluster === 'show' && !!(s.clusterStock || s.yielding);   // (1.7.50, the user) hidden: nowhere on the cluster; on: as the cluster is set. A BC page decides for itself
+        const cal = calOf(cfg, s.cal ? cfg.zoomMapLink : link || this.link || cfg.zoomMapLink), stay = !!(s.bcYield || s.clusterStock || s.yielding);   // (1.7.76, the user) the cluster shows the map as it is set, a drive mode or a BC page: never hidden there by this
         const want = on && !s.blocked && !s.preview && (s.cal || !!link && this.turn.on && !cfg.hudZoomMapHidden), factor = s.cal ? cfg.zoomMapTestNear === 'on' ? 1 + NEAR_MORE : 1 : this.turn.factor;
         this.sense(at, s.hud !== false && (s.page || on && (!!link || s.cal)), want, want && stay || s.page && !s.cal);
         const map = this.known === true;
@@ -163,16 +161,15 @@ class ZoomMap {
         }
         if (!s.cal || !want) this.calm = null;
         if (this.way !== 'copy') this.dropCopy();
-        if (this.way !== 'host') { if (on && !s.bcYield && cfg.zoomMapCluster === 'hide' && this.client.hostHide && (this.known === true || !this.feed)) this.host(this.hiddenHost(cfg)); else this.unhost(); }
+        if (this.way !== 'host') this.unhost();
         this.say(cal);
         return showing;
     }
-    hiddenHost(cfg) { const c = this.last || crop(cfg, calOf(cfg, cfg.zoomMapLink), 1, !!this.client.smallHud); return Object.assign({ target: 'map', src_x: c.src.x, src_y: c.src.y, src_w: c.src.w, src_h: c.src.h, shown: false, hide: true }, c.dst); }
     host(o) {
         const key = JSON.stringify(o); if (key === this.sent) return;
         if (this.refusedAt !== undefined && this.refusedAt !== null && this.at - this.refusedAt < 10000) return;
         this.refusedAt = null; if (typeof this.client.host !== 'function') return;
-        this.sent = key; this.client.host('hud', o); if (o.shown) this.last = { src: { x: o.src_x, y: o.src_y, w: o.src_w, h: o.src_h }, dst: { x: o.x, y: o.y, w: o.w, h: o.h } }; else this.live = false;
+        this.sent = key; this.client.host('hud', o); if (!o.shown) this.live = false;
     }
     unhost() { if (!this.sent) return; this.sent = ''; this.live = false; this.client.unhost('hud', 'map'); }
     /** (1.7.49, the user: the music cut out) whether there is a map to show. Maps on cluster copies every picture (up to 30 a second)
@@ -240,4 +237,4 @@ class Preview {
     constructor(client) { this.map = new ZoomMap({ client, pictures: () => null }); }
     tick(at, cfg, on) { if (on) this.map.drawBox(cfg, D.zoomMapRect(cfg), 'sample', 1, false); else this.map.hideBox(); }
 }
-module.exports = { hidesCluster, ZoomMap, Preview, Turn, crop, calOf, calText: calText2, navOf, nearFactor, frame, sample, scaleInto, SPOT, CAR, ZOOM, SHIFT, MARK, NAMES, LINKS, SIZES, PROVIDERS, MAP_W, MAP_H };
+module.exports = { ZoomMap, Preview, Turn, crop, calOf, calText: calText2, navOf, nearFactor, frame, sample, scaleInto, SPOT, CAR, ZOOM, SHIFT, MARK, NAMES, LINKS, SIZES, PROVIDERS, MAP_W, MAP_H };

@@ -31,7 +31,7 @@ const groups = CAR.SUBMENUS.carAll;
   const c = car(); [[0, null], [0, 'hudLamps'], [0, 'hudAlerts'], [0, 'hudDanger'], [3, null]].forEach(([tab, sub]) => { c.p.selectTab(tab); c.p.sub = sub; c.p.keys().forEach((k) => assert(['setupHelper', 'phoneApp'].includes(k) ? CAR.scope(k) === null : CAR.scope(k), 'a mark for ' + k)); }); }
 // the choices: on what is set, kept, read back as they are shown
 { const c = car(), p = c.p;
-  [['cgCar', 'bcHmi', ['ID7', 'ID8']], ['cgCar', 'clockZone', ['utc9', 'auto']], ['cgSound', 'musicUsbMore', ['on', 'off']], ['cgHud', 'bcStart', ['last', 'first']], ['cgHud', 'clusterLaneSides', ['on', 'off']], ['cgHud', 'clusterMusicNone', ['fill', 'cover', 'name']], ['cgNav', 'zoomMapRate', [15, 30]], ['cgNav', 'zoomMapCluster', ['hide', 'show']]].forEach(([g, k, vals]) => {
+  [['cgCar', 'bcHmi', ['ID7', 'ID8']], ['cgCar', 'clockZone', ['utc9', 'auto']], ['cgSound', 'musicUsbMore', ['on', 'off']], ['cgHud', 'bcStart', ['last', 'first']], ['cgHud', 'clusterLaneSides', ['on', 'off']], ['cgHud', 'clusterMusicNone', ['fill', 'cover', 'name']], ['cgNav', 'zoomMapRate', [15, 30]]].forEach(([g, k, vals]) => {
     vals.forEach((x, i) => { p.carGo(g, k); p.activate(); p.choose(i); assert.strictEqual(p.config()[k], x, k); while (p.open) p.back(); p.activate(); assert.strictEqual(p.choice, i, k + ': on what is set'); p.back(); }); }); }
 // the cluster's rows only with its menu; the phone link: the page open for the pairing only while it is
 { const c = car({ clusterMenu: 'off' }); c.p.carGo('cgHud', 'hudHideWaze'); assert.deepStrictEqual(c.p.keys(), ['hudHideWaze', 'carAcc', 'bcStart', 'carRuns']);

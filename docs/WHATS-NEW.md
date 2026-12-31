@@ -21,6 +21,14 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.76: the cluster's map stays with the turn zoom map on
+
+- Turning the turn zoom map on took Map on cluster's map off the cluster. It no longer hides it.
+- The **Map on the cluster** setting (Hidden / On) under **Car settings → Cameras and turn zoom map** is gone. If you had chosen Hidden, the cluster is now as you set it too.
+- Stock shows the map, a layout shows it in the modes with **Give way to Map on cluster guidance** on. To keep the map away, use a layout with giving way off.
+- While the map is on the cluster too, the HUD's map moves at up to 8 pictures a second, a little less smoothly.
+- Checked on a PC, not yet in a car.
+
 ## 1.7.75: Car settings, put right
 
 - QR log collection: in 1.7.74 a line of text lay over the QR code, which could keep it from being read. Fixed.

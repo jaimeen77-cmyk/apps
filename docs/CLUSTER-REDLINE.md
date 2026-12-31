@@ -232,7 +232,7 @@ What the car has only one of is in one place: **Basic settings → Car settings*
 | App and driver | app operation, settings per driver ([4-1](#4-1-settings-per-driver-and-greetings)), evening mode ([4-7](#4-7-evening-mode)), QR log collection ([4-6](#4-6-qr-log-collection)) |
 | Sounds, phone, music | alert sounds ([alert sounds](#alert-sounds)), phone link on / off, QR, weather, battery ([4-7-1](#4-7-1-phone-link-android)), centre-box USB music, lyrics timing |
 | HUD and cluster | Hide Map ([5-5](#5-5-hud--hide-map)), stock ACC area ([5-6](#5-6-hud--give-way-to-acc)), the BC page at the app start, 0-100 runs ([5-4](#5-4-0-100-screen)); side lanes and a song without lyrics on the cluster (with the cluster's menu on) |
-| Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration, movement and map on the cluster |
+| Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration and movement |
 
 The screens of headway, music, the phone link, the turn zoom map and 0-100 have a button (**in Car settings ›**) that goes straight there; the HUD lamps list has one to the sounds and one to evening mode, the Alerts list one to the sounds. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
 
@@ -1323,7 +1323,6 @@ As on the HUD, plus **Stock · Map on cluster** on the cluster (Redline steps as
 ### 6-5. Cluster · give way to Map on cluster guidance
 
 - Press a drive mode in CLUSTER display setting: the button **Give way to Map on cluster guidance: On / Off** is there (for each mode since 1.7.9), with Redline app, a favorite or BC mode. Each press changes it for that mode only. The old **all modes** / **except Sport** settings are carried over to the modes. Up to 1.7.51 it was called "Give way while Waze guides"; it works the same.
-- With the turn zoom map on and its **Map on the cluster** on Hidden (default), the cluster does not give way to a phone's guidance (1.7.50); to the car's own it does as before.
 - While guidance (Map on cluster included) shows on the HUD, the cluster's RPM screen goes and the stock or phone map shows; it comes back about 8 s after the guidance ends.
 - If the phone map app's guidance does not reach the HUD, the app cannot tell and does not yield.
 
@@ -1430,7 +1429,7 @@ Before a turn, the map the phone's navigation sends to the cluster, cut out and 
 - **Shows from**: 300 m (default) or 500 m before a turn. It stays when the next turn is already that near.
 - **Box size**: Small / Normal (default) / Large (1.7.47), 20 % less and 20 % more than Normal, which is 1.7.46's Small. Only these three; its place is moved under **Position**. The map is at the bottom, the arrow and the alerts over it. Move the arrow, the distance and the lanes in Position / size if they lie on it.
 - **Larger up to 100 m**: grows step by step, by 20 % at 100 m.
-- **Map on the cluster** (1.7.50; Car settings → Cameras and turn zoom map): **Hidden** (default) keeps the phone's map off the cluster while the turn zoom map is on, so a layout stays and does not give way to the phone's guidance. **On** follows the cluster: Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster guidance](#6-5-cluster--give-way-to-map-on-cluster-guidance) on. The car's own navigation and BC screens are not affected.
+- **The cluster's map**: as the cluster is set, with the turn zoom map on too (1.7.76). Stock shows the map, a layout shows it in the modes with [Give way to Map on cluster guidance](#6-5-cluster--give-way-to-map-on-cluster-guidance) on. While the map is there too, the HUD's moves at up to 8 pictures a second. The Hidden setting of 1.7.50 to 1.7.75 is gone.
 - **Map movement** (Car settings → Cameras and turn zoom map): Smooth (30, default) / Light (15, 1.7.49). Light makes at most 15 pictures of the map a second while the box shows: less work for the car, and the map moves a little less smoothly. The map on the cluster and other apps' videos are held to 15 meanwhile too. What the phone sends over Wi-Fi stays the same. The same for every screen.
 - These settings are **shared by every mode**: drive modes and BC screens set up by themselves follow them too. Only the **place** is kept for each. Switched on or off in one screen, that screen has its own. What is taken over from the phone app for one mode or BC screen stays in that one.
 - With no map there is no box, only the arrow as always. Naver Map has the same box as the others (1.7.48); over Android Auto it sends an arrow instead of a map, so its first zoom is the widest.
