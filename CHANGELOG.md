@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.70 (the probe log only what it kept before; no navigation log)
+
+- The 2020 G30's probe.txt from 1.7.67, with the times its ACC went on and off: the ACC display never came again, and no value whose changes were kept told the ACC on from off. The accelerator does not either: it was pressed in most of the seconds with the ACC on and off alike, and speed gained without it came with the ACC off too.
+- The user: the probe log keeps only what it did before (the CPU, the memory). Helper 0.15.67: `acc-check.js` and `acc-sweep.js` are taken out, nothing of the car is read for the probe log. The sweep's name filter had let raw GPS values through (`NMEARawData`), which could stand in probe.txt.
+- The user: the navigation log's button goes. `navLog` is always off, also where it was on; Delete logs still deletes nav-capture.log.
+- Kept: *No ACC signal* on the give way to ACC screen, and the bus telling a reader that comes back what its process knows (0.15.64).
+- Tested on a PC, not yet in a car. Test: `probe-log`.
+
 ## HUD Redline 1.7.69 (Tyres & trip: smaller tyre figures)
 
 - The user: the tyres' temperatures and psi on Tyres & trip may be about 30 % smaller. They are drawn at 55 instead of 79 (`TYRE` in `rl-hud-new.js`), in the middle of their wheel's height, and the readouts and their thin lines stand 45 nearer the car. The readouts, the gear and the mode are as large as before. HUD and cluster alike.

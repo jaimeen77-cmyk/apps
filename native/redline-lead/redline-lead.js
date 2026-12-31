@@ -146,7 +146,9 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // reader that comes back is told what its process already knows (bus.js)
 // 0.15.65 (app 1.7.67, the user: nothing else to look at?): the ACC value check goes through every service the car offers (acc-sweep.js)
 // 0.15.66 (app 1.7.69): the phone app 1.56 only
-const VERSION = '0.15.66', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+// 0.15.67 (app 1.7.70, the user: the probe log only what it kept before): the ACC value check and its sweep taken out (acc-check.js,
+// acc-sweep.js); probe.txt is the app's CPU and memory, its log, the album covers and cluster-render's state again
+const VERSION = '0.15.67', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -326,7 +328,6 @@ function startPos() {
 function stopPos() { const c = posChild; posChild = null; state.position.child = 'off'; state.position.map = null; state.position.raw = null; state.position.place = null; state.position.rx = 0; state.position.avail = null;
     if (!c) return; endChild(c); }
 // 0.7.0: the ACC display, a third redline-someip of the same kind as the position's, only while the app asks
-const { MAIN, ANY_SPEC } = require('./acc-check');
 let accChild = null, accBuf = '', accAskedAt = 0;
 function onAccLine(l) {
     const p = l.split(' '), A = state.acc;
@@ -348,25 +349,6 @@ function syncAcc(on) {
         return; }
     const c = accChild; accChild = null; Object.assign(state.acc, { child: 'off', rx: 0, avail: null, value: null });
     if (c) { endChild(c); }
-}
-// 0.15.61: the ACC value check (acc-check.js), while the app's probe log is on (asked every second; 5 s without it ends it)
-const accCheck = new (require('./acc-check').AccCheck)(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT, decodeAcc);
-let accReaders = [], accCheckAt = 0;
-// 0.15.65: and every service the car offers (acc-sweep.js), each of its readers a process of its own
-const accSweep = new (require('./acc-sweep').AccSweep)((specs, name, onLine) => { let c, open = true; try { c = someip(specs, name, 'alone'); } catch (e) { return null; }
-    lines(c, () => open, onLine); c.on('error', () => {}); c.on('exit', () => {}); return { close: () => { if (open) { open = false; endChild(c); } } }; }, process.env.REDLINE_SWEEP_MS ? { batchMs: Number(process.env.REDLINE_SWEEP_MS), learnMs: Number(process.env.REDLINE_SWEEP_MS), settleMs: 20 } : {});
-function accReader(specs, name, onLine) {
-    let c; try { c = someip(specs, name, 'extra'); } catch (e) { accCheck.errors.push(String(e.message || e).slice(0, 100)); return; }
-    accReaders.push(c); lines(c, () => accReaders.indexOf(c) >= 0, onLine); c.on('error', () => {}); c.on('exit', () => {});
-}
-function syncAccCheck(on) {
-    if (on) { accCheckAt = Date.now(); if (accCheck.on) return;
-        accReader(accCheck.start(), 'acc check', (l) => accCheck.line(l));
-        accReader([ANY_SPEC], 'acc check, any instance', (l) => { const n = accCheck.anyLine(l); if (n !== null) accReader([MAIN.replace(':1:', ':' + n + ':')], 'acc check ' + n, (x) => accCheck.line(x, undefined, n)); });
-        { const skip = {}; accCheck.list.forEach((x) => { skip[x.key] = true; }); accSweep.start(accCheck.whole, skip); accCheck.whole = []; }
-        return; }
-    if (!accCheck.on) return;
-    accCheck.stop(undefined, accSweep.text()); accSweep.stop(); const r = accReaders; accReaders = []; r.forEach(endChild);
 }
 // 0.11.0: the probe, one more redline-someip of the same kind, only while the app asks (every second; 5 s without it ends it)
 // 0.11.1: and a second one asking for the services on any instance (its availability lines only), to find where the car
@@ -671,7 +653,7 @@ function rendererState(io) {
     if (lc) out.push(lc.replace(/\s+$/, ''));
     return out.join('\n') + '\n';
 }
-share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + probe.coverLog.text(SOURCES, multiChildren.map((x) => x.inst)) + accCheck.text(undefined, false, state.acc, accSweep.text()) : '# probe log off (QR page: Probe log)\n') + rendererState();
+share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + probe.coverLog.text(SOURCES, multiChildren.map((x) => x.inst)) : '# probe log off (QR page: Probe log)\n') + rendererState();
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 // 0.15.0 (app 1.6.65): a phone's messages (messages.js, over share.js's page) and the steering wheel's right roller, one more
@@ -766,7 +748,7 @@ function command(l) { let c = null; try { c = JSON.parse(l); } catch (e) { retur
     if (typeof c.turn === 'boolean') syncTurn(c.turn);
     // 0.13.30 (app 1.5.69): the fields of only the features the app has on; changed while on: subscribed again
     if (Array.isArray(c.probeNeed)) { const need = c.probeNeed.filter((x) => typeof x === 'string').sort(); if (String(need) !== String(probe.need || '')) { probe.need = need; if (probe.on) { syncProbe(false); } } }
-    if (typeof c.probeLog === 'boolean') { probeLogOn = c.probeLog; probe.coverLog.sync(probeLogOn); syncAccCheck(probeLogOn); }
+    if (typeof c.probeLog === 'boolean') { probeLogOn = c.probeLog; probe.coverLog.sync(probeLogOn); }
     if (typeof c.usbMore === 'boolean') usbSet(c.usbMore);   // 0.14.14 (app 1.6.12): the centre-box USB
     if (typeof c.probe === 'boolean') syncProbe(c.probe);
     if (c.ar && typeof c.ar === 'object') syncAr(c.ar, c);
@@ -801,9 +783,9 @@ function serve() {
     // 0.14.23: nav-capture.log's lines once a second, the capture stopped 5 s after the app no longer asks
     setInterval(() => { const now = Date.now(); navCap.tick(now); phoneCap.tick(now); }, 1000);
     setInterval(() => { if (!powerLog.on) return; if (!powerLog.wanted(Date.now())) syncPower(null); else powerLog.write(); }, 1000);
-    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (messages.on && Date.now() - msgAskedAt > 5000) syncMsg(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); if (accCheck.on && Date.now() - accCheckAt > 5000) syncAccCheck(false); try { multiTick(Date.now()); } catch (e) {} }, 1000);   // a heartbeat with the counts, also when nothing comes
-    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncMsg(false); syncProbe(false); syncAccCheck(false); syncAr(null); syncPower(null); syncCapture(null); syncPhoneCheck(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
+    setInterval(() => { if (clients.size) schedule(); if (posWanted && Date.now() - posAskedAt > 5000) syncPos(false); if (state.acc.on && Date.now() - accAskedAt > 5000) syncAcc(false); if (state.pdc.on && Date.now() - pdcAskedAt > 5000) syncPdc(false); if (state.turn.on && Date.now() - turnAskedAt > 5000) syncTurn(false); if (messages.on && Date.now() - msgAskedAt > 5000) syncMsg(false); if (probe.on && Date.now() - probeAskedAt > 5000) syncProbe(false); try { multiTick(Date.now()); } catch (e) {} }, 1000);   // a heartbeat with the counts, also when nothing comes
+    const bye = () => { stopChild(); stopPos(); syncAcc(false); syncPdc(false); syncTurn(false); syncMsg(false); syncProbe(false); syncAr(null); syncPower(null); syncCapture(null); syncPhoneCheck(null); share.stop(); try { fs.unlinkSync(SOCK); } catch (e) {} kids.forEach((c) => { try { c.kill('SIGTERM'); } catch (e) {} }); setTimeout(() => { kids.forEach((c) => { try { c.kill('SIGKILL'); } catch (e) {} }); process.exit(0); }, 300); };
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { accCheck, accSweep, syncAccCheck, usb, usbSet, usbTick, _usbEnd: usbEnd, _usbOpen: usbOpen, _setStart: (f) => { usbStart = f; }, USB_MORE, rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, messages, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { usb, usbSet, usbTick, _usbEnd: usbEnd, _usbOpen: usbOpen, _setStart: (f) => { usbStart = f; }, USB_MORE, rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, messages, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

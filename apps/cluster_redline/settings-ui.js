@@ -1643,7 +1643,7 @@ class SettingsPage{
   // (1.5.22, the user) nav-probe.log (the received turns) is no longer recorded
   const lines=[
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
-   ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off')+(cfg.probeLog==='on'?' · '+tr('ACC signal check'):''),'#c1cddd'],   /* (1.6.13) */
+   ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off'),'#c1cddd'],   /* (1.6.13) */
    [st,x&&x.listening?'#5ee08f':'#ffad45']].filter(l=>l[0]);
   // (1.5.53, the user) the weather recognition and park distance check lines (1.4.28-1.4.30) are no longer shown here
   lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));
@@ -1651,14 +1651,11 @@ class SettingsPage{
   // (1.6.93) the eDrive preset: one more row, the electric power's value check; while on, its values stand at the right
   // (1.6.95, the user) the navigation log and the phone message check (1.6.61, 1.6.66) taken off: larger rows
   const ev=cfg.engineProfile==='hybrid'||!!(this.liveState&&this.liveState.hvBattery&&this.liveState.hvBattery.known),evOn=ev&&cfg.electricCheck==='on',y0=ev?276:290,dy=ev?56:74,bh=ev?48:64;
-  // (1.6.106, the user) the navigation log again: the turn after the next one and the car's own cameras (nav-capture.log)
-  [['probeLog','Probe log (CPU / memory)','probelog'],['navLog','Navigation log','navlog']].concat(ev?[['electricCheck','Electric power check','electric']]:[]).forEach(([k,label,id],r)=>{const y=y0+r*dy;
+  // (1.7.70, the user) the navigation log (1.6.106) taken off again; Delete logs still takes a nav-capture.log left behind
+  [['probeLog','Probe log (CPU / memory)','probelog']].concat(ev?[['electricCheck','Electric power check','electric']]:[]).forEach(([k,label,id],r)=>{const y=y0+r*dy;
    cv.text(tr(label),100,y+bh/2+7,22,'#f3f5f7',{literal:true});
    [['off','Off'],['on','On']].forEach((o,i)=>this.button(cv,local,tr(o[1]),380+i*196,y,184,bh,()=>set(k,o[0]),(cfg[k]==='on'?'on':'off')===o[0],id+'-'+o[0]));});
   if(evOn)this.electricLines(this.liveState&&this.liveState.electricCheck).forEach((l,i)=>cv.text(l[0],780,244+i*20,15,l[1],{literal:true}));
-  if(cfg.navLog==='on'){const c=this.liveState&&this.liveState.navCapture,sz=x&&x.sizes&&x.sizes['nav-capture.log'],y=ev?426:384,good=!!(c&&c.on&&!c.error&&c.child!=='none'&&c.child!=='error');
-   cv.text(!c||!c.on?tr('waiting for the helper'):c.child==='none'?tr('none of these services in this car'):c.child==='error'?tr('subscription error')+(c.error?' · '+c.error:''):tr('Recording now')+' · '+tr('{n} lines').replace('{n}',c.lines||0)+(typeof sz==='number'?' · '+Math.round(sz/1024)+' KB':'')+(c.error?' · '+c.error:''),784,y,15,good?'#5ee08f':'#ffad45',{literal:true});
-   cv.text(tr('Holds places: Delete logs before you share'),784,y+17,15,'#91a1b6',{literal:true});}
   // (1.5.111, the user: "the carOn log screen out") the power-off log's row is gone again (its check found what it was for)
   this.button(cv,local,tr('Report a problem'),784,ev?330:290,220,ev?78:64,()=>this.openReport(),false,'qrlog-report',26);   // (1.6.43, the user)
   // (1.4.2) the HUD coordinate grid (grid-overlay.js): shown while this screen is open, to photograph where the
