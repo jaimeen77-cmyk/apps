@@ -8,7 +8,7 @@ const W = 112, W_WIDE = 200, H = 84;
 const AMBER = [255, 154, 31], RED = [255, 52, 63], CYAN = [62, 200, 245], GREEN = [61, 220, 106], CHANGE = [56, 214, 255], WHITE = [255, 255, 255], YELLOW = [255, 206, 58];
 const LEVEL = { ok: CYAN, amber: AMBER, red: RED }, WARN = { near: AMBER, over: RED, change: CHANGE };
 const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), css = (c) => '#' + c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
-const FLOOR = { key: '', d: null };   // the road alone, which changes only with the size, the bend and the lanes shown
+const FLOORS = [{ key: '', d: null }, { key: '', d: null }];   // (two: the HUD's size and the cluster's) the road alone, which changes only with the size, the bend and the lanes shown
 /** Pixels laid over px at i: colour c, a 0..1. */
 function lay(px, i, c, a) {
     if (a <= 0.003) return; const da = px[i + 3] / 255, oa = a + da * (1 - a);
@@ -45,6 +45,7 @@ function draw(v, w, h, hold) {
     const yl = wide && !cut.left ? OUT + EDGE : LANE / 2 + EDGE, yr = wide && !cut.right ? -OUT - EDGE : -LANE / 2 - EDGE;
     // the road: dark far ahead, lighter near the car, our own lane a little lighter than those beside; an edge either side
     const key = [PW, k, bend, yl, yr].join('|');
+    const FLOOR = FLOORS.find((f) => f.key === key) || FLOORS.reverse()[0];
     if (FLOOR.key === key && FLOOR.d.length === px.length) px.set(FLOOR.d);
     else {
         area(yl, yr, NEAR_D, FAR_D, (t) => mix([54, 66, 79], [27, 35, 46], Math.min(1, t * 1.35)).concat([t > 0.75 ? 1 - (t - 0.75) * 2 : 1]));

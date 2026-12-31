@@ -1,5 +1,5 @@
 'use strict';
-// 0.15.65 (app 1.7.66, the user: nothing else to look at?): the ACC value check's last look, for a G30 whose ACC display value never
+// 0.15.65 (app 1.7.67, the user: nothing else to look at?): the ACC value check's last look, for a G30 whose ACC display value never
 // comes and none of the values with a fitting name either. While the app's probe log is on:
 //   1. which services of the car's whole catalog are offered at all: asked for in batches, a few seconds each, one after another
 //   2. the offered ones' members read for a while; those that come very often or are large are left out from then on

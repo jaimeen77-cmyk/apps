@@ -144,7 +144,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.63 (app 1.7.64): the phone app 1.55 only
 // 0.15.64 (app 1.7.65, that G30's probe.txt: the ACC on, its display value never sent): the ACC value check looks wider (acc-check.js); a
 // reader that comes back is told what its process already knows (bus.js)
-// 0.15.65 (app 1.7.66, the user: nothing else to look at?): the ACC value check goes through every service the car offers (acc-sweep.js)
+// 0.15.65 (app 1.7.67, the user: nothing else to look at?): the ACC value check goes through every service the car offers (acc-sweep.js)
 const VERSION = '0.15.65', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();

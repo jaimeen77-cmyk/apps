@@ -62,7 +62,7 @@ function key(s,d){
  // (1.6.17) the cluster's Music layout (cover-fill.js): the cover alone, so a song's time or a new song with the same picture repaints nothing
  if(face&&d==='cluster'&&c.clusterDesign==='rl-music'&&!c.clusterRpmGaugeHidden){values.push(configToken(c,d),['cover',require('./cover-fill').key((s.aux||{}).music||null)],['reads',require('./cover-fill').readKey(require('./cover-fill').reads(s))]);const w=require('./cover-fill').wordsKey(s);if(w)values.push(['words',w]);}
  // (1.6.44) Route & standstill: only what its page shows (standing, the revs repaint nothing)
- else if(face&&d==='cluster'&&c.clusterDesign==='rl-guide'){values.push(configToken(c,d));if(!c.clusterRpmGaugeHidden)values.push(['redline',require('./redline-hud').key(s,d)]);}
+ else if(face&&d==='cluster'&&(c.clusterDesign==='rl-guide'||c.clusterDesign==='rl-lanes')){values.push(configToken(c,d));if(!c.clusterRpmGaugeHidden)values.push(['redline',require('./redline-hud').key(s,d)]);}
  else if(face&&d==='hud'&&c.hudDesign==='rl-arnav'){values.push(configToken(c,d),['arface',s.mode,!!s.shift,!!s.flash]);}
  else if(face){
   values.push(configToken(c,d));

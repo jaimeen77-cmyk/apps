@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.66 (value check: every service the car offers, for the ACC)
+## HUD Redline 1.7.67 (value check: every service the car offers, for the ACC)
 
 - The G30's probe.txt from 1.7.65: 16 of 147 values came, the ACC display again never. What changed while driving (the gap, the brakes, standing still, the trajectory) changes without the ACC too. The user: nothing else to look at?
 - Probe log on (helper 0.15.65, new module `acc-sweep.js`): the car's whole catalog is asked in batches for what it offers (about 2 minutes), the offered values read for 40 s, those that come often or are large left out, then the changes of the rest kept with their times. The values that change seldom come first in probe.txt's *ACC check*: a value going on and off with the ACC stands out there.
@@ -10,6 +10,15 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - Left out by name: a person, a phone, media, a place or a route, the network. A value holding text is not kept, whatever its name.
 - *ACC check* keeps 600 changes a value (60 before): the first minutes of the gap had gone from that log.
 - When the HUD gives way is as before. More load on the head unit while the probe log is on. Tested on a PC with a stand-in for the car, not yet in a car. Tests: `acc-sweep`, `acc-check`.
+
+## HUD Redline 1.7.66 (the lane lines as a cluster layout)
+
+- New cluster layout **Lane lines** (`rl-lanes`, `cluster-lanes.js`), in the cluster's list only: the HUD's lane picture over the whole centre, with the lanes beside ours, the cars there, the blind spot, the car ahead with its gap, cut-in and pedestrian warnings, and the speed and the gear at the top left. Each of the three can be moved and sized.
+- *Choose the lane look* under the layouts: Basic, Basic+ or 8-bit, side lanes on or off (`clusterLaneLook`, `clusterLaneSides`), apart from the HUD's own look and kept for each BC page and mode as the Music look is. Lane colour, car colour, turn arrows and the lane warning are shared with the HUD.
+- The road is never bent on the cluster (the user's choice); the HUD keeps its bend.
+- The HUD's lane lines may be off: the camera is read for the cluster alone, and nothing more shows on the HUD. Without the helper or before the lines come, the car's own display stays.
+- Places alone redraw it at most twice a second, warnings at once, the revs never. On a PC a whole redraw takes 10 to 20 ms; not measured on the head unit.
+- Tested on a PC, not yet in a car. Test: `cluster-lanes`.
 
 ## HUD Redline 1.7.65 (value check: another value that tells the ACC is on)
 
