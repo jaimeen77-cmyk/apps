@@ -34,7 +34,7 @@ function ownRects(cfg, key) {
     return [{ x: Math.round(at.x + (cx - w / 2) * kx), y: Math.round(top + (cy - h / 2) * ky), w: Math.round(w * kx), h: Math.round(h * ky) }];
 }
 function faceRects(cfg) {
-    if (cfg.hudRpmGaugeHidden || require('./redline-hud').active(cfg, 'hud')) return AB.faceRects(cfg).map((e) => e.r);
+    if (require('./redline-hud').active(cfg, 'hud')) return AB.faceRects(cfg).map((e) => e.r);
     return D.partsFor('hud', cfg).filter((p) => !D.partHidden(cfg, 'hud', p.key)).reduce((l, p) => l.concat(ownRects(cfg, p.key)), []);
 }
 /** Its settings as they are at first. */

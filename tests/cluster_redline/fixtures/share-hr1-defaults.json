@@ -205,6 +205,8 @@
 "hudRlBottomOffsetX":0,
 "hudRlBottomOffsetY":0,
 "hudRlBottomWidthScale":100,
+"hudRlCalmGaugeHidden":true,
+"hudRlCalmSpeedHidden":true,
 "hudRlCarHeightScale":100,
 "hudRlCarHidden":false,
 "hudRlCarOffsetX":0,

@@ -123,6 +123,10 @@ class Engine {
     extras() { const c = this.config(); if (this.design() === 'none') return []; return [{ id: 'mark', name: tr('M mark'), on: D.markOn(c, 'hud') }].concat(c.hudDesign === 'rl-music' ? [] : [{ id: 'nixie', name: tr('Nixie digits'), on: D.nixieOn(c) }]); }
     /** The M mark switched on is chosen, ready to be moved. */
     setExtra(id, on) { const x = this.extras().find((e) => e.id === id); if (!x || x.on === on) return; this.mark(); this.v[id === 'mark' ? 'hudRlMarkHidden' : 'hudRlNixieHidden'] = !on; if (id === 'mark') { const m = this.markPart(); this.select(m && m.on ? m.id : null); } this.settle(); }
+    /** (1.59, the user: "on and off for the layouts' parts too, in the app as well") the parts of the layout in use, each with its switch: not the
+     *  whole layout, nor the M mark (extras). AR navigation's arrow is the layout itself. */
+    faceParts() { return this.design() === 'none' ? [] : this.layoutParts().filter((c) => !c.chip.p.uniform && c.key !== 'RlMark' && c.key !== 'Mark' && c.key !== 'ArNav'); }
+    canSwitch(c) { return !!c && this.faceParts().some((x) => x.id === c.id); }
     markPart() { return this.layoutParts().find((c) => c.key === 'RlMark' || c.key === 'Mark') || null; }
     /** held: chosen on purpose (in the list, or by a second tap), so what lies on it does not take the finger from it (grab). */
     select(id, held) { const c = this.part(id); this.sel = c ? c.id : null; this.held = held !== false; if (c) { this.page.layoutKind = c.chip.kind; this.page.layoutSelected = new Set(c.whole ? this.wholeParts().map((x) => x.key).concat(this.wholeRest()) : [c.key]); this.page.layoutPart = c.chip.i; this.page.sizeAxis = 'both'; this.page.arrangeReset = null; this.page.layoutNote = null; } return c; }
@@ -131,7 +135,7 @@ class Engine {
         cfg = cfg || this.config(); if (!c) return []; const p = c.chip.p;
         if (c.whole) { const l = [].concat(...this.wholeParts().map((x) => this.rects(x, cfg))); if (!l.length) return []; const x = Math.min(...l.map((r) => r.x)), y = Math.min(...l.map((r) => r.y)); return [{ x, y, w: Math.max(...l.map((r) => r.x + r.w)) - x, h: Math.max(...l.map((r) => r.y + r.h)) - y }]; }
         if (c.chip.kind || p.kind === 'arnav') return [].concat(AB.rectOf(cfg, p.kind, p.key) || []);
-        if (cfg.hudRpmGaugeHidden && p.key !== 'RpmGauge') return [];
+        if (cfg.hudRpmGaugeHidden && p.key !== 'RpmGauge' && RL.active(cfg, 'hud')) return [];
         if (!RL.active(cfg, 'hud')) return SP.ownRects(cfg, p.key);
         if (cfg.hudDesign === 'rl-arnav' && p.key === 'RpmGauge') return [].concat(AB.rectOf(cfg, 'arnav', 'ArNav') || []);
         return [this.page.rlRect(cfg, p)];
@@ -370,7 +374,7 @@ class Engine {
         const music = require('car/music-draw').sample(); if (cfg.lyricsHud) music.lyrics = require('car/lyrics').sampleView(cfg.musicLook); return compose.draw({ config: cfg, rpm: 4200, gear: 'D4', mode: 'COMFORT', aux: Engine.AUX(music), torqueNm: 250, powerPS: 150, navigation: nav, heading: 315, renderRpm: true, preview: pv });
     }
     static diesel(on) { D.setDiesel(on); }
-    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, dpfSoot: 18.4, dpfKm: 312, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
+    static AUX(music) { return { boost: 0.8, oil: 96, coolant: 92, gearbox: 81, outside: 18, avgSpeed: 62, economy: 11.2, batteryVoltage: 14.1, batteryCharge: 84, phoneCharge: 62, speedNow: 62, dpfSoot: 18.4, dpfKm: 312, range: 420, power: 150, torque: 250, gLat: 0.3, gLong: -0.25, gforce: 0.39, compass: { deg: 315 }, music }; }
     /** A small picture of a layout, or of a whole saved screen: {w, h, rgba}. */
     static thumb(values, isSmall, whole) {
         const was = D.isSmallHud(); try { const e = new Engine(values, isSmall); if (!whole) Object.assign(e.v, { hudNavigationEnabled: false }); const d = require('car/faint').without(() => e.draw()); return whole ? d : { view: d.view, face: d.face, layers: [] }; } finally { D.setSmallHud(was); }

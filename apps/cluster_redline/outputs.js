@@ -49,7 +49,7 @@ function onlyPart(cfg,pv){return !pv||pv.mode!=='boxon'||D.partsOf(pv).includes(
 function previewConfig(cfg,name,pv){
     const out=Object.assign({},cfg),sel=D.partsOf(pv);
     if(pv.tab==='nav'){out.hudNavigationEnabled=true;out.navDisplayMode='all';D.NAV_PARTS.forEach(p=>{if(sel.includes(p.key))out[p.prefix+'Hidden']=false;});}
-    else sel.forEach(k=>{out[name+k+'Hidden']=false;if(name==='hud'&&k==='Gear')out.hudAlertHidden=false;});
+    else sel.forEach(k=>{Object.assign(out,D.partShown(cfg,name,k));if(name==='hud'&&k==='Gear')out.hudAlertHidden=false;});
     // (1.6.84) one readout of a group being placed: the group drawn as its own ones, so it can stand out
     if(sel.some(k=>/^RlRead[A-D]$/.test(k))){out[name+'RlReadSplit']=true;out[name+'RlReadHidden']=false;}
     // (1.6.84) HUD arrangement with the features shown: only the part selected (arrange-boxes.js outlines the others)

@@ -38,7 +38,7 @@ for(const st of RL.stylesFor('hud').filter(s=>s!=='none')){   // (1.7.13) no lay
  assert(!Buffer.from(direct.d).equals(Buffer.from(own.d)));images[st]=Buffer.from(direct.d);
  // rpm, gear and the shift flash change the picture and its cache key
  const hi=Object.assign({},state,{rpm:6900,shift:true,flash:true});assert.notStrictEqual(K.key(hi,'hud'),K.key(state,'hud'));
- if(st!=='compass'&&st!=='tyres'&&st!=='eco'&&st!=='fuel'&&st!=='music'&&st!=='arnav')assert(!Buffer.from(HUD.draw(hi).d).equals(images[st]),st);   /* 1.5.39: Tyres & trip shows no RPM, as on the cluster; 1.5.44: nor the Pedal gauge */   // (1.4.20) Compass shows no revs: the heading and the readouts only
+ if(st!=='compass'&&st!=='tyres'&&st!=='eco'&&st!=='fuel'&&st!=='music'&&st!=='arnav'){const on=x=>st==='calm'?Object.assign({},x,{config:Object.assign({},x.config,{hudRlCalmGaugeHidden:false})}):x;/* (1.7.80) the Calm clock's rpm bar is off until switched on */assert(!Buffer.from(HUD.draw(on(hi)).d).equals(images[st]),st);if(st==='calm')assert(Buffer.from(HUD.draw(hi).d).equals(images[st]),'off: no revs');}   /* 1.5.39: Tyres & trip shows no RPM, as on the cluster; 1.5.44: nor the Pedal gauge */   // (1.4.20) Compass shows no revs: the heading and the readouts only
  assert.strictEqual(alpha(HUD.draw(Object.assign({},state,{config:settings({hudDesign:'rl-'+st,hudRpmGaugeHidden:true})})),0,0,800,480),0,'hidden RPM gauge hides the layout');
 }
 // (My design is on the cluster only since 1.3.50: not among the HUD's images)
