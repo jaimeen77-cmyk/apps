@@ -1,5 +1,5 @@
 'use strict';
-// 0.15.60 (app 1.7.61, the user: another user's G30, ID6.5, shows "ACC off" with no bytes while its cruise control is on): a value
+// 0.15.61 (app 1.7.62, the user: another user's G30, ID6.5, shows "ACC off" with no bytes while its cruise control is on): a value
 // check. While the app's probe log is on: does the car offer the ACC display the app reads (FASuS 0xb50e, field 0x8002), on which
 // instance, which bytes come, and what the app takes them for; and the car's other cruise control values (by name, from its
 // catalog and the apps' descriptions), so another one can be used where this one does not come. probe.txt shows it (text()).
@@ -51,7 +51,7 @@ class AccCheck {
         if (!this.on) return this.before || '';
         now = now || Date.now(); const yes = (v) => (v === undefined || v === null ? '?' : v ? 'yes' : 'NO'), age = (s) => (s ? s.n + ' received, the last ' + Math.round((now - s.at) / 1000) + ' s ago' : 'nothing received');
         const other = Object.keys(this.any).filter((n) => Number(n) !== ANY && Number(n) !== 1 && this.any[n]);
-        const out = ['', '## ACC check (0.15.60; times UTC): the ACC on, then off, note when', (over ? 'ended ' : 'now ') + clock(now) + ' · running since ' + clock(this.since) + ' · reader ' + this.child];
+        const out = ['', '## ACC check (0.15.61; times UTC): the ACC on, then off, note when', (over ? 'ended ' : 'now ') + clock(now) + ' · running since ' + clock(this.since) + ' · reader ' + this.child];
         if (app) out.push('the app: ' + (app.on ? app.child + ' · offered ' + yes(app.avail) + ' · received ' + app.rx : 'not asked (HUD give way to ACC off on the screen now)'));
         out.push('the ACC display the app reads (' + SID + ' ' + EVENT + ', instance 1): offered ' + yes(this.avail[SID]) + ' · ' + age(this.seen[SID + ' ' + EVENT]) + ' · offered on other instances: ' + (other.length ? other.join(', ') : 'none'));
         out.push('the car\'s list: ' + (this.found ? (this.found.catalog ? 'catalog read' : 'no catalog') + ', ' + this.found.total + ' interfaces' : 'not read'));

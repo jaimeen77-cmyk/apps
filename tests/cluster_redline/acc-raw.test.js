@@ -12,7 +12,7 @@ page.selectTab(1);page.activate(page.keys().indexOf('hudYieldAcc'));assert.stric
 let t=texts(live({asked:true,helper:'connected',on:true,raw:'13 00 20'}));
 assert(/(ACC on|ACC 켜짐) \(13 00 20\)/.test(t),'HUD · give way to ACC: on, with its bytes: '+t);
 t=texts(live({asked:true,helper:'connected',on:false,raw:'00 00 00'}));assert(/(ACC off|ACC 꺼짐) \(00 00 00\)/.test(t),'off, with its bytes');
-t=texts(live({asked:true,helper:'connected',on:false,raw:null}));assert(/ACC 신호 없음: 아직 받은 값 없음|No ACC signal: nothing received yet/.test(t)&&!/ACC off|ACC 꺼짐/.test(t),'(1.7.61) nothing received is not off: '+t);
+t=texts(live({asked:true,helper:'connected',on:false,raw:null}));assert(/ACC 신호 없음: 아직 받은 값 없음|No ACC signal: nothing received yet/.test(t)&&!/ACC off|ACC 꺼짐/.test(t),'(1.7.62) nothing received is not off: '+t);
 t=texts(live({asked:true,helper:'connected',on:false,raw:null,offered:true}));assert(/아직 받은 값 없음|nothing received yet/.test(t),'offered, nothing came');
 t=texts(live({asked:true,helper:'connected',on:false,raw:null,offered:false}));assert(/차가 제공하지 않음|does not offer it/.test(t),'not offered: '+t);
 t=texts(live({asked:false,helper:'off',on:false}));assert(/ACC not read|ACC 안 읽음/.test(t),'not asked');

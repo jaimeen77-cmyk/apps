@@ -1,5 +1,5 @@
 'use strict';
-// 1.7.61 / helper 0.15.60 (the user: another user's G30, ID6.5, shows ACC off with no bytes): the ACC value check. With the probe log
+// 1.7.62 / helper 0.15.61 (the user: another user's G30, ID6.5, shows ACC off with no bytes): the ACC value check. With the probe log
 // on, probe.txt says whether the car offers the ACC display, on which instance, its bytes and what the app takes them for, and the
 // car's other cruise control values; the helper run with a stand-in redline-someip.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), repo = path.join(__dirname, '../..');
@@ -51,6 +51,6 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         assert(/ended /.test(L.accCheck.text()) && /13 40 80 -> ACC on/.test(L.accCheck.text()));
         L.command(JSON.stringify({ t: 'cmd', probeLog: true })); t = L.probeText(); assert(/the run before[\s\S]*13 40 80 -> ACC on/.test(t) && t.match(/## ACC check/g).length === 2, 'on again: the run before too'); L.command(JSON.stringify({ t: 'cmd', probeLog: false }));
         await wait(100); assert(!L.bus.list().some((p) => /acc check/.test(p.readers.join())), 'its readers are gone');
-        console.log('PASS: ACC value check (helper 0.15.60): offered or not, on which instance, the bytes and what the app takes them for, the other cruise control values, nothing with the probe log off');
+        console.log('PASS: ACC value check (helper 0.15.61): offered or not, on which instance, the bytes and what the app takes them for, the other cruise control values, nothing with the probe log off');
     } catch (e) { console.error(e); process.exitCode = 1; } finally { fs.rmSync(tmp, { recursive: true, force: true }); setTimeout(() => process.exit(), 200); }
 })();

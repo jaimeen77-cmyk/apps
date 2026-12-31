@@ -138,8 +138,9 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.56 (app 1.7.57): the phone app 1.49 only
 // 0.15.58 (app 1.7.59): the phone app 1.51 only
 // 0.15.59 (app 1.7.60): the phone app 1.52 only
-// 0.15.60 (app 1.7.61, the user: another user's G30, ID6.5, sends no ACC display?): the ACC value check in probe.txt, with the probe log (acc-check.js)
-const VERSION = '0.15.60', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+// 0.15.60 (app 1.7.61): the phone app 1.53 only
+// 0.15.61 (app 1.7.62, the user: another user's G30, ID6.5, sends no ACC display?): the ACC value check in probe.txt, with the probe log (acc-check.js)
+const VERSION = '0.15.61', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -342,7 +343,7 @@ function syncAcc(on) {
     const c = accChild; accChild = null; Object.assign(state.acc, { child: 'off', rx: 0, avail: null, value: null });
     if (c) { endChild(c); }
 }
-// 0.15.60: the ACC value check (acc-check.js), while the app's probe log is on (asked every second; 5 s without it ends it)
+// 0.15.61: the ACC value check (acc-check.js), while the app's probe log is on (asked every second; 5 s without it ends it)
 const accCheck = new (require('./acc-check').AccCheck)(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT, decodeAcc);
 let accReaders = [], accCheckAt = 0;
 function accReader(specs, name, onLine) {

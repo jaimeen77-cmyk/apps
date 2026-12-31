@@ -90,9 +90,8 @@ const PIC_LANE = 2.2, LANE_STEP = 0.05, SLOPE_STEP = 0.005, STEADY = true;   // 
 const F = 454, D = 20, EYE = 4.07, HZ = -26, NEAR_D = -3.2, FAR_D = 38, MARK = 0.1, CAR_D = -1.6;
 // (1.4.46) W_WIDE: the picture with the lanes beside ours (the user); CX its middle, set by draw()
 const W_WIDE = 200;
-// (1.6.63) BEND: the far end's shift (px, + right) of a road that bends (lane-bend.js); 0 in the Basic look
-let CX = W / 2, BEND = 0;
-function project(d, y) { const q = d + D; const u = BEND ? Math.max(0, (d - CAR_D) / (FAR_D - CAR_D)) : 0; return [CX - F * y / q + (u ? BEND * Math.pow(u, 1.3) : 0), HZ + F * EYE / q]; }
+let CX = W / 2;
+function project(d, y) { const q = d + D; return [CX - F * y / q, HZ + F * EYE / q]; }
 const px2m = (px, d) => px * (d + D) / F;
 // (1.3.107) a road user ahead drawn to the scale of our own car, a little smaller (85 %, the user: right behind us it still
 // looked a little big): right behind us (gap 0) a car is just narrower than ours, and
@@ -135,10 +134,10 @@ function draw(v, w, h, hold) {
 }
 function drawLane(v, w, h, hold) {
     if (v.look === '8bit') return require('./lane-8bit').draw(v, w, h, hold);   // (1.6.63)
+    if (v.look === 'plus') return require('./lane-plus').draw(v, w, h, hold);   // (1.6.63) the bend, a frame round the car ahead ...
     const { ScaledCanvas } = require('./kit/canvas');
-    // (1.6.63, the user) the Basic+ look: the bend, a frame round the car ahead, the road up to a near one, turn arrows
-    const plus = v.look === 'plus', cut = v.wide && v.cut || {};   // cut: a side that is the opposite carriageway, not drawn
-    const PW = v.wide ? W_WIDE : W; CX = PW / 2; BEND = plus && v.bend || 0;
+    const cut = v.wide && v.cut || {};   // cut: a side that is the opposite carriageway, not drawn
+    const PW = v.wide ? W_WIDE : W; CX = PW / 2;
     const k = Math.min((w || PW) / PW, (h || H) / H), old = hold && hold.cv;
     const cv = old && old.w === PW && old.h === H && old.k === k ? old : new ScaledCanvas(PW, H, k); if (hold) hold.cv = cv; cv.clear([0, 0, 0, 0]);
     // (1.4.46, the user) the grid as far ahead as the road goes: its cross lines spaced out with the distance
@@ -166,7 +165,7 @@ function drawLane(v, w, h, hold) {
     const OUT = PIC_LANE * 1.5;
     // (1.5.35) the floor, its grid and sublines never change for a size and a look: drawn once, then copied (they were
     // ~80 % of this picture's CPU every frame); the same pixels
-    const SKEY = PW + '|' + k + '|' + white + '|' + !!v.wide + '|' + BEND + '|' + !!cut.left + !!cut.right, px0 = cv.canvas.d;
+    const SKEY = PW + '|' + k + '|' + white + '|' + !!v.wide + '|' + !!cut.left + !!cut.right, px0 = cv.canvas.d;
     if (FLOOR.key === SKEY && FLOOR.d.length === px0.length) px0.set(FLOOR.d);
     else {
     if (v.wide) [1, -1].filter((sd) => !cut[sd > 0 ? 'left' : 'right']).forEach((sd) => { const a = () => sd * (OUT + 0.45), b = () => sd * PIC_LANE / 2, o0 = sd > 0 ? a : b, o1 = sd > 0 ? b : a;
@@ -207,8 +206,6 @@ function drawLane(v, w, h, hold) {
             });
         }
     } else { tint(1, lv.left); tint(-1, lv.right); }
-    if (plus && v.lead && typeof v.lead.gap === 'number' && !v.lead.go && (v.lead.level === 'red' || v.lead.level === 'amber')) { const red = v.lead.level === 'red', c = red ? [255, 52, 58, 190] : [255, 154, 31, 140], e = Math.min(FAR_D - 2, CAR_D + 4.7 + v.lead.gap);
-        for (let d = e - 0.4; d > CAR_D + 2.5; d -= 2.6) strip(() => PIC_LANE / 2 - 0.16, () => -PIC_LANE / 2 + 0.16, Math.max(CAR_D + 2.5, d - 1.7), d, c); }
     // (1.3.97) no red glow under the car any more: only the warned half of the lane is coloured
     // the lines: a soft glow under each painted line
     const mark = (s, lvl) => {
@@ -247,11 +244,9 @@ function drawLane(v, w, h, hold) {
         const gc = L0.go ? [61, 220, 106] : L0.level === 'red' ? [255, 52, 58] : L0.level === 'amber' ? [255, 154, 31] : [62, 200, 245];
         [[1.5, 30], [1.25, 45], [1.05, 70]].forEach(([k0, a0]) => cv.roundRect(lx - lw * k0 / 2, ly - lh * 0.25 - (k0 - 1) * lw * 0.3, lw * k0, lh * 0.35 + (k0 - 1) * lw * 0.6, lw * 0.25 * k0, gc.concat([a0])));
         art0.paint(cv, name, lx - lw / 2, ly - lh, lw, lh);
-        if (plus) { const p = 2.5, n = Math.max(3, lw * 0.3), th = L0.level === 'red' && !L0.go ? 1.8 : 1.2, c = gc.concat([255]), x0 = lx - lw / 2 - p, x1 = lx + lw / 2 + p, y0 = Math.max(0, ly - lh - p), y1 = ly + p;
-            [[x0, 1], [x1, -1]].forEach(([x, a]) => [[y0, 1], [y1, -1]].forEach(([y, b]) => { cv.fillRect(a > 0 ? x : x - n, b > 0 ? y : y - th, n, th, c); cv.fillRect(a > 0 ? x : x - th, b > 0 ? y : y - n, th, n, c); })); }
         // the numbers in the picture's empty top right corner (the road is narrow there), small
         const col = L0.go ? '#3ddc6a' : L0.level === 'red' ? '#ff343a' : L0.level === 'amber' ? '#ff9a1f' : '#3ec8f5';
-        const lf = BEND > 4 && !L0.go, nx = lf ? 0.5 : PW - 0.5, na = lf ? 'left' : 'right';   // (1.6.63) on a right bend at the top left, clear of the road
+        const nx = PW - 0.5, na = 'right';
         if (!v.alert) cv.text(Math.round(L0.gap) + ' m', nx, 14, 17, '#e6edf5', { font: 'bold', align: na, literal: true });
         if (L0.closing && !v.alert) cv.text((L0.closing > 0 ? '+' : '') + Math.round(L0.closing) + ' km/h', nx, 28, 13, col, { font: 'bold', align: na, literal: true });
         if (L0.go) { cv.triangle([[lx - 4, ly - lh - 1], [lx + 4, ly - lh - 1], [lx, ly - lh - 6]], '#3ddc6a'); cv.text(require('./strings').tr('Moving off'), 0.5, 14, 17, '#3ddc6a', { font: 'bold', literal: true }); }
@@ -283,8 +278,6 @@ function drawLane(v, w, h, hold) {
         cv.roundRect(lx - lw / 2, ly - lh / 2, lw, lh, lh / 2, [255, 176, 40, 255]);
         cv.roundRect(lx - lw * 0.3, ly - lh * 0.25, lw * 0.6, lh * 0.5, lh / 4, [255, 236, 170, 255]);
     });
-    if (plus && v.arrows !== false && t && t.lit && t.indicator !== 'off') { const y = by - ch * 0.42;
-        [['left', -1], ['right', 1]].filter(([sd]) => t.indicator === sd || t.indicator === 'both').forEach(([, s]) => { for (let i = 0; i < 3; i++) { const x = CX + s * (cw / 2 + 4 + i * 6.5); cv.polyline([[x, y - 6], [x + s * 4, y], [x, y + 6]], 2.4, [255, 170, 40, 255]); } }); }
     return cv.canvas;
 }
 class LaneOverlay {
@@ -352,4 +345,4 @@ class LaneOverlay {
     hide() { const l = this.layer; if (l && l.visible) { this.client.set(l.ref, { visible: false }); l.visible = false; } }
     close() { if (this.layer) this.client.drop(this.layer.ref); this.layer = null; }
 }
-module.exports = { LANE_HOLD_MS, TONE, W, H, W_WIDE, vehW, OWN_K, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };
+module.exports = { LANE_HOLD_MS, TONE, W, H, W_WIDE, vehW, OWN_K, WHITE_ART, LaneLines, LaneOverlay, egoLines, levelOf, draw, HALF_CAR, NEAR_M, NEAR_LOW_M, NEAR_HOLD_MS, NEAR_KMH };
