@@ -93,7 +93,7 @@ function find(catalog, root, mode) {
     const out = [];
     all.forEach(({ name, j }) => {
         const sid = P.num(j.serviceId), key = name + '|' + sid; if (seen[key]) return; seen[key] = true;
-        const m = members(j); if (mode === 'steer') { if (!STEER_NAME.test(name) && !m.some((x) => STEER.test(x.name) || NIGHT.test(x.name) || BELT.test(x.name))) return; } else if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
+        const m = members(j); if (typeof mode === 'function') { if (!mode(name, m)) return; } else if (mode === 'steer') { if (!STEER_NAME.test(name) && !m.some((x) => STEER.test(x.name) || NIGHT.test(x.name) || BELT.test(x.name))) return; } else if (!NAME.test(name) && !TURN_NAME.test(name) && !WEATHER.test(name) && !BRAKE_NAME.test(name) && !WIPER_NAME.test(name) && !m.some((x) => MEMBER.test(x.name) || TURN.test(x.name) || WIPER.test(x.name))) return;
         out.push({ name, sid, major: P.major(j.version), instances: instancesOf(j), members: m });
     });
     return { list: out.sort((a, b) => (a.name < b.name ? -1 : 1)), catalog: !!cat, total: all.length };
@@ -200,4 +200,4 @@ class Explore {
         return out.join('\n') + '\n';
     }
 }
-module.exports = { BELT, NIGHT, STEER, STEER_NAME, Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };
+module.exports = { hex, BELT, NIGHT, STEER, STEER_NAME, Explore, find, walk, members, NAME, MEMBER, BRAKE, BRAKE_NAME, BUSY, WIPER, WIPER_NAME };

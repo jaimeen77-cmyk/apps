@@ -1,4 +1,4 @@
-# Seats Easy Access 0.20.1
+# Seats Easy Access 0.20.2
 
 [한국어](README.ko.md)
 

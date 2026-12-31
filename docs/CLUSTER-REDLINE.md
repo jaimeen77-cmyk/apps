@@ -755,8 +755,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | Navigation log | **nav-capture.log** (1.6.106, off by default): checks what the car's own navigation sends, up to six turns ahead, its speed cameras and tunnels (1.6.117). **It holds the places of cameras and of the car near them**: delete it with **Delete logs** once downloaded, and do not post it. At most 10 MB. |
 | Phone message check | Taken off in 1.6.95: what it was for is known. It stops also where it was on; **Delete logs** deletes a phone-check.log left over. |
 | Delete logs | press again within 5 s to delete; the records no longer on the screen (road-alerts.log, message.log, phone-check.log, nav-capture.log, ar.log, power.log, economy.log) and the numbered parts (.1, .2 ...) go too |
-| Probe log (steering wheel warning check) | Since 1.6.13 (helper 0.14.15): while it is on, each change of the driving assistant's values (HMIControlAD, FASuS's assistant displays, the driver model and others) goes into **probe.txt** under *steering wheel / ACC warning changes*, in order. A value check to find how the wheel's yellow and red warning come; nothing shows on the HUD. |
-| Probe log (headlight / night check) | Since 1.6.17 (helper 0.14.17): while it is on, each change of the low beam (Light.LowBeam), the light switch, the light sensor's brightness (StatusBrightnessEnvironment) and the map's day / night (dayNightMode) goes into **probe.txt** under *headlight / night changes*, in order. A value check to find which one says it is dark, for an automatic night colour; nothing shows on the HUD. Drive with the headlights off, auto and on, through a tunnel, and from day into night. |
+| Probe log (ACC signal check) | Since 1.7.62 (helper 0.15.61): while it is on, **probe.txt** has *ACC check*: whether the car offers its ACC signal, the bytes that come and whether the app takes them for on or off, and how the other cruise control values change, with times (UTC). A value check for cars where the HUD pictures stay with the ACC on. Turn the ACC on, then off, and take the file before the engine goes off. |
 | Probe log (album cover check) | Since 1.6.114 (helper 0.15.23): while it is on, each song's cover file (its place, size and kind) goes into **probe.txt** under *album cover check*. A value check for CarPlay showing the note instead of the cover. The Music layout or the music line must be on; titles and artists are not kept. |
 | Value checks | Taken off in 1.5.47: the Fuel economy gauge and the HUD rain badge read what they need on their own. |
 | Power-off log | Only in 1.5.110 (a check of the car's power-off). Taken off in 1.5.111; **Delete logs** deletes a power.log left over. |
@@ -1122,7 +1121,7 @@ Since 1.7.39, while a danger alert, a vehicle alert, an open door, the parking r
 | Stock ACC area · Position / size | opens a screen | Move and size that box to where your car draws its ACC; 344, 145 · 112 × 155 by default. A dashed box (ACC) shows on the HUD while placing it. |
 
 - They come back 2 s after the ACC goes.
-- The lead-car helper reads the ACC from the car's FASuS signal. Cars send different bytes, so the bottom **ACC now** line shows them as read; it counts as on when the **first or third byte** is not 0 (e.g. off `00 40 00`, on `13 40 80`).
+- The lead-car helper reads the ACC from the car's FASuS signal. Cars send different bytes, so the bottom **ACC now** line shows them as read; it counts as on when the **first or third byte** is not 0 (e.g. off `00 40 00`, on `13 40 80`). Since 1.7.62 it says **No ACC signal** when nothing has come.
 - If pictures disappear with the ACC off, send a photo of that line.
 
 ---
@@ -1585,6 +1584,7 @@ Sport HUD is HUD only. On the HUD black is see-through.
 | No weather | "When it changes" (nothing on a clear day)? the Camera line on the Weather screen; with "nothing received yet" send services.txt and probe.txt (some cameras do not send the weather) |
 | No parking radar | switched on? in R? the Sensors line on its screen; helper 0.11.8 |
 | No HUD turn signals | switched on? the Turn signal input line; on another body send it with services.txt |
+| HUD pictures stay with the ACC on | the ACC now line on HUD · give way to ACC. "ACC not read": giving way is off in the drive mode (BC page) now; "No ACC signal": switch the Probe log on and send probe.txt |
 | HUD pictures go with the ACC off | send a photo of the ACC now line (the bytes read) on the HUD · give way to ACC screen |
 | No alert sound | that row On, that warning's feature on; Listen only standing still |
 | The QR page does not open | the phone on the car's hotspot, QR On, 18889 in the address |

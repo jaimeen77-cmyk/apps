@@ -60,6 +60,10 @@
       "mode": "0644"
     },
     {
+      "path": "acc-check.js",
+      "mode": "0644"
+    },
+    {
       "path": "gifs.js",
       "mode": "0644"
     },

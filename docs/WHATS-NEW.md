@@ -25,6 +25,12 @@ The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and pho
 
 - The speed camera and zone alerts **no longer show the speed now**; the camera's name and the distance are larger. It still turns red over the limit.
 
+## 1.7.62: a check for cars whose cruise control the HUD does not notice
+
+- **HUD · give way to ACC** no longer says "ACC off" when no ACC signal has come from the car. It says **No ACC signal**, and whether the car offers it.
+- With QR log collection's **Probe log** on, probe.txt lists the car's ACC signal and its other cruise control values as they change (*ACC check*). It is a value check for the cars where HUD pictures stay with the ACC on; what shows on the HUD is the same.
+- Update the lead-car helper to 0.15.61 as well. Checked on a PC, not yet in a car.
+
 ## 1.7.61: Basic+, 8-bit lanes and the blind spot signs drawn anew
 
 ![Basic+, 8-bit, blind spot signs](../screenshots/cluster_redline/manual/hud-lane-looks.png)
