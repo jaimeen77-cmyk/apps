@@ -135,6 +135,8 @@ const ok=(events)=>({GuidanceEventListError:'NO_ERROR',viewContent:[{eventsInVie
    for(const box of ['on','off']){B.set({hudCarAlertBox:box});assert.deepStrictEqual([500,490,250,0].map(lit),[0,1,7,14],'box '+box);
     const first=Buffer.from(A.draw(v(300,60)).d);A.draw(v(100,60));A.draw(v(300,100));assert(first.equals(Buffer.from(A.draw(v(300,60)).d)),'drawn again: the same');}B.set({});
    assert(!/좌/.test(A.pick({camera:{section:true,inside:true,avg:90,remain:4200,limit:100},speed:90}).title),'the way left, not the left side');}
+  // (1.7.63, the user) the speed now is not on it: it only turns it red, and a change of it within the limit draws nothing anew
+  {const c=(speed)=>({camera:{m:300,limit:60},speed});assert.strictEqual(A.key(c(50)),A.key(c(55)));assert.notStrictEqual(A.key(c(55)),A.key(c(65)));assert(!/km\/h/.test(A.key(c(55))));assert(!/km\/h/.test(A.key({school:{m:150,limit:30},speed:20})));assert(/71 km\/h/.test(A.key({speeding:{limit:60},speed:71})),'speeding keeps its figure');}
   // (1.6.55) the quiet choice is kept, and a wrong value falls back
   {const {settings}=require('../../apps/cluster_redline/policy');assert.deepStrictEqual(['quiet','nav','db','x'].map(v=>settings({hudCarCams:v}).hudCarCams),['quiet','nav','db','db']);}
   assert.strictEqual(A.key(SAMPLE),A.key({speed:SAMPLE.speed,camera:SAMPLE.camera}),'1.3.99: one badge, the camera first');assert.strictEqual(A.pick({school:SAMPLE.school,speeding:SAMPLE.speeding}).kind,'school','then the school zone');assert.strictEqual(count(A.draw(null)),0);

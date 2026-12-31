@@ -17,9 +17,13 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.53) on the phone. Update the lead-car helper to 0.15.60 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.54) on the phone. Update the lead-car helper to 0.15.62 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.63: the camera alert
+
+- The speed camera and zone alerts **no longer show the speed now**; the camera's name and the distance are larger. It still turns red over the limit.
 
 ## 1.7.61: Basic+, 8-bit lanes and the blind spot signs drawn anew
 

@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.63 (the camera alert without the speed now)
+
+- The user: the speed now taken out of the speed camera alert, the other letters a little larger. The badge has two lines: what it is and how far (in a section its average). It still turns red over the limit. Children's and elderly zones follow; the speeding alert, whose one figure is the speed, is as before.
+- A title with more behind it ('Slow down', a section's way left) stays at its earlier size, since it fills its line.
+- Drawn on a PC, not yet seen in a car. Phone app 1.54: its HUD pictures show the same. Lead-car helper 0.15.62 carries it.
+
 ## HUD Redline 1.7.61 (Basic+, 8-bit and the blind spot signs drawn anew)
 
 - The user: the blind spot warning and the lane display drawn anew, also with the side lanes on. Drawings were shown first; chosen: the first of three blind spot signs and the drawn Basic+ and 8-bit. Basic and the lead-car headway badge are as before.
