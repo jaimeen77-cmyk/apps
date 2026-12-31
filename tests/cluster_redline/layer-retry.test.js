@@ -36,7 +36,7 @@ function make(){
 // hidden by itself: the others stay
 {const t=make();t.cfg.hudPdcHidden=true;assert(!t.o.usable(t.cfg));}
 // the worker goes by it, and Parking radar On clears a leftover Hidden
-{const w=fs.readFileSync(js+'/worker.js','utf8');assert(w.includes('overlayHold.tick(at); pdcUp = !!pdcView && pdcOverlay.usable(config);')&&w.includes('controller.pdcAvoid = pdcUp &&')&&w.includes('roadHit || pdcUp ||'));
+{const w=fs.readFileSync(js+'/worker.js','utf8');assert(/overlayHold\.tick\(at\);\s+if \(overlayHold\.full && overlayHold\.full\(\) && controller\.hud && controller\.hud\.shrink\(\)\) overlayHold\.soon\(\);[^\n]*\n\s+pdcUp = !!pdcView && pdcOverlay\.usable\(config\);/.test(w)&&w.includes('controller.pdcAvoid = pdcUp &&')&&w.includes('roadHit || pdcUp ||'));
  const {SettingsPage}=require(js+'/settings-ui'),set={},store={hudPdc:'on',hudPdcHidden:true},acts={};
  const page=Object.create(SettingsPage.prototype);Object.assign(page,{settings:{get:k=>store[k],set:(k,v)=>{store[k]=v;}},changed(){},setValues:v=>Object.assign(store,v),button:(cv,l,label,x,y,W,H,fn,on,id)=>{acts[id]=fn;},whenTitle(){},underButton(){},backButton(){}});
  page.drawPdc({text(){}},{hudPdc:'on'},[]);acts['pdc-on']();assert.deepStrictEqual(store,{hudPdc:'on',hudPdcHidden:false});acts['pdc-off']();assert.strictEqual(store.hudPdc,'off');}
