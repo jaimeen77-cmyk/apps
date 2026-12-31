@@ -210,7 +210,8 @@ const SIZE_LO=50,RATIO=1.3;   // (1.6.79) the largest: D.sizeMax, 200 %, 400 % o
 const QRLOG_ITEM={key:'qrLogs',label:'QR log collection',type:'action'};
 // (1.4.8, the user) the HUD giving the stock ACC its place, last on the HUD tab (under HUD · hide Map)
 // (1.4.18) the ACC as the background app reads it, with the bytes read (00 00 00 off on the car it was tried on)
-function accText(a){return !a||!a.asked?tr('ACC not read'):a.helper!=='connected'?tr('ACC: helper not connected'):tr(a.on?'ACC on':'ACC off')+(a.raw?' ('+a.raw+')':'');}
+// (1.7.62, the user) nothing received is not 'off': said apart, and whether the car offers it
+function accText(a){return !a||!a.asked?tr('ACC not read'):a.helper!=='connected'?tr('ACC: helper not connected'):!a.on&&!a.raw?tr(a.offered===false?'No ACC signal: this car does not offer it':'No ACC signal: nothing received yet'):tr(a.on?'ACC on':'ACC off')+(a.raw?' ('+a.raw+')':'');}
 const ACCHUD_ITEM={key:'hudYieldAcc',label:'HUD · give way to ACC',type:'action'};
 const PLACE_ITEMS={hudPlace:{key:'hudPlace',label:'HUD position / size',type:'action'}};
 // the HUD's own parts in one Position / size screen (HUD features): turn signals, blind spot, door, headway, 0-100, navigation
@@ -1610,7 +1611,7 @@ class SettingsPage{
   // (1.5.22, the user) nav-probe.log (the received turns) is no longer recorded
   const lines=[
    // (1.3.108, helper 0.9.0) the car's service descriptions on the same page, to find new features
-   ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off')+(cfg.probeLog==='on'?' · '+tr('steering wheel warning check'):''),'#c1cddd'],   /* (1.6.13) */
+   ['probe.txt · '+tr('Probe log (CPU / memory)')+' '+tr(cfg.probeLog==='on'?'On':'Off')+(cfg.probeLog==='on'?' · '+tr('ACC signal check'):''),'#c1cddd'],   /* (1.6.13) */
    [st,x&&x.listening?'#5ee08f':'#ffad45']].filter(l=>l[0]);
   // (1.5.53, the user) the weather recognition and park distance check lines (1.4.28-1.4.30) are no longer shown here
   lines.forEach((l,i)=>cv.text(l[0],100,228+i*16,15,l[1],{literal:true}));
