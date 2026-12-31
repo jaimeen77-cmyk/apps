@@ -19,7 +19,7 @@ fs.writeFileSync(bin, '#!/bin/sh\necho "$@" >> ' + args + '\necho ok\nfor s in "
     '0xb50e:1:1:2:*) echo "av 0xb50e 1 0";;\n0xb50e:65535:*) echo "av 0xb50e 65535 0"; echo "av 0xb50e 3 1";;\n' +
     '0xb50e:3:*) echo "av 0xb50e 3 1"; echo "ev 0xb50e 0x8002 d548000040000000"; echo "ev 0xb50e 0x8002 d649001340800000";;\n' +
     '0x33f5:1:1:1:0x8003*) echo "av 0x33f5 1 1"; echo "ev 0x33f5 0x8003 0100"; echo "ev 0x33f5 0x8003 0102";;\nesac; done\ncat >/dev/null\n', { mode: 0o755 });
-Object.assign(process.env, { REDLINE_SOMEIP: bin, REDLINE_CATALOG: path.join(tmp, 'cat.json'), REDLINE_OAP_ROOT: path.join(tmp, 'none'), REDLINE_BUS_MS: '20' });
+Object.assign(process.env, { REDLINE_SOMEIP: bin, REDLINE_CATALOG: path.join(tmp, 'cat.json'), REDLINE_OAP_ROOT: path.join(tmp, 'none'), REDLINE_BUS_MS: '20', REDLINE_SWEEP_MS: '300' });
 const L = require(repo + '/native/redline-lead/redline-lead'), { AccCheck, CHANGES } = require(repo + '/native/redline-lead/acc-check');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
@@ -35,7 +35,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         assert.deepStrictEqual(t.split('\n').filter((l) => / -> /.test(l)).map((l) => l.trim().slice(9)), ['00 00 00 -> ACC off', '13 00 20 -> ACC on', '00 00 00 -> ACC off'], 'each change once, in order');
         for (let i = 0; i < 300; i++) c.line('ev 0x33f5 0x8001 ' + (i % 256).toString(16).padStart(2, '0') + (i < 200 ? '00' : '01'), 1e12 + 4000);
         assert(c.seen['0x33f5 0x8001'].changes.length <= 8, 'a counter does not fill it'); assert(c.seen['0x33f5 0x8001'].changes.some((x) => / \.\.01$/.test(x)));
-        for (let i = 0; i < 200; i++) c.line('ev 0xb50e 0x8002 000000' + (i % 2 ? '130020' : '000000'), 1e12); assert.strictEqual(c.seen['0xb50e 0x8002'].changes.length, CHANGES);
+        for (let i = 0; i < 700; i++) c.line('ev 0xb50e 0x8002 000000' + (i % 2 ? '130020' : '000000'), 1e12); assert.strictEqual(c.seen['0xb50e 0x8002'].changes.length, CHANGES);
         ['', 'ev', 'ev 0xb50e 0x8002 d548', 'ev 0xb50e 0x8002 zz', 'av x', 'error no route'].forEach((l) => c.line(l, 1e12)); assert(/too short/.test(c.text(1e12)) && /error: .*no route/.test(c.text(1e12)));
         // no catalog: still the one the app reads
         const n = new AccCheck(path.join(tmp, 'no.json'), path.join(tmp, 'none'), L.decodeAcc); assert.deepStrictEqual(n.start(), [L.ACC_SPECS[0]]); assert(/no catalog/.test(n.text()));
@@ -54,6 +54,6 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         assert(/ended /.test(L.accCheck.text()) && /13 40 80 -> ACC on/.test(L.accCheck.text()));
         L.command(JSON.stringify({ t: 'cmd', probeLog: true })); t = L.probeText(); assert(/the run before[\s\S]*13 40 80 -> ACC on/.test(t) && t.match(/## ACC check/g).length === 2, 'on again: the run before too'); L.command(JSON.stringify({ t: 'cmd', probeLog: false }));
         await wait(100); assert(!L.bus.list().some((p) => /acc check/.test(p.readers.join())), 'its readers are gone');
-        console.log('PASS: ACC value check (helper 0.15.64): offered or not, on which instance, the bytes and what the app takes them for, the other cruise control values, nothing with the probe log off');
+        console.log('PASS: ACC value check (helper 0.15.65): offered or not, on which instance, the bytes and what the app takes them for, the other cruise control values, nothing with the probe log off');
     } catch (e) { console.error(e); process.exitCode = 1; } finally { fs.rmSync(tmp, { recursive: true, force: true }); setTimeout(() => process.exit(), 200); }
 })();

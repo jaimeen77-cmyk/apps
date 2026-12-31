@@ -144,7 +144,8 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.63 (app 1.7.64): the phone app 1.55 only
 // 0.15.64 (app 1.7.65, that G30's probe.txt: the ACC on, its display value never sent): the ACC value check looks wider (acc-check.js); a
 // reader that comes back is told what its process already knows (bus.js)
-const VERSION = '0.15.64', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+// 0.15.65 (app 1.7.67, the user: nothing else to look at?): the ACC value check goes through every service the car offers (acc-sweep.js)
+const VERSION = '0.15.65', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera
@@ -350,6 +351,9 @@ function syncAcc(on) {
 // 0.15.61: the ACC value check (acc-check.js), while the app's probe log is on (asked every second; 5 s without it ends it)
 const accCheck = new (require('./acc-check').AccCheck)(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT, decodeAcc);
 let accReaders = [], accCheckAt = 0;
+// 0.15.65: and every service the car offers (acc-sweep.js), each of its readers a process of its own
+const accSweep = new (require('./acc-sweep').AccSweep)((specs, name, onLine) => { let c, open = true; try { c = someip(specs, name, 'alone'); } catch (e) { return null; }
+    lines(c, () => open, onLine); c.on('error', () => {}); c.on('exit', () => {}); return { close: () => { if (open) { open = false; endChild(c); } } }; }, process.env.REDLINE_SWEEP_MS ? { batchMs: Number(process.env.REDLINE_SWEEP_MS), learnMs: Number(process.env.REDLINE_SWEEP_MS), settleMs: 20 } : {});
 function accReader(specs, name, onLine) {
     let c; try { c = someip(specs, name, 'extra'); } catch (e) { accCheck.errors.push(String(e.message || e).slice(0, 100)); return; }
     accReaders.push(c); lines(c, () => accReaders.indexOf(c) >= 0, onLine); c.on('error', () => {}); c.on('exit', () => {});
@@ -358,9 +362,10 @@ function syncAccCheck(on) {
     if (on) { accCheckAt = Date.now(); if (accCheck.on) return;
         accReader(accCheck.start(), 'acc check', (l) => accCheck.line(l));
         accReader([ANY_SPEC], 'acc check, any instance', (l) => { const n = accCheck.anyLine(l); if (n !== null) accReader([MAIN.replace(':1:', ':' + n + ':')], 'acc check ' + n, (x) => accCheck.line(x, undefined, n)); });
+        { const skip = {}; accCheck.list.forEach((x) => { skip[x.key] = true; }); accSweep.start(accCheck.whole, skip); accCheck.whole = []; }
         return; }
     if (!accCheck.on) return;
-    accCheck.stop(); const r = accReaders; accReaders = []; r.forEach(endChild);
+    accCheck.stop(undefined, accSweep.text()); accSweep.stop(); const r = accReaders; accReaders = []; r.forEach(endChild);
 }
 // 0.11.0: the probe, one more redline-someip of the same kind, only while the app asks (every second; 5 s without it ends it)
 // 0.11.1: and a second one asking for the services on any instance (its availability lines only), to find where the car
@@ -665,7 +670,7 @@ function rendererState(io) {
     if (lc) out.push(lc.replace(/\s+$/, ''));
     return out.join('\n') + '\n';
 }
-share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + probe.coverLog.text(SOURCES, multiChildren.map((x) => x.inst)) + accCheck.text(undefined, false, state.acc) : '# probe log off (QR page: Probe log)\n') + rendererState();
+share.probeText = () => (probeLogOn ? memory.text() + require('./memory').appLog(share.dir, memory.sentLog, memory.sentLogAt) + probe.coverLog.text(SOURCES, multiChildren.map((x) => x.inst)) + accCheck.text(undefined, false, state.acc, accSweep.text()) : '# probe log off (QR page: Probe log)\n') + rendererState();
 // 0.11.8: the parking radar, one more redline-someip of the same kind as the ACC's, only while the app asks
 // 0.12.0: the turn signal's Indicators, one more redline-someip of the same kind, only while the app asks
 // 0.15.0 (app 1.6.65): a phone's messages (messages.js, over share.js's page) and the steering wheel's right roller, one more
@@ -800,4 +805,4 @@ function serve() {
     process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 if (require.main === module) serve();
-module.exports = { accCheck, syncAccCheck, usb, usbSet, usbTick, _usbEnd: usbEnd, _usbOpen: usbOpen, _setStart: (f) => { usbStart = f; }, USB_MORE, rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, messages, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };
+module.exports = { accCheck, accSweep, syncAccCheck, usb, usbSet, usbTick, _usbEnd: usbEnd, _usbOpen: usbOpen, _setStart: (f) => { usbStart = f; }, USB_MORE, rendererState, bus, multiKnown, multiTick, multiState, multiChildren: () => multiChildren, startMultiFor, probe, kids, placeOf, memory, VERSION, syncProbe, command, message, probeText: () => share.probeText(), decodeLight, decodeRecognition, decodePosition, decodeFront, decodeGap, decodeLanes, leadOf, objectsOf, decodeWgs, decodeAcc, decodePdc, syncPdc, syncTurn, messages, mainText, onTurnLine, state, SPECS, POS_SPECS, ACC_SPECS, PDC_SPECS, TURN_SPECS };

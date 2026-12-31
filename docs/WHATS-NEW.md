@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.55) on the phone. Update the lead-car helper to 0.15.64 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.55) on the phone. Update the lead-car helper to 0.15.65 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.67: every signal the car offers, looked at for the cruise control
+
+- For cars whose cruise control the HUD does not notice: with QR log collection's **Probe log** on, probe.txt lists every value of the car that changes only now and then, and the speed, pedal, gap and brakes once a second. Values of a phone, a place or a person are not read.
+- It starts about 3 minutes after the log is turned on, and the car's screen may be a little slower meanwhile. Turn the log off afterwards.
+- What shows on the HUD is the same. Update the lead-car helper to 0.15.65 as well. Checked on a PC, not yet in a car.
 
 ## 1.7.66: lane lines on the cluster
 
