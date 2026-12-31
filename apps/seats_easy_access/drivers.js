@@ -18,6 +18,7 @@
 // 0.19.2: and when the car was last seen going from on to off (offSeenAt, ms; 0: never), for the screen's "Ignition now".
 // 0.19.3: and the last values of the head unit's power state (powers, newest first; power.js), for the screen.
 // 0.20.0: and whose word counts for the ignition on this car (ignition: 'comfort', 'power' or null; ignition.js).
+// 0.21.0: and what starts the moves (mode): 'door' (the doors and the ignition, as before; the default) or 'belt' (beltmove.js).
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const SESSION = 'de.bmw.infotainment.personalization.SessionManager', REFERENCE = 'currentUserAccountReference';
 const ACCOUNT = 'de.bmw.infotainment.personalization.UserAccount';
@@ -43,7 +44,7 @@ class Drivers {
         const o = options || {};
         this.signals = signals; this.now = o.now || Date.now;
         this.file = dataDir ? path.join(dataDir, 'drivers.json') : null;
-        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0, offSeenAt: 0, powers: [], ignition: null };
+        this.data = { drivers: {}, order: [], migrated: false, appOn: true, doorOff: false, leftAt: null, exitAt: null, logsSince: 0, offSeenAt: 0, powers: [], ignition: null, mode: 'door' };
         if (this.file) try {
             const d = JSON.parse(fs.readFileSync(this.file, 'utf8'));
             if (d && d.drivers && typeof d.drivers === 'object') {
@@ -56,6 +57,7 @@ class Drivers {
                 this.data.appOn = d.appOn !== false; this.data.doorOff = d.doorOff === true; this.data.leftAt = counts(d.leftAt); this.data.exitAt = counts(d.exitAt); this.data.logsSince = typeof d.logsSince === 'number' && d.logsSince > 0 ? d.logsSince : 0;
                 this.data.offSeenAt = typeof d.offSeenAt === 'number' && d.offSeenAt > 0 ? d.offSeenAt : 0;
                 this.data.powers = (Array.isArray(d.powers) ? d.powers : []).filter((v) => typeof v === 'string' && v).slice(0, POWERS);
+                this.data.mode = d.mode === 'belt' ? 'belt' : 'door';
                 // before 0.20.0 a switch-off seen (offSeenAt) could only come from Comfort
                 this.data.ignition = d.ignition === 'comfort' || d.ignition === 'power' ? d.ignition : this.data.offSeenAt ? 'comfort' : null;
             }
@@ -70,8 +72,12 @@ class Drivers {
     appOn() { return this.data.appOn; }
     setAppOn(on) { this.data.appOn = !!on; this.save(); this.onChange(); }
     /** 0.18.0: both follow the app switch */
-    offExit() { return this.data.appOn; }
-    early() { return this.data.appOn; }
+    offExit() { return this.data.appOn && this.data.mode === 'door'; }
+    early() { return this.data.appOn && this.data.mode === 'door'; }
+    /** 0.21.0: what starts the moves: 'door' or 'belt' */
+    mode() { return this.data.mode; }
+    setMode(m) { this.data.mode = m === 'belt' ? 'belt' : 'door'; this.save(); this.onChange(); }
+    byBelt() { return this.data.appOn && this.data.mode === 'belt'; }
     doorOff() { return this.data.doorOff; }
     markDoorOff() { this.data.doorOff = true; this.save(); }
     leftAt() { return this.data.leftAt; }

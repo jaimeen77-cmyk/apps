@@ -23,6 +23,8 @@
 // with its last values, on the screen and in seats.log. No move depends on it yet.
 // 0.20.0 (the user: "fix it"; that car's value follows the ignition): where Comfort never says on, the power state does
 // (ignition.js), after one drive; every other car as before.
+// 0.21.0 (the user: choose between the moves as they are and the belt in P): what starts the moves is a choice, the doors
+// and the ignition (as before, the default) or the driver's belt (beltmove.js).
 const EventEmitter = require('events');
 const { Comfort } = require('./comfort');
 const { IgnitionMove } = require('./m1');
@@ -33,6 +35,7 @@ const { DoorLog } = require('./doorlog');
 const { Power } = require('./power');
 const { Ignition } = require('./ignition');
 const { Belt } = require('./belt');
+const { BeltMove } = require('./beltmove');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -64,6 +67,8 @@ class Seats extends EventEmitter {
         } });
         // 0.20.1: the seat belt value check (belt.js), only while switched on on the screen
         this.belt = new Belt(ctx && ctx.signals, { now: o.now, log: (k, d) => this.log.write(k, d), onChange: () => this.emit('change') });
+        this.beltMove = new BeltMove(ctx && ctx.signals, { comfort: this.comfort, drivers: this.drivers, move: this.move, offExit: this.offExit },
+            { now: o.now, log: (k, d) => this.log.write(k, d), onChange: () => this.emit('change'), wake: () => this.wake() });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
         // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll
         // 0.11.2: a power-on likewise: the driver read at once (force), so Comfort's own way back (it moves 2 s after
@@ -123,8 +128,10 @@ class Seats extends EventEmitter {
         this.comfort.send({ op: 'set', settings: { easyExit: false } }).then(() => this.drivers.markDoorOff(), () => {})
             .then(() => { this.doorOffSending = false; });
     }
-    active() { return this.move.active() || this.offExit.active(); }
-    start() { this.power.start(); this.poll(); return this; }
+    /** a poll now instead of at the next round */
+    wake() { if (!this.polling && !this.closed) { clearTimeout(this.timer); this.poll(); } }
+    active() { return this.beltMove.active() || this.move.active() || this.offExit.active(); }
+    start() { this.beltMove.follow(); this.power.start(); this.poll(); return this; }
     setShown(on) { this.shown = !!on; if (this.shown) this.drivers.refresh(true); }
     schedule() {
         if (this.closed) return;
@@ -143,8 +150,8 @@ class Seats extends EventEmitter {
         // (every round while the ignition depends on it, or may come to)
         if (this.ignition.byPower()) this.power.refresh(ACTIVE_MS); else if (this.shown || this.drivers.ignition() === null) this.power.refresh();
         const sig = () => [this.move.status, this.move.note, this.offExit.status, this.offExit.note].join('|'), before = sig();
-        const who = this.shown || this.move.active() ? this.drivers.refresh() : Promise.resolve();
-        Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.offExit.tick()).then(() => this.move.tick()).catch(() => {})
+        const who = this.shown || this.move.active() || this.beltMove.active() ? this.drivers.refresh() : Promise.resolve();
+        Promise.all([who, this.comfort.refresh().catch(() => null)]).then(() => this.beltMove.tick()).then(() => this.offExit.tick()).then(() => this.move.tick()).catch(() => {})
             .then(() => { this.polling = false; this.logStatus(); if (sig() !== before) this.emit('change'); this.schedule(); });
     }
     /** a save on Comfort, checked by its next status */
@@ -176,7 +183,16 @@ class Seats extends EventEmitter {
         const on = !this.drivers.appOn();
         this.drivers.setAppOn(on);
         if (!on) { this.offExit.cancel('꺼짐으로 바뀜'); if (this.move.active()) this.move.cancel('꺼짐으로 바뀜'); }
-        this.followDoor();
+        this.followDoor(); this.beltMove.follow();
+        this.say('');
+    }
+    /** 0.21.0: 'door' (the doors and the ignition) or 'belt' (the driver's belt, in P); a move not yet done is given up */
+    setMode(mode) {
+        if (mode === this.drivers.mode()) return;
+        this.offExit.cancel('바뀜'); this.move.cancel('바뀜');
+        this.offExit.set('idle'); this.move.set('idle'); this.move.guard = null;
+        this.drivers.setMode(mode); this.log.write('mode', { mode });
+        this.followDoor(); this.beltMove.follow();
         this.say('');
     }
     /** the current driver's choice for ignition on: 'm1' | 'm2' | 'none' */
@@ -193,9 +209,9 @@ class Seats extends EventEmitter {
             appOn: d.appOn(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
             offSeen: d.offSeenAt() ? Math.max(0, Math.floor((d.now() - d.offSeenAt()) / 60000)) : null,   // minutes
             unproved: !!c.state && this.ignition.unproved(), power: this.power.state(), powers: d.powers().slice(),
-            belt: this.belt.status(), message: this.message, saving: this.saving };
+            mode: d.mode(), beltNow: this.beltMove.status(), belt: this.belt.status(), message: this.message, saving: this.saving };
     }
-    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); this.power.close(); this.ignition.close(); this.belt.stop(); }
+    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); this.power.close(); this.ignition.close(); this.belt.stop(); if (this.beltMove.on) this.beltMove.stop(); }
 }
 /** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
 function josa(word, withFinal, without) {
