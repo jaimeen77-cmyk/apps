@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.20.2 (0.20.1 could not be installed)
+
+- The user: the update stops at 99%. On a car the Store builds the app from only the files its entry names; since 0.20.1 asks for `CDS2` (the seat belt value check), `store-build.js` also loaded a file of HUD Redline's, which is not there, and the build failed. That file is now loaded for HUD Redline alone. The app itself is unchanged from 0.20.1.
+- New test `tests/store-shared.test.js` (also run by `tools/dev-test.sh`): every Store app is built from only the files its entry names.
+
 ## HUD Redline 1.7.62 (value check: the ACC on cars where the HUD does not give way)
 
 - A cafe report (a G30, the user thinks ID6.5): HUD parts stay with the stock ACC on, though HUD · give way to ACC is on. The photo of that screen says ACC off without the bytes read, which means that none had come. The app read this as off; the ID6.5 G30's files of 2026-12-02 list the ACC display but never asked for its value.
