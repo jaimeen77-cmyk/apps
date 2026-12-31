@@ -43,7 +43,7 @@ function make(more){const v={};spec.settings.forEach(x=>{v[x.key]=x.default;});O
  // Back: the menu, no preview; opened again one at a time
  tap('show-on');page.back();assert.strictEqual(page.open,'place');assert.strictEqual(v.layoutPreview,'');tap('place-layout');assert.strictEqual(page.placeMode,'off');}
 // (1.7.71) the stock ACC area on the common screen, and opened from its own screen
-{const o=make();Object.assign(o.v,{hudAccOffsetX:-116,hudAccOffsetY:28,hudAccScale:100});o.tap(o.id('Acc'));const x=o.v.hudAccOffsetX,z=o.v.hudAccScale;o.tap('left');assert(o.v.hudAccOffsetX<x);o.tap('size-plus0');assert(o.v.hudAccScale>z);o.page.placeMode='off';o.page.openLayout('features','Acc');const y=o.v.hudAccOffsetY;o.tap('up');assert(o.v.hudAccOffsetY<y);}
+{const o=make();Object.assign(o.v,{hudAccOffsetX:-116,hudAccOffsetY:28,hudAccScale:100});o.page.accReturn=true;o.tap(o.id('Acc'));const x=o.v.hudAccOffsetX,z=o.v.hudAccScale;o.tap('left');assert(o.v.hudAccOffsetX<x);o.tap('size-plus0');assert(o.v.hudAccScale>z);o.page.placeMode='off';o.page.openLayout('features','Acc');const y=o.v.hudAccOffsetY;o.tap('up');assert(o.v.hudAccOffsetY<y);}
 // the turn signals together: each side's own move too
 {const o=make({hudTurnSignals:'on',hudTurnOffsetX:20,hudTurnLeftOffsetX:-30});o.tap(o.id('Turn'));o.tap('first-place');o.tap('first-place');assert.deepStrictEqual([o.v.hudTurnOffsetX,o.v.hudTurnLeftOffsetX],[0,0]);}
 // the weather at the HUD's edge: held there, the way back answers at once (it had no place of its own in the settings screen)

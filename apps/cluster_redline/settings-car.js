@@ -111,9 +111,9 @@ const M={
  openZoomCal(){const z=this.liveState&&this.liveState.zoomMap;if(z&&z.link)this.settings.set('zoomMapLink',z.link);this.open='zoomCal';this.choice=0;},
 
  // ---- the marks
- scopeOpen(){const k=this.open;return k?ALL_OPEN.includes(k)||TIGHT.includes(k)||IN_CAR.has(k)||k==='launch'&&!!this.sub?'all':null:null;},
+ scopeOpen(){const k=this.open;return k?ALL_OPEN.includes(k)||TIGHT.includes(k)||IN_CAR.has(k)||k==='launch'?'all':null:null;},
  // a screen of these: the mark at the right of its title's line, with what it means where there is room
- scopeNote(cv){if(this.bcEdit&&this.open!=='lyricsMore')return;const plain={launch:'0-100 screen',accHud:'HUD · give way to ACC',hourAlert:'On the hour'}[this.open];
+ scopeNote(cv){if(this.bcEdit&&this.open!=='lyricsMore')return;const plain={hourAlert:'On the hour'}[this.open];
   // (0-100 with Car settings' own title: its runs)
   if(plain&&!this.sub||this.open==='hourAlert'){mark(cv,'both',100+cv.textWidth(tr(plain),32,LIT)+20,122);return;}
   if(this.scopeOpen()!=='all')return;const words=!TIGHT.includes(this.open),s=tr('The same in every drive mode and BC page'),w=words?cv.textWidth(s,18,LIT)+12:0;

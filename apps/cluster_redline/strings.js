@@ -104,9 +104,9 @@ const KO={
  'Goes in {n} s · press to cancel':'{n}초 뒤 보냄 · 누르면 취소','Sending':'보내는 중','Reply sent':'보냈어요','The reply was not sent':'답장을 못 보냈어요','Not known if it was sent':'보냈는지 확인 못 했어요','Check on the phone':'폰에서 확인하세요','Test: nothing was sent':'시험이라 보내지 않았어요',
 
  'HUD · give way to ACC':'HUD · ACC 양보','Stock ACC area':'순정 ACC 자리',
- 'While the car\'s cruise control (ACC) shows, everything of ours that touches the stock ACC\'s area is hidden':'차의 크루즈(ACC) 표시가 켜진 동안, 순정 ACC 자리에 닿는 우리 HUD 그림을 모두 숨깁니다',
- '(the layout and the guidance too). Alerts, the parking radar and warnings stay. HUD · hide Map works as set.':'(레이아웃·길안내 포함). 알림·위험 알림·주차 레이더·문 열림·측후방 경고는 남습니다. HUD · Map 가리기는 설정대로 작동합니다.',
- 'A part moved off the area keeps showing. Set the area where your car draws its ACC.':'그 자리 밖으로 옮긴 그림은 그대로 보입니다. 내 차에서 ACC가 나오는 자리에 맞춰 주세요.',
+ 
+ 
+ 
  'HUD grid':'HUD 격자 띄우기',
  'Renderer quarantined this app until the next ignition':'렌더러가 이 앱을 격리함 (다음 시동까지)','HUD now':'HUD 지금','reason':'이유',
  'Stock HUD uncovered with ACC':'ACC 켜지면 순정 가리기 해제',
@@ -256,7 +256,7 @@ const KO={
  'Back as before':'받아오기 전으로 되돌렸습니다',
  // (1.7.8) a shared screen by the car's QR, without the phone app
  '1. Save the shared picture on the phone (cafe, KakaoTalk)':'1. 카페나 카톡의 공유 사진을 폰에 저장하세요','3. Scan the QR with the phone\'s camera and choose the picture':'3. 오른쪽 QR을 폰 카메라로 찍고 사진을 고르세요','iPhones too: no app and no internet needed.':'아이폰도 됩니다. 앱이나 인터넷이 없어도 됩니다.','With the HUD Message app open and connected, its saved screens show here.':'HUD 메시지 앱이 연결되면 앱에 저장한 화면이 여기에 나옵니다.','Open the page':'페이지 열기','Lead-car helper 0.15.32 needed (update the app in the Store)':'앞차 도우미 0.15.32 필요 (Store에서 앱 업데이트)',
- 'Extra values':'부가정보','Features on':'켠 기능','Received screen':'받은 화면','edited':'고침','Features':'기능','Kept for that screen':'이 화면만 따로 저장','Common, or set per mode':'공통값에 모드별 변경 가능','Follows the common one':'공통을 그대로 따름','This screen cannot be read':'읽을 수 없는 화면입니다','It was made with a newer version: update the app in the Store and send it again.':'더 새 버전에서 만든 화면입니다. Store에서 앱을 업데이트한 뒤 다시 보내 주세요.','Save the shared picture again and send it once more. The HUD stays as it is.':'공유 사진을 다시 저장해서 보내 주세요. HUD는 그대로입니다.','Not known to this version, left out':'이 버전이 모르는 설정은 뺌','Change to this screen':'이 화면으로 바꾸기','Another picture (QR)':'다른 사진 (QR)','By QR':'QR로 받기',
+ 'Extra values':'부가정보','Features on':'켠 기능','Received screen':'받은 화면','edited':'고침','Its place and size are set in Car settings':'위치와 크기는 차량 설정에서 바꿔요','One place and size for the car':'위치와 크기는 차에 하나예요 (전역)','Basic settings → Car settings → HUD and cluster → Stock ACC area':'기본설정 → 차량 설정 → HUD · 계기판 → 순정 ACC 자리','ACC on: hides what touches its area':'ACC가 켜지면 그 자리에 닿는 그림을 숨겨요','Kept for that screen':'이 화면만 따로 저장','Common, or set per mode':'공통값에 모드별 변경 가능','Follows the common one':'공통을 그대로 따름','This screen cannot be read':'읽을 수 없는 화면입니다','It was made with a newer version: update the app in the Store and send it again.':'더 새 버전에서 만든 화면입니다. Store에서 앱을 업데이트한 뒤 다시 보내 주세요.','Save the shared picture again and send it once more. The HUD stays as it is.':'공유 사진을 다시 저장해서 보내 주세요. HUD는 그대로입니다.','Not known to this version, left out':'이 버전이 모르는 설정은 뺌','Change to this screen':'이 화면으로 바꾸기','Another picture (QR)':'다른 사진 (QR)','By QR':'QR로 받기',
  'No screen is saved on the phone yet':'폰에 저장된 화면이 아직 없습니다',
  'HUD Message app: make one in its Decorate tab and save it':'HUD 메시지 앱의 꾸미기 탭에서 화면을 만들어 저장하세요',
  'The lead-car helper 0.15.15 is needed (update the app in the Store)':'앞차 도우미 0.15.15가 필요합니다(Store에서 앱을 업데이트하세요)',
@@ -269,7 +269,7 @@ const KO={
  'without places and sizes':'위치와 크기는 빼고 받아옵니다',
  'The layout, the features and their places become the screen you press.':'레이아웃, 기능, 위치가 모두 누른 화면으로 바뀝니다.',
  'This page shows it as made, features too. The other pages keep the common features.':'폰에서 만든 그대로 기능까지 이 화면에 저장됩니다. 다른 BC 화면의 기능은 그대로입니다.','Own features':'기능 따로','To common?':'공통으로?',
- 'The stock ACC area is the same on every page':'순정 ACC 자리는 모든 화면 공통입니다','The BC page shown now has its own features: change them in BC mode screens':'지금 BC 화면은 기능을 따로 씁니다: BC 모드 화면 설정에서 바꾸세요',
+ 'The BC page shown now has its own features: change them in BC mode screens':'지금 BC 화면은 기능을 따로 씁니다: BC 모드 화면 설정에서 바꾸세요',
  'This drive mode shows it as made, features too. The other modes stay as they are.':'폰에서 만든 그대로 기능까지 이 주행 모드에 저장됩니다. 다른 모드는 그대로입니다.',
  'Take the common features':'공통 기능 가져오기','The features are as set in the menus now':'지금 공통 설정의 기능을 가져왔습니다. 완료를 누르면 저장됩니다.',
  'This drive mode has things of its own: change them in HUD display setting, that mode':'지금 주행 모드는 따로 정한 것이 있습니다: HUD 표시 설정에서 그 모드를 누르세요',

@@ -53,6 +53,6 @@ const groups = CAR.SUBMENUS.carAll;
 { const c = car({ hudMusic: 'on', hudModeSetup: JSON.stringify({ sport: { out: 'redline' } }) }), p = c.p, at = (k) => { c.draw(); return c.said.filter((q) => q.s === S.tr(CAR.MARKS[k][0])).map((q) => q.y); };
   p.selectTab(3); p.activate(p.keys().indexOf('navColor')); assert.deepStrictEqual(at('both'), [484]);
   M.open(p, 'hud', 'mode-sport'); c.tap('deco-detail'); c.tap('feat-navColor'); assert.deepStrictEqual(at('own'), [484]); p.open = 'lyricsMore'; assert.strictEqual(at('all').length, 1); }
-// the HUD tab: each drive mode and BC page its own, 0-100 and ACC the common one and their own
-{ const c = car(); c.p.selectTab(1); assert.deepStrictEqual(c.marks(), ['own', 'both', 'common', 'own', 'own', 'both'], 'what they mean first (1.7.81), then each row'); c.p.selectTab(2); assert.deepStrictEqual(c.marks(), ['own', 'own']); c.p.selectTab(0); assert.deepStrictEqual(c.marks().slice(-3), ['all', 'both', 'own'], 'what they mean'); }
+// the HUD tab: each drive mode and BC page its own
+{ const c = car(); c.p.selectTab(1); assert.deepStrictEqual(c.marks(), ['own', 'both', 'common', 'own', 'own'], 'what they mean first (1.7.81), then each row'); c.p.selectTab(2); assert.deepStrictEqual(c.marks(), ['own', 'own']); c.p.selectTab(0); assert.deepStrictEqual(c.marks().slice(-3), ['all', 'both', 'own'], 'what they mean'); }
 console.log('PASS: Car settings: its rows, the way there, the marks');

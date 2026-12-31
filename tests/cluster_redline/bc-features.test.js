@@ -50,17 +50,14 @@ const sees = (c) => [c.hudWeather, c.hudHeadway, c.hudHeadwayOffsetX, c.hudHeadw
     assert(/받은 화면 "야간"/.test(c.said())); M.step(c.p, 'place'); assert.deepStrictEqual(sees(P.settings(c.v)), MADE); assert.deepStrictEqual(sees(c.hud()), MADE);
     const chip = (name) => { const b = c.draw().find((x) => x.label === name); assert(b, name); b.act(); }, T = (s) => R('strings').tr(s); assert(!/공통 설정이라/.test(c.said()));
     chip(T('Weather')); c.tap('toggle-Hidden'); assert.notStrictEqual(c.v.hudWeather, 'off'); { const x = c.v.hudWeatherOffsetX; c.tap('right'); assert(c.v.hudWeatherOffsetX > x); }
-    // (1.7.71, the user) the stock ACC area moves and changes its size here too, and is every screen's: kept as the page is saved
-    const accAt = c.v.hudAccOffsetX, pickAcc = () => { c.p.layoutKind = 'features'; const i = R('arrange-boxes').FEATURE_PARTS.findIndex((q) => q.kind === 'acc'); c.p.layoutPart = i; c.p.layoutSelected = new Set([R('arrange-boxes').FEATURE_PARTS[i].key]); };
-    pickAcc(); c.tap('right'); assert(c.v.hudAccOffsetX > accAt, 'moved on a BC page'); assert(/순정 ACC 자리는/.test(c.said())); c.tap('size-plus0'); assert(c.v.hudAccScale > 100, 'larger'); const accNow = [c.v.hudAccOffsetX, c.v.hudAccScale];
+    // (1.7.81, the user) the stock ACC area's place and size are the car's: not moved or sized from a page or a drive mode, nor kept in it
+    const pickAcc = () => { c.p.layoutKind = 'features'; const i = R('arrange-boxes').FEATURE_PARTS.findIndex((q) => q.kind === 'acc'); c.p.layoutPart = i; c.p.layoutSelected = new Set([R('arrange-boxes').FEATURE_PARTS[i].key]); };
+    const accIs = () => [c.v.hudAccOffsetX, c.v.hudAccOffsetY, c.v.hudAccScale], accNow = accIs(); pickAcc(); c.tap('right'); assert.deepStrictEqual(accIs(), accNow, 'not moved on a BC page'); assert(!c.draw().some((x) => x.id === 'size-plus0'), 'no size'); pickAcc();
     const moved = c.v.hudWeatherOffsetX; c.p.bcDone(); assert.deepStrictEqual(sees(P.settings(c.v)), COMMON, 'the common ones back'); assert.strictEqual(c.v.hudWeatherOffsetX, dof('hudWeatherOffsetX')); assert.strictEqual(c.v.bcEditBefore, '');
-    assert.deepStrictEqual([c.v.hudAccOffsetX, c.v.hudAccScale], accNow, 'kept for every screen'); assert(!/hudAcc/.test(c.v.bcHudPages), 'not in the page');
-    // moved alone: the page is not touched; Back puts it back; a drive mode's screen the same
+    assert.deepStrictEqual(accIs(), accNow, 'kept for every screen'); assert(!/hudAcc/.test(c.v.bcHudPages), 'not in the page');
     for (const page of ['page-trip', 'mode-sport']) {
-        const setup = () => [c.v.bcHudPages, c.v.hudModeSetup], was = setup(), v0 = c.v.hudAccOffsetX;
-        M.step(c.p, 'place', 'hud', page); pickAcc(); c.tap('right'); const v1 = c.v.hudAccOffsetX; assert(v1 > v0, page); c.p.bcCancel(); assert.strictEqual(c.v.hudAccOffsetX, v0, page + ': Back');
-        M.step(c.p, 'place', 'hud', page); pickAcc(); c.tap('right'); c.p.bcDone(); assert.strictEqual(c.v.hudAccOffsetX, v1, page + ': Done'); assert.deepStrictEqual(setup(), was, page + ': its own setup as it was');
-        M.step(c.p, 'place', 'hud', page); pickAcc(); c.tap('right'); BC.recover({ schema, get: (k) => c.v[k], set: (k, x) => { c.v[k] = x; } }); assert.strictEqual(c.v.hudAccOffsetX, v1, page + ': stopped in the middle'); c.p.setPreview(false); c.p.bcEdit = null; c.p.placeDisplay = null; c.p.open = null;
+        const was = [c.v.bcHudPages, c.v.hudModeSetup]; M.step(c.p, 'place', 'hud', page); pickAcc(); c.tap('right'); c.tap('down'); c.p.bcDone();
+        assert.deepStrictEqual(accIs(), accNow, page); assert.deepStrictEqual([c.v.bcHudPages, c.v.hudModeSetup], was, page + ': its own setup as it was');
     }
     assert.notStrictEqual(c.hud().hudWeather, 'off'); assert.strictEqual(c.hud().hudWeatherOffsetX, moved); assert.strictEqual(c.hud().hudHeadwayOffsetX, -40); assert.strictEqual(c.hud().hudDesign, 'rl-calm');
     // cancelled; and Sport in the middle of it
