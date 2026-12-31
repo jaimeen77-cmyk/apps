@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.60 (value check: the ACC on cars where the HUD does not give way)
+
+- A cafe report (a G30, the user thinks ID6.5): HUD parts stay with the stock ACC on, though HUD · give way to ACC is on. The photo of that screen says ACC off without the bytes read, which means that none had come. The app read this as off; the ID6.5 G30's files of 2026-12-02 list the ACC display but never asked for its value.
+- The screen says so now: *No ACC signal: nothing received yet*, or *this car does not offer it*. The problem report's `acc` has `offered` too.
+- Probe log on: probe.txt has *ACC check* (helper 0.15.59, new module `acc-check.js`): whether the car offers the ACC display (FASuS 0xb50e, 0x8002) on instance 1 or another, each change of its bytes with its time and what the app takes it for, and the car's other cruise control values by name (the traffic sign display's, FASuS's modes). The run before is kept until the helper restarts. Read only; no position.
+- The steering wheel, headlight and seat belt checks (1.6.13 to 1.6.40) are no longer subscribed with the probe log: probe.txt did not show them. The helper can still do it.
+- When the HUD gives way is as before. Tested on a PC with a stand-in for the car, not yet in a car. Tests: `acc-check`, `acc-raw`.
+
 ## HUD Redline 1.7.59 (nixie digits on 80s digital, Ramp and Dial)
 
 - The user: the gear stays as it was with Nixie digits on, on 80s digital, Ramp (G80 M3/M4) and Dial. The first two draw their figures as bars, not letters, and the Dial's gear is orange; only white letters became nixie figures. With the switch on, the gear of all three is a nixie figure now, and the rpm of 80s digital and Ramp.
