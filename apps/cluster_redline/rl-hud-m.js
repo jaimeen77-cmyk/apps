@@ -163,6 +163,7 @@ function drawArc(cv, f, layer, h) {
 // alert: 6 slanted blocks from the bend to the redline and 2 longer ones past it, lit yellow with the rpm
 // and all red from the shift point. Square digits: 0-8 scale, gear (and mode), a line with "rpm" over the
 // rpm; the readouts under 6 and 8.
+const LIT = require('./ramp-lit');
 const RK = 400 / 582;
 const RC = { band: '#e4dfd1', green: '#3ddc6a', edge: '#8a877e', yellow: '#f3c936', red: '#e8352a', off: '#a2301f', text: '#e4dfd1', sep: '#6f6c64' };
 const RP = (() => {
@@ -177,7 +178,7 @@ const RP = (() => {
     for (let k = 1; k <= 16; k++) { const a = a0 + (a1 - a0) * k / 16; push([C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)]); }
     const sA = pts[1].s, sB = pts[pts.length - 1].s;
     push(E);
-    return { pts, sA, sB, L: pts[pts.length - 1].s, t, knee: 2000, flatX: B[0], y: E[1], x1: E[0] };
+    return { pts, sA, sB, L: pts[pts.length - 1].s, t, r, u, x0: P0[0], y0: P0[1], knee: 2000, flatX: B[0], y: E[1], x1: E[0] };
 })();
 const rS = (rpm, max) => { const r = clamp(rpm, 0, max); return r <= RP.knee ? r / RP.knee * RP.sB : RP.sB + (r - RP.knee) / Math.max(1, max - RP.knee) * (RP.L - RP.sB); };
 function rPt(s) {
@@ -186,6 +187,7 @@ function rPt(s) {
     const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
     return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, nx: uy, ny: -ux };
 }
+RP.at = rS; RP.point = rPt;   // for ramp-lit.js
 const off = (q, d) => [q.x + q.nx * d, q.y + q.ny * d];
 /** Pieces of the band between rpm a and b: straight runs whole, the bend in short pieces. */
 function rPieces(a, b, max) {
@@ -215,14 +217,18 @@ function bDigit(cv, ch, x, y, w, h, t, c) {
     const R = { a: [x, y, w, t], g: [x, y + m, w, t], d: [x, y + h - t, w, t], f: [x, y, t, m + t], b: [x + w - t, y, t, m + t], e: [x, y + m, t, h - m], c: [x + w - t, y + m, t, h - m] };
     for (const k of on) cv.fillRect(R[k][0], R[k][1], R[k][2], R[k][3], c);
 }
-function bText(cv, str, x, y, w, h, t, gap, c) { for (let i = 0; i < str.length; i++) bDigit(cv, str[i], x + i * (w + gap), y, w, h, t, c); }
+/** (1.7.57) A square figure in the shaded look on px (ramp-lit.js), flat in c where there are no pixels to paint. */
+function fig(cv, px, str, x, y, w, h, t, gap, c) {
+    for (let i = 0; i < str.length; i++) { if (px) LIT.figure(px, BD[str[i]], x + i * (w + gap), y, w, h, t, c === RC.red); else bDigit(cv, str[i], x + i * (w + gap), y, w, h, t, c); }
+}
 /** Alert block i (slanted): 6 from the bend to the redline, then 2 past it (the last twice as long). */
-function rBlock(cv, i, max, redline, c, outline) {
+function rBlock(cv, i, max, redline, c, outline, px, tone) {
     const x0 = 152, xr = Math.max(x0 + 60, rPt(rS(redline, max)).x + 4), xe = 536;
     const w = i < 6 ? (xr - x0) / 6 : i === 6 ? (xe - xr) / 3 : (xe - xr) * 2 / 3, x = i < 6 ? x0 + i * w : i === 6 ? xr : xr + (xe - xr) / 3;
     const top = 16, bot = 38, sl = 14, g = 4;
     const q = [[x + sl, top], [x + w - g + sl, top], [x + w - g, bot], [x, bot]];
-    if (outline) cv.polyline(q.concat([q[0]]), 1.6, c); else cv.quad(q, c);
+    if (px) LIT.block(px, q, tone, !outline);
+    else if (outline) cv.polyline(q.concat([q[0]]), 1.6, c); else cv.quad(q, c);
 }
 const READ_GAP = 48;   // (1.5.34) between a readout's label and the widest value, about four characters
 function drawRamp(cv0, f, layer, h) {
@@ -230,28 +236,24 @@ function drawRamp(cv0, f, layer, h) {
     const o = f.opts, d = f.d, cue = f.cue, BG = layer !== 'fg', fg = layer !== 'bg', max = f.max, want = wants(f);
     const rpm = isNum(d.rpm) ? clamp(d.rpm, 0, max) : 0, H = RP.t / 2;
     const full = cue.shift || cue.limiter;
+    // (1.7.57, the user) the shaded look, sizes as they were: the flat one below still measures the parts (redline-hud.js bounds)
+    const px = f.measure ? null : LIT.surface(cv), TX = px ? '#f4efe2' : RC.text, LB = px ? '#d8d2c3' : RC.text;
     if (want('alert')) {
         // (1.6.43, the user) the eight blocks fill from the shift alert's start to its change point, green, yellow, red; there all red, flashing
-        const start = (i) => cue.from + (cue.at - cue.from) * i / 8, lit = (i) => (full ? f.blink : rpm > 50 && rpm >= start(i));
+        const start = (i) => cue.from + (cue.at - cue.from) * i / 8, lit = (i) => (full ? f.blink : rpm > 50 && rpm >= start(i)), tone = (i) => (full || start(i) >= cue.red ? 'red' : start(i) >= cue.yellow ? 'yellow' : 'green');
         for (let i = 0; i < 8; i++) {
-            if (BG && !(fg && lit(i))) rBlock(cv, i, max, f.redline, RC.off, true);
-            if (fg && lit(i)) rBlock(cv, i, max, f.redline, full || start(i) >= cue.red ? RC.red : start(i) >= cue.yellow ? RC.yellow : RC.green);
+            if (BG && !(fg && lit(i))) rBlock(cv, i, max, f.redline, RC.off, true, px, tone(i));
+            if (fg && lit(i)) rBlock(cv, i, max, f.redline, RC[tone(i)], false, px, tone(i));
         }
     }
     if (want('gauge')) {
-        if (BG) {
+        if (px) LIT.band(px, RP, { rpm: fg ? rpm : 0, max, redline: f.redline, red: !!(fg && full && f.blink), ev: f.ev ? f.ev.col : null });
+        if (BG && !px) {
             // past the rpm only the band's top line shows, with a notch every 1000 rpm and a cap at the end
             rEdge(cv, 0, max, max, H - 1, 2.6, RC.band);
             const end = rPt(rS(max, max));
             cv.polyline([[end.x - 5, end.y - H], [end.x - 5, end.y - H + 9], [end.x - 2, end.y - H + 12], [end.x + 1, end.y - H + 9], [end.x + 1, end.y - H]], 2.4, RC.band);
             for (let r = 1000; r < max; r += 1000) { const q = rPt(rS(r, max)), a = off(q, H - 1); cv.line(a[0], a[1], a[0] - q.nx * 0 + 0, a[1] + 7, 3.4, RC.band); }
-            // the scale under the band (0 a little left of the start), square digits
-            const lab = max <= 9000 ? 2000 : 3000;
-            if (!f.ev) for (let r = 0; r <= max; r += lab) {
-                const q = rPt(rS(r, max));
-                if (r === 0) bText(cv, '0', q.x - 20, q.y + 6, 17, 13, 3.4, 0, RC.text);
-                else bText(cv, String(r / 1000), q.x - 9, q.y + H + 8, 17, 13, 3.4, 0, RC.text);
-            }
             // redline zone: a yellow dash and dot, then red dashes along the band
             const y = RP.y - H + 6, xa = rPt(rS(Math.max(RP.knee, f.redline - 600), max)).x, xr = rPt(rS(f.redline, max)).x, xe = rPt(rS(max, max)).x - 8;
             if (!f.ev) {
@@ -261,7 +263,16 @@ function drawRamp(cv0, f, layer, h) {
             cv.fillRect(xr, y, m - xr - 4, 2.6, RC.red); cv.fillRect(m + 4, y, xe - m - 4, 2.6, RC.red);
             }
         }
-        if (fg && rpm > 50) {
+        if (BG) {
+            // the scale under the band (0 a little left of the start), square digits
+            const lab = max <= 9000 ? 2000 : 3000;
+            if (!f.ev) for (let r = 0; r <= max; r += lab) {
+                const q = rPt(rS(r, max));
+                if (r === 0) fig(cv, px, '0', q.x - 20, q.y + 6, 17, 13, 3.4, 0, RC.text);
+                else fig(cv, px, String(r / 1000), q.x - 9, q.y + H + 8, 17, 13, 3.4, 0, px && r >= f.redline ? RC.red : RC.text);
+            }
+        }
+        if (fg && rpm > 50 && !px) {
             // the lit band: grey edge, cream inside, segment lines every 1000 rpm, a red mark at its end
             rFill(cv, 0, rpm, max, RC.edge);
             rFill(cv, 0, rpm, max, full && f.blink ? RC.red : f.ev ? f.ev.col : RC.band, 1.4);
@@ -271,14 +282,14 @@ function drawRamp(cv0, f, layer, h) {
         }
     }
     const items = f.readouts || [];
-    if (o.gear && want('gear') && fg) bDigit(cv, h.gearText(d).slice(0, 1), 120, 92, 47, 38, 10, full && f.blink ? RC.red : RC.text);
-    if (fg && f.mode && o.gear && want('mode')) cv.text(f.mode, 177, 109, 16, RC.text, { font: 'bold' });
+    if (o.gear && want('gear') && fg) fig(cv, px, h.gearText(d).slice(0, 1), 120, 92, 47, 38, 10, 0, full && f.blink ? RC.red : RC.text);
+    if (fg && f.mode && o.gear && want('mode')) cv.text(f.mode, 177, 109, 16, TX, { font: 'bold' });
     if (fg && want('gear')) h.drawDown(cv0, 66, 76, f.down || 0, 0.8, h.P.arrow);
     if (o.rpm !== false && want('rpm')) {
-        if (BG) { cv.fillRect(68, 140, 125, 2, RC.text); if (!f.ev) cv.text('rpm', 199, 147, 15, RC.text, { font: 'bold' }); }
+        if (BG) { cv.fillRect(68, 140, 125, 2, RC.text); if (!f.ev) cv.text('rpm', 199, 147, 15, TX, { font: 'bold' }); }
         const txt = isNum(d.rpm) && d.rpm < 9995 ? String(Math.max(0, Math.round(d.rpm / 10) * 10)).padStart(4, ' ') : '----';
         if (fg && f.ev) cv.text(f.ev.word, 131, 180, 40, f.ev.col, { align: 'center', font: 'bold', literal: true });
-        else if (fg) bText(cv, txt, 57, 150, 34, 27, 7, 4.5, RC.text);
+        else if (fg) fig(cv, px, txt, 57, 150, 34, 27, 7, 4.5, RC.text);
     }
     // readouts: label centred under 6, value right-aligned under 8, one row each
     // (1.5.34, the user: the label and its number too far apart, about ten characters) text only: the labels right-aligned
@@ -290,9 +301,9 @@ function drawRamp(cv0, f, layer, h) {
     if (fg) [0, 1, 2, 3].forEach((i) => {
         const it = items[i]; if (!it || !want('read' + 'ABCD'[i])) return;
         const bar = it.gauge && it.frac !== null && it.frac !== undefined, y = it.gauge ? 113 + i * 40 : 113 + i * 22;
-        if (it.gauge) fitLabel(cv, it.label.toUpperCase(), 400, y, 15, RC.text, 120, { align: 'center' });
-        else fitLabel(cv, it.label.toUpperCase(), 566 - valueW - READ_GAP, y, 15, RC.text, 150, { align: 'right' });
-        cv.text(it.value, 566, y + 2, 23, it.tone && it.tone !== 'text' ? h.P[it.tone] : RC.text, { align: 'right', font: 'bold' });
+        if (it.gauge) fitLabel(cv, it.label.toUpperCase(), 400, y, 15, LB, 120, { align: 'center' });
+        else fitLabel(cv, it.label.toUpperCase(), 566 - valueW - READ_GAP, y, 15, LB, 150, { align: 'right' });
+        cv.text(it.value, 566, y + 2, 23, it.tone && it.tone !== 'text' ? h.P[it.tone] : TX, { align: 'right', font: 'bold' });
         // gauge mode: a row of the ramp's slanted blocks under the row, yellow lit, outlined unlit
         if (bar) {
             // unlit blocks a faint yellow to the end; a temperature gets a round bulb at the left (a thermometer)

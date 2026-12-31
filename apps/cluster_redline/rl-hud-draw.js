@@ -20,7 +20,7 @@
  *     vfd       the same as a teal vacuum-fluorescent display, unlit segments always faintly lit
  *     vector    the standard layout in outline only (rings, outlined segments, outlined digits)
  *     arc       after the F80/F82 M3/M4's HUD: 8 curved lights over a curved band, the gear under it
- *     ramp      after the G80/G82 M3/M4's: a band climbing then flat, fields going yellow then red
+ *     ramp      after the G80/G82 M3/M4's: a band climbing then flat, shaded, blue-white going yellow then red
  *     dial      after the E60 M5's: a 3/4 dial round the gear, green / orange / red
  *               (these three: hud-m.js, in the originals' colours)
  *   Palettes (setting "hudPalette"): colour (green / yellow / red), amber (night), ice (white / blue);
@@ -438,6 +438,8 @@ function scaled(r, k, ox, oy, ky) {
         // (1.6.105) a figure as a nixie tube's, as wide as the plain one; n: day 0 .. 1 night
         nixie: (s, x, y, size, n, o) => { if (typeof r.blit !== 'function') return r.text(s, X(x), Y(y), size * m, '#ffb45a', o); const w = r.textWidth(s, size * m, o), al = o && o.align; require('./nixie').draw(r, s, X(x) - (al === 'center' ? w / 2 : al === 'right' ? w : 0), Y(y), size * m, w, n); return w; },
         textWidth: (s, size, o) => r.textWidth(s, size * m, o && o.spacing ? Object.assign({}, o, { spacing: o.spacing * m }) : o) / k,
+        // (1.7.57) the canvas under this surface and where its units land on it: fn(canvas, kx, ky, ox, oy) (ramp-lit.js)
+        raw: (fn) => { if (typeof r.raw === 'function') r.raw((c, a, b, x, y) => fn(c, k * a, ky * b, x + ox * a, y + oy * b)); else if (r.d) fn(r, k, ky, ox, oy); },
         // the G-force meter's Car picture (car-meter.js): frame f in the box x, y, w x h
         // room an element keeps without drawing in it (measured by redline-hud.js bounds only)
         reserve: (x, y, w, h) => { if (typeof r.reserve === 'function') r.reserve(X(x), Y(y), w * k, h * ky); },
