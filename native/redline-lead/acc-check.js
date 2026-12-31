@@ -4,12 +4,19 @@
 // instance, which bytes come, and what the app takes them for; and the car's other cruise control values (by name, from its
 // catalog and the apps' descriptions), so another one can be used where this one does not come. probe.txt shows it (text()).
 // Read only: nothing is sent to the car. No position is read.
+// 0.15.64 (app 1.7.65, that car's probe.txt: with the ACC on, 0x8002 is offered on instance 1 and never came, not even once; no
+// other cruise control value either): looked for wider, to find another value that changes with the ACC: the rest of FASuS, the gap
+// to the car ahead (its status), the assistants' interfaces and the steering wheel's buttons. What came is listed first, with its
+// changes; what did not, by name only.
 const X = require('./explore');
 const SID = '0xb50e', EVENT = '0x8002', MAIN = '0xb50e:1:1:2:0x8002:f', ANY = 65535, ANY_SPEC = '0xb50e:' + ANY + ':1:2:0x8002:f';
 // the interfaces read whole when small (the traffic sign display carries the set speed and the ACC's symbol), and the members read anywhere
 const NAME = /trafficsigndisplaycontrol|hmicontrolad$|cruisecontrol|\.acc$/i;
 const MEMBER = /xcc|cruise|longitudinalguid|assistancelongitudinal|drivingassistentsystemsmode|^statusfas$|^statusidrivefas/i;
-const SMALL = 14, MOST = 40, CHANGES = 60, BUSY = 6, HEX = 64;
+const SMALL = 14, MOST = 150, CHANGES = 60, BUSY = 6, HEX = 128;
+// (0.15.64) the wider look, in this order; never a position, a route, a person, a phone or a camera picture, nor the parking distances
+const WIDE = [/\.fasus\.fasus$/i, /gapvehicle|keepdistance/i, /steeringwheelpushbutton/i, /assisteddriving|driverassist|drivingassist|dassfunctions|speedlimit|limiter|longitudinal|tempomat/i, /vehiclestabilizationmanagement/i];
+const NEVER = /navigation|positioning|\.map\.|phone|account|profile|facetracking|svsrecorder|camera|\.pad\.|parking/i, SKIP = /pdc|parking|sideprotection|inductive|objectdata|audiovolume|telephone|ptt/i;
 const hex = X.hex, clock = (t) => new Date(t).toISOString().slice(11, 19);
 class AccCheck {
     // decode: redline-lead's decodeAcc, what the app takes the bytes for
@@ -19,12 +26,14 @@ class AccCheck {
     start(now) {
         this.reset(); this.on = true; this.since = now || Date.now(); this.child = 'starting';
         this.list = [{ key: SID + ' ' + EVENT, name: 'FASuS.displayDriverAssistenceSystemLongitudinalGuidance', spec: MAIN }];
-        let f = null; try { f = X.find(this.catalog, this.root, (name, m) => NAME.test(name) || m.some((x) => MEMBER.test(x.name))); } catch (e) { this.errors.push('catalog: ' + String(e.message || e).slice(0, 100)); }
+        let f = null; try { f = X.find(this.catalog, this.root, (name, m) => NAME.test(name) || WIDE.some((re) => re.test(name)) || m.some((x) => MEMBER.test(x.name))); } catch (e) { this.errors.push('catalog: ' + String(e.message || e).slice(0, 100)); }
         this.found = f;
-        (f ? f.list : []).forEach((i) => { if (i.major === null) return; const inst = i.instances[0];
-            i.members.filter((m) => m.id !== null && m.group !== null && (MEMBER.test(m.name) || NAME.test(i.name) && i.members.length <= SMALL)).forEach((m) => {
+        const take = (list, want) => list.forEach((i) => { if (i.major === null) return; const inst = i.instances[0];
+            i.members.filter((m) => m.id !== null && m.group !== null && want(i, m)).forEach((m) => {
                 const key = hex(i.sid) + ' ' + hex(m.id); if (this.list.length >= MOST || this.list.some((x) => x.key === key)) return;
                 this.list.push({ key, name: i.name.split('.').pop() + '.' + m.name, spec: [hex(i.sid), inst, i.major, m.group, hex(m.id)].concat(m.kind === 'field' ? ['f'] : []).join(':') }); }); });
+        const all = f ? f.list : []; take(all, (i, m) => MEMBER.test(m.name) || NAME.test(i.name) && i.members.length <= SMALL);
+        WIDE.forEach((re) => take(all.filter((i) => re.test(i.name) && !NEVER.test(i.name)), (i, m) => !SKIP.test(m.name)));
         return this.list.map((x) => x.spec);
     }
     /** Switched off or no longer asked for: what was read stays readable (the engine off before the phone took probe.txt). */
@@ -51,14 +60,18 @@ class AccCheck {
         if (!this.on) return this.before || '';
         now = now || Date.now(); const yes = (v) => (v === undefined || v === null ? '?' : v ? 'yes' : 'NO'), age = (s) => (s ? s.n + ' received, the last ' + Math.round((now - s.at) / 1000) + ' s ago' : 'nothing received');
         const other = Object.keys(this.any).filter((n) => Number(n) !== ANY && Number(n) !== 1 && this.any[n]);
-        const out = ['', '## ACC check (0.15.61; times UTC): the ACC on, then off, note when', (over ? 'ended ' : 'now ') + clock(now) + ' · running since ' + clock(this.since) + ' · reader ' + this.child];
+        const out = ['', '## ACC check (0.15.64; times UTC): the ACC on, then off, note when', (over ? 'ended ' : 'now ') + clock(now) + ' · running since ' + clock(this.since) + ' · reader ' + this.child];
         if (app) out.push('the app: ' + (app.on ? app.child + ' · offered ' + yes(app.avail) + ' · received ' + app.rx : 'not asked (HUD give way to ACC off on the screen now)'));
         out.push('the ACC display the app reads (' + SID + ' ' + EVENT + ', instance 1): offered ' + yes(this.avail[SID]) + ' · ' + age(this.seen[SID + ' ' + EVENT]) + ' · offered on other instances: ' + (other.length ? other.join(', ') : 'none'));
         out.push('the car\'s list: ' + (this.found ? (this.found.catalog ? 'catalog read' : 'no catalog') + ', ' + this.found.total + ' interfaces' : 'not read'));
         const rows = this.list.slice(); Object.keys(this.seen).filter((k) => !rows.some((x) => x.key === k)).forEach((k) => rows.push({ key: k, name: 'FASuS.displayDriverAssistenceSystemLongitudinalGuidance', spec: '' }));
-        rows.forEach((x) => { const s = this.seen[x.key], at = x.key.indexOf('@');
-            out.push('- ' + x.key + ' ' + x.name + ': offered ' + yes(this.avail[x.key.split(' ')[0] + (at < 0 ? '' : x.key.slice(at))]) + ' · ' + age(s) + (s ? ' · ' + s.hex : ''));
+        const avOf = (x) => { const at = x.key.indexOf('@'); return this.avail[x.key.split(' ')[0] + (at < 0 ? '' : x.key.slice(at))]; };
+        const main = rows.slice(0, 1), rest = rows.slice(1), none = rest.filter((x) => !this.seen[x.key]);
+        out.push('read: ' + rows.length + (rows.length >= MOST ? ' (the most)' : '') + ' · came: ' + rows.filter((x) => this.seen[x.key]).length);
+        main.concat(rest.filter((x) => this.seen[x.key])).forEach((x) => { const s = this.seen[x.key];
+            out.push('- ' + x.key + ' ' + x.name + ': offered ' + yes(avOf(x)) + ' · ' + age(s) + (s ? ' · ' + s.hex : ''));
             if (s) s.changes.forEach((c) => out.push('    ' + c)); });
+        [['offered, nothing received', true], ['not offered', false], ['not known if offered', undefined]].forEach(([t, v]) => { const l = none.filter((x) => avOf(x) === v); if (l.length) out.push(t + ' (' + l.length + '): ' + l.map((x) => x.key + ' ' + x.name).join(', ')); });
         this.errors.forEach((e) => out.push('error: ' + e));
         if (!over && this.before) out.push('', 'the run before:' + this.before);
         return out.join('\n') + '\n';

@@ -1,4 +1,4 @@
-# HUD Redline 1.7.64 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.65 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.63**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.64** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.64**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.65** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -756,7 +756,7 @@ Downloads the app's records to a phone, when asking for help or tuning a feature
 | Navigation log | **nav-capture.log** (1.6.106, off by default): checks what the car's own navigation sends, up to six turns ahead, its speed cameras and tunnels (1.6.117). **It holds the places of cameras and of the car near them**: delete it with **Delete logs** once downloaded, and do not post it. At most 10 MB. |
 | Phone message check | Taken off in 1.6.95: what it was for is known. It stops also where it was on; **Delete logs** deletes a phone-check.log left over. |
 | Delete logs | press again within 5 s to delete; the records no longer on the screen (road-alerts.log, message.log, phone-check.log, nav-capture.log, ar.log, power.log, economy.log) and the numbered parts (.1, .2 ...) go too |
-| Probe log (ACC signal check) | Since 1.7.62 (helper 0.15.61): while it is on, **probe.txt** has *ACC check*: whether the car offers its ACC signal, the bytes that come and whether the app takes them for on or off, and how the other cruise control values change, with times (UTC). A value check for cars where the HUD pictures stay with the ACC on. Turn the ACC on, then off, and take the file before the engine goes off. |
+| Probe log (ACC signal check) | Since 1.7.62 (helper 0.15.61): while it is on, **probe.txt** has *ACC check*: whether the car offers its ACC signal, the bytes that come and whether the app takes them for on or off, and how the other cruise control values change, with times (UTC). A value check for cars where the HUD pictures stay with the ACC on. Turn the ACC on, then off, and take the file before the engine goes off. Since 1.7.65 (helper 0.15.64) it looks wider: the driving assistants, the gap to the car ahead and the steering wheel's buttons too. |
 | Probe log (album cover check) | Since 1.6.114 (helper 0.15.23): while it is on, each song's cover file (its place, size and kind) goes into **probe.txt** under *album cover check*. A value check for CarPlay showing the note instead of the cover. The Music layout or the music line must be on; titles and artists are not kept. |
 | Value checks | Taken off in 1.5.47: the Fuel economy gauge and the HUD rain badge read what they need on their own. |
 | Power-off log | Only in 1.5.110 (a check of the car's power-off). Taken off in 1.5.111; **Delete logs** deletes a power.log left over. |

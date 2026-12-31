@@ -13,6 +13,9 @@
 // A reader added restarts the process it joins (redline-someip takes its specs at its start), once for all the readers
 // added within DEBOUNCE_MS (the app asks for its features in one command); a reader gone does not restart it (its
 // subscriptions stay until the next restart or until no reader is left, then the process ends).
+// 0.15.64 (found with another user's probe.txt): a reader that joins a process already reading its specs (gone for a while, then
+// back) is given what that process was told before, as a new subscription would be: registered, its services' availability and its
+// fields' last value. Before, it knew none of them until the car sent the next value.
 const EventEmitter = require('events');
 const DEBOUNCE_MS = 700, RESTART_MS = 5000;
 
@@ -63,20 +66,29 @@ Bus.prototype.repack = function () {
         // a process already reading all of the group's specs, of its kind, is kept (no restart)
         let p = this.procs.find((x) => keep.indexOf(x) < 0 && x.kind === g.kind && g.kind !== 'alone' && g.specs.every((s) => x.args.indexOf(s) >= 0) && fits(x.map, { map: g.map }));
         if (!p && g.kind === 'alone') p = this.procs.find((x) => keep.indexOf(x) < 0 && x.kind === 'alone' && x.members.length === 1 && x.members[0] === g.members[0]);
-        if (!p) p = this.start(g);
-        g.members.forEach((v) => { v.proc = p; }); p.members = g.members; keep.push(p);
+        const kept = !!p; if (!p) p = this.start(g);
+        const back = kept ? g.members.filter((v) => v.proc !== p) : [];
+        g.members.forEach((v) => { v.proc = p; }); p.members = g.members; keep.push(p); back.forEach((v) => this.tell(p, v));
     });
     this.procs.filter((p) => keep.indexOf(p) < 0).forEach((p) => this.end(p));
     this.procs = keep;
 };
+/** The lines the process p gave before, those that still hold, to the reader v. */
+Bus.prototype.tell = function (p, v) {
+    if (!p.child) return; const say = (l) => { if (!v.closed) v.stdout.emit('data', l + '\n'); };
+    if (p.ok) say('ok');
+    Object.keys(p.av).filter((k) => v.ev[k.split(' ')[0]]).forEach((k) => say(p.av[k]));
+    Object.keys(p.last).forEach((k) => { const [sid, e] = k.split(' '); if (v.ev[sid] && v.ev[sid][e]) say(p.last[k]); });
+};
 Bus.prototype.start = function (g) {
-    const p = { kind: g.kind, map: Object.assign({}, g.map), args: argsOf(g.specs), members: g.members.slice(), child: null, ended: false, timer: null };
+    const p = { kind: g.kind, map: Object.assign({}, g.map), args: argsOf(g.specs), members: g.members.slice(), child: null, ended: false, timer: null, ok: false, av: {}, last: {}, fields: {} };
+    p.args.filter((s) => /:f$/.test(s)).forEach((s) => { const f = parseSpec(s); f.events.forEach((e) => { p.fields[f.sid + ' ' + e] = true; }); });
     this.spawn(p); return p;
 };
 Bus.prototype.spawn = function (p) {
     let c = null; this.started++;
     try { c = this.spawnFn(this.bin, p.args, { stdio: ['pipe', 'pipe', 'inherit'] }); } catch (e) { p.members.forEach((v) => v.emit('error', e)); this.later(p); return; }
-    p.child = c; let buf = '';
+    p.child = c; p.ok = false; p.av = {}; p.last = {}; let buf = '';
     c.stdout.on('data', (d) => { if (p.child !== c) return; buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l) this.route(p, l); } if (buf.length > 1e6) buf = ''; });
     c.on('error', (e) => { if (p.child === c) p.members.forEach((v) => v.emit('error', e)); });
     c.on('exit', () => { if (p.child !== c) return; p.child = null; this.later(p); });
@@ -95,6 +107,9 @@ Bus.prototype.end = function (p) {
  *  those reading that service, the rest ('ok', 'error ...') to all. */
 Bus.prototype.route = function (p, l) {
     const f = l.split(' '); let to = p.members;
+    if (f[0] === 'ok') p.ok = true;
+    else if (f[0] === 'av' && f.length >= 4) { p.av[f[1] + ' ' + f[2]] = l; if (f[3] !== '1') Object.keys(p.last).forEach((k) => { if (k.split(' ')[0] === f[1]) delete p.last[k]; }); }
+    else if (f[0] === 'ev' && f.length >= 4 && p.fields[f[1] + ' ' + f[2]]) p.last[f[1] + ' ' + f[2]] = l;
     if (f[0] === 'ev' && f.length >= 3) { to = p.members.filter((v) => v.ev[f[1]] && v.ev[f[1]][f[2]]); if (!to.length) to = p.members.filter((v) => v.ev[f[1]]); }
     else if (f[0] === 'av' && f.length >= 2) to = p.members.filter((v) => v.ev[f[1]]);
     const d = l + '\n'; to.slice().forEach((v) => { if (!v.closed) v.stdout.emit('data', d); });

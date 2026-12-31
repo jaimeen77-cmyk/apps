@@ -29,6 +29,11 @@ const step = (ms) => new Promise((r) => setTimeout(r, ms));
     let exited = false; pdc.on('exit', () => { exited = true; }); pdc.stdin.end(); await step(200);
     assert(exited, 'a reader closed exits'); assert.strictEqual(n, 5, 'no restart when a reader goes');
     assert.deepStrictEqual(b.list()[0].readers, ['main', 'acc']);
+    // (0.15.64) back while the process still reads its specs: no restart, and told what holds now, its own lines only
+    const pdc2 = rd(['0xb50e:1:1:1:0x8022,0x8023:f'], 'pdc2'); await step(200); assert.strictEqual(n, 5);
+    assert.deepStrictEqual(got.pdc2, ['ok', 'av 0xb50e 1 1', 'ev 0xb50e 0x8022 02'], 'registered, offered, the last value'); assert.strictEqual(got.acc.length, 3, 'the others are not told again');
+    b.route(b.procs[0], 'av 0xb50e 1 0'); const pdc3 = rd(['0xb50e:1:1:1:0x8022,0x8023:f'], 'pdc3'); await step(200);
+    assert.deepStrictEqual(got.pdc3, ['ok', 'av 0xb50e 1 0'], 'no longer offered: no old value'); pdc2.stdin.end(); pdc3.stdin.end(); await step(50);
     const turn = rd(['0x5532:1:1:1:0x8001:f'], 'turn'); await step(300);
     assert.strictEqual(n, 6, 'a reader added: the process it joins started again, once'); assert.deepStrictEqual(b.list()[0].readers, ['main', 'acc', 'turn']);
     assert.strictEqual(b.procs.length, 5);
