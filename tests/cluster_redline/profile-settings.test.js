@@ -34,11 +34,12 @@ function effective() {
         hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();chooseNext();assert.strictEqual(effective().engineProfile,'diesel');assert.strictEqual(effective().shiftRpm,4400);
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().powerUnit,'kW');
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().torqueUnit,'kgfm');
-        hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().shiftGoal,'off');
+        const drawn=()=>new Promise((r)=>setTimeout(r,60));
+        // (1.7.72) the shift alert has its own screen: its buttons exist once it has been drawn
+        hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().shiftGoal,'off');
         // (1.7.9) the HUD and cluster tabs: which screen first (the HUD: all modes common, Sport, ...; the cluster: Sport, ...), then
         // its menu, whose first buttons are what shows there: Redline app, Stock
         // (a screen's buttons exist once it has been drawn: wait for the frame, as a driver's press does)
-        const drawn=()=>new Promise((r)=>setTimeout(r,60));
         hu.handlers.BTN_HUD();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_VALUE_UP();assert.strictEqual(D.modeSetup(effective(),'hud').sport.out,'redline');
         hu.handlers.BTN_NAV();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().navDisplayMode,'excludeSport');
         // (1.5.0) Korean edition: the cluster settings show with Hidden settings (three presses on Basic) -> Cluster settings menu: On

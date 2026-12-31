@@ -27,10 +27,24 @@ const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{v
 page.selectTab(0);page.activate(page.keys().indexOf('vehiclePreset'));const i=page.keys().indexOf('shiftGoal');
 assert(i>=0);assert(!page.keys().includes('shiftRpm')&&!page.keys().includes('comfortShiftRpm'),'the numbers are gone');
 page.focus=i;assert(/6000 rpm/.test(page.value(page.item(),page.config())),'the choice with its rpm: '+page.value(page.item(),page.config()));
-page.activate(i);assert.strictEqual(page.open,'shiftGoal');page.choose(0);assert.strictEqual(values.shiftGoal,'eco');assert(/2500 rpm/.test(page.value(page.item(),page.config())));
-page.activate(i);page.choose(2);assert.strictEqual(values.shiftGoal,'off');assert(!/rpm/.test(page.value(page.item(),page.config())));
+const show=()=>page.draw(new Canvas(1600,520),null,null);
+page.activate(i);assert.strictEqual(page.open,'shiftGoal');show();page.choose(0);page.back();assert.strictEqual(values.shiftGoal,'eco');assert(/2500 rpm/.test(page.value(page.item(),page.config())));
+page.activate(i);show();page.choose(2);show();page.back();assert.strictEqual(values.shiftGoal,'off');assert(!/rpm/.test(page.value(page.item(),page.config())));
 let bottom=0;const english=[];const cv=new Canvas(1600,520),text=cv.text;
 cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);bottom=Math.max(bottom,y);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|MGU|cluster|render)\b/g,'')))english.push(shown);return text.apply(this,arguments);};
-page.open=null;page.draw(cv,null,null);page.activate(i);page.draw(cv,null,null);assert(bottom<=515,'inside the screen');
+page.open=null;page.draw(cv,null,null);page.activate(i);['eco','accel','off'].forEach(g=>{values.shiftGoal=g;page.draw(cv,null,null);});assert(bottom<=515,'inside the screen');
+// (1.7.72) the change point by hand: 100 rpm a press, one for each goal, for its own vehicle type; the red zone with it
+{const tap=id=>{const c=new Canvas(1600,520);page.draw(c,null,null);const b=c.targets.find(x=>x.id===id);assert(b,'no '+id);b.act();},now=()=>settings(page.config()),pts=c=>{const s=shiftSpec(c,'S3');return [s.start,s.yellow,s.red,s.shift];};
+ values.shiftGoal='accel';for(let n=0;n<4;n++)tap('shift-more');
+ assert.strictEqual(values.shiftAtAccel,'petrol:6400');assert.deepStrictEqual(pts(now()),[4300,5500,6100,6400]);assert.strictEqual(now().redlineRpm,6400);assert.strictEqual(now().maxRpm,7000);assert.strictEqual(now().shiftRpm,6400);
+ {const {Policy}=require(root+'/policy'),fires=(c,rpm)=>{const p=new Policy();p.modeSample(1,0);p.rpmSample(rpm,1000);return p.evaluate(1000,true,c).shift;};assert.strictEqual(fires(now(),6300),false);assert.strictEqual(fires(now(),6400),true);}
+ for(let n=0;n<9;n++)tap('shift-more');assert.strictEqual(now().shiftRpm,6900,'no further than under the scale\'s end');for(let n=0;n<40;n++)tap('shift-less');assert.strictEqual(now().shiftRpm,4500);
+ tap('shift-default');assert.strictEqual(values.shiftAtAccel,'');assert.strictEqual(now().shiftRpm,6000);
+ tap('shift-more');tap('shift-eco');assert.strictEqual(now().shiftRpm,2500,'the other goal has its own');tap('shift-more');assert.deepStrictEqual(pts(now()),[2100,2350,2500,2600]);assert.strictEqual(now().redlineRpm,6000,'Fuel economy leaves the red zone');
+ tap('shift-accel');assert.strictEqual(now().shiftRpm,6100);tap('shift-off');assert.strictEqual(now().redlineRpm,6000);tap('shift-accel');
+ values.engineProfile='diesel';assert.deepStrictEqual([now().shiftRpm,now().redlineRpm],[4400,5000],'another vehicle type: its own points');values.engineProfile='petrol';assert.strictEqual(now().shiftRpm,6100,'and back');
+ ['petrol:9900','petrol:100','x',6400,'petrol:64000'].forEach(v=>assert.strictEqual(settings({shiftAtAccel:v}).shiftRpm,6000,String(v)));
+ const W=require(root+'/warm-hud').warmView(settings({shiftAtAccel:'petrol:6400'}),{rpm:3500});assert.strictEqual(shiftSpec(W,'S3').shift,3500,'a cold engine still first');
+ values.shiftAtAccel='';values.shiftAtEco='';}
 if(getLanguage()==='ko')assert.deepStrictEqual(english,[],'Korean: '+english.join(' | '));
 console.log('PASS: shift alert: Fuel economy / Acceleration / Off, only in S and M, green / yellow / red filling then full red; the rpm numbers are gone');

@@ -14,11 +14,25 @@ const POINTS={
  m:{eco:[2000,2250,2400,2500],accel:[4200,5500,6200,6500]},
 };
 const GOALS=['eco','accel','off'];
+// (1.7.72, the user) the change point by hand, 100 rpm at a time: one for each goal (AT_KEYS), kept with its vehicle type
+// ('petrol:6400'; '' or another type's: the table's). Green, yellow and red move by as much. For Acceleration the red zone
+// starts there too (policy.js).
+const AT_KEYS={eco:'shiftAtEco',accel:'shiftAtAccel'},STEP=100,TOP={petrol:7000,hybrid:8000,diesel:6000,m:9000};
+const typeOf=cfg=>POINTS[cfg.engineProfile]?cfg.engineProfile:'petrol';
+/** The change points that can be chosen: { def, min, max }. */
+function range(cfg,goal){const e=typeOf(cfg),def=POINTS[e][goal][3];return goal==='eco'?{def,min:def-500,max:def+1500}:{def,min:def-1500,max:TOP[e]-STEP};}
+/** The change point set by hand for this vehicle type, or 0. */
+function ownAt(cfg,goal){
+ const m=AT_KEYS[goal]&&/^([a-z]+):(\d{4})$/.exec(String(cfg[AT_KEYS[goal]]||''));if(!m||m[1]!==typeOf(cfg))return 0;
+ const r=range(cfg,goal),n=Math.round(m[2]/STEP)*STEP;return n<r.min||n>r.max||n===r.def?0:n;
+}
+/** The setting's word for a change point ('' for the table's own). */
+function atWord(cfg,goal,n){const r=range(cfg,goal),v=Math.max(r.min,Math.min(r.max,Math.round(n/STEP)*STEP));return v===r.def?'':typeOf(cfg)+':'+v;}
 /** The gear as shown ('S3', 'M4'): only these have the shift alert. */
 const shiftGear=g=>/^[SM]([1-9]|10)$/.test(String(g));
 // cfg.shiftCap (warm-hud.js): while the oil is cold the points come no later than this rpm, all four in proportion
 function shiftSpec(cfg,gear){
- const goal=GOALS.includes(cfg.shiftGoal)?cfg.shiftGoal:'accel',p=(POINTS[cfg.engineProfile]||POINTS.petrol)[goal==='eco'?'eco':'accel'],k=cfg.shiftCap>0&&cfg.shiftCap<p[3]?cfg.shiftCap/p[3]:1,at=i=>Math.round(p[i]*k);
+ const goal=GOALS.includes(cfg.shiftGoal)?cfg.shiftGoal:'accel',g=goal==='eco'?'eco':'accel',q=POINTS[typeOf(cfg)][g],own=goal==='off'?0:ownAt(cfg,g),p=own?q.map(n=>n+own-q[3]):q,k=cfg.shiftCap>0&&cfg.shiftCap<p[3]?cfg.shiftCap/p[3]:1,at=i=>Math.round(p[i]*k);
  return {goal,start:at(0),yellow:at(1),red:at(2),shift:at(3),active:goal!=='off'&&shiftGear(gear)};
 }
 function alertState(state){
@@ -28,4 +42,4 @@ function alertState(state){
  return {lit,stage,visible:lit>0,dark:!!state.shift&&!state.flash,color:stage==='red'?'#ff2a2a':stage==='yellow'?'#ffd522':'#19ee67'};
 }
 const alertStage=state=>alertState(state).stage;
-module.exports={alertStage,alertState,shiftSpec,shiftGear,POINTS,GOALS};
+module.exports={alertStage,alertState,shiftSpec,shiftGear,range,ownAt,atWord,AT_KEYS,STEP,POINTS,GOALS};

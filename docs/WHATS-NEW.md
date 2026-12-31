@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.72: set the shift alert's rpm yourself
+
+- **Basic settings → Vehicle preset → Shift alert** opens a new screen. **Flashes at** changes by 100 rpm with − / +, and **Default** puts it back.
+- Where green, yellow and red start moves with it; a bar shows it.
+- Changed under **Acceleration**, the red zone starts at the same rpm. **Fuel economy** keeps its own rpm and leaves the red zone alone. The rpm scale does not change.
+- Nothing changes until you set it. Tested on a PC, not yet in a car.
+
 ## 1.7.71: everything that touches the stock ACC area is hidden
 
 - **HUD · give way to ACC**: with the ACC on, every picture that touches the stock ACC area is hidden. Before, the HUD layouts (fuel economy and the others) and the guidance stayed. Parts beside the area keep showing.

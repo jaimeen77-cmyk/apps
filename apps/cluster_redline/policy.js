@@ -1,7 +1,7 @@
 'use strict';
 // This module never talks to the vehicle or renderer; its inputs must be live.
 const displayConfig=require('./display-config');
-const {shiftSpec,GOALS}=require('./shift-alert');
+const {shiftSpec,ownAt,GOALS}=require('./shift-alert');
 const PROFILES = {
     petrol: { label: 'Petrol', shiftRpm: 5500, redlineRpm: 6000, maxRpm: 7000,
         torqueScale: 500, powerScale: 300,
@@ -18,7 +18,7 @@ const PROFILES = {
 };
 // Zero RPM settings mean the selected profile's defaults, rather than engine-off.
 const FRAME_RATE = 15;   // (1.5.94, the user: the CPU; probe-7: the frame's checks 18-24 % of a core whatever the layout) 15 a second (was 20); 30 while the rpm moves, 5 with nothing shown
-const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 30, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, shiftGoal: 'accel', shiftCap: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, soundTpms: 'off', soundTpmsId: 16, soundIce: 'off', soundIceId: 16, soundRest: 'off', soundRestId: 16, soundBattery: 'off', soundBatteryId: 16, soundHour: 'off', soundHourId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
+const DEFAULTS = { hudAnimation: 'off', clusterMenu: 'off', rpmFrameRate: 20, rpmStep: 30, driveLock: 'on', appEnabled: true, autoStart: true, engineProfile: 'petrol', displayMode: 'sport', powerUnit: 'PS', torqueUnit: 'Nm', shiftRpm: 0, shiftGoal: 'accel', shiftAtEco: '', shiftAtAccel: '', shiftCap: 0, clusterYieldGuidance: 'off', clusterYieldAcc: 'on', hudHideWaze: 'sport', hudRoadAlerts: 'on', roadLog: 'off', roadLogMissAt: 0, gifPageUntil: 0, gongTestAt: 0, gongListAt: 0, gongTestId: 0, greetSoundHello: 'off', greetSoundHelloId: 16, greetSoundBye: 'off', greetSoundByeId: 16, soundDoor: 'off', soundDoorId: 42, soundBlind: 'off', soundBlindId: 29, soundLightGo: 'off', soundLightGoId: 12, soundLeadGo: 'off', soundLeadGoId: 12, soundCutin: 'off', soundCutinId: 6, soundVru: 'off', soundVruId: 0, soundLane: 'off', soundLaneId: 55, soundHeadway: 'off', soundHeadwayId: 2, soundTpms: 'off', soundTpmsId: 16, soundIce: 'off', soundIceId: 16, soundRest: 'off', soundRestId: 16, soundBattery: 'off', soundBatteryId: 16, soundHour: 'off', soundHourId: 16, logClearAt: 0, frameRate: FRAME_RATE, displayTarget: 'map', widgetScale: 80 };
 Object.assign(DEFAULTS,{hudTrafficMode:'off'});
 Object.assign(DEFAULTS, { sportClusterOutput: 'redline', sportHudOutput: 'stock', allClusterOutput: 'stock', allHudOutput: 'stock',
     clusterOffsetX: 0, clusterOffsetY: 0, clusterWidthScale: 80, clusterHeightScale: 80,
@@ -91,6 +91,8 @@ function full(raw) {
     // so the Store settings templates stay valid); shiftCap: the cold engine's limit (warm-hud.js)
     out.shiftGoal = GOALS.indexOf(raw.shiftGoal) >= 0 ? raw.shiftGoal : 'accel';
     out.shiftCap = typeof raw.shiftCap === 'number' && raw.shiftCap > 0 ? raw.shiftCap : 0;
+    // (1.7.72) the change point by hand, a word such as 'petrol:6400' (shift-alert.js)
+    ['shiftAtEco', 'shiftAtAccel'].forEach((k) => { out[k] = /^[a-z]+:\d{4}$/.test(raw[k]) ? raw[k] : ''; });
     out.shiftRpm = shiftSpec(out).shift;
     // Cluster yields while route guidance (Waze included) shows on the HUD (kept outside app.json): off / on ('phone';
     // the earlier third choice 'any' reads as on).
@@ -111,6 +113,8 @@ function full(raw) {
     out.clusterYieldAcc = 'off';
     out.clusterYieldGuidance = raw.clusterYieldGuidance === 'nosport' ? 'nosport' : raw.clusterYieldGuidance === 'phone' || raw.clusterYieldGuidance === 'any' ? 'phone' : 'off';
     ['redlineRpm', 'maxRpm', 'torqueScale', 'powerScale'].forEach((key) => { out[key] = profile[key]; });
+    // (1.7.72, the user) the change point set by hand for Acceleration: the red zone starts there
+    if (out.shiftGoal === 'accel') out.redlineRpm = ownAt(out, 'accel') || out.redlineRpm;
     // Fixed request ceiling. Retired saved 12/30/60 fps choices never override it.
     if (Object.prototype.hasOwnProperty.call(raw, 'displayTarget')) out.displayTarget = ['map', 'panel', 'hud'].indexOf(raw.displayTarget) >= 0 ? raw.displayTarget : 'unknown';
     if ([60, 65, 70, 75, 80, 85, 90, 100].indexOf(raw.widgetScale) >= 0) out.widgetScale = raw.widgetScale;
