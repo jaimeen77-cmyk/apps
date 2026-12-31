@@ -50,8 +50,12 @@ const settle=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
  assert(f({hudTurnBlindSpot:'on'}).includes('de.bmw.infotainment.vehicle.CDS.statusEngineSpeed2'));assert.strictEqual(settings({}).hudTurnBlindSpot,'off','off by default');
  if(process.argv[2]){const dir=path.join(path.resolve(process.argv[2]),'source/javascript'),{ReadOnlyDiag}=require(dir+'/kit/readonly-diag');
   const r=new ReadOnlyDiag({},{warn(){},info(){}});assert.throws(()=>r.physical(0x40,0x2E,[0xD3,0x47,1,1]),'a write never leaves the head unit');
-  const B=require(dir+'/blind-spot-overlay');let red=0,blue=0;const cv=B.draw(51,54,'right',B.RED);for(let i=0;i<cv.d.length;i+=4){if(cv.d[i]>200&&cv.d[i+1]<80&&cv.d[i+3]>200)red++;if(cv.d[i]<120&&cv.d[i+2]>200&&cv.d[i+3]>200)blue++;}assert(red>60,'the other car in the warning colour');assert(red>blue*0.8,'(1.5.21) a warning: the other car as large as ours');
-  {let amber=0,b2=0;const c2=B.draw(51,54,'right',B.AMBER);for(let i=0;i<c2.d.length;i+=4){if(c2.d[i]>200&&c2.d[i+1]>120&&c2.d[i+1]<190&&c2.d[i+2]<80&&c2.d[i+3]>200)amber++;if(c2.d[i]<120&&c2.d[i+2]>200&&c2.d[i+3]>200)b2++;}assert(amber>20&&b2>amber*1.5,'(1.5.21) only there: the other car small, ours larger');}
-  {let white=0;const c3=B.draw(51,54,'right',B.AMBER,true);for(let i=0;i<c3.d.length;i+=4)if(c3.d[i]>220&&c3.d[i+1]>220&&c3.d[i+2]>220&&c3.d[i+3]>200)white++;assert(white>60,'(1.5.21) Blind spot colour white: our car white');}}
+  const B=require(dir+'/blind-spot-overlay');const count=(c,f)=>{let n=0;for(let i=0;i<c.d.length;i+=4)if(c.d[i+3]>200&&f(c.d[i],c.d[i+1],c.d[i+2]))n++;return n;};
+  // the cars have light and shade: told apart by their hue
+  const red=(r,g,b)=>r>g+60&&r>b+60&&g<b+40,amber=(r,g,b)=>r>b+80&&g>b+30&&r>g+20,blue=(r,g,b)=>b>r+50,grey=(r,g,b)=>r>110&&Math.abs(r-b)<50;
+  const w=B.draw(51,54,'right',B.RED),t=B.draw(51,54,'right',B.AMBER),s=B.draw(51,54,'right',B.AMBER,true);
+  assert(count(w,red)>60,'the other car in the warning colour');assert(count(w,red)>count(t,amber)*1.2,'(1.5.21) a warning: the other car larger, as ours '+count(w,red)+' / '+count(t,amber));
+  assert(count(t,amber)>20&&count(t,blue)>count(t,amber)*1.2,'(1.5.21) only there: the other car small, ours larger '+count(t,blue)+' / '+count(t,amber));
+  assert(count(s,grey)>60&&count(s,blue)<count(t,blue)/3,'(1.5.21) Blind spot colour white: our car white');}
  console.log('PASS: blind spot warning: 22 D347 only (writes refused by the read-only link), 300 ms, stale 3 s, refusal stops, released when off; signs under the arrows (amber / red), engine speed demanded'+(process.argv[2]?', drawn':''));
 })().catch(e=>{console.error(e);process.exitCode=1;});

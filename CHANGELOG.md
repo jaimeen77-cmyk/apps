@@ -2,6 +2,17 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.61 (Basic+, 8-bit and the blind spot signs drawn anew)
+
+- The user: the blind spot warning and the lane display drawn anew, also with the side lanes on. Drawings were shown first; chosen: the first of three blind spot signs and the drawn Basic+ and 8-bit. Basic and the lead-car headway badge are as before.
+- Basic+ (`lane-plus.js`, `hud-art-lane.js`): cars with light and shade, a road lit towards the car with an edge either side, chevrons up to a near car ahead, a warned half that fades from its line to the middle, the lane beside us lit under a car the mirrors report.
+- 8-bit: shaded cars, a kerb of red and white blocks, a warned half thinning out to the middle; the dots are as large as before.
+- Blind spot signs: the two cars from above with light and shade, the other one on its own light, small while it is only there and larger as a warning, as before. Blind spot colour still sets ours, blue or white.
+- As before: places, sizes and every setting (side lanes, turn arrows, lime green lane, white cars, closing speed).
+- Load on a PC: 0.9 ms a picture for Basic+, 0.2 ms for 8-bit and the signs, as before or less.
+- Phone app 1.53: its HUD pictures show the same. Lead-car helper 0.15.60 carries it.
+- Drawn on a PC, not yet seen in a car. Tests: `lane-looks`, `blind-spot`.
+
 ## HUD Redline 1.7.60 (nine designs drawn anew, letters as large as M shift lights')
 
 - The user: on Data logger, Analog needle, G-force + RPM rings, Sport HUD, Tyres & trip, G-G trail, Pedal gauge and Fuel economy gauge the letters are far too small; make them as large as M shift lights' are by default and draw them anew, Tyres & trip more like a real car; Arc (F80) too. Drawings were shown first and all nine chosen.

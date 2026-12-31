@@ -17,9 +17,20 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.52) on the phone. Update the lead-car helper to 0.15.59 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.53) on the phone. Update the lead-car helper to 0.15.60 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.61: Basic+, 8-bit lanes and the blind spot signs drawn anew
+
+![Basic+, 8-bit, blind spot signs](../screenshots/cluster_redline/manual/hud-lane-looks.png)
+
+- **Lane lines, Basic+**: cars with light and shade, chevrons on the road up to a near car ahead. Near or over a line, its colour fades from the line to the middle.
+- **Lane lines, 8-bit**: shaded cars and a red and white kerb along the road.
+- **Blind spot signs**: the cars from above with light and shade. Our car's colour (blue / white) is the one set.
+- The pictures with side lanes on change too. Places, sizes and settings stay; **Basic** and the lead-car headway are as before.
+- Phone app 1.53 shows the same pictures. Update the phone app and the lead-car helper to 0.15.60 as well.
+- Drawn on a PC, not yet seen in a car.
 
 ## 1.7.60: nine designs drawn anew, larger letters
 
