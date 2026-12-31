@@ -22,8 +22,8 @@ const CHOICES={bcHmi:()=>pick('bcHmi','iDrive version',[['ID7','iDrive 7'],['ID8
 const NOTES={bcHmi:['The BC pages and their order follow it.'],clockZone:['For the clock on the HUD and the cluster, and the 0-100 runs.'],musicUsbMore:['Turn it on if the music from the USB inside the centre box does not show.','The helper reads 3 more USB places, then keeps the one with the song (about 7-20 MB).'],
  bcStart:['Only where the next start of the app begins.'],zoomMapRate:['Light: less work for the car, the map moves less smoothly.']};
 
-// ---- the mark: [name, colour]
-const MARKS={all:['One for the car','#6db7ff'],both:['Common + own','#5ee08f'],own:['Each its own','#ffb27a'],common:['Common','#5ee08f']};
+// ---- the mark: [name, colour, filled]. (1.7.81, the user) the common one filled dark green, so that the two greens are told apart
+const MARKS={all:['One for the car','#6db7ff'],both:['Common + own','#5ee08f'],own:['Each its own','#ffb27a'],common:['Common','#1b7a42',true]};
 const BOTH=['hudLamps','hudAlerts','hudPlace','hudDanger','hudLaneLines','hudHeadway','hudWeather','hourAlert','hudMusic','hudMsg','hudPdc','turn','hudCarAlerts','hudDoorAlert','hudCutin','hudVru','hudTpms','hudIce','hudWarm','hudRest','hudBattery','hudDpf','navDisplayMode','navColor','navDest','hudZoomMap','hudTrafficLight','hudLaunch','hudYieldAcc'];
 const IN_CAR=new Set([].concat(Object.keys(SUBMENUS),...Object.values(SUBMENUS)));
 /** Of a row: 'all', 'both' or null (nothing to say: the setup helper, the app's download). */
@@ -32,8 +32,8 @@ const scope=key=>IN_CAR.has(key)?'all':BOTH.includes(key)?'both':null;
 const ALL_OPEN=['driver','evening','alertSounds','greetSounds','gong','qrLogs','shiftGoal','carGap','carPhone','carNavs','zoomCal'],TIGHT=['carCams','lyricsMore'];
 const markWidth=(cv,kind,size)=>cv.textWidth(tr(MARKS[kind][0]),size||16,LIT)+18;
 /** The mark with its left edge at x, on the line of a text at y. Returns its width. */
-function mark(cv,kind,x,y,size){size=size||16;const [name,color]=MARKS[kind],w=markWidth(cv,kind,size),h=size+8,top=y-size-1;
- cv.roundRect(x,top,w,h,h/2,'#11151b');if(typeof cv.strokeRoundRect==='function')cv.strokeRoundRect(x+0.5,top+0.5,w-1,h-1,h/2,1.2,color);cv.text(tr(name),x+9,y,size,color,LIT);return w;}
+function mark(cv,kind,x,y,size){size=size||16;const [name,color,full]=MARKS[kind],w=markWidth(cv,kind,size),h=size+8,top=y-size-1;
+ cv.roundRect(x,top,w,h,h/2,full?color:'#11151b');if(typeof cv.strokeRoundRect==='function')cv.strokeRoundRect(x+0.5,top+0.5,w-1,h-1,h/2,1.2,color);cv.text(tr(name),x+9,y,size,full?WHITE:color,LIT);return w;}
 
 module.exports=function(o){   // o: {options, notes, links}
 Object.assign(o.notes,NOTES);

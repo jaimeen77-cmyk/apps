@@ -570,9 +570,11 @@ class SettingsPage{
   this.editEnd(e,false);this.decoShown();return true;}
  // nothing changed since the setup began
  editSame(e){return !!e.start&&Object.keys(e.start).every(k=>this.isNow(k,e.start[k]));}
+ // (1.7.81) more than the stock ACC area, which is the car's: a screen from the phone is not as it came any more
+ editTouched(e){return !e.start||Object.keys(e.start).some(k=>!PS.ACC.includes(k)&&!this.isNow(k,e.start[k]));}
  bcSave(){const e=this.bcEdit;if(!e)return false;if(e.kind==='mode')return this.modeEditEnd(true);if(e.kind==='common'){this.commonSave(e);this.decoShown();return true;}
   this.accKeep(e);if(this.editSame(e)){this.editEnd(e,false);this.decoShown();return true;}const d=e.display==='hud'?'hud':'cluster',pk=BC.PAGES_KEY[d],c=this.config(),all=BC.parse(this.settings.get(pk),{}),f=this.bcFollow;all[e.hmi]=all[e.hmi]||{};
-  const was=all[e.hmi][e.page]||{};all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null);this.settings.set(pk,JSON.stringify(all));
+  const was=all[e.hmi][e.page]||{},mod=!!was.from&&(was.mod===true||this.editTouched(e));all[e.hmi][e.page]=Object.assign({kind:'redline'},this.screenFrom(d,k=>k in c?c[k]:this.settings.get(k)),this.featSave(e),was.from?{from:was.from}:null,was.was?{was:was.was}:null,mod?{mod:true}:null);this.settings.set(pk,JSON.stringify(all));
   // (1.6.94) the settings as they were before, unless it is the page the display shows now: a page set up outside BC mode
   // stayed on the common screen, another page's on the page shown
   this.editEnd(e,!!(e.bc&&e.step===e.page&&f&&f.nowOn(d)&&f.current()===e.page));this.decoShown();return true;}
@@ -591,7 +593,7 @@ class SettingsPage{
   if(save&&!this.editSame(e)){const cur=D.modeSetup(this.config(),d)[e.group];let same=false;
    if(d==='hud'&&!this.modeWhole(cur)){const prev=cur.over||(cur.screen?{d:1,v:{hudAuxConfig:cur.screen.aux}}:null),over=this.modeOwn().keep(get,this.commonRaw(d),prev,k=>e.start[k]);if(!over)same=true;}
    if(same)this.modeSave(d,all=>{all[e.group]={out:'redline'};});
-   else{const c=this.config(),screen=Object.assign(this.screenFrom(d,k=>k in c?c[k]:get(k)),d==='hud'?this.featSave(e):null);this.modeSave(d,all=>{delete all[e.group].over;Object.assign(all[e.group],{out:'redline',screen});});}}
+   else{const c=this.config(),screen=Object.assign(this.screenFrom(d,k=>k in c?c[k]:get(k)),d==='hud'?this.featSave(e):null);const mod=this.editTouched(e);this.modeSave(d,all=>{const g=all[e.group];delete g.over;Object.assign(g,{out:'redline',screen},g.from&&mod?{mod:true}:null);});}}
   // (1.4.10) a value the common screen never had goes back to its default too
   this.editEnd(e,false);this.setPreview(false);this.decoShown();return true;}
  // (1.6.80, the user) a favourite for a drive mode: a press goes round the slots with something in them
@@ -2390,6 +2392,8 @@ class SettingsPage{
  screenKeep(o){this._screenWas=o||null;if(!this.dataDir)return;try{if(o)ST.write(this.dataDir,SCREEN_UNDO,o);else ST.remove(this.dataDir,SCREEN_UNDO);}catch(e){}}
  screenWas(){if(this._screenWas===undefined){let o=null;try{o=this.dataDir?JSON.parse(ST.read(this.dataDir,SCREEN_UNDO)||'null'):null;}catch(e){}this._screenWas=o&&o.was&&o.got&&typeof o.was==='object'&&typeof o.got==='object'?o:null;}
   const o=this._screenWas;return o&&(o.driver||0)===this.screenDriver()?o:null;}
+ // (1.7.81) the common screen taken over: {name, mod: changed since}, or null. A setting it did not know then says nothing
+ commonFrom(){const o=this.screenWas();if(!o)return null;const now=this.screenNow();return {name:String(o.name||''),mod:Object.keys(o.got).some(k=>k in now&&!PS.ACC.includes(k)&&now[k]!==o.got[k])};}
  // before: screenNow() ahead of the change. A second screen over an untouched first one: still back to the driver's own one
  screenTaken(before,name){const old=this.screenWas(),got=this.screenNow(),keys=Object.keys(got),was=old&&keys.every(k=>before[k]===old.got[k])?old.was:before;
   this.screenKeep(keys.some(k=>was[k]!==got[k])?{was,got,name,at:Date.now(),driver:this.screenDriver()}:null);}

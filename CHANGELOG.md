@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.81 (what the marks' colours mean; the names of screens from the phone; phone app and helper unchanged)
+
+- The user, from a mock-up: the first screen of HUD display setting says at the top right what Common, Common + own and Each its own mean; the common one is filled dark green, so that the two greens are told apart. The cards have the marks' colours: As Comfort has Comfort's, BC mode and a favourite the orange. The row of the 0-100 screen and ACC has its name, Features.
+- A drive mode, a BC page and the common screen taken over from the phone show the name the screen has there, with a phone's sign, instead of Received screen (`cardState`; the name was kept already, `from`, and `screen-undo.json` for the common one). Changed in the car since: "edited" (`mod` beside `from`; the common one is compared with what came). Moving the stock ACC area, which is the car's, does not count. A screen by QR has no name.
+- Tested on a PC, not yet in a car. Tests: `screen-names` (new), `car-settings`.
+
 ## HUD Redline 1.7.80 (every layout part on and off; the Calm clock without speed and rpm bar; phone app 1.59, helper 0.15.71)
 
 - The user: the Calm clock showed rpm and speed and they could not be switched off; make the layouts' parts all on / off, in the app too. This takes back 1.6.84's rule that a layout's part has no switch.

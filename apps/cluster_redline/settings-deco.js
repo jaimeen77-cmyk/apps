@@ -25,6 +25,9 @@ const on=k=>c=>c[k]==='on',notOff=k=>c=>!!c[k]&&c[k]!=='off',DETAILS=[
 const hmiOf=cfg=>cfg.bcHmi==='ID8'?'ID8':'ID7';
 
 const CAR=require('./settings-car');
+// (1.7.81, the user, from a mock-up) the colours of the marks (settings-car.js) for what a card says too: the common screen filled
+// dark green, a screen of its own orange. A screen from the phone by the name it has there, changed in the car since: said
+const COMMON=CAR.MARKS.common[1],OWN=CAR.MARKS.own[1],named=(from,mod,color)=>[from,color,{phone:from!==tr('Received screen'),mod:!!mod}];
 module.exports=function(o){   // o: {effective(raw), defaults, defaultOf(schema,k), designName(cfg,d), jam, options, waze, cached, vector}
 const M={
  // ---- the values of a screen
@@ -82,38 +85,49 @@ const M={
   else if(key==='bc-check'){this.open='bcCheck';this.choice=0;if(this.bcDiag)this.bcDiag.start();}
   const i=this.keys().indexOf(key);if(i>=0&&!this.open)this.focus=i;this.changed();},
  modeState(d,g){const cfg=this.config(),e=D.modeSetup(cfg,d)[g],n=MF.numberOf(e.out);
-  const wz=d==='cluster'&&D.groupYield(cfg,g)?' · '+tr('gives way to Map on cluster'):'';if(n)return [tr('Favorite')+' '+n+wz,AMBER];if(e.out==='bc')return [tr('BC mode')+wz,AMBER];if(e.out==='comfort')return [tr('As Comfort'),d==='hud'?GREEN:DIM];
+  const wz=d==='cluster'&&D.groupYield(cfg,g)?' · '+tr('gives way to Map on cluster'):'';if(n)return [tr('Favorite')+' '+n+wz,OWN];if(e.out==='bc')return [tr('BC mode')+wz,OWN];if(e.out==='comfort')return [tr('As Comfort'),d==='hud'?this.modeState(d,'comfort')[1]:DIM];
   if(e.out==='stock')return [tr(d==='hud'?'Stock display':'Stock · Map on cluster'),DIM];
   if(d==='cluster')return [o.designName(this.decoCfg(this.decoValues({d,kind:'mode',group:g})),d)+wz,SOFT];
-  if(this.modeWhole(e))return [tr(e.from?'Received screen':'Own screen'),AMBER];
-  const k=e.screen||e.over?this.decoDiff({d,kind:'mode',group:g}).names.length:0;return k?[tr('{n} different').replace('{n}',k),AMBER]:[tr('Same as common'),GREEN];},
+  if(this.modeWhole(e))return e.from?named(e.from,e.mod,OWN):[tr('Own screen'),OWN];
+  const k=e.screen||e.over?this.decoDiff({d,kind:'mode',group:g}).names.length:0;return k?[tr('{n} different').replace('{n}',k),OWN]:[tr('Same as common'),COMMON];},
  pageState(t){const s=this.decoPage(t);if(s.kind==='yield')return [tr('Stock · Map on cluster'),SOFT];if(s.kind==='keep')return [tr('No change'),DIM];
-  if(t.d==='cluster')return [this.setupName(s),SOFT];if(s.from)return [tr('Received screen'),AMBER];
-  return JSON.stringify(s)===JSON.stringify(BC.DEFAULT_PAGES.hud[t.hmi][t.page])?[tr('First screen'),DIM]:[tr('Own screen'),AMBER];},
+  if(t.d==='cluster')return [this.setupName(s),SOFT];if(s.from)return named(s.from,s.mod,OWN);
+  return JSON.stringify(s)===JSON.stringify(BC.DEFAULT_PAGES.hud[t.hmi][t.page])?[tr('First screen'),DIM]:[tr('Own screen'),OWN];},
  setupName(s){const n=String(s.design||'');return /^rl-/.test(n)&&RL.NAMES[n.slice(3)]?tr(RL.NAMES[n.slice(3)]):tr(o.jam[s.alert==='circle'?'jam-circle':'jam-bar']);},
  pageName(t){const list=BC.PAGES[t.hmi],i=list.findIndex(p=>p[0]===t.page);return tr('{n}.').replace('{n}',i+1)+' '+tr(list[i][1]).replace(/ view$/,'');},
  // something was set before the new menu came: said once, that it is as it was
  decoNotice(){return this.settings.get('decoSeen')!=='on'&&['hudModeSetup','clusterModeSetup','bcPages','bcHudPages'].some(k=>{const v=this.settings.get(k);return !!v&&v!=='{}';});},
  fitText(cv,s,x,y,size,color,room,opt){const z=Object.assign({},LIT,opt);while(size>13&&cv.textWidth(s,size,z)>room)size--;while(s.length>4&&cv.textWidth(s,size,z)>room)s=s.slice(0,-2)+'…';cv.text(s,x,y,size,color,z);},
+ // what a card's screen is, in one line: on the common screen's green, with the phone's sign before a name from there
+ cardState(cv,x,y,w,[state,color,ph]){
+  const full=color===COMMON,ink=full?WHITE:color,icon=ph&&ph.phone?20:0,tail=ph&&ph.mod?' · '+tr('edited'):'',tw=tail?cv.textWidth(tail,19,LIT):0,room=w-(full?40:16)-icon-tw;
+  let s=state,z=19;while(z>(icon?16:13)&&cv.textWidth(s,z,LIT)>room)z--;while(s.length>2&&cv.textWidth(s,z,LIT)>room)s=s.replace(/…$/,'').slice(0,-1)+'…';
+  const sw=cv.textWidth(s,z,LIT),all=icon+sw+tw,x0=x+(w-all)/2;if(full)cv.roundRect(x0-14,y-21,all+28,29,14,COMMON);
+  if(!ph){this.fitText(cv,state,x+w/2,y,19,ink,w-(full?40:16),{align:'center'});return;}
+  if(icon){cv.roundRect(x0,y-17,13,20,3,ink);cv.fillRect(x0+2,y-14,9,12,full?COMMON:'#11151b');}
+  cv.text(s,x0+icon,y,z,ink,LIT);if(tail)cv.text(tail,x0+icon+sw,y,19,ink,LIT);},
+ // (1.7.81, the user) the marks' meaning at the top right of the HUD's first screen. Returns its left edge
+ homeLegend(cv){let r=1536;[['own','Kept for that screen'],['both','Common, or set per mode'],['common','Follows the common one']].forEach(([k,s],i)=>{const w=Math.max(cv.textWidth(tr(s),17,LIT),CAR.markWidth(cv,k,18));r-=w+(i?26:0);CAR.mark(cv,k,r,121,18);cv.text(tr(s),r,154,17,SOFT,LIT);});return r;},
  drawHome(cv,cfg,targets){
   const d=this.display(),hud=d==='hud',hmi=hmiOf(cfg),bcOn=BC.bcOf(k=>cfg[k],d),now=bcOn&&this.bcFollow?this.bcFollow.current():null;
   const btn=(id,label,x,y,w,h,on,max)=>this.button(cv,targets,label,x,y,w,h,()=>this.homeAct(id),on,id,max);
-  const card=(id,x,y,w,name,[state,color],on)=>{btn(id,'',x,y,w,86,on);targets[targets.length-1].label=name;this.fitText(cv,name,x+w/2,y+38,25,WHITE,w-16,{align:'center',font:'bold'});this.fitText(cv,state,x+w/2,y+70,19,color,w-16,{align:'center'});};
+  const card=(id,x,y,w,name,state,on)=>{btn(id,'',x,y,w,86,on);targets[targets.length-1].label=name;this.fitText(cv,name,x+w/2,y+38,25,WHITE,w-16,{align:'center',font:'bold'});this.cardState(cv,x,y+70,w,state);};
+  const right=hud?this.homeLegend(cv)-24:1530,from=hud?this.commonFrom():null;
   const title=tr(hud?'HUD: which screen to change?':'Cluster: which screen to change?');cv.text(title,100,122,28,RED,LIT);
-  {const x=100+cv.textWidth(title,28,LIT)+40;this.fitText(cv,hud?this.hudStatus():this.clusterStatus(),x,120,19,AMBER,1530-x);}
+  {const x=100+cv.textWidth(title,28,LIT)+40;this.fitText(cv,hud?this.hudStatus():this.clusterStatus(),x,120,19,AMBER,right-x);}
   // (1.7.74, the user) a drive mode and a BC page each have their own; what is under them is the common one, or their own
   const own=(name,y)=>{cv.text(tr(name),100,y,19,DIM,LIT);const x=100+cv.textWidth(tr(name),19,LIT)+12;return x+CAR.mark(cv,'own',x,y,16)+16;};
   const x0=own('Drive modes',156),notice=this.decoNotice();
-  if(notice||hud)this.fitText(cv,notice?tr('The menu is new. What you had set is as it was.')+(hud?' '+tr('Set the common screen first, then only the modes that differ.'):''):tr('Set the common screen first, then only the modes that differ.'),x0,156,19,notice?GREEN:SOFT,1530-x0);
+  if(notice||hud)this.fitText(cv,notice?tr('The menu is new. What you had set is as it was.')+(hud?' '+tr('Set the common screen first, then only the modes that differ.'):''):tr('Set the common screen first, then only the modes that differ.'),x0,156,19,notice?GREEN:SOFT,right-x0);
   const modes=(hud?['common']:[]).concat(D.MODE_GROUPS),mw=Math.floor(1452/modes.length);
-  modes.forEach((g,i)=>card('mode-'+g,84+i*mw,166,mw-12,tr(g==='common'?'All modes common':MODES[g]),g==='common'?[tr('Base screen'),SOFT]:this.modeState(d,g),false));
+  modes.forEach((g,i)=>card('mode-'+g,84+i*mw,166,mw-12,tr(g==='common'?'All modes common':MODES[g]),g==='common'?from&&from.name?named(from.name,from.mod,COMMON):[tr('Base screen'),SOFT]:this.modeState(d,g),false));
   cv.text(hmi==='ID8'?'iDrive 8':'iDrive 7',own('BC pages',294),294,19,SOFT,LIT);
   if(bcOn){const put=Date.now()-(this.bcSyncAt||0)<4000&&now===BC.PAGES[hmi][0][0];btn('bc-sync',tr(put?'Page 1 set':'The car shows page 1: match'),560,266,350,42,put,19);}
   else this.fitText(cv,tr('They show in a drive mode set to BC mode'),560,294,18,DIM,680);
   btn('bc-check',tr('BC button check'),1260,266,276,42,false,19);
   const pages=BC.PAGES[hmi],pw=Math.floor(1460/pages.length);
   pages.forEach(([key],i)=>{const t={d,kind:'bc',hmi,page:key};card('page-'+key,84+i*pw,318,pw-10,this.pageName(t),this.pageState(t),now===key);});
-  if(hud){CAR.mark(cv,'both',100,438,16);const x=100+CAR.markWidth(cv,'both',16)+16,out=this.outsideStatus(cfg);if(out)this.fitText(cv,out,x,438,17,AMBER,1180-x);
+  if(hud){cv.text(tr('Features'),100,438,19,DIM,LIT);let x=112+cv.textWidth(tr('Features'),19,LIT);x+=CAR.mark(cv,'both',x,438,16)+16;const out=this.outsideStatus(cfg);if(out)this.fitText(cv,out,x,438,17,AMBER,1180-x);
    const row=(key,label,i)=>{this.button(cv,targets,label,84+i*366,448,356,64,()=>this.activate(this.keys().indexOf(key)),false,key,22);};
    row('hudLaunch',tr('0-100 screen')+': '+tr(cfg.hudLaunch==='on'?'On':'Off'),0);row('hudYieldAcc',tr('Give way to ACC')+': '+tr(cfg.hudYieldAcc==='off'?'Off':'On'),1);
   }else{
@@ -150,7 +164,7 @@ const M={
  // a HUD mode's own things gone: the common screen again, also as it changes later
  followCommon(){const t=this.deco;if(!this.arm('follow'))return;this.modeEntrySet(t.d,t.group,e=>({out:'redline'}));this.modeNote={text:'It follows the common screen again',good:true,at:Date.now()};this.changed();},
  // a BC page: the common features as they are now, copied once; its layout stays
- pageFeatures(){const t=this.deco;if(!this.arm('feat'))return;this.pageSet(t,s=>Object.assign({},s,{features:this.featPack(k=>this.settings.get(k),true,BF.FOLLOW)}));this.modeNote={text:'The common features are copied to this page',good:true,at:Date.now()};this.changed();},
+ pageFeatures(){const t=this.deco;if(!this.arm('feat'))return;this.pageSet(t,s=>Object.assign({},s,{features:this.featPack(k=>this.settings.get(k),true,BF.FOLLOW)},s.from?{mod:true}:null));this.modeNote={text:'The common features are copied to this page',good:true,at:Date.now()};this.changed();},
  pageSet(t,f){const pk=BC.PAGES_KEY[t.d],all=BC.parse(this.settings.get(pk),{});all[t.hmi]=all[t.hmi]||{};const next=f(this.decoPage(t));if(next)all[t.hmi][t.page]=next;else delete all[t.hmi][t.page];this.settings.set(pk,JSON.stringify(all));if(this.bcFollow)try{this.bcFollow.show(t.d);}catch(e){}this.changed();},
  // back to what it was before a screen was taken over from the phone
  beforeTaken(){const t=this.deco;if(t.kind==='common'){this.screenBack();return;}if(!this.arm('taken'))return;

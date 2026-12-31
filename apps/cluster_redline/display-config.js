@@ -383,8 +383,9 @@ function modeSetup(cfg,d){d=dispOf(d);const raw=cfg[d+'ModeSetup']||'{}',k=raw+'
  if(c&&c.k===k)return c.v;const v=buildModeSetup(cfg,d);MODE_BUILT[d]={k,v};return v;}
 function modeSetupCopy(cfg,d){return JSON.parse(JSON.stringify(modeSetup(cfg,d)));}
 // (1.7.9) what a group keeps besides: over (mode-own.js: the HUD's differences from the common screen), waze (the cluster gives way to
-// Waze: on / off), from (the name of the screen taken over from a phone), was (what it had before that: {out, screen, over})
-const MODE_MORE=['over','waze','from','was'],MORE_OK={over:(v,d)=>d==='hud'&&!!v&&typeof v==='object'&&!!v.v&&typeof v.v==='object',waze:(v,d)=>d==='cluster'&&(v==='on'||v==='off'),from:v=>typeof v==='string'&&!!v,was:v=>!!v&&typeof v==='object'};
+// Waze: on / off), from (the name of the screen taken over from a phone), was (what it had before that: {out, screen, over}), mod
+// ((1.7.81) that screen was changed in the car since)
+const MODE_MORE=['over','waze','from','was','mod'],MORE_OK={over:(v,d)=>d==='hud'&&!!v&&typeof v==='object'&&!!v.v&&typeof v.v==='object',waze:(v,d)=>d==='cluster'&&(v==='on'||v==='off'),from:v=>typeof v==='string'&&!!v,was:v=>!!v&&typeof v==='object',mod:v=>v===true};
 function buildModeSetup(cfg,d){const saved=savedSetup(cfg,d);
  const out={};MODE_GROUPS.forEach(g=>{const v=saved[g]||{},ok=MODE_OUTS.concat(g==='other'?['comfort']:[]);out[g]={out:ok.includes(v.out)?v.out:legacyOut(cfg,d,g),screen:screenOk(v.screen)};MODE_MORE.forEach(k=>{if(MORE_OK[k](v[k],d))out[g][k]=v[k];});});return out;}
 /** The setup as it is stored: every group written out, with all it keeps. */

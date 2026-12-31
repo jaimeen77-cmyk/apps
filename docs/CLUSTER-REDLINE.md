@@ -1,4 +1,4 @@
-# HUD Redline 1.7.80 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.81 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.71**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.80** at the top right means it is done.
+4. Open the app: **v1.7.81** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -243,6 +243,9 @@ The mark beside a setting's name says how far it reaches.
 | **One for the car** (blue) | The same in every drive mode and BC page. |
 | **Common + own** (green) | The common one is used, and a drive mode or BC page set apart can keep its own. |
 | **Each its own** (orange) | Each drive mode and BC page has its own. |
+| **Common** (filled dark green) | The common screen as it is. |
+
+What the last three mean also stands at the top right of the HUD display setting's first screen (1.7.81), whose cards have the same colours.
 
 ### 4-1. Settings per driver and greetings
 
@@ -939,7 +942,7 @@ From 1.7.9 you **choose the screen first**, then set its design, extra values, f
 | Suggested arrangement (All modes common) | places the features in use apart from each other; pressed again, as before |
 | Follow the common screen (drive modes) | deletes this mode's own screen; it then follows the common screen again. Pressed twice. With nothing set apart it is dim and reads **Following the common screen** |
 
-- **A mode set up by itself is wholly apart** (1.7.26). Change anything in Sport and its design, extra values, features, places and sizes are all kept for Sport. Changing the common screen or another mode leaves it as it is from then on. The first screen says **Own screen**, or **Received screen** for one taken from the phone; what differs from the common screen has an orange dot on its button.
+- **A mode set up by itself is wholly apart** (1.7.26). Change anything in Sport and its design, extra values, features, places and sizes are all kept for Sport. Changing the common screen or another mode leaves it as it is from then on. The first screen says **Own screen**, or for one taken from the phone the name it has there (1.7.81), with **edited** once it is changed in the car; one that came by QR has no name and says **Received screen**; what differs from the common screen has an orange dot on its button.
 - **A mode never set up by itself** follows the common screen. **Follow the common screen**, pressed twice, takes a mode back to that.
 - **Modes set up before**: up to 1.7.25 only what was changed in a mode was its own and the rest followed the common screen. The first time the app is opened in 1.7.26, such a mode is kept **just as it shows then**, and follows the common screen no more.
 - **Done / Back**: changes are kept at once and **Done** goes back to the first screen. **Back** takes back what was changed since this menu opened (pressed twice); with nothing changed it just leaves.
