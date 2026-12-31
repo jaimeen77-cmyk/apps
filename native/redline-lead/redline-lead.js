@@ -145,6 +145,7 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.64 (app 1.7.65, that G30's probe.txt: the ACC on, its display value never sent): the ACC value check looks wider (acc-check.js); a
 // reader that comes back is told what its process already knows (bus.js)
 // 0.15.65 (app 1.7.67, the user: nothing else to look at?): the ACC value check goes through every service the car offers (acc-sweep.js)
+// 0.15.66 (app 1.7.69): the phone app 1.56 only
 // 0.15.67 (app 1.7.70, the user: the probe log only what it kept before): the ACC value check and its sweep taken out (acc-check.js,
 // acc-sweep.js); probe.txt is the app's CPU and memory, its log, the album covers and cluster-render's state again
 const VERSION = '0.15.67', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
