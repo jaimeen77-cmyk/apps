@@ -91,7 +91,7 @@ function full(raw) {
     // so the Store settings templates stay valid); shiftCap: the cold engine's limit (warm-hud.js)
     out.shiftGoal = GOALS.indexOf(raw.shiftGoal) >= 0 ? raw.shiftGoal : 'accel';
     out.shiftCap = typeof raw.shiftCap === 'number' && raw.shiftCap > 0 ? raw.shiftCap : 0;
-    // (1.7.72) the change point by hand, a word such as 'petrol:6400' (shift-alert.js)
+    // (1.7.73) the change point by hand, a word such as 'petrol:6400' (shift-alert.js)
     ['shiftAtEco', 'shiftAtAccel'].forEach((k) => { out[k] = /^[a-z]+:\d{4}$/.test(raw[k]) ? raw[k] : ''; });
     out.shiftRpm = shiftSpec(out).shift;
     // Cluster yields while route guidance (Waze included) shows on the HUD (kept outside app.json): off / on ('phone';
@@ -113,7 +113,7 @@ function full(raw) {
     out.clusterYieldAcc = 'off';
     out.clusterYieldGuidance = raw.clusterYieldGuidance === 'nosport' ? 'nosport' : raw.clusterYieldGuidance === 'phone' || raw.clusterYieldGuidance === 'any' ? 'phone' : 'off';
     ['redlineRpm', 'maxRpm', 'torqueScale', 'powerScale'].forEach((key) => { out[key] = profile[key]; });
-    // (1.7.72, the user) the change point set by hand for Acceleration: the red zone starts there
+    // (1.7.73, the user) the change point set by hand for Acceleration: the red zone starts there
     if (out.shiftGoal === 'accel') out.redlineRpm = ownAt(out, 'accel') || out.redlineRpm;
     // Fixed request ceiling. Retired saved 12/30/60 fps choices never override it.
     if (Object.prototype.hasOwnProperty.call(raw, 'displayTarget')) out.displayTarget = ['map', 'panel', 'hud'].indexOf(raw.displayTarget) >= 0 ? raw.displayTarget : 'unknown';

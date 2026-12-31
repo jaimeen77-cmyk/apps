@@ -21,7 +21,7 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.72: set the shift alert's rpm yourself
+## 1.7.73: set the shift alert's rpm yourself
 
 - **Basic settings → Vehicle preset → Shift alert** opens a new screen. **Flashes at** changes by 100 rpm with − / +, and **Default** puts it back.
 - Where green, yellow and red start moves with it; a bar shows it.

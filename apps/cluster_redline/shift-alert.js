@@ -14,7 +14,7 @@ const POINTS={
  m:{eco:[2000,2250,2400,2500],accel:[4200,5500,6200,6500]},
 };
 const GOALS=['eco','accel','off'];
-// (1.7.72, the user) the change point by hand, 100 rpm at a time: one for each goal (AT_KEYS), kept with its vehicle type
+// (1.7.73, the user) the change point by hand, 100 rpm at a time: one for each goal (AT_KEYS), kept with its vehicle type
 // ('petrol:6400'; '' or another type's: the table's). Green, yellow and red move by as much. For Acceleration the red zone
 // starts there too (policy.js).
 const AT_KEYS={eco:'shiftAtEco',accel:'shiftAtAccel'},STEP=100,TOP={petrol:7000,hybrid:8000,diesel:6000,m:9000};

@@ -35,7 +35,7 @@ function effective() {
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().powerUnit,'kW');
         hu.handlers.BTN_NEXT();chooseNext();assert.strictEqual(effective().torqueUnit,'kgfm');
         const drawn=()=>new Promise((r)=>setTimeout(r,60));
-        // (1.7.72) the shift alert has its own screen: its buttons exist once it has been drawn
+        // (1.7.73) the shift alert has its own screen: its buttons exist once it has been drawn
         hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();await drawn();hu.handlers.BTN_NEXT();hu.handlers.BTN_VALUE_UP();assert.strictEqual(effective().shiftGoal,'off');
         // (1.7.9) the HUD and cluster tabs: which screen first (the HUD: all modes common, Sport, ...; the cluster: Sport, ...), then
         // its menu, whose first buttons are what shows there: Redline app, Stock

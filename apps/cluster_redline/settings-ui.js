@@ -1337,7 +1337,7 @@ class SettingsPage{
   this.button(cv,local,tr('Danger alerts')+' · '+tr('Position / size'),84,448,700,64,()=>{this.warmReturn=true;this.openLayout('features','Danger');},false,'warm-place');
   this.layoutActions=local;targets.push.apply(targets,local);this.backButton(cv,targets);
  }
- // (1.7.72, the user, from a mock-up) Shift alert: the goal, and where all of it flashes, 100 rpm a press (shift-alert.js)
+ // (1.7.73, the user, from a mock-up) Shift alert: the goal, and where all of it flashes, 100 rpm a press (shift-alert.js)
  drawShift(cv,cfg,targets){
   const local=[],L={literal:true},SA=require('./shift-alert'),goal=cfg.shiftGoal,set=(k,v)=>{this.settings.set(k,v);this.changed();};
   cv.text(tr('Shift alert (S · M gears)'),100,126,32,'#ef4050',L);

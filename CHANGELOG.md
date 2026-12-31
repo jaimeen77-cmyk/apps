@@ -2,7 +2,7 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.72 (the shift alert's rpm by hand)
+## HUD Redline 1.7.73 (the shift alert's rpm by hand)
 
 - A cafe question, brought by the user: in Sport the car changes up just before 6,500 rpm, but the HUD flashes from 6,000. Petrol's points were fixed; the only way was the vehicle type M (6,500), which also takes the scale to 9,000.
 - Vehicle preset → **Shift alert** opens its own screen: Fuel economy / Acceleration / Off, and **Flashes at** with − / + by 100 rpm and Default. Green, yellow and red move by as much; a bar shows where each starts.

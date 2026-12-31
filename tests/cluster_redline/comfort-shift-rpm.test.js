@@ -33,7 +33,7 @@ page.activate(i);show();page.choose(2);show();page.back();assert.strictEqual(val
 let bottom=0;const english=[];const cv=new Canvas(1600,520),text=cv.text;
 cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);bottom=Math.max(bottom,y);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|MGU|cluster|render)\b/g,'')))english.push(shown);return text.apply(this,arguments);};
 page.open=null;page.draw(cv,null,null);page.activate(i);['eco','accel','off'].forEach(g=>{values.shiftGoal=g;page.draw(cv,null,null);});assert(bottom<=515,'inside the screen');
-// (1.7.72) the change point by hand: 100 rpm a press, one for each goal, for its own vehicle type; the red zone with it
+// (1.7.73) the change point by hand: 100 rpm a press, one for each goal, for its own vehicle type; the red zone with it
 {const tap=id=>{const c=new Canvas(1600,520);page.draw(c,null,null);const b=c.targets.find(x=>x.id===id);assert(b,'no '+id);b.act();},now=()=>settings(page.config()),pts=c=>{const s=shiftSpec(c,'S3');return [s.start,s.yellow,s.red,s.shift];};
  values.shiftGoal='accel';for(let n=0;n<4;n++)tap('shift-more');
  assert.strictEqual(values.shiftAtAccel,'petrol:6400');assert.deepStrictEqual(pts(now()),[4300,5500,6100,6400]);assert.strictEqual(now().redlineRpm,6400);assert.strictEqual(now().maxRpm,7000);assert.strictEqual(now().shiftRpm,6400);
