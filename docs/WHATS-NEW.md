@@ -21,6 +21,11 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.68: a screen set to Lane lines opens again
+
+- With a drive mode or a BC page set to **Lane lines** on the cluster, pressing its button did not open its menu. It does now.
+- What the cluster shows is the same. Checked on a PC, not yet in a car.
+
 ## 1.7.67: every signal the car offers, looked at for the cruise control
 
 - For cars whose cruise control the HUD does not notice: with QR log collection's **Probe log** on, probe.txt lists every value of the car that changes only now and then, and the speed, pedal, gap and brakes once a second. Values of a phone, a place or a person are not read.
