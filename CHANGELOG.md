@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.73 (the shift alert's rpm by hand)
+
+- A cafe question, brought by the user: in Sport the car changes up just before 6,500 rpm, but the HUD flashes from 6,000. Petrol's points were fixed; the only way was the vehicle type M (6,500), which also takes the scale to 9,000.
+- Vehicle preset → **Shift alert** opens its own screen: Fuel economy / Acceleration / Off, and **Flashes at** with − / + by 100 rpm and Default. Green, yellow and red move by as much; a bar shows where each starts.
+- Once changed for Acceleration, the red zone starts at the same rpm (HUD and cluster). Fuel economy keeps its own rpm and leaves the red zone. The scale does not change.
+- Kept with its vehicle type (`shiftAtEco`, `shiftAtAccel`, a word such as `petrol:6400`): another type has its own points. Limits: Acceleration 1,500 rpm under the default to 100 under the scale's end; Fuel economy 500 under to 1,500 over. While the engine is cold its lower rpm still comes first.
+- Nothing changes until it is set. Helper and phone app as before (no such setting on the phone, the user's choice). Tested on a PC, not yet in a car. Tests: `comfort-shift-rpm`, `profile-settings`.
+
 ## HUD Redline 1.7.72 (the features' details for each drive mode and BC page, in the car)
 
 - The user: who does not use *All modes common* can set the features' details in the phone app only. True: a drive mode's and a BC page's menu had on / off, place and size; the colours, styles, limits and times were on the common menus alone, which a screen set apart does not follow.
