@@ -2396,7 +2396,7 @@ class SettingsPage{
  screenTaken(before,name){const old=this.screenWas(),got=this.screenNow(),keys=Object.keys(got),was=old&&keys.every(k=>before[k]===old.got[k])?old.was:before;
   this.screenKeep(keys.some(k=>was[k]!==got[k])?{was,got,name,at:Date.now(),driver:this.screenDriver()}:null);}
  screenBack(){const o=this.screenWas(),now=Date.now();if(!o)return;if(!(this.screenArmed&&now-this.screenArmed<FAV_ARM)){this.screenArmed=now;this.changed();return;}
-  this.screenArmed=null;const to={};this.phoneKeys().forEach(k=>{const x=o.was[k];if(x!==undefined&&typeof x===(PS.TEXTS.includes(k)?'string':typeof defaultOf(this.settings.schema,k)))to[k]=x;});
+  this.screenArmed=null;const to={};this.phoneKeys().forEach(k=>{const x=o.was[k];if(x!==undefined&&!PS.ACC.includes(k)&&typeof x===(PS.TEXTS.includes(k)?'string':typeof defaultOf(this.settings.schema,k)))to[k]=x;});
   this.arrangeUndo=null;this.setValues(this.changesTo(to));this.screenKeep(null);if(this.bcFollow)try{this.bcFollow.show();}catch(e){}this.changed();}
  // (1.7.8, the user, from a mock-up) a shared screen without the phone app, iPhones too: the QR of the helper's /screen page
  // (screen-in.js), which leaves the code in the app's data folder; read (share-code.js), shown, and only then taken over.

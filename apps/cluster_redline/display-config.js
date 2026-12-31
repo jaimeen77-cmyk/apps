@@ -80,12 +80,13 @@ function headwayRect(cfg){const s=(cfg.hudHeadwayScale||100)/100,w=Math.round(11
 // (1.4.1) where the stock HUD draws the cruise control (ACC: the car ahead, the gap). While the ACC shows, a HUD lamp over it
 // gives it its place. (1.6.107) measured on the user's photo of the HUD grid (2026-12-26): not the middle (x 344, y 145 before)
 // but left of it, over the car's own speed: the lane x 225-325, y 257-303, the steering wheel to y 325, the set speed to x 342
-const ACC_AREA={x:228,y:173,w:112,h:155};
+// (1.7.79, the user: "a little smaller") its empty top off: y 173-328 before; what the photo shows starts at y 228
+const ACC_AREA={x:228,y:198,w:112,h:130};
 // (1.4.8, the user) the stock ACC's place set by the user (HUD position / size → HUD features → Stock ACC area), from the
-// middle as ever (places set before 1.6.107 stay), ACC_AREA by default; while the ACC shows (and HUD · ACC give way is on), a HUD part over it is hidden
-const ACC_PARTS=[{key:'Acc',label:'Stock ACC area',prefix:'hudAcc',scale:'hudAccScale',w:112,h:155}];
-function accRect(cfg){const s=(cfg.hudAccScale||100)/100,w=Math.round(112*s),h=Math.round(155*s);return grown(cfg,'hudAcc',{x:Math.round((800-w)/2+(cfg.hudAccOffsetX||0)),y:Math.round(145+(cfg.hudAccOffsetY||0)),w,h});}
-Object.assign(defaults,{hudAccOffsetX:ACC_AREA.x-344,hudAccOffsetY:ACC_AREA.y-145,hudAccScale:100});
+// middle as ever (places set before 1.6.107 stay; since 1.7.79 with 25 px less at the top, the bottom where it was), ACC_AREA by default; while the ACC shows (and HUD · ACC give way is on), a HUD part over it is hidden
+const ACC_PARTS=[{key:'Acc',label:'Stock ACC area',prefix:'hudAcc',scale:'hudAccScale',w:112,h:130}];
+function accRect(cfg){const s=(cfg.hudAccScale||100)/100,w=Math.round(112*s),h=Math.round(130*s);return grown(cfg,'hudAcc',{x:Math.round((800-w)/2+(cfg.hudAccOffsetX||0)),y:Math.round(170+(cfg.hudAccOffsetY||0)),w,h});}
+Object.assign(defaults,{hudAccOffsetX:ACC_AREA.x-344,hudAccOffsetY:ACC_AREA.y-170,hudAccScale:100});
 // (1.7.71, the user: "everything that touches the ACC is hidden, only the alerts stay")
 // the turn signals that touch it hidden, each side by itself: a copy of the settings, one for each. Not the blind spot signs, a warning too
 const ACC_SIDES=new WeakMap();

@@ -7,7 +7,7 @@ const Phone = window.Phone || { load: () => window.TEST_LOAD || '{}', save: (t) 
 const root = document.getElementById('app'), MOST = Engine.MOST;
 // (1.18, the user) the tabs in the order they are used: the design, what it shows, then where
 const DESIGN = 0, ITEMS = 1, PLACE = 2;
-let list = [], common = null, small = null, diesel = false, link = 'off', car = null, edit = null, wide = false, wideY = 0, laid = false, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
+let list = [], common = null, small = null, diesel = false, acc = null, link = 'off', car = null, edit = null, wide = false, wideY = 0, laid = false, tab = DESIGN, asking = null, sub = null;   // sub: the way back from a page beside the list and the editor (sharing, receiving)
 const el = (tag, o, ...kids) => { const e = document.createElement(tag); Object.keys(o || {}).forEach((k) => { if (k === 'on') e.className += ' on'; else if (k === 'click') e.addEventListener('click', o[k]); else if (k === 'text') e.textContent = o[k]; else if (k === 'cls') e.className = o[k] + e.className; else if (o[k] !== undefined && (o[k] !== false || k.startsWith('aria-'))) e.setAttribute(k, o[k]); }); kids.flat().forEach((c) => { if (c) e.append(c); }); return e; };
 const btn = (text, click, cls, o) => el('button', Object.assign({ cls: 'btn ' + (cls || ''), click, text }, o)), sizeName = (s) => (s ? '작은 HUD' : '큰 HUD');
 function say(text) { const old = document.querySelector('.said'); if (old) old.remove(); const e = el('div', { cls: 'said', role: 'status', text }); document.body.append(e); setTimeout(() => e.remove(), 2600); }
@@ -19,12 +19,15 @@ const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toStrin
 function load() {
     let v = {}; try { v = JSON.parse(Phone.load() || '{}') || {}; } catch (e) {}
     list = (Array.isArray(v.list) ? v.list : []).map((s) => { const values = s && Engine.check(s.values); return values ? { id: String(s.id || newId()), name: String(s.name || '화면').slice(0, 24), small: s.small === true, savedAt: Number(s.savedAt) || 0, values } : null; }).filter(Boolean).slice(0, MOST);
-    small = typeof v.small === 'boolean' ? v.small : null; isDiesel(v.diesel === true);
+    small = typeof v.small === 'boolean' ? v.small : null; isDiesel(v.diesel === true); acc = v.acc && typeof v.acc === 'object' ? v.acc : null;
     // (1.23) the features' settings last saved; before, the newest screen's
     const last = list.slice().sort((a, b) => b.savedAt - a.savedAt)[0], c = v.common && typeof v.common === 'object' && Engine.check(Object.assign({ hudDesign: 'own' }, v.common)); common = c ? Engine.common(c) : last ? Engine.common(last.values) : null;
 }
 /** False: the phone could not write it (its storage is full). */
-function store() { return Phone.save(JSON.stringify({ v: list.length ? Engine.version(JSON.stringify(list)) : 'none', small, diesel, common, list })); }
+function store() { return Phone.save(JSON.stringify({ v: list.length ? Engine.version(JSON.stringify(list)) : 'none', small, diesel, acc: acc || undefined, common, list })); }
+/** (1.58, the user) the stock ACC area as the car last connected has it: one for the whole car, moved in the car only. */
+function accOf(c) { const v = {}; Engine.ACC.forEach((k) => { if (typeof c.values[k] === 'number') v[k] = c.values[k]; }); return { small: c.small, v }; }
+const showAcc = () => edit.e.carAcc(acc && acc.small === edit.s.small ? acc.v : null);
 /** (1.32, the user) a diesel car: its DPF alert and readouts are offered. As the car last connected said, kept until another says otherwise. */
 function isDiesel(on) { diesel = on; Engine.diesel(on); }
 
@@ -102,7 +105,7 @@ function take() {
 function open(s) { begin(s, false); }
 
 // ---- one screen
-function begin(s, fresh) { edit = { s, fresh, name: s.name, e: new Engine(s.values, s.small), open: new Set() }; edit.e.car = car && car.values || null; edit.common = JSON.stringify(Engine.common(edit.e.values())); edit.was = fresh ? '' : JSON.stringify([s.name, edit.e.values()]); tab = DESIGN; showEdit(); window.scrollTo(0, 0); }
+function begin(s, fresh) { edit = { s, fresh, name: s.name, e: new Engine(s.values, s.small), open: new Set() }; edit.e.car = car && car.values || null; showAcc(); edit.common = JSON.stringify(Engine.common(edit.e.values())); edit.was = fresh ? '' : JSON.stringify([s.name, edit.e.values()]); tab = DESIGN; showEdit(); window.scrollTo(0, 0); }
 const dirty = () => edit && JSON.stringify([edit.name.trim(), edit.e.values()]) !== edit.was;
 function leave() { if (!edit) return; if (!dirty()) return showList(); ask('저장하지 않은 변경이 있습니다', '저장하고 나갈까요?', [['저장', save, 'go'], ['저장하지 않고 나가기', showList], ['계속 꾸미기', () => {}]]); }
 function save() {
@@ -126,7 +129,7 @@ function tools() { edit.tools.replaceChildren(...(tab === PLACE ? [canTurn() ? e
     // (1.33, the user: "the size is gone") one chosen in the list below had its size scrolled away under the picture: now under these buttons, always in sight
     const E = edit.e, one = tab === PLACE && !wide && (E.many || E.part(E.sel)); edit.fit.replaceChildren(...(one ? [E.many ? null : axisRow(E), sizeRow(E)].filter(Boolean) : [])); }
 /** One more chosen, or no longer. */
-function pick(id) { const E = edit.e, n = E.pick(id); refresh(); if (!n.ok) say('꺼져 있거나 보이지 않아 고를 수 없습니다'); else if (n.out.length) say('같이 움직이는 것이라 뺐습니다: ' + n.out.join(', ')); }
+function pick(id) { const E = edit.e, n = E.pick(id); refresh(); if (n.fixed) say(ACC_FIXED); else if (!n.ok) say('꺼져 있거나 보이지 않아 고를 수 없습니다'); else if (n.out.length) say('같이 움직이는 것이라 뺐습니다: ' + n.out.join(', ')); }
 function refresh() { draw(); panel(); lowBar(); tools(); Array.from(edit.seg.children).forEach((b, i) => { b.className = i === tab ? 'on' : ''; b.setAttribute('aria-selected', i === tab); }); document.getElementById('undo').disabled = !edit.e.history.length; }
 function draw() {
     const d = edit.e.draw(), V = d.view, pv = edit.pv; pv.style.width = wide ? Math.floor(Math.min(window.innerWidth, (window.innerHeight - BAR - 2) * V.w / V.h + 2)) + 'px' : ''; const W = pv.clientWidth, k = W / V.w, seen = new Set(); edit.k = k; edit.V = V; pv.style.height = Math.round(V.h * k) + 2 + 'px';
@@ -148,7 +151,7 @@ function touch(pv) {
         const was = E.sel, hit = tab === PLACE ? E.grab(x, y) : E.at(x, y), on = tab === PLACE && hit && hit.id === was;
         if (!hit) return; if (tab !== PLACE) { tab = PLACE; } if (!on) { E.select(hit.id, false); refresh(); window.scrollTo(0, 0); } s = { x, y, m: null, tap: on }; if (hit.on) held = setTimeout(() => { if (!edit || edit.e !== E || !s || s.m) return; s = null; E.several(true, hit.id); refresh(); say('여러 개 선택: 같이 바꿀 것을 더 누르세요'); }, 550); try { pv.setPointerCapture(e.pointerId); } catch (x2) {} e.preventDefault();
     });
-    pv.addEventListener('pointermove', (e) => { if (!s) return; const [x, y] = at(e); if (!s.m) { if (Math.abs(x - s.x) + Math.abs(y - s.y) < 6 / edit.k) return; still(); if (s.fixed) { s = null; return; } s.m = edit.e.dragStart(); if (!s.m) { s = null; return; } } edit.e.drag(s.m, x - s.x, y - s.y); if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (edit) draw(); }); });
+    pv.addEventListener('pointermove', (e) => { if (!s) return; const [x, y] = at(e); if (!s.m) { if (Math.abs(x - s.x) + Math.abs(y - s.y) < 6 / edit.k) return; still(); if (s.fixed) { s = null; return; } s.m = edit.e.dragStart(); if (!s.m) { s = null; if (edit.e.fixed(edit.e.part(edit.e.sel))) say(ACC_FIXED); return; } } edit.e.drag(s.m, x - s.x, y - s.y); if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (edit) draw(); }); });
     const end = () => { still(); if (s && s.m) { edit.e.settle(); refresh(); } s = null; }; pv.addEventListener('pointerup', () => { if (s && s.pick && !s.m) { const id = s.pick; s = null; return pick(id); } const c = s && !s.m && s.tap && edit.e.tapped(s.x, s.y); if (c) { edit.e.select(c.id); refresh(); } end(); }); pv.addEventListener('pointercancel', end);
 }
 // (1.17, the user: "pressing one goes back up to the size, and finding it again takes time") one chosen in the list stays under the finger,
@@ -196,9 +199,9 @@ function panel() {
     if (E.many) {
         const l = E.chosen(); kids.push(el('div', { cls: 'h', text: l.length ? l.length + '개 선택 (' + l.map((x) => E.nameOf(x)).join(', ') + ')' : '여러 개 선택' }), moveRow(E), el('div', { cls: 'note', text: l.length ? '고른 것 하나를 끌면 간격 그대로 같이 움직입니다. 다시 누르면 빠집니다. 크기를 밀면 모두 같은 비율로 커지고 작아집니다. 가로나 세로만은 하나씩 골라 바꿉니다.' : '그림이나 아래 목록에서 같이 옮기거나 크기를 바꿀 것을 모두 누르세요.' }), l.length ? el('div', { cls: 'two' }, btn('처음 위치로', () => { E.first(); refresh(); }), btn('선택 모두 풀기', () => { E.many = []; refresh(); })) : null);
     } else if (c) {
-        const z = E.size(), col = E.colours(); kids.push(el('div', { cls: 'h', text: E.nameOf(c) }), moveRow(E));
+        const z = E.size(), col = E.colours(), still = E.fixed(c); kids.push(el('div', { cls: 'h', text: E.nameOf(c) }), moveRow(E));
         if (col) kids.push(el('div', { cls: 'chips', style: 'padding:6px 4px' }, col.list.map((o) => el('button', { cls: 'dot' + (o.id === col.now ? ' on' : ''), style: '--c:' + o.hex, text: o.name, click: () => { col.set(o.id); refresh(); } }))));
-        kids.push(el('div', { cls: 'note', text: [!c.on ? '꺼져 있습니다. 켜면 옮길 수 있습니다.' : `그림에서 손가락으로 끌어 옮깁니다. 겹쳐 있으면 같은 곳을 한 번 더 눌러 다른 것을 고릅니다.${c.feature && z ? ` 가장 크게 ${z.hi} %까지 됩니다.` : ''}`, HINT[c.key] ? HINT[c.key] + '.' : c.feature && c.chip.p.kind !== 'msg' && Options.when(E, c) ? Options.when(E, c) + '.' : '', c.chip.p.kind === 'msg' ? '카톡, 문자, 전화가 올 때만 같은 자리에 나옵니다. 하나씩 켜고 끄는 것은 표시 항목에서 합니다.' : ''].join(' ').trim() }), el('div', { cls: 'two' }, btn('처음 위치로', () => { E.first(); refresh(); }), !c.feature ? (MARK.test(c.key) ? btn('끄기', () => { E.setExtra('mark', false); refresh(); say('M 마크를 껐습니다'); }) : null) : c.on ? btn('끄기', () => { const n = E.nameOf(c); E.turnOff(c); refresh(); say(n + '을(를) 껐습니다'); }) : btn('켜기', () => { E.toggle(c.id, true); refresh(); })));
+        kids.push(el('div', { cls: 'note', text: [still ? '' : !c.on ? '꺼져 있습니다. 켜면 옮길 수 있습니다.' : `그림에서 손가락으로 끌어 옮깁니다. 겹쳐 있으면 같은 곳을 한 번 더 눌러 다른 것을 고릅니다.${c.feature && z ? ` 가장 크게 ${z.hi} %까지 됩니다.` : ''}`, HINT[c.key] ? HINT[c.key] + '.' : c.feature && c.chip.p.kind !== 'msg' && Options.when(E, c) ? Options.when(E, c) + '.' : '', c.chip.p.kind === 'msg' ? '카톡, 문자, 전화가 올 때만 같은 자리에 나옵니다. 하나씩 켜고 끄는 것은 표시 항목에서 합니다.' : ''].join(' ').trim() }), el('div', { cls: 'two' }, still ? null : btn('처음 위치로', () => { E.first(); refresh(); }), !c.feature ? (MARK.test(c.key) ? btn('끄기', () => { E.setExtra('mark', false); refresh(); say('M 마크를 껐습니다'); }) : null) : c.on ? btn('끄기', () => { const n = E.nameOf(c); E.turnOff(c); refresh(); say(n + '을(를) 껐습니다'); }) : btn('켜기', () => { E.toggle(c.id, true); refresh(); })));
     } else kids.push(el('div', { cls: 'note', text: '그림에서 옮길 것을 누르거나 아래에서 고르세요. 그림에서 길게 누르면 여러 개를 고를 수 있습니다.' }));
     const layout = E.design() !== 'none'; kids.push(layout ? el('div', { cls: 'h', text: '레이아웃' }) : null, layout ? el('div', { cls: 'chips' }, [E.whole()].filter(Boolean).concat(E.layoutParts()).map(chip), E.markPart() ? null : el('button', { cls: 'dim', text: '+ M 마크', click: () => { E.setExtra('mark', true); if (E.many) { const m = E.markPart(); E.sel = null; if (m && m.on) E.pick(m.id); } refresh(); window.scrollTo(0, 0); } })) : null, el('div', { cls: 'h', text: '켜진 기능' }), el('div', { cls: 'chips' }, E.movable().map((f) => [f].concat(E.sides(f))).flat().map(chip)), el('div', { cls: 'note', text: '빗금은 차가 순정 속도, 표지, 크루즈(ACC)를 보여 주는 자리입니다. 차마다 조금 다를 수 있으니 비워 두는 것이 좋습니다.' }), btn('추천 배치', () => { const r = E.suggest(); refresh(); say(r.left.length ? '자리가 모자라 아직 겹칩니다: ' + r.left.join(', ') : r.speed ? '겹치지 않게 놓았지만 순정 속도를 가릴 수 있습니다' : '켜진 기능을 겹치지 않게 놓았습니다'); })); b.replaceChildren(...kids.filter(Boolean));
 }
@@ -221,7 +224,8 @@ function feature(E, f) {
 const NAMES = { Blind: '측후방 경고' };
 const MARK = /^(Rl)?Mark$/, EXTRA = { mark: '켜면 배치에서 옮기고 크기를 바꿀 수 있습니다', nixie: '기어, 회전수처럼 큰 흰 숫자(부가정보만에서는 부가정보 값)를 진공관 시계처럼 보여 줍니다. 낮에는 굵고 밝게, 해가 지면 은은하게 나옵니다' };
 const HINT = { Hour: '어떤 소리로 울릴지는 차의 정각 알림이나 경고 소리에서 들어 보고 고릅니다', ZoomMap: '차에 Maps on cluster 앱이 있어야 나옵니다. 지도 맞추기(칼리브레이션)는 차의 기본설정 → 차량 설정 → 카메라 · 확대지도에서 합니다',
-    Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 옮겨도 순정 표시는 그대로이고, 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다' };
+    Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다. 자리와 크기는 모든 화면이 같이 쓰는 전역 설정이라 차의 기본설정 → 차량 설정 → HUD · 계기판 → 순정 ACC 자리에서 바꿉니다' };
+const ACC_FIXED = '순정 ACC 자리는 전역 설정이라 차에서 바꿉니다';
 function design(b) {
     const E = edit.e, now = E.design(), a = E.aux();
     if (!b.querySelector('#aux') || b.dataset.tab !== 'd') { b.dataset.tab = 'd'; b.replaceChildren(el('div', { cls: 'h', text: 'HUD 모양' }), el('div', { cls: 'grid' }, E.designs().map((d) => { const i = el('i'); const x = el('button', { 'data-id': d.id, click: () => { E.setDesign(d.id); refresh(); } }, i, d.name); if (d.id === 'none') { i.className = 'only'; i.textContent = '기능만 표시'; } else setTimeout(() => picture(i, 'd' + d.id + E.small, () => { const v = new Engine(null, E.small); v.setDesign(d.id); const c = v.values(); return Engine.thumb(c, E.small, false); }, E.small ? [155, 0, 565, 190, 858] : [8, 0, 554, 190, 562]), 0); return x; })), el('div', { id: 'aux' })); }
@@ -280,7 +284,7 @@ function showGot(g, mine) {
 let picks = 0; window.fromPicture = () => { if (!edit) fromPhoto('picked?' + ++picks); };
 /** The clipboard's text, after 코드 붙여넣기. */
 window.fromClipboard = (t) => { if (!edit) got(t, '복사한 코드가 없습니다. 받은 코드를 먼저 복사하세요'); };
-window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car) { const d = typeof car.diesel === 'boolean' ? car.diesel : diesel, other = d !== diesel; if (other) { isDiesel(d); thumbs.clear(); } if (other || small !== car.small) { small = car.small; store(); } if (other && edit && !sub) refresh(); } } if (!edit && !sub) { const b = document.getElementById('take'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
+window.fromPhone = (t) => { let v = {}; try { v = typeof t === 'string' ? JSON.parse(t) : t; } catch (e) { return; } link = v.link || 'off'; if ('car' in v) { car = v.car && v.car.values ? v.car : null; if (car) { const d = typeof car.diesel === 'boolean' ? car.diesel : diesel, other = d !== diesel; if (other) { isDiesel(d); thumbs.clear(); } if (other || small !== car.small) { small = car.small; store(); } const at = accOf(car), moved = JSON.stringify(at) !== JSON.stringify(acc); if (moved) { acc = at; store(); if (edit) showAcc(); } if ((other || moved) && edit && !sub) refresh(); } } if (!edit && !sub) { const b = document.getElementById('take'); if (b) b.disabled = list.length >= MOST || !car; showState(); } };
 /** The back key: true when it was used here. */
 window.goBack = () => { if (asking) { closeAsk(); return true; } if (sub) { sub(); return true; } if (wide && laid) { lay(false); return true; } if (edit) { leave(); return true; } return false; };
 /** (1.29, the user: "a press lays it down and brings it back, with the phone's auto-rotate off too") the phone app turns the

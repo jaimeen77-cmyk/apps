@@ -35,7 +35,7 @@ assert.strictEqual(colourOf({id:63,color:15}),null);assert.strictEqual(colourOf(
  assert(!D.overlaps(D.headwayRect(c),D.ACC_AREA),'1.6.107: the stock ACC is left of the headway');
  assert(!D.overlaps(lr,D.ACC_AREA),'the light is not');
  // (1.4.8) the area set by the user: the measured one by default (1.6.107), from the middle once set, moved with its Position / size
- assert.deepStrictEqual(D.accRect(c),D.ACC_AREA,'the measured place by default');assert.deepStrictEqual(D.accRect(settings({hudAccOffsetX:0,hudAccOffsetY:0})),{x:344,y:145,w:112,h:155},'one set before stays');assert(D.overlaps(D.headwayRect(settings({hudHeadwayOffsetX:-100})),D.accRect(c)));
+ assert.deepStrictEqual(D.accRect(c),D.ACC_AREA,'the measured place by default');assert.deepStrictEqual(D.accRect(settings({hudAccOffsetX:0,hudAccOffsetY:0})),{x:344,y:170,w:112,h:130},'one set before stays');assert(D.overlaps(D.headwayRect(settings({hudHeadwayOffsetX:-100})),D.accRect(c)));
  {const m=settings({hudAccOffsetX:200});assert(!D.overlaps(D.headwayRect(m),D.accRect(m)),'moved off: the headway keeps showing');const big=settings({hudAccScale:150});assert(D.accRect(big).w===168);}
  // (1.4.8, the user's bug) the ACC no longer pauses HUD · hide Waze (with it on, the Waze hiding seemed not to work)
  assert(!/accHud/.test(require('fs').readFileSync(path.join(__dirname,'../../apps/cluster_redline/outputs.js'),'utf8')),'the Waze hiding as set, ACC or not');
