@@ -42,7 +42,9 @@ function demand(base,mode,eDrive){
  if(ed&&(rpmFace||enabled&&cfg.electricCheck==='on'))add('de.bmw.infotainment.drivingexcitement.Efficiencytainment2','statusPowerRelativHybrid');
  // (1.7.45) our speed with it: what the battery gives a standing car is not the motor's (hv-power.js)
  if(electric||ed&&(rpmFace||enabled&&cfg.electricCheck==='on'))add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
- if(arNav||guide||laneFace)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
+ // (1.7.80) the Calm clock's speed asks for it itself: it was empty with every feature that reads our speed off
+ const calm=faces.some(d=>cfg[d+'Design']==='rl-calm'&&!cfg[d+'RpmGaugeHidden']&&!D.partHidden(cfg,d,'RlSpeed'));
+ if(arNav||guide||laneFace||calm)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.42, an ID 6.5 driver's road-alerts.log: speed null on every line, the vehicle alerts off) the lead-car headway
  // (its time gap and the moving-off alert's standing) reads our speed too: asked for whenever it is on, not only with
  // the vehicle alerts, the AR layout or the 0-100 screen

@@ -6,7 +6,7 @@ const stage=process.argv[2];if(!stage){console.log('SKIP: adjust-notes needs a b
 const js=path.join(stage,'source/javascript');
 const {Canvas}=require(path.join(js,'kit/canvas'));const {SettingsPage}=require(path.join(js,'settings-ui'));const D=require(path.join(js,'display-config'));
 const spec=JSON.parse(fs.readFileSync(path.join(js,'kit/app-spec.json'),'utf8'));
-function open(design){const v={};spec.settings.forEach(s=>v[s.key]=s.default);Object.keys(D.defaults).forEach(k=>{if(v[k]===undefined)v[k]=D.defaults[k];});v.hudDesign=design;
+function open(design){const v={};spec.settings.forEach(s=>v[s.key]=s.default);Object.keys(D.defaults).forEach(k=>{if(v[k]===undefined)v[k]=D.defaults[k];});v.hudDesign=design;v.hudRlCalmSpeedHidden=false;   // (1.7.80) the Calm clock's speed is off until switched on
  const page=new SettingsPage({schema:spec.settings,get:k=>v[k],set:(k,x)=>v[k]=x,setMany:o=>Object.assign(v,o),onChange(){}},()=>{},spec.version);page.selectTab(0);page.openPlace('hud');return {v,page};}
 const texts=(page)=>{const out=[],cv=new Canvas(1600,520),t=cv.text.bind(cv);cv.text=(s,x,y,size,col,o)=>{out.push({s:String(s),col});return t(s,x,y,size,col,o);};page.draw(cv);return out;};
 // Size up to the limit: then the red note

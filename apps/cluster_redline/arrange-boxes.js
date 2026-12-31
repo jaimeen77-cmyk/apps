@@ -87,7 +87,7 @@ function rectOf(cfg, k, key) {
 /** The layout's parts with their places: [{ key, r }], the ones shown (a Redline layout; the default design has one, whole). */
 function faceRects(cfg) {
     const HUD = require('./hud-draw'), face = placement(cfg, 'hud', HUD);
-    if (cfg.hudRpmGaugeHidden) return [];
+    if (!D.faceVisible(cfg, 'hud')) return [];
     if (!RL.active(cfg)) return [{ key: '', r: Object.assign({}, face, { y: Math.min(face.th - face.h, face.y + 30) }) }];   // (hud-compose OWN_DY)
     return RL.placed({ config: cfg, rpm: 0, gear: '--', aux: {} }, RL.rect(cfg, face, 'hud'), 'hud', face).map((e) => ({ key: e.key, r: e.r }));
 }
@@ -96,7 +96,7 @@ function boxes(cfg, pv) {
     // the preview's Msg: the one place of a phone's messages and calls
     const part = pv.part || '', all = D.partsOf(pv), links = FEATURE_PARTS.filter((p) => p.kind === 'msg'), out = [], both = all.some((p) => /^(Turn|Blind)/.test(p));
     const isFace = !!part && part !== 'Msg' && !FEATURE_PARTS.some((p) => p.key === part);
-    if (isFace) cfg = Object.assign({}, cfg, { ['hud' + part + 'Hidden']: false }, /^RlRead[A-D]$/.test(part) ? { hudRlReadSplit: true, hudRlReadHidden: false } : null);   // drawn though hidden, while it is placed
+    if (isFace) cfg = Object.assign({}, cfg, D.partShown(cfg, 'hud', part), /^RlRead[A-D]$/.test(part) ? { hudRlReadSplit: true, hudRlReadHidden: false } : null);   // drawn though hidden, while it is placed
     const labels = {}; D.partsFor('hud', cfg).forEach((p) => { labels[p.key] = p.label; });
     // the whole layout selected, or a part of the default design (drawn whole): no outline over it
     const whole = isFace && (part === 'RpmGauge' || !RL.active(cfg));

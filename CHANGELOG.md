@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.80 (every layout part on and off; the Calm clock without speed and rpm bar; phone app 1.59, helper 0.15.71)
+
+- The user: the Calm clock showed rpm and speed and they could not be switched off; make the layouts' parts all on / off, in the app too. This takes back 1.6.84's rule that a layout's part has no switch.
+- Every part of every layout, on the HUD and the cluster, has Turn feature on / off, also in a drive mode's and a BC page's own screen. A part that is off is dim and is not moved or sized. Not: Whole layout, and AR navigation's arrow. Switching on one readout of a group that was off brings back that one only.
+- Calm clock on the HUD: our speed and the rpm bar are off until switched on (`hudRlCalmSpeedHidden`, `hudRlCalmGaugeHidden`, switches of their own, so the same parts of other layouts are not touched). A mode's screen, BC page or phone screen saved before has them off as well. The cluster's stays. Switched on, the speed is asked of the car by itself; it was empty with every feature off that reads it.
+- The layout pictures in the settings show the speed, as the HUD does (their sample had none), and leave out the parts switched off.
+- Phone app 1.59: Shown items has the layout's parts, the M mark and the nixie digits as names side by side with a red light; Arrange has Off / On for a part.
+- Tested on a PC, not yet in a car. Tests: `layout-part-switch` (new), `hud-arrange`, `visibility-v4`, `adjust-notes`, `phone-share`.
+
 ## HUD Redline 1.7.79 (the stock ACC area a little smaller, fixed on the phone; phone app 1.58, helper 0.15.70)
 
 - The user: make the box a little smaller, and on the phone leave it as the car's one setting, neither moved nor sized. The stock ACC area is 112 x 130 instead of 112 x 155: its top, empty on the photo it was measured from (the picture starts at y 228), is off; the bottom and the sides stay, and the stored places mean the same (a box sized by hand loses the same part).

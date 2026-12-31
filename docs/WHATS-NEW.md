@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.58) on the phone. Update the lead-car helper to 0.15.70 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.59) on the phone. Update the lead-car helper to 0.15.71 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.80: every part of a layout on and off, the Calm clock without speed and rpm
+
+- **Every layout's parts** (gear, gauge, rpm figure, clock, speed, each readout) are switched on and off one by one: in **Features on / off · place · size** select one and press **Turn feature on / off**. A part that is off has a dim name. The same on the cluster, and for each drive mode and BC page by itself.
+- **Calm clock on the HUD**: the speed and the rpm bar are off from now on. Switch them on the same way if you want them; the rpm bar shows in S and M only. The cluster's Calm clock stays as it was.
+- Phone app 1.59: **표시 항목** (Shown items) lists the layout's parts as names side by side. Pressed, a red light comes on and the part is on the HUD; pressed again, it is off.
+- Update the lead-car helper to 0.15.71 and the phone app to 1.59 as well. Tested on a PC, not yet in a car.
 
 ## 1.7.79: the stock ACC area a little smaller, and only shown in the phone app
 
