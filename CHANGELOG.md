@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.66 (value check: every service the car offers, for the ACC)
+
+- The G30's probe.txt from 1.7.65: 16 of 147 values came, the ACC display again never. What changed while driving (the gap, the brakes, standing still, the trajectory) changes without the ACC too. The user: nothing else to look at?
+- Probe log on (helper 0.15.65, new module `acc-sweep.js`): the car's whole catalog is asked in batches for what it offers (about 2 minutes), the offered values read for 40 s, those that come often or are large left out, then the changes of the rest kept with their times. The values that change seldom come first in probe.txt's *ACC check*: a value going on and off with the ACC stands out there.
+- And the speed, the accelerator, the gap and the brakes, a line a second while something changes, to see where the car held its speed by itself.
+- Left out by name: a person, a phone, media, a place or a route, the network. A value holding text is not kept, whatever its name.
+- *ACC check* keeps 600 changes a value (60 before): the first minutes of the gap had gone from that log.
+- When the HUD gives way is as before. More load on the head unit while the probe log is on. Tested on a PC with a stand-in for the car, not yet in a car. Tests: `acc-sweep`, `acc-check`.
+
 ## HUD Redline 1.7.65 (value check: another value that tells the ACC is on)
 
 - The G30's probe.txt from 1.7.62, the ACC on in it: the car offers the ACC display the app reads (FASuS 0xb50e, 0x8002, instance 1), but it never came in 24 minutes, not even once; 0x8001 of the same service came. No other cruise control value came either.

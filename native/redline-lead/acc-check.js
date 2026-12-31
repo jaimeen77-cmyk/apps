@@ -13,9 +13,10 @@ const SID = '0xb50e', EVENT = '0x8002', MAIN = '0xb50e:1:1:2:0x8002:f', ANY = 65
 // the interfaces read whole when small (the traffic sign display carries the set speed and the ACC's symbol), and the members read anywhere
 const NAME = /trafficsigndisplaycontrol|hmicontrolad$|cruisecontrol|\.acc$/i;
 const MEMBER = /xcc|cruise|longitudinalguid|assistancelongitudinal|drivingassistentsystemsmode|^statusfas$|^statusidrivefas/i;
-const SMALL = 14, MOST = 150, CHANGES = 60, BUSY = 6, HEX = 128;
+const SMALL = 14, MOST = 150, CHANGES = 600, BUSY = 6, HEX = 128;
 // (0.15.64) the wider look, in this order; never a position, a route, a person, a phone or a camera picture, nor the parking distances
 const WIDE = [/\.fasus\.fasus$/i, /gapvehicle|keepdistance/i, /steeringwheelpushbutton/i, /assisteddriving|driverassist|drivingassist|dassfunctions|speedlimit|limiter|longitudinal|tempomat/i, /vehiclestabilizationmanagement/i];
+// (0.15.65) 600 changes each, not 60: the gap's first minutes had gone from that car's log
 const NEVER = /navigation|positioning|\.map\.|phone|account|profile|facetracking|svsrecorder|camera|\.pad\.|parking/i, SKIP = /pdc|parking|sideprotection|inductive|objectdata|audiovolume|telephone|ptt/i;
 const hex = X.hex, clock = (t) => new Date(t).toISOString().slice(11, 19);
 class AccCheck {
@@ -26,8 +27,9 @@ class AccCheck {
     start(now) {
         this.reset(); this.on = true; this.since = now || Date.now(); this.child = 'starting';
         this.list = [{ key: SID + ' ' + EVENT, name: 'FASuS.displayDriverAssistenceSystemLongitudinalGuidance', spec: MAIN }];
-        let f = null; try { f = X.find(this.catalog, this.root, (name, m) => NAME.test(name) || WIDE.some((re) => re.test(name)) || m.some((x) => MEMBER.test(x.name))); } catch (e) { this.errors.push('catalog: ' + String(e.message || e).slice(0, 100)); }
-        this.found = f;
+        let f = null; try { f = X.find(this.catalog, this.root, () => true); } catch (e) { this.errors.push('catalog: ' + String(e.message || e).slice(0, 100)); }
+        const whole = f ? f.list : []; if (f) f.list = f.list.filter((i) => NAME.test(i.name) || WIDE.some((re) => re.test(i.name)) || i.members.some((x) => MEMBER.test(x.name)));
+        this.found = f; this.whole = whole;   // (0.15.65) all of them, for acc-sweep.js
         const take = (list, want) => list.forEach((i) => { if (i.major === null) return; const inst = i.instances[0];
             i.members.filter((m) => m.id !== null && m.group !== null && want(i, m)).forEach((m) => {
                 const key = hex(i.sid) + ' ' + hex(m.id); if (this.list.length >= MOST || this.list.some((x) => x.key === key)) return;
@@ -37,7 +39,7 @@ class AccCheck {
         return this.list.map((x) => x.spec);
     }
     /** Switched off or no longer asked for: what was read stays readable (the engine off before the phone took probe.txt). */
-    stop(now) { if (this.on && (Object.keys(this.seen).length || !this.before)) this.before = this.text(now, true); this.on = false; this.reset(); }
+    stop(now, more) { if (this.on && (Object.keys(this.seen).length || !this.before)) this.before = this.text(now, true, null, more); this.on = false; this.reset(); }
     /** A line of the any-instance look. Returns an instance other than 1 that offers it, once, or null. */
     anyLine(l) { const p = l.split(' '); if (p[0] !== 'av' || p[1] !== SID || p.length < 4) return null; const n = Number(p[2]), was = this.any[n]; this.any[n] = p[3] === '1'; return this.any[n] && was === undefined && n !== 1 && n !== ANY ? n : null; }
     /** A line of redline-someip; inst: the ACC display on another instance than 1. */
@@ -56,11 +58,11 @@ class AccCheck {
         if (note === s.last) return; s.last = note; s.changes.push(clock(now) + ' ' + note); if (s.changes.length > CHANGES) s.changes.shift();
     }
     /** probe.txt's part. app: the state the app's own ACC reading is in ({on, child, avail, rx}). */
-    text(now, over, app) {
+    text(now, over, app, more) {
         if (!this.on) return this.before || '';
         now = now || Date.now(); const yes = (v) => (v === undefined || v === null ? '?' : v ? 'yes' : 'NO'), age = (s) => (s ? s.n + ' received, the last ' + Math.round((now - s.at) / 1000) + ' s ago' : 'nothing received');
         const other = Object.keys(this.any).filter((n) => Number(n) !== ANY && Number(n) !== 1 && this.any[n]);
-        const out = ['', '## ACC check (0.15.64; times UTC): the ACC on, then off, note when', (over ? 'ended ' : 'now ') + clock(now) + ' · running since ' + clock(this.since) + ' · reader ' + this.child];
+        const out = ['', '## ACC check (0.15.65; times UTC): the ACC on, then off, note when', (over ? 'ended ' : 'now ') + clock(now) + ' · running since ' + clock(this.since) + ' · reader ' + this.child];
         if (app) out.push('the app: ' + (app.on ? app.child + ' · offered ' + yes(app.avail) + ' · received ' + app.rx : 'not asked (HUD give way to ACC off on the screen now)'));
         out.push('the ACC display the app reads (' + SID + ' ' + EVENT + ', instance 1): offered ' + yes(this.avail[SID]) + ' · ' + age(this.seen[SID + ' ' + EVENT]) + ' · offered on other instances: ' + (other.length ? other.join(', ') : 'none'));
         out.push('the car\'s list: ' + (this.found ? (this.found.catalog ? 'catalog read' : 'no catalog') + ', ' + this.found.total + ' interfaces' : 'not read'));
@@ -73,6 +75,7 @@ class AccCheck {
             if (s) s.changes.forEach((c) => out.push('    ' + c)); });
         [['offered, nothing received', true], ['not offered', false], ['not known if offered', undefined]].forEach(([t, v]) => { const l = none.filter((x) => avOf(x) === v); if (l.length) out.push(t + ' (' + l.length + '): ' + l.map((x) => x.key + ' ' + x.name).join(', ')); });
         this.errors.forEach((e) => out.push('error: ' + e));
+        if (more) out.push(more);
         if (!over && this.before) out.push('', 'the run before:' + this.before);
         return out.join('\n') + '\n';
     }
