@@ -5,11 +5,12 @@ const { shiftGear } = require('./shift-alert');
 const { Telemetry } = require('./telemetry');
 const { UploadPacer } = require('./upload');
 const { placement } = require('./layout');
+const BOX = require('./hud-box');
 const FB = require('./flipbook'), { Flipbook } = FB, { PictureLayer } = require('./picture-layer');
 // Only these exact server contracts describe a lost layer or temporary
 // resource/attachment failure. Malformed frames, unsupported targets, native
 // slot refusals and guard decisions must not become retry loops.
-const RETRY_MS = [2000, 5000, 10000];
+const RETRY_MS = [2000, 5000, 10000], AGAIN_MS = 30000;   // (1.7.77) then every AGAIN_MS, as the overlays (overlay-hold.js): it stopped for good after the third
 // (1.6.29) Evening mode: the colour added to the frame's bright parts as they are sent (evening.js)
 let EVENING = null; try { EVENING = require('./evening'); } catch (e) {}
 let SWEEP = null; try { SWEEP = require('./sweep'); } catch (e) {}   // (1.6.30) the start-up sweep
@@ -40,6 +41,7 @@ class Controller {
         this.flips = {};
         this.targetName = null; this.targetStates = {}; this.paintKey = null;
         this.renderCache = null;
+        this.tight = false; this.box = null;   // (1.7.77) hud-box.js: the HUD's picture only as large as what is drawn, once the whole one was refused
         this.now = 0; this.failure = null; this.healthySince = null; this.layerReason = '';
         client.on('disconnected', () => { this.hide(); this.targetStates = {}; this.policy.reset(); this.telemetry.clear(); this.gear = '--'; this.gearMode = null; });
         client.on('refused', (op, ref, reason) => {
@@ -48,7 +50,7 @@ class Controller {
             if (op === 'drop' || (ref && ref !== this.ref)) return;
             this.fail(op, reason);
         });
-        client.on('ready', () => { this.hide(); this.targetStates = {}; this.policy.reset(); this.refused = false; this.failure = null; });
+        client.on('ready', () => { this.hide(); this.targetStates = {}; this.policy.reset(); this.refused = false; this.failure = null; this.tight = false; this.box = null; });
         client.on('layer', (ref, state, reason) => {
             if (ref !== this.ref) return;
             this.layerState = state; this.layerReason = reason || '';
@@ -92,7 +94,8 @@ class Controller {
         const retryable = transientFailure(op, reason || '');
         this.failure = { op: op || '', reason: reason || '', retryable: retryable,
             attempts: attempts, exhausted: retryable && attempts >= RETRY_MS.length,
-            nextAt: retryable && attempts < RETRY_MS.length ? this.now + RETRY_MS[attempts] : null };
+            nextAt: retryable ? this.now + (attempts < RETRY_MS.length ? RETRY_MS[attempts] : AGAIN_MS) : null };
+        if (retryable && BOX.MEMORY.indexOf(reason) >= 0 && this.targetName === 'hud') this.tight = true;
         this.hide(); this.refused = true;
     }
     tick(now, config) {
@@ -108,7 +111,7 @@ class Controller {
         // Rebuild only our failed image, with fresh live data and a bounded
         // backoff. Native acquisition/parking/lock recovery stays native; no
         // periodic layer churn, service restart or guard reset is performed.
-        if (this.refused && this.failure && this.failure.retryable && !this.failure.exhausted &&
+        if (this.refused && this.failure && this.failure.retryable &&
             now >= this.failure.nextAt && !otherOwns && this.policy.evaluate(now, this.client.ready, cfg,this.requiresRpm).show) {
             this.refused = false; this.failure.attempts++; this.failure.nextAt = null;
         }
@@ -177,12 +180,13 @@ class Controller {
             else this.hide();
         }
         this.placementKey = placementKey;
-        if (!this.ref) {
+        const tight = this.tight && hud && !!painter.fullTarget;
+        const make = (at) => {
             // Preserve alpha inside the image too; shrink its footprint so the
             // frame/text do not extend into the factory dials as 0.5.0 did.
             const lifted = hud && !!this.lifted;   // (1.7.39) others-off.js
-            this.ref = this.client.image({ target: cfg.displayTarget, klass: panel || lifted ? 'overlay' : 'content', z: lifted ? this.lifted : 100,
-                x: rect.x, y: rect.y, w: rect.w, h: rect.h, iw: painter.W, ih: painter.H, sampling: 'bilinear',
+            return this.client.image({ target: cfg.displayTarget, klass: panel || lifted ? 'overlay' : 'content', z: lifted ? this.lifted : 100,
+                x: at.x, y: at.y, w: at.w, h: at.h, iw: tight ? at.w : painter.W, ih: tight ? at.h : painter.H, sampling: 'bilinear',
                 // An exclusive image keeps its last complete frame if a write
                 // fails; a nonexclusive image is hidden during the rewrite.
                 // Alpha remains transparent over factory gauges. Other lower
@@ -199,6 +203,10 @@ class Controller {
                 // Missing data yields the slot without destroying the RPM
                 // image; native popup yielding and takeover limits still apply.
                 visible: false, prewarm: false, exclusive: !hud, contend: !panel && !hud, guide_hold: !panel && !hud, fps: d.config.frameRate });
+        };
+        if (!this.ref) {
+            if (tight && !this.box) this.box = BOX.start(cfg, painter.W, painter.H);
+            this.ref = make(tight ? this.box : rect);
             if (!this.ref) { this.fail('layer', 'client did not create a layer'); d.show = false; d.reason = 'renderer_refused'; return d; }
             this.layerState = 'waiting';
             this.layerRate = d.config.frameRate;
@@ -235,10 +243,29 @@ class Controller {
         // (1.6.29) Evening mode: what is sent gets the colour (the compare stays on the frame as drawn); a new level, or a
         // picture left as it is (the cluster's Music cover), sends the whole frame once again
         const add = ev && ev.add && !canvas.noTint ? ev.add : null, tintKey = add ? evKey : '', retint = !!this.previous && this.sentTint !== tintKey && painter.W && painter.H && pixels.length === painter.W * painter.H * 4;
+        let delta = null;
+        if (this.previous) {
+            const within = this.pending && this.previous.length === pixels.length ? this.pending : null;
+            delta = retint ? { rects: [{ x: 0, y: 0, w: painter.W, h: painter.H }], pixels } : within && !within.length ? { rects: [], pixels: Buffer.alloc(0) } : painter.difference(this.previous, pixels, within || undefined); rp('compare');
+        }
+        if (tight) {
+            const box = BOX.grow(this.box, pixels, painter.W, painter.H, delta && delta.rects);
+            if (box !== this.box) {
+                // something is drawn outside of the box: a larger picture in its place
+                const ref = make(box);
+                if (ref) {
+                    this.client.drop(this.ref); this.ref = ref; this.box = box; this.navContend = false; this.exclusiveNow = !hud; delta = null; this.previous = null;
+                    if (config.hudExclusive) { this.client.set(ref, { exclusive: 1 }); this.exclusiveNow = true; }
+                }
+            }
+            if (delta) delta = BOX.cut(pixels, painter.W, this.box, delta.rects);
+            d.small = [this.box.w, this.box.h].join('x');
+        }
         if (!this.previous) {
-            this.upload.allow(pixels.length, now, true, this);
-            if (!this.ownsUpload) this.upload.waitUntil = now + Math.max(250, Math.ceil(pixels.length / this.upload.rate * 1000));
-            this.client.pixels(this.ref, null, add ? EVENING.tint(pixels, add) : pixels);
+            const whole = tight ? BOX.cut(pixels, painter.W, this.box, [this.box]).pixels : pixels;
+            this.upload.allow(whole.length, now, true, this);
+            if (!this.ownsUpload) this.upload.waitUntil = now + Math.max(250, Math.ceil(whole.length / this.upload.rate * 1000));
+            this.client.pixels(this.ref, null, add ? EVENING.tint(whole, add) : whole);
             // The production client waits if pixels are still queued behind
             // socket backpressure. Simple synchronous test/legacy clients can
             // keep the original frame -> visible calls.
@@ -246,8 +273,6 @@ class Controller {
             else this.client.set(this.ref, { visible: true });
             rp('send');
         } else {
-            const within = this.pending && this.previous.length === pixels.length ? this.pending : null;
-            const delta = retint ? { rects: [{ x: 0, y: 0, w: painter.W, h: painter.H }], pixels } : within && !within.length ? { rects: [], pixels: Buffer.alloc(0) } : painter.difference(this.previous, pixels, within || undefined); rp('compare');
             if (delta.rects.length && !this.upload.allow(delta.pixels.length, now, false, this)) return Object.assign(d, { requested: true, layerState: this.layerState });
             if (delta.rects.length) this.client.pixels(this.ref, delta.rects, add ? EVENING.tint(delta.pixels, add) : delta.pixels);
             rp('send');

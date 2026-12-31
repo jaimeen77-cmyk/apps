@@ -21,6 +21,13 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.77: the guidance comes back with many features on
+
+- With many features on the HUD, all of them could show but the guidance (arrow, text, lanes, distance left). When the car refused the large picture, the app asked three more times and stopped.
+- It now asks for a picture only as large as needed, and goes on asking every 30 seconds. No need to restart the app.
+- The problem report (report.txt) says why the HUD's picture was refused.
+- Tested on a PC, not yet in a car.
+
 ## 1.7.76: the cluster's map stays with the turn zoom map on
 
 - Turning the turn zoom map on took Map on cluster's map off the cluster. It no longer hides it.
