@@ -113,13 +113,13 @@ const M={
  // ---- the marks
  scopeOpen(){const k=this.open;return k?ALL_OPEN.includes(k)||TIGHT.includes(k)||IN_CAR.has(k)||k==='launch'&&!!this.sub?'all':null:null;},
  // a screen of these: the mark at the right of its title's line, with what it means where there is room
- scopeNote(cv){if(this.bcEdit)return;const plain={launch:'0-100 screen',accHud:'HUD · give way to ACC',hourAlert:'On the hour'}[this.open];
+ scopeNote(cv){if(this.bcEdit&&this.open!=='lyricsMore')return;const plain={launch:'0-100 screen',accHud:'HUD · give way to ACC',hourAlert:'On the hour'}[this.open];
   // (0-100 with Car settings' own title: its runs)
   if(plain&&!this.sub||this.open==='hourAlert'){mark(cv,'both',100+cv.textWidth(tr(plain),32,LIT)+20,122);return;}
   if(this.scopeOpen()!=='all')return;const words=!TIGHT.includes(this.open),s=tr('The same in every drive mode and BC page'),w=words?cv.textWidth(s,18,LIT)+12:0;
   if(this.open==='launch'){mark(cv,'all',100+cv.textWidth(tr(ITEMS.carRuns.label),32,LIT)+20,122);return;}
   if(!words){if(this.open==='carCams')mark(cv,'all',100+cv.textWidth(tr('Speed cameras'),32,LIT)+20,122);else if(this.open==='lyricsMore')mark(cv,'all',1536-markWidth(cv,'all'),124);return;}
-  if(this.open==='carPhone'&&this.config().hudMsg==='on'){mark(cv,'all',100+cv.textWidth(tr('Phone link'),32,LIT)+20,122);return;}   // the QR is there
+  if(this.open==='carPhone'&&this.config().hudMsg==='on'||this.open==='qrLogs'&&this.config().navShare==='on'){mark(cv,'all',100+cv.textWidth(tr(this.open==='qrLogs'?'QR log collection':'Phone link'),32,LIT)+20,122);return;}   // the QR is there
   const y=this.open==='zoomCal'?430:124;cv.text(s,1536,y,18,SOFT,{literal:true,align:'right'});mark(cv,'all',1536-w-markWidth(cv,'all'),y);},
  // under the first tab's rows: what the marks mean
  scopeLegend(cv){const x=100+Math.max(...['all','both','own'].map(k=>markWidth(cv,k,18)))+18;[['all','One in the car: the same in every drive mode and BC page'],['both','The common one, and a drive mode or BC page set apart keeps its own'],['own','Each drive mode and BC page has its own (HUD and cluster display setting)']].forEach(([k,s],i)=>{mark(cv,k,100,424+i*34,18);cv.text(tr(s),x,424+i*34,19,SOFT,LIT);});}

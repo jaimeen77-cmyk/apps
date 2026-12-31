@@ -18,7 +18,7 @@ const groups = CAR.SUBMENUS.carAll;
 { const c = car(), p = c.p; p.selectTab(0); assert(GROUPS[0].includes('carAll')); c.tap('carAll');
   groups.forEach((g) => { c.tap(g); assert.strictEqual(p.sub, g);
     CAR.SUBMENUS[g].forEach((k) => { p.focus = p.keys().indexOf(k); assert(p.focus >= 0, k); const at = p.focus; if (k === 'appEnabled') return; p.activate(); assert(p.open, k + ' opens');
-      if (p.open !== 'layout') assert.deepStrictEqual(c.marks(), k === 'alertSounds' ? ['both', 'all'] : ['all'], k + ': the mark, once');
+      if (p.open !== 'layout') assert.deepStrictEqual(c.marks(), k === 'alertSounds' || k === 'carCal' ? ['both', 'all'] : ['all'], k + ': the mark, once');
       const T = c.draw().filter((t) => !/^tab/.test(t.id)); T.forEach((a, i) => { assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, k + ' ' + a.id); T.slice(i + 1).forEach((b) => assert(a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h, k + ': ' + a.id + ' on ' + b.id)); });
       c.said.forEach((q) => assert(q.x >= 0 && q.x + q.w <= 1600 && q.y <= 520, k + ': ' + q.s));
       p.back(); assert.deepStrictEqual([p.open, p.sub, p.focus, p.tab], [null, g, at, 0], k + ': Back'); });
@@ -40,6 +40,19 @@ const groups = CAR.SUBMENUS.carAll;
 { const c = car({ hudZoomMap: 'on', hudModeSetup: JSON.stringify({ sport: { out: 'redline' } }) }), p = c.p;
   [['hudLamps', 'hudHeadway', 'carGap'], ['hudLamps', 'hudMusic', 'musicUsbMore'], ['hudLamps', 'hudMsg', 'carPhone'], [null, 'hudZoomMap', 'carNavs']].forEach(([sub, row, to]) => { p.selectTab(sub ? 0 : 3); p.sub = sub; p.activate(p.keys().indexOf(row)); assert(c.marks().includes('both'), row); c.tap('go-' + to); assert.deepStrictEqual([p.tab, p.open, p.keys()[p.focus]], [0, null, to]); });
   M.open(p, 'hud', 'mode-sport'); c.tap('deco-detail'); ['headway', 'music', 'msg'].forEach((k) => { c.tap('feat-' + k); assert(!c.draw().some((t) => /^go-/.test(t.id)), k); assert(c.marks().includes('own'), k); assert(c.said.some((q) => q.s.includes(S.tr('in Car settings'))), k); p.back(); }); }
+// (1.7.75) nothing written over a QR code: its page open, on QR log collection and on Phone link
+{ const c = car({ navShare: 'on' }), p = c.p; c.live.navShare = { state: 'connected', listening: true, urls: [{ name: 'wifi', url: 'http://192.168.10.1:18889/' }], msg: { on: true, key: 'k'.repeat(43), digits: { code: '482913' } } };
+  const fill = Canvas.prototype.fillRect; let qr = []; Canvas.prototype.fillRect = function (x, y, w, h, col) { if (/^#fff(fff)?$/i.test(col) && w > 120 && w === h) qr.push([x, y, w, h]); return fill.apply(this, arguments); };
+  try { [['cgApp', 'qrLogs'], ['cgSound', 'carPhone']].forEach(([g, k]) => { p.carGo(g, k); p.activate(); qr = []; assert.deepStrictEqual(c.marks(), ['all'], k); assert.strictEqual(qr.length, 1, k + ': its QR');
+    const [x, y, w, h] = qr[0]; c.said.forEach((q) => assert(q.x >= x + w || q.x + q.w <= x || q.y <= y || q.y - q.z >= y + h, k + ' over the QR: ' + q.s)); p.back(); }); } finally { Canvas.prototype.fillRect = fill; } }
+// (1.7.75) HUD lamps: a way to the sounds and one to Evening mode, each to its own row
+{ const c = car(), p = c.p; ['alertSounds', 'evening'].forEach((k) => { p.selectTab(0); p.sub = 'hudLamps'; c.tap('go-' + k); assert.strictEqual(p.keys()[p.focus], k); }); }
+// (1.7.75) left by a tab from the stock ACC area: another feature's Position / size does not come back to it
+{ const c = car(), p = c.p; p.carGo('cgHud', 'carAcc'); p.activate(); assert(p.accReturn); p.selectTab(1); assert(!p.accReturn); }
+// (1.7.75) navigation colours: the mark under the colours, not over Arrow style; while a drive mode is set up its own; lyrics timing one for the car there too
+{ const c = car({ hudMusic: 'on', hudModeSetup: JSON.stringify({ sport: { out: 'redline' } }) }), p = c.p, at = (k) => { c.draw(); return c.said.filter((q) => q.s === S.tr(CAR.MARKS[k][0])).map((q) => q.y); };
+  p.selectTab(3); p.activate(p.keys().indexOf('navColor')); assert.deepStrictEqual(at('both'), [484]);
+  M.open(p, 'hud', 'mode-sport'); c.tap('deco-detail'); c.tap('feat-navColor'); assert.deepStrictEqual(at('own'), [484]); p.open = 'lyricsMore'; assert.strictEqual(at('all').length, 1); }
 // the HUD tab: each drive mode and BC page its own, 0-100 and ACC the common one and their own
 { const c = car(); c.p.selectTab(1); assert.deepStrictEqual(c.marks(), ['own', 'own', 'both']); c.p.selectTab(2); assert.deepStrictEqual(c.marks(), ['own', 'own']); c.p.selectTab(0); assert.deepStrictEqual(c.marks().slice(-3), ['all', 'both', 'own'], 'what they mean'); }
 console.log('PASS: Car settings: its rows, the way there, the marks');

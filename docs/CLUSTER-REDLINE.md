@@ -1,4 +1,4 @@
-# HUD Redline 1.7.74 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.75 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -108,7 +108,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 4. [Basic settings](#4-basic-settings): [Car settings](#4-0-car-settings-and-the-marks-1774) (app, settings per driver, vehicle type and units, alert sounds, QR log collection), HUD lamps ([lane lines](#lane-lines) · [side lanes](#side-lanes) · [headway](#lead-car-headway) · [traffic light](#traffic-light) · [weather](#weather) · [on the hour](#on-the-hour) · [parking radar](#parking-radar) · [turn signals](#turn-signals-on-hud-and-the-blind-spot-warning)), [alerts](#4-3-alerts) ([danger alerts](#danger-alerts-taking-turns) · [engine warm-up](#engine-warm-up) · [door](#door-open-warning)), [evening mode](#4-7-evening-mode), [phone link](#4-7-1-phone-link-android), vehicle preset, position / size, QR log collection
 5. [HUD display setting](#5-hud-display-setting): the common screen and the drive modes, design, BC mode, 0-100, give way to ACC
 6. [Cluster display setting](#6-cluster-display-setting): the drive modes, design and animation, BC mode, giving way to Map on cluster guidance
-7. [Nav display setting](#7-nav-display-setting): navigation display, colours, speed cameras, vehicle alerts
+7. [Nav display setting](#7-nav-display-setting): navigation display, colours, turn zoom map, traffic light
 8. [Favorites](#8-favorites)
 9. [What shows on the HUD, at a glance](#9-what-shows-on-the-hud-at-a-glance)
 10. [The lead-car helper and the car's values](#10-the-lead-car-helper-and-the-cars-values)
@@ -124,8 +124,8 @@ This guide goes through **every item** of the settings screen in menu order. The
 2. **Install** **HUD Redline (English)** (the Korean edition is 허드레드라인 (한국어)).
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
-   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.68**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.74** at the top right means it is done.
+   - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.69**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
+4. Open the app: **v1.7.75** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -234,7 +234,7 @@ What the car has only one of is in one place: **Basic settings → Car settings*
 | HUD and cluster | Hide Map ([5-5](#5-5-hud--hide-map)), stock ACC area ([5-6](#5-6-hud--give-way-to-acc)), the BC page at the app start, 0-100 runs ([5-4](#5-4-0-100-screen)); side lanes and a song without lyrics on the cluster (with the cluster's menu on) |
 | Cameras and turn zoom map | the speed camera list; the turn zoom map's navigation app, calibration and movement |
 
-Where a setting was, a button (**in Car settings ›**) goes straight there. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
+The screens of headway, music, the phone link, the turn zoom map and 0-100 have a button (**in Car settings ›**) that goes straight there; the HUD lamps list has one to the sounds and one to evening mode, the Alerts list one to the sounds. **App operation** starts or stops the display now, and sets whether it starts with the next engine start. The settings screen works either way.
 
 The mark beside a setting's name says how far it reaches.
 
@@ -314,7 +314,7 @@ The mark beside a setting's name says how far it reaches.
 | [Parking radar](#parking-radar) | Off | the parking sensors in the HUD's middle from R |
 | [Turn signals on HUD](#turn-signals-on-hud-and-the-blind-spot-warning) | Off | indicator and hazard arrows, blind spot warning |
 
-[Evening mode](#4-7-evening-mode) and [Alert sounds](#alert-sounds) are in **Car settings** since 1.7.74; the button at the bottom goes there.
+[Evening mode](#4-7-evening-mode) and [Alert sounds](#alert-sounds) are in **Car settings** since 1.7.74; the two buttons at the bottom go there.
 
 Each feature's place and size is set in **HUD arrangement** ([4-5](#4-5-hud-position--size-cluster-position--size)); while placing them they show on the HUD as a preview, even with no guidance or warning.
 
@@ -875,7 +875,7 @@ The texts for replies and declined calls are changed in the phone app's **알림
 - KakaoTalk, texts and calls are also in Basic -> HUD position / size -> **HUD arrangement** (1.6.78).
 - A message covers only its own place; the layout beside it stays (1.6.84; the whole HUD before).
 - **Emoji** show between the letters (1.6.71, HUD message app 1.2), as the phone draws them. KakaoTalk's own emoji, told by names such as "(슬픔)", become the closest ordinary ones (app 1.3). A **picture** in the phone's notification shows at the right of the text; when KakaoTalk only writes that a photo or a sticker was sent, there is none to show.
-- **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once in the caller's place. The setting is in Basic, Settings per driver.
+- **Today's schedule** (1.6.73, HUD message app 1.4): each time the phone gets into the car's Wi-Fi it sends the titles and times of today and the seven days after it. The greeting comes before the phone is connected, so the car keeps the last list and shows that. If the phone then has another one, the change shows once in the caller's place. The setting is in Basic → Car settings → App and driver → Settings per driver.
 - **While the phone rings** a line at the top left of the message's place (1.6.84; at the bottom before) says who calls (the number when not saved; KakaoTalk's VoiceTalk and FaceTalk too), and goes when it is answered or over. It comes before a message, which waits. Calls and VoiceTalk can be switched off apart in the phone app. The car's own call card on the HUD comes first.
 - **Position / size in HUD arrangement** moves and resizes KakaoTalk, texts and calls as one, whichever is selected (1.6.84); each is switched on and off by itself, also for one drive mode or BC page (1.7.10): the preview is the opened message, the largest; the sender's line, the caller and the phone's other news show at its top left corner. The letters stay as large whatever its size: a larger one shows more of the message. At 100 % it is a sixth of the HUD, at its upper right at first; only its own place is covered, the layout beside it stays. A place set before 1.6.84: press First place twice and set it again.
 - **Message text size** (1.6.84, on the car's Phone link screen): the message's letters, 60 to 150 %; smaller shows more rows at once. A sample shows on the HUD for 8 s when it is changed.
@@ -1351,7 +1351,6 @@ An amber line under the tab says what the cluster does now and why; look here fi
 | Navigation display | when the app's turn guidance shows on the HUD; received turns; position check. [7-1](#7-1-navigation-display) |
 | Navigation colour | arrow and text colours, arrow style. [7-2](#7-2-navigation-colour) |
 | Turn zoom map | the phone navigation's map enlarged on the HUD before a turn (1.7.46). [7-4](#7-4-turn-zoom-map) |
-| Speed cameras | where the vehicle alerts' speed cameras come from. [7-3](#7-3-speed-cameras-and-vehicle-alerts) |
 | Vehicle alerts check line | the amber line under the tab: signals received |
 
 The places and sizes of the navigation (direction, text, lane guidance) and the vehicle alerts are set in HUD arrangement ([4-5](#4-5-hud-position--size-cluster-position--size)); navigation scales width and height together.
@@ -1488,7 +1487,7 @@ Save the HUD as it shows now (design, readouts, features, positions and sizes, g
 |---|---|---|---|
 | Redline HUD screen | HUD display setting → the drive mode | stock | in modes set to Redline app |
 | Navigation (direction, text, lanes) | NAV display setting | all modes | while the navigation sends turns |
-| Vehicle alerts | NAV display setting | always | at speeding, zones, speed cameras |
+| Vehicle alerts | Basic settings → Alerts | always | at speeding, zones, speed cameras |
 | Lead-car headway | HUD lamps → Lead-car headway | off | with a car ahead |
 | Moving-off alert | Lead-car headway | quick | 3 s when the car ahead moves off |
 | Lane picture | HUD lamps → Lane lines | off | while lines are seen |

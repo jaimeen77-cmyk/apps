@@ -9,11 +9,22 @@ Version history is kept here. For current usage, see [Cluster Redline](docs/CLUS
 - While the map stays on the cluster, the HUD's box is a copy of it, up to 8 pictures a second (30 where a layout keeps the cluster).
 - Helper and phone app as before. Tested on a PC, not yet in a car. Tests: `zoom-map`, `car-settings`.
 
+## HUD Redline 1.7.75 (Car settings put right after a full check)
+
+- The user asked for a proper check of 1.7.74; it found these.
+- QR log collection with its QR on: "The same in every drive mode and BC page" was drawn over the QR code (the Korean one was not read by a QR reader on the PC). The mark stands beside the title there now, as on Phone link.
+- HUD lamps: "Sounds, evening mode" went to the sounds only. Two buttons now, one to each.
+- Old ways in the menus: Vehicle alerts' line on the camera list, and the phone pages for a camera file and for the logs (helper 0.15.69).
+- Navigation colours while a drive mode or BC page is set up: the mark covered "Arrow style" in English; it stands at the bottom now, and has the mark outside of that too.
+- Marks: Lyrics timing has One for the car while a screen is set up too; the calibration's box size has Common + own; the turn zoom map's line and On the hour's say what follows what.
+- Left by a tab from a feature's Position / size, the next one's Back no longer comes to that feature's screen.
+- Test: `car-settings` also with the QR on and in every place of the marks above.
+
 ## HUD Redline 1.7.74 (Car settings: what is one for the car in one menu; a mark on every setting)
 
 - The user: values such as the Vehicle preset, the same whatever the drive mode, should stand together ("show me a mock-up with all of them moved", then the go-ahead). And each setting should say whether it is one for the car, the common one with each screen's own beside it, or each screen's own.
 - New on Basic settings: **Car settings**, five groups. *Car and units* (the old Vehicle preset, the lead-car distance correction and unit, iDrive version, clock time), *App and driver* (App operation, Settings per driver, Evening mode, QR logs), *Sounds, phone, music* (Alert sounds, the phone link itself with its QR, weather and battery, centre-box USB, lyrics timing), *HUD and cluster* (Hide Map, the stock ACC area, the BC page at the app start, the 0-100 runs; the cluster's side lanes and a song without lyrics while its menu shows), *Cameras and turn zoom map* (the camera list; navigation app, calibration, movement, map on the cluster).
-- Basic settings has six rows instead of nine. Where a setting was, a button goes to its new row; while a drive mode's or a BC page's own screen is set up it is only said, so that the setup goes on. An alert's sound can still be set on that alert's own screen, with the mark.
+- Basic settings has six rows instead of nine. On the screens of headway, music, the phone link, the turn zoom map and 0-100 a button goes to the new row; while a drive mode's or a BC page's own screen is set up it is only said, so that the setup goes on. An alert's sound can still be set on that alert's own screen, with the mark.
 - The marks: **One for the car** (blue), **Common + own** (green), **Each its own** (orange), beside a row's name and on the settings' screens; what they mean stands under Basic settings' rows.
 - No value changes with the update, and no setting's key. Not moved: 0-100 on / off and Give way to ACC (each screen has its own), the Hidden settings.
 - Phone app 1.57: it has none of these settings, but its way to the Phone link screen is the new one, and its feature tab says that what is set there is that screen's own, and where the rest is. Helper 0.15.68 carries it.

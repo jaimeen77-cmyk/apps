@@ -154,7 +154,7 @@ const HEADER = '<!doctype html><meta charset="utf-8"><meta name="viewport" conte
     '.go{display:block;box-sizing:border-box;width:100%;border:2px solid #5a6270;border-radius:12px;padding:20px 12px;text-align:center;background:#1b2027;font-size:22px;font-weight:bold;margin:14px 0}.go small{display:block;font-size:14px;color:#91a1b6;font-weight:normal}' +
     '#st{display:none;border-radius:12px;padding:16px}#st b{display:block;font-size:22px}.ok{background:#14301f}.ok b{color:#5ee08f}.err{background:#3a1f24}.err b{color:#ff8a8a}.now{background:#1b2027}</style><h2>HUD Redline · 단속 카메라</h2>';
 function page(on) {
-    if (!on) return HEADER + '<p class="no">차에서 <b>길안내 표시 설정 → 단속 카메라 → 단속 카메라 파일 올리기 (QR)</b>를 열면 여기서 올릴 수 있습니다.</p>';
+    if (!on) return HEADER + '<p class="no">차에서 <b>기본설정 → 차량 설정 → 카메라 · 확대지도 → 단속 카메라 → 단속 카메라 파일 올리기 (QR)</b>를 열면 여기서 올릴 수 있습니다.</p>';
     return HEADER + '<p style="color:#5ee08f;margin:0 0 10px">차와 연결됨</p><div id="st"></div><label class="go">단속 카메라 파일 고르기<small>공공데이터 CSV · speedcam.bin이 든 zip</small><input id="f" type="file" hidden></label>' +
         '<p id="ios" style="display:none;background:#1b2027;border-radius:12px;padding:14px"><b>아이폰</b><br>위 버튼 → <b>파일 선택</b> → <b>다운로드</b> 폴더에서 고르세요. 사파리로 받은 파일은 거기에 있습니다. zip은 풀지 않아도 됩니다.</p>' +
         '<p>파일을 고르면 바로 차로 올라갑니다. 어떤 파일인지는 알아서 구분하고, 한 번 올리면 계속 쓰입니다. 공공데이터는 data.go.kr에서 <b>전국무인교통단속카메라표준데이터</b>를 CSV로 받으세요.</p><p class="no">파일은 이 차에만 저장되고 다른 곳으로 보내지 않습니다. 직접 받은 파일만 올려 주세요.</p>' +
