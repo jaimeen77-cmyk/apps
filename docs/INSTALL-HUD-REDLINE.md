@@ -81,11 +81,11 @@ The first time, the **First setup helper** opens (1.6.111). Answer its four ques
 
 ![First setup helper](../screenshots/cluster_redline/manual/setup-helper-view-en.jpg)
 
-**2)** In **Basic settings → App operation**, press **Start app (auto start)**. From then on it starts by itself with the car.
+**2)** In **Basic settings → Car settings → App and driver**, at **App operation**, press **Start app (auto start)**. From then on it starts by itself with the car.
 
 ![Basic settings](../screenshots/guide/install/1-start-en.jpg)
 
-**3)** In **Vehicle preset**, choose Petrol / Diesel / eDrive / M.
+**3)** In **Basic settings → Car settings → Car and units → Vehicle type**, choose Petrol / Diesel / eDrive / M.
 
 **4)** In **HUD display setting**, press each drive mode that should show it (such as **Sport**) and choose **Redline app** under **On the HUD**. All modes start as **Stock display**, so without this step the Redline screen does not appear on the HUD.
 
@@ -108,7 +108,7 @@ The phone app is not on the Play Store. Get it straight from the car, or from Gi
 The phone needs no internet for this: the car sends the app file itself.
 
 1. Connect the phone to the **car's Wi-Fi (hotspot)**. If the phone says this Wi-Fi has no internet, stay connected.
-2. In the car open **Basic settings → HUD lamps → Phone link** and press **On**. Since 1.7.43, **2. Link it to the car** under **Basic settings → Android app download** does the same.
+2. In the car open **Basic settings → Car settings → Sounds, phone, music → Phone link** and press **On**. Since 1.7.43, **2. Link it to the car** under **Basic settings → Android app download** does the same.
 
    ![Phone link](../screenshots/guide/install/4-phone-link-en.jpg)
 
@@ -200,7 +200,7 @@ Install it if the car's own list opens as well when you press the roller.
 
 ## Remove
 
-**Car**: MGU Store → **Installed** → HUD Redline → remove. To only pause it, press **Stop app** in **Basic settings → App operation**. Other apps use the cluster renderer too, so remove it only when nothing needs it.
+**Car**: MGU Store → **Installed** → HUD Redline → remove. To only pause it, press **Stop app** in **Basic settings → Car settings → App and driver → App operation**. Other apps use the cluster renderer too, so remove it only when nothing needs it.
 
 **Phone**: set Phone link to **Off** in the car, then uninstall the app like any other.
 

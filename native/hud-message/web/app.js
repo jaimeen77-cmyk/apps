@@ -191,7 +191,7 @@ function music(E) {
 }
 function panel() {
     const E = edit.e, b = edit.body; if (tab === DESIGN) return design(b);
-    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(...[E.extras().length ? el('div', { cls: 'h', text: '레이아웃' }) : null].filter(Boolean), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), ...music(E), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), el('div', { cls: 'note', text: '여기서 바꾼 것은 이 화면에만 들어갑니다. 새로 만드는 화면은 마지막에 바꾼 설정으로 시작합니다.' }), ...[].concat(...E.items().map((f) => (Engine.HEADS[f.key] ? [el('div', { cls: 'h', text: Engine.HEADS[f.key] })] : []).concat(feature(E, f))))); window.scrollTo(0, at); return; }
+    if (tab === ITEMS) { const at = window.scrollY; b.replaceChildren(...[E.extras().length ? el('div', { cls: 'h', text: '레이아웃' }) : null].filter(Boolean), ...E.extras().map((x) => el('button', { cls: 'row', role: 'switch', 'aria-checked': x.on, click: () => { E.setExtra(x.id, !x.on); refresh(); } }, el('div', {}, x.name, el('small', { text: EXTRA[x.id] })), el('s', { cls: x.on ? 'on' : '' }))), ...music(E), el('div', { cls: 'h', text: 'HUD에 보일 기능' }), el('div', { cls: 'note' }, el('b', { cls: 'own', text: '개별' }), ' 여기서 바꾼 것은 모두 이 화면에만 들어갑니다. 새로 만드는 화면은 마지막에 바꾼 설정으로 시작합니다.'), el('div', { cls: 'note' }, el('b', { cls: 'all', text: '전역' }), ' 경고 소리, 앞차 거리 보정, 확대지도 칼리브레이션처럼 모든 화면이 같이 쓰는 설정은 차의 기본설정 → 차량 설정에서 바꿉니다.'), ...[].concat(...E.items().map((f) => (Engine.HEADS[f.key] ? [el('div', { cls: 'h', text: Engine.HEADS[f.key] })] : []).concat(feature(E, f))))); window.scrollTo(0, at); return; }
     const c = E.part(E.sel), chip = (x) => el('button', { text: E.nameOf(x), cls: ((E.many ? E.has(x) : c && c.id === x.id) ? 'on' : '') + (x.on ? '' : ' dim'), 'data-id': x.id, 'aria-pressed': E.many ? E.has(x) : undefined, click: (ev) => choose(x.id, ev.currentTarget) }), kids = [];
     if (E.many) {
         const l = E.chosen(); kids.push(el('div', { cls: 'h', text: l.length ? l.length + '개 선택 (' + l.map((x) => E.nameOf(x)).join(', ') + ')' : '여러 개 선택' }), moveRow(E), el('div', { cls: 'note', text: l.length ? '고른 것 하나를 끌면 간격 그대로 같이 움직입니다. 다시 누르면 빠집니다. 크기를 밀면 모두 같은 비율로 커지고 작아집니다. 가로나 세로만은 하나씩 골라 바꿉니다.' : '그림이나 아래 목록에서 같이 옮기거나 크기를 바꿀 것을 모두 누르세요.' }), l.length ? el('div', { cls: 'two' }, btn('처음 위치로', () => { E.first(); refresh(); }), btn('선택 모두 풀기', () => { E.many = []; refresh(); })) : null);
@@ -220,7 +220,7 @@ function feature(E, f) {
 }
 const NAMES = { Blind: '측후방 경고' };
 const MARK = /^(Rl)?Mark$/, EXTRA = { mark: '켜면 배치에서 옮기고 크기를 바꿀 수 있습니다', nixie: '기어, 회전수처럼 큰 흰 숫자(부가정보만에서는 부가정보 값)를 진공관 시계처럼 보여 줍니다. 낮에는 굵고 밝게, 해가 지면 은은하게 나옵니다' };
-const HINT = { Hour: '어떤 소리로 울릴지는 차의 정각 알림이나 경고 소리에서 들어 보고 고릅니다', ZoomMap: '차에 Maps on cluster 앱이 있어야 나옵니다. 지도 맞추기(칼리브레이션)는 차의 길안내 표시 설정에서 합니다',
+const HINT = { Hour: '어떤 소리로 울릴지는 차의 정각 알림이나 경고 소리에서 들어 보고 고릅니다', ZoomMap: '차에 Maps on cluster 앱이 있어야 나옵니다. 지도 맞추기(칼리브레이션)는 차의 기본설정 → 차량 설정 → 카메라 · 확대지도에서 합니다',
     Acc: '차의 순정 크루즈 표시가 나오는 자리입니다. 옮겨도 순정 표시는 그대로이고, 크루즈가 켜졌을 때 이 네모에 겹치는 기능을 잠시 숨깁니다' };
 function design(b) {
     const E = edit.e, now = E.design(), a = E.aux();

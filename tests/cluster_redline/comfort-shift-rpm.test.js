@@ -24,14 +24,14 @@ assert.strictEqual(shiftSpec(settings({shiftGoal:'eco',engineProfile:'diesel'}),
 
 const values={};spec.settings.forEach(s=>{values[s.key]=s.default;});
 const page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},setMany(c){Object.assign(values,c);}},null,'1.6.43');
-page.selectTab(0);page.activate(page.keys().indexOf('vehiclePreset'));const i=page.keys().indexOf('shiftGoal');
+page.carGo('cgCar','shiftGoal');const i=page.keys().indexOf('shiftGoal');
 assert(i>=0);assert(!page.keys().includes('shiftRpm')&&!page.keys().includes('comfortShiftRpm'),'the numbers are gone');
 page.focus=i;assert(/6000 rpm/.test(page.value(page.item(),page.config())),'the choice with its rpm: '+page.value(page.item(),page.config()));
 const show=()=>page.draw(new Canvas(1600,520),null,null);
 page.activate(i);assert.strictEqual(page.open,'shiftGoal');show();page.choose(0);page.back();assert.strictEqual(values.shiftGoal,'eco');assert(/2500 rpm/.test(page.value(page.item(),page.config())));
 page.activate(i);show();page.choose(2);show();page.back();assert.strictEqual(values.shiftGoal,'off');assert(!/rpm/.test(page.value(page.item(),page.config())));
 let bottom=0;const english=[];const cv=new Canvas(1600,520),text=cv.text;
-cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);bottom=Math.max(bottom,y);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|MGU|cluster|render)\b/g,'')))english.push(shown);return text.apply(this,arguments);};
+cv.text=function(v,x,y,z,c,o){const shown=o&&o.literal?String(v):t(v);bottom=Math.max(bottom,y);if(/[A-Za-z]{4,}/.test(shown.replace(/\b(HUD|RPM|MGU|cluster|render|iDrive)\b/g,'')))english.push(shown);return text.apply(this,arguments);};
 page.open=null;page.draw(cv,null,null);page.activate(i);['eco','accel','off'].forEach(g=>{values.shiftGoal=g;page.draw(cv,null,null);});assert(bottom<=515,'inside the screen');
 // (1.7.73) the change point by hand: 100 rpm a press, one for each goal, for its own vehicle type; the red zone with it
 {const tap=id=>{const c=new Canvas(1600,520);page.draw(c,null,null);const b=c.targets.find(x=>x.id===id);assert(b,'no '+id);b.act();},now=()=>settings(page.config()),pts=c=>{const s=shiftSpec(c,'S3');return [s.start,s.yellow,s.red,s.shift];};

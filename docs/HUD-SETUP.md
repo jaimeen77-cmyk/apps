@@ -4,7 +4,7 @@
 
 How to set up the HUD and make it your own, step by step. What each feature does is in the [feature guide](CLUSTER-REDLINE.md).
 
-Written for HUD Redline 1.7.73, with the app already installed. Do this **while parked**: above 5 km/h the settings screen takes no input. The pictures are drawn on a PC by the app's own code, with sample values. An orange frame marks what to press or look at.
+Written for HUD Redline 1.7.74, with the app already installed. Do this **while parked**: above 5 km/h the settings screen takes no input. The pictures are drawn on a PC by the app's own code, with sample values. An orange frame marks what to press or look at.
 
 ## Contents
 
@@ -132,7 +132,7 @@ All in **Basic settings → HUD lamps**.
 
 ### Alerts and sounds
 
-In **Basic settings → Alerts**. **Danger alerts** (cut-in, pedestrian, tyre pressure, ice and so on) share one place. **Vehicle alerts** (speeding, school zone, speed camera) have their own. Sounds are switched on and chosen in **Alert sounds**.
+In **Basic settings → Alerts**. **Danger alerts** (cut-in, pedestrian, tyre pressure, ice and so on) share one place. **Vehicle alerts** (speeding, school zone, speed camera) have their own. Sounds are switched on and chosen in **Basic settings → Car settings → Sounds, phone, music → Alert sounds**.
 
 ![Danger alerts](../screenshots/guide/setup/20-alerts-en.jpg)
 
@@ -219,7 +219,7 @@ With the **HUD Message app** on an Android phone you can drag things into place 
 
 | What happens | Check |
 |---|---|
-| Nothing on the HUD | **Basic settings → App operation** is on **Start app**, and the current drive mode is not on **Stock display** in **HUD display setting** |
+| Nothing on the HUD | **Basic settings → Car settings → App and driver → App operation** is on **Start app**, and the current drive mode is not on **Stock display** in **HUD display setting** |
 | The common screen changed but one mode did not | That mode has its **own screen**. Change it there, or press **Follow the common screen** |
 | A feature that is on does not show | Many show only when needed: headway with a car ahead, the traffic light with one ahead |
 | Things overlap | **Suggested arrangement** |

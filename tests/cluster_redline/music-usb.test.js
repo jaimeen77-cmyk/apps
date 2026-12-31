@@ -14,9 +14,9 @@ if (process.argv[2]) {
   const targets = () => p.draw(new Canvas(1600, 520), '', {}).targets, tap = (id) => { const t = targets().find((x) => x.id === id); assert(t, id); t.run(); };
   p.selectTab(0); p.activate(p.keys().indexOf('hudLamps')); p.activate(p.keys().indexOf('hudMusic')); assert.strictEqual(p.open, 'music');
   assert.strictEqual(p.configNow().musicUsbMore, 'off');
-  tap('usb-on'); assert.strictEqual(v.musicUsbMore, 'on'); assert.strictEqual(p.configNow().musicUsbMore, 'on', 'read back');
+  tap('go-musicUsbMore'); assert.deepStrictEqual([p.sub, p.keys()[p.focus]], ['cgSound', 'musicUsbMore'], '(1.7.74) in Car settings'); p.activate(); assert.strictEqual(p.choice, 1, 'on what is set');
+  p.choose(0); assert.strictEqual(v.musicUsbMore, 'on'); assert.strictEqual(p.configNow().musicUsbMore, 'on', 'read back');
   targets().forEach((a) => assert(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1600 && a.y + a.h <= 520, a.id));
-  const ids = targets().map((a) => a.id); ['music-off', 'music-on', 'music-change', 'usb-off', 'usb-on', 'music-place'].forEach((id) => assert(ids.includes(id), id));
-  tap('usb-off'); assert.strictEqual(v.musicUsbMore, 'off');
+  p.choose(1); assert.strictEqual(v.musicUsbMore, 'off');
 }
 console.log('music-usb: ok');

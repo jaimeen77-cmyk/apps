@@ -17,9 +17,20 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.56) on the phone. Update the lead-car helper to 0.15.67 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.57) on the phone. Update the lead-car helper to 0.15.68 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.74: Car settings, and a mark on every setting
+
+![Car settings](../screenshots/cluster_redline/manual/t0-car-en.jpg)
+
+- New: **Basic settings → Car settings**. What the car has only one of, whichever drive mode or BC page shows, stands together in five groups.
+- Moved there: Vehicle preset, the lead-car distance correction, iDrive version, clock time, App operation, Settings per driver, Evening mode, QR log collection, Alert sounds, the phone link itself with its weather and battery, centre-box USB, lyrics timing, Hide Map, the stock ACC area, the 0-100 runs, Speed cameras and the turn zoom map's calibration.
+- Where they were, a button (**in Car settings ›**) goes straight there. What you had set is as it was.
+- Each setting carries a mark: **One for the car**, **Common + own** or **Each its own**. What they mean stands at the bottom of Basic settings.
+- Phone app 1.57: the way to Phone link follows the new menu, and its feature tab says that what is set there is that screen's own. Update the phone app and the lead-car helper to 0.15.68 as well.
+- Checked on a PC, not yet in a car.
 
 ## 1.7.73: set the shift alert's rpm yourself
 
