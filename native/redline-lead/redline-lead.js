@@ -148,8 +148,9 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.66 (app 1.7.69): the phone app 1.56 only
 // 0.15.67 (app 1.7.70, the user: the probe log only what it kept before): the ACC value check and its sweep taken out (acc-check.js,
 // acc-sweep.js); probe.txt is the app's CPU and memory, its log, the album covers and cluster-render's state again
+// 0.15.69 (app 1.7.75): the camera and log pages' way in the menus
 // 0.15.68 (app 1.7.74): the phone app 1.57 only
-const VERSION = '0.15.68', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+const VERSION = '0.15.69', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

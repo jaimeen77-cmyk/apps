@@ -167,7 +167,7 @@ class Share {
         if (q.method !== 'GET') { r.writeHead(405); return r.end(); }
         // (0.13.0) the logs only while QR log collection is on (the server may be open for the GIFs alone)
         if (!this.logs && u !== '') { r.writeHead(404); return r.end(); }
-        if (!this.logs) { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title><style>' + GIFS.STYLE + '</style>' + GIFS.tabs('logs') + '<h2>Cluster Redline · QR 로그 수집</h2><p class="no">QR 로그 수집이 꺼져 있습니다. 차에서 <b>기본설정 → QR 로그 수집 → QR 켜짐</b>으로 켜면 여기서 받을 수 있습니다.</p>'); }
+        if (!this.logs) { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return r.end('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Redline logs</title><style>' + GIFS.STYLE + '</style>' + GIFS.tabs('logs') + '<h2>Cluster Redline · QR 로그 수집</h2><p class="no">QR 로그 수집이 꺼져 있습니다. 차에서 <b>기본설정 → 차량 설정 → 앱 · 운전자 → QR 로그 수집 → QR 켜짐</b>으로 켜면 여기서 받을 수 있습니다.</p>'); }
         if (partOf(u)) {
             const b = this.dir ? readPlain(path.join(this.dir, u)) : null; if (!b) { r.writeHead(404); return r.end(); }
             r.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + u + '"', 'Content-Length': b.length });
