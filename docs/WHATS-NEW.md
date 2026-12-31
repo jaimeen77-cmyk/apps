@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.57) on the phone. Update the lead-car helper to 0.15.68 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.58) on the phone. Update the lead-car helper to 0.15.70 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.79: the stock ACC area a little smaller, and only shown in the phone app
+
+- The box that gives way while the ACC shows (the stock ACC area) loses its empty top: 130 high instead of 155 by default. Its bottom and sides stay, also for an area placed by hand.
+- Phone app 1.58: the box is one setting for the whole car, so the phone no longer moves or sizes it. Its Arrange tab shows the car's own box instead, and a screen taken from the phone never changes it.
+- It is set in the car: Basic settings → Car settings → HUD and cluster → Stock ACC area. Update the lead-car helper to 0.15.70 and the phone app to 1.58 as well. Tested on a PC, not yet in a car.
 
 ## 1.7.78: short of memory, the HUD's large picture makes room for the other features
 

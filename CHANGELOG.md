@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.79 (the stock ACC area a little smaller, fixed on the phone; phone app 1.58, helper 0.15.70)
+
+- The user: make the box a little smaller, and on the phone leave it as the car's one setting, neither moved nor sized. The stock ACC area is 112 x 130 instead of 112 x 155: its top, empty on the photo it was measured from (the picture starts at y 228), is off; the bottom and the sides stay, and the stored places mean the same (a box sized by hand loses the same part).
+- Phone app 1.58: the hatched "stock ACC" in Arrange is now the car's own area, as the car last connected had it (else the default), and it cannot be dragged, nudged, sized, reset or taken into several chosen. Its note says where in the car it is set. The switch of the ACC give way stays: that one is each screen's.
+- The car ignores a stock ACC area in a screen from the phone or a QR code (phone apps 1.14 to 1.57 could put one in), and "back to my screen" leaves it as well.
+- Tested on a PC, not yet in a car. Tests: `phone-decorate`, `phone-screens`, `traffic-light`.
+
 ## HUD Redline 1.7.78 (the HUD's large picture makes room for the features)
 
 - The same car's report.txt on 1.7.77: the HUD's picture is there after a restart of the app, and now the parking radar is refused, with its reason: `the service's pixel memory is full`. The renderer's 16 MB are shared by every app; a picture counts twice its size, the HUD's 2.9 MB of it, a map's video about 3 MB.

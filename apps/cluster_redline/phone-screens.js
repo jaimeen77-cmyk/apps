@@ -6,7 +6,8 @@
 // screens.js) hands them on; every value is checked here again before it is used. (1.7.25, the user) up to eight.
 const D = require('./display-config'), MF = require('./mode-fav');
 const MOST = 8, LONG = 20000;
-// (1.6.100, the user: "the ACC does not move" on the phone) the stock ACC area's place: in a screen only when it was set there
+// the stock ACC area's place: one for the car, set in the car. (1.7.79, the user) a screen from the phone never moves it (fitted), also one
+// an app of 1.14 to 1.57 put it in; the phone app shows the car's
 const ACC = ['hudAccOffsetX', 'hudAccOffsetY', 'hudAccScale', 'hudAccScaleX', 'hudAccScaleY'];
 // (1.7.0, the user: "set all of it in the phone app") the features' limits: in a screen only when chosen there, else the car's
 // (1.7.58, the user: "in the phone app too") on the hour (hour-chime.js), the same way; the sound's number
@@ -62,8 +63,8 @@ function choicesOf(schema) { const c = {}; schema.forEach((s) => { if (Array.isA
 function checkList(raw, list, defaultOf, choices) {
     return (Array.isArray(raw) ? raw : []).slice(0, MOST).map((s) => { const values = s && checkValues(s.values, list, defaultOf, choices); return values ? { id: String(s.id || ''), name: String(s.name || '').slice(0, 24), small: s.small === true, savedAt: Number(s.savedAt) || 0, values } : null; }).filter(Boolean);
 }
-/** For a HUD of this size: a screen made for the other one without its places and sizes. */
-function fitted(screen, small) { const v = Object.assign({}, screen.values); if (screen.small !== !!small) Object.keys(v).forEach((k) => { if (isPlace(k)) delete v[k]; }); return v; }
+/** For a HUD of this size: without the car's own stock ACC area, and a screen made for the other one without its places and sizes. */
+function fitted(screen, small) { const v = Object.assign({}, screen.values); ACC.forEach((k) => { delete v[k]; }); if (screen.small !== !!small) Object.keys(v).forEach((k) => { if (isPlace(k)) delete v[k]; }); return v; }
 /** What a BC page or a drive mode's own screen keeps of it: the layout, its readouts and places; never the features. */
 function screenOf(values) {
     const layout = {}; Object.keys(values).forEach((k) => { if (k.indexOf('hud') === 0 && k !== 'hudRlLayouts' && D.layoutKey(k)) layout[k] = values[k]; }); D.SWITCHES.hud.forEach((k) => { layout[k] = values[k] !== false; });
