@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.68 (the menu of a screen set to Lane lines opens)
+
+- A cafe report: with Comfort set to the cluster's Lane lines, pressing Comfort under *Cluster: which screen to change?* did nothing, while the other modes opened. The menu failed while drawing its picture: `settings-deco.js` used three functions of `settings-ui.js` that were not handed to it. The BC pages set to Lane lines were the same.
+- The picture is now kept as one layer, not a layer inside another. What the cluster shows is as before. Tested on a PC, not yet in a car. Test: `cluster-lanes` (the menu with every cluster layout, on the canvas and on the car's recorder).
+
 ## HUD Redline 1.7.67 (value check: every service the car offers, for the ACC)
 
 - The G30's probe.txt from 1.7.65: 16 of 147 values came, the ACC display again never. What changed while driving (the gap, the brakes, standing still, the trajectory) changes without the ACC too. The user: nothing else to look at?

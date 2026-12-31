@@ -44,6 +44,16 @@ assert.strictEqual(D.lookKey('cluster','rl-lanes'),'clusterLaneLook');assert.str
  const act=key=>{const t=cv().find(x=>x.key===key||x.id===key||x.name===key);assert(t,'button '+key+' in '+JSON.stringify(page.layoutActions.map(x=>Object.keys(x)+':'+(x.key||x.id))));t.act();};
  act('lanelook-8bit');assert.strictEqual(values.clusterLaneLook,'8bit');act('lanelook-sides');assert.strictEqual(values.clusterLaneSides,'off');
  act('lanelook-more');assert.strictEqual(page.open,'laneMore');cv();page.back();assert.strictEqual(page.open,'laneLook');page.back();assert.strictEqual(page.open,'rlDesign');}
+// (1.7.68, a cafe report) the menu of a drive mode or a BC page set to Lane lines opens, on a PC and on the car's recorder; and with every
+// other layout of the cluster's list too
+{const {Canvas}=require(root+'/kit/canvas'),{Recorder}=require(root+'/kit/record'),BC=require(root+'/bc-follow');
+ const open=(design,car,bc)=>{const values=Object.assign({},base,{appEnabled:true,clusterEnabled:true,clusterDesign:'rl-lanes'}),page=new SettingsPage({schema:spec.settings,get:k=>values[k],set:(k,v)=>{values[k]=v;},onChange(){}},()=>{},spec.version),draw=()=>{const c=car?new Recorder(1600,520):new Canvas(1600,520);page.draw(c);return c;};
+  page.selectTab(2);if(bc){const p=BC.PAGES.ID7[0][0];page.pageSet({d:'cluster',kind:'bc',hmi:'ID7',page:p},()=>({kind:'redline',design}));draw();page.homeAct('page-'+p);}
+  else{values.clusterModeSetup=JSON.stringify({comfort:{out:'redline',screen:{design}}});draw();page.homeAct('mode-comfort');}
+  const c=draw();assert.strictEqual(page.open,'deco');const at=k=>page.layoutActions.find(x=>x.key===k||x.id===k||x.name===k);assert(at('deco-design')&&at('done'),'the menu of '+design);return {page,at,draw,c};};
+ [false,true].forEach(car=>[false,true].forEach(bc=>{const m=open('rl-lanes',car,bc);assert(m.at('deco-lanelook'),'the lane look');if(car)assert(m.c.layersUsed&&m.c.layersUsed.size,'its picture is a layer');
+  m.at('deco-lanelook').act();m.draw();assert.strictEqual(m.page.open,'laneLook');m.page.back();m.draw();assert.strictEqual(m.page.open,'deco');}));
+ RL.stylesFor('cluster',cfg()).forEach(s=>open('rl-'+s,true,false));}
 // the worker: HUD lane lines off, the cluster's on: the camera is read, the HUD picture stays off
 (async()=>{
  const src=fs.readFileSync(path.join(__dirname,'../../apps/cluster_redline/worker.js'),'utf8'),SPEED='de.bmw.infotainment.vehicle.Vehicle2',config=cfg({hudLaneLines:'off',hudTrafficLight:'off',hudHeadway:'off'}),hud=[];let time=0,timer=null,lines=null,on=null;const feeds={};

@@ -2881,5 +2881,5 @@ class SettingsPage{
  }
 
 }
-Object.assign(SettingsPage.prototype,require('./settings-deco')({effective,defaults:DEFAULTS,defaultOf,designName,designNow,designList,jam:JAM,waze:WAZE_ITEM,cached,acc:PS.ACC}));
+Object.assign(SettingsPage.prototype,require('./settings-deco')({effective,defaults:DEFAULTS,defaultOf,designName,designNow,designList,jam:JAM,waze:WAZE_ITEM,cached,picture,laneKey,clusterLanePic,acc:PS.ACC}));
 module.exports={favKeys,driverKeys,SettingsPage,GROUPS,TABS,options,W,H,MAP_WARNING,HUD_WARNING,RENDERER_NOTICE,WARNING:MAP_WARNING};
