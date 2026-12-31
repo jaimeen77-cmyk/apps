@@ -1,4 +1,4 @@
-# HUD Redline 1.7.71 user guide (formerly HUD RED LINE PRO and Cluster Redline)
+# HUD Redline 1.7.72 user guide (formerly HUD RED LINE PRO and Cluster Redline)
 
 > ### [HUD setup and decorating guide](HUD-SETUP.md)
 > How to set up the HUD and make it your own, step by step with pictures. This document explains what each feature does.
@@ -125,7 +125,7 @@ This guide goes through **every item** of the settings screen in menu order. The
 3. Installed with it:
    - the cluster renderer **`cluster-render` 0.4.2 or later**, from MGU Store's default source (`robertnisipeanu/idrive-apps`), which must be added; from 0.4.2 an app may have 64 layers (8 before, so with many HUD features on some pictures could fail to show);
    - the **Cluster Redline lead-car helper (`redline-lead`) 0.15.67**, from this source; the matching version comes with each install or update of the app. It **only reads**, as root, what the car keeps from apps (the front camera's and radar's car ahead and lanes, the position, the cruise control display, the traffic light, the weather, the park distance). See [section 10](#10-the-lead-car-helper-and-the-cars-values).
-4. Open the app: **v1.7.71** at the top right means it is done.
+4. Open the app: **v1.7.72** at the top right means it is done.
 
 It installs on iDrive 7 and iDrive 8. For every step with pictures, the phone app included, see [Installing HUD Redline and the HUD message app](INSTALL-HUD-REDLINE.md); for the other apps, [Installation](INSTALL.md).
 
@@ -961,6 +961,7 @@ With **BC mode** chosen for a drive mode, the Redline screen follows the stock B
 - On the first screen of HUD display setting choose **iDrive 7 / iDrive 8** beside **BC pages**, then press the page to decorate.
 - **On the HUD**: **This screen** (the one made here) / **No change** (what showed before the press stays). **This page now** puts the count right when it is out of step.
 - **Its design**, **Extra values**, **Features on / off · place · size**: all kept for that BC page only. The other pages and the drive modes stay.
+- **Feature settings** (1.7.72, on a drive mode's screen too): pick a feature from the list and its colours, styles and alert limits open. What you change is kept for this screen only. The alert sounds, the headway distance correction and the phone link on / off are one for the car; the turn zoom map and On the hour are set in their own menus.
 - **Take the common features** (pressed twice): copies the features of **All modes common** to this page once. Its design and extra values stay, and later changes of the common screen do not reach it. The stock ACC area is always common: since 1.7.71 it can be moved here too, for every screen.
 - A BC screen made with 1.7.3 or before and not changed since goes on showing the common features. Any change here keeps the features as they are then for that page too.
 - **From phone** (1.6.99, HUD): keeps a screen made on the phone for that page, its feature settings (on and off, place, size, colour) included. Step by step with pictures: **[5-3-1. Bringing a screen designed on the phone into BC mode](#5-3-1-bringing-a-screen-designed-on-the-phone-into-bc-mode)**
