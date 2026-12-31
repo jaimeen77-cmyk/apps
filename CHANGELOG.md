@@ -2,6 +2,18 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.60 (nine designs drawn anew, letters as large as M shift lights')
+
+- The user: on Data logger, Analog needle, G-force + RPM rings, Sport HUD, Tyres & trip, G-G trail, Pedal gauge and Fuel economy gauge the letters are far too small; make them as large as M shift lights' are by default and draw them anew, Tyres & trip more like a real car; Arc (F80) too. Drawings were shown first and all nine chosen.
+- The eight (`rl-hud-new.js`): bands, bars and figures lit from above, a soft light at the needle's or the bar's end; readouts on the HUD at M shift lights' size. They fill the HUD from y 98 to 238 (to 225 before), so they end where the danger alerts begin. Readouts in gauge mode have a thin bar or thermometer under the value; the small end numbers are gone.
+- Tyres & trip: a car from above (`car-top.js`), each tyre in its temperature's colour, the readouts at both sides, four in gauge mode too (two before). Cluster default 130 % (150 % and the car 110 % before; the layout is wider now).
+- Fuel economy gauge: the trip average is a cyan marker with its name instead of the Ø. G-G trail: rings at 0.6 and 1.2 G.
+- Arc: the same look, places and sizes unchanged.
+- Fixed: Tyres & trip kept a tyre's old temperature and pressure until the next gear or mode change.
+- Load on a PC: 0.3 to 2.1 ms a changed frame (0.3 to 1.6 before), Arc half of before; the kept shades are let go a minute after the last use (`lit.js`).
+- Phone app 1.52: its HUD pictures show the same. Lead-car helper 0.15.59 carries it.
+- Drawn on a PC, not yet seen in a car. Test: `lit-layouts`.
+
 ## HUD Redline 1.7.59 (nixie digits on 80s digital, Ramp and Dial)
 
 - The user: the gear stays as it was with Nixie digits on, on 80s digital, Ramp (G80 M3/M4) and Dial. The first two draw their figures as bars, not letters, and the Dial's gear is orange; only white letters became nixie figures. With the switch on, the gear of all three is a nixie figure now, and the rpm of 80s digital and Ramp.

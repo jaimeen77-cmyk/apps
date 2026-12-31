@@ -41,9 +41,11 @@ function fitLabel(cv, text, x, y, size, col, room, opts) {
     if (cv.textWidth && room) { const w = cv.textWidth(text, s, lo); if (w > room) s = Math.max(8, s * room / w); }
     cv.text(text, x, y, s, col, lo);
 }
+const shaded = (cv, look, v, x, y, size, col, base, opt) => (look && cv.lit && col === base ? cv.lit(v, x, y, size, look, opt) : cv.text(v, x, y, size, col, opt));
 /** A small readout: label then value on one line (row) or label over value (stack); align 'left' | 'right' | 'center'. */
 // k (1.4.14, the Dial): the label and the stacked value that much larger
-function small(cv, x, y, it, P, o, base, mode, align, vsize, k) {
+// look (1.7.60, Arc): the value in that gradient (lit.js FIGURES) while it has no colour of its own
+function small(cv, x, y, it, P, o, base, mode, align, vsize, k, look) {
     const vs = vsize || 19, kk = k || 1;
     const lab0 = labelOf(o, base), lab = { s: lab0.s * kk, c: lab0.c };
     if (mode === 'row') {
@@ -56,11 +58,11 @@ function small(cv, x, y, it, P, o, base, mode, align, vsize, k) {
             if (lw > room) ls = Math.max(8, ls * room / lw);
         }
         cv.text(it.label, x, y, ls, lab.c, lo);
-        cv.text(it.value, x + w, y + 1, vs, toneCol(it, P, base), { align: 'right', font: 'bold' });
+        shaded(cv, look, it.value, x + w, y + 1, vs, toneCol(it, P, base), base, { align: 'right', font: 'bold' });
         return;
     }
     cv.text(it.label, x, y, lab.s, lab.c, { align: align, font: 'bold', spacing: 1 });
-    cv.text(it.value, x, y + 21 * kk, 20 * kk, toneCol(it, P, base), { align: align, font: 'bold' });
+    shaded(cv, look, it.value, x, y + 21 * kk, 20 * kk, toneCol(it, P, base), base, { align: align, font: 'bold' });
 }
 /** The shift grade at (x, y): pops in (burst), holds, fades over its last 300 ms. */
 function grade(cv, x, y, chip, P, size, align) {
@@ -97,15 +99,48 @@ function cbox(cv, cx, cy, a0, a1, r0, r1, c, w) {
     cv.arc(cx, cy, r1 - w, r1, a0, a1, c); cv.arc(cx, cy, r0, r0 + w, a0, a1, c);
     cv.arc(cx, cy, r0, r1, a0, a0 + da, c); cv.arc(cx, cy, r0, r1, a1 - da, a1, c);
 }
+// (1.7.60, the user, from drawings shown first) shaded as the layouts of rl-hud-new.js are (lit.js): the blocks and the band lit
+// from above, a soft light at the band's end. Places and sizes are the flat drawing's, which still measures the parts.
+const SHADE = require('./lit');
+const hexOf = (c) => '#' + require('./kit/canvas').rgba(c).slice(0, 3).map((v) => (256 + Math.round(v)).toString(16).slice(1)).join('');
+const arcBox = (r0, r1, a) => [A.cx - r1 * Math.sin(a * Math.PI / 180), A.cy - r1, A.cx + r1 * Math.sin(a * Math.PI / 180), A.cy - r0 * Math.cos(a * Math.PI / 180)];
+/** The eight blocks: lit of them in tone(i), the others an outline with a little glass in it. */
+function arcLights(s, n, lit, tone, dim) {
+    const step = 2 * A.span / n, gap = 1.3;
+    SHADE.fill(s, SHADE.pixels(s, 'arcl' + [n, dim].concat(Array.from({ length: n }, (v, i) => tone(i))).join(), arcBox(A.l0, A.l1, A.span), (x, y) => {
+        const a = Math.atan2(x - A.cx, A.cy - y) * 180 / Math.PI, i = Math.floor((a + A.span) / step); if (i < 0 || i >= n) return null;
+        const a0 = -A.span + i * step + gap / 2, a1 = a0 + step - gap, v = SHADE.bandAt(s, x, y, A.cx, A.cy, A.l0, A.l1, a0, a1); if (!v) return null;
+        const T = SHADE.tone(tone(i)), r = A.l1 - v[2] * (A.l1 - A.l0), edge = Math.min(v[2] * (A.l1 - A.l0), (1 - v[2]) * (A.l1 - A.l0), (a - a0) * Math.PI / 180 * r, (a1 - a) * Math.PI / 180 * r), line = clamp((1.4 - edge) * s.k + 0.5, 0, 1);
+        return { e: i, cov: v[0], lit: SHADE.mix(SHADE.at(T, v[2]), [255, 255, 255], v[2] > 0.03 && v[2] < 0.1 ? 0.45 : 0), off: SHADE.at(T, 0.6), a: dim ? line * 0.9 + (1 - line) * (0.3 - 0.26 * v[2]) : 0 };
+    }), lit, 0);
+}
+function arcBand(s, f, h, dim) {
+    const R = (r) => aAng(r / f.max), warn = f.ev ? f.max : Math.max(0, f.redline - 500), rpm = isNum(f.d.rpm) && f.d.rpm > 50 ? Math.min(f.d.rpm, f.max) : 0, lim = f.cue.limiter, own = lim ? 'red' : f.ev ? f.ev.col : 'ice';
+    const aw = R(warn), ar = f.ev ? 999 : R(f.redline), B = arcBox(A.b0, A.b1 + A.rim, A.span + 0.4), marks = []; for (let r = 1000; r < f.max; r += 1000) marks.push(R(r));
+    SHADE.fill(s, SHADE.pixels(s, 'arc' + [f.max, f.redline, own, dim, lim && !f.blink].join(), B, (x, y) => {
+        const v = SHADE.bandAt(s, x, y, A.cx, A.cy, A.b0, A.b1, -A.span, A.span); if (!v) return null;
+        const zone = v[1] >= ar ? 2 : !f.ev && v[1] >= aw ? 1 : 0; let lit = SHADE.at(SHADE.tone(lim ? 'red' : zone === 2 ? 'red' : zone ? 'amber' : own), v[2]), off = SHADE.at(SHADE.tone(zone === 2 ? 'redOff' : zone ? 'amberOff' : 'track'), v[2]);
+        if (lim && !f.blink) lit = SHADE.mix(off, lit, 0.4);
+        let m = 0; if (v[2] < 1 - 6 / 18) for (const a of marks) m = Math.max(m, clamp((0.8 - Math.abs(v[1] - a) * Math.PI / 180 * (A.b1 - v[2] * 18)) * s.k + 0.5, 0, 1));
+        if (m) { lit = SHADE.mix(lit, [65, 88, 107], m); off = SHADE.mix(off, [238, 243, 248], m); }
+        return { e: v[1], cov: v[0], lit, off, a: dim || zone || m > 0.5 ? 1 : 0 };
+    }), rpm ? R(rpm) : -1e9, 0.2);
+    SHADE.still(s, 'arcrim', null, (c, z) => { const T = SHADE.stops([[0, '#ffffff'], [1, '#c3cedb']]); SHADE.dab(z, B, (x, y) => { const v = SHADE.bandAt(z, x, y, A.cx, A.cy, A.b1, A.b1 + A.rim, -A.span - 0.4, A.span + 0.4); return v ? [SHADE.at(T, clamp((y - B[1]) / 44, 0, 1)), v[0]] : null; }); });
+    if (!rpm || lim && !f.blink) return;
+    const e = aPt(R(rpm), (A.b0 + A.b1) / 2), col = own !== 'ice' ? own : R(rpm) >= ar ? 'red' : R(rpm) >= aw ? 'amber' : 'ice';
+    SHADE.glow(s, e[0], e[1], 24, 24, SHADE.at(SHADE.tone(col), 0.3), 0.5, B);
+    SHADE.dab(s, [e[0] - 12, e[1] - 12, e[0] + 12, e[1] + 12], (x, y) => { const v = SHADE.bandAt(s, x, y, A.cx, A.cy, A.b0, A.b1, R(rpm) - 0.25, R(rpm) + 0.1); return v ? [[255, 255, 255], v[0]] : null; });
+}
 function drawArc(cv, f, layer, h) {
-    const o = f.opts, d = f.d, cue = f.cue, bg = layer !== 'fg', fg = layer !== 'bg', R = (r) => aAng(r / f.max), want = wants(f);
+    const o = f.opts, d = f.d, cue = f.cue, bg = layer !== 'fg', fg = layer !== 'bg', R = (r) => aAng(r / f.max), want = wants(f), px = f.measure ? null : SHADE.surface(cv);
     if (o.lights && want('alert')) {
         const n = 8, gap = 1.3, step = 2 * A.span / n, fl = flashing(cue);
         // "Shift light style": M is the F80's own amber and red; Race and one colour as the app's lights
         const own = o.lightStyle === 'f1' || o.lightStyle === 'mono';
         const flashCol = cue.limiter ? AC.red : o.lightStyle === 'f1' ? h.RACE_BLUE : AC.red;
         const lit = fl ? n : Math.ceil((isNum(d.rpm) ? clamp((d.rpm - cue.from) / (cue.at - cue.from), 0, 1) : 0) * (n - 1));
-        for (let i = 0; i < n; i++) {
+        if (px) { if (fg) arcLights(px, n, fl && !f.blink ? 0 : lit, (i) => (fl && f.blink ? hexOf(flashCol) === hexOf(AC.red) ? 'red' : hexOf(flashCol) : own ? hexOf(h.lightCol(o.lightStyle, h.P, i / (n - 1))) : i >= n - 2 ? 'red' : 'amber'), !!o.dim); }
+        else for (let i = 0; i < n; i++) {
             const a0 = -A.span + i * step + gap / 2, a1 = a0 + step - gap, col = own ? h.lightCol(o.lightStyle, h.P, i / (n - 1)) : i >= n - 2 ? AC.red : AC.amber;
             if (bg && o.dim) cbox(cv, A.cx, A.cy, a0, a1, A.l0, A.l1, withAlpha(col, 0.85), 1.6);
             if (fg && i < lit && (!fl || f.blink)) cbox(cv, A.cx, A.cy, a0, a1, A.l0, A.l1, fl ? flashCol : col, 0);
@@ -113,18 +148,19 @@ function drawArc(cv, f, layer, h) {
     }
     if (o.bar !== false && want('gauge')) {
         const warn = f.ev ? f.max : Math.max(0, f.redline - 500);
-        if (bg) {
+        if (px && fg) arcBand(px, f, h, !!o.dim);
+        if (bg && !px) {
             if (o.dim) cv.arc(A.cx, A.cy, A.b0, A.b1, R(0), R(warn), withAlpha(AC.unlit, 0.9));
             if (!f.ev) cv.arc(A.cx, A.cy, A.b0, A.b1, R(warn), R(f.redline), withAlpha(AC.warn, 0.55));
             if (!f.ev) cv.arc(A.cx, A.cy, A.b0, A.b1, R(f.redline), R(f.max), withAlpha(AC.zone, 0.55));
         }
-        if (fg && isNum(d.rpm) && d.rpm > 50) {
+        if (fg && !px && isNum(d.rpm) && d.rpm > 50) {
             const top = Math.min(d.rpm, f.max), lim = cue.limiter, c = lim ? (f.blink ? AC.zone : withAlpha(AC.zone, 0.4)) : f.ev ? f.ev.col : AC.fill;
             cv.arc(A.cx, A.cy, A.b0, A.b1, R(0), R(Math.min(top, warn)), c);
             if (top > warn) cv.arc(A.cx, A.cy, A.b0, A.b1, R(warn), R(Math.min(top, f.redline)), lim ? c : AC.warn);
             if (top > f.redline) cv.arc(A.cx, A.cy, A.b0, A.b1, R(f.redline), R(top), lim ? c : AC.zone);
         }
-        if (bg) {
+        if (bg && !px) {
             cv.arc(A.cx, A.cy, A.b1, A.b1 + A.rim, R(0) - 0.4, R(f.max) + 0.4, AC.rim);
             for (let r = 1000; r < f.max; r += 1000) { const p = aPt(R(r), A.b1), q = aPt(R(r), A.b0 + 6); cv.line(p[0], p[1], q[0], q[1], 1.6, AC.rim); }
         }
@@ -136,22 +172,23 @@ function drawArc(cv, f, layer, h) {
     if (!fg) return;
     const W = '#f4f4f4', P = h.P, items = f.readouts || [];
     if (f.chip && want('gear')) ring(cv, A.cx, 102, 28, 70, f.chip, P);
-    if (o.gear && want('gear')) cv.text(h.gearText(d), A.cx, 124, 62, cue.limiter && f.blink ? AC.red : W, { align: 'center', font: h.gearFont(o) });
+    const look = 'white';
+    if (o.gear && want('gear')) shaded(cv, 'gear', h.gearText(d), A.cx, 124, 62, cue.limiter && f.blink ? AC.red : W, W, { align: 'center', font: h.gearFont(o) });
     if (f.mode && o.gear && want('mode')) cv.text(f.mode, A.cx + 30, 86, 16, withAlpha(W, 0.85), { font: 'bold' });
     if (want('gear')) h.drawDown(cv, A.cx - 40, 112, f.down || 0, 0.8, P.arrow);
     // left, under the band and kept high (BMW's assistance graphic sits bottom left): readout 4
-    if (items[3] && want('readD')) small(cv, 132, 82, items[3], P, o, W, 'stack', 'center');
+    if (items[3] && want('readD')) small(cv, 132, 82, items[3], P, o, W, 'stack', 'center', 0, 1, look);
     // right: readout 1 big beside the gear, 2 and 3 stacked at the far right; the grade takes them over
     if (f.chip) { if (want('readA')) grade(cv, 312, 122, f.chip, P, 24); }
     else {
         if (items[0] && want('readA')) {
             const lb = labelOf(o, W);
             fitLabel(cv, items[0].label, 288, 100, lb.s, lb.c, 48, { align: 'center' });
-            cv.text(items[0].value, 288, 125, 26, toneCol(items[0], P, W), { align: 'center', font: o.valFont || 'bold' });
+            shaded(cv, look, items[0].value, 288, 125, 26, toneCol(items[0], P, W), W, { align: 'center', font: o.valFont || 'bold' });
         }
         // from just right of the first readout (it ends by x 313) to the edge, values a size smaller
-        if (items[1] && want('readB')) small(cv, 318, 104, items[1], P, o, W, 'row', 80, 17);
-        if (items[2] && want('readC')) small(cv, 318, 126, items[2], P, o, W, 'row', 80, 17);
+        if (items[1] && want('readB')) small(cv, 318, 104, items[1], P, o, W, 'row', 80, 17, 1, look);
+        if (items[2] && want('readC')) small(cv, 318, 126, items[2], P, o, W, 'row', 80, 17, 1, look);
     }
 }
 

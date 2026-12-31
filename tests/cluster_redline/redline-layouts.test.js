@@ -27,7 +27,9 @@ for(const st of RL.stylesFor('hud').filter(s=>s!=='none')){   // (1.7.13) no lay
  // (1.5.62) AR navigation draws nothing of its own in its rectangle (the arrow has its own place and size): not measured
  // (1.7.15) nor the Pedal gauge: the Fuel economy gauge's size and place (pedal-gauge.test.js)
  if(st!=='arnav'&&st!=='eco'){const u=RL.extent(cfg,'hud'),k=r.w/RL.IW,dh=(u.y1-u.y0)*k,dw=(u.x1-u.x0)*k,cy=r.y+(u.y0+u.y1)/2*k,cx=r.x+(u.x0+u.x1)/2*k;
-  assert(dh>=118&&dh<=126&&dw<=401,st+': '+Math.round(dw)+' x '+Math.round(dh)+' drawn, like Standard');assert(Math.abs(cy-162)<=2&&Math.abs(cx-400)<=2,st+': in the middle, on one line (1.4.3: 5 px lower)');}
+  // (1.7.60, the user: letters as large as the M shift lights') these eight are taller, from the same top edge down to y 238
+  if(['logger','needle','rings','sporthud','tyres','gg','fuel'].includes(st))assert(dh>=136&&dh<=141&&dw<=404&&r.y+u.y0*k>=97&&r.y+u.y1*k<=239&&Math.abs(cx-400)<=2,st+': '+Math.round(dw)+' x '+Math.round(dh)+' drawn from '+(r.y+u.y0*k));else{
+  assert(dh>=118&&dh<=126&&dw<=401,st+': '+Math.round(dw)+' x '+Math.round(dh)+' drawn, like Standard');assert(Math.abs(cy-162)<=2&&Math.abs(cx-400)<=2,st+': in the middle, on one line (1.4.3: 5 px lower)');}}
  if(st!=='arnav'){const u=RL.extent(cfg,'hud'),k=r.w/RL.IW;const down=((RL.HUD_BASE[st]||{}).y||0)*hf.h/240;assert(r.x+u.x0*k>=sa.x-1&&r.y+u.y0*k>=sa.y-1&&r.x+u.x1*k<=sa.x+sa.w+1&&r.y+u.y1*k<=sa.y+sa.h+down+1,st+' starts in the default design area, lowered by its tuned default');}
  const direct=HUD.draw(state),cached=HUD.draw(Object.assign({},state,{renderCache:HUD.createCache()}));
  if(st!=='arnav')assert(alpha(direct,r.x,r.y,r.x+r.w,r.y+r.h)>800,st+' draws its layout');
