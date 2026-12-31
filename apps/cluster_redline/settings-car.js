@@ -6,7 +6,7 @@
 const D=require('./display-config'),ZM=require('./zoom-map'),{tr}=require('./strings');
 const LIT={literal:true},RED='#ef4050',WHITE='#f3f5f7',SOFT='#c1cddd',DIM='#91a1b6',AMBER='#ffad45',GREEN='#5fcf86';
 const GROUPS={cgCar:['engineProfile','powerUnit','torqueUnit','shiftGoal','carGap','bcHmi','clockZone'],cgApp:['appEnabled','driverProfiles','evening','qrLogs'],
- cgSound:['alertSounds','carPhone','musicUsbMore','carLyrics'],cgHud:['hudHideWaze','carAcc','bcStart','carRuns','clusterLaneSides','clusterMusicNone'],cgNav:['hudCarCams','carNavs','carCal','zoomMapRate','zoomMapCluster']};
+ cgSound:['alertSounds','carPhone','musicUsbMore','carLyrics'],cgHud:['hudHideWaze','carAcc','bcStart','carRuns','clusterLaneSides','clusterMusicNone'],cgNav:['hudCarCams','carNavs','carCal','zoomMapRate']};
 const SUBMENUS=Object.assign({carAll:Object.keys(GROUPS)},GROUPS),PARENT={};Object.keys(GROUPS).forEach(g=>{PARENT[g]='carAll';});
 // only for the cluster's own screens: hidden with its menu (Hidden settings)
 const CLUSTER_ONLY=['clusterLaneSides','clusterMusicNone'];
@@ -18,9 +18,9 @@ const ITEMS={carAll:act('carAll','Car settings'),cgCar:act('cgCar','Car and unit
 const CHOICES={bcHmi:()=>pick('bcHmi','iDrive version',[['ID7','iDrive 7'],['ID8','iDrive 8']]),clockZone:()=>pick('clockZone','Clock time',[['utc9','UTC+9 (Korea)'],['auto','Head unit time']]),musicUsbMore:()=>pick('musicUsbMore','Centre-box USB music',ONOFF),
  bcStart:()=>pick('bcStart','BC page at the app start',[['last','The last page'],['first','Page 1']]),clusterLaneSides:()=>pick('clusterLaneSides','Side lanes on the cluster',ONOFF),
  clusterMusicNone:()=>pick('clusterMusicNone','Cluster music: a song without lyrics',[['fill','Whole cover'],['cover','Cover with the title'],['name','Title only']]),
- zoomMapRate:()=>pick('zoomMapRate','Turn zoom map: movement',[[15,'Light (15)'],[30,'Smooth (30)']]),zoomMapCluster:()=>pick('zoomMapCluster','Turn zoom map: map on the cluster',[['hide','Hidden'],['show','On']])};
+ zoomMapRate:()=>pick('zoomMapRate','Turn zoom map: movement',[[15,'Light (15)'],[30,'Smooth (30)']])};
 const NOTES={bcHmi:['The BC pages and their order follow it.'],clockZone:['For the clock on the HUD and the cluster, and the 0-100 runs.'],musicUsbMore:['Turn it on if the music from the USB inside the centre box does not show.','The helper reads 3 more USB places, then keeps the one with the song (about 7-20 MB).'],
- bcStart:['Only where the next start of the app begins.'],zoomMapRate:['Light: less work for the car, the map moves less smoothly.'],zoomMapCluster:['Hidden is always off. On follows the cluster:','Stock shows it, a layout shows it while it gives way to Map on cluster.']};
+ bcStart:['Only where the next start of the app begins.'],zoomMapRate:['Light: less work for the car, the map moves less smoothly.']};
 
 // ---- the mark: [name, colour]
 const MARKS={all:['One for the car','#6db7ff'],both:['Common + own','#5ee08f'],own:['Each its own','#ffb27a'],common:['Common','#5ee08f']};

@@ -618,13 +618,11 @@ function start(ctx) {
             // As asked: whenever route guidance shows (or would show) on the HUD, the cluster is released too.
             const hudGuiding=!!(commonManeuver.active||maneuverState.visible||controller.navigation&&controller.navigation.visible);
             // (1.7.9, the user) on or off for each drive mode (display-config.js wazeYield); in a mode without it nothing is held over
-            // (1.7.50, the user) the turn zoom map's "Map on the cluster: Hidden": no phone map there, so nothing to give way to; the car's own navigation still
-            const zoomHides=require('./zoom-map').hidesCluster(config,commonManeuver.provider,phoneNow);
-            const wazeHere=wazeYield(config,controller.policy.mode)&&!zoomHides,yieldNow=wazeHere&&(hudGuiding||phoneNow);
+            const wazeHere=wazeYield(config,controller.policy.mode),yieldNow=wazeHere&&(hudGuiding||phoneNow);
             if(yieldNow)lastYieldAt=at;
             if(!wazeHere)lastYieldAt=-Infinity;
             controller.guidanceYield=wazeHere&&(yieldNow||at-lastYieldAt<8000);
-            controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected,zoomHides};
+            controller.guidanceYieldDetail={hud:hudGuiding,phone:phoneNow,provider:maneuvers.provider||'',projected};
             // (1.6.15, the user) the distance to the destination (Dest part) and "Rerouting" for 3 s when the route changes
             const destGuide=hudKey&&commonManeuver.active?hudKey:null,destMiles=/\b(mi|yd|ft)$/.test(String(maneuverState.distanceText||''));
             // (1.6.117, the user) the turn after the next one under the arrow, with the car's own navigation: the phones do not
