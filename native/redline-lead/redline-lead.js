@@ -142,7 +142,9 @@ function someip(specs, name, kind) { const v = bus.open(specs, kind); v.name = n
 // 0.15.61 (app 1.7.62, the user: another user's G30, ID6.5, sends no ACC display?): the ACC value check in probe.txt, with the probe log (acc-check.js)
 // 0.15.62 (app 1.7.63): the phone app 1.54 only
 // 0.15.63 (app 1.7.64): the phone app 1.55 only
-const VERSION = '0.15.63', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
+// 0.15.64 (app 1.7.65, that G30's probe.txt: the ACC on, its display value never sent): the ACC value check looks wider (acc-check.js); a
+// reader that comes back is told what its process already knows (bus.js)
+const VERSION = '0.15.64', { Share } = require('./share'), { Probe, SOURCES } = require('./probe');
 // 0.13.2: the app's memory (its command's mem), kept for probe.txt (memory.js)
 const memory = new (require('./memory').MemoryLog)();
 // 0.10.0: 0xd536 TrafficLightRecognitionFrontCameraLegacy (major 1, eventgroup 1): 0x8001 RecognitionTrafficLightCamera

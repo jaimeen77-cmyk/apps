@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.55) on the phone. Update the lead-car helper to 0.15.63 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.55) on the phone. Update the lead-car helper to 0.15.64 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.65: a wider look for the cruise control's signal
+
+- For cars whose cruise control the HUD does not notice: with QR log collection's **Probe log** on, probe.txt's *ACC check* also lists the values of the driving assistants, the gap to the car ahead and the steering wheel's buttons as they change.
+- After a short break between the app and the helper, the ACC's state is known again at once.
+- What shows on the HUD is the same. Update the lead-car helper to 0.15.64 as well. Checked on a PC, not yet in a car.
 
 ## 1.7.64: the lead-car headway drawn anew
 

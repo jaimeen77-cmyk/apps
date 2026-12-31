@@ -4,11 +4,13 @@
 // car's other cruise control values; the helper run with a stand-in redline-someip.
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), repo = path.join(__dirname, '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acc-check-')), f = (id, g) => ({ notifier: { id, eventgroups: [g || 1] } });
-const fas = { displayDriverAssistenceSystemLongitudinalGuidance: f(0x8002, 2), displayDrivingAssistentSystemsMode: f(0x8044), statusFAS: f(0x8043), statusIDriveFAS: f(0x8001) };
+const fas = { displayDriverAssistenceSystemLongitudinalGuidance: f(0x8002, 2), displayDrivingAssistentSystemsMode: f(0x8044), statusFAS: f(0x8043), statusIDriveFAS: f(0x8001), statusPDCDistanceFront2: f(0x8025), statusDistanceSideProtectionLeft: f(0x8022) };
 for (let i = 0; i < 20; i++) fas['statusOther' + i] = f(0x8100 + i);
 fs.writeFileSync(path.join(tmp, 'cat.json'), JSON.stringify({ interfaces: [
     { name: 'de.bmw.infotainment.fasus.FASuS', serviceId: 0xb50e, version: { major: 1 }, instances: { 1: 1 }, fields: fas },
     { name: 'de.bmw.dass.driverassistanceapplications.TrafficSignDisplayControl', serviceId: 0x33f5, version: { major: 1 }, instances: { 1: 1 }, fields: { displayDriverAssistanceLongitudinal: f(0x8003), displayColorLabel: f(0x8001) } },
+    { name: 'de.bmw.dass.GapVehicleAhead', serviceId: 0x3539, version: { major: 1 }, instances: { 1: 1 }, fields: { GapVehicleDrivingAhead: f(0x8001) } },
+    { name: 'de.bmw.navigation.SpeedLimitMap', serviceId: 0x7777, version: { major: 1 }, instances: { 1: 1 }, fields: { currentSpeedLimit: f(0x8001) } },
     { name: 'de.bmw.infotainment.vehicle.CDS2', serviceId: 0xb514, version: { major: 1 }, instances: { 1: 1 }, fields: { statusLongitudinalAccelerationMassCenter: f(0x8001) } },
     { name: 'de.bmw.infotainment.navigation.positioning.Positioning', serviceId: 0xfb0c, version: { major: 4 }, fields: { currentLocation: f(0x8001) } }] }));
 // the stand-in: this car offers the ACC display on instance 3 only, and the traffic sign display's value
@@ -25,10 +27,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         // by itself: the specs, the changes, the masks
         const c = new AccCheck(process.env.REDLINE_CATALOG, process.env.REDLINE_OAP_ROOT, L.decodeAcc), sp = c.start(1e12);
         assert.strictEqual(sp[0], L.ACC_SPECS[0], 'the one the app reads first');
-        assert.deepStrictEqual(sp.slice().sort(), ['0xb50e:1:1:2:0x8002:f', '0xb50e:1:1:1:0x8044:f', '0xb50e:1:1:1:0x8043:f', '0xb50e:1:1:1:0x8001:f', '0x33f5:1:1:1:0x8003:f', '0x33f5:1:1:1:0x8001:f'].sort(), 'only the cruise control ones, no position, no accelerations');
+        assert.deepStrictEqual(sp.slice().sort(), ['0xb50e:1:1:2:0x8002:f', '0xb50e:1:1:1:0x8044:f', '0xb50e:1:1:1:0x8043:f', '0xb50e:1:1:1:0x8001:f', '0x33f5:1:1:1:0x8003:f', '0x33f5:1:1:1:0x8001:f', '0x3539:1:1:1:0x8001:f'].concat(Array.from({ length: 20 }, (x, i) => '0xb50e:1:1:1:0x81' + (i < 16 ? '0' : '') + i.toString(16) + ':f')).sort(), 'the cruise control ones and the wider look: the rest of FASuS, the gap; no position, no navigation, no accelerations, no parking distances');
+        assert(sp.indexOf('0x33f5:1:1:1:0x8003:f') < sp.indexOf('0x3539:1:1:1:0x8001:f'), 'the cruise control ones first');
         assert(/offered \? · nothing received/.test(c.text(1e12 + 1000)));
         c.line('av 0xb50e 1 1', 1e12); [['8f47000000000200', 5], ['d54800130020e601', 5], ['8f47000000000200', 1]].forEach(([h, n]) => { for (let i = 0; i < n; i++) c.line('ev 0xb50e 0x8002 ' + (i + 16).toString(16) + h.slice(2), 1e12 + 1000); });
-        let t = c.text(1e12 + 3000); assert(/instance 1\): offered yes · 11 received, the last 2 s ago/.test(t), t);
+        c.line('av 0x3539 1 0', 1e12); let t = c.text(1e12 + 3000); assert(/read: 27 · came: 1\n/.test(t), t); assert(/offered, nothing received \(23\): 0xb50e 0x8001 |offered, nothing received \(23\): .*0xb50e 0x8001 FASuS\.statusIDriveFAS/.test(t) && /not offered \(1\): 0x3539 0x8001 GapVehicleAhead/.test(t) && /not known if offered \(2\): 0x33f5/.test(t), t); assert(/instance 1\): offered yes · 11 received, the last 2 s ago/.test(t), t);
         assert.deepStrictEqual(t.split('\n').filter((l) => / -> /.test(l)).map((l) => l.trim().slice(9)), ['00 00 00 -> ACC off', '13 00 20 -> ACC on', '00 00 00 -> ACC off'], 'each change once, in order');
         for (let i = 0; i < 300; i++) c.line('ev 0x33f5 0x8001 ' + (i % 256).toString(16).padStart(2, '0') + (i < 200 ? '00' : '01'), 1e12 + 4000);
         assert(c.seen['0x33f5 0x8001'].changes.length <= 8, 'a counter does not fill it'); assert(c.seen['0x33f5 0x8001'].changes.some((x) => / \.\.01$/.test(x)));
@@ -51,6 +54,6 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         assert(/ended /.test(L.accCheck.text()) && /13 40 80 -> ACC on/.test(L.accCheck.text()));
         L.command(JSON.stringify({ t: 'cmd', probeLog: true })); t = L.probeText(); assert(/the run before[\s\S]*13 40 80 -> ACC on/.test(t) && t.match(/## ACC check/g).length === 2, 'on again: the run before too'); L.command(JSON.stringify({ t: 'cmd', probeLog: false }));
         await wait(100); assert(!L.bus.list().some((p) => /acc check/.test(p.readers.join())), 'its readers are gone');
-        console.log('PASS: ACC value check (helper 0.15.61): offered or not, on which instance, the bytes and what the app takes them for, the other cruise control values, nothing with the probe log off');
+        console.log('PASS: ACC value check (helper 0.15.64): offered or not, on which instance, the bytes and what the app takes them for, the other cruise control values, nothing with the probe log off');
     } catch (e) { console.error(e); process.exitCode = 1; } finally { fs.rmSync(tmp, { recursive: true, force: true }); setTimeout(() => process.exit(), 200); }
 })();

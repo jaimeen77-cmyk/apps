@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.65 (value check: another value that tells the ACC is on)
+
+- The G30's probe.txt from 1.7.62, the ACC on in it: the car offers the ACC display the app reads (FASuS 0xb50e, 0x8002, instance 1), but it never came in 24 minutes, not even once; 0x8001 of the same service came. No other cruise control value came either.
+- Probe log on: *ACC check* looks wider (helper 0.15.64), up to 150 values: the rest of FASuS, the gap to the car ahead with its status, the driving assistants' interfaces, the stability control and the steering wheel's buttons. What came is listed with each change and its time, what did not by name. No position, route, person, phone or camera picture is read.
+- Fixed: after a break of over 5 s between the app and the helper, a value the helper's reader had already received (the ACC, and whether the car offers it) stayed unknown until the car sent the next one (`bus.js`). Not what is wrong on that G30.
+- When the HUD gives way is as before. Tested on a PC with a stand-in for the car, not yet in a car. Tests: `acc-check`, `someip-bus`.
+
 ## HUD Redline 1.7.64 (the lead-car headway drawn anew)
 
 - The user, from the drawings shown: the first of three for the headway badge. The lane display Basic stays as it is, by their word.
