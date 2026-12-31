@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.20.1 (value check: the seat belt)
+
+- The user asked for the seat belt as a condition for the moves. Which of the car's values shows the driver's buckle is not known, so this version only shows them.
+- Belt check on the app's screen (off at first; off again after 15 minutes): the belt values (`CDS2` statusBeltContacts2 and statusSeatOccupancy, `BeltContactSeatOccupancy`) and the gear are read while it is on, and each number that changes is listed with its time, also in seats.log. Counters are left out. No move uses them. New module `belt.js`.
+- Tested on a PC, not yet in a car. Test: `seats-belt`.
+
 ## HUD Redline 1.7.58 (on the hour)
 
 - The user: an "On the hour" (정각 알림) row under Weather in HUD lamps, with a sound and the clock's colour, the colour on and the sound off by default.

@@ -1,6 +1,6 @@
 {
   "id": "seats_easy_access",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "mguAppStartType": "autostart",
   "startType": "autostart",
   "settings": [
@@ -19,7 +19,23 @@
     "en",
     "ko"
   ],
-  "signals": {},
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "The seat belt value check (belt contacts, seat occupancy); without it nothing changes",
+      "statusBeltContacts2": "rs",
+      "statusSeatOccupancy": "rs"
+    },
+    "de.bmw.dass.BeltContactSeatOccupancy": {
+      "_optional": "The seat belt value check (belt contacts); without it nothing changes",
+      "StatusBeltContactSeatOccupying": "rs",
+      "StatusActivationSeatbeltReminder": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "The seat belt value check (the gear); without it nothing changes",
+      "DataPowerTrain2": "s",
+      "statusGearboxDrive": "s"
+    }
+  },
   "staticImages": [
     "assets/seat-control.png"
   ],

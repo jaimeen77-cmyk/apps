@@ -32,6 +32,7 @@ const { SeatLog } = require('./seatlog');
 const { DoorLog } = require('./doorlog');
 const { Power } = require('./power');
 const { Ignition } = require('./ignition');
+const { Belt } = require('./belt');
 const IDLE_MS = 2000, ACTIVE_MS = 1000, MISSING_MS = 5000;
 
 class Seats extends EventEmitter {
@@ -61,6 +62,8 @@ class Seats extends EventEmitter {
             this.ignition.power(v);
             this.emit('change');
         } });
+        // 0.20.1: the seat belt value check (belt.js), only while switched on on the screen
+        this.belt = new Belt(ctx && ctx.signals, { now: o.now, log: (k, d) => this.log.write(k, d), onChange: () => this.emit('change') });
         this.message = ''; this.saving = false; this.closed = false; this.timer = null; this.polling = false; this.shown = false;
         // 0.11.1: a power-off seen in a status Comfort pushed: the exit position at once, not at the next poll
         // 0.11.2: a power-on likewise: the driver read at once (force), so Comfort's own way back (it moves 2 s after
@@ -190,9 +193,9 @@ class Seats extends EventEmitter {
             appOn: d.appOn(), exitKnown: !!((c.state && c.state.exit) || d.exitAt()), off: this.offExit.status, offNote: this.offExit.note,
             offSeen: d.offSeenAt() ? Math.max(0, Math.floor((d.now() - d.offSeenAt()) / 60000)) : null,   // minutes
             unproved: !!c.state && this.ignition.unproved(), power: this.power.state(), powers: d.powers().slice(),
-            message: this.message, saving: this.saving };
+            belt: this.belt.status(), message: this.message, saving: this.saving };
     }
-    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); this.power.close(); this.ignition.close(); }
+    close() { this.closed = true; this.doorLog.setOn(false); clearTimeout(this.timer); this.move.cancel('앱 종료'); this.offExit.cancel('앱 종료'); this.comfort.close(); this.drivers.close(); this.power.close(); this.ignition.close(); this.belt.stop(); }
 }
 /** the Korean particle after a word: with a final consonant (을 / 이) or without (를 / 가); M1 is "엠일", M2 "엠이" */
 function josa(word, withFinal, without) {

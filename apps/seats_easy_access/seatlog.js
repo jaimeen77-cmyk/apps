@@ -9,6 +9,7 @@
 //   move / off   the ignition move's and the exit move's status and note, when they change
 //   power  the head unit's power state (power.js), when it changes, with Comfort's carOn then
 //   ignition  the power state counts for the ignition from here on (ignition.js)
+//   belt   the seat belt value check (belt.js): the first values, then each change; beltCheck: on / off
 //   driver the BMW profile read (a short part of its hash), when it changes or becomes stable
 // 512 KB, then one older file (seats.log.1). The HUD Redline helper's QR log collection gives it (with Comfort's own
 // comfort.log). Nothing personal: no names, no profile reference.
