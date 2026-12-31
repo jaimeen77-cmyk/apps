@@ -60,7 +60,7 @@ function rig(hello, hud) {
     const r = { sent: [], frames: 0 }; net.connect = () => { const s = new EventEmitter(); s.write = (b) => { if (b[4] === 0x4a) r.sent.push(JSON.parse(b.slice(5).toString())); else r.frames++; return true; }; s.destroy = () => s.emit('close'); r.sock = s; return s; };
     r.client = SH.fit(new ClusterRender('t')); r.client.connect(); net.connect = real; r.ev = (o) => r.sock.emit('data', packet(o)); r.hello = () => { r.sock.emit('connect'); r.ev(Object.assign({ ev: 'hello', backend: 'id7', targets: 'map:1088x480,panel:1920x720,' + (hud || 'hud:800x480') }, hello)); }; r.hello();
     r.feed = { state: 'open', shown: true, last: null, count: 1, rows: () => null, close() { r.closed = true; } }; r.notes = []; r.map = new Z.ZoomMap({ client: r.client, pictures: () => { r.closed = false; return r.feed; }, note: (t) => r.notes.push(t) });
-    r.at = 0; r.tick = (o, c) => { r.sent.length = 0; r.at += 250; const s = Object.assign({ cfg: cfgOf(c), on: true, provider: 'ANDROID_AUTO', nav: nav('200 m'), hud: true }, o); r.map.tick(r.at, s); return r.sent.slice(); };
+    r.at = 0; r.tick = (o, c) => { r.sent.length = 0; r.at += 250; const s = Object.assign({ cfg: cfgOf(Object.assign({ zoomMapCluster: 'hide' }, c)), on: true, provider: 'ANDROID_AUTO', nav: nav('200 m'), hud: true }, o); r.map.tick(r.at, s); return r.sent.slice(); };
     r.layer = () => { const l = r.map.box && r.client.layers.get(r.map.box.ref); return l ? l.opts : null; }; return r;
 }
 const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) => m.op === op);
@@ -119,7 +119,14 @@ const TAKES = { host_layers: 1, host_hide: 1 }, ops = (l, op) => l.filter((m) =>
     const r = rig(TAKES), up = []; r.tick({}); const off = new OthersOff(r.client, { lift: (z) => up.push(z) }, r.map); off.tick(true); const l = r.layer(); assert(l.klass === 'overlay' && l.z > r.client.layers.get(off.ref).opts.z && l.z < up[0], 'between'); off.tick(false); assert.strictEqual(r.layer().klass, 'content'); assert(r.layer().z < 100);
     r.tick({ hideOthers: true }); assert(r.map.exclusive && r.layer().exclusive, 'it hides the others instead of the face'); r.tick({ hideOthers: true, nav: nav('3 km') }); assert(!r.map.exclusive); off.close(); r.map.close();
 }
-{ const h = (o, p, n) => Z.hidesCluster(cfgOf(o), p, n); eq([h({}, 'CAR_PLAY', false), h({}, null, true), h({}, 'NONE', true), h({}, null, false), h({ zoomMapCluster: 'show' }, 'CAR_PLAY', true), h({ hudZoomMap: 'off' }, 'CAR_PLAY', true)], [true, true, false, false, false, false], 'no giving way to a phone; to the car\'s own navigation still'); }
+{ const h = (o, p, n) => Z.hidesCluster(cfgOf(Object.assign({ zoomMapCluster: 'hide' }, o)), p, n); eq([h({}, 'CAR_PLAY', false), h({}, null, true), h({}, 'NONE', true), h({}, null, false), h({ zoomMapCluster: 'show' }, 'CAR_PLAY', true), h({ hudZoomMap: 'off' }, 'CAR_PLAY', true)], [true, true, false, false, false, false], 'no giving way to a phone; to the car\'s own navigation still'); }
+// (1.7.76, the user: a cafe report, the cluster's map gone once the turn zoom map was on) never chosen: On; Hidden only where it was chosen
+{
+    eq([P.settings({}).zoomMapCluster, cfgOf({}).zoomMapCluster, cfgOf({ zoomMapCluster: 'x' }).zoomMapCluster, cfgOf({ zoomMapCluster: 'hide' }).zoomMapCluster], ['show', 'show', 'show', 'hide']);
+    assert(!Z.hidesCluster(cfgOf({}), 'CAR_PLAY', true), 'the cluster gives way to a phone as it is set');
+    const r = rig(TAKES), all = []; r.feed.last = { w: 1088, h: 480 }; for (const o of [{ clusterStock: true }, { yielding: true }]) for (const d of ['5 km', '200 m', '900 m']) all.push(...r.tick(Object.assign({ nav: nav(d) }, o), { zoomMapCluster: undefined }));
+    eq(ops(all, 'host'), [], 'the map is never taken off the cluster'); r.map.close();
+}
 // ---- the cluster left to the map: hidden there always, or kept there and copied to the HUD
 // (1.7.50, the user) hidden: nowhere on the cluster, whatever it is set to; on: as the cluster is set; a BC page decides for itself
 {

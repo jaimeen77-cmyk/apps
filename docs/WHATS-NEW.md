@@ -21,6 +21,14 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.76: the cluster's map stays with the turn zoom map on
+
+- Turning the turn zoom map on took Map on cluster's map off the cluster. Its **Map on the cluster** now begins as **On** instead of Hidden.
+- On follows the cluster: Stock shows the map, a layout shows it in the modes with **Give way to Map on cluster guidance** on.
+- Where you chose **Hidden** yourself, it stays. To hide the map, choose Hidden in **Basic settings → Car settings → Cameras and turn zoom map**.
+- While the map is on the cluster too, the HUD's map moves at up to 8 pictures a second, a little less smoothly (30 with Hidden).
+- Checked on a PC, not yet in a car.
+
 ## 1.7.74: Car settings, and a mark on every setting
 
 ![Car settings](../screenshots/cluster_redline/manual/t0-car-en.jpg)

@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.76 (the turn zoom map leaves the cluster's map alone)
+
+- A cafe report, brought by the user: since the turn zoom map, Map on cluster shows no map on the cluster and says another app hides it. With the turn zoom map on, its **Map on the cluster** began as Hidden, so the map was off the cluster all the time, not only before a turn, and the cluster did not give way to a phone's guidance either.
+- **Map on the cluster** now begins as **On** (chosen by the user): as the cluster is set. Stock shows the map; a layout shows it while it gives way to Map on cluster. Where Hidden was chosen by hand it stays; a car that never touched the setting changes with this update.
+- While the map stays on the cluster, the HUD's box is a copy of it, up to 8 pictures a second (30 with Hidden, or where a layout keeps the cluster).
+- Helper and phone app as before. Tested on a PC, not yet in a car. Test: `zoom-map`.
+
 ## HUD Redline 1.7.74 (Car settings: what is one for the car in one menu; a mark on every setting)
 
 - The user: values such as the Vehicle preset, the same whatever the drive mode, should stand together ("show me a mock-up with all of them moved", then the go-ahead). And each setting should say whether it is one for the car, the common one with each screen's own beside it, or each screen's own.
