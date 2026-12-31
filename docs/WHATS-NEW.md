@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.66: lane lines on the cluster
+
+**Lane lines** is a new layout for the cluster: the road with the lanes beside yours over the whole centre, with your speed and gear. Choose Basic, Basic+ or 8-bit with **Choose the lane look** under the layouts. The road stays straight on the cluster. It needs the lead-car helper, and has not been tried in a car yet.
+
+![Lane lines on the cluster](../screenshots/cluster_redline/manual/cluster-lanes-en.png)
+
 ## 1.7.65: a wider look for the cruise control's signal
 
 - For cars whose cruise control the HUD does not notice: with QR log collection's **Probe log** on, probe.txt's *ACC check* also lists the values of the driving assistants, the gap to the car ahead and the steering wheel's buttons as they change.
