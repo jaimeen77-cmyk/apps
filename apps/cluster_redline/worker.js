@@ -147,7 +147,10 @@ function start(ctx) {
     // (1.4.45) and the parking radar's place while it shows (controller.pdcAvoid, set below each frame)
     // (1.7.2, the user) an open door's and a danger alert's too, when set so; self: not under itself. A door comes before a danger alert
     // noAlert: whatever a vehicle alert covers (the danger alerts make room for it themselves)
-    const accOver = (r, self, noAlert) => !!r && (!!controller.accHud && D.overlaps(r, D.accRect(config)) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || (controller.overAvoid || []).some((o) => o.key !== self && D.overlaps(r, o.r)) || alertOver(r, noAlert));
+    // (1.7.71, the user: "everything that touches it is hidden, only the alerts, the danger alerts, the parking radar and an open door stay") the ACC's place while it shows, not
+    // while the HUD is being arranged: the features here, the layout's parts, the guidance and the turn signals in hud-compose.js (controller.accAvoid)
+    const underAcc = (r) => !!controller.accAvoid && !!r && D.overlaps(r, controller.accAvoid);
+    const accOver = (r, self, noAlert) => !!r && (self !== 'Danger' && underAcc(r) || !!controller.pdcAvoid && D.overlaps(r, controller.pdcAvoid) || (controller.overAvoid || []).some((o) => o.key !== self && D.overlaps(r, o.r)) || alertOver(r, noAlert));
     // (1.6.4, the user) while a vehicle alert shows, the HUD features under its badge are left out (not the turn signals or the blind spot)
     // (1.6.65) a phone's messages (phone-message.js): the box, its layer, the place it takes now (the features under it hidden)
     const PM = require('./phone-message'), msgBox = new PM.MessageBox((o) => shareHelper.send(o)), msgCall = new PM.CallBox((o) => shareHelper.send(o)), msgOverlay = new PM.MessageOverlay(hudClient); const phonePlan = new (require('./phone-plan').Plan)(ctx.dataDir), phoneLink = new (require('./phone-link').Link)(); const PS = require('./phone-screens'), psSchema = ctx.spec && ctx.spec.settings || [], psDefault = (k) => { const d = psSchema.find((s) => s.key === k); return d && d.default !== undefined ? d.default : DEFAULTS[k]; }, phoneScreens = new PS.PhoneScreens((o) => shareHelper.send(o), PS.keys(psSchema, DEFAULTS), psDefault, PS.choicesOf(psSchema), ctx.spec && ctx.spec.version || ''); let planStamp = null, msgSaid = 'nothing', msgAvoid = null, urgent = false, msgTest = null, msgHoldAt = -Infinity, msgHeld = false, linkAt = -Infinity;
@@ -745,7 +748,7 @@ function start(ctx) {
             faintTick(pv);
             const underPdc = (rs) => !!controller.pdcAvoid && rs.some((r) => r && D.overlaps(r, controller.pdcAvoid));
             if (controller.turnPainted && controller.hudShown || underPdc([D.turnRect(config, 'left'), D.turnRect(config, 'right')])) { turnOverlay.hide(); turnEdgeArgs = null; }
-            else { const tp = D.previewShows(pv, config.hudTurnSignals === 'on', (p) => /^(Turn|Blind(?!Alone))/.test(p)); turnOverlay.tick(at, config, controller.turn, tp); turnEdgeArgs = { config, preview: tp }; }
+            else { const tp = D.previewShows(pv, config.hudTurnSignals === 'on', (p) => /^(Turn|Blind(?!Alone))/.test(p)); const tc = controller.accAvoid ? D.accSides(config) : config; turnOverlay.tick(at, tc, controller.turn, tp); turnEdgeArgs = { config: tc, preview: tp }; }
             // Vehicle alerts (vehicle-alerts.js): the car's speeding, school zone and speed camera events, on their
             // own HUD overlay; the Position / size preview shows every alert at once.
             // Speeding and children signs from the camera's sign recognition (traffic-signs.js, as the drive logs
@@ -901,6 +904,7 @@ function start(ctx) {
              controller.accYield = accCluster && at - accSeenAt < ACC_HOLD_MS;
              // (1.4.1) the HUD gives the stock ACC its place: the HUD parts over it hidden (1.4.8: the Waze hiding no longer paused)
              controller.accHud = accHud && at - accSeenAt < ACC_HOLD_MS; if (controller.accHud) accHudAt = at;
+             { const p = previewPresence.fresh() ? D.layoutPreview(config) : null; controller.accAvoid = controller.accHud && !(p && p.display === 'hud') ? D.accRect(config) : null; }
              // (1.4.20) the Compass layout's heading: the GPS track (compass-heading.js); a sample in the layout editor's preview before the car has moved
              if (compassOn) { const p = shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position; compass.position(p && p.map, at);
                  // (1.4.24) for the QR log: the helper's position service as it stands, and what the compass did with it (no position)
@@ -1054,11 +1058,11 @@ function start(ctx) {
               if (on && at - linkAt >= 1000) { linkAt = at; if (config.linkWeather !== 'on' && phoneLink.weather) phoneLink.clearWeather(); if (config.linkWeather === 'on') phoneLink.place(shareHelper.state === 'connected' && shareHelper.last && shareHelper.last.position, Date.now(), !(speedKmh > 0)); phoneLink.look(Date.now(), at, { weather: config.linkWeather === 'on', battery: config.linkBattery !== 'off', falling: weatherHud.wiperRain ? 'rain' : null }); }
               // a red blind spot and closing in fast on the car ahead come first too: the opened message covers their places
               const risk = !!(roadHit || pdcUp || door || urgent), place = pv && !risk && D.partsOf(pv).includes('Msg') ? PM.preview('open', config.hudMsgText, PM.openBox(config)) : null;
-              const first = !!(stockOnly || risk || alertNow && alertNow.shown || greetingNow || pv), call = msgCall.view(at, first), ring = call || msgCall.calls.view(at);   // a call that rings comes before a message, which waits
+              const first = !!(stockOnly || risk || alertNow && alertNow.shown || greetingNow || pv || underAcc(D.msgRect(config))), call = msgCall.view(at, first), ring = call || msgCall.calls.view(at);   // a call that rings comes before a message, which waits
               const own = msgBox.view(at, first || !!call), news = on && planOn ? phonePlan.tell(at, first || !!call || !!own) : null, tip = on ? phoneLink.tell(at, !hudReady || first || !!call || !!own || !!news) : null, mv = hudReady && place || call || own || news || tip, shown = msgOverlay.tick(mv, config);
               msgAvoid = shown ? PM.coverOf(mv, config) : null;   // (1.6.84) the layout stays beside it
               // message.log: what the HUD shows of them, or why not yet (the helper writes it; no names, no text)
-              { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit ? 'a cut-in or pedestrian warning' : pdcUp ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : stockOnly ? 'a drive mode without the stock display' : pv ? 'the settings preview' : '';
+              { const waits = msgBox.mode || ring, why = !waits ? '' : roadHit ? 'a cut-in or pedestrian warning' : pdcUp ? 'the parking radar' : door ? 'a door open' : urgent ? 'a blind spot or the car ahead' : alertNow && alertNow.shown ? 'a vehicle alert' : greetingNow ? 'the greeting' : stockOnly ? 'a drive mode without the stock display' : pv ? 'the settings preview' : underAcc(D.msgRect(config)) ? 'the stock ACC' : '';
                 const say = !waits && !news && !tip ? 'nothing' : !hudReady ? 'waits: the HUD layer is not ready' : first ? 'waits for ' + why : (call ? call.app + ' call' + (call.kind === 'call' ? '' : ' ' + call.kind + (call.result ? ' ' + call.result : '')) : own ? own.app + (own.kind === 'open' ? ' opened, row ' + (own.top + 1) + ' of ' + own.total : own.kind === 'line' ? ' sender' : ' reply ' + own.kind + (own.result ? ' ' + own.result : '')) : news ? 'schedule change' : tip ? 'phone ' + tip.what : 'nothing') + (shown ? ' shown' : ' not shown: no layer');
                 const full = say === 'nothing' ? say : say + ', layout ' + (state.layerState || 'hidden') + (state.targetState ? ' ' + state.targetState : '');
                 if (full !== msgSaid) { msgSaid = full; if (config.roadLog === 'on') shareHelper.send({ t: 'msgLog', s: full }); } }

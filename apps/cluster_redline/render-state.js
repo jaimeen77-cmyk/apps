@@ -82,6 +82,7 @@ function key(s,d){
  if(d==='hud'&&typeof s.only==='string')values.push(['only',s.only]);if(d==='hud'&&s.faint)values.push(['faint',s.faint]);   // (1.6.84) the arrange screen's one part
  if(d==='hud'&&s.alertAvoid)values.push(['alertAvoid',s.alertAvoid.x,s.alertAvoid.y,s.alertAvoid.w,s.alertAvoid.h]);   // (1.6.4)
  if(d==='hud'&&s.overAvoid)s.overAvoid.forEach(o=>values.push(['overAvoid',o.r.x,o.r.y,o.r.w,o.r.h]));
+ if(d==='hud'&&s.accAvoid)values.push(['accAvoid',s.accAvoid.x,s.accAvoid.y,s.accAvoid.w,s.accAvoid.h]);   // (1.7.71)
  return JSON.stringify(values);
 }
 module.exports={NO_RPM,CONFIG_MARK,AUX_HOLD_MS,auxHold,configKey,key,partKey,navKey,auxiliary};

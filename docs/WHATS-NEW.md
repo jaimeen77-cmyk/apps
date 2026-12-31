@@ -21,6 +21,14 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.71: everything that touches the stock ACC area is hidden
+
+- **HUD · give way to ACC**: with the ACC on, every picture that touches the stock ACC area is hidden. Before, the HUD layouts (fuel economy and the others) and the guidance stayed. Parts beside the area keep showing.
+- **What stays**: the speed / camera alert, the danger alerts, the parking radar, the door-open warning and the blind spot signs.
+- Messages and calls whose place touches it come after the ACC has gone.
+- The **stock ACC area** can be moved and sized from the BC mode and drive mode position / size screens too. All screens share one place.
+- Tested on a PC, not yet in a car.
+
 ## 1.7.70: a smaller probe log, no navigation log
 
 - QR log collection's **Probe log** keeps only the app's CPU and memory and its own log again. The car's values read with it since 1.7.62, to find the cruise control's signal, are no longer read. From 1.7.67 to 1.7.69 raw GPS values were among them.

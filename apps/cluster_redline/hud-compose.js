@@ -19,6 +19,15 @@ function ownTuned(cfg){
     D.PARTS.forEach(n=>{const extra=OWN_SHIFT[n]||[0,0],k='hud'+n;out[k+'OffsetX']=(cfg[k+'OffsetX']||0)+OWN_SHIFT.all[0]+extra[0];out[k+'OffsetY']=(cfg[k+'OffsetY']||0)+OWN_SHIFT.all[1]+extra[1];});
     TUNED.set(cfg,out);return out;
 }
+// (1.7.71) the default design's parts that touch the stock ACC hidden, each by itself (a Redline layout's are by their own places)
+const CLEARED=new WeakMap();
+function ownClear(state,at,avoid){
+    const cfg=state.config,id=[at.x,at.y,at.w,at.h,avoid.x,avoid.y,avoid.w,avoid.h].join(),was=CLEARED.get(cfg);if(was&&was.id===id)return was.cfg;
+    const out=Object.assign({},cfg),gx=at.w/face.W,gy=at.h/face.H,noop=()=>{},cv={clear:noop,text:noop,line:noop,polyline:noop,quad:noop,arc:noop,fillRect:noop,roundRect:noop,blit:noop,textWidth:(v,s)=>String(v).length*s*0.6,
+        part:(c,d,n,b)=>{const k=d+n,sx=(c[k+'WidthScale']||100)/100,sy=(c[k+'HeightScale']||100)/100;
+            if(D.overlaps({x:at.x+(b.x+b.w*(1-sx)/2+(c[k+'OffsetX']||0))*gx,y:at.y+(b.y+b.h*(1-sy)/2+(c[k+'OffsetY']||0))*gy,w:b.w*sx*gx,h:b.h*sy*gy},avoid))out[k+'Hidden']=true;}};
+    face.draw(Object.assign({},state,{renderCache:null}),cv);CLEARED.set(cfg,{id,cfg:out});return out;
+}
 const arView=state=>require('./ar-nav').view(state);
 // (1.6.84) a part being placed: which of the scene's tiles (retained-scene.js ids) are drawn faint, all but the selected parts' ('+' between them)
 function faintOf(sel,cfg){
@@ -35,7 +44,10 @@ function draw(state) {
     const underPdc=r=>!!(state.avoid&&r&&D.overlaps(r,state.avoid));
     // (1.6.4, the user) while a vehicle alert shows (state.alertAvoid, its badge's place), the parts under it are left out
     // too; the turn signals are not (as important)
-    const under=r=>underPdc(r)||!!(state.alertAvoid&&r&&D.overlaps(r,state.alertAvoid))||!!(state.overAvoid&&r&&state.overAvoid.some(o=>D.overlaps(r,o.r)));
+    // (1.7.71, the user) while the stock ACC shows (state.accAvoid), whatever touches it, the turn signals too
+    const underAcc=r=>!!(state.accAvoid&&r&&D.overlaps(r,state.accAvoid));
+    const underOther=r=>underPdc(r)||!!(state.alertAvoid&&r&&D.overlaps(r,state.alertAvoid))||!!(state.overAvoid&&r&&state.overAvoid.some(o=>D.overlaps(r,o.r)));
+    const under=r=>underOther(r)||underAcc(r);
     // (1.6.84) the arrange screen: one part alone (outputs.js onlyPart), the others are outlines (arrange-boxes.js)
     if(cache)cache.faint=state.faint?faintOf(state.faint,state.config):null;
     const only=typeof state.only==='string'?state.only.split('+'):null;
@@ -56,7 +68,7 @@ function draw(state) {
             if(cache)Object.defineProperty(own,'renderCache',{value:cache,enumerable:false});
             // (1.4.5) 30 px lower: the windscreen shows from y 100 (display-config HUD_VIEW) and the default design's alert
             // bar was drawn from y 75 (the user: Jam top alert line outside the HUD); its stored Y offset is kept
-            const ownAt=Object.assign({},at,{y:Math.min(at.th-at.h,at.y+OWN_DY)});if(!under(ownAt))drawWithParts(face,own,cv,ownAt,'hud');
+            const ownAt=Object.assign({},at,{y:Math.min(at.th-at.h,at.y+OWN_DY)});if(!underOther(ownAt)){if(state.accAvoid&&underAcc(ownAt))own.config=ownClear(own,ownAt,state.accAvoid);drawWithParts(face,own,cv,ownAt,'hud');}
         }
     }
     if(D.navAllowed(state.config,state.mode)&&state.navigation&&state.navigation.visible){
@@ -82,7 +94,7 @@ function draw(state) {
         const c=state.config,preview=!!state.turnPreview,count=D.turnCount(c,state.turnStep,preview);
         D.turnSides(c,state.indicator,state.turnLit,preview).forEach(side=>{
             // (1.4.15) drawn at its whole-size shape (iw x ih), stretched to its place (width / height)
-            const r=D.turnRect(c,side);if(underPdc(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=turn.painter(iw,ih,side,c.hudTurnStyle,c.hudTurnColor,count);
+            const r=D.turnRect(c,side);if(underPdc(r)||underAcc(r))return;const iw=r.iw||r.w,ih=r.ih||r.h,painter=turn.painter(iw,ih,side,c.hudTurnStyle,c.hudTurnColor,count);
             if(cache)cache.navigation('turn.'+side,[c.hudTurnStyle,c.hudTurnColor,iw,ih,count],painter,state,r);else blitScaled(cv,painter.draw(state),r);
         });
     }
