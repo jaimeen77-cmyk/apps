@@ -33,8 +33,21 @@ function run(extra,face){
 });
 // not for memory (too many layers): the size stays
 {const t=run({hudDesign:'rl-none'},false);t.tick(900,nav('1 km'));t.client.emit('refused','layer',t.c.ref,'too many layers');t.tick(900,nav('1 km'));t.tick(900,nav('1 km'));t.tick(900,nav('1 km'));assert.strictEqual(t.client.live.get(t.c.ref).o.iw,W);}
+// 1.7.78 (the same car's next report.txt: the HUD's picture was there, the parking radar "the service's pixel memory is full"): the
+// HUD's picture gives back what it does not draw on as soon as another one is refused for the memory, and that one is asked for soon
+{const t=run({hudDesign:'rl-ramp'},true);t.same(1500,nav('300 m'),'whole');const before=t.c.ref;assert(t.c.shrink());assert(!t.c.shrink(),'once');
+ t.same(1500,nav('300 m'),'given back');assert(t.c.ref!==before&&t.client.live.size===1);const o=t.client.live.get(t.c.ref).o;assert(o.iw*o.ih<W*H*0.7);assert.strictEqual(t.c.failure,null,'nothing of its own was refused');}
+{const {ClusterRender}=require(js+'/cluster_render_client'),{holdable}=require(js+'/overlay-hold'),cr=new ClusterRender('t');let made=0;cr.sock={write(b){if(b[4]===0x4a&&/"op":"layer"/.test(b.toString()))made++;return true;}};cr.connected=cr.ready=true;
+ const h=holdable(cr),img=()=>{const r=h.client.image({target:'hud',klass:'overlay',x:0,y:0,w:16,h:16,iw:16,ih:16,visible:true});h.client.pixels(r,null,Buffer.alloc(1024));return r;},a=img(),n=()=>made;h.tick(0);
+ cr._event({ev:'error',op:'layer',ref:a,reason:'too many layers'});assert(!h.full(),'not for the memory');h.client.drop(a);
+ const b=img();cr._event({ev:'error',op:'layer',ref:b,reason:FULL});assert(h.full());let at=0;[2000,5000,10000].forEach(ms=>{h.tick(at+=ms);cr._event({ev:'error',op:'layer',ref:b,reason:FULL});});
+ const was=n();h.tick(at+2000);assert.strictEqual(n(),was,'30 s by now');h.soon();h.tick(at+3999);assert.strictEqual(n(),was);h.tick(at+4000);assert.strictEqual(n(),was+1,'room was made: 2 s');h.tick(at+5000);assert(!h.full(),'taken');
+ assert.deepStrictEqual(BOX.held(new Map([[1,{iw:800,ih:480,bpp:4}],[2,{iw:100,ih:100,bpp:4}],[3,{opts:{}}]])),{n:2,mb:3});}
 // said in the report
 {const R=require(js+'/report'),v={requested:false,reason:'renderer_refused',recovery:{state:'failed',op:'layer',reason:FULL,attempts:3}};
  assert(R.text({symptom:'blank',live:{outputs:{hud:v}},dir:'/nonexistent'},0).includes('"reason":"'+FULL+'"'));}
+{const R=require(js+'/report'),st='upload: cap 1 KB/s\nlayer 3 image of cluster-redline on hud, overlay z 12: shown\nlayer 9 video of waze-on-cluster on map, content z 0: shown\n  12 frames\nasset 4 rgba 512x512 of other-app on hud: 3 frames\n';
+ const x=R.text({symptom:'blank',live:{pictures:{n:2,mb:3}},dir:'/nonexistent',fs:{readFileSync:()=>st}},0);
+ assert(x.includes('pictures: {"n":2,"mb":3}')&&x.includes('count: {"cluster-redline layer":1,"waze-on-cluster layer":1,"other-app asset":1}')&&x.includes('asset 4 rgba 512x512 of other-app')&&!x.includes('layer 3 image'),x);}
 assert.strictEqual(BOX.ink(Buffer.alloc(16*16*4),16,{x:0,y:0,w:16,h:16}),null);
 console.log('PASS: HUD picture refused for memory comes back as large as what is drawn');

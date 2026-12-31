@@ -2,6 +2,13 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.78 (the HUD's large picture makes room for the features)
+
+- The same car's report.txt on 1.7.77: the HUD's picture is there after a restart of the app, and now the parking radar is refused, with its reason: `the service's pixel memory is full`. The renderer's 16 MB are shared by every app; a picture counts twice its size, the HUD's 2.9 MB of it, a map's video about 3 MB.
+- As soon as any of the app's pictures is refused for the memory, the HUD's own is made again only as large as what is drawn (1.7.77's `hud-box.js`), and the refused one is asked for 2 s later. That car: about 2.2 MB given back, the radar takes 0.2.
+- report.txt lists who has pictures at the renderer (`## pictures at the renderer`: apps, kinds and numbers) and how much the app's own count (`pictures`). This app's all together are about 6 MB at most with that car's settings, so others hold the rest; which ones was not in the report.
+- Helper and phone app as before. Tested on a PC, not yet in a car. Tests: `hud-box`, `layer-retry`.
+
 ## HUD Redline 1.7.77 (the guidance comes back when the renderer had no room for it)
 
 - A cafe report with its report.txt (iDrive 7, 1.7.73): with many features on, everything shows on the HUD but the guidance. The HUD's picture (layout and guidance, 800x480, 1.5 MB, the largest) was refused by the renderer (`renderer_refused`); three more askings within 17 s were refused too, and the app never asked again.

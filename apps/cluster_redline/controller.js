@@ -98,6 +98,12 @@ class Controller {
         if (retryable && BOX.MEMORY.indexOf(reason) >= 0 && this.targetName === 'hud') this.tight = true;
         this.hide(); this.refused = true;
     }
+    /** (1.7.78) another of the app's pictures was refused for the memory: the HUD's gives back what it does not draw on. True when it did. */
+    shrink() {
+        if (this.tight || !this.hudPainter || !this.hudPainter.fullTarget) return false;
+        this.tight = true; const had = !!this.ref; if (had) this.hide();
+        return had;
+    }
     tick(now, config) {
         this.now = now;
         const cfg = settings(config);

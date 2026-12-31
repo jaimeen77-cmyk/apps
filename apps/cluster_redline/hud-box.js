@@ -37,4 +37,6 @@ function cut(px,W,box,rects){
  own.forEach(r=>{for(let y=r.y;y<r.y+r.h;y++){const i=(y*W+r.x)*4;px.copy(out,at,i,i+r.w*4);at+=r.w*4;}});
  return{rects:own.map(r=>({x:r.x-box.x,y:r.y-box.y,w:r.w,h:r.h})),pixels:out};
 }
-module.exports={STEP,MEMORY,start,ink,grow,cut};
+/** (1.7.78) The app's own pictures at the renderer, for the report: how many, and what they count there (a picture twice its size). */
+function held(layers){if(!layers||typeof layers.forEach!=='function')return null;let n=0,b=0;layers.forEach(l=>{if(l&&l.bpp&&l.iw&&l.ih){n++;b+=l.iw*l.ih*l.bpp*2;}});return{n,mb:Math.round(b/1048576*10)/10};}
+module.exports={held,STEP,MEMORY,start,ink,grow,cut};

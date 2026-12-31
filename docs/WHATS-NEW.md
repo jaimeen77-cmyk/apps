@@ -21,6 +21,12 @@ Messages, calls, the schedule and the weather are off by default and need the HU
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
+## 1.7.78: short of memory, the HUD's large picture makes room for the other features
+
+- When the car's picture memory is full and a feature such as the parking radar does not show, the large picture with the layout and the guidance is made only as large as needed, and the missing feature is asked for again.
+- The problem report (report.txt) lists which apps have how many pictures: the map apps and others share this memory.
+- Tested on a PC, not yet in a car.
+
 ## 1.7.77: the guidance comes back with many features on
 
 - With many features on the HUD, all of them could show but the guidance (arrow, text, lanes, distance left). When the car refused the large picture, the app asked three more times and stopped.

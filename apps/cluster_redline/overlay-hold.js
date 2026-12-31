@@ -25,6 +25,8 @@ function holdable(client){
   refused(ref){return bad.has(ref);},refusal(ref){const b=bad.get(ref);return b?{reason:b.reason,tries:b.n}:null;},
  };
  const hold=now=>{now=!!now;if(now===on)return;on=now;wanted.forEach((v,ref)=>{if(v)client.set(ref,{visible:!on});});};
- return {hold,tick,held:()=>on,client:new Proxy(client,{get(t,k){if(own[k])return own[k];const v=t[k];if(typeof v!=='function')return v;let b=bound.get(k);if(!b||b.of!==v){b=v.bind(t);b.of=v;bound.set(k,b);}return b;}})};
+ // (1.7.78, that cafe report's second file) whether a picture is refused for the renderer's memory; soon(): room was made, ask again in 2 s
+ const full=()=>Array.from(bad.values()).some(b=>b.again&&require('./hud-box').MEMORY.indexOf(b.reason)>=0),soon=()=>bad.forEach(b=>{if(b.asked===null){b.n=0;b.since=at;}});
+ return {hold,tick,full,soon,pictures:()=>require('./hud-box').held(client.layers),held:()=>on,client:new Proxy(client,{get(t,k){if(own[k])return own[k];const v=t[k];if(typeof v!=='function')return v;let b=bound.get(k);if(!b||b.of!==v){b=v.bind(t);b.of=v;bound.set(k,b);}return b;}})};
 }
 module.exports={holdable,RETRY_MS,AGAIN_MS,SETTLE_MS};
