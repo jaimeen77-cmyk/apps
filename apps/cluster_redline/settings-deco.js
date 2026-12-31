@@ -35,7 +35,7 @@ const M={
   const feats=own=>{if(own&&d==='hud')Object.assign(v,BF.unpack(own,this.featKeys(),of),{arrangeWas:own.was||'{}'});};
   if(t.kind==='mode'){const e=D.modeSetup(this.config(),d)[t.group];if(e.screen){Object.assign(v,D.screenValues(e.screen,d));feats(e.screen.features);}else if(e.over)v=this.modeOwn().lay(v,e.over);}
   if(t.kind==='bc'){const s=this.decoPage(t);if(s.kind==='redline'){const was=v;v=Object.assign({},was,s.design?this.designSwitch(s.design,d,k=>was[k]):null);if(s.aux)v[d+'AuxConfig']=s.aux;if(s.alert)v[d+'AlertStyle']=s.alert;
-   if(s.design==='rl-music'&&s.look)v[D.LOOK_KEY[d]]=s.look;Object.keys(s.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&D.layoutKey(k))v[k]=s.layout[k];});feats(s.features);}}
+   if((s.design==='rl-music'||s.design==='rl-lanes')&&s.look)v[D.lookKey(d,s.design)]=s.look;Object.keys(s.layout||{}).forEach(k=>{if(k.indexOf(d)===0&&D.layoutKey(k))v[k]=s.layout[k];});feats(s.features);}}
   return v;},
  // as the background app reads them
  decoCfg(v){const raw={};Object.keys(o.defaults).forEach(k=>{raw[k]=k in v?v[k]:this.settings.get(k);});return o.effective(raw);},
@@ -62,7 +62,7 @@ const M={
   const back={bcCommon:JSON.stringify(all),bcEditBefore:''};this.bcEdit=null;this.modeEditKeys(d).forEach(k=>{const x=e.snap[k];if(x!==undefined&&!BC.isAt(this.settings,k,x))back[k]=x;});this.setValues(back);
   if(f&&f.nowOn(d)&&(!e.bc||f.current()!==e.step))f.show(d);},
  screenFrom(d,get){const layout={};this.bcLayoutKeys(d).forEach(k=>{const v=get(k);if(v!==undefined)layout[k]=v;});D.SWITCHES[d].forEach(k=>{layout[k]=get(k)!==false;});
-  const design=get(d+'Design')||'own';return Object.assign({design,aux:get(d+'AuxConfig'),alert:get(d+'AlertStyle'),layout},D.lookOf({design,look:get(D.LOOK_KEY[d])}));},
+  const design=get(d+'Design')||'own';return Object.assign({design,aux:get(d+'AuxConfig'),alert:get(d+'AlertStyle'),layout},D.lookOf({design,look:get(D.lookKey(d,design))}));},
  // ---- the first screen: its entries, in the order the controller goes through them
  decoHome(tab){const d=tab===2?'cluster':'hud',hmi=hmiOf(this.config());return (d==='hud'?['mode-common']:[]).concat(D.MODE_GROUPS.map(g=>'mode-'+g),['bc-ID7','bc-ID8'],BC.bcOf(k=>this.config()[k],d)?['bc-sync','bc-start']:[],['bc-check'],BC.PAGES[hmi].map(p=>'page-'+p[0]),d==='hud'?['hudLaunch','hudHideWaze','hudYieldAcc']:[]);},
  homeAct(key){const d=this.display(),m=/^(mode|page)-(.*)$/.exec(key),cfg=this.config();
@@ -134,6 +134,7 @@ const M={
   if(open==='place'){this.placeDisplay=t.d;this.placeMode='off';this.layoutKind=null;this.open='layout';this.layoutPart=0;this.layoutParam=0;this.choice=0;this.layoutSelected=new Set();this.sizeAxis='both';this.setPreview(true);}
   else if(open==='design'){this.open='rlDesign';this.choice=Math.max(0,o.designList(t.d,this.config()).indexOf(o.designNow(this.config(),t.d)));}
   else if(open==='lyrics'){this.openLyrics();return;}
+  else if(open==='laneLook'){this.openLaneLook();return;}
   else{this.open='auxMode';this.choice=this.auxChoice();}
   this.changed();},
  modeEntrySet(d,g,f){this.modeSave(d,all=>{all[g]=f(all[g]);});},
@@ -167,9 +168,10 @@ const M={
  auxText(cv,cfg,d,room){const a=D.auxConfig(cfg[d+'AuxConfig']);if(a.mode==='off'||!a.items.length||d==='hud'&&cfg.hudDesign==='rl-arnav'&&a.mode!=='values')return tr('None');const l=a.items.map(k=>tr(D.LABELS[k]));let s=l.join(' · '),n=l.length;while(n>1&&cv.textWidth(s,20,{font:'bold',literal:true})>room)s=l.slice(0,--n).join(' · ')+' +'+(l.length-n);return s;},
  // its picture: the HUD as it shows (first-setup.js), or the cluster's design
  decoPicture(cv,t,cfg,x,y,w,h){cv.roundRect(x,y,w,h,8,'#07090b');if(t.d==='hud'){this.drawScreenPicture(cv,null,cfg,x+4,y+4,w-8,h-8);return;}
-  const n=o.designNow(cfg,'cluster'),lang=require('./strings').language(),key='deco|'+n+'|'+cfg.clusterAuxConfig+'|'+cfg.clusterMusicLook+'|'+lang;
+  const n=o.designNow(cfg,'cluster'),lang=require('./strings').language(),key='deco|'+n+'|'+cfg.clusterAuxConfig+'|'+cfg.clusterMusicLook+'|'+(n==='lanes'?o.laneKey(cfg):'')+'|'+lang;
   o.cached(cv,key,x+10,y+10,w-20,h-20,(c,px,py)=>{const W=w-20,H=h-20;
    if(n==='music'){const p=Math.min(W,H*1088/480);require('./cover-fill').sketch(c,'fill',null,px+(W-p)/2,py+(H-p*480/1088)/2,p,p*480/1088);return;}
+   if(n==='lanes'){const iw=Math.min(W,Math.round(H*1088/480)),ih=Math.round(iw*480/1088);o.picture(c,'deco|lanes|'+o.laneKey(cfg)+'|'+iw,o.clusterLanePic(cfg,iw,ih),Math.round(px+(W-iw)/2),Math.round(py+(H-ih)/2));return;}
    if(o.jam[n]){const p=Math.min(W,H*CLUSTER.W/CLUSTER.H);this.preview(c,cfg,px+(W-p)/2,py+(H-p*CLUSTER.H/CLUSTER.W)/2,p,'cluster');return;}
    const k=Math.min(W/RL.IW,H/RL.heightOf(n)),state={config:cfg,rpm:4300,gear:'D4',shift:false,flash:false,mode:'SPORT',torqueNm:250,powerPS:160,aux:{boost:0.8,oil:96,coolant:92,gearbox:81,outside:18,clock:'10:08',batteryCharge:78,hvCharge:72,phoneCharge:62,dpfSoot:18.4,dpfKm:312,batteryVoltage:14.2,economy:11.2,avgSpeed:62,gLat:0.3,gLong:-0.25,gforce:0.39}};
    RL.paint(c,state,k,px+(W-RL.IW*k)/2,py+(H-RL.heightOf(n)*k)/2,0,'cluster');});},
@@ -203,6 +205,7 @@ const M={
    const mus=design==='music',room=300,dot=diff||hud&&e&&this.modeWhole(e)?diff||this.decoDiff(t):null;
    P.push(['deco-design',tr('Its design')+': '+o.designName(own,d),()=>this.decoStep('design'),false,dot&&dot.design]);
    if(mus&&hud)P.push(['deco-lyrics',tr('Choose the music look'),()=>this.decoStep('lyrics')]);else if(mus)P.push(['deco-lyrics',tr('Music look · extra values'),()=>this.decoStep('lyrics')]);
+   else if(design==='lanes')P.push(['deco-lanelook',tr('Choose the lane look'),()=>this.decoStep('laneLook')]);
    else if(design!=='guide'&&design!=='none')P.push(['deco-aux',tr('Extra values')+': '+this.auxText(cv,own,d,room),()=>this.decoStep('aux'),false,dot&&dot.aux]);else P.push(null);
    P.push(['deco-place',tr(hud?'Features on / off · place · size':'Place · size'),()=>this.decoStep('place'),false,dot&&(dot.layout.length||dot.feats.length)]);
    if(t.kind==='common')P.push(['deco-arrange',tr(this.arrangeUndo?'Undo the arrangement':'Suggested arrangement'),()=>this.decoArrange(),!!this.arrangeUndo]);

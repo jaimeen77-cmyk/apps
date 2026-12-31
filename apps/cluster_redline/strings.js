@@ -222,6 +222,8 @@ const KO={
  'Shows in R and stays while you go back and forth; ends in P, above 10 km/h for 3 s, or 5 s with nothing near.':'R에서 뜨고 앞뒤로 오가는 동안 유지됩니다. P, 10 km/h 넘게 3초, 또는 5초 동안 가까운 것이 없으면 꺼집니다.',
  'While it shows, the HUD parts under it are hidden. It needs the lead-car helper 0.11.8 (Store).':'떠 있는 동안 그 아래의 HUD 요소는 숨겨집니다. 앞차 도우미 0.11.8이 필요합니다(스토어).',
  // (1.4.46) the lane picture's side lanes
+ // the cluster's Lane lines layout (cluster-lanes.js)
+ 'Choose the lane look':'차선 모양 고르기','Lane lines on the cluster: choose the look':'계기판 차선 모양 고르기','For the lane lines on the HUD and on the cluster':'HUD와 계기판의 차선 표시에 같이 적용됩니다.','Needs the lead-car helper. Until the camera sees the lanes, the car\'s own display stays.':'앞차 도우미가 필요합니다. 차선을 받기 전에는 순정 화면이 보입니다.','the car\'s own display until the camera sees the lanes (lead-car helper needed)':'차선을 받을 때까지 순정 화면 (앞차 도우미 필요)',
  'Side lanes':'옆 차선','Also with side lanes on (blind spot signs off)':'옆 차선 켜짐이면 측후방 표시 꺼도 울림',
  // (1.4.48) the turn signal from the stalk
  'Stalk':'레버','from the stalk':'레버로 판단','indicator fields send nothing':'깜빡이 값이 오지 않는 차',
