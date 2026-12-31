@@ -580,7 +580,9 @@ function drawArNav(cv,f){
 }
 // (1.6.44) Route & standstill, the cluster's (guide-face.js)
 function drawGuide(cv,f,h){require('./guide-face').draw(cv,f,h,{turnPicture:require('./nav-draw').turnPicture});}
-const DRAW={guide:drawGuide,arnav:drawArNav,music:drawMusic,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury};
+// the cluster's Lane lines (cluster-lanes.js)
+function drawLanes(cv,f,h){require('./cluster-lanes').draw(cv,f,h);}
+const DRAW={lanes:drawLanes,guide:drawGuide,arnav:drawArNav,music:drawMusic,aux:drawAux,compass:drawCompass,vu:drawVu,navfocus:drawNavFocus,calm:drawCalm,car:drawCar,mypic:drawCar,shift:drawShift,ribbon:drawRibbon,hexagon:drawHexagon,sportdial:drawSportDial,classic:drawClassic,luxury:drawLuxury};
 // (1.7.60) these eight are drawn in rl-hud-new.js, in this order in the list as before
 Object.assign(DRAW,require('./rl-hud-new').DRAW);
 // Each layout draws in one pass (no separate background layer); the bg layer request draws nothing.

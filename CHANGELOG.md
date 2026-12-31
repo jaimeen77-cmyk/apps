@@ -2,6 +2,15 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.66 (the lane lines as a cluster layout)
+
+- New cluster layout **Lane lines** (`rl-lanes`, `cluster-lanes.js`), in the cluster's list only: the HUD's lane picture over the whole centre, with the lanes beside ours, the cars there, the blind spot, the car ahead with its gap, cut-in and pedestrian warnings, and the speed and the gear at the top left. Each of the three can be moved and sized.
+- *Choose the lane look* under the layouts: Basic, Basic+ or 8-bit, side lanes on or off (`clusterLaneLook`, `clusterLaneSides`), apart from the HUD's own look and kept for each BC page and mode as the Music look is. Lane colour, car colour, turn arrows and the lane warning are shared with the HUD.
+- The road is never bent on the cluster (the user's choice); the HUD keeps its bend.
+- The HUD's lane lines may be off: the camera is read for the cluster alone, and nothing more shows on the HUD. Without the helper or before the lines come, the car's own display stays.
+- Places alone redraw it at most twice a second, warnings at once, the revs never. On a PC a whole redraw takes 10 to 20 ms; not measured on the head unit.
+- Tested on a PC, not yet in a car. Test: `cluster-lanes`.
+
 ## HUD Redline 1.7.65 (value check: another value that tells the ACC is on)
 
 - The G30's probe.txt from 1.7.62, the ACC on in it: the car offers the ACC display the app reads (FASuS 0xb50e, 0x8002, instance 1), but it never came in 24 minutes, not even once; 0x8001 of the same service came. No other cruise control value came either.

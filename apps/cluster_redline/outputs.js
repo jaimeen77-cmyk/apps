@@ -143,7 +143,9 @@ class Outputs {
             const bcYield=name==='cluster'&&bcNow&&cfg.bcCluster==='yield';
             // (1.6.17, the user) the cluster's Music layout (the album cover) with no song: the cluster's own screen
             const musicYield=name==='cluster'&&!pv&&local.clusterDesign==='rl-music'&&!local.clusterRpmGaugeHidden&&!(this.aux&&this.aux.music);
-            const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield || musicYield;
+            // the cluster's Lane lines before the helper has the camera's lines, or without it: the cluster's own screen
+            const lanesYield=name==='cluster'&&!pv&&local.clusterDesign==='rl-lanes'&&!local.clusterRpmGaugeHidden&&!(this.aux&&this.aux.lanes);
+            const blocked=name==='hud' && this.hudBlocked || yielded || doorYield || accYield || greeting || bcYield || lanesYield || musicYield;
             const ov = { displayMode: pv||bcShow||D.allOutput(local,name==='hud'?'Hud':'Cluster',this.policy.mode)||nav?'all':'sport', displayTarget: name === 'hud' ? 'hud' : 'map', hudExclusive: name === 'hud' && !this.mapExclusive /* (1.7.46) zoom-map.js: its box hides them then */ && D.hidesOthers(cfg, this.policy.mode), appEnabled: cfg.appEnabled && selected === 'redline' && !blocked };
             // (1.4.44, CPU) the display's settings with these four: the same object while they and the settings are the
             // same (a copy of 500+ keys, and its check, was ~0.3 ms a frame on the host)
@@ -159,6 +161,7 @@ class Outputs {
             else if(doorYield && cfg.appEnabled)states[name].reason='door_yield';
             else if(accYield && cfg.appEnabled)states[name].reason='acc_yield';
             else if(yielded && cfg.appEnabled)states[name].reason='cluster_yield';
+            else if(lanesYield && cfg.appEnabled)states[name].reason='lanes_wait';
             else if(blocked && cfg.appEnabled)states[name].reason=this.hudBlockReason || 'hud_safety';
         });
         this.hudShown=redlineHudShown(states.hud);

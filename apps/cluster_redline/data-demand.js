@@ -19,8 +19,9 @@ function demand(base,mode,eDrive){
  // the blind spot warning reads the mirror lamps (and the gearbox oil readout its unit, 1.3.106) only while the engine runs: it needs the engine speed
  // (1.6.92) an eDrive car driving on electricity (electric-drive.js): the engine speed (0) and our speed tell that it is driven,
  // for the blind spot, the danger alerts, the battery voltage and the trip summary
- const ed=cfg.engineProfile==='hybrid'||eDrive===true,drives=enabled&&(cfg.hudTurnBlindSpot==='on'||cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on'||['hudTpms','hudIce','hudIceCold','hudRest','hudBattery'].some(k=>cfg[k]==='on')||cfg.greetBye==='summary'||aux.has('batteryVoltage')),electric=ed&&drives;
- const rpmFace=faces.some(d=>D.faceRpmNeeded(cfg,d)),rpm=electric||rpmFace||aux.has('batteryVoltage')||aux.has('hvCharge')||aux.has('gearbox')||aux.has('dpfSoot')||aux.has('dpfKm')||enabled&&cfg.hudDpf==='on'&&D.isDiesel()||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden'])||aux.has('gear');
+ const laneFace=faces.includes('cluster')&&cfg.clusterDesign==='rl-lanes'&&!cfg.clusterRpmGaugeHidden;   // the cluster's Lane lines (cluster-lanes.js)
+ const ed=cfg.engineProfile==='hybrid'||eDrive===true,drives=enabled&&(cfg.hudTurnBlindSpot==='on'||cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on'||laneFace&&cfg.clusterLaneSides!=='off'||['hudTpms','hudIce','hudIceCold','hudRest','hudBattery'].some(k=>cfg[k]==='on')||cfg.greetBye==='summary'||aux.has('batteryVoltage')),electric=ed&&drives;
+ const rpmFace=faces.some(d=>D.faceRpmNeeded(cfg,d)),rpm=electric||rpmFace||aux.has('batteryVoltage')||aux.has('hvCharge')||aux.has('gearbox')||aux.has('dpfSoot')||aux.has('dpfKm')||enabled&&cfg.hudDpf==='on'&&D.isDiesel()||enabled&&cfg.hudTurnBlindSpot==='on'||enabled&&cfg.hudLaneLines==='on'&&cfg.hudLaneSides==='on'||laneFace&&cfg.clusterLaneSides!=='off',torque=aux.has('torque')||aux.has('power'),gear=faces.some(d=>!cfg[d+'GearHidden'])||aux.has('gear');
  // (1.5.60) the AR navigation layout: the yaw rate (how far the car has turned), the speed, the guidance
  const arNav=faces.includes('hud')&&cfg.hudDesign==='rl-arnav'&&!cfg.hudRpmGaugeHidden;if(arNav){aux.add('yaw');aux.add('steer');}
  // (1.6.44) the cluster's Route & standstill (guide-face.js): the guidance whatever the HUD's navigation is set to, and our speed
@@ -41,7 +42,7 @@ function demand(base,mode,eDrive){
  if(ed&&(rpmFace||enabled&&cfg.electricCheck==='on'))add('de.bmw.infotainment.drivingexcitement.Efficiencytainment2','statusPowerRelativHybrid');
  // (1.7.45) our speed with it: what the battery gives a standing car is not the motor's (hv-power.js)
  if(electric||ed&&(rpmFace||enabled&&cfg.electricCheck==='on'))add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
- if(arNav||guide)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
+ if(arNav||guide||laneFace)add('de.bmw.infotainment.vehicle.Vehicle2','statusCarSpeed2');
  // (1.6.42, an ID 6.5 driver's road-alerts.log: speed null on every line, the vehicle alerts off) the lead-car headway
  // (its time gap and the moving-off alert's standing) reads our speed too: asked for whenever it is on, not only with
  // the vehicle alerts, the AR layout or the 0-100 screen
@@ -91,6 +92,6 @@ function demand(base,mode,eDrive){
  // the door-open HUD warning: the door switches, whenever it is on (also standing still)
  const doorAlert=enabled&&cfg.hudDoorAlert!=='off';if(doorAlert)add('de.bmw.body.DoorsWindowsRoofMirrors','CentralLockingSystemAndPanelStatus');
  if(turns){add(G,'conclusiveDart');add('de.bmw.infotainment.navigation.guiding.GuidanceEventList');add('de.bmw.infotainment.navigation.guiding.GuidanceRenderedContent');}
- return {fields,aux,electric:ed&&rpmFace,asks:drives||rpmFace||aux.has('hvCharge'),rpm,torque,gear,mode:modeNeeded||stockSome,nav:navAny,turns,guide,zoom,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
+ return {fields,aux,electric:ed&&rpmFace,asks:drives||rpmFace||aux.has('hvCharge'),rpm,torque,gear,mode:modeNeeded||stockSome,nav:navAny,turns,guide,laneFace,zoom,turnSignals,carAlerts,doorAlert,lanes:enabled&&nav.lanes,parts:nav};
 }
 module.exports={demand};

@@ -128,7 +128,7 @@ function start(ctx) {
     // the HUD headway badge (lead-vehicle.js): made once the manifest's instances can be read, below
     let lead=null,position=null;const headwayOverlay=new HeadwayOverlay(faintable(/^Headway$/)),launchOverlay=new (require('./launch-overlay').LaunchOverlay)(faintable(/^Launch$/)),launchTimer=new (require('./launch-timer').LaunchTimer)(config.launchBest);let launchSpeedAt=null,launchBestCfg=config.launchBest;
     // the HUD lane lines (lane-lines.js, 1.3.77): from the root helper, only while on
-    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(faintable(/^LaneLines$/)),laneBend=new (require('./lane-bend').LaneBend)(),laneOpposite=new (require('./lane-opposite').LaneOpposite)(),guideFace=new (require('./guide-face').GuideFace)(),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,guideSeen={light:null,lead:null,going:false},depLogged=null;
+    const laneLines=new LaneLines(mono),laneOverlay=new LaneOverlay(faintable(/^LaneLines$/)),laneBend=new (require('./lane-bend').LaneBend)(),laneOpposite=new (require('./lane-opposite').LaneOpposite)(),guideFace=new (require('./guide-face').GuideFace)(),clusterLanes=new (require('./cluster-lanes').ClusterLanes)(),departure=new LeadDeparture(),depProbe=new (require('./lead-departure').DepartProbe)();let departureOn=false,guideSeen={light:null,lead:null,going:false},depLogged=null;
     // (1.3.95) the nav-probe.log for a phone, through the root helper's page (its own connection, not the car ahead's)
     // (1.6.6) engine warm-up: its state (warm-hud.js WarmUp: the oil under the warm temperature), its badge
     const WARM=require('./warm-hud'),warmUp=new WARM.WarmUp();let warmNow=null;
@@ -528,7 +528,7 @@ function start(ctx) {
             // GIFs (my-picture.js: stop / drive / reverse, the folder looked at every 5 s), per display
             // the speed for Calm clock (1.3.71), Navigation focus and G-G trail (1.3.72): the vehicle speed the alerts read, whole km/h, only while that layout is on
             const scrC=screenSettings(config,'cluster',controller.policy.mode),scrH=screenSettings(config,'hud',controller.policy.mode);
-            if(['rl-calm','rl-navfocus','rl-gg'].includes(scrC.clusterDesign)||['rl-calm','rl-gg','rl-arnav'].includes(scrH.hudDesign))controller.aux.speedNow=carSpeed.at!==null&&at-carSpeed.at<=2000&&typeof carSpeed.v==='number'?Math.round(carSpeed.v):null;
+            if(['rl-calm','rl-navfocus','rl-gg','rl-lanes'].includes(scrC.clusterDesign)||['rl-calm','rl-gg','rl-arnav'].includes(scrH.hudDesign))controller.aux.speedNow=carSpeed.at!==null&&at-carSpeed.at<=2000&&typeof carSpeed.v==='number'?Math.round(carSpeed.v):null;
             const carFaces=carFacesNow;
             if(carFaces.length){const CM=require('./car-meter'),MP=require('./my-picture'),stage=require('./redline-hud').gearOf(gearbox.gear).stage,g={lat:controller.aux.gLat,long:controller.aux.gLong};
                 const speed=carSpeed.at!==null&&at-carSpeed.at<=2000?carSpeed.v:null;   // (a speed older than 2 s is not known)
@@ -716,6 +716,9 @@ function start(ctx) {
             // (1.6.44, the user) the cluster's Route & standstill (guide-face.js): the guidance, the shifts, and while standing the
             // light and the car ahead (these two as the last frame read them); the settings' chosen page while it is placed
             const guideOn = live && config.appEnabled && !!collection.guide;
+            // the cluster's Lane lines (cluster-lanes.js): the picture of the last frame; a sample while it is placed in the settings
+            const laneFaceOn = live && config.appEnabled && !!collection.laneFace;
+            { const pg = previewPresence.fresh() ? D.layoutPreview(config) : null; controller.aux.lanes = pg && pg.display === 'cluster' ? require('./cluster-lanes').sample(config.clusterLaneSides !== 'off') : laneFaceOn ? clusterLanes.view : null; }
             { const pg = previewPresence.fresh() ? D.layoutPreview(config) : null, v = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null;
               if (guideOn) { const face = guideFace.tick(at, { speed: v, gear: controller.gear, rpm: controller.policy.rpmAt !== null && at - controller.policy.rpmAt <= 1800 ? controller.policy.rpm : null, nav: controller.navigation, light: guideSeen.light, lead: guideSeen.lead, going: guideSeen.going, depart: config.hudHeadwayDepart !== 'off' });
                   controller.aux.guide = pg && pg.display === 'cluster' ? require('./guide-face').sample(pg.page || 'guide') : face; }
@@ -777,9 +780,9 @@ function start(ctx) {
             // (1.5.22) only in the drive modes chosen for them (display-config lanesInMode)
             const lanesOn = live && config.appEnabled && D.lanesInMode(config, controller.policy.mode);
             departureOn = headwayOn || guideOn;   // the departure alert comes with the headway badge (no setting of its own)
-            if (lead) { lead.gapUnit = config.hudHeadwayGapUnit; lead.sync(headwayOn || lanesOn || guideOn); }
+            if (lead) { lead.gapUnit = config.hudHeadwayGapUnit; lead.sync(headwayOn || lanesOn || guideOn || laneFaceOn); }
             if (position) position.sync(live && config.positionCheck === 'on');
-            const leadNow = lead && (headwayOn || lanesOn || guideOn) ? lead.read(at) : null;
+            const leadNow = lead && (headwayOn || lanesOn || guideOn || laneFaceOn) ? lead.read(at) : null;
             const speedKmh = carSpeed.at !== null && at - carSpeed.at <= 2000 ? carSpeed.v : null;
             // (1.5.41) the Fuel economy check's values into economy.log, once a second while it is on
             const going = departureOn ? departure.tick(at, speedKmh, controller.gear, leadNow ? leadNow.gap : lead ? lead.frontGap(at) : null, config.hudHeadwayDepart) : false;
@@ -933,15 +936,17 @@ function start(ctx) {
             const lightHud = live && config.appEnabled && config.hudTrafficLight !== 'off', lightOn = lightHud || guideOn;   // (1.6.44) the cluster's Route & standstill reads it too
             // (1.6.119, the user) the cut-in and pedestrian / cyclist warnings with the lane lines off too (danger-hud.js)
             const roadWanted = live && config.appEnabled && (config.hudCutin !== 'off' || config.hudVru !== 'off');
-            laneLines.sync(lanesOn || lightOn || roadWanted);
-            const sidesOn = lanesOn && config.hudLaneSides === 'on';
-            const lanesNow = lanesOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
+            laneLines.sync(lanesOn || laneFaceOn || lightOn || roadWanted);
+            // the HUD's lane lines (lanesNow) and the cluster's (laneFaceOn) from the same reading, each with the side lanes or without
+            const sidesHud = lanesOn && config.hudLaneSides === 'on', sidesFace = laneFaceOn && config.clusterLaneSides !== 'off', sidesOn = sidesHud || sidesFace;
+            const lanesSeen = lanesOn || laneFaceOn ? laneLines.read(at, controller.turn && controller.turn.indicator, { speed: speedKmh, sensitivity: config.hudLaneSensitivity }) : null;
+            const lanesNow = lanesOn ? lanesSeen : null;
             // (1.3.100) a cut-in or a pedestrian / cyclist on the lane picture (road-alerts.js), from the same helper messages
             // (1.6.63, the user) the road bends with the steering wheel (not in the Basic look), and the lane beside ours that is the
             // opposite carriageway is not drawn (a car that stands may send no speed: its last one, if it was slow)
             const bendNow = lanesNow && config.hudLaneLook !== 'basic' ? laneBend.tick(at, wheelNow(), speedKmh, controller.turn && controller.turn.indicator) : 0;
             if (sidesOn) { const m = laneLines.helper && laneLines.helper.last, cam = m && m.cam, kmh = speedKmh !== null ? speedKmh : carSpeed.v !== null && carSpeed.v < 8 && at - carSpeed.at <= 300000 ? 0 : null;
-                if (cam) laneOpposite.frame(cam.at, cam.objects, kmh, at, m.lane && m.lane.data && m.lane.data.lines); laneOpposite.lines(lanesNow, kmh, at); }
+                if (cam) laneOpposite.frame(cam.at, cam.objects, kmh, at, m.lane && m.lane.data && m.lane.data.lines); laneOpposite.lines(lanesSeen, kmh, at); }
             else if (laneOpposite.camAt !== null || laneOpposite.at !== null) laneOpposite.reset();
             const roadOn = roadWanted; if (roadOn) roadAlerts.choose({ cutin: config.hudCutin !== 'off', vru: config.hudVru !== 'off' });
             const roadHit = roadOn ? roadAlerts.fromHelper(laneLines.helper.last, speedKmh) : (roadAlerts.frameAt !== null && roadAlerts.reset(), null);
@@ -991,7 +996,8 @@ function start(ctx) {
                 const lvl = (sd) => !bs || !bs[sd] ? 0 : bs[sd] === 2 || dir === sd || dir === 'both' ? 2 : 1;
                 const others = cam && Array.isArray(cam.objects) ? cam.objects.filter((o) => o && [2, 3, 4, 5, 6].indexOf(o.type) >= 0 && o.x > 2 && o.x < 40 && Math.abs(o.y) >= 1.6 && Math.abs(o.y) <= 5.5 && laneOpposite.shows(o)).slice(0, 8).map((o) => ({ x: o.x, y: o.y, type: o.type })) : [];
                 return { wide: true, cut: laneOpposite.cut(), others, blind: { left: lvl('left'), right: lvl('right') } }; })() : null;
-            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow, bend: bendNow }, sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
+            laneOverlay.tick(lanesNow && !accOver(D.laneRect(config)) ? Object.assign({}, lanesNow, { lead: leadShown, alert: roadNow, bend: bendNow }, sidesHud && sides || {}) : null, config, D.previewShows(pv, config.hudLaneLines === 'on', (p) => p === 'LaneLines'), controller.turn, at);
+            clusterLanes.tick(at, laneFaceOn && lanesSeen ? Object.assign({}, lanesSeen, { lead: leadShown, alert: roadNow }, sidesFace && sides || {}) : null, controller.turn);
             fp('lane picture');
             const doorPv = D.previewShows(pv, config.hudDoorAlert !== 'off', (p) => p === 'Door'), doorNow = live && config.appEnabled && config.hudDoorAlert !== 'off' && !underPdc([D.doorRect(config)]) && !alertOver(D.doorRect(config)) ? doors.open : null;
             doorOverlay.tick(doorPv ? DOOR.SAMPLE : doorNow, config);
@@ -1029,7 +1035,7 @@ function start(ctx) {
             // mirror flashing), a cut-in, a pedestrian / cyclist, over the lane line (red), the green light's Go, the lead car
             // moving off, and the headway under 0.5 s while closing in (1 km/h+; stricter than its red: 1.0 s at 5 km/h+)
             { const bs = blindOn || sidesOn ? blindSpot.read(at) : null, dir = controller.turn && controller.turn.indicator, red = (side) => !!bs && (bs[side] === 2 || bs[side] === 1 && (dir === side || dir === 'both'));
-              const lv = lanesNow && lanesNow.levels, hw = leadNow && headwayOn && typeof leadNow.headway === 'number' && leadNow.headway < 0.5 && typeof leadNow.closing === 'number' && leadNow.closing <= -1;
+              const lv = lanesSeen && lanesSeen.levels, hw = leadNow && headwayOn && typeof leadNow.headway === 'number' && leadNow.headway < 0.5 && typeof leadNow.closing === 'number' && leadNow.closing <= -1;
               urgent = red('left') || red('right') || !!(live && hw);
               soundAlerts.tick({ hello: !!(greetingNow && !greetingNow.bye), bye: !!(greetingNow && greetingNow.bye),
                   door: live && config.appEnabled && doors.open.length > 0 && typeof speedKmh === 'number' && speedKmh >= 3,

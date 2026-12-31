@@ -64,7 +64,7 @@ function layoutKeys(d,settings){const D=require('./display-config'),keys=new Set
 const SETUPS=['bcPages','bcHudPages','hudModeSetup','clusterModeSetup'],NO_SCHEMA=[],keyCache=new WeakMap();
 function known(settings){const schema=settings.schema||NO_SCHEMA;let c=keyCache.get(schema);if(c)return c;
  const D=require('./display-config'),defaults=Object.assign({hudRlLayouts:'{}',clusterRlLayouts:'{}'},D.defaults);schema.forEach(x=>{if(x.default!==undefined||!(x.key in defaults))defaults[x.key]=x.default;});
- c={defaults};DISPLAYS.forEach(d=>{c[d]=Object.keys(defaults).filter(k=>k.indexOf(d)===0&&(k==='clusterMusicLook'||COMMON.test(k)||D.layoutKey(k))).concat(d==='hud'?['musicLook']:[]);});
+ c={defaults};DISPLAYS.forEach(d=>{c[d]=Object.keys(defaults).filter(k=>k.indexOf(d)===0&&(k==='clusterMusicLook'||k==='clusterLaneLook'||COMMON.test(k)||D.layoutKey(k))).concat(d==='hud'?['musicLook']:[]);});
  c.screen=new Set(c.hud.concat(c.cluster,SETUPS));keyCache.set(schema,c);return c;}
 function commonKeys(d,settings){return known(settings)[d].slice();}
 // a display in BC mode in some drive mode (1.3.84: the drive-mode setup, else the older rows)
@@ -172,7 +172,7 @@ class BcFollow {
    this.stale[d]=false;const kept=this.saved()[d],was=kept||{};
    const v={};if(setup.design)v[d+'Design']=setup.design;if(setup.aux)v[d+'AuxConfig']=setup.aux;if(setup.alert)v[d+'AlertStyle']=setup.alert;
    // (1.6.47) the Music layout's look: the page's own, else the common screen's
-   if(setup.design==='rl-music'){const D=require('./display-config'),look=D.lookOf(setup).look||was[D.LOOK_KEY[d]];if(look)v[D.LOOK_KEY[d]]=look;}
+   if(setup.design==='rl-music'||setup.design==='rl-lanes'){const D=require('./display-config'),lk=D.lookKey(d,setup.design),look=D.lookOf(setup).look||was[lk];if(look)v[lk]=look;}
    // a page set up with its own positions and sizes (1.3.41): those too, after the design's own layout
    if(setup.layout&&typeof setup.layout==='object')Object.keys(setup.layout).forEach(k=>{if(k.indexOf(d)===0&&require('./display-config').layoutKey(k))v[k]=setup.layout[k];});   // (1.3.103) never the HUD lamps' or the navigation's places
    // (1.6.84) a page set up before the AR layout's places were a page's own: the common screen's
@@ -183,7 +183,7 @@ class BcFollow {
  }
  /** (1.6.47) a look chosen on the settings screen while the display shows a BC page with the Music layout: kept for that page. */
  setLook(d,look){const page=this.current();if(!page||!this.bcOn(d)||!shared.now[d])return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
-  if(!setup||setup.kind!=='redline'||setup.design!=='rl-music')return;const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},setup,{look});this.settings.set(pk,JSON.stringify(all));}
+  if(!setup||setup.kind!=='redline'||setup.design!=='rl-music'&&setup.design!=='rl-lanes')return;const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};all[hmi][page]=Object.assign({},setup,{look});this.settings.set(pk,JSON.stringify(all));}
  saved(){return keptOf(this.settings);}
  /** The display's common screen, kept as it goes into BC mode (once: a restart in BC mode keeps the first). */
  keep(d){const all=this.saved();if(all[d])return;const v={},c=known(this.settings),was=this.edited(d)||{};
@@ -198,7 +198,7 @@ class BcFollow {
  keepPage(d){const page=this.current();if(!page)return;const hmi=hmiOf(k=>this.get(k)),pk=PAGES_KEY[d],setup=pagesOf(this.get(pk),hmi,d)[page];
   if(!setup||setup.kind!=='redline')return;
   const layout={};commonKeys(d,this.settings).concat(layoutKeys(d,this.settings)).forEach(k=>{if((/(OffsetX|OffsetY|WidthScale|HeightScale|Hidden)$/.test(k)||require('./display-config').AR_KEY.test(k))&&layout[k]===undefined){const x=this.get(k);if(x!==undefined)layout[k]=x;}});
-  const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').LOOK_KEY[d])}));
+  const next={kind:'redline',design:this.get(d+'Design')||'own',aux:this.get(d+'AuxConfig'),alert:this.get(d+'AlertStyle'),layout};Object.assign(next,require('./display-config').lookOf({design:next.design,look:this.get(require('./display-config').lookKey(d,next.design))}));
   if(setup.features)next.features=setup.features;   // (1.6.99) its own features stay (bc-features.js)
   const all=parse(this.get(pk),{});all[hmi]=all[hmi]||{};
   if(JSON.stringify(all[hmi][page])===JSON.stringify(next))return;
