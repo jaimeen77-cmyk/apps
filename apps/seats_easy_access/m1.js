@@ -49,8 +49,10 @@ const STOP_WAIT_MS = 3000;
 // left (Comfort's link lost during the exit move: leftAt still had the place of the power-off), and so does the place
 // where Comfort's own way back ended, stopped or not, when the seat had not been moved before it. Moved by hand, by the
 // car's key memory: left there, as since 0.12.0.
+// 0.21.0: byBelt() - the same recall when the driver's belt is fastened (beltmove.js), ignition on or off; while that is
+// chosen the ignition calls nothing (Comfort's own way back is still stopped: the belt alone decides).
 const EARLY_DUE_MS = 300, EARLY_DEADLINE_MS = 40000, FRESH_MS = 30000, LEAVE_MS = 1000;
-const NEAR = 40, TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 5000, DEADLINE_MS = 60000, SEEN_MS = 10000, MAX_STOPS = 3;
+const NEAR = 40, TOL = 80, WAIT_MS = 8000, IDLE_MS = 3000, RETRY_MS = 5000, DEADLINE_MS = 60000, BELT_DEADLINE_MS = 30000, SEEN_MS = 10000, MAX_STOPS = 3;
 const NO_DRIVERS = { armed: () => false, pick: () => null };
 
 class IgnitionMove {
@@ -72,6 +74,17 @@ class IgnitionMove {
         comfort.on('lost', () => { this.cancel('Comfort 연결 끊김'); this.lastPower = null; this.guard = null; this.rest = null; });
     }
     armed() { return this.drivers.armed(); }
+    there(slot) { const s = this.comfort.state; return !!(s && s.mem[slot]) && !this.short(s, slot).length; }
+    beltOnly() { return !!(this.drivers.byBelt && this.drivers.byBelt()); }
+    /** touched: this app's own exit move was cut short, so the seat is not where it was left (it was not moved by hand) */
+    byBelt(touched) {
+        const now = this.now(), s = this.comfort.state;
+        this.verify = this.retry = null; this.earlyTouched = this.earlyRan = false;
+        this.pending = { due: now, deadline: now + BELT_DEADLINE_MS, idleAt: !s || s.busy ? null : now - IDLE_MS, belt: true, touched: !!touched };
+        this.who = ''; this.slot = null; this.set('belt', '');
+    }
+    /** the exit move with the car on and the door shut: Comfort's own way back after it is stopped as at a power-on */
+    guardBack() { this.guard = { until: this.now() + DEADLINE_MS, stops: 0 }; }
     set(status, note) { this.status = status; this.note = note || ''; }
     active() { return !!(this.pending || this.verify || this.retry || (this.guard && this.now() < this.guard.until)); }
     cancel(why) {
@@ -95,7 +108,8 @@ class IgnitionMove {
             if (this.armed() && seen) {
                 const now = this.now();
                 this.guard = { until: now + DEADLINE_MS, stops: 0 };
-                if (this.earlyRan) {
+                if (this.beltOnly()) { /* the belt alone */ }
+                else if (this.earlyRan) {
                     // the early move ran (or still runs): only the driver checked again after WAIT_MS (0.13.1)
                     if (this.pending && this.pending.early) this.pending = null;
                     if (!this.verify && !this.retry) this.pending = { due: now + WAIT_MS, deadline: now + DEADLINE_MS, idleAt: null, check: true };
@@ -167,6 +181,7 @@ class IgnitionMove {
         if (!pick || pick === 'wait') return;     // driver not known yet, or "none": Comfort's way back runs
         g.stops++; g.sending = true; g.stopAt = this.now();
         this.comfort.send({ op: 'stop' }).catch(() => {}).then(() => { g.sending = false; });
+        if (this.beltOnly()) return;
         if (!this.pending && !this.retry && !this.verify) {
             const now = this.now();
             this.pending = { due: now, deadline: now + 30000, idleAt: null };
@@ -182,7 +197,7 @@ class IgnitionMove {
         const off = this.short(s, v.slot);
         if (!off.length) return this.set('arrived', (v.early ? '시동 전, ' : '') + ((this.now() - v.at) / 1000).toFixed(1) + '초');
         if (v.attempt >= 2) return this.set('short', off.join(', '));
-        this.retry = { due: this.now() + RETRY_MS, idleAt: null, deadline: this.now() + 30000, slot: v.slot, early: v.early };
+        this.retry = { due: this.now() + RETRY_MS, idleAt: null, deadline: this.now() + 30000, slot: v.slot, early: v.early, belt: v.belt };
         this.set('sent', '한 번 더');
     }
     /** the seat moved since the power-off (counters more than TOL from where it was left and from the exit position); nothing known: false */
@@ -204,7 +219,7 @@ class IgnitionMove {
         let slot = p.slot, pid = null;
         if (!this.retry) {
             const pick = this.drivers.pick();
-            if (pick && pick !== 'wait' && !this.earlyTouched && this.movedSince(this.comfort.state)) { this.pending = null; this.set('moved', ''); return Promise.resolve(); }
+            if (pick && pick !== 'wait' && !this.earlyTouched && !p.touched && !(p.belt && this.there(pick.slot)) && this.movedSince(this.comfort.state)) { this.pending = null; this.set('moved', ''); return Promise.resolve(); }
             if (pick === 'wait') return Promise.resolve();     // the profile not read yet: until the deadline
             if (!pick) { this.pending = null; this.set('skipped', ''); return Promise.resolve(); }
             slot = pick.slot; this.who = pick.name; this.slot = slot; pid = pick.id;
@@ -216,17 +231,17 @@ class IgnitionMove {
         this.busy = true;
         return this.comfort.refresh().then((s) => {
             if ((this.retry || this.pending) !== p) return;
-            if (!s.parked || (p.early && s.carOn && !this.retry) || (!p.early && !s.carOn)) return this.cancel('시동이나 정차 상태가 바뀜');
+            if (!s.parked || (!p.belt && ((p.early && s.carOn && !this.retry) || (!p.early && !s.carOn)))) return this.cancel('시동이나 정차 상태가 바뀜');
             if (s.busy) { p.idleAt = null; return; }
             if (!s.mem[slot]) return this.cancel('M' + (slot + 1) + '이 저장되어 있지 않음');
             if (!Object.keys(s.pos).length) return this.cancel('시트 위치를 알 수 없음');
             const attempt = this.retry ? 2 : 1;
             this.pending = this.retry = null;   // used up before sending: an error never repeats a move
-            if (attempt === 1 && !this.earlyTouched && this.movedSince(s)) return this.set('moved', '');
+            if (attempt === 1 && !this.earlyTouched && !p.touched && !(p.belt && !this.short(s, slot).length) && this.movedSince(s)) return this.set('moved', '');
             if (p.early) { this.earlyRan = true; this.earlyId = pid; }
             if (p.early && this.short(s, slot).length) this.earlyTouched = true;
             if (!this.short(s, slot).length) return this.set(attempt === 1 ? 'already' : 'arrived', p.early ? '시동 전' : '');
-            this.verify = { at: this.now(), seen: false, attempt, slot, early: !!p.early };
+            this.verify = { at: this.now(), seen: false, attempt, slot, early: !!p.early, belt: p.belt };
             this.set('sent', (p.early ? '시동 전' : '') + (p.early && attempt === 2 ? ', ' : '') + (attempt === 2 ? '한 번 더' : ''));
             return this.comfort.send({ op: 'memory', seat: 'driver', slot, save: false });
         }).catch((e) => { this.pending = this.retry = this.verify = null; this.set('cancelled', e.message); })

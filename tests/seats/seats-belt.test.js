@@ -39,6 +39,6 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     // off again before the answer came
     b.toggle(); b.toggle(); await wait(20); assert.strictEqual(shut, 6, 'a late subscription is let go too');
     const none = new Belt(null); none.toggle(); assert(none.status().sources.every((x) => x.state === 'failed')); none.stop();
-    ['comfort.js', 'm1.js', 'offexit.js', 'ignition.js', 'drivers.js'].forEach((f) => assert(!/belt/i.test(fs.readFileSync(path.join(app, f), 'utf8')), f + ' knows nothing of it'));
+    ['comfort.js', 'm1.js', 'offexit.js', 'ignition.js', 'drivers.js', 'beltmove.js'].forEach((f) => assert(!/require\('\.\/belt'\)/.test(fs.readFileSync(path.join(app, f), 'utf8')), f + ' knows nothing of it'));
     console.log('seats belt: ok');
 })().catch((e) => { console.error(e); process.exit(1); });

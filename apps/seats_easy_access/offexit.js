@@ -17,6 +17,7 @@
 // switched on before it left the place of the power-off there, and the seat was taken as moved (m1.js).
 // 0.14.0 (the user: "if the car is not started and the door opens, back again"): again(why) - the same exit move with the
 // car off, asked by m1.js when the driver door opens after this app moved the seat forward before the power-on.
+// 0.21.0: byBelt() - the same move when the driver's belt is unfastened (beltmove.js), with the ignition on too.
 const CONFIRM_MS = 0, DEADLINE_MS = 20000, SEEN_MS = 10000, NEAR = 40, RETRY_MS = 5000, RETRY_DEADLINE_MS = 30000;
 const num = (v) => typeof v === 'number' && isFinite(v);
 // 0.12.2: Comfort's status gave no counters on the car, so the target is the seat's counters when the exit position was
@@ -56,12 +57,19 @@ class OffExit {
         this.verify = null; this.set('waiting', why || '');
         return true;
     }
+    byBelt() {
+        const now = this.now();
+        this.pending = { due: now, deadline: now + DEADLINE_MS, at: now, attempt: 1, idleAt: null, belt: true };
+        this.verify = null; this.set('waiting', '');
+    }
+    /** may this move still go: by the belt while that is chosen, else by the ignition's rules */
+    allowed(p) { return p.belt ? this.prefs.byBelt() : this.prefs.offExit(); }
     observe(s) {
         if (!s.carOn && this.lastPower === true && this.prefs.offExit()) {
             const now = this.now();
             this.pending = { due: now + CONFIRM_MS, deadline: now + DEADLINE_MS, at: now, attempt: 1, idleAt: null };
             this.verify = null; this.set('waiting', '');
-        } else if (s.carOn && this.pending) this.cancel('시동 다시 켜짐');
+        } else if (s.carOn && this.pending && !this.pending.belt) this.cancel('시동 다시 켜짐');
         this.lastPower = s.carOn;
         if (this.pending && !s.parked) this.cancel('차가 움직임');
         const p = this.pending;
@@ -75,7 +83,7 @@ class OffExit {
                 this.onLeft(s.pos);
                 if (off.length && v.attempt < 2) {
                     const now = this.now();
-                    this.pending = { due: now + RETRY_MS, deadline: now + RETRY_DEADLINE_MS, at: v.start, attempt: 2, idleAt: s.busy ? null : now };
+                    this.pending = { due: now + RETRY_MS, deadline: now + RETRY_DEADLINE_MS, at: v.start, attempt: 2, idleAt: s.busy ? null : now, belt: v.belt };
                     return this.set('sent', '한 번 더 (' + off.join(', ') + ')');
                 }
                 if (off.length) this.set('short', off.join(', '));
@@ -91,14 +99,14 @@ class OffExit {
         this.busy = true;
         return this.comfort.refresh().then((s) => {
             if (this.pending !== p) return;
-            if (s.carOn) return this.cancel('시동 다시 켜짐');
+            if (s.carOn && !p.belt) return this.cancel('시동 다시 켜짐');
             if (!s.parked) return this.cancel('차가 움직임');
-            if (!this.prefs.offExit()) return this.cancel('꺼짐으로 바뀜');
+            if (!this.allowed(p)) return this.cancel('꺼짐으로 바뀜');
             if (!s.exitSaved) return this.cancel('하차 위치가 저장되어 있지 않음');
             if (s.busy) return;
             this.pending = null;   // used up before sending: an error never repeats a move
             if (p.attempt === 2 && !offBy(s, this.target()).length) { this.set('arrived', ((this.now() - p.at) / 1000).toFixed(1) + '초'); this.onLeft(s.pos); return; }
-            this.verify = { at: this.now(), start: p.attempt === 2 ? p.at : this.now(), seen: false, attempt: p.attempt };
+            this.verify = { at: this.now(), start: p.attempt === 2 ? p.at : this.now(), seen: false, attempt: p.attempt, belt: p.belt };
             this.set('sent', p.attempt === 2 ? '한 번 더' : '');
             return this.comfort.send({ op: 'exit', seat: 'driver', save: false });
         }).catch((e) => { this.pending = this.verify = null; this.set('cancelled', e.message); })
