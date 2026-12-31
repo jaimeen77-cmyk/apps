@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.63 (the lead-car headway drawn anew)
+
+- The user, from the drawings shown: the first of three for the headway badge. The lane display Basic stays as it is, by their word.
+- The badge (`headway-overlay.js`): the car ahead with light and shade in the step's colour (blue, amber, red with its brake lamps lit, green as it moves off, silver with Usual colour white), on its own light.
+- The rule under the time gap is now a bar of the gap: full from 2.4 s, shorter the nearer; below 12 km/h from the distance, full from 40 m.
+- As before: the place, the size, the figures, the colour steps and every setting (Simple / Detailed, Usual colour, Moving off).
+- Load on a PC: 0.2 ms a picture, only when what it shows changes.
+- Phone app 1.54: its HUD pictures show the same. Lead-car helper 0.15.62 carries it.
+- Drawn on a PC, not yet seen in a car. Tests: `headway`, `hud-looks`.
+
 ## HUD Redline 1.7.62 (value check: the ACC on cars where the HUD does not give way)
 
 - A cafe report (a G30, the user thinks ID6.5): HUD parts stay with the stock ACC on, though HUD · give way to ACC is on. The photo of that screen says ACC off without the bytes read, which means that none had come. The app read this as off; the ID6.5 G30's files of 2026-12-02 list the ACC display but never asked for its value.

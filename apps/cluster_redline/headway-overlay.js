@@ -1,8 +1,8 @@
 'use strict';
 // The HUD headway badge (lead-vehicle.js): the time gap to the car ahead, big, in its colour step (under 1.0 s red,
 // under 1.5 s amber, else cyan), with its distance and (in Detailed) how fast we close in on it (negative) or fall back.
-// Below 12 km/h the distance takes the big place (a time gap means little at a crawl). Drawn as the user's reference
-// (1.3.38): the car's front over two gap bars, the time gap in thin figures, the distance and the closing speed under. Its own overlay layer above
+// Below 12 km/h the distance takes the big place (a time gap means little at a crawl). Drawn as the user's chosen
+// mock-up (1.7.63): the car ahead from behind, the time gap beside it, a bar, the distance and the closing speed under. Its own overlay layer above
 // whatever the HUD shows; nothing else gives way. Placed by display-config headwayRect (between the turn arrows, under
 // the RPM face, by default; HUD tab → Lead-car headway → Position / size). Redrawn only when what it shows changes.
 const W=112,H=60;
@@ -18,8 +18,8 @@ function content(v,mode) {
     // below 12 km/h there is no time gap: the distance takes the big place
     return v.headway!==null?{big:v.headway.toFixed(1)+'s',dist:gap,closing,color}:{big:gap,dist:null,closing,color};
 }
-// As the user's reference (1.3.79): the car ahead seen from behind, filled in the colour step and glowing, the time gap
-// beside it in thin figures; a thin rule under them with a short stroke of the colour, then the distance and the
+// The car ahead seen from behind in the colour step, the time gap
+// beside it; the gap as a bar under them, then the distance and the
 // closing speed (in the colour). Red (under 1.0 s) adds the gap bars under the car.
 const RGB={red:[255,52,58],amber:[255,154,31],ok:[62,200,245]};
 // (1.7.11, the user) the Position / size preview: what comes only at times, faintly: 'Moving off' (it takes the time gap's
@@ -34,20 +34,25 @@ function faintParts(cv,v,x) {
 }
 function paint(cv,v,mode) {
     const c=content(v,mode),col=c.color,rgb=v.go?[61,220,106]:RGB[v.level]||RGB.ok;
-    // (1.3.80) the icon cut from the user's reference picture, its glow included (hud-art.js)
-    const art=require('./hud-art'),name=v.level==='red'?'red':v.level==='amber'?'amber':'ok',sz=art.size(name),iw=34,ih=iw*sz.h/sz.w;art.paint(cv,name,0,35-ih,iw,ih,v.go?{tint:'#3ddc6a'}:name==='ok'&&v.white?{tint:'#ffffff'}:undefined);
-    if(v.level==='red')[36.5,39.5].forEach((y,i)=>cv.fillRect(6+i*2,y,22-i*4,1.6,col));
+    // (1.7.63, the user's chosen mock-up) the car ahead with light and shade in the step's colour, on its own light
+    const px=cv.canvas,k=cv.k||1,name=v.go?'go':v.level==='red'||v.level==='amber'?v.level:v.white?'white':'blue',iw=36;
+    if(px&&px.d)require('./lane-plus').shine(px,20*k,32*k,22*k,9*k,name==='white'?[223,234,246]:rgb,0.95);
+    require('./hud-art').paint(cv,'lane/lead-'+name+'-'+(iw*k<=44?40:80),2,4.4,iw,iw*0.75);
+    if(v.level==='red'&&!v.go)[36,39.2].forEach((y,i)=>cv.roundRect(5+i*3,y,30-i*6,1.8,0.9,col));
     // (1.3.92) the thin figures' atlas held digits and units only, so a word went in the bold face; (1.5.95, the user:
     // "make the headway's text bolder") every line now in the bold face, drawn twice a little apart (bold-text.js, as
     // the HUD layouts' letters), the distance and the closing speed a size up and the distance brighter
     const B=require('./bold-text'),bold={font:'bold',literal:true};
-    let size=30;while(size>14&&cv.textWidth(c.big,size,bold)>W-40)size--;
-    B.text(cv,c.big,38,31,size,col,bold);
-    cv.fillRect(4,43,104,0.8,[90,100,112,255]);cv.fillRect(4,42.6,22,1.6,col);
+    let size=30;while(size>14&&cv.textWidth(c.big,size,bold)>W-43)size--;
+    B.text(cv,c.big,41,31,size,col,bold);
+    // the gap as a bar: full from 2.4 s, below 12 km/h (no time gap) from 40 m; full in green as the car ahead moves off
+    const part=v.go?1:Math.max(0.06,Math.min(1,v.headway!==null&&v.headway!==undefined?v.headway/2.4:(v.gap||0)/40)),bw=106*part,n=Math.ceil(bw/2);
+    cv.roundRect(3,43.2,106,1,0.5,[59,70,85,255]);cv.roundRect(3,42.5,bw,2.2,1.1,col);
+    for(let i=1;i<n;i++){const x=3+i*2;if(x<2+bw)cv.fillRect(x,42.5,Math.min(2,2+bw-x),2.2,[255,255,255,Math.round(140*i/n)]);}
     let x=6;
     if(c.dist){B.text(cv,c.dist,x,57,14,'#eef2f6',bold);x+=cv.textWidth(c.dist,14,bold)+9;}
     if(c.closing)B.text(cv,c.closing,x,57,14,col,bold);
-    if(v.faint)faintParts(cv,v,38+cv.textWidth(c.big,size,bold)+5);
+    if(v.faint)faintParts(cv,v,41+cv.textWidth(c.big,size,bold)+3);
     return cv;
 }
 // hold (1.5.11): the caller's object, its canvas reused while the size is the same
