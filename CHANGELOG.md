@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.21.0 (moves by the doors and the ignition, or by the belt in P)
+
+- The user: a choice between the moves as they are and the belt in P. **Moves by** (움직이는 때) on the screen: *Doors, ignition* (as before, the default) or *Belt, in P*: the driver's belt fastened goes to the chosen memory, unfastened to the exit position, and nothing moves by the doors or the ignition.
+- A G30 (ID6.5) showed with 0.20.2 that the driver's buckle (`BeltContactSeatOccupancy` statusBeltBuckleSwitchDR) and the gear come with the ignition on. With the ignition off it is not known; the move goes then too if the value comes.
+- Only in P and standing (ignition on); a change counts after 0.7 s; "none" and unknown drivers never move; a seat moved by hand after the exit move stays. Comfort's own way back after an exit move with the ignition on is stopped. New module `beltmove.js`.
+- "Comfort did not move" was also shown when the seat had moved but ended short of the saved exit position. It says so now.
+- Not tried in a car: Comfort's exit move with the ignition on, and the belt with it off. Test: `seats-beltmove`.
+
 ## HUD Redline 1.7.65 (value check: another value that tells the ACC is on)
 
 - The G30's probe.txt from 1.7.62, the ACC on in it: the car offers the ACC display the app reads (FASuS 0xb50e, 0x8002, instance 1), but it never came in 24 minutes, not even once; 0x8001 of the same service came. No other cruise control value came either.

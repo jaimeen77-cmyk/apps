@@ -1,4 +1,4 @@
-# Seats Easy Access 0.20.2
+# Seats Easy Access 0.21.0
 
 [한국어](README.ko.md)
 
@@ -40,6 +40,8 @@ the power-on and the driver chose a memory (at most 3 stops; the passenger's, "n
 **Ignition now** on the right (0.19.2): the ignition as Comfort reports it and when the app last saw it go off (kept over a restart). *never seen going off* after several switch-offs means the app is not told of it, so the seat does not move.
 
 **Car power value** is the head unit's own power state. On a car where Comfort says off with the ignition on too, the app goes by it instead (0.20.0): **Ignition now** first says *On · works after one drive*; one drive switches it over, and it stays so. A car where Comfort reports the ignition never uses it.
+
+**Moves by** (0.21.0) is a choice for all drivers. *Doors, ignition* (the default) is as before. *Belt, in P*: the driver's belt fastened goes to the chosen memory, unfastened to the exit position, and the doors and the ignition move nothing. With the ignition on it needs P and a standing car; a change counts after 0.7 s; a seat moved by hand after the exit move is left there. Whether a car still gives the belt value with the ignition off is not known: if not, unfasten before switching off.
 
 **Belt check** at the top (0.20.1) only shows values: while it is on, whichever belt or gear value changes is listed with its time. No move uses it; it goes off when pressed again or after 15 minutes. A to D are the belt values, P and Q the gear.
 
