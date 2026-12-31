@@ -17,9 +17,15 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.55) on the phone. Update the lead-car helper to 0.15.65 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.55) on the phone. Update the lead-car helper to 0.15.67 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.70: a smaller probe log, no navigation log
+
+- QR log collection's **Probe log** keeps only the app's CPU and memory and its own log again. The car's values read with it since 1.7.62, to find the cruise control's signal, are no longer read. From 1.7.67 to 1.7.69 raw GPS values were among them.
+- The **Navigation log** button is gone. It stops after the update, also where it was on; **Delete logs** deletes a file left over.
+- What the HUD and the cluster show is the same. Update the lead-car helper to 0.15.67 as well. Checked on a PC, not yet in a car.
 
 ## 1.7.68: a screen set to Lane lines opens again
 

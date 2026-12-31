@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.70 (the probe log only what it kept before; no navigation log)
+
+- The 2020 G30's probe.txt from 1.7.67, with the times its ACC went on and off: the ACC display never came again, and no value whose changes were kept told the ACC on from off. The accelerator does not either: it was pressed in most of the seconds with the ACC on and off alike, and speed gained without it came with the ACC off too.
+- The user: the probe log keeps only what it did before (the CPU, the memory). Helper 0.15.67: `acc-check.js` and `acc-sweep.js` are taken out, nothing of the car is read for the probe log. The sweep's name filter had let raw GPS values through (`NMEARawData`), which could stand in probe.txt.
+- The user: the navigation log's button goes. `navLog` is always off, also where it was on; Delete logs still deletes nav-capture.log.
+- Kept: *No ACC signal* on the give way to ACC screen, and the bus telling a reader that comes back what its process knows (0.15.64).
+- Tested on a PC, not yet in a car. Test: `probe-log`.
+
 ## HUD Redline 1.7.68 (the menu of a screen set to Lane lines opens)
 
 - A cafe report: with Comfort set to the cluster's Lane lines, pressing Comfort under *Cluster: which screen to change?* did nothing, while the other modes opened. The menu failed while drawing its picture: `settings-deco.js` used three functions of `settings-ui.js` that were not handed to it. The BC pages set to Lane lines were the same.
