@@ -2,6 +2,12 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.69 (Tyres & trip: smaller tyre figures)
+
+- The user: the tyres' temperatures and psi on Tyres & trip may be about 30 % smaller. They are drawn at 55 instead of 79 (`TYRE` in `rl-hud-new.js`), in the middle of their wheel's height, and the readouts and their thin lines stand 45 nearer the car. The readouts, the gear and the mode are as large as before. HUD and cluster alike.
+- Phone app 1.56: its picture shows the same. Lead-car helper 0.15.66 carries it.
+- Tested on a PC, not yet in a car.
+
 ## HUD Redline 1.7.68 (the menu of a screen set to Lane lines opens)
 
 - A cafe report: with Comfort set to the cluster's Lane lines, pressing Comfort under *Cluster: which screen to change?* did nothing, while the other modes opened. The menu failed while drawing its picture: `settings-deco.js` used three functions of `settings-ui.js` that were not handed to it. The BC pages set to Lane lines were the same.
