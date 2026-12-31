@@ -107,7 +107,7 @@ D단으로 달리면서 깜빡이를 켜면 그쪽 **측면 카메라 영상을 
 오토 스타트·스톱(MSA)을 앱에서 끌 수 있는 차인지 알아보는 확인용 앱입니다. 값을 읽기만 하며 MSA를 끄거나 켜지 않습니다.
 → **[설명서](apps/msa_check/README.ko.md)**
 
-### 시트 Easy Access 0.20.1 · iDrive 7·8 · 영어·한국어 · Comfort 필요
+### 시트 Easy Access 0.20.2 · iDrive 7·8 · 영어·한국어 · Comfort 필요
 
 <img src="apps/seats_easy_access/screenshots/seats-ko.jpg" width="640" alt="시트 Easy Access">
 

@@ -2,6 +2,11 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## Seats Easy Access 0.20.2 (0.20.1 could not be installed)
+
+- The user: the update stops at 99%. On a car the Store builds the app from only the files its entry names; since 0.20.1 asks for `CDS2` (the seat belt value check), `store-build.js` also loaded a file of HUD Redline's, which is not there, and the build failed. That file is now loaded for HUD Redline alone. The app itself is unchanged from 0.20.1.
+- New test `tests/store-shared.test.js` (also run by `tools/dev-test.sh`): every Store app is built from only the files its entry names.
+
 ## HUD Redline 1.7.61 (Basic+, 8-bit and the blind spot signs drawn anew)
 
 - The user: the blind spot warning and the lane display drawn anew, also with the side lanes on. Drawings were shown first; chosen: the first of three blind spot signs and the drawn Basic+ and 8-bit. Basic and the lead-car headway badge are as before.

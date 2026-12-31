@@ -54,5 +54,6 @@ if [ "${JOBS:-1}" -gt 1 ]; then export W; export -f one   # only a test that sai
   [ -z "$retry" ] || echo "run again alone:$retry"; fi
 for t in $retry; do if one "$t"; then pass=$((pass+1)); else fail=$((fail+1)); failed="$failed $t"; fi; done
 echo "cluster_redline tests: $pass passed, $fail failed$([ -n "$failed" ] && echo ":$failed")  (output: $W/last-<test>.txt)"
-if [ $# -eq 0 ]; then node tests/store.test.js . >/dev/null 2>&1 && echo "store test: passed" || { echo "store test: FAILED"; fail=$((fail+1)); }; fi
+if [ $# -eq 0 ]; then node tests/store.test.js . >/dev/null 2>&1 && echo "store test: passed" || { echo "store test: FAILED"; fail=$((fail+1)); }
+  node tests/store-shared.test.js || { echo "store shared files test: FAILED"; fail=$((fail+1)); }; fi
 [ $fail -eq 0 ]

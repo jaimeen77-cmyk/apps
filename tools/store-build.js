@@ -44,8 +44,10 @@ function uuidFor(id, original) {
 }
 // Optional read-only inputs must be supported by this unit's catalog.
 // Mutate only our app manifest; the vehicle catalog is never changed or copied.
-function filterOptionalProxies(manifest, catalog, optional) {
-    if(optional&&['de.bmw.infotainment.vehicle.CDS2','de.bmw.infotainment.KombiIF','com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu'].some(i=>optional[i]))require('../apps/cluster_redline/aux-info').filterAux(manifest,catalog);
+// template: the app built. Cluster Redline's extra fields (aux-info.js) are its own: another app that asks for one of these
+// interfaces has neither use for them nor, on the car, that file (Seats 0.20.1 could not be installed for it).
+function filterOptionalProxies(manifest, catalog, optional, template) {
+    if((template===undefined||template==='cluster_redline')&&optional&&['de.bmw.infotainment.vehicle.CDS2','de.bmw.infotainment.KombiIF','com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu'].some(i=>optional[i]))require('../apps/cluster_redline/aux-info').filterAux(manifest,catalog);
     const proxies = manifest.proxies || {}, interfaces = catalog.interfaces || {};
     const program = 'de.bmw.infotainment.misc.MDrive';
     const guidance = 'de.bmw.infotainment.navigation.guiding.Guidance';
@@ -263,7 +265,7 @@ function build(options) {
             if (sourceSpec.signals[name]._optional) optional[name] = true;
         });
         const manifestFile = path.join(stage, 'manifest.json');
-        const manifest = filterOptionalProxies(JSON.parse(fs.readFileSync(manifestFile, 'utf8')), catalog, optional);
+        const manifest = filterOptionalProxies(JSON.parse(fs.readFileSync(manifestFile, 'utf8')), catalog, optional, template);
         const missing = fitToUnit(manifest, sourceSpec.signals, catalog);
         Object.keys(missing).forEach((what) => console.log('  this unit has no ' + what + ' - built without it: ' + missing[what]));
         if (Object.keys(missing).length && fs.existsSync(path.join(stage, 'javascript/kit')))
