@@ -2,6 +2,16 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.64 (the lead-car headway drawn anew)
+
+- The user, from the drawings shown: the first of three for the headway badge. The lane display Basic stays as it is, by their word.
+- The badge (`headway-overlay.js`): the car ahead with light and shade in the step's colour (blue, amber, red with its brake lamps lit, green as it moves off, silver with Usual colour white), on its own light.
+- The rule under the time gap is now a bar of the gap: full from 2.4 s, shorter the nearer; below 12 km/h from the distance, full from 40 m.
+- As before: the place, the size, the figures, the colour steps and every setting (Simple / Detailed, Usual colour, Moving off).
+- Load on a PC: 0.2 ms a picture, only when what it shows changes.
+- Phone app 1.55: its HUD pictures show the same. Lead-car helper 0.15.63 carries it.
+- Drawn on a PC, not yet seen in a car. Tests: `headway`, `hud-looks`.
+
 ## HUD Redline 1.7.63 (the camera alert without the speed now)
 
 - The user: the speed now taken out of the speed camera alert, the other letters a little larger. The badge has two lines: what it is and how far (in a section its average). It still turns red over the limit. Children's and elderly zones follow; the speeding alert, whose one figure is the speed, is as before.
