@@ -2,7 +2,7 @@
 // The HUD headway badge (lead-vehicle.js): the time gap to the car ahead, big, in its colour step (under 1.0 s red,
 // under 1.5 s amber, else cyan), with its distance and (in Detailed) how fast we close in on it (negative) or fall back.
 // Below 12 km/h the distance takes the big place (a time gap means little at a crawl). Drawn as the user's chosen
-// mock-up (1.7.63): the car ahead from behind, the time gap beside it, a bar, the distance and the closing speed under. Its own overlay layer above
+// mock-up (1.7.64): the car ahead from behind, the time gap beside it, a bar, the distance and the closing speed under. Its own overlay layer above
 // whatever the HUD shows; nothing else gives way. Placed by display-config headwayRect (between the turn arrows, under
 // the RPM face, by default; HUD tab → Lead-car headway → Position / size). Redrawn only when what it shows changes.
 const W=112,H=60;
@@ -34,7 +34,7 @@ function faintParts(cv,v,x) {
 }
 function paint(cv,v,mode) {
     const c=content(v,mode),col=c.color,rgb=v.go?[61,220,106]:RGB[v.level]||RGB.ok;
-    // (1.7.63, the user's chosen mock-up) the car ahead with light and shade in the step's colour, on its own light
+    // (1.7.64, the user's chosen mock-up) the car ahead with light and shade in the step's colour, on its own light
     const px=cv.canvas,k=cv.k||1,name=v.go?'go':v.level==='red'||v.level==='amber'?v.level:v.white?'white':'blue',iw=36;
     if(px&&px.d)require('./lane-plus').shine(px,20*k,32*k,22*k,9*k,name==='white'?[223,234,246]:rgb,0.95);
     require('./hud-art').paint(cv,'lane/lead-'+name+'-'+(iw*k<=44?40:80),2,4.4,iw,iw*0.75);

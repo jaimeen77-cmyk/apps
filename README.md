@@ -18,7 +18,7 @@ https://github.com/jaimeen77-cmyk/apps/raw/refs/heads/main/native/redline-lead/h
 
 ## The apps
 
-### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.7.63 · iDrive 7·8 · English/Korean
+### HUD Redline (허드 레드라인 in Korean; formerly HUD RED LINE PRO and Cluster Redline) 1.7.64 · iDrive 7·8 · English/Korean
 
 > **Your BMW, your view.**
 >
@@ -48,9 +48,9 @@ Its tested on My car and others.(g20,g30,g11,g29 Z4 etc)
 | App | What for | Install |
 |---|---|---|
 | The cluster renderer, `cluster-render` 0.4.2 or later | Puts the pictures on the HUD and the cluster | Required, installed with it (Store's default source) |
-| The lead-car helper, `redline-lead` 0.15.62 | Reads the car's values (car ahead, lanes, position) and links the phone | Required, installed with it (this source) |
+| The lead-car helper, `redline-lead` 0.15.63 | Reads the car's values (car ahead, lanes, position) and links the phone | Required, installed with it (this source) |
 | `mgu-deploy` 0.7.17 or later | The Store's installer | Required, installed with it (Store's default source) |
-| HUD message app 1.54 (Android phone) | KakaoTalk, texts and calls, the schedule, the phone's weather and battery, declining a call with a message | Optional: with the QR code under Basic → Android app download |
+| HUD message app 1.55 (Android phone) | KakaoTalk, texts and calls, the schedule, the phone's weather and battery, declining a call with a message | Optional: with the QR code under Basic → Android app download |
 | The controller gate, `mgu-inputgate` 1.3.0 or later | Keeps the car's own list shut while the roller is used, and gives the app the roller to answer or decline a call | Optional: add the `jaimeen77-cmyk/appsKOR` source in the Store, install **Controller gate** and restart the head unit |
 
 → **[What's new (screenshots)](docs/WHATS-NEW.md)** · **[User guide](docs/CLUSTER-REDLINE.md)**
@@ -134,7 +134,7 @@ The Spotify Connect player and cover-art library of hexlay/idrive7-custom-apps i
 SzymonStach19/szs-blindspot in Korean: driving in D with the turn signal on, that side's camera shows on the cluster in the map's place. Needs the 360° cameras and the middle of the cluster set to the map. Only an aid. Tested in a G05 (its author) and a G20.
 → **[Guide (Korean)](apps/szs_blindspot/README.ko.md)**
 
-### Seats Easy Access 0.20.1 · iDrive 7·8 · English, Korean · needs Comfort
+### Seats Easy Access 0.20.2 · iDrive 7·8 · English, Korean · needs Comfort
 
 <img src="apps/seats_easy_access/screenshots/seats-en.jpg" width="640" alt="Seats Easy Access">
 

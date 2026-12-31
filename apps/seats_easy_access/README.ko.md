@@ -1,4 +1,4 @@
-# 시트 Easy Access 0.20.1 설명서
+# 시트 Easy Access 0.20.2 설명서
 
 [English](README.md) · [설치 안내](../../docs/INSTALL.ko.md) · [앱 소개](../../README.ko.md)
 

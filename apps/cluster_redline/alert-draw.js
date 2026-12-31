@@ -2,8 +2,8 @@
 // Vehicle alerts on the HUD (1.3.99, the user's choice of the new design): one badge, the most important alert only.
 //   speed camera (the car navigation's own event, else the public list: speed-cams.js), its section, a children's or
 //   elderly zone camera > a children's zone from the navigation or a children sign > speeding against a recognised sign.
-// The badge: the speed limit sign on the left; on the right what it is, how far (or the section's average speed), and the
-// speed now. Cyan while within the limit, amber edge in a children's or elderly zone, red over the limit (a section: its
+// The badge: the speed limit sign on the left; on the right what it is, how far (or the section's average
+// speed). Cyan while within the limit, amber edge in a children's or elderly zone, red over the limit (a section: its
 // average). Drawn in a 230 x 76 design (1.4.17; 140 x 62 before; its look: 1.7.56), at the final size (Position / size, 460 x 150 at 100 %).
 const {Canvas,ScaledCanvas}=require('./kit/canvas');
 const {tr}=require('./strings');
@@ -20,28 +20,28 @@ const dist=m=>m>=1000?(Math.round(m/100)/10)+' km':(m>=100?Math.round(m/50)*50:M
 /** The one thing to show, or null: {kind, limit, title, main, sub, colour, over, bar} */
 function pick(v){
  if(!v)return null;
- const speed=typeof v.speed==='number'?Math.round(v.speed):null,now=speed!==null?tr('Now')+' '+speed+' km/h':'';
+ const speed=typeof v.speed==='number'?Math.round(v.speed):null;   // (1.7.63, the user) the speed now is no longer a line of it, only what turns it red
  const c=v.camera,s=v.school;
  if(c){
   const limit=c.limit||null;
   if(c.section&&c.inside){
    const avg=typeof c.avg==='number'?c.avg:null,over=limit!==null&&avg!==null&&avg>limit;
-   return {kind:'section',limit,title:tr('Section camera')+(typeof c.remain==='number'?' · '+dist(c.remain)+' '+tr('to go'):''),main:avg!==null?tr('Average')+' '+avg:tr('In the section'),sub:now,over,zone:null,bar:null,icon:'camera'};
+   return {kind:'section',limit,title:tr('Section camera')+(typeof c.remain==='number'?' · '+dist(c.remain)+' '+tr('to go'):''),main:avg!==null?tr('Average')+' '+avg:tr('In the section'),sub:'',over,zone:null,bar:null,icon:'camera'};
   }
   const over=limit!==null&&speed!==null&&speed>limit,m=typeof c.m==='number'?c.m:null;
   const title=c.zone==='child'?tr('School zone'):c.zone==='elder'?tr('Elderly zone'):tr(c.section?'Section camera':c.signal?'Signal/speed camera':'Speed camera');
-  return {kind:'camera',limit,title:over?title+' · '+tr('Slow down'):title,main:m!==null?dist(m):c.text||'',sub:now,over,zone:c.zone||null,bar:m!==null?Math.max(0,Math.min(1,1-m/(c.from||500))):null,icon:c.signal?'both':'camera'};
+  return {kind:'camera',limit,title:over?title+' · '+tr('Slow down'):title,main:m!==null?dist(m):c.text||'',sub:'',over,zone:c.zone||null,bar:m!==null?Math.max(0,Math.min(1,1-m/(c.from||500))):null,icon:c.signal?'both':'camera'};
  }
  if(s){
   const limit=s.limit||30,over=speed!==null&&speed>limit;
-  return {kind:'school',limit,title:tr('School zone'),main:s.sign?tr('Sign detected'):s.inside?tr('In the zone'):typeof s.m==='number'?dist(s.m):s.text||'',sub:now,over,zone:'child',bar:null};
+  return {kind:'school',limit,title:tr('School zone'),main:s.sign?tr('Sign detected'):s.inside?tr('In the zone'):typeof s.m==='number'?dist(s.m):s.text||'',sub:'',over,zone:'child',bar:null};
  }
  if(v.speeding){const limit=v.speeding.limit||null;return {kind:'speeding',limit,title:tr('Speeding'),main:speed!==null?speed+' km/h':tr('Over limit'),sub:tr('Over limit'),over:true,zone:null,bar:null};}
  return null;
 }
 // ---- (1.7.56, the user, from the Figma drawings) the badge in relief: the sign, the camera and the traffic light lit from the
 // upper left, the way left as a row of 14 lights. What it says and its box (badge-box.js) are as before.
-const X=76,ROOM=147,TITLE=14.5,SEGS=14,mix=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t)),rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const X=76,ROOM=147,SEGS=14,mix=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t)),rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 /** What shape(cv) draws, filled from the colour at the top (y0) to the one at the bottom (y1). */
 function shade(cv,x0,y0,x1,y1,top,bottom,shape){
  const c=cv.canvas,k=cv.k,t=cv.scratch||(cv.scratch=new ScaledCanvas(cv.w,cv.h,k)),d=t.canvas.d,A=rgb(top),B=rgb(bottom);shape(t);
@@ -89,23 +89,22 @@ function line(cv,t,x,y,size,small,max,col,words){
  while(size>5&&wide(size)>max)size-=0.5;
  parts.forEach(s=>{strong(cv,s,x,y,size*of(s),col);x+=cv.textWidth(s,size*of(s),spaced(size*of(s)));});
 }
-function badge(cv,p){
- const col=p.over?RED:p.zone?AMBER:CYAN;cv.canvas.d.set(ground(p,col,cv.k).canvas.d);
- let size=TITLE;while(size>5&&cv.textWidth(p.title,size,spaced(size))>ROOM)size-=0.5;strong(cv,p.title,X,20.5,size,p.zone&&!p.over?hex(AMBER):'#ffffff');
+// (1.7.63, the user) two lines, larger: [the title's size and baseline, the main line's size, its size of words alone, baseline].
+// Speeding keeps its third line, 'Over limit'.
+const TWO=[17,23,32,24,55],THREE=[14.5,20.5,24,19,43.5],rows=p=>p.sub?THREE:TWO;
+// (1.7.11, the user) faint (the Position / size preview): 'Slow down' after the title, faintly, as over the limit
+function badge(cv,p,faint){
+ const col=p.over?RED:p.zone?AMBER:CYAN,R=rows(p);cv.canvas.d.set(ground(p,col,cv.k).canvas.d);
+ const more=faint&&!p.over?' · '+tr('Slow down'):'';let size=R[0];while(size>5&&cv.textWidth(p.title+more,size,spaced(size))>ROOM)size-=0.5;strong(cv,p.title,X,R[1],size,p.zone&&!p.over?hex(AMBER):'#ffffff');
+ if(more)cv.text(more,X+cv.textWidth(p.title,size,spaced(size)),R[1],size,RED.concat([Math.round(255*require('./faint').ALPHA)]),spaced(size));
  const lower=p.icon==='both'?84:p.icon?94:ROOM;
- line(cv,p.main,X,43.5,24,0.66,lower,p.over?'#ff5055':'#ffffff',19);
+ line(cv,p.main,X,R[4],R[2],0.66,lower,p.over?'#ff5055':'#ffffff',R[3]);
  if(p.sub)line(cv,p.sub,X,60.5,15.5,0.86,lower,p.over?'#ff7478':hex(col));
  if(p.bar!==null&&p.bar!==undefined){const lit=p.bar>0?Math.max(1,Math.round(p.bar*SEGS)):0;for(let i=0;i<SEGS;i++)cv.roundRect(X+i*10.5,65.5,8.5,3.5,1.25,i<lit?col.concat([255]):solid('#38424e'));}
 }
-// (1.7.11, the user) v.faint (the Position / size preview): 'Slow down' after the title, faintly, as over the limit
-function slowDown(cv,p){
- const o=spaced(TITLE),t=' · '+tr('Slow down'),x=X+cv.textWidth(p.title,TITLE,o);
- let size=TITLE;while(size>9&&x+cv.textWidth(t,size,o)>X+ROOM)size-=0.5;
- if(x+cv.textWidth(t,size,o)<=X+ROOM)cv.text(t,x,20.5,size,RED.concat([Math.round(255*require('./faint').ALPHA)]),o);
-}
 function paint(cv,v,k,ox,oy){
  const p=pick(v);if(!p)return cv;
- const s=new ScaledCanvas(BW,BH,k);badge(s,p);if(v.faint&&!p.over)slowDown(s,p);const im=s.canvas;cv.drawImage(im.d,im.w,im.h,Math.round(ox),Math.round(oy),im.w,im.h);
+ const s=new ScaledCanvas(BW,BH,k);badge(s,p,v.faint);const im=s.canvas;cv.drawImage(im.d,im.w,im.h,Math.round(ox),Math.round(oy),im.w,im.h);
  return cv;
 }
 const K=Math.min(W/BW,H/BH);

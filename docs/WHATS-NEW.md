@@ -17,19 +17,23 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.54) on the phone. Update the lead-car helper to 0.15.62 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.55) on the phone. Update the lead-car helper to 0.15.63 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
 
-## 1.7.63: the lead-car headway drawn anew
+## 1.7.64: the lead-car headway drawn anew
 
 ![Lead-car headway](../screenshots/cluster_redline/manual/hud-headway-looks.png)
 
 - **Lead-car headway**: the car ahead with light and shade: blue with room, amber when near, red with its brake lamps lit when too near, green as it moves off.
 - **The bar under it** is as long as the gap: full from 2.4 s, shorter the nearer. Below 12 km/h it goes by the distance, full from 40 m.
 - The place, size, figures, colour steps and settings stay. With Usual colour white the car is silver.
-- Phone app 1.54 shows the same pictures. Update the phone app and the lead-car helper to 0.15.62 as well.
+- Phone app 1.55 shows the same pictures. Update the phone app and the lead-car helper to 0.15.63 as well.
 - Drawn on a PC, not yet seen in a car.
+
+## 1.7.63: the camera alert
+
+- The speed camera and zone alerts **no longer show the speed now**; the camera's name and the distance are larger. It still turns red over the limit.
 
 ## 1.7.62: a check for cars whose cruise control the HUD does not notice
 

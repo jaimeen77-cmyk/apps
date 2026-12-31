@@ -2,15 +2,26 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
-## HUD Redline 1.7.63 (the lead-car headway drawn anew)
+## HUD Redline 1.7.64 (the lead-car headway drawn anew)
 
 - The user, from the drawings shown: the first of three for the headway badge. The lane display Basic stays as it is, by their word.
 - The badge (`headway-overlay.js`): the car ahead with light and shade in the step's colour (blue, amber, red with its brake lamps lit, green as it moves off, silver with Usual colour white), on its own light.
 - The rule under the time gap is now a bar of the gap: full from 2.4 s, shorter the nearer; below 12 km/h from the distance, full from 40 m.
 - As before: the place, the size, the figures, the colour steps and every setting (Simple / Detailed, Usual colour, Moving off).
 - Load on a PC: 0.2 ms a picture, only when what it shows changes.
-- Phone app 1.54: its HUD pictures show the same. Lead-car helper 0.15.62 carries it.
+- Phone app 1.55: its HUD pictures show the same. Lead-car helper 0.15.63 carries it.
 - Drawn on a PC, not yet seen in a car. Tests: `headway`, `hud-looks`.
+
+## HUD Redline 1.7.63 (the camera alert without the speed now)
+
+- The user: the speed now taken out of the speed camera alert, the other letters a little larger. The badge has two lines: what it is and how far (in a section its average). It still turns red over the limit. Children's and elderly zones follow; the speeding alert, whose one figure is the speed, is as before.
+- A title with more behind it ('Slow down', a section's way left) stays at its earlier size, since it fills its line.
+- Drawn on a PC, not yet seen in a car. Phone app 1.54: its HUD pictures show the same. Lead-car helper 0.15.62 carries it.
+
+## Seats Easy Access 0.20.2 (0.20.1 could not be installed)
+
+- The user: the update stops at 99%. On a car the Store builds the app from only the files its entry names; since 0.20.1 asks for `CDS2` (the seat belt value check), `store-build.js` also loaded a file of HUD Redline's, which is not there, and the build failed. That file is now loaded for HUD Redline alone. The app itself is unchanged from 0.20.1.
+- New test `tests/store-shared.test.js` (also run by `tools/dev-test.sh`): every Store app is built from only the files its entry names.
 
 ## HUD Redline 1.7.62 (value check: the ACC on cars where the HUD does not give way)
 
