@@ -17,9 +17,16 @@
 | Fixed | The greeting's name changing from time to time, 0 for the trip summary's distance and speeds, the QR pages of settings transfer and Report a problem not opening |
 | Logs for checking values | Navigation log (speed cameras, junction shapes), Phone message check |
 
-Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.48) on the phone. Update the lead-car helper to 0.15.55 as well.
+Messages, calls, the schedule and the weather are off by default and need the HUD message app (1.49) on the phone. Update the lead-car helper to 0.15.56 as well.
 
 The pictures of 1.6.76 to 1.6.88 are drawn on a PC by the code of 1.6.88 and phone app 1.11, not photographs from a car. The names and numbers are examples.
+
+## 1.7.57: the Ramp design
+
+- **Ramp (G80 M3/M4)** is drawn anew, lit from above. Its band starts slightly blue at low revs and goes white, yellow, then red. The alert blocks and the figures have a light shading too.
+- The places and sizes, when the alert lights and the red flash at the shift point are as before. A part you moved or resized stays right.
+- The HUD pictures in phone app 1.49 show the new Ramp, turn arrows, lane arrows and vehicle alerts. Update the phone app and the lead-car helper to 0.15.56 as well.
+- Checked on a PC, not yet seen in a car.
 
 ## 1.7.56: the vehicle alerts
 

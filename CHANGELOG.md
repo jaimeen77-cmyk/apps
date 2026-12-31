@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.57 (Ramp, drawn anew)
+
+- The user, from Figma drawings: Ramp (G80 M3/M4) lit from above, on the HUD and the cluster. The band starts slightly blue, then white, yellow and red towards the redline, with a soft light at its end; the part ahead is glass, yellow and red near the redline. The alert blocks and square figures have a light gradient; unlit blocks show the colour they will have.
+- As before: places and sizes (the parts are measured by the earlier drawing, so saved moves and sizes stay right), when the blocks light, the red flash at the shift point, electricity's colour.
+- Load, on a PC: drawing the moving parts 0.38 ms instead of 0.42, less picture data sent. The shades are kept while Ramp is drawn (1 to 2 MB) and let go a minute after it was last drawn; another design never makes them.
+- Phone app 1.49: its HUD pictures show the new Ramp, and the turn arrows, lane arrows and alert badge of 1.7.54 to 1.7.56. Lead-car helper 0.15.56 carries it.
+- Drawn on a PC, not yet seen in a car.
+
 ## HUD Redline 1.7.56 (the speed camera alert, drawn anew)
 
 - The user, choosing from five drawings (Figma and Canva): the vehicle alerts' badge in relief. The speed limit sign, the camera and the traffic light are lit from above, and the way left is a row of 14 lights instead of a thin line. Speed cameras, sections, children's and elderly zones and speeding share it.
