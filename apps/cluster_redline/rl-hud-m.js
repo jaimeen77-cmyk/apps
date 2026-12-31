@@ -282,13 +282,18 @@ function drawRamp(cv0, f, layer, h) {
         }
     }
     const items = f.readouts || [];
-    if (o.gear && want('gear') && fg) fig(cv, px, h.gearText(d).slice(0, 1), 120, 92, 47, 38, 10, 0, full && f.blink ? RC.red : RC.text);
+    // (1.7.59, the user) the gear and the rpm as nixie figures too; a red gear stays the square one
+    if (o.gear && want('gear') && fg) {
+        if (h.tube && !(full && f.blink)) cv.text(h.gearText(d).slice(0, 1), 143.5, 132, 57, h.ink, { align: 'center', font: 'bold', spacing: 8 });
+        else fig(cv, px, h.gearText(d).slice(0, 1), 120, 92, 47, 38, 10, 0, full && f.blink ? RC.red : RC.text);
+    }
     if (fg && f.mode && o.gear && want('mode')) cv.text(f.mode, 177, 109, 16, TX, { font: 'bold' });
     if (fg && want('gear')) h.drawDown(cv0, 66, 76, f.down || 0, 0.8, h.P.arrow);
     if (o.rpm !== false && want('rpm')) {
         if (BG) { cv.fillRect(68, 140, 125, 2, RC.text); if (!f.ev) cv.text('rpm', 199, 147, 15, TX, { font: 'bold' }); }
         const txt = isNum(d.rpm) && d.rpm < 9995 ? String(Math.max(0, Math.round(d.rpm / 10) * 10)).padStart(4, ' ') : '----';
         if (fg && f.ev) cv.text(f.ev.word, 131, 180, 40, f.ev.col, { align: 'center', font: 'bold', literal: true });
+        else if (fg && h.tube) cv.text(txt.trim(), 131, 177, 40, h.ink, { align: 'center', font: 'bold', spacing: 8 });
         else if (fg) fig(cv, px, txt, 57, 150, 34, 27, 7, 4.5, RC.text);
     }
     // readouts: label centred under 6, value right-aligned under 8, one row each
@@ -357,7 +362,7 @@ function drawDial(cv, f, layer, h) {
     // (1.4.14, the user: less room round them, larger letters) the readouts nearer the dial and about 40 % larger
     [1, 2].forEach((i, k) => { if (items[i] && want('read' + 'ABCD'[i])) small(cv, 268, 34 + k * 36, items[i], h.P, o, DC.speed, 'row', 128, 27, 1.4); });
     if (items[3] && want('readD')) small(cv, 92, 34, items[3], h.P, o, DC.speed, 'stack', 'center', null, 1.4);
-    if (o.gear && want('gear')) cv.text(h.gearText(d), D.cx, D.cy + 20, 56, cue.limiter && f.blink ? DC.red : DC.text, { align: 'center', font: h.gearFont(o) });
+    if (o.gear && want('gear')) cv.text(h.gearText(d), D.cx, D.cy + 20, 56, cue.limiter && f.blink ? DC.red : h.tube ? h.ink : DC.text, { align: 'center', font: h.gearFont(o) });
     if (f.mode && o.gear && want('mode')) cv.text(f.mode, D.cx + 24, D.cy - 14, 14, withAlpha(DC.text, 0.85), { font: 'bold' });
     if (want('gear')) h.drawDown(cv, D.cx, D.cy + 30, f.down || 0, 0.9, h.P.arrow);
     // bottom right, where the E60 shows the speed: the first readout, or the shift grade

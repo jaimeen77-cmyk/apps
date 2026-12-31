@@ -2,6 +2,14 @@
 
 Version history is kept here. For current usage, see [Cluster Redline](docs/CLUSTER-REDLINE.ko.md).
 
+## HUD Redline 1.7.59 (nixie digits on 80s digital, Ramp and Dial)
+
+- The user: the gear stays as it was with Nixie digits on, on 80s digital, Ramp (G80 M3/M4) and Dial. The first two draw their figures as bars, not letters, and the Dial's gear is orange; only white letters became nixie figures. With the switch on, the gear of all three is a nixie figure now, and the rpm of 80s digital and Ramp.
+- As before: a red gear (the limiter, Ramp's shift flash) keeps its own shape and colour; the places and sizes; everything with the switch off; the cluster.
+- All HUD layouts checked: every one with a gear shows it so. Classic dial, Compass, AR navigation, Music and No layout have no gear or rpm figure to change. The layout picker's "No digits to change here" is now only on the first three of these.
+- Phone app 1.51: its HUD pictures show the same. Lead-car helper 0.15.58 carries it.
+- Drawn on a PC, not yet seen in a car. Test: `nixie`.
+
 ## Seats Easy Access 0.20.1 (value check: the seat belt)
 
 - The user asked for the seat belt as a condition for the moves. Which of the car's values shows the driver's buckle is not known, so this version only shows them.
